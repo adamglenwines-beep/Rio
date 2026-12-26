@@ -17,11 +17,6 @@ static func lace() -> bool:
 	return StoneRun.on("sea_waves") and on()
 
 
-## Y5: wind on the open water: patches of small sharp waves, white caps and streaks of sun, calmer and darker water between (water.json -> open).
-static func open_water() -> bool:
-	return StoneRun.on("sea_open") and lace()
-
-
 ## Which words are set in the shader's text: OLD_SEA = the sea before V12 (and then with the floor and the waves it had), OLD_FLOOR = the floor at Cala before V12b,
 ## OLD_WAVES = the swell's look and the foam before V13, OLD_ISLES = the floor of the other shores before V13.
 static func words() -> Array:
@@ -36,8 +31,6 @@ static func words() -> Array:
 		w.append("OLD_ISLES")
 	if not ShoreWaves.on():
 		w.append("OLD_SHORE")                                  # V14: the shore of before the living one
-	if not open_water():
-		w.append("OLD_OPEN")                                   # Y5: the open sea from high up as in v1.424
 	return w
 
 
@@ -55,9 +48,7 @@ static func shader() -> Shader:
 
 ## The numbers of data/water.json -> mend, each as mend_<name>, and of -> lace (V13), each as lace_<name>.
 static func numbers(m: ShaderMaterial, water: Dictionary) -> void:
-	m.set_shader_parameter("open_waves", load("res://textures/wind_waves_n.png"))      # Y5
-	m.set_shader_parameter("open_wind", Wind.way())
-	for block in ["mend", "lace", "live", "open"]:
+	for block in ["mend", "lace", "live"]:
 		var d: Dictionary = water.get(block, {})
 		for key in d:
 			var v = d[key]

@@ -283,6 +283,7 @@ func _sail_outposts() -> void:
 			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
 		node.set_meta(&"crew_key", "outpost:" + key)
 		_show_cargo(node, model, oload)
+		node.set_meta(&"lies", not str(w.state) in ["out", "back"])   # Y1: it has no rope of its own to tell the sea by
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -2618,6 +2619,7 @@ func _sail_trade_ships() -> void:
 			h.stow("on", {} if str(w.state) == "in" else takes, most, false)
 		else:
 			_show_cargo(node, "leudo", sload)
+		node.set_meta(&"lies", str(w.state) == "docked")          # Y1
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)

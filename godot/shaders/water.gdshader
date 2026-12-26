@@ -463,9 +463,6 @@ uniform vec2 lace_front = vec2(0.34, 0.9);    // the white line at the front of 
 #include "res://shaders/shore_waves.gdshaderinc"
 #include "res://shaders/shore_sea.gdshaderinc"
 #endif
-#ifndef OLD_OPEN
-#include "res://shaders/open_sea.gdshaderinc"
-#endif
 
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
@@ -1020,33 +1017,7 @@ void fragment() {
 		slope -= gt * (rise * tall * live_tilt);
 	}
 #endif
-#ifndef OLD_OPEN
-	// Y5: the wind in its patches, and the waves it makes, by which all below is broken up
-	vec2 windw = open_in(uv);
-	float blow = open_blow(noise_tex, windw, roll_time, slant);
-	vec2 warp = (NOISE(uv / sea3_warp_size / 4.0 + vec2(0.23, t * 0.0004)).rg - 0.5) * 2.0 * sea3_warp;      // (the ground they lie on is bent a little, so that no two copies look alike)
-	float lead_ = smoothstep(0.36, 0.64, NOISE(uv / sea3_patch / 4.0 + vec2(t * 0.0008, 0.61)).b);              // which of the two sizes leads
-	vec3 chop = open_chop(windw + warp, roll_time, lead_);
-	float ruffled = mix(open_calm, 1.0, blow) * (0.35 + 0.65 * rc);
-#ifndef OLD_SHORE
-	ruffled *= mix(live_still, 1.0, swell_in);
-#endif
-	{
-		vec2 to_us = normalize(CAMERA_POSITION_WORLD.xz - wpos.xz + vec2(0.001));
-		// the big waves: only their upper part is lighter, with an edge that the small waves break up, and the dips are shallow: wide soft bands of light and dark were
-		// what looked like cloth
-		float hc = hsum + chop.z * ruffled * open_rag;
-		float strong = mix(lace_even, 1.0, blow) * roll_shade * open_swell * mix(1.0, open_far, smoothstep(0.2, 0.7, px));
-		float lean = clamp(dot(slope, to_us) * 2.2, -1.0, 1.0) * lace_face;
-		float up = smoothstep(0.15, 1.05, hc);
-		up = up * up * lace_crest * 1.5 + max(lean, 0.0) * 0.3;
-		float down = smoothstep(0.05, -0.95, hc) * lace_dip + max(-lean, 0.0) * 0.3;
-		col *= 1.0 + up * strong;
-		col += sea3_shallow * 0.20 * smoothstep(0.55, 1.15, hc) * lace_crest * strong * rc;
-		col *= vec3(1.0) - (vec3(1.0) - lace_dip_tint * 0.35) * down * strong;
-		col *= 1.0 - open_dark * (1.0 - blow) * rc;
-	}
-#elif !defined(OLD_WAVES)
+#ifndef OLD_WAVES
 	// V13: lighter tops, darker and bluer dips, and the sides that lean away from the eye a little lighter than those that lean to it. All of it comes and goes in
 	// broad patches, so that the swell never lies there as ploughed rows.
 	{
@@ -1082,21 +1053,6 @@ void fragment() {
 	bool weave = sea3_on > 0.5 && sea3_weave > 0.5;
 	vec2 wuv = uv;
 	float lead = 0.5;                                 // which of the two sizes leads here
-#ifndef OLD_OPEN
-	weave = true;
-	wuv += warp;
-	float gust = mix(0.35, 1.0, blow);
-	// the smallest ripples only where a dot of the screen can show them; from further off the wind's own waves (above) are all there is
-	vec2 r1 = px < 0.3 ? texture(ripple_short_tex, wuv / sea3_ripples.x + vec2(t * 0.008, -t * 0.021)).rg - 0.5 : vec2(0.0);
-	vec2 r2 = vec2(0.0);
-	vec2 rip = vec2(0.0);
-	{
-		vec2 gu = vec2(uv.x * glitter_turn.x - uv.y * glitter_turn.y, uv.x * glitter_turn.y + uv.y * glitter_turn.x);
-		vec2 g2 = px < 0.12 ? texture(ripple_tex, gu * glitter_ratio / ripple_tile + vec2(t * 0.041, -t * 0.029)).rg - 0.5 : vec2(0.0);
-		vec2 fine = vec2(g2.x * glitter_turn.x + g2.y * glitter_turn.y, -g2.x * glitter_turn.y + g2.y * glitter_turn.x) * (1.0 - smoothstep(0.03, 0.12, px));
-		rip = ((r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust - chop.xy * open_slope * 0.25 * ruffled) * (0.45 + 0.55 * rc);
-	}
-#else
 	if (weave) {
 		wuv += (NOISE(uv / sea3_warp_size / 4.0 + vec2(0.23, t * 0.0004)).rg - 0.5) * 2.0 * sea3_warp;
 		lead = smoothstep(0.36, 0.64, NOISE(uv / sea3_patch / 4.0 + vec2(t * 0.0008, 0.61)).b);
@@ -1121,7 +1077,6 @@ void fragment() {
 		fine *= 1.0 - smoothstep(0.03, 0.12, px);   // too small to see far off: leave it to the sparkle's broad path
 		rip = (broad + (r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust) * (0.45 + 0.55 * rc);
 	}
-#endif
 #ifndef OLD_SHORE
 	rip *= mix(live_still, 1.0, swell_in);
 #endif
@@ -1133,19 +1088,6 @@ void fragment() {
 	// ---- sea round one: foam that ages ----
 	float farf = smoothstep(0.14, 0.8, px);
 	vec2 fst = rest / sea3_tile + vec2(t * 0.0021, -t * 0.0013);
-#ifndef OLD_OPEN
-	vec2 eye = normalize(CAMERA_POSITION_WORLD - wpos).xz;
-	// Y5: the wind's waves, seen: the side to the eye shows the deep, the other the sky, the tops are thin and light
-	{
-		// (the wind's waves only as far as he looks along the wind: seen from the side, the joints between their crests lay on the water like threads)
-		float with_it = dot(eye, open_wind);
-		vec2 from = open_wind * (with_it + 0.35 * with_it / (abs(with_it) + 0.12)) * 0.8 + eye * 0.2;
-		float face = (dot(r1, eye) * 0.7 * gust * (0.25 + 0.75 * rc) + dot(chop.xy, from) * open_face * ruffled) * sea3_chop;
-		float tops = smoothstep(0.25, 1.0, chop.z) * open_top * ruffled;
-		col *= clamp(1.0 + face * 1.6 + tops, 0.5, 1.9);
-		col += sea3_shallow * 0.10 * (max(face - 0.12, 0.0) * 4.0 + tops);
-	}
-#else
 	// wind patches: darker where ripples stand, paler and smoother between
 	col *= 1.0 + sea3_gust * (0.62 - gust) * rc;
 	// the small waves, seen: a face tilted to the eye shows the deep, one tilted away shows the sky
@@ -1163,7 +1105,6 @@ void fragment() {
 	float face = dot(r1 * 0.9 + r3 * 1.1, eye) * (0.25 + 0.75 * rc) * (0.45 + 0.55 * gust) * sea3_chop;
 	col *= clamp(1.0 + face * 1.6, 0.55, 1.6);
 	col += sea3_shallow * 0.10 * max(face - 0.12, 0.0) * 4.0;
-#endif
 	vec2 fm = vec2(0.0);
 	float air = 0.0;
 	// whitecaps: each of the two long waves leaves foam where its crest broke; it stays put and wears away
@@ -1177,21 +1118,12 @@ void fragment() {
 			if (ready > 0.04) {
 				vec2 jump = vec2(fract(crest * 0.618 + float(i) * 0.37), fract(crest * 0.414));
 				// V1: at full size, however far off: blurred, hardly a place would reach the number at which a cap breaks
-#ifndef OLD_OPEN
-				// Y5: drawn out along the crest, many where the wind blows and none where it does not
-				vec2 cw = vec2(-roll_a[i].y * rest.x + roll_a[i].x * rest.y, dot(roll_a[i].xy, rest)) * open_cap_long * open_cap_size;
-				vec3 pn = textureLod(noise_tex, cw * 0.019 + jump, 0.0).rgb;
-				float caps = mix(open_caps.x, open_caps.y, blow);
-#else
-				vec2 cw = rest;
-				float caps = 0.16 * sea3_caps;
 				vec3 pn = textureLod(noise_tex, rest * 0.019 + jump, 0.0).rgb;
-#endif
 				float where = pn.g * 0.62;
-				if (where > 0.28 - caps) {
-					where += textureLod(noise_tex, cw * 0.057 + jump.yx, 0.0).r * 0.38;
+				if (where > 0.28 - 0.16 * sea3_caps) {
+					where += textureLod(noise_tex, rest * 0.057 + jump.yx, 0.0).r * 0.38;
 				}
-				float brk = smoothstep(0.66 - caps, 0.86 - caps, where);
+				float brk = smoothstep(0.66 - 0.16 * sea3_caps, 0.86 - 0.16 * sea3_caps, where);
 				float amt = brk * 0.62 * ready * smoothstep(0.0, 0.04, life);
 				if (amt > 0.01) {
 					vec2 w3 = foam_wear(fst * 1.4 + jump, amt, farf) * vec2(0.85, 0.75);
@@ -1420,11 +1352,6 @@ void fragment() {
 	glint_two = vec4(0.0, 1.0, 0.0, 1.0);
 	glint_lie = vec4(0.0);
 	foam_lies = step(0.5, foam);
-#ifndef OLD_OPEN
-	// Y5: no round sparks but short streaks: they lie on the tops of the wind's small waves, many where the big waves lean just right between the eye and the sun, few
-	// elsewhere, and none in the calm. No places to look for: nothing blinks, a streak wanders with its wave.
-	open_lie = vec4(-slope, chop.z - abs(dot(chop.xy, vec2(-open_wind.y, open_wind.x))) * open_glint_short - abs(r1.x) * open_glint_broken, (1.0 - foam) * smoothstep(0.15, 0.8, blow) * (0.25 + 0.75 * rc));
-#else
 	{
 		vec2 gx = dFdx(uv);
 		vec2 gy = dFdy(uv);
@@ -1455,7 +1382,6 @@ void fragment() {
 			}
 		}
 	}
-#endif
 }
 
 // V12: the light on the sea. The even light is as before; the shine is worked out here, so that shade (ATTENUATION) takes it away: a soft one for every light,
@@ -1464,11 +1390,7 @@ void light() {
 	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	vec3 fall = LIGHT_COLOR * ATTENUATION;
 	DIFFUSE_LIGHT += fall * nl / PI;
-#ifndef OLD_OPEN
-	bool glint_here = LIGHT_IS_DIRECTIONAL && open_lie.w > 0.0;
-#else
 	bool glint_here = LIGHT_IS_DIRECTIONAL && glint_two.x + glint_two.z > 0.0;
-#endif
 	if (nl > 0.0 && (glint_here || !LIGHT_IS_DIRECTIONAL || mend_sheen.y > 0.0)) {      // (most of the sea by day: no shine to work out)
 		vec3 hv = normalize(VIEW + LIGHT);
 		float nh = clamp(dot(NORMAL, hv), 0.0, 1.0);
@@ -1479,20 +1401,12 @@ void light() {
 		vec3 shine = vec3(f * a2 / (PI * q * q) * 0.25 / max(nl, 0.15)) * nl * (LIGHT_IS_DIRECTIONAL ? mend_sheen.y : 1.0) * (1.0 - 0.8 * foam_lies);
 		if (glint_here) {
 			vec3 hw = (INV_VIEW_MATRIX * vec4(hv, 0.0)).xyz;
-#ifndef OLD_OPEN
-			vec2 off = (hw.xz / max(hw.y, 0.05) - open_lie.xy) / open_glint_slope;
-			float need = open_glint.x + open_glint.y * (1.0 - 1.0 / (1.0 + dot(off, off))) + 0.5 * (1.0 - open_lie.w);
-			float lit = smoothstep(need, need + open_glint.z, open_lie.z);
-			vec2 moon = mix(mend_moon, vec2(1.0), smoothstep(0.0, 0.1, sea3_sun.r));
-			shine += vec3(lit * open_glint_light * (1.0 + 6.0 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 3.0)) / PI * moon.x);
-#else
 			vec2 off = (hw.xz / max(hw.y, 0.05) - glint_lie.xy) / mend_glint_slope;
 			vec2 moon = mix(mend_moon, vec2(1.0), smoothstep(0.0, 0.1, sea3_sun.r));      // (sea3_sun is none at night)
 			float o2 = dot(off, off) * 0.5;
 			float chance = moon.y * mend_glint_share * glint_lie.z / (1.0 + o2 + o2 * o2 * o2);
 			float lit = glint_two.x * smoothstep(0.0, 0.03, chance * (1.0 - glint_lie.w) - glint_two.y) + glint_two.z * smoothstep(0.0, 0.03, chance * glint_lie.w - glint_two.w);
 			shine += vec3(lit * mend_glints * (1.0 + 6.0 * pow(1.0 - clamp(dot(VIEW, hv), 0.0, 1.0), 3.0)) / PI * moon.x);
-#endif
 		}
 		SPECULAR_LIGHT += fall * SPECULAR_AMOUNT * shine;
 	}

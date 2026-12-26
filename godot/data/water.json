@@ -234,7 +234,14 @@
   "bob": {
    "follow": 1.0,
    "tip": 1.6,
-   "max_tip_deg": 9.0
+   "max_tip_deg": 9.0,
+   "berth": {
+    "_about": "Y1 (26 Dec 2026): how a boat lies that is tied up at a quay, pier, dock or buoy. follow = how much of the water's rise and fall it takes part in (1 = all of it); tip = how much of the water's slope it leans by, lengthways and sideways (at sea that is 'tip' above); slow = the pace of that lean against the sea's own (1 = as fast, 0.5 = half as fast); settles = seconds in which it goes over from the open sea's rocking into this, and back when it casts off.",
+    "follow": 0.75,
+    "tip": 0.22,
+    "slow": 0.6,
+    "settles": 4.0
+   }
   },
   "hulls": {
    "_about": "The sea is left out inside every boat in the game (v1.167; redone in v1.313, when sea floor showed beside the hulls). Each frame the most boats nearest the camera (the shader holds 32) give the sea their place, heading, roll and pitch. Each kind of boat is cut into level slices once, from the triangles of its own hull skin (the materials named in skins), at the size it is drawn, from low to high metres over its waterline; the hole follows those slices in the boat's own tipped frame and stops inset metres inside the skin, so it can never reach past the hull.",
@@ -559,20 +566,5 @@
    "_about": "the sheet of water that runs up the sand. run: metres of height the biggest wave reaches on open coast, seconds up, seconds back, seconds until the sand is mostly dry; sheet: how much the water hides the sand, what is left of the light of wet sand, how white its edge is, metres of height that are white at the edge; damp: what is left of the wide still damp band of before; colour: the sheet's.",
    "run": [1.05, 1.7, 4.0, 5.0], "sheet": [0.5, 0.55, 1.0, 0.09], "damp": 0.45, "colour": [0.5, 0.66, 0.62]
   }
- },
- "open": {
-  "_about": "Y5 (26 Dec 2026): wind on the open water (Test tools 'Sea: wind on the open water', flag --oldopen; shaders/open_sea.gdshaderinc and water.gdshader, scripts/sea_mend.gd, picture textures/wind_waves_n.png made by tools/sea/wind_waves.py). From high up the smooth swell looked like soft cloth. The wind lies on the sea in large patches that drift with it: small sharp waves, white caps and short streaks of sun there, calmer, darker water between. Looks only: the waves boats ride on are the same.",
-  "_patch": "patch: metres one copy of the pattern of patches covers, across the wind and along it (a patch is about a fifth of that); patch_small: the same for a second pattern laid over it, so that nothing is seen to repeat; drift: metres a second the patches go with the wind; edge: where in the pattern (0 to 1) the wind begins and where it is full (higher = more calm water).",
-  "patch": [620, 1150], "patch_small": 410, "drift": 3.5, "edge": [0.38, 0.6],
-  "_tile": "tile: metres one copy of the picture of the wind's waves covers, for each of the two that are laid over each other; pace: metres a second they run with the wind; calm: how much of them is left where no wind blows.",
-  "tile": [96, 61], "pace": [2.6, 1.9], "calm": 0.28,
-  "_light": "slope: how much the wind's waves tilt the water for the mirror of the sky; face: how strongly their sides show as light and dark; top: and their tops.",
-  "slope": 0.5, "face": 1.2, "top": 0.5,
-  "_swell": "the big waves in the light: swell: how much is left of the light and dark that lace.crest and lace.dip give them; far: how much of that is left from very far off, where the rows of the swell crossed like a weave; rag: how much the small waves break up its edges; dark: how much darker the calm water is.",
-  "swell": 0.7, "far": 0.45, "rag": 0.45, "dark": 0.16,
-  "_caps": "white caps: caps: more of them where the number is higher: in the calm, and in the wind (0 = as many as in v1.424 everywhere); cap_long: their shape: under 1 = drawn out along the crest, over 1 = squeezed across it; cap_size: how many times smaller than in v1.424 its patches are.",
-  "caps": [-0.12, 0.14], "cap_long": [0.6, 1.4], "cap_size": 1.8,
-  "_glint": "streaks of sun: glint: how high the top of a small wave must be to carry one (0 to 1, lower = more), how much higher where the big waves do not lean right between eye and sun (lower = more of them away from the sun's side), and how soft the edge is; glint_slope: how far from just right still counts; glint_short: higher = shorter streaks; glint_broken: how much the finest ripples break them up close by; glint_light: how bright.",
-  "glint": [0.64, 0.55, 0.34], "glint_slope": 0.35, "glint_short": 0.8, "glint_broken": 1.2, "glint_light": 3.6
  }
 }

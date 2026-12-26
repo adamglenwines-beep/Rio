@@ -50,7 +50,7 @@ func run(m) -> void:
 	if QA.arg("samples") != "":
 		m.get_viewport().msaa_3d = Viewport.MSAA_4X
 	m.get_viewport().disable_3d = true
-	for i in 10:
+	for i in (60 if QA.arg("wall") != "" else 10):               # (V14: the calm behind a wall is worked out within 20 frames of its being there)
 		await m.get_tree().process_frame
 	m.get_viewport().disable_3d = false
 	Engine.time_scale = 0.0
@@ -67,7 +67,6 @@ func run(m) -> void:
 			_switch(m, "sea_isles", not (str(tk[0]).begins_with("oldisles") or str(tk[0]).begins_with("oldwaves")))      # V13: "oldisles" = only the floors as in v1.418, "oldwaves" = all of V13 off
 			_switch(m, "sea_waves", not str(tk[0]).begins_with("oldwaves"))      # V13: "oldwaves" = v1.418's waves and foam over the new floor
 			_switch(m, "sea_shore", not str(tk[0]).begins_with("oldshore"))    # V14: "oldshore" = v1.422's shore
-			_switch(m, "sea_open", not (str(tk[0]).begins_with("oldopen") or str(tk[0]).begins_with("before")))    # Y5: "oldopen" (or "before") = v1.424's open sea
 			_switch(m, "sea_beds", not str(tk[0]).begins_with("oldfloor"))      # V12b: a take whose name begins with "oldfloor" has V12's sea over the old floor
 			var was := {}
 			for p in tk[1]:

@@ -355,6 +355,15 @@ func set_float_base(node: Node3D, base: Transform3D) -> void:
 			return
 
 
+## Y1 (26 Dec 2026, Adam: "what jumped out was how much the boat was rocking"): is this boat tied up? A boat has its mooring rope on show exactly while it lies at
+## a berth or a buoy (mooring.gd tie(), field_harbour.gd). The outpost's boat and the trading ship have none: they say so with "lies".
+static func tied(node: Node3D) -> bool:
+	if node.has_meta(&"lies"):
+		return bool(node.get_meta(&"lies"))
+	var line: Node3D = node.get_node_or_null(^"MooringLine")
+	return line != null and line.visible
+
+
 ## H2: how much a floating thing leans besides what the waves do: a man's weight in it (radians: x sideways as roll, y lengthways as pitch).
 func set_float_sway(node: Node3D, sway: Vector2) -> void:
 	for f in floats:
@@ -391,15 +400,6 @@ func calm_at(p: Vector2) -> float:
 	var v := clampf((p.y - shore_rect.y) * shore_rect.w, 0.0, 1.0) * (shore_img.get_height() - 1)
 	var sd := shore_img.get_pixel(int(u), int(v)).r
 	return lerpf(shore_min, 1.0, smoothstep(calm_from, calm_to, sd))
-
-
-## Y5 (26 Dec 2026): the highest the water can come at a spot: every wave at its top at once, in a set of high ones. It does not change with the clock, so the
-## camera can keep clear of it without bobbing (orbit_camera.gd).
-func highest_at(p: Vector2) -> float:
-	var h := 0.0
-	for w in waves:
-		h += float(w[2]) * (1.0 + (set_amount if float(w[6]) >= set_from else 0.0))
-	return rest_y + h * calm_at(p)
 
 
 ## Height of the water's surface at the spot (x, z) of the world, now (or at time t).
@@ -500,6 +500,11 @@ func _process(_delta: float) -> void:
 	var follow := float(bob.get("follow", 1.0))
 	var tip := float(bob.get("tip", 1.0))
 	var most := deg_to_rad(float(bob.get("max_tip_deg", 9.0)))
+	var B: Dictionary = bob.get("berth", {})                 # Y1: how a boat lies that is tied up
+	var quiet_lift := float(B.get("follow", 1.0))
+	var quiet_tip := float(B.get("tip", 1.0))
+	var slow := float(B.get("slow", 1.0))
+	var settles := maxf(0.01, float(B.get("settles", 1.0)))
 	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
 		if not is_instance_valid(floats[i].node):
 			floats.remove_at(i)
@@ -508,6 +513,8 @@ func _process(_delta: float) -> void:
 		if not is_instance_valid(node):
 			continue
 		var base: Transform3D = f.base
+		var rests := 1.0 if tied(node) else 0.0                # Y1: goes over into the quiet of its berth in a few seconds, and out of it again
+		f["rest"] = move_toward(float(f.get("rest", rests)), rests, _delta / settles)
 		# v1.273: a boat nowhere near the picture (30 m or more outside it) does not bob
 		if cam3 and planes.size() > 0:
 			var out := false
@@ -526,13 +533,20 @@ func _process(_delta: float) -> void:
 		var c := Vector2(base.origin.x, base.origin.z)
 		var fw: Vector2 = Vector2(base.basis.z.x, base.basis.z.z).normalized() * float(f.half_len)
 		var sd: Vector2 = Vector2(base.basis.x.x, base.basis.x.z).normalized() * float(f.half_wid)
+		var calm := smoothstep(0.0, 1.0, float(f.rest))        # Y1: 0 = free on the sea, 1 = tied up
 		var h_bow := height_at(c + fw)
 		var h_stern := height_at(c - fw)
 		var h_right := height_at(c + sd)
 		var h_left := height_at(c - sd)
-		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
-		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
-		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
+		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet * lerpf(1.0, quiet_lift, calm)
+		var up := atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip * (1.0 - calm)
+		var over := atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip * (1.0 - calm)
+		if calm > 0.0:                                         # its ropes hold it: a small share of the lean, on a slower sea
+			var late := now() * slow
+			up += atan2(height_at(c + fw, late) - height_at(c - fw, late), 2.0 * float(f.half_len)) * quiet_tip * calm
+			over += atan2(height_at(c + sd, late) - height_at(c - sd, late), 2.0 * float(f.half_wid)) * quiet_tip * calm
+		var pitch := clampf(up, -most, most) * wet
+		var roll := clampf(over, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
 		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
 		roll += sway.x * wet
 		pitch += sway.y * wet
