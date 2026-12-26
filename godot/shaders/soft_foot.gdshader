@@ -23,7 +23,6 @@ uniform vec3 shade_col = vec3(0.4, 0.33, 0.24);
 uniform vec3 soil = vec3(0.5, 0.41, 0.29);
 uniform vec3 joint_soil = vec3(0.5, 0.45, 0.3);
 uniform vec4 k = vec4(0.62, 0.3, 0.95, 0.95);       // how high the stain, how far the shade, strength of the stain on the wall, of the soil on the ground
-uniform vec4 damp = vec4(0.25, 0.16, 1.0, 0.0);      // Y3: the least height of the damp as a share of the most; how quickly that changes along the wall; how blotchy it goes out
 uniform vec2 shade_much = vec2(0.45, 1.0);          // least and most of the shade along a wall
 uniform float least = 0.34;                         // the darkest it may make anything, all together
 uniform float least_sun = 0.22;                     // and close by where the sun falls
@@ -74,23 +73,19 @@ void fragment() {
 	float much = clamp(COLOR.r, 0.0, 1.0);
 	float some = smoothstep(0.0, 0.3, much);                          // (comes in softly beside a door)
 	float rough = clamp(a * 0.75 + b * 0.55 - 0.18, 0.0, 1.0);       // where there is more of it, and where less
-	float d = on_wall > 0.5 ? UV.y : UV.y * UV2.y - 0.05;             // metres from the join (the strip on the ground begins 5 cm inside the wall)
-	float here = on_wall > 0.5 ? smoothstep(0.002, 0.018, d) : step(0.0, d);                                   // Y3: each of the two strips stops at the join. They ran on behind each other there and both darkened the same two fingers' breadth: that was the drawn line (the ground's strip lies 1.2 cm up)
-	d = max(d, 0.0);
+	float d = on_wall > 0.5 ? max(UV.y, 0.0) : UV.y * UV2.y;          // metres from the join
 	float x = clamp(1.0 - d / (k.y * mix(0.65, 1.15, r2)), 0.0, 1.0);
 	float sh = x * x * mix(shade_much.x, shade_much.y, r2) * mix(0.75, 1.0, much) * mix(0.85, 1.1, c);
 	vec3 col;
 	float al;
 	float al_sun;                                                     // the same where the sun falls
 	if (on_wall > 0.5) {
-		// Y3 (26 Dec 2026): the damp climbs unevenly: a hand high at most places, knee-high at some, hardly at all at others; it is darkest at the ground and
-		// goes out upwards in blotches, with no line at its top
-		float climb = smoothstep(0.36, 0.66, texture(noise_tex, along * damp.y + vec2(0.31, 0.77), 1.5).r * 0.6 + texture(noise_tex, along * damp.y * 3.7 + vec2(0.05, 0.4), 1.5).b * 0.4);
-		float top = k.x * mix(damp.x, 1.0, climb * climb) * mix(0.6, 1.0, much);      // how far up it reaches here
-		float left = clamp(1.0 - d / top + ((b - 0.5) * 0.9 + (c - 0.5) * 0.7) * damp.z * smoothstep(0.0, 0.08, d), 0.0, 1.0);
-		al = left * left * (3.0 - 2.0 * left);
-		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.2, top * 0.5, d) * 0.3);      // single splashes above it
-		float green = smoothstep(0.36, 0.60, a * 0.4 + b * 0.6);
+		float ragged = smoothstep(0.30, 0.66, rough);
+		float top = k.x * mix(0.14, 1.0, ragged * ragged) * mix(0.6, 1.0, much);      // how far up the stain reaches here
+		float edge = 1.0 - d / top + (c - 0.5) * 0.9 + (b - 0.5) * 0.5;
+		al = smoothstep(0.05, 0.6, edge);                                 // (a ragged edge one can see, not a smooth fall)
+		al = max(al, smoothstep(0.60, 0.72, c * 0.7 + b * 0.3) * smoothstep(top * 2.0, top * 0.6, d) * 0.35);      // single splashes above it
+		float green = smoothstep(0.42, 0.56, a * 0.45 + b * 0.55);
 		float st = max(step(UV2.y, 0.0), COLOR.g * step(UV2.y, 0.64));
 		col = mix(mix(plaster, moss, green), mix(stone, moss, green * 0.5), st) * mix(0.9, 1.08, c);
 		al *= k.z;
@@ -104,7 +99,7 @@ void fragment() {
 		if (COLOR.b > 0.5) {                                              // paving: in the joints, hardly any over the stones
 			float j = joint(wp.xz);
 			float in_joint = smoothstep(0.2, 0.6, j);
-			float strip = smoothstep(0.0, 0.7, 1.0 - d / (sunny.w * mix(0.55, 1.5, r2 * 0.6 + c * 0.4)));      // a thin brown strip right at the wall, over the stones as well
+			float strip = pow(clamp(1.0 - d / (sunny.w * mix(0.6, 1.4, r2 * 0.6 + c * 0.4)), 0.0, 1.0), 0.8);      // a thin brown strip right at the wall, over the stones as well
 			al = smoothstep(0.0, 0.55, f) * smoothstep(1.0, 0.75, UV.y) * k.w;                 // (washed into the joints it reaches further out than over the stones)
 			al_sun = al * max(mix(0.16, 1.0, in_joint), strip * sunny.z * 2.0);
 			al *= max(mix(0.16, 1.0, in_joint), strip * sunny.z);
@@ -115,7 +110,7 @@ void fragment() {
 	al_sun = clamp(al_sun * mix(0.65, 1.0, much), 0.0, 1.0);
 	float dist = length(VERTEX);
 	float close = 1.0 - smoothstep(near.x, near.y, dist);
-	float show = here * some * (1.0 - smoothstep(gone.x, gone.y, dist)) * mix(1.0, far.z, smoothstep(far.x, far.y, dist));
+	float show = some * (1.0 - smoothstep(gone.x, gone.y, dist)) * mix(1.0, far.z, smoothstep(far.x, far.y, dist));
 	float dark = sh * mix(most, mix(near.w, near.z, on_wall), close);
 	float dark_sun = sh * mix(most, max(mix(sunny.y * mix(0.75, 1.0, COLOR.b), sunny.x, on_wall), mix(near.w, near.z, on_wall)), close);
 	vec3 m = held(mix(vec3(1.0), shade_col, clamp(dark, 0.0, 1.0)) * mix(vec3(1.0), col, al), least);
