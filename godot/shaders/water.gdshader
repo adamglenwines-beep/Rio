@@ -1052,7 +1052,7 @@ void fragment() {
 		}
 		float turned = radians(y4_web.z);
 		mat2 web = mat2(vec2(cos(turned) * y4_web.w, -sin(turned)), vec2(sin(turned) * y4_web.w, cos(turned))) / (net_tile * y4_web.y);
-		net += net_one(fq, go * net_pace.y, web, t, 0.5 - dot(fq, net_apart), t / (net_seconds * 1.7) + 0.4 - (pn - 0.5) * net_wander, web * dFdx(uv) * wide, web * dFdy(uv) * wide) * y4_web.x * smoothstep(0.4, 1.6, fdep);
+		net += net_one(fq, go * net_pace.y, web, t, 0.5 + dot(fq, net_apart), t / (net_seconds * 1.7) + 0.4 - (pn - 0.5) * net_wander, web * dFdx(uv) * wide, web * dFdy(uv) * wide) * y4_web.x * smoothstep(0.4, 1.6, fdep);
 		net *= seen;
 	}
 #else

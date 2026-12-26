@@ -109,9 +109,9 @@
   "_about": "KA10 (26 Dec 2026): which way the net of light runs over the floor: the way the waves go, slantwise in to every shore (tools/sea/lace_ways.py: run it again after a change). cell: metres a square; even: metres over which the way is evened out; pace: metres a second in the shallows and further out; slow_to, fast_from: metres of water up to which it is slow and from which it is quick. Measured in Adam's film: about one mesh a second.",
   "cell": 4,
   "even": 7.0,
-  "pace": [0.4, 0.9],
+  "pace": [0.45, 0.95],
   "slow_to": 0.2,
-  "fast_from": 1.3
+  "fast_from": 1.2
  },
  "look": {
   "_about": "How the floor and the net look in the water (each is a setting of shaders/water.gdshader by the same name).",
@@ -142,7 +142,7 @@
   "net_fresh": 4.0,
   "net_melt": 0.25,
   "net_apart": [0.03, 0.04],
-  "net_pace": [1.0, 1.12]
+  "net_pace": [1.1, 1.2]
  },
  "depth": {
   "_about": "Y4 (26 Dec 2026): a sea floor with depth (each is a setting of shaders/water.gdshader by the same name; Test tools 'Sea: a floor with depth'; --flatfloor = without). The 'way' is how many metres of water the eye looks through to a spot of the floor: its depth, and more the lower one looks.",
