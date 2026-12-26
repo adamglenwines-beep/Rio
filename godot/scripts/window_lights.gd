@@ -42,16 +42,8 @@ static func room(house: Dictionary, floor: int, at: Array) -> String:
 	return str(L[int(pick([int(house.get("seed", 1)), at, "room"]) * L.size())])
 
 
-## Which of its two pictures a room has (K8): the same for all windows of that room on one floor. The second is the better furnished one of a bedroom or a
-## parlour, so how often it comes depends on how well off the family is ("second" in the data).
-static func look(house: Dictionary, what: String, floor: int) -> int:
-	ready()
-	var share: Dictionary = cfg.rooms[what].second
-	return 1 if pick([int(house.get("seed", 1)), floor, what, "look"]) < float(share.get(str(house.get("wealth", "middle")), 0.5)) else 0
-
-
 ## Everything about one window. house: {seed, use, wealth, families, lived}; window: {wall, floor, u (metres along the wall), kind (the kit's word)}.
-## Back: room, look (which of its two pictures), on and off (evening hours, past midnight above 24), up and out (the morning; up = 99: not), curtain (0 to 3), seed (0 to 1), lamp (how
+## Back: room, on and off (evening hours, past midnight above 24), up and out (the morning; up = 99: not), curtain (0 to 3), seed (0 to 1), lamp (how
 ## bright). on = 99: never lit.
 static func plan(house: Dictionary, window: Dictionary) -> Dictionary:
 	ready()
@@ -64,7 +56,7 @@ static func plan(house: Dictionary, window: Dictionary) -> Dictionary:
 		what = "kitchen"                                           # (a home with no open window on the ground floor: they live upstairs)
 	var wealth := str(house.get("wealth", "middle"))
 	var lamp: float = float((cfg.look.lamp as Dictionary).get(wealth, 0.9)) if what != "osteria" else 1.1
-	var out := {"room": what, "look": look(house, what, floor), "on": 99.0, "off": 100.0, "up": 99.0, "out": 100.0, "curtain": 0, "seed": pick([s, at, "seed"]), "lamp": lamp}
+	var out := {"room": what, "on": 99.0, "off": 100.0, "up": 99.0, "out": 100.0, "curtain": 0, "seed": pick([s, at, "seed"]), "lamp": lamp}
 	var open := str(window.get("kind", "window")) in ["window", "window_small", "balcony"]     # (a pane over a door or a shop front has no curtain)
 	if open and what != "osteria":
 		out.curtain = _curtain(what, pick([s, at, "curtain"]))

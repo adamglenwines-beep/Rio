@@ -101,6 +101,15 @@ func town_changed() -> void:
 	_last_cam = Vector3.INF
 
 
+## K7: the ground inside `r` has another height now.
+func on_new_ground(r: Rect2) -> void:
+	var s := float(cfg.grass.square_m)
+	for k in _squares:
+		if Rect2(Vector2(k) * s, Vector2(s, s)).grow(1.0).intersects(r):
+			_stale[k] = true
+	_last_cam = Vector3.INF
+
+
 func clear() -> void:
 	for k in _squares:
 		if _squares[k].node != null:
@@ -201,11 +210,13 @@ func _lay(e: Array) -> void:
 		var most := float(G.max_steep)                        # (the same limit as a rise over a metre, squared: quicker to ask of every clump)
 		var steepest := 1.0 / ((1.0 - most) * (1.0 - most)) - 1.0
 		var low := float(G.min_height)
+		var most_own := sqrt(steepest)
 		var wide := float(G.spread)
 		var worn := float(G.worn)
 		var patches := 0.3 * float(G.bare)
 		var cliff := not near.is_empty()
 		var terraced := not tw.is_empty()
+		var walls := Terraces.some and range(0, int(s) + 1).any(func(a): return range(0, int(s) + 1).any(func(b): return not Terraces.walls_at(Vector2(x0 + a, z0 + b)).is_empty()))    # K7
 		for i in int(float(G.per_m2) * s * s):
 			var fx := rng.randf() * s
 			var fz := rng.randf() * s
@@ -227,7 +238,13 @@ func _lay(e: Array) -> void:
 					continue
 			var gx := (h10 - h00 + h11 - h01) * 0.5
 			var gz := (h01 - h00 + h11 - h10) * 0.5
-			if gx * gx + gz * gz > steepest:
+			var own := Terraces.spot(Vector2(x0 + fx, z0 + fz)) if walls else Vector3.ZERO      # K7
+			if own.x > 0.0:                                       # on or in a wall of the player's: grass on a bare flat, none in the wall's face or between crops
+				if own.y > most_own or own.z > 0.5:
+					continue
+				gx *= 1.0 - own.x
+				gz *= 1.0 - own.x
+			elif gx * gx + gz * gz > steepest:
 				continue
 			var u := fx - ix
 			var v := fz - iz
@@ -242,6 +259,8 @@ func _lay(e: Array) -> void:
 					if lerpf(lerpf(t00, t10, u), lerpf(t01, t11, u), v) > 0.5:
 						continue
 					y = DrawnGround.at(p).x
+			if own.x > 0.0:
+				y = DrawnGround.at(p).x
 			if y < low:
 				continue
 			# bare earth in patches, the same patches the ground shader paints brown

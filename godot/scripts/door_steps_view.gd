@@ -34,21 +34,11 @@ func doors() -> Array:
 			var w := {}
 			for bay in info.walls[i].bays:
 				var upf: int = bay.get("door_floor", 0)
-				var wide: bool = str(bay.ground) in ["boat", "shop"] and upf == 0
-				if not (bay.ground in ["door", "archdoor"]) and upf == 0 and not wide:
+				if not (bay.ground in ["door", "archdoor"]) and upf == 0:
 					continue
 				if w.is_empty():
 					w = f._wall(h, i)
 				var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * float(bay.u)
-				if wide:                                        # KA6: the low step under a wide door, as high as its lower end wants it; never a flight, so nothing where it stands higher
-					var half := half_of(bay)
-					var hang := -INF
-					for u: float in [-1.0, 0.0, 1.0]:
-						hang = maxf(hang, float(h.floor_y) - float(f.door_ground(at + (w.dir as Vector2) * u * half + (w.out as Vector2) * float(DoorSteps.cfg.wide.before))))
-					if hang >= float(DoorSteps.cfg.wide.step_from) and hang <= float(DoorSteps.cfg.low_up_to) + 0.03 and StoneRun.on("lowstep"):
-						out.append({"at": at, "dir": w.dir, "out": w.out, "fy": float(h.floor_y), "drop": minf(hang, float(DoorSteps.cfg.low_up_to)), "upf": 0, "seed": int(h.seed),
-							"key": hash([int(h.seed), i, int(bay.i)]), "u0": -float(bay.u), "u1": float(w.len) - float(bay.u), "half": half, "h": h, "wall": i, "bay": bay, "wide": true})
-					continue
 				var fy: float = float(h.floor_y) + (gh + uh * (upf - 1) if upf > 0 else 0.0)
 				out.append({"at": at, "dir": w.dir, "out": w.out, "fy": fy, "drop": fy - float(f._pave_y(at + (w.out as Vector2) * (float(DoorSteps.T().depth) + 0.3))),
 					"upf": upf, "seed": int(h.seed), "key": hash([int(h.seed), i, int(bay.i)]), "u0": -float(bay.u), "u1": float(w.len) - float(bay.u), "half": half_of(bay), "h": h, "wall": i, "bay": bay})
@@ -200,8 +190,6 @@ func plan() -> Array:
 	for D in free:
 		D["rank"] = int(rank.get(str(D.h.get("pid", "")), 1000000))
 	free.sort_custom(func(a, b):
-		if a.has("wide") != b.has("wide"):                        # (KA6: the steps of wide doors come last: they fit themselves in beside those of the house doors)
-			return b.has("wide")
 		if a.rank != b.rank:
 			return a.rank < b.rank
 		if a.at != b.at:
@@ -243,21 +231,12 @@ func plan() -> Array:
 
 
 var _grid := {}
-var _wides := []                           # KA6: the wide doors with a low step: [door, way up]
 var _steps_of := {}                        # a door's own number -> the blocks of its way up
 
 func _put_down(D: Dictionary, S: Dictionary) -> void:
 	_steps_of[D.key] = DoorSteps.blocks(D, S)
 	for b in _steps_of[D.key]:
 		b.what = "steps"
-
-
-## KA6: does the low step of a wide door in the same wall come close to the middle of this door?
-func steps_beside(D: Dictionary) -> bool:
-	for e in _wides:
-		if e[0].h.key == D.h.key and int(e[0].wall) == int(D.wall) and absf(float(e[0].bay.u) - float(D.bay.u)) - float(e[1].rows[-1].half) < float(DoorSteps.cfg.wide.pots_clear):
-			return true
-	return false
 
 
 ## One door's way up, given everything that stands about it and the ways up already chosen.
@@ -319,9 +298,7 @@ func draw(field, parent: Node3D) -> void:
 	var sides := {}                                                # stone -> [places, the house's own numbers]
 	var hung := {}
 	var whose := {}
-	var all := plan()
-	_wides = all.filter(func(e): return e[0].has("wide") and str(e[1].kind) == "low")
-	for pair in all:
+	for pair in plan():
 		var D: Dictionary = pair[0]
 		var S: Dictionary = pair[1]
 		var h: Dictionary = D.h
@@ -342,9 +319,7 @@ func draw(field, parent: Node3D) -> void:
 			customs[key].append(own)
 		var wall: Node3D = f.house_nodes[h.key].get_meta("info").walls[D.wall].node
 		if S.kind in ["level", "threshold"]:
-			if S.kind == "level" and steps_beside(D):               # KA6: no pots where the step of the wide door beside it lies
-				HousePlants.no_doorstep(wall, D.bay)
-			elif S.kind == "level":                                # level with the lane: pots by the door (v1.45)
+			if S.kind == "level":                                  # level with the lane: pots by the door (v1.45)
 				HousePlants.doorstep(wall, D.bay, HousePlants.band(h.wealth, f.house_bare(h)), int(h.seed), f.pot_slots(h.m))
 			put.call(SP.threshold, D.at, float(D.fy))
 			continue
@@ -372,9 +347,7 @@ func draw(field, parent: Node3D) -> void:
 		if not _at.has(c):
 			_at[c] = []
 		_at[c].append(list.size() - 1)
-		if D.has("wide"):                                        # (KA6: who comes to the house comes to its own door)
-			pass
-		elif not hung.has(h.m) or int(D.upf) < int(hung[h.m]):        # people come and go by the door on the lowest floor
+		if not hung.has(h.m) or int(D.upf) < int(hung[h.m]):        # people come and go by the door on the lowest floor
 			hung[h.m] = D.upf
 			ways[h.m] = DoorSteps.way(D, S)
 		if keep:
