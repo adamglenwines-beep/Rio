@@ -173,7 +173,7 @@
 	},
 	"start_terraces": {
 		"_about": "K7, step 4 (26 Dec 2026; Adam: 'the map would start empty without any terraces, and you as the player would need to build them'). on: false = the islands' hills are drawn and walked on as they were before make_island.py cut its terraces into them, and the fields of the kinds in `with` are not there (their entries in data/islands/*.json are left alone). true = as before v1.453. Read once, as the islands are read (scripts/island.gd). The valley test ground keeps its terraces.",
-		"on": true,
+		"on": false,
 		"with": ["vines", "lemons", "olives"]
 	},
 	"terraces_natural": {
