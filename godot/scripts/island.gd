@@ -24,18 +24,6 @@ static var only_home := false             # --oneisland: the home island alone, 
 static var _packs := [{}, {}]             # where the islands' squares sit in the shared ground maps (see pack)
 
 
-## K7, step 4: do the islands start with the terraces and fields their files hold? (data/ground.json -> start_terraces; no: the player builds them.)
-static func old_terraces() -> bool:
-	return bool(_ground().start_terraces.on)
-
-
-static func _ground() -> Dictionary:
-	if _gr.is_empty():
-		_gr = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
-		NT = _gr.terraces_natural
-	return _gr
-
-
 static func ready(name := "capraia") -> bool:
 	if n > 0:
 		return true
@@ -87,8 +75,6 @@ static func _load(name: String, stand_in: Dictionary) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return _stand_in(name, stand_in)
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not old_terraces():                                    # K7, step 4: nor the fields that were on them
-		c["resources"] = (c.get("resources", []) as Array).filter(func(r) -> bool: return not _ground().start_terraces.with.has(r.kind))
 	var hw := float(c.half)
 	var cl := float(c.cell)
 	var m := int(round(2.0 * hw / cl)) + 1
@@ -202,13 +188,10 @@ static func parts(x: float, z: float) -> Vector3:
 ## raggedly. Everything that reads the ground (the mesh, the wall pieces, the rules) reads
 ## these grids, so all get the same answer. Returns [height grid, terrace grid].
 static var NT := {}
-static var _gr := {}                       # data/ground.json
 static var natural_ms := 0
 static func _bake_natural(hh: PackedFloat32Array, tt: PackedFloat32Array, m: int, cl: float, hw: float, phase: float) -> Array:
-	if not old_terraces():                                    # K7, step 4: the hill as it was before terraces, and nowhere terraced
-		var none := PackedFloat32Array()
-		none.resize(m * m)
-		return [hh, none]
+	if NT.is_empty():
+		NT = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json")).terraces_natural
 	var t0 := Time.get_ticks_msec()
 	var h2 := hh.duplicate()
 	var t2 := tt.duplicate()

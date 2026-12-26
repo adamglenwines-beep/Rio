@@ -844,8 +844,6 @@ func _tool_style(id: String) -> void:
 	square_style(tool_buttons[id], chosen, true)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
-	if id == "terrace":                                    # K7
-		tool_buttons[id].visible = TerraceTool.on()
 
 
 func _fill_goal() -> void:
@@ -870,7 +868,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -884,11 +882,9 @@ func _fill_strip() -> void:
 				_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
 				_key_hint(["Backspace"], "Undo point", field.undo_point)
 				_key_hint(["Esc"], "Give up", field.cancel_path)
-			var del := _button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing or a terrace wall to take it away (half its cost comes back).", func():
+			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
-				update())
-			del.name = "DeletePath"
-			style_button(del, t == "delete")
+				update()), t == "delete")
 		elif t == "suggest":                                   # P1: asking for plots along one side of a stretch
 			var sl := style_label(Label.new(), "text")
 			sl.name = "Suggest_tip"
@@ -914,28 +910,6 @@ func _fill_strip() -> void:
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
-		elif t == "terrace":                                   # K7: what the wall is planted with, and the keys of drawing it
-			for kind in Terraces.cfg.crops.order:
-				var C := Terraces.crop_of(str(kind))
-				var cb := _button(strip_box, str(C.name), wrap_tip(str(C.tip)), func():
-					field.terraces().choose(str(kind))
-					update())
-				cb.name = "Terrace_" + str(C.name)
-				cb.icon = load(str(C.icon))
-				cb.expand_icon = true
-				cb.add_theme_constant_override("icon_max_width", 26)
-				cb.custom_minimum_size = Vector2(112, 0)
-				style_button(cb, field.terraces().crop == str(kind))
-			if field.terraces().drawing():
-				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
-				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
-				_key_hint(["Esc"], "Give up", field.terraces().again)
-			else:
-				if not field.terraces().built.is_empty():
-					_key_hint(["Ctrl+Z"], "Take the last wall back", field.terraces().take_back)
-				_key_hint(["Esc"], "Done", func():
-					field.set_tool("select")
-					update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
 			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or taken away.", func():
 				field.zd_undo()

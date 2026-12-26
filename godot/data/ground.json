@@ -171,11 +171,6 @@
 		"min_height": 1.5,
 		"sway": 0.035
 	},
-	"start_terraces": {
-		"_about": "K7, step 4 (26 Dec 2026; Adam: 'the map would start empty without any terraces, and you as the player would need to build them'). on: false = the islands' hills are drawn and walked on as they were before make_island.py cut its terraces into them, and the fields of the kinds in `with` are not there (their entries in data/islands/*.json are left alone). true = as before v1.453. Read once, as the islands are read (scripts/island.gd). The valley test ground keeps its terraces.",
-		"on": false,
-		"with": ["vines", "lemons", "olives"]
-	},
 	"terraces_natural": {
 		"_about": "L3: natural terraces on the islands (scripts/island.gd -> _natural). wobble: metres the height the walls follow is nudged up and down by slow waves (the walls wander along the contour; on a 1 in 3 slope 1 m moves a wall 3 m). gentle / steep: slope (rise over run) at which walls are lowest / full height; low_wall: share of the full wall height on gentle ground. vary: how much lower walls get from place to place (0 = none). edge / taper: where the file's terraces fade out (strength under `edge`, wandering between 0 and edge) there are none, and they taper in over `taper`. slope_span: metres over which the slope is measured. steps_every: about one flight of steps per this many metres of wall (terrace_walls.steps_every on the valley test ground). steps_tw / steps_height / steps_run: a flight of steps goes where the terraces are at least this strong, the wall at least this share of the full height, and the wall face lies back no more than steps_run x terrace_walls.steps_max_run. vines_tw: vine rows grow where the terraces are at least this strong (vines.min_tw on the valley test ground).",
 		"wobble": 1.1,
