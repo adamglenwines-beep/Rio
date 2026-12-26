@@ -1,6 +1,6 @@
-AT='/home/user/wt/walls'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-walls'
-LIMIT=2400
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/y3/n2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/paving_edge.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/y3/n2' '--paint=2' '--only=street,street2,end,bare,low,street40,street100')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/y4/out/w3a/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--hard' '--out=/tmp/claude-0/s/327723596098/scratchpad/y4/out/w3a' '--only=cala66,cala100,cala150,cala40,calan' '--view=cala66e,76,72,112,-52,66,17' '--view=cala150e,78,78,100,-48,150,17' '--view=calalow,84,72,160,-12,40,12' '--view=calalowe,84,72,160,-12,40,17' '--view=porto40,72,-86,112,-45,40,12' '--view=portolowmid,92,-74,150,-12,40,12' '--view=gian40,527,177,48,-42,45,12' '--view=gianlow,527,177,48,-14,40,12' '--view=palm66,429,-245,270,-45,66,12' '--view=calan,78,78,100,-48,100,21.5' '--view=cala40,95,62,112,-45,40,12' '--takes=new:|flat:')
+export QUIET='240'
