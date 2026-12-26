@@ -1,7 +1,7 @@
 extends RefCounted
 ## Y6 (26 Dec 2026): boat ramps and bollards in a saved town, seen from near and far. The late save has none, so this builds them by the game's own rules:
 ##   godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 24 -- --play --plotdraw --askplots --qasave=late
-##     --qa=res://tests/qa/boat_ramp.gd --out=DIR [--oldramp] [--noboats: boats only in the views with a second] [--reel=11 --fps=12: from the (one) view with a second on, every frame for 11 seconds; start godot with --fixed-fps 12] [--view=name,ramp,yaw,pitch,metres,out,up[,hour[,second]]/...]
+##     --qa=res://tests/qa/boat_ramp.gd --out=DIR [--oldramp] [--noboats: boats only in the views with a second] [--flip: the switch off and on] [--reel=11 --fps=12: from the (one) view with a second on, every frame for 11 seconds; start godot with --fixed-fps 12] [--view=name,ramp,yaw,pitch,metres,out,up[,hour[,second]]/...]
 ## ramp: house (at the shore below a fishing house: its boat rests on it), piazza, lane, quay (each joined to one), yaw 0 = from the sea, out = the camera looks so far down the
 ## ramp, up = so high; second: the house's ramp at so many seconds before (-) or after its boat is home (these views last, seconds rising), else the clock of the day stands at --at=0.75.
 ## --time: no pictures; how long the ramps take to lay, a redraw of all buildings, and a frame at the harbour ("Y6 time ..." lines).
@@ -26,6 +26,19 @@ func run(m_) -> void:
 	var at := await _build()
 	var more: int = f.find_children("BoatRamp", "MeshInstance3D", true, false).size()      # each boat ramp has one slope, and nothing else has any (a quay's way to the lane is laid by the same hand)
 	print("Boat ramps: %d slopes drawn for %d ramps: %s" % [more, f.services.filter(func(q): return str(q.kind) == "slipway").size(), "well" if BoatRamp.last_tris == 0 or more == 2 * f.services.filter(func(q): return str(q.kind) == "slipway").size() else "FAULT"])
+	if QA.has("flip"):                                        # the switch in Test tools, off and on again while the town stands
+		for on: bool in [false, true]:
+			StoneRun.set_on("boat_ramp", on)
+			m._stone_switched("boat_ramp")
+			await m.get_tree().process_frame
+			await m.get_tree().process_frame
+			var seen := 0
+			var posts := 0
+			for q: Node in f.find_children("BoatRamp", "MeshInstance3D", true, false):
+				seen += 0 if q.is_queued_for_deletion() else 1
+			for q: Node in f.find_children("Bollard", "MeshInstance3D", true, false):
+				posts += 1 if BoatRamp._posts.values().has((q as MeshInstance3D).mesh) else 0
+			print("Boat ramps: switched %s: %d new slopes, %d new bollards: %s" % ["on" if on else "off", seen, posts, "well" if (seen > 0) == on and (posts > 0) == on else "FAULT"])
 	if QA.has("time"):
 		await _time(at)
 		m.get_tree().quit()
