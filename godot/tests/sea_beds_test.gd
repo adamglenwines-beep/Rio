@@ -29,12 +29,12 @@ func _initialize() -> void:
 	var now := SeaMend.shader()
 	ok("both on: no word is set", SeaMend.words() == [] and not now.code.contains("#define OLD_"))
 	StoneRun.set_on("sea_beds", false)
-	ok("the floor off: only the old floor", SeaMend.words() == ["OLD_FLOOR", "OLD_ISLES", "OLD_DEPTH"] and SeaMend.shader().code.contains("\n#define OLD_FLOOR\n") and not SeaMend.shader().code.contains("#define OLD_SEA"))
+	ok("the floor off: only the old floor", SeaMend.words() == ["OLD_FLOOR", "OLD_ISLES"] and SeaMend.shader().code.contains("\n#define OLD_FLOOR\n") and not SeaMend.shader().code.contains("#define OLD_SEA"))
 	var old := SeaMend.shader()
 	StoneRun.set_on("sea_mend", false)
-	ok("the old sea has the old floor under it", SeaMend.words() == ["OLD_SEA", "OLD_FLOOR", "OLD_WAVES", "OLD_ISLES", "OLD_DEPTH", "OLD_SHORE", "OLD_OPEN"] and SeaMend.shader() != old)
+	ok("the old sea has the old floor under it", SeaMend.words() == ["OLD_SEA", "OLD_FLOOR", "OLD_WAVES", "OLD_ISLES", "OLD_SHORE", "OLD_OPEN"] and SeaMend.shader() != old)
 	StoneRun.set_on("sea_beds", true)
-	ok("also when the floor's own switch is on", not SeaBeds.on() and SeaMend.words() == ["OLD_SEA", "OLD_FLOOR", "OLD_WAVES", "OLD_ISLES", "OLD_DEPTH", "OLD_SHORE", "OLD_OPEN"])
+	ok("also when the floor's own switch is on", not SeaBeds.on() and SeaMend.words() == ["OLD_SEA", "OLD_FLOOR", "OLD_WAVES", "OLD_ISLES", "OLD_SHORE", "OLD_OPEN"])
 	StoneRun.set_on("sea_mend", true)
 	ok("on again gives the first", SeaMend.shader() == now and SeaBeds.on())
 	# every number has a place in the shader and gets there
@@ -55,21 +55,18 @@ func _initialize() -> void:
 	var main_text := FileAccess.get_file_as_string("res://scripts/main.gd")
 	var tilt := float(RegEx.create_from_string("const SUN_TILT := ([0-9.]+)").search(main_text).get_string(1))
 	ok("the shadows are worked out for the game's own sun (%.2f degrees)" % rad_to_deg(tilt), absf(rad_to_deg(tilt) - float(C.sun_tilt)) < 0.05)
-	_floor(C, "cala_beds", 0.28)
-	_floor(C, "cala_deep", 0.17)                             # Y4: the same beds, opened up: the same rules hold
-	_depth_look(now.code)
+	_floor(C)
 	_nets()
 	print("Sea beds tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)
 
 
 ## The painted floor against the depths of the game: nothing near the surface, nothing dark in the way of a boat.
-func _floor(C: Dictionary, name: String, least: float) -> void:
-	print("  ", name)
-	var col := _picture(name + "_c.png")
-	var hgt := _picture(name + "_h.png")
-	var lig := _picture(name + "_s.png")
-	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/%s.json" % name))
+func _floor(C: Dictionary) -> void:
+	var col := _picture("cala_beds_c.png")
+	var hgt := _picture("cala_beds_h.png")
+	var lig := _picture("cala_beds_s.png")
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_beds.json"))
 	ok("colour and height are of one size, the light half as fine", col.get_size() == hgt.get_size() and lig.get_size() * 2 == col.get_size())
 	ok("the square is the one in the data", is_equal_approx(float(info.rect[0]), float(C.square[0])) and is_equal_approx(float(info.rect[2]), float(C.square[2])))
 	var depths := FileAccess.get_file_as_bytes("res://data/islands/capraia_sea1_floor.bin")
@@ -117,7 +114,7 @@ func _floor(C: Dictionary, name: String, least: float) -> void:
 	ok("no stone stands in it (%d dots)" % high_in_way, high_in_way == 0)
 	ok("and nothing dark lies in it (%d dots)" % dark_in_way, dark_in_way == 0)
 	var share := float(bedded) / wet
-	ok("%s: between %.0f%% and half of the floor between 1.3 and 9 m is dark bed (%.0f%%)" % [name, least * 100, share * 100], share > least and share < 0.5)
+	ok("a good third of the floor between 1.3 and 9 m is dark bed (%.0f%%)" % (share * 100), share > 0.28 and share < 0.5)
 	ok("at noon some of it lies in a stone's shadow, not most (%.1f%%)" % (100.0 * shut / wet), shut > 0 and shut < wet / 3)
 	# sand all the way from the beach to the open sea: straight along the lane's middle, six metres to each side
 	var bad := 0
@@ -135,26 +132,6 @@ func _floor(C: Dictionary, name: String, least: float) -> void:
 					continue
 				bad += int(hgt.get_pixel(j, i).r * float(info.hmax) > 0.05 or col.get_pixel(j, i).g < 0.24)
 	ok("the lane is plain sand, 12 m wide, from the beach to the open sea (%d places are not)" % bad, bad == 0)
-
-
-## Y4: the floor with depth: its switch and word, every number in the shader, and the sums that make the deep soft and pale (as the shader does them).
-func _depth_look(code: String) -> void:
-	var sw: Dictionary = StoneRun.cfg.switches.get("sea_depth", {})
-	ok("Y4: the switch is there, on, with a start word", bool(sw.get("on", false)) and sw.get("off", "") == "--flatfloor" and sw.get("button", "") == "Sea: a floor with depth")
-	StoneRun.set_on("sea_depth", false)
-	ok("off: only its own word, and the floor's pictures of before", SeaMend.words() == ["OLD_DEPTH"] and not SeaBeds.deep())
-	StoneRun.set_on("sea_depth", true)
-	var D: Dictionary = SeaBeds.cfg.depth
-	for key in D:
-		if not str(key).begins_with("_"):
-			var kind: String = ("vec%d" % D[key].size()) if D[key] is Array else "float"
-			ok("the shader knows %s as %s" % [key, kind], code.contains("uniform %s %s =" % [kind, key]))
-	var soft := func(way): return float(D.y4_soft[1]) * pow(maxf(way - float(D.y4_soft[0]), 0.0), 1.5)
-	var left := func(way): return exp(-float(D.y4_veil[1]) * maxf(way - float(D.y4_veil[0]), 0.0))
-	ok("a stone at the beach (1.5 m) is as crisp as before: under 2 cm of blur, nothing lost", soft.call(1.5) < 0.02 and left.call(1.5) == 1.0)
-	ok("at 3 m it is still a stone: under 10 cm, four fifths left", soft.call(3.5) < 0.1 and left.call(3.5) > 0.8)
-	ok("at 8 m it is a soft shape: over 30 cm, under 0.7 left (%.2f m, %.2f)" % [soft.call(9.0), left.call(9.0)], soft.call(9.0) > 0.3 and left.call(9.0) < 0.7)
-	ok("the nets of light are gone by about 8 m", float(D.y4_net[3]) <= 8.5 and float(D.y4_net[2]) + 2.0 < float(D.y4_net[3]))
 
 
 func _depth(b: PackedByteArray, p: Vector2) -> float:

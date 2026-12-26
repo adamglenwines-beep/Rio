@@ -9,8 +9,7 @@ The islands' ground never changes shape, so this is worked out once, here; walls
 
 The first wave of data/water.json (rolling, the preset in use) is the swell: its direction, its length and its beat. Change those and run this again
 (godot/tests/shore_waves_test.gd says so if you forget).   python3 tools/sea/shore_waves.py [--look DIR]        about 20 seconds
-Written: godot/data/islands/<name>_waves.bin (half floats, packed with zlib), and <name>_beach.bin: the height of the land by the water, smoothed. The ground
-is made of 1 m squares and falls in small stairs at the water's edge; the white edge of a wave on the sand would follow each of them (--beach: only these)."""
+Written: godot/data/islands/<name>_waves.bin (half floats, packed with zlib)."""
 import json, math, os, sys, zlib
 import numpy as np
 from numba import njit
@@ -80,15 +79,6 @@ def soft(a, ok, s):
     return nd.gaussian_filter(np.where(ok, a, 0.0), s) / np.maximum(nd.gaussian_filter(ok.astype(float), s), 1e-6)
 
 
-def beach(name, half, margin):
-    """the land's height round the waterline without its stairs: one half float for each square, packed"""
-    side = int(round(2 * (half + margin))); f = os.path.join(D, 'islands', name + '_sea1_floor.bin')
-    if not os.path.exists(f): f = os.path.join(D, 'islands', name + '_floor.bin')
-    g = np.fromfile(f, np.float16).astype(float).reshape(side, side); m = N['beach_most']
-    low = nd.gaussian_filter(np.clip(g, -m, m), N['beach_soft']).astype('<f2')
-    pack = zlib.compress(low.tobytes(), 9); open(os.path.join(D, 'islands', name + '_beach.bin'), 'wb').write(pack); print(f'{name}: beach {len(pack) // 1024} KB')
-
-
 def island(name, at, half, margin):
     side = int(round(2 * (half + margin))); f = os.path.join(D, 'islands', name + '_sea1_floor.bin')
     if not os.path.exists(f): f = os.path.join(D, 'islands', name + '_floor.bin')
@@ -131,8 +121,6 @@ if __name__ == '__main__':
     mg = sea['shore_margin']; show = sys.argv[sys.argv.index('--look') + 1] if '--look' in sys.argv else None
     for i in sea['islands']:
         half = json.load(open(os.path.join(D, 'islands', i['name'] + '.json')))['half'] if 'half' not in i else i['half']
-        beach(i['name'], half, mg)
-        if '--beach' in sys.argv: continue
         T, E, hgt, beat = island(i['name'], i.get('at', [0, 0]), half, mg)
         if show:
             from PIL import Image

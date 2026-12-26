@@ -1179,32 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.430 · A sea floor with depth
-### The sea floor, with more depth (Y4)
-
-You said the floor at Cala was good but not great, and could not say what was missing. We think it was depth: the deep stones were as sharp and dark as the shallow ones, so the water looked like a thin sheet of tinted glass.
-
-- **The farther down, the softer.** Stones at the beach stay crisp. From about 3 m on they get softer, bluer and paler, and at 8 m a bed of stones is only a blue shadow. When you look low across the water you look through more of it, so they fade sooner.
-- **The two dark clumps are opened up.** They lie in the same places, with sand between the stones, single stones and thin weed at their edges. The sandy way in for the boats is as it was. The beds along the other islands are broken up by sand in the same way.
-- **The net of sunlight** has two sizes, each with its own pace and direction, and it comes in patches that wander with the wind. It is strongest in about 1 to 3 m of water, gone at 8 m, and gone far from the eye and at a low look.
-- **At a low look** there is a touch more sky on the water, and the floor gives way under it.
-- Looks only: depths, berths and boats' ways are as they were.
-- To compare: Test tools, "Sea: a floor with depth". Off is the floor of v1.424. Start word: `--flatfloor`.
-- Best seen at Cala del Ceppo around noon, from 40 to 100 m up. The numbers are in `data/sea_beds.json` under `depth` and `cala_deep`; the floor's pictures come from `python3 tools/sea/cala_beds.py --deep`.
-- Speed in the cloud, old and new taking turns: no difference at most places, 2.6 % at the most (Cala's beach from 40 m).
-
-## v1.429 · A good berth saves time
-**How long a boat takes to berth (Y2).** A fishing boat's fish is no longer ashore the moment the boat arrives. It has to berth first, and where it does so matters:
-- at a **pier** or a **dock**: at once, as before;
-- at a **quay**: 9.5 seconds (the man tosses his rope on to the bollard and makes fast; without a bollard in reach they tidy up and step out);
-- on a **slipway**: 16 seconds; on a **beach**: 20 seconds, steep or gentle.
-
-These are seconds at the normal speed, counted from the bow touching or the boat gliding in. It is a rule of the town, not only a picture: the fish lands that much later at every game speed, also where nobody looks. On a
-steep beach the two get their breath back between the heaves; on a very gentle one the boat runs up a little farther before it stops, so that they need fewer. In the morning nothing has changed.
-The tips of Dock, Pier, Quay and Slipway in the Build menu, and of Fishing among the trades, say how long it takes.
-A house with several boats lands its fish when the last of them has berthed. Boats at a buoy are as before: rowing the catch ashore already takes them longer than a beach.
-Numbers: `data/berthing.json`, `data/beach_haul.json` ("fits"); rules: `scripts/berthing.gd`; checks: `tests/berthing_test.gd`, `tests/qa/berthing.gd`.
-
 ## v1.428 · Wind on the open sea
 Wind on the open sea, and a camera that stays above it (Y5)
 - From high up the open sea looked like soft cloth. Now the wind lies on it in large patches that drift slowly with it. Where it blows there are small sharp waves, white caps in groups and short streaks of sun along the crests.

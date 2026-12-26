@@ -6,7 +6,6 @@ extends RefCounted
 
 static var _base: Image              # the picture as made for the bare islands (half floats: seconds, share), laid out like the shore map
 static var _tex: ImageTexture
-static var _low: ImageTexture
 static var _rect := Vector4.ZERO
 static var _sig := 0                 # which walls the picture on the screen has in it
 static var _task := -1
@@ -29,7 +28,6 @@ static func fresh() -> void:
 	_sig = 0
 	_base = null
 	_tex = null
-	_low = null
 
 
 ## Put the islands' pictures side by side, as main.gd _depth_bake() does with their depths, and tell every shader where they lie.
@@ -40,8 +38,6 @@ static func start(rect: Vector4, live: Dictionary) -> void:
 	var h := int(round(1.0 / rect.w))
 	_base = Image.create(w, h, false, Image.FORMAT_RGH)
 	_base.fill(Color(0.0, 1.0, 0.0))
-	var low := Image.create(w, h, false, Image.FORMAT_RH)     # the smoothed height of the beaches, so that the edge of the sheet does not follow the ground's 1 m stairs
-	low.fill(Color(99.0, 0.0, 0.0))
 	var mg := float(Island.sea.get("shore_margin", 32.0))
 	var lo := Vector2(rect.x, rect.y)
 	var where := Projection(Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO)
@@ -63,16 +59,9 @@ static func start(rect: Vector4, live: Dictionary) -> void:
 			continue
 		var at: Vector2 = (isl.at as Vector2) - Vector2(hw, hw) + shift - lo
 		_base.blit_rect(Image.create_from_data(side, side, false, Image.FORMAT_RGH, raw), Rect2i(0, 0, side, side), Vector2i(at.round()))
-		var sand := path.replace("_waves.bin", "_beach.bin")
-		if FileAccess.file_exists(sand):
-			raw = FileAccess.get_file_as_bytes(sand).decompress(side * side * 2, FileAccess.COMPRESSION_DEFLATE)
-			if raw.size() == side * side * 2:
-				low.blit_rect(Image.create_from_data(side, side, false, Image.FORMAT_RH, raw), Rect2i(0, 0, side, side), Vector2i(at.round()))
 	_tex = ImageTexture.create_from_image(_base)
 	var R := RenderingServer
 	R.global_shader_parameter_set("shore_waves", _tex)
-	_low = ImageTexture.create_from_image(low)
-	R.global_shader_parameter_set("shore_low", _low)
 	R.global_shader_parameter_set("shore_waves_at", rect)
 	R.global_shader_parameter_set("shore_isles", where)
 	R.global_shader_parameter_set("shore_half", wide)
@@ -85,7 +74,6 @@ static func numbers(live: Dictionary) -> void:
 	for k in ["run", "sheet"]:
 		if L.has(k):
 			RenderingServer.global_shader_parameter_set("shore_" + k, Vector4(L[k][0], L[k][1], L[k][2], L[k][3]))
-	RenderingServer.global_shader_parameter_set("shore_even", float(L.get("even", 0.4)))
 	RenderingServer.global_shader_parameter_set("shore_damp", float(L.get("damp", 0.45)))
 	var c: Array = L.get("colour", [0.5, 0.66, 0.62])
 	RenderingServer.global_shader_parameter_set("shore_sheet_col", Color(c[0], c[1], c[2]))
