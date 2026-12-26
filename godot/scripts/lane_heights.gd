@@ -1,0 +1,284 @@
+extends RefCounted
+## KA3 (27 Dec 2026): how high each lane lies along its length. A lane is level from side to side, at the height of the highest ground under it (so it
+## never sinks into the hill), evened out over a few metres. It takes the height of a piazza or quay only where it joins it, and not where its side only
+## brushes past: that gave accidental steps in the middle of a road (photo 21). Up to meets.json `level` it comes level to an edge by itself; where it lies
+## higher over a piazza that has no steps of its own, it has steps right before the edge. Quays keep their own flights.
+## Sums only. Numbers: data/meets.json. Used by preload; asked by PlotField._lane_heights().
+
+const Meets := preload("res://scripts/meets.gd")
+
+
+## A = the record (its first half is asked). feet = the ramps' feet that lanes are led to (RampTool.lane_feet).
+## {"ys": the lanes' heights before they come up to a ramp's foot, "tilt": lane -> metres up for each metre towards its normal, "gates": what was done at each edge}
+static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary:
+	var C: Dictionary = Meets.cfg
+	var ys_all := []
+	var tilt := {}
+	var gates := []
+	for li in f.plots.lines.size():
+		ys_all.append(_own(f, A, li, feet))
+	var flights := {}                                          # a piazza -> its flights, by place only (see PlotField.pad_flight_places)
+	var joins := []                                            # what holds at each edge: [lane, point, which way out, height, kind]
+	for c in A.comings():
+		var S: Dictionary = A.surf[c.on]
+		var pts: PackedVector2Array = f.plots.lines[c.li].pts
+		var dh: float = ys_all[c.li][c.i] - float(S.y)
+		var g := {"li": c.li, "i": c.i, "go": c.go, "on": c.on, "dh": dh, "how": "level", "want": float(S.y)}
+		if S.k == "piazza":
+			if not flights.has(c.on):
+				flights[c.on] = f.pad_flight_places(S.s).map(func(t): return f.flight_down(S.y, t[0], t[1])) if S.s.has("pad_y") else []
+			for st in flights[c.on]:
+				if (st[2] as Vector2).distance_to(pts[c.i]) < 2.2:
+					g.how = "foot"
+					g["flight"] = st
+		if g.how == "level" and absf(dh) > float(C.level):
+			g.how = "steps" if S.k == "piazza" else "drop"
+		gates.append(g)
+	for g in gates:
+		_come(f, ys_all, A, g)
+	for li in f.plots.lines.size():                            # where lanes meet, the joining lane takes the height of the lane it joins
+		for at_end in [false, true]:
+			var J := A.lane_under(li, at_end)
+			if not J.is_empty():
+				_side_lane(f, ys_all, tilt, li, at_end, J[0], J[1])
+	for g in gates:                                            # (that may have lifted it off an edge near by again)
+		if not g.how in ["drop", "steps"]:
+			var y: float = g.want if g.how != "foot" else float(g.flight[1])
+			if absf(float(ys_all[g.li][g.i]) - y) > 0.02:
+				_come(f, ys_all, A, g)
+	return {"ys": ys_all, "tilt": tilt, "gates": gates}
+
+
+## A lane by itself: the hill's height under it, a paving's where it lies on that.
+static func _own(f: PlotField, A: Meets, li: int, feet: Array) -> PackedFloat32Array:
+	var C: Dictionary = Meets.cfg
+	var L: Dictionary = f.plots.lines[li]
+	var pts: PackedVector2Array = L.pts
+	var n := pts.size()
+	var hw := f.plots.half_w
+	var is_cart := bool(L.get("cart", false))                  # carts plan D1: a cart road rides the ground along its middle
+	var led := false                                           # R2: one that is led to a ramp's foot runs beside the piazza at the ground's height
+	for F in feet:
+		led = led or not L.closed and n > 2 and minf(pts[0].distance_to(F[0]), pts[n - 1].distance_to(F[0])) < float(Ramps.cfg.open.led)
+	var on := A.inside(li)
+	var side := PackedInt32Array()                             # the piazza its middle or one of its edges lies on
+	var raw := PackedFloat32Array()
+	for i in n:
+		var a := pts[i] - (L.nrm[i] as Vector2) * hw
+		var b := pts[i] + (L.nrm[i] as Vector2) * hw
+		var s := on[i]
+		if s < 0 and not led and not is_cart:
+			s = A.paving_at(a)
+			if s < 0 or A.surf[s].k != "piazza":
+				s = A.paving_at(b)
+		side.append(s if s >= 0 and A.surf[s].k == "piazza" else -1)
+		if on[i] >= 0:
+			raw.append(A.surf[on[i]].y)
+		elif is_cart:
+			raw.append(PlotField.height_raw(pts[i].x, pts[i].y))
+		else:
+			raw.append(maxf(PlotField.height_raw(pts[i].x, pts[i].y), maxf(PlotField.height_raw(a.x, a.y), PlotField.height_raw(b.x, b.y))))
+	var i0 := 0
+	while i0 < n:
+		var i1 := i0
+		while i1 < n and side[i1] == side[i0]:
+			i1 += 1
+		if side[i0] >= 0:
+			var long := 0.0
+			for k in range(i0, mini(i1, n - 1)):
+				long += pts[k].distance_to(pts[k + 1])
+			var ends := false
+			if not L.closed:
+				ends = _run_to(pts, 0, i0) <= float(C.side_end) or _run_to(pts, i1 - 1, n - 1) <= float(C.side_end)
+			elif i0 == 0 and side[n - 1] == side[0]:               # (a round lane: the stretch goes on over its first point)
+				var k := n - 1
+				while k > i1 and side[k] == side[0]:
+					long += pts[k].distance_to(pts[k - 1])
+					k -= 1
+				if long >= float(C.side_long):
+					for j in range(k + 1, n):
+						raw[j] = maxf(raw[j], float(A.surf[side[0]].y)) if on[j] < 0 else raw[j]
+			if long >= float(C.side_long) or ends:                 # joined along its side: level with it; else it only brushes past
+				for k in range(i0, i1):
+					if on[k] < 0:
+						raw[k] = maxf(raw[k], float(A.surf[side[i0]].y))
+		i0 = i1
+	var ys := PackedFloat32Array()
+	var reach := 5 if is_cart else 3
+	for i in n:
+		if on[i] >= 0:                                         # (on a paving it lies as that does)
+			ys.append(raw[i])
+			continue
+		var sum := 0.0
+		var cnt := 0
+		for j in range(i - reach, i + reach + 1):
+			var jj := posmod(j, n - 1) if L.closed else j
+			if jj >= 0 and jj < n and (Meets.cfg.get("pull", true) or on[jj] < 0):
+				sum += raw[jj]
+				cnt += 1
+		ys.append(sum / cnt)
+	return ys
+
+
+static func _run_to(pts: PackedVector2Array, a: int, b: int) -> float:
+	var s := 0.0
+	for k in range(a, b):
+		s += pts[k].distance_to(pts[k + 1])
+		if s > 10.0:
+			break
+	return s
+
+
+static func _come(f: PlotField, all: Array, A: Meets, g: Dictionary) -> void:
+	var C: Dictionary = Meets.cfg
+	var pts: PackedVector2Array = f.plots.lines[g.li].pts
+	match str(g.how):
+		"level":
+			all[g.li] = come_to(all[g.li], pts, g.i, g.go, g.want, float(C.grade), float(C.grade_more), 0.0, true)
+		"steps":
+			var ys: PackedFloat32Array = (all[g.li] as PackedFloat32Array).duplicate()
+			var i: int = g.i
+			var up := ys[i]
+			var grade := minf(float(C.stairs), 0.5)
+			if _steep(ys, pts, i, g.go, float(C.stairs_look)):          # it is steps there by itself: there is no room for more before the edge (and houses stand beside them), so they go on down on to the piazza
+				var on := A.inside(g.li)
+				var most := 0.5
+				var s := 0.0
+				var k := i - int(g.go)
+				var y := up
+				while k >= 0 and k < ys.size() and on[k] == int(g.on) and s < float(C.stairs_in):
+					s += pts[k].distance_to(pts[k + int(g.go)])
+					y = move_toward(up, g.want, s * most)
+					ys[k] = y
+					if is_equal_approx(y, g.want):
+						break
+					k -= int(g.go)
+				if absf(y - float(g.want)) > 0.02:                         # (what is left of the drop has to go before it all the same)
+					var less := y - float(g.want)
+					k = i - int(g.go)
+					while k >= 0 and k < ys.size() and on[k] == int(g.on):
+						ys[k] = move_toward(ys[k], g.want, absf(less))
+						k -= int(g.go)
+					up -= less
+				grade = most
+			else:
+				up = g.want
+			all[g.li] = come_to(ys, pts, i, g.go, up, grade, 0.0, float(C.stairs_flat) if up == float(g.want) else 0.0, false)
+		"foot":                                                    # the piazza's own steps stand there: the lane begins at their foot
+			var st: Array = g.flight
+			var long := int(st[4]) * float(Levelling.cfg.step_tread)
+			var ys: PackedFloat32Array = (all[g.li] as PackedFloat32Array).duplicate()
+			var i: int = g.i
+			while i >= 0 and i < pts.size() and (pts[i] - (st[2] as Vector2)).dot(st[3]) < long and pts[i].distance_to(st[2]) < long + 2.0:
+				ys[i] = st[1]
+				i += int(g.go)
+			all[g.li] = ys if i < 0 or i >= pts.size() else come_to(ys, pts, i, g.go, st[1], float(C.grade), float(C.grade_more), 0.0, true)
+
+
+## Does a lane go up or down like steps by itself over the `far` metres from its point i on?
+static func _steep(ys: PackedFloat32Array, pts: PackedVector2Array, i: int, go: int, far: float) -> bool:
+	var s := 0.0
+	var k := i
+	while s < far and k + go >= 0 and k + go < ys.size():
+		s += pts[k].distance_to(pts[k + go])
+		k += go
+	return s > 0.5 and absf(ys[k] - ys[i]) > PlotField.STEP_GRADE * s
+
+
+## The heights ys, but from point i (which gets the height `want`) on outwards no steeper than `most` (or than `more` over what it is by itself), until it is
+## back at its own height. flat = so many metres stay level first. even = rounded off afterwards.
+static func come_to(ys: PackedFloat32Array, pts: PackedVector2Array, i: int, go: int, want: float, most: float, more: float, flat: float, even: bool) -> PackedFloat32Array:
+	var own := ys
+	var n := ys.size()
+	var out := ys.duplicate()
+	var y := want
+	var s := 0.0
+	out[i] = want
+	var last := i
+	var k := i + go
+	while k >= 0 and k < n:
+		var d := pts[k].distance_to(pts[k - go])
+		s += d
+		if s > flat:
+			var by := absf(own[k] - own[k - go])
+			var lim := by + more * d                                # (one that is a slope by itself does not become steps by this)
+			if by <= PlotField.STEP_GRADE * d:
+				lim = minf(lim, (PlotField.STEP_GRADE - 0.01) * d)
+			y = clampf(own[k], y - maxf(most * d, lim), y + maxf(most * d, lim))
+		out[k] = y
+		last = k
+		if s > flat and is_equal_approx(y, own[k]):
+			break
+		k += go
+	if even:
+		for turn in 2:
+			var sharp := out.duplicate()
+			for j in range(maxi(1, mini(i + go, last) - 1), mini(n - 1, maxi(i + go, last) + 2)):
+				if j != i and signi(j - i) == go:
+					out[j] = sharp[j - 1] * 0.25 + sharp[j] * 0.5 + sharp[j + 1] * 0.25
+	return out
+
+
+## Lane li's end lies on lane lj (near its point k): from lj's edge on it takes lj's height there, aslant as lj lies; further out it goes back to its own.
+static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, li: int, at_end: bool, lj: int, k: int) -> void:
+	var C: Dictionary = Meets.cfg
+	var L: Dictionary = f.plots.lines[li]
+	var pts: PackedVector2Array = L.pts
+	var M: Dictionary = f.plots.lines[lj]
+	var hw := f.plots.half_w
+	var n := pts.size()
+	var ys: PackedFloat32Array = (all[li] as PackedFloat32Array).duplicate()
+	var T: PackedFloat32Array = tilt.get(li, PackedFloat32Array())
+	T.resize(n)
+	var i := n - 1 if at_end else 0
+	var go := -1 if at_end else 1
+	var last := i                                              # its last point that lies on the other lane
+	var most := hw / sin(deg_to_rad(float(C.slant)))           # (one that comes in at a sharp angle runs beside it for long: only so far)
+	var held := 0.0
+	var end_on: bool = not M.closed and (k < 3 or k > (M.pts as PackedVector2Array).size() - 4)      # (end to end: neither has an edge there to come up to)
+	while not end_on and i >= 0 and i < n and i != (0 if at_end else n - 1):
+		if i != last:
+			held += pts[i].distance_to(pts[last])
+		if held > most or float(_on_line(M, all[lj], pts[i], k)[0]) > hw + 0.05:
+			break
+		last = i
+		i += go
+	var a := _on_line(M, all[lj], pts[last] + (L.nrm[last] as Vector2) * hw, k)
+	var b := _on_line(M, all[lj], pts[last] - (L.nrm[last] as Vector2) * hw, k)
+	var lean := 0.0 if end_on else clampf((float(a[1]) - float(b[1])) / (2.0 * hw), -0.2, 0.2)
+	var want := float(_on_line(M, all[lj], pts[last], k)[1])
+	i = n - 1 if at_end else 0
+	while i != last + go:
+		ys[i] = _on_line(M, all[lj], pts[i], k)[1]
+		T[i] = lean
+		i += go
+	var s := 0.0
+	var long := maxf(float(C.side_lane) - _run_to(pts, mini(last, n - 1 if at_end else 0), maxi(last, n - 1 if at_end else 0)), float(C.tilt_out))
+	while i >= 0 and i < n:
+		s += pts[i].distance_to(pts[i - go])
+		var x := 1.0 - s / long
+		if x <= 0.0:
+			break
+		ys[i] = lerpf(ys[i], want, x * x * (3.0 - 2.0 * x))
+		T[i] = lean * maxf(0.0, 1.0 - s / float(C.tilt_out))
+		i += go
+	all[li] = ys
+	if absf(lean) > 0.005:
+		tilt[li] = T
+
+
+## How far p lies from a lane near its point k, and the lane's height there: [metres, height].
+static func _on_line(M: Dictionary, ys: PackedFloat32Array, p: Vector2, k: int) -> Array:
+	var pts: PackedVector2Array = M.pts
+	var n := pts.size()
+	var best := [INF, ys[k]]
+	for q in range(k - 10, k + 10):
+		var j := posmod(q, n - 1) if M.closed else q
+		if j < 0 or j >= n - 1:
+			continue
+		var x := Geometry2D.get_closest_point_to_segment(p, pts[j], pts[j + 1])
+		var d := x.distance_to(p)
+		if d < best[0]:
+			var u := x.distance_to(pts[j]) / maxf(0.0001, pts[j].distance_to(pts[j + 1]))
+			best = [d, lerpf(ys[j], ys[j + 1], u)]
+	return best

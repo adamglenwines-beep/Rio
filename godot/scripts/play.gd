@@ -166,6 +166,7 @@ static func fix_plots(planned: Array, paving := []) -> int:
 			if bool(h.get("hand", false)):                       # plan G1: a hand-made plot is stored under its own id once it is approved
 				if owned.has(i):
 					h.erase("hand")
+					h["own_floor"] = []
 					fixed[str(h.pid)] = _whole_plot(planned, i, str(h.pid), paving, known)
 					n += 1
 				continue
@@ -187,6 +188,7 @@ static func fix_plots(planned: Array, paving := []) -> int:
 			id = "%s#%d" % [plot_id(h), k]
 			k += 1
 		h["pid"] = id
+		h["own_floor"] = []                                     # KA3: approved since then: its floor is taken from the lane as it lies now, once (PlotField._floors), and kept
 		fixed[id] = _whole_plot(planned, i, id, paving, known)
 		n += 1
 	return n
