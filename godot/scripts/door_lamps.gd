@@ -33,7 +33,6 @@ static func hang(wall: Node3D, at: Vector3) -> void:
 	l.add_to_group(GROUP)
 	_shine(l)
 	wall.add_child(l)
-	wall.set_meta("door_lamps", (wall.get_meta("door_lamps", []) as Array) + [at.x])      # V11: a lit window near it leaves the ground to this lamp
 
 
 static func _shine(l: OmniLight3D) -> void:
