@@ -106,6 +106,8 @@ func refresh(replan := true, by_parts := false) -> void:
 	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
 	lanes_behind = replan or _planned.is_empty()              # R2 (try 3): until the lanes are laid anew below, the ramps are taken as they stood
 	sync_pads()
+	if quays().mend():                                      # KA4: a small gap beside a quay that stands was paved
+		quays_changed()
 	_fn = FreezeLog.fine("pads", _fn)
 	_route_obs = null
 	_dbg = []
