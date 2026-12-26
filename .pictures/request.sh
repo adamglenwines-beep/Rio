@@ -1,5 +1,5 @@
-AT='/home/user/wt/sea'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-lip'
+AT='/home/user/wt/sails'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-sails-j'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-lip/new1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/ramp_lip.gd' '--quay' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-lip/new1' '--at=sand,67.4,58.6/slope,88.6,47.2/cliff,-69.8,-63.4/steps,477.7,-292.7/pebbles,61.8,-97.6' '--view=near,sand,150,38,5.5,-5.4,1.1/his,sand,-42,36,15,-3,1/far,sand,-30,42,34,-2,1/low,sand,205,14,5,-5.6,1.1/near,slope,150,38,5.5,-1,1.1/his,slope,-42,36,13,-1,1/near,cliff,150,45,6,-1,1.1/his,cliff,-42,40,14,-1,1/near,steps,150,38,6,-7.6,1/his,steps,-42,36,16,-5,1/near,pebbles,150,38,5.5,-3.4,1.1/his,pebbles,-42,36,15,-2,1/his,quay,-42,36,15,-0.5,1/near,quay,150,38,6,-0.6,1.1/town,sand,-30,38,75,-2,1')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/j-sails/g1.log' 'godot' '--headless' '--fixed-fps' '30' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/big_toss_day.gd')
