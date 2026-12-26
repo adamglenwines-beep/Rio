@@ -1,6 +1,6 @@
 class_name Wakes
 extends Node3D
-## T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
+## T2: the wakes of the tartane and leudi: one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
 ## It looks at what floats on the sea (Sea.floats) and picks out the boats of the kinds in data/big_boats.json, block "wake", old models and new; nothing
 ## else has to tell it anything. For each it keeps a handful of points where the stern has been. A strip is drawn only near the eye.
 ## Off: Test tools "Wakes", --nowakes.
@@ -128,9 +128,7 @@ func _find() -> void:
 		if not is_instance_valid(f.node) or wakes.has((f.node as Node3D).get_instance_id()):
 			continue
 		var kind := BigBoats.kind_of(f.node)
-		if not cfg.kinds.has(kind) and kind.contains("gozzo"):
-			kind = "gozzo"                                     # V14: one kind of wake for every boat, the small ones too (not with the shore of before)
-		if not cfg.kinds.has(kind) or (kind == "gozzo" and not StoneRun.on("sea_shore")):
+		if not cfg.kinds.has(kind):
 			continue
 		var base: Transform3D = f.base
 		var h := Vector2(base.basis.z.x, base.basis.z.z).normalized()
@@ -158,7 +156,7 @@ func _follow(w: Dictionary, dt: float) -> void:
 			w.trail = bare(stern)
 			w.strong = 0.0
 		else:
-			want = strength(step.dot(w.head) / dt, cfg) * float(cfg.kinds[w.kind].get("strong", 1.0)) * (1.0 - float(w.float.get("dry", 0.0)))
+			want = strength(step.dot(w.head) / dt, cfg) * (1.0 - float(w.float.get("dry", 0.0)))
 			w.strong = lerpf(want, w.strong, exp(-dt / float(cfg.settle)))
 			var newest := Vector2(w.trail[0].x, w.trail[0].y)
 			w.run = fmod(w.run + _gap(w) * floorf(newest.distance_to(stern) / _gap(w) + 0.0001), 3000.0)
