@@ -56,7 +56,8 @@ func run(m) -> void:
 			await _time(m, v[0], int(QA.arg("time", "3")))
 			continue
 		for tk in takes:
-			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor")))
+			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor") and not str(tk[0]).begins_with("oldwaves")))
+			_switch(m, "sea_waves", not str(tk[0]).begins_with("oldwaves"))      # V13: "oldwaves" = v1.418's waves and foam over the new floor
 			_switch(m, "sea_beds", not str(tk[0]).begins_with("oldfloor"))      # V12b: a take whose name begins with "oldfloor" has V12's sea over the old floor
 			var was := {}
 			for p in tk[1]:
