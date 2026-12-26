@@ -115,8 +115,6 @@ static func _strip(mb: MeshBuilder, mat: String, a: Vector2, b: Vector2, ya: flo
 	var g0 := clampf(float(ground.call(p0)) + over, ya - 0.4, ya + 0.15)
 	var g1 := clampf(float(ground.call(p1)) + over, yb - 0.4, yb + 0.15)
 	var h := maxf(ya - g0, yb - g1)
-	h = maxf(h, maxf(ya - float(ground.call(a)), yb - float(ground.call(b))))      # (beside a lane dug into a slope the ground is lowest right at the stones and rises again: a small ditch)
-	h = maxf(h, (ya + yb + g0 + g1) * 0.5 - 2.0 * float(ground.call((a + b + p0 + p1) * 0.25)))
 	mb.quad(mat, _at(a, ya), _at(b, yb), _at(p1, g1), _at(p0, g0), Vector3.UP, step_col(h), [Vector2(na, 0), Vector2(nb, 0), Vector2(far - 1.0 + nb, 0), Vector2(far - 1.0 + na, 0)])
 	return h
 
