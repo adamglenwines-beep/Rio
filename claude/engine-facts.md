@@ -492,3 +492,11 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - Shown by a small script: 64 jobs that ask for remembered heights crash 8 times of 8, `height_afresh()` 0 of 8.
 - Rule: a function that runs in a `WorkerThreadPool` group task reads only, or takes a `Mutex` for what it writes. Look at what it *calls*, too. `tests/foot_ways_test.gd` watches this one.
 - Reading a data file the first time it is needed is writing as well: read it before the threads begin.
+
+## When a graphics driver stops answering: how to read Godot's last lines (26 Dec 2026)
+- Once, on Adam's PC, the screen went black while v1.433 showed an empty island, and Windows wrote that the NVIDIA driver had stopped responding (event 4101, the only one in its list). Short black flashes had been seen there
+  before that day, also while the editor prepared pictures. So driver, cable, card or power supply come first; the cause is **not known**.
+- `godot.log` then ends with "Last known breadcrumb" lines, **newest first**. Only the panels (UI), the sky's reflection and the last hand-over to the screen (BLIT) leave such a mark in Godot 4.7.2: **the island, the sea and
+  the shadows leave none, so the list can neither blame nor clear them.** `--accurate-breadcrumbs` makes the order exact, for a run that is meant to catch it.
+- Looked through for it: every loop in our shaders has a fixed end, and every count the game hands to them is held to the length of its list. Keep it so: no `while`, no count from the game without a limit.
+- The game's own diary (`user://freeze_logs`) tells whether it slowed down first. Here it did not: 28 ms a picture, steady memory, then nothing.

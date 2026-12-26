@@ -72,7 +72,7 @@ func _init() -> void:
 	for aside in _arg("aside", "0").split(","):
 		var x := float(aside)
 		var sp := {"yaw": 0.0, "at": Vector2(0, -4.45)}
-		var stone := PropKit.add(w, "bollard_stone", Vector3(x, 1.2, 0.95), 0.0, _arg("kind", "Plain"))      # (--kind=Roped: with rope about its waist)
+		var stone := PropKit.add(w, "bollard_stone", Vector3(x, 1.2, 0.95), 0.0, "Plain")
 		var boat := GozzoNew.make("Afloat", {})
 		w.add_child(boat)
 		var crew := GozzoNew.board(boat, 7)

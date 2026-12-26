@@ -6,10 +6,8 @@ extends SceneTree
 
 const VIEWS := {                         # yaw (0 = from the sea), pitch, metres away, what it looks at: along the way (d), height
 	"close": [62.0, -14.0, 9.5, -1.8, 0.9], "side": [90.0, -8.0, 12.0, -1.0, 0.9], "bow": [148.0, -13.0, 7.0, -3.0, 1.1], "stern": [-35.0, -16.0, 8.5, 1.0, 0.6],
-	"his": [-42.0, -36.0, 15.0, -2.6, 0.2], "back": [150.0, -28.0, 11.0, -2.4, 0.6], "low": [-28.0, -7.0, 9.0, -2.2, 0.4], "down": [178.0, -24.0, 7.5, -2.6, 0.6], "crest": [-150.0, -50.0, 3.0, -2.6, 1.1], "far40": [-42.0, -36.0, 40.0, -2.6, 0.2], "stones": [-60.0, -40.0, 4.0, 0.6, 0.4], "post": [-50.0, -26.0, 3.2, -4.4, 1.4], "wench": [60.0, -22.0, 4.0, -5.2, 1.6], "keelview": [-12.0, -3.0, 4.5, 0.6, 0.5],
 	"over": [10.0, -60.0, 7.0, -3.0, 0.5], "winch": [140.0, -12.0, 5.0, -4.2, 1.5], "crank": [65.0, -10.0, 4.5, -4.2, 1.3], "front": [-25.0, -14.0, 5.0, -4.2, 1.3], "left": [-75.0, -14.0, 9.5, -1.8, 0.9], "high": [40.0, -38.0, 45.0, 2.0, 0.0], "usual": [30.0, -42.0, 110.0, 2.0, 0.0], "in": [62.0, -14.0, 9.0, 6.0, 0.6]}
-const GROUND := {"deep": [1.0, 1.0, 1.0, 1.0, -0.6, -0.7, -0.8, -0.9, -0.7, -0.9, -1.1, -1.25, -1.35, -1.45, -1.55, -1.6, -1.7, -1.74, -1.79, -1.91, -2.01, -2.13],
-	"steep": [1.73, 1.64, 1.54, 1.42, 1.29, 1.12, 0.91, 0.69, 0.46, 0.14, -0.25, -0.46, -0.67, -0.87, -1.07, -1.27, -1.46, -1.64, -1.79, -1.91, -2.01, -2.13],
+const GROUND := {"steep": [1.73, 1.64, 1.54, 1.42, 1.29, 1.12, 0.91, 0.69, 0.46, 0.14, -0.25, -0.46, -0.67, -0.87, -1.07, -1.27, -1.46, -1.64, -1.79, -1.91, -2.01, -2.13],
 	"gentle": [1.62, 1.5, 1.39, 1.29, 1.19, 1.08, 0.95, 0.82, 0.68, 0.54, 0.39, 0.08, -0.15, -0.28, -0.4, -0.51, -0.62, -0.72, -0.81, -0.89, -0.92, -0.99],
 	"ramp": [1.35, 1.25, 1.2, 1.1, 0.9, 0.6, 0.2, -0.1, -0.45, -0.75, -1.0, -1.15, -1.25, -1.35, -1.45, -1.5, -1.6, -1.64, -1.79, -1.91, -2.01, -2.13]}
 
@@ -31,7 +29,7 @@ func _arg(k: String, other := "") -> String:
 
 
 func _high(p: Vector2) -> float:                              # dir = -z: d = -z
-	var a: Array = GROUND["deep" if _arg("shore") == "deep" else kind]   # (Y6: deep = the ramp stands free in the water, as at a quay)
+	var a: Array = GROUND[kind]
 	var u := clampf(-p.y + 6.0, 0.0, a.size() - 1.001)
 	return lerpf(a[int(u)], a[int(u) + 1], u - floorf(u))
 
@@ -39,54 +37,6 @@ func _high(p: Vector2) -> float:                              # dir = -z: d = -z
 func _ramp(p: Vector2) -> float:
 	var z := -p.y + 3.0
 	return maxf(_high(p), 1.17 - maxf(z, 0.0) * 0.3) if z < 7.0 else _high(p)
-
-
-## The paving and the walls round the ramp, nearly as the game lays them (field_harbour.gd _lay_ramp), and with the new look the ramp itself.
-func _stone_round(w: Node3D) -> void:
-	StoneWall.ready()
-	LaneStone.ready()
-	var top := Vector2(0, 3)
-	var d := Vector2(0, -1)
-	var tint := StoneWall.tint(Origins.colour(Origins.of_island("")))
-	var sw := StoneWall.new(5)
-	sw.datum = 1.2
-	sw.wet_y = 0.45
-	var z0 := 0.0 if BoatRamp.on() else 0.6
-	if BoatRamp.on():
-		BoatRamp.ready()
-		sw.weed = BoatRamp._col(BoatRamp.cfg.wet.weed_col)
-		var laid := BoatRamp.lay(w, top, d, 1.2, 0.3, 7.0, tint, _arg("calm", "open"))
-		var tris := 0
-		print("QA ramp: %d triangles, lighter versions %s" % [BoatRamp.last_tris, str(RenderingServer.mesh_get_surface(laid.mesh.get_rid(), 0).get("lods", []).map(func(l): return l.index_data.size() / (2 if laid.mesh.surface_get_array_len(0) <= 65536 else 4) / 3))])
-		var r := Node3D.new()
-		w.add_child(r)
-		r.position = Vector3(0, 0, 3.0)
-		r.rotation.y = PI
-		BoatRamp.landing(r, 1.2, top)
-		RampWash.add(r, 1.17, 0.3, 7.0, _arg("calm", "open"))
-	var mb := MeshBuilder.new()
-	mb.quad("cobble", Vector3(-2.5, 1.2, 3.0 - z0), Vector3(2.5, 1.2, 3.0 - z0), Vector3(2.5, 1.2, 7.0), Vector3(-2.5, 1.2, 7.0), Vector3.UP)
-	for sd: float in [-1.0, 1.0]:
-		if BoatRamp.on():
-			mb.quad("cobble", Vector3(sd * 1.6, 1.2, 2.4), Vector3(sd * 2.5, 1.2, 2.4), Vector3(sd * 2.5, 1.2, 3.0), Vector3(sd * 1.6, 1.2, 3.0), Vector3.UP)
-		var L := PackedVector2Array()
-		var tp := PackedFloat32Array()
-		var bt := PackedFloat32Array()
-		for k in 15:
-			var z := lerpf(0.2, 7.0, k / 14.0)
-			L.append(top + d * z + Vector2(1.75 * sd, 0))
-			tp.append(1.17 - z * 0.3)
-			bt.append(minf(tp[k] - 0.1, -0.7))
-		sw.wall(L, bt, tp, -sd, tint, false, 0.0, Callable(), 0.4)
-		var x := 1.65 if not BoatRamp.on() else 1.8
-		sw.wall(PackedVector2Array([Vector2(2.5 * sd, 2.4), Vector2(x * sd, 2.4)]), PackedFloat32Array([-0.7, -0.7]), PackedFloat32Array([1.2, 1.2]), sd, tint, true, float(LaneStone.cfg.cap_depth), Callable(), 0.2)
-		sw.wall(PackedVector2Array([Vector2(2.5 * sd, 2.4), Vector2(2.5 * sd, 7.0)]), PackedFloat32Array([-0.7, -0.7]), PackedFloat32Array([1.2, 1.2]), -sd, tint, true, float(LaneStone.cfg.cap_depth), Callable(), 0.2)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mb.commit({"cobble": StoneWall.floor_material(3, "cobbles")})
-	if _arg("noshade") != "":
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	w.add_child(mi)
-	sw.commit(w)
 
 
 func _go() -> void:
@@ -183,9 +133,7 @@ func _go() -> void:
 		w.add_child(ramp)
 		ramp.position = Vector3(0, 0, 3.0)
 		ramp.rotation.y = PI
-		var slip: Node3D = PropKit.add(ramp, "slipway", Vector3(0, 1.2, 0), 0.0) if not BoatRamp.on() else null
-		RampWinch.add(ramp, slip, 1.2, Vector2(0, 3))
-		_stone_round(w)
+		RampWinch.add(ramp, PropKit.add(ramp, "slipway", Vector3(0, 1.2, 0), 0.0), 1.2, Vector2(0, 3))
 	BeachHaulShow.ready()
 	var boat: Node3D = GozzoNew.make("", {})
 	w.add_child(boat)
@@ -244,11 +192,7 @@ func _go() -> void:
 		for v in names:
 			Sea._clock = 200.0 + t / fast
 			var q: Array = VIEWS[v]
-			if _arg("bare") != "":                                  # Y6: only the ramp
-				boat.visible = false
-				for who in H._who.values():
-					(who as Node3D).visible = false
-			var at := Vector3(0, q[4], -(q[3] + (0.0 if _arg("bare") != "" else minf(H._d, 7.0) * 0.75 if H._d < 100.0 and v != "usual" else 0.0)))
+			var at := Vector3(0, q[4], -(q[3] + (minf(H._d, 7.0) * 0.75 if H._d < 100.0 and v != "usual" else 0.0)))
 			cam.position = at + Vector3(0, 0, -q[2]).rotated(Vector3.RIGHT, deg_to_rad(-q[1])).rotated(Vector3.UP, deg_to_rad(q[0]))
 			cam.look_at(at)
 			await RenderingServer.frame_post_draw
