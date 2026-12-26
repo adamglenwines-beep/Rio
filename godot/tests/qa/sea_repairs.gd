@@ -84,6 +84,9 @@ func run(m) -> void:
 			for p in was:
 				mat.set_shader_parameter(p, was[p])
 	print("SEA done, %d pictures" % (views.size() * takes.size()))
+	if QA.has("hard"):                                          # Y4: --hard = end at once (on GitHub's machines the game often hangs for 15 minutes as it closes)
+		await m.get_tree().create_timer(0.5, true, false, true).timeout
+		OS.kill(OS.get_process_id())
 	m.get_tree().quit()
 
 

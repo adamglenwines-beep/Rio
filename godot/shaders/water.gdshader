@@ -256,17 +256,18 @@ uniform float net_stone = 0.35;               // how much of it is left on dark 
 // Y4 (26 Dec 2026): a sea floor with depth (data/sea_beds.json -> depth; Test tools "Sea: a floor with depth"; --flatfloor sets OLD_DEPTH in this text). "way" is
 // how many metres of water the eye looks through to a spot of the floor: its depth, and more the lower one looks.
 uniform vec2 y4_soft = vec2(1.0, 0.022);      // from how many metres of water on the floor gets softer, and how fast
-uniform vec2 y4_veil = vec2(1.5, 0.16);       // from how many metres on light and dark grow alike, and how fast
+uniform vec2 y4_veil = vec2(2.2, 0.055);      // from how many metres on light and dark grow alike, and how fast
 uniform vec3 y4_pale = vec3(0.9, 1.05, 1.2);  // what stones and weed melt into: the sand there, times this
 uniform vec3 y4_cala = vec3(0.31, 0.47, 0.50);    // the sand of Cala's own picture (data/sea_beds.json, cala: sand)
+uniform float y4_deep_dark = 0.5;             // over a dark bed the water itself stays dark longer than the stones can be told apart: how much slower that goes (1 = alike)
 uniform float y4_low = 0.8;                   // so much more water to look through at a low look (on top of the true way)
 uniform float y4_wobble = 9.0;                // metres of water down to which the ripples shift the floor more and more (4 before)
-uniform vec4 y4_web = vec4(0.8, 2.1, 34.0, 0.65);   // the second net of light: how strong, how much larger, degrees it is turned, how long it is drawn out with the wind
+uniform vec4 y4_web = vec4(0.7, 2.1, 34.0, 0.65);   // the second net of light: how strong, how much larger, degrees it is turned, how long it is drawn out with the wind
 uniform vec4 y4_net = vec4(0.2, 0.8, 2.6, 8.0);    // the nets begin between the first two depths; the small one is gone at the third + 2, both at the fourth
-uniform vec4 y4_gusts = vec4(60.0, 0.5, 0.1, 1.5);    // where the light gathers and where not: metres across, metres a second, least and most of the nets there
+uniform vec4 y4_gusts = vec4(60.0, 0.5, 0.2, 1.35);    // where the light gathers and where not: metres across, metres a second, least and most of the nets there
 uniform vec2 y4_far = vec2(0.07, 0.22);       // the nets fade where a dot of the screen covers this many metres
 uniform vec2 y4_flat = vec2(0.12, 0.42);      // and at a look as low as this (0 = along the water, 1 = straight down)
-uniform vec3 y4_sky = vec3(0.6, 0.5, 1.5);    // at a low look: more of the sky on the water, less of the floor, and that light more broken up by the ripples
+uniform vec3 y4_sky = vec3(0.6, 0.5, 0.3);    // at a low look: more of the sky on the water, less of the floor, and that light more broken up by the ripples
 uniform float y4_isle_open = 0.35;            // how much more broken up the beds of the other islands are
 #endif
 
@@ -948,7 +949,7 @@ void fragment() {
 #ifndef OLD_DEPTH
 	// Y4: light and dark on the floor grow alike with the water in between
 	fl = mix(melt * y4_pale * mix(1.0, 0.8, smoothstep(0.0, 0.6, dark)), fl, clear);
-	dark *= clear;
+	dark *= pow(clear, y4_deep_dark);
 #endif
 	// shadows of boats: where the sun's ray up from this bit of floor meets a hull at the surface
 	float shade = 0.0;
