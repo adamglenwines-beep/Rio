@@ -1,5 +1,5 @@
-AT='/home/user/wt/plants'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-quay-judge'
-LIMIT=1500
+AT='/home/user/wt/boats'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-k-goods-judge'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/k-quay-judge/o1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=kq-curve' '--qa=/tmp/claude-0/s/327723596098/scratchpad/k-quay-judge/shots.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/k-quay-judge/o1' '--old' '--quay=curve' '--at=0,0.2,0.55' '--views=endB,land')
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '900' '/tmp/claude-0/s/327723596098/scratchpad/k-goods-judge/oth.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/goods_moves.gd' '--others' '--until=14')
