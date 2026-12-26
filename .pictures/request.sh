@@ -1,6 +1,6 @@
-AT='/home/user/wt/haul'
-DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-haul'
-LIMIT=2340
+AT='/home/user/wt/light'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-light'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2300' '/tmp/claude-0/s/327723596098/scratchpad/t5/fn.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--fixed-fps' '12' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/toss_day.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/t5/fn' '--hour=11' '--film=film,-3,12.5')
-export T='2300'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/v5/t10.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/327723596098/scratchpad/v5/rounds.gd' '--out=/tmp/claude-0/s/327723596098/scratchpad/v5/t10' '--hours=11' '--ways=with' '--time' '--at=a,72,-30,40,-32,150' '--at=low,92,-74,180,-10,45')
+export QUIET='240'

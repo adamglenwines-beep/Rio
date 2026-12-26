@@ -50,7 +50,7 @@ func look() -> void:
 		var hid := str(b.get_meta("house", ""))
 		if b.has_meta("crew") and not D.is_empty() and (TarNet.on() or not _crews.has(hid)):
 			var place := int(b.get_meta("crew").place)
-			(_crews.get_or_add(hid, []) as Array).append({"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "boat": b, "key": BoatWays.key_of(b)})
+			(_crews.get_or_add(hid, []) as Array).append({"man": GozzoNew.clothes(place), "child": GozzoNew.clothes(place + 1), "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)})
 		elif str(b.get_meta("big_boat", "")) == "tartana" and TarNet.on() and not D.is_empty():   # T3-net: two families aboard
 			for p in SailingBoat.families(BoatWays.key_of(b)):
 				(_crews.get_or_add(hid, []) as Array).append({"man": p.man, "child": p.child, "leave": float(D.leave), "home": float(D.home), "key": BoatWays.key_of(b)})
@@ -72,8 +72,7 @@ func _of(b: Node3D) -> Dictionary:
 	if way.size() < 2:
 		way = PackedVector2Array([b.get_meta("home"), b.get_meta("spot")])
 	var hid := str(b.get_meta("house", ""))
-	var haul := BeachHaul.whole((b.get_meta("haul") as BeachHaulShow).P) if b.has_meta("haul") else 0.0   # P2: seconds they need at the beach, each way
-	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul])
+	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on()])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
 		return old
@@ -84,9 +83,9 @@ func _of(b: Node3D) -> Dictionary:
 	if b.has_meta("night"):
 		var N := _night(b)
 		var lands := float(_lands.get(hid, seconds(LiveFish.ready_hour(hid, "anchovies")) if NewTime.on else INF))
-		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides, haul)   # home when its fish lands, a little after dawn
+		D = FishTrips.night(N.x, day_s() + lands if lands < day_s() * 0.2 else N.y, metres, slides)   # home when its fish lands, a little after dawn
 	else:
-		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides, haul)
+		D = FishTrips.day(_lands[hid] if _lands.has(hid) else _usual(hid), metres, who, _nth(b), slides)
 	if not D.is_empty():
 		D["way"] = FishTrips.cut(way, float(D.share))
 		D["spot"] = D.way[-1]
@@ -259,6 +258,4 @@ func who_walks(hid: String, a: float, b: float) -> String:
 	if c.is_empty():
 		return ""
 	var leave := float(c.leave) + minf(0.0, f.boat_ways().late(str(c.key), "out", 0.0)) * day_s()   # (it may leave sooner, out of another's way)
-	if is_instance_valid(c.get("boat")) and c.boat.has_meta("haul"):   # P2: and before that they walk down to it
-		leave -= (c.boat.get_meta("haul") as BeachHaulShow).sets_out()
 	return "others" if FishTrips.out_then(leave, float(c.home), a, b, day_s()) else "crew"

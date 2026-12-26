@@ -9,7 +9,6 @@ var aboard := false                    # is anybody in the boat
 var out := 0.0                         # the oars: 0 = laid in the boat, 1 = out, in his hands
 var phase := 0.0                       # where in the stroke he is (0 to 1; 0 = the blades go in)
 var rows := false                      # is he pulling
-var backs := false                     # P2: it leaves a beach or a ramp: nobody lies beside it, so he puts the oars out at once and backs away with them
 var lay := false                       # H2: the oars are to be laid in although it is not near its place: he is about to throw his net
 var weight := 0.0                      # how much of the stroke shows in the boat's way (0 to 1)
 var rest := 0.0                        # the moment of the stroke he rests at: upright, the blades clear of the water
@@ -50,7 +49,7 @@ func ashore() -> void:
 ## A boat that is out. state: "out", "fishing" or "back" (BoatRoutes), or "slide" on its ramp or beach. went: metres since the last
 ## frame, less than 0 if it went astern. from_home: metres from its place. seconds: real ones since the last frame.
 func go(state: String, went: float, from_home: float, seconds: float) -> void:
-	var near := lay or state == "slide" or (not backs and state != "fishing" and from_home < float(cfg.oars.in_from if state == "back" else cfg.oars.out_from))
+	var near := lay or state == "slide" or (state != "fishing" and from_home < float(cfg.oars.in_from if state == "back" else cfg.oars.out_from))
 	if not aboard:                                            # just left, or first seen under way (a game loaded in the morning)
 		aboard = true
 		_wait = first * float(cfg.stroke.wait)
@@ -60,7 +59,7 @@ func go(state: String, went: float, from_home: float, seconds: float) -> void:
 	if seconds <= 0.0:
 		return
 	var S: Dictionary = cfg.stroke
-	var step := maxf(seconds / (float(cfg.oars.backs) if backs and state == "out" else oars_seconds), absf(went) / oars_within)   # (at the faster game speeds he has less time for it)
+	var step := maxf(seconds / oars_seconds, absf(went) / oars_within)   # (at the faster game speeds he has less time for it)
 	if near:                                                  # between its neighbours: the oars laid in
 		if out < 1.0 or _settled(seconds):
 			out = maxf(0.0, out - step)
@@ -73,8 +72,6 @@ func go(state: String, went: float, from_home: float, seconds: float) -> void:
 		_settled(seconds)
 		return
 	if not rows:
-		if backs and state == "out":
-			_wait = 0.0
 		_wait -= maxf(seconds / float(S.slowest), absf(went) / metres)
 		if _wait > 0.0:
 			return
@@ -94,15 +91,6 @@ func _settled(seconds: float) -> bool:
 	var step := seconds / float(cfg.stroke.settle)
 	phase = rest if step >= left else fposmod(phase + step, 1.0)
 	return phase == rest
-
-
-## T5: he has the oars in the boat now and leaves his seat, whatever was left of that.
-func settled() -> void:
-	aboard = true
-	rows = false
-	out = 0.0
-	weight = 0.0
-	phase = rest
 
 
 ## How far ahead of its place the boat is drawn, along its own length, in metres: it runs on after each pull.
