@@ -9,6 +9,7 @@ static var cfg := {}
 static var _mats := {}                 # how high it is wet and how grainy -> its material
 static var _rope: StandardMaterial3D
 static var _posts := {}                # a bollard's meshes: kind -> Mesh
+static var _laid := {}                # a ramp's stones, kept: where it stands -> [Mesh, triangles] (laying them takes about 50 ms here; the paving behind it is laid again whenever a neighbour changes)
 static var last_tris := 0              # of the ramp laid last (for checks)
 
 
@@ -287,17 +288,22 @@ static func step_up(x: float, z: float, slope: float) -> float:
 ## out; tint: the stone of the walls beside it; calm: how open the sea is there.
 static func lay(parent: Node3D, top: Vector2, dir: Vector2, deck: float, slope: float, length: float, tint: Color, calm: String) -> MeshInstance3D:
 	ready()
-	var b := Bits.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([top.snapped(Vector2(0.01, 0.01)), "boat ramp"])
-	_setts(b, rng, deck, slope, length, tint * _tone(cfg.setts.tint))
-	_kerbs(b, rng, deck, slope, length, tint * _tone(cfg.kerb.tint))
-	_runners(b, rng, deck, slope)
-	_rings(b, rng, deck)
-	last_tris = b.I.size() / 3
+	var key := hash([top.snapped(Vector2(0.01, 0.01)), deck, slope, length, tint, calm])
+	if not _laid.has(key):
+		var b := Bits.new()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([top.snapped(Vector2(0.01, 0.01)), "boat ramp"])
+		_setts(b, rng, deck, slope, length, tint * _tone(cfg.setts.tint))
+		_kerbs(b, rng, deck, slope, length, tint * _tone(cfg.kerb.tint))
+		_runners(b, rng, deck, slope)
+		_rings(b, rng, deck)
+		if _laid.size() >= int(cfg.far.kept):
+			_laid.clear()
+		_laid[key] = [_mesh([[b, material(calm)]]), b.I.size() / 3]
+	last_tris = _laid[key][1]
 	var mi := MeshInstance3D.new()
 	mi.name = "BoatRamp"
-	mi.mesh = _mesh([[b, material(calm)]])
+	mi.mesh = _laid[key][0]
 	mi.transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)), Vector3(top.x, 0.0, top.y))
 	mi.visibility_range_end = float(cfg.far.seen)
 	parent.add_child(mi)

@@ -1126,7 +1126,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	var y0 := float(r.y0)
 	var to := float(r.steps_to)
 	var y2 := float(r.y2)
-	var fresh := BoatRamp.on() and land == "island"               # Y6
+	var fresh: bool = BoatRamp.on() and land == "island" and (s.dir as Vector2) != Vector2.ZERO     # Y6 (no direction: this is a quay's own way to the lane, not a boat ramp)
 	var start := float(C.start)
 	var strips := []
 	if fresh:

@@ -22,6 +22,6 @@
  "winch": {"legs": 0.36, "drum": [0.21, 0.1], "cheek": [0.215, 0.022], "rope": [0.018, 11], "layers": 2, "second": 0.66, "tint": [0.86, 0.73, 0.62]},
  "wash_about": "The sea washing up it (data/harbour.json slipway.wash) over these darker stones: clearer water, so that the wet stones and the weed show through.",
  "wash": {"water_alpha": 0.07, "foam_amount": 0.85, "wet_dark": 0.6, "water": [0.45, 0.68, 0.62]},
- "far_about": "seen = how many metres off it is drawn at all (its lighter versions for further off are made and chosen by Godot itself).",
- "far": {"seen": 900.0}
+ "far_about": "kept = so many ramps' stones are remembered, so that they need not be laid again when something beside one changes. seen = how many metres off it is drawn at all (its lighter versions for further off are made and chosen by Godot itself).",
+ "far": {"seen": 900.0, "kept": 40}
 }

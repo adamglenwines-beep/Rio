@@ -33,6 +33,7 @@ func _go() -> void:
 	ok(lods.size() >= 3, "and Godot has lighter versions of it", str(lods.size()))
 	ok(a.mesh.get_surface_count() == 1, "all in one draw")
 	var V: PackedVector3Array = a.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	BoatRamp._laid.clear()                                        # (laid anew, as after a load)
 	var b: MeshInstance3D = lay.call(Vector2(10, 20))
 	ok(V == b.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "the same place gives the same stones")
 	var c: MeshInstance3D = lay.call(Vector2(14, 20))

@@ -24,6 +24,8 @@ func run(m_) -> void:
 		for g in ["stone", "wood", "lime"]:
 			Towns.book(tid).stock[g] = 999
 	var at := await _build()
+	var more: int = f.find_children("BoatRamp", "MeshInstance3D", true, false).size()      # each boat ramp has one slope, and nothing else has any (a quay's way to the lane is laid by the same hand)
+	print("Boat ramps: %d slopes drawn for %d ramps: %s" % [more, f.services.filter(func(q): return str(q.kind) == "slipway").size(), "well" if BoatRamp.last_tris == 0 or more == 2 * f.services.filter(func(q): return str(q.kind) == "slipway").size() else "FAULT"])
 	if QA.has("time"):
 		await _time(at)
 		m.get_tree().quit()
