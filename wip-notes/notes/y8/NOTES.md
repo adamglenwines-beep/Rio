@@ -40,3 +40,13 @@
 - In now_quay's camera the child is hidden behind the man at +0.4 s (they stand side by side along the line of sight): take one more view turned by 60 degrees or so to see that he is free of the man, on the paving and off the bollard.
 - now_plain (gozzo without a toss, and the pier) was still running on GitHub when the first helper stopped: start it again if y8/now_plain is empty:
   $S/y8/film.sh now_plain quay plain:plain:-1.0:1.2:110:-16:7.5,pier:pier:-1.0:1.2:-60:-16:7.5 --notoss
+
+# Second helper (26 Dec, from 05:33 UTC)
+- The films were looked at picture by picture (s1.jpg, s3.jpg, s4.jpg): man, child, basket and shadow come and go together; the child is free of the man and on the paving; no flash. Kept as it is.
+- The gap of up to 0.46 s is gone: the rules look at the harbour every 0.5 s of the game (GameClock.step) and send the fish off at the first look after "home". The crew now stays aboard until that look
+  (StepAshore.waits; field_harbour.gd "held"; toss_show.gd when(.., held) and busy()). Rules untouched. Now 0.08 to 0.12 s hardly anybody, at every boat, 1x, 5x and 10x (m1 to m4.log).
+- Back at the quay he now ALWAYS fades away, also when he fetches more fish (before: a sharp disappearance, as the film "back" of now2 showed), and fades in again with it.
+- toss_day.gd expects "home" at the rules' look (home + waits). step_ashore.gd --pause compares how much of them is seen, not where (the boat rocks in a pause: Y7's matter).
+- haul_day: 3 faults, the same 3 with --sharpstep: older than Y8.
+- new_game.gd: PASS (ng3.log). toss_day 0 faults, berthing (quay, quay_here) 0 faults, the fish the same with and without --sharpstep (only "crew off the boat" is up to 0.5 s later, now the very moment the fish goes). step_ashore --pause: nobody changes.
+- READY for the routine helper: CHECKS.md (3 is done except berthing at fast and fastest). README.txt is a draft.
