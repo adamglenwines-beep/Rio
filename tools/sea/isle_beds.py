@@ -223,7 +223,7 @@ def plan(name, number):
     bed = (b - np.interp(1 - share, np.linspace(0, 1, 101), levels)) * P['size'] * 0.5       # about metres inside a bed's edge
     D = P['depth']
     bed = np.minimum(bed, free)
-    bed -= (1 - step(D[0], D[1], depth)) * 8 + step(D[2], D[3], depth) * 40
+    bed -= (1 - step(D[0], D[1], depth)) * 40 + step(D[2], D[3], depth) * 40
     level = P['buried'] * step(-P['edge'] * 0.6, P['edge'] * 0.4, -bed)                      # 0 = all bare, buried = all sand
     x0, z0, size = C['square']
     if number == 0:                                           # Cala's own square has its own picture: none of these in it, and none that is cut off at its edge

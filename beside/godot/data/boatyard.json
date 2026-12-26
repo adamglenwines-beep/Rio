@@ -1,0 +1,51 @@
+{
+ "about": "S3: boats are built, not free (rules in scripts/boatyard.gd). on = boats must be owned (false = the Test tools switch 'Boats free': everything works as before v1.116). start = the boats the first town has when a game begins. found_with = the boats a newly founded town has (its settlers' own), on top of the boat that carried them. build = what each boat costs at a boatyard (stored goods and coin, paid when ordered) and how many rent days of work it takes. A boatyard works on one boat at a time, and only while a family with no function is free to be its boatwright. queue_most = orders a town may have waiting. Each fishing family needs one gozzo; each sea route, outpost camp and founding voyage needs one boat of its kind.",
+ "on": true,
+ "start": {
+  "gozzo": 3
+ },
+ "found_with": {
+  "gozzo": 2
+ },
+ "build": {
+  "gozzo": {
+   "name": "gozzo",
+   "wood": 2,
+   "coin": 3,
+   "days": 2
+  },
+  "tartana": {
+   "name": "tartana",
+   "wood": 6,
+   "coin": 10,
+   "days": 4
+  },
+  "leudo": {
+   "name": "leudo",
+   "wood": 10,
+   "coin": 20,
+   "days": 6
+  }
+ },
+ "queue_most": 4,
+ "job": "Boatwright",
+ "moored": {
+  "about": "Overnight 3 (v1.157): a town's idle boats (owned, not at work) are moored alongside its dock, the biggest first, alternate sides, from the dock's end towards the shore (keeping shore_keep metres clear), gap metres apart, off metres from the dock; what does not fit lies at anchor beyond the dock's end. With no dock they lie off the boatyard's shore. A boat loaded to found a town is moored first, with its cargo on deck. length and beam per kind in metres (from the models); variant = the model's look (Afloat: sails furled).",
+  "length": {
+   "gozzo": 7.1,
+   "tartana": 18.2,
+   "leudo": 19.2
+  },
+  "beam": {
+   "gozzo": 2.2,
+   "tartana": 4.4,
+   "leudo": 5.4
+  },
+  "gap": 2.0,
+  "off": 1.6,
+  "end_keep": 1.5,
+  "shore_keep": 4.0,
+  "variant": "Afloat",
+  "click_px": 60
+ }
+}

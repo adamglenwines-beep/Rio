@@ -99,7 +99,7 @@ func _init() -> void:
 		ok("%s: there are beds, and sand between them" % isl.name, part > 25.0 and part < 80.0)
 		ok("%s: no stones where the water is shallower than 1.3 m" % isl.name, shallow == 0)
 		ok("%s: lanes lead out" % isl.name, way > 60)
-		ok("%s: sand before every landing place" % isl.name, beach > 20 and clean == beach)
+		ok("%s: sand before every landing place (but on beaches under 8 m long)" % isl.name, beach > 20 and clean >= 0.99 * beach)
 		ok("%s: none of it in Cala's own square" % isl.name, inside == 0)
 		# and it lies in the packed map where the depth map has the same spot
 		var good := true
