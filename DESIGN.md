@@ -485,7 +485,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A gozzo is rowed (H1, 24 Dec 2026).** A man rows it out and home with a child aboard, in time with the boat's own speed; while it
   fishes he rests on his oars. At its place it lies empty, the oars laid inside. Each house's crew has clothes and a pace of its own.
 - **He throws the net (H2, 26 Dec 2026; Adam: "try 5 is a pass").** At the fishing place the man lays in his oars, stands, throws a round net and hauls it in hand over hand; the crate fills with each throw; neighbours never throw together.
-- **A rope tossed on to a bollard (T5, 29 Dec 2026).** A fishing gozzo with its berth at a quay and a bollard in reach glides in, its man takes the coil from the foredeck, tosses the loop over the stone, pulls in hand over hand and makes fast; that rope is the mooring rope. Home at the same second as before; only at the normal speed.
 - **The tartana works a net from two poles (T3, 26 Dec 2026).** At its fishing place it lies side-on to the wind; two men put a net out between two poles, haul it in, and heave a bag of fish over the rail; the fish run out on the deck and into the crates. Two families are aboard and the same people carry the catch ashore. Drawing and people only: the day's catch, hours and coin are unchanged. It is a thing to come close for: from the usual height only the boat lying still is seen. `scripts/tar_net.gd`, `data/tar_net.json`.
   Drawing only, and only at the normal speed (a throw takes about 35 seconds). A boat does not leave with its net in the water. Rules `godot/scripts/net_throw.gd`, numbers `godot/data/net.json`.
 - **The sailing gozzo is the rowing gozzo with a mast (T4, 26 Dec 2026).** One hull for both (`kit/props/gozzo/`); colours by owner and number from the fishing boats' list, the same with the sail up, rolled up and tied up. Measures and look in `godot/data/sail_gozzo.json`.
@@ -849,13 +848,9 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **The sea floor at Cala (V12b, Dec 2026):** clear water over a floor that has a shape. Large dark beds of stone and weed on both sides of a plain, pale turquoise way of sand, which leads from the
   landing beach to the open sea (it must always look as if a gozzo can land); a few big boulders seen by themselves, with a sunlit and a dark side; the stones' shadows follow the sun; a net of sunlight on the
   sand that changes its shape and does not slide; everything bluer and dimmer the deeper it lies. Looks only. No stone's top is less than 1.2 m under the water, and no dark ring lies round the rocks that stand
-  out of it. The other bays have the net, weaker; their beds and lanes came with V13.
-- **A calmer sea, lace foam, floors for every shore (V13, Dec 2026):** the open sea is about 1.2 m from dip to crest on an ordinary day (it was 2 m), and from above its swell reads as broad, darker dips.
-  Boats ride the same lower waves. Foam is a broken web in patches with water in its holes, and round rocks and walls it comes up with the wave. Along every shore, on all four islands, lie dark beds of
-  stone and weed with sand between them; in front of each beach where a gozzo can land the floor is plain sand and a lane of sand leads out. Looks only: depths, berths and building are as they were.
-  Numbers `godot/data/water.json` (`lace`) and `godot/data/sea_beds.json` (`isles`).
-- **Cloud shadows (V5, Dec 2026):** by day large soft shadows of clouds, 100 to 400 m across, drift with the one wind over land, roofs, trees, boats and sea alike, about a sixth
-  darker; a quarter to a third of the map lies in shade. None at night; marks, arrows and numbers are never darkened. Numbers: `godot/data/look.json` (`v5`).
+  out of it. The other bays have the net, weaker; their floors follow in V14.
+- **Calm sea, foam like lace (V13, first part, Dec 2026):** about 1.2 m from dip to crest on an ordinary day; from above the swell reads as broad dark dips and lighter tops. Foam is a broken web in
+  patches with water in its holes, never a solid white crust, and it arrives with the wave, round rocks too. Boats, buoys and drawing ride the same waves (`data/water.json` "lace").
 - **The sun's and the moon's shadows reach as far as the camera sees (V4, Dec 2026)**, however high it is; before, they ended 110 m from the camera and most of the town had
   none from above. In the late afternoon the hill's own shadow therefore lies over the town. Numbers `godot/data/sun_shadows.json`.
 - **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
