@@ -250,6 +250,9 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 					if part != null:
 						part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	for w in info.walls:
+		SunReach.sheet(w.node, w.length, hgt)              # V4 (26 Dec 2026): one sheet throws the wall's shadow once he is high up
+
 	# gutters under the eaves and drainpipes down the corners (kit.json -> rules.fixings.drain)
 	var D: Dictionary = Kit.rules.get("fixings", {}).get("drain", {})
 	if not D.is_empty() and spec.get("drains", true):
@@ -334,6 +337,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			cmi.mesh = cmb.commit(call)
 			cmi.position = Vector3(cen.x, 0, cen.y)
 			root.add_child(cmi)
+			SunReach.box(cmi, not plain)                              # V4
 		elif rect:
 			House._chimney(mb, rng, spec.w, spec.d, hgt, plain)
 		else:
@@ -347,6 +351,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	roof.mesh = mb.commit(all)
 	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	root.add_child(roof)
+	SunReach.twin(roof, false)                             # V4
 	if tiled:
 		RoofTiles.attach(root, far_sink, 1)
 		RoofTiles.later(root, func() -> void: draw_roof.call(MeshBuilder.new()))

@@ -1,0 +1,4 @@
+# T3-hoist, ROUTINE HELPER 2 (25 Dec 22:30 UTC): READ FIRST
+Done on 2759461e: farfull all pass (out/t2.out), scripted game old = new (out/fresh_old2.log c7ca3a93, houses 74c248fb), sheet and clip anew (mk2.py, clip2.py) committed 9bdbc5a2, readme.md.
+Running: timing tim2.sh on GitHub (out/r_tim3.log when back, ~40 min from 22:22). r_tim2 was cancelled (tim2.gd was not sent).
+Seen: in m1 frames 015-019 the red-capped man looks to walk in the air above the far rail.
