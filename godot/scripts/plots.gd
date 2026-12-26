@@ -1662,22 +1662,29 @@ var _near_kept := {}             # v1.274: what it found, until the lanes are la
 func nearest_sample(p: Vector2) -> Array:
 	if _near_kept.has(p):
 		return _near_kept[p]
-	var best := [-1, 0, 99.0]
+	var line := -1                                            # V10 (25 Dec 2026): a lane's points are fetched once, not for each of them: the same answer in half the time
+	var at := 0
+	var near := 99.0
+	var held := -1
+	var lp := PackedVector2Array()
 	var bx := int(floor(p.x / BUCKET))
 	var bz := int(floor(p.y / BUCKET))
 	for dz in [-1, 0, 1]:
 		for dx in [-1, 0, 1]:
-			var arr = _buckets.get(Vector2i(bx + dx, bz + dz))
-			if arr == null:
+			var there := Vector2i(bx + dx, bz + dz)
+			if not _buckets.has(there):
 				continue
-			var k := 0
-			while k < arr.size():
-				var lp: PackedVector2Array = lines[arr[k]].pts
-				var si: int = arr[k + 1]
-				var d := p.distance_to(lp[si])
-				if d < best[2]:
-					best = [arr[k], si, d]
-				k += 2
+			var arr: PackedInt32Array = _buckets[there]
+			for k in range(0, arr.size(), 2):
+				if arr[k] != held:
+					held = arr[k]
+					lp = lines[held].pts
+				var d := p.distance_to(lp[arr[k + 1]])
+				if d < near:
+					line = held
+					at = arr[k + 1]
+					near = d
+	var best := [line, at, near]
 	if _near_kept.size() > 80000:
 		_near_kept.clear()
 	_near_kept[p] = best
