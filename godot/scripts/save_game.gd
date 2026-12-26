@@ -77,7 +77,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"plot_edit": PlotEdit.to_save(),                        # plan G1: hand-made plots and bare ground
 		"plot_draw": PlotDraw.to_save(),                        # plot drawing: the zones and their planned houses
 		"cottages": Cottages.to_save(),                         # v1.217
-		"terraces": Terraces.to_save(),                         # K7: the walls the player built on the hill
 		"ramps": Ramps.to_save(),                               # R1: the steps the player made into ramps
 		"door_steps": DoorSteps.kept,                           # X1X2: which steps each approved house was given, and which way they go down
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
@@ -186,7 +185,6 @@ static func load_into_statics(slot: String) -> bool:
 	PlotEdit.from_save(d.get("plot_edit", {}))                # plan G1 (a save from before has none)
 	PlotDraw.from_save(d.get("plot_draw", null))              # plot drawing
 	Cottages.from_save(d.get("cottages", {}))                # v1.217 (a save from before has none)
-	Terraces.from_save(d.get("terraces", null))              # K7
 	Ramps.from_save(d.get("ramps", []))                      # R1
 	DoorSteps.kept = d.get("door_steps", {})                 # X1X2
 	Play.approved_town = P.approved_town
