@@ -1,7 +1,5 @@
-AT='/home/user/wt/haul'
-DATA=''
-LIMIT=1500
+AT='/home/user/wt/plants'
+DATA='/tmp/claude-0/s/327723596098/scratchpad/xdg-plants'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/327723596098/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '1500' '/tmp/claude-0/s/327723596098/scratchpad/p2/t7/tests.log' 'env' 'LOGS=/tmp/claude-0/s/327723596098/scratchpad/p2/t7/tests' 'J=4' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/327723596098/scratchpad/p2/t7/tests'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/327723596098/scratchpad/g.sh' '2400' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/fresh_old3.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/327723596098/scratchpad/t3-hoist/out/fresh_old3.log' '--nohoist')
