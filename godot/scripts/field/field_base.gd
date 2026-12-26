@@ -47,6 +47,7 @@ var _replanned := true                       # did the last refresh work the pla
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
+var hh_btn: Button
 var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
@@ -61,6 +62,7 @@ var reach_view := "off"                      # off / all / one need
 var reach_note := ""                         # how many families have each need in reach
 var place_btn: Button
 var reach_btn: Button
+static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 var _sites_due := false                      # W1: the day has ended: the harbour sites get theirs once the houses have had theirs
 var _sites_said := ""                       # W1: ... and what there is to tell of it
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
@@ -86,8 +88,9 @@ var _arrivals := {}                          # the game (v1.58): families due to
 var brush_add := true                        # the approve brush: approve, or take back
 var approve_btn: Button
 var brush_btn: Button
+var play_btn: Button
 var more_btn: Button
-var more_box: VBoxContainer                  # the test tools, folded away
+var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
 var boxes_btn: Button
 var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
@@ -183,9 +186,6 @@ var _zd_spot_shown := Vector2(-1e5, -1e5)
 static var f2_on := true
 static var _f2_read := false
 var _f2_keys := {}
-var walls_walk := 0                      # K7: Terraces.mark() when the town was last worked out: part of the walking map's key (over open ground people go round a wall)
-var _walk_due := Terraces.some           # it is another one now, and somebody may walk there
-var walls_near := 0                      # K7: goes up when a terrace wall comes or goes right beside the town (on_new_ground): part of every key of what is drawn there
 var _f2_checking := false
 var f2_faults := []                      # the redraw check's differences
 var _f2_no := 0                          # rebuilds so far
@@ -286,6 +286,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func site_foot(s: Dictionary) -> Vector2
 @abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool
+@abstract func set_play(on: bool) -> void
 @abstract func new_game() -> void
 @abstract func _lane_runs(E: Dictionary, _others: int) -> void
 @abstract func _on_pad(p: Vector2) -> bool
@@ -564,21 +565,17 @@ static func height_raw(x: float, z: float) -> float:
 	if not hill:
 		return 0.0
 	if land == "valley" or land == "island":
-		if Terraces.some and land == "island":               # K7: on a terrace the player built (never written down, so that nothing has to be forgotten when a wall comes or goes)
-			var up := Terraces.ground(x, z)
-			if not is_nan(up):
-				return up
 		if not keep_heights:
-			return bare_height(x, z)
+			return valley_height(x, z)
 		var at := Vector2(x, z)                              # v1.274: the land never moves: a spot asked before is remembered
 		if at.x != x or at.y != z:                           # (a number finer than the list can hold: worked out as it is)
-			return bare_height(x, z)
+			return valley_height(x, z)
 		var was = _heights.get(at)
 		if was != null:
 			return was
 		if _heights.size() > 300000:
 			_heights.clear()
-		var y := bare_height(x, z)
+		var y := valley_height(x, z)
 		_heights[at] = y
 		return y
 	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
@@ -589,16 +586,6 @@ static func height_raw(x: float, z: float) -> float:
 
 
 static func valley_height(x: float, z: float) -> float:
-	if Terraces.some and land == "island":
-		var up := Terraces.ground(x, z)
-		if not is_nan(up):
-			return up
-	return bare_height(x, z)
-
-
-## The same without the walls the player built (K7): the land as it always was. What grows and lies on the hill is strewn over this one, so that a wall
-## moves nothing anywhere else.
-static func bare_height(x: float, z: float) -> float:
 	var p := valley_parts(x, z)
 	return terraced(p.x, p.y) * p.z - (1.0 - p.z) * float(V.sea_depth)
 
@@ -606,7 +593,6 @@ static func bare_height(x: float, z: float) -> float:
 ## The valley in its parts: x = the smooth height before terraces, y = how much the ground is
 ## terraced here (0 to 1), z = the coast (1 on land, falling to 0 out to sea, in ledges where
 ## the land is high). main.gd builds the ground from these so terrace walls come out crisp.
-## (K7: the terraces the player builds are not in it: Terraces.spot says how full those are.)
 static func valley_parts(x: float, z: float) -> Vector3:
 	if V.is_empty():
 		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley

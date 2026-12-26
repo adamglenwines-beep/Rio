@@ -16,6 +16,7 @@ extends RefCounted
 static func forget() -> void:
 	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
+	Growth.families = 0
 	Uses.choices = []                                         # the trades the player gave
 	Upgrades.reset()
 	Trades.reset()
@@ -35,7 +36,6 @@ static func forget() -> void:
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	Ramps.reset()                                             # R1: the steps made into ramps
-	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
@@ -126,7 +126,7 @@ static func start(f: PlotField) -> void:
 	strip(f)
 	for n in FIELD:
 		f.set(n, _copy(f.at_start[n]))
-	f.set_tool("select")               # the tool a game opens with
+	f.set_tool("select" if Play.on else "draw")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()
 
