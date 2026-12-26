@@ -2633,8 +2633,6 @@ func _stone_switched(what: String) -> void:
 		field.redraw_big_boats()
 	if what == "rooms":                                        # V11
 		WindowRooms.switched()
-	if what == "hoist" and field:                              # T3-hoist: every boat that carries goods is drawn again
-		field.redraw_big_boats()
 	if what == "big_boats" and field:                          # T1: every tartana and leudo is drawn again
 		field.redraw_big_boats()
 		field.services_changed()                               # and the one on the stocks at the boatyard
@@ -2671,11 +2669,14 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what in ["sea_mend", "sea_beds"]:                       # V12, V12b: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		for w in [water_mat, valley_water]:
 			if w:
 				(w as ShaderMaterial).shader = SeaMend.shader()
 				SeaBeds.numbers(w, wcfg)                       # (the floor's pictures are others)
+		for sheet in find_children("*", "MeshInstance3D", true, false):
+			if sheet is Sea and (sheet as Sea).mat:
+				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()
