@@ -16,6 +16,8 @@ var _stop := []                             # what stands in the town: [middle, 
 var _flat := {}                             # the preview's flat ground: {side, long, sheet}
 var _flat_at := 0
 var _later := false
+var _drawn: MeshBuilder = null               # the preview of the wall in hand as it was last drawn
+var _ghost: MeshBuilder = null               # ... kept after the click until the wall itself stands there (some tenths of a second), so that the hill is not bare in between
 var last := {}                              # for the timing notes: how long a look at the pointer took (ms)
 
 
@@ -172,6 +174,7 @@ func take_back() -> bool:
 			built.clear()
 			return true
 		Terraces.put_back(b.wall, b.were)
+		_ghost = null
 		var book := Towns.book(b.town)
 		Origins.gain_parts(book, b.parts)
 		book.stock["stone"] = int(book.stock.get("stone", 0)) + int(b.stone)
@@ -199,6 +202,15 @@ func drop() -> void:
 	_near = null
 	_stop = []
 	_flat = {}
+	_drawn = null
+	_ghost = null
+
+
+## TerraceView: every wall built so far is to be seen now.
+func stands() -> void:
+	if _ghost != null:
+		_ghost = null
+		f._draw_preview()
 
 
 ## The tool is picked up or put away.
@@ -293,6 +305,8 @@ func build(P: Dictionary) -> String:
 	draft = null
 	plan = {}
 	_flat = {}
+	_ghost = _drawn if in_hand() else null
+	_drawn = null
 	_say(say("built") % [P.long, n])
 	_changed()
 	return ""
@@ -364,6 +378,8 @@ static func _col(k: String) -> Color:
 ## Before the first click: the height line under the pointer lit up, red where nothing may stand, and a post as high as a wall. After it: the wall as a
 ## band, the flat ground behind it as a pale sheet where it will be, and in words how long, how deep and what it costs.
 func preview(mb: MeshBuilder) -> void:
+	if _ghost != null:
+		mb.merge(_ghost)
 	if not on() or not f._hover_ok:
 		if draft != null:
 			_post(mb, draft.from.at, float(draft.from.K) * Terraces.H, _col("lit"))
@@ -372,7 +388,9 @@ func preview(mb: MeshBuilder) -> void:
 	if draft == null:
 		_look(mb)
 	else:
-		_wall(mb)
+		_drawn = MeshBuilder.new()
+		_wall(_drawn)
+		mb.merge(_drawn)
 	last["look"] = (Time.get_ticks_usec() - t0) / 1000.0
 	if f.game_ui and f.game_ui.strip_hint:
 		f.game_ui.strip_hint.text = f.tool_hint()

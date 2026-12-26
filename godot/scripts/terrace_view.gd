@@ -232,7 +232,9 @@ func _made() -> void:
 			(e[0] as MeshInstance3D).mesh = e[1]
 		for i in J.boxes:
 			DrawnGround.raised(i, grounds[i].now)
-			walls[i].own_show(keys[i])])
+			walls[i].own_show(keys[i])
+		if Terraces.turn == J.turn:                            # (else another wall was built meanwhile: it is next)
+			field.terraces().stands()])
 	# ---- 3. what stands on it
 	for i in J.boxes:
 		var G: Dictionary = grounds[i]
