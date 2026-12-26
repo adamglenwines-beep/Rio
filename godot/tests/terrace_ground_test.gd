@@ -91,6 +91,7 @@ func _init() -> void:
 	DrawnGround.know(0, hf.duplicate(), PackedByteArray())
 	_same_ground()
 	_tiles_meet()
+	_no_cracks()
 	_stands()
 	print("Terrace ground tests: %d checks, %d failed" % [good + fails, fails])
 	M.free()
@@ -182,6 +183,54 @@ func _tiles_meet() -> void:
 	print("Walls crossed from one tile to the next %d times: at %d spots along the seam the two are at most %.4f m apart" % [crossed, bits, worst])
 	ok("walls were tried across the edge of a tile", crossed >= 2 and bits > 10, "%d, %d" % [crossed, bits])
 	ok("no gap where two tiles meet on a terrace", worst < 0.02, "%.3f m" % worst)
+
+
+## Round the squares a wall changes the ground goes on without a gap, also where one of the island's own old terraces begins beside it: at (-17, 101) a wall
+## on line 16 opened a hole in the hill.
+func _no_cracks() -> void:
+	var size := int(Island.cfg.ground.tile)
+	var worst := 0.0
+	var where := Vector2.ZERO
+	var bits := 0
+	var walls := 0
+	for near in [Vector2(-28.27, 96.19), Vector2(-27.1, 103.1), Vector2(84, 20), Vector2(40.3, -128.2), Vector2(29.6, -165.0)]:
+		for long in [10.0, 40.0]:
+			for side in 2:
+				var c := Terraces.snap(near, 16 if near.x < 0.0 else -1)
+				var plan: Dictionary = {} if c.is_empty() else Terraces.Draft.new(c.at, Callable(), c.K).along(side, long)
+				if not plan.get("ok", false):
+					continue
+				var w := Terraces.add(plan)
+				walls += 1
+				var own := {}
+				for k in w.squares:
+					own[k] = true
+				var tiles := {}
+				for k in w.squares:
+					for e in [[Vector2(0.5, 0), Vector2(0, -1), -n], [Vector2(0.5, 1), Vector2(0, 1), n], [Vector2(0, 0.5), Vector2(-1, 0), -1], [Vector2(1, 0.5), Vector2(1, 0), 1]]:
+						if own.has(k + e[2]):
+							continue
+						for along in [-0.4, 0.0, 0.4]:
+							var g: Vector2 = Vector2(k % n, k / n) + e[0] + (e[1] as Vector2).orthogonal() * along
+							var ys := []
+							for out in [-0.004, 0.004]:
+								var o: Vector2 = g + e[1] * out
+								var t := Vector2i(floori(o.x / size) * size, floori(o.y / size) * size)
+								if not tiles.has(t):
+									tiles[t] = tile(t.x, t.y, size)
+								ys.append(drawn(tiles[t], o - Vector2(half, half) + at))
+							bits += 1
+							var d := 99.0
+							for u in ys[0]:
+								for v in ys[1]:
+									d = minf(d, absf(u - v))
+							if d > worst:
+								worst = d
+								where = g - Vector2(half, half) + at
+				Terraces.remove(w.id)
+	print("Round %d walls, at %d spots along the edge of the ground they change: at most %.3f m apart (%s)" % [walls, bits, worst, where])
+	ok("walls were looked at", walls >= 8 and bits > 500, "%d, %d" % [walls, bits])
+	ok("no hole beside a wall", worst < 0.06, "%.3f m at %s" % [worst, where])
 
 
 func _stands() -> void:

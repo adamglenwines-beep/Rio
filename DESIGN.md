@@ -760,9 +760,10 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **One rule for the ground.** The bare hill never changes. The town keeps a list of walls; the ground is the hill with those walls, worked out afresh each time. A wall
   runs along a height line of the bare hill, always at a whole number of wall heights (2.4 m), and everything uphill of it that is less than one height above its foot is filled
   up level. Nothing is dug away. So walls stack like stairs in whatever order they are built, and a wall pulled down leaves the hill exactly as it was.
-- **The tool** (Terraces, key I): height lines show on the hill, one for each height a wall can stand at, cream where the hill lets a wall run and red where it does not. Two clicks: where it begins
+- **The tool** (Terraces, key I): height lines show on the hill, one for each height a wall can stand at, cream where a wall can be begun (by the very rule a click is asked by, with room for the shortest wall) and red where not. Two clicks: where it begins
   and where it ends. Between them it is shown as it will be, with its length, how deep the flat is, what it costs, what it is deep enough for, and what it stops at. It never moves anything that stands.
   A wall that ends beside another on the same line becomes one with it. Ctrl+Z takes the last one back; a click on a wall opens its card, with Pull down (half the stone back).
+- **Ends:** where a wall ends, its flat runs out into the hill softly over 4 m, behind a bend too: never a step or a pit. It keeps 3 m and more from lanes, houses and quays, so that its end boulder stands whole.
 - **Cost:** 1 stone for 4 m, no coin. Built at once; with too little stone it is refused.
 - **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
 - **Not yet:** crops on them (vines, lemons, olives), the map without its own old terraces, building by hand while stone is carried, stairs, fertility.

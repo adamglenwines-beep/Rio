@@ -218,8 +218,8 @@ static func snap(p: Vector2, K := -1) -> Dictionary:
 	return best
 
 
-## The height line from a snapped spot on, for `most` metres: with the hill on its left (`left`) or on its right.
-static func run(from: Dictionary, left: bool, most: float) -> PackedVector2Array:
+## The height line from a snapped spot on, for `most` metres: with the hill on its left (`left`) or on its right. `seen`: the triangles it goes through are noted there.
+static func run(from: Dictionary, left: bool, most: float, seen = null) -> PackedVector2Array:
 	var s: Dictionary = Island.isles[from.isle]
 	var h: PackedFloat32Array = s.h
 	var n: int = s.n
@@ -253,6 +253,8 @@ static func run(from: Dictionary, left: bool, most: float) -> PackedVector2Array
 		tri = _over(n, tri, e)
 		if tri < 0:
 			break
+		if seen != null:
+			seen[tri] = true
 		c = _crossed(h, n, tri, E)
 		e = c[1] if c[0] == e else c[0]
 		if e == first:                                         # all the way round a hilltop
@@ -305,17 +307,38 @@ class Draft:
 	var _ways := []                      # the line both ways: [line, its lengths, {metre -> what is in the way there}, {metre -> how deep the flat is}]
 	var _own := {}                       # wall -> does it stand on this very line?
 
-	func _init(at: Vector2, stop_ := Callable(), K := -1) -> void:
+	var _bare := false                   # only the hill counts, not the walls that stand
+
+	## `whole`: {isle, K, at, tri} of a line that is wanted from one end to the other, however long, on the bare hill (may_map).
+	func _init(at: Vector2, stop_ := Callable(), K := -1, whole := {}, seen = null) -> void:
 		stop = stop_
-		from = Terraces.snap(at, K)
+		_bare = not whole.is_empty()
+		from = whole if _bare else Terraces.snap(at, K)
 		if from.is_empty():
 			why = "off"
 			return
 		var L: Dictionary = Terraces.cfg.limits
 		for left in [false, true]:
-			var line := Terraces.run(from, left, float(L.most_long) + Terraces.TAPER + float(L.turn_over) + 1.0)
+			var line := Terraces.run(from, left, INF if _bare else float(L.most_long) + Terraces.TAPER + float(L.turn_over) + 1.0, seen)
 			_ways.append([line, Terraces.lengths(line), {}, {}])
+		if _bare:
+			return
 		why = blocked(0, 0)
+		if why == "" and not has_room(0, 0):
+			why = "short"
+
+	## Is there room for the shortest wall with both its ends round that metre of the line?
+	func has_room(side: int, m: int) -> bool:
+		var need := ceili(float(Terraces.cfg.limits.least_long) + 2.0 * Terraces.TAPER)
+		return _free(side, m, need) + _free(1 - side, -m, need) >= need
+
+	## How many metres on from metre `m` nothing is in the way (looked at for `most` at the most). Under 0: `m` is on the line's other way.
+	func _free(side: int, m: int, most: int) -> int:
+		for k in range(1, most + 1):
+			var at_ := m + k
+			if (blocked(side, at_) if at_ >= 0 else blocked(1 - side, -at_)) != "":
+				return k - 1
+		return most
 
 	func at() -> Vector2:
 		return from.at
@@ -327,12 +350,12 @@ class Draft:
 			W[2][m] = _look(side, m)
 		return W[2][m]
 
-	func _look(side: int, m: int) -> String:
+	func _look(side: int, m: float) -> String:
 		var W: Array = _ways[side]
 		var L: Dictionary = Terraces.cfg.limits
 		if m > W[1][W[1].size() - 1]:
 			return "off"
-		var p := _point(side, float(m))
+		var p := _point(side, m)
 		var i: int = from.isle
 		var E: float = from.K * Terraces.H
 		if E < float(L.foot):
@@ -347,6 +370,11 @@ class Draft:
 		var hit := _taken(p - up * float(L.front), i, E, false)
 		if hit == "":
 			hit = _taken(p, i, E)
+		if stop.is_valid():                                    # its stones are left out on trodden earth (TerraceWalls.rehide): none of that before it or beside its ends
+			var along_ := up.orthogonal() * float(L.ends_clear)
+			for q in [p - up * float(L.stones_clear), p + along_, p - along_, p + (along_ + up * float(L.ends_clear)) * 0.65, p - (along_ - up * float(L.ends_clear)) * 0.65, p + (along_ - up * float(L.ends_clear)) * 0.65, p - (along_ + up * float(L.ends_clear)) * 0.65]:
+				if hit == "":
+					hit = stop.call(q)
 		if hit != "":
 			return hit
 		var q := p                                             # up the slope to where the hill is as high as the flat
@@ -370,14 +398,15 @@ class Draft:
 		var flat := p.distance_to(q) * (1.0 - Terraces.LEAN / Terraces.H)      # (the wall's own face takes the rest)
 		if flat < float(L.least_deep):
 			return "steep"
-		W[3][m] = flat
+		if m == roundf(m):
+			W[3][int(m)] = flat
 		return _taken(q + up * float(L.behind), i, E, false)
 
 	func _taken(p: Vector2, i: int, E: float, own := true) -> String:      # (own: ground that is raised; before and behind it only the town's things matter)
 		var t := Terraces.land_stop(i, p) if own else ""
 		if t != "":
 			return t
-		if Terraces.some:
+		if Terraces.some and not _bare:
 			for id in Terraces.walls_at(p):
 				var w := Terraces.wall(id)
 				if absf(w.K * Terraces.H - E) < 0.01 and not _same(w):
@@ -440,19 +469,29 @@ class Draft:
 				if s1 < s:
 					stops = t
 				break
+		if s1 - s0 < float(L.least_long):                      # a gap so short that neither way from here is long enough by itself: then the wall takes all of it
+			var need := ceili(float(L.least_long) + 2.0 * T)
+			var on_ := _free(side, 0, need)
+			var back := _free(1 - side, 0, need)
+			if on_ + back >= need and on_ - maxf(T, 2.0 * T - back) < float(L.least_long) and back - maxf(T, 2.0 * T - on_) < float(L.least_long):
+				s0 = T - back
+				s1 = on_ - T
+				stops = blocked(side, on_ + 1)
 		if s1 - s0 < float(L.least_long):
 			return {"ok": false, "why": stops if stops != "" else "short", "stops": stops, "at": _point(side, s), "side": side, "asked": asked}
 		var line := PackedVector2Array()
-		if s0 < T:
-			line = Terraces.piece(_ways[1 - side][0], _ways[1 - side][1], 0.0, T - s0)
+		if s0 < T - 1e-3:
+			line = Terraces.piece(_ways[1 - side][0], _ways[1 - side][1], maxf(0.0, -s1 - T), T - s0)
 			line.reverse()
-			line.remove_at(line.size() - 1)
-		line.append_array(Terraces.piece(_ways[side][0], _ways[side][1], maxf(0.0, s0 - T), s1 + T))
+			if s1 + T > 1e-3:
+				line.remove_at(line.size() - 1)
+		if s1 + T > 1e-3:
+			line.append_array(Terraces.piece(_ways[side][0], _ways[side][1], maxf(0.0, s0 - T), s1 + T))
 		if side == 0:                                          # (that way the hill lies on the right)
 			line.reverse()
 		var deep := [INF, 0.0]
 		for m in range(ceili(s0), floori(s1) + 1):
-			var d: float = _ways[side][3].get(m, NAN)
+			var d: float = _ways[side][3].get(m, NAN) if m >= 0 else _ways[1 - side][3].get(-m, NAN)
 			if not is_nan(d):
 				deep = [minf(deep[0], d), maxf(deep[1], d)]
 		var plan := {"ok": true, "isle": from.isle, "K": from.K, "line": line, "long": s1 - s0, "len": s1 - s0 + 2.0 * T, "deep": deep, "stops": stops, "why": "", "at": _point(side, s1), "side": side, "asked": asked}
@@ -492,9 +531,11 @@ static func land_stop(i: int, p: Vector2) -> String:
 	return ""
 
 
-## The whole sea seen from above, two numbers for each spot of `cell` metres: 255 = the hill itself lets a wall run there, 0 = it does not (rock, too steep, too
-## gentle, the quarry, the shore); and 255 = the island's own old terraces, where no lines are drawn. For the height lines on the hill while the tool is in hand. The town is not in it. {from, w, h, cell, bytes}.
-## Half a second's work: main.gd's island files are read first (map_ready), then it may be made beside the game.
+## The whole sea seen from above, two numbers for each square metre: 255 = the height line there can carry a wall, 0 = it cannot (rock, too steep, too gentle,
+## the quarry, the shore, or no room for the shortest wall); and 255 = the island's own old terraces, where no lines are drawn. For the height lines on the hill
+## while the tool is in hand. It comes from the very rule that is asked at a click (Draft), all along every height line, so that a cream line keeps its promise; the
+## ground between two lines goes with the nearer one. The town is not in it. {from, w, h, cell, bytes}.
+## main.gd's island files are read first (map_ready), then it is made beside the game, once.
 static func map_ready() -> void:
 	ready()
 	for i in Island.isles.size():
@@ -502,39 +543,121 @@ static func map_ready() -> void:
 		_areas(i)
 
 
-static func may_map() -> Dictionary:
-	var cell := 2
+static var may := {}                     # what came out, once made (terrace_view.gd)
+static func may_map(lines := []) -> Dictionary:           # (lines: may_lines of every island, if already looked up)
 	var box := Rect2()
 	for s in Island.isles:
 		var r := Rect2((s.at as Vector2) - Vector2(s.half, s.half), Vector2(s.half, s.half) * 2.0)
 		box = r if box.size == Vector2.ZERO else box.merge(r)
-	var wide := int(box.size.x) / cell + 1
-	var high := int(box.size.y) / cell + 1
+	var wide := int(box.size.x) + 1
+	var high := int(box.size.y) + 1
 	var out := PackedByteArray()
 	out.resize(wide * high * 2)
-	var L: Dictionary = cfg.limits
-	var least := (H - LEAN) / float(L.most_deep)
-	var most := (H - LEAN) / float(L.least_deep)
+	var near := PackedByteArray()                              # how far the nearest line looked at is (tenths of a metre + 1; 0: none yet)
+	near.resize(wide * high)
+	var edge := PackedInt32Array()                             # the squares the lines go through
 	for i in Island.isles.size():
 		var s: Dictionary = Island.isles[i]
-		var h: PackedFloat32Array = s.h
 		var n: int = s.n
 		var tw: PackedFloat32Array = s.tw
-		var from: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
-		for z in range(4, n - 4, cell):
-			for x in range(4, n - 4, cell):
+		var from: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half) - box.position
+		for z in range(1, n - 1):
+			for x in range(1, n - 1):
 				var k := z * n + x
-				if h[k] < float(L.foot):
-					continue
-				var to := (int((z + from.y - box.position.y) / cell) * wide + int((x + from.x - box.position.x) / cell)) * 2
 				if tw[k] > 0.0 or tw[k + 1] > 0.0 or tw[k + n] > 0.0 or tw[k - 1] > 0.0 or tw[k - n] > 0.0:
-					out[to + 1] = 255
-					continue
-				var slope := Vector2(h[k + 2] - h[k - 2], h[k + 2 * n] - h[k - 2 * n]).length() * 0.25
-				if slope < least or slope > most or land_stop(i, Vector2(x, z) + from) != "":
-					continue
-				out[to] = 255
-	return {"from": box.position, "w": wide, "h": high, "cell": cell, "bytes": out}
+					out[(int(z + from.y) * wide + int(x + from.x)) * 2 + 1] = 255
+		for piece_ in (lines[i] if not lines.is_empty() else may_lines(i)):
+			for j in piece_[0].size():
+				var p: Vector2 = piece_[0][j] - box.position
+				var good := 255 if piece_[1][j] else 0
+				for z in range(maxi(0, int(p.y - 0.5)), mini(high, int(p.y - 0.5) + 2)):
+					for x in range(maxi(0, int(p.x - 0.5)), mini(wide, int(p.x - 0.5) + 2)):
+						var k := z * wide + x
+						var d := 1 + int(10.0 * Vector2(x + 0.5, z + 0.5).distance_to(p))
+						if near[k] == 0 or d < near[k]:
+							if near[k] == 0:
+								edge.append(k)
+							near[k] = d
+							out[k * 2] = good
+	for round_ in 9:                                           # outwards from the lines
+		var on := PackedInt32Array()
+		for k in edge:
+			for q in [k + 1, k - 1, k + wide, k - wide]:
+				if q >= 0 and q < near.size() and near[q] == 0:
+					near[q] = 255
+					out[q * 2] = out[k * 2]
+					on.append(q)
+		edge = on
+	return {"from": box.position, "w": wide, "h": high, "cell": 1, "bytes": out}
+
+
+## Every height line of an island a wall may have its foot on, a spot for each half metre and whether a wall can run there: [[spots, yes or no], ...].
+static func may_lines(i: int) -> Array:
+	var s: Dictionary = Island.isles[i]
+	var h: PackedFloat32Array = s.h
+	var n: int = s.n
+	var off: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
+	var seen := {}                                             # K -> the triangles its lines go through
+	var out := []
+	var need := ceili(float(cfg.limits.least_long) + 2.0 * TAPER) + 1      # (a metre more than it takes: the click counts its metres from another spot)
+	var foot := float(cfg.limits.foot)
+	for z in range(1, n - 2):
+		for x in range(1, n - 2):
+			var k := z * n + x
+			var top := maxf(maxf(h[k], h[k + 1]), maxf(h[k + n], h[k + n + 1]))
+			if top < foot:
+				continue
+			var low := minf(minf(h[k], h[k + 1]), minf(h[k + n], h[k + n + 1]))
+			for K in range(maxi(1, ceili(maxf(low, foot) / H)), floori(top / H) + 1):
+				var mine: Dictionary = seen.get_or_add(K, {})
+				for t in 2:
+					var tri := k * 2 + t
+					if mine.has(tri):
+						continue
+					var c := _crossed(h, n, tri, K * H)
+					if c.size() != 2:
+						continue
+					mine[tri] = true
+					var at := (_side_at(h, n, c[0], K * H) + _side_at(h, n, c[1], K * H)) * 0.5 + off
+					var D := Draft.new(at, Callable(), K, {"isle": i, "K": K, "at": at, "tri": tri}, mine)
+					var on: PackedVector2Array = D._ways[0][0]
+					var ring := on.size() > 3 and on[on.size() - 1].distance_to(on[0]) < 1.5      # (all the way round a hilltop: one way is all of it)
+					var ahead := floori(D._ways[0][1][-1])
+					var back := 0 if ring else floori(D._ways[1][1][-1])
+					var free := PackedByteArray()                  # a number for each half metre: looked at every metre first, and between them where that leaves room for a wall
+					free.resize((back + ahead) * 2 + 1)
+					for m in range(-back, ahead + 1):
+						free[(m + back) * 2] = int((D.blocked(0, m) if m >= 0 else D.blocked(1, -m)) == "")
+					for q in range(1, free.size(), 2):
+						free[q] = free[q - 1] & free[q + 1]
+					_long_only(free, need * 2, ring)
+					for q in range(1, free.size(), 2):
+						if free[q] == 1:
+							var m := q * 0.5 - back
+							free[q] = int((D._look(0, m) if m >= 0.0 else D._look(1, -m)) == "")
+					_long_only(free, need * 2, ring)
+					var spots := PackedVector2Array()
+					var yes := []
+					for q in free.size():                      # (its last half metre is red: a hand is not that exact)
+						spots.append(D._point(0, q * 0.5 - back))
+						yes.append(free[q] == 1 and (q == 0 or free[q - 1] == 1) and (q == free.size() - 1 or free[q + 1] == 1))
+					out.append([spots, yes])
+	return out
+
+
+## Stretches of ones that are shorter than `need` steps are taken out. ring: its end is its beginning.
+static func _long_only(free: PackedByteArray, need: int, ring: bool) -> void:
+	var count := free.size()
+	var first := maxi(0, free.find(0)) if ring else 0          # (begin where something is in the way, so that no stretch is cut in two)
+	var j := 0
+	while j < count:
+		var e := j
+		while e < count and free[(first + e) % count] == 1:
+			e += 1
+		if e - j - 1 < need:
+			for q in range(j, e):
+				free[(first + q) % count] = 0
+		j = e + 1
 
 
 static var _rocks := {}                  # island -> Cliffs.rock_map
@@ -883,7 +1006,9 @@ static func _weigh(w: Dictionary) -> void:
 							if x.distance_squared_to(p) < dj:
 								dj = x.distance_squared_to(p)
 								t = acc[e] + pts[e].distance_to(x)
-					was = smoothstep(0.0, TAPER, t) * smoothstep(0.0, TAPER, long - t)
+					was = clampf(minf(t, long - t) / TAPER, 0.0, 1.0)
+				if was > 0.0 and _old_near(s, n, q):
+					was = 0.0
 				ws[q] = was
 			any = any or was > 0.0
 		if not any:
@@ -892,6 +1017,8 @@ static func _weigh(w: Dictionary) -> void:
 		for q in [k + 1, k - 1, k + n, k - n]:
 			if not seen.has(q):
 				todo.append([q, j])
+	_even(ws, n)
+	squares = squares.filter(func(k: int) -> bool: return ws[k] > 0.0 or ws[k + 1] > 0.0 or ws[k + n + 1] > 0.0 or ws[k + n] > 0.0)
 	var box := Rect2i()
 	for k in squares:
 		var r := Rect2i(k % n, k / n, 1, 1)
@@ -899,9 +1026,43 @@ static func _weigh(w: Dictionary) -> void:
 	for q in ws.keys():
 		if ws[q] <= 0.0:
 			ws.erase(q)
+		else:
+			ws[q] = smoothstep(0.0, 1.0, ws[q])
 	w["w"] = ws
 	w["squares"] = squares
 	w["box"] = box
+
+
+## Is one of the island's own old terraces drawn at this corner of the grid or right beside it? There the ground on the screen is not the plain hill any more
+## (PlotField.terraced), and a square cut to a wall beside it would leave a gap: the flat runs out before it.
+static func _old_near(s: Dictionary, n: int, q: int) -> bool:
+	var tw: PackedFloat32Array = s.tw
+	for dz in [-n, 0, n]:
+		for dx in [-1, 0, 1]:
+			var k: int = q + dz + dx
+			if k >= 0 and k < tw.size() and tw[k] > 0.0 and absf(PlotField.terraced(s.h[k], tw[k]) - s.h[k]) > 0.005:
+				return true
+	return false
+
+
+## The flat goes down to the hill softly everywhere, not only along the wall: no corner may be fuller than its neighbour by more than a metre's share of `run_out`.
+## Behind a bend the nearest place on the line jumps from the wall's very end to somewhere in its middle, and the flat would break off there like a pit.
+static func _even(ws: Dictionary, n: int) -> void:
+	var a := 1.0 / float(cfg.limits.run_out)
+	var ways := [[1, a], [-1, a], [n, a], [-n, a], [n + 1, a * sqrt(2.0)], [n - 1, a * sqrt(2.0)], [1 - n, a * sqrt(2.0)], [-n - 1, a * sqrt(2.0)]]
+	var todo := ws.keys().filter(func(q: int) -> bool: return ws[q] < 1.0)
+	todo.sort_custom(func(p: int, q: int) -> bool: return ws[p] < ws[q])
+	var next := 0
+	while next < todo.size():
+		var q: int = todo[next]
+		next += 1
+		var full_: float = ws[q]
+		for e in ways:
+			var o: int = q + e[0]
+			var was = ws.get(o)
+			if was != null and was > full_ + e[1] + 1e-5:
+				ws[o] = full_ + e[1]
+				todo.append(o)
 
 
 ## How deep the flat behind a wall is, looked at every metre between its two ends: [least, most].

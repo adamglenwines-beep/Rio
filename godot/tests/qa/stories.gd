@@ -878,6 +878,26 @@ func _story_13() -> void:
 	await press.call(above.at + Terraces.grad(at.isle, above.at).normalized() * 1.5)
 	check(Terraces.walls.is_empty(), "the tool that takes things away left the wall (%s)" % f.terraces().said)
 	check(PlotField.height(place.x, place.y) == y0, "the hill is not as it was")
+	# ---- walls that run up to the shore lane keep all their stones, the boulders at their ends too (those on trodden earth are left out)
+	var beside := []
+	for q: Vector2 in f.plots.lines[0].pts:
+		for side in [-6.0, -4.0, 4.0, 6.0]:
+			var d := Terraces.Draft.new(q + Vector2(side, 0), Terraces.town_stop(f, q, 90.0))
+			for way in 2:
+				var plan := d.along(way, 24.0)
+				if plan.ok and Terraces.new_metres(plan) > 5.0:
+					beside.append(Terraces.add(plan).id)
+					break
+	f.terrace_view.all_now()
+	var lost := 0
+	for i in f.terrace_view.walls:
+		for bt in f.terrace_view.walls[i]._batches:
+			for k in bt.xf.size():
+				lost += int((bt.mm as MultiMesh).get_instance_transform(k).origin.y < -40.0)
+	check(Terraces.walls.size() > 1 and lost == 0, "%d walls beside the shore lane: %d of their stones are left out" % [Terraces.walls.size(), lost])
+	for id in beside:
+		Terraces.remove(id)
+	f.terrace_view.all_now()
 	# ---- saved and loaded
 	await _tool("terrace")
 	await press.call(on.call(3.0))

@@ -102,6 +102,8 @@ func not_here(p: Vector2) -> String:
 		return say("not_here") % Terraces.word("off")
 	var on_it := d.place(Terraces.snap(p, d.from.K).get("at", p))
 	var why := d.blocked(int(on_it.x), roundi(on_it.y))
+	if why == "" and not d.has_room(int(on_it.x), roundi(on_it.y)):      # (a line that is red for want of room: said at once, not after the first click)
+		why = "short"
 	return say("not_here") % Terraces.word(why) if why != "" else ""
 
 

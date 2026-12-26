@@ -121,6 +121,8 @@ func _init() -> void:
 	_joins(AT, before)
 	_knolls()
 	_many()
+	_soft()
+	_cream()
 	print("Terraces tests: %d checks, %d failed" % [good + fails, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -236,7 +238,7 @@ func _many() -> void:
 			continue
 		var line: PackedVector2Array = plan.line
 		var acc := Terraces.lengths(line)
-		ok("limits kept", plan.long >= float(L.least_long) - 0.01 and plan.long <= float(L.most_long) + 0.01 and plan.deep[0] >= float(L.least_deep) and plan.deep[1] <= float(L.most_deep) + 0.8)
+		ok("limits kept", plan.long >= float(L.least_long) - 0.01 and plan.long <= float(L.most_long) + 0.01 and plan.deep[0] >= float(L.least_deep) and plan.deep[0] <= plan.deep[1] and plan.deep[1] <= float(L.most_deep) + 0.8)
 		foot = minf(foot, plan.K * Terraces.H)
 		for i in line.size():
 			off = maxf(off, absf(Terraces.hill(isle, line[i]) - plan.K * Terraces.H))
@@ -275,3 +277,80 @@ func _many() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(g)
 	ok("threads get the same heights", all.all(func(a): return a == one))
 	ok("and height() too", range(spots.size()).all(func(i): return absf(PlotField.height(spots[i].x, spots[i].y) - one[i]) < 1e-5))
+
+
+## A random spot on land of one of the islands, and the height line there.
+func somewhere(rng: RandomNumberGenerator, t: int) -> Dictionary:
+	var S: Dictionary = Island.isles[t % Island.isles.size()]
+	var p: Vector2 = S.at + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(S.half)
+	return {} if bare(p) < 1.3 else Terraces.snap(p)
+
+
+## No pit in a flat: from one corner of the grid to the next inside one wall's band the ground never drops by more than 0.9 m more than the hill does.
+func _soft() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var n := 0
+	var worst := 0.0
+	var where := ""
+	var on := {}
+	var full_ := 0
+	for t in 60000:
+		if n >= 500:
+			break
+		var c := somewhere(rng, t)
+		if c.is_empty():
+			continue
+		var plan: Dictionary = Terraces.Draft.new(c.at, Callable(), c.K).along(rng.randi() % 2, rng.randf_range(6, 45))
+		if not plan.ok:
+			continue
+		n += 1
+		on[c.isle] = on.get(c.isle, 0) + 1
+		var w := Terraces.shape(plan)
+		var S: Dictionary = Island.isles[c.isle]
+		var g: int = S.n
+		var E: float = w.K * Terraces.H
+		var acc := Terraces.lengths(w.line)
+		var mid := Terraces.at_length(w.line, acc, acc[-1] * 0.5) - (S.at as Vector2) + Vector2(S.half, S.half)
+		full_ += int(float(w.w.get(int(mid.y) * g + int(mid.x), 0.0)) > 0.6)
+		for k in w.w:
+			for o in [k + 1, k + g, k - 1, k - g]:
+				if minf(S.h[k], S.h[o]) < E + Terraces.LEAN or maxf(S.h[k], S.h[o]) > E + Terraces.H:
+					continue
+				var d := absf(Terraces.lift(S.h[k], E, w.w[k]) - Terraces.lift(S.h[o], E, w.w.get(o, 0.0))) - absf(S.h[k] - S.h[o])
+				if d > worst:
+					worst = d
+					where = "island %d, wall of %.0f m on line %d begun at %s" % [c.isle, plan.long, c.K, c.at]
+	print("Terraces: %d walls on %d islands, the flat drops at most %.2f m within a metre (%s); %d are of full height in their middle" % [n, on.size(), worst, where, full_])
+	ok("walls enough, on several islands", n >= 500 and on.size() >= 3, str(on))
+	ok("no pit in a flat", worst < 0.9, "%.2f m, %s" % [worst, where])
+	ok("and the walls themselves are as high as ever", full_ > n * 0.93, str(full_))
+
+
+## A cream line keeps its promise: a click on it begins a wall, and it can be built. And hardly any place where one could is red.
+func _cream() -> void:
+	Terraces.map_ready()
+	var t0 := Time.get_ticks_msec()
+	var M := Terraces.may_map()
+	var took := Time.get_ticks_msec() - t0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var n := [0, 0]                                            # red, cream
+	var can := [0, 0]
+	for t in 60000:
+		if n[1] >= 1500:
+			break
+		var c := somewhere(rng, t)
+		if c.is_empty() or c.K * Terraces.H < float(Terraces.cfg.limits.foot):
+			continue
+		var q: Vector2 = c.at - M.from
+		var i := (int(q.y) * int(M.w) + int(q.x)) * 2
+		if M.bytes[i + 1] > 0:
+			continue
+		var cream := int(M.bytes[i] > 127)
+		var d := Terraces.Draft.new(c.at, Callable(), c.K)
+		n[cream] += 1
+		can[cream] += int(d.why == "" and (d.along(0, 20.0).ok or d.along(1, 20.0).ok))
+	print("Terraces: the map of the height lines took %d ms; of %d spots on cream lines %d can begin a wall, of %d on red ones %d" % [took, n[1], can[1], n[0], can[0]])
+	ok("a cream line keeps its promise", n[1] >= 1000 and can[1] >= n[1] * 0.97, "%d of %d" % [can[1], n[1]])
+	ok("and red is red", can[0] <= n[0] * 0.05, "%d of %d" % [can[0], n[0]])
