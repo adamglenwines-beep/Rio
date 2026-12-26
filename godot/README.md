@@ -1179,7 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-<<<<<<< HEAD
 ## v1.441 · The rope man is drawn from bones
 **The rope man is drawn from bones (Y9, now on).** Adam: "everything approved to put in game". It was the only thing of this run that was built and still switched off.
 - He looks and moves as before, at the same seconds; a judge who did not know which was which could not tell the two apart.
@@ -2172,8 +2171,6 @@ towards the gentler one.)
 - **What still falls short of the target picture:** its walls are browner, and lower beside taller vines; the side walls and long stairs that close a block of terraces are missing; the ends look alike (two kinds of boulder); a piazza laid
   over terraces still shows the ground's bare steps, as before.
 
-=======
->>>>>>> parent of 7502868e (v1.367: terrace walls you notice (D2), for Adam to judge by playing)
 ## v1.366 · Cliffs of solid rock
 - **The sea cliffs are solid rock now, not heaps of boulders** (chunk D1; Adam, 24 Dec: "Cliffs approved, great work"). Big slabs that lean, parted by long slanted cracks that run side by side over a whole cliff; broad
   smooth faces beside rougher ones; warm grey with streaks that run down it; bushes in the cracks and hanging over the top edge; broken rock only at the foot. On all four islands.
