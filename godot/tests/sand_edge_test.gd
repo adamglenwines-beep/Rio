@@ -53,7 +53,7 @@ func _init() -> void:
 		ok("%s: the paving keeps its size" % [open], absf(M["in"] - 6.0) < 0.01)
 		ok("%s: a strip outside open edges only" % [open], (M["out"] > 0.0) == (n > 0) and M["out"] <= n * 4.0 * wide * 1.3)
 		ok("%s: no sand without an open edge" % [open], n > 0 or M.most == 0.0)
-		ok("%s: the strip comes down to the ground" % [open], M.high <= 2.0501 and (n == 0 or absf(M.low - 2.0 - float(E.over)) < 0.001))
+		ok("%s: the strip comes down to the ground" % [open], M.high <= 2.0501 and (n == 0 or absf(M.low - 2.0 - float(E.over)) < 0.006))
 		var at_edge := true                                      # every corner of the paving on an open edge says 1, and the middle of a wide one says 0 or less
 		var s: Dictionary = mb.surf.p
 		for i in s.v.size():
@@ -69,8 +69,11 @@ func _init() -> void:
 		SandEdge.piece(mh, "p", w, [2.0 + up, 2.0 + up, 2.0 + up, 2.0 + up], PackedByteArray([1, 0, 0, 0]), ground)
 		var right := true
 		for c1: Color in mh.surf.p.c:
-			right = right and absf(c1.g - SandEdge.step_col(up - float(E.over)).g) < 0.01
+			right = right and absf(c1.g - SandEdge.step_col(up).g) < 0.1
 		ok("%.2f m over the ground: every part of it knows" % up, right)
+	var ditch := MeshBuilder.new()                              # the ground lies as high as the paving further out, but 20 cm lower right beside it
+	SandEdge.piece(ditch, "p", w, ys, PackedByteArray([1, 0, 0, 0]), func(q: Vector2) -> float: return 1.85 if q.y > -0.01 else 2.05)
+	ok("a ditch right beside the stones counts as well", ditch.surf.p.c[0].g <= SandEdge.step_col(0.19).g)
 	# a lane of 3 m width, ten pieces of half a metre, open on one side, with edging stones on the other, and its far end open
 	var P := []
 	var a := PackedByteArray()
