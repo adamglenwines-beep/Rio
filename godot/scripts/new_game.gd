@@ -65,7 +65,7 @@ const FIELD := [
 	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig", "_carry",
 	"_carry_age", "_recut_memo", "_haul_spot_memo", "_way_cache", "_land_effort", "_land_ways",
 	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
-	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_t", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_aside",
+	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_t", "_live_sig", "_plans_for", "_plans_left", "_aside",
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
 	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh

@@ -63,7 +63,6 @@
   ["textures/noise.png", "plain"],
   ["textures/cloud_shadow.png", "plain"],
   ["textures/ripple_*.png", "plain"],
-  ["textures/wind_waves_*.png", "plain"],
   ["textures/foam_lace.png", "plain"],
   ["textures/Ground*_nh.jpg", "plain"],
   ["textures/paving/*_m.png", "plain"],

@@ -55,14 +55,6 @@ shore_lace={
 "type": "sampler2D",
 "value": "res://textures/foam_age.png"
 }
-shore_low={
-"type": "sampler2D",
-"value": ""
-}
-shore_even={
-"type": "float",
-"value": 0.0
-}
 shore_waves_at={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 1)
