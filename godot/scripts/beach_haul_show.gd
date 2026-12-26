@@ -392,7 +392,7 @@ func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 		var ca := cos(atan(tan_))
 		var q := clampf(z, -2.4, 2.4) - float(c.back)
 		var rail := 0.58
-		var gone := float(c.d) - _d                                 # how far the boat has gone since the piece began, inland
+		var gone := float(c.get("went", float(c.d) - _d))           # how far the boat of his movement has gone since the piece began, inland (Y13: at the winch the real one goes evenly)
 		var w := q + float(c.back)
 		var was := Vector2(sa * w + ca * (rail + keel) + gone * tan_, ca * w - sa * (rail + keel) + gone)     # up, and along
 		var real := lies(_d) * Vector3(0.0, rail, q)
@@ -559,7 +559,7 @@ func _at_crank(crew: GozzoNew) -> void:
 	_walks("man", at_, _winch_looks(), 0.0, 1.0, 0.0, high(at_))
 
 
-## Turns of the crank since the boat touched: one for each heave.
+## Turns of the crank since the boat touched: one for each 0.9 m (a heave).
 func turned_so_far() -> float:
 	return clampf((float(P.touch) - _d) / float(BeachHaul.cfg.heave.metres), 0.0, float(P.heaves)) if _d < INF else 0.0
 
