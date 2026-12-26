@@ -367,7 +367,6 @@ func build(P: Dictionary) -> String:
 		drop()
 		_say(f.begin_site(placed))
 		return ""
-<<<<<<< HEAD
 	var b := Towns.book(tid)
 	if Origins.on:
 		Origins.spend(b, int(c.stone))
@@ -376,20 +375,9 @@ func build(P: Dictionary) -> String:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
-=======
-	if Play.on:
-		var b := Towns.book(tid)
-		if Origins.on:
-			Origins.spend(b, int(c.stone))
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
-		b.purse = int(b.purse) - int(c.coin)
-		Records.note(int(b.id), "stone", "building", int(c.stone))
-		Records.note(int(b.id), "coin", "building", int(c.coin))
-		placed["paid"] = c.duplicate()
-		if QuayLaying.on() and bool(QuayLaying.cfg.at_once):   # K-quay: the rules have it finished, the stones are seen going in
-			var shop := f.works_spot(tid)
-			placed["laying"] = HarbourSite.last_part(float(P.area), 0.0, (P.pts[-1] as Vector2).distance_to(shop) < (P.pts[0] as Vector2).distance_to(shop))
->>>>>>> wt-k-quay
+	if QuayLaying.on() and bool(QuayLaying.cfg.at_once):   # K-quay: the rules have it finished, the stones are seen going in
+		var shop := f.works_spot(tid)
+		placed["laying"] = HarbourSite.last_part(float(P.area), 0.0, (P.pts[-1] as Vector2).distance_to(shop) < (P.pts[0] as Vector2).distance_to(shop))
 	f.services.append(placed)
 	f._save_services()
 	f.quays_changed()

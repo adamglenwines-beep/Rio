@@ -3293,7 +3293,6 @@ func _process(delta: float) -> void:
 		_zd_watch_camera()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
-<<<<<<< HEAD
 	_play_tick(delta)
 	var _fn := FreezeLog.now()
 	boat_ways().look()                                     # E3
@@ -3307,33 +3306,12 @@ func _process(delta: float) -> void:
 	_sail_outposts()
 	_draw_courses()
 	_build_sites(delta)
+	harbour_sites().look()                                 # K-quay
 	_draw_moored(delta)                                    # overnight 3
 	_draw_found_hints()                                    # overnight 4
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
-=======
-	if Play.on:
-		_play_tick(delta)
-		var _fn := FreezeLog.now()
-		boat_ways().look()                                     # E3
-		FreezeLog.fine("boats' ways", _fn)
-		_sea_clock(delta)                                      # T2
-		_sail_boats()
-		_show_catch(delta)
-		_sail_trade_ships()
-		_sail_route_boats()
-		_sail_voyages()
-		_sail_outposts()
-		_draw_courses()
-		_build_sites(delta)
-		harbour_sites().look()                                 # K-quay
-		_draw_moored(delta)                                    # overnight 3
-		_draw_found_hints()                                    # overnight 4
-		MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
-		_apply_layers()                                        # overnight 5
-		track_view.sync(delta)                                 # plan T3
->>>>>>> wt-k-quay
 	if water_shown() and _hover_ok and game_ui and _hover.distance_to(_water_hover) > 1.0:   # W1: the hover line follows the mouse, a metre at a time
 		_water_hover = _hover
 		var wt := tool_hint()

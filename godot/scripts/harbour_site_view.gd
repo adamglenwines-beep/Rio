@@ -206,8 +206,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 			"quay": f.quays().draw(built, p, true)                     # (data/quay_build.json on = false)
 			"breakwall": f._draw_breakwall(built, p)
 			"pier": f._draw_harbour(built, p)
-<<<<<<< HEAD
-	_stakes(root, s, p)
+	_stakes(root, s, p, lay)
 	var mark := Label3D.new()                                # how far it is, over it, as over a house that is ready to move up
 	mark.name = "Mark"
 	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -224,26 +223,6 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	mark.position = Vector3(mid.x, maxf(0.0, PlotField.height(mid.x, mid.y)) + float(HarbourSite.cfg.look.mark_up), mid.y)
 	root.add_child(mark)
 	say(root, s)
-=======
-	_stakes(root, s, p, lay)
-	if Play.on:
-		var mark := Label3D.new()                                # how far it is, over it, as over a house that is ready to move up
-		mark.name = "Mark"
-		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		mark.no_depth_test = true
-		mark.fixed_size = true                                     # (as large from far off as from near by: that it was begun is to be seen from anywhere)
-		mark.pixel_size = float(HarbourSite.cfg.look.mark_size)
-		mark.visibility_range_end = float(HarbourSite.cfg.look.mark_far)
-		mark.render_priority = 3
-		mark.outline_render_priority = 2
-		mark.font_size = 32                                      # (about as large as it is shown: a larger one shown small looks ragged)
-		mark.outline_size = 9
-		mark.modulate = Color(Upgrades.cfg.mark.colour[0], Upgrades.cfg.mark.colour[1], Upgrades.cfg.mark.colour[2])
-		var mid := HarbourSiteView.middle(s)
-		mark.position = Vector3(mid.x, maxf(0.0, PlotField.height(mid.x, mid.y)) + float(HarbourSite.cfg.look.mark_up), mid.y)
-		root.add_child(mark)
-		say(root, s)
->>>>>>> wt-k-quay
 	var waits := HarbourSite.heap(s.site)
 	var at := spots(s, 2)
 	var i := 0

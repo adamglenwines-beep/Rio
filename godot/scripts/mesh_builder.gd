@@ -4,16 +4,8 @@ extends RefCounted
 ## Every shape is flat-shaded: each triangle carries the normal it is given.
 
 var surf := {}
-<<<<<<< HEAD
-=======
-## Optional bend applied to every point when the mesh is finished (see scripts/crook.gd).
-## Long triangles are first cut into pieces no longer than max_edge so they can curve.
-var warp: Callable = Callable()
-var max_edge := 0.8
-var warp_normals := true
 ## K-quay (26 Dec 2026): where a quay is laid stone by stone each piece carries when it is laid (scripts/quay_laying.gd); NAN = it carries nothing.
 var num := NAN
->>>>>>> wt-k-quay
 
 
 func _s(mat: String) -> Dictionary:
