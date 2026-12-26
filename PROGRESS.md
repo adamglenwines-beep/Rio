@@ -135,7 +135,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **KA1, v1.451:** bare stone houses get the soft foot where they meet paving.
 - **K3, v1.452:** goods arrows move and follow Deliver to; all food is really carried.
 - **K7, v1.453:** a Terraces button; one wall at a time, flat ground behind it.
-- Where it is: Part K: K1 to K5, K8, KA1, KA2, KA10 and the first terraces (K7) are out (v1.442 to v1.453); planting on terraces and the bare map, KA4 to KA7 are being built, then KA3. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **KA4, v1.454:** scraps of ground shut in beside a quay are paved.
+- Where it is: Part K: out are K1 to K5, K8, KA1, KA2, KA4, KA5, KA10 and the first terraces (v1.442 to v1.455); being built: KA3 (joins), KA6 and KA7 (doors), planting on terraces and the bare map. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

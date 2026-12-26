@@ -178,6 +178,11 @@ func refresh(replan := true, by_parts := false) -> void:
 		_settler_stage = true
 	plots.houses = settled.houses
 	_stand(plots.houses)
+	if not quays().standing().is_empty():
+		_lane_heights()
+		if quays().mend():                                     # KA4: a small gap beside a quay that stands was paved. Here, where the new lanes and all the houses are known and nobody has asked yet where one walks
+			quays_changed()
+			_walk_frame = -1
 	_empty = settled.empty
 	_level_floors()
 	var t1 := Time.get_ticks_msec()
