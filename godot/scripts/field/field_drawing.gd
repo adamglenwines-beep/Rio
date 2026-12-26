@@ -2993,7 +2993,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
 		if not pieces.is_empty():
 			var ends := [pieces[0][0] == 0 and _lane_ends(pts[0], pts[0] - pts[1], others, beside, lane_ys[pi][0], qs), pieces[-1][0] == pts.size() - 2 and _lane_ends(pts[-1], pts[-1] - pts[-2], others, beside, lane_ys[pi][-1], qs)]
-			SandEdge.lane(mb, pieces, sides, ends, hw, _ground_y)
+			SandEdge.lane(mb, pieces, sides, ends, hw, _ground_drawn)
 		if stone and pts.size() > 1:
 			for E in edges:
 				_lane_runs(E, others)
@@ -3036,6 +3036,11 @@ func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial:
 			paving_hook.call(m)
 		mats[key] = m
 	return mats[key]
+
+
+## Y3: the height of the ground as it is drawn (triangles a metre wide), a finger or two off what the rules know: the sand's outer end hung over it and threw a thin line.
+func _ground_drawn(p: Vector2) -> float:
+	return DrawnGround.at(p).x
 
 
 ## Y3: is there open earth at p, at about the height y of the paving that ends beside it? qs = the quays that stand. (Whoever asks has made sure that no paving, lane or house is there.)
@@ -3247,7 +3252,7 @@ func _draw_yards() -> void:
 			if not beside.is_empty() and wm != "cobble_warm":      # Y3: sand between its outer stones where it ends at open ground
 				var open := _open_edges(w, beside, met, qs)
 				if not open.is_empty():
-					SandEdge.piece(mb, wm, w, [c0.y, c1.y, c2.y, c3.y], open, _ground_y)
+					SandEdge.piece(mb, wm, w, [c0.y, c1.y, c2.y, c3.y], open, _ground_drawn)
 					continue
 			mb.tri(wm, c0, c1, c2, Vector3.UP)
 			if four:
