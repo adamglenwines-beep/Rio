@@ -212,7 +212,7 @@ func _process(_delta: float) -> void:
 				if not wr.is_empty() and float(r.left) <= hour and float(r.arrive) > hour:   # (H1: back already: the rules take it off their list only when something else happens)
 					if wr.has("w"):
 						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})
-					items.append({"again": LiveFish.held(TR, str(r.to)) > 0, "trip": [float(r.left), float(r.arrive), true], "w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
+					items.append({"trip": [float(r.left), float(r.arrive), true], "w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
 	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
 		if str(ld.good) != Track.good:
 			continue
@@ -457,7 +457,7 @@ func _at_a_deck(land: String) -> bool:
 
 
 var _afoot := {}                       # Y8: carrier -> [the frame it was last drawn in, how much of it was there]
-## Y8 (26 Dec 2026): one of a boat's crew on foot from a quay or a pier: he fades in where he steps out, and away again when he is back there with nothing more to carry. The child stands beside him at first.
+## Y8 (26 Dec 2026): one of a boat's crew on foot from a quay or a pier: he fades in where he steps out, and away again when he is back there (and in once more with the next fish, if there is any left). The child stands beside him at first.
 func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	if not _at_a_deck("land:" + str(g.crew)):
 		return
@@ -469,7 +469,7 @@ func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	if now - int(was[0]) > 2:                                # not there a moment ago: just stepped out, or a game loaded with him under way
 		was[1] = 0.0 if (Coin.clock - FishingDay.seconds(float(it.trip[0]))) / fast < 1.0 else 1.0
 	var left := INF
-	if bool(it.trip[2]) and not bool(it.get("again", false)):
+	if bool(it.trip[2]):
 		left = (FishingDay.seconds(float(it.trip[1])) - Coin.clock) / fast
 	var much := StepAshore.ashore(float(was[1]), field._sea_real, left)
 	_afoot[key] = [now, much]

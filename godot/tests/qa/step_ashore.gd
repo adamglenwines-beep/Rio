@@ -127,11 +127,11 @@ func _one(key: String, part: String, speed: String, fast: float) -> void:
 		if QA.has("pause") and paused == 0 and left > -0.13:
 			paused = 1
 			Growth.speed = "paused"
-			var was := str(A)
+			var was := _much(A)                                 # (how much of them is there; the boat itself may still rock)
 			for i in 12:
 				await m.get_tree().process_frame
-				if str(aboard(_find(key))) != was:
-					_bad("%s: something of them changes in a pause: %s -> %s" % [key, was, str(aboard(_find(key)))])
+				if _much(aboard(_find(key))) != was:
+					_bad("%s: something of them changes in a pause: %s -> %s" % [key, was, _much(aboard(_find(key)))])
 			Growth.speed = speed
 		var now := {}
 		var whole := 0
@@ -169,6 +169,10 @@ func _one(key: String, part: String, speed: String, fast: float) -> void:
 func _swaps(now: Dictionary, before: Dictionary) -> bool:
 	var a := now.keys().filter(func(k): return k.begins_with("aboard") and not k.contains("Child")).size()
 	return a > 0 and a == before.keys().filter(func(k): return k.begins_with("aboard") and not k.contains("Child")).size()
+
+
+func _much(A: Array) -> String:
+	return str(A.map(func(q): return "%s %.3f" % [q[0], q[1]]))
 
 
 func get_delta() -> float:

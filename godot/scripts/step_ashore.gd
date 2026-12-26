@@ -35,7 +35,7 @@ static func sets_off(metres: float, joins: float) -> float:
 	return joins * t * t * (2.0 - t)
 
 
-## How much of him is seen ashore one frame later. was: before; seconds: since then; left: seconds until he is gone again at the end of his way back (INF: he stays, or goes on at once).
+## How much of him is seen ashore one frame later. was: before; seconds: since then; left: seconds until he is gone again at the end of his way back (INF: he is on his way out).
 static func ashore(was: float, seconds: float, left := INF) -> float:
 	var F: Dictionary = Berthing.cfg.fade
 	return clampf(minf(was + seconds / float(F["in"]), left / float(F.out)), 0.0, 1.0)
