@@ -13,6 +13,7 @@ static var _clip := {}
 var boat: Node3D
 var crew: GozzoNew
 var stone := Vector3.ZERO              # in the world: the middle of the loop once it lies round the bollard
+var rests := 0.33                      # how high over the paving that is
 var side := -1.0                       # past which side of the stem the rope goes (+1: his left)
 var man: MeshInstance3D
 var rope: MeshInstance3D               # while he works with it
@@ -52,7 +53,8 @@ static func make(boat_: Node3D, sp: Dictionary, at: Vector2, deck: float, look: 
 	s.boat = boat_
 	s.crew = boat_.get_meta("crew")
 	s._look = look
-	s.stone = Vector3(at.x, deck + RopeToss.rests_at(from_boat.x), at.y)
+	s.rests = RopeToss.rests_at(from_boat.x)
+	s.stone = Vector3(at.x, deck + s.rests, at.y)
 	s.side = 1.0 if from_boat.x > float(RopeToss.cfg.reach.other_side) else -1.0
 	s.coil = _strip(boat_, "RopeCoil", look)
 	if _coil == null:
@@ -176,8 +178,18 @@ static func hands(c_: float, to: Vector3) -> Array:
 			open += float(parts.opens[k]) * float(m[1][i])
 		var turn := Basis(Vector3.UP, a * smoothstep(-0.02, 0.68, p.y))      # (toss_man.gdshader: twist_from)
 		var o := turn * (p - Vector3(mid.x, 0.0, mid.y)) + Vector3(mid.x, 0.0, mid.y)
-		out.append([o, (turn * x).normalized(), 1.0 - smoothstep(0.12, 0.4, open)])
+		out.append([o, (turn * x).normalized(), 1.0 - smoothstep(0.03, 0.48, open)])
 	return out
+
+
+## How much a hand still has to say in where the rope runs: what it holds, or, once it has let go, less and less for a quarter of a second (the rope sinks out of it, it does not snap down).
+static func _let_go(c_: float, h: int, holds: float) -> float:
+	var x := 0.0
+	for i in 5:
+		var at := clampf((c_ - 0.05 * (i + 1)) / float(_clip.seconds), 0.0, 1.0) * (int(_clip.count) - 1)
+		var k := mini(int(at), int(_clip.count) - 2)
+		x += 0.2 * (1.0 - smoothstep(0.03, 0.48, lerpf(parts.opens[k * 2 + h], parts.opens[k * 2 + 2 + h], at - k)))
+	return maxf(holds, x)
 
 
 ## ---- the rope's shape, in the boat's own space. A strand = [its points, how much each goes with the bollard instead of the boat (0 to 1)].
@@ -311,9 +323,9 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 	var p := PackedVector3Array()
 	var g := PackedFloat32Array()
 	var grips := float(K.grip)
+	var d := a.distance_to(knot)
+	var hangs := 0.5 * sqrt(maxf(0.0, pow(float(L.between), 2.0) - d * d)) * smoothstep(float(K.take) + 0.1, float(K.ready), c_)
 	if c_ < float(K.go):                                         # from his left hand to his right: what hangs between them
-		var d := a.distance_to(knot)
-		var hangs := 0.5 * sqrt(maxf(0.0, pow(float(L.between), 2.0) - d * d)) * smoothstep(float(K.take) + 0.1, float(K.ready), c_)
 		for i in 13:
 			var s := i / 12.0
 			p.append(a.lerp(knot, s) - Vector3.UP * hangs * 4.0 * s * (1.0 - s))
@@ -322,11 +334,15 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 	# his hands on it: the one behind, and the one in front
 	var on_ := smoothstep(float(K.lands), grips - 0.02, c_)
 	var pulls := smoothstep(grips + 0.12, grips + 0.3, c_)
-	var two := [[H[0][0], float(H[0][2]) * pulls], [H[1][0], float(H[1][2]) * on_]]
+	var two := [[H[0][0], _let_go(c_, 0, float(H[0][2])) * pulls], [H[1][0], _let_go(c_, 1, float(H[1][2])) * on_]]
 	if (two[0][0] as Vector3).z > (two[1][0] as Vector3).z:
 		two.reverse()
-	var front := _natural(a, knot, two[1][0]).lerp(two[1][0], two[1][1])
+	var front := _natural(a, knot, two[1][0])
 	var rear := _natural(a, front, two[0][0]).lerp(two[0][0], two[0][1])
+	front = _natural(rear, knot, two[1][0]).lerp(two[1][0], two[1][1])       # (an open hand has no say in where the rope runs)
+	rear = _natural(a, front, two[0][0]).lerp(two[0][0], two[0][1])
+	rear = a.lerp(rear, on_)                                     # (while the loop flies the rope runs from the coil in his left hand)
+	front = a.lerp(front, on_)
 	var s1 := (rear - a).length()
 	for i in 6:
 		var s := i / 6.0
@@ -346,28 +362,26 @@ func _line(c_: float, a: Vector3, knot: Vector3, H: Array, low: Vector3, far_: f
 		var post: Vector3 = parts.post
 		var way := Vector3(front.x - post.x, 0.0, front.z - post.z).normalized() if c_ < float(K.turn2) else Vector3.LEFT
 		way = way.lerp(Vector3.FORWARD, smoothstep(float(K.turn1), float(K.turn2), c_)).normalized()
-		var round_: PackedVector3Array = ring(post + Vector3(0.0, 0.0, 0.0), way, Vector3.UP, 0.055, 0.055, 2.0 * clampf((c_ - float(K.fast)) / (float(K.turn2) - float(K.fast)), 0.02, 1.0), 0.0, 0.018)[0]
+		var round_: PackedVector3Array = ring(post, way, Vector3.UP, 0.055, 0.055, 2.0 * clampf((c_ - float(K.fast)) / (float(K.turn2) - float(K.fast)), 0.02, 1.0), 0.0, 0.018)[0]
 		for q in round_:
 			p.append(front.lerp(q, tie))
 	for i in p.size():
 		g.append(0.0)
 	# the free length: it flies after the loop, falls slack, comes tight
-	var sag := RopeToss.curve(L.sags, c_)
+	var sag := RopeToss.curve(L.sags, c_) + hangs * (1.0 - u)
 	var n := 16
 	var last: Vector3 = p[-1]
-	if over > 0.0:
-		p.append(last.lerp(bow, 0.5) + Vector3.UP * 0.0)
-		g.append(0.0)
-	else:
-		bow = last
-	var edge := low.z - float(L.edge)
+	bow = last.lerp(bow, over)
+	p.append(last.lerp(bow, 0.5))
+	g.append(0.0)
+	var edge := low.z - float(L.edge) - (knot - bow).length() / n
 	for i in n + 1:
 		var s := float(i) / n
 		var q := bow.lerp(knot, s) - Vector3.UP * sag * 4.0 * s * (1.0 - s)
-		var stem := smoothstep(3.0, 3.2, q.z) * (1.0 - smoothstep(3.5, 3.7, q.z)) * (1.0 - smoothstep(1.42, 1.55, q.y))
+		var stem := smoothstep(3.0, 3.2, q.z) * (1.0 - smoothstep(3.5, 3.7, q.z)) * (1.0 - smoothstep(1.42, 1.55, q.y)) * (1.0 - smoothstep(0.8, 1.0, s))
 		q.x = lerpf(q.x, side * maxf(side * q.x, 0.11), stem)
 		if q.z > edge and u > 0.8:                                # (it lies on the edge of the quay, not in it)
-			q.y = maxf(q.y, low.y - float(L.deck))
+			q.y = maxf(q.y, low.y - rests + 0.03)
 		p.append(q)
 		g.append(s * far_)
 	return [p, g]

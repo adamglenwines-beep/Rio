@@ -50,5 +50,82 @@ func _initialize() -> void:
 	var a := Vector3(0, 1.4, 0)
 	var b := Vector3(1, 1.7, 4)
 	ok(RopeToss.flight(a, b, 0.0) == a and RopeToss.flight(a, b, 1.0).is_equal_approx(b) and RopeToss.flight(a, b, 0.5).y > 1.9, "the loop flies in an arc from his hand to the stone")
+	_the_rope()
 	print("%d checks, %d failed" % [checks, failed])
 	quit(1 if failed else 0)
+
+
+## The rope through the whole movement, for bollards from right to left: it holds together, it is in his hands when they are shut on it, it never jumps, it never goes through
+## the paving, and it ends in the shape in which the boat lies tied.
+func _the_rope() -> void:
+	TossShow.ready()
+	var K: Dictionary = TossShow.parts.marks
+	var C: Dictionary = RopeToss.cfg.clip
+	ok(absf(float(C.end) - float(K.end)) < 0.001 and absf(float(C.go) - float(K.go)) < 0.001 and absf(float(C.lands) - float(K.lands)) < 0.001, "data/toss.json and the movement have the same seconds")
+	var worst := {}
+	for x: float in [-3.0, -1.4, 0.0, 0.3, 0.6, 1.6, 3.0]:
+		var s := TossShow.new()
+		s.rests = RopeToss.rests_at(x)
+		s.stone = Vector3(x, 1.2 + s.rests, 0.95)
+		s.side = 1.0 if x > float(RopeToss.cfg.reach.other_side) else -1.0
+		var was: Array = []
+		var was_ring := Vector3.INF
+		var c := float(K.take)
+		while c <= float(K.end) + 0.001:
+			var inv := Transform3D(Basis.IDENTITY, Vector3(0, 0, -4.45 - RopeToss.way_left(c))).affine_inverse()
+			var S := s.strands(c, inv, true)
+			var line: PackedVector3Array = S[-2][0]
+			var g: PackedFloat32Array = S[-2][1]
+			var loop: PackedVector3Array = S[-3][0]
+			ok(line.size() == g.size() and line[-1].distance_to(loop[0]) < 0.001, "the rope ends in the loop, %.2f s" % c)
+			ok(line[0].distance_to(S[0][0][0]) < 0.001, "and begins at the coil, %.2f s" % c)
+			var bad := false
+			for q in line:
+				bad = bad or not q.is_finite()
+				var w := inv.affine_inverse() * q
+				if w.z > 0.0 and c > float(K.lands):
+					ok(w.y > 1.2, "the rope lies on the paving, not in it: %.2f at %.2f s, stone %.1f" % [w.y, c, x])
+			ok(not bad, "real numbers, %.2f s" % c)
+			var H := TossShow.hands(c, inv * s.stone)
+			if c > float(K.grip) + 0.35 and c < float(K.fast) - 0.1:
+				for h in 2:
+					if float(H[h][2]) > 0.99:
+						var d := INF
+						for i in line.size() - 1:
+							d = minf(d, Geometry3D.get_closest_point_to_segment(H[h][0], line[i], line[i + 1]).distance_to(H[h][0]))
+						worst["hand off the rope"] = maxf(worst.get("hand off the rope", 0.0), d)
+						ok(d < 0.03, "his shut hand is on the rope: %.3f m off at %.2f s, stone %.1f" % [d, c, x])
+			var even := _even(line)
+			if not was.is_empty():
+				for i in even.size():
+					var step: float = (even[i] as Vector3).distance_to(was[i])
+					if step > float(worst.get("rope step", 0.0)):
+						worst["rope step"] = step
+						worst["at"] = "%.2f s, stone %.1f, %d tenths along" % [c, x, i]
+					ok(step < 0.25, "the rope does not jump: %.2f m in a sixtieth of a second at %.2f s, stone %.1f, %d tenths along" % [step, c, x, i])
+				ok(loop[7].distance_to(was_ring) < 0.2, "nor does the loop: %.2f m at %.2f s, stone %.1f" % [loop[7].distance_to(was_ring), c, x])
+			was = even
+			was_ring = loop[7]
+			c += 1.0 / 60.0
+		var end := s.strands(float(K.end), Transform3D(Basis.IDENTITY, Vector3(0, 0, 4.45)), true)
+		ok(_even(end[-2][0])[5].distance_to(was[5]) < 0.02, "it ends as the boat lies tied")
+		for q in end[-3][0]:
+			var w: Vector3 = q - Vector3(0, 0, 4.45) - s.stone
+			ok(Vector2(w.x, w.z).length() > 0.155 and Vector2(w.x, w.z).length() < 0.2 and absf(w.y) < 0.05, "the loop lies round the stone (%s)" % w)
+	print("Toss: ", worst)
+
+
+func _even(l: PackedVector3Array) -> Array:
+	var all := 0.0
+	for i in l.size() - 1:
+		all += l[i].distance_to(l[i + 1])
+	var out := []
+	var i := 0
+	var at := 0.0
+	for k in 11:
+		var want := all * k / 10.0
+		while i < l.size() - 2 and at + l[i].distance_to(l[i + 1]) < want:
+			at += l[i].distance_to(l[i + 1])
+			i += 1
+		out.append(l[i].lerp(l[i + 1], clampf((want - at) / maxf(0.00001, l[i].distance_to(l[i + 1])), 0.0, 1.0)))
+	return out

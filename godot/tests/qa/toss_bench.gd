@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --path godot -s res://tests/qa/toss_bench.gd -- --out=DIR --moments=2.8,3.4,4.52 [--aside=0,3,-2.5] [--views=near,low,forty] [--film=0,9.6,12]
 ## aside: how far to the boat's left the bollard stands. Needs the PC renderer (vulkan) for the look.
 const VIEWS := {"near": [Vector3(0, 1.0, -1.6), 62.0, 16.0, 6.5], "right": [Vector3(0, 1.0, -1.6), -70.0, 14.0, 6.5], "top": [Vector3(0, 1.0, -1.2), 20.0, 62.0, 7.0], "stone": [Vector3(0, 1.5, 0.95), 140.0, 28.0, 2.6],
-	"hands": [Vector3(0, 0.9, -2.0), 50.0, 24.0, 3.2], "back": [Vector3(0, 1.0, -1.0), 200.0, 22.0, 7.0], "forty": [Vector3(0, 1.0, -2.0), 40.0, 28.0, 40.0]}
+	"hands": [Vector3(0, 0.9, 2.4), 50.0, 24.0, 3.0], "hands2": [Vector3(0, 0.9, 2.4), -60.0, 30.0, 3.0], "back": [Vector3(0, 1.0, -1.0), 200.0, 22.0, 7.0], "forty": [Vector3(0, 1.0, -2.0), 40.0, 28.0, 40.0]}
 
 
 func _arg(k: String, or_: String) -> String:
@@ -99,7 +99,7 @@ func _init() -> void:
 			toss.show(t, cam.global_position)
 			for v in _arg("views", "near").split(","):
 				var V: Array = VIEWS[v]
-				var to: Vector3 = V[0] + Vector3(x * (0.5 if v != "stone" else 1.0), 0, 0)
+				var to: Vector3 = V[0] + (Vector3(0, 0, boat.position.z) if v.begins_with("hands") else Vector3.ZERO) + Vector3(0.0 if v.begins_with("hands") else x * (0.5 if v != "stone" else 1.0), 0, 0)
 				var yaw := deg_to_rad(180.0 - float(V[1]))
 				var p := deg_to_rad(float(V[2]))
 				cam.look_at_from_position(to + Vector3(sin(yaw) * cos(p), sin(p), cos(yaw) * cos(p)) * float(V[3]), to)
