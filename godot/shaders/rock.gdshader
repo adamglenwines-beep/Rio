@@ -4,6 +4,7 @@ shader_type spatial;
 // texture laid from three sides in world space at two sizes. So a piece set into a cliff has
 // the same beds and the same stone running through it. Numbers: data/ground.json -> rock.
 #include "res://shaders/picture_means.gdshaderinc"
+#include "res://shaders/shore_waves.gdshaderinc"
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float rock_amount = 1.0;
@@ -46,7 +47,13 @@ void fragment() {
 	// darker at and below the waterline, like the ground
 	rock = mix(rock, rock * 0.55, smoothstep(0.25, -0.3, wp.y));
 	if (wet_height > 0.0) {
-		rock = mix(rock, rock * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), smoothstep(wet_height, wet_height * 0.35, wp.y));
+		rock = mix(rock, rock * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), smoothstep(wet_height, wet_height * 0.35, wp.y) * (shore_beat.z > 0.5 ? shore_damp : 1.0));
+	}
+	if (shore_beat.z > 0.5 && wp.y < 1.6) {              // V14: the wet band climbs with each wave
+		vec3 ss = shore_spot(wp.xz);
+		if (ss.z > 0.5) {
+			rock = shore_on_rock(rock, wp.y, textureLod(shore_waves, ss.xy, 0.0).rg, texture(noise_tex, wp.xz * 0.017 + vec2(0.13, 0.57)).rgb, texture(noise_tex, wp.xz * 0.23).rgb);
+		}
 	}
 	ALBEDO = rock * COLOR.rgb;
 	ROUGHNESS = 0.96;
