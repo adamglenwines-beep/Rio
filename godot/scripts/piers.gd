@@ -97,15 +97,8 @@ static func line_of(s: Dictionary, dock_walk: float) -> Dictionary:
 ## The deck of such a line as two rectangles (walkway, head), each [4 Vector2], grown by `extra` and
 ## with the first `trim` metres of the walkway left off (so a pier does not count as touching the one
 ## it leaves from).
-## D3: a quay's curved run gives one strip for each piece of its plainer copy.
 static func shapes(L: Dictionary, extra := 0.0, trim := 0.0) -> Array:
 	ready()
-	if L.has("few"):
-		var out := []
-		for i in L.few.size() - 1:
-			var way: Vector2 = (L.few[i] as Vector2).direction_to(L.few[i + 1]) * extra
-			out.append([L.few[i] - way - way.orthogonal(), L.few[i] - way + way.orthogonal(), L.few[i + 1] + way + way.orthogonal(), L.few[i + 1] + way - way.orthogonal()])
-		return out
 	var a: Vector2 = L.at
 	var d: Vector2 = L.dir
 	var p := Vector2(-d.y, d.x)
@@ -122,11 +115,6 @@ static func shapes(L: Dictionary, extra := 0.0, trim := 0.0) -> Array:
 ## How far `q` is from the deck of a line (0 on it).
 static func dist(L: Dictionary, q: Vector2) -> float:
 	ready()
-	if L.has("few"):
-		var far := INF
-		for i in L.few.size() - 1:
-			far = minf(far, Geometry2D.get_closest_point_to_segment(q, L.few[i], L.few[i + 1]).distance_to(q))
-		return far
 	var d: Vector2 = L.dir
 	var p := Vector2(-d.y, d.x)
 	var along := (q - (L.at as Vector2)).dot(d)

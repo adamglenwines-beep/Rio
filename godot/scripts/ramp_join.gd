@@ -11,14 +11,13 @@ static func cfg() -> Dictionary:
 ## A way from the ramp's top at `at` (dir = out to sea, deck = its height). targets: [{"kind", "at" (on the edge), "in" (the
 ## way in, unit), "y"}]. ground(Vector2) -> height; blocked(Vector2) -> true where a house or building stands.
 ## {} = none can be built; else {"kind", "line", "ys", "from_step" (its first point that is steps, or -1), "end": the target}
-## half = half its width, if not the ramp's; inside = metres of it that lie on a quay's paving, and do not count to how far it may reach.
-static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable, half := -1.0, inside := 0.0) -> Dictionary:
+static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable, half := -1.0) -> Dictionary:
 	var C := cfg()
 	var order := []
 	for t in targets:
 		var to: Vector2 = (t.at as Vector2) - at
 		var d := to.length()
-		if d > float(C.within) + inside or d < 0.8 or to.dot(-dir) < 0.35 * d:
+		if d > float(C.within) or d < 0.8 or to.dot(-dir) < 0.35 * d:
 			continue
 		var turn := rad_to_deg(absf((-dir).angle_to(t["in"])))
 		if turn > float(C.bend):
@@ -48,10 +47,6 @@ static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: C
 		cum.append(cum[i - 1] + line[i].distance_to(line[i - 1]))
 	var long := cum[n - 1]
 	var level := float(C.start) + 0.4                          # level to a little behind the ramp's top
-	var y1 := float(t.y)
-	var climbs := maxf(float(C.slope), float(C.rise_most) / float(C.tread_least))   # D3: the steepest it can climb: what cannot be done with that is not tried
-	if absf(y1 - deck) > maxf(0.0, long - level) * climbs + float(C.slope) * 0.3 + 0.03:
-		return {}
 	var ends := {}
 	for i in n:
 		var side := (line[mini(i + 1, n - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal()
@@ -63,8 +58,7 @@ static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: C
 			if cum[i] < long - 0.7:                                # (at the end the piazza's own wall or the lane stands)
 				up = maxf(up, float(ground.call(p)))
 		ends[i] = up + 0.02
-		if ends[i] > minf(maxf(deck, y1) + float(C.rise_most), deck + maxf(0.0, cum[i] - level) * climbs + float(C.slope) * 0.3) + float(C.bury) + 0.01:   # (nor land higher than that)
-			return {}
+	var y1 := float(t.y)
 	for squeeze in 2:
 		var rise := float(C.step_rise) if squeeze == 0 else float(C.rise_most)
 		var tread := float(C.step_tread) if squeeze == 0 else float(C.tread_least)
@@ -140,23 +134,12 @@ static func beside(r: Dictionary, p: Vector2) -> Array:
 	return best
 
 
-## G1: the height somebody stands at there (b = what beside() said): where the way is steps, that of the tread, as it is drawn.
-static func tread_y(r: Dictionary, b: Array) -> float:
-	var n := int(r.get("steps", 0))
-	var from := float(r.get("steps_from", 0.0))
-	var run := float(r.get("steps_to", 0.0)) - from
-	if n < 1 or run <= 0.0 or b[0] <= from or b[0] >= from + run:
-		return b[2]
-	return float(r.y0) + (float(r.y2) - float(r.y0)) * (floorf((b[0] - from) / run * n) + 0.5) / n
-
-
-## The way's own paving as one shape, from its start to its end (D3: or from so many metres along it to so many).
-static func shape(r: Dictionary, half: float, from := 0.0, to := INF) -> PackedVector2Array:
+## The way's own paving as one shape, from its start to its end.
+static func shape(r: Dictionary, half: float) -> PackedVector2Array:
 	var line: PackedVector2Array = r.line
 	var a := PackedVector2Array()
 	var b := PackedVector2Array()
-	var each := float(r.long) / maxi(1, line.size() - 1)         # (its points lie evenly along it)
-	for i in range(clampi(floori(from / each), 0, line.size() - 2), clampi(ceili(minf(to, float(r.long)) / each), 1, line.size() - 1) + 1):
+	for i in line.size():
 		var n := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal()
 		a.append(line[i] + n * half)
 		b.append(line[i] - n * half)

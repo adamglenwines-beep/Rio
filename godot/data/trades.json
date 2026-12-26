@@ -391,7 +391,7 @@
   }
  },
  "colours": {
-  "about": "Trade colours (Adam, 10 Dec): the function sets the wall colour, strongly. Each house takes one of its function's shades and is then nudged a little (vary: hue is a share of the colour wheel either way; sat and val are ranges the strength and brightness are multiplied by), so neighbours differ. home: pale lime or cream, and soft_share of plain homes take one of the `soft` colours instead. V1: neighbour_m = a house does not take the shade of the nearest house of the same function within this many metres. A bare stone house (level 1) shows its trade colour on its shutters. The Functions row shows each trade's colour under its button.",
+  "about": "Trade colours (Adam, 10 Dec): the function sets the wall colour, strongly. Each house takes one of its function's shades and is then nudged a little (vary: hue is a share of the colour wheel either way; sat and val are ranges the strength and brightness are multiplied by), so neighbours differ. home: pale lime or cream, and soft_share of plain homes take one of the `soft` colours instead. Switch: 'Trade colours' button, flag --notradecolours. V1: neighbour_m = a house does not take the shade of the nearest house of the same function within this many metres. bare_shutters = a bare stone house (level 1) shows its trade colour on its shutters. The Functions row shows each trade's colour under its button.",
   "vary": {
    "hue": 0.012,
    "sat": [
@@ -753,8 +753,9 @@
   },
   "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
   "osteria_house": {"about": "O1: lime green, a colour no other trade uses (Claude's pick).", "shades": [[0.62, 0.82, 0.18], [0.56, 0.76, 0.16], [0.68, 0.86, 0.24], [0.58, 0.8, 0.22], [0.66, 0.84, 0.14]]},
-  "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright).", "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
-  "neighbour_m": 14.0
+  "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright). on: false = the colours as before. Flags --softcolours / --strongcolours.", "on": true, "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
+  "neighbour_m": 14.0,
+  "bare_shutters": true
  },
  "night_boats": {
   "about": "F4 (v1.214): an anchovy family's gozzo (a trade with night: true) fishes at night. Phases are shares of the rent day (0 = dawn; coin.json day.night_from = 0.88 is where night begins). from: it leaves this far through the day; span: its trip lasts this share of the day, so it is home by dawn (0.78 + 0.30 = 1.08, a little after dawn). The lamp is lit from lit_from to lit_to. lamp_at: the lampara's foot on the boat (metres; the gozzo's bow is +z); glass_at: its glass from the foot; colour, glow_energy (the glass), halo_m and halo_alpha (a soft glow round it, metres across), light_energy and light_range (the light it throws on the water). Off: the flag --nonightboats.",
@@ -813,8 +814,8 @@
    0.78
   ],
   "sail": {
-   "rounds": 2.0,
-   "about": "P2: rounds = a fishing boat turns over so many metres before and after a bend in its course. C1: each fishing boat's day. A day is one rent day (coin.json rent.every_seconds); the numbers here are parts of it, 0 = dawn, 1 = dusk. The boat leaves its mooring at out_from, reaches its fishing spot at out_to, drifts there, starts home at back_from and is moored again by back_to. distance = metres from mooring to spot; distance_shares = shorter tries if the full distance is blocked; fan = bearings tried, in degrees off straight out to sea; the straight line to the spot must be at least clear_depth deep at every `step` metres, so boats keep to water and off the shore. drift = metres the boat wanders while fishing, drift_turn = how fast (radians a second). The hours the clock shows are in coin.json day (F2). spread = each next boat fishes this share nearer in (three steps), so they do not all sit on one spot. dock_clear = metres a route keeps from a placed dock (and the dockhouse on its end).",
+   "about": "C1: each fishing boat's day. A day is one rent day (coin.json rent.every_seconds); the numbers here are parts of it, 0 = dawn, 1 = dusk. The boat leaves its mooring at out_from, reaches its fishing spot at out_to, drifts there, starts home at back_from and is moored again by back_to. distance = metres from mooring to spot; distance_shares = shorter tries if the full distance is blocked; fan = bearings tried, in degrees off straight out to sea; the straight line to the spot must be at least clear_depth deep at every `step` metres, so boats keep to water and off the shore. drift = metres the boat wanders while fishing, drift_turn = how fast (radians a second). The hours the clock shows are in coin.json day (F2). on=false or --nosail leaves the boats at their moorings. spread = each next boat fishes this share nearer in (three steps), so they do not all sit on one spot. dock_clear = metres a route keeps from a placed dock (and the dockhouse on its end).",
+   "on": true,
    "ramp_share": 0.25,
    "out_from": 0.1,
    "out_to": 0.32,
@@ -845,6 +846,11 @@
  },
  "props": {
   "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall. G3: face=true turns the piece to look straight out from the wall (the winemaker's cellar door, a Blender model with casks and demijohns beside it; it needs about 4.6 m of wall).",
+  "woodcutter": {
+   "prop": "log_pile",
+   "along": 1.1,
+   "out": 0.55
+  },
   "quarry": {
    "prop": "stone_stack",
    "along": 1.1,
@@ -924,8 +930,20 @@
   "need": "clothing"
  },
  "press_on": true,
+ "olive_trees": {
+  "about": "S2: PLACEHOLDER olive trees on the olive terraces: the lemon trees' sticks and blobs (islands/*.json placeholder_lemon_trees) with these changes.",
+  "blob_colour": [
+   0.5,
+   0.56,
+   0.46
+  ],
+  "blob_scale": 1.5,
+  "trunk_scale": 1.2,
+  "spacing_scale": 1.35
+ },
  "keeping": {
-  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
+  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made, as before; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). on: false = every day good is lost at the end of its day, as before v1.144. Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
+  "on": true,
   "most_units": 200
  },
  "direct": {
