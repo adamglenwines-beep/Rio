@@ -766,6 +766,19 @@ change to them, so go ahead with them. Read this file again before each T chunk 
     picture with the rowing and the sailing gozzo side by side, as in his; one with three colours; no sea shows inside the hull; and the numbers of
     triangles, old and new.
 
+- [ ] **T5 · A rope tossed on to a bollard** (Adam, 26 Dec, during the run; after H1 and P1)
+  - Adam: "Afterwards, add in a rope toss onto the bollard things at either the quay or harbour or pier, your choose. Just lock one boat typr for ot the moment and
+    do a round one."
+  - So: **one boat, one place, one round**, then into the game for him to try. No second round before he has answered.
+  - Claude's pick: the **fishing gozzo** that has its berth at a **quay**, because the stone bollards stand there and its man and child are aboard already. It comes in
+    with its bow to the quay. A few metres off the man leaves the oars, goes to the bow, takes up a coil with a loop in its end, and tosses it over the bollard. The
+    loop falls over the stone and settles, he pulls the boat in the last bit hand over hand, and makes the rope fast. That rope is then the mooring rope.
+  - The boat is home at the same second as now, so nothing in the town's trade changes. In the morning he lifts the loop off, or the rope just goes, whichever is
+    simple. A berth with no bollard in reach stays as it is. Only at the normal speed, when it can be seen; faster than that it ties up as now.
+  - Movement made the way the net and the pulling-up were (H2, P2). One switch in Test tools, on by default. A real loop round the bollard at rest.
+  - *Done when* a short film from close by and one from 40 m show it, hands on the rope, the loop round the stone, no jump where the thrown rope becomes the mooring rope,
+    and a counted day shows nobody in two places.
+
 **For all four:** each is its own version, so that each can be rolled back alone. The late save, and a town with a tartana and a leudo at sea, must be
 within the speed rule above, old and new taking turns. Adam judges looks from pictures and film: put them in the handoff with one tick-box question each.
 For T1 ask about the sails, the ropes and how the boats look in the game, not about the hulls again.
