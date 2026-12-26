@@ -106,6 +106,12 @@ static func last_part(area: float, was: float, far_end: bool) -> Dictionary:
 	return {"was": was, "t0": now(), "secs": clampf(area * float(Q.per_m2), float(Q.whole_secs[0]), float(Q.whole_secs[1])) * (1.0 - was), "far_end": far_end}
 
 
+## Seconds (at normal speed) in which the masons lay what came at dawn: most of the daylight, whatever the length of the day.
+static func day_secs() -> float:
+	QuayLaying.ready()
+	return float(QuayLaying.cfg.day_share) * float(Coin.cfg.day.night_from) * float(Coin.cfg.rent.every_seconds)
+
+
 ## [how much of it is laid by now, how much of it may be laid, how much is laid in a second, how much was laid when what came last came, 0 to 1 how far they are with that].
 static func laid(s: Dictionary) -> Array:
 	QuayLaying.ready()
@@ -113,7 +119,7 @@ static func laid(s: Dictionary) -> Array:
 	if L.is_empty():
 		return [1.0, 1.0, 1.0, 1.0, 1.0]
 	var to := share(s.site) if is_one(s) else 1.0
-	var secs := maxf(1.0, float(QuayLaying.cfg.day_secs) if is_one(s) else float(L.secs))
+	var secs := maxf(1.0, day_secs() if is_one(s) else float(L.secs))
 	var was := minf(float(L.get("was", to)), to)
 	var far := clampf((now() - float(L.get("t0", 0.0))) / secs, 0.0, 1.0)
 	return [lerpf(was, to, far), to, (to - was) / secs, was, far]

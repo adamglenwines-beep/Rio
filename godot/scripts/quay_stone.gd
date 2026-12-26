@@ -126,6 +126,7 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				for q in line.size():
 					behind.append(line[q] + out[(start + i0 + q) % n] * 0.35)
 				foot.along(behind, 1.0)
+			var along := 0.0
 			for q in line.size() - 1:
 				var o: Vector2 = out[(start + i0 + q) % n]
 				var a := line[q] + o * 0.1
@@ -133,7 +134,8 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				if lay != null:                                    # (the cut bank: bare earth from the first day)
 					mb.num = 0.0
 				mb.quad("core" if lay == null else "bank", Vector3(a.x, y - 0.3, a.y), Vector3(b.x, y - 0.3, b.y), Vector3(b.x, top[q + 1] - 0.05, b.y), Vector3(a.x, top[q] - 0.05, a.y), Vector3(-o.x, 0, -o.y), dark,
-					[Vector2(a.x + a.y, 1.0), Vector2(b.x + b.y, 1.0), Vector2(b.x + b.y, 0.0), Vector2(a.x + a.y, 0.0)])
+					[Vector2(along, y), Vector2(along + a.distance_to(b), y), Vector2(along + a.distance_to(b), y), Vector2(along, y)])      # (metres along the bank: its earth runs on evenly, whichever way it goes)
+				along += a.distance_to(b)
 				var a2 := line[q] + o * 0.6                       # and the bank behind it, over the edge of the cut
 				var b2 := line[q + 1] + out[(start + i0 + q + 1) % n] * 0.6
 				if str(stop.call(a2)) == "quay" or str(stop.call(b2)) == "quay":

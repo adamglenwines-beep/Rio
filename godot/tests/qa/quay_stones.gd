@@ -351,21 +351,32 @@ func _laycheck() -> void:
 	check(not lay.left and n > 1, "and is made in %d pictures" % n)
 	check(_root_of(s).find_children("Paving*", "MeshInstance3D", true, false).size() == 1 and _root_of(s).find_children("Fill*", "MeshInstance3D", true, false).size() == 1, "in the scene once")
 	var before := -1.0
-	for t in range(0, 210, 10):
+	var day := float(Coin.cfg.rent.every_seconds)               # (a day as the game has it, 720 s, and its daylight)
+	var dusk := day * float(Coin.cfg.day.night_from)
+	var at_noon := 0.0
+	for t in range(0, int(day), 20):
 		Coin.clock = t
 		await _frames(1)
 		check(_laid_of(s) >= before and _laid_of(s) <= HarbourSite.share(s.site) + 0.0001, "at %d s: %.3f laid, %.3f brought" % [t, _laid_of(s), HarbourSite.share(s.site)])
 		before = _laid_of(s)
+		if t == int(dusk * 0.5 / 20.0) * 20:
+			at_noon = before
+		if t < dusk * 0.9:
+			check(_laid_of(s) < 8.0 / all - 0.0001, "and the work still goes on")
+		elif t >= dusk:
+			check(absf(_laid_of(s) - 8.0 / all) < 0.0001, "and all that came is laid at dusk")
 	check(absf(before - 8.0 / all) < 0.0001, "by the evening what came is laid (%.3f of %.3f)" % [before, 8.0 / all])
+	check(at_noon > 0.45 * before and at_noon < 0.6 * before, "about half of it by noon (%.3f)" % at_noon)
 	_a_day(s, 0)
 	Coin.clock = 100.0
 	await _frames(1)
 	check(absf(_laid_of(s) - 8.0 / all) < 0.0001 and absf(float(lay._now[0]) - 8.0 / all) < 0.01, "no stone came: the work stands still (%.3f)" % _laid_of(s))
 	_a_day(s, 5)
 	check(f.quays()._laying[s.at][2] == lay, "its stones are not made again")
-	Coin.clock = 80.0
+	Coin.clock = HarbourSite.day_secs() * 0.5
 	await _frames(1)
-	check(absf(_laid_of(s) - (8.0 + 2.5) / all) < 0.0001, "half a day later half of the 5 are laid (%.4f)" % _laid_of(s))
+	check(absf(_laid_of(s) - (8.0 + 2.5) / all) < 0.0001, "at half the working day half of the 5 are laid (%.4f)" % _laid_of(s))
+	_check_rubble(_root_of(s), s, "the curved one")
 	var turns := _turns(_root_of(s))
 	check(turns[0] >= 0.0 and turns[-1] <= 1.0, "every stone has its turn between 0 and 1 (%f to %f)" % [turns[0], turns[-1]])
 	var tenths := []
@@ -376,6 +387,26 @@ func _laycheck() -> void:
 	loading = {"checks": checks, "bad": bad, "laid": _laid_of(s), "site": var_to_str(s.site)}
 	f.save_game(SLOT)
 	f.load_game(SLOT)
+
+
+## No loose stone of the fill comes through a wall: every corner of every one lies inside the outline.
+func _check_rubble(root: Node, s: Dictionary, name: String) -> void:
+	var ring := PackedVector2Array(s.poly)
+	var n := 0
+	var through := 0
+	for heap in root.find_children("Rubble*", "Node3D", true, false):
+		for mi in heap.find_children("*", "MultiMeshInstance3D", true, false):
+			var mm: MultiMesh = mi.multimesh
+			var box := mm.mesh.get_aabb()
+			for i in (mm.instance_count if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0):
+				var at: Transform3D = mm.get_instance_transform(i)
+				n += 1
+				for k in 8:
+					var c := at * box.get_endpoint(k) + (mi as Node3D).position
+					if not Geometry2D.is_point_in_polygon(Vector2(c.x, c.z), ring):
+						through += 1
+						break
+	check(n > 20 and through == 0, "%s: none of the %d loose stones in the fill comes through a wall (%d)" % [name, n, through])
 
 
 func _turns(root: Node) -> Array:
@@ -401,12 +432,13 @@ func _after_load(s: Dictionary, was: Dictionary) -> void:
 	check(not lay.left, "and all of it is drawn at once")
 	# the last load
 	var all := int(s.site.price.stone)
-	Coin.clock = 209.0
+	var end_of_day := float(Coin.cfg.rent.every_seconds) - 1.0
+	Coin.clock = end_of_day
 	var laid := _laid_of(s)
 	_a_day(s, 60)
 	if HarbourSite.is_one(s):
 		laid = 0.0
-		Coin.clock = 209.0
+		Coin.clock = end_of_day
 		laid = _laid_of(s)
 		_a_day(s, 60)
 	check(not s.has("site") and s.has("laying"), "the last stone is there: it is a quay (%d of %d)" % [int(s.get("site", {}).get("stone", all)), all])
@@ -472,6 +504,7 @@ func _after_load(s: Dictionary, was: Dictionary) -> void:
 		var one := _stones_of(a)
 		check(one == _stones_of(b) and one.size() > 100, "%s (%.0f m, %.0f m2): %d stones, the very ones of the finished quay" % [name, Quay.length(s.pts), float(s.area), one.size()])
 		check(all_turns[0] >= 0.0 and all_turns[-1] <= 1.0, "all of them have their turn (%.3f to %.3f)" % [all_turns[0], all_turns[-1]])
+		_check_rubble(a, s, name)
 		a.free()
 		b.free()
 	print("Stone by stone: %d checks, %d failed" % [checks, bad])

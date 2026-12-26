@@ -35,6 +35,7 @@ var _tint: Color
 var _floor: Material
 var _ring: PackedVector2Array             # the outline, turned so that the quay runs from left to right; and by how much
 var _turned := 0.0
+var _inner := []                          # the same drawn in behind the walls: where loose stones may lie in the fill
 var _mask := {}
 var _rng := RandomNumberGenerator.new()
 var _at := 0                              # which row is made next, and of what
@@ -85,6 +86,7 @@ func start(node_: Node3D, ring: PackedVector2Array, ground: Callable, tint: Colo
 	for p in ring:
 		_ring.append(p.rotated(-_turned))
 	_mask = _squares(_ring)
+	_inner = Geometry2D.offset_polygon(_ring if not Geometry2D.is_polygon_clockwise(_ring) else _reversed(_ring), -float(cfg.clear))
 	var K := []
 	for k in PARTS:
 		K.append(PackedFloat32Array())
@@ -114,6 +116,12 @@ func start(node_: Node3D, ring: PackedVector2Array, ground: Callable, tint: Colo
 	_settle(K)
 	_rng.seed = hash([(_s.at as Vector2).snapped(Vector2(0.01, 0.01)), "slabs"])
 	_z = box.position.y
+
+
+static func _reversed(ring: PackedVector2Array) -> PackedVector2Array:
+	var r := ring.duplicate()
+	r.reverse()
+	return r
 
 
 ## Where a spot is on the quay: x = its share of the way along the edge from where the work begins, y = metres behind the edge.
@@ -431,8 +439,8 @@ func _fill_row(box: Rect2) -> void:
 			var layers := clampi(ceili(deep / float(cfg.layer)), 1, int(cfg.layers_most))
 			for n in int(float(cfg.rubble) * layers + _rng.randf()):
 				var p := a + Vector2(_rng.randf(), _rng.randf()) * c
-				if o.size() != 4 and not Geometry2D.is_point_in_polygon(p, o):
-					continue
+				if o.size() != 4 and not Geometry2D.is_point_in_polygon(p, o) or not _inner.any(func(r): return Geometry2D.is_point_in_polygon(p, r)):
+					continue                                         # (well behind the wall: at the edge it would stick out through it)
 				var q := p.rotated(_turned)
 				var g := maxf(PlotField.height_raw(q.x, q.y) - 0.1, top - 5.0)
 				var share := (floorf(_rng.randf() * layers) + 1.0) / layers       # (which layer it lies in)
