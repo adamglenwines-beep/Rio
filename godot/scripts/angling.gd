@@ -56,6 +56,8 @@ func plan(w: Dictionary, landings: Array, key_of: Callable, at_key: Dictionary, 
 		var at: Vector2 = men[0].at if not men.is_empty() else home
 		landings.append({"house": str(hid) + MARK, "at": at, "n": n, "own": own, "salted": 0, "to": to, "park": "shore", "row": 0.0,
 			"eff": eff.call(at, at_key[to]) if n > 0 and at_key.has(to) else INF, "hour": LiveFish.landing_hour(str(hid)), "men": men, "crew": "rod"})
+		for i in men.size():
+			men[i]["hours"] = hours(landings[-1], i)
 
 
 ## How many of a house's fish for the town were caught with rods.
@@ -167,13 +169,16 @@ func _out(p: Vector2, C: Dictionary, feet: FootWays, boats: Array) -> Vector2:
 
 # ------------------------------------------------------------------ his day
 
-## The hours of man `i` of a landing: {"leaves", "there", "until"}: he goes from home, he is there, and he goes home again.
+## The hours of man `i` of a landing: {"leaves", "there", "until", "home"}: he goes from home, he is there, he goes home again, he is home.
 static func hours(L: Dictionary, i: int) -> Dictionary:
+	if L.men[i].has("hours"):
+		return L.men[i].hours                                    # (worked out once for each plan: it is asked every frame)
 	RodPose.ready()
 	var D: Dictionary = RodPose.cfg.day
 	var own := LiveFish.own_share("%s/%d" % [str(L.house), i])
 	var leaves := float(Coin.cfg.day.dawn_hour) + float(D.leaves) + float(D.spread) * 0.5 * own
-	return {"leaves": leaves, "there": leaves + NewTime.trip_hours(float(L.men[i].walk), "person", leaves), "until": float(D.until) + float(D.spread) * own}
+	var until := float(D.until) + float(D.spread) * own
+	return {"leaves": leaves, "there": leaves + NewTime.trip_hours(float(L.men[i].walk), "person", leaves), "until": until, "home": until + NewTime.trip_hours(float(L.men[i].walk), "person", until)}
 
 
 ## Where man `i` is at hour `t`: "home", "out" (on his way there), "fishing", "carrying" (gone with his fish; drawn as every carrier is) or "back", with the hours of the way he is on.
@@ -189,7 +194,7 @@ static func now(T: Dictionary, L: Dictionary, i: int, t: float) -> Dictionary:
 	var goes := maxf(float(H.until), free)
 	if t < goes:
 		return {"does": "fishing", "from": maxf(float(H.there), free), "to": goes}
-	var home := goes + NewTime.trip_hours(float(L.men[i].walk), "person", goes)
+	var home := float(H.home) if goes == float(H.until) else goes + NewTime.trip_hours(float(L.men[i].walk), "person", goes)
 	return {"does": "back", "from": goes, "to": home} if t < home else {"does": "home"}
 
 

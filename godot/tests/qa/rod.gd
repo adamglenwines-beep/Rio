@@ -51,7 +51,7 @@ func run(m_) -> void:
 	var twice := 0
 	var nowhere := 0
 	var looks := 0
-	var cost := {"near": [0, 0], "far": [0, 0]}
+	var cost := {"near": [[], 0], "far": [[], 0]}
 	today = Records.today
 	var cam: Camera3D = m.get_viewport().get_camera_3d()
 	while Records.today == today:
@@ -93,13 +93,14 @@ func run(m_) -> void:
 		for i in 80:
 			await m.get_tree().process_frame
 			if i == 40:                                          # (it has been asked by now who is near)
-				cost[where] = [0, 0]
+				cost[where] = [[], 0]
 			cam.global_position = at + (Vector3(6, 5, 6) if where == "near" else Vector3(0, 900, 0))
 			var t0 := Time.get_ticks_usec()
 			f.anglers._process(0.016)
-			cost[where][0] += Time.get_ticks_usec() - t0
+			cost[where][0].append(Time.get_ticks_usec() - t0)
 			cost[where][1] = maxi(cost[where][1], f.anglers.ran)
-		print("Rod: %s: %.1f microseconds a frame, %d men worked out" % [where, cost[where][0] / 40.0, cost[where][1]])
+		cost[where][0].sort()                                    # (the one in the middle: other work of the machine does not count)
+		print("Rod: %s: %d microseconds a frame, %d men worked out" % [where, cost[where][0][20], cost[where][1]])
 	var tw := Time.get_ticks_usec()
 	for i in 100:
 		f.angling().walking(8.5)
@@ -112,7 +113,7 @@ func _bench(all: Array) -> void:
 	m.get_viewport().disable_3d = false
 	Coin.clock = NewTime.real_at(8.6)
 	var man: Dictionary = _of(all[2][0], all[2][1]).men[all[2][2]]
-	for v in [["near", 12.0, 25.0], ["town", 60.0, 35.0], ["high", 250.0, 50.0]]:
+	for v in [["near", 12.0, -25.0], ["town", 60.0, -35.0], ["high", 250.0, -50.0]]:
 		QA.look(m, Vector3(man.at.x, 1.0, man.at.y), rad_to_deg(atan2(man.dir.x, man.dir.y)) + 150.0, v[2], v[1])
 		for i in 20:
 			await m.get_tree().process_frame
@@ -158,11 +159,15 @@ func _shots(all: Array) -> void:
 		for i in 6:
 			await m.get_tree().process_frame
 		Growth.speed = "paused"
-		for v in [["close", 60.0, 14.0, 9.0], ["behind", 150.0, 24.0, 16.0], ["town", 130.0, 38.0, 55.0], ["high", 200.0, 48.0, 120.0]]:
+		for v in [["close", 60.0, -16.0, 7.0], ["behind", 150.0, -22.0, 14.0], ["town", 40.0, -26.0, 40.0], ["high", 20.0, -38.0, 110.0]]:
 			QA.look(m, at, sea + float(v[1]), v[2], v[3])
 			for i in 3:
 				await m.get_tree().process_frame
 			await QA.snap(m, "%s/%d-%s.png" % [out, n, v[0]], 3)
+			if v[0] in ["behind", "town"]:                       # the same place as it was before N1: nobody there
+				f.anglers.visible = false
+				await QA.snap(m, "%s/%d-%s-before.png" % [out, n, v[0]], 2)
+				f.anglers.visible = true
 			print("Rod: picture %d-%s" % [n, v[0]])
 		Growth.speed = "slow"
 	print("Rod: done")

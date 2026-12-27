@@ -28,7 +28,8 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var eye := cam.global_position
-	if _look <= 0.0:
+	var all := _look <= 0.0
+	if all:
 		_look = float(RodPose.cfg.seen.look)
 		_who_is_near(eye)
 	if near.is_empty():
@@ -37,8 +38,11 @@ func _process(delta: float) -> void:
 	_clock += real
 	var hour := field.live_hour()
 	for m in near:
-		_step(m, hour, real, eye)
-		ran += 1
+		m.since += real
+		if m.close or all:                                       # those too far off for a movement to be seen: only when it is asked who is near
+			_step(m, hour, m.since, eye)
+			m.since = 0.0
+			ran += 1
 
 
 func forget() -> void:
@@ -69,7 +73,7 @@ func _read() -> void:
 				if m.is_empty():
 					m = {"node": null, "does": "", "t": 0.0, "next": 0.0, "there": -1.0, "rng": RandomNumberGenerator.new()}
 					m.rng.seed = hash(key)
-				m.merge({"T": T, "L": L, "i": i, "at": at, "asked": 0, "asked_at": 0.0, "ends": 0.0, "me": "p%d:%s" % [1 if i == 0 else i + 10, str(L.house)], "free": 0.0}, true)
+				m.merge({"T": T, "L": L, "i": i, "at": at, "asked": 0, "asked_at": 0.0, "ends": 0.0, "since": 0.0, "close": true, "me": "p%d:%s" % [1 if i == 0 else i + 10, str(L.house)], "free": 0.0}, true)
 				now[key] = m
 	for k in men:
 		if not now.has(k) and men[k].node != null:
@@ -95,6 +99,7 @@ func _who_is_near(eye: Vector3) -> void:
 			m.node.visible = on
 			if not on:
 				m.there = -1.0                                    # (when he comes into view again he is as he should be, he does not fade in)
+		m.close = (m.at as Vector3).distance_to(eye) < float(RodPose.cfg.seen.moves)
 		if on:
 			near.append(m)
 
