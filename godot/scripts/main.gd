@@ -537,7 +537,6 @@ func _plot_field(wall_shader: Shader) -> void:
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
-	PlotField.StepsBank.grass_mat = hill_grass.mat            # KA3: the dry tufts beside steps
 	_hill_switched()
 	field.after_refresh = cover.rebuild
 	# crags set into the cliffs (v1.50); --nocrags
