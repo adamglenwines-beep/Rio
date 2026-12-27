@@ -15,10 +15,17 @@ var plan_no := -1
 var landings := []                     # [{"L", "key" (land:<house>), "to", "groups"}] in the plan's order
 var landing_of := {}                   # house -> L
 var links := []                        # [{"from", "to", "eff", "goods", "own", "cart", "groups", "cap", "cap_key"}] in the plan's order
+var stock_is = null                    # O11 step 4: the town's stock (its hash) when its crates were last seen to be the same (StockLive.settle); null = look again
+var made_now := false                  # made afresh by StockLive.settle, for the moment that comes next
+var stock_moved := true                # and whether anything has been carried since
 var fams := {}                         # the families that shop here
 var origins := {}                      # every place from which something is carried
 var serves := {}                       # carrier -> {the places it carries from: true}
 var look := {}
+var buys_of := {}                      # O11: house -> {good: [the places where it can buy it, the nearest first]}
+var buy := {}                          # the goods that families without a walk may buy now (from noon on)
+var half := {}                         # {"now", "cls"}: a moment that goes on in the next picture (LiveFish._moment)
+var groups_of := {}                    # carrier -> the names of those he goes with (his group)
 var due := false                       # loads have arrived (since clock())
 var back := false                      # carriers are back
 var lands_next := INF                  # when the next boat lands
@@ -31,6 +38,8 @@ var _waiting := []                     # see waiting()
 var _short := {}
 var _stale := true
 var _left := {}                        # O7: place -> the groups that take its leftovers
+var fetch := {}                        # O11 step 5: "place|good" -> [place, good]: what those who need it there may fetch themselves when nobody comes (WorksLive.fetch_hour)
+var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 
 
@@ -74,6 +83,8 @@ static func touched(town: Dictionary, place := "") -> void:
 		d.look_everywhere()
 	else:
 		d.look[place] = true
+		if place.begins_with("land:") and d.landing_of.has(place.substr(5)):
+			d._help_at(place, str(d.landing_of[place.substr(5)].get("good", "fish")))
 
 
 ## Everything afresh, from T as it is.
@@ -87,7 +98,14 @@ func build() -> void:
 	origins = {}
 	serves = {}
 	_left = {}
+	buys_of = {}
+	buy = {}
+	groups_of = {}
+	half = {}
 	ways = []
+	stock_is = null
+	stock_moved = true
+	made_now = false
 	_stale = true
 	_arrive = PackedFloat64Array()
 	_ends = PackedFloat64Array()
@@ -100,20 +118,22 @@ func build() -> void:
 	if not RealCarry.on:
 		return
 	for L in P.get("landings", []):
-		var e := {"L": L, "key": "land:" + str(L.house), "to": str(L.get("to", "")), "groups": WhoCarries.of_landing(T, L)}
+		var good := str(L.get("good", "fish"))
+		var e := {"L": L, "key": "land:" + str(L.house), "to": str(L.get("to", "")), "groups": WhoCarries.of_landing(T, L), "good": good, "cls": GoodsLive.class_of(good), "keep": int(L.get("keep", 0))}
 		landings.append(e)
 		_from(e.key, e.groups)
 	var caps: Dictionary = P.get("caps", {})
 	for li in P.get("links", []):
-		var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
-		var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
-		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "groups": WhoCarries.of_link(T, li), "cap": cap})
-		_from(links[-1].from, links[-1].groups)
+		_link(li, caps)
 	for H in Salting.houses(T):
 		_from(str(H.key), leftovers(str(H.key)))
 		for k in H.ways:
 			ways.append([float(H.ways[k]), str(k), str(H.key)])
 	ways.sort()
+	fetch = {}                                                 # step 5: when who needs a good may fetch it himself
+	for e in links:
+		_fetches(e)
+	works_next = -INF
 	# the moments to come
 	for ld in T.loads:
 		_arrive.append(float(ld.arrive))
@@ -134,15 +154,72 @@ func build() -> void:
 	var dusk := float(D.dusk_hour)
 	for h in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), Salting.from_hour(), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
 		_at(h, "")
+	var noon := float(RealCarry.cfg.fish.others_from_hour)       # O11: from then on one buys without a walk, one good after the other
+	var i := 0
+	for g in P.get("buys", {}):
+		for b in P.buys[g]:
+			(buys_of.get_or_add(str(b[1]), {}) as Dictionary)[g] = b[3]
+		_at(noon + i * float(GoodsLive.cfg().noon_step_h), "#" + g)
+		if now > noon:
+			buy[g] = true
+		i += 1
+	for e in landings:                                         # O11: when the town's people may come for what a maker has lying there
+		serves["@" + e.key] = {e.key: true}
+		if LiveFish.held(T, e.key) > 0:
+			_help_at(e.key, e.good)
+	for k in fetch:
+		_at(WorksLive.fetch_hour(T, fetch[k][0], fetch[k][1]), "@" + str(fetch[k][0]))
 	due = true
 	back = true
 	look_everywhere()
+
+
+## One way from a store house (or from what is set aside in it, step 6) to where its goods are wanted.
+func _link(li: Dictionary, caps: Dictionary) -> void:
+	var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
+	var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
+	links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "supply": str(li.to).get_slice(":", 0) in StockLive.OWN, "own": li.has("own"), "keep_back": int(li.get("keep_back", 0)), "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size(),
+		"turn": int(li.get("turn", -1)), "wait": str(li.get("wait", li.to))})   # (step 6: turn = begun as the how many-th; wait = the place whose waiting counts for own)
+	_from(links[-1].from, links[-1].groups)
+
+
+## Step 5: when who needs what this way brings may fetch it himself.
+func _fetches(e: Dictionary) -> void:
+	if e.own:
+		(serves.get_or_add("@" + e.wait, {}) as Dictionary)[e.from] = true
+		fetch[e.wait + "|" + e.goods[0]] = [e.wait, e.goods[0]]
+
+
+## O11 step 6: one more way in the middle of a day (BuildLive: something was ordered); who can go goes now.
+func add_link(li: Dictionary) -> void:
+	_link(li, T.plan.get("caps", {}))
+	_fetches(links[-1])
+	if links[-1].own:
+		_at(WorksLive.fetch_hour(T, links[-1].wait, links[-1].goods[0]), "@" + links[-1].wait)
+	look[str(li.from)] = true
+	T["next"] = float(T.hour)
+
+
+## Step 5: more of this good is wanted at a place of its own (some was used up there): who can bring it is looked for, and later on whoever needs it may go himself.
+func wants(place: String, good: String) -> void:
+	for e in links:
+		if e.to == place and e.goods[0] == good:
+			look[e.from] = true
+	if fetch.has(place + "|" + good):
+		_at(WorksLive.fetch_hour(T, place, good), "@" + place)
+
+
+## The hour from which the town helps to fetch this good from its maker: help_after_h after somebody last came for it.
+func _help_at(place: String, good: String) -> void:
+	_at(LiveFish.since(T, place, good) + float(GoodsLive.cfg().help_after_h), "@" + place)
 
 
 func _from(place: String, groups: Array) -> void:
 	origins[place] = true
 	for g in groups:
 		for id in g.ids:
+			if not groups_of.has(id) or (groups_of[id] as Array).size() < (g.ids as Array).size():
+				groups_of[id] = g.ids
 			(serves.get_or_add(id, {}) as Dictionary)[place] = true
 
 
@@ -156,12 +233,6 @@ func look_everywhere() -> void:
 	look = origins.duplicate()
 
 
-## These places have been looked at, and nobody else can go from them now.
-func looked(places: Array) -> void:
-	for p in places:
-		look.erase(p.from if p.has("from") else p.key)
-
-
 # ---------------------------------------------------------------- the hours
 
 ## It is `t` now: who has arrived, who is back.
@@ -173,7 +244,9 @@ func clock(t: float) -> void:
 	n = _ends.bsearch(t, false)
 	if n > 0:
 		for i in n:
-			if _who[i] != "":
+			if _who[i].begins_with("#"):
+				buy[_who[i].substr(1)] = true
+			elif _who[i] != "":
 				back = true
 				look.merge(serves.get(_who[i], {}))
 		_ends = _ends.slice(n)
@@ -210,6 +283,19 @@ func sent(arrives: float) -> void:
 func gone(from: String, to: String, arrives: float, id: String, until: float) -> void:
 	sent(arrives)
 	_at(until, id)
+	if not fetch.is_empty() and to.get_slice(":", 0) in StockLive.OWN:   # (somebody has set out: who needs it waits again)
+		for k in fetch:
+			if fetch[k][0] == to:
+				LiveFish._moved(T, to, fetch[k][1])
+				_at(WorksLive.fetch_hour(T, to, fetch[k][1]), "@" + to)
+	if from.begins_with("land:") and landing_of.has(from.substr(5)):
+		_help_at(from, str(landing_of[from.substr(5)].get("good", "fish")))
+	if not fetch.is_empty() and from.get_slice(":", 0) in StockLive.OWN:   # (step 6: a building site waits by what lies set aside for it)
+		for k in fetch:
+			if fetch[k][0] == from:
+				_at(WorksLive.fetch_hour(T, from, fetch[k][1]), "@" + from)
+	if not (groups_of.get(id, []) as Array).any(func(o): return WhoCarries.is_free(T, o, float(T.hour))):   # O11: the last of them has gone: somebody heavier may now leave with a part of his load
+		look.merge(serves.get(id, {}))
 	look[from] = true                                         # (less waits there now, which may be enough for somebody heavier to go with a part)
 	if from.begins_with("land:") and landing_of.has(from.substr(5)):
 		var there := str(landing_of[from.substr(5)].get("to", ""))
@@ -251,14 +337,14 @@ func families_changed() -> void:
 
 # ---------------------------------------------------------------- the ways
 
-## Is more on its way to this place, or soon will be?
-func coming(place: String, t: float) -> bool:
+## Is more of this good on its way to this place, or soon will be?
+func coming(place: String, good: String, t: float) -> bool:
 	for ld in T.loads:
-		if str(ld.to) == place:
+		if str(ld.to) == place and (ld.items as Array).any(func(b): return LiveFish.food_of(b) == good):
 			return true
 	var soon := t + float(RealCarry.cfg.carriers.coming_soon_h)
 	for e in landings:
-		if e.to == place and ((not bool(e.L.get("landed", false)) and LiveFish.lands(e.L) <= soon) or LiveFish.held(T, e.key) > 0):
+		if e.to == place and e.good == good and ((not bool(e.L.get("landed", false)) and LiveFish.lands(e.L) <= soon) or LiveFish.held(T, e.key) > e.keep):
 			return true
 	return false
 

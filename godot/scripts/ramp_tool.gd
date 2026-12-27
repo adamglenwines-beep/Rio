@@ -292,11 +292,6 @@ var _tidied := 0
 var _homes := 0                             # the houses that stand, as a number
 var _homes_for := -1
 func on_ground(s := {}) -> Array:
-	var out := _of_piazzas(s)
-	return out + f.stairs().ramps() if s.is_empty() else out      # N5: with those the player made of his own stairs from a road, a terrace or a quay
-
-
-func _of_piazzas(s: Dictionary) -> Array:
 	if not Ramps.made.any(func(m): return str(m.of) == "pad" and not m.has("steps")):
 		_ground = []
 		_ground_for = 0
@@ -381,8 +376,6 @@ func _pad_of(m: Dictionary) -> Dictionary:
 
 ## The edge of a raised piazza's paving.
 func _edge(s: Dictionary) -> PackedVector2Array:
-	if s.has("edge"):                                          # N5: (the edge of a road, a terrace or a quay, in a piazza's place)
-		return s.edge
 	var P := f.pad_of(s.at, float(s.pad_y))
 	if P.has("poly"):
 		return P.poly
@@ -952,18 +945,16 @@ func _offer_quay(q: Dictionary, w: Dictionary) -> Dictionary:
 ## ---- the flight under the pointer
 
 func flights() -> Array:
-	var out := f.stairs().for_ramps()                          # N5: the player's own, but on a piazza
+	var out := []
 	var Q := f.quays()
 	var J := f.ramp_joins()
 	for q in Q.standing():
 		for w in Q.ways(q):
-			if w.has("own"):
-				continue
 			if str(w.kind) == "slope" and w.was.kind != "way":
 				out.append({"of": "quay", "at": w.was.get("head", w.was.top), "q": q, "w": w, "ramp": w, "shapes": [[Ramps.shape(w), float(w.low), float(w.y)]]})
 			elif str(w.kind) in ["steps", "stairs"]:
 				out.append({"of": "quay", "at": w.get("head", w.top), "q": q, "w": w, "shapes": [_steps_shape(w)]})
-	for r in _of_piazzas({}):                                  # R2: the ramps from a piazza to open ground
+	for r in on_ground():                                      # R2: the ramps from a piazza to open ground
 		out.append({"of": "pad", "at": r.was.head, "w": r.was, "ramp": r, "shapes": [[Ramps.shape(r), float(r.low), float(r.y)]]})
 	for s in f.services:                                       # and a piazza's own steps down to it
 		for st in (f.pad_stairs(s) if s.has("pad_y") and not s.has("site") else []):
@@ -1048,9 +1039,7 @@ func offer(F: Dictionary) -> Dictionary:
 	if _offers.has(id) and int(_offers[id][0]) == key:
 		return _offers[id][1]
 	var r := {}
-	if F.of == "own":
-		r = f.stairs().ramp_offer(F.m)
-	elif F.of == "pad":
+	if F.of == "pad":
 		r = _offer_pad(F.at)
 	elif F.of == "quay":
 		r = _offer_quay(F.q, F.w)
@@ -1111,9 +1100,6 @@ func click() -> void:
 	var t := ""
 	if F.is_empty():
 		t = str(words().house) if f.house_under(f._click_pos) != null else str(words().none)
-	elif F.of == "own" and F.has("ramp"):                       # N5
-		f.stairs().turn(F.m, {})
-		t = str(words().undone)
 	elif F.has("ramp"):
 		var marks := _marks_of(F)
 		var off := false
@@ -1127,9 +1113,6 @@ func click() -> void:
 		var r := offer(F)
 		if r.has("why"):
 			t = str(r.why)
-		elif F.of == "own":
-			f.stairs().turn(F.m, r)
-			t = str(words()["made_alone" if _alone(r) else "made"])
 		else:
 			var m := {"of": F.of, "at": F.at}
 			if F.of == "lane":
