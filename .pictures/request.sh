@@ -1,5 +1,7 @@
-AT='/home/user/wt/fertile'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fertile'
-LIMIT=2400
+AT='/home/user/wt/joina'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/fertile/time.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/fertile/turns.sh' '3' 'godot' '--path' 'HERE' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/fertile/time.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/joina-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/joina-stories-out.log'
+export T='1500'

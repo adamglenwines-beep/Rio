@@ -435,21 +435,22 @@ func _init() -> void:
 		if str(why_press.reason) == "no_press":
 			said_press = true
 	ok(said_press, "and the reasons say there is no olive press")
-	to.houses = [og, house("a", 20), house("b", 28), house("c", 36), house("p", 50, "olive_press")]   # O2: the press is a house
+	to.services = [svc("oil_stall", 30), svc("olive_press", 50)]
 	wo = T.work(to, hh)
 	ok(int(wo.goods.oil.caught) == int(OG.feeds) and int(wo.goods.oil.sold) > 0, "with a press the oil is made and reaches the stall")
-	ok(str(wo.jobs.get("p", "")) != "" and str(wo.jobs.get("a", "")) != str(wo.jobs.p), "the family of the press house works it: %s" % str(wo.jobs.get("p", "")))
-	var empty_press := house("p", 50, "olive_press", 0)
-	to.houses = [og, house("a", 20), house("b", 28), house("c", 36), empty_press]
+	var site := svc("olive_press", 50)
+	site["site"] = {"left": 1}
+	to.services = [svc("oil_stall", 30), site]
 	wo = T.work(to, hh)
-	ok(int(wo.goods.oil.caught) == 0, "a press nobody lives in presses nothing")
+	ok(int(wo.goods.oil.caught) == 0, "a press still being built presses nothing")
 	var og_big := house("og", 10, "olive_grower", int(OG.press.each) + 1)
 	og_big["near"] = {"olives": 0.0}
-	to.houses = [og_big, house("a", 20), house("b", 28), house("p", 50, "olive_press")]
+	to.houses = [og_big, house("a", 20), house("b", 28)]
+	to.services = [svc("oil_stall", 30), svc("olive_press", 50)]
 	wo = T.work(to, hh)
 	ok(int(wo.idle.get("olive_grower", 0)) == 1 and int(wo.goods.oil.caught) == int(OG.press.each) * int(OG.feeds), "one press serves only press.each families; the rest stand idle")
 	T.cfg.press_on = false
-	to.houses = [og_big, house("a", 20), house("b", 28)]
+	to.services = [svc("oil_stall", 30)]
 	wo = T.work(to, hh)
 	ok(int(wo.goods.oil.caught) > 0, "with the press rule switched off growers need no press")
 	T.cfg.press_on = true
