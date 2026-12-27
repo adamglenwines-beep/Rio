@@ -1788,6 +1788,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Trades.cfg.get("stores", {}).has(str(s.kind)) or str(s.kind) in ["cart_shed", "mule_stable", "small_mule_stable"]:   # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen (v1.195: the stable's and shed's carrying lines too)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 560
+	if str(s.kind) == "lime_kiln" and Lime.on and Limits.on:   # N16: the town's limit on lime, the same setting as on the Production screen
+		_lime_limit(picker_box, s)
 	if lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
 	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Removes this building; part of its cost comes back.", func():
@@ -1887,6 +1889,36 @@ func _fill_service_popup(s: Dictionary) -> void:
 					(parts[i] as Control).visible = well_tab == i
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 	picker.visible = true
+
+
+## N16: "The kilns stop at - 20 + lime", on the kiln's own card.
+func _lime_limit(parent: Control, s: Dictionary) -> void:
+	var b := Towns.book(owner_town(s.at))
+	var row := HBoxContainer.new()
+	row.name = "LimeLimit"
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var W: Dictionary = Lime.cfg.words
+	GameUI.style_label(_label_in(row, str(W.stop)), "text")
+	for by in [-1, 1]:
+		if by > 0:
+			var v := GameUI.style_label(_label_in(row, Limits.limit_words(b, "lime")), "heading")
+			v.name = "LimitValue"
+			v.custom_minimum_size.x = 44
+			v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var bt := GameUI.style_button(_button(row, " − " if by < 0 else " + ", str(W.less if by < 0 else W.more) % [int(Limits.cfg.step), str(b.name)], func():
+			Limits.change_limit(b, "lime", by)
+			refresh(false)                                         # the town's day is worked out again with the new setting
+			_fill_service_popup(s)))
+		bt.name = "LimeLess" if by < 0 else "LimeMore"
+	GameUI.style_label(_label_in(row, str(W.lime)), "text")
+
+
+func _label_in(parent: Control, words: String) -> Label:
+	var l := Label.new()
+	l.text = words
+	parent.add_child(l)
+	return l
 
 
 ## W1: the card of a quay, pier or breakwall still being built.

@@ -131,3 +131,34 @@ func _N6() -> void:
 	check(Upgrades.auto_levels.has(str(lvl)) and not Upgrades.auto and left == 0, "ticked: every ready Lvl %d house moves up (%d left)" % [lvl, left])
 	await _panel("n6-card-ticked")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
+
+
+## A lime kiln by a click in the Build menu's way, its card, - and +, and the Production screen says the same.
+func _N16() -> void:
+	f.set_tool("select")
+	var kilns: Array = f.services.filter(func(s): return str(s.kind) == "lime_kiln")
+	check(not kilns.is_empty(), "the town has a lime kiln")
+	if kilns.is_empty():
+		return
+	var k: Dictionary = kilns[0]
+	var b := Towns.book(f.owner_town(k.at))
+	b.get_or_add("limits", {}).erase("lime")
+	await m.play("play_test")._in_look(k.at, 45.0)
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(k.at))
+	await _frames(3)
+	var box: Control = f.picker_box
+	check(f.picker.visible and box.find_child("LimeLimit", true, false) != null, "the kiln's card has the limit")
+	await _panel("n16-card")
+	check((box.find_child("LimitValue", true, false) as Label).text == "20", "it begins at 20")
+	await m.play("play_test")._in_press("LimeMore", box)
+	await m.play("play_test")._in_press("LimeMore", box)
+	await m.play("play_test")._in_press("LimeLess", box)
+	check(Limits.limit(b, "lime") == 30 and (box.find_child("LimitValue", true, false) as Label).text == "30", "+ + - gives 30 (%d)" % Limits.limit(b, "lime"))
+	await m.play("play_test")._in_key(KEY_ESCAPE)
+	Towns.active = int(b.id) if b.has("id") else Towns.active
+	f.show_town(f.owner_town(k.at))
+	f.game_ui.production.open("lime")
+	await _frames(4)
+	var v := f.game_ui.production.find_child("LimitValue", true, false) as Label
+	check(v != null and v.text == "30", "the Production screen says 30 too")
+	f.game_ui.production.visible = false

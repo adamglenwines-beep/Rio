@@ -46,6 +46,14 @@ func _initialize() -> void:
 	var b := Towns.book()
 	ok(Limits.limit(b, "stone") == -1 and Limits.limit_words(b, "stone") == "no limit", "a town starts with no limit")
 	ok(Limits.change_limit(b, "stone", -1) == -1, "minus with no limit leaves none")
+	# N16: lime has a number of its own to begin with, and it is the kilns' too
+	var kb := {"stock": {"stone": 90, "wood": 90, "lime": 19}}
+	ok(Limits.limit_words(kb, "lime") == "20" and int(Lime.burn(kb.stock, 1, Limits.of(kb).limits).made) == 0, "N16: with nothing set the kilns stop at 20 lime, and the screen says so")
+	ok(Limits.change_limit(kb, "lime", 1) == 30 and int(Lime.burn(kb.stock, 1, Limits.of(kb).limits).made) == 3, "N16: + gives 30, and they burn again")
+	for i in 4:
+		Limits.change_limit(kb, "lime", -1)
+	kb.stock.lime = 0
+	ok(Limits.limit_words(kb, "lime") == "0" and int(Lime.burn(kb.stock, 1, Limits.of(kb).limits).made) == 0, "N16: down to 0 and no lower: no lime is made")
 	ok(Limits.change_limit(b, "stone", 1) == int(Limits.cfg.first), "the first plus gives %d" % int(Limits.cfg.first))
 	ok(Limits.change_limit(b, "stone", 1) == int(Limits.cfg.first) + int(Limits.cfg.step), "then up by %d" % int(Limits.cfg.step))
 	for i in 60:

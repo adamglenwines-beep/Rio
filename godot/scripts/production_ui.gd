@@ -382,7 +382,7 @@ func _fill_limits() -> void:
 		refresh()
 	if Limits.can_limit(good):
 		_small("Stop making at")
-		_step("-", "Lower %s's limit on %s by %d. Below %d the limit is taken away." % [str(b.name), good, int(Limits.cfg.step), int(Limits.cfg.least)], func():
+		_step("-", "Lower %s's limit on %s by %d." % [str(b.name), good, int(Limits.cfg.step)] + ("" if Limits.by_rule(good) >= 0 else " Below %d there is no limit." % int(Limits.cfg.least)), func():
 			Limits.change_limit(Towns.book(), good, -1)
 			again.call())
 		var v := GameUI.style_label(Label.new(), "text")
@@ -391,7 +391,7 @@ func _fill_limits() -> void:
 		v.custom_minimum_size = Vector2(62, 0)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		limits_row.add_child(v)
-		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more. First click: %d." % [good, str(b.name), int(Limits.cfg.first)], func():
+		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more." % [good, str(b.name)] + ("" if Limits.by_rule(good) >= 0 else " First click: %d." % int(Limits.cfg.first)), func():
 			Limits.change_limit(Towns.book(), good, 1)
 			again.call())
 	if Limits.can_reserve(good):
