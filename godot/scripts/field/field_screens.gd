@@ -237,15 +237,13 @@ func deliver_key(hid: String, good := "fish") -> String:
 
 ## K3: does this kind of stall sell that good? (A fish stall sells tuna too.)
 static func _stall_takes(kind: String, good: String) -> bool:
-	good = GoodsLive.sum_name(good)                            # (O11: firewood is wood there)
 	return Trades.sells(kind) and (str(Trades.cfg.stalls[kind].good) == good or (Trades.cfg.stalls[kind].get("also", []) as Array).has(good))
 
 
 ## K3: the food this kind of house brings that is carried live ("" = none): only then is there a choice of where to.
 func live_good_of(use: String) -> String:
 	var g := str((Trades.cfg.trades.get(use, {}) as Dictionary).get("good", "")) if Trades.cfg.trades.get(use, {}) is Dictionary else ""
-	g = GoodsLive.key_of(g)                                    # (O11: firewood)
-	return g if RealCarry.on and LiveFish.on() and NewTime.goods().has(g) else ""
+	return g if RealCarry.on and LiveFish.on() and NewTime.foods().has(g) else ""
 
 
 ## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first. (K3: every maker of a live food, and the stalls that sell it.)
@@ -624,7 +622,7 @@ func _place_name(at: Vector2) -> String:
 
 ## K3: is this good carried live, a crate at a time?
 func is_live_food(key: String) -> bool:
-	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.goods().has(key)))
+	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.foods().has(key)))
 
 
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
@@ -1360,11 +1358,6 @@ func open_terrace(w: Dictionary) -> void:
 		cb.expand_icon = true
 		cb.add_theme_constant_override("icon_max_width", 24)
 		cb.custom_minimum_size = Vector2(100, 0)
-		if Terraces.is_crop(str(kind)):                         # O13: a full or half disc on it, or a cross: then it cannot be planted here
-			var lv := int(Fertility.of_wall(w, str(kind)).level)
-			cb.disabled = lv == Fertility.NONE
-			cb.tooltip_text = str(Fertility.cfg.say[["none", "half", "full"][lv]])
-			FertilityView.badge(cb, lv)
 	var row := HBoxContainer.new()
 	picker_box.add_child(row)
 	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():
@@ -1661,7 +1654,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 			eb.name = "Explore_" + isle
 			eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			eb.disabled = ewhy != ""
-			picker_box.add_child(FertilityView.grows_row(Island.index_of(isle)))      # O13: what would grow there
 	if is_dock and dock_tab == "found":
 		if bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
 			_boat_panel(s)                                        # J3: found a town by boat
@@ -2349,8 +2341,6 @@ func work_place(h: Dictionary) -> Dictionary:
 			return {}
 		for r in Terraces.grounds(str(T.near)):
 			var d: float = (r.at as Vector2).distance_to(h.m) - float(r.get("radius", 0.0)) * 0.5
-			if r.has("soil"):
-				d = Fertility.rank(str(r.kind), maxf(0.0, d), r.soil)      # O13
 			if d < bd:
 				bd = d
 				best = r
@@ -2499,7 +2489,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 				gives.boats[k] = -int(fa[k])
 		var T = Trades.cfg.trades.get(use, null)
 		if T is Dictionary and T.has("good") and T.has("feeds"):
-			gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
+			gives.goods[str(T.good).replace("_", " ")] = int(T.feeds) * int(gives.families)
 		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
 		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
 		for g in eb:
@@ -3015,7 +3005,7 @@ func how_to_play() -> String:
 			var bad: Dictionary = planted[-1]
 			var B := Terraces.crop_of(str(bad.crop))
 			var why := Terraces.lack(bad)
-			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]

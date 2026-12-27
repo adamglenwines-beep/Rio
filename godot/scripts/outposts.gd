@@ -74,7 +74,7 @@ static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) ->
 			for i in int(out.made):
 				Origins.add(Origins.heap(book), Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
 				o["pieces"] = int(o.get("pieces", 0)) + 1
-		Stock.put(book, str(K.good), int(out.made), "outpost")
+		book.stock[K.good] = int(book.stock.get(K.good, 0)) + int(out.made)
 		Records.note(int(book.get("id", 0)), "coin", "boats", int(B.upkeep))
 		Records.note(int(book.get("id", 0)), str(K.good), "outpost", int(out.made))
 	o.last = out

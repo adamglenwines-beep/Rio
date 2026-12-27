@@ -315,15 +315,12 @@ static func can_pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
 
 
 ## Take a home's materials out of the stock. False (and nothing taken) if they are not there.
-static func pay_goods(cost: Dictionary, stock: Dictionary, why := "new_home", put_by := false) -> bool:
+static func pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
 	for g in cost:
 		if int(stock.get(g, 0)) < int(cost[g]):
 			return false
 	for g in cost:
-		if put_by:
-			Stock.set_aside(stock, g, int(cost[g]), why)
-		else:
-			Stock.take(stock, g, int(cost[g]), why)
+		stock[g] = int(stock[g]) - int(cost[g])
 	return true
 
 
