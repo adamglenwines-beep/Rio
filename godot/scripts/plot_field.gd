@@ -2453,7 +2453,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		Stands.give(self, placed, taken)
 		if turn == 0:
 			placed.erase("turn")
-		dry_stand = placed.stand
+		dry_stand = placed.own_stand
 	if not base.is_empty() and not Stands.has(placed):        # follow-on A: level at the uphill side, on a stone base
 		placed.y = float(base.y)
 		placed["base_low"] = float(base.low)
@@ -2604,7 +2604,7 @@ func _update_ghost() -> void:
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
 	if not dry_stand.is_empty():
-		_ghost["stand"] = dry_stand
+		_ghost["own_stand"] = dry_stand
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
 		_ghost["dir"] = dry_dir
 		_ghost["level"] = 1

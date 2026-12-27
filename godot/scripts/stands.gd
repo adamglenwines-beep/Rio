@@ -2,7 +2,7 @@ class_name Stands
 ## N26 (28 Dec 2026): how a placed building sits on a slope. Its floor is halfway between the lowest and the highest ground under it; the hill behind is cut away, and in
 ## front it stands on a walled terrace, with steps from the door's side down to the ground or a level way in from the side. Rules only, no drawing (scripts/stand_view.gd).
 ## The terrace is levelled ground like a piazza or a quay (Levelling): every rule that asks for the ground's height knows it, and the hill is cut away the same way.
-## A building keeps it in s.stand ({} = it stands on level ground, or another way):
+## A building keeps it in s.own_stand ({} = it stands on level ground, or another way):
 ##   {"y": its level, "poly": its outline (front left, front right, back right, back left), "m": metres beyond the walls [front, back, left, right], "way": how one gets on to it (or {})}
 ## way = {"kind": "steps" (down from its edge) | "into" (from the higher ground down on to it) | "level", "at": the middle of the opening, "out": the way out, "n": steps, "y": the
 ## height at the head of the steps, "edge": which side of poly, "pts": from the ground before it to the door}. Numbers: data/stands.json.
@@ -16,7 +16,7 @@ static func ready() -> void:
 
 
 static func has(s: Dictionary) -> bool:
-	if (s.get("stand", {}) as Dictionary).is_empty():
+	if (s.get("own_stand", {}) as Dictionary).is_empty():
 		return false
 	ready()                                                     # (a saved town that is opened first thing: its terraces are asked about before anybody has read the numbers)
 	return true
@@ -40,7 +40,7 @@ static func frame(s: Dictionary) -> Array:
 ## The ground it takes, `extra` metres round the building itself, but never less than its terrace.
 static func shape(s: Dictionary, extra := 0.0) -> Array:
 	var F := frame(s)
-	return Array(_ring(s.at, F, (s.stand.m as Array).map(func(v): return maxf(float(v), extra))))
+	return Array(_ring(s.at, F, (s.own_stand.m as Array).map(func(v): return maxf(float(v), extra))))
 
 
 static func _ring(at: Vector2, F: Array, m: Array) -> PackedVector2Array:
@@ -52,12 +52,12 @@ static func _ring(at: Vector2, F: Array, m: Array) -> PackedVector2Array:
 ## What Levelling wants to know of it.
 static func pad(s: Dictionary) -> Dictionary:
 	var r := 0.0
-	for p in s.stand.poly:
+	for p in s.own_stand.poly:
 		r = maxf(r, (s.at as Vector2).distance_to(p))
-	return {"at": s.at, "r": r + 0.01, "y": float(s.stand.y), "poly": s.stand.poly, "cut": float(cfg.cut), "back": float(cfg.behind), "stand": true}
+	return {"at": s.at, "r": r + 0.01, "y": float(s.own_stand.y), "poly": s.own_stand.poly, "cut": float(cfg.cut), "back": float(cfg.behind), "stand": true}
 
 
-## How a building would stand here: s.stand, or {} on nearly level ground. land(Vector2) = the ground's height, stop(Vector2) -> what is in the way there ("" = free).
+## How a building would stand here: s.own_stand, or {} on nearly level ground. land(Vector2) = the ground's height, stop(Vector2) -> what is in the way there ("" = free).
 static func plan(s: Dictionary, land: Callable, stop: Callable) -> Dictionary:
 	if not knows(s):
 		return {}
@@ -295,9 +295,9 @@ static func _box(q: PackedVector2Array) -> Rect2:
 
 ## A building gets its stand (when it is placed, or once for one from an older save).
 static func give(f: PlotField, s: Dictionary, taken := []) -> void:
-	s["stand"] = plan(s, func(p: Vector2) -> float: return PlotField.height(p.x, p.y), town(f, s, taken)) if PlotField.hill else {}
+	s["own_stand"] = plan(s, func(p: Vector2) -> float: return PlotField.height(p.x, p.y), town(f, s, taken)) if PlotField.hill else {}
 	if has(s):
-		s["y"] = float(s.stand.y)
+		s["y"] = float(s.own_stand.y)
 		s.erase("base_low")
 
 
@@ -305,7 +305,7 @@ static func give(f: PlotField, s: Dictionary, taken := []) -> void:
 static func give_all(f: PlotField) -> bool:
 	var any := false
 	for s in f.services:
-		if not s.has("stand") and knows(s):
+		if not s.has("own_stand") and knows(s):
 			give(f, s)
 			any = any or has(s)
 			if has(s):
@@ -318,7 +318,7 @@ static func give_all(f: PlotField) -> bool:
 
 ## The steps, for PlotField.stand_height: [the head, the way down, how long, half how wide, the height at the head, tread, rise], or [].
 static func flight(s: Dictionary) -> Array:
-	var W: Dictionary = s.stand.way
+	var W: Dictionary = s.own_stand.way
 	if W.is_empty() or int(W.n) == 0:
 		return []
 	var S: Dictionary = cfg.steps
@@ -351,10 +351,10 @@ static func walked(path: PackedVector2Array, stands: Dictionary) -> Dictionary:
 
 
 static func _in(path: PackedVector2Array, s: Dictionary) -> PackedVector2Array:
-	var W: Dictionary = s.stand.way
+	var W: Dictionary = s.own_stand.way
 	if W.is_empty():
 		return path
-	var all: PackedVector2Array = (s.stand.poly as PackedVector2Array).duplicate()
+	var all: PackedVector2Array = (s.own_stand.poly as PackedVector2Array).duplicate()
 	if str(W.kind) == "steps":                                  # (round its steps too, to their foot)
 		var foot: Vector2 = W.at + (W.out as Vector2) * (int(W.n) * float(cfg.steps.tread) - 0.3)
 		var side := (W.out as Vector2).orthogonal() * float(cfg.steps.wide) * 0.5

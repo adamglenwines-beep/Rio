@@ -92,8 +92,8 @@ func run(m) -> void:
 			f.finish_steps()
 			var s: Dictionary = f.services[-1]
 			put.append(s)
-			var W: Dictionary = s.get("stand", {}).get("way", {})
-			print("QA %s %s at %s turn %d: floor %.2f, margins %s, way in: %s %s steps; ghost %.1f ms, placed %.1f ms" % [kind, why, best, yaw, float(s.y), s.get("stand", {}).get("m"), W.get("kind", "none"), W.get("n", "-"), (t1 - t0) / 1000.0, (t2 - t1) / 1000.0])
+			var W: Dictionary = s.get("own_stand", {}).get("way", {})
+			print("QA %s %s at %s turn %d: floor %.2f, margins %s, way in: %s %s steps; ghost %.1f ms, placed %.1f ms" % [kind, why, best, yaw, float(s.y), s.get("own_stand", {}).get("m"), W.get("kind", "none"), W.get("n", "-"), (t1 - t0) / 1000.0, (t2 - t1) / 1000.0])
 	f.place_turn = 0
 	for i in 40:
 		await m.get_tree().process_frame
@@ -116,7 +116,7 @@ func _looks(f, s: Dictionary) -> void:
 	if not Stands.has(s):
 		print("QA %s: level ground" % s.kind)
 		return
-	var T: Dictionary = s.stand
+	var T: Dictionary = s.own_stand
 	var name := "%s %s" % [s.kind, s.at]
 	check(absf(PlotField.height(s.at.x, s.at.y) - float(T.y)) < 0.001 and float(s.y) == float(T.y), "%s: the ground under it is its floor" % name)
 	var F := Stands.frame(s)
@@ -275,8 +275,8 @@ func _beside_lanes(m, f, out: String) -> void:
 				await m.get_tree().process_frame
 			var s: Dictionary = f.services[-1]
 			put.append(s)
-			var W: Dictionary = s.get("stand", {}).get("way", {})
-			print("QA %s %s a lane %s: falls %.2f, margins %s, way in: %s %s steps" % [kind, "above" if side > 0 else "below", why, _fall(f, kind, s.at)[0], s.get("stand", {}).get("m"), W.get("kind", "none"), W.get("n", "-")])
+			var W: Dictionary = s.get("own_stand", {}).get("way", {})
+			print("QA %s %s a lane %s: falls %.2f, margins %s, way in: %s %s steps" % [kind, "above" if side > 0 else "below", why, _fall(f, kind, s.at)[0], s.get("own_stand", {}).get("m"), W.get("kind", "none"), W.get("n", "-")])
 			_looks(f, s)
 			if out != "":
 				m.get_viewport().disable_3d = false

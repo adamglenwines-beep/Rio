@@ -4820,8 +4820,8 @@ func _draw_preview() -> void:
 		var ok := str(_ghost.why) == ""
 		var gc: Array = (Play.cfg.get("place", {}) as Dictionary).get("ok_colour" if ok else "no_colour", [0.4, 0.95, 0.45, 0.5] if ok else [0.95, 0.3, 0.25, 0.5])
 		var col := Color(gc[0], gc[1], gc[2], gc[3])
-		var sq := service_solid(_ghost) if _ghost.has("stand") else service_shape(_ghost)
-		if _ghost.has("stand"):                                 # N26: the terrace it would stand on, and where the hill is cut
+		var sq := service_solid(_ghost) if _ghost.has("own_stand") else service_shape(_ghost)
+		if _ghost.has("own_stand"):                                 # N26: the terrace it would stand on, and where the hill is cut
 			StandView.ghost(mb, _ghost, ok, col)
 		var lift := 0.25
 		var two_ghost := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, cc: Color) -> void:

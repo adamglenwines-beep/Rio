@@ -6,7 +6,7 @@ class_name StandView
 ## The edge all round, in the order of its outline, with a point every so often and at both ends of the way in's opening: [points, the ground at each, what stands on the piece
 ## after each: 1 = a wall down, 2 = a wall up to the hill, 5 = open].
 static func rim(s: Dictionary, land: Callable) -> Array:
-	var T: Dictionary = s.stand
+	var T: Dictionary = s.own_stand
 	var W: Dictionary = T.way
 	var C: Dictionary = Stands.cfg.wall
 	var pts := PackedVector2Array()
@@ -97,7 +97,7 @@ static func _again(hold: Node3D, pieces: Array) -> void:
 static func draw(f, root: Node3D, s: Dictionary) -> void:
 	StoneWall.ready()
 	LaneStone.ready()
-	var T: Dictionary = s.stand
+	var T: Dictionary = s.own_stand
 	var y := float(T.y)
 	var at: Vector2 = s.at
 	var off := Vector3(at.x, y, at.y)
@@ -197,8 +197,8 @@ static func draw(f, root: Node3D, s: Dictionary) -> void:
 
 ## The steps, or the paving that goes on a little way over the ground where one comes in level.
 static func _way(s: Dictionary, sw: StoneWall, tint: Color, land: Callable, flat: Callable) -> void:
-	var W: Dictionary = s.stand.way
-	var y := float(s.stand.y)
+	var W: Dictionary = s.own_stand.way
+	var y := float(s.own_stand.y)
 	var S: Dictionary = Stands.cfg.steps
 	var out: Vector2 = W.out
 	if int(W.n) == 0:
@@ -231,7 +231,7 @@ static func _way(s: Dictionary, sw: StoneWall, tint: Color, land: Callable, flat
 
 ## Before the click: the terrace at its height, its walls down to the ground, the walls up to the cut hill, and the way in.
 static func ghost(mb: MeshBuilder, s: Dictionary, ok: bool, no: Color) -> void:
-	var T: Dictionary = s.stand
+	var T: Dictionary = s.own_stand
 	var y := float(T.y) + 0.04
 	var land := func(p: Vector2) -> float: return PlotField.height(p.x, p.y)
 	var G: Dictionary = Stands.cfg.ghost

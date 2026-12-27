@@ -37,8 +37,8 @@ func _all() -> void:
 		for per: float in [0.12, 0.2, 0.28]:
 			for way in [F[2], F[1], -F[2]]:
 				var land := _slope(way, per)
-				s["stand"] = Stands.plan(s, land, none)
-				var T: Dictionary = s.stand
+				s["own_stand"] = Stands.plan(s, land, none)
+				var T: Dictionary = s.own_stand
 				var name := "%s, ground falls %.2f towards %s" % [kind, per, way]
 				if T.is_empty():
 					ok(false, "%s: it gets a stand" % name)
@@ -69,13 +69,13 @@ func _all() -> void:
 	var s := {"kind": "chapel", "at": AT, "turn": 0}
 	var F := Stands.frame(s)
 	var wall := func(p: Vector2) -> String: return "house" if (p - AT).dot(F[2]) > F[0].y + 1.0 else ""
-	s["stand"] = Stands.plan(s, _slope(F[1], 0.15), wall)
-	ok(Array(s.stand.poly).all(func(p: Vector2) -> bool: return wall.call(p) == ""), "the terrace keeps off what stands before it")
+	s["own_stand"] = Stands.plan(s, _slope(F[1], 0.15), wall)
+	ok(Array(s.own_stand.poly).all(func(p: Vector2) -> bool: return wall.call(p) == ""), "the terrace keeps off what stands before it")
 	var tight := func(p: Vector2) -> String:
 		var u := p - AT
 		return "house" if absf(u.dot(F[1])) > F[0].x + 0.3 or absf(u.dot(F[2])) > F[0].y + 0.3 else ""
-	s["stand"] = Stands.plan(s, _slope(F[2], 0.15), tight)
-	ok(Stands.has(s) and Array(s.stand.poly).all(func(p: Vector2) -> bool: return tight.call(p) == ""), "between houses it is only the building's own floor")
+	s["own_stand"] = Stands.plan(s, _slope(F[2], 0.15), tight)
+	ok(Stands.has(s) and Array(s.own_stand.poly).all(func(p: Vector2) -> bool: return tight.call(p) == ""), "between houses it is only the building's own floor")
 	# a lane right before the door on a slope: still a way in, by steps in the little room there is, and the floor no lower than that asks for
 	for room: float in [0.7, 1.0, 1.5, 2.2]:
 		for per: float in [0.12, 0.2]:
