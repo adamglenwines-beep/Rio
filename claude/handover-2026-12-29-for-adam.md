@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.471).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.472).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -11,6 +11,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.470, far fewer freezes (O4):** timed on your own PC, in your slot 8 town at 10x: from about 12.3 seconds standing still in each minute to 0.55. About 96% is gone, on the first try, so it is parked as you asked.
 - **v1.471, the rope man's clothes (O3):** look at a fisherman close by, at his oars and pulling the boat up.
 - **O12, the mock-up of deliveries on the map:** five pictures of your town, in Rio-reference, `briefs/o12-mock-up-2026-12-28/`, on the branch `claude/amazing-carson-6ziqxe`. The game itself has none of it yet; it is built after O11.
+- **v1.472, the night sky (N41):** look out over the sea after 20:00, with the camera low.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -32,6 +33,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O4, at dawn** some carriers come into the picture a moment later than the others.
 - **O3, the child and the crews of the big boats keep their old clothes.** To change them too: say so; it would be a new job.
 - **O12, your open points, as I decided them:** the small sign with porter, mule and cart shows on every arrow once you are closer than 100 m; a preferred cart that waits for a full load is not overtaken; from boat to store the family still carries unless you prefer mules or carts there; Control and right click puts a whole good back to normal.
+- **N41, the sky turns 12 degrees in a night,** not half round as in reality: a night lasts only 25 seconds at 1x. Number: `turn.degrees` in `godot/data/night_sky.json`.
+- **N41, the bright part of the Milky Way stands low in the south-east every night.** The night sky is a lighter blue than before, and clouds are thinner at night so that the stars show.
 
 ## 3. Not finished
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
@@ -40,6 +43,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O4, what is left:** about a second just after loading. An ordinary picture still takes 64 thousandths of a second on your PC (16 pictures a second): that is a different thing from the freezes and was not part of this job. More than half of it is the graphics card.
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
 - **O3, what falls short:** his trouser leg crumples for a moment as it goes over the boat's rail.
+- **N41, what falls short:** the sea does not mirror single stars. Close up the Milky Way looks a little brushed.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.

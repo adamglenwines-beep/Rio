@@ -2,7 +2,6 @@
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
 | N1 | 15:50 | Opus 5.6 | medium |
-| N41 | 15:50 | Opus 5.6 | medium |
 | O2 | 16:36 | Opus 5.6 | medium |
 | O5 | 16:55 | Opus 5.6 | medium |
 | O1, piece A (lane over the steps, slits) | 17:32 | Opus 5.6 | high |
