@@ -172,19 +172,7 @@ If you already have any of this from Adam himself, it is the same thing: do it o
 copies off its disk?")
 - [x] (26 Dec: seven finished copies removed, all of it on GitHub first; about 17 GB free, it was 0.9; the rest go as their jobs end) **KA2 · go · Finished copies off the disk** (Code told him that about 0.9 GB was left). Between two jobs, never while a helper or a game run uses the copy. For each working copy: is its job finished, and is **everything** in it committed and on
   GitHub? Only then remove it, with its Godot cache and its test pictures. What is not on GitHub is pushed to the side branch first. Keep: the copies of jobs in hand, his saved towns, anything you are not sure of. Tell him how much is free afterwards.
-- [ ] **KA3 · go · Everything you walk on joins up, and softer dirt beside it.** After K4 and K5, which change the same code, and with room in memory (as KA1). His marked pictures and the save: Rio-reference `briefs/adam-marked-up-2026-12-26`.
-  **Best of four tries**: his word for this one job, over the rule of three. Judge each beside his pictures in his own saved town, keep the best, show him that one. Stop sooner if one already matches.
-  - **In it:** pier and quay join without a seam; two flights that look like one count as one, so that they can become a ramp; the tangle of stairs at the piazza's corner; dirt with a hard edge over steps; lanes and piazzas that do not look
-    joined; the unclear preview when a road is drawn to a piazza.
-  - **Why it happens** (read in the code at v1.441, nothing was run): lane, piazza, quay and ramp each lay their own edge stones (`lane_stone.gd`, `_pad_stones()` in `field_drawing.gd`, `quay_stone.gd`, `ramp_join.gd`), each with its own list of
-    where to leave them out. No one place knows where two of them meet. And `plots.snap()` catches only other lanes (2.5 m), not the edge of an ordinary piazza or a quay.
-  - **Proposed:** one shared step before any stone is laid that finds every meeting place. Same height: no edge stones across it, and one paving runs over into the other. Different heights: one flight, side stones only on its outer sides.
-    The road tool catches on piazza and quay edges and shows the opening it will make before he clicks. You know the code better: take another way if it does the same.
-  - **Targets:** the big night picture for a road meeting a piazza (the road's outer wall runs on into the harbour wall in one line, nothing crosses the opening, slabs go over into cobbles bit by bit; **leave out** its street lamps, benches and beach
-    steps). The daytime piazza: "Copy only edges and stairs, oh and roads". The right half of the stairs picture for where steps meet dirt.
-  - **The dirt** ("i don't love the current view of the dirt"): the road's stones thin out into earth, the earth into grass, with pebbles and tufts, and no straight edge. No sheet of dirt over steps: it stops at their side, ragged. What draws that
-    sheet was not found.
-  - People, mules and carts still walk every join: the walking tests pass, and his saved town keeps its ways.
+- [x] v1.464 **KA3** · done; its text is in `plots-checks-and-cliffs-done.md`.
 
 **Five more, all "go"** (Adam, 26 Dec, 10:48 pm: "Go.", to a list of these five). One version of each, then his feedback. After the jobs already queued, and with room in memory (as KA1). His marked pictures and the save: Rio-reference
 `briefs/adam-marked-up-2026-12-26`. The causes were read in the code at v1.441; nothing was run.
@@ -196,7 +184,7 @@ copies off its disk?")
 - [x] v1.456 **KA6 · go · Big doors stand on the ground.** "These big doors don't make sense if they're not touching" (his note is cut off there). `facade.gd` gives a workshop its wide arched door without looking at the ground below. Only where the sill
   meets the ground; just above it, a small stone step ("Would make sense if small stone step", a "Minor issue"); higher up, another bay or no big door.
 - [x] v1.457 **KA7 · go · No stone steps through doors.** In your list of his photos; the other chat has not seen a picture of it. The steps stop clear of the door, and the door can still be reached.
-- [ ] **KA8 · go · The odd bright square on the paving** ("Weird square/?"), by a stone house. By its shadow, one piece of paving stands higher than the next: a guess from the picture. It should lie flush. If KA3 cures it, tick it there.
+- [x] v1.464 **KA8** · done; its text is in `plots-checks-and-cliffs-done.md`.
 - [x] v1.449 **KA10 · go · The sunlight lace on the sea floor moves** (Adam, 26 Dec, 10:51 pm: "our sunlight lace doesn't move, it's static, but in real life it does have movement to it"; 10:58 pm: "yes, please add that sunlight lace improvement to
   codes run somewhere"). Small: numbers of the sea floor only, so it can go in between two jobs, before KA9.
   - **His clip:** `docs/reference/cala-light-lace-moving-2026-12-26.mp4`, 4.4 s, an AI film made from the game's own beach. "It's not perfect, but at least it shows you the sunlight lace". Take only how the lace moves; not its colours, foam or waves.
@@ -249,8 +237,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   `docs/mockups/gaps-and-slopes/item-25-missing-stone-base.jpg`. Test: no tool chosen, the base is there.
 - [x] v1.461 **N38 · No sea through a piazza that is being built**, nor in the boxes view. Read: `sync_pads()` lists a town site's piazza at once and `_cut_pads()` cuts the ground away for it, while its paving is laid only when the town is founded (quays already wait for theirs). The boxes view hides the paving with the buildings
   (`services_node.visible`). Bare levelled earth until the paving lies; paving stays in the boxes view.
-- [ ] v1.462 so far (N19) **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
-  drew the road on the left (`19`): one kind of stone where they meet. Tick this when all three are right.
+- [x] v1.462, v1.464 **N8, N19, N29** · done; its text is in `plots-checks-and-cliffs-done.md`.
 - [x] v1.461 **N10 · The boulder behind the houses at Porto Vecchio goes** (`10`, the one in the red frame; the big cliff on the right stays). "Too restrictive for town planning." Ground there that can be built on.
 - [x] v1.461 **N13 · The winch stands in the middle of the boat ramp's top** (`13`, the orange cross), its rope straight down to the bow. The boat stops short of it, and people and carriers pass on either side.
 - [x] v1.461 **N43 · Gorgona's green stone less green** ("looks unnatural"): grey with a breath of green (`stone.json`, `gorgona`). Old beside new.

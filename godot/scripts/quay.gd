@@ -532,14 +532,20 @@ static func _is_gap(q: PackedVector2Array, poly: PackedVector2Array, pts: Array,
 		return false
 	var top := deck + (float(cfg.rise_stop) if house else float(G.rise_most))
 	var B := box_of(q)
+	var ask := PackedVector2Array()
 	for iy in int(B.size.y / 0.4) + 1:
 		for ix in int(B.size.x / 0.4) + 1:
 			var p := B.position + Vector2(ix + 0.5, iy + 0.5) * 0.4
 			if not Geometry2D.is_point_in_polygon(p, q):
 				continue
 			var g := float(W.ground.call(p))
-			if g > top or g < float(G.lowest) or str(W.stop.call(p)) != "" and absf(PiazzaShape.edge_dist(q, p)) > 0.1:
+			if g > top or g < float(G.lowest):
 				return false
+			if absf(PiazzaShape.edge_dist(q, p)) > 0.1:
+				ask.append(p)
+	for p in ask:                                               # (last, as it takes the longest)
+		if str(W.stop.call(p)) != "":
+			return false
 	return true
 
 

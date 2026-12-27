@@ -6,6 +6,8 @@ extends RefCounted
 ## Each lane is one piece of work, kept until something about it changes, so a new house does not lay the whole town's
 ## lanes again.
 
+const StepsBank := preload("res://scripts/steps_bank.gd")
+
 static var cfg := {}
 static var _foot_mat: ShaderMaterial
 static var plants := {}                 # "weed", "tuft" -> Array of ArrayMesh, and "mat": lent by the ground's plants
@@ -42,7 +44,7 @@ func keep_only(n: int) -> void:
 ## in the ground: only dirt and grass). stairs = [from, its sideways, to, its sideways, height, rise] for each step, or
 ## [place, sideways, way out, height, drop] for the lane's own edge above the first step.
 ## ground(Vector2) -> float: the land's height. datum: the height the rows of stones are counted from (the nearest piazza's).
-func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable) -> void:
+func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable, half := 1.4) -> void:
 	ready()
 	var key := hash([sides, stairs, tint, datum, StoneWall.style])
 	if _kept.has(li):
@@ -57,6 +59,7 @@ func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, groun
 	var sw := StoneWall.new(hash(["lane", (sides[0].pts as PackedVector2Array)[0].snapped(Vector2(0.01, 0.01))]))
 	sw.datum = datum
 	sw.few = int(cfg.few)
+	sw.by_place = true                                        # KA3
 	var foot := Foot.new(ground)
 	for S in sides:
 		var kinds: PackedInt32Array = S.kind
@@ -69,12 +72,11 @@ func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, groun
 			if kd > 0:
 				_run(sw, foot, S, i, j, kd, tint)
 			i = j
-	var half := (sides[0].pts[0] as Vector2).distance_to(sides[1].pts[0]) * 0.5 if not (sides[0].pts as PackedVector2Array).is_empty() else 1.4
 	var St: Dictionary = cfg.stairs
 	for n in stairs.size():
 		var e: Array = stairs[n]
 		if e.size() == 6:
-			sw.step(e[0], e[1], e[2], e[3], half, e[4], e[5], tint, St, n)
+			sw.step(e[0], e[1], e[2], e[3], half, e[4], e[5], tint, St, n, StepsBank.ragged())
 		elif e.size() == 4:                                      # R1: a cross-rib of a ramp
 			RampStone.rib(sw, e, half - 0.03, tint, n)
 		else:
@@ -130,7 +132,7 @@ func _run(sw: StoneWall, foot: Foot, S: Dictionary, i: int, j: int, kd: int, tin
 	if line.size() < 2:
 		return
 	if kd == 3:
-		foot.along(line, float(S.face))
+		pass                                                  # KA3: steps with open earth beside them have a bank of it (scripts/steps_bank.gd); a strip of dirt meant for the foot of a wall ended there on a ruler's line
 	elif kd == 2:
 		sw.wall(line, bot, top, float(S.face), tint, true, float(cfg.cap_depth), Callable(), 0.6)
 		foot.along(line, float(S.face))
