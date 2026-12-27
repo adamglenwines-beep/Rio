@@ -4,6 +4,10 @@
  "deepest": 0.4,
  "beside_about": "whoever goes over open ground keeps this far from the corners and sides of decks",
  "beside": 0.35,
+ "terraces": {
+  "about": "K7: the way round the walls of the player's terraces (foot_ways.gd round_terraces). rise = how many metres up in one metre they take in their stride, and the most they climb at all (the low ends of the walls themselves rise about 0.8); steep = what each metre over the first of them costs, in metres of way; face = nobody sets foot where the ground is steeper than this (metres down for each metre along) and the terrace is this full (0 to 1): that is the wall itself, not its low end. cell = how finely the ground is looked at (metres); beyond = how far past the ends of the walls it may go; most = squares looked at before it gives up; edge = how much dearer a step along the very edge of a terrace is, so that they keep off it where there is room.",
+  "rise": [0.8, 1.3], "steep": 300.0, "face": [1.1, 0.25], "cell": 1.0, "beyond": 8.0, "most": 9000, "edge": 3.0
+ },
  "walls": {
   "about": "where the straight way is not dry, the way that takes its place goes through no house or building, and nobody comes ashore in one: keep = metres kept from their walls; coast = only those within this many metres of the sea matter",
   "keep": 0.5,

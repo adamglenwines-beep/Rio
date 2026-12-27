@@ -769,7 +769,8 @@ static func add(plan: Dictionary, more := {}) -> Dictionary:
 	if not u.with.is_empty():
 		var old: Dictionary = u.with[0]
 		w.id = old.id
-		w.root = old.get("root", w.root)
+		rows(old)
+		w.root = old.get("stand", old.get("root", w.root))      # (a short wall's trees stand evenly: the longer one goes on from the first of them)
 		w.crop = joined_crop(u.with, str(w.crop))
 		for o in u.with:
 			w.paid = int(w.paid) + int(o.paid)
@@ -900,7 +901,7 @@ static func of_isle(i: int) -> Dictionary:
 
 static func _put(w: Dictionary, at := -1) -> void:
 	_weigh(w)
-	for k in ["rows", "fields"]:                               # (worked out again when asked for)
+	for k in ["rows", "fields", "gone", "over", "seen"]:               # (worked out again when asked for; what the town has built there: measure)
 		w.erase(k)
 	if at < 0:
 		walls.append(w)
@@ -1144,9 +1145,62 @@ static func grounds(kind := "") -> Array:
 	return out
 
 
-## Can a family work here: planted, finished and large enough?
+## Can a family work here: planted, finished, and enough of it left free by the town, with enough of its trees?
 static func workable(w: Dictionary) -> bool:
-	return is_crop(str(w.crop)) and float(w.built) >= 1.0 and area(w) >= float(cfg.crops.least_area)
+	return is_crop(str(w.crop)) and float(w.built) >= 1.0 and free_area(w) >= float(cfg.crops.least_area) and trees_left(w)
+
+
+## Do enough of its trees stand for a family: `least_trees`, or all where it never had more? (Vines are counted by their ground alone.)
+static func trees_left(w: Dictionary) -> bool:
+	if not crop_of(w.crop).has("tree"):
+		return true
+	var all := rows(w)
+	return not all.is_empty() and all.filter(stands).size() >= mini(all.size(), int(cfg.crops.least_trees))
+
+
+## Square metres of the flat that no house, lane, piazza or building has taken (measure).
+static func free_area(w: Dictionary) -> float:
+	return area(w) - (w.get("gone", {}) as Dictionary).size()
+
+
+## Does this tree of rows() still stand, or has the town built there?
+static func stands(t: Dictionary) -> bool:
+	return not bool(t.get("gone", false))
+
+
+## Look at what the town has built on a planted terrace: which square metres of its flat are taken (w.gone), by what (w.over: word -> how many), and which trees had to
+## go (a tree gives way a little before the thing itself is there: `clear`). `stop` = (spot) -> the word for what stands there, "" = nothing (town_stop). True: it is
+## not as it was.
+static func measure(w: Dictionary, stop: Callable) -> bool:
+	var s: Dictionary = Island.isles[w.isle]
+	var h: PackedFloat32Array = s.h
+	var n: int = s.n
+	var off: Vector2 = (s.at as Vector2) - Vector2(s.half, s.half)
+	var gone := {}
+	var over := {}
+	for q in w.w:
+		if w.w[q] > 0.5 and h[q] > w.K * H + LEAN and h[q] < (w.K + 1) * H:      # (the same squares as in area)
+			var p := Vector2(q % n, q / n) + off
+			var t: String = stop.call(p)
+			for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:      # (right beside a wall or a lane the ground is trodden)
+				if t == "":
+					t = stop.call(p + o * float(cfg.crops.beside))
+			if t != "":
+				gone[q] = true
+				over[t] = int(over.get(t, 0)) + 1
+	var other: bool = gone != w.get("gone", {})
+	var clear := float(cfg.crops.clear)
+	for t in rows(w):
+		var no: bool = stop.call(t.at) != ""
+		for i in 12:
+			no = no or stop.call((t.at as Vector2) + Vector2.from_angle(TAU * i / 12.0) * clear) != ""
+		other = other or no != bool(t.get("gone", false))
+		t["gone"] = no
+	w["gone"] = gone
+	w["over"] = over
+	if other:
+		w.erase("fields")
+	return other
 
 
 ## A planted terrace as round fields along its wall; none if nobody can work it.
@@ -1161,17 +1215,26 @@ static func fields(w: Dictionary) -> Array:
 	var long: float = acc[acc.size() - 1] - 2.0 * TAPER
 	var n := maxi(1, roundi(long / float(cfg.crops.every)))
 	var trees := rows(w)
+	var tree: bool = crop_of(w.crop).has("tree")
 	for i in n:
 		var A := _across(w, at_length(w.line, acc, TAPER + long * (i + 0.5) / n))
-		if A.size() < 2:
+		var here := trees.filter(func(t): return stands(t) and int(clampf((float(t.s) - TAPER) / maxf(long, 0.01), 0.0, 0.999) * n) == i)
+		var free := Array(A).filter(func(p): return not _gone_at(w, p))
+		if here.is_empty() if tree else free.is_empty():          # (the town has taken this piece of it, or nothing grows there)
 			continue
-		var at: Vector2 = A[A.size() / 2]
-		var spots := []
-		for t in trees:
-			if int(clampf((float(t.s) - TAPER) / maxf(long, 0.01), 0.0, 0.999) * n) == i and t.beside != null:
-				spots.append(t.beside)
-		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": (A.size() - 1) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots})
+		var at: Vector2 = free[free.size() / 2] if not free.is_empty() else here[0].at
+		var spots := here.filter(func(t): return t.beside != null).map(func(t): return t.beside)
+		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": maxf(A.size() - 1, 4) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots})
 	return out
+
+
+## Has the town built on this square metre of a terrace?
+static func _gone_at(w: Dictionary, p: Vector2) -> bool:
+	if (w.get("gone", {}) as Dictionary).is_empty():
+		return false
+	var s: Dictionary = Island.isles[w.isle]
+	var q := (p - (s.at as Vector2) + Vector2(s.half, s.half)).round()
+	return w.gone.has(int(q.y) * int(s.n) + int(q.x))
 
 
 const ACROSS := 0.25                      # metres from point to point of _across
@@ -1199,8 +1262,10 @@ static func _full_here(w: Dictionary, p: Vector2) -> float:
 	return full(Vector4(w.w.get(k, 0.0), w.w.get(k + 1, 0.0), w.w.get(k + n + 1, 0.0), w.w.get(k + n, 0.0)), q.x - int(q.x), q.y - int(q.y))
 
 
-## The trees on a terrace, in rows along its wall: [{at, size, turn (0 to 1), shade (0 to 1), s (metres along the wall), beside (where one stands to pick; null = no room)}].
-## Only the flat ground is asked here; what the town has built there is looked at when they are drawn. A tree stays where it is when the wall is made longer (`root`).
+## The trees on a terrace, in rows along its wall: [{at, size, turn (0 to 1), shade (0 to 1), s (metres along the wall), beside (where one stands to pick)}].
+## Only the flat ground is asked here; what the town has built there is noted by measure (`gone`). A tree stays where it is when the wall is made longer (`root`).
+## A short wall (`short`) has its few trees evenly, the row in its middle; and wherever the rows leave a flat with fewer trees than it has room for, one or two
+## are set where there is most room: no planted terrace is without a tree.
 static func rows(w: Dictionary) -> Array:
 	if w.has("rows"):
 		return w["rows"]
@@ -1230,6 +1295,14 @@ static func rows(w: Dictionary) -> Array:
 		even.append(minf(sum / cnt, deep[m] + 0.4))
 	var step := float(C.along)
 	var root := near_on(line, acc, w.get("root", line[0])).x
+	var between := long - 2.0 * TAPER
+	var short := between < float(cfg.crops.short)
+	if short:                                                  # the first row's trees stand evenly to both sides of its middle
+		var cnt := 1 + int((between + 1.0) / step)
+		root = long * 0.5 - (cnt - 1) * 0.5 * step
+		w["stand"] = at_length(line, acc, root)
+	else:
+		w.erase("stand")
 	var most := 1 + int(float(cfg.limits.most_deep) / float(C.row))
 	for r in most:
 		var k0 := -int(root / step) - 1
@@ -1247,31 +1320,61 @@ static func rows(w: Dictionary) -> Array:
 				d = float(C.edge) + (rest - (n - 1) * float(C.row)) * 0.4 + r * float(C.row)
 			elif r > 0:
 				continue
-			var A := _across(w, at_length(line, acc, s))
-			var rng := RandomNumberGenerator.new()
-			rng.seed = hash([w.isle, w.K, k, r, str(w.crop), roundi(Vector2(w.get("root", line[0])).x * 10.0)])
-			var luck := rng.randf()
-			var size := rng.randf_range(C.size[0], C.size[1])
-			var turn := rng.randf()
-			var shade := rng.randf()
-			d += rng.randf_range(-0.5, 0.5) * float(C.nudge)
-			var i := int(d / ACROSS)
-			if luck < float(C.missing) or i < 1 or i >= A.size() - 1:
-				continue
-			var up := (A[i + 1] - A[i]).normalized()
-			var way := up.orthogonal()
-			var at := A[i] + up * (d - i * ACROSS) + way * rng.randf_range(-1.0, 1.0) * float(C.nudge)
-			size = minf(size, ((A.size() - 1) * ACROSS - d + 0.25) / float(C.crown))
-			if size < float(C.least) or _full_here(w, at) < 0.85:
-				continue
-			if out.any(func(t): return (t.at as Vector2).distance_to(at) < step * 0.72):      # (behind a bend the rows come together)
-				continue
-			var beside = null
-			for q: Vector2 in [at + way * 0.9, at - way * 0.9]:
-				if beside == null and _full_here(w, q) > 0.85 and hill(w.isle, q) > w.K * H + LEAN and hill(w.isle, q) < (w.K + 1) * H - 0.1:
-					beside = q
-			out.append({"at": at, "size": size, "turn": turn, "shade": shade, "s": s, "beside": beside})
+			_tree(w, C, out, line, acc, s, d, [k, r], 0.0 if short else float(C.missing), 1.0)
+	var mid := deep[clampi(roundi(long * 0.5), 0, deep.size() - 1)]
+	var want := 2 if between >= float(cfg.crops.two[0]) and mid >= float(cfg.crops.two[1]) else 1
+	for go in [[1.0, 0.85], [0.75, 0.7], [0.6, 0.5]]:           # [share of the least size, how full the flat must be]: small ones at last, on the narrowest
+		if float(w.built) < 1.0:                               # (still being built)
+			break
+		while out.size() < want:
+			var best := []
+			for i in int(long * 2.0) + 1:
+				var s := i * 0.5
+				if out.any(func(t): return absf(float(t.s) - s) < step * 0.8):
+					continue
+				var D := deep[clampi(roundi(s), 0, deep.size() - 1)]
+				var off := absf(s - long * 0.5) if out.is_empty() and want == 1 else absf(absf(s - long * 0.5) - step * 0.5)      # one: in the middle; two: to both sides of it
+				for d: float in [D * 0.42, D * 0.55, D * 0.3]:
+					var try := []
+					_tree(w, C, try, line, acc, s, d, [i, 9], 0.0, float(go[0]), float(go[1]))
+					if not try.is_empty() and not out.any(func(t): return (t.at as Vector2).distance_to(try[0].at) < step * 0.72):
+						var v: float = off - float(try[0].size) * 4.0
+						if best.is_empty() or v < best[0]:
+							best = [v, try[0]]
+			if best.is_empty():
+				break
+			out.append(best[1])
+		if not out.is_empty():
+			break
 	return out
+
+
+## One tree at `s` metres along the wall and `d` metres in from its edge, if there is room for it: put to `out`. `who` seeds what is by chance about it.
+static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, s: float, d: float, who: Array, missing: float, least: float, full_ := 0.85) -> void:
+	var A := _across(w, at_length(line, acc, s))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([w.isle, w.K, who[0], who[1], str(w.crop), roundi(Vector2(w.get("stand", w.get("root", line[0]))).x * 10.0)])
+	var luck := rng.randf()
+	var size := rng.randf_range(C.size[0], C.size[1])
+	var turn := rng.randf()
+	var shade := rng.randf()
+	d += rng.randf_range(-0.5, 0.5) * float(C.nudge)
+	var i := int(d / ACROSS)
+	if luck < missing or i < 1 or i >= A.size() - 1:
+		return
+	var up := (A[i + 1] - A[i]).normalized()
+	var way := up.orthogonal()
+	var at := A[i] + up * (d - i * ACROSS) + way * rng.randf_range(-1.0, 1.0) * float(C.nudge)
+	size = minf(size, ((A.size() - 1) * ACROSS - d + 0.25) / float(C.crown))
+	if size < float(C.least) * least or _full_here(w, at) < full_:
+		return
+	if out.any(func(t): return (t.at as Vector2).distance_to(at) < float(C.along) * 0.72):      # (behind a bend the rows come together)
+		return
+	var beside = null
+	for q: Vector2 in [at + way * 0.9, at - way * 0.9, at + up * 0.8, at - up * 0.8]:
+		if beside == null and _full_here(w, q) > full_ and hill(w.isle, q) > w.K * H + LEAN and hill(w.isle, q) < (w.K + 1) * H - 0.1:
+			beside = q
+	out.append({"at": at, "size": size, "turn": turn, "shade": shade, "s": s, "beside": beside})
 
 
 # ---------------------------------------------------------------- saving
