@@ -102,7 +102,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 				sa[sk] = int(sa.get(sk, 0)) + int(b[0])
 			else:
 				keep.append(b)
-		T.places[key] = keep
+		T.places[key] = _heaped([], keep)                       # (O8)
 	set_plan(T, plan)
 	var lsize := larder_size()
 	for s in plan.get("shoppers", []) + _own_fams(plan):
@@ -322,12 +322,30 @@ static func shown(L: Dictionary) -> int:
 static func _put(T: Dictionary, key: String, items: Array) -> void:
 	if key.begins_with("stall:"):
 		T["shop"] = true
-	var list: Array = T.places.get(key, [])
+	T.places[key] = _heaped(T.places.get(key, []), items)
+
+
+## O8 (28 Dec 2026): crates laid down where others lie. Crates of one food and one day are one heap, and so are all crates of a food that never spoils, however old: so
+## the lists do not grow longer with every day of kept goods. Oldest first, as before; what never spoils lies last, so that what spoils goes first.
+static func _heaped(list: Array, items: Array) -> Array:
 	for b in items:
-		if int(b[0]) > 0:
-			list.append([int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])   # T5: [n, day, food]
-	list.sort_custom(func(a, b): return int(a[1]) < int(b[1]))
-	T.places[key] = list
+		if int(b[0]) <= 0:
+			continue
+		var g := food_of(b)
+		var never := Keeping.keeps(g) < 0
+		var at := list.size()
+		for i in list.size():
+			var o: Array = list[i]
+			if food_of(o) == g and (never or int(o[1]) == int(b[1])):
+				o[0] = int(o[0]) + int(b[0])
+				o[1] = mini(int(o[1]), int(b[1]))
+				at = -1
+				break
+			if at == list.size() and not never and (int(o[1]) > int(b[1]) or Keeping.keeps(food_of(o)) < 0):
+				at = i                                              # (the place it is laid in, unless its own heap comes later)
+		if at >= 0:
+			list.insert(at, [int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])   # T5: [n, day, food]
+	return list
 
 
 static func held(T: Dictionary, key: String) -> int:
@@ -462,14 +480,14 @@ static func _step(T: Dictionary, t: float) -> void:
 		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
 		_tell_landed(T, L)
 		_put(T, str(L.to) if bool(L.get("there", false)) else "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])   # (K3: there = it lies in the store house already)
-	# 1b. RC1: fish spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
+	# 1b. RC1: fish (O9: all seafood) spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
 	if RealCarry.on and not T.has("spoil_checked") and t >= float(RealCarry.cfg.fish.spoil_hour):
 		T["spoil_checked"] = true
 		var sdays := int(RealCarry.cfg.fish.spoil_days)
 		for key in T.places.keys():
 			var keep2 := []
 			for b in T.places[key]:
-				if food_of(b) == "fish" and int(b[1]) <= day - sdays:
+				if (RealCarry.cfg.fish.foods as Array).has(food_of(b)) and int(b[1]) <= day - sdays:   # (O9: all seafood)
 					T.count.spoiled = int(T.count.spoiled) + int(b[0])
 					_tell(T, "spoiled", [b])
 					var sa2: Dictionary = T.get_or_add("spoiled_at", {})

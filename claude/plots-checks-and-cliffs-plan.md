@@ -375,10 +375,10 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - Its card says what it did: "Saved 9 fish last night. 4 spoiled: too far to carry", or no salt, or full.
   - A setting to salt part of the catch first, for export, was offered to him and he has not answered: **do not build it.**
   - After O5, so that he can see on the graph what it saves. One version, then his feedback.
-- [ ] **O8 · go · Lemons do not spoil** (same message: "Lemons shouldn't perish"). `time.json` keeps.lemons is 2 sunrises now (that was Claude's pick). Make it never, as firewood and salted fish.
+- [x] v1.477 **O8 · go · Lemons do not spoil** (same message: "Lemons shouldn't perish"). `time.json` keeps.lemons is 2 sunrises now (that was Claude's pick). Make it never, as firewood and salted fish.
   - **They must not pile up without end:** his town picks up to 70 a day and families do not use them all. So growers rest while the town holds enough (Claude's pick: the town's own limit where limits are on, otherwise about three days of what it uses), and the grower's card says why. Old crates of one kind at one place are kept as one heap, so that the live count does not grow longer every day.
   - Small: numbers and words. Beside O5.
-- [ ] **O9 · go · What keeps and what spoils** (Adam, 28 Dec, 2:06 am). Together with O8. Numbers and words, except for the makers' rest.
+- [x] v1.477 **O9 · go · What keeps and what spoils** (Adam, 28 Dec, 2:06 am). Together with O8. Numbers and words, except for the makers' rest.
   - **All seafood spoils at one moment:** fish, anchovies, tuna and shellfish at 22:00 on the day after landing (`real_carry.json` fish.spoil_hour, spoil_days; the others go at the end of the day now). Salted fish never. O7 collects before that hour.
   - **Bread does not spoil** ("Remove bread as a perishable item").
   - **Olive oil and wine keep** ("They should keep"): `keeps_days` is 1 for them now, so what is not sold goes at the end of the day. Pottery and clothing have the same fault (day 122 of his save: 23 pottery, 32 clothing and 17 wine lost in one day): they keep too (Claude's pick, he was told).

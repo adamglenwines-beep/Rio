@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.476 · A fishing family without a boat fishes with a rod"
+const VERSION := "v1.477 · Lemons, bread, oil, wine, pottery and clothes keep; makers rest when there is enough"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
