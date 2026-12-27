@@ -1942,6 +1942,13 @@ func quays() -> QuayTool:
 	return _quays
 
 
+var _salts: SaltTool = null
+func salts() -> SaltTool:                                        # O14
+	if _salts == null:
+		_salts = SaltTool.new(self)
+	return _salts
+
+
 func terraces() -> TerraceTool:                                  # K7
 	if _terraces == null:
 		_terraces = TerraceTool.new(self)

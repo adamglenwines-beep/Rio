@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.483 · Salt pans, and imported salt costs more
+- **Salt pans** (O14): a new button behind the terrace icon, beside the crops. Click a place by the sea on **Palmaria or Giannutri**: the game finds the shape by itself, about 600 m² of low stepped pools along the shore, round rocks and whatever stands there. Its outline is under the pointer before the click: green, amber when coin or stone is short, red where there is no room (with the reason).
+- **Several side by side** go on in the same lines, with a path between them. They cost 60 coin and 20 stone each. Ctrl+Z takes the last one back.
+- **Two families work one.** Give houses near by the new function **Salt worker** (mint, a heap of salt with a rake). A family makes 10 salt a day in summer, 5 in spring and autumn, none in winter.
+- **The pools show the season:** full and still in winter and spring, white with salt in summer, with small heaps and wooden rakes, and a hut at the back.
+- **The salt** goes to the town's stock. From there it goes to a salting house, by boat to your other towns, or to the trading ship (1 coin).
+- **Imported salt now costs 3 coin** (it was 1). **Salted fish sells for 2** (it was 1).
+- Nobody walks through a pool, and nothing can be built on one.
+- Numbers, colours and words: `data/salt_pans.json`. Code: `scripts/salt_pans.gd` (where and what shape), `scripts/salt_tool.gd` (the pointer), `scripts/salt_look.gd` (what is seen). Checks: `tests/salt_pans_test.gd`, `tests/qa/salt_pans.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/salt-pans.jpg` (summer and winter), `salt-pans-tool.jpg` (the outline, the card, Giannutri).
+
 ## v1.482 · The live carriers cost a third of what they did
 **O11, steps 1 and 2 of 9** (every good carried live; the plan is `claude/o11-plan.md`). Nothing in the game's rules changes: the scripted game and 60 made-up towns give exactly the same days as before.
 
