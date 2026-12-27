@@ -856,7 +856,9 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 	var t := "%s: %s → %s, %s" % [str(Routes.cfg.goods[r.good].name).capitalize(), store_name(int(r.from), str(r.get("from_store", "")), "quay" if day_good else plain), str(names.get(int(r.to), "a town")), store_name(int(r.to), str(r.get("to_store", "")), "stalls" if day_good else plain)]
 	t += "
 %s, up to %d a trip, every %s, %d coin a day" % [str(B.name).capitalize(), RealCarry.hold_for(int(B.hold), str(r.good)), "day" if e == 1 else "%d days" % e, Routes.route_upkeep(r)]
-	if int(r.last) > 0:
+	if int(r.get("aboard", 0)) > 0 and r.has("go"):           # N34: at sea just now
+		t += "; %d aboard, there %s" % [int(r.aboard), SeaSpeed.there(Coin.clock, (float(r.go.ashore) + float(r.go.late)) * float(Coin.cfg.rent.every_seconds) - Coin.clock)]
+	elif int(r.last) > 0:
 		t += "; last trip %d" % int(r.last)
 	if int(r.waiting) > 0:
 		t += "; %d waiting" % int(r.waiting)
