@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.481 · A road comes down to a quay in one flight, and the hole in the wall is closed
+Two faults that KA3 left in the places where roads meet quays and piazzas.
+- **One flight at a quay.** A road that came in at a slant ended in two flights turned against each other: its own, and the quay's, which stands square to the edge. Now the road comes down by its own steps, in its own line, and is level before it reaches the paving (`lane_heights.gd`). The road tool says and shows it before the click ("Joins the quay, 5 steps down").
+- **The earth beside it** goes round the corner to the back of the quay's wall (`steps_bank.gd`); before, a stump of the hill would have stood there.
+- **The hole in the outer wall** of the road round the piazza at Cala dello Spalmatoio was the gap that is left for people who come up from a pier. Where the road lies higher than the ground there, the wall now goes on and a step or two of its stone lie before it (`field_drawing.gd`, `foot_ways.gd`).
+- **Numbers:** `data/meets.json` (`quay_flat`, `quay_moved`, `quay_room`), `data/foot_ways.json` (`step_half`, `step_deep`, `step_out`).
+- **Picture:** `docs/progress/adam-feedback-2026-12-28/o1b-quay-and-wall.jpg` (test towns made by a script, old beside new).
+- **Checked:** all 164 rule tests, the 13 stories, the scripted game (the same days and houses as v1.470), the picture check on the late save (28 changes, no fault), a clean new game, the late save in real frames. Looks from all sides find no new place where one sees in under the ground. Drawing a road or building a quay costs the same as before, within the run-to-run noise.
+- **Not perfect:** where another road crosses or joins within the last metres before the quay, or the road is too short to come down in, the quay's own steps stay as they were, and there one can still see two flights. At one corner a small ledge of earth is left beside the quay's wall. Roads for carts keep their old way down.
+
 ## v1.480 · Fertility: each island has its own land for vines, lemons and olives
 - **Each island grows its own things now** (O13), the same in every game. Capraia: lemons and vines in some places, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, and salt. Giannutri: olives everywhere, some vines, and salt.
 - **Green gives a full harvest, yellow half, red cannot be planted.** A sign lies on the ground beside the colour: a full disc, a half disc, a cross. The ground never tires.
