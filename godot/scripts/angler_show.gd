@@ -90,8 +90,10 @@ func _who_is_near(eye: Vector3) -> void:
 		var on: bool = (m.at as Vector3).distance_squared_to(eye) < most * most
 		if on and m.node == null:
 			var d: Vector2 = m.L.men[m.i].dir
-			var node := AnglerMan.make(Angling.clothes(str(m.L.house), m.i), maxf(0.1, m.at.y))
-			node.transform = Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), m.at)
+			var stands := Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), m.at)
+			var stick := stands * AnglerMan.fork_at()
+			var node := AnglerMan.make(Angling.clothes(str(m.L.house), m.i), maxf(0.1, m.at.y), clampf(m.at.y - PlotField.height(stick.x, stick.z), 0.0, 1.5))
+			node.transform = stands
 			add_child(node)
 			m.node = node
 			m.there = -1.0
