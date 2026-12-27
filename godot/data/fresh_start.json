@@ -81,11 +81,7 @@
   "pile_days_most": 12,
   "days_after": 8,
   "days_more": 10,
-  "ship_less": [
-   "stone",
-   "tiles",
-   "pottery"
-  ],
+  "ship_less": ["stone", "tiles", "pottery"],
   "dear_days_least": 8,
   "print_every": 5
  },
@@ -502,8 +498,8 @@
   {
    "do": "terrace",
    "at": [
-    57.0,
-    -17.0
+    57,
+    -20
    ],
    "to": [
     67,
@@ -1259,8 +1255,8 @@
    "families_least": 10,
    "keep_coin": 10,
    "off": [
-    20.0,
-    16.0
+    14,
+    10
    ]
   }
  }
