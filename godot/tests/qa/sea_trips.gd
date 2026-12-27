@@ -21,7 +21,7 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in ["N34", "NIGHT", "N37", "GONE"]:
+	for part in ["N34", "NIGHT", "GONE", "N37"]:                  # (GONE before N37: both use the spring on Gorgona, and N37 founds a town there)
 		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
@@ -62,11 +62,13 @@ func _secs(n: float) -> void:
 func _dock_card(tid: int) -> void:
 	var d: Dictionary = f._dock_of(tid)
 	await pt._in_look(d.at, 60.0)
-	for out_m in [4.0, 2.0, 6.0, 8.0, 0.5, 4.0, 2.0, 6.0, 8.0, 0.5]:   # (somebody may stand or walk just there: a little later he is gone)
+	var dir := (d.get("dir", Vector2.RIGHT) as Vector2).normalized()
+	for i in 30:                                                # (a crew unloading or a porter may be just there: a little later, and a step aside)
 		if f.picker.visible:
 			await pt._in_key(KEY_ESCAPE)
 			await _secs(3.0)
-		await pt._in_click(pt._in_at((d.at as Vector2) + (d.get("dir", Vector2.RIGHT) as Vector2).normalized() * float(out_m)))
+		var on: Vector2 = dir * float([4.0, 2.0, 6.0, 8.0, 0.5][i % 5]) + dir.orthogonal() * float([0.0, 1.0, -1.0][i / 5 % 3])
+		await pt._in_click(pt._in_at((d.at as Vector2) + on))
 		await _frames(3)
 		if f.picker.visible and f.picker_box.find_child("DockTab_boats", true, false) != null:
 			break
