@@ -239,16 +239,6 @@
       "shows": "A heap of brown clay with loose clods on it",
       "from": "godot/kit/props/goods/clay_heap.glb (Fill2)"
     },
-    "pottery": {
-      "file": "res://ui/icons/pottery.png",
-      "master": "godot/ui/icons/master/pottery.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A jug with a handle, half glazed in cream, and a small bowl",
-      "from": "new model: icon_models.pottery()"
-    },
     "olives": {
       "file": "res://ui/icons/olives.png",
       "master": "godot/ui/icons/master/olives.png",
@@ -450,16 +440,6 @@
       ],
       "shows": "An outpost camp: a plank-roofed lean-to on poles on a dry-stone platform, with a cooking fire",
       "from": "godot/kit/props/buildings/outpost_camp.glb"
-    },
-    "olive_press": {
-      "file": "res://ui/icons/olive_press.png",
-      "master": "godot/ui/icons/master/olive_press.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "The olive press: a stone mill with two wheels on edge, and an oil jar",
-      "from": "godot/kit/props/press/press_mill.glb + goods/oil_jar.glb"
     },
     "osteria": {
       "file": "res://ui/icons/osteria.png",

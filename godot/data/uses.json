@@ -254,21 +254,6 @@
    "tip": "Grows olives on a terrace near the house and has them pressed at the town's olive press: oil for six families, itself included, carried to the oil stall. Needs a terrace planted with olives within 70 m (build one with the Terraces tool), and an olive press in the town (one press serves three families).",
    "colour_name": "olive green",
    "brush": "olive grower"
-  },
-  "olive_press": {
-   "label": "Olive presses",
-   "colour": [
-    0.6,
-    0.45,
-    0.66
-   ],
-   "ground": "workshop",
-   "pick": "An olive press (press below, home above)",
-   "now": "an olive press",
-   "one": "olive press",
-   "tip": "Presses the olive growers' olives into oil: one press serves three grower families of its town. Its own family works it. Chosen with the olive press among the placed buildings.",
-   "colour_name": "violet",
-   "brush": "olive press"
   }
  },
  "shop": {
@@ -285,11 +270,6 @@
   "base": 0.6,
   "per_floor": 0.45,
   "service": 1.4
- },
- "olive_press": {
-  "about": "O2 (28 Dec 2026): the olive press as a house's function. Any house where a family lives may be one; its shape and size come from the ordinary house rules. It is not in play.json functions: its button stays among the placed buildings and chooses a house.",
-  "min_front": 0.0,
-  "max_front_rise": 99.0
  },
  "osteria_house": {
   "about": "O1 (v1.215): an osteria as a house function. Only a house that touches a piazza or a piazzetta (within touch_m metres of its edge) may take it; `why` is what its card says otherwise. It works like the osteria building (households.json services.osteria): the game keeps an osteria at the piazza's edge in front of the house, drawn as `front` (tables, an awning, pot plants) instead of the building, and the house's own family is the innkeeper. Off: take osteria_house out of play.json functions.",

@@ -1179,26 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.466 · House functions as small coloured squares, quicker goods arrows
-- **The house functions take less room** (O17): small squares with only a picture on them, in two short rows in the middle: a little over a quarter of the screen wide, where the old row ran off both sides. There is room for five more.
-- **Each square is in its function's own colour**, the one its houses are painted in. The pictures have a pale edge, so that they stay clear on light and dark. The potter, the baker, the clay digger and the olive grower have pictures of their own now (the potter's jug is new); on the house card too.
-- **In order of level, left to right**, with one to four small house marks above each group. The order locks nothing.
-- **The small number** says how many houses of this town have it. **The bright edge** marks the chosen one.
-- **Hover** for a small card: the name, a picture of what it makes, and one short line.
-- **With no house chosen, a square is a brush**, as before: click it and drag over houses. Click it again to put it down.
-- **New: with a house chosen, the squares are for that house.** Its own function is lit; a click changes it. What it cannot be is dimmed, and hovering says why ("No stone near").
-- **The goods arrows glide three times as fast** (O10). Only the look; the carriers walk as before.
-- Numbers, order and words: `data/ui.json` `function_menu`; `data/track.json` `clear.move`. Code: `scripts/function_menu.gd`. Pictures: `tools/icons/make_function_icons.py`. Check: `tests/qa/function_menu.gd`.
-- Picture: `docs/progress/adam-feedback-2026-12-28/house-functions.jpg`.
-
-## v1.465 · Two old recordings, with minutes of quiet between
-N12, music. Two old recordings play now and then: Vivaldi's "Winter" (the slow movement) and Braga's "Angel's Serenade" from a record of 1905, crackle and all.
-- One piece, then 3 to 6 minutes of quiet, then the other. Soft beginnings and ends. Silent while the game is paused; it goes on where it stopped.
-- Menu: a note, a volume slider, an on/off switch, and © which lists who plays what (and the other credits of the game). Slider and switch are remembered.
-- Paganini's sonata is not in yet: the site that holds it asks a person to pass a "are you human" test. To add it, see below.
-- Numbers: `godot/data/music.json`. Files and licences: `godot/music/`. Check: `tests/music_test.gd`.
-- **To add the Paganini:** in a browser, download file 123663 (Andante, 2:27) from https://imslp.org/wiki/6_Sonatas%2C_Op.3_(Paganini%2C_Niccol%C3%B2) and hand it to Claude.
-
 ## v1.464 · Everything you walk on joins up, and softer earth beside steps
 Everything you walk on joins up, and the earth beside steps lies like earth (plan, KA3 with KA8, N8 and N29; Adam's marked-up pictures of 26 and 27 December 2026). Judged beside his pictures in his own town; the picture here shows a test town: `docs/progress/adam-feedback-2026-12-27/ka3-joins.jpg`.
 - **One record of every meeting place** (`meets.gd`, `data/meets.json`): lanes, piazzas, quays, piers, ramps and steps used to lay their own edge stones, each with its own list of where to leave them out. Now one place finds where two of them meet, before a stone is laid.
