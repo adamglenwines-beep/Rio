@@ -522,9 +522,9 @@ func promised_places(tid: int) -> Array:
 	for id in Upgrades.waiting:                                 # W1: those that were to move up and could not be paid yet
 		if int(house_town.get(id, 0)) == tid and at_of.has(id):
 			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
+	for sv in site_list(tid):                                   # W1: a quay, pier or breakwall still being built (N17: a terrace)
+		out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
 	for sv in services:
-		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid:   # W1: a quay, pier or breakwall still being built
-			out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
 		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
 			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
 	return out
@@ -696,8 +696,8 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			else:
 				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
 			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
-		for sv in services:                                     # W1: ... and what came yesterday to a quay, pier or breakwall still being built
-			if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
+		for sv in site_list(tid):                               # W1: ... and what came yesterday to a quay, pier or breakwall still being built
+			if int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
 				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
 	if is_live_food(key) and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid, key)
@@ -1309,7 +1309,7 @@ func open_terrace(w: Dictionary) -> void:
 			if not Terraces.wall(id).is_empty():
 				open_terrace(Terraces.wall(id)))
 		cb.name = "TerraceCrop_" + str(K.name)
-		GameUI.style_button(cb, str(w.crop) == str(kind))
+		GameUI.style_button(cb, str(w.next_crop if Terraces.under_way(w) else w.crop) == str(kind))
 		cb.icon = load(str(K.icon))
 		cb.expand_icon = true
 		cb.add_theme_constant_override("icon_max_width", 24)
@@ -2907,7 +2907,7 @@ func how_to_play() -> String:
 	if land == "island" and not Island.old_terraces():       # K7, step 4: the hills start bare; what grows needs a terrace he builds
 		var planted := Terraces.walls.filter(func(w) -> bool: return Terraces.is_crop(str(w.crop)))
 		if planted.is_empty():
-			return TerraceTool.say("next_wall")
+			return TerraceTool.say("next_works" if Terraces.at_work and Terraces.walls.any(func(w) -> bool: return Terraces.is_crop(str(w.get("next_crop", "")))) else "next_wall")
 		var good := planted.filter(func(w) -> bool: return Terraces.lack(w) == "")
 		if good.is_empty():                                    # (planted, but nobody can work there: what is wrong with it, and what to do)
 			var bad: Dictionary = planted[-1]

@@ -6,9 +6,12 @@ extends RefCounted
 ## the hillside's steepness at a spot is the slope of that smoothed ground; a road's climb is the
 ## change in smoothed height along it. A spot is class 0 sea, 1 green (a road may run any way),
 ## 2 amber (only across the slope), 3 red (too steep).
+## N20 (27 Dec 2026): the ground is the ground as it is shown now, with the terraces the player has built, the levelled piazzas and the quays. Only round
+## what has come or gone since the last look is anything worked out again. Nobody drives through the wall of a terrace, so what lies on one side of it is
+## not smoothed into what lies on the other: the flat is flat up to its edge, and the edge itself is red.
 
 static var cfg := {}
-static var _maps := {}                    # island's place in Island.isles -> {"n", "hs", "slope", "cls", "shares"}
+static var _maps := {}                    # island's place in Island.isles -> {"n", "h" (the ground as shown), "hs", "slope", "cls", "shares", "built": what is built on it, "seen": as what stood it was last looked at, "new": where it changed since the shading was drawn}
 
 static var on: bool:
 	get:
@@ -27,48 +30,166 @@ static func reset() -> void:
 
 
 ## An island's smoothed ground, hillside steepness and class, each one value a cell, row by row
-## (north to south), worked out when first asked for and kept.
+## (north to south), worked out when first asked for and kept; what has been built since is worked in first.
 static func map(i: int) -> Dictionary:
 	ready()
-	if _maps.has(i):
+	var seen := Vector3i(Terraces.turn, Levelling.turn, Levelling.pads.size())
+	if _maps.has(i) and _maps[i].seen == seen:
 		return _maps[i]
 	if i < 0 or i >= Island.isles.size():
 		return {}
 	var s: Dictionary = Island.isles[i]
-	var m: int = s.n
-	var h: PackedFloat32Array = s.h
-	var cl := float(s.cell)
+	var n: int = s.n
+	var M: Dictionary = _maps.get(i, {})
+	if M.is_empty():
+		M = {"n": n, "h": (s.h as PackedFloat32Array).duplicate(), "hs": PackedFloat32Array(), "slope": PackedFloat32Array(), "cls": PackedByteArray(), "count": [0, 0, 0, 0], "built": {}, "new": []}
+		for k in ["hs", "slope", "cls"]:
+			M[k].resize(n * n)
+		_maps[i] = M
+		_work_out(i, M, Rect2i(0, 0, n, n), {})
+	M.seen = seen
+	var now := _built(i)                                       # [what it is] -> the cells it reaches
+	var boxes := []
+	for k in now:
+		if not M.built.has(k):
+			boxes.append(now[k])
+	for k in M.built:
+		if not now.has(k):
+			boxes.append(M.built[k])
+	M.built = now
+	if not boxes.is_empty():
+		var all: Rect2i = boxes[0]
+		var sum := 0
+		for r: Rect2i in boxes:
+			all = all.merge(r)
+			sum += r.get_area()
+		if all.get_area() < sum * 2:                             # (near each other: in one go)
+			boxes = [all]
+		for r: Rect2i in boxes:
+			_shown(i, M, r)
+		for r: Rect2i in boxes:
+			_work_out(i, M, r, _raised(i, M, r))
+	var c: Array = M.count
+	var land := maxi(1, c[1] + c[2] + c[3])
+	M["land"] = land
+	M["shares"] = [100.0 * c[1] / land, 100.0 * c[2] / land, 100.0 * c[3] / land]
+	return M
+
+
+## What is built on an island that gives the ground another height: a number that says what it is and how it stands -> the cells it reaches.
+static func _built(i: int) -> Dictionary:
+	var out := {}
+	var n: int = Island.isles[i].n
+	var whole := Rect2i(0, 0, n, n)
+	for w in Terraces.walls:
+		if w.isle == i and (w.box as Rect2i).size != Vector2i.ZERO:
+			out[hash([w.K, w.line, w.built])] = Rect2i(w.box.position, w.box.size + Vector2i.ONE).intersection(whole)      # (a box of squares: their far corners too)
+	for P in Levelling.pads:
+		var a := _cell(i, (P.at as Vector2) - Vector2(P.r, P.r)).floor()
+		var b := _cell(i, (P.at as Vector2) + Vector2(P.r, P.r)).ceil()
+		var r := Rect2i(Vector2i(a), Vector2i(b - a) + Vector2i.ONE).intersection(whole)
+		if r.has_area():
+			out[hash(P)] = r
+	return out
+
+
+## The ground as it is shown now, in a box of cells.
+static func _shown(i: int, M: Dictionary, r: Rect2i) -> void:
+	var s: Dictionary = Island.isles[i]
+	var n: int = s.n
+	var h: PackedFloat32Array = M.h
+	M.h = PackedFloat32Array()                                 # (so that it is not copied when it is written to)
+	for z in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var k := z * n + x
+			var y: float = s.h[k]
+			if Terraces.some:
+				for q in [[k, 0], [k - 1, 1], [k - n - 1, 2], [k - n, 3]]:      # (the four squares it is a corner of)
+					for b in Terraces.of_isle(i).get(q[0], []):
+						if y > b[0] and y < b[0] + Terraces.H and b[1][q[1]] > 0.0:
+							y = Terraces.lift(y, b[0], b[1][q[1]])
+							break
+			var p := spot(i, z, x)
+			h[k] = Levelling.apply(p.x, p.y, y)
+	M.h = h
+
+
+## The cells in a box and round it that a wall has lifted (1), or that lie on a platform of the town (2).
+static func _raised(i: int, M: Dictionary, r: Rect2i) -> Dictionary:
+	var out := {}
+	var n: int = M.n
+	var own: PackedFloat32Array = Island.isles[i].h
+	var h: PackedFloat32Array = M.h
+	var a := r.grow(8).intersection(Rect2i(0, 0, n, n))
+	for z in range(a.position.y, a.end.y):
+		for x in range(a.position.x, a.end.x):
+			var k := z * n + x
+			if absf(h[k] - own[k]) > 0.02:
+				var p := spot(i, z, x)
+				out[k] = 2 if Levelling.apply(p.x, p.y, INF) != INF else 1
+	return out
+
+
+## Smoothed ground, steepness and class for a box of cells whose ground has changed, and what lies so near that it feels it.
+static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) -> void:
+	var m: int = M.n
+	var whole := Rect2i(0, 0, m, m)
+	var h: PackedFloat32Array = M.h
+	var cl := float(Island.isles[i].cell)
 	var k := maxi(1, int(cfg.smooth / cl)) | 1                # an odd number of cells
 	var r := k / 2
-	var tmp := PackedFloat32Array()
-	tmp.resize(m * m)
-	var hs := PackedFloat32Array()
-	hs.resize(m * m)
-	for row in m:                                             # the box, along the rows ...
-		var base := row * m
-		for c in m:
-			var sum := 0.0
-			for d in range(-r, r + 1):
-				sum += h[base + clampi(c + d, 0, m - 1)]
-			tmp[base + c] = sum / k
-	for row in m:                                             # ... then down the columns (the edge is repeated outwards)
-		for c in m:
-			var sum := 0.0
-			for d in range(-r, r + 1):
-				sum += tmp[clampi(row + d, 0, m - 1) * m + c]
-			hs[row * m + c] = sum / k
-	var slope := PackedFloat32Array()
-	slope.resize(m * m)
-	var cls := PackedByteArray()
-	cls.resize(m * m)
+	var land_min := float(cfg.land)
+	var hs: PackedFloat32Array = M.hs
+	M.hs = PackedFloat32Array()
+	if box == whole:
+		var tmp := PackedFloat32Array()
+		tmp.resize(m * m)
+		for row in m:                                             # the box, along the rows ...
+			var base := row * m
+			for c in m:
+				var sum := 0.0
+				for d in range(-r, r + 1):
+					sum += h[base + clampi(c + d, 0, m - 1)]
+				tmp[base + c] = sum / k
+		for row in m:                                             # ... then down the columns (the edge is repeated outwards)
+			for c in m:
+				var sum := 0.0
+				for d in range(-r, r + 1):
+					sum += tmp[clampi(row + d, 0, m - 1) * m + c]
+				hs[row * m + c] = sum / k
+	else:
+		var wall: Array = cfg.wall
+		var a := box.grow(r).intersection(whole)
+		for row in range(a.position.y, a.end.y):
+			for c in range(a.position.x, a.end.x):
+				var y := h[row * m + c]
+				var me: int = raised.get(row * m + c, 0)
+				var sum := 0.0
+				var cnt := 0
+				for dz in range(-r, r + 1):
+					for dx in range(-r, r + 1):
+						var q := clampi(row + dz, 0, m - 1) * m + clampi(c + dx, 0, m - 1)
+						var it: int = raised.get(q, 0)
+						if (me == 1 or it == 1) and absf(h[q] - y) > float(wall[0]) + float(wall[1]) * cl * sqrt(float(dx * dx + dz * dz)):
+							continue                                 # (across the wall of a terrace)
+						if me != it and (me == 2 and h[q] <= land_min or it == 2 and y <= land_min):
+							continue                                 # (a quay and the water beside it)
+						sum += h[q]
+						cnt += 1
+				hs[row * m + c] = sum / cnt
+	M.hs = hs
+	var slope: PackedFloat32Array = M.slope
+	var cls: PackedByteArray = M.cls
+	M.slope = PackedFloat32Array()
+	M.cls = PackedByteArray()
 	var grade := float(cfg.grade)
 	var cross := float(cfg.cross)
-	var land_min := float(cfg.land)
-	var count := [0, 0, 0, 0]
-	for row in m:
+	var count: Array = M.count
+	var b := box.grow(r + 1).intersection(whole)
+	for row in range(b.position.y, b.end.y):
 		var r0 := maxi(row - 1, 0)
 		var r1 := mini(row + 1, m - 1)
-		for c in m:
+		for c in range(b.position.x, b.end.x):
 			var c0 := maxi(c - 1, 0)
 			var c1 := mini(c + 1, m - 1)
 			var gx := (hs[row * m + c1] - hs[row * m + c0]) / (float(c1 - c0) * cl)
@@ -78,12 +199,14 @@ static func map(i: int) -> Dictionary:
 			var kind := 0
 			if h[row * m + c] > land_min:
 				kind = 1 if sl <= grade else (2 if sl <= cross else 3)
+			if box != whole:
+				count[cls[row * m + c]] -= 1
 			cls[row * m + c] = kind
 			count[kind] += 1
-	var land := maxi(1, count[1] + count[2] + count[3])
-	_maps[i] = {"n": m, "hs": hs, "slope": slope, "cls": cls, "land": land,
-		"shares": [100.0 * count[1] / land, 100.0 * count[2] / land, 100.0 * count[3] / land]}
-	return _maps[i]
+	M.slope = slope
+	M.cls = cls
+	if box != whole:
+		M.new.append(b)
 
 
 ## The shares of an island's land that are green, amber and red, in per cent.
@@ -136,7 +259,7 @@ static func ground(p: Vector2) -> Vector2:
 
 
 ## May a cart road run straight from a to b? Checked every `step` metres. {"ok", "why" ("" / "sea" /
-## "hillside" / "climb"), "bad": [[from, to], ...] the stretches that break a check, "climb": the
+## "hillside" / "climb" / "wall"), "bad": [[from, to], ...] the stretches that break a check, "climb": the
 ## steepest climb found, "slope": the steepest hillside found}.
 static func check(a: Vector2, b: Vector2) -> Dictionary:
 	ready()
@@ -152,6 +275,8 @@ static func check(a: Vector2, b: Vector2) -> Dictionary:
 		first = "sea"
 	elif g0.y > cross:
 		first = "hillside"
+	if first == "hillside" and _by_wall(a):
+		first = "wall"
 	var bad_from = null
 	for k in range(1, n + 1):
 		var p := a.lerp(b, float(k) / n)
@@ -167,6 +292,8 @@ static func check(a: Vector2, b: Vector2) -> Dictionary:
 			out.slope = maxf(float(out.slope), g.y)
 			if not is_inf(g0.x):
 				out.climb = maxf(float(out.climb), absf(g.x - g0.x) / maxf(prev.distance_to(p), 0.001))
+		if why in ["hillside", "climb"] and _by_wall(p):
+			why = "wall"
 		if why != "":
 			if first == "" or first == "sea" and why != "sea":
 				first = why
@@ -184,6 +311,21 @@ static func check(a: Vector2, b: Vector2) -> Dictionary:
 	out.why = first
 	out.ok = first == ""
 	return out
+
+
+## N20: is this right at the wall of a terrace he built?
+static func _by_wall(p: Vector2) -> bool:
+	if not Terraces.some:
+		return false
+	var low := INF
+	var high := -INF
+	var on_one := false
+	for d in [Vector2.ZERO, Vector2(1.2, 0), Vector2(-1.2, 0), Vector2(0, 1.2), Vector2(0, -1.2)]:
+		on_one = on_one or Terraces.spot(p + d).x > 0.5
+		var y := PlotField.height(p.x + d.x, p.y + d.y)
+		low = minf(low, y)
+		high = maxf(high, y)
+	return on_one and high - low > Terraces.H * 0.6
 
 
 ## The same for a whole line of points: the first reason found, and every bad stretch.
@@ -211,6 +353,8 @@ static func words(c: Dictionary) -> String:
 			return str(W.hillside)
 		"sea":
 			return str(W.sea)
+		"wall":
+			return str(W.wall)
 	return ""
 
 

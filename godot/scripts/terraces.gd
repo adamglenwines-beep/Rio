@@ -27,6 +27,7 @@ static var cells := {}                   # island -> {square of its grid -> [[E,
 static var _by := {}                     # island -> {square -> [ids of the walls in it]}
 static var _box := Rect2()               # round all of them
 static var _next := 1
+static var at_work := false              # N17: is any of them still being built?
 
 
 static func ready() -> void:
@@ -47,6 +48,7 @@ static func reset() -> void:
 	_by = {}
 	_box = Rect2()
 	some = false
+	at_work = false
 	version = 0
 	turn += 1
 	_next = 1
@@ -409,8 +411,8 @@ class Draft:
 		if Terraces.some and not _bare:
 			for id in Terraces.walls_at(p):
 				var w := Terraces.wall(id)
-				if absf(w.K * Terraces.H - E) < 0.01 and not _same(w):
-					return "wall"
+				if absf(w.K * Terraces.H - E) < 0.01 and (Terraces.under_way(w) or not _same(w)):
+					return "wall_works" if Terraces.under_way(w) else "wall"
 		return stop.call(p) if stop.is_valid() else ""
 
 	func _same(w: Dictionary) -> bool:
@@ -741,7 +743,7 @@ static func wall_at(p: Vector2) -> Dictionary:
 	for id in walls_at(p):
 		var w := wall(id)
 		var h := hill(i, p)
-		if h > w.K * H - 0.05 and h < (w.K + 1) * H and spot(p).x > 0.0:
+		if h > w.K * H - 0.05 and h < (w.K + 1) * H and (_full_here(w, p, true) if under_way(w) else spot(p).x) > 0.0:
 			return w
 	return {}
 
@@ -779,6 +781,133 @@ static func add(plan: Dictionary, more := {}) -> Dictionary:
 		_next += 1
 	_put(w)
 	return w
+
+
+# ---- N17 (27 Dec 2026): a wall that is still being built. It stands in the list from the day it is begun, by itself, with
+#   built: how much of its ground is raised (0 to 1), `site`: what of its stone has come (scripts/harbour_site.gd, as for a quay), or `laying`: all of its stone
+#   is there and the masons lay the last of it; next_crop: what is planted when it is finished; skip: metres at both ends that an older wall holds already; far:
+#   it is begun at the far end of its line; kind and at: so that harbour_site.gd can treat it as it treats a quay.
+# Its ground is taken from the first day (squares), nobody can work it (crop is empty), and when the last stone lies it is built as every wall is (finish).
+# How far it is, is worked out in scripts/terrace_work.gd.
+
+static func under_way(w: Dictionary) -> bool:
+	return not (w.get("site", {}) as Dictionary).is_empty() or w.has("laying")
+
+
+## Begin a planned wall. more: town, next_crop, and site or laying. Where it is joined on to walls that stand, it is only the new piece, reaching a little into them.
+static func begin(plan: Dictionary, more: Dictionary) -> Dictionary:
+	ready()
+	var u := _joined(plan)
+	var line: PackedVector2Array = u.line
+	var skip := [0.0, 0.0]
+	if not u.with.is_empty():
+		var acc := lengths(line)
+		var from := INF                                        # the first and the last metre that no older wall holds
+		var to := 0.0
+		for m in range(0, ceili(u.len) + 1):
+			var p := at_length(line, acc, minf(m, u.len))
+			if not u.with.any(func(o) -> bool: return near_on(o.line, lengths(o.line), p).y < 0.05):
+				from = minf(from, m)
+				to = m
+		if from > to:                                          # (only the slopes at two ends that meet)
+			from = u.len * 0.5
+			to = from
+		var a := maxf(0.0, from - 2.0 * TAPER)
+		var b := minf(u.len, to + 2.0 * TAPER)
+		skip = [TAPER if from > 0.5 else 0.0, TAPER if to < u.len - 0.5 else 0.0]
+		line = piece(line, acc, a, b)
+	var w := {"id": _next, "isle": plan.isle, "K": plan.K, "line": line, "built": 0.0, "crop": "", "paid": 0, "site": {}, "town": 0, "root": plan.line[plan.line.size() / 2],
+		"kind": "terrace", "skip": skip, "far": int(plan.get("side", 1)) == 0, "next_crop": ""}
+	w.merge(more, true)
+	_next += 1
+	var first: Vector2 = line[line.size() - 1] if w.far else line[0]
+	var on: Vector2 = (line[line.size() - 2] if w.far else line[1]).direction_to(first)
+	var down := -grad(w.isle, first).normalized()
+	w["at"] = first + on * 1.5 + down * 2.0                    # (where the carriers put its stone)
+	_put(w)
+	return w
+
+
+## The last stone lies: it is a wall like every other, joined to those beside it, and planted. Returns {wall, were: [those it was joined with]}.
+static func finish(w: Dictionary) -> Dictionary:
+	var plan := {"isle": w.isle, "K": w.K, "line": w.line}
+	_take(w)
+	var were := joins(plan)
+	return {"wall": add(plan, {"id": w.id, "town": w.town, "paid": w.paid, "crop": w.next_crop, "root": w.root}), "were": were}
+
+
+## So much of its ground is raised now (0 to 1): only the corners that changed are worked out again, and only the box round them is told to the drawing.
+static func grow(w: Dictionary, share: float) -> void:
+	var was: Dictionary = w.w
+	w["built"] = share
+	_grown(w)
+	var n: int = Island.isles[w.isle].n
+	var box := Rect2i()
+	var squares := {}
+	for q in w.whole:
+		if w.w.get(q, 0.0) == was.get(q, 0.0):
+			continue
+		var r := Rect2i(q % n - 1, q / n - 1, 2, 2)
+		box = r if box.size == Vector2i.ZERO else box.merge(r)
+		for k in [q, q - 1, q - n, q - n - 1]:
+			squares[k] = true
+	if squares.is_empty():
+		return
+	for k in w.squares:
+		if squares.has(k):
+			_fill(k, w.isle, _by[w.isle].get(k, []))
+	version += 1
+	turn += 1
+	new_ground.append([w.isle, box, true])
+
+
+## Something is worked out as if a wall that is being built were finished (how its stones will lie). Nobody else sees it.
+static func as_finished(w: Dictionary, what: Callable) -> void:
+	var was: Dictionary = w.w
+	w["w"] = w.get("whole", w.w)
+	for k in w.squares:
+		_fill(k, w.isle, _by[w.isle].get(k, []))
+	what.call()
+	w["w"] = was
+	for k in w.squares:
+		_fill(k, w.isle, _by[w.isle].get(k, []))
+
+
+## The ground a wall that is being built will take, as outlines no longer than some metres each: nothing may be planned there meanwhile.
+static func works_ground(w: Dictionary) -> Array:
+	if w.has("ground"):
+		return w.ground
+	var line: PackedVector2Array = w.line
+	var acc := lengths(line)
+	var n := maxi(1, ceili(float(w.len) / 5.0))
+	var a := PackedVector2Array()
+	var b := PackedVector2Array()
+	for i in n + 1:
+		var p := at_length(line, acc, float(w.len) * i / n)
+		var up := grad(w.isle, p).normalized()
+		var deep := 1.0
+		while deep < float(cfg.limits.most_deep) and _full_here(w, p + up * (deep + 0.5), true) > 0.02:
+			deep += 0.5
+		a.append(p - up * float(cfg.limits.front))
+		b.append(p + up * (deep + float(cfg.limits.behind)))
+	var out := []
+	for i in n:
+		out.append(PackedVector2Array([a[i], a[i + 1], b[i + 1], b[i]]))
+	w["ground"] = out
+	return out
+
+
+## Is this spot on ground that a wall being built will raise? (Wild plants and trees give way there from the first day.)
+static func on_works(p: Vector2, full_ := 0.05) -> bool:
+	if not at_work or not _box.has_point(p):
+		return false
+	for id in walls_at(p):
+		var w := wall(id)
+		if under_way(w) and _full_here(w, p, true) > full_:
+			var h := hill(w.isle, p)
+			if h > w.K * H - 0.3 and h < (w.K + 1) * H:
+				return true
+	return false
 
 
 ## What grows on a wall that is joined with these: what grows there already goes on; if they are all bare, what was chosen for the new piece.
@@ -841,7 +970,7 @@ static func _joined(plan: Dictionary) -> Dictionary:
 	while going:
 		going = false
 		for w in walls:
-			if w.isle != plan.isle or w.K != plan.K or with.has(w):
+			if w.isle != plan.isle or w.K != plan.K or with.has(w) or under_way(w):
 				continue
 			var u := _union(plan, line, w.line)
 			if not u.is_empty():
@@ -901,7 +1030,7 @@ static func of_isle(i: int) -> Dictionary:
 
 static func _put(w: Dictionary, at := -1) -> void:
 	_weigh(w)
-	for k in ["rows", "fields", "gone", "over", "seen"]:               # (worked out again when asked for; what the town has built there: measure)
+	for k in ["rows", "fields", "gone", "over", "seen", "ground"]:               # (worked out again when asked for; what the town has built there: measure)
 		w.erase(k)
 	if at < 0:
 		walls.append(w)
@@ -919,7 +1048,6 @@ static func _take(w: Dictionary) -> void:
 static func _note(w: Dictionary, there: bool) -> void:
 	var by: Dictionary = _by.get_or_add(w.isle, {})
 	var grid := of_isle(w.isle)
-	var n: int = Island.isles[w.isle].n
 	for k in w.squares:
 		var ids: Array = by.get_or_add(k, [])
 		if there:
@@ -930,22 +1058,9 @@ static func _note(w: Dictionary, there: bool) -> void:
 			by.erase(k)
 			grid.erase(k)
 			continue
-		var out := []
-		for id in ids:
-			var o := w if id == w.id else wall(id)
-			var q := Vector4(o.w.get(k, 0.0), o.w.get(k + 1, 0.0), o.w.get(k + n + 1, 0.0), o.w.get(k + n, 0.0))
-			var till := float(cfg.look.tilled if o.crop != "" else cfg.look.tilled_bare)
-			var same := false
-			for b in out:
-				if absf(b[0] - o.K * H) < 0.01:                # two on the same height, each on its own line: the fuller
-					b[1] = Vector4(maxf(b[1].x, q.x), maxf(b[1].y, q.y), maxf(b[1].z, q.z), maxf(b[1].w, q.w))
-					b[2] = maxf(b[2], till)
-					same = true
-			if not same:
-				out.append([o.K * H, q, till])
-		out.sort_custom(func(a, b): return a[0] < b[0])
-		grid[k] = out
+		_fill(k, w.isle, ids)
 	some = not walls.is_empty()
+	at_work = walls.any(under_way)
 	_box = Rect2()
 	for o in walls:
 		var s: Dictionary = Island.isles[o.isle]
@@ -954,6 +1069,26 @@ static func _note(w: Dictionary, there: bool) -> void:
 	version += 1
 	turn += 1
 	new_ground.append([w.isle, w.box])
+
+
+## One square of the grid: what the walls in it raise there.
+static func _fill(k: int, isle: int, ids: Array) -> void:
+	var n: int = Island.isles[isle].n
+	var out := []
+	for id in ids:
+		var o := wall(id)
+		var q := Vector4(o.w.get(k, 0.0), o.w.get(k + 1, 0.0), o.w.get(k + n + 1, 0.0), o.w.get(k + n, 0.0))
+		var till := float(cfg.look.tilled if o.crop != "" else cfg.look.tilled_bare)
+		var same := false
+		for b in out:
+			if absf(b[0] - o.K * H) < 0.01:                    # two on the same height, each on its own line: the fuller
+				b[1] = Vector4(maxf(b[1].x, q.x), maxf(b[1].y, q.y), maxf(b[1].z, q.z), maxf(b[1].w, q.w))
+				b[2] = maxf(b[2], till)
+				same = true
+		if not same:
+			out.append([o.K * H, q, till])
+	out.sort_custom(func(a, b): return a[0] < b[0])
+	of_isle(isle)[k] = out
 
 
 ## How full the flat behind a wall is, at every corner of the grid it reaches (w.w), and the squares it changes (w.squares, w.box). It goes out from the
@@ -966,9 +1101,7 @@ static func _weigh(w: Dictionary) -> void:
 	var line: PackedVector2Array = w.line
 	var acc := lengths(line)
 	w["len"] = acc[acc.size() - 1]
-	if float(w.built) < 1.0:                                   # only its first part stands yet
-		line = piece(line, acc, 0.0, maxf(0.1, w.len * float(w.built)))
-		acc = lengths(line)
+	var ts := {}                                               # corner -> how far along the wall it is, metres
 	var long := acc[acc.size() - 1]
 	var from: Vector2 = Vector2(s.half, s.half) - (s.at as Vector2)
 	var pts := PackedVector2Array()                            # the line in the grid's own metres
@@ -1019,6 +1152,7 @@ static func _weigh(w: Dictionary) -> void:
 								dj = x.distance_squared_to(p)
 								t = acc[e] + pts[e].distance_to(x)
 					was = clampf(minf(t, long - t) / TAPER, 0.0, 1.0)
+					ts[q] = t
 				if was > 0.0 and _old_near(s, n, q):
 					was = 0.0
 				ws[q] = was
@@ -1043,6 +1177,25 @@ static func _weigh(w: Dictionary) -> void:
 	w["w"] = ws
 	w["squares"] = squares
 	w["box"] = box
+	for k in ["whole", "ts"]:
+		w.erase(k)
+	if float(w.built) < 1.0:                                   # only its first part stands yet
+		w["whole"] = ws
+		w["ts"] = ts
+		_grown(w)
+
+
+## How full the flat is while only its first part stands (w.built, 0 to 1): it runs out into the hill over `taper` metres there too.
+static func _grown(w: Dictionary) -> void:
+	var front: float = float(w.built) * (float(w.len) + TAPER)
+	var far: bool = w.get("far", false)
+	var ws := {}
+	for q in w.whole:
+		var t: float = w.ts.get(q, 0.0)
+		var part := smoothstep(0.0, 1.0, (front - (float(w.len) - t if far else t)) / TAPER)
+		if part > 0.0:
+			ws[q] = w.whole[q] * part
+	w["w"] = ws
 
 
 ## Is one of the island's own old terraces drawn at this corner of the grid or right beside it? There the ground on the screen is not the plain hill any more
@@ -1100,8 +1253,9 @@ static func deep_of(w: Dictionary) -> Array:
 static func area(w: Dictionary) -> float:
 	var h: PackedFloat32Array = Island.isles[w.isle].h
 	var out := 0.0
-	for q in w.w:
-		if w.w[q] > 0.5 and h[q] > w.K * H + LEAN and h[q] < (w.K + 1) * H:
+	var ws: Dictionary = w.get("whole", w.w)                   # (of one that is being built: what it will be)
+	for q in ws:
+		if ws[q] > 0.5 and h[q] > w.K * H + LEAN and h[q] < (w.K + 1) * H:
 			out += 1.0
 	return out
 
@@ -1280,12 +1434,13 @@ static func _across(w: Dictionary, p: Vector2) -> PackedVector2Array:
 
 
 ## How full this wall's own flat is at a spot (0 to 1).
-static func _full_here(w: Dictionary, p: Vector2) -> float:
+static func _full_here(w: Dictionary, p: Vector2, finished := false) -> float:      # (finished: as it will be)
+	var ws: Dictionary = w.get("whole", w.w) if finished else w.w
 	var s: Dictionary = Island.isles[w.isle]
 	var n: int = s.n
 	var q: Vector2 = p - (s.at as Vector2) + Vector2(s.half, s.half)
 	var k := int(q.y) * n + int(q.x)
-	return full(Vector4(w.w.get(k, 0.0), w.w.get(k + 1, 0.0), w.w.get(k + n + 1, 0.0), w.w.get(k + n, 0.0)), q.x - int(q.x), q.y - int(q.y))
+	return full(Vector4(ws.get(k, 0.0), ws.get(k + 1, 0.0), ws.get(k + n + 1, 0.0), ws.get(k + n, 0.0)), q.x - int(q.x), q.y - int(q.y))
 
 
 ## The trees on a terrace, in rows along its wall: [{at, size, turn (0 to 1), shade (0 to 1), s (metres along the wall), beside (where one stands to pick)}].
@@ -1412,7 +1567,11 @@ static func mark() -> int:
 
 static func to_save() -> Dictionary:
 	return {"next": _next, "walls": walls.map(func(w):
-		return {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "line": w.line, "built": w.built, "crop": w.crop, "root": w.get("root", w.line[0]), "paid": w.paid, "site": w.site, "town": w.town})}
+		var o := {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "line": w.line, "built": w.built, "crop": w.crop, "root": w.get("root", w.line[0]), "paid": w.paid, "site": w.site, "town": w.town}
+		for k in ["laying", "next_crop", "skip", "far", "kind", "at"]:      # N17: of one that is being built
+			if under_way(w) and w.has(k):
+				o[k] = w[k]
+		return o)}
 
 
 ## (Before the scene is built again: main.gd makes the ground from the list. The island's own ground file never changes within a version.)

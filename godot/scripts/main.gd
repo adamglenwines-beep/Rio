@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.461 · Houses keep their floor, no sea in a new piazza, winch in the middle"
+const VERSION := "v1.462 · Terraces built stone by stone, and cart roads that see them"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -2132,6 +2132,7 @@ func _rock_look() -> void:
 		# picture of a wall; toned to the wall's average colour so far walls (flat) match near ones
 		if terrace_piece_mat == null:
 			terrace_piece_mat = terrace_mat.duplicate()
+			terrace_piece_mat.shader = load("res://shaders/plaster_tex.gdshader")      # (N19: the flat face is drawn another way)
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
 		terrace_piece_mat.set_shader_parameter("gain", float(w.gain))

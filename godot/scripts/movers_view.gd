@@ -364,8 +364,8 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
-	for sv in field.services:                                  # W1: what came yesterday to a quay, pier or breakwall still being built
-		if HarbourSite.is_one(sv) and int(sv.get("town", 0)) == tid and bool(H.get("sites", true)):
+	for sv in field.site_list(tid):                            # W1: what came yesterday to a quay, pier or breakwall still being built (N17: or a terrace)
+		if bool(H.get("sites", true)):
 			for g in sv.site.get("came", {}):
 				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
 	if bool(H.get("founding", true)):

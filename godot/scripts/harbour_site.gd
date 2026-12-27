@@ -30,7 +30,7 @@ static func is_one(s: Dictionary) -> bool:
 
 static func begin(price: Dictionary) -> Dictionary:
 	return {"price": {"stone": int(price.get("stone", 0)), "wood": int(price.get("wood", 0)), "coin": int(price.get("coin", 0))},
-		"stone": 0, "wood": 0, "coin": int(price.get("coin", 0)), "stone_from": {}, "days": 0, "came": {}, "why": ""}
+		"stone": 0, "wood": 0, "coin": int(price.get("coin", 0)), "since": now(), "stone_from": {}, "days": 0, "came": {}, "why": ""}
 
 
 ## The materials that are short: {good: [needed, there]}; {} = it can be built at once.
@@ -242,7 +242,7 @@ static func colour() -> Color:
 
 
 ## The card of one: `name` = what it is, `town` = whose.
-static func card(site: Dictionary, name: String, town: String) -> String:
+static func card(site: Dictionary, name: String, town: String, rest := "") -> String:      # (rest = its last lines, for what is no quay)
 	ready()
 	var W: Dictionary = cfg.words
 	var t := PackedStringArray([str(W.head) % [name, floori(share(site) * 100.0)]])
@@ -258,7 +258,7 @@ static func card(site: Dictionary, name: String, town: String) -> String:
 		t.append(str(W.came) % words(site.came))
 	else:
 		t.append(str(W.none) % why_words(site, town))
-	t.append(str(W.rest) % int(cfg.a_day))
+	t.append(str(W.rest) % int(cfg.a_day) if rest == "" else rest)
 	return "\n".join(t)
 
 

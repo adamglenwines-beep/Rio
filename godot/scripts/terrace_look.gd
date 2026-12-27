@@ -307,14 +307,20 @@ static func steps_material() -> ShaderMaterial:
 	return _steps_mat
 
 
-## The ground's own flat face (a picture of a stone wall): seen beside houses, where the stretches are hidden, and beyond their range.
+## The ground's own flat face (shaders/terrace_face.gdshader): seen in the corner where a lane or a house meets a wall, and beyond the stretches' range.
+## N19: in the wall's own stone.
 static func flat_face(m: ShaderMaterial) -> void:
 	ready()
 	var W: Dictionary = cfg.wall
 	var c := wall_stone("")
-	m.set_shader_parameter("tint", Color(c.r / float(W.flat_mean[0]), c.g / float(W.flat_mean[1]), c.b / float(W.flat_mean[2])).linear_to_srgb())
-	m.set_shader_parameter("gain", float(W.flat))
+	m.set_shader_parameter("stone", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter("skin_tex", load("res://textures/wall_stone_c.jpg"))
+	m.set_shader_parameter("skin_scale", float(W.tex_scale))
+	m.set_shader_parameter("light", float(W.flat))
 	m.set_shader_parameter("fill", float(W.flat_fill))
+	m.set_shader_parameter("brick", Vector2(2.0 * float(W.length[0]) + float(W.length[1]) * 0.3, (float(W.row[0]) + float(W.row[1])) * 0.5))
+	for k in ["stone_vary", "warm_vary", "joint_dark"]:
+		m.set_shader_parameter(k, float(W[k]))
 
 
 ## The strip of shade on the ground, two metres long; shaders/foot_shade.gdshader lays it along the wall's foot. In four parts along, for bends.
