@@ -558,8 +558,8 @@ func _best(E: Dictionary) -> Dictionary:
 	_about = E.top
 	for turn: int in ([0, 1, -1] if turns else [0]):
 		for by: float in (Own.cfg.slide_turned if turns else Own.cfg.slide):
-			if by != 0.0 and not first.is_empty() and (turn != 0 and first.why != "deep" or first.why == "sea" and absf(by) < 1.5):
-				continue                                           # (something stands there: along the wall only from this very spot; the sea: only a good step to the side)
+			if by != 0.0 and not first.is_empty() and (turn != 0 and first.why != "deep" or turn == 0 and first.why == "building" and absf(by) < 0.9):
+				continue                                           # (something stands there: along the wall only from this very spot, and for a house only a good step to the side)
 			var F := _flight(E, by, turn)
 			if F.is_empty():
 				continue
