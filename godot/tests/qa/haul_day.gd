@@ -251,7 +251,6 @@ func _ramp() -> void:
 			Towns.book(tid).stock[g] = 999
 	for h in f.plots.houses.filter(func(q): return q.kind != "annex" and f.trade.get("boats", {}).has(f.house_id(q))):
 		var sp = f.shore_point(h.m)
-		BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 		var why: String = f.place_service("slipway", sp, true) if sp != null else "no shore"
 		print("Haul day: a ramp for the house at %s: %s" % [h.m, "yes" if why == "" else why])
 		if why == "":

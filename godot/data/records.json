@@ -154,15 +154,15 @@
   },
   "kept_in": {
    "side": "in",
-   "words": "kept from earlier days (it has not spoiled yet)"
+   "words": "kept from earlier days"
   },
   "kept_out": {
    "side": "out",
-   "words": "kept for tomorrow (it has not spoiled yet)"
+   "words": "kept for tomorrow"
   },
   "spoiled": {
    "side": "lost",
-   "words": "spoiled: kept as long as it lasts, then thrown away"
+   "words": "spoiled"
   }
  },
  "idle": {

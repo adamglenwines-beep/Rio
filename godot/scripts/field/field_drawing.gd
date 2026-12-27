@@ -742,8 +742,8 @@ func _front_finished() -> void:
 ## KA7: the houses are drawn: the hill is cut away up to those that hold it back (which of them are finished is known only now).
 func fit_fronts() -> void:
 	fronts_changed()
-	if fronts_sig(SOON) != _cut_fronts and not cut.is_empty():
-		await _cut_out()                                         # (O4: the cut alone. Yards and walls below the ground do not go by it)
+	if fronts_sig() != _cut_fronts and not cut.is_empty():
+		await _uphill()
 
 
 ## For pictures (--stagedemo): the three newest houses shown part built, at three stages.
@@ -925,15 +925,14 @@ func _land_before(at: Vector2, R: float) -> Callable:
 
 
 ## KA7: the stretches of a levelled piazza's edge where a house holds the hill back (scripts/pad_fronts.gd). finished = only houses that stand
-## there complete (the wall stays until the house is up); 0 = every house, for the height people and door steps stand at. SOON (O4) = also a house that
-## stood complete until this very change and is drawn again in a moment, as every house is that has got a storey: so the hill is cut once for it, not twice.
+## there complete (the wall stays until the house is up); else every house, for the height people and door steps stand at.
 var _fronts := {}                          # finished or not -> the piazza's middle -> its fronts, until houses or piazzas change
 var _fronts_for: Array = []
 var _fronts_memo := {}
 var _aprons := []                          # [the piazza's middle, from and to how far off it (squared), its fronts, its level]
 var _aprons_known := false
 var _cut_fronts := 0                       # how they stood when the hill was last cut away
-func pad_fronts(s: Dictionary, finished := 1) -> Array:
+func pad_fronts(s: Dictionary, finished := true) -> Array:
 	if not hill or not s.has("pad_y") or s.has("site") or not Towns.has_piazza(str(s.kind)) or not piazza_model(s).is_empty():
 		return []
 	if not is_same(_fronts_for, plots.houses):
@@ -952,7 +951,7 @@ func pad_fronts(s: Dictionary, finished := 1) -> Array:
 		var up := float(h.get("floor_y", y)) - y
 		if h.has("cottage") or up < -float(F.low) or up > float(F.high_most) or (h.c as Vector2).distance_to(at) > R + float(h.get("r", 8.0)):
 			continue
-		if finished > 0 and (not (house_nodes.has(h.key) or finished == SOON and _stood.get(_uphill_id(h), 0) == hash([h.poly, h.floor_y])) or _site_for(house_id(h)) != null):
+		if finished and (not house_nodes.has(h.key) or _site_for(house_id(h)) != null):
 			continue
 		houses.append([PackedVector2Array(h.poly), float(F.behind), float(F.on)] if up <= float(F.high) else [PackedVector2Array(h.poly), float(F.high_behind)])
 	sig.append(houses)
@@ -995,11 +994,11 @@ func fronts_changed() -> void:
 
 
 ## KA7: all of them as one number, for what is only drawn again when it changes.
-func fronts_sig(finished := 1) -> int:
+func fronts_sig() -> int:
 	var out := []
 	for s in services:
 		if s.has("pad_y"):
-			for f in pad_fronts(s, finished):
+			for f in pad_fronts(s):
 				out.append([s.at, f.a, f.t])
 	return hash(out)
 
@@ -1010,7 +1009,7 @@ func apron_y(p: Vector2) -> float:
 		fronts_changed()
 		_aprons_known = true
 		for s in services:
-			var fs := pad_fronts(s, 0)
+			var fs := pad_fronts(s, false)
 			if fs.is_empty():
 				continue
 			var lo := INF
@@ -1483,9 +1482,9 @@ func cut_check() -> Array:
 
 ## KA3: nor where it stands over a lane, which lies lower than the hill beside it where it comes down to a piazza, a quay or another lane.
 var _lane_cells := {}                      # a lane as it lies -> the squares of ground it takes
-func _cut_lanes(me: int) -> bool:               # (O4: false = given up half-way: the town has changed again)
+func _cut_lanes() -> void:
 	if not hill:
-		return true
+		return
 	Meets.ready()
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
@@ -1505,8 +1504,6 @@ func _cut_lanes(me: int) -> bool:               # (O4: false = given up half-way
 			var d0 := pts[1] - pts[0] if pts.size() > 1 else Vector2.ZERO
 			var d1 := pts[-1] - pts[-2] if pts.size() > 1 else Vector2.ZERO
 			for i in pts.size() - 1:
-				if pace.over() and await pace.gone("cut", me):
-					return false
 				var ab := pts[i + 1] - pts[i]
 				var steps_ := not cart and absf(ys[i + 1] - ys[i]) > STEP_GRADE * maxf(ab.length(), 0.01)
 				var in_ := plots.half_w - (0.05 if steps_ else float(Meets.cfg.cut_in))
@@ -1534,13 +1531,12 @@ func _cut_lanes(me: int) -> bool:               # (O4: false = given up half-way
 						if height_raw(w.x, w.y) > y - 0.03:
 							took[c] = y - (absf(ys[i + 1] - ys[i]) * 0.5 if steps_ else 0.0)
 			kept[key] = PackedInt32Array(took.keys())
-			_lane_cells[key] = kept[key]
 			cut_faces.say(key, kept[key], took.values(), cells_x)
 		cut_faces.has(key)
 		for c in kept[key]:
-			_cutting[c] = 255
+			cut[c] = 255
 	_lane_cells = kept
-	return await banks.cut(_cutting, cut_faces, me)                      # and beside them, where a bank of earth goes up to the hill (scripts/steps_bank.gd)
+	cut = banks.cut(cut, cut_faces)                                      # and beside them, where a bank of earth goes up to the hill (scripts/steps_bank.gd)
 
 
 ## S2: a lane across a levelled piazza at its height is not drawn from its point i to the next: the piazza's own floor is walked on there.
@@ -1553,28 +1549,23 @@ func _pad_floor(L: Dictionary, ys: PackedFloat32Array, i: int) -> bool:
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
 var _left := PackedInt32Array()            # KA3: single squares left over between two cuts (see _cut_pads)
 var _left_key := 0
-var _cutting := PackedByteArray()          # O4: `cut` while it is being worked out again, over several pictures
-const SOON := 2                            # O4: pad_fronts(): the houses that will stand complete once the drawing is done
-var _stood := {}                           # O4: house -> its outline and floor as it stood when the houses were last drawn
-var _cut_done := 0                         # O4: what the hill was last cut from, as one number
 var _cut_still := 0                        # `cut` as it is without what is laid of the quays still being built (W1): the plants and the trodden ground go by that
-func _cut_pads(me: int) -> bool:
-	var still := 0
+func _cut_pads() -> void:
+	_cut_still = 0
+	_cut_fronts = fronts_sig()                                # (KA7)
 	cut_faces.begin()
-	if not await _cut_lanes(me):
-		return false
+	_cut_lanes()
 	if Levelling.pads.is_empty():
 		_left = PackedInt32Array()
 		_left_key = 0
-		_cut_still = 0
-		return true
+		return
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
 	for p in pads_still() + Levelling.pads.filter(func(q): return q.has("begun")):
-		if p.has("begun") and still == 0:
-			still = hash(_cutting)
+		if p.has("begun") and _cut_still == 0:
+			_cut_still = hash(cut)
 		var at: Vector2 = p.at
 		var m0 := map_spot(at)
 		if is_inf(m0.x):
@@ -1582,13 +1573,13 @@ func _cut_pads(me: int) -> bool:
 		var fronts := []                                           # KA7: and up to the houses that hold the hill back, and a little under them
 		for sv in services:
 			if sv.has("pad_y") and (sv.at as Vector2) == at:
-				fronts = pad_fronts(sv, SOON)
+				fronts = pad_fronts(sv)
 		var pkey := hash([p, mr, m0, fronts])
 		if _pad_cells.has(pkey):
 			kept[pkey] = _pad_cells[pkey]
 			cut_faces.has(pkey)
 			for c in _pad_cells[pkey]:
-				_cutting[c] = 255
+				cut[c] = 255
 			continue
 		var cells := PackedInt32Array()
 		var sh: Vector2 = m0 - at
@@ -1606,8 +1597,6 @@ func _cut_pads(me: int) -> bool:
 			own.position += sh
 			box = box.intersection(own)
 		for iz in range(maxi(0, int((box.position.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((box.end.y - mr.position.y) / CUT_CELL) + 1)):
-			if pace.over() and await pace.gone("cut", me):
-				return false
 			for ix in range(maxi(0, int((box.position.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((box.end.x - mr.position.x) / CUT_CELL) + 1)):
 				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
 				var inside := w.distance_to(at) <= r
@@ -1617,7 +1606,7 @@ func _cut_pads(me: int) -> bool:
 					var off := PiazzaShape.edge_dist(p.poly, w)
 					inside = off <= -0.05 or (off <= back and height_raw(w.x, w.y) > float(p.y) + 0.2)
 				if inside and height_raw(w.x, w.y) > float(p.y) - float(p.get("cut", 0.02)):
-					_cutting[iz * cells_x + ix] = 255
+					cut[iz * cells_x + ix] = 255
 					cells.append(iz * cells_x + ix)
 		var homes := []
 		if not fronts.is_empty():
@@ -1630,13 +1619,11 @@ func _cut_pads(me: int) -> bool:
 			for t in (f.t as PackedFloat32Array):
 				most = maxf(most, t + under)
 		for iz in range(maxi(0, int((m0.y - most - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + most - mr.position.y) / CUT_CELL) + 1) if most > 0.0 else 0):
-			if pace.over() and await pace.gone("cut", me):
-				return false
 			for ix in range(maxi(0, int((m0.x - most - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + most - mr.position.x) / CUT_CELL) + 1)):
 				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
 				var a := (w - at).angle()
 				var d := w.distance_to(at)
-				if _cutting[iz * cells_x + ix] != 0 or d > most or d < Towns.rim(at, a) + float(Levelling.cfg.margin) - 0.4 or height_raw(w.x, w.y) <= float(p.y) - 0.02:
+				if cut[iz * cells_x + ix] != 0 or d > most or d < Towns.rim(at, a) + float(Levelling.cfg.margin) - 0.4 or height_raw(w.x, w.y) <= float(p.y) - 0.02:
 					continue
 				var i := PadFronts.which(fronts, a)
 				if i < 0:
@@ -1644,10 +1631,9 @@ func _cut_pads(me: int) -> bool:
 				var t := PadFronts.far(fronts[i], a)
 				if d > t + under or (d > t + 0.1 and not homes.any(func(q): return Geometry2D.is_point_in_polygon(w, q))):
 					continue                                         # (behind the front only under the house itself: beside it there would be a hole)
-				_cutting[iz * cells_x + ix] = 255
+				cut[iz * cells_x + ix] = 255
 				cells.append(iz * cells_x + ix)
 		kept[pkey] = cells
-		_pad_cells[pkey] = cells
 		if not p.has("begun"):                                     # (a quay being laid shows its own bare bank)
 			cut_faces.say(pkey, cells, float(p.y), cells_x)
 	_pad_cells = kept
@@ -1659,12 +1645,10 @@ func _cut_pads(me: int) -> bool:
 		for k in _pad_cells:
 			for c in _pad_cells[k]:
 				for d: int in [1, -1, cells_x, -cells_x, cells_x + 1, cells_x - 1, -cells_x + 1, -cells_x - 1]:
-					if c + d * 2 >= 0 and c + d * 2 < _cutting.size() and _cutting[c + d] == 0 and _cutting[c + d * 2] != 0:
+					if c + d * 2 >= 0 and c + d * 2 < cut.size() and cut[c + d] == 0 and cut[c + d * 2] != 0:
 						_left.append(c + d)
 	for c in _left:
-		_cutting[c] = 255
-	_cut_still = still
-	return true
+		cut[c] = 255
 
 
 ## PL4: a few small loose stones along the ragged edge of a piazza that lies on the ground.
@@ -1866,7 +1850,6 @@ func services_changed() -> void:
 	SiteGround.boxes_view(services_node, view == "boxes")       # (N38: what was drawn anew too)
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
-	var rings := MeshBuilder.new()                          # N25: apart from the stonework, so only they go with their layer
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
 		var used := false
@@ -1880,8 +1863,8 @@ func services_changed() -> void:
 			var a1 := TAU * (k + 1) / 16.0
 			var d0 := Vector3(cos(a0), 0, sin(a0))
 			var d1 := Vector3(cos(a1), 0, sin(a1))
-			rings.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
-		rings.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
+			mb.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
+		mb.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
 	var stone_mat: Material = mats.get("stone", flat_mat)
 	if not mats.has("hut_roof"):
 		var hr := StandardMaterial3D.new()
@@ -1893,8 +1876,7 @@ func services_changed() -> void:
 		# R3: the spring hut's tiles in the tiled roofs' colour
 		hr.albedo_color = RoofTiles.model_tint(hr, Color.WHITE)
 		mats["hut_roof"] = hr
-	stonework_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
-	springs_mi.mesh = rings.commit({"preview": preview_mat})
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var _fn2 := FreezeLog.now()
 	_draw_reach()
@@ -2158,16 +2140,14 @@ func _uphill() -> void:
 				return
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
-	var dug_ := PackedByteArray()
-	dug_.resize(cells_x * cells_z)
+	cut = PackedByteArray()
+	cut.resize(cells_x * cells_z)
 	yards = []
 	for isle in kept:
 		yards.append_array(kept[isle].yards)
 		for c in kept[isle].cells:
-			dug_[c] = 255
-	dug = dug_
-	if cut.is_empty():
-		cut = dug
+			cut[c] = 255
+	dug = cut
 	if hill:
 		for isle in new_isles:
 			for h in marks.by[isle].houses:
@@ -2182,48 +2162,21 @@ func _uphill() -> void:
 	_uphill_of = kept
 	for isle in new_isles:
 		marks.done("uphill", isle, kept[isle].key)
-	if _cut_key() != _cut_done or _f2_checking or not f2_on or Pace.old or OS.get_cmdline_user_args().has("--noredrawskip"):
-		await _cut_out()
-
-
-## O4 (28 Dec 2026): all that the hill is cut away for, as one number. How many storeys a house has is not in it: nothing of the cut goes by that, and a
-## house made bigger is the change that comes most often in a grown town. It had the whole hill cut anew, twice.
-func _cut_key() -> int:
-	return hash([_f2_sig.get("shape", 0), _f2_key_uphill().trim_prefix(str(_f2_sig.get("geo", ""))), plots.wedges, _uphill_of.keys().map(func(k): return [k, hash(_uphill_of[k].cells)]), yards, fronts_sig(SOON),
-		mats.has("field"), mats.has("terrace_face")])
+	_cut_out()
 
 
 ## Cut the hill away for everything it is cut away for, and tell the ground's shader; the earth beside lanes and steps lies there from the same moment.
-## (O4: a little in each picture, all of it on the side, and put in place at the end in one moment: hill, earth and shader always fit each other.)
 func _cut_out() -> void:
-	var me := pace.begin("cut")
-	var key := _cut_key() if not _f2_sig.is_empty() else 0
-	var fronts := fronts_sig(SOON)
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
-	var _fn := FreezeLog.now()
-	_cutting = dug.duplicate()
-	if not await _cut_pads(me):
-		return
-	_fn = FreezeLog.fine("  cut: lanes, banks, piazzas", _fn)
+	cut = dug.duplicate()
+	_cut_pads()
 	if banks.root.get_parent() == null:
 		lanes_mi.add_child(banks.root)
 		lanes_mi.add_child(cut_faces.root)
-	if _f2_checking:                                           # (--redrawcheck: all of it anew, to hold against what was kept)
-		cut_faces.forget()
-	if not await banks.make(mats.get("field"), pace, me):
-		return
-	_fn = FreezeLog.fine("  cut: the banks' earth", _fn)
-	if not await cut_faces.make(_cutting, cells_x, _hill_drawn, walls_near, pace, me):
-		return
-	_fn = FreezeLog.fine("  cut: faces of earth", _fn)
-	cut = _cutting
-	_cutting = PackedByteArray()
-	banks.put()
-	cut_faces.put(mats.get("field"))
-	_cut_fronts = fronts                                      # (KA7)
-	_cut_done = key
+	banks.draw(mats.get("field"))
+	cut_faces.draw(cut, cells_x, _hill_drawn, mats.get("field"))
 	if mats.has("field"):
 		var img := ImageTexture.create_from_image(Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut))
 		for m in [mats["field"], mats.get("terrace_face")]:       # (KA7: and the flat faces of the old terraces)
@@ -2231,7 +2184,6 @@ func _cut_out() -> void:
 				(m as ShaderMaterial).set_shader_parameter("cut_tex", img)
 				(m as ShaderMaterial).set_shader_parameter("cut_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
 				maps_to_shader(m)
-	FreezeLog.fine("  cut: the shader told", _fn)
 
 
 func _uphill_id(h: Dictionary) -> String:
@@ -4261,10 +4213,6 @@ func _sync_houses() -> void:
 		window_facts(h, key)
 		_house_stage(h, key)
 	_stage_new = false
-	_stood = {}                                                # O4 (pad_fronts)
-	for h in plots.houses:
-		if house_nodes.has(h.key):
-			_stood[_uphill_id(h)] = hash([h.poly, h.floor_y])
 
 
 ## V11 (26 Dec 2026): tell a house's windows who lives behind them: the room, the lamps' hours, or nobody (then they stay dark). Costs nothing when
@@ -4996,11 +4944,9 @@ func _f2_begin() -> void:
 	_f2_this = []
 	var geo := PackedStringArray()
 	var life := PackedStringArray()
-	var shape := 0                                            # O4: the same without the number of storeys
 	for h in plots.houses:
 		var g := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [house_id(h), str(h.get("kind", "")), str(h.get("poly", [])), str(h.get("floor_y", 0.0)), str(h.get("faces", [])), str(h.get("local", [])), str(h.get("yaw", 0.0)), str(h.has("cottage")), str(h.get("floors", 0))]
 		geo.append(g)
-		shape = hash([shape, g.left(g.rfind("|"))])
 		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("key", ""))])
 	if OS.get_cmdline_user_args().has("--f2why"):
 		var cur := {}
@@ -5030,7 +4976,7 @@ func _f2_begin() -> void:
 		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
 			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
-	_f2_sig = {"geo": "\n".join(geo).md5_text(), "shape": shape, "life": "\n".join(life).md5_text(), "places": str(hash(places)),
+	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
 
