@@ -60,5 +60,21 @@ func run(m) -> void:
 					rests[str(y.good)] = int(rests.get(str(y.good), 0)) + int(y.n)
 			if not rests.is_empty():
 				print("Keeps:    rest: %s; %s" % [str(rests), str(f._trade_input(tid, f.households_town(), []).get("rest", {}))])
+	var ms := 0.0                                              # how long the live day takes: a copy of each town, played through a day three times
+	var tr := 0.0
+	for k in 3:
+		for tid in LiveFish.towns:
+			var C: Dictionary = LiveFish.towns[tid].duplicate(true)
+			var plan: Dictionary = f.live_plan(tid)
+			var t1 := Time.get_ticks_usec()
+			LiveFish.new_day(C, int(C.day) + 1, plan)
+			LiveFish.advance(C, float(Coin.cfg.day.dawn_hour) + 24.0)
+			ms += (Time.get_ticks_usec() - t1) / 3000.0
+			var town: Dictionary = f.households_town()
+			var svs: Array = town.services.filter(func(s): return int(s.get("town", 0)) == tid)
+			t1 = Time.get_ticks_usec()
+			Trades.work(f._trade_input(tid, town, svs), f.households)
+			tr += (Time.get_ticks_usec() - t1) / 3000.0
+	print("Keeps: a live day of all towns %.1f ms, their trades %.1f ms; night work used %d times, work ahead %d" % [ms, tr, f.night_hits, f.ahead_hits])
 	print("Keeps: %s; the longest step %.0f ms" % ["PASS" if bad == 0 else "FAIL", slow / 1000.0])
 	m.get_tree().quit()
