@@ -1400,7 +1400,42 @@ func _lip_free(p: Vector2) -> bool:
 	return plots.lane_at(p) == 0 and not _on_pad(p) and not cut_at(p) and quays().at(p, 0.1).is_empty()
 
 
-func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end := false) -> void:
+## N11 (28 Dec 2026): a boat ramp that is still being built, under `whole` (which stands at the map's own middle): all it will be, each stone with its turn, and
+## the fill between its walls. Its winch, bollards and the sea washing up it come last; nothing uses them yet (the ramp has a "site").
+func draw_ramp_works(whole: Node3D, s: Dictionary) -> RampLaying:
+	var deck := float(harbour_cfg().deck_above_water)
+	var r: Dictionary = ramps().boat_way(s.at, ramp_join_at(s.at, s.dir))      # (as it will be: ramp_joins() leaves out what is not finished)
+	if r.is_empty():
+		r = _ramp_run(s)
+	var lip := bool(r.get("lip", false)) and _lip_open(r, func(x: float, z: float) -> float: return _ground_drawn(Vector2(x, z)))
+	var lay := RampLaying.new(s, r, deck, height_raw_at)
+	_lay_ramp(whole, s, r, deck, lip, lay)
+	lay.fill(whole, height_raw_at)
+	var d := (s.dir as Vector2).normalized()
+	var top := Node3D.new()
+	whole.add_child(top)
+	top.transform = Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), Vector3(s.at.x, 0.0, s.at.y))
+	if land == "island":
+		RampWash.add(top, deck - 0.03, lay.slope, lay.length, calm_at((s.at as Vector2) + d * 7.0))
+		for c in top.get_children():
+			QuayLaying.at_turn(c, lay.part("wash", 0.5))
+	var n := top.get_child_count()
+	BoatRamp.landing(top, deck, s.at)
+	for i in range(n, top.get_child_count()):
+		QuayLaying.at_turn(top.get_child(i), lay.part("things", float(i - n) / 3.0))
+	if BeachHaul.on():
+		n = top.get_child_count()
+		RampWinch.add(top, null, deck, s.at)
+		QuayLaying.at_turn(top.get_child(n), lay.part("winch", 0.5))
+	return lay
+
+
+static func height_raw_at(p: Vector2) -> float:
+	return height_raw(p.x, p.y)
+
+
+## works (N11): it is still being built: every stone is given its turn.
+func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end := false, works: RampLaying = null) -> void:
 	LaneStone.ready()
 	BreakwallStone.ready()
 	var C := RampJoin.cfg()
@@ -1418,8 +1453,17 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 	sw.few = int(LaneStone.cfg.few)
 	sw.wet_y = float(BreakwallStone.cfg.wet)
 	sw.wet_dark = float(BreakwallStone.cfg.wet_dark)
+	sw.lay = works
 	var foot := LaneStone.Foot.new(ground)
 	var mb := MeshBuilder.new()
+	var pave := func(a: Vector2, na: Vector2, ya: float, b: Vector2, nb: Vector2, yb: float, up: Vector3) -> void:      # a stretch of paving from a to b, as wide as na and nb to each side
+		var parts := 1 if works == null else maxi(1, roundi(na.length() / 0.35))      # (N11: in pieces that are laid one by one)
+		for k in parts:
+			var u0 := float(k) / parts * 2.0 - 1.0
+			var u1 := float(k + 1) / parts * 2.0 - 1.0
+			if works != null:
+				mb.num = works.key(_v3((a + b) * 0.5 + (na + nb) * 0.25 * (u0 + u1), ya), QuayLaying.PAVING)
+			mb.quad("cobble", _v3(a + na * u0, ya + 0.05), _v3(a + na * u1, ya + 0.05), _v3(b + nb * u1, yb + 0.05), _v3(b + nb * u0, yb + 0.05), up)
 	var nrm := PackedVector2Array()
 	var cum := PackedFloat32Array([0.0])
 	for i in n:
@@ -1465,7 +1509,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 			RampLip.paving(mb, "lip", s.at, end, on_way, hw, cum[n - 1] - cum[worn], func(d2: float) -> float:
 				var at2 := clampf(cum[n - 1] + d2, cum[worn], cum[n - 1])
 				var i := clampi(cum.bsearch(at2), 1, n - 1)
-				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn, deck, on_it)
+				return lerpf(ys[i - 1], ys[i], clampf((at2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05, stops, _ground_drawn, deck, on_it, works)
 	for i in n - 1:                                            # the cobbled top, before and after the steps
 		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
 			continue
@@ -1509,11 +1553,14 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 			continue
 		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
 		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
-		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
+		pave.call(a, na, ya, b, nb, yb, up if up.y > 0.0 else -up)
 	for q: Array in strips:                                      # (Y6)
 		var u := (float(BoatRamp.cfg.kerb.out) - 0.05) / hw
+		if works != null:
+			mb.num = works.key(_v3((q[0] + q[1]) * 0.5 + q[2], q[4]), QuayLaying.PAVING)
 		mb.quad("cobble", _v3(q[0] + q[2] * u, q[4] + 0.05), _v3(q[0] + q[2], q[4] + 0.05), _v3(q[1] + q[3], q[5] + 0.05), _v3(q[1] + q[3] * u, q[5] + 0.05), Vector3.UP)
 	var St: Dictionary = LaneStone.cfg.stairs
+	sw.what = QuayLaying.PAVING                                # (N11)
 	if steps > 0:
 		var tread := (to - from) / steps
 		var rise := (y2 - y0) / steps
@@ -1531,6 +1578,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 			return c + [lerpf(ys[i - 1], ys[i], clampf((d2 - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)) + 0.05])
 		for k in cs.size() - 1:
 			RampStone.rib(sw, cs[k], hw - 0.3, tint, 300 + k)
+	sw.what = QuayLaying.WALL
 	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
 		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
 		var on := PackedByteArray()                                # (which of its points stand on the quay's paving)
@@ -1599,6 +1647,8 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 				var q := L[k - 1]
 				var g0 := minf(height_raw(q.x, q.y), height_raw(p.x, p.y)) - 0.5
 				var o := -out * sd * 0.12
+				if works != null:
+					mb.num = works.part("kerbs", 1.0 - z / length, 0.01)      # (N11: with the stone that covers its edge)
 				mb.quad("core", _v3(q + o, g0), _v3(p + o, g0), _v3(p + o, tp[k] - 0.05), _v3(q + o, tp[k - 1] - 0.05), Vector3(out.x * sd, 0, out.y * sd), under)
 		sw.wall(L, bt, tp, (1.0 if Vector2(d.y, -d.x).dot(out * sd) > 0.0 else -1.0), tint, false, 0.0, Callable(), 0.4)
 		# the landing's front beside the slab
@@ -1610,19 +1660,31 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 	var e0: Vector2 = (s.at as Vector2) + d * length - out * bw
 	var e1: Vector2 = (s.at as Vector2) + d * length + out * bw
 	var eg := minf(height_raw(e0.x, e0.y), height_raw(e1.x, e1.y)) - 0.5
+	if works != null:
+		mb.num = works.key(_v3((e0 + e1) * 0.5, top_at.call(length)), QuayLaying.WALL)
 	mb.quad("core", _v3(e0, eg), _v3(e1, eg), _v3(e1, top_at.call(length) - 0.02), _v3(e0, top_at.call(length) - 0.02), Vector3(d.x, 0, d.y), under)
 	var mi := MeshInstance3D.new()
 	mi.name = "Paving"
-	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core, "lip": _lane_floor(int(LaneStone.cfg.paving_levels[3]), {"at": s.at})})
+	var of := {"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core, "lip": _lane_floor(int(LaneStone.cfg.paving_levels[3]), {"at": s.at})}
+	if works != null:
+		for k in of:
+			of[k] = works.material(of[k])
+	mi.mesh = mb.commit(of)
 	node.add_child(mi)
 	if open_end:                                                # K5: single stones, weeds and grass before the end
 		var single := RampLip.stones(foot, s.at, end, on_way, hw, ys[n - 1] + 0.05, stops, _ground_drawn, tint, _lip_free)
 		if single != null:
 			node.add_child(single)
+			if works != null:
+				QuayLaying.at_turn(single, works.part("late", 0.3))
+	sw.what = QuayLaying.LATE
+	var before := node.get_child_count()
 	foot.commit(node, sw, tint)
+	for i in (range(before, node.get_child_count()) if works != null else []):      # (N11: the dirt and the weeds at its foot)
+		QuayLaying.at_turn(node.get_child(i), works.part("late", 0.8))
 	sw.commit(node, Vector3.ZERO, 32.0)
 	if fresh:                                                   # Y6: the slope itself: setts, kerb stones, timbers, rings
-		BoatRamp.lay(node, s.at, d, deck, slope, length, tint, calm_at((s.at as Vector2) + d.normalized() * 7.0))
+		BoatRamp.lay(node, s.at, d, deck, slope, length, tint, calm_at((s.at as Vector2) + d.normalized() * 7.0), works)
 
 
 ## Where stonework that is laid once and then copied is kept (never shown itself).
@@ -3740,7 +3802,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		if str(o.kind) in ["dock", "pier"]:
 			theirs = Piers.shapes(Piers.line_of(o, dock_walk), float(Z.gap) if o != parent else 0.0)
 			words = str(Z.words.pier) % str(o.kind)
-		elif HarbourSite.is_one(o):
+		elif HarbourSite.is_one(o) and str(o.kind) != "slipway":
 			theirs = Quay.parts(o.poly) if str(o.kind) == "quay" else Breakwall.shapes(o.pts, float(Z.gap))
 		elif Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
@@ -4036,6 +4098,10 @@ func harbour_site_at(p: Vector2, near := 0.0) -> Dictionary:
 		match str(s.kind):
 			"quay":
 				if Quay.away(s.poly, p) <= near:
+					return s
+			"slipway":                                         # N11
+				var ring := RampLaying.outline(s)
+				if Geometry2D.is_point_in_polygon(p, ring) or near > 0.0 and PiazzaShape.edge_dist(ring, p) <= near:
 					return s
 			"breakwall":
 				if Breakwall.dist(s.pts, p) <= float(Breakwall.cfg.width) * 0.5 + near:
