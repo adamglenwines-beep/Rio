@@ -999,6 +999,14 @@ func _own(n: int, p: Vector2) -> bool:
 ## The edges of surface n, each as cut() gives them: a lane has [side the normals point to, other side, first end, last end], all others one ring.
 func edges(n: int) -> Array:
 	if not _edges.has(n):
+		_find()
+		var by := _beside(n)                                      # (worked out once for as long as nothing on it or beside it changes, from one record to the next)
+		var key: int = by[0]
+		var kept = f.edge_memo[0].get(key, f.edge_memo[1].get(key))
+		if kept != null:
+			f.edge_memo[0][key] = kept
+			_edges[n] = _numbered(kept, by[1], false)
+			return _edges[n]
 		var out := []
 		var s: Dictionary = surf[n]
 		if s.k == "lane":
@@ -1016,7 +1024,52 @@ func edges(n: int) -> Array:
 		else:
 			out.append(cut(n, s.ring, true))
 		_edges[n] = out
+		f.edge_memo[0][key] = _numbered(out, by[1], true)
 	return _edges[n]
+
+
+## What the edges of surface n are worked out from, as one number, and the surfaces that lie near it or come in on it: [the number, theirs].
+func _beside(n: int) -> Array:
+	var box: Rect2 = _box(n).grow(1.5)
+	var near := []
+	for m in surf.size():
+		if _box(m).intersects(box):
+			near.append(m)
+	var gates := []
+	for g in _by.get(n, []):
+		for m: int in [g.a, g.b]:
+			if not near.has(m):
+				near.append(m)
+		gates.append([near.find(g.a), near.find(g.b), g.at, g.way, g.posts, g.how])
+	return [hash([near.find(n), gates, near.map(_content), f.plots.half_w, cfg]), near]
+
+
+var _boxes := {}
+func _box(n: int) -> Rect2:
+	if not _boxes.has(n):
+		_boxes[n] = Quay.box_of(f.plots.lines[surf[n].li].pts).grow(f.plots.half_w) if surf[n].k == "lane" else surf[n].box
+	return _boxes[n]
+
+
+var _contents := {}
+func _content(n: int) -> int:
+	if not _contents.has(n):
+		var s: Dictionary = surf[n]
+		if s.k == "lane":
+			var L: Dictionary = f.plots.lines[s.li]
+			_contents[n] = hash([L.pts, L.nrm, L.closed, f.lane_ys[s.li] if int(s.li) < f.lane_ys.size() else null, f.lane_tilt.get(s.li)])
+		else:
+			_contents[n] = hash([s.k, s.id, s.poly, s.y, s.get("y1"), s.get("top"), s.get("way"), s.get("long"), s.get("r"), f.pad_fronts(s.s) if s.k == "piazza" and s.s.has("pad_y") else null])
+	return _contents[n]
+
+
+## Edges with the others' numbers put as places in the list `near` (away), or back again.
+static func _numbered(E: Array, near: Array, away: bool) -> Array:
+	return E.map(func(e: Array) -> Array:
+		var to := PackedInt32Array()
+		for m: int in e[2]:
+			to.append(-1 if m < 0 else (near.find(m) if away else near[m]))
+		return [e[0], e[1], to])
 
 
 ## One number for everything beside surface n that its edge depends on: what is drawn along the edge is drawn again when it changes.

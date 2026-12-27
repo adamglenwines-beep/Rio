@@ -3071,6 +3071,7 @@ func meets() -> Meets:
 	if _meets == null or key != _meets_key:
 		_meets_key = key
 		_meets = Meets.new(self)
+		edge_memo = [{}, edge_memo[0]]
 	return _meets
 
 
