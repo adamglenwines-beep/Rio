@@ -12,7 +12,6 @@ func check(cond: bool, what: String) -> void:
 
 func run(main) -> void:
 	print("Crops: begins")
-	Fertility.everywhere = true                                # (O13: every crop grows everywhere for this test)
 	await super.run(main)
 
 
