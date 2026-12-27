@@ -15,6 +15,7 @@ extends RefCounted
 ## ("home", "fishing", ...).
 
 static var cfg := {}
+static var rod_off := false             # flag --norod: a fishing family without a boat is idle, as before v1.465 (N1)
 static var fleet_off := false           # flag --nofleet: every fishing family has a gozzo and there is no tuna, as before v1.212
 static var quiet_own_off := false       # flag --noquietown: a fishing family's own food comes out of its catch, as before v1.211
 
@@ -146,6 +147,12 @@ static func fleet_upgrade(trade: String, level: int) -> Dictionary:
 	return U if U is Dictionary else {}
 
 
+## N1 (28 Dec 2026): does a family of this trade that has no boat fish from the shore with a rod (trades.json `rod`)?
+static func has_rod(trade: String) -> bool:
+	ready()
+	return not rod_off and cfg.trades.has(trade) and cfg.trades[trade] is Dictionary and bool(cfg.trades[trade].get("rod", {}).get("on", false))
+
+
 ## F2: the highest level a house of this trade reaches (0 = no limit of its own).
 static func level_most(trade: String) -> int:
 	ready()
@@ -168,7 +175,7 @@ static func supplies(trade: String, near := {}) -> int:
 		return int(T.feeds)
 	var d := float(near.get(T.near, INF))
 	var t := clampf((d - float(T.full_within)) / maxf(0.001, float(T.near_within) - float(T.full_within)), 0.0, 1.0)
-	return int(round(lerpf(float(T.feeds), float(T.least), t)))
+	return int(round(lerpf(float(T.feeds), float(T.least), t) * Fertility.harvest(str(T.near), near)))      # O13: half of it on yellow ground
 
 
 ## Stored goods (stone), added to every rent day (A1). F1: each town has its own stock, kept
@@ -218,6 +225,8 @@ static func merge(parts: Array) -> Dictionary:
 			if not out.has("boat_kinds"):
 				out["boat_kinds"] = {}
 			out.boat_kinds.merge(w.boat_kinds)
+		if w.has("rods"):                                       # N1
+			(out.get_or_add("rods", {}) as Dictionary).merge(w.rods)
 		for need in w.supplied:
 			if not out.supplied.has(need):
 				out.supplied[need] = {}
@@ -303,6 +312,65 @@ static func work_apart(town: Dictionary, hh: Households, pace, me: int) -> Dicti
 	if pace.over() and await pace.gone("trades", me):
 		return {}
 	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": float(town.get("carry", {}).get("site_want", 0.0))})
+
+
+## O2: the family of an olive press house works the press.
+static func _press_jobs(houses: Array, jobs: Dictionary) -> void:
+	PressYard.ready()
+	for h in houses:
+		if str(h.get("function", "home")) == PressYard.USE and int(h.get("home_floors", 1)) > 0:
+			jobs[h.id] = str(PressYard.cfg.words.job)
+
+
+## O8, O9 (28 Dec 2026): who rests today: {house id: families of it}. town.rest = {good: [held, enough, wanted today, used in a day]} (Keeping.resting). The families that work are spread
+## evenly over the houses of the trade, so that every stall has a maker near it that works.
+static func _resting(town: Dictionary, houses: Array) -> Dictionary:
+	var out := {}
+	var by_good := {}
+	for h in houses:
+		var fn := str(h.get("function", "home"))
+		var n := int(h.get("home_floors", 1))
+		if n <= 0 or not cfg.trades.has(fn) or not (town.get("rest", {}) as Dictionary).has(cfg.trades[fn].get("good", "")) or (h.has("near") and no_ground(fn, h.near)):
+			continue
+		var each := supplies(fn, h.get("near", {})) + int(town.get("yields", {}).get(fn, 0)) - 1   # (one is its own)
+		(by_good.get_or_add(cfg.trades[fn].good, []) as Array).append([h.id, n, maxi(1, each)])
+	for good in by_good:
+		var can := 0
+		for m in by_good[good]:
+			can += int(m[1]) * int(m[2])
+		var part := float(town.rest[good][2]) / float(can)
+		if part >= 1.0:
+			continue
+		var due := 0.0
+		var work := 0
+		for m in by_good[good]:
+			due += float(m[1]) * part
+			var w := clampi(ceili(due - 0.0001) - work, 0, int(m[1]))
+			work += w
+			out[m[0]] = int(m[1]) - w
+	return out
+
+
+## O8, O9: why it rests, for its card and the Production screen (soft: no alarm).
+static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary:
+	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
+	var words := str(cfg.keeping.rest.words["little" if little else how])
+	var gname := str(cfg.goods[good].get("name", good)).trim_suffix(" (placeholder)")
+	return {"good": good, "how": "little" if little else how, "name": gname, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
+
+
+## Issue 19: `n` of a good kept from earlier days goes back on its stalls: O9: shared evenly over all that have a seller (it was all on one: now that the makers rest
+## while there is enough, the families by the other stalls would get none).
+static func _put_out(stalls: Array, good: String, n: int, G: Dictionary) -> void:
+	var all := range(stalls.size()).filter(func(k): return stalls[k].good == good)
+	var open := all.filter(func(k): return stalls[k].staffed)
+	if open.is_empty():
+		open = all.slice(0, 1)
+	G["kept_in"] = n
+	if open.is_empty() and not bool(cfg.goods[good].get("kept", false)):
+		G.no_stall += n
+	for i in open.size():
+		stalls[open[i]].stock += n / open.size() + (1 if i < n % open.size() else 0)
 
 
 static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictionary:
@@ -430,6 +498,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[k].staffed = true
 			busy[best] = true
 			out.jobs[best] = str(cfg.stalls[stalls[k].kind].job)
+	_press_jobs(houses, out.jobs)                            # O2
 	# C1: the town's carrying for the day. town.carry = {"mules": n, "queue": {"house id/good": units
 	# waiting at the maker's}}; without it carrying is free. Porters = families with no function
 	# that are not selling.
@@ -481,9 +550,12 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		tally["sites"] = going_up.size()
 		tally["sites_cart"] = by_cart
 	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
-	var aside_left: Dictionary = (town.get("set_aside", {}) as Dictionary).duplicate()   # S4
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today
 	var press_have := {}
+	var rest := _resting(town, houses)                          # O8, O9: house -> families of it that rest today
+	var direct_want := {}                                    # O8, O9: at the makers' doors nobody rests, but no more than is wanted goes to the stalls
+	for g in town.get("rest", {}):
+		direct_want[g] = int(town.rest[g][2])
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
 	var passes := []                                         # F2: a house is worked once for its trade, and once more for a second catch (the leudo crews' tuna)
 	for h0 in houses:
@@ -550,6 +622,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				out.why.append({"good": str(T.good), "reason": "no_terrace", "n": fishers, "at": h.at, "id": h.id,
 					"words": "%d %s famil%s idle: %s" % [fishers, job, "y" if fishers == 1 else "ies", str(T.idle) if lack(fn, h.near).is_empty() else lack_words(fn, h.near)]})
 			continue
+		var rods := 0                                            # N1: families of this house that fish from the shore today
 		if T.has("boats_per_family") and town.has("hulls"):      # S3: each fishing family needs a gozzo of the town's (town.hulls = {kind: boats left for fishing}); no key = boats are free
 			var hk := str(T.get("boat", "gozzo"))
 			var can_sail := mini(fishers, maxi(0, int(hulls_left.get(hk, 0)) / maxi(1, int(T.boats_per_family))))
@@ -557,23 +630,37 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if not fleet.is_empty():                              # F2: only the house's gozzos are the town's; a leudo is the house's own and its crew always sails
 				took = mini(int(fleet.gozzo_crews), maxi(0, int(hulls_left.get(hk, 0))))
 				can_sail = int(fleet.leudo_sail) * int(cfg.trades[fn].fleet.crew.get("tartana", 2)) + took
-			out.goods[T.good].makers += fishers - can_sail
-			if can_sail < fishers:
+			rods = fishers - can_sail if has_rod(fn) else 0              # N1: who has no boat fishes from the shore
+			out.goods[T.good].makers += fishers - can_sail - rods
+			if can_sail < fishers and rods == 0:
 				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_sail
 				out.why.append({"good": str(T.good), "reason": "no_hull", "n": fishers - can_sail, "at": h.at, "id": h.id,
 					"words": "%d fisher famil%s idle: no boat (every %s of the town is in use; order one at a boatyard)" % [fishers - can_sail, "y" if fishers - can_sail == 1 else "ies", hk]})
+			if rods > 0:                                          # N1: they work, only less
+				out.why.append({"good": str(T.good), "reason": "no_hull", "n": rods, "at": h.at, "id": h.id, "soft": true,
+					"words": str(T.rod.words[0 if rods == 1 else 1]) % [rods, int(T.rod.feeds)]})
 			hulls_left[hk] = int(hulls_left.get(hk, 0)) - took
 			out["hulls_used"] = int(out.get("hulls_used", 0)) + took
 			fishers = can_sail
-			if fishers == 0:
+			if fishers == 0 and rods == 0:
 				continue
-		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a building in its town (the olive press); each building serves press.each families
+		var rest_n := 0 if direct else mini(int(rest.get(h.id, 0)), fishers)   # O8, O9: they rest: no press, nothing used up, made only for their own table
+		if rest_n > 0 and (T.has("press") and bool(cfg.get("press_on", true)) and PressYard.count(houses, str(T.press.kind), int(h.get("town", -1))) == 0
+				or T.has("uses") and Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) < int(T.uses.each)):
+			rest_n = 0                                           # (no press, or nothing to work with: that is why they stand idle, not that there is enough)
+		var held: Array = town.get("rest", {}).get(str(T.good), [0, 0, 0, 0])
+		var rest_pots := 0
+		if rest_n > 0 and T.has("also") and Limits.room(town.get("limits", {}), str(T.also.good), int(town.get("stock", {}).get(T.also.good, 0)), int(out.made.get(T.also.good, 0))) > 0:
+			rest_pots = rest_n                                   # the potters: enough pottery, but the town still wants their roof tiles
+			rest_n = 0
+			out.why.append(_rests("tiles", str(T.good), rest_pots, fishers, held, h))
+		elif rest_n > 0:
+			out.why.append(_rests("rest" if rest_n < fishers else "all", str(T.good), rest_n, fishers, held, h))
+		fishers -= rest_n
+		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a press in its town (O2: a house whose family presses); each press serves press.each families
 			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
 			if not press_room.has(pk):
-				var np := 0
-				for sv in services:
-					if str(sv.kind) == str(T.press.kind) and int(sv.get("town", -1)) == int(h.get("town", -1)) and not sv.has("site"):
-						np += 1
+				var np := PressYard.count(houses, str(T.press.kind), int(h.get("town", -1)))   # O2: the press is a house
 				press_room[pk] = np * int(T.press.each)
 				press_have[pk] = np
 			var can_press := mini(fishers, int(press_room[pk]))
@@ -585,7 +672,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 						else "%d %s famil%s idle: the town's %s is full (one serves %d families)" % [fishers - can_press, job, "y" if fishers - can_press == 1 else "ies", str(T.press.name), int(T.press.each)]})
 			press_room[pk] = int(press_room[pk]) - can_press
 			fishers = can_press
-			if fishers == 0:
+			if fishers + rest_n == 0:
 				continue
 		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
 			var want := int(T.uses.each)
@@ -603,7 +690,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if can_work > 0:                                    # P3: who uses what
 				out.users.append({"good": str(T.uses.good), "stored": true, "job": job, "id": h.id, "at": h.at, "n": can_work, "used": can_work * want})
 			fishers = can_work
-			if fishers == 0:
+			if fishers + rest_n == 0:
 				continue
 			if T.has("also"):                                   # M3: a by-product into the town's stock (the potter's roof tiles)
 				var ag := str(T.also.good)
@@ -621,12 +708,13 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		var G: Dictionary = out.goods[T.good]
 		var need_of := str(cfg.goods[T.good].need)
 		var perk_more := int(town.get("yields", {}).get(fn, 0))
-		if each < int(T.feeds) + perk_more and not hp.has("T"):   # P1: working, but making less than it could
+		if each < int(T.feeds) + perk_more and not hp.has("T") and fishers > 0:   # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
-			var less := "no slipway or dock, the boat is beached" if beached else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
-			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
+			var poor := Fertility.harvest(str(T.get("near", "")), near_of) < 1.0      # O13
+			var less := "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
+			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "poor_ground" if poor else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
-		if T.has("boats_per_family"):
+		if T.has("boats_per_family") and fishers > 0:
 			out.boats[h.id] = fishers * int(T.boats_per_family)
 			if not fleet.is_empty():                              # F2: the house's boats by kind; idle families' gozzos stay ashore
 				var kinds: Dictionary = (fleet.boats as Dictionary).duplicate()
@@ -640,6 +728,14 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		# share is caught and eaten besides. Without it (or with the flag --noquietown) the family's share
 		# comes out of `each`, as before.
 		var left_over := int(hp.total) if hp.has("total") else fishers * each   # F2: a second catch comes as a whole (5 tuna a leudo), not so much a family
+		if rest_n + rest_pots > 0:                            # O8, O9: who rests makes one, for its own table
+			rest_pots = mini(rest_pots, fishers)
+			left_over = (fishers - rest_pots) * each + rest_n + rest_pots
+			fishers += rest_n
+		if rods > 0:                                             # N1: and those with a rod: rod.feeds each, their own meal besides
+			fishers += rods
+			left_over += rods * int(T.rod.feeds)
+			(out.get_or_add("rods", {}) as Dictionary)[h.id] = {"n": rods, "fish": rods * int(T.rod.feeds)}
 		var quiet := 1 if bool(T.get("own_quiet", false)) and not quiet_own_off and left_over > 0 else 0
 		G.makers += fishers
 		G.caught += left_over + fishers * quiet
@@ -653,11 +749,6 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f + f0]):
 				out.supplied[need_of]["%s/%d" % [h.id, f + f0]] = str(T.own)
 		var spare := left_over - fishers * (1 - quiet)
-		if int(aside_left.get(T.good, 0)) > 0 and spare > 0:   # S4: a works takes a share of the catch before it goes to the stalls (town.set_aside = {good: wanted today}): one share from each family
-			var give := mini(mini(int(aside_left[T.good]), fishers), spare)
-			spare -= give
-			aside_left[T.good] = int(aside_left[T.good]) - give
-			G["set_aside"] = int(G.get("set_aside", 0)) + give
 		if direct and spare > 0:                             # A2: the neighbours in reach of this door take theirs first
 			var dmap := hh.effort_map(["door"], [{"kind": "door", "at": h.at, "y": float(h.get("y", 0.0))}])
 			var dreach := float(Households.cfg.needs[need_of].reach)
@@ -692,6 +783,14 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				doors.append({"door": h.id, "at": h.at, "good": str(T.good), "stock": put, "sold": 0, "staffed": true, "eff": deff,
 					"from": str(cfg.direct.get("from", "a %s's door")) % job})
 				spare -= put
+		if direct and direct_want.has(T.good) and spare > 0:     # O8, O9
+			var asked := mini(spare, int(direct_want[T.good]))
+			direct_want[T.good] = int(direct_want[T.good]) - asked
+			if asked < spare:
+				G.caught -= spare - asked
+				out.makers[-1].made -= spare - asked
+				spare = asked
+				out.why.append(_rests("door", str(T.good), fishers, fishers, held, h))
 		var to := -1
 		var td := float(T.carry_reach)
 		for k in stalls.size():
@@ -721,8 +820,15 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stores[store].stock[T.good] = int(stores[store].stock.get(T.good, 0)) + spare
 			stores[store].carriers += 1
 			G.carried += spare
-			if spare > 0:                                       # live goods L1: each trip, for the map's arrows
+			if spare > 0 or (live and rest_n > 0):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "store": int(stores[store].service)})
+		elif to < 0 and live and Keeping.rests(str(T.good)):      # O8, O9: it keeps, and nobody could fetch it: then it is not made
+			G.caught -= spare
+			out.makers[-1].made -= spare
+			if spare > 0:
+				var one := fishers == 1
+				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "words": str(cfg.keeping.rest.words.nowhere) % [fishers, job, "y" if one else "ies", "s" if one else "",
+					str(cfg.goods[T.good].get("name", T.good)), "itself" if one else "themselves", str(cfg.goods[T.good].get("place", "%s stall" % str(T.good)))]})
 		elif to < 0:
 			G.no_stall += spare
 			if spare > 0:
@@ -732,7 +838,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[to].stock += spare
 			stalls[to].carriers += 1
 			G.carried += spare
-			if spare > 0:
+			if spare > 0 or (live and rest_n > 0):
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "stall": int(stalls[to].service)})
 	# 2b. each store passes what it holds to the stalls it supplies, shared evenly (A2)
 	for st in stores:
@@ -831,18 +937,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[to]["brought"] = int(stalls[to].get("brought", 0)) + n
 	# 2c'. issue 19: what was left on earlier days and has not spoiled goes back on its stall (Keeping)
 	for good in town.get("kept_in", {}):
-		if not out.goods.has(good):
-			continue
-		var n := int(town.kept_in[good])
-		var to := -1
-		for k in stalls.size():
-			if stalls[k].good == good and (to < 0 or (stalls[k].staffed and not stalls[to].staffed)):
-				to = k
-		out.goods[good]["kept_in"] = n
-		if to < 0:
-			out.goods[good].no_stall += n
-		else:
-			stalls[to].stock += n
+		if out.goods.has(good):
+			_put_out(stalls, str(good), int(town.kept_in[good]), out.goods[good])
 	# 2d. S4: a good that keeps (goods.kept: salted fish) is sold straight from the town's stock:
 	# its stall_share of it is on its stall each day, and what is not sold stays in the stock
 	for good in cfg.goods:
@@ -908,6 +1004,9 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if st.has("door"):
 				out.goods[st.good]["door"] = int(out.goods[st.good].get("door", 0)) + 1
 	for d in doors:                                            # A2: what a door did not sell is left, as on a stall
+		if town.get("live", {}).has(d.good) and Keeping.rests(str(d.good)):   # O8, O9: (what keeps is made as it is asked for)
+			out.goods[d.good].caught -= int(d.stock) - int(d.sold)
+			d.stock = int(d.sold)
 		out.goods[d.good].left += int(d.stock) - int(d.sold)
 		d.erase("eff")
 	out["doors"] = doors
@@ -948,7 +1047,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			var units := int(ceil(float(int(st.from_stock) - back) / per))
 			out.used[st.good] = int(out.used.get(st.good, 0)) + units
 			out.goods[st.good]["kept_back"] = int(out.goods[st.good].get("kept_back", 0)) + int(st.from_stock) / per - units
-		out.goods[st.good].left += st.stock - st.sold - back
+		if not bool(cfg.goods[st.good].get("kept", false)):   # (O9: crates of salted fish that lay there already are in the live count, not left over)
+			out.goods[st.good].left += st.stock - st.sold - back
 		var sname := str(cfg.goods[st.good].get("place", "%s stall" % st.good))
 		if not st.staffed:
 			out.why.append({"good": str(st.good), "reason": "no_workers", "n": int(st.stock), "at": services[st.service].at, "id": "service %d" % int(st.service),

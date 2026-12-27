@@ -13,8 +13,7 @@
  },
  "larder": 2,
  "keeps": {
-  "about": "T4: with the new time a sunrise is a week, so goods that kept for days keep this many sunrises instead (Claude's pick: lemons 2, not 7). Salted fish and wood never spoil, as before.",
-  "lemons": 2
+  "about": "T4: a good that keeps another number of sunrises with the new time than its days in trades.json (goods.<good>.keeps_days) goes here: \"good\": sunrises. None since O8 (Adam, 28 Dec 2026: lemons do not spoil; they were 2 here)."
  },
  "calendar": {
   "about": "T4: the top bar shows the month half (early or late), not a date: per_month sunrises a month, half of them early. The game starts in start_month (1 = January; Claude's pick: April). No seasons yet; NewTime.month() is where they could read it later.",

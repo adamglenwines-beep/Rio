@@ -738,6 +738,14 @@ static func _function(field, h: Dictionary, T: Dictionary, body: VBoxContainer) 
 		var lb := label(row, str(ln.label), "quiet", col("quiet"), true)
 		lb.custom_minimum_size.x = 110
 		lb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		if ln.has("good"):                                      # O8, O9: the good itself, as a picture
+			var gi := TextureRect.new()
+			gi.texture = GameUI.icon(Track.icon_of(str(ln.good)))
+			gi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			gi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			gi.custom_minimum_size = Vector2(26, 26)
+			gi.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			row.add_child(gi)
 		wrapl(label(row, str(ln.words)))
 		walk_label(row, ln.get("walk", {}))
 	label(body, str(W("change_head")), "text", col("text"), true)
