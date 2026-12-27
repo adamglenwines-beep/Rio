@@ -1,0 +1,172 @@
+class_name WhoCarries
+extends RefCounted
+## O11 step 1 (28 Dec 2026): the ONE place that decides who carries: for every way of every good. Rules only, no drawing. Nobody else writes T.busy (tests/who_carries_test.gd reads the scripts and
+## fails on it). Numbers: data/real_carry.json carriers and loads.
+##
+## The carriers of a way are GROUPS: [{"ids": [names], "kind": person / child / mule / cart, "room": how much of this good one of them takes, "may"}]. Everybody in a group is alike, so the first who is
+## free goes. The order of the groups counts where two would leave equally full.
+## A carrier's name: "p1:<house>", "c2:<house>" the family; "m1:<house>" a mule given to it; "porter:3", "mule:town:0", "cart:0" the town's; "mule:store:12:0" a mule given to a store house;
+## "s1:<house>" the family that keeps a stall.
+##
+## The rule (RC2; Adam): of the free carriers the one who would leave fullest goes; equally full, the bigger load. Part full only when nothing more is coming and nobody lighter on this way could take it full.
+
+const ALLOW := "allow"
+
+
+## O12 will ask here what the player has chosen for this way ("from>to"), this good and this kind of carrier: allow, prefer or forbid. Nothing is chosen yet: everybody may.
+static func may(_T: Dictionary, _good: String, _way: String, _kind: String) -> String:
+	return ALLOW
+
+
+# ---------------------------------------------------------------- who there is
+
+static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: String, way: String) -> void:
+	if not ids.is_empty():
+		out.append({"ids": ids, "kind": kind, "room": LiveFish.load_of(kind, good), "may": may(T, good, way, kind)})
+
+
+static func _many(name: String, n: int) -> Array:
+	return range(n).map(func(i): return name % i)
+
+
+## The people and mules of the town that belong to no building.
+static func _town(out: Array, T: Dictionary, good: String, way: String) -> void:
+	var C: Dictionary = T.plan.get("carriers", {})
+	_add(out, T, _many("porter:%d", int(C.get("porter", 0))), "person", good, way)
+	_add(out, T, _many("mule:town:%d", int(C.get("mule", 0))), "mule", good, way)   # K3: the town's mules that are locked to nothing roam to this job as to any other
+
+
+## Who carries away what a boat (or a house) has landed: the mules given to the house, else the fisher and a child. L: a landing of the plan.
+static func of_landing(T: Dictionary, L: Dictionary) -> Array:
+	var out := []
+	var house := str(L.house)
+	var good := str(L.get("good", "fish"))
+	var way := "land:%s>%s" % [house, str(L.get("to", ""))]
+	var crew := str(L.get("crew", ""))
+	if crew == "rod":                                          # N1: he brings it himself
+		_add(out, T, ["p1:" + house], "person", good, way)
+		return out
+	_add(out, T, range(int(L.get("mules", 0))).map(func(i): return "m%d:%s" % [i + 1, house]), "mule", good, way)
+	if crew == "porters":                                      # K3: a boat route's load: nobody's own, so the town's porters take it
+		_add(out, T, _many("porter:%d", int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0))), "person", good, way)
+	if out.is_empty():
+		var kinds: Array = RealCarry.cfg.carriers.boat_leg
+		for i in kinds.size():
+			_add(out, T, ["%s%d:%s" % ["c" if str(kinds[i]) == "child" else "p", i + 1, house]], str(kinds[i]), good, way)
+	return out
+
+
+## Who takes goods from a store house to a stall: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
+static func of_link(T: Dictionary, li: Dictionary) -> Array:
+	var out := []
+	var good := str((li.get("goods", ["fish"]) as Array)[0])
+	var way := "%s>%s" % [str(li.from), str(li.to)]
+	_add(out, T, _many("mule:%s:%%d" % str(li.from), int(li.get("mules", 0))), "mule", good, way)
+	if out.is_empty():
+		_town(out, T, good, way)
+	if bool(li.get("cart", false)):
+		_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way)
+	return out
+
+
+## O7: who may carry fish off to a salting house, or salted fish from it: the town's porters and mules, and those of the place: the mules of the store house, the family that keeps the stall, the
+## crew of the boat.
+static func of_leftovers(T: Dictionary, place: String) -> Array:
+	var out := []
+	var way := place + ">"
+	_town(out, T, "fish", way)
+	for li in T.plan.get("links", []):
+		if str(li.from) == place:
+			_add(out, T, _many("mule:%s:%%d" % place, int(li.get("mules", 0))), "mule", "fish", way)
+			break
+	var seller := str(T.plan.get("salting", {}).get("sellers", {}).get(place, ""))
+	if seller != "":
+		var kinds: Array = Salting.rule().takes_live.stall_family
+		for i in kinds.size():
+			_add(out, T, ["s%d:%s" % [i + 1, seller]], str(kinds[i]), "fish", way)
+	if place.begins_with("land:"):
+		for L in T.plan.get("landings", []):
+			if "land:" + str(L.house) == place and str(L.get("crew", "")) != "porters":
+				out.append_array(of_landing(T, L))
+	return out
+
+
+# ---------------------------------------------------------------- who goes
+
+static func is_free(T: Dictionary, id: String, t: float) -> bool:
+	return float(T.busy.get(id, 0.0)) <= t
+
+
+static func first_free(T: Dictionary, group: Dictionary, t: float) -> String:
+	var busy: Dictionary = T.busy
+	for id in group.ids:
+		if float(busy.get(id, 0.0)) <= t:
+			return id
+	return ""
+
+
+static func any_free(T: Dictionary, groups: Array, t: float) -> bool:
+	for g in groups:
+		if first_free(T, g, t) != "":
+			return true
+	return false
+
+
+## From last_call_h hours before dusk anybody may leave part full, so that nothing waits past dusk.
+static func last_call(t: float) -> bool:
+	return fposmod(t, 24.0) >= float(Coin.cfg.day.dusk_hour) - float(RealCarry.cfg.carriers.last_call_h)
+
+
+## The one to send now: {"id", "kind", "room"}, or {} to wait. n: how much waits there; coming: more is on its way to that place.
+static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float) -> Dictionary:
+	var least := 1 << 30                                       # the least that anybody here takes in one go, whether free or not
+	for g in groups:
+		if int(g.room) > 0:
+			least = mini(least, int(g.room))
+	var last := last_call(t)
+	var best := {}
+	var best_id := ""
+	var fill := 0.0
+	for g in groups:
+		var room: int = g.room
+		if room <= 0:
+			continue
+		var take := mini(room, n)
+		if take < room and not last and (coming or (least < room and least <= n)):   # part full: only when nothing more is coming, and nobody lighter could take it full
+			continue
+		var f := float(take) / float(room)
+		if best_id != "" and not (f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > int(best.room))):
+			continue
+		var id := first_free(T, g, t)
+		if id != "":
+			best = g
+			best_id = id
+			fill = f
+	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room}
+
+
+# ---------------------------------------------------------------- who is out
+
+## He sets off and is back at `until`.
+static func goes(T: Dictionary, id: String, until: float) -> void:
+	T.busy[id] = until
+
+
+## A new day: the hours begin again, whoever is out stays out.
+static func new_day(T: Dictionary) -> void:
+	for k in T.busy.keys():
+		T.busy[k] = float(T.busy[k]) - 24.0
+
+
+## A placed thing is taken away: the mules of a store house get its new number. no: old name of a place -> new name, "" = gone.
+static func renumber(T: Dictionary, no: Callable) -> void:
+	var busy := {}
+	for k in T.busy:
+		var p := str(k).split(":")                              # ("mule:store:12:0": the mules of a store house)
+		if p.size() == 4 and p[0] == "mule" and p[1] == "store":
+			var kn: String = no.call("store:" + p[2])
+			if kn != "":
+				busy["mule:%s:%s" % [kn, p[3]]] = T.busy[k]
+		else:
+			busy[k] = T.busy[k]
+	T.busy = busy
