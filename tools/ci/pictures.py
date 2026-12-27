@@ -22,7 +22,7 @@ THE REPO AND ITS RUNS CAN BE SEEN BY ANYONE. Never send photos of other people, 
 """
 import argparse, fcntl, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
 REPO = os.environ.get('PICTURES_REPO', 'adamglenwines-beep/rio')
-BRANCH = 'pictures/run'
+BRANCH = 'pictures/run2'
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(tempfile.gettempdir(), 'borgo-pictures')
 MOST_FILE, MOST_ALL = 8 << 20, 48 << 20
@@ -58,6 +58,16 @@ def runs():
         return json.load(open(f))
 
 
+def private(files):
+    """26 Dec 2026: Adam's own saved town went out by accident. The repo is public: his saves, by name or by content, and his marked-up photos never leave this machine"""
+    import hashlib
+    known = {l.split()[0] for l in open(os.path.join(HERE, 'never_send.txt'))} if os.path.exists(os.path.join(HERE, 'never_send.txt')) else set()
+    for p in files:
+        n = os.path.basename(p).lower()
+        if (n.endswith('.save') and 'adam' in n) or any(w in p for w in ('/adamsave/', '/photos26/', 'Rio-reference')) or (os.path.isfile(p) and hashlib.sha256(open(p, 'rb').read()).hexdigest() in known):
+            give_up('NOT SENT: %s is private to Adam and the repo is public. Run it on this machine (HERE=1), or take it out of the words, the scripts and the save folder of this run' % p)
+
+
 def wanted(cmd, scratch, take, data):
     """files from outside the checkout that the run needs: named in the command, or in a script that is sent"""
     out, todo = {}, [os.path.abspath(p) for p in take]
@@ -87,6 +97,7 @@ def wanted(cmd, scratch, take, data):
         d = os.path.join(data, 'godot/app_userdata/Borgo Godot Test/saves')
         for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if n.endswith('.save') and re.search(r'\b%s\b' % re.escape(n[:-5]), text): out[os.path.join(d, n)] = os.path.getsize(os.path.join(d, n))
+    private(out)
     if sum(out.values()) > MOST_ALL: give_up('too much to send: %d MB' % (sum(out.values()) >> 20))
     return sorted(out), sorted(folders)
 
