@@ -415,6 +415,9 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - Claude's picks, in data: two families work one; about 20 salt a day in summer, 10 in spring and autumn, none in winter; the pools look dry, wet or white by the season; small white heaps, wooden rakes, a hut. The salt is carried live to the store house and goes by boat to other towns, or is sold to the trading ship. Not timed on his card: keep the pools cheap to draw.
   - **Imported salt costs 3 coins instead of 1**, from the version in which the pans come. With 1 salt for 2 fish a salted fish would then cost 1.5 coins in bought salt and sell for 1, so salted fish sells for 2 (Claude's pick): bought salt leaves a little, salt of one's own leaves much more.
   - One version, up to three tries for its look.
+- [ ] **O13 · go · A test town of several hundred families** (Adam, 28 Dec, in the run's chat: "Yeah, probably add step 3 on the list"; he could get to 1,000 families and will share the game with people whose computers are weaker or stronger than his). After O11, or on the newest version if O11 is held back.
+  - A made-up town, never his own, at about 250, 500 and 1,000 families. Measure at 1x and 10x: frozen seconds for each minute played, what an ordinary frame costs by piece (rules, carrying, people, houses, drawing), memory, loading and saving. Say what breaks first and at what size.
+  - Measuring only: mend nothing here, change nothing he sees. A short report in `docs/reports/`, in plain words, the cloud's times called the cloud's. It is what he decides on C++ with (carrying only, or more).
 - **Not yet, build nothing. To be talked over with him:**
   - **Better food for richer houses** ("a level 4 house or a level 3 house, for example, might want shellfish, but a level 1 house [...] might just want fish"). Level 4 asks for a delicacy already (shellfish or salted fish).
   - The furniture maker (a house function; furniture bought about once a month).
