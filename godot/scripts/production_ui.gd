@@ -27,6 +27,7 @@ var _turn := {}                     # which of a line's places the next click go
 var sort := "level"                 # the goods list: "level" (by housing level, then A to Z) or "az"
 var sort_box: HBoxContainer
 var title_l: Label
+var spoil_row: HBoxContainer            # O5
 var cards: HBoxContainer            # "Short by" and "To fix it", for goods families ask for
 var short_big: Label
 var short_sub: Label
@@ -125,6 +126,10 @@ func build() -> void:
 	chart.custom_minimum_size = Vector2(0, float(S.chart_height))
 	chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(chart)
+	spoil_row = HBoxContainer.new()                        # O5: what spoiled last night, in the colour of its bars
+	spoil_row.name = "Spoiled"
+	spoil_row.add_theme_constant_override("separation", 8)
+	right.add_child(spoil_row)
 	cards = HBoxContainer.new()
 	cards.name = "Cards"
 	cards.add_theme_constant_override("separation", 10)
@@ -565,6 +570,45 @@ func fix_words(ids: Array, short: int, lost: int) -> Array:
 	return [str(W.fix_add) % [add, job, "y" if add == 1 else "ies"], str(W.fix_add_sub) % per]
 
 
+## O5 (28 Dec 2026): is the good shown a food that spoils (all food too)? Then the graph has its bars, and a line under it says how many last night.
+func _spoils() -> bool:
+	return good == "food" or (Records.is_food(good) and not Records.is_stored(good) and Keeping.keeps(good) >= 0)
+
+
+## O5: the line under the graph ("Spoiled last night: 9 fish"). Returns the days' numbers for the bars ([] = this good has none).
+func _fill_spoiled(ids: Array, lost: Array, days: int) -> Array:
+	if not _spoils() or lost.is_empty():
+		return []
+	var C: Dictionary = GameUI.cfg.production
+	var W: Dictionary = C.words
+	spoil_row.visible = true
+	var last := int(lost[-1])
+	var what := str(W.crate if last == 1 else W.crates) if good == "food" else (str(C.one.get(good, good)) if last == 1 else Records.name_of(good))
+	var mark := ColorRect.new()
+	mark.color = Color(str(C.spoiled))
+	mark.custom_minimum_size = Vector2(12, 12)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	spoil_row.add_child(mark)
+	var big := GameUI.style_label(Label.new(), "heading")
+	big.name = "SpoiledLastNight"
+	big.text = str(W.spoiled_night) % [last, what]
+	if last > 0:
+		big.add_theme_color_override("font_color", Color(str(C.spoiled)))
+	spoil_row.add_child(big)
+	if lost.size() > 1:
+		var sum := 0
+		for v in lost:
+			sum += int(v)
+		var more := GameUI.style_label(Label.new(), "quiet")
+		more.text = "·  " + str(W.spoiled_span) % [sum, lost.size()]
+		spoil_row.add_child(more)
+	return lost
+
+
+func _spoil_bars(values: Array) -> Array:
+	return [] if values.is_empty() else [{"name": str(GameUI.cfg.production.words.spoiled), "colour": Color(str(GameUI.cfg.production.spoiled)), "values": values, "bars": true}]
+
+
 ## Bring the screen up to date (called twice a second while it is open; it only rebuilds
 ## when the day, the town or a choice has changed).
 func refresh() -> void:
@@ -572,7 +616,7 @@ func refresh() -> void:
 		return
 	var ids := towns()
 	var keys := Records.keys(ids)
-	if RealCarry.on and keys.any(func(k): return Records.is_food(str(k))):
+	if RealCarry.on and not keys.has("food") and keys.any(func(k): return Records.is_food(str(k))):
 		keys.push_front("food")                                # RC5: the generic food picture: every food added together
 	if good == "" or not keys.has(good):
 		good = "fish" if keys.has("fish") else (str(keys[0]) if not keys.is_empty() else "")
@@ -652,6 +696,8 @@ func refresh() -> void:
 		if GameUI.icon(key) != null:
 			GameUI.set_icon(b, key, int(GameUI.cfg.icons.bar))
 	_clear(legend)
+	_clear(spoil_row)
+	spoil_row.visible = false
 	if good == "":
 		_clear(who_box)
 		_clear(limits_row)
@@ -701,8 +747,9 @@ func refresh() -> void:
 			from = i
 	var need_view := from >= 0 and good != "coin"
 	cards.visible = need_view
-	second.visible = not need_view or stored
+	second.visible = stored or not (need_view or _spoils())   # (O5: what spoils is in the big graph)
 	second_head.visible = second.visible
+	var spoil := _fill_spoiled(ids, lost, days)
 	if need_view:
 		var sup := []
 		var eaten: Array = Records.series(ids, good, "eaten", days).values
@@ -717,7 +764,9 @@ func refresh() -> void:
 		legend.add_child(_swatch(supply_c, str(PW.supply)))
 		legend.add_child(_swatch(demand_c, str(PW.demand)))
 		legend.add_child(_swatch(short_c, str(PW.shortage)))
-		chart.show_data([{"name": str(PW.supply), "colour": supply_c, "values": sup.slice(from)}, {"name": str(PW.demand), "colour": demand_c, "values": want.slice(from), "dash": true}], first_day, "families")
+		if not spoil.is_empty():
+			legend.add_child(_swatch(Color(str(C.spoiled)), str(PW.spoiled)))
+		chart.show_data([{"name": str(PW.supply), "colour": supply_c, "values": sup.slice(from)}, {"name": str(PW.demand), "colour": demand_c, "values": want.slice(from), "dash": true}] + _spoil_bars(spoil.slice(from)), first_day, "families")
 		var marks := []
 		for c in _causes:
 			marks.append({"i": clampi(int(c.day) - first_day, 0, want.size() - from - 1), "n": int(c.n)})
@@ -736,7 +785,9 @@ func refresh() -> void:
 	else:
 		legend.add_child(_swatch(made_c, up_words))
 		legend.add_child(_swatch(used_c, down_words))
-		chart.show_data([{"name": up_words, "colour": made_c, "values": up}, {"name": down_words, "colour": used_c, "values": down}], int(made.first), unit)
+		if not spoil.is_empty():
+			legend.add_child(_swatch(Color(str(C.spoiled)), str(PW.spoiled)))
+		chart.show_data([{"name": up_words, "colour": made_c, "values": up}, {"name": down_words, "colour": used_c, "values": down}] + _spoil_bars(spoil), int(made.first), unit)
 	var n := up.size()
 	if n == 0:
 		head.text = "%s in %s: nothing recorded yet." % [_title(good), whose]
@@ -751,7 +802,7 @@ func refresh() -> void:
 		avg_down += float(down[i]) / n
 	var verdict := "About even"
 	if avg_up > avg_down * 1.08 + 0.3:
-		verdict = "More comes in than is used: the stock grows" if stored else ("More is made than is used: the rest is lost each day" if Keeping.keeps(good) == 1 else "More is made than is used: the rest is kept until it spoils (%s)" % Keeping.words(good))
+		verdict = "More comes in than is used: the stock grows" if stored else ("More is made than is used: the rest spoils" if Keeping.keeps(good) == 1 else "More is made than is used: the rest is kept until it spoils (%s)" % Keeping.words(good))
 		if good == "food":
 			verdict = "More is made than is used: what keeps is kept until it spoils"
 	elif avg_down > avg_up * 1.08 + 0.3:
@@ -768,7 +819,9 @@ func refresh() -> void:
 			if short > 0:
 				line = "Short: %d famil%s got no %s today. " % [short, "y" if short == 1 else "ies", str(tally.words)] + line
 			head.text = line + "\n" + head.text
-	if stored:
+	if not second.visible:
+		second_head.text = ""
+	elif stored:
 		second_head.text = "In stock (%s)" % unit
 		second.show_data([{"name": "In stock", "colour": GameUI.col("quiet"), "values": stock}], int(made.first), unit)
 	else:

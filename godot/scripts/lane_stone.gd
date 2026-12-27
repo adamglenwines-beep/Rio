@@ -77,8 +77,6 @@ func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, groun
 		var e: Array = stairs[n]
 		if e.size() == 6:
 			sw.step(e[0], e[1], e[2], e[3], half, e[4], e[5], tint, St, n, StepsBank.ragged())
-		elif e.size() == 7:                                      # O1: the steps up to its wall from a pier's foot, so wide to each side
-			sw.step(e[0], e[1], e[2], e[3], e[6], e[4], e[5], tint, St, n)
 		elif e.size() == 4:                                      # R1: a cross-rib of a ramp
 			RampStone.rib(sw, e, half - 0.03, tint, n)
 		else:
