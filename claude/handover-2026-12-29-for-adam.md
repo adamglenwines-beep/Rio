@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.482).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.483).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -22,6 +22,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.480, fertility by island (O13):** open the terrace tool and choose vines, or press Fertility there and look at all four islands.
 - **v1.481, roads at quays, piece B (O1, second try):** draw a road straight on to a quay from higher ground: one flight, in the road's own line.
 - **v1.482, the first two steps of O11:** nothing to look at but the carriers going to the salting house from 15:00; the game has less to work out.
+- **v1.483, salt pans (O14):** found a town on Palmaria, open the terrace tool, choose Salt pans and click near the sea; then two or three more beside it. They are white in summer and full of water in winter.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -74,6 +75,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O13, the test game** now makes its oil on Giannutri and ships it home. Days 1 to 71 of it are the same as before.
 - **O1 (B), a crowded quay keeps its own flight:** where another lane meets the road just before the quay, or the road is under 12 m and too short to come down in. Numbers: `quay_moved` and `quay_room` in `godot/data/meets.json`.
 - **O11 goes out in two parts, not one:** the steps that only make it faster are out now, because they change nothing you see. All the goods themselves still come at once.
+- **O14, a pan costs 60 coin and 20 stone,** half the coin comes back when you delete it. At least 450 of the 600 square metres must fit. Its workers live within 70 m.
+- **O14, your own salt sells to the trading ship for 1 coin.** So it pays better to salt fish with it.
+- **O14, the ground is not dug:** the pools stand on it, with low walls that take up the slope.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -97,9 +101,48 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
 - **O11** is at step 3 of 9.
+- **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
+
+## 6. Usage
+One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over the limit of 250,000.
+
+| Version | Job | Model, effort | Working / waiting (min) | Units | Tries | Longest conversation |
+|---|---|---|---|---|---|---|
+| v1.465 | N12 music | Sonnet 5.6, medium | 4 / 31 | 0.6 | 2 | 152,000 |
+| v1.466 | O17, O10 function menu, arrows | Opus 5.6, medium | 6 / 35 | 0.8 | 1 | 228,000 |
+| v1.467 | N2 foam | Opus 5.6, high | 10 / 49 | 1.0 | 3 | **295,000** |
+| v1.468 | N11 boat ramp | Opus 5.6, medium | 11 / 63 | 2.2 | 3 | **365,000** |
+| v1.469 | N35 boats come ashore | Opus 5.6, high | 17 / 74 | 2.1 | 1 | **365,000** |
+| v1.470 | O4 fewer freezes | Opus 5.6, high | 17 / 146 | 3.3 | 1 | **365,000** |
+| v1.471 | O3 rope man's clothes | Opus 5.6, medium | 16 / 90 | 2.2 | 1 | **364,000** |
+| v1.472 | N41 night sky | Opus 5.6, medium | 9 / 108 | 2.0 | 3 | **258,000** |
+| v1.473 | O2 olive press | Opus 5.6, medium | 12 / 67 | 1.9 | 3 | **365,000** |
+| v1.474 | O5 spoiled food on the graph | Opus 5.6, medium | 8 / 54 | 1.6 | 1 | **278,000** |
+| v1.475 | N25 stone base | Sonnet 5.6, medium | 2 / 33 | 0.4 | 1 | 130,000 |
+| v1.476 | N1 rod | Opus 5.6, medium | 18 / 153 | 3.2 | 2 | **366,000** |
+| v1.477 | O8, O9 what keeps | Opus 5.6, medium | 13 / 64 | 1.7 | 3 | **366,000** |
+| v1.478 | O7 salting house | Opus 5.6, medium | 12 / 43 | 1.6 | 3 | **366,000** |
+| v1.479 | O1, piece A | Opus 5.6, high | 17 / 141 | 2.8 | 2 | **365,000** |
+| v1.480 | O13 fertility | Opus 5.6, high | 17 / 105 | 3.2 | 2 | **366,000** |
+| v1.481 | O1, piece B | Opus 5.6, high | 19 / 187 | 3.4 | 2 | **365,000** |
+| v1.482 | O11, the plan and steps 1, 2 | Opus 5.6, high; step 2 Sonnet 5.6, medium | 25 / 78 | 2.8 | 1 | **364,000** |
+| v1.483 | O14 salt pans | Opus 5.6, high | 21 / 47 | 2.8 | 3 | **364,000** |
+| not out yet | O12, the mock-up | Opus 5.6, medium | 10 / 70 | 1.3 | 1 | **285,000** |
+| not out yet | O16, the looks | Opus 5.6, medium | 9 / 46 | 1.3 | 3 | **321,000** |
+<!-- usage rows end -->
+
+**Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
+
+**What cost more than it should.** O1 piece B (3.4), O4 (3.3), O13 (3.2) and N1 (3.2) cost most. N1, O1 piece B, O4, N41 and O13 each lost about 1 unit to waiting: after 5 minutes a whole conversation is read again at full price. For N41 that was half of its cost.
+
+**Over 250,000 tokens: 19 of 23 helpers.** N2, N11, N35, O4, O3, N41, O2, O5, N1, O8 with O9, O7, O1 piece A, O13, O1 piece B, O11's plan, O11 step 1, O14, O12's mock-up and O16's looks. Under it: N12, O17 with O10, N25 and O11 step 2.
+- **Why:** each starts at 60,000 and then reads large code files; O11's plan and O14 were past 250,000 in their first four minutes. A helper cannot see its own size, and I did not watch it for them. None handed over to a fresh helper. At about 365,000 the app shortened the conversation by itself, in 13 of them. This main chat grew to 366,000 and was shortened twice.
+- **Running now and already over:** N26 (363,000), N5 (319,000), O11 step 3 (299,000).
+
+**Changed from now on:** helpers get a small command that tells them their size; they read parts of files, not whole ones; all waits in one answer together stay under 4½ minutes; and my publishing script refuses a version whose usage is not counted.

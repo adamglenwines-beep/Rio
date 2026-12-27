@@ -1090,6 +1090,15 @@ func _fill_strip() -> void:
 				cb.add_theme_constant_override("icon_max_width", 26)
 				cb.custom_minimum_size = Vector2(112, 0)
 				style_button(cb, field.terraces().crop == str(kind))
+			var sb := _button(strip_box, SaltTool.say("button"), wrap_tip("%s\n%s" % [SaltTool.say("tip"), Coin.price(SaltPans.KIND)]), func():      # O14
+				field.terraces().choose("salt")
+				update())
+			sb.name = "Terrace_Salt"
+			sb.icon = load(Fertility.icon("salt"))
+			sb.expand_icon = true
+			sb.add_theme_constant_override("icon_max_width", 26)
+			sb.custom_minimum_size = Vector2(124, 0)
+			style_button(sb, field.terraces().crop == "salt")
 			if field.fertility_view != null:                    # O13: where things grow, without building anything
 				var S13: Dictionary = Fertility.cfg.say
 				var fb := _button(strip_box, str(S13.button), wrap_tip(str(S13.button_tip)), field.fertility_view.toggle)
@@ -1104,8 +1113,8 @@ func _fill_strip() -> void:
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
 				_key_hint(["Esc"], "Give up", field.terraces().again)
 			else:
-				if not field.terraces().built.is_empty():
-					_key_hint(["Ctrl+Z"], "Take the last wall back", field.terraces().take_back)
+				if not (field.salts().built if field.terraces().crop == "salt" else field.terraces().built).is_empty():
+					_key_hint(["Ctrl+Z"], "Take the last one back" if field.terraces().crop == "salt" else "Take the last wall back", field.terraces().take_back)
 				_key_hint(["Esc"], "Done", func():
 					field.set_tool("select")
 					update())
