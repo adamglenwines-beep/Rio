@@ -1254,10 +1254,15 @@ func close_picker() -> void:
 	_draw_preview()
 
 
+## O17: the height the house card may take: the window, less what the house functions stand higher than a row.
+func _card_room() -> float:
+	return get_viewport().get_visible_rect().size.y - (game_ui.menu_extra() if game_ui else 0.0)
+
+
 func _refit_card() -> void:
 	if picker == null or not picker.visible or picked_house() == null:
 		return
-	HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
+	HouseCard.fit(picker_box, _card_room())
 	picker.reset_size()
 
 
@@ -1296,7 +1301,7 @@ func _fill_picker() -> void:
 		deliver_row(picker_box, h)
 	if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
 		mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
-	HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
+	HouseCard.fit(picker_box, _card_room())
 	picker.visible = true
 	picker.reset_size()
 	_refit_card.call_deferred()                             # v1.286: once the wrapped lines know their width, fit the height again
@@ -1922,7 +1927,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			for i in parts.size():
 				if parts[i] != null:
 					(parts[i] as Control).visible = well_tab == i
-		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
+		HouseCard.fit(picker_box, _card_room())
 	picker.visible = true
 
 
