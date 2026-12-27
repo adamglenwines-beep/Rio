@@ -1,6 +1,5 @@
-AT='/home/user/wt/sky'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-sky'
-LIMIT=1500
+AT='/home/user/wt/rod'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-rod'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/sky/p2-new.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/night_sky.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/sky/p2-new' '--at=wide,80,-68,-130,-8,90@3.58/18.7' '--at=sea,104,-78,-125,-8,30@3.58/22' '--at=north,80,-68,20,-8,60@3.58')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/rod-say.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/rod-say.log')
