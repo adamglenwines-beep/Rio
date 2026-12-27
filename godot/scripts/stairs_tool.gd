@@ -511,7 +511,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 			if Terraces.ground(q.x, q.y) > E - 0.06:
 				top = q
 				break
-		if is_inf(top.x):
+		if is_inf(top.x) or not [0.5, 1.0].all(func(u): return Terraces.ground(top.x - way.x * u, top.y - way.y * u) > E - 0.2):   # (level ground behind it: at the wall's end, where it runs out into the hill, there is none, and steps lay there in the field)
 			continue
 		var far := minf(e[2], top.distance_to(p))
 		if far <= near:
