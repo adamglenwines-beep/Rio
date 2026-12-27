@@ -402,7 +402,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - **Leave out for now:** the warning on an arrow when goods wait. He wants to be asked about it again once he has judged the first version (see "To talk over").
   - What is there already: the "Deliver to" button on a house that makes a live food (it steps through the choices by name, `deliver_row` in `field_screens.gd`), mules locked to one building, a store house's own stalls.
   - Building it comes after O11, for all goods at once, **together with O6 (mixed loads)**, because a round with several goods has to obey the choice made for each of them. So O6 is built here, too.
-- [ ] **O13 · go · Fertility by island** (his idea, after Manor Lords; "The fertility idea is great", "Agree with your fertility for now. Yes, happy with the table and your ideas", 2:30 am). After O11.
+- [x] v1.480 **O13 · go · Fertility by island** (his idea, after Manor Lords; "The fertility idea is great", "Agree with your fertility for now. Yes, happy with the table and your ideas", 2:30 am). After O11.
   - **All of it stands behind the terrace icon** (2:35 am), in two ways:
     1. **By itself:** he clicks a terrace crop there (olives, say), and the fertility for olives shows while that tool is in his hand. The same for lemons, vines and the salt pans.
     2. **A button of its own there, "Fertility":** a layer he turns on and off without building anything, "pretty much same as Manor Lords". It opens on one crop, with a small column of icons to go down: olives, vines, lemons, salt. One click changes the crop, a second click on the button (or Esc) puts the layer away. It stays on while he moves the view and goes to another island.
