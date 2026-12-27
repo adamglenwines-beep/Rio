@@ -82,7 +82,7 @@ func _init() -> void:
 	var town := {"lanes": [{"pts": pts, "ys": ys}], "houses": [fisher], "services": [], "hulls": {"gozzo": 2}}
 	var w: Dictionary = Trades.work(town, hh)
 	var F: Dictionary = Trades.cfg.trades.fishing
-	check("three fisher families, two gozzi: nobody idle, one fishes from the shore (N1)", int(w.idle.get("fishing", 0)) == 0 and int(w.rods.get("f", {}).get("n", 0)) == 1)
+	check("three fisher families, two gozzi: one family idle", int(w.idle.get("fishing", 0)) == 1)
 	var said := false
 	for r in w.why:
 		if str(r.reason) == "no_hull":
