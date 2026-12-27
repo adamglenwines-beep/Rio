@@ -1179,6 +1179,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.485 · Tufts of grass and flat stones beside steps
+The last known fault of KA3's first try: the earth beside steps was too bare. It follows Adam's target picture now.
+- **Tufts of grass** stand in the seam beside the treads, sometimes two or three together and then none for a while, with larger groups at the foot of the hill. It is the hill's own straw-coloured grass (oats, mixed and green grass from the hill plants); the thin blades that stood there before are gone.
+- **Flat stones**, 10 to 50 cm across, lie sunk in the earth with small chips round them, and now and then a few stones lie in a heap. They have real rock on them, and so have the loose stones now, which were smooth as eggs.
+- None on a tread, on paving, in a house's place or on a way that people walk, and none in the air: `tests/qa/bank_things.gd` looks at every one.
+- **Distance:** the small chips are drawn up to 32 m from the eye, the rest up to 60 m.
+- **Numbers:** `data/steps_bank.json` (`slabs`, `heaps`, `grass`, `stones`).
+- **Pictures:** `docs/progress/adam-feedback-2026-12-28/o1c-earth-beside-steps.jpg` (before and now) and `o1-try-1-and-2.jpg` (all of O1: try 1, v1.464, beside try 2). Both are made-up towns.
+- **Not perfect:** from his usual height one sees little of it. Beside steps with a wall, nothing changed: there is no bank of earth there.
+- **Checked:** all rule tests, the 13 stories, the scripted game (the same days and houses as v1.481), the picture check on the late save, a clean new game, the late save in real frames. Drawing a lane, building a quay, raising a piazza: as long as before, within the run-to-run noise.
+
+## v1.484 · The cart shed can be seen again
+- The cart shed (90 coin) worked but could not be seen from v1.473 to v1.483: it used the old olive press's model, and that went out when the press became a house. It has its own entry again (`CART_SHED` in `scripts/main.gd`).
+- Turned by hand away from a lane, the building now turns too, not only its footing.
+- New rule test: `tests/named_buildings_test.gd`: every building that `data/households.json` places by name has a model.
+- Picture: `docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg`.
+
 ## v1.483 · Salt pans, and imported salt costs more
 - **Salt pans** (O14): a new button behind the terrace icon, beside the crops. Click a place by the sea on **Palmaria or Giannutri**: the game finds the shape by itself, about 600 m² of low stepped pools along the shore, round rocks and whatever stands there. Its outline is under the pointer before the click: green, amber when coin or stone is short, red where there is no room (with the reason).
 - **Several side by side** go on in the same lines, with a path between them. They cost 60 coin and 20 stone each. Ctrl+Z takes the last one back.
