@@ -97,11 +97,11 @@ func _initialize() -> void:
 	Towns.active = home
 	ui.span = 1
 	ui.open("fish")
-	ok(ui.cards.visible and ui.legend.get_child_count() == 4 and ui.chart.series.size() == 3, "fish is drawn as supply and demand, with a shortage and what spoiled in the legend")
+	ok(ui.cards.visible and ui.legend.get_child_count() == 3 and ui.chart.series.size() == 2, "fish is drawn as supply and demand, with a shortage in the legend")
 	ok(float(ui.chart.series[0].values[-1]) == 26.0 and float(ui.chart.series[1].values[-1]) == 30.0 and bool(ui.chart.series[1].dash), "supply 26 (delivered), demand 30 (dashed)")
 	ok(float(ui.chart.shade.top[-1]) == 30.0 and float(ui.chart.shade.bottom[-1]) == 26.0, "the shortage band runs from 26 up to 30")
 	ok(ui.short_big.text.begins_with("4 families"), "the Short by card says 4 families: " + ui.short_big.text)
-	ok(ui.fix_big.text.begins_with("Enough is made") and ui.fix_sub.text.begins_with("4 spoiled last night"), "the fix: enough is made, 4 are lost on the way: " + ui.fix_big.text)
+	ok(ui.fix_big.text.begins_with("Enough is made") and ui.fix_sub.text.begins_with("4 a day is lost"), "the fix: enough is made, 4 are lost on the way: " + ui.fix_big.text)
 	ok(str(ui.fix_words([home], 12, 0)[0]) == "Add 3 more fisher families", "12 short with nothing lost, at 5 a family: 3 more families: " + str(ui.fix_words([home], 12, 0)[0]))
 	ok(not ui.second.visible, "a day good's lost graph is put away in this view")
 	ok(ui.chart.numbered.size() == 1 and int(ui.chart.numbered[0].n) == 1 and int(ui.chart.numbered[0].i) == 1, "the rise in demand is cause 1, marked on day 2")
