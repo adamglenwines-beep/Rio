@@ -13,7 +13,7 @@ func run(m) -> void:
 		await m.get_tree().process_frame
 	var times := int(QA.arg("catch", "1"))
 	if times > 1:
-		var C: Dictionary = Trades.cfg.trades.fishing["catch"]
+		var C: Dictionary = Trades.cfg.trades.fishing.fleet["catch"]
 		for boat in C:
 			C[boat].fish = int(C[boat].fish) * times
 		f.refresh(false)
