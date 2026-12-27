@@ -1,7 +1,7 @@
 AT='/home/user/wt/shed'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/shed-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-shed'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/shed-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/shed-stories-out.log'
+export T='1500'
