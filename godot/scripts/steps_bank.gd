@@ -198,7 +198,7 @@ func _key(li: int, solid: Dictionary) -> int:
 	for y in f.yards:
 		if box.has_point(y.poly[0]):
 			all.append(y)
-	for P in Levelling.pads:
+	for P in Levelling.pads + Levelling.stands:
 		if box.grow(float(P.r)).has_point(P.at):
 			all.append(P)
 	return hash(all)

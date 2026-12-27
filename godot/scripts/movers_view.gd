@@ -237,6 +237,13 @@ func _build() -> void:
 			if not (bent[bkey] as Dictionary).is_empty():
 				t.path = bent[bkey].path
 				t.cum = bent[bkey].cum
+		if not field._stands_at.is_empty():                       # N26: in by the steps or the level way of a building's terrace
+			var skey := "stand %d" % hash(t.path)
+			if not bent.has(skey):
+				bent[skey] = Stands.walked(t.path, field._stands_at)
+			if not (bent[skey] as Dictionary).is_empty():
+				t.path = bent[skey].path
+				t.cum = bent[skey].cum
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
 			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
