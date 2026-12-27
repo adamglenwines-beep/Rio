@@ -1,5 +1,5 @@
-AT='/home/user/wt/live'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
-LIMIT=1740
+AT='/home/user/wt/stairs'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/live4/p4.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x800' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/home/user/wt/live/godot/tests/qa/goods_shots.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/live4/p4' '--goods=fuel,wine,pottery,clothing,oil,wood,stone,clay,fibre,tiles,fuel:mule')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/stairs/a.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/own_stairs.gd' '--qasave=late')
