@@ -73,7 +73,7 @@ static func outside(T: Dictionary) -> Dictionary:
 	var n := {}
 	var all := goods()
 	for k in T.get("places", {}):
-		if str(k).begins_with("land:"):
+		if str(k).begins_with("land:") or BoatsLive.is_landed(str(k)):   # (step 7: and what boats have landed)
 			for b in T.places[k]:
 				if all.has(LiveFish.food_of(b)):
 					n[LiveFish.food_of(b)] = int(n.get(LiveFish.food_of(b), 0)) + int(b[0])
@@ -195,16 +195,23 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 		(T.get("told", {}) as Dictionary).erase(g)
 		var d := int(there.get(g, 0)) - Stock.lying(book, g)
 		var out: Dictionary = T.get("stock_out", {}).get(g, {})
-		if d != 0 or not out.is_empty():
+		var into: Dictionary = T.get("stock_in", {}).get(g, {})   # (step 7: what came from a quay, and why)
+		if d != 0 or not out.is_empty() or not into.is_empty():
 			said[g] = out.duplicate()
 			var came := d
+			for y in into:
+				said[g][y] = int(said[g].get(y, 0)) + int(into[y])
+				came -= int(into[y])
 			for y in out:
 				came += int(out[y])
 			said[g]["made"] = came - (int(T.get("salt_done", {}).get("fish", 0)) if g == Salting._good() else 0)   # (what the salting houses brought is told by Salting.take)
 		if d > 0:
 			Stock.put(book, g, d, "carried", _parts(T, book, d, origin) if g == "stone" else null)
 		elif d < 0:
-			Stock.take(book, g, -d, "to_stalls", g == "stone")
+			var parts := Stock.take(book, g, -d, "to_stalls", g == "stone")
+			if g == "stone":                                       # (step 7: a boat's stone keeps its origin: BoatsLive takes its part of this)
+				Origins.pour(parts, T.get_or_add("stone_went", {}))
+	T.erase("stock_in")
 	T.erase("stone_in")
 	T.erase("stock_out")
 	if not said.is_empty() and LiveDay.of(T).stock_is != null:
@@ -218,7 +225,12 @@ static func _parts(T: Dictionary, book: Dictionary, n: int, origin: Callable) ->
 	var left := n
 	for house in T.get("stone_in", {}):
 		var from_it := mini(left, int(T.stone_in[house]))
-		if from_it > 0 and origin.is_valid():
+		if from_it > 0 and str(house) == "quay":                # (step 7: off a boat: each stone is of the quarry it was sent from)
+			var got := Origins.take(T.get_or_add("quay_stone", {}), from_it)
+			for o in got:
+				out[o] = int(out.get(o, 0)) + int(got[o])
+				left -= int(got[o])
+		elif from_it > 0 and origin.is_valid():
 			left -= from_it
 			var parts: Dictionary = origin.call(str(house), from_it)
 			for o in parts:
@@ -248,6 +260,12 @@ static func sent(T: Dictionary, e: Dictionary, items: Array) -> void:
 
 ## A load has come to a store house or the heap (LiveFish._arrive): of which quarry its stone is.
 static func arrived(T: Dictionary, ld: Dictionary) -> void:
+	if is_store(str(ld.to)) and str(ld.from).begins_with("quay:"):
+		BoatsLive.fetched(T, ld.items)
+		for b in ld.items:
+			if LiveFish.food_of(b) == "stone":
+				var S: Dictionary = T.get_or_add("stone_in", {})
+				S["quay"] = int(S.get("quay", 0)) + int(b[0])
 	if is_store(str(ld.to)) and str(ld.from).begins_with("land:"):
 		for b in ld.items:
 			if LiveFish.food_of(b) == "stone":
