@@ -54,7 +54,6 @@ var paused_lbl: Label
 var reach_btn: Button
 var test_btn: Button
 var toast_panel: PanelContainer
-var fault_btn: Button                    # FR1
 var toast_label: Label
 var _toast_t := 0.0
 var clock_lbl: Label
@@ -308,12 +307,6 @@ func _top_bar() -> void:
 	marks_btn.name = "UpgradeMarks"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
-	fault_btn = _button(mb, "", str(FaultReport.menu_tip()), func():   # FR1
-		menu.visible = false
-		field.get_parent().get_node("FaultReport").pack())
-	fault_btn.name = "FaultReports"
-	fault_btn.icon = load(str(FaultReport.cfg.icon))
-	fault_btn.add_theme_constant_override("icon_max_width", 22)
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
@@ -799,7 +792,6 @@ func _toast() -> void:
 func toast(text: String) -> void:
 	if toast_label == null:
 		return
-	LastActs.did("the game said: " + text)                          # FR1
 	toast_label.text = text
 	toast_panel.visible = true
 
@@ -1030,7 +1022,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1064,13 +1056,25 @@ func _fill_strip() -> void:
 				update()).name = "Suggest_back"
 		elif t == "logistics":                                 # R1: ways for carts; for now one thing to do
 			var R: Dictionary = RampTool.words()
-			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func(): field.ramps().pick(not field.ramps().on))
+			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func():
+				field.stairs().on = false
+				field.ramps().pick(not field.ramps().on))
 			rb.name = "Logistics_ramp"
 			rb.icon = load("res://ui/tools/ramp.svg")
 			rb.expand_icon = true
 			rb.add_theme_constant_override("icon_max_width", 26)
 			rb.custom_minimum_size = Vector2(190, 0)
 			style_button(rb, field.ramps().on)
+			var St := field.stairs().Own                          # N5: stairs he places himself
+			var ob := _button(strip_box, St.words("name"), wrap_tip(St.words("tip")), func():
+				field.ramps().on = false
+				field.stairs().pick(not field.stairs().on))
+			ob.name = "Logistics_stairs"
+			ob.icon = load("res://ui/tools/stairs.svg")
+			ob.expand_icon = true
+			ob.add_theme_constant_override("icon_max_width", 26)
+			ob.custom_minimum_size = Vector2(110, 0)
+			style_button(ob, field.stairs().on)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -1625,7 +1629,6 @@ func _bar_row(row: HBoxContainer) -> void:
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
 		menu.visible = not menu.visible
 		if menu.visible:
-			fault_btn.text = FaultReport.menu_words()
 			_fill_saves())
 	_bar_style(menu_btn)
 	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
