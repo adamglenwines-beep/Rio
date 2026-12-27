@@ -21,7 +21,9 @@ func _init() -> void:
 	ok(int(C.boats.gozzo.hold) < int(C.boats.tartana.hold) and int(C.boats.tartana.hold) <= int(C.boats.leudo.hold), "the gozzo is small, the tartana and leudo bigger")
 	# units
 	ok(V.units({"stone": 4, "wood": 2}) == 6, "stone and wood take a unit each")
-	ok(V.units({"coin": int(C.cargo.coin.per_unit) * 2 + 1}) == 3, "coin is carried several to a unit, rounded up")
+	ok(V.units({"coin": 500}) == 0 and V.units({"coin": 50, "stone": 4}) == V.units({"stone": 4}), "N30: coin takes no room")
+	ok(V.units({"food": int(C.cargo.food.per_unit) * 2 + 1}) == 3, "food is carried several to a unit, rounded up")
+	ok(V.cannot("gozzo", {"stone": int(C.boats.gozzo.hold), "coin": 90}, 0, {"purse": 100, "stock": {"stone": 90}}, 0) == "" and V.words("gozzo", {"stone": 4, "coin": 50}, 0).contains("50 coin"), "N30: a full gozzo takes the coin along too, and says so")
 	ok(V.units({}) == 0 and V.units({"stone": 0}) == 0, "nothing aboard takes no room")
 	# what stops a loading
 	var book := {"purse": 100, "stock": {"stone": 10, "wood": 4}}

@@ -30,7 +30,7 @@ static func units(cargo: Dictionary) -> int:
 	ready()
 	var n := 0
 	for g in cargo:
-		if cfg.cargo.has(g) and int(cargo[g]) > 0:
+		if cfg.cargo.has(g) and int(cargo[g]) > 0 and int(cfg.cargo[g].per_unit) > 0:   # N30: 0 = it takes no room (coin)
 			n += int(ceil(float(cargo[g]) / float(cfg.cargo[g].per_unit))) * RealCarry.space_of(str(g))   # RC2: stone takes 2 spaces
 	return n
 

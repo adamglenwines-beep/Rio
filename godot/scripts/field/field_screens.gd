@@ -479,7 +479,7 @@ func _boat_panel(s: Dictionary) -> void:
 	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
 	var F: Dictionary = Founding.cfg()
 	var st := GameUI.style_label(Label.new(), "text")
-	st.text = "Hold: %d of %d units. Costs %d coin now.\nA new town's site wants %d stone and %d coin.%s" % [Voyages.units(p.cargo), int(B.hold), Voyages.coin_needed(p.cargo), int(F.stone), int(F.coin), "" if why == "" else "\n" + why]
+	st.text = "Hold: %d of %d units (coin takes no room). Costs %d coin now.\nA new town's site wants %d stone and %d coin.%s" % [Voyages.units(p.cargo), int(B.hold), Voyages.coin_needed(p.cargo), int(F.stone), int(F.coin), "" if why == "" else "\n" + why]
 	picker_box.add_child(st)
 	var lb := GameUI.style_button(_button(picker_box, " Load the boat ", "Then choose where it lands: build a well on a spring, on this island or another.", func():
 		var lw := load_boat(s)
