@@ -15,5 +15,5 @@ Everything on the list from O4 on.
 Nothing new to try yet.
 
 ## 5. Questions for you
-- O4: please play about 20 minutes at 10x once it is out. Only your PC can prove the 75%.
+- O4: only your PC can prove the 75%. The test script in Rio-reference (`pc-tests/README.md`) times it there by itself while its window is open; without it, please play about 20 minutes at 10x once O4 is out. When you are done with the tests: close that window and delete `C:\Adam\Games\Borgo-tests`.
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
