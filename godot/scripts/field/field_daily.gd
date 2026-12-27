@@ -466,6 +466,7 @@ func begin_site(placed: Dictionary) -> String:
 	if coin > 0:
 		Records.note(int(b.id), "coin", "building", coin)
 	services.append(placed)
+	LastActs.did("began: " + str(placed.kind), placed.at)
 	var left := site_spare(int(placed.town))
 	for o in site_list(int(placed.town)):                      # one begun before it is served first
 		if not is_same(o, placed):
@@ -671,6 +672,7 @@ func approve_upgrade(id: String) -> String:
 	FreezeLog.cause("an upgrade approved")
 	var tid := int(house_town.get(id, 0))
 	upgrade_short.erase(tid)
+	LastActs.did("house upgrade: " + id)
 	Upgrades.approve(id)
 	refresh(false)
 	if BuildingWorks.has(id):                                # U1: paid; the builders are at work
@@ -683,6 +685,7 @@ func approve_upgrade(id: String) -> String:
 ## M6: every ready house of a town at once. Returns how many moved up.
 func approve_all_upgrades(tid: int) -> int:
 	FreezeLog.cause("an upgrade approved")
+	LastActs.did("all ready houses upgraded, town %d" % tid)
 	var ids := ready_houses(tid)
 	if ids.is_empty():
 		return 0

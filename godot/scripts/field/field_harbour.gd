@@ -1955,20 +1955,6 @@ func terraces() -> TerraceTool:                                  # K7
 	return _terraces
 
 
-const StairsTool := preload("res://scripts/stairs_tool.gd")
-var _stairs: StairsTool = null
-func stairs() -> StairsTool:                                    # N5: the stairs the player placed
-	if _stairs == null:
-		_stairs = StairsTool.new(self)
-	return _stairs
-
-
-func stairs_gone() -> void:
-	if _stairs != null:
-		_stairs.clear()
-	_stairs = null
-
-
 func ramps() -> RampTool:                                       # R1
 	if _ramps == null:
 		_ramps = RampTool.new(self)
@@ -3923,6 +3909,7 @@ func place_pier(plan: Dictionary) -> String:
 		Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_sync_pier_blocks()
 	refresh(false)                                             # fishing houses near it land their catch
@@ -4121,10 +4108,6 @@ func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
 		for q in mine:
 			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
 				return str(HarbourSite.cfg.words.under) % TerraceTool.say("name")
-	for ground in stairs().ground():                           # N5
-		for q in mine:
-			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
-				return stairs().Own.words("under")
 	return ""
 
 
@@ -4350,6 +4333,7 @@ func wall_finish() -> bool:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_pier_sig = "-"
 	_sync_pier_blocks()
