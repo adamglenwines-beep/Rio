@@ -1179,6 +1179,30 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.479 · A lane no longer lies over steps, and the slits in the hill are closed
+Adam's picture: a lane ended as a thin sheet of paving over the top of a flight of steps, with a dark gap under its edge.
+- Where two lanes end on each other and a third one goes down in steps from the same spot, the two knew only their nearest neighbour. Now every lane that ends there leaves the steps under it open: the whole flight shows from its top step, with a low wall beside it where one would step off the edge.
+- The small dark slits in the cobbles are paved: the three-cornered gaps between the paving before neighbouring houses, and the crack between two lanes that meet nearly in line. The paving before a house now takes its height from the lane that is really drawn there.
+- The hill cut away for a house's yard has faces of earth on all its sides; one looked past them into nothing (or on to the sea). On the checks' late town 230 of 1167 looks into such cuts were open, now none.
+- The earth beside steps goes over into the hill at both its ends; it broke off there with a ledge like a dark stick on the ground.
+- Numbers: `data/meets.json` (`over_least`, `pave_gap`, `pave_hem`), `data/steps_bank.json` (`fade`). New check: `tests/qa/cut_slits.gd`; `tests/meets_test.gd` knows both kinds of place.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o1-road-over-steps.jpg` (a test town made by a script, old beside new).
+
+## v1.478 · The salting house saves the fish that is left over
+**The salting house saves the fish that would spoil (O7)**
+- **Families shop first.** The salting house no longer takes its share of the catch before the stalls. It gets only what nobody has set out for.
+- **From 15:00 the leftovers are carried to it**, from stalls, store houses and landing places, to the nearest salting house in reach. Fish, tuna and anchovies; not shellfish. Fish that has not arrived by 22:00 spoils, so a house close to the markets saves most.
+- **Any amount counts**, up to 20 a night for each house. One salt saves two fish (it was 2 salt for 6 fish).
+- **Who carries:** porters and mules that are free, and also the family that keeps the stall and a boat's own crew.
+- In the morning it is salted fish and is carried to the store house first of all.
+- It stops when the town holds 100 salted fish (or your own limit), or when the salt is used up.
+- **The card is short, with pictures:** "Saved 20 last night", "24 spoiled: house was full", "45 salt in town". Other reasons: too far, too few to carry it, no salt, enough in town.
+- **It needs more salt than before.** A town that saves 20 fish a night uses 10 salt a night: ask the trading ship for more.
+- The map shows the way from the stall to the salting house when you follow fish.
+- The scripted game changes: the same up to day 76. Then the script buys 15 salt a call (it was 5), gives four homes to fishing because its families leave almost no fish over, and stops selling pottery in the last days so that the ship has room for salted fish. Families and houses end the same (107 families).
+- Numbers: `works.json` salting_house. Rules: `scripts/salting.gd`. Tests: `tests/salting_test.gd`, `tests/qa/salting.gd`, `tests/qa/salting_time.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o7-salting-old-new.jpg`.
+
 ## v1.477 · Lemons, bread, oil, wine, pottery and clothes keep; makers rest when there is enough
 **What keeps, what spoils, and makers that rest (O8, O9)**
 - **Never spoil now:** lemons, bread, olive oil, wine, pottery and clothing, as firewood and salted fish already did. What is not sold lies ready for the next day.
