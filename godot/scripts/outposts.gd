@@ -94,36 +94,31 @@ static func change_workers(o: Dictionary, by: int) -> void:
 	o.workers = clampi(int(o.workers) + by, 0, int(cfg.boats[o.boat].crew))
 
 
-## Where the boat is at this time of day (`phase` 0 dawn to 1 dusk), between the dock end `a`
-## and the landing `b`. Returns {"at", "heading", "state": "home" / "out" / "camp" / "back",
-## "aboard": workers are on the boat}.
-static func at(a: Vector2, b: Vector2, phase: float, course := PackedVector2Array()) -> Dictionary:
+## The hours of an outpost's boat over a way of so many metres: {"out": [from, to], "home": [from, to], "gather"} (N34: SeaSpeed.camp_day).
+static func hours(boat: String, metres: float) -> Dictionary:
 	ready()
-	var S: Dictionary = cfg.sail
-	var dir := (b - a).normalized()
-	if course.size() >= 2:                                    # K2: the boat keeps to its course round the land
-		var w := at(a, b, phase)
-		if str(w.state) == "out" or str(w.state) == "back":
-			var t0 := a.distance_to(w.at) / maxf(0.001, a.distance_to(b))
-			var c := SeaLanes.along(course, t0)
-			w.at = c.at
-			w.heading = c.heading if str(w.state) == "out" else -(c.heading as Vector2)
-		elif str(w.state) == "camp":
-			w.heading = -(SeaLanes.along(course, 1.0).heading as Vector2)
-		else:
-			w.heading = SeaLanes.along(course, 0.0).heading
-		return w
-	if phase < float(S.out[0]):
-		return {"at": a, "heading": dir, "state": "home", "aboard": false}
-	if phase < float(S.out[1]):
-		var t := smoothstep(0.0, 1.0, (phase - float(S.out[0])) / (float(S.out[1]) - float(S.out[0])))
-		return {"at": a.lerp(b, t), "heading": dir, "state": "out", "aboard": true}
-	if phase < float(S.home[0]):
-		return {"at": b, "heading": -dir, "state": "camp", "aboard": false}
-	if phase < float(S.home[1]):
-		var t2 := smoothstep(0.0, 1.0, (phase - float(S.home[0])) / (float(S.home[1]) - float(S.home[0])))
-		return {"at": b.lerp(a, t2), "heading": -dir, "state": "back", "aboard": true}
-	return {"at": a, "heading": dir, "state": "home", "aboard": false}
+	Coin.ready()
+	return SeaSpeed.camp_day(boat, metres, float(Coin.cfg.rent.every_seconds), cfg.sail)
+
+
+## Where the boat is at this time of day (`phase` 0 dawn to 1 the next dawn) on its course from the dock to the landing. H = hours(). Returns
+## {"at", "heading", "state": "home" / "out" / "camp" / "back", "aboard": workers are on the boat}.
+static func at(course: PackedVector2Array, phase: float, H: Dictionary) -> Dictionary:
+	var o: Array = H.out
+	var h: Array = H.home
+	var st := "home"
+	var u := 0.0
+	if phase >= float(o[0]) and phase < float(h[1]):
+		st = "camp"
+		u = 1.0
+		if phase < float(o[1]):
+			st = "out"
+			u = FishTrips.gone((phase - float(o[0])) / maxf(0.0001, float(o[1]) - float(o[0])), float(H.gather))
+		elif phase >= float(h[0]):
+			st = "back"
+			u = 1.0 - FishTrips.gone((phase - float(h[0])) / maxf(0.0001, float(h[1]) - float(h[0])), float(H.gather))
+	var w := SeaLanes.along(course, u)                       # K2: the boat keeps to its course round the land
+	return {"at": w.at, "heading": (w.heading as Vector2) * (-1.0 if st == "back" or st == "camp" else 1.0), "state": st, "aboard": st == "out" or st == "back"}
 
 
 ## Yesterday in words.

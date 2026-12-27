@@ -1293,19 +1293,18 @@ func _fishing_boat(key: String, sp: Dictionary, hid: String, big: bool, night: b
 func route_ends() -> Array:
 	Routes.ready()
 	var out := []
-	var nth := 0
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
-		if da == null or db == null or Routes.is_land(r):
+		if da == null or Routes.is_land(r):
 			continue
+		if not r.has("go"):                                    # N34: (set up today, or from an older save)
+			plan_routes(r)
 		var pa := moorings().spot("route:%d" % int(r.id))
 		var pb := moorings().spot("visit:%d" % int(r.id))
 		var both := not pa.is_empty() and not pb.is_empty()
-		var off := 5.0 + 3.0 * (int(r.id) % 3)
-		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else sea_path(sea_end_of(da, off), sea_end_of(db, off)),
-			"a": pa if both else {}, "b": pb if both else {}, "late": _route_late(nth)})
-		nth += 1
+		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else _route_course(r),
+			"a": pa if both else {}, "b": pb if both else {}, "late": float(r.get("go", {}).get("late", 0.0))})
 	return out
 
 
@@ -2743,6 +2742,10 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			Records.note(int(sb.id), "coin", "back", int(sback.coin))
 		note = "Gave the %s up: %s came back." % [str(Households.cfg.services[gone.kind].name), Piers.price(sback) if Piers.price(sback) != "free" else "nothing"]
 	elif gone.has("site"):                                  # what was carried there goes back to the town that sent it
+		if Towns.is_well(str(gone.kind)):                      # N37: and so do the loads on their way there: its routes are over
+			for r in Routes.list.duplicate():
+				if int(r.to) == gt:
+					end_route(r)
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
 		Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was

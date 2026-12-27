@@ -865,6 +865,8 @@ static func narrow_ends(P: Plots) -> void:
 	var R: Dictionary = P.cfg.rows.converge
 	var least := float(R.thin_end)
 	for list in rows_of(P):
+		if int(P.houses[list[0]].path) < 0:                        # (houses along a piazza stand on no lane: there is no edge to follow)
+			continue
 		if int(loop_of(P, int(P.houses[list[0]].path))[0]) != 0:
 			continue
 		for way in [1, -1]:

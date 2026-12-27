@@ -65,7 +65,7 @@ func _play_island(nm: String) -> void:
 			if why_x != "":
 				print(tag, "FAIL: no boat could be sent to chart %s: %s" % [inm, why_x])
 				return
-			print(tag, "%s is not yet charted: a gozzo sails from %s to chart it (%d m by its course, %d days out)" % [inm, str(fb.name), int(game.field.explore_metres), int(Chart.trips[-1].out)])
+			print(tag, "%s is not yet charted: a gozzo sails from %s to chart it (%d m by its course, %d s out)" % [inm, str(fb.name), int(game.field.explore_metres), int(Chart.trips[-1].secs)])
 			var gx := 0
 			while not Chart.known(inm) and gx < 30:
 				game.field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
@@ -113,16 +113,16 @@ func _play_island(nm: String) -> void:
 			print(tag, "FAIL: no boat sailed")
 			return
 		var v: Dictionary = Voyages.list[0]
-		print(tag, "the boat sails from %s to %s off the site, %d m, %d rent day%s" % [v.a, v.b, int(round((v.a as Vector2).distance_to(v.b))), int(v.total), "" if int(v.total) == 1 else "s"])
+		print(tag, "the boat sails from %s to %s off the site, %d m, %d seconds" % [v.a, v.b, int(round((v.a as Vector2).distance_to(v.b))), int(v.secs)])
 		if OS.get_cmdline_user_args().has("--boatstop"):       # for pictures: stop with the boat half way
-			game.field._play_tick(float(Coin.cfg.rent.every_seconds) * 0.5)
+			game.field._play_tick(float(v.secs) * 0.5)
 			print(tag, "stopped with the boat at sea (--boatstop)")
 			return
 		var guard := 0
 		while sv.has("site") and guard < 6:
-			var mid: Dictionary = Voyages.at(v, 0.5) if not Voyages.list.is_empty() else {}
+			var mid: Dictionary = Voyages.at(v) if not Voyages.list.is_empty() else {}
 			if not mid.is_empty():
-				print(tag, "  day %d, midday: the boat is at %s, %d%% of the way, sea under it %.1f m" % [guard + 1, mid.at, int(round(float(mid.t) * 100.0)), PlotField.height(mid.at.x, mid.at.y)])
+				print(tag, "  day %d: the boat is at %s, %d%% of the way, sea under it %.1f m" % [guard + 1, mid.at, int(round(float(mid.t) * 100.0)), PlotField.height(mid.at.x, mid.at.y)])
 			game.field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
 			print(tag, "  end of day %d: %s" % [guard + 1, game.field.note])
 			guard += 1
@@ -753,7 +753,7 @@ func _play_test(stage: String) -> void:
 					want += mini(Outposts.crew(oo, free) * int(Outposts.cfg.kinds[oo.kind].per_worker), int(OB.hold))
 					var line := PackedStringArray()
 					for ph in [0.02, 0.19, 0.5, 0.8, 0.97]:
-						var w: Dictionary = Outposts.at(ends[0], ends[1], ph)
+						var w: Dictionary = Outposts.at(PackedVector2Array(ends), ph, Outposts.hours(str(oo.boat), metres))
 						line.append("%.2f %s at (%d, %d)%s" % [ph, str(w.state), int(w.at.x), int(w.at.y), " workers aboard" if bool(w.aboard) else ""])
 					print(otag, "day %d, the boat through the day: %s" % [d + 1, "; ".join(line)])
 					var s_before := int(hb.stock.get("stone", 0))
