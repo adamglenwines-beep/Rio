@@ -1,5 +1,7 @@
 AT='/home/user/wt/live'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/live4/turns6.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live4/turns.sh' '1' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/live4-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-live4'
+export J='4'
