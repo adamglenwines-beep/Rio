@@ -54,6 +54,7 @@ var paused_lbl: Label
 var reach_btn: Button
 var test_btn: Button
 var toast_panel: PanelContainer
+var fault_btn: Button                    # FR1
 var toast_label: Label
 var _toast_t := 0.0
 var clock_lbl: Label
@@ -307,6 +308,12 @@ func _top_bar() -> void:
 	marks_btn.name = "UpgradeMarks"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
+	fault_btn = _button(mb, "", str(FaultReport.menu_tip()), func():   # FR1
+		menu.visible = false
+		field.get_parent().get_node("FaultReport").pack())
+	fault_btn.name = "FaultReports"
+	fault_btn.icon = load(str(FaultReport.cfg.icon))
+	fault_btn.add_theme_constant_override("icon_max_width", 22)
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
@@ -792,6 +799,7 @@ func _toast() -> void:
 func toast(text: String) -> void:
 	if toast_label == null:
 		return
+	LastActs.did("the game said: " + text)                          # FR1
 	toast_label.text = text
 	toast_panel.visible = true
 
@@ -1617,6 +1625,7 @@ func _bar_row(row: HBoxContainer) -> void:
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
 		menu.visible = not menu.visible
 		if menu.visible:
+			fault_btn.text = FaultReport.menu_words()
 			_fill_saves())
 	_bar_style(menu_btn)
 	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
