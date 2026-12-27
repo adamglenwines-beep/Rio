@@ -616,7 +616,7 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var C: Dictionary = cfg.bar
 	var short := Coin.cannot_afford(k)
 	var nm := (s.name as String).capitalize()
-	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip("Serves %s. Click, then click the ground." % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
 	square_style(b, false, false)
@@ -950,6 +950,12 @@ func detail(id: String) -> String:
 
 ## Bring every number and word up to date. Cheap; called after each change and twice a second.
 func update() -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_update()
+	FreezeLog.part("the bars and panels", _fz)
+
+
+func _update() -> void:
 	if field == null or tool_bar == null:
 		return
 	visible = not hidden
@@ -1212,6 +1218,12 @@ func build_groups() -> Array:
 
 
 func _process(delta: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_each_picture(delta)
+	FreezeLog.part("the bars and panels", _fz)
+
+
+func _each_picture(delta: float) -> void:
 	if not visible or field == null:
 		return
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer

@@ -9,6 +9,9 @@ extends Node3D
 
 var field: PlotField
 var _nodes := {}                       # load id -> {"root", "label", "box"}
+var _late := 0                         # O4: microseconds spent on new ways in this picture
+var _paths_were := {}                  # O4: the ways as they were before lanes or buildings changed, for those whose turn has not come yet
+var _ways_were := {}
 var _paths := {}                       # "from>to" -> PackedVector2Array along the lanes
 var cfg := {}
 var shown := 0                         # badges on screen last frame (for tests)
@@ -42,15 +45,24 @@ func spot_of(key: String, T: Dictionary):
 
 
 ## Where a load is now and how far along: {"at": Vector2, "y"} or {} when it cannot be placed.
-func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
+## can_wait (O4): one whose way nobody has walked yet may be left out of this picture ({}) when a good part of it has gone into new ways already: at dawn
+## thirty set off at once, and the game stood still for over half a second.
+func where_load(ld: Dictionary, T: Dictionary, hour: float, can_wait := false) -> Dictionary:
 	var a = spot_of(str(ld.from), T)
 	var b = spot_of(str(ld.to), T)
 	if a == null or b == null:
 		return {}
 	var key := "%s>%s" % [str((a as Vector2).round()), str((b as Vector2).round())]
-	if not _paths.has(key):
+	var foot := not str(ld.who) in ["mule", "cart"]
+	var late := false                                          # (O4)
+	if RealCarry.on and not _paths_were.is_empty() and not (_paths.has(key) and _ways.has(key if foot else key + "#")):
+		late = _late > int(float(cfg.ways_ms) * 1000.0) and _paths_were.has(key) and _ways_were.has(key if foot else key + "#")
+	if can_wait and not late and _late > int(float(cfg.ways_new_ms) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(key if foot else key + "#"))):
+		return {}
+	var _t := Time.get_ticks_usec()
+	if not late and not _paths.has(key):
 		_paths[key] = field.seen_way(a, b)
-	var p: PackedVector2Array = _paths[key]
+	var p: PackedVector2Array = _paths_were[key] if late else _paths[key]
 	var leg := maxf(0.0001, float(ld.arrive) - float(ld.left))
 	var u := clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
 	if str(ld.who) == "shopper" and str(ld.get("leg", "out")) == "out":
@@ -58,7 +70,8 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		u = NewTime.frac(float(ld.left), float(ld.arrive), hour)
 	if RealCarry.on and p.size() >= 2:                        # RC3: where on the way, which way it faces and how far it has walked, for the figure
-		var W: Dictionary = _way(key, p, not str(ld.who) in ["mule", "cart"])
+		var W: Dictionary = _ways_were[key if foot else key + "#"] if late else _way(key, p, foot)
+		_late += Time.get_ticks_usec() - _t
 		if str(ld.who) in ["person", "child"] and _at_a_deck(str(ld.from) if str(ld.from).begins_with("land:") else str(ld.to)):   # Y8: he sets off slowly from the boat, and comes to a stop beside it
 			var far := float(W.len)
 			var joins := minf(float(Berthing.cfg.fade.joins), far * 0.5)
@@ -135,6 +148,12 @@ func _larder_marks(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_follow(_delta)
+	FreezeLog.part("the fish and food carriers", _fz)
+
+
+func _follow(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))   # T5: every live food
 	var want := Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
@@ -144,8 +163,14 @@ func _process(_delta: float) -> void:
 	want = want or always
 	if not always and field.movers != null and not field.movers.guests.is_empty():
 		field.movers.guests = []
+	_late = 0
 	if _sig_ways != str(field._live_sig):                      # lanes or buildings changed: the ways are found again
 		_sig_ways = str(field._live_sig)
+		if _ways_were.size() > 800:
+			_ways_were = {}
+			_paths_were = {}
+		_ways_were = _ways.merged(_ways_were) if RealCarry.on else {}   # O4: a few in each picture; until its own turn comes a carrier goes on along the way he was on
+		_paths_were = _paths.merged(_paths_were) if RealCarry.on else {}
 		_ways = {}
 		if RealCarry.on:
 			_paths = {}
@@ -168,6 +193,7 @@ func _process(_delta: float) -> void:
 			_nodes[k].root.queue_free()
 		_nodes = {}
 	carriers = []
+	var _fn := FreezeLog.now()
 	var hour := field.live_hour()
 	var cam := get_viewport().get_camera_3d()
 	var seen := {}
@@ -192,7 +218,7 @@ func _process(_delta: float) -> void:
 					continue
 			if str(ld.who) == "shopper" and (str(ld.get("leg", "out")) == "out" or RealCarry.on):
 				n = 0                                           # walking to the stall empty-handed (RC5: or home: tracking stops at the point of sale)
-			var w := where_load(ld, T, hour)
+			var w := where_load(ld, T, hour, true)
 			if w.is_empty():
 				continue
 			var itm := {"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to), "carrier": str(ld.get("carrier", ld.id))}
@@ -204,15 +230,17 @@ func _process(_delta: float) -> void:
 				itm["load_n"] = int(itm.get("load_n", 0)) + int(b[0])
 				itm["load"] = LiveFish.food_of(b)
 			items.append(itm)
+	_fn = FreezeLog.fine("carriers: out", _fn)
 	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
 		for tid in LiveFish.towns:
 			var TR: Dictionary = LiveFish.towns[tid]
 			for r in TR.get("returns", []):
-				var wr := where_load(r, TR, hour)
+				var wr := where_load(r, TR, hour, true)
 				if not wr.is_empty() and float(r.left) <= hour and float(r.arrive) > hour:   # (H1: back already: the rules take it off their list only when something else happens)
 					if wr.has("w"):
 						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})
 					items.append({"trip": [float(r.left), float(r.arrive), true], "w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
+	_fn = FreezeLog.fine("carriers: back", _fn)
 	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
 		if str(ld.good) != Track.good:
 			continue
@@ -239,6 +267,7 @@ func _process(_delta: float) -> void:
 			var c: Dictionary = it.duplicate()
 			c["ids"] = [it.id]
 			joined.append(c)
+	_fn = FreezeLog.fine("carriers: building goods", _fn)
 	shown = 0
 	last = []
 	if RealCarry.on and field.movers != null:                 # RC3: walking figures; a plain block only for what has no figure's way
@@ -246,6 +275,7 @@ func _process(_delta: float) -> void:
 		_draw_blocks(items.filter(func(x): return x.get("w") == null))
 	else:
 		_draw_blocks(items)                                     # T section: every carrier's block in one MultiMesh
+	_fn = FreezeLog.fine("carriers: figures", _fn)
 	if RealCarry.on and numbers:                              # RC3: the fish waiting at a landing has its own number
 		for tid in LiveFish.towns:
 			var TL: Dictionary = LiveFish.towns[tid]
@@ -283,11 +313,13 @@ func _process(_delta: float) -> void:
 				boats.append_array(field.boats_catch(str(g)))
 	# v1.280: the catch aboard each fishing boat, going up as it fishes
 	picks = []
+	_fn = FreezeLog.fine("carriers: catch", _fn)
 	for rn in field.runs_now():                               # RC5: the other goods' carriers can be clicked too
 		carriers.append({"tid": -1, "carrier": str(rn.id), "ld": rn, "back": false, "at": rn.at3, "run": rn})
 	for g in Track.shown():
 		picks.append_array(field.gather_now(str(g)))
 		picks.append_array(field.runs_now(str(g)))            # RC5: and the acted-out store runs of the goods still on the daily sum
+	_fn = FreezeLog.fine("carriers: runs", _fn)
 	for b in boats + picks:
 		var bk := str(b.id)
 		seen[bk] = true
