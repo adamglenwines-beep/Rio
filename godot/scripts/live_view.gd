@@ -30,8 +30,6 @@ func spot_of(key: String, T: Dictionary):
 			var i := int(rest)
 			return field.services[i].at if i >= 0 and i < field.services.size() else null
 		"land":
-			if rest.contains(Angling.MARK):                       # N1
-				return Angling.stands(T, rest)
 			for L in T.get("plan", {}).get("landings", []):
 				if str(L.house) == rest:
 					return L.at
@@ -215,10 +213,6 @@ func _process(_delta: float) -> void:
 					if wr.has("w"):
 						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})
 					items.append({"trip": [float(r.left), float(r.arrive), true], "w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
-		for q in field.angling().walking(hour):                 # N1: who goes to the shore with a rod, and home again
-			var wa := where_load(q[1], q[0], hour)
-			if wa.has("w"):
-				items.append({"trip": [float(q[1].left), float(q[1].arrive), false], "w": wa.w, "carrier": str(q[1].carrier), "id": "%s:%s" % [str(q[1].id), str(q[1].carrier)], "at": wa.at, "n": 0, "who": "person", "to": str(q[1].to)})
 	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
 		if str(ld.good) != Track.good:
 			continue
@@ -419,7 +413,7 @@ func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary:
 	var b := H.land
 	for T in LiveFish.towns.values():
 		for L in T.get("plan", {}).get("landings", []):
-			if str(L.house).get_slice("#", 0) == hid and str(L.get("park", "")) != "shore":
+			if str(L.house).get_slice("#", 0) == hid:
 				b = L.at
 	var p := field.track_way(b, a).duplicate()
 	p.reverse()
@@ -461,7 +455,7 @@ func _guests(items: Array) -> Array:
 
 ## Y8: does the boat of this landing ("land:<house>") lie at a quay or a pier, with a crew that is drawn?
 func _at_a_deck(land: String) -> bool:
-	if not StepAshore.on() or not land.begins_with("land:") or land.contains(Angling.MARK) or not FishingDay.on():
+	if not StepAshore.on() or not land.begins_with("land:") or not FishingDay.on():
 		return false
 	var c := field.fishing_day().crew(land.trim_prefix("land:"))
 	return not c.is_empty() and Berthing.kind(field.moorings().spot(str(c.key))) in ["quay", "pier"]
@@ -525,8 +519,6 @@ func _from_the_boat(g: Dictionary, starts: bool) -> void:
 ## is out they are at sea: whoever walks for the house then (fish left from yesterday, the shopping) is drawn as another of the family, a
 ## woman or another child. trip: [the hour this way began, the hour it ends, is it the walk back].
 func _of_the_boat(kind: String, carrier: String, trip: Array) -> Dictionary:
-	if Angling.is_rod(carrier):                              # N1: the same man on his way as at the water
-		return Angling.looks(carrier)
 	if trip.is_empty() or not kind in ["people", "child"] or not FishingDay.on():
 		return {}
 	var fd := field.fishing_day()

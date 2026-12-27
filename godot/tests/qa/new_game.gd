@@ -17,8 +17,6 @@ const KEPT := {
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"rope_toss cfg", "rope_toss _way", "toss_show parts", "toss_show _ways", "toss_show _coil", "toss_show _clip", "toss_show _sizes", "toss_show _corners",    # (T5: its numbers, the movement, the coil on the foredeck, which corners make a rope's triangles)
 		"berthing cfg",    # (Y2)
-		"rod_pose cfg", "rod_pose clips", "rod_pose bones", "rod_pose rows", "rod_pose _rest", "rod_pose _fist", "angler_man _man", "angler_man _looks", "angler_man _cane", "angler_man _thread",
-		"angler_man _cork", "angler_man _fishy", "angler_man _stick",    # (N1: the numbers, his movements, his meshes and clothes, the rod, the line, the cork, the fish and the forked stick)
 		"terrace_laying _meshes", "terrace_laying _shader_",    # (N17: the walls' stones with their middles, and the shader that leaves out what is not laid)
 		"sea_speed cfg",
 		"meets cfg", "steps_bank cfg", "steps_bank grass_mat", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _tufts",
@@ -42,7 +40,7 @@ const KEPT := {
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
-		"sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
+		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags"],
 }

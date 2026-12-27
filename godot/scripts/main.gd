@@ -154,8 +154,6 @@ func _ready() -> void:
 		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
-	if OS.get_cmdline_user_args().has("--norod"):           # N1: a fishing family without a boat is idle, as before
-		Trades.rod_off = true
 	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
 		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
@@ -2416,6 +2414,7 @@ func _environment() -> void:
 	sky_mat = ShaderMaterial.new()
 	sky_mat.shader = load("res://shaders/sky.gdshader")
 	sky_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	NightSky.ready(sky_mat, SUN_TILT)                    # N41
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	env = Environment.new()
@@ -2559,8 +2558,9 @@ func _apply_time() -> void:
 		"cloud_shade": Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day),
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
-		"night": night,
+		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
+	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
@@ -2677,6 +2677,7 @@ func _process(delta: float) -> void:
 	_shadow_reach()                                      # V4
 	_corner_shade()
 	_sky_paint()
+	NightSky.tick(time_h, delta)                         # N41: the stars turn
 	_far_islands()
 	_floor_light()
 	if valley_sea:
