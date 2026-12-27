@@ -133,6 +133,8 @@ func _down(top: Vector2, way: Vector2, y: float, land: Callable, rise := 0.0, tr
 		var gap := y - i * rise - low - 0.02
 		if gap <= 0.0:
 			break
+		if low < -0.3:                                             # (the open sea, with a step still over it: it only gets deeper)
+			return {"why": "sea"}
 		i = maxi(i + 1, mini(i + int(gap / (rise + tread * 2.0)), most + 1)) if i <= most else i + 1   # (far above the ground the next steps cannot reach it: ground is no steeper than 2 to 1 upwards; asking the ground is the dear part)
 	if n > int(Own.cfg.most):
 		return {"why": "sea" if low < 0.0 else "deep"}
@@ -274,7 +276,9 @@ func _edges() -> Array:
 	var ns: Array = f.plots.nearest_sample(h)                      # (the slow part is to find the road: the spot where the ray comes through its height is asked of the same one)
 	if int(ns[0]) >= 0 and int(ns[0]) < f.lane_ys.size():
 		for p: Vector2 in [h, _on_y(f.lane_ys[int(ns[0])][int(ns[1])])]:
-			out.append_array(_lane_side(int(ns[0]), int(ns[1]), p, near * 0.6))
+			for E in _lane_side(int(ns[0]), int(ns[1]), p, near * 0.6):
+				if not out.any(func(o): return o.on == "lane" and (o.top as Vector2).distance_to(E.top) < 0.5):   # (the same spot twice)
+					out.append(E)
 	out.append_array(_terrace_edges(h, near))
 	return out
 
@@ -355,7 +359,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 func look() -> Dictionary:
 	if not f._hover_ok:
 		return {}
-	var key := hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, int(Towns.book(f.owner_town(f._hover, true)).stock.get("stone", 0))])
+	var key := hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Towns.books.values().map(func(b): return b.stock.get("stone", 0))])
 	if key == _ghost_for:
 		return _ghost
 	_ghost_for = key
@@ -385,8 +389,11 @@ func _look() -> Dictionary:
 func _best(E: Dictionary) -> Dictionary:
 	var first := {}
 	var turns: bool = E.on in ["lane", "terrace"]
+	_about = E.top
 	for turn: int in ([0, 1, -1] if turns else [0]):
 		for by: float in (Own.cfg.slide_turned if turns else Own.cfg.slide):
+			if by != 0.0 and not first.is_empty() and (turn != 0 and first.why != "deep" or first.why == "sea" and absf(by) < 1.5):
+				continue                                           # (something stands there: along the wall only from this very spot; the sea: only a good step to the side)
 			var F := _flight(E, by, turn)
 			if F.is_empty():
 				continue
@@ -457,7 +464,7 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 		if f.feet().depth(p) > float(C.wet) or -PlotField.valley_height(p.x, p.y) > float(C.wet):
 			return "sea"
 	var A: RefCounted = _rec()
-	var W := _world(E.top)
+	var W := _world(_about if (_about as Vector2).distance_to(top) < 4.0 else top)
 	var mine := Own.strip(top, way, float(F.long) - 0.02, float(F.half))
 	var wide := shapes(F, float(C.apart))
 	var stand := Own.strip(top + way * 0.12, way, float(F.long) + float(C.foot), float(F.half))
@@ -499,6 +506,7 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 ## "lanes": [[the road, a, b, their box], ...]}.
 var _near := {}
 var _near_for := 0
+var _about := Vector2.INF              # the spot the pointer asks about: all tries round it use what was gathered for it
 func _world(p: Vector2) -> Dictionary:
 	var mid := (p / 12.0).round() * 12.0
 	var key := hash([mid, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version])

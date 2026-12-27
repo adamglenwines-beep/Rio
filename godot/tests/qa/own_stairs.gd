@@ -50,11 +50,14 @@ func places(kind: String, most := 6) -> Array:
 				for i in range(4, w.line.size() - 4, 4):
 					tries.append(w.line[i])
 	var why := {}
+	reds = []
 	for q: Vector2 in tries:
 		var L := look_at_spot(q)
 		var word := "none" if L.is_empty() else ("ok" if not L.has("why") else str(L.why))
 		word = word if L.is_empty() or L.on == kind else "other"
 		why[word] = int(why.get(word, 0)) + 1
+		if L.has("why") and L.on == kind:
+			reds.append(L)
 		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < 12.0) and out.size() < most:
 			out.append([L.top, L.way, L])
 	print("Stairs at a %s: %d spots looked at: %s" % [kind, tries.size(), str(why)])
@@ -62,6 +65,7 @@ func places(kind: String, most := 6) -> Array:
 	return out
 
 
+var reds := []                                                 # the looks that said no
 func look_at_spot(q: Vector2) -> Dictionary:
 	f._hover = q
 	f._hover_ok = true
@@ -69,9 +73,12 @@ func look_at_spot(q: Vector2) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var L: Dictionary = f.stairs().look()
 	looks.append([(Time.get_ticks_usec() - t0) / 1000.0, "none" if L.is_empty() else "%s %s" % [L.get("on", "own"), L.get("why", "ok")]])
+	if slow.is_empty() or looks[-1][0] > slow[0]:
+		slow = [looks[-1][0], q]
 	return L
 
 
+var slow := []
 var looks := []
 ## The looks since the last asking: how long they took, by what they found.
 func told(what: String) -> void:
@@ -83,6 +90,25 @@ func told(what: String) -> void:
 		a.sort()
 		print("Stairs: ms %s, %s: %d looks, half under %.2f, 9 of 10 under %.2f, longest %.2f" % [what, k, a.size(), a[a.size() / 2], a[int(a.size() * 0.9)], a[-1]])
 	looks.clear()
+	if not slow.is_empty() and QA.has("speed"):
+		var q: Vector2 = slow[1]
+		look_at_spot(q)
+		var S = f.stairs()
+		var o := []
+		var t := func(name: String, c: Callable) -> void:
+			var t0 := Time.get_ticks_usec()
+			c.call()
+			o.append("%s %.2f" % [name, (Time.get_ticks_usec() - t0) / 1000.0])
+		t.call("again", S._look)
+		t.call("edges", S._edges)
+		for E in S._edges():
+			t.call("best of " + E.on, func(): S._best(E))
+			t.call("flight", func(): S._flight(E, 0.0))
+			t.call("down", func(): S._down(E.top, E.way, E.y, f.quays().land_y))
+			t.call("land", func(): f.quays().land_y(E.top + E.way * 3.0))
+			t.call("depth", func(): f.feet().depth(E.top + E.way * 3.0))
+		print("Stairs: ms the slowest %s, %.1f: %s" % [what, slow[0], ", ".join(o)])
+	slow = []
 
 
 func stone() -> int:
