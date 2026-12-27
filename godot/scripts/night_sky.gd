@@ -34,19 +34,28 @@ static func _colour(a: Array) -> Color:
 	return Color(float(a[0]), float(a[1]), float(a[2]))
 
 
-## What the night changes in the sky's numbers of this hour (main.gd sky_due). night: 0 by day, 1 deep at night.
-static func hour(due: Dictionary, night: float) -> void:
+## What the night changes in the sky's numbers of this hour (main.gd sky_due). night: 0 by day, 1 at night.
+static func hour(due: Dictionary, time_h: float, night: float) -> void:
 	var C: Dictionary = cfg.clouds
-	due["stars"] = smoothstep(float(cfg.stars.come_out[0]), float(cfg.stars.come_out[1]), night)
+	due["stars"] = smoothstep(float(cfg.stars.come_out[0]), float(cfg.stars.come_out[1]), 6.0 - absf(_from_midnight(time_h)))
 	due["cloud_cover"] = lerpf(0.5, float(C.cover), night)
 	due["cloud_thick"] = lerpf(0.88, float(C.thick), night)
 	due["cloud_lit"] = (due.cloud_lit as Color).lerp(_colour(C.lit), night)
 	due["cloud_shade"] = (due.cloud_shade as Color).lerp(_colour(C.shade), night)
 
 
+static func _from_midnight(time_h: float) -> float:
+	return fposmod(time_h + 12.0, 24.0) - 12.0
+
+
 ## How far the stars are turned at this hour, in radians: 0 at midnight; it jumps back at noon, when nobody sees them.
 static func turned(time_h: float) -> float:
-	return deg_to_rad(float(cfg.turn.degrees)) * (fposmod(time_h + 12.0, 24.0) - 12.0) / 12.0
+	return deg_to_rad(float(cfg.turn.degrees)) * _from_midnight(time_h) / 12.0
+
+
+## Turns a direction of the game into the stars' own frame (x to the bright heart of the Milky Way), when they are turned this far.
+static func into_stars(turn: float) -> Quaternion:
+	return _base * Quaternion(_pole, turn)                    # (the stars go from east to west; a direction of ours the other way)
 
 
 ## Every frame: the clock moves a few times a second, the stars run after it softly. A global number: the sky's own would have its light on the town worked out anew.
@@ -55,5 +64,5 @@ static func tick(time_h: float, delta: float) -> void:
 	if is_equal_approx(to, _turned):
 		return
 	_turned = to if absf(to - _turned) > 0.1 or _turned == INF else lerpf(_turned, to, 1.0 - exp(-delta / maxf(float(cfg.turn.ease), 0.01)))
-	var q := _base * Quaternion(_pole, _turned)               # (the stars go from east to west; a direction of ours the other way)
+	var q := into_stars(_turned)
 	RenderingServer.global_shader_parameter_set(&"star_turn", Vector4(q.x, q.y, q.z, q.w))

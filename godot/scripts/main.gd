@@ -2560,7 +2560,7 @@ func _apply_time() -> void:
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,
 		"cloud_offset": wind * (time_h * -0.0126)}
-	NightSky.hour(sky_due, night)                        # N41: stars, and the clouds before them
+	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()

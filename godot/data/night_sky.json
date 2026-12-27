@@ -6,10 +6,10 @@
   "low": [0.185, 0.225, 0.29]
  },
  "stars": {
-  "about": "light: how bright the stars are (1 = as made; more, and they outshine the town's windows). twinkle: how much their light wavers, 0 = not at all. come_out: how dark it must be before the first star is seen, and when all of them are out (0 = day, 1 = deep night).",
+  "about": "light: how bright the stars are (1 = as made; more, and they outshine the town's windows). twinkle: how much their light wavers, 0 = not at all. come_out: how many hours after sunset the first star is seen, and when all of them are out (sunset is at 18:00; in the morning the same, backwards).",
   "light": 1.0,
   "twinkle": 0.3,
-  "come_out": [0.45, 1.0]
+  "come_out": [0.4, 1.9]
  },
  "milky_way": {
   "about": "light: how bright the band is, 0 = none. heart_way: where its bright heart stands at midnight, in degrees from the south towards the east. heart_high: how high, in degrees above the horizon. lean: how steeply the band climbs from there to the upper left, in degrees (0 = flat along the horizon, 90 = straight up).",
