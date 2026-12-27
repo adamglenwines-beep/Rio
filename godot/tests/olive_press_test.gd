@@ -7,11 +7,13 @@ const H := preload("res://scripts/households.gd")
 const PY := preload("res://scripts/press_yard.gd")
 
 var fails := 0
+var checks := 0
 
 
 func ok(yes: bool, what: String) -> void:
 	print(("PASS " if yes else "FAIL ") + what)
 	fails += 0 if yes else 1
+	checks += 1
 
 
 func house(id: String, town: int, function := "home", floors := 1) -> Dictionary:
@@ -63,5 +65,5 @@ func _initialize() -> void:
 	ok(PY.along_front(11.0, doors, 3.5, func(_p: Dictionary, _u: float) -> bool: return false).is_empty(), "nor one with no free ground")
 	PropKit.ready()
 	ok((PY.cfg.front.pieces + PY.cfg.yard.pieces).all(func(p): return PropKit.pieces.has(str(p.prop))), "every piece is in the kit")
-	print("Olive press test: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
+	print("Olive press tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
