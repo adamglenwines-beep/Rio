@@ -278,7 +278,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 **Batch 4, new things.**
 - [x] v1.468 **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
 - [x] v1.462 **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
-- [ ] **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
+- [x] v1.476 **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
 - [ ] **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
   join. **"Please give your best of 4 attempts"**: his word for this one job, over the rule of three.
 - [x] v1.467 **N2 · The foam at the beach and the rocks, like Adam's pictures** (Adam, 27 Dec, 11 pm: "a marked improvement on ours"; go given with the pictures). Looks only: no boat, depth, wave height or rule changes. One version, then his feedback.
@@ -375,10 +375,10 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - Its card says what it did: "Saved 9 fish last night. 4 spoiled: too far to carry", or no salt, or full.
   - A setting to salt part of the catch first, for export, was offered to him and he has not answered: **do not build it.**
   - After O5, so that he can see on the graph what it saves. One version, then his feedback.
-- [ ] **O8 · go · Lemons do not spoil** (same message: "Lemons shouldn't perish"). `time.json` keeps.lemons is 2 sunrises now (that was Claude's pick). Make it never, as firewood and salted fish.
+- [x] v1.477 **O8 · go · Lemons do not spoil** (same message: "Lemons shouldn't perish"). `time.json` keeps.lemons is 2 sunrises now (that was Claude's pick). Make it never, as firewood and salted fish.
   - **They must not pile up without end:** his town picks up to 70 a day and families do not use them all. So growers rest while the town holds enough (Claude's pick: the town's own limit where limits are on, otherwise about three days of what it uses), and the grower's card says why. Old crates of one kind at one place are kept as one heap, so that the live count does not grow longer every day.
   - Small: numbers and words. Beside O5.
-- [ ] **O9 · go · What keeps and what spoils** (Adam, 28 Dec, 2:06 am). Together with O8. Numbers and words, except for the makers' rest.
+- [x] v1.477 **O9 · go · What keeps and what spoils** (Adam, 28 Dec, 2:06 am). Together with O8. Numbers and words, except for the makers' rest.
   - **All seafood spoils at one moment:** fish, anchovies, tuna and shellfish at 22:00 on the day after landing (`real_carry.json` fish.spoil_hour, spoil_days; the others go at the end of the day now). Salted fish never. O7 collects before that hour.
   - **Bread does not spoil** ("Remove bread as a perishable item").
   - **Olive oil and wine keep** ("They should keep"): `keeps_days` is 1 for them now, so what is not sold goes at the end of the day. Pottery and clothing have the same fault (day 122 of his save: 23 pottery, 32 clothing and 17 wine lost in one day): they keep too (Claude's pick, he was told).
