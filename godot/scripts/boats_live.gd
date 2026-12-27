@@ -342,8 +342,13 @@ static func hours(T: Dictionary) -> Array:
 		out.append(float(P.ship.hour))
 	for k in P.get("quays", []):
 		for b in T.places.get(k, []):
-			out.append(LiveFish.since(T, k, LiveFish.food_of(b)) + float(cfg().fetch_after_h))
+			out.append(fetch_hour(T, k, LiveFish.food_of(b)))
 	return out
+
+
+## From when on (today's hours) what lies here is fetched by those who need it: so long after somebody last came for it. The night does not count (as WorksLive.fetch_hour).
+static func fetch_hour(T: Dictionary, key: String, good: String) -> float:
+	return maxf(LiveFish.since(T, key, good), float(Coin.cfg.day.dawn_hour)) + float(cfg().fetch_after_h)
 
 
 ## One moment of the live rules (LiveFish._moment). Rules only: nothing but T is read or changed here.
@@ -427,7 +432,7 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 	for k in P.get("quays", []):
 		for b in T.places.get(k, []):
 			var g := LiveFish.food_of(b)
-			if LiveFish.since(T, k, g) + float(cfg().fetch_after_h) <= t + 0.0001:
+			if fetch_hour(T, k, g) <= t + 0.0001:
 				D.look[k] = true
 				if not opened.has(k + "|" + g):
 					opened[k + "|" + g] = true
@@ -506,7 +511,7 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 	else:
 		var D := LiveDay.kept(T)
 		if D != null:
-			D._at(float(T.hour) + float(cfg().fetch_after_h), "")
+			D._at(fetch_hour(T, key, name), "")
 	T["next"] = minf(float(T.get("next", INF)), float(T.hour))   # (it is looked at now)
 
 
