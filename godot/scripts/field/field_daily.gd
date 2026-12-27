@@ -386,7 +386,7 @@ func has_site(tid: int) -> bool:
 
 ## W1, N17: everything still being built that wants stone or wood day by day, the first begun first: quays, piers, breakwalls and terraces. (tid = -1: of every town.)
 func site_list(tid := -1) -> Array:
-	var out := services.filter(func(s): return HarbourSite.is_one(s) and (tid < 0 or int(s.get("town", 0)) == tid))
+	var out := services.filter(func(s): return HarbourSite.waits(s) and (tid < 0 or int(s.get("town", 0)) == tid))      # (N11: a boat ramp wants nothing more)
 	if not Terraces.at_work:
 		return out
 	var all := []
@@ -569,6 +569,30 @@ func _site_done(s: Dictionary) -> void:
 			if e[0] == s:
 				said += " " + breakwalls().words(e[1])
 	_sites_said += (" " if _sites_said != "" else "") + said
+
+
+## N11: a boat ramp is placed and paid for: how long the masons take (0 = it stands at once: a ramp of before the new stonework).
+func ramp_secs() -> float:
+	BoatRamp.ready()
+	return float(BoatRamp.cfg.build.days) * float(Coin.cfg.rent.every_seconds) if hill and BoatRamp.on() and StoneRun.on("stone") else 0.0
+
+
+## N11: asked in every picture: a boat ramp whose last stone lies is one from now on, for the boats, the winch and all rules.
+func ramps_done() -> void:
+	var said := ""
+	for s in services:
+		if s.has("site") and HarbourSite.timed_over(s):
+			s.erase("site")
+			var b := Towns.book(int(s.get("town", 0)))
+			said = str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
+	if said == "":
+		return
+	_save_services()
+	_moored_sig = ""
+	refresh(false, _by_parts())
+	note = said
+	if game_ui:
+		game_ui.toast(said)
 
 
 ## J4: every town's name by id, for the route lines.
@@ -959,6 +983,44 @@ func night_pump() -> void:
 		return                                               # one town a frame
 
 
+## O4 (28 Dec 2026): when a change of the town is worked out in parts, each town's trades are worked out before the families have their turn, a little in
+## each picture (they were 0.2 to 0.3 s of the stop at every change of a grown town). _households_turn uses them if what they were made from is still exactly
+## the same then, else it works them out itself as before: the same numbers either way.
+var ahead_hits := 0                         # how often they were (for checks)
+var _trade_ahead := {}                      # town -> {"sig", "w"}
+func _trades_ahead(houses_new: Array) -> void:
+	_trade_ahead = {}
+	if households == null or Pace.old:
+		return
+	var me := pace.begin("trades")
+	var houses_was: Array = plots.houses
+	plots.houses = houses_new                                   # (only while they are asked: between two pictures the old ones are back)
+	var town := households_town()
+	var asked := {}
+	for tid in (Towns.ids() if Towns.on else [0]):
+		var w_in := _trade_input(tid, town, town.services.filter(func(s): return int(s.get("town", 0)) == tid))
+		var map := {"lanes": w_in.lanes, "piazzas": w_in.piazzas}
+		w_in.erase("lanes")
+		w_in.erase("piazzas")
+		asked[tid] = w_in.duplicate(true).merged(map)             # (as it is now, whatever happens in the pictures between)
+	plots.houses = houses_was
+	for tid in asked:
+		if pace.over() and await pace.gone("trades", me):
+			return
+		var sig := _ahead_sig(asked[tid])
+		var w: Dictionary = await Trades.work_apart(asked[tid], households, pace, me)
+		if w.is_empty():
+			return
+		_trade_ahead[tid] = {"sig": sig, "w": w}
+
+
+static func _ahead_sig(w_in: Dictionary) -> int:
+	var c := w_in.duplicate()
+	c.erase("lanes")                                           # (the walking map goes by its number, "walk_key")
+	c.erase("piazzas")
+	return hash(c)
+
+
 func _households_turn() -> void:
 	var _t3 := Time.get_ticks_usec()
 	var T3 := {}
@@ -983,7 +1045,10 @@ func _households_turn() -> void:
 		var w_in := _trade_input(tid, town, svs)
 		var w: Dictionary = {}
 		var pre: Dictionary = _night_trade.get(tid, {})
-		if not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
+		if _trade_ahead.has(tid) and int(_trade_ahead[tid].sig) == _ahead_sig(w_in):   # O4
+			w = _trade_ahead[tid].w
+			ahead_hits += 1
+		elif not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
 			w = (pre.w as Dictionary).duplicate(true)
 			night_hits += 1
 		else:
@@ -1011,6 +1076,7 @@ func _households_turn() -> void:
 						_stock_fed[tid] = int(_stock_fed[tid]) + 1
 		trade_by[tid] = w
 		parts.append([w, idx])
+	_trade_ahead = {}
 	trade = Trades.merge(parts)
 	town["supply"] = {"food": trade.fed}
 	if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
@@ -1209,9 +1275,11 @@ func _well_looks() -> Dictionary:
 ## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
 ## The wait follows how well the families already there are served (play.gd).
 ## U1: the clock goes on by the speed chosen; the rules go by it in equal steps (GameClock), the same ones at any speed.
-func _play_tick(delta: float) -> void:
+## O4 (28 Dec 2026): `played` = asked by the game's own picture, not by a test. A stop of over 0.25 s in play was taken for a test that runs the clock on:
+## all that was due was then done in one go in the next picture, and one stop made another.
+func _play_tick(delta: float, played := false) -> void:
 	var frame := Engine.get_process_frames()
-	_tick_whole = delta > 0.25 or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
+	_tick_whole = (delta > 0.25 and not played) or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
 	_tick_frame = frame
 	GameClock.go(delta, _tick_whole)
 	if not _day_parts.is_empty():
@@ -1267,8 +1335,11 @@ func _only_ground() -> bool:
 
 ## One step of the game's clock: `seconds` of the day have gone by since the last one; at its last moment the day ends.
 func _rules_step(seconds: float, day_ends: bool) -> void:
+	var _fn := FreezeLog.now()
 	works_tick(seconds / GameClock.day())                     # U1 (v1.222): the builders work by the game's clock
+	_fn = FreezeLog.fine("rules: builders", _fn)
 	sea_step(seconds, day_ends)                               # N34: the boats at sea
+	_fn = FreezeLog.fine("rules: boats at sea", _fn)
 	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on
 	else:                                                     # rent day (v1.60): every town does its own sums (F1)
@@ -1278,7 +1349,9 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		_day_parts.append_array([_day_saved, _day_routes, _day_boats, _day_told_all, func(): refresh(false, _by_parts()), _day_sites, _day_done.bind(seconds)])
 		_day_note = ""
 		return
+	_fn = FreezeLog.now()
 	_day_arrivals(seconds)
+	FreezeLog.fine("rules: arrivals", _fn)
 
 
 ## N34 (27 Dec 2026): one step of the rules' clock for the boats at sea. Whatever a boat brings is there at the moment the boat is, not at the next dawn.
@@ -1441,7 +1514,7 @@ func _day_told_all() -> void:
 	records_day()                                           # P1: every town writes the day down
 	_fn = FreezeLog.fine("records", _fn)
 	_day_note = note                                        # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
-	_sites_due = services.any(HarbourSite.is_one) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
+	_sites_due = services.any(HarbourSite.waits) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
 	_sites_said = ""
 
 
@@ -2224,7 +2297,9 @@ var live_planned := -1                   # the picture in which the last one was
 func _live_plans_ahead() -> bool:
 	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not LiveFish.on() or not _day_parts.is_empty():
 		return false
+	var _fk := FreezeLog.now()
 	var sig := _live_key()
+	FreezeLog.fine("rules: has anything changed", _fk)
 	if sig == _live_sig:
 		return false
 	if _plans_for != sig:
@@ -2233,7 +2308,10 @@ func _live_plans_ahead() -> bool:
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
 		return false
-	if _harbour_first():
+	_fk = FreezeLog.now()
+	var wait := _harbour_first()
+	FreezeLog.fine("rules: is the harbour ready", _fk)
+	if wait:
 		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
 	var tid = _plans_left.pop_front()
