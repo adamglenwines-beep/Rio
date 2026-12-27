@@ -70,10 +70,10 @@
    "winemaker": "winemaker",
    "fibre_gatherer": "fibre_gatherer",
    "clothing_workshop": "clothing_workshop",
-   "clay_digger": "clay",
-   "potter": "pottery",
-   "baker": "bread",
-   "olive_grower": "olives"
+   "clay_digger": "quarry",
+   "potter": "clothing_workshop",
+   "baker": "clothing_workshop",
+   "olive_grower": "lemon_grower"
   }
  },
  "sizes": {
@@ -335,38 +335,6 @@
   "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
  "_tools_about": "Build-bar plan B1, B2 (v1.272): key = the letter that picks the tool (free letters only: W A S D Q E R F T, M, X, Z, Y and 1 to 9 are taken); icon = its line picture on the square button.",
- "function_menu": {
-  "about": "O17 (28 Dec 2026, Adam: 'smaller building functions menu ... Use Manor Lords as inspiration. It has icons that you can hover over'): the house functions as small squares in two short rows (scripts/function_menu.gd). The square is in the function's own colour, the one its houses are painted in (data/trades.json colours); its picture is ui/icons/functions/<function>.png (tools/icons/make_function_icons.py), else the one of icons.jobs. levels = the groups from left to right, each with as many small house marks above it as its level: the level at which a family first asks for the good. It is an order only and locks nothing. A name that the game does not have yet is left out (furniture_maker waits for O16); a function that no group names goes into the last group. rows = how many squares stand above each other. square, picture = their sides; gap = between squares, group_gap = between groups; mark = the size of a house mark, count = the letters of the number of houses; edge = the bright edge of the chosen one; dim = how much of a square is left when this house cannot be it. cards: what the small card says on hovering: from, to = pictures of what it uses and makes (data/icons.json), line = one short line, no = why this house cannot be it, in a few words. words: hint_one, hint_house, hint_brush = the line above the squares (no house chosen; a house chosen; painting many); no_sea, bad_terrace = the other reasons.",
-  "rows": 2, "square": 42, "picture": 36, "gap": 4, "group_gap": 16, "mark": 11, "count": 10, "edge": 3, "dim": 0.3,
-  "levels": [
-   ["home", "fishing", "woodcutter", "quarry"],
-   ["anchovy", "lemon_grower", "fibre_gatherer", "baker"],
-   ["winemaker", "osteria_house", "clothing_workshop", "clay_digger", "furniture_maker"],
-   ["shellfish", "potter", "olive_grower"]
-  ],
-  "words": {
-   "one": "One house", "one_line": "Click a house",
-   "hint_one": "Click a house", "hint_house": "This house", "hint_brush": "Drag over houses",
-   "no_sea": "Too far from the sea", "bad_terrace": "Its terrace cannot be worked"
-  },
-  "cards": {
-   "home": {"name": "Plain home", "from": [], "to": ["families"], "line": "No trade"},
-   "fishing": {"name": "Fishing", "from": [], "to": ["fish"], "line": "By the sea"},
-   "woodcutter": {"name": "Woodcutter", "from": [], "to": ["wood"], "line": "Near woods", "no": "No woods near"},
-   "quarry": {"name": "Quarry", "from": [], "to": ["stone"], "line": "Near a stone spot", "no": "No stone near"},
-   "anchovy": {"name": "Anchovies", "from": [], "to": ["anchovy"], "line": "By an anchovy ground", "no": "No anchovies near"},
-   "lemon_grower": {"name": "Lemon grower", "from": [], "to": ["lemon_grower"], "line": "Near a lemon terrace", "no": "No lemons near"},
-   "fibre_gatherer": {"name": "Fibre gatherer", "from": [], "to": ["fibre_gatherer"], "line": "Near the fibre field", "no": "No fibre near"},
-   "baker": {"name": "Baker", "from": [], "to": ["bread"], "line": "Needs flour"},
-   "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
-   "osteria_house": {"name": "Osteria", "from": [], "to": ["osteria"], "line": "Touches a piazza", "no": "No piazza beside it"},
-   "clothing_workshop": {"name": "Clothing workshop", "from": ["fibre_gatherer"], "to": ["clothing_workshop"], "line": "Needs fibre"},
-   "clay_digger": {"name": "Clay digger", "from": [], "to": ["clay"], "line": "Near a clay bank", "no": "No clay near"},
-   "shellfish": {"name": "Shellfish", "from": [], "to": ["shellfish"], "line": "By a shellfish spot", "no": "No shellfish near"},
-   "potter": {"name": "Potter", "from": ["clay"], "to": ["pottery", "tiles"], "line": "Needs clay"},
-   "olive_grower": {"name": "Olive grower", "from": [], "to": ["olives"], "line": "Needs an olive press", "no": "No olives near"}
-  }
- },
  "tools": [
   {
    "id": "draw",

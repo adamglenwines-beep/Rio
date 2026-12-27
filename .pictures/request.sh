@@ -1,5 +1,5 @@
-AT='/home/user/wt/spoiled'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spoiledb2'
-LIMIT=1800
+AT='/home/user/wt/clothes'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-clothes'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/spoiled/oldfresh2.out' 'bash' '-c' 'cd beside && bash ../tools/run/fresh_start.sh /tmp/claude-0/s/694582732614/scratchpad/spoiled/oldfresh2.log')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/netnew.log' 'godot' '--headless' '--fixed-fps' '12' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--net' '--qasave=late' '--qa=res://tests/qa/net_check.gd')

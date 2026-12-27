@@ -344,15 +344,8 @@ void fragment() {
 		wet *= 1.0 - live * (1.0 - shore_damp);
 		c = mix(c, c * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), wet);
 		if (live > 0.5 && wp.y < 1.2) {      // V14: the waves run up the sand and draw back
-			vec2 at_v = shore_spot(wp.xz).xy;
-			vec2 te = textureLod(shore_waves, at_v, 0.0).rg;
-			vec3 sn1 = texture(noise_tex, wp.xz * 0.017 + vec2(0.13, 0.57)).rgb;
-			vec3 sn2 = texture(noise_tex, wp.xz * 0.11 + vec2(0.0, 0.31)).rgb;
-			if (shore_beat.z > 1.5) {        // N2: a long front, holes that point down the beach, and the line it leaves
-				c = mix(c, shore_on_sand_long(c, wp, at_v, te, sn1, sn2, smoothstep(0.14, 0.8, length(fwidth(wp.xz)) * 0.7), shore_rough, shore_shine), relief);
-			} else {
-				c = mix(c, shore_on_sand(c, wp, te, sn1, sn2, shore_rough, shore_shine), relief);
-			}
+			vec2 te = textureLod(shore_waves, shore_spot(wp.xz).xy, 0.0).rg;
+			c = mix(c, shore_on_sand(c, wp, te, texture(noise_tex, wp.xz * 0.017 + vec2(0.13, 0.57)).rgb, texture(noise_tex, wp.xz * 0.11 + vec2(0.0, 0.31)).rgb, shore_rough, shore_shine), relief);
 		}
 	} else {
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));
