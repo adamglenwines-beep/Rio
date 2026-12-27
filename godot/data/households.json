@@ -1723,16 +1723,6 @@
    ],
    "box_name": "salt grey"
   },
-  "salt_pans": {
-   "about": "O14 (28 Dec 2026): salt pans, placed with the Terraces tool, not from the Build menu: the game finds their shape (data/salt_pans.json).",
-   "name": "salt pans",
-   "serves": "salt: two salt worker families work one",
-   "needs_spring": false,
-   "props": [],
-   "whole": true,
-   "box": [0.86, 0.9, 0.92],
-   "box_name": "salt white"
-  },
   "salting_house": {
    "door": [
     0,
