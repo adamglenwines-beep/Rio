@@ -958,7 +958,9 @@
   "rest": {
    "about": "O8, O9 (28 Dec 2026): what keeps must not pile up without end, so its makers rest while the town holds enough. goods = the goods this is for. Enough = the town's own limit (Production screen, limits.json) or, with none set, `days` days of what the town uses: the most that was bought and sent away in one of its last `use_days` days, and never less than `least`. Each day just so many families work as make one day's use, and `catch_up` of what is missing from (or over) enough; the rest of them make only what they use at home. On the lowest town level, where families buy at the maker's door, nobody rests, but no more than that goes to the stalls. most_units = the most of one of these goods a town carries over in the day's sum. on = false: nobody rests. Claude's picks, but for the town's own limit.",
    "on": true,
-   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing"],
+   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing", "wood"],
+   "wood_about": "O11 (28 Dec 2026): wood here is the firewood; the woodcutters fell timber as before while they rest. Its crates are carried live now, so more than is burnt must not be made without end.",
+   "names": {"wood": "firewood"},
    "days": 3,
    "use_days": 4,
    "least": 12,
@@ -970,7 +972,7 @@
     "all": "Resting: the town holds %d %s, enough",
     "tiles": "Only roof tiles: the town holds %d %s, enough",
     "door": "Makes less: the town holds %d %s, enough",
-    "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
+    "at_door": "%d %s famil%s no %s or store house in carrying reach: what they make waits at their door for a boat", "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
    }
   },
   "most_units": 200

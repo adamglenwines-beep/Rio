@@ -1,6 +1,0 @@
-{
- "about": "v1.281 (rules in scripts/gather.gd): goods that come from where they really are. A family whose trade has a good listed here walks from its house to the nearest ground of that resource (islands' `resources`), picks there, and carries the day's goods home; from the house they go on as before. Looks only for now: how much is made, and when it reaches the stalls, is still the day's sum. For each good: resource = the kind of ground; out_h = the hours between which the picker leaves home; pick_h = hours spent picking, during which the count goes up one at a time; inside = how far into the ground the picking spot is, as a share of its radius from the edge nearest the house; fan_deg = the houses spread their spots over this many degrees of the ground, so two pickers do not stand on one spot. With the good shown on the map, its picture and the number picked so far stand over the picker, at the trees and on the walk home, and a line runs from the trees to the house.",
- "goods": {
-  "lemons": {"resource": "lemons", "out_h": [7.2, 7.8], "pick_h": 2.5, "inside": 0.55, "fan_deg": 90.0}
- }
-}

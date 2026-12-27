@@ -637,7 +637,7 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 		var fb := Towns.book(int(v.from))
 		if s == null:                                            # the site was taken away meanwhile: the boat brings its load home
 			for g in ["stone", "wood"]:
-				fb.stock[g] = int(fb.stock.get(g, 0)) + int(v.cargo.get(g, 0))
+				Stock.put(fb, g, int(v.cargo.get(g, 0)), "boat_back")
 				Records.note(int(fb.id), g, "back", int(v.cargo.get(g, 0)))
 			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
 			Records.note(int(fb.id), "coin", "back", int(v.cargo.get("coin", 0)))
@@ -2738,7 +2738,7 @@ func raise_dockhouse(s: Dictionary) -> String:
 	if (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
 		return "raising the dockhouse to level %d wants %d coin and %d stone" % [lv + 1, c, st]
 	Coin.purse -= c
-	Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+	Stock.take(-1, "stone", st, "dockhouse")
 	if Origins.on:
 		Origins.spend(Towns.book(), st)
 	Records.note(int(Towns.book().id), "coin", "building", c)
@@ -2783,18 +2783,18 @@ func dockhouse_level(tid: int) -> int:
 ## K3 (26 Dec 2026): how much of a live good a town's store houses and stalls hold now (a good on the daily sum: no limit): boats and the trading ship
 ## take no more than that, so nothing is sent off that was not there.
 func live_held(tid: int, good: String) -> int:
-	if not RealCarry.on or not LiveFish.on() or not NewTime.foods().has(good) or not LiveFish.towns.has(tid):
+	if not RealCarry.on or not LiveFish.on() or not NewTime.goods().has(good) or not LiveFish.towns.has(tid):
 		return 1 << 30
 	var n := 0
 	var T: Dictionary = LiveFish.towns[tid]
 	for k in T.places:
-		if str(k).begins_with("store:") or str(k).begins_with("stall:"):
+		if str(k).begins_with("store:") or str(k).begins_with("stall:") or (str(k).begins_with("land:") and GoodsLive.has(good)):
 			n += LiveFish.held_food(T, str(k), good)
 	return n
 
 
 func _put_by(tid: int, good: String) -> int:
-	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.foods().has(good) else 0
+	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.goods().has(good) else 0
 
 
 func routes_day() -> String:
@@ -3890,12 +3890,12 @@ func place_pier(plan: Dictionary) -> String:
 		return ""
 	var b := Towns.book(tid)
 	var c: Dictionary = plan.cost
-	b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
+	Stock.take(b, "wood", int(c.wood), "building")
 	Records.note(int(b.id), "wood", "building", int(c.wood))
 	if int(c.stone) > 0:
 		if Origins.on:
 			Origins.spend(b, int(c.stone))
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+		Stock.take(b, "stone", int(c.stone), "building")
 		Records.note(int(b.id), "stone", "building", int(c.stone))
 	if int(c.coin) > 0:
 		b.purse = int(b.purse) - int(c.coin)
@@ -4321,7 +4321,7 @@ func wall_finish() -> bool:
 	var b := Towns.book(tid)
 	if Origins.on:
 		Origins.spend(b, int(c.stone))
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+	Stock.take(b, "stone", int(c.stone), "building")
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
@@ -4675,7 +4675,7 @@ func boats_catch(good: String) -> Array:
 	var out := []
 	for tid in LiveFish.towns:
 		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
-			if str(L.get("good", "fish")) != good:
+			if str(L.get("good", "fish")) != good or bool(L.get("landed", false)) or str(L.get("park", "")) in ["house", "shore"]:   # (O11: nothing aboard, as LiveFish.aboard says)
 				continue
 			var bs: Array = by.get(str(L.house), [])
 			if bs.is_empty() or not FishingDay.on():
@@ -4693,7 +4693,7 @@ func boats_catch(good: String) -> Array:
 				continue
 			var all := LiveFish.shown(L)
 			for i in bs.size():                                  # H1: each boat's own part of the catch goes up while that boat fishes
-				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
+				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours_lately(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
 				if n > 0:
 					var gp: Vector3 = (bs[i] as Node3D).global_position
 					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": n})
