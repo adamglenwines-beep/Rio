@@ -27,6 +27,13 @@ His words: "this is an unattended run. I won't be looking at the computer for 24
   - A plain fault is not a matter of looks: a hole, something floating or going through a wall, a button that does nothing. Mend those before you publish.
   - Work on function (O11, O6, O12) still goes on until it works, up to three tries for each way.
   - In the handover, put a list "Looks for you to judge": version, where to look, one picture, and in one line what you would change next. Do not wait for his answer.
+- **Read the art guide before any job of looks:** `docs/art-guide/README.md` (Adam, 28 Dec, 9:39 am: "Yes please"). It is short and mostly pictures. Put it in the brief of every helper who changes how something looks; the first version is then nearer to what
+  he wants. It is a first draft: his newest word counts above it. When he says yes or no to a look, change its line there in the same push.
+- **A fresh reviewer for the two big jobs, before they go out** (Adam, same message): **O11**, and **O12 with O6**. Not for small jobs, and not for looks: Adam judges those.
+  - A helper who has not built any of it, Opus, high. It gets Adam's words for the job, the version to try and the list of what to look for, not the builders' own praise. It changes no code.
+  - It plays as he does: a new town with real clicks, a poor town, a late town, two islands. For O11: no crate lost or doubled, nobody starves for want of carriers, building never stops for good, what the card, the graph and the arrows say is the same as
+    what is seen, saving and loading in the middle of a trip, and the speed of the day 122 town. For O12 with O6: what he sets is what really happens, and it can be put back.
+  - It writes down only real faults, worst first, each with how to see it again. The builders mend them. **One round;** a second look only at what was mended, and only if the first found something big. Two reviews were 27% of V3's cost.
 - **Never rush a job to stay under a size limit, and never leave out a check for it.** See rule 3 of the four usage rules: 250,000 is a checkpoint now.
 - **The order of the open jobs is new:** see the first line of "The order".
 
