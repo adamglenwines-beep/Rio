@@ -57,16 +57,18 @@ Each picture has a label:
 
 - Clear warm sun. Shade is deep but **not blue**. No haze by day; strong colours.
 - Soft dark edges in corners and under the eaves.
+- The rooms behind lit windows are **approved**.
 - Night: small cool stars and a soft Milky Way. Bright stars looked like snow.
 
 ## Cliffs, terraces and plants
 
 | ![](cliffs.jpg) | ![](terraces.jpg) | ![](plants.jpg) |
 |---|---|---|
-| **Approved** | **Not judged** since it was softened | **Approved** |
+| **Approved** | **Fine for now** (28 Dec) | **Approved** |
 
 - Cliffs are one solid mass with long slanted cracks. **Not** a heap of boulders. Leave the dark slabs at the edge as they are.
-- Terrace walls: visible, but blended into the hill.
+- Terrace walls: visible, but blended into the hill. 2.4 metres high.
+- Gorgona has its own stone, grey with a breath of green. **Approved.**
 - Dry grass, spiky shrubs, bushes in loose patches. Fewer plants rather than more. Nothing may float.
 - Trees: the number is right. The remade lemon is approved. The remade olive, stone pine and fig were turned down as a downgrade; keep the old ones.
 
@@ -77,6 +79,7 @@ Each picture has a label:
 | **Target**, clear shallows | **Not judged**, new foam |
 
 - Clear turquoise shallows, dark stones on the bottom, moving lace of sunlight, then deep blue.
+- The way the sunlight moves on the sea floor is **approved**.
 - Foam comes in long torn fronts on open beaches. Harbours and coves stay calm.
 - **Not:** a criss-cross pattern, a cloth-like surface, white everywhere, or so many rocks that no boat could land.
 
