@@ -6,16 +6,19 @@ extends RefCounted
 
 static var parts := {}                 # gozzo.res: "boat", "oars_in", "child", "rower" (a mesh for each moment), "sit", "at", "rest", "skin"
 static var _tips := PackedVector3Array()   # where the tip of the blade on his left is at each moment of the stroke, in the boat
+static var _him := {}                  # O3: row_bones.res: the man at his oars, bent by bones, in the clothes of the man with the rope; "rower" and "sit" are only his oars
 static var _paint: ShaderMaterial      # one material for every boat and oar; the hull's colours are each boat's own (instance uniforms)
 
 var rowing: Rowing
 var place := 0                         # whose boat it is, as a number (board())
 var boat: Node3D
 var man: MeshInstance3D
+var him: MeshInstance3D                # O3: the man himself; `man` is his two oars, and he goes with them
 var child: MeshInstance3D
 var laid: MeshInstance3D               # the oars in the boat, while nobody is aboard
 var _shown := -2                       # the moment drawn (-1 = sitting)
 var _on := -1.0
+var _row := -1.0
 var _last := Vector2.INF
 var _yaw := 0.0
 var _dip := Vector2.ZERO
@@ -48,7 +51,7 @@ static func ready() -> void:
 		_paint.set_shader_parameter(e[0], load("res://kit/props/gozzo/%s.webp" % e[1]))
 	_paint.set_shader_parameter("wood", float(L.wood))
 	_paint.set_shader_parameter("paint", float(L.paint))
-	var him := _figure("res://kit/people/man")
+	_him = RopeMan.read("row_bones", "row", "bones_rower")
 	(parts.child as ArrayMesh).surface_set_material(0, _figure("res://kit/props/gozzo/child"))
 	for m: ArrayMesh in [parts.boat, parts.oars_in]:
 		m.surface_set_material(0, _paint)
@@ -60,11 +63,10 @@ static func ready() -> void:
 	under.set_shader_parameter("seen", float(Rowing.cfg.oars.through_seen))
 	oars.next_pass = under
 	for m: ArrayMesh in (parts.rower as Array) + [parts.sit]:
-		m.surface_set_material(0, him)
-		m.surface_set_material(1, oars)
+		m.surface_set_material(0, oars)
 	_tips.clear()
 	for m: ArrayMesh in parts.rower:
-		var v: PackedVector3Array = m.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+		var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var far := 0.0
 		for q in v:
 			far = maxf(far, q.x)
@@ -139,13 +141,15 @@ static func board(to: Node3D, place: int) -> GozzoNew:
 	g.laid = to.get_node("Hull/OarsIn")
 	var L: Dictionary = Rowing.cfg.look
 	g.man = _mesh(to, "Man", parts.sit, float(L.lighter.crew))
+	g.him = _mesh(g.man, "Him", _him.mesh, float(L.lighter.crew))
 	g.child = _mesh(to, "Child", parts.child, float(L.lighter.crew))
-	for mi: MeshInstance3D in [g.man, g.child]:
+	g.man.visible = false
+	g.child.visible = false
+	for mi: MeshInstance3D in [g.man, g.him, g.child]:
 		mi.set_meta("not_hull", true)
-		mi.visible = false
 		mi.extra_cull_margin = 0.5
 		mi.visibility_range_end = float(L.crew_seen)
-	g.man.set_instance_shader_parameter("pick", clothes(place))
+	g.him.set_instance_shader_parameter("pick", clothes(place))
 	g.child.set_instance_shader_parameter("pick", clothes(place + 1))
 	if NetThrow.on():
 		g.net = NetShow.rig(to, g, place)
@@ -160,24 +164,6 @@ static func clothes(place: int) -> Vector3:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([place, "clothes"])
 	return Vector3(rng.randf(), rng.randf(), rng.randf())
-
-
-## N35: how sharply the boat turns on its way in (degrees each metre, + = to port), told every frame: beyond a certain bend the oar on the inner side holds water.
-var turns := 0.0
-var _holds := Vector2.ZERO
-var _held := Vector2.ZERO
-var _middle := 0.0
-
-func _hold(seconds: float) -> void:
-	if turns == 0.0 and _holds == Vector2.ZERO:
-		return
-	var O: Dictionary = ComesIn.cfg.oars
-	var much := smoothstep(float(O.from), float(O.full), absf(turns)) if rowing.rows else 0.0
-	if _middle == 0.0:
-		for q in _tips:
-			_middle += q.z / _tips.size()
-	var step := seconds / float(O.eases)
-	_holds = Vector2(move_toward(_holds.x, much if turns > 0.0 else 0.0, step), move_toward(_holds.y, much if turns < 0.0 else 0.0, step))
 
 
 ## Where the boat is and what it does now (BoatRoutes' state; "slide" on a ramp or beach; "turn" = it swings round at its fishing ground), every frame it is out. seconds: real ones, 0 while
@@ -216,7 +202,6 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 	if lay_by and state == "back":
 		rowing.lay = true
 	rowing.go(state, went, at.distance_to(home), seconds)
-	_hold(seconds)
 	_show()
 	return rowing.surge()
 
@@ -252,7 +237,7 @@ func fade(much: float) -> void:
 	if much == _seen:
 		return
 	_seen = much
-	for mi: MeshInstance3D in [man, child, tosser, net.man if net != null else null]:
+	for mi: MeshInstance3D in [him, child, tosser, net.man if net != null else null]:
 		if mi != null:
 			mi.set_instance_shader_parameter(&"seen", much)
 
@@ -285,6 +270,10 @@ func _show() -> void:
 	if part != _on:
 		_on = part
 		man.set_instance_shader_parameter("onward", part)
+	var row := float(_him.clips.laid[0]) + part if i < 0 else rowing.phase * (int(_him.clips.stroke[1]) - 1)
+	if row != _row:
+		_row = row
+		him.set_instance_shader_parameter("row", row)
 
 
 ## H2: did it have to wait for its net, and is not where the day's clock has it?
@@ -330,7 +319,6 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		net.ride(sea)
 	var O: Dictionary = Rowing.cfg.oars
 	var d := Vector2.ZERO
-	var hold := Vector2.ZERO
 	if manned() and rowing.out > 0.0 and boat.position.distance_to(eye) < float(O.dip_seen):
 		var tip := _tips[0]
 		if _shown >= 0 and man.visible:
@@ -343,12 +331,6 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		for side in 2:
 			var p := t * Vector3(tip.x if side == 0 else -tip.x, tip.y, tip.z)
 			d[side] = clampf(sea.height_at(Vector2(p.x, p.z)) + tip.y - p.y, -most, most) * (1.0 if _shown >= 0 and man.visible else smoothstep(0.75, 1.0, rowing.out) if net != null else _on)
-			if _shown >= 0 and man.visible and _holds[side] > 0.0:   # N35: this oar holds water: its blade stays under, in the middle of its way, while the other pulls
-				hold[side] = (_middle - tip.z) * _holds[side]
-				d[side] += (-float(ComesIn.cfg.oars.drop) - tip.y) * _holds[side]
-	if hold != _held:
-		_held = hold
-		man.set_instance_shader_parameter(&"held", hold)
 	if d != _dip:
 		_dip = d
 		man.set_instance_shader_parameter("dip", d)
