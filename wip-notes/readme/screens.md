@@ -1,0 +1,10 @@
+- **The house functions take less room** (O17): small squares with only a picture on them, in two short rows in the middle: a little over a quarter of the screen wide, where the old row ran off both sides. There is room for five more.
+- **Each square is in its function's own colour**, the one its houses are painted in. The pictures have a pale edge, so that they stay clear on light and dark. The potter, the baker, the clay digger and the olive grower have pictures of their own now (the potter's jug is new); on the house card too.
+- **In order of level, left to right**, with one to four small house marks above each group. The order locks nothing.
+- **The small number** says how many houses of this town have it. **The bright edge** marks the chosen one.
+- **Hover** for a small card: the name, a picture of what it makes, and one short line.
+- **With no house chosen, a square is a brush**, as before: click it and drag over houses. Click it again to put it down.
+- **New: with a house chosen, the squares are for that house.** Its own function is lit; a click changes it. What it cannot be is dimmed, and hovering says why ("No stone near").
+- **The goods arrows glide three times as fast** (O10). Only the look; the carriers walk as before.
+- Numbers, order and words: `data/ui.json` `function_menu`; `data/track.json` `clear.move`. Code: `scripts/function_menu.gd`. Pictures: `tools/icons/make_function_icons.py`. Check: `tests/qa/function_menu.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/house-functions.jpg`.
