@@ -18,8 +18,9 @@ func run(m_) -> void:
 		for pts in [[Vector2(103, 4), Vector2(107, 14), Vector2(106, 25), Vector2(101, 35)], [Vector2(103, -38), Vector2(110.5, -37), Vector2(110.5, -23), Vector2(104, -22)]]:
 			print("Stairs: a quay for the pictures: ", f.quays().build(f.quays().look(pts)))
 		for q in f.services:
-			if q.kind == "quay" and q.has("site"):
-				q.erase("site")
+			if q.kind == "quay" and q.has("site"):              # (finished by the game's own rule: only then is it drawn whole)
+				q.site.stone = int(q.site.price.stone)
+				f._site_done(q)
 		f.quays_changed()
 		f.refresh(false)
 		f.finish_steps()
@@ -57,16 +58,20 @@ func shoot(kind: String) -> void:
 		seen_from(L, 13.0)
 		show_ghost(L)
 		await QA.snap(m, "%s/%s-green.jpg" % [shots, tag])
+		print("Stairs: a picture")
 		f.stairs().build(L)
 		f.finish_steps()
 		f._hover_ok = false
 		f._draw_preview()
 		await frames(4)
 		await QA.snap(m, "%s/%s-built.jpg" % [shots, tag])
+		print("Stairs: a picture")
 		seen_from(L, 7.0, 40.0)
 		await QA.snap(m, "%s/%s-near.jpg" % [shots, tag])
+		print("Stairs: a picture")
 		seen_from(L, 6.0, -55.0, 50.0)
 		await QA.snap(m, "%s/%s-side.jpg" % [shots, tag])
+		print("Stairs: a picture")
 		var rr: Dictionary = f.stairs()._ramp_of(f.stairs().Own.made[-1], {}, []) if kind != "pad" else {}
 		if rr.has("o"):
 			f.stairs().turn(f.stairs().Own.made[-1], rr)
@@ -75,6 +80,7 @@ func shoot(kind: String) -> void:
 			await frames(4)
 			seen_from(L, 13.0)
 			await QA.snap(m, "%s/%s-ramp.jpg" % [shots, tag])
+			print("Stairs: a picture")
 		f._hover_ok = true
 		f.stairs().remove(f.stairs().Own.made[-1], true)
 		f.finish_steps()
@@ -84,6 +90,7 @@ func shoot(kind: String) -> void:
 		seen_from(red, 13.0)
 		show_ghost(red)
 		await QA.snap(m, "%s/%s-red.jpg" % [shots, kind])
+		print("Stairs: a picture")
 
 
 func show_ghost(L: Dictionary) -> void:
