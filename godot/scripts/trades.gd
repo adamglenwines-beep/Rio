@@ -347,7 +347,7 @@ static func _rests(how: String, good: String, n: int, of: int, held: Array, h: D
 	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
 	var words := str(cfg.keeping.rest.words["little" if little else how])
 	var gname := str(cfg.goods[good].get("name", good)).trim_suffix(" (placeholder)")
-	return {"good": good, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
+	return {"good": good, "how": "little" if little else how, "name": gname, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
 
 
 ## Issue 19: `n` of a good kept from earlier days goes back on its stalls: O9: shared evenly over all that have a seller (it was all on one: now that the makers rest

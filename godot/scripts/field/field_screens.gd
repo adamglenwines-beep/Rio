@@ -2177,7 +2177,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		shop_of[str(S.fam)] = S
 	var resting := 0                                           # O8, O9: how many of its families rest because the town holds enough
 	for y in trade_by.get(tid, trade).get("why", []):
-		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and not str(y.words).begins_with(str(Trades.cfg.keeping.rest.words.tiles).left(4)):
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little"]:
 			resting = int(y.n)
 	var people := []
 	for fam in fams:
@@ -2268,7 +2268,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})
 	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
 		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough":   # O8, O9: the town holds enough: they rest
-			fn.append({"label": str(Fw.rests), "good": str(y.good), "words": str(y.words) + "."})
+			fn.append({"label": str(Fw.rests), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
 			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
