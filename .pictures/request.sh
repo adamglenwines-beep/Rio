@@ -1,5 +1,5 @@
-AT='/home/user/Rio-base'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-screens'
-LIMIT=1200
+AT='/home/user/wt/clothes'
+DATA=''
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/screens/old.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1000x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1000' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/screens/fm.gd' '--old' '--out=/tmp/claude-0/s/694582732614/scratchpad/screens/old')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/b2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clothes/far_build.sh' 'skel-net' 'skel-haul' 'skel-walk' 'row' 'wait' 'net' 'haul')
