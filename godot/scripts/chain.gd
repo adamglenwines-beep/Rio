@@ -292,8 +292,7 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 		var gone := 0.0 if Records.is_stored(good) else avg(ids, good, "lost", days)
 		last.carried = sold(ids, good, days)
 		last.store = store(field, ids, good, days)
-		# (O5: what spoils on the stalls while every family had some was carried well enough)
-		last.carried_ok = (gone == 0.0 or need_met(ids, good, days)) and _waited(field, ids, good, days) == 0.0 and float(last.store.get("held", 0.0)) == 0.0
+		last.carried_ok = gone == 0.0 and _waited(field, ids, good, days) == 0.0 and float(last.store.get("held", 0.0)) == 0.0
 		last.made_ok = need_met(ids, good, days)
 		if Records.is_stored(good):
 			last.stock = {"held": avg(ids, good, "stock", 1)}
@@ -344,7 +343,7 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 			elif also_want > 0.0:                                # families want this input too: the market competes for it
 				var gone := avg(ids, key, "lost", days)
 				s.store = store(field, ids, key, days)
-				s.side = {"carried": sold(ids, key, days), "ok": (gone == 0.0 or need_met(ids, key, days)) and _waited(field, ids, key, days) == 0.0 and float(s.store.get("held", 0.0)) == 0.0}
+				s.side = {"carried": sold(ids, key, days), "ok": gone == 0.0 and _waited(field, ids, key, days) == 0.0 and float(s.store.get("held", 0.0)) == 0.0}
 				out.market.append({"name": s.name, "supply": sold(ids, key, days), "demand": maxf(0.0, also_want - avg(ids, key, "eaten", days)), "short": not need_met(ids, key, days)})
 				drawn.append("bought")
 				if gone > 0.0:
