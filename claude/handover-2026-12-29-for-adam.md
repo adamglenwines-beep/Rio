@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.472).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.469).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -8,10 +8,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.467, the foam (N2):** look at an open beach from your usual height, then close to the rocks. Test tools, "Sea: long foam fronts", switches between old and new.
 - **v1.468, the boat ramp stone by stone (N11):** place a ramp and watch it for a day at 10x.
 - **v1.469, boats come ashore like boats (N35):** watch a boat come in at 1x, from the side. To compare: start the game with `--straightin` for the old way.
-- **v1.470, far fewer freezes (O4):** timed on your own PC, in your slot 8 town at 10x: from about 12.3 seconds standing still in each minute to 0.55. About 96% is gone, on the first try, so it is parked as you asked.
-- **v1.471, the rope man's clothes (O3):** look at a fisherman close by, at his oars and pulling the boat up.
-- **O12, the mock-up of deliveries on the map:** five pictures of your town, in Rio-reference, `briefs/o12-mock-up-2026-12-28/`, on the branch `claude/amazing-carson-6ziqxe`. The game itself has none of it yet; it is built after O11.
-- **v1.472, the night sky (N41):** look out over the sea after 20:00, with the camera low.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -29,24 +25,18 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N11, giving up half way** returns half the coin, as at a quay.
 - **N35, boats go up to 18% faster on the open sea,** to make up for the slower end; they still land at the same second. Fishing boats head home up to 8 seconds sooner; the catch is the same. Numbers: `godot/data/comes_in.json`.
 - **N35, no rocking at the mooring above 6x speed.**
-- **O4, the clock after a stop:** when the game stands still for more than about a second at 10x, the lost time is dropped instead of caught up all at once (that catching up made the next freeze). Nothing is lost from the town.
-- **O4, at dawn** some carriers come into the picture a moment later than the others.
-- **O3, the child and the crews of the big boats keep their old clothes.** To change them too: say so; it would be a new job.
-- **O12, your open points, as I decided them:** the small sign with porter, mule and cart shows on every arrow once you are closer than 100 m; a preferred cart that waits for a full load is not overtaken; from boat to store the family still carries unless you prefer mules or carts there; Control and right click puts a whole good back to normal.
-- **N41, the sky turns 12 degrees in a night,** not half round as in reality: a night lasts only 25 seconds at 1x. Number: `turn.degrees` in `godot/data/night_sky.json`.
-- **N41, the bright part of the Milky Way stands low in the south-east every night.** The night sky is a lighter blue than before, and clouds are thinner at night so that the stars show.
 
 ## 3. Not finished
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
 - **N2, what falls short:** close up the foam is flatter and creamier than in your stills. Not timed on your PC (in the cloud: no slower than the old foam, within 2%).
-- **O4, what is left:** about a second just after loading. An ordinary picture still takes 64 thousandths of a second on your PC (16 pictures a second): that is a different thing from the freezes and was not part of this job. More than half of it is the graphics card.
+- **O4:** measured on your PC: v1.464 stands still about 12.5 seconds in each minute in a late town at 10x. The first try is being timed there against it.
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
-- **O3, what falls short:** his trouser leg crumples for a moment as it goes over the boat's rail.
-- **N41, what falls short:** the sea does not mirror single stars. Close up the Milky Way looks a little brushed.
+Everything on the list from O4 on.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
+- O4: only your PC can prove the 75%. The test script in Rio-reference (`pc-tests/README.md`) times it there by itself while its window is open; without it, please play about 20 minutes at 10x once O4 is out. When you are done with the tests: close that window and delete `C:\Adam\Games\Borgo-tests`.
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)

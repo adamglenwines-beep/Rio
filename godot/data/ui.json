@@ -32,7 +32,7 @@
    "slipway": "slipway",
    "dockhouse": "dockhouse",
    "market_stall": "fish_stall",
-   "olive_press": "olive_press",
+   "olive_press": "store_house",
    "mule_stable": "store_house",
    "small_mule_stable": "store_house",
    "cistern": "well",
@@ -73,8 +73,7 @@
    "clay_digger": "clay",
    "potter": "pottery",
    "baker": "bread",
-   "olive_grower": "olives",
-   "olive_press": "olive_press"
+   "olive_grower": "olives"
   }
  },
  "sizes": {
