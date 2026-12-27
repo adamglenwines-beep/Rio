@@ -1098,75 +1098,6 @@
    "step": 2.0
   },
   {
-   "do": "brush",
-   "free": 8,
-   "town": 1,
-   "island": "giannutri",
-   "families": 4,
-   "pts": [],
-   "say": "O13: more plots in the second town, for those who will live of its olives"
-  },
-  {
-   "do": "press",
-   "near": [
-    10,
-    -68
-   ],
-   "town": 1,
-   "island": "giannutri",
-   "keep_plain": 1,
-   "say": "S2, O13: an olive press; olives do not grow on the first island, so oil is made on Giannutri (O2: a plain home becomes one)"
-  },
-  {
-   "do": "terrace",
-   "town": 1,
-   "island": "giannutri",
-   "at": [
-    -27,
-    -10
-   ],
-   "to": [
-    -27,
-    -28
-   ],
-   "long": 12,
-   "crop": "olives",
-   "say": "K7, O13: a terrace on Giannutri planted with olive trees"
-  },
-  {
-   "do": "function",
-   "trade": "olive_grower",
-   "town": 1,
-   "island": "giannutri",
-   "near": [
-    -28,
-    -66
-   ],
-   "keep_plain": 1,
-   "say": "S2: an olive grower family"
-  },
-  {
-   "do": "place",
-   "kind": "oil_stall",
-   "town": 1,
-   "island": "giannutri",
-   "at": [
-    -2,
-    -60
-   ],
-   "step": 1.5,
-   "rings": 16,
-   "say": "S2: an oil stall, where the boat fetches it"
-  },
-  {
-   "do": "route",
-   "town": 1,
-   "to": 0,
-   "good": "oil",
-   "boat": "gozzo",
-   "say": "O13: the first town's olive oil comes by boat"
-  },
-  {
    "do": "house_level",
    "at_least": 4,
    "say": "H1: a house at level 4 (olive oil, pottery, a delicacy and the piazza's fountain)"
@@ -1207,6 +1138,80 @@
    "step": 2.0,
    "rings": 16,
    "say": "X4: a store house out over the water by the cove"
+  },
+  {
+   "do": "brush",
+   "free": 8,
+   "town": 1,
+   "island": "giannutri",
+   "families": 4,
+   "pts": [],
+   "say": "O13: more plots in the second town, for those who will live of its olives (last of all: the first town spends its own coin meanwhile)"
+  },
+  {
+   "do": "press",
+   "near": [
+    10,
+    -68
+   ],
+   "town": 1,
+   "island": "giannutri",
+   "keep_plain": 1,
+   "say": "S2, O13: an olive press; olives do not grow on the first island, so oil is made on Giannutri (O2: a plain home becomes one)"
+  },
+  {
+   "do": "terrace",
+   "town": 1,
+   "island": "giannutri",
+   "at": [
+    -27,
+    -10
+   ],
+   "to": [
+    -27,
+    -28
+   ],
+   "long": 12,
+   "crop": "olives",
+   "say": "K7, O13: a terrace on Giannutri planted with olive trees"
+  },
+  {
+   "do": "function",
+   "trade": "olive_grower",
+   "town": 1,
+   "island": "giannutri",
+   "near": [
+    -28,
+    -66
+   ],
+   "keep_plain": 1,
+   "say": "S2: two olive grower families; Giannutri's own homes ask for no oil, so all of it goes to the boat"
+  },
+  {
+   "do": "function",
+   "trade": "olive_grower",
+   "town": 1,
+   "island": "giannutri",
+   "near": [
+    -28,
+    -66
+   ],
+   "keep_plain": 1,
+   "say": "S2: and a second one"
+  },
+  {
+   "do": "route",
+   "town": 1,
+   "to": 0,
+   "good": "oil",
+   "boat": "gozzo",
+   "say": "O13: the first town's olive oil comes by boat"
+  },
+  {
+   "do": "route_runs",
+   "town": 1,
+   "to": 0,
+   "good": "oil"
   }
  ],
  "reflex": {
