@@ -668,7 +668,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if Records.day_key(str(tr.good)) != key or not at_of.has(str(tr.id)):
 				continue
 			var si := int(tr.get("store", tr.get("stall", -1)))
-			if si >= 0 and si < idx.size() and int(tr.n) > 0:      # (O8: 0 = made for its own table only)
+			if si >= 0 and si < idx.size():
 				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall", "id": str(tr.id)})
 		for so in work.get("stores", []):
 			if int(so.service) >= idx.size():
@@ -1649,6 +1649,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			eb.name = "Explore_" + isle
 			eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			eb.disabled = ewhy != ""
+			picker_box.add_child(FertilityView.grows_row(Island.index_of(isle)))      # O13: what would grow there
 	if is_dock and dock_tab == "found":
 		if bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
 			_boat_panel(s)                                        # J3: found a town by boat
@@ -2175,10 +2176,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	var shop_of := {}
 	for S in (LT.get("plan", {}) as Dictionary).get("shoppers", []):
 		shop_of[str(S.fam)] = S
-	var resting := 0                                           # O8, O9: how many of its families rest because the town holds enough
-	for y in trade_by.get(tid, trade).get("why", []):
-		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little"]:
-			resting = int(y.n)
 	var people := []
 	for fam in fams:
 		var fk := "%s/%d" % [id, int(fam.floor)]
@@ -2190,8 +2187,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 			one = str(P.no_job)
 		elif Trades.no_ground(use, h.get("near", {})):
 			one = str(P.works_idle) % job
-		elif resting >= fams.size() and resting > 0:                  # O8, O9
-			one = str(P.works_rests) % job
 		elif wp.is_empty():
 			one = str(P.works_home) % job
 		else:
@@ -2267,9 +2262,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		var L2: Array = presses().load_of(tid)
 		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})
 	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
-		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough":   # O8, O9: the town holds enough: they rest
-			fn.append({"label": str(Fw.rests), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
-			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
 			break
@@ -2306,6 +2298,8 @@ func work_place(h: Dictionary) -> Dictionary:
 			return {}
 		for r in Terraces.grounds(str(T.near)):
 			var d: float = (r.at as Vector2).distance_to(h.m) - float(r.get("radius", 0.0)) * 0.5
+			if r.has("soil"):
+				d = Fertility.rank(str(r.kind), maxf(0.0, d), r.soil)      # O13
 			if d < bd:
 				bd = d
 				best = r
@@ -2454,7 +2448,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 				gives.boats[k] = -int(fa[k])
 		var T = Trades.cfg.trades.get(use, null)
 		if T is Dictionary and T.has("good") and T.has("feeds"):
-			gives.goods[str(T.good).replace("_", " ")] = int(T.feeds) * int(gives.families)
+			gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
 		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
 		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
 		for g in eb:
@@ -2970,7 +2964,7 @@ func how_to_play() -> String:
 			var bad: Dictionary = planted[-1]
 			var B := Terraces.crop_of(str(bad.crop))
 			var why := Terraces.lack(bad)
-			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]

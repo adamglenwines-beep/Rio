@@ -96,8 +96,6 @@ static func change_limit(book: Dictionary, good: String, steps: int) -> int:
 	var rule := by_rule(good)
 	if rule >= 0:
 		next = clampi((now if now >= 0 else rule) + steps * int(cfg.step), 0, int(cfg.most))
-	elif now < 0 and Keeping.rests(good):                      # O8, O9: from where its makers stop by themselves
-		next = clampi((ceili(Keeping.enough(book, good) / float(cfg.step)) + mini(steps, 0)) * int(cfg.step), int(cfg.least), int(cfg.most))
 	elif now < 0:
 		next = int(cfg.first) if steps > 0 else -1
 	else:
@@ -145,6 +143,4 @@ static func limit_words(book: Dictionary, good: String) -> String:
 	var l := int(book.get("limits", {}).get(good, -1))
 	if l < 0:
 		l = by_rule(good)
-	if l < 0 and Keeping.rests(good):                          # O8, O9: about three days of what the town uses
-		return "auto %d" % Keeping.enough(book, good)
 	return "no limit" if l < 0 else str(l)

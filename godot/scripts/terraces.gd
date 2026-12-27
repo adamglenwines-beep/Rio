@@ -1030,7 +1030,7 @@ static func of_isle(i: int) -> Dictionary:
 
 static func _put(w: Dictionary, at := -1) -> void:
 	_weigh(w)
-	for k in ["rows", "fields", "gone", "over", "seen", "ground"]:               # (worked out again when asked for; what the town has built there: measure)
+	for k in ["rows", "fields", "gone", "over", "seen", "ground", "soil"]:               # (worked out again when asked for; what the town has built there: measure)
 		w.erase(k)
 	if at < 0:
 		walls.append(w)
@@ -1309,7 +1309,7 @@ static func lack(w: Dictionary) -> String:
 	if not is_crop(str(w.crop)) or float(w.built) < 1.0 or workable(w):
 		return ""
 	var least := float(cfg.crops.least_area)
-	return "small" if area(w) < least else "built" if free_area(w) < least else "no_tree"
+	return "small" if sown_area(w) < least else "built" if free_area(w) < least else "no_tree"
 
 
 ## The same for a spot of the land: {kind: {d (metres to the nearest such wall), why, area (flat ground, or what is free of it), least, what}}, so that who asks for a
@@ -1326,7 +1326,7 @@ static func lacks(at: Vector2) -> Dictionary:
 		for p in w.line:
 			d = minf(d, at.distance_to(p))
 		if not out.has(w.crop) or d < float(out[w.crop].d):
-			out[w.crop] = {"d": d, "why": why, "area": roundi(area(w) if why == "small" else free_area(w)), "least": int(cfg.crops.least_area), "what": str(crop_of(w.crop).what)}
+			out[w.crop] = {"d": d, "why": why, "area": roundi(sown_area(w) if why == "small" else free_area(w)), "least": int(cfg.crops.least_area), "what": str(crop_of(w.crop).what)}
 	return out
 
 
@@ -1339,8 +1339,24 @@ static func trees_left(w: Dictionary) -> bool:
 
 
 ## Square metres of the flat that no house, lane, piazza or building has taken (measure).
+## O13: of a planted one only the ground counts on which its crop grows.
 static func free_area(w: Dictionary) -> float:
-	return area(w) - (w.get("gone", {}) as Dictionary).size()
+	var gone: Dictionary = w.get("gone", {})
+	if not is_crop(str(w.crop)):
+		return area(w) - gone.size()
+	var out: float = Fertility.of_wall(w, str(w.crop)).sown
+	if gone.is_empty():
+		return out
+	var s: Dictionary = Island.isles[w.isle]
+	for q in gone:
+		if Fertility.level_of(Fertility.value_on(w.isle, str(w.crop), Vector2(q % int(s.n), q / int(s.n)) - Vector2(s.half, s.half))) > Fertility.NONE:
+			out -= 1.0
+	return out
+
+
+## O13: square metres of a planted wall's flat on which its crop grows, whatever stands there; of a bare one all of its flat.
+static func sown_area(w: Dictionary) -> float:
+	return float(Fertility.of_wall(w, str(w.crop)).sown) if is_crop(str(w.crop)) else area(w)
 
 
 ## Does this tree of rows() still stand, or has the town built there?
@@ -1396,16 +1412,22 @@ static func fields(w: Dictionary) -> Array:
 	var n := maxi(1, roundi(long / float(cfg.crops.every)))
 	var trees := rows(w)
 	var tree: bool = crop_of(w.crop).has("tree")
+	var soil := 1.0 if int(Fertility.of_wall(w, str(w.crop)).level) == Fertility.FULL else float(Fertility.cfg.half)      # O13: one answer for the whole wall
 	for i in n:
 		var A := _across(w, at_length(w.line, acc, TAPER + long * (i + 0.5) / n))
 		var here := trees.filter(func(t): return stands(t) and int(clampf((float(t.s) - TAPER) / maxf(long, 0.01), 0.0, 0.999) * n) == i)
-		var free := Array(A).filter(func(p): return not _gone_at(w, p))
+		var free := Array(A).filter(func(p): return not _gone_at(w, p) and grows_at(w, p))
 		if here.is_empty() if tree else free.is_empty():          # (the town has taken this piece of it, or nothing grows there)
 			continue
 		var at: Vector2 = free[free.size() / 2] if not free.is_empty() else here[0].at
 		var spots := here.filter(func(t): return t.beside != null).map(func(t): return t.beside)
-		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": maxf(A.size() - 1, 4) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots})
+		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": maxf(A.size() - 1, 4) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots, "soil": soil})
 	return out
+
+
+## O13: does its crop grow at this spot of a terrace, or is the ground red there?
+static func grows_at(w: Dictionary, p: Vector2) -> bool:
+	return Fertility.level(str(w.crop), p) > Fertility.NONE
 
 
 ## Has the town built on this square metre of a terrace?
@@ -1547,7 +1569,7 @@ static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2A
 	var way := up.orthogonal()
 	var at := A[i] + up * (d - i * ACROSS) + way * rng.randf_range(-1.0, 1.0) * float(C.nudge)
 	size = minf(size, ((A.size() - 1) * ACROSS - d + 0.25) / float(C.crown))
-	if size < float(C.least) * least or _full_here(w, at) < full_:
+	if size < float(C.least) * least or _full_here(w, at) < full_ or not grows_at(w, at):      # (O13: none on red ground)
 		return
 	if out.any(func(t): return (t.at as Vector2).distance_to(at) < float(C.along) * 0.72):      # (behind a bend the rows come together)
 		return

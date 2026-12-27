@@ -1866,6 +1866,7 @@ func services_changed() -> void:
 	SiteGround.boxes_view(services_node, view == "boxes")       # (N38: what was drawn anew too)
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
+	var rings := MeshBuilder.new()                          # N25: apart from the stonework, so only they go with their layer
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
 		var used := false
@@ -1879,8 +1880,8 @@ func services_changed() -> void:
 			var a1 := TAU * (k + 1) / 16.0
 			var d0 := Vector3(cos(a0), 0, sin(a0))
 			var d1 := Vector3(cos(a1), 0, sin(a1))
-			mb.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
-		mb.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
+			rings.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
+		rings.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
 	var stone_mat: Material = mats.get("stone", flat_mat)
 	if not mats.has("hut_roof"):
 		var hr := StandardMaterial3D.new()
@@ -1892,7 +1893,8 @@ func services_changed() -> void:
 		# R3: the spring hut's tiles in the tiled roofs' colour
 		hr.albedo_color = RoofTiles.model_tint(hr, Color.WHITE)
 		mats["hut_roof"] = hr
-	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
+	stonework_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
+	springs_mi.mesh = rings.commit({"preview": preview_mat})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var _fn2 := FreezeLog.now()
 	_draw_reach()

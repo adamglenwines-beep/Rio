@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, dress_mi, life_mi, life_props, empty_mi, services_node, springs_mi, reach_mi, boats_node, sites_node]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, dress_mi, life_mi, life_props, empty_mi, services_node, stonework_mi, springs_mi, reach_mi, boats_node, sites_node]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -3939,6 +3939,8 @@ func _unhandled_input(e: InputEvent) -> void:
 					_status()
 					if game_ui:
 						game_ui.update()
+					return
+				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
