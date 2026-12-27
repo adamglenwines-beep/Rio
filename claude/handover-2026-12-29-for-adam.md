@@ -60,6 +60,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - A boat leaves with what is on the quay. A building you place by hand is still paid from the store at once.
 
 ## 3. Not finished
+- **v1.476 on your PC is as fast as v1.470:** an ordinary picture 65 thousandths of a second in both, freezes 0.6 to 0.9 seconds a minute against 0.7. In the first of its two runs there was one stop of 1.9 seconds while a picture was drawn, and not in the second. Likely the graphics card prepared something new once; not proven. The next test will show whether it comes back.
 - **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
