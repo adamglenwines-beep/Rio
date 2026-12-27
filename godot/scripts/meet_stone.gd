@@ -50,6 +50,15 @@ static func landing(root: Node3D, R: Meets, n: int, ground: Callable, tint: Colo
 	var q := PackedVector2Array([first + side * half, first - side * half, first - side * half - out * float(P.land), first + side * half - out * float(P.land)])
 	if float(P.land) > deep + 0.15:                            # what is not paved yet between the two
 		var left := [q]
+		for sd: float in [1.0, -1.0]:                            # and a narrow gap on either side of it, where paving goes on beyond
+			var u := 0.0
+			while u < float(P.land):
+				var p := first + side * half * sd - out * (u + 0.1)
+				if R.at(p + side * sd * 0.06, n).is_empty() and not R.at(p + side * sd * 0.5, n).is_empty():
+					left.append(PackedVector2Array([p + out * 0.1 - side * sd * 0.03, p - out * 0.1 - side * sd * 0.03, p - out * 0.1 + side * sd * 0.5, p + out * 0.1 + side * sd * 0.5]))
+					if Geometry2D.is_polygon_clockwise(left[-1]):
+						(left[-1] as PackedVector2Array).reverse()
+				u += 0.2
 		var y2 := NAN
 		for m in R.surf.size():
 			var S: Dictionary = R.surf[m]
@@ -110,10 +119,16 @@ static func seam(mb: MeshBuilder, R: Meets, li: int, S: Array, sd: float, mat: C
 	var flat := float(Meets.cfg.seam_flat)
 	for i in S.size():
 		for e: Array in S[i]:
-			if e[2] != Meets.OPEN or e[3] < 0 or not R.surf[e[3]].has("firm"):
+			if e[2] != Meets.OPEN or e[3] < 0:
+				continue
+			if R.surf[e[3]].k == "lane":                             # (a lane that goes down from here: a lip, so that nothing shows between its first step and this edge)
+				_lip(mb, R, li, i, e, sd, mat)
+				continue
+			var pier: bool = R.surf[e[3]].k == "pier"
+			if not R.surf[e[3]].has("firm") and not pier:
 				continue
 			var P: PackedVector2Array = R.surf[e[3]].poly
-			var on := R.lane_y(e[3])
+			var on := R.lane_y(e[3]) if not pier else float(R.surf[e[3]].y) - float(Meets.cfg.quay_floor)
 			var p := []
 			var n := []
 			var y := []
@@ -150,6 +165,27 @@ static func seam(mb: MeshBuilder, R: Meets, li: int, S: Array, sd: float, mat: C
 					a.append([_v(hi, y[k] + 0.05), _v(low, on + 0.045)])
 			var up := (a[1][0] - a[0][0] as Vector3).cross(a[0][1] - a[0][0]).normalized()
 			mb.quad(mat.call(i), a[0][0], a[1][0], a[1][1], a[0][1], up if up.y > 0.0 else -up)
+
+
+static func _lip(mb: MeshBuilder, R: Meets, li: int, i: int, e: Array, sd: float, mat: Callable) -> void:
+	var L: Dictionary = R.f.plots.lines[li]
+	var a := []
+	for u: float in [e[0], e[1]]:
+		var way: Vector2 = (L.nrm[i] as Vector2).lerp(L.nrm[i + 1], u) * sd
+		var q: Vector2 = (L.pts[i] as Vector2).lerp(L.pts[i + 1], u) + way * float(R.f.plots.half_w)
+		var h := R.y_of(R.number(li), q, i)
+		var low := R.y_of(e[3], q + way * 0.3)
+		if h - low < float(Meets.cfg.seam_flat):
+			return
+		a.append([_v(q - way * 0.02, h + 0.05), _v(q + way * 0.3, low - 0.02)])
+	if R.hidden(li, _flat((a[0][0] + a[1][0]) * 0.5), (a[0][0].y + a[1][0].y) * 0.5 - 0.05):
+		return
+	var up := (a[1][0] - a[0][0] as Vector3).cross(a[0][1] - a[0][0]).normalized()
+	mb.quad(mat.call(i), a[0][0], a[1][0], a[1][1], a[0][1], up if up.y > 0.0 else -up)
+
+
+static func _flat(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
 
 
 static func _v(p: Vector2, y: float) -> Vector3:

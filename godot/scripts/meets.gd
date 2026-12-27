@@ -797,7 +797,7 @@ func _way_off(o: Array, p: Vector2) -> Vector2:
 func code_at(n: int, p: Vector2, out: Vector2, y := NAN) -> Array:
 	_find()
 	for g in _by.get(n, []):
-		if g.how != "wall" and _mouth(g, p):
+		if g.how != "wall" and _mouth(g, p, 0.12 if g.b == n and surf[n].k == "lane" and absf((g.way as Vector2).dot(out)) < 0.6 else 0.5):
 			return [HEAD if g.how == "steps" else OPEN, g.b if g.a == n else g.a]
 	var h := at(p + out * float(cfg.look), n)
 	if h.is_empty():
@@ -806,15 +806,17 @@ func code_at(n: int, p: Vector2, out: Vector2, y := NAN) -> Array:
 			var fs: Array = f.pad_fronts(s.s)
 			if not fs.is_empty() and PadFronts.which(fs, (p - (s.id as Vector2)).angle()) >= 0:
 				return [HOUSE, -1]
-		if s.k == "lane" or s.has("firm"):                      # a sliver of earth between a lane and the edge of a piazza or quay at one height: no wall on either side of it, the lane's paving reaches across
+		if s.k == "lane" or s.has("firm"):                      # a sliver of earth or water between a lane and the edge of a piazza or quay, or between two of those, at one height: no wall on either side of it, the paving reaches across
 			for far: float in [0.35, 0.6, float(cfg.sliver)]:
 				var o := at(p + out * far, n)
 				if o.is_empty():
 					continue
-				if surf[o[0]].has("firm") != s.has("firm") and (surf[o[0]].k == "lane" or s.k == "lane") and absf(y_of(o[0], p + out * far, o[1]) - (y_of(n, p) if is_nan(y) else y)) <= float(cfg.flush) and absf(_way_off(o, p + out * far).dot(out)) > 0.94:
+				if (surf[o[0]].k == "lane" or surf[o[0]].has("firm")) and (surf[o[0]].k != "lane" or s.k != "lane") and absf(y_of(o[0], p + out * far, o[1]) - (y_of(n, p) if is_nan(y) else y)) <= float(cfg.flush) and absf(_way_off(o, p + out * far).dot(out)) > 0.94:
 					return [OPEN, o[0]]
 				break
 		return [EARTH, -1]
+	if surf[h[0]].has("firm") != surf[n].has("firm") and at(p + out * 0.07, n).is_empty() and absf(_way_off(h, p + out * float(cfg.look)).dot(out)) < 0.9:
+		return [EARTH, -1]                                      # (the last bit before the two edges meet slantwise: its wall goes on right to the corner)
 	var dh := y_of(h[0], p + out * float(cfg.look), h[1]) - (y_of(n, p) if is_nan(y) else y)
 	if absf(dh) <= float(cfg.flush):
 		return [OPEN, h[0]]

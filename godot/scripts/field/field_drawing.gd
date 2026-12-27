@@ -3659,7 +3659,13 @@ func _meet_edges(E: Dictionary, S0: Array, met: Meets, li: int, side: int, tails
 		var g := minf(height(c.x + n.x * 0.4, c.y + n.y * 0.4), height(to.x + n.x * 0.3, to.y + n.y * 0.3))
 		var near: int = kind[0] if at_end == 0 else kind[-1]
 		var kd := 0
-		if met.at(c + n * 0.3, met.number(li)).is_empty() and not _paved_beside(beside, c + n * 0.3):
+		var by := met.at(c + n * 0.3, met.number(li))
+		if not by.is_empty() and T.has("bend") and met.surf[by[0]].has("firm"):        # (something to walk on well below that corner: the wall down to it goes round the bend)
+			var yo := met.lane_y(by[0])
+			if minf(float(T.y), float(T.y1)) - yo > float(Meets.cfg.flush):
+				kd = 2
+				g = minf(g, yo)
+		elif by.is_empty() and not _paved_beside(beside, c + n * 0.3):
 			kd = 2 if near == 2 or minf(float(T.y), float(T.y1)) + 0.05 - g > float(LaneStone.cfg.wall_from) else 1
 		var b := minf(g, minf(float(T.y), float(T.y1))) - float(LaneStone.cfg.sink)
 		var k := 0 if at_end == 0 else pts.size()

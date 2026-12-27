@@ -52,8 +52,11 @@ func run(main) -> void:
 		_same("the same %s once more" % kind, one, await _look())
 		await _gone(kind)
 	# two at one join: the quay with a road, a pier from the quay's edge, a piazza beside the road, each way round
-	for pair: Array in [["quay", "road2"], ["quay", "pier2"], ["road", "piazza2"]]:
-		if not ways.has(pair[0]):
+	for pair: Array in [["quay3", "road2"], ["quay", "pier2"], ["road", "piazza2"]]:
+		if pair[0] == "quay3":
+			ways["quay3"] = _find("quay3")
+		if ways.get(pair[0], {}).is_empty():
+			print("JU no place for a ", pair[0])
 			continue
 		await _build(pair[0], ways[pair[0]])
 		var way := _find(pair[1], ways[pair[0]])
@@ -62,6 +65,14 @@ func run(main) -> void:
 			await _gone(pair[0])
 			continue
 		var both := await _look()
+		if pair[1] == "pier2":                                   # (nothing can start from a quay that is not there: only the one way round)
+			await _gone(pair[1])
+			await _build(pair[1], way)
+			_same("%s and %s, the second once more" % pair, both, await _look())
+			await _gone(pair[1])
+			await _gone(pair[0])
+			_same("%s and %s pulled down" % pair, base, await _look())
+			continue
 		await _gone(pair[0], true)
 		var second := await _look()
 		if await _build(pair[0], ways[pair[0]], true) == "":
@@ -138,7 +149,7 @@ func _same(what: String, a: Dictionary, b: Dictionary) -> void:
 
 
 func _build(kind: String, way: Dictionary, last := false) -> String:
-	var k := kind.trim_suffix("2")
+	var k := kind.trim_suffix("2").trim_suffix("3")
 	var said := ""
 	if k == "road":
 		f.plots.add_path(way.pts, false)
@@ -158,7 +169,7 @@ func _build(kind: String, way: Dictionary, last := false) -> String:
 			(f.services[-1] as Dictionary).erase("laying")
 			f._save_services()
 			f.quays_changed()
-	f.refresh(false)
+	f.refresh(k == "road")
 	f.finish_steps()
 	if said == "" and k != "road":
 		way["it"] = f.services[-1]
@@ -171,10 +182,11 @@ var built := {}
 
 
 func _gone(kind: String, first := false) -> void:
-	var k := kind.trim_suffix("2")
+	var k := kind.trim_suffix("2").trim_suffix("3")
 	var way: Dictionary = built[k]
 	if k == "road":
 		f.plots.remove_path(way.was)
+		f.refresh()
 	else:
 		if not f.remove_service(way.it.at, way.it):
 			print("JU the %s does not go: %s" % [kind, f.note])
@@ -190,14 +202,14 @@ func _find(kind: String, by := {}) -> Dictionary:
 			L.append(s)
 	if not by.is_empty() and by.has("it"):
 		L = [by.it]
-	match kind.trim_suffix("2"):
+	match kind.trim_suffix("2").trim_suffix("3"):
 		"road":
 			for s in L:
 				var ring := PackedVector2Array(s.poly) if str(s.kind) == "quay" else (f.meets().surf[f.meets().number(s.at)].ring as PackedVector2Array if f.meets().number(s.at) >= 0 else PackedVector2Array())
 				for i in ring.size():
 					var a := ring[i]
 					var b := ring[(i + 1) % ring.size()]
-					if a.distance_to(b) < 4.0:
+					if a.distance_to(b) < 1.5:
 						continue
 					for u: float in [0.5, 0.3, 0.7]:
 						var p := a.lerp(b, u)
@@ -205,9 +217,10 @@ func _find(kind: String, by := {}) -> Dictionary:
 						if Geometry2D.is_point_in_polygon(p + out * 0.3, ring):
 							out = -out
 						for turn: float in [0.0, 0.5, -0.5]:
-							var to := p + out.rotated(turn) * 14.0
-							if _free(p + out * 1.8, to, 2.2):
-								return {"at": p, "pts": PackedVector2Array([to, p - out * 1.5])}
+							for far: float in [14.0, 8.0]:
+								var to := p + out.rotated(turn) * far
+								if _free(p + out * 1.8, to, 2.0):
+									return {"at": p, "pts": PackedVector2Array([to, p - out * 1.5])}
 		"piazza":
 			var lanes: Array = range(f.plots.lines.size())
 			lanes.reverse()                                        # (the new road first)
@@ -222,6 +235,7 @@ func _find(kind: String, by := {}) -> Dictionary:
 						if str(f.piazzetta_plan(P).why) == "":
 							return {"at": c, "poly": P}
 		"pier":
+			var whys := {}
 			for s in L:
 				if not str(s.kind) == "quay":
 					continue
@@ -233,10 +247,20 @@ func _find(kind: String, by := {}) -> Dictionary:
 							var p := a.lerp(b, u)
 							for far: float in [14.0, 9.0, 20.0]:
 								var q := p + (b - a).normalized().orthogonal() * sd * far
-								if str(f.pier_plan(p, q).why) == "":
+								var why := str(f.pier_plan(p, q).why)
+								if why == "":
 									return {"at": p, "pts": [p, q]}
+								whys[why] = int(whys.get(why, 0)) + 1
+			print("JU why no pier: ", whys)
 		"quay":
-			for far: float in [22.0, 9.0]:
+			if kind == "quay3":                                    # (one with open ground behind it, for a road to come on to)
+				for li in f.plots.lines.size():
+					for far: float in [12.0, 9.0]:
+						var got := _quay_at(li, far, true)
+						if not got.is_empty():
+							return got
+				return {}
+			for far: float in [20.0, 12.0, 9.0]:
 				for li in f.plots.lines.size():
 					var got := _quay_at(li, far)
 					if not got.is_empty():
@@ -244,15 +268,17 @@ func _find(kind: String, by := {}) -> Dictionary:
 	return {}
 
 
-func _quay_at(li: int, far: float) -> Dictionary:
+func _quay_at(li: int, far: float, inland := false) -> Dictionary:
 	var N: Dictionary = f.plots.lines[li]
 	for i in range(0, N.pts.size(), 4):
 		for k in 24:
-			var p: Vector2 = N.pts[i] + Vector2.from_angle(TAU * k / 24.0) * 9.0
-			if absf(f.height_raw(p.x, p.y)) > 1.2:
+			var p: Vector2 = N.pts[i] + Vector2.from_angle(TAU * k / 24.0) * (13.0 if inland else 9.0)
+			if absf(f.height_raw(p.x, p.y)) > 1.2 or f.services.any(func(s): return (s.at as Vector2).distance_to(p) < 22.0):
 				continue
 			for j in 8:
 				var q := p + Vector2.from_angle(TAU * j / 8.0) * far
+				if inland and (f.plots.lane_dist(p) < 7.0 or f.plots.lane_dist(q) < 7.0 or f.plots.lane_dist((p + q) * 0.5) < 7.0):
+					continue
 				var P: Dictionary = f.quays().look([p, q], [])
 				if str(P.why) == "" and f.quays().check(P, true) == "":
 					return {"at": p, "pts": [p, q]}
@@ -264,10 +290,10 @@ func _free(a: Vector2, to: Vector2, off: float) -> bool:
 	for t in 13:
 		var q := a.lerp(to, t / 12.0)
 		var y := PlotField.height(q.x, q.y)
-		if y < 1.0 or absf(y - y0) > 3.0 or (t > 1 and f.plots.lane_dist(q) < off):
+		if y < 0.6 or absf(y - y0) > 3.5 or (t > 1 and f.plots.lane_dist(q) < off):
 			return false
 		for h in f.plots.houses:
-			if (h.c as Vector2).distance_to(q) < 7.0:
+			if (h.c as Vector2).distance_to(q) < 6.0:
 				return false
 		for s in f.services if t > 3 else []:
 			if not str(s.kind) == "quay" and not Towns.has_piazza(str(s.kind)) and (s.at as Vector2).distance_to(q) < 9.0:

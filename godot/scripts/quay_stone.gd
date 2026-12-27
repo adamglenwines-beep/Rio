@@ -61,11 +61,28 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 			k = 4                                                # Q2: its way to a lane leaves here: nothing across it
 		elif cut[1][i] == 2:
 			k = 6 if k == 1 else (5 if k == 0 else k)            # a ramp or a breakwall begins here: its wall has no caps
-		if k == 3 or k == 1 and me >= 0 and int(cut[2][i]) == Meets.MINE:
+		if me >= 0 and int(cut[3][i]) >= 0 and (k == 3 or k == 1 and int(cut[2][i]) == Meets.MINE):
 			for e: int in [i, j]:                                  # (as high as what lies there)
 				var o := R.y_of(cut[3][i], ring[e] + out[e] * 0.3) + 0.05
 				g[e] = o if k == 3 else minf(g[e], o)
 		kind.append(k)
+	var over := []                                              # KA3: slivers between it and another quay or a piazza, paved over: [the outline, is it the first or last of its row]
+	if me >= 0:
+		for i in n:
+			if kind[i] != 5 or cut[3][i] < 0 or not R.surf[cut[3][i]].has("firm") or cut[3][i] > me and R.surf[cut[3][i]].k == "quay":
+				continue
+			var j := (i + 1) % n
+			var P: PackedVector2Array = R.surf[cut[3][i]].poly
+			var w := [0.0, 0.0]
+			for e in 2:
+				var p: Vector2 = ring[i] if e == 0 else ring[j]
+				var o: Vector2 = (out[i] if e == 0 else out[j]) if kind[(i + n - 1) % n if e == 0 else j] == 5 else (ring[j] - ring[i]).normalized().orthogonal() * -1.0
+				for far: float in [0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9]:
+					if not Geometry2D.is_point_in_polygon(p + o * far, P):
+						w[e] = far
+				w[e] = [p, p + o * (w[e] + 0.17 if w[e] < 0.9 and w[e] > 0.0 else 0.0), R.lane_y(cut[3][i]) + 0.05]
+			if (w[0][0] as Vector2).distance_to(w[0][1]) + (w[1][0] as Vector2).distance_to(w[1][1]) > 0.02:
+				over.append([w, kind[(i + n - 1) % n] != 5, kind[j] != 5, out[i]])
 	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "quay"]))
 	sw.datum = y
 	sw.few = 5
@@ -86,6 +103,19 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 			b = c
 			c = x
 		mb.tri("floor", Vector3(a.x, y - 0.03, a.y), Vector3(b.x, y - 0.03, b.y), Vector3(c.x, y - 0.03, c.y), Vector3.UP)
+	for e: Array in over:
+		var a: Vector2 = e[0][0][0]
+		var b: Vector2 = e[0][1][0]
+		var a2: Vector2 = e[0][0][1]
+		var b2: Vector2 = e[0][1][1]
+		var yo := minf(float(e[0][0][2]), y - 0.03) - 0.006
+		mb.quad("floor", Vector3(a.x, y - 0.034, a.y), Vector3(b.x, y - 0.034, b.y), Vector3(b2.x, yo, b2.y), Vector3(a2.x, yo, a2.y), Vector3.UP)
+		for q in 2:                                                # (closed below at its open ends)
+			if e[1 + q]:
+				var u := a if q == 0 else b
+				var v := a2 if q == 0 else b2
+				var t := (a - b).normalized() * (1.0 if q == 0 else -1.0)
+				mb.quad("core", Vector3(u.x, y - 1.6, u.y), Vector3(v.x, y - 1.6, v.y), Vector3(v.x, y - 0.04, v.y), Vector3(u.x, y - 0.04, u.y), Vector3(t.x, 0, t.y), tint * Color(0.7, 0.66, 0.6))
 	var foot := LaneStone.Foot.new(ground)
 	var dark := tint * 0.7
 	dark.a = 1.0
