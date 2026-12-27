@@ -18,6 +18,7 @@ void vertex() {
 		VERTEX += CUSTOM0.xyz * onward;
 		NORMAL = normalize(mix(NORMAL, CUSTOM1.xyz, onward));
 	}
+	VERTEX.z += kept(VERTEX);
 	VERTEX.y += dipped(VERTEX);
 }
 

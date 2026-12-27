@@ -1,0 +1,28 @@
+{
+ "about": "N35 (28 Dec 2026): how a boat comes in to its place (rules: scripts/comes_in.gd). Adam: 'It looks like it runs along on tracks, or is driven like a car.' Metres, seconds at the normal game speed, metres a second. When a boat is home, and when its goods or its fish are ashore, never changes: it only goes a little faster on the way there and loses its way over the last metres.",
+ "off": "--straightin",
+ "slows": {
+  "about": "way = over so many metres before its place a boat loses its way, for each kind, or over what it would sail in so many seconds, if that is longer; touches = how fast it still is as it touches; faster = no more than this many times its usual speed on the way there to make up for it (else it begins to slow down later); sooner = a fishing boat sets out for home up to so many seconds sooner and fishes that much less, so that it is not rowed faster; fishes = but it fishes at least so many seconds. push = one last pull of the oars before they are laid in: metres it gives, how many seconds before the touch it ends, and how long it takes (only a boat that goes no faster than rowed metres a second: the others sail).",
+  "way": {"gozzo": 15.0, "tartana": 20.0, "leudo": 24.0}, "seconds": 11.0, "touches": 0.14, "faster": 1.18, "sooner": 8.0, "fishes": 34.0, "push": [0.35, 11.5, 1.8], "rowed": 2.0
+ },
+ "bend": {
+  "about": "The wide bend into its place. from = tried in this order of length: how many metres before its place the bend begins; straight = how many metres it goes straight in at the end; pull = how round the bend is; aside = degrees a boat that lies alongside may still be turned away as it gets there (its stern is swung in last); keeps = metres it keeps off everything; radius = metres: a bend this wide or wider is as good as any; swings = over the last so many metres that stern swings in; step = metres between two moments of the bend.",
+  "from": [36, 29, 23, 18, 14, 11], "straight": {"gozzo": [7.0, 5.0, 3.2], "tartana": [4.0, 1.5], "leudo": [5.0, 1.5]}, "pull": [0.38, 0.55, 0.75], "aside": [0, 25, -25, 50, -50, 75, -75], "keeps": 0.35, "radius": {"gozzo": 9.0, "tartana": 14.0, "leudo": 17.0}, "swings": 7.0, "step": 0.5
+ },
+ "slides": {
+  "about": "In a bend a boat points further round than it goes, and its stern slides outwards: its bow is turned to where it will be so many metres later (a share of its length); most = degrees at most. eases = its turning is spread over this share of its length before and after, so that it begins and ends gently.",
+  "ahead": 0.45, "most": 24.0, "eases": 0.42
+ },
+ "leaves": {
+  "about": "A boat sent exploring or off to found a town leaves from the place it lies at, if that is no more than reach metres from where it used to appear.",
+  "reach": 140.0
+ },
+ "touch": {
+  "about": "As it touches it rocks: roll = degrees to either side at first, beats = seconds for one roll there and back, dies = seconds after which a third of it is left, lasts = seconds; back = metres it comes off again. Real seconds. fastest = at a game speed above this it does not.",
+  "roll": 2.6, "beats": 1.7, "dies": 1.5, "lasts": 6.0, "back": 0.07, "fastest": 6.0
+ },
+ "oars": {
+  "about": "In the bend the oar on the inner side holds water while the other pulls: from = degrees of turn in each metre at which it begins to, full = at which it does wholly; drop = metres its blade lies under the water; eases = seconds to change. fastest = not at a game speed above this.",
+  "from": 2.0, "full": 5.0, "drop": 0.16, "eases": 0.5, "fastest": 6.0
+ }
+}
