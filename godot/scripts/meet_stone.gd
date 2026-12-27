@@ -404,31 +404,6 @@ static func cut_floor(mb: MeshBuilder, mat: String, from: int, R: Meets, li: int
 		s.c = oc
 
 
-## O1: where lane li's floor ends at the top step of another lane that goes down from there: its edge goes on down for a hand's breadth, so that it is no thin sheet.
-static func hem(mb: MeshBuilder, R: Meets, li: int, mat: Callable) -> void:
-	var hw: float = R.f.plots.half_w
-	var first := {}
-	for c: Array in R.steps_under(li):
-		first[int(c[3].steps)] = mini(int(c[3].seg), int(first.get(int(c[3].steps), 1 << 30)))
-		first[-1 - int(c[3].steps)] = maxi(int(c[3].seg) + 1, int(first.get(-1 - int(c[3].steps), -1)))
-	for k: int in first:
-		var lj := k if k >= 0 else -1 - k
-		var L: Dictionary = R.lines[lj]
-		var i: int = first[k]
-		var p: Vector2 = L.pts[i]
-		var n: Vector2 = L.nrm[i]
-		var way: Vector2 = ((L.pts[i + 1] as Vector2) - p if k >= 0 else (L.pts[i - 1] as Vector2) - p).normalized()      # (towards the steps)
-		for q in 12:
-			var a := p + n * hw * (q / 6.0 - 1.0)
-			var b := p + n * hw * ((q + 1) / 6.0 - 1.0)
-			var m := (a + b) * 0.5 - way * 0.06
-			var y := R.y_of(R.number(li), m)
-			if not R._own(R.number(li), m) or R.hidden(li, m, y) or y < R.y_of(R.number(lj), m + way * 0.3) + 0.02:
-				continue
-			var pts: PackedVector2Array = R.lines[li].pts
-			mb.quad(mat.call(mini(Meets._piece(pts, m), pts.size() - 2)), _v(a, y + 0.05), _v(b, y + 0.05), _v(b, y - 0.15), _v(a, y - 0.15), Vector3(way.x, 0, way.y))
-
-
 static func _share(a: Vector2, b: Vector2, c: Vector2, p: Vector2) -> Vector3:
 	var all := (b - a).cross(c - a)
 	if absf(all) < 0.0000001:
@@ -460,7 +435,7 @@ static func cut_stairs(stairs: Array, R: Meets, li: int, half: float) -> Array:
 		var na: Vector2 = e[1]
 		var nb: Vector2 = e[3] if six else e[1]
 		var y: float = (e[4] if six else e[3]) - 0.05
-		var near := C.filter(func(c): return (c[1] as Rect2).grow(half + 0.3).has_point(at) and not (c[3] as Dictionary).has("steps"))      # (O1: a floor makes room for another lane's steps, steps do not)
+		var near := C.filter(func(c): return (c[1] as Rect2).grow(half + 0.3).has_point(at))
 		if near.is_empty():
 			out.append(e)
 			continue

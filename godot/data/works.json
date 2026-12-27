@@ -1,5 +1,5 @@
 {
- "about": "S1: works. A works is a placed building that turns stored goods into other stored goods each rent day (rules in scripts/works.gd). takes = what one building uses a day; makes = what it adds to the town's stock; keep_most = it stops while the town holds this much of what it makes (the town's own limit on that good wins when limits are on). made_reason, used_reason = the lines in records.json the day's sums go under. on = the Test tools switch 'Mills and works'. The mill: grain comes by the trading ship (trade_post.json), 2 grain make 2 flour, and a baker family uses 1 flour a day (trades.json). S4: the salting house: takes_spare = day goods set aside for it from the day's catch before it reaches the stalls, one share from each fishing family (fish for 6 families), used with 2 imported salt, making 6 salted fish, a stored good that keeps.",
+ "about": "S1: works. A works is a placed building that turns stored goods into other stored goods each rent day (rules in scripts/works.gd). takes = what one building uses a day; makes = what it adds to the town's stock; keep_most = it stops while the town holds this much of what it makes (the town's own limit on that good wins when limits are on). made_reason, used_reason = the lines in records.json the day's sums go under. on = the Test tools switch 'Mills and works'. The mill: grain comes by the trading ship (trade_post.json), 2 grain make 2 flour, and a baker family uses 1 flour a day (trades.json). O7 (Adam, 28 Dec 2026): the salting house (rules in scripts/salting.gd) takes_live = the food left over, carried to it crate by crate: goods = which; most = at most so many a day for each house (Claude's pick); each_salt = so many fish for 1 salt (Adam: 1 for 2; it was 1 for 3); from_hour = from then on, once the families have chosen, porters and free mules carry what would spoil that night, if they can be there by real_carry.json fish.spoil_hour (Claude's pick; at 15:00 a porter has 270 m to go, a mule 410 m). stall_family = who of the family that keeps a stall helps to carry off what is left on it (Claude's pick: a town where everybody has a trade has 2 porters, and they are out). takes and makes = one piece of salt and what comes of it. words = the card.",
  "on": true,
  "works": {
   "mill": {
@@ -12,12 +12,22 @@
   },
   "salting_house": {
    "name": "salting house",
-   "takes": {"salt": 2},
-   "takes_spare": {"fish": 6},
-   "makes": {"salted_fish": 6},
+   "takes": {"salt": 1},
+   "takes_live": {"goods": ["fish", "tuna", "anchovies"], "most": 20, "each_salt": 2, "from_hour": 15.0, "stall_family": ["person", "child"]},
+   "makes": {"salted_fish": 2},
    "keep_most": 40,
    "made_reason": "salting_made",
-   "used_reason": "salting"
+   "used_reason": "salting",
+   "words": {
+    "first": "Salts what is left over",
+    "saved": "Saved %d last night",
+    "spoiled": "%d spoiled: %s",
+    "why": {"far": "too far to carry", "salt": "no salt", "full": "enough in town", "busy": "house was full", "hands": "too few to carry it"},
+    "enough": "%d in town: enough",
+    "salt": "%d salt in town",
+    "no_salt": "No salt: comes by ship",
+    "tip": "In the afternoon porters and mules bring fish, tuna and anchovies that would spoil tonight. Build it near the stalls.\nOne salt for two fish, at most 20 fish a day. In the morning it is salted fish, which keeps."
+   }
   }
  }
 }
