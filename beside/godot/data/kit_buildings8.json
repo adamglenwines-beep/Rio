@@ -1,0 +1,168 @@
+{
+ "about": "Buildings pack 8 (plan Z1): the placeholder lighthouse (tools/kit/props/buildings8.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files).",
+ "textured_slots": [
+  "BldIron",
+  "BldPlasterCream",
+  "BldPlinth",
+  "BldStone",
+  "BldTimber"
+ ],
+ "texture_sources": {
+  "BldPlinth": "stone_wall",
+  "BldPlasterCream": "Plaster003",
+  "BldStone": "rock_face_03",
+  "BldTimber": "Planks012",
+  "BldIron": "Metal041B",
+  "BldGlass": "flat colour (dark window glass)",
+  "BldLampGlass": "flat colour (lantern glass)",
+  "BldDome": "flat colour (dark weathered metal)"
+ },
+ "texture_files": {
+  "BldPlinth": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlasterCream": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldGlass": {},
+  "BldLampGlass": {},
+  "BldDome": {}
+ },
+ "material_factors": {
+  "BldPlinth": [
+   0.74,
+   0.72,
+   0.7
+  ],
+  "BldPlasterCream": [
+   0.96,
+   0.8,
+   0.58
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldGlass": [
+   0.045,
+   0.07,
+   0.12
+  ],
+  "BldLampGlass": [
+   0.55,
+   0.62,
+   0.62
+  ],
+  "BldDome": [
+   0.24,
+   0.25,
+   0.24
+  ]
+ },
+ "tile_m": {
+  "BldPlinth": 2.4,
+  "BldPlasterCream": 3.0,
+  "BldStone": 1.5,
+  "BldTimber": 1.8,
+  "BldIron": 0.9
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings8": {
+   "lighthouse": {
+    "file": "kit/props/buildings/lighthouse.glb",
+    "description": "Placeholder lighthouse (plan Z1): plain tapering tower on a flat stone base, pale plaster over stone, arched door and windows, corbelled iron-railed gallery, glazed lantern, dark dome, plain arrow weathervane. 12 m to the vane, as built. Looks only.",
+    "pivot": "centre of the base at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.9,
+     "d": 4.35,
+     "h": 12.0,
+     "min_y": 0.0,
+     "max_y": 12.0,
+     "aabb_godot": {
+      "min": [
+       -1.95,
+       0.0,
+       -1.95
+      ],
+      "max": [
+       1.95,
+       12.0,
+       2.4
+      ]
+     }
+    },
+    "tris": 2931,
+    "file_kb": 210,
+    "materials": [
+     "BldPlinth",
+     "BldStone",
+     "BldPlasterCream",
+     "BldTimber",
+     "BldGlass",
+     "BldIron",
+     "BldLampGlass",
+     "BldDome"
+    ],
+    "node": "lighthouse.001"
+   },
+   "lighthouse_tall": {
+    "file": "kit/props/buildings/lighthouse_tall.glb",
+    "description": "The same lighthouse after its free upgrade: 19.4 m to the vane, a slimmer top and more windows.",
+    "pivot": "centre of the base at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.9,
+     "d": 4.35,
+     "h": 19.4,
+     "min_y": 0.0,
+     "max_y": 19.4,
+     "aabb_godot": {
+      "min": [
+       -1.95,
+       0.0,
+       -1.95
+      ],
+      "max": [
+       1.95,
+       19.4,
+       2.4
+      ]
+     }
+    },
+    "tris": 3479,
+    "file_kb": 252,
+    "materials": [
+     "BldPlinth",
+     "BldStone",
+     "BldPlasterCream",
+     "BldTimber",
+     "BldGlass",
+     "BldIron",
+     "BldLampGlass",
+     "BldDome"
+    ],
+    "node": "lighthouse_tall.001"
+   }
+  }
+ }
+}
