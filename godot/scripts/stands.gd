@@ -372,3 +372,30 @@ static func _crosses(p: Vector2, q: Vector2, poly: PackedVector2Array) -> bool:
 		if Geometry2D.segment_intersects_segment(p, q, poly[i], poly[(i + 1) % poly.size()]) != null:
 			return true
 	return false
+
+
+## Beside a lane on a slope: how far back from its edge the building goes, so that the terrace has room before the door (at least `gap`, as on level ground). out = away from the lane.
+static func set_back(f: PlotField, s: Dictionary, out: Vector2, gap: float) -> Vector2:
+	var near: Vector2 = s.at
+	var F := frame(s)
+	if (F[2] as Vector2).dot(-out) < 0.7:                       # (turned by hand: its door looks another way)
+		return near
+	var lo := INF
+	var hi := -INF
+	for x: int in [-1, 0, 1]:
+		for z: int in [-1, 0, 1]:
+			var p: Vector2 = near + F[1] * F[0].x * x + F[2] * F[0].y * z
+			lo = minf(lo, PlotField.height(p.x, p.y))
+			hi = maxf(hi, PlotField.height(p.x, p.y))
+	if hi - lo <= float(cfg.from):
+		return near
+	var clear := float(Households.cfg.services.clear)
+	var more := float(cfg.kinds[str(s.kind)].front) + float(cfg.clear) + 0.1 - gap
+	while more > 0.05:
+		var at := near + out * more
+		var own := PlotField.turned_rect(at, F[0].x + clear, F[0].y + clear, atan2(F[2].x, F[2].y))
+		if not f.plots.houses.any(func(h: Dictionary) -> bool: return (h.poly[0] as Vector2).distance_squared_to(at) < 1600.0 and Plots._overlap(h.poly, own)) \
+				and not f.services.any(func(o: Dictionary) -> bool: return (o.at as Vector2).distance_squared_to(at) < 3600.0 and PlotField.service_shapes(o).any(func(q): return Plots._overlap(q, own))):
+			return at
+		more -= 0.4
+	return near

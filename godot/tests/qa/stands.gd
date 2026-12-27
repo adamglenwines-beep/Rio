@@ -29,6 +29,9 @@ func _fall(f, kind: String, p: Vector2) -> Array:
 func run(m) -> void:
 	var f = m.field
 	var out := QA.arg("out", "")
+	if QA.arg("qasave") != "":
+		await _beside_lanes(m, f, out)
+		return
 	f.set_tool("select")
 	f.new_game()
 	f.place_service("fountain", WELL)
@@ -160,3 +163,78 @@ func _pictures(m, f, put: Array, out: String) -> void:
 		if i % 3 == 0:
 			QA.look(m, Vector3(s.at.x, float(s.y) + 0.6, s.at.y), rad_to_deg(atan2(-d.x, -d.y)) + 35.0, -30.0, 20.0)
 			await QA.snap(m, "%s/%02d-%s-behind.jpg" % [out, i, s.kind], 5)
+
+
+## A saved town (--qasave=late): each kind beside lanes on slopes, where a click there puts it; with --out the ghost before the click and the building after it.
+func _beside_lanes(m, f, out: String) -> void:
+	for tid in Towns.ids():
+		Towns.book(tid).purse = 90000
+		for k in ["stone", "wood", "lime"]:
+			Towns.book(tid).stock[k] = 5000
+	Growth.speed = "paused"
+	if out != "":
+		QA.prep(m, 11.0)
+	m.get_viewport().disable_3d = true
+	for i in 40:
+		await m.get_tree().process_frame
+	var sum := {}
+	var put := []
+	for kind in KINDS:
+		for side: float in [1.0, -1.0]:                           # above the lane, below it
+			var best := []
+			var off := INF
+			for li in f.plots.lines.size():
+				var L: Dictionary = f.plots.lines[li]
+				for i in range(4, L.pts.size() - 4, 5):
+					for sd: float in [1.0, -1.0]:
+						var q: Vector2 = L.pts[i] + L.nrm[i] * sd * 5.0
+						if side * (PlotField.height(q.x, q.y) - PlotField.height(L.pts[i].x, L.pts[i].y)) < 0.4 or PlotField.isle_at(q) != 0:
+							continue
+						f.place_turn = 0
+						var spot: Vector2 = f.place_spot(kind, q)
+						if put.any(func(s): return (s.at as Vector2).distance_to(spot) < 25.0):
+							continue
+						var fall: float = _fall(f, kind, spot)[0]
+						if fall < 0.5 or fall > 3.0 or f.place_service(kind, spot, false, true) != "":
+							continue
+						var W: Dictionary = f.dry_stand.get("way", {})
+						sum["%s %s" % ["above" if side > 0 else "below", W.get("kind", "none")]] = int(sum.get("%s %s" % ["above" if side > 0 else "below", W.get("kind", "none")], 0)) + 1
+						if absf(fall - 1.5) < off:
+							off = absf(fall - 1.5)
+							best = [q, spot]
+			if best.is_empty():
+				print("QA no place for a %s %s a lane" % [kind, "above" if side > 0 else "below"])
+				continue
+			f.set_tool("place")
+			f.place_kind = kind
+			f._hover = best[0]
+			f._hover_ok = true
+			f._ghost = {}
+			f._update_ghost()
+			f._draw_preview()
+			var gs: Dictionary = f._ghost.duplicate()
+			var eye := func() -> void:
+				var F := Stands.frame(gs)
+				QA.look(m, Vector3(gs.at.x + F[2].x * 1.5, PlotField.height(gs.at.x, gs.at.y) + 0.6, gs.at.y + F[2].y * 1.5), rad_to_deg(atan2(F[2].x, F[2].y)) + 35.0, -28.0, 21.0)
+			if out != "" and kind in ["chapel", "small_mule_stable", "cart_shed", "store_house"]:
+				eye.call()
+				await QA.snap(m, "%s/%s-%s-0ghost.jpg" % [out, kind, "above" if side > 0 else "below"], 5)
+				m.get_viewport().disable_3d = true
+			var spot: Vector2 = f.place_spot(kind, best[0])
+			var why: String = f.place_service(kind, spot)
+			f.set_tool("select")
+			f.finish_steps()
+			for i in 30:
+				await m.get_tree().process_frame
+			var s: Dictionary = f.services[-1]
+			put.append(s)
+			var W: Dictionary = s.get("stand", {}).get("way", {})
+			print("QA %s %s a lane %s: falls %.2f, margins %s, way in: %s %s steps" % [kind, "above" if side > 0 else "below", why, _fall(f, kind, s.at)[0], s.get("stand", {}).get("m"), W.get("kind", "none"), W.get("n", "-")])
+			_looks(f, s)
+			if out != "":
+				eye.call()
+				await QA.snap(m, "%s/%s-%s-1.jpg" % [out, kind, "above" if side > 0 else "below"], 5)
+				m.get_viewport().disable_3d = true
+	print("Ways in, over all the places looked at: %s" % sum)
+	print("Stands: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
+	m.get_tree().quit(0 if bad == 0 else 1)
