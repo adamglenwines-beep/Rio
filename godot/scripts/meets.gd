@@ -24,6 +24,7 @@ const RANK := {"ramp": 0, "piazza steps": 1, "quay steps": 2, "way": 3, "pier": 
 static var cfg := {}
 
 var f: PlotField
+var lines := []                            # the lanes (PlotField.plots.lines; in a trial with the road that is being drawn after them)
 var surf := []                             # [{"k": what, "id": its spot (a lane: its number), "poly", "ring" (outside on the right), "box", "y", ...}]
 var _grid := {}                            # square -> [[surface, piece of a lane or -1], ...]
 var _of := {}                              # id -> surface
@@ -42,10 +43,22 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/meets.json"))
 
 
-func _init(field: PlotField) -> void:
+func _init(field: PlotField, look := true) -> void:
 	ready()
 	f = field
-	_gather()
+	lines = f.plots.lines
+	if look:
+		_gather()
+
+
+var _heights = null                        # (a trial has its own)
+var _tilts = null
+func _ys() -> Array:
+	return f.lane_ys if _heights == null else _heights
+
+
+func _tilt(li: int) -> PackedFloat32Array:
+	return (f.lane_tilt if _tilts == null else _tilts).get(li, PackedFloat32Array())
 
 
 ## ---- what lies where
@@ -89,8 +102,8 @@ static func _strip(a: Vector2, way: Vector2, long: float, half: float) -> Packed
 
 
 func _gather() -> void:
-	for li in f.plots.lines.size():
-		var pts: PackedVector2Array = f.plots.lines[li].pts
+	for li in lines.size():
+		var pts: PackedVector2Array = lines[li].pts
 		for i in pts.size() - 1:
 			_note(Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(f.plots.half_w), [surf.size(), i])
 		_of[li] = surf.size()
@@ -146,7 +159,7 @@ func _landing(at_: Vector2, out: Vector2, half: float, deck: float) -> float:
 
 ## (The lanes' heights may not be known yet when this is asked: then as the ground lies.)
 func _lane_raw(h: Array, p: Vector2) -> float:
-	return y_of(h[0], p, h[1]) if int(surf[h[0]].li) < f.lane_ys.size() and f.lane_ys[surf[h[0]].li].size() == f.plots.lines[surf[h[0]].li].pts.size() else PlotField.height_raw(p.x, p.y)
+	return y_of(h[0], p, h[1]) if int(surf[h[0]].li) < _ys().size() and _ys()[surf[h[0]].li].size() == lines[surf[h[0]].li].pts.size() else PlotField.height_raw(p.x, p.y)
 
 
 ## The height a lane lies at on a paving: a quay's cobbles are laid a little lower under its deck than a lane's over its own height.
@@ -162,16 +175,16 @@ func number(id) -> int:
 func y_of(n: int, p: Vector2, seg := -1) -> float:
 	var s: Dictionary = surf[n]
 	if s.k == "lane":
-		var L: Dictionary = f.plots.lines[s.li]
+		var L: Dictionary = lines[s.li]
 		var pts: PackedVector2Array = L.pts
-		if int(s.li) >= f.lane_ys.size() or pts.size() < 2:
+		if int(s.li) >= _ys().size() or pts.size() < 2:
 			return f.height(p.x, p.y)
 		var i := seg if seg >= 0 else _piece(pts, p)
 		var ab := pts[i + 1] - pts[i]
 		var u := clampf((p - pts[i]).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
-		var y := lerpf(f.lane_ys[s.li][i], f.lane_ys[s.li][i + 1], u)
-		if f.lane_tilt.has(s.li):
-			var T: PackedFloat32Array = f.lane_tilt[s.li]
+		var y := lerpf(_ys()[s.li][i], _ys()[s.li][i + 1], u)
+		var T := _tilt(s.li)
+		if not T.is_empty():
 			y += clampf((p - pts[i]).dot(L.nrm[i]), -f.plots.half_w, f.plots.half_w) * lerpf(T[i], T[i + 1], u)
 		return y
 	if s.has("r"):
@@ -206,7 +219,7 @@ func at(p: Vector2, but := -1) -> Array:
 		if s.k == "lane":
 			if rank < 7:
 				continue
-			var L: PackedVector2Array = f.plots.lines[s.li].pts
+			var L: PackedVector2Array = lines[s.li].pts
 			var d := Geometry2D.get_closest_point_to_segment(p, L[e[1]], L[e[1] + 1]).distance_squared_to(p)
 			if d < f.plots.half_w * f.plots.half_w and d < bd:
 				bd = d
@@ -234,41 +247,46 @@ func paving_at(p: Vector2) -> int:
 ## Every place where a lane comes on to a piazza or a quay: {"li", "i" (its last point outside), "go" (+1 or -1: which way along it leads away from
 ## there), "on" (the surface)}, and "over": its points beyond i that lie on it.
 func comings() -> Array:
-	if _come_known:
-		return _comings
-	_come_known = true
-	for li in f.plots.lines.size():
-		var L: Dictionary = f.plots.lines[li]
-		var pts: PackedVector2Array = L.pts
-		var n := pts.size()
-		if n < 2:
-			continue
-		var on := inside(li)
-		for i in n - 1:
-			if on[i] != on[i + 1]:
-				if on[i] >= 0:
-					_comings.append({"li": li, "i": i + 1, "go": 1, "on": on[i]})
-				if on[i + 1] >= 0:
-					_comings.append({"li": li, "i": i, "go": -1, "on": on[i + 1]})
-		if L.closed:
-			continue
-		for e in 2:
-			var i: int = 0 if e == 0 else n - 1
-			if on[i] >= 0:
-				continue
-			var way := (pts[i] - pts[1 if e == 0 else n - 2]).normalized()
-			var best := -1
-			var bd := float(cfg.arrive)
-			for m in surf.size():                                  # one that ends just before an edge it heads for
-				if not surf[m].has("firm") or not (surf[m].box as Rect2).grow(bd).has_point(pts[i]):
-					continue
-				var d := _off(surf[m].ring, pts[i])
-				if d < bd and paving_at(pts[i] + way * (d + 0.9)) == m:
-					bd = d
-					best = m
-			if best >= 0:
-				_comings.append({"li": li, "i": i, "go": 1 if e == 0 else -1, "on": best})
+	if not _come_known:
+		_come_known = true
+		for li in lines.size():
+			_comings.append_array(comings_of(li))
 	return _comings
+
+
+func comings_of(li: int) -> Array:
+	var out := []
+	var L: Dictionary = lines[li]
+	var pts: PackedVector2Array = L.pts
+	var n := pts.size()
+	if n < 2:
+		return out
+	var on := inside(li)
+	for i in n - 1:
+		if on[i] != on[i + 1]:
+			if on[i] >= 0:
+				out.append({"li": li, "i": i + 1, "go": 1, "on": on[i]})
+			if on[i + 1] >= 0:
+				out.append({"li": li, "i": i, "go": -1, "on": on[i + 1]})
+	if L.closed:
+		return out
+	for e in 2:
+		var i: int = 0 if e == 0 else n - 1
+		if on[i] >= 0:
+			continue
+		var way := (pts[i] - pts[1 if e == 0 else n - 2]).normalized()
+		var best := -1
+		var bd := float(cfg.arrive)
+		for m in surf.size():                                  # one that ends just before an edge it heads for
+			if not surf[m].has("firm") or not (surf[m].box as Rect2).grow(bd).has_point(pts[i]):
+				continue
+			var d := _off(surf[m].ring, pts[i])
+			if d < bd and paving_at(pts[i] + way * (d + 0.9)) == m:
+				bd = d
+				best = m
+		if best >= 0:
+			out.append({"li": li, "i": i, "go": 1 if e == 0 else -1, "on": best})
+	return out
 
 
 var _inside := {}
@@ -276,7 +294,7 @@ var _inside := {}
 func inside(li: int) -> PackedInt32Array:
 	if not _inside.has(li):
 		var out := PackedInt32Array()
-		for p in f.plots.lines[li].pts:
+		for p in lines[li].pts:
 			out.append(paving_at(p))
 		_inside[li] = out
 	return _inside[li]
@@ -284,16 +302,16 @@ func inside(li: int) -> PackedInt32Array:
 
 ## The lane another one's end lies on: [its number, its point there], or [] (at_end = the last point, else the first).
 func lane_under(li: int, at_end: bool) -> Array:
-	var pts: PackedVector2Array = f.plots.lines[li].pts
-	if f.plots.lines[li].closed or pts.size() < 3:
+	var pts: PackedVector2Array = lines[li].pts
+	if lines[li].closed or pts.size() < 3:
 		return []
 	var e := pts[pts.size() - 1] if at_end else pts[0]
 	var best := []
 	var bd := 1.6
-	for lj in f.plots.lines.size():
+	for lj in lines.size():
 		if lj == li:
 			continue
-		var q: PackedVector2Array = f.plots.lines[lj].pts
+		var q: PackedVector2Array = lines[lj].pts
 		for k in q.size():
 			if q[k].distance_to(e) < bd:
 				bd = q[k].distance_to(e)
@@ -363,11 +381,11 @@ func _find_flights() -> void:
 			_flight("way", k, a, (b - a).normalized(), RampJoin.half_of(J[k]), a.distance_to(b), J[k].ys[0], J[k].ys[-1], RampJoin.shape(J[k], RampJoin.half_of(J[k])))
 	if not PlotField.hill:
 		return
-	for li in f.plots.lines.size():                            # the lanes' own steps
-		if li >= f.lane_ys.size() or bool(f.plots.lines[li].get("cart", false)):
+	for li in lines.size():                            # the lanes' own steps
+		if li >= _ys().size() or bool(lines[li].get("cart", false)):
 			continue
-		var pts: PackedVector2Array = f.plots.lines[li].pts
-		var ys: PackedFloat32Array = f.lane_ys[li]
+		var pts: PackedVector2Array = lines[li].pts
+		var ys: PackedFloat32Array = _ys()[li]
 		var i := 0
 		while i < pts.size() - 1:
 			var to := i
@@ -425,13 +443,8 @@ func _find_openings() -> void:
 					_open(m, n, _near(surf[m].ring, a), d, s.poly[0], s.poly[1], surf[m].y, s.y, "level", RANK.pier)
 	for c in comings():
 		_lane_in(c)
-	for li in f.plots.lines.size():
-		for at_end in [false, true]:
-			var J := lane_under(li, at_end)
-			if not J.is_empty() and not (li < int(J[0]) and _end_to_end(li, J)):
-				_side_lane(li, at_end, J[0], J[1])
-			elif J.is_empty() and not _joined_end(li, at_end):
-				_beside_end(li, at_end)
+	for li in lines.size():
+		_ends(li)
 	for n in _by:
 		var G: Array = _by[n]
 		G.sort_custom(func(x, y): return x.rank < y.rank)
@@ -442,6 +455,15 @@ func _find_openings() -> void:
 					for g in G:
 						if g.group == was:
 							g.group = G[j].group
+
+
+func _ends(li: int) -> void:
+	for at_end in [false, true]:
+		var J := lane_under(li, at_end)
+		if not J.is_empty() and not (li < int(J[0]) and _end_to_end(li, J)):
+			_side_lane(li, at_end, J[0], J[1])
+		elif J.is_empty() and not _joined_end(li, at_end):
+			_beside_end(li, at_end)
 
 
 func _open(a: int, b: int, at_: Vector2, way: Vector2, p: Vector2, q: Vector2, ya: float, yb: float, how: String, rank: int, slant := 90.0) -> Dictionary:
@@ -474,7 +496,7 @@ static func _hit(side: PackedVector2Array, border: PackedVector2Array, closed: b
 
 ## A lane's middle and its two sides, from 3 m before its point i to 3 m past it, seen towards where it comes in; one that ends is drawn on.
 func _tracks(li: int, i: int, go: int) -> Array:
-	var L: Dictionary = f.plots.lines[li]
+	var L: Dictionary = lines[li]
 	var pts: PackedVector2Array = L.pts
 	var out := [PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
 	for k in range(6, -7, -1):
@@ -495,7 +517,7 @@ func _tracks(li: int, i: int, go: int) -> Array:
 
 func _lane_in(c: Dictionary) -> void:
 	var S: Dictionary = surf[c.on]
-	var pts: PackedVector2Array = f.plots.lines[c.li].pts
+	var pts: PackedVector2Array = lines[c.li].pts
 	var T := _tracks(c.li, c.i, c.go)
 	if (T[0] as PackedVector2Array).size() < 3:
 		return
@@ -531,8 +553,8 @@ func _lane_in(c: Dictionary) -> void:
 
 
 func _side_lane(li: int, at_end: bool, lj: int, k: int) -> void:
-	var pts: PackedVector2Array = f.plots.lines[li].pts
-	var M: Dictionary = f.plots.lines[lj]
+	var pts: PackedVector2Array = lines[li].pts
+	var M: Dictionary = lines[lj]
 	var i := pts.size() - 1 if at_end else 0
 	var go := -1 if at_end else 1
 	var from := pts[clampi(i + go * 6, 0, pts.size() - 1)]
@@ -660,7 +682,7 @@ func covers(li: int) -> Array:
 		return _covers[li]
 	_find()
 	var out := []
-	var pts: PackedVector2Array = f.plots.lines[li].pts
+	var pts: PackedVector2Array = lines[li].pts
 	var box := Quay.box_of(pts).grow(f.plots.half_w + 1.0)
 	for n in surf.size():
 		if surf[n].has("firm") and box.intersects(surf[n].box):
@@ -672,7 +694,7 @@ func covers(li: int) -> Array:
 		var J := lane_under(li, at_end)
 		if J.is_empty() or li < int(J[0]) and _end_to_end(li, J):    # (two that end on each other: the older one keeps its floor)
 			continue
-		var M: Dictionary = f.plots.lines[J[0]]
+		var M: Dictionary = lines[J[0]]
 		var n: int = M.pts.size()
 		var one := PackedVector2Array()
 		var two := PackedVector2Array()
@@ -719,7 +741,7 @@ func hidden(li: int, p: Vector2, y: float) -> bool:
 ## point to), "pa", "pb" (the opening's), "y" (its height there), "y1"}, or {}.
 func tail(li: int, at_end: bool) -> Dictionary:
 	_find()
-	var pts: PackedVector2Array = f.plots.lines[li].pts
+	var pts: PackedVector2Array = lines[li].pts
 	var i := pts.size() - 1 if at_end else 0
 	var J := lane_under(li, at_end)
 	if not J.is_empty():
@@ -728,21 +750,21 @@ func tail(li: int, at_end: bool) -> Dictionary:
 		return {}
 	for g in _by.get(number(li), []):
 		if g.b == number(li) and g.has("i") and int(g.i) == i and int(g.go) == (-1 if at_end else 1) and surf[g.a].has("firm") and g.how == "level":
-			var nn: Vector2 = f.plots.lines[li].nrm[i] * f.plots.half_w
+			var nn: Vector2 = lines[li].nrm[i] * f.plots.half_w
 			var pa: Vector2 = g.posts[0]
 			var pb: Vector2 = g.posts[1]
 			if (pa - pb).dot(nn) < 0.0:
 				pa = g.posts[1]
 				pb = g.posts[0]
-			var y: float = f.lane_ys[li][i]
+			var y: float = _ys()[li][i]
 			return {"on": g.a, "a": pts[i] + nn, "b": pts[i] - nn, "pa": pa, "pb": pb, "y": y, "y1": lane_y(g.a), "way": g.way}
 	return {}
 
 
 ## Where two lanes meet end to end: the corner outside the bend: both go on to where their outer sides cross.
 func _bend(li: int, i: int, J: Array) -> Dictionary:
-	var L: Dictionary = f.plots.lines[li]
-	var M: Dictionary = f.plots.lines[J[0]]
+	var L: Dictionary = lines[li]
+	var M: Dictionary = lines[J[0]]
 	var hw := f.plots.half_w
 	var c: Vector2 = L.pts[i]
 	var out: Vector2 = (c - (L.pts[1 if i == 0 else i - 1] as Vector2)).normalized()      # on past its end
@@ -756,27 +778,27 @@ func _bend(li: int, i: int, J: Array) -> Dictionary:
 	if x == null or (x as Vector2).distance_to(c) > hw * 1.8:
 		x = c + (side + side2).normalized() * hw
 	var a := side.dot(L.nrm[i]) > 0.0
-	var y: float = f.lane_ys[li][i]
+	var y: float = _ys()[li][i]
 	return {"bend": true, "a": c + side if a else c, "b": c if a else c + side, "pa": x if a else c, "pb": c if a else x, "y": y, "y1": y, "way": -out}
 
 
 func _joined_end(li: int, at_end: bool) -> bool:
-	var pts: PackedVector2Array = f.plots.lines[li].pts
+	var pts: PackedVector2Array = lines[li].pts
 	var i := pts.size() - 1 if at_end else 0
-	return f.plots.lines[li].closed or inside(li)[i] >= 0 or _comings.any(func(c): return int(c.li) == li and int(c.i) == i and int(c.go) == (-1 if at_end else 1))
+	return lines[li].closed or inside(li)[i] >= 0 or _comings.any(func(c): return int(c.li) == li and int(c.i) == i and int(c.go) == (-1 if at_end else 1))
 
 
 ## A lane that ends beside a piazza or quay without heading for it (photo 15): from its open corner slantwise to the edge there is ground nobody uses. It is joined
 ## to the edge there if both lie at one height and no house or plot is in the way.
 func _beside_end(li: int, at_end: bool) -> void:
-	var L: Dictionary = f.plots.lines[li]
+	var L: Dictionary = lines[li]
 	var pts: PackedVector2Array = L.pts
 	if pts.size() < 3:
 		return
 	var i := pts.size() - 1 if at_end else 0
 	var hw := f.plots.half_w
 	var out := (pts[i] - pts[i - 1 if at_end else 1]).normalized()
-	var y: float = f.lane_ys[li][i] if li < f.lane_ys.size() else INF
+	var y: float = _ys()[li][i] if li < _ys().size() else INF
 	for m in surf.size():
 		var S: Dictionary = surf[m]
 		if not S.has("firm") or not (S.box as Rect2).grow(hw + 0.3).has_point(pts[i]) or absf(y - lane_y(m)) > float(cfg.beside_level) or _off(S.ring, pts[i]) > hw + 0.3:
@@ -814,7 +836,7 @@ func _beside_end(li: int, at_end: bool) -> void:
 ## Which way is straight off the edge of a surface near p. o = [the surface, its piece] as at() gives it.
 func _way_off(o: Array, p: Vector2) -> Vector2:
 	if surf[o[0]].k == "lane":
-		return f.plots.lines[surf[o[0]].li].nrm[o[1]]
+		return lines[surf[o[0]].li].nrm[o[1]]
 	return _out_at(surf[o[0]].ring, _near(surf[o[0]].ring, p))
 
 
@@ -989,7 +1011,7 @@ func _own(n: int, p: Vector2) -> bool:
 	var s: Dictionary = surf[n]
 	if s.k != "lane":
 		return Geometry2D.is_point_in_polygon(p, s.poly)
-	var pts: PackedVector2Array = f.plots.lines[s.li].pts
+	var pts: PackedVector2Array = lines[s.li].pts
 	for e: Array in _grid.get(Vector2i(floori(p.x / SQUARE), floori(p.y / SQUARE)), []):
 		if e[0] == n and Geometry2D.get_closest_point_to_segment(p, pts[e[1]], pts[e[1] + 1]).distance_to(p) < f.plots.half_w:
 			return true
@@ -1010,7 +1032,7 @@ func edges(n: int) -> Array:
 		var out := []
 		var s: Dictionary = surf[n]
 		if s.k == "lane":
-			var L: Dictionary = f.plots.lines[s.li]
+			var L: Dictionary = lines[s.li]
 			var hw := f.plots.half_w
 			var count: int = L.pts.size()
 			for sd: float in [1.0, -1.0]:
@@ -1047,7 +1069,7 @@ func _beside(n: int) -> Array:
 var _boxes := {}
 func _box(n: int) -> Rect2:
 	if not _boxes.has(n):
-		_boxes[n] = Quay.box_of(f.plots.lines[surf[n].li].pts).grow(f.plots.half_w) if surf[n].k == "lane" else surf[n].box
+		_boxes[n] = Quay.box_of(lines[surf[n].li].pts).grow(f.plots.half_w) if surf[n].k == "lane" else surf[n].box
 	return _boxes[n]
 
 
@@ -1056,8 +1078,8 @@ func _content(n: int) -> int:
 	if not _contents.has(n):
 		var s: Dictionary = surf[n]
 		if s.k == "lane":
-			var L: Dictionary = f.plots.lines[s.li]
-			_contents[n] = hash([L.pts, L.nrm, L.closed, f.lane_ys[s.li] if int(s.li) < f.lane_ys.size() else null, f.lane_tilt.get(s.li)])
+			var L: Dictionary = lines[s.li]
+			_contents[n] = hash([L.pts, L.nrm, L.closed, _ys()[s.li] if int(s.li) < _ys().size() else null, _tilt(s.li)])
 		else:
 			_contents[n] = hash([s.k, s.id, s.poly, s.y, s.get("y1"), s.get("top"), s.get("way"), s.get("long"), s.get("r"), f.pad_fronts(s.s) if s.k == "piazza" and s.s.has("pad_y") else null])
 	return _contents[n]
@@ -1091,39 +1113,99 @@ func edge_key(n: int) -> int:
 
 ## ---- the road tool
 
-## Where a road that is being drawn joins an edge when the pointer is at p: {"point", "of" (the surface), "way" (out), "y", "flight" (its surface, if it is led to one)}, or {}.
-## from = the point before, or Vector2.INF. On a paving, however far in: where the line from there crosses its edge. Never on a quay's sea side.
-func catch(p: Vector2, from := Vector2.INF) -> Dictionary:
+## A record with one more lane in it, the road that is being drawn (L as Plots._line() makes it): for its preview. It knows only what that lane does: comings_of(), lane_under(), and after
+## opened() its openings. base = the record of the town as it stands. rims = piazzas whose edge the road will change: their spot -> [the drawn rim, their service as it will be, its flights' places].
+static func trial(base, L: Dictionary, rims: Dictionary):
+	var T = new(base.f, false)
+	T.lines = base.lines + [L]
+	T.surf = base.surf.duplicate()
+	T._grid = base._grid
+	T._of = base._of.duplicate()
+	T._found = true
+	T._flights = base.flights_of()
+	for at_ in rims:
+		var n: int = T._of.get(at_, -1)
+		if n < 0:
+			continue
+		var S: Dictionary = T.surf[n].duplicate()
+		S.poly = rims[at_][0]
+		S.ring = QuayStone.outward(S.poly)
+		S.box = Quay.box_of(S.poly)
+		S.s = rims[at_][1]
+		S["tops"] = rims[at_][2]
+		T.surf[n] = S
+		if not (base.surf[n].box as Rect2).encloses(S.box):      # (it reaches out into squares where it was not)
+			T._grid = T._grid.duplicate()
+			var b: Rect2 = S.box
+			for ix in range(floori(b.position.x / SQUARE), floori(b.end.x / SQUARE) + 1):
+				for iz in range(floori(b.position.y / SQUARE), floori(b.end.y / SQUARE) + 1):
+					T._grid[Vector2i(ix, iz)] = [[n, -1]] + T._grid.get(Vector2i(ix, iz), [])
+	var li: int = T.lines.size() - 1
+	T._of[li] = T.surf.size()
+	T.surf.append({"k": "lane", "id": li, "li": li})
+	T._come_known = true
+	T._comings = T.comings_of(li)
+	return T
+
+
+## (A trial.) The new lane's heights are known now: its openings.
+func opened(ys: PackedFloat32Array, tilt: PackedFloat32Array) -> Array:
+	var li := lines.size() - 1
+	_heights = f.lane_ys + [ys]
+	_tilts = f.lane_tilt.duplicate()
+	if not tilt.is_empty():
+		_tilts[li] = tilt
+	for c in _comings:
+		_lane_in(c)
+	_ends(li)
+	return _openings
+
+
+## Where a road that is being drawn joins an edge when the pointer is at p: {"point", "of" (the surface's spot), "k" (piazza, quay), "way" (out), "y", "flight" (its number, if it is led to one), "site": still being laid}, or {}.
+## from = the point before, or Vector2.INF. On a paving, however far in: where the line from there crosses its edge. Never on a quay's sea side. sites = quays that are still being laid: [[spot, outline, height], ...].
+func catch(p: Vector2, from := Vector2.INF, sites := []) -> Dictionary:
 	_find()
-	var on := paving_at(p)
+	var edges_ := []                                           # what has an edge near p, or has p on it
+	for n in surf.size():
+		if surf[n].has("firm") and (surf[n].box as Rect2).grow(float(cfg.catch)).has_point(p):
+			edges_.append([surf[n].ring, surf[n].id, surf[n].k, surf[n].y, n])
+	for t in sites:
+		if Quay.box_of(t[1]).grow(float(cfg.catch)).has_point(p):
+			edges_.append([QuayStone.outward(t[1]), t[0], "quay", t[2], -1])
+	var on := []
 	var q := p
-	if on >= 0:
-		q = Vector2.INF
-		if from != Vector2.INF and paving_at(from) != on:
-			q = _hit(PackedVector2Array([from, p]), surf[on].ring, true, p)
-		if q == Vector2.INF:
-			q = _near(surf[on].ring, p)
-	else:
-		var bd := float(cfg.catch)
-		for n in surf.size():
-			if surf[n].has("firm") and (surf[n].box as Rect2).grow(bd).has_point(p):
-				var x := _near(surf[n].ring, p)
-				if x.distance_to(p) < bd:
-					bd = x.distance_to(p)
-					on = n
-					q = x
-		if on < 0:
-			return {}
-	var S: Dictionary = surf[on]
-	var way := _out_at(S.ring, q)
+	var bd := float(cfg.catch)
+	for e in edges_:
+		if Geometry2D.is_point_in_polygon(p, e[0]):
+			on = e
+			q = Vector2.INF
+			if from != Vector2.INF and not Geometry2D.is_point_in_polygon(from, e[0]) and _off(e[0], from) > 0.05:
+				q = _hit(PackedVector2Array([from, p]), e[0], true, p)
+			if q == Vector2.INF:
+				q = _near(e[0], p)
+			break
+		var x := _near(e[0], p)
+		if x.distance_to(p) < bd:
+			bd = x.distance_to(p)
+			on = e
+			q = x
+	if on.is_empty():
+		return {}
+	var way := _out_at(on[0], q)
+	var out := {"point": q, "of": on[1], "k": on[2], "way": way, "y": on[3], "ring": on[0], "site": on[4] < 0}
 	for F in _flights:                                         # near steps: to the steps
-		if F.has("li") or not (F.of is Vector2) or F.of != S.id or F.kind == "way":
+		if F.has("li") or not (F.of is Vector2) or F.of != on[1] or F.kind == "way":
 			continue
 		var foot: Vector2 = (F.top as Vector2) + (F.way as Vector2) * float(F.long)
 		if Geometry2D.get_closest_point_to_segment(q, F.top, foot).distance_to(q) < float(cfg.catch_flight):
-			var free := foot if paving_at(foot + (F.way as Vector2) * 0.5) != on else (F.top as Vector2)
-			return {"point": free, "of": on, "way": F.way if free == foot else -(F.way as Vector2), "y": F.y1 if free == foot else F.y, "flight": F.n}
-	var land := q + way * 1.2
-	if PlotField.height_raw(land.x, land.y) < 0.15:
-		return {}
-	return {"point": q, "of": on, "way": way, "y": S.y}
+			var down := not Geometry2D.is_point_in_polygon(foot + (F.way as Vector2) * 0.5, on[0])      # (a piazza's go down from it, a quay's down on to it)
+			out.point = foot if down else (F.top as Vector2)
+			out.way = F.way if down else -(F.way as Vector2)
+			out.y = F.y1 if down else F.y
+			out["flight"] = F.n
+			return out
+	for far: float in [0.6, 1.2]:                              # the sea before it: no road comes from there
+		var land := q + way * far
+		if PlotField.height_raw(land.x, land.y) < float(cfg.catch_land) and paving_at(land) < 0:
+			return {}
+	return out

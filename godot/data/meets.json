@@ -57,5 +57,10 @@
  "shore_about": "A road that comes along the shore on to a quay: on the side where the sea lies within shore_sea metres its low wall goes on from the quay's corner for this far and sinks into the ground over its last shore_end metres; on the other side edging stones for shore_kerb metres.",
  "catch": 2.5,
  "catch_flight": 1.8,
- "catch_about": "The road tool: a click this near outside an edge goes to the edge; this near a flight's middle, to the flight."
+ "catch_land": 0.15,
+ "catch_turn": 2.5,
+ "catch_about": "The road tool: a click this near outside an edge goes to the edge; this near a flight's middle, to the flight. catch_land: ground lower than this before an edge is its sea side: no road joins there. catch_turn: a road that would come in at less than `slant` degrees gets a point so many metres straight before the edge.",
+ "sea_least": 1.0,
+ "sea_words": "A road cannot run through the sea (the red stretch).",
+ "quay_words": "A road cannot cross the quay (the red stretch): its paving is already open ground to walk and carry across. End the road at the quay's edge."
 }

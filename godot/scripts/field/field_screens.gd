@@ -2855,6 +2855,8 @@ func tool_hint() -> String:
 		t = str(CartRoads.cfg.words.hint)
 	elif tool == "draw":
 		t = "Click the ground to start a path; click a lane to branch off it." if drawing.is_empty() else "%d point%s. Enter, a double-click or a right-click finishes; Esc gives it up." % [drawing.size(), "" if drawing.size() == 1 else "s"]
+		if roads().says != "":                                 # KA3: how it joins what is under the pointer
+			t = str(roads().says) + " " + t
 	elif tool == "use":
 		t = "Click a house or a placed building to see it. For a house, choose its function from the list."
 	elif tool == "select":

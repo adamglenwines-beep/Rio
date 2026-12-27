@@ -4335,8 +4335,8 @@ func _ribbon(mb: MeshBuilder, pts: PackedVector2Array, half: float, y: float, co
 	for i in pts.size() - 1:
 		var t := (pts[i + 1] - pts[i]).normalized()
 		var n := Vector2(-t.y, t.x) * half
-		var y0 := height(pts[i].x, pts[i].y) + y
-		var y1 := height(pts[i + 1].x, pts[i + 1].y) + y
+		var y0 := maxf(height(pts[i].x, pts[i].y), 0.0) + y       # (KA3: never under water)
+		var y1 := maxf(height(pts[i + 1].x, pts[i + 1].y), 0.0) + y
 		mb.quad("preview", _v3(pts[i] - n, y0), _v3(pts[i] + n, y0), _v3(pts[i + 1] + n, y1), _v3(pts[i + 1] - n, y1), Vector3.UP, col)
 
 
@@ -4344,6 +4344,7 @@ func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void:
 	mb.box("preview", _g3(p, 0.14), Vector3(r, 0.06, r), Basis(Vector3.UP, PI / 4), col)
 
 
+var _road_said := ""
 ## The path being drawn, the spot under the mouse, and (in delete mode) the lane that a click
 ## would remove.
 func _draw_preview() -> void:
@@ -4371,16 +4372,19 @@ func _draw_preview() -> void:
 	if tool == "draw":
 		var pts := drawing.duplicate()
 		var closing := false
+		var R := {}                                             # KA3: where it goes from here: the same answer as the click will get (scripts/road_tool.gd)
+		var rt = roads()
 		if _hover_ok:
-			var sn := plots.snap(_hover, drawing)
-			closing = sn.kind == "close"
-			var lead := entrance_lead(sn.point, cart_mode) if sn.kind == "free" else {}   # plan P2
-			if lead.has("point"):
-				sn = {"kind": "entrance", "point": lead.point}
+			R = rt.to(_hover)
+			closing = R.kind == "close"
 			if not closing:
-				pts.append(sn.point)
-			_dot(mb, sn.point, 1.5 if sn.kind != "free" else 0.9,
-				Color(0.95, 0.2, 0.15, 0.95) if lead.has("refuse") else (Color(1.0, 0.85, 0.2, 0.95) if sn.kind != "free" else Color(1, 1, 1, 0.9)))
+				pts = R.pts
+			_dot(mb, R.point, 1.5 if R.kind != "free" else 0.9,
+				Color(0.95, 0.2, 0.15, 0.95) if R.has("refuse") else (Color(1.0, 0.85, 0.2, 0.95) if R.kind != "free" else Color(1, 1, 1, 0.9)))
+			if drawing.is_empty():
+				rt.start(mb, R)
+		else:
+			rt.says = ""
 		for s in services:                                      # plan P2: while a road is drawn, a model piazza's entrances show
 			for E in piazza_entrances(s):
 				var side := Vector2(-(E.out as Vector2).y, (E.out as Vector2).x) * float(E.width) * 0.5
@@ -4398,18 +4402,21 @@ func _draw_preview() -> void:
 				note = cart_refusal([], _hover)
 		if pts.size() >= 2:
 			var rr := route_round(pts, closing)                     # R2: the preview is the lane as it will really run
-			_ribbon(mb, Plots.smooth(rr.pts, closing, 0.5), hw, 0.1, Color(1, 1, 1, 0.45))
+			rt.preview(mb, rr.pts, closing, R)                      # KA3: at the heights it will have, with its opening
 			if cart_mode:
 				note = "" if (rr.bad as Array).is_empty() else _route_why(rr)   # the reason stays in the panel while the stretch is red
 				if note == "":
 					var cl := CartRoads.check_line(rr.pts)
 					note = "Cart road so far: %.0f m, steepest climb 1 m in %.0f m. Enter or a right-click finishes." % [_path_len(rr.pts), 1.0 / maxf(float(cl.climb), 0.02)]
-				if game_ui and game_ui.strip_hint:
-					game_ui.strip_hint.text = tool_hint()
+			if not (rr.bad as Array).is_empty():
+				rt.says = _route_why(rr)
 			for bad in rr.bad:                                      # no way round: red, and the path cannot be finished
 				_ribbon(mb, PackedVector2Array([bad[0], bad[1]]), hw, 0.16, Color(0.95, 0.15, 0.1, 0.75))
 		for p in drawing:
 			_dot(mb, p, 0.8, Color(0.15, 0.15, 0.15, 0.9))
+		if game_ui and game_ui.strip_hint and (cart_mode or rt.says != _road_said):
+			_road_said = rt.says
+			game_ui.strip_hint.text = tool_hint()
 	elif (tool == "approve" or tool == "paint") and _hover_ok:
 		var r := float(Play.cfg.approve.radius)
 		var ring := Color(0.45, 0.95, 0.45, 0.9) if brush_add else Color(0.95, 0.35, 0.25, 0.9)
@@ -4579,6 +4586,17 @@ func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 			if ln >= float(P.get("least", 1.0)):
 				(r.bad as Array).append([piece[0], piece[piece.size() - 1]])
 				r["paving"] = true
+	for s in services:                                         # KA3: nor over a quay, one that is being laid as well
+		if str(s.kind) != "quay" or not s.has("poly"):
+			continue
+		for inner in Geometry2D.offset_polygon(PackedVector2Array(s.poly), -float(P.get("edge", 1.0))):
+			for piece in Geometry2D.intersect_polyline_with_polygon(line, inner):
+				var ln := 0.0
+				for i in piece.size() - 1:
+					ln += piece[i].distance_to(piece[i + 1])
+				if ln >= float(P.get("least", 1.0)):
+					(r.bad as Array).append([piece[0], piece[piece.size() - 1]])
+					r["quay"] = true
 	return r
 
 

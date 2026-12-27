@@ -15,33 +15,19 @@ static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary:
 	var ys_all := []
 	var tilt := {}
 	var gates := []
-	for li in f.plots.lines.size():
+	for li in A.lines.size():
 		ys_all.append(_own(f, A, li, feet))
 	var flights := {}                                          # a piazza -> its flights, by place only (see PlotField.pad_flight_places)
-	var joins := []                                            # what holds at each edge: [lane, point, which way out, height, kind]
-	for c in A.comings():
-		var S: Dictionary = A.surf[c.on]
-		var pts: PackedVector2Array = f.plots.lines[c.li].pts
-		var dh: float = ys_all[c.li][c.i] - A.lane_y(c.on)
-		var g := {"li": c.li, "i": c.i, "go": c.go, "on": c.on, "dh": dh, "how": "level", "want": A.lane_y(c.on)}
-		if S.k == "piazza":
-			if not flights.has(c.on):
-				flights[c.on] = f.pad_flight_places(S.s).map(func(t): return f.flight_down(S.y, t[0], t[1])) if S.s.has("pad_y") else []
-			for st in flights[c.on]:
-				if (st[2] as Vector2).distance_to(pts[c.i]) < 2.2:
-					g.how = "foot"
-					g["flight"] = st
-		if g.how == "level" and absf(dh) > float(C.level):
-			g.how = "steps" if S.k == "piazza" else "drop"
-		gates.append(g)
+	for c in A.comings():                                      # what holds at each edge
+		gates.append(_gate(f, A, ys_all, flights, c))
 	for g in gates:
 		_come(f, ys_all, A, g)
 	var slid := {}                                             # short lanes that go on down on the paving they come to
-	for li in f.plots.lines.size():                            # where lanes meet, the joining lane takes the height of the lane it joins
+	for li in A.lines.size():                            # where lanes meet, the joining lane takes the height of the lane it joins
 		for at_end in [false, true]:
 			var J := A.lane_under(li, at_end)
 			if not J.is_empty():
-				if _side_lane(f, ys_all, tilt, A.inside(li), li, at_end, J[0], J[1]):
+				if _side_lane(f, ys_all, tilt, A, li, at_end, J[0], J[1]):
 					slid[li] = true
 	for g in gates:                                            # (that may have lifted it off an edge near by again)
 		if not g.how in ["drop", "steps"] and not slid.has(g.li):
@@ -51,10 +37,51 @@ static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary:
 	return {"ys": ys_all, "tilt": tilt, "gates": gates, "slid": slid}
 
 
+## One lane alone, the road that is being drawn: A = Meets.trial(), whose last lane it is; all others lie as they do (PlotField.lane_ys): {"ys", "tilt", "gates"}.
+static func one(f: PlotField, A: Meets, feet: Array) -> Dictionary:
+	var li: int = A.lines.size() - 1
+	var all: Array = f.lane_ys + [_own(f, A, li, feet)]
+	var tilt := {}
+	var flights := {}
+	var gates := A.comings().map(func(c): return _gate(f, A, all, flights, c))
+	for g in gates:
+		_come(f, all, A, g)
+	var slid := false
+	for at_end in [false, true]:
+		var J := A.lane_under(li, at_end)
+		if not J.is_empty():
+			slid = _side_lane(f, all, tilt, A, li, at_end, J[0], J[1]) or slid
+	for g in gates:
+		if not g.how in ["drop", "steps"] and not slid:
+			var y: float = g.want if g.how != "foot" else float(g.flight[1])
+			if absf(float(all[li][g.i]) - y) > 0.02:
+				_come(f, all, A, g)
+	return {"ys": all[li], "tilt": tilt.get(li, PackedFloat32Array()), "gates": gates}
+
+
+## What is done where a lane comes to an edge (c = one of Meets.comings()): "level", "foot" (of the piazza's own steps there), "steps" of its own, or "drop" (a quay has its steps on its own side).
+static func _gate(f: PlotField, A: Meets, all: Array, flights: Dictionary, c: Dictionary) -> Dictionary:
+	var S: Dictionary = A.surf[c.on]
+	var pts: PackedVector2Array = A.lines[c.li].pts
+	var dh: float = all[c.li][c.i] - A.lane_y(c.on)
+	var g := {"li": c.li, "i": c.i, "go": c.go, "on": c.on, "dh": dh, "how": "level", "want": A.lane_y(c.on)}
+	if S.k == "piazza":
+		if not flights.has(c.on):
+			var tops: Array = S.tops if S.has("tops") else (f.pad_flight_places(S.s) if S.s.has("pad_y") else [])
+			flights[c.on] = tops.map(func(t): return f.flight_down(S.y, t[0], t[1]))
+		for st in flights[c.on]:
+			if (st[2] as Vector2).distance_to(pts[c.i]) < 2.2:
+				g.how = "foot"
+				g["flight"] = st
+	if g.how == "level" and absf(dh) > float(Meets.cfg.level):
+		g.how = "steps" if S.k == "piazza" else "drop"
+	return g
+
+
 ## A lane by itself: the hill's height under it, a paving's where it lies on that.
 static func _own(f: PlotField, A: Meets, li: int, feet: Array) -> PackedFloat32Array:
 	var C: Dictionary = Meets.cfg
-	var L: Dictionary = f.plots.lines[li]
+	var L: Dictionary = A.lines[li]
 	var pts: PackedVector2Array = L.pts
 	var n := pts.size()
 	var hw := f.plots.half_w
@@ -133,7 +160,7 @@ static func _run_to(pts: PackedVector2Array, a: int, b: int) -> float:
 
 static func _come(f: PlotField, all: Array, A: Meets, g: Dictionary) -> void:
 	var C: Dictionary = Meets.cfg
-	var pts: PackedVector2Array = f.plots.lines[g.li].pts
+	var pts: PackedVector2Array = A.lines[g.li].pts
 	match str(g.how):
 		"level":
 			all[g.li] = come_to(all[g.li], pts, g.i, g.go, g.want, float(C.grade), float(C.grade_more), 0.0, true)
@@ -222,11 +249,12 @@ static func come_to(ys: PackedFloat32Array, pts: PackedVector2Array, i: int, go:
 
 
 ## Lane li's end lies on lane lj (near its point k): from lj's edge on it takes lj's height there, aslant as lj lies; further out it goes back to its own. True: it was too short to come down before the paving it leads to, and goes on down on that.
-static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt32Array, li: int, at_end: bool, lj: int, k: int) -> bool:
+static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, A: Meets, li: int, at_end: bool, lj: int, k: int) -> bool:
+	var on := A.inside(li)
 	var C: Dictionary = Meets.cfg
-	var L: Dictionary = f.plots.lines[li]
+	var L: Dictionary = A.lines[li]
 	var pts: PackedVector2Array = L.pts
-	var M: Dictionary = f.plots.lines[lj]
+	var M: Dictionary = A.lines[lj]
 	var hw := f.plots.half_w
 	var n := pts.size()
 	var ys: PackedFloat32Array = (all[li] as PackedFloat32Array).duplicate()

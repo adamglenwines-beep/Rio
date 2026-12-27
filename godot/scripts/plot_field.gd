@@ -9,6 +9,7 @@ extends "res://scripts/field/field_drawing.gd"
 ## point; Esc gives up the path being drawn.
 
 const LaneHeights := preload("res://scripts/lane_heights.gd")
+const RoadTool := preload("res://scripts/road_tool.gd")       # KA3
 
 var at_start := {}                          # A3 (v1.342): variable -> what it is in a game just opened (NewGame.FIELD)
 
@@ -773,20 +774,21 @@ func pad_flights_all(s: Dictionary) -> Array:
 
 ## KA3: where a piazza's flights of steps have their heads and which way they go down, whatever comes in there besides (a ramp's way takes the place of one:
 ## to know that, the lanes' heights are needed, and they need this): [[head, way], ...].
-func pad_flight_places(s: Dictionary) -> Array:
+func pad_flight_places(s: Dictionary, rim := PackedVector2Array()) -> Array:
 	if not (s.has("pad_y") and hill):
 		return []
 	var pins: Array = ramps().pins(s)
-	return _flight_tops(s, pins).filter(func(t): return not pins.any(func(p): return (p[0] as Vector2).distance_to(t[0]) < float(Ramps.cfg.open.pin))) + pins
+	return _flight_tops(s, pins, rim).filter(func(t): return not pins.any(func(p): return (p[0] as Vector2).distance_to(t[0]) < float(Ramps.cfg.open.pin))) + pins
 
 
-func _flight_tops(s: Dictionary, pins: Array) -> Array:
+func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> Array:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
 	var margin := float(C.margin)
 	var tops := []
-	var edge: PackedVector2Array = pad_of(at, y).get("poly", PackedVector2Array())
+	if edge.is_empty():
+		edge = pad_of(at, y).get("poly", PackedVector2Array())
 	for e in s.get("lane_entries", []):
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
@@ -1365,14 +1367,16 @@ func sync_pads() -> void:
 
 
 ## Follow-on B: the levelled platform of a piazza, for Levelling: a circle, or its own outline.
-func pad_of(at: Vector2, y: float) -> Dictionary:
-	var sh := Towns.shape_of(at)
+## (sh = its outline, if it is not to be as it is: the preview of a road)
+func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary:
+	if sh.is_empty():
+		sh = Towns.shape_of(at)
 	if sh.is_empty():
 		return {"at": at, "r": Levelling.radius(at), "y": y}
 	var g := PackedVector2Array()                             # the same 48 directions the walls are drawn in
 	for k in 48:
 		var a := TAU * k / 48.0
-		g.append(at + Vector2.from_angle(a) * (Towns.rim(at, a) + float(Levelling.cfg.margin)))
+		g.append(at + Vector2.from_angle(a) * (PiazzaShape.rim(sh, at, a) + float(Levelling.cfg.margin)))
 	var far := 0.0
 	for q in g:
 		far = maxf(far, at.distance_to(q))
@@ -1440,9 +1444,10 @@ func entrance_lead(p: Vector2, cart: bool) -> Dictionary:
 
 
 ## Where the lanes come in to a piazza (PiazzaShape.entries), without those that were only led to the foot of a ramp there (R2).
-func piazza_ents(s: Dictionary) -> Array:
+func piazza_ents(s: Dictionary, came := []) -> Array:      # (came: the lanes, if there is one more than there are: the road tool)
 	var C: Dictionary = Towns.cfg.natural_piazza
-	var came := piazza_lanes()
+	if came.is_empty():
+		came = piazza_lanes()
 	var ents := PiazzaShape.entries(s.piazza_base, came, float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0)))   # v1.165
 	return ents if Ramps.made.is_empty() else ents.filter(func(e): return not ramps().for_a_ramp(e, came))
 
@@ -1483,16 +1488,9 @@ func _shape_piazzas() -> void:
 			ents = ramps().with_came_in(s, ents)                   # R2 (try 3)
 		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1), int(e.get("lane", -1)), int(e.get("end", 0))]))   # (R2, try 3: and which lane it is: when one was deleted, the next to get its number was drawn on to that corner)
 		if not (s.has("piazza_poly") and str(s.get("lanes_sig", "")) == sig):
-			s["piazza_poly"] = PiazzaShape.meet(base, s.at, ents, C) if not ents.is_empty() else base.duplicate()
-			var poly: PackedVector2Array = s.piazza_poly
-			var kept := []
-			for e in ents:                                        # each arrival at the corner it got (or where it meets the edge)
-				var ep: Vector2 = e.p
-				for v in poly:
-					if ep.distance_to(v) < float(C.get("entry_bump", 1.0)) + 0.6:
-						ep = v
-				kept.append([ep.x, ep.y, (e.out as Vector2).x, (e.out as Vector2).y, int(e.get("lane", -1)), int(e.get("end", 0))])
-			s["lane_entries"] = kept
+			var met := piazza_met(base, s.at, ents)
+			s["piazza_poly"] = met[0]
+			s["lane_entries"] = met[1]
 			s["lanes_sig"] = sig
 			Towns.set_shape(s.at, s.piazza_poly)
 		for e in s.get("lane_entries", []):                      # a lane that stopped short is drawn on to its corner
@@ -1501,6 +1499,20 @@ func _shape_piazzas() -> void:
 				jn[-1 if int(e[5]) > 0 else 0] = Vector2(float(e[0]), float(e[1]))
 				joins[int(e[4])] = jn
 	plots.joins = joins
+
+
+## Its outline with the lanes that come in to it, `ents`, and where each arrives: at the corner it got (or where it meets the edge).
+func piazza_met(base: PackedVector2Array, at: Vector2, ents: Array) -> Array:
+	var C: Dictionary = Towns.cfg.natural_piazza
+	var poly := PiazzaShape.meet(base, at, ents, C) if not ents.is_empty() else base.duplicate()
+	var kept := []
+	for e in ents:
+		var ep: Vector2 = e.p
+		for v in poly:
+			if ep.distance_to(v) < float(C.get("entry_bump", 1.0)) + 0.6:
+				ep = v
+		kept.append([ep.x, ep.y, (e.out as Vector2).x, (e.out as Vector2).y, int(e.get("lane", -1)), int(e.get("end", 0))])
+	return [poly, kept]
 
 
 ## v1.169 (Adam, issue 5): every well's piazza, for the planner: its outline (natural or round) as a frontage
@@ -3147,14 +3159,14 @@ func _lane_heights_floor(feet_: Array) -> Array:
 
 
 ## R2 (try 2): a lane that ends at a ramp's foot comes up to it, not the ramp to the lane. The heights with that; `tilts` gets how such a lane lies aslant.
-func _led_to_ramps(ys_all: Array, feet_: Array, tilts: Dictionary) -> Array:
+func _led_to_ramps(ys_all: Array, feet_: Array, tilts: Dictionary, lines := plots.lines) -> Array:
 	if not hill or feet_.is_empty():
 		return ys_all
 	var hw := plots.half_w
 	ys_all = ys_all.duplicate()
-	for li in plots.lines.size():
-		var pts: PackedVector2Array = plots.lines[li].pts
-		if plots.lines[li].closed or pts.size() < 3:
+	for li in lines.size():
+		var pts: PackedVector2Array = lines[li].pts
+		if lines[li].closed or pts.size() < 3:
 			continue
 		for at_end in [false, true]:
 			var e := pts[pts.size() - 1] if at_end else pts[0]
@@ -3185,8 +3197,8 @@ func _led_to_ramps(ys_all: Array, feet_: Array, tilts: Dictionary) -> Array:
 				var tilt: PackedFloat32Array = tilts.get(li, PackedFloat32Array())
 				tilt.resize(n)
 				for i in n:                                            # lower than its uphill edge wants it, it lies aslant with the ground, as the ramp's foot does; else the ground covers half of it
-					var a := height_raw(pts[i].x + plots.lines[li].nrm[i].x * hw, pts[i].y + plots.lines[li].nrm[i].y * hw)
-					var b := height_raw(pts[i].x - plots.lines[li].nrm[i].x * hw, pts[i].y - plots.lines[li].nrm[i].y * hw)
+					var a := height_raw(pts[i].x + lines[li].nrm[i].x * hw, pts[i].y + lines[li].nrm[i].y * hw)
+					var b := height_raw(pts[i].x - lines[li].nrm[i].x * hw, pts[i].y - lines[li].nrm[i].y * hw)
 					var down := own[i] - ys[i]
 					if down > 0.01 and not _on_pad(pts[i]):
 						var slant := float(Ramps.cfg.open.tilt)
@@ -3903,7 +3915,7 @@ func _click() -> void:
 	if tool == "delete" and remove_service(_hover):
 		return
 	if tool == "draw":
-		var sn := plots.snap(_hover, drawing)
+		var sn := roads().to(_hover)                           # KA3: the same answer as the preview shows
 		if sn.kind == "close":
 			var rc := route_round(drawing, true)                   # R2
 			if not (rc.bad as Array).is_empty():
@@ -3915,17 +3927,15 @@ func _click() -> void:
 			drawing = []
 			refresh()
 			return
-		var lead := entrance_lead(sn.point, cart_mode) if sn.kind == "free" else {}   # plan P2: a model piazza takes roads at its entrances only
-		if lead.has("refuse"):
-			note = str(lead.refuse)
+		if sn.has("refuse"):
+			note = str(sn.refuse)
 			if game_ui:
 				game_ui.toast(note)
 			_draw_preview()
 			_status()
 			return
-		if lead.has("point"):
-			sn = {"kind": "entrance", "point": lead.point}
-			note = str(lead.words)
+		if sn.has("words"):
+			note = str(sn.words)
 		if not drawing.is_empty() and (drawing[-1] as Vector2).distance_to(sn.point) < float(plots.cfg.lane.min_point_gap):
 			return                                    # a second click on the same spot
 		if cart_mode:                                           # carts plan D1: a stretch too steep for a cart is refused where it is clicked
@@ -3937,8 +3947,8 @@ func _click() -> void:
 				_draw_preview()
 				_status()
 				return
-		drawing.append(sn.point)
-		# ending on an existing lane finishes the path there (a junction)
+		drawing = sn.pts
+		# ending on an existing lane, or on the edge of a piazza or quay (KA3), finishes the path there (a junction)
 		if drawing.size() >= 2 and sn.kind != "free":
 			finish_path()
 			return
@@ -4132,6 +4142,14 @@ func house_under(pos: Vector2):
 	return null
 
 
+## KA3: the road tool: where a road joins what stands, and its preview (scripts/road_tool.gd).
+var _roads: RoadTool = null
+func roads() -> RoadTool:
+	if _roads == null:
+		_roads = RoadTool.new(self)
+	return _roads
+
+
 func finish_path() -> void:
 	if drawing.size() < 2:                                    # F1: nothing to finish: only the drawing is cleared
 		drawing = []
@@ -4160,9 +4178,27 @@ var _route_obs = null                       # what a lane may not cross, worked 
 
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
-	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_route_round(pts, closed), closed), closed), closed), closed)
+	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(_route_round(pts, closed), closed), closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
+
+
+## KA3: nor through the sea (what lies on a quay is no sea).
+func _no_sea(r: Dictionary, closed: bool) -> Dictionary:
+	if not hill or (r.pts as Array).size() < 2:
+		return r
+	var low := float(plots.cfg.lane.get("round", {}).get("min_height", 0.0))
+	var run := []
+	var line := Plots.smooth(r.pts, closed, 0.5)
+	for i in line.size() + 1:
+		if i < line.size() and height_raw(line[i].x, line[i].y) < low and not roads().on_quay(line[i]):
+			run.append(line[i])
+			continue
+		if run.size() > float(Meets.cfg.sea_least) * 2.0:
+			(r.bad as Array).append([run[0], run[-1]])
+			r["sea"] = true
+		run = []
+	return r
 
 
 ## R2 (try 2): nor over a ramp down to open ground: where it would still run over one, that stretch is bad. (Its end at the ramp's foot is not.)
@@ -4260,6 +4296,10 @@ func _route_why(r: Dictionary) -> String:
 		return str(plots.cfg.lane.get("cliff", {}).get("words", "A lane cannot climb a cliff (the red stretch)."))
 	if bool(r.get("ramp", false)):                             # R2
 		return str(RampTool.words().no_lane)
+	if bool(r.get("quay", false)):
+		return str(Meets.cfg.quay_words)
+	if bool(r.get("sea", false)):
+		return str(Meets.cfg.sea_words)
 	if bool(r.get("paving", false)):
 		return "A lane cannot cross the piazza (the red stretch): its paving is already open ground to walk and carry across. End the path at the piazza's edge."
 	return "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
