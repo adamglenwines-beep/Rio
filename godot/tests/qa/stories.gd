@@ -889,9 +889,16 @@ func _story_13() -> void:
 	check(f.picker.visible and f.terraces().picked > 0, "a click on its flat opened no card (%s)" % f.terraces().said)
 	await _snap13("c-card")
 	var own: int = f.terraces().picked
+	var button := f.picker.find_child("TerraceCrop_Olives", true, false) as Button
+	check(button != null and button.disabled, "O13: olives can be chosen on Capraia, where none grow")
+	Fertility.everywhere = true                                 # (... and from here every crop grows everywhere, to try all the buttons)
+	Terraces.wall(own).erase("soil")
+	f.open_terrace(Terraces.wall(own))
+	await _frames(2)
 	for kind in ["Vines", "Bare", "Olives"]:                    # (planted again from the card: the ground stays)
 		await P._in_press("TerraceCrop_" + kind, f.picker)
 		check(Terraces.crop_of(Terraces.wall(own).crop).name == kind and f.picker.visible, "the card's button %s: '%s'" % [kind, Terraces.wall(own).crop])
+	Fertility.everywhere = false
 	f.terrace_view.all_now()
 	check(int(book.stock.stone) == stone, "planting cost %d stone" % (stone - int(book.stock.stone)))
 	await P._in_press("TerraceDown", f.picker)

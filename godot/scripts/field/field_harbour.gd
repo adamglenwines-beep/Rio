@@ -29,6 +29,7 @@ var _moorings: Mooring
 ## Q1: the Quay tool and the quays that stand (scripts/quay_tool.gd).
 var _quays: QuayTool = null
 var _terraces: TerraceTool = null             # K7: the Terraces tool (scripts/terrace_tool.gd)
+var fertility_view: FertilityView = null      # O13: the wash over the land that shows what grows where, its column of icons and the disc beside the pointer (set by itself)
 var terrace_view: TerraceView = null          # K7: what draws the player's terraces, and the height lines on the hill (set by itself)
 var _ramps: RampTool = null                 # R1
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
@@ -898,10 +899,21 @@ static func near_dists(at: Vector2) -> Dictionary:
 	var out := {}
 	if land != "island":
 		return out
+	var soil := {}                                             # O13: crop -> how much of a full harvest grows where he works (Fertility.harvest)
+	var ranks := {}
 	for r in Terraces.grounds():                               # (K7: his planted terraces too)
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
+		if r.has("soil"):                                      # O13: green ground in reach before yellow
+			var o := Fertility.rank(str(r.kind), d, r.soil)
+			if o < float(ranks.get(r.kind, INF)):
+				ranks[r.kind] = o
+				out[r.kind] = d
+				soil[r.kind] = float(r.soil)
+			continue
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
+	if not soil.is_empty():
+		out["soil"] = soil
 	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
 		var lacks := Terraces.lacks(at)
 		if not lacks.is_empty():
@@ -2484,6 +2496,16 @@ func _draw_found_hints() -> void:
 		l.position = Vector3(sp.x, height(sp.x, sp.y) + 14.0, sp.y)
 		l.name = "FoundHint"
 		_found_hints.add_child(l)
+		var sp13 := Sprite3D.new()                             # O13: what grows on that island
+		sp13.texture = FertilityView.grows_picture(ii)
+		sp13.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp13.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sp13.no_depth_test = true
+		sp13.fixed_size = true
+		sp13.pixel_size = 0.0003
+		sp13.offset = Vector2(0, -100)
+		sp13.position = l.position
+		_found_hints.add_child(sp13)
 
 
 func in_sea_block(p: Vector2) -> bool:
