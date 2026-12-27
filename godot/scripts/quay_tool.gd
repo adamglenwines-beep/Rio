@@ -497,7 +497,9 @@ func build(P: Dictionary) -> String:
 		_say(f.begin_site(placed))
 		return ""
 	var b := Towns.book(tid)
-	Stock.take(b, "stone", int(c.stone), "building", true)
+	if Origins.on:
+		Origins.spend(b, int(c.stone))
+	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
 	b.purse = int(b.purse) - int(c.coin)
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	Records.note(int(b.id), "coin", "building", int(c.coin))

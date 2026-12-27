@@ -182,12 +182,12 @@ static func supplies(trade: String, near := {}) -> int:
 ## in its book (towns.gd); this name is the ACTIVE town's.
 static var stock: Dictionary:
 	get: return Towns.book().stock
-	set(v): Stock.set_all(-1, v)
+	set(v): Towns.book().stock = v
 
 
 static func reset() -> void:
 	for id in Towns.ids(false):
-		Stock.clear(id)
+		Towns.book(id).stock = {}
 
 
 ## The end of a day in one town: what its trades made goes into its stock. `w` = that town's
@@ -198,15 +198,15 @@ static func day(w: Dictionary, tid := -1) -> void:
 	var rid := int(Towns.book(tid).id)
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
 		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
-		Stock.take(tid, g, mini(int(w.used[g]), Stock.lying(tid, g)), "workshops")
+		st[g] = maxi(0, int(st.get(g, 0)) - int(w.used[g]))
 	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
 		Towns.book(tid)["carry_queue"] = (w.carry.get("queue", {}) as Dictionary).duplicate()
 	for g in w.get("made", {}):
-		Stock.put(tid, g, int(w.made[g]), "made")
+		st[g] = int(st.get(g, 0)) + int(w.made[g])
 		Records.note(rid, g, "made", int(w.made[g]))
 		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
 			Records.note(rid, g, "heap_full", maxi(0, int(st[g]) - int(cfg.stores.loose_stone)))
-			Stock.take(tid, g, maxi(0, Stock.lying(tid, g) - int(cfg.stores.loose_stone)), "heap_full")
+			st[g] = mini(int(st[g]), int(cfg.stores.loose_stone))
 
 
 ## Several towns' days put together for drawing and for the whole-island lists (F1). Each
