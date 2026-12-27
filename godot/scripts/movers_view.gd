@@ -387,18 +387,12 @@ var _some := false                     # somebody was drawn in the last frame
 
 
 func _process(_delta: float) -> void:
-	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
-	_walk_all(_delta)
-	FreezeLog.part("people and carts", _fz)
-
-
-func _walk_all(_delta: float) -> void:
 	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
 	visible = (on or not folk.is_empty())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
-	if on and dirty and not _building and (not PlotField.spread or (field.live_view == null or field.live_view._late < 8000) and field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
+	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
 		var _fn := FreezeLog.now()
 		_build()
 		FreezeLog.fine("who walks where today (first town)", _fn)
