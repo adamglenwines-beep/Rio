@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.483).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.484).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -23,6 +23,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.481, roads at quays, piece B (O1, second try):** draw a road straight on to a quay from higher ground: one flight, in the road's own line.
 - **v1.482, the first two steps of O11:** nothing to look at but the carriers going to the salting house from 15:00; the game has less to work out.
 - **v1.483, salt pans (O14):** found a town on Palmaria, open the terrace tool, choose Salt pans and click near the sea; then two or three more beside it. They are white in summer and full of water in winter.
+- **v1.484, the cart shed can be seen again.** You could pay 90 coin for one and see nothing, from v1.473 on: my mistake when the olive press became a house. Look: Build, cart shed.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -136,6 +137,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | not out yet | O12, the mock-up | Opus 5.6, medium | 10 / 70 | 1.3 | 1 | **285,000** |
 | not out yet | O16, the looks | Opus 5.6, medium | 9 / 46 | 1.3 | 3 | **321,000** |
 | no version | S1b, the index of the code | Sonnet 5.6, low | 0 / 0 | 0.1 | 1 | 66,000 |
+| v1.484 | N26 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
