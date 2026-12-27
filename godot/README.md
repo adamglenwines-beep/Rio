@@ -1179,6 +1179,43 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.470 · The game stands still far less
+The game stands still far less while a grown town plays by itself (plan, O4). Nothing looks or counts differently.
+- **Measured first** (`tests/qa/frozen_minutes.gd`, new): it plays a saved town at 10x in real frames and adds up every picture that took over a quarter of a second. Old and new took turns on the same save. In one of Adam's own late towns, on the cloud machine: from 14.7 and 14.5 seconds of standing still in each minute played to 0.9 and 1.7, so about nine tenths of it is gone. On the test save `late`, which hardly stood still before, from 0.7 and 0.5 to 0.4 and 0.4. **On Adam's own PC**, the picture drawn, old and new taking turns: from 12.5 and 12.1 seconds of standing still in each minute to 0.54 and 0.55. About 96% is gone; the longest stop left is under 0.4 seconds. The town is the same at the end in all four runs. An ordinary picture there takes 64 ms instead of 62, as the work is now spread over them.
+- **The hill was cut twice for every change, and all of it** (two thirds of the time): when one house grew, the ground under every lane and house was worked out again, and then once more. Now it is cut once, only where something is different, a little in each picture, and put in place when it is finished (`field_drawing.gd`, `cut_face.gd`, `steps_bank.gd`).
+- **The day's work of the trades** is worked out ahead, a little in each picture, before the families have their turn (`trades.gd`, `field_daily.gd`). If anything has changed meanwhile it is done again as before, so the numbers are the same.
+- **The carriers' ways:** after a change each of them had to find a new way in the same picture. Now a few do in each picture; the others go on along their old way for that moment (`live_view.gd`, `data/live_view.json`).
+- **One stop made the next:** after a stop the game caught up with everything in one go, which was another stop. It now catches up bit by bit.
+- **The freeze log names more:** the boats, the carriers, the people, the sea, the bars and the rules each have their own name instead of "other game scripts" (`data/freeze_log.json`).
+- **Checked:** all rule tests, one of them new (`less_frozen_test`); the 13 stories; the scripted game, with the very same days and houses as v1.464; the picture check on the late save (28 changes, no fault); a clean new game.
+- **Not perfect:** a second or so of standing still is left just after a game is loaded, when the first plan of the day for the fish is made. A redraw is spread over more pictures, so a new house's ground is ready a moment later. At dawn, when many carriers set off together, some come into the picture a few pictures later than the others.
+- **Next to look at:** while the trading ship is in sight, each picture takes about 19 thousandths of a second longer (cloud machine), because its course is asked for anew in every picture.
+
+## v1.469 · Boats come ashore like boats
+Boats come ashore like boats (Adam's list of 27 December 2026, N35: "It looks like it runs along on tracks, or is driven like a car"). Picture: `docs/progress/adam-feedback-2026-12-28/n35-ashore.jpg`.
+- **They lose their way.** A rowed boat used to keep its speed until 3 m from its place. Now it slows down over the last 15 m, a boat under sail over the last 30 or so. It is there at the same second as before, so no fish and no goods land sooner or later.
+  A route boat goes a few per cent faster on the open sea to make up for it; a fishing boat sets out for home up to 8 seconds sooner and fishes that much less.
+- **A wide bend, begun early** (`comes_in.gd`, `data/comes_in.json`). The last piece of the way is laid anew, clear of piers, shallow water and the boats at their places. Where there is room, a quarter turn that took about 3 seconds now takes 6 to 12. The stern slides outwards, the boat goes straight in,
+  touches softly and rocks for a few seconds (not at 10x).
+- **The oars:** in the bend the inner oar holds water while the other pulls, then one last pull, and the oars are laid in.
+- **Fewer boats go through their neighbour.** The course into and out of berths 3 m apart led round the next boat and so right across it; that is mended. In the late save boats now touch 6 times a day (it was 9), 38 seconds in all (48).
+- **No jump from the mooring:** a boat sent exploring or off to found a town leaves from the place where it lies, and an exploring boat comes home to it. One that lies on a beach still appears where it floats free, 9 m off.
+- The trading ship and an outpost's boat swing round while they are under way, not in the moment they are there.
+- **Checks:** `comes_in_test`, `tests/qa/ashore.gd` with `tools/run/ashore_plot.py` (writes down and draws how every boat comes in), `tests/qa/ashore_film.gd` (films).
+- **Dearer:** moving all boats takes about a tenth longer (late save, cloud machine: 1.66 to 1.74, 1.79 to 2.07 and 1.70 to 1.99 ms a frame).
+- **Not perfect:** where no bend fits between the other boats, a boat still turns in 2 to 3 seconds (an outpost's boat coming home, too), and the trading ship can brush a boat that lies beside its way. A fishing boat whose ground is only some 12 m from its berth has no room for a wide bend: it still turns in about 3 seconds, spins round where it fished, and two such neighbours still go into each other. Fishing boats meet each other a little more often than before (8 times in two days, it was 4), route boats much less.
+  Two boats that land on the same beach can brush each other. The scripted game's words are the same as before.
+
+## v1.468 · The boat ramp is built stone by stone
+A boat ramp goes up stone by stone, as a quay does, and takes one game day from the moment it is paid for (plan, N11; Adam, 27 December 2026): `docs/progress/adam-feedback-2026-12-28/ramp-works.jpg`.
+- **What you see:** stakes with a rope mark the place, a heap of stone lies on the shore, and over it stands how far it is ("slipway 45%"). First the side walls go out from the shore with earth and rubble between them, then the stones
+  of the slope from its foot upwards, row by row, the big stones along its sides, the two timbers and their iron, the paving and steps behind it, and last the bollards, the rope and the winch (`ramp_laying.gd`).
+- **It is the finished ramp from the start:** the stones that are laid are the very ones that stay, so nothing jumps when the last one lies.
+- **Until it is finished** no boat lives on it, its winch is not there, nobody walks on it and nothing can be built over it. A click shows how far it is and gives it up for half its coin. When it is finished the game says so and the nearest fishing boat moves in.
+- **The masons rest at night.** Begun at noon, it is finished at noon the next day.
+- **The price is the same:** 40 coin, no stone, so there are no goods to wait for. Length of the work and the order: `data/boat_ramp.json` "build" (`days` 0 = it stands at once, as before).
+- **Checked by** `tests/boat_ramp_test.gd` and `tests/qa/ramp_works.gd --check` (in a running town, with a save and a load half way).
+
 ## v1.467 · Long foam fronts on the beaches
 **Long foam fronts on the beaches (N2).** Made after Adam's twelve pictures of the beach foam.
 - On an open beach a wave now comes in as one long front. It turns white first beside the rocks, then the white runs sideways until it is one line along the beach. Before, it broke in short patches.

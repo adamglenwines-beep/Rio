@@ -12,8 +12,7 @@ var empty_text := "Nothing recorded yet. The first numbers come with the next re
 var _hover := -1
 ## v1.170: extras for the production graph. shade = {"top": [numbers], "bottom": [numbers], "colour": Color}:
 ## the band between the two is filled where top is above bottom. numbered = [{"i": index of the day, "n": number}]:
-## a numbered dot above that day with a dotted line down. A series may carry "dash": true (a dashed line),
-## or (O5) "bars": true: a bar for each day from zero up, behind the lines.
+## a numbered dot above that day with a dotted line down. A series may carry "dash": true (a dashed line).
 var shade := {}
 var numbered: Array = []
 
@@ -140,9 +139,6 @@ func _draw() -> void:
 				continue
 			draw_colored_polygon(PackedVector2Array([Vector2(_x(i - 1, n, r), y_of.call(t0)), Vector2(_x(i, n, r), y_of.call(t1)),
 				Vector2(_x(i, n, r), y_of.call(float(shade.bottom[i]))), Vector2(_x(i - 1, n, r), y_of.call(float(shade.bottom[i - 1])))]), shade.colour)
-	for s in series:                                        # O5: bars, behind the lines
-		if bool(s.get("bars", false)):
-			_draw_bars(s, n, r, y_of)
 	for m in numbered:                                      # v1.170: numbered causes, each above its day
 		if int(m.i) < 0 or int(m.i) >= n:
 			continue
@@ -155,8 +151,6 @@ func _draw() -> void:
 		draw_arc(Vector2(mx, r.position.y + 4.0), 9.0, 0.0, TAU, 20, GameUI.col("problem"), 1.0, true)
 		draw_string(font, Vector2(mx - 20.0, r.position.y + 4.0 + fs * 0.36), str(int(m.n)), HORIZONTAL_ALIGNMENT_CENTER, 40.0, fs, GameUI.col("text"))
 	for s in series:
-		if bool(s.get("bars", false)):
-			continue
 		var pts := PackedVector2Array()
 		for i in (s.values as Array).size():
 			pts.append(Vector2(_x(i, n, r), y_of.call(float(s.values[i]))))
@@ -191,17 +185,6 @@ func _draw() -> void:
 			if i > 0:
 				draw_rect(Rect2(box.position.x + 8.0, ty - fs * 0.75, 10.0, 10.0), series[i - 1].colour)
 			draw_string(font, Vector2(box.position.x + (8.0 if i == 0 else 24.0), ty), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameUI.col("text"))
-
-
-## O5: one bar for each day; the first and the last stay inside the frame.
-func _draw_bars(s: Dictionary, n: int, r: Rect2, y_of: Callable) -> void:
-	var w := clampf(r.size.x / float(n) * 0.5, 1.0, 26.0)
-	for i in (s.values as Array).size():
-		if float(s.values[i]) <= 0.0:
-			continue
-		var y: float = y_of.call(float(s.values[i]))
-		var x := clampf(_x(i, n, r) - w * 0.5, r.position.x + 1.0, r.end.x - w)
-		draw_rect(Rect2(x, y, w, r.end.y - y), s.colour)
 
 
 static func _num(v: float) -> String:
