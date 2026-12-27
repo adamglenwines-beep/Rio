@@ -476,9 +476,11 @@ func _earth(r: Dictionary, mat: Material) -> void:
 			for c in COLS - 1:
 				var p := Vector2(v[k + c].x, v[k + c].z)
 				var up := maxf(_h(p) + 0.01, v[k + c].y)
-				some = some or up > v[k + c].y + 0.04
+				some = some or up > v[k + c].y + 0.04 or a.has("fade")
+				if a.has("fade"):                                   # (O1: the squares cut away for it go on a little past its end: earth over them, and its edge in the hill)
+					up = maxf(_h(p - way * 0.2) - 0.01, v[k + c].y - 0.05)
 				v.append(v[k + c])
-				v.append(Vector3(p.x - way.x * 0.12, up, p.y - way.y * 0.12))
+				v.append(Vector3(p.x - way.x * (0.2 if a.has("fade") else 0.12), up, p.y - way.y * (0.2 if a.has("fade") else 0.12)))
 				for t in 2:
 					uv.append(uv[k + c])
 					nr.append(Vector3(way.x, 1.2, way.y).normalized())
