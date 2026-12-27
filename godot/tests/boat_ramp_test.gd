@@ -16,61 +16,6 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 
-## N11: a ramp that is still being built: when it is finished, and that its stones are the finished ramp's own, each with its turn.
-func _works(root_: Node3D) -> void:
-	Coin.ready()
-	HarbourSite.reset()
-	var day := float(Coin.cfg.rent.every_seconds)
-	var night := float(Coin.cfg.day.night_from)
-	ok(float(BoatRamp.cfg.build.days) == 1.0, "it takes one day")
-	for at_: float in [0.0, 0.3, 0.87, 0.95]:                    # begun at dawn, by day, at dusk, at night
-		Records.today = 3
-		Coin.clock = at_ * day
-		HarbourSite.reset()
-		var s := {"kind": "slipway", "at": Vector2(3, 5), "dir": Vector2(0, 1), "site": HarbourSite.begin_timed({"coin": 40}, day)}
-		ok(HarbourSite.is_one(s) and HarbourSite.timed(s) and not HarbourSite.waits(s) and HarbourSite.wants(s.site).is_empty(), "it wants no goods")
-		var was := -1.0
-		var on_way := true
-		for k in 100:
-			var t := (3.0 + at_ + k / 100.0) * day
-			Records.today = int(t / day)
-			Coin.clock = fposmod(t, day)
-			var L := HarbourSite.laid(s)
-			on_way = on_way and float(L[0]) >= was - 0.0001 and not HarbourSite.timed_over(s)
-			if k == 0:
-				on_way = on_way and float(L[0]) < 0.001
-			was = L[0]
-		ok(on_way and was > 0.95, "begun at %.2f of the day it goes up all day and is not finished before" % at_, "%.3f" % was)
-		Records.today = 4
-		Coin.clock = at_ * day + 0.01
-		ok(HarbourSite.timed_over(s) and float(HarbourSite.laid(s)[0]) > 0.999, "a day later it is")
-	ok(is_equal_approx(HarbourSite.light(day * (2.0 + night)), HarbourSite.light(day * 2.99)), "nothing is laid at night")
-	ok(int(HarbourSite.back(HarbourSite.begin_timed({"coin": 40, "stone": 6}, day), 0.5).coin) == 20, "half of its coin comes back")
-	HarbourSite.reset()
-	Records.today = 0
-	Coin.clock = 0.0
-	var s2 := {"kind": "slipway", "at": Vector2(10, 20), "dir": Vector2(0, 1), "out": 2.0}
-	var W := RampLaying.new(s2, {"long": 4.0}, 1.2, func(p: Vector2) -> float: return -0.2 * p.y + 3.5)
-	var plain: MeshInstance3D = BoatRamp.lay(root_, s2.at, s2.dir, 1.2, W.slope, W.length, Color(0.85, 0.78, 0.65), "open")
-	var works: MeshInstance3D = BoatRamp.lay(root_, s2.at, s2.dir, 1.2, W.slope, W.length, Color(0.85, 0.78, 0.65), "open", W)
-	var A: Array = plain.mesh.surface_get_arrays(0)
-	var B: Array = works.mesh.surface_get_arrays(0)
-	var spots := {}
-	for v: Vector3 in A[Mesh.ARRAY_VERTEX]:
-		spots[v.snapped(Vector3.ONE * 0.001)] = true
-	var other := 0
-	for v: Vector3 in B[Mesh.ARRAY_VERTEX]:
-		other += 0 if spots.has(v.snapped(Vector3.ONE * 0.001)) else 1
-	ok(other == 0, "its stones are the finished ramp's own", str(other))
-	var one := true
-	var T: PackedVector2Array = B[Mesh.ARRAY_TEX_UV2]
-	var I: PackedInt32Array = B[Mesh.ARRAY_INDEX]
-	for i in range(0, I.size(), 3):
-		one = one and T[I[i]].x == T[I[i + 1]].x and T[I[i]].x == T[I[i + 2]].x and T[I[i]].x > 0.0 and T[I[i]].x < 0.97
-	ok(one, "no stone is torn: all its corners have one turn, and it is laid before the day is over")
-	ok(W.turn(Vector3(10, 0, 26), QuayLaying.WALL) < W.part("setts", 0.0) and W.part("setts", 1.0) < W.part("winch", 0.0), "walls first, then setts, the winch last")
-
-
 func _go() -> void:
 	BoatRamp.ready()
 	PropKit.ready()
@@ -81,7 +26,6 @@ func _go() -> void:
 	var deck := 1.2
 	var root_ := Node3D.new()
 	root.add_child(root_)
-	_works(root_)
 	var lay := func(at: Vector2) -> MeshInstance3D: return BoatRamp.lay(root_, at, Vector2(0, 1), deck, slope, 7.0, Color(0.85, 0.78, 0.65), "open")
 	var a: MeshInstance3D = lay.call(Vector2(10, 20))
 	ok(BoatRamp.last_tris > 5000 and BoatRamp.last_tris < 13000, "a ramp has 5,000 to 13,000 triangles near by", str(BoatRamp.last_tris))

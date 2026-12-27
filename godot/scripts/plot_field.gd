@@ -2531,8 +2531,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
-	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
-		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
 		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
 		Levelling.pads_new()

@@ -1042,7 +1042,6 @@ func _ramp_test() -> void:
 	var ok := true
 	var first: Dictionary = fishers[0]
 	var sp = game.field.shore_point(first.m)
-	BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 	var why: String = game.field.place_service("slipway", sp, true)
 	var near_ramp: Dictionary = game.field.services[-1] if why == "" else {}
 	print("Ramp test: a ramp on the shore by the fishing house at %s: %s" % [str(first.m), "placed at " + str(near_ramp.get("at")) if why == "" else "NOT placed: " + why])

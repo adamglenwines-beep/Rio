@@ -33,42 +33,6 @@ static func begin(price: Dictionary) -> Dictionary:
 		"stone": 0, "wood": 0, "coin": int(price.get("coin", 0)), "since": now(), "stone_from": {}, "days": 0, "came": {}, "why": ""}
 
 
-## ---- N11 (28 Dec 2026, Adam: "It takes one game day from the moment its goods are there"): a boat ramp. It is paid for when it is placed, so nothing is
-## carried to it: its site has "secs", how long the masons take, and is finished when they are over. Rules and carriers leave it alone (waits()).
-
-static func begin_timed(price: Dictionary, secs: float) -> Dictionary:
-	var out := begin(price)
-	for g in GOODS:
-		out[g] = int(out.price[g])
-	out.merge({"was": 0.0, "t0": now(), "secs": maxf(1.0, secs)}, true)
-	return out
-
-
-static func timed(s: Dictionary) -> bool:
-	return is_one(s) and (s.site as Dictionary).has("secs")
-
-
-## Is it one that still wants goods day by day?
-static func waits(s: Dictionary) -> bool:
-	return is_one(s) and not (s.site as Dictionary).has("secs")
-
-
-static func timed_over(s: Dictionary) -> bool:
-	return timed(s) and now() >= float(s.site.t0) + float(s.site.secs) - 0.001
-
-
-## Seconds of daylight from the beginning of the game to a moment: the masons rest at night. (Any whole day has the same number of them.)
-static func light(t: float) -> float:
-	var day_ := float(Coin.cfg.rent.every_seconds)
-	var share_ := float(Coin.cfg.day.night_from)
-	return (floorf(t / day_) * share_ + minf(fposmod(t, day_) / day_, share_)) * day_
-
-
-## How far one is as it is told to the player, 0 to 1.
-static func far(site: Dictionary) -> float:
-	return float(laid({"site": site})[0]) if site.has("secs") else share(site)
-
-
 ## The materials that are short: {good: [needed, there]}; {} = it can be built at once.
 static func short(price: Dictionary, stock: Dictionary) -> Dictionary:
 	var out := {}
@@ -151,11 +115,6 @@ static func day_secs() -> float:
 ## [how much of it is laid by now, how much of it may be laid, how much is laid in a second, how much was laid when what came last came, 0 to 1 how far they are with that].
 static func laid(s: Dictionary) -> Array:
 	QuayLaying.ready()
-	if timed(s):                                               # N11
-		var t0 := float(s.site.t0)
-		var long := maxf(1.0, light(t0 + float(s.site.secs)) - light(t0))
-		var on_ := clampf((light(now()) - light(t0)) / long, 0.0, 1.0)
-		return [on_, 1.0, 1.0 / long, 0.0, on_]
 	var L: Dictionary = s.site if is_one(s) else s.get("laying", {})
 	if L.is_empty():
 		return [1.0, 1.0, 1.0, 1.0, 1.0]
@@ -286,10 +245,7 @@ static func colour() -> Color:
 static func card(site: Dictionary, name: String, town: String, rest := "") -> String:      # (rest = its last lines, for what is no quay)
 	ready()
 	var W: Dictionary = cfg.words
-	var t := PackedStringArray([str(W.head) % [name, floori(far(site) * 100.0)]])
-	if site.has("secs"):                                       # N11: nothing is brought to it
-		t.append(str(W.timed))
-		return "\n".join(t)
+	var t := PackedStringArray([str(W.head) % [name, floori(share(site) * 100.0)]])
 	var want := wants(site)
 	for g in GOODS:
 		if int(site.price.get(g, 0)) > 0:
