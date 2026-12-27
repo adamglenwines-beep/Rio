@@ -487,6 +487,7 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 	var P: Dictionary = T.plan
 	var day := int(T.day)
 	D.clock(t)
+	D.stock_moved = true                                       # (O11 step 4: the stock may change now)
 	# 1. boats land where they park; the family keeps its own share first
 	if t >= D.lands_next:
 		D.lands_next = INF

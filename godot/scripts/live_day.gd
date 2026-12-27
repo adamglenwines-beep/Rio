@@ -15,6 +15,8 @@ var plan_no := -1
 var landings := []                     # [{"L", "key" (land:<house>), "to", "groups"}] in the plan's order
 var landing_of := {}                   # house -> L
 var links := []                        # [{"from", "to", "eff", "goods", "own", "cart", "groups", "cap", "cap_key"}] in the plan's order
+var stock_is = null                    # O11 step 4: the town's stock (its hash) when its crates were last seen to be the same (StockLive.settle); null = look again
+var stock_moved := true                # and whether anything has been carried since
 var fams := {}                         # the families that shop here
 var origins := {}                      # every place from which something is carried
 var serves := {}                       # carrier -> {the places it carries from: true}
@@ -98,6 +100,8 @@ func build() -> void:
 	groups_of = {}
 	half = {}
 	ways = []
+	stock_is = null
+	stock_moved = true
 	_stale = true
 	_arrive = PackedFloat64Array()
 	_ends = PackedFloat64Array()

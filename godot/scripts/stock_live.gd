@@ -117,6 +117,11 @@ static func _ready_for(T: Dictionary) -> bool:
 static func settle(T: Dictionary, book: Dictionary) -> void:
 	if not _ready_for(T):
 		return
+	var D := LiveDay.of(T)
+	D.stock_moved = false
+	if D.stock_is != null and not bool(T.get("changed", false)) and D.stock_is == (book.stock as Dictionary).hash():   # (nobody has touched the stock since the last time, and no place has changed: hundreds of times a day)
+		return
+	D.stock_is = (book.stock as Dictionary).hash()
 	var there := in_stores(T)
 	var other := false
 	for g in goods():
@@ -176,7 +181,7 @@ static func _sweep(T: Dictionary) -> bool:
 
 ## After the hours: the number follows the crates. origin(house, n) -> {origin: pieces} for stone from that maker (Origins); returns why the number changed, {good: {reason: n}}, for the records: made = it has come from its maker into a store house, bought = it has left for the stall that sells it. (So the records add up against the stock. The live day's own lines, LiveFish.close_day, leave these goods out.)
 static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dictionary:
-	if not _ready_for(T):
+	if not _ready_for(T) or not LiveDay.of(T).stock_moved:       # (nobody set out or arrived)
 		return {}
 	var there := in_stores(T)
 	var said := {}
@@ -192,6 +197,8 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 		elif d < 0:
 			Stock.take(book, g, -d, "to_stalls", g == "stone")
 	T.erase("stone_in")
+	if not said.is_empty() and LiveDay.of(T).stock_is != null:
+		LiveDay.of(T).stock_is = (book.stock as Dictionary).hash()
 	return said
 
 
