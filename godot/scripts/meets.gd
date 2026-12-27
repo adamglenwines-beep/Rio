@@ -920,7 +920,7 @@ func _bend(li: int, i: int, J: Array) -> Dictionary:
 
 
 ## O1: two lanes that meet end to end nearly in line have no corner piece (above), but their ends stand a few degrees apart: a crack in the paving, a hand wide at the edge.
-## The three corners that close it (the first of the two lanes draws it), or nothing.
+## The four corners that close it (the first of the two lanes draws it), or nothing.
 func crack(li: int, at_end: bool) -> PackedVector2Array:
 	var J := lane_under(li, at_end)
 	if J.is_empty() or int(J[0]) < li or not _end_to_end(li, J):
@@ -939,7 +939,7 @@ func crack(li: int, at_end: bool) -> PackedVector2Array:
 		var a: Vector2 = c + (L.nrm[i] as Vector2) * hw * sg
 		var b: Vector2 = (M.pts[j] as Vector2) + (M.nrm[j] as Vector2) * hw * (sg if (M.nrm[j] as Vector2).dot(L.nrm[i]) > 0.0 else -sg)
 		if (b - a).dot(out) > 0.01:
-			return PackedVector2Array([c - out * 0.05, a - out * 0.05, b - out2 * 0.05])
+			return PackedVector2Array([c - (a - c) * 0.6 - out * 0.05, a - out * 0.05, b - out2 * 0.05, (M.pts[j] as Vector2) * 1.6 - b * 0.6 - out2 * 0.05])      # (from past the middle on: their last points are not quite one)
 	return PackedVector2Array()
 
 
