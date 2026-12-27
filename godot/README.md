@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.470 · The game stands still far less
+The game stands still far less while a grown town plays by itself (plan, O4). Nothing looks or counts differently.
+- **Measured first** (`tests/qa/frozen_minutes.gd`, new): it plays a saved town at 10x in real frames and adds up every picture that took over a quarter of a second. Old and new took turns on the same save. In one of Adam's own late towns, on the cloud machine: from 14.7 and 14.5 seconds of standing still in each minute played to 0.9 and 1.7, so about nine tenths of it is gone. On the test save `late`, which hardly stood still before, from 0.7 and 0.5 to 0.4 and 0.4. **On Adam's own PC**, the picture drawn, old and new taking turns: from 12.5 and 12.1 seconds of standing still in each minute to 0.54 and 0.55. About 96% is gone; the longest stop left is under 0.4 seconds. The town is the same at the end in all four runs. An ordinary picture there takes 64 ms instead of 62, as the work is now spread over them.
+- **The hill was cut twice for every change, and all of it** (two thirds of the time): when one house grew, the ground under every lane and house was worked out again, and then once more. Now it is cut once, only where something is different, a little in each picture, and put in place when it is finished (`field_drawing.gd`, `cut_face.gd`, `steps_bank.gd`).
+- **The day's work of the trades** is worked out ahead, a little in each picture, before the families have their turn (`trades.gd`, `field_daily.gd`). If anything has changed meanwhile it is done again as before, so the numbers are the same.
+- **The carriers' ways:** after a change each of them had to find a new way in the same picture. Now a few do in each picture; the others go on along their old way for that moment (`live_view.gd`, `data/live_view.json`).
+- **One stop made the next:** after a stop the game caught up with everything in one go, which was another stop. It now catches up bit by bit.
+- **The freeze log names more:** the boats, the carriers, the people, the sea, the bars and the rules each have their own name instead of "other game scripts" (`data/freeze_log.json`).
+- **Checked:** all rule tests, one of them new (`less_frozen_test`); the 13 stories; the scripted game, with the very same days and houses as v1.464; the picture check on the late save (28 changes, no fault); a clean new game.
+- **Not perfect:** a second or so of standing still is left just after a game is loaded, when the first plan of the day for the fish is made. A redraw is spread over more pictures, so a new house's ground is ready a moment later. At dawn, when many carriers set off together, some come into the picture a few pictures later than the others.
+- **Next to look at:** while the trading ship is in sight, each picture takes about 19 thousandths of a second longer (cloud machine), because its course is asked for anew in every picture.
+
 ## v1.469 · Boats come ashore like boats
 Boats come ashore like boats (Adam's list of 27 December 2026, N35: "It looks like it runs along on tracks, or is driven like a car"). Picture: `docs/progress/adam-feedback-2026-12-28/n35-ashore.jpg`.
 - **They lose their way.** A rowed boat used to keep its speed until 3 m from its place. Now it slows down over the last 15 m, a boat under sail over the last 30 or so. It is there at the same second as before, so no fish and no goods land sooner or later.
