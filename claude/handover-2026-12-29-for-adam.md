@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.476).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.477).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -16,6 +16,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.474, the production graph (O5):** open it on fish. The line under it says what spoiled last night. Before, it always said 0.
 - **v1.475, stone bases (N25):** your small mule stable no longer hangs in the air. Its plain grey base becomes a real terrace with N26.
 - **v1.476, fishing with a rod (N1):** give a house by the sea the fishing function while there is no boat for it, and look at the shore near it between morning and 16:00.
+- **v1.477, what keeps and what spoils (O8, O9):** click a lemon grower when the town has plenty: the card says "enough" and the family rests.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -47,6 +48,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O13 (fertility) is begun before O11,** not after it as the plan says: it hardly touches the carrying, so the time is not lost. Its numbers are looked at again after O11.
 - **N1, he stands within 90 m of his house and fishes until about 16:00.** He carries the fish himself. The salting house takes none of it. Families that fish anchovies still need a boat. Numbers: `godot/data/rod.json`.
 - **N1, in the test game** the first 49 days stay exactly the same. At the end the town has the same size and a little less coin (55 instead of 126).
+- **O8/O9, "enough" is three days of what the town uses,** at least 12 and at most 500. Your own limit goes first. Numbers: `keeping.rest` in `godot/data/trades.json`.
+- **O8/O9, who rests still makes one for their own table.** Woodcutters do not rest, and in a level 1 town nobody does.
+- **O8/O9, the town earns more, because less is thrown away.** The test game's check "coin piles up" failed on this, so its limit went from 6 days over 300 coin to 12 (there are 9). If you find coin too easy now, say so: a price or upkeep can go up.
 
 ## 3. Not finished
 - **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
@@ -60,6 +64,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O2, what falls short:** on narrow fronts there is often only the board. In the shade the violet looks bluish.
 - **O5, what falls short:** in a very new village that sells from its doors, "made" can be 1 or 2 fish out for a day.
 - **N1, what falls short:** where no good spot is found near a house, the fish still counts but nobody is seen fishing.
+- **O8/O9, what falls short:** wood still piles up without end, as before.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.

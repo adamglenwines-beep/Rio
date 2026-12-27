@@ -3,5 +3,4 @@
 |---|---|---|---|
 | O1, piece A (lane over the steps, slits) | 17:32 | Opus 5.6 | high |
 | O1, piece B (quay flights, piazza wall) | 17:32 | Opus 5.6 | high |
-| O8, O9 | 17:58 | Opus 5.6 | medium |
 | O13 | 18:23 | Opus 5.6 | high |
