@@ -80,5 +80,84 @@ func _init() -> void:
 			agree = agree and float(M.slope[k]) <= float(CartRoads.cfg.grade)
 	ok(agree and seen[1] > 0 and seen[2] > 0 and seen[3] > 0 and seen[0] > 0, "a spot's class is read back the same, and green, amber and red keep to their limits")
 	ok(CartRoads.klass(Vector2(5000, 5000)) == 0 and not bool(CartRoads.check(Vector2(5000, 5000), Vector2(5010, 5000)).ok), "the open sea is no place for a cart road")
+	_as_shown()
 	print("Cart road tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## N20: the ground is read as it is shown now. A slope that is refused; a terrace on it, and the same line may be drawn; the wall gone, and all is as before.
+func _as_shown() -> void:
+	PlotField.land = "island"
+	PlotField.hill = true
+	PlotField.valley_parts(0.0, 0.0)
+	Terraces.ready()
+	var M: Dictionary = CartRoads.map(0)
+	var was := [M.hs.duplicate(), M.slope.duplicate(), M.cls.duplicate(), M.shares.duplicate()]
+	var mid := Terraces.snap(Vector2(84, 20))
+	var plan: Dictionary = Terraces.Draft.new(Terraces.run(mid, false, 17.0)[-1], Callable(), mid.K).to(Terraces.run(mid, true, 17.0)[-1])
+	var line := PackedVector2Array()                           # along the middle of the flat it would make, for 24 m
+	var up := func(p: Vector2, to_: float) -> Vector2:
+		for k in 400:
+			if Terraces.hill(0, p) >= to_:
+				break
+			p += Terraces.grad(0, p).normalized() * 0.05
+		return p
+	var acc := Terraces.lengths(plan.line)
+	for s in range(6, 31, 4):
+		line.append(up.call(Terraces.at_length(plan.line, acc, s), mid.K * Terraces.H + Terraces.H * 0.55))
+	var before := CartRoads.check_line(Array(line))
+	ok(not bool(before.ok) and str(before.why) == "hillside", "a slope is refused before there is a terrace: %s (steepest %.2f)" % [CartRoads.words(before), before.slope])
+	var w := Terraces.add(plan)
+	var t := Time.get_ticks_usec()
+	CartRoads.map(0)
+	print("  worked out again round the new wall in %.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
+	var after := CartRoads.check_line(Array(line))
+	ok(bool(after.ok), "with a terrace on it the same line may be drawn: %s (steepest %.2f, climb %.2f)" % [CartRoads.words(after), after.slope, after.climb])
+	ok(CartRoads.klass(line[3]) == 1, "the flat is shaded green")
+	ok(absf(CartRoads.ground(line[3]).x - (w.K + 1) * Terraces.H) < 0.02, "and as high as it is shown: %.2f" % CartRoads.ground(line[3]).x)
+	var foot := Terraces.at_length(w.line, acc, 17.0)
+	var g := Terraces.grad(0, foot).normalized()
+	ok(CartRoads.klass(foot) == 3 and str(CartRoads.check(foot + g * 3.0, foot - g * 1.0).why) == "wall", "nobody drives over its wall: %s" % CartRoads.words(CartRoads.check(foot + g * 3.0, foot - g * 1.0)))
+	var off := 0                                               # nothing further off has changed
+	M = CartRoads.map(0)
+	var n: int = M.n
+	var near: Rect2i = (w.box as Rect2i).grow(5)
+	for k in n * n:
+		if not near.has_point(Vector2i(k % n, k / n)) and (M.cls[k] != was[2][k] or M.slope[k] != was[1][k]):
+			off += 1
+	ok(off == 0, "further off nothing has changed: %d" % off)
+	Terraces.set_built(w.id, 0.4)
+	ok(not bool(CartRoads.check_line(Array(line)).ok), "half of it built: the line is refused where nothing stands yet")
+	Terraces.remove(w.id)
+	M = CartRoads.map(0)
+	ok(_far(M.hs, was[0]) < 0.001 and M.cls == was[2] and str(M.shares) == str(was[3]), "the wall gone: all is as it was (%.5f)" % _far(M.hs, was[0]))
+	# a levelled piazza on a hillside, and a quay over the water
+	var on_ := line[3]
+	Levelling.pads = [{"at": on_, "r": 9.0, "y": Terraces.hill(0, on_)}]
+	Levelling.pads_new()
+	ok(CartRoads.klass(on_) == 1 and CartRoads.klass(on_ + g * 12.5) == int(was[2][_cell_no(on_ + g * 12.5)]), "a levelled piazza is flat ground for a cart road")
+	var wet := Vector2.INF
+	for k in range(0, n * n, 7):
+		var p := CartRoads.spot(0, k / n, k % n)
+		if CartRoads.klass(p) == 0 and Terraces.hill(0, p) < -0.5 and Terraces.hill(0, p) > -1.5:
+			wet = p
+			break
+	Levelling.pads = [{"at": wet, "r": 5.0, "y": 1.1}]
+	Levelling.pads_new()
+	ok(CartRoads.klass(wet) == 1 and CartRoads.klass(on_) == int(was[2][_cell_no(on_)]), "so is a quay's paving; where the piazza was, the hill is a hill again")
+	Levelling.pads = []
+	Levelling.pads_new()
+	M = CartRoads.map(0)
+	ok(M.cls == was[2] and str(M.shares) == str(was[3]), "both gone: as it was")
+
+
+func _cell_no(p: Vector2) -> int:
+	var f := CartRoads._cell(0, p)
+	return roundi(f.y) * int(Island.isles[0].n) + roundi(f.x)
+
+
+func _far(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var d := 0.0
+	for k in a.size():
+		d = maxf(d, absf(a[k] - b[k]))
+	return d

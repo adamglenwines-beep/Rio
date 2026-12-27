@@ -2960,6 +2960,8 @@ static func forget_heights() -> void:
 ## worked out anew; only where it is right beside a lane, a house or something placed, what is drawn at the edge of those is drawn again (over the next
 ## pictures). Who is walking there gets his heights again.
 func on_new_ground(r: Rect2) -> void:
+	if cart_shade != null and cart_shade.visible:             # N20: the shading follows while the Cart road tool is in hand
+		_cart_shade_show()
 	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
 	var by := r.grow(2.0)
 	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
