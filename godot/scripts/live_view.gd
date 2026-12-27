@@ -48,7 +48,7 @@ func spot_of(key: String, T: Dictionary):
 	var kind := key.get_slice(":", 0)
 	var rest := key.substr(kind.length() + 1)
 	match kind:
-		"store", "stall":
+		"store", "stall", "salt":                                # (salt: v1.478 left them out, so nobody was seen going to a salting house)
 			var i := int(rest)
 			if i < 0 or i >= field.services.size():
 				return null
