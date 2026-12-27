@@ -6,6 +6,7 @@ extends RefCounted
 ## --more: with three more route boats of other kinds, the other way round. --oldways: as before E3.
 ## It also says how often a boat's middle was over land, a pier, a quay or a breakwall (it never should be, off a beach or a ramp).
 ## --change: the same, but they set out in the middle of the day, so that all ways are laid out anew while boats are at sea (none may jump).
+## --explore: with boats sent exploring (two of them at the same moment), some of them out over the night.
 ## --found: with a boat under way to found a town, from every town to the farthest other harbour. --meetstep=0.1: seconds from look to look.
 ## A moment = two boats overlap without a break by more than --meetdeep=0.05 metres. Boats that lie at their places all the time are not counted with each other.
 const QA := preload("res://tests/qa/qa.gd")
@@ -29,6 +30,11 @@ func run(m_) -> void:
 		_found()
 	if "--more" in OS.get_cmdline_user_args():
 		_more()
+	if "--explore" in OS.get_cmdline_user_args():
+		Coin.purse = 9000
+		for n in Island.isles:
+			Chart.see(str(n.name))
+		_sends = [[0.02, "gorgona"], [0.12, "palmaria"], [0.45, "gorgona"], [0.45, "giannutri"], [0.55, "palmaria"], [0.72, "gorgona"], [0.8, "giannutri"], [0.8, "palmaria"]]
 	var step := float(QA.arg("meetstep", "0.1"))
 	var deep := float(QA.arg("meetdeep", "0.05"))
 	var length := float(Coin.cfg.rent.every_seconds)
@@ -43,6 +49,15 @@ func run(m_) -> void:
 		var n := int(ceil(length / step))
 		for i in n:
 			Coin.clock = minf(i * step, length - 0.01)
+			GameClock._at = Coin.clock                             # (N34: the founding boats sail by the rules' clock)
+			if Voyages.go(step if i > 0 else 0.0):
+				Voyages.landed()
+			if Chart.go(step if i > 0 else 0.0):
+				Chart.news()
+			for e in _sends:
+				if absf(i * step / length - float(e[0])) < step / length * 0.51 and not Chart.going(e[1]):
+					Chart.seen.erase(e[1])
+					print("Meetings: day %d, %s, a gozzo is sent to %s %s" % [day, _hour(i * step), e[1], f.explore(0, e[1], "gozzo")])
 			if i == 0 and f.has_method("boat_ways"):
 				var t0 := Time.get_ticks_usec()
 				f.boat_ways().look(true)
@@ -195,8 +210,11 @@ func boats() -> Array:
 			if str(s.at) == k:
 				_put(out, f._outpost_boats[k], "outpost:%s" % k, "outpost boat", str(s.outpost.boat), Vector2.INF)
 	for v in Voyages.list:
-		if f._voyage_boats.has(int(v.id)):
-			_put(out, f._voyage_boats[int(v.id)], "voyage:%d" % int(v.id), "founding boat", str(v.boat), Vector2.INF)
+		if f._voyage_boats.has(str(int(v.id))):
+			_put(out, f._voyage_boats[str(int(v.id))], "voyage:%d" % int(v.id), "founding boat", str(v.boat), Vector2.INF)
+	for t in Chart.trips:
+		if f._voyage_boats.has("x%d" % int(t.id)):
+			_put(out, f._voyage_boats["x%d" % int(t.id)], "voyage:x%d" % int(t.id), "exploring boat", str(t.boat), Vector2.INF)
 	for tid in f._trade_ships:
 		_put(out, f._trade_ships[tid], "ship:%d" % tid, "trading ship", "leudo", Vector2.INF)
 	if f.moored_node:
@@ -245,7 +263,7 @@ static func depth(a: PackedVector2Array, b: PackedVector2Array) -> float:
 	return best
 
 
-## A founding boat from every town, on its way for one day to the harbour farthest from it (no rule is asked: only its way counts here).
+## A founding boat from every town, on its way to the harbour farthest from it (no rule is asked: only its way counts here).
 func _found() -> void:
 	Voyages.ready()
 	var ids := Towns.ids()
@@ -260,7 +278,7 @@ func _found() -> void:
 			continue
 		var p := f.sea_end_of(a, 6.0)
 		var q := f.sea_end_of(to, 6.0)
-		Voyages.list.append({"id": 9000 + int(tid), "from": tid, "boat": "tartana", "cargo": {}, "settlers": 1, "a": p, "b": q, "path": f.sea_path(p, q), "total": 1, "days": 1, "site": q})
+		Voyages.list.append({"id": 9000 + int(tid), "from": tid, "boat": "tartana", "cargo": {}, "settlers": 1, "a": p, "b": q, "path": f.sea_path(p, q), "secs": SeaSpeed.seconds("tartana", SeaLanes.length(f.sea_path(p, q))), "gone": 0.0, "site": q})
 
 
 ## The boats that the ways laid out still let meet somebody (as the game reckons it).
@@ -304,6 +322,7 @@ func _same(bs: Array, phase: float) -> void:
 				_off[k] = [d, int(a), "at %.3f of the day" % phase]
 
 
+var _sends := []                        # --explore: [the part of the day, the island]
 var _dry := {}
 var _deck_list := []
 func _decks() -> Array:

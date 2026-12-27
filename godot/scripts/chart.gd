@@ -2,9 +2,10 @@ class_name Chart
 extends RefCounted
 ## X3: the unexplored sea chart. Rules only; numbers and the account in data/chart.json. Which
 ## islands a boat of the player's has reached ("known"), and the exploring boats at sea.
-##   An exploring trip: {"id", "from": town id, "isle": island name, "boat": kind, "out": days
-##   until it gets there, "back": days until it is home again, "total": days of the whole trip,
+##   An exploring trip: {"id", "from": town id, "isle": island name, "boat": kind, "secs": how long the way
+##   out takes, and the way home again (N34, sea_speed.gd), "gone": how long it has been away; both in seconds of the game's clock,
 ##   "a": Vector2 dock, "b": Vector2 off the island, "path": the course (optional)}
+## N37: a route's boat whose route is given up while it is at sea sails home as such a trip, too: isle "", "home": the route's number.
 
 static var cfg := {}
 static var seen := {}                 # island name -> true
@@ -64,6 +65,15 @@ static func boats_away(tid: int) -> Dictionary:
 	return out
 
 
+## N37: a boat of this town is at `path`'s end and sails home along it, the way it came; it is the town's again when it is there. turns = it has to
+## swing round first. Returns the trip.
+static func call_home(from: int, boat: String, path: PackedVector2Array, turns: bool, whose: int) -> Dictionary:
+	var t := send(from, "", boat, SeaSpeed.seconds(boat, SeaLanes.length(path)), path[0], path[-1], path)
+	t["home"] = whose
+	t.gone = float(t.secs) + (0.0 if turns else float(SeaSpeed.cfg.explore.turn))
+	return t
+
+
 ## Why a town cannot send this boat to chart this island, or "". `has` = boats of that kind
 ## the town owns (-1 = boats are free), `purse` = its coin, `dock` = it has a dock.
 static func cannot(isle: String, boat: String, has: int, purse: int, dock: bool) -> String:
@@ -81,10 +91,10 @@ static func cannot(isle: String, boat: String, has: int, purse: int, dock: bool)
 	return ""
 
 
-## Send a boat. `days_out` = days to get there. Returns the trip.
-static func send(from: int, isle: String, boat: String, days_out: int, a: Vector2, b: Vector2, path := PackedVector2Array()) -> Dictionary:
+## Send a boat. `secs` = how long it needs to get there. Returns the trip.
+static func send(from: int, isle: String, boat: String, secs: float, a: Vector2, b: Vector2, path := PackedVector2Array()) -> Dictionary:
 	ready()
-	var t := {"id": _next, "from": from, "isle": isle, "boat": boat, "out": maxi(1, days_out), "back": maxi(1, days_out) * 2, "total": maxi(1, days_out) * 2, "a": a, "b": b}
+	var t := {"id": _next, "from": from, "isle": isle, "boat": boat, "secs": secs, "gone": 0.0, "a": a, "b": b}
 	if path.size() >= 2:
 		t["path"] = path
 	_next += 1
@@ -92,30 +102,43 @@ static func send(from: int, isle: String, boat: String, days_out: int, a: Vector
 	return t
 
 
-## A rent day passes. Returns {"charted": [island names known today], "home": [trips home today]}.
-static func day() -> Dictionary:
-	var charted := []
-	var home := []
+## The whole trip: out, round, and home.
+static func whole(t: Dictionary) -> float:
+	SeaSpeed.ready()
+	return 2.0 * float(t.secs) + float(SeaSpeed.cfg.explore.turn)
+
+
+## So many seconds go by for every boat away. True when one of them has reached its island or is home.
+static func go(seconds: float) -> bool:
+	var news := false
 	for t in trips:
-		t.out = int(t.out) - 1
-		t.back = int(t.back) - 1
-		if int(t.out) == 0 and see(str(t.isle)):
+		t.gone = float(t.gone) + seconds
+		news = news or float(t.gone) >= whole(t) or (float(t.gone) >= float(t.secs) and str(t.isle) != "" and not seen.has(str(t.isle)))
+	return news
+
+
+## What has happened by now: {"charted": [island names], "home": [trips that are home: they leave the list]}.
+static func news() -> Dictionary:
+	var charted := []
+	for t in trips:
+		if float(t.gone) >= float(t.secs) and str(t.isle) != "" and see(str(t.isle)):
 			charted.append(str(t.isle))
-		if int(t.back) <= 0:
-			home.append(t)
-	trips = trips.filter(func(t): return int(t.back) > 0)
+	var home := trips.filter(func(t): return float(t.gone) >= whole(t))
+	trips = trips.filter(func(t): return float(t.gone) < whole(t))
 	return {"charted": charted, "home": home}
 
 
-## Where an exploring boat is (phase 0 dawn to 1 dusk): out along the course, then back.
-static func at(t: Dictionary, phase: float) -> Dictionary:
-	var done := float(int(t.total) - int(t.back)) + clampf(phase, 0.0, 1.0)
-	var half := float(t.total) * 0.5
-	var f := clampf(done / maxf(0.5, half), 0.0, 2.0)
-	var u := f if f <= 1.0 else 2.0 - f
-	var a: Vector2 = t.a
-	var b: Vector2 = t.b
-	if t.has("path"):
-		var w := SeaLanes.along(t.path, u)
-		return {"at": w.at, "heading": w.heading if f <= 1.0 else -(w.heading as Vector2)}
-	return {"at": a.lerp(b, u), "heading": (b - a).normalized() if f <= 1.0 else (a - b).normalized()}
+## Where an exploring boat is, `more` seconds after the rules last looked: out along its course (it casts off
+## `waits` seconds after it was sent, and is there at its hour all the same), round, and back.
+## {"at", "heading", "back": it is on its way home}
+static func at(t: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0) -> Dictionary:
+	var secs := maxf(0.001, float(t.secs))
+	var turn := whole(t) - 2.0 * float(t.secs)
+	var s := float(t.gone) + more
+	var round_ := smoothstep(0.0, 1.0, (s - secs) / maxf(0.001, turn))
+	var u := FishTrips.gone((s - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs))
+	if s > secs:
+		u = 1.0 - FishTrips.gone((s - secs - turn) / secs, SeaSpeed.gather(secs))
+	var p: PackedVector2Array = course if course.size() >= 2 else t.get("path", PackedVector2Array([t.a, t.b]))
+	var w := SeaLanes.along(p, u)
+	return {"at": w.at, "heading": (w.heading as Vector2).rotated(PI * round_), "back": s > secs + turn}

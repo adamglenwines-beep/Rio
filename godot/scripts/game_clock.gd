@@ -32,6 +32,11 @@ static func day() -> float:
 	return float(Coin.cfg.rent.every_seconds)
 
 
+## Where in the day the rules have got to (N34: boats are drawn from there on).
+static func at() -> float:
+	return _at
+
+
 static func step() -> float:
 	return maxf(0.01, float(cfg().get("step", 0.5)))
 

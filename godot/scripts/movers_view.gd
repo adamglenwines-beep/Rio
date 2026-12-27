@@ -348,12 +348,16 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			var at = dock if w == "dock" else post
 			if at == null:
 				at = dock if dock != null else post
+			if RealCarry.on and w == "dock":                    # N34: what a route's boat brings today, from the moment it is there (the records say it only tomorrow)
+				for r in Routes.list:
+					if int(r.to) == tid and not Routes.is_land(r) and bool(r.get("sails", true)) and Routes.stored(str(r.good)) and int(r.last) > 0 and r.has("go"):
+						out.append({"from": at, "to": store, "units": int(r.last), "why": "boat", "good": str(r.good), "after": Coin.hour(minf(float(r.go.ashore) + float(r.go.late), 1.0))})
 			if RealCarry.on:                                     # RC5: good by good, so each run knows what it carries and can show its number
 				for g in Records.keys([tid]):
 					if str(g) == "coin":
 						continue
 					var by: Dictionary = Records.latest_by([tid], str(g))
-					var up := int(by.get("route_in", 0)) + int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
+					var up := int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
 					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
 					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.foods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
 						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})

@@ -271,7 +271,7 @@ func _more() -> void:
 	var es: Array = f.route_ends()
 	if not es.is_empty():
 		var c: PackedVector2Array = es[0].course
-		Voyages.list.append({"id": 9001, "from": 0, "boat": "leudo", "cargo": {"stone": 10}, "settlers": 2, "days": 1, "total": 1, "a": c[0], "b": c[-1], "path": c, "site": Vector2(9999, 9999)})
+		Voyages.list.append({"id": 9001, "from": 0, "boat": "leudo", "cargo": {"stone": 10}, "settlers": 2, "secs": SeaSpeed.seconds("leudo", BoatRoutes.length(c)), "gone": 0.0, "a": c[0], "b": c[-1], "path": c, "site": Vector2(9999, 9999)})
 	print("QA sailing: %d sea routes given big boats, a founding boat, %d trade posts" % [k, f.services.filter(func(q): return str(q.kind) == "trade_post" and not q.has("site")).size()])
 
 

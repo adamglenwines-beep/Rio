@@ -340,6 +340,8 @@ func sites_day() -> String:
 		var fb := Towns.book(from)
 		if bool(s.site.get("boat", false)):                      # J3: a site supplied by boat; nothing is carried along lanes
 			if not Voyages.list.any(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5):
+				if Routes.list.any(func(r): return int(r.to) == int(s.town)):   # N37: a route brings it
+					continue
 				var bw := Founding.wants(s.site)
 				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Load one at a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
@@ -574,6 +576,8 @@ func town_names() -> Dictionary:
 	var out := {}
 	for tid in Towns.ids():
 		out[tid] = str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "the town"
+	for tid in town_sites():                                   # N37: and those still being built
+		out[tid] = site_name(tid)
 	return out
 
 
@@ -1264,6 +1268,7 @@ func _only_ground() -> bool:
 ## One step of the game's clock: `seconds` of the day have gone by since the last one; at its last moment the day ends.
 func _rules_step(seconds: float, day_ends: bool) -> void:
 	works_tick(seconds / GameClock.day())                     # U1 (v1.222): the builders work by the game's clock
+	sea_step(seconds, day_ends)                               # N34: the boats at sea
 	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on
 	else:                                                     # rent day (v1.60): every town does its own sums (F1)
@@ -1274,6 +1279,30 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		_day_note = ""
 		return
 	_day_arrivals(seconds)
+
+
+## N34 (27 Dec 2026): one step of the rules' clock for the boats at sea. Whatever a boat brings is there at the moment the boat is, not at the next dawn.
+## day_ends: this step ends the day; then what has arrived is told with the rest of the day's news (_day_boats, _day_told_all).
+func sea_step(seconds: float, day_ends: bool) -> void:
+	var landed := Voyages.go(seconds)
+	var charted := Chart.go(seconds)
+	if day_ends:
+		return
+	var phase := day_phase()
+	if not Routes.list.is_empty():
+		_routes_ashore(phase, _in_turn and _by_parts())
+	Outposts.ready()
+	if phase >= float(Outposts.cfg.sail.home) and phase - seconds / float(Coin.cfg.rent.every_seconds) < float(Outposts.cfg.sail.home):
+		camps_home()
+	var said := voyages_landed(_in_turn and _by_parts()) if landed else ""
+	if charted:
+		var c := charts_day()
+		said = c if said == "" else said
+		refresh(false, _in_turn and _by_parts())               # (a boat that is home is the town's again)
+	if said != "":
+		note = said
+		if game_ui:
+			game_ui.toast(said)
 
 
 ## V3 (25 Dec 2026): the end of a day is a lot of work at once, so in play it is done a part at a time, each in a picture of its own: the clock stands
@@ -1378,7 +1407,7 @@ func _day_routes() -> void:
 func _day_boats() -> void:
 	var told := _day_told
 	var _fn := FreezeLog.now()
-	var landed := voyages_day()                               # J3: boats that land today
+	var landed := voyages_landed()                            # J3: boats that land at this very step (all others: sea_step)
 	_fn = FreezeLog.fine("voyages of the day", _fn)
 	if landed != "":
 		told = landed
@@ -1870,12 +1899,16 @@ func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_
 					if foods.has(str(g)) and int(b.brought_store[sk][g]) > 0:
 						came.append([str(g), int(b.brought_store[sk][g]), key_of.call("store", int(so.service))])
 	var quay := haul_spot(tid)
+	var there := {}                                            # N34: good -> the hour its boat has been there
+	for r in Routes.list:
+		if int(r.to) == tid and not Routes.is_land(r) and bool(r.get("sails", true)) and r.has("go"):
+			there[str(r.good)] = maxf(float(there.get(str(r.good), 0.0)), Coin.hour(minf(float(r.go.ashore) + float(r.go.late), float(Coin.cfg.day.night_from))))
 	for c in came:
 		if not at_key.has(c[2]):
 			continue
 		var p := track_way(quay, at_key[c[2]])
 		plan.landings.append({"house": "boat:%s>%s#%s" % [str(tid), str(c[2]), str(c[0])], "at": quay, "n": int(c[1]), "own": [], "salted": 0, "to": str(c[2]), "good": str(c[0]), "park": "quay",
-			"row": 0.0, "eff": Track.effort_of(p, feet().heights(p)), "hour": float(Coin.cfg.day.dawn_hour) + 0.5, "crew": "porters"})
+			"row": 0.0, "eff": Track.effort_of(p, feet().heights(p)), "hour": maxf(float(there.get(c[0], 0.0)), float(Coin.cfg.day.dawn_hour) + 0.5), "crew": "porters"})
 	for st in stalls:
 		var g := str(st.good)
 		var n := mini(int(st.get("from_stock", 0)), int(st.get("sold", 0)))

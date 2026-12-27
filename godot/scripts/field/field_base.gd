@@ -246,6 +246,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func live_spot(key: String, T: Dictionary)
 @abstract func haul_spot(tid: int) -> Vector2
 @abstract func land_effort_between(a: int, b: int) -> float
+@abstract func no_land_way(a: Vector2, b: Vector2) -> bool
 @abstract func route_end(tid: int, store_key := "") -> Vector2
 @abstract func land_way_between(from_t: int, to_t: int, from_store := "", to_store := "") -> Dictionary
 @abstract func town_has_carts(tid: int) -> bool
