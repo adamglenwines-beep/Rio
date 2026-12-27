@@ -1,5 +1,5 @@
 {
- "about": "K1 (depth run): the fresh-start game, the yardstick for the whole run. scripts/fresh_start.gd plays `plan` in order from a new game and never adds coin, stone, wood or families: a step that cannot be done yet (not enough coin or stone, no plain home, the boat not landed) waits, and the game's own clock runs a day. Steps: place (kind, at; searches rings of `step` metres round the spot), lane (pts; to_last = end at the thing just built; brush_side = approve plots both sides), brush (pts), function (trade, near; keep_plain = plain homes of the town left alone, so stalls have sellers and sites have carriers), level / house_level (wait), perk (id), export / import (the trade post), traded (wait for a sale), found_by_boat, founded, settled, route, route_runs, outpost, outpost_runs. terrace (K7: a terrace wall from about at to about to, at least long metres, planted with crop; it waits for the stone). town = which of the script's towns (0 the first, 1 the one founded by boat); island = the spots are in that island's own metres. families / purse_spare = wait for that many families, or that much coin beyond the price. ticks_per_day = how finely the day's clock is stepped. stuck_days = the script gives up when no step has been done for this many days. marks = the things the plan asks the game to reach, with the words printed. coin: pile_above / pile_days_most = the first town's purse may be over pile_above coin on at most pile_days_most days (6 until O8 and O9, 28 Dec 2026: goods that keep feed and please more families, so the plan is done some days sooner, and in the days after it he has nothing left to buy; dear_days_least still watches how fast coin comes in); days_after = days played on once the plan is done; days_more = so many more at most while something in marks has not been reached. ship_less = what he sells no more of in those days: the trading ship carries 40 units a call and loads stone and roof tiles before salted fish, so a town with a pile of tiles never gets its salted fish aboard (C1, seen in the old way since v1.352); dear_days_least = at the late income the dearest building must take at least this many days to save for. print_every = the coin curve prints every so many days. reflex: see its own note.",
+ "about": "K1 (depth run): the fresh-start game, the yardstick for the whole run. scripts/fresh_start.gd plays `plan` in order from a new game and never adds coin, stone, wood or families: a step that cannot be done yet (not enough coin or stone, no plain home, the boat not landed) waits, and the game's own clock runs a day. Steps: place (kind, at; searches rings of `step` metres round the spot), lane (pts; to_last = end at the thing just built; brush_side = approve plots both sides), brush (pts), function (trade, near; keep_plain = plain homes of the town left alone, so stalls have sellers and sites have carriers), level / house_level (wait), perk (id), export / import (the trade post), traded (wait for a sale), found_by_boat, founded, settled, route, route_runs, outpost, outpost_runs. terrace (K7: a terrace wall from about at to about to, at least long metres, planted with crop; it waits for the stone). town = which of the script's towns (0 the first, 1 the one founded by boat); island = the spots are in that island's own metres. families / purse_spare = wait for that many families, or that much coin beyond the price. ticks_per_day = how finely the day's clock is stepped. stuck_days = the script gives up when no step has been done for this many days. marks = the things the plan asks the game to reach, with the words printed. coin: pile_above / pile_days_most = the first town's purse may be over pile_above coin on at most pile_days_most days (6 until O8 and O9, 28 Dec 2026: goods that keep feed and please more families, so the plan is done some days sooner, and in the days after it he has nothing left to buy; dear_days_least still watches how fast coin comes in); days_after = days played on once the plan is done; days_more = so many more at most while something in marks has not been reached. ship_less = what he sells no more of in those days: the trading ship carries 40 units a call and loads stone and roof tiles before salted fish, so a town with a pile of tiles never gets its salted fish aboard; pottery too since O7 (28 Dec 2026): wine and pottery filled all 40 (C1, seen in the old way since v1.352); dear_days_least = at the late income the dearest building must take at least this many days to save for. print_every = the coin curve prints every so many days. reflex: see its own note.",
  "days_most": 200,
  "ticks_per_day": 60,
  "stuck_days": 50,
@@ -59,7 +59,7 @@
   "pile_days_most": 12,
   "days_after": 8,
   "days_more": 10,
-  "ship_less": ["stone", "tiles"],
+  "ship_less": ["stone", "tiles", "pottery"],
   "dear_days_least": 8,
   "print_every": 5
  },
@@ -959,9 +959,9 @@
    "do": "import",
    "goods": {
     "grain": 1,
-    "salt": 1
+    "salt": 3
    },
-   "say": "S4: ask the trading ship for salt"
+   "say": "S4: ask the trading ship for salt (O7: 15 a call, it was 5: one salt saves two fish)"
   },
   {
    "do": "limit",
@@ -1158,9 +1158,9 @@
   }
  ],
  "reflex": {
-  "about": "salt_days: a salting house that has had too little fish for so many days gets one more fishing family. The player's reflex: when at least short_by families of a town go without a need, one plain home a day is given the first trade listed for it that some house can take (only if the town has that good's stall, except for food and fuel). keep_plain + keep_share x families plain homes are always left alone. blocked: when the plan's next step waits for stone, one more quarry family, at most one every blocked_every days. blocked_most = never more than this many such houses in the game.",
+  "about": "salt_days: a salting house that for so many nights had no fish left over to salt gets one more fishing family (O7, 28 Dec 2026: 1; it was 3 while the house took its share of the catch first). The player's reflex: when at least short_by families of a town go without a need, one plain home a day is given the first trade listed for it that some house can take (only if the town has that good's stall, except for food and fuel). keep_plain + keep_share x families plain homes are always left alone. blocked: when the plan's next step waits for stone, one more quarry family, at most one every blocked_every days. blocked_most = never more than this many such houses in the game.",
   "short_by": 3,
-  "salt_days": 3,
+  "salt_days": 1,
   "keep_plain": 4,
   "keep_share": 0.2,
   "needs": {

@@ -474,15 +474,6 @@ func _init() -> void:
 	wsf = T.work(ts, hh)
 	ok(int(wsf.goods.salted_fish.sold) == 2 and int(wsf.used.salted_fish) == 2, "with a stall share of a half only half the stock is put out; the rest waits for the ship")
 	T.cfg.goods.salted_fish.stall_share = share_was
-	var fa := house("fa", 10, "fishing", 3)
-	fa["shore"] = 5.0
-	var tsa := {"lanes": [lane(0, 900)], "houses": [fa, house("a", 20), house("b", 28)], "services": [svc("fish_stall", 30)], "set_aside": {"fish": 2}}
-	var wa: Dictionary = T.work(tsa, hh)
-	var caught_a := int(wa.goods.fish.caught)
-	ok(int(wa.goods.fish.set_aside) == 2, "the salting house's share is set aside from the catch (one share a family, no more than it wants)")
-	tsa.erase("set_aside")
-	var wb2: Dictionary = T.work(tsa, hh)
-	ok(int(wb2.goods.fish.get("set_aside", 0)) == 0 and int(wb2.goods.fish.carried) == int(wa.goods.fish.carried) + 2 and int(wb2.goods.fish.caught) == caught_a, "with nothing wanted the whole catch goes to the stalls")
 	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
