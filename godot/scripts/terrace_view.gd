@@ -249,7 +249,9 @@ func _made() -> void:
 				_going = false])
 			_steps.append(["rings", func(): main.marks_on_new_ground(i, r)])
 			if field.trees != null:
-				_steps.append(["trees", func(): field.trees.on_new_ground(r)])
+				_steps.append(["trees", func():
+					field.trees.on_new_ground(r)
+					field.trees.planted()])
 			_steps.append(["the town", func(): field.on_new_ground(r)])
 
 

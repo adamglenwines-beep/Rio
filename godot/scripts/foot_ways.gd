@@ -328,6 +328,235 @@ func _on_paving(x: Vector2) -> bool:
 	return f.quays().standing().any(func(q): return Quay.away(q.poly, x) < 0.3)
 
 
+## K7 (26 Dec 2026): a way that leaves the lanes and goes straight up or down a wall of one of the player's terraces is led round it: from its far end over open
+## ground to the place on the rest of the way that is least effort to get to. The flat is level with the hill at its two ends and at its back, so there is a way.
+## (27 Dec: with a search of its own, _round_walls. The one for the shore looks at too little ground for a long wall, and in steps too long for a wall's low end.)
+func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
+	if not Terraces.some or way.size() < 2:
+		return way
+	var from := -1                                             # the last point before the first wall, the first after the last one
+	var to := -1
+	for i in way.size() - 1:
+		if climbs(way[i], way[i + 1]):
+			from = i if from < 0 else from
+			to = i + 1
+	if from < 0:
+		return way
+	if from == 0 and to < way.size() - 1:                      # it begins on the terrace: the same the other way round
+		var back := way.duplicate()
+		back.reverse()
+		back = round_terraces(back)
+		back.reverse()
+		return back
+	var ends := []                                             # where the way may be left: [spot, height, metres gone so far, the last point of the way before it]
+	var gone := 0.0
+	for i in from + 1:
+		var n := maxi(1, ceili(way[i - 1].distance_to(way[i]) / 2.0)) if i > 0 else 1
+		for k in range(1, n + 1):
+			var p := way[i - 1].lerp(way[i], float(k) / n) if i > 0 else way[0]
+			ends.append([p, maxf(f.lane_y_at(p), _ground(p)) if f.plots.lane_dist(p) < 1.0 else _ground(p), gone + (way[i - 1].distance_to(p) if i > 0 else 0.0), i - 1])
+		gone += way[i - 1].distance_to(way[i]) if i > 0 else 0.0
+	var T: Dictionary = cfg.terraces
+	var box := _walls_round(Rect2(way[to], Vector2.ZERO).expand(way[from])).grow(float(T.beyond))
+	ends = ends.filter(func(e): return box.has_point(e[0]))
+	var solid := _walls_in(box, way[0], way[to])
+	for h in f.plots.houses:                                    # (those by the sea are in the list already)
+		var poly := PackedVector2Array(h.poly)
+		if box.has_point(poly[0]) and _stands(h) and not solid.any(func(S): return S[1] == poly) and not Geometry2D.is_point_in_polygon(way[to], poly) and not Geometry2D.is_point_in_polygon(way[0], poly):
+			solid.append([_box(poly, float(cfg.walls.keep)), poly])
+	var key := hash([way, Terraces.mark(), solid, f.plots.half_w])
+	if not _led.has(key):                                      # (a search takes a while: the same one again only when something in its way has changed)
+		if _led.size() > 200:
+			_led = {}
+		_led[key] = _round_walls(way[to], ends, box, solid)
+	var r: Dictionary = _led[key]
+	if r.is_empty():
+		return way
+	var on: PackedVector2Array = r.pts.duplicate()
+	on.reverse()
+	return way.slice(0, int(ends[int(r.goal)][3]) + 1) + on + way.slice(to + 1)
+
+
+var _led := {}                                                 # what _round_walls found
+
+
+## A box made as large as it must be to hold every wall it touches, from end to end, and those that touch then.
+static func _walls_round(box: Rect2) -> Rect2:
+	for again in 2:
+		var was := box
+		for w in Terraces.walls:
+			var at: Rect2 = Rect2(w.line[0], Vector2.ZERO)
+			for p in w.line:
+				at = at.expand(p)
+			if at.grow(3.0).intersects(was):
+				box = box.merge(at)
+	return box
+
+
+## Does the straight way between two spots climb a wall of his terraces, beside the lanes (a lane has steps there)? That is: does it rise or fall by more in one
+## metre than the bare hill there, and by more than anybody takes in his stride?
+func climbs(a: Vector2, b: Vector2, most := -1.0) -> bool:
+	most = float(cfg.terraces.rise[0]) if most < 0.0 else most
+	return rise_of(a, b, most) > most
+
+
+## The most it rises or falls there within a metre, where that is more than the bare hill does (0: it nowhere is; 9: up a wall's face). It stops looking once it is over `enough`.
+func rise_of(a: Vector2, b: Vector2, enough := INF) -> float:
+	var worst := 0.0
+	var n := maxi(1, ceili(a.distance_to(b) / 0.2))
+	var ys := PackedFloat32Array()
+	var hs := PackedFloat32Array()
+	for k in n + 1:
+		var p := a.lerp(b, float(k) / n)
+		if Terraces.walls_at(p).is_empty() or f.plots.lane_dist(p) < f.plots.half_w + 0.3:
+			ys.append(NAN)
+			hs.append(0.0)
+			continue
+		var here := Terraces.spot(p)
+		if here.y > float(cfg.terraces.face[0]) and here.x > float(cfg.terraces.face[1]):      # (on the wall's own leaning face: nobody goes up it slantwise either)
+			return 9.0
+		ys.append(_ground(p))
+		hs.append(Terraces.hill(Island.which(p.x, p.y), p))
+		for j in range(maxi(0, k - 5), k):
+			var up := absf(ys[k] - ys[j])
+			if up > worst and up > absf(hs[k] - hs[j]) * 1.25:                      # (NAN is never more)
+				worst = up
+				if worst > enough:
+					return worst
+	return worst
+
+
+## The least effort from `a` to one of `goals` ([spot, height, metres gone before it, ...]) over open ground inside `box`, through no house (`walls`), up nothing that
+## rises more than rise[1] metres in a metre, and what rises more than rise[0] only where every gentler way is much longer; not along the very edge of a terrace where
+## there is room. {goal, pts} or {}. Squares of 1 m; at his terraces every step is looked at closely.
+func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array) -> Dictionary:
+	if goals.is_empty():
+		return {}
+	var T: Dictionary = cfg.terraces
+	var cell := float(T.cell)
+	var metre := float(cfg.round.metre)
+	var climb := float(Households.cfg.effort.climb)
+	var keep := float(cfg.walls.keep)
+	var first: Vector2 = goals[0][0]
+	var rise := float(T.rise[1])
+	var stride := float(T.rise[0])
+	var steep := float(T.steep)
+	var by_cell := {}
+	var to := Rect2(first, Vector2.ZERO)
+	for g in goals.size():
+		(by_cell.get_or_add(Vector2i(((goals[g][0] - a) / cell).round()), []) as Array).append(g)
+		to = to.expand(goals[g][0])
+	var ys := {Vector2i.ZERO: _ground(a)}
+	var on := {}                                                # square -> 0 = nothing steep of a terrace there, 1 = a rise, 2 = at the edge of one, 3 = nobody walks there
+	var look := func(c: Vector2i) -> int:
+		if not on.has(c):
+			var p := a + Vector2(c) * cell
+			ys[c] = _ground(p)
+			on[c] = 0
+			if _in_walls(p, walls, keep):
+				on[c] = 3
+			else:
+				for o: Vector2 in [Vector2(cell, cell), Vector2(-cell, cell), Vector2(cell, -cell), Vector2(-cell, -cell)]:
+					if not Terraces.walls_at(p + o * 0.5).is_empty():
+						on[c] = 1
+						break
+				if on[c] == 1:
+					var most := 0.0
+					for o: Vector2 in [Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5)]:
+						most = maxf(most, absf(_ground(p + o) - float(ys[c])))
+					on[c] = 2 if most > 0.6 else (1 if most > 0.2 else 0)
+		return on[c]
+	var dist := {Vector2i.ZERO: 0.0}
+	var from := {}
+	var done := {}
+	var came := {}
+	var heap := [[0.0, 0, Vector2i.ZERO]]
+	look.call(Vector2i.ZERO)
+	var looked := 0
+	while not heap.is_empty() and looked < int(T.most):
+		var top: Array = Households._pop(heap)
+		if int(top[1]) == 1:
+			var g := int(top[2])
+			var back := [goals[g][0]]
+			var c: Vector2i = came[g]
+			while c != Vector2i.ZERO:
+				back.append(a + Vector2(c) * cell)
+				c = from[c]
+			back.append(a)
+			back.reverse()
+			var most := stride
+			for i in back.size() - 1:
+				most = maxf(most, rise_of(back[i], back[i + 1]))
+			return {"goal": g, "pts": _pulled_round(PackedVector2Array(back), walls, most)}
+		var c: Vector2i = top[2]
+		if done.has(c):
+			continue
+		done[c] = true
+		looked += 1
+		var d := float(dist[c])
+		var p := a + Vector2(c) * cell
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				var n := c + Vector2i(dx, dz)
+				for g in by_cell.get(n, []):
+					var q: Vector2 = goals[g][0]
+					var e := d + p.distance_to(q) * metre + absf(float(goals[g][1]) - float(ys[c])) * climb + float(goals[g][2])
+					if (not came.has(g) or e < float(came[[g]])) and absf(float(goals[g][1]) - float(ys[c])) <= maxf(float(cfg.round.step), rise * p.distance_to(q)) and dry(p, q) and not climbs(p, q, rise):
+						came[g] = c
+						came[[g]] = e
+						Households._push(heap, [e, 1, g])
+				if (dx == 0 and dz == 0) or done.has(n):
+					continue
+				var q := a + Vector2(n) * cell
+				if not box.has_point(q):
+					continue
+				var is_ := int(look.call(n))
+				if is_ == 3:
+					continue
+				var step := cell * (1.0 if dx == 0 or dz == 0 else 1.41421)
+				var up := absf(float(ys[n]) - float(ys[c]))
+				var e := d + step * metre * (float(T.edge) if is_ == 2 else 1.0) + up * climb
+				if up > rise * step or e >= float(dist.get(n, INF)) or not _next_dry(p, float(ys[c]), q, float(ys[n])):
+					continue
+				if is_ > 0 or int(on[c]) > 0 or up > 0.4:
+					up = maxf(up / step, rise_of(p, q, rise))
+					if up > rise:
+						continue
+					e += maxf(0.0, up - stride) * steep
+					if e >= float(dist.get(n, INF)):
+						continue
+				dist[n] = e
+				from[n] = c
+				Households._push(heap, [e + q.distance_to(q.clamp(to.position, to.end)) * metre, 0, n])
+	return {}
+
+
+## Such a way pulled straight where the ground lets it, with a little room to both sides (people keep to one side of their way).
+func _pulled_round(p: PackedVector2Array, walls: Array, rise: float) -> PackedVector2Array:
+	var out := PackedVector2Array([p[0]])
+	var i := 0
+	while i < p.size() - 1:
+		var to := i + 1
+		for j in range(mini(p.size() - 1, i + 14), i + 1, -1):
+			var side := (p[j] - p[i]).normalized().orthogonal() * 0.4
+			var free := dry(p[i], p[j]) and not climbs(p[i], p[j], rise) and not climbs(p[i] + side, p[j] + side, rise) and not climbs(p[i] - side, p[j] - side, rise)
+			var n := ceili(p[i].distance_to(p[j]))
+			var was := _ground(p[i])
+			for k in range(1, n + 1):
+				var q := p[i].lerp(p[j], float(k) / n)
+				var y := _ground(q)
+				free = free and absf(y - was) <= rise * maxf(1.0, p[i].distance_to(p[j]) / n) and not _in_walls(q, walls, float(cfg.walls.keep))
+				was = y
+				if not free:
+					break
+			if free:
+				to = j
+				break
+		out.append(p[to])
+		i = to
+	return out
+
+
 ## Is the ground between two near spots too steep to climb?
 static func _steep(ya: float, yb: float, d: float) -> bool:
 	return absf(ya - yb) > float(cfg.round.steep) * maxf(d, 0.4) + 0.15
