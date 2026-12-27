@@ -1624,8 +1624,7 @@ func enlarge_piazza(s: Dictionary) -> String:
 	_grow_warn = Vector2.INF
 	for h in taken:
 		Play.unapprove(h)
-	Origins.spend(b, stone)
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - stone
+	Stock.take(b, "stone", stone, "piazza", true)
 	b.purse = int(b.purse) - int(nx.coin)
 	Records.note(int(b.id), "stone", "building", stone)
 	Records.note(int(b.id), "coin", "building", int(nx.coin))
@@ -1650,8 +1649,7 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 	if more > int(b.stock.get("stone", 0)):
 		return "That takes %d more stone and %s has %d." % [more, str(b.name), int(b.stock.get("stone", 0))]
 	if more > 0:
-		Origins.spend(b, more)
-		b.stock["stone"] = int(b.stock.stone) - more
+		Stock.take(b, "stone", more, "piazza", true)
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
 	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
 	_floors_were = _floors_before(s, y - float(s.pad_y))          # N9: and the houses round it
@@ -2502,7 +2500,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		Coin.last_stone = ""
 	if not over_water.is_empty():
 		var pb := Towns.book(payer)
-		pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)
+		Stock.take(pb, "stone", int(over_water.stone), "footing")
 		if Origins.on:
 			Origins.spend(pb, int(over_water.stone))
 		Records.note(payer, "stone", "building", int(over_water.stone))
@@ -2515,7 +2513,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if hill:
 			placed["pad_y"] = Levelling.default_y(level_heights(at))
 		if lv2 > 0:
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
+			Stock.take(payer, "stone", lv2, "levelling")
 			Records.note(payer, "stone", "building", lv2)
 	if Towns.is_well(kind):
 		var as_site := later_well and bool(Founding.cfg().on)
@@ -2523,7 +2521,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if hill:
 			placed["pad_y"] = Levelling.default_y(level_heights(at))
 		if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
+			Stock.take(payer, "stone", lv_cost, "levelling")
 			Records.note(payer, "stone", "building", lv_cost)
 		placed["town"] = Towns.open_book(at, Towns.name_for(at, _named_places(), Towns.books.size() + (0 if not later_well else 1)), not as_site, payer if later_well else -1)
 		if as_site:
@@ -2783,9 +2781,9 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
-		Origins.gain_parts(sb, Origins.take(Origins.heap(gone.site), int(sback.stone)))
+		var parts := Origins.take(Origins.heap(gone.site), int(sback.stone))
 		for g in HarbourSite.GOODS:
-			sb.stock[g] = int(sb.stock.get(g, 0)) + int(sback[g])
+			Stock.put(sb, g, int(sback[g]), "back", parts)
 			if int(sback[g]) > 0:
 				Records.note(int(sb.id), g, "back", int(sback[g]))
 		sb.purse = int(sb.purse) + int(sback.coin)
@@ -2799,15 +2797,14 @@ func remove_service(at: Vector2, that := {}) -> bool:
 					end_route(r)
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
-		Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
-		fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
+		Stock.put(fb, "stone", int(gone.site.stone), "back", Origins.heap(gone.site))   # M1: it comes back as what it was
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
 		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		qb.stock["stone"] = int(qb.stock.get("stone", 0)) + int(qback.stone)
+		Stock.put(qb, "stone", int(qback.stone), "back")
 		qb.purse = int(qb.purse) + int(qback.coin)
 		if int(qback.stone) > 0:
 			Origins.gain(qb, str(qb.get("stone_origin", "plain")), int(qback.stone))
@@ -2817,7 +2814,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	elif str(gone.kind) == "breakwall":                     # L4: part of its stone comes back
 		var wb := Towns.book(gt)
 		var wback := Breakwall.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		wb.stock["stone"] = int(wb.stock.get("stone", 0)) + int(wback.stone)
+		Stock.put(wb, "stone", int(wback.stone), "back")
 		if int(wback.stone) > 0:
 			Origins.gain(wb, str(wb.get("stone_origin", "plain")), int(wback.stone))
 		Records.note(int(wb.id), "stone", "back", int(wback.stone))
@@ -2825,8 +2822,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
 		var pb2 := Towns.book(gt)
 		var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		pb2.stock["wood"] = int(pb2.stock.get("wood", 0)) + int(back.wood)
-		pb2.stock["stone"] = int(pb2.stock.get("stone", 0)) + int(back.stone)
+		Stock.put(pb2, "wood", int(back.wood), "back")
+		Stock.put(pb2, "stone", int(back.stone), "back")
 		pb2.purse = int(pb2.purse) + int(back.coin)
 		if int(back.stone) > 0:
 			Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
@@ -2978,9 +2975,7 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 	b.purse = int(b.purse) - int(plan.coin)
 	Records.note(int(b.id), "coin", "building", int(plan.coin))
 	if st > 0:
-		if Origins.on:
-			Origins.spend(b, st)
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - st
+		Stock.take(b, "stone", st, "building", true)
 		Records.note(int(b.id), "stone", "building", st)
 	placed["paid"] = {"coin": int(plan.coin), "stone": st}
 	services.append(placed)

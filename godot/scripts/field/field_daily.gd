@@ -358,8 +358,7 @@ func sites_day() -> String:
 		if conn and not carry_tally(from).is_empty():
 			can_stone = Carrying.site_units(carry_tally(from), can_stone, "stone")
 		var got := Founding.deliver(s.site, can_stone, int(fb.purse), conn)
-		Origins.pour(Origins.spend(fb, int(got.stone)), Origins.heap(s.site))   # M1: the site's stone keeps its origin
-		fb.stock["stone"] = int(fb.stock.get("stone", 0)) - int(got.stone)
+		Origins.pour(Stock.take(fb, "stone", int(got.stone), "founding_out", true), Origins.heap(s.site))   # M1: the site's stone keeps its origin
 		fb.purse = int(fb.purse) - int(got.coin)
 		Records.note(int(fb.id), "stone", "founding_out", int(got.stone))
 		Records.note(int(fb.id), "coin", "founding_out", int(got.coin))
@@ -451,9 +450,9 @@ func _into_site(s: Dictionary, good: String, n: int) -> void:
 	if n <= 0:
 		return
 	var b := Towns.book(int(s.get("town", 0)))
+	var parts := Stock.take(b, good, n, "site", true)
 	if good == "stone":
-		Origins.pour(Origins.spend(b, n), Origins.heap(s.site))   # (it keeps the island it came from)
-	b.stock[good] = int(b.stock.get(good, 0)) - n
+		Origins.pour(parts, Origins.heap(s.site))   # (it keeps the island it came from)
 	Records.note(int(b.id), good, "building", n)
 	s.site[good] = int(s.site.get(good, 0)) + n
 
@@ -1160,7 +1159,7 @@ func _households_turn() -> void:
 		if Towns.raise(Towns.book(tid), town_counts(tid), town_kinds(tid)) > 0:
 			var lux_used := Origins.take_of(Towns.book(tid), str(Origins.cfg.get("luxury", {}).get("origin", "")), Towns.level_portoro(lv_was, int(Towns.book(tid).level)))   # X2: the Portoro goes into the fountain
 			if lux_used > 0:
-				Towns.book(tid).stock["stone"] = int(Towns.book(tid).stock.get("stone", 0)) - lux_used
+				Stock.take(tid, "stone", lux_used, "fountain")
 				Records.note(tid, "stone", "building", lux_used)
 				level_log.append("%s set %d pieces of Portoro into its fountain" % [str(Towns.book(tid).name), lux_used])
 			level_log.append("%s reached level %d (%s) with %s; the well's look goes to %d" % [str(Towns.book(tid).name), int(Towns.book(tid).level), Towns.level_name(int(Towns.book(tid).level)), str(town_counts(tid)), int(Towns.book(tid).level)])
@@ -2516,7 +2515,7 @@ func works_call_off(id: String) -> bool:
 	var coin := int(w.get("coin", 0))
 	for g in BuildingWorks.call_off(id):
 		var n := int((w.get("need", {}) as Dictionary).get(g, 0))
-		b.stock[g] = int(b.stock.get(g, 0)) + n
+		Stock.give_back(b, str(g), n, "upgrade")
 		if str(g) == "stone" and n > 0:
 			Origins.gain(b, str(b.get("stone_origin", "plain")), n)
 		Records.note(int(b.id), str(g), "back", n)
@@ -2565,7 +2564,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		return _works_start(hid, level, tid, {}, 0)
 	var b := Towns.book(tid)
 	Origins.spend(b, int(cost.get("stone", 0)))              # M1
-	Play.pay_goods(cost, b.stock)
+	Play.pay_goods(cost, b.stock, "upgrade", true)
 	if coin > 0:
 		b.purse = int(b.purse) - coin
 		Records.note(tid, "coin", "homes", coin)

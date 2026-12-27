@@ -152,7 +152,7 @@ func take_back() -> bool:
 		f.services.remove_at(i)
 		var book := Towns.book(int(b[1]))
 		book.purse = int(book.purse) + int(b[3])
-		book.stock["stone"] = int(book.stock.get("stone", 0)) + int(b[2])
+		Stock.put(book, "stone", int(b[2]), "back")
 		if b[0].has("stone"):
 			Origins.gain_parts(book, {str(b[0].stone): int(b[2])})
 		Records.note(int(book.id), "coin", "back", int(b[3]))
