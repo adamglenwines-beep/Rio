@@ -8,7 +8,10 @@ extends RefCounted
 ## A carrier's name: "p1:<house>", "c2:<house>" the family; "m1:<house>" a mule given to it; "porter:3", "mule:town:0", "cart:0" the town's; "mule:store:12:0" a mule given to a store house;
 ## "s1:<house>" the family that keeps a stall.
 ##
-## The rule (RC2; Adam): of the free carriers the one who would leave fullest goes; equally full, the bigger load. Part full only when nothing more is coming and nobody lighter on this way could take it full.
+## The rule (RC2; Adam): of the free carriers the one who would leave fullest goes; equally full, the bigger load. Part full only when nothing more is coming and nobody lighter who is free could take it full;
+## O11: while the lighter ones are out, only from a third of a load on (live_goods part_full).
+## O11: every family that works in a house carries, each with one adult and one child ("p1:<house>", "p1:<house>:1" ...). A group with "help" is the town's: it fetches from a maker only a full mule or
+## cart load, or when nobody has come for help_after_h hours (pick: helped).
 
 const ALLOW := "allow"
 
@@ -20,12 +23,12 @@ static func may(_T: Dictionary, _good: String, _way: String, _kind: String) -> S
 
 # ---------------------------------------------------------------- who there is
 
-static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: String, way: String) -> void:
+static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: String, way: String, help := false) -> void:
 	if not ids.is_empty():
-		out.append({"ids": ids, "kind": kind, "room": LiveFish.load_of(kind, good), "may": may(T, good, way, kind)})
+		out.append({"ids": ids, "kind": kind, "room": LiveFish.load_of(kind, good), "may": may(T, good, way, kind), "help": help})
 
 
-static var _names := {}                                      # (written once: the names of 12 porters are asked for with every way of every plan)
+static var _names := {}                                      # (written once: the names of all porters are asked for with every way of every plan)
 
 static func _many(name: String, n: int) -> Array:
 	var all: Array = _names.get_or_add(name, [])
@@ -35,10 +38,10 @@ static func _many(name: String, n: int) -> Array:
 
 
 ## The people and mules of the town that belong to no building.
-static func _town(out: Array, T: Dictionary, good: String, way: String) -> void:
+static func _town(out: Array, T: Dictionary, good: String, way: String, help := false) -> void:
 	var C: Dictionary = T.plan.get("carriers", {})
-	_add(out, T, _many("porter:%d", int(C.get("porter", 0))), "person", good, way)
-	_add(out, T, _many("mule:town:%d", int(C.get("mule", 0))), "mule", good, way)   # K3: the town's mules that are locked to nothing roam to this job as to any other
+	_add(out, T, _many("porter:%d", int(C.get("porter", 0))), "person", good, way, help)
+	_add(out, T, _many("mule:town:%d", int(C.get("mule", 0))), "mule", good, way, help)   # K3: the town's mules that are locked to nothing roam to this job as to any other
 
 
 ## Who carries away what a boat (or a house) has landed: the mules given to the house, else the fisher and a child. L: a landing of the plan.
@@ -57,7 +60,14 @@ static func of_landing(T: Dictionary, L: Dictionary) -> Array:
 	if out.is_empty():
 		var kinds: Array = RealCarry.cfg.carriers.boat_leg
 		for i in kinds.size():
-			_add(out, T, ["%s%d:%s" % ["c" if str(kinds[i]) == "child" else "p", i + 1, house]], str(kinds[i]), good, way)
+			var ids := []
+			for f in maxi(1, int(L.get("fams", 1))):
+				ids.append("%s%d:%s%s" % ["c" if str(kinds[i]) == "child" else "p", i + 1, house, "" if f == 0 else ":%d" % f])
+			_add(out, T, ids, str(kinds[i]), good, way)
+	if crew != "porters":                                      # O11: and the town helps
+		_town(out, T, good, way, true)
+		if bool(L.get("cart", false)):
+			_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way, true)
 	return out
 
 
@@ -92,7 +102,7 @@ static func of_leftovers(T: Dictionary, place: String) -> Array:
 	if place.begins_with("land:"):
 		for L in T.plan.get("landings", []):
 			if "land:" + str(L.house) == place and str(L.get("crew", "")) != "porters":
-				out.append_array(of_landing(T, L))
+				out.append_array(of_landing(T, L).filter(func(g): return not g.help))   # (the town's are in it already)
 	return out
 
 
@@ -122,30 +132,35 @@ static func last_call(t: float) -> bool:
 	return fposmod(t, 24.0) >= float(Coin.cfg.day.dusk_hour) - float(RealCarry.cfg.carriers.last_call_h)
 
 
-## The one to send now: {"id", "kind", "room"}, or {} to wait. n: how much waits there; coming: more is on its way to that place.
-static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float) -> Dictionary:
-	var least := 1 << 30                                       # the least that anybody here takes in one go, whether free or not
-	for g in groups:
-		if int(g.room) > 0:
-			least = mini(least, int(g.room))
+## The one to send now: {"id", "kind", "room"}, or {} to wait. n: how much waits there; coming: more is on its way to that place; helped: the town's own may fetch less than a full load too.
+static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true) -> Dictionary:
 	var last := last_call(t)
+	var can := []                                              # [group, who of it is free]
+	var least := 1 << 30                                       # the least that somebody who is free takes in one go
+	var lightest := 1 << 30                                    # and that anybody here takes, free or not
+	for g in groups:
+		if int(g.room) <= 0 or (bool(g.get("help", false)) and not helped and (n < int(g.room) or str(g.kind) == "person")):
+			continue
+		lightest = mini(lightest, int(g.room))
+		var id := first_free(T, g, t)
+		if id != "":
+			can.append([g, id])
+			least = mini(least, int(g.room))
 	var best := {}
 	var best_id := ""
 	var fill := 0.0
-	for g in groups:
+	var part := float(GoodsLive.cfg().get("part_full", 0.3333))
+	for c in can:
+		var g: Dictionary = c[0]
 		var room: int = g.room
-		if room <= 0:
-			continue
 		var take := mini(room, n)
-		if take < room and not last and (coming or (least < room and least <= n)):   # part full: only when nothing more is coming, and nobody lighter could take it full
-			continue
+		if take < room and not last:                             # part full: only when nothing more is coming, and nobody lighter who is free could take it full
+			if coming or (least < room and least <= n) or (lightest < least and float(take) < float(room) * part):
+				continue
 		var f := float(take) / float(room)
-		if best_id != "" and not (f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > int(best.room))):
-			continue
-		var id := first_free(T, g, t)
-		if id != "":
+		if best_id == "" or f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > int(best.room)):
 			best = g
-			best_id = id
+			best_id = c[1]
 			fill = f
 	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room}
 
