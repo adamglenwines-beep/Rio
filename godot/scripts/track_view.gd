@@ -1219,12 +1219,6 @@ var _roofs_seen := -1
 
 ## The numbers: once the camera and whatever carries a number have moved, each is put where it covers no other (NumberSpread has the rule).
 func _process(delta: float) -> void:
-	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
-	_place_numbers(delta)
-	FreezeLog.part("numbers over the town", _fz)
-
-
-func _place_numbers(delta: float) -> void:
 	var live: Dictionary = field.live_view._nodes if field != null and field.live_view != null else {}
 	var clear := clearer() and Track.good != "" and Track.on()
 	var cam := get_viewport().get_camera_3d()

@@ -1,6 +1,5 @@
-AT='/home/user/wt/o4'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/ashore'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-ashore'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/o4b-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/o4b-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/ashore/toss2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/ashore/toss.sh')
