@@ -107,6 +107,13 @@ words in chunk D1.
      lies, commits, and stops. The new one goes on from those notes.
   4. **Count again before this session closes:** `tools/run/job_audit.py` over the last few large chunks, the result beside the first audit. The records are only on this machine. The script now
      counts cheap re-reading at a twentieth of new reading, as the price list has it for Opus 5.6; the first audit used a tenth.
+- **Keep the job log** (Adam, 27 Dec: "I do want to add new jobs to the log", with the model and effort, a still picture and the versions 1, 2, 3 where there are any; "I don't want to add huge usage, however").
+  When a job from v1.459 on is finished, add one row to `docs/job-log/new-jobs.md` in the same push as the job. The columns are named there.
+  - **Spend next to nothing on it.** One or two short lines a job. Use a picture that the job already has: link it, or put a copy 240 dots wide in `docs/job-log/pic/`. A still, never a film. Take no picture just for the log.
+    If more than one try was shown, link one picture for each try, in order.
+  - Fill in working and waiting time and units with `tools/run/job_audit.py`, for several finished jobs at once, and always **before this session closes**: the records are only on this machine.
+    What was not measured is "not recorded". Never guess.
+  - Write the effort the helpers really ran at. The log never holds up a version, needs no judge and gets no version of its own.
 - **Never wait on one command.** Give every game run a time limit. If it prints nothing for 5 minutes, stop it and find out why.
 - Push work in progress to a side branch at least every hour, and say in `PROGRESS.md` where you are. If the session is cut off, the
   next one finds it and carries on from there.
