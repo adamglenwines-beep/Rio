@@ -333,6 +333,8 @@ static func _put(T: Dictionary, key: String, items: Array) -> void:
 			T["shop"] = true
 	LiveDay.touched(T, key)
 	T.places[key] = _heaped(T.places.get(key, []), items)
+	if StockLive.is_store(key):
+		StockLive.moved(T)
 
 
 ## O8 (28 Dec 2026): crates laid down where others lie. Crates of one food and one day are one heap, and so are all crates of a food that never spoils, however old: so
@@ -487,7 +489,6 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 	var P: Dictionary = T.plan
 	var day := int(T.day)
 	D.clock(t)
-	D.stock_moved = true                                       # (O11 step 4: the stock may change now)
 	WorksLive.moment(T, t, D)                                  # O11 steps 5, 6, 7: what works, building sites and boats do at hours of their own
 	BuildLive.moment(T, t, D)
 	BoatsLive.moment(T, t, D)
@@ -687,7 +688,22 @@ static func _boat_leg(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> voi
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else the town's porters; a town's carts too where the lane has no steps. The stall in
 ## most need first. Everyone who may go goes now, not one an event; each trip leaves less behind, so it ends. now: the places to look at; cls: only the goods whose turn it is (O11).
 static func _store_legs(T: Dictionary, t: float, D: LiveDay, now: Dictionary, cls: int) -> void:
-	var ways := D.links.filter(func(e): return now.has(e.from) and _class_now(T, e.from, e.goods[0], e.cls, t) == cls and not _link_goes(T, e, D, t).is_empty())
+	var ways := []
+	var has := {}                                              # place -> {good: true}: what lies there at all (O11 step 4: a store house has many goods and many ways, and most of them have nothing to send)
+	for e in D.links:
+		if (e.cls != cls and e.cls != cls + 1) or not now.has(e.from):   # (cls + 1: what has waited long goes a class sooner)
+			continue
+		if not has.has(e.from):
+			has[e.from] = {}
+			for b in T.places.get(e.from, []):
+				has[e.from][food_of(b)] = true
+		for g in e.goods:
+			if has[e.from].has(g):
+				if _class_now(T, e.from, e.goods[0], e.cls, t) == cls and not _link_goes(T, e, D, t).is_empty():
+					ways.append(e)
+				break
+	if ways.is_empty():
+		return
 	var wait := {}
 	while not ways.is_empty():
 		var rank := []

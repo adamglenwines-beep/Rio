@@ -116,11 +116,11 @@ static func _ready_for(T: Dictionary) -> bool:
 
 ## Before the hours move on: the crates follow the number.
 static func settle(T: Dictionary, book: Dictionary) -> void:
-	if not _ready_for(T):
-		return
 	var D := LiveDay.of(T)
-	D.stock_moved = false
 	if D.stock_is != null and not bool(T.get("changed", false)) and D.stock_is == (book.stock as Dictionary).hash():   # (nobody has touched the stock since the last time, and no place has changed: hundreds of times a day)
+		D.stock_moved = false
+		return
+	if not _ready_for(T):
 		return
 	D.stock_is = (book.stock as Dictionary).hash()
 	var there := in_stores(T)
@@ -135,6 +135,7 @@ static func settle(T: Dictionary, book: Dictionary) -> void:
 			T.count.shipped = int(T.count.shipped) + _out(T, g, -d)
 			other = true
 	other = _sweep(T) or other
+	D.stock_moved = false
 	if other:
 		LiveDay.touched(T)                                       # (more or less of it lies somewhere: who waited for that may go now)
 
@@ -182,7 +183,7 @@ static func _sweep(T: Dictionary) -> bool:
 
 ## After the hours: the number follows the crates. origin(house, n) -> {origin: pieces} for stone from that maker (Origins); returns why the number changed, {good: {reason: n}}, for the records: made = it has come from its maker into a store house, bought = it has left for the stall that sells it, or what the link says it is taken for (its why: supply()). (So the records add up against the stock. The live day's own lines, LiveFish.close_day, leave these goods out.)
 static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dictionary:
-	if not _ready_for(T) or not LiveDay.of(T).stock_moved:       # (nobody set out or arrived)
+	if not LiveDay.of(T).stock_moved or not _ready_for(T):       # (no crate has come to a store house or left one)
 		return {}
 	var there := in_stores(T)
 	var said := {}
@@ -224,9 +225,17 @@ static func _parts(T: Dictionary, book: Dictionary, n: int, origin: Callable) ->
 	return out
 
 
+## A crate has come to a store house or left one: the number is looked at after these hours.
+static func moved(T: Dictionary) -> void:
+	var D := LiveDay.kept(T)
+	if D != null:
+		D.stock_moved = true
+
+
 ## A load leaves a store house for a place that is no store house (LiveFish._store_legs): what the records call it. e: LiveDay.links.
 static func sent(T: Dictionary, e: Dictionary, items: Array) -> void:
 	if is_store(e.from) and not is_store(e.to):
+		moved(T)
 		for b in items:
 			if has(LiveFish.food_of(b)):
 				var O: Dictionary = (T.get_or_add("stock_out", {}) as Dictionary).get_or_add(LiveFish.food_of(b), {})
