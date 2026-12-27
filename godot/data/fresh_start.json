@@ -933,9 +933,9 @@
    "do": "import",
    "goods": {
     "grain": 1,
-    "salt": 1
+    "salt": 3
    },
-   "say": "S4: ask the trading ship for salt (O14: 5 a call, it was 15: salt costs 3 coin now and most of it lay unused)"
+   "say": "S4: ask the trading ship for salt (O7: 15 a call, it was 5: one salt saves two fish)"
   },
   {
    "do": "limit",

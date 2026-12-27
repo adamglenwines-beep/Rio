@@ -1481,9 +1481,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock;\neach evening it brings them home with the day's %s (%d each), into %s's stock.\nThe boat costs %d coin a day.\n%s%s" % [
 			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
 			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
-	if s.has("pools"):                            # O14
-		body.text = ""
-		_picture_lines(salts().card(s), "SaltLine", SaltTool.say("card_tip"))
 	if s.kind == "trade_post":                    # J6
 		body.text = "Trade with ships from beyond the islands. Coin and goods go to %s only.\n%s" % [str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town", TradePost.lines(Towns.book(int(s.get("town", 0))))]
 	if s.kind == "fish_stall":
@@ -1493,7 +1490,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.kind == "wood_store" and wood_lines() != "":
 		body.text += "\n" + wood_lines()
 	if Origins.on and s.has("stone"):                          # M1
-		body.text += ("\n" if body.text != "" else "") + "Built of %s." % Origins.name_of(str(s.stone))
+		body.text += "\nBuilt of %s." % Origins.name_of(str(s.stone))
 	if str(s.kind) == "lime_kiln":                # M4
 		var kb := Towns.book(owner_town(s.at))
 		var kl: Dictionary = kb.get("kiln_last", {})
@@ -2160,22 +2157,15 @@ func house_facts(h: Dictionary) -> String:
 
 ## O7: a salting house's card: what it saved last night, what spoiled all the same and why, and the salt.
 func _salting_lines(s: Dictionary) -> void:
-	_picture_lines(Salting.card(Towns.book(owner_town(s.at)), str(s.at)), "SaltingLine", str(Works.cfg.works.salting_house.words.tip))
-
-
-## Lines of a card with a small picture before each: [{icon, words, bad}].
-func _picture_lines(lines: Array, called: String, tip: String) -> void:
-	for ln in lines:
+	for ln in Salting.card(Towns.book(owner_town(s.at)), str(s.at)):
 		var row := HBoxContainer.new()
-		row.name = called
+		row.name = "SaltingLine"
 		row.add_theme_constant_override("separation", 8)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.tooltip_text = tip
+		row.tooltip_text = str(Works.cfg.works.salting_house.words.tip)
 		picker_box.add_child(row)
 		var pic := TextureRect.new()
 		pic.texture = GameUI.icon(str(ln.icon))
-		if pic.texture == null and ResourceLoader.exists("res://ui/icons/%s.png" % ln.icon):   # (salt: a good with a picture, but no place in the top bar)
-			pic.texture = load("res://ui/icons/%s.png" % ln.icon)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.custom_minimum_size = Vector2(28, 28)
@@ -2364,8 +2354,8 @@ func work_place(h: Dictionary) -> Dictionary:
 				best = r
 		if not best.is_empty():
 			var at: Vector2 = best.at
-			if Gather.has(str(T.get("good", T.get("makes", "")))):
-				at = Gather.spot(h.m, str(T.get("good", T.get("makes", ""))), Terraces.grounds())
+			if Gather.has(str(T.get("good", ""))):
+				at = Gather.spot(h.m, str(T.good), Terraces.grounds())
 			else:
 				at = (best.at as Vector2) + ((h.m as Vector2) - (best.at as Vector2)).normalized() * float(best.get("radius", 0.0)) * 0.5
 			return {"name": str(T.get("near_name", "the " + str(T.near))), "at": at}
@@ -2435,7 +2425,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:

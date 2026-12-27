@@ -737,20 +737,6 @@ static func walls_at(p: Vector2) -> Array:
 	return _by[i].get(int(f.y) * int(s.n) + int(f.x), [])
 
 
-## N26: is this a square of flat ground that he has planted (finished or being built)? The same squares as in area().
-static func planted_at(p: Vector2) -> bool:
-	for id in walls_at(p):
-		var w := wall(id)
-		if not is_crop(str(w.crop)):
-			continue
-		var s: Dictionary = Island.isles[w.isle]
-		var q := (p - (s.at as Vector2) + Vector2(s.half, s.half)).round()
-		var i := int(q.y) * int(s.n) + int(q.x)
-		if float(w.w.get(i, 0.0)) > 0.5 and s.h[i] > w.K * H + LEAN and s.h[i] < (w.K + 1) * H:
-			return true
-	return false
-
-
 ## The wall somebody points at: whose flat or face is there. {} = none.
 static func wall_at(p: Vector2) -> Dictionary:
 	var i := Island.which(p.x, p.y)
@@ -1310,8 +1296,6 @@ static func grounds(kind := "") -> Array:
 		for w in walls:
 			if kind == "" or str(w.crop) == kind:
 				out.append_array(fields(w))
-	if kind in ["", "salt"]:                                   # O14: his salt pans
-		out.append_array(SaltPans.grounds())
 	return out
 
 

@@ -124,9 +124,6 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 			add.call([(s.at as Vector2) - d * 1.0 - side, (s.at as Vector2) - d * 1.0 + side, (s.at as Vector2) + d * 9.0 + side, (s.at as Vector2) + d * 9.0 - side], name)
 			var r := f._ramp_run(s)                              # and its stone way in
 			add.call(Array(RampJoin.shape(r, float(f.harbour_cfg().slipway.join.half) + 0.1)), name)
-		elif s.has("pools"):                                      # O14: salt pans, piece by piece
-			for q in PlotField.service_shapes(s, keep):
-				add.call(q, name)
 		else:
 			add.call(PlotField.service_shape(s, keep), name)
 	var lanes := []
@@ -500,7 +497,9 @@ func build(P: Dictionary) -> String:
 		_say(f.begin_site(placed))
 		return ""
 	var b := Towns.book(tid)
-	Stock.take(b, "stone", int(c.stone), "building", true)
+	if Origins.on:
+		Origins.spend(b, int(c.stone))
+	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
 	b.purse = int(b.purse) - int(c.coin)
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	Records.note(int(b.id), "coin", "building", int(c.coin))
