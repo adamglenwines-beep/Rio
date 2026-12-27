@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.481).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.483).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -21,6 +21,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.479, lanes and steps, piece A (O1, second try):** look at the place where a lane lay over your steps, and at the dark slits in the hill between houses.
 - **v1.480, fertility by island (O13):** open the terrace tool and choose vines, or press Fertility there and look at all four islands.
 - **v1.481, roads at quays, piece B (O1, second try):** draw a road straight on to a quay from higher ground: one flight, in the road's own line.
+- **v1.482, the first two steps of O11:** nothing to look at but the carriers going to the salting house from 15:00; the game has less to work out.
+- **v1.483, salt pans (O14):** found a town on Palmaria, open the terrace tool, choose Salt pans and click near the sea; then two or three more beside it. They are white in summer and full of water in winter.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -72,6 +74,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O13, an island you have not charted yet shows only icons,** no colours.
 - **O13, the test game** now makes its oil on Giannutri and ships it home. Days 1 to 71 of it are the same as before.
 - **O1 (B), a crowded quay keeps its own flight:** where another lane meets the road just before the quay, or the road is under 12 m and too short to come down in. Numbers: `quay_moved` and `quay_room` in `godot/data/meets.json`.
+- **O11 goes out in two parts, not one:** the steps that only make it faster are out now, because they change nothing you see. All the goods themselves still come at once.
+- **O14, a pan costs 60 coin and 20 stone,** half the coin comes back when you delete it. At least 450 of the 600 square metres must fit. Its workers live within 70 m.
+- **O14, your own salt sells to the trading ship for 1 coin.** So it pays better to salt fish with it.
+- **O14, the ground is not dug:** the pools stand on it, with low walls that take up the slope.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -94,6 +100,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
+- **O11** is at step 3 of 9.
+- **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.

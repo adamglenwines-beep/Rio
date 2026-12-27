@@ -1179,6 +1179,28 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.483 · Salt pans, and imported salt costs more
+- **Salt pans** (O14): a new button behind the terrace icon, beside the crops. Click a place by the sea on **Palmaria or Giannutri**: the game finds the shape by itself, about 600 m² of low stepped pools along the shore, round rocks and whatever stands there. Its outline is under the pointer before the click: green, amber when coin or stone is short, red where there is no room (with the reason).
+- **Several side by side** go on in the same lines, with a path between them. They cost 60 coin and 20 stone each. Ctrl+Z takes the last one back.
+- **Two families work one.** Give houses near by the new function **Salt worker** (mint, a heap of salt with a rake). A family makes 10 salt a day in summer, 5 in spring and autumn, none in winter.
+- **The pools show the season:** full and still in winter and spring, white with salt in summer, with small heaps and wooden rakes, and a hut at the back.
+- **The salt** goes to the town's stock. From there it goes to a salting house, by boat to your other towns, or to the trading ship (1 coin).
+- **Imported salt now costs 3 coin** (it was 1). **Salted fish sells for 2** (it was 1).
+- Nobody walks through a pool, and nothing can be built on one.
+- Numbers, colours and words: `data/salt_pans.json`. Code: `scripts/salt_pans.gd` (where and what shape), `scripts/salt_tool.gd` (the pointer), `scripts/salt_look.gd` (what is seen). Checks: `tests/salt_pans_test.gd`, `tests/qa/salt_pans.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/salt-pans.jpg` (summer and winter), `salt-pans-tool.jpg` (the outline, the card, Giannutri).
+
+## v1.482 · The live carriers cost a third of what they did
+**O11, steps 1 and 2 of 9** (every good carried live; the plan is `claude/o11-plan.md`). Nothing in the game's rules changes: the scripted game and 60 made-up towns give exactly the same days as before.
+
+- **The live carriers cost a third of what they did.** The rules now look only where something has changed since the last moment (`live_day.gd`). On the test town, in the cloud: one day 226 ms before, 70 ms now; the longest single moment 7.0 ms before, 3.5 ms now. A picture with 53 carriers under way: 10 ms before, 2.4 ms now. Not yet timed on Adam's PC.
+- **One place decides who goes:** `who_carries.gd`. O12 (he decides who delivers where) will hang his choices there.
+- **One door to the town's stock:** `stock_place.gd`. Every change of a stock goes through it, and a test fails on any that does not.
+- **Mended:** since v1.478 whoever carried fish to a salting house was not drawn. They are seen now.
+- Carriers well outside the picture are moved on every 8th picture only (`off_every` in `data/live_view.json`).
+
+![The cost of a live day, before and now](../docs/progress/adam-feedback-2026-12-28/o11-1-faster-live-day.jpg)
+
 ## v1.481 · A road comes down to a quay in one flight, and the hole in the wall is closed
 Two faults that KA3 left in the places where roads meet quays and piazzas.
 - **One flight at a quay.** A road that came in at a slant ended in two flights turned against each other: its own, and the quay's, which stands square to the edge. Now the road comes down by its own steps, in its own line, and is level before it reaches the paving (`lane_heights.gd`). The road tool says and shows it before the click ("Joins the quay, 5 steps down").

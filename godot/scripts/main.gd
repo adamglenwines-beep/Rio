@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.481 · A road comes down to a quay in one flight, and the hole in the wall is closed"
+const VERSION := "v1.483 · Salt pans, and imported salt costs more"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -1581,6 +1581,9 @@ func terrace_icons() -> void:
 		done.append([mid, w.crop])
 		var c: Array = Island.cfg.marks.colours[w.crop]
 		_map_icon(root, {"kind": w.crop}, Vector3(mid.x, PlotField.height(mid.x, mid.y) + float(Island.cfg.marks.height), mid.y), Color(c[0], c[1], c[2]), str(Island.isles[w.isle].name))
+		_own_icons.append(map_icons[-1])
+	for s in SaltPans.list:                                    # O14: and his salt pans
+		_map_icon(root, {"kind": "salt"}, Vector3(s.at.x, float(s.y) + float(Island.cfg.marks.height), s.at.y), Color(0.86, 0.9, 0.92), str(Island.isles[s.isle].name))
 		_own_icons.append(map_icons[-1])
 
 

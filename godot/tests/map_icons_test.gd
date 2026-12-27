@@ -69,6 +69,7 @@ func _init() -> void:
 	for k: String in Terraces.cfg.crops.order:   # K7, step 4: what the player plants on his terraces has its icon too
 		if k != "":
 			kinds[k] = true
+	kinds["salt"] = true                         # O14: and the salt pans, beside the crops (the badge at the pointer)
 	ok(kinds.size() >= 11, "all the kinds are found (%d)" % kinds.size())
 	var used := {}
 	for k: String in kinds:

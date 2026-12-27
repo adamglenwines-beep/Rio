@@ -6,3 +6,4 @@
 - **Imported salt now costs 3 coin** (it was 1). **Salted fish sells for 2** (it was 1).
 - Nobody walks through a pool, and nothing can be built on one.
 - Numbers, colours and words: `data/salt_pans.json`. Code: `scripts/salt_pans.gd` (where and what shape), `scripts/salt_tool.gd` (the pointer), `scripts/salt_look.gd` (what is seen). Checks: `tests/salt_pans_test.gd`, `tests/qa/salt_pans.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/salt-pans.jpg` (summer and winter), `salt-pans-tool.jpg` (the outline, the card, Giannutri).

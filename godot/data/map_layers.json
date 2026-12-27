@@ -38,7 +38,8 @@
   "anchovies": "res://ui/icons/anchovy.png",
   "vines": "res://ui/icons/grapes.png",
   "clay": "res://ui/icons/clay.png",
-  "olives": "res://ui/icons/olives.png"
+  "olives": "res://ui/icons/olives.png",
+  "salt": "res://ui/icons/salt.png"
  },
  "rich": "a rich spot",
  "hover_px": 26
