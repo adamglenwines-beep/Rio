@@ -97,17 +97,17 @@ vec4 fronts_foam(vec2 p, vec2 way, float clk, float metres_s, float dep, float s
 	// a collar that opens round each rock as the wave passes, further on the side it comes from, and a web that stays where it is
 	if (rocks_v > 0.0) {
 		float sea_side = dot(seaside, way);
-		float calm_v = mix(0.45, 1.0, comes);
+		float calm_v = mix(0.3, 1.0, smoothstep(0.2, 0.9, comes));
 		float r = (fronts_ring.x + fronts_ring.y * sqrt(max(s - 0.1, 0.0))) * (0.75 - 0.35 * sea_side) * mix(0.6, 1.1, big);
 		float wde = wd + (f.g - 0.5) * 0.35;
 		float comes_up = smoothstep(0.0, 0.25, s);
-		float ring = (1.0 - smoothstep(fronts_ring.z * 0.25, fronts_ring.z, abs(wde - r))) * clamp(1.2 - s / fronts_ring.w, 0.0, 1.0);
+		float ring = (1.0 - smoothstep(fronts_ring.z * 0.25, fronts_ring.z, abs(wde - r))) * clamp(1.35 - s / fronts_ring.w, 0.0, 1.0);
 		float fill = (1.0 - smoothstep(r * 0.6, r, wde)) * clamp(1.0 - s / (fronts_ring.w * 1.25), 0.0, 1.0) * 0.62;
-		float c2 = shore_worn(f.r, max(ring * 0.95, fill) * comes_up * calm_v, far);
+		float c2 = shore_worn(f.r, max(min(ring * 1.5, 0.99), fill) * comes_up * calm_v, far);
 		float q = s + shore_beat.y;
 		float web = max(smoothstep(0.1, 0.9, s) * (1.0 - s / fronts_web.z), max(1.0 - q / fronts_web.z, 0.0));
 		web *= (1.0 - smoothstep(fronts_web.x * 0.25, fronts_web.x, wd + (a2.g - 0.5) * 3.0 + sea_side)) * fronts_web.y * calm_v;
-		float c3 = web > 0.01 ? shore_worn(textureLod(shore_front, p / shore_long.x + vec2(0.4, 0.2), far * 3.0).b, web, far) * 0.9 : 0.0;
+		float c3 = web > 0.01 ? smoothstep(1.0 - web - 0.06 - far * 0.2, 1.0 - web + 0.06 + far * 0.2, texture(shore_front, p / shore_long.x + vec2(0.4, 0.2)).b) * 0.9 : 0.0;
 		float more = max(c2, c3);
 		light = mix(light, 0.9, step(cover, more));
 		cover = max(cover, more);

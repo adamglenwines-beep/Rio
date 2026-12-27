@@ -546,21 +546,21 @@
   "_slow": "a wave slows down near the beach: seconds it loses, within how many metres of the land.",
   "slow": [1.1, 2.5],
   "_break": "a wave begins to turn white in water of so many times its own height, and is white all along in water of the second number; third: how much sooner here and later there along its crest (more = it starts in fewer places and spreads sideways longer). rocks: how much sooner beside a rock.",
-  "break": [4.4, 2.6, 3.2],
+  "break": [4.3, 2.6, 2.8],
   "rocks": 2.4,
   "_white": "metres of solid white behind the front, as it begins and when it has broken; how many metres its lumps push the edge out.",
-  "white": [0.45, 1.9, 1.0],
+  "white": [0.45, 1.9, 0.8],
   "_lace": "the foam behind the front: how much of the water it covers at first, seconds until it is gone, how quickly its holes open (more = sooner).",
   "lace": [0.80, 4.2, 1.25],
   "_ring": "the collar round a rock: metres off it at once, how many metres it has opened after a second, how wide the ring is, seconds it lasts.",
-  "ring": [0.25, 1.15, 0.42, 2.6],
+  "ring": [0.2, 1.2, 0.55, 3.2],
   "_web": "the web of threads that stays on the water round a rock: metres out, how thick, seconds it lasts (longer than the 6.8 between two waves: the next one finds the last of it).",
-  "web": [4.6, 0.42, 9.5],
+  "web": [4.4, 0.38, 9.5],
   "_light": "how much the front leans in the light, how much darker the water is right before it.",
   "light": [0.7, 0.25],
   "land": {
    "_about": "the same front on the sand. long: metres one copy of the foam picture (textures/foam_front.png, tools/sea/foam_front.py) covers, in the water too; how far its lumps push the edge out; seconds until the lace on the sand is gone; metres of solid white as the wave arrives.",
-   "long": [15.0, 1.0, 4.6, 1.5]
+   "long": [15.0, 0.6, 4.6, 1.5]
   }
  },
  "open": {

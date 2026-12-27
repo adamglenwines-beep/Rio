@@ -126,10 +126,10 @@ float shore_worn(float f, float amt, float far) {
 
 // foam in the light: 1 = white on top, 0 = the blue shade in its creases and at its back
 vec3 shore_foam_col(float light) {
-	return mix(vec3(0.47, 0.63, 0.71), vec3(0.89, 0.945, 0.965), light);
+	return mix(vec3(0.19, 0.31, 0.40), vec3(0.72, 0.80, 0.87), light);
 }
 float shore_foam_light(float lump, float thick, float back) {
-	return clamp(0.82 + thick * (0.42 * lump - 0.30 - 0.30 * back), 0.0, 1.0);
+	return clamp(0.86 - thick * (0.75 * (1.0 - lump) + 0.25 * back - 0.30), 0.0, 1.0);
 }
 
 // how much of the long fronts there is: all of it on open beaches, the shore of V14 in coves and behind walls
@@ -152,8 +152,8 @@ vec3 shore_on_sand_long(vec3 c, vec3 p, vec2 at, vec2 te, vec3 a1, vec3 a2, floa
 	float n = floor(clk);
 	float s = (clk - n) * shore_beat.y;
 	float most = shore_run.x * te.y;
-	float now_ = most * shore_size(n, a1.g) * (0.30 + 1.25 * shore_pick(a2, n));
-	float last = most * shore_size(n - 1.0, a1.g) * (0.30 + 1.25 * shore_pick(a2, n - 1.0));
+	float now_ = most * shore_size(n, a1.g) * (0.30 + 1.25 * mix(shore_pick(a1, n), shore_pick(a2, n), 0.5));      // (half of V14's small bumps: they stood alone on the sand as white spots)
+	float last = most * shore_size(n - 1.0, a1.g) * (0.30 + 1.25 * mix(shore_pick(a1, n - 1.0), shore_pick(a2, n - 1.0), 0.5));
 	if (y > max(now_, last) + 0.05) {
 		return c;
 	}
@@ -167,18 +167,18 @@ vec3 shore_on_sand_long(vec3 c, vec3 p, vec2 at, vec2 te, vec3 a1, vec3 a2, floa
 	vec3 f = shore_turned(p.xz, up_v);
 	float x = (edge - y) / slope_v - (1.0 - f.g) * shore_long.y * 0.7;                       // metres behind the edge of the sheet
 	float sheet = smoothstep(0.0, 0.06, x);
-	c = mix(c, shore_sheet_col.rgb, sheet * shore_sheet.x * (1.0 - 0.5 * back) * smoothstep(0.0, 0.8, x + 0.3));
+	c = mix(c, shore_sheet_col.rgb, sheet * shore_sheet.x * 0.12 * (1.0 - 0.5 * back));
 	float wide = 0.25 + shore_long.w * full * (1.0 - smoothstep(0.9, 2.6, s));
 	float body = sheet * (1.0 - smoothstep(wide * 0.4, wide * 1.3, x)) * (1.0 - smoothstep(1.6, 3.2, s));
 	float amt = max(body * 0.99, sheet * 0.86 * pow(max(1.0 - s / shore_long.z, 0.0), 1.1));
 	// the line it leaves: it slides back a little and tears into threads
 	float xl = (now_ * (1.0 - 0.12 * back) - y) / slope_v - (1.0 - f.g) * shore_long.y * 0.6;
-	amt = max(amt, smoothstep(0.0, 0.05, xl) * (1.0 - smoothstep(0.12, 0.75, xl)) * smoothstep(1.1, 1.5, s) * (1.0 - smoothstep(2.9, 6.2, s)) * 0.80);
+	amt = max(amt, smoothstep(0.0, 0.05, xl) * (1.0 - smoothstep(0.12, 0.75, xl)) * smoothstep(1.1, 1.5, s) * (1.0 - smoothstep(2.6, 6.2, s)) * 0.92);
 	amt *= mix(0.62, 1.0, full);
 	float cover = shore_worn(f.r, amt, far);
 	float thick = body * cover;
 	c = mix(c, shore_foam_col(shore_foam_light(f.g, thick, smoothstep(wide * 0.35, wide * 1.1, x))), cover * mix(0.78, 0.96, thick));
-	rough_v = mix(rough_v, mix(0.42, mix(0.12, 0.7, cover), sheet), wet_v);
+	rough_v = mix(rough_v, mix(0.42, mix(0.24, 0.7, cover), sheet), wet_v);
 	shine = wet_v * (1.0 - cover);
 	return c;
 }
