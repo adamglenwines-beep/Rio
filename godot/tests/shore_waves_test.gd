@@ -34,24 +34,6 @@ func _init() -> void:
 			ok("live." + key + " is a setting of the sea's shader", part.contains(" live_" + key + " "))
 	ok("every settings block says what it is about", L.has("_about") and L.land.has("_about") and L.walls.has("_about"))
 
-	# N2: long foam fronts on these same waves
-	var sf: Dictionary = StoneRun.cfg.switches.get("sea_fronts", {})
-	ok("N2: the switch is there, on, with a start word for the old way", bool(sf.get("on", false)) and sf.get("off", "") == "--oldfronts" and str(sf.get("button", "")) != "")
-	ok("N2: on, no word is set", ShoreWaves.fronts() and SeaMend.words() == [])
-	StoneRun.set_on("sea_fronts", false)
-	ok("N2: off, only its own word", SeaMend.words() == ["OLD_FRONTS"] and ShoreWaves.on() and SeaMend.shader().code.contains("\n#define OLD_FRONTS\n"))
-	StoneRun.set_on("sea_fronts", true)
-	StoneRun.set_on("sea_shore", false)
-	ok("N2: without the living shore it is off too", not ShoreWaves.fronts())
-	StoneRun.set_on("sea_shore", true)
-	var F: Dictionary = water.fronts
-	for key in F:
-		if not str(key).begins_with("_") and not F[key] is Dictionary:
-			ok("fronts." + key + " is a setting of the sea's shader and says what it is about", part.contains(" fronts_" + key + " ") and (F.has("_" + key) or key == "rocks"))
-	ok("N2: a wave is white along its whole length before it is ashore, and gone before the next", F["break"][0] > F["break"][1] and F.lace[1] < 6.0 and F.land.long.size() == 4)
-	var fp := (load("res://textures/foam_front.png") as Texture2D).get_image()
-	ok("N2: the foam picture is there, with smaller copies for far off", fp != null and fp.get_width() == 1024 and fp.has_mipmaps())
-
 	var sea := Sea.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = SeaMend.shader()

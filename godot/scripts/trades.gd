@@ -282,6 +282,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": site_keep})
 
 
+## O2: the family of an olive press house works the press.
+static func _press_jobs(houses: Array, jobs: Dictionary) -> void:
+	PressYard.ready()
+	for h in houses:
+		if str(h.get("function", "home")) == PressYard.USE and int(h.get("home_floors", 1)) > 0:
+			jobs[h.id] = str(PressYard.cfg.words.job)
+
+
 static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictionary:
 	ready()
 	Households.ready()
@@ -407,6 +415,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[k].staffed = true
 			busy[best] = true
 			out.jobs[best] = str(cfg.stalls[stalls[k].kind].job)
+	_press_jobs(houses, out.jobs)                            # O2
 	# C1: the town's carrying for the day. town.carry = {"mules": n, "queue": {"house id/good": units
 	# waiting at the maker's}}; without it carrying is free. Porters = families with no function
 	# that are not selling.
@@ -544,13 +553,10 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			fishers = can_sail
 			if fishers == 0:
 				continue
-		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a building in its town (the olive press); each building serves press.each families
+		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a press in its town (O2: a house whose family presses); each press serves press.each families
 			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
 			if not press_room.has(pk):
-				var np := 0
-				for sv in services:
-					if str(sv.kind) == str(T.press.kind) and int(sv.get("town", -1)) == int(h.get("town", -1)) and not sv.has("site"):
-						np += 1
+				var np := PressYard.count(houses, str(T.press.kind), int(h.get("town", -1)))   # O2: the press is a house
 				press_room[pk] = np * int(T.press.each)
 				press_have[pk] = np
 			var can_press := mini(fishers, int(press_room[pk]))
