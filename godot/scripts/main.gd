@@ -123,7 +123,7 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 
 func _ready() -> void:
-	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
+	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play")
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -253,9 +253,6 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
-	FaultReport.start(self, field)                             # FR1: the last child of all
-	if FaultReport.open_from_start(self, field):
-		return
 	if not OS.get_cmdline_user_args().is_empty():
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
@@ -634,7 +631,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func():
 		Quality.apply(get_viewport(), env)                     # v1.273
@@ -2385,7 +2382,7 @@ func _materials() -> void:
 	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
 	# M6: the scripted checks other than the fresh-start game were written for automatic upgrades
 	var ua := OS.get_cmdline_user_args()
-	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua) and FaultReport.asked() == "":
+	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua):
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false

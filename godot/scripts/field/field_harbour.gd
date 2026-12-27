@@ -2790,18 +2790,18 @@ func dockhouse_level(tid: int) -> int:
 ## K3 (26 Dec 2026): how much of a live good a town's store houses and stalls hold now (a good on the daily sum: no limit): boats and the trading ship
 ## take no more than that, so nothing is sent off that was not there.
 func live_held(tid: int, good: String) -> int:
-	if not RealCarry.on or not LiveFish.on() or not NewTime.foods().has(good) or not LiveFish.towns.has(tid):
+	if not RealCarry.on or not LiveFish.on() or not NewTime.goods().has(good) or not LiveFish.towns.has(tid) or StockLive.has(good):   # (O11 step 4: what is sold from the stock goes by the stock)
 		return 1 << 30
 	var n := 0
 	var T: Dictionary = LiveFish.towns[tid]
 	for k in T.places:
-		if str(k).begins_with("store:") or str(k).begins_with("stall:"):
+		if str(k).begins_with("store:") or str(k).begins_with("stall:") or (str(k).begins_with("land:") and GoodsLive.has(good)):
 			n += LiveFish.held_food(T, str(k), good)
 	return n
 
 
 func _put_by(tid: int, good: String) -> int:
-	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.foods().has(good) else 0
+	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.goods().has(good) and not StockLive.has(good) else 0
 
 
 func routes_day() -> String:
@@ -3909,7 +3909,6 @@ func place_pier(plan: Dictionary) -> String:
 		Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
-	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_sync_pier_blocks()
 	refresh(false)                                             # fishing houses near it land their catch
@@ -4333,7 +4332,6 @@ func wall_finish() -> bool:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
-	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_pier_sig = "-"
 	_sync_pier_blocks()

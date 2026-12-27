@@ -109,7 +109,6 @@ static func change_limit(book: Dictionary, good: String, steps: int) -> int:
 		book.limits.erase(good)
 	else:
 		book.limits[good] = next
-	LastActs.did("limit: %s %s" % [good, "none" if next < 0 else str(next)])   # FR1
 	return next
 
 
@@ -125,7 +124,6 @@ static func change_reserve(book: Dictionary, good: String, steps: int) -> int:
 		book.reserves.erase(good)
 	else:
 		book.reserves[good] = next
-	LastActs.did("reserve: %s %d" % [good, next])
 	return next
 
 
