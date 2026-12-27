@@ -184,41 +184,44 @@ func _init() -> void:
 ## One boat of stone, step by step.
 func _one_boat() -> void:
 	setup()
-	give(0, "stone", 40)
+	give(0, "stone", 100)
 	Routes.add(0, 1, "stone", "tartana", f.docks)
-	Towns.book(0).stone_heap = {"grey": 40}
+	Towns.book(0).stone_from = {"grey": 100}
+	var full := RealCarry.hold_for(int(Routes.cfg.boats.tartana.hold), "stone")
 	var r: Dictionary = Routes.list[0]
 	dawn(1)
 	var key := "quay:100,40#r%d" % int(r.id)
-	day_on(8.0)
+	day_on(7.5)
 	var A: Dictionary = LiveFish.towns[0]
 	var lay := LiveFish.held(A, key)
-	ok(int(r.get("aboard", 0)) == 0 and A.loads.size() + lay > 0, "in the morning carriers bring stone to the quay; nothing is aboard before the boat casts off")
-	day_on(9.0, 8.0)
-	ok(not r.has("loading") and int(r.aboard) > 0 and int(r.aboard) <= RealCarry.hold_for(20, "stone"), "it casts off at its hour with what lies there: %d" % int(r.aboard))
+	ok(int(r.get("aboard", 0)) == 0 and A.loads.size() + lay > 0, "in the morning carriers bring stone to the quay; nothing is aboard before the boat casts off (%d lie there, %d under way, %s)" % [lay, A.loads.size(), r])
+	day_on(9.0, 7.5)
+	ok(not r.has("loading") and int(r.aboard) > 0 and int(r.aboard) <= full, "it casts off at its hour with what lies there: %d" % int(r.aboard))
 	var first := int(r.aboard)
 	day_on(12.0, 9.0)
 	ok(LiveFish.held(LiveFish.towns[1], "quay:500,40") + LiveFish.towns[1].loads.reduce(func(n, l): return n + int(l.n), 0) + int(Towns.book(1).stock.get("stone", 0)) == first, "the other town has them on its quay, on the road, or in its store house")
-	ok(int(Towns.book(0).stock.stone) == 40 - first - LiveFish.held(A, key), "what is on the quay is no longer in the stock")
+	ok(int(Towns.book(0).stock.stone) == 100 - first - LiveFish.held(A, key), "what is on the quay is no longer in the stock")
 	day_on(31.0, 12.0)
-	ok(int(Towns.book(1).stock.get("stone", 0)) == first and int((Towns.book(1).stone_heap as Dictionary).get("grey", 0)) == first, "by the evening all of it is in the store house, and it is still that quarry's (%s)" % str(Towns.book(1).get("stone_heap")))
-	ok(LiveFish.held(A, key) == RealCarry.hold_for(20, "stone"), "the next load lies on the quay the evening before: %d" % LiveFish.held(A, key))
+	ok(int(Towns.book(1).stock.get("stone", 0)) == first and int((Towns.book(1).get("stone_from", {}) as Dictionary).get("grey", 0)) == first, "by the evening all of it is in the store house, and it is still that quarry's (%s)" % str(Towns.book(1).get("stone_from")))
+	ok(LiveFish.held(A, key) == full, "the next load lies on the quay the evening before: %d" % LiveFish.held(A, key))
 	dawn(2)
 	day_on(9.0)
-	ok(int(r.aboard) == RealCarry.hold_for(20, "stone") and int(r.short) == 0, "and the boat leaves full: %d" % int(r.aboard))
+	ok(int(r.aboard) == full and int(r.short) == 0, "and the boat leaves full: %d" % int(r.aboard))
 	ok(int(Towns.book(0).stock.get("stone", 0)) >= 6, "the town keeps what routes.json says it keeps")
 	# given up with a load at sea
 	BoatsLive.turn_back(f, r)
 	Routes.remove(int(r.id), Towns.books)
 	day_on(31.0, 9.0)
-	ok(int(Towns.book(0).stock.stone) == 40 - first and all_of("stone") == 40, "a route given up: what was at sea and on the quay is carried home: %d" % int(Towns.book(0).stock.stone))
+	ok(int(Towns.book(0).stock.stone) == 100 - first and all_of("stone") == 100, "a route given up: what was at sea and on the quay is carried home: %d" % int(Towns.book(0).stock.stone))
 	# a town whose beach is all it has
+	Play.homes = {"h0": 8}
+	Play.home_town = {"h0": 1}
 	f.docks = {0: 1}
 	Routes.add(0, 1, "stone", "gozzo", f.docks)
 	for d in 3:
 		dawn(3 + d)
 		day_on()
-	ok(int(Routes.list[0].last) == 4, "to a beach go %d a day" % int(Routes.list[0].last))
+	ok(int(Routes.list[0].last) == int(Haul.cfg.beach_most), "to a beach go %d a day" % int(Routes.list[0].last))
 
 
 func _forty_days() -> void:

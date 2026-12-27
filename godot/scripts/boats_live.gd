@@ -120,7 +120,7 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 			var to: Array = named
 			if to.is_empty() and not _stock_good(g):
 				to = stalls.filter(func(s): return s[1] == GoodsLive.key_of(g)).map(func(s): return [s[0], s[2], s[3]])
-			if to.is_empty():
+			if to.is_empty() and not (NewTime.foods().has(g) and not _stock_good(g)):   # (food that no stall sells stays on the quay: the families fetch it there)
 				to = by_quay.slice(0, 1)
 			if to.is_empty() and _stock_good(g):
 				to = [[StockLive.HEAP, P.heap_at]]
@@ -195,8 +195,8 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 		var post := TradePost.of(Towns.book(tid))
 		var key := key_at(q, "ship")
 		_place(P, key, q)
-		P["ship"] = {"key": key, "day": int(T.get("day", 0)) + maxi(0, int(TradePost.cfg.ship.every_days) - 1 - int(post.days)), "hour": Coin.hour(float(TradePost.cfg.ship.sail.in_to)), "goods": []}
-		if not bool(T.get("boats_told", true)):                  # (at sunrise: the plan is for the day that begins)
+		P["ship"] = {"key": key, "day": int(T.get("day", 0)) + (int(TradePost.cfg.ship.every_days) if post.has("called") else maxi(0, int(TradePost.cfg.ship.every_days) - 1 - int(post.days))), "hour": Coin.hour(float(TradePost.cfg.ship.sail.in_to)), "goods": []}
+		if not bool(T.get("boats_told", true)):                  # (at sunrise the plan is for the day that begins; "called" is over by then)
 			P.ship.day = int(P.ship.day) + 1
 		for g in TradePost.cfg.goods:
 			if post.export.has(g):
