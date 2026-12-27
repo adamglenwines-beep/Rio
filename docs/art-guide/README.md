@@ -11,12 +11,12 @@ Each picture has a label:
 
 ![](town-and-harbour.jpg)
 
-**Target.** A worn, warm Ligurian fishing town about 1850, in clear sunlight.
+**Target.** A worn, warm Ligurian fishing town of long ago, in clear sunlight.
 
 1. **Handmade, never perfect.** Edges wobble, stones differ, paint wears. Nothing is dead straight or evenly spaced.
 2. **Judge it from Adam's usual height first,** then close by. It must read well from both.
 3. **Things grow out of the ground.** No hard line where a wall, rock or plant meets the earth.
-4. **Set about 1850:** no electric lights, no modern things. (To confirm with Adam: `DESIGN.md` still says medieval to the 1960s.)
+4. **The time is vague on purpose:** somewhere between about 1860 and 1960 (Adam, 28 Dec: "wibbly wobbly"). Never show a date or anything that pins down a year. Old and handmade comes first. No cars, plastic or anything clearly modern.
 5. **Games to look at:** Manor Lords and Corsair Cove.
 
 ## Stone
