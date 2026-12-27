@@ -32,32 +32,49 @@ class Body:
         def back(X): q=bs[tr.query(X,k=12)[1]].mean(1);t=q.sum(1,keepdims=True);return q[:,1:]/np.maximum(t,.05)*np.clip((X[:,2]-.93)/.05,0,1)[:,None]*(t>.05)
         s.back=back;g=lambda *k:of(*k)[:,None];s.Wt=np.c_[g('pelvis','thigh','calf','foot','ball'),g('spine_01'),g('spine_02'),g('spine_03'),g('clavicle_l'),g('clavicle_r'),*[s.W[:,[BI[b] for b in BN if b.endswith('_'+q) and any(x in b for x in('upperarm','lowerarm',*hand))]].sum(1)[:,None] for q in 'lr'],g('neck','head')];s.Wt/=s.Wt.sum(1,keepdims=True)      # pelvis, back (3), collar bones, upper arms, neck
 def main():
-    a=[x for x in sys.argv[1:] if '=' not in x];o=dict(x.split('=') for x in sys.argv[1:] if '=' in x);KF=int(o.get('folds',32));B=Body();J=B.J;f=WORK+'man.pkl';H,get=K.read(a[0]);so=WORK+'drape.so'
-    if 'fresh' in a or not os.path.exists(f): pickle.dump(his(H,get,a[1],J,float(o.get('rate',26))),open(f,'wb'))
-    b=pickle.load(open(f,'rb'));tf=b['tf'];rows=b['rows'];L=sorted(pickle.load(open(shop.S+'w/man_low.pkl','rb'))['L'],key=lambda x:x['name'] in('shirt','neck'));part={x['name']:x for x in L}
+    a=[x for x in sys.argv[1:] if '=' not in x];o=dict(x.split('=') for x in sys.argv[1:] if '=' in x);B=Body();f=WORK+'man.pkl';H,get=K.read(a[0])
+    if 'fresh' in a or not os.path.exists(f): pickle.dump(his(H,get,a[1],B.J,float(o.get('rate',26))),open(f,'wb'))
+    dress(pickle.load(open(f,'rb')),H,get,a[2],a[3],int(o.get('folds',32)),B)
+def shut(X,W,R,t,V,joins,what='',leave={}):
+    """the cloth hangs the same where two pieces of the movement meet: carried over, seen from the figure at rest. goal: a row, or a name: the cloth as another movement left it there (WORK/../joins/name.npz; leave: name -> row)"""
+    way=WORK+'../joins/'
+    def seen(f): A=np.einsum('ij,jab->iab',W,R[f]);return A,np.einsum('iab,ib->ia',np.linalg.pinv(A,rcond=.2),X[f]-np.einsum('iab,ib->ia',A,V)-W@t[f])
+    for end,goal,near,back in joins:
+        if isinstance(goal,str) and not os.path.exists(way+goal+'.npz'): print('  not there yet:',goal);continue
+        S={f:seen(f) for f in {end}|set(near)};to=np.load(way+goal+'.npz')[what] if isinstance(goal,str) else seen(goal)[1]
+        d=to-S[end][1];n=len(near);print('  joined %d to %s: the cloth %.1f mm apart, 99%% %.1f'%(end,goal,np.linalg.norm(d,axis=1).max()*1e3,np.percentile(np.linalg.norm(d,axis=1),99)*1e3))
+        for f in near: u=1-abs(f-end)/n;X[f]+=np.einsum('iab,ib->ia',S[f][0],d*(u*u*(3-2*u)))
+    for name,f in leave.items():
+        os.makedirs(way,exist_ok=True);old=dict(np.load(way+name+'.npz')) if os.path.exists(way+name+'.npz') else {};old[what]=seen(f)[1];np.savez(way+name+'.npz',**old)
+    return X
+def dress(b,H,get,out,pics,KF,B):
+    """b: his bones and his skin at every moment (his(), more.py), and maybe in what order the cloth goes through them (take: rows, clock: seconds, pick: where each row is found again, joins)"""
+    J=B.J;so=WORK+'drape.so';a=[None,None,out,pics]
+    tf=b['tf'];rows=b['rows'];take=b.get('take',np.arange(rows));clock=b.get('clock',tf);L=sorted(pickle.load(open(shop.S+'w/man_low.pkl','rb'))['L'],key=lambda x:x['name'] in('shirt','neck'));part={x['name']:x for x in L}
     # ---- the bones: his own 52, those of the trousers (half-way ones at hip and knee), those of the shirt
     R=np.einsum('ba,tjbc,cd->tjad',G,b['Rs'],G);t=b['ts']@G;R52=np.einsum('ba,tjbc,cd->tjad',G,b['R'],G);t52=b['t']@G
     for q in BN:                                             # (neck, collar bones and upper arms were clothed as well: the skin that shows says little about them)
         if q.split('_')[0] in('spine','neck','clavicle','upperarm'): R52[:,BI[q]]=R[:,BI[q]];t52[:,BI[q]]=t[:,BI[q]]
-    mv=D.Move(R,t,BN,J);ix=[BI[q] for q in SHIRT];Ra=np.concatenate([R52,mv.R,R[:,ix]],1);ta=np.concatenate([t52,mv.t,t[:,ix]],1);NAME=list(BN)+['t_'+q for q in Ga.BONES]+['s_'+q for q in SHIRT];no={q:i for i,q in enumerate(NAME)};nb=len(NAME)
+    R,t,R52,t52=R[take],t[take],R52[take],t52[take];mv=D.Move(R,t,BN,J);ix=[BI[q] for q in SHIRT];Ra=np.concatenate([R52,mv.R,R[:,ix]],1);ta=np.concatenate([t52,mv.t,t[:,ix]],1);NAME=list(BN)+['t_'+q for q in Ga.BONES]+['s_'+q for q in SHIRT];no={q:i for i,q in enumerate(NAME)};nb=len(NAME)
     for q in 'lr': no['t_foot_'+q]=no['foot_'+q]             # the boots, and the trouser ends on them, go with his feet as they are drawn
     full=lambda w,names:sum((np.outer(w[:,i],np.eye(nb)[no[q]]) for i,q in enumerate(names)),np.zeros((len(w),nb)))
     TB=['t_'+q for q in Ga.BONES];SB=['t_pelvis','t_spine_01','t_spine_02']+['s_'+q for q in SHIRT]
     # ---- trousers
-    g=Ga.build(J,Ga.Skin(B.V[B.low],B.N[B.low]));Wt=full(Ga.shares(g['X'],J,B.back),TB);bl,bn=D.posed(B.V[B.low],B.N[B.low],full(Ga.shares(B.V[B.low],J,B.back),TB),Ra,ta);X,_=D.run(g['X'],Wt,Ra,ta,D.trouser_threads(g),*D.trouser_room(g),lambda f:(bl[f],bn[f]),so,tf,name='trousers')
+    g=Ga.build(J,Ga.Skin(B.V[B.low],B.N[B.low]));Wt=full(Ga.shares(g['X'],J,B.back),TB);bl,bn=D.posed(B.V[B.low],B.N[B.low],full(Ga.shares(B.V[B.low],J,B.back),TB),Ra,ta);X,_=D.run(g['X'],Wt,Ra,ta,D.trouser_threads(g),*D.trouser_room(g),lambda f:(bl[f],bn[f]),so,clock,name='trousers')
     # ---- shirt: over his bare trunk and arms and over the trousers
     nk=np.asarray(part['neck']['V']).reshape(5,20,3)[3];ac=np.arctan2(nk[:,0],nk[:,1]-nk[:,1].mean());i=np.argsort(ac);neck=lambda x:np.stack([np.interp((x+np.pi)%(2*np.pi)-np.pi,ac[i],nk[i,c],period=2*np.pi) for c in range(3)],1);arm=[]
     for q in 'lr':
         p,e=J['upperarm_'+q],J['lowerarm_'+q];ax=(e-p)/np.linalg.norm(e-p);v=B.V[B.W[:,BI['upperarm_'+q]]>.4]-p;s=v@ax;m=np.abs(s-Sh.SLEEVE-.012)<.022;r=(v-np.outer(s,ax))[m];c=r.mean(0);th=np.linalg.norm(r-c,axis=1).mean()
-        v=b['V']@G;m=(np.concatenate([np.full(len(x['V']),x['name'],object) for x in L])=='hands')&(np.abs((v-p-ax*Sh.SLEEVE)@ax)<.035)&(np.linalg.norm(v-p-ax*Sh.SLEEVE-c,axis=1)<.09);j=BI['upperarm_'+q];x=np.einsum('tba,tnb->tna',R[:,j],b['P'][:,m]@G-t[:,j][:,None])-p;x-=(x@ax)[...,None]*ax;c=x.mean((0,1));print('arm %s in its sleeve: thick %.0f mm, farthest from the middle %.0f mm'%(q,th*1e3,np.linalg.norm(x-c,axis=2).max()*1e3));arm.append((p+c,ax,max(th,np.percentile(np.linalg.norm(x-c,axis=2),97))-.004))
+        v=b['V']@G;m=(np.concatenate([np.full(len(x['V']),x['name'],object) for x in L])=='hands')&(np.abs((v-p-ax*Sh.SLEEVE)@ax)<.035)&(np.linalg.norm(v-p-ax*Sh.SLEEVE-c,axis=1)<.09);j=BI['upperarm_'+q];x=np.einsum('tba,tnb->tna',R[:,j],b['P'][take][:,m]@G-t[:,j][:,None])-p;x-=(x@ax)[...,None]*ax;c=x.mean((0,1));print('arm %s in its sleeve: thick %.0f mm, farthest from the middle %.0f mm'%(q,th*1e3,np.linalg.norm(x-c,axis=2).max()*1e3));arm.append((p+c,ax,max(th,np.percentile(np.linalg.norm(x-c,axis=2),97))-.004))
     cov=g['X'][:,2]>.86;gn=Ga.normals(g['X'],g['q']);sh=Sh.build(J,Ga.Skin(np.r_[B.V[B.high],g['X'][cov]],np.r_[B.N[B.high],gn[cov]]),neck,arm);Xs=sh['X'];ns=len(Xs);sn=Ga.normals(Xs,sh['q']);print('shirt faces out: trunk %.2f, sleeves %.2f'%tuple((((Xs[k]-Xs[k].mean(0)*[1,1,0]-[0,0,1]*Xs[k])*sn[k]).sum(1)>0).mean() if z else np.mean([((Xs[q]-Xs[q].mean(0))*sn[q]).sum(1).mean()>0 for q in sh['sleeve'][:,4]]) for k,z in((sh['body'][4],1),(None,0))));w=B.Wt[B.high][cKDTree(B.V[B.high]).query(Xs,k=10)[1]].mean(1);E=sh['E'];deg=np.bincount(E.ravel(),minlength=ns)[:,None]
     for _ in range(6): q=np.zeros_like(w);np.add.at(q,E[:,0],w[E[:,1]]);np.add.at(q,E[:,1],w[E[:,0]]);w=w*.4+q/deg*.6
     for s in(0,1):
         for j in range(1,Sh.Q): u=np.clip((j-Sh.Q+5)/3.,0,1);k=sh['sleeve'][s,j];w[k]*=1-u;w[k,6+s]+=u
     w[np.arange(ns)[:,None],np.argsort(-w,1)[:,4:]]=0;w/=w.sum(1,keepdims=True);Ws=full(w,SB);u=.7*np.clip((1.045-Xs[:,2])/.085,0,1)*(Xs[:,2]<1.05);Ws=Ws*(1-u[:,None])+Wt[cov][cKDTree(g['X'][cov]).query(Xs,k=24)[1]].mean(1)*u[:,None]      # the lower end lies on hip and thigh, and goes up with a lifted knee
     Ws[np.arange(ns)[:,None],np.argsort(-Ws,1)[:,4:]]=0;Ws/=Ws.sum(1,keepdims=True);bh,bhn=D.posed(B.V[B.high],B.N[B.high],full(B.Wt[B.high],SB),Ra,ta)
-    XS,_=D.run(Xs,Ws,Ra,ta,Sh.threads(sh),*Sh.free(sh),lambda f:(np.r_[bh[f],X[f][cov]],np.r_[bhn[f],Ga.normals(X[f],g['q'])[cov]]),so,tf,down=.00003,even=.05,name='shirt')
+    XS,_=D.run(Xs,Ws,Ra,ta,Sh.threads(sh),*Sh.free(sh),lambda f:(np.r_[bh[f],X[f][cov]],np.r_[bhn[f],Ga.normals(X[f],g['q'])[cov]]),so,clock,down=.00003,even=.05,name='shirt')
     T=np.concatenate([sh['q'][:,[0,1,2]],sh['q'][:,[0,2,3]]]);up=np.where(np.isin(np.arange(ns),sh['body'][:Sh.A0+2]),Xs[:,2]-Sh.HEM,1.);X=under.tuck(XS,T,up,X,cov)
+    if 'pick' in b: k=b['pick'];Ra,ta,X,XS=Ra[k],ta[k],shut(X[k],Wt,Ra[k],ta[k],g['X'],b['joins'],'trousers',b.get('leave',{})),shut(XS[k],Ws,Ra[k],ta[k],Xs,b['joins'],'shirt',b.get('leave',{}))
     hem,h1=sh['body'][0],sh['body'][1]                       # the shirt's lower end is turned in: a rounded edge and a finger's breadth of the inside
     def lip(x): n=Ga.normals(x,sh['q'])[hem];u=x[h1]-x[hem];u/=np.linalg.norm(u,axis=1,keepdims=True);return np.r_[x,x[hem]-n*.0035-u*.001,x[hem]-n*.0045+u*.020]
     XS=np.array([lip(x) for x in XS]);Xs=lip(Xs);Ws=np.r_[Ws,Ws[hem],Ws[hem]];l1,l2=ns+np.arange(Sh.M),ns+Sh.M+np.arange(Sh.M)
@@ -98,6 +115,7 @@ def main():
     M=H['man_mesh'];pt=get(M['pt'],'<f4').reshape(-1,2);ci=pt[:,1].astype(int);ix=get(M['index'],'<i4').reshape(-1,3);nam=np.concatenate([np.full(len(x['V']),x['name'],object) for x in L]);old=np.isin(nam.astype(str),OLD)|((nam=='hands')&(b['V'][:,1]<.5));ix=ix[~old[ci[ix]].any(1)];use,inv=np.unique(ix,return_inverse=True)
     own=b['W'][:,[i for i,q in enumerate(BN) if q.split('_')[0] in('spine','neck','clavicle','upperarm')]].sum(1)>.25;b['r'][own]=b['V'][own]
     w=np.c_[b['W'],np.zeros((len(b['W']),nb-len(BN)))];A,at=K.mats(w,Rg,tg);n0=K.unit(K.unit(np.einsum('tiba,tib->tia',A,b['N'])).sum(0));e=np.linalg.norm(np.einsum('tiab,ib->tia',A,b['r'])+at-b['P'],axis=2);k=~old;K.said('his skin: off where it was',e[:,k]);K.said('   hands and lower arms',e[:,k&(nam=='hands')&(b['V'][:,1]<1.13)]);K.said('   head',e[:,k&(nam!='hands')&(b['V'][:,1]>1.5)])
+    for q,(f,m) in H.get('clips',{}).items(): z=e[f:f+m];hd=k&(nam=='hands')&(b['V'][:,1]<1.13);tp=k&(nam!='hands')&(b['V'][:,1]>1.5);print('   %-7s mean %.1f; hands 99%% %.1f, largest %.1f at row %d; head 99%% %.1f, largest %.1f at row %d'%(q,z[:,k].mean()*1e3,np.percentile(z[:,hd],99)*1e3,z[:,hd].max()*1e3,z[:,hd].max(1).argmax(),np.percentile(z[:,tp],99)*1e3,z[:,tp].max()*1e3,z[:,tp].max(1).argmax()))
     h2=len(b['P'])//2;ta_=np.zeros(len(w));ta_[ci]=pt[:,0];man=dict(name='man',index=inv.ravel(),ci=ci[use],uv=get(M['uv'],'<f4').reshape(-1,2)[use],tag=ta_,v=b['P'][h2],n=b['N'][h2],rest=b['r'],rest_n=n0,w=w,F=np.zeros((0,1,6)),am=np.zeros((rows,0)),cloth=np.zeros(0,int),point=np.arange(len(w)))
     Pk.write(a[2],H,get,rows,tf,[man,new],Rg,tg);pickle.dump(dict(Pp=Xd,Q=Q,U=U,parts=parts,tf=tf,V=V,W=W,X=X,XS=XS,R=Ra,t=ta,g=g,sh=sh),open(WORK+'clothes.pkl','wb'))
 if __name__=='__main__': main()

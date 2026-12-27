@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-// P2 (26 Dec 2026): the man or the child who pulls the gozzo up the beach. As net_man.gdshader (H2), his shape from the moments; but the movement was made on a
+// P2 (26 Dec 2026): the man or the child who pulls the gozzo up the beach. As the net thrower had it (H2), his shape from the moments; but the movement was made on a
 // slope of its own, and each beach is a little different. So every point is moved a few centimetres: near the ground as the real ground lies, near the hands as the
 // real boat lies, and while he is still in the boat with the boat (scripts/beach_haul_show.gd works the numbers out once a frame).
 // UV2: which part of him (1 shirt, 2 trousers, 3 cap, 4 skin, 0 its own colour), and the point's number.
