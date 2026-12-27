@@ -32,11 +32,7 @@
   "low": 0.3,
   "keep": 0.5,
   "paving": 1.0,
-  "gap": 1.1,
-  "steps_about": "O1: where the lane lies higher than the ground there, its wall has no gap and steps lie before it: step_half = half their width, step_deep = one step front to back, step_out = so far before the lane's edge the first begins (the wall's own stones stand out so much), metres",
-  "step_half": 0.85,
-  "step_deep": 0.38,
-  "step_out": 0.17
+  "gap": 1.1
  },
  "round": {
   "about": "the way round water, decks and dockhouses over open ground, where the straight way is not dry. cell = how finely the ground is looked at; beyond = how far to the side of the two ends it may go; most = squares looked at before it gives up; metre = what a metre over open ground costs beside a metre of lane (as off_lane in households.json); step = how much higher or lower the lane or paving may lie than the ground they step on to it from; steep = rises steeper than this (metres up per metre) are not climbed; tries = how many places of a lane are tried from one door before the next lane; far = the longest way over open ground where no lane joins two places at all; lane = a place too far from every lane (a boat far along the beach) looks this far for one over open ground; wade = from a building that stands in the water itself they wade to the nearest dry spot, looked for this far",
