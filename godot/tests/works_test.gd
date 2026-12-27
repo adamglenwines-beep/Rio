@@ -61,10 +61,29 @@ func _init() -> void:
 	check("switched off: the mill does nothing", r.is_empty() and int(stock.grain) == 100)
 	Works.on = true
 
-	# O7: the salting house is not worked here, but by the crates carried to it (tests/salting_test.gd)
+	# S4: the salting house takes unsold fish (a day good) and salt
+	var SH: Dictionary = Works.cfg.works.salting_house
+	var f_in := int(SH.takes_spare.fish)
+	var s_out := int(SH.makes.salted_fish)
 	stock = {"salt": 5}
-	r = Works.day(stock, ["salting_house"])
-	check("the salting house is a works, but not of the day's sum", Works.is_works("salting_house") and r.is_empty() and int(stock.salt) == 5)
+	var spare := {"fish": f_in * 2 + 1}
+	r = Works.day(stock, ["salting_house"], {}, {}, spare)
+	check("a salting house salts unsold fish with salt", int(stock.get("salted_fish", 0)) == s_out and int(stock.salt) == 5 - int(SH.takes.salt))
+	check("and the unsold fish it took is gone from the day's spare", int(spare.fish) == f_in + 1 and int(r.salting_house.spare_used.fish) == f_in)
+	stock = {"salt": 5}
+	spare = {"fish": f_in - 1}
+	r = Works.day(stock, ["salting_house"], {}, {}, spare)
+	check("too little unsold fish: nothing salted, and it says why", int(stock.get("salted_fish", 0)) == 0 and str(r.salting_house.why).contains("fish set aside"))
+	stock = {"salt": 0}
+	spare = {"fish": 100}
+	r = Works.day(stock, ["salting_house"], {}, {}, spare)
+	check("no salt: nothing salted and the fish is left alone", int(stock.get("salted_fish", 0)) == 0 and int(spare.fish) == 100 and str(r.salting_house.why).contains("salt"))
+	check("it asks for fish to be set aside only when it has salt", int(Works.wants({"salt": 5}, ["salting_house"]).get("fish", 0)) == f_in and Works.wants({"salt": 0}, ["salting_house"]).is_empty())
+	check("and not when the town holds enough salted fish", Works.wants({"salt": 5, "salted_fish": int(SH.keep_most)}, ["salting_house"]).is_empty())
+	stock = {"salt": 9}
+	spare = {"fish": f_in}
+	r = Works.day(stock, ["salting_house", "salting_house"], {}, {}, spare)
+	check("two salting houses, fish for one: one works", int(stock.get("salted_fish", 0)) == s_out and int(r.salting_house.idle) == 1)
 
 	# the bread chain in the trades data
 	var T: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trades.json"))

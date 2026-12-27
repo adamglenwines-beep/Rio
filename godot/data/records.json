@@ -154,22 +154,21 @@
   },
   "kept_in": {
    "side": "in",
-   "words": "kept from earlier days"
+   "words": "kept from earlier days (it has not spoiled yet)"
   },
   "kept_out": {
    "side": "out",
-   "words": "kept for tomorrow"
+   "words": "kept for tomorrow (it has not spoiled yet)"
   },
   "spoiled": {
    "side": "lost",
-   "words": "spoiled"
+   "words": "spoiled: kept as long as it lasts, then thrown away"
   }
  },
  "idle": {
   "no_workers": "no worker",
   "no_input": "no input",
   "store_full": "at its limit",
-  "enough": "resting: the town has enough",
   "no_boat": "no boat",
   "no_carrier": "waiting for a carrier",
   "out_of_reach": "out of reach",
