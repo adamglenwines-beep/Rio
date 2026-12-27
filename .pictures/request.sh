@@ -1,5 +1,5 @@
-AT='/home/user/wt/clothes'
-DATA=''
-LIMIT=3000
+AT='/home/user/wt/screens'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/b3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clothes/far_build.sh' 'net' 'haul')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/screens-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/screens-fresh.log')
