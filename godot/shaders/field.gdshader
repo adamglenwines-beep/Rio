@@ -356,10 +356,10 @@ void fragment() {
 		float fine = texture(rock_tex, wp.xz * 1.9 + vec2(0.13, 0.4)).a / mp;
 		float lay = smoothstep(0.3, 0.8, gravel * 1.1 + (n3 - 0.5) * 0.7 + (n2 - 0.5) * 0.5);
 		float big = smoothstep(1.15, 1.35, peb) * smoothstep(0.3, 0.8, gravel + (n3 - 0.5) * 0.5);
-		vec3 stones = packed * mix(0.45, 1.25, smoothstep(0.55, 1.45, fine));
-		stones = mix(stones, packed * vec3(1.18, 1.17, 1.14), big * 0.8);
+		vec3 stones = packed * mix(0.32, 1.35, smoothstep(0.55, 1.45, fine));
+		stones = mix(stones, packed * vec3(1.3, 1.3, 1.28) * mix(0.75, 1.0, smoothstep(1.2, 1.5, peb)), big * 0.9);
 		stones *= mix(1.0, 0.62, smoothstep(0.9, 1.0, gravel));      // (dark right at the edge)
-		c = mix(c, stones, lay * 0.85);
+		c = mix(c, stones, lay * 0.95);
 	}
 	// surface relief from the normal maps, on ground that faces up; fades with distance and is
 	// flatter on worn ground

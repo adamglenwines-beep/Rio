@@ -7,7 +7,7 @@
  "dirt_about": "way = how the dirt is made; for now there is one: paint = gravel painted by the ground itself (shaders/field.gdshader) with loose stones and tufts on it. reach = so far out from the edge the gravel goes; level = beside a level lane it is as if the edge lay so much further away (sand lies between its stones already). far = from this many metres from the eye to that many the gravel fades out, else it would shimmer.",
  "dirt": {"way": "paint", "reach": 2.2, "level": 0.9, "far": [40.0, 60.0]},
  "stones_about": "Loose stones beside steps: each row = [how many a metre, smallest, largest, how far out they lie, how fast they thin out (more = closer to the steps)]. shadow = those from this size on throw a shadow. ends = on this many metres of the lane past the last step they become fewer. range = drawn to this many metres from the eye. earth = how much of the earth's colour the small ones have.",
- "stones": {"kinds": [[17.0, 0.02, 0.05, 1.0, 2.6], [8.0, 0.045, 0.09, 0.9, 2.2], [1.6, 0.1, 0.17, 1.2, 1.5], [0.22, 0.17, 0.3, 1.8, 0.9]], "shadow": 0.08, "ends": 1.5, "range": 60.0, "earth": 0.6},
+ "stones": {"kinds": [[12.0, 0.03, 0.06, 1.1, 2.6], [11.0, 0.05, 0.1, 1.0, 2.3], [3.2, 0.1, 0.17, 1.2, 1.7], [0.45, 0.17, 0.3, 1.7, 1.0]], "shadow": 0.08, "ends": 1.5, "range": 60.0, "earth": 0.7},
  "grass_about": "Dry tufts beside steps: per_m = how many a metre where they stand (in loose groups), blades / tall / spread / lean = one tuft.",
- "grass": {"per_m": 1.7, "blades": 16, "tall": [0.1, 0.3], "spread": 0.085, "lean": [0.15, 0.75]}
+ "grass": {"per_m": 4.5, "blades": 16, "tall": [0.1, 0.3], "spread": 0.085, "lean": [0.15, 0.75]}
 }

@@ -138,7 +138,7 @@ func cut(map: PackedByteArray) -> PackedByteArray:
 ## What a lane's bank is worked out from, as one number.
 func _key(li: int, solid: Dictionary) -> int:
 	var L: Dictionary = f.plots.lines[li]
-	var all := [cfg, L.pts, L.nrm, bool(L.get("cart", false)), f.lane_ys[li], f.lane_tilt.get(li, []), f.ramps().lane_ramp(li), PlotField.maps_rect(), f.walls_near, f.plots.half_w, DrawnGround.gives]
+	var all := [cfg, L.pts, L.nrm, bool(L.get("cart", false)), f.lane_ys[li], f.lane_tilt.get(li, []), f.ramps().lane_ramp(li), PlotField.maps_rect(), f.walls_near, f.plots.half_w]
 	var seen := {}
 	for p: Vector2 in L.pts:
 		var k := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
@@ -168,16 +168,18 @@ func _key(li: int, solid: Dictionary) -> int:
 	return hash(all)
 
 
+## The hill as it is drawn beside a lane. (Under the cliffs' rock the ground gives way, but not this near to a lane: the rock makes room there,
+## shaders/cliff_gone.gdshaderinc. When a town is just being loaded that is not known yet, so what it has given way is put back.)
 func _h(p: Vector2) -> float:
-	return DrawnGround.at(p).x
+	var g := DrawnGround.at(p)
+	return g.x + g.z
 
 
 ## Is it no open earth at p?
 func _shut(p: Vector2, solid: Dictionary, M) -> bool:
 	if not (M.at(p) as Array).is_empty() or f._paved_beside(solid, p) or f.cut_at(p):      # (by the lanes' own lines, its own too: plots.lane_at() goes by squares)
 		return true
-	var g := DrawnGround.at(p)
-	return g.z > 0.02 or g.w > 0.3 or not Terraces.walls_at(p).is_empty()
+	return not Terraces.walls_at(p).is_empty()
 
 
 ## One lane's: {"cells", "ys": the squares under its banks and how high they lie, "gone": where the hill is not drawn, "runs": each a list of rows, "seam": spots along
@@ -274,10 +276,9 @@ func _even(rows: Array) -> void:
 		var r = rows[k]
 		if r != null:
 			r["top"] = _h(r.e + r.n * r.w)
-			if k > 0 and rows[k - 1] != null and r.st != rows[k - 1].st:      # from steps to level floor: the earth's edge does not jump
-				var m := (float(r.y) + float(rows[k - 1].y)) * 0.5
-				r.y = m
-				rows[k - 1].y = m
+			if k > 0 and rows[k - 1] != null and r.st != rows[k - 1].st:      # from steps to level floor: the earth's edge does not jump (nor climb on to a tread)
+				var flat: Dictionary = rows[k - 1] if r.st else r
+				flat.y = float(flat.y) - 0.04
 
 
 ## How high the bank stands d metres out from the edge.
@@ -317,9 +318,15 @@ func _cells(run: Array, li: int, out: Dictionary) -> void:
 					var y := lerpf(height(a, d), height(b, d), u)
 					out.cells.append(c)
 					out.ys.append(y)
-					if d < w - 0.12 and _h(p) > y - 0.02:
+					var mid := Vector2((c % _wide + 0.5) * PlotField.CUT_CELL, (c / _wide + 0.5) * PlotField.CUT_CELL) - sh      # (the square's own middle lies on the bank)
+					var on := (mid - (a.e as Vector2)).dot(((b.e - a.e) as Vector2).normalized())
+					if d < w - 0.12 and _h(p) > y - 0.02 and (mid - e).dot(o) < w - 0.03 and (q > 0 or on > 0.02) and (q < run.size() - 2 or on < (a.e as Vector2).distance_to(b.e) - 0.02):
 						out.gone.append(c)
 				d += 0.12
+
+
+func _flight_key(F: Dictionary) -> int:
+	return hash([F.top, F.way, F.half, F.long, F.y, F.y1, PlotField.maps_rect(), f.walls_near])
 
 
 ## The hill is not drawn over the steps of piazzas and quays either (their walls stand beside them).
@@ -330,7 +337,7 @@ func _over_flights(map: PackedByteArray, M) -> void:
 	for F in M.flights_of():
 		if not F.kind in ["piazza steps", "quay steps", "way"]:
 			continue
-		var key := hash([F.top, F.way, F.half, F.long, F.y, F.y1, mr, f.walls_near])
+		var key := _flight_key(F)
 		if not _flights.has(key):
 			var cells := PackedInt32Array()
 			var sh := PlotField.map_spot(F.top) - (F.top as Vector2) - mr.position
@@ -344,7 +351,8 @@ func _over_flights(map: PackedByteArray, M) -> void:
 					if _h(p) > y - 0.08:
 						var iz := int((p.y + sh.y) / PlotField.CUT_CELL)
 						var c := iz * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)
-						if iz >= 0 and iz < high and not c in cells:
+						var mid := Vector2((c % _wide + 0.5) * PlotField.CUT_CELL, (iz + 0.5) * PlotField.CUT_CELL) - sh - (F.top as Vector2)      # (the square's own middle lies over the flight)
+						if iz >= 0 and iz < high and not c in cells and absf(mid.dot(n)) < float(F.half) and mid.dot(F.way) > 0.02 and mid.dot(F.way) < float(F.long) - 0.12:
 							cells.append(c)
 					o += 0.12
 				d += 0.12
@@ -489,17 +497,19 @@ func _strew(r: Dictionary) -> void:
 					var size := lerpf(float(K[1]), float(K[2]), pow(rng.randf(), 1.6))
 					var d := -0.05 + pow(rng.randf(), float(K[4])) * float(K[3])
 					var u := rng.randf()
+					if rng.randf() < 0.4:                      # (some lie together, in a line that wanders)
+						d = 0.1 + 0.9 * absf(noise(float(a.s) * 0.5, 41 + int(a.no))) + rng.randf_range(-0.13, 0.13)
 					var p := (a.e as Vector2).lerp(b.e, u) + (a.n as Vector2).lerp(b.n, u) * d
 					var y := lerpf(height(a, d), height(b, d), u)
-					var col := tint.lerp(earth, float(S.earth) if size < 0.09 else 0.35) * rng.randf_range(0.72, 1.12)
+					var col := tint.lerp(earth, float(S.earth) if size < 0.09 else 0.35) * (rng.randf_range(0.68, 0.85) if rng.randf() < 0.4 else rng.randf_range(0.85, 1.2))
 					var bs := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
 					bs = bs * Basis.from_scale(Vector3(size * rng.randf_range(1.0, 1.5), size * rng.randf_range(0.5, 0.85), size * rng.randf_range(0.8, 1.15)))
 					(large if size >= float(S.shadow) else small).append([Transform3D(bs, Vector3(p.x, y - size * 0.12, p.y)), Color(col.r, col.g, col.b)])
 			var stand := noise(float(a.s) * 0.7, 21 + int(a.no))
 			if rng.randf() < float(G.per_m) * long * much * smoothstep(-0.5, 0.4, stand) * 1.4:
-				var d := rng.randf_range(0.0, 0.2) if rng.randf() < 0.7 else rng.randf_range(0.2, 1.3)
+				var d := rng.randf_range(0.0, 0.2) if rng.randf() < 0.7 else rng.randf_range(0.2, 1.4)
 				var p := (a.e as Vector2) + (a.n as Vector2) * d
-				var k := rng.randf_range(0.6, 1.25)
+				var k := rng.randf_range(0.75, 1.6)
 				tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k * rng.randf_range(0.8, 1.2), k)), Vector3(p.x, height(a, d) - 0.01, p.y)), Color.WHITE])
 	_hang(r.node, "BankChips", small, _shapes(), _stone_mat, false)
 	_hang(r.node, "BankStones", large, _shapes(), _stone_mat, true)
