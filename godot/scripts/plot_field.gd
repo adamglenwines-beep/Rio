@@ -3089,7 +3089,6 @@ func on_new_ground(r: Rect2) -> void:
 			movers.dirty = true
 		if live_view != null:
 			live_view._sig_ways = ""
-	print("TMPN %s near %s way %s stands %s" % [r, near, way, Levelling.stands.map(func(q): return [q.at.round(), snappedf(q.r, 0.1), q.y])])
 	if near:
 		walls_near += 1
 		# Behind what is still waiting to be drawn, if anything is. The houses themselves are not among it: a wall never touches one.
