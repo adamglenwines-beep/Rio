@@ -97,6 +97,9 @@ static func strip(f: PlotField) -> void:
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
 		f.live_view._paths = {}
 		f.live_view._ways = {}
+		f.live_view._rides = {}
+		f.live_view._stands = {}
+		f.live_view._out = []
 		f.live_view._paths_were = {}
 		f.live_view._ways_were = {}
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
