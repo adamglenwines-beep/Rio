@@ -1,5 +1,5 @@
 AT='/home/user/wt/live'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/live3/fresh-new.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/live3/fresh-new.log')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/live3/far-new.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/live3/days.gd' '--days=10' '--each')
