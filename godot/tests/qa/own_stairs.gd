@@ -23,7 +23,7 @@ func frames(n: int) -> void:
 
 
 ## Spots of one kind of edge where a flight fits, each [the head, the way down, the look].
-func places(kind: String, most := 6) -> Array:
+func places(kind: String, most := 6, apart := 12.0) -> Array:
 	var out := []
 	var tries := []
 	match kind:
@@ -57,7 +57,7 @@ func places(kind: String, most := 6) -> Array:
 		why[word] = int(why.get(word, 0)) + 1
 		if L.has("why") and L.on == kind:
 			reds.append(L)
-		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < 12.0) and out.size() < most:
+		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < apart) and out.size() < most:
 			out.append([L.top, L.way, L])
 	print("Stairs at a %s: %d spots looked at: %s" % [kind, tries.size(), str(why)])
 	told("at a " + kind)
@@ -456,6 +456,22 @@ func over(p: PackedVector2Array, F: Dictionary) -> bool:
 
 ## --ramps: Steps into a ramp, clicked on his own at each kind of edge: what it says at each place; where there is room the ramp is walked on, saved and loaded, made into steps again and deleted.
 func ramped(A: Dictionary) -> void:
+	for kind in ["quay", "lane", "terrace"]:                    # every place where a flight fits, asked without building it
+		var all := {}
+		var first := []
+		for e in places(kind, 60, 2.0):
+			var L: Dictionary = e[2]
+			var like := {"on": kind, "at": L.land.at if L.has("land") else L.top, "in": L.way}
+			if L.has("land"):
+				like["out"] = L.land.out
+			var o: Dictionary = f.stairs()._ramp_of(like, {}, [])
+			var word := "a ramp" if o.has("o") else str(o.why).trim_prefix("No room for a ramp here: ")
+			all[word] = int(all.get(word, 0)) + 1
+			if o.has("o"):
+				first.append(e)
+		print("Stairs: into a ramp, all places at a %s: %s" % [kind, str(all)])
+		if not first.is_empty() and A.has(kind):
+			A[kind] = first.slice(0, 3)
 	for kind in A:
 		var said := {}
 		var done := false
