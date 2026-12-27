@@ -777,6 +777,11 @@ func course_to(key: String, a: Dictionary, b: Vector2) -> PackedVector2Array:
 	return _courses[key][1]
 
 
+## N35: the course of a boat that leaves this place for b and does not come to a berth there.
+func from_berth(sp: Dictionary, b: Vector2) -> PackedVector2Array:
+	return round_boats(_leg(sp, b), [str(sp.get("key", ""))])
+
+
 func _lead(sp: Dictionary) -> PackedVector2Array:
 	var c := PackedVector2Array([sp.at])
 	if sp.how == "beach":
