@@ -84,6 +84,8 @@ class Bits:
 	var U := PackedVector2Array()
 	var K := PackedFloat32Array()
 	var I := PackedInt32Array()
+	var num := NAN                      # N11: when the piece being made is laid (RampLaying), or none
+	var T := PackedVector2Array()       # ... for every corner
 
 	func put(p: Vector3, n: Vector3, c: Color, own: Vector3, kind: float, uv := Vector2.ZERO) -> void:
 		V.append(p)
@@ -91,6 +93,8 @@ class Bits:
 		C.append(c)
 		U.append(uv)
 		K.append_array([own.x, own.y, own.z, kind])
+		if not is_nan(num):
+			T.append(Vector2(num, 0.0))
 
 	## One triangle, the right way round for the way its corners look.
 	func tri(a: int, b: int, c: int) -> void:
@@ -242,6 +246,8 @@ class Bits:
 		a[Mesh.ARRAY_COLOR] = C
 		a[Mesh.ARRAY_TEX_UV] = U
 		a[Mesh.ARRAY_CUSTOM0] = K
+		if not T.is_empty():
+			a[Mesh.ARRAY_TEX_UV2] = T
 		a[Mesh.ARRAY_INDEX] = I
 		return a
 
@@ -285,25 +291,29 @@ static func step_up(x: float, z: float, slope: float) -> float:
 
 
 ## Lay the ramp under `parent`, in the map's own metres. top: the middle of its upper edge; dir: out to sea; deck: how high the paving behind it lies; slope: metres down per metre
-## out; tint: the stone of the walls beside it; calm: how open the sea is there.
-static func lay(parent: Node3D, top: Vector2, dir: Vector2, deck: float, slope: float, length: float, tint: Color, calm: String) -> MeshInstance3D:
+## out; tint: the stone of the walls beside it; calm: how open the sea is there. works (N11): it is still being built: the very same stones, each with its turn.
+static func lay(parent: Node3D, top: Vector2, dir: Vector2, deck: float, slope: float, length: float, tint: Color, calm: String, works: RampLaying = null) -> MeshInstance3D:
 	ready()
-	var key := hash([top.snapped(Vector2(0.01, 0.01)), deck, slope, length, tint, calm])
+	var key := hash([top.snapped(Vector2(0.01, 0.01)), deck, slope, length, tint, calm] + ([works.get_instance_id()] if works != null else []))
 	if not _laid.has(key):
 		var b := Bits.new()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([top.snapped(Vector2(0.01, 0.01)), "boat ramp"])
-		_setts(b, rng, deck, slope, length, tint * _tone(cfg.setts.tint))
-		_kerbs(b, rng, deck, slope, length, tint * _tone(cfg.kerb.tint))
-		_runners(b, rng, deck, slope)
+		_setts(b, rng, deck, slope, length, tint * _tone(cfg.setts.tint), works)
+		_kerbs(b, rng, deck, slope, length, tint * _tone(cfg.kerb.tint), works)
+		_runners(b, rng, deck, slope, works)
+		if works != null:
+			b.num = works.part("rings", 0.5)
 		_rings(b, rng, deck)
 		if _laid.size() >= int(cfg.far.kept):
 			_laid.clear()
-		_laid[key] = [_mesh([[b, material(calm)]]), b.I.size() / 3]
+		_laid[key] = [_mesh([[b, material(calm) if works == null else works.material(material(calm))]]), b.I.size() / 3]
 	last_tris = _laid[key][1]
 	var mi := MeshInstance3D.new()
 	mi.name = "BoatRamp"
 	mi.mesh = _laid[key][0]
+	if works != null:                                           # (wanted this once only)
+		_laid.erase(key)
 	mi.transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)), Vector3(top.x, 0.0, top.y))
 	mi.visibility_range_end = float(cfg.far.seen)
 	parent.add_child(mi)
@@ -314,7 +324,7 @@ static func _tone(a: Array) -> Color:
 	return Color(a[0], a[1], a[2], 1.0)
 
 
-static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: float, length: float, tint: Color) -> void:
+static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: float, length: float, tint: Color, works: RampLaying = null) -> void:
 	var S: Dictionary = cfg.setts
 	var R: Dictionary = cfg.runner
 	var half := float(S.half)
@@ -350,6 +360,8 @@ static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 				for e in [[x + skew, s0], [x + l - skew * 0.5, s0], [x + l + skew * 0.5, s1], [x - skew, s1]]:
 					var cx := clampf(e[0], -half, half)
 					q.append(Vector2(cx, lerpf(line.call(k, cx), line.call(k + 1, cx), e[1])))
+				if works != null:
+					works.sett(b, k, rows.size() - 1, (x + l * (s0 + s1) * 0.5 + half) / (half * 2.0))
 				_sett(b, rng, q, jo, y_at, up, _stone(rng, tint, S), half, R)
 			x += l
 	# what lies between them
@@ -359,10 +371,20 @@ static func _setts(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 	for i in 10:
 		cuts.append(lerpf(0.8, length, (i + 1) / 10.0))
 	var n := cuts.size() - 1
-	for z: float in cuts:
+	if works != null:                                           # N11: a strip at a time, just ahead of the stones that are set in it (so each has corners of its own)
+		for i in n:
+			b.num = works.part("setts", 1.0 - float(cuts[i + 1]) / length, -0.02)
+			var a := b.V.size()
+			for z: float in [cuts[i], cuts[i + 1]]:
+				for c: float in cols:
+					b.put(Vector3(c, y_at.call(c, z) - float(S.deep) * 0.75, z), up, Color(tint.r, tint.g, tint.b, 0.0) * Color(0.55, 0.55, 0.55, 1.0), Vector3(0.5, 0.5, 0.5), 0.0)
+			for c in cols.size() - 1:
+				b.quad(a + c, a + c + 1, a + c + 1 + cols.size(), a + c + cols.size())
+		b.num = works.part("setts", 0.0)
+	for z: float in (cuts if works == null else []):
 		for c: float in cols:
 			b.put(Vector3(c, y_at.call(c, z) - float(S.deep) * 0.75, z), up, Color(tint.r, tint.g, tint.b, 0.0) * Color(0.55, 0.55, 0.55, 1.0), Vector3(0.5, 0.5, 0.5), 0.0)
-	for i in n:
+	for i in (n if works == null else 0):
 		for c in cols.size() - 1:
 			var a := s + i * cols.size() + c
 			b.quad(a, a + 1, a + 1 + cols.size(), a + cols.size())
@@ -423,7 +445,7 @@ static func _sett(b: Bits, rng: RandomNumberGenerator, q: Array, jo: float, y_at
 		b.quad(s + 1 + i, s + 9 + i, s + 9 + j, s + 1 + j)
 
 
-static func _kerbs(b: Bits, rng: RandomNumberGenerator, deck: float, slope: float, length: float, tint: Color) -> void:
+static func _kerbs(b: Bits, rng: RandomNumberGenerator, deck: float, slope: float, length: float, tint: Color, works: RampLaying = null) -> void:
 	var K: Dictionary = cfg.kerb
 	var line := func(z: float) -> float: return deck - 0.03 - maxf(z, 0.0) * slope
 	for sd: float in [-1.0, 1.0]:
@@ -433,6 +455,8 @@ static func _kerbs(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 			var l := rng.randf_range(float(K.long[0]), float(K.long[1]))
 			if z + l > end - float(K.long[0]) * 0.7:
 				l = end - z
+			if works != null:
+				b.num = works.part("kerbs", 1.0 - (z + l * 0.5) / length)
 			var up := rng.randf_range(float(K.up[0]), float(K.up[1]))
 			up = lerpf(up, 0.06, smoothstep(3.9, 4.9, z))         # (under water they lie deeper, or one lone top looks out)
 			var a := Vector3(0, line.call(z), z)
@@ -451,7 +475,7 @@ static func _kerbs(b: Bits, rng: RandomNumberGenerator, deck: float, slope: floa
 			z += l
 
 
-static func _runners(b: Bits, rng: RandomNumberGenerator, deck: float, slope: float) -> void:
+static func _runners(b: Bits, rng: RandomNumberGenerator, deck: float, slope: float, works: RampLaying = null) -> void:
 	var R: Dictionary = cfg.runner
 	var way := Vector3(0, -slope, 1).normalized()
 	var up := way.cross(Vector3.RIGHT)
@@ -467,14 +491,20 @@ static func _runners(b: Bits, rng: RandomNumberGenerator, deck: float, slope: fl
 			var z1: float = cuts[k + 1] - 0.004
 			var m := Vector3(sd * float(R.x), deck - 0.03 - (z0 + z1) * 0.5 * slope, (z0 + z1) * 0.5) + up * (float(R.top) - half.y)
 			var v := rng.randf_range(0.8, 1.1)
+			if works != null:
+				b.num = works.part("timbers", 1.0 - m.z / float(R.to))
 			b.block(m, Basis(Vector3.RIGHT * half.x, up * half.y, way * (z1 - z0) * 0.5 * sqrt(1.0 + slope * slope)), 0.014, 0.004, rng, Color(v, v, v), 1.0, Vector2(0.5, 0.012), true, 2)
 			for e in [z0 + 0.12, (z0 + z1) * 0.5, z1 - 0.12]:          # the bolts that hold it down
 				if k > 0 and e < z0 + 0.2 or k < n - 1 and e > z1 - 0.2:
 					continue
+				if works != null:
+					b.num = works.part("iron", 1.0 - float(e) / float(R.to))
 				var p := Vector3(sd * float(R.x) + 0.01, deck - 0.03 - float(e) * slope, e) + up * float(R.top)
 				b.rod(p - up * 0.01, p + up * 0.009, 0.017, 6, Color.WHITE, Vector3(rng.randf(), rng.randf(), rng.randf()), 2.0)
 		for k in range(1, n):                                    # an iron strap over each joint, with a foot on the stones at each side
 			var L := float(R.strap[0]) * 0.5
+			if works != null:
+				b.num = works.part("iron", 1.0 - float(cuts[k]) / float(R.to))
 			var T := float(R.strap[1]) * 0.5
 			var o := Vector3(sd * float(R.x), deck - 0.03 - float(cuts[k]) * slope, cuts[k])
 			var own := Vector3(rng.randf(), rng.randf(), rng.randf())
