@@ -57,7 +57,7 @@ static func burn(stock: Dictionary, kilns: int, limits := {}, reserves := {}) ->
 	for i in kilns:
 		var why := ""
 		if int(stock.get("lime", 0)) + int(K.lime) > most:
-			why = "the town holds enough lime (%d; it stops at %d)" % [int(stock.get("lime", 0)), most]
+			why = "the town held enough lime"                # N16: no number: the card shows the limit as it is now, this line is about yesterday
 		elif Limits.usable(reserves, "stone", int(stock.get("stone", 0))) < int(K.stone):
 			why = "no stone to burn (a kiln takes %d a day)" % int(K.stone)
 		elif Limits.usable(reserves, "wood", int(stock.get("wood", 0))) < int(K.wood):

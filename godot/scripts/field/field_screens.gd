@@ -1443,6 +1443,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var kb := Towns.book(owner_town(s.at))
 		var kl: Dictionary = kb.get("kiln_last", {})
 		body.text += "\nThe town holds %d lime. Yesterday its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
+		if str(kl.get("why", "")).contains("it stops at"):        # N16: a game saved before this was mended still has the old words, with a limit in them
+			kl["why"] = "the town held enough lime"
 		if str(kl.get("why", "")) != "":
 			body.text += "\n%d kiln%s stood idle: %s." % [int(kl.idle), "" if int(kl.idle) == 1 else "s", str(kl.why)]
 		if not Lime.on:

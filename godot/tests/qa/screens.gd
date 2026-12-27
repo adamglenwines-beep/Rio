@@ -194,6 +194,18 @@ func _N16() -> void:
 	await m.play("play_test")._in_press("LimeLess", box)
 	check(Limits.limit(b, "lime") == 30 and (box.find_child("LimitValue", true, false) as Label).text == "30", "+ + - gives 30 (%d)" % Limits.limit(b, "lime"))
 	await m.play("play_test")._in_key(KEY_ESCAPE)
+	# the line about yesterday names no limit of its own
+	b.stock["lime"] = 500
+	f.lime_day(f.owner_town(k.at))
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(k.at))
+	await _frames(3)
+	await m.play("play_test")._in_press("LimeMore", box)
+	var words := " ".join(f.picker.find_children("*", "Label", true, false).map(func(l): return str(l.text)))
+	print("  the card: ", words.replace("\n", " / "))
+	check(words.contains("stood idle: the town held enough lime.") and not words.contains("stops at"), "one number for the limit on the card")
+	await _panel("n16-idle")
+	await m.play("play_test")._in_press("LimeLess", box)
+	await m.play("play_test")._in_key(KEY_ESCAPE)
 	Towns.active = int(b.id) if b.has("id") else Towns.active
 	f.show_town(f.owner_town(k.at))
 	f.game_ui.production.open("lime")
