@@ -3035,6 +3035,7 @@ func _lane_heights() -> void:
 		return
 	_lane_ys_key = key
 	lane_tilt = {}
+	lane_slid = {}
 	lane_ys_floor = _lane_heights_floor(feet_)
 	if not hill:
 		lane_ys = lane_ys_floor
@@ -3043,6 +3044,7 @@ func _lane_heights() -> void:
 	var H := LaneHeights.find(self, A, feet_)
 	lane_ys_own = H.ys
 	lane_tilt = H.tilt
+	lane_slid = H.slid
 	lane_ys = _led_to_ramps(H.ys, feet_, lane_tilt)
 
 

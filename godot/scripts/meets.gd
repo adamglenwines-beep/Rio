@@ -622,13 +622,38 @@ func blocks(n: int) -> Array:
 				out.append([x[0], x[1], ((x[0] as Vector2) - (y[0] as Vector2)).normalized(), _out_at(surf[n].ring, x[0])])
 			else:
 				was[0][1] = maxf(was[0][1], x[1])
-	return out
+	return out.filter(func(o: Array) -> bool:                # (one past which the edge is open too would stand by itself in the middle of the paving)
+		for far: float in [-0.7, -0.35, 0.35, 0.7]:
+			var q := _along(surf[n].ring, o[0], far)
+			if code_at(n, q, _out_at(surf[n].ring, q))[0] != OPEN:
+				return true
+		return false)
+
+
+## The spot so many metres further along a ring from its spot p (less than 0: the other way).
+static func _along(ring: PackedVector2Array, p: Vector2, far: float) -> Vector2:
+	var n := ring.size()
+	var k := 0
+	for i in n:
+		if Geometry2D.get_closest_point_to_segment(p, ring[i], ring[(i + 1) % n]).distance_squared_to(p) < Geometry2D.get_closest_point_to_segment(p, ring[k], ring[(k + 1) % n]).distance_squared_to(p):
+			k = i
+	var go := 1 if far > 0.0 else -1
+	var left := absf(far)
+	var j := (k + 1) % n if go > 0 else k
+	for turn in n:
+		var d := p.distance_to(ring[j])
+		if d >= left:
+			return p.move_toward(ring[j], left)
+		left -= d
+		p = ring[j]
+		j = posmod(j + go, n)
+	return p
 
 
 ## ---- what takes the place of a lane's floor
 
 ## A lane's floor is not laid where one of these lies: a piazza or quay at its height or over it, a flight of steps or a ramp that comes down over it, and the lane it ends on:
-## [[outline, its box, the surface (-1: a lane), its flight or {}], ...]
+## [[outline, its box, the surface (-1: a lane), its flight or {}, a paving: unless the lane lies this much over it], ...]
 var _covers := {}
 func covers(li: int) -> Array:
 	if _covers.has(li):
@@ -639,7 +664,7 @@ func covers(li: int) -> Array:
 	var box := Quay.box_of(pts).grow(f.plots.half_w + 1.0)
 	for n in surf.size():
 		if surf[n].has("firm") and box.intersects(surf[n].box):
-			out.append([surf[n].poly, surf[n].box, n, {}])
+			out.append([surf[n].poly, surf[n].box, n, {}, 0.012 if f.lane_slid.has(li) else float(cfg.over)])
 	for F in _flights:
 		if not F.has("li") and F.kind != "way" and box.intersects(surf[F.n].box):
 			out.append([surf[F.n].poly, surf[F.n].box, F.n, F])
@@ -682,7 +707,7 @@ func _over(c: Array, p: Vector2, y: float) -> bool:
 	if c[2] < 0:
 		return true
 	if (c[3] as Dictionary).is_empty():
-		return y < lane_y(c[2]) + float(cfg.over)
+		return y < lane_y(c[2]) + float(c[4])
 	return y < y_of(c[2], p) + 0.03
 
 

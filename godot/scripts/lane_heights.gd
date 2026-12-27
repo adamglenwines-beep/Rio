@@ -36,17 +36,19 @@ static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary:
 		gates.append(g)
 	for g in gates:
 		_come(f, ys_all, A, g)
+	var slid := {}                                             # short lanes that go on down on the paving they come to
 	for li in f.plots.lines.size():                            # where lanes meet, the joining lane takes the height of the lane it joins
 		for at_end in [false, true]:
 			var J := A.lane_under(li, at_end)
 			if not J.is_empty():
-				_side_lane(f, ys_all, tilt, A.inside(li), li, at_end, J[0], J[1])
+				if _side_lane(f, ys_all, tilt, A.inside(li), li, at_end, J[0], J[1]):
+					slid[li] = true
 	for g in gates:                                            # (that may have lifted it off an edge near by again)
-		if not g.how in ["drop", "steps"]:
+		if not g.how in ["drop", "steps"] and not slid.has(g.li):
 			var y: float = g.want if g.how != "foot" else float(g.flight[1])
 			if absf(float(ys_all[g.li][g.i]) - y) > 0.02:
 				_come(f, ys_all, A, g)
-	return {"ys": ys_all, "tilt": tilt, "gates": gates}
+	return {"ys": ys_all, "tilt": tilt, "gates": gates, "slid": slid}
 
 
 ## A lane by itself: the hill's height under it, a paving's where it lies on that.
@@ -219,8 +221,8 @@ static func come_to(ys: PackedFloat32Array, pts: PackedVector2Array, i: int, go:
 	return out
 
 
-## Lane li's end lies on lane lj (near its point k): from lj's edge on it takes lj's height there, aslant as lj lies; further out it goes back to its own.
-static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt32Array, li: int, at_end: bool, lj: int, k: int) -> void:
+## Lane li's end lies on lane lj (near its point k): from lj's edge on it takes lj's height there, aslant as lj lies; further out it goes back to its own. True: it was too short to come down before the paving it leads to, and goes on down on that.
+static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt32Array, li: int, at_end: bool, lj: int, k: int) -> bool:
 	var C: Dictionary = Meets.cfg
 	var L: Dictionary = f.plots.lines[li]
 	var pts: PackedVector2Array = L.pts
@@ -260,15 +262,26 @@ static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt
 	if near >= 0 and near < n and on[near] >= 0 and near != last and absf(want - ys[near]) <= float(C.level) + 0.05 and absf(want - ys[near]) > 0.02 and _run_to(pts, mini(last, near), maxi(last, near)) < absf(want - ys[near]) / float(C.grade):
 		var foot := near - go if near - go != last else near
 		var whole := _run_to(pts, mini(last, foot), maxi(last, foot))
+		var need := absf(want - ys[near]) / (PlotField.STEP_GRADE - 0.005)
+		var other := on[near]
+		var foot0 := foot
+		var goal := ys[near]
+		while whole < need and foot + go >= 0 and foot + go < n and on[foot + go] == other:      # (too short for a slope: it goes on down on the paving, whose floor lies up against it on both sides, so that it does not become two steps there)
+			foot += go
+			whole += pts[foot].distance_to(pts[foot - go])
+		if whole < need and last - go != (n - 1 if at_end else 0) and last != (n - 1 if at_end else 0):   # (and still: it begins that little inside the other lane's edge)
+			last -= go
+			i -= go
+			whole += pts[last].distance_to(pts[last + go])
 		while i != foot + go:
 			s += pts[i].distance_to(pts[i - go])
-			ys[i] = lerpf(want, ys[near], clampf(s / whole, 0.0, 1.0))
+			ys[i] = lerpf(want, goal, clampf(s / whole, 0.0, 1.0))
 			T[i] = lean * maxf(0.0, 1.0 - s / whole)
 			i += go
 		all[li] = ys
 		if absf(lean) > 0.005:
 			tilt[li] = T
-		return
+		return foot != foot0
 	while i >= 0 and i < n:
 		s += pts[i].distance_to(pts[i - go])
 		var x := 1.0 - s / long
@@ -280,6 +293,7 @@ static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt
 	all[li] = ys
 	if absf(lean) > 0.005:
 		tilt[li] = T
+	return false
 
 
 ## How far p lies from a lane near its point k, and the lane's height there: [metres, height].
