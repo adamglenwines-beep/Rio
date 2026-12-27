@@ -950,6 +950,12 @@ func detail(id: String) -> String:
 
 ## Bring every number and word up to date. Cheap; called after each change and twice a second.
 func update() -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_update()
+	FreezeLog.part("the bars and panels", _fz)
+
+
+func _update() -> void:
 	if field == null or tool_bar == null:
 		return
 	visible = not hidden
@@ -1212,6 +1218,12 @@ func build_groups() -> Array:
 
 
 func _process(delta: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_each_picture(delta)
+	FreezeLog.part("the bars and panels", _fz)
+
+
+func _each_picture(delta: float) -> void:
 	if not visible or field == null:
 		return
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
