@@ -386,7 +386,7 @@ func has_site(tid: int) -> bool:
 
 ## W1, N17: everything still being built that wants stone or wood day by day, the first begun first: quays, piers, breakwalls and terraces. (tid = -1: of every town.)
 func site_list(tid := -1) -> Array:
-	var out := services.filter(func(s): return HarbourSite.waits(s) and (tid < 0 or int(s.get("town", 0)) == tid))      # (N11: a boat ramp wants nothing more)
+	var out := services.filter(func(s): return HarbourSite.is_one(s) and (tid < 0 or int(s.get("town", 0)) == tid))
 	if not Terraces.at_work:
 		return out
 	var all := []
@@ -569,30 +569,6 @@ func _site_done(s: Dictionary) -> void:
 			if e[0] == s:
 				said += " " + breakwalls().words(e[1])
 	_sites_said += (" " if _sites_said != "" else "") + said
-
-
-## N11: a boat ramp is placed and paid for: how long the masons take (0 = it stands at once: a ramp of before the new stonework).
-func ramp_secs() -> float:
-	BoatRamp.ready()
-	return float(BoatRamp.cfg.build.days) * float(Coin.cfg.rent.every_seconds) if hill and BoatRamp.on() and StoneRun.on("stone") else 0.0
-
-
-## N11: asked in every picture: a boat ramp whose last stone lies is one from now on, for the boats, the winch and all rules.
-func ramps_done() -> void:
-	var said := ""
-	for s in services:
-		if s.has("site") and HarbourSite.timed_over(s):
-			s.erase("site")
-			var b := Towns.book(int(s.get("town", 0)))
-			said = str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
-	if said == "":
-		return
-	_save_services()
-	_moored_sig = ""
-	refresh(false, _by_parts())
-	note = said
-	if game_ui:
-		game_ui.toast(said)
 
 
 ## J4: every town's name by id, for the route lines.
@@ -1465,7 +1441,7 @@ func _day_told_all() -> void:
 	records_day()                                           # P1: every town writes the day down
 	_fn = FreezeLog.fine("records", _fn)
 	_day_note = note                                        # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
-	_sites_due = services.any(HarbourSite.waits) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
+	_sites_due = services.any(HarbourSite.is_one) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
 	_sites_said = ""
 
 
@@ -1677,6 +1653,9 @@ func live_plan(tid: int) -> Dictionary:
 		if str(tr.good) != "fish" or not at_of.has(str(tr.id)):
 			continue
 		var hid := str(tr.id)
+		var rod: Dictionary = w.get("rods", {}).get(hid, {})     # N1: what its men with rods bring is a landing of its own, below
+		if not rod.is_empty() and not w.boats.has(hid):
+			continue
 		var to: String = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
 		var dv := deliver_key(hid)                               # RC4: the player's choice of drop-off, if it is still there
 		if dv != "" and plan.places.has(dv):
@@ -1686,12 +1665,13 @@ func live_plan(tid: int) -> Dictionary:
 		var own := []
 		for m in w.get("makers", []):
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
-				for f in int(m.get("n", 1)):
+				for f in int(m.get("n", 1)) - int(rod.get("n", 0)):
 					own.append("%s/%d" % [hid, f])
-		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
+		plan.landings.append({"house": hid, "at": land, "n": int(tr.n) - Angling.part(rod, int(tr.n)), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
 			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		plan.landings[-1]["ashore"] = Berthing.ashore(float(plan.landings[-1].hour) + float(plan.landings[-1].row), berth_wait(hid, str(park.get("kind", ""))))   # Y2: that is when the boat arrives; its fish waits until it has berthed
 		first = false
+	angling().plan(w, plan.landings, key_of, at_key, at_of, eff)   # N1
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
 		for h in plots.houses:
@@ -1723,6 +1703,8 @@ func live_plan(tid: int) -> Dictionary:
 	if RealCarry.on:                                          # RC4: a mule goes only where it is given: a leg is carried by the mules locked to it
 		var locks: Dictionary = Towns.book(tid).get("mule_locks", {})
 		for L in plan.landings:                               # the boat leg: a mule locked to the fishing house carries instead of the family
+			if str(L.get("park", "")) == "shore":                 # (N1: one fish needs no mule)
+				continue
 			L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
 		var old_links: Array = plan.links                     # RC4: a store house supplies every fish stall in its reach that its card leaves on,
 		plan.links = []                                        # not only those the daily sum sent fish to (it may be the player's choice of drop-off)
@@ -1752,6 +1734,14 @@ func live_plan(tid: int) -> Dictionary:
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
 	return plan
+
+
+var _angling: Angling
+## N1: the families without a boat, who fish from the shore.
+func angling() -> Angling:
+	if _angling == null:
+		_angling = Angling.new(self)
+	return _angling
 
 
 ## T5: the foods other than fish join the live plan: where each is made (its maker's house) and the hour it is ready,
