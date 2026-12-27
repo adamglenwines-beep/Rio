@@ -1,5 +1,6 @@
-AT='/home/user/wt/fertile'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fertile'
-LIMIT=1200
+AT='/home/user/wt/joina'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/logs/fertile/d1.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/fertile/dock.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/fertile/d1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/joina-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/joina-redraw-out.log'

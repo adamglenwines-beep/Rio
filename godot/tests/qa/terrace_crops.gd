@@ -12,7 +12,6 @@ func check(cond: bool, what: String) -> void:
 
 func run(main) -> void:
 	print("Crops: begins")
-	Fertility.everywhere = true                                # (O13: every crop grows everywhere for this test)
 	await super.run(main)
 
 
@@ -120,9 +119,7 @@ func _do_growers() -> void:
 		f.picked = T.near[i].m
 		f.choose_function(uses[i])
 		f.finish_steps()
-	var press_why: String = f.presses().make(T.near[3])          # O2: the press is a house
-	check(press_why == "", "a house becomes the olive press: %s" % press_why)
-	for k in ["lemon_stall", "osteria", "oil_stall"]:
+	for k in ["lemon_stall", "osteria", "olive_press", "oil_stall"]:
 		check(_put(k) or k == "oil_stall", "a place for the %s" % k)
 	f.refresh()
 	f.finish_steps()
@@ -232,8 +229,7 @@ func _do_town() -> void:
 		f.choose_function(["lemon_grower", "winemaker", "olive_grower"][i])
 		f.finish_steps()
 	f.close_picker()
-	f.presses().make(T.near[3])                                # O2
-	for k in ["lemon_stall", "osteria", "oil_stall"]:
+	for k in ["lemon_stall", "osteria", "olive_press", "oil_stall"]:
 		_put(k)
 	f.refresh()
 	f.finish_steps()

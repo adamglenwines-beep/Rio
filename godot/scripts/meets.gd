@@ -742,8 +742,106 @@ func covers(li: int) -> Array:
 		two.reverse()
 		one.append_array(two)
 		if one.size() > 3:
-			out.append([one, Quay.box_of(one), -1, {}])
+			out.append([one, Quay.box_of(one), -1, {}, 0.0, int(J[0]), li])
+	out.append_array(steps_under(li))
 	_covers[li] = out
+	return out
+
+
+## O1 (28 Dec 2026, KA3 try 2): where three lanes meet, the one that ends there knew only the nearest of the others. Another one's steps going down from the same spot lay
+## under its floor: a thin sheet of paving over the top of the flight. Here: the steps of every other lane that lie under this one's end, piece by piece, as covers() has them:
+## [outline, its box, that lane's surface, {"steps": its number, "seg": the piece, "y": how high the step lies}].
+var _under := {}
+func steps_under(li: int) -> Array:
+	if _under.has(li):
+		return _under[li]
+	var out := []
+	_under[li] = out
+	var pts: PackedVector2Array = lines[li].pts
+	if lines[li].closed or pts.size() < 3 or li >= _ys().size():
+		return out
+	_find()
+	var hw := f.plots.half_w
+	var seen := {}
+	for F in _flights:
+		if not F.has("li") or int(F.li) == li:
+			continue
+		var M: PackedVector2Array = lines[F.li].pts
+		var nn: PackedVector2Array = lines[F.li].nrm
+		for e: Vector2 in [pts[0], pts[-1]]:
+			if Geometry2D.get_closest_point_to_segment(e, F.top, (F.top as Vector2) + (F.way as Vector2) * float(F.long)).distance_to(e) > hw * 2.0 + 0.5 or not _passes(F.li, e):
+				continue
+			for i in range(int(F.from), int(F.to)):
+				if seen.has([F.li, i]) or ((M[i] + M[i + 1]) * 0.5).distance_to(e) > hw * 2.0 + 0.5:
+					continue
+				seen[[F.li, i]] = true
+				var w := [0.0, 0.0]                                 # (their stones end ragged, a little short of the lane's edge: this one's floor comes up to them; where it ends there itself no strip of it is left)
+				for q in 2:
+					var by: Vector2 = (M[i] + M[i + 1]) * 0.5 + (nn[i] + nn[i + 1]) * 0.5 * (hw + 0.3) * (1.0 if q == 0 else -1.0)
+					w[q] = hw - 0.15 if _own(number(li), by) and not _past_end(li, pts, by) else hw + 0.35
+				var one := PackedVector2Array([M[i] + nn[i] * w[0], M[i + 1] + nn[i + 1] * w[0], M[i + 1] - nn[i + 1] * w[1], M[i] - nn[i] * w[1]])
+				out.append([one, Quay.box_of(one), number(F.li), {"steps": int(F.li), "seg": i, "y": (float(_ys()[F.li][i]) + float(_ys()[F.li][i + 1])) * 0.5}])
+	return out
+
+
+## Does lane li come by at p, the end of another one?
+func _passes(li: int, p: Vector2) -> bool:
+	var q: PackedVector2Array = lines[li].pts
+	for x in q:
+		if x.distance_squared_to(p) < 2.56:
+			return true
+	return false
+
+
+## Is lane li steps at p?
+func _stepped_at(li: int, p: Vector2) -> bool:
+	var pts: PackedVector2Array = lines[li].pts
+	var i := _piece(pts, p)
+	return not bool(lines[li].get("cart", false)) and absf(_ys()[li][i + 1] - _ys()[li][i]) > PlotField.STEP_GRADE * pts[i].distance_to(pts[i + 1]) and not f.ramps().is_ramp(li, i)
+
+
+## O1: the sides on which a lane's floor ends beside such steps: [[the line along the steps' side, how high this floor lies there, how high the steps, which way (+1, -1) the steps lie: as
+## StoneWall.wall wants its face], ...]. That is where this lane needs a wall of its own.
+func over_steps(li: int) -> Array:
+	var out := []
+	var by := {}
+	for c: Array in steps_under(li):
+		by.get_or_add(int(c[3].steps), []).append(int(c[3].seg))
+	var hw := f.plots.half_w
+	for lj: int in by:
+		var M: Dictionary = lines[lj]
+		var segs: Array = by[lj]
+		segs.sort()
+		for sd: float in [1.0, -1.0]:
+			var run := [PackedVector2Array(), PackedFloat32Array(), PackedFloat32Array()]
+			var was := -2
+			for i: int in segs + [-9]:
+				for k in (4 if i >= 0 else 1):
+					var ok := i >= 0 and (i == was or i == was + 1)
+					var p := Vector2.ZERO
+					var y := 0.0
+					var low := 0.0
+					if i >= 0:
+						var u := (k + 0.5) / 4.0
+						var n: Vector2 = ((M.nrm[i] as Vector2).lerp(M.nrm[i + 1], u)).normalized() * sd
+						p = (M.pts[i] as Vector2).lerp(M.pts[i + 1], u) + n * hw
+						y = y_of(number(li), p)
+						low = (float(_ys()[lj][i]) + float(_ys()[lj][i + 1])) * 0.5
+						ok = ok or run[0].is_empty()
+						ok = ok and _own(number(li), p + n * 0.12) and not _past_end(li, lines[li].pts, p + n * 0.12) and y - low > float(cfg.over_least) and y - low < 3.0 and not hidden(li, p + n * 0.12, y)
+					if ok:
+						run[0].append(p)
+						run[1].append(y)
+						run[2].append(low)
+						was = i
+					elif not run[0].is_empty():
+						if (run[0] as PackedVector2Array).size() > 2:
+							var a: Vector2 = run[0][0]
+							var b: Vector2 = run[0][-1]
+							var out_: Vector2 = -(M.nrm[mini(was, M.nrm.size() - 1)] as Vector2) * sd
+							out.append(run + [1.0 if Vector2(b.y - a.y, a.x - b.x).dot(out_) > 0.0 else -1.0])
+						run = [PackedVector2Array(), PackedFloat32Array(), PackedFloat32Array()]
+						was = -2
 	return out
 
 
@@ -762,8 +860,11 @@ func hides(c: Array, p: Vector2, y: float) -> bool:
 
 
 func _over(c: Array, p: Vector2, y: float) -> bool:
-	if c[2] < 0:
-		return true
+	if c[2] < 0:                                               # (O1: but not a lane's steps where the other one's floor makes room for them)
+		return c.size() < 7 or not steps_under(c[5]).any(func(e: Array) -> bool:
+			return int(e[3].steps) == int(c[6]) and (e[1] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, e[0]) and not _stepped_at(c[5], p) and _over(e, p, y_of(number(c[5]), p)))
+	if (c[3] as Dictionary).has("steps"):
+		return y > float(c[3].y) + 0.02 and y < float(c[3].y) + 3.0
 	if (c[3] as Dictionary).is_empty():
 		return y < lane_y(c[2]) + float(c[4])
 	return y < y_of(c[2], p) + 0.03
@@ -816,6 +917,30 @@ func _bend(li: int, i: int, J: Array) -> Dictionary:
 	var a := side.dot(L.nrm[i]) > 0.0
 	var y: float = _ys()[li][i]
 	return {"bend": true, "a": c + side if a else c, "b": c if a else c + side, "pa": x if a else c, "pb": c if a else x, "y": y, "y1": y, "way": -out}
+
+
+## O1: two lanes that meet end to end nearly in line have no corner piece (above), but their ends stand a few degrees apart: a crack in the paving, a hand wide at the edge.
+## The three corners that close it (the first of the two lanes draws it), or nothing.
+func crack(li: int, at_end: bool) -> PackedVector2Array:
+	var J := lane_under(li, at_end)
+	if J.is_empty() or int(J[0]) < li or not _end_to_end(li, J):
+		return PackedVector2Array()
+	var L: Dictionary = lines[li]
+	var M: Dictionary = lines[J[0]]
+	var i: int = L.pts.size() - 1 if at_end else 0
+	var c: Vector2 = L.pts[i]
+	var j: int = 0 if (M.pts[0] as Vector2).distance_to(c) < (M.pts[-1] as Vector2).distance_to(c) else M.pts.size() - 1
+	var out: Vector2 = (c - (L.pts[1 if i == 0 else i - 1] as Vector2)).normalized()
+	var out2: Vector2 = ((M.pts[j] as Vector2) - (M.pts[1 if j == 0 else j - 1] as Vector2)).normalized()
+	if out.dot(out2) > -0.9 or absf(_ys()[li][i] - _ys()[J[0]][j]) > 0.03:
+		return PackedVector2Array()
+	var hw := f.plots.half_w
+	for sg: float in [1.0, -1.0]:
+		var a: Vector2 = c + (L.nrm[i] as Vector2) * hw * sg
+		var b: Vector2 = (M.pts[j] as Vector2) + (M.nrm[j] as Vector2) * hw * (sg if (M.nrm[j] as Vector2).dot(L.nrm[i]) > 0.0 else -sg)
+		if (b - a).dot(out) > 0.01:
+			return PackedVector2Array([c - out * 0.05, a - out * 0.05, b - out2 * 0.05])
+	return PackedVector2Array()
 
 
 func _joined_end(li: int, at_end: bool) -> bool:

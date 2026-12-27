@@ -141,6 +141,7 @@ func _init() -> void:
 	_beside()
 	_side_lane()
 	_short()
+	_over_steps()
 	_floor()
 	print("%d checks, %d failed" % [checks, fails])
 	f.free()
@@ -246,3 +247,20 @@ func _floor() -> void:
 	f._floors()
 	ok(absf(h.floor_y - y) < 0.0001, "one from before stands by the old sum")
 	Play.reset()
+
+
+## O1: two lanes end on each other where a third one comes by and goes down in steps: their floor leaves its steps open, wherever it would lie over them.
+func _over_steps() -> void:
+	town([[Vector2(-20, 0), Vector2(-8, 0), Vector2(0, 0)], [Vector2(20, 0), Vector2(8, 0), Vector2(0, 0)], [Vector2(-1.2, -10), Vector2(-0.2, -5), Vector2(0, 0), Vector2(0.4, 5), Vector2(1, 12)]], [])
+	ok((f.meets().steps_under(0) + f.meets().steps_under(1)).is_empty(), "all level: nothing is left open")
+	var z: PackedVector2Array = f.plots.lines[2].pts
+	for i in z.size():                                         # (the ground here is flat: the third one's steps are made by hand)
+		f.lane_ys[2][i] = 0.0 if z[i].y < 0.3 else -0.5 * (z[i].y - 0.3)
+	var M: Meets = f.meets()
+	var under := M.steps_under(0) + M.steps_under(1)
+	ok(under.size() > 0, "both that end there know the steps under them (%d)" % under.size())
+	ok(under.all(func(c): return int(c[3].steps) == 2 and float(c[3].y) < 0.05), "and they are the third one's, going down")
+	ok(M.steps_under(2).is_empty(), "the one that passes has none under it")
+	town([[Vector2(-20, 0), Vector2(-8, 0), Vector2(0, 0)], [Vector2(20, 1), Vector2(8, 0.4), Vector2(0, 0)]], [])      # nearly in line: the crack between their two ends is closed, by one of them
+	M = f.meets()
+	ok(M.tail(0, true).is_empty() and M.crack(0, true).size() == 3 and M.crack(1, true).is_empty(), "two lanes nearly in line: one of them closes the crack")
