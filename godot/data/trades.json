@@ -157,21 +157,6 @@
    "carry_reach": 260.0,
    "own": "its own workshop"
   },
-  "salt_worker": {
-   "about": "O14 (28 Dec 2026): works the salt pans (data/salt_pans.json): two families for each. yield = salt a family makes on a summer's day; the other seasons make a share of it (salt_pans.json seasons), the winter none. pans = it needs a place at one of its own town's salt pans; planted = the house keeps the trade when they are gone, and says so.",
-   "name": "salt worker family",
-   "job": "Salt worker",
-   "makes": "salt",
-   "yield": 10,
-   "pans": true,
-   "near": "salt",
-   "near_name": "the salt pans",
-   "near_within": 70.0,
-   "planted": true,
-   "none": "there are no salt pans yet: build them by the sea with the Terraces tool, on Palmaria or Giannutri",
-   "far": "the nearest salt pans are %d m away; they must be within 70 m of the house",
-   "idle": "no salt pans within 70 m of the house"
-  },
   "clay_digger": {
    "name": "clay digger family",
    "job": "Clay digger",
@@ -730,10 +715,6 @@
     ]
    ]
   },
-  "salt_worker": {
-   "about": "O14: mint, between the shellfish's sea green and the woodcutter's leaf green, where no other trade is (Claude's pick).",
-   "shades": [[0.42, 0.84, 0.64], [0.36, 0.78, 0.58], [0.48, 0.88, 0.70], [0.38, 0.80, 0.66], [0.44, 0.82, 0.58]]
-  },
   "clay_digger": {
    "shades": [
     [
@@ -924,7 +905,6 @@
    "along": 1.1,
    "out": 0.55
   },
-  "salt_worker": {"prop": "salt_tub", "variant": "Fill2", "along": 1.1, "out": 0.55},
   "clay_digger": {
    "prop": "clay_heap",
    "along": 1.3,
