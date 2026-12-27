@@ -236,7 +236,13 @@ func _beside_lanes(m, f, out: String) -> void:
 				var F := Stands.frame(gs)
 				QA.look(m, Vector3(gs.at.x + F[2].x * 1.5, PlotField.height(gs.at.x, gs.at.y) + 0.6, gs.at.y + F[2].y * 1.5), rad_to_deg(atan2(F[2].x, F[2].y)) + 35.0, -28.0, 21.0)
 			if out != "" and kind in ["chapel", "small_mule_stable", "cart_shed", "store_house"]:
+				m.get_viewport().disable_3d = false
 				eye.call()
+				await m.get_tree().process_frame
+				await m.play("play_test")._in_build(kind)
+				var g3 := Vector3(best[0].x, PlotField.height(best[0].x, best[0].y), best[0].y)
+				await m.play("play_test")._in_move(m.cam.unproject_position(g3))
+				f.preview_mi.visible = true                          # (QA.prep hides it)
 				await QA.snap(m, "%s/%s-%s-0ghost.jpg" % [out, kind, "above" if side > 0 else "below"], 5)
 				m.get_viewport().disable_3d = true
 			var spot: Vector2 = f.place_spot(kind, best[0])
@@ -273,6 +279,7 @@ func _beside_lanes(m, f, out: String) -> void:
 			print("QA %s %s a lane %s: falls %.2f, margins %s, way in: %s %s steps" % [kind, "above" if side > 0 else "below", why, _fall(f, kind, s.at)[0], s.get("stand", {}).get("m"), W.get("kind", "none"), W.get("n", "-")])
 			_looks(f, s)
 			if out != "":
+				m.get_viewport().disable_3d = false
 				eye.call()
 				await QA.snap(m, "%s/%s-%s-1.jpg" % [out, kind, "above" if side > 0 else "below"], 5)
 				m.get_viewport().disable_3d = true

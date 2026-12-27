@@ -118,6 +118,16 @@ static func apply(x: float, z: float, ground: float) -> float:
 	return ground
 
 
+## N26: the buildings' terraces beside a lane, for what is remembered of it.
+static func stands_by(pts: PackedVector2Array) -> Array:
+	return stands.filter(func(q: Dictionary) -> bool:
+		var far := float(q.r) + 6.0
+		for p in pts:
+			if p.distance_squared_to(q.at) < far * far:
+				return true
+		return false).map(func(q: Dictionary) -> Array: return [q.at, q.y, q.poly])
+
+
 ## N26: is this spot on levelled ground (a piazza, a quay, a building's terrace)?
 static func on_pad(p: Vector2) -> bool:
 	return absf(apply(p.x, p.y, 100000.0) - 100000.0) > 0.001

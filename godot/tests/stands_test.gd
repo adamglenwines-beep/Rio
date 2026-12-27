@@ -76,6 +76,12 @@ func _all() -> void:
 		return "house" if absf(u.dot(F[1])) > F[0].x + 0.3 or absf(u.dot(F[2])) > F[0].y + 0.3 else ""
 	s["stand"] = Stands.plan(s, _slope(F[2], 0.15), tight)
 	ok(Stands.has(s) and Array(s.stand.poly).all(func(p: Vector2) -> bool: return tight.call(p) == ""), "between houses it is only the building's own floor")
+	# a lane right before the door on a slope: still a way in, by steps in the little room there is, and the floor no lower than that asks for
+	for room: float in [0.7, 1.0, 1.5, 2.2]:
+		for per: float in [0.12, 0.2]:
+			var lane := func(p: Vector2) -> String: return "lane" if (p - AT).dot(F[2]) > F[0].y + room or absf((p - AT).dot(F[1])) > F[0].x + 0.35 else ""
+			var T := Stands.plan(s, _slope(F[2], per), lane)
+			ok(not (T.way as Dictionary).is_empty() and float(T.y) <= 20.001 and float(T.y) >= 20.0 - (F[0].y + 0.4) * per - 0.02, "a lane %.1f m before the door, ground falls %.2f: floor %.2f, way in %s" % [room, per, T.y, T.way.get("kind", "none")])
 	ok(not Stands.knows({"kind": "well", "at": AT}) and not Stands.knows({"kind": "chapel", "at": AT, "over_water": true}), "no terrace for a well, or for one over the water")
 	var far := PackedVector2Array([AT + Vector2(40, 0), AT + Vector2(60, 0)])
 	ok(Stands.walked(far, {AT: s}).is_empty(), "somebody who goes elsewhere is left alone")

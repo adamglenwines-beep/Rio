@@ -70,24 +70,36 @@ static func plan(s: Dictionary, land: Callable, stop: Callable) -> Dictionary:
 			hi = maxf(hi, g)
 	if hi - lo <= float(cfg.from):
 		return {}
-	var T := _at_level(s, F, snappedf((lo + hi) * 0.5, 0.01), land, stop)
-	if (T.way as Dictionary).is_empty():                        # nobody could get in at that height: the floor lies level with the ground before the door
-		var g: float = land.call(at + F[2] * (h.y + float(cfg.least) + 0.2))
-		var T2 := _at_level(s, F, snappedf(clampf(g, lo, hi), 0.01), land, stop)
-		if not (T2.way as Dictionary).is_empty():
-			T = T2
-	return T
+	var known := {}                                             # (each spot is asked about once, whatever height is tried)
+	var look := func(p: Vector2) -> Array:
+		var k := Vector2i((p * 20.0).round())
+		if not known.has(k):
+			known[k] = [float(land.call(p)), str(stop.call(p)) == ""]
+		return known[k]
+	var mid := (lo + hi) * 0.5
+	var first := {}
+	# Where nobody could get in at that height (a lane right before the door, a house beside it) the terrace becomes narrower to leave room for steps; if that does not help either,
+	# the floor lies lower and lower (or higher), down to the ground before the door.
+	var door: float = clampf(land.call(at + F[2] * (h.y + float(cfg.least) + 0.2)), lo, hi)
+	for k: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		for narrow: bool in [false, true]:
+			var T := _at_level(s, F, snappedf(lerpf(mid, door, k), 0.01), land, look, narrow)
+			if first.is_empty():
+				first = T
+			if not (T.way as Dictionary).is_empty():
+				return T
+	return first
 
 
-static func _at_level(s: Dictionary, F: Array, y: float, land: Callable, stop: Callable) -> Dictionary:
+static func _at_level(s: Dictionary, F: Array, y: float, land: Callable, look: Callable, narrow: bool) -> Dictionary:
 	var K: Dictionary = cfg.kinds[str(s.kind)]
 	var at: Vector2 = s.at
 	var least := float(cfg.least)
 	var m := [least, least, least, least]
-	var want := [_front(s, F, at, y, land), float(cfg.back), float(cfg.side), float(cfg.side)]
+	var want := [least if narrow else _front(s, F, at, y, land), float(cfg.back), float(cfg.side), float(cfg.side)]
 	var free := func(p: Vector2) -> bool:
-		var g: float = land.call(p)
-		return absf(g - y) < float(cfg.wall_most) and g > float(cfg.above_sea) and str(stop.call(p)) == ""
+		var q: Array = look.call(p)
+		return absf(q[0] - y) < float(cfg.wall_most) and q[0] > float(cfg.above_sea) and q[1]
 	_grow(at, F, m, want, free)
 	var way := {}
 	var level_first := bool(K.get("level_first", false))
@@ -210,16 +222,16 @@ static func _level(at: Vector2, F: Array, m: Array, y: float, land: Callable, fr
 		var want := m.duplicate()
 		want[k] = maxf(float(cfg.aisle), float(m[k]))
 		_grow(at, F, mine, want, free)
-		if float(mine[k]) < 0.5 or float(mine[0]) < 0.45:
+		if float(mine[k]) < 0.42 or float(mine[0]) < 0.4:
 			continue
 		var out: Vector2 = F[1] * sd
 		var x: float = h.x + mine[k]
 		var z: float = h.y + mine[0] - gate * 0.5 - 0.15
 		while z >= -h.y - float(mine[1]) + gate * 0.5 + 0.1:
 			var e: Vector2 = at + out * x + F[2] * z
-			var off := 0.0
-			for q: float in [-0.35, 0.0, 0.35]:
-				off = maxf(off, absf(float(land.call(e + out * 0.2 + F[2] * q * gate)) - y))
+			var off := absf(float(land.call(e + out * 0.2)) - y)
+			for q: float in [-0.35, 0.35]:                       # (on a steep hill one end of the opening lies a little higher and the other lower)
+				off = maxf(off, absf(float(land.call(e + out * 0.2 + F[2] * q * gate)) - y) - float(cfg.tilt))
 			var on: bool = off <= float(cfg.level) and free.call(e + out * 0.5) and free.call(e + out * 1.1)
 			if on:
 				var far: float = h.y - z

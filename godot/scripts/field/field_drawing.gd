@@ -1496,7 +1496,7 @@ func _cut_lanes(me: int) -> bool:               # (O4: false = given up half-way
 		var pts: PackedVector2Array = L.pts
 		var ys: PackedFloat32Array = lane_ys[li]
 		var tilt: PackedFloat32Array = lane_tilt.get(li, PackedFloat32Array())
-		var key := hash([pts, ys, tilt, L.nrm, mr, walls_near, Levelling.pads])
+		var key := hash([pts, ys, tilt, L.nrm, mr, walls_near, Levelling.pads, Levelling.stands_by(pts)])
 		if _lane_cells.has(key):
 			kept[key] = _lane_cells[key]
 		else:
@@ -1959,8 +1959,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var hf: Array = S.half
 		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
 			hf = [hf[1], hf[0]]
-		if not is_nan(yaw):
-			root.rotation.y = yaw
+		root.rotation.y = int(s.get("turn", 0)) * PI * 0.5 if is_nan(yaw) else yaw   # (N26: away from a lane one turned by hand stood unturned on its turned footing)
 		var deep := 0.5 if Stands.has(s) else maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
 		mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                            # X4: down to the sea bed
@@ -5408,7 +5407,12 @@ func _f2_check() -> void:
 		return
 	_f2_checking = true
 	if terrace_view != null:
+		var walls := walls_near
 		terrace_view.all_now()                                # K7: a wall pulled down draws the town again before its own ground, plants and trees have followed, some pictures later
+		if walls_near != walls:                               # N26: (and the earth that closes the cuts beside it, which on_new_ground() has put last in the row)
+			var all := pace.whole(0)
+			_cut_out()
+			pace.whole(all)
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	var till := pace.whole(0)                                 # (V3: all of it now, not in pieces)
 	_uphill()

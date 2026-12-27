@@ -3073,7 +3073,7 @@ func on_new_ground(r: Rect2) -> void:
 		_cart_shade_show()
 	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
 	var by := r.grow(2.0)
-	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
+	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at)) or Levelling.stands.any(func(q): return by.grow(float(q.r) + 2.0).has_point(q.at))   # (N26: its terrace)
 	var near: bool = placed or plots.houses.any(func(h): return by.grow(6.0).has_point(h.m))
 	var way := false
 	for L in plots.lines:
