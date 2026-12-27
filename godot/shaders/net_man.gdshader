@@ -1,23 +1,26 @@
 shader_type spatial;
 render_mode cull_disabled;
-// O3 (28 Dec 2026): the man of a gozzo at his oars and with his net, bent by bones (bones.gdshaderinc). As bones_man.gdshader (the rope), but nothing turns him.
-// UV2.x: which part of him (1 shirt, 2 trousers, 3 cap, 4 skin, 0 its own colour).
+// H2: the man while he throws the net. The same body, clothes and pictures as crew.gdshader; his shape comes from the moments (moments.gdshaderinc).
+// UV2: which part of him (1 shirt, 2 trousers, 3 cap, 4 skin, 0 its own colour), and the point's number.
 
-#include "res://shaders/bones.gdshaderinc"
+#include "res://shaders/moments.gdshaderinc"
 #include "res://shaders/clothes.gdshaderinc"
 #include "res://shaders/fades.gdshaderinc"
 instance uniform float seen : instance_index(10) = 1.0;                       // Y8: how much of him is there
 
+uniform sampler2D turns : filter_nearest, repeat_disable;                    // which way every point faces at every moment
 uniform sampler2D colour : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
 instance uniform vec3 pick : instance_index(3) = vec3(0.0);
 
+vec3 turned(float row, int p) {
+	return texelFetch(turns, texel(row, p), 0).xyz * 2.0 - 1.0;
+}
+
 void vertex() {
-	vec3 v = VERTEX;
-	vec3 n = NORMAL;
-	bend(v, n, CUSTOM0, CUSTOM1, int(floor(UV2.y + 0.5)));
-	VERTEX = v;
-	NORMAL = normalize(n);
+	int p = int(UV2.y + 0.5);
+	VERTEX = place(p).xyz;
+	NORMAL = normalize(turned(rows.x, p) * part.x + turned(rows.y, p) * part.y + turned(rows.z, p) * part.z + turned(rows.w, p) * part.w);
 }
 
 void fragment() {

@@ -1,8 +1,0 @@
-# Helpers at work (for the job log)
-| Job | Started (UTC, 27 Dec) | Model | Effort |
-|---|---|---|---|
-| N1 | 15:50 | Opus 5.6 | medium |
-| O1, piece A (lane over the steps, slits) | 17:32 | Opus 5.6 | high |
-| O1, piece B (quay flights, piazza wall) | 17:32 | Opus 5.6 | high |
-| N25 | 17:32 | Sonnet 5.6 | medium |
-| O8, O9 | 17:58 | Opus 5.6 | medium |

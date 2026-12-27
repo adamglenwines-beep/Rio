@@ -108,11 +108,9 @@ func _solid(isle: int, M: Dictionary) -> Dictionary:
 
 ## Cut the hill away beside the lanes and over every flight of steps, in `map` (PlotField.cut).
 ## faces (scripts/cut_face.gd) = who closes the cuts: it is told where they are and how high the bank or the steps lie there.
-## O4 (28 Dec 2026): a little in each picture (scripts/pace.gd, job "cut", begun as number me). Nothing is seen of it, and nobody else goes by it, until put().
-## Gives back false when it was given up half-way.
-func cut(map: PackedByteArray, faces, me: int) -> bool:
+func cut(map: PackedByteArray, faces = null) -> PackedByteArray:
 	made = 0
-	var grid := {}
+	_grid = {}
 	var mr := PlotField.maps_rect()
 	_wide = int(mr.size.x / PlotField.CUT_CELL)
 	var kept := {}
@@ -122,54 +120,31 @@ func cut(map: PackedByteArray, faces, me: int) -> bool:
 		for li: int in f.marks.by[isle].lanes:
 			if li >= f.lane_ys.size() or li >= f.plots.lines.size() or (f.plots.lines[li].pts as PackedVector2Array).size() < 2:
 				continue
-			if f.pace.over() and await f.pace.gone("cut", me):
-				return false
 			if not by_isle.has(isle):
 				by_isle[isle] = _solid(isle, f.marks.by[isle])
 			var key := hash([_key(li, by_isle[isle]), rec_of.edge_key(rec_of.number(li))])
-			var r: Dictionary = recs.get(key, _ahead.get(key, {}))
+			var r: Dictionary = recs.get(key, {})
 			if r.is_empty():
 				made += 1
-				r = await _lane(li, by_isle[isle], rec_of, me)
-				if r.is_empty():
-					return false
-				_ahead[key] = r
+				r = _lane(li, by_isle[isle], rec_of)
 			kept[key] = r
 			var cells: PackedInt32Array = r.cells
 			var ys: PackedFloat32Array = r.ys
 			for k in cells.size():
-				grid[cells[k]] = ys[k]
+				_grid[cells[k]] = ys[k]
 			for c: int in r.gone:
 				map[c] = 255
 			if faces != null and not faces.has(key):
 				var at_ := PackedFloat32Array()
 				for c: int in r.gone:
-					at_.append(grid[c])
+					at_.append(_grid[c])
 				faces.say(key, r.gone, at_, _wide)
-	_next = [kept, grid]
-	_over_flights(map, rec_of, faces)
-	return true
-
-
-var _ahead := {}                           # O4: banks worked out in a cut that is not in place yet (or was given up: the next one finds them here)
-var _next := []                            # O4: what recs and _grid will be
-
-
-## O4: the cut is in place: its banks with it, and the earth of those that are no more goes.
-func put() -> void:
 	for k in recs:
-		if not _next[0].has(k) and recs[k].node != null:
+		if not kept.has(k) and recs[k].node != null:
 			recs[k].node.queue_free()
-	recs = _next[0]
-	_grid = _next[1]
-	_next = []
-	for k in _ahead:
-		if not recs.has(k) and _ahead[k].node != null:
-			_ahead[k].node.free()
-	_ahead = {}
-	for k in recs:
-		if (recs[k].node as Node3D).get_parent() == null:
-			root.add_child(recs[k].node)
+	recs = kept
+	_over_flights(map, rec_of, faces)
+	return map
 
 
 ## What a lane's bank is worked out from, as one number.
@@ -221,8 +196,7 @@ func _shut(p: Vector2, solid: Dictionary, M) -> bool:
 
 ## One lane's: {"cells", "ys": the squares under its banks and how high they lie, "gone": where the hill is not drawn, "runs": each a list of rows, "seam": spots along
 ## the edges with open earth, "node"}. A row = {"e" (the edge), "n" (out), "y" (the earth at the edge), "w" (how wide), "top" (the hill there), "s" (metres along), "st" (beside steps)}.
-## (O4: {} = given up half-way.)
-func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
+func _lane(li: int, solid: Dictionary, M) -> Dictionary:
 	var B: Dictionary = cfg.bank
 	var L: Dictionary = f.plots.lines[li]
 	var pts: PackedVector2Array = L.pts
@@ -247,8 +221,6 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 			var cuts := maxi(1, roundi(long / float(B.every)))
 			var st := stepped[i] == 1
 			var sub := maxi(1, ceili(absf(ys[i + 1] - ys[i]) / rise))
-			if f.pace.over() and await f.pace.gone("cut", me):
-				return {}
 			for c in cuts + (1 if i == pts.size() - 2 else 0):
 				var u := float(c) / cuts
 				var n := nrm[i].lerp(nrm[i + 1], u).normalized() * side
@@ -417,19 +389,17 @@ func _over_flights(map: PackedByteArray, M, faces = null) -> void:
 
 # ---------------------------------------------------------------- what is drawn
 
-## Make the banks that are not there yet (put() hangs them in the scene). mat = the ground's own material. False: given up half-way.
-func make(mat: Material, pace, me: int) -> bool:
-	for k in _next[0]:
-		var r: Dictionary = _next[0][k]
+## Put the banks in the scene that are not there yet. mat = the ground's own material.
+func draw(mat: Material) -> void:
+	for k in recs:
+		var r: Dictionary = recs[k]
 		if r.node == null:
-			if pace.over() and await pace.gone("cut", me):
-				return false
 			r.node = Node3D.new()
 			r.node.name = "Bank"
+			root.add_child(r.node)
 			if not r.runs.is_empty():
 				_earth(r, mat)
 				_strew(r)
-	return true
 
 
 func _earth(r: Dictionary, mat: Material) -> void:

@@ -269,48 +269,17 @@ static func sells(kind: String) -> bool:
 ## building materials, then everything, each class leaving alone what the earlier ones were measured to need.
 static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var out := _work(town, hh, {})
-	if not _by_phases(town, out):
-		return out
-	var food: Dictionary = _work(town, hh, {"phase": 1, "keep": {}, "site_keep": 0.0}).carry
-	var keep := {1: food.get("did", {}).get(1, {})}
-	var mat: Dictionary = _work(town, hh, {"phase": 2, "keep": keep, "site_keep": 0.0}).carry
-	keep[2] = mat.get("did", {}).get(2, {})
-	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": float(town.get("carry", {}).get("site_want", 0.0))})
-
-
-## Is there more to carry than hands to carry it, so that it goes by what comes first?
-static func _by_phases(town: Dictionary, out: Dictionary) -> bool:
 	Carrying.ready()
 	if not Carrying.ordered() or not out.has("carry"):
-		return false
-	return not (int(out.carry.get("waiting", 0)) <= 0 and Carrying.left_for_sites(out.carry) >= float(town.get("carry", {}).get("site_want", 0.0)))
-
-
-## O4 (28 Dec 2026): work() a little in each picture: it stops between its up to four rounds when its time in this picture is over (scripts/pace.gd).
-## The same answer; {} = given up.
-static func work_apart(town: Dictionary, hh: Households, pace, me: int) -> Dictionary:
-	var out := _work(town, hh, {})
-	if not _by_phases(town, out):
 		return out
-	if pace.over() and await pace.gone("trades", me):
-		return {}
+	var site_keep := float(town.get("carry", {}).get("site_want", 0.0))
+	if int(out.carry.get("waiting", 0)) <= 0 and Carrying.left_for_sites(out.carry) >= site_keep:
+		return out
 	var food: Dictionary = _work(town, hh, {"phase": 1, "keep": {}, "site_keep": 0.0}).carry
 	var keep := {1: food.get("did", {}).get(1, {})}
-	if pace.over() and await pace.gone("trades", me):
-		return {}
 	var mat: Dictionary = _work(town, hh, {"phase": 2, "keep": keep, "site_keep": 0.0}).carry
 	keep[2] = mat.get("did", {}).get(2, {})
-	if pace.over() and await pace.gone("trades", me):
-		return {}
-	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": float(town.get("carry", {}).get("site_want", 0.0))})
-
-
-## O2: the family of an olive press house works the press.
-static func _press_jobs(houses: Array, jobs: Dictionary) -> void:
-	PressYard.ready()
-	for h in houses:
-		if str(h.get("function", "home")) == PressYard.USE and int(h.get("home_floors", 1)) > 0:
-			jobs[h.id] = str(PressYard.cfg.words.job)
+	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": site_keep})
 
 
 static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictionary:
@@ -438,7 +407,6 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[k].staffed = true
 			busy[best] = true
 			out.jobs[best] = str(cfg.stalls[stalls[k].kind].job)
-	_press_jobs(houses, out.jobs)                            # O2
 	# C1: the town's carrying for the day. town.carry = {"mules": n, "queue": {"house id/good": units
 	# waiting at the maker's}}; without it carrying is free. Porters = families with no function
 	# that are not selling.
@@ -576,10 +544,13 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			fishers = can_sail
 			if fishers == 0:
 				continue
-		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a press in its town (O2: a house whose family presses); each press serves press.each families
+		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a building in its town (the olive press); each building serves press.each families
 			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
 			if not press_room.has(pk):
-				var np := PressYard.count(houses, str(T.press.kind), int(h.get("town", -1)))   # O2: the press is a house
+				var np := 0
+				for sv in services:
+					if str(sv.kind) == str(T.press.kind) and int(sv.get("town", -1)) == int(h.get("town", -1)) and not sv.has("site"):
+						np += 1
 				press_room[pk] = np * int(T.press.each)
 				press_have[pk] = np
 			var can_press := mini(fishers, int(press_room[pk]))

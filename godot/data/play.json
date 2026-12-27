@@ -560,6 +560,13 @@
     -52
    ]
   ],
+  "buildings": [
+   [
+    "olive_press",
+    66,
+    -66
+   ]
+  ],
   "town2": {
    "about": "T2 (--town2): after the usual script, a well on the Cala del Ceppo spring, a day with no lane, then this lane from the end of the first one, days until the town is founded, the brush along the lane's last `brush_last` metres, and `arrive` more families.",
    "well": [
