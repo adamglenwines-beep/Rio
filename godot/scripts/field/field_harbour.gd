@@ -3187,7 +3187,9 @@ func _sail_trade_ships() -> void:
 			var p := _on_bend(B, cw, u, false, ci.at, ci.heading)
 			if B.is_empty():                                       # (no room for a bend: it swings round over its last metres, not in the moment it is there)
 				var straight := atan2((ci.heading as Vector2).x, (ci.heading as Vector2).y)
-				var swung := lerp_angle(straight, float(lies.yaw), smoothstep(16.0, 0.5, (1.0 - u) * BoatRoutes.length(cw)))
+				var from: Vector2 = SeaLanes.along(cw, maxf(0.0, 1.0 - 16.0 / maxf(16.0, BoatRoutes.length(cw)))).heading
+				var began := atan2(from.x, from.y)                  # (always round by the same side, reckoned from where it begins: else it flips where the shorter way changes)
+				var swung := began + lerpf(angle_difference(began, straight), angle_difference(began, float(lies.yaw)), smoothstep(16.0, 0.5, (1.0 - u) * BoatRoutes.length(cw)))
 				p[1] = Vector2(sin(swung), cos(swung))
 			at = p[0]
 			head = p[1]
