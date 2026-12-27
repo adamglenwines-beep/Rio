@@ -110,6 +110,10 @@ for cx, cz, cr in T.get("add", []):                                    # K6: ter
     add_t = (1 - sm(cr * S, cr * S + 6, np.hypot(X - cx * S, Z - cz * S))) * sm(5, 9, sd) * sm(1.5, 3.0, h)
     tw = np.maximum(tw, np.where(add_t > 0.03, add_t, 0.0))
 
+if "ease" in src:                                                        # N10: spots made gentle enough for houses
+    import ease_ground
+    h = ease_ground.eased(h, X, Z, cell, src["ease"])
+
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 out = os.path.join(root, "godot", "data", "islands", src["name"] + ".bin")
 with open(out, "wb") as f:
