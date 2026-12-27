@@ -162,6 +162,24 @@ static func clothes(place: int) -> Vector3:
 	return Vector3(rng.randf(), rng.randf(), rng.randf())
 
 
+## N35: how sharply the boat turns on its way in (degrees each metre, + = to port), told every frame: beyond a certain bend the oar on the inner side holds water.
+var turns := 0.0
+var _holds := Vector2.ZERO
+var _held := Vector2.ZERO
+var _middle := 0.0
+
+func _hold(seconds: float) -> void:
+	if turns == 0.0 and _holds == Vector2.ZERO:
+		return
+	var O: Dictionary = ComesIn.cfg.oars
+	var much := smoothstep(float(O.from), float(O.full), absf(turns)) if rowing.rows else 0.0
+	if _middle == 0.0:
+		for q in _tips:
+			_middle += q.z / _tips.size()
+	var step := seconds / float(O.eases)
+	_holds = Vector2(move_toward(_holds.x, much if turns > 0.0 else 0.0, step), move_toward(_holds.y, much if turns < 0.0 else 0.0, step))
+
+
 ## Where the boat is and what it does now (BoatRoutes' state; "slide" on a ramp or beach; "turn" = it swings round at its fishing ground), every frame it is out. seconds: real ones, 0 while
 ## the game is paused. Gives back how far ahead of its place it is drawn (Rowing.surge).
 func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float, left := INF) -> float:
@@ -198,6 +216,7 @@ func sail(state: String, at: Vector2, yaw: float, home: Vector2, seconds: float,
 	if lay_by and state == "back":
 		rowing.lay = true
 	rowing.go(state, went, at.distance_to(home), seconds)
+	_hold(seconds)
 	_show()
 	return rowing.surge()
 
@@ -311,6 +330,7 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		net.ride(sea)
 	var O: Dictionary = Rowing.cfg.oars
 	var d := Vector2.ZERO
+	var hold := Vector2.ZERO
 	if manned() and rowing.out > 0.0 and boat.position.distance_to(eye) < float(O.dip_seen):
 		var tip := _tips[0]
 		if _shown >= 0 and man.visible:
@@ -323,6 +343,12 @@ func dip(sea: Sea, eye: Vector3) -> void:
 		for side in 2:
 			var p := t * Vector3(tip.x if side == 0 else -tip.x, tip.y, tip.z)
 			d[side] = clampf(sea.height_at(Vector2(p.x, p.z)) + tip.y - p.y, -most, most) * (1.0 if _shown >= 0 and man.visible else smoothstep(0.75, 1.0, rowing.out) if net != null else _on)
+			if _shown >= 0 and man.visible and _holds[side] > 0.0:   # N35: this oar holds water: its blade stays under, in the middle of its way, while the other pulls
+				hold[side] = (_middle - tip.z) * _holds[side]
+				d[side] += (-float(ComesIn.cfg.oars.drop) - tip.y) * _holds[side]
+	if hold != _held:
+		_held = hold
+		man.set_instance_shader_parameter(&"held", hold)
 	if d != _dip:
 		_dip = d
 		man.set_instance_shader_parameter("dip", d)
