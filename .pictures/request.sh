@@ -1,6 +1,5 @@
-AT='/home/user/wt/sky'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/clothes'
+DATA=''
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/sky-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/sky-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/v2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clothes/view/both.sh' 's2.json' '460' '520')
