@@ -33,7 +33,6 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
-	ComesIn.reset()                                           # N35: the boats' ways into their berths
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
@@ -62,7 +61,7 @@ const FIELD := [
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
 	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
 	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_stage_came", "_built",
-	"_works_done", "_camps_said", "_night_trade", "_trade_ahead", "ahead_hits", "night_hits", "night_runs",
+	"_works_done", "_camps_said", "_night_trade", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
 	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_outlines", "_outlines_key", "_meets", "_meets_key", "_roads", "edge_memo", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig", "_carry",
@@ -70,9 +69,9 @@ const FIELD := [
 	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
 	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_t", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_aside",
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
-	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
+	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
-	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig",
+	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
 	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
 ]
@@ -85,6 +84,8 @@ static func strip(f: PlotField) -> void:
 			if is_instance_valid(boats[id]):
 				(boats[id] as Node).queue_free()
 		boats.clear()
+	if f.anglers != null:                                     # N1: the men with rods
+		f.anglers.forget()
 	for s in f.sites:                                         # houses going up
 		(s.root as Node).queue_free()
 	f.sites = []
@@ -92,11 +93,6 @@ static func strip(f: PlotField) -> void:
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
-	if f.live_view != null:                                   # O4: the ways of the old town's carriers
-		f.live_view._paths = {}
-		f.live_view._ways = {}
-		f.live_view._paths_were = {}
-		f.live_view._ways_were = {}
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
 		f._moorings.buoy_node.queue_free()
 	f._moorings = null

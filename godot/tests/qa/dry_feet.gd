@@ -20,7 +20,6 @@ var ways := {}
 
 
 func run(m_) -> void:
-	BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 	m = m_
 	f = m.field
 	for i in 10:

@@ -38,7 +38,6 @@ var looks := 0                         # how many ways were tried (for the test)
 var _legs := {}                        # legs worked out already
 var _tracks: Array = []
 var _n := 0
-var _day_s := 210.0
 var _jobs: Array = []                  # [boat's number, leg], in order
 var _job := 0
 var _try := -1
@@ -64,7 +63,6 @@ static func on() -> bool:
 
 
 func _init(list: Array, may := Callable(), day_seconds := 210.0) -> void:
-	_day_s = day_seconds
 	ready()
 	boats = list
 	free = may
@@ -370,16 +368,10 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.5)
 	var lead := float(b.get("lead", 0.0))
 	var lead_far := float(b.get("lead_far", 0.0))
-	var gather := float(b.get("gather", 0.0))
-	var whole := (to - from) * _day_s / maxf(0.001, float(span[1]) - float(span[0]))
-	var boat := str(b.get("boat", "gozzo"))
-	var plain := str(b.get("plain", ""))                       # (N35: the leg on which it comes in otherwise: up a beach or a ramp, or out to its fishing)
 	var turn := float(b.get("turns", 4.0))     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
-	var ends: Dictionary = b.bend.call(way, leg) if b.has("bend") else {}   # N35: the wide bend into its place
 	for i in range(i0, i1 + 1):
 		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
-		var t2 := lerpf(float(span[0]), float(span[1]), t)
-		var u := FishTrips.gone(t2, gather) if plain == leg or plain == "both" else ComesIn.behind(ends, t2, gather, whole, total, boat)   # N35
+		var u := FishTrips.gone(lerpf(float(span[0]), float(span[1]), t), float(b.get("gather", 0.0)))
 		if leg == "back":
 			u = 1.0 - u
 		var s := u * total
@@ -392,10 +384,6 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 			yaw = lerp_angle(float(b.home_yaw), yaw, smoothstep(lead, lead + 9.0, s0))
 		if b.has("far_yaw") and s1 < lead_far + 9.0:
 			yaw = lerp_angle(float(b.far_yaw), yaw, smoothstep(lead_far, lead_far + 9.0, s1))
-		if not ends.is_empty() and (total - s if leg == "out" else s) < float(ends.long):
-			var p := ComesIn.pose(ends, total - s if leg == "out" else s, yaw)
-			at = p.at
-			yaw = p.yaw
 		ats.append(at)
 		dirs.append(Vector2(sin(yaw), cos(yaw)) * half)
 	_legs[key] = [i0, ats, dirs]

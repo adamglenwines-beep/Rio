@@ -290,8 +290,6 @@ Built in **stages**, each unlocking bigger boats:
   **The camera never goes under the water:** it stays 1.6 m above the highest crest that can come by.
 **The sea at the shore (V14, 26 Dec 2026; Adam approved it the same day):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
 others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
-**The foam (N2, 28 Dec 2026, after Adam's twelve stills in `docs/reference/beach-foam-2026-12-27/`):** on open beaches a wave turns white first beside the rocks, then along its whole length: one thick, lumpy front that slows down near
-the beach, tears into long holes behind it and leaves a thin line on the sand; each rock in its way gets a collar of foam, and a web of threads that stays on the water. Coves and harbours keep the calm above. Numbers: `godot/data/water.json` fronts.
 Every boat that moves leaves the same kind of wake, a small one behind the small boats.
 
 **Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
