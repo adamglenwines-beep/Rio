@@ -278,7 +278,6 @@ func _terrace(s: Dictionary, tid: int) -> String:
 	var stop := Terraces.town_stop(field, from, 110.0)
 	var best := {}
 	var why := "no room for a terrace there"
-	tool.crop = str(s.crop)                                    # (O13: he looks where it grows)
 	for ring in range(0, int(s.get("rings", 6)) + 1):
 		for k in (1 if ring == 0 else 12):
 			var q := from + Vector2.from_angle(TAU * k / 12.0) * float(s.get("step", 3.0)) * ring
