@@ -1866,7 +1866,6 @@ func services_changed() -> void:
 	SiteGround.boxes_view(services_node, view == "boxes")       # (N38: what was drawn anew too)
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
-	var rings := MeshBuilder.new()                          # N25: apart from the stonework, so only they go with their layer
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
 		var used := false
@@ -1880,8 +1879,8 @@ func services_changed() -> void:
 			var a1 := TAU * (k + 1) / 16.0
 			var d0 := Vector3(cos(a0), 0, sin(a0))
 			var d1 := Vector3(cos(a1), 0, sin(a1))
-			rings.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
-		rings.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
+			mb.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
+		mb.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
 	var stone_mat: Material = mats.get("stone", flat_mat)
 	if not mats.has("hut_roof"):
 		var hr := StandardMaterial3D.new()
@@ -1893,8 +1892,7 @@ func services_changed() -> void:
 		# R3: the spring hut's tiles in the tiled roofs' colour
 		hr.albedo_color = RoofTiles.model_tint(hr, Color.WHITE)
 		mats["hut_roof"] = hr
-	stonework_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
-	springs_mi.mesh = rings.commit({"preview": preview_mat})
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var _fn2 := FreezeLog.now()
 	_draw_reach()
@@ -3108,6 +3106,7 @@ func _draw_trade_props() -> void:
 	for c in trade_props.get_children():
 		c.queue_free()
 	trade_props.visible = show_houses and view != "boxes"
+	presses().draw(trade_props)                               # O2
 	var P: Dictionary = Trades.cfg.get("props", {})
 	for h in plots.houses:
 		var use := str(h.get("use", "home"))
@@ -3210,6 +3209,8 @@ func _draw_life() -> void:
 				if h.faces[i] == "lane" or h.faces[i] == "party":
 					continue
 				var w := _wall(h, i)
+				if str(h.get("use", "home")) == PressYard.USE and presses().beside(h, w):   # O2: the mill has this wall
+					continue
 				if float(w.len) < 2.0:
 					continue
 				stretches.append({"p": w.p, "dir": w.dir, "out": w.out, "len": w.len, "use": h.get("use", "home"), "seed": int(h.seed) * 7 + i})
@@ -4674,6 +4675,8 @@ func _draw_preview() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
+	if press_house != null and tool == "place":                # O2
+		_press_preview(mb)
 	var ph = picked_house()
 	if ph != null:                                           # the house whose function is being chosen: a bright outline
 		var q: Array = whole_outline(ph)   # R10: round the house and its annexes together
@@ -4685,6 +4688,26 @@ func _draw_preview() -> void:
 			mb.quad("preview", _v3(a - n, lift), _v3(a + n, lift), _v3(b + n, lift), _v3(b - n, lift), Vector3.UP, Color(1.0, 0.9, 0.2, 0.95))
 		mb.box("preview", _v3(ph.c, lift + float(ph.floors) * 3.0 + 4.0 if show_houses else lift + 1.2), Vector3(1.1, 1.1, 1.1), Basis(Vector3.UP, PI / 4) * Basis(Vector3.RIGHT, PI / 4), Color(1.0, 0.9, 0.2, 0.95))
 	preview_mi.mesh = mb.commit({"preview": preview_mat, "ghost": ghost_mat})
+
+
+## O2: the house under the pointer coloured in, as it will be: in the press's colour, or red when it cannot be one.
+func _press_preview(mb: MeshBuilder) -> void:
+	var H: Dictionary = PressYard.cfg.hover
+	var h: Dictionary = press_house[0]
+	var no: Array = H.no
+	var c := Trades.key_colour(PressYard.USE) if str(press_house[1]) == "" else Color(no[0], no[1], no[2])
+	var q: Array = whole_outline(h)
+	var y0 := float(h.get("floor_y", 0.0)) - 0.2
+	var y1 := y0 + 0.4 + (float(h.get("floors", 1)) * 3.0 if show_houses else float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(h.get("floors", 1)))
+	for k in q.size():
+		var a: Vector2 = q[k]
+		var b: Vector2 = q[(k + 1) % q.size()]
+		var n := Vector2(-(b - a).y, (b - a).x).normalized()
+		if n.dot((a + b) * 0.5 - (h.c as Vector2)) < 0.0:
+			n = -n
+		var o := n * 0.12
+		mb.quad("ghost", _v3(a + o, y0), _v3(b + o, y0), _v3(b + o, y1), _v3(a + o, y1), Vector3(n.x, 0, n.y), Color(c, float(H.fill)))
+		mb.quad("ghost", _v3(a - n * 0.1, y1), _v3(b - n * 0.1, y1), _v3(b + n * 0.3, y1), _v3(a + n * 0.3, y1), Vector3.UP, Color(c, float(H.edge)))
 
 
 ## D1: the ground shaded by the hillside rule while the Cart road tool is picked (scripts/cart_shade.gd): made when first wanted, brought up to date each time.
@@ -5123,7 +5146,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key())]   # (R2: a ramp down to open ground)
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.

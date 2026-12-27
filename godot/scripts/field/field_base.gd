@@ -50,8 +50,7 @@ var households := Households.new()           # the household rules (v1.52); they
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
 var services_node := Node3D.new()            # what the services look like (v1.53)
-var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground (a map layer: hidden with no tool in hand)
-var stonework_mi := MeshInstance3D.new()     # N25: the plain buildings' bases, pads and footings: always drawn
+var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
 var brush_use := "fishing"                   # what the function brush gives (A4)
@@ -136,6 +135,7 @@ var pz_pts: Array = []                       # the corners clicked so far: none,
 var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
 var pier_keep := false                        # the note holds the last answer until the next click
 var _pier_sig := "-"                          # which piers the sea lanes were last told about
+var press_house = null                     # O2: the house under the pointer while an olive press is placed: [the house, why not ("" = it may)]
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
@@ -288,6 +288,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _pave_y(p: Vector2) -> float
 @abstract func _ground_y(p: Vector2) -> float
 @abstract func _draw_trade_props() -> void
+@abstract func presses() -> PressYard
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
 @abstract func town_calm(tid: int) -> String
