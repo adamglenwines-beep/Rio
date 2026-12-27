@@ -3676,18 +3676,18 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 			for w in foot_steps:
 				if foot_steps[w][0] == pi:
 					stairs.append_array(foot_steps[w][1])
-				for w: Array in met.over_steps(pi):                      # O1: beside another lane's steps that go down from here: a low wall, as along its own sides
-					var E2 := _lane_edge()
-					E2.erase("low")
-					E2.erase("alt")
-					E2.pts = w[0]
-					for k in w[1].size():
-						E2.top.append(w[1][k] + 0.05)
-						E2.bot.append(w[2][k] - 0.35)
-					E2.kind.resize(w[1].size() - 1)
-					E2.kind.fill(2)
-					E2.face = w[3]
-					edges.append(E2)
+			for w: Array in met.over_steps(pi):                      # O1: beside another lane's steps that go down from here: a low wall, as along its own sides
+				var E2 := _lane_edge()
+				E2.erase("low")
+				E2.erase("alt")
+				E2.pts = w[0]
+				for k in w[1].size():
+					E2.top.append(w[1][k] + 0.05)
+					E2.bot.append(w[2][k] - 0.35)
+				E2.kind.resize(w[1].size() - 1)
+				E2.kind.fill(2)
+				E2.face = w[3]
+				edges.append(E2)
 			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw)
 	for pi in M.lanes:
 		_lane_looks.erase(pi)
