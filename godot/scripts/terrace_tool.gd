@@ -8,9 +8,10 @@ var f: PlotField
 var draft: Terraces.Draft = null            # the wall in hand, from its first click on
 var plan := {}                              # what it would be up to the pointer
 var town := 0                               # the town that pays for it
-var built := []                             # for Ctrl+Z, while the tool is in hand: [{wall, were: [the walls it was joined from], stone, parts (where that stone is from), town}]
+var built := []                             # for Ctrl+Z, while the tool is in hand: [{wall, were: [the walls it was joined from], town, and once it is finished stone, parts (where that stone is from)}]
 var crop := ""                              # what the next wall is planted with ("" = nothing): chosen in the tool's row and kept
 var picked := 0                             # the wall whose card is open
+var ground_due := false                     # a terrace was finished: the ground it kept is to be given free (ground_new)
 var _near: Terraces.Draft = null            # the height line under the pointer
 var _near_for := -1                         # ... as the walls were then
 var _stop := []                             # what stands in the town: [middle, how far, Terraces.town_stop, for which town as it was]
@@ -178,7 +179,10 @@ func take_back() -> bool:
 		var b: Dictionary = built.pop_back()
 		if not is_same(Terraces.wall(b.wall.id), b.wall):      # (pulled down since, or made longer)
 			continue
-		var held := Terraces.holds(b.wall, _stands(b.wall.line[0])) if (b.were as Array).is_empty() else _new_part_holds(b)
+		var works: bool = Terraces.under_way(b.wall)              # N17: what has come of its stone goes back
+		var stone := int(b.wall.site.stone) if HarbourSite.is_one(b.wall) else (int(b.wall.paid) if works else int(b.stone))
+		var parts: Dictionary = Origins.heap(b.wall.site) if HarbourSite.is_one(b.wall) else (b.wall.get("stone_from", {}) if works else b.parts)
+		var held := "" if works else (Terraces.holds(b.wall, _stands(b.wall.line[0])) if (b.were as Array).is_empty() else _new_part_holds(b))
 		if held != "":
 			_say(say("holds") % Terraces.word(held))
 			built.clear()
@@ -186,10 +190,12 @@ func take_back() -> bool:
 		Terraces.put_back(b.wall, b.were)
 		_ghost = null
 		var book := Towns.book(b.town)
-		Origins.gain_parts(book, b.parts)
-		book.stock["stone"] = int(book.stock.get("stone", 0)) + int(b.stone)
-		Records.note(int(book.id), "stone", "back", int(b.stone))
-		_changed(say("back") % int(b.stone))
+		Origins.gain_parts(book, parts)
+		book.stock["stone"] = int(book.stock.get("stone", 0)) + stone
+		Records.note(int(book.id), "stone", "back", stone)
+		_changed(say("back") % stone)
+		if works:
+			ground_new(false)
 		return true
 	return true
 
@@ -250,13 +256,11 @@ func check(P: Dictionary) -> String:
 		return say("not_here") % Terraces.word(P.why)
 	if int(P.stone) <= 0:
 		return say("there")
-	var had := int(Towns.book(town).stock.get("stone", 0))
-	if int(P.stone) > had:
-		var heap := int(Trades.cfg.stores.loose_stone) if Trades.cfg.has("stores") else 9999      # (step 4: he may wait for it for ever)
-		if int(P.stone) > heap and not f.services.any(func(s) -> bool: return str(s.kind) == "store_house" and int(s.get("town", 0)) == town and not s.has("site")):
-			return say("short") % [_payer(), had, int(P.stone)] + " " + say("short_heap") % [heap, floori(heap / float(Terraces.cfg.cost.stone_per_m))]
-		return say("short") % [_payer(), had, int(P.stone)]
-	return ""
+	return HarbourSite.short_words(price(P), Towns.book(town).stock, _payer()) if not HarbourSite.on() else ""      # (N17: too little stone is no reason: it is begun and the rest follows)
+
+
+static func price(P: Dictionary) -> Dictionary:
+	return {"stone": int(P.stone)}
 
 
 ## Is the pointer still too near the first click?
@@ -302,41 +306,118 @@ func words(P: Dictionary) -> String:
 		if with.is_empty() and _flat.has("area") and float(_flat.area) < float(Terraces.cfg.crops.least_area):
 			t += say("small") % [Trades.cfg.trades[Terraces.crop_of(grows).trade].name.trim_suffix(" family"), roundi(_flat.area), int(Terraces.cfg.crops.least_area)]
 	if short(P):
-		t += " " + check(P)
+		t += " " + HarbourSite.short_words(price(P), Towns.book(town).stock, _payer())
 	return t
 
 
-## Build it. Returns why not, or "".
+## Build it. Returns why not, or "". N17: the masons lay it stone by stone, and where the town has too little stone it is begun with what it can spare; the rest is
+## carried there day by day (field_daily.gd harbour_sites_day), as for a quay.
 func build(P: Dictionary) -> String:
 	var t0 := Time.get_ticks_usec()
 	var why := check(P)
 	if why != "":
 		return why
-	var book := Towns.book(town)
 	var n := int(P.stone)
-	var parts := Origins.spend(book, n)
-	book.stock["stone"] = int(book.stock.get("stone", 0)) - n
-	Records.note(int(book.id), "stone", "building", n)
-	var were := Terraces.joins(P)
-	var w := Terraces.add(P, {"town": town, "paid": n, "crop": crop})
+	var lacks := short(P)
+	var w := Terraces.begin(P, {"town": town, "next_crop": Terraces.joined_crop(Terraces.joins(P), crop), "site": HarbourSite.begin(price(P))})
+	HarbourSite.lay_from(w.site, 0.0)
+	var left := n
+	if lacks:
+		left = int(f.site_spare(town).stone)
+		for o in f.site_list(town):                              # one begun before it is served first
+			if not is_same(o, w):
+				left -= int(HarbourSite.wants(o.site).get("stone", 0))
+	f._into_site(w, "stone", clampi(left, 0, n))
+	if not lacks:
+		all_in(w)
 	last["built"] = (Time.get_ticks_usec() - t0) / 1000.0
-	built.append({"wall": w, "were": were, "stone": n, "parts": parts, "town": town})
+	built.append({"wall": w, "were": [], "town": town})
 	draft = null
 	plan = {}
 	_flat = {}
 	_ghost = _drawn if in_hand() else null
 	_drawn = null
-	_changed(say("built") % [P.long, n])
+	f._land_ways.clear()
+	ground_new(false)                                          # (no lane, plot or building may be planned there now)
+	_say(say("built") % [P.long, n] if not lacks else str(HarbourSite.cfg.words.begun) % [say("name"), HarbourSite.words({"stone": int(w.site.stone)}), HarbourSite.words(HarbourSite.wants(w.site)), _payer()])
+	_redraw()
 	return ""
+
+
+## All of its stone has come: the masons lay the last of it, then it is finished (go_on).
+static func all_in(w: Dictionary) -> void:
+	w["paid"] = int(w.site.price.stone)
+	w["stone_from"] = Origins.heap(w.site)
+	w["laying"] = TerraceWork.last_part(w, float(HarbourSite.laid(w)[0]))
+	w["site"] = {}
+
+
+## A terrace was begun, finished or given up: what the Roads and Plots tools take for free ground is worked out anew at once, not with the next change to the town.
+## `parts`: the drawing and the families' day in pictures of their own (nobody clicked: the game must not stand still for it).
+func ground_new(parts: bool) -> void:
+	ground_due = false
+	f._set_piazza_fronts()                                     # (the ground no plot may cover)
+	f.refresh(f.plan_stale() and not Suggest.asked(), parts)
+
+
+## Every picture, and at the end of each day: the ground behind the masons is raised as they go on (`ground`: it may be now), and a wall whose last stone lies is finished: it
+## is one with those beside it, and planted. `quiet`: in the middle of the day's work, which tells and works out the rest by itself. Returns what there is to tell then.
+func go_on(quiet := false, ground := true) -> String:
+	var told := PackedStringArray()
+	var ended := false
+	for w in Terraces.walls.filter(Terraces.under_way):
+		if not TerraceWork.done(w):
+			var up := TerraceWork.raised(w)
+			if ground and up > float(w.built) + 1e-4:
+				Terraces.grow(w, up)
+			continue
+		var had := picked == int(w.id)
+		var D := Terraces.finish(w)
+		ended = true
+		for b in built:                                         # (Ctrl+Z still takes it back)
+			if is_same(b.wall, w):
+				b.wall = D.wall
+				b.were = D.were
+				b["stone"] = int(w.paid)
+				b["parts"] = w.get("stone_from", {})
+		var t := say("done") if str(D.wall.crop) == "" else say("done_crop") % Terraces.crop_of(str(D.wall.crop)).what
+		if quiet:
+			f._land_ways.clear()
+			told.append(t)
+		else:
+			ground_due = true
+			_changed(t)
+		if had:                                                 # (its card is open: it shows the finished wall)
+			f.open_terrace(D.wall)
+	if quiet:
+		ground_due = ground_due or ended                       # (the town is being worked out just now: straight after it, terrace_view.gd _process)
+	elif ground_due and not f.rules_due():                     # once for all that were finished together
+		ground_new(true)
+	return " ".join(told)
+
+
+## Every wall whose stone is all there is finished at once (tests, pictures).
+func done_now() -> void:
+	for w in Terraces.walls:
+		if w.has("laying"):
+			w.laying.t0 = HarbourSite.now() - float(w.laying.secs) - 1.0
+	go_on()
 
 
 ## What comes back when it is pulled down.
 static func back(w: Dictionary) -> int:
+	if HarbourSite.is_one(w):
+		return int(HarbourSite.back(w.site, float(Coin.cfg.refund_share)).stone)
 	return int(floor(float(w.paid) * float(Coin.cfg.refund_share)))
 
 
 ## Why a wall cannot be pulled down now, in words ("" = it can).
 func holds(w: Dictionary) -> String:
+	if Terraces.under_way(w):                                  # (nothing stands there yet)
+		return ""
+	for o in Terraces.walls:
+		if Terraces.under_way(o) and o.isle == w.isle and o.K == w.K and [o.line[0], o.line[o.line.size() - 1]].any(func(p) -> bool: return Terraces.near_on(w.line, Terraces.lengths(w.line), p).y < 0.05):
+			return say("holds_works")
 	var mid: Vector2 = w.line[w.line.size() / 2]
 	var t := Terraces.holds(w, Terraces.town_stop(f, mid, float(w.len) * 0.5 + 20.0))
 	return say("holds") % Terraces.word(t) if t != "" else ""
@@ -357,11 +438,18 @@ func pull_down(w: Dictionary) -> bool:
 		Records.note(int(book.id), "stone", "back", n)
 	picked = 0
 	_changed(say("pulled") % n)
+	if Terraces.under_way(w):                                  # (its ground is free again for lanes and plots)
+		ground_new(false)
 	return true
 
 
 ## Plant something else on a wall that stands (its card), or clear it ("").
 func plant(w: Dictionary, kind: String) -> void:
+	if not w.is_empty() and Terraces.under_way(w):             # N17: it is planted when it is finished
+		if str(w.next_crop) != kind:
+			w["next_crop"] = kind
+			_say(say("works_set") % Terraces.crop_of(kind).what if kind != "" else say("works_cleared"))
+		return
 	if w.is_empty() or str(w.crop) == kind:
 		return
 	Terraces.set_crop(w.id, kind)
@@ -394,7 +482,7 @@ func _changed(said_: String) -> void:
 		var n: int = idle[use]
 		if n > 0:
 			said_ += say("idle") % [n, str(Trades.cfg.trades[use].name).trim_suffix(" family"), "y" if n == 1 else "ies", "s" if n == 1 else "", str(Terraces.crop_of(str(Trades.cfg.trades[use].near)).patch) + (say("enough") if small.has(use) else ""), int(Trades.cfg.trades[use].near_within)]
-	if again_:
+	if again_ and not ground_due:                              # (due: go_on does it once for all)
 		f.refresh(false, true)
 	_say(said_)
 	_redraw()
@@ -494,6 +582,8 @@ func crop_words(w: Dictionary) -> String:
 
 ## The card of a finished wall: [title, words, what comes back, why it must stay ("" = it may go)].
 func card(w: Dictionary) -> Array:
+	if Terraces.under_way(w):
+		return _works_card(w)
 	var long: float = maxf(1.0, w.len - 2.0 * Terraces.TAPER)
 	var D := Terraces.deep_of(w)
 	var t := say("card") % [long, metres(Terraces.H), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)]
@@ -502,6 +592,18 @@ func card(w: Dictionary) -> Array:
 		var free := Terraces.free_area(w)
 		t += " " + say("card_over") % [HouseFacts.cap(on_it), "s" if (w.over as Dictionary).size() == 1 and on_it != say("houses") else "", say("most_of") if free < Terraces.area(w) * 0.5 else say("part_of"), free]
 	return [say("title"), "%s\n%s\n%s" % [t, crop_words(w), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
+
+
+## N17: the same while it is being built.
+func _works_card(w: Dictionary) -> Array:
+	var name := str(Towns.book(int(w.town)).name)
+	var t: String
+	if HarbourSite.is_one(w):
+		t = HarbourSite.card(w.site, say("name"), name if name != "" else say("town"), say("works_rest") % int(HarbourSite.cfg.a_day))
+	else:
+		t = say("works") % [maxf(1.0, float(w.len) - 2.0 * Terraces.TAPER), int(w.paid), floori(float(HarbourSite.laid(w)[0]) * 100.0)]
+	t += "\n" + say("works_back") % back(w) + "\n" + (say("works_crop") % Terraces.crop_of(str(w.next_crop)).what if str(w.next_crop) != "" else say("works_bare"))
+	return [say("title"), t, back(w), ""]
 
 
 var said := ""                              # the last thing told (for the tests)
@@ -579,7 +681,7 @@ func _wall(mb: MeshBuilder) -> void:
 	f.note = words(P)
 	var E: float = draft.from.K * Terraces.H
 	var ok := check(P) == ""
-	var col := _col("band") if ok else (_col("amber") if short(P) else (_col("lit") if begun(P) else _col("bad")))
+	var col := (_col("amber") if short(P) else _col("band")) if ok else (_col("lit") if begun(P) else _col("bad"))
 	_post(mb, draft.from.at, E, _col("lit"))
 	if not P.has("at"):
 		return
@@ -614,7 +716,7 @@ func _wall(mb: MeshBuilder) -> void:
 		ya = yb
 	# the flat behind it: worked out as the ground itself will be, so it takes a moment and follows a little later than the line
 	var moved: bool = _flat.is_empty() or _flat.side != P.side or absf(_flat.long - float(P.long)) > float(T().snap)
-	var pale := _col("flat") if ok or short(P) else _col("bad")
+	var pale := _col("flat") if ok else _col("bad")
 	if moved and Time.get_ticks_msec() - _flat_at >= int(T().look_every):
 		var S := Terraces.shape(P)
 		_flat = {"side": P.side, "long": float(P.long), "sheet": MeshBuilder.new(), "area": Terraces.area(S)}

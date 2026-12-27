@@ -1532,6 +1532,7 @@ func _set_piazza_fronts() -> void:
 	for s in services:                                        # plots are fitted round every placed building, not laid and then set aside
 		if not Towns.has_piazza(str(s.kind)) and not Founding.is_site(s):   # (W1: nor on what is still being built)
 			plots.keep_out.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	plots.keep_out.append_array(terrace_works())              # N17
 
 
 ## R2: the ground that ramps from a piazza take, with room to come to their foot: no plot is laid there.
@@ -1600,6 +1601,7 @@ func enlarge_piazza(s: Dictionary) -> String:
 ## L1: raise or lower a founded town's piazza by one press; the extra levelling is paid in
 ## stone from the town's stock. "" or why not.
 func nudge_piazza(s: Dictionary, up: bool) -> String:
+	finish_rules()
 	var hs := level_heights(s.at)
 	var y := Levelling.clamp_y(hs, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
 	if is_equal_approx(y, float(s.pad_y)):
@@ -1615,9 +1617,11 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 		b.stock["stone"] = int(b.stock.stone) - more
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
 	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
+	_floors_were = _floors_before(s, y - float(s.pad_y))          # N9: and the houses round it
 	s["pad_y"] = y
 	_save_services()
 	refresh(true)
+	_floors_were = {}
 	return ""
 
 
@@ -2417,6 +2421,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			return str(OpenGround.cfg.words.shuts) % shuts
 	# F1: every placed thing belongs to one town, which pays for it
 	var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
+	well_spot = true                                          # N37c: the ground is right; what may still stop it is only how to get there
 	var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
 	var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
 	if Towns.is_stall(kind) or Towns.fronts(kind):
@@ -2529,6 +2534,7 @@ func _update_ghost() -> void:
 	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
 		return
 	dry_at = spot
+	well_spot = false
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
@@ -2537,6 +2543,9 @@ func _update_ghost() -> void:
 	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
+	if well_spot and second_town(dry_at).is_empty() and Founding.by_well(place_kind):   # N37c: what a new town wants at this very spot
+		var wants := Founding.price_words(level_cost(dry_at))
+		note = str(Founding.cfg().words.here) % wants if why == "" else why + " " + str(Founding.cfg().words.there) % wants
 	if place_kind == "slipway" and why == "" and ramp_joins_on() and hill:   # W2: will it join?
 		var snap := shore_snap(spot)
 		if snap.ok:
@@ -2633,9 +2642,9 @@ func _service_km() -> Dictionary:
 	return {"Stone": mats["service_stone"]}
 
 
-## Take away the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one
+## The number in `services` of the placed thing nearest a spot, if one is within reach of the click (-1 = none). that (if given) = this very one
 ## (D3: a quay's panel took away the pier that starts from it, if that began near its middle).
-func remove_service(at: Vector2, that := {}) -> bool:
+func placed_at(at: Vector2, that := {}) -> int:
 	var best := -1
 	var bd := 3.0
 	for i in services.size():
@@ -2655,47 +2664,71 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		if d < bd:
 			bd = d
 			best = i
-	if best < 0:
-		return false
-	if str(services[best].kind) == Cisterns.KIND:
-		_drop_cottages(services[best])
-	var town_why := Towns.remove_check(best, services)
-	if town_why == "" and str(services[best].kind) in ["dock", "pier"]:   # H1: not while a pier leaves from it
-		var mine := Piers.line_of(services[best], dock_length() - Piers.head())
+	return best
+
+
+## Why the placed thing number `i` cannot be deleted now, in words ("" = it can).
+func cannot_remove(i: int) -> String:
+	var gone: Dictionary = services[i]
+	var why := Towns.remove_check(i, services)
+	if why == "" and str(gone.kind) in ["dock", "pier"]:       # H1: not while a pier leaves from it
+		var mine := Piers.line_of(gone, dock_length() - Piers.head())
 		for o in services:
-			if o != services[best] and str(o.kind) == "pier" and str(o.get("from", "shore")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):
-				town_why = "Take away the pier that leaves from it first."
+			if o != gone and str(o.kind) == "pier" and str(o.get("from", "shore")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):
+				why = "Delete the pier that starts from it first."
 			if str(o.kind) == "dockhouse" and str(o.get("on", "")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):   # H3
-				town_why = "Take away the dockhouse that stands on it first."
-	if town_why != "":
-		note = town_why
-		if game_ui:
-			game_ui.toast(town_why)
-		return false
-	var gone: Dictionary = services[best]
+				why = "Delete the dockhouse that stands on it first."
+	if why != "":
+		return why
 	var gt := int(gone.get("town", 0))
 	if Towns.is_well(str(gone.kind)) and not gone.has("site"):   # F1: a town with people or buildings keeps its well
-		var busy := Play.families(gt) > 0
-		for s in services:
-			if s != gone and int(s.get("town", 0)) == gt:
-				busy = true
-		if busy:
-			note = "A town's well cannot be taken away while families live there or its buildings stand."
-			if game_ui:
-				game_ui.toast(note)
-			return false
+		if Play.families(gt) > 0 or services.any(func(s): return s != gone and int(s.get("town", 0)) == gt):
+			return "A town's well cannot be deleted while families live there or its buildings stand."
 	if Towns.is_piazzetta(str(gone.kind)):                     # B1: not while stalls stand on it
 		for o in services:
 			if o != gone and Towns.is_stall(str(o.kind)) and Towns.on_piazza(gone.at, o.at):
-				note = "Take its stalls away first: a piazzetta cannot go while stalls stand on it."
-				if game_ui:
-					game_ui.toast(note)
-				return false
+				return "Delete its stalls first: a piazzetta cannot go while stalls stand on it."
 	if str(gone.kind) == "quay" and quays().holds(gone) != "":   # Q1
-		note = str(Quay.cfg.words.stands) % quays().holds(gone)
-		if game_ui:
-			game_ui.toast(note)
+		return str(Quay.cfg.words.stands) % quays().holds(gone)
+	return ""
+
+
+## N32: delete the placed thing at a spot, as the player asks for it: with one question first for what is dear or a town cannot do without
+## (ui.json ask.kinds). True if there was something to delete there. `after` is called once it is gone.
+func ask_remove(at: Vector2, that := {}, after := Callable()) -> bool:
+	var i := placed_at(at, that)
+	if i < 0:
 		return false
+	var s: Dictionary = services[i]
+	var go := func():
+		if remove_service(s.at, s) and after.is_valid():
+			after.call()
+	if cannot_remove(i) != "" or game_ui == null or not (GameUI.cfg.ask.kinds as Array).has(str(s.kind)):
+		go.call()                                                # (one that cannot go says why, without a question)
+		return true
+	var A: Dictionary = GameUI.cfg.ask
+	var nm := str(Households.cfg.services[s.kind].name)
+	AskBox.open(game_ui, str(A.delete_title) % nm, str(A.delete_words) % _back_words(s), [{"words": A.delete_yes}, {"words": A.delete_no}], func(n: int):
+		if n == 0:
+			go.call())
+	return true
+
+
+## Delete the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one.
+func remove_service(at: Vector2, that := {}) -> bool:
+	var best := placed_at(at, that)
+	if best < 0:
+		return false
+	var why := cannot_remove(best)
+	if why != "":
+		note = why
+		if game_ui:
+			game_ui.toast(why)
+		return false
+	var gone: Dictionary = services[best]
+	var gt := int(gone.get("town", 0))
+	if str(gone.kind) == Cisterns.KIND:
+		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
@@ -2745,7 +2778,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
 		Records.note(int(pb2.id), "wood", "back", int(back.wood))
 		Records.note(int(pb2.id), "stone", "back", int(back.stone))
-		note = "Took the pier away: %s came back." % Piers.price(back)
+		note = "Deleted the pier: %s came back." % Piers.price(back)
 	else:
 		Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
 	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
@@ -2939,6 +2972,7 @@ var place_face := NAN                       # R8: the facing place_spot last wor
 var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
+var well_spot := false                       # N37c: that run found the ground right for a well
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var track_tick := 0                         # goes up when the town's day was worked out again
 var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)
@@ -2960,6 +2994,8 @@ static func forget_heights() -> void:
 ## worked out anew; only where it is right beside a lane, a house or something placed, what is drawn at the edge of those is drawn again (over the next
 ## pictures). Who is walking there gets his heights again.
 func on_new_ground(r: Rect2) -> void:
+	if cart_shade != null and cart_shade.visible:             # N20: the shading follows while the Cart road tool is in hand
+		_cart_shade_show()
 	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
 	var by := r.grow(2.0)
 	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
@@ -3135,20 +3171,22 @@ func lane_y_at(p: Vector2) -> float:
 	return lane_ys[ns[0]][ns[1]]
 
 
-## The height of one particular lane beside a spot (v1.26), so a house at a junction takes its
-## floor from the lane it stands on, not from a side lane that happens to be nearer.
-func _lane_y_on(li: int, p: Vector2) -> float:
-	if li < 0 or li >= lane_ys.size():
-		return lane_y_at(p)
-	var pts: PackedVector2Array = plots.lines[li].pts
-	var best := 0
-	var bd := 1e18
-	for k in pts.size():
-		var d := pts[k].distance_squared_to(p)
-		if d < bd:
-			bd = d
-			best = k
-	return lane_ys[li][best] if bd < 36.0 else lane_y_at(p)
+## N9 (27 Dec 2026): the height at one end of a house's front. li = its own lane, or -1; p = before its wall there, out = the way its front looks.
+func _door_y(li: int, p: Vector2, out: Vector2) -> float:
+	var own := []
+	if li >= 0 and li < lane_ys.size():
+		var pts: PackedVector2Array = plots.lines[li].pts
+		var best := -1
+		for k in pts.size():
+			if best < 0 or pts[k].distance_squared_to(p) < pts[best].distance_squared_to(p):
+				best = k
+		if best >= 0:
+			own = [pts[best], lane_ys[li][best]]
+	var near := []
+	var ns := plots.nearest_sample(p)
+	if ns[0] >= 0 and ns[0] < lane_ys.size():
+		near = [plots.lines[ns[0]].pts[ns[1]], lane_ys[ns[0]][ns[1]]]
+	return HouseFloor.at_door(p, out, own, near, height(p.x, p.y))
 
 
 func walk_y(p: Vector2) -> float:
@@ -3317,6 +3355,53 @@ func _pave_y(p: Vector2) -> float:
 	return height(p.x, p.y)
 
 
+## What lies before a house's front today, at the two ends of it: [the spot at its a end, the height there, the spot at its b end, the height there].
+func _front_ends(h: Dictionary) -> Array:
+	var a: Vector2 = h.a
+	var b: Vector2 = h.b
+	var w := a.distance_to(b)
+	var d_in := minf(1.45, w * 0.5)
+	var dir := (b - a) / maxf(w, 0.01)
+	var li: int = h.get("path", -1)
+	var pa := a + dir * d_in - (h.back as Vector2) * 0.5
+	var pb := b - dir * d_in - (h.back as Vector2) * 0.5
+	return [pa, _door_y(li, pa, -(h.back as Vector2)), pb, _door_y(li, pb, -(h.back as Vector2))]   # N9: never a lane behind it
+
+
+## The floor a house would be given today (what HouseFloor.GIVES names).
+func _floor_today(h: Dictionary) -> Dictionary:
+	var e := _front_ends(h)
+	var ya: float = e[1]
+	var yb: float = e[3]
+	var out := {"floor_y": maxf(ya, yb), "front_rise": absf(ya - yb), "door_at": ""}
+	if absf(ya - yb) > 0.15 and h.kind != "wedge":
+		# which end is "first" for the kit: the left end as seen from the lane
+		var ax := Vector2(cos(h.yaw), -sin(h.yaw))
+		var a_is_left: bool = ((h.a as Vector2) - (h.m as Vector2)).dot(ax) < 0.0
+		var a_up := ya > yb
+		out.door_at = "first" if a_up == a_is_left else "last"
+	return out
+
+
+## N9: just before the piazza s goes up by `by` metres (or down): what each approved house's floor is worked out from today, so that _floors() can tell what went up or down
+## with the piazza from what stayed. "step" = how far the paving before its door goes, for a house whose whole front stands on it. A plot with no house on it has no floor to keep.
+var _floors_were := {}                     # a stored plot's name -> {"floor_y", "front_rise", "door_at", "step"}
+func _floors_before(s: Dictionary, by: float) -> Dictionary:
+	var out := {}
+	var on := func(p: Vector2) -> bool: return Towns.on_piazza(s.at, p, float(Levelling.cfg.margin) + 0.05) and absf(height(p.x, p.y) - float(s.pad_y)) < 0.001
+	for h in plots.houses:
+		if h.kind == "annex" or not h.has("pid") or not Play.fixed.has(str(h.pid)):
+			continue
+		var e := _front_ends(h)
+		var t := _floor_today(h)
+		t["step"] = by if on.call(e[0]) and on.call(e[2]) else 0.0
+		out[str(h.pid)] = t
+	for pid in Play.fixed:
+		if not out.has(str(pid)):
+			Play.fixed[pid].erase("floor")
+	return out
+
+
 ## Each house's floor height, and which end of its front the door goes (the uphill end).
 func _floors() -> void:
 	fronts_changed()                                          # (KA7)
@@ -3327,22 +3412,14 @@ func _floors() -> void:
 	if not hill:
 		return
 	for h in plots.houses:
-		var a: Vector2 = h.a
-		var b: Vector2 = h.b
-		var w := a.distance_to(b)
-		var d_in := minf(1.45, w * 0.5)
-		var dir := (b - a) / maxf(w, 0.01)
-		var li: int = h.get("path", -1)
-		var ya := _lane_y_on(li, a + dir * d_in - (h.back as Vector2) * 0.5)
-		var yb := _lane_y_on(li, b - dir * d_in - (h.back as Vector2) * 0.5)
-		h.floor_y = maxf(ya, yb)
-		h["front_rise"] = absf(ya - yb)
-		if absf(ya - yb) > 0.15 and h.kind != "wedge":
-			# which end is "first" for the kit: the left end as seen from the lane
-			var ax := Vector2(cos(h.yaw), -sin(h.yaw))
-			var a_is_left: bool = (a - (h.m as Vector2)).dot(ax) < 0.0
-			var a_up := ya > yb
-			h.door_at = "first" if a_up == a_is_left else "last"
+		h.merge(_floor_today(h), true)
+		if h.has("pid") and Play.fixed.has(str(h.pid)):          # N9: an approved house keeps the floor it was given
+			var own: Dictionary = Play.fixed[str(h.pid)]
+			if _floors_were.has(str(h.pid)) and own.has("floor"):   # (but goes up or down with its piazza)
+				own["floor"] = HouseFloor.follow(own.floor, _floors_were[str(h.pid)], h)
+				_floors_were.erase(str(h.pid))
+			own["floor"] = HouseFloor.settle(own.get("floor", {}), h, int(Play.homes.get(house_id(h), 0)) > 0)
+			h.merge(own.floor.gives, true)
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: its yard is level, at a height of its own
 			h.floor_y = float(h.cot_y)
@@ -3368,6 +3445,9 @@ func _process(delta: float) -> void:
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
+	marks_held = Input.is_key_pressed(KEY_SHIFT)              # N6
+	if _ready_marks != null and _ready_marks.visible != marks_wanted():
+		_ready_marks.visible = marks_wanted()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
 	_play_tick(delta)
@@ -3413,7 +3493,7 @@ func _plan_key() -> String:
 	var last := ""
 	if plots.paths.size() > 0:
 		last = str(plots.paths[-1].pts)
-	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
+	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv) + (str(hash(terrace_works())) if Terraces.at_work else ""), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
 
 
 func plan_stale() -> bool:
@@ -3815,7 +3895,7 @@ func _click() -> void:
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
 		return
-	if tool == "delete" and remove_service(_hover):
+	if tool == "delete" and ask_remove(_hover):
 		return
 	if tool == "draw":
 		var sn := plots.snap(_hover, drawing)
@@ -3875,6 +3955,15 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
+		var rid := ready_at(_click_pos)
+		if rid != "":
+			var why := approve_upgrade(rid)
+			note = why if why != "" else str(Upgrades.cfg.words.started if BuildingWorks.has(rid) else Upgrades.cfg.words.moved)
+			if game_ui:
+				game_ui.toast(note)
+			_status()
+			return
 	if RealCarry.on and live_view != null:         # RC5: a carrier on the lane: its small card
 		var cr: Dictionary = live_view.carrier_under(_click_pos, cam)
 		if not cr.is_empty():
@@ -4201,6 +4290,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
 			shapes.append(service_shape(s))
+		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
 			var thin := PackedVector2Array()
@@ -4366,7 +4456,7 @@ func _zd_ppm(at: Vector2) -> float:
 
 
 func _zd_key() -> String:
-	return "%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size()]
+	return "%d|%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size(), hash(terrace_works())]
 
 
 ## What a point can snap to: both edges of every lane, the piazzas' plot lines, and every plot's outline.

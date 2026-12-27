@@ -73,7 +73,8 @@ words in chunk D1.
     the judges as before. Never hold a finished version back for his answer.
   - A chunk that is past its first round already: show him where it stands now. Rules, speed and tools do not need this.
 - **The model follows the kind of work** (same message). Helpers that run tests and checks, take pictures, measure and time, lay out sheets, or write README texts and notes run on
-  Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. If a Sonnet helper's result looks
+  Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. **Small jobs of words and numbers go to Sonnet too** (Adam, 27 Dec, ticked: "Small jobs on Sonnet"): a text, a price, a limit, a box in a menu, an entry taken out, where a test or one
+  look shows that it is right. Opus reads the change once before it is published. Not for looks, movement or rules that reach into other rules. Jobs in hand stay as they are. If a Sonnet helper's result looks
   wrong, have it done again on Opus. Leave helpers that are running now as they are.
 - **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
   C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
@@ -110,7 +111,8 @@ words in chunk D1.
 - **Keep the job log** (Adam, 27 Dec: "I do want to add new jobs to the log", with the model and effort, a still picture and the versions 1, 2, 3 where there are any; "I don't want to add huge usage, however").
   When a job from v1.459 on is finished, add one row to `docs/job-log/new-jobs.md` in the same push as the job. The columns are named there.
   - **Spend next to nothing on it.** One or two short lines a job. Use a picture that the job already has: link it, or put a copy 240 dots wide in `docs/job-log/pic/`. A still, never a film. Take no picture just for the log.
-    If more than one try was shown, link one picture for each try, in order.
+    **Versions 1, 2, 3 means the tries at one job** (Adam, 27 Dec: "when code or chat has been given an instruction to make an asset or make something, and it's given up to 3 or 1 or 5 rounds of attempt"), not the game's versions.
+    For a job of looks with more than one try: before a try is changed, keep one still of it, the same view each time. At the end put them on one sheet, oldest left (`docs/job-log/tries/`, about 600 dots a try), and add one row to `docs/job-log/attempts.md`: what each try was like in a few words, and which was kept. KA3 (best of four) is the first.
   - Fill in working and waiting time and units with `tools/run/job_audit.py`, for several finished jobs at once, and always **before this session closes**: the records are only on this machine.
     What was not measured is "not recorded". Never guess.
   - Write the effort the helpers really ran at. The log never holds up a version, needs no judge and gets no version of its own.
@@ -1223,35 +1225,43 @@ From his Word document of 43 points and the chat after it. **All boxes here are 
 end, without a box. **The number after N is the number of his point.** His pictures by that number and two of his saves: private repo `Rio-reference`, branch `main`, `briefs/adam-feedback-2026-12-27` (read its README; **the saves never go to GitHub's machines**).
 Where it says "read", the cause was read in the code at v1.455 and in his saves; nothing was run. You know the code better: take another way if it does the same. One version of each look, then his feedback.
 
+- [x] done 27 Dec, eleven of twelve (the net's tries were gone) **JL1 · Save the tries before they are gone** (Adam, 27 Dec, for the job log). **Before Monday 28 December, 6 pm Sydney**: GitHub keeps a run's pictures for three days, and the first of these go at 6:24 pm. One helper on Sonnet, beside the jobs in hand; half an hour, then stop with what there is. No game run, no new picture, no judge, no version.
+  - `docs/job-log/tries/runs.tsv` names 40 runs by their GitHub number, for nine jobs: `gh run download <number>`. For each job take one view that every try has, and make one sheet, oldest left, `docs/job-log/tries/<job>.jpg`. Do not look at more than one small sheet a job. A run or a view that is missing is left out.
+  - From this machine, only if the folders are still there: the net (`out2` to `out5`), the terrace walls (`try1` to `try3`) and the sea cliffs (`try1`, `new`). None of Adam's own saved towns.
+  - Then in `docs/job-log/attempts.md` put the link in place of "to come", or "not kept".
+
 **Batch 1, screens and words.** Small. One helper, one or two versions for all of them.
-- [ ] **N4 · A boat shows only the fish that is for the town.** It shows 6, then 4 are carried (3 + 1) and 1 waits in the boat: the family keeps 1. "This is misleading to player ... please instead just catch and display 5." Showing only: `LiveFish.aboard()` counts `own`; the catch, the family's
+- [x] v1.460 **N4 · A boat shows only the fish that is for the town.** It shows 6, then 4 are carried (3 + 1) and 1 waits in the boat: the family keeps 1. "This is misleading to player ... please instead just catch and display 5." Showing only: `LiveFish.aboard()` counts `own`; the catch, the family's
   meal and the times stay. The house card says that the family has eaten of its own catch.
-- [ ] **N6 · Upgrades.** (a) A house that is ready shows its trade's picture beside the mark. (b) On the card, above "Upgrade every house when ready", a second box: "Upgrade every Lvl X house when ready", X = the level of the house that is open. (c) The marks are hidden unless a switch in the Menu shows them or
+- [x] v1.460 **N6 · Upgrades.** (a) A house that is ready shows its trade's picture beside the mark. (b) On the card, above "Upgrade every house when ready", a second box: "Upgrade every Lvl X house when ready", X = the level of the house that is open. (c) The marks are hidden unless a switch in the Menu shows them or
   a Shift key is held; **Shift and a left click on a ready house upgrades it at once.** Shift with Tab, and Shift with the approve brush, stay as they are.
-- [ ] **N7 · Coin's hover panel:** "Net yesterday: +3 per day" in place of "Yesterday: +3." And the line "new homes" (`homes`) is what house upgrades cost: call it that.
-- [ ] **N16 · Limits on the lime kiln's card.** "6 is too low." 6 is `keep_most` in `lime.json`. The town's limit for lime with - and + on the kiln's own card, the same setting as on the Production screen; and a higher start than 6 (Claude's pick: 20).
-- [ ] **N23 · Boat House and Tall Boat House go** from the Build menu, with their data ("they don't do anything"; `households.json`: "for its looks: no rule yet"). `data/play.json` places them in a scripted town.
-- [ ] **N28 · Ten save slots**, and the autosave.
-- [ ] **N30 · Coin takes no room in a boat's hold** when a town is founded (now 5 coin take 1 space). The boat still says how much coin it carries.
-- [ ] **N32 · "Delete", and a warning before loading.** Every "Take it away" and "take away" in the game becomes "Delete" (he pressed it thinking that the boat would sail, and lost his pier). A pier, quay, breakwall, store house, church or well asks once first. Loading a save, and New game, ask: save first, go on without
+- [x] v1.460 **N7 · Coin's hover panel:** "Net yesterday: +3 per day" in place of "Yesterday: +3." And the line "new homes" (`homes`) is what house upgrades cost: call it that.
+- [x] v1.460 **N16 · Limits on the lime kiln's card.** "6 is too low." 6 is `keep_most` in `lime.json`. The town's limit for lime with - and + on the kiln's own card, the same setting as on the Production screen; and a higher start than 6 (Claude's pick: 20).
+- [x] v1.460 **N23 · Boat House and Tall Boat House go** from the Build menu, with their data ("they don't do anything"; `households.json`: "for its looks: no rule yet"). `data/play.json` places them in a scripted town.
+- [x] v1.460 **N28 · Ten save slots**, and the autosave.
+- [x] v1.460 **N30 · Coin takes no room in a boat's hold** when a town is founded (now 5 coin take 1 space). The boat still says how much coin it carries.
+- [x] v1.460 **N32 · "Delete", and a warning before loading.** Every "Take it away" and "take away" in the game becomes "Delete" (he pressed it thinking that the boat would sail, and lost his pier). A pier, quay, breakwall, store house, church or well asks once first. Loading a save, and New game, ask: save first, go on without
   saving, or cancel.
-- [ ] **N33 · Tab goes only to islands that are charted** (`Chart.known`); Shift+Tab too.
-- [ ] **N37c · The well's price for a new town.** It says "free", but the site wants 8 stone and 50 coin, and more stone to level a slope. Say that, with the numbers for the spot under the mouse.
-- [ ] **N42 · The goal card counts one town.** "33 plots approved, 32 with a house" counts every town under the name Porto Vecchio (`field_screens.gd`, end of the hint). Only the town it names. (Whether houses on Gorgona belong to the wrong town as well: he is sending a save. Not part of this box.)
+- [x] v1.460 **N33 · Tab goes only to islands that are charted** (`Chart.known`); Shift+Tab too.
+- [x] v1.460 **N37c · The well's price for a new town.** It says "free", but the site wants 8 stone and 50 coin, and more stone to level a slope. Say that, with the numbers for the spot under the mouse.
+- [x] v1.460 **N42 · The goal card counts one town.** "33 plots approved, 32 with a house" counts every town under the name Porto Vecchio (`field_screens.gd`, end of the hint). Only the town it names. (Whether houses on Gorgona belong to the wrong town as well: he is sending a save. Not part of this box.)
 
 **Batch 2, faults.** Each stands alone.
-- [ ] **N9 · A built house keeps its floor height.** ("agree") A new road up the hill behind a row made one house jump up a storey, on a blank wall with stairs that end at the neighbour (`09a` to `09c`). Read: `_floors()` takes the floor from the house's lane; a house by the piazza has none (`path` -1), so
+- [x] v1.461 **N9 · A built house keeps its floor height.** ("agree") A new road up the hill behind a row made one house jump up a storey, on a blank wall with stairs that end at the neighbour (`09a` to `09c`). Read: `_floors()` takes the floor from the house's lane; a house by the piazza has none (`path` -1), so
   `lane_y_at()` takes the nearest lane, however high. An approved house keeps the floor it was given (kept with the house, as its door steps are). A new house without a lane of its own takes the ground or the piazza at its door, never a lane behind it. Test: his row, then the road.
-- [ ] **N20 · Cart roads read the ground as it is shown now.** ("Cart road would read terrain after terrace, or what's now displayed rather than what previously existed.") Read: `CartRoads.map()` works on `Island.isles[i].h`, the island as it was made, so a flat that he built is still judged as the old slope.
+- [x] v1.462 **N20 · Cart roads read the ground as it is shown now.** ("Cart road would read terrain after terrace, or what's now displayed rather than what previously existed.") Read: `CartRoads.map()` works on `Island.isles[i].h`, the island as it was made, so a flat that he built is still judged as the old slope.
   Terraces he builds and pulls down, piazzas, and anything else that changes the drawn ground must count: the check, the green, amber and red shading, the reason given, and the road's own height. Worked out again only round what changed. A terrace under a cart road cannot be pulled down, as with a house. Test: a slope that is refused, a
   terrace on it, the same line allowed. It belongs beside K7.
-- [ ] **N38 · No sea through a piazza that is being built**, nor in the boxes view. Read: `sync_pads()` lists a town site's piazza at once and `_cut_pads()` cuts the ground away for it, while its paving is laid only when the town is founded (quays already wait for theirs). The boxes view hides the paving with the buildings
+- [ ] **N25 · The stone base under a building on a slope is hidden with the spring rings.** His small mule stable hangs in the air (`25`). Found and seen in his town (v1.457, the cloud): the base is made, 4 m deep, but `services_changed()` puts it in `springs_mi`, the mesh of the blue spring rings, and
+  `_apply_layers()` hides that mesh whenever no building tool is chosen (the clean view, v1.282). Everything else in the same `MeshBuilder` goes with it: pads, stall legs, footings over water. Only the rings belong to the layer; the stonework gets a mesh of its own, always drawn, and it casts a shadow. Before and after:
+  `docs/mockups/gaps-and-slopes/item-25-missing-stone-base.jpg`. Test: no tool chosen, the base is there.
+- [x] v1.461 **N38 · No sea through a piazza that is being built**, nor in the boxes view. Read: `sync_pads()` lists a town site's piazza at once and `_cut_pads()` cuts the ground away for it, while its paving is laid only when the town is founded (quays already wait for theirs). The boxes view hides the paving with the buildings
   (`services_node.visible`). Bare levelled earth until the paving lies; paving stays in the boxes view.
-- [ ] **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
+- [ ] v1.462 so far (N19) **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
   drew the road on the left (`19`): one kind of stone where they meet. Tick this when all three are right.
-- [ ] **N10 · The boulder behind the houses at Porto Vecchio goes** (`10`, the one in the red frame; the big cliff on the right stays). "Too restrictive for town planning." Ground there that can be built on.
-- [ ] **N13 · The winch stands in the middle of the boat ramp's top** (`13`, the orange cross), its rope straight down to the bow. The boat stops short of it, and people and carriers pass on either side.
-- [ ] **N43 · Gorgona's green stone less green** ("looks unnatural"): grey with a breath of green (`stone.json`, `gorgona`). Old beside new.
+- [x] v1.461 **N10 · The boulder behind the houses at Porto Vecchio goes** (`10`, the one in the red frame; the big cliff on the right stays). "Too restrictive for town planning." Ground there that can be built on.
+- [x] v1.461 **N13 · The winch stands in the middle of the boat ramp's top** (`13`, the orange cross), its rope straight down to the bow. The boat stops short of it, and people and carriers pass on either side.
+- [x] v1.461 **N43 · Gorgona's green stone less green** ("looks unnatural"): grey with a breath of green (`stone.json`, `gorgona`). Old beside new.
 
 **Batch 3, boats and new towns.** N34 first.
 - [ ] **N34, N36 · Boats sail at a real speed.** Read: every trip is counted in whole days (`Voyages.days_for`, at least 1; `reach` 300 m a day for a gozzo) and the boat is drawn along its course by the share of the day. When the day went from 210 to 720 s (v1.298 on), the gozzo went from 1.4 to 0.4 m/s; people
@@ -1265,7 +1275,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 
 **Batch 4, new things.**
 - [ ] **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
-- [ ] **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
+- [x] v1.462 **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
 - [ ] **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
 - [ ] **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
   join. **"Please give your best of 4 attempts"**: his word for this one job, over the rule of three.
@@ -1277,14 +1287,38 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   3. **Vivaldi, "Winter", Largo**, 2:12. John Harrison with the Wichita State University Chamber Players. Creative Commons Attribution-ShareAlike 3.0: name them, and leave the recording as it is, under the same licence. Track 11 of https://archive.org/details/The_Four_Seasons_Vivaldi-10361
   If a page says something else about its licence than is written here, leave that piece out and tell him. He has not heard them yet: each must be easy to take out.
 
+**Batch 5, slopes and gaps** ("go": his ticks in the chat, 27 Dec, afternoon). The pictures are the target: `docs/mockups/gaps-and-slopes/`, drawn over his own town at v1.457; `drawn-with.gd.txt` there is the script that drew them, rough but working (cutting the ground, walls, steps, crops). Not in hand yet: these are for after the break
+(see "The next break" in "The order"). One version of each, then his feedback.
+- [ ] **N26 · Placed buildings sit at the midpoint of their slope.** ("Yes, add it", to: "at the midpoint, cut into the hill behind and with a stone terrace in front, as in the mock-up".) `item-26-buildings-on-slopes.jpg`. After N25 and KA3.
+  - The floor is halfway between the lowest and the highest ground under the building's outline. Now the chapel (`own_base`) takes the ground under its middle and its apron hangs in the air, and the small mule stable (`base_low`) takes the highest corner.
+  - Where the hill stands higher it is cut away, with a low stone wall holding it back. Where it is lower, the building stands on a walled stone terrace of the town's own stone. In the mock-up: 0.5 to 0.75 m of paving at the sides and back, 2.9 m in front of the chapel, 1.15 m in front of the stable.
+  - Steps from the door's side down to the ground. When the fall in front is too much for them (the stable: about 2 m, straight over the lane), a level way in from the side, where the hill is as high as the floor. People, mules and carriers really go that way.
+  - The terrace is ground like any other: the rules' height, walking, plants, cart roads (N20) and the ghost before he clicks all know it, and it needs its room free of lanes, houses and other buildings. On nearly level ground nothing changes. Placed buildings only: no houses, wells, piazzas or harbour pieces. The
+    churches and the lime kiln have their own way of sitting on a slope: leave them, unless they look wrong beside the others. No extra price for now (Claude's pick, told to him).
+- [ ] **N14, N15 · One tool that fills the gaps between houses.** `item-14-small-pocket.jpg`, `item-15-larger-gap-from-the-lane.jpg`, `item-15-larger-gap-from-above.jpg`. After N26, which cuts and walls the ground in the same way. It also answers "The gaps left inside a ring of houses", further down.
+  - He points at free ground that is shut in by houses, walls, lanes or a piazza; the gap is outlined; he clicks and chooses what fills it, each choice with its picture and price. The tool makes the small terraces, walls and steps by itself, and it can be deleted again.
+  - **Small pocket** (up to about 15 m2): pots and a stone bench; fishing gear; a lemon tree and a bench. All three.
+  - **Larger gap:** a cobbled court; a lemon garden; a vegetable plot. All three. **The vegetable plot is only for its looks for now** ("just visuals for now"): no new food, nobody works there, nothing is sold. The lemon garden and the court are for looks too (Claude's pick, told to him).
+  - **"Informed by surrounding environment or buildings"** (his own words, added to the small pocket's choices). Taken as: what the tool offers first, and the pieces it puts there, follow what stands round the gap, and he can still choose another. By the harbour or fishing houses, nets and pots; by an osteria or a piazza, bench and flower
+    pots; by lemon growers or gardens, the lemon tree. Colours, stone and pots follow the houses beside it. The same for the larger gap where it makes sense.
+  - Doors, stairs, ways, the kiln's mouth and stalls stay free, and people can walk in from the lane. If he draws plots over a filled gap, it gives way, and the game says so. In the mock-up a pot stands a little inside the house wall and the handcart is in the way by the kiln: do better. Use the game's own plants where there are any.
+
 **Waiting for Adam. Not jobs yet: build nothing of these.**
-- **N26, placed buildings on a slope, and N14, N15, a tool to fill the gaps between houses:** mock-ups are being made for him in the chat. His yes, with the pictures, will be written here.
 - **N2, the foam at the beach and the rocks:** his video is still to come. **N3**, how long foods keep. **N39, N40**, the screen for new towns and fleets (first a mock-up). **N21, N31**, hunger, cold and people without a home. **N22** rain. **N24** lamps, strings of lights and bunting. **N27**, the money, with upkeep for quays and
   breakwalls. To talk over, one at a time.
 
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
 
+- **The next break: a fresh Code chat** (Adam, 27 Dec, afternoon, ticked: "Fresh Code chat at next break"). It saves usage: most of the main chat's cost is reading its own long conversation again. **The break comes when KA3 with KA8 is out.** Until then go on as now. From then on finish what is in hand, start nothing new, and then:
+  1. Everything is pushed; nothing is left only on this machine. JL1 is done, or its time is over.
+  2. `tools/run/job_audit.py` over the last jobs and the job log filled in: those records are only on this machine.
+  3. A handoff in `claude/`, short: what is out, what is open, what was tried and did not work, where things lie, and what Adam has said in this chat that is not in this file yet.
+  4. **Cancel every booked "Carry on" message**, so that the old chat does not start beside the new one.
+  5. Tell Adam in this chat that it is time, with the one or two lines to paste into the new chat, and stop.
+  The new chat goes on with batch 5, the rest of Part N, KA9 and K6.
+- **Move the finished work out of this file** (Adam, 27 Dec, ticked: "Move finished jobs out of plan"). This run does it itself, between two jobs, at a moment when no helper is changing this file: Parts A to Y, where every box is ticked or marked, go word for word into `claude/plots-checks-and-cliffs-done.md`, with one line here that says so.
+  "Read first", what Adam decided, the rules, the open boxes, "The order", what is to be talked over and "Not in this run" stay; lines of "The order" and "Honest limits" about finished jobs go along. Nothing is thrown away. From then on a finished job moves over in the push that ticks it. No version.
 - **Part N (27 Dec) comes after the jobs in hand** (K7, KA3 with KA8, KA9); its batches 1 and 2 may start beside them wherever the rule "Do not leave a job waiting" allows. N20 goes with K7, N17 after K7, N5 after KA3, N35 after N34. K6 (Godot 4.8) at a moment when nothing is half done.
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
@@ -1311,7 +1345,7 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 ## To talk over with Adam later: not jobs (added 26 Dec, 2:02 am)
 "I don't want you to act on those yet. These are things we'll just discuss later on." **Do not build, plan, mock up or look into these.** They are not open boxes.
 - **An archway to walk through between houses.** "I'd like to create a archway to walk between houses."
-- **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block).
+- **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block). **Talked over since: N14, N15 now** (27 Dec). The answer on small loops still stands.
 - **Upkeep for harbours and quays, or a limit on how much harbour can be built** (added 26 Dec, 2:22 am). "It's about Harbor and [quay] maintenance costs, or what the maximum amount of
   Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
   may be 90 m long at most, but there is no limit on how many.

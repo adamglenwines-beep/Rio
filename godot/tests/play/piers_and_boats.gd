@@ -1407,7 +1407,7 @@ func _l4_test() -> void:
 		var shp := []
 		if str(o.kind) in ["dock", "pier"]:
 			shp = Piers.shapes(Piers.line_of(o, game.field.dock_length() - Piers.head()), 0.0)
-		elif str(o.kind) in ["dockhouse", "slipway", "boat_house", "boat_house_tall"] or game.field.height((o.at as Vector2).x, (o.at as Vector2).y) < 0.5:
+		elif str(o.kind) in ["dockhouse", "slipway"] or game.field.height((o.at as Vector2).x, (o.at as Vector2).y) < 0.5:
 			shp = [game.field.service_shape(o, 0.0)]
 		for sh2 in shp:
 			for q in sh2:

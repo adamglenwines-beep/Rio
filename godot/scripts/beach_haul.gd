@@ -133,6 +133,13 @@ static func _plan(G: Dictionary, rest: float, most: int) -> Dictionary:
 		"one": float(cfg.winch.seconds if ramp else cfg.heave.beach), "rests": PackedFloat32Array(), "slid": 0.0}
 
 
+## N13: the man walks off from `from` and is at `at`; the child still stands at `child`: he goes round it at arm's length (times.clear, or as near as he stood before).
+static func round_child(at: Vector2, from: Vector2, child: Vector2) -> Vector2:
+	var keep := minf(float(cfg.times.clear), from.distance_to(child))
+	var d := at - child
+	return at if d.length() >= keep or d.length() < 0.001 else child + d.normalized() * keep
+
+
 ## His way on a ramp between the boat (`b`, metres to the side of the ramp's middle and out from its top) and the winch, there or back, in small steps: round the
 ## end of the crank and not through the winch, and on his way back round the child, by the points in data/beach_haul.json (winch.there_by, back_by).
 static func winch_way(b: Vector2, there: bool) -> PackedVector2Array:

@@ -46,5 +46,11 @@ func _initialize() -> void:
 	Chart.on = false
 	ok(Chart.known("palmaria") and Chart.known("giannutri"), "Sea chart off: every island is known")
 	Chart.on = true
+	# N33: Tab goes round the charted islands only
+	var Cam := load("res://scripts/orbit_camera.gd")
+	var seen := [true, false, true, false]
+	var open := func(i: int) -> bool: return seen[i]
+	ok(Cam.next_isle(0, 1, 4, open) == 2 and Cam.next_isle(2, 1, 4, open) == 0 and Cam.next_isle(0, -1, 4, open) == 2, "N33: Tab and Shift+Tab pass over islands that are not charted")
+	ok(Cam.next_isle(0, 1, 4, func(i: int) -> bool: return i == 0) == 0, "N33: with one charted island they stay there")
 	print("Chart tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

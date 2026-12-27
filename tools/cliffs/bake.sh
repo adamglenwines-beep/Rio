@@ -15,6 +15,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 timeout 300 godot --headless --path "$top/godot" -s res://tools/cliff_ground.gd -- --to="$work"
 rm -f "$work"/*.clf
 python3 "$top/tools/cliffs/make_cliffs.py" "$work" "$@"
+python3 "$top/tools/cliffs/take_out.py" "$work" "$@"          # N10: single outcrops that are not wanted
 cp "$work"/*_[nm].webp "$top/godot/kit/cliffs/"
 timeout 600 godot --headless --path "$top/godot" -s res://tools/pack_cliffs.gd -- --from="$work"
 timeout 900 godot --headless --path "$top/godot" --import > /dev/null 2>&1 || true

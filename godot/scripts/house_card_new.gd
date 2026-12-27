@@ -535,26 +535,18 @@ static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxCo
 		_button_look(ub, not bool(U.blocked))
 		if str(U.line) != "":
 			wrapl(label(uv, str(U.line), "quiet", col("red"))).name = "Blocked"
-		var auto := CheckBox.new()
-		auto.name = "AutoUpgrade"
-		auto.text = str(W("auto"))
-		auto.tooltip_text = str(HouseCard.W("auto_tip"))
-		auto.focus_mode = Control.FOCUS_NONE
-		auto.button_pressed = Upgrades.auto
-		for st in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-			auto.add_theme_color_override(st, col("text"))
-		auto.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.quiet))
-		auto.add_theme_icon_override("unchecked", _tick_icon(false))
-		auto.add_theme_icon_override("checked", _tick_icon(true))
-		auto.add_theme_constant_override("h_separation", 8)
-		auto.toggled.connect(func(v: bool):
+		var lvl := int(U.level) - 1                               # N6: every house of this one's level, and every house
+		var changed := func():
+			field.refresh(false)
+			field._fill_picker()
+		uv.add_child(_auto_box("AutoLevel", str(W("auto_level")) % lvl, str(HouseCard.W("auto_level_tip")) % lvl, Upgrades.auto_levels.has(str(lvl)), func(v: bool):
+			Upgrades.set_level(lvl, v)
+			changed.call()))
+		uv.add_child(_auto_box("AutoUpgrade", str(W("auto")), str(HouseCard.W("auto_tip")), Upgrades.auto, func(v: bool):
 			Upgrades.auto = v
 			if field.up_btn:
 				field.up_btn.text = " Upgrades automatic: %s " % ("on" if v else "off")
-			if v:
-				field.refresh(false)
-			field._fill_picker())
-		uv.add_child(auto)
+			changed.call()))
 	if str(U.get("gives", "")) != "":
 		var gp := panel(right, "box", 10)
 		gp.name = "UpgradeGives"
@@ -565,6 +557,24 @@ static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxCo
 		var gl := wrapl(label(gh, str(U.gives)))
 		gl.name = "Gives"
 		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## A box to tick under the Upgrade button.
+static func _auto_box(id: String, words: String, tip: String, ticked: bool, toggled: Callable) -> CheckBox:
+	var auto := CheckBox.new()
+	auto.name = id
+	auto.text = words
+	auto.tooltip_text = tip
+	auto.focus_mode = Control.FOCUS_NONE
+	auto.button_pressed = ticked
+	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		auto.add_theme_color_override(st, col("text"))
+	auto.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.quiet))
+	auto.add_theme_icon_override("unchecked", _tick_icon(false))
+	auto.add_theme_icon_override("checked", _tick_icon(true))
+	auto.add_theme_constant_override("h_separation", 8)
+	auto.toggled.connect(toggled)
+	return auto
 
 
 static func _button_look(b: Button, on: bool) -> void:

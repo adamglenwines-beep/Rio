@@ -37,6 +37,7 @@ var osteria_looks := {}
 ## M6: a small marker over each ready house.
 var _ready_marks: Node3D = null
 var _ready_seen := 0
+var marks_held := false                  # N6: Shift is down (plot_field.gd _process reads the key)
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
 var edit_mi: MeshInstance3D
@@ -60,8 +61,7 @@ const SoftFoot := preload("res://scripts/soft_foot.gd")
 var soft_foot := SoftFoot.new()          # V10: dirt and weeds at the foot of painted houses
 var _feet_sig := 0
 var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
-var cart_shade: MeshInstance3D = null       # the green / amber / red shading of the ground, shown while the tool is picked
-var _cart_shade_for := ""
+var cart_shade: CartShade = null       # the green / amber / red shading of the ground, shown while the tool is picked
 ## R4 (v1.176, Adam: "it's just not needed"): no lane across a piazza's paving. A path may start or end at a
 ## piazza's edge; a stretch that runs over the paving further in than lane.paving.edge metres is added to
 ## the route's "bad" stretches (shown red, the path not kept) and "paving" is set. Lanes already there (an
@@ -340,6 +340,8 @@ func _draw_osteria_front(root: Node3D, s: Dictionary) -> void:
 func _draw_town_site(root: Node3D, s: Dictionary) -> void:
 	var o := root.position
 	var r := Towns.radius_at(s.at)
+	if hill and s.has("pad_y"):                             # N38: bare levelled earth where the hill is cut away, until the paving lies
+		SiteGround.draw(root, s.at, float(s.pad_y), func(a: float) -> float: return Towns.rim(s.at, a) + float(Levelling.cfg.margin), func(p: Vector2) -> float: return height_raw(p.x, p.y))
 	# F4: the Blender-made site (stakes and rope, the shaft, stone, the coin chest)
 	PropKit.ready()
 	for k in 16:
@@ -367,16 +369,18 @@ func _draw_town_site(root: Node3D, s: Dictionary) -> void:
 		PropKit.add(root, "townsite_coin", Vector3(cp.x, (height(s.at.x + cp.x, s.at.y + cp.y) if hill else 0.0) - root.position.y, cp.y), -25.0)
 
 
+## M6: the marks over the houses that are ready to move up. N6: with the picture of the house's trade, and hidden until they are asked for (_look_marks).
 func _draw_ready_marks() -> void:
 	if _ready_marks != null:
 		_ready_marks.queue_free()
 		_ready_marks = null
-	if Upgrades.auto or Upgrades.ready.is_empty():
+	if Upgrades.ready.is_empty():                             # (a house that moves up by itself is never on this list)
 		_ready_seen = 0
 		return
 	var M: Dictionary = Upgrades.cfg.mark
 	_ready_marks = Node3D.new()
 	_ready_marks.name = "ReadyMarks"
+	_ready_marks.visible = marks_wanted()
 	add_child(_ready_marks)
 	for h in plots.houses:
 		if h.kind == "annex" or not Upgrades.ready.has(house_id(h)):
@@ -391,11 +395,46 @@ func _draw_ready_marks() -> void:
 		l.outline_size = 16
 		l.modulate = Color(M.colour[0], M.colour[1], M.colour[2])
 		l.position = _v3(h.m, float(h.get("floor_y", 0.0)) + float(int(h.floors)) * 3.0 + 1.5 + float(M.above))
+		l.set_meta("house", house_id(h))
 		_ready_marks.add_child(l)
+		var pic: Texture2D = GameUI.icon(str(GameUI.cfg.icons.jobs.get(str(h.get("use", "home")), ""))) if str(h.get("use", "home")) != "home" else null
+		if pic != null:
+			var sp := Sprite3D.new()
+			sp.texture = pic
+			sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sp.no_depth_test = true
+			sp.pixel_size = float(M.picture) / pic.get_height()
+			sp.offset = Vector2(0.0, -float(M.picture_down) / sp.pixel_size)
+			l.add_child(sp)
 	var n := Upgrades.ready.size()
 	if n > _ready_seen and game_ui:
-		game_ui.toast("%d house%s ready to upgrade. Click one, or the well for all of them." % [n, " is" if n == 1 else "s are"])
+		game_ui.toast(str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"])
 	_ready_seen = n
+
+
+## N6: do the marks show now? With the Menu's switch on, or while Shift is held and no tool is in hand (with the approve brush Shift means "take back").
+func marks_wanted() -> bool:
+	return Upgrades.show_marks or marks_held and (tool == "select" or tool == "use")
+
+
+## N6: Shift and a click at `sp`: the ready house there, by its mark or by the house itself ("" = none).
+func ready_at(sp: Vector2) -> String:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or _ready_marks == null:
+		return ""
+	var best := ""
+	var near := float(Upgrades.cfg.mark.click_px)
+	for l: Label3D in _ready_marks.get_children():
+		for down in [0.0, float(Upgrades.cfg.mark.picture_down)]:
+			var p: Vector3 = l.global_position - cam.global_basis.y * down
+			if not cam.is_position_behind(p) and cam.unproject_position(p).distance_to(sp) < near:
+				near = cam.unproject_position(p).distance_to(sp)
+				best = str(l.get_meta("house"))
+	if best == "":
+		var h = house_under(sp)
+		if h != null and Upgrades.ready.has(house_id(h)):
+			best = house_id(h)
+	return best
 
 
 ## M4: is this house bare stone (level 1, lime on, Stone origins on)?
@@ -1619,6 +1658,7 @@ func services_changed() -> void:
 	for c in services_node.get_children():
 		if not keep.has(c):
 			c.queue_free()
+	SiteGround.boxes_view(services_node, view == "boxes")       # (N38: what was drawn anew too)
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
@@ -3631,7 +3671,7 @@ func _draw_plots() -> void:
 	if show_houses and not Pace.old:                          # V3: nobody sees the slabs under the houses, so they are not made
 		plots_mi.mesh = null
 		plots_mi.visible = false
-		services_node.visible = view != "boxes"
+		SiteGround.boxes_view(services_node, view == "boxes")   # N38: the paving stays, the buildings go
 		return
 	var mb := MeshBuilder.new()
 	var in_whole := {}                                         # R10: annexes already drawn as part of their house's box
@@ -3711,7 +3751,7 @@ func _draw_plots() -> void:
 			mb.box("flat", Vector3(sv.at.x, float(sv.y) + hgt + 0.04, sv.at.y), Vector3(pad * 1.2, 0.08, pad * 1.2), Basis(Vector3.UP, PI / 4), Color(bc[0], bc[1], bc[2]).darkened(0.45))
 	plots_mi.mesh = mb.commit({"flat": flat_mat})
 	plots_mi.visible = not show_houses
-	services_node.visible = view != "boxes"
+	SiteGround.boxes_view(services_node, view == "boxes")   # N38: the paving stays, the buildings go
 
 
 ## The colour of a house in the boxes and uses views: its function's colour (data/uses.json).
@@ -4200,68 +4240,17 @@ func _draw_preview() -> void:
 	preview_mi.mesh = mb.commit({"preview": preview_mat, "ghost": ghost_mat})
 
 
-## D1: the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road
-## may run any way, amber where only across the slope, red where not at all. One flat-coloured square
-## every `shade.cell` metres, laid a little over the ground; made when first wanted.
+## D1: the ground shaded by the hillside rule while the Cart road tool is picked (scripts/cart_shade.gd): made when first wanted, brought up to date each time.
 func _cart_shade_show() -> void:
-	var want: bool = cart_mode and tool == "draw" and land == "island" and CartRoads.on
-	if not want:
+	if not (cart_mode and tool == "draw" and land == "island" and CartRoads.on):
 		if cart_shade:
 			cart_shade.visible = false
 		return
-	var key := "%d|%s" % [Island.isles.size(), str(CartRoads.cfg.shade)]
-	if cart_shade == null or _cart_shade_for != key:
-		if cart_shade:
-			cart_shade.queue_free()
-		_cart_shade_for = key
-		var Z: Dictionary = CartRoads.cfg.shade
-		var cols := [Color(), Color(Z.green[0], Z.green[1], Z.green[2], Z.green[3]), Color(Z.amber[0], Z.amber[1], Z.amber[2], Z.amber[3]), Color(Z.red[0], Z.red[1], Z.red[2], Z.red[3])]
-		var stride := maxi(1, int(Z.cell))
-		var lift := float(Z.lift)
-		var verts := PackedVector3Array()
-		var colours := PackedColorArray()
-		var drawn := {}                                          # island -> squares drawn green, amber, red (for the tests)
-		for i in Island.isles.size():
-			var M := CartRoads.map(i)
-			drawn[str(Island.isles[i].name)] = [0, 0, 0]
-			var m: int = M.n
-			var cls: PackedByteArray = M.cls
-			var half_c := float(stride) * float(Island.isles[i].cell) * 0.5
-			for row in range(0, m, stride):
-				for c in range(0, m, stride):
-					var kind := int(cls[row * m + c])
-					if kind == 0:
-						continue
-					var p := CartRoads.spot(i, row, c)
-					var col: Color = cols[kind]
-					drawn[str(Island.isles[i].name)][kind - 1] += 1
-					var q := [Vector2(p.x - half_c, p.y - half_c), Vector2(p.x + half_c, p.y - half_c), Vector2(p.x + half_c, p.y + half_c), Vector2(p.x - half_c, p.y + half_c)]
-					var v := []
-					for qq in q:
-						v.append(Vector3(qq.x, maxf(height(qq.x, qq.y), 0.0) + lift, qq.y))
-					for t in [0, 1, 2, 0, 2, 3]:
-						verts.append(v[t])
-						colours.append(col)
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = verts
-		arr[Mesh.ARRAY_COLOR] = colours
-		var mesh := ArrayMesh.new()
-		if not verts.is_empty():
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.vertex_color_use_as_albedo = true
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		cart_shade = MeshInstance3D.new()
+	if cart_shade == null:
+		cart_shade = CartShade.new()
 		cart_shade.name = "CartShade"
-		cart_shade.mesh = mesh
-		cart_shade.material_override = mat
-		cart_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cart_shade.set_meta("squares", verts.size() / 6)
-		cart_shade.set_meta("drawn", drawn)
 		add_child(cart_shade)
+	cart_shade.lay()
 	cart_shade.visible = true
 
 

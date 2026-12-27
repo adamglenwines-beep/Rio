@@ -60,10 +60,10 @@ func _init() -> void:
 		prev = a
 		seen_n[a] = true
 		hh += 1.0 / 60.0
-	ok(never_down and seen_n.size() == 9, "aboard goes up a fish at a time, 0 to 8: %s" % str(seen_n.keys()))
-	ok(LiveFish.aboard(L3, float(FH.to) + 0.5) == 8, "the whole catch is aboard on the sail home")
+	ok(never_down and seen_n.size() == 7, "aboard goes up a fish at a time, 0 to 6 (N4: only what is carried off): %s" % str(seen_n.keys()))
+	ok(LiveFish.aboard(L3, float(FH.to) + 0.5) == 6, "the whole catch for the town is aboard on the sail home")
 	LiveFish.advance(TA, 14.0)
-	ok(LiveFish.aboard(L3, 14.0) == 8 and LiveFish.held(TA, "land:f3") == 0, "still aboard just before it lands")
+	ok(LiveFish.aboard(L3, 14.0) == 6 and LiveFish.held(TA, "land:f3") == 0, "still aboard just before it lands")
 	LiveFish.advance(TA, 14.5)
 	ok(LiveFish.aboard(L3, 14.5) == 0 and LiveFish.held(TA, "land:f3") + LiveFish._sum(TA.loads.filter(func(l): return str(l.from) == "land:f3").map(func(l): return [int(l.n), 0])) == 6, "landed: none aboard, the 6 to carry are ashore")
 	ok(LiveFish.aboard({"house": "x#lemons", "n": 5, "park": "house"}, 12.0) == 0, "a food made at a house has no boat")

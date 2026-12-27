@@ -111,7 +111,8 @@ static func build(inp_in: Dictionary) -> Dictionary:
 				var filled := clampi(int(L.get("filled", 0)), 0, places)
 				var ate := str(L.get("ate", ""))
 				row["ate"] = ate
-				row["sub"] = str(W.last_ate) % ate if ate != "" else str(W.last_ate_none)
+				row["own_catch"] = str(L.get("own", "")) if ate != "" else ""      # N4: a fishing family ate of its own catch
+				row["sub"] = str(W.last_ate_own if row.own_catch != "" and ate == row.own_catch else W.last_ate) % ate if ate != "" else str(W.last_ate_none)
 				if not met:
 					row["today"] = str(W.hungry) if bool(L.get("hungry", false)) else str(W.not_met)
 				elif row.mark == "amber":
@@ -223,9 +224,10 @@ static func _hover(row: Dictionary, nm: String, W: Dictionary) -> String:
 		var ate := str(row.get("ate", ""))
 		if str(row.mark) == "red":
 			return str(H.food_red) + (" " + cap(str(row.why)) + "." if str(row.why) != "" else "")
+		var own := " " + str(H.food_own) % str(row.own_catch) if str(row.get("own_catch", "")) != "" else ""
 		if str(row.mark) == "amber":
-			return str(H.food_amber) % ate
-		return str(H.food_fresh if int(home.places) <= 1 else H.food_green) % ate
+			return str(H.food_amber) % ate + own
+		return str(H.food_fresh if int(home.places) <= 1 else H.food_green) % ate + own
 	if str(home.kind) == "from":
 		if bool(row.met):
 			return str(H.good_met) % [cap(nm), str(home.words).left(1).to_lower() + str(home.words).substr(1)]

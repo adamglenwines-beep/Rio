@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.459 · The map starts without terraces"
+const VERSION := "v1.462 · Terraces built stone by stone, and cart roads that see them"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -1090,6 +1090,7 @@ func _island_views() -> void:
 	views.append_array(isle_views)
 	cam.presets = views
 	cam.isle_views = isle_views
+	cam.isle_open = func(i: int) -> bool: return Chart.known(str(Island.isles[i].name))      # N33
 	cam.sea_view = sea_view
 	var J: Dictionary = Island.sea.get("jump", {})
 	cam.sea_key = OS.find_keycode_from_string(str(J.get("overview_key", "M")))
@@ -1113,7 +1114,7 @@ func _island_views() -> void:
 	panel.position = Vector2(-px - float(J.map_margin[0]), -px - float(J.map_margin[1]))
 	sea_map_panel = panel
 	panel.self_modulate = Color(0.55, 0.75, 0.9, 0.85)
-	panel.tooltip_text = "The sea. Click an island to go there (Tab: next island; %s: the whole sea)." % str(J.get("overview_key", "M"))
+	panel.tooltip_text = "The sea. Click an island to go there (Tab: next island you have charted; %s: the whole sea)." % str(J.get("overview_key", "M"))
 	layer.add_child(panel)
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
@@ -2131,6 +2132,7 @@ func _rock_look() -> void:
 		# picture of a wall; toned to the wall's average colour so far walls (flat) match near ones
 		if terrace_piece_mat == null:
 			terrace_piece_mat = terrace_mat.duplicate()
+			terrace_piece_mat.shader = load("res://shaders/plaster_tex.gdshader")      # (N19: the flat face is drawn another way)
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
 		terrace_piece_mat.set_shader_parameter("gain", float(w.gain))

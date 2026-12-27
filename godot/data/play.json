@@ -225,8 +225,6 @@
   "quay",
   "slipway",
   "dockhouse",
-  "boat_house_tall",
-  "boat_house",
   "trade_post",
   "outpost",
   "olive_press",
@@ -563,16 +561,6 @@
    ]
   ],
   "buildings": [
-   [
-    "boat_house_tall",
-    90,
-    -60
-   ],
-   [
-    "boat_house",
-    80.8,
-    -40
-   ],
    [
     "olive_press",
     66,

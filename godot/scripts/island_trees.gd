@@ -463,7 +463,7 @@ func _place(b: Dictionary, i: int) -> bool:
 	elif not no and Terraces.some:                         # a terrace of the player's under a tree that grew there before
 		var t := Terraces.spot(p)
 		var L: Dictionary = Terraces.cfg.look
-		no = t.x > float(L.trees_off) and not _crop(p)     # (his to plant: wild trees give way, those of an olive grove stay)
+		no = (t.x > float(L.trees_off) or Terraces.on_works(p, float(L.trees_off))) and not _crop(p)     # (his to plant: wild trees give way, those of an olive grove stay)
 		for o: Vector2 in [Vector2.ZERO, Vector2(0.7, 0), Vector2(-0.7, 0), Vector2(0, 0.7), Vector2(0, -0.7)]:
 			no = no or Terraces.spot(p + o).y > float(L.plants_steep)
 		if not no and t.x > 0.0:

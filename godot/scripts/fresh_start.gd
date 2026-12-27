@@ -310,7 +310,7 @@ func _terrace(s: Dictionary, tid: int) -> String:
 		return why
 	var w: Dictionary = Terraces.walls[-1]
 	field.refresh(false)
-	_say("%s builds a terrace: a wall of %d m from (%.0f, %.0f) for %d stone, %d m2 of flat ground, planted with %s; stone now %d" % [str(b.name), roundi(best.long), best.from.x, best.from.y, int(w.paid), roundi(Terraces.area(w)), str(Terraces.crop_of(str(w.crop)).what), int(b.stock.get("stone", 0))])
+	_say("%s builds a terrace: a wall of %d m from (%.0f, %.0f) for %d stone, %d m2 of flat ground, planted with %s; stone now %d" % [str(b.name), roundi(best.long), best.from.x, best.from.y, int(w.paid), roundi(Terraces.area(w)), str(Terraces.crop_of(str(w.next_crop if Terraces.under_way(w) else w.crop)).what), int(b.stock.get("stone", 0))])
 	return ""
 
 
@@ -434,7 +434,10 @@ func _do(s: Dictionary) -> String:
 						return "%s cannot have a reserve" % str(s.good)
 				_say("%s keeps a reserve of %d %s" % [str(b.name), Limits.reserve(b, str(s.good)), str(s.good)])
 			else:
-				Limits.change_limit(b, str(s.good), 1)
+				if Limits.limit(b, str(s.good)) < int(s.n):
+					Limits.change_limit(b, str(s.good), 1)
+				while Limits.limit(b, str(s.good)) > int(s.n):    # N16: the kilns start at 20
+					Limits.change_limit(b, str(s.good), -1)
 				while Limits.limit(b, str(s.good)) >= 0 and Limits.limit(b, str(s.good)) < int(s.n):
 					Limits.change_limit(b, str(s.good), 1)
 				_say("%s sets a limit of %d on %s (the stock is %d)" % [str(b.name), Limits.limit(b, str(s.good)), str(s.good), int(b.stock.get(s.good, 0))])

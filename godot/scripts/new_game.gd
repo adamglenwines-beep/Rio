@@ -18,6 +18,7 @@ static func forget() -> void:
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
 	Upgrades.reset()
+	SaveGame.mine = ""                                        # N32: the slot this game was last saved to
 	Trades.reset()
 	Records.reset()
 	Routes.reset()
@@ -48,7 +49,7 @@ static func forget() -> void:
 ## 2. The town's own variables in plot_field.gd.
 const FIELD := [
 	# half done with a tool, and what the pointer was on
-	"drawing", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "_ghost", "_hover", "_hover_ok",
+	"drawing", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "well_spot", "_ghost", "_hover", "_hover_ok",
 	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
 	"edit_ghost_why", "edit_last_ok", "ask_from", "ask_preview", "zd_hover", "zd_drag", "zd_drag_zone", "zd_drag_moved", "_zd_planning",
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
@@ -71,7 +72,7 @@ const FIELD := [
 	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_fronts", "_fronts_for", "_cut_fronts", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
 	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig",
-	"_pier_sig", "_cart_shade_for", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
+	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
 ]
 

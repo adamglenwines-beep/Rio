@@ -722,6 +722,8 @@ func _on_terrace(p: Vector2, small: bool, wide: float, luck: float) -> float:
 	for o: Vector2 in [Vector2(wide, 0), Vector2(-wide, 0), Vector2(0, wide), Vector2(0, -wide)]:
 		if Terraces.spot(p + o).y > float(L.plants_steep):
 			return NAN
+	if Terraces.on_works(p):                                   # N17: the ground of one that is being built is cleared first
+		return NAN
 	if t.x <= 0.0:
 		return INF
 	if t.y > float(L.plants_steep) or terraces_rock.is_valid() and terraces_rock.call(p, wide):

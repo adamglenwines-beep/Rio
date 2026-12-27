@@ -9,6 +9,7 @@ Every version of Borgo that the history still shows, with its model, effort, fin
 - [Godot, v1.1 to v1.130](2-godot-v1.1-to-v1.130.md): 128 versions, 120 with a picture
 - [Godot, v1.131 to v1.312](3-godot-v1.131-to-v1.312.md): 182 versions, 137 with a picture
 - [Godot, v1.313 to v1.458](4-godot-v1.313-to-v1.458.md): 146 versions, 104 with a picture
+- [Attempts at one job](attempts.md): the tries at 32 jobs, and which one was kept
 
 There are 474 versions. 377 have a picture, 452 name their model, and 231 have an effort setting.
 

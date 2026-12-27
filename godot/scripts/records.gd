@@ -95,6 +95,12 @@ static func _blank() -> Dictionary:
 	return {"made": 0, "used": 0, "in": 0, "out": 0, "lost": 0, "stock": 0, "start": 0, "by": {}}
 
 
+## A reason in words. N7: coin that goes to "homes" is what house upgrades cost (a new home costs goods, no coin).
+static func why_words(reason: String, good := "") -> String:
+	var R: Dictionary = cfg.reasons[reason]
+	return str(R.get("coin_words", R.words)) if good == "coin" else str(R.words)
+
+
 static func _add(e: Dictionary, reason: String, n: int) -> void:
 	if n == 0:
 		return

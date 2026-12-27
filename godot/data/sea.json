@@ -26,7 +26,7 @@
  "overview": [225, 0, -190, 0, -75, 1150, 44],
  "overview_about": "The fixed view of the whole sea: turning point x, y, z, then yaw, pitch, distance, field of view.",
  "jump": {
-  "about": "Moving between islands: the Tab key goes to the next island's opening view (Shift+Tab the one before), the key in `overview_key` shows the whole sea, and the small map at the bottom right (size `map_px`, `map_margin` pixels from the corner) jumps to the island clicked. map_on=false hides the map.",
+  "about": "Moving between islands: the Tab key goes to the opening view of the next island that is charted (Shift+Tab the one before; N33), the key in `overview_key` shows the whole sea, and the small map at the bottom right (size `map_px`, `map_margin` pixels from the corner) jumps to the island clicked. map_on=false hides the map.",
   "overview_key": "M",
   "map_on": true,
   "map_px": 150,

@@ -1,0 +1,538 @@
+extends RefCounted
+## Mock-up only (chat of 27 Dec 2026): items 14, 15 and 26 of Adam's feedback, built over his saved town. Not part of the game.
+const QA := preload("res://tests/qa/qa.gd")
+const SoftFoot := preload("res://scripts/soft_foot.gd")
+var f
+var m
+var plants := {}
+
+func run(m_, keep) -> void:
+	m = m_
+	f = m.field
+	var J: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/mock/do.json"))
+	var G: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/mock/gap2.json"))
+	var P: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/mock/pocket.json")) if FileAccess.file_exists("/home/claude/mock/pocket.json") else {}
+	f.springs_mi.visible = false
+	m._set_time(float(J.get("hour", 10.5)))
+	for what in J.do:
+		var root := Node3D.new()
+		f.add_child(root)
+		var bare := []
+		for T in (G.court if what == "court" else (G.veg if what in ["veg", "lemon"] else [])):
+			bare.append(T.poly)
+		if what in ["pots", "nets", "tree"]:
+			bare.append(P.floor)
+		var undo := _bare(bare)
+		var back := []
+		match what:
+			"court": _court(root, G)
+			"lemon": _lemons(root, G)
+			"veg": _veg(root, G)
+			"pots", "nets", "tree": _pocket(root, P, what)
+			"base": f.springs_mi.visible = true
+			"slope": 
+				back.append(_slope(root, "chapel", undo))
+				back.append(_slope(root, "small_mule_stable", undo))
+		for V in J.views:
+			if V.size() > 8:
+				m._set_time(float(V[8]))
+			QA.look(m, Vector3(V[1], f.height(V[1], V[2]) + float(V[7]) if V.size() > 7 else f.height(V[1], V[2]) + 1.2, V[2]), V[3], V[4], V[5], V[6])
+			var t := Time.get_ticks_msec()
+			await QA.snap(m, "/home/claude/shots/%s_%s.%s" % [V[0], what, J.get("ext", "jpg")], 6)
+			print("SHOT ", V[0], " ", what, " ", Time.get_ticks_msec() - t, " ms")
+		root.free()
+		f.springs_mi.visible = false
+		for u in undo:
+			(u[0] as MultiMesh).set_instance_transform(u[1], u[2])
+		for q in back:
+			(q[0] as Node3D).position.y = q[1]
+			_give(f.cut)
+
+
+## Plants and loose stones on these pieces of ground are taken away (and can be put back).
+func _bare(polys: Array) -> Array:
+	var undo := []
+	if polys.is_empty():
+		return undo
+	var packed := []
+	var all := Rect2()
+	for p in polys:
+		var q := PackedVector2Array()
+		for v in p:
+			q.append(v if v is Vector2 else Vector2(v[0], v[1]))
+		packed.append(q)
+		for v in q:
+			all = Rect2(v, Vector2.ZERO) if all == Rect2() else all.expand(v)
+	for mi in m.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm: MultiMesh = mi.multimesh
+		if mm == null or mm.transform_format != MultiMesh.TRANSFORM_3D or f.services_node.is_ancestor_of(mi):
+			continue
+		var bb: AABB = mi.global_transform * mm.get_aabb()
+		if not Rect2(bb.position.x, bb.position.z, bb.size.x, bb.size.z).intersects(all):
+			continue
+		var pn := str(mi.get_parent().name)
+		if pn in ["PlayerWalls", "Vines"]:
+			continue
+		for i in mm.instance_count:
+			var t := mm.get_instance_transform(i)
+			var w: Vector3 = mi.global_transform * t.origin
+			if not all.has_point(Vector2(w.x, w.z)):
+				continue
+			for q in packed:
+				if Geometry2D.is_point_in_polygon(Vector2(w.x, w.z), q):
+					undo.append([mm, i, t])
+					mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(t.origin.x, -50, t.origin.z)))
+					break
+	print("BARE ", undo.size())
+	return undo
+
+
+## The cut map given to the ground's shader.
+func _give(c: PackedByteArray) -> void:
+	var mr = f.maps_rect()
+	var img := ImageTexture.create_from_image(Image.create_from_data(int(mr.size.x / f.CUT_CELL), int(mr.size.y / f.CUT_CELL), false, Image.FORMAT_R8, c))
+	for mt in [f.mats["field"], f.mats.get("terrace_face")]:
+		if mt != null:
+			(mt as ShaderMaterial).set_shader_parameter("cut_tex", img)
+
+
+# ---------------------------------------------------------------- item 26
+const SHAPE := {   # half width, back, front (metres from its middle), how far the forecourt reaches in front of the wall, margin
+	"chapel": {"w": 2.95, "b": 3.85, "f": 3.95, "court": 2.9, "side": 0.75, "steps": 2.2},
+	"small_mule_stable": {"w": 2.0, "b": 2.2, "f": 2.2, "court": 1.15, "side": 0.5, "wide": 1.35, "steps": 0.0}}
+
+func _slope(root: Node3D, kind: String, undo: Array) -> Array:
+	var node: Node3D = null
+	for n in f.services_node.get_children():
+		if str(n.get_meta("svc_kind", "")) == kind:
+			node = n
+	var S: Dictionary = SHAPE[kind]
+	var c := Vector2(node.position.x, node.position.z)
+	var fw := Vector2(sin(node.rotation.y), cos(node.rotation.y))
+	var sd := Vector2(fw.y, -fw.x)
+	var lo := INF
+	var hi := -INF
+	for i in 13:
+		for j in 13:
+			var q: Vector2 = c + sd * lerpf(-S.w, S.w, i / 12.0) + fw * lerpf(-S.b, S.f, j / 12.0)
+			var g: float = f.height_raw(q.x, q.y)
+			lo = minf(lo, g)
+			hi = maxf(hi, g)
+	var y := (lo + hi) * 0.5
+	var was := node.position.y
+	print("SLOPE ", kind, " lowest ", lo, " highest ", hi, " was ", was, " now ", y)
+	node.position.y = y
+	var pw: float = S.w + S.side
+	var pq: float = S.w + float(S.get("wide", S.side))      # (a wider strip on one side: the level way in from the hill)
+	var poly := [c - sd * pw - fw * (S.b + S.side), c + sd * pq - fw * (S.b + S.side), c + sd * pq + fw * (S.f + S.court), c - sd * pw + fw * (S.f + S.court)]
+	undo.append_array(_bare([poly]))
+	# the hill is cut where it stands higher
+	var cutc: PackedByteArray = f.cut.duplicate()
+	var mr = f.maps_rect()
+	var nx := int(mr.size.x / f.CUT_CELL)
+	var nz := int(mr.size.y / f.CUT_CELL)
+	var pp := PackedVector2Array(poly)
+	var m0: Vector2 = f.map_spot(c)
+	var sh := m0 - c
+	var r: float = S.w + S.b + S.f + S.court
+	for iz in range(int((m0.y - r - mr.position.y) / f.CUT_CELL), int((m0.y + r - mr.position.y) / f.CUT_CELL)):
+		for ix in range(int((m0.x - r - mr.position.x) / f.CUT_CELL), int((m0.x + r - mr.position.x) / f.CUT_CELL)):
+			var w := Vector2((ix + 0.5) * f.CUT_CELL + mr.position.x, (iz + 0.5) * f.CUT_CELL + mr.position.y) - sh
+			if ix >= 0 and iz >= 0 and ix < nx and iz < nz and Geometry2D.is_point_in_polygon(w, pp) and f.height_raw(w.x, w.y) > y - 0.03:
+				cutc[iz * nx + ix] = 255
+	if root.has_meta("cutc"):
+		var o: PackedByteArray = root.get_meta("cutc")
+		for i in o.size():
+			if o[i] != 0:
+				cutc[i] = 255
+	root.set_meta("cutc", cutc)
+	_give(cutc)
+	var arr := poly.map(func(v): return [v.x, v.y])
+	_surface(root, arr, y + 0.0, f._floor_mat(3, true, "cobbles", false, {"at": Vector2(66, -66)}) if kind == "chapel" else SoftFoot.yard_material())
+	# walls: under it on the low side, holding the hill back on the high side
+	var sw := StoneWall.new(hash(kind))
+	var tint := StoneWall.tint(Origins.colour("capraia"))
+	var E := []
+	for i in 4:
+		var n := maxi(1, roundi(poly[i].distance_to(poly[(i + 1) % 4]) / 0.25))
+		for k in n:
+			E.append(poly[i].lerp(poly[(i + 1) % 4], float(k) / n))
+	var area := 0.0
+	for i in 4:
+		area += poly[i].x * poly[(i + 1) % 4].y - poly[(i + 1) % 4].x * poly[i].y
+	var out := 1.0 if area < 0.0 else -1.0
+	var door: Vector2 = c + fw * (S.f + S.court)
+	for side in [1.0, -1.0]:
+		var line := PackedVector2Array()
+		var bot := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		var start := 0
+		for i in E.size():
+			if side * (y - f.height_raw(E[i].x, E[i].y)) < 0.12:
+				start = i
+				break
+		for j in E.size() + 1:
+			var p: Vector2 = E[(start + j) % E.size()]
+			var g: float = f.height_raw(p.x, p.y)
+			if j < E.size() and side * (y - g) >= 0.12:
+				line.append(p)
+				bot.append((g - 0.35) if side > 0.0 else (y - 0.15))
+				top.append((y + 0.02) if side > 0.0 else (g + 0.14))
+			elif line.size() > 0:
+				if line.size() > 2:
+					sw.wall(line, bot, top, out * side, tint, true, 0.0, Callable(), 0.6)
+				line = PackedVector2Array()
+				bot = PackedFloat32Array()
+				top = PackedFloat32Array()
+	sw.commit(root)
+	# steps down from the door
+	var fall := 0.0
+	var n := 1
+	while n < 16:
+		var foot: Vector2 = door + fw * (0.27 * n)
+		if y - 0.19 * n <= f.height_raw(foot.x, foot.y) + 0.05:
+			break
+		n += 1
+	var ft: Vector2 = door + fw * (0.27 * n)
+	var gy: float = f.height_raw(ft.x, ft.y)
+	if y - gy > 0.15 and float(S.steps) > 0.0:
+		_steps(root, ft, -fw, gy, y, S.steps)
+	print("STEPS ", n, " from ", gy, " to ", y)
+	return [node, was]
+
+
+func _v(p, y: float) -> Vector3:
+	return Vector3(float(p[0]), y, float(p[1]))
+
+
+func _surface(root: Node3D, poly: Array, y: float, mat: Material) -> void:
+	var pts := PackedVector2Array()
+	for q in poly:
+		pts.append(Vector2(q[0], q[1]))
+	var tri := Geometry2D.triangulate_polygon(pts)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, tri.size(), 3):
+		var a := pts[tri[i]]
+		var b := pts[tri[i + 1]]
+		var c := pts[tri[i + 2]]
+		if (b - a).cross(c - a) < 0.0:
+			var t := b
+			b = c
+			c = t
+		for q in [a, b, c]:
+			st.set_normal(Vector3.UP)
+			st.set_tangent(Plane(1, 0, 0, 1))
+			st.set_uv(Vector2(0.0, 0.0) if mat is ShaderMaterial and (mat as ShaderMaterial).shader.resource_path.ends_with("paving.gdshader") else Vector2(1.2, 0.0))
+			st.set_color(Color.WHITE)
+			st.add_vertex(Vector3(q.x, y, q.y))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	root.add_child(mi)
+
+
+func _walls(root: Node3D, T: Dictionary, over: float, least := 0.16) -> void:
+	var sw := StoneWall.new(hash(T.y))
+	var tint := StoneWall.tint(Origins.colour("capraia"))
+	var E: Array = T.edge
+	var line := PackedVector2Array()
+	var bot := PackedFloat32Array()
+	var top := PackedFloat32Array()
+	var n := E.size()
+	var begin := 0
+	for i in n:                                               # begin where there is no wall, so that no run is cut in two
+		if float(T.y) - float(T.ground[i]) < least:
+			begin = i
+			break
+	for j in n + 1:
+		var i := (begin + j) % n
+		var tall := float(T.y) - float(T.ground[i])
+		if tall >= least and j < n:
+			line.append(Vector2(E[i][0], E[i][1]))
+			bot.append(float(T.ground[i]) - 0.3)
+			top.append(float(T.y) + over)
+		elif line.size() > 0:
+			if line.size() > 2:
+				sw.wall(line, bot, top, _turn(T.poly), tint)
+			line = PackedVector2Array()
+			bot = PackedFloat32Array()
+			top = PackedFloat32Array()
+	sw.commit(root)
+
+
+func _soil() -> StandardMaterial3D:
+	var s := StandardMaterial3D.new()
+	s.albedo_texture = load("res://textures/paving/yard_earth_c.jpg")
+	s.albedo_color = Color(0.98, 0.76, 0.58)
+	s.uv1_triplanar = true
+	s.uv1_world_triplanar = true
+	s.uv1_scale = Vector3.ONE * 0.55
+	s.roughness = 1.0
+	s.metallic_specular = 0.1
+	return s
+
+
+func _put(root: Node3D, id: String, p, y: float, yaw := 0.0, variant := "", sc := 1.0) -> Node3D:
+	return PropKit.add(root, id, _v(p, y), yaw, variant, f.pot_slots(Vector2(p[0], p[1])) if id.begins_with("pot") or id in ["urn_flowers", "bowl_flowers", "planter"] else {}, sc)
+
+
+func _steps(root: Node3D, foot: Vector2, up: Vector2, y0: float, y1: float, wide := 1.1) -> void:
+	var sw := StoneWall.new(hash(foot))
+	var tint := StoneWall.tint(Origins.colour("capraia"))
+	var n := maxi(2, roundi((y1 - y0) / 0.19))
+	var rise := (y1 - y0) / n
+	var go := 0.27
+	var side := up.orthogonal()
+	var mb := MeshBuilder.new()
+	for k in n:
+		var c := foot + up * (go * (k + 0.5))
+		var h := rise * (k + 1)
+		mb.box("stone", Vector3(c.x, y0 + h * 0.5 - 0.19, c.y), Vector3(wide - 0.06, h + 0.3, go), Basis(Vector3(side.x, 0, side.y), Vector3.UP, Vector3(up.x, 0, up.y)), StoneWall.backing())
+		var e := foot + up * (go * k)
+		sw.row(e - side * wide * 0.5, e + side * wide * 0.5, y0 + h, -up, tint, go + 0.10, rise + 0.03, [0.32, 0.62], [0.015, 0.008], k + 7, 0.02)
+	sw.commit(root)
+	var mi := MeshInstance3D.new()
+	var fm := StandardMaterial3D.new()
+	fm.vertex_color_use_as_albedo = true
+	fm.roughness = 1.0
+	mi.mesh = mb.commit({"stone": fm})
+	root.add_child(mi)
+
+
+# ---------------------------------------------------------------- leaves
+func _leaf(st: SurfaceTool, base: Vector3, yaw: float, lean: float, long: float, wide: float, col: Color, rib: Color, curl := 0.9) -> void:
+	var d := Vector3(cos(yaw), 0, sin(yaw))
+	var s := Vector3(-d.z, 0, d.x)
+	var last := []
+	var p := base
+	var ang := lean
+	for k in 5:
+		var t := k / 4.0
+		var w := wide * sin(PI * clampf(0.12 + t * 0.86, 0.0, 1.0))
+		var nrm := (Vector3.UP * cos(ang) - d * sin(ang)).normalized()
+		var cc := rib.lerp(col, clampf(t * 1.6, 0.0, 1.0))
+		var row := [p - s * w + nrm * w * 0.25, p, p + s * w + nrm * w * 0.25, nrm, cc]
+		if not last.is_empty():
+			for q in [[last[0], last[1], row[1], row[0]], [last[1], last[2], row[2], row[1]]]:
+				for i in [0, 1, 2, 0, 2, 3]:
+					st.set_normal(nrm)
+					st.set_color(cc if i > 1 else last[4])
+					st.add_vertex(q[i])
+		last = row
+		p += (d * cos(ang) + Vector3.UP * sin(ang)) * long / 4.0
+		ang -= curl / 4.0
+
+
+func _plant(kind: String, seed_: int) -> ArrayMesh:
+	var key := kind + str(seed_)
+	if plants.has(key):
+		return plants[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	match kind:
+		"cabbage", "lettuce":
+			var cb := kind == "cabbage"
+			var c := Color(0.20, 0.36, 0.24) if cb else Color(0.36, 0.55, 0.14)
+			var r := Color(0.55, 0.66, 0.50) if cb else Color(0.62, 0.72, 0.36)
+			for ring in 3:
+				for k in [9, 7, 5][ring]:
+					var yaw: float = TAU * k / [9, 7, 5][ring] + ring * 0.4 + rng.randf_range(-0.15, 0.15)
+					var sz: float = [0.33, 0.25, 0.17][ring] * (1.0 if cb else 0.72) * rng.randf_range(0.9, 1.12)
+					_leaf(st, Vector3(0, 0.03 + ring * 0.035, 0), yaw, [0.45, 0.95, 1.35][ring], sz, sz * 0.42, c.lightened(ring * 0.09) * rng.randf_range(0.9, 1.1), r, 1.0)
+		"basil", "chard":
+			var ch := kind == "chard"
+			for k in 26 if not ch else 14:
+				var yaw := rng.randf() * TAU
+				var up := rng.randf_range(0.04, 0.26)
+				var sz := rng.randf_range(0.09, 0.15) if not ch else rng.randf_range(0.3, 0.42)
+				var b := Vector3(cos(yaw), 0, sin(yaw)) * rng.randf_range(0.0, 0.08) + Vector3(0, up if not ch else 0.0, 0)
+				_leaf(st, b, yaw, rng.randf_range(0.2, 0.9) if not ch else rng.randf_range(0.9, 1.35), sz, sz * (0.38 if not ch else 0.22), (Color(0.24, 0.46, 0.10) if not ch else Color(0.13, 0.33, 0.10)) * rng.randf_range(0.85, 1.2), Color(0.4, 0.55, 0.2) if not ch else Color(0.72, 0.22, 0.20), 0.7)
+		"beans", "tomato":
+			var tall := 1.75 if kind == "beans" else 1.15
+			for a in 3 if kind == "beans" else 1:                     # canes
+				var ft := Vector3(cos(TAU * a / 3.0), 0, sin(TAU * a / 3.0)) * (0.24 if kind == "beans" else 0.0)
+				var hd := Vector3(0, tall, 0)
+				for s in 4:
+					var o1 := Vector3(cos(TAU * s / 4.0), 0, sin(TAU * s / 4.0)) * 0.014
+					var o2 := Vector3(cos(TAU * (s + 1) / 4.0), 0, sin(TAU * (s + 1) / 4.0)) * 0.014
+					for q in [ft + o1, ft + o2, hd + o2, ft + o1, hd + o2, hd + o1]:
+						st.set_normal(o1.normalized())
+						st.set_color(Color(0.55, 0.42, 0.25))
+						st.add_vertex(q)
+				for k in 26 if kind == "beans" else 60:
+					var t := rng.randf_range(0.08, 0.97)
+					var yaw := rng.randf() * TAU
+					var sz := rng.randf_range(0.11, 0.19)
+					_leaf(st, ft.lerp(hd, t) + Vector3(cos(yaw), 0, sin(yaw)) * 0.03, yaw, rng.randf_range(-0.2, 0.6), sz, sz * 0.42, Color(0.20, 0.40, 0.11) * rng.randf_range(0.8, 1.25), Color(0.32, 0.48, 0.18), 1.1)
+				if kind == "tomato":
+					for k in 9:
+						var yaw := rng.randf() * TAU
+						var at := Vector3(cos(yaw) * 0.13, rng.randf_range(0.25, 0.9), sin(yaw) * 0.13)
+						var col := Color(0.78, 0.10, 0.05) if rng.randf() < 0.7 else Color(0.80, 0.45, 0.10)
+						for i in 6:
+							for j in 3:
+								var qs := []
+								for ij in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+									var th: float = PI * ij[1] / 3.0
+									var ph: float = TAU * ij[0] / 6.0
+									qs.append(Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph)))
+								for q in [0, 1, 2, 0, 2, 3]:
+									st.set_normal(qs[q])
+									st.set_color(col)
+									st.add_vertex(at + qs[q] * 0.042)
+	var mesh := st.commit()
+	var mt := StandardMaterial3D.new()
+	mt.vertex_color_use_as_albedo = true
+	mt.vertex_color_is_srgb = true
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.roughness = 0.75
+	mt.metallic_specular = 0.25
+	mt.backlight_enabled = true
+	mt.backlight = Color(0.10, 0.14, 0.04)
+	mesh.surface_set_material(0, mt)
+	plants[key] = mesh
+	return mesh
+
+
+func _sow(root: Node3D, kind: String, spots: Array, y: float, sc := 1.0) -> void:
+	for v in 3:
+		var here := spots.filter(func(s): return hash(s) % 3 == v)
+		if here.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _plant(kind, v)
+		mm.instance_count = here.size()
+		for i in here.size():
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(here[i])
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sc * rng.randf_range(0.8, 1.15)), Vector3(here[i].x, y, here[i].y)))
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		root.add_child(mi)
+
+
+# ---------------------------------------------------------------- item 15
+func _veg(root: Node3D, G: Dictionary) -> void:
+	var soil := _soil()
+	var kinds := ["chard", "tomato", "cabbage", "beans", "lettuce", "basil"]
+	var apart := {"cabbage": 0.55, "lettuce": 0.36, "basil": 0.34, "chard": 0.40, "beans": 0.72, "tomato": 0.55}
+	var turn := 0
+	for T in G.veg:
+		_surface(root, T.poly, float(T.y), SoftFoot.yard_material())
+		_walls(root, T, 0.10)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var some := false
+		for r in T.rows:
+			var a := Vector2(r[0][0], r[0][1])
+			var b := Vector2(r[1][0], r[1][1])
+			var d := (b - a).normalized()
+			var s := d.orthogonal() * 0.23
+			var hh := 0.13
+			some = true
+			for q in [[a - s, b - s, 0.0, hh, -1.0], [a + s, b + s, 0.0, hh, 1.0]]:
+				var ta: Vector2 = a + s * 0.42 * float(q[4])
+				var tb: Vector2 = b + s * 0.42 * float(q[4])
+				var P := [_v2(q[0], float(T.y)), _v2(q[1], float(T.y)), _v2(tb, float(T.y) + hh), _v2(ta, float(T.y) + hh)]
+				var o := Vector3(s.x * float(q[4]), 0.2, s.y * float(q[4])).normalized()
+				_quad(st, P, o)
+			_quad(st, [_v2(a - s * 0.42, float(T.y) + hh), _v2(b - s * 0.42, float(T.y) + hh), _v2(b + s * 0.42, float(T.y) + hh), _v2(a + s * 0.42, float(T.y) + hh)], Vector3.UP)
+			for e in [[a, -1.0], [b, 1.0]]:
+				_quad(st, [_v2(e[0] - s, float(T.y)), _v2(e[0] + s, float(T.y)), _v2(e[0] + s * 0.42, float(T.y) + hh), _v2(e[0] - s * 0.42, float(T.y) + hh)], Vector3(d.x * e[1], 0.1, d.y * e[1]).normalized())
+			var kind: String = kinds[turn % kinds.size()]
+			turn += 1
+			var spots := []
+			var n := maxi(1, int((a.distance_to(b) - 0.2) / float(apart[kind])))
+			for i in n:
+				spots.append(a.lerp(b, (i + 0.5) / n))
+			_sow(root, kind, spots, float(T.y) + hh - 0.01)
+		if some:
+			var mi := MeshInstance3D.new()
+			mi.mesh = st.commit()
+			mi.material_override = soil
+			root.add_child(mi)
+	_ways(root, G.veg)
+	_put(root, "barrel", [58.6, -50.6], 8.9)
+	_put(root, "vegetable_crate", [58.9, -51.4], 8.9, 20)
+	_put(root, "vegetable_crate", [57.9, -51.9], 7.95, 80)
+
+
+func _v2(p: Vector2, y: float) -> Vector3:
+	return Vector3(p.x, y, p.y)
+
+
+func _quad(st: SurfaceTool, q: Array, n: Vector3) -> void:
+	var flip: bool = ((q[1] - q[0]) as Vector3).cross(q[2] - q[0]).dot(n) > 0.0
+	for i in ([0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]):
+		st.set_normal(n)
+		st.set_color(Color.WHITE)
+		st.add_vertex(q[i])
+
+
+## Little flights between the terraces.
+func _ways(root: Node3D, Ts: Array) -> void:
+	for s in JSON.parse_string(FileAccess.get_file_as_string("/home/claude/mock/steps.json")).get("veg", []):
+		_steps(root, Vector2(s[0], s[1]), Vector2(s[2], s[3]), float(s[4]), float(s[5]), 0.9)
+
+
+func _tree(root: Node3D, kind: String, p, y: float, sc: float, yaw: float) -> void:
+	var M := IslandTrees.meshes(kind)
+	for part in ["trunk", "leaves"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = M[part]
+		mi.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), _v(p, y))
+		root.add_child(mi)
+
+
+func _lemons(root: Node3D, G: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for T in G.veg:
+		_surface(root, T.poly, float(T.y), SoftFoot.yard_material())
+		_walls(root, T, 0.10)
+		for p in T.trees:
+			_tree(root, "lemon", p, float(T.y) - 0.05, rng.randf_range(0.42, 0.56), rng.randf() * TAU)
+	_ways(root, G.veg)
+	_put(root, "lemon_basket", [58.9, -51.2], 8.9, 20)
+	_put(root, "lemon_basket", [58.4, -51.5], 8.9, 80)
+	_put(root, "bench_wood", [60.2, -50.6], 8.9, 25)
+
+
+func _court(root: Node3D, G: Dictionary) -> void:
+	var cob: Material = f._floor_mat(3, true, "cobbles", false, {"at": Vector2(66, -66)})
+	for T in G.court:
+		_surface(root, T.poly, float(T.y), cob)
+		_walls(root, T, 0.28)
+	var L: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/mock/steps.json"))
+	for s in L.get("court", []):
+		_steps(root, Vector2(s[0], s[1]), Vector2(s[2], s[3]), float(s[4]), float(s[5]), 1.4)
+	for q in L.get("court_props", []):
+		if str(q[0]) == "TREE":
+			_tree(root, "lemon", [q[1], q[2]], float(q[3]), float(q[4]), 1.0)
+		else:
+			_put(root, str(q[0]), [q[1], q[2]], float(q[3]), float(q[4]), str(q[5]), float(q[6]))
+
+
+# ---------------------------------------------------------------- item 14
+func _pocket(root: Node3D, P: Dictionary, what: String) -> void:
+	if P.is_empty():
+		return
+	if P.has("floor"):
+		_surface(root, P.floor, float(P.y), f._floor_mat(3, true, "cobbles", false, {"at": Vector2(66, -66)}) if what != "tree" else SoftFoot.yard_material())
+	for q in P[what]:
+		if str(q[0]) == "TREE":
+			_tree(root, "lemon", [q[1], q[2]], float(q[3]), float(q[4]), 1.0)
+		else:
+			_put(root, str(q[0]), [q[1], q[2]], float(q[3]), float(q[4]), str(q[5]), float(q[6]))
+
+
+func _turn(p: Array) -> float:
+	var a := 0.0
+	for i in p.size():
+		var q: Array = p[(i + 1) % p.size()]
+		a += float(p[i][0]) * float(q[1]) - float(q[0]) * float(p[i][1])
+	return 1.0 if a < 0.0 else -1.0

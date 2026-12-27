@@ -387,5 +387,15 @@
 			9,
 			5.0
 		]
+	],
+	"_ease_about": "ease: spots where the ground is made gentle enough for houses (tools/island/ease_ground.py): at = x, z; most = the steepest it may be there within r metres, and it goes over into the old ground in the next `fades` metres; from_x = none of it west of the first, all of it east of the second. N10 (Adam, 27 Dec 2026): the outcrop behind the houses at Porto Vecchio; the big quarry cliff west of it stays.",
+	"ease": [
+		{
+			"at": [55, -54],
+			"r": 8,
+			"fades": 6,
+			"most": 0.5,
+			"from_x": [47, 51]
+		}
 	]
 }

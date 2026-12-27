@@ -20,3 +20,10 @@
   cast_off): own free start place, not the trading ship's berth; _open_way() goes round moored boats.
 - Site: opts.nobody in Routes.day; end_route() + Chart.call_home() (a trip with "home") for boats at sea when a route ends.
 - Checks: meetings.gd --explore, sea_trips.gd NIGHT and GONE, meet2.sh, judge/meetx.gd (0 meetings; Adam's save too, here only: judge-adam/mend).
+- Then: two sent at the same moment (pairs.gd): own start places clear of each other's bow (cast_off "ahead"), and SeaTraffic.place() takes a list of
+  later moments (sea_traffic.json ready, up to 20 s; drawing only: it is there at its hour). Adam's save needed a wider search (side 20, out 18).
+- Final words of the scripted game: 562adc58... / faaefb46... (twice alike). Commits: faf7a113 (N34 mend), dcba45cc (N37 mend), then a second N34 mend.
+- Full checks: farbare nmend7 (full7.out).
+- farbare nmend7 all passed (156 rule tests, 13 stories, picture check 0 faults, clean start, late save 0 script errors). Clicks: a first run after that
+  failed in N37 (people unloading on the deck took the clicks) and GONE failed after N37 (same spring): both test only, mended, then twice passed.
+- Commits: see git log ea1f54ff..HEAD (four mends). Not pushed.

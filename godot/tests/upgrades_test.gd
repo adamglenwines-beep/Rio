@@ -88,5 +88,20 @@ func _init() -> void:
 			ly = int(f.level)
 	ok(ly == 2 and Upgrades.ready.is_empty(), "'Upgrades automatic: on': a ready house moves up by itself and nothing is marked")
 	Upgrades.auto = false
+	# N6: only the houses of one level move up by themselves
+	Upgrades.reset()
+	Upgrades.auto = false
+	Upgrades.set_level(1, true)
+	Upgrades.begin()
+	ok(Upgrades.may("one", 2) and not Upgrades.ready.has("one"), "N6: with 'every Lvl 1 house' ticked a Level 1 house moves up by itself")
+	ok(not Upgrades.may("two", 3) and Upgrades.ready.has("two"), "N6: and a Level 2 house waits for the player")
+	Upgrades.wait_for("one", 2, {"lime": 1})
+	Upgrades.wait_for("two", 3, {"lime": 1})
+	ok(bool(Upgrades.waiting.one.auto) and not bool(Upgrades.waiting.two.auto), "N6: one that cannot be paid knows whether it was the box or the player")
+	Upgrades.set_level(1, false)
+	ok(not Upgrades.may("one", 2), "N6: unticked: it waits again")
+	Upgrades.set_level(2, true)
+	Upgrades.reset()
+	ok(Upgrades.auto_levels.is_empty(), "N6: a new game starts with the boxes empty")
 	print("Upgrade tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

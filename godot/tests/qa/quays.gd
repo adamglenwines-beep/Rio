@@ -181,8 +181,11 @@ func _take_away() -> void:
 func _away(q: Vector2) -> void:
 	await _click(q)
 	await _frames(4)
-	for b in _buttons("Take it away").slice(0, 1):
+	for b in _buttons("Delete (").slice(0, 1):
 		await m.play("play_test")._in_click(b.get_global_rect().get_center())
+		await _frames(4)
+		if f.game_ui.get_node_or_null("AskBox") != null:           # N32: the question before it goes
+			await m.play("play_test")._in_press("Answer0", f.game_ui.get_node("AskBox"))
 	await _frames(6)
 	await m.play("play_test")._in_key(KEY_ESCAPE)
 
@@ -217,7 +220,7 @@ func _draw_out() -> void:
 	await _click(Vector2(107.5, -30))
 	await _frames(4)
 	var paid: Dictionary = Quay.back(s.paid, float(Coin.cfg.refund_share))
-	check(_buttons("Take it away (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
+	check(_buttons("Delete (%d stone + %d coin back)" % [int(paid.stone), int(paid.coin)]).size() == 1, "its panel's button says what comes back")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
 
 

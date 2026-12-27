@@ -6,7 +6,7 @@ extends Camera3D
 ##   right-drag          move (drag the ground)        wheel        zoom towards the mouse pointer
 ##   Alt + left-drag     turn and tilt (for a mouse with no middle button)
 ##   keys 1-4            jump to a preset view
-##   Tab / Shift+Tab     the next / the last island (J1)      M   the whole sea
+##   Tab / Shift+Tab     the next / the last charted island (J1, N33)      M   the whole sea
 ## The left button is left alone, for drawing and selecting.
 ##
 ## The camera always turns round `target`, the spot on the ground in the middle of the screen.
@@ -27,6 +27,7 @@ var yaw := 0.0
 var pitch := -0.5
 var dist := 42.0
 var presets := []
+var isle_open := Callable()       # N33: island number -> may Tab go there (main.gd: only charted ones)
 var isle_views := []              # J1: one view per island (main.gd); Tab goes round them
 var sea_view := {}                # and the view of the whole sea
 var sea_key := KEY_M              # data/sea.json -> jump.overview_key
@@ -196,7 +197,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		_apply()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_TAB and isle_views.size() > 1:
-			isle_now = posmod(isle_now + (-1 if e.shift_pressed else 1), isle_views.size())
+			isle_now = next_isle(isle_now, -1 if e.shift_pressed else 1, isle_views.size(), isle_open)
 			set_view(isle_views[isle_now])
 			return
 		if e.keycode == sea_key and not sea_view.is_empty():
@@ -205,6 +206,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		var idx: int = e.keycode - KEY_1
 		if idx >= 0 and idx < presets.size() and idx < 9:
 			set_view(presets[idx])
+
+
+## N33: the next island on the round (`by` 1 or -1) that is open to look at; the same one if there is no other.
+static func next_isle(now: int, by: int, n: int, open: Callable) -> int:
+	for k in range(1, n + 1):
+		var i := posmod(now + by * k, n)
+		if not open.is_valid() or open.call(i):
+			return i
+	return now
 
 
 func _process(dt: float) -> void:

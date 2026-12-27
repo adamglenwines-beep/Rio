@@ -136,6 +136,8 @@ func _initialize() -> void:
 	var dark := Origins.tint("capraia", 1.0)
 	var pale := Origins.tint("giannutri", 1.0)
 	ok(dark.r < 0.7 and pale.r > 1.2 and Origins.tint("plain", 1.0).is_equal_approx(Color(1, 1, 1)) and Origins.tint("capraia", 0.0).is_equal_approx(Color(1, 1, 1)), "Capraia stone darkens a wall, Giannutri limestone lightens it, plain stone and a mix of 0 change nothing")
+	var gg := Origins.colour("gorgona")                         # N43 (Adam, 27 Dec 2026: "looks unnatural"): grey with a breath of green
+	ok(gg.g > gg.r and gg.g > gg.b and gg.g < maxf(gg.r, gg.b) * 1.07, "Gorgona's stone is grey, a little greener than grey and no more (%.3f %.3f %.3f)" % [gg.r, gg.g, gg.b])
 	var tb := {"id": 0, "stock": {"stone": 10}, "stone_from": {"capraia": 10}}
 	ok(Origins.roof_for(tb) == "tile", "a town with no slate roofs in tiles")
 	tb.stone_from = {"capraia": 9, "slate": 1}

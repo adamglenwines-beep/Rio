@@ -3247,7 +3247,7 @@ func _show_catch(delta: float) -> void:
 			if not bs.any(func(b): return big.has(b)):
 				continue
 			var own := FishingDay.on()
-			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0)) if own else LiveFish.aboard(L, hour)
+			var all := LiveFish.shown(L) if own else LiveFish.aboard(L, hour)
 			for i in bs.size():
 				var part := all / bs.size() + (1 if i < all % bs.size() else 0)
 				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), part) if own else part
@@ -3606,7 +3606,20 @@ func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
 		for q in mine:
 			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ring).is_empty():
 				return str(HarbourSite.cfg.words.under) % str(Households.cfg.services[s.kind].name)
+	for ground in terrace_works():                             # N17
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
+				return str(HarbourSite.cfg.words.under) % TerraceTool.say("name")
 	return ""
+
+
+## N17: the ground of every terrace that is still being built, as outlines: no lane, plot or building may be planned there before it is finished.
+func terrace_works() -> Array:
+	var out := []
+	for w in (Terraces.walls if Terraces.at_work else []):
+		if Terraces.under_way(w):
+			out.append_array(Terraces.works_ground(w))
+	return out
 
 
 ## W1: the quay, pier or breakwall still being built that a spot is on (or within `near` metres of), or {}.
@@ -4184,7 +4197,7 @@ func boats_catch(good: String) -> Array:
 					if share > 0:
 						out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
 				continue
-			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+			var all := LiveFish.shown(L)
 			for i in bs.size():                                  # H1: each boat's own part of the catch goes up while that boat fishes
 				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
 				if n > 0:
