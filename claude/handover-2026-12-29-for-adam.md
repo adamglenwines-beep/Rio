@@ -10,6 +10,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.469, boats come ashore like boats (N35):** watch a boat come in at 1x, from the side. To compare: start the game with `--straightin` for the old way.
 - **v1.470, far fewer freezes (O4):** timed on your own PC, in your slot 8 town at 10x: from about 12.3 seconds standing still in each minute to 0.55. About 96% is gone, on the first try, so it is parked as you asked.
 - **v1.471, the rope man's clothes (O3):** look at a fisherman close by, at his oars and pulling the boat up.
+- **O12, the mock-up of deliveries on the map:** five pictures of your town, in Rio-reference, `briefs/o12-mock-up-2026-12-28/`, on the branch `claude/amazing-carson-6ziqxe`. The game itself has none of it yet; it is built after O11.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -30,6 +31,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O4, the clock after a stop:** when the game stands still for more than about a second at 10x, the lost time is dropped instead of caught up all at once (that catching up made the next freeze). Nothing is lost from the town.
 - **O4, at dawn** some carriers come into the picture a moment later than the others.
 - **O3, the child and the crews of the big boats keep their old clothes.** To change them too: say so; it would be a new job.
+- **O12, your open points, as I decided them:** the small sign with porter, mule and cart shows on every arrow once you are closer than 100 m; a preferred cart that waits for a full load is not overtaken; from boat to store the family still carries unless you prefer mules or carts there; Control and right click puts a whole good back to normal.
 
 ## 3. Not finished
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
