@@ -16,7 +16,10 @@ static func ready() -> void:
 
 
 static func has(s: Dictionary) -> bool:
-	return not (s.get("stand", {}) as Dictionary).is_empty()
+	if (s.get("stand", {}) as Dictionary).is_empty():
+		return false
+	ready()                                                     # (a saved town that is opened first thing: its terraces are asked about before anybody has read the numbers)
+	return true
 
 
 ## May this kind get one at all?
