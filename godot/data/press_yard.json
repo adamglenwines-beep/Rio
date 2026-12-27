@@ -1,0 +1,47 @@
+{
+ "about": "O2 (28 Dec 2026, Adam: the olive press is a house, not a building of its own): what tells an olive press house from the lane. Rules in scripts/press_yard.gd, models made by tools/kit/props/press.py. All of it stands clear of the doors, their steps and the lane; what finds no room is left out. Metres.",
+ "front": {
+  "about": "What stands against the front wall, in the order in which it gets its place, as near to the wide work door as there is room. from, to = how far a piece reaches to either side of its middle along the wall; deep = how far out. scale = its size.",
+  "corner": 0.12,
+  "door_half": 0.85,
+  "wide_half": 1.5,
+  "gap": 0.12,
+  "from_wall": 0.05,
+  "drop": 0.3,
+  "pieces": [
+   {"prop": "press_wheel", "from": 0.58, "to": 0.58, "deep": 0.5},
+   {"prop": "oil_jar", "variant": "Closed", "from": 0.33, "to": 0.33, "deep": 0.66, "scale": 0.78, "out": 0.33},
+   {"prop": "press_mats", "from": 0.33, "to": 0.85, "deep": 0.68},
+   {"prop": "oil_jar", "variant": "Open", "from": 0.29, "to": 0.29, "deep": 0.6, "scale": 0.68, "out": 0.3},
+   {"prop": "oil_jar", "variant": "Closed", "from": 0.33, "to": 0.33, "deep": 0.66, "scale": 0.74, "out": 0.33}
+  ]
+ },
+ "yard": {
+  "about": "What stands out in the open by a wall that is not a neighbour's: the mill and the screw press, where the lane can see them. r = the round of clear ground it needs. step = how closely the walls are looked along; outs = how far from the wall (between the wall and its round); level = the most the ground may rise or fall under it; lane_gap = kept free beside the lane; door_way = kept free before a door, on either side and door_out metres out; far = no further than this from the middle of the front. front_most = the nearest spot to the lane wins; each metre from the front counts front_pull as much.",
+  "step": 0.5,
+  "outs": [0.15, 0.6, 1.2],
+  "level": 0.32,
+  "lane_gap": 0.15,
+  "door_way": 0.55,
+  "door_out": 3.0,
+  "far": 14.0,
+  "front_pull": 0.35,
+  "pieces": [
+   {"prop": "press_mill", "r": 1.08},
+   {"prop": "press_screw", "r": 0.82}
+  ],
+  "slab": {"about": "the flat stones under the mill and the press: how far they reach past its round, and how high they lie over the highest ground under it", "past": 0.06, "high": 0.05, "deep": 0.4}
+ },
+ "hover": {"about": "the house under the pointer while a press is placed: how strongly it is coloured in (0 to 1), and the colour when it cannot be one", "fill": 0.42, "edge": 0.95, "no": [0.95, 0.28, 0.22]},
+ "words": {
+  "hint": "Click a house: its family will press olives (%s).",
+  "price": "%s here",
+  "no_house": "Click a house.",
+  "empty": "Nobody lives here yet.",
+  "already": "Already an olive press.",
+  "done": "Olive press: room for %d growers.",
+  "job": "Olive presser",
+  "presses": "Presses for",
+  "presses_n": "%d of %d olive growers"
+ }
+}
