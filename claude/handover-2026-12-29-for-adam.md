@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.480).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.484).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -20,6 +20,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.478, the salting house saves leftovers (O7):** click a salting house: it says how many fish it saved last night, how many spoiled and why, and how much salt is left.
 - **v1.479, lanes and steps, piece A (O1, second try):** look at the place where a lane lay over your steps, and at the dark slits in the hill between houses.
 - **v1.480, fertility by island (O13):** open the terrace tool and choose vines, or press Fertility there and look at all four islands.
+- **v1.481, roads at quays, piece B (O1, second try):** draw a road straight on to a quay from higher ground: one flight, in the road's own line.
+- **v1.482, the first two steps of O11:** nothing to look at but the carriers going to the salting house from 15:00; the game has less to work out.
+- **v1.483, salt pans (O14):** found a town on Palmaria, open the terrace tool, choose Salt pans and click near the sea; then two or three more beside it. They are white in summer and full of water in winter.
+- **v1.484, the cart shed can be seen again.** You could pay 90 coin for one and see nothing, from v1.473 on: my mistake when the olive press became a house. Look: Build, cart shed.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -70,11 +74,17 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O13, growers take a green terrace in reach before a yellow one.**
 - **O13, an island you have not charted yet shows only icons,** no colours.
 - **O13, the test game** now makes its oil on Giannutri and ships it home. Days 1 to 71 of it are the same as before.
+- **O1 (B), a crowded quay keeps its own flight:** where another lane meets the road just before the quay, or the road is under 12 m and too short to come down in. Numbers: `quay_moved` and `quay_room` in `godot/data/meets.json`.
+- **O11 goes out in two parts, not one:** the steps that only make it faster are out now, because they change nothing you see. All the goods themselves still come at once.
+- **O14, a pan costs 60 coin and 20 stone,** half the coin comes back when you delete it. At least 450 of the 600 square metres must fit. Its workers live within 70 m.
+- **O14, your own salt sells to the trading ship for 1 coin.** So it pays better to salt fish with it.
+- **O14, the ground is not dug:** the pools stand on it, with low walls that take up the slope.
 
 ## 3. Not finished
-- **A mistake with something private (27 Dec):** two helpers' test scripts went to GitHub with picture runs. They hold some map points and lane numbers from your town: no save, no picture, no name. They are in the history of the branch `pictures/run2`, which only our picture runs use. The scripts are stopped now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
+- **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
   One sentence of a helper's note about your salting houses also went out, with my hourly save, in the history of the branch `claude/amazing-carson-6ziqxe`. That branch can go too when the run is over. The save now stops itself when it meets such a line.
-- **v1.476 on your PC is as fast as v1.470:** an ordinary picture 65 thousandths of a second in both, freezes 0.6 to 0.9 seconds a minute against 0.7. In the first of its two runs there was one stop of 1.9 seconds while a picture was drawn, and not in the second. Likely the graphics card prepared something new once; not proven. The next test will show whether it comes back.
+- **On your PC, v1.476 is as fast as v1.470, but v1.479 freezes a little more:** 1.0 to 1.4 seconds a minute, against 0.6 for v1.476 (12.1 before O4). An ordinary picture is the same, 65 thousandths of a second. It came in with v1.477, v1.478 or v1.479; your PC times them one by one next.
+- **The first time you play a new version there is one stop of 2 to 2.5 seconds.** It came in the first run of v1.476 and of v1.479, and not when they ran again. Most likely the graphics card prepares the new version once.
 - **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
@@ -90,9 +100,67 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O7, what falls short:** salt runs out quickly when there is much to save, so buy more of it. Of several salting houses close together, the nearest gets most of the fish.
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
+- **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
+- **O11** is at step 3 of 9.
+- **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
+
+## 6. Usage
+One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
+
+| Version | Job | Model, effort | Working / waiting (min) | Units | Tries | Longest conversation |
+|---|---|---|---|---|---|---|
+| v1.465 | N12 music | Sonnet 5.6, medium | 4 / 31 | 0.6 | 2 | 152,000 |
+| v1.466 | O17, O10 function menu, arrows | Opus 5.6, medium | 6 / 35 | 0.8 | 1 | 228,000 |
+| v1.467 | N2 foam | Opus 5.6, high | 10 / 49 | 1.0 | 3 | **295,000** |
+| v1.468 | N11 boat ramp | Opus 5.6, medium | 11 / 63 | 2.2 | 3 | **365,000** |
+| v1.469 | N35 boats come ashore | Opus 5.6, high | 17 / 74 | 2.1 | 1 | **365,000** |
+| v1.470 | O4 fewer freezes | Opus 5.6, high | 17 / 146 | 3.3 | 1 | **365,000** |
+| v1.471 | O3 rope man's clothes | Opus 5.6, medium | 16 / 90 | 2.2 | 1 | **364,000** |
+| v1.472 | N41 night sky | Opus 5.6, medium | 9 / 108 | 2.0 | 3 | **258,000** |
+| v1.473 | O2 olive press | Opus 5.6, medium | 12 / 67 | 1.9 | 3 | **365,000** |
+| v1.474 | O5 spoiled food on the graph | Opus 5.6, medium | 8 / 54 | 1.6 | 1 | **278,000** |
+| v1.475 | N25 stone base | Sonnet 5.6, medium | 2 / 33 | 0.4 | 1 | 130,000 |
+| v1.476 | N1 rod | Opus 5.6, medium | 18 / 153 | 3.2 | 2 | **366,000** |
+| v1.477 | O8, O9 what keeps | Opus 5.6, medium | 13 / 64 | 1.7 | 3 | **366,000** |
+| v1.478 | O7 salting house | Opus 5.6, medium | 12 / 43 | 1.6 | 3 | **366,000** |
+| v1.479 | O1, piece A | Opus 5.6, high | 17 / 141 | 2.8 | 2 | **365,000** |
+| v1.480 | O13 fertility | Opus 5.6, high | 17 / 105 | 3.2 | 2 | **366,000** |
+| v1.481 | O1, piece B | Opus 5.6, high | 19 / 187 | 3.4 | 2 | **365,000** |
+| v1.482 | O11, the plan and steps 1, 2 | Opus 5.6, high; step 2 Sonnet 5.6, medium | 25 / 78 | 2.8 | 1 | **364,000** |
+| v1.483 | O14 salt pans | Opus 5.6, high | 21 / 47 | 2.8 | 3 | **364,000** |
+| not out yet | O12, the mock-up | Opus 5.6, medium | 10 / 70 | 1.3 | 1 | **285,000** |
+| not out yet | O16, the looks | Opus 5.6, medium | 9 / 46 | 1.3 | 3 | **321,000** |
+| no version | S1b, the index of the code | Sonnet 5.6, low | 0 / 0 | 0.1 | 1 | 66,000 |
+| v1.484 | N26 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
+<!-- usage rows end -->
+
+**Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
+
+**What cost more than it should.** O1 piece B (3.4), O4 (3.3), O13 (3.2) and N1 (3.2) cost most. N1, O1 piece B, O4, N41 and O13 each lost about 1 unit to waiting: after 5 minutes a whole conversation is read again at full price. For N41 that was half of its cost.
+
+**Over 250,000 tokens: 19 of 23 helpers.** N2, N11, N35, O4, O3, N41, O2, O5, N1, O8 with O9, O7, O1 piece A, O13, O1 piece B, O11's plan, O11 step 1, O14, O12's mock-up and O16's looks. Under it: N12, O17 with O10, N25 and O11 step 2.
+- **Why:** each starts at 60,000 and then reads large code files; O11's plan and O14 were past 250,000 in their first four minutes. A helper cannot see its own size, and I did not watch it for them. None handed over to a fresh helper. At about 365,000 the app shortened the conversation by itself, in 13 of them. This main chat grew to 366,000 and was shortened twice.
+- **Running now and already over:** N26 (363,000), N5 (319,000), O11 step 3 (299,000).
+
+**Changed from now on** (your words of 28 Dec, 9:08 am): 250,000 is a checkpoint, not a stop. Every helper keeps notes from its first step and can look up its own size. All waits in one answer together stay under 4½ minutes. My publishing script refuses a version whose usage is not counted.
+
+## 7. Looks for you to judge
+From v1.484 on I publish the first version that works, and wait for your word before a second. The older ones had up to three tries. "Next" is what I would change.
+
+| Version | What, and where | Picture | Next |
+|---|---|---|---|
+| v1.467 | Foam: any beach, from about 60 m | [foam](../docs/progress/adam-feedback-2026-12-28/n2-foam.jpg) | More difference between one wave and the next |
+| v1.468 | A boat ramp while it is built | [ramp](../docs/progress/adam-feedback-2026-12-28/ramp-works.jpg) | Nothing planned |
+| v1.472 | The night sky, any clear night | [sky](../docs/progress/adam-feedback-2026-12-28/n41-night-sky.jpg) | Nothing planned |
+| v1.473 | The olive press: a violet house with its mill | [press](../docs/progress/adam-feedback-2026-12-28/olive-press.jpg) | The mill where there is little room |
+| v1.476 | A man fishing with a rod, at the shore | [rod](../docs/progress/adam-feedback-2026-12-28/n1-rod.jpg) | Nothing planned |
+| v1.480 | Fertility colours: choose a crop | [fertility](../docs/progress/adam-feedback-2026-12-28/fertility.jpg) | Nothing planned |
+| v1.483 | Salt pans, on Palmaria or Giannutri | [pans](../docs/progress/adam-feedback-2026-12-28/salt-pans.jpg) | Nothing planned |
+| v1.484 | The cart shed, back again | [shed](../docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg) | N26 will set it into the slope |
+<!-- looks rows end -->

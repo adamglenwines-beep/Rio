@@ -1941,6 +1941,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var pw := Towns.well_of(int(s.get("town", 0)), services)
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 		return root
+	if s.has("pools"):                                     # O14
+		SaltLook.draw(root, s)
+		return root
 	if str(s.kind) == "quay":                              # Q1
 		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
 			harbour_sites().draw_last(root, s)
@@ -1957,8 +1960,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var hf: Array = S.half
 		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
 			hf = [hf[1], hf[0]]
-		if not is_nan(yaw):
-			root.rotation.y = yaw
+		root.rotation.y = int(s.get("turn", 0)) * PI * 0.5 if is_nan(yaw) else yaw   # (N26: away from a lane one turned by hand stood unturned on its turned footing)
 		var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
 		mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                            # X4: down to the sea bed
@@ -4871,6 +4873,9 @@ func _draw_preview() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
+		for sp in SaltPans.list:                                # O14
+			if SaltPans.covers(sp, _hover):
+				salts().mark(mb, sp, Color(0.95, 0.15, 0.1, 0.9))
 	if press_house != null and tool == "place":                # O2
 		_press_preview(mb)
 	var ph = picked_house()
