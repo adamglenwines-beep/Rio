@@ -112,12 +112,15 @@
    "seller": "From the stall's family",
    "cart": "A town cart",
    "shopper": "Out shopping",
-   "town_mule": "A mule of the town"
+   "town_mule": "A mule of the town",
+   "mason": "A mason",
+   "family": "Of the family that lives there"
   },
   "holding": "Carrying {n} of {room} ({good})",
   "empty": "Empty hands",
   "empty_cart": "Empty",
   "heap": "the heap by the well",
+  "site": "a building site",
   "workshop": "a workshop",
   "from": "From: {place}",
   "to": "To: {place}",

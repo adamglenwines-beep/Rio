@@ -195,6 +195,10 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		key = "cart"
 	elif who == "mule":
 		key = "town_mule" if id.begins_with("mule:town") else ("store_mule" if id.begins_with("mule:") else "boat_mule")
+	elif id.begins_with("mason:"):                           # O11 step 6
+		key = "mason"
+	elif id.begins_with("p1:") and (str(ld.from).begins_with("aside:") or str(ld.to).begins_with("aside:")):
+		key = "family"
 	elif id.begins_with("p1:"):
 		key = "fisher"
 	var out := PackedStringArray([str(W.who[key])])

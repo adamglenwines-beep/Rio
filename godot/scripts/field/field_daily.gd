@@ -106,6 +106,14 @@ func _sync_osteria_houses() -> void:
 
 
 func _carry_place(key: String, _tid: int) -> String:
+	if key.begins_with("site:"):                              # O11 step 6
+		return str(RealCarry.cfg.card.site)
+	if key.begins_with("aside:"):                             # (set aside for a site in this store house, else on the heap)
+		var at = live_spot(key, LiveFish.towns.get(_tid, {}))
+		for s in services:
+			if at != null and (s.at as Vector2).distance_squared_to(at) < 0.25 and Trades.cfg.stores.has(str(s.kind)):
+				return "the " + str(Households.cfg.services[str(s.kind)].name).to_lower()
+		return str(RealCarry.cfg.card.heap)
 	if key.begins_with("land:"):
 		return str(RealCarry.cfg.card.landing)
 	if key.begins_with("home:"):
