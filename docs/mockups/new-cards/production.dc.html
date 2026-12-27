@@ -8,43 +8,45 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap">
 <style>
 body{margin:0}
-a{color:#2f5d3a}a:hover{color:#1d3f26}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #d99a2b;outline-offset:2px}
+a{color:#e8cf94}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible{outline:2px solid #ffd873;outline-offset:-2px}
 .scene{background:#26312f url(/_blob/bdc097a0dc78a03411487bbb4bf1052b) center/cover}
+.head{background:#3b4d5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 14a14 14 0 0 1 28 0M7 14a7 7 0 0 1 14 0' fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.5'/%3E%3C/svg%3E")}
+.glass{background:rgba(26,23,18,.88);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 </style>
 </helmet>
-<div class="scene" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; color: #33281b; font-variant-numeric: lining-nums">
-<div style="position: absolute; inset: 0; background: rgba(18,14,10,0.42)"></div>
-<div style="position: absolute; left: 60px; top: 50px; width: 1480px; height: 800px; display: flex; flex-direction: column; background: #eadfc4; border-radius: 8px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5)">
+<div class="scene" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; color: #f1e8d4; font-variant-numeric: lining-nums tabular-nums">
+<div style="position: absolute; inset: 0; background: rgba(18,14,10,0.12)"></div>
+<div class="glass" style="position: absolute; left: 60px; top: 50px; width: 1480px; height: 800px; display: flex; flex-direction: column;">
 
-<div style="height: 64px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 24px; background: #33281d; color: #f3e7ca">
-<h1 style="margin: 0 24px 0 0; font-family: Alegreya, Georgia, serif; font-size: 30px; line-height: 1">Production</h1>
-<button type="button" aria-pressed="true" style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #eadfc4; color: #33281b; font-size: 19px; font-weight: 700">Porto Vecchio</button>
-<button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #4a3b2b; font-size: 19px; font-weight: 700">Cala Scirocco</button>
-<button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #4a3b2b; font-size: 19px; font-weight: 700">All towns</button>
+<div class="head" style="height: 64px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 24px;">
+<h1 style="margin: 0 24px 0 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1">Production</h1>
+<button type="button" aria-pressed="true" style="height: 44px; padding: 0 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #ffd873">Porto Vecchio</button>
+<button type="button" style="height: 44px; padding: 0 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #c9d2d8">Cala Scirocco</button>
+<button type="button" style="height: 44px; padding: 0 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #c9d2d8">All towns</button>
 <div style="display: flex; gap: 8px; margin-left: auto; margin-right: 8px">
-<button type="button" onClick="{{ byLevel }}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: {{ levelBg }}; color: {{ levelInk }}; font-size: 19px; font-weight: 700">Level</button>
-<button type="button" onClick="{{ byName }}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: {{ nameBg }}; color: {{ nameInk }}; font-size: 19px; font-weight: 700">A to Z</button>
+<button type="button" onClick="{{ byLevel }}" style="height: 44px; padding: 0 16px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: {{ levelInk }}">Level</button>
+<button type="button" onClick="{{ byName }}" style="height: 44px; padding: 0 16px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: {{ nameInk }}">A to Z</button>
 </div>
-<button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: #8f3a24; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
+<button type="button" aria-label="Close" style="width: 44px; height: 44px; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="#fff" stroke-width="1.5"></circle><path d="M7.5 7.5l7 7M14.5 7.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"></path></svg></button>
 </div>
 
 <div style="flex: 1; display: flex; min-height: 0">
 <div style="width: 800px; box-sizing: border-box; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; align-items: center; gap: 14px; height: 28px; padding: 0 12px 0 226px; font-size: 18px; font-weight: 700">
-<span style="width: 14px; height: 14px; background: #2f6b43; border-radius: 2px"></span><span>Made</span><span style="width: 14px; height: 14px; background: #b98a2f; border-radius: 2px; margin-left: 8px"></span><span>Wanted</span>
+<span style="width: 14px; height: 14px; background: #86bd8e"></span><span>Made</span><span style="width: 14px; height: 14px; background: #d9b25a; margin-left: 8px"></span><span>Wanted</span>
 <span style="margin-left: auto; width: 84px; text-align: right">In store</span></div>
 <sc-for list="{{ rows }}" as="r" hint-placeholder-count="11">
-<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 12px 0 6px; border: 0; border-radius: 6px; text-align: left; background: {{ r.bg }}; color: {{ r.ink }}">
+<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 12px 0 6px; border: 0; text-align: left; background: {{ r.bg }}; color: {{ r.ink }}">
 <img src="{{ r.pic }}" alt="" style="width: 52px; height: 52px">
 <div style="width: 150px"><div style="font-size: 21px; font-weight: 800; line-height: 1.05">{{ r.name }}</div><div style="display: flex; gap: 3px; margin-top: 4px"><sc-for list="{{ r.pips }}" as="p" hint-placeholder-count="1"><span style="width: 9px; height: 9px; background: {{ r.pip }}; transform: rotate(45deg)"></span></sc-for></div></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 5px">
-<div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 15px; background: {{ r.track }}; border-radius: 3px"><div style="height: 15px; width: {{ r.mw }}; background: {{ r.mc }}; border-radius: 3px"></div></div><b style="width: 38px; font-size: 19px; line-height: 0.9; text-align: right">{{ r.made }}</b></div>
-<div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 15px; background: {{ r.track }}; border-radius: 3px"><div style="height: 15px; width: {{ r.ww }}; background: {{ r.wc }}; border-radius: 3px"></div></div><b style="width: 38px; font-size: 19px; line-height: 0.9; text-align: right">{{ r.want }}</b></div>
+<div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 12px; background: {{ r.track }}"><div style="height: 12px; width: {{ r.mw }}; background: {{ r.mc }}"></div></div><b style="width: 38px; font-size: 19px; line-height: 0.9; text-align: right">{{ r.made }}</b></div>
+<div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 12px; background: {{ r.track }}"><div style="height: 12px; width: {{ r.ww }}; background: {{ r.wc }}"></div></div><b style="width: 38px; font-size: 19px; line-height: 0.9; text-align: right">{{ r.want }}</b></div>
 </div>
 <div style="width: 38px; display: grid; place-items: center"><sc-if value="{{ r.short }}" hint-placeholder-val="{{ false }}"><img src="/_blob/fea57afc557fdd7d057a97a3d5812af3" alt="Short" style="width: 34px; height: 34px"></sc-if></div>
 <b style="width: 56px; text-align: right; font-size: 23px">{{ r.store }}</b>
@@ -52,46 +54,46 @@ button:focus-visible{outline:3px solid #d99a2b;outline-offset:2px}
 </sc-for>
 </div>
 
-<div style="width: 680px; box-sizing: border-box; padding: 20px 28px 20px 24px; background: #dccdaa; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 680px; box-sizing: border-box; padding: 20px 28px 20px 24px; background: rgba(0,0,0,.28); display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 12px">
 <img src="{{ s.pic }}" alt="" style="width: 72px; height: 72px">
-<h2 style="margin: 0; font-family: Alegreya, Georgia, serif; font-size: 34px; line-height: 1">{{ s.name }}</h2>
+<h2 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1">{{ s.name }}</h2>
 <div style="display: flex; align-items: center; gap: 6px; margin-left: auto">
 <span style="font-size: 18px; font-weight: 700; margin-right: 4px">Weeks</span>
-<button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #c9b78c; font-size: 18px; font-weight: 700">1</button>
-<button type="button" aria-pressed="true" style="height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #33281d; color: #f3e7ca; font-size: 18px; font-weight: 700">7</button>
-<button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #c9b78c; font-size: 18px; font-weight: 700">30</button>
-<button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #c9b78c; font-size: 18px; font-weight: 700">All</button>
+<button type="button" style="height: 44px; padding: 0 14px; font-size: 20px; font-weight: 700; color: #a89c84">1</button>
+<button type="button" aria-pressed="true" style="height: 44px; padding: 0 14px; font-size: 20px; font-weight: 700; color: #ffd873; border-bottom: 2px solid #ffd873">7</button>
+<button type="button" style="height: 44px; padding: 0 14px; font-size: 20px; font-weight: 700; color: #a89c84">30</button>
+<button type="button" style="height: 44px; padding: 0 14px; font-size: 20px; font-weight: 700; color: #a89c84">All</button>
 </div>
 </div>
 
 <svg width="628" height="318" viewBox="0 0 628 318" role="img" aria-label="Made and wanted over the last seven weeks">
-<rect x="44" y="6" width="580" height="272" fill="#eadfc4"></rect>
-<sc-for list="{{ grid }}" as="g" hint-placeholder-count="4"><path d="{{ g.d }}" stroke="#a8956b" stroke-width="1"></path><text x="36" y="{{ g.ty }}" text-anchor="end" font-size="17" fill="#4b3d2a">{{ g.t }}</text></sc-for>
-<path d="{{ wantD }}" fill="none" stroke="#b98a2f" stroke-width="5" stroke-dasharray="12 8"></path>
-<path d="{{ madeD }}" fill="none" stroke="#2f6b43" stroke-width="6" stroke-linejoin="round"></path>
-<sc-for list="{{ dots }}" as="p" hint-placeholder-count="7"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="7" fill="#2f6b43"></circle><text x="{{ p.x }}" y="304" text-anchor="middle" font-size="17" fill="#4b3d2a">{{ p.t }}</text></sc-for>
+<rect x="44" y="6" width="580" height="272" fill="#000" fill-opacity="0.22"></rect>
+<sc-for list="{{ grid }}" as="g" hint-placeholder-count="4"><path d="{{ g.d }}" stroke="#8d7d5b" stroke-width="1"></path><text x="36" y="{{ g.ty }}" text-anchor="end" font-size="17" fill="#c9bd9f">{{ g.t }}</text></sc-for>
+<path d="{{ wantD }}" fill="none" stroke="#d9b25a" stroke-width="4" stroke-dasharray="12 8"></path>
+<path d="{{ madeD }}" fill="none" stroke="#86bd8e" stroke-width="5" stroke-linejoin="round"></path>
+<sc-for list="{{ dots }}" as="p" hint-placeholder-count="7"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="6" fill="#86bd8e"></circle><text x="{{ p.x }}" y="304" text-anchor="middle" font-size="17" fill="#c9bd9f">{{ p.t }}</text></sc-for>
 </svg>
 
 <sc-if value="{{ s.short }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 12px">
-<div style="width: 150px; box-sizing: border-box; padding: 14px; background: #8f3a24; color: #fff; border-radius: 6px"><div style="font-size: 18px; font-weight: 700">Short by</div><div style="font-size: 48px; font-weight: 800; line-height: 1">{{ s.gap }}</div></div>
-<div style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #eadfc4; border-radius: 6px">
+<div style="width: 150px; box-sizing: border-box; padding: 14px; border: 1px solid #ff8f73; color: #ff8f73"><div style="font-size: 18px; font-weight: 700">Short by</div><div style="font-size: 48px; font-weight: 800; line-height: 1">{{ s.gap }}</div></div>
+<div style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #8d7d5b">
 <img src="{{ s.fixPic }}" alt="" style="width: 72px; height: 72px"><div><div style="font-size: 18px; font-weight: 700">To fix it</div><div style="font-size: 25px; font-weight: 800; line-height: 1.1">{{ s.fix }}</div></div></div>
 </div>
 </sc-if>
 <sc-if value="{{ s.fine }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 14px; height: 94px; padding: 0 18px; background: #2f5d3a; color: #fff; border-radius: 6px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9L33 11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path></svg><b style="font-size: 27px">Enough</b></div>
+<div style="display: flex; align-items: center; gap: 14px; height: 94px; padding: 0 18px; border: 1px solid #86bd8e; color: #a9d6ae"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9L33 11" fill="none" stroke="#a9d6ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path></svg><b style="font-size: 27px">Enough</b></div>
 </sc-if>
 
 <div style="display: flex; align-items: center; gap: 16px; font-size: 20px">
 <div style="display: flex; align-items: center; gap: 6px"><img src="{{ s.who }}" alt="Makers" style="width: 52px; height: 52px"><span><b style="font-size: 24px">{{ s.n }}</b> families</span></div>
-<div style="display: flex; align-items: center; gap: 6px; margin-left: 12px"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M4 9h22l-2 22H6zM2 9h26M11 9V4h8v5M11 15v10M19 15v10" fill="none" stroke="#8f3a24" stroke-width="2.6" stroke-linejoin="round"></path></svg><span><b style="font-size: 24px">{{ s.lost }}</b> spoiled</span></div>
+<div style="display: flex; align-items: center; gap: 6px; margin-left: 12px"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M4 9h22l-2 22H6zM2 9h26M11 9V4h8v5M11 15v10M19 15v10" fill="none" stroke="#c9bd9f" stroke-width="2.2" stroke-linejoin="round"></path></svg><span><b style="font-size: 24px">{{ s.lost }}</b> spoiled</span></div>
 </div>
 
 <div style="display: flex; gap: 12px; margin-top: auto">
-<button type="button" style="flex: 1; height: 56px; border: 0; border-radius: 6px; background: #2f5d3a; color: #fff; font-size: 22px; font-weight: 800">Open chain</button>
-<button type="button" style="flex: 1; height: 56px; border: 0; border-radius: 6px; background: #33281d; color: #f3e7ca; font-size: 22px; font-weight: 800">Show on map</button>
+<button type="button" style="flex: 1; height: 56px; border: 1px solid #ffd873; background: rgba(255,216,115,.12); color: #ffd873; font-size: 22px; font-weight: 800">Open chain</button>
+<button type="button" style="flex: 1; height: 56px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); font-size: 22px; font-weight: 800">Show on map</button>
 </div>
 </div>
 </div>
@@ -120,7 +122,7 @@ class Component extends DCLogic {
     const list = lv ? G : [...G].sort((a, c) => a.name.localeCompare(c.name));
     const rows = list.map((g) => {
       const on = g === s, m = Math.max(g.made, g.want);
-      return { ...g, on, pick: () => this.setState({ id: g.name }), pips: Array.from({ length: g.level }, (_, i) => i), pip: on ? '#ffd873' : '#8a6a2a', bg: on ? '#33281d' : '#dccdaa', ink: on ? '#f3e7ca' : '#33281b', track: on ? '#54442f' : '#c9b78c', mw: Math.round(g.made / m * 100) + '%', ww: Math.round(g.want / m * 100) + '%', mc: g.short ? (on ? '#e07a55' : '#a8432a') : (on ? '#7fc08f' : '#2f6b43'), wc: on ? '#e3b14c' : '#b98a2f' };
+      return { ...g, on, pick: () => this.setState({ id: g.name }), pips: Array.from({ length: g.level }, (_, i) => i), pip: '#ffd873', bg: on ? 'rgba(255,240,205,.14)' : 'transparent', ink: g.short ? '#ff8f73' : '#f1e8d4', track: 'rgba(255,255,255,.12)', mw: Math.round(g.made / m * 100) + '%', ww: Math.round(g.want / m * 100) + '%', mc: g.short ? '#e8765a' : '#86bd8e', wc: '#d9b25a' };
     });
     const shape = s.short ? [1.42, 1.5, 1.35, 1.2, 1.08, 1.0, 1.0] : [0.7, 0.78, 0.9, 0.86, 0.96, 1.02, 1.0], grow = [0.72, 0.78, 0.82, 0.88, 0.92, 0.97, 1];
     const top = Math.max(10, Math.ceil(Math.max(s.made * 1.5, s.want) / 10) * 10), Y = (v) => Math.round(278 - v / top * 262), X = (i) => 84 + i * 82;
@@ -128,7 +130,7 @@ class Component extends DCLogic {
     const D = (a) => a.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(' ');
     const dots = made.map((v, i) => ({ x: X(i), y: Y(v), t: i === 6 ? 'now' : String(105 + i) }));
     const grid = [0, 0.5, 1].map((f) => ({ d: 'M44 ' + Y(top * f) + 'H624', ty: Y(top * f) + 6, t: String(top * f) }));
-    const on = ['#eadfc4', '#33281b'], off = ['#4a3b2b', '#f3e7ca'];
+    const on = ['', '#ffd873'], off = ['', '#c9d2d8'];
     return { rows, s, dots, grid, madeD: D(made), wantD: D(want), byLevel: () => this.setState({ sort: 'level' }), byName: () => this.setState({ sort: 'name' }), levelBg: (lv ? on : off)[0], levelInk: (lv ? on : off)[1], nameBg: (lv ? off : on)[0], nameInk: (lv ? off : on)[1] };
   }
 }
