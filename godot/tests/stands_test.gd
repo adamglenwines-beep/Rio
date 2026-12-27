@@ -85,3 +85,24 @@ func _all() -> void:
 	ok(not Stands.knows({"kind": "well", "at": AT}) and not Stands.knows({"kind": "chapel", "at": AT, "over_water": true}), "no terrace for a well, or for one over the water")
 	var far := PackedVector2Array([AT + Vector2(40, 0), AT + Vector2(60, 0)])
 	ok(Stands.walked(far, {AT: s}).is_empty(), "somebody who goes elsewhere is left alone")
+	_planted()
+
+
+## Ground he has planted stays his: the paving round a building keeps off it (Stands.town asks Terraces.planted_at).
+func _planted() -> void:
+	PlotField.land = "island"
+	PlotField.hill = true
+	Island.ready()
+	PlotField.valley_parts(0.0, 0.0)
+	Terraces.ready()
+	var mid := Terraces.snap(Vector2(84, 20))
+	var plan := Terraces.Draft.new(Terraces.run(mid, false, 12.0)[-1], Callable(), mid.K).to(Terraces.run(mid, true, 12.0)[-1])
+	var w := Terraces.add(plan)
+	w["built"] = 1.0
+	for crop: String in ["", "vines"]:
+		w["crop"] = crop
+		var squares := 0
+		for x in range(-40, 41):
+			for z in range(-40, 41):
+				squares += int(Terraces.planted_at(Vector2(84 + x, 20 + z)))
+		ok(squares == (0 if crop == "" else roundi(Terraces.area(w))), "a terrace wall with '%s': %d squares are planted, its flat ground has %.0f" % [crop, squares, Terraces.area(w)])
