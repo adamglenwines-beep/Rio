@@ -2290,7 +2290,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
@@ -2869,6 +2869,19 @@ func how_to_play() -> String:
 		return "Next: Build a shrine and a wood store near the houses, and a fish stall on the piazza round the well. Each costs coin; rent comes in on rent day."
 	if (trade.get("boats", {}) as Dictionary).is_empty():
 		return "Next, food: choose Functions, click a house near the shore and make it a fishing family. Then Build a fish stall; a plain home in reach of it gives the seller."
+	if land == "island" and not Island.old_terraces():       # K7, step 4: the hills start bare; what grows needs a terrace he builds
+		var planted := Terraces.walls.filter(func(w) -> bool: return Terraces.is_crop(str(w.crop)))
+		if planted.is_empty():
+			return TerraceTool.say("next_wall")
+		var good := planted.filter(func(w) -> bool: return Terraces.lack(w) == "")
+		if good.is_empty():                                    # (planted, but nobody can work there: what is wrong with it, and what to do)
+			var bad: Dictionary = planted[-1]
+			var B := Terraces.crop_of(str(bad.crop))
+			var why := Terraces.lack(bad)
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
+		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
+			var C := Terraces.crop_of(str(good[-1].crop))
+			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
 	return "%d plots approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [approved, Play.homes.size()]
 
 

@@ -35,6 +35,20 @@ static func no_ground(trade: String, near: Dictionary) -> bool:
 	return planted(trade) and float(near.get(cfg.trades[trade].near, INF)) > float(cfg.trades[trade].near_within)
 
 
+## K7: what is wrong with the planted terrace near this house that feeds nobody ({} = there is none in reach): {d, why, area, least, what} (Terraces.lacks).
+static func lack(trade: String, near: Dictionary) -> Dictionary:
+	if not no_ground(trade, near):
+		return {}
+	var L: Dictionary = (near.get("lacks", {}) as Dictionary).get(cfg.trades[trade].near, {})
+	return L if float(L.get("d", INF)) <= float(cfg.trades[trade].near_within) else {}
+
+
+## The same in words (trades.json `lack`), "" = nothing planted in reach.
+static func lack_words(trade: String, near: Dictionary) -> String:
+	var L := lack(trade, near)
+	return "" if L.is_empty() else str(cfg.lack[L.why]).format({"what": L.what, "who": cfg.trades[trade].name, "area": L.area, "least": L.least})
+
+
 ## Can a house `shore` metres from the sea (INF = no sea on this ground) take this trade?
 ## "" if it can, otherwise the reason in plain words.
 static func can(trade: String, shore: float, near := {}) -> String:
@@ -45,6 +59,10 @@ static func can(trade: String, shore: float, near := {}) -> String:
 	if T.has("near"):                                        # woods or stone (A1): `near` = {kind: metres from the edge of the nearest such area}
 		var d := float(near.get(T.near, INF))
 		if bool(T.get("planted", false)) and d > float(T.near_within):
+			var lack_ := lack_words(trade, near)
+			if lack_ != "":
+				return lack_
+			d = minf(d, float((near.get("lacks", {}) as Dictionary).get(T.near, {}).get("d", INF)))
 			return str(T.none if is_inf(d) else T.far % int(round(d)))
 		if is_inf(d):
 			return "there is no %s on this ground" % str(T.near_name).trim_prefix("an ").trim_prefix("a ")
@@ -507,7 +525,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if fishers > 0:
 				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers
 				out.why.append({"good": str(T.good), "reason": "no_terrace", "n": fishers, "at": h.at, "id": h.id,
-					"words": "%d %s famil%s idle: %s" % [fishers, job, "y" if fishers == 1 else "ies", str(T.idle)]})
+					"words": "%d %s famil%s idle: %s" % [fishers, job, "y" if fishers == 1 else "ies", str(T.idle) if lack(fn, h.near).is_empty() else lack_words(fn, h.near)]})
 			continue
 		if T.has("boats_per_family") and town.has("hulls"):      # S3: each fishing family needs a gozzo of the town's (town.hulls = {kind: boats left for fishing}); no key = boats are free
 			var hk := str(T.get("boat", "gozzo"))

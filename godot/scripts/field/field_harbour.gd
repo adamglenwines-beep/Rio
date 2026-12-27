@@ -761,6 +761,10 @@ static func near_dists(at: Vector2) -> Dictionary:
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
+	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
+		var lacks := Terraces.lacks(at)
+		if not lacks.is_empty():
+			out["lacks"] = lacks
 	return out
 
 

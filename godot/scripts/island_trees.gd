@@ -436,7 +436,7 @@ func rehide(pace = null) -> void:                            # (`pace`: V3, some
 		for i in b.at.size():
 			if pace != null and pace.over() and await pace.gone("trees", me):
 				return
-			if _place(b, i):
+			if _place(b, i) and not b.has("own"):              # (`count` and `shown`: the island's own trees)
 				n += 1
 	shown = n
 	if OS.get_cmdline_user_args().has("--timing"):

@@ -40,6 +40,7 @@ func forget() -> void:
 	_boxes = []
 	_boxes_for = 0
 	_rounds = {}
+	_led = {}
 	_joints = PackedVector2Array()
 	_seen = 0
 	_kept = {}
