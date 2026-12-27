@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_tool.gd"
 ## Part N (27 Dec 2026), Adam's feedback on v1.455: cart roads on terraces (N20), one stone where a lane's wall meets a terrace's (N19), a terrace built stone by
 ## stone and begun before its stone is there (N17). All with real clicks.
-##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_build.gd --do=road,stones,laid,short,film --out=DIR [--nopics]   (road needs --spot=84,20: the usual place is not steep enough to be refused)
+##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_build.gd --do=road,free,stones,laid,short,film --out=DIR [--nopics]   (road and free need --spot=84,20: the usual place is not steep enough to be refused)
 ## Lines begin with "Tool"; the last says how many were not right.
 var bad := 0
 
@@ -94,7 +94,7 @@ func _do_road() -> void:
 	await P._in_key(KEY_ESCAPE)
 
 
-# ---- N19: a terrace, then a road past its end, another right across it
+# ---- N19: a terrace, then a road past its end, another right across it, and one that runs along the wall and leaves it at a small angle
 func _do_stones() -> void:
 	_quick(true)
 	await _town([])
@@ -124,6 +124,10 @@ func _do_stones() -> void:
 		await P._in_click(P._in_at(p))
 	await P._in_key(KEY_ENTER)
 	await _frames(4)
+	for p in [_on(K, -15.5) + up * 5.0, _on(K, -9.0) + up * 2.0, _on(K, -2.0) - up * 0.3, _on(K, 2.0) - up * 3.0]:      # (mend: long on the wall's top edge before it is over its foot)
+		await P._in_click(P._in_at(p))
+	await P._in_key(KEY_ENTER)
+	await _frames(4)
 	print("Tool: ", f.note, " lanes: ", f.plots.paths.size())
 	f.finish_steps()
 	f.set_tool("select")
@@ -140,12 +144,18 @@ func _do_stones() -> void:
 				all += 1
 				out_ += int(x.origin.y < -40.0)
 				short_ += int(x.origin.y > -40.0 and x.basis.x.length() < bt.xf[i].basis.x.length() * 0.99)
+	views["along"] = [_on(K, -7.0), -20.0]
+	views["along2"] = [_on(K, -7.0), 35.0]
 	print("Tool: %d stretches of wall, %d left out, %d made shorter" % [all, out_, short_])
 	_bare(true)
 	for v in views:
 		await _cam(views[v][0], rad_to_deg(atan2(-up.x, -up.y)) + float(views[v][1]), -34, 17)
 		await _shot("stones_%s_2after" % v)
-	for bt in W._batches:                                      # (as it was before N19)
+	var c := TerraceLook.wall_stone("")                        # (as it was before N19: the ground's face a picture of grey rubble, and the stones gone near a lane)
+	m.terrace_mat.shader = load("res://shaders/plaster_tex.gdshader")
+	m.terrace_mat.set_shader_parameter("tint", Color(c.r / 0.374, c.g / 0.297, c.b / 0.204).linear_to_srgb())
+	m.terrace_mat.set_shader_parameter("gain", 0.72)
+	for bt in W._batches:
 		bt.erase("cus")
 	W._hidden_for = 0
 	W.rehide()
@@ -346,3 +356,100 @@ func _do_short() -> void:
 	f.terraces().pull_down(Terraces.walls[-1])
 	await _frames(4)
 	check(in_it >= 0 and not Terraces.at_work and Terraces.walls.size() == 1 and _stock() == 2, "pulled down unfinished, half its stone back (%d): %s" % [_stock(), f.terraces().said])
+
+
+# ---- N20: straight after "The terrace wall is finished" its ground is free for houses, lanes and cart roads, also where they were tried before. Nothing is refreshed by hand.
+## The game goes on by itself until no wall is being built, then `more` pictures.
+func _by_itself(more := 20) -> void:
+	f.set_speed("fastest")
+	var since := Time.get_ticks_msec()
+	while Terraces.at_work and Time.get_ticks_msec() - since < 90000:
+		await _frames(1)
+	await _frames(more)
+	f.set_speed("paused")
+	check(not Terraces.at_work, "finished: %s" % f.terraces().said)
+
+
+## Houses planned with the Plots tool on the flat above the line K; the shape is taken away again.
+func _houses_on(K: int) -> int:
+	await _tool("zone")
+	for q in [[-12, 3.5], [12, 3.5], [12, 12], [-12, 12]]:
+		var b := _on(K, q[0])
+		await P._in_click(P._in_at(b + Terraces.grad(0, b).normalized() * float(q[1])))
+		await _frames(2)
+	await P._in_key(KEY_ENTER)
+	await _frames(6)
+	return _planned().size()
+
+
+func _do_free() -> void:
+	at_once = false
+	_quick(true)
+	for quiet in [false, true]:                                # (quiet: the day's work finishes it)
+		var how := " (at the day's end)" if quiet else ""
+		# houses; a well near by, and no lane
+		await _town([], false)
+		_stock(900)
+		Growth.speed = "paused"
+		var K: int = Terraces.snap(spot).K
+		var b := _on(K, 0.0)
+		f.place_service("fountain", b + Terraces.grad(0, b).normalized() * 24.0)
+		f.refresh()
+		f.finish_steps()
+		await _tool("terrace")
+		await _cam(spot, 60, -60, 90)
+		await _wall(K, -17.0, 17.0)
+		await P._in_key(KEY_ESCAPE)
+		var before := await _houses_on(K)                       # (one may find room beside it)
+		check(_planned().all(func(h) -> bool: return not Terraces.on_works(h.c)), "no houses on it while it is being built: %s" % f.note)
+		await P._in_key(KEY_ESCAPE)
+		await P._in_key(KEY_ESCAPE)
+		await _ended(quiet)
+		var n := await _houses_on(K) - before
+		check(n > 1, "%d more houses planned on the finished terrace%s: %s" % [n, how, f.note])
+		await P._in_key(KEY_ESCAPE)
+		# a lane tried over it while it was being built, then a lane and a cart road along its flat
+		await _town([[Vector2(70, -30), Vector2(110, -20)]])
+		_stock(900)
+		Growth.speed = "paused"
+		K = Terraces.snap(spot).K
+		await _tool("terrace")
+		await _cam(spot, 60, -60, 90)
+		await _wall(K, -17.0, 17.0)
+		var road := []
+		for s in [-10.0, 0.0, 10.0]:
+			road.append(_flat_at_(K, s))
+		await _tool("draw")
+		await P._in_click(P._in_at(road[0]))
+		await P._in_move(P._in_at(road[2]))
+		await _frames(4)
+		await P._in_key(KEY_ESCAPE)
+		await P._in_key(KEY_ESCAPE)
+		await _ended(quiet)
+		await _tool("draw")
+		var r: Dictionary = f._route_round([road[0], road[2]])
+		check(int(r.round) == 0 and (r.bad as Array).is_empty(), "a lane runs straight over it%s" % how)
+		await P._in_key(KEY_ESCAPE)
+		var had: int = f.plots.paths.size()
+		await _cart()
+		for p in road:
+			await P._in_click(P._in_at(p))
+			await _frames(2)
+		check(f.drawing.size() == 3, "a cart road along its flat is taken%s: %s" % [how, f.note])
+		await P._in_key(KEY_ENTER)
+		await _frames(6)
+		check(f.plots.paths.size() == had + 1, "and made")
+
+
+## The wall that is being built is finished: by the game's own pictures, or in the day's work.
+func _ended(quiet: bool) -> void:
+	if not quiet:
+		await _by_itself()
+		return
+	for w in Terraces.walls:
+		if w.has("laying"):
+			w.laying.t0 -= 1000.0
+	f._sites_due = true                                       # (as at the end of a day: field_daily.gd)
+	f.refresh(false, true)
+	await _frames(20)
+	check(not Terraces.at_work, "finished in the day's work")

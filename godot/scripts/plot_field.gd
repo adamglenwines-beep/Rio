@@ -4370,7 +4370,7 @@ func _zd_ppm(at: Vector2) -> float:
 
 
 func _zd_key() -> String:
-	return "%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size()]
+	return "%d|%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size(), hash(terrace_works())]
 
 
 ## What a point can snap to: both edges of every lane, the piazzas' plot lines, and every plot's outline.

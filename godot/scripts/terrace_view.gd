@@ -91,7 +91,7 @@ func busy() -> bool:
 func _process(_dt: float) -> void:
 	if not _set_up:
 		return
-	if Terraces.at_work or not works.is_empty():
+	if Terraces.at_work or not works.is_empty() or field.terraces().ground_due:
 		_works()
 	if not _lines_job.is_empty() or _lines_now != (1.0 if _lines_want else 0.0):
 		_lines_step()
@@ -114,7 +114,7 @@ func _process(_dt: float) -> void:
 
 ## N17: walls that are being built: their stones, and the ground behind them. A finished one is let go when the wall that takes its place is shown (_made).
 func _works() -> void:
-	if Terraces.at_work:
+	if Terraces.at_work or field.terraces().ground_due:
 		field.terraces().go_on(false, not busy())
 	for w in Terraces.walls:
 		if Terraces.under_way(w) and not works.has(w.id):

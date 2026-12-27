@@ -11,6 +11,7 @@ var town := 0                               # the town that pays for it
 var built := []                             # for Ctrl+Z, while the tool is in hand: [{wall, were: [the walls it was joined from], town, and once it is finished stone, parts (where that stone is from)}]
 var crop := ""                              # what the next wall is planted with ("" = nothing): chosen in the tool's row and kept
 var picked := 0                             # the wall whose card is open
+var ground_due := false                     # a terrace was finished: the ground it kept is to be given free (ground_new)
 var _near: Terraces.Draft = null            # the height line under the pointer
 var _near_for := -1                         # ... as the walls were then
 var _stop := []                             # what stands in the town: [middle, how far, Terraces.town_stop, for which town as it was]
@@ -194,7 +195,7 @@ func take_back() -> bool:
 		Records.note(int(book.id), "stone", "back", stone)
 		_changed(say("back") % stone)
 		if works:
-			f.refresh(false)
+			ground_new(false)
 		return true
 	return true
 
@@ -337,7 +338,7 @@ func build(P: Dictionary) -> String:
 	_ghost = _drawn if in_hand() else null
 	_drawn = null
 	f._land_ways.clear()
-	f.refresh(false)                                           # (no lane, plot or building may be planned there now)
+	ground_new(false)                                          # (no lane, plot or building may be planned there now)
 	_say(say("built") % [P.long, n] if not lacks else str(HarbourSite.cfg.words.begun) % [say("name"), HarbourSite.words({"stone": int(w.site.stone)}), HarbourSite.words(HarbourSite.wants(w.site)), _payer()])
 	_redraw()
 	return ""
@@ -351,10 +352,19 @@ static func all_in(w: Dictionary) -> void:
 	w["site"] = {}
 
 
+## A terrace was begun, finished or given up: what the Roads and Plots tools take for free ground is worked out anew at once, not with the next change to the town.
+## `parts`: the drawing and the families' day in pictures of their own (nobody clicked: the game must not stand still for it).
+func ground_new(parts: bool) -> void:
+	ground_due = false
+	f._set_piazza_fronts()                                     # (the ground no plot may cover)
+	f.refresh(f.plan_stale() and not Suggest.asked(), parts)
+
+
 ## Every picture, and at the end of each day: the ground behind the masons is raised as they go on (`ground`: it may be now), and a wall whose last stone lies is finished: it
 ## is one with those beside it, and planted. `quiet`: in the middle of the day's work, which tells and works out the rest by itself. Returns what there is to tell then.
 func go_on(quiet := false, ground := true) -> String:
 	var told := PackedStringArray()
+	var ended := false
 	for w in Terraces.walls.filter(Terraces.under_way):
 		if not TerraceWork.done(w):
 			var up := TerraceWork.raised(w)
@@ -363,6 +373,7 @@ func go_on(quiet := false, ground := true) -> String:
 			continue
 		var had := picked == int(w.id)
 		var D := Terraces.finish(w)
+		ended = true
 		for b in built:                                         # (Ctrl+Z still takes it back)
 			if is_same(b.wall, w):
 				b.wall = D.wall
@@ -374,9 +385,14 @@ func go_on(quiet := false, ground := true) -> String:
 			f._land_ways.clear()
 			told.append(t)
 		else:
+			ground_due = true
 			_changed(t)
 		if had:                                                 # (its card is open: it shows the finished wall)
 			f.open_terrace(D.wall)
+	if quiet:
+		ground_due = ground_due or ended                       # (the town is being worked out just now: straight after it, terrace_view.gd _process)
+	elif ground_due and not f.rules_due():                     # once for all that were finished together
+		ground_new(true)
 	return " ".join(told)
 
 
@@ -423,7 +439,7 @@ func pull_down(w: Dictionary) -> bool:
 	picked = 0
 	_changed(say("pulled") % n)
 	if Terraces.under_way(w):                                  # (its ground is free again for lanes and plots)
-		f.refresh(false)
+		ground_new(false)
 	return true
 
 
@@ -466,7 +482,7 @@ func _changed(said_: String) -> void:
 		var n: int = idle[use]
 		if n > 0:
 			said_ += say("idle") % [n, str(Trades.cfg.trades[use].name).trim_suffix(" family"), "y" if n == 1 else "ies", "s" if n == 1 else "", str(Terraces.crop_of(str(Trades.cfg.trades[use].near)).patch) + (say("enough") if small.has(use) else ""), int(Trades.cfg.trades[use].near_within)]
-	if again_:
+	if again_ and not ground_due:                              # (due: go_on does it once for all)
 		f.refresh(false, true)
 	_say(said_)
 	_redraw()
