@@ -24,6 +24,19 @@ func _ready() -> void:
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/live_view.json"))
 
 
+## A new game: the ways of the old town's carriers.
+func forget() -> void:
+	_paths = {}
+	_ways = {}
+	_paths_were = {}
+	_ways_were = {}
+	_rides = {}
+	_stands = {}
+	_out = []
+	_decks = {}
+	_pulled = {}
+
+
 var _stands := {}                      # O11 step 1: place -> where it was found: [its number among the services] or [its number among the houses, that house]
 ## Where a place key of LiveFish stands on the map.
 func spot_of(key: String, T: Dictionary):
@@ -303,6 +316,7 @@ func _follow(_delta: float) -> void:
 	var seen := {}
 	var guests := []                                          # RC3: the walking figures
 	var items := []                                           # everybody on his way as {"id", "at", "n" (of the good shown), "who", "to"}: only for the numbers, and for whom there is no figure
+	var strolling := []                                       # (out shopping: never a number)
 	var works: bool = BuildingWorks.loads.any(func(l): return str(l.good) == Track.good)
 	var listed := numbers or works or not RealCarry.on
 	for tid in LiveFish.towns:
@@ -321,7 +335,9 @@ func _follow(_delta: float) -> void:
 					R["tid"] = tid
 				guests.append(_guest(R.g, w))
 				_out.append(R)
-			if listed or w.is_empty():
+			if listed and RealCarry.on and str(ld.who) == "shopper" and not w.is_empty():
+				strolling.append({"at": R.at, "n": 0, "who": "shopper", "badge": false})
+			elif listed or w.is_empty():
 				var n := 0                                         # RC3: every carrier is seen; the number is of the good shown on the map
 				for b in (ld.get("items", []) if str(ld.who) != "shopper" or str(ld.get("leg", "out")) != "out" and not RealCarry.on else []):   # walking to the stall empty-handed (RC5: or home: tracking stops at the point of sale)
 					if (numbers and Track.shows(LiveFish.food_of(b))) if RealCarry.on else (not NewTime.on or LiveFish.food_of(b) == Track.good):
@@ -344,8 +360,8 @@ func _follow(_delta: float) -> void:
 						R["tid"] = tid
 					guests.append(_guest(R.g, w))
 					_out.append(R)
-				if listed or w.is_empty():
-					items.append({"id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": R.at, "n": 0, "who": str(r.who), "to": R.to, "figure": not w.is_empty()})
+				if w.is_empty():                                   # (empty-handed: no number to be shown)
+					items.append({"id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": R.at, "n": 0, "who": str(r.who), "to": R.to, "figure": false})
 		for q in field.angling().walking(hour):                 # N1: who goes to the shore with a rod, and home again
 			var R := _ride_of("%s:%s" % [str(q[1].id), str(q[1].carrier)], q[1], q[0], false)
 			var w := _now_at(R, hour) if not R.is_empty() else {}
@@ -353,8 +369,6 @@ func _follow(_delta: float) -> void:
 				if not R.has("g"):
 					R["g"] = _figure("person", str(q[1].carrier), [R.left, R.arrive, false], "", 0)
 				guests.append(_guest(R.g, w))
-				if listed:
-					items.append({"id": "%s:%s" % [str(q[1].id), str(q[1].carrier)], "at": R.at, "n": 0, "who": "person", "to": R.to, "figure": true})
 	_plans = LiveFish.plans
 	if _turn % 64 == 0:                                       # (whoever has arrived is forgotten now and then)
 		for k in _rides.keys():
@@ -427,6 +441,7 @@ func _follow(_delta: float) -> void:
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
+	last.append_array(strolling)
 	boats = [] if (not numbers if RealCarry.on else not live_good) else (field.boats_catch(Track.good) if not RealCarry.on else [])
 	if RealCarry.on and numbers:                              # K3: every catch that is shown: fish, tuna, anchovies
 		for g in Track.shown():

@@ -4671,7 +4671,7 @@ func boats_catch(good: String) -> Array:
 				continue
 			var all := LiveFish.shown(L)
 			for i in bs.size():                                  # H1: each boat's own part of the catch goes up while that boat fishes
-				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
+				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours_lately(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
 				if n > 0:
 					var gp: Vector3 = (bs[i] as Node3D).global_position
 					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": n})
