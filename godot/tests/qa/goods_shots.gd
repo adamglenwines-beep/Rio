@@ -16,6 +16,12 @@ func run(m) -> void:
 		while Coin.rent_days == d0:
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
 	Growth.speed = "paused"
+	MoversView.on = true
+	f.movers.dirty = true
+	for i in 600:
+		await m.get_tree().process_frame
+		if not f.movers.dirty and not f.movers._building:
+			break
 	var tid := int(QA.arg("town", str(Towns.active)))
 	for spec in QA.arg("goods", "fuel,wine,oil,pottery,clothing").split(","):        # good or good:kind of carrier (fuel:mule)
 		var good := spec.get_slice(":", 0)

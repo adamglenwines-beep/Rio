@@ -636,7 +636,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 					queue_out[qk] = stays
 				if moved < send or live_stock and waits > 0 and waits >= Carrying.queue_most(fishers * each):   # (live: his own heap is full)
 					out.why.append({"good": str(T.makes), "stored": true, "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
-						"words": "%d %s at a %s's house waiting for a carrier" % [stays, str(T.makes), job]})
+						"words": ("%d %s at a %s's house waiting for a carrier" if not live_stock or not stores.is_empty() else "%d %s at a %s's house: the town has no store house and its loose heap is full") % [stays, str(T.makes), job]})
 				amount = moved
 			out.made[T.makes] = int(out.made.get(T.makes, 0)) + amount
 			if fishers > 0:                                     # P3: who makes what, and where
