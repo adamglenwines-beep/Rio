@@ -67,6 +67,33 @@ static func _runs(kinds: PackedInt32Array, want: Array) -> Array:
 	return out
 
 
+static var kept := {}                      # where it stands -> [what it was made for, its pieces]: a redraw that changes nothing about it lays no stones again
+const ASPECTS: Array[StringName] = [&"name", &"position", &"material_override", &"cast_shadow", &"visibility_range_end", &"visibility_range_end_margin", &"visibility_range_fade_mode", &"extra_cull_margin", &"layers"]
+
+
+## The pieces of `hold` written down, to be put up again later without working them out.
+static func _keep(hold: Node3D) -> Array:
+	var out := []
+	for c in hold.get_children():
+		var many := c is MultiMeshInstance3D
+		out.append([many, c.multimesh if many else c.mesh, ASPECTS.map(func(a: StringName) -> Variant: return c.get(a))])
+	return out
+
+
+static func _again(hold: Node3D, pieces: Array) -> void:
+	for p in pieces:
+		var c: GeometryInstance3D
+		if p[0]:
+			c = MultiMeshInstance3D.new()
+			c.multimesh = p[1]
+		else:
+			c = MeshInstance3D.new()
+			c.mesh = p[1]
+		for i in ASPECTS.size():
+			c.set(ASPECTS[i], p[2][i])
+		hold.add_child(c)
+
+
 static func draw(f, root: Node3D, s: Dictionary) -> void:
 	StoneWall.ready()
 	LaneStone.ready()
@@ -84,6 +111,16 @@ static func draw(f, root: Node3D, s: Dictionary) -> void:
 	var pts: PackedVector2Array = R[0]
 	var g: PackedFloat32Array = R[1]
 	var kinds: PackedInt32Array = R[2]
+	var foots := []                                             # (the ground its steps or its opening come down to)
+	if not (T.way as Dictionary).is_empty():
+		for k in 5:
+			foots.append(land.call((T.way.at as Vector2) + (T.way.out as Vector2) * k * 0.6))
+	var key := hash([T, R, foots, Stands.frame(s), StoneWall.style, LaneStone.plants.size(), f.get_instance_id()])
+	if kept.has(at) and kept[at][0] == key:
+		_again(hold, kept[at][1])
+		return
+	if kept.size() > Levelling.stands.size() * 2 + 8:           # (those that were taken away)
+		kept = {}
 	var C: Dictionary = Stands.cfg.wall
 	var back := StoneWall.backing()
 	var pm := MeshBuilder.new()
@@ -155,6 +192,7 @@ static func draw(f, root: Node3D, s: Dictionary) -> void:
 	mi.mesh = pm.commit({"paving": f._floor_mat(int(Quay.cfg.look.paving_level), true, "", false, s), "rubble": f.mats.get("rubble", f.mats.get("stone", f.flat_mat))})
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hold.add_child(mi)
+	kept[at] = [key, _keep(hold)]
 
 
 ## The steps, or the paving that goes on a little way over the ground where one comes in level.
