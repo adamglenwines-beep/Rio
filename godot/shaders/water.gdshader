@@ -1125,26 +1125,15 @@ void fragment() {
 	vec3 la2 = vec3(0.5);
 	float lclk = 0.0;
 	float runs = 6.0;                                 // metres a second they make here
-	vec2 way_ = vec2(0.0, -1.0);                      // N2: which way they run here
-	vec4 long_ = vec4(0.0);                           // N2: the foam of the long fronts
 	float line_ = 0.0;                                // the crest of a wave coming in (over 0) and the dip before it
 	hsum *= mix(live_still, 1.0, swell_in);
 	if (live > 0.0) {
 		la1 = NOISE(uv * 0.017 + vec2(0.13, 0.57)).rgb;
 		la2 = NOISE(uv * 0.11 + vec2(t * 0.004, 0.31)).rgb;
-#ifndef OLD_FRONTS
-		lclk = shore_clock(te.x - fronts_later(sd), la1.r) + (la2.r - 0.5) * live_rag * 0.4;      // N2: slower as it nears the beach
-#else
 		lclk = shore_clock(te.x, la1.r) + (la2.r - 0.5) * live_rag;
-#endif
 		vec2 gt = vec2(textureLod(shore_waves, suv + vec2(1.5 * shore_waves_at.z, 0.0), 0.0).r, textureLod(shore_waves, suv + vec2(0.0, 1.5 * shore_waves_at.w), 0.0).r);
 		gt = (gt - te.x) / 1.5;
-#ifndef OLD_FRONTS
-		runs = clamp(1.0 / max(length(gt) + fronts_slow.x / fronts_slow.y * exp(-sd / fronts_slow.y), 0.05), 0.6, 8.0);
-		way_ = gt / max(length(gt), 0.02);
-#else
 		runs = clamp(1.0 / max(length(gt), 0.05), 0.6, 8.0);
-#endif
 		float m = floor(lclk + 0.5);
 		float rise;
 		float tall = live * te.y * shore_size(m, la1.g) * mix(0.5, 1.15, shore_pick(la1, m)) * smoothstep(0.0, 2.0, sd);
@@ -1352,25 +1341,9 @@ void fragment() {
 #endif
 #ifndef OLD_SHORE
 		a1 = la1;
-#ifndef OLD_FRONTS
-		// N2: one long front with holes behind it, collars round the rocks and the web they leave
-		float wd = texture(wash_tex, suv).r * 6.0;
-		vec2 aside = vec2(0.0);
-		if (wd < 5.5) {
-			aside = vec2(textureLod(wash_tex, suv + vec2(shore_rect.z, 0.0), 0.0).r, textureLod(wash_tex, suv + vec2(0.0, shore_rect.w), 0.0).r) * 6.0 - wd;
-			aside /= max(length(aside), 0.2);
-		}
-		float lean;
-		long_ = fronts_foam(uv, way_, lclk, runs, mix(dep, sdep_now, 0.25), sd, wd, aside, te.y, la1, la2, farf, lean) * vec4(live, 1.0, live, 1.0);
-		slope -= way_ * (lean * fronts_light.x * live);
-		col *= 1.0 - fronts_light.y * max(-lean, 0.0) * live;
-		air = max(air, long_.z);
-		float amt = (1.0 - smoothstep(0.05, 0.6, sd + (la2.r - 0.5) * 1.4)) * lace_rim * (0.25 + 0.75 * shore_pick(la1, 1.0)) * mix(0.5, 1.0, te.y) * (1.0 - 0.8 * shore_open(te.y));
-#else
 		vec2 lf = live_foam(lclk, runs, mix(dep, sdep_now, 0.5), sd, te.y, la1, la2);
 		float amt = lf.x * live;
 		amt = max(amt, (1.0 - smoothstep(0.05, 0.6, sd + (la2.r - 0.5) * 1.4)) * lace_rim * (0.25 + 0.75 * shore_pick(la1, 1.0)) * mix(0.5, 1.0, te.y));      // always a little at the land itself
-#endif
 #elif !defined(OLD_WAVES)
 		// V13: a wash comes up (it is not there at once), a thin broken line of white at its front, behind it lace with holes that open as it draws back; and all of it
 		// in patches of one to five metres with plain water between.
@@ -1403,11 +1376,7 @@ void fragment() {
 		}
 	}
 	// the wash round rocks, pier legs and walls: it bursts as each long wave arrives, spreads and wears away
-#ifndef OLD_FRONTS
-	if (spot.z > 0.5 && live < 0.95) {                      // (near land the collars above)
-#else
 	if (spot.z > 0.5) {
-#endif
 		float wd = texture(wash_tex, suv).r * 6.0;
 		if (wd < 5.5) {
 			vec3 a1 = NOISE(uv * 0.031 + vec2(0.71, 0.17)).rgb;
@@ -1439,9 +1408,6 @@ void fragment() {
 			if (amt > 0.01) {
 #ifndef OLD_SHORE
 				amt *= mix(0.45, 1.0, swell_in);                     // V14: little white round what stands in calm water
-#ifndef OLD_FRONTS
-				amt *= 1.0 - live;
-#endif
 #endif
 				fm = max(fm, foam_wear(uv / (sea3_tile * 0.5) + vec2(-t * 0.003, a1.b * 0.4), amt, farf));
 				air = max(air, lace_air(amt));
@@ -1458,10 +1424,6 @@ void fragment() {
 	col = mix(col, sea3_foam * mix(0.80, 1.0, fm.y), foam);
 #else
 	col = mix(col, mend_foam * mix(0.90, 1.0, fm.y), foam);
-#endif
-#ifndef OLD_FRONTS
-	col = mix(col, shore_foam_col(long_.y), long_.x);
-	foam = max(foam, long_.x);
 #endif
 	} else {
 	// and on the sharpest crests of the open sea
