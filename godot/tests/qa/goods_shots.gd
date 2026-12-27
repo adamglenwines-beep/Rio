@@ -15,6 +15,7 @@ func run(m) -> void:
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+	var pace := Growth.speed                                 # (between our own ticks the game stands still)
 	Growth.speed = "paused"
 	MoversView.on = true
 	f.movers.dirty = true
@@ -27,7 +28,9 @@ func run(m) -> void:
 	for i in int(QA.arg("ticks", "1500")):
 		if todo.is_empty():
 			break
+		Growth.speed = pace
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 960.0)
+		Growth.speed = "paused"
 		if i % 100 == 0:
 			print("GoodsShots: %.1f h, still wanted: %s" % [f.day_hour(), ",".join(todo)])
 		if f.day_hour() < 7.0 or f.day_hour() > 18.0 or i % 3 > 0:
