@@ -187,17 +187,17 @@
   },
   "FurnWood": {
    "preview_rgb": [
-    0.52,
-    0.3,
-    0.16
+    0.46,
+    0.275,
+    0.155
    ],
    "note": "oiled chestnut: legs and rungs of the furniture maker's chairs and tables"
   },
   "FurnTop": {
    "preview_rgb": [
-    0.62,
-    0.39,
-    0.22
+    0.56,
+    0.365,
+    0.215
    ],
    "note": "the same wood planed: table top, drawer, stool"
   },
@@ -326,28 +326,7 @@
     "tris": 1952,
     "tris_unique": 1952,
     "ao_baked": true,
-    "variants": {
-     "CrateLaths": {
-      "size_m": {
-       "w": 0.69,
-       "d": 0.6,
-       "h": 0.52,
-       "min_z": 0.0
-      },
-      "tris": 1052,
-      "children": []
-     },
-     "CrateChair": {
-      "size_m": {
-       "w": 0.43,
-       "d": 0.46,
-       "h": 0.86,
-       "min_z": 0.03
-      },
-      "tris": 900,
-      "children": []
-     }
-    }
+    "node": "CrateLaths"
    }
   }
  }
