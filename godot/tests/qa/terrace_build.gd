@@ -94,6 +94,67 @@ func _do_road() -> void:
 	await P._in_key(KEY_ESCAPE)
 
 
+# ---- N19: a terrace, then a road past its end, another right across it
+func _do_stones() -> void:
+	_quick(true)
+	await _town([])
+	Towns.book(0).stock["stone"] = 900
+	var K: int = Terraces.snap(spot).K
+	await _tool("terrace")
+	await _cam(spot, 60, -60, 70)
+	await _wall(K, -14.0, 14.0)
+	await _finish_walls()
+	f.set_tool("select")
+	var up := Terraces.grad(0, _on(K, 0.0)).normalized()
+	var views := {"end": [_on(K, -15.0), -14.0], "across": [_on(K, 7.0), 0.0]}
+	_bare(true)
+	for v in views:
+		await _cam(views[v][0], rad_to_deg(atan2(-up.x, -up.y)) + float(views[v][1]), -34, 17)
+		await _shot("stones_%s_0" % v)
+	_bare(false)
+	await _tool("draw")
+	await _cam(spot, 60, -60, 90)
+	var past := [_on(K, -19.0) - up * 14.0, _on(K, -18.5) - up * 3.0, _on(K, -19.0) + up * 9.0]
+	for p in past:
+		await P._in_click(P._in_at(p))
+	await P._in_key(KEY_ENTER)
+	await _frames(4)
+	print("Tool: ", f.note)
+	for p in [_on(K, 8.0) - up * 10.0, _on(K, 7.0) + up * 9.0]:
+		await P._in_click(P._in_at(p))
+	await P._in_key(KEY_ENTER)
+	await _frames(4)
+	print("Tool: ", f.note, " lanes: ", f.plots.paths.size())
+	f.finish_steps()
+	f.set_tool("select")
+	f.terrace_view.all_now()
+	await _frames(10)
+	var W: TerraceWalls = f.terrace_view.walls[0]
+	var all := 0
+	var out_ := 0
+	var short_ := 0
+	for bt in W._batches:
+		if bt.has("cus") and bt.mm.mesh != TerraceLook.shade():
+			for i in bt.xf.size():
+				var x: Transform3D = bt.mm.get_instance_transform(i)
+				all += 1
+				out_ += int(x.origin.y < -40.0)
+				short_ += int(x.origin.y > -40.0 and x.basis.x.length() < bt.xf[i].basis.x.length() * 0.99)
+	print("Tool: %d stretches of wall, %d left out, %d made shorter" % [all, out_, short_])
+	_bare(true)
+	for v in views:
+		await _cam(views[v][0], rad_to_deg(atan2(-up.x, -up.y)) + float(views[v][1]), -34, 17)
+		await _shot("stones_%s_2after" % v)
+	for bt in W._batches:                                      # (as it was before N19)
+		bt.erase("cus")
+	W._hidden_for = 0
+	W.rehide()
+	for v in views:
+		await _cam(views[v][0], rad_to_deg(atan2(-up.x, -up.y)) + float(views[v][1]), -34, 17)
+		await _shot("stones_%s_1before" % v)
+	_bare(false)
+
+
 ## (until terraces are laid stone by stone, a wall stands at once)
 func _finish_walls() -> void:
 	f.terrace_view.all_now()
