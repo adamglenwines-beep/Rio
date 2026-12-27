@@ -61,6 +61,7 @@ func _initialize() -> void:
 	ui.refresh()
 	ok(float(ui.chart.series[0].values[-1]) == 9.0, "all towns: 6 made and 3 brought in = 9")
 	ok(float(ui.second.series[0].values[-1]) == 190.0, "all towns: the stock is both towns' (190)")
+	ok(not ui.spoil_row.visible and ui.chart.series.size() == 2, "O5: stone does not spoil: no bars and no line about it")
 	ui.scope = "town"
 	Towns.active = second
 	ui.refresh()
@@ -68,7 +69,9 @@ func _initialize() -> void:
 	Towns.active = 0
 	ui.open("fish")
 	ok(float(ui.chart.series[0].values[-1]) == 50.0 and float(ui.chart.series[1].values[-1]) == 47.0, "fish: 50 made, 47 used on day 40")
-	ok(float(ui.second.series[0].values[-1]) == 3.0 and ui.second_head.text.begins_with("Lost"), "a day good's second graph is what was lost")
+	ok(ui.chart.series.size() == 3 and bool(ui.chart.series[2].get("bars", false)) and float(ui.chart.series[2].values[-1]) == 3.0 and not ui.second.visible, "O5: what spoiled stands as bars in the big graph")
+	var night := ui.spoil_row.find_child("SpoiledLastNight", true, false) as Label
+	ok(ui.spoil_row.visible and night != null and night.text == "Spoiled last night: 3 fish", "O5: and in words under it: " + (night.text if night != null else "nothing"))
 	ok(ui.goods_box.get_children().filter(func(c): return c is Button).size() == Records.keys([0]).size(), "one button per good the town has records of")
 	ok(ui.summary.text.contains("bought by families"), "the last day is spelled out under the graph: " + ui.summary.text)
 	# nothing recorded, and switched off

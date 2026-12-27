@@ -206,6 +206,43 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 	return entry
 
 
+## O5 (28 Dec 2026): the foods carried live: a day's entry takes what really became of each crate (LiveFish.close_day) in place of what the day's sum had expected.
+## Not for salted fish (it is in the stock and has its notes), nor for a food no carrier touched (no stall sells it: then the sum is all there is).
+static func live_day(entry: Dictionary, told: Dictionary) -> void:
+	if entry.is_empty():                                     # (the records are off)
+		return
+	entry["live"] = []                                       # the foods that were counted live that day
+	for good in told.goods:
+		var L: Dictionary = told.goods[good]
+		if bool((Trades.cfg.goods.get(good, {}) as Dictionary).get("kept", false)):
+			continue
+		var key := day_key(str(good))
+		entry.live.append(key)
+		var was: Dictionary = entry.goods.get(key, _blank())
+		var e := _blank()
+		if bool(told.whole):
+			for reason in L:
+				_add(e, str(reason), int(L[reason]))
+		else:                                                  # the count began in the middle of this day: only what spoiled and what is left is known
+			for reason in ["made", "route_in", "eaten", "bought", "salting", "route_out"]:
+				_add(e, reason, int((was.by as Dictionary).get(reason, 0)))
+			_add(e, "spoiled", int(L.get("spoiled", 0)))
+			_add(e, "kept_out", int(L.get("kept_out", 0)))
+			var odd := int(e.used) + int(e.out) + int(e.lost) - int(e.made) - int(e.in)
+			_add(e, "kept_in", maxi(0, odd))
+			_add(e, "other_out", maxi(0, -odd))
+		for k in ["wanted", "got"]:
+			if was.has(k):
+				e[k] = was[k]
+			else:                                                # (every food meets the same need)
+				for o in entry.goods:
+					if is_food(str(o)) and entry.goods[o].has(k):
+						e[k] = entry.goods[o][k]
+						break
+		entry.goods[key] = e
+	note_seen(entry)
+
+
 ## Live goods L1b: the foods a day's entry shows were made, brought in or held are seen from now on.
 static func note_seen(entry: Dictionary) -> void:
 	Trades.ready()
