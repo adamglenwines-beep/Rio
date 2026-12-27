@@ -45,21 +45,20 @@ func _init(which := "tartana", own := 0.0) -> void:
 ## The clock of one leg of a boat's way: seconds since it was clear of the berth it left, and seconds until it must have its sail in for the
 ## berth it comes to (INF: there is none at that end; less than 0: not clear yet, or in already). t: seconds since it left, of `whole`;
 ## metres: how long the way is; gather: as FishTrips.gone; lead, last: metres of the lanes out of the one berth and into the other, below 0 = no berth.
-## boat: which one, for how it comes in (N35: ComesIn.gone); "" = the plain curve.
-static func leg(t: float, whole: float, metres: float, gather: float, lead: float, last: float, boat := "") -> Vector2:
+static func leg(t: float, whole: float, metres: float, gather: float, lead: float, last: float) -> Vector2:
 	var clear := float(cfg().clear)
-	return Vector2(INF if lead < 0.0 else t - whole * _behind(lead + clear, metres, gather, whole, boat), INF if last < 0.0 else whole * (1.0 - _behind(last + clear, metres, gather, whole, boat)) - t)
+	return Vector2(INF if lead < 0.0 else t - whole * _behind(lead + clear, metres, gather), INF if last < 0.0 else whole * (1.0 - _behind(last + clear, metres, gather)) - t)
 
 
 ## At which share of its time a boat has `m` metres of its way behind it.
-static func _behind(m: float, metres: float, gather: float, whole := 0.0, boat := "") -> float:
+static func _behind(m: float, metres: float, gather: float) -> float:
 	if m >= metres:
 		return 1.0
 	var a := 0.0
 	var b := 1.0
 	for i in 18:
 		var c := (a + b) * 0.5
-		if (FishTrips.gone(c, gather) if boat == "" else ComesIn.gone(c, gather, whole, metres, boat)) * metres < m:
+		if FishTrips.gone(c, gather) * metres < m:
 			a = c
 		else:
 			b = c
