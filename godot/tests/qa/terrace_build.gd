@@ -345,4 +345,4 @@ func _do_short() -> void:
 	var in_it := int(Terraces.walls[-1].site.get("stone", 0)) if Terraces.at_work else -1
 	f.terraces().pull_down(Terraces.walls[-1])
 	await _frames(4)
-	check(not Terraces.at_work and Terraces.walls.size() == 1, "pulled down unfinished (%d in it): %s" % [in_it, f.terraces().said])
+	check(in_it >= 0 and not Terraces.at_work and Terraces.walls.size() == 1 and _stock() == 2, "pulled down unfinished, half its stone back (%d): %s" % [_stock(), f.terraces().said])
