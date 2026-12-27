@@ -69,7 +69,7 @@ func _init() -> void:
 	var sl := TownBar.lines("stuck", F, "", "")
 	ok(sl.size() == 4 and str(sl[0].text) == "Cannot go on: 2" and sl[1].get("at") == at and not sl[2].has("at"), "stuck: one line for each thing, with its place")
 	var cl := texts(TownBar.lines("coin", F, "", ""))
-	ok(cl.contains("Coin: 120") and cl.contains("Yesterday: -8"), "coin: the purse and the day's change")
+	ok(cl.contains("Coin: 120") and cl.contains("Net yesterday: -8 per day"), "coin: the purse and the day's change")
 	# Y12: the sums behind it
 	var by := {"upkeep": 5, "rent": 7, "building": 30, "sold": 12}
 	var told := TownBar.sums(by, 2)
@@ -86,7 +86,7 @@ func _init() -> void:
 	F.coin.change = -23
 	F.coin.whole_day = true
 	var cw := TownBar.lines("coin", F, "", "").map(func(l): return str(l.text).strip_edges())
-	for w in ["Yesterday: -23.", "-35 building upkeep", "-51 town upkeep (lanes, wells, watch)", "-6 boat upkeep", "+30 exports", "-10 imports", "-24 sent by your boats to another town", "+73 Rent from the families"]:
+	for w in ["Net yesterday: -23 per day", "-35 building upkeep", "-51 town upkeep (lanes, wells, watch)", "-6 boat upkeep", "+30 exports", "-10 imports", "-24 sent by your boats to another town", "+73 Rent from the families"]:
 		ok(cw.has(w), "coin: a line reads '%s'" % w)
 	Records.ready()
 	for r in Records.cfg.reasons:

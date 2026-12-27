@@ -69,7 +69,8 @@
   },
   "homes": {
    "side": "used",
-   "words": "spent on new homes"
+   "words": "spent on new homes and house upgrades",
+   "coin_words": "spent on house upgrades"
   },
   "upkeep": {
    "side": "used",
@@ -97,7 +98,7 @@
   },
   "back": {
    "side": "in",
-   "words": "given back when something was taken away"
+   "words": "given back for something deleted"
   },
   "route_out": {
    "side": "out",

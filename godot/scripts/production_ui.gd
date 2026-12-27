@@ -335,7 +335,7 @@ func _fill_who(ids: Array, span_days := 7) -> void:
 	for reason in Records.cfg.reasons:
 		var side := str(Records.cfg.reasons[reason].side)
 		if (side == "made" or side == "in") and int(by.get(reason, 0)) > 0 and not (reason in ["made", "outpost"] and n > 0):
-			_who_line("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)], [], "")
+			_who_line("%d %s" % [int(by[reason]), Records.why_words(str(reason), good)], [], "")
 			n += 1
 	if n == 0:
 		_who_line("Nobody, on the last day.", [], "")
@@ -348,7 +348,7 @@ func _fill_who(ids: Array, span_days := 7) -> void:
 	for reason in Records.cfg.reasons:
 		var side := str(Records.cfg.reasons[reason].side)
 		if (side == "used" or side == "out" or side == "lost") and int(by.get(reason, 0)) > 0 and not (reason == "workshops" and n > 0):
-			_who_line("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)], [], "")
+			_who_line("%d %s" % [int(by[reason]), Records.why_words(str(reason), good)], [], "")
 			n += 1
 	if n == 0:
 		_who_line("Nobody, on the last day.", [], "")
@@ -778,7 +778,7 @@ func refresh() -> void:
 	var parts := PackedStringArray()
 	for reason in Records.cfg.reasons:
 		if int(by.get(reason, 0)) != 0:
-			parts.append("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)])
+			parts.append("%d %s" % [int(by[reason]), Records.why_words(str(reason), good)])
 	summary.text = "Day %d: %s." % [Records.today, ", ".join(parts) if not parts.is_empty() else "nothing moved"]
 	var cl := carry_line(ids, good)                          # issue 13: how this good was carried today
 	if cl != "":
