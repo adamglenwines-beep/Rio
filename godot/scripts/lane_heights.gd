@@ -257,7 +257,7 @@ static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt
 	while i >= 0 and i < n:
 		s += pts[i].distance_to(pts[i - go])
 		var x := 1.0 - s / long
-		if x <= 0.0 or (on[i] >= 0 and on[i - go] < 0):          # (a short one that is on a paving before that lies as the paving does)
+		if x <= 0.0 or (on[i] >= 0 and on[i - go] < 0 and absf(want - ys[i]) <= float(C.level)):          # (a short one that is on a paving before that, not much lower, lies as the paving does)
 			break
 		ys[i] = lerpf(ys[i], want, x * x * (3.0 - 2.0 * x))
 		T[i] = lean * maxf(0.0, 1.0 - s / float(C.tilt_out))
