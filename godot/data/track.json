@@ -274,9 +274,9 @@
    "sea": 4.0
   },
   "move": {
-   "about": "K3 (26 Dec 2026, Adam: 'Moving goods arrows sounds great'): the small dark arrows glide along their line, the way the goods go. busy = metres a second (real ones, at any game speed) on a way with goods on it at this moment; idle = the same where goods go today or tomorrow but nothing is on the way just now: that line is also paler (idle_colour mixed in, its last two figures say how strongly) and its small arrows fainter (idle_marks, 0 to 1). look_s = how often it is asked who is on the way; eases_s = seconds from the one look to the other. pause_stops = they come to rest while the game is paused, as the sea, the boats and the people do, within pause_s seconds. stretch = where two lines join, the arrows of one are drawn apart or together by at most this share so that they glide over in step. ahead_ms = the lines of the foods come from the carriers' own rules, played a day ahead: at most so many thousandths of a second a picture are spent on that, until it is ready (a second or less). Nothing of this costs anything while no goods are shown.",
-   "busy": 1.3,
-   "idle": 0.35,
+   "about": "K3 (26 Dec 2026, Adam: 'Moving goods arrows sounds great'): the small dark arrows glide along their line, the way the goods go. busy = metres a second (real ones, at any game speed) on a way with goods on it at this moment; idle = the same where goods go today or tomorrow but nothing is on the way just now: that line is also paler (idle_colour mixed in, its last two figures say how strongly) and its small arrows fainter (idle_marks, 0 to 1). look_s = how often it is asked who is on the way; eases_s = seconds from the one look to the other. O10 (28 Dec 2026, Adam): three times as fast as at first (1.3 and 0.35); only how it looks, the carriers walk as before. pause_stops = they come to rest while the game is paused, as the sea, the boats and the people do, within pause_s seconds. stretch = where two lines join, the arrows of one are drawn apart or together by at most this share so that they glide over in step. ahead_ms = the lines of the foods come from the carriers' own rules, played a day ahead: at most so many thousandths of a second a picture are spent on that, until it is ready (a second or less). Nothing of this costs anything while no goods are shown.",
+   "busy": 3.9,
+   "idle": 1.05,
    "idle_colour": [
     0.96,
     0.94,
