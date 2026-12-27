@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.486 · Buildings sit in their slope, on a stone terrace
+- **Placed buildings stand halfway up their slope** (N26). The floor lies halfway between the lowest and the highest ground under the building. Behind, the hill is cut away, with a low stone wall that holds it back. In front, the building stands on a walled terrace of stone. This goes for the chapel, store house, cistern, lighthouse, both mule stables and the cart shed. On nearly level ground (less than 30 cm of fall) nothing changes. No extra price.
+- **A way in.** Steps lead from the terrace down to the ground, or from a higher lane down on to it. Stables and the cart shed first look for a level way in from the side, where the hill is as high as the floor. People, mules and carriers go that way.
+- **You see it before you click:** the terrace, its walls, the edge of the cut and the steps.
+- **Beside a lane on a slope** the building goes a little further back by itself, so that the terrace has room before the door. Where there is no room the terrace is narrower, or the floor lies nearer to the ground before the door.
+- The terrace keeps off lanes, houses, other buildings, ramps and ground you have planted. Nothing grows on it.
+- Left as they are: churches, trade post, outpost, lime kiln, wood store, osteria. They have their own ways of sitting on a slope.
+- In the cloud, old and new in turns: a click that places a building takes about 10 to 30 ms more, the longest single picture is as long as before, and a redraw of the town takes the same time. Close to such buildings there is about a third more to draw.
+- The scripted game puts its first mule stable 4 m further (`carry.off` in `data/fresh_start.json`). How many days its purse lies over 300 coin hangs on a few metres there, in the older version too.
+- Numbers and colours: `data/stands.json`. Rules: `scripts/stands.gd`; drawing: `scripts/stand_view.gd`. Checks: `tests/stands_test.gd`, `tests/qa/stands.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg` (before and now), `n26-before-the-click.jpg`.
+
 ## v1.485 · Tufts of grass and flat stones beside steps
 The last known fault of KA3's first try: the earth beside steps was too bare. It follows Adam's target picture now.
 - **Tufts of grass** stand in the seam beside the treads, sometimes two or three together and then none for a while, with larger groups at the foot of the hill. It is the hill's own straw-coloured grass (oats, mixed and green grass from the hill plants); the thin blades that stood there before are gone.
