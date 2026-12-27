@@ -39,8 +39,6 @@ func look() -> void:
 		if LiveFish.on():
 			for tid in LiveFish.towns:
 				for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
-					if str(L.get("park", "")) == "shore":             # (N1: a man with a rod has nothing to do with the hours of its boats)
-						continue
 					var hid := str(L.house).get_slice("#", 0)
 					var s := seconds(float(L.hour) + float(L.get("row", 0.0)))
 					_lands[hid] = minf(s, float(_lands.get(hid, INF)))

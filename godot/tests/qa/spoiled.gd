@@ -43,8 +43,8 @@ func run(m) -> void:
 					records += int(E.by.get("spoiled", 0))
 				spoiled[g] = int(spoiled.get(g, 0)) + int(E.by.get("spoiled", 0))
 				var S: Dictionary = sums[tid].get(g, {})
-				print("Spoiled: day %d town %d %s: %s; the sum had made %d own %d sold %d left %d no stall %d in store %d" % [int(e.day), tid, g, str(E.by), int(S.get("caught", 0)), int(S.get("own", 0)), int(S.get("sold", 0)),
-					int(S.get("left", 0)), int(S.get("no_stall", 0)), int(S.get("in_store", 0))])
+				print("Spoiled: day %d town %d %s: %s; the sum had made %d own %d sold %d set aside %d left %d no stall %d in store %d" % [int(e.day), tid, g, str(E.by), int(S.get("caught", 0)), int(S.get("own", 0)), int(S.get("sold", 0)),
+					int(S.get("set_aside", 0)), int(S.get("left", 0)), int(S.get("no_stall", 0)), int(S.get("in_store", 0))])
 	var live := 0
 	for tid in LiveFish.towns:
 		live += crates(LiveFish.towns[tid]) - int(before.get(tid, 0))

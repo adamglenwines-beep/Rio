@@ -35,7 +35,7 @@ func _init() -> void:
 	ok(float(D.along_least) <= float(D.along_some) and float(D.along_some) <= float(D.along_most), "the lengths of a shape are in order")
 	ok(float((D.deep as Array).min()) > float((D.look_out as Array).max()), "a shape is deeper than the ground that was looked at")
 	var plots: Array = (F.cfg.plan as Array).filter(func(s): return str(s.do) == "brush" or (str(s.do) == "lane" and s.has("brush_side")))
-	ok(plots.size() == 7 and plots.all(func(s): return int(s.get("free", 0)) > 0), "every plot step says how many free places he wants (%d steps)" % plots.size())
+	ok(plots.size() == 8 and plots.all(func(s): return int(s.get("free", 0)) > 0), "every plot step says how many free places he wants (%d steps)" % plots.size())
 
 	# along a lane
 	var h = Hand.new()

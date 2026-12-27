@@ -141,7 +141,6 @@ var _ghost := {}                            # issue 14: {"kind", "at", "turn", "
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
 var live_view: LiveView                     # L5
-var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
 static var _heights := {}
@@ -297,7 +296,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
-@abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2
 @abstract func begin_site(placed: Dictionary) -> String
 @abstract func harbour_sites() -> HarbourSiteView

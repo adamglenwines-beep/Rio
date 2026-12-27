@@ -70,10 +70,6 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
-	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
-	anglers.name = "Anglers"
-	anglers.field = self
-	add_child(anglers)
 	track_view = TrackView.new()                               # plan T3
 	track_view.name = "Track"
 	track_view.field = self
@@ -3943,6 +3939,8 @@ func _unhandled_input(e: InputEvent) -> void:
 					_status()
 					if game_ui:
 						game_ui.update()
+					return
+				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return

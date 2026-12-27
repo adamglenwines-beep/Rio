@@ -278,6 +278,7 @@ func _terrace(s: Dictionary, tid: int) -> String:
 	var stop := Terraces.town_stop(field, from, 110.0)
 	var best := {}
 	var why := "no room for a terrace there"
+	tool.crop = str(s.crop)                                    # (O13: he looks where it grows)
 	for ring in range(0, int(s.get("rings", 6)) + 1):
 		for k in (1 if ring == 0 else 12):
 			var q := from + Vector2.from_angle(TAU * k / 12.0) * float(s.get("step", 3.0)) * ring
@@ -621,7 +622,7 @@ func _do(s: Dictionary) -> String:
 	return "the plan has a step the script does not know: %s" % str(s.do)
 
 
-var _salt_idle := {}                        # a town -> for how many days its salting house has had nothing to salt
+var _salt_idle := {}                        # a town -> for how many days its salting house has had too little fish
 
 
 ## What a player does without thinking: when several families go short of something a trade
@@ -634,6 +635,16 @@ func _reflex() -> void:
 			if str(wy.reason) == "no_hull":
 				_want_boat(int(tid), "gozzo")
 				break
+		if str(Towns.book(int(tid)).get("works_last", {}).get("salting_house", {}).get("why", "")).begins_with("too little fish"):   # N34: the salting house wants a share from more fishing families than there are (before, boats away exploring for days had made the script build more of them)
+			var home := _plain(int(tid), Towns.book(int(tid)).at)
+			if field.boat_free_why(int(tid), "gozzo") != "":
+				_want_boat(int(tid), "gozzo")
+			elif not home.is_empty():
+				field.picked = home[-1].m
+				if field.choose_function("fishing") == "":
+					_say("the salting house of %s wants more fish: the house at %s becomes a fishing family" % [str(Towns.book(int(tid)).name), home[-1].m])
+				field.close_picker()
+				field.refresh(false)
 		var tally: Dictionary = field.carry_tally(int(tid))
 		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
@@ -681,7 +692,7 @@ func _reflex() -> void:
 				field.refresh(false)
 	for tid in Towns.ids():                                    # KA3: the salting house stands idle for want of fish day after day: one more fishing family (a boat fewer about day 62 and it never salted a fish)
 		var sh: Dictionary = Towns.book(tid).get("works_last", {}).get("salting_house", {})
-		_salt_idle[tid] = int(_salt_idle.get(tid, 0)) + 1 if sh.has("note") and int(sh.note.fish) == 0 and (sh.note.why as Dictionary).is_empty() else 0   # O7: no fish was left over
+		_salt_idle[tid] = int(_salt_idle.get(tid, 0)) + 1 if int(sh.get("idle", 0)) > 0 and str(sh.get("why", "")).begins_with("too little fish") else 0
 		if int(_salt_idle[tid]) < int(R.salt_days):
 			continue
 		if field.boat_free_why(tid, "gozzo") != "":

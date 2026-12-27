@@ -24,7 +24,7 @@ func plan(store_eff := 120.0, link_eff := 200.0, mules := 1, fam_n := 10) -> Dic
 		"landings": [
 			{"house": "f1", "at": Vector2(0, 0), "n": 5, "own": ["f1/0"], "to": "store:S", "eff": store_eff, "hour": 12.0},
 			{"house": "f2", "at": Vector2(5, 0), "n": 5, "own": ["f2/0"], "to": "store:S", "eff": store_eff, "hour": 13.0},
-			{"house": "f3", "at": Vector2(9, 0), "n": 6, "own": ["f3/0"], "to": "store:S", "eff": store_eff + 40.0, "hour": 14.5}],
+			{"house": "f3", "at": Vector2(9, 0), "n": 6, "own": ["f3/0"], "to": "store:S", "eff": store_eff + 40.0, "hour": 14.5, "salted": 1}],
 		"links": [{"from": "store:S", "to": "stall:A", "eff": link_eff, "cart": false}],
 		"shoppers": shoppers,
 		"carriers": {"mule": mules, "cart": 0, "porter": 0},
@@ -48,7 +48,7 @@ func _init() -> void:
 	ok(float(FH.from) < float(FH.to) and float(FH.to) <= float(FH.home), "the boat fishes, then sails home: %s" % FH)
 	var TA := LiveFish.blank(0)
 	LiveFish.new_day(TA, 1, plan())
-	var L3: Dictionary = TA.plan.landings[2]                 # 6 to carry, 1 for its own family: 7 caught
+	var L3: Dictionary = TA.plan.landings[2]                 # 6 to carry, 1 for its own family, 1 for salting: 8 caught
 	ok(LiveFish.aboard(L3, float(FH.from)) == 0, "nothing aboard when it reaches its spot")
 	var seen_n := {}
 	var prev := 0
@@ -82,6 +82,7 @@ func _init() -> void:
 	LiveFish.advance(T, 19.5)
 	var b := LiveFish.balance(T)
 	ok(bool(b.ok), "after the meal every fish is counted: in %d, out %d (%s)" % [int(b.in), int(b.out), str(b.where)])
+	ok(int(T.count.salted) == 1, "the salting works took its share")
 	ok((LiveFish.fed(T) as Dictionary).size() >= 3, "families ate fish at the meal (%d)" % (LiveFish.fed(T) as Dictionary).size())
 	var ate_from_larder := (LiveFish.fed(T) as Dictionary).has("h9/0")
 	ok(ate_from_larder, "a family whose stall was late still ate from its larder")
@@ -90,7 +91,7 @@ func _init() -> void:
 	run_days(T30, 30, plan())
 	var b30 := LiveFish.balance(T30)
 	ok(bool(b30.ok), "30 days: caught %d + start %d = eaten %d + spoiled %d + salted %d + shipped %d + still somewhere %s" % [int(T30.count.caught), int(T30.count.start), int(T30.count.eaten), int(T30.count.spoiled), int(T30.count.salted), int(T30.count.shipped), str(b30.where)])
-	ok(int(T30.count.caught) == 30 * 19, "30 days of 19 fish caught (%d)" % int(T30.count.caught))
+	ok(int(T30.count.caught) == 30 * 20, "30 days of 20 fish caught (%d)" % int(T30.count.caught))
 	# slow against fast: one step a day or 500 frames a day give the same
 	var Ta := LiveFish.blank(0)
 	var Tb := LiveFish.blank(0)
@@ -213,7 +214,7 @@ func _init() -> void:
 	NewTime.on = true
 	var keep_fish := Keeping.keeps("fish")
 	var keep_lemons := Keeping.keeps("lemons")
-	ok(keep_lemons < 0 and keep_fish == 1, "with the new time lemons never spoil and fish keeps one sunrise (%d, %d)" % [keep_lemons, keep_fish])
+	ok(keep_lemons > keep_fish, "with the new time lemons keep longer than fish (%d against %d sunrises)" % [keep_lemons, keep_fish])
 	var TE := LiveFish.blank(10)
 	TE.larder["h/0"] = [[1, 10, "lemons"], [1, 10, "fish"]]       # both bought today; the family has eaten fish lately, so its variety wants lemons
 	TE["ate_log"] = {"h/0": ["fish", "fish"]}
@@ -221,8 +222,8 @@ func _init() -> void:
 	LiveFish.sunrise_meal(TE)
 	ok(str(TE.ate_food.get("h/0", "")) == "fish" and LiveFish._larder_n(TE, "h/0") == 1 and LiveFish.food_of(TE.larder["h/0"][0]) == "lemons", "after the meal the lemons are the spare")
 	ok(int(TE.count.spoiled) == 0 and TE.fed.has("h/0"), "nothing was thrown away, and the family is fed")
-	TE.larder["h/1"] = [[1, 1, "lemons"], [1, 10, "fish"]]
-	ok(LiveFish.soonest_food(TE, "h/1") == "fish", "O8: however old the lemons are, the fish goes first")
+	TE.larder["h/1"] = [[1, 10 - keep_lemons, "lemons"], [1, 10, "fish"]]   # old lemons on their last sunrise, fish landed today
+	ok(LiveFish.soonest_food(TE, "h/1") == ("lemons" if 10 - keep_lemons + keep_lemons < 10 + keep_fish else "fish"), "lemons on their last sunrise go before fresher fish, when they spoil sooner")
 	TE.larder["h/2"] = [[1, 9, "fish"], [1, 10, "fish"]]
 	LiveFish.sunrise_meal(TE)
 	ok(int(TE.larder["h/2"][0][1]) == 10, "two crates of one food: the older one is eaten")
