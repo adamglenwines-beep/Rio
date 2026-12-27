@@ -893,20 +893,15 @@ func shore_dist(h: Dictionary) -> float:
 	return d
 
 
-## What near_dists looks through: the same for every spot, so who asks for many in one go asks for it once.
-static func near_all() -> Dictionary:
-	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else []}
-
-
 ## Metres from a spot to the edge of the nearest area of each island resource the trades ask
 ## for (A1): {"woods": m, "stone": m}; 0 inside the area. {} on grounds with no such areas.
-static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
+static func near_dists(at: Vector2) -> Dictionary:
 	var out := {}
 	if land != "island":
 		return out
 	var soil := {}                                             # O13: crop -> how much of a full harvest grows where he works (Fertility.harvest)
 	var ranks := {}
-	for r in all.grounds:                                      # (K7: his planted terraces too)
+	for r in Terraces.grounds():                               # (K7: his planted terraces too)
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
 		if r.has("soil"):                                      # O13: green ground in reach before yellow
 			var o := Fertility.rank(str(r.kind), d, r.soil)
@@ -920,7 +915,7 @@ static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 	if not soil.is_empty():
 		out["soil"] = soil
 	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
-		var lacks := Terraces.lacks(at, all.idle)
+		var lacks := Terraces.lacks(at)
 		if not lacks.is_empty():
 			out["lacks"] = lacks
 	return out
@@ -1958,6 +1953,20 @@ func terraces() -> TerraceTool:                                  # K7
 	if _terraces == null:
 		_terraces = TerraceTool.new(self)
 	return _terraces
+
+
+const StairsTool := preload("res://scripts/stairs_tool.gd")
+var _stairs: StairsTool = null
+func stairs() -> StairsTool:                                    # N5: the stairs the player placed
+	if _stairs == null:
+		_stairs = StairsTool.new(self)
+	return _stairs
+
+
+func stairs_gone() -> void:
+	if _stairs != null:
+		_stairs.clear()
+	_stairs = null
 
 
 func ramps() -> RampTool:                                       # R1
@@ -4112,6 +4121,10 @@ func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
 		for q in mine:
 			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
 				return str(HarbourSite.cfg.words.under) % TerraceTool.say("name")
+	for ground in stairs().ground():                           # N5
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
+				return stairs().Own.words("under")
 	return ""
 
 
