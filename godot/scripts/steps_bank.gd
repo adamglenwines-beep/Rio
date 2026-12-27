@@ -271,10 +271,6 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 				var run := rows.slice(i, j)
 				run[0]["end"] = true
 				run[-1]["end"] = true
-				for r: Dictionary in run:                              # O1: at its two ends the bank goes over into the hill: it broke off there, with a ledge like a dark slit in the ground
-					var near := minf(float(r.s) - float(run[0].s), float(run[-1].s) - float(r.s))
-					if near < float(B.fade):
-						r["fade"] = near / float(B.fade)
 				_cells(run, li, out)
 				out.runs.append(run)
 			i = maxi(j, i + 1)
@@ -339,9 +335,6 @@ func height(r: Dictionary, d: float) -> float:
 		return _h(r.e + r.n * d)
 	var k := d / w
 	k = k * k * (3.0 - 2.0 * k) * 0.5 + k * 0.5
-	if r.has("fade"):
-		var y := lerpf(r.y, r.top, k)
-		return lerpf(y, _h(r.e + r.n * d) + 0.01, (1.0 - float(r.fade)) * minf(1.0, d * 4.0))
 	return lerpf(r.y, r.top, k) + float(cfg.bank.rough) * noise(float(r.s) * 2.7 + d * 3.1, 3 + int(r.no)) * minf(1.0, d * 5.0) * minf(1.0, (w - d) * 5.0)
 
 
