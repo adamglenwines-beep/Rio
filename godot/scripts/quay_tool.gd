@@ -124,6 +124,9 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 			add.call([(s.at as Vector2) - d * 1.0 - side, (s.at as Vector2) - d * 1.0 + side, (s.at as Vector2) + d * 9.0 + side, (s.at as Vector2) + d * 9.0 - side], name)
 			var r := f._ramp_run(s)                              # and its stone way in
 			add.call(Array(RampJoin.shape(r, float(f.harbour_cfg().slipway.join.half) + 0.1)), name)
+		elif s.has("pools"):                                      # O14: salt pans, piece by piece
+			for q in PlotField.service_shapes(s, keep):
+				add.call(q, name)
 		else:
 			add.call(PlotField.service_shape(s, keep), name)
 	var lanes := []
