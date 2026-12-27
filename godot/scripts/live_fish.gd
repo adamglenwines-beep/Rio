@@ -452,7 +452,9 @@ static func _advance_events(T: Dictionary, hour: float) -> void:
 		if _go_on(T, float(T.hour)):
 			return
 	if bool(T.get("changed", true)) and float(T.hour) <= hour:   # a new day or a new plan: look at once
-		var N := LiveDay.of(T, true)
+		var was := LiveDay.kept(T)
+		var N := LiveDay.of(T, was == null or not was.made_now)  # (StockLive.settle may have made it a moment ago)
+		N.made_now = false
 		T["changed"] = false
 		T["shop"] = true
 		if _go_on(T, float(T.hour), N):

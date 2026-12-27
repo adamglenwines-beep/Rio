@@ -116,8 +116,11 @@ static func _ready_for(T: Dictionary) -> bool:
 
 ## Before the hours move on: the crates follow the number.
 static func settle(T: Dictionary, book: Dictionary) -> void:
-	var D := LiveDay.of(T)
-	if D.stock_is != null and not bool(T.get("changed", false)) and D.stock_is == (book.stock as Dictionary).hash():   # (nobody has touched the stock since the last time, and no place has changed: hundreds of times a day)
+	var D := LiveDay.of(T, bool(T.get("changed", false)))
+	if bool(T.get("changed", false)):                            # (a new day or a new plan: just made afresh, so LiveFish._advance_events need not do it once more)
+		D.made_now = true
+		D.stock_is = null
+	if D.stock_is != null and D.stock_is == (book.stock as Dictionary).hash():   # (nobody has touched the stock since the last time, and no place has changed: hundreds of times a day)
 		D.stock_moved = false
 		return
 	if not _ready_for(T):
@@ -134,8 +137,9 @@ static func settle(T: Dictionary, book: Dictionary) -> void:
 		elif d < 0:
 			T.count.shipped = int(T.count.shipped) + _out(T, g, -d)
 			other = true
-	other = _sweep(T) or other
-	D.stock_moved = false
+	var swept := _sweep(T)
+	other = swept or other
+	D.stock_moved = swept                                        # (what was swept in is new to the number: follow())
 	if other:
 		LiveDay.touched(T)                                       # (more or less of it lies somewhere: who waited for that may go now)
 
