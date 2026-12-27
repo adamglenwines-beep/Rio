@@ -186,7 +186,9 @@ func preview(mb: MeshBuilder) -> void:
 			_search = _search_at(p)
 			last["looks"] = 0
 		last["looks"] = int(last.get("looks", 0)) + 1
-		if _search.go(t0 + int(float(SaltPans.cfg.search.ms) * 1000.0)):
+		var t1 := Time.get_ticks_usec()
+		last["find"] = (t1 - t0) / 1000.0
+		if _search.go(t1 + int(float(SaltPans.cfg.search.ms) * 1000.0)):
 			_shown = _told(_search.out)
 			_shown["at"] = p
 		elif not _later:
@@ -195,9 +197,11 @@ func preview(mb: MeshBuilder) -> void:
 				_later = false
 				if is_instance_valid(f) and in_hand():
 					f._draw_preview(), CONNECT_ONE_SHOT)
+	var t2 := Time.get_ticks_usec()
 	if not _shown.is_empty():
 		_draw(mb, _shown)
 		f.note = _shown.words
+	last["draw"] = (Time.get_ticks_usec() - t2) / 1000.0
 	last["look"] = (Time.get_ticks_usec() - t0) / 1000.0
 	if f.game_ui and f.game_ui.strip_hint:
 		f.game_ui.strip_hint.text = f.tool_hint()
@@ -221,24 +225,37 @@ func _draw(mb: MeshBuilder, R: Dictionary) -> void:
 		mid += SaltPans.spot(F, SaltPans.col_at(id.y, id.x), SaltPans.row_at(id.y)) / got.size()
 	var thick: float = f.terraces()._thick(mid, 2.2)
 	var thin := thick * 0.4
+	if not R.has("lines"):                                     # (worked out once for each outline)
+		R["lines"] = _lines_of(F, got)
+	for q: Array in R.lines[0]:
+		mb.tri("preview", q[0], q[1], q[2], Vector3.UP, fill)
+	var dim := Color(col.r, col.g, col.b, col.a * 0.6)
+	for q: Array in R.lines[1]:
+		f.terraces()._strip(mb, q[0], q[1], q[2], q[2], thin if q[3] else thick, dim if q[3] else col)
+
+
+## The outline of what was found: [the pools' areas in threes of corners, their walls [from, to, height, between two pools?]].
+static func _lines_of(F: Dictionary, got: Dictionary) -> Array:
+	var areas := []
+	var walls := []
 	for id: Vector2i in got:
 		var q := SaltPans.ring(F, id.y, id.x)
 		var y: float = got[id].hi + 0.25
 		for t in [[0, 3, 6], [0, 6, 9]]:
-			mb.tri("preview", Vector3(q[t[0]].x, y, q[t[0]].y), Vector3(q[t[1]].x, y, q[t[1]].y), Vector3(q[t[2]].x, y, q[t[2]].y), Vector3.UP, fill)
+			areas.append(t.map(func(k) -> Vector3: return Vector3(q[k].x, y, q[k].y)))
 		for k in 12:
 			var a := q[k]
 			var b := q[(k + 1) % 12]
 			var side := k / 3
-			var out := (b - a).orthogonal().normalized() * 0.7     # which side of the wall is outside?
-			var m := (a + b) * 0.5
-			var o := m + out if not Geometry2D.is_point_in_polygon(m + out, q) else m - out
-			var sd := SaltPans.on_lines(F, o)
-			var r := SaltPans.row_of(sd.y)
-			var inner := got.has(Vector2i(SaltPans.col_of(r, sd.x), r))
-			if inner and (side == 1 or side == 2):                 # (a wall between two pools is drawn once)
-				continue
-			f.terraces()._strip(mb, a, b, y + 0.05, y + 0.05, thin if inner else thick, col if not inner else Color(col.r, col.g, col.b, col.a * 0.6))
+			var by := id + (Vector2i(1, 0) if side == 1 else Vector2i(-1, 0))      # what lies beyond it
+			if side == 0 or side == 2:
+				var r := id.y + (1 if side == 2 else -1)
+				var along := (k % 3 + 0.5) / 3.0
+				by = Vector2i(SaltPans.col_of(r, lerpf(SaltPans.col_at(id.y, id.x), SaltPans.col_at(id.y, id.x + 1), along if side == 0 else 1.0 - along)), r)
+			var inner := got.has(by)
+			if not (inner and (side == 1 or side == 2)):           # (a wall between two pools is drawn once)
+				walls.append([a, b, y + 0.05, inner])
+	return [areas, walls]
 
 
 func _y(p: Vector2) -> float:

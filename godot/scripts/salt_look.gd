@@ -28,7 +28,7 @@ static func draw(root: Node3D, s: Dictionary) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = ["Walls", "Pools", "Heaps", "Wood"][i]
 		mi.mesh = M[i]
-		mi.material_override = _mat(["stone", "pool", "heap", "wood"][i])
+		mi.set_surface_override_material(0, _mat(["stone", "pool", "heap", "wood"][i]))
 		if i == 1:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
@@ -61,8 +61,8 @@ static func _mat(which: String) -> Material:
 			m.shader = load({"stone": "res://shaders/salt_stone.gdshader", "pool": "res://shaders/salt_pool.gdshader", "heap": "res://shaders/salt_heap.gdshader"}[which])
 			m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 			if which == "stone":
-				m.set_shader_parameter("rock_c", load("res://kit/props/harbour_tex/Rock_color.jpg"))
-				m.set_shader_parameter("rock_n", load("res://kit/props/harbour_tex/Rock_normal.jpg"))
+				m.set_shader_parameter("rock_c", load("res://textures/stone_wall_c.jpg"))
+				m.set_shader_parameter("rock_n", load("res://textures/stone_wall_n.jpg"))
 			_mats[which] = m
 	return _mats[which]
 
@@ -75,8 +75,7 @@ static func _build(s: Dictionary) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([s.at.snapped(Vector2.ONE * 0.1)])
 	var walls := MeshBuilder.new()
-	var pools := SurfaceTool.new()
-	pools.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pools := MeshBuilder.new()
 	var heaps := MeshBuilder.new()
 	var wood := MeshBuilder.new()
 	var stone := Color(C.stone[0], C.stone[1], C.stone[2])
@@ -124,19 +123,21 @@ static func _build(s: Dictionary) -> Array:
 			var n := _out(q[i], q[j], mid)
 			var c := tone * (0.93 + 0.12 * _bit(i, one.at))
 			c.a = 1.0
-			walls.tri3("m", _v(q[i], ya), _v(q[j], yb), _v(inner[j], yb), Vector3.UP, Vector3.UP, Vector3.UP, c, c, c)
-			walls.tri3("m", _v(q[i], ya), _v(inner[j], yb), _v(inner[i], ya), Vector3.UP, Vector3.UP, Vector3.UP, c, c, c)
-			walls.quad("m", _v(inner[i], ya), _v(inner[j], yb), _v(inner[j], y - 0.06), _v(inner[i], y - 0.06), Vector3(-n.x, 0, -n.y), Color(c.r, c.g, c.b, 0.5))      # (alpha: salt sits on this side)
-			walls.quad("m", _v(q[i], ya), _v(q[j], yb), _v(q[j], foot), _v(q[i], foot), Vector3(n.x, 0, n.y), c * Color(0.92, 0.92, 0.92, 1.0))
+			var v0: Vector2 = (inner[i] - q[i]) * 0.3
+			var v1: Vector2 = (inner[j] - q[j]) * 0.3
+			var o3 := Vector3(n.x, 1.1, n.y).normalized()
+			var i3 := Vector3(-n.x, 1.1, -n.y).normalized()
+			var salty := Color(c.r, c.g, c.b, 0.5)                  # (alpha: salt sits on this side)
+			walls.quad("m", _v(q[i], ya - 0.09), _v(q[j], yb - 0.09), _v(q[j] + v1, yb), _v(q[i] + v0, ya), o3, c)
+			walls.quad("m", _v(q[i] + v0, ya), _v(q[j] + v1, yb), _v(inner[j] - v1, yb), _v(inner[i] - v0, ya), Vector3.UP, c)
+			walls.quad("m", _v(inner[i] - v0, ya), _v(inner[j] - v1, yb), _v(inner[j], yb - 0.09), _v(inner[i], ya - 0.09), i3, salty)
+			walls.quad("m", _v(inner[i], ya - 0.09), _v(inner[j], yb - 0.09), _v(inner[j], y - 0.06), _v(inner[i], y - 0.06), Vector3(-n.x, 0, -n.y), salty)
+			walls.quad("m", _v(q[i], ya - 0.09), _v(q[j], yb - 0.09), _v(q[j], foot), _v(q[i], foot), Vector3(n.x, 0, n.y), c * Color(0.92, 0.92, 0.92, 1.0))
 		# its floor with what lies on it. COLOR: r = its own number, g = 1 where the salt is raked, b = how near the sea; UV: metres to the wall are worked out from it
 		var own := Color(rng.randf(), kind, clampf(1.0 - float(one.at[0] - by_row[-1].at[0]) / 4.0, 0.0, 1.0))
 		for i in inner.size():
 			var j := (i + 1) % inner.size()
-			for e in [[mid, 1.0], [inner[i], 0.0], [inner[j], 0.0]]:
-				pools.set_color(own)
-				pools.set_normal(Vector3.UP)
-				pools.set_uv(Vector2(e[1] * mid.distance_to((inner[i] + inner[j]) * 0.5), 0))
-				pools.add_vertex(_v(e[0], y))
+			pools.tri("m", _v(mid, y), _v(inner[i], y), _v(inner[j], y), Vector3.UP, own, Vector2(mid.distance_to((inner[i] + inner[j]) * 0.5), 0))
 		if kind > 0.5:                                          # parted by low ridges into small ones
 			var ways := [[1.5, 7.5], [4.5, 10.5]] if rng.randf() < 0.5 else [[1.0, 8.0], [2.0, 7.0], [4.5, 10.5]]
 			for w in ways:
@@ -148,24 +149,28 @@ static func _build(s: Dictionary) -> Array:
 	var my := Vector2.ZERO
 	for p in ring:
 		my += (p - o) / ring.size()
-	var put := [[(ring[4] - o).lerp(my, 0.35), float(s.yard.y)], [(ring[8] - o).lerp(my, 0.4), float(s.yard.y)]]
+	var put := [[(ring[0] - o).lerp(my, 0.24), float(s.yard.y)], [(ring[3] - o).lerp(my, 0.24), float(s.yard.y)]]
 	while put.size() < int(C.heaps) and not spots.is_empty():
 		var k := rng.randi() % spots.size()
 		put.append(spots[k])
 		spots.remove_at(k)
 	for i in put.size():
 		_heap(heaps, put[i][0], put[i][1], lerpf(float(C.heap[0]), float(C.heap[1]), rng.randf()) * (1.35 if i < 2 else 1.0), rng)
-	# rakes: across the walls and by the hut
+	# rakes: they lie on the walls beside the raked pools, and two lean on the hut
 	var raked: Array = s.pools.filter(func(p) -> bool: return small.has(p.at))
 	for i in int(C.rakes):
 		if raked.is_empty():
 			break
 		var one: Dictionary = raked[(i * 3 + 1) % raked.size()]
-		var a: Vector2 = one.ring[(i * 3) % 12] - o
-		var b: Vector2 = one.ring[(i * 3 + 7) % 12] - o
-		_rake(wood, _v(a, float(one.y) + high + 0.07), _v(a.lerp(b, 2.1 / maxf(2.2, a.distance_to(b))), float(one.y) + 0.06))
-	pools.index()
-	return [walls.commit({"m": null}), pools.commit(), heaps.commit({"m": null}), wood.commit({"m": null})]
+		var q: Array = one.ring
+		var k: int = [0, 3, 6, 9][i % 4]
+		var c := Vector2.ZERO
+		for p in q:
+			c += (p as Vector2 - o) / q.size()
+		var a: Vector2 = ((q[k] as Vector2) - o).lerp(c, 0.05)
+		var b: Vector2 = ((q[(k + 2) % 12] as Vector2) - o).lerp(c, 0.16)
+		_rake(wood, _v(a, float(one.y) + high + 0.1), _v(a + (b - a).limit_length(2.0), float(one.y) + high + 0.05))
+	return [walls.commit({"m": null}), pools.commit({"m": null}), heaps.commit({"m": null}), wood.commit({"m": null})]
 
 
 static func _v(p: Vector2, y: float) -> Vector3:
@@ -178,7 +183,7 @@ static func _bit(i: int, at: Array) -> float:
 
 ## The walls' tops go up and down a little, the same for both pools beside them.
 static func _lump(p: Vector2) -> float:
-	return 0.035 * sin(p.x * 1.7 + p.y * 0.9) + 0.025 * sin(p.y * 2.9 - p.x * 1.1)
+	return 0.045 * sin(p.x * 1.7 + p.y * 0.9) + 0.035 * sin(p.y * 2.9 - p.x * 1.1)
 
 
 static func _out(a: Vector2, b: Vector2, mid: Vector2) -> Vector2:
@@ -278,20 +283,30 @@ static func _hut(walls: MeshBuilder, wood: MeshBuilder, s: Dictionary, mid: Vect
 	walls.box("m", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), B, w)
 	for sx in [-1.0, 1.0]:
 		walls.tri("m", o + B * Vector3(sx * hw, wh, -hd), o + B * Vector3(sx * hw, wh, hd), o + B * Vector3(sx * hw, wh + rise, 0), B * Vector3(sx, 0, 0), w)
-	wood.box("m", o + B * Vector3(0.35, 0.9, hd + 0.02), Vector3(0.95, 1.8, 0.07), B, Color(0.33, 0.45, 0.47))
-	var tiles := Color(0.66, 0.36, 0.24)
+	for k in 4:                                                # the door: four boards and two across, of weathered blue green
+		wood.box("m", o + B * Vector3(0.02 + 0.22 * k, 0.86, hd + 0.02), Vector3(0.205, 1.72, 0.06), B, Color(0.30, 0.40, 0.40) * (0.85 + 0.3 * rng.randf()))
+	for g: float in [0.45, 1.3]:
+		wood.box("m", o + B * Vector3(0.35, g, hd + 0.06), Vector3(0.86, 0.12, 0.05), B, Color(0.24, 0.32, 0.32))
+	wood.box("m", o + B * Vector3(0.35, 1.8, hd + 0.02), Vector3(1.2, 0.16, 0.1), B, Color(0.45, 0.37, 0.28))
+	var tiles := RoofTiles.pale_of(Color(0.78, 0.42, 0.27))
 	var ov := 0.2
-	for sz in [-1.0, 1.0]:                                     # each slope in strips, light and dark, as rows of tiles
-		var n := 9
-		var nrm := B * Vector3(0, hd, sz * rise).normalized()
+	var n := 15
+	for sz in [-1.0, 1.0]:                                     # each slope in rows of tiles, one round ridge beside the other, four tiles from top to eaves
+		var up := (B * Vector3(0, hd, sz * rise)).normalized()
 		for i in n:
-			var x0 := lerpf(-hw - ov, hw + ov, float(i) / n)
-			var x1 := lerpf(-hw - ov, hw + ov, float(i + 1) / n)
-			var c := tiles * (0.85 + 0.3 * rng.randf())
-			c.a = 1.0
-			wood.quad("m", o + B * Vector3(x0, wh - rise * ov / hd + 0.08, sz * (hd + ov)), o + B * Vector3(x1, wh - rise * ov / hd + 0.08, sz * (hd + ov)), o + B * Vector3(x1, wh + rise + 0.08, 0), o + B * Vector3(x0, wh + rise + 0.08, 0), nrm, c)
-	_rake(wood, o + B * Vector3(-0.75, 1.9, hd + 0.08), o + B * Vector3(-0.95, 0.12, hd + 0.75))
-	_rake(wood, o + B * Vector3(-1.15, 1.8, hd + 0.08), o + B * Vector3(-1.45, 0.12, hd + 0.7))
+			for k in 4:
+				var c := tiles * (0.82 + 0.3 * rng.randf())
+				c.a = 1.0
+				var P := []
+				for u: Array in [[0.0, 0.0], [0.5, 0.075], [1.0, 0.0]]:
+					for g: float in [k / 4.0, (k + 1.0) / 4.0]:
+						P.append(o + B * Vector3(lerpf(-hw - ov, hw + ov, (i + float(u[0])) / n), lerpf(wh - rise * ov / hd, wh + rise, g), sz * lerpf(hd + ov, 0.0, g)) + up * (0.05 + float(u[1]) + (0.03 if g == k / 4.0 else 0.0)))
+				for e in [0, 1]:
+					var side := (up + B * Vector3(-0.8 if e == 0 else 0.8, 0, 0)).normalized()
+					wood.quad("m", P[e * 2], P[e * 2 + 2], P[e * 2 + 3], P[e * 2 + 1], side, c)
+	wood.box("m", o + Vector3(0, wh + rise + 0.1, 0), Vector3((hw + ov) * 2.0, 0.12, 0.2), B, tiles * 0.95)
+	_rake(wood, o + B * Vector3(-0.62, 0.05, hd + 0.5), o + B * Vector3(-0.7, 1.95, hd + 0.1))
+	_rake(wood, o + B * Vector3(-1.05, 0.05, hd + 0.45), o + B * Vector3(-1.2, 1.85, hd + 0.1))
 	for k in 2:
 		var p := o + B * Vector3(1.2 + 0.1 * k, 0.17, hd + 0.4 + k * 0.6)
 		wood.box("m", p, Vector3(0.44, 0.34, 0.44), Basis(Vector3.UP, 0.4 + k), Color(0.62, 0.49, 0.30))

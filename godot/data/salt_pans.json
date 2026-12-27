@@ -16,10 +16,10 @@
  "look": {
   "about": "What is seen. by_week = the pools through the year, a line for each week of spring, summer, autumn and winter: [water (0 dry, 1 full), salt on them (0 to 1), heaps (0 to 1)]. floor = metres of a pool's floor over the highest ground in it; wall, wide = height and width of the low walls (metres); foot = how deep they go into the ground. small = the share of the pools, those farthest from the sea, that are parted into small ones where the salt is raked. heap = [least, most] radius of a salt heap, heaps = how many of them, rakes = wooden rakes.",
   "by_week": [[1.0, 0.0, 0.0], [0.95, 0.04, 0.0], [0.85, 0.12, 0.15], [0.7, 0.25, 0.3], [0.5, 0.6, 0.6], [0.4, 0.85, 0.85], [0.35, 1.0, 1.0], [0.35, 1.0, 1.0], [0.3, 0.8, 0.9], [0.15, 0.5, 0.7], [0.05, 0.3, 0.45], [0.3, 0.15, 0.2], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0]],
-  "floor": 0.1, "wall": 0.24, "wide": 0.42, "foot": 0.35, "small": 0.45, "heap": [0.45, 0.85], "heaps": 9, "rakes": 4,
-  "stone": [0.80, 0.72, 0.58],
+  "floor": 0.1, "wall": 0.24, "wide": 0.3, "foot": 0.35, "small": 0.45, "heap": [0.45, 0.85], "heaps": 9, "rakes": 4,
+  "stone": [0.90, 0.88, 0.84],
   "hut": [3.0, 2.1, 2.5, 0.8],
-  "hut_wall": [0.86, 0.80, 0.70]
+  "hut_wall": [0.98, 0.94, 0.88]
  },
  "colours": {
   "about": "The outline under the pointer. ok = it can be built, short = coin or stone is missing, bad = no room.",

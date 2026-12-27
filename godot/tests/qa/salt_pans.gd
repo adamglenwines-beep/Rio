@@ -68,7 +68,7 @@ func _pans(n: int) -> void:
 	await _frames(2)
 	check(f.salts().in_hand(), "the button is chosen")
 	for k in n:
-		var q: Vector2 = (S.at as Vector2) + here[k]
+		var q: Vector2 = _room(k)
 		await _cam(q, 172.0, -52.0, 80.0)
 		await P._in_move(P._in_at(q))
 		for i in 400:
@@ -81,6 +81,21 @@ func _pans(n: int) -> void:
 		await _frames(2)
 		f.finish_steps()
 		check(SaltPans.list.size() == had + 1, "salt pans %d: under the pointer '%s', then '%s'" % [k + 1, said, f.salts().said])
+
+
+## The place for the next pans: the spot of the list, or the nearest to the first ones where there is room.
+func _room(k: int) -> Vector2:
+	var q: Vector2 = (S.at as Vector2) + here[k]
+	if f.salts().find(q).ok or SaltPans.list.is_empty():
+		return q
+	var from: Vector2 = SaltPans.list[-1].at
+	var best := [INF, q]
+	for z in range(-40, 41, 4):
+		for x in range(-40, 41, 4):
+			var p := from + Vector2(x, z)
+			if p.distance_to(from) < best[0] and f.salts().find(p).ok:
+				best = [p.distance_to(from), p]
+	return best[1]
 
 
 func _views_of() -> Dictionary:
@@ -101,6 +116,8 @@ func _do_look() -> void:
 	f.set_tool("select")
 	_bare(true)
 	var V := _views_of()
+	await _cam(V.usual[0], V.usual[1], V.usual[2], V.usual[3])
+	await _frames(300)                                         # (the grass is laid again a little in every picture)
 	for w in QA.arg("weeks", "7,14").split(","):
 		Records.today = int(w)
 		SaltLook.season(int(w))
@@ -108,6 +125,7 @@ func _do_look() -> void:
 			await _cam(V[v][0], V[v][1], V[v][2], V[v][3])
 			await _pic("%s_%s_w%s" % [str(S.name).to_lower(), v, w])
 			print("Salt: picture %s, week %s: %d draw calls, %d corners" % [v, w, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	print("Salt: triangles of each work, in 4 pieces: %s" % _count())
 	_bare(false)
 
 
@@ -224,18 +242,23 @@ func _do_time() -> void:
 	var by := []
 	var own := []
 	var full := 0
+	var most := {}
 	for i in 400:
 		var t := Time.get_ticks_usec()
 		f._hover = q0 + Vector2(sin(i * 0.05) * 26.0, cos(i * 0.031) * 14.0)
 		f._hover_ok = true
 		f._draw_preview()
 		own.append((Time.get_ticks_usec() - t) / 1000.0)
+		for k in ["find", "draw", "look"]:
+			most[k] = maxf(most.get(k, 0.0), float(T.last.get(k, 0.0)))
+		most["over"] = maxf(most.get("over", 0.0), float(T.last.look) - float(T.last.get("find", 0.0)) - float(T.last.draw))
 		full += int(T._search != null and not T._search.out.is_empty())
 		await m.get_tree().process_frame
 		by.append((Time.get_ticks_usec() - t) / 1000.0)
 	own.sort()
 	by.sort()
 	print("Salt time: the pointer moves: the tool's own part %.2f ms in the middle, %.2f at 95 of 100, %.2f at most; pictures %.1f ms, longest %.1f; answered at once in %d of 400" % [own[200], own[380], own[-1], by[200], by[-1], full])
+	print("Salt time: at most: %s" % str(most))
 	# how long the whole outline takes when the pointer rests at a new place
 	var waits := []
 	for k in 12:
@@ -248,3 +271,15 @@ func _do_time() -> void:
 				break
 		waits.append([(Time.get_ticks_usec() - t) / 1000, int(T.last.get("looks", 0))])
 	print("Salt time: until the outline is there [ms, pictures]: %s" % str(waits))
+
+
+## What one work is made of, for the graphics card.
+func _count() -> String:
+	var out := []
+	for M in SaltLook._made.values():
+		var n := 0
+		for mesh: ArrayMesh in M:
+			for i in mesh.get_surface_count():
+				n += mesh.surface_get_array_len(i) / 3
+		out.append(n)
+	return str(out)

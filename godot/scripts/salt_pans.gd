@@ -272,6 +272,7 @@ class Search:
 	var _round := 0
 	var _why := ""
 	var _begun := false
+	var _half := {}                           # the field being looked at, and how far it is
 	var _first := Vector2i.ZERO               # the field it begins with
 	var _climbs := false                      # a field was left out because the work would rise too much
 	var _tries := 0
@@ -319,8 +320,10 @@ class Search:
 				if _front[q] < least:
 					least = _front[q]
 					id = q
+			var C := field(id, until)
+			if C.is_empty():
+				return false
 			_front.erase(id)
-			var C := field(id)
 			if not C.ok:
 				_no[id] = true
 				if _why == "" or _why == "no":
@@ -346,15 +349,15 @@ class Search:
 					near.append([v.distance_to(q), Vector2i(c, r)])
 		near.sort_custom(func(a, b) -> bool: return a[0] < b[0])
 		for e in near:
-			var C := field(e[1])
+			var C := field(e[1], until)
+			if C.is_empty():
+				return false                                      # (what was looked at is kept: the next go is quick up to here)
 			if C.ok:
 				_first = e[1]
 				_take(e[1], C)
 				return true
 			if _why == "":
 				_why = C.why
-			if until > 0 and Time.get_ticks_usec() > until:
-				return false                                      # (what was looked at is kept: the next go is quick up to here)
 		_end(_why if _why != "" else "no")
 		return false
 
@@ -455,8 +458,8 @@ class Search:
 		out = {"ok": enough, "why": "" if enough else why if why != "" else "room", "isle": isle, "frame": frame, "cells": cells, "area": _area, "fields": _got}
 		return true
 
-	## One field of the lines: {ok, why, lo, hi (the ground in it), area}. 25 spots of it are looked at.
-	func field(id: Vector2i) -> Dictionary:
+	## One field of the lines: {ok, why, lo, hi (the ground in it), area}. 25 spots of it are looked at. {} = the clock said stop: ask again.
+	func field(id: Vector2i, until := 0) -> Dictionary:
 		if _taken.has(id):
 			return {"ok": false, "why": "pans"}
 		if _seen.has(id):
@@ -466,25 +469,29 @@ class Search:
 		var s1 := SaltPans.col_at(id.y, id.x + 1)
 		var d0 := SaltPans.row_at(id.y)
 		var d1 := SaltPans.row_at(id.y + 1)
-		var out_ := {"ok": false, "why": "", "lo": INF, "hi": -INF, "area": (s1 - s0) * (d1 - d0) * (1.0 + float(frame.k) * (d0 + d1) * 0.5)}
+		if _half.get("id") != id:
+			_half = {"id": id, "k": 0, "off": 0, "of": {"ok": false, "why": "", "lo": INF, "hi": -INF, "area": (s1 - s0) * (d1 - d0) * (1.0 + float(frame.k) * (d0 + d1) * 0.5)}}
+		var out_: Dictionary = _half.of
 		var S: Dictionary = Island.isles[isle]
-		var off := 0
-		for a in 5:
-			for b in 5:
-				var p := SaltPans._sway(frame, lerpf(s0, s1, a / 4.0), lerpf(d0, d1, b / 4.0))
-				var why := SaltPans.land_stop(isle, p)
-				if why == "no":
-					off += 1
-					why = "no" if off > int(25.0 * float(Z.off)) else ""
-				if why == "":
-					var h := Island._at_of(S, S.h, p.x, p.y)
-					out_.lo = minf(out_.lo, h)
-					out_.hi = maxf(out_.hi, h)
-					why = "low" if h < float(Z.low) else _town.call(p)
-				if why != "":
-					out_.why = why
-					_seen[id] = out_
-					return out_
+		while _half.k < 25:
+			if until > 0 and Time.get_ticks_usec() > until:
+				return {}
+			var k: int = _half.k * 7 % 25                             # (spread over it: what is in the way is found sooner)
+			_half.k += 1
+			var p := SaltPans._sway(frame, lerpf(s0, s1, (k / 5) / 4.0), lerpf(d0, d1, (k % 5) / 4.0))
+			var why := SaltPans.land_stop(isle, p)
+			if why == "no":
+				_half.off += 1
+				why = "no" if _half.off > int(25.0 * float(Z.off)) else ""
+			if why == "":
+				var h := Island._at_of(S, S.h, p.x, p.y)
+				out_.lo = minf(out_.lo, h)
+				out_.hi = maxf(out_.hi, h)
+				why = "low" if h < float(Z.low) else _town.call(p)
+			if why != "":
+				out_.why = why
+				_seen[id] = out_
+				return out_
 		if out_.hi - out_.lo > float(Z.level):
 			out_.why = "no"
 		else:

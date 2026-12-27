@@ -15,17 +15,17 @@ void vertex() {
 void fragment() {
 	vec3 n = abs(normalize(wn));
 	vec2 uv = n.y > 0.6 ? wp.xz : (n.x > n.z ? wp.zy : wp.xy);
-	vec3 t = texture(rock_c, uv * 0.42).rgb;
-	float l = dot(t, vec3(0.3, 0.59, 0.11));
+	vec3 t = texture(rock_c, uv * 0.38).rgb;
 	float a = texture(noise_tex, wp.xz * 0.13 + wp.y * 0.2).r;
 	float b = texture(noise_tex, uv * 0.7).g;
-	vec3 c = COLOR.rgb * mix(0.62, 1.32, smoothstep(0.08, 0.62, l)) * (0.88 + 0.24 * a);
+	vec3 c = COLOR.rgb * t * 2.1 * (0.84 + 0.32 * a);
+	c = mix(c, vec3(0.52, 0.43, 0.30) * (0.7 + 0.5 * b), smoothstep(0.5, 0.75, a * 0.6 + b * 0.4) * (n.y > 0.6 ? 0.55 : 0.2));   // earth and dust lie on them
 	float s = salt * smoothstep(0.35, 0.6, b + (1.0 - COLOR.a) * 0.6 - 0.12 + (n.y > 0.6 ? 0.06 : 0.0));
 	c = mix(c, vec3(0.88, 0.87, 0.84), s * 0.75);
 	ALBEDO = c;
-	vec2 m = texture(rock_n, uv * 0.42).rg * 2.0 - 1.0;
+	vec2 m = texture(rock_n, uv * 0.38).rg * 2.0 - 1.0;
 	vec3 bump = n.y > 0.6 ? vec3(m.x, 0.0, -m.y) : (n.x > n.z ? vec3(0.0, -m.y, m.x) : vec3(m.x, -m.y, 0.0));
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bump * 0.7, 0.0)).xyz);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bump * 0.9, 0.0)).xyz);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.2;
 }
