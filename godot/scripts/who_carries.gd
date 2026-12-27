@@ -76,11 +76,16 @@ static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	var out := []
 	var good := str((li.get("goods", ["fish"]) as Array)[0])
 	var way := "%s>%s" % [str(li.from), str(li.to)]
-	_add(out, T, _many("mule:%s:%%d" % str(li.from), int(li.get("mules", 0))), "mule", good, way)
+	_add(out, T, _many("mule:%s:%%d" % (str(li.of) if str(li.get("of", "")) != "" else str(li.from)), int(li.get("mules", 0))), "mule", good, way)   # (step 6: of = the store house in which it is set aside)
 	if out.is_empty():
 		_town(out, T, good, way)
 	if bool(li.get("cart", false)):
 		_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way)
+	for w in li.get("own", []):                                # O11 step 6: and when nobody comes, those who need it (pick: late)
+		var n := out.size()
+		_add(out, T, w[0], str(w[1]), good, way)
+		if out.size() > n:
+			out[n]["own"] = true
 	return out
 
 
@@ -133,13 +138,14 @@ static func last_call(t: float) -> bool:
 
 
 ## The one to send now: {"id", "kind", "room"}, or {} to wait. n: how much waits there; coming: more is on its way to that place; helped: the town's own may fetch less than a full load too.
-static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true) -> Dictionary:
+## late: nobody has come for so long that those who need it may fetch it by hand (groups with "own").
+static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, late := false) -> Dictionary:
 	var last := last_call(t)
 	var can := []                                              # [group, who of it is free]
 	var least := 1 << 30                                       # the least that somebody who is free takes in one go
 	var lightest := 1 << 30                                    # and that anybody here takes, free or not
 	for g in groups:
-		if int(g.room) <= 0 or (bool(g.get("help", false)) and not helped and (n < int(g.room) or str(g.kind) == "person")):
+		if int(g.room) <= 0 or (bool(g.get("help", false)) and not helped and (n < int(g.room) or str(g.kind) == "person")) or (not late and g.has("own")):
 			continue
 		lightest = mini(lightest, int(g.room))
 		var id := first_free(T, g, t)
@@ -162,7 +168,7 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 			best = g
 			best_id = c[1]
 			fill = f
-	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room}
+	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room, "own": best.has("own")}
 
 
 # ---------------------------------------------------------------- who is out

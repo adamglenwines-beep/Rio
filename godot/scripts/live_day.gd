@@ -38,6 +38,7 @@ var _waiting := []                     # see waiting()
 var _short := {}
 var _stale := true
 var _left := {}                        # O7: place -> the groups that take its leftovers
+var own_of := {}                       # O11 step 6: place -> its goods that those who need them may fetch themselves (li.own)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 
 
@@ -99,6 +100,7 @@ func build() -> void:
 	buys_of = {}
 	buy = {}
 	groups_of = {}
+	own_of = {}
 	half = {}
 	ways = []
 	stock_is = null
@@ -122,10 +124,7 @@ func build() -> void:
 		_from(e.key, e.groups)
 	var caps: Dictionary = P.get("caps", {})
 	for li in P.get("links", []):
-		var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
-		var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
-		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size()})
-		_from(links[-1].from, links[-1].groups)
+		_link(li, caps)
 	for H in Salting.houses(T):
 		_from(str(H.key), leftovers(str(H.key)))
 		for k in H.ways:
@@ -167,6 +166,31 @@ func build() -> void:
 	due = true
 	back = true
 	look_everywhere()
+
+
+func _link(li: Dictionary, caps: Dictionary) -> void:
+	var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
+	var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
+	links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size(),
+		"turn": int(li.get("turn", -1)), "own": li.has("own")})
+	_from(links[-1].from, links[-1].groups)
+	if li.has("own"):                                          # (step 6: when nobody has come for so long those who need it fetch it)
+		serves["^" + str(li.from)] = {str(li.from): true}
+		(own_of.get_or_add(str(li.from), []) as Array).append(goods[0])
+		_own_at(str(li.from))
+
+
+## O11 step 6: one more way in the middle of a day (BuildLive: something was ordered); who can go goes now.
+func add_link(li: Dictionary) -> void:
+	_link(li, T.plan.get("caps", {}))
+	look[str(li.from)] = true
+	T["next"] = float(T.hour)
+
+
+## The hours from which those who need what lies here may fetch it by hand.
+func _own_at(place: String) -> void:
+	for g in own_of.get(place, []):
+		_at(LiveFish.since(T, place, g) + float(BuildLive.cfg().own_after_h), "^" + place)
 
 
 ## The hour from which the town helps to fetch this good from its maker: help_after_h after somebody last came for it.
@@ -245,6 +269,8 @@ func gone(from: String, to: String, arrives: float, id: String, until: float) ->
 	_at(until, id)
 	if from.begins_with("land:") and landing_of.has(from.substr(5)):
 		_help_at(from, str(landing_of[from.substr(5)].get("good", "fish")))
+	if own_of.has(from):
+		_own_at(from)
 	if not (groups_of.get(id, []) as Array).any(func(o): return WhoCarries.is_free(T, o, float(T.hour))):   # O11: the last of them has gone: somebody heavier may now leave with a part of his load
 		look.merge(serves.get(id, {}))
 	look[from] = true                                         # (less waits there now, which may be enough for somebody heavier to go with a part)

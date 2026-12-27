@@ -13,7 +13,7 @@ extends RefCounted
 ## The look-ahead (arrows) plays on copies of T and never comes here, so it can change no stock.
 
 const HEAP := "heap"
-const OWN := ["in", "site", "quay"]                         # steps 5, 6, 7: "in:<spot>" what a works has at its door, "site:<spot>" at a building site, "quay:<spot>" what a boat takes or has landed
+const OWN := ["in", "site", "quay", "aside"]                         # steps 5, 6, 7: "in:<spot>" what a works has at its door, "site:<spot>" at a building site, "quay:<spot>" what a boat takes or has landed
 
 
 static func cfg() -> Dictionary:
@@ -195,17 +195,21 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 		(T.get("told", {}) as Dictionary).erase(g)
 		var d := int(there.get(g, 0)) - Stock.lying(book, g)
 		var out: Dictionary = T.get("stock_out", {}).get(g, {})
-		if d != 0 or not out.is_empty():
+		if d != 0 or not out.is_empty() or T.get("stock_back", {}).has(g):
 			said[g] = out.duplicate()
 			var came := d
 			for y in out:
 				came += int(out[y])
-			said[g]["made"] = came - (int(T.get("salt_done", {}).get("fish", 0)) if g == Salting._good() else 0)   # (what the salting houses brought is told by Salting.take)
+			var back := int(T.get("stock_back", {}).get(g, 0))    # (step 6: carried back from a building site that was called off)
+			if back > 0:
+				said[g]["back"] = back
+			said[g]["made"] = came - back - (int(T.get("salt_done", {}).get("fish", 0)) if g == Salting._good() else 0)   # (what the salting houses brought is told by Salting.take)
 		if d > 0:
 			Stock.put(book, g, d, "carried", _parts(T, book, d, origin) if g == "stone" else null)
 		elif d < 0:
 			Stock.take(book, g, -d, "to_stalls", g == "stone")
 	T.erase("stone_in")
+	T.erase("stock_back")
 	T.erase("stock_out")
 	if not said.is_empty() and LiveDay.of(T).stock_is != null:
 		LiveDay.of(T).stock_is = (book.stock as Dictionary).hash()
@@ -254,6 +258,14 @@ static func arrived(T: Dictionary, ld: Dictionary) -> void:
 				var S: Dictionary = T.get_or_add("stone_in", {})
 				var house := str(ld.from).substr(5).get_slice("#", 0)
 				S[house] = int(S.get(house, 0)) + int(b[0])
+	elif is_store(str(ld.to)) and str(ld.from).begins_with("site:"):   # step 6
+		for b in ld.items:
+			var g := LiveFish.food_of(b)
+			var B: Dictionary = T.get_or_add("stock_back", {})
+			B[g] = int(B.get(g, 0)) + int(b[0])
+			if g == "stone":
+				var S: Dictionary = T.get_or_add("stone_in", {})
+				S[str(ld.from)] = int(S.get(str(ld.from), 0)) + int(b[0])
 
 
 ## How much of a day's work there is room for at the maker's door: he stops when his own heap is full (carrying.json, as in the day's sum before).

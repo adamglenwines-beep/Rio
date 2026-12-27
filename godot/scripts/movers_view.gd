@@ -332,7 +332,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			dock = sv.at
 		if str(sv.kind) == "trade_post" and post == null:
 			post = sv.at
-	if bool(H.get("sites", true)):
+	if bool(H.get("sites", true)) and not BuildLive.on():     # (O11 step 6: live carriers bring it)
 		for st in field.sites:
 			if int(field.house_town.get(st.id, 0)) != tid:
 				continue
@@ -376,10 +376,10 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
 	for sv in field.site_list(tid):                            # W1: what came yesterday to a quay, pier or breakwall still being built (N17: or a terrace)
-		if bool(H.get("sites", true)):
+		if bool(H.get("sites", true)) and not BuildLive.on():
 			for g in sv.site.get("came", {}):
 				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
-	if bool(H.get("founding", true)):
+	if bool(H.get("founding", true)) and not BuildLive.on():
 		for sv in field.services:
 			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
