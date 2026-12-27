@@ -71,7 +71,10 @@ func turn(at: Vector3, what: int, up := 1.0) -> float:
 	var land := clampf(-z / back, 0.0, 1.0)                     # (0 at the slope's upper edge, 1 where the way behind it ends)
 	if what == PAVING:
 		return part("paving", land + 0.25 * wob / back)            # (a hand's breadth out of turn at most: a step's stones and what lies between them come together)
-	if z < 0.15 and (what == CAP or at.y > deck - 0.25):
+	var high := deck                                            # (the way behind it climbs: how high it ends just here)
+	if z < 0.15 and _way.has("line") and what != CAP:
+		high = float(RampJoin.beside(_way, Vector2(at.x, at.z))[2])
+	if z < 0.15 and (what == CAP or (what != FILL and at.y > high - 0.25)):
 		return part("edges", land)
 	if what == CAP:
 		return part("kerbs", 1.0 - z / length)
@@ -79,7 +82,7 @@ func turn(at: Vector3, what: int, up := 1.0) -> float:
 	if what == FILL:
 		return part("fill", on * 0.6 + up * 0.4)
 	var low := -float(BreakwallStone.cfg.stone_down)
-	return part("walls", on * 0.7 + 0.3 * clampf((at.y - low) / (deck - low), 0.0, 1.0))
+	return part("walls", on * 0.7 + 0.3 * clampf((at.y - low) / maxf(0.5, high - low), 0.0, 1.0))
 
 
 ## Is a spot clear of the way behind it, with room for a heap?
@@ -97,10 +100,27 @@ func stake(q: Vector2) -> float:
 func fill(root: Node3D, ground: Callable) -> void:
 	var side := out.orthogonal()
 	var c := float(_B.cell)
-	var from_z := -maxf(1.0, minf(back, float(_B.fill_back)))
+	var line: PackedVector2Array = _way.line                    # (the way behind it may bend: the fill lies between its walls all along, to where its steps begin or it ends)
+	var cum := PackedFloat32Array([0.0])
+	for i in range(1, line.size()):
+		cum.append(cum[i - 1] + line[i].distance_to(line[i - 1]))
+	var ahead := (line[0] - top).dot(out)                        # (its line begins so far out from the slope's upper edge)
+	var from_z := minf(-0.6, ahead - (float(_way.steps_from) if int(_way.get("steps", 0)) > 0 else cum[-1]))
+	var behind := func(z: float) -> Array:                       # [the middle, the way to its side, its height] so far behind the upper edge
+		var d := clampf(ahead - z, 0.0, cum[-1])
+		var i := clampi(cum.bsearch(d), 1, line.size() - 1)
+		var u := clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
+		var a := (line[i - 1] - line[maxi(i - 2, 0)] if i > 1 else line[1] - line[0]).normalized()
+		var b := (line[i] - line[i - 1]).normalized()
+		return [line[i - 1].lerp(line[i], u), -a.lerp(b, u).normalized().orthogonal(), lerpf(_way.ys[i - 1], _way.ys[i], u)]
+	var spot := func(z: float, x: float) -> Vector2:
+		if z > -0.01:
+			return top + out * z + side * x
+		var w: Array = behind.call(z)
+		return (w[0] as Vector2) + (w[1] as Vector2) * x
 	var rows := ceili((length - 0.3 - from_z) / c)
 	var high := func(z: float) -> float:                         # just under the paving, a little further under the setts
-		return deck - lerpf(float(_B.under[1]), float(_B.under[0]), smoothstep(-0.4, 0.0, z)) - maxf(z, 0.0) * slope
+		return (deck if z > -0.01 else float(behind.call(z)[2])) - lerpf(float(_B.under[1]), float(_B.under[0]), smoothstep(-0.4, 0.0, z)) - maxf(z, 0.0) * slope
 	var at := func(i: int, k: int) -> Vector3:                  # [x, z] of a corner, and how high the fill ends there
 		var z := lerpf(from_z, length - 0.3, float(i) / rows)
 		var half := float(_B.fill_half) if z > -0.01 else RampJoin.half_of(_way) - 0.05      # (right up to the walls, or one sees the sea between)
@@ -112,7 +132,7 @@ func fill(root: Node3D, ground: Callable) -> void:
 		for k in 4:
 			for q: Array in [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]:
 				var o: Vector3 = at.call(q[0], q[1])
-				var p := top + out * o.z + side * o.x
+				var p: Vector2 = spot.call(o.z, o.x)
 				var g := float(ground.call(p))
 				var from := o.y if g > o.y - 0.1 else g - 0.12
 				var k0 := turn(Vector3(p.x, from, p.y), FILL, 0.0)
@@ -135,7 +155,7 @@ func fill(root: Node3D, ground: Callable) -> void:
 		var x := rng.randf_range(-1.0, 1.0) * (float(_B.fill_half) - 0.45)
 		var up := rng.randf()
 		var size := rng.randf_range(float(_B.size[0]), float(_B.size[1]))
-		var p := top + out * z + side * x
+		var p: Vector2 = spot.call(z, x)
 		var g := float(ground.call(p))
 		var end: float = high.call(z)
 		if g > end - 0.15:

@@ -67,6 +67,23 @@ func _works(root_: Node3D) -> void:
 	var I: PackedInt32Array = B[Mesh.ARRAY_INDEX]
 	for i in range(0, I.size(), 3):
 		one = one and T[I[i]].x == T[I[i + 1]].x and T[I[i]].x == T[I[i + 2]].x and T[I[i]].x > 0.0 and T[I[i]].x < 0.97
+	var bent := PackedVector2Array()                             # a way that bends to one side behind the ramp, as to a piazza
+	var ys := PackedFloat32Array()
+	for i in 24:
+		bent.append(Vector2(10, 20.6) + Vector2(1.0 - cos(i * 0.05), -sin(i * 0.05)) * 6.0)
+		ys.append(1.2)
+	var way := {"line": bent, "ys": ys, "steps": 0, "long": 7.0, "half": 2.2}
+	var F := RampLaying.new(s2, way, 1.2, func(_p: Vector2) -> float: return -2.0)
+	var hold := Node3D.new()
+	root_.add_child(hold)
+	F.fill(hold, func(_p: Vector2) -> float: return -2.0)
+	var far_ := 0.0
+	var reach := 0.0
+	for v: Vector3 in (hold.find_child("Fill", true, false) as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if v.z < 19.9:
+			far_ = maxf(far_, RampJoin.beside(way, Vector2(v.x, v.z))[1])
+			reach = maxf(reach, RampJoin.beside(way, Vector2(v.x, v.z))[0])
+	ok(far_ < 2.2 and far_ > 2.0 and reach > 6.8, "the fill lies between the walls of a way that bends, to its end", "%.2f %.2f" % [far_, reach])
 	ok(one, "no stone is torn: all its corners have one turn, and it is laid before the day is over")
 	ok(W.turn(Vector3(10, 0, 26), QuayLaying.WALL) < W.part("setts", 0.0) and W.part("setts", 1.0) < W.part("winch", 0.0), "walls first, then setts, the winch last")
 
