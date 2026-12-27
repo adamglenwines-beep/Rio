@@ -252,6 +252,9 @@ A **Manor Lords-style hybrid**:
   lane it joins, up to 0.6 m; more than that is one flight of steps before the edge. A lane whose side only brushes past a piazza keeps its own height. **A house keeps the floor it was given when its plot was approved**, whatever the
   lane before it does later. Where two of them meet at one height nothing stands between them, no stones, no wall, and narrow slivers are paved over; a few fingers of difference is a flat slope. At a drop
   there is one wall, and it ends in a block at each corner of an opening. Down to a quay there is one flight of steps in one place, whatever touches the quay there (along a long edge another one after 12 m); a ramp the player made stays.
+- **Earth beside steps and lanes** (KA3, 27 Dec 2026, Adam's photo: "make dirt softer and slightly more natural"). Where the hill stands over the edge of steps or of a lane, it is not drawn over the paving any more: it is
+  cut away there and a small bank of its own earth, 0.65 to 1.7 m wide, runs from the ends of the steps up to it, with gravel in the seam, a few loose stones and dry tufts. The ends of the steps are a little uneven. Narrower or none
+  where a house, yard, wall or paving is near. It never lies on a tread, nothing grows on it, and a terrace wall cannot be built on it. Looks only (`scripts/steps_bank.gd`, `data/steps_bank.json`).
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
   further out; a road behind it is met, never covered. On a quay it starts at the quay's edge. Older ramps move out once when a town is loaded, their boat with them (`harbour.json` slipway.out).
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.

@@ -57,6 +57,8 @@ var _stone_kms := {}
 ## paving, steps or a piazza. Laid again only when a house or a lane's surface changes.
 var house_feet: Node3D
 const SoftFoot := preload("res://scripts/soft_foot.gd")
+const StepsBank := preload("res://scripts/steps_bank.gd")
+var banks := StepsBank.new(self)       # KA3: the earth beside steps and beside lanes that lie lower than the hill
 var soft_foot := SoftFoot.new()          # V10: dirt and weeds at the foot of painted houses
 var _feet_sig := 0
 var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
@@ -1466,6 +1468,7 @@ func _cut_lanes() -> void:
 		for c in kept[key]:
 			cut[c] = 255
 	_lane_cells = kept
+	cut = banks.cut(cut)                                      # and beside them, where a bank of earth goes up to the hill (scripts/steps_bank.gd)
 
 
 ## S2: a lane across a levelled piazza at its height is not drawn from its point i to the next: the piazza's own floor is walked on there.
@@ -2031,7 +2034,7 @@ func _uphill() -> void:
 		yards.append_array(kept[isle].yards)
 		for c in kept[isle].cells:
 			cut[c] = 255
-	dug = cut.duplicate()
+	dug = cut
 	if hill:
 		for isle in new_isles:
 			for h in marks.by[isle].houses:
@@ -2046,7 +2049,19 @@ func _uphill() -> void:
 	_uphill_of = kept
 	for isle in new_isles:
 		marks.done("uphill", isle, kept[isle].key)
+	_cut_out()
+
+
+## Cut the hill away for everything it is cut away for, and tell the ground's shader; the earth beside lanes and steps lies there from the same moment.
+func _cut_out() -> void:
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
+	cut = dug.duplicate()
 	_cut_pads()
+	if banks.root.get_parent() == null:
+		lanes_mi.add_child(banks.root)
+	banks.draw(mats.get("field"))
 	if mats.has("field"):
 		var img := ImageTexture.create_from_image(Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut))
 		for m in [mats["field"], mats.get("terrace_face")]:       # (KA7: and the flat faces of the old terraces)
@@ -3516,7 +3531,8 @@ func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial:
 
 ## Y3: the height of the ground as it is drawn (triangles a metre wide), a finger or two off what the rules know: the sand's outer end hung over it and threw a thin line.
 func _ground_drawn(p: Vector2) -> float:
-	return DrawnGround.at(p).x
+	var y := banks.at(p)                                      # KA3: beside a lane that lies lower than the hill: the bank
+	return DrawnGround.at(p).x if is_nan(y) else y
 
 
 ## Y3: is there open earth at p, at about the height y of the paving that ends beside it? qs = the quays that stand. (Whoever asks has made sure that no paving, lane or house is there.)
@@ -4895,7 +4911,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 func _f2_key_uphill(all := true) -> String:
 	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
-	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, laid]
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look + str(Ramps.version), laid]
 
 
 func _f2_keep_uphill() -> void:
