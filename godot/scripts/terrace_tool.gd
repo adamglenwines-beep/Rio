@@ -375,6 +375,7 @@ func _changed(said_: String) -> void:
 	f._land_ways.clear()                                       # (and who walks to his trees goes round the walls as they are now)
 	var again_ := false
 	var idle := {}                                             # trade -> families that have nowhere to work now
+	var small := {}                                            # trade -> there is one planted still, but nobody can work it
 	for h in f.plots.houses:
 		if h.kind == "annex" or not h.has("near"):
 			continue
@@ -387,10 +388,12 @@ func _changed(said_: String) -> void:
 		again_ = true
 		if Trades.no_ground(use, now) and not Trades.no_ground(use, was):
 			idle[use] = int(idle.get(use, 0)) + int(h.get("families", 1))
+			if not Trades.lack(use, now).is_empty():
+				small[use] = true
 	for use in idle:
 		var n: int = idle[use]
 		if n > 0:
-			said_ += say("idle") % [n, str(Trades.cfg.trades[use].name).trim_suffix(" family"), "y" if n == 1 else "ies", "s" if n == 1 else "", Terraces.crop_of(str(Trades.cfg.trades[use].near)).patch, int(Trades.cfg.trades[use].near_within)]
+			said_ += say("idle") % [n, str(Trades.cfg.trades[use].name).trim_suffix(" family"), "y" if n == 1 else "ies", "s" if n == 1 else "", str(Terraces.crop_of(str(Trades.cfg.trades[use].near)).patch) + (say("enough") if small.has(use) else ""), int(Trades.cfg.trades[use].near_within)]
 	if again_:
 		f.refresh(false, true)
 	_say(said_)
@@ -483,11 +486,10 @@ func crop_words(w: Dictionary) -> String:
 	var who := str(T_.name).trim_suffix(" family")
 	var least := int(Terraces.cfg.crops.least_area)
 	var t := say("grows") % C.what + " "
-	if Terraces.workable(w):
+	var lack := Terraces.lack(w)
+	if lack == "":
 		return t + say("serves") % [HouseFacts.cap(who), int(T_.near_within), workers(w)]
-	if Terraces.area(w) < least:
-		return t + say("card_small") % [who, least]
-	return t + (say("card_built") % [who, least] if Terraces.free_area(w) < least else say("card_no_tree") % who)
+	return t + (say("card_no_tree") % who if lack == "no_tree" else say("card_" + lack) % [who, least])
 
 
 ## The card of a finished wall: [title, words, what comes back, why it must stay ("" = it may go)].

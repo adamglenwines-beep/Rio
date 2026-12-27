@@ -2290,7 +2290,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:

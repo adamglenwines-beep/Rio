@@ -823,7 +823,7 @@
      "well": "To well"
     },
     "walk_none": "no way",
-    "walk_home": "works at home", "walk_idle": "idle", "no_ground": "no %s within %d m",
+    "walk_home": "works at home", "walk_idle": "idle", "no_ground": "no %s within %d m", "lack_ground": {"small": "the terrace near here is too small", "built": "the terrace near here is built over", "no_tree": "too few trees left on the terrace"},
     "pace": {
      "quick": "quick",
      "slow": "fair",

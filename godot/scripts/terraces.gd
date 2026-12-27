@@ -1150,6 +1150,32 @@ static func workable(w: Dictionary) -> bool:
 	return is_crop(str(w.crop)) and float(w.built) >= 1.0 and free_area(w) >= float(cfg.crops.least_area) and trees_left(w)
 
 
+## Why no family can work a planted wall: "small" (too little flat ground), "built" (the town took too much of it), "no_tree" (too few trees are left); "" = one can.
+static func lack(w: Dictionary) -> String:
+	if not is_crop(str(w.crop)) or float(w.built) < 1.0 or workable(w):
+		return ""
+	var least := float(cfg.crops.least_area)
+	return "small" if area(w) < least else "built" if free_area(w) < least else "no_tree"
+
+
+## The same for a spot of the land: {kind: {d (metres to the nearest such wall), why, area (flat ground, or what is free of it), least, what}}, so that who asks for a
+## grower is not told that nothing grows here when he has planted a terrace nobody can work.
+static func lacks(at: Vector2) -> Dictionary:
+	var out := {}
+	for w in walls:
+		if not fields(w).is_empty():
+			continue
+		var why := lack(w)
+		if why == "":
+			continue
+		var d := INF
+		for p in w.line:
+			d = minf(d, at.distance_to(p))
+		if not out.has(w.crop) or d < float(out[w.crop].d):
+			out[w.crop] = {"d": d, "why": why, "area": roundi(area(w) if why == "small" else free_area(w)), "least": int(cfg.crops.least_area), "what": str(crop_of(w.crop).what)}
+	return out
+
+
 ## Do enough of its trees stand for a family: `least_trees`, or all where it never had more? (Vines are counted by their ground alone.)
 static func trees_left(w: Dictionary) -> bool:
 	if not crop_of(w.crop).has("tree"):
