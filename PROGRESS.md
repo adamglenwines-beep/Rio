@@ -138,6 +138,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **KA4, v1.454:** scraps of ground shut in beside a quay are paved.
 - **KA5, v1.455:** the boat ramp reaches further into the water; the road behind it stays whole.
 - **KA6, v1.456:** no big door hangs in the air any more.
+- **KA7, v1.457:** a piazza's wall stops at a house; no stone or earth in doorways.
 - Where it is: Part K: out are K1 to K5, K8, KA1, KA2, KA4 to KA7, KA10 and the first terraces (v1.442 to v1.457); being built: KA3 (joins, with KA8), planting on terraces and the bare map; KA9 last. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
