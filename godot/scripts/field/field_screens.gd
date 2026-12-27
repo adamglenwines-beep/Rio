@@ -443,11 +443,30 @@ func _boat_panel(s: Dictionary) -> void:
 	how.custom_minimum_size.x = 320
 	how.name = "HowToFound"
 	picker_box.add_child(how)
+	Routes.ready()
+	for st in town_sites():                                    # N37: what a town being built still waits for
+		if bool(town_sites()[st].site.get("boat", false)) and boat_load.is_empty():
+			var sl := GameUI.style_label(Label.new(), "text")
+			sl.text = site_wants_line(st) + (" Load a boat here, then send it there." if site_wants(st) != "" else "")
+			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			sl.custom_minimum_size.x = 320
+			sl.name = "Wants_%d" % st
+			picker_box.add_child(sl)
 	var again := func(): _fill_service_popup(s)
 	if not boat_load.is_empty():
 		var lt := GameUI.style_label(Label.new(), "text")
-		lt.text = "Loaded: %s.\nNow choose Build, then Well, and click a spring where the new town shall stand. The boat sails there." % [Voyages.words(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers))]
+		lt.text = "Loaded: %s.\nFor a new town: choose Build, then Well, and click a spring. The boat sails there." % [Voyages.words(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers))]
 		picker_box.add_child(lt)
+		for st in town_sites():                                  # N37: a second and a third boat to a town being built
+			if bool(town_sites()[st].site.get("boat", false)):
+				var w := site_wants(st)
+				var tb := GameUI.style_button(_button(picker_box, " Send it %s " % (str(Routes.cfg.site.words.send) % [site_name(st), w] if w != "" else "to " + site_name(st)), "The boat sails to the town that is being built there.", func():
+					var why := send_boat(Towns.book(st).at)
+					if why != "" and game_ui:
+						game_ui.toast(why)
+					again.call()))
+				tb.name = "SendTo_%d" % st
+				tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		GameUI.style_button(_button(picker_box, " Unload the boat ", "Nothing has left the town yet; this only empties the boat.", func():
 			boat_load = {}
 			again.call())).name = "BoatUnload"
@@ -1376,7 +1395,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 			body.text += "\nIts goods come by boat from %s." % str(fbk.name)
 			for v in onway:
 				body.text += "\nOn its way: %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))]
-			if onway.is_empty():
+			var routed := Routes.list.filter(func(r): return int(r.to) == int(s.get("town", -1)))   # N37
+			for r in routed:
+				body.text += "\n" + route_lines(r, town_names())
+			if onway.is_empty() and routed.is_empty():
 				body.text += "\nNo boat is on its way. Load one at a dock of %s, then click this site and send it here." % str(fbk.name)
 			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
 		elif true:
@@ -1922,7 +1944,8 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		var rl := GameUI.style_label(Label.new(), "text")
 		rl.text = " " + route_lines(r, names).replace("\n", "\n ")
 		rrow.add_child(rl)
-	var others: Array = Towns.ids().filter(func(t): return t != from_t and (docks_by_town().has(t) or Haul.on) and not Towns.book(t).has("site"))   # C3: a town with no dock can be reached too (the boat is beached there)
+	var building := town_sites()                               # N37: a town can be sent goods from the day its building begins
+	var others: Array = Towns.ids(false).filter(func(t): return t != from_t and (Towns.ids().has(t) or building.has(t)) and (docks_by_town().has(t) or Haul.on))   # C3: a town with no dock can be reached too (the boat is beached there)
 	if others.is_empty():
 		var nl := GameUI.style_label(Label.new(), "quiet")
 		nl.text = "Found a second town and give it a dock to send goods or coin between your towns."
@@ -1935,7 +1958,12 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		nh.text = "A new route"
 		parent.add_child(nh)
 		var gk: Array = (Routes.cfg.goods as Dictionary).keys()
+		if building.has(int(route_pick.to)):
+			gk = gk.filter(func(g): return Routes.stored(str(g)) or Routes.is_coin(str(g)))
 		var bk2: Array = (Routes.cfg.boats as Dictionary).keys()
+		var to_site := building.has(int(route_pick.to))
+		if to_site and not Routes.stored(str(route_pick.good)) and not Routes.is_coin(str(route_pick.good)):
+			route_pick.good = "stone"                              # N37: what it wants first; nobody lives there yet to eat fish
 		var beach_end := -1                                      # A3: no dock at either end: only a boat that can be beached is offered
 		if Routes.beach_rule() and not bool(route_pick.land):
 			beach_end = from_t if not docks_by_town().has(from_t) else (int(route_pick.to) if not docks_by_town().has(int(route_pick.to)) else -1)
@@ -1999,7 +2027,16 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 			_button(parent, " Goes by: %s › " % (("land (%s, no boat)" % (land_who(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.from_store), str(route_pick.to_store)) if Haul.roads_on else "porters and mules")) if bool(route_pick.land) else "sea"), "Choose how this route goes. By land needs no boat and costs nothing a day, but moves only what the town's carriers have left over.", func():
 				route_pick.land = not bool(route_pick.land)
 				_fill_service_popup(s)).name = "RouteBy"
+		if to_site:
+			var wl := GameUI.style_label(Label.new(), "quiet")
+			wl.name = "RouteSite"
+			wl.text = site_wants_line(int(route_pick.to))
+			parent.add_child(wl)
 		var ropts := {"every": int(route_pick.every), "names": names}
+		if to_site:
+			ropts["site"] = true
+			if not bool(route_pick.land) and not docks_by_town().has(int(route_pick.to)) and not can_beach(int(route_pick.to)):
+				ropts["no_beach"] = site_name(int(route_pick.to))
 		if bool(route_pick.land):
 			ropts["land"] = true
 			ropts["land_effort"] = l_eff

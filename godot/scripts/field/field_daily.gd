@@ -340,6 +340,8 @@ func sites_day() -> String:
 		var fb := Towns.book(from)
 		if bool(s.site.get("boat", false)):                      # J3: a site supplied by boat; nothing is carried along lanes
 			if not Voyages.list.any(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5):
+				if Routes.list.any(func(r): return int(r.to) == int(s.town)):   # N37: a route brings it
+					continue
 				var bw := Founding.wants(s.site)
 				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Load one at a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
@@ -548,6 +550,8 @@ func town_names() -> Dictionary:
 	var out := {}
 	for tid in Towns.ids():
 		out[tid] = str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "the town"
+	for tid in town_sites():                                   # N37: and those still being built
+		out[tid] = site_name(tid)
 	return out
 
 
@@ -1256,7 +1260,7 @@ func sea_step(seconds: float, day_ends: bool) -> void:
 		return
 	var phase := day_phase()
 	if not Routes.list.is_empty():
-		_routes_ashore(phase)
+		_routes_ashore(phase, _in_turn and _by_parts())
 	Outposts.ready()
 	if phase >= float(Outposts.cfg.sail.home) and phase - seconds / float(Coin.cfg.rent.every_seconds) < float(Outposts.cfg.sail.home):
 		camps_home()

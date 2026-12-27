@@ -154,6 +154,8 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 		return "A route needs two different towns."
 	if not cfg.goods.has(good):
 		return "No route can carry that."
+	if bool(opts.get("site", false)) and not stored(good) and not is_coin(good):   # N37: a town still being built
+		return str(cfg.site.words.nobody)
 	if not cfg.boats.has(boat):
 		return "There is no such boat."
 	if bool(opts.get("land", false)):                         # C3: a route by land: no boat, no dock, dry ground all the way
@@ -162,6 +164,8 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 		if is_inf(float(opts.get("land_effort", INF))):
 			return "There is no way by land between these towns."
 	else:
+		if str(opts.get("no_beach", "")) != "":                  # N37: no beach there for a gozzo, or no way up from it
+			return str(cfg.site.words.no_beach) % str(opts.no_beach)
 		if beach_rule():                                        # A3: no dock at either end = a gozzo, beached; a bigger boat needs both docks
 			var stop := no_dock_end(from, to, boat, docks)
 			if stop >= 0:
@@ -216,7 +220,14 @@ static func remove(id: int, books := {}) -> void:
 
 ## N34: a load at sea is there: it becomes the other town's. (Stone, wood and all that a town keeps, and coin; food and the other goods of the day are
 ## sold in the town on the day their boat is there: Trades.work, PlotField._live_plan_town.) Returns how much it was.
-static func land(r: Dictionary, books: Dictionary) -> int:
+## N37: `site` = the site of a town still being built: it takes what it wants of the load, the rest is the new town's stock (as with a founding boat).
+static func land(r: Dictionary, books: Dictionary, site := {}) -> int:
+	if not site.is_empty() and books.has(int(r.to)):
+		var n := int(r.get("aboard", 0))
+		r.erase("aboard")
+		if n > 0:
+			Voyages.unload({"cargo": {("coin" if is_coin(str(r.good)) else str(r.good)): n}, "settlers": 0, "stone_from": r.get("stone_from", {}) if str(r.good) == "stone" else {}}, site, Founding.wants(site), books[int(r.to)])
+		return n
 	return _ashore(r, int(r.to), books[int(r.to)], "route_in") if books.has(int(r.to)) else 0
 
 
@@ -287,6 +298,7 @@ static func upkeep(tid: int) -> int:
 ## (X1) the level of its dockhouse, 0 for a bare dock}}:
 ## a load is carried to and from the boat by the towns' carriers (haul.gd); a land route moves
 ## what the sending town's carriers can take over its distance.
+## N37: opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
 ## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
 	ready()
@@ -371,7 +383,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r["waited"] = 0
 		r.days = 0
 		r["sails"] = true
-		var at_sea := bool(opts.get("by_sea", false)) and not is_land(r)
+		var at_sea := bool(opts.get("by_sea", false)) and not is_land(r) or (opts.get("sites", []) as Array).has(int(r.to))   # (N37: land() knows the site)
 		var a: Dictionary = books[int(r.from)]
 		var b: Dictionary = books[int(r.to)]
 		var n := 0

@@ -52,7 +52,7 @@ func boats() -> Array:
 	Routes.ready()
 	Boatyard.ready()
 	var centre := {}
-	for tid in Towns.ids():
+	for tid in Towns.ids(false):
 		var d = f._dock_of(tid)
 		var yards := f.town_boatyards(tid)
 		centre[int(tid)] = d.at if d != null else (yards[0].at if not yards.is_empty() else Towns.book(tid).at)
@@ -60,8 +60,10 @@ func boats() -> Array:
 		if bool(e.loaded):
 			out.append(_boat("load:%d" % int(e.town), str(e.kind), int(e.town), centre[int(e.town)], centre[int(e.town)]))
 	for r in Routes.list:
-		if Routes.is_land(r) or f._dock_of(int(r.from)) == null or f._dock_of(int(r.to)) == null:
+		if Routes.is_land(r) or f._dock_of(int(r.from)) == null or not centre.has(int(r.to)):
 			continue
+		if f._dock_of(int(r.to)) == null:                       # N37: a town with no dock (being built, say): the boat is run up its beach
+			visited(int(r.to))
 		out.append(_cargo("route:%d" % int(r.id), str(r.boat), int(r.from), centre[int(r.from)], centre[int(r.from)]))
 	for s in f.services:
 		if s.has("outpost") and not s.has("site") and int(s.outpost.workers) > 0 and centre.has(int(s.outpost.home)):
@@ -80,8 +82,10 @@ func boats() -> Array:
 			var big := not K.is_empty() and k >= int(K.get("gozzo", 0))
 			out.append(_boat("fish:%s:%d" % [hid, k], "tartana" if big else "gozzo", int(h.get("town", 0)), h.m, drop, reach, k == 0 and not big and not f.night_house(h)))
 	for r in Routes.list:                                     # a visitor is there only by day, so the town's own boats choose before it
-		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and f._dock_of(int(r.to)) != null:
+		if not Routes.is_land(r) and f._dock_of(int(r.from)) != null and centre.has(int(r.to)):
 			out.append(_cargo("visit:%d" % int(r.id), str(r.boat), int(r.to), centre[int(r.to)], centre[int(r.to)]))
+			if f._dock_of(int(r.to)) == null:                     # N37: with nothing to tie up to it lands on the beach, as the rule says (A3)
+				out[-1]["beach"] = true
 	var n := {}
 	for e in f.moored_boats():
 		if not bool(e.loaded):
@@ -127,12 +131,12 @@ func ahead(breathe: Callable) -> bool:
 		for tid in asked[0]:
 			if await breathe.call():
 				return false
-			if Towns.ids().has(tid):
+			if Towns.ids(false).has(tid):
 				await _find_beach(tid, breathe)
 		for k in asked[1]:
 			if await breathe.call():
 				return false
-			if Towns.ids().has(k[0]):
+			if Towns.ids(false).has(k[0]):
 				await _find_buoys(k[0], k[1], breathe)
 	return true
 
@@ -410,7 +414,20 @@ func _centres(tid: int) -> Array:
 				if sp != null:
 					out.append(sp)
 					break
+	if out.is_empty() and _visited.has(tid):                  # N37: nothing of a harbour yet: the shore nearest to its well
+		var sp = f.shore_point(Towns.book(tid).at)
+		if sp != null:
+			out.append(sp)
 	return out
+
+
+## N37: towns with no dock that boats come to all the same: their beach is looked for near the well.
+var _visited := {}
+func visited(tid: int) -> void:
+	if not _visited.has(tid):
+		_visited[tid] = true
+		if (_beach.get(tid, []) as Array).is_empty():
+			_beach.erase(tid)
 
 
 ## The empty, gentle beach near a town's harbour, as places for a gozzo drawn up with its bow to the sea.

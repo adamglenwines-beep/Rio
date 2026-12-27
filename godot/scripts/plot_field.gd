@@ -1296,15 +1296,14 @@ func route_ends() -> Array:
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
-		if da == null or db == null or Routes.is_land(r):
+		if da == null or Routes.is_land(r):
 			continue
 		if not r.has("go"):                                    # N34: (set up today, or from an older save)
 			plan_routes(r)
 		var pa := moorings().spot("route:%d" % int(r.id))
 		var pb := moorings().spot("visit:%d" % int(r.id))
 		var both := not pa.is_empty() and not pb.is_empty()
-		var off := 5.0 + 3.0 * (int(r.id) % 3)
-		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else sea_path(sea_end_of(da, off), sea_end_of(db, off)),
+		out.append({"r": r, "course": moorings().course(int(r.id), pa, pb) if both else _route_course(r),
 			"a": pa if both else {}, "b": pb if both else {}, "late": float(r.get("go", {}).get("late", 0.0))})
 	return out
 

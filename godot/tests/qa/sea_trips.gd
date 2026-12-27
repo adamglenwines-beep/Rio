@@ -21,7 +21,7 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in ["N34"]:
+	for part in ["N34", "N37"]:
 		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
@@ -62,8 +62,11 @@ func _secs(n: float) -> void:
 func _dock_card(tid: int) -> void:
 	var d: Dictionary = f._dock_of(tid)
 	await pt._in_look(d.at, 60.0)
-	await pt._in_click(pt._in_at((d.at as Vector2) + (d.get("dir", Vector2.RIGHT) as Vector2).normalized() * 4.0))
-	await _frames(3)
+	for out_m in [4.0, 2.0, 6.0, 8.0, 0.5]:                     # (somebody may stand or lie just there)
+		await pt._in_click(pt._in_at((d.at as Vector2) + (d.get("dir", Vector2.RIGHT) as Vector2).normalized() * float(out_m)))
+		await _frames(3)
+		if f.picker.visible and f.picker_box.find_child("DockTab_boats", true, false) != null:
+			break
 	check(f.picker.visible and f.picker_box.find_child("DockTab_boats", true, false) != null, "a click on the dock opens its card")
 
 
@@ -107,3 +110,114 @@ func _N34() -> void:
 	await _secs(4.0)
 	check(Chart.trips.is_empty() and Chart.boats_away(0).is_empty(), "home when it said, and free for the next trip")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://saves/qa_sea.save"))
+
+
+## A town is begun on Gorgona by a boat with too little stone; a second boat goes to it from the dock's New town page, and a route brings the rest: it
+## is on the list of places from the first day, lands on the beach, and the town is founded when it has everything.
+func _N37() -> void:
+	Chart.see("gorgona")
+	var b := Towns.book(0)
+	b.stock["stone"] = 200
+	b.purse = 900
+	while Routes.list.size() > 2:                               # (a town sends four routes at most)
+		Routes.remove(int(Routes.list[-1].id), Towns.books)
+	for i in 4:
+		Boatyard.add(f.boat_book(0), "gozzo")
+	var load := func(stone: int, coin: int) -> void:
+		await _dock_card(0)
+		await pt._in_press("DockTab_found", f.picker_box)
+		for i in 6:
+			if str(f.boat_plan_now().boat) == "gozzo":
+				break
+			await pt._in_press("BoatKind", f.picker_box)
+		for want in [["stone", stone], ["coin", coin], ["wood", 0], ["food", 0], ["settlers", 1]]:
+			for i in 40:
+				var now := int(f.boat_plan_now().settlers) if want[0] == "settlers" else int(f.boat_plan_now().cargo.get(want[0], 0))
+				if now == int(want[1]) or not await pt._in_press(("Less_" if now > int(want[1]) else "More_") + str(want[0]), f.picker_box):
+					break
+		await _panel("n37-load")
+		check(await pt._in_press("BoatLoad", f.picker_box) and not f.boat_load.is_empty(), "the boat is loaded (%s)" % _toast())
+	await load.call(4, 10)
+	var at := Vector2(18.0, -529.0)
+	await _build_on("fountain", at)
+	check(Voyages.list.size() == 1, "the first boat sails with the well's stone (%s)" % str(f.note))
+	var tids: Array = f.town_sites().keys()
+	check(tids.size() == 1, "a town is being built")
+	if tids.is_empty():
+		return
+	var tid: int = tids[0]
+	# (c) the second boat, from the dock's New town page
+	await _dock_card(0)
+	await pt._in_press("DockTab_found", f.picker_box)
+	var said := f.picker_box.find_child("Wants_%d" % tid, true, false) as Label
+	check(said != null, "the New town page says what the town being built still wants")
+	print("  the page: %s" % (said.text if said != null else ""))
+	await _panel("n37-page")
+	await load.call(2, 0)
+	var to := f.picker_box.find_child("SendTo_%d" % tid, true, false) as Button
+	check(to != null, "with a boat loaded the page offers to send it there")
+	print("  the button: %s" % (to.text if to != null else ""))
+	await _panel("n37-send")
+	await pt._in_press("SendTo_%d" % tid, f.picker_box)
+	check(Voyages.list.size() == 2 and f.boat_load.is_empty(), "it sails to the same place (%s)" % _toast())
+	# (a) a route, from the day the building begins
+	await pt._in_press("DockTab_routes", f.picker_box)
+	for i in 6:
+		if int(f.route_pick.to) == tid:
+			break
+		await pt._in_press("RouteTo", f.picker_box)
+	check(int(f.route_pick.to) == tid, "the town being built is on the list of places for a route")
+	for i in 12:
+		if str(f.route_pick.good) == "stone":
+			break
+		await pt._in_press("RouteGood", f.picker_box)
+	var hint := f.picker_box.find_child("RouteSite", true, false) as Label
+	print("  the route's page: %s" % (hint.text if hint != null else ""))
+	await _panel("n37-route")
+	var n0 := Routes.list.size()
+	await pt._in_press("RouteAdd", f.picker_box)
+	check(Routes.list.size() == n0 + 1, "a stone route to it is set up by gozzo (%s)" % str((f.picker_box.find_child("RouteAdd", true, false) as Button).text))
+	for i in 12:
+		if str(f.route_pick.good) == "coin":
+			break
+		await pt._in_press("RouteGood", f.picker_box)
+	await pt._in_press("RouteAdd", f.picker_box)
+	check(Routes.list.size() == n0 + 2, "and one for coin")
+	await pt._in_key(KEY_ESCAPE)
+	# the boats land at their own time
+	var site: Dictionary = f.town_sites()[tid].site
+	var t0 := Coin.clock
+	await _secs(maxf(float(Voyages.list[0].secs), float(Voyages.list[1].secs)) + 1.0)
+	check(int(site.stone) == 6 and int(site.coin) == 10, "both boats have landed (%d stone, %d coin)" % [int(site.stone), int(site.coin)])
+	var day := 0
+	var beached := false
+	while f.town_sites().has(tid) and day < 12:
+		await _secs(float(Coin.cfg.rent.every_seconds) * 0.05)
+		for r in Routes.list.slice(n0):
+			var node: Node3D = f._route_boats.get(int(r.id))
+			if node != null and f.height(node.position.x, node.position.z) > -0.2 and f.moorings().spot("visit:%d" % int(r.id)).get("how", "") == "beach" and Vector2(node.position.x, node.position.z).distance_to(at) < 120.0:
+				if not beached:
+					await _panel("n37-beach")
+				beached = true
+		if Coin.clock < t0:
+			day += 1
+			print("  day %d: the site has %d stone and %d coin; %s" % [day, int(site.stone), int(site.coin), f.site_wants_line(tid) if f.town_sites().has(tid) else "founded"])
+		t0 = Coin.clock
+	if not beached:
+		print("  no beach: %s, the boats at %s" % [Routes.list.slice(n0).map(func(r): return f.moorings().spot("visit:%d" % int(r.id)).get("how", "none")), Routes.list.slice(n0).map(func(r): return f._route_boats[int(r.id)].position if f._route_boats.has(int(r.id)) else null)])
+	check(beached, "a gozzo is run up the beach there")
+	check(not f.town_sites().has(tid) and bool(Towns.book(tid).founded), "with what the routes bring the town is founded (%s)" % str(f.note))
+	await _panel("n37-founded")
+	await _secs(float(Coin.cfg.rent.every_seconds) * 2.0)
+	check(Routes.list.size() == n0 + 2 and int(Towns.book(tid).stock.get("stone", 0)) > 0, "the routes go on: %d stone in its stock" % int(Towns.book(tid).stock.get("stone", 0)))
+
+
+## The well on a spring, from the Build menu, by clicks.
+func _build_on(kind: String, at: Vector2) -> void:
+	await pt._in_look(at, 60.0)
+	var why: String = await pt._in_build(kind)
+	check(why == "", "the Build menu: " + why)
+	await pt._in_click(pt._in_at(at))
+	await _frames(4)
+	f.finish_steps()
+	await pt._in_key(KEY_ESCAPE)
