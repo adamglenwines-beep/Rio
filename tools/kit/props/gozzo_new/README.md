@@ -62,7 +62,16 @@ The same hull with a mast, rudder, tiller, cleats and two oars laid along the si
 `godot --headless --path godot -s res://tools/bake_sail_gozzo.gd -- --from=/tmp/sg` makes `kit/props/gozzo/sail_gozzo.res` (hull without nets and fish crate, fittings, lighter versions for far off).
 The sail's shape is the old boat's, fitted (11 cm off on average). Pictures: `godot/tests/qa/sail_gozzo.gd`; rule test: `godot/tests/sail_gozzo_test.gd`.
 
-**The rope man's clothes** (26 Dec 2026, `../../people/legs/build.py`): his trousers, boots and shirt are no longer those of the other movements. They are laid out in even squares round his real body
+**The rope man's clothes** (26 Dec 2026, `../../people/legs/build.py`): his trousers, boots and shirt. They are laid out in even squares round his real body
 (`garment.py`, `shirt.py`), let settle on it at every moment (`drape.c`), painted (`cloth.py`: `godot/kit/people/legs_c.webp`, `legs_n.webp`) and kept as bones and 32 folds. It takes the same two files as
 `../../people/bones/pack_bones.py` (the movement and its skeleton) and then `godot/tools/bake_bones.gd`. To dress another movement: write its skeleton down as `toss/skel_toss.py` does, run `build.py`, bake, and
 draw it with `bones_man.gdshader`, one material for each of the two surfaces (`TossShow.way`). `drape.so` is made from `drape.c` first (the line is at the top of `build.py`).
+
+**The same clothes for his rowing, his net and the beach** (O3, 28 Dec 2026, `../../people/legs/more.py`). The movements are still made here (`pack.py`, `net/`, `haul/`); what he wears comes after, in four steps:
+1. `raw.gd` writes the man as those movements draw him (finished points) into a folder RAW. In the game's own `gozzo.res`, `net.res` and `haul.res` he is no longer there (`godot/tools/strip_man.gd` took him out);
+   as he was: `git worktree add OLD 2f80d6e5`, or bake the movement anew. 2. `skel_more.py row|net|haul|walk SK` works out his bones from the workshop's scenes.
+3. `more.py row|net|haul RAW SK OUT.bin PICTURES` dresses him (1 to 5 minutes each on GitHub's machines; WORK = a folder of its own for each, side by side, with `drape.so` in it). The cloth hangs alike where one movement
+   goes over into another: run row, net and row again. 4. `godot --headless --path godot -s res://tools/bake_bones.gd -- --from=OUT.bin --to=res://kit/props/gozzo/row_bones.res --meta=row` (net, haul likewise), and
+   `strip_man.gd` if one of the three was baked anew.
+In the game: `godot/scripts/rope_man.gd`, `bones_rower.gdshader` (rowing, net), `bones_haul.gdshader` (beach, winch). Checks: `godot/tests/rope_man_test.gd`, limits in `godot/data/toss.json` `bones.others`.
+Never set `OPENBLAS_NUM_THREADS` above 1 for `skel_more.py`: it crawls. The child keeps his own clothes.

@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.470 · The game stands still far less"
+const VERSION := "v1.475 · Stone bases stay under buildings on a slope"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -28,12 +28,6 @@ var EXTRA := [
 		"tint": Color(0.93, 0.76, 0.42), "wear": 0.5, "trim": CREAM, "shutter": TEAL, "seed": 109,
 		"ground_tint": Color(0.78, 0.74, 0.68), "boat_door": Color(0.30, 0.42, 0.58),
 		"sides": {"front": {"bays": 2, "gf": ["boat", "door"], "balc": {1: [0], 3: [0]}}, "left": "blank"},
-	},
-	{   # olive press: low rubble-stone work building with a cart arch (uses the Bricks078 set)
-		"name": "Press", "pos": Vector3(73, 0, -9.5), "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
-		"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
-		"boat_door": Color(0.46, 0.33, 0.22), "tint": Color(1, 1, 1),
-		"sides": {"front": {"bays": 4, "gf": ["win", "boat", "win", "door"]}},
 	},
 ]
 
@@ -2414,6 +2408,7 @@ func _environment() -> void:
 	sky_mat = ShaderMaterial.new()
 	sky_mat.shader = load("res://shaders/sky.gdshader")
 	sky_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	NightSky.ready(sky_mat, SUN_TILT)                    # N41
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	env = Environment.new()
@@ -2557,8 +2552,9 @@ func _apply_time() -> void:
 		"cloud_shade": Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day),
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
-		"night": night,
+		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
+	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
@@ -2675,6 +2671,7 @@ func _process(delta: float) -> void:
 	_shadow_reach()                                      # V4
 	_corner_shade()
 	_sky_paint()
+	NightSky.tick(time_h, delta)                         # N41: the stars turn
 	_far_islands()
 	_floor_light()
 	if valley_sea:
