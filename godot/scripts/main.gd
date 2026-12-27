@@ -16,7 +16,7 @@ const TEAL := Color(0.22, 0.48, 0.50)
 
 
 # Building types the game places by name (data/households.json): the two harbour houses and the olive press.
-## The cart shed: a low rubble-stone building with a cart arch. (It shared the old olive press's model, and stood there unseen when that one went: v1.473 to v1.479.)
+## The cart shed: a low rubble-stone building with a cart arch. (It shared the old olive press's model, and stood there unseen when that one went: v1.473 to v1.483.)
 const CART_SHED := {
 	"name": "Press", "pos": Vector3.ZERO, "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
 	"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
