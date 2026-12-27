@@ -50,7 +50,7 @@ static func forget() -> void:
 ## 2. The town's own variables in plot_field.gd.
 const FIELD := [
 	# half done with a tool, and what the pointer was on
-	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
+	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "well_spot", "_ghost", "_hover", "_hover_ok",
 	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
 	"edit_ghost_why", "edit_last_ok", "ask_from", "ask_preview", "zd_hover", "zd_drag", "zd_drag_zone", "zd_drag_moved", "_zd_planning",
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
@@ -72,7 +72,7 @@ const FIELD := [
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
 	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
-	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
+	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig",
 	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
 ]
@@ -85,8 +85,6 @@ static func strip(f: PlotField) -> void:
 			if is_instance_valid(boats[id]):
 				(boats[id] as Node).queue_free()
 		boats.clear()
-	if f.anglers != null:                                     # N1: the men with rods
-		f.anglers.forget()
 	for s in f.sites:                                         # houses going up
 		(s.root as Node).queue_free()
 	f.sites = []
@@ -137,8 +135,6 @@ static func start(f: PlotField) -> void:
 	strip(f)
 	for n in FIELD:
 		f.set(n, _copy(f.at_start[n]))
-	if f.fertility_view != null:
-		f.fertility_view.put_away()       # (O13)
 	f.set_tool("select")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()

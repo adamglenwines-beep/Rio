@@ -38,33 +38,42 @@ func _files() -> void:
 		ok(lods.size() >= 2 or DisplayServer.get_name() == "headless", "%s has lighter versions for far off" % k)
 
 
+## Corners of a surface now and at the next moment.
+func _corners(m: ArrayMesh, s: int) -> Array:
+	var a := m.surface_get_arrays(s)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var w: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var n := PackedVector3Array()
+	n.resize(v.size())
+	for i in v.size():
+		n[i] = v[i] + Vector3(w[i * 3], w[i * 3 + 1], w[i * 3 + 2])
+	return [v, n, a[Mesh.ARRAY_TEX_UV2]]
+
+
 func _stroke() -> void:
 	var P := GozzoNew.parts
-	var H := GozzoNew._him                                    # (O3: he is bent by bones: row_bones.res; the oars are still a mesh for each moment)
-	var rows := int(H.clips.stroke[1]) - 1
-	var A := (H.mesh as ArrayMesh).surface_get_arrays(0)
-	var skin := PackedInt32Array(range(A[Mesh.ARRAY_VERTEX].size()).filter(func(i): return A[Mesh.ARRAY_TEX_UV2][i].x == 4.0 and absf(A[Mesh.ARRAY_VERTEX][i].x) > 0.2 and A[Mesh.ARRAY_VERTEX][i].y < 1.0))
-	var first := RopeMan.corners(H, 0, 0.0)
-	var last := RopeMan.corners(H, 0, rows)
+	var first := _corners(P.rower[0], 0)
+	var last := _corners(P.rower[15], 0)
 	var off := 0.0
-	for i in first.size():
-		off = maxf(off, first[i].distance_to(last[i]))
+	for i in (first[0] as PackedVector3Array).size():
+		off = maxf(off, (first[0][i] as Vector3).distance_to(last[1][i]))
 	ok(off < 0.002, "the stroke ends where it began (%.1f mm)" % (off * 1000.0))
 	var worst := 0.0
 	for k in 17:                                              # the hands on the handles, at each moment and halfway to the next; and sitting he comes to the oars
+		var m: ArrayMesh = P.rower[k] if k < 16 else P.sit
+		var him := _corners(m, 0)
 		var next: Array = P.hands[(k + 1) % 16] if k < 16 else P.hands[(P.at as PackedFloat32Array).find(P.rest)]
 		for part: float in [0.0, 0.5, 1.0]:
 			if k == 16 and part < 1.0:
 				continue
-			var till: float = P.at[k + 1] if k < 15 else 1.0 + P.at[0]
-			var him := RopeMan.corners(H, 0, fposmod(lerpf(P.at[k], till, part), 1.0) * rows if k < 16 else float(H.clips.laid[0]) + 1.0, skin)
 			for side in 2:
 				var g0: Array = P.hands[mini(k, 15)][side][1]
 				var g1: Array = next[side][1]
 				var grip := Vector3(g0[0], g0[1], g0[2]).lerp(Vector3(g1[0], g1[1], g1[2]), part)
 				var near := INF
-				for v in him:
-					near = minf(near, v.distance_to(grip))
+				for i in (him[0] as PackedVector3Array).size():
+					if him[2][i].x == 4.0:
+						near = minf(near, (him[0][i] as Vector3).lerp(him[1][i], part).distance_to(grip))
 				worst = maxf(worst, near)
 	ok(worst < 0.035, "his hands stay on the oars (skin at most %.1f cm from the middle of the handle, which is 1.9 cm thick)" % (worst * 100.0))
 	var hand := 0.0

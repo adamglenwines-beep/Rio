@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.479).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.469).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -8,17 +8,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.467, the foam (N2):** look at an open beach from your usual height, then close to the rocks. Test tools, "Sea: long foam fronts", switches between old and new.
 - **v1.468, the boat ramp stone by stone (N11):** place a ramp and watch it for a day at 10x.
 - **v1.469, boats come ashore like boats (N35):** watch a boat come in at 1x, from the side. To compare: start the game with `--straightin` for the old way.
-- **v1.470, far fewer freezes (O4):** timed on your own PC, in your slot 8 town at 10x: from about 12.3 seconds standing still in each minute to 0.55. About 96% is gone, on the first try, so it is parked as you asked.
-- **v1.471, the rope man's clothes (O3):** look at a fisherman close by, at his oars and pulling the boat up.
-- **O12, the mock-up of deliveries on the map:** five pictures of your town, in Rio-reference, `briefs/o12-mock-up-2026-12-28/`, on the branch `claude/amazing-carson-6ziqxe`. The game itself has none of it yet; it is built after O11.
-- **v1.472, the night sky (N41):** look out over the sea after 20:00, with the camera low.
-- **v1.473, the olive press is a house (O2):** placed buildings, the press, then click a house. Best on one with free ground beside it, so that the mill fits.
-- **v1.474, the production graph (O5):** open it on fish. The line under it says what spoiled last night. Before, it always said 0.
-- **v1.475, stone bases (N25):** your small mule stable no longer hangs in the air. Its plain grey base becomes a real terrace with N26.
-- **v1.476, fishing with a rod (N1):** give a house by the sea the fishing function while there is no boat for it, and look at the shore near it between morning and 16:00.
-- **v1.477, what keeps and what spoils (O8, O9):** click a lemon grower when the town has plenty: the card says "enough" and the family rests.
-- **v1.478, the salting house saves leftovers (O7):** click a salting house: it says how many fish it saved last night, how many spoiled and why, and how much salt is left.
-- **v1.479, lanes and steps, piece A (O1, second try):** look at the place where a lane lay over your steps, and at the dark slits in the hill between houses.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -36,57 +25,18 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N11, giving up half way** returns half the coin, as at a quay.
 - **N35, boats go up to 18% faster on the open sea,** to make up for the slower end; they still land at the same second. Fishing boats head home up to 8 seconds sooner; the catch is the same. Numbers: `godot/data/comes_in.json`.
 - **N35, no rocking at the mooring above 6x speed.**
-- **O4, the clock after a stop:** when the game stands still for more than about a second at 10x, the lost time is dropped instead of caught up all at once (that catching up made the next freeze). Nothing is lost from the town.
-- **O4, at dawn** some carriers come into the picture a moment later than the others.
-- **O3, the child and the crews of the big boats keep their old clothes.** To change them too: say so; it would be a new job.
-- **O12, your open points, as I decided them:** the small sign with porter, mule and cart shows on every arrow once you are closer than 100 m; a preferred cart that waits for a full load is not overtaken; from boat to store the family still carries unless you prefer mules or carts there; Control and right click puts a whole good back to normal.
-- **N41, the sky turns 12 degrees in a night,** not half round as in reality: a night lasts only 25 seconds at 1x. Number: `turn.degrees` in `godot/data/night_sky.json`.
-- **N41, the bright part of the Milky Way stands low in the south-east every night.** The night sky is a lighter blue than before, and clouds are thinner at night so that the stars show.
-- **O2, every family in a press house works the press,** so none of them carries or sells. A small house is the better choice.
-- **O2, a press costs 40 coin as before; 20 come back** if you give the house another function.
-- **O2, soft violet walls, like ripe olives.** Colour: `olive_press` in `godot/data/trades.json`. Big presses already standing in a saved town are gone.
-- **O5, "Supply" on the graph now counts only what families really fetched,** so the blue line can be lower than before. The game itself did not change, only what is shown.
-- **N25, the base also shows in the boxes view,** where the building itself is hidden.
-- **O13 (fertility) is begun before O11,** not after it as the plan says: it hardly touches the carrying, so the time is not lost. Its numbers are looked at again after O11.
-- **N1, he stands within 90 m of his house and fishes until about 16:00.** He carries the fish himself. The salting house takes none of it. Families that fish anchovies still need a boat. Numbers: `godot/data/rod.json`.
-- **N1, in the test game** the first 49 days stay exactly the same. At the end the town has the same size and a little less coin (55 instead of 126).
-- **O8/O9, "enough" is three days of what the town uses,** at least 12 and at most 500. Your own limit goes first. Numbers: `keeping.rest` in `godot/data/trades.json`.
-- **O8/O9, who rests still makes one for their own table.** Woodcutters do not rest, and in a level 1 town nobody does.
-- **O8/O9, the town earns more, because less is thrown away.** The test game's check "coin piles up" failed on this, so its limit went from 6 days over 300 coin to 12 (there are 9). If you find coin too easy now, say so: a price or upkeep can go up.
-- **O11 (every good carried live) is cut into 9 steps:** `claude/o11-plan.md`. You get it as one version. What I decided there for you:
-  - Every family of a house carries, not one pair for each house, and free mules help the makers.
-  - When hands are short: food first, then building materials, then the rest. What waited a whole day moves up.
-  - A mule or cart may leave a third full when no porter is free.
-  - Whoever needs something fetches it themselves after 3 hours if nobody came, so building never stops for good.
-  - Families buy other goods on their one shopping walk, so no extra figures on the lanes.
-  - A boat leaves with what is on the quay. A building you place by hand is still paid from the store at once.
-- **O7, carrying to the salting house starts at 15:00,** and the stall's family helps, because porters are busy until evening. Carts do not go there.
-- **O7, the town keeps up to 100 salted fish** (was 40). Your own limit goes first.
-- **O7, the test game's player now buys 15 salt from each ship** (was 5) and adds a fishing family sooner. Without that it no longer passed.
-- **O1 (A), the steps win:** where a lane's end lay over a flight, the flight shows from its top step and the lane gives way. A low wall stands where one would step off.
-- **O1 (A), gaps up to 1.3 m between the paving of neighbouring houses are paved.** Numbers: `godot/data/meets.json`.
 
 ## 3. Not finished
-- **A mistake with something private (27 Dec):** two helpers' test scripts went to GitHub with picture runs. They hold some map points and lane numbers from your town: no save, no picture, no name. They are in the history of the branch `pictures/run2`, which only our picture runs use. The scripts are stopped now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
-  One sentence of a helper's note about your salting houses also went out, with my hourly save, in the history of the branch `claude/amazing-carson-6ziqxe`. That branch can go too when the run is over. The save now stops itself when it meets such a line.
-- **v1.476 on your PC is as fast as v1.470:** an ordinary picture 65 thousandths of a second in both, freezes 0.6 to 0.9 seconds a minute against 0.7. In the first of its two runs there was one stop of 1.9 seconds while a picture was drawn, and not in the second. Likely the graphics card prepared something new once; not proven. The next test will show whether it comes back.
-- **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
 - **N2, what falls short:** close up the foam is flatter and creamier than in your stills. Not timed on your PC (in the cloud: no slower than the old foam, within 2%).
-- **O4, what is left:** about a second just after loading. An ordinary picture still takes 64 thousandths of a second on your PC (16 pictures a second): that is a different thing from the freezes and was not part of this job. More than half of it is the graphics card.
+- **O4:** measured on your PC: v1.464 stands still about 12.5 seconds in each minute in a late town at 10x. The first try is being timed there against it.
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
-- **O3, what falls short:** his trouser leg crumples for a moment as it goes over the boat's rail.
-- **N41, what falls short:** the sea does not mirror single stars. Close up the Milky Way looks a little brushed.
-- **O2, what falls short:** on narrow fronts there is often only the board. In the shade the violet looks bluish.
-- **O5, what falls short:** in a very new village that sells from its doors, "made" can be 1 or 2 fish out for a day.
-- **N1, what falls short:** where no good spot is found near a house, the fish still counts but nobody is seen fishing.
-- **O8/O9, what falls short:** wood still piles up without end, as before.
-- **O7, what falls short:** salt runs out quickly when there is much to save, so buy more of it. Of several salting houses close together, the nearest gets most of the fish.
-- **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
+Everything on the list from O4 on.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
+- O4: only your PC can prove the 75%. The test script in Rio-reference (`pc-tests/README.md`) times it there by itself while its window is open; without it, please play about 20 minutes at 10x once O4 is out. When you are done with the tests: close that window and delete `C:\Adam\Games\Borgo-tests`.
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)

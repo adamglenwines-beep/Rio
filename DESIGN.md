@@ -496,10 +496,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
   wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
   on the paving in front.
-- **The olive press is a house (O2, 28 Dec 2026; Adam: "actually just make it a new house type for now").** No building of its own:
-  its button stays among the placed buildings and starts choosing a house (40 coin, half back). One press house serves three grower
-  families and its own family works it. A board, a stone mill, a screw press, jars and mats show it from the lane, clear of doors
-  and lane. Numbers: `godot/data/press_yard.json`.
 - **Roof colour (v1.271).** Clay roofs are a little paler and softer than the first tiled roofs (same hue).
 - **Shop fronts (v1.266, plan OS).** Each osteria looks a little different. The game chooses its front from the
   house's wall that faces the paving, the space in front and the house's level, with a little chance: always an
@@ -748,11 +744,8 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - **Variety, not volume:** level 2 needs 2 different kinds over its last 2 sunrises, level 3 and up 3 over their last 3.
 - People, mules and carts walk **at a believable speed per real second**, the same by day and by night (person 4, mule
   4.3, cart 5 effort a second); a trip can run into the next sunrise. Nobody starts a trip after dusk.
-- **The salting house saves leftovers (O7, 28 Dec 2026):** families shop first; from 15:00 the fish nobody wants is really carried to the
-  nearest salting house, and what is there by 22:00 becomes salted fish (one salt for two fish). Close to the markets is best.
 - Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
-  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, oil, wine, pottery, clothing and salted fish
-  never spoil, and their makers rest while the town holds about three days of use (O8, O9, 28 Dec 2026).
+  carried live as crates; unsold fresh food spoils at the end of the sunrise after it was made (lemons keep 2).
 - Stone, wood, cloth and pottery stay on the daily sum. Rent and upkeep amounts, the arrival clock and the 210 s day
   are unchanged. Spreading the end-of-sunrise work: measured, see PROGRESS.md (T8).
 
@@ -807,11 +800,7 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
   makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
   card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
-- **What grows where** (O13, 28 Dec 2026, Adam: "pretty much same as Manor Lords"): each island has its own ground, the same in every game. Green gives a full harvest, yellow half, red cannot be planted.
-  Capraia: lemons and vines in some areas, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, salt. Giannutri: olives everywhere, some vines, salt.
-  So the first town has no oil of its own: it comes by boat (homes of level 4 and 5 ask for it). It shows as a wash over the land while a crop is in the terrace tool, and as a layer of its own (the button Fertility there).
-  The ground never tires. Rules in `godot/scripts/fertility.gd`, drawing in `fertility_view.gd`, numbers in `godot/data/fertility.json`, the islands' maps under "fertile" in `godot/data/islands/`.
-- **Not yet:** building by hand while stone is carried, stairs.
+- **Not yet:** building by hand while stone is carried, stairs, fertility.
 - **Built stone by stone, and begun before the stone is there** (27 Dec 2026, Adam: "as quays are"): a wall is marked out with stakes and a rope and goes up from the end it was begun
   at, the ground filling up behind it. With too little stone the town gives what it can spare and carries the rest there day by day, within the same daily load as quays, piers and
   breakwalls, the first begun first. Until the last stone lies nothing is planted there, nobody works there, and no lane, plot or building may be planned on its ground. A longer piece is
