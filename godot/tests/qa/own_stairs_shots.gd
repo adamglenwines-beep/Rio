@@ -23,6 +23,7 @@ func run(m_) -> void:
 		f.quays_changed()
 		f.refresh(false)
 		f.finish_steps()
+	f.stairs().patience_ms = 1000.0
 	f.set_tool("logistics")
 	f.stairs().pick(true)
 	QA.prep(m, 15.0)

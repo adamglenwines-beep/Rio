@@ -955,6 +955,7 @@ func _story_14() -> void:
 	await _town([SHORE])
 	var P = m.play("play_test")
 	var O = f.stairs().Own
+	f.stairs().patience_ms = 1000.0
 	f.set_tool("logistics")
 	await _frames(3)
 	check(await P._in_press("Logistics_stairs"), "no button Stairs in Logistics")
@@ -999,6 +1000,7 @@ func _story_14() -> void:
 	await _frames(3)
 	check(O.made.is_empty(), "the Delete tool leaves them")
 	check(f.plots.paths.size() == 1, "the Delete tool took the road instead")
+	f.stairs().patience_ms = 1000.0
 	f.set_tool("logistics")
 	await _frames(3)
 	await P._in_press("Logistics_stairs")

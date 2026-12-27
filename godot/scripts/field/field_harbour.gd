@@ -4121,6 +4121,10 @@ func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
 		for q in mine:
 			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
 				return str(HarbourSite.cfg.words.under) % TerraceTool.say("name")
+	for ground in stairs().ground():                           # N5
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
+				return stairs().Own.words("under")
 	return ""
 
 

@@ -157,6 +157,7 @@ func run(m_) -> void:
 				f.quays_changed()
 				f.refresh(false)
 				f.finish_steps()
+	f.stairs().patience_ms = 1000.0
 	f.set_tool("logistics")
 	await frames(3)
 	if not await P._in_press("Logistics_stairs"):
@@ -244,6 +245,7 @@ func one(kind: String, e: Array) -> void:
 		var F0: Dictionary = f.stairs().standing()[0]
 		print("Stairs: pointer %s, on its foot %s, head %s, flight %s way %s long %.2f, y %.2f to %.2f, tool %s ok %s" % [f._hover, f.stairs()._on_y(F0.low), f.stairs()._on_y(F0.y), F0.top, F0.way, F0.long, F0.y, F0.low, f.tool, f._hover_ok])
 	say(f.stairs().Own.made.is_empty(), "%s: the Delete tool takes it away (%s), stone %d of %d" % [kind, str(f.note), stone(), had])
+	f.stairs().patience_ms = 1000.0
 	f.set_tool("logistics")
 	await frames(2)
 	f.ramps().on = false
@@ -351,6 +353,11 @@ func rest(A: Dictionary) -> void:
 	f.refresh(false)
 	f.finish_steps()
 	say(O.made.size() == n and f.stairs().standing().size() == n, "after a new plan all %d stand, seen %d" % [O.made.size(), f.stairs().standing().size()])
+	for F in f.stairs().on_ground():                             # nothing may be built over those from a road or a terrace: no building by hand, no plot
+		var mid: Vector2 = (F.top as Vector2) + (F.way as Vector2) * float(F.long) * 0.5
+		var why: String = f.site_under("store", mid, Vector2.ZERO, [mid + Vector2(-2, -2), mid + Vector2(2, -2), mid + Vector2(2, 2), mid + Vector2(-2, 2)])
+		say(why == O.words("under"), "no building by hand on them: %s" % why)
+		say(f._ramp_ground().any(func(q): return Geometry2D.is_point_in_polygon(mid, PackedVector2Array(q))), "no plot is laid on them")
 	for r in O.made:
 		if r.on == "terrace":
 			var w := Terraces.walls.filter(func(x): return Own_near(x, r.at))

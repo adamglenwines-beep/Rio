@@ -30,6 +30,7 @@ var _drawn := 0
 func _init(field: PlotField) -> void:
 	f = field
 	Own.ready()
+	patience_ms = float(Own.cfg.patience)
 
 
 # ------------------------------------------------------------------ what stands
@@ -334,6 +335,14 @@ static func shapes(F: Dictionary, more := 0.0, long := 0.0) -> Array:
 	return out
 
 
+## The ground his flights from roads and terraces take, with room to step off at the foot: no plot, no lane, no building is laid there. (Those at a piazza or a quay are among its own.)
+func ground(foot := 0.0, more := 0.0) -> Array:
+	var out := []
+	for F in on_ground():
+		out.append_array(shapes(F, more, foot))
+	return out
+
+
 ## The strips where his flights leave a road: no low wall there (as FootWays.gaps).
 func gaps() -> Array:
 	var out := []
@@ -528,6 +537,7 @@ func look() -> Dictionary:
 		return _ghost
 	_ghost_for = key
 	_rec_kept = f.meets()
+	_began = Time.get_ticks_usec()
 	_ghost = _look()
 	_rec_kept = null
 	return _ghost
@@ -556,6 +566,8 @@ func _best(E: Dictionary) -> Dictionary:
 	_about = E.top
 	for turn: int in ([0, 1, -1] if turns else [0]):
 		for by: float in (Own.cfg.slide_turned if turns else Own.cfg.slide):
+			if not first.is_empty() and Time.get_ticks_usec() - _began > int(patience_ms * 1000.0):
+				return first                                       # (a slow computer or a full town: the pointer must not stick; the next move of it looks again)
 			if by != 0.0 and not first.is_empty() and (turn != 0 and first.why != "deep" or turn == 0 and first.why == "building" and absf(by) < 0.9):
 				continue                                           # (something stands there: along the wall only from this very spot, and for a house only a good step to the side)
 			var F := _flight(E, by, turn)
@@ -670,6 +682,8 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 ## "lanes": [[the road, a, b, their box], ...]}.
 var _near := {}
 var _near_for := 0
+var _began := 0
+var patience_ms := 3.0                  # stairs.json `patience`; the checks have more of it
 var _about := Vector2.INF              # the spot the pointer asks about: all tries round it use what was gathered for it
 func _world(p: Vector2) -> Dictionary:
 	var mid := (p / 12.0).round() * 12.0
@@ -689,6 +703,16 @@ func _world(p: Vector2) -> Dictionary:
 	for s in A.surf:
 		if s.k in ["pier", "landing"]:
 			put.call(W.flights, s.poly, "steps" if s.id is Array else "pier")
+	for s in f.services:                                           # N26: the terrace a building stands on, with its steps; and what is still being built
+		if (s.at as Vector2).distance_to(mid) < WORLD + 12.0:
+			if Stands.has(s):
+				put.call(W.solid, PackedVector2Array(Stands.shape(s)), "building")
+				var fl := Stands.flight(s)
+				if not fl.is_empty():
+					put.call(W.flights, Own.strip(fl[0], fl[1], fl[2], fl[3]), "steps")
+			elif s.has("site") and s.kind != "quay" and not Towns.has_piazza(str(s.kind)):
+				for q in PlotField.service_shapes(s, 0.0):
+					put.call(W.solid, PackedVector2Array(q), "building")
 	for b in f.ground_blocks(mid, WORLD):
 		put.call(W.solid, PackedVector2Array(b), "building")
 	for h in Play.fixed.values():
