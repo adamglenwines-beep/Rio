@@ -41,7 +41,7 @@ func _init() -> void:
 	ok(heart(20.0).y > 0.0 and heart(5.0).y > 0.0, "the heart is above the sea all night")
 	# by day nothing is changed; deep at night all of it is out
 	var d := due(12.0, 0.0)
-	ok(d.stars == 0.0 and is_equal_approx(d.cloud_cover, 0.5) and is_equal_approx(d.cloud_thick, 0.88) and d.cloud_lit == Color.WHITE and d.cloud_shade == Color.GRAY, "by day the sky is as it was")
+	ok(d.stars == 0.0 and d.night_blue == 0.0 and is_equal_approx(d.cloud_cover, 0.5) and is_equal_approx(d.cloud_thick, 0.88) and d.cloud_lit == Color.WHITE and d.cloud_shade == Color.GRAY, "by day the sky is as it was")
 	ok(due(1.0, 1.0).stars == 1.0 and due(18.2, 0.4).stars == 0.0 and due(5.8, 0.4).stars == 0.0, "stars deep at night, none early in the evening or late in the morning")
 	# the stars run after the clock softly, and come to rest
 	NightSky.tick(1.0, 0.016)

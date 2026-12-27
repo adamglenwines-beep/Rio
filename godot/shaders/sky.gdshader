@@ -10,7 +10,6 @@ uniform vec3 cloud_lit : source_color = vec3(1.0);
 uniform vec3 cloud_shade : source_color = vec3(0.62, 0.68, 0.80);
 uniform vec3 hill_col : source_color = vec3(0.30, 0.42, 0.34);
 uniform vec3 ground_col : source_color = vec3(0.5, 0.5, 0.56);
-uniform float night = 0.0;
 uniform float cloud_cover = 0.5;
 uniform float cloud_thick = 0.88;
 uniform vec2 cloud_offset = vec2(0.0);
@@ -22,6 +21,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 // heart of the band, z to its pole. star_turn (a quaternion) turns the game's directions into it; it is a global number, because a change of the sky's own
 // numbers makes Godot work out the sky's light on the town anew, and the stars turn a little every frame. sea_now: the clock that stands still in a pause.
 uniform sampler2D milky_way : source_color, repeat_enable, filter_linear_mipmap;
+uniform float night_blue = 0.0;                 // how much of the night's own blue there is: after the last of the evening's colours
 uniform float stars = 0.0;                      // how far the stars are out: 0 by day, 1 deep at night
 uniform float star_light = 1.0;
 uniform float band_light = 1.0;
@@ -57,12 +57,12 @@ vec3 star_layer(vec3 p, vec2 q, uint face, float dot_a, float cells, float share
 	s = axis == 0u ? s.zxy : (axis == 1u ? s.xzy : s.xyz);
 	float side = (face & 1u) == 1u ? -1.0 : 1.0;
 	s = normalize(axis == 0u ? vec3(side, s.yz) : (axis == 1u ? vec3(s.x, side, s.z) : vec3(s.xy, side)));
-	float bright = 0.22 + 0.78 * pow(1.0 - m, 3.0);
+	float bright = 0.16 + 0.84 * pow(1.0 - m, 4.0);
 	float w = dot_a * wide * (0.75 + 0.5 * bright);
 	vec3 away = p - s;
 	float light = exp(-dot(away, away) / (2.0 * w * w)) * bright * gain;
 	light *= 1.0 + twinkle * sin(sea_now * (2.0 + 5.0 * r.w) + r.y * 40.0) * sin(sea_now * (1.1 + 2.3 * r.z) + r.w * 40.0);
-	return light * (r.w < 0.55 ? mix(vec3(0.62, 0.76, 1.0), vec3(1.0), r.w / 0.55) : mix(vec3(1.0), vec3(1.0, 0.66, 0.40), pow((r.w - 0.55) / 0.45, 2.0)));
+	return light * (r.w < 0.55 ? mix(vec3(0.56, 0.74, 1.0), vec3(0.88, 0.94, 1.0), r.w / 0.55) : mix(vec3(0.88, 0.94, 1.0), vec3(1.0, 0.68, 0.44), pow((r.w - 0.55) / 0.45, 2.0)));
 }
 
 void sky() {
@@ -73,8 +73,8 @@ void sky() {
 	col += glow_col * (pow(sd, 5.0) * 0.30 + pow(sd, 48.0) * 0.55);
 	col += light_col * smoothstep(0.99935, 0.99965, sd) * 6.0;
 	// N41: the night's own blue, the Milky Way, the stars. Fainter low down, where the air is thick
-	if (night > 0.01) {
-		col = mix(col, mix(night_low, night_top, pow(clamp(h, 0.0, 1.0), 0.5)), night);
+	if (night_blue > 0.003) {
+		col = mix(col, mix(night_low, night_top, pow(clamp(h, 0.0, 1.0), 0.5)), night_blue);
 	}
 	if (stars > 0.003 && h > 0.0) {
 		vec3 p = d + 2.0 * cross(star_turn.xyz, cross(star_turn.xyz, d) + star_turn.w * d);
@@ -90,9 +90,9 @@ void sky() {
 			uint face = axis * 2u + (f.z < 0.0 ? 1u : 0u);
 			float dot_a = max(length(dFdy(d)), 0.0003);
 			float rich = clamp(dot(band, vec3(0.4)) * 2.2, 0.0, 1.0);          // more of the faint ones where the band is bright, fewer in its dark lanes
-			vec3 st = star_layer(p, q, face, dot_a, 150.0, 0.34 + 0.45 * rich, 0.42, 0.66);
-			st += star_layer(p, q, face, dot_a, 71.0, 0.42 + 0.2 * rich, 0.95, 0.76);
-			st += star_layer(p, q, face, dot_a, 23.0, 0.34, 2.2, 1.0);
+			vec3 st = star_layer(p, q, face, dot_a, 150.0, 0.42 + 0.45 * rich, 0.38, 0.52);
+			st += star_layer(p, q, face, dot_a, 71.0, 0.42 + 0.2 * rich, 0.60, 0.58);
+			st += star_layer(p, q, face, dot_a, 23.0, 0.34, 1.25, 0.78);
 			col += st * star_light * air;
 		}
 	}

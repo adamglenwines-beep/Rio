@@ -2558,7 +2558,7 @@ func _apply_time() -> void:
 		"cloud_shade": Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day),
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
-		"night": night,
+		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
 	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)

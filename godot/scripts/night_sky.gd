@@ -37,7 +37,9 @@ static func _colour(a: Array) -> Color:
 ## What the night changes in the sky's numbers of this hour (main.gd sky_due). night: 0 by day, 1 at night.
 static func hour(due: Dictionary, time_h: float, night: float) -> void:
 	var C: Dictionary = cfg.clouds
-	due["stars"] = smoothstep(float(cfg.stars.come_out[0]), float(cfg.stars.come_out[1]), 6.0 - absf(_from_midnight(time_h)))
+	var dark := 6.0 - absf(_from_midnight(time_h))            # hours since sunset, or until sunrise
+	due["night_blue"] = smoothstep(float(cfg.sky.comes[0]), float(cfg.sky.comes[1]), dark)
+	due["stars"] = smoothstep(float(cfg.stars.come_out[0]), float(cfg.stars.come_out[1]), dark)
 	due["cloud_cover"] = lerpf(0.5, float(C.cover), night)
 	due["cloud_thick"] = lerpf(0.88, float(C.thick), night)
 	due["cloud_lit"] = (due.cloud_lit as Color).lerp(_colour(C.lit), night)
