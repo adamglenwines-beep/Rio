@@ -1179,6 +1179,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.471 · The rope man's new clothes in everything he does
+The fisherman has the solid legs, long trousers, boots and smooth shirt of the rope toss in his other movements too (plan, O3; Adam: "Good. Give the other movements the same clothes"). Picture, before above now: `docs/progress/adam-feedback-2026-12-28/o3-rope-man-clothes.jpg`.
+- **Where:** at the oars, sitting in the boat, throwing and hauling the net, climbing out, pulling the boat up the beach, pushing it down, walking off with the fish, turning the winch.
+- **The movements are the same.** Compared with where he was before, at 100 moments: head within 6 mm, boots within 4 mm, hands within 10 mm, except for a moment as he climbs out (3.5 cm). There the old head and arm were squashed for a moment; that is gone too.
+- **How:** he is bent by bones now, as for the toss (`rope_man.gd`, `bones_rower.gdshader`, `bones_haul.gdshader`; made by `tools/kit/people/legs/more.py`, see `tools/kit/props/gozzo_new/README.md`). The old man is out of the three files: 68 MB became 33, and he takes about 32 MB less picture memory.
+- **Speed:** a test scene with 24 of him and nothing else took 3 to 4 % longer for a picture (cloud machine; not timed on Adam's card). He has more triangles close by.
+- **Not perfect:** as he swings a leg over the rail his trouser leg is crumpled for a moment. A fold of cloth can shift by up to 2 cm (4 cm at one spot) when he goes from the net to the oars. The child and the crews of the big boats keep the clothes they had.
+- New rule test `rope_man_test` (limits in `data/toss.json`, `bones.others`). The scripted game's words are unchanged.
+
 ## v1.470 · The game stands still far less
 The game stands still far less while a grown town plays by itself (plan, O4). Nothing looks or counts differently.
 - **Measured first** (`tests/qa/frozen_minutes.gd`, new): it plays a saved town at 10x in real frames and adds up every picture that took over a quarter of a second. Old and new took turns on the same save. In one of Adam's own late towns, on the cloud machine: from 14.7 and 14.5 seconds of standing still in each minute played to 0.9 and 1.7, so about nine tenths of it is gone. On the test save `late`, which hardly stood still before, from 0.7 and 0.5 to 0.4 and 0.4. **On Adam's own PC**, the picture drawn, old and new taking turns: from 12.5 and 12.1 seconds of standing still in each minute to 0.54 and 0.55. About 96% is gone; the longest stop left is under 0.4 seconds. The town is the same at the end in all four runs. An ordinary picture there takes 64 ms instead of 62, as the work is now spread over them.
