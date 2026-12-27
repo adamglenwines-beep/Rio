@@ -886,15 +886,13 @@
    "say": "S1: no more than 20 grain kept"
   },
   {
-   "do": "place",
-   "kind": "olive_press",
-   "at": [
+   "do": "press",
+   "near": [
     66,
     -40
    ],
-   "step": 2.0,
-   "rings": 24,
-   "say": "S2: an olive press"
+   "keep_plain": 4,
+   "say": "S2: an olive press (O2: a plain home becomes one)"
   },
   {
    "do": "terrace",

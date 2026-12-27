@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, dress_mi, life_mi, life_props, empty_mi, services_node, springs_mi, reach_mi, boats_node, sites_node]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, dress_mi, life_mi, life_props, empty_mi, services_node, stonework_mi, springs_mi, reach_mi, boats_node, sites_node]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -76,7 +76,7 @@ func _ready() -> void:
 	add_child(track_view)
 	Play.ready()
 	for s in saved_services:
-		if s.land == land:
+		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
 			var back := {"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])}
 			for k in s:                                       # v1.141: every saved detail (piazza height and size, footings, outposts...)
 				if k != "land":
@@ -2268,6 +2268,9 @@ func springs() -> Array:
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
 	if not dry:
 		FreezeLog.cause("a building placed")
+	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
+		PressYard.ready()
+		return str(PressYard.cfg.words.no_house)
 	var clicked := at
 	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
 	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
@@ -2558,6 +2561,10 @@ func second_town(at: Vector2) -> Dictionary:
 ## whether it can go there (a dry run of place_service; nothing changes). Worked out again only
 ## when the mouse has moved a little or the building was turned.
 func _update_ghost() -> void:
+	if PressYard.as_use(place_kind) != "":                  # O2: a house is chosen, nothing is put on the ground
+		_ghost = {}
+		press_hover(house_under(_mouse_at))
+		return
 	if Towns.is_piazzetta(place_kind) or place_kind in ["pier", "breakwall", "quay"]:   # B1, H1, L4, Q1: drawn, not placed: it has no ghost
 		_ghost = {}
 		return
@@ -3648,8 +3655,10 @@ func _paint(shift: bool) -> void:
 func paint_use() -> void:
 	if not _hover_ok:
 		return
+	var were := presses().now()                              # O2
 	var r := Uses.brush(plots.houses, _hover, float(Play.cfg.approve.radius), brush_use)
 	_brush_set += int(r.set)
+	presses().back(were)
 	if int(r.skipped) > 0:
 		_brush_why = str(r.why)
 		for h in plots.houses:                                 # count each skipped house once a stroke
@@ -3827,7 +3836,9 @@ func _drop_cottages(s: Dictionary) -> void:
 
 # ---------------------------------------------------------------- mouse and keys
 
+var _mouse_at := Vector2.ZERO              # where on the screen the pointer was last looked under
 func _ground_under(pos: Vector2) -> bool:
+	_mouse_at = pos
 	_ray = [cam.project_ray_origin(pos), cam.project_ray_normal(pos)]   # R1: (steps stand over the ground)
 	var g = cam.call("ground_under", pos)          # the camera knows the shape of the ground
 	if g == null:
@@ -3994,6 +4005,9 @@ func _click() -> void:
 		return
 	if tool == "place" and place_kind == "quay":               # Q1: drawn corner by corner along the water
 		quays().click()
+		return
+	if tool == "place" and PressYard.as_use(place_kind) != "":   # O2
+		press_click(house_under(_click_pos))
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
@@ -4244,6 +4258,36 @@ func house_under(pos: Vector2):
 					return plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
 			t += 0.4
 	return null
+
+
+## O2: the olive press: a house is chosen for it with the place tool (scripts/press_yard.gd).
+var _presses: PressYard = null
+func presses() -> PressYard:
+	if _presses == null:
+		_presses = PressYard.new(self)
+	return _presses
+
+
+func press_hover(h) -> void:
+	if h == null:
+		press_house = null
+		note = ""
+	else:
+		var why := presses().why_not(h)
+		press_house = [h, why]
+		note = why if why != "" else str(PressYard.cfg.words.price) % Coin.price(place_kind)
+	if game_ui:
+		game_ui.update.call_deferred()
+
+
+func press_click(h) -> void:
+	var why := presses().make(h)
+	press_house = null
+	note = why if why != "" else str(PressYard.cfg.words.done) % int(Trades.cfg.trades.olive_grower.press.each)
+	if game_ui:
+		game_ui.toast(note)
+	_draw_preview()
+	_status()
 
 
 ## KA3: the road tool: where a road joins what stands, and its preview (scripts/road_tool.gd).
@@ -4536,6 +4580,7 @@ func set_tool(t: String) -> void:
 		_zd_cursor(false)
 	drop_half_done()                                          # E1
 	tool = t
+	press_house = null                                        # O2
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
