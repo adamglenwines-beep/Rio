@@ -201,6 +201,7 @@ func _one_boat() -> void:
 	day_on(12.0, 9.0)
 	ok(LiveFish.held(LiveFish.towns[1], "quay:500,40") + LiveFish.towns[1].loads.reduce(func(n, l): return n + int(l.n), 0) + int(Towns.book(1).stock.get("stone", 0)) == first, "the other town has them on its quay, on the road, or in its store house")
 	ok(int(Towns.book(0).stock.stone) == 100 - first - LiveFish.held(A, key), "what is on the quay is no longer in the stock")
+	ok(int(StockLive.outside(A).get("stone", 0)) == LiveFish.held(A, key) + StockLive._coming(A, key, "stone"), "but the town's limits count it")
 	day_on(31.0, 12.0)
 	ok(int(Towns.book(1).stock.get("stone", 0)) == first and int((Towns.book(1).get("stone_from", {}) as Dictionary).get("grey", 0)) == first, "by the evening all of it is in the store house, and it is still that quarry's (%s)" % str(Towns.book(1).get("stone_from")))
 	ok(LiveFish.held(A, key) == full, "the next load lies on the quay the evening before: %d" % LiveFish.held(A, key))

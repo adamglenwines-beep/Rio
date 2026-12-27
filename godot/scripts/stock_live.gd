@@ -73,12 +73,12 @@ static func outside(T: Dictionary) -> Dictionary:
 	var n := {}
 	var all := goods()
 	for k in T.get("places", {}):
-		if str(k).begins_with("land:") or BoatsLive.is_landed(str(k)):   # (step 7: and what boats have landed)
+		if str(k).begins_with("land:") or str(k).begins_with("quay:"):   # (step 7: and all that lies on the quay, landed or for a boat)
 			for b in T.places[k]:
 				if all.has(LiveFish.food_of(b)):
 					n[LiveFish.food_of(b)] = int(n.get(LiveFish.food_of(b), 0)) + int(b[0])
 	for ld in T.get("loads", []):
-		if is_store(str(ld.to)) and not is_store(str(ld.from)):
+		if is_store(str(ld.to)) and not is_store(str(ld.from)) or str(ld.to).begins_with("quay:"):
 			for b in ld.items:
 				if all.has(LiveFish.food_of(b)):
 					n[LiveFish.food_of(b)] = int(n.get(LiveFish.food_of(b), 0)) + int(b[0])
