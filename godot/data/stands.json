@@ -29,6 +29,8 @@
  "about_steps": "rise and tread of one step, how wide the flight is, and how many at most (more: the way in is from the side). head = metres of paving that stay free between the door and steps that come down to it from the lane.",
  "level": 0.22,
  "about_level": "A way in counts as level where hill and paving differ by no more than this.",
+ "tilt": 0.3,
+ "about_tilt": "And so much more may the ground be off at the two ends of that opening, on a steep hill.",
  "gate": 1.3,
  "about_gate": "How wide the opening for a level way in is.",
  "behind": 0.3,
