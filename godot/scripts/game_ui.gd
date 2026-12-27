@@ -312,9 +312,94 @@ func _top_bar() -> void:
 			if field.picture_changed.is_valid():
 				field.picture_changed.call())
 		picture_btn.name = "PictureButton"
+	_music_row(mb)
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
 	mb.add_child(help)
+
+
+## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
+func _music_row(mb: Control) -> void:
+	var music := Music.new()
+	add_child(music)
+	var row := HBoxContainer.new()
+	row.name = "MusicRow"
+	mb.add_child(row)
+	var note := Control.new()
+	note.custom_minimum_size = Vector2(24, 24)
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	note.tooltip_text = "Music"
+	note.draw.connect(func() -> void:                      # two joined notes, drawn: not every font has the sign
+		var c := col("heading")
+		note.draw_circle(Vector2(6, 19), 4.0, c)
+		note.draw_circle(Vector2(18, 17), 4.0, c)
+		note.draw_line(Vector2(9, 19), Vector2(9, 5), c, 2.0)
+		note.draw_line(Vector2(21, 17), Vector2(21, 3), c, 2.0)
+		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0))
+	row.add_child(note)
+	var vol := HSlider.new()
+	vol.name = "MusicVolume"
+	vol.max_value = 1.0
+	vol.step = 0.05
+	vol.value = music.volume
+	vol.custom_minimum_size.x = 260
+	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.tooltip_text = "Music volume"
+	vol.value_changed.connect(music.set_volume)
+	row.add_child(vol)
+	var sw := CheckButton.new()
+	sw.name = "MusicOn"
+	sw.button_pressed = music.on
+	sw.focus_mode = Control.FOCUS_NONE
+	sw.tooltip_text = "Music on or off"
+	sw.toggled.connect(music.set_on)
+	row.add_child(sw)
+	var panel := _credits_panel()
+	_button(row, "©", "Credits: whose music, pictures and code.", func():
+		panel.visible = not panel.visible
+		if panel.visible:
+			panel.move_to_front()                              # over the goal card
+			panel.offset_right = menu.offset_right - menu.size.x - 8).name = "CreditsButton"
+	menu.visibility_changed.connect(func() -> void:
+		if not menu.visible:
+			panel.visible = false)
+
+
+## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
+func _credits_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "Credits"
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_top = under_clock() + 6
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.add_theme_stylebox_override("panel", panel_style(true))
+	panel.visible = false
+	add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(430, 460)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/credits.json")).entries
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.kind) == "music" and str(b.kind) != "music")
+	for e in all:
+		if not bool(e.in_game):
+			continue
+		var lines := PackedStringArray([str(e.what), str(e.who)])
+		for k in ["work", "licence", "notice", "url", "note"]:
+			if e.has(k):
+				lines.append(str(e[k]))
+		var l := style_label(Label.new(), "quiet")
+		l.text = "\n".join(lines)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(l)
+	return panel
 
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
