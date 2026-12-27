@@ -1,5 +1,5 @@
-AT='/home/user/wt/sky'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-sky'
-LIMIT=1500
+AT='/home/user/wt/foam'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-foam'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/sky/p1-old.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'beside/godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/sky/night_sky.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/sky/p1-old' '--at=port,100,-70,-115,-8,45@3.58/12/18.2/18.9/19.6/5.3' '--at=wide,80,-68,-130,-8,90@3.58' '--at=north,80,-68,20,-8,60@3.58' '--at=west,80,-68,95,-8,60@23' '--at=two,536,130,-140,-8,50@3.58' '--at=high,80,-68,-130,-25,150@3.58')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/foam/out/t2s/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--fixed-fps' '12' '--' '--play' '--qasave=late' '--qa=res://tests/qa/sea_repairs.gd' '--hard' '--out=/tmp/claude-0/s/694582732614/scratchpad/foam/out/t2s' '--only=beach60,beach100,porto60,cliff60,gian60,gorg60' '--takes=oldfronts:|new:' '--clock=33' '--view=beach60,60,72,150,-50,60' '--view=beach25,56,74,165,-50,24' '--view=gorg60,36,-517,150,-50,60' '--view=gian60,554,121,90,-45,60' '--view=rocks20,46,78,165,-50,20' '--view=porto60,92,-74,150,-45,60' '--view=beach100,60,76,140,-48,100' '--view=cliff60,128,40,90,-45,60')
