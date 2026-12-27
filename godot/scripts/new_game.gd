@@ -42,7 +42,6 @@ static func forget() -> void:
 	Plots.saved = []                                          # the lanes
 	Levelling.stands = []                                     # N26
 	StandView.kept = {}
-	field.dry_stand = {}
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
 	SaveGame.spots = {}
@@ -83,6 +82,7 @@ const FIELD := [
 
 ## 3. What stands in the scene, or is kept elsewhere, and was made for the old town.
 static func strip(f: PlotField) -> void:
+	f.dry_stand = {}                                          # N26
 	for boats in [f._voyage_boats, f._route_boats, f._outpost_boats, f._trade_ships]:
 		for id in boats:
 			if is_instance_valid(boats[id]):
