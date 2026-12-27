@@ -1179,6 +1179,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.469 · Boats come ashore like boats
+Boats come ashore like boats (Adam's list of 27 December 2026, N35: "It looks like it runs along on tracks, or is driven like a car"). Picture: `docs/progress/adam-feedback-2026-12-28/n35-ashore.jpg`.
+- **They lose their way.** A rowed boat used to keep its speed until 3 m from its place. Now it slows down over the last 15 m, a boat under sail over the last 30 or so. It is there at the same second as before, so no fish and no goods land sooner or later.
+  A route boat goes a few per cent faster on the open sea to make up for it; a fishing boat sets out for home up to 8 seconds sooner and fishes that much less.
+- **A wide bend, begun early** (`comes_in.gd`, `data/comes_in.json`). The last piece of the way is laid anew, clear of piers, shallow water and the boats at their places. Where there is room, a quarter turn that took about 3 seconds now takes 6 to 12. The stern slides outwards, the boat goes straight in,
+  touches softly and rocks for a few seconds (not at 10x).
+- **The oars:** in the bend the inner oar holds water while the other pulls, then one last pull, and the oars are laid in.
+- **Fewer boats go through their neighbour.** The course into and out of berths 3 m apart led round the next boat and so right across it; that is mended. In the late save boats now touch 6 times a day (it was 9), 38 seconds in all (48).
+- **No jump from the mooring:** a boat sent exploring or off to found a town leaves from the place where it lies, and an exploring boat comes home to it. One that lies on a beach still appears where it floats free, 9 m off.
+- The trading ship and an outpost's boat swing round while they are under way, not in the moment they are there.
+- **Checks:** `comes_in_test`, `tests/qa/ashore.gd` with `tools/run/ashore_plot.py` (writes down and draws how every boat comes in), `tests/qa/ashore_film.gd` (films).
+- **Dearer:** moving all boats takes about a tenth longer (late save, cloud machine: 1.66 to 1.74, 1.79 to 2.07 and 1.70 to 1.99 ms a frame).
+- **Not perfect:** where no bend fits between the other boats, a boat still turns in 2 to 3 seconds (an outpost's boat coming home, too), and the trading ship can brush a boat that lies beside its way. A fishing boat whose ground is only some 12 m from its berth has no room for a wide bend: it still turns in about 3 seconds, spins round where it fished, and two such neighbours still go into each other. Fishing boats meet each other a little more often than before (8 times in two days, it was 4), route boats much less.
+  Two boats that land on the same beach can brush each other. The scripted game's words are the same as before.
+
 ## v1.468 · The boat ramp is built stone by stone
 A boat ramp goes up stone by stone, as a quay does, and takes one game day from the moment it is paid for (plan, N11; Adam, 27 December 2026): `docs/progress/adam-feedback-2026-12-28/ramp-works.jpg`.
 - **What you see:** stakes with a rope mark the place, a heap of stone lies on the shore, and over it stands how far it is ("slipway 45%"). First the side walls go out from the shore with earth and rubble between them, then the stones
