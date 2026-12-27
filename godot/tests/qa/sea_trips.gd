@@ -21,7 +21,7 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in ["N34", "NIGHT", "N37"]:
+	for part in ["N34", "NIGHT", "N37", "GONE"]:
 		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
@@ -170,6 +170,78 @@ func _NIGHT() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://saves/qa_sea.save"))
 
 
+## The well of a town being built is taken away while boats of its routes are on their way there: the routes are gone at once, all they had aboard is
+## back in the town, and the boats turn round where they are and sail home.
+func _GONE() -> void:
+	Chart.see("gorgona")
+	var b := Towns.book(0)
+	b.stock["stone"] = 200
+	b.purse = 900
+	while Routes.from_town(0).size() > 2:
+		Routes.remove(int(Routes.from_town(0)[-1].id), Towns.books)
+	for i in 5:
+		Boatyard.add(f.boat_book(0), "gozzo")
+	await _load(4, 10)
+	var at := Vector2(18.0, -529.0)
+	await _build_on("fountain", at)
+	var tids: Array = f.town_sites().keys()
+	check(tids.size() == 1, "a town is being built")
+	if tids.is_empty():
+		return
+	var tid: int = tids[0]
+	var n0 := Routes.list.size()
+	for g in ["stone", "coin"]:
+		var got: Dictionary = Routes.add(0, tid, g, "gozzo", f.docks_by_town(), {"site": true})
+		check(str(got.why) == "", "a route for %s (%s)" % [g, got.why])
+	f.set_speed("slow")
+	var r: Dictionary = Routes.list[-2]
+	for i in 3000:
+		await _secs(1.0)
+		var node: Node3D = f._route_boats.get(int(r.id))
+		if bool(r.get("sails", false)) and node != null and node.has_meta(&"way_now") and node.get_meta(&"way_now")[2] == "out" and float(node.get_meta(&"way_now")[1]) >= 0.5:
+			break
+	var stone := int(b.stock.stone) + int(r.get("aboard", 0))
+	var ids: Array = Routes.list.slice(n0).map(func(x): return int(x.id))
+	var seen := {}
+	for id in ids:
+		seen[id] = f._route_boats[id].position
+	print("  on the way there: %s" % [Routes.list.slice(n0).map(func(x): return "%d %s aboard" % [int(x.get("aboard", 0)), x.good])])
+	var there: Dictionary = f.town_sites()[tid]
+	stone += int(there.site.stone)
+	await pt._in_look(at, 60.0)
+	await pt._in_click(pt._in_at(at))
+	await _frames(4)
+	for c in f.picker_box.find_children("*", "Button", true, false):
+		if (c as Button).text.contains("Take it away"):
+			await pt._in_click(c.get_global_rect().get_center())
+			break
+	await _frames(4)
+	check(f.town_sites().is_empty(), "the well is taken away (%s)" % f.note)
+	check(Routes.list.size() == n0, "its routes are gone at once")
+	check(int(b.stock.stone) == stone, "all the stone is back in the town (%d of %d)" % [int(b.stock.stone), stone])
+	var homing := Chart.trips.filter(func(t): return t.has("home"))
+	check(homing.size() == 2, "both boats sail home")
+	for t in homing:
+		var node2: Node3D = f._voyage_boats.get("x%d" % int(t.id))
+		check(node2 != null and node2.position.distance_to(seen[int(t.home)]) < 6.0, "from where they are")
+	await _dock_card(0)
+	await pt._in_press("DockTab_boats", f.picker_box)
+	await _panel("gone-boats")
+	await pt._in_key(KEY_ESCAPE)
+	var was := {}
+	var far := 0.0
+	var secs := 0.0
+	while Chart.trips.any(func(t): return t.has("home")) and secs < 1500.0:
+		await _secs(0.5)
+		secs += 0.5
+		for k in f._voyage_boats:
+			var p: Vector3 = f._voyage_boats[k].position
+			if was.has(k):
+				far = maxf(far, p.distance_to(was[k]))
+			was[k] = p
+	check(secs < 1500.0 and far < 3.0, "they are home after %.0f s, and none jumps (%.1f m in half a second)" % [secs, far])
+
+
 ## A town is begun on Gorgona by a boat with too little stone; a second boat goes to it from the dock's New town page, and a route brings the rest: it
 ## is on the list of places from the first day, lands on the beach, and the town is founded when it has everything.
 func _N37() -> void:
@@ -254,8 +326,12 @@ func _N37() -> void:
 	check(beached, "a gozzo is run up the beach there")
 	check(not f.town_sites().has(tid) and bool(Towns.book(tid).founded), "with what the routes bring the town is founded (%s)" % str(f.note))
 	await _panel("n37-founded")
-	await _secs(float(Coin.cfg.rent.every_seconds) * 2.0)
-	check(Routes.list.size() == n0 + 2 and int(Towns.book(tid).stock.get("stone", 0)) > 0, "the routes go on: %d stone in its stock" % int(Towns.book(tid).stock.get("stone", 0)))
+	var stones := [int(Towns.book(tid).stock.get("stone", 0))]
+	for i in 3:
+		await _secs(float(Coin.cfg.rent.every_seconds))
+		stones.append(int(Towns.book(tid).stock.get("stone", 0)))
+	print("  the new town's stone, day by day, with %d families: %s; %s" % [Play.families(tid), stones, f.route_lines(Routes.list[n0], f.town_names()).replace("\n", " / ")])
+	check(Routes.list.size() == n0 + 2 and stones[1] > stones[0] and stones[2] > stones[1] and stones[3] > stones[2], "the routes go on: its stone grows every day (%s)" % [stones])
 
 
 ## A gozzo loaded for a new town, on the dock's New town page.

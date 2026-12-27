@@ -792,6 +792,10 @@ func bar_facts(tid: int) -> Dictionary:
 	if not boat_load.is_empty() and int(boat_load.from) == tid:
 		(doing.get_or_add(str(boat_load.boat), []) as Array).append("1 loaded for a new town")
 	var away := Chart.boats_away(tid)
+	for t in Chart.trips:                                      # N37: a boat on its way home from a route that is over
+		if int(t.from) == tid and t.has("home"):
+			away[str(t.boat)] = int(away[str(t.boat)]) - 1
+			(doing.get_or_add(str(t.boat), []) as Array).append("1 on its way home")
 	for k in away:
 		if int(away[k]) > 0:
 			(doing.get_or_add(str(k), []) as Array).append("%d away exploring" % int(away[k]))
@@ -887,7 +891,8 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 	if int(r.waiting) > 0:
 		t += "; %d waiting" % int(r.waiting)
 	if int(r.get("short", 0)) > 0:                             # C3
-		t += "; %d stayed on the quay (no carrier)" % int(r.short)
+		var beach: bool = not Routes.is_land(r) and Haul.on and int(r.last) >= int(Haul.cfg.beach_most) and not docks_by_town().has(int(r.to))   # N37
+		t += "; %d stayed on the quay (%s)" % [int(r.short), "only %d a day can land on a beach" % int(Haul.cfg.beach_most) if beach else "no carrier"]
 	if Routes.no_dock_end(int(r.from), int(r.to), str(r.boat), docks_by_town()) >= 0:   # A3
 		t += "\nSTOPPED: %s" % Routes.no_dock_words(Routes.no_dock_end(int(r.from), int(r.to), str(r.boat), docks_by_town()), names)
 	elif bool(r.get("no_depth", false)):                       # H2
@@ -1627,7 +1632,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		for t in Chart.trips:                                      # X3: boats away exploring, and more to send
 			if int(t.from) == etid:
 				var el := GameUI.style_label(Label.new(), "quiet")
-				el.text = "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("there " + SeaSpeed.there(Coin.clock, float(t.secs) - float(t.gone))) if float(t.gone) < float(t.secs) else ("home " + SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone)))]
+				el.text = "A %s is on its way home: %s." % [str(t.boat), SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone))] if t.has("home") else "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("there " + SeaSpeed.there(Coin.clock, float(t.secs) - float(t.gone))) if float(t.gone) < float(t.secs) else ("home " + SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone)))]
 				picker_box.add_child(el)
 		for isle in uncharted():
 			var ename := str(Island.isles[Island.index_of(isle)].cfg.get("name", isle))
@@ -1939,7 +1944,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		var rrow := HBoxContainer.new()
 		parent.add_child(rrow)
 		GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
-			Routes.remove(int(r.id), Towns.books)                  # (N34: what its boat has aboard comes back)
+			end_route(r)                                          # (N34: what its boat has aboard comes back)
 			track_view.look_now()                                  # K3: its line goes at once
 			_fill_service_popup(s))).name = "Route_%d" % int(r.id)
 		for by in [-1, 1]:

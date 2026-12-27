@@ -5,6 +5,7 @@ extends RefCounted
 ##   An exploring trip: {"id", "from": town id, "isle": island name, "boat": kind, "secs": how long the way
 ##   out takes, and the way home again (N34, sea_speed.gd), "gone": how long it has been away; both in seconds of the game's clock,
 ##   "a": Vector2 dock, "b": Vector2 off the island, "path": the course (optional)}
+## N37: a route's boat whose route is given up while it is at sea sails home as such a trip, too: isle "", "home": the route's number.
 
 static var cfg := {}
 static var seen := {}                 # island name -> true
@@ -64,6 +65,15 @@ static func boats_away(tid: int) -> Dictionary:
 	return out
 
 
+## N37: a boat of this town is at `path`'s end and sails home along it, the way it came; it is the town's again when it is there. turns = it has to
+## swing round first. Returns the trip.
+static func call_home(from: int, boat: String, path: PackedVector2Array, turns: bool, whose: int) -> Dictionary:
+	var t := send(from, "", boat, SeaSpeed.seconds(boat, SeaLanes.length(path)), path[0], path[-1], path)
+	t["home"] = whose
+	t.gone = float(t.secs) + (0.0 if turns else float(SeaSpeed.cfg.explore.turn))
+	return t
+
+
 ## Why a town cannot send this boat to chart this island, or "". `has` = boats of that kind
 ## the town owns (-1 = boats are free), `purse` = its coin, `dock` = it has a dock.
 static func cannot(isle: String, boat: String, has: int, purse: int, dock: bool) -> String:
@@ -103,7 +113,7 @@ static func go(seconds: float) -> bool:
 	var news := false
 	for t in trips:
 		t.gone = float(t.gone) + seconds
-		news = news or float(t.gone) >= whole(t) or (float(t.gone) >= float(t.secs) and not seen.has(str(t.isle)))
+		news = news or float(t.gone) >= whole(t) or (float(t.gone) >= float(t.secs) and str(t.isle) != "" and not seen.has(str(t.isle)))
 	return news
 
 
@@ -111,7 +121,7 @@ static func go(seconds: float) -> bool:
 static func news() -> Dictionary:
 	var charted := []
 	for t in trips:
-		if float(t.gone) >= float(t.secs) and see(str(t.isle)):
+		if float(t.gone) >= float(t.secs) and str(t.isle) != "" and see(str(t.isle)):
 			charted.append(str(t.isle))
 	var home := trips.filter(func(t): return float(t.gone) >= whole(t))
 	trips = trips.filter(func(t): return float(t.gone) < whole(t))

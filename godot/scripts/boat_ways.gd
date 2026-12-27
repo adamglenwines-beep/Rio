@@ -138,7 +138,7 @@ func _trips_today() -> Array:
 		var from := (GameClock.at() - float(t.gone)) / day
 		var secs := float(t.secs) / day
 		var home := ["back", from + Chart.whole(t) / day - secs, from + Chart.whole(t) / day]
-		out.append(["x%d" % int(t.id), t, from, [["out", from, from + secs], home]])
+		out.append(["x%d" % int(t.id), t, from, [home] if t.has("home") else [["out", from, from + secs], home]])   # (home: it was called home on its way)
 	return out
 
 
@@ -161,6 +161,8 @@ func _trip(e: Array, tomorrow := false) -> Dictionary:
 	var z := Mooring.size_of(str(v.boat))
 	var key: String = "voyage:" + e[0]
 	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false}
+	if v.has("home") and not _keeps(key, "back", p):
+		_keep(key, "back", p, 0.0)                              # (its course is the very way it came)
 	for leg in e[3]:
 		var from: float = leg[1] - (1.0 if tomorrow else 0.0)
 		var to: float = leg[2] - (1.0 if tomorrow else 0.0)

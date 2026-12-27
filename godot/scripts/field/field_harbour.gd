@@ -661,7 +661,7 @@ func _sail_voyages() -> void:
 		var model := str(Voyages.cfg.boats[v.boat].get("model", v.boat))
 		live[id] = true
 		if not _voyage_boats.has(id) or not is_instance_valid(_voyage_boats[id]):
-			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing", _sail_colours(model, "explorer" if e[2] else "voyage", int(v.id)))
+			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing", _sail_colours(model, "route" if v.has("home") else ("explorer" if e[2] else "voyage"), int(v.get("home", v.id))))
 			if boat == null:
 				continue
 			boat.name = "Voyage_" + id
@@ -2651,7 +2651,7 @@ func routes_day() -> String:
 	var built := town_sites()                                  # N37: towns still being built can be sent goods
 	for r in Routes.list.duplicate():
 		if not Towns.ids().has(int(r.to)) and not built.has(int(r.to)):   # (its site was taken away)
-			Routes.remove(int(r.id), Towns.books)
+			end_route(r)
 	var books := {}
 	for tid in built:
 		books[tid] = Towns.book(tid)
@@ -2679,12 +2679,16 @@ func routes_day() -> String:
 		tallies[tid] = carry_tally(tid)
 		if tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
 			tallies[tid]["calm"] = Calm.speed(town_calm(int(tid)))   # W1
+	var nobody := {}                                           # N37: a town just founded, before the first family is there
+	for tid in Towns.ids():
+		if Play.families(int(tid)) == 0:
+			nobody[int(tid)] = true
 	var ways := {}                                             # carts plan D3: today's way for each land route
 	if Haul.roads_on:
 		for r in Routes.list:
 			if Routes.is_land(r) and books.has(int(r.from)) and books.has(int(r.to)):
 				ways[int(r.id)] = land_way_between(int(r.from), int(r.to), str(r.get("from_store", "")), str(r.get("to_store", "")))
-	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "ways": ways, "by_sea": true, "sites": built.keys()})
+	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "ways": ways, "by_sea": true, "sites": built.keys(), "nobody": nobody})
 	for r in Routes.list:                                      # (what goes by land is there at once)
 		if Routes.is_land(r) and built.has(int(r.to)) and int(r.get("aboard", 0)) > 0:
 			_route_ashore(r)
@@ -2696,6 +2700,35 @@ func routes_day() -> String:
 	for t in trips:
 		parts.append("%d %s from %s to %s" % [int(t.units), str(Routes.cfg.goods[t.good].name), str(names.get(int(t.from), "a town")), str(names.get(int(t.to), "a town"))])
 	return "On the boats today: " + ", ".join(parts) + "."
+
+
+## N37: a route is given up: what its boat has aboard is the sending town's again at once, and the route is gone. The boat itself, if it is at sea or at
+## the other end, turns round where it is and sails home; until then it is not free for anything else (Chart.call_home).
+func end_route(r: Dictionary) -> void:
+	var node = _route_boats.get(int(r.id))
+	Routes.remove(int(r.id), Towns.books)
+	if node == null or not is_instance_valid(node) or not node.has_meta(&"way_now") or land != "island":
+		return
+	var W: Array = node.get_meta(&"way_now")                    # [its course, how far along it is, what it does]
+	var way := _first_of(W[0], float(W[1]))
+	if str(W[2]) == "moored" or way.size() < 2 or SeaLanes.length(way) < 3.0:
+		return
+	var t := Chart.call_home(int(r.from), str(r.boat), way, str(W[2]) == "out", int(r.id))
+	if str(W[2]) != "fishing":                                 # (the same boat, under sail; one that lies tied up is made anew)
+		_route_boats.erase(int(r.id))
+		_voyage_boats["x%d" % int(t.id)] = node
+
+
+## The first part of a course, up to this share of it.
+static func _first_of(c: PackedVector2Array, share: float) -> PackedVector2Array:
+	var cum := SeaTraffic.lengths(c)
+	var s := clampf(share, 0.0, 1.0) * cum[-1]
+	var out := PackedVector2Array()
+	for i in c.size():
+		if cum[i] < s - 0.05:
+			out.append(c[i])
+	out.append(SeaTraffic.spot(c, cum, s))
+	return out
 
 
 ## N34: when each route's boat sails today, by how far it has to go and how fast it is (SeaSpeed.route_day): r.go. Worked out once a day, as the rules
@@ -2863,6 +2896,7 @@ func _sail_route_boats() -> void:
 			head = (b - way[2]).normalized() if off > 0.0 else head
 		elif st == "back":
 			along = 1.0 - FishTrips.gone((phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from)), float(S.gather))
+		var way_now := [course, along if along >= 0.0 else (1.0 if st == "fishing" else 0.0), st]
 		if along >= 0.0 and steered:
 			var cw := SeaLanes.along(course, along)
 			at = cw.at
@@ -2916,6 +2950,7 @@ func _sail_route_boats() -> void:
 			if float_boat.is_valid():
 				float_boat.call(boat)
 		var node: Node3D = _route_boats[int(r.id)]
+		node.set_meta(&"way_now", way_now)                       # N37: (end_route)
 		var rload := {}                                          # K4: loaded on the way out, empty coming home
 		if st == "out" or (st == "moored" and phase < float(S.out_from)):
 			rload[str(r.good)] = maxi(int(r.last), int(r.waiting))

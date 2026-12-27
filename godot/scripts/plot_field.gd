@@ -2709,6 +2709,10 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			Records.note(int(sb.id), "coin", "back", int(sback.coin))
 		note = "Gave the %s up: %s came back." % [str(Households.cfg.services[gone.kind].name), Piers.price(sback) if Piers.price(sback) != "free" else "nothing"]
 	elif gone.has("site"):                                  # what was carried there goes back to the town that sent it
+		if Towns.is_well(str(gone.kind)):                      # N37: and so do the loads on their way there: its routes are over
+			for r in Routes.list.duplicate():
+				if int(r.to) == gt:
+					end_route(r)
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
 		Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was

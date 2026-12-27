@@ -298,7 +298,7 @@ static func upkeep(tid: int) -> int:
 ## (X1) the level of its dockhouse, 0 for a bare dock}}:
 ## a load is carried to and from the boat by the towns' carriers (haul.gd); a land route moves
 ## what the sending town's carriers can take over its distance.
-## N37: opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
+## N37: opts.nobody = {town id: true}: towns where no family lives yet. opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
 ## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
 	ready()
@@ -390,6 +390,8 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var hold := 9999 if is_land(r) else RealCarry.hold_for(int(B.hold), str(g))   # RC2: stone takes 2 spaces
 		var ta: Dictionary = opts.get("carry", {}).get(int(r.from), {})
 		var tb: Dictionary = opts.get("carry", {}).get(int(r.to), {})
+		if (opts.get("nobody", {}) as Dictionary).has(int(r.to)):   # N37: nobody lives there yet: the boat's own people land it, as they did for its building
+			tb = {}
 		var has_docks: bool = opts.has("docks")
 		r["short"] = 0
 		if is_coin(g):
