@@ -174,6 +174,8 @@ func _N37() -> void:
 	var hint := f.picker_box.find_child("RouteSite", true, false) as Label
 	print("  the route's page: %s" % (hint.text if hint != null else ""))
 	await _panel("n37-route")
+	print("  how long: %s" % f.route_compare(0, tid, "stone", "gozzo"))
+	check(f.route_compare(0, tid, "stone", "gozzo").contains("By sea: there about "), "the route's page says when its boat is there")
 	var n0 := Routes.list.size()
 	await pt._in_press("RouteAdd", f.picker_box)
 	check(Routes.list.size() == n0 + 1, "a stone route to it is set up by gozzo (%s)" % str((f.picker_box.find_child("RouteAdd", true, false) as Button).text))

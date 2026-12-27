@@ -445,7 +445,7 @@ static func words(land: Dictionary, sea: Dictionary) -> String:
 		t = "By land: no way (the sea lies between)."
 	if not bool(sea.get("can", true)):                          # X1
 		return t + " By sea: not until both towns have a dock (stone and timber are not landed on a beach)."
-	t += " By sea: %s, %d boat trip%s." % [_time(float(sea.hours)), int(sea.trips), "" if int(sea.trips) == 1 else "s"]
+	t += " By sea: %s, %d boat trip%s." % [str(sea.get("there", _time(float(sea.hours)))), int(sea.trips), "" if int(sea.trips) == 1 else "s"]
 	var c := cheaper(land, sea)
 	if bool(land.get("can", false)):
 		t += " About the same." if c == "" else " Cheaper by %s (%s carrier-hours against %s)." % [c, _n(float(land.cost if c == "land" else sea.cost)), _n(float(sea.cost if c == "land" else land.cost))]

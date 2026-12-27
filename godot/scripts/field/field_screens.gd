@@ -845,7 +845,12 @@ func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String
 	if Haul.roads_on:                                          # carts plan D3: along the roads, by cart where one joins the two ends
 		var w := land_way_between(from_t, to_t, str(route_pick.from_store), str(route_pick.to_store))
 		land = Haul.by_land(units, good, float(w.effort), town_has_mules(from_t), w, town_has_carts(from_t))
-	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), RealCarry.hold_for(int(B.hold), good), _dock_of(from_t) != null, _dock_of(to_t) != null, dockhouse_level(from_t), dockhouse_level(to_t), good)
+	var metres := SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t)))
+	var sea := Haul.by_sea(units, metres, RealCarry.hold_for(int(B.hold), good), _dock_of(from_t) != null, _dock_of(to_t) != null, dockhouse_level(from_t), dockhouse_level(to_t), good)
+	if not bool(land.get("can", false)) and from_t != to_t:     # N34: with nothing to weigh it against, when the boat is there, as its speed has it
+		var day_s := float(Coin.cfg.rent.every_seconds)
+		var go := SeaSpeed.route_day(boat, metres, day_s)
+		sea["there"] = "there" + SeaSpeed.there(0.0, float(go.ashore) * day_s).trim_prefix("today").trim_prefix("tonight").trim_prefix(",")
 	return "%d %s: %s" % [units, str(Routes.cfg.goods[good].name), Haul.words(land, sea)]
 
 
