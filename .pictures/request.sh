@@ -1,5 +1,5 @@
-AT='/home/user/wt/sky'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-sky'
+AT='/home/user/wt/clothes'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-clothes'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/sky/time.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/sky/turns.sh' '2' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/netcheck.log' 'godot' '--headless' '--fixed-fps' '12' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--net' '--qasave=late' '--qa=res://tests/qa/net_check.gd')
