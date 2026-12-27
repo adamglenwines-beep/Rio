@@ -3243,7 +3243,7 @@ func _show_catch(delta: float) -> void:
 			if not bs.any(func(b): return big.has(b)):
 				continue
 			var own := FishingDay.on()
-			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0)) if own else LiveFish.aboard(L, hour)
+			var all := LiveFish.shown(L) if own else LiveFish.aboard(L, hour)
 			for i in bs.size():
 				var part := all / bs.size() + (1 if i < all % bs.size() else 0)
 				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), part) if own else part
@@ -4180,7 +4180,7 @@ func boats_catch(good: String) -> Array:
 					if share > 0:
 						out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
 				continue
-			var all := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+			var all := LiveFish.shown(L)
 			for i in bs.size():                                  # H1: each boat's own part of the catch goes up while that boat fishes
 				var n := LiveFish.aboard(L, hour, fishing_day().catch_hours(bs[i]), all / bs.size() + (1 if i < all % bs.size() else 0))
 				if n > 0:

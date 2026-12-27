@@ -2284,6 +2284,9 @@ func card_facts(h: Dictionary) -> Dictionary:
 			hungry = hungry or (LT.get("hungry", {}) as Dictionary).has(fk)
 		var per := int(NewTime.cfg.get("larder", 2)) if NewTime.on else int(LiveFish.cfg.get("larder", 1))
 		inp["larder"] = {"places": per * homes, "filled": filled, "ate": ate, "spare_gone": NewTime.on and spare, "hungry": hungry}
+		for L in LT.get("plan", {}).get("landings", []):         # N4: a fishing family eats of its own catch
+			if str(L.house).get_slice("#", 0) == id and not (L.get("own", []) as Array).is_empty() and ate.split(", ").has(str(L.get("good", "fish")).replace("_", " ")):
+				inp.larder["own"] = str(L.get("good", "fish")).replace("_", " ")
 	# --- the walks: to work, to the piazza, to the well
 	var walks := []
 	var wp := work_place(h)
