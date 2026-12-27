@@ -2902,7 +2902,14 @@ func how_to_play() -> String:
 		return "Next: Build a shrine and a wood store near the houses, and a fish stall on the piazza round the well. Each costs coin; rent comes in on rent day."
 	if (trade.get("boats", {}) as Dictionary).is_empty():
 		return "Next, food: choose Functions, click a house near the shore and make it a fishing family. Then Build a fish stall; a plain home in reach of it gives the seller."
-	return "%d plots approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [approved, Play.homes.size()]
+	var mine := plots_of(Towns.active)
+	return "%d plot%s approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [mine[0], "" if mine[0] == 1 else "s", mine[1]]
+
+
+## N42: [plots approved, those with a family in them] of one town: the goal card names one town and counts that one.
+func plots_of(tid: int) -> Array:
+	return [_usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h) and (not Towns.on or plot_town(h) == tid)).size(),
+		Play.homes.keys().filter(func(id): return not Towns.on or int(Play.home_town.get(id, 0)) == tid).size()]
 
 
 ## The line that goes with the chosen tool, for the game's tool bar (U1).

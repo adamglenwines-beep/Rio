@@ -240,6 +240,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func house_under(pos: Vector2)
+@abstract func plot_town(h: Dictionary) -> int
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
 @abstract func live_replan(tid: int) -> void
 @abstract func live_spot(key: String, T: Dictionary)
