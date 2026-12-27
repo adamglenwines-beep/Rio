@@ -205,6 +205,7 @@ func refresh(replan := true, by_parts := false) -> void:
 				plots.houses = houses_new
 				_rest_ground()
 				plots.houses = houses_was, "the families' day"],
+			[_trades_ahead.bind(houses_new), "the families' day", "trades ahead"],      # O4
 			[func():
 				plots.houses = houses_new
 				_rest_day()
@@ -2531,6 +2532,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
+	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
+		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
 		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
 		Levelling.pads_new()
@@ -3052,7 +3055,10 @@ func on_new_ground(r: Rect2) -> void:
 		_steps.append([func():
 			_lane_heights()
 			_f2_begin()                                       # (what each step below is drawn from, asked again)
-			_cut_out()                                        # KA3: the earth beside a lane goes up to the ground as it is now
+			var since := pace.drops()
+			await _cut_out()                                  # KA3: the earth beside a lane goes up to the ground as it is now
+			if since != pace.drops():                         # O4: the town has changed meanwhile: that change draws it all
+				return
 			if banks.made > 0 and not after_parts.is_empty():
 				(after_parts[0] as Callable).call()            # (and the gravel there: the trodden ground)
 			var todo := [
@@ -3541,25 +3547,40 @@ func _process(delta: float) -> void:
 		_ready_marks.visible = marks_wanted()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
-	_play_tick(delta)
+	var _fz := Time.get_ticks_usec()                          # O4: what each picture asks for, by name in the freeze log
+	_play_tick(delta, true)
+	_fz = FreezeLog.part("the game's rules", _fz)
 	var _fn := FreezeLog.now()
 	boat_ways().look()                                     # E3
 	FreezeLog.fine("boats' ways", _fn)
+	_fz = FreezeLog.part("the boats' ways", _fz)
 	_sea_clock(delta)                                      # T2
 	_sail_boats()
+	_fz = FreezeLog.part("fishing boats", _fz)
 	_show_catch(delta)
+	_fz = FreezeLog.part("the catch at the landings", _fz)
+	_fn = FreezeLog.now()
 	_sail_trade_ships()
+	_fn = FreezeLog.fine("trade ships", _fn)
 	_sail_route_boats()
+	_fn = FreezeLog.fine("route boats", _fn)
 	_sail_voyages()
+	_fn = FreezeLog.fine("voyages at sea", _fn)
 	_sail_outposts()
+	_fn = FreezeLog.fine("outposts' boats", _fn)
 	_draw_courses()
+	FreezeLog.fine("courses", _fn)
+	_fz = FreezeLog.part("trading boats", _fz)
 	_build_sites(delta)
 	harbour_sites().look()                                 # K-quay
+	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
+	_fz = FreezeLog.part("boats at their moorings", _fz)
 	_draw_found_hints()                                    # overnight 4
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
+	FreezeLog.part("marks on the map", _fz)
 	if water_shown() and _hover_ok and game_ui and _hover.distance_to(_water_hover) > 1.0:   # W1: the hover line follows the mouse, a metre at a time
 		_water_hover = _hover
 		var wt := tool_hint()

@@ -97,6 +97,10 @@ func _of(b: Node3D) -> Dictionary:
 	if tosses and not D.is_empty() and RopeToss.pace(metres * float(D.share), float(D.home) - float(D.start), float(D.gather)) <= 0.0:   # Y2: too short a way home for the slow glide in: no toss, so it lies there and they tidy up
 		D.start -= berth
 		D.rests = berth
+	if not D.is_empty() and not slides:                        # N35: it loses its way before its place; it sets out so much sooner, and fishes that much less
+		ComesIn.ready()
+		var spare := float(D.start) - float(D.there) - float(ComesIn.cfg.slows.fishes)
+		D.start -= clampf(ComesIn.costs(metres * float(D.share), float(D.pace), "tartana" if BigBoats.kind_of(b) == "tartana" else "gozzo"), 0.0, clampf(spare, 0.0, float(ComesIn.cfg.slows.sooner)))
 	if not D.is_empty():
 		D["way"] = FishTrips.cut(way, float(D.share))
 		D["spot"] = D.way[-1]
