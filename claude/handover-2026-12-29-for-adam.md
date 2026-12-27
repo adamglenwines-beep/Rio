@@ -1,9 +1,10 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.465).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.466).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
+- **v1.466, the house functions menu (O17) and quicker arrows (O10):** open the house functions tool; hover the squares.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -11,6 +12,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N12, © list:** the game had no credits screen, so a small © in the Menu shows them. To drop it: say so.
 - **N12, how it plays:** 3 to 6 minutes of quiet between pieces, slider at 70%. Change: `godot/data/music.json`.
 - **N12, the loudness was set by measuring; nobody has listened to it.** To take a piece out: remove its line in `music.json`.
+- **O17, a click on a square changes the house you have chosen;** with no house chosen it is a brush, as before. To have only the brush back: say so.
+- **O17, the number on a square counts this town only.** To count all towns: say so.
+- **O17, the squares have the softer colours of the houses on the map,** not the stronger ones of the boxes view.
 
 ## 3. Not finished
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
