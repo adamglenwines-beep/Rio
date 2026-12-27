@@ -418,6 +418,10 @@ def b_clay():
     imp("props/goods/clay_heap.glb", keep="Fill2")
 
 
+def b_pottery():
+    IM.pottery()
+
+
 def b_olives():
     IM.olive_twig()
 
@@ -603,6 +607,7 @@ ICONS = {
     "grapes": ("A", b_grapes, 0, 62, "A bunch of dark grapes with two vine leaves", "new model: icon_models.grape_bunch()", {"roll": -12}),
     "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
              "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
+    "pottery": ("A", b_pottery, 18, 24, "A jug with a handle, half glazed in cream, and a small bowl", "new model: icon_models.pottery()", {}),
     "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",
                {"roll": -24}),
     # G9 additions
