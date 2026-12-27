@@ -122,7 +122,7 @@ func _changes() -> void:
 			_same("a stall pushed 1.5 m aside")
 			break
 	for s in f.services:
-		if str(s.kind) in ["mill", "salting_house"]:
+		if str(s.kind) in ["mill", "olive_press", "salting_house"]:
 			var at: Vector2 = s.at
 			f.remove_service(at)
 			_same("the %s taken away" % str(s.kind).replace("_", " "))

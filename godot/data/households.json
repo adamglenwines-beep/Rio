@@ -772,12 +772,35 @@
    "box_name": "hay brown"
   },
   "olive_press": {
-   "about": "O2 (28 Dec 2026): not a building any more: its button chooses a house, and that house's family presses the olives. as_use = the function it gives (data/uses.json, scripts/press_yard.gd).",
-   "as_use": "olive_press",
+   "door": [
+    0,
+    1
+   ],
    "name": "olive press",
-   "serves": "olive growers: they make oil only if their town has a press; one press serves 3 grower families",
+   "serves": "pressing: olive grower families make oil only if their town has a press; one press serves 3 families",
    "needs_spring": false,
-   "props": []
+   "props": [
+    {
+     "prop": "olive_mill",
+     "at": [
+      2.2,
+      0,
+      5.0
+     ],
+     "yaw": 10
+    }
+   ],
+   "building": "Press",
+   "half": [
+    6.0,
+    3.5
+   ],
+   "box": [
+    0.62,
+    0.5,
+    0.42
+   ],
+   "box_name": "olive wood"
   },
   "building_drop": 2.4,
   "building_min_y": 0.8,
