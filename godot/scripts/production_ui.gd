@@ -559,6 +559,8 @@ func fix_words(ids: Array, short: int, lost: int) -> Array:
 	var per := int(round(float(amount) / float(fams))) if fams > 0 else 0
 	if lost >= short:                                       # enough is made; it does not reach the families
 		return [str(W.fix_lost), str(W.fix_lost_sub) % lost]
+	if Keeping.rests(good) and _one(ids, good, "kept_out") >= short:   # O8, O9: it lies there, and its makers may be resting: more of them would not help
+		return [str(W.fix_lost), str(W.fix_kept_sub) % int(_one(ids, good, "kept_out"))]
 	if per <= 0:
 		return [str(W.fix_nobody) % Records.name_of(good), ""]
 	if idle > 0:

@@ -203,6 +203,7 @@
    "fix_nobody": "Nobody here makes %s. Build a maker of it, or bring it in by boat.",
    "fix_lost": "Enough is made. It does not reach the families.",
    "fix_lost_sub": "%d spoiled last night. See Why, and the chain.",
+   "fix_kept_sub": "The town keeps %d. See Why, and the chain.",
    "fix_idle": "Get the %d idle %s famil%s working",
    "fix_idle_sub": "That alone covers the gap. See Why for what stops them.",
    "fix_idle_more": "Get the %d idle %s famil%s working and add %d more",
