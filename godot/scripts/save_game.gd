@@ -27,6 +27,8 @@ static var moved := {}               # and what that first plan moved: {old id: 
 
 static func path(slot: String) -> String:
 	settle()
+	if slot.contains("/"):                                    # FR1: a fault report's town, wherever it lies
+		return slot
 	return "%s/%s.save" % [DIR, slot]
 
 
@@ -214,7 +216,7 @@ static var mine := ""                # the slot the player saved this game to la
 
 
 static func slot_name(slot: String) -> String:
-	return "Autosave" if slot == "auto" else "Slot " + slot
+	return "Autosave" if slot == "auto" else ("the fault report" if slot.contains("/") else "Slot " + slot)
 
 
 static func read(slot: String) -> Dictionary:
