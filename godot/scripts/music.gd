@@ -31,6 +31,11 @@ func _init() -> void:
 	add_child(player)
 
 
+func _exit_tree() -> void:                  # (or the piece still playing is counted as left in use when the game closes)
+	player.stop()
+	player.stream = null
+
+
 func set_on(v: bool) -> void:
 	on = v
 	if on and not sounding:
