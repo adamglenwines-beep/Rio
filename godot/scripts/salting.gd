@@ -68,6 +68,18 @@ static func fresh(T: Dictionary) -> int:
 	return n
 
 
+## O11 step 5: the salt lies in the salting house itself (H.salt: its door, WorksLive), carried there by somebody. Without that key: the town's stock, as before.
+static func _salt_at(T: Dictionary, H: Dictionary) -> int:
+	return LiveFish.held_food(T, str(H.salt), "salt") * int(rule().takes_live.each_salt) if H.has("salt") else _salt_for(T)
+
+
+static func _house(T: Dictionary, key: String) -> Dictionary:
+	for H in houses(T):
+		if str(H.key) == key:
+			return H
+	return {}
+
+
 ## How many fish the town's salt is still enough for, and how much salted fish it still has room for.
 static func _salt_for(T: Dictionary) -> int:
 	return maxi(0, int(T.get("salt_book", {}).get("salt", 0)) - int(T.get("salt_done", {}).get("salt", 0))) * int(rule().takes_live.each_salt)
@@ -154,7 +166,9 @@ static func collect(T: Dictionary, t: float, D: LiveDay) -> void:
 			for g in old:
 				n += int(old[g])
 			if n > 0:
-				n = mini(n, mini(most - inside(T, w[2]), mini(_salt_for(T), _room_for(T)) - inside(T)))
+				var H := _house(T, w[2])
+				var salt := _salt_at(T, H) - (inside(T, w[2]) if H.has("salt") else inside(T))
+				n = mini(n, mini(most - inside(T, w[2]), mini(salt, _room_for(T) - inside(T))))
 			if n <= 0:
 				break
 			var c := WhoCarries.pick(T, who, n, false, t)
@@ -173,8 +187,9 @@ static func night(T: Dictionary) -> void:
 	var R := rule()
 	var most := int(R.takes_live.most)
 	var note := {"day": int(T.day), "saved": {}, "salt": 0, "fish": 0, "why": {}}
+	var own_salt := 0
 	for H in houses(T):
-		var left := mini(_salt_for(T), _room_for(T)) - int(note.fish)
+		var left := mini(_salt_at(T, H) - (0 if H.has("salt") else int(note.fish)), _room_for(T) - int(note.fish))
 		var n := 0
 		for g in R.takes_live.goods:
 			var got := LiveFish._take(T.places.get(H.key, []), mini(left, most) - n, str(g))
@@ -184,9 +199,11 @@ static func night(T: Dictionary) -> void:
 		note.fish = int(note.fish) + n
 		if n > 0:
 			H["_new"] = n
-	note.salt = ceili(float(note.fish) / float(R.takes_live.each_salt))
+			if H.has("salt"):                                        # (used up here; the records had it when it left the store house)
+				own_salt += WorksLive.use_up(T, LiveDay.kept(T), str(H.salt), "salt", ceili(float(n) / float(R.takes_live.each_salt)))
+	note.salt = own_salt if own_salt > 0 else ceili(float(note.fish) / float(R.takes_live.each_salt))
 	var done: Dictionary = T.get_or_add("salt_done", {"salt": 0, "fish": 0})
-	done.salt = int(done.salt) + int(note.salt)
+	done.salt = int(done.salt) + int(note.salt) - own_salt
 	T.count.salted = int(T.count.salted) + int(note.fish)
 	T.count.caught = int(T.count.caught) + int(note.fish)           # (the salted fish begins here: a crate like any other)
 	LiveFish._tell_n(T, "made", _good(), int(note.fish))
@@ -213,7 +230,7 @@ static func night(T: Dictionary) -> void:
 ## Why the fish at this place was not saved tonight: "salt" (none left), "full" (the town has enough), "far" (nobody who carries here gets there in time), "busy" (each house near enough has
 ## had all it can do in a day) or "hands" (too few carriers).
 static func _why(T: Dictionary, place: String, note: Dictionary) -> String:
-	if _salt_for(T) <= 0:
+	if houses(T).all(func(H): return _salt_at(T, H) <= 0):
 		return "salt"
 	if _room_for(T) <= 0:
 		return "full"
@@ -329,6 +346,8 @@ static func plan(f, tid: int, w: Dictionary, out: Dictionary, at_key: Dictionary
 				if e < float(H.eff):
 					H.eff = e
 					H.store = k
+		if WorksLive.on():
+			H["salt"] = WorksLive.key_of(at)
 		list.append(H)
 		out.places.append(H.key)
 	out["salting"] = {"houses": list, "sellers": sellers}
@@ -385,10 +404,14 @@ static func card(book: Dictionary, at: String) -> Array:
 	var stock := int(book.stock.get(_good(), 0))
 	if room_in(book) <= 0:
 		out.append({"icon": _good(), "words": str(W.enough) % stock, "bad": false})
-	if Limits.usable(Limits.of(book).reserves, "salt", int(book.stock.get("salt", 0))) <= 0:
+	var T: Dictionary = LiveFish.towns.get(int(book.get("id", -1)), {})
+	var here := 0                                              # O11 step 5: what lies in the salting houses already, or is on its way there
+	for H in (T.get("plan", {}).get("salting", {}) as Dictionary).get("houses", []):
+		here += WorksLive.at_door(T, str(H.salt), "salt", true) if H.has("salt") else 0
+	if Limits.usable(Limits.of(book).reserves, "salt", int(book.stock.get("salt", 0))) + here <= 0:
 		out.append({"icon": "trade_post", "words": str(W.no_salt), "bad": true})
 	else:
-		out.append({"icon": "trade_post", "words": str(W.salt) % int(book.stock.salt), "bad": false})
+		out.append({"icon": "trade_post", "words": str(W.salt) % (int(book.stock.get("salt", 0)) + here), "bad": false})
 	return out
 
 
