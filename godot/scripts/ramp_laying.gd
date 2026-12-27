@@ -70,7 +70,7 @@ func turn(at: Vector3, what: int, up := 1.0) -> float:
 		return part("late", wob)
 	var land := clampf(-z / back, 0.0, 1.0)                     # (0 at the slope's upper edge, 1 where the way behind it ends)
 	if what == PAVING:
-		return part("paving", land + 0.05 * wob)
+		return part("paving", land + 0.25 * wob / back)            # (a hand's breadth out of turn at most: a step's stones and what lies between them come together)
 	if z < 0.15 and (what == CAP or at.y > deck - 0.25):
 		return part("edges", land)
 	if what == CAP:
