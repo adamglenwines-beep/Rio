@@ -1,5 +1,5 @@
 AT='/home/user/wt/slope'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-slope'
-LIMIT=600
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '600' '/tmp/claude-0/s/694582732614/scratchpad/slope/prof.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/slope/prof.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/slope/b3free.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/slope/both.sh' '/tmp/claude-0/s/694582732614/scratchpad/slope/b2' '/tmp/claude-0/s/694582732614/scratchpad/slope/spots.json' '--free')
