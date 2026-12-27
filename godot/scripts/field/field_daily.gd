@@ -1815,7 +1815,7 @@ func live_plan(tid: int) -> Dictionary:
 					if str(ol.from) == fk and str(ol.to) == tk:
 						e0 = float(ol.eff)
 				if is_inf(e0):
-					e0 = eff.call(at_key[fk], at_key[tk])
+					e0 = _way_eff(at_key[fk], at_key[tk], eff)
 				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [GoodsLive.key_of(str(stalls[ks].good))]})
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var sv_i := int(str(li.from).get_slice(":", 1))
@@ -2355,6 +2355,8 @@ func _live_plans_ahead() -> bool:
 	FreezeLog.fine("rules: is the harbour ready", _fk)
 	if wait:
 		return true
+	if _ways_ahead(int(_plans_left[0])):                       # O11: the ways it will ask for, a few in each picture
+		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
 	var tid = _plans_left.pop_front()
 	if LiveFish.towns.has(tid):
@@ -2366,6 +2368,46 @@ func _live_plans_ahead() -> bool:
 		_plans_for = ""
 	live_planned = Engine.get_process_frames()
 	return true
+
+
+## O11 step 3: after a lane has changed every way must be found again: from each maker to where his goods go, from each store house to its stalls (up to a second in one go in a grown town). They are
+## found before the plan is made, a few in each picture. True: there may be more to find.
+func _ways_ahead(tid: int) -> bool:
+	var w: Dictionary = trade_by.get(tid, {})
+	if w.is_empty() or not RealCarry.on:
+		return false
+	walk_facts()                                              # (forgets the ways found on another map)
+	var _fn := FreezeLog.now()
+	var end := Time.get_ticks_usec() + int(float(GoodsLive.cfg().slice_ms) * 1000.0)
+	var idx := []
+	var at_of := {}
+	for i in services.size():
+		if int(services[i].get("town", 0)) == tid:
+			idx.append(i)
+	for h in plots.houses:
+		if str(h.get("kind", "")) != "annex":
+			at_of[house_id(h)] = h.m
+	var eff := func(a: Vector2, b: Vector2) -> float:
+		var p := track_way(a, b)
+		return Track.effort_of(p, feet().heights(p))
+	var pairs := []
+	for tr in w.get("trips", []):
+		var i := int(tr.get("store", tr.get("stall", -1)))
+		if at_of.has(str(tr.id)) and i >= 0 and i < idx.size() and str(tr.good) != "fish":
+			pairs.append([at_of[str(tr.id)], services[idx[i]].at])
+	var stalls: Array = w.get("stalls", [])
+	for so in w.get("stores", []):
+		for l in so.get("links", []):
+			if int(so.service) < idx.size() and int(l.stall) < stalls.size() and int(stalls[int(l.stall)].service) < idx.size() and NewTime.goods().has(GoodsLive.key_of(str(stalls[int(l.stall)].good))):
+				pairs.append([services[idx[int(so.service)]].at, services[idx[int(stalls[int(l.stall)].service)]].at])
+	for p in pairs:
+		if _way_cache.has("%d,%d>%d,%d" % [int(p[0].x), int(p[0].y), int(p[1].x), int(p[1].y)]):
+			continue
+		_way_eff(p[0], p[1], eff)
+		if Time.get_ticks_usec() >= end:
+			FreezeLog.fine("live ways", _fn)
+			return true
+	return false
 
 
 ## V3: the live fish's plan asks the harbour master where each boat lies. If a boat, a deck or the ground has changed since he last looked, he does that
@@ -2447,7 +2489,10 @@ func _live_tick(new_day: bool, only := -1) -> void:
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	Salting.tell(T, Towns.book(tid))
 	GoodsLive.take_over(T, Towns.book(tid), T.get("plan", {}))
+	if spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty() and hour < float(Coin.cfg.day.dawn_hour) + 24.0:
+		LiveFish.slice_until = Time.get_ticks_usec() + int(float(GoodsLive.cfg().slice_ms) * 1000.0)   # O11: a long moment goes on in the next picture
 	LiveFish.advance(T, hour)
+	LiveFish.slice_until = 0
 	Salting.take(T, tid, Towns.book(tid))
 
 

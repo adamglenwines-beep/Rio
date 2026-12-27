@@ -85,7 +85,9 @@
   "noon_step_h": 0.1,
   "help_after_h": 2.0,
   "part_full": 0.3333,
-  "waited_h": 24.0
+  "waited_h": 24.0,
+  "slice_about": "So many thousandths of a second at most are spent in one picture on one moment of the carriers' day (at dawn every family sets out at once), and on finding the ways after a lane has changed; the rest follows in the next picture. The day is the same either way.",
+  "slice_ms": 3.0
  },
  "card": {
   "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
