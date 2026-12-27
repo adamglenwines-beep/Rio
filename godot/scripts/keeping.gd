@@ -60,7 +60,7 @@ static func day(book: Dictionary, goods: Dictionary, shipped: Dictionary) -> Dic
 		var k := keeps(good)
 		# what is left is the newest: today's own first, then the younger of the carried batches
 		var fresh := maxi(0, int(G.get("caught", 0)) + int(G.get("brought", 0)) + int(G.get("brought_store", 0)))
-		var left := mini(rest, most if k != 1 else rest)
+		var left := mini(rest, (int(Trades.cfg.keeping.rest.most_units) if rests(good) else most) if k != 1 else rest)
 		var batches := []
 		var take := mini(left, fresh)
 		if take > 0:
@@ -89,6 +89,58 @@ static func day(book: Dictionary, goods: Dictionary, shipped: Dictionary) -> Dic
 	book["carry"] = next
 	book["carry_note"] = note
 	return note
+
+
+## O8, O9 (28 Dec 2026): the foods that keep and are carried live: what the town holds of them is what lies there crate by crate (LiveFish.there), not the day's sum.
+## Called after day().
+static func live(book: Dictionary, there: Dictionary) -> void:
+	for g in NewTime.foods():
+		if keeps(str(g)) >= 0:
+			continue
+		(book.carry as Dictionary).erase(g)
+		if int(there.get(g, 0)) > 0:
+			book.carry[g] = [[int(there[g]), 1]]
+
+
+## O8, O9: do the makers of this good rest when the town holds enough?
+static func rests(good: String) -> bool:
+	Trades.ready()
+	return (Trades.cfg.keeping.rest.goods as Array).has(good)
+
+
+## O8, O9: the most of a good that a town got rid of (bought and sent away) in one of its last days.
+static func used(book: Dictionary, good: String) -> int:
+	var days: Array = Records.days.get(int(book.get("id", 0)), [])
+	var most := 0
+	for e in days.slice(-int(Trades.cfg.keeping.rest.use_days)):
+		var by: Dictionary = (e.goods.get(good, {}) as Dictionary).get("by", {})
+		most = maxi(most, int(by.get("bought", 0)) + int(by.get("route_out", 0)))
+	return most
+
+
+## O8, O9: what is enough of this good for the town: the player's limit, or some days of what it uses.
+static func enough(book: Dictionary, good: String) -> int:
+	var l := Limits.limit(book, good)
+	var R: Dictionary = Trades.cfg.keeping.rest
+	return l if l >= 0 else maxi(int(R.least), int(R.days) * used(book, good))
+
+
+## O8, O9: for a town's day (Trades.work, town.rest): {good: [what it holds, what is enough, how much is wanted from its makers today, how much it uses in a day]}. {} = nobody rests.
+static func resting(book: Dictionary) -> Dictionary:
+	Trades.ready()
+	var R: Dictionary = Trades.cfg.keeping.rest
+	var out := {}
+	if not bool(R.on) or not Records.on or (Records.days.get(int(book.get("id", 0)), []) as Array).is_empty():
+		return out
+	var holds := carried(book)
+	for g in R.goods:
+		var most := enough(book, str(g))
+		var have := int(holds.get(g, 0))
+		var uses := used(book, str(g))
+		if uses == 0 and have < most:                              # (nobody has bought any yet: a new good fills its stalls first)
+			continue
+		out[g] = [have, most, 0 if most <= 0 else maxi(0, roundi(uses + (most - have) * float(R.catch_up))), uses]
+	return out
 
 
 ## Words for a panel: "keeps 7 days", "keeps one day", "never spoils".

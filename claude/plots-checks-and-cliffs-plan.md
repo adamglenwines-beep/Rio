@@ -278,7 +278,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 **Batch 4, new things.**
 - [x] v1.468 **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
 - [x] v1.462 **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
-- [ ] **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
+- [x] v1.476 **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
 - [ ] **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
   join. **"Please give your best of 4 attempts"**: his word for this one job, over the rule of three.
 - [x] v1.467 **N2 · The foam at the beach and the rocks, like Adam's pictures** (Adam, 27 Dec, 11 pm: "a marked improvement on ours"; go given with the pictures). Looks only: no boat, depth, wave height or rule changes. One version, then his feedback.
@@ -335,7 +335,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
 
 **Answered, nothing to build:** boats at a real speed (N34) "Right as it is". Bare hills and the slower start: good. Terrace walls, 2.4 m and their speed: fine for now. The 12 trade houses without a big door: fine for now. Gorgona's stone, the winch, the upgrade marks, faster growth, rooms behind windows, moving sunlight: good. Terrace stone beside lanes: "adequate for now". The rest of v1.456 to v1.463: "all look good".
 
-- [ ] **O1 · go · KA3, try 2** ("Mend the faults listed above and do a second try"; "Better, but some issues still found"). Before N5 and N26, which build on it. In pieces, a fresh helper for each (KA3's helpers grew too big).
+- [ ] v1.479 so far **O1 · go · KA3, try 2** ("Mend the faults listed above and do a second try"; "Better, but some issues still found"). Before N5 and N26, which build on it. In pieces, a fresh helper for each (KA3's helpers grew too big).
   - **His new picture** (`ka3-road-over-the-steps-boxes-view.png`, `slot-9-day-75.save`): a lane ends as a thin sheet over the top of a flight of steps, with a dark gap under its edge; small dark slits at the side of the flight and in the cobbles where two pavings meet. Find that spot in the save first.
   - **The four known faults:** a slanting road at a quay ends in two flights turned against each other; the hole of 1 to 2 m in the outer wall round the piazza at Cala dello Spalmatoio; more tufts and flat stones in the earth beside steps, as in his target picture; the slits in the cut hill beside a house (`cut-face-slits-half-done.patch`).
   - Show him try 1 beside try 2, the same views, his new spot among them. Then his feedback: no try 3 without it.
@@ -368,17 +368,17 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - A click on the carrier and the number over it show each kind ("4 fish, 4 lemons, 4 salted fish"). Goods arrows stay true for each good (K3).
   - A lane or stall taken away in the middle of a round: the rest goes on to the next stop, or back. Saving in the middle of a round works. No crate is lost or doubled: the count test of the live foods.
   - It must not bring the freezes back: time it against the version that O4 ends with.
-- [ ] **O7 · go · The salting house takes the leftover fish, carried late in the day** (Adam, 28 Dec, 1:54 am: "Yes, let's try leftovers being carried late in the day"; he wants it to be a strong reason to build one, and to build it close to the markets).
+- [x] v1.478 **O7 · go · The salting house takes the leftover fish, carried late in the day** (Adam, 28 Dec, 1:54 am: "Yes, let's try leftovers being carried late in the day"; he wants it to be a strong reason to build one, and to build it close to the markets).
   - **Now** (`works.json`, `Works.wants`): it takes one share from each fishing family **before** the catch reaches the stalls, 6 fish or nothing, with 2 salt. In his save (7 fishing families) the second house stands idle. That way of taking fish goes.
   - **New:** families shop first. Late in the afternoon, before the last call for trips, porters (or a mule that is free) carry the fish that would spoil that night to the nearest salting house in reach: from the stalls, and also from landing places and store houses. Fish that a family has set out for is not touched. What has arrived by the time fish spoils (22:00) is saved. Nothing teleports.
   - Any amount counts, not only 6. Claude's picks, all in data: up to 20 a day for each house; **1 salt for 2 fish** (Adam, 2:06 am: "use more salt in the recipe"; it was 1 for 3); fish, tuna and anchovies, not shellfish or lemons. Next morning it is salted fish, and it is carried to the store house. It stops when the town holds as much salted fish as its limit allows, or has no salt, and its card says so.
   - Its card says what it did: "Saved 9 fish last night. 4 spoiled: too far to carry", or no salt, or full.
   - A setting to salt part of the catch first, for export, was offered to him and he has not answered: **do not build it.**
   - After O5, so that he can see on the graph what it saves. One version, then his feedback.
-- [ ] **O8 · go · Lemons do not spoil** (same message: "Lemons shouldn't perish"). `time.json` keeps.lemons is 2 sunrises now (that was Claude's pick). Make it never, as firewood and salted fish.
+- [x] v1.477 **O8 · go · Lemons do not spoil** (same message: "Lemons shouldn't perish"). `time.json` keeps.lemons is 2 sunrises now (that was Claude's pick). Make it never, as firewood and salted fish.
   - **They must not pile up without end:** his town picks up to 70 a day and families do not use them all. So growers rest while the town holds enough (Claude's pick: the town's own limit where limits are on, otherwise about three days of what it uses), and the grower's card says why. Old crates of one kind at one place are kept as one heap, so that the live count does not grow longer every day.
   - Small: numbers and words. Beside O5.
-- [ ] **O9 · go · What keeps and what spoils** (Adam, 28 Dec, 2:06 am). Together with O8. Numbers and words, except for the makers' rest.
+- [x] v1.477 **O9 · go · What keeps and what spoils** (Adam, 28 Dec, 2:06 am). Together with O8. Numbers and words, except for the makers' rest.
   - **All seafood spoils at one moment:** fish, anchovies, tuna and shellfish at 22:00 on the day after landing (`real_carry.json` fish.spoil_hour, spoil_days; the others go at the end of the day now). Salted fish never. O7 collects before that hour.
   - **Bread does not spoil** ("Remove bread as a perishable item").
   - **Olive oil and wine keep** ("They should keep"): `keeps_days` is 1 for them now, so what is not sold goes at the end of the day. Pottery and clothing have the same fault (day 122 of his save: 23 pottery, 32 clothing and 17 wine lost in one day): they keep too (Claude's pick, he was told).

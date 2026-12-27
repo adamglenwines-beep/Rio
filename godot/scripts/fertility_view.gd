@@ -101,13 +101,14 @@ func _first() -> String:
 func _look() -> void:
 	shown = _last if layer else _planted
 	_column.visible = layer
-	if layer:
-		_column_place()
 	for k in _buttons:
 		GameUI.square_style(_buttons[k], k == shown, false)
 	_legend[1].visible = shown != "salt"
 	for i in 3:
-		_legend[i].tooltip_text = str(Fertility.cfg.say[(["salt_full", "", "salt_none"] if shown == "salt" else ["full", "half", "none"])[i]])
+		_legend[i].tooltip_text = str(Fertility.cfg.say[(["salt_full", "half", "salt_none"] if shown == "salt" else ["full", "half", "none"])[i]])
+	if layer:
+		_column.reset_size()                                   # (salt has no "half": the column is shorter)
+		_column_place()
 	if shown != "":
 		if Fertility.picture.is_empty():
 			_make()
