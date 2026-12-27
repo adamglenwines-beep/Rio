@@ -741,7 +741,7 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, now: Dictionary, cl
 static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Dictionary:
 	var n := 0
 	for g in e.goods:
-		n += held_food(T, e.from, g)
+		n += held_food(T, e.from, g) - e.leave - (int(T.waiting.get(e.from + "|" + g, 0)) if e.fill >= 0 else 0)   # (step 7: what the neighbours or a shopper on the way have a claim to)
 	if n <= 0 or is_inf(e.eff):
 		return {}
 	var cap := _cap_free(T, e.cap, "sent")                     # K3: no more than its market may sell in a day
@@ -750,7 +750,7 @@ static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Di
 		n = mini(n, StockLive.wanted(T, e.to, e.goods[0], e.fill))
 	if n <= 0 or not WhoCarries.any_free(T, e.groups, t):
 		return {}
-	var c := WhoCarries.pick(T, e.groups, n, D.coming(e.from, e.goods[0], t), t)
+	var c := WhoCarries.pick(T, e.groups, n, D.coming(e.from, e.goods[0], t), t, not e.late or t - since(T, e.from, e.goods[0]) >= float(BoatsLive.cfg().fetch_after_h) - 0.0001)
 	if not c.is_empty():
 		c["most"] = mini(int(c.room), cap if e.fill < 0 else n)
 	return c
@@ -807,11 +807,12 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 	var any := false
 	for key in T.places:
 		var k := str(key)
-		if not k.begins_with("stall:"):
+		var quay := k.begins_with("quay:")                        # (step 7: food that nobody fetches from the quay)
+		if not k.begins_with("stall:") and not quay:
 			continue
 		var n_all := 0
 		for b in T.places[key]:
-			if GoodsLive.has(food_of(b)):
+			if GoodsLive.has(food_of(b)) or quay and not (T.get("quay_open", {}) as Dictionary).has(k + "|" + food_of(b)):
 				continue                                          # (O11: bought on the same walk: GoodsLive)
 			var rk := k + "|" + food_of(b)
 			freeg[rk] = int(freeg.get(rk, 0)) + int(b[0])
@@ -1049,7 +1050,7 @@ static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 			if sg != "":
 				T.waiting[to + "|" + sg] = maxi(0, int(T.waiting.get(to + "|" + sg, 0)) - 1)
 			var got := _take(T.places.get(to, []), 1, sg)
-			if got.is_empty() and sg != "":
+			if got.is_empty() and sg != "" and not to.begins_with("quay:"):
 				got = _take(T.places.get(to, []), 1)
 			ld.items = got
 			ld.n = _sum(got)

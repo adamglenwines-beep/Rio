@@ -79,6 +79,12 @@ static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	_add(out, T, _many("mule:%s:%%d" % str(li.from), int(li.get("mules", 0))), "mule", good, way)
 	if out.is_empty():
 		_town(out, T, good, way)
+		if bool(li.get("beasts", false)):                       # O11 step 7: a road to another town: mules and carts; people only where a town has neither
+			var C: Dictionary = T.plan.get("carriers", {})
+			if int(C.get("mule", 0)) > 0 or int(C.get("cart", 0)) > 0 and bool(li.get("cart", false)):
+				out = out.filter(func(g): return str(g.kind) != "person")
+	if str(li.get("late", "")) != "":                          # step 7: nobody comes to the quay: the family that is to sell it
+		_add(out, T, ["s1:" + str(li.late)], "person", good, way, true)
 	if bool(li.get("cart", false)):
 		_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way)
 	return out

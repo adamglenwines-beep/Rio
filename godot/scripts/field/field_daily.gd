@@ -1498,6 +1498,7 @@ func _exit_tree() -> void:
 func _day_routes() -> void:
 	var _fn := FreezeLog.now()
 	var route_said := routes_day()                         # J4: the player's boats carry goods between towns
+	BoatsLive.today(self)                                  # O11 step 7: now it is known who sails today
 	_fn = FreezeLog.fine("routes of the day", _fn)
 	if route_said != "" or ship_note != "":
 		FreezeLog.cause("a ship or route's news")
@@ -2041,7 +2042,7 @@ func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_
 			store = key_of.call("store", int(so.service))
 	var b := Towns.book(tid)
 	var came := []                                             # [good, n, to]
-	for g in b.get("brought", {}):
+	for g in b.get("brought", {}) if not bool(BoatsLive.cfg().get("on", false)) or StockLive.goods().is_empty() else {}:   # (O11 step 7: it lies on the quay already)
 		if not foods.has(str(g)) or int(b.brought[g]) <= 0:
 			continue
 		var to := ""
@@ -2517,6 +2518,7 @@ func _live_tick(new_day: bool, only := -1) -> void:
 						LiveFish.ship_food(T, str(g), int(shp[g]))
 			var _lp := Time.get_ticks_usec()
 			var _fn := FreezeLog.now()
+			BoatsLive.dawn(T)
 			var lp := live_plan(tid)
 			FreezeLog.fine("  live plan", _fn)
 			FreezeLog.part("live fish: the day's plan", _lp)

@@ -124,7 +124,7 @@ func build() -> void:
 	for li in P.get("links", []):
 		var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
 		var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
-		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size()})
+		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "leave": int(li.get("leave", 0)), "late": li.has("late"), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size()})
 		_from(links[-1].from, links[-1].groups)
 	for H in Salting.houses(T):
 		_from(str(H.key), leftovers(str(H.key)))
@@ -150,6 +150,8 @@ func build() -> void:
 	var D: Dictionary = Coin.cfg.day
 	var dusk := float(D.dusk_hour)
 	for h in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), Salting.from_hour(), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
+		_at(h, "")
+	for h in BoatsLive.hours(T):                               # O11 step 7
 		_at(h, "")
 	var noon := float(RealCarry.cfg.fish.others_from_hour)       # O11: from then on one buys without a walk, one good after the other
 	var i := 0
