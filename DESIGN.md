@@ -24,7 +24,8 @@ A **cozy 3D city builder** inspired by the Cinque Terre, and Riomaggiore in part
 
 ### Era
 
-**Medieval to the 1960s. Nothing later.** No cars, no motor roads, no modern tech.
+**Vague on purpose: about 1860 to 1960** (Adam, 28 Dec 2026: "wibbly wobbly purposefully vague 1860 to 1960 ish"; before: medieval to the 1960s).
+Nothing in the game pins down a year. Nothing later. No cars, no motor roads, no modern tech.
 Whether the game progresses through eras within that span is **still undecided**.
 
 ### Control model (leaning)

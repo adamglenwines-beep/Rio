@@ -12,10 +12,9 @@ const NONE := -1e9
 const COLS := 7                            # points of one row: under the edge, at it, three up the bank, on the hill, in it
 
 static var cfg := {}
-static var grass_mat: Material = null      # the hill grass's own (main.gd lends it), so that the tufts follow the hour with it
 static var _stone_mat: StandardMaterial3D = null
 static var _stones := []
-static var _tufts := []
+static var _slabs := []
 
 var f: PlotField
 var root := Node3D.new()
@@ -291,7 +290,7 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 	var tilt: PackedFloat32Array = f.lane_tilt.get(li, PackedFloat32Array())
 	var ramp := f.ramps().lane_ramp(li)
 	var hw := f.plots.half_w
-	var out := {"cells": PackedInt32Array(), "ys": PackedFloat32Array(), "gone": PackedInt32Array(), "runs": [], "seam": [], "node": null}
+	var out := {"cells": PackedInt32Array(), "ys": PackedFloat32Array(), "gone": PackedInt32Array(), "runs": [], "seam": [], "node": null, "solid": solid}
 	var cart := bool(L.get("cart", false))
 	var rise := float(LaneStone.cfg.stairs.rise)
 	var wall := float(LaneStone.cfg.wall_from)
@@ -555,7 +554,8 @@ func make(mat: Material, pace, me: int) -> bool:
 			r.node.name = "Bank"
 			if not r.runs.is_empty():
 				_earth(r, mat)
-				_strew(r)
+				_strew(r, r.solid)
+			r.erase("solid")
 	return true
 
 
@@ -647,12 +647,17 @@ static func _tri(v: PackedVector3Array, nr: PackedVector3Array, ix: PackedInt32A
 			nr[i] += N
 
 
-## Loose stones and tufts beside the steps.
-func _strew(r: Dictionary) -> void:
+## Loose stones, flat stones and tufts beside the steps. O1 C: as in Adam's target picture: tufts in the seam itself, here two or three together and then none for a while; larger
+## ones at the foot of the hill; flat stones that lie in the earth with chips round them; now and then a small heap. Nothing on a tread, on paving or on a way (_free).
+func _strew(r: Dictionary, solid: Dictionary) -> void:
 	var S: Dictionary = cfg.stones
 	var G: Dictionary = cfg.grass
+	var P: Dictionary = cfg.slabs
+	var H: Dictionary = cfg.heaps
+	var M = f.meets()
 	var small := []
 	var large := []
+	var flat := []
 	var tufts := []
 	for run: Array in r.runs:
 		var rng := RandomNumberGenerator.new()
@@ -668,6 +673,7 @@ func _strew(r: Dictionary) -> void:
 				var k := q if go == 1 else run.size() - 1 - q
 				was = 0.0 if run[k].st else was + float(cfg.bank.every)
 				far[k] = minf(far[k], was)
+		var next := {"in": _far_on(rng, G.gap) * 0.5, "out": _far_on(rng, G.out_gap), "slab": _far_on(rng, P.gap) * 0.5, "heap": _far_on(rng, H.gap)}      # metres to the next one of each
 		for q in run.size() - 1:
 			var a: Dictionary = run[q]
 			var b: Dictionary = run[q + 1]
@@ -679,30 +685,154 @@ func _strew(r: Dictionary) -> void:
 			for K: Array in S.kinds:
 				var want := float(K[0]) * long * much * heap
 				for i in int(want) + (1 if rng.randf() < want - int(want) else 0):
-					var size := lerpf(float(K[1]), float(K[2]), pow(rng.randf(), 1.6))
 					var d := -0.05 + pow(rng.randf(), float(K[4])) * float(K[3])
-					var u := rng.randf()
 					if rng.randf() < 0.4:                      # (some lie together, in a line that wanders)
 						d = 0.1 + 0.9 * absf(noise(float(a.s) * 0.5, 41 + int(a.no))) + rng.randf_range(-0.13, 0.13)
-					var p := (a.e as Vector2).lerp(b.e, u) + (a.n as Vector2).lerp(b.n, u) * d
-					var y := lerpf(height(a, d), height(b, d), u)
-					var col := tint.lerp(earth, float(S.earth) if size < 0.09 else 0.35) * (rng.randf_range(0.68, 0.85) if rng.randf() < 0.4 else rng.randf_range(0.85, 1.2))
-					var bs := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
-					bs = bs * Basis.from_scale(Vector3(size * rng.randf_range(1.0, 1.5), size * rng.randf_range(0.5, 0.85), size * rng.randf_range(0.8, 1.15)))
-					(large if size >= float(S.shadow) else small).append([Transform3D(bs, Vector3(p.x, y - size * 0.12, p.y)), Color(col.r, col.g, col.b)])
-			var stand := noise(float(a.s) * 0.7, 21 + int(a.no))
-			if rng.randf() < float(G.per_m) * long * much * smoothstep(-0.5, 0.4, stand) * 1.4:
-				var d := rng.randf_range(0.0, 0.2) if rng.randf() < 0.7 else rng.randf_range(0.2, 1.4)
-				var p := (a.e as Vector2) + (a.n as Vector2) * d
-				var k := rng.randf_range(0.75, 1.6)
-				tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k * rng.randf_range(0.8, 1.2), k)), Vector3(p.x, height(a, d) - 0.01, p.y)), Color.WHITE])
-	_hang(r.node, "BankChips", small, _shapes(), _stone_mat, false)
-	_hang(r.node, "BankStones", large, _shapes(), _stone_mat, true)
-	if grass_mat != null:
-		_hang(r.node, "BankTufts", tufts, _tufts, grass_mat, false)
+					_stone(small, large, run, q, rng.randf(), d, lerpf(float(K[1]), float(K[2]), pow(rng.randf(), 1.6)), tint, earth, rng, solid, M)
+			for k: String in next:
+				next[k] = float(next[k]) - long * much
+				if next[k] > 0.0:
+					continue
+				var u := rng.randf()
+				match k:
+					"in":
+						next[k] = _far_on(rng, G.gap)
+						for i in rng.randi_range(int(G.clump[0]), int(G.clump[1])):
+							_tuft(tufts, run, q, u + i * rng.randf_range(0.5, 1.1), rng.randf_range(float(G.near[0]), float(G.near[1])) + (0.0 if i == 0 else rng.randf_range(0.0, 0.18)), rng.randf_range(float(G.size[0]), float(G.size[1])) * (1.0 if i == 0 else 0.75), rng, solid, M)
+					"out":
+						next[k] = _far_on(rng, G.out_gap)
+						var d := rng.randf_range(float(G.out[0]), float(G.out[1]))
+						for i in rng.randi_range(int(G.clump[0]), int(G.clump[1]) + 1):
+							_tuft(tufts, run, q, u + rng.randf_range(-1.0, 1.0), d + rng.randf_range(-0.2, 0.2), rng.randf_range(float(G.size[0]), float(G.size[1])) * 1.2, rng, solid, M)
+					"slab":
+						next[k] = _far_on(rng, P.gap)
+						var size := lerpf(float(P.size[0]), float(P.size[1]), pow(rng.randf(), 1.5))
+						var d := maxf(lerpf(float(P.out[0]), float(P.out[1]), pow(rng.randf(), 1.3)), size * 0.62 + 0.05)
+						if not _slab(flat, run, q, u, d, size, tint, earth, rng, solid, M):
+							continue
+						for i in rng.randi_range(int(P.chips[0]), int(P.chips[1])):
+							var round_ := Vector2.from_angle(rng.randf() * TAU) * size * rng.randf_range(0.6, 1.1)
+							_stone(small, large, run, q, u + round_.x / maxf(long, 0.05), d + round_.y, rng.randf_range(0.03, 0.075), tint, earth, rng, solid, M)
+					"heap":
+						next[k] = _far_on(rng, H.gap)
+						var d := rng.randf_range(float(H.out[0]), float(H.out[1]))
+						for i in rng.randi_range(int(H.many[0]), int(H.many[1])):
+							var off := Vector2.from_angle(rng.randf() * TAU) * float(H.wide) * sqrt(rng.randf())
+							_stone(small, large, run, q, u + off.x / maxf(long, 0.05), d + off.y, rng.randf_range(float(H.size[0]), float(H.size[1])), tint, earth, rng, solid, M)
+	_shapes()
+	_hang(r.node, "BankChips", small, [_stones[0]], _stone_mat, false, float(S.near))
+	_hang(r.node, "BankStones", large, _stones, _stone_mat, true, float(S.range))
+	_hang(r.node, "BankSlabs", flat, _slabs, _stone_mat, true, float(S.range))
+	var kinds: Array = G.kinds                                  # (the hill's own straw-coloured grass, scripts/hill_plants.gd: a few leaf pictures each)
+	for k in kinds.size():
+		_hang(r.node, "BankTufts", tufts.filter(func(e): return e[2] == k), [HillPlants.shapes()[kinds[k]][0]], HillPlants.material(), false, float(G.range))
 
 
-func _hang(node: Node3D, name: String, list: Array, shapes: Array, mat: Material, shadow: bool) -> void:
+static func _far_on(rng: RandomNumberGenerator, between: Array) -> float:
+	return lerpf(float(between[0]), float(between[1]), pow(rng.randf(), 1.4))
+
+
+## u of the way from row q to the next one may lie before the one or past the other: [the row it lies behind, how far on from there, 0 to 1].
+static func _rows_at(run: Array, q: int, u: float) -> Vector2:
+	var s := clampf(q + u, 0.0, run.size() - 1.001)
+	return Vector2(floorf(s), s - floorf(s))
+
+
+## The spot u of the way from row a to row b and d metres out from the edge.
+static func _spot(a: Dictionary, b: Dictionary, u: float, d: float) -> Vector2:
+	return (a.e as Vector2).lerp(b.e, u) + (a.n as Vector2).lerp(b.n, clampf(u, 0.0, 1.0)) * d
+
+
+## O1 C: may something lie at p? On the bank itself unless something is paved or built there; beyond it only on open earth.
+func _free(a: Dictionary, b: Dictionary, p: Vector2, d: float, solid: Dictionary, M) -> bool:
+	if d < minf(a.w, b.w) - 0.1 and not a.has("fan") and not b.has("fan"):
+		return not f._paved_beside(solid, p)                   # (_row looked every few steps only)
+	return not _shut(p, solid, M)
+
+
+func _y(a: Dictionary, b: Dictionary, u: float, d: float) -> float:
+	return lerpf(_drawn(a, d), _drawn(b, d), u)
+
+
+## The bank as it is drawn (_earth): straight from one point of a row to the next. A small stone was under it where it stood a little higher than height().
+func _drawn(r: Dictionary, d: float) -> float:
+	var w: float = r.w
+	if d <= 0.0 or d >= w:
+		return height(r, d)
+	var from := 0.0
+	for k: float in [0.22, 0.5, 0.78, 1.0]:
+		if d <= w * k:
+			return lerpf(height(r, from), height(r, w * k), (d - from) / (w * k - from))
+		from = w * k
+	return height(r, d)
+
+
+## How high the bank stands there (while it is being made its squares are in _next only), or the hill.
+func at_or_hill(p: Vector2) -> float:
+	var was := _grid
+	if not _next.is_empty():
+		_grid = _next[1]
+	var y := at(p)
+	_grid = was
+	return _h(p) if is_nan(y) else y
+
+
+func _stone(small: Array, large: Array, run: Array, at_row: int, u: float, d: float, size: float, tint: Color, earth: Color, rng: RandomNumberGenerator, solid: Dictionary, M) -> void:
+	var on := _rows_at(run, at_row, u)
+	var a: Dictionary = run[int(on.x)]
+	var b: Dictionary = run[int(on.x) + 1]
+	u = on.y
+	var p := _spot(a, b, u, d)
+	if d < -0.05 or not _free(a, b, p, d, solid, M):
+		return
+	var col := tint.lerp(earth, float(cfg.stones.earth) if size < 0.09 else 0.35) * (rng.randf_range(0.68, 0.85) if rng.randf() < 0.4 else rng.randf_range(0.85, 1.2))
+	var bs := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
+	bs = bs * Basis.from_scale(Vector3(size * rng.randf_range(1.0, 1.5), size * rng.randf_range(0.5, 0.85), size * rng.randf_range(0.8, 1.15)))
+	(large if size >= float(cfg.stones.shadow) else small).append([Transform3D(bs, Vector3(p.x, _y(a, b, u, d) - size * 0.06, p.y)), Color(col.r, col.g, col.b)])
+
+
+## A flat stone, sunk in the earth and lying as the earth does. False: no room for it.
+func _slab(flat: Array, run: Array, at_row: int, u: float, d: float, size: float, tint: Color, earth: Color, rng: RandomNumberGenerator, solid: Dictionary, M) -> bool:
+	var on := _rows_at(run, at_row, u)
+	var a: Dictionary = run[int(on.x)]
+	var b: Dictionary = run[int(on.x) + 1]
+	u = on.y
+	var p := _spot(a, b, u, d)
+	var n := (a.n as Vector2).lerp(b.n, u).normalized()
+	for q: Vector2 in [Vector2.ZERO, n, n.orthogonal(), -n.orthogonal()]:
+		if not _free(a, b, p + q * size * 0.6, d + (size * 0.6 if q == n else 0.0), solid, M):
+			return false
+	var h := size * 0.5
+	var out := (_y(a, b, u, d + h) - _y(a, b, u, d - h)) / size
+	var t := n.orthogonal()
+	var along := (at_or_hill(p + t * h) - at_or_hill(p - t * h)) / size
+	if maxf(absf(out), absf(along)) > float(cfg.slabs.steep):
+		return false
+	var up := Vector3(-n.x * out - t.x * along, 1.0, -n.y * out - t.y * along).normalized()
+	var x := up.cross(Vector3(cos(size * 997.0), 0.0, sin(size * 997.0))).normalized()
+	var col := tint.lerp(earth, float(cfg.slabs.earth)) * rng.randf_range(float(cfg.slabs.light[0]), float(cfg.slabs.light[1]))
+	var bs := Basis(x, up, x.cross(up)) * Basis.from_scale(Vector3(size, size * rng.randf_range(0.7, 1.0), size * rng.randf_range(0.65, 0.95)))
+	flat.append([Transform3D(bs, Vector3(p.x, _y(a, b, u, d) + size * rng.randf_range(-0.01, 0.05), p.y)), Color(col.r, col.g, col.b)])
+	return true
+
+
+func _tuft(tufts: Array, run: Array, at_row: int, u: float, d: float, k: float, rng: RandomNumberGenerator, solid: Dictionary, M) -> void:
+	var on := _rows_at(run, at_row, u)
+	var a: Dictionary = run[int(on.x)]
+	var b: Dictionary = run[int(on.x) + 1]
+	u = on.y
+	var G: Dictionary = cfg.grass
+	var p := _spot(a, b, u, d)
+	if not _free(a, b, p, d, solid, M):
+		return
+	var kind := int(rng.randf() * (G.kinds as Array).size())
+	var L: Dictionary = HillPlants.C().colour
+	var by: Array = L.straw if HillPlants.kind(G.kinds[kind]).has("straw") else L.other
+	var lum := rng.randf_range(float(L.light[0]), float(L.light[1]))
+	tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k * rng.randf_range(float(G.tall[0]), float(G.tall[1])), k)), Vector3(p.x, _y(a, b, u, d), p.y)), Color(lum * float(by[0]), lum * float(by[1]), lum * float(by[2])), kind])
+
+
+func _hang(node: Node3D, name: String, list: Array, shapes: Array, mat: Material, shadow: bool, until: float) -> void:
 	var cells := {}
 	for e: Array in list:
 		var o: Vector3 = (e[0] as Transform3D).origin
@@ -726,15 +856,16 @@ func _hang(node: Node3D, name: String, list: Array, shapes: Array, mat: Material
 				mm.set_instance_color(i, all[mine[i]][1])
 			var mi := MultiMeshInstance3D.new()
 			mi.name = name
+			mi.set_meta("what", name)                             # (for tests/qa/bank_things.gd: Godot changes a name that is there twice)
 			mi.multimesh = mm
 			mi.material_override = mat
 			mi.position = mid
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.visibility_range_end = float(cfg.stones.range)
+			mi.visibility_range_end = until
 			node.add_child(mi)
 
 
-## Rounded pebbles of 14 triangles, and dry tufts.
+## Rounded pebbles of 14 triangles, flat stones of 21 to 27.
 static func _shapes() -> Array:
 	if not _stones.is_empty():
 		return _stones
@@ -743,6 +874,14 @@ static func _shapes() -> Array:
 	_stone_mat.vertex_color_is_srgb = true
 	_stone_mat.roughness = 1.0
 	_stone_mat.metallic_specular = 0.15
+	var K: Dictionary = cfg.stones.picture                     # O1 C: real rock on them: without it a flat stone was a piece of paper
+	_stone_mat.albedo_texture = load(K.c)
+	_stone_mat.albedo_color = Color(pow(1.0 / float(K.mean[0]), 1.0 / 2.2), pow(1.0 / float(K.mean[1]), 1.0 / 2.2), pow(1.0 / float(K.mean[2]), 1.0 / 2.2))      # (its own colour taken out: theirs comes with each stone)
+	_stone_mat.normal_enabled = true
+	_stone_mat.normal_texture = load(K.n)
+	_stone_mat.uv1_triplanar = true
+	_stone_mat.uv1_world_triplanar = true
+	_stone_mat.uv1_scale = Vector3.ONE * float(K.per_m)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4127
 	for shape in 3:
@@ -772,27 +911,38 @@ static func _shapes() -> Array:
 		for p in v:
 			nr.append((p + Vector3(0, 0.12, 0)).normalized())
 		_stones.append(_mesh(v, nr, ix))
-	var G: Dictionary = cfg.grass
-	for shape in 3:
+	for shape in 3:                                            # O1 C: a flat stone 1 m across: a broken edge in the earth, a rim, and a top that is nearly level
+		var n := 7 + shape
 		var v := PackedVector3Array()
 		var nr := PackedVector3Array()
-		var uv := PackedVector2Array()
-		var c := PackedColorArray()
 		var ix := PackedInt32Array()
-		for i in int(G.blades):
-			var a := TAU * (i + rng.randf()) / int(G.blades)
-			var o := Vector3(cos(a), 0, sin(a))
-			var side := Vector3(-o.z, 0, o.x).rotated(Vector3.UP, rng.randf_range(-0.7, 0.7))
-			var foot := o * float(G.spread) * sqrt(rng.randf())
-			var h := rng.randf_range(float(G.tall[0]), float(G.tall[1]))
-			var top := foot + o * h * rng.randf_range(float(G.lean[0]), float(G.lean[1])) + Vector3.UP * h
-			for e: Array in [[foot - Vector3.UP * 0.03, -1.0, 0.0], [foot - Vector3.UP * 0.03, 1.0, 0.0], [top, 0.0, 1.0]]:      # (as HillGrass._clump makes them)
-				ix.append(v.size())
-				v.append(e[0])
+		var col := PackedColorArray()
+		var ring := []
+		for i in n:
+			var a := TAU * (i + rng.randf_range(-0.42, 0.42)) / n
+			ring.append(Vector3(cos(a), rng.randf_range(0.03, 0.12), sin(a)))
+			var far := rng.randf_range(0.34, 0.57)
+			ring[-1] = Vector3(ring[-1].x * far, ring[-1].y, ring[-1].z * far)
+		for i in n:                                            # (its sides, each lit by itself)
+			var p0: Vector3 = ring[i]
+			var p1: Vector3 = ring[(i + 1) % n]
+			var side := Vector3(p0.x + p1.x, 0.35, p0.z + p1.z).normalized()
+			for c: Vector3 in [Vector3(p0.x * 1.06, -0.12, p0.z * 1.06), Vector3(p1.x * 1.06, -0.12, p1.z * 1.06), p1, p0]:
+				v.append(c)
 				nr.append(side)
-				uv.append(Vector2(e[1], e[2]))
-				c.append(Color(1.0, rng.randf_range(0.3, 1.0), 0.0))      # (red 1: straw, hardly any green)
-		_tufts.append(_mesh(v, nr, ix, uv, c))
+				col.append(Color.WHITE * (0.45 if c.y < 0.0 else 0.8))      # (darker where it goes into the earth)
+			ix.append_array(PackedInt32Array([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3]))
+		var base := v.size()
+		for c: Vector3 in ring:
+			v.append(c)
+			nr.append(Vector3(c.x * 0.7, 1.0, c.z * 0.7).normalized())
+			col.append(Color.WHITE)
+		v.append(Vector3(rng.randf_range(-0.1, 0.1), 0.13, rng.randf_range(-0.1, 0.1)))
+		nr.append(Vector3.UP)
+		col.append(Color.WHITE)
+		for i in n:
+			ix.append_array(PackedInt32Array([base + i, base + (i + 1) % n, base + n]))
+		_slabs.append(_mesh(v, nr, ix, PackedVector2Array(), col))
 	return _stones
 
 
@@ -803,6 +953,7 @@ static func _mesh(v: PackedVector3Array, n: PackedVector3Array, ix: PackedInt32A
 	arr[Mesh.ARRAY_NORMAL] = n
 	if not uv.is_empty():
 		arr[Mesh.ARRAY_TEX_UV] = uv
+	if not c.is_empty():
 		arr[Mesh.ARRAY_COLOR] = c
 	arr[Mesh.ARRAY_INDEX] = ix
 	var mesh := ArrayMesh.new()
