@@ -1,0 +1,575 @@
+{
+  "_about": "The game's UI icons. Every picture is rendered in Blender from the game's own 3D models by tools/kit/props/icons.py (notes in tools/kit/props/ICONS.md). 'top_bar' icons are 96 x 96 pixels and are drawn small (about 28 pixels) beside the numbers at the top of the screen. 'build_cards' are 256 x 192 pictures of things the player places, and of the jobs a house can have. 'file' is the picture on its plain plate, ready to show; 'master' is the same picture with a see-through background, in case the plate changes (the master folder has a .gdignore file, so Godot does not load it or put it in the game; it is source art only). 'shows' says what is in the picture and 'from' says which model it was rendered from.",
+  "plate": {
+    "style": "rounded square, plain warm grey-ochre, thin darker edge",
+    "top": [
+      214,
+      203,
+      178
+    ],
+    "bottom": [
+      190,
+      177,
+      148
+    ],
+    "edge": [
+      128,
+      114,
+      88
+    ]
+  },
+  "top_bar": {
+    "coin": {
+      "file": "res://ui/icons/coin.png",
+      "master": "godot/ui/icons/master/coin.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "Two short stacks of gold coins, one coin leaning on them",
+      "from": "new model: icon_models.coin_stack()"
+    },
+    "families": {
+      "file": "res://ui/icons/families.png",
+      "master": "godot/ui/icons/master/families.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A man in a cap, a woman in a headscarf and a child",
+      "from": "new model: icon_models.family()"
+    },
+    "water": {
+      "file": "res://ui/icons/water.png",
+      "master": "godot/ui/icons/master/water.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A wooden bucket full of water with a rope handle",
+      "from": "new model: icon_models.bucket()"
+    },
+    "food": {
+      "file": "res://ui/icons/food.png",
+      "master": "godot/ui/icons/master/food.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "Food: a fish in front of a lemon and a wine bottle",
+      "from": "new model: icon_models.food_trio()"
+    },
+    "fish": {
+      "file": "res://ui/icons/fish.png",
+      "master": "godot/ui/icons/master/fish.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "One large fish, head to the left (fish only)",
+      "from": "new model: icon_models.fish()"
+    },
+    "tuna": {
+      "file": "res://ui/icons/tuna.png",
+      "master": "godot/ui/icons/master/tuna.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A big plump tuna, dark blue with yellow fins",
+      "from": "new model: icon_models.tuna()"
+    },
+    "bread": {
+      "file": "res://ui/icons/bread.png",
+      "master": "godot/ui/icons/master/bread.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A round loaf with three cuts, and a small roll",
+      "from": "new model: icon_models.bread()"
+    },
+    "salted_fish": {
+      "file": "res://ui/icons/salted_fish.png",
+      "master": "godot/ui/icons/master/salted_fish.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A small keg heaped with salt, two fish lying across it",
+      "from": "new model: icon_models.salted_fish()"
+    },
+    "fuel": {
+      "file": "res://ui/icons/fuel.png",
+      "master": "godot/ui/icons/master/fuel.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A small upright bundle of split firewood tied with two cords",
+      "from": "new model: icon_models.firewood_bundle()"
+    },
+    "faith": {
+      "file": "res://ui/icons/faith.png",
+      "master": "godot/ui/icons/master/faith.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A stone roadside cross on a stepped plinth",
+      "from": "new model: icon_models.wayside_cross()"
+    },
+    "stone": {
+      "file": "res://ui/icons/stone.png",
+      "master": "godot/ui/icons/master/stone.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A stepped stack of cut stone blocks, seen from the left",
+      "from": "godot/kit/props/resources/stone_stack.glb (Fill2)"
+    },
+    "wood": {
+      "file": "res://ui/icons/wood.png",
+      "master": "godot/ui/icons/master/wood.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A pile of long logs lying flat, seen end-on from the right",
+      "from": "godot/kit/props/resources/log_pile.glb (Fill1)"
+    },
+    "porters": {
+      "file": "res://ui/icons/porters.png",
+      "master": "godot/ui/icons/master/porters.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A man walking bent under a big sack, with a staff",
+      "from": "new model: icon_models.porter()"
+    },
+    "mules": {
+      "file": "res://ui/icons/mules.png",
+      "master": "godot/ui/icons/master/mules.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A pack mule from the side: long ears, two panniers",
+      "from": "new model: icon_models.mule()"
+    },
+    "approval": {
+      "file": "res://ui/icons/approval.png",
+      "master": "godot/ui/icons/master/approval.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A green laurel wreath, open at the top, tied with a red ribbon",
+      "from": "new model: icon_models.laurel_wreath()"
+    },
+    "stuck": {
+      "file": "res://ui/icons/stuck.png",
+      "master": "godot/ui/icons/master/stuck.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "An orange three-cornered warning sign with a black mark",
+      "from": "new model: icon_models.warning_sign()"
+    },
+    "tartana": {
+      "file": "res://ui/icons/tartana.png",
+      "master": "godot/ui/icons/master/tartana.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A tartana under sail, seen from the side: one mast",
+      "from": "the new tartana (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), sail set"
+    },
+    "leudo": {
+      "file": "res://ui/icons/leudo.png",
+      "master": "godot/ui/icons/master/leudo.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A leudo hauled out on rollers, sail furled: a big hull, its mast and yard",
+      "from": "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out"
+    },
+    "lime": {
+      "file": "res://ui/icons/lime.png",
+      "master": "godot/ui/icons/master/lime.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A wooden bin heaped with white lime",
+      "from": "godot/kit/props/goods/lime_bin.glb (Fill2)"
+    },
+    "tiles": {
+      "file": "res://ui/icons/tiles.png",
+      "master": "godot/ui/icons/master/tiles.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A stack of curved clay roof tiles",
+      "from": "godot/kit/props/goods/roof_tile_stack.glb (Fill2)"
+    },
+    "grapes": {
+      "file": "res://ui/icons/grapes.png",
+      "master": "godot/ui/icons/master/grapes.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A bunch of dark grapes with two vine leaves",
+      "from": "new model: icon_models.grape_bunch()"
+    },
+    "clay": {
+      "file": "res://ui/icons/clay.png",
+      "master": "godot/ui/icons/master/clay.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A heap of brown clay with loose clods on it",
+      "from": "godot/kit/props/goods/clay_heap.glb (Fill2)"
+    },
+    "olives": {
+      "file": "res://ui/icons/olives.png",
+      "master": "godot/ui/icons/master/olives.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "An olive twig: narrow leaves, green olives and two ripe dark ones",
+      "from": "new model: icon_models.olive_twig()"
+    }
+  },
+  "build_cards": {
+    "well": {
+      "file": "res://ui/icons/well.png",
+      "master": "godot/ui/icons/master/well.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A stone well with a windlass (stand-in until the final wells are modelled)",
+      "from": "godot/kit/props/street/well.glb"
+    },
+    "shrine": {
+      "file": "res://ui/icons/shrine.png",
+      "master": "godot/ui/icons/master/shrine.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A roadside shrine: the kit's wall niche on a stone pillar with a tiled cap",
+      "from": "godot/kit/shrine.glb + pillar built in icons.py"
+    },
+    "fish_stall": {
+      "file": "res://ui/icons/fish_stall.png",
+      "master": "godot/ui/icons/master/fish_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall with a canopy, fish on the slab and fish crates in front",
+      "from": "godot/kit/props/market/stall_fish.glb (Fill2), stall_canopy.glb, harbour/fish_crate.glb"
+    },
+    "wood_store": {
+      "file": "res://ui/icons/wood_store.png",
+      "master": "godot/ui/icons/master/wood_store.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A lean-to shed with stacked firewood",
+      "from": "new model: icon_models.lean_to() + godot/kit/props/goods/firewood_stack.glb"
+    },
+    "chapel": {
+      "file": "res://ui/icons/chapel.png",
+      "master": "godot/ui/icons/master/chapel.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A small white chapel with a bell-cote and cross over the door",
+      "from": "new model: icon_models.chapel()"
+    },
+    "store_house": {
+      "file": "res://ui/icons/store_house.png",
+      "master": "godot/ui/icons/master/store_house.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A two-storey stone store (magazzino) with a wide arched door and a hoist",
+      "from": "new model: icon_models.store_house() + kit barrels, crates, sacks"
+    },
+    "dock": {
+      "file": "res://ui/icons/dock.png",
+      "master": "godot/ui/icons/master/dock.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A wooden dock running out over the water, with a moored gozzo",
+      "from": "harbour kit dock pieces (tools/kit/props/dock.py: abutment, walkways, rails, lamp, head) + boat/gozzo.glb"
+    },
+    "slipway": {
+      "file": "res://ui/icons/slipway.png",
+      "master": "godot/ui/icons/master/slipway.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A stone slipway down into the water with a boat hauled up on it",
+      "from": "godot/kit/props/shore/slipway.gltf, quay_wall_2400.gltf, boat/gozzo.glb (Beached)"
+    },
+    "dockhouse": {
+      "file": "res://ui/icons/dockhouse.png",
+      "master": "godot/ui/icons/master/dockhouse.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "Dockhouse level 1: a pier head with a small store and a hand hoist",
+      "from": "godot/kit/props/dockhouse/dockhouse.glb (Level1)"
+    },
+    "home": {
+      "file": "res://ui/icons/home.png",
+      "master": "godot/ui/icons/master/home.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A plain two-storey house front, pink plaster and green shutters",
+      "from": "new model: icon_models.house_home()"
+    },
+    "fishing": {
+      "file": "res://ui/icons/fishing.png",
+      "master": "godot/ui/icons/master/fishing.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A gozzo fishing boat pulled up, with a heap of net and a crate of fish",
+      "from": "godot/kit/props/boat/gozzo.glb (Beached), harbour/net_heap.glb, harbour/fish_crate.glb"
+    },
+    "woodcutter": {
+      "file": "res://ui/icons/woodcutter.png",
+      "master": "godot/ui/icons/master/woodcutter.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "An axe stuck in a chopping block, split logs around it",
+      "from": "new model: icon_models.chopping_block()"
+    },
+    "quarry": {
+      "file": "res://ui/icons/quarry.png",
+      "master": "godot/ui/icons/master/quarry.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A pick leaning on cut stone blocks",
+      "from": "godot/kit/props/resources/stone_block.glb + new model: icon_models.pickaxe()"
+    },
+    "anchovy_stall": {
+      "file": "res://ui/icons/anchovy_stall.png",
+      "master": "godot/ui/icons/master/anchovy_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from the left: trays of silver anchovies on salt and heaped on the table, a lampara in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, buildings/display_anchovies.glb, buildings/lampara.glb"
+    },
+    "shellfish_stall": {
+      "file": "res://ui/icons/shellfish_stall.png",
+      "master": "godot/ui/icons/master/shellfish_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from the left: trays of mussels and scallops on the table, two lobster pots in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, buildings/display_shellfish.glb, harbour/lobster_pot.glb"
+    },
+    "lemon_stall": {
+      "file": "res://ui/icons/lemon_stall.png",
+      "master": "godot/ui/icons/master/lemon_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from the front: baskets of fruit on the table, three baskets of lemons in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, display_fruit.glb (Fill2), resources/lemon_basket.glb"
+    },
+    "clothing_stall": {
+      "file": "res://ui/icons/clothing_stall.png",
+      "master": "godot/ui/icons/master/clothing_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from its right end: white and blue bolts of cloth on the table, white and red bolts stacked in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, goods/linen_bolts.glb (some dyed for the picture)"
+    },
+    "trade_post": {
+      "file": "res://ui/icons/trade_post.png",
+      "master": "godot/ui/icons/master/trade_post.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The trade post: a stone customs shed with a wide plank door, a hoist over the loft door, a tiled lean-to and a red pennant",
+      "from": "godot/kit/props/buildings/trade_post.glb"
+    },
+    "outpost_camp": {
+      "file": "res://ui/icons/outpost_camp.png",
+      "master": "godot/ui/icons/master/outpost_camp.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "An outpost camp: a plank-roofed lean-to on poles on a dry-stone platform, with a cooking fire",
+      "from": "godot/kit/props/buildings/outpost_camp.glb"
+    },
+    "osteria": {
+      "file": "res://ui/icons/osteria.png",
+      "master": "godot/ui/icons/master/osteria.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The osteria seen from the left: ochre house with an open arched door, a sign, and a vine pergola with a table",
+      "from": "godot/kit/props/buildings/osteria.glb"
+    },
+    "church": {
+      "file": "res://ui/icons/church.png",
+      "master": "godot/ui/icons/master/church.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",
+      "from": "godot/kit/props/buildings/church_rustic.glb"
+    },
+    "church_big": {
+      "file": "res://ui/icons/church_big.png",
+      "master": "godot/ui/icons/master/church_big.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The big church seen from the left: dressed stone front, bell tower, long nave",
+      "from": "godot/kit/props/buildings/church.glb"
+    },
+    "anchovy": {
+      "file": "res://ui/icons/anchovy.png",
+      "master": "godot/ui/icons/master/anchovy.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A boat's lampara on its pole beside a tray of anchovies",
+      "from": "godot/kit/props/buildings/lampara.glb, buildings/display_anchovies.glb"
+    },
+    "shellfish": {
+      "file": "res://ui/icons/shellfish.png",
+      "master": "godot/ui/icons/master/shellfish.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A domed wicker lobster pot with a tray of mussels and scallops in front",
+      "from": "godot/kit/props/harbour/lobster_pot.glb, buildings/display_shellfish.glb"
+    },
+    "lemon_grower": {
+      "file": "res://ui/icons/lemon_grower.png",
+      "master": "godot/ui/icons/master/lemon_grower.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "Two wicker baskets heaped with lemons",
+      "from": "godot/kit/props/resources/lemon_basket.glb"
+    },
+    "winemaker": {
+      "file": "res://ui/icons/winemaker.png",
+      "master": "godot/ui/icons/master/winemaker.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A large wine cask lying on its cradle, a basket of grapes in front",
+      "from": "godot/kit/props/resources/wine_cask.glb, goods/grape_basket.glb"
+    },
+    "fibre_gatherer": {
+      "file": "res://ui/icons/fibre_gatherer.png",
+      "master": "godot/ui/icons/master/fibre_gatherer.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A tied sheaf of pale stalks standing on end, a second one lying beside it (placeholder good)",
+      "from": "new model: icon_models.sheaf()"
+    },
+    "clothing_workshop": {
+      "file": "res://ui/icons/clothing_workshop.png",
+      "master": "godot/ui/icons/master/clothing_workshop.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "Three stacks of rolled bolts of cloth: white, indigo blue and madder red",
+      "from": "godot/kit/props/goods/linen_bolts.glb (Fill2, Fill1, Fill0; two dyed for the picture)"
+    },
+    "pier": {
+      "file": "res://ui/icons/pier.png",
+      "master": "godot/ui/icons/master/pier.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "PLACEHOLDER: the dock picture, mirrored",
+      "from": "PLACEHOLDER: copied from the dock icon (plan H1)"
+    },
+    "breakwall": {
+      "file": "res://ui/icons/breakwall.png",
+      "master": "godot/ui/icons/master/breakwall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "PLACEHOLDER: the dock picture with a grey stone L drawn over its water",
+      "from": "PLACEHOLDER: drawn over the dock icon (live goods L4)"
+    },
+    "quay": {
+      "file": "res://ui/icons/quay.png",
+      "master": "godot/ui/icons/master/quay.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A paved stone quay with one bend and two gozzi, bow in",
+      "from": "drawn by tools/icons/make_quay_icon.py (not rendered from a model: a quay is laid by code)"
+    },
+    "piazzetta": {
+      "file": "res://ui/icons/piazzetta.png",
+      "master": "godot/ui/icons/master/piazzetta.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A small paved square with two market stalls",
+      "from": "drawn by tools/icons/make_piazzetta_icon.py (not rendered from a model: a piazzetta has no model of its own)"
+    }
+  }
+}
