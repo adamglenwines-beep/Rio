@@ -3,6 +3,7 @@ extends RefCounted
 ##   --play --plotdraw --askplots --qa=res://tests/qa/steps_bank.gd --qasave=late      (without a window; about a minute)
 ## 1. over every square cut away for a bank or a flight something is drawn   2. no bank lies over a tread   3. nothing that grows or lies about stands on cut ground
 ## 4. a terrace wall built beside a lane and pulled down again leaves the banks as they were; one that would stand on a bank is refused
+## 5. a road drawn across a terrace wall: 1 to 3 again, and taken away nothing is left of it
 const QA := preload("res://tests/qa/qa.gd")
 const Walls := preload("res://tests/qa/player_terraces.gd")
 var m
@@ -39,6 +40,7 @@ func run(m_) -> void:
 	_treads()
 	await _growing()
 	await _terrace()
+	await _road()
 	print("Bank: %s" % ("PASS" if bad == 0 else "FAIL, %d wrong" % bad))
 	m.get_tree().quit()
 
@@ -83,7 +85,7 @@ func _covered() -> void:
 			var p := Vector2((c % wide + 0.5) * f.CUT_CELL, (c / wide + 0.5) * f.CUT_CELL) + mr.position - sh
 			var hit := false
 			for t in T.get(Vector2i(floori(p.x * 2.0), floori(p.y * 2.0)), []):
-				if Geometry2D.point_is_inside_triangle(p, t[0], t[1], t[2]):
+				if Geometry2D.point_is_inside_triangle(p, t[0], t[1], t[2]) or Geometry2D.point_is_inside_triangle(p + Vector2(0.013, 0.007), t[0], t[1], t[2]):      # (a spot right on the line between two triangles is in neither)
 					hit = true
 					break
 			if not hit:
@@ -202,3 +204,35 @@ func _terrace() -> void:
 	Terraces.remove(int(w.id))
 	await _calm()
 	say(_state() == before, "the wall pulled down: the same banks and the same cut ground as before")
+
+
+func _road() -> void:
+	var R = preload("res://tests/qa/redraw.gd").new()
+	R.m = m
+	R.f = f
+	var lane: Array = R._free_lane()
+	if lane.is_empty():
+		print("Bank: no room for a new road in this town: not tried")
+		return
+	var w := {}
+	for t in range(4, 16):
+		if w.is_empty():
+			w = Walls.build(f, (lane[0] as Vector2).lerp(lane[2], t / 19.0), 14.0)
+	await _calm()
+	var before := _state()
+	print("Bank: a road from %.1f,%.1f to %.1f,%.1f, over a terrace wall: %s" % [lane[0].x, lane[0].y, lane[2].x, lane[2].y, not w.is_empty()])
+	f.set_tool("draw")
+	f.drawing = lane
+	f.finish_path()
+	await _calm()
+	say(_state() != before, "the new road has the hill cut away beside it")
+	_covered()
+	_treads()
+	await _growing()
+	f.plots.remove_path(f.plots.paths.size() - 1)
+	f.refresh()
+	await _calm()
+	say(_state() == before, "the road taken away: the same banks and the same cut ground as before it")
+	if not w.is_empty():
+		Terraces.remove(int(w.id))
+		await _calm()

@@ -225,6 +225,7 @@ void fragment() {
 	float worn = wear_here.r * wear_amount * spot.z;
 	worn = smoothstep(0.38, 0.62, worn * 1.25 + (n2 - 0.5) * 0.45 - (nh.b - 0.5) * 0.4 * tex_amount);
 	float gravel = seam.w * spot.z * (1.0 - smoothstep(seam.y, seam.z, dist)) * (on_bank.y > 0.5 ? on_bank.x : clamp(wear_here.g * seam.x, 0.0, 1.0));
+	gravel *= smoothstep(0.42, 0.66, normalize(wn).y);        // (none on a steep bank: it would be drawn out into streaks there, and loose stones roll down)
 	worn = max(worn, smoothstep(0.2, 0.55, gravel * 1.2 + (n2 - 0.5) * 0.6));
 	vec3 packed = wear_colour * g_packed;
 	if (worn > 0.0) {
