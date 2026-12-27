@@ -55,6 +55,18 @@ shore_lace={
 "type": "sampler2D",
 "value": "res://textures/foam_age.png"
 }
+shore_front={
+"type": "sampler2D",
+"value": "res://textures/foam_front.png"
+}
+shore_land={
+"type": "sampler2D",
+"value": ""
+}
+shore_long={
+"type": "vec4",
+"value": Vector4(15, 1, 4.6, 1.5)
+}
 shore_waves_at={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 1)
