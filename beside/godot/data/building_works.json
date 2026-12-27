@@ -1,0 +1,20 @@
+{
+ "about": "Live goods plan U1 (v1.222; rules in scripts/building_works.gd): a house approved to move up a level is built bigger: scaffolding goes up round it at once (on the walls open to the air), the family goes on living and working there at its old level, and after `days` game days the scaffolding comes down and the house shows its new level. The town pays when the player approves, as before. on = false: a house moves up at once, as before v1.222. Scaffolding: bay_m = the width of one bay, lift_m = the height of one lift, storey_m = metres a storey, off_m = how far out from the wall it stands. U2 (v1.227): the goods paid for are set aside and carried to the house in real loads (a person 3, a mule 8, a cart 20; stone takes 2 places) by the town's carts, mules and porters before the builders start.",
+ "on": true,
+ "days": 1.0,
+ "bay_m": 2.4,
+ "lift_m": 2.0,
+ "storey_m": 3.0,
+ "off_m": 0.35,
+ "words": {
+  "carried": "Waiting for its materials: %s carried",
+  "no_way": "Nothing can be carried there: no lane from the store house",
+  "call_off": "Call it off",
+  "call_off_tip": "Stop the work: the goods set aside and the coin go back to the town.",
+  "called_off": "Called off: the goods and coin went back.",
+  "left": "Being made bigger: about %d hour%s left",
+  "soon": "Being made bigger: almost done",
+  "started": "The builders have started: the house is made bigger in about a day.",
+  "busy": "This house is being made bigger already."
+ }
+}
