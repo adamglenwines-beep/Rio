@@ -27,7 +27,6 @@ func _init() -> void:
 	Terraces.ready()
 	Trades.ready()
 	Uses.ready()
-	Fertility.everywhere = true                                # (O13: what grows where has a test of its own)
 	_rows()
 	_short()
 	_over()

@@ -764,7 +764,7 @@ func _plants(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst
 			var kind := rng.randi() % TerraceLook.vines().size()
 			var pr := _parts(at)
 			var lv := pr.x / tst
-			if skip or pr.y < float(Island.NT.vines_tw) or pr.z < 0.999 or lv < level or lv - level > wf - 0.03 or (not _wall.is_empty() and Fertility.level("vines", at) == Fertility.NONE):      # (O13: none on red ground)
+			if skip or pr.y < float(Island.NT.vines_tw) or pr.z < 0.999 or lv < level or lv - level > wf - 0.03:
 				continue
 			var key := "%d/%d,%d" % [kind, int(floor(at.x / cell)), int(floor(at.y / cell))]
 			if not _vmany.has(key):
