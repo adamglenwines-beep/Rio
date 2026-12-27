@@ -290,6 +290,8 @@ Built in **stages**, each unlocking bigger boats:
   **The camera never goes under the water:** it stays 1.6 m above the highest crest that can come by.
 **The sea at the shore (V14, 26 Dec 2026; Adam approved it the same day):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
 others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
+**The foam (N2, 28 Dec 2026, after Adam's twelve stills in `docs/reference/beach-foam-2026-12-27/`):** on open beaches a wave turns white first beside the rocks, then along its whole length: one thick, lumpy front that slows down near
+the beach, tears into long holes behind it and leaves a thin line on the sand; each rock in its way gets a collar of foam, and a web of threads that stays on the water. Coves and harbours keep the calm above. Numbers: `godot/data/water.json` fronts.
 Every boat that moves leaves the same kind of wake, a small one behind the small boats.
 
 **Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
@@ -494,6 +496,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
   wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
   on the paving in front.
+- **The olive press is a house (O2, 28 Dec 2026; Adam: "actually just make it a new house type for now").** No building of its own:
+  its button stays among the placed buildings and starts choosing a house (40 coin, half back). One press house serves three grower
+  families and its own family works it. A board, a stone mill, a screw press, jars and mats show it from the lane, clear of doors
+  and lane. Numbers: `godot/data/press_yard.json`.
 - **Roof colour (v1.271).** Clay roofs are a little paler and softer than the first tiled roofs (same hue).
 - **Shop fronts (v1.266, plan OS).** Each osteria looks a little different. The game chooses its front from the
   house's wall that faces the paving, the space in front and the house's level, with a little chance: always an

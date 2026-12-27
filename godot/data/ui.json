@@ -32,7 +32,7 @@
    "slipway": "slipway",
    "dockhouse": "dockhouse",
    "market_stall": "fish_stall",
-   "olive_press": "store_house",
+   "olive_press": "olive_press",
    "mule_stable": "store_house",
    "small_mule_stable": "store_house",
    "cistern": "well",
@@ -70,10 +70,11 @@
    "winemaker": "winemaker",
    "fibre_gatherer": "fibre_gatherer",
    "clothing_workshop": "clothing_workshop",
-   "clay_digger": "quarry",
-   "potter": "clothing_workshop",
-   "baker": "clothing_workshop",
-   "olive_grower": "lemon_grower"
+   "clay_digger": "clay",
+   "potter": "pottery",
+   "baker": "bread",
+   "olive_grower": "olives",
+   "olive_press": "olive_press"
   }
  },
  "sizes": {
@@ -142,7 +143,7 @@
   ]
  },
  "production": {
-  "about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel). v1.170 (Adam's mock-up): a good that families ask for is drawn as supply (delivered, in families) against demand (families who want it), with the shortage shaded in `shortage`; days_most = the most days of stock a badge counts ('20+ days'); words = every line of the screen (the list's badges, the two cards, the Why list, the chain button).",
+  "about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel). v1.170 (Adam's mock-up): a good that families ask for is drawn as supply (delivered, in families) against demand (families who want it), with the shortage shaded in `shortage`; days_most = the most days of stock a badge counts ('20+ days'); words = every line of the screen (the list's badges, the two cards, the Why list, the chain button). O5: spoiled = the colour of the bars that show what spoiled each night (and the words' own under the graph); one = a good's name for a single piece.",
   "width": 1300,
   "height": 590,
   "shift_down": -22,
@@ -160,6 +161,11 @@
    "fuel": "fuel"
   },
   "shortage": "#8f3a36",
+  "spoiled": "#a9b23a",
+  "one": {
+   "lemons": "lemon",
+   "anchovies": "anchovy"
+  },
   "days_most": 20,
   "words": {
    "sort_by": "Sort by",
@@ -179,6 +185,11 @@
    "supply": "Supply (delivered)",
    "demand": "Demand",
    "shortage": "Shortage",
+   "spoiled": "Spoiled",
+   "spoiled_night": "Spoiled last night: %d %s",
+   "spoiled_span": "%d in %d days",
+   "crates": "crates",
+   "crate": "crate",
    "short_by": "SHORT BY",
    "to_fix": "TO FIX IT",
    "short_big": "%d famil%s a day",
@@ -191,7 +202,7 @@
    "fix_none": "Nothing to fix",
    "fix_nobody": "Nobody here makes %s. Build a maker of it, or bring it in by boat.",
    "fix_lost": "Enough is made. It does not reach the families.",
-   "fix_lost_sub": "%d a day is lost on the way. See Why, and the chain.",
+   "fix_lost_sub": "%d spoiled last night. See Why, and the chain.",
    "fix_idle": "Get the %d idle %s famil%s working",
    "fix_idle_sub": "That alone covers the gap. See Why for what stops them.",
    "fix_idle_more": "Get the %d idle %s famil%s working and add %d more",
@@ -335,6 +346,38 @@
   "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
  "_tools_about": "Build-bar plan B1, B2 (v1.272): key = the letter that picks the tool (free letters only: W A S D Q E R F T, M, X, Z, Y and 1 to 9 are taken); icon = its line picture on the square button.",
+ "function_menu": {
+  "about": "O17 (28 Dec 2026, Adam: 'smaller building functions menu ... Use Manor Lords as inspiration. It has icons that you can hover over'): the house functions as small squares in two short rows (scripts/function_menu.gd). The square is in the function's own colour, the one its houses are painted in (data/trades.json colours); its picture is ui/icons/functions/<function>.png (tools/icons/make_function_icons.py), else the one of icons.jobs. levels = the groups from left to right, each with as many small house marks above it as its level: the level at which a family first asks for the good. It is an order only and locks nothing. A name that the game does not have yet is left out (furniture_maker waits for O16); a function that no group names goes into the last group. rows = how many squares stand above each other. square, picture = their sides; gap = between squares, group_gap = between groups; mark = the size of a house mark, count = the letters of the number of houses; edge = the bright edge of the chosen one; dim = how much of a square is left when this house cannot be it. cards: what the small card says on hovering: from, to = pictures of what it uses and makes (data/icons.json), line = one short line, no = why this house cannot be it, in a few words. words: hint_one, hint_house, hint_brush = the line above the squares (no house chosen; a house chosen; painting many); no_sea, bad_terrace = the other reasons.",
+  "rows": 2, "square": 42, "picture": 36, "gap": 4, "group_gap": 16, "mark": 11, "count": 10, "edge": 3, "dim": 0.3,
+  "levels": [
+   ["home", "fishing", "woodcutter", "quarry"],
+   ["anchovy", "lemon_grower", "fibre_gatherer", "baker"],
+   ["winemaker", "osteria_house", "clothing_workshop", "clay_digger", "furniture_maker"],
+   ["shellfish", "potter", "olive_grower"]
+  ],
+  "words": {
+   "one": "One house", "one_line": "Click a house",
+   "hint_one": "Click a house", "hint_house": "This house", "hint_brush": "Drag over houses",
+   "no_sea": "Too far from the sea", "bad_terrace": "Its terrace cannot be worked"
+  },
+  "cards": {
+   "home": {"name": "Plain home", "from": [], "to": ["families"], "line": "No trade"},
+   "fishing": {"name": "Fishing", "from": [], "to": ["fish"], "line": "By the sea"},
+   "woodcutter": {"name": "Woodcutter", "from": [], "to": ["wood"], "line": "Near woods", "no": "No woods near"},
+   "quarry": {"name": "Quarry", "from": [], "to": ["stone"], "line": "Near a stone spot", "no": "No stone near"},
+   "anchovy": {"name": "Anchovies", "from": [], "to": ["anchovy"], "line": "By an anchovy ground", "no": "No anchovies near"},
+   "lemon_grower": {"name": "Lemon grower", "from": [], "to": ["lemon_grower"], "line": "Near a lemon terrace", "no": "No lemons near"},
+   "fibre_gatherer": {"name": "Fibre gatherer", "from": [], "to": ["fibre_gatherer"], "line": "Near the fibre field", "no": "No fibre near"},
+   "baker": {"name": "Baker", "from": [], "to": ["bread"], "line": "Needs flour"},
+   "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
+   "osteria_house": {"name": "Osteria", "from": [], "to": ["osteria"], "line": "Touches a piazza", "no": "No piazza beside it"},
+   "clothing_workshop": {"name": "Clothing workshop", "from": ["fibre_gatherer"], "to": ["clothing_workshop"], "line": "Needs fibre"},
+   "clay_digger": {"name": "Clay digger", "from": [], "to": ["clay"], "line": "Near a clay bank", "no": "No clay near"},
+   "shellfish": {"name": "Shellfish", "from": [], "to": ["shellfish"], "line": "By a shellfish spot", "no": "No shellfish near"},
+   "potter": {"name": "Potter", "from": ["clay"], "to": ["pottery", "tiles"], "line": "Needs clay"},
+   "olive_grower": {"name": "Olive grower", "from": [], "to": ["olives"], "line": "Needs an olive press", "no": "No olives near"}
+  }
+ },
  "tools": [
   {
    "id": "draw",
@@ -1160,7 +1203,7 @@
    "carts": "Carts",
    "busy": "%d of %d busy",
    "cart_steps": "Carts idle: steps block the way",
-   "lost": "%s lost",
+   "lost": "%s spoiled",
    "waiting_carrier": "Waiting for a carrier",
    "carry_free": "Carrying is free (Test tools).",
    "key_ok": "Everything waiting was carried",
