@@ -1524,7 +1524,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 					ywhys.append(yw)
 			if not ywhys.is_empty():
 				body.text += "\nCANNOT ORDER: " + " ".join(ywhys)
-	if Works.is_works(str(s.kind)):               # S1
+	if str(s.kind) == "salting_house" and not s.has("site"):   # O7: last night in a few lines, each with its picture
+		body.text = "" if Works.on else "Mills and works are switched off in Test tools: it does nothing."
+		_salting_lines(s)
+	elif Works.is_works(str(s.kind)):             # S1
 		var wb := Towns.book(owner_town(s.at))
 		var W: Dictionary = Works.cfg.works[str(s.kind)]
 		var wl: Dictionary = wb.get("works_last", {}).get(str(s.kind), {})
@@ -1535,10 +1538,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
 		if str(wl.get("why", "")) != "":
 			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
-		if W.has("takes_spare"):
-			body.text += "\nEach day it takes %s of the catch before it goes to the stalls (one share from each fishing family) and salts it with %s.\nSalted fish keeps: it stays in the town's stock until sold at its stall or to the trading ship." % [_goods_words(W.takes_spare), _goods_words(W.takes)]
-			if int(wb.stock.get("salt", 0)) < int(W.takes.get("salt", 0)):
-				body.text += "\nSalt comes by the trading ship: ask for it at the trade post."
 		if W.takes.has("grain") and int(wb.stock.get("grain", 0)) < int(W.takes.grain):
 			body.text += "\nGrain comes by the trading ship: build a trade post at the dock and ask for grain there."
 		if not Works.on:
@@ -2144,6 +2143,29 @@ func house_facts(h: Dictionary) -> String:
 	if h.get("use", "home") == "quarry":
 		t += "\nIt cuts %d stone every rent day." % (int(Trades.cfg.trades.quarry.yield) * homes)
 	return t.strip_edges()
+
+
+## O7: a salting house's card: what it saved last night, what spoiled all the same and why, and the salt.
+func _salting_lines(s: Dictionary) -> void:
+	for ln in Salting.card(Towns.book(owner_town(s.at)), str(s.at)):
+		var row := HBoxContainer.new()
+		row.name = "SaltingLine"
+		row.add_theme_constant_override("separation", 8)
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = str(Works.cfg.works.salting_house.words.tip)
+		picker_box.add_child(row)
+		var pic := TextureRect.new()
+		pic.texture = GameUI.icon(str(ln.icon))
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(28, 28)
+		pic.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(pic)
+		var lb := GameUI.style_label(Label.new(), "text")
+		lb.text = str(ln.words)
+		if bool(ln.bad):
+			lb.add_theme_color_override("font_color", GameUI.col("problem"))
+		row.add_child(lb)
 
 
 ## A live-goods place key ("stall:12", "store:9": the number is the building's place in `services`) in words.

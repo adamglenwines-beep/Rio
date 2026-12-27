@@ -23,7 +23,7 @@ func day(n: int, fish_made: int, set_aside: int, salted: int, wanted: int, got: 
 		"makers": [{"good": "fish", "key": "fish", "job": "Fisher", "n": 6, "made": fish_made, "at": Vector2(1, 1)}],
 		"goods": {
 			"fish": good(fish_made, fish_made - lost, {"made": fish_made, "eaten": 6, "bought": fish_made - 6 - set_aside - lost, "salting": set_aside, "spoiled": lost}, wanted, got, 0, 0, lost),
-			"salt": good(0, 2 if salted > 0 else 0, {"ship_in": 2, "salting": 2 if salted > 0 else 0}, 0, 0, 8, 2),
+			"salt": good(0, 3 if salted > 0 else 0, {"ship_in": 2, "salting": 3 if salted > 0 else 0}, 0, 0, 8, 2),
 			"salted_fish": good(salted, 4, {"salting_made": salted, "bought": 4}, wanted, got, 12)}}
 
 
@@ -38,7 +38,7 @@ func _initialize() -> void:
 	# 1. what makes what
 	ok(Chain.recipe("fish").is_empty(), "fish is made from nothing")
 	var R := Chain.recipe("salted_fish")
-	ok(str(R.kind) == "salting_house" and bool(R.inputs.fish.spare) and not bool(R.inputs.salt.spare) and int(R.makes) == int(Works.cfg.works.salting_house.makes.salted_fish), "salted fish: a salting house, fish set aside from the catch and salt from the stock")
+	ok(str(R.kind) == "salting_house" and bool(R.inputs.fish.spare) and not bool(R.inputs.salt.spare) and int(R.makes) == 20 and int(R.inputs.fish.n) == 20 and int(R.inputs.salt.n) == 10, "salted fish: a salting house, 20 fish left over and 10 salt a day at most")
 	ok(str(Chain.recipe("clothing").kind) == "clothing_workshop" and Chain.recipe("clothing").inputs.has("fibre"), "clothing: the workshop, from fibre")
 	# 2. a day on which everything works: every arrow is fine
 	Records.today = 1
@@ -48,21 +48,21 @@ func _initialize() -> void:
 	ok((m.sources as Array).size() == 2 and str(m.sources[0].key) == "salt" and str(m.sources[1].key) == "fish", "the salted fish chain has a salt row and a fish row; fish, with its own way to the market, comes last")
 	m.sources.reverse()                                     # the checks below were written fish first
 	ok(int(m.sources[0].made) == 24 and int(m.sources[0].n) == 6 and str(m.sources[0].who) == "Fisher families", "the fish row: 6 fisher families, 24 a day left over (F1, v1.211: 30 caught less the 6 eaten at the makers' own homes; 6 set aside + 18 to the market)")
-	ok(int(m.sources[0].carried) == 6 and bool(m.sources[0].carried_ok) and str(m.sources[0].label).begins_with("Set aside"), "6 fish are set aside for salting, and that is all it asks")
-	ok(str(m.sources[1].who) == "Trading ship" and int(m.sources[1].stock.held) == 8 and int(m.sources[1].carried) == 2 and bool(m.sources[1].carried_ok), "the salt row: from the trading ship, 8 in storage, 2 taken")
-	ok(int(m.works.n) == 1 and int(m.works.can) == 6 and int(m.works.made) == 6 and bool(m.works.made_ok) and str(m.works.why) == "", "the salting house can make 6 and makes 6")
+	ok(int(m.sources[0].carried) == 6 and bool(m.sources[0].carried_ok) and str(m.sources[0].label).begins_with("Left over"), "6 fish are salted, and that is all there was")
+	ok(str(m.sources[1].who) == "Trading ship" and int(m.sources[1].stock.held) == 8 and int(m.sources[1].carried) == 3 and bool(m.sources[1].carried_ok), "the salt row: from the trading ship, 8 in storage, 3 taken")
+	ok(int(m.works.n) == 1 and int(m.works.can) == 20 and int(m.works.made) == 6 and bool(m.works.made_ok) and str(m.works.why) == "", "the salting house can make 20 and makes 6")
 	ok(not (m.sources[0].side as Dictionary).is_empty() and int(m.sources[0].side.carried) == 18 and bool(m.sources[0].side.ok), "families want fish too: its own way to the market carries the 18 bought")
 	ok((m.market as Array).size() == 2 and int(m.market[0].supply) == 18 and int(m.market[0].demand) == 18 and not bool(m.market[0].short), "the market's fish line: 18 supplied, 18 wanted there (24 less the 6 fed at home), nobody short")
 	ok(int(m.market[1].supply) == 4 and (m.carriers as Dictionary).is_empty(), "the market's salted fish line: 4 sold; no carriers without a game")
-	# 3. too few shares set aside: the works stands idle and says why; fish is lost on the way to the market
+	# 3. no salt: the works stands idle and says why; fish is lost on the way to the market
 	Records.today = 2
 	(Records.days[home] as Array).append(day(2, 30, 0, 0, 30, 26, 4))
-	Towns.book(home)["works_last"] = {"salting_house": {"n": 1, "made": {}, "used": {}, "idle": 1, "why": "too little fish set aside today"}}
+	Towns.book(home)["works_last"] = {"salting_house": {"n": 1, "made": {}, "used": {}, "idle": 1, "why": "no salt"}}
 	m = Chain.build(null, [home], "salted_fish")
 	m.sources.reverse()
 	ok(str(m.sources[0].also) == "Also, a day: 6 kept at the makers' own homes, 4 spoiled.", "the other places fish went are one quiet line: " + str(m.sources[0].also))
-	ok(int(m.sources[0].carried) == 0 and not bool(m.sources[0].carried_ok), "nothing set aside: the arrow to the salting house is red")
-	ok(int(m.works.made) == 0 and not bool(m.works.made_ok) and str(m.works.why).begins_with("Too little fish"), "the salting house says why it stopped")
+	ok(int(m.sources[0].carried) == 0 and not bool(m.sources[0].carried_ok), "nothing salted while 4 spoil: the arrow to the salting house is red")
+	ok(int(m.works.made) == 0 and not bool(m.works.made_ok) and str(m.works.why).begins_with("No salt"), "the salting house says why it stopped")
 	ok(not bool(m.sources[0].side.ok) and bool(m.market[0].short), "fish was lost and families went short: the branch to the market is red and the market line is marked")
 	# 4. the fish chain on its own: makers, then the market
 	m = Chain.build(null, [home], "fish")
