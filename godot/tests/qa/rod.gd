@@ -23,8 +23,12 @@ func run(m_) -> void:
 	f._boats_sig = ""
 	f.refresh(false)
 	var today := Records.today
+	var waited := 0
 	while Records.today == today:
 		await m.get_tree().process_frame
+		waited += 1
+		if waited % 20 == 0:
+			print("Rod: waiting for the next day")
 	for i in 20:
 		await m.get_tree().process_frame
 	var all := []
@@ -118,6 +122,7 @@ func _bench(all: Array) -> void:
 		for i in 20:
 			await m.get_tree().process_frame
 		var ms := {true: [], false: []}
+		var drawn := {}
 		for r in 9:
 			print("Rod: round ", r)
 			for on: bool in ([true, false] if r % 2 else [false, true]):
@@ -128,10 +133,12 @@ func _bench(all: Array) -> void:
 				var t0 := Time.get_ticks_usec()
 				for i in 4:
 					await m.get_tree().process_frame
+				drawn[on] = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 				ms[on].append((Time.get_ticks_usec() - t0) / 4000.0)
 		for on in ms:
 			ms[on].sort()
-		print("Rod: %s: %.1f ms a frame with them, %.1f without; %d of them near" % [v[0], ms[true][4], ms[false][4], f.anglers.near.size()])
+		print("Rod: %s: %.1f ms a frame with them (%.1f to %.1f), %.1f without (%.1f to %.1f); draw calls and triangles %s with, %s without; %d of them near" % [v[0], ms[true][4], ms[true][2], ms[true][6],
+			ms[false][4], ms[false][2], ms[false][6], drawn[true], drawn[false], f.anglers.near.size()])
 
 
 func _of(T: Dictionary, house: String):
