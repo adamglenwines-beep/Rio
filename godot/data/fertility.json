@@ -1,0 +1,61 @@
+{
+ "about": "O13 (28 Dec 2026, Adam's idea after Manor Lords): fertility by island. What grows where is in each island's own file (data/islands/*.json, fertile); scripts/fertility.gd has the rule, scripts/fertility_view.gd shows it on the land and beside the pointer. Three kinds of ground for each crop: full harvest (green, a full disc), half a harvest (yellow, a half disc), and none (red, a cross: it cannot be planted there). It never changes and wears out never.",
+ "kinds": {
+  "about": "In the order of the column of icons. crop = what a terrace is planted with (terraces.json crops); salt has no terrace: that layer shows where salt pans may go.",
+  "order": ["olives", "vines", "lemons", "salt"],
+  "salt": {"name": "Salt", "icon": "res://ui/icons/salt.png"}
+ },
+ "half": 0.5,
+ "half_about": "The harvest on yellow ground, of a full one.",
+ "ring": 10.0,
+ "ring_about": "How wide the yellow ring round a green patch is (metres).",
+ "edge": {
+  "about": "The edges of the patches are not round: they come and go by about `patch` metres. high = the line above which the harvest is half goes up and down by about so many metres. soft = metres of height over which it turns.",
+  "patch": 4.5,
+  "high": 2.5,
+  "soft": 6.0
+ },
+ "salt": {
+  "about": "Where salt pans may go, on the islands that have salt: ground between from and to metres above the sea, at most shore metres from the water, that rises less than rise metres within 4 m to every side; pieces smaller than least square metres are left out.",
+  "from": 0.5,
+  "to": 5.0,
+  "shore": 45.0,
+  "rise": 0.9,
+  "least": 600.0
+ },
+ "look": {
+  "about": "The wash on the land. cell = metres between two points of the picture it is painted from (made once, beside the game, a few seconds after it has begun: make_after). full, half, none = its colours; how_much = how much of each covers the ground; dim = how much of the ground's own light is left. fade = seconds it takes to come, go or change its crop. sign = the discs on the ground, so that nobody has to tell green from red: every so many metres one, so big (metres from its middle to its rim), and how strong; sign_from = up to so many metres of camera distance they are that size, further off twice and four times as big and as far apart.",
+  "cell": 2.0,
+  "make_after": 4.0,
+  "full": [0.20, 0.62, 0.16],
+  "half": [0.95, 0.72, 0.08],
+  "none": [0.80, 0.14, 0.08],
+  "how_much": [0.50, 0.50, 0.42],
+  "dim": 0.92,
+  "fade": 0.25,
+  "sign": [14.0, 1.5, 0.75],
+  "sign_from": 90.0
+ },
+ "icons": {
+  "full": "res://ui/icons/soil_full.svg",
+  "half": "res://ui/icons/soil_half.svg",
+  "none": "res://ui/icons/soil_none.svg",
+  "button": "res://ui/tools/fertility.svg"
+ },
+ "say": {
+  "about": "Words, few of them. %s = the crop.",
+  "button": "Fertility",
+  "button_tip": "Shows where things grow. Click again (or Esc) to put it away.",
+  "full": "Full harvest",
+  "half": "Half a harvest",
+  "none": "Does not grow here",
+  "salt_full": "Salt pans may go here",
+  "salt_none": "No salt pans here",
+  "not_here": "%s do not grow here.",
+  "wall": "%s do not grow along this wall.",
+  "half_wall": " Half a harvest here.",
+  "part_wall": " Only %d m² of it can be planted.",
+  "less": "only half a harvest grows on this ground",
+  "chart": "Grows here"
+ }
+}
