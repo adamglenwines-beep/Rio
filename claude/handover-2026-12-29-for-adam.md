@@ -163,4 +163,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.480 | Fertility colours: choose a crop | [fertility](../docs/progress/adam-feedback-2026-12-28/fertility.jpg) | Nothing planned |
 | v1.483 | Salt pans, on Palmaria or Giannutri | [pans](../docs/progress/adam-feedback-2026-12-28/salt-pans.jpg) | Nothing planned |
 | v1.484 | The cart shed, back again | [shed](../docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg) | N26 will set it into the slope |
+| v1.485 | Earth beside steps, from close by | [steps](../docs/progress/adam-feedback-2026-12-28/o1c-earth-beside-steps.jpg) | Finer gravel by the treads, a few large sunken slabs, softer ledges |
 <!-- looks rows end -->
