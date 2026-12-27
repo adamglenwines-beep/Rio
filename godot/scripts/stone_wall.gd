@@ -288,6 +288,10 @@ static func backing() -> Color:
 	return Color(w().backing[0], w().backing[1], w().backing[2])
 
 
+## KA3: each wall and row of caps takes its chances from where it begins, not from how many were laid before it: one more opening somewhere else leaves its stones as they were.
+var by_place := false
+
+
 func _init(seed_: int) -> void:
 	ready()
 	_seed = seed_
@@ -392,6 +396,8 @@ func _faces(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat3
 func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array, face: float, tint_: Color, with_cap := true, cap_depth := 0.0, skip_cap := Callable(), lean := 1.0) -> void:
 	if line.size() < 2:
 		return
+	if by_place:
+		_run = hash([line[0].snapped(Vector2(0.02, 0.02)), face])
 	var W: Dictionary = w()
 	var r := roughness()
 	var cap_h := float(W.cap.height) if with_cap else 0.0
@@ -535,6 +541,8 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_: Color, depth := 0.0, skip := Callable()) -> void:
 	if line.size() < 2:
 		return
+	if by_place:
+		_run = hash([line[0].snapped(Vector2(0.02, 0.02)), face])
 	var W: Dictionary = w()
 	var K: Dictionary = W.cap
 	var was_what := what
@@ -699,7 +707,7 @@ func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth
 	var W: Dictionary = w()
 	var r := roughness()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([_seed, _run, "row", key])
+	rng.seed = hash([_seed, _run if not by_place else 0, "row", key])
 	var tan := (b - a) / L
 	var shift := rng.randf_range(-1.0, 1.0) * float(uneven[0])
 	var lift := rng.randf_range(-1.0, 1.0) * float(uneven[1])
@@ -724,18 +732,23 @@ func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth
 ## S3: one step of a stair in a lane: a row of worn blocks from side to side, each as deep as the step is at its place, so on a
 ## bend they fan out with no gaps. a, na = the middle of the step's start and its sideways; b, nb = its end; half = half the
 ## lane's width; y = the top; rise = how much the step stands above the one before (below 0: under it). Numbers: S.
-func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: float, rise: float, tint_: Color, S: Dictionary, key: int) -> void:
+func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: float, rise: float, tint_: Color, S: Dictionary, key: int, ragged := []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_seed, "step", key])
+	var from := -half                                         # KA3: ragged = [how much further in, how much further out] the row may begin and end
+	var to := half
+	if not ragged.is_empty():
+		from -= rng.randf_range(-float(ragged[0]), float(ragged[1]))
+		to += rng.randf_range(-float(ragged[0]), float(ragged[1]))
 	var W: Dictionary = w()
 	var up := 1.0 if rise >= 0.0 else -1.0
 	var hgt := absf(rise) + 0.14
 	var col0 := tint_ * float(S.light)
-	var u := -half
-	while u < half - 0.01:
+	var u := from
+	while u < to - 0.01:
 		var l := rng.randf_range(float(S.length[0]), float(S.length[1]))
-		if u + l > half - float(S.length[0]) * 0.7:
-			l = half - u
+		if u + l > to - float(S.length[0]) * 0.7:
+			l = to - u
 		var m := u + l * 0.5
 		var p0 := a + na * m
 		var p1 := b + nb * m
@@ -757,6 +770,7 @@ func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: floa
 				Vector3(maxf(0.1, wide - float(W.gap) - 0.008), hgt, deep + under + front), _colour(rng, col0), 0.25)
 		u += l
 	# what lies between the blocks, and the stair's look from far off
+	half = half if ragged.is_empty() else half - float(ragged[0])
 	if _bed == null:
 		_bed = MeshBuilder.new()
 	if lay != null:

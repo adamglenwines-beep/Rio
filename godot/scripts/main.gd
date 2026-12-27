@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.463 · Boats at a real speed, and goods for a town being built"
+const VERSION := "v1.464 · Everything you walk on joins up, and softer earth beside steps"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -541,6 +541,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
+	PlotField.StepsBank.grass_mat = hill_grass.mat            # KA3: the dry tufts beside steps
 	_hill_switched()
 	field.after_refresh = cover.rebuild
 	# crags set into the cliffs (v1.50); --nocrags

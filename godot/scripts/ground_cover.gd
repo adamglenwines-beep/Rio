@@ -278,8 +278,17 @@ func _paint_wear() -> void:
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
 	_stamps = _stamps_now
+	var P: Array = field.banks.paint(_wear, _cells, _lo, _cell)      # KA3: nothing grows on the earth beside steps; and how near an edge with open earth is
+	_wear = P[0]
 	if ground_mat:
 		var img := Image.create_from_data(_cells, _cells_z, false, Image.FORMAT_R8, _wear)
+		img.convert(Image.FORMAT_RG8)                         # (its second half: 0 = no edge near by)
+		if not (P[1] as Dictionary).is_empty():
+			var both := img.get_data()
+			for c: int in P[1]:
+				both[c * 2 + 1] = int(clampf(P[1][c], 0.0, 1.0) * 255.0)
+			img.set_data(_cells, _cells_z, false, Image.FORMAT_RG8, both)
+		field.banks.to_shader(ground_mat)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
 		ground_mat.set_shader_parameter("wear_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
 

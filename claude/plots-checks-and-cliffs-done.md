@@ -1032,3 +1032,21 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 - P2: hands and feet are the hard part. Expect about 70% of the ideal: convincing from the usual height, less so from very close, and another round after Adam has watched it.
 - H2 is the hardest movement so far: a man, a cloth-like net and the water together. Expect 60 to 70% of the ideal from this run, and another
   round after Adam has watched it.
+
+## From Parts K and N, moved over as they were finished
+- [x] v1.464 **KA3 · go · Everything you walk on joins up, and softer dirt beside it.** After K4 and K5, which change the same code, and with room in memory (as KA1). His marked pictures and the save: Rio-reference `briefs/adam-marked-up-2026-12-26`.
+  **Best of four tries**: his word for this one job, over the rule of three. Judge each beside his pictures in his own saved town, keep the best, show him that one. Stop sooner if one already matches.
+  - **In it:** pier and quay join without a seam; two flights that look like one count as one, so that they can become a ramp; the tangle of stairs at the piazza's corner; dirt with a hard edge over steps; lanes and piazzas that do not look
+    joined; the unclear preview when a road is drawn to a piazza.
+  - **Why it happens** (read in the code at v1.441, nothing was run): lane, piazza, quay and ramp each lay their own edge stones (`lane_stone.gd`, `_pad_stones()` in `field_drawing.gd`, `quay_stone.gd`, `ramp_join.gd`), each with its own list of
+    where to leave them out. No one place knows where two of them meet. And `plots.snap()` catches only other lanes (2.5 m), not the edge of an ordinary piazza or a quay.
+  - **Proposed:** one shared step before any stone is laid that finds every meeting place. Same height: no edge stones across it, and one paving runs over into the other. Different heights: one flight, side stones only on its outer sides.
+    The road tool catches on piazza and quay edges and shows the opening it will make before he clicks. You know the code better: take another way if it does the same.
+  - **Targets:** the big night picture for a road meeting a piazza (the road's outer wall runs on into the harbour wall in one line, nothing crosses the opening, slabs go over into cobbles bit by bit; **leave out** its street lamps, benches and beach
+    steps). The daytime piazza: "Copy only edges and stairs, oh and roads". The right half of the stairs picture for where steps meet dirt.
+  - **The dirt** ("i don't love the current view of the dirt"): the road's stones thin out into earth, the earth into grass, with pebbles and tufts, and no straight edge. No sheet of dirt over steps: it stops at their side, ragged. What draws that
+    sheet was not found.
+  - People, mules and carts still walk every join: the walking tests pass, and his saved town keeps its ways.
+- [x] v1.464 **KA8 · go · The odd bright square on the paving** ("Weird square/?"), by a stone house. By its shadow, one piece of paving stands higher than the next: a guess from the picture. It should lie flush. If KA3 cures it, tick it there.
+- [x] v1.462, v1.464 **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
+  drew the road on the left (`19`): one kind of stone where they meet. Tick this when all three are right.

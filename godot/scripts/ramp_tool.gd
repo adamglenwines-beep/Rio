@@ -60,6 +60,8 @@ func of_quay(s: Dictionary, w: Dictionary, out: Array, touch: Dictionary, solid:
 		from[top] = [top - (w["in"] as Vector2) * 1.2, float(w.head_y)]
 	var head: Vector2 = w.get("head", w.top)
 	var at_: Array = touch.get(w.get("touch", ""), {}).get("at", [])   # the edge of the lane or piazza the flight itself comes from, and of no other
+	if w.has("also"):                                          # KA3: one flight for two lanes: along both their edges
+		at_ = at_ + (touch.get(w.also, {}).get("at", []) as Array)
 	if at_.any(func(c): return (c[0] as Vector2).distance_to(head) < 1.0):
 		var near := at_.filter(func(c): return (c[0] as Vector2).distance_to(head) <= float(Ramps.cfg.slide))
 		near.sort_custom(func(a, b): return (a[0] as Vector2).distance_squared_to(head) < (b[0] as Vector2).distance_squared_to(head))

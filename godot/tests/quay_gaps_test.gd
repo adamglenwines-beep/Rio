@@ -158,8 +158,10 @@ func _init() -> void:
 	var plain := box(0, 0, 20, 6)
 	var hole: float = more.call([[lane, "lane"], [box(-3.4, -1, 2, 8), "steps"], [box(-1.5, -1.0, 1.6, 0.9), "lane"]], flat, plain)
 	ok(hole > 7.5 and hole < 9.5, "the hole between its end, the steps and the lane (%.2f m2)" % hole)
-	var sea: float = more.call([[lane, "lane"], [box(-3.4, -1, 2, 8), "steps"], [box(-1.5, -1.0, 1.6, 0.9), "lane"]], func(p: Vector2) -> float: return 1.0 if p.x > 0.0 else -1.0, plain)
-	ok(sea < 0.1, "water between them is not filled up")
+	var sea: float = more.call([[lane, "lane"], [box(-3.4, -1, 2, 8), "steps"], [box(-1.5, -1.0, 1.6, 0.9), "lane"]], func(p: Vector2) -> float: return 1.0 if p.x > 0.0 else -1.6, plain)
+	ok(sea < 0.1, "deep water between them is not filled up")
+	var wade: float = more.call([[lane, "lane"], [box(-3.4, -1, 2, 8), "steps"], [box(-1.5, -1.0, 1.6, 0.9), "lane"]], func(p: Vector2) -> float: return 1.0 if p.x > 0.0 else -0.6, plain)
+	ok(wade > 7.5 and wade < 9.5, "N29: a narrow gap with the sea's edge in it is (%.2f m2)" % wade)
 	# the sea's side of a corner stays as it was drawn
 	var bent := [Vector2(0, 0), Vector2(10, 0), Vector2(10.6, -4)]
 	var L := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10.6, -4), Vector2(18, -4), Vector2(18, 6), Vector2(0, 6)])

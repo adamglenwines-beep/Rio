@@ -40,6 +40,7 @@ A picture sheet shows the tries side by side, oldest on the left. "Not kept" mea
 | V13, calmer sea | v1.422 | 3 settings | 2: the shore lost its white line. 3: kept | [three tries](tries/calmer-sea.jpg) |
 | K5, lip of the boat ramp | v1.447 | 2, then small changes | 1: sharp wedges and an orange bank of sand. 2: worn blocks | [two tries](tries/boat-ramp-lip.jpg) |
 | KA10, moving sunlight on the sea floor | v1.449 | 2, then small changes | Last version kept | [two tries](tries/sea-floor-sunlight.jpg) |
+| KA3, everything you walk on joins up | v1.464 | 1 of 4 allowed | Heights of the lanes first, then one wall for each drop, then a judge and mending. Shown to Adam before any second try | [before, half way, kept](tries/joins.jpg) |
 
 ## What it shows so far
 

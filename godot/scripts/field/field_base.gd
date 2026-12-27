@@ -12,6 +12,8 @@ var reload := Callable()                    # supplied by main.gd: rebuild the s
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var lane_tilt := {}                         # R2: a lane that comes up to a ramp's foot on sloping ground lies aslant there: its number -> metres up for each metre towards its normal, at each sample
+var lane_slid := {}                         # KA3: short lanes that go on down on the paving they come to (LaneHeights._side_lane): there their own floor is drawn over it
+var edge_memo := [{}, {}]                   # KA3: the edges of what is walked on, for the record that is and the one before it (Meets.edges)
 var lanes_behind := false                   # R2 (try 3): a lane was drawn or deleted and the redraw has not laid the lanes anew yet: what is known of them does not belong to the list of them
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
 var step_kit := Node3D.new()                # the kit pieces of the doorsteps and landings
@@ -199,6 +201,9 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
+@abstract func meets() -> RefCounted
+@abstract func outlines() -> RefCounted
+@abstract func roads() -> RefCounted
 @abstract func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary
 @abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float

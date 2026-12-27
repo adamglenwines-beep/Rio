@@ -28,6 +28,6 @@ These sheets use pictures from different places and cameras, so they show progre
 - **Finished** is when the version was saved. It is not how long the job took.
 - **Model** comes from the name Code signs each change with. Two models in one row means that both worked on that version. Helpers on another model may not be named.
 - **Effort** was never saved with a version. It comes from the plans and chats. "Planned" means that the plan asked for it and nobody confirmed it. "High for helpers" leaves out the lead chat, which was on Max for a time until 25 December.
-- **Units** are our own measure of usage, explained in [the audit](../reports/audit-2026-12-25/README.md). Only eight jobs were measured.
+- **Units** are our own measure of usage, explained in [the audit](../reports/audit-2026-12-25/README.md). Only eight jobs were measured up to v1.458; from v1.459 on every job is.
 - **Tries** were mostly not saved, so an empty box does not mean one try.
 - Each picture was picked by a script from those saved with the version. A few may show something beside the point.
