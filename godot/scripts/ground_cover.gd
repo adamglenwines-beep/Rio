@@ -140,8 +140,6 @@ func give_way() -> bool:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			outlines.append(Towns.piazza(s.at))
-		if Stands.has(s):                                      # N26
-			outlines.append(s.stand.poly)
 		if s.has("pools"):                                     # O14
 			outlines.append_array(SaltPans.shapes_of(s))
 	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
@@ -273,8 +271,6 @@ func _paint_wear() -> void:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			_stamp_poly(Towns.piazza(s.at), 1.5, 1.0, 1.0)
-		if Stands.has(s):                                       # N26: on a building's terrace
-			_stamp_poly(Array(s.stand.poly), float(Stands.cfg.worn), 1.0, 1.0)
 		for q in SaltPans.shapes_of(s) if s.has("pools") else []:   # O14: under salt pans
 			_stamp_poly(q, 0.9, 1.0, 1.0)
 		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall

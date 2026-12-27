@@ -54,7 +54,7 @@ func drawing() -> bool:
 
 ## What the tool's row shows, in a word (it is laid out again when this changes).
 func ui_key() -> String:
-	return "%s%d.%d%s%s" % [draft != null, built.size(), f.salts().built.size(), crop, f.fertility_view != null and f.fertility_view.layer] if in_hand() else ""
+	return "%s%d%s%s" % [draft != null, built.size(), crop, f.fertility_view != null and f.fertility_view.layer] if in_hand() else ""
 
 
 # ---------------------------------------------------------------- O13: does it grow here?
@@ -78,11 +78,7 @@ func soil_no(what: String, kind: String) -> String:
 
 ## The tool's row: what the next walls are planted with.
 func choose(kind: String) -> void:
-	if (kind == "salt") != (crop == "salt"):                   # O14: salt pans are placed, not drawn: no height lines
-		drop()
 	crop = kind
-	if f.terrace_view != null:
-		f.terrace_view.show_lines(in_hand() and on() and crop != "salt")
 	_flat = {}
 	if f.fertility_view != null:                               # O13: the land shows where it grows
 		f.fertility_view.planting(crop if in_hand() else "")
@@ -92,8 +88,6 @@ func choose(kind: String) -> void:
 func hint() -> String:
 	if not on():
 		return say("off")
-	if crop == "salt":                                         # O14
-		return SaltTool.say("tip")
 	return say("next") if draft != null else say("first") % metres(Terraces.H)
 
 
@@ -148,9 +142,6 @@ func not_here(p: Vector2) -> String:
 # ---------------------------------------------------------------- clicks and keys
 
 func click() -> void:
-	if crop == "salt":                                         # O14
-		f.salts().click()
-		return
 	if draft != null:
 		finish()
 		return
@@ -207,8 +198,6 @@ func take_back() -> bool:
 		return false
 	if undo():
 		return true
-	if crop == "salt":                                         # O14
-		return f.salts().take_back()
 	while not built.is_empty():
 		var b: Dictionary = built.pop_back()
 		if not is_same(Terraces.wall(b.wall.id), b.wall):      # (pulled down since, or made longer)
@@ -245,7 +234,6 @@ func _new_part_holds(b: Dictionary) -> String:
 
 ## Another tool, another game: nothing half drawn stays.
 func drop() -> void:
-	f.salts().drop()                                          # O14
 	draft = null
 	plan = {}
 	_near = null
@@ -266,9 +254,8 @@ func stands() -> void:
 func held(yes: bool) -> void:
 	if not yes:
 		built = []
-		f.salts().built = []
 	if f.terrace_view != null:
-		f.terrace_view.show_lines(yes and on() and crop != "salt")
+		f.terrace_view.show_lines(yes and on())
 	if f.fertility_view != null:                               # O13
 		f.fertility_view.planting(crop if yes else "")
 
@@ -684,9 +671,6 @@ static func _col(k: String) -> Color:
 ## Before the first click: the height line under the pointer lit up, red where nothing may stand, and a post as high as a wall. After it: the wall as a
 ## band, the flat ground behind it as a pale sheet where it will be, and in words how long, how deep and what it costs.
 func preview(mb: MeshBuilder) -> void:
-	if crop == "salt" and on():                                # O14
-		f.salts().preview(mb)
-		return
 	if _ghost != null:
 		mb.merge(_ghost)
 	if not on() or not f._hover_ok:

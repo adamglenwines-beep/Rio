@@ -1296,8 +1296,6 @@ static func grounds(kind := "") -> Array:
 		for w in walls:
 			if kind == "" or str(w.crop) == kind:
 				out.append_array(fields(w))
-	if kind in ["", "salt"]:                                   # O14: his salt pans
-		out.append_array(SaltPans.grounds())
 	return out
 
 

@@ -258,7 +258,6 @@ func _rest_ground() -> void:
 	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
-	SaltPans.know(services)                                    # O14
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	# the game: functions first, the families' day depends on them
 	for h in plots.houses:
@@ -910,7 +909,7 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 	for i in services.size():
 		var s: Dictionary = services[i]
 		var kind := str(s.kind)
-		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway", "quay"] or (s.at as Vector2).distance_to(at) > far + maxf(4.0, float(s.get("far", 0.0)) if s.has("pools") else 0.0):
+		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway", "quay"] or (s.at as Vector2).distance_to(at) > far + 4.0:
 			continue
 		if Towns.has_piazza(kind):
 			if Towns.is_piazzetta(kind):
@@ -927,9 +926,6 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 			yaw = int(s.get("turn", 0)) * PI * 0.5
 		if Towns.is_stall(kind) and not s.has("house"):
 			out.append(turned_rect(s.at, float(O.stall[0]), float(O.stall[1]), yaw))
-			continue
-		if s.has("pools"):                                      # O14: nobody walks through a pool
-			out.append_array(service_shapes(s))
 			continue
 		out.append(service_shape(s))
 		var S: Dictionary = Households.cfg.services.get(kind, {})
@@ -2663,8 +2659,6 @@ func _named_places() -> Array:
 ## Placed things are kept while the scene is reloaded (a change of lighting, crookedness or
 ## colours rebuilds it), for the ground they were placed on.
 func _save_services() -> void:
-	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
-		terrace_view.main.terrace_icons()
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
@@ -2707,8 +2701,6 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = minf(d, Breakwall.dist(services[i].pts, at))
 		if str(services[i].kind) == "quay" and services[i].has("poly"):   # Q1: anywhere on it, but what stands on it first
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
-		if services[i].has("pools"):                             # O14: anywhere on them
-			d = 2.8 if SaltPans.covers(services[i], at) else 9.0
 		if d < bd:
 			bd = d
 			best = i
@@ -3803,7 +3795,7 @@ func _grow_cottages() -> int:
 			if Play.fixed[id].has("cottage"):
 				keep.append(Play.fixed[id].poly)
 		for o in services:
-			if (o.at as Vector2).distance_to(s.at) < reach + maxf(20.0, float(o.get("far", 0.0)) if o.has("pools") else 0.0):
+			if (o.at as Vector2).distance_to(s.at) < reach + 20.0:
 				keep.append_array(service_shapes(o, float(Households.cfg.services.clear)))
 				if Towns.has_piazza(str(o.kind)):
 					keep.append(Towns.piazza(o.at))
@@ -4217,9 +4209,6 @@ func service_under(pos: Vector2):
 ## D3, G5: a drawn quay or breakwall bends, so the box round it takes in much water and whatever stands beside it: is the click on the thing
 ## itself, on its top or on its side down to the sea? Anything else: yes, its box is enough.
 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool:
-	if s.has("pools") and dir.y < -0.01:                      # O14: between two arms of the pools is not on them
-		var on := from + dir * ((from.y - float(s.y)) / -dir.y)
-		return SaltPans.covers(s, Vector2(on.x, on.z), 0.5)
 	if not (str(s.kind) in ["quay", "breakwall"]) or not (s.has("poly") or s.has("pts")) or dir.y > -0.01:
 		return true
 	for y: float in [float(s.y_deck) if s.has("y_deck") else float(Breakwall.cfg.above_water), 0.0]:
@@ -4485,7 +4474,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var S: Dictionary = Households.cfg.services.get(kind, {})
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
-			shapes.append_array(service_shapes(s) if s.has("pools") else [service_shape(s)])
+			shapes.append(service_shape(s))
 		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
@@ -4722,9 +4711,7 @@ func zd_obstacles() -> Array:
 	for h in _usable:
 		out.append(PackedVector2Array(h.poly))
 	for s in services:
-		var sh := service_shape(s) if not s.has("pools") else []
-		for q in (service_shapes(s) if s.has("pools") else []):   # O14
-			out.append(PackedVector2Array(q))
+		var sh := service_shape(s)
 		if sh.size() >= 3:
 			out.append(PackedVector2Array(sh))
 	_zd_obst_c = out
