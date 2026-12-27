@@ -1251,6 +1251,9 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 - [ ] **N20 · Cart roads read the ground as it is shown now.** ("Cart road would read terrain after terrace, or what's now displayed rather than what previously existed.") Read: `CartRoads.map()` works on `Island.isles[i].h`, the island as it was made, so a flat that he built is still judged as the old slope.
   Terraces he builds and pulls down, piazzas, and anything else that changes the drawn ground must count: the check, the green, amber and red shading, the reason given, and the road's own height. Worked out again only round what changed. A terrace under a cart road cannot be pulled down, as with a house. Test: a slope that is refused, a
   terrace on it, the same line allowed. It belongs beside K7.
+- [ ] **N25 · The stone base under a building on a slope is hidden with the spring rings.** His small mule stable hangs in the air (`25`). Found and seen in his town (v1.457, the cloud): the base is made, 4 m deep, but `services_changed()` puts it in `springs_mi`, the mesh of the blue spring rings, and
+  `_apply_layers()` hides that mesh whenever no building tool is chosen (the clean view, v1.282). Everything else in the same `MeshBuilder` goes with it: pads, stall legs, footings over water. Only the rings belong to the layer; the stonework gets a mesh of its own, always drawn, and it casts a shadow. Before and after:
+  `docs/mockups/gaps-and-slopes/item-25-missing-stone-base.jpg`. Test: no tool chosen, the base is there.
 - [ ] **N38 · No sea through a piazza that is being built**, nor in the boxes view. Read: `sync_pads()` lists a town site's piazza at once and `_cut_pads()` cuts the ground away for it, while its paving is laid only when the town is founded (quays already wait for theirs). The boxes view hides the paving with the buildings
   (`services_node.visible`). Bare levelled earth until the paving lies; paving stays in the boxes view.
 - [ ] **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
@@ -1284,7 +1287,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   If a page says something else about its licence than is written here, leave that piece out and tell him. He has not heard them yet: each must be easy to take out.
 
 **Waiting for Adam. Not jobs yet: build nothing of these.**
-- **N26, placed buildings on a slope, and N14, N15, a tool to fill the gaps between houses:** mock-ups are being made for him in the chat. His yes, with the pictures, will be written here.
+- **N26, placed buildings on a slope, and N14, N15, a tool to fill the gaps between houses:** the mock-ups are made and with him (27 Dec, `docs/mockups/gaps-and-slopes/`, drawn over his own town; `drawn-with.gd.txt` there is the script). His pick will be written here.
 - **N2, the foam at the beach and the rocks:** his video is still to come. **N3**, how long foods keep. **N39, N40**, the screen for new towns and fleets (first a mock-up). **N21, N31**, hunger, cold and people without a home. **N22** rain. **N24** lamps, strings of lights and bunting. **N27**, the money, with upkeep for quays and
   breakwalls. To talk over, one at a time.
 
