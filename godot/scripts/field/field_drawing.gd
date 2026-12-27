@@ -1577,7 +1577,7 @@ func _cut_pads(me: int) -> bool:
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
-	for p in pads_still() + Levelling.stands + Levelling.pads.filter(func(q): return q.has("begun")):      # (N26: and for a building's terrace)
+	for p in pads_still() + Levelling.pads.filter(func(q): return q.has("begun")):
 		if p.has("begun") and still == 0:
 			still = hash(_cutting)
 		var at: Vector2 = p.at
@@ -1941,6 +1941,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var pw := Towns.well_of(int(s.get("town", 0)), services)
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 		return root
+	if s.has("pools"):                                     # O14
+		SaltLook.draw(root, s)
+		return root
 	if str(s.kind) == "quay":                              # Q1
 		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
 			harbour_sites().draw_last(root, s)
@@ -1953,15 +1956,13 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
 		_draw_harbour(root, s)
 		return root
-	if Stands.has(s):                                      # N26: the terrace it stands on
-		StandView.draw(self, root, s)
 	if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
 		var hf: Array = S.half
 		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
 			hf = [hf[1], hf[0]]
 		if not is_nan(yaw):
 			root.rotation.y = yaw
-		var deep := 0.5 if Stands.has(s) else maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
+		var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
 		mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                            # X4: down to the sea bed
 			var bfb := float(s.over_water.bed) - 0.6
@@ -4768,9 +4769,7 @@ func _draw_preview() -> void:
 		var ok := str(_ghost.why) == ""
 		var gc: Array = (Play.cfg.get("place", {}) as Dictionary).get("ok_colour" if ok else "no_colour", [0.4, 0.95, 0.45, 0.5] if ok else [0.95, 0.3, 0.25, 0.5])
 		var col := Color(gc[0], gc[1], gc[2], gc[3])
-		var sq := service_solid(_ghost) if _ghost.has("stand") else service_shape(_ghost)
-		if _ghost.has("stand"):                                 # N26: the terrace it would stand on, and where the hill is cut
-			StandView.ghost(mb, _ghost, ok, col)
+		var sq := service_shape(_ghost)
 		var lift := 0.25
 		var two_ghost := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, cc: Color) -> void:
 			mb.quad("ghost", a, b, c, d, Vector3.UP, cc)
@@ -4825,6 +4824,9 @@ func _draw_preview() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
+		for sp in SaltPans.list:                                # O14
+			if SaltPans.covers(sp, _hover):
+				salts().mark(mb, sp, Color(0.95, 0.15, 0.1, 0.9))
 	if press_house != null and tool == "place":                # O2
 		_press_preview(mb)
 	var ph = picked_house()
