@@ -501,6 +501,8 @@ func _from_the_boat(g: Dictionary, starts: bool) -> void:
 		var k := smoothstep(late, float(BeachHaul.cfg.times.joins), float(g.w.walked))
 		var from := H.leaves_from(g.kind == "child")
 		var at: Vector2 = from.lerp(g.w.at, k)
+		if g.kind != "child":                                      # (N13: round the child, who stands a moment longer)
+			at = BeachHaul.round_child(at, from, H.leaves_from(true))
 		var w: Dictionary = (g.w as Dictionary).duplicate()
 		w.y = float(w.y) + H.high(at) - H.high(g.w.at)
 		w.at = at
