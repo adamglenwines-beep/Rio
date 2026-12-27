@@ -9,6 +9,7 @@ extends "res://tests/qa/stories.gd"
 const KEPT := {
 	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
+		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
 		"house_floor _cfg", "site_ground _mat",
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
@@ -17,6 +18,8 @@ const KEPT := {
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"rope_toss cfg", "rope_toss _way", "toss_show parts", "toss_show _ways", "toss_show _coil", "toss_show _clip", "toss_show _sizes", "toss_show _corners",    # (T5: its numbers, the movement, the coil on the foredeck, which corners make a rope's triangles)
 		"berthing cfg",    # (Y2)
+		"rod_pose cfg", "rod_pose clips", "rod_pose bones", "rod_pose rows", "rod_pose _rest", "rod_pose _fist", "angler_man _man", "angler_man _looks", "angler_man _cane", "angler_man _thread",
+		"angler_man _cork", "angler_man _fishy", "angler_man _stick",    # (N1: the numbers, his movements, his meshes and clothes, the rod, the line, the cork, the fish and the forked stick)
 		"terrace_laying _meshes", "terrace_laying _shader_",    # (N17: the walls' stones with their middles, and the shader that leaves out what is not laid)
 		"sea_speed cfg",
 		"meets cfg", "steps_bank cfg", "steps_bank grass_mat", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _tufts",
@@ -24,13 +27,13 @@ const KEPT := {
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
 		"Music: quiet", "Music: at", "Music: sounding", "Music: held",    # (N12: the music runs by the real clock and is the player's, not the town's: a new game leaves it playing)
-		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
+		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show him", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
 		"sea_beds cfg", "sea_beds _nets", "window_lights cfg", "window_rooms mat", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, what kind of opening each kit piece is; V12b: the sea floor's numbers and the net of light)
-		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _paint", "rowing cfg", "big_boats cfg", "sail_gozzo cfg", "sail_gozzo _hull", "sail_gozzo _fittings", "sail_gozzo _rig", "big_boats _paint", "big_boats _rig", "big_boats _hull", "big_boats _logs", "prop_kit _rough", "kiln_smoke _mat", "kiln_smoke _ember_mat",
-		"prop_kit lamp_glow", "game: mats", "net_show parts", "net_show _man_look", "net_show _net_look", "net_show _net_dry", "net_show _drop_look", "net_show _fish_look", "net_show _child_look", "net_show _oar_look", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
+		"Field: walls_store", "Field: _kit_copies", "Field: _stone_kms", "look level1", "kit _meshes", "gozzo_new parts", "gozzo_new _tips", "gozzo_new _him", "gozzo_new _paint", "rowing cfg", "big_boats cfg", "sail_gozzo cfg", "sail_gozzo _hull", "sail_gozzo _fittings", "sail_gozzo _rig", "big_boats _paint", "big_boats _rig", "big_boats _hull", "big_boats _logs", "prop_kit _rough", "kiln_smoke _mat", "kiln_smoke _ember_mat",
+		"prop_kit lamp_glow", "game: mats", "net_show parts", "net_show him", "net_show _net_look", "net_show _net_dry", "net_show _drop_look", "net_show _fish_look", "net_show _child_look", "net_show _oar_look", "sea hull_keys", "sea hull_tex", "sea _hull_img", "sea hull_reach", "Field: zd_fill_mi", "Field: zd_line_mi", "Field: zd_fill_mat", "Field: zd_line_mat", "GameUI: zone_layer",
 		"HandLoads: _here", "HandLoads: _simple", "HandLoads: _files", "HandLoads: _room",
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "GameUI: _zone_icons", "GameUI: _zone_for",
-		"door_steps cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
+		"door_steps cfg", "press_yard cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
 		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held", "hoist cfg", "hoist_man data", "hoist_man stuff", "hoist_show _files", "Field: _late", "hoist_show _held", "hoist_show _parts"],              # (T2: the wind and the crew, read when the first big boat is there; T4, 25 Dec: the sailing gozzo's numbers and its three parts, read when the first one is drawn; D2: the garden walls' materials; the terraces used to ask for them at the start)
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["cart_roads _maps", "CartShade: _pieces", "CartShade: _drawn",    # (N20: brought up to date the next time it is asked)
 		"drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
@@ -41,7 +44,7 @@ const KEPT := {
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
-		"sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
+		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags"],
 }

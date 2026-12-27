@@ -97,7 +97,7 @@ func _initialize() -> void:
 	var t3 := town_of(3, 10)
 	t3["hulls"] = {"gozzo": 0}
 	var w3: Dictionary = T.work(t3, hh)
-	ok(int(w3.goods.fish.caught) - int(w3.goods.fish.own) == 10 and int(w3.goods.tuna.caught) - int(w3.goods.tuna.own) == 5 and int(w3.idle.get("fishing", 0)) == 1, "level 3 with no gozzo in the town: the gozzo family is idle, the tartana still sails (10 fish, 5 tuna)")
+	ok(int(w3.goods.fish.caught) - int(w3.goods.fish.own) == 11 and int(w3.goods.tuna.caught) - int(w3.goods.tuna.own) == 5 and int(w3.idle.get("fishing", 0)) == 0 and int(w3.rods.fish.n) == 1, "level 3 with no gozzo in the town: that family fishes from the shore (N1), the tartana still sails (11 fish, 5 tuna)")
 
 	# 3. the level cap
 	ok(H.trade_capped("fishing", 4) and not H.trade_capped("fishing", 3) and not H.trade_capped("home", 4) and not H.trade_capped("shellfish", 5), "a fishing house at level 4 is held; one at 3 is not; other houses are not")

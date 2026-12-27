@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, dress_mi, life_mi, life_props, empty_mi, services_node, springs_mi, reach_mi, boats_node, sites_node]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, dress_mi, life_mi, life_props, empty_mi, services_node, stonework_mi, springs_mi, reach_mi, boats_node, sites_node]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -70,13 +70,17 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
+	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
+	anglers.name = "Anglers"
+	anglers.field = self
+	add_child(anglers)
 	track_view = TrackView.new()                               # plan T3
 	track_view.name = "Track"
 	track_view.field = self
 	add_child(track_view)
 	Play.ready()
 	for s in saved_services:
-		if s.land == land:
+		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
 			var back := {"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])}
 			for k in s:                                       # v1.141: every saved detail (piazza height and size, footings, outposts...)
 				if k != "land":
@@ -254,6 +258,7 @@ func _rest_ground() -> void:
 	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
+	SaltPans.know(services)                                    # O14
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	# the game: functions first, the families' day depends on them
 	for h in plots.houses:
@@ -905,7 +910,7 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 	for i in services.size():
 		var s: Dictionary = services[i]
 		var kind := str(s.kind)
-		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway", "quay"] or (s.at as Vector2).distance_to(at) > far + 4.0:
+		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway", "quay"] or (s.at as Vector2).distance_to(at) > far + maxf(4.0, float(s.get("far", 0.0)) if s.has("pools") else 0.0):
 			continue
 		if Towns.has_piazza(kind):
 			if Towns.is_piazzetta(kind):
@@ -922,6 +927,9 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 			yaw = int(s.get("turn", 0)) * PI * 0.5
 		if Towns.is_stall(kind) and not s.has("house"):
 			out.append(turned_rect(s.at, float(O.stall[0]), float(O.stall[1]), yaw))
+			continue
+		if s.has("pools"):                                      # O14: nobody walks through a pool
+			out.append_array(service_shapes(s))
 			continue
 		out.append(service_shape(s))
 		var S: Dictionary = Households.cfg.services.get(kind, {})
@@ -2268,6 +2276,9 @@ func springs() -> Array:
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
 	if not dry:
 		FreezeLog.cause("a building placed")
+	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
+		PressYard.ready()
+		return str(PressYard.cfg.words.no_house)
 	var clicked := at
 	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
 	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
@@ -2558,6 +2569,10 @@ func second_town(at: Vector2) -> Dictionary:
 ## whether it can go there (a dry run of place_service; nothing changes). Worked out again only
 ## when the mouse has moved a little or the building was turned.
 func _update_ghost() -> void:
+	if PressYard.as_use(place_kind) != "":                  # O2: a house is chosen, nothing is put on the ground
+		_ghost = {}
+		press_hover(house_under(_mouse_at))
+		return
 	if Towns.is_piazzetta(place_kind) or place_kind in ["pier", "breakwall", "quay"]:   # B1, H1, L4, Q1: drawn, not placed: it has no ghost
 		_ghost = {}
 		return
@@ -2650,6 +2665,8 @@ func _named_places() -> Array:
 ## Placed things are kept while the scene is reloaded (a change of lighting, crookedness or
 ## colours rebuilds it), for the ground they were placed on.
 func _save_services() -> void:
+	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
+		terrace_view.main.terrace_icons()
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
@@ -2692,6 +2709,8 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = minf(d, Breakwall.dist(services[i].pts, at))
 		if str(services[i].kind) == "quay" and services[i].has("poly"):   # Q1: anywhere on it, but what stands on it first
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
+		if services[i].has("pools"):                             # O14: anywhere on them
+			d = 2.8 if SaltPans.covers(services[i], at) else 9.0
 		if d < bd:
 			bd = d
 			best = i
@@ -3648,8 +3667,10 @@ func _paint(shift: bool) -> void:
 func paint_use() -> void:
 	if not _hover_ok:
 		return
+	var were := presses().now()                              # O2
 	var r := Uses.brush(plots.houses, _hover, float(Play.cfg.approve.radius), brush_use)
 	_brush_set += int(r.set)
+	presses().back(were)
 	if int(r.skipped) > 0:
 		_brush_why = str(r.why)
 		for h in plots.houses:                                 # count each skipped house once a stroke
@@ -3787,7 +3808,7 @@ func _grow_cottages() -> int:
 			if Play.fixed[id].has("cottage"):
 				keep.append(Play.fixed[id].poly)
 		for o in services:
-			if (o.at as Vector2).distance_to(s.at) < reach + 20.0:
+			if (o.at as Vector2).distance_to(s.at) < reach + maxf(20.0, float(o.get("far", 0.0)) if o.has("pools") else 0.0):
 				keep.append_array(service_shapes(o, float(Households.cfg.services.clear)))
 				if Towns.has_piazza(str(o.kind)):
 					keep.append(Towns.piazza(o.at))
@@ -3827,7 +3848,9 @@ func _drop_cottages(s: Dictionary) -> void:
 
 # ---------------------------------------------------------------- mouse and keys
 
+var _mouse_at := Vector2.ZERO              # where on the screen the pointer was last looked under
 func _ground_under(pos: Vector2) -> bool:
+	_mouse_at = pos
 	_ray = [cam.project_ray_origin(pos), cam.project_ray_normal(pos)]   # R1: (steps stand over the ground)
 	var g = cam.call("ground_under", pos)          # the camera knows the shape of the ground
 	if g == null:
@@ -3929,6 +3952,8 @@ func _unhandled_input(e: InputEvent) -> void:
 					if game_ui:
 						game_ui.update()
 					return
+				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
+					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
 				if tool != "select":                    # issue 2: Esc always comes back to the neutral tool
@@ -3994,6 +4019,9 @@ func _click() -> void:
 		return
 	if tool == "place" and place_kind == "quay":               # Q1: drawn corner by corner along the water
 		quays().click()
+		return
+	if tool == "place" and PressYard.as_use(place_kind) != "":   # O2
+		press_click(house_under(_click_pos))
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
@@ -4194,6 +4222,9 @@ func service_under(pos: Vector2):
 ## D3, G5: a drawn quay or breakwall bends, so the box round it takes in much water and whatever stands beside it: is the click on the thing
 ## itself, on its top or on its side down to the sea? Anything else: yes, its box is enough.
 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool:
+	if s.has("pools") and dir.y < -0.01:                      # O14: between two arms of the pools is not on them
+		var on := from + dir * ((from.y - float(s.y)) / -dir.y)
+		return SaltPans.covers(s, Vector2(on.x, on.z), 0.5)
 	if not (str(s.kind) in ["quay", "breakwall"]) or not (s.has("poly") or s.has("pts")) or dir.y > -0.01:
 		return true
 	for y: float in [float(s.y_deck) if s.has("y_deck") else float(Breakwall.cfg.above_water), 0.0]:
@@ -4244,6 +4275,36 @@ func house_under(pos: Vector2):
 					return plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
 			t += 0.4
 	return null
+
+
+## O2: the olive press: a house is chosen for it with the place tool (scripts/press_yard.gd).
+var _presses: PressYard = null
+func presses() -> PressYard:
+	if _presses == null:
+		_presses = PressYard.new(self)
+	return _presses
+
+
+func press_hover(h) -> void:
+	if h == null:
+		press_house = null
+		note = ""
+	else:
+		var why := presses().why_not(h)
+		press_house = [h, why]
+		note = why if why != "" else str(PressYard.cfg.words.price) % Coin.price(place_kind)
+	if game_ui:
+		game_ui.update.call_deferred()
+
+
+func press_click(h) -> void:
+	var why := presses().make(h)
+	press_house = null
+	note = why if why != "" else str(PressYard.cfg.words.done) % int(Trades.cfg.trades.olive_grower.press.each)
+	if game_ui:
+		game_ui.toast(note)
+	_draw_preview()
+	_status()
 
 
 ## KA3: the road tool: where a road joins what stands, and its preview (scripts/road_tool.gd).
@@ -4429,7 +4490,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var S: Dictionary = Households.cfg.services.get(kind, {})
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
-			shapes.append(service_shape(s))
+			shapes.append_array(service_shapes(s) if s.has("pools") else [service_shape(s)])
 		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
@@ -4536,6 +4597,7 @@ func set_tool(t: String) -> void:
 		_zd_cursor(false)
 	drop_half_done()                                          # E1
 	tool = t
+	press_house = null                                        # O2
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
@@ -4665,7 +4727,9 @@ func zd_obstacles() -> Array:
 	for h in _usable:
 		out.append(PackedVector2Array(h.poly))
 	for s in services:
-		var sh := service_shape(s)
+		var sh := service_shape(s) if not s.has("pools") else []
+		for q in (service_shapes(s) if s.has("pools") else []):   # O14
+			out.append(PackedVector2Array(q))
 		if sh.size() >= 3:
 			out.append(PackedVector2Array(sh))
 	_zd_obst_c = out
