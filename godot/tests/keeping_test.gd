@@ -16,7 +16,9 @@ func ok(cond: bool, what: String) -> void:
 func _init() -> void:
 	Trades.ready()
 	ok(Keeping.keeps("fish") == 1 and Keeping.keeps("shellfish") == 1, "fish and shellfish keep one day")
-	ok(Keeping.keeps("lemons") == 7, "lemons keep a week")
+	for g in ["lemons", "bread", "oil", "wine", "pottery", "clothing", "salted_fish"]:
+		ok(Keeping.keeps(g) < 0, "O8, O9: %s never spoils" % g)
+	Trades.cfg.goods.lemons.keeps_days = 7                   # (what follows is the rule for a good that keeps some days: none does today)
 	ok(Keeping.keeps("wood") < 0, "firewood never spoils")
 	# fish: 10 caught, 4 left: all 4 spoil, nothing carried
 	var b := {}

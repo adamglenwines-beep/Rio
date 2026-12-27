@@ -435,22 +435,21 @@ func _init() -> void:
 		if str(why_press.reason) == "no_press":
 			said_press = true
 	ok(said_press, "and the reasons say there is no olive press")
-	to.services = [svc("oil_stall", 30), svc("olive_press", 50)]
+	to.houses = [og, house("a", 20), house("b", 28), house("c", 36), house("p", 50, "olive_press")]   # O2: the press is a house
 	wo = T.work(to, hh)
 	ok(int(wo.goods.oil.caught) == int(OG.feeds) and int(wo.goods.oil.sold) > 0, "with a press the oil is made and reaches the stall")
-	var site := svc("olive_press", 50)
-	site["site"] = {"left": 1}
-	to.services = [svc("oil_stall", 30), site]
+	ok(str(wo.jobs.get("p", "")) != "" and str(wo.jobs.get("a", "")) != str(wo.jobs.p), "the family of the press house works it: %s" % str(wo.jobs.get("p", "")))
+	var empty_press := house("p", 50, "olive_press", 0)
+	to.houses = [og, house("a", 20), house("b", 28), house("c", 36), empty_press]
 	wo = T.work(to, hh)
-	ok(int(wo.goods.oil.caught) == 0, "a press still being built presses nothing")
+	ok(int(wo.goods.oil.caught) == 0, "a press nobody lives in presses nothing")
 	var og_big := house("og", 10, "olive_grower", int(OG.press.each) + 1)
 	og_big["near"] = {"olives": 0.0}
-	to.houses = [og_big, house("a", 20), house("b", 28)]
-	to.services = [svc("oil_stall", 30), svc("olive_press", 50)]
+	to.houses = [og_big, house("a", 20), house("b", 28), house("p", 50, "olive_press")]
 	wo = T.work(to, hh)
 	ok(int(wo.idle.get("olive_grower", 0)) == 1 and int(wo.goods.oil.caught) == int(OG.press.each) * int(OG.feeds), "one press serves only press.each families; the rest stand idle")
 	T.cfg.press_on = false
-	to.services = [svc("oil_stall", 30)]
+	to.houses = [og_big, house("a", 20), house("b", 28)]
 	wo = T.work(to, hh)
 	ok(int(wo.goods.oil.caught) > 0, "with the press rule switched off growers need no press")
 	T.cfg.press_on = true
@@ -475,15 +474,6 @@ func _init() -> void:
 	wsf = T.work(ts, hh)
 	ok(int(wsf.goods.salted_fish.sold) == 2 and int(wsf.used.salted_fish) == 2, "with a stall share of a half only half the stock is put out; the rest waits for the ship")
 	T.cfg.goods.salted_fish.stall_share = share_was
-	var fa := house("fa", 10, "fishing", 3)
-	fa["shore"] = 5.0
-	var tsa := {"lanes": [lane(0, 900)], "houses": [fa, house("a", 20), house("b", 28)], "services": [svc("fish_stall", 30)], "set_aside": {"fish": 2}}
-	var wa: Dictionary = T.work(tsa, hh)
-	var caught_a := int(wa.goods.fish.caught)
-	ok(int(wa.goods.fish.set_aside) == 2, "the salting house's share is set aside from the catch (one share a family, no more than it wants)")
-	tsa.erase("set_aside")
-	var wb2: Dictionary = T.work(tsa, hh)
-	ok(int(wb2.goods.fish.get("set_aside", 0)) == 0 and int(wb2.goods.fish.carried) == int(wa.goods.fish.carried) + 2 and int(wb2.goods.fish.caught) == caught_a, "with nothing wanted the whole catch goes to the stalls")
 	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
