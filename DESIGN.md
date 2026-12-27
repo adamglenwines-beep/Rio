@@ -748,8 +748,11 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - **Variety, not volume:** level 2 needs 2 different kinds over its last 2 sunrises, level 3 and up 3 over their last 3.
 - People, mules and carts walk **at a believable speed per real second**, the same by day and by night (person 4, mule
   4.3, cart 5 effort a second); a trip can run into the next sunrise. Nobody starts a trip after dusk.
+- **The salting house saves leftovers (O7, 28 Dec 2026):** families shop first; from 15:00 the fish nobody wants is really carried to the
+  nearest salting house, and what is there by 22:00 becomes salted fish (one salt for two fish). Close to the markets is best.
 - Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
-  carried live as crates; unsold fresh food spoils at the end of the sunrise after it was made (lemons keep 2).
+  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, oil, wine, pottery, clothing and salted fish
+  never spoil, and their makers rest while the town holds about three days of use (O8, O9, 28 Dec 2026).
 - Stone, wood, cloth and pottery stay on the daily sum. Rent and upkeep amounts, the arrival clock and the 210 s day
   are unchanged. Spreading the end-of-sunrise work: measured, see PROGRESS.md (T8).
 

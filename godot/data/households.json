@@ -1729,7 +1729,7 @@
     1
    ],
    "name": "salting house",
-   "serves": "salted fish, a food that keeps: made from part of the day's catch and salt from the trading ship. STAND-IN MODEL",
+   "serves": "salted fish, which keeps: made of the fish left over in the afternoon, and salt. Build it near the stalls",
    "needs_spring": false,
    "props": [
     {
