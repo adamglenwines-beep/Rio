@@ -7,7 +7,7 @@ extends RefCounted
 ## K-quay (26 Dec 2026): a quay goes up stone by stone (scripts/quay_laying.gd): its stones are made once, and look() sets how far the work is, each frame.
 
 var f: PlotField
-var _work: Array = []                       # the quays being laid now: [the placed thing, its node, QuayLaying, the things on it that have a turn, its heaps, their size]
+var _work: Array = []                       # the quays being laid now: [the placed thing, its node, QuayLaying, the things on it that have a turn, its heaps, their size, the hundredths last told]
 
 
 func _init(field: PlotField) -> void:
@@ -17,7 +17,7 @@ func _init(field: PlotField) -> void:
 ## K-quay: is it shown stone by stone?
 static func by_stones(s: Dictionary) -> bool:
 	HarbourSite.ready()
-	return str(s.kind) == "quay" and QuayLaying.on() or str(s.kind) == "terrace"
+	return str(s.kind) == "quay" and QuayLaying.on() or str(s.kind) in ["terrace", "slipway"]      # (N11: a boat ramp)
 
 
 ## K-quay: the ground of a quay that is being laid is dug level as soon as the first stone is there: {"poly"}, or {}.
@@ -44,6 +44,8 @@ static func step(s: Dictionary) -> int:
 
 ## The part that stands, as a placed thing of its own; {} = nothing yet. (Of a quay laid stone by stone: as far as its wall stands out of the water.)
 static func part(s: Dictionary) -> Dictionary:
+	if str(s.kind) == "slipway":                                 # (N11: nobody asks for a part of a boat ramp)
+		return {}
 	var go := float(step(s)) / float(HarbourSite.cfg.steps)
 	if go <= 0.0:
 		return {}
@@ -85,6 +87,8 @@ static func outline(s: Dictionary) -> PackedVector2Array:
 		"breakwall":
 			var g := Geometry2D.offset_polyline(PackedVector2Array(s.pts), float(Breakwall.cfg.width) * 0.5 + 0.3, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT)
 			return g[0] if not g.is_empty() else PackedVector2Array()
+		"slipway":                                              # N11: from the shore behind its flat part to its foot
+			return RampLaying.outline(s)
 		"pier":
 			var L := Piers.line_of(s, 0.0)
 			var d: Vector2 = L.dir
@@ -118,6 +122,9 @@ static func start(s: Dictionary) -> Array:
 		"quay":
 			var pts: Array = s.pts
 			return [pts[-1], (pts[-1] as Vector2).direction_to(pts[-2])] if bool((s.get("site", {}) as Dictionary).get("far_end", false)) else [pts[0], (pts[0] as Vector2).direction_to(pts[1])]
+		"slipway":                                              # (N11: from the shore: its flat part stands out over the water)
+			var back := (s.dir as Vector2).normalized()
+			return [(s.at as Vector2) - back * float(s.get("out", 0.0)), back]
 		"breakwall":
 			return [s.pts[0], (s.pts[0] as Vector2).direction_to(s.pts[1])]
 	return [s.at, (s.get("dir", Vector2(1, 0)) as Vector2).normalized()]
@@ -171,7 +178,7 @@ static func _heap_size(n: int) -> int:
 func say(root: Node3D, s: Dictionary) -> void:
 	var mark := root.get_node_or_null("Mark") as Label3D
 	if mark:
-		mark.text = str(HarbourSite.cfg.words.mark) % [str(Households.cfg.services[s.kind].name), floori(HarbourSite.share(s.site) * 100.0)]
+		mark.text = str(HarbourSite.cfg.words.mark) % [str(Households.cfg.services[s.kind].name), floori(HarbourSite.far(s.site) * 100.0)]
 
 
 ## Its middle: half way along it.
@@ -179,6 +186,8 @@ static func middle(s: Dictionary) -> Vector2:
 	if str(s.kind) == "pier":
 		var L := Piers.line_of(s, 0.0)
 		return (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * 0.5
+	if str(s.kind) == "slipway":
+		return (s.at as Vector2) + (s.dir as Vector2).normalized() * 2.0
 	return HarbourSite.cut_line(s.pts, 0.5)[-1]
 
 
@@ -196,7 +205,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 			var whole := Node3D.new()
 			whole.name = "Built"
 			root.add_child(whole)
-			lay = f.quays().draw(whole, s, true, true)
+			lay = f.quays().draw(whole, s, true, true) if str(s.kind) != "slipway" else f.draw_ramp_works(whole, s)
 		p = {}
 	if not p.is_empty():
 		var built := Node3D.new()
@@ -224,7 +233,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	root.add_child(mark)
 	say(root, s)
 	var waits := HarbourSite.heap(s.site)
-	var at := spots(s, 2)
+	var at := spots(s, 2) if str(s.kind) != "slipway" else spots(s, 16).filter((lay as RampLaying).beside_way)      # (N11: not where its steps will come)
 	var i := 0
 	if stones:                                                  # all three sizes of its heap: look() shows the one that fits
 		var heaps := []
@@ -260,7 +269,7 @@ func _heap(root: Node3D, s: Dictionary, g: String, size: int, q: Vector2) -> Nod
 ## Its stones have been drawn under `root`: from now on look() shows how far they are.
 func _begin(s: Dictionary, root: Node3D, lay: QuayLaying, heaps := []) -> void:
 	_work = _work.filter(func(w): return is_instance_valid(w[1]) and w[1] != root and not (w[1] as Node).is_queued_for_deletion() and w[0].at != s.at)
-	_work.append([s, root, lay, QuayLaying.turned(root), heaps, -1])
+	_work.append([s, root, lay, QuayLaying.turned(root), heaps, -1, -1])
 	_show(_work[-1])
 
 
@@ -271,14 +280,15 @@ func draw_last(root: Node3D, s: Dictionary) -> void:
 
 ## Each frame: how far each quay is. When the last stone lies, the finished quay takes the place of the one in stones.
 func look() -> void:
+	f.ramps_done()                                               # N11
 	for i in range(_work.size() - 1, -1, -1):
 		var w: Array = _work[i]
 		if not is_instance_valid(w[1]) or (w[1] as Node).is_queued_for_deletion():
 			_work.remove_at(i)
-			if not f.services.has(w[0]):                         # (taken away before it was finished)
+			if not f.services.has(w[0]) and str(w[0].kind) == "quay":                         # (taken away before it was finished)
 				f.quays().laid(w[0])
 			continue
-		if not HarbourSite.is_one(w[0]) and not HarbourSite.still_laid(w[0]):
+		if str(w[0].kind) != "slipway" and not HarbourSite.is_one(w[0]) and not HarbourSite.still_laid(w[0]):
 			_work.remove_at(i)
 			for c in (w[1] as Node).get_children():
 				c.free()
@@ -292,6 +302,9 @@ func look() -> void:
 func _show(w: Array) -> void:
 	var s: Dictionary = w[0]
 	var L := HarbourSite.laid(s)
+	if HarbourSite.timed(s) and w[6] != floori(float(L[0]) * 100.0):      # N11: how far it is, over it, as it goes on
+		w[6] = floori(float(L[0]) * 100.0)
+		say(w[1], s)
 	if w[2] != null:
 		var lay: QuayLaying = w[2]
 		if lay.left:
@@ -299,7 +312,7 @@ func _show(w: Array) -> void:
 		var grow := maxf(float(L[2]) * float(QuayLaying.cfg.settle), 0.0002)
 		lay.go(lerpf(float(L[3]), float(L[1]) + grow, float(L[4])), float(L[3]), float(L[1]), grow, w[3])      # (the last stone has come down when the time is up)
 	if not (w[4] as Array).is_empty() and HarbourSite.is_one(s):
-		var size := _heap_size(ceili(int(s.site.get("stone", 0)) - float(L[0]) * int(s.site.price.stone) - 0.001))
+		var size := (3 if float(L[0]) < 0.4 else (2 if float(L[0]) < 0.85 else 0)) if HarbourSite.timed(s) else _heap_size(ceili(int(s.site.get("stone", 0)) - float(L[0]) * int(s.site.price.stone) - 0.001))
 		if size != int(w[5]):
 			w[5] = size
 			for k in 2:
@@ -403,6 +416,8 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary, lay: QuayLaying = null)
 
 ## K-quay: when the stones come to a stake: the wall, where it stands at the water; the paving elsewhere.
 func _gone_at(s: Dictionary, lay: QuayLaying, q: Vector2) -> float:
+	if lay is RampLaying:                                         # N11
+		return (lay as RampLaying).stake(q)
 	var wet := PlotField.height_raw(q.x, q.y) < float(s.y_deck) - 0.4
 	return maxf(0.001, lay.number(lay.turn(Vector3(q.x, float(s.y_deck) - (0.8 if wet else 0.0), q.y), QuayLaying.WALL if wet else QuayLaying.PAVING)))
 
