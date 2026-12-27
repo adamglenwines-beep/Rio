@@ -836,6 +836,7 @@ func _hang(node: Node3D, name: String, list: Array, shapes: Array, mat: Material
 				mm.set_instance_color(i, all[mine[i]][1])
 			var mi := MultiMeshInstance3D.new()
 			mi.name = name
+			mi.set_meta("what", name)                             # (for tests/qa/bank_things.gd: Godot changes a name that is there twice)
 			mi.multimesh = mm
 			mi.material_override = mat
 			mi.position = mid
