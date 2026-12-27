@@ -11,6 +11,7 @@ const KEPT := {
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
+		"salt_pans cfg", "salt_pans _bounds", "salt_pans _land", "salt_look _mats", "salt_look _made", "salt_look _week",    # (O14: numbers, the lines the pools lie along, what the land says, materials, meshes of works seen)
 		"house_floor _cfg", "site_ground _mat",
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
@@ -282,6 +283,18 @@ func _use_everything() -> void:
 		used["terrace walls"] += int(not (load("res://tests/qa/player_terraces.gd").build(f, at, 24.0) as Dictionary).is_empty())
 	m.terraces.all_now()
 	_say("%d terrace walls" % used["terrace walls"])
+	used["salt pans"] = 0                                     # O14: on another island, for the coin of this town
+	Chart.see("Palmaria")
+	f.set_tool("terrace")
+	f.terraces().choose("salt")
+	f._hover = (Island.isles[Island.index_of("palmaria")].at as Vector2) + Vector2(24, -46)
+	f._hover_ok = true
+	for i in 60:
+		f._draw_preview()
+	f.salts().click()
+	used["salt pans"] = SaltPans.list.size()
+	f.set_tool("select")
+	_say("%d salt pans: %s" % [used["salt pans"], f.salts().said])
 	# Change plots: ground cleared, two plots joined, one half picked
 	f.set_tool("edit")
 	var free: Array = f._empty.filter(func(h): return f.edit_can_pick(h))

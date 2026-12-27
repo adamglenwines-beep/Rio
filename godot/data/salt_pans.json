@@ -39,9 +39,10 @@
   "back": "The last salt pans are taken back.",
   "full": "%d salt worker famil%s idle: %s",
   "none_near": "no salt pans of the town within %d m have room (two families work one)",
-  "winter": "No salt in winter: the pools hold rain",
-  "card_who": "%d of %d families work here",
-  "card_now": "%d salt a day now",
-  "card_year": "Summer %d · spring and autumn %d · winter %d a day"
+  "winter": "No salt in winter",
+  "card_tip": "Two salt worker families work one, from houses within 70 m.",
+  "card_who": "%d of %d families",
+  "card_now": "%d a day now",
+  "card_year": "Summer %d · spring, autumn %d · winter %d"
  }
 }

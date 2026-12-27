@@ -1482,7 +1482,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
 			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
 	if s.has("pools"):                            # O14
-		body.text = salts().card(s)
+		body.text = ""
+		_picture_lines(salts().card(s), "SaltLine", SaltTool.say("card_tip"))
 	if s.kind == "trade_post":                    # J6
 		body.text = "Trade with ships from beyond the islands. Coin and goods go to %s only.\n%s" % [str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town", TradePost.lines(Towns.book(int(s.get("town", 0))))]
 	if s.kind == "fish_stall":
@@ -1492,7 +1493,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.kind == "wood_store" and wood_lines() != "":
 		body.text += "\n" + wood_lines()
 	if Origins.on and s.has("stone"):                          # M1
-		body.text += "\nBuilt of %s." % Origins.name_of(str(s.stone))
+		body.text += ("\n" if body.text != "" else "") + "Built of %s." % Origins.name_of(str(s.stone))
 	if str(s.kind) == "lime_kiln":                # M4
 		var kb := Towns.book(owner_town(s.at))
 		var kl: Dictionary = kb.get("kiln_last", {})
@@ -2159,15 +2160,22 @@ func house_facts(h: Dictionary) -> String:
 
 ## O7: a salting house's card: what it saved last night, what spoiled all the same and why, and the salt.
 func _salting_lines(s: Dictionary) -> void:
-	for ln in Salting.card(Towns.book(owner_town(s.at)), str(s.at)):
+	_picture_lines(Salting.card(Towns.book(owner_town(s.at)), str(s.at)), "SaltingLine", str(Works.cfg.works.salting_house.words.tip))
+
+
+## Lines of a card with a small picture before each: [{icon, words, bad}].
+func _picture_lines(lines: Array, called: String, tip: String) -> void:
+	for ln in lines:
 		var row := HBoxContainer.new()
-		row.name = "SaltingLine"
+		row.name = called
 		row.add_theme_constant_override("separation", 8)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.tooltip_text = str(Works.cfg.works.salting_house.words.tip)
+		row.tooltip_text = tip
 		picker_box.add_child(row)
 		var pic := TextureRect.new()
 		pic.texture = GameUI.icon(str(ln.icon))
+		if pic.texture == null and ResourceLoader.exists("res://ui/icons/%s.png" % ln.icon):   # (salt: a good with a picture, but no place in the top bar)
+			pic.texture = load("res://ui/icons/%s.png" % ln.icon)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.custom_minimum_size = Vector2(28, 28)
