@@ -140,6 +140,7 @@ func _init() -> void:
 	_three()
 	_beside()
 	_side_lane()
+	_short()
 	_floor()
 	print("%d checks, %d failed" % [checks, fails])
 	f.free()
@@ -203,6 +204,18 @@ func _side_lane() -> void:
 	if not g.is_empty():
 		for t in 2:
 			ok(absf(g[0].ya[t] - g[0].yb[t]) < 0.03, "flush at corner %d (%.3f)" % [t, g[0].ya[t] - g[0].yb[t]])
+
+
+## A lane of a few metres between a lane and a quay that lies a little lower: flush with both.
+func _short() -> void:
+	town([[Vector2(-20, 48.5), Vector2(20, 48.5)], [Vector2(3, 48.5), Vector2(3, 54.0)]], [quay(-0.35)])
+	var M: Meets = f.meets()
+	var on_lane: Array = M.gates_of(M.number(0)).filter(func(x): return x.b == M.number(1))
+	var on_quay: Array = M.gates_of(M.number(Vector2(0, 60))).filter(func(x): return x.b == M.number(1))
+	ok(on_lane.size() == 1 and on_quay.size() == 1, "a short lane joins both (%d, %d)" % [on_lane.size(), on_quay.size()])
+	for g in on_lane + on_quay:
+		ok(absf(g.ya[0] - g.yb[0]) < 0.06 and absf(g.ya[1] - g.yb[1]) < 0.06, "it is flush there (%.2f, %.2f)" % [g.ya[0], g.yb[0]])
+	ok(absf(f.lane_ys[1][-1] + 0.35) < 0.01, "and lies on the quay's floor at its end (%.2f)" % f.lane_ys[1][-1])
 
 
 ## A house approved now keeps the floor it was given; one approved before is worked out as ever.

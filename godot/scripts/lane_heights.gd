@@ -40,7 +40,7 @@ static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary:
 		for at_end in [false, true]:
 			var J := A.lane_under(li, at_end)
 			if not J.is_empty():
-				_side_lane(f, ys_all, tilt, li, at_end, J[0], J[1])
+				_side_lane(f, ys_all, tilt, A.inside(li), li, at_end, J[0], J[1])
 	for g in gates:                                            # (that may have lifted it off an edge near by again)
 		if not g.how in ["drop", "steps"]:
 			var y: float = g.want if g.how != "foot" else float(g.flight[1])
@@ -220,7 +220,7 @@ static func come_to(ys: PackedFloat32Array, pts: PackedVector2Array, i: int, go:
 
 
 ## Lane li's end lies on lane lj (near its point k): from lj's edge on it takes lj's height there, aslant as lj lies; further out it goes back to its own.
-static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, li: int, at_end: bool, lj: int, k: int) -> void:
+static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt32Array, li: int, at_end: bool, lj: int, k: int) -> void:
 	var C: Dictionary = Meets.cfg
 	var L: Dictionary = f.plots.lines[li]
 	var pts: PackedVector2Array = L.pts
@@ -257,7 +257,7 @@ static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, li: int, at_e
 	while i >= 0 and i < n:
 		s += pts[i].distance_to(pts[i - go])
 		var x := 1.0 - s / long
-		if x <= 0.0:
+		if x <= 0.0 or (on[i] >= 0 and on[i - go] < 0):          # (a short one that is on a paving before that lies as the paving does)
 			break
 		ys[i] = lerpf(ys[i], want, x * x * (3.0 - 2.0 * x))
 		T[i] = lean * maxf(0.0, 1.0 - s / float(C.tilt_out))

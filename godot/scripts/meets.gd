@@ -248,7 +248,7 @@ func inside(li: int) -> PackedInt32Array:
 ## The lane another one's end lies on: [its number, its point there], or [] (at_end = the last point, else the first).
 func lane_under(li: int, at_end: bool) -> Array:
 	var pts: PackedVector2Array = f.plots.lines[li].pts
-	if f.plots.lines[li].closed or pts.size() < 8:
+	if f.plots.lines[li].closed or pts.size() < 3:
 		return []
 	var e := pts[pts.size() - 1] if at_end else pts[0]
 	var best := []
