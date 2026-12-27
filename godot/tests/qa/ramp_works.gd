@@ -5,7 +5,7 @@ extends RefCounted
 ##   ... --time: how long making it takes, and what a picture's look at it costs.
 const QA := preload("res://tests/qa/qa.gd")
 const PLACES := {"house": Vector2(101.666, -59.973), "piazza": Vector2(67.668, -82.188), "lane": Vector2(96.681, 31.836)}
-const VIEWS := {"sea": [-38.0, 34.0, 15.0, 1.6, 0.4], "side": [-80.0, 16.0, 12.0, 2.0, 0.6], "land": [150.0, 34.0, 13.0, 0.5, 0.6], "far": [-30.0, 40.0, 45.0, 0.0, 1.0]}      # yaw (0 = from the sea), pitch, distance, so far down the ramp, so high
+const VIEWS := {"sea": [-38.0, 34.0, 15.0, 1.6, 0.4], "side": [-80.0, 16.0, 12.0, 2.0, 0.6], "land": [128.0, 42.0, 14.0, 0.5, 0.6], "far": [-30.0, 40.0, 45.0, 0.0, 1.0]}      # yaw (0 = from the sea), pitch, distance, so far down the ramp, so high
 var m
 var f: PlotField
 var faults := 0
@@ -74,6 +74,7 @@ func _pictures() -> void:
 		_share(s, float(x))
 		if float(x) >= 1.0 and s.has("site"):
 			s.site.t0 = HarbourSite.now() - float(s.site.secs) * 2.0
+		f.boats_node.visible = float(x) >= 1.0
 		for i in 40:
 			await m.get_tree().process_frame
 		var d := (s.dir as Vector2).normalized()

@@ -19,6 +19,7 @@ var _B: Dictionary
 
 func _init(s: Dictionary, r: Dictionary, deck_: float, ground: Callable) -> void:
 	BoatRamp.ready()
+	Quay.ready()
 	BreakwallStone.ready()
 	_B = BoatRamp.cfg.build
 	top = s.at
@@ -81,6 +82,11 @@ func turn(at: Vector3, what: int, up := 1.0) -> float:
 	return part("walls", on * 0.7 + 0.3 * clampf((at.y - low) / (deck - low), 0.0, 1.0))
 
 
+## Is a spot clear of the way behind it, with room for a heap?
+func beside_way(p: Vector2) -> bool:
+	return RampJoin.beside(_way, p)[1] > RampJoin.half_of(_way) + float(_B.heap_off)
+
+
 ## When the masons come to a stake.
 func stake(q: Vector2) -> float:
 	var z := (q - top).dot(out)
@@ -93,10 +99,13 @@ func fill(root: Node3D, ground: Callable) -> void:
 	var c := float(_B.cell)
 	var from_z := -maxf(1.0, minf(back, float(_B.fill_back)))
 	var rows := ceili((length - 0.3 - from_z) / c)
+	var high := func(z: float) -> float:                         # just under the paving, a little further under the setts
+		return deck - lerpf(float(_B.under[1]), float(_B.under[0]), smoothstep(-0.4, 0.0, z)) - maxf(z, 0.0) * slope
 	var at := func(i: int, k: int) -> Vector3:                  # [x, z] of a corner, and how high the fill ends there
 		var z := lerpf(from_z, length - 0.3, float(i) / rows)
-		var half := float(_B.fill_half[0]) if z > -0.01 else float(_B.fill_half[1])
-		return Vector3(half * (k / 2.0 - 1.0), deck - float(_B.under) - maxf(z, 0.0) * slope, z)
+		var half := float(_B.fill_half) if z > -0.01 else RampJoin.half_of(_way) - 0.05      # (right up to the walls, or one sees the sea between)
+		var side_x := (k - 2) * 0.42 if k % 4 != 0 else (k - 2) * 0.5
+		return Vector3(half * side_x, float(high.call(z)) - (float(_B.sag) if k % 4 == 0 else 0.0), z)      # (lower at the walls, whose top stones come later: no gap is seen under it)
 	var vs := PackedVector3Array()
 	var ks := PackedFloat32Array()
 	for i in rows:
@@ -123,15 +132,15 @@ func fill(root: Node3D, ground: Callable) -> void:
 	heap.what = SET
 	for i in int(_B.rubble):
 		var z := rng.randf_range(from_z + 0.3, length - 0.8)
-		var x := rng.randf_range(-1.0, 1.0) * (float(_B.fill_half[0]) - 0.45)
+		var x := rng.randf_range(-1.0, 1.0) * (float(_B.fill_half) - 0.45)
 		var up := rng.randf()
 		var size := rng.randf_range(float(_B.size[0]), float(_B.size[1]))
 		var p := top + out * z + side * x
 		var g := float(ground.call(p))
-		var high := deck - float(_B.under) - maxf(z, 0.0) * slope
-		if g > high - 0.15:
+		var end: float = high.call(z)
+		if g > end - 0.15:
 			continue
-		var place := Vector3(p.x, lerpf(g, high - 0.05, up) - size * 0.6, p.y)
+		var place := Vector3(p.x, lerpf(g, end - 0.05, up) - size * 0.6, p.y)
 		key(place, FILL, up)
 		heap.loose(place, size, Color(0.66, 0.61, 0.53), i)
 	var stones := Node3D.new()

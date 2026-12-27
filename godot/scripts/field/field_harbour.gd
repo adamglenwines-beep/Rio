@@ -1607,7 +1607,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float, open_end
 				var g0 := minf(height_raw(q.x, q.y), height_raw(p.x, p.y)) - 0.5
 				var o := -out * sd * 0.12
 				if works != null:
-					mb.num = works.key(_v3(p, tp[k]), QuayLaying.WALL)
+					mb.num = works.part("kerbs", 1.0 - z / length, 0.01)      # (N11: with the stone that covers its edge)
 				mb.quad("core", _v3(q + o, g0), _v3(p + o, g0), _v3(p + o, tp[k] - 0.05), _v3(q + o, tp[k - 1] - 0.05), Vector3(out.x * sd, 0, out.y * sd), under)
 		sw.wall(L, bt, tp, (1.0 if Vector2(d.y, -d.x).dot(out * sd) > 0.0 else -1.0), tint, false, 0.0, Callable(), 0.4)
 		# the landing's front beside the slab

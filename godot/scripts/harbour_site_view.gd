@@ -233,7 +233,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	root.add_child(mark)
 	say(root, s)
 	var waits := HarbourSite.heap(s.site)
-	var at := spots(s, 2)
+	var at := spots(s, 2) if str(s.kind) != "slipway" else spots(s, 16).filter((lay as RampLaying).beside_way)      # (N11: not where its steps will come)
 	var i := 0
 	if stones:                                                  # all three sizes of its heap: look() shows the one that fits
 		var heaps := []
