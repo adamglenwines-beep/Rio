@@ -272,7 +272,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   - How often a route sails, what it carries and costs stay. Fishing boats keep their own hours. Turns, wakes and lean must still look right at the new speed. The scripted game: say what changes in coin and growth.
 - [x] v1.463 **N37 · A town being built can be sent goods.** (a) It is on the list of places for a route from the day its building begins. (b) By gozzo, if a boat can be beached there; not under a cliff, and then say so. (c) A second and third boat can go to the same site: `Send the loaded gozzo here` exists, but only
   on the site's own card while a boat is loaded, and he did not find it. Offer it on the dock's New town page too: "to <name>, still wants 4 stone".
-- [ ] **N35 · Boats come ashore like boats** (`35`). "It looks like it runs along on tracks, or is driven like a car." In his clip a rowed gozzo keeps its speed almost to the berth and swings a quarter turn in half a second to a second, about its own middle, its bow always exactly on the line. **He filmed at 5x.** Take the way off over the last
+- [x] v1.469 **N35 · Boats come ashore like boats** (`35`). "It looks like it runs along on tracks, or is driven like a car." In his clip a rowed gozzo keeps its speed almost to the berth and swings a quarter turn in half a second to a second, about its own middle, its bow always exactly on the line. **He filmed at 5x.** Take the way off over the last
   15 m or so, a wide bend begun early, the stern sliding a little outwards, one oar holding water while the other pulls, a last small push, a soft touch and a rock. At 1x and 5x; at 10x plainer. After N34, before anything else on boats' movement.
 
 **Batch 4, new things.**

@@ -33,6 +33,7 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
+	ComesIn.reset()                                           # N35: the boats' ways into their berths
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows

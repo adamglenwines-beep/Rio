@@ -1,12 +1,13 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.468).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.469).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
 - **v1.466, the house functions menu (O17) and quicker arrows (O10):** open the house functions tool; hover the squares.
 - **v1.467, the foam (N2):** look at an open beach from your usual height, then close to the rocks. Test tools, "Sea: long foam fronts", switches between old and new.
 - **v1.468, the boat ramp stone by stone (N11):** place a ramp and watch it for a day at 10x.
+- **v1.469, boats come ashore like boats (N35):** watch a boat come in at 1x, from the side. To compare: start the game with `--straightin` for the old way.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -22,8 +23,11 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N2, the pale sheet of water on the sand is fainter,** because it showed the jagged edge of the ground.
 - **N11, a ramp still costs 40 coin and no stone,** so the work starts at once. It takes one day; the masons rest at night. Number: `godot/data/boat_ramp.json`, `build.days`.
 - **N11, giving up half way** returns half the coin, as at a quay.
+- **N35, boats go up to 18% faster on the open sea,** to make up for the slower end; they still land at the same second. Fishing boats head home up to 8 seconds sooner; the catch is the same. Numbers: `godot/data/comes_in.json`.
+- **N35, no rocking at the mooring above 6x speed.**
 
 ## 3. Not finished
+- **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
 - **N2, what falls short:** close up the foam is flatter and creamier than in your stills. Not timed on your PC (in the cloud: no slower than the old foam, within 2%).
 - **O4:** measured on your PC: v1.464 stands still about 12.5 seconds in each minute in a late town at 10x. The first try is being timed there against it.

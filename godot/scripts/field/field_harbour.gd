@@ -276,11 +276,17 @@ func _sail_outposts() -> void:
 		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
 		course = boat_ways().way("outpost:" + key, "out" if phase < 0.5 else "back", course)   # E3
 		var H := Outposts.hours(str(s.outpost.boat), BoatRoutes.length(course))   # N34
-		var w := Outposts.at(course, phase, H)
+		var B := _bend_to(course, true, pa, str(s.outpost.boat), ["outpost:" + str(s.at)]) if phase > 0.5 else {}   # N35
+		var w := Outposts.at(course, phase, H, str(s.outpost.boat), B)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
 		if not pa.is_empty():
-			head = moorings().heading(course, at, head, "moored" if str(w.state) == "home" else ("back" if str(w.state) == "back" else "out"), pa, {})
+			if B.is_empty() or str(w.state) != "back":
+				head = moorings().heading(course, at, head, "moored" if str(w.state) == "home" else ("back" if str(w.state) == "back" else "out"), pa, {})
+			else:
+				var p := _on_bend(B, course, float(w.u), true, at, head)
+				at = p[0]
+				head = p[1]
 		var model := str(Outposts.cfg.boats[s.outpost.boat].model)
 		live[key] = true
 		if _outpost_boats.has(key) and is_instance_valid(_outpost_boats[key]) and str(_outpost_boats[key].get_meta("model", "")) != model:
@@ -438,10 +444,12 @@ func send_boat(site_at: Vector2) -> String:
 	var from := cast_off_at(tid, site_at) if _dock_of(tid) != null else boat_load.dock as Vector2   # N34
 	var to := landing_for(site_at, from)
 	var course := _open_way(from, to)
+	var lay := _lay_at(tid, "load:%d" % tid)
 	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), from, to, site_at, course)
 	if str(r.why) != "":
 		return str(r.why)
 	var v: Dictionary = r.voyage
+	_from_mooring(v, lay)
 	Boatyard.sail_away(boat_book(tid), str(boat_load.boat))    # S3: the boat leaves for good
 	boat_load = {}
 	note = "%s has sailed from %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name), SeaSpeed.there(Coin.clock, float(v.secs))]
@@ -529,6 +537,27 @@ func cast_off_at(tid: int, to: Vector2) -> Vector2:
 	return best if best != null else (free if free != null else first)
 
 
+## N35: where this boat lies now, before it is sent off: {} = nowhere that is known.
+func _lay_at(_tid: int, key: String) -> Dictionary:
+	return moorings().spot(key) if land == "island" and ComesIn.on() else {}
+
+
+## N35: a boat sent exploring, or off to found a town, leaves from the very place it lies at, and is not suddenly somewhere else. Its hours stay those of the way from
+## the open water before the dock; it goes the first metres on top of that.
+func _from_mooring(v: Dictionary, sp: Dictionary) -> void:
+	if str(sp.get("how", "")) == "beach":                      # (pushed off: from where it floats free)
+		var at: Vector2 = (sp.at as Vector2) + (sp.beach.dir as Vector2) * BeachHaul.launch(sp.beach)
+		sp = {"at": at, "yaw": sp.yaw, "how": "buoy", "key": sp.key, "way": [at + (sp.beach.dir as Vector2) * BeachHaul.backs(sp)]}
+	if sp.is_empty() or not str(sp.get("how", "")) in ["deck", "buoy"] or not v.has("path") or (sp.at as Vector2).distance_to(v.path[0]) > float(ComesIn.cfg.leaves.reach):
+		return
+	var c := moorings().from_berth(sp, v.b)
+	if c.size() < 2 or BoatRoutes.length(c) > SeaLanes.length(v.path) * 1.3 + 30.0:
+		return
+	v["path"] = c
+	v["a"] = c[0]
+	v["berth"] = {"at": sp.at, "yaw": sp.yaw, "how": sp.how, "key": str(sp.get("key", ""))}
+
+
 ## K2: a course round the land; N34: and round the boats at their berths.
 func _open_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var c := sea_path(a, b)
@@ -560,7 +589,10 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var bk := Towns.book(tid)
 	bk.purse = int(bk.purse) - int(Chart.cfg.provisions)
 	Records.note(tid, "coin", "building", int(Chart.cfg.provisions))
+	var idle := moored_boats().filter(func(e): return not bool(e.loaded) and int(e.town) == tid and str(e.kind) == boat).size() if land == "island" else 0
+	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, a, b, course)
+	_from_mooring(trip, lay)
 	note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
 	if game_ui:
 		game_ui.toast(note)
@@ -671,9 +703,18 @@ func _sail_voyages() -> void:
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
 			course = boat_ways().way(key, "back" if e[2] and float(v.gone) + more >= float(v.secs) else "out", v.path)
 		var waits := boat_ways().waits(key)
-		var w := Chart.at(v, more, course, waits) if e[2] else Voyages.at(v, more, course, waits)
+		var B := _bend_to(course, true, v.berth, str(v.boat), [str(v.berth.key)]) if v.has("berth") and bool(e[2]) else {}   # N35
+		var w := Chart.at(v, more, course, waits, B) if e[2] else Voyages.at(v, more, course, waits)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
+		if v.has("berth") and course.size() >= 2:                # N35: out of the place it lay at, and home into it
+			var home_: bool = e[2] and bool(w.get("back", false))
+			if not home_ or B.is_empty():
+				head = moorings().heading(course, at, head, "back" if home_ else "out", v.berth, {})
+			else:
+				var p := _on_bend(B, course, float(w.t), true, at, head)
+				at = p[0]
+				head = p[1]
 		var model := str(Voyages.cfg.boats[v.boat].get("model", v.boat))
 		live[id] = true
 		if not _voyage_boats.has(id) or not is_instance_valid(_voyage_boats[id]):
@@ -2980,13 +3021,15 @@ func _sail_route_boats() -> void:
 		var at := a
 		var head: Vector2 = (way[1] - a).normalized() if off > 0.0 else (b - a).normalized()
 		var along := -1.0
+		var berths := not pa.is_empty() and not pb.is_empty()
+		var B := _bend_to(course, st == "back", pa if st == "back" else pb, str(r.boat), ["route:%d" % int(r.id), "visit:%d" % int(r.id)]) if berths and (st == "out" or st == "back") else {}   # N35
 		if st == "out":
-			along = FishTrips.gone((phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from)), float(S.gather))
+			along = ComesIn.behind(B, (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from)), float(S.gather), (float(S.out_to) - float(S.out_from)) * float(Coin.cfg.rent.every_seconds), BoatRoutes.length(course), str(r.boat))   # N35
 		elif st == "fishing":
 			at = b
 			head = (b - way[2]).normalized() if off > 0.0 else head
 		elif st == "back":
-			along = 1.0 - FishTrips.gone((phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from)), float(S.gather))
+			along = 1.0 - ComesIn.behind(B, (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from)), float(S.gather), (float(S.back_to) - float(S.back_from)) * float(Coin.cfg.rent.every_seconds), BoatRoutes.length(course), str(r.boat))
 		var way_now := [course, along if along >= 0.0 else (1.0 if st == "fishing" else 0.0), st]
 		if along >= 0.0 and steered:
 			var cw := SeaLanes.along(course, along)
@@ -3009,8 +3052,11 @@ func _sail_route_boats() -> void:
 		var lies := ""
 		var lies_known := not pa.is_empty() and not pb.is_empty()
 		if not pa.is_empty() and not pb.is_empty():               # it backs off its berth and noses into the other one
-			var h2 := moorings().heading(course, at, head, st, pa, pb)
-			head = h2
+			head = moorings().heading(course, at, head, st, pa if B.is_empty() or st == "out" else {}, pb if B.is_empty() or st == "back" else {})
+			if along >= 0.0:                                       # N35: on a wide bend into the one it comes to
+				var p := _on_bend(B, course, along, st == "back", at, head)
+				at = p[0]
+				head = p[1]
 			lies = "a" if st == "moored" else ("b" if st == "fishing" else "")
 		var sails := "Afloat" if lies != "" else "Sailing"
 		var one = _route_boats.get(int(r.id))
@@ -3057,6 +3103,8 @@ func _sail_route_boats() -> void:
 				HoistShow.of(node, "route:%d" % int(r.id)).stow("off", {})
 			_show_cargo(node, str(Routes.cfg.boats[r.boat].get("model", r.boat)), rload)
 		var tf := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
+		if lies_known and steered:                                # N35: it touches, and rocks
+			tf = _touches(node, tf, ((phase - float(S.out_to)) if st == "fishing" else (phase - float(S.back_to))) * float(Coin.cfg.rent.every_seconds) if st == "fishing" or st == "moored" else -1.0)
 		if move_boat.is_valid():
 			move_boat.call(node, tf)
 		else:
@@ -3192,6 +3240,21 @@ func _sail_trade_ships() -> void:
 			head = -(co.heading as Vector2)
 		elif str(w.state) == "docked":
 			head = Vector2(-out.y, out.x)                          # broadside to the dock's end
+		if str(w.state) == "in" and ComesIn.on():                  # N35: it comes round to lie so while it is still under way
+			var cw := boat_ways().way("ship:%d" % tid, "out", way)
+			var lies := {"at": cw[-1], "yaw": atan2(-out.y, out.x), "how": "deck"}
+			var B := _bend_to(cw, false, lies, "leudo", ["ship:%d" % tid])
+			var u := ComesIn.old_share(B, smoothstep(0.0, 1.0, float(w.t)), BoatRoutes.length(cw))
+			var ci := SeaLanes.along(cw, u)
+			var p := _on_bend(B, cw, u, false, ci.at, ci.heading)
+			if B.is_empty():                                       # (no room for a bend: it swings round over its last metres, not in the moment it is there)
+				var straight := atan2((ci.heading as Vector2).x, (ci.heading as Vector2).y)
+				var from: Vector2 = SeaLanes.along(cw, maxf(0.0, 1.0 - 16.0 / maxf(16.0, BoatRoutes.length(cw)))).heading
+				var began := atan2(from.x, from.y)                  # (always round by the same side, reckoned from where it begins: else it flips where the shorter way changes)
+				var swung := began + lerpf(angle_difference(began, straight), angle_difference(began, float(lies.yaw)), smoothstep(16.0, 0.5, (1.0 - u) * BoatRoutes.length(cw)))
+				p[1] = Vector2(sin(swung), cos(swung))
+			at = p[0]
+			head = p[1]
 		live[tid] = true
 		if not _trade_ships.has(tid) or not is_instance_valid(_trade_ships[tid]):
 			var ship := PropKit.add(self, "leudo", Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
@@ -3351,7 +3414,12 @@ func _sail_boats() -> void:
 		var at_ph := ph                                         # T5: a boat whose rope is tossed on to a bollard glides in slower than its course has it, and is home at the same second
 		if toss != null:
 			at_ph = toss.when(S, ph, day_len, course, (secs - was) / real if real > 0.0 and secs > was else 1.0, held)
-		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)))
+		var sort := "tartana" if boat.has_meta(&"big_boat") else "gozzo"
+		var ends := _comes_home(ph, S, course, boat, yaw0, sort)      # N35: how its way home ends; and every other boat loses its way before its place, too
+		if on_land == null and not boat.has_meta("ramp"):
+			at_ph = ComesIn.when(ends, at_ph, float(S.back_from), float(S.back_to), day_len, float(S.get("gather", 0.0)), BoatRoutes.length(course), sort, at_ph != ph)
+		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)) if ends.is_empty() else -20.0)
+		var bends := _comes_in(w, ends, course, yaw0, float(S.get("rounds", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
 			w["state"] = "back"                                  # H2: it had to wait for its net and is not home yet
 		var tar: TarNet = _tar_net(boat)                        # T3-net
@@ -3380,14 +3448,15 @@ func _sail_boats() -> void:
 			var crew: GozzoNew = boat.get_meta("crew")
 			if toss != null:
 				toss.tell(str(w.state) == "moored")
+			crew.turns = bends
 			crew.rowing.backs = on_land != null and str(w.state) == "out"   # P2: off a beach or a ramp he takes the oars at once and backs away with them
 			var st := "turn" if bool(w.get("turning", false)) else str(w.state)
-			var ends := float(S.back_from)                         # H2: how long until it has to leave its ground (or is there)
+			var until_ := float(S.back_from)                       # H2: how long until it has to leave its ground (or is there)
 			if S.has("gather"):
-				ends -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
-			if S.has("gather") and st == "turn" and ph < ends and crew.behind_or_busy():
+				until_ -= float(S.turn) * (1.0 - float(NetThrow.cfg.boat.over_turn))
+			if S.has("gather") and st == "turn" and ph < until_ and crew.behind_or_busy():
 				st = "fishing"                                  # he still lays his net away: the boat comes round a little later
-			var runs := crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else ends, real, phase, st == "out", ends - float(S.out_to)))
+			var runs := crew.sail(st, w.at, float(w.yaw), boat.get_meta("home"), real, crew.time_left(ph, float(S.out_to) if st == "out" else until_, real, phase, st == "out", until_ - float(S.out_to)))
 			if tidies == 0.0:                                     # (Y2: it lies still at the quay while they tidy up)
 				t.origin += t.basis.z * runs
 			if crew.net != null and str(w.state) != "moored":     # H2: it lies still while he throws his net, and waits until the net is in
@@ -3400,6 +3469,8 @@ func _sail_boats() -> void:
 			_tar_boat = null
 		if on_land != null:                                     # P2: it does not stop where its course ends: it comes on in
 			t.origin += Vector3(on_land.dir.x, 0.0, on_land.dir.y) * on_land.ahead
+		elif not boat.has_meta("ramp"):
+			t = _touches(boat, t, (ph - float(S.back_to)) * day_len)
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
 		else:
@@ -3415,6 +3486,65 @@ func _sail_boats() -> void:
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
 				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+
+
+## N35 (28 Dec 2026): how the way home of a fishing boat ends: its wide bend (scripts/comes_in.gd), or {}.
+func _comes_home(ph: float, S: Dictionary, course: PackedVector2Array, boat: Node3D, yaw0: float, sort: String) -> Dictionary:
+	if ph <= float(S.back_from) or ph >= float(S.back_to) or course.size() < 3:
+		return {}
+	var key := BoatWays.key_of(boat)
+	return _bend_to(course, true, {"at": course[0], "yaw": yaw0, "how": str(moorings().spot(key).get("how", "ramp"))}, sort, [key])
+
+
+## The bend into this berth at the end of a course, or at its beginning (home) for a boat that comes home on it.
+func _bend_to(course: PackedVector2Array, home: bool, sp: Dictionary, sort: String, own: Array) -> Dictionary:
+	if sp.is_empty() or course.size() < 2 or not ComesIn.on():
+		return {}
+	var way := course
+	if home:
+		way = course.duplicate()
+		way.reverse()
+	return ComesIn.into(self, way, sp, sort, own)
+
+
+## A fishing boat on that bend: puts it there in `w` (BoatRoutes.at). Gives back how sharply it turns, in degrees each metre (+ = to its port).
+func _comes_in(w: Dictionary, B: Dictionary, course: PackedVector2Array, yaw0: float, rounds: float) -> float:
+	if B.is_empty() or str(w.state) != "back" or not w.has("u"):
+		return 0.0
+	var long := BoatRoutes.length(course)
+	var left := float(w.u) * long
+	if left > float(B.long):
+		return 0.0
+	w.merge(ComesIn.pose(B, left, BoatRoutes.points(course, float(B.long) / long, true, yaw0, -20.0, rounds)), true)
+	return ComesIn.turns(B, left)
+
+
+## The same for the boats that sail (routes, outposts, the trading ship, boats sent out): [where it is, how it points]. along: the share of the course that is behind it, seen from
+## where it began; home: it comes back to there.
+func _on_bend(B: Dictionary, course: PackedVector2Array, along: float, home: bool, at: Vector2, head: Vector2) -> Array:
+	var long := BoatRoutes.length(course)
+	var left := (along if home else 1.0 - along) * long
+	if B.is_empty() or left > float(B.long):
+		return [at, head]
+	var off := (SeaLanes.along(course, float(B.long) / long if home else 1.0 - float(B.long) / long).heading as Vector2) * (-1.0 if home else 1.0)
+	var p := ComesIn.pose(B, left, atan2(off.x, off.y))
+	return [p.at, Vector2(sin(p.yaw), cos(p.yaw))]
+
+
+## N35: it has come to its place `since` seconds of the day ago (below 0: not yet): it rocks a little, and comes off again by a hand's breadth.
+func _touches(boat: Node3D, t: Transform3D, since: float) -> Transform3D:
+	var r := ComesIn.rock(since / _sea_fast, _sea_fast) if since >= 0.0 else Vector2.ZERO
+	if r == Vector2.ZERO and not boat.has_meta(&"rocks"):
+		return t
+	var sb: SailingBoat = boat.get_meta(&"sailing") if boat.has_meta(&"sailing") else null
+	if lean_boat.is_valid():
+		lean_boat.call(boat, (sb.leaned if sb != null else 0.0) + r.x)
+	if r == Vector2.ZERO:
+		boat.remove_meta(&"rocks")
+	else:
+		boat.set_meta(&"rocks", true)
+	t.origin -= t.basis.z.normalized() * r.y
+	return t
 
 
 ## 26 Dec 2026: the toss of a tartana or a leudo (scripts/big_toss.gd) for one frame. sp: the berth she comes to or lies at; left: seconds of the game's day until she is there (below 0: since; INF: she lies
@@ -3539,7 +3669,8 @@ func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase
 		var asks := [from, to, course, gather, first, last, doing]
 		if b.leg != asks:                                        # (the two marks of a leg are looked for once)
 			b.leg = asks
-			b.marks = Sailing.leg(0.0, (to - from) * day, BoatRoutes.length(course), gather, first if doing == "out" else last, last if doing == "out" else first)
+			b.marks = Sailing.leg(0.0, (to - from) * day, BoatRoutes.length(course), gather, first if doing == "out" else last, last if doing == "out" else first,
+				"" if doing == "out" and key.begins_with("fish") else str(node.get_meta(&"big_boat", "gozzo")))
 		var gone := (phase - from) * day
 		W["since"] = b.marks.x + gone
 		W["until"] = b.marks.y - gone
