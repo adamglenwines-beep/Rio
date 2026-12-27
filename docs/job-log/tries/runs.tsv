@@ -1,0 +1,41 @@
+job	version	which	run name	started UTC	GitHub run id	gone after (Sydney)
+K5 boat ramp lip	v1.447	before	k-lip old	26 11:05	51938721331	Tue 29 Dec 22:14
+K5 boat ramp lip	v1.447	try 1	k-lip new1	26 11:13	51939574532	Tue 29 Dec 22:19
+K5 boat ramp lip	v1.447	try 2	k-lip new2	26 11:22	51940599815	Tue 29 Dec 22:31
+K5 boat ramp lip	v1.447	after, a	k-lip new3	26 11:36	51942066378	Tue 29 Dec 22:41
+K5 boat ramp lip	v1.447	final	k-lip new4	26 11:41	51942661352	Tue 29 Dec 22:50
+KA10 sunlight on the sea floor	v1.449	before	k-lace before-near	26 12:33	51948340742	Tue 29 Dec 23:37
+KA10 sunlight on the sea floor	v1.449	try 1	k-lace try1-near	26 12:38	51948881501	Tue 29 Dec 23:42
+KA10 sunlight on the sea floor	v1.449	try 2	k-lace try2-near	26 12:44	51949487744	Tue 29 Dec 23:47
+KA10 sunlight on the sea floor	v1.449	final	k-lace fin-near	26 13:04	51951723255	Wed 30 Dec 00:11
+V10 foot of the painted houses	v1.417	before	v10 before	25 12:40	51786578178	Mon 28 Dec 23:46
+V10 foot of the painted houses	v1.417	try 1	v10 final	25 14:25	51799356041	Tue 29 Dec 01:33
+V10 foot of the painted houses	v1.417	try 2	v10 fin1	25 18:30	51829499965	Tue 29 Dec 05:50
+V10 foot of the painted houses	v1.417	try 2, more	v10 fin2	25 18:29	51829458417	Tue 29 Dec 05:51
+V10 foot of the painted houses	v1.417	try 3	v10 g2	25 21:40	51852054895	Tue 29 Dec 08:49
+V10 foot of the painted houses	v1.417	try 3, all views	v10 g5	25 21:40	51852051350	Tue 29 Dec 09:04
+X4 goods arrows	v1.401	try 1	x4 look5	25 07:12	51745471823	Mon 28 Dec 18:24
+X4 goods arrows	v1.401	try 2	t2 p4b	25 10:52	51773463858	Mon 28 Dec 22:03
+X4 goods arrows	v1.401	try 2, more	t2 p5	25 10:52	51773459980	Mon 28 Dec 21:58
+X4 goods arrows	v1.401	try 3	t3 e2	25 12:35	51786031870	Mon 28 Dec 23:43
+X4 goods arrows	v1.401	try 3, more	t3 e4	25 12:35	51786035978	Mon 28 Dec 23:47
+X3 hill plants	v1.402	before	out o9	25 11:16	51776499771	Mon 28 Dec 22:26
+X3 hill plants	v1.402	try 1	out n9	25 11:16	51776495604	Mon 28 Dec 22:26
+X3 hill plants	v1.402	try 2	out n11	25 13:24	51791966536	Tue 29 Dec 00:37
+X3 hill plants	v1.402	try 2, close	try2 p11	25 13:24	51791970638	Tue 29 Dec 00:39
+V12 sea repairs	v1.413	before	v12 base	25 14:35	51800610021	Tue 29 Dec 01:41
+V12 sea repairs	v1.413	try 1	v12 r1a	25 16:53	51817667124	Tue 29 Dec 04:01
+V12 sea repairs	v1.413	try 2	v12 r2a	25 18:40	51830787564	Tue 29 Dec 05:57
+V12 sea repairs	v1.413	try 2, last	v12 r4a	25 20:23	51842977157	Tue 29 Dec 07:32
+T4 sailing gozzo	v1.407	before	t4 before	25 15:14	51805479009	Tue 29 Dec 02:27
+T4 sailing gozzo	v1.407	try 1	t4 f1	25 16:13	51812687394	Tue 29 Dec 03:32
+T4 sailing gozzo	v1.407	try 1, more	t4 f3	25 16:13	51812682785	Tue 29 Dec 03:22
+T4 sailing gozzo	v1.407	try 2	t4 g4	25 17:31	51822342451	Tue 29 Dec 04:41
+T4 sailing gozzo	v1.407	try 2, more	t4 g5	25 17:31	51822356316	Tue 29 Dec 04:41
+T3 tartana net	v1.415	before	t3-net old	25 21:11	51848620261	Tue 29 Dec 08:24
+T3 tartana net	v1.415	try 1	t3-net set	25 18:16	51827795403	Tue 29 Dec 05:35
+T3 tartana net	v1.415	try 2	t3-net set	25 21:11	51848574413	Tue 29 Dec 08:21
+V13 calmer sea	v1.422	before	v13 base	26 00:10	51868899692	Tue 29 Dec 11:17
+V13 calmer sea	v1.422	early	v13 a1	26 00:12	51869143358	Tue 29 Dec 11:19
+V13 calmer sea	v1.422	try 2	v13 w1	26 00:31	51871243663	Tue 29 Dec 11:38
+V13 calmer sea	v1.422	third setting	v13 w2	26 00:39	51872094533	Tue 29 Dec 11:59

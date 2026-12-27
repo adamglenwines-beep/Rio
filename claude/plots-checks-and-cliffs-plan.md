@@ -110,7 +110,8 @@ words in chunk D1.
 - **Keep the job log** (Adam, 27 Dec: "I do want to add new jobs to the log", with the model and effort, a still picture and the versions 1, 2, 3 where there are any; "I don't want to add huge usage, however").
   When a job from v1.459 on is finished, add one row to `docs/job-log/new-jobs.md` in the same push as the job. The columns are named there.
   - **Spend next to nothing on it.** One or two short lines a job. Use a picture that the job already has: link it, or put a copy 240 dots wide in `docs/job-log/pic/`. A still, never a film. Take no picture just for the log.
-    If more than one try was shown, link one picture for each try, in order.
+    **Versions 1, 2, 3 means the tries at one job** (Adam, 27 Dec: "when code or chat has been given an instruction to make an asset or make something, and it's given up to 3 or 1 or 5 rounds of attempt"), not the game's versions.
+    For a job of looks with more than one try: before a try is changed, keep one still of it, the same view each time. At the end put them on one sheet, oldest left (`docs/job-log/tries/`, about 600 dots a try), and add one row to `docs/job-log/attempts.md`: what each try was like in a few words, and which was kept. KA3 (best of four) is the first.
   - Fill in working and waiting time and units with `tools/run/job_audit.py`, for several finished jobs at once, and always **before this session closes**: the records are only on this machine.
     What was not measured is "not recorded". Never guess.
   - Write the effort the helpers really ran at. The log never holds up a version, needs no judge and gets no version of its own.
@@ -1222,6 +1223,11 @@ copies off its disk?")
 From his Word document of 43 points and the chat after it. **All boxes here are "go"** (Adam, 27 Dec, 2:41 pm: "Add to code this I've flagged now in this message, and your approved items"), after the jobs in hand; what only waits stands at the
 end, without a box. **The number after N is the number of his point.** His pictures by that number and two of his saves: private repo `Rio-reference`, branch `main`, `briefs/adam-feedback-2026-12-27` (read its README; **the saves never go to GitHub's machines**).
 Where it says "read", the cause was read in the code at v1.455 and in his saves; nothing was run. You know the code better: take another way if it does the same. One version of each look, then his feedback.
+
+- [ ] **JL1 · Save the tries before they are gone** (Adam, 27 Dec, for the job log). **Before Monday 28 December, 6 pm Sydney**: GitHub keeps a run's pictures for three days, and the first of these go at 6:24 pm. One helper on Sonnet, beside the jobs in hand; half an hour, then stop with what there is. No game run, no new picture, no judge, no version.
+  - `docs/job-log/tries/runs.tsv` names 40 runs by their GitHub number, for nine jobs: `gh run download <number>`. For each job take one view that every try has, and make one sheet, oldest left, `docs/job-log/tries/<job>.jpg`. Do not look at more than one small sheet a job. A run or a view that is missing is left out.
+  - From this machine, only if the folders are still there: the net (`out2` to `out5`), the terrace walls (`try1` to `try3`) and the sea cliffs (`try1`, `new`). None of Adam's own saved towns.
+  - Then in `docs/job-log/attempts.md` put the link in place of "to come", or "not kept".
 
 **Batch 1, screens and words.** Small. One helper, one or two versions for all of them.
 - [ ] **N4 · A boat shows only the fish that is for the town.** It shows 6, then 4 are carried (3 + 1) and 1 waits in the boat: the family keeps 1. "This is misleading to player ... please instead just catch and display 5." Showing only: `LiveFish.aboard()` counts `own`; the catch, the family's
