@@ -29,12 +29,6 @@ var EXTRA := [
 		"ground_tint": Color(0.78, 0.74, 0.68), "boat_door": Color(0.30, 0.42, 0.58),
 		"sides": {"front": {"bays": 2, "gf": ["boat", "door"], "balc": {1: [0], 3: [0]}}, "left": "blank"},
 	},
-	{   # olive press: low rubble-stone work building with a cart arch (uses the Bricks078 set)
-		"name": "Press", "pos": Vector3(73, 0, -9.5), "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
-		"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
-		"boat_door": Color(0.46, 0.33, 0.22), "tint": Color(1, 1, 1),
-		"sides": {"front": {"bays": 4, "gf": ["win", "boat", "win", "door"]}},
-	},
 ]
 
 
