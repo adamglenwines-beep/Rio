@@ -61,7 +61,7 @@ const FIELD := [
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
 	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
 	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_stage_came", "_built",
-	"_works_done", "_camps_said", "_night_trade", "night_hits", "night_runs",
+	"_works_done", "_camps_said", "_night_trade", "_trade_ahead", "ahead_hits", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
 	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_outlines", "_outlines_key", "_meets", "_meets_key", "_roads", "edge_memo", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig", "_carry",
@@ -91,6 +91,9 @@ static func strip(f: PlotField) -> void:
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
+	if f.live_view != null:                                   # O4: the ways of the old town's carriers
+		f.live_view._paths_were = {}
+		f.live_view._ways_were = {}
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
 		f._moorings.buoy_node.queue_free()
 	f._moorings = null

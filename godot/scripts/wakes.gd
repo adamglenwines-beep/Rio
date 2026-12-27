@@ -65,7 +65,7 @@ static func bare(stern: Vector2) -> PackedVector4Array:
 func _process(delta: float) -> void:
 	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
 	_all_wakes(delta)
-	FreezeLog.part("the sea, its boats and their wakes", _fz)
+	FreezeLog.part("the sea and wakes", _fz)
 
 
 func _all_wakes(delta: float) -> void:

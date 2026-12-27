@@ -105,6 +105,8 @@ static var _spans := []            # this frame's parts so far, as [when it bega
 ## that other programs on the same machine do not count. Off in play, where now() and fine() do next to nothing.
 static var fine_on := false
 static var fine_parts := {}
+static var usual := {}             # O4: part -> microseconds in all pictures under the limit, and how many those were
+static var usual_n := 0
 
 static func now() -> int:
 	if not fine_on:
@@ -166,11 +168,11 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 		for p in _parts:
 			in_parts += float(_parts[p]) / 1000.0
 		for p in cfg.parts:
-			if _parts.has(p):
+			if int(_parts.get(p, 0)) >= 500:                          # (O4: under half a millisecond says nothing)
 				plist.append("%s %.0f" % [p, float(_parts[p]) / 1000.0])
 				summed += float(_parts[p]) / 1000.0
 		for p in _parts:                                     # any part not in the list
-			if not (cfg.parts as Array).has(p):
+			if not (cfg.parts as Array).has(p) and int(_parts[p]) >= 500:
 				plist.append("%s %.0f" % [p, float(_parts[p]) / 1000.0])
 				summed += float(_parts[p]) / 1000.0
 		if update_ms >= 0.0:                                  # the frame's update outside the parts above (a part done while handling a click falls outside the update)
@@ -197,6 +199,10 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 			_causes.erase(c)
 	if ms > float(cfg.limit_ms):                          # a cause is told once: with the freeze it set off
 		_causes = {}
+	if fine_on and ms <= float(cfg.limit_ms):                # (what an ordinary picture costs, for tests/qa/frozen_minutes.gd)
+		for p in _parts:
+			usual[p] = int(usual.get(p, 0)) + int(_parts[p])
+		usual_n += 1
 	_parts = {}
 	_spans = []
 	_redraws = 0

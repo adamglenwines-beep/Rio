@@ -91,7 +91,7 @@ func run(m) -> void:
 			y[0] += 1
 			y[1] += how
 			if QA.has("each"):
-				print("   day %d %.1f  %s | %s | %s%s" % [int(Records.today), Coin.clock, parts[3], parts[4], parts[6].left(300), ("\n        " + _fine(fine_was)) if FreezeLog.fine_on else ""])
+				print("   day %d %.1f  %s | %s | %s%s" % [int(Records.today), Coin.clock, parts[3], parts[4], parts[6].get_slice(", (the graphics", 0).replace("the rest (input, the engine, waiting)", "REST"), ("\n        " + _fine(fine_was)) if FreezeLog.fine_on else ""])
 			FreezeLog.last_line = ""
 	var secs := (Time.get_ticks_usec() - t0) / 1000000.0
 	Growth.speed = "paused"
@@ -105,6 +105,11 @@ func run(m) -> void:
 		print("Frozen minutes:   %-44s %6.1f s  %4.1f%%" % [w, where[w] / 1000.0, 100.0 * where[w] / maxf(1.0, frozen)])
 	for w in why:
 		print("Frozen minutes:   set off by %-60s %3d, %.1f s" % [w, why[w][0], why[w][1] / 1000.0])
+	if "usual" in FreezeLog and int(FreezeLog.get("usual_n")) > 0:
+		var U: Dictionary = FreezeLog.get("usual")
+		var un := U.keys()
+		un.sort_custom(func(a, b): return U[a] > U[b])
+		print("Frozen minutes: an ordinary picture, in ms: " + ", ".join(un.slice(0, 16).map(func(k): return "%s %.1f" % [k, U[k] / 1000.0 / int(FreezeLog.get("usual_n"))])))
 	print("Frozen minutes: the town at the end: %d houses, %d families, word %s" % [f.plots.houses.size(), Towns.ids().reduce(func(a, tid): return a + Play.families(tid), 0), str(hash(f.plots.houses.map(func(h): return [h.key, h.get("level", 1), h.get("floors", 0)])))])
 	tree.quit()
 

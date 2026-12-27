@@ -533,7 +533,7 @@ var _cam_seen := false
 func _process(_delta: float) -> void:
 	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
 	_all_afloat(_delta)
-	FreezeLog.part("the sea, its boats and their wakes", _fz)
+	FreezeLog.part("the sea and wakes", _fz)
 
 
 func _all_afloat(_delta: float) -> void:

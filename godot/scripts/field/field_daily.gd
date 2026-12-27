@@ -959,6 +959,44 @@ func night_pump() -> void:
 		return                                               # one town a frame
 
 
+## O4 (28 Dec 2026): when a change of the town is worked out in parts, each town's trades are worked out before the families have their turn, a little in
+## each picture (they were 0.2 to 0.3 s of the stop at every change of a grown town). _households_turn uses them if what they were made from is still exactly
+## the same then, else it works them out itself as before: the same numbers either way.
+var ahead_hits := 0                         # how often they were (for checks)
+var _trade_ahead := {}                      # town -> {"sig", "w"}
+func _trades_ahead(houses_new: Array) -> void:
+	_trade_ahead = {}
+	if households == null or Pace.old:
+		return
+	var me := pace.begin("trades")
+	var houses_was: Array = plots.houses
+	plots.houses = houses_new                                   # (only while they are asked: between two pictures the old ones are back)
+	var town := households_town()
+	var asked := {}
+	for tid in (Towns.ids() if Towns.on else [0]):
+		var w_in := _trade_input(tid, town, town.services.filter(func(s): return int(s.get("town", 0)) == tid))
+		var map := {"lanes": w_in.lanes, "piazzas": w_in.piazzas}
+		w_in.erase("lanes")
+		w_in.erase("piazzas")
+		asked[tid] = w_in.duplicate(true).merged(map)             # (as it is now, whatever happens in the pictures between)
+	plots.houses = houses_was
+	for tid in asked:
+		if pace.over() and await pace.gone("trades", me):
+			return
+		var sig := _ahead_sig(asked[tid])
+		var w: Dictionary = await Trades.work_apart(asked[tid], households, pace, me)
+		if w.is_empty():
+			return
+		_trade_ahead[tid] = {"sig": sig, "w": w}
+
+
+static func _ahead_sig(w_in: Dictionary) -> int:
+	var c := w_in.duplicate()
+	c.erase("lanes")                                           # (the walking map goes by its number, "walk_key")
+	c.erase("piazzas")
+	return hash(c)
+
+
 func _households_turn() -> void:
 	var _t3 := Time.get_ticks_usec()
 	var T3 := {}
@@ -983,7 +1021,10 @@ func _households_turn() -> void:
 		var w_in := _trade_input(tid, town, svs)
 		var w: Dictionary = {}
 		var pre: Dictionary = _night_trade.get(tid, {})
-		if not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
+		if _trade_ahead.has(tid) and int(_trade_ahead[tid].sig) == _ahead_sig(w_in):   # O4
+			w = _trade_ahead[tid].w
+			ahead_hits += 1
+		elif not pre.is_empty() and int(pre.sig) == _trade_sig(w_in):   # T8: worked out during the night, and nothing it reads has changed
 			w = (pre.w as Dictionary).duplicate(true)
 			night_hits += 1
 		else:
@@ -1011,6 +1052,7 @@ func _households_turn() -> void:
 						_stock_fed[tid] = int(_stock_fed[tid]) + 1
 		trade_by[tid] = w
 		parts.append([w, idx])
+	_trade_ahead = {}
 	trade = Trades.merge(parts)
 	town["supply"] = {"food": trade.fed}
 	if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)

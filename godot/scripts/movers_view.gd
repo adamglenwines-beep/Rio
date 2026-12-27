@@ -389,7 +389,7 @@ var _some := false                     # somebody was drawn in the last frame
 func _process(_delta: float) -> void:
 	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
 	_walk_all(_delta)
-	FreezeLog.part("people, mules and carts", _fz)
+	FreezeLog.part("people and carts", _fz)
 
 
 func _walk_all(_delta: float) -> void:

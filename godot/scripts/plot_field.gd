@@ -205,6 +205,7 @@ func refresh(replan := true, by_parts := false) -> void:
 				plots.houses = houses_new
 				_rest_ground()
 				plots.houses = houses_was, "the families' day"],
+			[_trades_ahead.bind(houses_new), "the families' day", "trades ahead"],      # O4
 			[func():
 				plots.houses = houses_new
 				_rest_day()
@@ -3546,7 +3547,7 @@ func _process(delta: float) -> void:
 		paint_flush()                                         # F1: let go outside the window
 	var _fz := Time.get_ticks_usec()                          # O4: what each picture asks for, by name in the freeze log
 	_play_tick(delta)
-	_fz = FreezeLog.part("the game's rules, step by step", _fz)
+	_fz = FreezeLog.part("the game's rules", _fz)
 	var _fn := FreezeLog.now()
 	boat_ways().look()                                     # E3
 	FreezeLog.fine("boats' ways", _fn)
@@ -3556,11 +3557,17 @@ func _process(delta: float) -> void:
 	_fz = FreezeLog.part("fishing boats", _fz)
 	_show_catch(delta)
 	_fz = FreezeLog.part("the catch at the landings", _fz)
+	_fn = FreezeLog.now()
 	_sail_trade_ships()
+	_fn = FreezeLog.fine("trade ships", _fn)
 	_sail_route_boats()
+	_fn = FreezeLog.fine("route boats", _fn)
 	_sail_voyages()
+	_fn = FreezeLog.fine("voyages at sea", _fn)
 	_sail_outposts()
+	_fn = FreezeLog.fine("outposts' boats", _fn)
 	_draw_courses()
+	FreezeLog.fine("courses", _fn)
 	_fz = FreezeLog.part("trading boats", _fz)
 	_build_sites(delta)
 	harbour_sites().look()                                 # K-quay
