@@ -490,6 +490,11 @@ def b_osteria():
     imp("props/buildings/osteria.glb")
 
 
+def b_olive_press():                                    # O2 (28 Dec 2026): the press is a house: its picture is what stands beside it
+    imp("props/press/press_mill.glb", rotz=20)
+    imp("props/goods/oil_jar.glb", keep="Closed", loc=(-1.02, -0.95, 0), scale=0.9)
+
+
 def b_church_big():                                     # K6: the big church had the rustic church's picture
     imp("props/buildings/church.glb")
     cut_below(0.0)
@@ -623,6 +628,7 @@ ICONS = {
                    "godot/kit/props/buildings/trade_post.glb", {}),
     "outpost_camp": ("B", b_outpost_camp, -28, 24, "An outpost camp: a plank-roofed lean-to on poles on a dry-stone platform, with a cooking fire",
                      "godot/kit/props/buildings/outpost_camp.glb", {}),
+    "olive_press": ("B", b_olive_press, -10, 24, "The olive press: a stone mill with two wheels on edge, and an oil jar", "godot/kit/props/press/press_mill.glb + goods/oil_jar.glb", {}),
     "osteria": ("B", b_osteria, -32, 18, "The osteria seen from the left: ochre house with an open arched door, a sign, and a vine pergola with a table",
                 "godot/kit/props/buildings/osteria.glb", {}),
     "church": ("B", b_church, -40, 18, "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",

@@ -9,6 +9,7 @@ var at_once := true                       # walls are finished as soon as they a
 
 
 func run(main) -> void:
+	Fertility.everywhere = true                                # (O13: every crop grows everywhere for this test)
 	m = main
 	f = m.field
 	Growth.speed = "slow"

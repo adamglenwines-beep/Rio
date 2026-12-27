@@ -86,7 +86,7 @@ func _solid(isle: int, M: Dictionary) -> Dictionary:
 		if not (sv.get("land", []) as Array).is_empty():
 			f._note_beside(out, PackedVector2Array(sv.land))
 		if str(sv.kind) == "quay" and sv.has("poly"):
-			var q := Geometry2D.offset_polygon(PackedVector2Array(sv.poly), float(cfg.bank.quay_keep))      # (O1: it was 0.3: at the corner between a quay's wall and a road that comes down to it a stump of the hill stood on)
+			var q := Geometry2D.offset_polygon(PackedVector2Array(sv.poly), 0.3)
 			f._note_beside(out, q[0] if not q.is_empty() else PackedVector2Array(sv.poly))
 	for q: PackedVector2Array in f.feet().gaps():
 		if PlotField.isle_at(q[0]) == isle:
@@ -287,13 +287,9 @@ func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: f
 	var some := over >= float(B.from_steps if st else B.from_level)
 	if not some and out.seam.size() > 0 and (out.seam[-1][0] as Vector2).distance_to(e) < 0.4:      # (for the gravel alone a look every half metre will do)
 		return null
-	var code: Array = M.code_at(M.number(li), e, n, y) if over > 0.0 else []
-	if not code.is_empty() and code[0] == M.OPEN and M.surf[code[1]].has("firm"):      # O1: between a road and a quay that meet at a slant: paved right across, so the hill does not stand on there
-		_paved_over(e, n, y, code[1], M, out)
-		return null
 	if _shut(e + n * 0.15, solid, M) or _shut(e + n * 0.32, solid, M):
 		return null
-	if (code if not code.is_empty() else M.code_at(M.number(li), e, n, y))[0] != M.EARTH:         # (a sliver that is paved over, an opening, a drop to what lies below)
+	if M.code_at(M.number(li), e, n, y)[0] != M.EARTH:         # (a sliver that is paved over, an opening, a drop to what lies below)
 		return null
 	out.seam.append([e, n, st])
 	if not some:
@@ -310,31 +306,6 @@ func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: f
 	if w < float(B.least):
 		return null
 	return {"e": e, "n": n, "y": y + (0.05 - rise * 0.5 - float(B.low) if st else 0.035), "w": w, "s": s, "st": st, "over": over, "no": no}
-
-
-## O1: the squares between a lane's edge and the piazza's or quay's it is open to: the hill is not drawn there.
-func _paved_over(e: Vector2, n: Vector2, y: float, other: int, M, out: Dictionary) -> void:
-	var mr := PlotField.maps_rect()
-	var sh := PlotField.map_spot(e) - e - mr.position
-	if is_inf(sh.x):
-		return
-	var P: PackedVector2Array = M.surf[other].poly
-	for a: float in [-0.12, 0.0, 0.12]:
-		var d := 0.0
-		var squares := {}
-		while d < float(PlotField.Meets.cfg.sliver) + 0.12:
-			var p := e + n * d + n.orthogonal() * a
-			d += 0.12
-			if Geometry2D.is_point_in_polygon(p, P):               # (it is reached: the paving goes right across)
-				for c: int in squares:
-					var mid := Vector2((c % _wide + 0.5) * PlotField.CUT_CELL, (c / _wide + 0.5) * PlotField.CUT_CELL) - sh
-					if not out.gone.has(c) and not Geometry2D.is_point_in_polygon(mid, P):
-						out.cells.append(c)
-						out.ys.append(y)
-						out.gone.append(c)
-				break
-			if _h(p) > y - 0.03:
-				squares[int((p.y + sh.y) / PlotField.CUT_CELL) * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)] = true
 
 
 ## No sudden changes of width, and how high the hill stands at the outer edge.

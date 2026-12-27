@@ -323,9 +323,17 @@ func records_day() -> void:
 			if not nt.is_empty():
 				entry.goods[key]["wanted"] = int(nt.wanted)
 				entry.goods[key]["got"] = int(nt.got)
+		_live_told(tid, entry)
 		if not entry.is_empty():                               # v1.172: the day's store houses and carrying, so the chain screen can look back
 			entry["stores"] = Chain.stores_today(self, tid)
 			entry["carry"] = Chain.carry_today(self, tid)
+
+
+## O5 (28 Dec 2026): in the entry just written from the day's sum, the foods take what really became of them, crate by crate (the live day ended a moment
+## ago: live_tick). With the records off the count starts again all the same.
+func _live_told(tid: int, entry: Dictionary) -> void:
+	if LiveFish.on() and LiveFish.towns.has(tid):
+		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]), trade_by.get(tid, {}))
 
 
 ## One day at every construction site (T2): carriers bring stone and coin from the town that
