@@ -183,6 +183,12 @@
    "button": "Sea: waves run up the shore",
    "tip": "V14: near land the waves turn to face the beach, break here and not there, run up the sand and draw back; calmer water in coves, behind headlands and behind breakwalls and quays you build. Off = the shore of v1.422 (also off with 'Sea: calmer waves, lace foam' off)"
   },
+  "sea_fronts": {
+   "on": true,
+   "off": "--oldfronts",
+   "button": "Sea: long foam fronts",
+   "tip": "N2: on open beaches a wave turns white first beside the rocks, then along its whole length; the white front is thick and lumpy, tears into long holes behind it and leaves a thin line on the sand; collars of foam and a web of threads round rocks. Coves and harbours stay calm. Off = the foam of v1.464 (also off with 'Sea: waves run up the shore' off)"
+  },
   "sea_open": {
    "on": true,
    "off": "--oldopen",

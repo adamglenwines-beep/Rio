@@ -1,5 +1,5 @@
-AT='/home/user/wt/clothes'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-clothes'
-LIMIT=2400
+AT='/home/user/wt/base25'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-base25'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/haulold.log' 'godot' '--headless' '--fixed-fps' '10' '--path' 'beside/godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/haul_day.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/base25/old.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' '/home/user/Rio-base/godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/base25/shot.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/base25/old')
