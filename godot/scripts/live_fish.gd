@@ -142,33 +142,6 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
 			L["landed"] = true
-	_boat_or_rod(T, old.get("landings", []))
-
-
-## N1 (28 Dec 2026): in the middle of the day a family got a boat, or its boat went elsewhere and it takes its rod. What it caught this morning is not caught again: whoever had
-## his own fish already has it, and what still waits where it was landed goes with the house's landing that there is now.
-static func _boat_or_rod(T: Dictionary, was: Array) -> void:
-	var had := {}                                              # house -> its families that have had their fish today
-	for L in was:
-		if bool(L.get("landed", false)) and str(L.get("good", "fish")) == "fish":
-			(had.get_or_add(str(L.house).trim_suffix(Angling.MARK), []) as Array).append_array(L.get("own", []))
-	var now := {}
-	for L in T.plan.get("landings", []):
-		now[str(L.house)] = true
-	for L in T.plan.get("landings", []):
-		var hid := str(L.house).trim_suffix(Angling.MARK)
-		if str(L.get("good", "fish")) != "fish" or not had.has(hid):
-			continue
-		var other := hid if Angling.is_rod(str(L.house)) else hid + Angling.MARK
-		if not now.has(other) and T.places.has("land:" + other):
-			_put(T, "land:" + str(L.house), T.places["land:" + other])
-			T.places.erase("land:" + other)
-		if bool(L.get("landed", false)):
-			continue
-		var all := (L.get("own", []) as Array).size()
-		L["own"] = (L.get("own", []) as Array).filter(func(f): return not had[hid].has(f))
-		if all > 0 and (L.own as Array).is_empty():             # all of them fished this morning, the other way
-			L["landed"] = true
 
 
 ## K3 (26 Dec 2026): a store house or stall is taken away: number `i` of the placed things, by whose number each place is known here. All later ones move up
@@ -299,7 +272,7 @@ static func own_share(hid: String) -> float:
 ## meal (`own`) never goes ashore in anybody's hands, nor does the salting house's part. Both are caught and counted as before.
 ## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
 static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
-	if bool(L.get("landed", false)) or str(L.get("park", "")) in ["house", "shore"]:   # (N1: from the shore a fish is there when it is landed)
+	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
 		return 0
 	if total < 0:
 		total = shown(L)
@@ -563,8 +536,6 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 	if str(L.get("crew", "")) == "porters":                    # K3: a boat route's load: nobody's own, so the town's porters take it
 		for i in int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0)):
 			cands.append({"id": "porter:%d" % i, "kind": "person", "room": load_of("person")})
-	if str(L.get("crew", "")) == "rod":                        # N1: he brings it himself
-		cands = [{"id": "p1:" + str(L.house), "kind": "person", "room": load_of("person")}]
 	if cands.is_empty():
 		for kind in RealCarry.cfg.carriers.boat_leg:
 			cands.append({"id": "%s%d:%s" % ["c" if str(kind) == "child" else "p", cands.size() + 1, str(L.house)], "kind": str(kind), "room": load_of(str(kind))})
