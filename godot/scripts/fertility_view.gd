@@ -101,6 +101,8 @@ func _first() -> String:
 func _look() -> void:
 	shown = _last if layer else _planted
 	_column.visible = layer
+	if layer:
+		_column_place()
 	for k in _buttons:
 		GameUI.square_style(_buttons[k], k == shown, false)
 	_legend[1].visible = shown != "salt"
@@ -198,14 +200,22 @@ static func _pic(tex: Texture2D, px: float) -> TextureRect:
 	return t
 
 
+## A small disc in the corner of a button: full, half, or a cross.
+static func badge(b: Control, level: int, px := 15.0) -> void:
+	var d := _pic(soil_icon(level), px)
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	d.offset_left = -px - 2.0
+	d.offset_right = -2.0
+	d.offset_top = 2.0
+	d.offset_bottom = 2.0 + px
+	b.add_child(d)
+
+
 func _make_column() -> void:
 	_column = PanelContainer.new()
 	_column.name = "FertilityColumn"
 	_column.add_theme_stylebox_override("panel", GameUI.panel_style())
-	_column.anchor_top = 0.5
-	_column.anchor_bottom = 0.5
-	_column.offset_left = 10
-	_column.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_column)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
@@ -230,6 +240,17 @@ func _make_column() -> void:
 		v.add_child(p)
 		_legend.append(p)
 	_column.visible = false
+
+
+## At the left, in the middle of the screen, but clear of the goal card above it.
+func _column_place() -> void:
+	var high := _column.get_combined_minimum_size().y
+	var view := get_viewport_rect().size.y
+	var top := (view - high) * 0.5
+	var goal: Control = field.game_ui.get("goal_card") if field.game_ui else null
+	if goal != null and goal.visible:
+		top = maxf(top, goal.get_global_rect().end.y + 10.0)
+	_column.position = Vector2(10, minf(top, view - high - 10.0))
 
 
 func _make_chip() -> void:
@@ -324,7 +345,7 @@ func _isle_signs() -> void:
 	var dist := float(field.cam.cur_dist) if "cur_dist" in field.cam else 0.0
 	var far := MapLayers.icons_at(dist)
 	var on := MapLayers.ticked("resources")
-	var now := [snappedf(far, 0.02), on, Chart.version, Towns.books.size(), field.services.size()]
+	var now := [snappedf(far, 0.02), on, layer, Chart.version, Towns.books.size(), field.services.size()]
 	if now == _signs_for:
 		return
 	_signs_for = now
@@ -334,7 +355,9 @@ func _isle_signs() -> void:
 		if at is Vector2 and field.services.any(func(s) -> bool: return Towns.has_piazza(str(s.kind)) and int(s.get("town", 0)) == int(t)):
 			lived[Island.which(at.x, at.y)] = true
 	for i in Island.isles.size():
-		var show := on and not lived.has(i) and far > 0.004
+		var dark := not Chart.known(str(Island.isles[i].name))      # (not yet charted: no wash there, so the layer shows its icons from near, too)
+		var look := 1.0 if layer and dark else far
+		var show := on and (dark or not layer) and not lived.has(i) and look > 0.004
 		if not show and not _signs.has(i):
 			continue
 		if not _signs.has(i):
@@ -352,4 +375,4 @@ func _isle_signs() -> void:
 			field.add_child(sp)
 			_signs[i] = sp
 		_signs[i].visible = show
-		_signs[i].modulate.a = far
+		_signs[i].modulate.a = look
