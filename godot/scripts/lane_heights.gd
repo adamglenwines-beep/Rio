@@ -108,8 +108,9 @@ static func _tears(f: PlotField, A: Meets, ys: PackedFloat32Array, g: Dictionary
 	for p in moved:
 		box = box.expand(p)
 	box = box.grow(near + 2.0)
+	var from := A.lane_under(g.li, int(g.go) > 0)              # (the street it comes from does not count: its end there takes that one's height, _side_lane)
 	for o in A.lines.size():
-		if o == int(g.li):
+		if o == int(g.li) or not from.is_empty() and o == int(from[0]):
 			continue
 		var P: PackedVector2Array = A.lines[o].pts
 		for k in P.size() - 1:
