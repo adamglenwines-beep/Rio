@@ -125,7 +125,7 @@ static func enough(book: Dictionary, good: String) -> int:
 	return l if l >= 0 else maxi(int(R.least), int(R.days) * used(book, good))
 
 
-## O8, O9: for a town's day (Trades.work, town.rest): {good: [what it holds, what is enough, how much is wanted from its makers today]}. {} = nobody rests.
+## O8, O9: for a town's day (Trades.work, town.rest): {good: [what it holds, what is enough, how much is wanted from its makers today, how much it uses in a day]}. {} = nobody rests.
 static func resting(book: Dictionary) -> Dictionary:
 	Trades.ready()
 	var R: Dictionary = Trades.cfg.keeping.rest
@@ -136,7 +136,10 @@ static func resting(book: Dictionary) -> Dictionary:
 	for g in R.goods:
 		var most := enough(book, str(g))
 		var have := int(holds.get(g, 0))
-		out[g] = [have, most, 0 if most <= 0 else maxi(0, roundi(used(book, str(g)) + (most - have) * float(R.catch_up)))]
+		var uses := used(book, str(g))
+		if uses == 0 and have < most:                              # (nobody has bought any yet: a new good fills its stalls first)
+			continue
+		out[g] = [have, most, 0 if most <= 0 else maxi(0, roundi(uses + (most - have) * float(R.catch_up))), uses]
 	return out
 
 

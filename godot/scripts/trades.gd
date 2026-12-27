@@ -313,7 +313,7 @@ static func _press_jobs(houses: Array, jobs: Dictionary) -> void:
 			jobs[h.id] = str(PressYard.cfg.words.job)
 
 
-## O8, O9 (28 Dec 2026): who rests today: {house id: families of it}. town.rest = {good: [held, enough, wanted today]} (Keeping.resting). The families that work are spread
+## O8, O9 (28 Dec 2026): who rests today: {house id: families of it}. town.rest = {good: [held, enough, wanted today, used in a day]} (Keeping.resting). The families that work are spread
 ## evenly over the houses of the trade, so that every stall has a maker near it that works.
 static func _resting(town: Dictionary, houses: Array) -> Dictionary:
 	var out := {}
@@ -344,9 +344,10 @@ static func _resting(town: Dictionary, houses: Array) -> Dictionary:
 
 ## O8, O9: why it rests, for its card and the Production screen (soft: no alarm).
 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary:
-	var words := str(cfg.keeping.rest.words[how])
+	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
+	var words := str(cfg.keeping.rest.words["little" if little else how])
 	var gname := str(cfg.goods[good].get("name", good)).trim_suffix(" (placeholder)")
-	return {"good": good, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % (([n, of] if how == "rest" else []) + [int(held[0]), gname])}
+	return {"good": good, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
 
 
 ## Issue 19: `n` of a good kept from earlier days goes back on its stalls: O9: shared evenly over all that have a seller (it was all on one: now that the makers rest
@@ -631,7 +632,10 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if fishers == 0:
 				continue
 		var rest_n := 0 if direct else mini(int(rest.get(h.id, 0)), fishers)   # O8, O9: they rest: no press, nothing used up, made only for their own table
-		var held: Array = town.get("rest", {}).get(str(T.good), [0, 0, 0])
+		if rest_n > 0 and (T.has("press") and bool(cfg.get("press_on", true)) and PressYard.count(houses, str(T.press.kind), int(h.get("town", -1))) == 0
+				or T.has("uses") and Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) < int(T.uses.each)):
+			rest_n = 0                                           # (no press, or nothing to work with: that is why they stand idle, not that there is enough)
+		var held: Array = town.get("rest", {}).get(str(T.good), [0, 0, 0, 0])
 		var rest_pots := 0
 		if rest_n > 0 and T.has("also") and Limits.room(town.get("limits", {}), str(T.also.good), int(town.get("stock", {}).get(T.also.good, 0)), int(out.made.get(T.also.good, 0))) > 0:
 			rest_pots = rest_n                                   # the potters: enough pottery, but the town still wants their roof tiles

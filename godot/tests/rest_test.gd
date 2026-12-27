@@ -63,10 +63,12 @@ func _enough() -> void:
 	Records.days = {}
 	ok(Keeping.resting(b).is_empty(), "nothing known of the town yet: nobody rests")
 	Records.days = {7: [day(3), day(10, 5), day(4)]}
+	Records.days[8] = [day(0)]
+	ok(not Keeping.resting({"id": 8}).has("lemons"), "a new good nobody has bought yet: nobody rests")
 	ok(Keeping.enough(b, "lemons") == 15 * int(R.days), "enough = %d days of the most it used in a day" % int(R.days))
 	ok(int(Keeping.resting(b).lemons[2]) > 15, "an empty town asks for more than a day's use")
 	b.carry = {"lemons": [[45, 1]]}
-	ok(Keeping.resting(b).lemons == [45, 45, 15], "a full one for just that: %s" % [Keeping.resting(b).lemons])
+	ok(Keeping.resting(b).lemons == [45, 45, 15, 15], "a full one for just that: %s" % [Keeping.resting(b).lemons])
 	b.carry = {"lemons": [[500, 1]]}
 	ok(int(Keeping.resting(b).lemons[2]) == 0, "far too many: nothing")
 	b["limits"] = {"lemons": 100}
@@ -88,13 +90,13 @@ func _makers() -> void:
 		"services": [svc("lemon_stall", 34), svc("lemon_stall", 44)], "kept_in": {"lemons": 40}}
 	var full: Dictionary = Trades.work(town, hh)
 	ok(int(full.goods.lemons.caught) == 6 * int(L.feeds), "no word of resting: all six families pick")
-	town["rest"] = {"lemons": [40, 40, each * 2]}
+	town["rest"] = {"lemons": [40, 40, each * 2, 15]}
 	var w: Dictionary = Trades.work(town, hh)
 	ok(int(w.goods.lemons.caught) == 2 * int(L.feeds) + 4 and int(w.goods.lemons.own) == 6, "two work, four pick for their own table only: %d" % int(w.goods.lemons.caught))
 	ok(int(why(w, "g1").n) == 2 and int(why(w, "g2").n) == 2 and bool(why(w, "g1").soft), "they are spread over the houses, and it is no alarm")
 	ok(str(why(w, "g1").words) == "2 of 3 rest: the town holds 40 lemons, enough", "the card: %s" % str(why(w, "g1").words))
 	ok(w.had.lemons.has("g1/2") and w.had.lemons.has("a/0"), "nobody goes without: growers and buyers have theirs")
-	town.rest = {"lemons": [40, 30, 0]}
+	town.rest = {"lemons": [40, 30, 0, 15]}
 	w = Trades.work(town, hh)
 	ok(str(why(w, "g2").words).begins_with("Resting") and int(w.goods.lemons.caught) == 6, "nothing wanted: all rest")
 	ok(int(w.goods.lemons.kept_in) == 40 and w.stalls.all(func(s): return int(s.stock) == 20), "what is kept lies on both stalls: %s" % [w.stalls.map(func(s): return int(s.stock))])
@@ -104,27 +106,34 @@ func _makers() -> void:
 	w = Trades.work(town, hh)
 	ok(w.trips.any(func(t): return str(t.id) == "g1" and int(t.n) == 0), "carried live: its own table is still served")
 	town.services = []
-	town.rest = {"lemons": [0, 40, 100]}
+	town.rest = {"lemons": [0, 40, 100, 15]}
 	w = Trades.work(town, hh)
 	ok(int(w.goods.lemons.no_stall) == int(town.kept_in.lemons) and int(w.goods.lemons.caught) == 6, "nobody to fetch them: they are not picked, and none is lost")
 	# at the makers' doors nobody rests, but no more is made than is asked for
 	town.services = [svc("lemon_stall", 34)]
 	town["kept_in"] = {}
 	town["direct"] = true
-	town.rest = {"lemons": [40, 40, 0]}
+	town.rest = {"lemons": [40, 40, 0, 15]}
 	w = Trades.work(town, hh)
 	ok(int(w.goods.lemons.get("door", 0)) > 0 and int(w.goods.lemons.caught) == 6 + int(w.goods.lemons.door), "at the door: made as it is asked for (%d)" % int(w.goods.lemons.caught))
 	# a workshop that rests uses nothing up
 	var bakers := {"lanes": [lane(0, 900)], "houses": [house("k", 10, "baker", 2), house("a", 20), house("b", 28)], "services": [svc("bread_stall", 24)], "stock": {"flour": 9},
-		"rest": {"bread": [30, 30, 7]}}
+		"rest": {"bread": [30, 30, 7, 15]}}
 	w = Trades.work(bakers, hh)
 	ok(int(w.used.flour) == 1 and int(w.goods.bread.caught) == 8 + 1, "one baker works, one rests: 1 flour, %d breads" % int(w.goods.bread.caught))
 	bakers.rest.bread[2] = 0
 	w = Trades.work(bakers, hh)
 	ok(int(w.used.get("flour", 0)) == 0 and int(w.goods.bread.caught) == 2 and w.had.bread.has("k/1"), "both rest: no flour, bread for themselves")
+	bakers.stock = {}
+	w = Trades.work(bakers, hh)
+	ok(why(w, "k").is_empty() and w.why.any(func(y): return str(y.reason) == "no_input" and int(y.n) == 2) and int(w.goods.bread.caught) == 0, "no flour: that is why they stand idle")
+	bakers.stock = {"flour": 9}
+	bakers.rest.bread = [3, 30, 7, 2]
+	w = Trades.work(bakers, hh)
+	ok(str(why(w, "k").words) == "1 of 2 rest: the town uses only 2 focaccia a day", "little kept, little used: %s" % str(why(w, "k").words))
 	# the potters go on with their roof tiles
 	var pots := {"lanes": [lane(0, 900)], "houses": [house("p", 10, "potter", 2), house("a", 20), house("b", 28)], "services": [svc("pottery_stall", 24)], "stock": {"clay": 9},
-		"rest": {"pottery": [30, 30, 0]}}
+		"rest": {"pottery": [30, 30, 0, 15]}}
 	w = Trades.work(pots, hh)
 	ok(int(w.made.get("tiles", 0)) == 4 and int(w.used.clay) == 2 and int(w.goods.pottery.caught) == 2, "enough pottery: the potters still make roof tiles")
 	pots["limits"] = {"tiles": 0}
