@@ -21,9 +21,7 @@ const KEPT := [
 	["res://scripts/main.gd", "sun.light_energy = 1.7"],
 	["res://shaders/plaster.gdshader", "ALBEDO"],
 	["res://shaders/water.gdshader", "polish_on"],
-	["res://scripts/main.gd", "\"name\": \"Press\""],               # the first town's buildings that the game places too
-	["res://scripts/main.gd", "\"name\": \"Harbour1\""],
-	["res://data/households.json", "\"building\": \"Press\""],
+	["res://scripts/main.gd", "\"name\": \"Harbour1\""],            # the first town's building that the game places too (O2: the press is a house now)
 	["res://scripts/main.gd", "has(\"--valley\")"],                 # the valley stays as a test ground
 ]
 var n := 0

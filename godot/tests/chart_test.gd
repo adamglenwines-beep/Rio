@@ -36,7 +36,9 @@ func _initialize() -> void:
 	ok((Chart.at(t).at as Vector2).distance_to(Vector2(500, 0)) < 0.1, "it lies off the island")
 	var turn := Chart.whole(t) - 400.0
 	ok(turn > 0.0 and (Chart.at(t, 0.1).heading as Vector2).x > 0.9 and (Chart.at(t, turn + 20.0).heading as Vector2).x < -0.9, "it goes round before it sails home")
-	ok((Chart.at(t, turn + 100.0).at as Vector2).distance_to(Vector2(250, 0)) < 0.1, "half way home after half the time")
+	var half := (Chart.at(t, turn + 100.0).at as Vector2).x
+	ok(half < 250.0 and half > 225.0, "a little more than half way home after half the time: it loses its way at the end (N35; %.1f m of 500 left)" % half)
+	ok((Chart.at(t, turn + 199.999).at as Vector2).length() < 0.1 and (Chart.at(t, turn + 199.0).at as Vector2).length() > 0.05, "and home at the very second it always was")
 	ok(not Chart.go(turn + 199.0) and Chart.news().home.is_empty(), "not home yet")
 	ok(Chart.go(1.0) and Chart.news().home.size() == 1 and Chart.trips.is_empty() and Chart.boats_away(0).is_empty(), "home again, the boat free")
 	ok(not Chart.see("giannutri") and Chart.see("palmaria"), "see() says whether the island was new")
