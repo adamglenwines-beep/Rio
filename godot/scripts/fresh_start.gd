@@ -155,6 +155,21 @@ func _more_room() -> void:
 		await _draw(tid, int(M.free), " because %s" % ("the next step waits" if tid == waits else "the town is full"))
 		if broken() != "":
 			return
+		if tid == waits and _no_ground != "" and day - last_done_day >= int(M.lane_after):
+			_lane_sooner(tid)
+
+
+## O11 step 4: the next step has waited for days for a home, and there is no ground left beside the lanes: a player would not wait for ever, he would lay his next lane now. So does the script: the town's next
+## lane with plots along it comes before the step that waits. (One woodcutter more than in the run before, and the game stood still from day 35 on with 1,600 coin in the purse.)
+func _lane_sooner(tid: int) -> void:
+	var plan: Array = cfg.plan
+	for i in range(step_i + 1, plan.size()):
+		if str(plan[i].do) == "lane" and plan[i].has("brush_side") and _tid(plan[i]) == tid:
+			var s: Dictionary = plan[i]
+			plan.remove_at(i)
+			plan.insert(step_i, s)
+			_say("no ground left beside the lanes, and the next step waits: the lane of step %d is laid now" % (i + 1))
+			return
 
 
 func _v(q: Array, isle := "") -> Vector2:
