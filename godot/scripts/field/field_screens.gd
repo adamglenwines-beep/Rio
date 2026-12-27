@@ -1589,6 +1589,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)
+	if str(s.kind) == "salting_house" and body.text.strip_edges() == "":   # O7: its rows say it all; no empty line below them
+		body.visible = false
 	picker_box.add_child(body)
 	for l in store_links:                                      # one switch per stall in reach
 		var sv: Dictionary = services[trade.stalls[l.stall].service]

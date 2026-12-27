@@ -28,7 +28,7 @@ func run(m) -> void:
 	var house: Dictionary = f.services.filter(func(s): return str(s.kind) == "salting_house")[0]
 	Track.good = "fish"
 	m.get_viewport().disable_3d = false
-	var v := QA.arg("view", "%f,%f,35,48,75" % [house.at.x - 6.0, house.at.y + 4.0]).split(",")
+	var v := QA.arg("view", "%f,%f,35,-52,70" % [house.at.x - 6.0, house.at.y + 4.0]).split(",")
 	QA.look(m, Vector3(float(v[0]), f.height(float(v[0]), float(v[1])), float(v[1])), float(v[2]), float(v[3]), float(v[4]))
 	if f.track_view != null:
 		f.track_view.look_now()
