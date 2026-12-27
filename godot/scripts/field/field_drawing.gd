@@ -340,6 +340,8 @@ func _draw_osteria_front(root: Node3D, s: Dictionary) -> void:
 func _draw_town_site(root: Node3D, s: Dictionary) -> void:
 	var o := root.position
 	var r := Towns.radius_at(s.at)
+	if hill and s.has("pad_y"):                             # N38: bare levelled earth where the hill is cut away, until the paving lies
+		SiteGround.draw(root, s.at, float(s.pad_y), func(a: float) -> float: return Towns.rim(s.at, a) + float(Levelling.cfg.margin), func(p: Vector2) -> float: return height_raw(p.x, p.y))
 	# F4: the Blender-made site (stakes and rope, the shaft, stone, the coin chest)
 	PropKit.ready()
 	for k in 16:
@@ -1619,6 +1621,7 @@ func services_changed() -> void:
 	for c in services_node.get_children():
 		if not keep.has(c):
 			c.queue_free()
+	SiteGround.boxes_view(services_node, view == "boxes")       # (N38: what was drawn anew too)
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
@@ -3631,7 +3634,7 @@ func _draw_plots() -> void:
 	if show_houses and not Pace.old:                          # V3: nobody sees the slabs under the houses, so they are not made
 		plots_mi.mesh = null
 		plots_mi.visible = false
-		services_node.visible = view != "boxes"
+		SiteGround.boxes_view(services_node, view == "boxes")   # N38: the paving stays, the buildings go
 		return
 	var mb := MeshBuilder.new()
 	var in_whole := {}                                         # R10: annexes already drawn as part of their house's box
@@ -3711,7 +3714,7 @@ func _draw_plots() -> void:
 			mb.box("flat", Vector3(sv.at.x, float(sv.y) + hgt + 0.04, sv.at.y), Vector3(pad * 1.2, 0.08, pad * 1.2), Basis(Vector3.UP, PI / 4), Color(bc[0], bc[1], bc[2]).darkened(0.45))
 	plots_mi.mesh = mb.commit({"flat": flat_mat})
 	plots_mi.visible = not show_houses
-	services_node.visible = view != "boxes"
+	SiteGround.boxes_view(services_node, view == "boxes")   # N38: the paving stays, the buildings go
 
 
 ## The colour of a house in the boxes and uses views: its function's colour (data/uses.json).
