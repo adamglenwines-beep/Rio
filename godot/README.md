@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.475 · Stone bases stay under buildings on a slope
+- A building on a slope (your small mule stable) no longer hangs in the air. Its stone base was there all along,
+  but it was drawn together with the blue spring rings, and went away with them when no building tool was in hand.
+- The stonework now has a mesh of its own: always drawn, and it casts a shadow. Pads, stall legs and footings over
+  water come back with it. The blue rings still show only when they did before.
+- It is redrawn at the same moments as before, so nothing is added to the pauses.
+- Picture: `docs/progress/adam-feedback-2026-12-28/item-25-stone-base.jpg`
+
 ## v1.474 · The production graph shows what spoiled
 **What spoiled is on the production graph (O5)**
 - The graph of every food has yellow-green bars: what spoiled each night. Under it stands "Spoiled last night: 9 fish", and how many in all over the time shown. "All food" adds every food up. It works for each town, the island and all towns.
