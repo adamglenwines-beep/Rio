@@ -496,6 +496,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
   wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
   on the paving in front.
+- **The olive press is a house (O2, 28 Dec 2026; Adam: "actually just make it a new house type for now").** No building of its own:
+  its button stays among the placed buildings and starts choosing a house (40 coin, half back). One press house serves three grower
+  families and its own family works it. A board, a stone mill, a screw press, jars and mats show it from the lane, clear of doors
+  and lane. Numbers: `godot/data/press_yard.json`.
 - **Roof colour (v1.271).** Clay roofs are a little paler and softer than the first tiled roofs (same hue).
 - **Shop fronts (v1.266, plan OS).** Each osteria looks a little different. The game chooses its front from the
   house's wall that faces the paving, the space in front and the house's level, with a little chance: always an
