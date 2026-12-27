@@ -333,7 +333,7 @@ func records_day() -> void:
 ## ago: live_tick). With the records off the count starts again all the same.
 func _live_told(tid: int, entry: Dictionary) -> void:
 	if LiveFish.on() and LiveFish.towns.has(tid):
-		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]))
+		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]), trade_by.get(tid, {}))
 
 
 ## One day at every construction site (T2): carriers bring stone and coin from the town that

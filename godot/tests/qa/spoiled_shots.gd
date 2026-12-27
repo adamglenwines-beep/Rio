@@ -18,6 +18,7 @@ func run(m) -> void:
 			C[boat].fish = int(C[boat].fish) * times
 		f.refresh(false)
 	for d in int(QA.arg("days", "8")):
+		print("Shots: day %d at %d ms" % [d, Time.get_ticks_msec()])
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / 60.0)

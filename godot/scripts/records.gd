@@ -208,9 +208,12 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 
 ## O5 (28 Dec 2026): the foods carried live: a day's entry takes what really became of each crate (LiveFish.close_day) in place of what the day's sum had expected.
 ## Not for salted fish (it is in the stock and has its notes), nor for a food no carrier touched (no stall sells it: then the sum is all there is).
-static func live_day(entry: Dictionary, told: Dictionary) -> void:
+## work = the day's sum (Trades.work): what a house makes that no carrier takes is added from there (_not_live).
+static func live_day(entry: Dictionary, told: Dictionary, work := {}) -> void:
 	if entry.is_empty():                                     # (the records are off)
 		return
+	if bool(told.whole):
+		_not_live(told, work)
 	entry["live"] = []                                       # the foods that were counted live that day
 	for good in told.goods:
 		var L: Dictionary = told.goods[good]
@@ -241,6 +244,34 @@ static func live_day(entry: Dictionary, told: Dictionary) -> void:
 						break
 		entry.goods[key] = e
 	note_seen(entry)
+
+
+## O5: beside the crates that are carried, a house's food can go by the day's sum alone: sold at its own door (trades.json direct), or left at the house because no
+## stall or store house is in reach (it spoils there, but for what its own families eat). That is made, bought and spoiled too.
+static func _not_live(told: Dictionary, work: Dictionary) -> void:
+	var add := func(good: String, reason: String, n: int) -> void:
+		if n > 0:
+			told.goods[good][reason] = int(told.goods[good].get(reason, 0)) + n
+	for d in work.get("doors", []):
+		if told.goods.has(str(d.good)):
+			add.call(str(d.good), "made", int(d.stock))
+			add.call(str(d.good), "bought", int(d.sold))
+			add.call(str(d.good), "spoiled", int(d.stock) - int(d.sold))
+	var trips := {}
+	for tr in work.get("trips", []):
+		trips["%s#%s" % [str(tr.id), str(tr.good)]] = true
+	for m in work.get("makers", []):
+		var g := str(m.good)
+		var key := "%s#%s" % [str(m.id), g]
+		if bool(m.get("stored", false)) or not told.goods.has(g) or trips.has(key) or (told.of as Dictionary).has(key) or (g == "fish" and (told.of as Dictionary).has(str(m.id))):
+			continue
+		var left := 0
+		for w in work.get("why", []):
+			if str(w.get("id", "")) == str(m.id) and str(w.get("good", "")) == g:
+				left += int(w.get("left", 0))
+		add.call(g, "made", int(m.n) + left)
+		add.call(g, "eaten", int(m.n))
+		add.call(g, "spoiled", left)
 
 
 ## Live goods L1b: the foods a day's entry shows were made, brought in or held are seen from now on.

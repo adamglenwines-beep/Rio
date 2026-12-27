@@ -47,6 +47,7 @@ func _init() -> void:
 			RealCarry.apply()
 		_play(how)
 	_middle()
+	_by_the_sum()
 	print("Spoiled food tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -128,3 +129,23 @@ func _middle() -> void:
 	Records.close(0, 5, {}, 0, {"goods": {"fish": {"caught": 12, "own": 2, "sold": 10}}})
 	Records.live_day(Records.days[0][-1], LiveFish.close_day(T))
 	ok(int(Records.days[0][-1].goods.fish.made) == 0 and int(Records.days[0][-1].goods.fish.by.kept_in) == 2, "and from the next day on all of it is the live count's")
+
+
+## What a house sells at its own door, and what nobody can carry away, is in the records too.
+func _by_the_sum() -> void:
+	Records.reset()
+	var T := LiveFish.blank(1)
+	LiveFish.new_day(T, 1, plan())
+	LiveFish.advance(T, 30.0)
+	LiveFish.new_day(T, 2, {})
+	var had: int = int(T.told.fish.made)
+	Records.today = 1
+	Records.close(0, 1, {}, 0, {"goods": {"fish": {"caught": 50}}})
+	var e: Dictionary = Records.days[0][-1]
+	Records.live_day(e, LiveFish.close_day(T), {"doors": [{"door": "f1", "good": "fish", "stock": 4, "sold": 3}],
+		"trips": [{"id": "f1", "good": "fish", "n": 9}, {"id": "new", "good": "fish", "n": 5}],
+		"makers": [{"id": "f1", "good": "fish", "n": 1, "made": 13}, {"id": "far", "good": "fish", "n": 2, "made": 10}, {"id": "new", "good": "fish", "n": 1, "made": 5}],
+		"why": [{"id": "far", "good": "fish", "reason": "out_of_reach", "n": 2, "left": 10}]})
+	var by: Dictionary = e.goods.fish.by
+	ok(int(by.made) == had + 4 + 12 and int(by.spoiled) == 1 + 10 and int(by.eaten) == 3 + 2, "sold at the door and left at the house: %s" % str(by))
+	ok(Records.fault(e) == "", "and it still adds up: " + Records.fault(e))

@@ -1072,6 +1072,7 @@ static func _tell_n(T: Dictionary, reason: String, good: String, n: int) -> void
 
 static func _tell_landed(T: Dictionary, L: Dictionary) -> void:
 	var good := str(L.get("good", "fish"))
+	(T.get_or_add("told_of", {}) as Dictionary)[str(L.house)] = true
 	var own := (L.get("own", []) as Array).size()
 	_tell_n(T, "route_in" if str(L.house).begins_with("boat:") else "made", good, int(L.n) + own + int(L.get("salted", 0)))
 	_tell_n(T, "eaten", good, own)
@@ -1094,7 +1095,8 @@ static func there(T: Dictionary) -> Dictionary:
 ## O5: a town's day is over (called at dawn, after what is too old has spoiled): what became of each food, for the records, and the count starts again.
 ## kept_in = what was there when the last day was written down, kept_out = what is there now, so for each food
 ## kept_in + made + route_in = eaten + bought + salting + route_out + spoiled + kept_out, to the last crate.
-## Returns {"whole": false when the count began in the middle of the day (a town saved before O5), "goods": {food: {reason: n}}}.
+## Returns {"whole": false when the count began in the middle of the day (a town saved before O5), "goods": {food: {reason: n}}, "of": {landing: true} (whose goods
+## the count has seen)}.
 static func close_day(T: Dictionary) -> Dictionary:
 	var goods: Dictionary = T.get("told", {})
 	var now := there(T)
@@ -1105,7 +1107,9 @@ static func close_day(T: Dictionary) -> Dictionary:
 	var whole := T.has("had")
 	T["had"] = now
 	T["told"] = {}
-	return {"whole": whole, "goods": goods}
+	var of: Dictionary = T.get("told_of", {})
+	T["told_of"] = {}
+	return {"whole": whole, "goods": goods, "of": of}
 
 
 ## Fish taken away by a boat route or the trade post from a store house or stall (counted as shipped).
