@@ -13,13 +13,18 @@ func run(m) -> void:
 	for i in 6:
 		await m.get_tree().process_frame
 	var slow := 0
+	var total := 0
 	var bad := 0
 	for d in int(QA.arg("days", "10")):
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
 			var t0 := Time.get_ticks_usec()
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / float(QA.arg("steps", "240")))
-			slow = maxi(slow, Time.get_ticks_usec() - t0)
+			var took := Time.get_ticks_usec() - t0
+			slow = maxi(slow, took)
+			total += took
+			if took > 2000000:
+				print("Keeps:    a slow step on day %d: %d ms" % [d, took / 1000])
 		for tid in Towns.ids():
 			var b := Towns.book(tid)
 			var e: Dictionary = Records.days[tid][-1]
@@ -76,5 +81,5 @@ func run(m) -> void:
 			Trades.work(f._trade_input(tid, town, svs), f.households)
 			tr += (Time.get_ticks_usec() - t1) / 3000.0
 	print("Keeps: a live day of all towns %.1f ms, their trades %.1f ms; night work used %d times, work ahead %d" % [ms, tr, f.night_hits, f.ahead_hits])
-	print("Keeps: %s; the longest step %.0f ms" % ["PASS" if bad == 0 else "FAIL", slow / 1000.0])
+	print("Keeps: %s; the longest step %.0f ms, all steps %.0f s" % ["PASS" if bad == 0 else "FAIL", slow / 1000.0, total / 1000000.0])
 	m.get_tree().quit()
