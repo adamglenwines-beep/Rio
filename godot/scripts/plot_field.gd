@@ -70,10 +70,6 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
-	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
-	anglers.name = "Anglers"
-	anglers.field = self
-	add_child(anglers)
 	track_view = TrackView.new()                               # plan T3
 	track_view.name = "Track"
 	track_view.field = self
@@ -2535,6 +2531,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
+	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
+		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
 		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
 		Levelling.pads_new()
