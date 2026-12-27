@@ -3045,7 +3045,7 @@ func tool_hint() -> String:
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint()
+		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3106,7 +3106,7 @@ func _status() -> void:
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint() + ("\n" + note if note != "" else "")
+		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	t += "\n\n" + how_to_play()

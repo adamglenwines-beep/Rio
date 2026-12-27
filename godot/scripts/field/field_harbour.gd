@@ -1948,6 +1948,20 @@ func terraces() -> TerraceTool:                                  # K7
 	return _terraces
 
 
+const StairsTool := preload("res://scripts/stairs_tool.gd")
+var _stairs: StairsTool = null
+func stairs() -> StairsTool:                                    # N5: the stairs the player placed
+	if _stairs == null:
+		_stairs = StairsTool.new(self)
+	return _stairs
+
+
+func stairs_gone() -> void:
+	if _stairs != null:
+		_stairs.clear()
+	_stairs = null
+
+
 func ramps() -> RampTool:                                       # R1
 	if _ramps == null:
 		_ramps = RampTool.new(self)
