@@ -406,6 +406,10 @@ func taken(p: Vector2) -> bool:
 			return true
 	if field != null:
 		for s in field.services:
+			if s.has("pools"):                                     # O14: salt pans, all of them
+				if SaltPans.covers(s, p, r):
+					return true
+				continue
 			var h: Array = PlotField.svc_half(str(s.kind))
 			if p.distance_to(s.at) < Vector2(float(h[0]), float(h[1])).length() + r:
 				return true

@@ -811,6 +811,11 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
   Capraia: lemons and vines in some areas, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, salt. Giannutri: olives everywhere, some vines, salt.
   So the first town has no oil of its own: it comes by boat (homes of level 4 and 5 ask for it). It shows as a wash over the land while a crop is in the terrace tool, and as a layer of its own (the button Fertility there).
   The ground never tires. Rules in `godot/scripts/fertility.gd`, drawing in `fertility_view.gd`, numbers in `godot/data/fertility.json`, the islands' maps under "fertile" in `godot/data/islands/`.
+- **Salt pans** (O14, 28 Dec 2026, Adam: "just place a salt pan area, and the game chooses how to fill it in that space"): behind the terrace button. One click by the sea, on Palmaria or Giannutri, where O13's
+  salt ground is; the game finds about 600 m2 of low stepped pools along the shore (450 at least; at least two pools wide everywhere; 2 m from lowest to highest at most), round rocks and all that stands. More
+  beside them go on in the same lines, with a path between. The ground is not changed: the pools stand on it. Two salt worker families work one: 10 salt a day each in summer, 5 in spring and autumn, none in
+  winter; the pools show the season (water, then white salt). The salt is a stored good like any maker's. Imported salt costs 3 coin (it was 1), salted fish sells for 2 (it was 1), salt of his own for 1.
+  Rules in `godot/scripts/salt_pans.gd`, the pointer in `salt_tool.gd`, drawing in `salt_look.gd`, numbers in `godot/data/salt_pans.json`.
 - **Not yet:** building by hand while stone is carried, stairs.
 - **Built stone by stone, and begun before the stone is there** (27 Dec 2026, Adam: "as quays are"): a wall is marked out with stakes and a rope and goes up from the end it was begun
   at, the ground filling up behind it. With too little stone the town gives what it can spare and carries the rest there day by day, within the same daily load as quays, piers and

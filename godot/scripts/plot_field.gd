@@ -251,6 +251,7 @@ func _rest_ground() -> void:
 	var _fz := Time.get_ticks_usec()
 	var _fn := FreezeLog.now()
 	_lane_heights()
+	stairs().tidy()                                           # N5: what stood on ground that is gone
 	ramps().tidy()                                            # R1: a ramp that no longer fits is steps again
 	_fz = FreezeLog.part("lanes", _fz)
 	_floors()
@@ -258,6 +259,7 @@ func _rest_ground() -> void:
 	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
+	SaltPans.know(services)                                    # O14
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	# the game: functions first, the families' day depends on them
 	for h in plots.houses:
@@ -319,6 +321,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 					return
 			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
 				_f2_keys.erase("ground"), "lanes"],
+		[func(): stairs().draw(), "lanes", "own stairs"],                # N5
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
@@ -547,6 +550,7 @@ func _hh_lanes() -> Array:
 				lanes[-1]["ramp"] = _all_ramp(pts.size())
 			elif int(J[at].steps) > 0:
 				lanes[-1]["steps"] = true
+		lanes.append_array(stairs().lanes())                    # N5: the player's own steps from a road or a terrace
 		if Quay.on():                                         # Q2: where a quay meets lanes, piazzas, piers and ramps
 			for q in quays().standing():
 				for w in quays().ways(q):
@@ -556,6 +560,8 @@ func _hh_lanes() -> Array:
 						lanes[-1]["only_ends"] = true
 					elif str(w.kind) in ["steps", "stairs"]:
 						lanes[-1]["steps"] = true
+						if w.has("own"):                                    # N5: down to open ground, from which people come on to it
+							lanes[-1].merge({"only_ends": true, "ground": true})
 		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 		lanes.append_array(feet().lanes(lanes))                 # P1: along every pier and dock, and from its foot over the beach
 	return lanes
@@ -759,7 +765,7 @@ func pad_flights_all(s: Dictionary) -> Array:
 		return []
 	var lines: Array = ramps().ramp_lines()
 	var pins: Array = ramps().pins(s)                          # R2: flights the player made into ramps stay in their place, whatever lanes come beside them
-	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines])
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines, stairs().tops(s)])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
 	var at: Vector2 = s.at
@@ -806,6 +812,7 @@ func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> A
 				if x != null and (top.is_equal_approx(ep + eo * margin) or (x - ep).dot(eo) > (top - ep).dot(eo)):
 					top = x
 			tops.append([top, eo])
+	var his: Array = stairs().tops(s)                           # N5: those the player placed; the game makes none beside them
 	if tops.is_empty() and pins.is_empty():
 		var worst := -1
 		var least := 0.0
@@ -822,7 +829,7 @@ func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> A
 		if worst >= 0 and Levelling.wants_steps(least):
 			var am := TAU * (worst + 0.5) / 48.0
 			tops.append([at + Vector2.from_angle(am) * (Towns.rim(at, am) + margin), Vector2.from_angle(am)])
-	return tops
+	return stairs().without(tops, his) + his
 
 
 ## A flight of steps from a piazza's edge at `top` down to the land, as pad_stairs gives them.
@@ -909,7 +916,7 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 	for i in services.size():
 		var s: Dictionary = services[i]
 		var kind := str(s.kind)
-		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway", "quay"] or (s.at as Vector2).distance_to(at) > far + 4.0:
+		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway", "quay"] or (s.at as Vector2).distance_to(at) > far + maxf(4.0, float(s.get("far", 0.0)) if s.has("pools") else 0.0):
 			continue
 		if Towns.has_piazza(kind):
 			if Towns.is_piazzetta(kind):
@@ -926,6 +933,9 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 			yaw = int(s.get("turn", 0)) * PI * 0.5
 		if Towns.is_stall(kind) and not s.has("house"):
 			out.append(turned_rect(s.at, float(O.stall[0]), float(O.stall[1]), yaw))
+			continue
+		if s.has("pools"):                                      # O14: nobody walks through a pool
+			out.append_array(service_shapes(s))
 			continue
 		out.append(service_shape(s))
 		var S: Dictionary = Households.cfg.services.get(kind, {})
@@ -1620,8 +1630,7 @@ func enlarge_piazza(s: Dictionary) -> String:
 	_grow_warn = Vector2.INF
 	for h in taken:
 		Play.unapprove(h)
-	Origins.spend(b, stone)
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - stone
+	Stock.take(b, "stone", stone, "piazza", true)
 	b.purse = int(b.purse) - int(nx.coin)
 	Records.note(int(b.id), "stone", "building", stone)
 	Records.note(int(b.id), "coin", "building", int(nx.coin))
@@ -1646,8 +1655,7 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 	if more > int(b.stock.get("stone", 0)):
 		return "That takes %d more stone and %s has %d." % [more, str(b.name), int(b.stock.get("stone", 0))]
 	if more > 0:
-		Origins.spend(b, more)
-		b.stock["stone"] = int(b.stock.stone) - more
+		Stock.take(b, "stone", more, "piazza", true)
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
 	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
 	_floors_were = _floors_before(s, y - float(s.pad_y))          # N9: and the houses round it
@@ -2498,7 +2506,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		Coin.last_stone = ""
 	if not over_water.is_empty():
 		var pb := Towns.book(payer)
-		pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)
+		Stock.take(pb, "stone", int(over_water.stone), "footing")
 		if Origins.on:
 			Origins.spend(pb, int(over_water.stone))
 		Records.note(payer, "stone", "building", int(over_water.stone))
@@ -2511,7 +2519,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if hill:
 			placed["pad_y"] = Levelling.default_y(level_heights(at))
 		if lv2 > 0:
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
+			Stock.take(payer, "stone", lv2, "levelling")
 			Records.note(payer, "stone", "building", lv2)
 	if Towns.is_well(kind):
 		var as_site := later_well and bool(Founding.cfg().on)
@@ -2519,7 +2527,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if hill:
 			placed["pad_y"] = Levelling.default_y(level_heights(at))
 		if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
+			Stock.take(payer, "stone", lv_cost, "levelling")
 			Records.note(payer, "stone", "building", lv_cost)
 		placed["town"] = Towns.open_book(at, Towns.name_for(at, _named_places(), Towns.books.size() + (0 if not later_well else 1)), not as_site, payer if later_well else -1)
 		if as_site:
@@ -2661,6 +2669,8 @@ func _named_places() -> Array:
 ## Placed things are kept while the scene is reloaded (a change of lighting, crookedness or
 ## colours rebuilds it), for the ground they were placed on.
 func _save_services() -> void:
+	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
+		terrace_view.main.terrace_icons()
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
@@ -2703,6 +2713,8 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = minf(d, Breakwall.dist(services[i].pts, at))
 		if str(services[i].kind) == "quay" and services[i].has("poly"):   # Q1: anywhere on it, but what stands on it first
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
+		if services[i].has("pools"):                             # O14: anywhere on them
+			d = 2.8 if SaltPans.covers(services[i], at) else 9.0
 		if d < bd:
 			bd = d
 			best = i
@@ -2775,9 +2787,9 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
-		Origins.gain_parts(sb, Origins.take(Origins.heap(gone.site), int(sback.stone)))
+		var parts := Origins.take(Origins.heap(gone.site), int(sback.stone))
 		for g in HarbourSite.GOODS:
-			sb.stock[g] = int(sb.stock.get(g, 0)) + int(sback[g])
+			Stock.put(sb, g, int(sback[g]), "back", parts)
 			if int(sback[g]) > 0:
 				Records.note(int(sb.id), g, "back", int(sback[g]))
 		sb.purse = int(sb.purse) + int(sback.coin)
@@ -2791,15 +2803,14 @@ func remove_service(at: Vector2, that := {}) -> bool:
 					end_route(r)
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
-		Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
-		fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
+		Stock.put(fb, "stone", int(gone.site.stone), "back", Origins.heap(gone.site))   # M1: it comes back as what it was
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
 		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		qb.stock["stone"] = int(qb.stock.get("stone", 0)) + int(qback.stone)
+		Stock.put(qb, "stone", int(qback.stone), "back")
 		qb.purse = int(qb.purse) + int(qback.coin)
 		if int(qback.stone) > 0:
 			Origins.gain(qb, str(qb.get("stone_origin", "plain")), int(qback.stone))
@@ -2809,7 +2820,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	elif str(gone.kind) == "breakwall":                     # L4: part of its stone comes back
 		var wb := Towns.book(gt)
 		var wback := Breakwall.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		wb.stock["stone"] = int(wb.stock.get("stone", 0)) + int(wback.stone)
+		Stock.put(wb, "stone", int(wback.stone), "back")
 		if int(wback.stone) > 0:
 			Origins.gain(wb, str(wb.get("stone_origin", "plain")), int(wback.stone))
 		Records.note(int(wb.id), "stone", "back", int(wback.stone))
@@ -2817,8 +2828,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
 		var pb2 := Towns.book(gt)
 		var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		pb2.stock["wood"] = int(pb2.stock.get("wood", 0)) + int(back.wood)
-		pb2.stock["stone"] = int(pb2.stock.get("stone", 0)) + int(back.stone)
+		Stock.put(pb2, "wood", int(back.wood), "back")
+		Stock.put(pb2, "stone", int(back.stone), "back")
 		pb2.purse = int(pb2.purse) + int(back.coin)
 		if int(back.stone) > 0:
 			Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
@@ -2970,9 +2981,7 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 	b.purse = int(b.purse) - int(plan.coin)
 	Records.note(int(b.id), "coin", "building", int(plan.coin))
 	if st > 0:
-		if Origins.on:
-			Origins.spend(b, st)
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - st
+		Stock.take(b, "stone", st, "building", true)
 		Records.note(int(b.id), "stone", "building", st)
 	placed["paid"] = {"coin": int(plan.coin), "stone": st}
 	services.append(placed)
@@ -3400,6 +3409,7 @@ func _walk_look() -> void:
 		if s.has("pad_y"):
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
+	_walk_flights.append_array(stairs().walked())               # N5
 
 
 ## G1: the heights along somebody's way (`cum` = how far along each point is), for Movers.where: {"ys": one for each point, "treads":
@@ -3800,7 +3810,7 @@ func _grow_cottages() -> int:
 			if Play.fixed[id].has("cottage"):
 				keep.append(Play.fixed[id].poly)
 		for o in services:
-			if (o.at as Vector2).distance_to(s.at) < reach + 20.0:
+			if (o.at as Vector2).distance_to(s.at) < reach + maxf(20.0, float(o.get("far", 0.0)) if o.has("pools") else 0.0):
 				keep.append_array(service_shapes(o, float(Households.cfg.services.clear)))
 				if Towns.has_piazza(str(o.kind)):
 					keep.append(Towns.piazza(o.at))
@@ -3967,7 +3977,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -3993,6 +4003,8 @@ func _click() -> void:
 	if tool == "logistics":                                   # R1
 		if ramps().on:
 			ramps().click()
+		elif stairs().on:                                        # N5
+			stairs().click()
 		return
 	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
 		terraces().click()
@@ -4026,6 +4038,8 @@ func _click() -> void:
 		if note == "":
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
+		return
+	if tool == "delete" and stairs().delete_click():           # N5
 		return
 	if tool == "delete" and ask_remove(_hover):
 		return
@@ -4214,6 +4228,9 @@ func service_under(pos: Vector2):
 ## D3, G5: a drawn quay or breakwall bends, so the box round it takes in much water and whatever stands beside it: is the click on the thing
 ## itself, on its top or on its side down to the sea? Anything else: yes, its box is enough.
 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool:
+	if s.has("pools") and dir.y < -0.01:                      # O14: between two arms of the pools is not on them
+		var on := from + dir * ((from.y - float(s.y)) / -dir.y)
+		return SaltPans.covers(s, Vector2(on.x, on.z), 0.5)
 	if not (str(s.kind) in ["quay", "breakwall"]) or not (s.has("poly") or s.has("pts")) or dir.y > -0.01:
 		return true
 	for y: float in [float(s.y_deck) if s.has("y_deck") else float(Breakwall.cfg.above_water), 0.0]:
@@ -4479,7 +4496,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var S: Dictionary = Households.cfg.services.get(kind, {})
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
-			shapes.append(service_shape(s))
+			shapes.append_array(service_shapes(s) if s.has("pools") else [service_shape(s)])
 		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
@@ -4587,6 +4604,7 @@ func set_tool(t: String) -> void:
 	drop_half_done()                                          # E1
 	tool = t
 	press_house = null                                        # O2
+	stairs().on = false                                       # N5
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
@@ -4716,7 +4734,9 @@ func zd_obstacles() -> Array:
 	for h in _usable:
 		out.append(PackedVector2Array(h.poly))
 	for s in services:
-		var sh := service_shape(s)
+		var sh := service_shape(s) if not s.has("pools") else []
+		for q in (service_shapes(s) if s.has("pools") else []):   # O14
+			out.append(PackedVector2Array(q))
 		if sh.size() >= 3:
 			out.append(PackedVector2Array(sh))
 	_zd_obst_c = out

@@ -59,6 +59,7 @@ var _stone_kms := {}
 var house_feet: Node3D
 const SoftFoot := preload("res://scripts/soft_foot.gd")
 const StepsBank := preload("res://scripts/steps_bank.gd")
+const FlightStone := preload("res://scripts/flight_stone.gd")
 const CutFace := preload("res://scripts/cut_face.gd")
 var cut_faces := CutFace.new()         # KA3: earth that closes every cut in the hill
 var banks := StepsBank.new(self)       # KA3: the earth beside steps and beside lanes that lie lower than the hill
@@ -1397,34 +1398,14 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for g in across:
 		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
-	var PS: Dictionary = StoneWall.cfg.steps                    # PL2: the flights: a row of block stones along each step's front edge, and stone sides
+	# PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
 	var tread := float(C.step_tread)
 	for fi in flights.size():
 		var ftop: Vector2 = flights[fi][0]
 		var fout: Vector2 = flights[fi][1]
 		var steps := int(flights[fi][2]) if (flights[fi] as Array).size() > 2 else 0
-		var fside := Vector2(-fout.y, fout.x) * float(C.step_width) * 0.5
-		for j in steps:
-			var edge: Vector2 = ftop + fout * (j * tread)
-			sw.row(edge - fside, edge + fside, y + 0.05 - j * rise + float(PS.block_lift), fout, tint, float(PS.block_depth), rise + float(PS.block_lift) + float(PS.sink), PS.block_length, [PS.uneven_depth, PS.uneven_level], fi * 100 + j, float(PS.block_proud))
-		for sd in [-1.0, 1.0]:
-			var line := PackedVector2Array()
-			var bot := PackedFloat32Array()
-			var top := PackedFloat32Array()
-			for j in steps + 1:
-				var p: Vector2 = ftop + fout * (j * tread) + fside * sd
-				line.append(p)
-				top.append(y + 0.05 - j * rise + float(PS.cheek_rise))
-				bot.append(minf(land_.call(p) - 0.4, y - j * rise - 0.3))
-			var back := Meets.on_ring(rim_pt, line[0], fout)          # KA3: where the edge runs aslant this side begins further back, on the block at the corner
-			if steps > 0 and (line[0] - back).dot(fout) > 0.08 and back.distance_to(line[0]) < 1.3 and absf((line[0] - back).cross(fout)) < 0.05:
-				line.insert(0, back)
-				top.insert(0, top[0])
-				bot.insert(0, bot[0])
-			sw.wall(line, bot, top, -sd, tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
-			if steps > 0:                                            # KA3: it ends in one block at the foot
-				MeetStone.block(sw, line[-1], fout, land_.call(line[-1]), top[-1], tint, -fside.normalized() * sd * float(PS.cheek_cap_depth) * 0.4)
+		FlightStone.stones(sw, ftop, fout, steps, y + 0.05, rise, tread, float(C.step_width) * 0.5, tint, fi * 100, land_, rim_pt)   # (N5: the same for those the player places on a road or a terrace)
 	if foot != null:
 		foot.commit(root, sw, tint, off)
 	sw.commit(root, off)
@@ -1940,6 +1921,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	if Towns.is_piazzetta(str(s.kind)) or Towns.is_second(str(s.kind)):   # B1: paving and walls as its town's piazza has them, and no well; B4: a second well has one
 		var pw := Towns.well_of(int(s.get("town", 0)), services)
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
+		return root
+	if s.has("pools"):                                     # O14
+		SaltLook.draw(root, s)
 		return root
 	if str(s.kind) == "quay":                              # Q1
 		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
@@ -4748,6 +4732,7 @@ func _draw_preview() -> void:
 			terraces().mark(mb, tw, Color(1.0, 0.9, 0.2, 0.95))
 	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
 		ramps().preview(mb)
+		stairs().preview(mb)                                     # N5
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -4871,6 +4856,9 @@ func _draw_preview() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
+		for sp in SaltPans.list:                                # O14
+			if SaltPans.covers(sp, _hover):
+				salts().mark(mb, sp, Color(0.95, 0.15, 0.1, 0.9))
 	if press_house != null and tool == "place":                # O2
 		_press_preview(mb)
 	var ph = picked_house()

@@ -1022,7 +1022,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1056,13 +1056,25 @@ func _fill_strip() -> void:
 				update()).name = "Suggest_back"
 		elif t == "logistics":                                 # R1: ways for carts; for now one thing to do
 			var R: Dictionary = RampTool.words()
-			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func(): field.ramps().pick(not field.ramps().on))
+			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func():
+				field.stairs().on = false
+				field.ramps().pick(not field.ramps().on))
 			rb.name = "Logistics_ramp"
 			rb.icon = load("res://ui/tools/ramp.svg")
 			rb.expand_icon = true
 			rb.add_theme_constant_override("icon_max_width", 26)
 			rb.custom_minimum_size = Vector2(190, 0)
 			style_button(rb, field.ramps().on)
+			var St := field.stairs().Own                          # N5: stairs he places himself
+			var ob := _button(strip_box, St.words("name"), wrap_tip(St.words("tip")), func():
+				field.ramps().on = false
+				field.stairs().pick(not field.stairs().on))
+			ob.name = "Logistics_stairs"
+			ob.icon = load("res://ui/tools/stairs.svg")
+			ob.expand_icon = true
+			ob.add_theme_constant_override("icon_max_width", 26)
+			ob.custom_minimum_size = Vector2(110, 0)
+			style_button(ob, field.stairs().on)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -1078,6 +1090,15 @@ func _fill_strip() -> void:
 				cb.add_theme_constant_override("icon_max_width", 26)
 				cb.custom_minimum_size = Vector2(112, 0)
 				style_button(cb, field.terraces().crop == str(kind))
+			var sb := _button(strip_box, SaltTool.say("button"), wrap_tip("%s\n%s" % [SaltTool.say("tip"), Coin.price(SaltPans.KIND)]), func():      # O14
+				field.terraces().choose("salt")
+				update())
+			sb.name = "Terrace_Salt"
+			sb.icon = load(Fertility.icon("salt"))
+			sb.expand_icon = true
+			sb.add_theme_constant_override("icon_max_width", 26)
+			sb.custom_minimum_size = Vector2(124, 0)
+			style_button(sb, field.terraces().crop == "salt")
 			if field.fertility_view != null:                    # O13: where things grow, without building anything
 				var S13: Dictionary = Fertility.cfg.say
 				var fb := _button(strip_box, str(S13.button), wrap_tip(str(S13.button_tip)), field.fertility_view.toggle)
@@ -1092,8 +1113,8 @@ func _fill_strip() -> void:
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
 				_key_hint(["Esc"], "Give up", field.terraces().again)
 			else:
-				if not field.terraces().built.is_empty():
-					_key_hint(["Ctrl+Z"], "Take the last wall back", field.terraces().take_back)
+				if not (field.salts().built if field.terraces().crop == "salt" else field.terraces().built).is_empty():
+					_key_hint(["Ctrl+Z"], "Take the last one back" if field.terraces().crop == "salt" else "Take the last wall back", field.terraces().take_back)
 				_key_hint(["Esc"], "Done", func():
 					field.set_tool("select")
 					update())
