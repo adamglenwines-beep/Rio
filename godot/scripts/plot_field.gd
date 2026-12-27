@@ -3135,20 +3135,22 @@ func lane_y_at(p: Vector2) -> float:
 	return lane_ys[ns[0]][ns[1]]
 
 
-## The height of one particular lane beside a spot (v1.26), so a house at a junction takes its
-## floor from the lane it stands on, not from a side lane that happens to be nearer.
-func _lane_y_on(li: int, p: Vector2) -> float:
-	if li < 0 or li >= lane_ys.size():
-		return lane_y_at(p)
-	var pts: PackedVector2Array = plots.lines[li].pts
-	var best := 0
-	var bd := 1e18
-	for k in pts.size():
-		var d := pts[k].distance_squared_to(p)
-		if d < bd:
-			bd = d
-			best = k
-	return lane_ys[li][best] if bd < 36.0 else lane_y_at(p)
+## N9 (27 Dec 2026): the height at one end of a house's front. li = its own lane, or -1; p = before its wall there, out = the way its front looks.
+func _door_y(li: int, p: Vector2, out: Vector2) -> float:
+	var own := []
+	if li >= 0 and li < lane_ys.size():
+		var pts: PackedVector2Array = plots.lines[li].pts
+		var best := -1
+		for k in pts.size():
+			if best < 0 or pts[k].distance_squared_to(p) < pts[best].distance_squared_to(p):
+				best = k
+		if best >= 0:
+			own = [pts[best], lane_ys[li][best]]
+	var near := []
+	var ns := plots.nearest_sample(p)
+	if ns[0] >= 0 and ns[0] < lane_ys.size():
+		near = [plots.lines[ns[0]].pts[ns[1]], lane_ys[ns[0]][ns[1]]]
+	return HouseFloor.at_door(p, out, own, near, height(p.x, p.y))
 
 
 func walk_y(p: Vector2) -> float:
@@ -3333,8 +3335,8 @@ func _floors() -> void:
 		var d_in := minf(1.45, w * 0.5)
 		var dir := (b - a) / maxf(w, 0.01)
 		var li: int = h.get("path", -1)
-		var ya := _lane_y_on(li, a + dir * d_in - (h.back as Vector2) * 0.5)
-		var yb := _lane_y_on(li, b - dir * d_in - (h.back as Vector2) * 0.5)
+		var ya := _door_y(li, a + dir * d_in - (h.back as Vector2) * 0.5, -(h.back as Vector2))   # N9: never a lane behind it
+		var yb := _door_y(li, b - dir * d_in - (h.back as Vector2) * 0.5, -(h.back as Vector2))
 		h.floor_y = maxf(ya, yb)
 		h["front_rise"] = absf(ya - yb)
 		if absf(ya - yb) > 0.15 and h.kind != "wedge":
@@ -3343,6 +3345,10 @@ func _floors() -> void:
 			var a_is_left: bool = (a - (h.m as Vector2)).dot(ax) < 0.0
 			var a_up := ya > yb
 			h.door_at = "first" if a_up == a_is_left else "last"
+		if h.has("pid") and Play.fixed.has(str(h.pid)):          # N9: an approved house keeps the floor it was given
+			var own: Dictionary = Play.fixed[str(h.pid)]
+			own["floor"] = HouseFloor.settle(own.get("floor", {}), h, int(Play.homes.get(house_id(h), 0)) > 0)
+			h.merge(own.floor.gives, true)
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: its yard is level, at a height of its own
 			h.floor_y = float(h.cot_y)
