@@ -294,6 +294,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
+@abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2
 @abstract func begin_site(placed: Dictionary) -> String
 @abstract func harbour_sites() -> HarbourSiteView

@@ -69,7 +69,7 @@ func _read() -> void:
 				if m.is_empty():
 					m = {"node": null, "does": "", "t": 0.0, "next": 0.0, "there": -1.0, "rng": RandomNumberGenerator.new()}
 					m.rng.seed = hash(key)
-				m.merge({"T": T, "L": L, "i": i, "at": at, "asked": 0, "asked_at": 0.0, "ends": 0.0}, true)
+				m.merge({"T": T, "L": L, "i": i, "at": at, "asked": 0, "asked_at": 0.0, "ends": 0.0, "me": "p%d:%s" % [1 if i == 0 else i + 10, str(L.house)], "free": 0.0}, true)
 				now[key] = m
 	for k in men:
 		if not now.has(k) and men[k].node != null:
@@ -101,9 +101,11 @@ func _who_is_near(eye: Vector3) -> void:
 
 func _step(m: Dictionary, hour: float, real: float, eye: Vector3) -> void:
 	m.asked -= 1
-	if m.asked <= 0 or hour >= m.ends or hour < m.asked_at:      # what he does lasts for hours: asked again only now and then, and when it is over
+	var free: float = m.T.busy.get(m.me, 0.0)
+	if m.asked <= 0 or hour >= m.ends or hour < m.asked_at or free != m.free:      # what he does lasts for hours: asked again only now and then, and when it is over
 		m.s = Angling.now(m.T, m.L, m.i, hour)
-		m.asked = 10
+		m.asked = 30
+		m.free = free
 		m.asked_at = hour
 		m.ends = float(m.s.get("to", INF))
 		m.fish_at = _next_fish(m, hour, m.s) if m.s.does == "fishing" else INF

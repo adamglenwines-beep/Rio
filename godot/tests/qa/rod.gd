@@ -109,6 +109,7 @@ func _of(T: Dictionary, house: String):
 func _shots(all: Array) -> void:
 	var out := QA.arg("out", "/tmp/rod")
 	DirAccess.make_dir_recursive_absolute(out)
+	m.get_viewport().disable_3d = false
 	Growth.speed = "slow"
 	var n := 0
 	for q in all:
