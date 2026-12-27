@@ -1179,6 +1179,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.455 · The boat ramp stands further out
+**The boat ramp stands further out (chunk KA5: "the boat ramp extends out into water more").**
+
+- The top of the slope is 2.5 to 5 m out over the water. The flat part behind it, with the winch, ends about at the water's edge or up to 2.5 m behind it. A road along the water runs past behind the ramp in one piece; it is no longer paved over.
+- The boat, its berth, the winch, the rope and the men's ways come with it. The ramp in your photo stands 3.25 m further out.
+- Ramps in a town that is loaded move out once, their boat with them, if there is water and room. Ramps on a quay stay at the quay's edge.
+- At the worn upper end people now walk at the height of the stones.
+- Not perfect: in a narrow cove or beside a pier there may be no room, and the ramp stands closer in, as before. Two ramps can be placed so close that they overlap. The preview of a ramp costs 4 to 12 ms on the cloud machine.
+
+Numbers: `slipway.out` in `data/harbour.json`. Test: `tests/ramp_out_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/boat-ramp-further-out.jpg`.
+
+## v1.454 · Small gaps beside quays are paved
+**Small gaps beside quays are paved (chunk KA4: "allow higher building elevation if it would fill in small gaps like this").**
+
+- A scrap of ground shut in between a quay and the street, piazza, stairs or house beside it is paved with the quay, up to about 16 m². The ground there may stand up to 3 m above the quay. The three places in your photos are paved. A real bank and large open ground stay as they are, on purpose.
+- Quays that already stand are mended when the town is loaded, at no cost. When you draw a street close behind a quay, the earth between them is paved in the same moment.
+- Your steps and ramps on quays stay where they are.
+- Not perfect: at the foot of the piazza stairs one edge stone lies askew where the filled paving meets the stairs, and by the pier the row of edge stones still makes a small bend at the lane. How they join is the next big job (KA3). The preview of a quay answers up to 6 ms slower at the first look on the cloud machine.
+
+Numbers: `data/quay.json`. Tests: `tests/quay_gaps_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/quay-gaps.jpg`.
+
 ## v1.453 · You build the terraces yourself
 **You build the terraces yourself (chunk K7, first playable version: "Draw one wall at a time").**
 

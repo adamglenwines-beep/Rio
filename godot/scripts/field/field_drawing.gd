@@ -908,7 +908,7 @@ func pad_fronts(s: Dictionary, finished := true) -> Array:
 			continue
 		if finished and (not house_nodes.has(h.key) or _site_for(house_id(h)) != null):
 			continue
-		houses.append([PackedVector2Array(h.poly), float(F.behind) if up <= float(F.high) else float(F.high_behind)])
+		houses.append([PackedVector2Array(h.poly), float(F.behind), float(F.on)] if up <= float(F.high) else [PackedVector2Array(h.poly), float(F.high_behind)])
 	sig.append(houses)
 	var no := hash(sig)
 	if _fronts_memo.has(no):                                   # (worked out again only where a house beside it is another)
@@ -917,7 +917,17 @@ func pad_fronts(s: Dictionary, finished := true) -> Array:
 	var rim := func(a: float) -> float: return Towns.rim(at, a) + float(C.margin)
 	var out := []
 	if not houses.is_empty():
-		for f in PadFronts.find(at, rim, houses):
+		var hill_at := func(a: float) -> float:                    # how high the hill stands over the piazza just behind its edge
+			var q := at + Vector2.from_angle(a) * (float(rim.call(a)) + 0.3)
+			return height_raw(q.x, q.y) - y
+		var turn := TAU / 48.0
+		var goes_on := func(p: Vector2) -> bool:                   # past here a front goes on to its house's corner: the hill stands there, and no lane holds it
+			var ns := plots.nearest_sample(p)
+			return height_raw(p.x, p.y) - y > 0.1 and not (ns[0] >= 0 and ns[2] < plots.half_w + 0.2)
+		for f in PadFronts.find(at, rim, houses, goes_on):
+			for e in [["run0", f.a0, (ceilf(float(f.a0) / turn) - 1.0) * turn], ["run1", f.a1, (floorf(float(f.a1) / turn) + 1.0) * turn]]:
+				var hi := maxf(0.0, maxf(hill_at.call(e[1]), hill_at.call(e[2])))   # (as _draw_pad looks at the stretch beside it)
+				f[e[0]] = maxf(float(F.run_out), hi * float(F.run_slope)) if not Levelling.wants_wall(hi) or (hi <= float(F.run_high) and PadFronts.midway(at, f, e[1], houses)) else 0.0
 			for i in range(0, (f.a as PackedFloat32Array).size(), 3):     # only where the hill stands high enough for a wall
 				var q := at + Vector2.from_angle(f.a[i]) * (float(rim.call(f.a[i])) + 0.3)
 				if Levelling.wants_wall(maxf(0.0, height_raw(q.x, q.y) - y)):
@@ -972,8 +982,19 @@ func apron_y(p: Vector2) -> float:
 		var a := (p - at).angle()
 		var i := PadFronts.which(A[3], a)
 		if i >= 0 and sqrt(d2) <= PadFronts.far(A[3][i], a) + 0.1 and sqrt(d2) >= Towns.rim(at, a):
-			return A[4]
+			return front_y(at, A[4], A[3][i], p)
 	return INF
+
+
+## KA7: the level of the paving before a house at this spot: the piazza's, and at an end where the hill is low it runs up to the hill.
+func front_y(at: Vector2, y: float, f: Dictionary, p: Vector2) -> float:
+	var F: Dictionary = Levelling.cfg.fronts
+	var a := (p - at).angle()
+	var k := PadFronts.rise(f, a)
+	if k <= 0.0:
+		return y
+	k *= clampf((p.distance_to(at) - Towns.rim(at, a) - float(Levelling.cfg.margin)) / float(F.run_in) + 0.5, 0.0, 1.0)
+	return y + k * maxf(0.0, height_raw(p.x, p.y) - y)
 
 
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
@@ -1037,11 +1058,22 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 				var e1 := Vector2.from_angle(to)
 				var t0 := maxf(PadFronts.far(fronts[fi], from) + float(C.fronts.paved_under), R0 - 0.2)
 				var t1 := maxf(PadFronts.far(fronts[fi], to) + float(C.fronts.paved_under), R1 - 0.2)
-				pm.quad("piazza", _v3(at + e1 * t1, y + 0.05) - off, _v3(at + e0 * t0, y + 0.05) - off, _v3(at + e0 * (Towns.rim(at, from) - 0.25), y + 0.05) - off, _v3(at + e1 * (Towns.rim(at, to) - 0.25), y + 0.05) - off, Vector3.UP, Color(0.88, 0.86, 0.83))
+				var s0 := Towns.rim(at, from) - 0.25
+				var s1 := Towns.rim(at, to) - 0.25
+				var bits := 1
+				if maxf(PadFronts.rise(fronts[fi], from), PadFronts.rise(fronts[fi], to)) > 0.0:
+					bits = ceili(maxf(t0 - s0, t1 - s1) / 0.25)            # (where it runs up to the hill: small pieces)
+				for b in bits:
+					var p0 := at + e0 * lerpf(s0, t0, float(b) / bits)
+					var p1 := at + e1 * lerpf(s1, t1, float(b) / bits)
+					var q0 := at + e0 * lerpf(s0, t0, float(b + 1) / bits)
+					var q1 := at + e1 * lerpf(s1, t1, float(b + 1) / bits)
+					var y_of := func(p: Vector2) -> Vector3: return _v3(p, front_y(at, y, fronts[fi], p) + 0.05) - off
+					pm.quad("piazza", y_of.call(q1), y_of.call(q0), y_of.call(p0), y_of.call(p1), Vector3.UP, Color(0.88, 0.86, 0.83))
 				from = to
-			if absf(angle_difference(a0, float(fronts[fi].a0))) < 0.001:
+			if absf(angle_difference(a0, float(fronts[fi].a0))) < 0.001 and float(fronts[fi].run0) == 0.0:
 				legs[k] = PadFronts.into(at, fronts[fi], a0, 1.0)
-			if absf(angle_difference(a1, float(fronts[fi].a1))) < 0.001:
+			if absf(angle_difference(a1, float(fronts[fi].a1))) < 0.001 and float(fronts[fi].run1) == 0.0:
 				legs[(k + 1) % (turns.size() - 1)] = PadFronts.into(at, fronts[fi], a1, -1.0)
 		elif drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
 			rim_kind.append(1)
@@ -1151,8 +1183,8 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			if p.distance_to(fl[0]) < half:
 				return true
 		return false
-	var shut := {}                                              # KA7: the corners at both sides of a narrow gap between two houses: one level wall straight across it
-	var across := []                                            # (over so short a way the hill's slope stood the one cap stone on end)
+	var across := []                                            # KA7: at a narrow gap between two houses: one level wall straight across it
+	#                                                             (over so short a way the hill's slope stood the one cap stone on end)
 	rim_kind = rim_kind.duplicate()
 	for from in ends:
 		if not from[2]:
@@ -1173,8 +1205,6 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		for i in gap:
 			rim_kind[i] = 4
 			up = maxf(up, rim_g[i])
-		shut[from[0]] = true
-		shut[e] = true
 		across.append([PackedVector2Array([from[1], to[1]]), up + 0.12])
 	var runs := func(want: Callable) -> Array:                  # the stretches of the rim that `want`, each as a list of corner numbers
 		var out := []
@@ -1257,14 +1287,6 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for g in across:
 		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
-	for k in legs:                                              # KA7: and where the hill is too low for a wall: a short low one closes the paving's end beside the house
-		if shut.has(k):
-			continue
-		var hill_up := rim_g[k] - y
-		if hill_up < float(C.fronts.from) or rim_kind[k] == 2 or rim_kind[(k - 1 + n) % n] == 2:
-			continue
-		var line := PackedVector2Array([legs[k], rim_pt[k]] if rim_kind[k] != 3 else [rim_pt[k], legs[k]])
-		sw.wall(line, PackedFloat32Array([y, y]), PackedFloat32Array([rim_g[k] + 0.12, rim_g[k] + 0.12]), -1.0, tint, true, float(C.wall_thick) * 0.5, Callable(), 0.4)
 	var PS: Dictionary = StoneWall.cfg.steps                    # PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
 	var tread := float(C.step_tread)

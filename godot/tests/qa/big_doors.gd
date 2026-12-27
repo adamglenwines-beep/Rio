@@ -12,6 +12,8 @@ var bare_trades := 0                   # houses with a workshop's trade and no w
 var trade_houses := 0
 var stones_in := 0                     # stones of walls inside houses
 var by_pad := 0
+var before_doors := 0                 # doors with stones of a piazza's wall in the way, up to 1 m in front of them
+var ends_n := 0                       # walls that end at a house front (PadFronts) right before a door
 var hill_in := 0                      # doorways the hill shows in
 var deep := {}                         # stones more than 0.4 m inside a house, by whose wall it is
 var openings := {}                     # doors and windows with a wall's stones in them
@@ -54,6 +56,7 @@ func run(main) -> void:
 		print("Big doors: %d of kind %s: %d on the ground, %d up to one low step (%.2f m) over it, %d hang up to 1.2 m, %d hang higher" % [L.size(), k, bins[0], bins[1], HIGH, bins[2], bins[3]])
 	print("Big doors: %d houses, %d with a workshop's trade, %d of those without a wide door" % [houses_n, trade_houses, bare_trades])
 	print("Walls: doorways the hill shows in: %d" % hill_in)
+	print("Walls: doors with a piazza's stones up to 1 m before them: %d; walls that end at a house front right before a door: %d" % [before_doors, ends_n])
 	print("Walls: more than 0.4 m inside a house: %s" % str(deep))
 	print("Walls: %d stones inside houses; openings with stones in them: %d %s, %d of them with a piazza's; cut ground looked at %d, bare %d" % [stones_in, openings.size(), str(_kinds()), by_pad, cuts[0], cuts[1]])
 	m.get_tree().quit(0)
@@ -153,6 +156,32 @@ func _look_at(where: String) -> void:
 							var q: Vector2 = at + (w.dir as Vector2) * u * half + (w.out as Vector2) * d
 							if not _is_cut(q):
 								worst = maxf(worst, PlotField.height_raw(q.x, q.y) - float(h.floor_y))
+					var low: float = f.door_ground(at + (w.out as Vector2) * 0.6)
+					var way := 0                                        # (the judge of 26 Dec: a stub of wall stood on the way to a door)
+					for o: Vector3 in near:
+						var r := Vector2(o.x, o.z) - at
+						if pads.has(o) and absf(r.dot(w.dir)) < half and r.dot(w.out) > 0.05 and r.dot(w.out) < 1.0 and o.y > low + 0.05 and o.y < low + 1.6:
+							way += 1
+					if way > 0:
+						before_doors += 1
+						if QA.has("each"):
+							print("  %s: %d stones of a piazza's wall before a %s of the %s house at %.1f,%.1f (floor %.2f, ground %.2f)" % [where, way, g, h.use, at.x, at.y, h.floor_y, low])
+					for sv in f.services:
+						if not sv.has("pad_y"):
+							continue
+						for fr in f.pad_fronts(sv):
+							for e in [[fr.a0, 1.0, float(fr.get("run0", 0.0)) > 0.0], [fr.a1, -1.0, float(fr.get("run1", 0.0)) > 0.0]]:
+								var p0: Vector2 = PadFronts.into(sv.at, fr, e[0], e[1])
+								var p1: Vector2 = sv.at + Vector2.from_angle(e[0]) * (Towns.rim(sv.at, e[0]) + float(Levelling.cfg.margin))
+								if e[2] or p0.distance_to(at) > 9.0 or PlotField.height_raw(p1.x, p1.y) - float(sv.pad_y) < 0.1:
+									continue
+								for k in 11:
+									var r := p0.lerp(p1, k / 10.0) - at
+									if absf(r.dot(w.dir)) < half and r.dot(w.out) > -0.4 and r.dot(w.out) < 1.2:
+										ends_n += 1
+										if QA.has("each"):
+											print("  %s: the wall's end at a house front runs before a %s at %.1f,%.1f" % [where, g, at.x, at.y])
+										break
 					if worst > 0.1:
 						hill_in += 1
 						if QA.has("each"):
