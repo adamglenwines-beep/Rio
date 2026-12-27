@@ -57,11 +57,12 @@ static func blank(day: int) -> Dictionary:
 
 ## The plan for a day, from what the daily sum decided (plot_field builds it):
 ##  landings: [{"house", "at" (where the boat parks), "n" (fish to carry), "own": [families fed from the boat],
-##              "salted": n, "to" (place key), "eff" (effort from the landing to it, INF = no way), "hour"}]
+##              "to" (place key), "eff" (effort from the landing to it, INF = no way), "hour"}]
 ##  links:    [{"from" (store key), "to" (stall key), "eff", "cart": bool}]
 ##  shoppers: [{"fam", "home", "stall" (key), "eff"}]
 ##  carriers: {"mule": n, "cart": n, "porter": n}
 ##  places:   [keys of the stores and stalls that stand]; fallback: {gone key: nearest other key}
+##  salting:  the salting houses (Salting; O7)
 ## Starting a new day: yesterday's leftovers that are past their day spoil; new families start with a full larder.
 static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	ready()
@@ -179,7 +180,7 @@ static func _boat_or_rod(T: Dictionary, was: Array) -> void:
 static func place_gone(i: int, instead := -1) -> void:
 	var no := func(key: String) -> String:                     # the new name of a place, "" = the one that is gone
 		var kind := key.get_slice(":", 0)
-		if not kind in ["store", "stall"]:
+		if not kind in ["store", "stall", "salt"]:
 			return key
 		var rest := key.substr(kind.length() + 1)
 		var n := int(rest.get_slice("|", 0))
@@ -230,6 +231,7 @@ static func place_gone(i: int, instead := -1) -> void:
 			continue
 		P["places"] = (P.get("places", []) as Array).map(func(k): return no.call(str(k))).filter(func(k): return k != "")
 		P["fallback"] = {}
+		Salting.renumber(P, no)
 		for li in P.get("links", []):
 			li["from"] = no.call(str(li.from))
 			li["to"] = no.call(str(li.to))
@@ -298,7 +300,7 @@ static func own_share(hid: String) -> float:
 ## stays whole on the sail home, and is 0 once it has landed (from then on the fish is at its landing place). Only
 ## read for showing: the fish is counted as caught when it lands, as before.
 ## N4 (Adam, 27 Dec 2026): only what is carried off for the town (`n`), so that the number over the boat is the number that is carried: what the family keeps for its own
-## meal (`own`) never goes ashore in anybody's hands, nor does the salting house's part. Both are caught and counted as before.
+## meal (`own`) never goes ashore in anybody's hands. It is caught and counted as before.
 ## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
 static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
 	if bool(L.get("landed", false)) or str(L.get("park", "")) in ["house", "shore"]:   # (N1: from the shore a fish is there when it is landed)
@@ -458,7 +460,7 @@ static func _next_event(T: Dictionary, t: float) -> float:
 				e = minf(e, x)
 	var D: Dictionary = Coin.cfg.day
 	var dusk := float(D.dusk_hour)
-	for x in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
+	for x in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), Salting.from_hour(), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
 		if x > after:
 			e = minf(e, x)
 	return e
@@ -467,7 +469,7 @@ static func _next_event(T: Dictionary, t: float) -> float:
 static func _step(T: Dictionary, t: float) -> void:
 	var P: Dictionary = T.plan
 	var day := int(T.day)
-	# 1. boats land where they park; the family keeps its own share first, the salting works takes its share
+	# 1. boats land where they park; the family keeps its own share first
 	for L in P.get("landings", []):
 		if bool(L.get("landed", false)) or t < lands(L):
 			continue
@@ -476,13 +478,13 @@ static func _step(T: Dictionary, t: float) -> void:
 		var lg := str(L.get("good", "fish"))
 		for f in own:
 			_larder_add(T, str(f), [[1, day] if lg == "fish" else [1, day, lg]])
-		T.count.caught = int(T.count.caught) + int(L.n) + own.size() + int(L.get("salted", 0))
-		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
+		T.count.caught = int(T.count.caught) + int(L.n) + own.size()
 		_tell_landed(T, L)
 		_put(T, str(L.to) if bool(L.get("there", false)) else "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])   # (K3: there = it lies in the store house already)
 	# 1b. RC1: fish (O9: all seafood) spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
 	if RealCarry.on and not T.has("spoil_checked") and t >= float(RealCarry.cfg.fish.spoil_hour):
 		T["spoil_checked"] = true
+		Salting.night(T)                                       # O7: what the salting houses have by now is saved
 		var sdays := int(RealCarry.cfg.fish.spoil_days)
 		for key in T.places.keys():
 			var keep2 := []
@@ -526,9 +528,16 @@ static func _step(T: Dictionary, t: float) -> void:
 			continue
 		var items := _take(T.places[key], load_of("person"))
 		_send(T, items, key, str(L.to), float(L.eff), "person", who, t, {"at": L.at})
+	# 3b. O7: late in the day the leftovers go to the salting houses, before anything else is carried; families choose first
+	if RealCarry.on and Salting.open(T, t):
+		if bool(T.get("shop", true)):
+			T["shop"] = false
+			_shop_new(T, P, t)
+		Salting.collect(T, t)
 	# 4. store houses send on to their stalls: mules and carts wait for a full load, porters take 3
 	if not (NewTime.on and not day_time(t)):
 		if RealCarry.on:
+			Salting.bring(T, t)                                  # O7: last night's salted fish, to a store house
 			_store_legs(T, t)
 		else:
 			_store_runs(T, t)
@@ -579,6 +588,16 @@ static func _who(T: Dictionary, cands: Array, n: int, coming: bool, t: float) ->
 
 ## RC2, RC4: the boat leg with Real carrying: the fisher and a child, or the mules given to this house.
 static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> void:
+	var cands := _crew(T, L)
+	while held(T, key) > 0:
+		var c := _who(T, cands, held(T, key), not bool(L.get("landed", false)), t)
+		if c.is_empty():
+			return
+		_send(T, _take(T.places[key], int(c.room)), key, str(L.to), float(L.eff), str(c.kind), str(c.id), t, {"at": L.at})
+
+
+## Who carries away what a boat (or a house) has landed.
+static func _crew(T: Dictionary, L: Dictionary) -> Array:
 	var cands := []
 	for i in int(L.get("mules", 0)):
 		cands.append({"id": "m%d:%s" % [i + 1, str(L.house)], "kind": "mule", "room": load_of("mule")})
@@ -590,11 +609,7 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 	if cands.is_empty():
 		for kind in RealCarry.cfg.carriers.boat_leg:
 			cands.append({"id": "%s%d:%s" % ["c" if str(kind) == "child" else "p", cands.size() + 1, str(L.house)], "kind": str(kind), "room": load_of(str(kind))})
-	while held(T, key) > 0:
-		var c := _who(T, cands, held(T, key), not bool(L.get("landed", false)), t)
-		if c.is_empty():
-			return
-		_send(T, _take(T.places[key], int(c.room)), key, str(L.to), float(L.eff), str(c.kind), str(c.id), t, {"at": L.at})
+	return cands
 
 
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else
@@ -971,7 +986,8 @@ static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
 			return
 		_put(T, str(ld.from), ld.items)                        # nowhere else in reach: back where it came from
 		return
-	_put(T, to, ld.items)
+	if not Salting.arrived(T, ld):                            # (O7: salted fish from a salting house is the town's stock from now on)
+		_put(T, to, ld.items)
 
 
 static func _larder_add(T: Dictionary, f: String, items: Array) -> void:
@@ -1121,9 +1137,8 @@ static func _tell_landed(T: Dictionary, L: Dictionary) -> void:
 	var good := str(L.get("good", "fish"))
 	(T.get_or_add("told_of", {}) as Dictionary)[str(L.house)] = true
 	var own := (L.get("own", []) as Array).size()
-	_tell_n(T, "route_in" if str(L.house).begins_with("boat:") else "made", good, int(L.n) + own + int(L.get("salted", 0)))
+	_tell_n(T, "route_in" if str(L.house).begins_with("boat:") else "made", good, int(L.n) + own)
 	_tell_n(T, "eaten", good, own)
-	_tell_n(T, "salting", good, int(L.get("salted", 0)))
 
 
 ## O5: the crates of each food that lie somewhere or are on their way to a store house or a stall (a shopper's are bought).

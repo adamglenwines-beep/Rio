@@ -54,7 +54,7 @@ func plan(w: Dictionary, landings: Array, key_of: Callable, at_key: Dictionary, 
 				continue
 			men.append({"at": s.at, "dir": s.dir, "y": s.y, "walk": e})
 		var at: Vector2 = men[0].at if not men.is_empty() else home
-		landings.append({"house": str(hid) + MARK, "at": at, "n": n, "own": own, "salted": 0, "to": to, "park": "shore", "row": 0.0,
+		landings.append({"house": str(hid) + MARK, "at": at, "n": n, "own": own, "to": to, "park": "shore", "row": 0.0,
 			"eff": eff.call(at, at_key[to]) if n > 0 and at_key.has(to) else INF, "hour": LiveFish.landing_hour(str(hid)), "men": men, "crew": "rod"})
 		for i in men.size():
 			men[i]["hours"] = hours(landings[-1], i)
