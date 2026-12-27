@@ -1,0 +1,193 @@
+{
+ "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. The flag named in `start`, if there is one, starts it with it on. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
+ "switches": {
+  "weave": {
+   "on": true,
+   "off": "--oldweave",
+   "button": "Sea: small waves",
+   "tip": "F2: small waves of many directions, bent by slow noise, so the sea shows no cloth-like weave. Off = v1.313"
+  },
+  "stone": {
+   "on": true,
+   "off": "--oldstone",
+   "button": "New stonework",
+   "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"
+  },
+  "boat_ramp": {
+   "on": true,
+   "off": "--oldramp",
+   "button": "New boat ramp and bollards",
+   "tip": "Y6: a boat ramp of uneven setts between big worn stones, with two timbers in iron straps and its lower part wet and green; stone mushroom bollards; a trestle winch with two cranks. Off = v1.433"
+  },
+  "toss": {
+   "on": true,
+   "off": "--notoss",
+   "button": "Rope tossed to the bollard",
+   "tip": "T5: a fishing gozzo that comes home to a quay with a bollard in reach glides in, and the man tosses a loop over the stone, pulls the boat in and makes fast. Off = v1.421: it is simply tied up when it is home"
+  },
+  "walk": {
+   "on": true,
+   "off": "--oldwalk",
+   "button": "Open ground walking",
+   "tip": "W1: people cross piazzas in any direction, by the shortest clear way round wells, stalls and houses. Off = v1.319: by way of the middle and 16 places round the edge"
+  },
+  "hill": {
+   "on": true,
+   "off": "--oldhill",
+   "button": "New hillside and plaster",
+   "tip": "L1, L2: dry grass near the camera, spiky shrubs, half-buried stones, grass on the ground further off, and weathered plaster. Off = v1.324"
+  },
+  "quay": {
+   "on": true,
+   "off": "--noquay",
+   "button": "Quay",
+   "tip": "Q1 to Q3: the Quay tool in Build, Harbour: draw a stone quay along the water. Off = the tool is not there; quays already built stay"
+  },
+  "cliffs": {
+   "on": true,
+   "off": "--oldcliffs",
+   "button": "New cliffs and terraces",
+   "tip": "C1, C2: grey dry-stone terrace walls with uneven tops, single vines on stakes, dry soil, and cracked grey rock. Off = v1.332"
+  },
+  "gozzo": {
+   "on": true,
+   "off": "--oldgozzo",
+   "button": "New gozzo",
+   "tip": "H1: the fishing families' new boat, with a man and a child aboard while it is out: he rows it. Off = v1.354: the old boat, with nobody in it"
+  },
+  "net": {
+   "on": true,
+   "off": "--nonet",
+   "start": "--net",
+   "button": "Net throwing",
+   "tip": "H2: the man in a fishing gozzo stands up at the fishing place, throws his round net and hauls it in. Off: he sits and rests on his oars"
+  },
+  "tarnet": {
+   "on": true,
+   "off": "--notarnet",
+   "start": "--tarnet",
+   "button": "Tartana's net",
+   "tip": "T3: a fishing tartana lies side-on to the wind, its net goes out between two poles and two men haul it in. Off: it only drifts there"
+  },
+  "beach_haul": {
+   "on": true,
+   "off": "--nohaul",
+   "button": "Pull the boats up",
+   "tip": "P2: the man and the child of a fishing gozzo that lives on a beach or a boat ramp climb out, pull it up in short heaves and walk off with the fish, and push it down again in the morning. Off = v1.405: the boat glides up by itself"
+  },
+  "stairs": {
+   "on": true,
+   "off": "--oldstairs",
+   "button": "Stairs with a rail",
+   "tip": "X1: about half of the outside stairs up to house doors have worn slabs on a solid stone side and an iron rail, grey and a little rusty; the others stay plain. Off = the old way: all plain"
+  },
+  "lowstep": {
+   "on": true,
+   "off": "--oldlowstep",
+   "button": "Low step at doors",
+   "tip": "X2: a door a little higher than its lane (5 to 62 cm) has one to three rows of worn stone that face the lane, with no pots on them. Off = the old way: a block with steps along the wall"
+  },
+  "big_boats": {
+   "on": true,
+   "off": "--oldbigboats",
+   "button": "New big boats",
+   "tip": "T1: the new tartana (fishing boat, tan sail) and leudo (trader, pale sail). They sail (T2): sail up and down, leaning, two men aboard. Off = the old models, with goods painted on their decks"
+   },
+  "sail_gozzo": {
+   "on": true,
+   "off": "--oldsailgozzo",
+   "button": "New sailing gozzo",
+   "tip": "T4: the gozzo with a sail (routes, founding trips, outposts) has the new gozzo's hull, a real mast and rudder, and colours like the fishing boats. Off = v1.403: the old hull, all white and blue"
+  },
+  "plants": {
+   "on": true,
+   "off": "--oldplants",
+   "button": "Real hill plants",
+   "tip": "X3: mastic, myrtle, rock rose, rosemary, spurge, broom, straw-coloured grass and an agave now and then on the hills. Off = v1.395: the spiky clumps"
+  },
+  "arrows": {
+   "on": true,
+   "off": "--oldarrows",
+   "button": "Clearer goods arrows",
+   "tip": "X4: the lines of a good shown on the map lie on the ground, share a lane as one line, start at the boat for fish, and keep to one width from near and far; the numbers never cover each other; one white line round a building in use. Off = v1.393"
+  },
+  "hoist": {
+   "on": true,
+   "off": "--nohoist",
+   "button": "Leudo's hoist, crews",
+   "tip": "T3: at a pier a leudo loads and unloads with a rope from its own mast, and there are men aboard the boats that carry goods, tied up too. Off = nobody aboard a boat that is tied up, and its load comes and goes at once"
+  },
+  "wakes": {
+   "on": true,
+   "off": "--nowakes",
+   "button": "Wakes",
+   "tip": "T2: a strip of foam behind a moving tartana or leudo. Off = none"
+  },
+  "rooms": {
+   "on": true,
+   "off": "--oldwindows",
+   "button": "Windows at night: rooms inside",
+   "tip": "V11: at night windows light up and go dark at their own times, and behind the glass of a lit one there is a room: kitchen, bedroom, parlour, dining room, fishing room or osteria. Off = v1.404: every window glows alike all night"
+  },
+  "shadows": {
+   "on": true,
+   "off": "--oldshadows",
+   "button": "Sun shadows follow the zoom",
+   "tip": "V4: the shadows of the sun and the moon reach as far as you see, however high the camera is. Off = the old way: they end 110 m from the camera, so from high up most of the town has none"
+  },
+  "sea_mend": {
+   "on": true,
+   "off": "--oldsea",
+   "button": "Sea: repairs",
+   "tip": "V12: round glints only where the sun falls, darker sand under the shallows, broken rock in place of the dark blobs on the sea floor, and a softer, stronger mirror of the sky. Off = v1.401"
+  },
+  "softfoot": {
+   "on": true,
+   "off": "--oldfoot",
+   "button": "Soft foot at plastered houses",
+   "tip": "V10: a soft shade and a stain of damp where painted walls meet the ground, soil in the joints, loose stones, weeds; yards of earth and fine gravel. Y3: the damp climbs unevenly, and sand lies between the outer stones where a lane's paving ends. Off = the old way: a clean edge, flat yards"
+  },
+  "sea_beds": {
+   "on": true,
+   "off": "--oldfloor",
+   "button": "Sea floor at Cala: dark beds",
+   "tip": "V12b: under the water at Cala del Ceppo lie large dark beds of stone and weed with a winding lane of pale sand between them; the stones throw shadows, and a net of sunlight wanders over the sand, there and in the other bays. Off = the floor of v1.417 (also off with 'Sea: repairs' off)"
+  },
+  "sea_depth": {
+   "on": true,
+   "off": "--flatfloor",
+   "button": "Sea: a floor with depth",
+   "tip": "Y4: the farther down, the softer, bluer and paler stones and weed get, and the more water you look through the sooner; the dark beds are broken up by sand; the net of sunlight has two sizes and comes in patches, gone in the deep, far off and at a low look. Off = the floor of v1.424 (also off with 'Sea floor at Cala: dark beds' off)"
+  },
+  "sea_waves": {
+   "on": true,
+   "off": "--oldwaves",
+   "button": "Sea: calmer waves, lace foam",
+   "tip": "V13: an open sea of about 1.2 m from dip to crest in place of 2 m, with lighter crests and darker dips, and foam as broken lace in patches that comes up with each wave. Off = the waves and foam of v1.418 (also off with 'Sea: repairs' off)"
+  },
+  "sea_isles": {
+   "on": true,
+   "off": "--oldisles",
+   "button": "Sea: floors of all islands",
+   "tip": "V13: under the water along every shore lie dark beds of stone and weed with lanes of pale sand between them, one lane out from every beach where a gozzo can land. Cala del Ceppo keeps its own floor. Off = the floor of v1.418 there (also off with 'Sea floor at Cala: dark beds' off)"
+  },
+  "clouds": {
+   "on": true,
+   "off": "--noclouds",
+   "button": "Cloud shadows",
+   "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
+  },
+  "sea_shore": {
+   "on": true,
+   "off": "--oldshore",
+   "button": "Sea: waves run up the shore",
+   "tip": "V14: near land the waves turn to face the beach, break here and not there, run up the sand and draw back; calmer water in coves, behind headlands and behind breakwalls and quays you build. Off = the shore of v1.422 (also off with 'Sea: calmer waves, lace foam' off)"
+  },
+  "sea_open": {
+   "on": true,
+   "off": "--oldopen",
+   "button": "Sea: wind on the open water",
+   "tip": "Y5: out at sea the wind lies on the water in large patches that drift with it: small sharp waves, white caps and short streaks of sun there, calmer and darker water between them. Off = the open sea of v1.424 (also off with 'Sea: calmer waves, lace foam' off)"
+  }
+ }
+}
