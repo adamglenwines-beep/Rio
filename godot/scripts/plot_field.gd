@@ -8,6 +8,8 @@ extends "res://scripts/field/field_drawing.gd"
 ## the middle button or Q/E (v1.21). Double-click, right-click or Enter finishes the path; Backspace takes back the last
 ## point; Esc gives up the path being drawn.
 
+const LaneHeights := preload("res://scripts/lane_heights.gd")
+const RoadTool := preload("res://scripts/road_tool.gd")       # KA3
 
 var at_start := {}                          # A3 (v1.342): variable -> what it is in a game just opened (NewGame.FIELD)
 
@@ -755,12 +757,39 @@ func pad_flights_all(s: Dictionary) -> Array:
 	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
+	var at: Vector2 = s.at
+	var y := float(s.pad_y)
+	var tops := _flight_tops(s, pins)
+	tops = tops.filter(func(t): return not _ramp_takes(at, t[0], t[1]) and not pins.any(func(p): return (p[0] as Vector2).distance_to(t[0]) < float(Ramps.cfg.open.pin)))
+	var out := []
+	for t in tops + pins:
+		var st := flight_down(y, t[0], t[1])
+		if not pins.has(t) and lines.any(func(L): return Geometry2D.get_closest_points_between_segments(t[0], st[0], L[0], L[1])[0].distance_to(Geometry2D.get_closest_points_between_segments(t[0], st[0], L[0], L[1])[1]) < float(Ramps.cfg.open.off_steps)):
+			continue                                               # R2 (try 2): not down on to a ramp
+		out.append(st)
+	if _stairs_kept.size() > 60:
+		_stairs_kept.clear()
+	_stairs_kept[key] = out
+	return out
+
+
+## KA3: where a piazza's flights of steps have their heads and which way they go down, whatever comes in there besides (a ramp's way takes the place of one:
+## to know that, the lanes' heights are needed, and they need this): [[head, way], ...].
+func pad_flight_places(s: Dictionary, rim := PackedVector2Array()) -> Array:
+	if not (s.has("pad_y") and hill):
+		return []
+	var pins: Array = ramps().pins(s)
+	return _flight_tops(s, pins, rim).filter(func(t): return not pins.any(func(p): return (p[0] as Vector2).distance_to(t[0]) < float(Ramps.cfg.open.pin))) + pins
+
+
+func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> Array:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
 	var margin := float(C.margin)
 	var tops := []
-	var edge: PackedVector2Array = pad_of(at, y).get("poly", PackedVector2Array())
+	if edge.is_empty():
+		edge = pad_of(at, y).get("poly", PackedVector2Array())
 	for e in s.get("lane_entries", []):
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
@@ -788,17 +817,7 @@ func pad_flights_all(s: Dictionary) -> Array:
 		if worst >= 0 and Levelling.wants_steps(least):
 			var am := TAU * (worst + 0.5) / 48.0
 			tops.append([at + Vector2.from_angle(am) * (Towns.rim(at, am) + margin), Vector2.from_angle(am)])
-	tops = tops.filter(func(t): return not _ramp_takes(at, t[0], t[1]) and not pins.any(func(p): return (p[0] as Vector2).distance_to(t[0]) < float(Ramps.cfg.open.pin)))
-	var out := []
-	for t in tops + pins:
-		var st := flight_down(y, t[0], t[1])
-		if not pins.has(t) and lines.any(func(L): return Geometry2D.get_closest_points_between_segments(t[0], st[0], L[0], L[1])[0].distance_to(Geometry2D.get_closest_points_between_segments(t[0], st[0], L[0], L[1])[1]) < float(Ramps.cfg.open.off_steps)):
-			continue                                               # R2 (try 2): not down on to a ramp
-		out.append(st)
-	if _stairs_kept.size() > 60:
-		_stairs_kept.clear()
-	_stairs_kept[key] = out
-	return out
+	return tops
 
 
 ## A flight of steps from a piazza's edge at `top` down to the land, as pad_stairs gives them.
@@ -1348,14 +1367,16 @@ func sync_pads() -> void:
 
 
 ## Follow-on B: the levelled platform of a piazza, for Levelling: a circle, or its own outline.
-func pad_of(at: Vector2, y: float) -> Dictionary:
-	var sh := Towns.shape_of(at)
+## (sh = its outline, if it is not to be as it is: the preview of a road)
+func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary:
+	if sh.is_empty():
+		sh = Towns.shape_of(at)
 	if sh.is_empty():
 		return {"at": at, "r": Levelling.radius(at), "y": y}
 	var g := PackedVector2Array()                             # the same 48 directions the walls are drawn in
 	for k in 48:
 		var a := TAU * k / 48.0
-		g.append(at + Vector2.from_angle(a) * (Towns.rim(at, a) + float(Levelling.cfg.margin)))
+		g.append(at + Vector2.from_angle(a) * (PiazzaShape.rim(sh, at, a) + float(Levelling.cfg.margin)))
 	var far := 0.0
 	for q in g:
 		far = maxf(far, at.distance_to(q))
@@ -1423,9 +1444,10 @@ func entrance_lead(p: Vector2, cart: bool) -> Dictionary:
 
 
 ## Where the lanes come in to a piazza (PiazzaShape.entries), without those that were only led to the foot of a ramp there (R2).
-func piazza_ents(s: Dictionary) -> Array:
+func piazza_ents(s: Dictionary, came := []) -> Array:      # (came: the lanes, if there is one more than there are: the road tool)
 	var C: Dictionary = Towns.cfg.natural_piazza
-	var came := piazza_lanes()
+	if came.is_empty():
+		came = piazza_lanes()
 	var ents := PiazzaShape.entries(s.piazza_base, came, float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0)))   # v1.165
 	return ents if Ramps.made.is_empty() else ents.filter(func(e): return not ramps().for_a_ramp(e, came))
 
@@ -1466,16 +1488,9 @@ func _shape_piazzas() -> void:
 			ents = ramps().with_came_in(s, ents)                   # R2 (try 3)
 		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1), int(e.get("lane", -1)), int(e.get("end", 0))]))   # (R2, try 3: and which lane it is: when one was deleted, the next to get its number was drawn on to that corner)
 		if not (s.has("piazza_poly") and str(s.get("lanes_sig", "")) == sig):
-			s["piazza_poly"] = PiazzaShape.meet(base, s.at, ents, C) if not ents.is_empty() else base.duplicate()
-			var poly: PackedVector2Array = s.piazza_poly
-			var kept := []
-			for e in ents:                                        # each arrival at the corner it got (or where it meets the edge)
-				var ep: Vector2 = e.p
-				for v in poly:
-					if ep.distance_to(v) < float(C.get("entry_bump", 1.0)) + 0.6:
-						ep = v
-				kept.append([ep.x, ep.y, (e.out as Vector2).x, (e.out as Vector2).y, int(e.get("lane", -1)), int(e.get("end", 0))])
-			s["lane_entries"] = kept
+			var met := piazza_met(base, s.at, ents)
+			s["piazza_poly"] = met[0]
+			s["lane_entries"] = met[1]
 			s["lanes_sig"] = sig
 			Towns.set_shape(s.at, s.piazza_poly)
 		for e in s.get("lane_entries", []):                      # a lane that stopped short is drawn on to its corner
@@ -1484,6 +1499,20 @@ func _shape_piazzas() -> void:
 				jn[-1 if int(e[5]) > 0 else 0] = Vector2(float(e[0]), float(e[1]))
 				joins[int(e[4])] = jn
 	plots.joins = joins
+
+
+## Its outline with the lanes that come in to it, `ents`, and where each arrives: at the corner it got (or where it meets the edge).
+func piazza_met(base: PackedVector2Array, at: Vector2, ents: Array) -> Array:
+	var C: Dictionary = Towns.cfg.natural_piazza
+	var poly := PiazzaShape.meet(base, at, ents, C) if not ents.is_empty() else base.duplicate()
+	var kept := []
+	for e in ents:
+		var ep: Vector2 = e.p
+		for v in poly:
+			if ep.distance_to(v) < float(C.get("entry_bump", 1.0)) + 0.6:
+				ep = v
+		kept.append([ep.x, ep.y, (e.out as Vector2).x, (e.out as Vector2).y, int(e.get("lane", -1)), int(e.get("end", 0))])
+	return [poly, kept]
 
 
 ## v1.169 (Adam, issue 5): every well's piazza, for the planner: its outline (natural or round) as a frontage
@@ -3023,6 +3052,9 @@ func on_new_ground(r: Rect2) -> void:
 		_steps.append([func():
 			_lane_heights()
 			_f2_begin()                                       # (what each step below is drawn from, asked again)
+			_cut_out()                                        # KA3: the earth beside a lane goes up to the ground as it is now
+			if banks.made > 0 and not after_parts.is_empty():
+				(after_parts[0] as Callable).call()            # (and the gravel there: the trodden ground)
 			var todo := [
 				[func(): _draw_empty(), "houses", "empty plots"],     # (a plot he has not approved may be built over: its outline lies on the new ground)
 				[func():
@@ -3045,18 +3077,63 @@ func on_new_ground(r: Rect2) -> void:
 			finish_steps()
 
 
-## The height of every lane's surface along its length. A lane is level from side to side, at
-## the height of the highest ground under it (so it never sinks into the hill; on the low side
-## a retaining wall is drawn). Evened out over a few metres so it does not ripple.
+## The height of every lane's surface along its length. A lane is level from side to side, at the height of the highest ground under it (so it never
+## sinks into the hill; on the low side a retaining wall is drawn), and comes level to what it joins: scripts/lane_heights.gd (KA3).
 var _lane_ys_key := 0
 var lane_ys_own := []                       # R2: the same as they would be without the ramps they come up to
+var lane_ys_floor := []                     # KA3: the lanes' heights as they were before KA3 (_lane_heights_floor): _floor_today() alone reads them
 func _lane_heights() -> void:
 	var feet_ := ramps().lane_feet()                          # R2
-	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_, walls_near])      # v1.274: only again when a lane or a levelled piazza changes
+	var A := outlines()
+	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_, walls_near, _outlines_key, Ramps.version])      # v1.274: only again when a lane or a levelled piazza changes
 	if key == _lane_ys_key and lane_ys.size() == plots.lines.size() and not _f2_checking:
 		return
 	_lane_ys_key = key
-	lane_ys = []
+	lane_tilt = {}
+	lane_slid = {}
+	lane_ys_floor = _lane_heights_floor(feet_)
+	if not hill:
+		lane_ys = lane_ys_floor
+		lane_ys_own = lane_ys
+		return
+	var H := LaneHeights.find(self, A, feet_)
+	lane_ys_own = H.ys
+	lane_tilt = H.tilt
+	lane_slid = H.slid
+	lane_ys = _led_to_ramps(H.ys, feet_, lane_tilt)
+
+
+## KA3: what lies where, for the lanes' heights: the first half of meets(), which needs none.
+var _outlines: Meets = null
+var _outlines_key := 0
+func outlines() -> Meets:
+	var key := Meets.key_of(self)
+	if _outlines == null or key != _outlines_key:
+		_outlines_key = key
+		_outlines = Meets.new(self)
+	return _outlines
+
+
+## KA3: the record of every place where two things people walk on meet (scripts/meets.gd), as the town is now. A drawing step that waits between frames
+## holds on to the one it began with. From the main thread only.
+var _meets: Meets = null
+var _meets_key := 0
+func meets() -> Meets:
+	assert(OS.get_thread_caller_id() == OS.get_main_thread_id(), "the record of meetings is asked from the main thread only")
+	_lane_heights()
+	outlines()
+	var key := hash([_outlines_key, _lane_ys_key, hash(lane_ys), Ramps.version, _lanes_open(), _standing_no])
+	if _meets == null or key != _meets_key:
+		_meets_key = key
+		_meets = Meets.new(self)
+		edge_memo = [{}, edge_memo[0]]
+	return _meets
+
+
+## KA3: the same sum as before KA3, word for word, for the floors of the houses alone (_floors): a floor is worked out anew from the lanes at every
+## rebuild, and a house that stands never moves, whatever the lanes in front of it do.
+func _lane_heights_floor(feet_: Array) -> Array:
+	var ys_all := []
 	var hw := plots.half_w
 	for ln in plots.lines:
 		var pts: PackedVector2Array = ln.pts
@@ -3085,7 +3162,7 @@ func _lane_heights() -> void:
 					sum += raw[jj]
 					cnt += 1
 			ys.append(sum / cnt if hill else 0.0)
-		lane_ys.append(ys)
+		ys_all.append(ys)
 	# where lanes meet, the joining lane takes the height of the lane it joins
 	if hill:
 		for li in plots.lines.size():
@@ -3108,8 +3185,8 @@ func _lane_heights() -> void:
 							bi = k
 				if best < 0:
 					continue
-				var want: float = lane_ys[best][bi]
-				var ys: PackedFloat32Array = lane_ys[li]
+				var want: float = ys_all[best][bi]
+				var ys: PackedFloat32Array = ys_all[li]
 				var n := ys.size()
 				var blend := mini(12, n - 1)                 # eased in over 6 m
 				for k in blend + 1:
@@ -3117,51 +3194,57 @@ func _lane_heights() -> void:
 					var f := 1.0 - float(k) / blend
 					f = f * f * (3.0 - 2.0 * f)
 					ys[idx] = lerpf(ys[idx], want, f)
-				lane_ys[li] = ys
-	lane_ys_own = lane_ys
-	lane_tilt = {}
-	if hill and not feet_.is_empty():                         # R2 (try 2): a lane that ends at a ramp's foot comes up to it, not the ramp to the lane
-		lane_ys = lane_ys.duplicate()
-		for li in plots.lines.size():
-			var pts: PackedVector2Array = plots.lines[li].pts
-			if plots.lines[li].closed or pts.size() < 3:
-				continue
-			for at_end in [false, true]:
-				var e := pts[pts.size() - 1] if at_end else pts[0]
-				for F in feet_:
-					if e.distance_to(F[0]) > float(Ramps.cfg.open.led):
-						continue
-					var ys: PackedFloat32Array = (lane_ys[li] as PackedFloat32Array).duplicate()
-					var n := ys.size()
-					var own := ys.duplicate()
-					var y := float(F[2])
-					var most := float(Ramps.cfg.open.led_grade)
-					for k in n:                                            # from the foot on no steeper than a cart takes (or than it is by itself), until it is back at its own height
-						var idx := (n - 1 - k) if at_end else k
-						if k > 0:
-							var was := idx + 1 if at_end else idx - 1
-							var d := pts[idx].distance_to(pts[was])
-							var by := absf(own[idx] - own[was])
-							by = most * d if by <= most * d else by + float(Ramps.cfg.open.led_more) * d
-							y = clampf(own[idx], y - by, y + by)
-						ys[idx] = y
-						if k > 0 and is_equal_approx(y, own[idx]):
-							break
-					for turn in 2:                                         # (rounded off where it comes back to it)
-						var sharp := ys.duplicate()
-						for i in range(1, n - 1):
-							ys[i] = sharp[i - 1] * 0.25 + sharp[i] * 0.5 + sharp[i + 1] * 0.25 if absf(sharp[i] - own[i]) + absf(sharp[i - 1] - own[i - 1]) + absf(sharp[i + 1] - own[i + 1]) > 0.001 else sharp[i]
-					lane_ys[li] = ys
-					var tilt: PackedFloat32Array = lane_tilt.get(li, PackedFloat32Array())
-					tilt.resize(n)
-					for i in n:                                            # lower than its uphill edge wants it, it lies aslant with the ground, as the ramp's foot does; else the ground covers half of it
-						var a := height_raw(pts[i].x + plots.lines[li].nrm[i].x * hw, pts[i].y + plots.lines[li].nrm[i].y * hw)
-						var b := height_raw(pts[i].x - plots.lines[li].nrm[i].x * hw, pts[i].y - plots.lines[li].nrm[i].y * hw)
-						var down := own[i] - ys[i]
-						if down > 0.01 and not _on_pad(pts[i]):
-							var slant := float(Ramps.cfg.open.tilt)
-							tilt[i] = clampf((a - b) / (2.0 * hw), -slant, slant) * clampf(down / maxf(0.05, absf(a - b) * 0.5), 0.0, 1.0)
-					lane_tilt[li] = tilt
+				ys_all[li] = ys
+	return _led_to_ramps(ys_all, feet_, {})
+
+
+## R2 (try 2): a lane that ends at a ramp's foot comes up to it, not the ramp to the lane. The heights with that; `tilts` gets how such a lane lies aslant.
+func _led_to_ramps(ys_all: Array, feet_: Array, tilts: Dictionary, lines := plots.lines) -> Array:
+	if not hill or feet_.is_empty():
+		return ys_all
+	var hw := plots.half_w
+	ys_all = ys_all.duplicate()
+	for li in lines.size():
+		var pts: PackedVector2Array = lines[li].pts
+		if lines[li].closed or pts.size() < 3:
+			continue
+		for at_end in [false, true]:
+			var e := pts[pts.size() - 1] if at_end else pts[0]
+			for F in feet_:
+				if e.distance_to(F[0]) > float(Ramps.cfg.open.led):
+					continue
+				var ys: PackedFloat32Array = (ys_all[li] as PackedFloat32Array).duplicate()
+				var n := ys.size()
+				var own := ys.duplicate()
+				var y := float(F[2])
+				var most := float(Ramps.cfg.open.led_grade)
+				for k in n:                                            # from the foot on no steeper than a cart takes (or than it is by itself), until it is back at its own height
+					var idx := (n - 1 - k) if at_end else k
+					if k > 0:
+						var was := idx + 1 if at_end else idx - 1
+						var d := pts[idx].distance_to(pts[was])
+						var by := absf(own[idx] - own[was])
+						by = most * d if by <= most * d else by + float(Ramps.cfg.open.led_more) * d
+						y = clampf(own[idx], y - by, y + by)
+					ys[idx] = y
+					if k > 0 and is_equal_approx(y, own[idx]):
+						break
+				for turn in 2:                                         # (rounded off where it comes back to it)
+					var sharp := ys.duplicate()
+					for i in range(1, n - 1):
+						ys[i] = sharp[i - 1] * 0.25 + sharp[i] * 0.5 + sharp[i + 1] * 0.25 if absf(sharp[i] - own[i]) + absf(sharp[i - 1] - own[i - 1]) + absf(sharp[i + 1] - own[i + 1]) > 0.001 else sharp[i]
+				ys_all[li] = ys
+				var tilt: PackedFloat32Array = tilts.get(li, PackedFloat32Array())
+				tilt.resize(n)
+				for i in n:                                            # lower than its uphill edge wants it, it lies aslant with the ground, as the ramp's foot does; else the ground covers half of it
+					var a := height_raw(pts[i].x + lines[li].nrm[i].x * hw, pts[i].y + lines[li].nrm[i].y * hw)
+					var b := height_raw(pts[i].x - lines[li].nrm[i].x * hw, pts[i].y - lines[li].nrm[i].y * hw)
+					var down := own[i] - ys[i]
+					if down > 0.01 and not _on_pad(pts[i]):
+						var slant := float(Ramps.cfg.open.tilt)
+						tilt[i] = clampf((a - b) / (2.0 * hw), -slant, slant) * clampf(down / maxf(0.05, absf(a - b) * 0.5), 0.0, 1.0)
+				tilts[li] = tilt
+	return ys_all
 
 
 ## The lane surface height near a spot (the ground height if no lane is near).
@@ -3175,20 +3258,22 @@ func lane_y_at(p: Vector2) -> float:
 
 
 ## N9 (27 Dec 2026): the height at one end of a house's front. li = its own lane, or -1; p = before its wall there, out = the way its front looks.
-func _door_y(li: int, p: Vector2, out: Vector2) -> float:
+## old = by the lanes' heights from before KA3 (_floor_today says for which houses).
+func _door_y(li: int, p: Vector2, out: Vector2, old := false) -> float:
+	var all := lane_ys_floor if old else lane_ys
 	var own := []
-	if li >= 0 and li < lane_ys.size():
+	if li >= 0 and li < all.size():
 		var pts: PackedVector2Array = plots.lines[li].pts
 		var best := -1
 		for k in pts.size():
 			if best < 0 or pts[k].distance_squared_to(p) < pts[best].distance_squared_to(p):
 				best = k
 		if best >= 0:
-			own = [pts[best], lane_ys[li][best]]
+			own = [pts[best], all[li][best]]
 	var near := []
 	var ns := plots.nearest_sample(p)
-	if ns[0] >= 0 and ns[0] < lane_ys.size():
-		near = [plots.lines[ns[0]].pts[ns[1]], lane_ys[ns[0]][ns[1]]]
+	if ns[0] >= 0 and ns[0] < all.size():
+		near = [plots.lines[ns[0]].pts[ns[1]], all[ns[0]][ns[1]]]
 	return HouseFloor.at_door(p, out, own, near, height(p.x, p.y))
 
 
@@ -3359,7 +3444,7 @@ func _pave_y(p: Vector2) -> float:
 
 
 ## What lies before a house's front today, at the two ends of it: [the spot at its a end, the height there, the spot at its b end, the height there].
-func _front_ends(h: Dictionary) -> Array:
+func _front_ends(h: Dictionary, old := false) -> Array:
 	var a: Vector2 = h.a
 	var b: Vector2 = h.b
 	var w := a.distance_to(b)
@@ -3368,12 +3453,14 @@ func _front_ends(h: Dictionary) -> Array:
 	var li: int = h.get("path", -1)
 	var pa := a + dir * d_in - (h.back as Vector2) * 0.5
 	var pb := b - dir * d_in - (h.back as Vector2) * 0.5
-	return [pa, _door_y(li, pa, -(h.back as Vector2)), pb, _door_y(li, pb, -(h.back as Vector2))]   # N9: never a lane behind it
+	return [pa, _door_y(li, pa, -(h.back as Vector2), old), pb, _door_y(li, pb, -(h.back as Vector2), old)]   # N9: never a lane behind it
 
 
 ## The floor a house would be given today (what HouseFloor.GIVES names).
+## KA3: a house approved before the lanes got their new heights, whose floor was never written down, gets it by the old sum, once: so nothing that stands moves.
 func _floor_today(h: Dictionary) -> Dictionary:
-	var e := _front_ends(h)
+	var F: Dictionary = Play.fixed.get(str(h.get("pid", h.get("of_pid", ""))), {})
+	var e := _front_ends(h, not F.is_empty() and not F.has("floor") and not F.has("by_lane"))
 	var ya: float = e[1]
 	var yb: float = e[3]
 	var out := {"floor_y": maxf(ya, yb), "front_rise": absf(ya - yb), "door_at": ""}
@@ -3901,7 +3988,7 @@ func _click() -> void:
 	if tool == "delete" and ask_remove(_hover):
 		return
 	if tool == "draw":
-		var sn := plots.snap(_hover, drawing)
+		var sn := roads().to(_hover)                           # KA3: the same answer as the preview shows
 		if sn.kind == "close":
 			var rc := route_round(drawing, true)                   # R2
 			if not (rc.bad as Array).is_empty():
@@ -3913,17 +4000,15 @@ func _click() -> void:
 			drawing = []
 			refresh()
 			return
-		var lead := entrance_lead(sn.point, cart_mode) if sn.kind == "free" else {}   # plan P2: a model piazza takes roads at its entrances only
-		if lead.has("refuse"):
-			note = str(lead.refuse)
+		if sn.has("refuse"):
+			note = str(sn.refuse)
 			if game_ui:
 				game_ui.toast(note)
 			_draw_preview()
 			_status()
 			return
-		if lead.has("point"):
-			sn = {"kind": "entrance", "point": lead.point}
-			note = str(lead.words)
+		if sn.has("words"):
+			note = str(sn.words)
 		if not drawing.is_empty() and (drawing[-1] as Vector2).distance_to(sn.point) < float(plots.cfg.lane.min_point_gap):
 			return                                    # a second click on the same spot
 		if cart_mode:                                           # carts plan D1: a stretch too steep for a cart is refused where it is clicked
@@ -3935,8 +4020,8 @@ func _click() -> void:
 				_draw_preview()
 				_status()
 				return
-		drawing.append(sn.point)
-		# ending on an existing lane finishes the path there (a junction)
+		drawing = sn.pts
+		# ending on an existing lane, or on the edge of a piazza or quay (KA3), finishes the path there (a junction)
 		if drawing.size() >= 2 and sn.kind != "free":
 			finish_path()
 			return
@@ -4139,6 +4224,14 @@ func house_under(pos: Vector2):
 	return null
 
 
+## KA3: the road tool: where a road joins what stands, and its preview (scripts/road_tool.gd).
+var _roads: RoadTool = null
+func roads() -> RoadTool:
+	if _roads == null:
+		_roads = RoadTool.new(self)
+	return _roads
+
+
 func finish_path() -> void:
 	if drawing.size() < 2:                                    # F1: nothing to finish: only the drawing is cleared
 		drawing = []
@@ -4167,9 +4260,27 @@ var _route_obs = null                       # what a lane may not cross, worked 
 
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
-	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_route_round(pts, closed), closed), closed), closed), closed)
+	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(_route_round(pts, closed), closed), closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
+
+
+## KA3: nor through the sea (what lies on a quay is no sea).
+func _no_sea(r: Dictionary, closed: bool) -> Dictionary:
+	if not hill or (r.pts as Array).size() < 2:
+		return r
+	var low := float(plots.cfg.lane.get("round", {}).get("min_height", 0.0))
+	var run := []
+	var line := Plots.smooth(r.pts, closed, 0.5)
+	for i in line.size() + 1:
+		if i < line.size() and height_raw(line[i].x, line[i].y) < low and not roads().on_quay(line[i]):
+			run.append(line[i])
+			continue
+		if run.size() > float(Meets.cfg.sea_least) * 2.0:
+			(r.bad as Array).append([run[0], run[-1]])
+			r["sea"] = true
+		run = []
+	return r
 
 
 ## R2 (try 2): nor over a ramp down to open ground: where it would still run over one, that stretch is bad. (Its end at the ramp's foot is not.)
@@ -4267,6 +4378,10 @@ func _route_why(r: Dictionary) -> String:
 		return str(plots.cfg.lane.get("cliff", {}).get("words", "A lane cannot climb a cliff (the red stretch)."))
 	if bool(r.get("ramp", false)):                             # R2
 		return str(RampTool.words().no_lane)
+	if bool(r.get("quay", false)):
+		return str(Meets.cfg.quay_words)
+	if bool(r.get("sea", false)):
+		return str(Meets.cfg.sea_words)
 	if bool(r.get("paving", false)):
 		return "A lane cannot cross the piazza (the red stretch): its paving is already open ground to walk and carry across. End the path at the piazza's edge."
 	return "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."

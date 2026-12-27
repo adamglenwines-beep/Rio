@@ -1130,6 +1130,18 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			if str(o.kind) == "pier" and o != s and (o.at as Vector2).distance_to(Vector2(w.x, w.z)) < 1.6:
 				return true
 		return false
+	var lone := true                                          # KA3: is there no paving behind its first plank that can be carried on to it?
+	if what in ["pier", "dock"] and hill and not s.has("site") and StoneRun.on("stone"):
+		var met: RefCounted = meets()
+		var me: int = met.number(s.at)
+		if me >= 0 and float(met.surf[me].land) > 0.0:
+			lone = false
+			var node := Node3D.new()
+			node.name = "PierLanding"
+			node.transform = root.transform.affine_inverse()
+			root.add_child(node)
+			preload("res://scripts/meet_stone.gd").landing(node, met, me, func(p: Vector2) -> float: return height(p.x, p.y), StoneWall.tint(Origins.colour(Origins.of_island(isle_name(s.at)))),
+				_floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
 	if what == "pier":                                        # plan H1: a drawn pier: walkway pieces along its line, then the head
 		Piers.ready()
 		if s.has("laid"):                                       # W1: the part that stands of one still being built: pile by pile, plank by plank
@@ -1147,7 +1159,7 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 					PropKit.add(root, "dock_walk_2400", at_z, 0.0, vb)
 			return
 		var zp := 0.0
-		if str(s.get("from", "shore")) == "shore" and quays().at(s.at, 0.8).is_empty():   # (a quay's own edge carries it)
+		if lone and str(s.get("from", "shore")) == "shore" and quays().at(s.at, 0.8).is_empty():   # (a quay's own edge carries it)
 			PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
 		var kp := 0
 		var first := true
@@ -1170,7 +1182,8 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		return
 	if what == "dock":
 		var z := 0.0
-		PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
+		if lone:
+			PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
 		var k := 0
 		for c in H.dock.chain:
 			var info: Dictionary = PropKit.pieces[c[0]]

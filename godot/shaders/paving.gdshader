@@ -61,6 +61,11 @@ uniform float sand_tile = 4.0;
 uniform vec3 g_packed = vec3(1.0);
 uniform vec4 sand_rise = vec4(0.1, 0.6, 1.05, 0.5);     // how high the sand stands inside, on the edge and at the outer side (1 = over the highest stone), and how ragged that is
 
+// KA3 (27 Dec 2026), seam = 1: a piazza's slabs that run out among a lane's cobbles (scripts/meet_stone.gd, runs_out). UV.x = 0 at the piazza's edge, 1 where they end. A slab
+// lies there or not as a whole, by its own number; between them nothing is drawn, so the cobbles show.
+uniform float seam = 0.0;
+uniform float seam_from = 0.8;
+
 varying vec3 wpos;
 varying vec2 edge_uv;                  // x: 0 a metre or more inside, 1 at the edge; y: 0 on the floor, 0 to 1 across the ragged strip outside it
 
@@ -137,6 +142,14 @@ void fragment() {
 	}
 	// one stone a little lighter, darker, warmer or cooler than the next
 	float id = m.g;
+	if (seam > 0.5) {
+		float q = edge_uv.x + (texture(noise_tex, wpos.xz * 0.31).g - 0.5) * 0.35 * smoothstep(0.0, 0.3, edge_uv.x);
+		float lot = fract(id * 7.31 + 0.2);
+		float stays = seam_from * (1.0 - q) * (1.0 - q) + 0.12 * (1.0 - q);
+		if (lot > stays || (m.b > 0.5 && q > 0.12)) {
+			discard;
+		}
+	}
 	float tone = 1.0 + (id - 0.5) * 2.0 * vary * (1.0 - m.b);
 	float drift = (fract(id * 7.31) - 0.5) * 2.0 * warm;
 	float lm = dot(tex_mean, vec3(0.299, 0.587, 0.114));
@@ -160,9 +173,10 @@ void fragment() {
 			tr = max(tr, 1.0 - smoothstep(track_w * 0.35, track_w, length(q - a - ab * t)));
 			gate = min(gate, length(wpos.xz - a));
 		}
-		ed = clamp(edge_uv.x + (wn - 0.5) * 0.7 * step(0.001, edge_uv.x), 0.0, 1.0);
+		vec2 at_edge = seam > 0.5 ? vec2(0.0) : edge_uv;
+		ed = clamp(at_edge.x + (wn - 0.5) * 0.7 * step(0.001, at_edge.x), 0.0, 1.0);
 		ed = ed * ed * (1.0 - tr);
-		float sk = edge_uv.y;
+		float sk = at_edge.y;
 		if (sk > 0.001) {
 			if (gate < skirt_gap) {
 				discard;                                          // a lane comes in here: the floor ends on its line

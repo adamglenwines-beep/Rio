@@ -251,17 +251,19 @@ func _to_hold(s: Dictionary) -> Array:
 	for w in ways(s):
 		var was: Dictionary = w.get("was", w)
 		if str(was.kind) == "steps":
-			out.append({"top": was.top, "in": (was["in"] as Vector2) * (1.0 if float(was.ys[0]) > float(s.y_deck) else -1.0), "off": was.off, "how": was.how, "from": was.pts[0]})
+			out.append({"top": was.top, "in": (was["in"] as Vector2) * (1.0 if float(was.ys[0]) > float(s.y_deck) else -1.0), "off": was.off, "how": was.how, "from": was.pts[0], "touch": str(was.get("touch", ""))})
 		if str(w.kind) == "slope" and str(was.kind) in ["steps", "stairs"]:
 			out.append({"top": w.top, "in": w["in"], "turn": w.turn, "clear": w.clear, "long": w.long})
 	return out
 
 
 ## Where a lane or piazza touches it, just at one of the spots written down: that one as _flight_at wants it.
-func _held_steps(s: Dictionary, at_: Array, solid: Array) -> Dictionary:
-	for h in s.get("held", []):
-		if h.has("turn"):
-			continue
+func _held_steps(s: Dictionary, at_: Array, solid: Array, key := "") -> Dictionary:
+	var list: Array = s.get("held", []).filter(func(h): return not h.has("turn"))
+	var rank := func(h: Dictionary) -> int:                      # KA3: its own first: where two lanes touch the quay at one spot, the other one's would do as well
+		return 0 if h.get("touch", "") == key and key != "" else (1 if Ramps.marked("quay", h.top).is_empty() else 2)
+	var sorted := list.filter(func(h): return rank.call(h) == 0) + list.filter(func(h): return rank.call(h) == 1) + list.filter(func(h): return rank.call(h) == 2)
+	for h in sorted:
 		var c := held_at(h, at_)
 		if not c.is_empty() and (c[3] as Vector2).distance_to(h.from) < 0.8:       # (from the same lane: two may touch it there)
 			var out := _flight_at(s, at_, solid, float(h.off), h.how, [c])
@@ -645,7 +647,8 @@ func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> Qua
 	var ds := doors(s) if not plain else []
 	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not plain else []
 	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope") if not plain else []   # R1
-	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes])
+	var R: RefCounted = f.meets() if not plain and PlotField.hill else null   # KA3: where its edge is open
+	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes, R.edge_key(R.number(s.at)) if R != null else 0])
 	var kept := _laying if by_stones else _laid
 	if kept.has(s.at) and kept[s.at][0] != key:
 		kept[s.at][1].free()
@@ -656,7 +659,7 @@ func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> Qua
 		LaneStone.ready()
 		kept[s.at] = [key, node, QuayLaying.new(s, W.ground) if by_stones else null]
 		QuayStone.draw(node, s, W.ground, W.stop, open, flights, ds, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
-			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}), kept[s.at][2])
+			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}), kept[s.at][2], R)
 		for r in slopes:
 			RampStone.draw(node, r, W.ground, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
 				f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))
@@ -931,6 +934,8 @@ func _touch(s: Dictionary) -> Dictionary:
 				some.append(k)
 		close.append(some)
 	var touch := {}
+	var met = f.meets()                                        # KA3
+	var me: int = met.number(s.at)
 	var gap := func(p: Vector2) -> bool: return s.has("bare") and Quay.away(s.bare, p) > float(W.near)
 	for i in n:
 		var p := (ring[i] + ring[(i + 1) % n]) * 0.5
@@ -947,6 +952,7 @@ func _touch(s: Dictionary) -> Dictionary:
 			continue
 		for li in f.plots.lines.size():
 			var L: PackedVector2Array = f.plots.lines[li].pts
+			var on: PackedInt32Array = met.inside(li) if not (close[li] as Array).is_empty() and me >= 0 and li < met.lines.size() else PackedInt32Array()
 			var best := []                                          # (D3: its nearest spot, not the first of it within reach: that lies higher or lower on a sloping lane)
 			var bd := reach
 			for k: int in close[li]:
@@ -957,6 +963,8 @@ func _touch(s: Dictionary) -> Dictionary:
 					continue
 				bd = q.distance_to(p)
 				var u := q.distance_to(L[k]) / maxf(0.01, L[k].distance_to(L[k + 1]))
+				if k + 1 < on.size() and (on[k] == me) != (on[k + 1] == me):   # KA3: the piece that goes over the edge: as high as it comes to it, not the deck's height at its other end (a road that ends right on the edge got no steps)
+					u = 0.0 if on[k + 1] == me else 1.0
 				best = [p, outs[i], lerpf(f.lane_ys[li][k], f.lane_ys[li][k + 1], u) if PlotField.hill and li < f.lane_ys.size() else PlotField.height_raw(q.x, q.y), q, i, gap.call(p)]
 			if not best.is_empty():
 				touch.get_or_add("l%d" % li, {"at": []}).at.append(best)
@@ -985,7 +993,7 @@ func _on_from(s: Dictionary, T: Dictionary, solid: Array, gaps_too := false) -> 
 		var way := ((st[0] as Vector2) - (st[2] as Vector2)).normalized()
 		out.append({"kind": "stairs", "top": st[0], "in": way, "pts": [st[0], (st[0] as Vector2) + way * 0.8], "ys": [st[1], y], "head": st[2], "head_y": float(T.of.pad_y)})
 	if down.is_empty():
-		var w := _held_steps(s, T.at, solid)
+		var w := _held_steps(s, T.at, solid, str(T.get("key", "")))
 		if w.is_empty():
 			w = _flight(s, T.at if gaps_too else T.at.filter(func(c): return not c[5]), solid)
 		if not w.is_empty():
@@ -1007,6 +1015,7 @@ func _find_ways(s: Dictionary, joined_too := true) -> Array:
 	var solid: Array = f.ground_blocks(s.at, float(s.far) + 2.0)
 	var touch := _touch(s)
 	for k in touch:
+		touch[k]["key"] = k
 		for w in _on_from(s, touch[k], solid):
 			w["touch"] = k                                         # (R1: which lane or piazza it comes from)
 			out.append(w)
@@ -1015,6 +1024,7 @@ func _find_ways(s: Dictionary, joined_too := true) -> Array:
 			for w in _on_from(s, touch[k], solid, true):
 				w["touch"] = k
 				out.append(w)
+	out = _one_place(s, out, touch, solid)
 	for o in standing():                                        # D3: another quay that it touches, beside it or in front of it: walked straight over
 		if (o.at as Vector2) == (s.at as Vector2) or (o.at as Vector2).distance_to(s.at) > float(o.get("far", 60.0)) + float(s.far) + 1.0:
 			continue
@@ -1065,6 +1075,86 @@ func _find_ways(s: Dictionary, joined_too := true) -> Array:
 		out.append({"kind": "pier", "top": o.at, "in": -d, "pts": pts, "ys": ys})
 	f.ramps().on_quay(s, out, touch, solid)                    # R1: the flights the player made into ramps
 	return out
+
+
+## KA3: one flight of steps in one place. Two that would stand in each other, or closer than `apart`: from lanes (or a piazza) at one height they become one, which finds its best place along
+## both edges; at other heights, or where it has a long edge of its own, the second moves along its edge until it is clear, and is left out only if the quay keeps another way on to it. A piazza's own steps stand first.
+func _one_place(s: Dictionary, out: Array, touch: Dictionary, solid: Array) -> Array:
+	var steps := out.filter(func(w): return str(w.kind) == "steps")
+	if steps.is_empty():
+		return out
+	var made := []                                              # (one the player made a ramp of stays where it is)
+	for w in steps:
+		if not Ramps.marked("quay", w.top).is_empty() and not made.any(func(v): return (v.top as Vector2).distance_to(w.top) < 1.0):
+			made.append(w)
+	steps = made + steps.filter(func(w): return not made.has(w))
+	var apart := float(Quay.cfg.walk.apart)
+	var stands := []                                            # the outlines of those that stay
+	for o in f.services:
+		if Towns.has_piazza(str(o.kind)) and o.has("pad_y") and not o.has("site") and (o.at as Vector2).distance_to(s.at) < float(s.far) + 40.0:
+			for st in f.pad_flights_all(o):
+				stands.append(_strip(st[2], ((st[0] as Vector2) - (st[2] as Vector2)).normalized(), (st[0] as Vector2).distance_to(st[2]), float(Levelling.cfg.step_width) * 0.5, apart))
+	var left := []
+	for w in steps:
+		var now: Dictionary = w
+		var T: Array = (touch[w.touch].at as Array).filter(func(c): return not c[5])
+		if T.is_empty():
+			T = touch[w.touch].at
+		var mate := {}
+		for v in left:
+			if absf(float(v.y) - float(w.y)) <= 0.28 and absf(float(v.low) - float(w.low)) <= 0.28 and _meet(_flight_strip(v, apart), _flight_strip(w, 0.0)):
+				mate = v
+		if not mate.is_empty():                                   # (along a long edge there is a place for another one, well away from this: it keeps the way short)
+			var beyond := {}
+			for k in [w.touch, mate.touch]:
+				if not beyond.is_empty():
+					break
+				var far := (touch[k].at as Array).filter(func(c): return not c[5] and (c[0] as Vector2).distance_to(mate.top) > float(Quay.cfg.walk.apart_far))
+				if not far.is_empty():
+					beyond = _flight(s, far, solid + stands)
+				if not beyond.is_empty():
+					beyond["touch"] = k
+			if not beyond.is_empty() and not left.any(func(v): return _meet(_flight_strip(v, apart), _flight_strip(beyond, 0.0))):
+				left.append(beyond)
+				if beyond.touch == w.touch:
+					continue
+		if not mate.is_empty() and made.has(mate):
+			mate["also"] = w.touch
+			continue
+		if made.has(w):
+			left.append(w)
+			continue
+		if not mate.is_empty():                                   # one for both
+			var one := _flight(s, (touch[mate.touch].at as Array) + T, solid + stands)
+			if not one.is_empty():
+				one["touch"] = mate.touch
+				one["also"] = w.touch
+				left[left.find(mate)] = one
+			continue
+		var others := stands + left.map(func(v): return _flight_strip(v, apart))
+		if others.any(func(q): return _meet(q, _flight_strip(w, 0.0))):
+			now = _flight(s, T, solid + others)
+			if now.is_empty():
+				if left.is_empty() and w == steps[-1] and not out.any(func(v): return str(v.kind) in ["level", "stairs"]):
+					now = w                                             # (the only way on to it: better so than none)
+				else:
+					continue
+			now["touch"] = w.touch
+		left.append(now)
+	return out.filter(func(w): return str(w.kind) != "steps") + left
+
+
+static func _strip(top: Vector2, way: Vector2, long: float, half: float, more: float) -> PackedVector2Array:
+	var side := way.orthogonal() * (half + more)
+	return PackedVector2Array([top + side - way * more, top - side - way * more, top + way * (long + more) - side, top + way * (long + more) + side])
+
+
+static func _flight_strip(w: Dictionary, more: float) -> PackedVector2Array:
+	return _strip(w.top, w["in"], float(w.long), float(w.half), more)
+
+
+static func _meet(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	return not Geometry2D.intersect_polygons(a, b).is_empty()
 
 
 ## The stone way r to a lane, as one of the ways on to a quay whose edge it leaves at `at_`.
