@@ -563,8 +563,9 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(row)
 	var held: Dictionary = Towns.book().stock
-	var bits := [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
-	if not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
+	var nt := Founding.by_well(k)                            # N37c: a new town's well: what its site wants
+	var bits := [["stone", int(Founding.cfg().stone), int(held.get("stone", 0))], ["coin", int(Founding.cfg().coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	if not nt and not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or not nt and Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
 		bits = []
 		var w := style_label(Label.new(), "quiet")
 		w.text = str(C.by_length) if (Coin.cfg.get("price_words", {}) as Dictionary).has(k) else str(C.free)

@@ -30,6 +30,7 @@
   "on": true,
   "stone": 8,
   "coin": 50,
+  "words": {"about": "N37c (Adam, 27 Dec 2026): what a new town's well wants, on its card in the Build menu (price) and for the spot under the mouse (here, or there when it cannot be placed yet).", "goods": "%s + %d coin", "sloped": "%d stone (%d of it to level the slope)", "price": "%s: a new town. More stone where the ground slopes", "here": "Click to begin a new town here. It wants %s, brought there before it is built.", "there": "A new town here wants %s."},
   "stone_per_day": 4,
   "coin_per_day": 25,
   "settlers": 3,

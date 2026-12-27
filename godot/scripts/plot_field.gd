@@ -2417,6 +2417,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			return str(OpenGround.cfg.words.shuts) % shuts
 	# F1: every placed thing belongs to one town, which pays for it
 	var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
+	well_spot = true                                          # N37c: the ground is right; what may still stop it is only how to get there
 	var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
 	var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
 	if Towns.is_stall(kind) or Towns.fronts(kind):
@@ -2529,6 +2530,7 @@ func _update_ghost() -> void:
 	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
 		return
 	dry_at = spot
+	well_spot = false
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
@@ -2537,6 +2539,9 @@ func _update_ghost() -> void:
 	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
+	if well_spot and second_town(dry_at).is_empty() and Founding.by_well(place_kind):   # N37c: what a new town wants at this very spot
+		var wants := Founding.price_words(level_cost(dry_at))
+		note = str(Founding.cfg().words.here) % wants if why == "" else why + " " + str(Founding.cfg().words.there) % wants
 	if place_kind == "slipway" and why == "" and ramp_joins_on() and hill:   # W2: will it join?
 		var snap := shore_snap(spot)
 		if snap.ok:
@@ -2963,6 +2968,7 @@ var place_face := NAN                       # R8: the facing place_spot last wor
 var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
+var well_spot := false                       # N37c: that run found the ground right for a well
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var track_tick := 0                         # goes up when the town's day was worked out again
 var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)

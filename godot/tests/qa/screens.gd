@@ -19,7 +19,7 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in ["N6", "N16", "N33", "N37c", "N32", "N28"]:
+	for part in ["N6", "N16", "N42", "N33", "N37c", "N32", "N28"]:
 		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
@@ -304,3 +304,50 @@ func _N33() -> void:
 		went.append(m.cam.isle_now)
 	await _hold(KEY_SHIFT, false)
 	check(went == [home, far], "Shift+Tab too: %s" % str(went))
+
+
+## The goal card counts the town it names (wants a save with two towns).
+func _N42() -> void:
+	f.set_tool("select")
+	var ids: Array = Towns.ids()
+	check(ids.size() >= 2, "a game with two towns")
+	var sum := [0, 0]
+	for t in ids:
+		f.show_town(t)
+		f.game_ui.update()
+		await _frames(2)
+		var mine: Array = f.plots_of(t)
+		sum[0] += int(mine[0])
+		sum[1] += int(mine[1])
+		check(int(mine[1]) == f.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == t and int(Play.homes.get(f.house_id(h), 0)) > 0).size(), "%s: the houses with a family are its own" % str(Towns.book(t).name))
+		check(str(f.game_ui.goal_next.text).begins_with("%d plot" % int(mine[0])), "the card of %s: '%s'" % [str(Towns.book(t).name), str(f.game_ui.goal_next.text).left(50)])
+		print("  %s: %s" % [str(f.game_ui.goal_head.text), str(f.game_ui.goal_next.text).left(45)])
+	check(sum[1] == Play.homes.size(), "all towns together are all houses (%d of %d)" % [sum[1], Play.homes.size()])
+
+
+## The card of a second well, and the words for the spot under the mouse.
+func _N37c() -> void:
+	await _town([SHORE])
+	await m.play("play_test")._in_look(WELL, 60.0)
+	var why: String = await m.play("play_test")._in_build("fountain")
+	check(why == "", "the Build menu: " + why)
+	check(Coin.price("fountain").begins_with("8 stone + 50 coin") and not Coin.price("fountain").contains("free"), "the price: '%s'" % Coin.price("fountain"))
+	await _panel("n37c-card")
+	# every spring of the island: what the words say is what the site then wants
+	var said := {}
+	for i in Island.isles:
+		Chart.see(str(i.name))
+	for sp in f.springs():
+		if (sp as Vector2).distance_to(WELL) < 60.0:
+			continue
+		await m.play("play_test")._in_look(sp, 60.0)
+		await m.play("play_test")._in_move(m.play("play_test")._in_at(sp))
+		await _frames(2)
+		if not f._ghost.is_empty() and f.well_spot:
+			said[str(f.note)] = f.level_cost(f.dry_at)
+			check(str(f.note).contains("%d stone" % (int(Founding.cfg().stone) + f.level_cost(f.dry_at))) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
+	for t in said.keys().slice(0, 6):
+		print("  %s" % t)
+	check(not said.is_empty(), "a spring for a second town was found")
+	await _panel("n37c-spot")
+	f.set_tool("select")
