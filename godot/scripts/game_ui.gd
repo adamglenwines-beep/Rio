@@ -341,8 +341,7 @@ func _music_row(mb: Control) -> void:
 	vol.max_value = 1.0
 	vol.step = 0.05
 	vol.value = music.volume
-	vol.custom_minimum_size.x = 150
-	vol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vol.custom_minimum_size.x = 260
 	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	vol.focus_mode = Control.FOCUS_NONE
 	vol.tooltip_text = "Music volume"
@@ -359,6 +358,7 @@ func _music_row(mb: Control) -> void:
 	_button(row, "©", "Credits: whose music, pictures and code.", func():
 		panel.visible = not panel.visible
 		if panel.visible:
+			panel.move_to_front()                              # over the goal card
 			panel.offset_right = menu.offset_right - menu.size.x - 8).name = "CreditsButton"
 	menu.visibility_changed.connect(func() -> void:
 		if not menu.visible:
@@ -373,7 +373,7 @@ func _credits_panel() -> PanelContainer:
 	panel.anchor_right = 1.0
 	panel.offset_top = under_clock() + 6
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	panel.add_theme_stylebox_override("panel", panel_style())
+	panel.add_theme_stylebox_override("panel", panel_style(true))
 	panel.visible = false
 	add_child(panel)
 	var scroll := ScrollContainer.new()
