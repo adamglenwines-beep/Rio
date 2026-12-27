@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.474).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.475).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -14,6 +14,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.472, the night sky (N41):** look out over the sea after 20:00, with the camera low.
 - **v1.473, the olive press is a house (O2):** placed buildings, the press, then click a house. Best on one with free ground beside it, so that the mill fits.
 - **v1.474, the production graph (O5):** open it on fish. The line under it says what spoiled last night. Before, it always said 0.
+- **v1.475, stone bases (N25):** your small mule stable no longer hangs in the air. Its plain grey base becomes a real terrace with N26.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -41,6 +42,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O2, a press costs 40 coin as before; 20 come back** if you give the house another function.
 - **O2, soft violet walls, like ripe olives.** Colour: `olive_press` in `godot/data/trades.json`. Big presses already standing in a saved town are gone.
 - **O5, "Supply" on the graph now counts only what families really fetched,** so the blue line can be lower than before. The game itself did not change, only what is shown.
+- **N25, the base also shows in the boxes view,** where the building itself is hidden.
 
 ## 3. Not finished
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
