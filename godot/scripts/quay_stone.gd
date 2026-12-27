@@ -260,6 +260,8 @@ static func _steps(sw: StoneWall, w: Dictionary, tint: Color, key: int, capped :
 	for k in n:
 		var a: Vector2 = (w.top as Vector2) + d * tread * k
 		sw.step(a, side, a + d * tread, side, hw, float(w.y) + (k + 0.5) * rise, rise, tint, LaneStone.cfg.stairs, key + k)
+	if capped:                                                 # one more row behind the first, just under the lane's cobbles: a lane that bends left a slit there
+		sw.step((w.top as Vector2) - d * 0.4, side, w.top, side, hw, float(w.y) - 0.03, rise, tint, LaneStone.cfg.stairs, key + n)
 	var PS: Dictionary = StoneWall.cfg.steps
 	var deep := float(PS.cheek_cap_depth)
 	for sd: float in [1.0, -1.0]:

@@ -561,6 +561,9 @@ func _do(s: Dictionary) -> String:
 	return "the plan has a step the script does not know: %s" % str(s.do)
 
 
+var _salt_idle := {}                        # a town -> for how many days its salting house has had too little fish
+
+
 ## What a player does without thinking: when several families go short of something a trade
 ## makes, one more plain home is given that trade (data: reflex). One house a day per town.
 func _reflex() -> void:
@@ -616,6 +619,26 @@ func _reflex() -> void:
 						break
 				field.close_picker()
 				field.refresh(false)
+	for tid in Towns.ids():                                    # KA3: the salting house stands idle for want of fish day after day: one more fishing family (a boat fewer about day 62 and it never salted a fish)
+		var sh: Dictionary = Towns.book(tid).get("works_last", {}).get("salting_house", {})
+		_salt_idle[tid] = int(_salt_idle.get(tid, 0)) + 1 if int(sh.get("idle", 0)) > 0 and str(sh.get("why", "")).begins_with("too little fish") else 0
+		if int(_salt_idle[tid]) < int(R.salt_days):
+			continue
+		if field.boat_free_why(tid, "gozzo") != "":
+			_want_boat(tid, "gozzo")
+			continue
+		var homes := _plain(tid, Towns.book(tid).at)
+		if homes.size() <= int(R.keep_plain):
+			continue
+		homes.reverse()
+		for h in homes:
+			field.picked = h.m
+			if field.choose_function("fishing") == "":
+				_say("the salting house of %s has too little fish: the house at %s becomes a fishing family" % [str(Towns.book(tid).name), h.m])
+				_salt_idle[tid] = 0
+				break
+		field.close_picker()
+		field.refresh(false)
 	for tid in Towns.ids():
 		var needs: Dictionary = field.town_sum.get(tid, {}).get("needs", {})
 		for need in R.needs:
