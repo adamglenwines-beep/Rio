@@ -6,6 +6,7 @@ class_name Levelling
 
 static var cfg := {}
 static var pads: Array = []            # [{"at": Vector2, "r": float, "y": float}]
+static var stands: Array = []          # N26: the terraces placed buildings stand on (Stands.pad), apart from the others: a new one is no reason to lay lanes and piazzas anew
 
 
 static func ready() -> void:
@@ -85,21 +86,21 @@ static var turn := 0                    # goes up each time (N20: cart roads loo
 static func pads_new() -> void:
 	_near = {}
 	turn += 1
-	for p in pads:
+	for p in pads + stands:
 		var r := float(p.r) + 0.5
 		for ix in range(floori((p.at.x - r) / 32.0), floori((p.at.x + r) / 32.0) + 1):
 			for iz in range(floori((p.at.y - r) / 32.0), floori((p.at.y + r) / 32.0) + 1):
 				_near[Vector2i(ix, iz)] = true
-	_near_for = pads.size()
+	_near_for = pads.size() + stands.size()
 
 
 ## V10 (26 Dec 2026): may the ground be levelled near this spot?
 static func near(p: Vector2) -> bool:
-	return not pads.is_empty() and (_near_for != pads.size() or _near.has(Vector2i(floori(p.x / 32.0), floori(p.y / 32.0))))
+	return pads.size() + stands.size() > 0 and (_near_for != pads.size() + stands.size() or _near.has(Vector2i(floori(p.x / 32.0), floori(p.y / 32.0))))
 
 
 static func apply(x: float, z: float, ground: float) -> float:
-	if _near_for == pads.size() and not _near.has(Vector2i(floori(x / 32.0), floori(z / 32.0))):
+	if _near_for == pads.size() + stands.size() and not _near.has(Vector2i(floori(x / 32.0), floori(z / 32.0))):
 		return ground
 	for p in pads:
 		var at: Vector2 = p.at
@@ -111,7 +112,15 @@ static func apply(x: float, z: float, ground: float) -> float:
 			continue
 		if dx * dx + dz * dz <= float(p.r) * float(p.r):
 			return float(p.y)
+	for p in stands:                                            # N26
+		if (p.at as Vector2).distance_squared_to(Vector2(x, z)) <= float(p.r) * float(p.r) and Geometry2D.is_point_in_polygon(Vector2(x, z), p.poly):
+			return float(p.y)
 	return ground
+
+
+## N26: is this spot on levelled ground (a piazza, a quay, a building's terrace)?
+static func on_pad(p: Vector2) -> bool:
+	return absf(apply(p.x, p.y, 100000.0) - 100000.0) > 0.001
 
 
 ## Does a drop of this many metres at the platform's edge get a flight of steps?
