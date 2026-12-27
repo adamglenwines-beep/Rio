@@ -919,6 +919,30 @@ func _bend(li: int, i: int, J: Array) -> Dictionary:
 	return {"bend": true, "a": c + side if a else c, "b": c if a else c + side, "pa": x if a else c, "pb": c if a else x, "y": y, "y1": y, "way": -out}
 
 
+## O1: two lanes that meet end to end nearly in line have no corner piece (above), but their ends stand a few degrees apart: a crack in the paving, a hand wide at the edge.
+## The three corners that close it (the first of the two lanes draws it), or nothing.
+func crack(li: int, at_end: bool) -> PackedVector2Array:
+	var J := lane_under(li, at_end)
+	if J.is_empty() or int(J[0]) < li or not _end_to_end(li, J):
+		return PackedVector2Array()
+	var L: Dictionary = lines[li]
+	var M: Dictionary = lines[J[0]]
+	var i: int = L.pts.size() - 1 if at_end else 0
+	var c: Vector2 = L.pts[i]
+	var j: int = 0 if (M.pts[0] as Vector2).distance_to(c) < (M.pts[-1] as Vector2).distance_to(c) else M.pts.size() - 1
+	var out: Vector2 = (c - (L.pts[1 if i == 0 else i - 1] as Vector2)).normalized()
+	var out2: Vector2 = ((M.pts[j] as Vector2) - (M.pts[1 if j == 0 else j - 1] as Vector2)).normalized()
+	if out.dot(out2) > -0.9 or absf(_ys()[li][i] - _ys()[J[0]][j]) > 0.03:
+		return PackedVector2Array()
+	var hw := f.plots.half_w
+	for sg: float in [1.0, -1.0]:
+		var a: Vector2 = c + (L.nrm[i] as Vector2) * hw * sg
+		var b: Vector2 = (M.pts[j] as Vector2) + (M.nrm[j] as Vector2) * hw * (sg if (M.nrm[j] as Vector2).dot(L.nrm[i]) > 0.0 else -sg)
+		if (b - a).dot(out) > 0.01:
+			return PackedVector2Array([c - out * 0.05, a - out * 0.05, b - out2 * 0.05])
+	return PackedVector2Array()
+
+
 func _joined_end(li: int, at_end: bool) -> bool:
 	var pts: PackedVector2Array = lines[li].pts
 	var i := pts.size() - 1 if at_end else 0

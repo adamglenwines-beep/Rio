@@ -3636,6 +3636,11 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 			SandEdge.lane(mb, pieces, sides, ends, hw, _ground_drawn)
 			for at_end in 2:                                        # KA3: the three-cornered piece up to that edge
 				var T: Dictionary = tails[at_end]
+				if T.is_empty() and met != null and pieces[-1 if at_end == 1 else 0][0] == (pts.size() - 2 if at_end == 1 else 0):      # O1: (nearly in line with the next lane: the crack between the two)
+					var W: PackedVector2Array = met.crack(pi, at_end == 1)
+					var yc: float = ys[-1 if at_end == 1 else 0] + 0.049
+					if not W.is_empty():
+						mb.quad(pieces[-1 if at_end == 1 else 0][1], _v3(W[0], yc), _v3(W[1], yc), _v3(W[2], yc), _v3(W[2], yc), Vector3.UP)
 				if not T.is_empty():
 					var e: Array = pieces[-1] if at_end == 1 else pieces[0]
 					var on_: Vector2 = -(T.way as Vector2) * 0.35

@@ -261,3 +261,6 @@ func _over_steps() -> void:
 	ok(under.size() > 0, "both that end there know the steps under them (%d)" % under.size())
 	ok(under.all(func(c): return int(c[3].steps) == 2 and float(c[3].y) < 0.05), "and they are the third one's, going down")
 	ok(M.steps_under(2).is_empty(), "the one that passes has none under it")
+	town([[Vector2(-20, 0), Vector2(-8, 0), Vector2(0, 0)], [Vector2(20, 1), Vector2(8, 0.4), Vector2(0, 0)]], [])      # nearly in line: the crack between their two ends is closed, by one of them
+	M = f.meets()
+	ok(M.tail(0, true).is_empty() and M.crack(0, true).size() == 3 and M.crack(1, true).is_empty(), "two lanes nearly in line: one of them closes the crack")
