@@ -213,6 +213,9 @@ func walking(hour: float) -> Array:
 			if str(L.get("park", "")) != "shore":
 				continue
 			for i in (L.men as Array).size():
+				var H := hours(L, i)
+				if hour < float(H.leaves) or hour >= float(H.there) and hour < float(H.until):
+					continue                                         # (most of the day: at home, at the water or with his fish)
 				var s := now(T, L, i, hour)
 				if not str(s.does) in ["out", "back"]:
 					continue
