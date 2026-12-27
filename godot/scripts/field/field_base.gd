@@ -139,7 +139,6 @@ var _ghost := {}                            # issue 14: {"kind", "at", "turn", "
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
 var live_view: LiveView                     # L5
-var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
 static var _heights := {}

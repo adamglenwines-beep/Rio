@@ -1,5 +1,5 @@
-AT='/home/user/wt/rod'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-rod'
-LIMIT=2400
+AT='/home/user/wt/clothes'
+DATA=''
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/rod-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/rod-fresh.log')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/d1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clothes/far_build.sh' 'diag-row')
