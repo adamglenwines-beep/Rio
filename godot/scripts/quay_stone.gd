@@ -120,6 +120,9 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 			pass
 		elif k == 1 or k == 6:
 			sw.what = QuayLaying.WALL
+			if k == 6:                                            # (without caps: its top stones as low as they lie under those)
+				for q in top.size():
+					top[q] -= 0.12
 			sw.wall(line, bot, top, 1.0, tint, k == 1, float(L.cap_depth), Callable(), 0.4)
 			foot.along(line, 1.0)
 			for q in line.size() - 1:                          # a plain sheet behind the stones, down to the sea bed

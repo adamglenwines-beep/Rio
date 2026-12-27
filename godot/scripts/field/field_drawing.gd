@@ -3456,11 +3456,15 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 					var e: Array = pieces[-1] if at_end == 1 else pieces[0]
 					var on_: Vector2 = -(T.way as Vector2) * 0.35
 					mb.quad(e[1], _v3(T.a, T.y + 0.05), _v3(T.b, T.y + 0.05), _v3(T.pb, T.y1 + 0.05), _v3(T.pa, T.y1 + 0.05), Vector3.UP)
+					if T.has("bend"):
+						continue
 					mb.quad(e[1], _v3(T.pa, T.y1 + 0.05), _v3(T.pb, T.y1 + 0.05), _v3((T.pb as Vector2) + on_, T.y1 + 0.05), _v3((T.pa as Vector2) + on_, T.y1 + 0.05), Vector3.UP)
 			if met != null:                                         # KA3: and it ends where another floor begins
 				for k: String in mb.surf.keys():
 					if k.begins_with("lane_") or k == "cobble_warm":
 						MeetStone.cut_floor(mb, k, int(had.get(k, 0)), met, pi)
+				for q in 2:
+					MeetStone.seam(mb, met, pi, codes[q], 1.0 if q == 0 else -1.0, func(i: int) -> String: return "cobble_warm" if lk[i] % 10 == 0 else "lane_%d" % lk[i])
 		if stone and pts.size() > 1:
 			for q in 2:
 				_lane_runs(edges[q], others)
@@ -3630,7 +3634,7 @@ func _meet_edges(E: Dictionary, S0: Array, met: Meets, li: int, side: int, tails
 			if not met.hidden(li, p - n * 0.05, lerpf(ys[i], ys[i + 1], m)):
 				if e[2] == Meets.EARTH:
 					kd = E.kind[i]
-				elif e[2] == Meets.MINE:
+				elif e[2] == Meets.MINE and not met.surf[e[3]].has("top"):          # (beside a flight of steps: that has sides of its own)
 					var under := met.at(p, met.number(li))             # (over another lane, where the two cross: nothing)
 					kd = E.alt[i] if under.is_empty() or met.surf[under[0]].k != "lane" else 0
 			pts.append((E.pts[i] as Vector2).lerp(E.pts[i + 1], e[1]))

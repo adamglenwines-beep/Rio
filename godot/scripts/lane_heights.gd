@@ -254,6 +254,21 @@ static func _side_lane(f: PlotField, all: Array, tilt: Dictionary, on: PackedInt
 		i += go
 	var s := 0.0
 	var long := maxf(float(C.side_lane) - _run_to(pts, mini(last, n - 1 if at_end else 0), maxi(last, n - 1 if at_end else 0)), float(C.tilt_out))
+	var near := i                                              # KA3 piece 2: one that is on a paving after a few steps comes down (or up) to it evenly over what way there is, and not all at once at its edge
+	while near >= 0 and near < n and on[near] < 0 and absi(near - last) < 9:
+		near += go
+	if near >= 0 and near < n and on[near] >= 0 and near != last and absf(want - ys[near]) <= float(C.level) + 0.05 and absf(want - ys[near]) > 0.02 and _run_to(pts, mini(last, near), maxi(last, near)) < absf(want - ys[near]) / float(C.grade):
+		var foot := near - go if near - go != last else near
+		var whole := _run_to(pts, mini(last, foot), maxi(last, foot))
+		while i != foot + go:
+			s += pts[i].distance_to(pts[i - go])
+			ys[i] = lerpf(want, ys[near], clampf(s / whole, 0.0, 1.0))
+			T[i] = lean * maxf(0.0, 1.0 - s / whole)
+			i += go
+		all[li] = ys
+		if absf(lean) > 0.005:
+			tilt[li] = T
+		return
 	while i >= 0 and i < n:
 		s += pts[i].distance_to(pts[i - go])
 		var x := 1.0 - s / long

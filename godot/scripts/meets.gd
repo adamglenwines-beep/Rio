@@ -428,8 +428,10 @@ func _find_openings() -> void:
 	for li in f.plots.lines.size():
 		for at_end in [false, true]:
 			var J := lane_under(li, at_end)
-			if not J.is_empty():
+			if not J.is_empty() and not (li < int(J[0]) and _end_to_end(li, J)):
 				_side_lane(li, at_end, J[0], J[1])
+			elif J.is_empty() and not _joined_end(li, at_end):
+				_beside_end(li, at_end)
 	for n in _by:
 		var G: Array = _by[n]
 		G.sort_custom(func(x, y): return x.rank < y.rank)
@@ -643,7 +645,7 @@ func covers(li: int) -> Array:
 			out.append([surf[F.n].poly, surf[F.n].box, F.n, F])
 	for at_end: bool in [false, true]:
 		var J := lane_under(li, at_end)
-		if J.is_empty():
+		if J.is_empty() or li < int(J[0]) and _end_to_end(li, J):    # (two that end on each other: the older one keeps its floor)
 			continue
 		var M: Dictionary = f.plots.lines[J[0]]
 		var n: int = M.pts.size()
@@ -660,6 +662,13 @@ func covers(li: int) -> Array:
 			out.append([one, Quay.box_of(one), -1, {}])
 	_covers[li] = out
 	return out
+
+
+## Two lanes that end on each other: a bend, not a junction. J = what lies under one's end (lane_under).
+func _end_to_end(li: int, J: Array) -> bool:
+	return [false, true].any(func(e: bool) -> bool:
+		var K := lane_under(J[0], e)
+		return not K.is_empty() and int(K[0]) == li)
 
 
 ## Is a lane's floor at height y left out at p because of this cover?
@@ -687,6 +696,9 @@ func tail(li: int, at_end: bool) -> Dictionary:
 	_find()
 	var pts: PackedVector2Array = f.plots.lines[li].pts
 	var i := pts.size() - 1 if at_end else 0
+	var J := lane_under(li, at_end)
+	if not J.is_empty():
+		return _bend(li, i, J) if _end_to_end(li, J) else {}
 	if inside(li)[i] >= 0:
 		return {}
 	for g in _by.get(number(li), []):
@@ -702,7 +714,84 @@ func tail(li: int, at_end: bool) -> Dictionary:
 	return {}
 
 
+## Where two lanes meet end to end: the corner outside the bend: both go on to where their outer sides cross.
+func _bend(li: int, i: int, J: Array) -> Dictionary:
+	var L: Dictionary = f.plots.lines[li]
+	var M: Dictionary = f.plots.lines[J[0]]
+	var hw := f.plots.half_w
+	var c: Vector2 = L.pts[i]
+	var out: Vector2 = (c - (L.pts[1 if i == 0 else i - 1] as Vector2)).normalized()      # on past its end
+	var j: int = 0 if (M.pts[0] as Vector2).distance_to(c) < (M.pts[-1] as Vector2).distance_to(c) else M.pts.size() - 1
+	var out2: Vector2 = ((M.pts[j] as Vector2) - (M.pts[1 if j == 0 else j - 1] as Vector2)).normalized()
+	if absf(out.cross(out2)) < 0.12:
+		return {}
+	var side: Vector2 = (L.nrm[i] as Vector2) * hw * (1.0 if (L.nrm[i] as Vector2).dot(out2) > 0.0 else -1.0)      # (the other one goes away against out2: the outside is on out2's side)
+	var side2: Vector2 = (M.nrm[j] as Vector2) * hw * (1.0 if (M.nrm[j] as Vector2).dot(out) > 0.0 else -1.0)
+	var x = Geometry2D.line_intersects_line(c + side, out, (M.pts[j] as Vector2) + side2, out2)
+	if x == null or (x as Vector2).distance_to(c) > hw * 1.8:
+		x = c + (side + side2).normalized() * hw
+	var a := side.dot(L.nrm[i]) > 0.0
+	var y: float = f.lane_ys[li][i]
+	return {"bend": true, "a": c + side if a else c, "b": c if a else c + side, "pa": x if a else c, "pb": c if a else x, "y": y, "y1": y, "way": -out}
+
+
+func _joined_end(li: int, at_end: bool) -> bool:
+	var pts: PackedVector2Array = f.plots.lines[li].pts
+	var i := pts.size() - 1 if at_end else 0
+	return f.plots.lines[li].closed or inside(li)[i] >= 0 or _comings.any(func(c): return int(c.li) == li and int(c.i) == i and int(c.go) == (-1 if at_end else 1))
+
+
+## A lane that ends beside a piazza or quay without heading for it (photo 15): from its open corner slantwise to the edge there is ground nobody uses. It is joined
+## to the edge there if both lie at one height and no house or plot is in the way.
+func _beside_end(li: int, at_end: bool) -> void:
+	var L: Dictionary = f.plots.lines[li]
+	var pts: PackedVector2Array = L.pts
+	if pts.size() < 3:
+		return
+	var i := pts.size() - 1 if at_end else 0
+	var hw := f.plots.half_w
+	var out := (pts[i] - pts[i - 1 if at_end else 1]).normalized()
+	var y: float = f.lane_ys[li][i] if li < f.lane_ys.size() else INF
+	for m in surf.size():
+		var S: Dictionary = surf[m]
+		if not S.has("firm") or not (S.box as Rect2).grow(hw + 0.3).has_point(pts[i]) or absf(y - lane_y(m)) > float(cfg.beside_level) or _off(S.ring, pts[i]) > hw + 0.3:
+			continue
+		var near := _near(S.ring, pts[i])
+		var sd := 1.0 if (near - pts[i]).dot(L.nrm[i]) > 0.0 else -1.0
+		var shut: Vector2 = pts[i] + (L.nrm[i] as Vector2) * hw * sd       # the corner on the edge's side, and the open one
+		var open: Vector2 = pts[i] - (L.nrm[i] as Vector2) * hw * sd
+		var p := _near(S.ring, shut)
+		if not Geometry2D.is_point_in_polygon(shut, S.poly) and p.distance_to(shut) > 0.6:
+			continue
+		var q := Vector2.INF
+		for by: float in [15.0, 30.0, 45.0, 60.0, 75.0]:             # as far on as the edge can be reached
+			var to := out.rotated(deg_to_rad(by) * (1.0 if out.rotated(0.1).dot(L.nrm[i]) * sd > out.dot(L.nrm[i]) * sd else -1.0))
+			for k in (S.ring as PackedVector2Array).size():
+				var x = Geometry2D.segment_intersects_segment(open, open + to * float(cfg.beside), S.ring[k], S.ring[(k + 1) % (S.ring as PackedVector2Array).size()])
+				if x != null and (q == Vector2.INF or (x as Vector2).distance_to(open) < q.distance_to(open)):
+					q = x
+			if q != Vector2.INF:
+				break
+		if q == Vector2.INF:
+			continue
+		var piece := PackedVector2Array([open, shut, p, q])
+		if f.plots.houses.any(func(h): return (h.m as Vector2).distance_squared_to(open) < 900.0 and not Geometry2D.intersect_polygons(PackedVector2Array([open, pts[i], q]), PackedVector2Array(h.poly)).is_empty()):
+			continue
+		var g := _open(m, number(li), (p + q) * 0.5, _out_at(S.ring, (p + q) * 0.5), q, p, S.y, y, "level", RANK[S.k])
+		g["li"] = li
+		g["i"] = i
+		g["go"] = -1 if at_end else 1
+		return
+
+
 ## ---- the edges
+
+## Which way is straight off the edge of a surface near p. o = [the surface, its piece] as at() gives it.
+func _way_off(o: Array, p: Vector2) -> Vector2:
+	if surf[o[0]].k == "lane":
+		return f.plots.lines[surf[o[0]].li].nrm[o[1]]
+	return _out_at(surf[o[0]].ring, _near(surf[o[0]].ring, p))
+
 
 ## What the edge of surface n does at p, a spot of it (out = the way out there; y = its height there, NAN: ask): [code, the other surface or -1].
 func code_at(n: int, p: Vector2, out: Vector2, y := NAN) -> Array:
@@ -717,6 +806,14 @@ func code_at(n: int, p: Vector2, out: Vector2, y := NAN) -> Array:
 			var fs: Array = f.pad_fronts(s.s)
 			if not fs.is_empty() and PadFronts.which(fs, (p - (s.id as Vector2)).angle()) >= 0:
 				return [HOUSE, -1]
+		if s.k == "lane" or s.has("firm"):                      # a sliver of earth between a lane and the edge of a piazza or quay at one height: no wall on either side of it, the lane's paving reaches across
+			for far: float in [0.35, 0.6, float(cfg.sliver)]:
+				var o := at(p + out * far, n)
+				if o.is_empty():
+					continue
+				if surf[o[0]].has("firm") != s.has("firm") and (surf[o[0]].k == "lane" or s.k == "lane") and absf(y_of(o[0], p + out * far, o[1]) - (y_of(n, p) if is_nan(y) else y)) <= float(cfg.flush) and absf(_way_off(o, p + out * far).dot(out)) > 0.94:
+					return [OPEN, o[0]]
+				break
 		return [EARTH, -1]
 	var dh := y_of(h[0], p + out * float(cfg.look), h[1]) - (y_of(n, p) if is_nan(y) else y)
 	if absf(dh) <= float(cfg.flush):
@@ -853,7 +950,7 @@ func _scraps(R: Array, closed: bool) -> void:
 			to += 1
 		var a := i - 1 if i > 0 else (n - 1 if closed else -1)
 		var b := to if to < n else (0 if closed else -1)
-		if long < float(cfg.scrap) and a >= 0 and b >= 0 and codes[a] == codes[b] and codes[a] != codes[i]:
+		if long < float(cfg.scrap if codes[i] != EARTH else cfg.shut) and a >= 0 and b >= 0 and codes[a] == codes[b] and codes[a] != codes[i]:
 			for k in range(i, to):
 				codes[k] = codes[a]
 				R[2][k] = R[2][a]

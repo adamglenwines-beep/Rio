@@ -50,25 +50,30 @@ static func landing(root: Node3D, R: Meets, n: int, ground: Callable, tint: Colo
 	var q := PackedVector2Array([first + side * half, first - side * half, first - side * half - out * float(P.land), first + side * half - out * float(P.land)])
 	if float(P.land) > deep + 0.15:                            # what is not paved yet between the two
 		var left := [q]
-		var y2 := y
+		var y2 := NAN
 		for m in R.surf.size():
 			var S: Dictionary = R.surf[m]
 			if S.has("firm") and (S.box as Rect2).grow(0.5).intersects(P.box):
 				left = cut_all(left, S.poly)
-				y2 = R.lane_y(m) + 0.05
+				if is_nan(y2):
+					y2 = R.lane_y(m) + 0.05
 			elif S.k == "lane":
 				var L: Dictionary = R.f.plots.lines[S.li]
 				for i in L.pts.size() - 1:
 					if (L.pts[i] as Vector2).distance_to(first) < 6.0:
 						var hw: float = R.f.plots.half_w
 						left = cut_all(left, PackedVector2Array([L.pts[i] + L.nrm[i] * hw, L.pts[i] - L.nrm[i] * hw, L.pts[i + 1] - L.nrm[i + 1] * hw, L.pts[i + 1] + L.nrm[i + 1] * hw]))
+		if is_nan(y2):
+			var h := R.at(first - out * (float(P.land) - 0.05), n)
+			y2 = R.y_of(h[0], first - out * float(P.land), h[1]) + 0.05 if not h.is_empty() else y
+		var y_at := func(p: Vector2) -> float: return lerpf(y, y2, clampf((first - p).dot(out) / float(P.land), 0.0, 1.0))
 		for p: PackedVector2Array in left:
 			var t := Geometry2D.triangulate_polygon(p)
 			for i in range(0, t.size(), 3):
 				var A := p[t[i]]
 				var B := p[t[i + 1]]
 				var C := p[t[i + 2]]
-				mb.tri("floor", Vector3(A.x, y, A.y), Vector3(B.x, y, B.y), Vector3(C.x, y, C.y), Vector3.UP)
+				mb.tri("floor", Vector3(A.x, y_at.call(A), A.y), Vector3(B.x, y_at.call(B), B.y), Vector3(C.x, y_at.call(C), C.y), Vector3.UP)
 		for sd: float in [1.0, -1.0]:                            # its open sides
 			var line := PackedVector2Array()
 			var bot := PackedFloat32Array()
@@ -80,7 +85,7 @@ static func landing(root: Node3D, R: Meets, n: int, ground: Callable, tint: Colo
 					break
 				line.append(p)
 				bot.append(minf(float(ground.call(p + side * sd * 0.3)), y) - 0.35)
-				top.append(y)
+				top.append(y_at.call(p))
 				u += 0.2
 			if line.size() > 2:
 				var face := 1.0 if Vector2((-out).y, -(-out).x).dot(side * sd) > 0.0 else -1.0
@@ -94,6 +99,61 @@ static func landing(root: Node3D, R: Meets, n: int, ground: Callable, tint: Colo
 	row.name = "PierRow"
 	root.add_child(row)
 	sw.commit(row)
+
+
+## Along a side of lane li that is open to a piazza or quay: where the two floors differ by a few fingers the lane's paving runs out on to the other one in a flat slope,
+## and where a sliver is left between them it reaches across. S = what the side does along each piece (field_drawing._edge_codes), mat(i) = the paving of piece i.
+static func seam(mb: MeshBuilder, R: Meets, li: int, S: Array, sd: float, mat: Callable) -> void:
+	var L: Dictionary = R.f.plots.lines[li]
+	var me := R.number(li)
+	var hw: float = R.f.plots.half_w
+	var flat := float(Meets.cfg.seam_flat)
+	for i in S.size():
+		for e: Array in S[i]:
+			if e[2] != Meets.OPEN or e[3] < 0 or not R.surf[e[3]].has("firm"):
+				continue
+			var P: PackedVector2Array = R.surf[e[3]].poly
+			var on := R.lane_y(e[3])
+			var p := []
+			var n := []
+			var y := []
+			var w := []
+			var need := false
+			for u: float in [e[0], e[1]]:
+				var c: Vector2 = (L.pts[i] as Vector2).lerp(L.pts[i + 1], u)
+				var way: Vector2 = (L.nrm[i] as Vector2).lerp(L.nrm[i + 1], u) * sd
+				var q := c + way * hw
+				var h := R.y_of(me, q, i)
+				var hole := 0.0
+				for far: float in [0.03, 0.12, 0.24, 0.4, 0.6, 0.8, 1.0]:
+					if not Geometry2D.is_point_in_polygon(q + way * far, P):
+						hole = far
+				if hole >= 1.0:                                    # (it is not there: the ring's own corner)
+					hole = 0.0
+				if absf(h - on) > flat or hole > 0.0:
+					need = true
+				p.append(q)
+				n.append(way)
+				y.append(h)
+				w.append(clampf(absf(h - on) * float(Meets.cfg.seam_slope), hole + 0.22, 1.1))
+			if not need or R.hidden(li, (p[0] + p[1]) * 0.5 - (n[0] as Vector2) * 0.05, (y[0] + y[1]) * 0.5):
+				continue
+			var a := []
+			for k in 2:
+				var low: Vector2 = p[k] + n[k] * w[k]
+				var hi: Vector2 = p[k] - n[k] * 0.02
+				if y[k] < on - flat:                                # (the other one is higher: up to its edge)
+					hi = p[k] - n[k] * w[k]
+					low = p[k] + n[k] * 0.02
+					a.append([_v(hi, y[k] + 0.052), _v(low, on + 0.05)])
+				else:
+					a.append([_v(hi, y[k] + 0.05), _v(low, on + 0.045)])
+			var up := (a[1][0] - a[0][0] as Vector3).cross(a[0][1] - a[0][0]).normalized()
+			mb.quad(mat.call(i), a[0][0], a[1][0], a[1][1], a[0][1], up if up.y > 0.0 else -up)
+
+
+static func _v(p: Vector2, y: float) -> Vector3:
+	return Vector3(p.x, y, p.y)
 
 
 static func cut_all(list: Array, by: PackedVector2Array) -> Array:

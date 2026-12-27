@@ -86,6 +86,8 @@ func _gather() -> void:
 			whose = "ramp"
 		elif str(n.name).begins_with("Yards"):
 			whose = "yard"
+		if str(n.name) == "PierRow":                               # KA3: the one straight row of caps at a pier's first plank is wanted there
+			whose = "threshold"
 		if str(n.name).begins_with("dock_abutment"):
 			slabs.append(Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z))
 		if n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh in blocks and n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
@@ -428,6 +430,8 @@ func _walk(P: Dictionary, lines: Array, near: float, looks: Array) -> void:
 		var low := {}
 		var high := {}
 		for id in across:
+			if across[id][1] == "threshold" and across[id][0] < 0.1:
+				continue
 			if across[id][0] > HIGH:
 				high[across[id][1]] = high.get(across[id][1], 0) + 1
 			else:
@@ -930,7 +934,7 @@ func _two_flights() -> void:
 					other = q
 			var both := 0.0
 			for q: PackedVector2Array in Geometry2D.intersect_polygons(A.poly, B.poly):
-				both += absf(_area(q))
+				both += _drawn_twice(A, B, q)
 			if near > 1.5 and both < 0.05:
 				continue
 			var wa: Vector2 = _down(A, at)[0]
@@ -941,6 +945,33 @@ func _two_flights() -> void:
 				_fault(P, "runs into", both, "%.1f m2 of both" % both)
 			else:
 				_fault(P, "two flights", 1.5 - near, "%.1f m apart" % near)
+
+
+## Of a place where two flights lie over each other: the part where both are drawn (KA3: a lane's own steps end at the outline of a flight that takes their place).
+func _drawn_twice(A: Dictionary, B: Dictionary, q: PackedVector2Array) -> float:
+	var all := absf(_area(q))
+	if not f.has_method("meets"):
+		return all
+	var box := Rect2(q[0], Vector2.ZERO)
+	for p in q:
+		box = box.expand(p)
+	var seen := 0
+	var gone := 0
+	var x := box.position.x + 0.05
+	while x < box.end.x:
+		var z := box.position.y + 0.05
+		while z < box.end.y:
+			var p := Vector2(x, z)
+			z += 0.1
+			if not Geometry2D.is_point_in_polygon(p, q):
+				continue
+			seen += 1
+			for F in [A, B]:
+				if F.of == "lane" and f.meets().hidden(int(F.id), p, float(_down(F, p)[1]) - 0.05):
+					gone += 1
+					break
+		x += 0.1
+	return all * (1.0 - float(gone) / maxi(1, seen))
 
 
 func _flight_name(F: Dictionary) -> String:
