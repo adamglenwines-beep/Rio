@@ -1,5 +1,5 @@
-AT='/home/user/wt/live'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
-LIMIT=1500
+AT='/home/user/wt/stairs'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/live4/turns4.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live4/turns.sh' '1' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/stairs/r.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/own_stairs.gd' '--qasave=late' '--ramps')
