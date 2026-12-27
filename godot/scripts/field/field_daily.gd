@@ -1787,7 +1787,7 @@ func live_plan(tid: int) -> Dictionary:
 		moorings().refresh()
 	feet().look()
 	walk_facts()
-	var ground := hash([Levelling.pads, Terraces.turn, feet()._seen, hill])
+	var ground := hash([Levelling.pads, Levelling.stands, Terraces.turn, feet()._seen, hill])
 	if ground != _efforts_for:
 		_efforts_for = ground
 		_efforts = {}
