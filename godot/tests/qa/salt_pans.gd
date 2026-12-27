@@ -125,6 +125,7 @@ func _do_look() -> void:
 			await _cam(V[v][0], V[v][1], V[v][2], V[v][3])
 			await _pic("%s_%s_w%s" % [str(S.name).to_lower(), v, w])
 			print("Salt: picture %s, week %s: %d draw calls, %d corners" % [v, w, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	print("Salt: triangles of each work, in 4 pieces: %s" % _count())
 	_bare(false)
 
 
@@ -270,3 +271,15 @@ func _do_time() -> void:
 				break
 		waits.append([(Time.get_ticks_usec() - t) / 1000, int(T.last.get("looks", 0))])
 	print("Salt time: until the outline is there [ms, pictures]: %s" % str(waits))
+
+
+## What one work is made of, for the graphics card.
+func _count() -> String:
+	var out := []
+	for M in SaltLook._made.values():
+		var n := 0
+		for mesh: ArrayMesh in M:
+			for i in mesh.get_surface_count():
+				n += mesh.surface_get_array_len(i) / 3
+		out.append(n)
+	return str(out)

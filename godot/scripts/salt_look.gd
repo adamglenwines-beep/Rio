@@ -149,22 +149,27 @@ static func _build(s: Dictionary) -> Array:
 	var my := Vector2.ZERO
 	for p in ring:
 		my += (p - o) / ring.size()
-	var put := [[(ring[4] - o).lerp(my, 0.35), float(s.yard.y)], [(ring[8] - o).lerp(my, 0.4), float(s.yard.y)]]
+	var put := [[(ring[0] - o).lerp(my, 0.24), float(s.yard.y)], [(ring[3] - o).lerp(my, 0.24), float(s.yard.y)]]
 	while put.size() < int(C.heaps) and not spots.is_empty():
 		var k := rng.randi() % spots.size()
 		put.append(spots[k])
 		spots.remove_at(k)
 	for i in put.size():
 		_heap(heaps, put[i][0], put[i][1], lerpf(float(C.heap[0]), float(C.heap[1]), rng.randf()) * (1.35 if i < 2 else 1.0), rng)
-	# rakes: across the walls and by the hut
+	# rakes: they lie on the walls beside the raked pools, and two lean on the hut
 	var raked: Array = s.pools.filter(func(p) -> bool: return small.has(p.at))
 	for i in int(C.rakes):
 		if raked.is_empty():
 			break
 		var one: Dictionary = raked[(i * 3 + 1) % raked.size()]
-		var a: Vector2 = one.ring[(i * 3) % 12] - o
-		var b: Vector2 = one.ring[(i * 3 + 7) % 12] - o
-		_rake(wood, _v(a, float(one.y) + high + 0.07), _v(a.lerp(b, 2.1 / maxf(2.2, a.distance_to(b))), float(one.y) + 0.06))
+		var q: Array = one.ring
+		var k: int = [0, 3, 6, 9][i % 4]
+		var c := Vector2.ZERO
+		for p in q:
+			c += (p as Vector2 - o) / q.size()
+		var a: Vector2 = ((q[k] as Vector2) - o).lerp(c, 0.05)
+		var b: Vector2 = ((q[(k + 2) % 12] as Vector2) - o).lerp(c, 0.16)
+		_rake(wood, _v(a, float(one.y) + high + 0.1), _v(a + (b - a).limit_length(2.0), float(one.y) + high + 0.05))
 	return [walls.commit({"m": null}), pools.commit({"m": null}), heaps.commit({"m": null}), wood.commit({"m": null})]
 
 
@@ -278,7 +283,11 @@ static func _hut(walls: MeshBuilder, wood: MeshBuilder, s: Dictionary, mid: Vect
 	walls.box("m", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), B, w)
 	for sx in [-1.0, 1.0]:
 		walls.tri("m", o + B * Vector3(sx * hw, wh, -hd), o + B * Vector3(sx * hw, wh, hd), o + B * Vector3(sx * hw, wh + rise, 0), B * Vector3(sx, 0, 0), w)
-	wood.box("m", o + B * Vector3(0.35, 0.9, hd + 0.02), Vector3(0.95, 1.8, 0.07), B, Color(0.33, 0.45, 0.47))
+	for k in 4:                                                # the door: four boards and two across, of weathered blue green
+		wood.box("m", o + B * Vector3(0.02 + 0.22 * k, 0.86, hd + 0.02), Vector3(0.205, 1.72, 0.06), B, Color(0.30, 0.40, 0.40) * (0.85 + 0.3 * rng.randf()))
+	for g: float in [0.45, 1.3]:
+		wood.box("m", o + B * Vector3(0.35, g, hd + 0.06), Vector3(0.86, 0.12, 0.05), B, Color(0.24, 0.32, 0.32))
+	wood.box("m", o + B * Vector3(0.35, 1.8, hd + 0.02), Vector3(1.2, 0.16, 0.1), B, Color(0.45, 0.37, 0.28))
 	var tiles := RoofTiles.pale_of(Color(0.78, 0.42, 0.27))
 	var ov := 0.2
 	var n := 15
@@ -296,8 +305,8 @@ static func _hut(walls: MeshBuilder, wood: MeshBuilder, s: Dictionary, mid: Vect
 					var side := (up + B * Vector3(-0.8 if e == 0 else 0.8, 0, 0)).normalized()
 					wood.quad("m", P[e * 2], P[e * 2 + 2], P[e * 2 + 3], P[e * 2 + 1], side, c)
 	wood.box("m", o + Vector3(0, wh + rise + 0.1, 0), Vector3((hw + ov) * 2.0, 0.12, 0.2), B, tiles * 0.95)
-	_rake(wood, o + B * Vector3(-0.75, 1.9, hd + 0.08), o + B * Vector3(-0.95, 0.12, hd + 0.75))
-	_rake(wood, o + B * Vector3(-1.15, 1.8, hd + 0.08), o + B * Vector3(-1.45, 0.12, hd + 0.7))
+	_rake(wood, o + B * Vector3(-0.62, 0.05, hd + 0.5), o + B * Vector3(-0.7, 1.95, hd + 0.1))
+	_rake(wood, o + B * Vector3(-1.05, 0.05, hd + 0.45), o + B * Vector3(-1.2, 1.85, hd + 0.1))
 	for k in 2:
 		var p := o + B * Vector3(1.2 + 0.1 * k, 0.17, hd + 0.4 + k * 0.6)
 		wood.box("m", p, Vector3(0.44, 0.34, 0.44), Basis(Vector3.UP, 0.4 + k), Color(0.62, 0.49, 0.30))
