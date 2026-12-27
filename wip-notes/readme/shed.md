@@ -1,0 +1,4 @@
+- The cart shed (90 coin) worked but could not be seen from v1.473 to v1.483: it used the old olive press's model, and that went out when the press became a house. It has its own entry again (`CART_SHED` in `scripts/main.gd`).
+- Turned by hand away from a lane, the building now turns too, not only its footing.
+- New rule test: `tests/named_buildings_test.gd`: every building that `data/households.json` places by name has a model.
+- Picture: `docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg`.
