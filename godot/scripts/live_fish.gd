@@ -200,6 +200,12 @@ static func place_gone(i: int, instead := -1) -> void:
 		for k in T.places:
 			var kn: String = to_now.call(str(k))
 			if kn.ends_with(":gone"):
+				for g in StockLive.goods():                          # O11 step 4: what is the town's is not lost. What lay in a store house the stock still counts (StockLive.settle lays it down in another); from a stall it goes back
+					var own := _take(T.places[k], 1 << 30, g)
+					if not own.is_empty() and kn.begins_with("store:"):
+						T.count.shipped = int(T.count.shipped) + _sum(own)
+					elif not own.is_empty():
+						places[kn] = (places.get(kn, []) as Array) + own
 				T.count.spoiled = int(T.count.spoiled) + _sum(T.places[k])
 				_tell(T, "spoiled", T.places[k])
 				continue
@@ -587,6 +593,8 @@ static func _land(T: Dictionary, L: Dictionary, day: int) -> void:
 	else:
 		for f in own:
 			_larder_add(T, str(f), [[1, day] if lg == "fish" else [1, day, lg]])
+	if L.has("stock"):                                        # O11 step 4: a day's work in stone, timber and the like: as much as there is room for at his door
+		L.n = StockLive.made(T, L)
 	T.count.caught = int(T.count.caught) + int(L.n) + own.size()
 	_tell_landed(T, L)
 	_put(T, str(L.to) if bool(L.get("there", false)) else "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])   # (K3: there = it lies in the store house already)
@@ -656,7 +664,7 @@ static func _step(T: Dictionary, t: float) -> void:
 ## O11: what the neighbours fetch at his door (keep) stays; the town helps when nobody has come for a while.
 static func _boat_leg(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> void:
 	var L: Dictionary = e.L
-	var n: int = held(T, e.key) - e.keep
+	var n: int = mini(held(T, e.key) - e.keep, StockLive.room_at(T, e.to, e.good))   # (O11 step 4: the loose heap is small)
 	if n <= 0:
 		return
 	if is_inf(float(L.eff)) or e.to == "":
@@ -669,7 +677,7 @@ static func _boat_leg(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> voi
 		if c.is_empty():
 			return
 		_send(T, _take(T.places[e.key], mini(n, int(c.room))), e.key, e.to, float(L.eff), str(c.kind), str(c.id), t, {"at": L.at})
-		n = held(T, e.key) - e.keep
+		n = mini(held(T, e.key) - e.keep, StockLive.room_at(T, e.to, e.good))
 
 
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else the town's porters; a town's carts too where the lane has no steps. The stall in
@@ -715,11 +723,13 @@ static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Di
 		return {}
 	var cap := _cap_free(T, e.cap, "sent")                     # K3: no more than its market may sell in a day
 	n = mini(n, cap)
+	if e.fill >= 0:                                            # O11 step 4: plain cloth, luxuries, salted fish: the stall is filled up to so many, the rest stays in the stock
+		n = mini(n, StockLive.wanted(T, e.to, e.goods[0], e.fill))
 	if n <= 0 or not WhoCarries.any_free(T, e.groups, t):
 		return {}
 	var c := WhoCarries.pick(T, e.groups, n, D.coming(e.from, e.goods[0], t), t)
 	if not c.is_empty():
-		c["most"] = mini(int(c.room), cap)
+		c["most"] = mini(int(c.room), cap if e.fill < 0 else n)
 	return c
 
 
@@ -1045,6 +1055,7 @@ static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 		_put(T, str(ld.from), ld.items)                        # nowhere else in reach: back where it came from
 		return false
 	if not Salting.arrived(T, ld):                            # (O7: salted fish from a salting house is the town's stock from now on)
+		StockLive.arrived(T, ld)
 		_put(T, to, ld.items)
 	return false
 
@@ -1224,6 +1235,10 @@ static func there(T: Dictionary) -> Dictionary:
 static func close_day(T: Dictionary) -> Dictionary:
 	var goods: Dictionary = T.get("told", {})
 	var now := there(T)
+	if T.get("plan", {}).has("stock_at"):                    # O11 step 4: the goods of the stock have lines of their own (StockLive.follow)
+		for g in StockLive.goods():
+			now.erase(g)
+			goods.erase(g)
 	for g in now:
 		(goods.get_or_add(g, {}) as Dictionary)["kept_out"] = int(now[g])
 	for g in T.get("had", {}):

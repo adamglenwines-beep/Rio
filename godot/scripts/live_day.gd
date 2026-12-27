@@ -118,7 +118,7 @@ func build() -> void:
 	for li in P.get("links", []):
 		var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
 		var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
-		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": GoodsLive.class_of(goods[0]), "no": links.size()})
+		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "fill": int(li.get("fill", -1)), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": GoodsLive.class_of(goods[0]), "no": links.size()})
 		_from(links[-1].from, links[-1].groups)
 	for H in Salting.houses(T):
 		_from(str(H.key), leftovers(str(H.key)))

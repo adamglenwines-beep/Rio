@@ -14,6 +14,8 @@ extends RefCounted
 ## "spoiled": units thrown away}} for the records.
 
 static func keeps(good: String) -> int:
+	if StockLive.has(good):                                    # O11 step 4: stone, timber and all else in the stock
+		return -1
 	Trades.ready()
 	if not Trades.cfg.goods.has(good):                         # a records key named after the need (wood's is "fuel")
 		for g in Trades.cfg.goods:
@@ -99,6 +101,8 @@ static func live(book: Dictionary, there: Dictionary) -> void:
 			continue
 		var s := GoodsLive.sum_name(str(g))                       # (O11: firewood is "wood" here)
 		(book.carry as Dictionary).erase(s)
+		if StockLive.has(str(g)):                                 # O11 step 4: it is in the stock, or on its stall (Trades: town.on_stalls)
+			continue
 		if int(there.get(g, 0)) > 0:
 			book.carry[s] = [[int(there[g]), 1]]
 

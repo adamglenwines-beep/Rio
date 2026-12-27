@@ -195,7 +195,10 @@ static func night(T: Dictionary) -> void:
 			LiveFish._put(T, str(H.key), [[int(H._new), int(T.day), _good()]])
 			H.erase("_new")
 			if str(H.store) == "":                                   # (nobody can take it to a store house: the town has it from here)
-				_in_stock(T, LiveFish._take(T.places[H.key], 1 << 30, _good()))
+				var got := LiveFish._take(T.places[H.key], 1 << 30, _good())
+				_in_stock(T, got)
+				if StockLive.has(_good()):
+					LiveFish._put(T, StockLive.first(T), got)
 	var last := int(T.day) - int(RealCarry.cfg.fish.spoil_days)
 	for k in T.places:
 		var n := 0
@@ -247,13 +250,15 @@ static func arrived(T: Dictionary, ld: Dictionary) -> bool:
 	if not str(ld.from).begins_with(MARK) or not str(ld.to).begins_with("store:"):
 		return false
 	_in_stock(T, ld.items)
-	return true
+	return not StockLive.has(_good())                          # (O11 step 4: LiveFish lays it down there)
 
 
 static func _in_stock(T: Dictionary, items: Array) -> void:
 	var n := LiveFish._sum(items)
 	var done: Dictionary = T.get_or_add("salt_done", {"salt": 0, "fish": 0})
 	done.fish = int(done.fish) + n
+	if StockLive.has(_good()):                                 # O11 step 4: it lies in the store house as a crate, and the stock counts what lies there
+		return
 	T.count.shipped = int(T.count.shipped) + n
 	LiveFish._tell_n(T, "route_out", _good(), n)
 
@@ -352,7 +357,8 @@ static func take(T: Dictionary, tid: int, book: Dictionary) -> void:
 			Stock.take(book, "salt", mini(int(d.salt), Stock.lying(book, "salt")), "works_in")
 			Records.note(tid, "salt", str(W.used_reason), int(d.salt))
 		if int(d.fish) > 0:
-			Stock.put(book, _good(), int(d.fish), "works_out")
+			if not StockLive.has(_good()):                       # (O11 step 4: StockLive.follow)
+				Stock.put(book, _good(), int(d.fish), "works_out")
 			Records.note(tid, _good(), str(W.made_reason), int(d.fish))
 	var note: Dictionary = T.get("salt_note", {})
 	if not note.is_empty() and not bool(note.get("told", false)):

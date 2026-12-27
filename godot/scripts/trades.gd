@@ -196,12 +196,15 @@ static func day(w: Dictionary, tid := -1) -> void:
 	ready()
 	var st: Dictionary = Towns.book(tid).stock
 	var rid := int(Towns.book(tid).id)
+	var live: bool = w.has("live_stock")                     # O11 step 4: what the makers made is carried to the store houses by live carriers, and what a stall sells of the stock too (StockLive)
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
-		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
+		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) and not live else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
 		Stock.take(tid, g, mini(int(w.used[g]), Stock.lying(tid, g)), "workshops")
 	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
 		Towns.book(tid)["carry_queue"] = (w.carry.get("queue", {}) as Dictionary).duplicate()
 	for g in w.get("made", {}):
+		if live and StockLive.has(str(g)):
+			continue
 		Stock.put(tid, g, int(w.made[g]), "made")
 		Records.note(rid, g, "made", int(w.made[g]))
 		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
@@ -382,6 +385,15 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 	# stock (town.stock) for each family that works; with none left the family stands idle.
 	# `used` = {stored good: used today}; `idle` = {trade: families with nothing to work with}.
 	var stock_left: Dictionary = (town.get("stock", {}) as Dictionary).duplicate()
+	# O11 step 4: town.live_stock = {"outside": {good: crates at the makers' doors and on the road, not in the stock yet}, "on_stalls": {good: portions on the stalls, no longer in the stock}}: the stock's goods
+	# are carried by live carriers; this sum only says who works, how much he can make, and what lies ready to be sold.
+	var live_stock: bool = town.has("live_stock")
+	var all_held: Dictionary = town.get("stock", {})         # what the player's limits count
+	if live_stock:
+		out["live_stock"] = true
+		all_held = all_held.duplicate()
+		for g in town.live_stock.outside:
+			all_held[g] = int(all_held.get(g, 0)) + int(town.live_stock.outside[g])
 	# A1 (v1.183): town.caps = {good: the most this market may sell of it in a day} (market.gd). No entry =
 	# no limit; 0 = not sold. What is over the cap stays in the store house (or on the stall), counted
 	# as left, so a boat route can take it. A family that makes the good still feeds itself.
@@ -594,7 +606,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 					out.why.append({"good": str(T.makes), "stored": true, "reason": "winter", "n": fishers, "at": h.at, "id": h.id, "soft": true, "words": str(SaltPans.cfg.words.winter)})
 				fishers = with_work
 			var amount := fishers * each
-			var room := Limits.room(town.get("limits", {}), str(T.makes), int(town.get("stock", {}).get(T.makes, 0)), int(out.made.get(T.makes, 0)))
+			var room := Limits.room(town.get("limits", {}), str(T.makes), int(all_held.get(T.makes, 0)), int(out.made.get(T.makes, 0)))
 			if amount > room:                                   # P4: the town's limit on this good: no more is added to the stock
 				var stopped := mini(fishers, int(ceil(float(amount - room) / maxf(1.0, float(each)))))
 				out.why.append({"good": str(T.makes), "stored": true, "reason": "store_full", "n": stopped, "at": h.at, "id": h.id, "soft": true,   # the player's own choice: no alarm
@@ -603,7 +615,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if limited:                                         # C1: to the town's store, by hand, mule or porter; what is not carried waits here
 				var qk := "%s/%s" % [h.id, str(T.makes)]
 				var waits := int(queue_in.get(qk, 0))
-				var send := mini(amount + waits, maxi(room, 0))
+				var send := mini(amount + waits, maxi(room, 0)) if not live_stock else mini(amount, maxi(room, 0))
 				var se := INF
 				var ce := -1.0
 				var ends := [Carrying.key_house(h.id)]              # mules plan C1: a mule locked to this house or to that store carries it
@@ -614,17 +626,21 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 						ends = [Carrying.key_house(h.id), Carrying.key_service(services[stores[k].service].at)]
 				if carted and stores.is_empty():
 					ce = 0.0                                        # the heap is beside the maker
-				var moved := Carrying.move(tally, send, str(T.makes), se, own, ce, ends, Carrying.klass(str(T.makes), true))
-				var stays := mini(amount + waits - moved, Carrying.queue_most(maxi(fishers * each, waits if T.has("pans") else 0)))
+				var moved := send
+				if live_stock:                                      # O11 step 4: live carriers fetch it; their work comes off what is left for boats and building sites, as with every live good
+					Carrying.also(tally, send, str(T.makes), se, own, ce, ends, Carrying.klass(str(T.makes), true))
+				else:
+					moved = Carrying.move(tally, send, str(T.makes), se, own, ce, ends, Carrying.klass(str(T.makes), true))
+				var stays := waits if live_stock else mini(amount + waits - moved, Carrying.queue_most(maxi(fishers * each, waits if T.has("pans") else 0)))
 				if stays > 0:
 					queue_out[qk] = stays
-				if moved < send:
+				if moved < send or live_stock and waits > 0 and waits >= Carrying.queue_most(fishers * each):   # (live: his own heap is full)
 					out.why.append({"good": str(T.makes), "stored": true, "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
 						"words": "%d %s at a %s's house waiting for a carrier" % [stays, str(T.makes), job]})
 				amount = moved
 			out.made[T.makes] = int(out.made.get(T.makes, 0)) + amount
 			if fishers > 0:                                     # P3: who makes what, and where
-				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
+				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount, "could": fishers * each})
 		if not T.has("feeds"):
 			continue
 		if h.has("near") and no_ground(fn, h.near):             # K7: his terrace was pulled down or planted with something else
@@ -662,7 +678,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			rest_n = 0                                           # (no press, or nothing to work with: that is why they stand idle, not that there is enough)
 		var held: Array = town.get("rest", {}).get(str(T.good), [0, 0, 0, 0])
 		var rest_pots := 0
-		if rest_n > 0 and T.has("also") and Limits.room(town.get("limits", {}), str(T.also.good), int(town.get("stock", {}).get(T.also.good, 0)), int(out.made.get(T.also.good, 0))) > 0:
+		if rest_n > 0 and T.has("also") and Limits.room(town.get("limits", {}), str(T.also.good), int(all_held.get(T.also.good, 0)), int(out.made.get(T.also.good, 0))) > 0:
 			rest_pots = rest_n                                   # the potters: enough pottery, but the town still wants their roof tiles
 			rest_n = 0
 			out.why.append(_rests("tiles", str(T.good), rest_pots, fishers, held, h))
@@ -706,10 +722,10 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				continue
 			if T.has("also"):                                   # M3: a by-product into the town's stock (the potter's roof tiles)
 				var ag := str(T.also.good)
-				var an := mini(fishers * int(T.also.each), Limits.room(town.get("limits", {}), ag, int(town.get("stock", {}).get(ag, 0)), int(out.made.get(ag, 0))))
+				var an := mini(fishers * int(T.also.each), Limits.room(town.get("limits", {}), ag, int(all_held.get(ag, 0)), int(out.made.get(ag, 0))))
 				if an > 0:
 					out.made[ag] = int(out.made.get(ag, 0)) + an
-					out.makers.append({"good": ag, "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": an})
+					out.makers.append({"good": ag, "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": an, "could": fishers * int(T.also.each)})
 		var near_of: Dictionary = h.get("near", {})
 		if bool(town.get("live", {}).has(str(T.get("good", "")))) and near_of.has("landing"):   # L3: with live fish a beached boat loses no catch: the longer carry is the cost
 			near_of = near_of.duplicate()
@@ -964,6 +980,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			continue
 		var have := int(ceil(int(stock_left.get(good, 0)) * float(cfg.goods[good].get("stall_share", 1.0))))   # stall_share: the part of the stock put out each day (the rest waits for the trading ship). A reserve (P4) holds a good back from workshops and boats, not from the town's own stalls
 		have *= int(cfg.goods[good].get("serves", 1))          # S5: serves = families one unit of the stock supplies (plain cloth)
+		have += int(town.live_stock.on_stalls.get(good, 0)) if live_stock else 0   # O11 step 4: and what lies on the stalls already
 		var to := -1
 		for k in stalls.size():
 			if stalls[k].good == good and (to < 0 or (stalls[k].staffed and not stalls[to].staffed)):
@@ -1071,7 +1088,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		if int(st.get("from_stock", 0)) > 0:
 			var per := int(cfg.goods[st.good].get("serves", 1))   # S5: whole units leave the stock: a unit begun is used up
 			var units := int(ceil(float(int(st.from_stock) - back) / per))
-			out.used[st.good] = int(out.used.get(st.good, 0)) + units
+			if not live_stock:                                    # (O11 step 4: it leaves the stock when somebody carries it to the stall)
+				out.used[st.good] = int(out.used.get(st.good, 0)) + units
 			out.goods[st.good]["kept_back"] = int(out.goods[st.good].get("kept_back", 0)) + int(st.from_stock) / per - units
 		if not bool(cfg.goods[st.good].get("kept", false)):   # (O9: crates of salted fish that lay there already are in the live count, not left over)
 			out.goods[st.good].left += st.stock - st.sold - back

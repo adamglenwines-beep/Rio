@@ -16,9 +16,17 @@ static func cfg() -> Dictionary:
 	return RealCarry.cfg.get("live_goods", {})
 
 
+static var _all := []                                        # (put together once: it is asked for with every crate)
+
 ## The records' keys of these goods ([] = none is live: they all go by the day's sum).
 static func keys() -> Array:
-	return cfg().get("goods", []) if RealCarry.on and NewTime.on and LiveFish.on() else []
+	if not (RealCarry.on and NewTime.on and LiveFish.on()):
+		return []
+	if StockLive.goods().is_empty():
+		return cfg().get("goods", [])
+	if _all.is_empty():
+		_all = (cfg().get("goods", []) as Array) + (cfg().get("from_stock", []) as Array)
+	return _all
 
 
 static func has(key: String) -> bool:
@@ -35,7 +43,10 @@ static func sum_name(key: String) -> String:
 
 ## Which goods go before others when hands are short (rule 3; carrying.json order): 1 food, 2 building materials, 3 the rest.
 static func class_of(key: String) -> int:
-	return 3 if (cfg().get("goods", []) as Array).has(key) else 1
+	Carrying.ready()
+	if (Carrying.cfg.get("order", {}).get("materials", []) as Array).has(key):   # step 4: stone, timber, clay, tiles, lime
+		return 2
+	return 1 if NewTime.foods().has(key) else 3
 
 
 # ---------------------------------------------------------------- the plan
@@ -103,7 +114,7 @@ static func take_over(T: Dictionary, book: Dictionary, P: Dictionary) -> void:
 		return
 	T["goods_live"] = true
 	var had := Keeping.carried(book)
-	for g in keys():
+	for g in cfg().goods:
 		var n := int(had.get(sum_name(g), 0))
 		var at := ""
 		for li in P.get("links", []):
@@ -125,21 +136,37 @@ static func bought(T: Dictionary, good: String, fam: String) -> bool:
 
 static func _got(T: Dictionary, good: String, fam: String) -> void:
 	((T.get_or_add("bought", {}) as Dictionary).get_or_add(good, {}) as Dictionary)[fam] = true
-	T.count.eaten = int(T.count.eaten) + 1                      # (used up: this is the end of the crate's way)
 
 
 ## The maker's own families have theirs from what they make.
 static func own(T: Dictionary, L: Dictionary) -> void:
 	for f in L.get("own", []):
 		_got(T, str(L.good), str(f))
+		T.count.eaten = int(T.count.eaten) + 1                  # (used up: this is the end of the crate's way)
+
+
+## Can a family have some of this good here: a crate, or what is left in an open one (step 4: a crate of plain cloth serves many families: T.open)?
+static func _some(T: Dictionary, place: String, good: String) -> bool:
+	return LiveFish.held_food(T, place, good) > 0 or int(T.get("open", {}).get(place + "|" + good, 0)) > 0
 
 
 ## One family wants one crate of a good: from the nearest of these places that has one, if its market may still sell it.
 static func _buy(T: Dictionary, D: LiveDay, good: String, fam: String, places: Array) -> bool:
 	for p in places:
-		if LiveFish.held_food(T, p, good) <= 0 or LiveFish._cap_left(T, p, good, "sold") <= 0:
+		if not _some(T, p, good) or LiveFish._cap_left(T, p, good, "sold") <= 0:
 			continue
+		var each := StockLive.serves(good)
+		var begun: String = str(p) + "|" + good
+		if int(T.get("open", {}).get(begun, 0)) > 0:               # step 4: out of the crate that is open
+			T.open[begun] = int(T.open[begun]) - 1
+			LiveFish._cap_note(T, p, good, "sold", 1)
+			_got(T, good, fam)
+			return true
 		var got := LiveFish._take(T.places[p], 1, good)
+		if each > 1:
+			(T.get_or_add("open", {}) as Dictionary)[begun] = each - 1
+		T.count.eaten = int(T.count.eaten) + 1                  # (used up: this is the end of the crate's way)
+		StockLive.sold(D, str(p), good)
 		LiveFish._cap_note(T, p, good, "sold", 1)
 		LiveFish._tell(T, "bought", got)
 		_got(T, good, fam)
@@ -161,7 +188,7 @@ static func walk(T: Dictionary, D: LiveDay, fam: String) -> void:
 ## From noon on: everybody who has none yet, the nearest first, as far as it goes.
 static func rest_of(T: Dictionary, D: LiveDay, good: String) -> void:
 	for b in T.plan.get("buys", {}).get(good, []):
-		if not (b[3] as Array).any(func(p): return LiveFish.held_food(T, p, good) > 0):
+		if not (b[3] as Array).any(func(p): return _some(T, p, good)):
 			continue
 		for f in int(b[2]):
 			var fam := "%s/%d" % [str(b[1]), f]
@@ -173,14 +200,14 @@ static func from_noon(t: float) -> bool:
 	return t >= float(RealCarry.cfg.fish.others_from_hour) - 0.0001
 
 
-## How many families still want this good and have this place as their nearest.
+## How many crates of this good are still wanted by the families that have this place as their nearest.
 static func want_at(T: Dictionary, place: String, good: String) -> int:
 	var n := 0
 	for b in T.plan.get("buys", {}).get(good, []):
 		if str(b[3][0]) == place:
 			for f in int(b[2]):
 				n += 0 if bought(T, good, "%s/%d" % [str(b[1]), f]) else 1
-	return n
+	return ceili(float(n) / float(StockLive.serves(good)))
 
 
 ## Sunrise: a new day of buying.

@@ -36,6 +36,11 @@ func plan(rng: RandomNumberGenerator) -> Dictionary:
 		for s in ["store:0", "store:5"]:
 			links.append({"from": s, "to": g[0], "goods": [g[1]], "eff": rng.randf_range(30, 160), "cart": rng.randf() < 0.4, "mules": 2 if s == "store:5" else 0})
 		buys[g[1]] = range(30).map(func(i): return [float(i), "h%d" % i, 1, [g[0]] if g[1] != "fuel" or i % 3 > 0 else ["land:g1#fuel", g[0]]])
+	for i in 3:                                               # O11 step 4: goods of the stock: stone and clay to the store houses, fibre from there to a stall that is filled up to two crates (a crate serves 20 families)
+		landings.append({"house": "s%d#%s" % [i, ["stone", "clay", "fibre"][i]], "at": Vector2(i, 12), "n": rng.randi_range(2, 14), "own": [], "fams": 2, "to": ["store:0", "store:5"][i % 2], "eff": rng.randf_range(30, 300), "hour": rng.randf_range(6.5, 9.5),
+			"good": ["stone", "clay", "fibre"][i], "keep": 0, "stock": true, "door_most": 20})
+	links.append({"from": "store:0", "to": "stall:9", "goods": ["fibre"], "eff": rng.randf_range(30, 160), "cart": false, "mules": 0, "fill": 2})
+	buys["fibre"] = range(30).map(func(i): return [float(i), "h%d" % i, 1, ["stall:9"]])
 	var shoppers := []
 	for i in 30:
 		var o := []

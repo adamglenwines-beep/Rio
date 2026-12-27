@@ -54,6 +54,8 @@ func spot_of(key: String, T: Dictionary):
 				return null
 			_stands[key] = [i]
 			return field.services[i].at
+		"heap":                                                  # O11 step 4: the loose heap of a town without a store house
+			return T.get("plan", {}).get("heap_at")
 		"land":
 			if rest.contains(Angling.MARK):                       # N1
 				return Angling.stands(T, rest)

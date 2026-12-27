@@ -208,7 +208,7 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 		if int(house_town.get(st.id, 0)) == tid:
 			going_up += 1
 			site_ids.append(st.id)
-	return {"carry": {"mules": mules_n, "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {}),
+	return {"carry": {"mules": mules_n, "carts": Carrying.carts(sheds), "queue": StockLive.queue(LiveFish.towns[tid]) if LiveFish.towns.has(tid) and not StockLive.goods().is_empty() else Towns.book(tid).get("carry_queue", {}),
 		"locks": Carrying.locks_live(Towns.book(tid), keys, mules_n), "site_want": float(going_up) * float(Carrying.cfg.site_work), "sites": site_ids}}
 
 
@@ -219,6 +219,14 @@ func town_mules(tid: int) -> int:
 		if Carrying.is_stable(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
 			n += Carrying.stable_mules(str(s.kind))
 	return n
+
+
+## O11 step 4: where a town without a store house has its loose heap: at its well, else where it was founded.
+func heap_spot(tid: int) -> Vector2:
+	for s in services:
+		if Towns.is_well(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
+			return s.at
+	return Towns.book(tid).at
 
 
 ## C1: how fast this town's houses go up (a share of the plain speed).
@@ -638,15 +646,26 @@ func stone_day(tid: int, stock_before: int) -> void:
 	var b := Towns.book(tid)
 	b["stone_origin"] = Origins.of_island(isle_name(b.at))
 	Origins.settle(Origins.heap(b), stock_before, str(b.stone_origin))
+	if StockLive.has("stone"):                                 # O11 step 4: it comes into the stock load by load, each of its own quarry (_quarried)
+		return
 	for m in (trade_by.get(tid, {}) as Dictionary).get("makers", []):
 		if str(m.good) != "stone" or int(m.made) <= 0:
 			continue
-		var spot := stone_spot_origin(m.at)
-		var counts: Dictionary = b.get("spot_pieces", {})
-		for i in int(m.made):
-			Origins.add(Origins.heap(b), Origins.quarried(spot, isle_name(m.at), int(counts.get(spot, 0))), 1)
-			counts[spot] = int(counts.get(spot, 0)) + 1
-		b["spot_pieces"] = counts
+		var parts := _quarried(b, m.at, int(m.made))
+		for o in parts:
+			Origins.add(Origins.heap(b), o, int(parts[o]))
+
+
+## M1: the origins of the next `n` pieces from the quarry of the house at this spot: {origin: pieces}. (O11 step 4: one by one as before, so that a quarry changes its stone after as many pieces as ever.)
+func _quarried(b: Dictionary, at: Vector2, n: int) -> Dictionary:
+	var spot := stone_spot_origin(at)
+	var counts: Dictionary = b.get_or_add("spot_pieces", {})
+	var parts := {}
+	for i in n:
+		var o := Origins.quarried(spot, isle_name(at), int(counts.get(spot, 0)))
+		parts[o] = int(parts.get(o, 0)) + 1
+		counts[spot] = int(counts.get(spot, 0)) + 1
+	return parts
 
 
 ## M1: the stone a house is built of: the origin recorded when its town paid for it (the oldest
@@ -953,6 +972,13 @@ func _live_goods() -> Dictionary:
 
 
 func _trade_input(tid: int, town: Dictionary, svs: Array) -> Dictionary:
+	var out := _trade_input_of(tid, town, svs)
+	if not StockLive.goods().is_empty() and Towns.on and LiveFish.towns.has(tid):   # O11 step 4
+		out["live_stock"] = {"outside": StockLive.outside(LiveFish.towns[tid]), "on_stalls": StockLive.on_stalls(LiveFish.towns[tid])}
+	return out
+
+
+func _trade_input_of(tid: int, town: Dictionary, svs: Array) -> Dictionary:
 	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "rest": Keeping.resting(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
 		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today)))
 
@@ -1817,8 +1843,24 @@ func live_plan(tid: int) -> Dictionary:
 				if is_inf(e0):
 					e0 = _way_eff(at_key[fk], at_key[tk], eff)
 				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [GoodsLive.key_of(str(stalls[ks].good))]})
+		if NewTime.on and not StockLive.goods().is_empty():   # O11 step 4: stone, timber, clay and all else of the stock
+			var stores := []
+			for so in w.get("stores", []):
+				if int(so.service) < idx.size():
+					stores.append([key_of.call("store", int(so.service)), services[idx[int(so.service)]].at])
+			var stall_keys := []
+			for st in stalls:
+				if bool(st.get("staffed", false)) and int(st.service) < idx.size():
+					stall_keys.append([key_of.call("stall", int(st.service)), str(st.good)])
+			StockLive.plan(LiveFish.towns.get(tid, {}), w, plan, Towns.book(tid).stock, at_of, at_key, stores, stall_keys, haul_spot(tid), heap_spot(tid), func(a, b): return _way_eff(a, b, eff),
+				func(hid, g): return deliver_key(hid, g), func(n): return Carrying.queue_most(n))
+			for L in plan.landings:
+				if L.has("stock"):
+					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
+					if int(C.get("carts", 0)) > 0 and at_key.has(str(L.to)):
+						L["cart"] = _cart_way(L.at, at_key[str(L.to)])
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
-			var sv_i := int(str(li.from).get_slice(":", 1))
+			var sv_i := int(str(li.from).get_slice(":", 1)) if str(li.from).begins_with("store:") else -1   # (step 4: the loose heap has no mules of its own)
 			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
 		plan.carriers.porter = live_porters(w)
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
@@ -2021,7 +2063,7 @@ func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_
 		var p := track_way(quay, at_key[c[2]])
 		plan.landings.append({"house": "boat:%s>%s#%s" % [str(tid), str(c[2]), str(c[0])], "at": quay, "n": int(c[1]), "own": [], "to": str(c[2]), "good": str(c[0]), "park": "quay",
 			"row": 0.0, "eff": Track.effort_of(p, feet().heights(p)), "hour": maxf(float(there.get(c[0], 0.0)), float(Coin.cfg.day.dawn_hour) + 0.5), "crew": "porters"})
-	for st in stalls:
+	for st in stalls if not StockLive.has("salted_fish") else []:   # (O11 step 4: its crates lie in the store house already)
 		var g := str(st.good)
 		var n := int(st.get("from_stock", 0)) - mini(int(st.get("from_stock", 0)), int(st.stock) - int(st.get("sold", 0)))   # O9: only what goes beyond the crates that lie there already (as Trades counts it off the stock)
 		if g == "salted_fish" and foods.has(g) and n > 0 and int(st.service) < idx.size() and store != "":
@@ -2146,6 +2188,8 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 
 ## K3: where a place of the live rules stands ("store:12", "stall:7", "land:<house>", "home:<family>"), or null.
 func live_spot(key: String, T: Dictionary):
+	if key == StockLive.HEAP:
+		return T.get("plan", {}).get("heap_at")
 	var kind := key.get_slice(":", 0)
 	var rest := key.substr(kind.length() + 1)
 	match kind:
@@ -2463,7 +2507,7 @@ func _live_tick(new_day: bool, only := -1) -> void:
 			if NewTime.on:                                    # T5: food taken by boat routes and the trade post leaves the live stores
 				var shp := shipped_today(tid)
 				for g in shp:
-					if NewTime.goods().has(str(g)) and int(shp[g]) > 0:
+					if NewTime.goods().has(str(g)) and int(shp[g]) > 0 and not StockLive.has(str(g)):   # (O11 step 4: those boats took it from the stock)
 						LiveFish.ship_food(T, str(g), int(shp[g]))
 			var _lp := Time.get_ticks_usec()
 			var _fn := FreezeLog.now()
@@ -2487,13 +2531,23 @@ func _live_tick(new_day: bool, only := -1) -> void:
 
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
-	Salting.tell(T, Towns.book(tid))
-	GoodsLive.take_over(T, Towns.book(tid), T.get("plan", {}))
+	var b := Towns.book(tid)
+	StockLive.settle(T, b)                                     # O11 step 4: whoever took from the stock or put into it since the last time did so by its number: the crates follow
+	Salting.tell(T, b)
+	GoodsLive.take_over(T, b, T.get("plan", {}))
 	if spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty() and hour < float(Coin.cfg.day.dawn_hour) + 24.0:
 		LiveFish.slice_until = Time.get_ticks_usec() + int(float(GoodsLive.cfg().slice_ms) * 1000.0)   # O11: a long moment goes on in the next picture
 	LiveFish.advance(T, hour)
 	LiveFish.slice_until = 0
-	Salting.take(T, tid, Towns.book(tid))
+	var said := StockLive.follow(T, b, func(house: String, n: int) -> Dictionary:   # ... and now the number follows the crates
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and house_id(h) == house:
+				return _quarried(b, h.m, n)
+		return {})
+	for g in said:
+		for r in said[g]:
+			Records.note(int(b.id), str(g), str(r), int(said[g][r]))
+	Salting.take(T, tid, b)
 
 
 ## U1 (v1.222): the town has paid: the builders start, and the family stays at its old level until they finish.
