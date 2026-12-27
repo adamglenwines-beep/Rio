@@ -135,6 +135,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.483 | O14 salt pans | Opus 5.6, high | 21 / 47 | 2.8 | 3 | **364,000** |
 | not out yet | O12, the mock-up | Opus 5.6, medium | 10 / 70 | 1.3 | 1 | **285,000** |
 | not out yet | O16, the looks | Opus 5.6, medium | 9 / 46 | 1.3 | 3 | **321,000** |
+| no version | S1b, the index of the code | Sonnet 5.6, low | 0 / 0 | 0.1 | 1 | 66,000 |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
