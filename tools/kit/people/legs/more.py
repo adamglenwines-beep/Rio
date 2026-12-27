@@ -38,7 +38,7 @@ def turned(R,t,Rb,tb,k,J):
     (R1,t1),(R2,t2)=Rb,tb;m=R.shape[1];D=np.array([Ro.from_matrix(R1[j]@R2[j].T).as_rotvec() for j in range(m)]);dp=np.einsum('jab,jb->ja',R1,J)+t1-np.einsum('jab,jb->ja',R2,J)-t2;p=np.einsum('tjab,jb->tja',R,J)+t+k[:,None,None]*dp;R=np.array([[Ro.from_rotvec(D[j]*k[i]).as_matrix()@R[i,j] for j in range(m)] for i in range(len(R))]);return R,p-np.einsum('tjab,jb->tja',R,J)
 class Made:
     """the rows as they are put together: add() a piece, then run() in what order the cloth goes through them"""
-    def __init__(s): s.P=[];s.N=[];s.R=[];s.t=[];s.tf=[];s.n=0;s.clips={};s.take=[];s.clock=[];s.pick={};s.joins=[];s.c=0.
+    def __init__(s): s.P=[];s.N=[];s.R=[];s.t=[];s.tf=[];s.n=0;s.clips={};s.take=[];s.clock=[];s.pick={};s.joins=[];s.leave={};s.c=0.
     def add(s,name,tf,P,N,R,t,clock=None): s.P.append(P);s.N.append(K.unit(N));s.R.append(R);s.t.append(t);s.tf.append(np.asarray(tf)+0. if clock is None else np.asarray(clock));s.clips[name]=[s.n,len(P)];s.n+=len(P)
     def go(s,name,a=0,b=None,keep=False,fresh=False):
         """the cloth goes through rows a to b of a piece; fresh: it settles first"""
@@ -63,7 +63,7 @@ def row(raw,sk,J,rate):
     z=np.load(sk+'/row.npz');T=np.diag([-1.,-1,1]);import gozzo as gz;SEAT=np.array([0,gz.SEATS[1][0]*3.3+.02,gz.seat_z(1)]);R0=np.einsum('ab,tjbc->tjac',T,z['R'].astype(float));t0=z['t'].astype(float)@T.T+SEAT
     B=Bones(R0,t0,J,56.,wrap=True,soft=0);sec=56/float(z['fps']);ph=np.arange(57)/56;R,t=B(ph);m=Made();m.add('stroke',ph*sec,at_(Q,ph),at_(NQ,ph),R,t)
     r,tt=B(np.array([REST/56.]*2));y=np.load(sk+'/net.npz');y=Bones(y['R'],y['t'],J,24.)(np.zeros(1));r[0],tt[0]=y[0][0],y[1][0];m.add('laid',[0,.5],np.array([S,at_(Q,np.array([REST/56.]))[0]]),np.array([SN,at_(NQ,np.array([REST/56.]))[0]]),r,tt)
-    m.go('stroke',20,56,fresh=True);m.go('stroke',0,57,keep=True);m.go('stroke',1,14);m.go('laid',0,1,fresh=True,keep=True);m.pick[58]=m.pick[REST];m.joins=[(56,0,range(48,57),True)];M['pt']=np.c_[M['pt'][:,0],ci];return m,M,dict(seconds=sec,rest=REST)
+    m.go('stroke',20,56,fresh=True);m.go('stroke',0,57,keep=True);m.go('stroke',1,14);m.go('laid',0,1,fresh=True,keep=True);m.pick[58]=m.pick[REST];m.joins=[(56,0,range(48,57),True),(57,'sit',[57],True)];m.leave={'rest':REST};M['pt']=np.c_[M['pt'][:,0],ci];return m,M,dict(seconds=sec,rest=REST)
 def net(raw,sk,J,rate):
     I=raw.J['net'];at=np.array(I['at']);k=I['parts'];P,N=raw.points('net',I['n'],len(at));T=I['times'];z=np.load(sk+'/net.npz');B=Bones(z['R'],z['t'],J,24.);seg=[(0.,T['up'],0,k[1]),(T['up'],T['lay'],k[1],k[2]-1),(T['lay'],T['end'],k[2] if at[k[2]]<=T['lay']+1e-6 else k[2]-1,k[3]-1),(T['end'],T['out'],k[3],k[4]-1)];m=Made()
     for q,(a,b,i,j) in zip(('up','cast','down','oars'),seg):
@@ -76,7 +76,7 @@ def net(raw,sk,J,rate):
         sub=np.arange(0,P.shape[1],7);tf=rows_of(f(P[:,sub]),a,b,rate);R,t=B(tf);m.add(q,tf,f(P)(tf),f(N)(tf),R,t)
     m.go('up',keep=True,fresh=True)
     for q in('cast','down','oars'): m.go(q,keep=True)
-    c,u=m.clips['cast'],m.clips['up'];m.joins=[(c[0]+c[1]-1,c[0],range(c[0]+c[1]-12,c[0]+c[1]),True)];m.joins.append((m.clips['down'][0],c[0],range(m.clips['down'][0],m.clips['down'][0]+10),False));return m,raw.mesh('net'),dict(seconds=T['out'])
+    c,u=m.clips['cast'],m.clips['up'];m.joins=[(c[0]+c[1]-1,c[0],range(c[0]+c[1]-12,c[0]+c[1]),True)];w,o=m.clips['down'],m.clips['oars'];e,z=w[0]+w[1]-1,o[0]+o[1]-1;m.joins+=[(w[0],c[0],range(w[0],w[0]+10),False),(e,u[0],range(e-20,e+1),True),(o[0],u[0],range(o[0],o[0]+12),False),(z,'rest',range(z-14,z+1),True)];m.leave={'sit':u[0]};return m,raw.mesh('net'),dict(seconds=T['out'])
 def haul(raw,sk,J,rate):
     I=raw.J['haul'];C=I['clips'];P,N=raw.points('haul',I['n'],max(c['row']+c['count'] for c in C.values()));import moves as mv;sl=float(I['slope']);L,CA,SA=mv.L,mv.CA,mv.SA;step=np.array([0,-L*CA,L*SA]);g0=np.array([0,0,mv.ground(0)]);print('made for',I['made_for'],'now',mv.OVER,mv.HOLD,mv.T1);S={}
     for q in('home1','home-1','morn1','morn-1'): z=np.load(sk+'/'+q+'.npz');S[q]=Bones(z['R'],z['t'],J,24.,int(z['i0'])/24.)
@@ -104,7 +104,7 @@ def main():
     a=[x for x in sys.argv[1:] if '=' not in x];o=dict(x.split('=') for x in sys.argv[1:] if '=' in x);B=Bu.Body();J=np.array([B.J[b] for b in BN]);raw=Raw(a[1]);m,M,head=dict(row=row,net=net,haul=haul)[a[0]](raw,a[2],J,float(o.get('rate',22)))
     P,N,R,t,tf=(np.concatenate(x) for x in(m.P,m.N,m.R,m.t,m.tf));F=figure();n=len(P);k=dict(R=R,t=t,V=F['V'],W=F['W'],soft=F['soft'],BN=F['BN']);print(a[0],n,'rows,',len(m.take),'for the cloth')
     f=np.arange(n,dtype=float);Rk,tk,V,r0,W,soft=K.skin(P,k,f,1.);Rg=np.einsum('ab,tjbc,dc->tjad',G,R,G);tg=t@G.T
-    b=dict(tf=tf,rows=n,P=P,N=N,R=Rk,t=tk,r=r0,W=W,Rs=Rg,ts=tg,V=V,take=np.array(m.take),clock=np.array(m.clock),pick=np.array([m.pick[i] for i in range(n)]),joins=m.joins)
+    b=dict(tf=tf,rows=n,P=P,N=N,R=Rk,t=tk,r=r0,W=W,Rs=Rg,ts=tg,V=V,take=np.array(m.take),clock=np.array(m.clock),pick=np.array([m.pick[i] for i in range(n)]),joins=m.joins,leave=m.leave)
     A,at=K.mats(W,Rg,tg);e=np.linalg.norm(np.einsum('tiab,ib->tia',A,V)+at-P,axis=2);nam=F['name'];K.said('the workshop\'s bones: head off where it is drawn',e[:,nam=='head']);K.said('   hands and lower arms',e[:,(nam=='hands')&(F['V'][:,2]<1.13)&(F['V'][:,2]>.6)])
     H=dict(head,man_mesh=M,clips=m.clips);Bu.dress(b,H,lambda x,ty:x,a[3],a[4],int(o.get('folds',32)),B)
 if __name__=='__main__': main()

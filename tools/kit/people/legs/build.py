@@ -35,13 +35,17 @@ def main():
     a=[x for x in sys.argv[1:] if '=' not in x];o=dict(x.split('=') for x in sys.argv[1:] if '=' in x);B=Body();f=WORK+'man.pkl';H,get=K.read(a[0])
     if 'fresh' in a or not os.path.exists(f): pickle.dump(his(H,get,a[1],B.J,float(o.get('rate',26))),open(f,'wb'))
     dress(pickle.load(open(f,'rb')),H,get,a[2],a[3],int(o.get('folds',32)),B)
-def shut(X,W,R,t,V,joins):
-    """the cloth hangs the same where two pieces of the movement meet: carried over, seen from the figure at rest"""
+def shut(X,W,R,t,V,joins,what='',leave={}):
+    """the cloth hangs the same where two pieces of the movement meet: carried over, seen from the figure at rest. goal: a row, or a name: the cloth as another movement left it there (WORK/../joins/name.npz; leave: name -> row)"""
+    way=WORK+'../joins/'
+    def seen(f): A=np.einsum('ij,jab->iab',W,R[f]);return A,np.einsum('iab,ib->ia',np.linalg.pinv(A,rcond=.2),X[f]-np.einsum('iab,ib->ia',A,V)-W@t[f])
     for end,goal,near,back in joins:
-        S={}
-        for f in {end,goal}|set(near): A=np.einsum('ij,jab->iab',W,R[f]);S[f]=(A,np.einsum('iab,ib->ia',np.linalg.pinv(A,rcond=.2),X[f]-np.einsum('iab,ib->ia',A,V)-W@t[f]))
-        d=S[goal][1]-S[end][1];n=len(near);print('  joined %d to %d: the cloth %.1f mm apart, 99%% %.1f'%(end,goal,np.linalg.norm(d,axis=1).max()*1e3,np.percentile(np.linalg.norm(d,axis=1),99)*1e3))
+        if isinstance(goal,str) and not os.path.exists(way+goal+'.npz'): print('  not there yet:',goal);continue
+        S={f:seen(f) for f in {end}|set(near)};to=np.load(way+goal+'.npz')[what] if isinstance(goal,str) else seen(goal)[1]
+        d=to-S[end][1];n=len(near);print('  joined %d to %s: the cloth %.1f mm apart, 99%% %.1f'%(end,goal,np.linalg.norm(d,axis=1).max()*1e3,np.percentile(np.linalg.norm(d,axis=1),99)*1e3))
         for f in near: u=1-abs(f-end)/n;X[f]+=np.einsum('iab,ib->ia',S[f][0],d*(u*u*(3-2*u)))
+    for name,f in leave.items():
+        os.makedirs(way,exist_ok=True);old=dict(np.load(way+name+'.npz')) if os.path.exists(way+name+'.npz') else {};old[what]=seen(f)[1];np.savez(way+name+'.npz',**old)
     return X
 def dress(b,H,get,out,pics,KF,B):
     """b: his bones and his skin at every moment (his(), more.py), and maybe in what order the cloth goes through them (take: rows, clock: seconds, pick: where each row is found again, joins)"""
@@ -70,7 +74,7 @@ def dress(b,H,get,out,pics,KF,B):
     Ws[np.arange(ns)[:,None],np.argsort(-Ws,1)[:,4:]]=0;Ws/=Ws.sum(1,keepdims=True);bh,bhn=D.posed(B.V[B.high],B.N[B.high],full(B.Wt[B.high],SB),Ra,ta)
     XS,_=D.run(Xs,Ws,Ra,ta,Sh.threads(sh),*Sh.free(sh),lambda f:(np.r_[bh[f],X[f][cov]],np.r_[bhn[f],Ga.normals(X[f],g['q'])[cov]]),so,clock,down=.00003,even=.05,name='shirt')
     T=np.concatenate([sh['q'][:,[0,1,2]],sh['q'][:,[0,2,3]]]);up=np.where(np.isin(np.arange(ns),sh['body'][:Sh.A0+2]),Xs[:,2]-Sh.HEM,1.);X=under.tuck(XS,T,up,X,cov)
-    if 'pick' in b: k=b['pick'];Ra,ta,X,XS=Ra[k],ta[k],shut(X[k],Wt,Ra[k],ta[k],g['X'],b['joins']),shut(XS[k],Ws,Ra[k],ta[k],Xs,b['joins'])
+    if 'pick' in b: k=b['pick'];Ra,ta,X,XS=Ra[k],ta[k],shut(X[k],Wt,Ra[k],ta[k],g['X'],b['joins'],'trousers',b.get('leave',{})),shut(XS[k],Ws,Ra[k],ta[k],Xs,b['joins'],'shirt',b.get('leave',{}))
     hem,h1=sh['body'][0],sh['body'][1]                       # the shirt's lower end is turned in: a rounded edge and a finger's breadth of the inside
     def lip(x): n=Ga.normals(x,sh['q'])[hem];u=x[h1]-x[hem];u/=np.linalg.norm(u,axis=1,keepdims=True);return np.r_[x,x[hem]-n*.0035-u*.001,x[hem]-n*.0045+u*.020]
     XS=np.array([lip(x) for x in XS]);Xs=lip(Xs);Ws=np.r_[Ws,Ws[hem],Ws[hem]];l1,l2=ns+np.arange(Sh.M),ns+Sh.M+np.arange(Sh.M)
