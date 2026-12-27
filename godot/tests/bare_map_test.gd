@@ -70,7 +70,7 @@ func _small() -> void:
 			var P := Terraces.Draft.new(at.at, Callable(), at.K).along(0, 7.0)
 			if P.ok:
 				var w := Terraces.add(P, {"crop": "lemons"})
-				if Terraces.lack(w) == "small" and Terraces.sown_area(w) == Terraces.area(w):      # (O13: not one on red ground)
+				if Terraces.lack(w) == "small":
 					plan = P
 				else:
 					Terraces.remove(w.id)

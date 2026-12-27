@@ -195,17 +195,6 @@
    "colour_name": "blue",
    "brush": "clothing workshop"
   },
-  "salt_worker": {
-   "label": "Salt workers",
-   "colour": [0.42, 0.84, 0.64],
-   "ground": "workshop",
-   "pick": "A salt worker family",
-   "now": "a salt worker's house",
-   "one": "salt worker's house",
-   "tip": "Rakes salt at the town's salt pans: 10 a day in summer, 5 in spring and autumn, none in winter. Two families work one.",
-   "colour_name": "mint",
-   "brush": "salt worker"
-  },
   "clay_digger": {
    "label": "Clay diggers",
    "colour": [
