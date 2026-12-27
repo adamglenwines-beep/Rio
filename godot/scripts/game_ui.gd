@@ -268,7 +268,7 @@ func _top_bar() -> void:
 	menu.add_child(mb)
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
-		field.new_game())
+		ask_new_game()).name = "NewGame"
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -316,38 +316,81 @@ func _top_bar() -> void:
 	mb.add_child(help)
 
 
-## v1.141: the save and load buttons in the menu, worked out afresh each time it opens.
+## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
 func _fill_saves() -> void:
 	for c in saves_box.get_children():
+		saves_box.remove_child(c)
 		c.queue_free()
+	var W: Dictionary = cfg.saves
 	var head := style_label(Label.new(), "quiet")
-	head.text = "Save to:"
+	head.text = str(W.head)
 	saves_box.add_child(head)
-	var row := HBoxContainer.new()
-	saves_box.add_child(row)
-	for slot in ["1", "2", "3"]:
-		var sl: String = slot
-		var said := SaveGame.describe(sl)
-		_button(row, " Slot %s " % sl, ("Overwrites " + said) if said != "" else "An empty slot.", func():
-			menu.visible = false
-			field.save_game(sl))
-	var head2 := style_label(Label.new(), "quiet")
-	head2.text = "Load:"
-	saves_box.add_child(head2)
-	var any := false
-	for slot in SaveGame.SLOTS:
-		var sl: String = slot
-		var said := SaveGame.describe(sl)
-		if said == "":
+	var grid := GridContainer.new()
+	grid.name = "Slots"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	saves_box.add_child(grid)
+	var order: Array = ["auto", ""]                          # the autosave in a line of its own, then 1 to 5 on the left and 6 to 10 on the right
+	for k in 5:
+		order.append_array([str(k + 1), str(k + 6)])
+	for slot: String in order:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		grid.add_child(row)
+		if slot == "":
 			continue
-		any = true
-		_button(saves_box, said, "Load this save. The game as it is now is lost unless you saved it.", func():
-			menu.visible = false
-			field.load_game(sl))
-	if not any:
-		var none := style_label(Label.new(), "quiet")
-		none.text = "No saves yet. The game also saves itself every rent day."
-		saves_box.add_child(none)
+		var inside := SaveGame.inside(slot)
+		var full := inside != ""
+		var nm := style_label(Label.new(), "text")
+		nm.text = SaveGame.slot_name(slot)
+		nm.custom_minimum_size.x = float(W.name_width)
+		row.add_child(nm)
+		var what := style_label(Label.new(), "quiet")
+		what.name = "Inside_" + slot
+		what.text = inside if full else str(W.auto_empty if slot == "auto" else W.empty)
+		what.tooltip_text = what.text
+		what.mouse_filter = Control.MOUSE_FILTER_PASS
+		what.clip_text = true
+		what.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		what.custom_minimum_size.x = float(W.inside_width)
+		row.add_child(what)
+		if slot != "auto":
+			_button(row, str(W.save), str(W.save_over) if full else str(W.save_tip), func():
+				menu.visible = false
+				field.save_game(slot)).name = "Save_" + slot
+		if full:
+			_button(row, str(W.load), str(W.load_tip), func():
+				menu.visible = false
+				ask_load(slot)).name = "Load_" + slot
+
+
+## N32: New game and loading a save ask first, for the game as it is would be lost: save it first, go on without, or cancel. Not while there is
+## nothing yet to lose.
+func ask_new_game() -> void:
+	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): field.new_game())
+
+
+func ask_load(slot: String) -> void:
+	_ask_leave(str(cfg.ask.load_title) % SaveGame.slot_name(slot), str(cfg.ask.load_then), slot, func(): field.load_game(slot))
+
+
+func _ask_leave(title: String, then: String, slot: String, go: Callable) -> void:
+	if field.services.is_empty() and Plots.saved.is_empty() and Play.families() == 0:
+		go.call()
+		return
+	var A: Dictionary = cfg.ask
+	var to := SaveGame.spare(slot)
+	var answers := []
+	if to != "":
+		answers.append({"words": str(A.save_first) % SaveGame.slot_name(to), "tip": str(A.save_over) % SaveGame.inside(to) if SaveGame.inside(to) != "" else str(A.save_empty)})
+	answers.append_array([{"words": A.leave, "tip": A.leave_tip}, {"words": A.cancel}])
+	AskBox.open(self, title, str(A.lost) % then + (" " + str(A.full) if to == "" else ""), answers, func(n: int):
+		if to == "":
+			n += 1
+		if n == 0:
+			field.save_game(to)
+		if n <= 1:
+			go.call())
 
 
 func _goal_card() -> void:
@@ -892,7 +935,7 @@ func _fill_strip() -> void:
 				_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
 				_key_hint(["Backspace"], "Undo point", field.undo_point)
 				_key_hint(["Esc"], "Give up", field.cancel_path)
-			var del := _button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing or a terrace wall to take it away (half its cost comes back).", func():
+			var del := _button(strip_box, "Delete a path", "Then click a lane, a placed thing or a terrace wall to delete it (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
 				update())
 			del.name = "DeletePath"
@@ -945,7 +988,7 @@ func _fill_strip() -> void:
 					field.set_tool("select")
 					update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
-			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or taken away.", func():
+			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or deleted.", func():
 				field.zd_undo()
 				update())
 			zu.name = "Zone_undo"

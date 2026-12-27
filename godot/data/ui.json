@@ -414,6 +414,41 @@
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
+ "saves": {
+  "about": "N28 (Adam, 27 Dec 2026): the Menu's list of saved games: the autosave and ten slots, in two columns. name_width, inside_width = pixels for a slot's name and for what is in it.",
+  "head": "Saved games. The game also saves itself every day.",
+  "name_width": 74,
+  "inside_width": 330,
+  "empty": "empty",
+  "auto_empty": "nothing yet",
+  "save": "Save",
+  "load": "Load",
+  "save_tip": "Save the game here.",
+  "save_over": "Save the game here, over what is in this slot.",
+  "load_tip": "Go back to this game."
+ },
+ "ask": {
+  "about": "N32 (Adam, 27 Dec 2026): the question in the middle of the screen (scripts/ask_box.gd). kinds = the placed things that are deleted only after a question. The last answer changes nothing; so do Esc and a click beside the box.",
+  "width": 430,
+  "title_size": 21,
+  "kinds": ["pier", "dock", "quay", "breakwall", "store_house", "church", "church_rustic", "fountain", "second_well"],
+  "delete_title": "Delete the %s?",
+  "delete_words": "It will be gone for good. You get %s back.",
+  "delete_yes": "Delete",
+  "delete_no": "Keep it",
+  "new_title": "Start a new game?",
+  "load_title": "Load %s?",
+  "new_then": "a new game begins",
+  "load_then": "the saved game opens",
+  "lost": "The town you have now is lost when %s, unless you save it first.",
+  "save_first": "Save to %s first",
+  "save_over": "That slot now holds: %s",
+  "save_empty": "That slot is empty.",
+  "full": "All ten slots are full: to keep this town, cancel and choose a slot in the Menu.",
+  "leave": "Go on without saving",
+  "leave_tip": "What you did since your last save is lost.",
+  "cancel": "Cancel"
+ },
  "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nTerraces: two clicks, where the wall begins and where it ends; Ctrl+Z takes the last one back; click a wall to see it or pull it down.\nQuays: as roads; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nUpgrades: hold Shift to see which houses are ready; Shift and click one to upgrade it.  Tab: the next island you have charted.\nTools: L roads, K cart road, P plots, I terraces, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
  "build_groups": [
   {
@@ -1056,7 +1091,7 @@
     "not_sold": "not sold",
     "tip_less": "Sell one fewer %s a day at this market. From 'no limit' this gives 0: not sold here at all.",
     "tip_more": "Sell one more %s a day at this market. From 'no limit' the first click gives %d.",
-    "tip_clear": "Take the cap away: %s is sold with no limit, as before.",
+    "tip_clear": "Remove the cap: %s is sold with no limit, as before.",
     "note": "What is not sold stays in the store house, so a boat route can take it.",
     "head_pz": "This piazzetta's market: most sold in a day",
     "none_pz": "No stall stands on this piazzetta yet. Place a stall on its paving and it becomes a market of its own.",

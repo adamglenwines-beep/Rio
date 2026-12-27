@@ -9,7 +9,7 @@ class_name SaveGame
 ##
 ## Files: user://saves/<slot>.save. On the PC that is Godot's user folder for the game; in the
 ## browser it is the browser's own storage for the site (it survives closing the tab, not
-## clearing the site's data). Slots: "auto" (written every rent day) and "1" to "3".
+## clearing the site's data). Slots: "auto" (written every rent day) and "1" to "10".
 ##
 ## Loading: the saved values are put back into the static state that already survives a scene
 ## reload, the families' levels are kept in `pending`, and the scene is reloaded; plot_field.gd
@@ -17,7 +17,7 @@ class_name SaveGame
 
 const DIR := "user://saves"
 const FORMAT := 1
-const SLOTS := ["auto", "1", "2", "3"]
+const SLOTS := ["auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]   # N28: ten of the player's own
 
 static var pending := {}             # what the new scene must take over after a load (levels and the like)
 static var last_note := ""           # what the last save or load did, in words
@@ -60,6 +60,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 	for id in Towns.books:
 		books[id] = Towns.books[id]
 	var d := {
+		"_head": {},                                           # N28: the few lines the menu reads (head); filled in below
 		"format": FORMAT,
 		"version": PlotField.version_text,
 		"when": Time.get_datetime_string_from_system(false, true),
@@ -96,6 +97,8 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "boat_load": field.boat_load,
 			"well_looks": field.well_looks},
 	}
+	for k in ["when", "day", "town_names", "families"]:
+		d._head[k] = d[k]
 	return d.duplicate(true) if copy else _clean(d)
 
 
@@ -119,6 +122,8 @@ static func save(field: Node, slot: String) -> bool:
 	f.store_string(var_to_str(collect(field)))
 	f.close()
 	last_note = "Saved to %s." % slot_name(slot)
+	if SLOTS.has(slot) and slot != "auto":
+		mine = slot
 	return true
 
 
@@ -146,16 +151,66 @@ static func settle() -> void:
 		_writing = -1
 
 
-## A short line about a slot for the menu: "Slot 1: day 12, Porto Vecchio, 14 families (13 Dec 19:40)", or "" if empty.
-static func describe(slot: String) -> String:
-	var d := read(slot)
+## What the menu says about a save: {"when", "day", "town_names", "families"}, {} if the slot is empty. N28: with ten slots the menu cannot read ten
+## whole towns each time it opens. A save begins with these few lines (the keys of a save are written in order of the alphabet, "_" first), and only its
+## beginning is read; an older save is read whole, once.
+static func head(slot: String) -> Dictionary:
+	if not FileAccess.file_exists(path(slot)):
+		return {}
+	var at := FileAccess.get_modified_time(path(slot))
+	if _heads.has(slot) and int(_heads[slot][0]) == at and Time.get_unix_time_from_system() - at > 2.0:
+		return _heads[slot][1]
+	var f := FileAccess.open(path(slot), FileAccess.READ)
+	if f == null:
+		return {}
+	var t := f.get_buffer(8192).get_string_from_utf8()
+	f.close()
+	var begin := "{\n\"_head\": "
+	var end := t.find("\n},\n")
+	var v: Variant = str_to_var(t.substr(begin.length(), end + 2 - begin.length())) if t.begins_with(begin) and end > 0 else read(slot)
+	var d: Dictionary = v if typeof(v) == TYPE_DICTIONARY else {}
+	var out := {}
+	for k in ["when", "day", "town_names", "families"]:
+		if d.has(k):
+			out[k] = d[k]
+	_heads[slot] = [at, out]
+	return out
+
+
+static var _heads := {}              # slot -> [when its file was written, head()]
+
+
+## What is in a slot, for the menu: "day 12, Porto Vecchio, 14 families (13 Dec, 19:40)", or "" if it is empty.
+static func inside(slot: String) -> String:
+	var d := head(slot)
 	if d.is_empty():
 		return ""
 	var names: Array = (d.get("town_names", []) as Array).filter(func(n): return str(n) != "")
-	var when := str(d.get("when", "")).replace("T", " ")
-	return "%s: day %d, %s, %d families (%s)" % [slot_name(slot), int(d.get("day", 0)),
-		", ".join(names) if not names.is_empty() else "no town yet",
-		int(d.get("families", 0)), when.substr(5, 11)]
+	var w := str(d.get("when", "")).replace("T", " ")
+	var months := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+	var when := "%d %s, %s" % [int(w.substr(8, 2)), months[clampi(int(w.substr(5, 2)) - 1, 0, 11)], w.substr(11, 5)] if w.length() >= 16 else w
+	return "day %d, %s, %d families (%s)" % [int(d.get("day", 0)), str(names[0]) + (" and %d more" % (names.size() - 1) if names.size() > 1 else "") if not names.is_empty() else "no town yet",
+		int(d.get("families", 0)), when]
+
+
+## The same with the slot's name before it.
+static func describe(slot: String) -> String:
+	var t := inside(slot)
+	return "" if t == "" else "%s: %s" % [slot_name(slot), t]
+
+
+## N32: where "save first" saves, before slot `loading` is loaded ("" = a new game is begun): never over another town. The slot he saved this very
+## game to last, unless that is the one he wants to load; else the first empty one; "" when all are full.
+static func spare(loading := "") -> String:
+	if mine != "" and mine != loading and FileAccess.file_exists(path(mine)):
+		return mine
+	for slot in SLOTS:
+		if slot != "auto" and not FileAccess.file_exists(path(slot)):
+			return slot
+	return ""
+
+
+static var mine := ""                # the slot the player saved this game to last ("" = he has not, or another game was loaded or begun since)
 
 
 static func slot_name(slot: String) -> String:
@@ -175,6 +230,7 @@ static func load_into_statics(slot: String) -> bool:
 	if d.is_empty() or int(d.get("format", 0)) != FORMAT:
 		last_note = "%s is empty or from an older game version." % slot_name(slot)
 		return false
+	mine = ""
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
 	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds
