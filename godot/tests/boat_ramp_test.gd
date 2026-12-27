@@ -103,12 +103,31 @@ func _go() -> void:
 			if p.y < 0.75:
 				near = minf(near, Vector2(p.x, p.z).distance_to(post))
 	ok(near > head + 0.04, "the second crank swings clear of the bollard", "%.2f" % near)
+	# N13: the winch in the middle of the ramp's top, its rope straight down to the bow, the bow short of it, and room to walk by
+	ok(absf(X.origin.x) < 0.01 and absf(X.basis.z.x) < 0.01, "the winch stands in the middle of the ramp's top and looks straight down it", str(X.origin))
+	var frame: AABB = X * BoatRamp.trestle(float(W.axle)).get_aabb()
+	frame = frame.merge(X * AABB(T.position + Vector3(0, float(W.axle), 0), T.size))      # (and its two cranks, as they turn)
+	var gozzo := GozzoNew.make("", {})
+	root.add_child(gozzo)
+	var bow := 9.0
+	for mi: MeshInstance3D in gozzo.find_children("Hull", "MeshInstance3D", true, false):
+		bow = minf(bow, float((JSON.parse_string(FileAccess.get_file_as_string("res://data/harbour.json")) as Dictionary).slipway.rest) - mi.mesh.get_aabb().end.z)
+	gozzo.free()
+	ok(bow - frame.end.z > 0.2 and bow - frame.end.z < 1.2, "the boat stops just short of it", "%.2f" % (bow - frame.end.z))
+	ok(frame.position.x > -1.0 and frame.end.x < 1.0, "it leaves more than half a metre of the top free at either side", "%.2f to %.2f" % [frame.position.x, frame.end.x])
+	# N13: he goes round the child that still stands beside the bow
+	var kid := Vector2(1.4, 1.1)
+	var nearest_ := 9.0
+	for k in 31:
+		nearest_ = minf(nearest_, BeachHaul.round_child(Vector2(1.3, 0.3).lerp(Vector2(1.25, 2.3), k / 30.0), Vector2(1.3, 0.3), kid).distance_to(kid))
+	ok(nearest_ > 0.4, "the man goes round the child, not through it", "%.2f" % nearest_)
+	ok(BeachHaul.round_child(Vector2(1.3, 0.3), Vector2(1.3, 0.3), kid) == Vector2(1.3, 0.3), "and sets off from where he stood")
 	# and the ways of the men and of those who step ashore
 	var ways := [BeachHaul.winch_way(Vector2(W.leaves[0], 3.0), true), BeachHaul.winch_way(Vector2(W.comes[0], 3.0 - float(W.comes[1])), false)]
 	var A: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/foot_ways.json")) as Dictionary).ashore
-	var by := PackedVector2Array([Vector2(A.ramp[1], A.ramp[0])])
+	var by := PackedVector2Array([Vector2(A.ramp[1] * RampWinch.side(), A.ramp[0])])      # (N13: on the side of the crank)
 	for q in A.past_bow:
-		by.append(Vector2(q[1], q[0]))
+		by.append(Vector2(q[1] * RampWinch.side(), q[0]))
 	ways.append(by)
 	for i in ways.size():
 		var free := 9.0

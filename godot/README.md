@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.461 · Houses keep their floor, no sea in a new piazza, winch in the middle
+Five faults of Adam's list of 27 December 2026 (plan, Part N, batch 2). Pictures: `docs/progress/adam-feedback-2026-12-27/`.
+- **N43:** Gorgona's stone is grey with a breath of green (`stone.json`).
+- **N13:** the winch stands in the middle of the boat ramp's top, its rope straight down to the bow. The boat stops short of it, people pass on both sides, and the man goes round the child on his way home.
+- **N10:** the small outcrop behind the houses at Porto Vecchio is gone, and the ground under it is eased, so houses can stand there (`tools/cliffs/take_out.py`, `tools/island/ease_ground.py`). The big cliff is as it was.
+- **N38:** a piazza that is being built shows bare levelled earth with a bank up to the hill until it is paved; before, the sea showed through the cut (`site_ground.gd`). In the boxes view (B) the paving stays.
+- **N9:** a built house keeps its floor, whatever road is drawn behind it. Before, one house of a row went from 2.2 m to 8.3 m (`house_floor.gd`). Raising or lowering the piazza with its own buttons takes its houses along by the same step.
+- **Not perfect:** around 11 in the morning the hill throws a saw-toothed shadow on the earth bank of a piazza being built; on a steep site near the sea some stakes stand away from its edge; the man's step round the child is quick.
+- **Checks:** new rule tests `site_ground`, `house_floor`, `porto_vecchio_ground`; `tests/qa/behind_row.gd` draws the row and the road behind it with real clicks. Made towns only: his own Slot 3 has not come.
+
 ## v1.460 · Ten saves, Delete, upgrades with Shift, lime's limit and more
 Eleven points of Adam's list of 27 December 2026 (plan, Part N, batch 1). Pictures: `docs/progress/adam-feedback-2026-12-27/`.
 - **N4:** a fishing boat shows only the fish that is for the town. What the family keeps is on its card.
