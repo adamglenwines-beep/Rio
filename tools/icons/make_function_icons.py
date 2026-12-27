@@ -15,7 +15,7 @@ OUT = os.path.join(ROOT, "godot", "ui", "icons", "functions")
 PICTURES = {"home": "home", "fishing": "fishing", "shellfish": "shellfish", "anchovy": "anchovy", "lemon_grower": "lemon_grower",
             "woodcutter": "woodcutter", "quarry": "quarry", "winemaker": "winemaker", "osteria_house": "osteria",
             "fibre_gatherer": "fibre_gatherer", "clothing_workshop": "clothing_workshop", "clay_digger": "clay", "potter": "pottery",
-            "baker": "bread", "olive_grower": "olives"}
+            "baker": "bread", "olive_grower": "olives", "furniture_maker": "furniture"}
 SIDE = 128
 PALE, PALE_W = (255, 249, 232), 7          # odd: the size of the filter that widens the shape, on the finished picture
 DARK, DARK_W, DARK_A = (40, 30, 22), 5, 0.55

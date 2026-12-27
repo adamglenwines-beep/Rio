@@ -1,5 +1,5 @@
-AT='/home/user/wt/slope'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-slope'
-LIMIT=1740
+AT='/home/user/wt/wood'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wood'
+LIMIT=600
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/slope/p1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stands.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/slope/p1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '600' '/tmp/claude-0/s/694582732614/scratchpad/wood/bench.log' 'xvfb-run' '-a' '-s' '-screen 0 1500x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '-s' '/tmp/claude-0/s/694582732614/scratchpad/wood/bench.gd' '--' '--out=/tmp/claude-0/s/694582732614/scratchpad/wood/b1-')

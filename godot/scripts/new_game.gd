@@ -40,7 +40,6 @@ static func forget() -> void:
 	Ramps.reset()                                             # R1: the steps made into ramps
 	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
-	Levelling.stands = []                                     # N26
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
 	SaveGame.spots = {}
