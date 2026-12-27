@@ -34,8 +34,6 @@ static func spot(home: Vector2, good: String, resources: Array):
 		var c: Vector2 = r.at
 		var rad := float(r.radius)
 		var d := maxf(0.0, c.distance_to(home) - rad)
-		if r.has("soil"):                                      # O13: green ground before yellow
-			d = Fertility.rank(str(r.kind), d, r.soil)
 		if d < bd:
 			bd = d
 			var spots: Array = r.get("spots", [])                  # K7: a terrace the player planted says itself where one stands between its trees

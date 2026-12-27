@@ -3940,8 +3940,6 @@ func _unhandled_input(e: InputEvent) -> void:
 					if game_ui:
 						game_ui.update()
 					return
-				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
-					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
 				if tool != "select":                    # issue 2: Esc always comes back to the neutral tool

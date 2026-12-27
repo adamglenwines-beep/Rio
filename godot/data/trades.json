@@ -327,7 +327,7 @@
    "maker": "lemon grower famil",
    "place": "lemon stall",
    "verb": "kept by the growers",
-   "keeps_days": 7
+   "keeps_days": -1
   },
   "wine": {
    "need": "osteria",
@@ -336,7 +336,7 @@
    "maker": "winemaker famil",
    "place": "osteria",
    "verb": "drunk at home by the winemakers",
-   "keeps_days": 1
+   "keeps_days": -1
   },
   "clothing": {
    "placeholder": true,
@@ -346,7 +346,7 @@
    "maker": "clothing workshop famil",
    "place": "clothing stall",
    "verb": "worn by the makers",
-   "keeps_days": 1
+   "keeps_days": -1
   },
   "pottery": {
    "need": "pottery",
@@ -355,7 +355,7 @@
    "maker": "potter famil",
    "place": "pottery stall",
    "verb": "kept by the potters",
-   "keeps_days": 1
+   "keeps_days": -1
   },
   "bread": {
    "need": "food",
@@ -364,7 +364,7 @@
    "maker": "baker famil",
    "place": "bread stall",
    "verb": "eaten by the bakers",
-   "keeps_days": 1
+   "keeps_days": -1
   },
   "oil": {
    "need": "oil",
@@ -373,9 +373,10 @@
    "maker": "olive grower famil",
    "place": "oil stall",
    "verb": "kept by the growers",
-   "keeps_days": 1
+   "keeps_days": -1
   },
   "salted_fish": {
+   "keeps_days": -1,
    "need": "food",
    "from": "the salted fish stall",
    "name": "salted fish",
@@ -944,7 +945,25 @@
  },
  "press_on": true,
  "keeping": {
-  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made; -1 = never spoils). What is left at the end of a day goes back on its stall the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). Adam set fish 1 (later dried to keep), shellfish 1, lemons about a week, firewood never; the others are left at 1 for him to choose.",
+  "about": "Issue 19 (v1.144, scripts/keeping.gd): a day good keeps goods.<good>.keeps_days days (1 = only the day it is made; -1 = never spoils). What is left at the end of a day goes back on its stalls the next morning, oldest sold first, until it spoils. most_units = the most units of one good a town carries over (a cap so a good that never spoils cannot pile up without end). O8, O9 (Adam, 28 Dec 2026): seafood spoils at 22:00 the day after it was landed (real_carry.json fish); salted fish, lemons, bread, oil, wine, pottery, clothing and firewood never spoil.",
+  "rest": {
+   "about": "O8, O9 (28 Dec 2026): what keeps must not pile up without end, so its makers rest while the town holds enough. goods = the goods this is for. Enough = the town's own limit (Production screen, limits.json) or, with none set, `days` days of what the town uses: the most that was bought and sent away in one of its last `use_days` days, and never less than `least`. Each day just so many families work as make one day's use, and `catch_up` of what is missing from (or over) enough; the rest of them make only what they use at home. On the lowest town level, where families buy at the maker's door, nobody rests, but no more than that goes to the stalls. most_units = the most of one of these goods a town carries over in the day's sum. on = false: nobody rests. Claude's picks, but for the town's own limit.",
+   "on": true,
+   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing"],
+   "days": 3,
+   "use_days": 4,
+   "least": 12,
+   "catch_up": 0.5,
+   "most_units": 500,
+   "words": {
+    "rest": "%d of %d rest: the town holds %d %s, enough",
+    "little": "%d of %d rest: the town uses only %d %s a day",
+    "all": "Resting: the town holds %d %s, enough",
+    "tiles": "Only roof tiles: the town holds %d %s, enough",
+    "door": "Makes less: the town holds %d %s, enough",
+    "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
+   }
+  },
   "most_units": 200
  },
  "direct": {
