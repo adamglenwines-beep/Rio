@@ -53,11 +53,13 @@ static func recipe(good: String) -> Dictionary:
 		var W: Dictionary = Works.cfg.works[kind]
 		if (W.makes as Dictionary).has(good):
 			var inputs := {}
-			for g in W.get("takes_spare", {}):
-				inputs[g] = {"n": int(W.takes_spare[g]), "spare": true}
+			var times := 1
+			if W.has("takes_live"):                                 # O7: the leftovers, at most so many a day (the first of its foods stands for all)
+				inputs[W.takes_live.goods[0]] = {"n": int(W.takes_live.most), "spare": true}
+				times = int(W.takes_live.most) / int(W.takes_live.each_salt)
 			for g in W.get("takes", {}):
-				inputs[g] = {"n": int(W.takes[g]), "spare": false}
-			return {"kind": kind, "name": str(W.name), "inputs": inputs, "makes": int(W.makes[good]), "works": true, "used_reason": str(W.used_reason)}
+				inputs[g] = {"n": int(W.takes[g]) * times, "spare": false}
+			return {"kind": kind, "name": str(W.name), "inputs": inputs, "makes": int(W.makes[good]) * times, "works": true, "used_reason": str(W.used_reason)}
 	for kind in Trades.cfg.trades:
 		if not (Trades.cfg.trades[kind] is Dictionary):
 			continue
@@ -74,8 +76,8 @@ static func users_of(key: String) -> Array:
 	var out := []
 	for kind in Works.cfg.works:
 		var W: Dictionary = Works.cfg.works[kind]
-		for part in ["takes_spare", "takes"]:
-			for g in W.get(part, {}):
+		for part in [W.get("takes_live", {}).get("goods", []), W.get("takes", {})]:
+			for g in part:
 				if (str(g) if Records.is_stored(str(g)) else Records.day_key(str(g))) == key:
 					out.append({"name": str(W.name), "reason": str(W.used_reason)})
 	return out
@@ -331,6 +333,9 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 			var key := str(g) if Records.is_stored(str(g)) else Records.day_key(str(g))
 			var s := source(ids, key, days)
 			var asks := float(n * int(R.inputs[g].n))
+			for o in R.inputs:                                      # O7: a works for what is left over asks for no more than there was
+				if bool(R.inputs[o].spare):
+					asks = minf(asks, (avg(ids, Records.day_key(str(o)), str(R.used_reason), days) + avg(ids, Records.day_key(str(o)), "spoiled", days)) * float(R.inputs[g].n) / float(R.inputs[o].n))
 			s.to = "works"
 			s.label = str(W.set_aside) if bool(R.inputs[g].spare) else (str(W.from_stock) if Records.is_stored(key) else str(W.transport))
 			s.carried = avg(ids, key, str(R.used_reason), days)

@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.477).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.478).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -17,6 +17,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.475, stone bases (N25):** your small mule stable no longer hangs in the air. Its plain grey base becomes a real terrace with N26.
 - **v1.476, fishing with a rod (N1):** give a house by the sea the fishing function while there is no boat for it, and look at the shore near it between morning and 16:00.
 - **v1.477, what keeps and what spoils (O8, O9):** click a lemon grower when the town has plenty: the card says "enough" and the family rests.
+- **v1.478, the salting house saves leftovers (O7):** click a salting house: it says how many fish it saved last night, how many spoiled and why, and how much salt is left.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -58,8 +59,13 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - Whoever needs something fetches it themselves after 3 hours if nobody came, so building never stops for good.
   - Families buy other goods on their one shopping walk, so no extra figures on the lanes.
   - A boat leaves with what is on the quay. A building you place by hand is still paid from the store at once.
+- **O7, carrying to the salting house starts at 15:00,** and the stall's family helps, because porters are busy until evening. Carts do not go there.
+- **O7, the town keeps up to 100 salted fish** (was 40). Your own limit goes first.
+- **O7, the test game's player now buys 15 salt from each ship** (was 5) and adds a fishing family sooner. Without that it no longer passed.
 
 ## 3. Not finished
+- **A mistake with something private (27 Dec):** two helpers' test scripts went to GitHub with picture runs. They hold some map points and lane numbers from your town: no save, no picture, no name. They are in the history of the branch `pictures/run2`, which only our picture runs use. The scripts are stopped now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
+- **v1.476 on your PC is as fast as v1.470:** an ordinary picture 65 thousandths of a second in both, freezes 0.6 to 0.9 seconds a minute against 0.7. In the first of its two runs there was one stop of 1.9 seconds while a picture was drawn, and not in the second. Likely the graphics card prepared something new once; not proven. The next test will show whether it comes back.
 - **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
@@ -72,6 +78,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O5, what falls short:** in a very new village that sells from its doors, "made" can be 1 or 2 fish out for a day.
 - **N1, what falls short:** where no good spot is found near a house, the fish still counts but nobody is seen fishing.
 - **O8/O9, what falls short:** wood still piles up without end, as before.
+- **O7, what falls short:** salt runs out quickly when there is much to save, so buy more of it. Of several salting houses close together, the nearest gets most of the fish.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
