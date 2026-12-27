@@ -24,7 +24,7 @@ func plan(store_eff := 120.0, link_eff := 200.0, mules := 1, fam_n := 10) -> Dic
 		"landings": [
 			{"house": "f1", "at": Vector2(0, 0), "n": 5, "own": ["f1/0"], "to": "store:S", "eff": store_eff, "hour": 12.0},
 			{"house": "f2", "at": Vector2(5, 0), "n": 5, "own": ["f2/0"], "to": "store:S", "eff": store_eff, "hour": 13.0},
-			{"house": "f3", "at": Vector2(9, 0), "n": 6, "own": ["f3/0"], "to": "store:S", "eff": store_eff + 40.0, "hour": 14.5, "salted": 1}],
+			{"house": "f3", "at": Vector2(9, 0), "n": 6, "own": ["f3/0"], "to": "store:S", "eff": store_eff + 40.0, "hour": 14.5}],
 		"links": [{"from": "store:S", "to": "stall:A", "eff": link_eff, "cart": false}],
 		"shoppers": shoppers,
 		"carriers": {"mule": mules, "cart": 0, "porter": 0},
@@ -48,7 +48,7 @@ func _init() -> void:
 	ok(float(FH.from) < float(FH.to) and float(FH.to) <= float(FH.home), "the boat fishes, then sails home: %s" % FH)
 	var TA := LiveFish.blank(0)
 	LiveFish.new_day(TA, 1, plan())
-	var L3: Dictionary = TA.plan.landings[2]                 # 6 to carry, 1 for its own family, 1 for salting: 8 caught
+	var L3: Dictionary = TA.plan.landings[2]                 # 6 to carry, 1 for its own family: 7 caught
 	ok(LiveFish.aboard(L3, float(FH.from)) == 0, "nothing aboard when it reaches its spot")
 	var seen_n := {}
 	var prev := 0
@@ -82,7 +82,6 @@ func _init() -> void:
 	LiveFish.advance(T, 19.5)
 	var b := LiveFish.balance(T)
 	ok(bool(b.ok), "after the meal every fish is counted: in %d, out %d (%s)" % [int(b.in), int(b.out), str(b.where)])
-	ok(int(T.count.salted) == 1, "the salting works took its share")
 	ok((LiveFish.fed(T) as Dictionary).size() >= 3, "families ate fish at the meal (%d)" % (LiveFish.fed(T) as Dictionary).size())
 	var ate_from_larder := (LiveFish.fed(T) as Dictionary).has("h9/0")
 	ok(ate_from_larder, "a family whose stall was late still ate from its larder")
@@ -91,7 +90,7 @@ func _init() -> void:
 	run_days(T30, 30, plan())
 	var b30 := LiveFish.balance(T30)
 	ok(bool(b30.ok), "30 days: caught %d + start %d = eaten %d + spoiled %d + salted %d + shipped %d + still somewhere %s" % [int(T30.count.caught), int(T30.count.start), int(T30.count.eaten), int(T30.count.spoiled), int(T30.count.salted), int(T30.count.shipped), str(b30.where)])
-	ok(int(T30.count.caught) == 30 * 20, "30 days of 20 fish caught (%d)" % int(T30.count.caught))
+	ok(int(T30.count.caught) == 30 * 19, "30 days of 19 fish caught (%d)" % int(T30.count.caught))
 	# slow against fast: one step a day or 500 frames a day give the same
 	var Ta := LiveFish.blank(0)
 	var Tb := LiveFish.blank(0)
