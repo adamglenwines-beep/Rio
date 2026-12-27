@@ -122,6 +122,20 @@ func _initialize() -> void:
 	LiveFish.set_plan(Tm, plan([landing("f", 10, ["f/0", "f/1"])]))
 	LiveFish.advance(Tm, 29.0)
 	ok(int(Tm.count.caught) == 8 and bool(LiveFish.balance(Tm).ok), "two families, a second boat at noon: 6 and 2, no more that day (%d)" % int(Tm.count.caught))
+	for at_hour in [8.0, 9.6, 12.0]:                           # saved and loaded: before he lands it, while he carries it, and after
+		var Ts := LiveFish.blank(0)
+		LiveFish.new_day(Ts, 1, plan([landing("f", 1, ["f/0"], true)]))
+		LiveFish.advance(Ts, at_hour)
+		var was_all := LiveFish.towns
+		LiveFish.towns = {0: Ts}
+		var saved = str_to_var(var_to_str(LiveFish.to_save()))
+		LiveFish.towns = {}
+		LiveFish.from_save(saved)
+		var Tl: Dictionary = LiveFish.towns.values()[0]
+		LiveFish.set_plan(Tl, plan([landing("f", 1, ["f/0"], true)]))
+		LiveFish.advance(Tl, 29.0)
+		ok(int(Tl.count.caught) == 2 and bool(LiveFish.balance(Tl).ok), "saved and loaded at %.1f: 2 that day, all counted (%d)" % [at_hour, int(Tl.count.caught)])
+		LiveFish.towns = was_all
 	# --- his day
 	var L := landing("f", 1, ["f/0"], true)
 	var H := Angling.hours(L, 0)
