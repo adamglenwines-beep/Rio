@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.472).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.475).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -12,6 +12,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.471, the rope man's clothes (O3):** look at a fisherman close by, at his oars and pulling the boat up.
 - **O12, the mock-up of deliveries on the map:** five pictures of your town, in Rio-reference, `briefs/o12-mock-up-2026-12-28/`, on the branch `claude/amazing-carson-6ziqxe`. The game itself has none of it yet; it is built after O11.
 - **v1.472, the night sky (N41):** look out over the sea after 20:00, with the camera low.
+- **v1.473, the olive press is a house (O2):** placed buildings, the press, then click a house. Best on one with free ground beside it, so that the mill fits.
+- **v1.474, the production graph (O5):** open it on fish. The line under it says what spoiled last night. Before, it always said 0.
+- **v1.475, stone bases (N25):** your small mule stable no longer hangs in the air. Its plain grey base becomes a real terrace with N26.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -35,8 +38,15 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O12, your open points, as I decided them:** the small sign with porter, mule and cart shows on every arrow once you are closer than 100 m; a preferred cart that waits for a full load is not overtaken; from boat to store the family still carries unless you prefer mules or carts there; Control and right click puts a whole good back to normal.
 - **N41, the sky turns 12 degrees in a night,** not half round as in reality: a night lasts only 25 seconds at 1x. Number: `turn.degrees` in `godot/data/night_sky.json`.
 - **N41, the bright part of the Milky Way stands low in the south-east every night.** The night sky is a lighter blue than before, and clouds are thinner at night so that the stars show.
+- **O2, every family in a press house works the press,** so none of them carries or sells. A small house is the better choice.
+- **O2, a press costs 40 coin as before; 20 come back** if you give the house another function.
+- **O2, soft violet walls, like ripe olives.** Colour: `olive_press` in `godot/data/trades.json`. Big presses already standing in a saved town are gone.
+- **O5, "Supply" on the graph now counts only what families really fetched,** so the blue line can be lower than before. The game itself did not change, only what is shown.
+- **N25, the base also shows in the boxes view,** where the building itself is hidden.
+- **O13 (fertility) is begun before O11,** not after it as the plan says: it hardly touches the carrying, so the time is not lost. Its numbers are looked at again after O11.
 
 ## 3. Not finished
+- **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
 - **N2, what falls short:** close up the foam is flatter and creamier than in your stills. Not timed on your PC (in the cloud: no slower than the old foam, within 2%).
@@ -44,6 +54,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
 - **O3, what falls short:** his trouser leg crumples for a moment as it goes over the boat's rail.
 - **N41, what falls short:** the sea does not mirror single stars. Close up the Milky Way looks a little brushed.
+- **O2, what falls short:** on narrow fronts there is often only the board. In the shade the violet looks bluish.
+- **O5, what falls short:** in a very new village that sells from its doors, "made" can be 1 or 2 fish out for a day.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
