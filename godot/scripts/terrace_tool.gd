@@ -371,6 +371,8 @@ func plant(w: Dictionary, kind: String) -> void:
 ## A wall came, went or was planted. (The ground, its stones and its plants follow by themselves: TerraceView.) How far every house is from the nearest vines, lemons
 ## and olives is measured again; only where that changes what a grower does is the town's day worked out again. `said_`: what to tell the player, with who stands idle now.
 func _changed(said_: String) -> void:
+	measure()
+	f._land_ways.clear()                                       # (and who walks to his trees goes round the walls as they are now)
 	var again_ := false
 	var idle := {}                                             # trade -> families that have nowhere to work now
 	for h in f.plots.houses:
@@ -393,6 +395,61 @@ func _changed(said_: String) -> void:
 		f.refresh(false, true)
 	_say(said_)
 	_redraw()
+
+
+## What the town has built on every planted terrace, looked at again: when a wall or its crop changes, and whenever the town is worked out anew (plot_field.gd
+## _rest_ground), so before anybody asks how far his trees are. A plot that is only approved takes nothing yet.
+## (Only where something has come or gone near a wall since it was last looked at: 4 ms for each such wall here, next to nothing for the others.)
+func measure() -> void:
+	if not Terraces.some:
+		return
+	var things := []                                            # [the box round it, what it is], of all the town
+	for h in f.plots.houses:
+		things.append([Rect2(h.m, Vector2.ZERO).grow(12.0), hash([h.poly, h.has("pid") or h.has("of_pid") or Play.is_approved(h)])])
+	for L in f.plots.lines:
+		var box := Rect2(L.pts[0], Vector2.ZERO)
+		for p in L.pts:
+			box = box.expand(p)
+		things.append([box, hash(L.pts)])
+	for s in f.services:
+		var far := 30.0 if not s.has("pts") else 90.0             # (a breakwall is long)
+		things.append([Rect2(s.at, Vector2.ZERO).grow(far), hash([s.kind, s.at, s.get("dir"), s.get("poly"), s.get("pts"), s.get("pad_y"), s.get("land"), Towns.rim(s.at, 0.0) if Towns.has_piazza(str(s.kind)) else 0.0])])
+	for P in Levelling.pads:
+		things.append([Rect2(P.get("at", P.get("c", Vector2.ZERO)), Vector2.ZERO).grow(40.0), hash(P)])
+	for r in f.ramps().on_ground():
+		var poly := PackedVector2Array(Ramps.shape(r, 0.0, 0.5))
+		things.append([Rect2(poly[0], Vector2.ZERO).grow(20.0), hash(poly)])
+	for w in Terraces.walls:
+		if not Terraces.is_crop(str(w.crop)):
+			continue
+		var all := Rect2(w.line[0], Vector2.ZERO)
+		for p in w.line:
+			all = all.expand(p)
+		all = all.grow(float(Terraces.cfg.limits.most_deep) + 8.0)
+		var near := [f.plots.half_w]
+		for t in things:
+			if (t[0] as Rect2).intersects(all):
+				near.append(t[1])
+		var seen := hash(near)
+		if w.has("seen") and w.seen == seen:
+			continue
+		w["seen"] = seen
+		var stop := Terraces.town_stop(f, w.line[w.line.size() / 2], float(w.len) * 0.5 + 20.0)
+		Terraces.measure(w, func(p: Vector2) -> String:
+			var t: String = stop.call(p)
+			return "" if t == "plot you approved" else t)
+
+
+## What stands on a terrace, in words: "houses and a lane".
+func over_words(w: Dictionary) -> String:
+	var over: Dictionary = w.get("over", {})
+	var kinds := over.keys()
+	kinds.sort_custom(func(a, b): return over[a] > over[b])
+	var out := []
+	for k in kinds.slice(0, 3):
+		var many: bool = str(k) == "house" and f.plots.houses.filter(func(h): return h.kind != "annex" and Terraces._gone_at(w, h.m)).size() > 1
+		out.append(say("houses") if many else Terraces.word(str(k)))
+	return ", ".join(out.slice(0, -1)) + (" and " if out.size() > 1 else "") + str(out[-1]) if not out.is_empty() else ""
 
 
 ## The families who work on this terrace: growers whose nearest planted ground it is.
@@ -424,14 +481,25 @@ func crop_words(w: Dictionary) -> String:
 	var C := Terraces.crop_of(str(w.crop))
 	var T_: Dictionary = Trades.cfg.trades[C.trade]
 	var who := str(T_.name).trim_suffix(" family")
-	return say("grows") % C.what + " " + (say("serves") % [HouseFacts.cap(who), int(T_.near_within), workers(w)] if Terraces.workable(w) else say("card_small") % [who, int(Terraces.cfg.crops.least_area)])
+	var least := int(Terraces.cfg.crops.least_area)
+	var t := say("grows") % C.what + " "
+	if Terraces.workable(w):
+		return t + say("serves") % [HouseFacts.cap(who), int(T_.near_within), workers(w)]
+	if Terraces.area(w) < least:
+		return t + say("card_small") % [who, least]
+	return t + (say("card_built") % [who, least] if Terraces.free_area(w) < least else say("card_no_tree") % who)
 
 
 ## The card of a finished wall: [title, words, what comes back, why it must stay ("" = it may go)].
 func card(w: Dictionary) -> Array:
 	var long: float = maxf(1.0, w.len - 2.0 * Terraces.TAPER)
 	var D := Terraces.deep_of(w)
-	return [say("title"), "%s\n%s\n%s" % [say("card") % [long, metres(Terraces.H), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)], crop_words(w), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
+	var t := say("card") % [long, metres(Terraces.H), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)]
+	var on_it := over_words(w)
+	if on_it != "":
+		var free := Terraces.free_area(w)
+		t += " " + say("card_over") % [HouseFacts.cap(on_it), "s" if (w.over as Dictionary).size() == 1 and on_it != say("houses") else "", say("most_of") if free < Terraces.area(w) * 0.5 else say("part_of"), free]
+	return [say("title"), "%s\n%s\n%s" % [t, crop_words(w), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
 
 
 var said := ""                              # the last thing told (for the tests)

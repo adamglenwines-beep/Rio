@@ -147,7 +147,10 @@ func _do_growers() -> void:
 				if absf(f.height(a.x, a.y) - f.height(b.x, b.y)) / maxf(a.distance_to(b), 0.01) > 1.5:
 					print("Crops:   steep at %s, steps %s, in a wall's face %s" % [a, f.plots.lane_dist(a), Terraces.spot(a).y > 1.5 or Terraces.spot(b).y > 1.5])
 				climb = maxf(climb, absf(f.height(a.x, a.y) - f.height(b.x, b.y)) / maxf(a.distance_to(b), 0.01))
-		check(climb < 2.2, "his way goes round the walls (at their low ends a step of half a metre at most)")
+		var up := 0.0
+		for i in way.size() - 1:
+			up = maxf(up, f.feet().rise_of(way[i], way[i + 1]))
+		check(up < 0.9, "his way goes round the walls: at most %.2f m up in a metre" % up)
 		print("Crops: his way: %d m, straight %d m, steepest %.1f" % [Terraces.lengths(way)[-1], (g[0].home as Vector2).distance_to(g[0].spot), climb])
 	# ---- replanted under the lemon grower, from the card
 	var ids := Terraces.walls.map(func(q): return q.id)
@@ -170,6 +173,26 @@ func _do_growers() -> void:
 	f.finish_steps()
 	w = await _day()
 	check(_made(w, "wine") == 0 and _why(w, "winemaker") != "", "the winemaker is idle: %s" % _why(w, "winemaker"))
+	# ---- a lane right along the flat with the lemons: the trees go, and he has nothing left to pick
+	var wl: Dictionary = Terraces.wall(ids[0])
+	var had := Terraces.free_area(wl)
+	var lane := PackedVector2Array()
+	for k in 5:
+		var q: Vector2 = Terraces.at_length(wl.line, Terraces.lengths(wl.line), float(wl.len) * (0.12 + 0.19 * k))
+		lane.append(q + Terraces.grad(wl.isle, q).normalized() * 3.0)
+	await _cam(spot, 60, -70, 80)
+	await _tool("draw")
+	for q in lane:
+		await P._in_click(P._in_at(q))
+	await P._in_key(KEY_ENTER)
+	await _frames(4)
+	f.finish_steps()
+	await P._in_key(KEY_ESCAPE)
+	w = await _day()
+	print("Crops: card: ", f.terraces().card(wl)[1])
+	check(Terraces.free_area(wl) < had * 0.6, "a lane on the lemons: %.0f of %.0f m2 are still free" % [Terraces.free_area(wl), had])
+	check(f.terraces().over_words(wl) == "a lane" and f.terraces().card(wl)[1].contains("still free"), "the card says so")
+	check(_made(w, "lemons") == 0 and f.terraces().workers(wl) == 0 and _why(w, "lemon_grower") != "" and f.gatherers(0).is_empty(), "the lemon grower is idle: %s" % _why(w, "lemon_grower"))
 	print("Crops: growers: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 
 

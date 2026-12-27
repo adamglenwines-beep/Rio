@@ -143,18 +143,19 @@ func planted() -> void:
 			continue
 		there[w.id] = true
 		var mark := hash([w.isle, w.K, w.line, w.built, w.crop])
-		if _own.has(w.id) and _own[w.id].mark == mark:
+		var rows := Terraces.rows(w)
+		if _own.has(w.id) and _own[w.id].mark == mark and is_same(_own[w.id].rows, rows):
 			continue
 		if _own.has(w.id):
 			dirty.merge(_own[w.id].keys)
 		var kind := str(Terraces.crop_of(str(w.crop)).tree)
 		var list := []
 		var keys := {}
-		for t in Terraces.rows(w):
-			var one := [kind, t.at, t.size, float(t.turn) * TAU, 1.0 - float(t.shade) * float(cfg().shade_vary)]
+		for t in rows:
+			var one := [kind, t.at, t.size, float(t.turn) * TAU, 1.0 - float(t.shade) * float(cfg().shade_vary), t]
 			list.append(one)
 			keys[_key(one)] = true
-		_own[w.id] = {"mark": mark, "list": list, "keys": keys}
+		_own[w.id] = {"mark": mark, "rows": rows, "list": list, "keys": keys}
 		dirty.merge(keys)
 	for id in _own.keys():
 		if not there.has(id):
@@ -173,7 +174,7 @@ func planted() -> void:
 		if trees.is_empty():
 			continue
 		var b := _batch(key, trees)
-		b["own"] = true
+		b["own"] = trees.map(func(t): return t[5])
 		_own_batches[key] = b
 		for i in b.at.size():
 			_place(b, i)
@@ -453,7 +454,9 @@ func _place(b: Dictionary, i: int) -> bool:
 		var here := DrawnGround.at(p)
 		y = here.x
 		no = _hangs(p, here)
-	if not no and b.has("own"):                            # K7: he planted it: on the flat ground of his terrace
+	if b.has("own"):                                       # K7: one that the rules have given up is not drawn, and nobody picks there (Terraces.measure)
+		no = no or not Terraces.stands(b.own[i])
+	if not no and b.has("own"):                            # he planted it: on the flat ground of his terrace
 		y = DrawnGround.at(p).x
 		b.y[i] = y
 		slope = 0.0
