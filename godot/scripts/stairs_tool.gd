@@ -10,6 +10,7 @@ extends RefCounted
 ## A new kind of raised ground (N26: terraces under placed buildings) needs one more entry in _edges() and one in _resolve().
 
 const Own := preload("res://scripts/own_stairs.gd")
+const WORLD := 19.0                         # how far round a spot what stands there is gathered: the longest flight and half a square (metres)
 const FlightStone := preload("res://scripts/flight_stone.gd")
 
 var f: PlotField
@@ -124,11 +125,15 @@ func _down(top: Vector2, way: Vector2, y: float, land: Callable, rise := 0.0, tr
 		return {"why": "flat"}
 	var n := 0
 	var low := 0.0
-	for i in range(1, int(Own.cfg.most) + 2):
+	var most := int(Own.cfg.most)
+	var i := 1
+	while i <= most + 1:
 		n = i
 		low = land.call(top + way * (i * tread))
-		if y - i * rise <= low + 0.02:
+		var gap := y - i * rise - low - 0.02
+		if gap <= 0.0:
 			break
+		i = maxi(i + 1, mini(i + int(gap / (rise + tread * 2.0)), most + 1)) if i <= most else i + 1   # (far above the ground the next steps cannot reach it: ground is no steeper than 2 to 1 upwards; asking the ground is the dear part)
 	if n > int(Own.cfg.most):
 		return {"why": "sea" if low < 0.0 else "deep"}
 	if low < -float(Own.cfg.wet) and f.feet().depth(top + way * n * tread) > float(Own.cfg.wet):
@@ -154,7 +159,7 @@ func _turned(top: Vector2, out: Vector2, way: Vector2, y: float, land: Callable)
 	var F := _down(head, way, y, land)
 	if F.has("why"):
 		return F
-	for k in range(1, int(F.n) + 1):                                # (where the wall bends towards them they would go into it, where it bends away the ground may be a pit)
+	for k in range(1, int(F.n) + 1, 2):                             # (where the wall bends towards them they would go into it, where it bends away the ground may be a pit)
 		for sd: float in [-0.8, 0.8]:
 			var p := head + way * (k - 0.5) * float(F.long) / int(F.n) + out * half * sd
 			var g: float = land.call(p)
@@ -243,11 +248,17 @@ func _stands(m: Dictionary) -> bool:
 
 # ------------------------------------------------------------------ edges
 
+## The record of meetings, asked for once in a look: to find out whether it still holds takes a third of a millisecond each time.
+var _rec_kept: RefCounted = null
+func _rec() -> RefCounted:
+	return _rec_kept if _rec_kept != null else f.meets()
+
+
 ## Every edge of raised ground near the pointer: [{"on", "top" (the spot on it), "way" (out), "y", "far", "of"}, ...].
 func _edges() -> Array:
 	var near := float(Own.cfg.near)
 	var out := []
-	var A: RefCounted = f.meets()
+	var A: RefCounted = _rec()
 	var h: Vector2 = f._hover
 	for n in A.surf.size():
 		var s: Dictionary = A.surf[n]
@@ -260,8 +271,10 @@ func _edges() -> Array:
 				best = e
 		if not best.is_empty() and best[2] <= near:
 			out.append({"on": "pad" if s.k == "piazza" else "quay", "top": best[0], "way": best[1], "y": s.y, "far": best[2], "of": s.s, "n": n})
-	for p: Vector2 in [h, _on_y(f.lane_y_at(h))]:
-		out.append_array(_lane_edges(p, near * 0.6))
+	var ns: Array = f.plots.nearest_sample(h)                      # (the slow part is to find the road: the spot where the ray comes through its height is asked of the same one)
+	if int(ns[0]) >= 0 and int(ns[0]) < f.lane_ys.size():
+		for p: Vector2 in [h, _on_y(f.lane_ys[int(ns[0])][int(ns[1])])]:
+			out.append_array(_lane_side(int(ns[0]), int(ns[1]), p, near * 0.6))
 	out.append_array(_terrace_edges(h, near))
 	return out
 
@@ -277,14 +290,23 @@ func _on_y(y: float) -> Vector2:
 ## The two sides of the road nearest to a spot.
 func _lane_edges(p: Vector2, near: float) -> Array:
 	var ns: Array = f.plots.nearest_sample(p)
-	var li := int(ns[0])
-	if li < 0 or li >= f.lane_ys.size() or li >= f.plots.lines.size() or float(ns[2]) > f.plots.half_w + near:
+	return _lane_side(int(ns[0]), int(ns[1]), p, near)
+
+
+## ... of the road li, near its point k: the nearest of its points is looked for from there, step by step.
+func _lane_side(li: int, k: int, p: Vector2, near: float) -> Array:
+	if li < 0 or li >= f.lane_ys.size() or li >= f.plots.lines.size():
 		return []
 	var L: Dictionary = f.plots.lines[li]
-	var k := int(ns[1])
+	var pts: PackedVector2Array = L.pts
+	for go: int in [1, -1]:
+		while k + go >= 0 and k + go < pts.size() and pts[k + go].distance_squared_to(p) < pts[k].distance_squared_to(p):
+			k += go
+	if pts[k].distance_to(p) > f.plots.half_w + near:
+		return []
 	var i := maxi(0, k - 1)
 	var j := mini((L.pts as PackedVector2Array).size() - 1, k + 1)
-	if i == j or not f.meets().paving_at(p) < 0:
+	if i == j or not _rec().paving_at(p) < 0:
 		return []
 	var t := (L.pts[j] - L.pts[i] as Vector2).normalized()
 	var on_ := Geometry2D.get_closest_point_to_segment(p, L.pts[i], L.pts[k])
@@ -296,7 +318,7 @@ func _lane_edges(p: Vector2, near: float) -> Array:
 	var top := on_ + way * f.plots.half_w
 	if absf((p - on_).dot(way) - f.plots.half_w) <= near and absf((p - on_).dot(t)) < 0.4:
 		var steep := absf(float(f.lane_ys[li][j]) - float(f.lane_ys[li][i])) / maxf(0.1, L.pts[i].distance_to(L.pts[j]))
-		out.append({"on": "lane", "top": top, "way": way, "y": f._on_lane_y(li, k, on_) - 0.05, "far": top.distance_to(p), "of": li, "steep": steep})
+		out.append({"on": "lane", "k": k, "top": top, "way": way, "y": f._on_lane_y(li, k, on_) - 0.05, "far": top.distance_to(p), "of": li, "steep": steep})
 	return out
 
 
@@ -337,7 +359,9 @@ func look() -> Dictionary:
 	if key == _ghost_for:
 		return _ghost
 	_ghost_for = key
+	_rec_kept = f.meets()
 	_ghost = _look()
+	_rec_kept = null
 	return _ghost
 
 
@@ -360,8 +384,9 @@ func _look() -> Dictionary:
 ## The flight at an edge, or a little further along it where there is no room at that very spot.
 func _best(E: Dictionary) -> Dictionary:
 	var first := {}
-	for turn: int in ([0, 1, -1] if E.on in ["lane", "terrace"] else [0]):
-		for by: float in Own.cfg.slide:
+	var turns: bool = E.on in ["lane", "terrace"]
+	for turn: int in ([0, 1, -1] if turns else [0]):
+		for by: float in (Own.cfg.slide_turned if turns else Own.cfg.slide):
 			var F := _flight(E, by, turn)
 			if F.is_empty():
 				continue
@@ -381,14 +406,14 @@ func _flight(E: Dictionary, by: float, turn := 0) -> Dictionary:
 	if by != 0.0:                                                  # (the edge bends: looked for anew)
 		var p: Vector2 = (E.top as Vector2) + (E.way as Vector2).orthogonal() * by
 		if E.on in ["pad", "quay"]:
-			var g := Own.on_edge(f.meets().surf[E.n].ring, true, p, float(Own.cfg.smooth), -1.0)
+			var g := Own.on_edge(_rec().surf[E.n].ring, true, p, float(Own.cfg.smooth), -1.0)
 			if g.is_empty():
 				return {}
 			e = E.duplicate()
 			e["top"] = g[0]
 			e["way"] = g[1]
 		else:
-			var L := _lane_edges(p, 0.8) if E.on == "lane" else _terrace_edges(p, 0.8)
+			var L := _lane_side(E.of, E.k, p, 0.8) if E.on == "lane" else _terrace_edges(p, 0.8)
 			L = L.filter(func(x): return is_same(x.of, E.of) and (x.way as Vector2).dot(E.way) > 0.5)
 			if L.is_empty():
 				return {}
@@ -431,8 +456,8 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 	for p: Vector2 in [foot, foot + way * 0.4]:
 		if f.feet().depth(p) > float(C.wet) or -PlotField.valley_height(p.x, p.y) > float(C.wet):
 			return "sea"
-	var A: RefCounted = f.meets()
-	var W := _world(top)
+	var A: RefCounted = _rec()
+	var W := _world(E.top)
 	var mine := Own.strip(top, way, float(F.long) - 0.02, float(F.half))
 	var wide := shapes(F, float(C.apart))
 	var stand := Own.strip(top + way * 0.12, way, float(F.long) + float(C.foot), float(F.half))
@@ -475,14 +500,14 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 var _near := {}
 var _near_for := 0
 func _world(p: Vector2) -> Dictionary:
-	var mid := (p / 16.0).round() * 16.0
+	var mid := (p / 12.0).round() * 12.0
 	var key := hash([mid, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version])
 	if key == _near_for:
 		return _near
 	_near_for = key
-	var A: RefCounted = f.meets()
+	var A: RefCounted = _rec()
 	var W := {"flights": [], "solid": [], "doors": [], "lanes": []}
-	var all := Rect2(mid, Vector2.ZERO).grow(30.0)
+	var all := Rect2(mid, Vector2.ZERO).grow(WORLD)
 	var put := func(to: Array, poly: PackedVector2Array, word: String) -> void:
 		var b := Quay.box_of(poly)
 		if b.intersects(all):
@@ -492,7 +517,7 @@ func _world(p: Vector2) -> Dictionary:
 	for s in A.surf:
 		if s.k in ["pier", "landing"]:
 			put.call(W.flights, s.poly, "steps" if s.id is Array else "pier")
-	for b in f.ground_blocks(mid, 30.0):
+	for b in f.ground_blocks(mid, WORLD):
 		put.call(W.solid, PackedVector2Array(b), "building")
 	for h in Play.fixed.values():
 		if h.has("poly"):

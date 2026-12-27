@@ -58,6 +58,7 @@ func places(kind: String, most := 6) -> Array:
 		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < 12.0) and out.size() < most:
 			out.append([L.top, L.way, L])
 	print("Stairs at a %s: %d spots looked at: %s" % [kind, tries.size(), str(why)])
+	told("at a " + kind)
 	return out
 
 
@@ -65,7 +66,23 @@ func look_at_spot(q: Vector2) -> Dictionary:
 	f._hover = q
 	f._hover_ok = true
 	f._ray = [Vector3(q.x, PlotField.height(q.x, q.y) + 50.0, q.y), Vector3.DOWN]
-	return f.stairs().look()
+	var t0 := Time.get_ticks_usec()
+	var L: Dictionary = f.stairs().look()
+	looks.append([(Time.get_ticks_usec() - t0) / 1000.0, "none" if L.is_empty() else "%s %s" % [L.get("on", "own"), L.get("why", "ok")]])
+	return L
+
+
+var looks := []
+## The looks since the last asking: how long they took, by what they found.
+func told(what: String) -> void:
+	var by := {}
+	for l in looks:
+		by[l[1]] = by.get(l[1], []) + [l[0]]
+	for k in by:
+		var a: Array = by[k]
+		a.sort()
+		print("Stairs: ms %s, %s: %d looks, half under %.2f, 9 of 10 under %.2f, longest %.2f" % [what, k, a.size(), a[a.size() / 2], a[int(a.size() * 0.9)], a[-1]])
+	looks.clear()
 
 
 func stone() -> int:
@@ -128,9 +145,17 @@ func run(m_) -> void:
 		if A[kind].is_empty():
 			say(false, "no place at any %s" % kind)
 			continue
+		if QA.has("speed") or QA.has("carry"):
+			continue
 		await one(kind, A[kind][0])
+	if QA.has("carry"):
+		await carry(A)
+		print("Stairs: %d wrong" % bad)
+		m.get_tree().quit(0 if bad == 0 else 1)
+		return
 	await times(A)
-	await rest(A)
+	if not QA.has("speed"):
+		await rest(A)
 	print("Stairs: %d wrong" % bad)
 	m.get_tree().quit(0 if bad == 0 else 1)
 
@@ -180,7 +205,8 @@ func one(kind: String, e: Array) -> void:
 	await click_at(spot)
 	f.set_tool("delete")
 	await frames(2)
-	var mid: Vector2 = (L.top as Vector2) + (e[1] as Vector2) * float(L.long) * 0.5
+	L = f.stairs().standing()[0]                               # (the one that stands: a click reads the edge at its own height, so it may be another spot than places() gave)
+	var mid: Vector2 = (L.top as Vector2) + (L.way as Vector2) * float(L.long) * 0.5
 	await P._in_look(mid, 30.0)
 	await P._in_click(m.get_viewport().get_camera_3d().unproject_position(Vector3(mid.x, (float(L.y) + float(L.low)) * 0.5, mid.y)))
 	await frames(3)
@@ -222,12 +248,58 @@ func times(A: Dictionary) -> void:
 			ms.call("under", S.under)
 			ms.call("terrace edges", func(): S._terrace_edges(q, 2.6))
 			ms.call("lane edges", func(): S._lane_edges(q, 1.6))
-			ms.call("why", func(): S._why(L, {"of": L.of, "steep": 0.0, "n": f.meets().number(L.of.at) if L.on in ["pad", "quay"] else 0} if L.on in ["pad", "quay"] else {"of": L.of, "steep": 0.0}))
+			if L.is_empty() or not L.has("long"):
+				continue
+			ms.call("down", func(): S._down(L.top, L.way, L.y, f.quays().land_y))
+			ms.call("turned", func(): S._turned(L.top, L.way, L.way.orthogonal(), L.y, f.quays().land_y))
+			ms.call("land", func(): f.quays().land_y(L.top))
+			ms.call("raw", func(): PlotField.height_raw(q.x, q.y))
+			ms.call("why", func(): S._why(L, {"of": L.of, "top": L.top, "steep": 0.0, "n": f.meets().number(L.of.at) if L.on in ["pad", "quay"] else 0} if L.on in ["pad", "quay"] else {"of": L.of, "top": L.top, "steep": 0.0}))
 			ms.call("world", func():
 				S._near_for = 0
 				S._world(q))
 			ms.call("all", S._look)
 	print("Stairs: parts in ms ", parts)
+	# the whole picture under the pointer, and a click, beside the same with Steps into a ramp
+	for tool_ in ["ramps", "stairs"]:
+		f.ramps().on = tool_ == "ramps"
+		f.stairs().on = tool_ == "stairs"
+		var d := []
+		var c := []
+		for kind in A:
+			for e in A[kind].slice(0, 3):
+				for k in 6:
+					look_at_spot(e[0] + (e[1] as Vector2) * (0.2 + k * 0.05))
+					f.stairs()._ghost_for = 0
+					var t0 := Time.get_ticks_usec()
+					f._draw_preview()
+					d.append(snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.01))
+			if tool_ == "stairs" and not A[kind].is_empty():
+				var F := look_at_spot(A[kind][0][0] + A[kind][0][1] * 0.1)
+				if F.has("n") and not F.has("why") and not F.has("own"):
+					var t1 := Time.get_ticks_usec()
+					f.stairs().click()
+					c.append("%s %.0f" % [kind, (Time.get_ticks_usec() - t1) / 1000.0])
+					var worst := 0.0
+					for i in 40:
+						t1 = Time.get_ticks_usec()
+						await m.get_tree().process_frame
+						worst = maxf(worst, (Time.get_ticks_usec() - t1) / 1000.0)
+					c.append("longest frame after it %.0f" % worst)
+					if not f.stairs().Own.made.is_empty():
+						f.stairs().remove(f.stairs().Own.made[-1], true)
+						f.finish_steps()
+						await frames(3)
+		if tool_ == "ramps":                                     # (a new plan without any change to the ground: what every click pays at the least)
+			var t2 := Time.get_ticks_usec()
+			Ramps.version += 1
+			f.refresh(false)
+			c.append("a new plan %.0f" % ((Time.get_ticks_usec() - t2) / 1000.0))
+			f.finish_steps()
+			await frames(3)
+		d.sort()
+		print("Stairs: ms %s: the picture under the pointer half under %.2f, 9 of 10 under %.2f, longest %.2f; a click: %s" % [tool_, d[d.size() / 2], d[int(d.size() * 0.9)], d[-1], ", ".join(c)])
+	looks.clear()
 	T.sort()
 	if T.size() > 0:
 		print("Stairs: a look under the pointer: %d of them, half under %.2f ms, 9 of 10 under %.2f, the longest %.2f ms" % [T.size(), T[T.size() / 2], T[int(T.size() * 0.9)], T[-1]])
@@ -267,4 +339,87 @@ func Own_near(w: Dictionary, p: Vector2) -> bool:
 	for q in w.line:
 		if (q as Vector2).distance_to(p) < 1.5:
 			return true
+	return false
+
+
+## --carry: do the goods really go over them? The loads of a day are written down; stairs are tried at every spot found until one shortens the way of one of them; then the goods arrow
+## of that load has to run over it, and a carrier on his way (as he is drawn) has to walk on its steps.
+func carry(A: Dictionary) -> void:
+	var trips := {}                                            # "from>to" -> [from, to, town, good, who, how often]
+	var day := func(each: Callable) -> void:
+		var d0 := Coin.rent_days
+		while Coin.rent_days == d0:
+			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+			for tid in LiveFish.towns:
+				for ld in LiveFish.towns[tid].get("loads", []):
+					if int(ld.get("n", 0)) > 0:
+						each.call(int(tid), ld)
+	f.stairs().pick(false)
+	await day.call(func(tid: int, ld: Dictionary):
+		var k := "%d|%s>%s" % [tid, ld.from, ld.to]
+		if not trips.has(k):
+			var a = f.live_view.spot_of(str(ld.from), LiveFish.towns[tid])
+			var b = f.live_view.spot_of(str(ld.to), LiveFish.towns[tid])
+			if a != null and b != null:
+				trips[k] = [a, b, tid, LiveFish.food_of(ld.items[0]) if not ld.items.is_empty() else "", str(ld.who), str(ld.from), str(ld.to)])
+	print("Stairs: %d different ways of loads in a day" % trips.size())
+	var eff := func(p: PackedVector2Array) -> float: return Track.effort_of(p, f.feet().heights(p))
+	var was := {}
+	for k in trips:
+		was[k] = eff.call(f.track_way(trips[k][0], trips[k][1]))
+	var best := []                                             # [what is saved, the place, the trip]
+	for kind in A:
+		for e in A[kind]:
+			var F := look_at_spot(e[0] + (e[1] as Vector2) * 0.1 if not e[2].has("land") else e[2].land.at)
+			if F.is_empty() or F.has("why") or F.has("own"):
+				continue
+			f.stairs().build(F)
+			var mark: Dictionary = f.stairs().Own.made[-1]
+			var here := 0
+			for k in trips:
+				var p: PackedVector2Array = f.track_way(trips[k][0], trips[k][1])
+				if over(p, F):
+					here += 1
+					var saves: float = was[k] - eff.call(p)
+					if best.is_empty() or saves > best[0]:
+						best = [saves, F, k, kind]
+			print("Stairs: carrying: stairs at a %s: %d of the loads go over them" % [kind, here])
+			f.stairs().remove(mark, true)
+	if best.is_empty():
+		say(false, "no load of this town has a shorter way over stairs at any of these spots")
+		return
+	var T: Array = trips[best[2]]
+	f.stairs().build(best[1])
+	say(true, "carrying: at the %s: %s from %s to %s by %s: %.1f m of effort before, %.1f now" % [best[3], T[3], str(T[5]).get_slice(":", 0), str(T[6]).get_slice(":", 0), T[4], was[best[2]], was[best[2]] - best[0]])
+	var arrows := 0
+	for h in f.track_facts(T[2], T[3]).hauls:
+		arrows += int(over(h.path, best[1]))
+	say(arrows > 0, "carrying: %d goods arrows of %s run over them" % [arrows, T[3]])
+	Track.good = T[3]
+	var on_it := {}                                             # who was seen on the steps, and how he stood there
+	var wrong := 0
+	var d1 := Coin.rent_days
+	while Coin.rent_days < d1 + 2 and on_it.size() < 3:
+		f._play_tick(float(Coin.cfg.rent.every_seconds) / 2400.0)
+		f.live_view._follow(0.1)
+		for c in f.live_view.carriers:
+			var p := Vector2(c.at.x, c.at.z)
+			if inside(p, best[1]):
+				var y: float = f.walk_y(p)
+				wrong += int(absf(y - c.at.y) > 0.25)
+				if not on_it.has(str(c.get("ld", {}).get("id", c.get("run", {}).get("id", "")))):
+					on_it[str(c.get("ld", {}).get("id", c.get("run", {}).get("id", "")))] = "%s at %.2f, the step %.2f" % [str(c.get("ld", {}).get("who", "")), c.at.y, y]
+	say(on_it.size() > 0, "carrying: carriers seen on its steps: %s" % str(on_it.values()))
+	say(wrong == 0, "carrying: they stand on the steps (%d looks where not)" % wrong)
+
+
+func inside(p: Vector2, F: Dictionary) -> bool:
+	return Geometry2D.is_point_in_polygon(p, f.stairs().Own.strip(F.top, F.way, F.long, F.half))
+
+
+func over(p: PackedVector2Array, F: Dictionary) -> bool:
+	for i in p.size() - 1:
+		for u in 4:
+			if inside(p[i].lerp(p[i + 1], u / 4.0), F):
+				return true
 	return false
