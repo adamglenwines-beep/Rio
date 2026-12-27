@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.475 · Stone bases stay under buildings on a slope"
+const VERSION := "v1.476 · A fishing family without a boat fishes with a rod"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -148,6 +148,8 @@ func _ready() -> void:
 		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
+	if OS.get_cmdline_user_args().has("--norod"):           # N1: a fishing family without a boat is idle, as before
+		Trades.rod_off = true
 	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
 		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
