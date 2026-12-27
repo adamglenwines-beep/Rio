@@ -851,6 +851,12 @@ def write_manifest():
         data["top_bar" if set_ == "A" else "build_cards"][name] = {
             "file": f"res://ui/icons/{name}.png", "master": f"godot/ui/icons/master/{name}.png",
             "size": list(size), "shows": shows, "from": src}
+    if os.path.exists(MANIFEST):                        # pictures made by other scripts (tools/icons/) stay in the list
+        with open(MANIFEST) as f:
+            for group, old in json.load(f).items():
+                if group in ("top_bar", "build_cards"):
+                    for name, entry in old.items():
+                        data[group].setdefault(name, entry)
     with open(MANIFEST, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
