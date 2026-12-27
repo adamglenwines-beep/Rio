@@ -1,5 +1,5 @@
-AT='/home/user/wt/fertile'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fertile'
+AT='/home/user/wt/keeps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/fertile/f3.out' 'bash' 'tools/run/fresh_start.sh' '--pdsave=late' '/tmp/claude-0/s/694582732614/scratchpad/logs/fertile/f3.log')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/keeps-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/keeps-fresh.log')
