@@ -260,11 +260,14 @@ func _take_away() -> void:
 	await _click(mid)
 	await _frames(4)
 	for b in m.get_tree().root.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and str(b.text).strip_edges().begins_with("Take it away"):
+		if b.is_visible_in_tree() and str(b.text).strip_edges().begins_with("Delete ("):
 			await m.play("play_test")._in_click(b.get_global_rect().get_center())
 			break
+	await _frames(4)
+	if f.game_ui.get_node_or_null("AskBox") != null:           # N32: the question before it goes
+		await m.play("play_test")._in_press("Answer0", f.game_ui.get_node("AskBox"))
 	await _frames(6)
-	check(_walls().size() == 1, "Take it away, on its card")
+	check(_walls().size() == 1, "Delete, on its card")
 	check(is_equal_approx(f.walk_y(foot), f.stand_height(foot)), "and the slope is gone with it")
 
 

@@ -16,11 +16,15 @@ static var auto: bool:
 
 static var approved := {}          # house id -> true: approved for the next look at the families
 static var ready := {}             # house id -> {"level": the level it would move to, "n": families ready}
-## W1 (plots, checks and cliffs run): house id -> {"level", "cost": {good: n}, "coin", "auto", "kept"}: the houses that were to move up and
+## W1 (plots, checks and cliffs run): house id -> {"level" (the one it moves up to), "cost": {good: n}, "coin", "auto", "kept"}: the houses that were to move up and
 ## could not be paid for. By hand: from the player's click until it is paid; by itself: every ready house its town cannot pay. A quay, pier
 ## or breakwall still being built leaves their stone and wood in store (holds). kept = that is so in its town: one the player clicked then
 ## moves up by itself on the day all of it is there (payable), without a second click.
 static var waiting := {}
+## N6 (Adam, 27 Dec 2026): the levels whose houses move up by themselves, all others wait for the player: {"1": true} = every Level 1 house. Kept in a save.
+static var auto_levels := {}
+## N6: the marks over ready houses always shown (the switch in the Menu). Off = only while Shift is held. Kept in a save.
+static var show_marks := false
 static var _refused := {}          # those refused in this look
 
 
@@ -33,6 +37,19 @@ static func reset() -> void:
 	approved = {}
 	ready = {}
 	waiting = {}
+	auto_levels = {}
+
+
+## N6: does a house of level `level` move up by itself?
+static func by_itself(level: int) -> bool:
+	return auto or auto_levels.has(str(level))
+
+
+static func set_level(level: int, on: bool) -> void:
+	if on:
+		auto_levels[str(level)] = true
+	else:
+		auto_levels.erase(str(level))
 
 
 ## Before the families are looked at: forget who was ready (it is worked out afresh).
@@ -52,7 +69,7 @@ static func end(looked := true) -> void:
 
 ## W1: this house was to move up to `level` now, and its town could not pay the cost and its builders' coin.
 static func wait_for(house: String, level: int, cost: Dictionary, coin := 0, kept := false) -> void:
-	waiting[house] = {"level": level, "cost": cost.duplicate(), "coin": coin, "auto": auto, "kept": kept}
+	waiting[house] = {"level": level, "cost": cost.duplicate(), "coin": coin, "auto": by_itself(level - 1), "kept": kept}
 	_refused[house] = true
 
 
@@ -90,7 +107,7 @@ static func payable(ids: Array, stock: Dictionary, purse: int) -> Array:
 
 ## May a family of this house move up to `level` now? If not, the house is noted as ready.
 static func may(house: String, level: int) -> bool:
-	if auto or approved.has(house):
+	if by_itself(level - 1) or approved.has(house):
 		return true
 	var r: Dictionary = ready.get(house, {"level": level, "n": 0})
 	r.n = int(r.n) + 1

@@ -351,6 +351,13 @@
    "say": "M4: a lime kiln, so homes can be plastered and move up to level 2"
   },
   {
+   "do": "limit",
+   "town": 0,
+   "good": "lime",
+   "n": 10,
+   "say": "N16: the kilns stop at 10 lime, not at 20: the town is still short of stone"
+  },
+  {
    "do": "terrace",
    "at": [
     73,

@@ -24,6 +24,18 @@ static func new_site() -> Dictionary:
 	return {"stone": 0, "coin": 0, "days": 0}
 
 
+## N37c: does a well of this kind, placed now, begin a new town that has to be brought its goods?
+static func by_well(kind: String) -> bool:
+	return Towns.is_well(kind) and Towns.books.has(0) and bool(Towns.book(0).placed) and bool(cfg().on)
+
+
+## N37c: what a new town wants, in words: "8 stone + 50 coin", and where the ground slopes "14 stone (6 of it to level the slope) + 50 coin".
+static func price_words(level_stone := 0) -> String:
+	var W: Dictionary = cfg().words
+	var st := int(cfg().stone) + level_stone
+	return str(W.goods) % [("%d stone" % st) if level_stone <= 0 else str(W.sloped) % [st, level_stone], int(cfg().coin)]
+
+
 ## What the site still wants: {"stone", "coin"}.
 static func wants(site: Dictionary) -> Dictionary:
 	return {"stone": maxi(0, int(cfg().stone) + int(site.get("level_stone", 0)) - int(site.stone)), "coin": maxi(0, int(cfg().coin) - int(site.coin))}

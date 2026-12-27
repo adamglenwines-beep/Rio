@@ -79,7 +79,7 @@ static func day(stock: Dictionary, kept: Array, limits := {}, reserves := {}, sp
 			for g in W.makes:
 				var most := int(limits.get(g, W.keep_most)) if Limits.on else int(W.keep_most)
 				if int(stock.get(g, 0)) + int(W.makes[g]) > most:
-					why = "the town holds enough %s (%d; it stops at %d)" % [g, int(stock.get(g, 0)), most]
+					why = "the town held enough %s" % str(g).replace("_", " ")     # N16: no number: the limit may have been changed since
 			if why == "":
 				for g in W.takes:
 					if Limits.usable(reserves, g, int(stock.get(g, 0))) < int(W.takes[g]):

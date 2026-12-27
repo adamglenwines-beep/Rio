@@ -282,7 +282,7 @@ func records_day() -> void:
 				if nd != null:
 					nd_at = nd.at
 				idle.append({"good": str(r.good) if Records.is_stored(str(r.good)) or Routes.is_coin(str(r.good)) else Records.day_key(str(r.good)), "reason": "no_boat", "n": 1, "at": nd_at, "id": "route %d" % int(r.id),
-					"words": "The %s route to %s has stopped: %s. Build a dock there, or take the route away and set it up with a gozzo" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), Routes.no_dock_words(int(r.get("no_dock_town", r.to)), town_names())]})
+					"words": "The %s route to %s has stopped: %s. Build a dock there, or delete the route and set it up with a gozzo" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), Routes.no_dock_words(int(r.get("no_dock_town", r.to)), town_names())]})
 			if int(r.from) == tid and (bool(r.get("no_depth", false)) or bool(r.get("no_berth", false))):   # H2
 				var bd = _dock_of(tid)
 				var bt := int(r.get("berth_town", tid))
@@ -599,11 +599,15 @@ func house_stone(h: Dictionary) -> String:
 	return str(Play.stone_of[pid])
 
 
-## M6: the player approves one ready house. "" if it moved up, or why it did not.
+## M6: the player approves one ready house. "" if it moved up, or why it did not. N6: a town that cannot pay now only says so, as the house's
+## card does: the house stays ready, keeps its mark, and nothing is promised to it.
 func approve_upgrade(id: String) -> String:
-	FreezeLog.cause("an upgrade approved")
 	if not Upgrades.ready.has(id):
 		return "This house is not ready to move up."
+	var short := str(upgrade_price(id, int(Upgrades.ready[id].level)).short)
+	if short != "":
+		return short
+	FreezeLog.cause("an upgrade approved")
 	var tid := int(house_town.get(id, 0))
 	upgrade_short.erase(tid)
 	Upgrades.approve(id)
@@ -2373,51 +2377,71 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 			Upgrades.ready[str(fam.house)].n = int(fam.house_families)
 		return false
 	Upgrades.waiting.erase(hid)                               # W1: asked now; it goes back on the list below if it cannot be paid
+	var P := upgrade_price(hid, level)
+	var cost: Dictionary = P.cost
+	var coin := int(P.coin)
+	if str(P.short) != "":
+		upgrade_short[tid] = str(P.short)
+		if bool(P.payable_later):
+			_upgrade_waits(hid, level, cost, coin, tid)
+		if not Upgrades.by_itself(level - 1) and not Upgrades.waiting.has(hid):   # N6: approved, not paid, and nothing is kept back for it: still ready, with its mark
+			Upgrades.ready[hid] = {"level": level, "n": int(fam.get("house_families", 1))}
+		return false
+	var fn := str(house_fn.get(hid, "home"))
+	if bool(P.free):
+		fleet_upgraded(tid, fn, level)
+		return _works_start(hid, level, tid, {}, 0)
+	var b := Towns.book(tid)
+	Origins.spend(b, int(cost.get("stone", 0)))              # M1
+	Play.pay_goods(cost, b.stock)
+	if coin > 0:
+		b.purse = int(b.purse) - coin
+		Records.note(tid, "coin", "homes", coin)
+	for g in cost:
+		Records.note(tid, g, "homes", int(cost[g]))
+	upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
+	upgrade_short.erase(tid)
+	fleet_upgraded(tid, fn, level)
+	return _works_start(hid, level, tid, cost, coin)
+
+
+## What this house's move up to `level` costs its town, and whether the town can pay it now: {"cost": {good: n}, "coin", "free": nothing to
+## pay, "short": "" or why not in words, "payable_later": only goods or coin are missing (not a boat or a berth)}. Changes nothing.
+func upgrade_price(hid: String, level: int) -> Dictionary:
+	var tid := int(house_town.get(hid, 0))
 	var cost := Towns.trim(upgrade_cost_in(tid, level), tid)   # G8: the town's perks; M4: lime for the plaster; S5: tiles or slate
-	var fn := str(house_fn.get(str(fam.house), "home"))
+	var fn := str(house_fn.get(hid, "home"))
 	var unmet := PackedStringArray()                           # F3: a fishing house's boats
 	for n in fleet_needs(tid, fn, level):
 		if not bool(n.met):
 			unmet.append(str(n.words).left(1).to_lower() + str(n.words).substr(1))
 	if not unmet.is_empty():
-		upgrade_short[tid] = str(Trades.cfg.trades[fn].fleet.words.short) % [level, "; ".join(unmet)]
-		return false
+		return {"cost": cost, "coin": 0, "free": false, "short": str(Trades.cfg.trades[fn].fleet.words.short) % [level, "; ".join(unmet)], "payable_later": false}
 	var fc := fleet_cost(fn, level)
 	if int(fc.get("wood", 0)) > 0:
 		cost = cost.duplicate()
 		cost["wood"] = int(cost.get("wood", 0)) + int(fc.wood)
 	if (cost.is_empty() and fc.is_empty()) or not Towns.on:
-		fleet_upgraded(tid, fn, level)
-		return _works_start(hid, level, tid, {}, 0)
+		return {"cost": {}, "coin": 0, "free": true, "short": "", "payable_later": false}
 	var b := Towns.book(tid)
 	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0))   # overnight 1: the builders' wages, once per house
 	coin += int(fc.get("coin", 0))
+	var short := ""
 	if coin > int(b.purse):
-		upgrade_short[tid] = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
-		_upgrade_waits(hid, level, cost, coin, tid)
-		return false
-	var up_parts := Origins.spend(b, int(cost.get("stone", 0))) if Play.can_pay_goods(cost, b.stock) else {}   # M1
-	if Play.pay_goods(cost, b.stock):
-		if coin > 0:
-			b.purse = int(b.purse) - coin
-			Records.note(tid, "coin", "homes", coin)
-		for g in cost:
-			Records.note(tid, g, "homes", int(cost[g]))
-		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
-		upgrade_short.erase(tid)
-		fleet_upgraded(tid, fn, level)
-		return _works_start(hid, level, tid, cost, coin)
-	upgrade_short[tid] = "A house is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
-	_upgrade_waits(hid, level, cost, coin, tid)
-	return false
+		short = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
+	elif not Play.can_pay_goods(cost, b.stock):
+		short = "A house is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
+	return {"cost": cost, "coin": coin, "free": false, "short": short, "payable_later": short != ""}
 
 
 ## W1: the town could not pay for this house now. Where a harbour site is being built what it needs is kept back for it (Upgrades.holds), and
 ## a house the player clicked moves up by itself when all of it is there: he is told so.
 func _upgrade_waits(hid: String, level: int, cost: Dictionary, coin: int, tid: int) -> void:
 	var kept := has_site(tid)
+	if not kept and not Upgrades.by_itself(level - 1):       # N6: a click that nothing is kept back for is used up: no promise in the top bar
+		return
 	Upgrades.wait_for(hid, level, cost, coin, kept)
-	if kept and not Upgrades.auto:
+	if kept and not Upgrades.by_itself(level - 1):
 		HarbourSite.ready()
 		upgrade_short[tid] = str(upgrade_short.get(tid, "")) + " " + str(HarbourSite.cfg.words.by_itself)
 

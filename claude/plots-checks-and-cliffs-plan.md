@@ -1231,20 +1231,20 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   - Then in `docs/job-log/attempts.md` put the link in place of "to come", or "not kept".
 
 **Batch 1, screens and words.** Small. One helper, one or two versions for all of them.
-- [ ] **N4 · A boat shows only the fish that is for the town.** It shows 6, then 4 are carried (3 + 1) and 1 waits in the boat: the family keeps 1. "This is misleading to player ... please instead just catch and display 5." Showing only: `LiveFish.aboard()` counts `own`; the catch, the family's
+- [x] v1.460 **N4 · A boat shows only the fish that is for the town.** It shows 6, then 4 are carried (3 + 1) and 1 waits in the boat: the family keeps 1. "This is misleading to player ... please instead just catch and display 5." Showing only: `LiveFish.aboard()` counts `own`; the catch, the family's
   meal and the times stay. The house card says that the family has eaten of its own catch.
-- [ ] **N6 · Upgrades.** (a) A house that is ready shows its trade's picture beside the mark. (b) On the card, above "Upgrade every house when ready", a second box: "Upgrade every Lvl X house when ready", X = the level of the house that is open. (c) The marks are hidden unless a switch in the Menu shows them or
+- [x] v1.460 **N6 · Upgrades.** (a) A house that is ready shows its trade's picture beside the mark. (b) On the card, above "Upgrade every house when ready", a second box: "Upgrade every Lvl X house when ready", X = the level of the house that is open. (c) The marks are hidden unless a switch in the Menu shows them or
   a Shift key is held; **Shift and a left click on a ready house upgrades it at once.** Shift with Tab, and Shift with the approve brush, stay as they are.
-- [ ] **N7 · Coin's hover panel:** "Net yesterday: +3 per day" in place of "Yesterday: +3." And the line "new homes" (`homes`) is what house upgrades cost: call it that.
-- [ ] **N16 · Limits on the lime kiln's card.** "6 is too low." 6 is `keep_most` in `lime.json`. The town's limit for lime with - and + on the kiln's own card, the same setting as on the Production screen; and a higher start than 6 (Claude's pick: 20).
-- [ ] **N23 · Boat House and Tall Boat House go** from the Build menu, with their data ("they don't do anything"; `households.json`: "for its looks: no rule yet"). `data/play.json` places them in a scripted town.
-- [ ] **N28 · Ten save slots**, and the autosave.
-- [ ] **N30 · Coin takes no room in a boat's hold** when a town is founded (now 5 coin take 1 space). The boat still says how much coin it carries.
-- [ ] **N32 · "Delete", and a warning before loading.** Every "Take it away" and "take away" in the game becomes "Delete" (he pressed it thinking that the boat would sail, and lost his pier). A pier, quay, breakwall, store house, church or well asks once first. Loading a save, and New game, ask: save first, go on without
+- [x] v1.460 **N7 · Coin's hover panel:** "Net yesterday: +3 per day" in place of "Yesterday: +3." And the line "new homes" (`homes`) is what house upgrades cost: call it that.
+- [x] v1.460 **N16 · Limits on the lime kiln's card.** "6 is too low." 6 is `keep_most` in `lime.json`. The town's limit for lime with - and + on the kiln's own card, the same setting as on the Production screen; and a higher start than 6 (Claude's pick: 20).
+- [x] v1.460 **N23 · Boat House and Tall Boat House go** from the Build menu, with their data ("they don't do anything"; `households.json`: "for its looks: no rule yet"). `data/play.json` places them in a scripted town.
+- [x] v1.460 **N28 · Ten save slots**, and the autosave.
+- [x] v1.460 **N30 · Coin takes no room in a boat's hold** when a town is founded (now 5 coin take 1 space). The boat still says how much coin it carries.
+- [x] v1.460 **N32 · "Delete", and a warning before loading.** Every "Take it away" and "take away" in the game becomes "Delete" (he pressed it thinking that the boat would sail, and lost his pier). A pier, quay, breakwall, store house, church or well asks once first. Loading a save, and New game, ask: save first, go on without
   saving, or cancel.
-- [ ] **N33 · Tab goes only to islands that are charted** (`Chart.known`); Shift+Tab too.
-- [ ] **N37c · The well's price for a new town.** It says "free", but the site wants 8 stone and 50 coin, and more stone to level a slope. Say that, with the numbers for the spot under the mouse.
-- [ ] **N42 · The goal card counts one town.** "33 plots approved, 32 with a house" counts every town under the name Porto Vecchio (`field_screens.gd`, end of the hint). Only the town it names. (Whether houses on Gorgona belong to the wrong town as well: he is sending a save. Not part of this box.)
+- [x] v1.460 **N33 · Tab goes only to islands that are charted** (`Chart.known`); Shift+Tab too.
+- [x] v1.460 **N37c · The well's price for a new town.** It says "free", but the site wants 8 stone and 50 coin, and more stone to level a slope. Say that, with the numbers for the spot under the mouse.
+- [x] v1.460 **N42 · The goal card counts one town.** "33 plots approved, 32 with a house" counts every town under the name Porto Vecchio (`field_screens.gd`, end of the hint). Only the town it names. (Whether houses on Gorgona belong to the wrong town as well: he is sending a save. Not part of this box.)
 
 **Batch 2, faults.** Each stands alone.
 - [ ] **N9 · A built house keeps its floor height.** ("agree") A new road up the hill behind a row made one house jump up a storey, on a blank wall with stairs that end at the neighbour (`09a` to `09c`). Read: `_floors()` takes the floor from the house's lane; a house by the piazza has none (`path` -1), so

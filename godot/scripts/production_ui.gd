@@ -335,7 +335,7 @@ func _fill_who(ids: Array, span_days := 7) -> void:
 	for reason in Records.cfg.reasons:
 		var side := str(Records.cfg.reasons[reason].side)
 		if (side == "made" or side == "in") and int(by.get(reason, 0)) > 0 and not (reason in ["made", "outpost"] and n > 0):
-			_who_line("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)], [], "")
+			_who_line("%d %s" % [int(by[reason]), Records.why_words(str(reason), good)], [], "")
 			n += 1
 	if n == 0:
 		_who_line("Nobody, on the last day.", [], "")
@@ -348,7 +348,7 @@ func _fill_who(ids: Array, span_days := 7) -> void:
 	for reason in Records.cfg.reasons:
 		var side := str(Records.cfg.reasons[reason].side)
 		if (side == "used" or side == "out" or side == "lost") and int(by.get(reason, 0)) > 0 and not (reason == "workshops" and n > 0):
-			_who_line("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)], [], "")
+			_who_line("%d %s" % [int(by[reason]), Records.why_words(str(reason), good)], [], "")
 			n += 1
 	if n == 0:
 		_who_line("Nobody, on the last day.", [], "")
@@ -382,7 +382,7 @@ func _fill_limits() -> void:
 		refresh()
 	if Limits.can_limit(good):
 		_small("Stop making at")
-		_step("-", "Lower %s's limit on %s by %d. Below %d the limit is taken away." % [str(b.name), good, int(Limits.cfg.step), int(Limits.cfg.least)], func():
+		_step("-", "Lower %s's limit on %s by %d." % [str(b.name), good, int(Limits.cfg.step)] + ("" if Limits.by_rule(good) >= 0 else " Below %d there is no limit." % int(Limits.cfg.least)), func():
 			Limits.change_limit(Towns.book(), good, -1)
 			again.call())
 		var v := GameUI.style_label(Label.new(), "text")
@@ -391,7 +391,7 @@ func _fill_limits() -> void:
 		v.custom_minimum_size = Vector2(62, 0)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		limits_row.add_child(v)
-		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more. First click: %d." % [good, str(b.name), int(Limits.cfg.first)], func():
+		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more." % [good, str(b.name)] + ("" if Limits.by_rule(good) >= 0 else " First click: %d." % int(Limits.cfg.first)), func():
 			Limits.change_limit(Towns.book(), good, 1)
 			again.call())
 	if Limits.can_reserve(good):
@@ -778,7 +778,7 @@ func refresh() -> void:
 	var parts := PackedStringArray()
 	for reason in Records.cfg.reasons:
 		if int(by.get(reason, 0)) != 0:
-			parts.append("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)])
+			parts.append("%d %s" % [int(by[reason]), Records.why_words(str(reason), good)])
 	summary.text = "Day %d: %s." % [Records.today, ", ".join(parts) if not parts.is_empty() else "nothing moved"]
 	var cl := carry_line(ids, good)                          # issue 13: how this good was carried today
 	if cl != "":

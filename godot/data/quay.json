@@ -17,7 +17,7 @@
  "cliff": 1.2, "steep": 0.5, "afloat": 0.4,
  "even_about": "step = metres between the places looked at along the edge. slope = how sharply the back edge may come and go, metres back per metre along. simple = corners smaller than this are left out. slot = behind a curved edge, gaps in the paving narrower than this are filled, metres (D3).",
  "step": 0.5, "slope": 2.5, "simple": 0.18, "slot": 2.4,
- "cost_about": "stone and coin for each square metre of paving (Claude's pick). Taking it away gives back coin.json refund_share of both.",
+ "cost_about": "stone and coin for each square metre of paving (Claude's pick). Deleting it gives back coin.json refund_share of both.",
  "stone_per_m2": 0.1, "coin_per_m2": 0.3,
  "look": {
   "about": "how it is drawn. cap_depth = the stones along the sea edge, front to back; stone_down = how far under the water separate stones go (a plain sheet below); cut = metres between points along a wall; wall_from = a drop or rise bigger than this gets a wall, else the paving meets the ground; back_over = how far a wall that holds the hill back stands over the ground; paving_level = the paving's row in piazza_look.json floors.levels; ragged = metres the last of the paving runs out under the earth where it meets the ground; wet, wet_dark = the wet band at the water. cut_back = D3: the ground is cut away this many metres behind a back wall, so that it does not hang over the stones (caps and a bank cover it up to 0.4).",
@@ -56,8 +56,8 @@
   "preview": "Quay: %.0f m of edge, %.0f m² of paving, %d stone and %d coin. %s",
   "built": "Built a quay, %.0f m² of paving, for %d stone and %d coin.",
   "no_way": "No lane or piazza touches it yet: draw a lane to its edge, so that people can walk on to it.",
-  "back": "Took the quay away: %d stone and %d coin came back.",
-  "stands": "Take the %s away first: it stands on the quay or starts from it.",
+  "back": "Deleted the quay: %d stone and %d coin came back.",
+  "stands": "Delete the %s first: it stands on the quay or starts from it.",
   "gave": "Gave the quay up. ",
   "off": "The Quay tool is switched off (Test tools)."
  }

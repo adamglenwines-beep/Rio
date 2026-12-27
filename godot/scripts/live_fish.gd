@@ -268,12 +268,14 @@ static func own_share(hid: String) -> float:
 ## v1.280: the catch aboard a fishing boat at hour t. It goes up fish by fish while the boat is at its fishing spot,
 ## stays whole on the sail home, and is 0 once it has landed (from then on the fish is at its landing place). Only
 ## read for showing: the fish is counted as caught when it lands, as before.
+## N4 (Adam, 27 Dec 2026): only what is carried off for the town (`n`), so that the number over the boat is the number that is carried: what the family keeps for its own
+## meal (`own`) never goes ashore in anybody's hands, nor does the salting house's part. Both are caught and counted as before.
 ## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
 static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
 	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
 		return 0
 	if total < 0:
-		total = int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+		total = shown(L)
 	if H.is_empty():
 		H = fishing_hours()
 	var u := clampf((t - float(H.from)) / maxf(0.001, float(H.to) - float(H.from)), 0.0, 1.0)
@@ -281,6 +283,11 @@ static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
 		return 0 if u <= 0.0 else total
 	var own_beat := float(abs(hash(str(L.get("house", "")))) % 100) / 100.0   # each boat lands its fish at its own moments, not all together
 	return clampi(int(floor(float(total) * u + own_beat)), 0, total)
+
+
+## N4: how many fish a boat shows of this landing when it is full.
+static func shown(L: Dictionary) -> int:
+	return int(L.get("n", 0))
 
 
 static func _put(T: Dictionary, key: String, items: Array) -> void:

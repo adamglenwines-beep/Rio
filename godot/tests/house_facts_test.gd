@@ -122,6 +122,8 @@ func _init() -> void:
 	var one: Dictionary = F.build(plain(of_house(fams, "near"), {"larder": {"places": 1, "filled": 0, "ate": "fish", "spare_gone": false, "hungry": false}}))
 	ok(row(one, "food").mark == "green" and row(one, "food").today == str(W.fed_fresh) and row(one, "food").sub == str(W.last_ate) % "fish", "new time off: fed, green, 'Last ate: fish'")
 	ok(row(one, "food").home.kind == "larder" and int(row(one, "food").home.places) == 1 and row(one, "food").home.words == str(W.larder_fresh), "its larder is one place: '%s'" % row(one, "food").home.words)
+	var oc: Dictionary = row(F.build(plain(of_house(fams, "near"), {"larder": {"places": 1, "filled": 0, "ate": "fish", "spare_gone": false, "hungry": false, "own": "fish"}})), "food")
+	ok(str(oc.sub) == str(W.last_ate_own) % "fish" and str(row(one, "food").sub) == str(W.last_ate) % "fish", "N4: a fishing family has eaten of its own catch: '%s'" % oc.sub)
 	var sp: Dictionary = F.build(plain(of_house(fams, "near"), {"new_time": true, "larder": {"places": 2, "filled": 1, "ate": "lemons", "spare_gone": false, "hungry": false}}))
 	ok(row(sp, "food").mark == "green" and row(sp, "food").today == str(W.fed_spare) and int(row(sp, "food").home.filled) == 1, "new time on, a crate left: green, 'Fed, with a spare', one square filled")
 	ok(sp.tax.words == str(W.tax_week) % 2, "with the new time the tax reads 'a week' ('%s')" % sp.tax.words)

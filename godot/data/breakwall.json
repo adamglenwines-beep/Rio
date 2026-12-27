@@ -54,7 +54,7 @@
   "long": "That breakwall is too long.",
   "stone": "%s needs %d stone for it and has %d.",
   "built": "Built a breakwall, %.0f m, for %d stone.",
-  "back": "Took the breakwall away: %d stone came back.",
+  "back": "Deleted the breakwall: %d stone came back.",
   "preview": "Breakwall: %.0f m, %d stone. %s"
  }
 }

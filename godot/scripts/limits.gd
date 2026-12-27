@@ -69,7 +69,21 @@ static func usable(reserves: Dictionary, good: String, stock: int) -> int:
 	return maxi(0, stock - int(reserves.get(good, 0)))
 
 
+## N16: where the makers of a good stop when the player has set nothing: a lime kiln and the works have a number of their own (lime.json and works.json
+## keep_most). -1 = they go on for ever.
+static func by_rule(good: String) -> int:
+	Lime.ready()
+	if good == "lime":
+		return int(Lime.cfg.keep_most) if Lime.on else -1
+	Works.ready()
+	for k in Works.cfg.works:
+		if (Works.cfg.works[k].get("makes", {}) as Dictionary).has(good):
+			return int(Works.cfg.works[k].keep_most)
+	return -1
+
+
 ## Click + or - on a town's limit: none -> first -> first + step ...; down past `least` -> none.
+## N16: a good whose makers have a number of their own starts from that number and is never without a limit; at 0 none is made.
 ## Returns the new limit (-1 = none).
 static func change_limit(book: Dictionary, good: String, steps: int) -> int:
 	ready()
@@ -79,7 +93,10 @@ static func change_limit(book: Dictionary, good: String, steps: int) -> int:
 		book["limits"] = {}
 	var now := int(book.limits.get(good, -1))
 	var next := now
-	if now < 0:
+	var rule := by_rule(good)
+	if rule >= 0:
+		next = clampi((now if now >= 0 else rule) + steps * int(cfg.step), 0, int(cfg.most))
+	elif now < 0:
 		next = int(cfg.first) if steps > 0 else -1
 	else:
 		next = now + steps * int(cfg.step)
@@ -124,4 +141,6 @@ static func copy(from: Dictionary, to: Array) -> int:
 ## The setting in words, for a panel.
 static func limit_words(book: Dictionary, good: String) -> String:
 	var l := int(book.get("limits", {}).get(good, -1))
+	if l < 0:
+		l = by_rule(good)
 	return "no limit" if l < 0 else str(l)

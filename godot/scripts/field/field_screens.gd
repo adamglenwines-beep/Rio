@@ -479,7 +479,7 @@ func _boat_panel(s: Dictionary) -> void:
 	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
 	var F: Dictionary = Founding.cfg()
 	var st := GameUI.style_label(Label.new(), "text")
-	st.text = "Hold: %d of %d units. Costs %d coin now.\nA new town's site wants %d stone and %d coin.%s" % [Voyages.units(p.cargo), int(B.hold), Voyages.coin_needed(p.cargo), int(F.stone), int(F.coin), "" if why == "" else "\n" + why]
+	st.text = "Hold: %d of %d units (coin takes no room). Costs %d coin now.\nA new town's site wants %d stone and %d coin.%s" % [Voyages.units(p.cargo), int(B.hold), Voyages.coin_needed(p.cargo), int(F.stone), int(F.coin), "" if why == "" else "\n" + why]
 	picker_box.add_child(st)
 	var lb := GameUI.style_button(_button(picker_box, " Load the boat ", "Then choose where it lands: build a well on a spring, on this island or another.", func():
 		var lw := load_boat(s)
@@ -960,7 +960,7 @@ func _ask_second(spot: Vector2) -> void:
 	var sk := str(Z.kind)
 	var b2 := GameUI.style_button(_button(box, str(Z.second) % str(q.name), str(Z.tip_second) % [str(q.name), Coin.price(sk), level_cost(at)], func(): done.call("second")), true)
 	b2.name = "AskSecond"
-	var b1 := GameUI.style_button(_button(box, str(Z.new_town), str(Z.tip_new), func(): done.call("town")))
+	var b1 := GameUI.style_button(_button(box, str(Z.new_town), str(Z.tip_new) + (" " + str(Z.tip_new_price) % Founding.price_words(level_cost(at)) if Founding.by_well(str(Towns.cfg.well)) else ""), func(): done.call("town")))
 	b1.name = "AskTown"
 	var b0 := GameUI.style_button(_button(box, str(Z.cancel), "Build nothing here.", func(): done.call("")))
 	b0.name = "AskCancel"
@@ -1328,7 +1328,7 @@ func open_terrace(w: Dictionary) -> void:
 	_draw_preview()
 
 
-## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
+## The pop-up for a placed building (U1): what it is, whom it serves, and a button to delete it.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
@@ -1402,13 +1402,13 @@ func _fill_service_popup(s: Dictionary) -> void:
 			(" of " + str(Towns.book(int(s.get("town", 0))).name)) if str(Towns.book(int(s.get("town", 0))).name) != "" else "", Piers.length(int(s.get("n", 1))),
 			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a dock or pier",
 			float(hb.metres), "the dock and " if docks > 0 else "", int(hb.piers), "" if int(hb.piers) == 1 else "s",
-			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
+			("\nIt cost %s; deleting it gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if s.kind == "pier" and berths_on and land == "island":   # H2
 		docks_by_town()
 		body.text += "\n" + berth_words(int(s.get("town", 0)))
 	if str(s.kind) == "quay" and s.has("poly"):                # Q3
 		body.text = "A stone quay, %.0f m along the water, %.0f m² of paving. %s%s" % [Quay.length(s.pts), float(s.area), moorings().room_words(quays().hosts(s)),
-			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Quay.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
+			("\nIt cost %s; deleting it gives %s back." % [Piers.price(s.paid), Piers.price(Quay.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if (s.kind == "dock" or (s.kind in ["pier", "quay"] and _dock_of(int(s.get("town", 0))) == s)) and not s.has("site"):   # J4; H2: a town's first pier is its dock
 		Routes.ready()
 		body.text = "The %s of %s: its boats, its routes to your other towns, and boats to found a new town." % [str(s.kind), str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town"]
@@ -1443,6 +1443,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var kb := Towns.book(owner_town(s.at))
 		var kl: Dictionary = kb.get("kiln_last", {})
 		body.text += "\nThe town holds %d lime. Yesterday its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
+		if str(kl.get("why", "")).contains("it stops at"):        # N16: a game saved before this was mended still has the old words, with a limit in them
+			kl["why"] = "the town held enough lime"
 		if str(kl.get("why", "")) != "":
 			body.text += "\n%d kiln%s stood idle: %s." % [int(kl.idle), "" if int(kl.idle) == 1 else "s", str(kl.why)]
 		if not Lime.on:
@@ -1788,11 +1790,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Trades.cfg.get("stores", {}).has(str(s.kind)) or str(s.kind) in ["cart_shed", "mule_stable", "small_mule_stable"]:   # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen (v1.195: the stable's and shed's carrying lines too)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 560
+	if str(s.kind) == "lime_kiln" and Lime.on and Limits.on:   # N16: the town's limit on lime, the same setting as on the Production screen
+		_lime_limit(picker_box, s)
 	if lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
-	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Removes this building; part of its cost comes back.", func():
-		remove_service(s.at, s)
-		close_picker()))
+	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "This building goes for good; part of its cost comes back.", func():
+		ask_remove(s.at, s, close_picker))).name = "DeleteThis"
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1814,8 +1817,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				(bt as Button).custom_minimum_size.x = (float(GameUI.cfg.house_card.width) - 8.0) * 0.5
 				(bt as Button).tooltip_text = (bt as Button).text.strip_edges() + "\n" + (bt as Button).tooltip_text
 
-		var last := picker_box.get_children().filter(func(c): return c is Button)   # Take it away and Close side by side
-		if last.size() >= 2 and (last[-1] as Button).text.contains("Close") and (last[-2] as Button).text.contains("Take it away"):
+		var last := picker_box.get_children().filter(func(c): return c is Button)   # Delete and Close side by side
+		if last.size() >= 2 and (last[-1] as Button).text.contains("Close") and (last[-2] as Button).text.contains(" Delete ("):
 			var row := HBoxContainer.new()
 			picker_box.add_child(row)
 			for bt in [last[-2], last[-1]]:
@@ -1889,14 +1892,43 @@ func _fill_service_popup(s: Dictionary) -> void:
 	picker.visible = true
 
 
+## N16: "The kilns stop at - 20 + lime", on the kiln's own card.
+func _lime_limit(parent: Control, s: Dictionary) -> void:
+	var b := Towns.book(owner_town(s.at))
+	var row := HBoxContainer.new()
+	row.name = "LimeLimit"
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var W: Dictionary = Lime.cfg.words
+	GameUI.style_label(_label_in(row, str(W.stop)), "text")
+	for by in [-1, 1]:
+		if by > 0:
+			var v := GameUI.style_label(_label_in(row, Limits.limit_words(b, "lime")), "heading")
+			v.name = "LimitValue"
+			v.custom_minimum_size.x = 44
+			v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var bt := GameUI.style_button(_button(row, " − " if by < 0 else " + ", str(W.less if by < 0 else W.more) % [int(Limits.cfg.step), str(b.name)], func():
+			Limits.change_limit(b, "lime", by)
+			refresh(false)                                         # the town's day is worked out again with the new setting
+			_fill_service_popup(s)))
+		bt.name = "LimeLess" if by < 0 else "LimeMore"
+	GameUI.style_label(_label_in(row, str(W.lime)), "text")
+
+
+func _label_in(parent: Control, words: String) -> Label:
+	var l := Label.new()
+	l.text = words
+	parent.add_child(l)
+	return l
+
+
 ## W1: the card of a quay, pier or breakwall still being built.
 func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
 	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
 	picker_box.add_child(body)
-	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
-		remove_service(s.at, s)
-		close_picker()))
+	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
+		ask_remove(s.at, s, close_picker))).name = "DeleteThis"
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	picker.visible = true
 
@@ -1909,7 +1941,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 	for r in Routes.from_town(from_t):
 		var rrow := HBoxContainer.new()
 		parent.add_child(rrow)
-		GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
+		GameUI.style_button(_button(rrow, " ✕ ", "Delete this route.", func():
 			Routes.remove(int(r.id))
 			track_view.look_now()                                  # K3: its line goes at once
 			_fill_service_popup(s))).name = "Route_%d" % int(r.id)
@@ -2284,6 +2316,9 @@ func card_facts(h: Dictionary) -> Dictionary:
 			hungry = hungry or (LT.get("hungry", {}) as Dictionary).has(fk)
 		var per := int(NewTime.cfg.get("larder", 2)) if NewTime.on else int(LiveFish.cfg.get("larder", 1))
 		inp["larder"] = {"places": per * homes, "filled": filled, "ate": ate, "spare_gone": NewTime.on and spare, "hungry": hungry}
+		for L in LT.get("plan", {}).get("landings", []):         # N4: a fishing family eats of its own catch
+			if str(L.house).get_slice("#", 0) == id and not (L.get("own", []) as Array).is_empty() and ate.split(", ").has(str(L.get("good", "fish")).replace("_", " ")):
+				inp.larder["own"] = str(L.get("good", "fish")).replace("_", " ")
 	# --- the walks: to work, to the piazza, to the well
 	var walks := []
 	var wp := work_place(h)
@@ -2408,7 +2443,7 @@ func house_lines(h: Dictionary) -> String:
 			costs.append("%d %s" % [int(up[g]), g])
 		if Upgrades.ready.has(id):                              # M6
 			t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
-		elif Upgrades.auto:
+		elif Upgrades.by_itself(top_level):
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:
 			t += "\nCan be upgraded to level %d when every need above is met (you approve it; it takes %s)." % [top_level + 1, " and ".join(costs)]
@@ -2625,7 +2660,7 @@ func _ui() -> void:
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
 		refresh(false))
-	wb_btn = _button(more_box, " Building over water: %s " % ("on" if WaterBuild.on else "off"), "X4: a store house, boat house, osteria or trade post may stand partly over shallow water (up to 3 m deep) with one side on the shore, on a stone footing that costs stone by depth. Off = they want dry ground, as before v1.129", func():
+	wb_btn = _button(more_box, " Building over water: %s " % ("on" if WaterBuild.on else "off"), "X4: a store house, osteria or trade post may stand partly over shallow water (up to 3 m deep) with one side on the shore, on a stone footing that costs stone by depth. Off = they want dry ground, as before v1.129", func():
 		WaterBuild.on = not WaterBuild.on
 		wb_btn.text = " Building over water: %s " % ("on" if WaterBuild.on else "off"))
 	chart_btn = _button(more_box, " Sea chart: %s " % ("on" if Chart.on else "off"), "X3: islands no boat has reached are an old chart (nothing marked, no well or camp can be placed) until a boat explores them from a dock. Off = every island is known, as before v1.128", func():
@@ -2882,7 +2917,14 @@ func how_to_play() -> String:
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
-	return "%d plots approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [approved, Play.homes.size()]
+	var mine := plots_of(Towns.active)
+	return "%d plot%s approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [mine[0], "" if mine[0] == 1 else "s", mine[1]]
+
+
+## N42: [plots approved, those with a family in them] of one town: the goal card names one town and counts that one.
+func plots_of(tid: int) -> Array:
+	return [_usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h) and (not Towns.on or plot_town(h) == tid)).size(),
+		Play.homes.keys().filter(func(id): return not Towns.on or int(Play.home_town.get(id, 0)) == tid).size()]
 
 
 ## The line that goes with the chosen tool, for the game's tool bar (U1).
@@ -2922,7 +2964,7 @@ func tool_hint() -> String:
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
-		t = "Click a lane to delete it, or a placed thing or a terrace wall to take it away."
+		t = "Click a lane, a placed thing or a terrace wall to delete it."
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
