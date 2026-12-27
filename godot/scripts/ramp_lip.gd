@@ -68,7 +68,7 @@ static func kerb_stops(at: Vector2, side: int, p: Vector2, t: Vector2, y: float,
 
 ## The worn end of the paving. c = the middle of its old straight end, t = the way on past it, hw = half its width, back = so many metres before the end it begins (the plain paving
 ## runs up to there), high = its height so many metres past the end (less than nothing: before it), stops = kerb_stops of the left (-) and right (+) side of t.orthogonal(). ground = the ground as it is drawn. flat = the landing's own height and on = stands(): under those it stays level.
-static func paving(mb: MeshBuilder, mat: String, at: Vector2, c: Vector2, t: Vector2, hw: float, back: float, high: Callable, stops: Array, ground: Callable, flat := 0.0, on := [], works: RampLaying = null) -> void:
+static func paving(mb: MeshBuilder, mat: String, at: Vector2, c: Vector2, t: Vector2, hw: float, back: float, high: Callable, stops: Array, ground: Callable, flat := 0.0, on := []) -> void:
 	var L := cfg()
 	var cell := float(L.cell)
 	var E := SandEdge.numbers()
@@ -113,9 +113,6 @@ static func paving(mb: MeshBuilder, mat: String, at: Vector2, c: Vector2, t: Vec
 			uvs.append(Vector2(clampf(q, 0.0, 1.0 + out / reach) if d > -90.0 else -9.0, 0.0))
 			over_g.append(maxf(0.0, top - g))
 	for j in nz:
-		if works != null:                                               # N11: it is still being built: a row at a time
-			var mid := c + t * (-back + (j + 0.5) * cell)
-			mb.num = works.key(Vector3(mid.x, 0.0, mid.y), QuayLaying.PAVING)
 		for i in cols - 1:
 			var q := [j * cols + i, j * cols + i + 1, (j + 1) * cols + i + 1, (j + 1) * cols + i]
 			var least := 9.0
