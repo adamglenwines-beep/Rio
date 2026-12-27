@@ -647,48 +647,6 @@
    ],
    "box_name": "brown"
   },
-  "boat_house_tall": {
-   "door": [
-    0,
-    1
-   ],
-   "name": "tall boat house",
-   "serves": "for its looks: no rule yet",
-   "needs_spring": false,
-   "props": [],
-   "building": "Harbour1",
-   "half": [
-    2.8,
-    3.5
-   ],
-   "box": [
-    0.62,
-    0.5,
-    0.42
-   ],
-   "box_name": "warm timber"
-  },
-  "boat_house": {
-   "door": [
-    0,
-    1
-   ],
-   "name": "boat house",
-   "serves": "for its looks: no rule yet",
-   "needs_spring": false,
-   "props": [],
-   "building": "Harbour2",
-   "half": [
-    2.8,
-    3.5
-   ],
-   "box": [
-    0.62,
-    0.5,
-    0.42
-   ],
-   "box_name": "warm timber"
-  },
   "cart_shed": {
    "door": [
     0,

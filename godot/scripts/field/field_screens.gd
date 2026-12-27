@@ -2660,7 +2660,7 @@ func _ui() -> void:
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
 		refresh(false))
-	wb_btn = _button(more_box, " Building over water: %s " % ("on" if WaterBuild.on else "off"), "X4: a store house, boat house, osteria or trade post may stand partly over shallow water (up to 3 m deep) with one side on the shore, on a stone footing that costs stone by depth. Off = they want dry ground, as before v1.129", func():
+	wb_btn = _button(more_box, " Building over water: %s " % ("on" if WaterBuild.on else "off"), "X4: a store house, osteria or trade post may stand partly over shallow water (up to 3 m deep) with one side on the shore, on a stone footing that costs stone by depth. Off = they want dry ground, as before v1.129", func():
 		WaterBuild.on = not WaterBuild.on
 		wb_btn.text = " Building over water: %s " % ("on" if WaterBuild.on else "off"))
 	chart_btn = _button(more_box, " Sea chart: %s " % ("on" if Chart.on else "off"), "X3: islands no boat has reached are an old chart (nothing marked, no well or camp can be placed) until a boat explores them from a dock. Off = every island is known, as before v1.128", func():

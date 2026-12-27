@@ -32,8 +32,6 @@
    "slipway": "slipway",
    "dockhouse": "dockhouse",
    "market_stall": "fish_stall",
-   "boat_house_tall": "home",
-   "boat_house": "home",
    "olive_press": "store_house",
    "mule_stable": "store_house",
    "small_mule_stable": "store_house",
@@ -493,8 +491,6 @@
     "slipway",
     "boatyard",
     "dockhouse",
-    "boat_house_tall",
-    "boat_house",
     "trade_post",
     "outpost",
     "lighthouse"
