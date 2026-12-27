@@ -1179,6 +1179,40 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.455 · The boat ramp stands further out
+**The boat ramp stands further out (chunk KA5: "the boat ramp extends out into water more").**
+
+- The top of the slope is 2.5 to 5 m out over the water. The flat part behind it, with the winch, ends about at the water's edge or up to 2.5 m behind it. A road along the water runs past behind the ramp in one piece; it is no longer paved over.
+- The boat, its berth, the winch, the rope and the men's ways come with it. The ramp in your photo stands 3.25 m further out.
+- Ramps in a town that is loaded move out once, their boat with them, if there is water and room. Ramps on a quay stay at the quay's edge.
+- At the worn upper end people now walk at the height of the stones.
+- Not perfect: in a narrow cove or beside a pier there may be no room, and the ramp stands closer in, as before. Two ramps can be placed so close that they overlap. The preview of a ramp costs 4 to 12 ms on the cloud machine.
+
+Numbers: `slipway.out` in `data/harbour.json`. Test: `tests/ramp_out_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/boat-ramp-further-out.jpg`.
+
+## v1.454 · Small gaps beside quays are paved
+**Small gaps beside quays are paved (chunk KA4: "allow higher building elevation if it would fill in small gaps like this").**
+
+- A scrap of ground shut in between a quay and the street, piazza, stairs or house beside it is paved with the quay, up to about 16 m². The ground there may stand up to 3 m above the quay. The three places in your photos are paved. A real bank and large open ground stay as they are, on purpose.
+- Quays that already stand are mended when the town is loaded, at no cost. When you draw a street close behind a quay, the earth between them is paved in the same moment.
+- Your steps and ramps on quays stay where they are.
+- Not perfect: at the foot of the piazza stairs one edge stone lies askew where the filled paving meets the stairs, and by the pier the row of edge stones still makes a small bend at the lane. How they join is the next big job (KA3). The preview of a quay answers up to 6 ms slower at the first look on the cloud machine.
+
+Numbers: `data/quay.json`. Tests: `tests/quay_gaps_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/quay-gaps.jpg`.
+
+## v1.453 · You build the terraces yourself
+**You build the terraces yourself (chunk K7, first playable version: "Draw one wall at a time").**
+
+- **Terraces** is a new button beside Plots (key I). Lines appear on the hill, one for each height a wall can stand at. Cream: a wall can begin there. Red: it cannot (rock, too steep, too gentle, an old terrace, or no room for the shortest wall of 6 m).
+- Click where the wall begins, move along the hill, click again. You see the wall in brown and its flat ground in grey, with its length, the depth of the flat, the stone it costs and what it is deep enough for. Orange means too little stone.
+- Every wall is 2.4 m high. The ground behind it becomes flat. A wall costs 1 stone for 4 m. Start at the end of a wall to make it longer.
+- Backspace takes the first click back, Esc gives up, Ctrl+Z takes the last wall away while the tool is in hand. Click on a wall later to pull it down: half the stone comes back and the hill is as it was.
+- Lanes and houses can stand on the flat ground. Houses that stand already do not move.
+- **Not there yet:** planting vines, lemons and olives on your terraces, and the map without its old terraces. Both are being built. Until the old ones go, much of the hill is red.
+- Not perfect: the colours do not know about houses and lanes (the words do). Where a lane runs on the edge of a terrace, its own wall takes over and the change is abrupt. People may walk straight across a new wall until the next change in the town. A wall right beside a lane or house in a large town makes a short hitch (about 0.15 s on the cloud machine).
+
+Numbers and words: `data/terraces.json`. Code: `scripts/terraces.gd`, `terrace_view.gd`, `terrace_tool.gd`. Tests: `tests/terraces_test.gd`, `tests/terrace_ground_test.gd`, story 13. Pictures and film: `k7-terraces-*.jpg`, `k7-terraces-drawing.mp4` in `docs/progress/adam-answers-2026-12-26/`.
+
 ## v1.452 · Goods arrows move and tell the truth
 **The goods arrows move, and they show where the goods really go (chunk K3: "Moving goods arrows sounds great. Add that in").**
 
