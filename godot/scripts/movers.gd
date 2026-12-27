@@ -158,7 +158,7 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 
 
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
-## [{"home", "stall"}]; `deliveries`: [{"from", "to", "units", "cart_ok" (no steps on the way)}];
+## [{"home", "stall"}]; `deliveries`: [{"from", "to", "units", "cart_ok" (no steps on the way), "after" (not before this hour)}];
 ## `carriers`: {"mules": n, "carts": n}. `seed` keeps the times the same from day to day.
 ## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home.
 static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array, carriers: Dictionary, seed: int, gatherers := []) -> Array:
@@ -203,7 +203,8 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 			kind = "mule" if int(carriers.get("mules", 0)) > 0 else "people"
 		var trips := clampi(int(ceil(float(dv.units) / float(cfg.per_trip.get(kind, 2)))), 1, int(cfg.most_trips))
 		for k in trips:
-			var tr := _trip(kind, p3, lerpf(float(cfg.carry_hours[0]), float(cfg.carry_hours[1]), (k + rng.randf()) / trips), float(cfg.dwell), maxf(0.0, (1.5 if kind != "cart" else 3.0) - p3[-1].distance_to(dv.to)))
+			var first := maxf(float(cfg.carry_hours[0]), float(dv.get("after", 0.0)))   # (N34: what a boat brings is not carried before the boat is there)
+			var tr := _trip(kind, p3, lerpf(first, maxf(float(cfg.carry_hours[1]), first), (k + rng.randf()) / trips), float(cfg.dwell), maxf(0.0, (1.5 if kind != "cart" else 3.0) - p3[-1].distance_to(dv.to)))
 			if dv.has("good"):                                    # RC5: what it carries on the way out, so the map can show the number
 				tr["good"] = str(dv.good)
 				tr["n"] = int(dv.units) / trips + (1 if k < int(dv.units) % trips else 0)

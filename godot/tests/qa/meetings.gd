@@ -43,6 +43,9 @@ func run(m_) -> void:
 		var n := int(ceil(length / step))
 		for i in n:
 			Coin.clock = minf(i * step, length - 0.01)
+			GameClock._at = Coin.clock                             # (N34: the founding boats sail by the rules' clock)
+			if Voyages.go(step if i > 0 else 0.0):
+				Voyages.landed()
 			if i == 0 and f.has_method("boat_ways"):
 				var t0 := Time.get_ticks_usec()
 				f.boat_ways().look(true)
@@ -195,8 +198,8 @@ func boats() -> Array:
 			if str(s.at) == k:
 				_put(out, f._outpost_boats[k], "outpost:%s" % k, "outpost boat", str(s.outpost.boat), Vector2.INF)
 	for v in Voyages.list:
-		if f._voyage_boats.has(int(v.id)):
-			_put(out, f._voyage_boats[int(v.id)], "voyage:%d" % int(v.id), "founding boat", str(v.boat), Vector2.INF)
+		if f._voyage_boats.has(str(int(v.id))):
+			_put(out, f._voyage_boats[str(int(v.id))], "voyage:%d" % int(v.id), "founding boat", str(v.boat), Vector2.INF)
 	for tid in f._trade_ships:
 		_put(out, f._trade_ships[tid], "ship:%d" % tid, "trading ship", "leudo", Vector2.INF)
 	if f.moored_node:
@@ -245,7 +248,7 @@ static func depth(a: PackedVector2Array, b: PackedVector2Array) -> float:
 	return best
 
 
-## A founding boat from every town, on its way for one day to the harbour farthest from it (no rule is asked: only its way counts here).
+## A founding boat from every town, on its way to the harbour farthest from it (no rule is asked: only its way counts here).
 func _found() -> void:
 	Voyages.ready()
 	var ids := Towns.ids()
@@ -260,7 +263,7 @@ func _found() -> void:
 			continue
 		var p := f.sea_end_of(a, 6.0)
 		var q := f.sea_end_of(to, 6.0)
-		Voyages.list.append({"id": 9000 + int(tid), "from": tid, "boat": "tartana", "cargo": {}, "settlers": 1, "a": p, "b": q, "path": f.sea_path(p, q), "total": 1, "days": 1, "site": q})
+		Voyages.list.append({"id": 9000 + int(tid), "from": tid, "boat": "tartana", "cargo": {}, "settlers": 1, "a": p, "b": q, "path": f.sea_path(p, q), "secs": SeaSpeed.seconds("tartana", SeaLanes.length(f.sea_path(p, q))), "gone": 0.0, "site": q})
 
 
 ## The boats that the ways laid out still let meet somebody (as the game reckons it).

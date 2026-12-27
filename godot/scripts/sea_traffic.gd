@@ -11,7 +11,7 @@ extends RefCounted
 ##   slide            how long it takes down to the water and back up, as parts of the day
 ##   way              its course from home to far; lead, lead_far: the first and last metres of it are left as they are (it backs off its berth)
 ##   out, back        the parts of the day it sails, [from, to]; past 1 it goes on into the morning; back may be empty
-##   span             [0, 1], or the part of the way it does today (a founding trip takes days, at an even pace: `even`)
+##   span_out, _back  [0, 1], or the part of that leg's time that falls into today (a founding trip may go on over the night)
 ##   lie_yaw          how it lies at the other end, if that is not the way it comes in (the trading ship)
 ##   trims            late means: it casts off that much later but is at sea as early as ever, and is home that much sooner (fishing boats:
 ##                    the rules count their catch by those hours)
@@ -303,7 +303,7 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var i1 := int(floor(to * _n))
 	var cum := lengths(way)
 	var total: float = cum[cum.size() - 1]
-	var span: Array = b.get("span", [0.0, 1.0])
+	var span: Array = b.get("span_" + leg, [0.0, 1.0])
 	var ats := PackedVector2Array()
 	var dirs := PackedVector2Array()
 	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.5)
@@ -312,10 +312,10 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var turn := float(b.get("turns", 4.0))     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
 	for i in range(i0, i1 + 1):
 		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
-		var u := t if bool(b.get("even", false)) else FishTrips.gone(t, float(b.get("gather", 0.0)))
+		var u := FishTrips.gone(lerpf(float(span[0]), float(span[1]), t), float(b.get("gather", 0.0)))
 		if leg == "back":
 			u = 1.0 - u
-		var s := lerpf(float(span[0]), float(span[1]), u) * total
+		var s := u * total
 		var at := spot(way, cum, s)
 		var d := spot(way, cum, minf(s + turn, total)) - spot(way, cum, maxf(s - turn, 0.0))
 		var yaw := atan2(d.x, d.y) + (PI if leg == "back" else 0.0)

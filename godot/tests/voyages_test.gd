@@ -36,22 +36,23 @@ func _init() -> void:
 	ok(V.cannot("tartana", {"stone": 8, "coin": 50, "food": 6}, 2, book, 3) == "", "a fair load is accepted")
 	# sailing takes the load out of the town
 	var a := Vector2(0, 0)
-	var b := Vector2(float(C.boats.tartana.reach) * 1.5, 0)
+	var b := Vector2(450.0, 0)
 	var r: Dictionary = V.sail(0, book, "tartana", {"stone": 6, "wood": 2, "coin": 50, "food": 6}, 2, 3, a, b, b + Vector2(10, 0))
 	ok(str(r.why) == "" and V.list.size() == 1, "the tartana sails")
 	ok(int(book.stock.stone) == 4 and int(book.stock.wood) == 2, "its stone and wood left the town's stock")
 	ok(int(book.purse) == 100 - 50 - 6 * int(C.cargo.food.price), "the coin carried and the food bought left the purse")
-	ok(int(r.voyage.total) == 2, "one and a half days' sailing takes two rent days")
-	ok(V.days_for("gozzo", 1.0) == 1, "the shortest voyage still takes a day")
+	var secs := float(r.voyage.secs)
+	ok(absf(secs - SeaSpeed.seconds("tartana", 450.0)) < 0.01 and secs > 450.0 / SeaSpeed.pace("tartana"), "N34: its way takes as long as its length by its speed (%.0f s for 450 m)" % secs)
 	var bad: Dictionary = V.sail(0, book, "tartana", {"stone": 8}, 0, 0, a, b, b)
 	ok(str(bad.why) != "" and V.list.size() == 1 and int(book.stock.stone) == 4, "a refused loading takes nothing")
 	# under way
-	ok(absf(float(V.at(r.voyage, 0.0).t)) < 0.001, "at dawn of the first day it is at the start")
-	ok(absf(float(V.at(r.voyage, 1.0).t) - 0.5) < 0.001, "at dusk of the first of two days it is half way")
-	ok((V.at(r.voyage, 0.5).heading as Vector2).distance_to(Vector2(1, 0)) < 0.001, "it heads for the landing")
-	ok(V.day().is_empty() and V.list.size() == 1, "it has not landed after one day")
-	var landed: Array = V.day()
-	ok(landed.size() == 1 and V.list.is_empty(), "it lands on the second day")
+	ok(absf(float(V.at(r.voyage).t)) < 0.001, "when it casts off it is at the start")
+	ok(absf(float(V.at(r.voyage, secs * 0.5).t) - 0.5) < 0.001, "after half its time it is half way")
+	ok((V.at(r.voyage, secs * 0.5).heading as Vector2).distance_to(Vector2(1, 0)) < 0.001, "it heads for the landing")
+	ok(not V.go(secs - 1.0) and V.landed().is_empty() and V.list.size() == 1, "a second before its time it has not landed")
+	ok(V.go(1.0), "then it is there")
+	var landed: Array = V.landed()
+	ok(landed.size() == 1 and V.list.is_empty(), "and lands at that moment, whatever the hour")
 	# landing: stone and coin to the site up to what it wants, the rest to the new town
 	var site := {"stone": 0, "coin": 0}
 	var nb := {"purse": 0, "stock": {}}

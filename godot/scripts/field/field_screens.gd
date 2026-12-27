@@ -1373,7 +1373,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			var onway := Voyages.list.filter(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5)
 			body.text += "\nIts goods come by boat from %s." % str(fbk.name)
 			for v in onway:
-				body.text += "\nOn its way: %s. It lands in %d day%s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), int(v.days), "" if int(v.days) == 1 else "s"]
+				body.text += "\nOn its way: %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))]
 			if onway.is_empty():
 				body.text += "\nNo boat is on its way. Load one at a dock of %s, then click this site and send it here." % str(fbk.name)
 			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
@@ -1598,7 +1598,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		for t in Chart.trips:                                      # X3: boats away exploring, and more to send
 			if int(t.from) == etid:
 				var el := GameUI.style_label(Label.new(), "quiet")
-				el.text = "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("%d day%s to get there" % [int(t.out), "" if int(t.out) == 1 else "s"]) if int(t.out) > 0 else ("home in %d day%s" % [int(t.back), "" if int(t.back) == 1 else "s"])]
+				el.text = "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("there " + SeaSpeed.there(Coin.clock, float(t.secs) - float(t.gone))) if float(t.gone) < float(t.secs) else ("home " + SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone)))]
 				picker_box.add_child(el)
 		for isle in uncharted():
 			var ename := str(Island.isles[Island.index_of(isle)].cfg.get("name", isle))
@@ -1910,7 +1910,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		var rrow := HBoxContainer.new()
 		parent.add_child(rrow)
 		GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
-			Routes.remove(int(r.id))
+			Routes.remove(int(r.id), Towns.books)                  # (N34: what its boat has aboard comes back)
 			track_view.look_now()                                  # K3: its line goes at once
 			_fill_service_popup(s))).name = "Route_%d" % int(r.id)
 		for by in [-1, 1]:
