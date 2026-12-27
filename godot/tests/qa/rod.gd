@@ -118,7 +118,8 @@ func _bench(all: Array) -> void:
 		for i in 20:
 			await m.get_tree().process_frame
 		var ms := {true: [], false: []}
-		for r in 12:
+		for r in 9:
+			print("Rod: round ", r)
 			for on: bool in ([true, false] if r % 2 else [false, true]):
 				f.anglers.visible = on
 				f.anglers.set_process(on)
@@ -130,7 +131,7 @@ func _bench(all: Array) -> void:
 				ms[on].append((Time.get_ticks_usec() - t0) / 4000.0)
 		for on in ms:
 			ms[on].sort()
-		print("Rod: %s: %.1f ms a frame with them, %.1f without; %d of them near" % [v[0], ms[true][6], ms[false][6], f.anglers.near.size()])
+		print("Rod: %s: %.1f ms a frame with them, %.1f without; %d of them near" % [v[0], ms[true][4], ms[false][4], f.anglers.near.size()])
 
 
 func _of(T: Dictionary, house: String):
