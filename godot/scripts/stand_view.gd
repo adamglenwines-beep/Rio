@@ -250,9 +250,14 @@ static func ghost(mb: MeshBuilder, s: Dictionary, ok: bool, no: Color) -> void:
 			continue
 		var b := (k + 1) % pts.size()
 		var cut: bool = R[2][k] == 2
-		var ya := maxf(R[1][k], y) + 0.12 if cut else minf(R[1][k], y)
-		var yb := maxf(R[1][b], y) + 0.12 if cut else minf(R[1][b], y)
+		var ya := maxf(R[1][k], y) + 0.35 if cut else minf(R[1][k], y)      # (where the hill is cut away it hides what lies in the cut: a low edge stands up along it)
+		var yb := maxf(R[1][b], y) + 0.35 if cut else minf(R[1][b], y)
 		two.call(_v(pts[k], y), _v(pts[b], y), _v(pts[b], yb), _v(pts[k], ya), col.call("cut" if cut else "wall"))
+		if cut:
+			var o := (pts[k] - pts[b]).orthogonal().normalized() * 0.3
+			if (pts[k] - (s.at as Vector2)).dot(o) > 0.0:
+				o = -o
+			two.call(_v(pts[k], ya), _v(pts[b], yb), _v(pts[b] + o, yb), _v(pts[k] + o, ya), col.call("cut"))
 	var W: Dictionary = T.way
 	if W.is_empty():
 		return
