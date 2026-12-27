@@ -3797,7 +3797,7 @@ func _foot_steps(isle_no: int) -> Dictionary:
 					break
 			if n != Vector2.ZERO:
 				break
-		if n == Vector2.ZERO or met.code_at(met.number(li), e, n)[0] != Meets.EARTH:
+		if n == Vector2.ZERO or met.code_at(met.number(li), e, n)[0] != Meets.EARTH or met._past_end(li, L, e) or not met.at(e + n * 0.5).is_empty():      # (at a lane's end, or straight off a pier: no wall stands across there)
 			continue
 		var y := met.y_of(met.number(li), e) + 0.05
 		var out_ := e + n * float(LaneStone.cfg.wall_out)
