@@ -772,35 +772,12 @@
    "box_name": "hay brown"
   },
   "olive_press": {
-   "door": [
-    0,
-    1
-   ],
+   "about": "O2 (28 Dec 2026): not a building any more: its button chooses a house, and that house's family presses the olives. as_use = the function it gives (data/uses.json, scripts/press_yard.gd).",
+   "as_use": "olive_press",
    "name": "olive press",
-   "serves": "pressing: olive grower families make oil only if their town has a press; one press serves 3 families",
+   "serves": "olive growers: they make oil only if their town has a press; one press serves 3 grower families",
    "needs_spring": false,
-   "props": [
-    {
-     "prop": "olive_mill",
-     "at": [
-      2.2,
-      0,
-      5.0
-     ],
-     "yaw": 10
-    }
-   ],
-   "building": "Press",
-   "half": [
-    6.0,
-    3.5
-   ],
-   "box": [
-    0.62,
-    0.5,
-    0.42
-   ],
-   "box_name": "olive wood"
+   "props": []
   },
   "building_drop": 2.4,
   "building_min_y": 0.8,
@@ -1752,7 +1729,7 @@
     1
    ],
    "name": "salting house",
-   "serves": "salted fish, a food that keeps: made from part of the day's catch and salt from the trading ship. STAND-IN MODEL",
+   "serves": "salted fish, which keeps: made of the fish left over in the afternoon, and salt. Build it near the stalls",
    "needs_spring": false,
    "props": [
     {

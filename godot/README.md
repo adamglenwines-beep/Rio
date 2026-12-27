@@ -1179,6 +1179,80 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.477 · Lemons, bread, oil, wine, pottery and clothes keep; makers rest when there is enough
+**What keeps, what spoils, and makers that rest (O8, O9)**
+- **Never spoil now:** lemons, bread, olive oil, wine, pottery and clothing, as firewood and salted fish already did. What is not sold lies ready for the next day.
+- **All seafood spoils at one moment:** fish, anchovies, tuna and shellfish at 22:00 on the day after landing. Salted fish on a stall used to go off after a day although its text said never; that is mended.
+- **Nothing piles up without end.** When the town holds enough, the makers of that good rest: they make only what they eat or use at home, and a workshop uses up no flour, clay or fibre. Enough = about three days of what the town uses.
+- **You can set your own number:** Production screen, "Stop making at", now for these six goods too. "auto 48" means it goes by itself. Below 10 it goes back to auto.
+- The card of a house that rests says so (Function tab): a picture of the good and "248 lemons in town: enough". People: "Lemon grower, resting today".
+- Potters whose pottery is enough go on making roof tiles, unless the tiles are at their limit too.
+- For a good that keeps, the Production screen shows a second graph, "Kept".
+- What is kept lies on all the stalls of that good, shared evenly (it was all put on one).
+- Crates that keep lie in one heap for each good and place, so the live count does not grow with every day.
+- The scripted game changes: the same up to day 23, then a little richer (day 91: 107 families, not 100; four houses at level 4, not two; rent 155 a day, not 142). The second town, Cala, fills up some days later. The game's own check on coin piling up now allows 12 days over 300 coin; it was 6.
+- Numbers: `trades.json` keeping.rest and keeps_days, `real_carry.json` fish. Tests: `tests/rest_test.gd`, `tests/qa/what_keeps.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o8-o9-keeps-old-new.jpg`.
+
+## v1.476 · A fishing family without a boat fishes with a rod
+A fishing family without a boat no longer sits idle: somebody of the family fishes from the shore with a rod (plan, N1). Picture: `docs/progress/adam-feedback-2026-12-28/n1-rod.jpg`.
+- **What it brings:** 2 fish a day, 1 for the family and 1 for the town, carried to the stall or store house its fish goes to. With a boat it rows again: 5 for the town. The number is in `data/trades.json` (`fishing.rod.feeds`).
+- **His day:** he leaves home after dawn, walks to a spot at the water near his house, casts, waits, and lands a fish. He carries the town's fish himself, comes back and fishes on until about four. While he is away his rod lies on a forked stick.
+- **Where he stands** (`angling.gd`, `data/rod.json`): within 90 m of his house, with a dry way there and open, deep enough water before him; not among moored boats, and not beside another man with a rod. He keeps his place from day to day while it is good.
+- **Every fish is counted once,** also when a boat comes or goes in the middle of the day: who had fished that morning does not fish twice (`tests/rod_test.gd`).
+- **The man** is the fisherman of the boats, with movements worked out for the rod (`rod_pose.gd`, `angler_man.gd`). He is drawn up to 220 m away: from higher up he would be a few pixels and cost about 5% of a frame (cloud machine).
+- **The house card** says "Rods: 1, from the shore" beside what was landed today.
+- **The scripted game** is the same as before up to day 49 (it has a boat for every fishing family until then). After that it goes a slightly different way: at the end 101 families in the main town in both, needs met 79% (was 78%), purse 55 coin (was 126), and the second town founded a day earlier. When the only spare boat is lent to explorers for a morning, its family now lands 2 fish that day where it used to land 6 at once when the boat came back.
+- **Not in it:** families that fish for anchovies still need a boat. The salting works take no fish caught with a rod.
+- **Off:** `--norod`. A whole day of a saved town with its boats taken away: `tests/qa/rod.gd`.
+
+## v1.475 · Stone bases stay under buildings on a slope
+- A building on a slope (your small mule stable) no longer hangs in the air. Its stone base was there all along,
+  but it was drawn together with the blue spring rings, and went away with them when no building tool was in hand.
+- The stonework now has a mesh of its own: always drawn, and it casts a shadow. Pads, stall legs and footings over
+  water come back with it. The blue rings still show only when they did before.
+- It is redrawn at the same moments as before, so nothing is added to the pauses.
+- Picture: `docs/progress/adam-feedback-2026-12-28/item-25-stone-base.jpg`
+
+## v1.474 · The production graph shows what spoiled
+**What spoiled is on the production graph (O5)**
+- The graph of every food has yellow-green bars: what spoiled each night. Under it stands "Spoiled last night: 9 fish", and how many in all over the time shown. "All food" adds every food up. It works for each town, the island and all towns.
+- It said 0 before, because the records took the day from a sum made ahead of time, in which nearly everything was sold. Now they take what really happened to each crate: made, eaten at home, bought, salted, sent away, spoiled, or still there. For each food and each day this adds up to the last crate (`tests/spoiled_test.gd`; `tests/qa/spoiled.gd` plays a saved town on and checks it).
+- So the blue line (supply) is true too: it can be lower than before, because it counts only what families really fetched.
+- The first night after loading an older save, only what spoiled is new; from the next day on every number is.
+- Salted fish is counted from the town's stock, as before. "All food" stood in the list twice; now once.
+- On the resource chain, food that spoils while no family went short no longer turns the way to the market red.
+- No rule and no number of the game changed: the scripted game has the same coin, goods, families, levels and houses, day by day.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o5-spoiled-old-new.jpg` (old left, new right; the boats catch five times as much here, for the picture only).
+
+## v1.473 · The olive press is a house
+- **The olive press is a house now** (O2): the big low building of 12 by 7 m is gone. Its button stays among the placed buildings. Click it, hover over the houses (the one under the mouse is coloured in) and click one: it becomes the press, with the footprint and the storeys it had.
+- **Same price and use as before:** 40 coin, and one press serves three olive growers. The family living there works it, so it no longer carries goods or sells. Give the house another function and 20 coin come back.
+- **You can tell it from the lane:** a board FRANTOIO over the wide work door, a stone mill with two wheels and an oak screw press beside the house where the ground is free, and at the wall jars of oil, a pile of pressing mats, a worn millstone or mats hung up to dry, as far as there is room. They keep clear of doors, steps and the lane.
+- **Its walls are a soft violet**, as ripe olives are. New picture on the button.
+- An old press building in a saved game is no longer there.
+- Numbers, places and words: `data/press_yard.json`; colour: `data/trades.json` `colours.olive_press`. Code: `scripts/press_yard.gd`. Models: `tools/kit/props/press.py`. Checks: `tests/olive_press_test.gd`, `tests/qa/press.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/olive-press.jpg`.
+
+## v1.472 · A night sky with round stars and the Milky Way
+The night sky (Adam's target picture of 27 December 2026; plan, N41). Pictures: `docs/progress/adam-feedback-2026-12-28/n41-night-sky.jpg` (old and new).
+- **Stars:** small round ones of many sizes, from bluish to warm, that twinkle a little (`shaders/sky.gdshader`). They were few, large squares.
+- **The Milky Way:** a band with dark lanes, bright over the sea to the south-east. It is a picture of our own, worked out by `tools/sky/make_milky_way.py`; no photo is in it. More faint stars where it is bright, fewer in its dark lanes.
+- **They turn** slowly from evening to morning, about the same line as the sun: 12 degrees a night, for a night lasts only 25 seconds at 1x. In a pause they stand still.
+- **They come out** from about 18:25 to 20:00 and go the same way before dawn. Near the horizon they are fainter; the clouds pass in front of them and are thinner at night than by day.
+- **The night sky itself** is a lighter blue than the near-black before, so the far hills stand out against it. The town, the sea and the lamps are lit as before, and the windows stay the brightest thing.
+- **Numbers:** `data/night_sky.json` (blue, stars, band, turning, clouds). Rules: `scripts/night_sky.gd`, checked by `tests/night_sky_test.gd`; pictures and times: `tests/qa/night_sky.gd`.
+- **Speed:** a frame takes as long as before, within 1 % (cloud machine without a graphics card, two turns each, a view full of sky too). Not timed on a real card.
+
+## v1.471 · The rope man's new clothes in everything he does
+The fisherman has the solid legs, long trousers, boots and smooth shirt of the rope toss in his other movements too (plan, O3; Adam: "Good. Give the other movements the same clothes"). Picture, before above now: `docs/progress/adam-feedback-2026-12-28/o3-rope-man-clothes.jpg`.
+- **Where:** at the oars, sitting in the boat, throwing and hauling the net, climbing out, pulling the boat up the beach, pushing it down, walking off with the fish, turning the winch.
+- **The movements are the same.** Compared with where he was before, at 100 moments: head within 6 mm, boots within 4 mm, hands within 10 mm, except for a moment as he climbs out (3.5 cm). There the old head and arm were squashed for a moment; that is gone too.
+- **How:** he is bent by bones now, as for the toss (`rope_man.gd`, `bones_rower.gdshader`, `bones_haul.gdshader`; made by `tools/kit/people/legs/more.py`, see `tools/kit/props/gozzo_new/README.md`). The old man is out of the three files: 68 MB became 33, and he takes about 32 MB less picture memory.
+- **Speed:** a test scene with 24 of him and nothing else took 3 to 4 % longer for a picture (cloud machine; not timed on Adam's card). He has more triangles close by.
+- **Not perfect:** as he swings a leg over the rail his trouser leg is crumpled for a moment. A fold of cloth can shift by up to 2 cm (4 cm at one spot) when he goes from the net to the oars. The child and the crews of the big boats keep the clothes they had.
+- New rule test `rope_man_test` (limits in `data/toss.json`, `bones.others`). The scripted game's words are unchanged.
+
 ## v1.470 · The game stands still far less
 The game stands still far less while a grown town plays by itself (plan, O4). Nothing looks or counts differently.
 - **Measured first** (`tests/qa/frozen_minutes.gd`, new): it plays a saved town at 10x in real frames and adds up every picture that took over a quarter of a second. Old and new took turns on the same save. In one of Adam's own late towns, on the cloud machine: from 14.7 and 14.5 seconds of standing still in each minute played to 0.9 and 1.7, so about nine tenths of it is gone. On the test save `late`, which hardly stood still before, from 0.7 and 0.5 to 0.4 and 0.4. **On Adam's own PC**, the picture drawn, old and new taking turns: from 12.5 and 12.1 seconds of standing still in each minute to 0.54 and 0.55. About 96% is gone; the longest stop left is under 0.4 seconds. The town is the same at the end in all four runs. An ordinary picture there takes 64 ms instead of 62, as the work is now spread over them.
