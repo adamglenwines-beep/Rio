@@ -133,58 +133,31 @@ static func _for_families(T: Dictionary, place: String, good: String) -> int:
 	return maxi(0, n)
 
 
-## Who may carry from this place: the town's porters and its mules; and those of the place: the mules of the store house, the family that keeps the stall, the crew of the boat.
-static func _carriers(T: Dictionary, place: String) -> Array:
-	var C: Dictionary = T.plan.get("carriers", {})
-	var out := []
-	for i in int(C.get("porter", 0)):
-		out.append({"id": "porter:%d" % i, "kind": "person", "room": LiveFish.load_of("person")})
-	for i in int(C.get("mule", 0)):
-		out.append({"id": "mule:town:%d" % i, "kind": "mule", "room": LiveFish.load_of("mule")})
-	for li in T.plan.get("links", []):
-		if str(li.from) == place:
-			for i in int(li.get("mules", 0)):
-				out.append({"id": "mule:%s:%d" % [place, i], "kind": "mule", "room": LiveFish.load_of("mule")})
-			break
-	var seller := str(T.plan.salting.get("sellers", {}).get(place, ""))
-	if seller != "":
-		var kinds: Array = rule().takes_live.stall_family
-		for i in kinds.size():
-			out.append({"id": "s%d:%s" % [i + 1, seller], "kind": str(kinds[i]), "room": LiveFish.load_of(str(kinds[i]))})
-	if place.begins_with("land:"):
-		for L in T.plan.get("landings", []):
-			if "land:" + str(L.house) == place and str(L.get("crew", "")) != "porters":
-				out.append_array(LiveFish._crew(T, L))
-	return out
-
-
 ## Is it the hour of the leftovers? (LiveFish then lets the families choose before anything is carried off.)
 static func open(T: Dictionary, t: float) -> bool:
 	return t >= from_hour() and t < _spoils() and LiveFish.day_time(t) and not houses(T).is_empty()
 
 
 ## The leftovers go to the salting houses: the nearest pairs of place and house first; a house that has all it can do in a day is passed over for the next.
-static func collect(T: Dictionary, t: float) -> void:
-	var ways := []
-	for H in houses(T):
-		for k in H.ways:
-			if not (T.places.get(k, []) as Array).is_empty():
-				ways.append([float(H.ways[k]), str(k), str(H.key)])
-	if ways.is_empty() or mini(_salt_for(T), _room_for(T)) <= 0:
-		return
-	ways.sort()
+static func collect(T: Dictionary, t: float, D: LiveDay) -> void:
 	var most := int(rule().takes_live.most)
-	for w in ways:
-		var who := _carriers(T, w[1]).filter(func(c): return _in_time(w[0], str(c.kind), t))
-		while true:
+	for w in D.ways:
+		if (T.places.get(w[1], []) as Array).is_empty():
+			continue
+		var who := D.leftovers(w[1])
+		if not WhoCarries.any_free(T, who, t):                # (asked first: most of the time everybody is out)
+			continue
+		who = who.filter(func(g): return _in_time(w[0], g.kind, t))
+		while WhoCarries.any_free(T, who, t):
 			var old := leftover(T, w[1])
 			var n := 0
 			for g in old:
 				n += int(old[g])
-			n = mini(n, mini(most - inside(T, w[2]), mini(_salt_for(T), _room_for(T)) - inside(T)))
+			if n > 0:
+				n = mini(n, mini(most - inside(T, w[2]), mini(_salt_for(T), _room_for(T)) - inside(T)))
 			if n <= 0:
 				break
-			var c := LiveFish._who(T, who, n, false, t)
+			var c := WhoCarries.pick(T, who, n, false, t)
 			if c.is_empty():
 				break
 			var items := []
@@ -244,8 +217,8 @@ static func _why(T: Dictionary, place: String, note: Dictionary) -> String:
 	if place.begins_with(MARK):
 		return "busy"
 	var kinds := {}
-	for c in _carriers(T, place):
-		kinds[str(c.kind)] = true
+	for g in LiveDay.of(T).leftovers(place):
+		kinds[g.kind] = true
 	var near := houses(T).filter(func(H): return kinds.keys().any(func(k): return _in_time(float((H.ways as Dictionary).get(place, INF)), str(k), from_hour())))
 	if near.is_empty():
 		return "far"
@@ -253,11 +226,17 @@ static func _why(T: Dictionary, place: String, note: Dictionary) -> String:
 
 
 ## In the morning, first of all: the salted fish goes to the store house. (Last of all, it lay there for a day and more in a town whose few porters are always out; and the way is short.)
-static func bring(T: Dictionary, t: float) -> void:
+static func bring(T: Dictionary, t: float, D: LiveDay) -> void:
 	for H in houses(T):
 		var key := str(H.key)
-		while str(H.store) != "" and LiveFish.held_food(T, key, _good()) > 0:
-			var c := LiveFish._who(T, _carriers(T, key), LiveFish.held_food(T, key, _good()), false, t)
+		if not D.look.has(key):
+			continue
+		D.look.erase(key)
+		while str(H.store) != "":
+			var n := LiveFish.held_food(T, key, _good())
+			if n <= 0:
+				break
+			var c := WhoCarries.pick(T, D.leftovers(key), n, false, t)
 			if c.is_empty():
 				break
 			LiveFish._send(T, LiveFish._take(T.places[key], int(c.room), _good()), key, str(H.store), float(H.eff), str(c.kind), str(c.id), t)
