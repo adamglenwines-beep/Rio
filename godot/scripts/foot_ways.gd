@@ -954,15 +954,24 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 
 
 ## Where the ways from piers' feet cross the edge of a lane: no low wall there. One strip for each stretch, as PlotField._note_beside takes them.
-func gaps() -> Array:
+## but = the ways (their numbers in ways_up) that come up by steps before the lane's wall (O1).
+func gaps(but := []) -> Array:
 	var out := []
 	var half := float(cfg.foot.gap)
-	for P: PackedVector2Array in _gaps:
+	for w in _gaps.size():
+		if but.has(w):
+			continue
+		var P: PackedVector2Array = _gaps[w]
 		for i in range(maxi(1, P.size() - 6), P.size()):
 			var d := P[i - 1].direction_to(P[i])
 			var n := d.orthogonal() * half
 			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
 	return out
+
+
+## O1: the ways from piers' feet up to a lane or a paving.
+func ways_up() -> Array:
+	return _gaps
 
 
 ## The height of the planks at a spot (and of the stone landing at the shore end), or -INF beside them.
