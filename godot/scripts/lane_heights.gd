@@ -86,7 +86,37 @@ static func _gate(f: PlotField, A: Meets, all: Array, flights: Dictionary, c: Di
 		var way := (pts[c.i] - pts[clampi(c.i + int(c.go) * 2, 0, pts.size() - 1)]).normalized()
 		var slant := maxf(absf(way.dot(Meets._out_at(S.ring, pts[c.i]))), 0.05)
 		g["flat"] = minf(f.plots.half_w * sqrt(1.0 - minf(slant * slant, 1.0)) / slant, float(Meets.cfg.opening_most) * 0.5) + float(Meets.cfg.quay_flat)
+		if _other_by(A, c, f.plots.half_w * 2.0, float(g.flat) + absf(dh) / float(Meets.cfg.stairs) + 1.0):
+			g.how = "drop"
 	return g
+
+
+## O1: does another lane meet this one, or run right beside it, on its last `far` metres before a quay? Then there is no room for steps of its own there: they would tear the two apart.
+static func _other_by(A: Meets, c: Dictionary, near: float, far: float) -> bool:
+	var pts: PackedVector2Array = A.lines[c.li].pts
+	var mine := PackedVector2Array([pts[c.i]])
+	var i := int(c.i) + int(c.go)
+	while i >= 0 and i < pts.size() and far > 0.0:
+		far -= mine[-1].distance_to(pts[i])
+		mine.append(pts[i])
+		i += int(c.go)
+	if mine.size() < 2:
+		return false
+	var box := Rect2(mine[0], Vector2.ZERO)
+	for p in mine:
+		box = box.expand(p)
+	box = box.grow(near + 2.0)
+	for o in A.lines.size():
+		if o == int(c.li):
+			continue
+		var P: PackedVector2Array = A.lines[o].pts
+		for k in P.size() - 1:
+			if box.has_point(P[k]) or box.has_point(P[k + 1]):
+				for j in mine.size() - 1:
+					var q := Geometry2D.get_closest_points_between_segments(mine[j], mine[j + 1], P[k], P[k + 1])
+					if q[0].distance_to(q[1]) < near:
+						return true
+	return false
 
 
 ## A lane by itself: the hill's height under it, a paving's where it lies on that.
