@@ -117,28 +117,30 @@ func _bench(all: Array) -> void:
 	m.get_viewport().disable_3d = false
 	Coin.clock = NewTime.real_at(8.6)
 	var man: Dictionary = _of(all[2][0], all[2][1]).men[all[2][2]]
-	for v in [["near", 12.0, -25.0], ["town", 60.0, -35.0], ["high", 250.0, -50.0]]:
+	for v in [["high", 250.0, -50.0]]:
 		QA.look(m, Vector3(man.at.x, 1.0, man.at.y), rad_to_deg(atan2(man.dir.x, man.dir.y)) + 150.0, v[2], v[1])
 		for i in 20:
 			await m.get_tree().process_frame
-		var ms := {true: [], false: []}
-		var drawn := {}
-		for r in 9:
+		var kinds := ["hidden A", "drawn and worked", "hidden B", "drawn only"]
+		var ms := {}
+		for k in kinds:
+			ms[k] = []
+		for r in 24:
 			print("Rod: round ", r)
-			for on: bool in ([true, false] if r % 2 else [false, true]):
-				f.anglers.visible = on
-				f.anglers.set_process(on)
+			for x in 4:
+				var k: String = kinds[(x + r) % 4 if r % 2 else (r - x + 40) % 4]
+				f.anglers.visible = k.begins_with("drawn")
+				f.anglers.set_process(k == "drawn and worked")
 				for i in 2:
 					await m.get_tree().process_frame
 				var t0 := Time.get_ticks_usec()
-				for i in 4:
+				for i in 3:
 					await m.get_tree().process_frame
-				drawn[on] = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
-				ms[on].append((Time.get_ticks_usec() - t0) / 4000.0)
-		for on in ms:
-			ms[on].sort()
-		print("Rod: %s: %.1f ms a frame with them (%.1f to %.1f), %.1f without (%.1f to %.1f); draw calls and triangles %s with, %s without; %d of them near" % [v[0], ms[true][4], ms[true][2], ms[true][6],
-			ms[false][4], ms[false][2], ms[false][6], drawn[true], drawn[false], f.anglers.near.size()])
+				ms[k].append((Time.get_ticks_usec() - t0) / 3000.0)
+		for k in kinds:
+			var q: Array = ms[k]
+			q.sort()
+			print("Rod: %s, %s: %.1f ms a frame (half of them %.1f to %.1f, least %.1f)" % [v[0], k, q[12], q[6], q[18], q[0]])
 
 
 func _of(T: Dictionary, house: String):

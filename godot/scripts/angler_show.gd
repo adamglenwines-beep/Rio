@@ -104,6 +104,7 @@ func _who_is_near(eye: Vector3) -> void:
 		m.close = (m.at as Vector3).distance_to(eye) < float(RodPose.cfg.seen.moves)
 		if on:
 			near.append(m)
+			(m.node as AnglerMan).shade(m.close)
 
 
 func _step(m: Dictionary, hour: float, real: float, eye: Vector3) -> void:

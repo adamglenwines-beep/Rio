@@ -168,6 +168,14 @@ static func make(clothes: Vector3, high: float, down := 0.0) -> AnglerMan:
 	return s
 
 
+## Does he cast a shadow? Not from far off (measured 28 Dec 2026: six men in a view from 250 m cost 4 to 5% of a frame, most of what is drawn of them there being their shadows).
+func shade(on: bool) -> void:
+	var how := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if body.cast_shadow != how:
+		body.cast_shadow = how
+		rod.cast_shadow = how
+
+
 func _add(name_: String, mesh: Mesh) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = name_
