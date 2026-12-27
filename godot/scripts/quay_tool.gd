@@ -934,6 +934,8 @@ func _touch(s: Dictionary) -> Dictionary:
 				some.append(k)
 		close.append(some)
 	var touch := {}
+	var met = f.meets()                                        # KA3
+	var me: int = met.number(s.at)
 	var gap := func(p: Vector2) -> bool: return s.has("bare") and Quay.away(s.bare, p) > float(W.near)
 	for i in n:
 		var p := (ring[i] + ring[(i + 1) % n]) * 0.5
@@ -950,6 +952,7 @@ func _touch(s: Dictionary) -> Dictionary:
 			continue
 		for li in f.plots.lines.size():
 			var L: PackedVector2Array = f.plots.lines[li].pts
+			var on: PackedInt32Array = met.inside(li) if not (close[li] as Array).is_empty() and me >= 0 and li < met.lines.size() else PackedInt32Array()
 			var best := []                                          # (D3: its nearest spot, not the first of it within reach: that lies higher or lower on a sloping lane)
 			var bd := reach
 			for k: int in close[li]:
@@ -960,6 +963,8 @@ func _touch(s: Dictionary) -> Dictionary:
 					continue
 				bd = q.distance_to(p)
 				var u := q.distance_to(L[k]) / maxf(0.01, L[k].distance_to(L[k + 1]))
+				if k + 1 < on.size() and (on[k] == me) != (on[k + 1] == me):   # KA3: the piece that goes over the edge: as high as it comes to it, not the deck's height at its other end (a road that ends right on the edge got no steps)
+					u = 0.0 if on[k + 1] == me else 1.0
 				best = [p, outs[i], lerpf(f.lane_ys[li][k], f.lane_ys[li][k + 1], u) if PlotField.hill and li < f.lane_ys.size() else PlotField.height_raw(q.x, q.y), q, i, gap.call(p)]
 			if not best.is_empty():
 				touch.get_or_add("l%d" % li, {"at": []}).at.append(best)

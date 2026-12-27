@@ -138,6 +138,13 @@ func run(m_) -> void:
 			most = 9.0
 		worst = maxf(worst, most)
 		say(most <= 0.05, "%s at %.0f,%.0f: \"%s\" built %.3f m off what was shown (at %.1f,%.1f)" % [g[2], g[0].x, g[0].y, said, most, where.x, where.y])
+		if g[2] == "quay" and " step" in said:                     # the steps it promised are on the quay
+			var got := ""
+			for q in f.quays().standing():
+				for w in f.quays()._find_ways(q):
+					if str(w.get("touch", "")) == "l%d" % (f.plots.lines.size() - 1) or str(w.get("also", "")) == "l%d" % (f.plots.lines.size() - 1):
+						got += "%s %s, " % [str(w.get("n", "")), str(w.kind)]
+			say("steps" in got, "   its way on to the quay: %s" % got)
 		f.plots.remove_path(f.plots.paths.size() - 1)
 		f.refresh()
 		f.finish_steps()

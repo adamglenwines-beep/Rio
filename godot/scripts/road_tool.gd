@@ -197,16 +197,17 @@ func preview(mb: MeshBuilder, pts: Array, closed: bool, R: Dictionary) -> void:
 				w = "Joins the piazza, %s." % _steps(float(g.dh), float(Levelling.cfg.step_rise), "")
 			"drop":
 				var W: Dictionary = Quay.cfg.walk
-				var n := maxi(1, ceili(absf(float(g.dh)) / float(W.rise)))
+				var dh: float = float(g.dh) + T.M.lane_y(g.on) - float(S.y)      # over its paving, as its steps are counted (QuayTool._flight_at)
+				var n := maxi(1, ceili(absf(dh) / float(W.rise)))
 				var a: Vector2 = p[g.i]
 				var way := Vector2.ZERO
 				for o in T.opens:
 					if o.a == g.on and o.get("i", -1) == g.i:
 						a = o.at
 						way = -(o.way as Vector2)
-				if way != Vector2.ZERO and float(g.dh) > 0.0:
-					_flight(mb, a, way, n * float(W.tread), float(W.half), float(S.y) + float(g.dh), float(S.y))
-				w = "Joins the quay, %s." % _steps(float(g.dh), float(W.rise), "")
+				if way != Vector2.ZERO and dh > 0.0:
+					_flight(mb, a, way, n * float(W.tread), float(W.half), float(S.y) + dh, float(S.y))
+				w = "Joins the quay, %s." % _steps(dh, float(W.rise), "")
 		if w != "" and (at_end or says == ""):
 			says = w
 	if R.has("edge") and R.edge.has("flight"):
