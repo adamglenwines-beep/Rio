@@ -276,7 +276,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   15 m or so, a wide bend begun early, the stern sliding a little outwards, one oar holding water while the other pulls, a last small push, a soft touch and a rock. At 1x and 5x; at 10x plainer. After N34, before anything else on boats' movement.
 
 **Batch 4, new things.**
-- [ ] **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
+- [x] v1.468 **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
 - [x] v1.462 **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
 - [ ] **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
 - [ ] **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
