@@ -9,7 +9,8 @@ var f: PlotField
 var plan: SeaTraffic
 var _given := {}                       # key -> {"out" / "back": {"usual": the course it is for, "way", "late"}}: what the boats sail by now
 var _wait := {}                        # new ways of boats that are still at sea on their old one
-var _trips := {}                       # founding trips: key -> way
+var _trips := {}                       # founding trips and boats away exploring: key -> {"usual", "out" / "back": [the side it keeps to, its way]}
+var _alone := {}                       # those of them that found a way clear of everybody when they were sent, and on which day: number -> when it began
 var _doing: SeaTraffic
 var _sig := ""
 var _solid := {}                       # 2 m squares a boat keeps out of: docks, dockhouses, boats at their places
@@ -29,15 +30,26 @@ static func on() -> bool:
 func way(key: String, leg: String, usual: PackedVector2Array) -> PackedVector2Array:
 	if not on():
 		return usual
-	if key.begins_with("voyage:"):                              # days at sea: one side for the whole trip, from the start
-		if not _trips.has(key):
-			_trips[key] = SeaTraffic.beside(usual, float(SeaTraffic.cfg.right.far[0]), 0.0, 0.0, _may())
-		return _trips[key]
+	if key.begins_with("voyage:"):                              # it is laid out once, when it is sent (_trip_ways), and kept
+		if not _keeps(key, leg, usual):
+			_keep(key, leg, usual, float(SeaTraffic.cfg.right.far[0]))
+		return _trips[key][leg][1]
 	var g: Dictionary = _given.get(key, {}).get(leg, {})
 	if g.is_empty() or g.usual == usual:
 		return usual if g.is_empty() else g.way
 	var same := usual.size() > 1 and (g.usual as PackedVector2Array).size() > 1 and usual[0].distance_to(g.usual[0]) < 1.0 and usual[-1].distance_to(g.usual[-1]) < 1.0
 	return g.way if same else usual                             # (N34: the usual way was laid anew between the same two berths: the boat keeps to its own, and does not jump; its berth has moved: the usual way until it is home)
+
+
+## N34: does this founding trip, or boat away exploring, have its way for this leg already?
+func _keeps(key: String, leg: String, usual: PackedVector2Array) -> bool:
+	return _trips.has(key) and _trips[key].has(leg) and _trips[key].usual == usual
+
+
+func _keep(key: String, leg: String, usual: PackedVector2Array, side: float) -> void:
+	if not _trips.has(key) or _trips[key].usual != usual:
+		_trips[key] = {"usual": usual}
+	_trips[key][leg] = [side, SeaTraffic.beside(usual, side if leg == "out" else -side, 0.0, 0.0, may())]
 
 
 func late(key: String, leg: String, usual: float) -> float:
@@ -50,15 +62,22 @@ func look(all := false) -> void:
 	if not on():
 		return
 	var _fn := FreezeLog.now()
+	for e in _trips_today():                                   # (one that is just sent off has its way at once)
+		if plan != null and float(e[2]) >= 0.0 and not _trips.has("voyage:" + e[0]):
+			_trip(e)
 	var sig := _signature()
 	_fn = FreezeLog.fine(" ways: today", _fn)
 	if sig != _sig:
 		_sig = sig
 		var bs := _boats()
 		_fn = FreezeLog.fine(" ways: boats", _fn)
-		var may := _may()
+		var ok := may()
 		_fn = FreezeLog.fine(" ways: may", _fn)
-		_doing = SeaTraffic.new(bs, may, float(Coin.cfg.rent.every_seconds))
+		_doing = SeaTraffic.new(bs, ok, float(Coin.cfg.rent.every_seconds))
+		for k in _trips:                                         # (the very ways they keep to, also when a new pier would shape them otherwise)
+			for leg in ["out", "back"]:
+				if _trips[k].has(leg):
+					_doing.ways["%s|%.1f" % [k, float(_trips[k][leg][0]) * (1.0 if leg == "out" else -1.0)]] = _trips[k][leg][1]
 		_fn = FreezeLog.fine(" ways: begin", _fn)
 		all = all or plan == null
 	if _doing != null and _doing.work(100000.0 if all else float(SeaTraffic.cfg.slice_ms)):
@@ -66,6 +85,10 @@ func look(all := false) -> void:
 		for b in _doing.boats:
 			for leg in _doing.chosen.get(b.key, {}):
 				var c: Array = _doing.chosen[b.key][leg]
+				if str(b.key).begins_with("voyage:"):
+					if not _keeps(b.key, leg, b.way):
+						_keep(b.key, leg, b.way, float(c[0]))
+					continue
 				_wait["%s|%s" % [b.key, leg]] = [b.key, leg, float(b[leg][0]), float(b[leg][1]),
 					{"usual": b.way, "way": _doing.way_of(b, float(c[0]) if leg == "out" else -float(c[0])), "late": c[1]}]
 		plan = _doing
@@ -95,7 +118,8 @@ func _signature() -> String:
 	var hm := f.moorings()
 	var today := []
 	for e in _trips_today():
-		today.append([e[0], roundi(e[2] * 200.0)])
+		if _alone.get(e[0]) != roundi(e[2] * 200.0):             # (one that meets nobody today changes nothing for the others)
+			today.append([e[0], roundi(e[2] * 200.0)])
 	for r in Routes.list:
 		today.append([r.id, r.boat, bool(r.get("sails", true)), hash(r.get("go", {}))])
 	f.fishing_day().look()                                     # H1: the fishing boats' hours of today
@@ -113,7 +137,8 @@ func _trips_today() -> Array:
 	for t in Chart.trips:
 		var from := (GameClock.at() - float(t.gone)) / day
 		var secs := float(t.secs) / day
-		out.append(["x%d" % int(t.id), t, from, [["out", from, from + secs], ["back", from + Chart.whole(t) / day - secs, from + Chart.whole(t) / day]]])
+		var home := ["back", from + Chart.whole(t) / day - secs, from + Chart.whole(t) / day]
+		out.append(["x%d" % int(t.id), t, from, [["out", from, from + secs], home]])
 	return out
 
 
@@ -125,6 +150,36 @@ func _ships() -> Array:
 		if str(s.kind) == "trade_post" and not s.has("site") and not int(s.get("town", 0)) in out:
 			out.append(int(s.get("town", 0)))
 	return out
+
+
+## N34: one founding trip, or a boat away exploring, as sea_traffic.gd wants it: what of it falls into today (the rest of its way it does tomorrow).
+## It is not there before it leaves and after it is home. The side it keeps to on a leg is looked for before that leg begins, among the ways the others
+## have by now; under way it cannot give way: then the others do.
+func _trip(e: Array, tomorrow := false) -> Dictionary:
+	var v: Dictionary = e[1]
+	var p: PackedVector2Array = v.get("path", PackedVector2Array([v.a, v.b]))
+	var z := Mooring.size_of(str(v.boat))
+	var key: String = "voyage:" + e[0]
+	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false}
+	for leg in e[3]:
+		var from: float = leg[1] - (1.0 if tomorrow else 0.0)
+		var to: float = leg[2] - (1.0 if tomorrow else 0.0)
+		if to > 0.0 and from < 1.0:
+			b[leg[0]] = [maxf(from, 0.0), minf(to, 1.0)]
+			if from < 0.0 or to > 1.0:
+				b["span_" + str(leg[0])] = [(maxf(from, 0.0) - from) / (to - from), (minf(to, 1.0) - from) / (to - from)]
+			b["sides_" + str(leg[0])] = [_trips[key][leg[0]][0]] if _keeps(key, leg[0], p) else SeaTraffic.cfg.right.far
+	if plan != null and not tomorrow and b.has("out") and not _keeps(key, "out", p):
+		var c := plan.place(b, _trip(e, true))
+		var clear := _doing == null
+		for leg in c:
+			clear = clear and float(plan.chosen[key][leg][2]) <= SeaTraffic.ENOUGH
+			_keep(key, leg, p, float(c[leg]))
+			if b.has(leg):
+				b["sides_" + str(leg)] = [float(c[leg])]
+		if clear:
+			_alone[e[0]] = roundi(float(e[2]) * 200.0)
+	return b
 
 
 ## Every boat's day as plain facts, for sea_traffic.gd: those that cannot give way first (founding trips, the trading ship), the route
@@ -139,18 +194,12 @@ func _boats() -> Array:
 				var z := Mooring.size_of(str(c.get_meta("moored").kind))
 				out.append({"key": str(c.get_meta("place", c.name)), "ln": z.x, "bm": z.y, "home": Vector2(c.position.x, c.position.z), "home_yaw": c.rotation.y})
 	Voyages.ready()
+	for k in _trips.keys():                                    # (who is home or has landed)
+		if not _trips_today().any(func(e): return "voyage:" + e[0] == k):
+			_trips.erase(k)
+			_alone.erase(str(k).get_slice(":", 1))
 	for e in _trips_today():
-		var v: Dictionary = e[1]
-		var p: PackedVector2Array = v.get("path", PackedVector2Array([v.a, v.b]))
-		var z := Mooring.size_of(str(v.boat))
-		var b := {"key": "voyage:" + e[0], "ln": z.x, "bm": z.y, "home": p[0], "way": way("voyage:" + e[0], "out", p), "gather": SeaSpeed.gather(float(v.secs))}
-		for leg in e[3]:                                          # (what of it falls into today; the rest of its way it does tomorrow)
-			var from: float = leg[1]
-			var to: float = leg[2]
-			if to > 0.0 and from < 1.0 and not b.has(leg[0]):
-				b[leg[0]] = [maxf(from, 0.0), minf(to, 1.0)]
-				if from < 0.0 or to > 1.0:
-					b["span_" + str(leg[0])] = [(maxf(from, 0.0) - from) / (to - from), (minf(to, 1.0) - from) / (to - from)]
+		var b := _trip(e)
 		if b.has("out") or b.has("back"):
 			out.append(b)
 	for tid in _ships():
@@ -267,7 +316,7 @@ static func key_of(boat: Node3D) -> String:
 
 ## May a boat keep this far to the side? Deep enough with room to both sides, clear of piers and walls (the sea lanes' own map), and
 ## clear of docks, dockhouses and boats at their places.
-func _may() -> Callable:
+func may() -> Callable:
 	var hm := f.moorings()
 	if _solid_for != hm.version:
 		_solid_for = hm.version

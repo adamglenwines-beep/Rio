@@ -765,7 +765,7 @@ func course(id: int, a: Dictionary, b: Dictionary) -> PackedVector2Array:
 	for q in back:
 		if q.distance_to(c[c.size() - 1]) > 0.5:
 			c.append(q)
-	c = _round_boats(c, [a.key, b.key])
+	c = round_boats(c, [a.key, b.key])
 	_courses[key] = [sig, c]
 	return c
 
@@ -773,7 +773,7 @@ func course(id: int, a: Dictionary, b: Dictionary) -> PackedVector2Array:
 func course_to(key: String, a: Dictionary, b: Vector2) -> PackedVector2Array:
 	var sig := hash([a.at, b, version])
 	if not _courses.has(key) or _courses[key][0] != sig:
-		_courses[key] = [sig, _round_boats(_leg(a, b), [a.key])]
+		_courses[key] = [sig, round_boats(_leg(a, b), [a.key])]
 	return _courses[key][1]
 
 
@@ -833,13 +833,14 @@ func _round_docks(c: PackedVector2Array, start: int) -> PackedVector2Array:
 
 ## Which way a boat on such a course points: as it lies while it backs off its berth or comes in to the other.
 ## Where a course would run over another boat's place, go round it on the nearer side that has water.
-func _round_boats(c: PackedVector2Array, own: Array) -> PackedVector2Array:
+func round_boats(c: PackedVector2Array, own: Array) -> PackedVector2Array:
 	var decks := []
 	for h in hosts():
 		decks.append_array(Piers.shapes(h.line, 1.6))
 	for s in f.services:
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
 			decks.append(PlotField.dockhouse_rect(s, 1.6))
+	c = c.duplicate()
 	for k in spots:
 		var o: Dictionary = spots[k]
 		if k in own or o.poly.is_empty() or o.how == "beach":

@@ -435,8 +435,10 @@ func send_boat(site_at: Vector2) -> String:
 		return "No boat is loaded. Click a dock and load one."
 	var tid := int(boat_load.from)
 	var fb := Towns.book(tid)
-	var course := sea_path(boat_load.dock, landing_for(site_at, boat_load.dock))   # K2: round the land
-	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), boat_load.dock, landing_for(site_at, boat_load.dock), site_at, course)
+	var from := cast_off_at(tid) if _dock_of(tid) != null else boat_load.dock as Vector2   # N34
+	var to := landing_for(site_at, from)
+	var course := _open_way(from, to)
+	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), from, to, site_at, course)
 	if str(r.why) != "":
 		return str(r.why)
 	var v: Dictionary = r.voyage
@@ -473,6 +475,51 @@ func uncharted() -> Array:
 	return out
 
 
+## N34: where a boat sent to sea leaves from, and comes home to: open water off the dock's end, or the nearest to it where nobody lies, where the trading
+## ship does not come in and no other boat that is out of the town will come back to. (All of them left from one spot, the trading ship's berth.)
+func cast_off_at(tid: int) -> Vector2:
+	var d = _dock_of(tid)
+	var first := sea_end_of(d, 6.0)
+	if land != "island":
+		return first
+	Boatyard.ready()
+	var K: Dictionary = Boatyard.cfg.cast_off
+	var may := boat_ways().may()
+	var dir := first - sea_end_of(d, 0.0)
+	dir = dir.normalized() if dir.length() > 0.1 else Vector2.RIGHT
+	var half := float(K.room) * 0.5
+	TradePost.ready()
+	var W := trade_ship_way(tid)
+	var ship := []
+	if not W.is_empty():
+		var z := Mooring.size_of("leudo")
+		ship = HarbourMaster.hull(W.way[-1], (W.out as Vector2).orthogonal(), z.x, z.y, half, half)
+	var near := [Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3)]
+	var best = null
+	var bd := INF
+	for iy in range(0, int(K.out) + 1):
+		for ix in range(-int(K.side), int(K.side) + 1):
+			var q := first + dir * iy * float(K.step) + dir.orthogonal() * ix * float(K.step)
+			var far := q.distance_to(first)
+			if far >= bd or height(q.x, q.y) > -float(K.deep) or not may.call(q) or near.any(func(e): return not may.call(q + e)):
+				continue
+			if not ship.is_empty() and Geometry2D.is_point_in_polygon(q, PackedVector2Array(ship)):
+				continue
+			if not W.is_empty() and BoatRoutes.length(W.way) > 1.0 and Geometry2D.get_closest_point_to_segment(q, W.way[-1], W.way[-2]).distance_to(q) < half:
+				continue
+			if Chart.trips.any(func(t): return int(t.from) == tid and (t.a as Vector2).distance_to(q) < float(K.room)) or Voyages.list.any(func(v): return int(v.from) == tid and float(v.gone) < float(K.clear_after) and (v.a as Vector2).distance_to(q) < float(K.room)):
+				continue
+			best = q
+			bd = far
+	return best if best != null else first
+
+
+## K2: a course round the land; N34: and round the boats at their berths.
+func _open_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var c := sea_path(a, b)
+	return moorings().round_boats(c, []) if land == "island" and c.size() >= 2 else c
+
+
 ## X3: send one of the town's boats to chart an island. "" or why not.
 func explore(tid: int, isle: String, boat: String) -> String:
 	var d = _dock_of(tid)
@@ -482,7 +529,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 		return why
 	var i := Island.index_of(isle)
 	var S: Dictionary = Island.isles[i]
-	var a: Vector2 = sea_end_of(d, 6.0)
+	var a := cast_off_at(tid)
 	var mid: Vector2 = S.at
 	var b: Vector2 = mid + (a - mid).normalized() * float(S.half)   # off the island's near side: the first open water from its middle
 	var dd := 0.0
@@ -492,7 +539,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 			b = q + (a - mid).normalized() * 8.0
 			break
 		dd += 4.0
-	var course := sea_path(a, b)
+	var course := _open_way(a, b)
 	explore_metres = SeaLanes.length(course) if course.size() >= 2 else a.distance_to(b)
 	var secs := SeaSpeed.seconds(boat, explore_metres)         # N34
 	var bk := Towns.book(tid)
@@ -605,7 +652,9 @@ func _sail_voyages() -> void:
 		var id: String = e[0]
 		var v: Dictionary = e[1]
 		var key := "voyage:" + id
-		var course := boat_ways().way(key, "out", v.path) if v.has("path") else PackedVector2Array([v.a, v.b])   # E3
+		var course := PackedVector2Array([v.a, v.b])
+		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
+			course = boat_ways().way(key, "back" if e[2] and float(v.gone) + more >= float(v.secs) else "out", v.path)
 		var w := Chart.at(v, more, course) if e[2] else Voyages.at(v, more, course)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading

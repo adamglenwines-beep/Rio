@@ -19,9 +19,9 @@ extends RefCounted
 ##   wander           metres it drifts about while it lies at the other end: that much more room is kept there
 ##   turn             the part of the day it takes to swing round at the other end before it comes home (0 or missing: it is not looked at)
 ##   gather           how much of each leg it gathers way, and again slows down (FishTrips.gone); 0 = as the others
-##   lates_out, _back instead of `lates`, for one leg
+##   lates_out, _back, sides_out, _back   instead of `lates` and `sides`, for one leg
 ##   sides, lates     what it may try, in this order; seen: false = it is only there while it sails or lies at far (the trading ship)
-## A boat that never moves has no way.
+## A boat that never moves has no way. One that is on its way home since yesterday has only `back`, and one that will be home tomorrow only `out`.
 
 static var cfg := {}
 
@@ -107,7 +107,7 @@ func _next_round() -> bool:
 	for e in _all:
 		var c := float(chosen[boats[e[0]].key][e[1]][2])
 		sum += c
-		if c > ENOUGH:
+		if c > ENOUGH and _may_choose(boats[e[0]], e[1]):         # (N34: a boat under way keeps its way: whoever meets it gives way)
 			left.append(e)
 	if sum < _least - 0.01:
 		_least = sum
@@ -127,6 +127,50 @@ func _next_round() -> bool:
 	return true
 
 
+static func _may_choose(b: Dictionary, leg: String) -> bool:
+	return _sides(b, leg).size() * (b.get("lates_" + leg, b.get("lates", [0.0])) as Array).size() > 1
+
+
+static func _sides(b: Dictionary, leg: String) -> Array:
+	return b.get("sides_" + leg, b.get("sides", [0.0]))
+
+
+## N34: one more boat, when every other has its ways already (it is just sent off): the best side for each of its legs, and it is one of them from then
+## on. next = the same boat tomorrow, if it is still at sea then (the others' day is taken to be like today's). Returns {"out": side, "back": side},
+## whichever it has.
+func place(b: Dictionary, next := {}) -> Dictionary:
+	var i := boats.size()
+	boats.append(b)
+	_tracks.append(null)
+	var c := {}
+	for leg in ["out", "back"]:
+		var today := (b.get(leg, []) as Array).size() == 2
+		var then := (next.get(leg, []) as Array).size() == 2
+		if not today and not then:
+			continue
+		var best := []
+		for side in _sides(b, leg):
+			var c2 := c.duplicate()
+			c2[leg] = [float(side), 0.0]
+			var most := INF if best.is_empty() else float(best[1])
+			var n := _meets(i, leg, _track(b, c2), most) if today else 0.0
+			if then and n <= most:
+				boats[i] = next
+				n += _meets(i, leg, _track(next, c2), most)
+				boats[i] = b
+			if best.is_empty() or n < float(best[1]) - 0.01:
+				best = [float(side), n]
+			if n <= ENOUGH:
+				break
+		c[leg] = [best[0], 0.0, best[1], {}]
+	chosen[b.key] = c
+	_tracks[i] = _track(b, c)
+	var out := {}
+	for leg in c:
+		out[leg] = c[leg][0]
+	return out
+
+
 ## Try one way of one boat's leg.
 func _one() -> void:
 	var i: int = _jobs[_job][0]
@@ -143,7 +187,7 @@ func _one() -> void:
 		_middles = {}
 		var ls: Array = b.get("lates_" + leg, b.get("lates", [0.0]))
 		for k in ls.size():                                      # every side at its usual hour, then its first two at the others
-			for x in (b.get("sides", [0.0]) as Array).slice(0, 99 if k == 0 else 2):
+			for x in _sides(b, leg).slice(0, 99 if k == 0 else 2):
 				_tries.append([float(x), float(ls[k])])
 	var side: float = _tries[_try][0]
 	var late: float = _tries[_try][1]
@@ -151,7 +195,7 @@ func _one() -> void:
 	looks += 1
 	var c := INF
 	var way := way_of(b, side)
-	var middle := way == (b.way as PackedVector2Array)          # (no water to that side is the same as the middle: looked at once for each hour)
+	var middle := _tries.size() > 1 and way == (b.way as PackedVector2Array)          # (no water to that side is the same as the middle: looked at once for each hour)
 	if not (middle and _middles.has(late)):
 		if middle:
 			_middles[late] = true
@@ -292,7 +336,7 @@ static func spot(way: PackedVector2Array, cum: PackedFloat32Array, s: float) -> 
 
 ## A boat's leg, look by look: [the number of its first look, where it is, half its length as a line along its hull].
 func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> Array:
-	var key := "%s|%s|%.3f|%d" % [b.key, leg, late, hash(way)]
+	var key := "%s|%s|%.3f|%d" % [b.key, leg, late, hash([way, b[leg]])]
 	if _legs.has(key):
 		return _legs[key]
 	var from := float(b[leg][0]) + (0.0 if leg == "back" and bool(b.get("trims", false)) else late)
@@ -349,8 +393,16 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 	if way.size() >= 2:
 		var o: Array = c.get("out", [0.0, 0.0])
 		var k: Array = c.get("back", [0.0, 0.0])
-		var legs := [_leg(b, "out", way_of(b, float(o[0])), float(o[1]))]
-		if (b.get("back", []) as Array).size() == 2:
+		var legs := []
+		var goes := (b.get("out", []) as Array).size() == 2
+		if goes:
+			legs.append(_leg(b, "out", way_of(b, float(o[0])), float(o[1])))
+		if (b.get("back", []) as Array).size() == 2 and not goes:   # N34: it left yesterday: until it turns for home it is at the other end
+			legs.append(_leg(b, "back", way_of(b, -float(k[0])), float(k[1])))
+			for i in mini(int(legs[0][0]), _n):
+				ats[i] = way[-1]
+				there[i] = 1
+		elif goes and (b.get("back", []) as Array).size() == 2:
 			legs.append(_leg(b, "back", way_of(b, -float(k[0])), float(k[1])))
 			var fy := float(b.get("lie_yaw", b.get("far_yaw", atan2((way[-1] - way[-2]).x, (way[-1] - way[-2]).y))))
 			var far := Vector2(sin(fy), cos(fy)) * half
@@ -397,7 +449,7 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 
 ## The looks that hang on this leg: from the middle of its rest before to the middle of its rest after.
 func _half(b: Dictionary, leg: String) -> Vector2i:
-	if (b.get("back", []) as Array).size() != 2:
+	if (b.get("back", []) as Array).size() != 2 or (b.get("out", []) as Array).size() != 2:
 		return Vector2i(0, _n - 1)
 	var o0 := float(b.out[0])
 	var b1 := float(b.back[1])
