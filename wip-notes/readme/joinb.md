@@ -1,4 +1,3 @@
-## v1.xxx · Roads come down to a quay in one flight (O1, piece B: second try at KA3)
 Two faults that KA3 left in the places where roads meet quays and piazzas.
 - **One flight at a quay.** A road that came in at a slant ended in two flights turned against each other: its own, and the quay's, which stands square to the edge. Now the road comes down by its own steps, in its own line, and is level before it reaches the paving (`lane_heights.gd`). The road tool says and shows it before the click ("Joins the quay, 5 steps down").
 - **The earth beside it** goes round the corner to the back of the quay's wall (`steps_bank.gd`); before, a stump of the hill would have stood there.
