@@ -214,7 +214,7 @@ func _init() -> void:
 	NewTime.on = true
 	var keep_fish := Keeping.keeps("fish")
 	var keep_lemons := Keeping.keeps("lemons")
-	ok(keep_lemons > keep_fish, "with the new time lemons keep longer than fish (%d against %d sunrises)" % [keep_lemons, keep_fish])
+	ok(keep_lemons < 0 and keep_fish == 1, "with the new time lemons never spoil and fish keeps one sunrise (%d, %d)" % [keep_lemons, keep_fish])
 	var TE := LiveFish.blank(10)
 	TE.larder["h/0"] = [[1, 10, "lemons"], [1, 10, "fish"]]       # both bought today; the family has eaten fish lately, so its variety wants lemons
 	TE["ate_log"] = {"h/0": ["fish", "fish"]}
@@ -222,8 +222,8 @@ func _init() -> void:
 	LiveFish.sunrise_meal(TE)
 	ok(str(TE.ate_food.get("h/0", "")) == "fish" and LiveFish._larder_n(TE, "h/0") == 1 and LiveFish.food_of(TE.larder["h/0"][0]) == "lemons", "after the meal the lemons are the spare")
 	ok(int(TE.count.spoiled) == 0 and TE.fed.has("h/0"), "nothing was thrown away, and the family is fed")
-	TE.larder["h/1"] = [[1, 10 - keep_lemons, "lemons"], [1, 10, "fish"]]   # old lemons on their last sunrise, fish landed today
-	ok(LiveFish.soonest_food(TE, "h/1") == ("lemons" if 10 - keep_lemons + keep_lemons < 10 + keep_fish else "fish"), "lemons on their last sunrise go before fresher fish, when they spoil sooner")
+	TE.larder["h/1"] = [[1, 1, "lemons"], [1, 10, "fish"]]
+	ok(LiveFish.soonest_food(TE, "h/1") == "fish", "O8: however old the lemons are, the fish goes first")
 	TE.larder["h/2"] = [[1, 9, "fish"], [1, 10, "fish"]]
 	LiveFish.sunrise_meal(TE)
 	ok(int(TE.larder["h/2"][0][1]) == 10, "two crates of one food: the older one is eaten")

@@ -210,7 +210,7 @@ func run() -> void:
 			await game.get_tree().process_frame
 			for root in game.field.services_node.get_children():
 				var kd := str(root.get_meta("svc_kind", ""))
-				if kd in ["bread_stall", "oil_stall", "olive_press", "osteria", "lime_kiln", "salting_house", "market_stall"]:
+				if kd in ["bread_stall", "oil_stall", "osteria", "lime_kiln", "salting_house", "market_stall"]:
 					var names := []
 					var todo: Array = root.get_children()
 					while not todo.is_empty():
@@ -1217,7 +1217,7 @@ func run() -> void:
 				b0.stock[g] = int(b0.stock.get(g, 0)) + 500
 			var centre: Vector2 = Towns.book(0).at
 			var best := {}
-			for kind in ["store_house", "mule_stable", "cart_shed", "osteria", "olive_press", "chapel"]:
+			for kind in ["store_house", "mule_stable", "cart_shed", "osteria", "chapel"]:
 				var n_new := 0
 				var tried := 0
 				for r in range(14, 70, 6):

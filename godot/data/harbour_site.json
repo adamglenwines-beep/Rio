@@ -25,6 +25,7 @@
   "mark": "%s %d%%",
   "head": "The %s is being built: %d%% done.",
   "in": "%s: %d of %d brought, %d still to come.",
+  "timed": "Boats can use it when it is finished.",
   "coin": "Its %d coin is paid.",
   "came": "Yesterday %s came.",
   "today": "The first load comes at the end of the day.",
