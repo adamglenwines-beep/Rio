@@ -4,7 +4,7 @@
 
 This page is for jobs where Claude was given one instruction and had more than one go at it. It shows what each try was like, and which one was kept. It comes from Code's own notes, so a job is only here if somebody wrote its tries down.
 
-A picture sheet shows the tries side by side, oldest on the left. "To come" means that the pictures probably still existed on 27 December and Code has been asked to save them. "Not kept" means that only words are left.
+A picture sheet shows the tries side by side, oldest on the left. "Not kept" means that only words are left.
 
 | Job | Version | Tries | What happened | Pictures |
 |---|---|---|---|---|
@@ -23,23 +23,23 @@ A picture sheet shows the tries side by side, oldest on the left. "To come" mean
 | Rocks in the sea at Cala | v1.251 | 2 | 1: white and too small. 2: kept | not kept |
 | Boulders under the sea at Cala | v1.252 | 2 | 1: sides too steep, dark rings. 2: kept | not kept |
 | Villager | 18 to 20 Dec | 2 | 1: stiff first figure. 2: men and women with better clothes | [two tries](tries/villager.jpg) |
-| D1, sea cliffs | v1.366 | 4 | Adam approved try 4 | to come |
-| D2, terrace walls | v1.367 | 3 | Try 3 went in for Adam to judge by playing | to come |
+| D1, sea cliffs | v1.366 | 4 | Adam approved try 4 | [four tries](tries/sea-cliffs.jpg) |
+| D2, terrace walls | v1.367 | 3 | Try 3 went in for Adam to judge by playing | [three tries](tries/terrace-walls.jpg) |
 | V3, shorter freezes | v1.400 | 2 | 1: quays and piers still froze. 2: passed | no picture needed |
-| X4, goods arrows | v1.401 | 3 | 3: kept | to come |
-| X3, hill plants | v1.402 | 2 | 1: rosemary tops hovered, and some plants grew in boulders. 2: kept | to come |
+| X4, goods arrows | v1.401 | 3 | 3: kept | [three tries](tries/goods-arrows.jpg) |
+| X3, hill plants | v1.402 | 2 | 1: rosemary tops hovered, and some plants grew in boulders. 2: kept | [two tries](tries/hill-plants.jpg) |
 | T2, big boats sail | v1.403 | 2 | 2: kept | not kept |
-| H2, the fisherman's net | v1.406 | 5 | 1: net went through the bench. 2: oars whipped round. 3: net jumped into his arms. 4: small faults. 5: Adam passed it | to come |
-| T4, sailing gozzo | v1.407 | 2 | 2: a better rolled-up sail, kept | to come |
-| V12, sea repairs | v1.413 | 2 | 1: a pale patch in low evening views. 2: kept | to come |
-| T3, tartana's net | v1.415 | 2 | 2: kept | to come |
-| V10, foot of the painted houses | v1.417 | 3 | 2 and 3 moved towards Adam's target picture. 3: kept | to come |
+| H2, the fisherman's net | v1.406 | 5 | 1: net went through the bench. 2: oars whipped round. 3: net jumped into his arms. 4: small faults. 5: Adam passed it | not kept |
+| T4, sailing gozzo | v1.407 | 2 | 2: a better rolled-up sail, kept | [two tries](tries/sailing-gozzo.jpg) |
+| V12, sea repairs | v1.413 | 2 | 1: a pale patch in low evening views. 2: kept | [two tries](tries/sea-repairs.jpg) |
+| T3, tartana's net | v1.415 | 2 | 2: kept | [two tries](tries/tartana-net.jpg) |
+| V10, foot of the painted houses | v1.417 | 3 | 2 and 3 moved towards Adam's target picture. 3: kept | [three tries](tries/painted-house-foot.jpg) |
 | V12b, sea floor at Cala | v1.418 | 2 | 2: kept | not kept |
 | T3, leudo's hoist | v1.419 | 3 | 3: kept | not kept |
 | P2, pulling the gozzo up | v1.420 | 3 | 3: went in on Adam's word | not kept |
-| V13, calmer sea | v1.422 | 3 settings | 2: the shore lost its white line. 3: kept | to come |
-| K5, lip of the boat ramp | v1.447 | 2, then small changes | 1: sharp wedges and an orange bank of sand. 2: worn blocks | to come |
-| KA10, moving sunlight on the sea floor | v1.449 | 2, then small changes | Last version kept | to come |
+| V13, calmer sea | v1.422 | 3 settings | 2: the shore lost its white line. 3: kept | [three tries](tries/calmer-sea.jpg) |
+| K5, lip of the boat ramp | v1.447 | 2, then small changes | 1: sharp wedges and an orange bank of sand. 2: worn blocks | [two tries](tries/boat-ramp-lip.jpg) |
+| KA10, moving sunlight on the sea floor | v1.449 | 2, then small changes | Last version kept | [two tries](tries/sea-floor-sunlight.jpg) |
 
 ## What it shows so far
 
