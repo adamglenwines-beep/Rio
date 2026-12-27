@@ -2,4 +2,4 @@ AT='/home/user/wt/ramp'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-ramp'
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/ramp/try2b.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/ramp_works.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/ramp/try2b' '--at=0.24,0.7,0.8,0.9,1' '--place=house' '--views=sea,land')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/ramp/try2.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/ramp_works.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/ramp/try2' '--at=0.12,0.24,0.5,0.7,0.8,1')
