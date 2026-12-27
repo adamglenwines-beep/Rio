@@ -1,6 +1,5 @@
-AT='/home/user/wt/spoiled'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/clothes'
+DATA=''
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/spoiled-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/spoiled-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/netold.log' 'godot' '--headless' '--fixed-fps' '12' '--path' 'beside/godot' '--' '--play' '--plotdraw' '--askplots' '--net' '--qasave=late' '--qa=res://tests/qa/net_check.gd')
