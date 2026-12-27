@@ -38,9 +38,10 @@ static func forget() -> void:
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	Ramps.reset()                                             # R1: the steps made into ramps
-	SaltPans.list = []                                        # O14
 	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
+	Levelling.stands = []                                     # N26
+	StandView.kept = {}
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
 	SaveGame.spots = {}
@@ -81,6 +82,7 @@ const FIELD := [
 
 ## 3. What stands in the scene, or is kept elsewhere, and was made for the old town.
 static func strip(f: PlotField) -> void:
+	f.dry_stand = {}                                          # N26
 	for boats in [f._voyage_boats, f._route_boats, f._outpost_boats, f._trade_ships]:
 		for id in boats:
 			if is_instance_valid(boats[id]):
@@ -96,7 +98,10 @@ static func strip(f: PlotField) -> void:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
-		f.live_view.forget()
+		f.live_view._paths = {}
+		f.live_view._ways = {}
+		f.live_view._paths_were = {}
+		f.live_view._ways_were = {}
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
 		f._moorings.buoy_node.queue_free()
 	f._moorings = null
@@ -112,7 +117,6 @@ static func strip(f: PlotField) -> void:
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
 	f.door_steps.forget()
-	f._salts = null                                           # O14
 	f._terraces = null                                        # K7: a half-drawn wall, and what Ctrl+Z remembers
 	f._quays = null                                           # (the Quay tool, with the ways and things along the old quays)
 	f.plots.clear()                                           # the lanes, and all that was planned along them
@@ -136,8 +140,6 @@ static func start(f: PlotField) -> void:
 	strip(f)
 	for n in FIELD:
 		f.set(n, _copy(f.at_start[n]))
-	if f.fertility_view != null:
-		f.fertility_view.put_away()       # (O13)
 	f.set_tool("select")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()

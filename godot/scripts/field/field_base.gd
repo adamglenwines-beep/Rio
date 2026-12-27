@@ -424,10 +424,15 @@ static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
 
 ## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
 static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if Stands.has(s):                                         # N26: with the terrace it stands on
+		return Stands.shape(s, extra)
+	return service_solid(s, extra)
+
+
+## N26: the building alone, without the terrace it stands on: what one cannot walk through.
+static func service_solid(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "dockhouse" and s.has("dir"):           # H3: its own footprint, out from where it joins
 		return dockhouse_rect(s, extra)
-	if s.has("pools"):                                        # O14: salt pans (all of it: service_shapes)
-		return SaltPans.hull_of(s, extra)
 	if str(s.kind) == "quay":                                 # Q1: (its whole outline: service_shapes)
 		return service_square(s.pts[0], extra)
 	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
@@ -448,8 +453,6 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
-	if s.has("pools"):                                        # O14
-		return SaltPans.shapes_of(s, extra)
 	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
 		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]
