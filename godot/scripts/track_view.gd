@@ -330,7 +330,7 @@ func _stop_back(p: PackedVector2Array, C: Dictionary) -> float:
 	var shape := []
 	for s in field.services:
 		if (s.at as Vector2).distance_to(e) < 1.0:
-			shape = PlotField.service_shape(s, float(C.head_gap))
+			shape = PlotField.service_solid(s, float(C.head_gap))
 			break
 	if shape.is_empty():
 		for h in field.plots.houses:
@@ -423,7 +423,7 @@ func _in_use(C: Dictionary, mb: MeshBuilder) -> void:
 						if nd.has_meta("svc_at") and (nd.get_meta("svc_at") as Vector2).distance_to(s.at) < 0.5:
 							lit += _outline_node(nd)
 				if lit == 0:
-					shapes.append(PlotField.service_shape(s, float(C.in_use_m)))
+					shapes.append(PlotField.service_solid(s, float(C.in_use_m)))
 				last["outlined"] = int(last.get("outlined", 0)) + (1 if lit > 0 else 0)
 	for ln in last.lines:                                     # a workshop: the house a line arrives at
 		if bool(ln.get("sea", false)) or str(ln.get("kind", "")) != "user":
@@ -620,7 +620,7 @@ func _outside(p: PackedVector2Array, C: Dictionary) -> PackedVector2Array:
 func _shape_at(at: Vector2, by: float) -> PackedVector2Array:
 	for s in field.services:
 		if (s.at as Vector2).distance_to(at) < 1.0:
-			return PackedVector2Array(PlotField.service_shape(s, by))
+			return PackedVector2Array(PlotField.service_solid(s, by))
 	for h in field.plots.houses:
 		if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(at) < 1.0:
 			return PackedVector2Array(_grown(h.poly, by))
