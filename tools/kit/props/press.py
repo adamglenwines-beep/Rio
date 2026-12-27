@@ -23,7 +23,8 @@ TAU = 2 * math.pi
 PASTE = (0.16, 0.13, 0.07)
 # "Oak" and "Esparto" are not repainted by the game: weathered wood and dark, oil-soaked mats, apart from the goods' pale rope and sawn wood
 C.COLOURS.update({
-    "Oak": ((0.34, 0.25, 0.17), 0.85, {}),
+    "Oak": ((0.44, 0.33, 0.23), 0.9, {}),
+    "PressOlives": ((0.20, 0.13, 0.10), 0.95, {}),
     "Esparto": ((0.47, 0.37, 0.21), 0.95, {}),
     "EspartoDark": ((0.24, 0.20, 0.11), 0.8, {}),
     "PressCream": ((0.86, 0.80, 0.66), 0.85, {}),
@@ -32,6 +33,7 @@ C.COLOURS.update({
 })
 C.SLOT_NOTES.update({
     "Oak": "weathered oak of the press and the mill",
+    "PressOlives": "ripe olives and their paste in the mill",
     "Esparto": "woven pressing mats (fiscoli)",
     "EspartoDark": "the oil-soaked middle and edge of a pressing mat",
     "PressCream": "the painted ground of the press's board",
@@ -69,7 +71,7 @@ def mat_at(p, m, rng, r=0.3, top=True):
 
 def press_mill():
     """The mill: a basin of dressed blocks, a post and two stone wheels on edge that crush the olives."""
-    C.set_preview_colour("Fruit", PASTE)
+    C.set_preview_colour("PressOlives", PASTE)
     rng = random.Random(7)
     p = Part("PressMill")
     n, ro, ri, h = 11, 0.98, 0.76, 0.52
@@ -92,11 +94,11 @@ def press_mill():
         p.add("Stone", pts, faces)
     p.tone = None
     p.cyl("Stone", ro - 0.05, 0.46, 24, cap=(False, False), m=M((0, 0, 0)))      # behind the joints
-    G.disc(p, "Fruit", ri + 0.02, 0.31, 32)
+    G.disc(p, "PressOlives", ri + 0.02, 0.31, 32)
     for k in range(150):                                            # olives not crushed yet
         a, r = rng.uniform(0, TAU), rng.uniform(0.3, ri - 0.05)
         p.tone = rng.uniform(0.7, 1.9)
-        p.sphere("Fruit", (0.022, 0.022, 0.028), segs=5, rings=3, m=M((r * math.cos(a), r * math.sin(a), 0.318), (rng.uniform(0, 90), 0, rng.uniform(0, 360))))
+        p.sphere("PressOlives", (0.022, 0.022, 0.028), segs=5, rings=3, m=M((r * math.cos(a), r * math.sin(a), 0.318), (rng.uniform(0, 90), 0, rng.uniform(0, 360))))
     p.tone = None
     p.lathe("Stone", [(0.22, 0.3), (0.2, 0.44), (0.14, 0.47)], 16, cap_top=True)
     p.cyl("Oak", 0.075, 1.12, 10, m=M((0, 0, 0.45)))

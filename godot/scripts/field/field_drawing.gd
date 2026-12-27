@@ -4645,7 +4645,7 @@ func _press_preview(mb: MeshBuilder) -> void:
 	var H: Dictionary = PressYard.cfg.hover
 	var h: Dictionary = press_house[0]
 	var no: Array = H.no
-	var c := Trades.key_colour(PressYard.USE).lightened(0.15) if str(press_house[1]) == "" else Color(no[0], no[1], no[2])
+	var c := Trades.key_colour(PressYard.USE) if str(press_house[1]) == "" else Color(no[0], no[1], no[2])
 	var q: Array = whole_outline(h)
 	var y0 := float(h.get("floor_y", 0.0)) - 0.2
 	var y1 := y0 + 0.4 + (float(h.get("floors", 1)) * 3.0 if show_houses else float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(h.get("floors", 1)))

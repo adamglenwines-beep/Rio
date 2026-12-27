@@ -1,7 +1,8 @@
 extends "res://tests/qa/function_menu.gd"
 ## O2 (28 Dec 2026): the olive press is a house, chosen with the real mouse, on a saved town (--qasave=<slot>).
 ##   godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/press.gd --out=<dir>
-## --flat: the checks only, without the town's picture. --n=6: how many houses become presses for the pictures. Lines begin with "Press".
+## --flat: the checks only, without the town's picture. --show=zone:2:1,...: only pictures, of these houses as presses, from the lane and from above, nothing
+## else checked. Lines begin with "Press".
 
 
 func _press_house(h: Dictionary) -> Dictionary:
@@ -30,6 +31,9 @@ func run(main) -> void:
 	var lived: Array = f.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == tid and int(Play.homes.get(Play.plot_id(h), 0)) > 0 and not h.has("cottage"))
 	var mine: Array = lived.filter(func(h): return str(h.get("use", "home")) == "home")
 	print("Press: %d houses lived in, %d plain" % [lived.size(), mine.size()])
+	if QA.arg("show") != "":
+		await _show(book)
+		return
 	var h0: Dictionary = mine[0]
 	var ui = f.game_ui
 	ui.goal_card.visible = false
@@ -90,7 +94,6 @@ func run(main) -> void:
 	# pictures: presses all over the town, each kind of place
 	f.set_tool("select")
 	book.purse = 9999
-	var n := int(QA.arg("n", "6"))
 	var seen := []
 	var tried := 0
 	for h in lived:
@@ -117,23 +120,53 @@ func run(main) -> void:
 				_check(f.plots.lane_dist(P.at) >= f.plots.half_w + float(P.r), "%s stands clear of the lane" % P.prop)
 	var mills := seen.filter(func(s): return s[0].any(func(P): return P.r > 0.0))
 	print("Press: %d presses, %d with a mill or a screw in the open, %d with nothing" % [seen.size(), mills.size(), seen.filter(func(s): return s[0].is_empty()).size()])
-	if out != "":
-		QA.prep(m, float(QA.arg("hour", "10")))
-		seen.sort_custom(func(a, b): return a[0].size() > b[0].size())
-		var step := maxi(1, seen.size() / n)
-		for i in mini(n, seen.size()):
-			var s: Array = seen[i * step]
-			var h: Dictionary = s[1]
-			var wl: Dictionary = f._wall(h, 0)
-			var y := rad_to_deg(atan2(wl.out.x, wl.out.y))
-			QA.look(m, f._v3(h.m, float(h.get("floor_y", 0.0)) + 1.6), y + 24.0, -10.0, 13.0, 50.0)
-			await _snap("h%d-lane" % i)
-			QA.look(m, f._v3(h.m, float(h.get("floor_y", 0.0)) + 1.0), y + 28.0, -48.0, 30.0, 45.0)
-			await _snap("h%d-above" % i)
 	for x in fails:
 		print("Press FAILED: ", x)
 	print("Press: done, %d failed" % fails.size())
 	m.get_tree().quit(0 if fails.is_empty() else 1)
+
+
+func _show(book) -> void:
+	QA.prep(m, float(QA.arg("hour", "12")))
+	book.purse = 9999
+	Trades.stock["stone"] = 9999
+	for id in QA.arg("show").split(","):
+		var h: Dictionary = {}
+		for q in f.plots.houses:
+			if q.kind != "annex" and f.house_id(q) == id:
+				h = q
+		if h.is_empty():
+			print("Press FAILED: no house ", id)
+			continue
+		var wl: Dictionary = f._wall(h, 0)
+		var y := rad_to_deg(atan2(wl.out.x, wl.out.y))
+		var at: Vector3 = f._v3((wl.p + wl.q) * 0.5, float(h.get("floor_y", 0.0)) + 1.5)
+		var mill := Vector3.INF
+		print("Press: %s: %s" % [id, f.presses().make(h)])
+		f.refresh(false)
+		f.finish_steps()
+		h = _press_house(h)
+		_tell(h)
+		for P in f.presses().places(h):
+			if P.r > 0.0 and mill == Vector3.INF:
+				mill = f._v3(P.at, float(P.y) + 0.8)
+		var name := id.replace(":", "-")
+		QA.look(m, at, y + 205.0, -45.0, 32.0)
+		await _snap(name + "-above")
+		print("Press: picture")
+		QA.look(m, at, y + 15.0, -50.0, 20.0)
+		await _snap(name + "-front")
+		print("Press: picture")
+		for side in [-30, 30]:
+			QA.look(m, at, y + side, -6.0, 5.0, 72.0)
+			await _snap("%s-lane%s" % [name, "R" if side > 0 else "L"])
+			print("Press: picture")
+		if mill != Vector3.INF:
+			var off := Vector2(mill.x, mill.z) - (h.m as Vector2)
+			QA.look(m, mill, rad_to_deg(atan2(off.x, off.y)) + 20.0, -18.0, 6.5, 50.0)
+			await _snap(name + "-mill")
+			print("Press: picture")
+	m.get_tree().quit()
 
 
 ## Why so little stands at a front: its bays, how near the lane is, and what is in the way.

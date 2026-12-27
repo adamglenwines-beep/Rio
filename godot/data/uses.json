@@ -258,9 +258,9 @@
   "olive_press": {
    "label": "Olive presses",
    "colour": [
-    0.48,
-    0.24,
-    0.64
+    0.63,
+    0.47,
+    0.61
    ],
    "ground": "workshop",
    "pick": "An olive press (press below, home above)",

@@ -259,9 +259,9 @@
   },
   "Oak": {
    "preview_rgb": [
-    0.34,
-    0.25,
-    0.17
+    0.44,
+    0.33,
+    0.23
    ],
    "note": "weathered oak of the press and the mill"
   },
@@ -304,6 +304,14 @@
     0.18
    ],
    "note": "the olive leaves on it"
+  },
+  "PressOlives": {
+   "preview_rgb": [
+    0.2,
+    0.13,
+    0.1
+   ],
+   "note": "ripe olives and their paste in the mill"
   }
  },
  "groups": {
@@ -313,7 +321,7 @@
     "description": "Olive mill: a basin of dressed blocks 2 m across, two stone wheels on edge and a push beam.",
     "slots": [
      "Stone",
-     "Fruit",
+     "PressOlives",
      "Oak",
      "Iron"
     ],
@@ -376,7 +384,7 @@
     ],
     "size_m": {
      "w": 1.08,
-     "d": 0.43,
+     "d": 0.44,
      "h": 1.08,
      "min_z": 0.0
     },
