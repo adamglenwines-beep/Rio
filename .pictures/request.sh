@@ -1,5 +1,5 @@
-AT='/home/user/wt/clothes'
-DATA=''
-LIMIT=2400
+AT='/home/user/wt/ashore'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/beach.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clothes/view/beach.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/ashore3-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')

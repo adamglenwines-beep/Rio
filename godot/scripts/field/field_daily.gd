@@ -386,7 +386,7 @@ func has_site(tid: int) -> bool:
 
 ## W1, N17: everything still being built that wants stone or wood day by day, the first begun first: quays, piers, breakwalls and terraces. (tid = -1: of every town.)
 func site_list(tid := -1) -> Array:
-	var out := services.filter(func(s): return HarbourSite.is_one(s) and (tid < 0 or int(s.get("town", 0)) == tid))
+	var out := services.filter(func(s): return HarbourSite.waits(s) and (tid < 0 or int(s.get("town", 0)) == tid))      # (N11: a boat ramp wants nothing more)
 	if not Terraces.at_work:
 		return out
 	var all := []
@@ -569,6 +569,30 @@ func _site_done(s: Dictionary) -> void:
 			if e[0] == s:
 				said += " " + breakwalls().words(e[1])
 	_sites_said += (" " if _sites_said != "" else "") + said
+
+
+## N11: a boat ramp is placed and paid for: how long the masons take (0 = it stands at once: a ramp of before the new stonework).
+func ramp_secs() -> float:
+	BoatRamp.ready()
+	return float(BoatRamp.cfg.build.days) * float(Coin.cfg.rent.every_seconds) if hill and BoatRamp.on() and StoneRun.on("stone") else 0.0
+
+
+## N11: asked in every picture: a boat ramp whose last stone lies is one from now on, for the boats, the winch and all rules.
+func ramps_done() -> void:
+	var said := ""
+	for s in services:
+		if s.has("site") and HarbourSite.timed_over(s):
+			s.erase("site")
+			var b := Towns.book(int(s.get("town", 0)))
+			said = str(HarbourSite.cfg.words.done) % [str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town"]
+	if said == "":
+		return
+	_save_services()
+	_moored_sig = ""
+	refresh(false, _by_parts())
+	note = said
+	if game_ui:
+		game_ui.toast(said)
 
 
 ## J4: every town's name by id, for the route lines.
@@ -1441,7 +1465,7 @@ func _day_told_all() -> void:
 	records_day()                                           # P1: every town writes the day down
 	_fn = FreezeLog.fine("records", _fn)
 	_day_note = note                                        # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
-	_sites_due = services.any(HarbourSite.is_one) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
+	_sites_due = services.any(HarbourSite.waits) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
 	_sites_said = ""
 
 
