@@ -468,7 +468,20 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
 - **Not yet, build nothing. To be talked over with him:**
   - **Better food for richer houses** ("a level 4 house or a level 3 house, for example, might want shellfish, but a level 1 house [...] might just want fish"). Level 4 asks for a delicacy already (shellfish or salted fish).
 
-## Part Q: the code itself (Adam, 28 Dec 2026, 9:08 am)
+## Part Q: the code itself, and tools for finding faults (Adam, 28 Dec 2026)
+- [ ] **FR1 · go · A fault report with one key** (Adam, 9:47 am: "Add fault", to: one key keeps a picture, a copy of his town, where the camera was and his last few minutes of clicks). After O11 and O12 with O6. He finds faults by playing and sends screenshots; with this,
+  Code opens his real town at the right spot.
+  - **F1** (use another key if F1 is taken, and tell him). The picture is taken first, before anything opens over it. Then a small box with one line for a few words; Enter keeps it, and it may stay empty. The game stands still while the box is open and goes on
+    at the speed it had. A short sign says that it is kept.
+  - **One folder for each report** in the game's own data folder (`fault_reports/<date and time>/`): the picture; a save of the town, which takes none of his ten slots and leaves the autosave alone; and one small text file with his words, the version, the day and hour,
+    the speed, the town, the camera, the tool in hand, what the mouse pointed at, the switches that are not as delivered, the last freeze lines, and his actions.
+  - **His actions:** a list in memory of what he did in the last ten minutes or so, each with day, hour and place: tool chosen, built, deleted, function given, route set, speed changed. It is a list to read, **not a replay**: the game's clock follows the
+    computer's speed, so the same clicks need not give the same town. Do not try to build a replay.
+  - **Handing over:** in the Menu, one button packs all reports not packed before into one zip file and opens its folder. He puts that file in a chat. Nothing is sent by itself.
+  - **For Code:** a start option that opens a report: loads its save, puts the camera there and stops the clock.
+  - **Private:** reports hold his towns. They go to `Rio-reference` only, never into this public repo and never to GitHub's machines.
+  - Pressing the key may stop the game for as long as a save takes, and no longer; keeping the list of actions must not be felt. Test: a report made in a late town opens again at the same spot with the same town.
+  - Words and pictures as in the art guide: icon first, few words. One version, then his feedback.
 - [x] **S1b · done 28 Dec (`docs/code-index.md`, 5013 functions; made anew with each version) · An index of the code, made by a script.** `tools/run/code_index.py` writes `docs/code-index.md`: every file in `godot/scripts`, its size, the first line of its own description, and its functions with their line numbers. Run it with each
   published version. One helper on Sonnet, low or medium; no judge, no version of its own. Helpers search it (`grep`), they do not read it whole.
 - [ ] **S2 · go, but only at the right moment · The biggest files split by subject** ("I also want to do 4 when advisable or when a good time to do so"). Six of 222 files are over 100,000 bytes: `field/field_drawing.gd`, `plot_field.gd`,
@@ -479,7 +492,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - **Moving only, nothing changed.** One file at a time, each published by itself. The scripted game's check words, the tests and the redraw check must be exactly the same before and after, and the speed too. If one is not, undo that file and go on.
 
 ## The order
-- **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then O15 (it only measures), O16, KA9, N14 with N15 (looks),
+- **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then **FR1** (the fault report), then O15 (it only measures), O16, KA9, N14 with N15 (looks),
   then **S2**, and K6 last. His week's usage may run out about Thursday or Friday, so what matters for play has to be out first. Another job may run beside these where the rule "Do not leave a job waiting" allows it, but it must not take
   a helper or the machine from O11, O6 and O12. **S1b, the index, any time now:** it is tiny.
 - **Part O (28 Dec):** finish the job in hand first. **O4 has the first claim on the best helper and on the machine, but it does not stop the others** (put right 28 Dec, 2:43 am: "before anything else" here was read as one job at a time, against his rule "Do not leave a job waiting that could safely be worked on now"). **Start now, beside O4, every open job that does not touch its code,** as many as the machine and the usage limit bear; earlier runs had several at once. Likely ones: O17, O10, O3, N35, N11, N1, N41, N12, N2, and the mock-up of O12. Not beside it: O1, N25, N26, O5 to O9, O11. For O4's timings: count the game's own computing time (as `freezes.gd` does), send other game runs to GitHub's machines, or let the helpers here rest for the few minutes a timing takes. Finished versions still go out one at a time. Then O1 (it changes the same code as O4, `steps_bank.gd` and `cut_face.gd`, so not beside it), then O2 and O3 beside the rest wherever they do not change the same code. O1 before N5 and N26. K6 stays last (Claude's pick). **O5 to O11 come after O4** (they touch the live goods, whose speed O4 is measuring): O10, O5, O8 and O9 first, they are small, then O7, then O11, then O13, O14 and O16. O17 before O2 and O16; it needs none of the others. O12 (mock-up) as soon as there is room beside another job. O6 is built with O12, after O11.
@@ -510,6 +523,8 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
 - **A warning on a goods arrow when goods wait for a carrier** ("9 fish waiting for a mule"). Adam, 28 Dec: "Skip the clear warning on the arrow for now, but ask me about it again at the end of the repo once I've judged the first version." **So ask him, once he has judged the first version of O12, and name it in the last handoff of this run.**
 
 ### Flagged by Adam for later (27 Dec 2026). Build nothing of these yet
+- **Foam that is remembered** (Adam, 28 Dec: "Wait until new foam judged"). Only if he finds the foam of v1.467 (N2) too flat close by. The idea is from Cozywater (github.com/LeanEntropy/cozywater, MIT, made for three.js; `docs/shore.md`, "Foam the water carries"):
+  a small map round the camera keeps the foam; the water carries it up the sand and back, and it thins into a web as it fades. Borrow the idea, not the code. It costs time on the graphics card: time it on his PC first.
 - **The trade painted on a house.** After KA6, 12 of the 25 trade houses in his town have no big door, only a small blank sign. Asked whether the trade could be painted on the signs: "that's a great idea about painting on the house, let's flag it for later.
   We might add a decal similar to the Osteria sign". Not started before he says so.
 - **The osteria's vine.** "improving Osteria vine thing. Discuss first later." Talk it over with him first; no trial, no plan before that.
