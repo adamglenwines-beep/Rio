@@ -1941,6 +1941,9 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var pw := Towns.well_of(int(s.get("town", 0)), services)
 		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 		return root
+	if s.has("pools"):                                     # O14
+		SaltLook.draw(root, s)
+		return root
 	if str(s.kind) == "quay":                              # Q1
 		if HarbourSite.still_laid(s):                         # K-quay: its last stones are still going in
 			harbour_sites().draw_last(root, s)
@@ -4821,6 +4824,9 @@ func _draw_preview() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().mark(mb, tw, Color(0.95, 0.15, 0.1, 0.9))
+		for sp in SaltPans.list:                                # O14
+			if SaltPans.covers(sp, _hover):
+				salts().mark(mb, sp, Color(0.95, 0.15, 0.1, 0.9))
 	if press_house != null and tool == "place":                # O2
 		_press_preview(mb)
 	var ph = picked_house()
