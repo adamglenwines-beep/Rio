@@ -4653,7 +4653,7 @@ func boats_catch(good: String) -> Array:
 	var out := []
 	for tid in LiveFish.towns:
 		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
-			if str(L.get("good", "fish")) != good:
+			if str(L.get("good", "fish")) != good or bool(L.get("landed", false)) or str(L.get("park", "")) in ["house", "shore"]:   # (O11: nothing aboard, as LiveFish.aboard says)
 				continue
 			var bs: Array = by.get(str(L.house), [])
 			if bs.is_empty() or not FishingDay.on():

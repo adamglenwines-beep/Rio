@@ -720,7 +720,7 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 	var some := false
 	for c in cand:
 		for o in _options(c[1]):
-			some = some or _on_offer(T, o, c[3], free, freeg, empties) > 0
+			some = some or int(free.get(o.stall, 0)) > 0 and _on_offer(T, o, c[3], free, freeg, empties) > 0
 		if some:
 			break
 	if not some:
@@ -733,7 +733,7 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 		var pick = null
 		var pick_rank := 1e18
 		for o in _options(S):
-			if _on_offer(T, o, c[3], free, freeg, empties) <= 0:
+			if int(free.get(o.stall, 0)) <= 0 or _on_offer(T, o, c[3], free, freeg, empties) <= 0:
 				continue
 			if want == null:
 				want = wanted_foods(T, f)
@@ -821,6 +821,9 @@ static func sunrise_meal(T: Dictionary) -> void:
 ## one that will spoil soonest, so the longest lasting is kept as the spare and nothing is thrown away to keep one.
 ## Equal: the kind its variety needs most (T6), then the oldest crate. "" = the larder is empty.
 static func soonest_food(T: Dictionary, f: String) -> String:
+	var all: Array = T.larder.get(f, [])
+	if all.size() == 1 and int(all[0][0]) > 0:                # (nothing to choose)
+		return food_of(all[0])
 	var want: Array = wanted_foods(T, f)
 	var best := ""
 	var best_key := [INF, INF, INF]
@@ -863,10 +866,7 @@ static func wanted_foods(T: Dictionary, f: String) -> Array:
 	for g in all:
 		if not lg.has(g):
 			out.append(g)
-	for i in range(lg.size() - 1, -1, -1):                 # then the ones eaten longest ago
-		if not out.has(lg[i]):
-			pass
-	for g in lg:
+	for g in lg:                                              # then the ones eaten longest ago
 		if not out.has(g):
 			out.append(g)
 	return out

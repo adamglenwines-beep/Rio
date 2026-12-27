@@ -25,8 +25,13 @@ static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: Stri
 		out.append({"ids": ids, "kind": kind, "room": LiveFish.load_of(kind, good), "may": may(T, good, way, kind)})
 
 
+static var _names := {}                                      # (written once: the names of 12 porters are asked for with every way of every plan)
+
 static func _many(name: String, n: int) -> Array:
-	return range(n).map(func(i): return name % i)
+	var all: Array = _names.get_or_add(name, [])
+	while all.size() < n:
+		all.append(name % all.size())
+	return all.slice(0, n)                                     # (a copy: the list itself may still grow)
 
 
 ## The people and mules of the town that belong to no building.

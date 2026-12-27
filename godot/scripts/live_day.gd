@@ -95,7 +95,8 @@ func build() -> void:
 	for S in P.get("shoppers", []):
 		fams[str(S.fam)] = true
 	for L in P.get("landings", []):
-		landing_of[str(L.house)] = L
+		if not landing_of.has(str(L.house)):
+			landing_of[str(L.house)] = L
 	if not RealCarry.on:
 		return
 	for L in P.get("landings", []):
