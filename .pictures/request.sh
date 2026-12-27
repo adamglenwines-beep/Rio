@@ -1,5 +1,5 @@
-AT='/home/user/wt/foam'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-foam'
-LIMIT=1800
+AT='/home/user/wt/clothes'
+DATA=''
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/foam/out/time1/run.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/foam/time.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/clothes/logs/b3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clothes/far_build.sh' 'net' 'haul')
