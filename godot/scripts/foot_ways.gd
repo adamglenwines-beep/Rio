@@ -378,7 +378,28 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 	return way.slice(0, int(ends[int(r.goal)][3]) + 1) + on + way.slice(to + 1)
 
 
-var _led := {}                                                 # what _round_walls found
+## O14: nobody walks through the pools of the salt pans: the part of a way that would is led round them, from the last point before to the first one after.
+func round_pans(way: PackedVector2Array) -> PackedVector2Array:
+	if SaltPans.list.is_empty() or way.size() < 2:
+		return way
+	var from := -1
+	var to := -1
+	for i in way.size() - 1:
+		if SaltPans.list.any(func(s) -> bool: return SaltPans.crosses(s, way[i], way[i + 1])):
+			from = i if from < 0 else from
+			to = i + 1
+	if from < 0:
+		return way
+	var key := hash([way, SaltPans.list.map(func(s) -> Vector2: return s.at), solid_key])
+	if not _led.has(key):
+		if _led.size() > 200:
+			_led = {}
+		_led[key] = _by_ground(way[from], way[to], _ground(way[to]), way[from].distance_to(way[to]) * 2.0 + 60.0, int(cfg.round.most) * 4)
+	var r: Dictionary = _led[key]
+	return way if r.is_empty() else way.slice(0, from) + (r.pts as PackedVector2Array) + way.slice(to + 1)
+
+
+var _led := {}                                                 # what _round_walls and round_pans found
 
 
 ## A box made as large as it must be to hold every wall it touches, from end to end, and those that touch then.
