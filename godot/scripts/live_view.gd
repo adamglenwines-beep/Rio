@@ -431,6 +431,10 @@ func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
 			if not b.is_empty():
 				f = b.path
 				cum = b.cum
+		var w := Stands.walked(f, field._stands_at)                # N26: in by the steps or the level way of a building's terrace
+		if not w.is_empty():
+			f = w.path
+			cum = w.cum
 		var ln := maxf(0.5, cum[cum.size() - 1])
 		_ways[key] = {"path": f, "cum": cum, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
 		_ways[key].merge(field.walk_heights(f, cum))             # "ys" and "treads" (G1)
