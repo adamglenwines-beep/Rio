@@ -784,7 +784,7 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
 		var w := Movers.route(walk_map(), a, b)
-		_land_ways[key] = feet().round_terraces(feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b))
+		_land_ways[key] = feet().round_pans(feet().round_terraces(feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)))
 	return _land_ways[key]
 
 

@@ -97,6 +97,12 @@ static func covers(s: Dictionary, p: Vector2, by := 0.0) -> bool:
 	return false
 
 
+## Does the straight way between two spots go over the work?
+static func crosses(s: Dictionary, a: Vector2, b: Vector2) -> bool:
+	return Geometry2D.get_closest_point_to_segment(s.at, a, b).distance_to(s.at) < float(s.far) \
+		and (s.shapes as Array).any(func(q) -> bool: return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, b]), PackedVector2Array(q)).is_empty())
+
+
 static func any_covers(p: Vector2, by := 0.0) -> bool:
 	for s in list:
 		if covers(s, p, by):
