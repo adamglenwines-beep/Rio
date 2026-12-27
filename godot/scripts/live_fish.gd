@@ -488,6 +488,9 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 	var day := int(T.day)
 	D.clock(t)
 	D.stock_moved = true                                       # (O11 step 4: the stock may change now)
+	WorksLive.moment(T, t, D)                                  # O11 steps 5, 6, 7: what works, building sites and boats do at hours of their own
+	BuildLive.moment(T, t, D)
+	BoatsLive.moment(T, t, D)
 	# 1. boats land where they park; the family keeps its own share first
 	if t >= D.lands_next:
 		D.lands_next = INF
@@ -707,6 +710,7 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, now: Dictionary, cl
 			if items.is_empty():
 				continue
 			_cap_note(T, e.to, e.goods[0], "sent", _sum(items))
+			StockLive.sent(T, e, items)
 			_send(T, items, e.from, e.to, e.eff, str(c.kind), str(c.id), t)
 			if not (e.cap as Dictionary).is_empty():             # (what one trip takes of a market's most for the day counts for the other store houses too)
 				for o in D.links:

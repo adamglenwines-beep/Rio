@@ -23,44 +23,30 @@ func run(m) -> void:
 		if not f.movers.dirty and not f.movers._building:
 			break
 	var tid := int(QA.arg("town", str(Towns.active)))
-	for spec in QA.arg("goods", "fuel,wine,oil,pottery,clothing").split(","):        # good or good:kind of carrier (fuel:mule)
-		var good := spec.get_slice(":", 0)
-		var kind := spec.get_slice(":", 1) if ":" in spec else ""
-		var hit := {}
-		for i in 900:
-			f._play_tick(float(Coin.cfg.rent.every_seconds) / 960.0)
-			if f.day_hour() < 7.0 or f.day_hour() > 18.0:
-				continue
-			await m.get_tree().process_frame
-			for c in f.live_view.carriers:
-				var ld: Dictionary = c.ld
-				if int(c.tid) != tid or bool(c.back) or not ld.has("items") or not (ld.items as Array).any(func(b): return LiveFish.food_of(b) == good) or str(ld.who) == "shopper":
-					continue
-				if kind != "" and not str(c.carrier).begins_with(kind):
-					continue
-				var u: float = (f.live_hour() - float(ld.left)) / maxf(0.001, float(ld.arrive) - float(ld.left))
-				if u > 0.3 and u < 0.7 and not f.house_between(c.at + Vector3(0, 0.9, 0)):
-					hit = c
-			if not hit.is_empty():
-				break
-		if hit.is_empty():
-			print("GoodsShots: nobody carried ", spec, " by himself in a day")
+	var todo := Array(QA.arg("goods", "fuel,wine,oil,pottery,clothing").split(",", false))        # good or good:kind of carrier (fuel:mule)
+	for i in int(QA.arg("ticks", "1500")):
+		if todo.is_empty():
+			break
+		f._play_tick(float(Coin.cfg.rent.every_seconds) / 960.0)
+		if i % 100 == 0:
+			print("GoodsShots: %.1f h, still wanted: %s" % [f.day_hour(), ",".join(todo)])
+		if f.day_hour() < 7.0 or f.day_hour() > 18.0 or i % 3 > 0:
 			continue
-		print("GoodsShots: %s: %s with %s from %s to %s at %.1f h" % [spec, hit.carrier, str(hit.ld.items), str(hit.ld.from).get_slice(":", 0), str(hit.ld.to).get_slice(":", 0), f.day_hour()])
-		RenderingServer.render_loop_enabled = true
-		var best := [INF, 0.0]                                  # the side from which the fewest houses stand in between
-		for yaw in [20.0, 65.0, 110.0, 155.0, 200.0, 245.0, 290.0, 335.0]:
-			QA.look(m, hit.at + Vector3(0, 0.8, 0), yaw, -24.0, 9.0)
-			await m.get_tree().process_frame
-			var n := 0.0
-			for h in f.plots.houses:
-				var eye: Vector3 = m.get_viewport().get_camera_3d().global_position
-				n += 1.0 / maxf(1.0, Vector2(eye.x, eye.z).distance_to(h.m))
-			if n < best[0]:
-				best = [n, yaw]
-		QA.look(m, hit.at + Vector3(0, 0.8, 0), best[1], -24.0, 9.0)
-		await _snap(m, "who_" + spec.replace(":", "_"))
-		RenderingServer.render_loop_enabled = false
+		await m.get_tree().process_frame
+		for c in f.live_view.carriers:
+			var ld: Dictionary = c.ld
+			if int(c.tid) != tid or bool(c.back) or not ld.has("items") or str(ld.who) == "shopper":
+				continue
+			var u: float = (f.live_hour() - float(ld.left)) / maxf(0.001, float(ld.arrive) - float(ld.left))
+			if u < 0.2 or u > 0.8:
+				continue
+			for spec in todo:
+				var kind: String = str(spec).get_slice(":", 1) if ":" in str(spec) else ""
+				if (ld.items as Array).any(func(b): return LiveFish.food_of(b) == str(spec).get_slice(":", 0)) and str(c.carrier).begins_with(kind) and not f.house_between(c.at + Vector3(0, 0.9, 0)):
+					todo.erase(spec)
+					await _shoot(m, f, str(spec), c)
+					break
+	print("GoodsShots: nobody seen with: ", ",".join(todo))
 	RenderingServer.render_loop_enabled = true
 	for good in QA.arg("map", "").split(",", false):
 		Track.good = good
@@ -90,6 +76,22 @@ func run(m) -> void:
 				break
 	print("GoodsShots: done")
 	m.get_tree().quit()
+
+
+func _shoot(m, f, spec: String, hit: Dictionary) -> void:
+	print("GoodsShots: %s: %s with %s from %s to %s at %.1f h" % [spec, hit.carrier, str(hit.ld.items), str(hit.ld.from).get_slice(":", 0), str(hit.ld.to).get_slice(":", 0), f.day_hour()])
+	RenderingServer.render_loop_enabled = true
+	var best := [INF, 0.0]                                  # the side from which the fewest houses stand in between
+	for yaw in [20.0, 65.0, 110.0, 155.0, 200.0, 245.0, 290.0, 335.0]:
+		var eye: Vector2 = Vector2(hit.at.x, hit.at.z) + Vector2(sin(deg_to_rad(yaw)), cos(deg_to_rad(yaw))) * 8.0
+		var n := 0.0
+		for h in f.plots.houses:
+			n += 1.0 / maxf(1.0, eye.distance_to(h.m))
+		if n < best[0]:
+			best = [n, yaw]
+	QA.look(m, hit.at + Vector3(0, 0.8, 0), best[1], -28.0, 9.0)
+	await _snap(m, "who_" + spec.replace(":", "_"))
+	RenderingServer.render_loop_enabled = false
 
 
 func _snap(m, name: String) -> void:

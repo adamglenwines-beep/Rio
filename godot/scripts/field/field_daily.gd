@@ -1854,6 +1854,10 @@ func live_plan(tid: int) -> Dictionary:
 					stall_keys.append([key_of.call("stall", int(st.service)), str(st.good)])
 			StockLive.plan(LiveFish.towns.get(tid, {}), w, plan, Towns.book(tid).stock, at_of, at_key, stores, stall_keys, haul_spot(tid), heap_spot(tid), func(a, b): return _way_eff(a, b, eff),
 				func(hid, g): return deliver_key(hid, g), func(n): return Carrying.queue_most(n))
+			var way_eff := func(a: Vector2, b: Vector2) -> float: return _way_eff(a, b, eff)
+			WorksLive.plan(self, tid, w, plan, stores, way_eff)   # O11 step 5: potters, bakers, kilns, mills ... have what they need brought to them
+			BuildLive.plan(self, tid, w, plan, stores, way_eff)   # step 6: building sites
+			BoatsLive.plan(self, tid, w, plan, stores, way_eff)   # step 7: boats and roads
 			for L in plan.landings:
 				if L.has("stock"):
 					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
@@ -2190,6 +2194,8 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 func live_spot(key: String, T: Dictionary):
 	if key == StockLive.HEAP:
 		return T.get("plan", {}).get("heap_at")
+	if key.get_slice(":", 0) in StockLive.OWN:
+		return T.get("plan", {}).get("spots", {}).get(key)
 	var kind := key.get_slice(":", 0)
 	var rest := key.substr(kind.length() + 1)
 	match kind:
@@ -2532,6 +2538,9 @@ func _live_tick(new_day: bool, only := -1) -> void:
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	var b := Towns.book(tid)
+	WorksLive.before(self, tid, T, b)
+	BuildLive.before(self, tid, T, b)
+	BoatsLive.before(self, tid, T, b)
 	StockLive.settle(T, b)                                     # O11 step 4: whoever took from the stock or put into it since the last time did so by its number: the crates follow
 	Salting.tell(T, b)
 	GoodsLive.take_over(T, b, T.get("plan", {}))
@@ -2549,6 +2558,9 @@ func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 			if int(said[g][r]) > 0:
 				Records.note(int(b.id), str(g), str(r), int(said[g][r]))
 	Salting.take(T, tid, b)
+	WorksLive.after(self, tid, T, b)
+	BuildLive.after(self, tid, T, b)
+	BoatsLive.after(self, tid, T, b)
 
 
 ## U1 (v1.222): the town has paid: the builders start, and the family stays at its old level until they finish.
