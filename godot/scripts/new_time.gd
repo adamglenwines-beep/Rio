@@ -97,7 +97,7 @@ static var _rx: RegEx = null
 
 ## T4: a text with the words for a day turned into the words for a week (whole words only, so "today" stays).
 static func weekly(t: String) -> String:
-	if not on or t == "":
+	if not on or t == "" or cfg.get("words", {}).get("keep", []).any(func(k): return t.begins_with(str(k))):
 		return t
 	if _rx == null:
 		_rx = RegEx.new()
