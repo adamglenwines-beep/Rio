@@ -2,6 +2,7 @@ extends RefCounted
 ## N35: how do boats come in to their places? A day of a saved town is sailed without pictures, a fifth of a second at a time, and every boat's place, heading and what it does
 ## are written down, with what lies around it (decks, dockhouses, boats at their places, the depth of the water): tools/run/ashore_plot.py draws it and says what is wrong.
 ##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/ashore.gd --into=<file>
+## --send: instead of that, a boat is sent exploring from its mooring and one off to found a town: how far from its mooring is each when it is first drawn, and when it is home?
 ## --at=<part of the day>, --for=<parts of a day>: only this piece.
 const QA := preload("res://tests/qa/qa.gd")
 var f: PlotField
@@ -20,6 +21,9 @@ func run(m) -> void:
 	for tid in Towns.ids():
 		TradePost.of(Towns.book(tid)).days = int(TradePost.cfg.ship.every_days) - 1
 	var day := float(Coin.cfg.rent.every_seconds)
+	if QA.has("send"):
+		await _send(m)
+		return
 	var from := float(QA.arg("at", "0")) * day
 	var n := int(float(QA.arg("for", "1")) * day / 0.2)
 	var tracks := {}
@@ -44,6 +48,7 @@ func run(m) -> void:
 				if is_instance_valid(d[1][k]):
 					_note(tracks, d[0] + str(k), d[1][k])
 	print("Ashore: %d moments, %.3f ms each for all boats" % [n, spent / 1000.0 / n])
+	print("Ashore: %d bends looked for, %.1f ms the longest, %.1f ms on the whole; %d found no way" % [ComesIn.spent[1], ComesIn.spent[2] / 1000.0, ComesIn.spent[3] / 1000.0, ComesIn._bends.values().count({})])
 	var solids := []
 	for h in f.moorings().hosts():
 		for q in Piers.shapes(h.line, 0.0):
@@ -78,3 +83,54 @@ func _note(tracks: Dictionary, key: String, b: Node3D) -> void:
 		tracks[key] = []
 	var crew: GozzoNew = b.get_meta("crew") if b.has_meta("crew") else null
 	(tracks[key] as Array).append([snappedf(b.position.x, 0.001), snappedf(b.position.z, 0.001), snappedf(b.rotation.y, 0.0001), snappedf(crew.rowing.out, 0.01) if crew != null else -1.0, Coin.clock])
+
+
+func _send(m) -> void:
+	Coin.purse = 9000
+	var hm := f.moorings()
+	for tid in Towns.ids():
+		Towns.book(tid).purse = 9000
+		Chart.trips.clear()
+		for boat in ["gozzo", "leudo"]:
+			if Boatyard.on:
+				f.boat_book(tid).get_or_add("boats", {})[boat] = int(f.boat_book(tid).boats.get(boat, 0)) + 1
+	f._moored_t = 1.0
+	f._draw_moored(0.0)
+	await m.get_tree().process_frame
+	for tid in Towns.ids():
+		for boat in ["gozzo", "leudo"]:
+			Chart.seen.erase("gorgona")
+			var idle := f.moored_boats().filter(func(e): return not bool(e.loaded) and int(e.town) == tid and str(e.kind) == boat).size()
+			var sp: Dictionary = hm.spot("idle:%d:%s:%d" % [tid, boat, idle - 1])
+			var why := f.explore(tid, "gorgona", boat)
+			if why != "":
+				print("Ashore: town %d, %s: %s" % [tid, boat, why])
+				continue
+			var t: Dictionary = Chart.trips[-1]
+			f._sail_voyages()
+			var b: Node3D = f._voyage_boats["x%d" % int(t.id)]
+			var first := Vector2(b.position.x, b.position.z)
+			var turned := absf(rad_to_deg(angle_difference(b.rotation.y, float(sp.get("yaw", 0.0)))))
+			var was := first
+			var jump := 0.0
+			var yaw := b.rotation.y
+			var spun := 0.0
+			var when_ := ""
+			var last := first
+			while float(t.gone) < Chart.whole(t) - 0.21:
+				t.gone = float(t.gone) + 0.2
+				f._sea_clock(0.2)
+				f._sail_voyages()
+				var p := Vector2(b.position.x, b.position.z)
+				jump = maxf(jump, p.distance_to(was))
+				var spin := absf(rad_to_deg(angle_difference(yaw, b.rotation.y))) / 0.2
+				if spin > spun:
+					spun = spin
+					when_ = "%.0f of %.0f s, %.0f m off" % [float(t.gone), Chart.whole(t), p.distance_to(first)]
+				yaw = b.rotation.y
+				was = p
+				last = p
+			print("Ashore: town %d, a %s from its %s is first drawn %.1f m and %.0f degrees from it, moves %.1f m at most in a fifth of a second, turns %.0f degrees a second at most (%s), and is %.1f m from there when it is home" % [tid, boat, sp.get("how", "(no place)"),
+				first.distance_to(sp.get("at", first)), turned, jump, spun, when_, last.distance_to(sp.get("at", last))])
+			Chart.trips.clear()
+			f._sail_voyages()
