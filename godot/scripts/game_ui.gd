@@ -26,7 +26,6 @@ var tool_buttons := {}
 var strip: PanelContainer               # the row above the tool bar: what goes with the chosen tool
 var strip_box: HBoxContainer
 var strip_hint: Label
-var function_menu: FunctionMenu         # O17: the house functions, small squares
 var _strip_for := ""
 var strip_cards: HBoxContainer          # F3: the cards of the open Build group, above the slim row
 var build_group := ""                   # F3: which Build group is chosen ("" = none yet)
@@ -655,9 +654,6 @@ func _tool_bar() -> void:
 	strip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip_hint.custom_minimum_size = Vector2(620, 0)
 	sv.add_child(strip_hint)
-	function_menu = FunctionMenu.new()                         # O17
-	function_menu.setup(self)
-	sv.add_child(function_menu)
 	sv.move_child(strip_hint, 1)                               # B3: cards, the hint, then the row touching the tool bar
 	# the bar fades in (data: fade_in)
 	for p in [tool_bar, strip]:
@@ -1056,7 +1052,24 @@ func _fill_strip() -> void:
 				field.brush_btn.pressed.emit()
 				update())
 		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
-			pass                                               # O17: function_menu below, made once and kept
+			style_button(_button(strip_box, "One house", "Click a house to see who lives there and choose its function from a list.", func():
+				field.set_tool("use")
+				update()), t == "use")
+			for fn in field.function_list():
+				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), use_tip(str(fn))], func():
+					field.brush_use = fn
+					field.set_tool("paint")
+					update())
+				fb.name = "Brush_" + fn
+				var sw := ColorRect.new()
+				sw.name = "TradeColour"
+				sw.color = Trades.key_colour(fn)
+				sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				sw.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+				sw.offset_top = -5
+				fb.add_child(sw)
+				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
+				style_button(fb, t == "paint" and field.brush_use == fn)
 		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
 			Households.ready()
 			for g in build_groups():
@@ -1089,17 +1102,6 @@ func _fill_strip() -> void:
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
-	function_menu.refresh()                                    # O17
-	if function_menu.visible:
-		strip_hint.text = function_menu.hint()
-	strip_hint.custom_minimum_size.x = 0.0 if function_menu.visible else 620.0
-
-
-## O17: how much higher than one row the strip stands while the house functions are open: the house card keeps clear of it too.
-func menu_extra() -> float:
-	if function_menu == null or not function_menu.visible:
-		return 0.0
-	return maxf(0.0, 8.0 - strip.offset_bottom + strip.get_combined_minimum_size().y - HouseCard.bottom_reserve())
 
 
 ## The Build groups (F3; data: ui.json build_groups), each with the placeable things of this
@@ -1177,7 +1179,7 @@ func _place_popup() -> void:
 	half = maxf(absf(edge.x - mid.x), 24.0)
 	p.reset_size()
 	var top := float(cfg.sizes.bar_height) + 8.0
-	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0) - menu_extra()   # overnight 9: the house card stays clear of the toasts
+	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0)   # overnight 9: the house card stays clear of the toasts
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x
