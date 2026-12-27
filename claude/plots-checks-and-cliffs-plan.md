@@ -429,9 +429,14 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - **Nothing stands outside it** (his word, 2:37 am: "I don't want to see planks, workbench, or finished chairs outside"). The house looks as it did; only its function's colour and icon show what it is, as with the others.
 - [ ] **O17 · go · The row of house functions takes less room** (Adam, 28 Dec, 2:40 am: "I meant not smaller placed buildings menu, I meant smaller building functions menu, because currently the building functions that exist take up the entire screen"; 2:37 am: "compress those so they don't take up as much space on the screen. Use Manor Lords as inspiration. It has icons that you can hover over"). **An earlier wording of this job was about the placed buildings: that was a misunderstanding, leave that menu as it is.** Before O2 and O16.
   - Today the 15 functions (`play.json` functions) stand in one row that runs off both sides at 1920 wide (`press-from-above-and-function-row.png`). **Now: small square icons only, close together, with no words on them,** in two short rows in the middle, about a third of the screen wide at most, with room for five more.
-  - Each keeps its colour, as a thin edge or a dot, because the houses are painted in it. The chosen one is lit. A small number shows how many houses have it.
+  - **The whole background of each icon is its function's own colour**, the one its houses are painted in on the map (Adam, 2:41 am: "color coded to their actual color"). The picture on it must stay clear on every colour, light or dark. The chosen one has a bright edge. A small number shows how many houses have it.
   - **Hovering** shows a small card: the name, what it makes as an icon, and one short line at most. What cannot be chosen for this house is dimmed, with the reason in a few words on hovering ("No olives near").
-  - Grouped by a little space, not by headings: home; sea; land; crafts (Claude's pick). Use the icons there are; make missing ones in the same style. Keys stay as they are.
+  - **In order of level, from left to right** (Adam, 2:41 am; he agreed to this table, 2:42 am), with a small gap between the groups and 1, 2, 3 or 4 small house marks above each, no words:
+    1. home, fishing, woodcutter, quarry
+    2. anchovies, lemons, plain cloth (fibre), baker
+    3. winemaker, osteria, clothing workshop, clay digger, furniture maker (O16, when it is there)
+    4. shellfish, potter, olive grower
+    The order only says when a family first asks for the good. It locks nothing: every function can be chosen as early as now. The order stands in data. Use the icons there are; make missing ones in the same style. Keys stay as they are.
   - One version, with a picture of before and after.
 - **Not yet, build nothing. To be talked over with him:**
   - **Better food for richer houses** ("a level 4 house or a level 3 house, for example, might want shellfish, but a level 1 house [...] might just want fish"). Level 4 asks for a delicacy already (shellfish or salted fish).
