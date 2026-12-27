@@ -52,7 +52,6 @@ A picture sheet shows the tries side by side, oldest on the left. "Not kept" mea
 | O1 piece A, a lane over steps | v1.479 | 2 of 3 | 1 (v1.464): a lane lay over the steps, with dark gaps. 2: kept, after small repairs | [try 1 beside try 2](tries/road-over-steps.jpg) |
 | O13, fertility by island | v1.480 | 2 | 1: islands not yet on the chart showed no colours. 2: kept | [two tries](tries/o13-fertility.jpg) |
 | O1 piece B, roads at quays | v1.481 | 2 of 3 | 1 (v1.464): the road ended against the quay, and the wall had a hole at the foot of the steps. 2: kept, after about five rounds of pictures | [try 1 beside try 2](tries/joins-at-quays.jpg) |
-| O1 piece C, earth beside steps | v1.485 | 3 | 1: thin tufts. 2: the hill's own grass, but the stones were smooth as eggs. 3: real rock on the stones, kept | [three tries](tries/earth-beside-steps.jpg) |
 | O14, salt pans | v1.483 | 3 | 1: walls only, no water and no salt. 2: the deepest pool showed its triangles. 3: kept | [three tries](tries/o14-salt-pans.jpg) |
 | O16, the furniture maker's looks | not out yet | 3 | 1: sea green, too like the shellfish house. 2: violet. 3: seen closer and from the front, kept | comes with its version |
 
