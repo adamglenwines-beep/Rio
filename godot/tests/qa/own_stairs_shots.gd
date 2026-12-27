@@ -18,8 +18,9 @@ func run(m_) -> void:
 		for pts in [[Vector2(103, 4), Vector2(107, 14), Vector2(106, 25), Vector2(101, 35)], [Vector2(103, -38), Vector2(110.5, -37), Vector2(110.5, -23), Vector2(104, -22)]]:
 			print("Stairs: a quay for the pictures: ", f.quays().build(f.quays().look(pts)))
 		for q in f.services:
-			if q.kind == "quay" and q.has("site"):
-				q.erase("site")
+			if q.kind == "quay" and q.has("site"):              # (finished by the game's own rule: only then is it drawn whole)
+				q.site.stone = int(q.site.price.stone)
+				f._site_done(q)
 		f.quays_changed()
 		f.refresh(false)
 		f.finish_steps()
