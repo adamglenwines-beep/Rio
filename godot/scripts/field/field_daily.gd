@@ -323,9 +323,17 @@ func records_day() -> void:
 			if not nt.is_empty():
 				entry.goods[key]["wanted"] = int(nt.wanted)
 				entry.goods[key]["got"] = int(nt.got)
+		_live_told(tid, entry)
 		if not entry.is_empty():                               # v1.172: the day's store houses and carrying, so the chain screen can look back
 			entry["stores"] = Chain.stores_today(self, tid)
 			entry["carry"] = Chain.carry_today(self, tid)
+
+
+## O5 (28 Dec 2026): in the entry just written from the day's sum, the foods take what really became of them, crate by crate (the live day ended a moment
+## ago: live_tick). With the records off the count starts again all the same.
+func _live_told(tid: int, entry: Dictionary) -> void:
+	if LiveFish.on() and LiveFish.towns.has(tid):
+		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]), trade_by.get(tid, {}))
 
 
 ## One day at every construction site (T2): carriers bring stone and coin from the town that
@@ -942,7 +950,7 @@ func _live_goods() -> Dictionary:
 
 
 func _trade_input(tid: int, town: Dictionary, svs: Array) -> Dictionary:
-	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
+	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "rest": Keeping.resting(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
 		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on else {})
 
 
@@ -1510,6 +1518,8 @@ func _day_told_all() -> void:
 	for ktid in Towns.ids():                                # issue 19: what is left keeps until it spoils
 		if trade_by.has(ktid):
 			Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
+			if LiveFish.on() and LiveFish.towns.has(ktid):         # O8, O9
+				Keeping.live(Towns.book(ktid), LiveFish.there(LiveFish.towns[ktid]))
 	_fn = FreezeLog.fine("what is left keeps", _fn)
 	records_day()                                           # P1: every town writes the day down
 	_fn = FreezeLog.fine("records", _fn)
@@ -1631,6 +1641,7 @@ func _live_join(tid: int, w: Dictionary) -> void:
 		var ate: Dictionary = T.get("ate_food", {}) if not T.is_empty() else {}
 		for L in (T.get("plan", {}).get("landings", []) if not T.is_empty() else []):
 			live_goods[str(L.get("good", "fish"))] = true
+		live_goods.merge(LiveFish.there(T) if not T.is_empty() else {})   # O8: and what lies there from earlier days while its makers rest
 		for g in NewTime.foods():
 			if live_goods.has(str(g)):
 				w.had[str(g)] = (doors.get(str(g), {}) as Dictionary).duplicate()
@@ -1933,6 +1944,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		var live := {}
 		for L in plan.landings:
 			live[str(L.get("good", "fish"))] = true
+		live.merge(LiveFish.there(LiveFish.towns.get(tid, {"places": {}, "loads": []})))   # O8: what lies there from earlier days
 		for S in plan.shoppers:
 			S["first"] = not w.get("sum_had", {}).keys().any(func(g): return not live.has(str(g)) and str(Trades.cfg.goods[g].get("need", "")) == "food" and (w.sum_had[g] as Dictionary).has(S.fam))
 
@@ -1984,7 +1996,7 @@ func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_
 			"row": 0.0, "eff": Track.effort_of(p, feet().heights(p)), "hour": maxf(float(there.get(c[0], 0.0)), float(Coin.cfg.day.dawn_hour) + 0.5), "crew": "porters"})
 	for st in stalls:
 		var g := str(st.good)
-		var n := mini(int(st.get("from_stock", 0)), int(st.get("sold", 0)))
+		var n := int(st.get("from_stock", 0)) - mini(int(st.get("from_stock", 0)), int(st.stock) - int(st.get("sold", 0)))   # O9: only what goes beyond the crates that lie there already (as Trades counts it off the stock)
 		if g == "salted_fish" and foods.has(g) and n > 0 and int(st.service) < idx.size() and store != "":
 			plan.landings.append({"house": "stock:%d#%s" % [tid, g], "at": at_key[store], "n": n, "own": [], "salted": 0, "to": store, "good": g, "park": "store",
 				"row": 0.0, "eff": 0.0, "hour": LiveFish.ready_hour(store, g), "there": true})

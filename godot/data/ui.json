@@ -143,7 +143,7 @@
   ]
  },
  "production": {
-  "about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel). v1.170 (Adam's mock-up): a good that families ask for is drawn as supply (delivered, in families) against demand (families who want it), with the shortage shaded in `shortage`; days_most = the most days of stock a badge counts ('20+ days'); words = every line of the screen (the list's badges, the two cards, the Why list, the chain button).",
+  "about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel). v1.170 (Adam's mock-up): a good that families ask for is drawn as supply (delivered, in families) against demand (families who want it), with the shortage shaded in `shortage`; days_most = the most days of stock a badge counts ('20+ days'); words = every line of the screen (the list's badges, the two cards, the Why list, the chain button). O5: spoiled = the colour of the bars that show what spoiled each night (and the words' own under the graph); one = a good's name for a single piece.",
   "width": 1300,
   "height": 590,
   "shift_down": -22,
@@ -161,6 +161,11 @@
    "fuel": "fuel"
   },
   "shortage": "#8f3a36",
+  "spoiled": "#a9b23a",
+  "one": {
+   "lemons": "lemon",
+   "anchovies": "anchovy"
+  },
   "days_most": 20,
   "words": {
    "sort_by": "Sort by",
@@ -180,6 +185,11 @@
    "supply": "Supply (delivered)",
    "demand": "Demand",
    "shortage": "Shortage",
+   "spoiled": "Spoiled",
+   "spoiled_night": "Spoiled last night: %d %s",
+   "spoiled_span": "%d in %d days",
+   "crates": "crates",
+   "crate": "crate",
    "short_by": "SHORT BY",
    "to_fix": "TO FIX IT",
    "short_big": "%d famil%s a day",
@@ -192,7 +202,7 @@
    "fix_none": "Nothing to fix",
    "fix_nobody": "Nobody here makes %s. Build a maker of it, or bring it in by boat.",
    "fix_lost": "Enough is made. It does not reach the families.",
-   "fix_lost_sub": "%d a day is lost on the way. See Why, and the chain.",
+   "fix_lost_sub": "%d spoiled last night. See Why, and the chain.",
    "fix_idle": "Get the %d idle %s famil%s working",
    "fix_idle_sub": "That alone covers the gap. See Why for what stops them.",
    "fix_idle_more": "Get the %d idle %s famil%s working and add %d more",
@@ -872,8 +882,8 @@
     "level_of": "Level %d of %d",
     "larder_word": "Larder",
     "change_head": "Change function",
-    "people_tab": {"family": "Floor %d family, level %d", "worker": "Works", "shopper": "Shops", "no_job": "No job: a plain home", "works_home": "%s, at the house", "works_idle": "%s, standing idle", "works_at": "%s, at %s", "brought": "Brought in %d %s today", "shops_at": "At the %s", "shop_no_way": "No way to the %s", "came_home": "Shopped today. %d in the larder now", "not_yet": "Has not shopped yet today", "own_catch": "Fed from the house's own catch", "no_stall": "No food stall to shop at", "has": "Has: %s", "lacks": "Lacks: %s"},
-    "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle"},
+    "people_tab": {"family": "Floor %d family, level %d", "worker": "Works", "shopper": "Shops", "no_job": "No job: a plain home", "works_home": "%s, at the house", "works_idle": "%s, standing idle", "works_rests": "%s, resting today", "works_at": "%s, at %s", "brought": "Brought in %d %s today", "shops_at": "At the %s", "shop_no_way": "No way to the %s", "came_home": "Shopped today. %d in the larder now", "not_yet": "Has not shopped yet today", "own_catch": "Fed from the house's own catch", "no_stall": "No food stall to shop at", "has": "Has: %s", "lacks": "Lacks: %s"},
+    "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle", "rests": "Resting"},
     "auto_level": "Upgrade every Lvl %d house when ready",
     "auto": "Upgrade every house when ready",
     "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
@@ -1193,7 +1203,7 @@
    "carts": "Carts",
    "busy": "%d of %d busy",
    "cart_steps": "Carts idle: steps block the way",
-   "lost": "%s lost",
+   "lost": "%s spoiled",
    "waiting_carrier": "Waiting for a carrier",
    "carry_free": "Carrying is free (Test tools).",
    "key_ok": "Everything waiting was carried",
