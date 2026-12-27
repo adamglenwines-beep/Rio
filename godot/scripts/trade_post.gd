@@ -106,9 +106,7 @@ static func visit(book: Dictionary) -> Dictionary:
 		if n <= 0:
 			continue
 		if stored(g):
-			if g == "stone":
-				Origins.spend(book, n)
-			book.stock[g] = int(book.stock.get(g, 0)) - n
+			Stock.take(book, g, n, "ship_out", true)
 			Records.note(int(book.get("id", 0)), g, "ship_out", n)
 		else:
 			post.waiting[g] = int(post.waiting.get(g, 0)) - n
@@ -126,9 +124,7 @@ static func visit(book: Dictionary) -> Dictionary:
 		if n <= 0:
 			continue
 		book.purse = int(book.purse) - n * price
-		if g == "stone":
-			Origins.gain(book, "plain", n)                      # M1: the ship's stone is of no known quarry
-		book.stock[g] = int(book.stock.get(g, 0)) + n
+		Stock.put(book, g, n, "ship_in", "plain")             # M1: the ship's stone is of no known quarry
 		Records.note(int(book.get("id", 0)), "coin", "imports", n * price)
 		Records.note(int(book.get("id", 0)), g, "ship_in", n)
 		room -= n

@@ -117,13 +117,13 @@ static func pay(kind: String, tid := -1) -> bool:
 	last_stone = ""
 	if cost_stone(kind) > 0:
 		var lux_n := Origins.take_of(b, str(Origins.cfg.get("luxury", {}).get("origin", "")), Origins.luxury_for(kind))   # X2: the Portoro in it comes off the town's Portoro
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - lux_n
+		Stock.take(b, "stone", lux_n, "building")
 		last_stone = Origins.main(Origins.spend(b, cost_stone(kind) - lux_n))   # M1: what the building is made of
-		b.stock["stone"] = int(b.stock.get("stone", 0)) + lux_n   # (the whole price comes off just below)
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
+		Stock.put(b, "stone", lux_n, "building")                  # (the whole price comes off just below)
+		Stock.take(b, "stone", cost_stone(kind), "building")
 		Records.note(int(b.id), "stone", "building", cost_stone(kind))
 	if cost_lime(kind) > 0:                                    # W2
-		b.stock["lime"] = int(b.stock.get("lime", 0)) - cost_lime(kind)
+		Stock.take(b, "lime", cost_lime(kind), "building")
 		Records.note(int(b.id), "lime", "building", cost_lime(kind))
 	return true
 

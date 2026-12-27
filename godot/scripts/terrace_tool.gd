@@ -213,8 +213,7 @@ func take_back() -> bool:
 		Terraces.put_back(b.wall, b.were)
 		_ghost = null
 		var book := Towns.book(b.town)
-		Origins.gain_parts(book, parts)
-		book.stock["stone"] = int(book.stock.get("stone", 0)) + stone
+		Stock.put(book, "stone", stone, "back", parts)
 		Records.note(int(book.id), "stone", "back", stone)
 		_changed(say("back") % stone)
 		if works:
@@ -464,7 +463,7 @@ func pull_down(w: Dictionary) -> bool:
 	var book := Towns.book(int(w.town))
 	Terraces.remove(w.id)
 	if n > 0:
-		book.stock["stone"] = int(book.stock.get("stone", 0)) + n
+		Stock.put(book, "stone", n, "back")
 		Origins.gain(book, str(book.get("stone_origin", "plain")), n)
 		Records.note(int(book.id), "stone", "back", n)
 	picked = 0
