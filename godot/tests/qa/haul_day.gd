@@ -157,7 +157,7 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 		var apart: float = (ashore.man as Vector2).distance_to(ashore.boy)
 		e["nearest two m"] = minf(float(e.get("nearest two m", 99.0)), apart)
 		if apart < 0.35:
-			_bad(now, k, "man and child in one another, %.2f m apart" % apart)
+			_bad(now, k, "man and child in one another, %.2f m apart, man %s, child %s" % [apart, _own(H, ashore.man), _own(H, ashore.boy)])
 	if land and W.has("at"):
 		var moved: float = at.distance_to(W.at)
 		if drawn.man == "at" and drawn.boy == "at":

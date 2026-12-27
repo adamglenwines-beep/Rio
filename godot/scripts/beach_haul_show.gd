@@ -91,7 +91,7 @@ static func make(to: Node3D, rests: Vector2, out: Vector2, high: Callable, land:
 	s.G = BeachHaul.ground(rests, out, high)
 	s.rest = rest_
 	if rest_ > 0.0:
-		s.side = -1 if float(BeachHaul.cfg.winch.at[0]) > 0.0 else 1    # (over the side where the winch is)
+		s.side = -int(RampWinch.side())                            # (over the side of the winch where he works)
 	s.P = BeachHaul.plan(s.G, rest_)
 	if logs:
 		s._log = MultiMeshInstance3D.new()

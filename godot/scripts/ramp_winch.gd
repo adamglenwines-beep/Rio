@@ -23,6 +23,12 @@ static func stands() -> Vector3:
 	return lies() * Vector3(-float(W.aside), 0.0, -float(W.before))
 
 
+## N13 (27 Dec 2026): the side of the ramp (-1 or 1, x as above) on which he works and the crew steps out and goes by; the winch itself stands in the middle.
+static func side() -> float:
+	BeachHaul.ready()
+	return signf(float(BeachHaul.cfg.winch.side))
+
+
 ## ramp: the node the ramp is drawn in (z out to sea, 0 at its top); slip: its model, or null; top: its place on the map.
 static func add(ramp: Node3D, slip: Node3D, deck: float, top: Vector2) -> void:
 	if slip != null:
