@@ -15,6 +15,8 @@
  "quay_flat": 0.25,
  "quay_moved_about": "O1: a road that would lie more than this lower or higher because of its steps before a quay, at a spot where another lane meets it, keeps the quay's own flight instead (metres)",
  "quay_moved": 0.35,
+ "quay_room_about": "O1: a road at least this long always has room for its own steps before a quay; a shorter one only if it can come down in its length at one step up to two steps along (metres)",
+ "quay_room": 12.0,
  "quay_flat_about": "O1: a road that comes on to a quay more than `level` over or under it has its steps before the edge, in its own line. Level floor between their foot and the edge, in metres; at a slant so much more that both sides of the road reach the edge level.",
  "side_long": 6.0,
  "side_end": 2.0,

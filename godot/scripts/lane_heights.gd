@@ -86,16 +86,24 @@ static func _gate(f: PlotField, A: Meets, all: Array, flights: Dictionary, c: Di
 		var way := (pts[c.i] - pts[clampi(c.i + int(c.go) * 2, 0, pts.size() - 1)]).normalized()
 		var slant := maxf(absf(way.dot(Meets._out_at(S.ring, pts[c.i]))), 0.05)
 		g["flat"] = minf(f.plots.half_w * sqrt(1.0 - minf(slant * slant, 1.0)) / slant, float(Meets.cfg.opening_most) * 0.5) + float(Meets.cfg.quay_flat)
-		if _tears(f, A, all[c.li], g):
+		if _no_room(f, A, all[c.li], g):
 			g.how = "drop"
 	return g
 
 
-## O1: would steps of its own before a quay's edge draw a lane down (or up) at a spot where another lane meets it? They would tear the two apart: there is no room for them there.
-static func _tears(f: PlotField, A: Meets, ys: PackedFloat32Array, g: Dictionary) -> bool:
+## O1: is there no room for steps of its own before a quay's edge? A road too short to come down in (a stub of 2 m from the street behind), or one that would be drawn down (or up) at a
+## spot where another lane meets it: steps would tear the two apart.
+static func _no_room(f: PlotField, A: Meets, ys: PackedFloat32Array, g: Dictionary) -> bool:
 	var C: Dictionary = Meets.cfg
 	var pts: PackedVector2Array = A.lines[g.li].pts
 	var to := come_to(ys, pts, g.i, g.go, g.want, 0.5 if _steep(ys, pts, g.i, g.go, float(C.stairs_look)) else minf(float(C.stairs), 0.5), 0.0, g.flat, false)
+	var long := 0.0
+	var k0 := int(g.i)
+	while k0 + int(g.go) >= 0 and k0 + int(g.go) < pts.size():
+		long += pts[k0].distance_to(pts[k0 + int(g.go)])
+		k0 += int(g.go)
+	if long < float(g.flat) + absf(ys[k0] - float(g.want)) / 0.5 and long < float(C.quay_room):
+		return true
 	var moved := PackedVector2Array()
 	var i := int(g.i)
 	while i >= 0 and i < pts.size() and (absf(to[i] - ys[i]) > float(C.quay_moved) or i == int(g.i)):
