@@ -323,10 +323,10 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - It should be known as a press from the lane: for example the stone mill, pressing mats, oil jars, a wide work door where it meets the ground. They stand clear of doors and the lane.
   - Claude's picks, to be told to him: one press still serves 3 grower families, at the same price of 40 coin; the family of the house works the press. The big building is no longer offered. Old saves do not matter.
 - [ ] **O3 · go · The rope man's new clothes for his other movements** ("Good. Give the other movements the same clothes"): rowing, hauling, the net. Clothes, legs and boots only; the movements he has passed do not change.
-- [ ] **O4 · go · Save 8 is "getting very slow!"** (`slot-8-day-122.save`: 122 days, two towns, 111 families, played at 10x on his GTX 1050 Ti and i7-3770). Measure first, at 1x and 10x, what a frame, a dawn and a day cost, against slot 9 (64 families), and find what grows. Seen in the save, not proved to matter: `records` is 368 of its 604 KB. Then mend what changes nothing he sees or counts; anything that costs looks or rules, ask him first. Cloud times are not his: his freeze log may follow.
+- **O4 · taken off by Adam (28 Dec, 1:15 am):** save 8 getting slow. He is looking at it in a separate chat. Do not work on it here.
 
 ## The order
-- **Part O (28 Dec):** finish the job in hand first. Then O4 and O1, then O2 and O3 beside the rest wherever they do not change the same code. O1 before N5 and N26. K6 stays last (Claude's pick).
+- **Part O (28 Dec):** finish the job in hand first. Then O1, then O2 and O3 beside the rest wherever they do not change the same code. O1 before N5 and N26. K6 stays last (Claude's pick).
 - **The next break: a fresh Code chat** (Adam, 27 Dec, afternoon, ticked: "Fresh Code chat at next break"). It saves usage: most of the main chat's cost is reading its own long conversation again. **The break comes when KA3 with KA8 is out.** Until then go on as now. From then on finish what is in hand, start nothing new, and then:
   1. Everything is pushed; nothing is left only on this machine. JL1 is done, or its time is over.
   2. `tools/run/job_audit.py` over the last jobs and the job log filled in: those records are only on this machine.
