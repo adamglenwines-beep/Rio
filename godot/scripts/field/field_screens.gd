@@ -237,15 +237,13 @@ func deliver_key(hid: String, good := "fish") -> String:
 
 ## K3: does this kind of stall sell that good? (A fish stall sells tuna too.)
 static func _stall_takes(kind: String, good: String) -> bool:
-	good = GoodsLive.sum_name(good)                            # (O11: firewood is wood there)
 	return Trades.sells(kind) and (str(Trades.cfg.stalls[kind].good) == good or (Trades.cfg.stalls[kind].get("also", []) as Array).has(good))
 
 
 ## K3: the food this kind of house brings that is carried live ("" = none): only then is there a choice of where to.
 func live_good_of(use: String) -> String:
 	var g := str((Trades.cfg.trades.get(use, {}) as Dictionary).get("good", "")) if Trades.cfg.trades.get(use, {}) is Dictionary else ""
-	g = GoodsLive.key_of(g)                                    # (O11: firewood)
-	return g if RealCarry.on and LiveFish.on() and NewTime.goods().has(g) else ""
+	return g if RealCarry.on and LiveFish.on() and NewTime.foods().has(g) else ""
 
 
 ## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first. (K3: every maker of a live food, and the stalls that sell it.)
@@ -624,7 +622,7 @@ func _place_name(at: Vector2) -> String:
 
 ## K3: is this good carried live, a crate at a time?
 func is_live_food(key: String) -> bool:
-	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.goods().has(key)))
+	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.foods().has(key)))
 
 
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
@@ -3057,7 +3055,7 @@ func tool_hint() -> String:
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint()
+		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3118,7 +3116,7 @@ func _status() -> void:
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint() + ("\n" + note if note != "" else "")
+		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	t += "\n\n" + how_to_play()
