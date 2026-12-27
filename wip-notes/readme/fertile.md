@@ -1,0 +1,11 @@
+- **Each island grows its own things now** (O13), the same in every game. Capraia: lemons and vines in some places, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, and salt. Giannutri: olives everywhere, some vines, and salt.
+- **Green gives a full harvest, yellow half, red cannot be planted.** A sign lies on the ground beside the colour: a full disc, a half disc, a cross. The ground never tires.
+- **Two ways to see it**, both behind the terrace button. Take Vines, Lemons or Olives there, and the land shows where that crop grows. Or click **Fertility** beside them: a layer that stays on with every tool and on every island. The small pictures at the left change the crop (salt too); the lit picture, the button or Esc puts it away.
+- **Beside the pointer** a small picture says what the ground under it gives.
+- **A terrace gives one answer:** green when at least half of what is planted stands on green. Red ground behind a wall stays bare. A grower goes to a green terrace before a yellow one.
+- **On a terrace's card** the crops carry the same small sign; what cannot grow there is dimmed.
+- **An island shows what grows on it before you found a town there:** small pictures over it, on the dock's Boats page (beside Explore) and where a new town can be founded. An island not yet charted shows only these.
+- **The first town has no olive oil of its own any more.** It comes by boat from another island. Homes ask for it from level 4 on; level 3 needs nothing from another island.
+- **Salt** only shows where salt pans may stand. The pans come later (O14).
+- Numbers, colours and words: `data/fertility.json`; the maps: "fertile" in `data/islands/*.json`. Code: `scripts/fertility.gd` (the rule), `scripts/fertility_view.gd` (what is seen). Checks: `tests/fertility_test.gd`, `tests/qa/fertility.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/fertility.jpg`, `fertility-islands.jpg`.

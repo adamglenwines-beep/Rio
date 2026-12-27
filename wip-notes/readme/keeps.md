@@ -8,6 +8,6 @@
 - For a good that keeps, the Production screen shows a second graph, "Kept".
 - What is kept lies on all the stalls of that good, shared evenly (it was all put on one).
 - Crates that keep lie in one heap for each good and place, so the live count does not grow with every day.
-- The scripted game changes: the same up to day 23, then a little richer (day 91: 105 families, not 101; rent 157 a day, not 147). Its check on coin piling up now allows 12 days over 300 coin; it was 6.
+- The scripted game changes: the same up to day 23, then a little richer (day 91: 107 families, not 100; four houses at level 4, not two; rent 155 a day, not 142). The second town, Cala, fills up some days later. The game's own check on coin piling up now allows 12 days over 300 coin; it was 6.
 - Numbers: `trades.json` keeping.rest and keeps_days, `real_carry.json` fish. Tests: `tests/rest_test.gd`, `tests/qa/what_keeps.gd`.
 - Picture: `docs/progress/adam-feedback-2026-12-28/o8-o9-keeps-old-new.jpg`.

@@ -102,7 +102,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 				sa[sk] = int(sa.get(sk, 0)) + int(b[0])
 			else:
 				keep.append(b)
-		T.places[key] = keep
+		T.places[key] = _heaped([], keep)                       # (O8)
 	set_plan(T, plan)
 	var lsize := larder_size()
 	for s in plan.get("shoppers", []) + _own_fams(plan):
@@ -142,6 +142,33 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 	T["changed"] = true
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
+			L["landed"] = true
+	_boat_or_rod(T, old.get("landings", []))
+
+
+## N1 (28 Dec 2026): in the middle of the day a family got a boat, or its boat went elsewhere and it takes its rod. What it caught this morning is not caught again: whoever had
+## his own fish already has it, and what still waits where it was landed goes with the house's landing that there is now.
+static func _boat_or_rod(T: Dictionary, was: Array) -> void:
+	var had := {}                                              # house -> its families that have had their fish today
+	for L in was:
+		if bool(L.get("landed", false)) and str(L.get("good", "fish")) == "fish":
+			(had.get_or_add(str(L.house).trim_suffix(Angling.MARK), []) as Array).append_array(L.get("own", []))
+	var now := {}
+	for L in T.plan.get("landings", []):
+		now[str(L.house)] = true
+	for L in T.plan.get("landings", []):
+		var hid := str(L.house).trim_suffix(Angling.MARK)
+		if str(L.get("good", "fish")) != "fish" or not had.has(hid):
+			continue
+		var other := hid if Angling.is_rod(str(L.house)) else hid + Angling.MARK
+		if not now.has(other) and T.places.has("land:" + other):
+			_put(T, "land:" + str(L.house), T.places["land:" + other])
+			T.places.erase("land:" + other)
+		if bool(L.get("landed", false)):
+			continue
+		var all := (L.get("own", []) as Array).size()
+		L["own"] = (L.get("own", []) as Array).filter(func(f): return not had[hid].has(f))
+		if all > 0 and (L.own as Array).is_empty():             # all of them fished this morning, the other way
 			L["landed"] = true
 
 
@@ -274,7 +301,7 @@ static func own_share(hid: String) -> float:
 ## meal (`own`) never goes ashore in anybody's hands, nor does the salting house's part. Both are caught and counted as before.
 ## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
 static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
-	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
+	if bool(L.get("landed", false)) or str(L.get("park", "")) in ["house", "shore"]:   # (N1: from the shore a fish is there when it is landed)
 		return 0
 	if total < 0:
 		total = shown(L)
@@ -295,12 +322,30 @@ static func shown(L: Dictionary) -> int:
 static func _put(T: Dictionary, key: String, items: Array) -> void:
 	if key.begins_with("stall:"):
 		T["shop"] = true
-	var list: Array = T.places.get(key, [])
+	T.places[key] = _heaped(T.places.get(key, []), items)
+
+
+## O8 (28 Dec 2026): crates laid down where others lie. Crates of one food and one day are one heap, and so are all crates of a food that never spoils, however old: so
+## the lists do not grow longer with every day of kept goods. Oldest first, as before; what never spoils lies last, so that what spoils goes first.
+static func _heaped(list: Array, items: Array) -> Array:
 	for b in items:
-		if int(b[0]) > 0:
-			list.append([int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])   # T5: [n, day, food]
-	list.sort_custom(func(a, b): return int(a[1]) < int(b[1]))
-	T.places[key] = list
+		if int(b[0]) <= 0:
+			continue
+		var g := food_of(b)
+		var never := Keeping.keeps(g) < 0
+		var at := list.size()
+		for i in list.size():
+			var o: Array = list[i]
+			if food_of(o) == g and (never or int(o[1]) == int(b[1])):
+				o[0] = int(o[0]) + int(b[0])
+				o[1] = mini(int(o[1]), int(b[1]))
+				at = -1
+				break
+			if at == list.size() and not never and (int(o[1]) > int(b[1]) or Keeping.keeps(food_of(o)) < 0):
+				at = i                                              # (the place it is laid in, unless its own heap comes later)
+		if at >= 0:
+			list.insert(at, [int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])   # T5: [n, day, food]
+	return list
 
 
 static func held(T: Dictionary, key: String) -> int:
@@ -435,14 +480,14 @@ static func _step(T: Dictionary, t: float) -> void:
 		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
 		_tell_landed(T, L)
 		_put(T, str(L.to) if bool(L.get("there", false)) else "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])   # (K3: there = it lies in the store house already)
-	# 1b. RC1: fish spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
+	# 1b. RC1: fish (O9: all seafood) spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
 	if RealCarry.on and not T.has("spoil_checked") and t >= float(RealCarry.cfg.fish.spoil_hour):
 		T["spoil_checked"] = true
 		var sdays := int(RealCarry.cfg.fish.spoil_days)
 		for key in T.places.keys():
 			var keep2 := []
 			for b in T.places[key]:
-				if food_of(b) == "fish" and int(b[1]) <= day - sdays:
+				if (RealCarry.cfg.fish.foods as Array).has(food_of(b)) and int(b[1]) <= day - sdays:   # (O9: all seafood)
 					T.count.spoiled = int(T.count.spoiled) + int(b[0])
 					_tell(T, "spoiled", [b])
 					var sa2: Dictionary = T.get_or_add("spoiled_at", {})
@@ -540,6 +585,8 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 	if str(L.get("crew", "")) == "porters":                    # K3: a boat route's load: nobody's own, so the town's porters take it
 		for i in int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0)):
 			cands.append({"id": "porter:%d" % i, "kind": "person", "room": load_of("person")})
+	if str(L.get("crew", "")) == "rod":                        # N1: he brings it himself
+		cands = [{"id": "p1:" + str(L.house), "kind": "person", "room": load_of("person")}]
 	if cands.is_empty():
 		for kind in RealCarry.cfg.carriers.boat_leg:
 			cands.append({"id": "%s%d:%s" % ["c" if str(kind) == "child" else "p", cands.size() + 1, str(L.house)], "kind": str(kind), "room": load_of(str(kind))})
