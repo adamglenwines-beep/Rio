@@ -2,6 +2,7 @@ extends RefCounted
 ## N1 (28 Dec 2026): the men who fish from the shore with a rod, in a saved town whose fishing gozzi are taken away: where they stand, their day as it is drawn, every fish counted, and
 ## what they cost a frame near and far.
 ##   godot --headless --fixed-fps 5 --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/rod.gd
+## --bench (in a window): the men drawn and not drawn, in turns, from a place that sees them: milliseconds a frame.
 ## --keep=1: so many gozzi of each town stay. --shots --out=<dir> (in a window): pictures instead, of the first --men=2 of them (then without --fixed-fps).
 const QA := preload("res://tests/qa/qa.gd")
 var m
@@ -39,6 +40,10 @@ func run(m_) -> void:
 	print("Rod: %d men with rods, %d drawn as such" % [all.size(), f.anglers.men.size()])
 	if QA.has("shots"):
 		await _shots(all)
+		m.get_tree().quit()
+		return
+	if QA.has("bench"):
+		await _bench(all)
 		m.get_tree().quit()
 		return
 	# a whole day: what each does, and is he drawn once and only once
@@ -95,8 +100,36 @@ func run(m_) -> void:
 			cost[where][0] += Time.get_ticks_usec() - t0
 			cost[where][1] = maxi(cost[where][1], f.anglers.ran)
 		print("Rod: %s: %.1f microseconds a frame, %d men worked out" % [where, cost[where][0] / 40.0, cost[where][1]])
+	var tw := Time.get_ticks_usec()
+	for i in 100:
+		f.angling().walking(8.5)
+	print("Rod: who walks: %.1f microseconds a frame" % ((Time.get_ticks_usec() - tw) / 100.0))
 	print("Rod: done")
 	m.get_tree().quit()
+
+
+func _bench(all: Array) -> void:
+	m.get_viewport().disable_3d = false
+	Coin.clock = NewTime.real_at(8.6)
+	var man: Dictionary = _of(all[2][0], all[2][1]).men[all[2][2]]
+	for v in [["near", 12.0, 25.0], ["town", 60.0, 35.0], ["high", 250.0, 50.0]]:
+		QA.look(m, Vector3(man.at.x, 1.0, man.at.y), rad_to_deg(atan2(man.dir.x, man.dir.y)) + 150.0, v[2], v[1])
+		for i in 20:
+			await m.get_tree().process_frame
+		var ms := {true: [], false: []}
+		for r in 12:
+			for on: bool in ([true, false] if r % 2 else [false, true]):
+				f.anglers.visible = on
+				f.anglers.set_process(on)
+				for i in 2:
+					await m.get_tree().process_frame
+				var t0 := Time.get_ticks_usec()
+				for i in 4:
+					await m.get_tree().process_frame
+				ms[on].append((Time.get_ticks_usec() - t0) / 4000.0)
+		for on in ms:
+			ms[on].sort()
+		print("Rod: %s: %.1f ms a frame with them, %.1f without; %d of them near" % [v[0], ms[true][6], ms[false][6], f.anglers.near.size()])
 
 
 func _of(T: Dictionary, house: String):
