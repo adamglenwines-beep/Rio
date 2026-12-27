@@ -184,11 +184,7 @@ func _facts(e: Array, p: PackedVector2Array, wait: float, tomorrow := false) -> 
 	var v: Dictionary = e[1]
 	var z := Mooring.size_of(str(v.boat))
 	var key: String = "voyage:" + e[0]
-	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false, "boat": str(v.boat)}
-	if v.has("berth"):                                         # N35: it leaves from its own mooring
-		b["home_yaw"] = float(v.berth.yaw)
-		b["bend"] = func(way: PackedVector2Array, leg: String) -> Dictionary: return f._bend_to(way, true, v.berth, str(v.boat), [str(v.berth.key)]) if leg == "back" else {}
-		b["lead"] = p[0].distance_to(p[1])
+	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false}
 	var day := float(Coin.cfg.rent.every_seconds)
 	for leg in e[3]:
 		var from: float = leg[1] + (wait / day if leg[0] == "out" else 0.0) - (1.0 if tomorrow else 0.0)
@@ -241,10 +237,9 @@ func _boats() -> Array:
 			var c := f.sea_path(ab[0], ab[1]) if pa.is_empty() else hm.course_to(key, pa, ab[1])
 			var z := Mooring.size_of(str(s.outpost.boat))
 			var H := Outposts.hours(str(s.outpost.boat), BoatRoutes.length(c))
-			var b := {"key": key, "ln": z.x, "bm": z.y, "home": c[0], "way": c, "out": H.out, "back": H.home, "gather": H.gather, "sides": cfg.right.far, "boat": str(s.outpost.boat)}
+			var b := {"key": key, "ln": z.x, "bm": z.y, "home": c[0], "way": c, "out": H.out, "back": H.home, "gather": H.gather, "sides": cfg.right.far}
 			if not pa.is_empty():
 				b["home_yaw"] = float(pa.yaw)
-				b["bend"] = func(way: PackedVector2Array, leg: String) -> Dictionary: return f._bend_to(way, true, pa, str(s.outpost.boat), [key]) if leg == "back" else {}
 				b["lead"] = c[0].distance_to(c[1]) if c.size() > 2 else 0.0
 			out.append(b)
 	var S0 := f.fish_hours()
@@ -253,8 +248,7 @@ func _boats() -> Array:
 			continue
 		var z := Mooring.size_of("tartana" if BigBoats.kind_of(c) == "tartana" else "gozzo")
 		var yaw: float = (c.get_meta("t0") as Transform3D).basis.get_euler().y
-		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw, "boat": "tartana" if BigBoats.kind_of(c) == "tartana" else "gozzo",
-			"plain": "both" if c.has_meta("ramp") or str(hm.spot(key_of(c)).get("how", "")) == "beach" else "out"}   # (N35)
+		var b := {"key": key_of(c), "ln": z.x, "bm": z.y, "home": c.get_meta("home"), "home_yaw": yaw}
 		var sp := hm.spot(key_of(c))
 		if str(sp.get("how", "")) == "beach":                     # drawn up on the beach, not where it floats free
 			b["rest"] = sp.at
@@ -267,8 +261,6 @@ func _boats() -> Array:
 			var spot: Vector2 = S.get("spot", c.get_meta("spot"))
 			b["way"] = w if w.size() >= 2 else PackedVector2Array([b.home, spot])
 			b["lead"] = float(c.get_meta("first", 0.0))
-			var place := {"at": (b.way as PackedVector2Array)[0], "yaw": yaw, "how": str(sp.get("how", "ramp"))}
-			b["bend"] = func(way: PackedVector2Array, leg: String) -> Dictionary: return f._bend_to(way, true, place, str(b.boat), [str(b.key)]) if leg == "back" else {}
 			b["far_yaw"] = atan2((spot - (b.home as Vector2)).x, (spot - (b.home as Vector2)).y)
 			var o := [float(S.out_from), float(S.out_to)]
 			var k := [float(S.back_from), float(S.back_to)]
@@ -310,15 +302,13 @@ func _boats() -> Array:
 		var z := Mooring.size_of(str(e.r.boat))
 		var u := float(e.late)
 		var b := {"key": "route:%d" % int(e.r.id), "ln": z.x, "bm": z.y, "home": c[0], "way": c, "out": [float(SR.out_from) + u, float(SR.out_to) + u],
-			"back": [float(SR.back_from) + u, float(SR.back_to) + u], "gather": float(SR.gather), "sides": cfg.right.far, "boat": str(e.r.boat),
+			"back": [float(SR.back_from) + u, float(SR.back_to) + u], "gather": float(SR.gather), "sides": cfg.right.far,
 			"lates_out": _lates(u, cfg.late, 0.0, u + SeaSpeed.WAITS),      # N34: it is there when its load is; it casts off again after that, and is home before the next dawn
 			"lates_back": _lates(u, cfg.late, u + float(SR.turns) + 0.01 - float(SR.back_from), maxf(u, 0.995 - float(SR.back_to)))}
 		if not bool(e.r.get("sails", true)):                      # today it stays at home
 			b = {"key": b.key, "ln": z.x, "bm": z.y, "home": c[0]}
 		if not e.a.is_empty():
 			b["home_yaw"] = float(e.a.yaw)
-			var own := ["route:%d" % int(e.r.id), "visit:%d" % int(e.r.id)]
-			b["bend"] = func(way: PackedVector2Array, leg: String) -> Dictionary: return f._bend_to(way, leg == "back", e.a if leg == "back" else e.b, str(e.r.boat), own)
 			b["far_yaw"] = float(e.b.yaw)
 			b["lead"] = c[0].distance_to(c[1]) if c.size() > 2 else 0.0
 			b["lead_far"] = c[-1].distance_to(c[-2]) if c.size() > 2 else 0.0

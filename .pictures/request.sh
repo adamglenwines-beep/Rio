@@ -1,5 +1,5 @@
-AT='/home/user/wt/ashore'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-ashore'
-LIMIT=3000
+AT='/home/user/wt/rod'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-rod'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/ashore/film/new-row5.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/ashore/film.sh' 'new' 'row5' '--boat=fish:zone:2:2:0' '--dist=40' '--dx=4' '--dz=-3' '--qaspeed=fast')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/rod/bench.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/rod.gd' '--bench')
