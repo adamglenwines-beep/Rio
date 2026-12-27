@@ -483,7 +483,7 @@ func _earth(r: Dictionary, mat: Material) -> void:
 				v.append(Vector3(p.x - way.x * (0.2 if a.has("fade") else 0.12), up, p.y - way.y * (0.2 if a.has("fade") else 0.12)))
 				for t in 2:
 					uv.append(uv[k + c])
-					nr.append(Vector3(way.x, 1.2, way.y).normalized())
+					nr.append((nr[k + c].normalized() if nr[k + c].length_squared() > 0.0 else Vector3.UP) if a.has("fade") else Vector3(way.x, 1.2, way.y).normalized())      # (O1: that face lies nearly flat now: lit as a steep one it was a dark stick on the ground)
 			if some:
 				for c in COLS - 2:
 					var i := base + c * 2
