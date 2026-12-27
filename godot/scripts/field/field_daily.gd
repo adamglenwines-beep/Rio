@@ -397,7 +397,7 @@ func site_list(tid := -1) -> Array:
 
 
 ## W1: what it is called.
-func site_name(s: Dictionary) -> String:
+func works_name(s: Dictionary) -> String:
 	return TerraceTool.say("name") if str(s.kind) == "terrace" else str(Households.cfg.services[s.kind].name)
 
 
@@ -505,7 +505,7 @@ func harbour_sites_day() -> void:
 			return Carrying.move(tally, n, good, hard) if n > 0 else 0
 		var steps := mine.map(func(s): return HarbourSite.step(s.site))
 		var had := mine.map(func(s): return HarbourSite.share(s.site) > 0.0)
-		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(site_name),
+		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(works_name),
 			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves))
 		for i in mine.size():
 			var s: Dictionary = mine[i]
