@@ -3456,6 +3456,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 	var looks := {}
 	var M: Dictionary = marks.by[isle_no]
 	var beside := {}
+	var foot_steps := {}
 	var qs := quays().standing()
 	var sandy := stone and hill and SoftFoot.on()             # Y3: sand between the outer stones where the paving ends at open ground
 	if stone:
@@ -3463,7 +3464,8 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 		for sv in services:                                     # G5: nor where the slope of a breakwall does
 			if not (sv.get("land", []) as Array).is_empty() and isle_at(sv.at) == isle_no:
 				_note_beside(beside, PackedVector2Array(sv.land))
-		for q: PackedVector2Array in feet().gaps():             # P1: nor where the way from a pier's foot does
+		foot_steps = _foot_steps(isle_no)
+		for q: PackedVector2Array in feet().gaps(foot_steps.keys()):   # P1: nor where the way from a pier's foot does (O1: unless the lane lies higher there: then its wall goes on, with steps before it)
 			if isle_at(q[0]) == isle_no:
 				_note_beside(beside, q)
 		for k in J:
@@ -3653,6 +3655,9 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 				edges[q].erase("alt")
 			if met != null:
 				stairs = MeetStone.cut_stairs(stairs, met, pi, hw)
+			for w in foot_steps:
+				if foot_steps[w][0] == pi:
+					stairs.append_array(foot_steps[w][1])
 			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw)
 	for pi in M.lanes:
 		_lane_looks.erase(pi)
@@ -3760,6 +3765,51 @@ func _open_edges(w: Array, beside: Dictionary, met: Dictionary, qs: Array) -> Pa
 			if out.is_empty():
 				out.resize(4)
 			out[i] = 1
+	return out
+
+
+## O1: where the way from a pier's foot comes up to a lane that lies higher than the ground there: the lane's wall used to leave a gap for it, a hole of 1 to 2 m with a drop behind it
+## (round the piazza of Cala dello Spalmatoio). Now the wall goes on and a step or two of its stone lie before it. {the way's number: [the lane, its steps as LaneStone.lane takes them]}
+func _foot_steps(isle_no: int) -> Dictionary:
+	var out := {}
+	if not hill:
+		return out
+	var met: Meets = meets()
+	var ways: Array = feet().ways_up()
+	var W: Dictionary = feet().cfg.foot
+	for w in ways.size():
+		var P: PackedVector2Array = ways[w]
+		var ns := plots.nearest_sample(P[-1])
+		if isle_at(P[0]) != isle_no or ns[0] < 0 or ns[0] >= lane_ys.size() or float(ns[2]) > plots.half_w:
+			continue
+		var li: int = ns[0]
+		var L: PackedVector2Array = plots.lines[li].pts
+		var e := Vector2.INF                                       # where it crosses the lane's edge, and straight out from there
+		var n := Vector2.ZERO
+		for k in range(P.size() - 1, 0, -1):
+			for u in maxi(1, ceili(P[k].distance_to(P[k - 1]) / 0.05)):
+				var p := P[k].move_toward(P[k - 1], u * 0.05)
+				var i := Meets._piece(L, p)
+				var c := Geometry2D.get_closest_point_to_segment(p, L[i], L[i + 1])
+				if p.distance_to(c) >= plots.half_w:
+					e = c + c.direction_to(p) * plots.half_w
+					n = c.direction_to(p)
+					break
+			if n != Vector2.ZERO:
+				break
+		if n == Vector2.ZERO or met.code_at(met.number(li), e, n)[0] != Meets.EARTH:
+			continue
+		var y := met.y_of(met.number(li), e) + 0.05
+		var out_ := e + n * float(LaneStone.cfg.wall_out)
+		var drop := y - minf(height(out_.x, out_.y), height(e.x + n.x * 0.12, e.y + n.y * 0.12))      # (as a lane's wall is asked for: _lanes_of)
+		if drop <= float(LaneStone.cfg.wall_from):
+			continue
+		var steps := []
+		var many := ceili(drop / float(LaneStone.cfg.stairs.rise))
+		for k in range(1, many):
+			var a := e + n * (float(W.step_out) + float(W.step_deep) * (k - 1))
+			steps.append([a, n.orthogonal(), a + n * float(W.step_deep), n.orthogonal(), y - drop * k / many, -drop / many, float(W.step_half)])
+		out[w] = [li, steps]
 	return out
 
 
