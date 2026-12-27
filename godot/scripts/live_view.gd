@@ -45,7 +45,9 @@ func spot_of(key: String, T: Dictionary):
 
 
 ## Where a load is now and how far along: {"at": Vector2, "y"} or {} when it cannot be placed.
-func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
+## can_wait (O4): one whose way nobody has walked yet may be left out of this picture ({}) when a good part of it has gone into new ways already: at dawn
+## thirty set off at once, and the game stood still for over half a second.
+func where_load(ld: Dictionary, T: Dictionary, hour: float, can_wait := false) -> Dictionary:
 	var a = spot_of(str(ld.from), T)
 	var b = spot_of(str(ld.to), T)
 	if a == null or b == null:
@@ -55,6 +57,8 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 	var late := false                                          # (O4)
 	if RealCarry.on and not _paths_were.is_empty() and not (_paths.has(key) and _ways.has(key if foot else key + "#")):
 		late = _late > int(float(cfg.ways_ms) * 1000.0) and _paths_were.has(key) and _ways_were.has(key if foot else key + "#")
+	if can_wait and not late and _late > int(float(cfg.ways_new_ms) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(key if foot else key + "#"))):
+		return {}
 	var _t := Time.get_ticks_usec()
 	if not late and not _paths.has(key):
 		_paths[key] = field.seen_way(a, b)
@@ -214,7 +218,7 @@ func _follow(_delta: float) -> void:
 					continue
 			if str(ld.who) == "shopper" and (str(ld.get("leg", "out")) == "out" or RealCarry.on):
 				n = 0                                           # walking to the stall empty-handed (RC5: or home: tracking stops at the point of sale)
-			var w := where_load(ld, T, hour)
+			var w := where_load(ld, T, hour, true)
 			if w.is_empty():
 				continue
 			var itm := {"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to), "carrier": str(ld.get("carrier", ld.id))}
@@ -231,7 +235,7 @@ func _follow(_delta: float) -> void:
 		for tid in LiveFish.towns:
 			var TR: Dictionary = LiveFish.towns[tid]
 			for r in TR.get("returns", []):
-				var wr := where_load(r, TR, hour)
+				var wr := where_load(r, TR, hour, true)
 				if not wr.is_empty() and float(r.left) <= hour and float(r.arrive) > hour:   # (H1: back already: the rules take it off their list only when something else happens)
 					if wr.has("w"):
 						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})

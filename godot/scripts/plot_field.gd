@@ -3546,7 +3546,7 @@ func _process(delta: float) -> void:
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
 	var _fz := Time.get_ticks_usec()                          # O4: what each picture asks for, by name in the freeze log
-	_play_tick(delta)
+	_play_tick(delta, true)
 	_fz = FreezeLog.part("the game's rules", _fz)
 	var _fn := FreezeLog.now()
 	boat_ways().look()                                     # E3

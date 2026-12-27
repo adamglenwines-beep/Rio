@@ -1251,9 +1251,11 @@ func _well_looks() -> Dictionary:
 ## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
 ## The wait follows how well the families already there are served (play.gd).
 ## U1: the clock goes on by the speed chosen; the rules go by it in equal steps (GameClock), the same ones at any speed.
-func _play_tick(delta: float) -> void:
+## O4 (28 Dec 2026): `played` = asked by the game's own picture, not by a test. A stop of over 0.25 s in play was taken for a test that runs the clock on:
+## all that was due was then done in one go in the next picture, and one stop made another.
+func _play_tick(delta: float, played := false) -> void:
 	var frame := Engine.get_process_frames()
-	_tick_whole = delta > 0.25 or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
+	_tick_whole = (delta > 0.25 and not played) or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
 	_tick_frame = frame
 	GameClock.go(delta, _tick_whole)
 	if not _day_parts.is_empty():
@@ -1309,8 +1311,11 @@ func _only_ground() -> bool:
 
 ## One step of the game's clock: `seconds` of the day have gone by since the last one; at its last moment the day ends.
 func _rules_step(seconds: float, day_ends: bool) -> void:
+	var _fn := FreezeLog.now()
 	works_tick(seconds / GameClock.day())                     # U1 (v1.222): the builders work by the game's clock
+	_fn = FreezeLog.fine("rules: builders", _fn)
 	sea_step(seconds, day_ends)                               # N34: the boats at sea
+	_fn = FreezeLog.fine("rules: boats at sea", _fn)
 	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on
 	else:                                                     # rent day (v1.60): every town does its own sums (F1)
@@ -1320,7 +1325,9 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		_day_parts.append_array([_day_saved, _day_routes, _day_boats, _day_told_all, func(): refresh(false, _by_parts()), _day_sites, _day_done.bind(seconds)])
 		_day_note = ""
 		return
+	_fn = FreezeLog.now()
 	_day_arrivals(seconds)
+	FreezeLog.fine("rules: arrivals", _fn)
 
 
 ## N34 (27 Dec 2026): one step of the rules' clock for the boats at sea. Whatever a boat brings is there at the moment the boat is, not at the next dawn.
@@ -2266,7 +2273,9 @@ var live_planned := -1                   # the picture in which the last one was
 func _live_plans_ahead() -> bool:
 	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not LiveFish.on() or not _day_parts.is_empty():
 		return false
+	var _fk := FreezeLog.now()
 	var sig := _live_key()
+	FreezeLog.fine("rules: has anything changed", _fk)
 	if sig == _live_sig:
 		return false
 	if _plans_for != sig:
@@ -2275,7 +2284,10 @@ func _live_plans_ahead() -> bool:
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
 		return false
-	if _harbour_first():
+	_fk = FreezeLog.now()
+	var wait := _harbour_first()
+	FreezeLog.fine("rules: is the harbour ready", _fk)
+	if wait:
 		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
 	var tid = _plans_left.pop_front()
