@@ -155,6 +155,7 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 		_add(e, "route_in", int(G.get("brought", 0)) + int(G.get("brought_store", 0)))
 		_add(e, "eaten", int(G.get("own", 0)))
 		_add(e, "bought", int(G.get("sold", 0)))
+		_add(e, "salting", int(G.get("set_aside", 0)))       # S4: taken by the salting houses
 		var rest := int(G.get("left", 0)) + int(G.get("no_stall", 0)) + int(G.get("in_store", 0))
 		var gone := mini(rest, int(shipped.get(good, 0)))
 		_add(e, "route_out", gone)
