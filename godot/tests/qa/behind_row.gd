@@ -3,13 +3,20 @@ const QA := preload("res://tests/qa/qa.gd")
 const Stories := preload("res://tests/qa/stories.gd")
 ## N9 (27 Dec 2026): a row of houses round the hill side of a piazza, families in them; then a road up the hill behind the row. With the real mouse and keys, in a new
 ## town. No house may change: not its floor, its door or its storeys. (Before, a house without a lane of its own took its floor from the nearest lane, and jumped up.)
+## Then the piazza is raised twice and lowered three times with its own buttons, saved raised, and loaded: every door stays at the paving.
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 --
 ##     --play --plotdraw --askplots --qa=res://tests/qa/behind_row.gd [--out=DIR: a picture before the road and one after]
 const ROAD := [Vector2(93, -44), Vector2(86, -48), Vector2(78, -50.5), Vector2(70, -50.8), Vector2(62, -51.5), Vector2(56, -54)]
+const NEAR := 0.1                      # metres a door may be from the paving before it
+
+static var kept := {}                  # what was found before the load (the script is started again after it)
 
 
 func run(m) -> void:
 	var f = m.field
+	if not kept.is_empty():
+		await _loaded(m)
+		return
 	var st = Stories.new()
 	st.m = m
 	st.f = f
@@ -44,9 +51,63 @@ func run(m) -> void:
 			moved += 1
 			print("Behind the row: %s went from %.2f to %s" % [id, was[id][0], str(now.get(id, ["nothing"])[0])])
 	await _snap(st, "2_after")
+	var w: Dictionary = f.services[Towns.well_of(0, f.services)]
+	var from := float(w.pad_y)
+	var off := _off(f, w, "before")
+	for k in 7:                                                 # (twice up, three times down, and twice up again for the saved game)
+		Towns.book(0).stock["stone"] = 99
+		f._fill_service_popup(w)
+		await st._frames(2)
+		f.picker_box.find_child("PiazzaDown" if k in [2, 3, 4] else "PiazzaUp", true, false).pressed.emit()
+		await st._frames(3)
+		f.finish_steps()
+		off += _off(f, w, "press %d" % (k + 1))
+		if k == 1:
+			await _snap(st, "3_raised")
+		if k == 4:
+			await _snap(st, "4_lowered")
+			if float(w.pad_y) >= from:
+				st.fails.append("the piazza did not go below where it began")
+	if off > 0:
+		st.fails.append("%d times a door was not at the paving" % off)
 	print("Behind the row: %d houses, %d of them without a lane; %d road behind; %d changed: %s%s" % [was.size(), was.values().filter(func(q): return q[3] < 0).size(), f.plots.paths.size() - n0, moved,
 		"PASS" if was.size() >= 4 and moved == 0 and st.fails.is_empty() and f.plots.paths.size() == n0 + 1 else "FAIL", " (" + "; ".join(st.fails) + ")" if not st.fails.is_empty() else ""])
+	kept = {"floors": _floors(f), "y": float(w.pad_y), "bad": st.fails.size()}
+	f.save_game("behind_row")
+	f.load_game("behind_row")
+
+
+## After the load: the floors as they were saved, and the doors at the paving.
+func _loaded(m) -> void:
+	var f = m.field
+	for k in 5:
+		await m.get_tree().process_frame
+	f.finish_steps()
+	var w: Dictionary = f.services[Towns.well_of(0, f.services)]
+	var bad := _off(f, w, "loaded")
+	var now := _floors(f)
+	for id in kept.floors:
+		if not now.has(id) or absf(now[id][0] - kept.floors[id][0]) > 0.001 or now[id][1] != kept.floors[id][1]:
+			bad += 1
+			print("Behind the row: %s was saved at %.2f and is at %s" % [id, kept.floors[id][0], str(now.get(id, ["nothing"])[0])])
+	print("Behind the row, saved and loaded: %s" % ("PASS" if bad == 0 and now.size() == kept.floors.size() and is_equal_approx(float(w.pad_y), kept.y) else "FAIL"))
 	m.get_tree().quit()
+
+
+## How many houses at the piazza have a door that is not at its paving.
+func _off(f, w: Dictionary, when: String) -> int:
+	var out := 0
+	var words := []
+	for h in f.plots.houses:
+		var p: Vector2 = h.m - h.back * 0.5
+		if h.kind == "annex" or not Play.fixed.has(str(h.get("pid", ""))) or not Towns.on_piazza(w.at, p, 1.0):
+			continue
+		var d := float(h.floor_y) - float(w.pad_y)
+		words.append("%.2f" % d)
+		if absf(d) > NEAR:
+			out += 1
+	print("Behind the row: %s, paving at %.2f: doors over it %s%s" % [when, float(w.pad_y), ", ".join(words), "" if out == 0 else ": WRONG"])
+	return out + (1 if words.size() < 4 else 0)
 
 
 ## A shape round the hill side of the well's piazza: along its edge, and thirteen metres further up.

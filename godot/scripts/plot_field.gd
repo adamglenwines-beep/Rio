@@ -1600,6 +1600,7 @@ func enlarge_piazza(s: Dictionary) -> String:
 ## L1: raise or lower a founded town's piazza by one press; the extra levelling is paid in
 ## stone from the town's stock. "" or why not.
 func nudge_piazza(s: Dictionary, up: bool) -> String:
+	finish_rules()
 	var hs := level_heights(s.at)
 	var y := Levelling.clamp_y(hs, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
 	if is_equal_approx(y, float(s.pad_y)):
@@ -1615,9 +1616,11 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 		b.stock["stone"] = int(b.stock.stone) - more
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
 	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
+	_floors_were = _floors_before(s, y - float(s.pad_y))          # N9: and the houses round it
 	s["pad_y"] = y
 	_save_services()
 	refresh(true)
+	_floors_were = {}
 	return ""
 
 
@@ -3319,6 +3322,53 @@ func _pave_y(p: Vector2) -> float:
 	return height(p.x, p.y)
 
 
+## What lies before a house's front today, at the two ends of it: [the spot at its a end, the height there, the spot at its b end, the height there].
+func _front_ends(h: Dictionary) -> Array:
+	var a: Vector2 = h.a
+	var b: Vector2 = h.b
+	var w := a.distance_to(b)
+	var d_in := minf(1.45, w * 0.5)
+	var dir := (b - a) / maxf(w, 0.01)
+	var li: int = h.get("path", -1)
+	var pa := a + dir * d_in - (h.back as Vector2) * 0.5
+	var pb := b - dir * d_in - (h.back as Vector2) * 0.5
+	return [pa, _door_y(li, pa, -(h.back as Vector2)), pb, _door_y(li, pb, -(h.back as Vector2))]   # N9: never a lane behind it
+
+
+## The floor a house would be given today (what HouseFloor.GIVES names).
+func _floor_today(h: Dictionary) -> Dictionary:
+	var e := _front_ends(h)
+	var ya: float = e[1]
+	var yb: float = e[3]
+	var out := {"floor_y": maxf(ya, yb), "front_rise": absf(ya - yb), "door_at": ""}
+	if absf(ya - yb) > 0.15 and h.kind != "wedge":
+		# which end is "first" for the kit: the left end as seen from the lane
+		var ax := Vector2(cos(h.yaw), -sin(h.yaw))
+		var a_is_left: bool = ((h.a as Vector2) - (h.m as Vector2)).dot(ax) < 0.0
+		var a_up := ya > yb
+		out.door_at = "first" if a_up == a_is_left else "last"
+	return out
+
+
+## N9: just before the piazza s goes up by `by` metres (or down): what each approved house's floor is worked out from today, so that _floors() can tell what went up or down
+## with the piazza from what stayed. "step" = how far the paving before its door goes, for a house whose whole front stands on it. A plot with no house on it has no floor to keep.
+var _floors_were := {}                     # a stored plot's name -> {"floor_y", "front_rise", "door_at", "step"}
+func _floors_before(s: Dictionary, by: float) -> Dictionary:
+	var out := {}
+	var on := func(p: Vector2) -> bool: return Towns.on_piazza(s.at, p, float(Levelling.cfg.margin) + 0.05) and absf(height(p.x, p.y) - float(s.pad_y)) < 0.001
+	for h in plots.houses:
+		if h.kind == "annex" or not h.has("pid") or not Play.fixed.has(str(h.pid)):
+			continue
+		var e := _front_ends(h)
+		var t := _floor_today(h)
+		t["step"] = by if on.call(e[0]) and on.call(e[2]) else 0.0
+		out[str(h.pid)] = t
+	for pid in Play.fixed:
+		if not out.has(str(pid)):
+			Play.fixed[pid].erase("floor")
+	return out
+
+
 ## Each house's floor height, and which end of its front the door goes (the uphill end).
 func _floors() -> void:
 	fronts_changed()                                          # (KA7)
@@ -3329,24 +3379,12 @@ func _floors() -> void:
 	if not hill:
 		return
 	for h in plots.houses:
-		var a: Vector2 = h.a
-		var b: Vector2 = h.b
-		var w := a.distance_to(b)
-		var d_in := minf(1.45, w * 0.5)
-		var dir := (b - a) / maxf(w, 0.01)
-		var li: int = h.get("path", -1)
-		var ya := _door_y(li, a + dir * d_in - (h.back as Vector2) * 0.5, -(h.back as Vector2))   # N9: never a lane behind it
-		var yb := _door_y(li, b - dir * d_in - (h.back as Vector2) * 0.5, -(h.back as Vector2))
-		h.floor_y = maxf(ya, yb)
-		h["front_rise"] = absf(ya - yb)
-		if absf(ya - yb) > 0.15 and h.kind != "wedge":
-			# which end is "first" for the kit: the left end as seen from the lane
-			var ax := Vector2(cos(h.yaw), -sin(h.yaw))
-			var a_is_left: bool = (a - (h.m as Vector2)).dot(ax) < 0.0
-			var a_up := ya > yb
-			h.door_at = "first" if a_up == a_is_left else "last"
+		h.merge(_floor_today(h), true)
 		if h.has("pid") and Play.fixed.has(str(h.pid)):          # N9: an approved house keeps the floor it was given
 			var own: Dictionary = Play.fixed[str(h.pid)]
+			if _floors_were.has(str(h.pid)) and own.has("floor"):   # (but goes up or down with its piazza)
+				own["floor"] = HouseFloor.follow(own.floor, _floors_were[str(h.pid)], h)
+				_floors_were.erase(str(h.pid))
 			own["floor"] = HouseFloor.settle(own.get("floor", {}), h, int(Play.homes.get(house_id(h), 0)) > 0)
 			h.merge(own.floor.gives, true)
 	for h in plots.houses:

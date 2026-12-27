@@ -42,8 +42,8 @@
   "gap_filled_up_to": 3.0
  },
  "floor": {
-  "about": "N9 (27 Dec 2026): how high a house's ground floor lies (scripts/house_floor.gd). own_within = metres from its front within which its own lane gives the floor, lane_within = the same for any other lane before its door; else the ground there, or the piazza. behind = a lane this many metres or more behind the front does not count. door_under = an approved house keeps the floor it was given; only while nobody lives there yet is it raised, when what lies before its door stands more than this many metres over it.",
-  "own_within": 6.0, "lane_within": 4.5, "behind": 0.6, "door_under": 0.12
+  "about": "N9 (27 Dec 2026): how high a house's ground floor lies (scripts/house_floor.gd). own_within = metres from its front within which its own lane gives the floor, lane_within = the same for any other lane before its door; else the ground there, or the piazza. behind = a lane this many metres or more behind the front does not count. door_under = an approved house keeps the floor it was given; only while nobody lives there yet is it raised, when what lies before its door stands more than this many metres over it. still = when the piazza is raised or lowered, the houses at it go along; a lane before a door that went less than this many metres did not move.",
+  "own_within": 6.0, "lane_within": 4.5, "behind": 0.6, "door_under": 0.12, "still": 0.01
  },
  "blocks": {
   "about": "How deep the land is behind a house front, measured to the next lane, decides what happens. Up to through_max: one house runs right through and fronts both lanes. Up to pair_max: two rows back to back. Deeper: houses round the edge and a shared courtyard at least yard_min across.",
