@@ -30,10 +30,9 @@
   "on": false
  },
  "fish": {
-  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_boats). All seafood (`foods`; O9, Adam, 28 Dec 2026: at one moment) spoils at spoil_hour, spoil_days after it was landed; it carries only the day it was landed, and each place is looked at once a day. Shoppers set out at dawn for yesterday's fish. others_from_hour: families the daily sum already feeds with another food leave the stall's fish to those with nothing else until this hour (Claude's pick; it was 18:00 in live_fish.json, which is dusk now).",
+  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_boats). Fish spoils at spoil_hour, spoil_days after it was landed; it carries only the day it was landed, and each place is looked at once a day. Shoppers set out at dawn for yesterday's fish. others_from_hour: families the daily sum already feeds with another food leave the stall's fish to those with nothing else until this hour (Claude's pick; it was 18:00 in live_fish.json, which is dusk now).",
   "spoil_hour": 22.0,
   "spoil_days": 1,
-  "foods": ["fish", "anchovies", "tuna", "shellfish"],
   "anchovy_boats": {
    "about": "RC1: the anchovy boats' share of the day (trades.json night_boats) with Real carrying on: they leave halfway through the night (0.75 + 0.125) and are home a little after dawn; the lamp is lit while they are out.",
    "from": 0.875,
@@ -89,7 +88,6 @@
    "boat_mule": "The fishing family's mule",
    "store_mule": "A mule of the store house",
    "porter": "A porter",
-   "seller": "From the stall's family",
    "cart": "A town cart",
    "shopper": "Out shopping",
    "town_mule": "A mule of the town"

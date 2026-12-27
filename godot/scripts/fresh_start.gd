@@ -375,15 +375,6 @@ func _do(s: Dictionary) -> String:
 			if why == "":
 				field.refresh(false)
 			return why
-		"press":                                            # O2: a plain home becomes an olive press, as with the place tool
-			var homes := _plain(tid, _v(s.near, str(s.get("island", ""))))
-			if homes.size() <= int(s.get("keep_plain", cfg.keep_plain)) + _staff_wanted(tid):
-				return "waiting for a plain home to make an olive press (%s has %d plain homes)" % [str(b.name), homes.size()]
-			var why_p: String = field.presses().make(homes[0])
-			if why_p == "":
-				field.refresh(false)
-				_say("the house at %s becomes an olive press (%s); purse now %d" % [homes[0].m, Coin.price("olive_press"), int(b.purse)])
-			return why_p
 		"explore":                                          # X3: send a boat to chart an island
 			if Chart.known(str(s.island)):
 				return ""
@@ -621,7 +612,7 @@ func _do(s: Dictionary) -> String:
 	return "the plan has a step the script does not know: %s" % str(s.do)
 
 
-var _salt_idle := {}                        # a town -> for how many days its salting house has had nothing to salt
+var _salt_idle := {}                        # a town -> for how many days its salting house has had too little fish
 
 
 ## What a player does without thinking: when several families go short of something a trade
@@ -634,6 +625,16 @@ func _reflex() -> void:
 			if str(wy.reason) == "no_hull":
 				_want_boat(int(tid), "gozzo")
 				break
+		if str(Towns.book(int(tid)).get("works_last", {}).get("salting_house", {}).get("why", "")).begins_with("too little fish"):   # N34: the salting house wants a share from more fishing families than there are (before, boats away exploring for days had made the script build more of them)
+			var home := _plain(int(tid), Towns.book(int(tid)).at)
+			if field.boat_free_why(int(tid), "gozzo") != "":
+				_want_boat(int(tid), "gozzo")
+			elif not home.is_empty():
+				field.picked = home[-1].m
+				if field.choose_function("fishing") == "":
+					_say("the salting house of %s wants more fish: the house at %s becomes a fishing family" % [str(Towns.book(int(tid)).name), home[-1].m])
+				field.close_picker()
+				field.refresh(false)
 		var tally: Dictionary = field.carry_tally(int(tid))
 		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
@@ -681,7 +682,7 @@ func _reflex() -> void:
 				field.refresh(false)
 	for tid in Towns.ids():                                    # KA3: the salting house stands idle for want of fish day after day: one more fishing family (a boat fewer about day 62 and it never salted a fish)
 		var sh: Dictionary = Towns.book(tid).get("works_last", {}).get("salting_house", {})
-		_salt_idle[tid] = int(_salt_idle.get(tid, 0)) + 1 if sh.has("note") and int(sh.note.fish) == 0 and (sh.note.why as Dictionary).is_empty() else 0   # O7: no fish was left over
+		_salt_idle[tid] = int(_salt_idle.get(tid, 0)) + 1 if int(sh.get("idle", 0)) > 0 and str(sh.get("why", "")).begins_with("too little fish") else 0
 		if int(_salt_idle[tid]) < int(R.salt_days):
 			continue
 		if field.boat_free_why(tid, "gozzo") != "":
@@ -890,8 +891,6 @@ func run(f: PlotField, days_most := -1) -> bool:
 			_mark("bread")
 		if int(field.trade.get("goods", {}).get("salted_fish", {}).get("sold", 0)) > 0:   # S4
 			_mark("salted_fish")
-		if marks.has("salted_fish") and not marks.has("salted_fish_shipped"):   # O7: what the ship took last, while its salted fish is waited for
-			print("Fresh start: day %d: salted fish %d in stock, %d salt; the ship's last call: %s" % [day, int(Towns.book(int(towns[0])).stock.get("salted_fish", 0)), int(Towns.book(int(towns[0])).stock.get("salt", 0)), str(TradePost.of(Towns.book(int(towns[0]))).last.get("sold", {}))])
 		if int(Records.latest_by([int(towns[0])], "salted_fish").get("ship_out", 0)) > 0:
 			_mark("salted_fish_shipped")
 		if boats_ordered > 0 and Boatyard.owned(Towns.book(int(towns[0])), "gozzo") > int(Boatyard.cfg.start.gozzo):   # S3

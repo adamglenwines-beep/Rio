@@ -422,13 +422,6 @@ def b_pottery():
     IM.pottery()
 
 
-def b_furniture():                                      # O16 (28 Dec 2026): what the furniture maker makes
-    for o in (imp("props/furniture/furniture.glb", keep="Table", loc=(0.21, 0.36, 0), rotz=-8)
-              + imp("props/furniture/furniture.glb", keep="Chair", loc=(-0.13, -0.12, 0), rotz=38)):
-        for v in o.data.vertices:                       # (its legs a little thicker than they are, or they are lost at 28 pixels)
-            v.co += v.normal * 0.008
-
-
 def b_olives():
     IM.olive_twig()
 
@@ -495,11 +488,6 @@ def b_clothing_stall():
 
 def b_osteria():
     imp("props/buildings/osteria.glb")
-
-
-def b_olive_press():                                    # O2 (28 Dec 2026): the press is a house: its picture is what stands beside it
-    imp("props/press/press_mill.glb", rotz=20)
-    imp("props/goods/oil_jar.glb", keep="Closed", loc=(-1.02, -0.95, 0), scale=0.9)
 
 
 def b_church_big():                                     # K6: the big church had the rustic church's picture
@@ -620,7 +608,6 @@ ICONS = {
     "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
              "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
     "pottery": ("A", b_pottery, 18, 24, "A jug with a handle, half glazed in cream, and a small bowl", "new model: icon_models.pottery()", {}),
-    "furniture": ("A", b_furniture, 12, 24, "A rush-seated ladder-back chair and a small table with a drawer", "godot/kit/props/furniture/furniture.glb", {}),
     "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",
                {"roll": -24}),
     # G9 additions
@@ -636,7 +623,6 @@ ICONS = {
                    "godot/kit/props/buildings/trade_post.glb", {}),
     "outpost_camp": ("B", b_outpost_camp, -28, 24, "An outpost camp: a plank-roofed lean-to on poles on a dry-stone platform, with a cooking fire",
                      "godot/kit/props/buildings/outpost_camp.glb", {}),
-    "olive_press": ("B", b_olive_press, -10, 24, "The olive press: a stone mill with two wheels on edge, and an oil jar", "godot/kit/props/press/press_mill.glb + goods/oil_jar.glb", {}),
     "osteria": ("B", b_osteria, -32, 18, "The osteria seen from the left: ochre house with an open arched door, a sign, and a vine pergola with a table",
                 "godot/kit/props/buildings/osteria.glb", {}),
     "church": ("B", b_church, -40, 18, "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",

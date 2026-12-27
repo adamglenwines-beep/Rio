@@ -496,10 +496,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
   wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
   on the paving in front.
-- **The olive press is a house (O2, 28 Dec 2026; Adam: "actually just make it a new house type for now").** No building of its own:
-  its button stays among the placed buildings and starts choosing a house (40 coin, half back). One press house serves three grower
-  families and its own family works it. A board, a stone mill, a screw press, jars and mats show it from the lane, clear of doors
-  and lane. Numbers: `godot/data/press_yard.json`.
 - **Roof colour (v1.271).** Clay roofs are a little paler and softer than the first tiled roofs (same hue).
 - **Shop fronts (v1.266, plan OS).** Each osteria looks a little different. The game chooses its front from the
   house's wall that faces the paving, the space in front and the house's level, with a little chance: always an
@@ -748,11 +744,8 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - **Variety, not volume:** level 2 needs 2 different kinds over its last 2 sunrises, level 3 and up 3 over their last 3.
 - People, mules and carts walk **at a believable speed per real second**, the same by day and by night (person 4, mule
   4.3, cart 5 effort a second); a trip can run into the next sunrise. Nobody starts a trip after dusk.
-- **The salting house saves leftovers (O7, 28 Dec 2026):** families shop first; from 15:00 the fish nobody wants is really carried to the
-  nearest salting house, and what is there by 22:00 becomes salted fish (one salt for two fish). Close to the markets is best.
 - Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
-  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, oil, wine, pottery, clothing and salted fish
-  never spoil, and their makers rest while the town holds about three days of use (O8, O9, 28 Dec 2026).
+  carried live as crates; unsold fresh food spoils at the end of the sunrise after it was made (lemons keep 2).
 - Stone, wood, cloth and pottery stay on the daily sum. Rent and upkeep amounts, the arrival clock and the 210 s day
   are unchanged. Spreading the end-of-sunrise work: measured, see PROGRESS.md (T8).
 

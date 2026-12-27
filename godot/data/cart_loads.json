@@ -26,7 +26,6 @@
   "tiles": {"parts": [{"prop": "roof_tile_stack", "variant": "Fill1", "scale": 1.0, "across": [0, 0.21]}], "turn": 0, "grid": [2, 0.50, 0.78, 0.26], "n": [1, 3, 7], "lean": 2},
   "clay": {"parts": [{"prop": "clay_heap", "scale": [0.86, 1.3, 0.74]}], "heap": [[0.74, 1.3, 0.66], [0.90, 1.8, 1.08], [0.92, 2.6, 1.46]]},
   "lime": {"parts": [{"prop": "clay_heap", "scale": 1.0, "colours": {"Clay": [0.80, 0.79, 0.74]}}], "heap": [[0.74, 1.3, 0.66], [0.90, 1.8, 1.08], [0.92, 2.6, 1.46]]},
-  "furniture": {"parts": [{"prop": "furniture", "variant": "Table", "scale": 0.92}, {"prop": "furniture", "variant": "ChairOver", "scale": 0.92, "up": 0.552, "across": [0.0, 0.05]}], "turn": 90, "grid": [2, 0.51, 0.72, 1.0], "n": [1, 2, 4], "lean": 4},
   "luxuries": {"parts": [{"prop": "crate", "variant": "Closed", "scale": 0.86, "colours": {"CratePine": [0.66, 0.42, 0.33]}}], "turn": 0, "grid": [2, 0.53, 0.40, 0.35], "n": [2, 5, 10], "lean": 3},
   "coin": {"parts": [{"prop": "crate", "variant": "Closed", "scale": 0.7, "colours": {"CratePine": [0.45, 0.36, 0.30]}}], "turn": 0, "grid": [2, 0.5, 0.36, 0.29], "n": [1, 2, 4], "lean": 3}
  }
