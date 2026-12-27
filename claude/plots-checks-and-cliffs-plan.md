@@ -73,7 +73,8 @@ words in chunk D1.
     the judges as before. Never hold a finished version back for his answer.
   - A chunk that is past its first round already: show him where it stands now. Rules, speed and tools do not need this.
 - **The model follows the kind of work** (same message). Helpers that run tests and checks, take pictures, measure and time, lay out sheets, or write README texts and notes run on
-  Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. If a Sonnet helper's result looks
+  Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. **Small jobs of words and numbers go to Sonnet too** (Adam, 27 Dec, ticked: "Small jobs on Sonnet"): a text, a price, a limit, a box in a menu, an entry taken out, where a test or one
+  look shows that it is right. Opus reads the change once before it is published. Not for looks, movement or rules that reach into other rules. Jobs in hand stay as they are. If a Sonnet helper's result looks
   wrong, have it done again on Opus. Leave helpers that are running now as they are.
 - **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
   C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
@@ -1286,14 +1287,38 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   3. **Vivaldi, "Winter", Largo**, 2:12. John Harrison with the Wichita State University Chamber Players. Creative Commons Attribution-ShareAlike 3.0: name them, and leave the recording as it is, under the same licence. Track 11 of https://archive.org/details/The_Four_Seasons_Vivaldi-10361
   If a page says something else about its licence than is written here, leave that piece out and tell him. He has not heard them yet: each must be easy to take out.
 
+**Batch 5, slopes and gaps** ("go": his ticks in the chat, 27 Dec, afternoon). The pictures are the target: `docs/mockups/gaps-and-slopes/`, drawn over his own town at v1.457; `drawn-with.gd.txt` there is the script that drew them, rough but working (cutting the ground, walls, steps, crops). Not in hand yet: these are for after the break
+(see "The next break" in "The order"). One version of each, then his feedback.
+- [ ] **N26 · Placed buildings sit at the midpoint of their slope.** ("Yes, add it", to: "at the midpoint, cut into the hill behind and with a stone terrace in front, as in the mock-up".) `item-26-buildings-on-slopes.jpg`. After N25 and KA3.
+  - The floor is halfway between the lowest and the highest ground under the building's outline. Now the chapel (`own_base`) takes the ground under its middle and its apron hangs in the air, and the small mule stable (`base_low`) takes the highest corner.
+  - Where the hill stands higher it is cut away, with a low stone wall holding it back. Where it is lower, the building stands on a walled stone terrace of the town's own stone. In the mock-up: 0.5 to 0.75 m of paving at the sides and back, 2.9 m in front of the chapel, 1.15 m in front of the stable.
+  - Steps from the door's side down to the ground. When the fall in front is too much for them (the stable: about 2 m, straight over the lane), a level way in from the side, where the hill is as high as the floor. People, mules and carriers really go that way.
+  - The terrace is ground like any other: the rules' height, walking, plants, cart roads (N20) and the ghost before he clicks all know it, and it needs its room free of lanes, houses and other buildings. On nearly level ground nothing changes. Placed buildings only: no houses, wells, piazzas or harbour pieces. The
+    churches and the lime kiln have their own way of sitting on a slope: leave them, unless they look wrong beside the others. No extra price for now (Claude's pick, told to him).
+- [ ] **N14, N15 · One tool that fills the gaps between houses.** `item-14-small-pocket.jpg`, `item-15-larger-gap-from-the-lane.jpg`, `item-15-larger-gap-from-above.jpg`. After N26, which cuts and walls the ground in the same way. It also answers "The gaps left inside a ring of houses", further down.
+  - He points at free ground that is shut in by houses, walls, lanes or a piazza; the gap is outlined; he clicks and chooses what fills it, each choice with its picture and price. The tool makes the small terraces, walls and steps by itself, and it can be deleted again.
+  - **Small pocket** (up to about 15 m2): pots and a stone bench; fishing gear; a lemon tree and a bench. All three.
+  - **Larger gap:** a cobbled court; a lemon garden; a vegetable plot. All three. **The vegetable plot is only for its looks for now** ("just visuals for now"): no new food, nobody works there, nothing is sold. The lemon garden and the court are for looks too (Claude's pick, told to him).
+  - **"Informed by surrounding environment or buildings"** (his own words, added to the small pocket's choices). Taken as: what the tool offers first, and the pieces it puts there, follow what stands round the gap, and he can still choose another. By the harbour or fishing houses, nets and pots; by an osteria or a piazza, bench and flower
+    pots; by lemon growers or gardens, the lemon tree. Colours, stone and pots follow the houses beside it. The same for the larger gap where it makes sense.
+  - Doors, stairs, ways, the kiln's mouth and stalls stay free, and people can walk in from the lane. If he draws plots over a filled gap, it gives way, and the game says so. In the mock-up a pot stands a little inside the house wall and the handcart is in the way by the kiln: do better. Use the game's own plants where there are any.
+
 **Waiting for Adam. Not jobs yet: build nothing of these.**
-- **N26, placed buildings on a slope, and N14, N15, a tool to fill the gaps between houses:** the mock-ups are made and with him (27 Dec, `docs/mockups/gaps-and-slopes/`, drawn over his own town; `drawn-with.gd.txt` there is the script). His pick will be written here.
 - **N2, the foam at the beach and the rocks:** his video is still to come. **N3**, how long foods keep. **N39, N40**, the screen for new towns and fleets (first a mock-up). **N21, N31**, hunger, cold and people without a home. **N22** rain. **N24** lamps, strings of lights and bunting. **N27**, the money, with upkeep for quays and
   breakwalls. To talk over, one at a time.
 
 ## The order
 A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1, C2, C3 (now, beside the chunks in hand and before any not yet started), D1, D2, D3, D4 (as soon as the chunk in hand is done), D5 (between any two chunks), D6 (as soon as the chunk in hand is done), D7 (straight after D6), D8 (between any two chunks), E1 to E4, F1 to F4, G1 to G6, G7 (as soon as the chunk in hand is done), H1, H2, S1 (X1 and X2 between any two of its groups), P1, X4 (straight after P1), P2, W1, R1, R2 (at once: Adam asked for it while playing), T1, T2, T3, T4, Z1 (a handoff so far, then go on), V1, V2, V3, X3, U1, U2, U3, V4, V5, V10 to V14 (V11 at once, beside the ones in hand: Adam, 26 Dec; V12b straight after V12; V6 to V9 are parked), Y1 to Y10 (Y11 and Y12 at once), the handoff brought up to date.
 
+- **The next break: a fresh Code chat** (Adam, 27 Dec, afternoon, ticked: "Fresh Code chat at next break"). It saves usage: most of the main chat's cost is reading its own long conversation again. **The break comes when KA3 with KA8 is out.** Until then go on as now. From then on finish what is in hand, start nothing new, and then:
+  1. Everything is pushed; nothing is left only on this machine. JL1 is done, or its time is over.
+  2. `tools/run/job_audit.py` over the last jobs and the job log filled in: those records are only on this machine.
+  3. A handoff in `claude/`, short: what is out, what is open, what was tried and did not work, where things lie, and what Adam has said in this chat that is not in this file yet.
+  4. **Cancel every booked "Carry on" message**, so that the old chat does not start beside the new one.
+  5. Tell Adam in this chat that it is time, with the one or two lines to paste into the new chat, and stop.
+  The new chat goes on with batch 5, the rest of Part N, KA9 and K6.
+- **Move the finished work out of this file** (Adam, 27 Dec, ticked: "Move finished jobs out of plan"). This run does it itself, between two jobs, at a moment when no helper is changing this file: Parts A to Y, where every box is ticked or marked, go word for word into `claude/plots-checks-and-cliffs-done.md`, with one line here that says so.
+  "Read first", what Adam decided, the rules, the open boxes, "The order", what is to be talked over and "Not in this run" stay; lines of "The order" and "Honest limits" about finished jobs go along. Nothing is thrown away. From then on a finished job moves over in the push that ticks it. No version.
 - **Part N (27 Dec) comes after the jobs in hand** (K7, KA3 with KA8, KA9); its batches 1 and 2 may start beside them wherever the rule "Do not leave a job waiting" allows. N20 goes with K7, N17 after K7, N5 after KA3, N35 after N34. K6 (Godot 4.8) at a moment when nothing is half done.
 - B3 needs A7. B4 needs B1 and B2. B5 needs B1. F3 needs A5 and C1. H1 comes after E3, H2 after H1, and neither while F3 is moving the boat code. S1 comes after H2, and never while F3 is moving code. T1 to T4 come last before Z1 (Adam, 24 Dec), in that order; T1 needs F3's boat pieces, T3 needs H2, T4 needs only H1, and none of them needs S1. P1 comes after S1 or between two of its groups, and before T3; P2 comes after P1 and X4; T1 and T2 may go on beside them. The rest stand alone: **if one is stuck, go on.**
 - **Do not stop for the clock** (Adam, 25 Dec, 12:25 am). Keep half-done work on a side branch, push it often, and put nothing half done on
@@ -1320,7 +1345,7 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
 ## To talk over with Adam later: not jobs (added 26 Dec, 2:02 am)
 "I don't want you to act on those yet. These are things we'll just discuss later on." **Do not build, plan, mock up or look into these.** They are not open boxes.
 - **An archway to walk through between houses.** "I'd like to create a archway to walk between houses."
-- **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block).
+- **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block). **Talked over since: N14, N15 now** (27 Dec). The answer on small loops still stands.
 - **Upkeep for harbours and quays, or a limit on how much harbour can be built** (added 26 Dec, 2:22 am). "It's about Harbor and [quay] maintenance costs, or what the maximum amount of
   Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
   may be 90 m long at most, but there is no limit on how many.
