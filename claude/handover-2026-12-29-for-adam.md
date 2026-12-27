@@ -28,7 +28,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.486, buildings on a slope (N26).** Place a chapel, store house, cistern, lighthouse, stable or cart shed on a hillside: it is cut into the hill behind and stands on a stone terrace in front, and you see that before you click. [Before and now](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg).
 
 ## 2. What I decided for you
-- **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
+- **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
 
 - **N12, © list:** the game had no credits screen, so a small © in the Menu shows them. To drop it: say so.
 - **N12, how it plays:** 3 to 6 minutes of quiet between pieces, slider at 70%. Change: `godot/data/music.json`.
