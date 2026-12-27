@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.458 · Plant the terraces you build
+**Plant the terraces you build (chunk K7, second part: "planting whatever crops or trees or whatever you want").**
+
+- The Terraces tool has four buttons: Bare, Vines, Lemons, Olives. Pick one, then draw the wall. The choice stays until you change it. Planting is free. Click a wall later to plant something else.
+- A lemon grower, winemaker or olive grower whose house is within 70 m works on your terrace and sells as usual. A terrace needs 40 m² of free flat ground, and at least two trees where there is room for two, before a family can work there.
+- If you clear, replant, build over or pull down a terrace somebody works on, he keeps his trade but stands idle, and his card says why.
+- Pickers walk round the ends of your walls. Trees give way to houses and lanes.
+- **Not there yet:** the map without its old terraces and fields. While they stand, a grower goes to whichever is nearer, so a new terrace can say "Work here now: 0".
+- Not perfect: on a narrow terrace there is one row of rather small trees, and on a wall of 6 m often only one tree. Round a long wall the way is long. Every planted terrace gives the same; fertility is for later, as you said.
+
+Numbers and words: `crops` in `data/terraces.json`. Tests: `tests/terrace_crops_test.gd`, `tests/qa/terrace_crops.gd`, story 13. Picture: `docs/progress/adam-answers-2026-12-26/k7-crops.jpg`.
+
 ## v1.457 · No stone through doors
 **No stone through doors (chunk KA7: "stone going through doors").**
 
