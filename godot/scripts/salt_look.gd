@@ -135,9 +135,12 @@ static func _build(s: Dictionary) -> Array:
 			walls.quad("m", _v(q[i], ya - 0.09), _v(q[j], yb - 0.09), _v(q[j], foot), _v(q[i], foot), Vector3(n.x, 0, n.y), c * Color(0.92, 0.92, 0.92, 1.0))
 		# its floor with what lies on it. COLOR: r = its own number, g = 1 where the salt is raked, b = how near the sea; UV: metres to the wall are worked out from it
 		var own := Color(rng.randf(), kind, clampf(1.0 - float(one.at[0] - by_row[-1].at[0]) / 4.0, 0.0, 1.0))
+		var deep := INF                                         # (one number for its middle, or its triangles would show)
+		for i in inner.size():
+			deep = minf(deep, Geometry2D.get_closest_point_to_segment(mid, inner[i - 1], inner[i]).distance_to(mid))
 		for i in inner.size():
 			var j := (i + 1) % inner.size()
-			pools.tri("m", _v(mid, y), _v(inner[i], y), _v(inner[j], y), Vector3.UP, own, Vector2(mid.distance_to((inner[i] + inner[j]) * 0.5), 0))
+			pools.tri("m", _v(mid, y), _v(inner[i], y), _v(inner[j], y), Vector3.UP, own, Vector2(deep, 0))
 		if kind > 0.5:                                          # parted by low ridges into small ones
 			var ways := [[1.5, 7.5], [4.5, 10.5]] if rng.randf() < 0.5 else [[1.0, 8.0], [2.0, 7.0], [4.5, 10.5]]
 			for w in ways:
@@ -149,7 +152,7 @@ static func _build(s: Dictionary) -> Array:
 	var my := Vector2.ZERO
 	for p in ring:
 		my += (p - o) / ring.size()
-	var put := [[(ring[0] - o).lerp(my, 0.24), float(s.yard.y)], [(ring[3] - o).lerp(my, 0.24), float(s.yard.y)]]
+	var put := [[(ring[0] - o).lerp(my, 0.40), float(s.yard.y)], [(ring[3] - o).lerp(my, 0.36), float(s.yard.y)]]
 	while put.size() < int(C.heaps) and not spots.is_empty():
 		var k := rng.randi() % spots.size()
 		put.append(spots[k])

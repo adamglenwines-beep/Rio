@@ -211,7 +211,7 @@ func _do_rules() -> void:
 	var had := int(Towns.book(0).stock.get("salt", 0))
 	await _days(2.0)
 	check(int(Towns.book(0).stock.get("salt", 0)) > had, "it comes to the town's stock: %d, then %d after two days" % [had, int(Towns.book(0).stock.get("salt", 0))])
-	print("Salt: card: %s" % f.salts().card(SaltPans.list[0]).replace("\n", " | "))
+	print("Salt: card: %s" % " | ".join(f.salts().card(SaltPans.list[0]).map(func(l) -> String: return str(l.words))))
 	check(f.salts().workers(SaltPans.list[0]) + f.salts().workers(SaltPans.list[1]) == mini(4, _fams(H)), "the cards count the same families")
 	var g: Array = f.gatherers(0)
 	check(not g.is_empty() and g.all(func(e) -> bool: return not SaltPans.any_covers(e.spot)), "they walk there and stand beside the pools: %d" % g.size())
@@ -225,6 +225,38 @@ func _do_rules() -> void:
 	check(f.remove_service(mid) and SaltPans.list.size() == 1, "deleted by a click in their middle: %s" % f.note)
 	f.finish_steps()
 	print("Salt: rules: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
+
+
+## A game with salt pans saved to a slot of its own and opened again: they are there, drawn, and have their workers.
+static var was := ""                      # (opening a game makes the whole scene anew, this script's run too: this stays)
+func _do_saved() -> void:
+	if was != "":
+		await _opened()
+		return
+	await _salt_town(6)
+	await _pans(2)
+	var h: Dictionary = _salt_houses(1)[0]
+	f.set_tool("select")
+	f.picked = h.m
+	f.choose_function("salt_worker")
+	f.finish_steps()
+	was = JSON.stringify(SaltPans.list.map(func(s) -> Array: return [s.at, s.pools.size(), s.area, s.yard.y]))
+	f.save_game("saltpans")
+	print("Salt: %s" % f.note)
+	SaltPans.list = []
+	SaltLook._made = {}
+	f.load_game("saltpans")
+	await _frames(4000)
+	check(false, "it opened")
+
+
+func _opened() -> void:
+	f.finish_steps()
+	await _frames(10)
+	check(JSON.stringify(SaltPans.list.map(func(s) -> Array: return [s.at, s.pools.size(), s.area, s.yard.y])) == was, "saved and opened again: the same two")
+	check(SaltLook._made.size() == 2, "and they are drawn: %d" % SaltLook._made.size())
+	check(f.plots.houses.any(func(q) -> bool: return str(q.get("use", "")) == "salt_worker"), "the salt worker's house is one still")
+	check(SaltPans.for_town(0, 6).get("pan_yield", 0) == 10, "and has its work")
 
 
 func _fams(H: Array) -> int:
@@ -283,3 +315,31 @@ func _count() -> String:
 				n += mesh.surface_get_array_len(i) / 3
 		out.append(n)
 	return str(out)
+
+
+## What they cost to draw: the same view with them and without, taking turns.
+func _do_cost() -> void:
+	await _salt_town(6)
+	await _pans(3)
+	f.set_tool("select")
+	_bare(true)
+	var V := _views_of()
+	await _cam(V.usual[0], V.usual[1], V.usual[2], V.usual[3])
+	_quick(true)
+	await _frames(300)
+	_quick(false)
+	var own: Array = f.find_children("Pools", "MeshInstance3D", true, false).map(func(n) -> Node3D: return n.get_parent())
+	await _frames(6)
+	var with := []
+	var bare := []
+	for r in 12:
+		for on in [true, false]:
+			for n in own:
+				n.visible = on
+			await _frames(2)
+			var t := Time.get_ticks_usec()
+			await _frames(3)
+			(with if on else bare).append((Time.get_ticks_usec() - t) / 3000.0)
+	with.sort()
+	bare.sort()
+	print("Salt cost: %d works in view: a picture takes %.1f ms with them, %.1f without (middle of 12 turns each)" % [own.size(), with[6], bare[6]])
