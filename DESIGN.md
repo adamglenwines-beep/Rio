@@ -248,6 +248,9 @@ A **Manor Lords-style hybrid**:
 - **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
+- **Where lanes, piazzas, quays and steps meet** (KA3, 27 Dec 2026, being built). One record (`scripts/meets.gd`) knows every such place, so both sides see the same opening. A lane comes level by itself to a piazza, quay or
+  lane it joins, up to 0.6 m; more than that is one flight of steps before the edge. A lane whose side only brushes past a piazza keeps its own height. **A house keeps the floor it was given when its plot was approved**, whatever the
+  lane before it does later.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
   further out; a road behind it is met, never covered. On a quay it starts at the quay's edge. Older ramps move out once when a town is loaded, their boat with them (`harbour.json` slipway.out).
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.

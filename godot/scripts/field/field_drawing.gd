@@ -78,6 +78,7 @@ var _zd_prev_key := ""
 var _zd_prev_pieces := []
 var _zd_spot_at := -1                                          # which of the eight places round the shape
 const TownMarks := preload("res://scripts/town_marks.gd")
+const Meets := preload("res://scripts/meets.gd")               # KA3
 var marks := TownMarks.new(self)         # V3: what each island's part of the picture is drawn from
 var _f2_doing := ""                      # V3: the step being drawn just now
 var _uphill_of := {}                     # V3: island -> what _uphill() found there: {"yards", "cells", "walls"}
@@ -1364,11 +1365,75 @@ func cut_check() -> Array:
 	return [seen, bad, where]
 
 
+## KA3: nor where it stands over a lane, which lies lower than the hill beside it where it comes down to a piazza, a quay or another lane.
+var _lane_cells := {}                      # a lane as it lies -> the squares of ground it takes
+func _cut_lanes() -> void:
+	if not hill:
+		return
+	Meets.ready()
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
+	var kept := {}
+	for li in mini(plots.lines.size(), lane_ys.size()):
+		var L: Dictionary = plots.lines[li]
+		var pts: PackedVector2Array = L.pts
+		var ys: PackedFloat32Array = lane_ys[li]
+		var tilt: PackedFloat32Array = lane_tilt.get(li, PackedFloat32Array())
+		var key := hash([pts, ys, tilt, L.nrm, mr, walls_near, Levelling.pads])
+		if _lane_cells.has(key):
+			kept[key] = _lane_cells[key]
+		else:
+			var took := {}
+			var cart := bool(L.get("cart", false))
+			var d0 := pts[1] - pts[0] if pts.size() > 1 else Vector2.ZERO
+			var d1 := pts[-1] - pts[-2] if pts.size() > 1 else Vector2.ZERO
+			for i in pts.size() - 1:
+				var ab := pts[i + 1] - pts[i]
+				var steps_ := not cart and absf(ys[i + 1] - ys[i]) > STEP_GRADE * maxf(ab.length(), 0.01)
+				var in_ := plots.half_w - (0.05 if steps_ else float(Meets.cfg.cut_in))
+				if not steps_ and _pad_floor(L, ys, i):                # (nor where a piazza's own floor lies in its place: past that there is nothing but the hill)
+					continue
+				var sh := map_spot(pts[i]) - pts[i]
+				if is_inf(sh.x) or ab.length_squared() < 0.0001:
+					continue
+				var near0: bool = pts[i].distance_to(pts[0]) < plots.half_w and not L.closed
+				var near1: bool = pts[i + 1].distance_to(pts[-1]) < plots.half_w and not L.closed
+				var box := Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(plots.half_w)
+				box.position += sh - mr.position
+				for iz in range(maxi(0, int(box.position.y / CUT_CELL)), mini(cells_z, int(box.end.y / CUT_CELL) + 1)):
+					for ix in range(maxi(0, int(box.position.x / CUT_CELL)), mini(cells_x, int(box.end.x / CUT_CELL) + 1)):
+						var c := iz * cells_x + ix
+						if took.has(c):
+							continue
+						var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
+						var u := clampf((w - pts[i]).dot(ab) / ab.length_squared(), 0.0, 1.0)
+						if w.distance_to(pts[i] + ab * u) > in_ or (near0 and (w - pts[0]).dot(d0) < 0.0) or (near1 and (w - pts[-1]).dot(d1) > 0.0):
+							continue                                 # (nor past the lane's ends: there is no floor there)
+						var y := lerpf(ys[i], ys[i + 1], u)
+						if not tilt.is_empty():
+							y += (w - pts[i]).dot(L.nrm[i]) * lerpf(tilt[i], tilt[i + 1], u)
+						if height_raw(w.x, w.y) > y - 0.03:
+							took[c] = true
+			kept[key] = PackedInt32Array(took.keys())
+		for c in kept[key]:
+			cut[c] = 255
+	_lane_cells = kept
+
+
+## S2: a lane across a levelled piazza at its height is not drawn from its point i to the next: the piazza's own floor is walked on there.
+func _pad_floor(L: Dictionary, ys: PackedFloat32Array, i: int) -> bool:
+	var mc := ((L.pts[i] as Vector2) + (L.pts[i + 1] as Vector2)) * 0.5
+	var out: Vector2 = (L.nrm[i] as Vector2) * plots.half_w
+	return absf(ys[i] - _pad_at(mc)) < 0.15 and (_on_pad(mc + out) or _on_pad(mc - out))
+
+
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
 var _cut_still := 0                        # `cut` as it is without what is laid of the quays still being built (W1): the plants and the trodden ground go by that
 func _cut_pads() -> void:
 	_cut_still = 0
 	_cut_fronts = fronts_sig()                                # (KA7)
+	_cut_lanes()
 	if Levelling.pads.is_empty():
 		return
 	var mr := maps_rect()
@@ -3241,7 +3306,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary) -> Mes
 			elif not lane_mats.has(look):
 				lane_mats[look] = _paving_mat(look, false)
 			var mc := (a + b) * 0.5
-			if stone and not stepped and absf(ya - _pad_at(mc)) < 0.15 and (_on_pad(mc + na * hw) or _on_pad(mc - na * hw)):
+			if stone and not stepped and _pad_floor(ln, ys, i):
 				pass                                               # S2: across a levelled piazza its own floor is walked on; the lane is not drawn over it
 			elif stepped and stone:                               # S3: rows of separate blocks (LaneStone.lane)
 				var sub := maxi(1, ceili(absf(ys[i + 1] - ys[i]) / float(LaneStone.cfg.stairs.rise)))

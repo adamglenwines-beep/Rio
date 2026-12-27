@@ -8,7 +8,6 @@ extends "res://scripts/field/field_drawing.gd"
 ## the middle button or Q/E (v1.21). Double-click, right-click or Enter finishes the path; Backspace takes back the last
 ## point; Esc gives up the path being drawn.
 
-const Meets := preload("res://scripts/meets.gd")               # KA3
 const LaneHeights := preload("res://scripts/lane_heights.gd")
 
 var at_start := {}                          # A3 (v1.342): variable -> what it is in a game just opened (NewGame.FIELD)
