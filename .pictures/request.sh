@@ -1,6 +1,5 @@
-AT='/home/user/wt/slope'
-DATA=''
-LIMIT=1800
+AT='/home/user/wt/pans'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/slope/rc/out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/slope/rc/out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/pansj-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/pansj-fresh.log')

@@ -378,7 +378,28 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 	return way.slice(0, int(ends[int(r.goal)][3]) + 1) + on + way.slice(to + 1)
 
 
-var _led := {}                                                 # what _round_walls found
+## O14: nobody walks through the pools of the salt pans: the part of a way that would is led round them, from the last point before to the first one after.
+func round_pans(way: PackedVector2Array) -> PackedVector2Array:
+	if SaltPans.list.is_empty() or way.size() < 2:
+		return way
+	var from := -1
+	var to := -1
+	for i in way.size() - 1:
+		if SaltPans.list.any(func(s) -> bool: return SaltPans.crosses(s, way[i], way[i + 1])):
+			from = i if from < 0 else from
+			to = i + 1
+	if from < 0:
+		return way
+	var key := hash([way, SaltPans.list.map(func(s) -> Vector2: return s.at), solid_key])
+	if not _led.has(key):
+		if _led.size() > 200:
+			_led = {}
+		_led[key] = _by_ground(way[from], way[to], _ground(way[to]), way[from].distance_to(way[to]) * 2.0 + 60.0, int(cfg.round.most) * 4)
+	var r: Dictionary = _led[key]
+	return way if r.is_empty() else way.slice(0, from) + (r.pts as PackedVector2Array) + way.slice(to + 1)
+
+
+var _led := {}                                                 # what _round_walls and round_pans found
 
 
 ## A box made as large as it must be to hold every wall it touches, from end to end, and those that touch then.
@@ -954,15 +975,24 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 
 
 ## Where the ways from piers' feet cross the edge of a lane: no low wall there. One strip for each stretch, as PlotField._note_beside takes them.
-func gaps() -> Array:
+## but = the ways (their numbers in ways_up) that come up by steps before the lane's wall (O1).
+func gaps(but := []) -> Array:
 	var out := []
 	var half := float(cfg.foot.gap)
-	for P: PackedVector2Array in _gaps:
+	for w in _gaps.size():
+		if but.has(w):
+			continue
+		var P: PackedVector2Array = _gaps[w]
 		for i in range(maxi(1, P.size() - 6), P.size()):
 			var d := P[i - 1].direction_to(P[i])
 			var n := d.orthogonal() * half
 			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
 	return out
+
+
+## O1: the ways from piers' feet up to a lane or a paving.
+func ways_up() -> Array:
+	return _gaps
 
 
 ## The height of the planks at a spot (and of the stone landing at the shore end), or -INF beside them.

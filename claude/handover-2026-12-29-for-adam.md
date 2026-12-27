@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.479).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.482).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -19,6 +19,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.477, what keeps and what spoils (O8, O9):** click a lemon grower when the town has plenty: the card says "enough" and the family rests.
 - **v1.478, the salting house saves leftovers (O7):** click a salting house: it says how many fish it saved last night, how many spoiled and why, and how much salt is left.
 - **v1.479, lanes and steps, piece A (O1, second try):** look at the place where a lane lay over your steps, and at the dark slits in the hill between houses.
+- **v1.480, fertility by island (O13):** open the terrace tool and choose vines, or press Fertility there and look at all four islands.
+- **v1.481, roads at quays, piece B (O1, second try):** draw a road straight on to a quay from higher ground: one flight, in the road's own line.
+- **v1.482, the first two steps of O11:** nothing to look at but the carriers going to the salting house from 15:00; the game has less to work out.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -65,11 +68,18 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O7, the test game's player now buys 15 salt from each ship** (was 5) and adds a fishing family sooner. Without that it no longer passed.
 - **O1 (A), the steps win:** where a lane's end lay over a flight, the flight shows from its top step and the lane gives way. A low wall stands where one would step off.
 - **O1 (A), gaps up to 1.3 m between the paving of neighbouring houses are paved.** Numbers: `godot/data/meets.json`.
+- **O13, a wall gives one answer:** full harvest if at least half of what is planted stands on green. Red ground behind a wall stays bare. Where the green patches lie is my pick: `fertile` in `godot/data/islands/*.json`.
+- **O13, growers take a green terrace in reach before a yellow one.**
+- **O13, an island you have not charted yet shows only icons,** no colours.
+- **O13, the test game** now makes its oil on Giannutri and ships it home. Days 1 to 71 of it are the same as before.
+- **O1 (B), a crowded quay keeps its own flight:** where another lane meets the road just before the quay, or the road is under 12 m and too short to come down in. Numbers: `quay_moved` and `quay_room` in `godot/data/meets.json`.
+- **O11 goes out in two parts, not one:** the steps that only make it faster are out now, because they change nothing you see. All the goods themselves still come at once.
 
 ## 3. Not finished
-- **A mistake with something private (27 Dec):** two helpers' test scripts went to GitHub with picture runs. They hold some map points and lane numbers from your town: no save, no picture, no name. They are in the history of the branch `pictures/run2`, which only our picture runs use. The scripts are stopped now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
+- **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
   One sentence of a helper's note about your salting houses also went out, with my hourly save, in the history of the branch `claude/amazing-carson-6ziqxe`. That branch can go too when the run is over. The save now stops itself when it meets such a line.
-- **v1.476 on your PC is as fast as v1.470:** an ordinary picture 65 thousandths of a second in both, freezes 0.6 to 0.9 seconds a minute against 0.7. In the first of its two runs there was one stop of 1.9 seconds while a picture was drawn, and not in the second. Likely the graphics card prepared something new once; not proven. The next test will show whether it comes back.
+- **On your PC, v1.476 is as fast as v1.470, but v1.479 freezes a little more:** 1.0 to 1.4 seconds a minute, against 0.6 for v1.476 (12.1 before O4). An ordinary picture is the same, 65 thousandths of a second. It came in with v1.477, v1.478 or v1.479; your PC times them one by one next.
+- **The first time you play a new version there is one stop of 2 to 2.5 seconds.** It came in the first run of v1.476 and of v1.479, and not when they ran again. Most likely the graphics card prepares the new version once.
 - **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.
 - **N35, still wrong where the fishing ground is right beside the mooring:** those boats turn in about 3 seconds and two neighbours can touch. Moving the boats costs about a tenth more computing time.
 - **N11, what falls short:** no masons are seen at work; the stones appear one after another.
@@ -84,6 +94,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O8/O9, what falls short:** wood still piles up without end, as before.
 - **O7, what falls short:** salt runs out quickly when there is much to save, so buy more of it. Of several salting houses close together, the nearest gets most of the fish.
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
+- **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
+- **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
+- **O11** is at step 3 of 9.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.

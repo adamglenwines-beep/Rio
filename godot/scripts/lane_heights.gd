@@ -64,7 +64,9 @@ static func one(f: PlotField, A: Meets, feet: Array) -> Dictionary:
 	return {"ys": all[li], "tilt": tilt.get(li, PackedFloat32Array()), "gates": gates}
 
 
-## What is done where a lane comes to an edge (c = one of Meets.comings()): "level", "foot" (of the piazza's own steps there), "steps" of its own, or "drop" (a quay has its steps on its own side).
+## What is done where a lane comes to an edge (c = one of Meets.comings()): "level", "foot" (of the piazza's own steps there), "steps" of its own, or "drop" (the quay's own flight stands on its side of the edge).
+## O1: a road that heads on to a quay comes down by its own steps, in its own line, before the edge. It used to be half way down already when the quay's flight began, and that stands
+## square to the quay: two flights, turned against each other wherever the road came in at a slant.
 static func _gate(f: PlotField, A: Meets, all: Array, flights: Dictionary, c: Dictionary) -> Dictionary:
 	var S: Dictionary = A.surf[c.on]
 	var pts: PackedVector2Array = A.lines[c.li].pts
@@ -79,8 +81,53 @@ static func _gate(f: PlotField, A: Meets, all: Array, flights: Dictionary, c: Di
 				g.how = "foot"
 				g["flight"] = st
 	if g.how == "level" and absf(dh) > float(Meets.cfg.level):
-		g.how = "steps" if S.k == "piazza" else "drop"
+		g.how = "steps" if S.k == "piazza" or not bool(A.lines[c.li].get("cart", false)) and dh < float(Quay.cfg.walk.most) and dh > -float(Quay.cfg.walk.below) else "drop"
+	if g.how == "steps" and S.k == "quay":                     # level for as long as one side of it still lies before the edge
+		var way := (pts[c.i] - pts[clampi(c.i + int(c.go) * 2, 0, pts.size() - 1)]).normalized()
+		var slant := maxf(absf(way.dot(Meets._out_at(S.ring, pts[c.i]))), 0.05)
+		g["flat"] = minf(f.plots.half_w * sqrt(1.0 - minf(slant * slant, 1.0)) / slant, float(Meets.cfg.opening_most) * 0.5) + float(Meets.cfg.quay_flat)
+		if _no_room(f, A, all[c.li], g):
+			g.how = "drop"
 	return g
+
+
+## O1: is there no room for steps of its own before a quay's edge? A road too short to come down in (a stub of 2 m from the street behind), or one that would be drawn down (or up) at a
+## spot where another lane meets it: steps would tear the two apart.
+static func _no_room(f: PlotField, A: Meets, ys: PackedFloat32Array, g: Dictionary) -> bool:
+	var C: Dictionary = Meets.cfg
+	var pts: PackedVector2Array = A.lines[g.li].pts
+	var to := come_to(ys, pts, g.i, g.go, g.want, 0.5 if _steep(ys, pts, g.i, g.go, float(C.stairs_look)) else minf(float(C.stairs), 0.5), 0.0, g.flat, false)
+	var long := 0.0
+	var k0 := int(g.i)
+	while k0 + int(g.go) >= 0 and k0 + int(g.go) < pts.size():
+		long += pts[k0].distance_to(pts[k0 + int(g.go)])
+		k0 += int(g.go)
+	if long < float(g.flat) + absf(ys[k0] - float(g.want)) / 0.5 and long < float(C.quay_room):
+		return true
+	var moved := PackedVector2Array()
+	var i := int(g.i)
+	while i >= 0 and i < pts.size() and (absf(to[i] - ys[i]) > float(C.quay_moved) or i == int(g.i)):
+		moved.append(pts[i])
+		i += int(g.go)
+	if moved.size() < 2:
+		return false
+	var near := f.plots.half_w * 2.0
+	var box := Rect2(moved[0], Vector2.ZERO)
+	for p in moved:
+		box = box.expand(p)
+	box = box.grow(near + 2.0)
+	var from := A.lane_under(g.li, int(g.go) > 0)              # (the street it comes from does not count: its end there takes that one's height, _side_lane)
+	for o in A.lines.size():
+		if o == int(g.li) or not from.is_empty() and o == int(from[0]):
+			continue
+		var P: PackedVector2Array = A.lines[o].pts
+		for k in P.size() - 1:
+			if box.has_point(P[k]) or box.has_point(P[k + 1]):
+				for j in moved.size() - 1:
+					var q := Geometry2D.get_closest_points_between_segments(moved[j], moved[j + 1], P[k], P[k + 1])
+					if q[0].distance_to(q[1]) < near:
+						return true
+	return false
 
 
 ## A lane by itself: the hill's height under it, a paving's where it lies on that.
@@ -228,7 +275,10 @@ static func _come(f: PlotField, all: Array, A: Meets, g: Dictionary) -> void:
 			var i: int = g.i
 			var up := ys[i]
 			var grade := minf(float(C.stairs), 0.5)
-			if _steep(ys, pts, i, g.go, float(C.stairs_look)):          # it is steps there by itself: there is no room for more before the edge (and houses stand beside them), so they go on down on to the piazza
+			if A.surf[g.on].k == "quay":                                # O1: all of it before the edge, down to the deck: nothing is left for a flight of the quay's own
+				up = g.want
+				grade = 0.5 if _steep(ys, pts, i, g.go, float(C.stairs_look)) else grade
+			elif _steep(ys, pts, i, g.go, float(C.stairs_look)):          # it is steps there by itself: there is no room for more before the edge (and houses stand beside them), so they go on down on to the piazza
 				var on := A.inside(g.li)
 				var most := 0.5
 				var s := 0.0
@@ -251,7 +301,7 @@ static func _come(f: PlotField, all: Array, A: Meets, g: Dictionary) -> void:
 				grade = most
 			else:
 				up = g.want
-			all[g.li] = come_to(ys, pts, i, g.go, up, grade, 0.0, float(C.stairs_flat) if up == float(g.want) else 0.0, false)
+			all[g.li] = come_to(ys, pts, i, g.go, up, grade, 0.0, float(g.get("flat", C.stairs_flat)) if up == float(g.want) else 0.0, false)
 		"foot":                                                    # the piazza's own steps stand there: the lane begins at their foot
 			var st: Array = g.flight
 			var long := int(st[4]) * float(Levelling.cfg.step_tread)
