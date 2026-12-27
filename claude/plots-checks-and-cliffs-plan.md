@@ -307,7 +307,26 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 - **N3**, how long foods keep. **N39, N40**, the screen for new towns and fleets (first a mock-up). **N21, N31**, hunger, cold and people without a home. **N22** rain. **N24** lamps, strings of lights and bunting. **N27**, the money, with upkeep for quays and
   breakwalls. To talk over, one at a time.
 
+## Part O: Adam's feedback on v1.464 (added 28 Dec 2026, 1:20 am)
+His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-2026-12-28/`. **Private: never into this repo, and the saves never to GitHub's machines.** Read in the code at v1.464; nothing was run.
+
+**Answered, nothing to build:** boats at a real speed (N34) "Right as it is". Bare hills and the slower start: good. Terrace walls, 2.4 m and their speed: fine for now. The 12 trade houses without a big door: fine for now. Gorgona's stone, the winch, the upgrade marks, faster growth, rooms behind windows, moving sunlight: good. Terrace stone beside lanes: "adequate for now". The rest of v1.456 to v1.463: "all look good".
+
+- [ ] **O1 · go · KA3, try 2** ("Mend the faults listed above and do a second try"; "Better, but some issues still found"). Before N5 and N26, which build on it. In pieces, a fresh helper for each (KA3's helpers grew too big).
+  - **His new picture** (`ka3-road-over-the-steps-boxes-view.png`, `slot-9-day-75.save`): a lane ends as a thin sheet over the top of a flight of steps, with a dark gap under its edge; small dark slits at the side of the flight and in the cobbles where two pavings meet. Find that spot in the save first.
+  - **The four known faults:** a slanting road at a quay ends in two flights turned against each other; the hole of 1 to 2 m in the outer wall round the piazza at Cala dello Spalmatoio; more tufts and flat stones in the earth beside steps, as in his target picture; the slits in the cut hill beside a house (`cut-face-slits-half-done.patch`).
+  - Show him try 1 beside try 2, the same views, his new spot among them. Then his feedback: no try 3 without it.
+- [ ] **O2 · go · The olive press is a house, not a building of its own** ("So wrong. For one it's far too big a footprint"; "actually just make it a new house type for now"; "add new assets or procedurally generated elements for this"). **Round 1 only, then his feedback.**
+  - Its footprint and shape come from the ordinary house rules, as any plot's. It may go up to 3 storeys, but not outwards. Today it is a fixed building of 12 by 7 m, one storey (`main.gd`, "Press").
+  - "Keep the icon where it is under placed buildings, but place one by selecting a house and colouring it in like we do currently." So its button stays among the placed buildings; pressing it starts choosing a house, as the house functions do. `osteria_house` (O1 of v1.215) is a pattern to follow.
+  - **Not in the row of house functions:** "house function is currently at max display capacity" (`press-from-above-and-function-row.png`: the row runs off both sides at 1920 wide). Do not add to it. How that row should be laid out is to be talked over with him.
+  - It should be known as a press from the lane: for example the stone mill, pressing mats, oil jars, a wide work door where it meets the ground. They stand clear of doors and the lane.
+  - Claude's picks, to be told to him: one press still serves 3 grower families, at the same price of 40 coin; the family of the house works the press. The big building is no longer offered. Old saves do not matter.
+- [ ] **O3 · go · The rope man's new clothes for his other movements** ("Good. Give the other movements the same clothes"): rowing, hauling, the net. Clothes, legs and boots only; the movements he has passed do not change.
+- [ ] **O4 · go · Save 8 is "getting very slow!"** (`slot-8-day-122.save`: 122 days, two towns, 111 families, played at 10x on his GTX 1050 Ti and i7-3770). Measure first, at 1x and 10x, what a frame, a dawn and a day cost, against slot 9 (64 families), and find what grows. Seen in the save, not proved to matter: `records` is 368 of its 604 KB. Then mend what changes nothing he sees or counts; anything that costs looks or rules, ask him first. Cloud times are not his: his freeze log may follow.
+
 ## The order
+- **Part O (28 Dec):** finish the job in hand first. Then O4 and O1, then O2 and O3 beside the rest wherever they do not change the same code. O1 before N5 and N26. K6 stays last (Claude's pick).
 - **The next break: a fresh Code chat** (Adam, 27 Dec, afternoon, ticked: "Fresh Code chat at next break"). It saves usage: most of the main chat's cost is reading its own long conversation again. **The break comes when KA3 with KA8 is out.** Until then go on as now. From then on finish what is in hand, start nothing new, and then:
   1. Everything is pushed; nothing is left only on this machine. JL1 is done, or its time is over.
   2. `tools/run/job_audit.py` over the last jobs and the job log filled in: those records are only on this machine.
