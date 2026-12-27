@@ -1148,7 +1148,7 @@ His answers came in the document "Things to judge" and in the chat. **One versio
   where the goods are actually moving").
 - [x] v1.450 **K4 · A quay built stone by stone** ("Please do your best version of 3 and then move ahead with it").
 - [x] v1.447 **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
-- [ ] **K6 · Godot 4.8** ("I'd like to move to that or investigate moving to that"): investigate and report first; the game moves only when he can install 4.8 on his PC.
+- [ ] (**go**, Adam, 27 Dec: "Move game to Godot 4.8 yes". Asked as: once the jobs in hand are done. So after K7, KA3 and KA9, in one version of its own; then give him the steps of `docs/reports/godot-4.8.md`) **K6 · Godot 4.8** ("I'd like to move to that or investigate moving to that"): investigate and report first; the game moves only when he can install 4.8 on his PC.
 - [ ] (part done: v1.453, walls and flat ground; planting and the map without its old terraces are being built) **K7 · Terraces built by the player, first job** ("Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just flat. It could be for
   vines, lemons, olives ... even ... houses"; "the map would start empty without any terraces"). A terrace icon, contour lines over the ground, one wall drawn at a time. **Fertility is a later, separate job.**
 
@@ -1244,6 +1244,12 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
   Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
   may be 90 m long at most, but there is no limit on how many.
 - **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other." **Talked over since: it is job KA3 now, "go"** (Adam, 26 Dec, 10:45 pm).
+
+### Flagged by Adam for later (27 Dec 2026). Build nothing of these yet
+- **The trade painted on a house.** After KA6, 12 of the 25 trade houses in his town have no big door, only a small blank sign. Asked whether the trade could be painted on the signs: "that's a great idea about painting on the house, let's flag it for later.
+  We might add a decal similar to the Osteria sign". Not started before he says so.
+- **The osteria's vine.** "improving Osteria vine thing. Discuss first later." Talk it over with him first; no trial, no plan before that.
+- Still to be answered when he has time: height of a terrace wall (built with 2.4 m), all foods really carried although towns grow faster (built so), the 12 houses without a big door (built so).
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked
