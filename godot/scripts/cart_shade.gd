@@ -69,7 +69,7 @@ func _piece(i: int, M: Dictionary, q: Vector2i, size: int) -> void:
 				if kind == 0:
 					continue
 				var half := (1.0 if fine else float(stride)) * cl * 0.5
-				var p := CartRoads.spot(i, r_, c_)
+				var p := CartRoads.spot(i, r_, c_) - (Vector2(0.5, 0.5) * (stride - 1) * cl if fine else Vector2.ZERO)      # (together they cover what the big one would)
 				var v := []
 				for e in [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]:
 					v.append(Vector3(p.x + e.x, maxf(PlotField.height(p.x + e.x, p.y + e.y), 0.0) + lift, p.y + e.y))
