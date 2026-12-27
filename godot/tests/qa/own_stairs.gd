@@ -58,6 +58,7 @@ func places(kind: String, most := 6) -> Array:
 		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < 12.0) and out.size() < most:
 			out.append([L.top, L.way, L])
 	print("Stairs at a %s: %d spots looked at: %s" % [kind, tries.size(), str(why)])
+	told("at a " + kind)
 	return out
 
 
@@ -65,7 +66,23 @@ func look_at_spot(q: Vector2) -> Dictionary:
 	f._hover = q
 	f._hover_ok = true
 	f._ray = [Vector3(q.x, PlotField.height(q.x, q.y) + 50.0, q.y), Vector3.DOWN]
-	return f.stairs().look()
+	var t0 := Time.get_ticks_usec()
+	var L: Dictionary = f.stairs().look()
+	looks.append([(Time.get_ticks_usec() - t0) / 1000.0, "none" if L.is_empty() else "%s %s" % [L.get("on", "own"), L.get("why", "ok")]])
+	return L
+
+
+var looks := []
+## The looks since the last asking: how long they took, by what they found.
+func told(what: String) -> void:
+	var by := {}
+	for l in looks:
+		by[l[1]] = by.get(l[1], []) + [l[0]]
+	for k in by:
+		var a: Array = by[k]
+		a.sort()
+		print("Stairs: ms %s, %s: %d looks, half under %.2f, 9 of 10 under %.2f, longest %.2f" % [what, k, a.size(), a[a.size() / 2], a[int(a.size() * 0.9)], a[-1]])
+	looks.clear()
 
 
 func stone() -> int:
@@ -128,9 +145,12 @@ func run(m_) -> void:
 		if A[kind].is_empty():
 			say(false, "no place at any %s" % kind)
 			continue
+		if QA.has("speed"):
+			continue
 		await one(kind, A[kind][0])
 	await times(A)
-	await rest(A)
+	if not QA.has("speed"):
+		await rest(A)
 	print("Stairs: %d wrong" % bad)
 	m.get_tree().quit(0 if bad == 0 else 1)
 
@@ -180,7 +200,8 @@ func one(kind: String, e: Array) -> void:
 	await click_at(spot)
 	f.set_tool("delete")
 	await frames(2)
-	var mid: Vector2 = (L.top as Vector2) + (e[1] as Vector2) * float(L.long) * 0.5
+	L = f.stairs().standing()[0]                               # (the one that stands: a click reads the edge at its own height, so it may be another spot than places() gave)
+	var mid: Vector2 = (L.top as Vector2) + (L.way as Vector2) * float(L.long) * 0.5
 	await P._in_look(mid, 30.0)
 	await P._in_click(m.get_viewport().get_camera_3d().unproject_position(Vector3(mid.x, (float(L.y) + float(L.low)) * 0.5, mid.y)))
 	await frames(3)

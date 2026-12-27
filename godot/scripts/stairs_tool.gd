@@ -260,8 +260,10 @@ func _edges() -> Array:
 				best = e
 		if not best.is_empty() and best[2] <= near:
 			out.append({"on": "pad" if s.k == "piazza" else "quay", "top": best[0], "way": best[1], "y": s.y, "far": best[2], "of": s.s, "n": n})
-	for p: Vector2 in [h, _on_y(f.lane_y_at(h))]:
-		out.append_array(_lane_edges(p, near * 0.6))
+	var ns: Array = f.plots.nearest_sample(h)                      # (the slow part is to find the road: the spot where the ray comes through its height is asked of the same one)
+	if int(ns[0]) >= 0 and int(ns[0]) < f.lane_ys.size():
+		for p: Vector2 in [h, _on_y(f.lane_ys[int(ns[0])][int(ns[1])])]:
+			out.append_array(_lane_side(int(ns[0]), int(ns[1]), p, near * 0.6))
 	out.append_array(_terrace_edges(h, near))
 	return out
 
@@ -277,11 +279,20 @@ func _on_y(y: float) -> Vector2:
 ## The two sides of the road nearest to a spot.
 func _lane_edges(p: Vector2, near: float) -> Array:
 	var ns: Array = f.plots.nearest_sample(p)
-	var li := int(ns[0])
-	if li < 0 or li >= f.lane_ys.size() or li >= f.plots.lines.size() or float(ns[2]) > f.plots.half_w + near:
+	return _lane_side(int(ns[0]), int(ns[1]), p, near)
+
+
+## ... of the road li, near its point k: the nearest of its points is looked for from there, step by step.
+func _lane_side(li: int, k: int, p: Vector2, near: float) -> Array:
+	if li < 0 or li >= f.lane_ys.size() or li >= f.plots.lines.size():
 		return []
 	var L: Dictionary = f.plots.lines[li]
-	var k := int(ns[1])
+	var pts: PackedVector2Array = L.pts
+	for go: int in [1, -1]:
+		while k + go >= 0 and k + go < pts.size() and pts[k + go].distance_squared_to(p) < pts[k].distance_squared_to(p):
+			k += go
+	if pts[k].distance_to(p) > f.plots.half_w + near:
+		return []
 	var i := maxi(0, k - 1)
 	var j := mini((L.pts as PackedVector2Array).size() - 1, k + 1)
 	if i == j or not f.meets().paving_at(p) < 0:
@@ -296,7 +307,7 @@ func _lane_edges(p: Vector2, near: float) -> Array:
 	var top := on_ + way * f.plots.half_w
 	if absf((p - on_).dot(way) - f.plots.half_w) <= near and absf((p - on_).dot(t)) < 0.4:
 		var steep := absf(float(f.lane_ys[li][j]) - float(f.lane_ys[li][i])) / maxf(0.1, L.pts[i].distance_to(L.pts[j]))
-		out.append({"on": "lane", "top": top, "way": way, "y": f._on_lane_y(li, k, on_) - 0.05, "far": top.distance_to(p), "of": li, "steep": steep})
+		out.append({"on": "lane", "k": k, "top": top, "way": way, "y": f._on_lane_y(li, k, on_) - 0.05, "far": top.distance_to(p), "of": li, "steep": steep})
 	return out
 
 
@@ -360,8 +371,9 @@ func _look() -> Dictionary:
 ## The flight at an edge, or a little further along it where there is no room at that very spot.
 func _best(E: Dictionary) -> Dictionary:
 	var first := {}
-	for turn: int in ([0, 1, -1] if E.on in ["lane", "terrace"] else [0]):
-		for by: float in Own.cfg.slide:
+	var turns: bool = E.on in ["lane", "terrace"]
+	for turn: int in ([0, 1, -1] if turns else [0]):
+		for by: float in (Own.cfg.slide_turned if turns else Own.cfg.slide):
 			var F := _flight(E, by, turn)
 			if F.is_empty():
 				continue
@@ -388,7 +400,7 @@ func _flight(E: Dictionary, by: float, turn := 0) -> Dictionary:
 			e["top"] = g[0]
 			e["way"] = g[1]
 		else:
-			var L := _lane_edges(p, 0.8) if E.on == "lane" else _terrace_edges(p, 0.8)
+			var L := _lane_side(E.of, E.k, p, 0.8) if E.on == "lane" else _terrace_edges(p, 0.8)
 			L = L.filter(func(x): return is_same(x.of, E.of) and (x.way as Vector2).dot(E.way) > 0.5)
 			if L.is_empty():
 				return {}
