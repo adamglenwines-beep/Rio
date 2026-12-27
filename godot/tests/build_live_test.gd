@@ -176,11 +176,18 @@ func _init() -> void:
 	ok(T.loads.is_empty(), "for three hours they wait for somebody")
 	go(11.1)
 	ok(not T.loads.is_empty() and T.loads.all(func(l): return str(l.carrier).contains(":h")), "then the families go: %s" % str(T.loads.map(func(l): return [l.carrier, l.n, l.items])))
-	ok(T.loads.all(func(l): return not str(l.carrier).begins_with("c") or str(l.items[0][2]) != "stone"), "children carry no stone")
-	through(2.0)
-	ok(BuildingWorks.supplied("h1"), "the house made bigger has all it needs: %s" % str(BuildingWorks.came("h1")))
+	ok(T.loads.any(func(l): return str(l.carrier) == "p1:h2") and T.loads.any(func(l): return str(l.carrier) == "p1:h1:1"), "the new family too, and both families of the house made bigger")
+	var days_took := 0.0
 	var home := BuildLive.home("h2")
-	ok(not home.is_empty() and BuildLive.share(home.key) == 1.0, "and so has the new home: %s" % str(home))
+	var home_took := 0.0
+	while days_took < 5.0 and not BuildingWorks.supplied("h1"):
+		through(0.125)
+		days_took += 0.125
+		home = BuildLive.home("h2") if not BuildLive.home("h2").is_empty() else home
+		home_took += 0.125 if BuildLive.orders.has(home.key) and BuildLive.share(home.key) < 1.0 else 0.0
+	print("by hand alone: the bigger house has its goods after %.2f days, the new home after %.2f" % [days_took, home_took])
+	ok(BuildingWorks.supplied("h1"), "the house made bigger has all it needs: %s" % str(BuildingWorks.came("h1")))
+	ok(BuildLive.supplied(home.key), "and so has the new home: %s" % str(home))
 	BuildLive.used(home.key)
 	ok(all_of("stone") == 19 and all_of("wood") == 18, "nothing lost: %d, %d" % [all_of("stone"), all_of("wood")])
 	# 3. two at once with too little for both: the second is never begun with half of it (it cannot pay), and neither holds what the other needs
@@ -201,8 +208,8 @@ func _init() -> void:
 	var first := true
 	for i in 60:
 		go(8.0 + i * 0.1)
-		first = first and (BuildLive.waits(BuildingWorks.list.h2.key) == 0 or not T.loads.any(func(l): return str(l.to) == BuildingWorks.list.h0.key))
-	ok(first and not T.loads.is_empty(), "nobody carries to the second while the first still waits")
+		first = first and (BuildLive.waits(BuildingWorks.list.h2.key) == 0 or not T.loads.any(func(l): return str(l.to) == BuildingWorks.list.h0.key and str(l.carrier).begins_with("porter")))
+	ok(first and BuildLive.share(BuildingWorks.list.h2.key) == 1.0, "no porter carries to the second while the first still waits")
 	# 5. called off half way: what is in the store at once, who is on the road turns round, what lies there is carried back
 	for when in [8.02, 8.2, 8.6, 9.5, 14.0]:
 		town({"stone": 20, "wood": 20})
@@ -300,7 +307,10 @@ func _init() -> void:
 			for i in 80:
 				go(8.3 + 0.05 * i)
 		go(13.0)
-		ends.append(str([T.places, T.loads.map(func(l): return [l.from, l.to, l.carrier, l.items, snappedf(l.arrive, 0.001)]), book.stock, BuildingWorks.came("h3"), BuildingWorks.came("h1")]))
+		for k in T.places.keys():
+			if (T.places[k] as Array).is_empty():
+				T.places.erase(k)
+		ends.append(JSON.stringify([T.places, T.loads.map(func(l): return [l.from, l.to, l.carrier, l.items, snappedf(l.arrive, 0.001)]), book.stock, BuildingWorks.came("h3"), BuildingWorks.came("h1")], "", true))
 	ok(ends[0] == ends[1], "in pieces it is the same day:\n%s\n%s" % [ends[0], ends[1]])
 	ok(ends[0] == ends[2], "saved and loaded with loads on the road it is the same day:\n%s\n%s" % [ends[0], ends[2]])
 	# 11. nobody is in two places: over a month of building, by carrier

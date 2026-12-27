@@ -81,8 +81,8 @@
  },
  "live_stock": {"about": "O11 step 4 (28 Dec 2026): the goods of a town's stock lie as crates in its store houses (or on its loose heap) and are carried there from their makers' doors by somebody. goods: the names of the stock (wood is timber here; firewood is fuel, in live_goods). sold: those of them a stall sells from the stock, and how many crates lie on it: days = enough for days_out days of the families that buy there, share = a part of what the town has (trades.json stall_share), the rest waits for the trading ship. Whatever a building, a workshop or a boat needs still leaves the stock at once. [] = the stock is only a number, as before.",
     "goods": ["stone", "wood", "clay", "tiles", "lime", "fibre", "flour", "salt", "salted_fish", "luxuries", "grain"], "sold": {"fibre": "days", "luxuries": "days", "salted_fish": "share"}, "days_out": 2.0},
-  "live_build": {"about": "O11 step 6 (28 Dec 2026): what is built is supplied by the town's own carriers, crate by crate (rules in scripts/build_live.gd). A house made bigger, a new home, a quay, pier, breakwall or terrace begun before all its stone was there, a new town by land: what it costs is set aside in the store house at once, and carried there. on = false: the goods are there the moment they are paid for. own_after_h = when nobody has come for so many hours, those who need it fetch it by hand: every family of the house (an adult 3 pieces or 1 stone, a child 1 piece), and where there is no house so many masons (masons, an adult's load each). late_h = a site for which no carrier has come for so many hours counts as waiting for a carrier (records, and the scripted player who then buys mules): 14 = since yesterday afternoon.",
-  "on": true, "own_after_h": 3.0, "masons": 2, "late_h": 14.0},
+  "live_build": {"about": "O11 step 6 (28 Dec 2026): what is built is supplied by the town's own carriers, crate by crate (rules in scripts/build_live.gd). A house made bigger, a new home, a quay, pier, breakwall or terrace begun before all its stone was there, a new town by land: what it costs is set aside in the store house at once, and carried there. on = false: the goods are there the moment they are paid for. When nobody has come for works_live fetch_after_h hours, those who need it fetch it by hand (3 pieces or 1 stone): an adult of every family of the house, and where there is no house so many masons (masons). late_h = a site for which no carrier has come for so many hours counts as waiting for a carrier (records, and the scripted player who then buys mules): 14 = since yesterday afternoon.",
+  "on": true, "masons": 2, "late_h": 14.0},
  "live_goods": {
   "about": "O11 step 3 (28 Dec 2026): the goods sold but not eaten that are carried live, a crate at a time, like the foods, by the names the records use: fuel = firewood (never write wood here: that is timber). A family takes one crate of each on the walk for its food, or from noon on without a walk; only what lies on the stall (or, in the smallest towns, at the maker's) can be bought. noon_step_h: the hours between one of these goods and the next at noon, so that they do not all fall in one moment. help_after_h: when nobody has come for a maker's crates for so long, the town's free people, mules and carts fetch them too; a full mule or cart load they fetch at once. part_full: a mule or cart leaves with no less than this share of its load while the lighter carriers are out. waited_h: what has waited so long in a place moves up one class (food, building materials, the rest).",
   "goods": ["fuel", "wine", "oil", "pottery", "clothing"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
@@ -92,6 +92,13 @@
   "waited_h": 24.0,
   "slice_about": "So many thousandths of a second at most are spent in one picture on one moment of the carriers' day (at dawn every family sets out at once), and on finding the ways after a lane has changed; the rest follows in the next picture. The day is the same either way.",
   "slice_ms": 3.0
+ },
+ "works_live": {
+  "about": "O11 step 5 (28 Dec 2026): makers and works work from what lies at their own door, and carriers bring it from the store house: potters clay, clothing workshops fibre, bakers flour, kilns stone and timber, mills grain, salting houses salt, boatyards timber. days: so many days' needs lie there (only one day's as long as nothing is there, so that the first crates go round); a salting house has salt for one full night, a boatyard all the timber of its boats on order. fetch_after_h: when nobody has set out with some for so long (the night does not count), whoever needs it fetches it himself; at a kiln, a mill or a salting house the nearest house's family. class: what goes in the food's turn (1), because food is made of it; all others go in their good's own turn. words: a kiln's or mill's card, %s = the good. Claude's picks.",
+  "days": 2.0,
+  "fetch_after_h": 3.0,
+  "class": {"flour": 1, "grain": 1, "salt": 1},
+  "words": {"full": "the town held enough %s", "none": "no %s at its door"}
  },
  "card": {
   "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
@@ -110,6 +117,8 @@
   "holding": "Carrying {n} of {room} ({good})",
   "empty": "Empty hands",
   "empty_cart": "Empty",
+  "heap": "the heap by the well",
+  "workshop": "a workshop",
   "from": "From: {place}",
   "to": "To: {place}",
   "landing": "the boat",

@@ -7,7 +7,7 @@ extends RefCounted
 ## many-th, "need": {good: n}, "fresh": what was ordered since the last live hour, "came": {good: n}, "parts": {origin: pieces} of its stone ...}. Its key, "site:<x,z>", is also the place where its crates lie.
 ##   1. Ordered: the town pays at once, the number of the stock falls, so nothing else can spend it (rule 7). At the next live hour the crates are set aside: from "store:<n>" (or the heap) to
 ##      "aside:<x,z of the store>#<site>". They have not moved a metre, but they are this site's and no longer the stock's.
-##   2. Whoever carries takes them to the site, as class 2 (building materials), the site begun first first (WhoCarries, LiveFish._store_legs). When nobody has come for own_after_h hours those who need it
+##   2. Whoever carries takes them to the site, as class 2 (building materials), the site begun first first (WhoCarries, LiveFish._store_legs). When nobody has come for 3 hours (works_live fetch_after_h) those who need it
 ##      fetch it by hand: the families of the house, or two masons where there is no house (rule 5). So nothing stops for ever.
 ##   3. A house: its crates lie at the site until it is finished (used). A quay, pier, breakwall, terrace or new town: what came is built in (pour).
 ##   4. Called off or taken down: what is still in the store is the stock's again at once, who is on the road turns round, what lies at the site is carried back (rule 8).
@@ -327,7 +327,7 @@ static func _lay(f, tid: int, T: Dictionary, P: Dictionary, key: String) -> Arra
 			if P.links.any(func(li): return str(li.from) == from and str(li.to) == to and str(li.goods[0]) == g):
 				continue
 			var li := {"from": from, "to": to, "eff": f.build_way(a, b, str(o.get("kind", ""))), "cart": f._cart_way(a, b), "goods": [g], "cls": 2, "of": store if not back else "",
-				"turn": orders.values().filter(func(x): return int(x.town) == tid and int(x.no) < int(o.no)).size() if not back else 0, "own": _own(f, o, key),
+				"turn": orders.values().filter(func(x): return int(x.town) == tid and int(x.no) < int(o.no)).size() if not back else 0, "own": _own(f, o, key), "wait": from,
 				"mules": int(Towns.book(tid).get("mule_locks", {}).get(Carrying.key_service(a), 0)) if store.begins_with("store:") and not back else 0}
 			P.links.append(li)
 			out.append(li)
@@ -347,16 +347,15 @@ static func _lay(f, tid: int, T: Dictionary, P: Dictionary, key: String) -> Arra
 	return out
 
 
-## Those who need it: every family of the house, an adult and a child each; where there is no house two masons. [[names, kind], ...]
+## Those who need it: an adult of every family of the house; where there is no house two masons.
 static func _own(f, o: Dictionary, key: String) -> Array:
 	if str(o.get("id", "")) == "":
-		return [[range(int(cfg().masons)).map(func(i): return "mason:%s:%d" % [key.substr(5), i]), "person"]]
+		return range(int(cfg().masons)).map(func(i): return "mason:%s:%d" % [key.substr(5), i])
 	var fams := 1
 	for h in f.plots.houses:
 		if str(h.get("kind", "")) != "annex" and f.house_id(h) == str(o.id):
 			fams = maxi(1, int(h.get("families", 1)))
-	var kinds: Array = RealCarry.cfg.carriers.boat_leg
-	return range(kinds.size()).map(func(i): return [range(fams).map(func(n): return "%s%d:%s%s" % ["c" if str(kinds[i]) == "child" else "p", i + 1, o.id, "" if n == 0 else ":%d" % n]), str(kinds[i])])
+	return range(fams).map(func(n): return "p1:%s%s" % [o.id, "" if n == 0 else ":%d" % n])
 
 
 ## The ways of one site join the plan that is in force: no new plan is made for it.

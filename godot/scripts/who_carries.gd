@@ -55,6 +55,10 @@ static func of_landing(T: Dictionary, L: Dictionary) -> Array:
 		_add(out, T, ["p1:" + house], "person", good, way)
 		return out
 	_add(out, T, range(int(L.get("mules", 0))).map(func(i): return "m%d:%s" % [i + 1, house]), "mule", good, way)
+	if crew == "works":                                        # O11 step 5: what a kiln or a mill has made: nobody lives there, so it is the town's, and the nearest family's when nobody comes
+		_town(out, T, good, way)
+		_add(out, T, L.get("fetch", []), "person", good, way, true)
+		return out
 	if crew == "porters":                                      # K3: a boat route's load: nobody's own, so the town's porters take it
 		_add(out, T, _many("porter:%d", int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0))), "person", good, way)
 	if out.is_empty():
@@ -71,7 +75,7 @@ static func of_landing(T: Dictionary, L: Dictionary) -> Array:
 	return out
 
 
-## Who takes goods from a store house to a stall: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
+## Who takes goods from a store house to a stall, a workshop, a building site: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
 static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	var out := []
 	var good := str((li.get("goods", ["fish"]) as Array)[0])
@@ -81,11 +85,7 @@ static func of_link(T: Dictionary, li: Dictionary) -> Array:
 		_town(out, T, good, way)
 	if bool(li.get("cart", false)):
 		_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way)
-	for w in li.get("own", []):                                # O11 step 6: and when nobody comes, those who need it (pick: late)
-		var n := out.size()
-		_add(out, T, w[0], str(w[1]), good, way)
-		if out.size() > n:
-			out[n]["own"] = true
+	_add(out, T, li.get("own", []), "person", good, way, true)   # step 5: who needs it there, when nobody has come for long
 	return out
 
 
@@ -138,14 +138,13 @@ static func last_call(t: float) -> bool:
 
 
 ## The one to send now: {"id", "kind", "room"}, or {} to wait. n: how much waits there; coming: more is on its way to that place; helped: the town's own may fetch less than a full load too.
-## late: nobody has come for so long that those who need it may fetch it by hand (groups with "own").
-static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, late := false) -> Dictionary:
+static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true) -> Dictionary:
 	var last := last_call(t)
 	var can := []                                              # [group, who of it is free]
 	var least := 1 << 30                                       # the least that somebody who is free takes in one go
 	var lightest := 1 << 30                                    # and that anybody here takes, free or not
 	for g in groups:
-		if int(g.room) <= 0 or (bool(g.get("help", false)) and not helped and (n < int(g.room) or str(g.kind) == "person")) or (not late and g.has("own")):
+		if int(g.room) <= 0 or (bool(g.get("help", false)) and not helped and (n < int(g.room) or str(g.kind) == "person")):
 			continue
 		lightest = mini(lightest, int(g.room))
 		var id := first_free(T, g, t)
@@ -168,7 +167,7 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 			best = g
 			best_id = c[1]
 			fill = f
-	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room, "own": best.has("own")}
+	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room, "help": bool(best.get("help", false))}
 
 
 # ---------------------------------------------------------------- who is out

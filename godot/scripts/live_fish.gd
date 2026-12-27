@@ -732,11 +732,13 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, now: Dictionary, cl
 				continue
 			_cap_note(T, e.to, e.goods[0], "sent", _sum(items))
 			StockLive.sent(T, e, items)
-			_send(T, items, e.from, e.to, e.eff, str(c.kind), str(c.id), t, {"own": true} if bool(c.get("own", false)) else {})
+			_send(T, items, e.from, e.to, e.eff, str(c.kind), str(c.id), t, {"own": true} if e.own and bool(c.get("help", false)) else {})
 			if not (e.cap as Dictionary).is_empty():             # (what one trip takes of a market's most for the day counts for the other store houses too)
 				for o in D.links:
 					if o.from != e.from and not (o.cap as Dictionary).is_empty() and str(o.cap.market) == str(e.cap.market) and str(o.cap.good) == str(e.cap.good):
 						D.look[o.from] = true
+			if int(e.turn) >= 0:                                    # (step 6: the site begun first gets all it can before the next one: in turns each would have half)
+				break
 		ways = ways.filter(func(e): return not _link_goes(T, e, D, t).is_empty())
 
 
@@ -751,10 +753,13 @@ static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Di
 	n = mini(n, cap)
 	if e.fill >= 0:                                            # O11 step 4: plain cloth, luxuries, salted fish: the stall is filled up to so many, the rest stays in the stock
 		n = mini(n, StockLive.wanted(T, e.to, e.goods[0], e.fill))
+		if n > 0 and e.keep_back > 0:                            # step 5: what the player keeps back stays
+			n = mini(n, StockLive.spare(T, e.goods[0], e.keep_back))
 	if n <= 0 or not WhoCarries.any_free(T, e.groups, t):
 		return {}
-	var late: bool = e.own and t - since(T, e.from, e.goods[0]) >= float(BuildLive.cfg().own_after_h) - 0.0001
-	var c := WhoCarries.pick(T, e.groups, n, D.coming(e.from, e.goods[0], t), t, true, late)
+	var all: bool = e.supply and n < held_food(T, e.from, e.goods[0])   # (step 5: no more than that is wanted there, so nobody waits for more to come)
+	var helped: bool = not e.own or t >= WorksLive.fetch_hour(T, e.wait, e.goods[0]) - 0.0001
+	var c := WhoCarries.pick(T, e.groups, n, not all and D.coming(e.from, e.goods[0], t), t, helped)
 	if not c.is_empty():
 		c["most"] = mini(int(c.room), cap if e.fill < 0 else n)
 	return c
