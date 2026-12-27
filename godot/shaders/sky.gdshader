@@ -57,12 +57,12 @@ vec3 star_layer(vec3 p, vec2 q, uint face, float dot_a, float cells, float share
 	s = axis == 0u ? s.zxy : (axis == 1u ? s.xzy : s.xyz);
 	float side = (face & 1u) == 1u ? -1.0 : 1.0;
 	s = normalize(axis == 0u ? vec3(side, s.yz) : (axis == 1u ? vec3(s.x, side, s.z) : vec3(s.xy, side)));
-	float bright = 0.22 + 0.78 * pow(1.0 - m, 3.0);
+	float bright = 0.16 + 0.84 * pow(1.0 - m, 4.0);
 	float w = dot_a * wide * (0.75 + 0.5 * bright);
 	vec3 away = p - s;
 	float light = exp(-dot(away, away) / (2.0 * w * w)) * bright * gain;
 	light *= 1.0 + twinkle * sin(sea_now * (2.0 + 5.0 * r.w) + r.y * 40.0) * sin(sea_now * (1.1 + 2.3 * r.z) + r.w * 40.0);
-	return light * (r.w < 0.55 ? mix(vec3(0.62, 0.76, 1.0), vec3(1.0), r.w / 0.55) : mix(vec3(1.0), vec3(1.0, 0.66, 0.40), pow((r.w - 0.55) / 0.45, 2.0)));
+	return light * (r.w < 0.55 ? mix(vec3(0.56, 0.74, 1.0), vec3(0.88, 0.94, 1.0), r.w / 0.55) : mix(vec3(0.88, 0.94, 1.0), vec3(1.0, 0.68, 0.44), pow((r.w - 0.55) / 0.45, 2.0)));
 }
 
 void sky() {
@@ -90,9 +90,9 @@ void sky() {
 			uint face = axis * 2u + (f.z < 0.0 ? 1u : 0u);
 			float dot_a = max(length(dFdy(d)), 0.0003);
 			float rich = clamp(dot(band, vec3(0.4)) * 2.2, 0.0, 1.0);          // more of the faint ones where the band is bright, fewer in its dark lanes
-			vec3 st = star_layer(p, q, face, dot_a, 150.0, 0.34 + 0.45 * rich, 0.42, 0.66);
-			st += star_layer(p, q, face, dot_a, 71.0, 0.42 + 0.2 * rich, 0.95, 0.76);
-			st += star_layer(p, q, face, dot_a, 23.0, 0.34, 2.2, 1.0);
+			vec3 st = star_layer(p, q, face, dot_a, 150.0, 0.34 + 0.45 * rich, 0.30, 0.50);
+			st += star_layer(p, q, face, dot_a, 71.0, 0.42 + 0.2 * rich, 0.60, 0.58);
+			st += star_layer(p, q, face, dot_a, 23.0, 0.34, 1.25, 0.78);
 			col += st * star_light * air;
 		}
 	}

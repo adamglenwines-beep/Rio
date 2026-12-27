@@ -57,7 +57,7 @@ dust = 2.9 * lane * torn + 0.9 * threads ** 1.4 + 1.7 * loose
 dust = dust * (0.45 + 0.55 * np.exp(-np.abs(np.abs(along) - 0) / 120.0))
 # colours: cream at the heart, bluer away from it; dust takes the blue first, so the edges of a lane are brown
 warm = np.clip(0.92 * heart + 0.18 * hills(12, 1.8), 0.0, 1.0)[..., None]
-colour = np.array([0.66, 0.78, 1.0]) * (1 - warm) + np.array([1.0, 0.75, 0.62]) * warm
+colour = np.array([0.66, 0.78, 1.0]) * (1 - warm) + np.array([1.0, 0.80, 0.72]) * warm
 rgb = light[..., None] * colour * np.exp(-dust[..., None] * np.array([0.80, 1.0, 1.16]))
 # a few glowing clouds of gas, rosy or blue, near the middle line
 for i in range(26):
