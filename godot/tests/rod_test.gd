@@ -160,7 +160,6 @@ func _initialize() -> void:
 				worst = maxf(worst, ((M.bones[18 + side] as Transform3D) * wr).distance_to((M.bones[20 + side] as Transform3D) * wr))
 				var fist: Vector3 = (M.bones[20 + side] as Transform3D) * (wr + (RodPose._fist["mid%d" % (20 + side)] as Vector3))
 				if side == 1 or float(p.left) > 0.99:
-					if Geometry3D.get_closest_point_to_segment_uncapped(fist, M.has.butt, (M.has.butt as Vector3) + M.has.dir).distance_to(fist) > 0.03: print(id, " ", i, " ", side, " ", p)
 					apart = maxf(apart, Geometry3D.get_closest_point_to_segment_uncapped(fist, M.has.butt, (M.has.butt as Vector3) + M.has.dir).distance_to(fist))
 			if last != Vector3.INF:
 				step = maxf(step, last.angle_to(M.has.dir))

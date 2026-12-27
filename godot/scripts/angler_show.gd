@@ -69,7 +69,7 @@ func _read() -> void:
 				if m.is_empty():
 					m = {"node": null, "does": "", "t": 0.0, "next": 0.0, "there": -1.0, "rng": RandomNumberGenerator.new()}
 					m.rng.seed = hash(key)
-				m.merge({"T": T, "L": L, "i": i, "at": at}, true)
+				m.merge({"T": T, "L": L, "i": i, "at": at, "asked": 0, "asked_at": 0.0, "ends": 0.0}, true)
 				now[key] = m
 	for k in men:
 		if not now.has(k) and men[k].node != null:
@@ -100,7 +100,14 @@ func _who_is_near(eye: Vector3) -> void:
 
 
 func _step(m: Dictionary, hour: float, real: float, eye: Vector3) -> void:
-	var s := Angling.now(m.T, m.L, m.i, hour)
+	m.asked -= 1
+	if m.asked <= 0 or hour >= m.ends or hour < m.asked_at:      # what he does lasts for hours: asked again only now and then, and when it is over
+		m.s = Angling.now(m.T, m.L, m.i, hour)
+		m.asked = 10
+		m.asked_at = hour
+		m.ends = float(m.s.get("to", INF))
+		m.fish_at = _next_fish(m, hour, m.s) if m.s.does == "fishing" else INF
+	var s: Dictionary = m.s
 	var M: Dictionary = RodPose.cfg.moves
 	var here: bool = s.does == "fishing"
 	if m.there < 0.0:
@@ -118,7 +125,7 @@ func _step(m: Dictionary, hour: float, real: float, eye: Vector3) -> void:
 		m.next = m.rng.randf_range(float(M.casts[0]), float(M.casts[1]))
 	if here and m.does != "catch":
 		var secs := float(RodPose.clips.catch.seconds)
-		var left := (_next_fish(m, hour, s) - NewTime.real_at(hour)) / maxf(0.01, field._sea_fast) * pace   # as long as his movement has
+		var left: float = (m.fish_at - NewTime.real_at(hour)) / maxf(0.01, field._sea_fast) * pace   # as long as his movement has
 		if left <= secs and left > secs - 1.0:
 			m.does = "catch"
 			m.t = secs - left

@@ -56,7 +56,7 @@
  },
  "figure": {
   "about": "The man of the rope toss (kit/props/gozzo/toss_bones.res) and where his joints are, measured from his movement: bone: [the bone it hangs on, the joint at rest]. like: bones of his clothes that go with one of his own. fist: the second of the rope toss at which both his fists are shut: taken from there. apart: metres between his two hands on the rod.",
-  "fist": 3.5, "apart": 0.34,
+  "fist": 3.5, "apart": 0.27,
   "like": {"63": 1, "64": 2, "65": 3, "66": 8, "67": 9, "68": 13, "69": 14, "70": 12},
   "joints": {
    "1": [0, 0.017, 1.013, -0.031],
