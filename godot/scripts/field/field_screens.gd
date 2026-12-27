@@ -187,6 +187,8 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	var key := "porter"
 	if who == "shopper":
 		key = "shopper"
+	elif id.begins_with("s1:") or id.begins_with("s2:"):     # O7: what is left on the stall, to the salting house
+		key = "seller"
 	elif who == "child":
 		key = "child"
 	elif who == "cart":

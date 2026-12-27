@@ -1,11 +1,12 @@
 class_name Salting
 extends RefCounted
 ## O7 (28 Dec 2026): the salting house takes the leftover fish. Families shop first. From from_hour the porters and the free mules carry the fish that would spoil that night (landed
-## yesterday or before, nobody has set out for it) from the stalls, landing places and store houses to the nearest salting house. What has arrived when fish spoils (22:00) is salted; next
+## yesterday or before, nobody has set out for it), and with them an adult and a child of the family that keeps the stall, and the fishers themselves, from the stalls, landing places and store houses to the nearest salting house. What has arrived when fish spoils (22:00) is salted; next
 ## morning it is carried to a store house and is in the town's stock from the moment it is there. Every piece is a crate that somebody carries: places "salt:<number of the building>".
 ## Numbers: data/works.json salting_house (takes_live). The upper part is rules only: it knows a town's live state T (LiveFish). The lower part joins it to the field and the town's book.
 ##
-## T.plan.salting = {"houses": [{"key", "at" (as words, for the card), "ways": {place: effort}, "store" (place it is brought to, "" = none in reach), "eff"}]}
+## T.plan.salting = {"houses": [{"key", "at" (as words, for the card), "ways": {place: effort}, "store" (place it is brought to, "" = none in reach), "eff"}],
+##   "sellers": {stall: the house of the family that keeps it}}
 ## T.salt_book = {"salt", "room"}: what the town's stock can give and take, told before the hours move on (field side: tell()).
 ## T.salt_done = {"salt": used, "fish": brought to a store house}: what the stock is still to be told (take()).
 ## T.salt_note = {"day", "saved": {house: n}, "salt", "fish", "why": {reason: fish that spoiled}}: last night, for the card.
@@ -132,7 +133,7 @@ static func _for_families(T: Dictionary, place: String, good: String) -> int:
 	return maxi(0, n)
 
 
-## Who may carry from this place: the town's porters and its mules, and the mules of the store house itself.
+## Who may carry from this place: the town's porters and its mules; and those of the place: the mules of the store house, the family that keeps the stall, the crew of the boat.
 static func _carriers(T: Dictionary, place: String) -> Array:
 	var C: Dictionary = T.plan.get("carriers", {})
 	var out := []
@@ -145,6 +146,15 @@ static func _carriers(T: Dictionary, place: String) -> Array:
 			for i in int(li.get("mules", 0)):
 				out.append({"id": "mule:%s:%d" % [place, i], "kind": "mule", "room": LiveFish.load_of("mule")})
 			break
+	var seller := str(T.plan.salting.get("sellers", {}).get(place, ""))
+	if seller != "":
+		var kinds: Array = rule().takes_live.stall_family
+		for i in kinds.size():
+			out.append({"id": "s%d:%s" % [i + 1, seller], "kind": str(kinds[i]), "room": LiveFish.load_of(str(kinds[i]))})
+	if place.begins_with("land:"):
+		for L in T.plan.get("landings", []):
+			if "land:" + str(L.house) == place and str(L.get("crew", "")) != "porters":
+				out.append_array(LiveFish._crew(T, L))
 	return out
 
 
@@ -242,7 +252,7 @@ static func _why(T: Dictionary, place: String, note: Dictionary) -> String:
 	return "busy" if near.all(func(H): return int(note.saved.get(str(H.at), 0)) >= int(rule().takes_live.most)) else "hands"
 
 
-## In the morning, once the day's food is under way: the salted fish goes to the store house.
+## In the morning, first of all: the salted fish goes to the store house. (Last of all, it lay there for a day and more in a town whose few porters are always out; and the way is short.)
 static func bring(T: Dictionary, t: float) -> void:
 	for H in houses(T):
 		var key := str(H.key)
@@ -281,6 +291,11 @@ static func renumber(P: Dictionary, no: Callable) -> void:
 			if no.call(str(k)) != "":
 				ways[no.call(str(k))] = H.ways[k]
 		H.ways = ways
+	var sellers := {}
+	for k in P.salting.get("sellers", {}):
+		if no.call(str(k)) != "":
+			sellers[no.call(str(k))] = P.salting.sellers[k]
+	P.salting["sellers"] = sellers
 	P.salting.houses = (P.salting.houses as Array).filter(func(H): return str(H.key) != "")
 
 
@@ -301,9 +316,12 @@ static func plan(f, tid: int, w: Dictionary, out: Dictionary, at_key: Dictionary
 		return float(f._way_cache[k])
 	var goods: Array = rule().takes_live.goods
 	var from := {}                                             # place -> where it is
+	var sellers := {}
 	for st in w.get("stalls", []):
 		if goods.has(str(st.good)) and int(st.service) < idx.size():
 			from["stall:%d" % int(idx[int(st.service)])] = f.services[idx[int(st.service)]].at
+			if str(st.get("seller", "")) != "":
+				sellers["stall:%d" % int(idx[int(st.service)])] = str(st.seller)
 	var stores := {}
 	for k in at_key:
 		if str(k).begins_with("store:"):
@@ -329,7 +347,7 @@ static func plan(f, tid: int, w: Dictionary, out: Dictionary, at_key: Dictionary
 					H.store = k
 		list.append(H)
 		out.places.append(H.key)
-	out["salting"] = {"houses": list}
+	out["salting"] = {"houses": list, "sellers": sellers}
 
 
 ## Before the hours move on: what the town's stock has for them.

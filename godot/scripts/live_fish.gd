@@ -537,8 +537,8 @@ static func _step(T: Dictionary, t: float) -> void:
 	# 4. store houses send on to their stalls: mules and carts wait for a full load, porters take 3
 	if not (NewTime.on and not day_time(t)):
 		if RealCarry.on:
-			_store_legs(T, t)
 			Salting.bring(T, t)                                  # O7: last night's salted fish, to a store house
+			_store_legs(T, t)
 		else:
 			_store_runs(T, t)
 	# 5. person 2 of each family walks to its stall and back with one crate, once a day, when the larder has room
@@ -588,6 +588,16 @@ static func _who(T: Dictionary, cands: Array, n: int, coming: bool, t: float) ->
 
 ## RC2, RC4: the boat leg with Real carrying: the fisher and a child, or the mules given to this house.
 static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> void:
+	var cands := _crew(T, L)
+	while held(T, key) > 0:
+		var c := _who(T, cands, held(T, key), not bool(L.get("landed", false)), t)
+		if c.is_empty():
+			return
+		_send(T, _take(T.places[key], int(c.room)), key, str(L.to), float(L.eff), str(c.kind), str(c.id), t, {"at": L.at})
+
+
+## Who carries away what a boat (or a house) has landed.
+static func _crew(T: Dictionary, L: Dictionary) -> Array:
 	var cands := []
 	for i in int(L.get("mules", 0)):
 		cands.append({"id": "m%d:%s" % [i + 1, str(L.house)], "kind": "mule", "room": load_of("mule")})
@@ -599,11 +609,7 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 	if cands.is_empty():
 		for kind in RealCarry.cfg.carriers.boat_leg:
 			cands.append({"id": "%s%d:%s" % ["c" if str(kind) == "child" else "p", cands.size() + 1, str(L.house)], "kind": str(kind), "room": load_of(str(kind))})
-	while held(T, key) > 0:
-		var c := _who(T, cands, held(T, key), not bool(L.get("landed", false)), t)
-		if c.is_empty():
-			return
-		_send(T, _take(T.places[key], int(c.room)), key, str(L.to), float(L.eff), str(c.kind), str(c.id), t, {"at": L.at})
+	return cands
 
 
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else

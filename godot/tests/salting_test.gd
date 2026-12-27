@@ -139,11 +139,11 @@ func _init() -> void:
 	ok(to_salt(T) == 6, "salt for 6: no more than 6 set out")
 	go(T, 22.1)
 	ok(int(T.salt_note.fish) == 6 and T.salt_note.why == {"salt": 3} and int(T.book.stock.salt) == 0, "no salt: 3 spoil: %s" % str(T.salt_note))
-	T = town(plan(0, 60.0, many), 50, 36, {"stall:1": [[9, 4]]})
+	T = town(plan(0, 60.0, many), 50, int(Works.cfg.works.salting_house.keep_most) - 4, {"stall:1": [[9, 4]]})
 	fill(T, 2)
 	go(T, 22.1)
-	ok(int(T.salt_note.fish) == 4 and T.salt_note.why == {"full": 5}, "room for 4 (40 is enough): %s" % str(T.salt_note))
-	T = town(plan(0, 60.0, many), 50, 36, {"stall:1": [[9, 4]]})
+	ok(int(T.salt_note.fish) == 4 and T.salt_note.why == {"full": 5}, "room for 4 of the most the town keeps: %s" % str(T.salt_note))
+	T = town(plan(0, 60.0, many), 50, int(Works.cfg.works.salting_house.keep_most) - 4, {"stall:1": [[9, 4]]})
 	T.book.limits["salted_fish"] = 0
 	fill(T, 2)
 	go(T, 22.1)
@@ -160,6 +160,17 @@ func _init() -> void:
 	fill(T, 2)
 	go(T, 22.1)
 	ok(int(T.salt_note.fish) == 6 and T.salt_note.why == {"hands": 3}, "two porters, a long way: too few: %s" % str(T.salt_note))
+
+	T = town(plan(0, 60.0, {"carriers": {"mule": 0, "cart": 0, "porter": 0}}), 50, 0, {"stall:1": [[9, 4]]})
+	T.plan.salting["sellers"] = {"stall:1": "h0"}
+	fill(T, 2)
+	go(T, 22.1)
+	ok(int(T.salt_note.fish) == 8 and T.salt_note.why == {"hands": 1} and T.busy.has("s1:h0") and T.busy.has("s2:h0"), "no porters at all: an adult and a child of the stall's family go twice, 8: %s" % str(T.salt_note))
+	T = town(plan(0, 60.0, {"carriers": {"mule": 0, "cart": 0, "porter": 0}}), 50, 0, {"land:f1": [[4, 4]]})
+	T.plan.landings[0].eff = INF
+	fill(T, 2)
+	go(T, 22.1)
+	ok(int(T.salt_note.fish) == 4 and T.busy.has("p1:f1"), "what lies at the boat, with no way to the stall: the fishers take it: %s" % str(T.salt_note))
 
 	# two houses: the nearest first, then the other; anchovies and tuna too, shellfish and lemons not
 	var two := plan(0, 60.0, many)
@@ -221,8 +232,8 @@ func _init() -> void:
 	ok(LiveFish.held(T, "stall:1") == 9 and int(T.book.stock.salt) == 50, "and nothing has moved for it")
 
 	# the card
-	var B := {"stock": {"salt": 0, "salted_fish": 40}, "works_last": {"salting_house": {"note": {"saved": {"a": 9}, "why": {"far": 4}}}}}
+	var B := {"stock": {"salt": 0, "salted_fish": 100}, "works_last": {"salting_house": {"note": {"saved": {"a": 9}, "why": {"far": 4}}}}}
 	var C := Salting.card(B, "a")
-	ok(C.map(func(l): return l.words) == ["Saved 9 last night", "4 spoiled: too far to carry", "40 in town: enough", "No salt: comes by ship"], "the card: %s" % str(C.map(func(l): return l.words)))
+	ok(C.map(func(l): return l.words) == ["Saved 9 last night", "4 spoiled: too far to carry", "100 in town: enough", "No salt: comes by ship"], "the card: %s" % str(C.map(func(l): return l.words)))
 	print("Salting tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
