@@ -241,12 +241,34 @@ func _round_corner(li: int, from: Vector2, to: Vector2, n: Vector2, y: float, s:
 		var turn := n.angle_to(t)
 		var many := maxi(1, ceili(absf(turn) / 0.3))
 		for q in many + 1:
-			var row = _row(li, x, n.rotated(turn * q / many), y, s + 0.1 * q, false, 0.0, solid, M, side, out, INF, 0.0, true)
+			var row = _row(li, x, n.rotated(turn * q / many), y, s + 0.1 * q, false, 0.0, solid, M, side, out, INF, 0.0, 2)
 			if row == null:
 				break
 			row["fan"] = true
 			rows.append(row)
 		return rows
+	return rows
+
+
+## O1: a road's last piece ends where its middle meets a quay's edge. On the side where that edge falls away its own edge has some way to go yet: the bank goes on there
+## in a straight line, and round the corner. e = the edge at the road's end, way = straight on.
+func _to_quay(li: int, e: Vector2, way: Vector2, n: Vector2, y: float, s: float, solid: Dictionary, M, side: float, out: Dictionary) -> Array:
+	var mid := e - n * f.plots.half_w + way * 0.4
+	var quay := _quay(mid, M)
+	if quay < 0 or _quay(e, M) >= 0:
+		return []
+	var far := 0.05
+	while _quay(e + way * far, M) != quay:
+		far += 0.05
+		if far > 3.0:
+			return []
+	var rows := []
+	var many := maxi(1, roundi(far / float(cfg.bank.every)))
+	for q in range(1, many):
+		var row = _row(li, e + way * (far * q / many), n, y, s + far * q / many, false, 0.0, solid, M, side, out, INF, 0.0, 1)
+		rows.append(row)
+	var fan := _round_corner(li, e, e + way * far, n, y, s + far, quay, solid, M, side, out)
+	rows.append_array(fan)
 	return rows
 
 
@@ -274,6 +296,14 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 		var rows := []                                         # null where there is no bank
 		var s := 0.0
 		var last := []                                         # O1: [the edge at the row before, is that on a quay]
+		var closed := pts[0].distance_to(pts[-1]) < 0.01
+		if not closed:
+			var on_to := _to_quay(li, pts[0] + nrm[0] * side * hw, pts[1].direction_to(pts[0]), nrm[0] * side, ys[0], 0.0, solid, M, side, out)
+			on_to.reverse()
+			for r in on_to:
+				if r != null:
+					r.s = -float(r.s)
+			rows.append_array(on_to)
 		for i in pts.size() - 1:
 			var long := pts[i].distance_to(pts[i + 1])
 			var cuts := maxi(1, roundi(long / float(B.every)))
@@ -302,6 +332,8 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 				last = [e, on]
 				rows.append(_row(li, e, n, y, s + long * u, st, absf(ys[i + 1] - ys[i]) / sub, solid, M, side, out, wall, wall_out))
 			s += long
+		if not closed:
+			rows.append_array(_to_quay(li, pts[-1] + nrm[-1] * side * hw, pts[-2].direction_to(pts[-1]), nrm[-1] * side, ys[-1], s, solid, M, side, out))
 		_even(rows)
 		var i := 0
 		while i < rows.size():
@@ -318,7 +350,7 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 	return out
 
 
-func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: float, solid: Dictionary, M, side: float, out: Dictionary, wall: float, wall_out: float, corner := false):
+func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: float, solid: Dictionary, M, side: float, out: Dictionary, wall: float, wall_out: float, past := 0):      # past: O1: 1 = beyond the lane's end, 2 = round a corner
 	var B: Dictionary = cfg.bank
 	var over := _h(e + n * 0.15) - y
 	if over < -0.35:                                           # (far below: a wall stands there)
@@ -329,12 +361,12 @@ func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: f
 	if not some and out.seam.size() > 0 and (out.seam[-1][0] as Vector2).distance_to(e) < 0.4:      # (for the gravel alone a look every half metre will do)
 		return null
 	var code: Array = M.code_at(M.number(li), e, n, y) if over > 0.0 else []
-	if not corner and not code.is_empty() and code[0] == M.OPEN and M.surf[code[1]].has("firm"):      # O1: between a road and a quay that meet at a slant: paved right across, so the hill does not stand on there
+	if past == 0 and not code.is_empty() and code[0] == M.OPEN and M.surf[code[1]].has("firm"):      # O1: between a road and a quay that meet at a slant: paved right across, so the hill does not stand on there
 		_paved_over(e, n, y, code[1], M, out)
 		return null
-	if not corner and (_shut(e + n * 0.15, solid, M) or _shut(e + n * 0.32, solid, M) and _quay(e + n * 0.32, M) < 0):
+	if past == 0 and (_shut(e + n * 0.15, solid, M) or _shut(e + n * 0.32, solid, M) and _quay(e + n * 0.32, M) < 0):
 		return null
-	if not corner and (code if not code.is_empty() else M.code_at(M.number(li), e, n, y))[0] != M.EARTH:         # (a sliver that is paved over, an opening, a drop to what lies below)
+	if past == 0 and (code if not code.is_empty() else M.code_at(M.number(li), e, n, y))[0] != M.EARTH:         # (a sliver that is paved over, an opening, a drop to what lies below)
 		return null
 	out.seam.append([e, n, st])
 	if not some:
@@ -342,12 +374,12 @@ func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: f
 	var W: Array = B.steps if st else B.level
 	var no := li * 2 + (1 if side > 0.0 else 0)
 	var w := minf(float(W[0]) + float(W[1]) * maxf(over, 0.0) + float(W[2]) * noise(s * 0.9, 11 + no), float(B.most))
-	var d := 0.5 if _quay(e + n * 0.32, M) < 0 or corner else 0.32
-	var by_quay := corner
+	var d := 0.5 if _quay(e + n * 0.32, M) < 0 or past == 2 else 0.32
+	var by_quay := past == 2
 	while d < w + 0.3:                                         # as wide as there is room
 		if _shut(e + n * d, solid, M):
 			if _quay(e + n * d, M) >= 0:                       # O1: right up to its wall
-				if corner:
+				if past == 2:
 					d += 0.2
 					continue
 				by_quay = true
@@ -434,7 +466,7 @@ func _cells(run: Array, li: int, out: Dictionary) -> void:
 			var e := (a.e as Vector2).lerp(b.e, u)
 			var o := (a.n as Vector2).lerp(b.n, u)
 			var w := lerpf(a.w, b.w, u)
-			var d := -float(cfg.bank.in_steps if a.st else cfg.bank.in_level)
+			var d := 0.0 if a.has("fan") or b.has("fan") else -float(cfg.bank.in_steps if a.st else cfg.bank.in_level)
 			while d < w - 0.04:
 				var p := e + o * d
 				var c := int((p.y + sh.y) / PlotField.CUT_CELL) * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)
