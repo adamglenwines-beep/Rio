@@ -1,0 +1,7 @@
+The fisherman has the solid legs, long trousers, boots and smooth shirt of the rope toss in his other movements too (plan, O3; Adam: "Good. Give the other movements the same clothes"). Picture, before above now: `docs/progress/adam-feedback-2026-12-28/o3-rope-man-clothes.jpg`.
+- **Where:** at the oars, sitting in the boat, throwing and hauling the net, climbing out, pulling the boat up the beach, pushing it down, walking off with the fish, turning the winch.
+- **The movements are the same.** Compared with where he was before, at 100 moments: head within 6 mm, boots within 4 mm, hands within 10 mm, except for a moment as he climbs out (3.5 cm). There the old head and arm were squashed for a moment; that is gone too.
+- **How:** he is bent by bones now, as for the toss (`rope_man.gd`, `bones_rower.gdshader`, `bones_haul.gdshader`; made by `tools/kit/people/legs/more.py`, see `tools/kit/props/gozzo_new/README.md`). The old man is out of the three files: 68 MB became 33, and he takes about 32 MB less picture memory.
+- **Speed:** a test scene with 24 of him and nothing else took 3 to 4 % longer for a picture (cloud machine; not timed on Adam's card). He has more triangles close by.
+- **Not perfect:** as he swings a leg over the rail his trouser leg is crumpled for a moment. A fold of cloth can shift by up to 2 cm (4 cm at one spot) when he goes from the net to the oars. The child and the crews of the big boats keep the clothes they had.
+- New rule test `rope_man_test` (limits in `data/toss.json`, `bones.others`). The scripted game's words are unchanged.

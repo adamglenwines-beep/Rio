@@ -6,6 +6,6 @@ A fishing family without a boat no longer sits idle: somebody of the family fish
 - **Every fish is counted once,** also when a boat comes or goes in the middle of the day: who had fished that morning does not fish twice (`tests/rod_test.gd`).
 - **The man** is the fisherman of the boats, with movements worked out for the rod (`rod_pose.gd`, `angler_man.gd`). Those far from view are not worked out each frame.
 - **The house card** says "Rods: 1, from the shore" beside what was landed today.
-- **The scripted game** is the same as before up to day 49; then a little different, not poorer on the whole.
+- **The scripted game** is the same as before up to day 49 (it has a boat for every fishing family until then). After that it goes a slightly different way: at the end 101 families in the main town in both, needs met 79% (was 78%), purse 55 coin (was 126), and the second town founded a day earlier. When the only spare boat is lent to explorers for a morning, its family now lands 2 fish that day where it used to land 6 at once when the boat came back.
 - **Not in it:** families that fish for anchovies still need a boat. The salting works take no fish caught with a rod.
 - **Off:** `--norod`. A whole day of a saved town with its boats taken away: `tests/qa/rod.gd`.

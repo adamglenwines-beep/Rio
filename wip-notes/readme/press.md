@@ -1,0 +1,7 @@
+- **The olive press is a house now** (O2): the big low building of 12 by 7 m is gone. Its button stays among the placed buildings. Click it, hover over the houses (the one under the mouse is coloured in) and click one: it becomes the press, with the footprint and the storeys it had.
+- **Same price and use as before:** 40 coin, and one press serves three olive growers. The family living there works it, so it no longer carries goods or sells. Give the house another function and 20 coin come back.
+- **You can tell it from the lane:** a board FRANTOIO over the wide work door, a stone mill with two wheels and an oak screw press beside the house where the ground is free, and at the wall jars of oil, a pile of pressing mats, a worn millstone or mats hung up to dry, as far as there is room. They keep clear of doors, steps and the lane.
+- **Its walls are a soft violet**, as ripe olives are. New picture on the button.
+- An old press building in a saved game is no longer there.
+- Numbers, places and words: `data/press_yard.json`; colour: `data/trades.json` `colours.olive_press`. Code: `scripts/press_yard.gd`. Models: `tools/kit/props/press.py`. Checks: `tests/olive_press_test.gd`, `tests/qa/press.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/olive-press.jpg`.

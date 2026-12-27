@@ -5,3 +5,4 @@ The night sky (Adam's target picture of 27 December 2026; plan, N41). Pictures: 
 - **They come out** from about 18:25 to 20:00 and go the same way before dawn. Near the horizon they are fainter; the clouds pass in front of them and are thinner at night than by day.
 - **The night sky itself** is a lighter blue than the near-black before, so the far hills stand out against it. The town, the sea and the lamps are lit as before, and the windows stay the brightest thing.
 - **Numbers:** `data/night_sky.json` (blue, stars, band, turning, clouds). Rules: `scripts/night_sky.gd`, checked by `tests/night_sky_test.gd`; pictures and times: `tests/qa/night_sky.gd`.
+- **Speed:** a frame takes as long as before, within 1 % (cloud machine without a graphics card, two turns each, a view full of sky too). Not timed on a real card.
