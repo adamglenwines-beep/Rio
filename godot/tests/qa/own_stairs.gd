@@ -152,8 +152,9 @@ func run(m_) -> void:
 			if why == "":
 				made_quay = true
 				for q in f.services:
-					if q.kind == "quay" and q.has("site"):
+					if q.kind == "quay":                                 # (finished at once, not laid stone by stone)
 						q.erase("site")
+						q.erase("laying")
 				f.quays_changed()
 				f.refresh(false)
 				f.finish_steps()

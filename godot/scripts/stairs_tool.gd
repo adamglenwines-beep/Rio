@@ -288,6 +288,8 @@ func _down(top: Vector2, way: Vector2, y: float, land: Callable, rise := 0.0, tr
 		if low < -0.3:                                             # (the open sea, with a step still over it: it only gets deeper)
 			return {"why": "sea"}
 		i = maxi(i + 1, mini(i + int(gap / (rise + tread * 2.0)), most + 1)) if i <= most else i + 1   # (far above the ground the next steps cannot reach it: ground is no steeper than 2 to 1 upwards; asking the ground is the dear part)
+	if n < 2:                                                      # (the ground rises to the very first step: this is not where it falls away)
+		return {"why": "flat"}
 	if n > int(Own.cfg.most):
 		return {"why": "sea" if low < 0.0 else "deep"}
 	if low < -float(Own.cfg.wet) and f.feet().depth(top + way * n * tread) > float(Own.cfg.wet):
@@ -517,7 +519,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 		var top := Vector2.INF
 		for k in 14:                                               # (its line is the wall's foot: the edge lies a little further in)
 			var q: Vector2 = e[0] - way * k * 0.1
-			if Terraces.ground(q.x, q.y) > E - 0.06:
+			if Terraces.ground(q.x, q.y) > E - 0.2:   # (towards its ends the floor sinks a little)
 				top = q
 				break
 		if is_inf(top.x) or not [0.5, 1.0].all(func(u): return Terraces.ground(top.x - way.x * u, top.y - way.y * u) > E - 0.2):   # (level ground behind it: at the wall's end, where it runs out into the hill, there is none, and steps lay there in the field)
@@ -632,7 +634,7 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 	var top: Vector2 = F.top
 	var way: Vector2 = F.way
 	var foot := top + way * float(F.long)
-	if F.on == "terrace" and Terraces.under_way(E.of) or F.on in ["pad", "quay"] and (E.of as Dictionary).has("site"):
+	if F.on == "terrace" and Terraces.under_way(E.of) or F.on in ["pad", "quay"] and ((E.of as Dictionary).has("site") or HarbourSite.still_laid(E.of)):
 		return "works"
 	if F.on == "lane" and float(E.steep) > float(C.road_steep):
 		return "steep"
