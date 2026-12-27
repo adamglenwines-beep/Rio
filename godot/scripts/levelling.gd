@@ -81,8 +81,10 @@ static func carry(things: Array, was: float, now: float, on_it: Callable) -> voi
 ## The ground height at a spot once the platforms are in: `ground` unless a platform is there.
 static var _near := {}                  # v1.274: the 32 m squares a platform reaches into (most ground has none near)
 static var _near_for := 0
+static var turn := 0                    # goes up each time (N20: cart roads look whether the ground is still as they knew it)
 static func pads_new() -> void:
 	_near = {}
+	turn += 1
 	for p in pads:
 		var r := float(p.r) + 0.5
 		for ix in range(floori((p.at.x - r) / 32.0), floori((p.at.x + r) / 32.0) + 1):

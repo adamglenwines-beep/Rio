@@ -61,8 +61,7 @@ const SoftFoot := preload("res://scripts/soft_foot.gd")
 var soft_foot := SoftFoot.new()          # V10: dirt and weeds at the foot of painted houses
 var _feet_sig := 0
 var house_drawn := {}                     # A5 (v1.341): house label -> {"spec", "avoid"}: what each standing house was built from
-var cart_shade: MeshInstance3D = null       # the green / amber / red shading of the ground, shown while the tool is picked
-var _cart_shade_for := ""
+var cart_shade: CartShade = null       # the green / amber / red shading of the ground, shown while the tool is picked
 ## R4 (v1.176, Adam: "it's just not needed"): no lane across a piazza's paving. A path may start or end at a
 ## piazza's edge; a stretch that runs over the paving further in than lane.paving.edge metres is added to
 ## the route's "bad" stretches (shown red, the path not kept) and "paving" is set. Lanes already there (an
@@ -4241,68 +4240,17 @@ func _draw_preview() -> void:
 	preview_mi.mesh = mb.commit({"preview": preview_mat, "ghost": ghost_mat})
 
 
-## D1: the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road
-## may run any way, amber where only across the slope, red where not at all. One flat-coloured square
-## every `shade.cell` metres, laid a little over the ground; made when first wanted.
+## D1: the ground shaded by the hillside rule while the Cart road tool is picked (scripts/cart_shade.gd): made when first wanted, brought up to date each time.
 func _cart_shade_show() -> void:
-	var want: bool = cart_mode and tool == "draw" and land == "island" and CartRoads.on
-	if not want:
+	if not (cart_mode and tool == "draw" and land == "island" and CartRoads.on):
 		if cart_shade:
 			cart_shade.visible = false
 		return
-	var key := "%d|%s" % [Island.isles.size(), str(CartRoads.cfg.shade)]
-	if cart_shade == null or _cart_shade_for != key:
-		if cart_shade:
-			cart_shade.queue_free()
-		_cart_shade_for = key
-		var Z: Dictionary = CartRoads.cfg.shade
-		var cols := [Color(), Color(Z.green[0], Z.green[1], Z.green[2], Z.green[3]), Color(Z.amber[0], Z.amber[1], Z.amber[2], Z.amber[3]), Color(Z.red[0], Z.red[1], Z.red[2], Z.red[3])]
-		var stride := maxi(1, int(Z.cell))
-		var lift := float(Z.lift)
-		var verts := PackedVector3Array()
-		var colours := PackedColorArray()
-		var drawn := {}                                          # island -> squares drawn green, amber, red (for the tests)
-		for i in Island.isles.size():
-			var M := CartRoads.map(i)
-			drawn[str(Island.isles[i].name)] = [0, 0, 0]
-			var m: int = M.n
-			var cls: PackedByteArray = M.cls
-			var half_c := float(stride) * float(Island.isles[i].cell) * 0.5
-			for row in range(0, m, stride):
-				for c in range(0, m, stride):
-					var kind := int(cls[row * m + c])
-					if kind == 0:
-						continue
-					var p := CartRoads.spot(i, row, c)
-					var col: Color = cols[kind]
-					drawn[str(Island.isles[i].name)][kind - 1] += 1
-					var q := [Vector2(p.x - half_c, p.y - half_c), Vector2(p.x + half_c, p.y - half_c), Vector2(p.x + half_c, p.y + half_c), Vector2(p.x - half_c, p.y + half_c)]
-					var v := []
-					for qq in q:
-						v.append(Vector3(qq.x, maxf(height(qq.x, qq.y), 0.0) + lift, qq.y))
-					for t in [0, 1, 2, 0, 2, 3]:
-						verts.append(v[t])
-						colours.append(col)
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = verts
-		arr[Mesh.ARRAY_COLOR] = colours
-		var mesh := ArrayMesh.new()
-		if not verts.is_empty():
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.vertex_color_use_as_albedo = true
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		cart_shade = MeshInstance3D.new()
+	if cart_shade == null:
+		cart_shade = CartShade.new()
 		cart_shade.name = "CartShade"
-		cart_shade.mesh = mesh
-		cart_shade.material_override = mat
-		cart_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cart_shade.set_meta("squares", verts.size() / 6)
-		cart_shade.set_meta("drawn", drawn)
 		add_child(cart_shade)
+	cart_shade.lay()
 	cart_shade.visible = true
 
 

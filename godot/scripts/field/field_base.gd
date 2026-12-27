@@ -293,6 +293,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func services_still() -> Array
 @abstract func pads_still() -> Array
 @abstract func site_foot(s: Dictionary) -> Vector2
+@abstract func site_list(tid := -1) -> Array
 @abstract func _lane_heights() -> void
 @abstract func plan_stale() -> bool
 @abstract func new_game() -> void

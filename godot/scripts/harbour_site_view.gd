@@ -17,7 +17,7 @@ func _init(field: PlotField) -> void:
 ## K-quay: is it shown stone by stone?
 static func by_stones(s: Dictionary) -> bool:
 	HarbourSite.ready()
-	return str(s.kind) == "quay" and QuayLaying.on()
+	return str(s.kind) == "quay" and QuayLaying.on() or str(s.kind) == "terrace"
 
 
 ## K-quay: the ground of a quay that is being laid is dug level as soon as the first stone is there: {"poly"}, or {}.

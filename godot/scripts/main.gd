@@ -2132,6 +2132,7 @@ func _rock_look() -> void:
 		# picture of a wall; toned to the wall's average colour so far walls (flat) match near ones
 		if terrace_piece_mat == null:
 			terrace_piece_mat = terrace_mat.duplicate()
+			terrace_piece_mat.shader = load("res://shaders/plaster_tex.gdshader")      # (N19: the flat face is drawn another way)
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
 		terrace_piece_mat.set_shader_parameter("gain", float(w.gain))

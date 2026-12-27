@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_crops.gd"
 ## K7, step 4 (26 Dec 2026): what a new player reads on the bare map: the goal card, a house's list of functions, and the tool's own words when a wall
-## is too long for a town without a store house. Pictures with the panels, in a plain window. Lines begin with "Crops".
-##   --play --plotdraw --askplots --qa=res://tests/qa/bare_map.gd --do=words --out=DIR
+## needs more stone than the town has. Pictures with the panels, in a plain window. Lines begin with "Crops".
+##   --play --plotdraw --askplots --qa=res://tests/qa/bare_map.gd --do=words --out=DIR [--nopics]
 
 func _do_words() -> void:
 	var T := await _make_town()
@@ -24,7 +24,7 @@ func _do_words() -> void:
 	await _frames(6)
 	await _whole("words-house")
 	f.close_picker()
-	# ---- a wall longer than the heap of stone allows
+	# ---- a wall that needs more stone than the town has
 	var K: int = Terraces.snap(spot).K
 	await _cam(spot, 60, -70, 80)
 	await _crop("Lemons")
@@ -34,7 +34,7 @@ func _do_words() -> void:
 	var long := d.along(0, 34.0)
 	await P._in_move(P._in_at(long.get("at", on_it.at)))
 	print("Crops: the tool says: %s" % f.note)
-	check(f.note.contains("store house"), "too long for the heap: it says so")
+	check(f.note.contains("You can start it"), "more stone than there is: it says that it can be begun (N17)")
 	await _whole("words-tool")
 	# ---- a short wall with too little flat ground for a family: the card and the house say so (not that nothing grows here)
 	await P._in_key(KEY_ESCAPE)
@@ -73,6 +73,8 @@ func _do_words() -> void:
 	await P._in_move(P._in_at(d.along(0, 18.0).get("at", on_it.at)))
 	await P._in_click(P._in_at(d.along(0, 18.0).get("at", on_it.at)))
 	check(Terraces.walls.size() == 1, "a shorter one is built (%s)" % f.terraces().said)
+	check(f.how_to_play().contains("is being built"), "N17: the goal card says that it is being built (%s)" % f.how_to_play())
+	f.terraces().done_now()
 	await P._in_key(KEY_ESCAPE)
 	f.refresh()
 	f.finish_steps()
@@ -96,6 +98,8 @@ func _do_words() -> void:
 
 ## The whole window with its panels.
 func _whole(name: String) -> void:
+	if QA.has("nopics"):                                       # (without a window no picture is ever drawn, and waiting for one never ends)
+		return
 	_quick(false)
 	await _frames(8)
 	await RenderingServer.frame_post_draw

@@ -1532,6 +1532,7 @@ func _set_piazza_fronts() -> void:
 	for s in services:                                        # plots are fitted round every placed building, not laid and then set aside
 		if not Towns.has_piazza(str(s.kind)) and not Founding.is_site(s):   # (W1: nor on what is still being built)
 			plots.keep_out.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	plots.keep_out.append_array(terrace_works())              # N17
 
 
 ## R2: the ground that ramps from a piazza take, with room to come to their foot: no plot is laid there.
@@ -2993,6 +2994,8 @@ static func forget_heights() -> void:
 ## worked out anew; only where it is right beside a lane, a house or something placed, what is drawn at the edge of those is drawn again (over the next
 ## pictures). Who is walking there gets his heights again.
 func on_new_ground(r: Rect2) -> void:
+	if cart_shade != null and cart_shade.visible:             # N20: the shading follows while the Cart road tool is in hand
+		_cart_shade_show()
 	var walk := r.grow(float(Households.cfg.effort.max_off_lane) + 1.0)
 	var by := r.grow(2.0)
 	var placed: bool = services.any(func(s): return by.grow(8.0).has_point(s.at))
@@ -3490,7 +3493,7 @@ func _plan_key() -> String:
 	var last := ""
 	if plots.paths.size() > 0:
 		last = str(plots.paths[-1].pts)
-	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
+	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv) + (str(hash(terrace_works())) if Terraces.at_work else ""), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
 
 
 func plan_stale() -> bool:
@@ -4287,6 +4290,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
 			shapes.append(service_shape(s))
+		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
 			var thin := PackedVector2Array()
@@ -4452,7 +4456,7 @@ func _zd_ppm(at: Vector2) -> float:
 
 
 func _zd_key() -> String:
-	return "%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size()]
+	return "%d|%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size(), hash(terrace_works())]
 
 
 ## What a point can snap to: both edges of every lane, the piazzas' plot lines, and every plot's outline.

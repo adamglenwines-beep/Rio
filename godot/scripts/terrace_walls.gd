@@ -125,7 +125,7 @@ func _vine_batch(key: String, m: Dictionary) -> Array:
 
 
 ## All pieces of one kind in one square of ground: [node, batch].
-func _batch(key: String, m: Dictionary) -> Array:
+func _batch(key: String, m: Dictionary, mine := false) -> Array:      # (mine: of the walls the player built)
 	var node: String = key.get_slice("/", 0)
 	var mesh: Mesh = null
 	if node.begins_with("Wall"):                               # D2
@@ -169,7 +169,10 @@ func _batch(key: String, m: Dictionary) -> Array:
 	var area := Rect2(m.at[0], Vector2.ZERO)
 	for p in m.at:
 		area = area.expand(p)
-	return [mmi, {"mm": mm, "xf": m.xf, "at": m.at, "feet": m.feet, "area": area.grow(4.0)}]
+	var made := {"mm": mm, "xf": m.xf, "at": m.at, "feet": m.feet, "area": area.grow(4.0)}
+	if mine and mm.use_custom_data:    # N19
+		made["cus"] = m.cus
+	return [mmi, made]
 
 
 # ---------------------------------------------------------------- K7: the walls the player builds (scripts/terrace_view.gd says when)
@@ -187,9 +190,6 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 	var many := {}
 	own[w.id] = {"many": many, "vines": _vmany, "rocks": PackedVector3Array(), "mark": own_mark(w)}
 	var line: PackedVector2Array = w.line
-	if float(w.built) < 1.0:
-		var acc := Terraces.lengths(line)
-		line = Terraces.piece(line, acc, 0.0, maxf(0.1, float(w.len) * float(w.built)))
 	var top := PackedVector2Array()                            # the wall's top edge: where the hill is LEAN higher than at its foot
 	var E: float = w.K * Terraces.H + Terraces.LEAN
 	for p in line:
@@ -211,6 +211,14 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 	_wall = {}
 	_vmany = {}
 	_keys_of(int(w.id), keys)
+
+
+## N17: the stones of a wall that is being built, for scripts/terrace_laying.gd: {what and where -> its lists}. They are not among the walls' own batches.
+func works_lay(w: Dictionary) -> Dictionary:
+	own_lay(w, {})
+	var many: Dictionary = own[w.id].many
+	own.erase(w.id)
+	return many
 
 
 ## What a wall was laid from: when it is something else, it has to be laid again.
@@ -253,7 +261,7 @@ func own_show(keys: Dictionary) -> void:
 				all[list] = all[list] + m[list]
 		if all.is_empty():
 			continue
-		var made := _batch(key, all) if sort == "many" else _vine_batch(key, all)
+		var made := _batch(key, all, true) if sort == "many" else _vine_batch(key, all)
 		if made.is_empty():
 			continue
 		if sort == "many":
@@ -827,6 +835,12 @@ func rehide() -> void:
 		for i in bt.xf.size():
 			var built := cover != null and cover.wear_at(bt.at[i]) > limit
 			var xf: Transform3D = bt.xf[i]
+			if bt.has("cus") and cover != null and not feet.is_empty():      # N19: his own walls run on right up to what is built across them
+				var left: Array = _left_of(xf, feet[i * 3], feet[i * 3 + 1], limit)
+				built = left.is_empty()
+				if not built:
+					xf = left[0]
+					mm.set_instance_custom_data(i, (bt.cus[i] as Color) * float(left[1]))
 			if not built and not here.is_empty():
 				if mm.use_custom_data:                          # (a stretch that only reaches into its side runs up against it)
 					built = _on_one(here, bt.at[i], 2)
@@ -854,6 +868,89 @@ func rehide() -> void:
 							xf.basis.z *= clampf((d - 0.2) / wide, 0.1, 0.9)
 							break
 			mm.set_instance_transform(i, xf)
+
+
+## N19 (27 Dec 2026): a stretch of a wall the player built is left out only where a lane, a house or a piazza lies on it. (Trodden earth beside a lane was enough
+## before: then the stretches near it went, and behind them the ground's own face showed, a picture of another, grey stone.) Where only a part of it is
+## covered, the stretch is made shorter and ends there. [where it stands now, how much of it is left (0 to 1)], or [] when nothing is.
+## (Mend: a lane that runs along the wall at a small angle lies on its top edge long before it reaches its foot. The stones run on there, behind the lane's own
+## wall, until that hides them all; before, they stopped at once, and two or three metres of the ground's flat face showed in between.)
+func _left_of(xf: Transform3D, foot0: Vector2, foot1: Vector2, limit: float) -> Array:
+	var way := Vector2(xf.basis.x.x, xf.basis.x.z)
+	var mid := Vector2(xf.origin.x, xf.origin.z)
+	if cover.wear_at(mid) <= 0.0 and cover.wear_at(mid + way) <= 0.0 and cover.wear_at(mid - way) <= 0.0:
+		return [xf, 1.0]                                       # (nothing is near)
+	const N := 8
+	var near := _houses_by(mid)
+	var stick := float(TerraceLook.cfg.wall.under_lane)
+	var high := xf.origin.y
+	var sink := PackedFloat32Array()                           # how far each piece has to go down to stay under what lies on its top edge
+	var from := -1
+	var best := Vector2i(0, 0)                                 # the longest piece on which nothing lies: from, to
+	for k in N + 1:
+		var u := (k * 2.0 + 1.0) / N - 1.0
+		var free := k < N
+		var down := 0.0
+		if free:
+			var top := xf.origin.y + xf.basis.x.y * u
+			var foot := foot0.lerp(foot1, (u + 1.0) * 0.5)
+			var on := _covered(mid + way * u, limit, near)
+			if _covered(foot, limit, near):                    # (steps that go down in front of it cover only what of it is lower than they are)
+				free = not on and _lane_top(foot) > -INF and _lane_top(foot) < top - stick
+			elif on:
+				down = top + 0.05 - _lane_top(mid + way * u)
+				free = down < stick
+		sink.append(maxf(down, 0.0))
+		if free and from < 0:
+			from = k
+		elif not free and from >= 0:
+			if k - from > best.y - best.x:
+				best = Vector2i(from, k)
+			from = -1
+	for k in range(best.x, best.y):
+		xf.origin.y = minf(xf.origin.y, high - sink[k])
+	if best == Vector2i(0, N):
+		return [xf, 1.0]
+	var part := float(best.y - best.x) / N
+	if part * way.length() < 0.35:
+		return []
+	xf.origin += xf.basis.x * (float(best.x + best.y) / N - 1.0)
+	xf.basis.x *= part
+	return [xf, part]
+
+
+## How high the lane or the piazza lies that is here; under everything where it is neither.
+func _lane_top(p: Vector2) -> float:
+	var f := cover.field
+	if f.plots.lane_dist(p) < f.plots.half_w + 0.1:
+		return f.lane_y_at(p)
+	return PlotField.height(p.x, p.y) if f._on_pad(p) else -INF
+
+
+## The outlines of the houses, yards and ramps that may reach a stretch of wall here.
+func _houses_by(p: Vector2) -> Array:
+	var out := []
+	for list in [cover.field.plots.houses, cover.field.yards]:
+		for h in list:
+			var q: Vector2 = h.poly[0]
+			if q.distance_squared_to(p) < 900.0:
+				out.append(PackedVector2Array(h.poly))
+	for r in cover.field.ramps().on_ground():
+		if (r.top as Vector2).distance_squared_to(p) < 900.0:
+			out.append(Ramps.shape(r))
+	return out
+
+
+## Does a lane, a house, a yard or a paved place lie here (not only earth trodden round one)? `near`: _houses_by. (Mend: beside a lane the earth is trodden
+## bare for a metre and more, and was taken for the lane itself.)
+func _covered(p: Vector2, limit: float, near: Array) -> bool:
+	var worn := cover.wear_at(p)
+	if worn <= limit:
+		return false
+	var lane := cover.field.plots.lane_dist(p) - cover.field.plots.half_w
+	if lane < 0.1 or (worn > 0.97 and lane > 1.6):
+		return true
+	return near.any(func(q) -> bool: return Geometry2D.is_point_in_polygon(p, q)) or cover.field._on_pad(p)
 
 
 ## D2: the outlines of the placed buildings: [the rectangle it lies in, a little wider than it is, its inner part]. (The trodden ground, `cover`,
