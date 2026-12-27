@@ -76,6 +76,11 @@ words in chunk D1.
   Sonnet 5.6 (`model: 'sonnet'`; see that it really is 5.6). Building, mending, judging, and anything that joins branches stays on Opus 5.6. **Small jobs of words and numbers go to Sonnet too** (Adam, 27 Dec, ticked: "Small jobs on Sonnet"): a text, a price, a limit, a box in a menu, an entry taken out, where a test or one
   look shows that it is right. Opus reads the change once before it is published. Not for looks, movement or rules that reach into other rules. Jobs in hand stay as they are. If a Sonnet helper's result looks
   wrong, have it done again on Opus. Leave helpers that are running now as they are.
+- **You choose the model and the effort for each job** (Adam, 28 Dec, 1:25 am: "I'm very happy for Code to decide what model and usage or effort it recommends", "for each of the jobs"). Where this differs from the line above, this one counts.
+  - Before you start, go through the open boxes and give each a model and an effort, with the reason in a few words. Show him the list in the run's chat, short and in plain words, and go on without waiting for his answer. Change a choice when a job turns out harder or easier, and say so.
+  - High for hard jobs (O4, O1), medium or low for simple ones. **Never max.** xhigh only for a job that is still short after two or three tries.
+  - It holds for the helpers. The main chat's own setting is his (high now): tell him when you think he should change it.
+  - Finish as quickly as possible, but as well as possible (his wish). Write the model and effort that were really used in the job log, as before.
 - **Model painting goes to GitHub's machines too** (same message): the Blender bakes that run for minutes on this machine's four cores. Try it with the next one that comes up, the way
   C3 sends the game, with Blender kept between runs. The repo and its runs are public, so no photos and nothing from `Rio-reference` go along. If it does not work within about an
   hour, leave it and say why in `claude/engine-facts.md`.
