@@ -173,7 +173,7 @@ func preview(mb: MeshBuilder, pts: Array, closed: bool, R: Dictionary) -> void:
 			for sd: float in [-1.0, 1.0]:
 				var y: float = T.ys[k] + (sd * hw * float(T.tilt[k]) if k < T.tilt.size() else 0.0)
 				var q := p[k] + (L.nrm[k] as Vector2) * hw * sd
-				c.append(Vector3(q.x, maxf(y, 0.0) + 0.14, q.y))
+				c.append(Vector3(q.x, maxf(maxf(y, f.height(q.x, q.y)), 0.0) + 0.14, q.y))      # (where it will be cut into the hill it lies on the ground: else one does not see it)
 		mb.quad("preview", c[0], c[1], c[3], c[2], Vector3.UP, ROAD)
 	for at_ in T.rims:                                          # the piazza's edge as it will be
 		var rim: PackedVector2Array = T.rims[at_][0]
