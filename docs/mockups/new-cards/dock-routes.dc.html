@@ -8,43 +8,46 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap">
 <style>
 body{margin:0}
-a{color:#2f5d3a}a:hover{color:#1d3f26}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #d99a2b;outline-offset:2px}
+a{color:#e8cf94}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible{outline:2px solid #ffd873;outline-offset:-2px}
 .scene{background:#26312f url(/_blob/bdc097a0dc78a03411487bbb4bf1052b) center/cover}
 .chart{background:url(/_blob/f252d859900587e18a6820b7633f2e94) 0 -46px/920px 700px}
+.head{background:#3b4d5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 14a14 14 0 0 1 28 0M7 14a7 7 0 0 1 14 0' fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.5'/%3E%3C/svg%3E")}
+.glass{background:rgba(26,23,18,.88);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 </style>
 </helmet>
-<div class="scene" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; color: #33281b; font-variant-numeric: lining-nums">
-<div style="position: absolute; inset: 0; background: rgba(18,14,10,0.42)"></div>
-<div style="position: absolute; left: 60px; top: 50px; width: 1480px; height: 800px; display: flex; flex-direction: column; background: #eadfc4; border-radius: 8px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5)">
+<div class="scene" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; color: #f1e8d4; font-variant-numeric: lining-nums tabular-nums">
+<div style="position: absolute; inset: 0; background: rgba(18,14,10,0.12)"></div>
+<div class="glass" style="position: absolute; left: 60px; top: 50px; width: 1480px; height: 800px; display: flex; flex-direction: column;">
 
-<div style="height: 64px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 24px; background: #33281d; color: #f3e7ca">
-<h1 style="margin: 0; font-family: Alegreya, Georgia, serif; font-size: 30px; line-height: 1">Porto Vecchio dock</h1>
+<div class="head" style="height: 64px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 24px;">
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1">Porto Vecchio dock</h1>
 <div style="display: flex; gap: 8px; margin-left: auto">
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #4a3b2b; font-size: 19px; font-weight: 700">Boats</button>
-<button type="button" aria-pressed="true" style="height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #eadfc4; color: #33281b; font-size: 19px; font-weight: 700">Routes</button>
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #4a3b2b; font-size: 19px; font-weight: 700">New town</button>
+<button type="button" style="height: 44px; padding: 0 20px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #c9d2d8">Boats</button>
+<button type="button" aria-pressed="true" style="height: 44px; padding: 0 20px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #ffd873">Routes</button>
+<button type="button" style="height: 44px; padding: 0 20px; font-size: 20px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #c9d2d8">New town</button>
 </div>
-<button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: #8f3a24; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
+<button type="button" aria-label="Close" style="width: 44px; height: 44px; display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="#fff" stroke-width="1.5"></circle><path d="M7.5 7.5l7 7M14.5 7.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"></path></svg></button>
 </div>
 
 <div style="flex: 1; display: flex; min-height: 0">
 <div style="width: 560px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 16px">
 
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<div title="Gozzi free" style="background: #dccdaa; border-radius: 6px; padding: 8px; display: flex; align-items: center; gap: 6px"><img src="/_blob/2f06f2300d5afa99a085608ad7cfb0cd" alt="Gozzo" style="width: 56px; height: 56px"><div><b style="font-size: 25px; line-height: 1">1</b><span style="font-size: 18px"> / 3</span></div></div>
-<div title="Tartane free" style="background: #dccdaa; border-radius: 6px; padding: 8px; display: flex; align-items: center; gap: 6px"><img src="/_blob/f68a931e4d103a3b505feb055cc19d14" alt="Tartana" style="width: 56px; height: 56px"><div><b style="font-size: 25px; line-height: 1">0</b><span style="font-size: 18px"> / 1</span></div></div>
-<div title="Leudi free" style="background: #dccdaa; border-radius: 6px; padding: 8px; display: flex; align-items: center; gap: 6px"><img src="/_blob/43c4f824860f34ae9c38538c2ad4fd65" alt="Leudo" style="width: 56px; height: 56px; opacity: 0.55"><div><b style="font-size: 25px; line-height: 1">0</b><span style="font-size: 18px"> / 0</span></div></div>
-<div title="Berths in use" style="background: #dccdaa; border-radius: 6px; padding: 8px; display: flex; align-items: center; gap: 6px"><img src="/_blob/fd437ea1d0c4c9812338630a3f6ed8fa" alt="Berths" style="width: 56px; height: 56px"><div><b style="font-size: 25px; line-height: 1">3</b><span style="font-size: 18px"> / 8</span></div></div>
+<div title="Gozzi free" style="padding: 4px 6px; display: flex; align-items: center; gap: 6px"><img src="/_blob/2f06f2300d5afa99a085608ad7cfb0cd" alt="Gozzo" style="width: 56px; height: 56px"><div><b style="font-size: 25px; line-height: 1">1</b><span style="font-size: 18px"> / 3</span></div></div>
+<div title="Tartane free" style="padding: 4px 6px; display: flex; align-items: center; gap: 6px"><img src="/_blob/f68a931e4d103a3b505feb055cc19d14" alt="Tartana" style="width: 56px; height: 56px"><div><b style="font-size: 25px; line-height: 1">0</b><span style="font-size: 18px"> / 1</span></div></div>
+<div title="Leudi free" style="padding: 4px 6px; display: flex; align-items: center; gap: 6px"><img src="/_blob/43c4f824860f34ae9c38538c2ad4fd65" alt="Leudo" style="width: 56px; height: 56px; opacity: 0.55"><div><b style="font-size: 25px; line-height: 1">0</b><span style="font-size: 18px"> / 0</span></div></div>
+<div title="Berths in use" style="padding: 4px 6px; display: flex; align-items: center; gap: 6px"><img src="/_blob/fd437ea1d0c4c9812338630a3f6ed8fa" alt="Berths" style="width: 56px; height: 56px"><div><b style="font-size: 25px; line-height: 1">3</b><span style="font-size: 18px"> / 8</span></div></div>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 8px">
+<div aria-hidden="true" style="height: 1px; background: linear-gradient(90deg, transparent, #b7a271, transparent)"></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
 <sc-for list="{{ routes }}" as="r" hint-placeholder-count="4">
-<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="display: flex; align-items: center; gap: 12px; height: 84px; padding: 0 14px 0 8px; border: 0; border-radius: 6px; text-align: left; background: {{ r.bg }}; color: {{ r.ink }}">
+<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="display: flex; align-items: center; gap: 12px; height: 84px; padding: 0 14px 0 8px; border: 0; text-align: left; background: {{ r.bg }}; color: {{ r.ink }}">
 <img src="{{ r.pic }}" alt="{{ r.good }}" style="width: 68px; height: 68px">
 <div style="flex: 1; min-width: 0"><div style="font-size: 22px; font-weight: 800; line-height: 1.15">{{ r.town }}</div><div style="font-size: 18px; line-height: 1.25">{{ r.when }}</div></div>
 <sc-if value="{{ r.stuck }}" hint-placeholder-val="{{ false }}"><img src="/_blob/fea57afc557fdd7d057a97a3d5812af3" alt="Waiting" style="width: 34px; height: 34px"></sc-if>
@@ -54,7 +57,7 @@ button:focus-visible{outline:3px solid #d99a2b;outline-offset:2px}
 </sc-for>
 </div>
 
-<button type="button" style="margin-top: auto; height: 56px; border: 0; border-radius: 6px; background: #2f5d3a; color: #fff; font-size: 23px; font-weight: 800">New route</button>
+<button type="button" style="margin-top: auto; height: 56px; border: 1px solid #ffd873; background: rgba(255,216,115,.12); color: #ffd873; font-size: 23px; font-weight: 800">New route</button>
 </div>
 
 <div style="width: 920px; display: flex; flex-direction: column">
@@ -69,29 +72,29 @@ button:focus-visible{outline:3px solid #d99a2b;outline-offset:2px}
 <circle cx="640" cy="510" r="8" fill="#f3e7ca" stroke="#33281b" stroke-width="3"></circle>
 <circle cx="352" cy="96" r="8" fill="#f3e7ca" stroke="#33281b" stroke-width="3" stroke-dasharray="4 3"></circle>
 </svg>
-<div style="position: absolute; left: 404px; top: 366px; padding: 2px 10px; background: #33281d; color: #f3e7ca; border-radius: 4px; font-size: 20px; font-weight: 700">Porto Vecchio</div>
-<div style="position: absolute; left: 374px; top: 462px; padding: 1px 8px; background: #eadfc4; border-radius: 4px; font-size: 18px; font-weight: 700">Cala del Ceppo</div>
-<div style="position: absolute; left: 690px; top: 500px; padding: 1px 8px; background: #eadfc4; border-radius: 4px; font-size: 18px; font-weight: 700">Cala dello Spalmatoio</div>
-<div style="position: absolute; left: 378px; top: 74px; padding: 1px 8px; background: #eadfc4; border-radius: 4px; font-size: 18px; font-weight: 700">Cala Scirocco, being built</div>
+<div style="position: absolute; left: 404px; top: 366px; padding: 2px 10px; background: rgba(26,23,18,.9); color: #ffd873; font-size: 20px; font-weight: 700">Porto Vecchio</div>
+<div style="position: absolute; left: 374px; top: 462px; padding: 1px 8px; background: rgba(26,23,18,.78); font-size: 18px; font-weight: 700">Cala del Ceppo</div>
+<div style="position: absolute; left: 690px; top: 500px; padding: 1px 8px; background: rgba(26,23,18,.78); font-size: 18px; font-weight: 700">Cala dello Spalmatoio</div>
+<div style="position: absolute; left: 378px; top: 74px; padding: 1px 8px; background: rgba(26,23,18,.78); font-size: 18px; font-weight: 700">Cala Scirocco, being built</div>
 <img src="{{ sel.boat }}" alt="{{ sel.boatName }}" style="position: absolute; left: {{ sel.bx }}; top: {{ sel.by }}; width: 74px; height: 74px">
 </div>
 
-<div style="flex: 1; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #dccdaa">
+<div style="flex: 1; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: rgba(0,0,0,.3)">
 <img src="{{ sel.pic }}" alt="{{ sel.good }}" style="width: 66px; height: 66px">
 <div style="width: 220px"><div style="font-size: 22px; font-weight: 800; line-height: 1.1">{{ sel.good }}</div><div style="font-size: 18px; line-height: 1.25">to {{ sel.town }}</div></div>
 <div style="display: flex; align-items: center; gap: 6px">
-<button type="button" aria-label="One boat fewer" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: #c4b186; font-size: 28px; font-weight: 800; line-height: 1">−</button>
+<button type="button" aria-label="One boat fewer" style="width: 44px; height: 44px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); font-size: 28px; font-weight: 800; line-height: 1">−</button>
 <img src="{{ sel.boat }}" alt="{{ sel.boatName }}" style="width: 58px; height: 58px"><b style="font-size: 25px">1</b>
-<button type="button" aria-label="One boat more" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: #c4b186; font-size: 28px; font-weight: 800; line-height: 1">+</button>
+<button type="button" aria-label="One boat more" style="width: 44px; height: 44px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); font-size: 28px; font-weight: 800; line-height: 1">+</button>
 </div>
 <div style="display: flex; align-items: center; gap: 6px; margin-left: 10px">
-<button type="button" aria-label="More often" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: #c4b186; font-size: 28px; font-weight: 800; line-height: 1">−</button>
+<button type="button" aria-label="More often" style="width: 44px; height: 44px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); font-size: 28px; font-weight: 800; line-height: 1">−</button>
 <div style="width: 92px; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.1">{{ sel.every }}</div>
-<button type="button" aria-label="Less often" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: #c4b186; font-size: 28px; font-weight: 800; line-height: 1">+</button>
+<button type="button" aria-label="Less often" style="width: 44px; height: 44px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); font-size: 28px; font-weight: 800; line-height: 1">+</button>
 </div>
 <div style="display: flex; gap: 8px; margin-left: auto">
-<button type="button" aria-label="Pause this route" style="width: 48px; height: 48px; border: 0; border-radius: 6px; background: #c4b186; display: grid; place-items: center"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M4 2v16M14 2v16" stroke="#33281b" stroke-width="5"></path></svg></button>
-<button type="button" aria-label="Delete this route" style="width: 48px; height: 48px; border: 0; border-radius: 6px; background: #8f3a24; display: grid; place-items: center"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 5h16M7 5V2h6v3M4 5l1 15h10l1-15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"></path></svg></button>
+<button type="button" aria-label="Pause this route" style="width: 48px; height: 48px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); display: grid; place-items: center"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M4 2v16M14 2v16" stroke="#f1e8d4" stroke-width="4"></path></svg></button>
+<button type="button" aria-label="Delete this route" style="width: 48px; height: 48px; border: 1px solid #8d7d5b; background: rgba(0,0,0,.35); display: grid; place-items: center"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 5h16M7 5V2h6v3M4 5l1 15h10l1-15" fill="none" stroke="#ff8f73" stroke-width="2.2" stroke-linejoin="round"></path></svg></button>
 </div>
 </div>
 </div>
@@ -113,8 +116,8 @@ class Component extends DCLogic {
       { good: 'Stone', pic: B + '29c721d18026c3d41645e2308aca58df', town: 'Cala Scirocco', when: 'No tartana free', every: 'Every day', boat: tart, boatName: 'Tartana', load: 0, hold: 30, stuck: true, d: sciro, bx: '400px', by: '290px' },
     ];
     const i = this.state.i, sel = R[i];
-    const routes = R.map((r, k) => ({ ...r, stuck: !!r.stuck, on: k === i, pick: () => this.setState({ i: k }), bg: k === i ? '#2f5d3a' : '#dccdaa', ink: k === i ? '#ffffff' : '#33281b' }));
-    const lines = [spalm, sciro].map((d) => { const on = d === sel.d; return { d, colour: on ? '#ffd873' : '#f3e7ca', w: on ? 7 : 4, under: on ? 12 : 7, dash: on ? '1 0' : '2 12' }; });
+    const routes = R.map((r, k) => ({ ...r, stuck: !!r.stuck, on: k === i, pick: () => this.setState({ i: k }), bg: k === i ? 'rgba(255,240,205,.14)' : 'transparent', ink: r.stuck ? '#ff8f73' : '#f1e8d4' }));
+    const lines = [spalm, sciro].map((d) => { const on = d === sel.d; return { d, colour: on ? '#ffd873' : '#f1e8d4', w: on ? 7 : 4, under: on ? 12 : 7, dash: on ? '1 0' : '2 12' }; });
     return { routes, sel, lines };
   }
 }

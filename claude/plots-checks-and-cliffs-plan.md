@@ -501,8 +501,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
   must still be possible (which store it loads from and lands in, by land, no-dock towns, new town sites). The Boats and New town pages are **not drawn yet: leave them as they are**.
 - [ ] **UI2 · go · The production screen.** As `production.png`: made against wanted in two bars for each good, a warning where it runs short, and on the right the picked good's line over time, how much is short and what would mend it. "To fix it" names only a cause the game really knows; with none known, leave the box out.
 - **House card: not approved.** He wants it closer to Manor Lords; a second mock-up is with him. Do not build it.
-- **Changed 10:39 am: all cards take the dark style of the new house card** (Adam: "I do love the current house card mock-up graphics style. Please apply that style to the other cards"). The layouts stay as approved; the cream colours do not. New pictures will replace the two here.
-  **Do not start UI1 or UI2 until this line says "the dark pictures are in".**
+- **Changed 10:39 am: all cards take the dark style of the new house card** (Adam: "I do love the current house card mock-up graphics style. Please apply that style to the other cards"). The layouts stay as approved; the cream colours do not. **The dark pictures are in** (28 Dec): `dock-routes.png` and `production.png` are the new ones. UI1 and UI2 may start in their turn.
 - **When:** after KA9 and before N14 with N15 (Claude's pick). They come out before S2 splits the big files.
 
 ## Part S: from the talk on Foundation and Manor Lords (Adam, 28 Dec 2026, 10:39 am: "Love all your other points! Approved")
