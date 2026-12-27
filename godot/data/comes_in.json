@@ -22,7 +22,7 @@
   "roll": 2.6, "beats": 1.7, "dies": 1.5, "lasts": 6.0, "back": 0.07, "fastest": 6.0
  },
  "oars": {
-  "about": "In the bend the oar on the inner side holds water while the other pulls: from = degrees of turn in each metre at which it begins to, full = at which it does wholly; drop = metres its blade lies under the water; eases = seconds to change. fastest = not at a game speed above this.",
-  "from": 2.0, "full": 5.0, "drop": 0.16, "eases": 0.5, "fastest": 6.0
+  "about": "In the bend the oar on the inner side holds water while the other pulls: from = degrees of turn in each metre at which it begins to, full = at which it does wholly; drop = metres its blade lies under the water; eases = seconds to change.",
+  "from": 2.0, "full": 5.0, "drop": 0.16, "eases": 0.5
  }
 }
