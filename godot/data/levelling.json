@@ -13,5 +13,7 @@
  "parapet": 0.0,
  "step_rise": 0.18,
  "step_tread": 0.32,
- "step_width": 2.4
+ "step_width": 2.4,
+ "about_fronts": "KA7: where a house stands right behind the edge of a piazza that was cut into the slope, the house holds the hill back: no wall there, the paving runs up to the house, and the wall ends against the house's corner. behind = how far behind the levelled edge the house front may stand at most. high = a house whose floor is no more than this over the piazza belongs to it; one that stands higher counts only where its front is less than high_behind behind the edge, and not at all from high_most up. low = nor one whose floor lies this far under it. paved_under = how far the paving runs in under the front. cut_under = how far behind the front, under the house, the hill is not drawn (seen from the piazza's middle; a big door lies half a metre deep, and a house may stand at an angle). on = a front goes on along the same house to its corner even where the house stands up to this far behind the edge, unless a lane passes right before it. run_out = where the hill is too low for a wall (wall_from), or the front stops in the middle of a house and the hill is no higher than run_high there, no stones end the paving (they would stand before a door): over at least run_out metres along the house, or run_slope times the height, the paving rises to the hill. run_in = over how many metres it does so at its outer edge. gap = between two houses closer together than this the wall runs straight from one to the other.",
+ "fronts": {"behind": 2.4, "high": 0.7, "high_behind": 0.25, "high_most": 2.6, "low": 0.35, "paved_under": 0.4, "cut_under": 1.8, "on": 4.5, "run_out": 1.5, "run_slope": 2.5, "run_high": 0.8, "run_in": 0.6, "gap": 2.6}
 }

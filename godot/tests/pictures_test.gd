@@ -54,8 +54,8 @@ func _init() -> void:
 func _bumps(cfg: Dictionary) -> void:
 	if int(cfg.kinds.bumps.get("compress/mode", 1)) != 2:
 		return
-	var plaster := FileAccess.get_file_as_string("res://shaders/plaster_tex.gdshader")
-	ok("nm.z = sqrt(" in plaster, "plaster_tex.gdshader works out the third direction of its bumps")
+	var plaster := FileAccess.get_file_as_string("res://shaders/plaster_tex.gdshaderinc")
+	ok("nm.z = sqrt(" in plaster, "plaster_tex.gdshaderinc works out the third direction of its bumps")
 	# what the game itself gets from such a picture: x and y as before, and lengths that leave room for the third
 	var img := (load("res://textures/cobble_n.jpg") as Texture2D).get_image()
 	ok(img.get_format() == Image.FORMAT_RGTC_RG, "cobble_n is packed as two directions")
