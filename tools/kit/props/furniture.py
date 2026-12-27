@@ -18,8 +18,8 @@ from common import M, Part, Piece, Vector, bake_ao, instance, node  # noqa: E402
 
 C.MANIFEST = os.path.join(C.GODOT, "data", "kit_furniture.json")
 C.COLOURS.update({
-    "FurnWood": ((0.52, 0.30, 0.16), 0.7, {}),
-    "FurnTop": ((0.62, 0.39, 0.22), 0.65, {}),
+    "FurnWood": ((0.46, 0.275, 0.155), 0.7, {}),
+    "FurnTop": ((0.56, 0.365, 0.215), 0.65, {}),
     "Rush": ((0.76, 0.64, 0.38), 0.95, {}),
     "PackPine": ((0.66, 0.53, 0.36), 0.9, {}),
     "PackStraw": ((0.80, 0.68, 0.38), 0.95, {}),
@@ -224,11 +224,11 @@ def furniture_crate():
         p.add("PackStraw", [o - s, o + s, o + e, o + Vector((0, 0, c * 2))], [(0, 1, 2), (1, 3, 2), (3, 0, 2)])
     p.tone = None
     crate = p.finish()
-    ch = chair_part("CrateChair").finish()
+    ch = chair_part("CrateChair").finish(parent=crate)             # (one piece with the crate: two side by side would be two forms of it)
     ch.matrix_basis = M((0, -0.01, 0.03), (0, 0, 0))
     bake_ao(crate, others=[ch], ground=True, dist=0.3, rays=20)
     bake_ao(ch, others=[crate], ground=False, dist=0.3, rays=20)
-    return [crate, ch]
+    return [crate]
 
 
 PIECES = [
