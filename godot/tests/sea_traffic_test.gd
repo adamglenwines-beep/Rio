@@ -101,8 +101,15 @@ func _init() -> void:
 	var then := one.duplicate(true)
 	then.erase("out")
 	then["back"] = [0.1, 0.3]
-	var got := z.place(one, then)
-	ok(got == {"out": 4.0, "back": 4.0}, "beside a boat that leaves at the same moment, and clear of the one it will meet tomorrow (%s)" % str(got))
+	var got := z.place([[one, then]])
+	ok(got == {"which": 0, "out": 4.0, "back": 4.0}, "beside a boat that leaves at the same moment, and clear of the one it will meet tomorrow (%s)" % str(got))
+	var narrow := SeaTraffic.new([_boat("k", line, 0.1, 0.3, {"sides": [0.0], "lates": [0.0]})], func(_p: Vector2) -> bool: return false)
+	narrow.work(10000.0)
+	var soon := {"key": "voyage:x3", "ln": 7.1, "bm": 2.2, "home": line[0], "way": line, "out": [0.1, 0.3], "seen": false, "sides_out": [0.0]}
+	var later := soon.duplicate(true)
+	later["out"] = [0.13, 0.3]
+	later["waits"] = 0.03
+	ok(int(narrow.place([[soon, {}], [later, {}]]).which) == 1 and narrow._tracks[1].there[int(0.115 * narrow._n)] == 1, "where there is no room to the side it casts off a little later, and lies ready until then")
 	# 9. the numbers
 	for l in (SeaTraffic.cfg.late as Array) + (SeaTraffic.cfg.wait as Array):
 		ok(float(l) >= 0.0 and float(l) <= 0.1, "nobody waits longer than a tenth of a day")

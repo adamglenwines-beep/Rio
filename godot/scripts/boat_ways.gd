@@ -155,32 +155,47 @@ func _ships() -> Array:
 ## N34: one founding trip, or a boat away exploring, as sea_traffic.gd wants it: what of it falls into today (the rest of its way it does tomorrow).
 ## It is not there before it leaves and after it is home. The side it keeps to on a leg is looked for before that leg begins, among the ways the others
 ## have by now; under way it cannot give way: then the others do.
-func _trip(e: Array, tomorrow := false) -> Dictionary:
+func _trip(e: Array) -> Dictionary:
 	var v: Dictionary = e[1]
 	var p: PackedVector2Array = v.get("path", PackedVector2Array([v.a, v.b]))
+	var key: String = "voyage:" + e[0]
+	if v.has("home") and not _keeps(key, "back", p):
+		_keep(key, "back", p, 0.0)                              # (its course is the very way it came)
+	if plan != null and not _keeps(key, "out", p) and e[3][0][0] == "out" and float(e[3][0][2]) > 0.0 and float(e[3][0][1]) < 1.0:
+		var may_be := []
+		for w in SeaTraffic.cfg.ready:
+			may_be.append([_facts(e, p, float(w)), _facts(e, p, float(w), true)])
+		var c := plan.place(may_be)
+		for leg in ["out", "back"]:
+			if c.has(leg):
+				_keep(key, leg, p, float(c[leg]))
+		_trips[key]["waits"] = float(SeaTraffic.cfg.ready[int(c.which)])
+		if _doing == null and ["out", "back"].all(func(leg): return not c.has(leg) or float(plan.chosen[key][leg][2]) <= SeaTraffic.ENOUGH):
+			_alone[e[0]] = roundi(float(e[2]) * 200.0)
+	return _facts(e, p, waits(key))
+
+
+## How many seconds after it was sent this boat casts off. (Drawing only: it makes up for it on its way out and is there at its hour.)
+func waits(key: String) -> float:
+	return float((_trips.get(key, {}) as Dictionary).get("waits", 0.0))
+
+
+func _facts(e: Array, p: PackedVector2Array, wait: float, tomorrow := false) -> Dictionary:
+	var v: Dictionary = e[1]
 	var z := Mooring.size_of(str(v.boat))
 	var key: String = "voyage:" + e[0]
 	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false}
-	if v.has("home") and not _keeps(key, "back", p):
-		_keep(key, "back", p, 0.0)                              # (its course is the very way it came)
+	var day := float(Coin.cfg.rent.every_seconds)
 	for leg in e[3]:
-		var from: float = leg[1] - (1.0 if tomorrow else 0.0)
+		var from: float = leg[1] + (wait / day if leg[0] == "out" else 0.0) - (1.0 if tomorrow else 0.0)
 		var to: float = leg[2] - (1.0 if tomorrow else 0.0)
 		if to > 0.0 and from < 1.0:
 			b[leg[0]] = [maxf(from, 0.0), minf(to, 1.0)]
 			if from < 0.0 or to > 1.0:
 				b["span_" + str(leg[0])] = [(maxf(from, 0.0) - from) / (to - from), (minf(to, 1.0) - from) / (to - from)]
+			elif leg[0] == "out" and wait > 0.0:
+				b["waits"] = wait / day
 			b["sides_" + str(leg[0])] = [_trips[key][leg[0]][0]] if _keeps(key, leg[0], p) else SeaTraffic.cfg.right.far
-	if plan != null and not tomorrow and b.has("out") and not _keeps(key, "out", p):
-		var c := plan.place(b, _trip(e, true))
-		var clear := _doing == null
-		for leg in c:
-			clear = clear and float(plan.chosen[key][leg][2]) <= SeaTraffic.ENOUGH
-			_keep(key, leg, p, float(c[leg]))
-			if b.has(leg):
-				b["sides_" + str(leg)] = [float(c[leg])]
-		if clear:
-			_alone[e[0]] = roundi(float(e[2]) * 200.0)
 	return b
 
 

@@ -133,10 +133,10 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 	return {"stone": s, "coin": k}
 
 
-## Where the boat is, `more` seconds after the rules last looked (it is drawn between their steps, too). Returns
+## Where the boat is, `more` seconds after the rules last looked (it is drawn between their steps, too); it casts off `waits` seconds after it was sent. Returns
 ## {"at": Vector2, "heading": Vector2, "t": 0..1 of the whole way}.
-static func at(v: Dictionary, more := 0.0, course := PackedVector2Array()) -> Dictionary:
-	var t := FishTrips.gone((float(v.gone) + more) / maxf(0.001, float(v.secs)), SeaSpeed.gather(float(v.secs)))
+static func at(v: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0) -> Dictionary:
+	var t := FishTrips.gone((float(v.gone) + more - waits) / maxf(0.001, float(v.secs) - waits), SeaSpeed.gather(float(v.secs)))
 	var a: Vector2 = v.a
 	var b: Vector2 = v.b
 	if v.has("path"):                                         # K2: along its course round the land

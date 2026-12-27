@@ -435,7 +435,7 @@ func send_boat(site_at: Vector2) -> String:
 		return "No boat is loaded. Click a dock and load one."
 	var tid := int(boat_load.from)
 	var fb := Towns.book(tid)
-	var from := cast_off_at(tid) if _dock_of(tid) != null else boat_load.dock as Vector2   # N34
+	var from := cast_off_at(tid, site_at) if _dock_of(tid) != null else boat_load.dock as Vector2   # N34
 	var to := landing_for(site_at, from)
 	var course := _open_way(from, to)
 	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), from, to, site_at, course)
@@ -476,8 +476,9 @@ func uncharted() -> Array:
 
 
 ## N34: where a boat sent to sea leaves from, and comes home to: open water off the dock's end, or the nearest to it where nobody lies, where the trading
-## ship does not come in and no other boat that is out of the town will come back to. (All of them left from one spot, the trading ship's berth.)
-func cast_off_at(tid: int) -> Vector2:
+## ship does not come in and no other boat that is out of the town will come back to; not across the bow of one that
+## has just left, either. to = where it sails. (All of them left from one spot, the trading ship's berth.)
+func cast_off_at(tid: int, to: Vector2) -> Vector2:
 	var d = _dock_of(tid)
 	var first := sea_end_of(d, 6.0)
 	if land != "island":
@@ -494,9 +495,15 @@ func cast_off_at(tid: int) -> Vector2:
 	if not W.is_empty():
 		var z := Mooring.size_of("leudo")
 		ship = HarbourMaster.hull(W.way[-1], (W.out as Vector2).orthogonal(), z.x, z.y, half, half)
+	var left := []                                             # the first metres of those that have just left
+	for t in Chart.trips + Voyages.list:
+		if int(t.from) == tid and float(t.gone) < float(K.clear_after) and t.has("path"):
+			left.append([t.path[0], (t.path[0] as Vector2).move_toward(t.path[1], float(K.ahead))])
 	var near := [Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3)]
 	var best = null
 	var bd := INF
+	var free = null                                            # (free water, but across somebody's bow: better than no place of its own, it waits then)
+	var fd := INF
 	for iy in range(0, int(K.out) + 1):
 		for ix in range(-int(K.side), int(K.side) + 1):
 			var q := first + dir * iy * float(K.step) + dir.orthogonal() * ix * float(K.step)
@@ -509,9 +516,17 @@ func cast_off_at(tid: int) -> Vector2:
 				continue
 			if Chart.trips.any(func(t): return int(t.from) == tid and (t.a as Vector2).distance_to(q) < float(K.room)) or Voyages.list.any(func(v): return int(v.from) == tid and float(v.gone) < float(K.clear_after) and (v.a as Vector2).distance_to(q) < float(K.room)):
 				continue
+			if far < fd:
+				free = q
+				fd = far
+			var ahead := q.move_toward(to, float(K.ahead))
+			if left.any(func(l):
+				var e := Geometry2D.get_closest_points_between_segments(q, ahead, l[0], l[1])
+				return e[0].distance_to(e[1]) < float(K.room) * 0.6):
+				continue
 			best = q
 			bd = far
-	return best if best != null else first
+	return best if best != null else (free if free != null else first)
 
 
 ## K2: a course round the land; N34: and round the boats at their berths.
@@ -529,8 +544,8 @@ func explore(tid: int, isle: String, boat: String) -> String:
 		return why
 	var i := Island.index_of(isle)
 	var S: Dictionary = Island.isles[i]
-	var a := cast_off_at(tid)
 	var mid: Vector2 = S.at
+	var a := cast_off_at(tid, mid)
 	var b: Vector2 = mid + (a - mid).normalized() * float(S.half)   # off the island's near side: the first open water from its middle
 	var dd := 0.0
 	while dd < float(S.half):
@@ -655,7 +670,8 @@ func _sail_voyages() -> void:
 		var course := PackedVector2Array([v.a, v.b])
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
 			course = boat_ways().way(key, "back" if e[2] and float(v.gone) + more >= float(v.secs) else "out", v.path)
-		var w := Chart.at(v, more, course) if e[2] else Voyages.at(v, more, course)
+		var waits := boat_ways().waits(key)
+		var w := Chart.at(v, more, course, waits) if e[2] else Voyages.at(v, more, course, waits)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
 		var model := str(Voyages.cfg.boats[v.boat].get("model", v.boat))
@@ -678,7 +694,7 @@ func _sail_voyages() -> void:
 			node.transform = t
 		if _sails(node, t, false):                              # T2 (an exploring boat keeps its sail up while it goes round: the leg is out and home in one)
 			var from := phase - (float(v.gone) + more) / whole
-			_under_sail(node, key, t, "out", phase, from, from + (Chart.whole(v) if e[2] else float(v.secs)) / whole, course, SeaSpeed.gather(float(v.secs)), 0.0, 0.0)
+			_under_sail(node, key, t, "out", phase, from + waits / whole, from + (Chart.whole(v) if e[2] else float(v.secs)) / whole, course, SeaSpeed.gather(float(v.secs)), 0.0, 0.0)
 		_berthed(node, key, t)                                  # T3-hoist
 	for id in _voyage_boats.keys():
 		if not live.has(id):

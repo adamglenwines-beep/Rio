@@ -128,14 +128,15 @@ static func news() -> Dictionary:
 	return {"charted": charted, "home": home}
 
 
-## Where an exploring boat is, `more` seconds after the rules last looked: out along its course, round, and back.
+## Where an exploring boat is, `more` seconds after the rules last looked: out along its course (it casts off
+## `waits` seconds after it was sent, and is there at its hour all the same), round, and back.
 ## {"at", "heading", "back": it is on its way home}
-static func at(t: Dictionary, more := 0.0, course := PackedVector2Array()) -> Dictionary:
+static func at(t: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0) -> Dictionary:
 	var secs := maxf(0.001, float(t.secs))
 	var turn := whole(t) - 2.0 * float(t.secs)
 	var s := float(t.gone) + more
 	var round_ := smoothstep(0.0, 1.0, (s - secs) / maxf(0.001, turn))
-	var u := FishTrips.gone(s / secs, SeaSpeed.gather(secs))
+	var u := FishTrips.gone((s - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs))
 	if s > secs:
 		u = 1.0 - FishTrips.gone((s - secs - turn) / secs, SeaSpeed.gather(secs))
 	var p: PackedVector2Array = course if course.size() >= 2 else t.get("path", PackedVector2Array([t.a, t.b]))

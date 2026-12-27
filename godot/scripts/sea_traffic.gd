@@ -18,6 +18,7 @@ extends RefCounted
 ##   turns            metres over which it swings its bow round a bend (1 = at once, a rowing boat; otherwise 4)
 ##   wander           metres it drifts about while it lies at the other end: that much more room is kept there
 ##   turn             the part of the day it takes to swing round at the other end before it comes home (0 or missing: it is not looked at)
+##   waits            the part of the day it lies ready at home before it sails out (a boat that is not there before that)
 ##   gather           how much of each leg it gathers way, and again slows down (FishTrips.gone); 0 = as the others
 ##   lates_out, _back, sides_out, _back   instead of `lates` and `sides`, for one leg
 ##   sides, lates     what it may try, in this order; seen: false = it is only there while it sails or lies at far (the trading ship)
@@ -135,40 +136,54 @@ static func _sides(b: Dictionary, leg: String) -> Array:
 	return b.get("sides_" + leg, b.get("sides", [0.0]))
 
 
-## N34: one more boat, when every other has its ways already (it is just sent off): the best side for each of its legs, and it is one of them from then
-## on. next = the same boat tomorrow, if it is still at sea then (the others' day is taken to be like today's). Returns {"out": side, "back": side},
-## whichever it has.
-func place(b: Dictionary, next := {}) -> Dictionary:
+## N34: one more boat, when every other has its ways already (it is just sent off): the best way for each of its legs, and it is one of them from then
+## on. may_be = what its day may be, the best first: [[today, tomorrow if it is still at sea then, else {}], ...]; the first with a clear way out is taken
+## (the others' day tomorrow is taken to be like today's). Returns {"which": number in may_be, "out": side, "back": side}, whichever leg it has.
+func place(may_be: Array) -> Dictionary:
 	var i := boats.size()
-	boats.append(b)
+	boats.append(may_be[0][0])
 	_tracks.append(null)
 	var c := {}
-	for leg in ["out", "back"]:
-		var today := (b.get(leg, []) as Array).size() == 2
-		var then := (next.get(leg, []) as Array).size() == 2
-		if not today and not then:
-			continue
-		var best := []
-		for side in _sides(b, leg):
-			var c2 := c.duplicate()
-			c2[leg] = [float(side), 0.0]
-			var most := INF if best.is_empty() else float(best[1])
-			var n := _meets(i, leg, _track(b, c2), most) if today else 0.0
-			if then and n <= most:
-				boats[i] = next
-				n += _meets(i, leg, _track(next, c2), most)
-				boats[i] = b
-			if best.is_empty() or n < float(best[1]) - 0.01:
-				best = [float(side), n]
-			if n <= ENOUGH:
-				break
-		c[leg] = [best[0], 0.0, best[1], {}]
+	var which := 0
+	var best := []
+	for w in may_be.size():
+		var got := _side_for(i, may_be[w][0], may_be[w][1], "out", {})
+		if not got.is_empty() and (best.is_empty() or float(got[1]) < float(best[1]) - 0.01):
+			best = got
+			which = w
+		if best.is_empty() or float(best[1]) <= ENOUGH:
+			break
+	if not best.is_empty():
+		c["out"] = [best[0], 0.0, best[1], {}]
+	var b: Dictionary = may_be[which][0]
+	best = _side_for(i, b, may_be[which][1], "back", c)
+	if not best.is_empty():
+		c["back"] = [best[0], 0.0, best[1], {}]
+	boats[i] = b
 	chosen[b.key] = c
 	_tracks[i] = _track(b, c)
-	var out := {}
+	var out := {"which": which}
 	for leg in c:
 		out[leg] = c[leg][0]
 	return out
+
+
+## The side on which boat i would meet the fewest on this leg, today and tomorrow: [side, for how many looks], or [] if it has no such leg.
+func _side_for(i: int, b: Dictionary, next: Dictionary, leg: String, c: Dictionary) -> Array:
+	var days := [b, next].filter(func(d): return (d.get(leg, []) as Array).size() == 2)
+	var best := []
+	for side in (_sides(b if b.has(leg) else next, leg) if not days.is_empty() else []):
+		var c2 := c.duplicate()
+		c2[leg] = [float(side), 0.0]
+		var n := 0.0
+		for d in days:
+			boats[i] = d
+			n += _meets(i, leg, _track(d, c2), INF if best.is_empty() else float(best[1]))
+		if best.is_empty() or n < float(best[1]) - 0.01:
+			best = [float(side), n]
+		if n <= ENOUGH:
+			break
+	return best
 
 
 ## Try one way of one boat's leg.
@@ -425,6 +440,10 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 				var i1: int = int(legs[1][0]) + (legs[1][1] as PackedVector2Array).size()
 				for i in range(i1, i1 + int(ceil(float(b.slide[1]) * _n))):
 					ats[posmod(i, _n)] = b.home
+		if b.has("waits") and goes and not (legs[0][1] as PackedVector2Array).is_empty():
+			for i in range(maxi(0, int(legs[0][0]) - int(ceil(float(b.waits) * _n))), int(legs[0][0])):
+				there[i] = 1
+				dirs[i] = legs[0][2][0]
 		for l in legs:
 			for i in (l[1] as PackedVector2Array).size():
 				if legs.size() == 1 and int(l[0]) + i >= _n:       # (a founding trip ends its day here)
