@@ -18,7 +18,7 @@
   "colour": [0.60, 0.47, 0.26], "line_colour": [0.88, 0.85, 0.76], "float_colour": [0.70, 0.20, 0.12], "fork_colour": [0.35, 0.26, 0.17]
  },
  "fish": {"about": "The fish on the line: long, thick, colours of its back and belly. basket: where the basket stands beside him (to his left, ahead).", "long": 0.30, "thick": 0.075, "back": [0.33, 0.41, 0.46], "belly": [0.86, 0.87, 0.84], "basket": [0.62, 0.12]},
- "seen": {"about": "Metres from the eye: man = beyond it nothing of him is drawn or worked out; moves = beyond it he stands still; line = beyond it no line; look = every so many real seconds it is asked who is near.", "man": 420.0, "moves": 160.0, "line": 90.0, "look": 0.4},
+ "seen": {"about": "(28 Dec 2026, measured: six men seen from 250 m, some 9 pixels tall, cost about 5% of a frame, with or without their shadows; so nobody is drawn beyond man metres.) Metres from the eye: man = beyond it nothing of him is drawn or worked out; moves = beyond it he stands still; line = beyond it no line; look = every so many real seconds it is asked who is near.", "man": 220.0, "moves": 160.0, "line": 90.0, "look": 0.4},
  "poses": {
   "about": "How he stands at certain seconds of each movement; in between it is worked out. t: second; pitch: the rod over level, degrees; grip: where his rear hand is (to his left, up, ahead); lean: how far his back bends forward, degrees; twist: to his left; head: more to the front (down) and to his left; left: how much his front hand is on the rod (1) or at the place `at`; line: 0 = in the water, else where the line's end is: [how much of the line is out, its angle from straight down (forward +), degrees]; fish: on the line (1), in his hand (2), gone (0). every: a pose is worked out each so many seconds.",
   "every": 0.1,
