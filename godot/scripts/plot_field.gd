@@ -2448,7 +2448,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		placed["turn"] = turn
 		if not is_nan(face):
 			placed["face"] = face
-		Stands.give(self, placed)
+		Stands.give(self, placed, taken)
 		if turn == 0:
 			placed.erase("turn")
 		dry_stand = placed.stand
@@ -2652,6 +2652,9 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 		var deep := absf(dir.dot(Vector2(cos(yaw), -sin(yaw)))) * float(hf[0]) + absf(dir.dot(Vector2(sin(yaw), cos(yaw)))) * float(hf[1])
 		place_face = yaw0
 		_face_spot = q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + deep)
+		var s := {"kind": kind, "at": _face_spot, "face": yaw0, "turn": t}
+		if hill and Stands.knows(s):                              # N26: on a slope room for the terrace before its door, as far as there is some
+			_face_spot = Stands.set_back(self, s, dir, float(P.get("snap_gap", 0.6)))
 		return _face_spot
 	var hx := float(S.half[t % 2])
 	var hz := float(S.half[(t + 1) % 2])

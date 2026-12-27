@@ -70,11 +70,21 @@ static func plan(s: Dictionary, land: Callable, stop: Callable) -> Dictionary:
 			hi = maxf(hi, g)
 	if hi - lo <= float(cfg.from):
 		return {}
-	var y := snappedf((lo + hi) * 0.5, 0.01)
+	var T := _at_level(s, F, snappedf((lo + hi) * 0.5, 0.01), land, stop)
+	if (T.way as Dictionary).is_empty():                        # nobody could get in at that height: the floor lies level with the ground before the door
+		var g: float = land.call(at + F[2] * (h.y + float(cfg.least) + 0.2))
+		var T2 := _at_level(s, F, snappedf(clampf(g, lo, hi), 0.01), land, stop)
+		if not (T2.way as Dictionary).is_empty():
+			T = T2
+	return T
+
+
+static func _at_level(s: Dictionary, F: Array, y: float, land: Callable, stop: Callable) -> Dictionary:
 	var K: Dictionary = cfg.kinds[str(s.kind)]
+	var at: Vector2 = s.at
 	var least := float(cfg.least)
 	var m := [least, least, least, least]
-	var want := [float(K.front), float(cfg.back), float(cfg.side), float(cfg.side)]
+	var want := [_front(s, F, at, y, land), float(cfg.back), float(cfg.side), float(cfg.side)]
 	var free := func(p: Vector2) -> bool:
 		var g: float = land.call(p)
 		return absf(g - y) < float(cfg.wall_most) and g > float(cfg.above_sea) and str(stop.call(p)) == ""
@@ -89,6 +99,15 @@ static func plan(s: Dictionary, land: Callable, stop: Callable) -> Dictionary:
 		if not way.is_empty():
 			break
 	return {"y": y, "poly": _ring(at, F, m), "m": m, "way": way}
+
+
+## How much paving before the door: where the ground there is higher than the floor, enough for the steps that come down.
+static func _front(s: Dictionary, F: Array, at: Vector2, y: float, land: Callable) -> float:
+	var front := float(cfg.kinds[str(s.kind)].front)
+	var up: float = float(land.call(at + F[2] * (F[0].y + front + 0.15))) - y
+	if up <= float(cfg.level):
+		return front
+	return clampf(ceili(up / float(cfg.steps.rise) - 0.3) * float(cfg.steps.tread) + float(cfg.steps.head) + 0.05, front, maxf(front, float(cfg.front_most)))
 
 
 ## Each side a little further out in turn, for as long as the strip it takes is free.
@@ -222,7 +241,8 @@ static func _level(at: Vector2, F: Array, m: Array, y: float, land: Callable, fr
 
 
 ## What is in the way of a terrace, for plan(): all that stands or is planned in the town (QuayTool.world), field terraces being built, ramps and the banks beside steps.
-static func town(f: PlotField, s: Dictionary) -> Callable:
+## taken = the approved plots the player gives up for it.
+static func town(f: PlotField, s: Dictionary, taken := []) -> Callable:
 	var F := frame(s)
 	var far: float = (F[0] as Vector2).length() + 7.0
 	var at: Vector2 = s.at
@@ -233,10 +253,10 @@ static func town(f: PlotField, s: Dictionary) -> Callable:
 	for r in f.ramps().on_ground():
 		more.append(PackedVector2Array(Ramps.shape(r, 0.0, 0.3)))
 	more = more.filter(func(q: PackedVector2Array) -> bool: return q.size() > 2 and Rect2(at, Vector2.ZERO).grow(far).intersects(_box(q)))
-	var on_floor := {}                                          # (a building that stands on a piazza's level ground keeps to it)
+	var given := taken.map(func(q: Dictionary) -> PackedVector2Array: return Geometry2D.offset_polygon(PackedVector2Array(q.poly), 0.5)[0])
 	return func(p: Vector2) -> String:
 		var t: String = world.call(p)
-		if t != "":
+		if t != "" and not (t in ["house", "plot you approved"] and given.any(func(q: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, q))):
 			return t
 		if Levelling.on_pad(p):
 			return "pad"
@@ -254,8 +274,8 @@ static func _box(q: PackedVector2Array) -> Rect2:
 
 
 ## A building gets its stand (when it is placed, or once for one from an older save).
-static func give(f: PlotField, s: Dictionary) -> void:
-	s["stand"] = plan(s, func(p: Vector2) -> float: return PlotField.height(p.x, p.y), town(f, s)) if PlotField.hill else {}
+static func give(f: PlotField, s: Dictionary, taken := []) -> void:
+	s["stand"] = plan(s, func(p: Vector2) -> float: return PlotField.height(p.x, p.y), town(f, s, taken)) if PlotField.hill else {}
 	if has(s):
 		s["y"] = float(s.stand.y)
 		s.erase("base_low")
@@ -372,3 +392,43 @@ static func _crosses(p: Vector2, q: Vector2, poly: PackedVector2Array) -> bool:
 		if Geometry2D.segment_intersects_segment(p, q, poly[i], poly[(i + 1) % poly.size()]) != null:
 			return true
 	return false
+
+
+## Beside a lane on a slope: how far back from its edge the building goes, so that the terrace has room before the door (at least `gap`, as on level ground). out = away from the lane.
+static func set_back(f: PlotField, s: Dictionary, out: Vector2, gap: float) -> Vector2:
+	var near: Vector2 = s.at
+	var F := frame(s)
+	if (F[2] as Vector2).dot(-out) < 0.7:                       # (turned by hand: its door looks another way)
+		return near
+	var lo := INF
+	var hi := -INF
+	for x: int in [-1, 0, 1]:
+		for z: int in [-1, 0, 1]:
+			var p: Vector2 = near + F[1] * F[0].x * x + F[2] * F[0].y * z
+			lo = minf(lo, PlotField.height(p.x, p.y))
+			hi = maxf(hi, PlotField.height(p.x, p.y))
+	if hi - lo <= float(cfg.from):
+		return near
+	var clear := float(Households.cfg.services.clear)
+	var land := func(p: Vector2) -> float: return PlotField.height(p.x, p.y)
+	var want := _front(s, F, near, (lo + hi) * 0.5, land) + float(cfg.clear) + 0.1
+	var keep := f.plots.half_w + float(Quay.cfg.lane_keep)
+	var best := near
+	var most := 0.0
+	for i in 14:                                                # (a lane that bends comes nearer at one end of the front than in its middle: a little further back then)
+		var at := near + out * i * 0.4
+		var own := PlotField.turned_rect(at, F[0].x + clear, F[0].y + clear, atan2(F[2].x, F[2].y))
+		if f.plots.houses.any(func(h: Dictionary) -> bool: return (h.poly[0] as Vector2).distance_squared_to(at) < 1600.0 and Plots._overlap(h.poly, own)) \
+				or f.services.any(func(o: Dictionary) -> bool: return (o.at as Vector2).distance_squared_to(at) < 3600.0 and PlotField.service_shapes(o).any(func(q): return Plots._overlap(q, own))):
+			break
+		var room := want
+		for x: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			room = minf(room, float(f.plots.nearest(at + F[1] * F[0].x * x + F[2] * F[0].y).dist) - keep)
+			if float(f.plots.nearest(at + F[1] * F[0].x * x - F[2] * F[0].y).dist) < f.plots.half_w + gap:   # (another lane behind it)
+				room = -INF
+		if room > most + 0.05:
+			most = room
+			best = at
+		if room >= want or is_inf(room):
+			break
+	return best
