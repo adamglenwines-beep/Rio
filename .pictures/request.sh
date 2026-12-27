@@ -1,5 +1,5 @@
-AT='/home/user/wt/stairs'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs'
-LIMIT=900
+AT='/home/user/wt/slope'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/stairs/b.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/own_stairs.gd' '--qasave=late' '--speed')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/slope/w1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/slope/vary2.sh' '/tmp/claude-0/s/694582732614/scratchpad/slope/w1' '10,10 18,10')
