@@ -1148,7 +1148,7 @@ His answers came in the document "Things to judge" and in the chat. **One versio
   where the goods are actually moving").
 - [x] v1.450 **K4 · A quay built stone by stone** ("Please do your best version of 3 and then move ahead with it").
 - [x] v1.447 **K5 · The boat ramp's top lip softer**, less straight, where it joins nothing.
-- [ ] **K6 · Godot 4.8** ("I'd like to move to that or investigate moving to that"): investigate and report first; the game moves only when he can install 4.8 on his PC.
+- [ ] (**go**, Adam, 27 Dec: "Move game to Godot 4.8 yes". Asked as: once the jobs in hand are done. So after K7, KA3 and KA9, in one version of its own; then give him the steps of `docs/reports/godot-4.8.md`) **K6 · Godot 4.8** ("I'd like to move to that or investigate moving to that"): investigate and report first; the game moves only when he can install 4.8 on his PC.
 - [ ] (part done: v1.453, walls and flat ground; planting and the map without its old terraces are being built) **K7 · Terraces built by the player, first job** ("Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just flat. It could be for
   vines, lemons, olives ... even ... houses"; "the map would start empty without any terraces"). A terrace icon, contour lines over the ground, one wall drawn at a time. **Fertility is a later, separate job.**
 
@@ -1192,9 +1192,9 @@ copies off its disk?")
 - [x] v1.455 **KA5 · go · The boat ramp further out.** "Boat ramp has gone too far over road and into ground area"; "Where blue line is at the moment should pretty much be down here. So the boat ramp extends out into water more". The landing runs back up to
   `landing_max` (8 m) until it meets the ground (`harbour.json` slipway). Its inland edge belongs about where the water's edge is now, and the ramp reaches further into the water; the road behind it stays whole. Work out afresh where the boat
   rests, floats free and is hauled, and where the winch stands. After K5, before KA3.
-- [ ] **KA6 · go · Big doors stand on the ground.** "These big doors don't make sense if they're not touching" (his note is cut off there). `facade.gd` gives a workshop its wide arched door without looking at the ground below. Only where the sill
+- [x] v1.456 **KA6 · go · Big doors stand on the ground.** "These big doors don't make sense if they're not touching" (his note is cut off there). `facade.gd` gives a workshop its wide arched door without looking at the ground below. Only where the sill
   meets the ground; just above it, a small stone step ("Would make sense if small stone step", a "Minor issue"); higher up, another bay or no big door.
-- [ ] **KA7 · go · No stone steps through doors.** In your list of his photos; the other chat has not seen a picture of it. The steps stop clear of the door, and the door can still be reached.
+- [x] v1.457 **KA7 · go · No stone steps through doors.** In your list of his photos; the other chat has not seen a picture of it. The steps stop clear of the door, and the door can still be reached.
 - [ ] **KA8 · go · The odd bright square on the paving** ("Weird square/?"), by a stone house. By its shadow, one piece of paving stands higher than the next: a guess from the picture. It should lie flush. If KA3 cures it, tick it there.
 - [x] v1.449 **KA10 · go · The sunlight lace on the sea floor moves** (Adam, 26 Dec, 10:51 pm: "our sunlight lace doesn't move, it's static, but in real life it does have movement to it"; 10:58 pm: "yes, please add that sunlight lace improvement to
   codes run somewhere"). Small: numbers of the sea floor only, so it can go in between two jobs, before KA9.
@@ -1244,6 +1244,12 @@ A1 to A9, A10 (at once, at the next commit of whatever is in hand), B1 to B6, C1
   Harbor area that could actually be built is." As it is today, for that talk: each rent day a dock costs 1 coin, a boat ramp 1 and a dockhouse 2; quays, piers and breakwalls cost nothing to keep. One quay
   may be 90 m long at most, but there is no limit on how many.
 - **Roads, stairs, piazzas and piazzettas that join up more smoothly** (added 26 Dec, 2:25 am). "Discussing roads and stairs and piazzas and piazzettas more seamlessly connecting to each other." **Talked over since: it is job KA3 now, "go"** (Adam, 26 Dec, 10:45 pm).
+
+### Flagged by Adam for later (27 Dec 2026). Build nothing of these yet
+- **The trade painted on a house.** After KA6, 12 of the 25 trade houses in his town have no big door, only a small blank sign. Asked whether the trade could be painted on the signs: "that's a great idea about painting on the house, let's flag it for later.
+  We might add a decal similar to the Osteria sign". Not started before he says so.
+- **The osteria's vine.** "improving Osteria vine thing. Discuss first later." Talk it over with him first; no trial, no plan before that.
+- Still to be answered when he has time: height of a terrace wall (built with 2.4 m), all foods really carried although towns grow faster (built so), the 12 houses without a big door (built so).
 
 ## Not in this run
 Vines, higher terrace steps, a broad boat ramp, the square block in small loops, changes to the people, mules or carts (the crews in H1, H2, P1, P2 and Part T are the exception), boat sizes, the parked

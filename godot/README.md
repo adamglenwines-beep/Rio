@@ -1179,6 +1179,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.457 · No stone through doors
+**No stone through doors (chunk KA7: "stone going through doors").**
+
+- The wall that holds back the hill round a sunken piazza stops at a house and goes on after it. The paving runs up to the house front. The hill no longer shows inside the doorways.
+- The face of one of the map's old terraces also stood in the doorways of houses built into it. It is left out there.
+- A narrow gap between two houses at a piazza has one level wall across it.
+- Not perfect: if you lower a piazza a long way with its buttons, its wall can still come close beside a door. On steep streets, where a lane's steps meet a raised piazza, walls can still stand close in front of a door; that belongs to the big job on joins (KA3).
+
+Numbers: `fronts` in `data/levelling.json`. Code: `scripts/pad_fronts.gd`. Test: `tests/pad_fronts_test.gd`. Picture: `docs/progress/adam-answers-2026-12-26/no-stone-through-doors.jpg`.
+
+## v1.456 · Big doors stand on the ground
+**Big doors stand on the ground (chunk KA6: "These big doors don't make sense if they're not touching").**
+
+- A trade's wide arched door is only made where it meets the ground, or is one low stone step above it; then the step is there. Where the ground is lower, the house has an ordinary window there instead.
+- Houses that stand already are mended too. Nothing else about them moves.
+- **To judge:** in your town 12 of 25 trade houses now have no big door. They have a small hanging sign instead, which is still a plain white board that does not say which trade it is.
+
+Test: `tests/big_doors_test.gd`, `tests/qa/big_doors.gd`. Picture: `docs/progress/adam-answers-2026-12-26/big-doors-on-the-ground.jpg`.
+
 ## v1.455 · The boat ramp stands further out
 **The boat ramp stands further out (chunk KA5: "the boat ramp extends out into water more").**
 
