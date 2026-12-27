@@ -323,17 +323,9 @@ func records_day() -> void:
 			if not nt.is_empty():
 				entry.goods[key]["wanted"] = int(nt.wanted)
 				entry.goods[key]["got"] = int(nt.got)
-		_live_told(tid, entry)
 		if not entry.is_empty():                               # v1.172: the day's store houses and carrying, so the chain screen can look back
 			entry["stores"] = Chain.stores_today(self, tid)
 			entry["carry"] = Chain.carry_today(self, tid)
-
-
-## O5 (28 Dec 2026): in the entry just written from the day's sum, the foods take what really became of them, crate by crate (the live day ended a moment
-## ago: live_tick). With the records off the count starts again all the same.
-func _live_told(tid: int, entry: Dictionary) -> void:
-	if LiveFish.on() and LiveFish.towns.has(tid):
-		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]), trade_by.get(tid, {}))
 
 
 ## One day at every construction site (T2): carriers bring stone and coin from the town that
@@ -1734,9 +1726,6 @@ func live_plan(tid: int) -> Dictionary:
 		if str(tr.good) != "fish" or not at_of.has(str(tr.id)):
 			continue
 		var hid := str(tr.id)
-		var rod: Dictionary = w.get("rods", {}).get(hid, {})     # N1: what its men with rods bring is a landing of its own, below
-		if not rod.is_empty() and not w.boats.has(hid):
-			continue
 		var to: String = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
 		var dv := deliver_key(hid)                               # RC4: the player's choice of drop-off, if it is still there
 		if dv != "" and plan.places.has(dv):
@@ -1746,13 +1735,12 @@ func live_plan(tid: int) -> Dictionary:
 		var own := []
 		for m in w.get("makers", []):
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
-				for f in int(m.get("n", 1)) - int(rod.get("n", 0)):
+				for f in int(m.get("n", 1)):
 					own.append("%s/%d" % [hid, f])
-		plan.landings.append({"house": hid, "at": land, "n": int(tr.n) - Angling.part(rod, int(tr.n)), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
+		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
 			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		plan.landings[-1]["ashore"] = Berthing.ashore(float(plan.landings[-1].hour) + float(plan.landings[-1].row), berth_wait(hid, str(park.get("kind", ""))))   # Y2: that is when the boat arrives; its fish waits until it has berthed
 		first = false
-	angling().plan(w, plan.landings, key_of, at_key, at_of, eff)   # N1
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
 		for h in plots.houses:
@@ -1784,8 +1772,6 @@ func live_plan(tid: int) -> Dictionary:
 	if RealCarry.on:                                          # RC4: a mule goes only where it is given: a leg is carried by the mules locked to it
 		var locks: Dictionary = Towns.book(tid).get("mule_locks", {})
 		for L in plan.landings:                               # the boat leg: a mule locked to the fishing house carries instead of the family
-			if str(L.get("park", "")) == "shore":                 # (N1: one fish needs no mule)
-				continue
 			L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
 		var old_links: Array = plan.links                     # RC4: a store house supplies every fish stall in its reach that its card leaves on,
 		plan.links = []                                        # not only those the daily sum sent fish to (it may be the player's choice of drop-off)
@@ -1815,14 +1801,6 @@ func live_plan(tid: int) -> Dictionary:
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
 	return plan
-
-
-var _angling: Angling
-## N1: the families without a boat, who fish from the shore.
-func angling() -> Angling:
-	if _angling == null:
-		_angling = Angling.new(self)
-	return _angling
 
 
 ## T5: the foods other than fish join the live plan: where each is made (its maker's house) and the hour it is ready,

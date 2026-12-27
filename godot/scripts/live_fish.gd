@@ -52,7 +52,7 @@ static func load_of(carrier: String, good := "fish") -> int:
 
 static func blank(day: int) -> Dictionary:
 	return {"day": day, "hour": 0.0, "places": {}, "larder": {}, "loads": [], "busy": {}, "plan": {}, "shopped": {}, "fed": {}, "ate": {},
-		"stuck": {}, "count": {"caught": 0, "start": 0, "eaten": 0, "spoiled": 0, "salted": 0, "shipped": 0}, "next_id": 1, "waiting": {}, "had": {}}
+		"stuck": {}, "count": {"caught": 0, "start": 0, "eaten": 0, "spoiled": 0, "salted": 0, "shipped": 0}, "next_id": 1, "waiting": {}}
 
 
 ## The plan for a day, from what the daily sum decided (plot_field builds it):
@@ -96,7 +96,6 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 				kd = Keeping.keeps(food_of(b))
 			if kd >= 0 and int(b[1]) < day - kd:
 				T.count.spoiled = int(T.count.spoiled) + int(b[0])
-				_tell(T, "spoiled", [b])
 				var sk := str(key).get_slice(":", 0)                 # where it spoiled (for the report)
 				var sa: Dictionary = T.get_or_add("spoiled_at", {})
 				sa[sk] = int(sa.get(sk, 0)) + int(b[0])
@@ -143,33 +142,6 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
 			L["landed"] = true
-	_boat_or_rod(T, old.get("landings", []))
-
-
-## N1 (28 Dec 2026): in the middle of the day a family got a boat, or its boat went elsewhere and it takes its rod. What it caught this morning is not caught again: whoever had
-## his own fish already has it, and what still waits where it was landed goes with the house's landing that there is now.
-static func _boat_or_rod(T: Dictionary, was: Array) -> void:
-	var had := {}                                              # house -> its families that have had their fish today
-	for L in was:
-		if bool(L.get("landed", false)) and str(L.get("good", "fish")) == "fish":
-			(had.get_or_add(str(L.house).trim_suffix(Angling.MARK), []) as Array).append_array(L.get("own", []))
-	var now := {}
-	for L in T.plan.get("landings", []):
-		now[str(L.house)] = true
-	for L in T.plan.get("landings", []):
-		var hid := str(L.house).trim_suffix(Angling.MARK)
-		if str(L.get("good", "fish")) != "fish" or not had.has(hid):
-			continue
-		var other := hid if Angling.is_rod(str(L.house)) else hid + Angling.MARK
-		if not now.has(other) and T.places.has("land:" + other):
-			_put(T, "land:" + str(L.house), T.places["land:" + other])
-			T.places.erase("land:" + other)
-		if bool(L.get("landed", false)):
-			continue
-		var all := (L.get("own", []) as Array).size()
-		L["own"] = (L.get("own", []) as Array).filter(func(f): return not had[hid].has(f))
-		if all > 0 and (L.own as Array).is_empty():             # all of them fished this morning, the other way
-			L["landed"] = true
 
 
 ## K3 (26 Dec 2026): a store house or stall is taken away: number `i` of the placed things, by whose number each place is known here. All later ones move up
@@ -198,7 +170,6 @@ static func place_gone(i: int, instead := -1) -> void:
 			var kn: String = to_now.call(str(k))
 			if kn.ends_with(":gone"):
 				T.count.spoiled = int(T.count.spoiled) + _sum(T.places[k])
-				_tell(T, "spoiled", T.places[k])
 				continue
 			if not places.has(kn):
 				places[kn] = []
@@ -301,7 +272,7 @@ static func own_share(hid: String) -> float:
 ## meal (`own`) never goes ashore in anybody's hands, nor does the salting house's part. Both are caught and counted as before.
 ## H1: H = the hours this very boat fishes (FishingDay.catch_hours), else the hours all boats had; total = its share of the house's catch.
 static func aboard(L: Dictionary, t: float, H := {}, total := -1) -> int:
-	if bool(L.get("landed", false)) or str(L.get("park", "")) in ["house", "shore"]:   # (N1: from the shore a fish is there when it is landed)
+	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
 		return 0
 	if total < 0:
 		total = shown(L)
@@ -460,7 +431,6 @@ static func _step(T: Dictionary, t: float) -> void:
 			_larder_add(T, str(f), [[1, day] if lg == "fish" else [1, day, lg]])
 		T.count.caught = int(T.count.caught) + int(L.n) + own.size() + int(L.get("salted", 0))
 		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
-		_tell_landed(T, L)
 		_put(T, str(L.to) if bool(L.get("there", false)) else "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])   # (K3: there = it lies in the store house already)
 	# 1b. RC1: fish spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
 	if RealCarry.on and not T.has("spoil_checked") and t >= float(RealCarry.cfg.fish.spoil_hour):
@@ -471,7 +441,6 @@ static func _step(T: Dictionary, t: float) -> void:
 			for b in T.places[key]:
 				if food_of(b) == "fish" and int(b[1]) <= day - sdays:
 					T.count.spoiled = int(T.count.spoiled) + int(b[0])
-					_tell(T, "spoiled", [b])
 					var sa2: Dictionary = T.get_or_add("spoiled_at", {})
 					sa2[str(key).get_slice(":", 0)] = int(sa2.get(str(key).get_slice(":", 0), 0)) + int(b[0])
 				else:
@@ -567,8 +536,6 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 	if str(L.get("crew", "")) == "porters":                    # K3: a boat route's load: nobody's own, so the town's porters take it
 		for i in int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0)):
 			cands.append({"id": "porter:%d" % i, "kind": "person", "room": load_of("person")})
-	if str(L.get("crew", "")) == "rod":                        # N1: he brings it himself
-		cands = [{"id": "p1:" + str(L.house), "kind": "person", "room": load_of("person")}]
 	if cands.is_empty():
 		for kind in RealCarry.cfg.carriers.boat_leg:
 			cands.append({"id": "%s%d:%s" % ["c" if str(kind) == "child" else "p", cands.size() + 1, str(L.house)], "kind": str(kind), "room": load_of(str(kind))})
@@ -887,9 +854,8 @@ static func ship_food(T: Dictionary, good: String, n: int) -> int:
 		for key in T.places.keys():
 			if got >= n or not str(key).begins_with(pass_k):
 				continue
-			var took := _take(T.places[key], n - got, good)
-			_tell(T, "route_out", took)
-			got += _sum(took)
+			var t := _sum(_take(T.places[key], n - got, good))
+			got += t
 	T.count.shipped = int(T.count.shipped) + got
 	return got
 
@@ -925,7 +891,6 @@ static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
 				got = _take(T.places.get(to, []), 1)
 			ld.items = got
 			ld.n = _sum(got)
-			_tell(T, "bought", got)
 			ld.leg = "home"
 			ld.left = float(ld.arrive) if NewTime.on else float(ld.left)   # T1: the walk home is its own leg
 			ld.arrive = float(ld.arrive) + _hours(float(ld.eff), "person", float(ld.arrive))
@@ -940,7 +905,6 @@ static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
 			_larder_add(T, str(ld.fam), ld.items)
 		else:
 			_put(T, str(ld.from), ld.items)
-			_tell(T, "bought", ld.items, -1)
 		return
 	var stands: Array = P.get("places", [])
 	if not stands.has(to) and not to.begins_with("land:"):     # the store house or stall it was going to is gone
@@ -1082,70 +1046,9 @@ static func balance(T: Dictionary) -> Dictionary:
 	return {"in": have, "out": gone, "ok": have == gone, "where": w}
 
 
-## O5 (28 Dec 2026): what became of each food since the town's last day was written down: T.told = {food: {reason: crates}}, the reasons being those of
-## data/records.json (made, route_in, eaten, bought, salting, route_out, spoiled). A crate a family has fetched counts as bought and is followed no further.
-static func _tell(T: Dictionary, reason: String, items: Array, sign := 1) -> void:
-	for b in items:
-		_tell_n(T, reason, food_of(b), int(b[0]) * sign)
-
-
-static func _tell_n(T: Dictionary, reason: String, good: String, n: int) -> void:
-	if n == 0:
-		return
-	var G: Dictionary = (T.get_or_add("told", {}) as Dictionary).get_or_add(good, {})
-	G[reason] = int(G.get(reason, 0)) + n
-	if reason == "spoiled":                                  # (and since the town began: count.spoiled, food by food)
-		var F: Dictionary = T.get_or_add("spoiled_food", {})
-		F[good] = int(F.get(good, 0)) + n
-
-
-static func _tell_landed(T: Dictionary, L: Dictionary) -> void:
-	var good := str(L.get("good", "fish"))
-	(T.get_or_add("told_of", {}) as Dictionary)[str(L.house)] = true
-	var own := (L.get("own", []) as Array).size()
-	_tell_n(T, "route_in" if str(L.house).begins_with("boat:") else "made", good, int(L.n) + own + int(L.get("salted", 0)))
-	_tell_n(T, "eaten", good, own)
-	_tell_n(T, "salting", good, int(L.get("salted", 0)))
-
-
-## O5: the crates of each food that lie somewhere or are on their way to a store house or a stall (a shopper's are bought).
-static func there(T: Dictionary) -> Dictionary:
-	var out := {}
-	var lists: Array = T.places.values()
-	for ld in T.loads:
-		if str(ld.get("who", "")) != "shopper":
-			lists.append(ld.get("items", []))
-	for list in lists:
-		for b in list:
-			out[food_of(b)] = int(out.get(food_of(b), 0)) + int(b[0])
-	return out
-
-
-## O5: a town's day is over (called at dawn, after what is too old has spoiled): what became of each food, for the records, and the count starts again.
-## kept_in = what was there when the last day was written down, kept_out = what is there now, so for each food
-## kept_in + made + route_in = eaten + bought + salting + route_out + spoiled + kept_out, to the last crate.
-## Returns {"whole": false when the count began in the middle of the day (a town saved before O5), "goods": {food: {reason: n}}, "of": {landing: true} (whose goods
-## the count has seen)}.
-static func close_day(T: Dictionary) -> Dictionary:
-	var goods: Dictionary = T.get("told", {})
-	var now := there(T)
-	for g in now:
-		(goods.get_or_add(g, {}) as Dictionary)["kept_out"] = int(now[g])
-	for g in T.get("had", {}):
-		(goods.get_or_add(g, {}) as Dictionary)["kept_in"] = int(T.had[g])
-	var whole := T.has("had")
-	T["had"] = now
-	T["told"] = {}
-	var of: Dictionary = T.get("told_of", {})
-	T["told_of"] = {}
-	return {"whole": whole, "goods": goods, "of": of}
-
-
 ## Fish taken away by a boat route or the trade post from a store house or stall (counted as shipped).
 static func ship(T: Dictionary, key: String, n: int) -> int:
-	var took := _take(T.places.get(key, []), n)
-	_tell(T, "route_out", took)
-	var got := _sum(took)
+	var got := _sum(_take(T.places.get(key, []), n))
 	T.count.shipped = int(T.count.shipped) + got
 	return got
 
