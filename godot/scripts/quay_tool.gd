@@ -645,7 +645,8 @@ func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> Qua
 	var ds := doors(s) if not plain else []
 	var flights := ways(s).filter(func(w): return str(w.kind) == "steps") if not plain else []
 	var slopes := ways(s).filter(func(w): return str(w.kind) == "slope") if not plain else []   # R1
-	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes])
+	var R: RefCounted = f.meets() if not plain and PlotField.hill else null   # KA3: where its edge is open
+	var key := hash([s.poly, s.y_deck, near, open, flights, ds, StoneWall.style, slopes, R.edge_key(R.number(s.at)) if R != null else 0])
 	var kept := _laying if by_stones else _laid
 	if kept.has(s.at) and kept[s.at][0] != key:
 		kept[s.at][1].free()
@@ -656,7 +657,7 @@ func draw(root: Node3D, s: Dictionary, bare := false, by_stones := false) -> Qua
 		LaneStone.ready()
 		kept[s.at] = [key, node, QuayLaying.new(s, W.ground) if by_stones else null]
 		QuayStone.draw(node, s, W.ground, W.stop, open, flights, ds, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
-			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}), kept[s.at][2])
+			f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}), kept[s.at][2], R)
 		for r in slopes:
 			RampStone.draw(node, r, W.ground, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(s.at)))),
 				f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": s.at}))

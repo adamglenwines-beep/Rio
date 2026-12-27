@@ -22,8 +22,8 @@ static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary:
 	for c in A.comings():
 		var S: Dictionary = A.surf[c.on]
 		var pts: PackedVector2Array = f.plots.lines[c.li].pts
-		var dh: float = ys_all[c.li][c.i] - float(S.y)
-		var g := {"li": c.li, "i": c.i, "go": c.go, "on": c.on, "dh": dh, "how": "level", "want": float(S.y)}
+		var dh: float = ys_all[c.li][c.i] - A.lane_y(c.on)
+		var g := {"li": c.li, "i": c.i, "go": c.go, "on": c.on, "dh": dh, "how": "level", "want": A.lane_y(c.on)}
 		if S.k == "piazza":
 			if not flights.has(c.on):
 				flights[c.on] = f.pad_flight_places(S.s).map(func(t): return f.flight_down(S.y, t[0], t[1])) if S.s.has("pad_y") else []
@@ -73,7 +73,7 @@ static func _own(f: PlotField, A: Meets, li: int, feet: Array) -> PackedFloat32A
 				s = A.paving_at(b)
 		side.append(s if s >= 0 and A.surf[s].k == "piazza" else -1)
 		if on[i] >= 0:
-			raw.append(A.surf[on[i]].y)
+			raw.append(A.lane_y(on[i]))
 		elif is_cart:
 			raw.append(PlotField.height_raw(pts[i].x, pts[i].y))
 		else:

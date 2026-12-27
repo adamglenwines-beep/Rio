@@ -105,7 +105,7 @@ func _init() -> void:
 				ok((g.at as Vector2).distance_to(at) < 0.3, "%s: where the lane's middle crosses the edge (%s)" % [name, str(g.at)])
 				ok(absf(g.slant - angle) < 4.0, "%s: seen at %.0f degrees" % [name, g.slant])
 				if absf(dh) <= 0.6:
-					ok(g.how == "level" and absf(g.ya[0] - g.yb[0]) < 0.02, "%s: level (%s, %.2f and %.2f)" % [name, g.how, g.ya[0], g.yb[0]])
+					ok(g.how == "level" and absf(M.lane_y(g.a) - g.yb[0]) < 0.02, "%s: level (%s, %.2f and %.2f)" % [name, g.how, g.ya[0], g.yb[0]])
 					ok(slope(0) < 0.2, "%s: no steps come of it (%.2f)" % [name, slope(0)])
 				else:
 					ok(slope(0) <= 0.51 or kind == "quay", "%s: the lane is never steeper than 1 in 2 (%.2f)" % [name, slope(0)])
@@ -214,8 +214,8 @@ func _short() -> void:
 	var on_quay: Array = M.gates_of(M.number(Vector2(0, 60))).filter(func(x): return x.b == M.number(1))
 	ok(on_lane.size() == 1 and on_quay.size() == 1, "a short lane joins both (%d, %d)" % [on_lane.size(), on_quay.size()])
 	for g in on_lane + on_quay:
-		ok(absf(g.ya[0] - g.yb[0]) < 0.06 and absf(g.ya[1] - g.yb[1]) < 0.06, "it is flush there (%.2f, %.2f)" % [g.ya[0], g.yb[0]])
-	ok(absf(f.lane_ys[1][-1] + 0.35) < 0.01, "and lies on the quay's floor at its end (%.2f)" % f.lane_ys[1][-1])
+		ok(absf(absf(g.ya[0] - g.yb[0]) - (float(Meets.cfg.quay_floor) if g in on_quay else 0.0)) < 0.06 and absf(absf(g.ya[1] - g.yb[1]) - (float(Meets.cfg.quay_floor) if g in on_quay else 0.0)) < 0.06, "it is flush there (%.2f, %.2f)" % [g.ya[0], g.yb[0]])
+	ok(absf(f.lane_ys[1][-1] + 0.35 + float(Meets.cfg.quay_floor)) < 0.01, "and lies on the quay's floor at its end (%.2f)" % f.lane_ys[1][-1])
 
 
 ## A house approved now keeps the floor it was given; one approved before is worked out as ever.

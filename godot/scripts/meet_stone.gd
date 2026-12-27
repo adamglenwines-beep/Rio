@@ -1,0 +1,232 @@
+extends RefCounted
+## KA3 (27 Dec 2026): what belongs to neither side where two things people walk on meet: the block at each corner of an opening, a pier's landing in the
+## town's own stone with one straight row of caps at its first plank, and the sum that cuts a floor along another's outline. Drawing only; where things meet
+## is scripts/meets.gd, the numbers are in data/meets.json. Used by preload.
+
+const Meets := preload("res://scripts/meets.gd")
+
+
+## One squared block on which the walls end that come together at a corner of an opening. spot = the corner, along = the way along the edge away from the
+## opening (the block stands beside it, never in it), y0 = the ground there, y1 = the top of the caps.
+static func block(sw: StoneWall, spot: Vector2, along: Vector2, y0: float, y1: float, tint: Color, in_ := Vector2.ZERO) -> void:
+	Meets.ready()
+	var S: Array = Meets.cfg.block
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([spot.snapped(Vector2(0.05, 0.05)), "block"])
+	var out := along.orthogonal()
+	var at := spot + along * (float(S[0]) * 0.5 - 0.02) + in_
+	var top := y1 + float(Meets.cfg.block_over)
+	var low := minf(y0 - 0.25, top - 0.4)
+	var parts := maxi(1, ceili((top - low) / 0.5))
+	var was := sw.what
+	sw.what = QuayLaying.CAP
+	for k in parts:
+		var a := lerpf(low, top, float(k) / parts)
+		var b := lerpf(low, top, float(k + 1) / parts)
+		var last := k == parts - 1
+		var turn := deg_to_rad(rng.randf_range(-1.5, 1.5))
+		var size := Vector3(float(S[0]) - (0.0 if last else 0.05), b - a - 0.012, float(S[1]) - (0.0 if last else 0.05))
+		sw._put(rng, Vector3(at.x, (a + b) * 0.5, at.y), Vector3(along.x, 0, along.y).rotated(Vector3.UP, turn), Vector3.UP, Vector3(out.x, 0, out.y).rotated(Vector3.UP, turn), size, sw._colour(rng, tint, 1.06), 1.0)
+	sw.what = was
+
+
+## The landing of a pier (P = its surface in the record): the paving goes on from what lies behind it to its first plank, and one straight row of caps lies there.
+## ground(Vector2) = the land's height. `root` lies at the origin.
+static func landing(root: Node3D, R: Meets, n: int, ground: Callable, tint: Color, floor_mat: Material) -> void:
+	var P: Dictionary = R.surf[n]
+	if float(P.land) <= 0.0:
+		return
+	LaneStone.ready()
+	var out: Vector2 = P.dir
+	var side := out.orthogonal()
+	var half := float(P.half)
+	var first: Vector2 = P.first
+	var y := float(P.y) - float(Meets.cfg.quay_floor) + 0.05
+	var sw := StoneWall.new(hash([first.snapped(Vector2(0.01, 0.01)), "landing"]))
+	sw.by_place = true
+	sw.few = 4
+	var mb := MeshBuilder.new()
+	var deep := float(Meets.cfg.row_deep)
+	var q := PackedVector2Array([first + side * half, first - side * half, first - side * half - out * float(P.land), first + side * half - out * float(P.land)])
+	if float(P.land) > deep + 0.15:                            # what is not paved yet between the two
+		var left := [q]
+		var y2 := y
+		for m in R.surf.size():
+			var S: Dictionary = R.surf[m]
+			if S.has("firm") and (S.box as Rect2).grow(0.5).intersects(P.box):
+				left = cut_all(left, S.poly)
+				y2 = R.lane_y(m) + 0.05
+			elif S.k == "lane":
+				var L: Dictionary = R.f.plots.lines[S.li]
+				for i in L.pts.size() - 1:
+					if (L.pts[i] as Vector2).distance_to(first) < 6.0:
+						var hw: float = R.f.plots.half_w
+						left = cut_all(left, PackedVector2Array([L.pts[i] + L.nrm[i] * hw, L.pts[i] - L.nrm[i] * hw, L.pts[i + 1] - L.nrm[i + 1] * hw, L.pts[i + 1] + L.nrm[i + 1] * hw]))
+		for p: PackedVector2Array in left:
+			var t := Geometry2D.triangulate_polygon(p)
+			for i in range(0, t.size(), 3):
+				var A := p[t[i]]
+				var B := p[t[i + 1]]
+				var C := p[t[i + 2]]
+				mb.tri("floor", Vector3(A.x, y, A.y), Vector3(B.x, y, B.y), Vector3(C.x, y, C.y), Vector3.UP)
+		for sd: float in [1.0, -1.0]:                            # its open sides
+			var line := PackedVector2Array()
+			var bot := PackedFloat32Array()
+			var top := PackedFloat32Array()
+			var u := 0.0
+			while u <= float(P.land) + 0.01:
+				var p := first + side * half * sd - out * u
+				if not R.at(p + side * sd * 0.2, n).is_empty() or not R.at(p - side * sd * 0.1, n).is_empty():
+					break
+				line.append(p)
+				bot.append(minf(float(ground.call(p + side * sd * 0.3)), y) - 0.35)
+				top.append(y)
+				u += 0.2
+			if line.size() > 2:
+				var face := 1.0 if Vector2((-out).y, -(-out).x).dot(side * sd) > 0.0 else -1.0
+				sw.wall(line, bot, top, face, tint, true, 0.34, Callable(), 0.3)
+	sw.row(first + side * half, first - side * half, y + 0.012, out, tint, deep, 0.3, [0.42, 0.8], [0.01, 0.006], 0, 0.03)
+	var mi := MeshInstance3D.new()
+	mi.name = "Landing"
+	mi.mesh = mb.commit({"floor": floor_mat})
+	root.add_child(mi)
+	var row := Node3D.new()
+	row.name = "PierRow"
+	root.add_child(row)
+	sw.commit(row)
+
+
+static func cut_all(list: Array, by: PackedVector2Array) -> Array:
+	var out := []
+	for p: PackedVector2Array in list:
+		for q: PackedVector2Array in Geometry2D.clip_polygons(p, by):
+			if q.size() > 2 and not Geometry2D.is_polygon_clockwise(q):
+				out.append(q)
+	return out
+
+
+## The triangles of `mat` put into mb since number `from` are cut along the outlines of what takes their place (Meets.covers): what lies inside goes.
+static func cut_floor(mb: MeshBuilder, mat: String, from: int, R: Meets, li: int, lift := 0.05) -> void:
+	var C := R.covers(li)
+	if C.is_empty() or not mb.surf.has(mat):
+		return
+	var s: Dictionary = mb.surf[mat]
+	var v: PackedVector3Array = s.v
+	if from >= v.size():
+		return
+	var ov := v.slice(0, from)
+	var n: PackedVector3Array = s.n
+	var uv: PackedVector2Array = s.uv
+	var c: PackedColorArray = s.c
+	var on := n.slice(0, from)
+	var ouv := uv.slice(0, from)
+	var oc := c.slice(0, from)
+	var changed := false
+	for t in range(from, v.size(), 3):
+		var a := Vector2(v[t].x, v[t].z)
+		var b := Vector2(v[t + 1].x, v[t + 1].z)
+		var d := Vector2(v[t + 2].x, v[t + 2].z)
+		var box := Rect2(a, Vector2.ZERO).expand(b).expand(d)
+		var left := [PackedVector2Array([a, b, d])]
+		var hit := false
+		for e: Array in C:
+			if not (e[1] as Rect2).intersects(box):
+				continue
+			var some: Array = []
+			for q: PackedVector2Array in left:
+				some.append_array(Geometry2D.intersect_polygons(q, e[0]))
+			if some.is_empty() or (some[0] as PackedVector2Array).size() < 3:
+				continue
+			var mid := Vector2.ZERO
+			for p: Vector2 in some[0]:
+				mid += p / (some[0] as PackedVector2Array).size()
+			if not R._over(e, mid, _plane(v, t, mid) - lift):
+				continue
+			left = cut_all(left, e[0])
+			hit = true
+			if left.is_empty():
+				break
+		if not hit:
+			for k in 3:
+				ov.append(v[t + k])
+				on.append(n[t + k])
+				ouv.append(uv[t + k])
+				oc.append(c[t + k])
+			continue
+		changed = true
+		for p: PackedVector2Array in left:
+			var T := Geometry2D.triangulate_polygon(p)
+			for i in range(0, T.size(), 3):
+				var w := [p[T[i]], p[T[i + 1]], p[T[i + 2]]]
+				var area := (w[1] - w[0] as Vector2).cross(w[2] - w[0])
+				if absf(area) < 0.00002:
+					continue
+				if area * (b - a).cross(d - a) < 0.0:
+					w = [w[0], w[2], w[1]]
+				for x: Vector2 in w:
+					var B := _share(a, b, d, x)
+					ov.append(v[t] * B.x + v[t + 1] * B.y + v[t + 2] * B.z)
+					on.append(n[t])
+					ouv.append(uv[t] * B.x + uv[t + 1] * B.y + uv[t + 2] * B.z)
+					oc.append(c[t] * B.x + c[t + 1] * B.y + c[t + 2] * B.z)
+	if changed:
+		s.v = ov
+		s.n = on
+		s.uv = ouv
+		s.c = oc
+
+
+static func _share(a: Vector2, b: Vector2, c: Vector2, p: Vector2) -> Vector3:
+	var all := (b - a).cross(c - a)
+	if absf(all) < 0.0000001:
+		return Vector3(1, 0, 0)
+	var y := (p - a).cross(c - a) / all
+	var z := (b - a).cross(p - a) / all
+	return Vector3(1.0 - y - z, y, z)
+
+
+static func _plane(v: PackedVector3Array, t: int, p: Vector2) -> float:
+	var B := _share(Vector2(v[t].x, v[t].z), Vector2(v[t + 1].x, v[t + 1].z), Vector2(v[t + 2].x, v[t + 2].z), p)
+	return v[t].y * B.x + v[t + 1].y * B.y + v[t + 2].y * B.z
+
+
+## The steps of a lane, narrowed or left out where something takes their place. stairs as LaneStone.lane wants them: [from, its sideways, to, its sideways, height, rise] or
+## [place, sideways, way out, height, drop]; half = half the lane's width.
+static func cut_stairs(stairs: Array, R: Meets, li: int, half: float) -> Array:
+	var C := R.covers(li)
+	if C.is_empty() or stairs.is_empty():
+		return stairs
+	var out := []
+	for e: Array in stairs:
+		if e.size() == 4:
+			out.append(e)
+			continue
+		var six := e.size() == 6
+		var at: Vector2 = ((e[0] as Vector2) + e[2]) * 0.5 if six else e[0]
+		var na: Vector2 = e[1]
+		var nb: Vector2 = e[3] if six else e[1]
+		var y: float = (e[4] if six else e[3]) - 0.05
+		var near := C.filter(func(c): return (c[1] as Rect2).grow(half + 0.3).has_point(at))
+		if near.is_empty():
+			out.append(e)
+			continue
+		var nn := (na + nb).normalized()
+		var from := NAN
+		var runs := []
+		for k in range(-14, 15):
+			var u := half * k / 14.0
+			var free := k <= 14 and not near.any(func(c): return R.hides(c, at + nn * u * 0.99, y))
+			if free and is_nan(from):
+				from = u
+			if not is_nan(from) and (not free or k == 14):
+				runs.append([from, u])
+				from = NAN
+		for r in runs:
+			var wide: float = r[1] - r[0]
+			if wide > half * 1.99:
+				out.append(e)
+			elif wide > 0.3:
+				var m: float = (r[0] + r[1]) * 0.5
+				var part := wide * 0.5 / half
+				out.append([(e[0] as Vector2) + na * m, na * part, (e[2] as Vector2) + nb * m, nb * part, e[4], e[5]] if six else [(e[0] as Vector2) + na * m, na * part, e[2], e[3], e[4]])
+	return out
