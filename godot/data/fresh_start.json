@@ -671,10 +671,11 @@
    "do": "place",
    "kind": "church_rustic",
    "at": [
-    62,
-    -46
+    77,
+    -10
    ],
-   "rings": 30
+   "rings": 30,
+   "say": "K7: at the far end of a second street up the hill, with houses along it (it stood here before too; on the bare hill the nearest spot is so close that the street has no room for them)"
   },
   {
    "do": "lane",
