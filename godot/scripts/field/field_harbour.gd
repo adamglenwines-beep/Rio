@@ -636,7 +636,7 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 		var fb := Towns.book(int(v.from))
 		if s == null:                                            # the site was taken away meanwhile: the boat brings its load home
 			for g in ["stone", "wood"]:
-				fb.stock[g] = int(fb.stock.get(g, 0)) + int(v.cargo.get(g, 0))
+				Stock.put(fb, g, int(v.cargo.get(g, 0)), "boat_back")
 				Records.note(int(fb.id), g, "back", int(v.cargo.get(g, 0)))
 			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
 			Records.note(int(fb.id), "coin", "back", int(v.cargo.get("coin", 0)))
@@ -2716,7 +2716,7 @@ func raise_dockhouse(s: Dictionary) -> String:
 	if (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
 		return "raising the dockhouse to level %d wants %d coin and %d stone" % [lv + 1, c, st]
 	Coin.purse -= c
-	Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+	Stock.take(-1, "stone", st, "dockhouse")
 	if Origins.on:
 		Origins.spend(Towns.book(), st)
 	Records.note(int(Towns.book().id), "coin", "building", c)
@@ -3868,12 +3868,12 @@ func place_pier(plan: Dictionary) -> String:
 		return ""
 	var b := Towns.book(tid)
 	var c: Dictionary = plan.cost
-	b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
+	Stock.take(b, "wood", int(c.wood), "building")
 	Records.note(int(b.id), "wood", "building", int(c.wood))
 	if int(c.stone) > 0:
 		if Origins.on:
 			Origins.spend(b, int(c.stone))
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+		Stock.take(b, "stone", int(c.stone), "building")
 		Records.note(int(b.id), "stone", "building", int(c.stone))
 	if int(c.coin) > 0:
 		b.purse = int(b.purse) - int(c.coin)
@@ -4299,7 +4299,7 @@ func wall_finish() -> bool:
 	var b := Towns.book(tid)
 	if Origins.on:
 		Origins.spend(b, int(c.stone))
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+	Stock.take(b, "stone", int(c.stone), "building")
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	placed["paid"] = c.duplicate()
 	services.append(placed)

@@ -95,14 +95,14 @@ static func day(stock: Dictionary, kept: Array, limits := {}, reserves := {}, sp
 				r.why = why
 				continue
 			for g in W.takes:
-				stock[g] = int(stock.get(g, 0)) - int(W.takes[g])
+				Stock.take(stock, g, int(W.takes[g]), "works_in")
 				r.used[g] = int(r.used.get(g, 0)) + int(W.takes[g])
 			for g in W.get("takes_spare", {}):
 				spare[g] = int(spare.get(g, 0)) - int(W.takes_spare[g])
 				r["spare_used"] = r.get("spare_used", {})
 				r.spare_used[g] = int(r.spare_used.get(g, 0)) + int(W.takes_spare[g])
 			for g in W.makes:
-				stock[g] = int(stock.get(g, 0)) + int(W.makes[g])
+				Stock.put(stock, g, int(W.makes[g]), "works_out")
 				r.made[g] = int(r.made.get(g, 0)) + int(W.makes[g])
 		out[kind] = r
 	return out
