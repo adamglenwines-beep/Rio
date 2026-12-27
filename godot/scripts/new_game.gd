@@ -37,7 +37,6 @@ static func forget() -> void:
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
-	preload("res://scripts/own_stairs.gd").reset()             # N5
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
 	Terraces.reset()                                          # K7: the walls the player built on the hill
@@ -109,7 +108,6 @@ static func strip(f: PlotField) -> void:
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
 	f.feet().forget()                                          # P1: the ways over the old piers
-	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
