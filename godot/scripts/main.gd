@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.466 · House functions as small coloured squares, quicker goods arrows"
+const VERSION := "v1.467 · Long foam fronts on the beaches"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -28,6 +28,12 @@ var EXTRA := [
 		"tint": Color(0.93, 0.76, 0.42), "wear": 0.5, "trim": CREAM, "shutter": TEAL, "seed": 109,
 		"ground_tint": Color(0.78, 0.74, 0.68), "boat_door": Color(0.30, 0.42, 0.58),
 		"sides": {"front": {"bays": 2, "gf": ["boat", "door"], "balc": {1: [0], 3: [0]}}, "left": "blank"},
+	},
+	{   # olive press: low rubble-stone work building with a cart arch (uses the Bricks078 set)
+		"name": "Press", "pos": Vector3(73, 0, -9.5), "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
+		"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
+		"boat_door": Color(0.46, 0.33, 0.22), "tint": Color(1, 1, 1),
+		"sides": {"front": {"bays": 4, "gf": ["win", "boat", "win", "door"]}},
 	},
 ]
 
@@ -1731,7 +1737,7 @@ func _shore_bake() -> void:
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
-			ShoreWaves.start(r.rect, wcfg.get("live", {}))       # V14
+			ShoreWaves.start(r.rect, wcfg.get("live", {}), dtex, wcfg.get("fronts", {}))       # V14
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -1892,7 +1898,7 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		if valley_water:
 			valley_water.shader = SeaMend.shader()
 			SeaBeds.numbers(valley_water, wcfg)                # (the floor's pictures are others)
