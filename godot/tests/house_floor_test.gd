@@ -37,5 +37,30 @@ func _initialize() -> void:
 	ok(HouseFloor.settle(kept, up, true).gives.floor_y == 1.0, "a plot drawn anew gets a new floor")
 	kept = str_to_var(var_to_str(kept))                           # (as a saved game holds it)
 	ok(HouseFloor.settle(kept, h, true).gives.floor_y == 2.0, "it is the same after saving and loading")
+	# the player raises or lowers the piazza: the houses at it go along, a family in them or not
+	kept = HouseFloor.settle({}, h)
+	var was := {"floor_y": 2.0, "front_rise": 0.0, "door_at": "", "step": 0.5}
+	var now: Dictionary = h.duplicate()
+	now.floor_y = 2.5
+	ok(is_equal_approx(HouseFloor.follow(kept, was, now).gives.floor_y, 2.5), "a house on the paving goes up with it")
+	ok(kept.gives.floor_y == 2.0, "(what it had before is not written over)")
+	was.step = -0.5
+	now.floor_y = 1.5
+	ok(is_equal_approx(HouseFloor.follow(kept, was, now).gives.floor_y, 1.5), "and down with it")
+	was.floor_y = 2.4                                            # (a road laid later, close before its door, stands higher than the floor it kept)
+	now.floor_y = 2.2
+	ok(is_equal_approx(HouseFloor.follow(kept, was, now).gives.floor_y, 1.5), "by the paving's own step, whatever a road laid later would say")
+	was = {"floor_y": 2.0, "front_rise": 0.0, "door_at": "", "step": 0.0}
+	now.merge({"floor_y": 2.2, "front_rise": 0.3, "door_at": "last"}, true)
+	var anew := HouseFloor.follow(kept, was, now)
+	ok(anew.gives.floor_y == 2.2 and anew.gives.door_at == "last" and anew.gives.front_rise == 0.3, "a house on a lane that went up with the piazza is settled anew")
+	now.merge({"floor_y": 2.0, "front_rise": 0.0, "door_at": ""}, true)
+	ok(HouseFloor.follow(kept, was, now) == kept, "one on a lane that did not move stays")
+	was.floor_y = 5.5
+	now.floor_y = 5.5
+	ok(HouseFloor.follow(kept, was, now) == kept, "also where a road laid later would give it another floor")
+	was.floor_y = 2.4
+	now.floor_y = 2.6
+	ok(is_equal_approx(HouseFloor.follow(kept, was, now).gives.floor_y, 2.2), "and it goes only as far as that road does")
 	print("House floor tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed else 0)
