@@ -7,7 +7,7 @@ Live: **v1.464**. Adam's word on 27 Dec: "After these jobs finished, pause. I'll
 1. **Batch 5 of Part N:** N25 (stone base missing under a building on a slope), N26 (buildings sit at the midpoint of their slope), N14 and N15 (one tool that fills the gaps between houses).
 2. **The rest of Part N:** N35 (boats come ashore like boats), N11 (boat ramp stone by stone), N1 (rod fishing), N41 (night sky), N12 (music), N5 (stairs you place yourself; Adam: "Please give your best of 4 attempts").
 3. **KA9** (any placeable building can stand on a quay).
-4. **K6** (Godot 4.8) in one version of its own, at a moment when nothing is half done. Read `docs/reports/godot-4.8.md` first. The tried code is on Rio's side branch, folder of branch `wt-j-g48` (see "Where things lie").
+4. **K6** (Godot 4.8) in one version of its own, at a moment when nothing is half done. Read `docs/reports/godot-4.8.md` first. The tried code is commit `3e8493a1` (fetch Rio's side branch `claude/affectionate-johnson-630bz1` first; it was made on v1.441, so lay it on anew).
 
 Read the plan again before each job: Adam adds to it from another chat. **One version, then his feedback:** "show me a version 1 before proceeding to version 2".
 
@@ -54,6 +54,6 @@ Read the plan again before each job: Adam adds to it from another chat. **One ve
 - **Tools for publishing and checking:** `Rio-reference`, branch `claude/affectionate-johnson-630bz1`, folder `handover/2026-12-27-tools/`, with a `README.md` that says how to put them back. They are not in the public repo, because one of them holds a list of what must never leave the machine.
 - **Adam's pictures and saves of 27 Dec:** `Rio-reference`, branch `main` (`briefs/adam-feedback-2026-12-27/`; the pictures of 26 December are in `briefs/adam-marked-up-2026-12-26/` on the other branch). **Private. His saves never go to GitHub's machines and never into the public repo.**
 - **Pictures and scripts of KA3 in his own town:** `Rio-reference`, same branch, `handover/2026-12-27-ka3/`. Notes and pictures of his town go there and never on a branch of the public repo (some notes did until 27 Dec; they are off the branch, not out of its history).
-- **Half-done work:** Rio, branch `claude/affectionate-johnson-630bz1` (each save of it is one commit; Godot 4.8 is in it as `wt-j-g48`).
+- **Half-done work:** Rio, branch `claude/affectionate-johnson-630bz1` (each save of it is one commit; Godot 4.8 is commit `3e8493a1`).
 - **Earlier tries, in pictures:** `docs/job-log/attempts.md`. Minutes and units of each job: `docs/job-log/new-jobs.md`.
 - **Check word of the scripted game** on v1.464: `706ae6a272969863fc11c9440e597b95`, where the houses stand `d6e3b29416bbffc1269bf6e82671f160`.
