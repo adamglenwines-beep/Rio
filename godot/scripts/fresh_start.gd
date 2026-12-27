@@ -890,6 +890,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 			_mark("bread")
 		if int(field.trade.get("goods", {}).get("salted_fish", {}).get("sold", 0)) > 0:   # S4
 			_mark("salted_fish")
+		if marks.has("salted_fish") and not marks.has("salted_fish_shipped"):   # O7: what the ship took last, while its salted fish is waited for
+			print("Fresh start: day %d: salted fish %d in stock, %d salt; the ship's last call: %s" % [day, int(Towns.book(int(towns[0])).stock.get("salted_fish", 0)), int(Towns.book(int(towns[0])).stock.get("salt", 0)), str(TradePost.of(Towns.book(int(towns[0]))).last.get("sold", {}))])
 		if int(Records.latest_by([int(towns[0])], "salted_fish").get("ship_out", 0)) > 0:
 			_mark("salted_fish_shipped")
 		if boats_ordered > 0 and Boatyard.owned(Towns.book(int(towns[0])), "gozzo") > int(Boatyard.cfg.start.gozzo):   # S3
