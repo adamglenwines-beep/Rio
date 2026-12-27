@@ -130,8 +130,8 @@ static func _a_fish() -> ArrayMesh:
 	return st.commit()
 
 
-## clothes: which ones he wears (GozzoNew.clothes); high: metres of his feet over the water.
-static func make(clothes: Vector3, high: float) -> AnglerMan:
+## clothes: which ones he wears (GozzoNew.clothes); high: metres of his feet over the water; down: how much lower the ground is where the forked stick stands.
+static func make(clothes: Vector3, high: float, down := 0.0) -> AnglerMan:
 	ready()
 	var s := AnglerMan.new()
 	s.over = high
@@ -151,11 +151,11 @@ static func make(clothes: Vector3, high: float) -> AnglerMan:
 	for v in [Vector3.ZERO, Vector3(-0.35, 0, 0), Vector3(0.35, 0, 0)]:      # the stick and its two prongs
 		var mi := MeshInstance3D.new()
 		mi.mesh = _stick
-		var long := float(F[1]) + 0.25 if v == Vector3.ZERO else 0.13
+		var long := float(F[1]) + 0.25 + maxf(0.0, down) if v == Vector3.ZERO else 0.13
 		var b := Basis(Vector3(0, 0, 1), -v.x * 1.6)
 		mi.transform = Transform3D(b.scaled_local(Vector3(1.0 if v == Vector3.ZERO else 0.7, long, 1.0 if v == Vector3.ZERO else 0.7)), Vector3(v.x * 0.16, float(F[1]) - long * 0.5 if v == Vector3.ZERO else float(F[1]) + 0.05, 0.0))
 		s.fork.add_child(mi)
-	s.fork.position = s._fork_at()
+	s.fork.position = fork_at()
 	var B: Array = RodPose.cfg.fish.basket
 	var bk := PropKit.add(s, "fish_crate", Vector3(B[0], 0.0, B[1]), 20.0)
 	if bk != null:
@@ -171,14 +171,14 @@ func _add(name_: String, mesh: Mesh) -> MeshInstance3D:
 	return mi
 
 
-func _fork_at() -> Vector3:
+static func fork_at() -> Vector3:
 	return Vector3(-0.30, 0.0, 0.15 + float(RodPose.cfg.rod.fork[0]))
 
 
 ## The rod as it lies on its fork while he is away: its butt on the ground.
 func _laid() -> Array:
 	var butt := Vector3(-0.30, 0.03, 0.15)
-	return [butt, (_fork_at() + Vector3(0, float(RodPose.cfg.rod.fork[1]) + 0.03, 0) - butt).normalized()]
+	return [butt, (fork_at() + Vector3(0, float(RodPose.cfg.rod.fork[1]) + 0.03, 0) - butt).normalized()]
 
 
 ## Draws him. row: which pose (RodPose.row_at); there: how much of him is there (0 = away, only his rod on its fork); wet: is the line in the water at all (0 = wound round the rod);

@@ -155,11 +155,14 @@ func _shots(all: Array) -> void:
 		var at := Vector3(man.at.x, man.y + 1.0, man.at.y)
 		var sea := rad_to_deg(atan2(man.dir.x, man.dir.y))
 		Coin.clock = NewTime.real_at(8.6)
+		f.anglers._read()                                        # (he is there at once, he does not fade in)
+		for q2 in f.anglers.men.values():
+			q2.there = -1.0
 		QA.prep(m, 8.6)
 		for i in 6:
 			await m.get_tree().process_frame
 		Growth.speed = "paused"
-		for v in [["close", 60.0, -16.0, 7.0], ["behind", 150.0, -22.0, 14.0], ["town", 40.0, -26.0, 40.0], ["high", 20.0, -38.0, 110.0]]:
+		for v in [["close", 60.0, -16.0, 7.0], ["behind", 105.0, -22.0, 13.0], ["town", 40.0, -24.0, 28.0]]:
 			QA.look(m, at, sea + float(v[1]), v[2], v[3])
 			for i in 3:
 				await m.get_tree().process_frame

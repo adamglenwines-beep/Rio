@@ -157,6 +157,8 @@ func _out(p: Vector2, C: Dictionary, feet: FootWays, boats: Array) -> Vector2:
 	for turn in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]:
 		var d := sea.rotated(deg_to_rad(turn))
 		var good := true
+		for r2 in [1.5, 3.0, 4.5, 6.0]:                           # no house or shed where his rod goes
+			good = good and not FootWays._in_walls(p + d * r2, feet._solid, float(C.walls))
 		var r := float(C.water[0])
 		while good and r <= float(C.water[1]):
 			var q := p + d * r
