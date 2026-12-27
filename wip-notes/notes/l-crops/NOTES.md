@@ -33,3 +33,8 @@ Branch wt-l-crops in /home/user/wt/light, on top of 81432829. Part 1 is in commi
 - One row of trees where the flat is narrow (under about 6 m); the olives are small for that reason (0.5 to 0.66 of the map's).
 - The way round a wall may still step over its low end (half a metre).
 - Not timed on a real graphics card.
+
+## Checks (26 Dec, commit 19595a8f; b79d13f4 adds one line on the card, checked with house_facts, ui and `growers`)
+farfull: rule tests 149 of 149, stories 13 of 13, picture check 0 faults, scripted game PASS with the same words as the published terraces version
+(8dff56b8 / e433788d), clean start PASS, playtimes no script errors. Sheet: docs/progress/adam-answers-2026-12-26/k7-crops.jpg (raw frames deleted).
+godot/tests/qa/terrace_tool.gd.uid is untracked and was so before me.

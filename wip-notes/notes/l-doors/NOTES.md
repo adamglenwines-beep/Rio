@@ -10,3 +10,6 @@
 - 16:00 final: 5a6de5ba (amended), full5.out running; waiting pc4 (new gap) + po (old) then sheet + commit of the pictures; ov/ and raw frames to delete
 - 16:35 gap wall as high as the hill behind (amended), full6 running, waiting for pc4 + po
 - DONE 16:45: pictures committed, raw frames deleted. HEAD ready to hand over.
+- 26 Dec evening, judge's fault (stub before the yellow door 77.0,-59.1): fronts now go on to the house's corner where a wall is due (pad_fronts.gd to_the_corner), low ends: no stones, paving rises to the hill (rise/front_y). counts k12
+- k15: to_the_corner back in for low-floor houses unless a lane passes before them; low/midway ends run_out without stones. PC pictures g1
+- committed the mend; full7.out = farfull; time7 = timing old/new; then new Now picture for docs (photo 17), commit, hand over
