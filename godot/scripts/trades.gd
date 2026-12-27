@@ -269,40 +269,17 @@ static func sells(kind: String) -> bool:
 ## building materials, then everything, each class leaving alone what the earlier ones were measured to need.
 static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var out := _work(town, hh, {})
-	if not _by_phases(town, out):
-		return out
-	var food: Dictionary = _work(town, hh, {"phase": 1, "keep": {}, "site_keep": 0.0}).carry
-	var keep := {1: food.get("did", {}).get(1, {})}
-	var mat: Dictionary = _work(town, hh, {"phase": 2, "keep": keep, "site_keep": 0.0}).carry
-	keep[2] = mat.get("did", {}).get(2, {})
-	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": float(town.get("carry", {}).get("site_want", 0.0))})
-
-
-## Is there more to carry than hands to carry it, so that it goes by what comes first?
-static func _by_phases(town: Dictionary, out: Dictionary) -> bool:
 	Carrying.ready()
 	if not Carrying.ordered() or not out.has("carry"):
-		return false
-	return not (int(out.carry.get("waiting", 0)) <= 0 and Carrying.left_for_sites(out.carry) >= float(town.get("carry", {}).get("site_want", 0.0)))
-
-
-## O4 (28 Dec 2026): work() a little in each picture: it stops between its up to four rounds when its time in this picture is over (scripts/pace.gd).
-## The same answer; {} = given up.
-static func work_apart(town: Dictionary, hh: Households, pace, me: int) -> Dictionary:
-	var out := _work(town, hh, {})
-	if not _by_phases(town, out):
 		return out
-	if pace.over() and await pace.gone("trades", me):
-		return {}
+	var site_keep := float(town.get("carry", {}).get("site_want", 0.0))
+	if int(out.carry.get("waiting", 0)) <= 0 and Carrying.left_for_sites(out.carry) >= site_keep:
+		return out
 	var food: Dictionary = _work(town, hh, {"phase": 1, "keep": {}, "site_keep": 0.0}).carry
 	var keep := {1: food.get("did", {}).get(1, {})}
-	if pace.over() and await pace.gone("trades", me):
-		return {}
 	var mat: Dictionary = _work(town, hh, {"phase": 2, "keep": keep, "site_keep": 0.0}).carry
 	keep[2] = mat.get("did", {}).get(2, {})
-	if pace.over() and await pace.gone("trades", me):
-		return {}
-	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": float(town.get("carry", {}).get("site_want", 0.0))})
+	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": site_keep})
 
 
 static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictionary:
