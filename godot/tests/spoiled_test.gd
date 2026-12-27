@@ -14,14 +14,14 @@ func ok(cond: bool, what: String) -> void:
 		print("FAIL: ", what)
 
 
-## Two makers of fish, one of lemons, a boat's load of anchovies and salted fish out of the stock; far more than eight families eat.
+## Two makers of fish (one gives salt fish works a share), one of lemons, a boat's load of anchovies and salted fish out of the stock; far more than eight families eat.
 func plan(more := 0) -> Dictionary:
 	var shoppers := []
 	for i in 8:
 		shoppers.append({"fam": "h%d/0" % i, "stall": "stall:1", "eff": 60.0 + 10.0 * i, "options": [{"stall": "stall:1", "eff": 60.0 + 10.0 * i, "good": "fish"}, {"stall": "stall:2", "eff": 90.0, "good": "lemons"}]})
 	return {
 		"landings": [
-			{"house": "f1", "at": Vector2(0, 0), "n": 9 + more, "own": ["f1/0"], "to": "store:0", "eff": 120.0, "hour": 9.0},
+			{"house": "f1", "at": Vector2(0, 0), "n": 9 + more, "own": ["f1/0"], "to": "store:0", "eff": 120.0, "hour": 9.0, "salted": 6},
 			{"house": "f2", "at": Vector2(5, 0), "n": 7, "own": ["f2/0", "f2/1"], "to": "stall:1", "eff": 160.0, "hour": 10.0},
 			{"house": "g1#lemons", "good": "lemons", "at": Vector2(9, 0), "n": 6, "own": ["g1/0"], "to": "stall:2", "eff": 80.0, "hour": 9.5},
 			{"house": "boat:0>store:0#anchovies", "good": "anchovies", "at": Vector2(20, 0), "n": 5, "own": [], "to": "store:0", "eff": 100.0, "hour": 11.0, "crew": "porters"},
@@ -92,8 +92,8 @@ func _play(how: String) -> void:
 				ok(int(by.get("kept_in", 0)) == int((Records.days[0][-2].goods[g].by as Dictionary).get("kept_out", 0)), "%s, day %d: what was left of %s is what the next day starts with" % [how, d, g])
 	ok(worst == "", "%s: every food adds up on every day%s" % [how, ": " + worst if worst != "" else ""])
 	var e2: Dictionary = Records.days[0][-1]
-	ok(int(e2.goods.fish.by.made) == 19 + 2, "%s: fish made = 11 and 7 to carry, 3 for their own families: %d" % [how, int(e2.goods.fish.by.made)])
-	ok(int(e2.goods.fish.by.eaten) == 3, "%s: eaten at home 3" % how)
+	ok(int(e2.goods.fish.by.made) == 25 + 2, "%s: fish made = 11 and 7 to carry, 3 for their own families, 6 to salt: %d" % [how, int(e2.goods.fish.by.made)])
+	ok(int(e2.goods.fish.by.eaten) == 3 and int(e2.goods.fish.by.salting) == 6, "%s: eaten at home 3, salted 6" % how)
 	ok(int(e2.goods.anchovies.by.get("route_in", 0)) == 5 and not (e2.goods.anchovies.by as Dictionary).has("made"), "%s: what the boat brought was brought, not made" % how)
 	ok(int(e2.goods.fish.by.get("spoiled", 0)) > 0, "%s: fish spoiled: %s" % [how, str(e2.goods.fish.by)])
 	ok(spoiled > 0 and spoiled == _spoiled(T), "%s: the records' %d spoiled crates are the live count's %d" % [how, spoiled, _spoiled(T)])

@@ -51,6 +51,13 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O8/O9, "enough" is three days of what the town uses,** at least 12 and at most 500. Your own limit goes first. Numbers: `keeping.rest` in `godot/data/trades.json`.
 - **O8/O9, who rests still makes one for their own table.** Woodcutters do not rest, and in a level 1 town nobody does.
 - **O8/O9, the town earns more, because less is thrown away.** The test game's check "coin piles up" failed on this, so its limit went from 6 days over 300 coin to 12 (there are 9). If you find coin too easy now, say so: a price or upkeep can go up.
+- **O11 (every good carried live) is cut into 9 steps:** `claude/o11-plan.md`. You get it as one version. What I decided there for you:
+  - Every family of a house carries, not one pair for each house, and free mules help the makers.
+  - When hands are short: food first, then building materials, then the rest. What waited a whole day moves up.
+  - A mule or cart may leave a third full when no porter is free.
+  - Whoever needs something fetches it themselves after 3 hours if nobody came, so building never stops for good.
+  - Families buy other goods on their one shopping walk, so no extra figures on the lanes.
+  - A boat leaves with what is on the quay. A building you place by hand is still paid from the store at once.
 
 ## 3. Not finished
 - **A little slower between the freezes:** on your PC an ordinary picture took 65 thousandths of a second with v1.470 and 62 with v1.464 (the foam, the boats, and the work that used to be the freezes). Freezes: 12.1 seconds a minute before, 0.6 now.

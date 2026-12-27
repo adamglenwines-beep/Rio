@@ -1185,7 +1185,7 @@
    "boats": "Boats from other towns",
    "nobody": "Nobody makes it here",
    "transport": "Transport",
-   "set_aside": "Left over",
+   "set_aside": "Set aside from the catch",
    "from_stock": "From the town's stock",
    "a_day": "%s / day",
    "recipe": "Recipe: %s > %d %s",

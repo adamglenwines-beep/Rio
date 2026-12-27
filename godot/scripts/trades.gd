@@ -182,12 +182,12 @@ static func supplies(trade: String, near := {}) -> int:
 ## in its book (towns.gd); this name is the ACTIVE town's.
 static var stock: Dictionary:
 	get: return Towns.book().stock
-	set(v): Towns.book().stock = v
+	set(v): Stock.set_all(-1, v)
 
 
 static func reset() -> void:
 	for id in Towns.ids(false):
-		Towns.book(id).stock = {}
+		Stock.clear(id)
 
 
 ## The end of a day in one town: what its trades made goes into its stock. `w` = that town's
@@ -198,15 +198,15 @@ static func day(w: Dictionary, tid := -1) -> void:
 	var rid := int(Towns.book(tid).id)
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
 		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
-		st[g] = maxi(0, int(st.get(g, 0)) - int(w.used[g]))
+		Stock.take(tid, g, mini(int(w.used[g]), Stock.lying(tid, g)), "workshops")
 	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
 		Towns.book(tid)["carry_queue"] = (w.carry.get("queue", {}) as Dictionary).duplicate()
 	for g in w.get("made", {}):
-		st[g] = int(st.get(g, 0)) + int(w.made[g])
+		Stock.put(tid, g, int(w.made[g]), "made")
 		Records.note(rid, g, "made", int(w.made[g]))
 		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
 			Records.note(rid, g, "heap_full", maxi(0, int(st[g]) - int(cfg.stores.loose_stone)))
-			st[g] = mini(int(st[g]), int(cfg.stores.loose_stone))
+			Stock.take(tid, g, maxi(0, Stock.lying(tid, g) - int(cfg.stores.loose_stone)), "heap_full")
 
 
 ## Several towns' days put together for drawing and for the whole-island lists (F1). Each
@@ -550,6 +550,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		tally["sites"] = going_up.size()
 		tally["sites_cart"] = by_cart
 	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
+	var aside_left: Dictionary = (town.get("set_aside", {}) as Dictionary).duplicate()   # S4
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today
 	var press_have := {}
 	var rest := _resting(town, houses)                          # O8, O9: house -> families of it that rest today
@@ -731,6 +732,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			rest_pots = mini(rest_pots, fishers)
 			left_over = (fishers - rest_pots) * each + rest_n + rest_pots
 			fishers += rest_n
+		var sailing := fishers
 		if rods > 0:                                             # N1: and those with a rod: rod.feeds each, their own meal besides
 			fishers += rods
 			left_over += rods * int(T.rod.feeds)
@@ -748,6 +750,11 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f + f0]):
 				out.supplied[need_of]["%s/%d" % [h.id, f + f0]] = str(T.own)
 		var spare := left_over - fishers * (1 - quiet)
+		if int(aside_left.get(T.good, 0)) > 0 and spare > 0:   # S4: a works takes a share of the catch before it goes to the stalls (town.set_aside = {good: wanted today}): one share from each family
+			var give := mini(mini(int(aside_left[T.good]), sailing), spare)
+			spare -= give
+			aside_left[T.good] = int(aside_left[T.good]) - give
+			G["set_aside"] = int(G.get("set_aside", 0)) + give
 		if direct and spare > 0:                             # A2: the neighbours in reach of this door take theirs first
 			var dmap := hh.effort_map(["door"], [{"kind": "door", "at": h.at, "y": float(h.get("y", 0.0))}])
 			var dreach := float(Households.cfg.needs[need_of].reach)
