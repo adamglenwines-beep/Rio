@@ -268,6 +268,19 @@ func catch_hours(b: Node3D) -> Dictionary:
 	return {"from": NewTime.hour_at(F.since), "to": NewTime.hour_at(F.until), "home": NewTime.hour_at(float(_of(b).home))}
 
 
+var _asked := {}
+## O11 step 1: the same for the number over a boat, which is drawn in every picture: these hours seldom change, so they are asked for every 20th picture.
+func catch_hours_lately(b: Node3D) -> Dictionary:
+	var now := Engine.get_process_frames()
+	var was: Array = _asked.get(b.get_instance_id(), [])
+	if was.is_empty() or now - int(was[0]) >= 20:
+		if _asked.size() > 200:                                   # (boats that are no longer drawn)
+			_asked.clear()
+		was = [now, catch_hours(b)]
+		_asked[b.get_instance_id()] = was
+	return was[1]
+
+
 ## The man and child of a house's boat, or {}: {"man", "child": their clothes, "leave", "home": the seconds they are out}.
 func crew(hid: String) -> Dictionary:
 	var all: Array = _crews.get(hid.get_slice("#", 0).get_slice("/", 0), [])

@@ -1179,6 +1179,51 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.483 · Salt pans, and imported salt costs more
+- **Salt pans** (O14): a new button behind the terrace icon, beside the crops. Click a place by the sea on **Palmaria or Giannutri**: the game finds the shape by itself, about 600 m² of low stepped pools along the shore, round rocks and whatever stands there. Its outline is under the pointer before the click: green, amber when coin or stone is short, red where there is no room (with the reason).
+- **Several side by side** go on in the same lines, with a path between them. They cost 60 coin and 20 stone each. Ctrl+Z takes the last one back.
+- **Two families work one.** Give houses near by the new function **Salt worker** (mint, a heap of salt with a rake). A family makes 10 salt a day in summer, 5 in spring and autumn, none in winter.
+- **The pools show the season:** full and still in winter and spring, white with salt in summer, with small heaps and wooden rakes, and a hut at the back.
+- **The salt** goes to the town's stock. From there it goes to a salting house, by boat to your other towns, or to the trading ship (1 coin).
+- **Imported salt now costs 3 coin** (it was 1). **Salted fish sells for 2** (it was 1).
+- Nobody walks through a pool, and nothing can be built on one.
+- Numbers, colours and words: `data/salt_pans.json`. Code: `scripts/salt_pans.gd` (where and what shape), `scripts/salt_tool.gd` (the pointer), `scripts/salt_look.gd` (what is seen). Checks: `tests/salt_pans_test.gd`, `tests/qa/salt_pans.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/salt-pans.jpg` (summer and winter), `salt-pans-tool.jpg` (the outline, the card, Giannutri).
+
+## v1.482 · The live carriers cost a third of what they did
+**O11, steps 1 and 2 of 9** (every good carried live; the plan is `claude/o11-plan.md`). Nothing in the game's rules changes: the scripted game and 60 made-up towns give exactly the same days as before.
+
+- **The live carriers cost a third of what they did.** The rules now look only where something has changed since the last moment (`live_day.gd`). On the test town, in the cloud: one day 226 ms before, 70 ms now; the longest single moment 7.0 ms before, 3.5 ms now. A picture with 53 carriers under way: 10 ms before, 2.4 ms now. Not yet timed on Adam's PC.
+- **One place decides who goes:** `who_carries.gd`. O12 (he decides who delivers where) will hang his choices there.
+- **One door to the town's stock:** `stock_place.gd`. Every change of a stock goes through it, and a test fails on any that does not.
+- **Mended:** since v1.478 whoever carried fish to a salting house was not drawn. They are seen now.
+- Carriers well outside the picture are moved on every 8th picture only (`off_every` in `data/live_view.json`).
+
+![The cost of a live day, before and now](../docs/progress/adam-feedback-2026-12-28/o11-1-faster-live-day.jpg)
+
+## v1.481 · A road comes down to a quay in one flight, and the hole in the wall is closed
+Two faults that KA3 left in the places where roads meet quays and piazzas.
+- **One flight at a quay.** A road that came in at a slant ended in two flights turned against each other: its own, and the quay's, which stands square to the edge. Now the road comes down by its own steps, in its own line, and is level before it reaches the paving (`lane_heights.gd`). The road tool says and shows it before the click ("Joins the quay, 5 steps down").
+- **The earth beside it** goes round the corner to the back of the quay's wall (`steps_bank.gd`); before, a stump of the hill would have stood there.
+- **The hole in the outer wall** of the road round the piazza at Cala dello Spalmatoio was the gap that is left for people who come up from a pier. Where the road lies higher than the ground there, the wall now goes on and a step or two of its stone lie before it (`field_drawing.gd`, `foot_ways.gd`).
+- **Numbers:** `data/meets.json` (`quay_flat`, `quay_moved`, `quay_room`), `data/foot_ways.json` (`step_half`, `step_deep`, `step_out`).
+- **Picture:** `docs/progress/adam-feedback-2026-12-28/o1b-quay-and-wall.jpg` (test towns made by a script, old beside new).
+- **Checked:** all 164 rule tests, the 13 stories, the scripted game (the same days and houses as v1.470), the picture check on the late save (28 changes, no fault), a clean new game, the late save in real frames. Looks from all sides find no new place where one sees in under the ground. Drawing a road or building a quay costs the same as before, within the run-to-run noise.
+- **Not perfect:** where another road crosses or joins within the last metres before the quay, or the road is too short to come down in, the quay's own steps stay as they were, and there one can still see two flights. At one corner a small ledge of earth is left beside the quay's wall. Roads for carts keep their old way down.
+
+## v1.480 · Fertility: each island has its own land for vines, lemons and olives
+- **Each island grows its own things now** (O13), the same in every game. Capraia: lemons and vines in some places, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, and salt. Giannutri: olives everywhere, some vines, and salt.
+- **Green gives a full harvest, yellow half, red cannot be planted.** A sign lies on the ground beside the colour: a full disc, a half disc, a cross. The ground never tires.
+- **Two ways to see it**, both behind the terrace button. Take Vines, Lemons or Olives there, and the land shows where that crop grows. Or click **Fertility** beside them: a layer that stays on with every tool and on every island. The small pictures at the left change the crop (salt too); the lit picture, the button or Esc puts it away.
+- **Beside the pointer** a small picture says what the ground under it gives.
+- **A terrace gives one answer:** green when at least half of what is planted stands on green. Red ground behind a wall stays bare. A grower goes to a green terrace before a yellow one.
+- **On a terrace's card** the crops carry the same small sign; what cannot grow there is dimmed.
+- **An island shows what grows on it before you found a town there:** small pictures over it, on the dock's Boats page (beside Explore) and where a new town can be founded. An island not yet charted shows only these.
+- **The first town has no olive oil of its own any more.** It comes by boat from another island. Homes ask for it from level 4 on; level 3 needs nothing from another island.
+- **Salt** only shows where salt pans may stand. The pans come later (O14).
+- Numbers, colours and words: `data/fertility.json`; the maps: "fertile" in `data/islands/*.json`. Code: `scripts/fertility.gd` (the rule), `scripts/fertility_view.gd` (what is seen). Checks: `tests/fertility_test.gd`, `tests/qa/fertility.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/fertility.jpg`, `fertility-islands.jpg`.
+
 ## v1.479 · A lane no longer lies over steps, and the slits in the hill are closed
 Adam's picture: a lane ended as a thin sheet of paving over the top of a flight of steps, with a dark gap under its edge.
 - Where two lanes end on each other and a third one goes down in steps from the same spot, the two knew only their nearest neighbour. Now every lane that ends there leaves the steps under it open: the whole flight shows from its top step, with a low wall beside it where one would step off the edge.
