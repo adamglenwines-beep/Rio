@@ -165,10 +165,10 @@ func _town(cover: GroundCover) -> void:
 	var spot := func(p: Vector2) -> Vector2i: return Vector2i(PlotField.map_spot(p) - r.position)
 	var lane := Rect2(40, -60, 40, 5)                         # a lane 5 m wide across the hill, a building beside it
 	var mill := Rect2(60, -30, 8, 8)
-	for x in range(40, 80):
-		for z in range(-60, -55):
+	for x in range(39, 81):                                    # trodden, and a metre of worn ground beside it, as _paint_wear gives every real lane (lane_reach)
+		for z in range(-61, -54):
 			var q: Vector2i = spot.call(Vector2(x + 0.5, z + 0.5))
-			cover._wear[q.y * cover._cells + q.x] = 255
+			cover._wear[q.y * cover._cells + q.x] = 255 if lane.has_point(Vector2(x + 0.5, z + 0.5)) else 90
 	for x in range(60, 68):
 		for z in range(-30, -22):
 			var q: Vector2i = spot.call(Vector2(x + 0.5, z + 0.5))

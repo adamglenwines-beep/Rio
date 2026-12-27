@@ -1247,21 +1247,21 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 - [x] v1.460 **N42 · The goal card counts one town.** "33 plots approved, 32 with a house" counts every town under the name Porto Vecchio (`field_screens.gd`, end of the hint). Only the town it names. (Whether houses on Gorgona belong to the wrong town as well: he is sending a save. Not part of this box.)
 
 **Batch 2, faults.** Each stands alone.
-- [ ] **N9 · A built house keeps its floor height.** ("agree") A new road up the hill behind a row made one house jump up a storey, on a blank wall with stairs that end at the neighbour (`09a` to `09c`). Read: `_floors()` takes the floor from the house's lane; a house by the piazza has none (`path` -1), so
+- [x] v1.461 **N9 · A built house keeps its floor height.** ("agree") A new road up the hill behind a row made one house jump up a storey, on a blank wall with stairs that end at the neighbour (`09a` to `09c`). Read: `_floors()` takes the floor from the house's lane; a house by the piazza has none (`path` -1), so
   `lane_y_at()` takes the nearest lane, however high. An approved house keeps the floor it was given (kept with the house, as its door steps are). A new house without a lane of its own takes the ground or the piazza at its door, never a lane behind it. Test: his row, then the road.
-- [ ] **N20 · Cart roads read the ground as it is shown now.** ("Cart road would read terrain after terrace, or what's now displayed rather than what previously existed.") Read: `CartRoads.map()` works on `Island.isles[i].h`, the island as it was made, so a flat that he built is still judged as the old slope.
+- [x] v1.462 **N20 · Cart roads read the ground as it is shown now.** ("Cart road would read terrain after terrace, or what's now displayed rather than what previously existed.") Read: `CartRoads.map()` works on `Island.isles[i].h`, the island as it was made, so a flat that he built is still judged as the old slope.
   Terraces he builds and pulls down, piazzas, and anything else that changes the drawn ground must count: the check, the green, amber and red shading, the reason given, and the road's own height. Worked out again only round what changed. A terrace under a cart road cannot be pulled down, as with a house. Test: a slope that is refused, a
   terrace on it, the same line allowed. It belongs beside K7.
 - [ ] **N25 · The stone base under a building on a slope is hidden with the spring rings.** His small mule stable hangs in the air (`25`). Found and seen in his town (v1.457, the cloud): the base is made, 4 m deep, but `services_changed()` puts it in `springs_mi`, the mesh of the blue spring rings, and
   `_apply_layers()` hides that mesh whenever no building tool is chosen (the clean view, v1.282). Everything else in the same `MeshBuilder` goes with it: pads, stall legs, footings over water. Only the rings belong to the layer; the stonework gets a mesh of its own, always drawn, and it casts a shadow. Before and after:
   `docs/mockups/gaps-and-slopes/item-25-missing-stone-base.jpg`. Test: no tool chosen, the base is there.
-- [ ] **N38 · No sea through a piazza that is being built**, nor in the boxes view. Read: `sync_pads()` lists a town site's piazza at once and `_cut_pads()` cuts the ground away for it, while its paving is laid only when the town is founded (quays already wait for theirs). The boxes view hides the paving with the buildings
+- [x] v1.461 **N38 · No sea through a piazza that is being built**, nor in the boxes view. Read: `sync_pads()` lists a town site's piazza at once and `_cut_pads()` cuts the ground away for it, while its paving is laid only when the town is founded (quays already wait for theirs). The boxes view hides the paving with the buildings
   (`services_node.visible`). Bare levelled earth until the paving lies; paving stays in the boxes view.
-- [ ] **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
+- [ ] v1.462 so far (N19) **N8, N19, N29 · Three for the jobs in hand.** With KA3: a house's back yard walls run out over the piazza (`08`), and a gap between road and quay that is open to the sea at one end stays a hole (`29`; KA4 fills only what is shut in). With K7: grey rubble next to his new terrace wall, after he
   drew the road on the left (`19`): one kind of stone where they meet. Tick this when all three are right.
-- [ ] **N10 · The boulder behind the houses at Porto Vecchio goes** (`10`, the one in the red frame; the big cliff on the right stays). "Too restrictive for town planning." Ground there that can be built on.
-- [ ] **N13 · The winch stands in the middle of the boat ramp's top** (`13`, the orange cross), its rope straight down to the bow. The boat stops short of it, and people and carriers pass on either side.
-- [ ] **N43 · Gorgona's green stone less green** ("looks unnatural"): grey with a breath of green (`stone.json`, `gorgona`). Old beside new.
+- [x] v1.461 **N10 · The boulder behind the houses at Porto Vecchio goes** (`10`, the one in the red frame; the big cliff on the right stays). "Too restrictive for town planning." Ground there that can be built on.
+- [x] v1.461 **N13 · The winch stands in the middle of the boat ramp's top** (`13`, the orange cross), its rope straight down to the bow. The boat stops short of it, and people and carriers pass on either side.
+- [x] v1.461 **N43 · Gorgona's green stone less green** ("looks unnatural"): grey with a breath of green (`stone.json`, `gorgona`). Old beside new.
 
 **Batch 3, boats and new towns.** N34 first.
 - [ ] **N34, N36 · Boats sail at a real speed.** Read: every trip is counted in whole days (`Voyages.days_for`, at least 1; `reach` 300 m a day for a gozzo) and the boat is drawn along its course by the share of the day. When the day went from 210 to 720 s (v1.298 on), the gozzo went from 1.4 to 0.4 m/s; people
@@ -1275,7 +1275,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 
 **Batch 4, new things.**
 - [ ] **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
-- [ ] **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
+- [x] v1.462 **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
 - [ ] **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
 - [ ] **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
   join. **"Please give your best of 4 attempts"**: his word for this one job, over the rule of three.

@@ -1179,6 +1179,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.462 · Terraces built stone by stone, and cart roads that see them
+Three points of Adam's list of 27 December 2026 (plan, Part N). Pictures: `docs/progress/adam-feedback-2026-12-27/`.
+- **N20:** cart roads read the ground as it is now. Where a slope is too steep, a terrace makes room for the road: the red, amber and green, the reason given and the road's own height all know it. A terrace with a road on it cannot be deleted.
+- **N19:** the grey rubble beside a terrace wall is gone. The wall's own stones run on until the lane's wall hides them; what little of the ground's steep face still shows has the wall's colour and rows (`shaders/terrace_face.gdshader`).
+- **N17:** a terrace is built stone by stone: stakes and a rope, then the wall grows from the end it was begun at and the ground fills up behind it. It can be begun short of stone, and carriers bring the rest day by day by the quay's rules.
+  Nothing is planted or built on it until it is finished; then the chosen crop is planted by itself, and the ground is free at once for houses, lanes and roads. Ctrl+Z gives all the stone back, Delete half of it.
+- **The scripted game's words are new:** lemons come a day later, because their terrace has to be built first.
+- **Not perfect:** no masons are seen at the wall; the ground behind its growing end is a short, straight-edged slope; where steps cut through a wall a small flat piece can still show; the lane's stones are a little browner than the terrace's.
+  In a town where nobody lives yet nobody carries stone, so a wall begun too short of stone waits. After Esc, Ctrl+Z no longer takes back a wall that was begun (the card still gives half).
+- **Open, older than this:** planning houses in a town with a well and no lane gives a script error (`plot_rows.gd`, line 828); the houses are planned all the same.
+
+## v1.461 · Houses keep their floor, no sea in a new piazza, winch in the middle
+Five faults of Adam's list of 27 December 2026 (plan, Part N, batch 2). Pictures: `docs/progress/adam-feedback-2026-12-27/`.
+- **N43:** Gorgona's stone is grey with a breath of green (`stone.json`).
+- **N13:** the winch stands in the middle of the boat ramp's top, its rope straight down to the bow. The boat stops short of it, people pass on both sides, and the man goes round the child on his way home.
+- **N10:** the small outcrop behind the houses at Porto Vecchio is gone, and the ground under it is eased, so houses can stand there (`tools/cliffs/take_out.py`, `tools/island/ease_ground.py`). The big cliff is as it was.
+- **N38:** a piazza that is being built shows bare levelled earth with a bank up to the hill until it is paved; before, the sea showed through the cut (`site_ground.gd`). In the boxes view (B) the paving stays.
+- **N9:** a built house keeps its floor, whatever road is drawn behind it. Before, one house of a row went from 2.2 m to 8.3 m (`house_floor.gd`). Raising or lowering the piazza with its own buttons takes its houses along by the same step.
+- **Not perfect:** around 11 in the morning the hill throws a saw-toothed shadow on the earth bank of a piazza being built; on a steep site near the sea some stakes stand away from its edge; the man's step round the child is quick.
+- **Checks:** new rule tests `site_ground`, `house_floor`, `porto_vecchio_ground`; `tests/qa/behind_row.gd` draws the row and the road behind it with real clicks. Made towns only: his own Slot 3 has not come.
+
 ## v1.460 · Ten saves, Delete, upgrades with Shift, lime's limit and more
 Eleven points of Adam's list of 27 December 2026 (plan, Part N, batch 1). Pictures: `docs/progress/adam-feedback-2026-12-27/`.
 - **N4:** a fishing boat shows only the fish that is for the town. What the family keeps is on its card.
