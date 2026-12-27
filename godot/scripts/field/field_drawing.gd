@@ -1561,11 +1561,6 @@ var _cut_still := 0                        # `cut` as it is without what is laid
 func _cut_pads(me: int) -> bool:
 	var still := 0
 	cut_faces.begin()
-	for isle in _uphill_of:                                     # O1: a yard dug into the hill closes its own cut too: where another cut ran into it, slits a hand wide stayed open beside the house's foot
-		for Y: Array in _uphill_of[isle].said:
-			var k := hash(Y)
-			if not cut_faces.has(k):
-				cut_faces.say(k, Y[0], Y[1], int(maps_rect().size.x / CUT_CELL))
 	if not await _cut_lanes(me):
 		return false
 	if Levelling.pads.is_empty():
@@ -1577,7 +1572,7 @@ func _cut_pads(me: int) -> bool:
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
-	for p in pads_still() + Levelling.stands + Levelling.pads.filter(func(q): return q.has("begun")):      # (N26: and for a building's terrace)
+	for p in pads_still() + Levelling.pads.filter(func(q): return q.has("begun")):
 		if p.has("begun") and still == 0:
 			still = hash(_cutting)
 		var at: Vector2 = p.at
@@ -1953,15 +1948,13 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
 		_draw_harbour(root, s)
 		return root
-	if Stands.has(s):                                      # N26: the terrace it stands on
-		StandView.draw(self, root, s)
 	if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
 		var hf: Array = S.half
 		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
 			hf = [hf[1], hf[0]]
 		if not is_nan(yaw):
 			root.rotation.y = yaw
-		var deep := 0.5 if Stands.has(s) else maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
+		var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
 		mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                            # X4: down to the sea bed
 			var bfb := float(s.over_water.bed) - 0.6
@@ -2151,15 +2144,14 @@ func _uphill() -> void:
 		if _uphill_of.has(isle) and marks.same("uphill", isle, key):
 			kept[isle] = _uphill_of[isle]
 			continue
-		var K := {"yards": [], "cells": PackedInt32Array(), "walls": {}, "key": key, "said": []}
+		var K := {"yards": [], "cells": PackedInt32Array(), "walls": {}, "key": key}
 		kept[isle] = K
 		new_isles.append(isle)
 		if not hill:
 			continue
 		for h in marks.by[isle].houses:
 			if h.has("cottage"):                                  # v1.217: its whole yard is its own (base, earth and walls)
-				K.said.append([_cut_cells(h.poly), float(h.floor_y)])
-				K.cells.append_array(K.said[-1][0])
+				K.cells.append_array(_cut_cells(h.poly))
 			else:
 				_uphill_house(h, marks.by[isle].houses, K)
 			if pace.over() and await pace.gone("uphill", me):
@@ -2197,7 +2189,7 @@ func _uphill() -> void:
 ## O4 (28 Dec 2026): all that the hill is cut away for, as one number. How many storeys a house has is not in it: nothing of the cut goes by that, and a
 ## house made bigger is the change that comes most often in a grown town. It had the whole hill cut anew, twice.
 func _cut_key() -> int:
-	return hash([_f2_sig.get("shape", 0), _f2_key_uphill().trim_prefix(str(_f2_sig.get("geo", ""))), plots.wedges, _uphill_of.keys().map(func(k): return [k, hash(_uphill_of[k].said)]), yards, fronts_sig(SOON),
+	return hash([_f2_sig.get("shape", 0), _f2_key_uphill().trim_prefix(str(_f2_sig.get("geo", ""))), plots.wedges, _uphill_of.keys().map(func(k): return [k, hash(_uphill_of[k].cells)]), yards, fronts_sig(SOON),
 		mats.has("field"), mats.has("terrace_face")])
 
 
@@ -2313,8 +2305,7 @@ func _uphill_house(h: Dictionary, all: Array, K: Dictionary) -> void:
 				cut_h = maxf(cut_h, _ground_y(at2) - fy)
 		if depth >= float(H.yard_min) and cut_h <= float(H.cut_max):
 			K.yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
-			K.said.append([_cut_cells([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth]), fy])
-			K.cells.append_array(K.said[-1][0])
+			K.cells.append_array(_cut_cells([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth]))
 
 
 ## Which parts of which walls are below the ground or the lane outside them (v1.26), and where
@@ -3643,11 +3634,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 			SandEdge.lane(mb, pieces, sides, ends, hw, _ground_drawn)
 			for at_end in 2:                                        # KA3: the three-cornered piece up to that edge
 				var T: Dictionary = tails[at_end]
-				if T.is_empty() and met != null and pieces[-1 if at_end == 1 else 0][0] == (pts.size() - 2 if at_end == 1 else 0):      # O1: (nearly in line with the next lane: the crack between the two)
-					var W: PackedVector2Array = met.crack(pi, at_end == 1)
-					var yc: float = ys[-1 if at_end == 1 else 0] + 0.049
-					if not W.is_empty():
-						mb.quad(pieces[-1 if at_end == 1 else 0][1], _v3(W[0], yc), _v3(W[1], yc), _v3(W[2], yc), _v3(W[3], yc), Vector3.UP)
 				if not T.is_empty():
 					var e: Array = pieces[-1] if at_end == 1 else pieces[0]
 					var on_: Vector2 = -(T.way as Vector2) * 0.35
@@ -3663,7 +3649,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 				for q in 2:
 					MeetStone.seam(mb, met, pi, codes[q], 1.0 if q == 0 else -1.0, mat_of)
 				MeetStone.ring_seam(mb, met, pi, mat_of)
-				MeetStone.hem(mb, met, pi, mat_of)
 		if stone and pts.size() > 1:
 			for q in 2:
 				_lane_runs(edges[q], others)
@@ -3673,18 +3658,6 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 				edges[q].erase("alt")
 			if met != null:
 				stairs = MeetStone.cut_stairs(stairs, met, pi, hw)
-				for w: Array in met.over_steps(pi):                      # O1: beside another lane's steps that go down from here: a low wall, as along its own sides
-					var E2 := _lane_edge()
-					E2.erase("low")
-					E2.erase("alt")
-					E2.pts = w[0]
-					for k in w[1].size():
-						E2.top.append(w[1][k] + 0.05)
-						E2.bot.append(w[2][k] - 0.35)
-					E2.kind.resize(w[1].size() - 1)
-					E2.kind.fill(2)
-					E2.face = w[3]
-					edges.append(E2)
 			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw)
 	for pi in M.lanes:
 		_lane_looks.erase(pi)
@@ -3767,106 +3740,6 @@ func _met_edges(wedges: Array) -> Dictionary:
 	return out
 
 
-## O1 (28 Dec 2026): how high the paving before a house lies at p: at the lane beside it, and where another lane's floor takes that one's place (one begins on another), at that lane.
-func _front_pave_y(p: Vector2, rec: Meets, kept: Dictionary) -> float:
-	if rec == null:
-		return _pave_y(p)
-	if not kept.has(p):
-		var y := _pave_y(p)
-		var ns := plots.nearest_sample(p)
-		if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < 4.5 and not is_finite(apron_y(p)):
-			var c: Vector2 = plots.lines[ns[0]].pts[ns[1]]
-			var q := c + (p - c).limit_length(plots.half_w - 0.1)
-			var h: float = lane_ys[ns[0]][ns[1]]
-			for e: Array in rec.covers(ns[0]):
-				if e[2] < 0 and e.size() > 5 and rec.hides(e, q, h):
-					var pts: PackedVector2Array = plots.lines[e[5]].pts
-					var best := 0
-					for i in pts.size():
-						if pts[i].distance_squared_to(p) < pts[best].distance_squared_to(p):
-							best = i
-					y = maxf(lane_ys[e[5]][best], height(p.x, p.y))
-					break
-		kept[p] = y
-	return kept[p]
-
-
-## O1: the three-cornered gaps between the paving before one house and that before the next, where their fronts stand at an angle: earth was seen there, or the dark under the cut
-## hill. A piece between two edges that run from the lane towards the houses, no wider than Meets.cfg.pave_gap: as four corners, like those it lies between.
-func _pave_gaps(wedges: Array, lone: Dictionary, beside: Dictionary) -> Array:
-	var most := float(Meets.cfg.pave_gap)
-	var ends := {}                                             # square of 2 m -> [[at the lane, by the house, which piece], ...]
-	var all := []
-	for k in wedges.size():
-		var w: Array = wedges[k]
-		var mid: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
-		for i in 4:
-			var a: Vector2 = w[i]
-			var b: Vector2 = w[(i + 1) % 4]
-			if a.distance_squared_to(b) < 0.09 or lone[Vector2i((a + b) * 50.0)] > 1:
-				continue
-			var da: float = plots.nearest_sample(a)[2]
-			var db: float = plots.nearest_sample(b)[2]
-			if da > db:
-				var t := a
-				a = b
-				b = t
-			if minf(da, db) > plots.half_w + 0.12 or absf(da - db) < 0.25:      # (one that runs along the lane)
-				continue
-			var o := (b - a).orthogonal().normalized()
-			if o.dot(mid - a) > 0.0:
-				o = -o
-			if _paved_beside(beside, (a + b) * 0.5 + o * 0.04):
-				continue
-			all.append([a, b, k, o])
-			ends.get_or_add(Vector2i((a * 0.5).floor()), []).append(all[-1])
-	var out := []
-	var had := {}
-	for e: Array in all:
-		var best := []
-		var bd := most
-		var sq := Vector2i(((e[0] as Vector2) * 0.5).floor())
-		for x in 3:
-			for z in 3:
-				for g: Array in ends.get(sq + Vector2i(x - 1, z - 1), []):
-					var d: float = (g[0] as Vector2).distance_to(e[0])
-					if g[2] == e[2] or d >= bd or (g[1] as Vector2).distance_to(e[1]) > most or d + (g[1] as Vector2).distance_to(e[1]) < 0.02:
-						continue
-					if (g[3] as Vector2).dot(e[3]) > -0.3 or (((g[0] as Vector2) + g[1] - e[0] - e[1]) as Vector2).dot(e[3]) < 0.0:      # (they look at each other)
-						continue
-					bd = d
-					best = g
-		if best.is_empty() or had.has([best[2], e[2]]):
-			continue
-		var c: Vector2 = ((e[0] as Vector2) + e[1] + best[0] + best[1]) * 0.25
-		if _paved_beside(beside, c) or plots.lane_at(c) != 0 and plots.lane_dist(c) < plots.half_w - 0.05:
-			continue
-		had[[e[2], best[2]]] = true
-		out.append([e[0], best[0], best[1], e[1]])
-	return out
-
-
-## O1: the edges of the paving before a house that no other piece goes on from: they go on down for a hand's breadth, so that nothing dark shows under them where a lane's steps or
-## another piece lie a little lower. y = its corners as they are drawn.
-func _pave_hems(mb: MeshBuilder, mat: String, w: Array, at: Array, lone: Dictionary, houses: Dictionary) -> void:
-	var deep := float(Meets.cfg.pave_hem)
-	var mid: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
-	for i in 4:
-		var a: Vector2 = w[i]
-		var b: Vector2 = w[(i + 1) % 4]
-		var ab := b - a
-		if ab.length_squared() < 0.01 or lone.get(Vector2i((a + b) * 50.0), 0) > 1:
-			continue
-		var o := Vector2(ab.y, -ab.x).normalized()
-		if o.dot(a - mid) < 0.0:
-			o = -o
-		if _paved_beside(houses, (a + b) * 0.5 + o * 0.15):
-			continue
-		var p: Vector3 = at[i]
-		var q: Vector3 = at[(i + 1) % 4]
-		mb.quad(mat, p, q, q - Vector3(0, deep, 0), p - Vector3(0, deep, 0), Vector3(o.x, 0, o.y))
-
-
 ## Y3: which edges of a piece of paving before a house have open earth before them, all along? [] = none, else 1 for each that has.
 func _open_edges(w: Array, beside: Dictionary, met: Dictionary, qs: Array) -> PackedByteArray:
 	var out := PackedByteArray()
@@ -3875,7 +3748,7 @@ func _open_edges(w: Array, beside: Dictionary, met: Dictionary, qs: Array) -> Pa
 		var a: Vector2 = w[i]
 		var b: Vector2 = w[(i + 1) % 4]
 		var ab := b - a
-		if ab.length_squared() < 0.04 or met.get(Vector2i((a + b) * 8.0), 0) > 1:
+		if ab.length_squared() < 0.04 or met[Vector2i((a + b) * 8.0)] > 1:
 			continue
 		var o := Vector2(ab.y, -ab.x).normalized()
 		if o.dot(a - mid) < 0.0:
@@ -3993,8 +3866,6 @@ func _meet_edges(E: Dictionary, S0: Array, met: Meets, li: int, side: int, tails
 				g = minf(g, yo)
 		elif by.is_empty() and not _paved_beside(beside, c + n * 0.3):
 			kd = 2 if near == 2 or minf(float(T.y), float(T.y1)) + 0.05 - g > float(LaneStone.cfg.wall_from) else 1
-		if T.has("bend") and met.hidden(li, c - n * 0.05, float(T.y)):                    # (O1: another lane's steps go down there: no floor, no wall)
-			kd = 0
 		var b := minf(g, minf(float(T.y), float(T.y1))) - float(LaneStone.cfg.sink)
 		var k := 0 if at_end == 0 else pts.size()
 		pts.insert(k, to)
@@ -4170,22 +4041,7 @@ func _draw_yards() -> void:
 				beside = _beside_lanes(true, M)
 		var met := _met_edges(M.wedges) if not beside.is_empty() else {}
 		var qs := quays().standing() if not beside.is_empty() else []
-		var rec: Meets = meets() if not met.is_empty() else null        # O1
-		var pave := {}
-		var lone := {}                                               # (each edge of a piece -> how many pieces have it, to the finger: Y3's `met` takes two that lie a hand apart for one)
-		var paving: Array = M.wedges
-		if not met.is_empty():
-			for w: Array in M.wedges:
-				for i in 4:
-					var k := Vector2i(((w[i] as Vector2) + w[(i + 1) % 4]) * 50.0)
-					lone[k] = int(lone.get(k, 0)) + 1
-			var gaps := _pave_gaps(M.wedges, lone, beside)
-			paving = M.wedges + gaps
-			for w: Array in gaps:                                      # (their long edges are the two pieces' own)
-				for i in 4:
-					var k := Vector2i(((w[i] as Vector2) + w[(i + 1) % 4]) * 50.0)
-					lone[k] = int(lone.get(k, 0)) + 1
-		for w in paving:
+		for w in M.wedges:
 			if pace.over() and await pace.gone("yards", me):
 				return
 			if not built.is_empty() and _hangs(w, built):
@@ -4196,13 +4052,11 @@ func _draw_yards() -> void:
 				var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
 				if look > 0:
 					wm = "lane_%d" % look
-			var c0 := _v3(w[0], _front_pave_y(w[0], rec, pave) + 0.036)            # (Y3: each corner's height is asked for once; it was up to twice)
-			var c1 := _v3(w[1], _front_pave_y(w[1], rec, pave) + 0.036)
-			var c2 := _v3(w[2], _front_pave_y(w[2], rec, pave) + 0.036)
+			var c0 := _v3(w[0], _pave_y(w[0]) + 0.036)            # (Y3: each corner's height is asked for once; it was up to twice)
+			var c1 := _v3(w[1], _pave_y(w[1]) + 0.036)
+			var c2 := _v3(w[2], _pave_y(w[2]) + 0.036)
 			var four: bool = (w[2] as Vector2).distance_to(w[3]) > 0.001
-			var c3 := _v3(w[3], _front_pave_y(w[3], rec, pave) + 0.036) if four else c2
-			if not met.is_empty():
-				_pave_hems(mb, wm, w, [c0, c1, c2, c3], lone, built)
+			var c3 := _v3(w[3], _pave_y(w[3]) + 0.036) if four else c2
 			if not beside.is_empty() and wm != "cobble_warm":      # Y3: sand between its outer stones where it ends at open ground
 				var open := _open_edges(w, beside, met, qs)
 				if not open.is_empty():
@@ -4768,9 +4622,7 @@ func _draw_preview() -> void:
 		var ok := str(_ghost.why) == ""
 		var gc: Array = (Play.cfg.get("place", {}) as Dictionary).get("ok_colour" if ok else "no_colour", [0.4, 0.95, 0.45, 0.5] if ok else [0.95, 0.3, 0.25, 0.5])
 		var col := Color(gc[0], gc[1], gc[2], gc[3])
-		var sq := service_solid(_ghost) if _ghost.has("stand") else service_shape(_ghost)
-		if _ghost.has("stand"):                                 # N26: the terrace it would stand on, and where the hill is cut
-			StandView.ghost(mb, _ghost, ok, col)
+		var sq := service_shape(_ghost)
 		var lift := 0.25
 		var two_ghost := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, cc: Color) -> void:
 			mb.quad("ghost", a, b, c, d, Vector3.UP, cc)

@@ -199,7 +199,7 @@ func _key(li: int, solid: Dictionary) -> int:
 	for y in f.yards:
 		if box.has_point(y.poly[0]):
 			all.append(y)
-	for P in Levelling.pads + Levelling.stands:
+	for P in Levelling.pads:
 		if box.grow(float(P.r)).has_point(P.at):
 			all.append(P)
 	return hash(all)
@@ -271,10 +271,6 @@ func _lane(li: int, solid: Dictionary, M, me: int) -> Dictionary:
 				var run := rows.slice(i, j)
 				run[0]["end"] = true
 				run[-1]["end"] = true
-				for r: Dictionary in run:                              # O1: at its two ends the bank goes over into the hill: it broke off there, with a ledge like a dark slit in the ground
-					var near := minf(float(r.s) - float(run[0].s), float(run[-1].s) - float(r.s))
-					if near < float(B.fade):
-						r["fade"] = near / float(B.fade)
 				_cells(run, li, out)
 				out.runs.append(run)
 			i = maxi(j, i + 1)
@@ -339,9 +335,6 @@ func height(r: Dictionary, d: float) -> float:
 		return _h(r.e + r.n * d)
 	var k := d / w
 	k = k * k * (3.0 - 2.0 * k) * 0.5 + k * 0.5
-	if r.has("fade"):
-		var y := lerpf(r.y, r.top, k)
-		return lerpf(y, _h(r.e + r.n * d) + 0.01, (1.0 - float(r.fade)) * minf(1.0, d * 4.0))
 	return lerpf(r.y, r.top, k) + float(cfg.bank.rough) * noise(float(r.s) * 2.7 + d * 3.1, 3 + int(r.no)) * minf(1.0, d * 5.0) * minf(1.0, (w - d) * 5.0)
 
 
@@ -476,14 +469,12 @@ func _earth(r: Dictionary, mat: Material) -> void:
 			for c in COLS - 1:
 				var p := Vector2(v[k + c].x, v[k + c].z)
 				var up := maxf(_h(p) + 0.01, v[k + c].y)
-				some = some or up > v[k + c].y + 0.04 or a.has("fade")
-				if a.has("fade"):                                   # (O1: the squares cut away for it go on a little past its end: earth over them, and its edge in the hill)
-					up = maxf(_h(p - way * 0.2) - 0.01, v[k + c].y - 0.05)
+				some = some or up > v[k + c].y + 0.04
 				v.append(v[k + c])
-				v.append(Vector3(p.x - way.x * (0.2 if a.has("fade") else 0.12), up, p.y - way.y * (0.2 if a.has("fade") else 0.12)))
+				v.append(Vector3(p.x - way.x * 0.12, up, p.y - way.y * 0.12))
 				for t in 2:
 					uv.append(uv[k + c])
-					nr.append((nr[k + c].normalized() if nr[k + c].length_squared() > 0.0 else Vector3.UP) if a.has("fade") else Vector3(way.x, 1.2, way.y).normalized())      # (O1: that face lies nearly flat now: lit as a steep one it was a dark stick on the ground)
+					nr.append(Vector3(way.x, 1.2, way.y).normalized())
 			if some:
 				for c in COLS - 2:
 					var i := base + c * 2

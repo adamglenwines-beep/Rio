@@ -161,9 +161,6 @@ func refresh(replan := true, by_parts := false) -> void:
 	_fn = FreezeLog.fine("cottages, families follow plots", _fn)
 	_owed = _owed or _replanned
 	_replanned = _owed
-	if Stands.give_all(self):                               # N26: buildings of an older save, once the lanes and houses round them are known
-		sync_pads()
-		_save_services()
 	Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
@@ -930,7 +927,7 @@ func ground_blocks(at: Vector2, far: float) -> Array:
 		if Towns.is_stall(kind) and not s.has("house"):
 			out.append(turned_rect(s.at, float(O.stall[0]), float(O.stall[1]), yaw))
 			continue
-		out.append(service_solid(s) if Stands.has(s) else service_shape(s))
+		out.append(service_shape(s))
 		var S: Dictionary = Households.cfg.services.get(kind, {})
 		var hf := svc_half(kind)
 		for p in S.get("props", []):
@@ -1355,8 +1352,6 @@ func sync_pads() -> void:
 	Levelling.ready()
 	_walk_frame = -1
 	Levelling.pads = []
-	Levelling.stands = []
-	_stands_at = {}
 	fronts_changed()                                          # (KA7)
 	for s in services:                                        # G3 (v1.356): a well stands on its piazza's level. (It kept the height of the ground it was placed on: raised three times, its piazza had buried it.)
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)) and hill:
@@ -1373,10 +1368,6 @@ func sync_pads() -> void:
 				Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(laid.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back), "begun": true})
 		elif str(s.kind) == "quay" and s.has("poly"):
 			Levelling.pads.append({"at": s.at, "r": float(s.far) + 0.01, "y": float(s.y_deck), "poly": PackedVector2Array(s.poly), "cut": 0.12, "back": float(Quay.cfg.look.cut_back)})
-	for s in services:                                        # N26: and what a building on a slope stands on
-		if Stands.has(s):
-			Levelling.stands.append(Stands.pad(s))
-			_stands_at[s.at] = s
 	Levelling.pads_new()
 
 
@@ -1629,8 +1620,7 @@ func enlarge_piazza(s: Dictionary) -> String:
 	_grow_warn = Vector2.INF
 	for h in taken:
 		Play.unapprove(h)
-	Origins.spend(b, stone)
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - stone
+	Stock.take(b, "stone", stone, "piazza", true)
 	b.purse = int(b.purse) - int(nx.coin)
 	Records.note(int(b.id), "stone", "building", stone)
 	Records.note(int(b.id), "coin", "building", int(nx.coin))
@@ -1655,8 +1645,7 @@ func nudge_piazza(s: Dictionary, up: bool) -> String:
 	if more > int(b.stock.get("stone", 0)):
 		return "That takes %d more stone and %s has %d." % [more, str(b.name), int(b.stock.get("stone", 0))]
 	if more > 0:
-		Origins.spend(b, more)
-		b.stock["stone"] = int(b.stock.stone) - more
+		Stock.take(b, "stone", more, "piazza", true)
 		Records.note(int(s.get("town", 0)), "stone", "building", more)
 	Levelling.carry(services, float(s.pad_y), y, func(o): return o != s and Towns.on_piazza(s.at, o.at))   # G3: a shrine, a stall, an osteria's tables
 	_floors_were = _floors_before(s, y - float(s.pad_y))          # N9: and the houses round it
@@ -2443,16 +2432,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
 	if not on_deck.is_empty():
 		placed.y = 0.0
-	dry_stand = {}
-	if hill and on_deck.is_empty() and over_water.is_empty() and Stands.knows(placed):      # N26: halfway up the slope, on a terrace of its own
-		placed["turn"] = turn
-		if not is_nan(face):
-			placed["face"] = face
-		Stands.give(self, placed, taken)
-		if turn == 0:
-			placed.erase("turn")
-		dry_stand = placed.stand
-	if not base.is_empty() and not Stands.has(placed):        # follow-on A: level at the uphill side, on a stone base
+	if not base.is_empty():                                   # follow-on A: level at the uphill side, on a stone base
 		placed.y = float(base.y)
 		placed["base_low"] = float(base.low)
 	if not over_water.is_empty():                              # X4: on its footing, floor above the sea
@@ -2516,7 +2496,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		Coin.last_stone = ""
 	if not over_water.is_empty():
 		var pb := Towns.book(payer)
-		pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)
+		Stock.take(pb, "stone", int(over_water.stone), "footing")
 		if Origins.on:
 			Origins.spend(pb, int(over_water.stone))
 		Records.note(payer, "stone", "building", int(over_water.stone))
@@ -2529,7 +2509,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if hill:
 			placed["pad_y"] = Levelling.default_y(level_heights(at))
 		if lv2 > 0:
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
+			Stock.take(payer, "stone", lv2, "levelling")
 			Records.note(payer, "stone", "building", lv2)
 	if Towns.is_well(kind):
 		var as_site := later_well and bool(Founding.cfg().on)
@@ -2537,7 +2517,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if hill:
 			placed["pad_y"] = Levelling.default_y(level_heights(at))
 		if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
-			Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
+			Stock.take(payer, "stone", lv_cost, "levelling")
 			Records.note(payer, "stone", "building", lv_cost)
 		placed["town"] = Towns.open_book(at, Towns.name_for(at, _named_places(), Towns.books.size() + (0 if not later_well else 1)), not as_site, payer if later_well else -1)
 		if as_site:
@@ -2561,9 +2541,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
 		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
-		Levelling.pads_new()
-	if Stands.has(placed):                                    # N26
-		Levelling.stands.append(Stands.pad(placed))
 		Levelling.pads_new()
 	for h in taken:                                           # the player agreed: these plots lose their approval
 		Play.unapprove(h)
@@ -2598,11 +2575,8 @@ func _update_ghost() -> void:
 		return
 	dry_at = spot
 	well_spot = false
-	dry_stand = {}
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
-	if not dry_stand.is_empty():
-		_ghost["stand"] = dry_stand
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
 		_ghost["dir"] = dry_dir
 		_ghost["level"] = 1
@@ -2652,9 +2626,6 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 		var deep := absf(dir.dot(Vector2(cos(yaw), -sin(yaw)))) * float(hf[0]) + absf(dir.dot(Vector2(sin(yaw), cos(yaw)))) * float(hf[1])
 		place_face = yaw0
 		_face_spot = q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + deep)
-		var s := {"kind": kind, "at": _face_spot, "face": yaw0, "turn": t}
-		if hill and Stands.knows(s):                              # N26: on a slope room for the terrace before its door, as far as there is some
-			_face_spot = Stands.set_back(self, s, dir, float(P.get("snap_gap", 0.6)))
 		return _face_spot
 	var hx := float(S.half[t % 2])
 	var hz := float(S.half[(t + 1) % 2])
@@ -2802,9 +2773,9 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
-		Origins.gain_parts(sb, Origins.take(Origins.heap(gone.site), int(sback.stone)))
+		var parts := Origins.take(Origins.heap(gone.site), int(sback.stone))
 		for g in HarbourSite.GOODS:
-			sb.stock[g] = int(sb.stock.get(g, 0)) + int(sback[g])
+			Stock.put(sb, g, int(sback[g]), "back", parts)
 			if int(sback[g]) > 0:
 				Records.note(int(sb.id), g, "back", int(sback[g]))
 		sb.purse = int(sb.purse) + int(sback.coin)
@@ -2818,15 +2789,14 @@ func remove_service(at: Vector2, that := {}) -> bool:
 					end_route(r)
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
-		Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
-		fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
+		Stock.put(fb, "stone", int(gone.site.stone), "back", Origins.heap(gone.site))   # M1: it comes back as what it was
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
 		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		qb.stock["stone"] = int(qb.stock.get("stone", 0)) + int(qback.stone)
+		Stock.put(qb, "stone", int(qback.stone), "back")
 		qb.purse = int(qb.purse) + int(qback.coin)
 		if int(qback.stone) > 0:
 			Origins.gain(qb, str(qb.get("stone_origin", "plain")), int(qback.stone))
@@ -2836,7 +2806,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	elif str(gone.kind) == "breakwall":                     # L4: part of its stone comes back
 		var wb := Towns.book(gt)
 		var wback := Breakwall.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		wb.stock["stone"] = int(wb.stock.get("stone", 0)) + int(wback.stone)
+		Stock.put(wb, "stone", int(wback.stone), "back")
 		if int(wback.stone) > 0:
 			Origins.gain(wb, str(wb.get("stone_origin", "plain")), int(wback.stone))
 		Records.note(int(wb.id), "stone", "back", int(wback.stone))
@@ -2844,8 +2814,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
 		var pb2 := Towns.book(gt)
 		var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
-		pb2.stock["wood"] = int(pb2.stock.get("wood", 0)) + int(back.wood)
-		pb2.stock["stone"] = int(pb2.stock.get("stone", 0)) + int(back.stone)
+		Stock.put(pb2, "wood", int(back.wood), "back")
+		Stock.put(pb2, "stone", int(back.stone), "back")
 		pb2.purse = int(pb2.purse) + int(back.coin)
 		if int(back.stone) > 0:
 			Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
@@ -2997,9 +2967,7 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 	b.purse = int(b.purse) - int(plan.coin)
 	Records.note(int(b.id), "coin", "building", int(plan.coin))
 	if st > 0:
-		if Origins.on:
-			Origins.spend(b, st)
-		b.stock["stone"] = int(b.stock.get("stone", 0)) - st
+		Stock.take(b, "stone", st, "building", true)
 		Records.note(int(b.id), "stone", "building", st)
 	placed["paid"] = {"coin": int(plan.coin), "stone": st}
 	services.append(placed)
@@ -3046,8 +3014,6 @@ var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
 var well_spot := false                       # N37c: that run found the ground right for a well
-var dry_stand := {}                         # N26: and what it would stand on there (Stands.plan)
-var _stands_at := {}                        # N26: the middle of each building on a terrace -> it, for who walks there
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var track_tick := 0                         # goes up when the town's day was worked out again
 var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)
@@ -3429,10 +3395,6 @@ func _walk_look() -> void:
 		if s.has("pad_y"):
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
-	for at in _stands_at:                                      # N26
-		var fl := Stands.flight(_stands_at[at])
-		if not fl.is_empty():
-			_walk_flights.append(fl)
 
 
 ## G1: the heights along somebody's way (`cum` = how far along each point is), for Movers.where: {"ys": one for each point, "treads":
