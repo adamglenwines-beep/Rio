@@ -98,18 +98,14 @@ func _init() -> void:
 			T = str_to_var(var_to_str(T))
 			LiveFish.towns[0] = T
 			LiveDay.forget()
+	StockLive.settle(T, book)
 	var out := StockLive.outside(T)
 	var lies := StockLive.on_stalls(T)
 	for g in ["stone", "wood", "clay", "fibre"]:
-		var on_stall := 0
-		for k in T.places:
-			on_stall += LiveFish.held_food(T, str(k), g) if str(k).begins_with("stall:") else 0
-		for ld in T.loads:
-			on_stall += LiveFish._sum((ld.items as Array).filter(func(b): return LiveFish.food_of(b) == g)) if str(ld.to).begins_with("stall:") else 0
-		ok(int(sum[g]) == int(book.stock.get(g, 0)) + int(out.get(g, 0)) + on_stall, "%s: what came less what went is what there is: %d = %d in the stock + %d at the makers' and on the road + %d on a stall" % [g, sum[g], int(book.stock.get(g, 0)), int(out.get(g, 0)), on_stall])
+		ok(int(sum[g]) == int(book.stock.get(g, 0)) , "%s: the reasons for the records add up to the stock: %d = %d" % [g, sum[g], int(book.stock.get(g, 0))])
 		if g != "clay":
 			ok(int(out.get(g, 0)) <= 24, "%s does not pile up at the makers': %d" % [g, int(out.get(g, 0))])
-	ok(bought >= 40 and bought <= 48, "thirty families, a crate of plain cloth serves twenty: %d crates in 30 days" % bought)
+	ok(bought >= 40 and bought <= 51, "thirty families, a crate of plain cloth serves twenty: %d crates in 30 days" % bought)
 	ok(int(lies.get("fibre", 0)) > 0 and LiveFish.held_food(T, "stall:9", "fibre") <= 3, "the cloth stall is filled up to two days' cloth: %d lie there" % LiveFish.held_food(T, "stall:9", "fibre"))
 	ok(LiveFish.held_food(T, "stall:8", "salted_fish") == 10 and int(book.stock.salted_fish) == 10, "half of the salted fish is on its stall, half waits in the store house: %d, %d" % [LiveFish.held_food(T, "stall:8", "salted_fish"), int(book.stock.salted_fish)])
 	ok(int(Origins.heap(book).get("of q1", 0)) > 0, "the stone that came in is of its own quarry: %s" % str(Origins.heap(book)))

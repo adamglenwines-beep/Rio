@@ -2546,7 +2546,8 @@ func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 		return {})
 	for g in said:
 		for r in said[g]:
-			Records.note(int(b.id), str(g), str(r), int(said[g][r]))
+			if int(said[g][r]) > 0:
+				Records.note(int(b.id), str(g), str(r), int(said[g][r]))
 	Salting.take(T, tid, b)
 
 

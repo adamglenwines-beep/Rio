@@ -46,15 +46,25 @@ static func first(T: Dictionary) -> String:
 	return str(T.get("plan", {}).get("stock_at", HEAP))
 
 
-## good -> how many crates of it lie in the store houses and on the heap.
+## good -> how many crates of it are the stock's: in the store houses, on the heap, and on their way from one of these to another.
 static func in_stores(T: Dictionary) -> Dictionary:
 	var n := {}
+	for list in _stock_lists(T):
+		for b in list:
+			var g := LiveFish.food_of(b)
+			n[g] = int(n.get(g, 0)) + int(b[0])
+	return n
+
+
+static func _stock_lists(T: Dictionary) -> Array:
+	var out := []
 	for k in T.places:
 		if is_store(str(k)):
-			for b in T.places[k]:
-				var g := LiveFish.food_of(b)
-				n[g] = int(n.get(g, 0)) + int(b[0])
-	return n
+			out.append(T.places[k])
+	for ld in T.loads:
+		if is_store(str(ld.from)) and is_store(str(ld.to)):
+			out.append(ld.items)
+	return out
 
 
 ## good -> how many crates of it are the town's but not in its stock yet: at the makers' doors and on the way to a store house.
@@ -67,7 +77,7 @@ static func outside(T: Dictionary) -> Dictionary:
 				if all.has(LiveFish.food_of(b)):
 					n[LiveFish.food_of(b)] = int(n.get(LiveFish.food_of(b), 0)) + int(b[0])
 	for ld in T.get("loads", []):
-		if is_store(str(ld.to)):
+		if is_store(str(ld.to)) and not is_store(str(ld.from)):
 			for b in ld.items:
 				if all.has(LiveFish.food_of(b)):
 					n[LiveFish.food_of(b)] = int(n.get(LiveFish.food_of(b), 0)) + int(b[0])
@@ -127,16 +137,18 @@ static func settle(T: Dictionary, book: Dictionary) -> void:
 static func _out(T: Dictionary, good: String, n: int) -> int:
 	var went := 0
 	while went < n:
-		var best := ""
+		var best := []
 		var most := 0
-		for k in T.places:
-			var h: int = LiveFish.held_food(T, str(k), good) if is_store(str(k)) else 0
+		for list in _stock_lists(T):
+			var h := 0
+			for b in list:
+				h += int(b[0]) if LiveFish.food_of(b) == good else 0
 			if h > most:
 				most = h
-				best = str(k)
-		if best == "":
+				best = list
+		if most == 0:
 			break
-		went += LiveFish._sum(LiveFish._take(T.places[best], n - went, good))
+		went += LiveFish._sum(LiveFish._take(best, n - went, good))
 	return went
 
 
@@ -162,25 +174,24 @@ static func _sweep(T: Dictionary) -> bool:
 	return some
 
 
-## After the hours: the number follows the crates. origin(house, n) -> {origin: pieces} for stone from that maker (Origins); returns what was made and bought of these goods since the last time, {good: {reason: n}}, for the records (the live day's own lines, LiveFish.close_day, leave them out).
+## After the hours: the number follows the crates. origin(house, n) -> {origin: pieces} for stone from that maker (Origins); returns why the number changed, {good: {reason: n}}, for the records: made = it has come from its maker into a store house, bought = it has left for the stall that sells it. (So the records add up against the stock. The live day's own lines, LiveFish.close_day, leave these goods out.)
 static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dictionary:
 	if not _ready_for(T):
 		return {}
 	var there := in_stores(T)
+	var said := {}
 	for g in goods():
+		(T.get("told", {}) as Dictionary).erase(g)
 		var d := int(there.get(g, 0)) - Stock.lying(book, g)
+		if d != 0:
+			said[g] = {"made": d} if d > 0 else {"bought": -d}
+			if g == Salting._good() and d > 0:                       # (what the salting houses brought is told by Salting.take)
+				said[g].made = maxi(0, d - int(T.get("salt_done", {}).get("fish", 0)))
 		if d > 0:
 			Stock.put(book, g, d, "carried", _parts(T, book, d, origin) if g == "stone" else null)
 		elif d < 0:
 			Stock.take(book, g, -d, "to_stalls", g == "stone")
 	T.erase("stone_in")
-	var said := {}
-	for g in goods():
-		if (T.get("told", {}) as Dictionary).has(g):
-			for r in ["made", "bought"]:
-				if int(T.told[g].get(r, 0)) > 0 and not (r == "made" and g == Salting._good()):   # (what the salting houses made is told by Salting.take)
-					(said.get_or_add(g, {}) as Dictionary)[r] = int(T.told[g][r])
-			T.told.erase(g)
 	return said
 
 
