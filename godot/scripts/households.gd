@@ -509,7 +509,7 @@ func _join_lanes(lanes: Array) -> void:
 				ends[first + i] = -1
 			ends[first] = 1
 			ends[first + pts.size() - 1] = 2 if L.has("ground") else 1
-			_tips.append_array([] if L.get("both_ends", false) else [first] if L.has("ground") else [first, first + pts.size() - 1])   # (R2: its foot on open ground is stepped on to like any place of a lane)
+			_tips.append_array([first] if L.has("ground") else [first, first + pts.size() - 1])   # (R2: its foot on open ground is stepped on to like any place of a lane)
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other

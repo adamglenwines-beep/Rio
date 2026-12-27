@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.486).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.483).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -23,9 +23,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.481, roads at quays, piece B (O1, second try):** draw a road straight on to a quay from higher ground: one flight, in the road's own line.
 - **v1.482, the first two steps of O11:** nothing to look at but the carriers going to the salting house from 15:00; the game has less to work out.
 - **v1.483, salt pans (O14):** found a town on Palmaria, open the terrace tool, choose Salt pans and click near the sea; then two or three more beside it. They are white in summer and full of water in winter.
-- **v1.484, the cart shed can be seen again.** You could pay 90 coin for one and see nothing, from v1.473 on: my mistake when the olive press became a house. Look: Build, cart shed.
-- **v1.485, grass and stones beside steps (O1, last piece).** O1 is now all out: v1.479, v1.481 and this. Look: any lane that goes down in steps, from close by. [All of O1, old beside new](../docs/progress/adam-feedback-2026-12-28/o1-try-1-and-2.jpg).
-- **v1.486, buildings on a slope (N26).** Place a chapel, store house, cistern, lighthouse, stable or cart shed on a hillside: it is cut into the hill behind and stands on a stone terrace in front, and you see that before you click. [Before and now](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -81,9 +78,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O14, a pan costs 60 coin and 20 stone,** half the coin comes back when you delete it. At least 450 of the 600 square metres must fit. Its workers live within 70 m.
 - **O14, your own salt sells to the trading ship for 1 coin.** So it pays better to salt fish with it.
 - **O14, the ground is not dug:** the pools stand on it, with low walls that take up the slope.
-- **O1 piece C:** the grass beside steps is the hill's own, not thin blades (`grass.kinds` in `data/steps_bank.json`). Tufts and stones lie only beside steps and 1.5 m past them, not along level lanes (`stones.ends`).
-- **N26, which buildings:** chapel, store house, cistern, lighthouse, both stables and the cart shed. Churches, trade post, outpost, lime kiln, wood store and osteria stay as they were. Under 30 cm of fall nothing changes. No extra price. Beside a lane on a slope the building goes a little further back by itself. Numbers: `godot/data/stands.json`.
-- **N26, the scripted test game:** its first mule stable stands 4 m further along, because its coin check hangs on a few metres there, in the older version too. The limit itself was not changed.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -108,12 +102,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
 - **O11** is at step 3 of 9.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
-- **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
-- **Freezes, test 6 on your PC:** the extra ones came with v1.477 (what keeps and what spoils): about 1.0 s of standing still for each minute played, against 0.6 s in v1.476. v1.482 is still at 1.1 s, for another reason: one single stop of 1.2 s in "people and carts". An ordinary picture did get faster: 61 ms, it was 65. A helper is mending both.
-
-- **The salting house stays a plain placeholder** for now (you said so on 28 Dec). Nobody works on its looks until you ask.
-- **N26, what falls short:** two such buildings need about 1 m more between them. Where nobody could get in at any height, the terrace has no steps. Close to them there is up to a third more to draw; not timed on your PC yet.
-- **Found on the way, not mended:** some towns make the game crash while it closes. Nothing is lost, and v1.464 did it too. A town with a planted terrace nobody can work pays 90 ms at each redraw.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -122,7 +110,7 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 
 ## 6. Usage
-One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
+One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over the limit of 250,000.
 
 | Version | Job | Model, effort | Working / waiting (min) | Units | Tries | Longest conversation |
 |---|---|---|---|---|---|---|
@@ -147,10 +135,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.483 | O14 salt pans | Opus 5.6, high | 21 / 47 | 2.8 | 3 | **364,000** |
 | not out yet | O12, the mock-up | Opus 5.6, medium | 10 / 70 | 1.3 | 1 | **285,000** |
 | not out yet | O16, the looks | Opus 5.6, medium | 9 / 46 | 1.3 | 3 | **321,000** |
-| no version | S1b, the index of the code | Sonnet 5.6, low | 0 / 0 | 0.1 | 1 | 66,000 |
-| v1.484 | N26 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
-| v1.485 | O1 | Opus 5.6, medium | 8 / 88 | 1.2 | 3, third kept | **279,000** |
-| v1.486 | N26 | Opus 5.6, high | 30 / 122 | 4.1 | 3, third kept | **363,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -161,21 +145,4 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 - **Why:** each starts at 60,000 and then reads large code files; O11's plan and O14 were past 250,000 in their first four minutes. A helper cannot see its own size, and I did not watch it for them. None handed over to a fresh helper. At about 365,000 the app shortened the conversation by itself, in 13 of them. This main chat grew to 366,000 and was shortened twice.
 - **Running now and already over:** N26 (363,000), N5 (319,000), O11 step 3 (299,000).
 
-**Changed from now on** (your words of 28 Dec, 9:08 am): 250,000 is a checkpoint, not a stop. Every helper keeps notes from its first step and can look up its own size. All waits in one answer together stay under 4½ minutes. My publishing script refuses a version whose usage is not counted.
-
-## 7. Looks for you to judge
-From v1.484 on I publish the first version that works, and wait for your word before a second. The older ones had up to three tries. "Next" is what I would change.
-
-| Version | What, and where | Picture | Next |
-|---|---|---|---|
-| v1.467 | Foam: any beach, from about 60 m | [foam](../docs/progress/adam-feedback-2026-12-28/n2-foam.jpg) | More difference between one wave and the next |
-| v1.468 | A boat ramp while it is built | [ramp](../docs/progress/adam-feedback-2026-12-28/ramp-works.jpg) | Nothing planned |
-| v1.472 | The night sky, any clear night | [sky](../docs/progress/adam-feedback-2026-12-28/n41-night-sky.jpg) | Nothing planned |
-| v1.473 | The olive press: a violet house with its mill | [press](../docs/progress/adam-feedback-2026-12-28/olive-press.jpg) | The mill where there is little room |
-| v1.476 | A man fishing with a rod, at the shore | [rod](../docs/progress/adam-feedback-2026-12-28/n1-rod.jpg) | Nothing planned |
-| v1.480 | Fertility colours: choose a crop | [fertility](../docs/progress/adam-feedback-2026-12-28/fertility.jpg) | Nothing planned |
-| v1.483 | Salt pans, on Palmaria or Giannutri | [pans](../docs/progress/adam-feedback-2026-12-28/salt-pans.jpg) | Nothing planned |
-| v1.484 | The cart shed, back again | [shed](../docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg) | N26 will set it into the slope |
-| v1.485 | Earth beside steps, from close by | [steps](../docs/progress/adam-feedback-2026-12-28/o1c-earth-beside-steps.jpg) | Finer gravel by the treads, a few large sunken slabs, softer ledges |
-| v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
-<!-- looks rows end -->
+**Changed from now on:** helpers get a small command that tells them their size; they read parts of files, not whole ones; all waits in one answer together stay under 4½ minutes; and my publishing script refuses a version whose usage is not counted.
