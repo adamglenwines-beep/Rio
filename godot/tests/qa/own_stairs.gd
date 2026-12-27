@@ -456,31 +456,33 @@ func over(p: PackedVector2Array, F: Dictionary) -> bool:
 
 ## --ramps: Steps into a ramp, clicked on his own at each kind of edge: what it says at each place; where there is room the ramp is walked on, saved and loaded, made into steps again and deleted.
 func ramped(A: Dictionary) -> void:
-	var fits := {}
-	for kind in ["quay", "lane", "terrace"]:                    # every place where a flight fits, asked without building it
-		var all := {}
-		var first := []
-		for e in places(kind, 60, 2.0):
-			var L: Dictionary = e[2]
-			var like := {"on": kind, "at": L.land.at if L.has("land") else L.top, "in": L.way}
-			if L.has("land"):
-				like["out"] = L.land.out
-			var o: Dictionary = f.stairs()._ramp_of(like, {}, [])
-			var word := "a ramp" if o.has("o") else str(o.why).trim_prefix("No room for a ramp here: ")
-			all[word] = int(all.get(word, 0)) + 1
-			if o.has("o"):
-				first.append(e)
-		print("Stairs: into a ramp, all places at a %s: %s" % [kind, str(all)])
-		if not first.is_empty() and A.has(kind):
-			A[kind] = first.slice(0, 3)
-			fits[kind] = true
 	var G: Dictionary = Ramps.cfg.open
 	var strict := G.duplicate()
+	var loose := {"tilt": 3.0, "uneven": 3.0, "before": 4.0, "buried": 6.0, "wall_most": 12.0, "wet": -9.0}
+	var fits := {}
+	for how in ["the game's own rules", "looser ones"]:          # every place where a flight fits, asked without building it; where none fits (this town has only hillsides) with looser rules for the ground, to see that the rest works
+		G.merge(strict if how != "looser ones" else loose, true)
+		for kind in ["quay", "lane", "terrace"]:
+			if fits.has(kind):
+				continue
+			var all := {}
+			var first := []
+			for e in places(kind, 60, 2.0):
+				var L: Dictionary = e[2]
+				var like := {"on": kind, "at": L.land.at if L.has("land") else L.top, "in": L.way}
+				if L.has("land"):
+					like["out"] = L.land.out
+				var o: Dictionary = f.stairs()._ramp_of(like, {}, [])
+				var word := "a ramp" if o.has("o") else str(o.why).trim_prefix("No room for a ramp here: ")
+				all[word] = int(all.get(word, 0)) + 1
+				if o.has("o"):
+					first.append(e)
+			print("Stairs: into a ramp by %s, all places at a %s: %s" % [how, kind, str(all)])
+			if not first.is_empty() and A.has(kind):
+				A[kind] = first.slice(0, 3)
+				fits[kind] = how
 	for kind in A:
-		G.merge(strict, true)
-		if kind != "pad" and not fits.has(kind):                 # (this town has only hillsides there: with looser rules for the ground, to see that the rest of it works)
-			G.merge({"tilt": 3.0, "uneven": 3.0, "before": 4.0, "buried": 6.0, "wall_most": 12.0, "wet": -9.0}, true)
-			print("Stairs: %s: no place in this town by the game's own rules; from here on with looser ones" % kind)
+		G.merge(loose if fits.get(kind, "") == "looser ones" else strict, true)
 		var said := {}
 		var done := false
 		for e in A[kind]:

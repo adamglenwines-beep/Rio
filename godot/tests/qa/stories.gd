@@ -35,8 +35,8 @@ func run(main) -> void:
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200                      # families come at the plain pace (five a day), so a story has people in it after a day or two
 	m.get_viewport().disable_3d = true                          # the picture is not needed for the clicks, and takes seconds a frame without a graphics card
-	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10, 11: _story_11, 12: _story_12, 13: _story_13}
-	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages", 11: "points, buttons and pieces in the Plots tool", 12: "a pause before the next family", 13: "terrace walls drawn, taken back, joined, pulled down and loaded"}
+	var all := {1: _story_1, 2: _story_2, 3: _story_3, 4: _story_4, 5: _story_5, 6: _story_6, 7: _story_7, 8: _story_8, 9: _story_9, 10: _story_10, 11: _story_11, 12: _story_12, 13: _story_13, 14: _story_14}
+	var names := {1: "a lane drawn from either end", 2: "a loop before or after its road", 3: "Ctrl+Z when families live there", 4: "Ctrl+Z over a new lane", 5: "Ctrl+Y over a new building", 6: "no two houses on one spot", 7: "a shape where no house fits", 8: "plus, then minus, on a bend", 9: "pieces and paving after a new lane and a load", 10: "Ctrl+Z after a cistern has brought cottages", 11: "points, buttons and pieces in the Plots tool", 12: "a pause before the next family", 13: "terrace walls drawn, taken back, joined, pulled down and loaded", 14: "stairs the player places himself"}
 	var want := QA.arg("stories")
 	after = loading                                            # a story loaded a game, and this script was started again: on from there
 	loading = {}
@@ -947,3 +947,73 @@ func _snap13(tag: String) -> void:
 	m.get_viewport().disable_3d = false
 	await QA.snap(m, "%s/%s.jpg" % [QA.arg("shots13"), tag], 2)
 	m.get_viewport().disable_3d = d
+
+
+## N5: stairs of his own at a road, with the mouse and the keys: green under the pointer, built with a click, paid in stone; Ctrl+Z; a second click beside them builds none into them; the Delete
+## tool; and when their road goes they go too.
+func _story_14() -> void:
+	await _town([SHORE])
+	var P = m.play("play_test")
+	var O = f.stairs().Own
+	f.set_tool("logistics")
+	await _frames(3)
+	check(await P._in_press("Logistics_stairs"), "no button Stairs in Logistics")
+	await _frames(2)
+	check(f.stairs().on, "the button does not pick the tool")
+	var spot := Vector2.INF
+	for li in f.plots.lines.size():
+		var L: Dictionary = f.plots.lines[li]
+		for i in range(4, L.pts.size() - 4, 2):
+			for sd in [-1.0, 1.0]:
+				if not is_inf(spot.x):
+					continue
+				var q: Vector2 = L.pts[i] + L.nrm[i] * sd * (f.plots.half_w + 0.2)
+				await P._in_look(q, 30.0)
+				f._hover = q
+				f._hover_ok = true
+				f._ray = [m.cam.global_position, (Vector3(q.x, PlotField.height(q.x, q.y), q.y) - m.cam.global_position).normalized()]
+				var F: Dictionary = f.stairs().look()
+				if F.has("n") and not F.has("why"):
+					spot = q
+	check(not is_inf(spot.x), "no place for stairs along the first road")
+	if is_inf(spot.x):
+		return
+	place = spot
+	var had := int(Towns.book(0).stock.stone)
+	await _stairs_click(P, spot)
+	check(O.made.size() == 1, "a click builds no stairs (%s)" % str(f.note))
+	check(int(Towns.book(0).stock.stone) < had, "they cost no stone")
+	await m.play("drawn_plots")._pd_keyc(KEY_Z, true)
+	await _frames(3)
+	check(O.made.is_empty() and int(Towns.book(0).stock.stone) == had, "Ctrl+Z does not take them back with all their stone")
+	await _stairs_click(P, spot)
+	check(O.made.size() == 1, "the same click again builds none")
+	if O.made.is_empty():
+		return
+	f.set_tool("delete")
+	await _frames(2)
+	var F0: Dictionary = f.stairs().standing()[0]
+	var mid: Vector2 = (F0.top as Vector2) + (F0.way as Vector2) * float(F0.long) * 0.5
+	await P._in_look(mid, 30.0)
+	await P._in_click(m.get_viewport().get_camera_3d().unproject_position(Vector3(mid.x, (float(F0.y) + float(F0.low)) * 0.5, mid.y)))
+	await _frames(3)
+	check(O.made.is_empty(), "the Delete tool leaves them")
+	check(f.plots.paths.size() == 1, "the Delete tool took the road instead")
+	f.set_tool("logistics")
+	await _frames(3)
+	await P._in_press("Logistics_stairs")
+	await _frames(2)
+	await _stairs_click(P, spot)
+	check(O.made.size() == 1, "after the Delete tool a click builds none")
+	f.plots.paths.clear()
+	f.refresh()
+	f.finish_steps()
+	check(O.made.is_empty() and f.stairs().standing().is_empty(), "their road is gone and they still stand")
+
+
+func _stairs_click(P, q: Vector2) -> void:
+	await P._in_look(q, 30.0)
+	await P._in_click(P._in_at(q))
+	await _frames(3)
+	f.finish_steps()
+	await _frames(2)

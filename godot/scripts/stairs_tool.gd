@@ -158,9 +158,7 @@ func _ramp_of(m: Dictionary, how: Dictionary, others: Array) -> Dictionary:
 	var D := _down(top, way, float(E.y), f.quays().land_y)
 	var foot := top + way * (1.0 if D.has("why") else float(D.long))
 	var low := float(E.y) - 0.5 if D.has("why") else float(D.low)
-	var W: Dictionary = f.ramps().open_world({"at": top + Vector2(0.001, 0.0), "pad_y": float(E.y), "edge": host.edge}, [foot, low, top, way], f.ramps()._ground + others)
-	if E.on == "quay":
-		W.solid = W.solid.filter(func(q): return str(q[1]) != "paving" or not Geometry2D.is_point_in_polygon(top - way * 0.4, q[0]))
+	var W: Dictionary = f.ramps().open_world({"at": E.of.at if E.on == "quay" else top + Vector2(0.001, 0.0), "pad_y": float(E.y), "edge": host.edge}, [foot, low, top, way], f.ramps()._ground + others)
 	W.lanes = host.lanes.call(W.lanes)
 	var T := [top, way, float(E.y) + 0.05]
 	var r := {}
@@ -513,7 +511,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 			if Terraces.ground(q.x, q.y) > E - 0.06:
 				top = q
 				break
-		if is_inf(top.x):
+		if is_inf(top.x) or not [0.5, 1.0].all(func(u): return Terraces.ground(top.x - way.x * u, top.y - way.y * u) > E - 0.2):   # (level ground behind it: at the wall's end, where it runs out into the hill, there is none, and steps lay there in the field)
 			continue
 		var far := minf(e[2], top.distance_to(p))
 		if far <= near:
