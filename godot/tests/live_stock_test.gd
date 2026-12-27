@@ -142,5 +142,30 @@ func _init() -> void:
 		LiveFish.new_day(T, 1 + d, P)
 		go(T, book, 30.0)
 	ok(int(book.stock.get("stone", 0)) == 9 and int(book.stock.get("wood", 0)) == 9, "without porter or mule each maker carries his own: %s" % str(book.stock))
+	# 4. for steps 5 to 7: a place of its own is supplied from the stock, uses it up, and what is left when it goes comes back
+	LiveFish.reset()
+	T = LiveFish.blank(0)
+	LiveFish.towns[0] = T
+	book = {"id": 0, "stock": {"clay": 30, "stone": 9}, "stone_heap": {}}
+	var told := {}
+	for d in 4:
+		var P := plan(T, book.stock, {}, STORES)
+		if d < 3:
+			StockLive.supply(T, P, STORES, "in:7,7", Vector2(7, 7), "clay", 4, "workshops", func(a, b): return (a as Vector2).distance_to(b) + 5.0)
+		LiveFish.new_day(T, 1 + d, P)
+		for h in [12.0, 30.0]:
+			var said := go(T, book, h)
+			for g in said:
+				for r in said[g]:
+					told[r] = int(told.get(r, 0)) + int(said[g][r])
+		same(T, book, "a workshop with a place of its own, day %d" % d)
+		if d < 3:
+			ok(LiveFish.held(T, "in:7,7") == 4, "four crates of clay lie at its door in the evening: %d" % LiveFish.held(T, "in:7,7"))
+		if d < 2:
+			T.count.eaten = int(T.count.eaten) + LiveFish._sum(LiveFish._take(T.places["in:7,7"], 3, "clay"))
+	StockLive.settle(T, book)
+	StockLive.follow(T, book)
+	ok(LiveFish.held(T, "in:7,7") == 0 and int(book.stock.clay) == 24, "six used, and when the workshop is gone its last crates are the town's again: %s" % str(book.stock))
+	ok(int(told.get("workshops", 0)) == 10, "the records say what they were taken for: %s" % str(told))
 	print("live_stock_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
