@@ -387,7 +387,7 @@ func _fill_limits() -> void:
 		refresh()
 	if Limits.can_limit(good):
 		_small("Stop making at")
-		_step("-", "Lower %s's limit on %s by %d." % [str(b.name), good, int(Limits.cfg.step)] + ("" if Limits.by_rule(good) >= 0 else " Below %d there is no limit." % int(Limits.cfg.least)), func():
+		_step("-", "Lower %s's limit on %s by %d." % [str(b.name), good, int(Limits.cfg.step)] + ("" if Limits.by_rule(good) >= 0 else " Below %d: %s." % [int(Limits.cfg.least), "by itself, at about %d days of what the town uses" % int(Trades.cfg.keeping.rest.days) if Keeping.rests(good) else "there is no limit"]), func():
 			Limits.change_limit(Towns.book(), good, -1)
 			again.call())
 		var v := GameUI.style_label(Label.new(), "text")
@@ -396,7 +396,7 @@ func _fill_limits() -> void:
 		v.custom_minimum_size = Vector2(62, 0)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		limits_row.add_child(v)
-		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more." % [good, str(b.name)] + ("" if Limits.by_rule(good) >= 0 else " First click: %d." % int(Limits.cfg.first)), func():
+		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more." % [good, str(b.name)] + ("" if Limits.by_rule(good) >= 0 else ("" if Keeping.rests(good) else " First click: %d." % int(Limits.cfg.first))), func():
 			Limits.change_limit(Towns.book(), good, 1)
 			again.call())
 	if Limits.can_reserve(good):
@@ -747,7 +747,7 @@ func refresh() -> void:
 			from = i
 	var need_view := from >= 0 and good != "coin"
 	cards.visible = need_view
-	second.visible = stored or not (need_view or _spoils())   # (O5: what spoils is in the big graph)
+	second.visible = stored or Keeping.rests(good) or not (need_view or _spoils())   # (O5: what spoils is in the big graph)
 	second_head.visible = second.visible
 	var spoil := _fill_spoiled(ids, lost, days)
 	if need_view:
@@ -802,7 +802,7 @@ func refresh() -> void:
 		avg_down += float(down[i]) / n
 	var verdict := "About even"
 	if avg_up > avg_down * 1.08 + 0.3:
-		verdict = "More comes in than is used: the stock grows" if stored else ("More is made than is used: the rest spoils" if Keeping.keeps(good) == 1 else "More is made than is used: the rest is kept until it spoils (%s)" % Keeping.words(good))
+		verdict = "More comes in than is used: the stock grows" if stored else ("More is made than is used: the rest spoils" if Keeping.keeps(good) == 1 else ("More is made than is used: the rest is kept" if Keeping.keeps(good) < 0 else "More is made than is used: the rest is kept until it spoils (%s)" % Keeping.words(good)))
 		if good == "food":
 			verdict = "More is made than is used: what keeps is kept until it spoils"
 	elif avg_down > avg_up * 1.08 + 0.3:
@@ -824,8 +824,11 @@ func refresh() -> void:
 	elif stored:
 		second_head.text = "In stock (%s)" % unit
 		second.show_data([{"name": "In stock", "colour": GameUI.col("quiet"), "values": stock}], int(made.first), unit)
+	elif Keeping.keeps(good) < 0:                              # O8, O9: it never spoils: what the town keeps of it, in place of a loss that is always none
+		second_head.text = "Kept (%s)" % unit
+		second.show_data([{"name": "Kept", "colour": GameUI.col("quiet"), "values": Records.series(ids, good, "kept_out", days).values.map(func(v): return maxi(0, int(v)))}], int(made.first), unit)
 	else:
-		second_head.text = ("Lost: left unsold at the end of the day (%s)" if Keeping.keeps(good) == 1 else ("Lost (%s): none, it never spoils; what is left is kept for the next day" if Keeping.keeps(good) < 0 else "Lost: spoiled (%s); it " + Keeping.words(good))) % unit
+		second_head.text = ("Lost: left unsold at the end of the day (%s)" if Keeping.keeps(good) == 1 else "Lost: spoiled (%s); it " + Keeping.words(good)) % unit
 		second.show_data([{"name": "Lost", "colour": GameUI.col("quiet"), "values": lost}], int(made.first), unit)
 	var by := Records.latest_by(ids, good)
 	var parts := PackedStringArray()

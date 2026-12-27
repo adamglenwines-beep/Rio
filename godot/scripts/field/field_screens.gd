@@ -668,7 +668,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if Records.day_key(str(tr.good)) != key or not at_of.has(str(tr.id)):
 				continue
 			var si := int(tr.get("store", tr.get("stall", -1)))
-			if si >= 0 and si < idx.size():
+			if si >= 0 and si < idx.size() and int(tr.n) > 0:      # (O8: 0 = made for its own table only)
 				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall", "id": str(tr.id)})
 		for so in work.get("stores", []):
 			if int(so.service) >= idx.size():
@@ -2175,6 +2175,10 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	var shop_of := {}
 	for S in (LT.get("plan", {}) as Dictionary).get("shoppers", []):
 		shop_of[str(S.fam)] = S
+	var resting := 0                                           # O8, O9: how many of its families rest because the town holds enough
+	for y in trade_by.get(tid, trade).get("why", []):
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and not str(y.words).begins_with(str(Trades.cfg.keeping.rest.words.tiles).left(4)):
+			resting = int(y.n)
 	var people := []
 	for fam in fams:
 		var fk := "%s/%d" % [id, int(fam.floor)]
@@ -2186,6 +2190,8 @@ func card_tabs(h: Dictionary) -> Dictionary:
 			one = str(P.no_job)
 		elif Trades.no_ground(use, h.get("near", {})):
 			one = str(P.works_idle) % job
+		elif resting >= fams.size() and resting > 0:                  # O8, O9
+			one = str(P.works_rests) % job
 		elif wp.is_empty():
 			one = str(P.works_home) % job
 		else:
@@ -2261,6 +2267,9 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		var L2: Array = presses().load_of(tid)
 		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})
 	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough":   # O8, O9: the town holds enough: they rest
+			fn.append({"label": str(Fw.rests), "good": str(y.good), "words": str(y.words) + "."})
+			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
 			break
