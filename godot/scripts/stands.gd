@@ -268,6 +268,8 @@ static func town(f: PlotField, s: Dictionary, taken := []) -> Callable:
 	for r in f.ramps().on_ground():
 		more.append(PackedVector2Array(Ramps.shape(r, 0.0, 0.3)))
 	more = more.filter(func(q: PackedVector2Array) -> bool: return q.size() > 2 and Rect2(at, Vector2.ZERO).grow(far).intersects(_box(q)))
+	var tread := float(Terraces.cfg.crops.beside) if Terraces.some else 0.0
+	var beside := [Vector2.ZERO, Vector2(tread, 0), Vector2(-tread, 0), Vector2(0, tread), Vector2(0, -tread)] if Terraces.some else []
 	var given := taken.map(func(q: Dictionary) -> PackedVector2Array: return Geometry2D.offset_polygon(PackedVector2Array(q.poly), 0.5)[0])
 	return func(p: Vector2) -> String:
 		var t: String = world.call(p)
@@ -278,6 +280,9 @@ static func town(f: PlotField, s: Dictionary, taken := []) -> Callable:
 		for q: PackedVector2Array in more:
 			if Geometry2D.is_point_in_polygon(p, q):
 				return "works"
+		for o: Vector2 in beside:                                # (his planted ground stays his: the paving leaves it, and the strip beside paving that people tread down)
+			if Terraces.planted_at(p + o):
+				return "crop"
 		return ""
 
 
