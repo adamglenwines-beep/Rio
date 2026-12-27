@@ -31,13 +31,17 @@ static func ready() -> void:
 		cfg.get_or_add("spread_night", {})["on"] = false
 
 
+static var _kept := {}
 static func _day() -> Dictionary:
 	Coin.ready()
 	var D: Dictionary = Coin.cfg.day
 	var total := float(Coin.cfg.rent.every_seconds)
+	if not _kept.is_empty() and _kept.total == total and _kept.dawn == D.dawn_hour and _kept.dusk == D.dusk_hour and _kept.night == D.night_from:   # (O11: asked for twice with every trip)
+		return _kept
 	var work_h := float(D.dusk_hour) - float(D.dawn_hour)
 	var work_s := total * float(D.night_from)
-	return {"dawn": float(D.dawn_hour), "work_h": work_h, "work_s": work_s, "night_h": 24.0 - work_h, "night_s": total - work_s, "total": total}
+	_kept = {"dawn": float(D.dawn_hour), "work_h": work_h, "work_s": work_s, "night_h": 24.0 - work_h, "night_s": total - work_s, "total": total, "dusk": float(D.dusk_hour), "night": float(D.night_from)}
+	return _kept
 
 
 ## Real seconds from the dawn before hour 0's day to this hour of the island's clock (hours may run past 24).

@@ -708,32 +708,33 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 		freeg[rk] = int(freeg[rk]) - int(T.waiting.get(rk, 0))
 	var D := LiveDay.of(T)
 	var early := RealCarry.on and t < float(RealCarry.cfg.fish.others_from_hour)
-	var cand := []                                             # [who goes first, S, family, crates in the larder]
+	var cand := []                                             # [who goes first, the choices, family, crates in the larder]
 	var empties := {}                                          # stall -> the families with an empty larder that may come there
 	for w in D.waiting():
 		if is_inf(float(w[0].eff)) or early and not bool(w[0].get("first", true)):
 			continue                                          # a family with other food leaves the fish to those without until noon
-		cand.append([w[3], w[0], w[1], w[2]])
+		var options := _options(w[0])
+		cand.append([w[3], options, w[1], w[2]])
 		if w[2] == 0:
-			for o in _options(w[0]):
+			for o in options:
 				empties[o.stall] = int(empties.get(o.stall, 0)) + 1
+	var caps := not (P.get("caps", {}) as Dictionary).is_empty()
 	var some := false
 	for c in cand:
-		for o in _options(c[1]):
-			some = some or int(free.get(o.stall, 0)) > 0 and _on_offer(T, o, c[3], free, freeg, empties) > 0
+		for o in c[1]:
+			some = some or int(free.get(o.stall, 0)) > 0 and _on_offer(T, o, c[3], free, freeg, empties, caps) > 0
 		if some:
 			break
 	if not some:
 		return                                                # (nobody finds anything: most looks end here)
 	cand.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
 	for c in cand:
-		var S: Dictionary = c[1]
 		var f: String = c[2]
 		var want = null                                       # (T6: worked out when there is something to choose)
 		var pick = null
 		var pick_rank := 1e18
-		for o in _options(S):
-			if int(free.get(o.stall, 0)) <= 0 or _on_offer(T, o, c[3], free, freeg, empties) <= 0:
+		for o in c[1]:
+			if int(free.get(o.stall, 0)) <= 0 or _on_offer(T, o, c[3], free, freeg, empties, caps) <= 0:
 				continue
 			if want == null:
 				want = wanted_foods(T, f)
@@ -748,15 +749,17 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 		var sk2 := str(pick.stall)
 		var g2 := str(pick.get("good", ""))
 		if c[3] == 0:
-			for o in _options(S):
-				empties[str(o.stall)] = maxi(0, int(empties.get(str(o.stall), 0)) - 1)
+			for o in c[1]:
+				empties[o.stall] = maxi(0, int(empties.get(o.stall, 0)) - 1)
 		free[sk2] = int(free.get(sk2, 0)) - 1
 		T.waiting[sk2] = int(T.waiting.get(sk2, 0)) + 1
 		if g2 != "":
-			freeg[sk2 + "|" + g2] = int(freeg.get(sk2 + "|" + g2, 0)) - 1
-			T.waiting[sk2 + "|" + g2] = int(T.waiting.get(sk2 + "|" + g2, 0)) + 1
+			var k2 := sk2 + "|" + g2
+			freeg[k2] = int(freeg.get(k2, 0)) - 1
+			T.waiting[k2] = int(T.waiting.get(k2, 0)) + 1
 		T.shopped[f] = true
-		_cap_note(T, sk2, g2, "sold", 1)
+		if caps:
+			_cap_note(T, sk2, g2, "sold", 1)
 		var there := t + _hours(float(pick.eff), "person", t)
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
 			"left": t, "arrive": there, "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
@@ -764,8 +767,8 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
 	D.families_changed()
 
 
-## How many crates of this choice (o) a family with `n` crates in its larder finds free: one that still has a crate leaves those to the empty larders of that stall.
-static func _on_offer(T: Dictionary, o: Dictionary, n: int, free: Dictionary, freeg: Dictionary, empties: Dictionary) -> int:
+## How many crates of this choice (o) a family with `n` crates in its larder finds free: one that still has a crate leaves those to the empty larders of that stall. caps: some market has a most for the day.
+static func _on_offer(T: Dictionary, o: Dictionary, n: int, free: Dictionary, freeg: Dictionary, empties: Dictionary, caps: bool) -> int:
 	var keep_for := int(empties.get(o.stall, 0)) if n > 0 else 0
 	var fr := int(free.get(o.stall, 0)) - keep_for
 	if fr <= 0:
@@ -773,7 +776,7 @@ static func _on_offer(T: Dictionary, o: Dictionary, n: int, free: Dictionary, fr
 	var g := str(o.get("good", ""))
 	if g != "":
 		fr = mini(fr, int(freeg.get(o.stall + "|" + g, 0)) - keep_for)
-	return mini(fr, _cap_left(T, o.stall, g, "sold")) if fr > 0 else 0
+	return mini(fr, _cap_left(T, o.stall, g, "sold")) if caps and fr > 0 else fr
 
 
 ## T2: how many crates a larder holds (old: one meal of fish).
