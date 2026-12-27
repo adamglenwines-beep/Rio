@@ -32,8 +32,11 @@ Read the plan again before each job: Adam adds to it from another chat. **One ve
 - `godot/tests/qa/breakwater.gd`: 4 of 62 checks fail (the cart on the breakwall), already so on v1.458. It is not part of the usual run.
 - Nothing timed on a real graphics card. Never call cloud times his PC's.
 
+## Checked before v1.464 went out
+161 of 161 rule tests, 13 of 13 stories, redraw check 3953 houses with 0 faults, clean start 0 left over, scripted game passed, a late save played with 0 script errors. All in the cloud.
+
 ## Waiting for Adam (none stops the work)
-- **Delete the branch `pictures/run`** on github.com/adamglenwines-beep/rio/branches: a saved game of his lies in its history by our mistake (26 Dec). Our own try at deleting it was refused.
+- **Delete the branch `pictures/run`** on github.com/adamglenwines-beep/rio/branches: a saved game of his lies in its history by our mistake (26 Dec). Our own try at deleting it was refused. `pictures/run2` may go too (nothing of his is in it); the next picture run makes it again.
 - Terrace wall height, 2.4 m or lower. How fast they go up. The look of the bare hills, and the pace of the first weeks.
 - Whether 12 trade houses without a big door are fine. The trade painted on a house and the osteria's vine: **talk first, build nothing**.
 - His photos of stairs, roads and lanes; his Slot 3 save (N9) and the save of his Gorgona town (N42); how the game runs on his PC.
@@ -41,6 +44,7 @@ Read the plan again before each job: Adam adds to it from another chat. **One ve
 ## What was tried and did not work
 - **The joins (KA3):** Adam allowed four tries. This is try 1, built in pieces, judged and mended. Before starting another, get his feedback. What another try would take up, from the judge: a road that comes down at a slant ends in two flights turned against each other; a hole of 1 to 2 m in the outer wall
   of the road round Spalmatoio's piazza; more tufts and flat stones beside steps; a short row of caps left between pier and lane; one house in the late save has a window where its wide door was. A low wall stays along shore roads. The redraw after a lane changes takes about a tenth longer.
+- Begun and not finished: slits the size of a hand where one cut in the hill runs into another beside a house's foot (4 in one test town, none in the late save). The half-done change is `handover/2026-12-27-ka3/cut-face-slits-half-done.patch` in `Rio-reference`. Small; take it along with his feedback on KA3.
 - Helpers of KA3 grew to about 365,000 tokens each, over the 250,000 of the rule: it is the dearest job since the net but one. Cut such a job in more pieces, a fresh helper for each.
 - Merging a branch that was begun before a squashed publish: git sees every line as new. Use `n/join.sh` (it lays the branch on with the right starting point).
 - Stories on GitHub's machines stick now and then at the checkout: after 8 minutes stop that run and play them here in two halves.
