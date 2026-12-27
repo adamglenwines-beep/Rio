@@ -175,19 +175,19 @@ static func supplies(trade: String, near := {}) -> int:
 		return int(T.feeds)
 	var d := float(near.get(T.near, INF))
 	var t := clampf((d - float(T.full_within)) / maxf(0.001, float(T.near_within) - float(T.full_within)), 0.0, 1.0)
-	return int(round(lerpf(float(T.feeds), float(T.least), t)))
+	return int(round(lerpf(float(T.feeds), float(T.least), t) * Fertility.harvest(str(T.near), near)))      # O13: half of it on yellow ground
 
 
 ## Stored goods (stone), added to every rent day (A1). F1: each town has its own stock, kept
 ## in its book (towns.gd); this name is the ACTIVE town's.
 static var stock: Dictionary:
 	get: return Towns.book().stock
-	set(v): Towns.book().stock = v
+	set(v): Stock.set_all(-1, v)
 
 
 static func reset() -> void:
 	for id in Towns.ids(false):
-		Towns.book(id).stock = {}
+		Stock.clear(id)
 
 
 ## The end of a day in one town: what its trades made goes into its stock. `w` = that town's
@@ -198,15 +198,15 @@ static func day(w: Dictionary, tid := -1) -> void:
 	var rid := int(Towns.book(tid).id)
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
 		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
-		st[g] = maxi(0, int(st.get(g, 0)) - int(w.used[g]))
+		Stock.take(tid, g, mini(int(w.used[g]), Stock.lying(tid, g)), "workshops")
 	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
 		Towns.book(tid)["carry_queue"] = (w.carry.get("queue", {}) as Dictionary).duplicate()
 	for g in w.get("made", {}):
-		st[g] = int(st.get(g, 0)) + int(w.made[g])
+		Stock.put(tid, g, int(w.made[g]), "made")
 		Records.note(rid, g, "made", int(w.made[g]))
 		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
 			Records.note(rid, g, "heap_full", maxi(0, int(st[g]) - int(cfg.stores.loose_stone)))
-			st[g] = mini(int(st[g]), int(cfg.stores.loose_stone))
+			Stock.take(tid, g, maxi(0, Stock.lying(tid, g) - int(cfg.stores.loose_stone)), "heap_full")
 
 
 ## Several towns' days put together for drawing and for the whole-island lists (F1). Each
@@ -710,8 +710,9 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		var perk_more := int(town.get("yields", {}).get(fn, 0))
 		if each < int(T.feeds) + perk_more and not hp.has("T") and fishers > 0:   # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
-			var less := "no slipway or dock, the boat is beached" if beached else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
-			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
+			var poor := Fertility.harvest(str(T.get("near", "")), near_of) < 1.0      # O13
+			var less := "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
+			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "poor_ground" if poor else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
 		if T.has("boats_per_family") and fishers > 0:
 			out.boats[h.id] = fishers * int(T.boats_per_family)

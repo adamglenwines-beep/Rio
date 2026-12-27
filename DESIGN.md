@@ -807,7 +807,11 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
   makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
   card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
-- **Not yet:** building by hand while stone is carried, stairs, fertility.
+- **What grows where** (O13, 28 Dec 2026, Adam: "pretty much same as Manor Lords"): each island has its own ground, the same in every game. Green gives a full harvest, yellow half, red cannot be planted.
+  Capraia: lemons and vines in some areas, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, salt. Giannutri: olives everywhere, some vines, salt.
+  So the first town has no oil of its own: it comes by boat (homes of level 4 and 5 ask for it). It shows as a wash over the land while a crop is in the terrace tool, and as a layer of its own (the button Fertility there).
+  The ground never tires. Rules in `godot/scripts/fertility.gd`, drawing in `fertility_view.gd`, numbers in `godot/data/fertility.json`, the islands' maps under "fertile" in `godot/data/islands/`.
+- **Not yet:** building by hand while stone is carried, stairs.
 - **Built stone by stone, and begun before the stone is there** (27 Dec 2026, Adam: "as quays are"): a wall is marked out with stakes and a rope and goes up from the end it was begun
   at, the ground filling up behind it. With too little stone the town gives what it can spare and carries the rest there day by day, within the same daily load as quays, piers and
   breakwalls, the first begun first. Until the last stone lies nothing is planted there, nobody works there, and no lane, plot or building may be planned on its ground. A longer piece is
