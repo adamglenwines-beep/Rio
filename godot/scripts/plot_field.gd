@@ -3052,7 +3052,10 @@ func on_new_ground(r: Rect2) -> void:
 		_steps.append([func():
 			_lane_heights()
 			_f2_begin()                                       # (what each step below is drawn from, asked again)
-			_cut_out()                                        # KA3: the earth beside a lane goes up to the ground as it is now
+			var since := pace.drops()
+			await _cut_out()                                  # KA3: the earth beside a lane goes up to the ground as it is now
+			if since != pace.drops():                         # O4: the town has changed meanwhile: that change draws it all
+				return
 			if banks.made > 0 and not after_parts.is_empty():
 				(after_parts[0] as Callable).call()            # (and the gravel there: the trodden ground)
 			var todo := [
@@ -3541,25 +3544,34 @@ func _process(delta: float) -> void:
 		_ready_marks.visible = marks_wanted()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
+	var _fz := Time.get_ticks_usec()                          # O4: what each picture asks for, by name in the freeze log
 	_play_tick(delta)
+	_fz = FreezeLog.part("the game's rules, step by step", _fz)
 	var _fn := FreezeLog.now()
 	boat_ways().look()                                     # E3
 	FreezeLog.fine("boats' ways", _fn)
+	_fz = FreezeLog.part("the boats' ways", _fz)
 	_sea_clock(delta)                                      # T2
 	_sail_boats()
+	_fz = FreezeLog.part("fishing boats", _fz)
 	_show_catch(delta)
+	_fz = FreezeLog.part("the catch at the landings", _fz)
 	_sail_trade_ships()
 	_sail_route_boats()
 	_sail_voyages()
 	_sail_outposts()
 	_draw_courses()
+	_fz = FreezeLog.part("trading boats", _fz)
 	_build_sites(delta)
 	harbour_sites().look()                                 # K-quay
+	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
+	_fz = FreezeLog.part("boats at their moorings", _fz)
 	_draw_found_hints()                                    # overnight 4
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
+	FreezeLog.part("marks on the map", _fz)
 	if water_shown() and _hover_ok and game_ui and _hover.distance_to(_water_hover) > 1.0:   # W1: the hover line follows the mouse, a metre at a time
 		_water_hover = _hover
 		var wt := tool_hint()

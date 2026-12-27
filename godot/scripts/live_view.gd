@@ -135,6 +135,12 @@ func _larder_marks(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_follow(_delta)
+	FreezeLog.part("the fish and food carriers", _fz)
+
+
+func _follow(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))   # T5: every live food
 	var want := Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))

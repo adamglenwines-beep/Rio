@@ -86,11 +86,19 @@ static func cause(what: String) -> void:
 
 
 ## Adds the time since `since` (Time.get_ticks_usec()) to a part; returns now, to carry on from.
+## O4 (28 Dec 2026): a part measured inside another one counts for itself only, not for both (the families' day was told twice over).
 static func part(name: String, since: int) -> int:
 	var t := Time.get_ticks_usec()
 	if on:
-		_parts[name] = int(_parts.get(name, 0)) + t - since
+		var inside := 0
+		while not _spans.is_empty() and _spans[-1][0] >= since:
+			inside += int((_spans.pop_back() as Array)[1])
+		_spans.append([since, t - since])
+		_parts[name] = int(_parts.get(name, 0)) + maxi(0, t - since - inside)
 	return t
+
+
+static var _spans := []            # this frame's parts so far, as [when it began, how long]: only those that lie in no other
 
 
 ## V3 (25 Dec 2026), for the timing script tests/qa/freezes.gd only: smaller pieces than the parts above, in the game's own computing time, so
@@ -190,6 +198,7 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 	if ms > float(cfg.limit_ms):                          # a cause is told once: with the freeze it set off
 		_causes = {}
 	_parts = {}
+	_spans = []
 	_redraws = 0
 	_replans = 0
 	_minute_t += delta

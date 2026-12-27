@@ -387,6 +387,12 @@ var _some := false                     # somebody was drawn in the last frame
 
 
 func _process(_delta: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_walk_all(_delta)
+	FreezeLog.part("people, mules and carts", _fz)
+
+
+func _walk_all(_delta: float) -> void:
 	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
 	visible = (on or not folk.is_empty())
