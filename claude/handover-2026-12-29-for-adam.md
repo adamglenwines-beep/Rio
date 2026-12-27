@@ -17,6 +17,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O17, the squares have the softer colours of the houses on the map,** not the stronger ones of the boxes view.
 
 ## 3. Not finished
+- **O4:** measured on your PC: v1.464 stands still about 12.5 seconds in each minute in a late town at 10x. The first try is being timed there against it.
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
 Everything on the list from O4 on.
 
