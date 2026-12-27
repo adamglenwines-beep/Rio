@@ -2,7 +2,8 @@ extends RefCounted
 ## N5 (28 Dec 2026, Adam: "would love to add a staircase here"): the stairs the player placed himself, as a list, and what is saved of them. Rules only.
 ## Numbers and words: data/stairs.json. What they are in the town, and the tool: scripts/stairs_tool.gd. Used by preload, without a class_name.
 ##
-## One: {"on": what its edge belongs to ("pad" = a piazza, "quay", "lane", "terrace"), "at": the head of the steps, "in": the way down, "stone": what was
+## One: {"on": what its edge belongs to ("pad" = a piazza, "quay", "lane", "terrace"), "at": the head of the steps, "in": the way down, "out" (only where they go down along
+## the wall from a landing: the way out from the edge), "stone": what was
 ## paid, "parts": from which island that came, "town"}. Everything that hangs on steps and ramps already asks for Ramps.version, so a change goes up there.
 
 static var cfg := {}
@@ -39,13 +40,21 @@ static func drop(m: Dictionary) -> void:
 
 
 static func to_save() -> Array:
-	return made.map(func(m): return {"on": m.on, "at": [m.at.x, m.at.y], "in": [m["in"].x, m["in"].y], "stone": m.stone, "parts": m.parts, "town": m.town})
+	return made.map(func(m):
+		var o := {"on": m.on, "at": [m.at.x, m.at.y], "in": [m["in"].x, m["in"].y], "stone": m.stone, "parts": m.parts, "town": m.town}
+		if m.has("out"):
+			o["out"] = [m.out.x, m.out.y]
+		return o)
 
 
 static func from_save(list) -> void:
 	reset()
 	for e in (list if list is Array else []):
-		add({"on": str(e.on), "at": Vector2(float(e.at[0]), float(e.at[1])), "in": Vector2(float(e["in"][0]), float(e["in"][1])), "stone": int(e.stone), "parts": e.get("parts", {}), "town": int(e.town)})
+		var m := {"on": str(e.on), "stone": int(e.stone), "parts": e.get("parts", {}), "town": int(e.town)}
+		for k in ["at", "in", "out"]:
+			if e.has(k):
+				m[k] = Vector2(float(e[k][0]), float(e[k][1]))
+		add(m)
 
 
 static func stone_for(steps: int) -> int:

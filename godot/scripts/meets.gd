@@ -383,6 +383,8 @@ func _find_flights() -> void:
 		_ramp(r.get("pad", r.top), r)
 	for F in f.stairs().on_ground():                            # N5: the player's own, from a road or a terrace
 		_flight("own steps", F.top, F.top, F.way, F.half, F.long, F.y, F.low)
+		if F.has("land"):
+			_add("landing", [F.top, "head"], _strip(F.land.at, F.land.out, float(F.half) * 2.0, F.half), F.y)
 	var J := f.ramp_joins()
 	for k in J:
 		if not J[k].is_empty():

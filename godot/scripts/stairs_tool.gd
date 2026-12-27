@@ -99,7 +99,7 @@ func on_ground() -> Array:
 		if m.on in ["lane", "terrace"]:
 			var E := _resolve(m)
 			if not E.is_empty():
-				var F := _down(E.top, m["in"], E.y, f.quays().land_y)
+				var F := _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y)
 				if not F.has("why"):
 					F["own"] = m
 					_ground.append(F)
@@ -110,7 +110,7 @@ func on_ground() -> Array:
 func _resolve(m: Dictionary) -> Dictionary:
 	var best := {}
 	for E in (_lane_edges(m.at, float(Own.cfg.moved)) if m.on == "lane" else _terrace_edges(m.at, float(Own.cfg.moved))):
-		if (E.way as Vector2).dot(m["in"]) > 0.8 and (best.is_empty() or E.far < best.far):
+		if (E.way as Vector2).dot(m.get("out", m["in"])) > 0.8 and (best.is_empty() or E.far < best.far):
 			best = E
 	return best
 
@@ -130,7 +130,9 @@ func _down(top: Vector2, way: Vector2, y: float, land: Callable, rise := 0.0, tr
 		if y - i * rise <= low + 0.02:
 			break
 	if n > int(Own.cfg.most):
-		return {"why": "deep"}
+		return {"why": "sea" if low < 0.0 else "deep"}
+	if low < -float(Own.cfg.wet) and f.feet().depth(top + way * n * tread) > float(Own.cfg.wet):
+		return {"why": "sea"}
 	var long := n * tread
 	low = minf(low, y - 0.05)
 	var pts := [top - way * 0.9, top]
@@ -144,9 +146,46 @@ func _down(top: Vector2, way: Vector2, y: float, land: Callable, rise := 0.0, tr
 	return {"kind": "steps", "top": top, "way": way, "half": half, "long": long, "n": n, "y": y, "low": low, "pts": pts, "ys": ys}
 
 
+## ... with a level landing at its head, from which the steps go down along the wall (`way` = along it, `out` = away from it): where the hill falls away more steeply
+## than steps can, as below most terraces; the foot of the wall lies just as deep there as at its head. "land" = {"at": where it begins on the edge, "out"}.
+func _turned(top: Vector2, out: Vector2, way: Vector2, y: float, land: Callable) -> Dictionary:
+	var half := float(Own.cfg.half)
+	var head := top + out * half + way * half
+	var F := _down(head, way, y, land)
+	if F.has("why"):
+		return F
+	for k in range(1, int(F.n) + 1):                                # (where the wall bends towards them they would go into it, where it bends away the ground may be a pit)
+		for sd: float in [-0.8, 0.8]:
+			var p := head + way * (k - 0.5) * float(F.long) / int(F.n) + out * half * sd
+			var g: float = land.call(p)
+			var h := y - k * (y - float(F.low)) / int(F.n)
+			if g > h + float(Own.cfg.into) or g < h - float(Own.cfg.over):
+				return {"why": "deep"}
+	F["land"] = {"at": top, "out": out}
+	F.pts = [top - out * 0.9, top, top + out * half] + (F.pts as Array).slice(1)
+	F.ys = [y, y, y] + (F.ys as Array).slice(1)
+	return F
+
+
+## The ground a flight stands on, as one or two shapes: its steps, and its landing.
+static func shapes(F: Dictionary, more := 0.0, long := 0.0) -> Array:
+	var half := float(F.half)
+	var out := [Own.strip(F.top, F.way, float(F.long) + long, half, more)]
+	if F.has("land"):
+		out.append(Own.strip(F.land.at, F.land.out, half * 2.0, half, more))
+	return out
+
+
 ## The strips where his flights leave a road: no low wall there (as FootWays.gaps).
 func gaps() -> Array:
-	return on_ground().map(func(F): return Own.strip((F.top as Vector2) - (F.way as Vector2) * 0.5, F.way, float(F.long) + 0.5, float(F.half)))
+	var out := []
+	for F in on_ground():
+		var a: Vector2 = F.land.at if F.has("land") else F.top
+		var d: Vector2 = F.land.out if F.has("land") else F.way
+		out.append(Own.strip(a - d * 0.5, d, 0.5 + (float(F.half) * 2.0 if F.has("land") else float(F.long)), float(F.half)))
+		if F.has("land"):
+			out.append(Own.strip(F.top, F.way, F.long, F.half))
+	return out
 
 
 ## ... and as short lanes for the walking map: come on to at both ends, from no side; no mule and no cart.
@@ -156,14 +195,23 @@ func lanes() -> Array:
 
 ## The heights people walk at on them: as PlotField._walk_flights.
 func walked() -> Array:
-	return on_ground().map(func(F): return [F.top, F.way, float(F.long), float(F.half), float(F.y) + (0.05 if F.own.on == "lane" else 0.02), float(F.long) / int(F.n), (float(F.y) - float(F.low)) / int(F.n)])
+	var out := []
+	for F in on_ground():
+		var y := float(F.y) + 0.05
+		var rise := (float(F.y) - float(F.low)) / int(F.n)
+		out.append([F.top, F.way, float(F.long), float(F.half), y, float(F.long) / int(F.n), rise])
+		if F.has("land"):                                            # (one broad step at its height)
+			out.append([F.land.at, F.land.out, float(F.half) * 2.0, float(F.half), y + rise, 99.0, rise])
+	return out
 
 
 ## Does the way from a to b go over one of his flights? (FootWays.climbs: a terrace's wall is no hindrance there.)
 func over(a: Vector2, b: Vector2) -> bool:
 	for F in on_ground():
-		var q := Own.strip((F.top as Vector2) - (F.way as Vector2) * 1.0, F.way, float(F.long) + 1.6, float(F.half))
-		if Geometry2D.is_point_in_polygon(a, q) and Geometry2D.is_point_in_polygon(b, q):
+		var qs := [Own.strip((F.top as Vector2) - (F.way as Vector2) * 1.0, F.way, float(F.long) + 1.6, float(F.half))]
+		if F.has("land"):
+			qs.append(Own.strip((F.land.at as Vector2) - (F.land.out as Vector2) * 1.0, F.land.out, float(F.half) * 2.0 + 1.0, float(F.half)))
+		if [a, b].all(func(p): return qs.any(func(q): return Geometry2D.is_point_in_polygon(p, q))):
 			return true
 	return false
 
@@ -285,7 +333,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 func look() -> Dictionary:
 	if not f._hover_ok:
 		return {}
-	var key := hash([f._hover, f._ray, f._walk_marks(), f._lane_ys_key, Terraces.version, int(Towns.book(f.owner_town(f._hover, true)).stock.get("stone", 0))])
+	var key := hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, int(Towns.book(f.owner_town(f._hover, true)).stock.get("stone", 0))])
 	if key == _ghost_for:
 		return _ghost
 	_ghost_for = key
@@ -312,20 +360,23 @@ func _look() -> Dictionary:
 ## The flight at an edge, or a little further along it where there is no room at that very spot.
 func _best(E: Dictionary) -> Dictionary:
 	var first := {}
-	for by: float in Own.cfg.slide:
-		var F := _flight(E, by)
-		if F.is_empty():
-			continue
-		if not F.has("why"):
-			return F
-		if first.is_empty():
-			first = F
-		if F.why in ["flat", "deep", "stone", "works", "steep"]:
-			break
+	for turn: int in ([0, 1, -1] if E.on in ["lane", "terrace"] else [0]):
+		for by: float in Own.cfg.slide:
+			var F := _flight(E, by, turn)
+			if F.is_empty():
+				continue
+			if not F.has("why"):
+				return F
+			if first.is_empty():
+				first = F
+			if F.why in ["flat", "stone", "works", "steep"]:
+				return first if first.why != "deep" else F
+			if F.why == "deep" and turn == 0:
+				break
 	return first
 
 
-func _flight(E: Dictionary, by: float) -> Dictionary:
+func _flight(E: Dictionary, by: float, turn := 0) -> Dictionary:
 	var e := E
 	if by != 0.0:                                                  # (the edge bends: looked for anew)
 		var p: Vector2 = (E.top as Vector2) + (E.way as Vector2).orthogonal() * by
@@ -344,7 +395,13 @@ func _flight(E: Dictionary, by: float) -> Dictionary:
 			e = L[0]
 	var C: Dictionary = Levelling.cfg
 	var pad: bool = E.on == "pad"
-	var F := _down(e.top, e.way, e.y, f.quays().land_y, float(C.step_rise), float(C.step_tread), float(C.step_width) * 0.5) if pad else _down(e.top, e.way, e.y, f.quays().land_y)
+	var F := {}
+	if pad:
+		F = _down(e.top, e.way, e.y, f.quays().land_y, float(C.step_rise), float(C.step_tread), float(C.step_width) * 0.5)
+	elif turn == 0:
+		F = _down(e.top, e.way, e.y, f.quays().land_y)
+	else:
+		F = _turned(e.top, e.way, (e.way as Vector2).orthogonal() * turn, e.y, f.quays().land_y)
 	F["on"] = E.on
 	F["of"] = E.of
 	if not F.has("why"):
@@ -375,45 +432,81 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 		if f.feet().depth(p) > float(C.wet) or -PlotField.valley_height(p.x, p.y) > float(C.wet):
 			return "sea"
 	var A: RefCounted = f.meets()
+	var W := _world(top)
 	var mine := Own.strip(top, way, float(F.long) - 0.02, float(F.half))
-	var wide := Own.strip(top, way, float(F.long), float(F.half), float(C.apart))
+	var wide := shapes(F, float(C.apart))
 	var stand := Own.strip(top + way * 0.12, way, float(F.long) + float(C.foot), float(F.half))
-	for G in A.flights_of():                                       # the steps and ramps there are
-		if (G.top as Vector2).distance_to(top) > 30.0:
-			continue
-		if G.has("li"):
-			var a: Vector2 = G.top
-			if Own.meet(wide, Own.strip(a, G.way, float(G.long), float(G.half))):
-				return "steps"
-		elif Own.meet(wide, PackedVector2Array(A.surf[G.n].poly)):
-			return "ramp" if G.kind == "ramp" else "steps"
+	var box := Quay.box_of(wide[0]) if wide.size() == 1 else Quay.box_of(wide[0]).merge(Quay.box_of(wide[1]))
+	box = box.merge(Quay.box_of(stand))
+	for g: Array in W.flights:                                     # the steps, ramps, piers there are
+		if box.intersects(g[0]) and (wide if g[2] != "pier" else [stand]).any(func(q): return Own.meet(q, g[1])):
+			return g[2]
 	if F.on in ["pad", "quay"]:                                    # where a road or another floor comes in level nobody needs any
 		var side := way.orthogonal() * float(F.half)
 		for g in A.gates_of(A.number(E.of.at)):
-			var q := (g.posts[0] as Vector2).lerp(g.posts[1], 0.5)
-			if g.how == "level" and Geometry2D.get_closest_points_between_segments(g.posts[0], g.posts[1], top - side, top + side)[0].distance_to(Geometry2D.get_closest_points_between_segments(g.posts[0], g.posts[1], top - side, top + side)[1]) < 0.3 and q.distance_to(top) < 12.0:
-				return "way"
-	for s in A.surf:
-		if s.k in ["pier", "landing"] and (s.box as Rect2).grow(1.0).has_point(foot) and Own.meet(stand, s.poly):
-			return "pier"
-	for b in f.ground_blocks(top, float(F.long) + 6.0):
-		if Own.meet(stand, PackedVector2Array(b)):
-			return "building"
-	for h in Play.fixed.values():
-		if h.has("poly") and (h.poly[0] as Vector2).distance_to(top) < 30.0 and Own.meet(stand, PackedVector2Array(h.poly)):
-			return "plot"
-	for h in f._standing:
-		if h.has("m") and str(h.get("kind", "")) != "annex" and (h.m as Vector2).distance_to(top) < 20.0 and (Geometry2D.is_point_in_polygon(h.m, mine) or Quay.away(mine, h.m) < float(C.door)):
+			if g.how == "level" and (g.at as Vector2).distance_to(top) < 12.0:
+				var near := Geometry2D.get_closest_points_between_segments(g.posts[0], g.posts[1], top - side, top + side)
+				if near[0].distance_to(near[1]) < 0.3:
+					return "way"
+	for g: Array in W.solid:
+		if box.intersects(g[0]) and Own.meet(stand, g[1]):
+			return g[2]
+	for d: Vector2 in W.doors:
+		if box.grow(float(C.door)).has_point(d) and Quay.away(mine, d) < float(C.door):
 			return "door"
-	var k := 0.4                                                  # a road along below: it may end on it, not stand across it
-	while k < float(F.long):
-		for sd: float in [-1.0, 0.0, 1.0]:
-			var p := top + way * k + way.orthogonal() * float(F.half) * sd
-			var ns: Array = f.plots.nearest_sample(p)
-			if int(ns[0]) >= 0 and not (F.on == "lane" and int(ns[0]) == int(E.of)) and float(ns[2]) < f.plots.half_w - float(C.lane_in) and not Geometry2D.is_point_in_polygon(p, f.meets().surf[E.n].poly if E.has("n") else PackedVector2Array()):
-				return "road"
-		k += 0.5
+	var host := int(E.of) if F.on == "lane" else -1                # a road along below: it may end on it, not stand across it
+	var pad: PackedVector2Array = A.surf[E.n].poly if E.has("n") else PackedVector2Array()
+	var room := float(f.plots.half_w) - float(C.lane_in)
+	for L: Array in W.lanes:
+		if int(L[0]) == host or not box.grow(room).intersects(L[3]):
+			continue
+		var k := 0.4
+		while k < float(F.long):
+			for sd: float in [-1.0, 0.0, 1.0]:
+				var p := top + way * k + way.orthogonal() * float(F.half) * sd
+				if Geometry2D.get_closest_point_to_segment(p, L[1], L[2]).distance_squared_to(p) < room * room and not Geometry2D.is_point_in_polygon(p, pad):
+					return "road"
+			k += 0.5
 	return ""
+
+
+## What stands near a spot, kept while the pointer moves about there: {"flights", "solid": [[its box, its outline, the word for it], ...], "doors": spots,
+## "lanes": [[the road, a, b, their box], ...]}.
+var _near := {}
+var _near_for := 0
+func _world(p: Vector2) -> Dictionary:
+	var mid := (p / 16.0).round() * 16.0
+	var key := hash([mid, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version])
+	if key == _near_for:
+		return _near
+	_near_for = key
+	var A: RefCounted = f.meets()
+	var W := {"flights": [], "solid": [], "doors": [], "lanes": []}
+	var all := Rect2(mid, Vector2.ZERO).grow(30.0)
+	var put := func(to: Array, poly: PackedVector2Array, word: String) -> void:
+		var b := Quay.box_of(poly)
+		if b.intersects(all):
+			to.append([b, poly, word])
+	for G in A.flights_of():
+		put.call(W.flights, Own.strip(G.top, G.way, float(G.long), float(G.half)) if G.has("li") else PackedVector2Array(A.surf[G.n].poly), "ramp" if G.kind == "ramp" else "steps")
+	for s in A.surf:
+		if s.k in ["pier", "landing"]:
+			put.call(W.flights, s.poly, "steps" if s.id is Array else "pier")
+	for b in f.ground_blocks(mid, 30.0):
+		put.call(W.solid, PackedVector2Array(b), "building")
+	for h in Play.fixed.values():
+		if h.has("poly"):
+			put.call(W.solid, PackedVector2Array(h.poly), "plot")
+	for h in f._standing:
+		if h.has("m") and str(h.get("kind", "")) != "annex" and all.has_point(h.m):
+			W.doors.append(h.m)
+	for li in f.plots.lines.size():
+		var pts: PackedVector2Array = f.plots.lines[li].pts
+		for i in pts.size() - 1:
+			if all.has_point(pts[i]):
+				W.lanes.append([li, pts[i], pts[i + 1], Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1])])
+	_near = W
+	return W
 
 
 ## One of his own flights under the pointer: {"own", "top", "way", ...} or {}.
@@ -478,7 +571,7 @@ func say(F: Dictionary) -> String:
 	if F.is_empty():
 		return ""
 	if F.has("own"):
-		return Own.words("own") % int(int(F.own.stone) * float(Own.cfg.back))
+		return Own.words("own") % _back_of(F.own)
 	if F.has("why"):
 		return Own.words(F.why) % [int(F.stone), int(Towns.book(F.town).stock.get("stone", 0))] if F.why == "stone" else Own.words(F.why)
 	return Own.words("can") % [int(F.n), int(F.stone)]
@@ -499,11 +592,17 @@ func click() -> void:
 	f._status()
 
 
+static func _back_of(m: Dictionary) -> int:
+	return roundi(int(m.stone) * float(Own.cfg.back))
+
+
 func build(F: Dictionary) -> void:
 	var book := Towns.book(F.town)
 	var parts := Stock.take(book, "stone", int(F.stone), "building", true)
 	Records.note(int(book.id), "stone", "building", int(F.stone))
-	var m := {"on": F.on, "at": F.top, "in": F.way, "stone": int(F.stone), "parts": parts, "town": int(F.town)}
+	var m := {"on": F.on, "at": F.land.at if F.has("land") else F.top, "in": F.way, "stone": int(F.stone), "parts": parts, "town": int(F.town)}
+	if F.has("land"):
+		m["out"] = F.land.out
 	Own.add(m)
 	last.append(m)
 	_changed(Own.words("built") % int(F.stone))
@@ -528,7 +627,7 @@ func take_back() -> bool:
 
 
 func _give_back(m: Dictionary, share: float) -> int:
-	var n := int(int(m.stone) * share)
+	var n := roundi(int(m.stone) * share)
 	if n > 0:
 		var book := Towns.book(int(m.town))
 		Stock.put(book, "stone", n, "back", m.parts)
@@ -593,6 +692,14 @@ func ghost(mb: MeshBuilder, F: Dictionary, k: String) -> void:
 			var ga := minf(PlotField.height_raw((a + side * sd).x, (a + side * sd).y), y)
 			var gb := minf(PlotField.height_raw((b + side * sd).x, (b + side * sd).y), y)
 			mb.quad("preview", f._v3(a + side * sd, y), f._v3(b + side * sd, y), f._v3(b + side * sd, gb), f._v3(a + side * sd, ga), Vector3(side.x, 0, side.y).normalized() * sd, dark)
+	if F.has("land"):
+		var o: Vector2 = F.land.out
+		var a: Vector2 = F.land.at
+		var y := float(F.y) + up
+		var q := [a - way * float(F.half), a + way * float(F.half), a + way * float(F.half) + o * float(F.half) * 2.0, a - way * float(F.half) + o * float(F.half) * 2.0]
+		mb.quad("preview", f._v3(q[0], y), f._v3(q[1], y), f._v3(q[2], y), f._v3(q[3], y), Vector3.UP, c)
+		for e: Array in [[q[3], q[2], o], [q[0], q[3], -way]]:
+			mb.quad("preview", f._v3(e[0], y), f._v3(e[1], y), f._v3(e[1], minf(y, PlotField.height_raw(e[1].x, e[1].y))), f._v3(e[0], minf(y, PlotField.height_raw(e[0].x, e[0].y))), Vector3(e[2].x, 0, e[2].y), dark)
 	var rim := Color(c.r, c.g, c.b, float(Own.cfg.show.rim))
 	var foot: Vector2 = (F.top as Vector2) + way * float(F.long)
 	f.ramps()._line_marks(mb, [F.top + side, foot + side, foot - side, F.top - side, F.top + side], [F.y, F.low, F.low, F.y, F.y], rim)
@@ -601,7 +708,7 @@ func ghost(mb: MeshBuilder, F: Dictionary, k: String) -> void:
 ## The stones of the flights that belong to neither a piazza nor a quay. Laid again only when one of them changed.
 func draw() -> void:
 	var list := on_ground().filter(func(F): return _is_steps(F))
-	var key := hash([list.map(func(F): return [F.top, F.way, F.y, F.low, F.n]), StoneWall.style])
+	var key := hash([list.map(func(F): return [F.top, F.way, F.y, F.low, F.n, F.get("land")]), StoneWall.style])
 	if key == _drawn and (_root == null or is_instance_valid(_root)):
 		return
 	_drawn = key

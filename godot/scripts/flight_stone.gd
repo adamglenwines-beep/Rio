@@ -57,7 +57,25 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 			var g: float = minf(land.call(b + side * sd), h) - 0.4
 			mb.quad("core", up.call(a + side * sd, g), up.call(b + side * sd, g), up.call(b + side * sd, h), up.call(a + side * sd, h + rise), Vector3(side.x, 0, side.y).normalized() * sd, back)
 	var t0: Vector2 = F.top                                         # the floor goes up to the first row: over the edge stones that stood there
-	mb.quad("tread", up.call(t0 - side, y - 0.004), up.call(t0 + side, y - 0.004), up.call(t0 + side - way * 0.45, y - 0.004), up.call(t0 - side - way * 0.45, y - 0.004), Vector3.UP, col)
+	var sw := StoneWall.new(hash([(F.top as Vector2).snapped(Vector2(0.01, 0.01)), "own steps"]))
+	if F.has("land"):                                              # its landing: a block of stone against the wall, its floor in cobbles, a side out to the front and one at its end
+		var o: Vector2 = F.land.out
+		var deep := float(F.half) * 2.0
+		var c := [t0 - way * deep - o * float(F.half), t0 - o * float(F.half), t0 + o * float(F.half), t0 - way * deep + o * float(F.half)]
+		mb.quad("tread", up.call(c[0] - o * 0.45, y - 0.004), up.call(c[1] - o * 0.45, y - 0.004), up.call(c[2], y - 0.004), up.call(c[3], y - 0.004), Vector3.UP, col)
+		var PS: Dictionary = StoneWall.cfg.steps
+		for e: Array in [[c[3], c[2], o], [c[0], c[3], -way]]:
+			var along := ((e[1] as Vector2) - (e[0] as Vector2)).normalized()
+			var line := PackedVector2Array([e[0], (e[0] as Vector2).lerp(e[1], 0.5), e[1]])
+			var bot := PackedFloat32Array()
+			for p in line:
+				bot.append(minf(land.call(p), y) - 0.4)
+			var lid := y + float(PS.cheek_rise)
+			sw.wall(line, bot, PackedFloat32Array([lid, lid, lid]), -signf(Vector2(-along.y, along.x).dot(e[2])), tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
+			mb.quad("core", up.call(e[0], bot[0]), up.call(e[1], bot[2]), up.call(e[1], y), up.call(e[0], y), Vector3(e[2].x, 0, e[2].y), back)
+		MeetStone.block(sw, c[3], -way, land.call(c[3]), y + float(PS.cheek_rise), tint)
+	else:
+		mb.quad("tread", up.call(t0 - side, y - 0.004), up.call(t0 + side, y - 0.004), up.call(t0 + side - way * 0.45, y - 0.004), up.call(t0 - side - way * 0.45, y - 0.004), Vector3.UP, col)
 	var core := StandardMaterial3D.new()
 	core.vertex_color_use_as_albedo = true
 	core.roughness = 1.0
@@ -66,6 +84,5 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	mi.name = "Treads"
 	mi.mesh = mb.commit({"tread": tread_mat, "core": core})
 	root.add_child(mi)
-	var sw := StoneWall.new(hash([(F.top as Vector2).snapped(Vector2(0.01, 0.01)), "own steps"]))
 	stones(sw, F.top, way, n, y, rise, tread, float(F.half), tint, 0, land)
 	sw.commit(root)

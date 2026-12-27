@@ -6,6 +6,8 @@
  "least": 0.36, "most": 26,
  "near_about": "How near to an edge the pointer must be, on the ground or at the edge itself. slide = where there is no room at that very spot, the ones so far along the edge are tried too.",
  "near": 2.6, "slide": [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6],
+ "along_about": "Below most terraces the hill falls away more steeply than steps can: there a level landing, and the steps go down along the wall. into = how far the hill may stand over a step, over = how high a step may stand over the hill (metres).",
+ "into": 0.5, "over": 3.2,
  "room_about": "apart = how much room is left between two flights of steps. foot = free ground before the lowest step. door = how near a house's door it may come. wet = its foot may stand this deep in the sea at the most. lane_in = how far it may stand on a road that runs along below. road_steep = a road climbing more than this has no level place for steps to begin.",
  "apart": 0.5, "foot": 0.7, "door": 0.8, "wet": 0.02, "lane_in": 0.6, "road_steep": 0.22,
  "smooth_about": "The way down is square to the edge as it runs over this many metres to each side.",
