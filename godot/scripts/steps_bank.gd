@@ -688,7 +688,7 @@ func _strew(r: Dictionary, solid: Dictionary) -> void:
 					var d := -0.05 + pow(rng.randf(), float(K[4])) * float(K[3])
 					if rng.randf() < 0.4:                      # (some lie together, in a line that wanders)
 						d = 0.1 + 0.9 * absf(noise(float(a.s) * 0.5, 41 + int(a.no))) + rng.randf_range(-0.13, 0.13)
-					_stone(small, large, a, b, rng.randf(), d, lerpf(float(K[1]), float(K[2]), pow(rng.randf(), 1.6)), tint, earth, rng, solid, M)
+					_stone(small, large, run, q, rng.randf(), d, lerpf(float(K[1]), float(K[2]), pow(rng.randf(), 1.6)), tint, earth, rng, solid, M)
 			for k: String in next:
 				next[k] = float(next[k]) - long * much
 				if next[k] > 0.0:
@@ -698,27 +698,27 @@ func _strew(r: Dictionary, solid: Dictionary) -> void:
 					"in":
 						next[k] = _far_on(rng, G.gap)
 						for i in rng.randi_range(int(G.clump[0]), int(G.clump[1])):
-							_tuft(tufts, a, b, u + i * rng.randf_range(0.5, 1.1), rng.randf_range(float(G.near[0]), float(G.near[1])) + (0.0 if i == 0 else rng.randf_range(0.0, 0.18)), rng.randf_range(float(G.size[0]), float(G.size[1])) * (1.0 if i == 0 else 0.75), rng, solid, M)
+							_tuft(tufts, run, q, u + i * rng.randf_range(0.5, 1.1), rng.randf_range(float(G.near[0]), float(G.near[1])) + (0.0 if i == 0 else rng.randf_range(0.0, 0.18)), rng.randf_range(float(G.size[0]), float(G.size[1])) * (1.0 if i == 0 else 0.75), rng, solid, M)
 					"out":
 						next[k] = _far_on(rng, G.out_gap)
 						var d := rng.randf_range(float(G.out[0]), float(G.out[1]))
 						for i in rng.randi_range(int(G.clump[0]), int(G.clump[1]) + 1):
-							_tuft(tufts, a, b, u + rng.randf_range(-1.0, 1.0), d + rng.randf_range(-0.2, 0.2), rng.randf_range(float(G.size[0]), float(G.size[1])) * 1.2, rng, solid, M)
+							_tuft(tufts, run, q, u + rng.randf_range(-1.0, 1.0), d + rng.randf_range(-0.2, 0.2), rng.randf_range(float(G.size[0]), float(G.size[1])) * 1.2, rng, solid, M)
 					"slab":
 						next[k] = _far_on(rng, P.gap)
 						var size := lerpf(float(P.size[0]), float(P.size[1]), pow(rng.randf(), 1.5))
 						var d := maxf(lerpf(float(P.out[0]), float(P.out[1]), pow(rng.randf(), 1.3)), size * 0.62 + 0.05)
-						if not _slab(flat, a, b, u, d, size, tint, earth, rng, solid, M):
+						if not _slab(flat, run, q, u, d, size, tint, earth, rng, solid, M):
 							continue
 						for i in rng.randi_range(int(P.chips[0]), int(P.chips[1])):
 							var round_ := Vector2.from_angle(rng.randf() * TAU) * size * rng.randf_range(0.6, 1.1)
-							_stone(small, large, a, b, u + round_.x / maxf(long, 0.05), d + round_.y, rng.randf_range(0.03, 0.075), tint, earth, rng, solid, M)
+							_stone(small, large, run, q, u + round_.x / maxf(long, 0.05), d + round_.y, rng.randf_range(0.03, 0.075), tint, earth, rng, solid, M)
 					"heap":
 						next[k] = _far_on(rng, H.gap)
 						var d := rng.randf_range(float(H.out[0]), float(H.out[1]))
 						for i in rng.randi_range(int(H.many[0]), int(H.many[1])):
 							var off := Vector2.from_angle(rng.randf() * TAU) * float(H.wide) * sqrt(rng.randf())
-							_stone(small, large, a, b, u + off.x / maxf(long, 0.05), d + off.y, rng.randf_range(float(H.size[0]), float(H.size[1])), tint, earth, rng, solid, M)
+							_stone(small, large, run, q, u + off.x / maxf(long, 0.05), d + off.y, rng.randf_range(float(H.size[0]), float(H.size[1])), tint, earth, rng, solid, M)
 	_shapes()
 	_hang(r.node, "BankChips", small, [_stones[0]], _stone_mat, false, float(S.near))
 	_hang(r.node, "BankStones", large, _stones, _stone_mat, true, float(S.range))
@@ -732,18 +732,26 @@ static func _far_on(rng: RandomNumberGenerator, between: Array) -> float:
 	return lerpf(float(between[0]), float(between[1]), pow(rng.randf(), 1.4))
 
 
+## u of the way from row q to the next one may lie before the one or past the other: [the row it lies behind, how far on from there, 0 to 1].
+static func _rows_at(run: Array, q: int, u: float) -> Vector2:
+	var s := clampf(q + u, 0.0, run.size() - 1.001)
+	return Vector2(floorf(s), s - floorf(s))
+
+
 ## The spot u of the way from row a to row b and d metres out from the edge.
 static func _spot(a: Dictionary, b: Dictionary, u: float, d: float) -> Vector2:
 	return (a.e as Vector2).lerp(b.e, u) + (a.n as Vector2).lerp(b.n, clampf(u, 0.0, 1.0)) * d
 
 
-## O1 C: may something lie at p? On the bank itself always (_row has looked); beyond it only on open earth.
+## O1 C: may something lie at p? On the bank itself unless something is paved or built there; beyond it only on open earth.
 func _free(a: Dictionary, b: Dictionary, p: Vector2, d: float, solid: Dictionary, M) -> bool:
-	return d < minf(a.w, b.w) - 0.1 and not a.has("fan") and not b.has("fan") or not _shut(p, solid, M)
+	if d < minf(a.w, b.w) - 0.1 and not a.has("fan") and not b.has("fan"):
+		return not f._paved_beside(solid, p)                   # (_row looked every few steps only)
+	return not _shut(p, solid, M)
 
 
 func _y(a: Dictionary, b: Dictionary, u: float, d: float) -> float:
-	return lerpf(_drawn(a, d), _drawn(b, d), u) if u >= 0.0 and u <= 1.0 else (at_or_hill(_spot(a, b, u, d)))
+	return lerpf(_drawn(a, d), _drawn(b, d), u)
 
 
 ## The bank as it is drawn (_earth): straight from one point of a row to the next. A small stone was under it where it stood a little higher than height().
@@ -759,7 +767,7 @@ func _drawn(r: Dictionary, d: float) -> float:
 	return height(r, d)
 
 
-## Of a spot past the two rows: how high the bank stands there (while it is being made its squares are in _next only), or the hill.
+## How high the bank stands there (while it is being made its squares are in _next only), or the hill.
 func at_or_hill(p: Vector2) -> float:
 	var was := _grid
 	if not _next.is_empty():
@@ -769,7 +777,11 @@ func at_or_hill(p: Vector2) -> float:
 	return _h(p) if is_nan(y) else y
 
 
-func _stone(small: Array, large: Array, a: Dictionary, b: Dictionary, u: float, d: float, size: float, tint: Color, earth: Color, rng: RandomNumberGenerator, solid: Dictionary, M) -> void:
+func _stone(small: Array, large: Array, run: Array, at_row: int, u: float, d: float, size: float, tint: Color, earth: Color, rng: RandomNumberGenerator, solid: Dictionary, M) -> void:
+	var on := _rows_at(run, at_row, u)
+	var a: Dictionary = run[int(on.x)]
+	var b: Dictionary = run[int(on.x) + 1]
+	u = on.y
 	var p := _spot(a, b, u, d)
 	if d < -0.05 or not _free(a, b, p, d, solid, M):
 		return
@@ -780,7 +792,11 @@ func _stone(small: Array, large: Array, a: Dictionary, b: Dictionary, u: float, 
 
 
 ## A flat stone, sunk in the earth and lying as the earth does. False: no room for it.
-func _slab(flat: Array, a: Dictionary, b: Dictionary, u: float, d: float, size: float, tint: Color, earth: Color, rng: RandomNumberGenerator, solid: Dictionary, M) -> bool:
+func _slab(flat: Array, run: Array, at_row: int, u: float, d: float, size: float, tint: Color, earth: Color, rng: RandomNumberGenerator, solid: Dictionary, M) -> bool:
+	var on := _rows_at(run, at_row, u)
+	var a: Dictionary = run[int(on.x)]
+	var b: Dictionary = run[int(on.x) + 1]
+	u = on.y
 	var p := _spot(a, b, u, d)
 	var n := (a.n as Vector2).lerp(b.n, u).normalized()
 	for q: Vector2 in [Vector2.ZERO, n, n.orthogonal(), -n.orthogonal()]:
@@ -800,7 +816,11 @@ func _slab(flat: Array, a: Dictionary, b: Dictionary, u: float, d: float, size: 
 	return true
 
 
-func _tuft(tufts: Array, a: Dictionary, b: Dictionary, u: float, d: float, k: float, rng: RandomNumberGenerator, solid: Dictionary, M) -> void:
+func _tuft(tufts: Array, run: Array, at_row: int, u: float, d: float, k: float, rng: RandomNumberGenerator, solid: Dictionary, M) -> void:
+	var on := _rows_at(run, at_row, u)
+	var a: Dictionary = run[int(on.x)]
+	var b: Dictionary = run[int(on.x) + 1]
+	u = on.y
 	var G: Dictionary = cfg.grass
 	var p := _spot(a, b, u, d)
 	if not _free(a, b, p, d, solid, M):
