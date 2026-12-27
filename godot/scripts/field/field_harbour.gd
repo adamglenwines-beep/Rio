@@ -3606,7 +3606,20 @@ func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
 		for q in mine:
 			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ring).is_empty():
 				return str(HarbourSite.cfg.words.under) % str(Households.cfg.services[s.kind].name)
+	for ground in terrace_works():                             # N17
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
+				return str(HarbourSite.cfg.words.under) % TerraceTool.say("name")
 	return ""
+
+
+## N17: the ground of every terrace that is still being built, as outlines: no lane, plot or building may be planned there before it is finished.
+func terrace_works() -> Array:
+	var out := []
+	for w in (Terraces.walls if Terraces.at_work else []):
+		if Terraces.under_way(w):
+			out.append_array(Terraces.works_ground(w))
+	return out
 
 
 ## W1: the quay, pier or breakwall still being built that a spot is on (or within `near` metres of), or {}.

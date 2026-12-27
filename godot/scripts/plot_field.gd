@@ -1532,6 +1532,7 @@ func _set_piazza_fronts() -> void:
 	for s in services:                                        # plots are fitted round every placed building, not laid and then set aside
 		if not Towns.has_piazza(str(s.kind)) and not Founding.is_site(s):   # (W1: nor on what is still being built)
 			plots.keep_out.append_array(service_shapes(s, float(Households.cfg.services.clear)))
+	plots.keep_out.append_array(terrace_works())              # N17
 
 
 ## R2: the ground that ramps from a piazza take, with room to come to their foot: no plot is laid there.
@@ -3415,7 +3416,7 @@ func _plan_key() -> String:
 	var last := ""
 	if plots.paths.size() > 0:
 		last = str(plots.paths[-1].pts)
-	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
+	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv) + (str(hash(terrace_works())) if Terraces.at_work else ""), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
 
 
 func plan_stale() -> bool:
@@ -4203,6 +4204,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
 			shapes.append(service_shape(s))
+		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
 			var thin := PackedVector2Array()

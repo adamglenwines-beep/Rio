@@ -5,6 +5,7 @@ extends "res://tests/qa/stories.gd"
 var P
 var out := ""
 var spot := Vector2(90, 12)
+var at_once := true                       # walls are finished as soon as they are begun, if their stone is there
 
 
 func run(main) -> void:
@@ -72,6 +73,8 @@ func _wall(K: int, a: float, b: float) -> void:
 	await P._in_click(P._in_at(_on(K, b)))
 	await _frames(2)
 	print("Tool: ", f.terraces().said)
+	if at_once:                                                # (N17: the masons take a minute and more)
+		f.terraces().done_now()
 	f.terrace_view.all_now()
 
 
@@ -91,6 +94,7 @@ func _do_tool() -> void:
 	await P._in_move(P._in_at(_on(K, 12.0)))
 	await _pic("3_preview")
 	await P._in_click(P._in_at(_on(K, 12.0)))
+	f.terraces().done_now()
 	await P._in_click(P._in_at(_on(K + 1, -14.0)))
 	Towns.book(0).stock["stone"] = 2
 	await P._in_move(P._in_at(_on(K + 1, 12.0)))

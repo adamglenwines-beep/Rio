@@ -379,7 +379,24 @@ func _waiting_in(tid: int) -> Array:
 
 ## W1: is a quay, pier or breakwall of this town still being built?
 func has_site(tid: int) -> bool:
-	return services.any(func(s): return HarbourSite.is_one(s) and int(s.get("town", 0)) == tid)
+	return not site_list(tid).is_empty()
+
+
+## W1, N17: everything still being built that wants stone or wood day by day, the first begun first: quays, piers, breakwalls and terraces. (tid = -1: of every town.)
+func site_list(tid := -1) -> Array:
+	var out := services.filter(func(s): return HarbourSite.is_one(s) and (tid < 0 or int(s.get("town", 0)) == tid))
+	if not Terraces.at_work:
+		return out
+	var all := []
+	for s in out + Terraces.walls.filter(func(w): return HarbourSite.is_one(w) and (tid < 0 or int(w.town) == tid)):
+		all.append([float(s.site.get("since", 0.0)), all.size(), s])
+	all.sort()
+	return all.map(func(e): return e[2])
+
+
+## W1: what it is called.
+func site_name(s: Dictionary) -> String:
+	return TerraceTool.say("name") if str(s.kind) == "terrace" else str(Households.cfg.services[s.kind].name)
 
 
 ## W1: before the families' day in a town with a harbour site: what its houses wait for was kept back, so those the player has clicked
@@ -441,8 +458,8 @@ func begin_site(placed: Dictionary) -> String:
 		Records.note(int(b.id), "coin", "building", coin)
 	services.append(placed)
 	var left := site_spare(int(placed.town))
-	for o in services:                                         # one begun before it is served first
-		if o != placed and HarbourSite.is_one(o) and int(o.get("town", 0)) == int(placed.town):
+	for o in site_list(int(placed.town)):                      # one begun before it is served first
+		if not is_same(o, placed):
 			var w := HarbourSite.wants(o.site)
 			for g in w:
 				left[g] = maxi(0, int(left[g]) - int(w[g]))
@@ -465,7 +482,7 @@ func begin_site(placed: Dictionary) -> String:
 func harbour_sites_day() -> void:
 	var grew := false
 	for tid in Towns.ids():
-		var mine := services.filter(func(s): return HarbourSite.is_one(s) and int(s.get("town", 0)) == tid)
+		var mine := site_list(tid)
 		if mine.is_empty():
 			continue
 		var b := Towns.book(tid)
@@ -486,7 +503,7 @@ func harbour_sites_day() -> void:
 			return Carrying.move(tally, n, good, hard) if n > 0 else 0
 		var steps := mine.map(func(s): return HarbourSite.step(s.site))
 		var had := mine.map(func(s): return HarbourSite.share(s.site) > 0.0)
-		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(func(s): return str(Households.cfg.services[s.kind].name)),
+		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), carry, mine.map(site_name),
 			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves))
 		for i in mine.size():
 			var s: Dictionary = mine[i]
@@ -506,6 +523,10 @@ func harbour_sites_day() -> void:
 		sync_pads()
 		_lane_heights()
 	_save_services()
+	if Terraces.at_work:                                      # N17: a terrace whose last stone was laid today
+		var t := terraces().go_on(true)
+		if t != "":
+			_sites_said += (" " if _sites_said != "" else "") + t
 
 
 ## How hard the way from a town's store to a site is (Track.effort_of), along the lanes where they lead there.
@@ -519,12 +540,17 @@ func _site_effort(s: Dictionary) -> float:
 
 ## Where the carriers bring its materials: dry ground by its beginning.
 func site_foot(s: Dictionary) -> Vector2:
+	if str(s.kind) == "terrace":
+		return s.at
 	var at := harbour_sites().spots(s, 1)
 	return at[0] if not at.is_empty() else HarbourSiteView.start(s)[0]
 
 
 ## W1: it has everything: from now on it is what it was to be, as if it had been built today.
 func _site_done(s: Dictionary) -> void:
+	if str(s.kind) == "terrace":                              # N17: the masons have the last of its stone to lay; then it is told (TerraceTool.go_on)
+		TerraceTool.all_in(s)
+		return
 	s["paid"] = (s.site.price as Dictionary).duplicate()
 	if HarbourSiteView.by_stones(s):                         # K-quay: the stones that came last are still to be laid
 		s["laying"] = HarbourSite.last_part(float(s.get("area", 200.0)), float(HarbourSite.laid(s)[0]), bool(s.site.get("far_end", false)))
@@ -1382,7 +1408,7 @@ func _day_told_all() -> void:
 	records_day()                                           # P1: every town writes the day down
 	_fn = FreezeLog.fine("records", _fn)
 	_day_note = note                                        # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
-	_sites_due = services.any(HarbourSite.is_one)           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
+	_sites_due = services.any(HarbourSite.is_one) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
 	_sites_said = ""
 
 

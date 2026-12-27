@@ -22,6 +22,7 @@ var _set_up := false
 var _pace: Pace = Pace.new()              # the plants: too long for one picture
 var _going := false                       # they are being set
 var _seen := 0                            # Terraces.turn when last looked
+var works := {}                           # N17: number of a wall that is being built -> TerraceLaying
 
 
 ## main.gd hands over one island's ground as it builds it. Gives back its heights with the terraces that already stand.
@@ -70,7 +71,7 @@ func setup(cover_: GroundCover, field_: PlotField, gcfg: Dictionary) -> void:
 	for i in walls:
 		keys = {}
 		for w in Terraces.walls:
-			if w.isle == i:
+			if w.isle == i and not Terraces.under_way(w):
 				walls[i].own_lay(w, keys)
 		if not keys.is_empty():
 			walls[i].own_show(keys)
@@ -90,6 +91,8 @@ func busy() -> bool:
 func _process(_dt: float) -> void:
 	if not _set_up:
 		return
+	if Terraces.at_work or not works.is_empty():
+		_works()
 	if not _lines_job.is_empty() or _lines_now != (1.0 if _lines_want else 0.0):
 		_lines_step()
 	if not _job.is_empty():
@@ -107,6 +110,30 @@ func _process(_dt: float) -> void:
 	if Terraces.turn != _seen:                              # (a number: quicker to ask in every picture than a list)
 		_seen = Terraces.turn
 		_begin()
+
+
+## N17: walls that are being built: their stones, and the ground behind them. A finished one is let go when the wall that takes its place is shown (_made).
+func _works() -> void:
+	if Terraces.at_work:
+		field.terraces().go_on(false, not busy())
+	for w in Terraces.walls:
+		if Terraces.under_way(w) and not works.has(w.id):
+			var t0 := Time.get_ticks_usec()
+			works[w.id] = TerraceLaying.new(field, w, walls[w.isle])
+			(walls[w.isle] as Node3D).get_parent().add_child(works[w.id])
+			last["works"] = (Time.get_ticks_usec() - t0) / 1000.0
+	for id in works:
+		if is_same(Terraces.wall(id), works[id].w):
+			works[id].look()
+
+
+## Those that are finished, or were given up.
+func _works_gone() -> void:
+	for id in works.keys():
+		var now := Terraces.wall(id)
+		if not is_same(now, works[id].w) or not Terraces.under_way(now):
+			works[id].queue_free()
+			works.erase(id)
 
 
 func _exit_tree() -> void:
@@ -154,6 +181,7 @@ func _one_step(until: int) -> void:
 func _begin() -> void:
 	var t0 := Time.get_ticks_usec()
 	var boxes := {}                                            # island -> [the pieces of its grid that changed]
+	var soft := Terraces.new_ground.all(func(c) -> bool: return c.size() > 2)      # N17: only the ground behind the masons rose: plants, far copies and icons wait until the wall is finished
 	for c in Terraces.new_ground:
 		if (c[1] as Rect2i).size != Vector2i.ZERO and grounds.has(c[0]) and not (boxes.get_or_add(c[0], []) as Array).has(c[1]):
 			boxes[c[0]].append(c[1])
@@ -192,7 +220,7 @@ func _begin() -> void:
 	var work := func(k: int) -> void:
 		var j: Array = jobs[k]
 		made[k] = maker.island_tile_parts(j[2], j[3], j[4], j[5], j[6], j[7], j[8], j[9], j[10], j[11], j[12], j[13], j[14])
-	_job = {"ids": range(jobs.size()).map(func(k: int) -> int: return WorkerThreadPool.add_task(work.bind(k), false, "terraces")), "jobs": jobs, "made": made, "boxes": boxes, "since": Time.get_ticks_usec(), "turn": Terraces.turn}
+	_job = {"ids": range(jobs.size()).map(func(k: int) -> int: return WorkerThreadPool.add_task(work.bind(k), false, "terraces")), "jobs": jobs, "made": made, "boxes": boxes, "since": Time.get_ticks_usec(), "turn": Terraces.turn, "soft": soft}
 	last["begin"] = (Time.get_ticks_usec() - t0) / 1000.0
 	last["tiles"] = jobs.size()
 
@@ -208,7 +236,7 @@ func _made() -> void:
 		_steps.append(["meshes", func(): ready_.append([grounds[J.jobs[k][0]].tiles[J.jobs[k][1]][0], main.island_tile_mesh(J.made[k], mats[0], mats[1])])])
 	var F: Dictionary = Island.cfg.ground
 	var cc := int(F.coarse_cell)
-	for i in J.boxes:
+	for i in (J.boxes if not J.soft else {}):
 		var G: Dictionary = grounds[i]
 		if G.has("far"):                                       # another island: from far off it is one piece
 			var S: Dictionary = Island.sea.far
@@ -223,11 +251,11 @@ func _made() -> void:
 		var W: TerraceWalls = walls[i]
 		keys[i] = {}
 		for id in W.own.keys():
-			if Terraces.wall(id).is_empty():
+			if Terraces.wall(id).is_empty() or Terraces.under_way(Terraces.wall(id)):
 				W.own_drop(id, keys[i])
 		for w in Terraces.walls:
 			# (one beside or above it too: the ground at its foot is another)
-			if w.isle == i and (not W.own.has(w.id) or W.own[w.id].mark != TerraceWalls.own_mark(w) or J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects((w.box as Rect2i).grow(1)))):
+			if w.isle == i and not J.soft and not Terraces.under_way(w) and (not W.own.has(w.id) or W.own[w.id].mark != TerraceWalls.own_mark(w) or J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects((w.box as Rect2i).grow(1)))):
 				_steps.append(["stones", func(): if not Terraces.wall(w.id).is_empty(): W.own_lay(w, keys[i])])
 	_steps.append(["shown", func():
 		for e in ready_:
@@ -235,6 +263,7 @@ func _made() -> void:
 		for i in J.boxes:
 			DrawnGround.raised(i, grounds[i].now)
 			walls[i].own_show(keys[i])
+		_works_gone()
 		if Terraces.turn == J.turn:                            # (else another wall was built meanwhile: it is next)
 			field.terraces().stands()])
 	# ---- 3. what stands on it
@@ -242,6 +271,10 @@ func _made() -> void:
 		var G: Dictionary = grounds[i]
 		for b: Rect2i in J.boxes[i]:
 			var r := Rect2(Vector2(b.position) + (G.at as Vector2) - Vector2(G.half, G.half), Vector2(b.size)).grow(1.5)
+			if J.soft:
+				if main.hill_grass != null:
+					_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])
+				continue
 			if main.hill_grass != null:
 				_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])
 			_steps.append(["plants", func():
@@ -253,7 +286,8 @@ func _made() -> void:
 					field.trees.on_new_ground(r)
 					field.trees.planted()])
 			_steps.append(["the town", func(): field.on_new_ground(r)])
-	_steps.append(["map icons", main.terrace_icons])            # K7, step 4
+	if not J.soft:
+		_steps.append(["map icons", main.terrace_icons])            # K7, step 4
 
 
 # ---------------------------------------------------------------- the height lines while the tool is in hand
