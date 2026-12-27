@@ -160,6 +160,11 @@ static func make(clothes: Vector3, high: float, down := 0.0) -> AnglerMan:
 	var bk := PropKit.add(s, "fish_crate", Vector3(B[0], 0.0, B[1]), 20.0)
 	if bk != null:
 		bk.scale *= 0.8
+	for small: GeometryInstance3D in s.find_children("*", "GeometryInstance3D", true, false):   # his small things: no shadow, and not drawn from where they cannot be seen
+		if small != s.body and small != s.rod:
+			small.visibility_range_end = float(RodPose.cfg.seen.line)
+			if small == s.cork or small == s.fish or small.get_parent() == s.fork:
+				small.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return s
 
 
