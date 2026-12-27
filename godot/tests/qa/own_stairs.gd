@@ -1,16 +1,15 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
+
 ## N5: stairs the player places himself, clicked as Adam does (Logistics, Stairs, the edge): at a piazza, a quay, a road and a terrace of a saved town. Lines begin with "Stairs".
 ##   --play --plotdraw --askplots --qa=res://tests/qa/own_stairs.gd --qasave=late        (without a window; about two minutes)
 ## For each: green under the pointer with its price; a click builds it and takes the stone; one can walk from its head to its foot over it, a cart cannot;
 ## beside it no second one; Ctrl+Z gives all the stone back; built again and taken away with the Delete tool: half; the walking map is as it was.
 ## Then: saved and loaded it is the same list; a road or a terrace that goes takes its stairs along. And what a move of the mouse and a click cost.
-## --shots=<dir>: pictures of the ghost and of what is built.
 var m
 var f
 var P
 var bad := 0
-var shots := ""
 
 
 func say(ok: bool, words: String) -> void:
@@ -24,7 +23,7 @@ func frames(n: int) -> void:
 
 
 ## Spots of one kind of edge where a flight fits, each [the head, the way down, the look].
-func places(kind: String, most := 6) -> Array:
+func places(kind: String, most := 6, apart := 12.0) -> Array:
 	var out := []
 	var tries := []
 	match kind:
@@ -58,7 +57,7 @@ func places(kind: String, most := 6) -> Array:
 		why[word] = int(why.get(word, 0)) + 1
 		if L.has("why") and L.on == kind:
 			reds.append(L)
-		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < 12.0) and out.size() < most:
+		if word == "ok" and not out.any(func(o): return (o[0] as Vector2).distance_to(L.top) < apart) and out.size() < most:
 			out.append([L.top, L.way, L])
 	print("Stairs at a %s: %d spots looked at: %s" % [kind, tries.size(), str(why)])
 	told("at a " + kind)
@@ -139,7 +138,6 @@ func run(m_) -> void:
 	m = m_
 	f = m.field
 	P = m.play("play_test")
-	shots = QA.arg("shots")
 	await frames(12)
 	m.get_viewport().disable_3d = true
 	f.finish_steps()
@@ -171,9 +169,14 @@ func run(m_) -> void:
 		if A[kind].is_empty():
 			say(false, "no place at any %s" % kind)
 			continue
-		if QA.has("speed") or QA.has("carry"):
+		if QA.has("speed") or QA.has("carry") or QA.has("ramps"):
 			continue
 		await one(kind, A[kind][0])
+	if QA.has("ramps"):
+		await ramped(A)
+		print("Stairs: %d wrong" % bad)
+		m.get_tree().quit(0 if bad == 0 else 1)
+		return
 	if QA.has("carry"):
 		await carry(A)
 		print("Stairs: %d wrong" % bad)
@@ -449,3 +452,99 @@ func over(p: PackedVector2Array, F: Dictionary) -> bool:
 			if inside(p[i].lerp(p[i + 1], u / 4.0), F):
 				return true
 	return false
+
+
+## --ramps: Steps into a ramp, clicked on his own at each kind of edge: what it says at each place; where there is room the ramp is walked on, saved and loaded, made into steps again and deleted.
+func ramped(A: Dictionary) -> void:
+	for kind in ["quay", "lane", "terrace"]:                    # every place where a flight fits, asked without building it
+		var all := {}
+		var first := []
+		for e in places(kind, 60, 2.0):
+			var L: Dictionary = e[2]
+			var like := {"on": kind, "at": L.land.at if L.has("land") else L.top, "in": L.way}
+			if L.has("land"):
+				like["out"] = L.land.out
+			var o: Dictionary = f.stairs()._ramp_of(like, {}, [])
+			var word := "a ramp" if o.has("o") else str(o.why).trim_prefix("No room for a ramp here: ")
+			all[word] = int(all.get(word, 0)) + 1
+			if o.has("o"):
+				first.append(e)
+		print("Stairs: into a ramp, all places at a %s: %s" % [kind, str(all)])
+		if not first.is_empty() and A.has(kind):
+			A[kind] = first.slice(0, 3)
+	for kind in A:
+		var said := {}
+		var done := false
+		for e in A[kind]:
+			f.ramps().on = false
+			f.stairs().on = true
+			var F := look_at_spot(e[0] + (e[1] as Vector2) * 0.1 if not e[2].has("land") else e[2].land.at)
+			if F.is_empty() or F.has("why") or F.has("own"):
+				continue
+			f.stairs().build(F)
+			f.finish_steps()
+			await frames(2)
+			var mark: Dictionary = f.stairs().Own.made[-1]
+			f.stairs().on = false
+			f.ramps().on = true
+			point_at(f.stairs().standing()[0])
+			var R: Dictionary = f.ramps().under()
+			var t0 := Time.get_ticks_usec()
+			var o: Dictionary = f.ramps().offer(R) if not R.is_empty() else {"why": "NOT FOUND"}
+			var ms := (Time.get_ticks_usec() - t0) / 1000.0
+			var word := "a ramp" if o.has("o") else str(o.why)
+			said[word] = int(said.get(word, 0)) + 1
+			if o.has("o") and not done:
+				done = true
+				t0 = Time.get_ticks_usec()
+				f.ramps().click()
+				var click_ms := (Time.get_ticks_usec() - t0) / 1000.0
+				f.finish_steps()
+				await frames(3)
+				var list: Array = f.ramps().on_ground()
+				say(list.size() == 1, "%s: a ramp now (%s), 1 in %.1f, %.1f m; looked for in %.0f ms, the click %.0f ms" % [kind, str(f.note), 1.0 / maxf(0.01, float(o.grade)), float(o.long), ms, click_ms])
+				if list.size() == 1:
+					var q: Dictionary = list[0]
+					var head: Vector2 = (q.was.head as Vector2) - (q.was["in"] as Vector2) * 1.2
+					var p: PackedVector2Array = f.track_way(head, q.tip)
+					var over_ := 0
+					for i in p.size() - 1:
+						for u in 5:
+							over_ += int(Geometry2D.is_point_in_polygon(p[i].lerp(p[i + 1], u / 5.0), Ramps.shape(q)))
+					say(over_ > 0, "%s: the way from its head to its foot goes over it" % kind)
+					say(f.stairs().standing().is_empty(), "%s: no steps under it" % kind)
+					var was := [snappedf(q.long, 0.01), (q.o as Vector2).snapped(Vector2(0.01, 0.01))]
+					var kept = str_to_var(var_to_str([f.stairs().Own.to_save(), Ramps.to_save()]))
+					f.stairs().Own.from_save(kept[0])
+					Ramps.from_save(kept[1])
+					Ramps.version += 1
+					f.refresh(false)
+					f.finish_steps()
+					list = f.ramps().on_ground()
+					say(list.size() == 1 and [snappedf(list[0].long, 0.01), (list[0].o as Vector2).snapped(Vector2(0.01, 0.01))] == was, "%s: saved and loaded the same ramp" % kind)
+					point_at({"top": list[0].o, "way": list[0].e, "long": list[0].s2, "y": list[0].y, "low": list[0].low, "in": -(list[0].f as Vector2) * float(list[0].wide) * 0.5} if not list.is_empty() else F)
+					f.ramps().click()
+					f.finish_steps()
+					say(f.ramps().on_ground().is_empty() and f.stairs().standing().size() == 1, "%s: a click gives the steps back" % kind)
+					point_at(f.stairs().standing()[0] if not f.stairs().standing().is_empty() else F)
+					f.ramps().click()
+					f.finish_steps()
+					list = f.ramps().on_ground()
+					if not list.is_empty():
+						point_at({"top": list[0].o, "way": list[0].e, "long": list[0].s2, "y": list[0].y, "low": list[0].low, "in": -(list[0].f as Vector2) * float(list[0].wide) * 0.5})
+						f.stairs().delete_click()
+						f.finish_steps()
+						say(f.stairs().Own.made.is_empty() and f.ramps().on_ground().is_empty(), "%s: Delete takes ramp and stairs away" % kind)
+			for x in f.stairs().Own.made.duplicate():
+				f.stairs().remove(x, true)
+			f.finish_steps()
+		print("Stairs: into a ramp at a %s: %s" % [kind, str(said)])
+
+
+## The pointer on the middle of a flight or a ramp, straight from above.
+func point_at(F: Dictionary) -> void:
+	var q: Vector2 = (F.top as Vector2) + (F.way as Vector2) * float(F.long) * 0.5 + (F.get("in", Vector2.ZERO) as Vector2)
+	f._hover = q
+	f._click_pos = q
+	f._hover_ok = true
+	f._ray = [Vector3(q.x, 90.0, q.y), Vector3.DOWN]

@@ -11,6 +11,8 @@ extends RefCounted
 
 const Own := preload("res://scripts/own_stairs.gd")
 const WORLD := 19.0                         # how far round a spot what stands there is gathered: the longest flight and half a square (metres)
+const RampGround := preload("res://scripts/ramp_ground.gd")
+const RampStone := preload("res://scripts/ramp_stone.gd")
 const FlightStone := preload("res://scripts/flight_stone.gd")
 
 var f: PlotField
@@ -65,7 +67,7 @@ func without(list: Array, his: Array) -> Array:
 func of_quay(s: Dictionary) -> Array:
 	var out := []
 	for m in Own.made:
-		if m.on != "quay" or Quay.away(s.poly, m.at) > float(Own.cfg.moved):
+		if m.on != "quay" or m.has("ramp") or Quay.away(s.poly, m.at) > float(Own.cfg.moved):
 			continue
 		var e := Own.on_edge(QuayStone.outward(PackedVector2Array(s.poly)), true, m.at, float(Own.cfg.smooth), -1.0)
 		if e.is_empty():
@@ -81,6 +83,9 @@ func of_quay(s: Dictionary) -> Array:
 ## The quay's ways without those steps the game made where his stand.
 func quay_ways(s: Dictionary, ways: Array) -> Array:
 	var his := of_quay(s)
+	var gone := _ramp_heads("quay")
+	if not gone.is_empty():                                         # (nor any beside the head of a ramp of his)
+		ways = ways.filter(func(w): return str(w.kind) != "steps" or not gone.any(func(q): return Own.meet(q, Own.strip(w.top, w["in"], w.long, w.half))))
 	if his.is_empty():
 		return ways
 	var shapes := his.map(func(w): return Own.strip(w.top, w.way, w.long, w.half, float(Own.cfg.apart)))
@@ -89,7 +94,7 @@ func quay_ways(s: Dictionary, ways: Array) -> Array:
 
 ## His flights from roads and terraces: [{"top", "way", "half", "long", "n", "y", "low", "pts", "ys", "own" (its mark)}, ...].
 func on_ground() -> Array:
-	if not Own.made.any(func(m): return m.on in ["lane", "terrace"]):
+	if not Own.made.any(func(m): return m.on in ["lane", "terrace"] and not m.has("ramp")):
 		return []
 	var key := hash([Ramps.version, f._lane_ys_key, Terraces.version, Levelling.pads, f.quays().standing().size()])
 	if key == _ground_for:
@@ -97,7 +102,7 @@ func on_ground() -> Array:
 	_ground_for = key
 	_ground = []
 	for m in Own.made:
-		if m.on in ["lane", "terrace"]:
+		if m.on in ["lane", "terrace"] and not m.has("ramp"):
 			var E := _resolve(m)
 			if not E.is_empty():
 				var F := _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y)
@@ -105,6 +110,154 @@ func on_ground() -> Array:
 					F["own"] = m
 					_ground.append(F)
 	return _ground
+
+
+# ------------------------------------------------------------------ made into a ramp
+# Steps into a ramp, clicked on one of his from a road, a terrace or a quay (on a piazza it is the piazza's own ramp: RampTool): the ramp of R2, for which the edge he
+# built at stands in for the piazza's. It is in the list RampTool.on_ground() gives, so everything that knows ramps knows it: who walks there, grass, plots, meetings.
+
+var _ramps := []
+var _ramps_for := 0
+var _making := false
+
+## His ramps from roads, terraces and quays, as RampTool.on_ground gives them ("mark" = his mark, "own").
+func ramps() -> Array:
+	if not Own.made.any(func(m): return m.has("ramp")):
+		return []
+	if _making or f.lanes_behind and not _ramps.is_empty():     # (a lane was drawn and the town's lanes are not laid anew yet: as they stood)
+		return _ramps
+	var key := hash([f.ramps()._ground_key(), Terraces.version])
+	if key == _ramps_for:
+		return _ramps
+	_making = true
+	var steps := f.walk_steps
+	var out := []
+	for m in Own.made:
+		if m.has("ramp"):
+			var r := _ramp_of(m, m.ramp, out)
+			if r.has("o"):
+				r["mark"] = m
+				out.append(r)
+	_ramps = out
+	_ramps_for = hash([f.ramps()._ground_key(), Terraces.version])
+	f.walk_steps = steps
+	_making = false
+	return _ramps
+
+
+## The ramp a flight of his becomes, or is (how = its numbers), or {"why"}: what the player is told.
+func _ramp_of(m: Dictionary, how: Dictionary, others: Array) -> Dictionary:
+	var E := _quay_edge(m) if m.on == "quay" else _resolve(m)
+	if E.is_empty():
+		return {"why": str(f.ramps().words().no)}
+	var top: Vector2 = E.top
+	var way: Vector2 = m.get("out", m["in"])
+	if m.has("ramp") and top.distance_to(m.ramp.at) < 0.1:
+		top = m.ramp.at
+	var host := _host(m, E, top, way)
+	var D := _down(top, way, float(E.y), f.quays().land_y)
+	var foot := top + way * (1.0 if D.has("why") else float(D.long))
+	var low := float(E.y) - 0.5 if D.has("why") else float(D.low)
+	var W: Dictionary = f.ramps().open_world({"at": top + Vector2(0.001, 0.0), "pad_y": float(E.y), "edge": host.edge}, [foot, low, top, way], f.ramps()._ground + others)
+	if E.on == "quay":
+		W.solid = W.solid.filter(func(q): return str(q[1]) != "paving" or not Geometry2D.is_point_in_polygon(top - way * 0.4, q[0]))
+	W.lanes = host.lanes.call(W.lanes)
+	var T := [top, way, float(E.y) + 0.05]
+	var r := {}
+	if how.has("long"):
+		r = RampGround.stand(T, W, how)
+	if not r.has("o"):
+		r = RampGround.find(T, W, how)
+	if not r.has("o"):
+		return r
+	if r.both:
+		Ramps.join(r, f.paved_y)
+	r["reach"] = float(Ramps.cfg.reach.pad)
+	r["own"] = m
+	r["both_ends"] = m.on == "terrace"
+	return f.ramps().as_way(r, {"kind": "stairs", "head": top, "top": foot, "in": way, "ys": [low], "head_y": float(E.y)}, [top - way * 1.2, float(E.y)])
+
+
+func _quay_edge(m: Dictionary) -> Dictionary:
+	for s in f.quays().standing():
+		if Quay.away(s.poly, m.at) <= float(Own.cfg.moved):
+			var e := Own.on_edge(QuayStone.outward(PackedVector2Array(s.poly)), true, m.at, float(Own.cfg.smooth), -1.0)
+			if not e.is_empty():
+				return {"on": "quay", "top": e[0], "way": e[1], "y": float(s.y_deck), "of": s}
+	return {}
+
+
+## What stands in for the piazza: "edge" = the raised ground the ramp leaves, as an outline; "lanes" = the lanes about, without the piece of road that is that ground.
+func _host(m: Dictionary, E: Dictionary, top: Vector2, way: Vector2) -> Dictionary:
+	var far := float(Ramps.cfg.open.most) + 4.0
+	if m.on == "quay":
+		return {"edge": PackedVector2Array(E.of.poly), "lanes": func(L): return L}
+	if m.on == "terrace":
+		var line := PackedVector2Array()
+		var back := PackedVector2Array()
+		var w: PackedVector2Array = E.of.line
+		var near := Own.on_edge(w, false, top, 0.5, 1.0)
+		var into := (top - (near[0] as Vector2)).length() if not near.is_empty() else 0.3
+		for i in w.size():
+			if w[i].distance_to(top) < far:
+				var t := (w[mini(i + 1, w.size() - 1)] - w[maxi(i - 1, 0)]).normalized().orthogonal()
+				t = t if t.dot(way) > 0.0 or line.is_empty() and t.dot(way) >= 0.0 else (t if not line.is_empty() and t.dot(way) == 0.0 else -t)
+				line.append(w[i] - t * into)
+				back.insert(0, w[i] - t * (into + 4.0))
+		return {"edge": line + back, "lanes": func(L): return L}
+	var pts: PackedVector2Array = f.plots.lines[E.of].pts
+	var a := int(E.k)
+	var b := a
+	while a > 0 and pts[a - 1].distance_to(top) < far and pts[a - 1].distance_to(pts[a]) < 5.0:
+		a -= 1
+	while b < pts.size() - 1 and pts[b + 1].distance_to(top) < far:
+		b += 1
+	var strip := Geometry2D.offset_polyline(pts.slice(a, b + 1), f.plots.half_w, Geometry2D.JOIN_ROUND, Geometry2D.END_BUTT)
+	strip.sort_custom(func(x, y): return x.size() > y.size())
+	var first := pts[a]
+	var last := pts[b]
+	return {"edge": strip[0] if not strip.is_empty() else PackedVector2Array(), "lanes": func(all: Array):
+		var out := []
+		for L in all:
+			if int(L.li) != int(E.of):
+				out.append(L)
+				continue
+			var i := (L.pts as PackedVector2Array).find(first)
+			var j := (L.pts as PackedVector2Array).find(last)
+			for q: Array in [[0, i], [j + 1, L.pts.size()]]:
+				if q[0] >= 0 and q[1] - q[0] > 1:
+					out.append({"li": L.li, "pts": L.pts.slice(q[0], q[1]), "half": L.half, "busy": L.busy.slice(q[0], q[1])})
+		return out}
+
+
+## His flights that Steps into a ramp can take, as RampTool.flights lists them.
+func for_ramps() -> Array:
+	var out := []
+	for F in standing():
+		if F.own.on != "pad":
+			out.append({"of": "own", "at": F.top, "m": F.own, "w": {"kind": "steps", "top": F.top, "in": F.way, "half": F.half, "long": F.long, "low": F.low, "y": F.y},
+				"shapes": [[Own.strip(F.top, F.way, F.long, F.half), float(F.low), float(F.y)]]})
+	for r in ramps():
+		out.append({"of": "own", "at": r.was.head, "m": r.own, "w": r.was, "ramp": r, "shapes": [[Ramps.shape(r), float(r.low), float(r.y)]]})
+	return out
+
+
+func ramp_offer(m: Dictionary) -> Dictionary:
+	return _ramp_of(m, {}, ramps())
+
+
+## Steps -> ramp -> steps.
+func turn(m: Dictionary, r: Dictionary) -> void:
+	if m.has("ramp"):
+		m.erase("ramp")
+	else:
+		m["ramp"] = {"at": r.was.head}
+		RampGround.keep(m.ramp, r)
+	Ramps.version += 1
+
+
+func _ramp_heads(kind: String) -> Array:
+	return ramps().filter(func(r): return r.own.on == kind).map(func(r): return PackedVector2Array(Ramps.shape(r, 0.0, 0.3)))
 
 
 ## The edge under a flight from a road or a terrace as it is now: {"top", "y"}, or {} where it has gone.
@@ -192,6 +345,9 @@ func gaps() -> Array:
 		out.append(Own.strip(a - d * 0.5, d, 0.5 + (float(F.half) * 2.0 if F.has("land") else float(F.long)), float(F.half)))
 		if F.has("land"):
 			out.append(Own.strip(F.top, F.way, F.long, F.half))
+	for r in ramps():
+		if r.own.on == "lane":
+			out.append(Own.strip((r.was.head as Vector2) - (r.was["in"] as Vector2) * 0.6, r.was["in"], 1.4, float(r.wide) * 0.5))
 	return out
 
 
@@ -214,6 +370,11 @@ func walked() -> Array:
 
 ## Does the way from a to b go over one of his flights? (FootWays.climbs: a terrace's wall is no hindrance there.)
 func over(a: Vector2, b: Vector2) -> bool:
+	for r in ramps():
+		var way: Vector2 = r.was["in"]
+		var q := Own.strip((r.was.head as Vector2) - way * 1.4, way, 1.4 + float(r.wide), float(r.wide) * 0.5)
+		if [a, b].all(func(p): return Geometry2D.is_point_in_polygon(p, q) or Geometry2D.is_point_in_polygon(p, Ramps.shape(r, 0.0, 0.3))):
+			return true
 	for F in on_ground():
 		var qs := [Own.strip((F.top as Vector2) - (F.way as Vector2) * 1.0, F.way, float(F.long) + 1.6, float(F.half))]
 		if F.has("land"):
@@ -239,6 +400,11 @@ func tidy() -> void:
 
 
 func _stands(m: Dictionary) -> bool:
+	if m.has("ramp"):                                              # (a ramp for which there is no room any more: the steps again)
+		if ramps().any(func(r): return is_same(r.own, m)):
+			return true
+		m.erase("ramp")
+		Ramps.version += 1
 	match str(m.on):
 		"pad":
 			var s := _pad_near(m)
@@ -310,7 +476,7 @@ func _lane_side(li: int, k: int, p: Vector2, near: float) -> Array:
 		return []
 	var i := maxi(0, k - 1)
 	var j := mini((L.pts as PackedVector2Array).size() - 1, k + 1)
-	if i == j or not _rec().paving_at(p) < 0:
+	if i == j or _rec_kept != null and not _rec_kept.paving_at(p) < 0:   # (asked only under the pointer: the record of meetings itself asks where his flights are)
 		return []
 	var t := (L.pts[j] - L.pts[i] as Vector2).normalized()
 	var on_ := Geometry2D.get_closest_point_to_segment(p, L.pts[i], L.pts[k])
@@ -595,7 +761,13 @@ func hint() -> String:
 func delete_click() -> bool:
 	var F := under()
 	if F.is_empty():
-		return false
+		var R: Dictionary = f.ramps().under() if not Own.made.is_empty() else {}   # (one he made a ramp of)
+		if not R.has("ramp") or R.of == "lane":
+			return false
+		var mine := Own.made.filter(func(m): return is_same(m, R.get("m")) or R.of == "pad" and m.on == "pad" and (m.at as Vector2).distance_to(R.at) < float(Own.cfg.moved))
+		if mine.is_empty():
+			return false
+		F = {"own": mine[0]}
 	remove(F.own)
 	return true
 
@@ -740,25 +912,24 @@ func ghost(mb: MeshBuilder, F: Dictionary, k: String) -> void:
 
 ## The stones of the flights that belong to neither a piazza nor a quay. Laid again only when one of them changed.
 func draw() -> void:
-	var list := on_ground().filter(func(F): return _is_steps(F))
+	var list := on_ground()
 	var key := hash([list.map(func(F): return [F.top, F.way, F.y, F.low, F.n, F.get("land")]), StoneWall.style])
+	key = hash([key, ramps().map(func(r): return [r.top, r.e, r.long, r.y, r.low, r.wide])])
 	if key == _drawn and (_root == null or is_instance_valid(_root)):
 		return
 	_drawn = key
 	if _root != null and is_instance_valid(_root):
 		_root.queue_free()
 	_root = null
-	if list.is_empty():
+	if list.is_empty() and ramps().is_empty():
 		return
 	_root = Node3D.new()
 	_root.name = "OwnStairs"
 	f.add_child(_root)
+	for r in ramps():
+		RampStone.draw(_root, r, f.ramps().land_at, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(r.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": r.top}))
 	for F in list:
 		FlightStone.draw(_root, F, f.quays().land_y, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(F.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), true, {"at": F.top}))
-
-
-func _is_steps(_F: Dictionary) -> bool:
-	return true
 
 
 ## A new game: nothing of the old one stays.

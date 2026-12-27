@@ -1,12 +1,15 @@
 extends "res://tests/qa/own_stairs.gd"
 ## N5: pictures of the stairs the player places himself: at each kind of edge green under the pointer, red (something in the way) and built, from two sides.
-##   --play --plotdraw --askplots --qa=res://tests/qa/own_stairs_shots.gd --qasave=late --shots=<dir> [--kinds=pad,quay,lane,terrace] [--ramps]        (PC renderer)
+##   --play --plotdraw --askplots --qa=res://tests/qa/own_stairs_shots.gd --qasave=late --stairshots=<dir> [--kinds=pad,quay,lane,terrace] [--ramps]        (PC renderer)
+
+
+var shots := ""
 
 
 func run(m_) -> void:
 	m = m_
 	f = m.field
-	shots = QA.arg("shots")
+	shots = QA.arg("stairshots")
 	await frames(12)
 	f.finish_steps()
 	for t in Towns.books:

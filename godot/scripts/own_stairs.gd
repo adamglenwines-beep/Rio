@@ -3,7 +3,7 @@ extends RefCounted
 ## Numbers and words: data/stairs.json. What they are in the town, and the tool: scripts/stairs_tool.gd. Used by preload, without a class_name.
 ##
 ## One: {"on": what its edge belongs to ("pad" = a piazza, "quay", "lane", "terrace"), "at": the head of the steps, "in": the way down, "out" (only where they go down along
-## the wall from a landing: the way out from the edge), "stone": what was
+## the wall from a landing: the way out from the edge), "ramp" (made into a ramp: its numbers, as RampGround.keep gives them; not on a piazza, whose ramps are in Ramps.made), "stone": what was
 ## paid, "parts": from which island that came, "town"}. Everything that hangs on steps and ramps already asks for Ramps.version, so a change goes up there.
 
 static var cfg := {}
@@ -44,6 +44,8 @@ static func to_save() -> Array:
 		var o := {"on": m.on, "at": [m.at.x, m.at.y], "in": [m["in"].x, m["in"].y], "stone": m.stone, "parts": m.parts, "town": m.town}
 		if m.has("out"):
 			o["out"] = [m.out.x, m.out.y]
+		if m.has("ramp"):
+			o["ramp"] = m.ramp.merged({"at": [m.ramp.at.x, m.ramp.at.y]}, true)
 		return o)
 
 
@@ -54,6 +56,8 @@ static func from_save(list) -> void:
 		for k in ["at", "in", "out"]:
 			if e.has(k):
 				m[k] = Vector2(float(e[k][0]), float(e[k][1]))
+		if e.has("ramp"):
+			m["ramp"] = (e.ramp as Dictionary).merged({"at": Vector2(float(e.ramp.at[0]), float(e.ramp.at[1]))}, true)
 		add(m)
 
 
