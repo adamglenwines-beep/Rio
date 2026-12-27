@@ -83,7 +83,7 @@ static func order(book: Dictionary, kind: String, yards: int) -> String:
 	if why != "":
 		return why
 	var B: Dictionary = cfg.build[kind]
-	Stock.take(book, "wood", int(B.wood), "new_boat")
+	book.stock["wood"] = int(book.stock.get("wood", 0)) - int(B.wood)
 	book["purse"] = int(book.get("purse", 0)) - int(B.coin)
 	orders(book).append({"kind": kind, "left": int(B.days)})
 	return ""

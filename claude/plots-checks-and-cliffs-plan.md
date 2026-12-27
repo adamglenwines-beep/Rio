@@ -335,7 +335,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
 
 **Answered, nothing to build:** boats at a real speed (N34) "Right as it is". Bare hills and the slower start: good. Terrace walls, 2.4 m and their speed: fine for now. The 12 trade houses without a big door: fine for now. Gorgona's stone, the winch, the upgrade marks, faster growth, rooms behind windows, moving sunlight: good. Terrace stone beside lanes: "adequate for now". The rest of v1.456 to v1.463: "all look good".
 
-- [ ] **O1 · go · KA3, try 2** ("Mend the faults listed above and do a second try"; "Better, but some issues still found"). Before N5 and N26, which build on it. In pieces, a fresh helper for each (KA3's helpers grew too big).
+- [ ] v1.479 so far **O1 · go · KA3, try 2** ("Mend the faults listed above and do a second try"; "Better, but some issues still found"). Before N5 and N26, which build on it. In pieces, a fresh helper for each (KA3's helpers grew too big).
   - **His new picture** (`ka3-road-over-the-steps-boxes-view.png`, `slot-9-day-75.save`): a lane ends as a thin sheet over the top of a flight of steps, with a dark gap under its edge; small dark slits at the side of the flight and in the cobbles where two pavings meet. Find that spot in the save first.
   - **The four known faults:** a slanting road at a quay ends in two flights turned against each other; the hole of 1 to 2 m in the outer wall round the piazza at Cala dello Spalmatoio; more tufts and flat stones in the earth beside steps, as in his target picture; the slits in the cut hill beside a house (`cut-face-slits-half-done.patch`).
   - Show him try 1 beside try 2, the same views, his new spot among them. Then his feedback: no try 3 without it.

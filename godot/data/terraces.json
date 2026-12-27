@@ -47,7 +47,7 @@
     "about": "What the tool and the card of a wall say. In `plan`: metres of wall, depth of the flat, stone, what it is deep enough for.",
     "first": "Click where the wall begins. It runs along the height lines; every wall is %s m high, and the ground above it becomes flat.",
     "off": "Terraces can be built on the island only.",
-    "next_wall": "Next, the hill: vines, lemon and olive trees grow only on terraces you build. Choose Terraces (key I), then Lemons, Vines or Olives; click on the hill where a wall begins, and again where it ends. A wall takes 1 stone for each 4 m. No stone? Choose Functions and make a house near the quarry rock a quarry family.",
+    "next_wall": "Next, the hill: vines and lemon trees grow only on terraces you build, and not everywhere. Choose Terraces (key I), then Lemons or Vines: green ground gives a full harvest, yellow half, red none. Click on the green where a wall begins, and again where it ends. A wall takes 1 stone for each 4 m. No stone? Choose Functions and make a house near the quarry rock a quarry family.",
     "next_lack": {
       "small": "Next: your terrace with {what} is too small for a {who}: {area} m² of flat ground, it needs {least} m². Choose Terraces (key I) and make the wall longer: click where it ends, then further along the hill.",
       "built": "Next: the town stands on your terrace with {what}: {area} m² are still free, a {who} needs {least} m². Choose Terraces (key I) and make the wall longer from its end, or build another on open ground.",

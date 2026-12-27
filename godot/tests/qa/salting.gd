@@ -76,12 +76,11 @@ func _hours(tid: int, seen: Dictionary) -> void:
 	seen[h] = true
 	var free := []
 	var busy := {}
-	for g in WhoCarries.of_leftovers(T, ""):
-		for id in g.ids:
-			if WhoCarries.is_free(T, id, float(T.hour)):
-				free.append(id)
-			else:
-				busy[id] = snappedf(float(T.busy[id]), 0.1)
+	for c in Salting._carriers(T, ""):
+		if float(T.busy.get(c.id, 0.0)) <= float(T.hour):
+			free.append(c.id)
+		else:
+			busy[c.id] = snappedf(float(T.busy[c.id]), 0.1)
 	var legs := {}
 	for ld in T.loads:
 		if str(ld.who) != "shopper":

@@ -194,7 +194,8 @@
   "clay_digger",
   "potter",
   "baker",
-  "olive_grower"
+  "olive_grower",
+  "salt_worker"
  ],
  "functions_about": "What the function picker offers (uses.json has their words and colours).",
  "services": [
