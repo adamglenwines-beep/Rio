@@ -50,7 +50,7 @@ func run(m) -> void:
 	var quick := []
 	FreezeLog.last_line = ""
 	var cms := 0.0
-	var fine := {}
+	var fine: Dictionary = FreezeLog.fine_parts
 	while int(Records.today) < last and Time.get_ticks_usec() - t0 < 1500000000:
 		var cms_was := cms                                     # (the log's line for a frame comes at the top of the next one: seen here another frame later)
 		var fine_was := fine
