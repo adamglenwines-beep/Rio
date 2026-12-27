@@ -9,9 +9,8 @@ extends "res://tests/qa/stories.gd"
 const KEPT := {
 	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
-		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
-		"house_floor _cfg", "site_ground _mat",
+		"stands cfg", "house_floor _cfg", "site_ground _mat",
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
@@ -22,7 +21,7 @@ const KEPT := {
 		"angler_man _cork", "angler_man _fishy", "angler_man _stick",    # (N1: the numbers, his movements, his meshes and clothes, the rod, the line, the cork, the fish and the forked stick)
 		"terrace_laying _meshes", "terrace_laying _shader_",    # (N17: the walls' stones with their middles, and the shader that leaves out what is not laid)
 		"sea_speed cfg",
-		"meets cfg", "steps_bank cfg", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _slabs",
+		"meets cfg", "steps_bank cfg", "steps_bank grass_mat", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _tufts",
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)

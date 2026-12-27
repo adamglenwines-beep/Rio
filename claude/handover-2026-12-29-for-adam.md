@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.480).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.479).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -19,7 +19,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.477, what keeps and what spoils (O8, O9):** click a lemon grower when the town has plenty: the card says "enough" and the family rests.
 - **v1.478, the salting house saves leftovers (O7):** click a salting house: it says how many fish it saved last night, how many spoiled and why, and how much salt is left.
 - **v1.479, lanes and steps, piece A (O1, second try):** look at the place where a lane lay over your steps, and at the dark slits in the hill between houses.
-- **v1.480, fertility by island (O13):** open the terrace tool and choose vines, or press Fertility there and look at all four islands.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -66,10 +65,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O7, the test game's player now buys 15 salt from each ship** (was 5) and adds a fishing family sooner. Without that it no longer passed.
 - **O1 (A), the steps win:** where a lane's end lay over a flight, the flight shows from its top step and the lane gives way. A low wall stands where one would step off.
 - **O1 (A), gaps up to 1.3 m between the paving of neighbouring houses are paved.** Numbers: `godot/data/meets.json`.
-- **O13, a wall gives one answer:** full harvest if at least half of what is planted stands on green. Red ground behind a wall stays bare. Where the green patches lie is my pick: `fertile` in `godot/data/islands/*.json`.
-- **O13, growers take a green terrace in reach before a yellow one.**
-- **O13, an island you have not charted yet shows only icons,** no colours.
-- **O13, the test game** now makes its oil on Giannutri and ships it home. Days 1 to 71 of it are the same as before.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** two helpers' test scripts went to GitHub with picture runs. They hold some map points and lane numbers from your town: no save, no picture, no name. They are in the history of the branch `pictures/run2`, which only our picture runs use. The scripts are stopped now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -89,7 +84,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O8/O9, what falls short:** wood still piles up without end, as before.
 - **O7, what falls short:** salt runs out quickly when there is much to save, so buy more of it. Of several salting houses close together, the nearest gets most of the fish.
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
-- **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
