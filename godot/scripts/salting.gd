@@ -370,10 +370,10 @@ static func take(T: Dictionary, tid: int, book: Dictionary) -> void:
 		var d: Dictionary = T.salt_done
 		T.erase("salt_done")
 		if int(d.salt) > 0:
-			book.stock["salt"] = maxi(0, int(book.stock.get("salt", 0)) - int(d.salt))
+			Stock.take(book, "salt", mini(int(d.salt), Stock.lying(book, "salt")), "works_in")
 			Records.note(tid, "salt", str(W.used_reason), int(d.salt))
 		if int(d.fish) > 0:
-			book.stock[_good()] = int(book.stock.get(_good(), 0)) + int(d.fish)
+			Stock.put(book, _good(), int(d.fish), "works_out")
 			Records.note(tid, _good(), str(W.made_reason), int(d.fish))
 	var note: Dictionary = T.get("salt_note", {})
 	if not note.is_empty() and not bool(note.get("told", false)):
