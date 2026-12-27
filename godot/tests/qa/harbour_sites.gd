@@ -413,10 +413,13 @@ func _one_more() -> void:
 	await _click((c / float((s.poly as Array).size())).lerp(s.at, 0.2))
 	await _frames(4)
 	check(_card().contains("is being built") and _card().contains("Stone: 5 of %d brought" % int(s.site.price.stone)), "its card: " + _card())
-	var B: Array = _buttons("Take it away")
+	var B: Array = _buttons("Delete (")
 	check(B.size() == 1 and str(B[0].text).contains("2 stone"), "the button says what comes back: %s" % str(B.map(func(x): return x.text)))
 	for one in B:
 		await m.play("play_test")._in_click(one.get_global_rect().get_center())
+		await _frames(4)
+		if f.game_ui.get_node_or_null("AskBox") != null:           # N32: the question before it goes
+			await m.play("play_test")._in_press("Answer0", f.game_ui.get_node("AskBox"))
 	await _frames(6)
 	check(f.services.size() == n - 1 and int(b.stock.stone) == 2 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
 	if say:
