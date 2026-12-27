@@ -11,14 +11,31 @@ go on with something else. He still wants as much of this done as possible.
 **UNATTENDED RUN, from 28 Dec 2:09 am (Sydney) UNTIL ADAM SAYS STOP ("keep working until I tell it to stop. That time might be 6 hours, it might be 6 days", 2:16 am). THIS GOES ABOVE EVERY LINE IN THIS FILE THAT SAYS TO WAIT FOR ADAM, ASK HIM, OR SHOW HIM FIRST.**
 His words: "this is an unattended run. I won't be looking at the computer for 24 hours, and at the end of 24 hours, I'd like a completed job, or as best completed as possible on all the jobs. Where code needs to make decisions for me, I give it authority to, informing itself from the repo run and previous discussions or game files if needed, but then flagging for me in the handover notes where it's made assumptions on my behalf."
 - **Ask nothing and wait for nothing.** Where a job says "ask him", "his feedback" or "wait for his answer": decide it yourself from this file, `claude/`, `docs/`, the game and his earlier words; take the choice nearest to what he has said, and the one easiest to change later; write it down; go on.
-- **Pictures of a first try** still go in the chat, for him to see later. They hold nothing up. Judge the work yourself, up to three tries (O4: five), publish the best one, and go to the next job. Do not go on polishing past what the job asks.
+- **Pictures of a first try** still go in the chat, for him to see later. They hold nothing up. Judge the work yourself; for looks publish the first version that works (28 Dec, 9:08 am, below), and go to the next job. Do not go on polishing past what the job asks.
 - **O12 is built, not only drawn:** make its mock-up, judge it against his words there, then build it with O6 after O11. Keep the mock-up pictures for him.
 - **What his authority does not cover:** the lists "Not yet, build nothing", "To talk over with Adam later" and "Flagged by Adam for later" stay unbuilt. His saves and private pictures stay private. Nothing is bought, no extra usage switched on, no force-push, no branch of his deleted.
 - **K6 (Godot 4.8) may be published while he is away: he has installed 4.8** (2:16 am). Still last, in a version of its own, when nothing is half done and everything passes on it. Keep the last version for 4.7.2 easy to find (its commit in the handover), and make the first line of the handover say from which version on he must open the game with 4.8.
 - **The game must open and play at every published version** (in 4.7.2 until K6 is out, then in 4.8). A job that is not good enough yet stays on its side branch **and is worked on until it is**: there is no hour at which it is dropped. The limit of tries is for polishing looks, not a reason to leave O11, O12 or O6 unfinished: when a way does not work after three tries, take another way.
 - **O4 cannot be proved without his PC:** go by the cloud's comparison, park it at 75%, and ask in the handover for 20 minutes of play at 10x.
 - **When a usage limit stops you,** go on by yourself after the reset, as the rule "Carry on by yourself" says. Set that up now if it is not.
-- **The handover: `claude/handover-2026-12-29-for-adam.md`.** Begin it now and add to it after every job, so that it is right **at any moment**: he may come back after 6 hours or after 6 days. Plain, short sentences. In this order: (1) what is finished, with its version and where to look; (2) **every assumption made on his behalf**, one line each: what was decided, why, and how to change it; (3) what is not finished and how far it is; (4) what he should try first; (5) questions for him, the arrow warning of O12 among them. (6) usage, as the rule "Count the usage after every finished job" says. When every box is ticked, go once more over the jobs that fell short of what he asked and better them; then say in the chat that the list is done, and rest. Start nothing that is not on the list.
+- **The handover: `claude/handover-2026-12-29-for-adam.md`.** Begin it now and add to it after every job, so that it is right **at any moment**: he may come back after 6 hours or after 6 days. Plain, short sentences. In this order: (1) what is finished, with its version and where to look; (2) **every assumption made on his behalf**, one line each: what was decided, why, and how to change it; (3) what is not finished and how far it is; (4) what he should try first; (5) questions for him, the arrow warning of O12 among them. (6) usage, as the rule "Count the usage after every finished job" says. When every box is ticked, go once more over the jobs whose **function** fell short of what he asked and better them (looks wait for his feedback); then say in the chat that the list is done, and rest. Start nothing that is not on the list.
+
+**NEW, Adam, 28 Dec, 9:08 am. This goes above every line in this file that says otherwise.**
+- **Function before looks.** "At the moment, unless stated otherwise, functionality trumps looks." When time or usage must be shared out, what makes the game work comes first.
+- **Looks: make the first version that works, publish it, go on.** "1st version of looks then publish. I'll judge the look so far and offer advice on direction through feedback." So no second or third try for looks before he has
+  answered, and at the end of the list no going back over looks by yourself. It counts for the jobs in hand too (N5, N26, O1 piece C).
+  - A plain fault is not a matter of looks: a hole, something floating or going through a wall, a button that does nothing. Mend those before you publish.
+  - Work on function (O11, O6, O12) still goes on until it works, up to three tries for each way.
+  - In the handover, put a list "Looks for you to judge": version, where to look, one picture, and in one line what you would change next. Do not wait for his answer.
+- **Read the art guide before any job of looks:** `docs/art-guide/README.md` (Adam, 28 Dec, 9:39 am: "Yes please"). It is short and mostly pictures. Put it in the brief of every helper who changes how something looks; the first version is then nearer to what
+  he wants. It is a first draft: his newest word counts above it. When he says yes or no to a look, change its line there in the same push.
+- **A fresh reviewer for the two big jobs, before they go out** (Adam, same message): **O11**, and **O12 with O6**. Not for small jobs, and not for looks: Adam judges those.
+  - A helper who has not built any of it, Opus, high. It gets Adam's words for the job, the version to try and the list of what to look for, not the builders' own praise. It changes no code.
+  - It plays as he does: a new town with real clicks, a poor town, a late town, two islands. For O11: no crate lost or doubled, nobody starves for want of carriers, building never stops for good, what the card, the graph and the arrows say is the same as
+    what is seen, saving and loading in the middle of a trip, and the speed of the day 122 town. For O12 with O6: what he sets is what really happens, and it can be put back.
+  - It writes down only real faults, worst first, each with how to see it again. The builders mend them. **One round;** a second look only at what was mended, and only if the first found something big. Two reviews were 27% of V3's cost.
+- **Never rush a job to stay under a size limit, and never leave out a check for it.** See rule 3 of the four usage rules: 250,000 is a checkpoint now.
+- **The order of the open jobs is new:** see the first line of "The order".
 
 **There is no time limit (Adam, 25 Dec, 12:25 am: "Remove any request for code to stop").** The old limit, 5 pm on 25 December, is gone.
 Go straight on from one chunk to the next, through Parts V and X, until every box in this file is ticked or marked.
@@ -75,7 +92,7 @@ words in chunk D1.
 - Each finished chunk is its own published version: bump `VERSION`, commit on `godot-v1`, push, then push `godot-v1:main`. Where a chunk
   below says "tools only", push it without a new version. Never force-push. Nothing half done on `godot-v1` or `main`.
 - Before the first change, write the starting commit in `PROGRESS.md` as the **rollback point**.
-- **Three real tries a chunk, never more, whatever the chunk says** (Adam, 26 Dec). (O4 only: up to five, Adam, 28 Dec.) Then keep or publish the part that works, show him, mark the line `[part: why]` or `[skipped: why]`,
+- **Three real tries a chunk, never more, whatever the chunk says** (Adam, 26 Dec). **Looks: one, then publish, then his feedback** (Adam, 28 Dec, 9:08 am). (O4 only: up to five, Adam, 28 Dec.) Then keep or publish the part that works, show him, mark the line `[part: why]` or `[skipped: why]`,
   and go on with other work. Another try only when he asks for one after seeing it. Go on to the next
   chunk that does not need it.
 - **Show Adam the first try** (Adam, 25 Dec, 6:19 pm: "Yes"). For every chunk he judges by eye (looks, boats, people, sea: H2, P2, T1 to T4, V4, V5, V10 to V14, X1 to X4), as soon
@@ -117,18 +134,23 @@ words in chunk D1.
   asking.
 - **Four rules that save usage** (Adam, 26 Dec, 1:47 am: "I will go with whatever you recommend"). They hold for every helper, those at work now too, and belong in every brief. The numbers are
   from `docs/reports/audit-2026-12-25/` and Claude's recount of its steps at the list prices:
-  1. **Never wait longer than 4½ minutes in one go.** Cut a longer wait into pieces with one short look between them (done or not, one line). After 5 minutes a helper's whole conversation is
+  1. **Never wait longer than 4½ minutes in one go, all the waits of one answer added up** (the adding up: 28 Dec; two to four waits in one answer cost 8.8 of 42.1 units that night). Cut a longer wait into pieces with one short look between them (done or not, one line). After 5 minutes a helper's whole conversation is
      read again at full price: that was more than half of what the net (H2) and V3 cost. Do **not** switch on the one-hour store for helpers as well (`subagentPromptCacheTtl`): both together
      cost more than the short waits alone.
   2. **Three tries at most** (above). P2, T3, V12b and V14 allowed four or five until now. The net's tries 3 to 5 were a third of its cost, for one point out of ten in how natural it looks.
-  3. **A fresh helper takes over at about 250,000 tokens.** At the next natural break the old one writes down what is done, what is left, what was tried and did not work, and where everything
-     lies, commits, and stops. The new one goes on from those notes.
+  3. **250,000 tokens is a checkpoint, not a stop** (Adam, 28 Dec, 9:08 am: "Yes"; it takes the place of the hard limit). Quality comes first.
+     - **Every helper keeps a notes file from its first step,** and adds to it as it goes: what is done, what is left, what was tried and did not work, what Adam asked for in his own words, and where everything lies.
+       Then nothing is lost when its conversation is shortened by itself (at about 365,000) or a fresh helper takes over. Read the notes again after a shortening.
+     - **At 250,000:** nearly done, then finish properly, with every check. A lot left, then hand over at the next natural break: commit, notes complete, stop. Never in the middle of a change.
+     - The fresh helper reads the notes and Adam's words for the job first, then the code it will change.
+     - Do not set conversations to be shortened earlier. The app's own point stays as the safety net.
+     - Read the parts of a file that matter, but follow every caller of what you change (`grep` for its name): a part read alone hides what leans on it.
   4. **Count again before this session closes:** `tools/run/job_audit.py` over the last few large chunks, the result beside the first audit. The records are only on this machine. The script now
      counts cheap re-reading at a twentieth of new reading, as the price list has it for Opus 5.6; the first audit used a tenth.
 - **Count the usage after every finished job, not at the end** (Adam, 28 Dec, 2:46 am: "Yes, add it"). This run has no planned end, and the records are only on this machine.
   - Run `tools/run/job_audit.py` for the job as soon as it is out, fill in its row in `docs/job-log/new-jobs.md`, and push it with the job. **Write down the effort when a helper is started** (it was "not recorded" for v1.459 to v1.464), so that it is there at the end.
   - **In the handover, a part "Usage":** a small table with one line for each job: model, effort, time working and waiting, units, tries. Under it, in two or three short sentences, which jobs cost more than they should have, and why. Kept up to date with the rest of the handover.
-  - **The 250,000 tokens of rule 3 are a limit, not a hint:** the helpers of v1.464 grew to about 365,000. Any that goes over is named in the handover with the reason.
+  - A helper that went over 250,000 is named in the handover's usage table with its size. That is for counting, not a fault (28 Dec, 9:08 am).
   - No judge, no helper of its own: a script does the counting.
 - **Keep the job log** (Adam, 27 Dec: "I do want to add new jobs to the log", with the model and effort, a still picture and the versions 1, 2, 3 where there are any; "I don't want to add huge usage, however").
   When a job from v1.459 on is finished, add one row to `docs/job-log/new-jobs.md` in the same push as the job. The columns are named there.
@@ -446,7 +468,20 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
 - **Not yet, build nothing. To be talked over with him:**
   - **Better food for richer houses** ("a level 4 house or a level 3 house, for example, might want shellfish, but a level 1 house [...] might just want fish"). Level 4 asks for a delicacy already (shellfish or salted fish).
 
+## Part Q: the code itself (Adam, 28 Dec 2026, 9:08 am)
+- [x] **S1b · done 28 Dec (`docs/code-index.md`, 5013 functions; made anew with each version) · An index of the code, made by a script.** `tools/run/code_index.py` writes `docs/code-index.md`: every file in `godot/scripts`, its size, the first line of its own description, and its functions with their line numbers. Run it with each
+  published version. One helper on Sonnet, low or medium; no judge, no version of its own. Helpers search it (`grep`), they do not read it whole.
+- [ ] **S2 · go, but only at the right moment · The biggest files split by subject** ("I also want to do 4 when advisable or when a good time to do so"). Six of 222 files are over 100,000 bytes: `field/field_drawing.gd`, `plot_field.gd`,
+  `field/field_harbour.gd`, `field/field_screens.gd`, `main.gd`, `field/field_daily.gd`.
+  - **The right moment is when all of these are true:** O11, O6 and O12 are out; no helper has unfinished work in the code and no side branch waits to be merged; and there is enough usage left to finish. Before K6, as versions of their own. If the moment does
+    not come in this run, leave it open and say so in the handover.
+  - **Why:** so that jobs beside each other clash less and a helper finds its place sooner. It saves little usage: reading code for the first time was 6% of V3 and 2% of the net. So do not cut finer than one clear subject a file, and leave the other 216 alone.
+  - **Moving only, nothing changed.** One file at a time, each published by itself. The scripted game's check words, the tests and the redraw check must be exactly the same before and after, and the speed too. If one is not, undo that file and go on.
+
 ## The order
+- **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then O15 (it only measures), O16, KA9, N14 with N15 (looks),
+  then **S2**, and K6 last. His week's usage may run out about Thursday or Friday, so what matters for play has to be out first. Another job may run beside these where the rule "Do not leave a job waiting" allows it, but it must not take
+  a helper or the machine from O11, O6 and O12. **S1b, the index, any time now:** it is tiny.
 - **Part O (28 Dec):** finish the job in hand first. **O4 has the first claim on the best helper and on the machine, but it does not stop the others** (put right 28 Dec, 2:43 am: "before anything else" here was read as one job at a time, against his rule "Do not leave a job waiting that could safely be worked on now"). **Start now, beside O4, every open job that does not touch its code,** as many as the machine and the usage limit bear; earlier runs had several at once. Likely ones: O17, O10, O3, N35, N11, N1, N41, N12, N2, and the mock-up of O12. Not beside it: O1, N25, N26, O5 to O9, O11. For O4's timings: count the game's own computing time (as `freezes.gd` does), send other game runs to GitHub's machines, or let the helpers here rest for the few minutes a timing takes. Finished versions still go out one at a time. Then O1 (it changes the same code as O4, `steps_bank.gd` and `cut_face.gd`, so not beside it), then O2 and O3 beside the rest wherever they do not change the same code. O1 before N5 and N26. K6 stays last (Claude's pick). **O5 to O11 come after O4** (they touch the live goods, whose speed O4 is measuring): O10, O5, O8 and O9 first, they are small, then O7, then O11, then O13, O14 and O16. O17 before O2 and O16; it needs none of the others. O12 (mock-up) as soon as there is room beside another job. O6 is built with O12, after O11.
 - **The next break: a fresh Code chat** (Adam, 27 Dec, afternoon, ticked: "Fresh Code chat at next break"). It saves usage: most of the main chat's cost is reading its own long conversation again. **The break comes when KA3 with KA8 is out.** Until then go on as now. From then on finish what is in hand, start nothing new, and then:
   1. Everything is pushed; nothing is left only on this machine. JL1 is done, or its time is over.
