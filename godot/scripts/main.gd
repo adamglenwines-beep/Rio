@@ -1582,9 +1582,6 @@ func terrace_icons() -> void:
 		var c: Array = Island.cfg.marks.colours[w.crop]
 		_map_icon(root, {"kind": w.crop}, Vector3(mid.x, PlotField.height(mid.x, mid.y) + float(Island.cfg.marks.height), mid.y), Color(c[0], c[1], c[2]), str(Island.isles[w.isle].name))
 		_own_icons.append(map_icons[-1])
-	for s in SaltPans.list:                                    # O14: and his salt pans
-		_map_icon(root, {"kind": "salt"}, Vector3(s.at.x, float(s.y) + float(Island.cfg.marks.height), s.at.y), Color(0.86, 0.9, 0.92), str(Island.isles[s.isle].name))
-		_own_icons.append(map_icons[-1])
 
 
 ## Overnight 5: the name of the map icon under the mouse, or "".

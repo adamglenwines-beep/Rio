@@ -38,7 +38,6 @@ static func forget() -> void:
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	Ramps.reset()                                             # R1: the steps made into ramps
-	SaltPans.list = []                                        # O14
 	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
 	PlotField.saved_services = []                             # what was placed
@@ -138,8 +137,6 @@ static func start(f: PlotField) -> void:
 	strip(f)
 	for n in FIELD:
 		f.set(n, _copy(f.at_start[n]))
-	if f.fertility_view != null:
-		f.fertility_view.put_away()       # (O13)
 	f.set_tool("select")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()

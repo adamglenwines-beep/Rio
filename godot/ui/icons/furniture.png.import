@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cna688jacxpjk"
-path="res://.godot/imported/soil_half.svg-2f45adbd815ce1ce68316e0ed1f61ad5.ctex"
+uid="uid://c6afglfmdckc1"
+path="res://.godot/imported/furniture.png-c5c645eeaa06d99ef65324b846d51fb6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icons/soil_half.svg"
-dest_files=["res://.godot/imported/soil_half.svg-2f45adbd815ce1ce68316e0ed1f61ad5.ctex"]
+source_file="res://ui/icons/furniture.png"
+dest_files=["res://.godot/imported/furniture.png-c5c645eeaa06d99ef65324b846d51fb6.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

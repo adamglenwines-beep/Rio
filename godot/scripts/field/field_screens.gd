@@ -1358,11 +1358,6 @@ func open_terrace(w: Dictionary) -> void:
 		cb.expand_icon = true
 		cb.add_theme_constant_override("icon_max_width", 24)
 		cb.custom_minimum_size = Vector2(100, 0)
-		if Terraces.is_crop(str(kind)):                         # O13: a full or half disc on it, or a cross: then it cannot be planted here
-			var lv := int(Fertility.of_wall(w, str(kind)).level)
-			cb.disabled = lv == Fertility.NONE
-			cb.tooltip_text = str(Fertility.cfg.say[["none", "half", "full"][lv]])
-			FertilityView.badge(cb, lv)
 	var row := HBoxContainer.new()
 	picker_box.add_child(row)
 	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():
@@ -1481,8 +1476,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock;\neach evening it brings them home with the day's %s (%d each), into %s's stock.\nThe boat costs %d coin a day.\n%s%s" % [
 			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
 			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
-	if s.has("pools"):                            # O14
-		body.text = salts().card(s)
 	if s.kind == "trade_post":                    # J6
 		body.text = "Trade with ships from beyond the islands. Coin and goods go to %s only.\n%s" % [str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town", TradePost.lines(Towns.book(int(s.get("town", 0))))]
 	if s.kind == "fish_stall":
@@ -1661,7 +1654,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 			eb.name = "Explore_" + isle
 			eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			eb.disabled = ewhy != ""
-			picker_box.add_child(FertilityView.grows_row(Island.index_of(isle)))      # O13: what would grow there
 	if is_dock and dock_tab == "found":
 		if bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
 			_boat_panel(s)                                        # J3: found a town by boat
@@ -2349,15 +2341,13 @@ func work_place(h: Dictionary) -> Dictionary:
 			return {}
 		for r in Terraces.grounds(str(T.near)):
 			var d: float = (r.at as Vector2).distance_to(h.m) - float(r.get("radius", 0.0)) * 0.5
-			if r.has("soil"):
-				d = Fertility.rank(str(r.kind), maxf(0.0, d), r.soil)      # O13
 			if d < bd:
 				bd = d
 				best = r
 		if not best.is_empty():
 			var at: Vector2 = best.at
-			if Gather.has(str(T.get("good", T.get("makes", "")))):
-				at = Gather.spot(h.m, str(T.get("good", T.get("makes", ""))), Terraces.grounds())
+			if Gather.has(str(T.get("good", ""))):
+				at = Gather.spot(h.m, str(T.good), Terraces.grounds())
 			else:
 				at = (best.at as Vector2) + ((h.m as Vector2) - (best.at as Vector2)).normalized() * float(best.get("radius", 0.0)) * 0.5
 			return {"name": str(T.get("near_name", "the " + str(T.near))), "at": at}
@@ -2427,7 +2417,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
@@ -2499,7 +2489,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 				gives.boats[k] = -int(fa[k])
 		var T = Trades.cfg.trades.get(use, null)
 		if T is Dictionary and T.has("good") and T.has("feeds"):
-			gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
+			gives.goods[str(T.good).replace("_", " ")] = int(T.feeds) * int(gives.families)
 		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
 		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
 		for g in eb:
@@ -3015,7 +3005,7 @@ func how_to_play() -> String:
 			var bad: Dictionary = planted[-1]
 			var B := Terraces.crop_of(str(bad.crop))
 			var why := Terraces.lack(bad)
-			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]

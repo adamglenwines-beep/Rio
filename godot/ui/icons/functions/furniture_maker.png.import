@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1sbtjr3iy7c6"
-path="res://.godot/imported/salt.png-8531a26c8730fd7504e3e2fe8fff460c.ctex"
+uid="uid://crfu60mahowld"
+path="res://.godot/imported/furniture_maker.png-038e2859e262f954d8dbdb98525949b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icons/salt.png"
-dest_files=["res://.godot/imported/salt.png-8531a26c8730fd7504e3e2fe8fff460c.ctex"]
+source_file="res://ui/icons/functions/furniture_maker.png"
+dest_files=["res://.godot/imported/furniture_maker.png-038e2859e262f954d8dbdb98525949b9.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

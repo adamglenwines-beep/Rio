@@ -157,21 +157,6 @@
    "carry_reach": 260.0,
    "own": "its own workshop"
   },
-  "salt_worker": {
-   "about": "O14 (28 Dec 2026): works the salt pans (data/salt_pans.json): two families for each. yield = salt a family makes on a summer's day; the other seasons make a share of it (salt_pans.json seasons), the winter none. pans = it needs a place at one of its own town's salt pans; planted = the house keeps the trade when they are gone, and says so.",
-   "name": "salt worker family",
-   "job": "Salt worker",
-   "makes": "salt",
-   "yield": 10,
-   "pans": true,
-   "near": "salt",
-   "near_name": "the salt pans",
-   "near_within": 70.0,
-   "planted": true,
-   "none": "there are no salt pans yet: build them by the sea with the Terraces tool, on Palmaria or Giannutri",
-   "far": "the nearest salt pans are %d m away; they must be within 70 m of the house",
-   "idle": "no salt pans within 70 m of the house"
-  },
   "clay_digger": {
    "name": "clay digger family",
    "job": "Clay digger",
@@ -730,10 +715,6 @@
     ]
    ]
   },
-  "salt_worker": {
-   "about": "O14: mint, between the shellfish's sea green and the woodcutter's leaf green, where no other trade is (Claude's pick).",
-   "shades": [[0.42, 0.84, 0.64], [0.36, 0.78, 0.58], [0.48, 0.88, 0.70], [0.38, 0.80, 0.66], [0.44, 0.82, 0.58]]
-  },
   "clay_digger": {
    "shades": [
     [
@@ -800,6 +781,7 @@
   },
   "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
   "olive_press": {"about": "O2: a soft violet, as of ripe olives: no other trade has it, and the growers are light olive green (Claude's pick).", "shades": [[0.63, 0.47, 0.61], [0.58, 0.43, 0.57], [0.68, 0.52, 0.65], [0.6, 0.47, 0.62], [0.64, 0.46, 0.57]]},
+  "furniture_maker": {"about": "O16: a clear violet, as of lavender: no other trade has it (green was tried: on the walls it looked like the shellfish gatherers' teal), and the brown chair stands out on it (Claude's pick). The function itself comes with O16.", "shades": [[0.46, 0.26, 0.8], [0.42, 0.24, 0.75], [0.5, 0.3, 0.84], [0.44, 0.22, 0.77], [0.5, 0.27, 0.78]]},
   "osteria_house": {"about": "O1: lime green, a colour no other trade uses (Claude's pick).", "shades": [[0.62, 0.82, 0.18], [0.56, 0.76, 0.16], [0.68, 0.86, 0.24], [0.58, 0.8, 0.22], [0.66, 0.84, 0.14]]},
   "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright).", "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
   "neighbour_m": 14.0
@@ -924,7 +906,6 @@
    "along": 1.1,
    "out": 0.55
   },
-  "salt_worker": {"prop": "salt_tub", "variant": "Fill2", "along": 1.1, "out": 0.55},
   "clay_digger": {
    "prop": "clay_heap",
    "along": 1.3,
