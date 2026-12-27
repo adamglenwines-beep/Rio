@@ -116,6 +116,7 @@ func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 
 var walls_now := {}                    # W1: 8 m squares -> the outlines of what stands there, for the live carriers' ways too
 var _building := false
+var _waits := 0                        # pictures in which it could not begin
 ## Work the day's trips out. In play one town a frame (v1.278), the old trips walking on meanwhile.
 func _build() -> void:
 	_building = true
@@ -131,6 +132,18 @@ func _build() -> void:
 			await get_tree().process_frame
 			t0 = Time.get_ticks_usec()
 			town = field.households_town()
+		if PlotField.spread:                                    # the ways to the trees, rocks and shores that nobody has found yet: a few in each picture (1.3 s in one go after a load)
+			var since := [t0, 0]
+			for q in field.ways_missing(field.gatherers.bind(tid)):
+				await field.way_ahead(q[0], q[1], func() -> bool:
+					if Time.get_ticks_usec() - since[0] > 20000:
+						since[1] += Time.get_ticks_usec() - since[0]
+						await get_tree().process_frame
+						since[0] = Time.get_ticks_usec()
+					return false)
+			t0 = since[0]
+			spent += since[1]
+		var _fn := FreezeLog.now()
 		field.walk_map(hh)                                    # R3: movers cross the paving too (F1: the one walking map)
 		var b := Towns.book(tid)
 		var work: Dictionary = field.trade_by.get(tid, {})
@@ -168,7 +181,11 @@ func _build() -> void:
 			dv0["why"] = "store"
 		deliveries.append_array(extra_hauls(tid, idx))          # v1.165: building sites, boats, a new town's site
 		var tally: Dictionary = work.get("carry", {})
-		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid, field.gatherers(tid)))
+		_fn = FreezeLog.fine("walks: asked", _fn)
+		var gs: Array = field.gatherers(tid)
+		_fn = FreezeLog.fine("walks: gatherers", _fn)
+		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid, gs))
+		_fn = FreezeLog.fine("walks: trips", _fn)
 	var rng := RandomNumberGenerator.new()
 	var room_of := {}
 	var walls := {}                                           # 8 m squares -> the outlines of the houses there
@@ -398,10 +415,13 @@ func _walk_all(_delta: float) -> void:
 	visible = (on or not folk.is_empty())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
-	if on and dirty and not _building and (not PlotField.spread or (field.live_view == null or field.live_view._late < 8000) and field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames()):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
+	if on and dirty and not _building and (not PlotField.spread or (field.live_view == null or field.live_view._late < 8000) and field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames() and not field.crowded(_waits)):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
 		var _fn := FreezeLog.now()
+		_waits = 0
 		_build()
 		FreezeLog.fine("who walks where today (first town)", _fn)
+	elif on and dirty and not _building:
+		_waits += 1
 	if trips.is_empty() and folk.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
