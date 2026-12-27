@@ -55,6 +55,7 @@
    "boatyard": "slipway",
    "salted_fish_stall": "fish_stall",
    "salting_house": "store_house",
+   "salt_pans": "salt",
    "cloth_stall": "clothing_stall",
    "luxury_stall": "clothing_stall"
   },
@@ -71,6 +72,7 @@
    "fibre_gatherer": "fibre_gatherer",
    "clothing_workshop": "clothing_workshop",
    "clay_digger": "clay",
+   "salt_worker": "salt",
    "potter": "pottery",
    "baker": "bread",
    "olive_grower": "olives",
@@ -354,7 +356,7 @@
    ["home", "fishing", "woodcutter", "quarry"],
    ["anchovy", "lemon_grower", "fibre_gatherer", "baker"],
    ["winemaker", "osteria_house", "clothing_workshop", "clay_digger", "furniture_maker"],
-   ["shellfish", "potter", "olive_grower"]
+   ["shellfish", "potter", "olive_grower", "salt_worker"]
   ],
   "words": {
    "one": "One house", "one_line": "Click a house",
@@ -373,6 +375,7 @@
    "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
    "osteria_house": {"name": "Osteria", "from": [], "to": ["osteria"], "line": "Touches a piazza", "no": "No piazza beside it"},
    "clothing_workshop": {"name": "Clothing workshop", "from": ["fibre_gatherer"], "to": ["clothing_workshop"], "line": "Needs fibre"},
+   "salt_worker": {"name": "Salt worker", "from": [], "to": ["salt"], "line": "Near salt pans", "no": "No salt pans near"},
    "clay_digger": {"name": "Clay digger", "from": [], "to": ["clay"], "line": "Near a clay bank", "no": "No clay near"},
    "shellfish": {"name": "Shellfish", "from": [], "to": ["shellfish"], "line": "By a shellfish spot", "no": "No shellfish near"},
    "potter": {"name": "Potter", "from": ["clay"], "to": ["pottery", "tiles"], "line": "Needs clay"},

@@ -106,6 +106,16 @@ uniform vec3 lines_good : source_color = vec3(1.0, 0.93, 0.72);
 uniform vec3 lines_bad : source_color = vec3(0.80, 0.23, 0.14);
 uniform vec2 lines_dim = vec2(0.84, 0.66);
 uniform float lines_wide = 1.5;
+// O13: what grows where, as a wash over the land (scripts/fertility_view.gd). soil_map = the sea from above, one crop in each channel: from 0.75 on a full harvest, from 0.25 on half of one. 0 = nothing of it is worked out
+uniform float soil_on = 0.0;
+uniform sampler2D soil_map : filter_linear, repeat_disable, hint_default_black;
+uniform vec4 soil_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 soil_crop = vec4(1.0, 0.0, 0.0, 0.0);    // which channel (between two while the crop changes)
+uniform vec4 soil_full = vec4(0.20, 0.62, 0.16, 0.5);  // the colours, and how much of each
+uniform vec4 soil_half = vec4(0.95, 0.72, 0.08, 0.5);
+uniform vec4 soil_none = vec4(0.80, 0.14, 0.08, 0.42);
+uniform float soil_dim = 0.92;
+uniform vec3 soil_sign = vec3(14.0, 1.5, 0.75);       // the discs on the ground: every so many metres, so big, so strong
 uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
 varying vec3 wn;
 varying vec3 wp;
@@ -380,6 +390,33 @@ void fragment() {
 	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw + rock_bend * rock_w);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 lines_glow = vec3(0.0);
+	if (soil_on > 0.0 && wp.y > 0.6) {
+		vec2 at = (wp.xz - soil_box.xy) / soil_box.zw;
+		float v = dot(textureLod(soil_map, at, 0.0), soil_crop);
+		v = mix(v, step(0.5, v), soil_crop.a);              // (salt: yes or no)
+		vec4 col = mix(mix(soil_none, soil_half, smoothstep(0.23, 0.27, v)), soil_full, smoothstep(0.73, 0.77, v));
+		float lit = dot(c, vec3(0.3, 0.6, 0.1));
+		c = mix(c * mix(1.0, soil_dim, soil_on), col.rgb * (0.35 + 1.9 * lit), col.a * soil_on);
+		lines_glow = col.rgb * col.a * 0.05 * soil_on;
+		// the discs: full, half or a cross, by the ground in their middle
+		vec2 g = wp.xz / soil_sign.x;
+		g.x += 0.5 * mod(floor(g.y), 2.0);
+		vec2 q = (fract(g) - 0.5) * soil_sign.x;
+		vec2 mid = wp.xz - q;
+		float w = dot(textureLod(soil_map, (mid - soil_box.xy) / soil_box.zw, 0.0), soil_crop);
+		w = mix(w, step(0.5, w), soil_crop.a);
+		vec2 u = q / soil_sign.y;
+		float r = length(u);
+		float e = max(length(fwidth(wp.xz)) / soil_sign.y, 1e-4);
+		float inside = 1.0 - smoothstep(1.0 - e, 1.0 + e, r);
+		float ring = inside * smoothstep(0.80 - e, 0.80 + e, r);
+		float halfed = max(ring, inside * smoothstep(-e, e, -u.x));
+		float arm = min(abs(u.x + u.y), abs(u.x - u.y)) * 0.707;
+		float cross_ = inside * (1.0 - smoothstep(0.17 - e, 0.17 + e, arm));
+		float sign_ = w >= 0.75 ? inside : w >= 0.25 ? halfed : cross_;
+		sign_ *= soil_sign.z * soil_on * (1.0 - smoothstep(0.35, 0.9, e));
+		c = mix(c, vec3(0.95, 0.92, 0.82), sign_);
+	}
 	if (lines_on > 0.0 && wp.y > 0.6) {
 		vec2 rule = textureLod(lines_may, (wp.xz - lines_box.xy) / lines_box.zw, 0.0).rg;
 		float may = smoothstep(0.35, 0.65, rule.r) * step(tilled, 0.02);
@@ -391,7 +428,7 @@ void fragment() {
 		float show = lines_on * mix(0.55, 1.0, may);
 		c *= mix(1.0, mix(lines_dim.y, lines_dim.x, max(may, old)), lines_on);
 		c = mix(c, mix(lines_bad, lines_good, may), ln * show);
-		lines_glow = mix(lines_bad * 0.35, lines_good * 0.5, may) * ln * show;      // seen in shade too
+		lines_glow += mix(lines_bad * 0.35, lines_good * 0.5, may) * ln * show;      // seen in shade too
 	}
 	ALBEDO = c;
 	EMISSION = lines_glow;
