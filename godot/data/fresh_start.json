@@ -1158,9 +1158,9 @@
   }
  ],
  "reflex": {
-  "about": "salt_days: a salting house that for so many nights had no fish left over to salt gets one more fishing family (O7, 28 Dec 2026: 2; it was 5 while the house took its share of the catch first). The player's reflex: when at least short_by families of a town go without a need, one plain home a day is given the first trade listed for it that some house can take (only if the town has that good's stall, except for food and fuel). keep_plain + keep_share x families plain homes are always left alone. blocked: when the plan's next step waits for stone, one more quarry family, at most one every blocked_every days. blocked_most = never more than this many such houses in the game.",
+  "about": "salt_days: a salting house that for so many nights had no fish left over to salt gets one more fishing family (O7, 28 Dec 2026: 1; it was 3 while the house took its share of the catch first). The player's reflex: when at least short_by families of a town go without a need, one plain home a day is given the first trade listed for it that some house can take (only if the town has that good's stall, except for food and fuel). keep_plain + keep_share x families plain homes are always left alone. blocked: when the plan's next step waits for stone, one more quarry family, at most one every blocked_every days. blocked_most = never more than this many such houses in the game.",
   "short_by": 3,
-  "salt_days": 3,
+  "salt_days": 1,
   "keep_plain": 4,
   "keep_share": 0.2,
   "needs": {
