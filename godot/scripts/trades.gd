@@ -168,7 +168,7 @@ static func supplies(trade: String, near := {}) -> int:
 		return int(T.feeds)
 	var d := float(near.get(T.near, INF))
 	var t := clampf((d - float(T.full_within)) / maxf(0.001, float(T.near_within) - float(T.full_within)), 0.0, 1.0)
-	return int(round(lerpf(float(T.feeds), float(T.least), t) * Fertility.harvest(str(T.near), near)))      # O13: half of it on yellow ground
+	return int(round(lerpf(float(T.feeds), float(T.least), t)))
 
 
 ## Stored goods (stone), added to every rent day (A1). F1: each town has its own stock, kept
@@ -305,14 +305,6 @@ static func work_apart(town: Dictionary, hh: Households, pace, me: int) -> Dicti
 	return _work(town, hh, {"phase": 3, "keep": keep, "site_keep": float(town.get("carry", {}).get("site_want", 0.0))})
 
 
-## O2: the family of an olive press house works the press.
-static func _press_jobs(houses: Array, jobs: Dictionary) -> void:
-	PressYard.ready()
-	for h in houses:
-		if str(h.get("function", "home")) == PressYard.USE and int(h.get("home_floors", 1)) > 0:
-			jobs[h.id] = str(PressYard.cfg.words.job)
-
-
 static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictionary:
 	ready()
 	Households.ready()
@@ -438,7 +430,6 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[k].staffed = true
 			busy[best] = true
 			out.jobs[best] = str(cfg.stalls[stalls[k].kind].job)
-	_press_jobs(houses, out.jobs)                            # O2
 	# C1: the town's carrying for the day. town.carry = {"mules": n, "queue": {"house id/good": units
 	# waiting at the maker's}}; without it carrying is free. Porters = families with no function
 	# that are not selling.
@@ -576,10 +567,13 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			fishers = can_sail
 			if fishers == 0:
 				continue
-		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a press in its town (O2: a house whose family presses); each press serves press.each families
+		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a building in its town (the olive press); each building serves press.each families
 			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
 			if not press_room.has(pk):
-				var np := PressYard.count(houses, str(T.press.kind), int(h.get("town", -1)))   # O2: the press is a house
+				var np := 0
+				for sv in services:
+					if str(sv.kind) == str(T.press.kind) and int(sv.get("town", -1)) == int(h.get("town", -1)) and not sv.has("site"):
+						np += 1
 				press_room[pk] = np * int(T.press.each)
 				press_have[pk] = np
 			var can_press := mini(fishers, int(press_room[pk]))
@@ -629,9 +623,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		var perk_more := int(town.get("yields", {}).get(fn, 0))
 		if each < int(T.feeds) + perk_more and not hp.has("T"):   # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
-			var poor := Fertility.harvest(str(T.get("near", "")), near_of) < 1.0      # O13
-			var less := "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
-			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "poor_ground" if poor else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
+			var less := "no slipway or dock, the boat is beached" if beached else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
+			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
 		if T.has("boats_per_family"):
 			out.boats[h.id] = fishers * int(T.boats_per_family)
