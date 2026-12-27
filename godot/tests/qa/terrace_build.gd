@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_tool.gd"
 ## Part N (27 Dec 2026), Adam's feedback on v1.455: cart roads on terraces (N20), one stone where a lane's wall meets a terrace's (N19), a terrace built stone by
 ## stone and begun before its stone is there (N17). All with real clicks.
-##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_build.gd --do=road,stones,laid,short,film --out=DIR [--nopics]
+##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_build.gd --do=road,stones,laid,short,film --out=DIR [--nopics]   (road needs --spot=84,20: the usual place is not steep enough to be refused)
 ## Lines begin with "Tool"; the last says how many were not right.
 var bad := 0
 
