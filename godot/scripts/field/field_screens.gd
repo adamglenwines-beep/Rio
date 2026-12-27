@@ -1328,7 +1328,7 @@ func open_terrace(w: Dictionary) -> void:
 	_draw_preview()
 
 
-## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
+## The pop-up for a placed building (U1): what it is, whom it serves, and a button to delete it.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
@@ -1402,13 +1402,13 @@ func _fill_service_popup(s: Dictionary) -> void:
 			(" of " + str(Towns.book(int(s.get("town", 0))).name)) if str(Towns.book(int(s.get("town", 0))).name) != "" else "", Piers.length(int(s.get("n", 1))),
 			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a dock or pier",
 			float(hb.metres), "the dock and " if docks > 0 else "", int(hb.piers), "" if int(hb.piers) == 1 else "s",
-			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
+			("\nIt cost %s; deleting it gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if s.kind == "pier" and berths_on and land == "island":   # H2
 		docks_by_town()
 		body.text += "\n" + berth_words(int(s.get("town", 0)))
 	if str(s.kind) == "quay" and s.has("poly"):                # Q3
 		body.text = "A stone quay, %.0f m along the water, %.0f m² of paving. %s%s" % [Quay.length(s.pts), float(s.area), moorings().room_words(quays().hosts(s)),
-			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Quay.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
+			("\nIt cost %s; deleting it gives %s back." % [Piers.price(s.paid), Piers.price(Quay.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if (s.kind == "dock" or (s.kind in ["pier", "quay"] and _dock_of(int(s.get("town", 0))) == s)) and not s.has("site"):   # J4; H2: a town's first pier is its dock
 		Routes.ready()
 		body.text = "The %s of %s: its boats, its routes to your other towns, and boats to found a new town." % [str(s.kind), str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town"]
@@ -1792,9 +1792,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		_lime_limit(picker_box, s)
 	if lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
 		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
-	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Removes this building; part of its cost comes back.", func():
-		remove_service(s.at, s)
-		close_picker()))
+	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "This building goes for good; part of its cost comes back.", func():
+		ask_remove(s.at, s, close_picker))).name = "DeleteThis"
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1816,8 +1815,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				(bt as Button).custom_minimum_size.x = (float(GameUI.cfg.house_card.width) - 8.0) * 0.5
 				(bt as Button).tooltip_text = (bt as Button).text.strip_edges() + "\n" + (bt as Button).tooltip_text
 
-		var last := picker_box.get_children().filter(func(c): return c is Button)   # Take it away and Close side by side
-		if last.size() >= 2 and (last[-1] as Button).text.contains("Close") and (last[-2] as Button).text.contains("Take it away"):
+		var last := picker_box.get_children().filter(func(c): return c is Button)   # Delete and Close side by side
+		if last.size() >= 2 and (last[-1] as Button).text.contains("Close") and (last[-2] as Button).text.contains(" Delete ("):
 			var row := HBoxContainer.new()
 			picker_box.add_child(row)
 			for bt in [last[-2], last[-1]]:
@@ -1926,9 +1925,8 @@ func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
 	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
 	picker_box.add_child(body)
-	GameUI.style_button(_button(picker_box, " Take it away (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
-		remove_service(s.at, s)
-		close_picker()))
+	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
+		ask_remove(s.at, s, close_picker))).name = "DeleteThis"
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	picker.visible = true
 
@@ -1941,7 +1939,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 	for r in Routes.from_town(from_t):
 		var rrow := HBoxContainer.new()
 		parent.add_child(rrow)
-		GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
+		GameUI.style_button(_button(rrow, " ✕ ", "Delete this route.", func():
 			Routes.remove(int(r.id))
 			track_view.look_now()                                  # K3: its line goes at once
 			_fill_service_popup(s))).name = "Route_%d" % int(r.id)
@@ -2944,7 +2942,7 @@ func tool_hint() -> String:
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
-		t = "Click a lane to delete it, or a placed thing or a terrace wall to take it away."
+		t = "Click a lane, a placed thing or a terrace wall to delete it."
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))

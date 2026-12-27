@@ -264,6 +264,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _save_services() -> void
 @abstract func _service_km() -> Dictionary
 @abstract func remove_service(at: Vector2, that := {}) -> bool
+@abstract func ask_remove(at: Vector2, that := {}, after := Callable()) -> bool
 @abstract func piazzetta_plan(poly: PackedVector2Array) -> Dictionary
 @abstract func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial
 @abstract func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial

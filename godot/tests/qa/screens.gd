@@ -16,12 +16,18 @@ func run(main) -> void:
 	m.get_viewport().disable_3d = true
 	Play.ready()
 	var want := QA.arg("parts").split(",", false)
-	var bad := 0
+	after = loading
+	loading = {}
+	var bad := int(after.get("bad", 0))
 	for part in ["N6", "N16", "N33", "N37c", "N32", "N28"]:
-		if not want.is_empty() and not part in want:
+		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
-		fails = PackedStringArray()
+		fails = PackedStringArray(after.get("fails", []))
 		await call("_" + part)
+		if not loading.is_empty():                               # a saved game is being loaded: this script starts again, at this part
+			loading.merge({"part": part, "bad": bad, "fails": fails})
+			return
+		after = {}
 		bad += 0 if fails.is_empty() else 1
 		print("Screens %s: %s" % [part, "passed" if fails.is_empty() else "FAILED: " + "; ".join(fails)])
 	print("Screens: done, %d failed" % bad)
@@ -162,3 +168,110 @@ func _N16() -> void:
 	var v := f.game_ui.production.find_child("LimitValue", true, false) as Label
 	check(v != null and v.text == "30", "the Production screen says 30 too")
 	f.game_ui.production.visible = false
+
+
+func _box() -> AskBox:
+	return f.game_ui.get_node_or_null("AskBox")
+
+
+func _answer(i: int) -> void:
+	await m.play("play_test")._in_press("Answer%d" % i, _box())
+
+
+func _card(s: Dictionary) -> void:
+	await m.play("play_test")._in_look(s.at, 45.0)
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(s.at))
+	await _frames(3)
+
+
+## "Delete" with one question before what is dear, none before the rest.
+func _N32() -> void:
+	await _town([SHORE])
+	f.place_service("store_house", _beside(0, 45.0, 1.0, 5.0))
+	var store: Dictionary = f.services[-1]
+	f.place_service("wood_store", _beside(0, 25.0, 1.0, 4.0))
+	var stall: Dictionary = f.services[-1]
+	f.finish_steps()
+	check(str(store.kind) == "store_house" and str(stall.kind) == "wood_store", "a store house and a wood store stand (%s)" % str(f.note))
+	await _card(store)
+	check(f.picker.visible, "the store house's card opens")
+	await _panel("n32-card")
+	await m.play("play_test")._in_press("DeleteThis", f.picker_box)
+	check(_box() != null and f.services.has(store), "Delete asks first")
+	await _panel("n32-delete")
+	await m.play("play_test")._in_key(KEY_ESCAPE)
+	check(_box() == null and f.services.has(store) and f.picker.visible, "Esc: nothing is deleted, the card is still there")
+	await m.play("play_test")._in_press("DeleteThis", f.picker_box)
+	await m.play("play_test")._in_key(KEY_L)
+	check(f.tool == "select", "no key goes past the question")
+	await _answer(1)
+	check(_box() == null and f.services.has(store), "Keep it: it stands")
+	await m.play("play_test")._in_press("DeleteThis", f.picker_box)
+	await _answer(0)
+	f.finish_steps()
+	check(not f.services.has(store) and not f.picker.visible, "Delete: it is gone, and its card")
+	await _card(stall)
+	await m.play("play_test")._in_press("DeleteThis", f.picker_box)
+	f.finish_steps()
+	check(_box() == null and not f.services.has(stall), "a wood store goes without a question")
+	# the well of a town with a road: it can go only when nothing stands; with the Delete tool the question comes too
+	await _tool("draw")
+	await m.play("play_test")._in_press("DeletePath")
+	await m.play("play_test")._in_look(WELL, 45.0)
+	await m.play("play_test")._in_click(m.play("play_test")._in_at(WELL))
+	await _frames(3)
+	check(_box() != null and f.services.size() == 1, "the Delete tool asks before the well (%s)" % str(f.note))
+	if _box() != null:
+		await _answer(1)
+	check(f.services.size() == 1, "and keeps it")
+	f.set_tool("select")
+
+
+## Ten slots, and the question before loading and before a new game.
+func _N28() -> void:
+	var menu := func():
+		await m.play("play_test")._in_click((f.game_ui.menu_btn as Control).get_global_rect().get_center())
+		await _frames(4)
+	if after.get("at", "") == "loaded":
+		check(Towns.ids().size() == 1 and int(Towns.book(0).purse) == 1111, "Slot 7 is loaded: its town is back (%d coin)" % int(Towns.book(0).purse))
+		check(SaveGame.inside("1") != "" and str(SaveGame.read("1")).contains("2222"), "and the town that was there is in Slot 1")
+		f.finish_steps()
+		await _frames(20)
+		await menu.call()
+		await m.play("play_test")._in_press("NewGame")
+		check(_box() != null and (_box().find_child("Answer0", true, false) as Button).text.contains("Slot 2"), "New game asks, and would save to Slot 2, the next empty one")
+		await _panel("n32-new")
+		await _answer(1)
+		await _frames(4)
+		check(f.services.is_empty() and SaveGame.inside("2") == "", "go on without saving: a new game, and nothing was saved")
+		await menu.call()
+		await m.play("play_test")._in_press("NewGame")
+		check(_box() == null, "with nothing to lose nothing is asked")
+		for n in 10:
+			DirAccess.remove_absolute(SaveGame.path(str(n + 1)))
+		return
+	for n in 10:
+		if FileAccess.file_exists(SaveGame.path(str(n + 1))):
+			check(false, "this part needs a save folder with no saves in slots 1 to 10")
+			return
+	await _town([SHORE])
+	Towns.book(0).purse = 1111
+	await menu.call()
+	check(f.game_ui.saves_box.find_children("Save_*", "Button", true, false).size() == 10, "ten slots")
+	await m.play("play_test")._in_press("Save_7")
+	check(SaveGame.inside("7").contains("Porto Vecchio, "), "Slot 7 holds the game: '%s'" % SaveGame.inside("7"))
+	Towns.book(0).purse = 2222
+	var t0 := Time.get_ticks_usec()
+	f.game_ui._fill_saves()
+	print("  the list of saves takes %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+	await menu.call()
+	await _panel("n28-menu")
+	await m.play("play_test")._in_press("Load_7")
+	check(_box() != null and (_box().find_child("Answer0", true, false) as Button).text.contains("Slot 1"), "loading Slot 7 asks, and would save to Slot 1, never over what is loaded")
+	await _panel("n32-load")
+	await m.play("play_test")._in_key(KEY_ESCAPE)
+	check(_box() == null and int(Towns.book(0).purse) == 2222, "Esc: still the same game")
+	await menu.call()
+	await m.play("play_test")._in_press("Load_7")
+	loading = {"at": "loaded"}
+	_box().answer(0)                                           # (not by a click: the scene goes while the click is still on its way)

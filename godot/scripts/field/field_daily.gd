@@ -282,7 +282,7 @@ func records_day() -> void:
 				if nd != null:
 					nd_at = nd.at
 				idle.append({"good": str(r.good) if Records.is_stored(str(r.good)) or Routes.is_coin(str(r.good)) else Records.day_key(str(r.good)), "reason": "no_boat", "n": 1, "at": nd_at, "id": "route %d" % int(r.id),
-					"words": "The %s route to %s has stopped: %s. Build a dock there, or take the route away and set it up with a gozzo" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), Routes.no_dock_words(int(r.get("no_dock_town", r.to)), town_names())]})
+					"words": "The %s route to %s has stopped: %s. Build a dock there, or delete the route and set it up with a gozzo" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), Routes.no_dock_words(int(r.get("no_dock_town", r.to)), town_names())]})
 			if int(r.from) == tid and (bool(r.get("no_depth", false)) or bool(r.get("no_berth", false))):   # H2
 				var bd = _dock_of(tid)
 				var bt := int(r.get("berth_town", tid))

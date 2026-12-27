@@ -2633,9 +2633,9 @@ func _service_km() -> Dictionary:
 	return {"Stone": mats["service_stone"]}
 
 
-## Take away the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one
+## The number in `services` of the placed thing nearest a spot, if one is within reach of the click (-1 = none). that (if given) = this very one
 ## (D3: a quay's panel took away the pier that starts from it, if that began near its middle).
-func remove_service(at: Vector2, that := {}) -> bool:
+func placed_at(at: Vector2, that := {}) -> int:
 	var best := -1
 	var bd := 3.0
 	for i in services.size():
@@ -2655,47 +2655,71 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		if d < bd:
 			bd = d
 			best = i
-	if best < 0:
-		return false
-	if str(services[best].kind) == Cisterns.KIND:
-		_drop_cottages(services[best])
-	var town_why := Towns.remove_check(best, services)
-	if town_why == "" and str(services[best].kind) in ["dock", "pier"]:   # H1: not while a pier leaves from it
-		var mine := Piers.line_of(services[best], dock_length() - Piers.head())
+	return best
+
+
+## Why the placed thing number `i` cannot be deleted now, in words ("" = it can).
+func cannot_remove(i: int) -> String:
+	var gone: Dictionary = services[i]
+	var why := Towns.remove_check(i, services)
+	if why == "" and str(gone.kind) in ["dock", "pier"]:       # H1: not while a pier leaves from it
+		var mine := Piers.line_of(gone, dock_length() - Piers.head())
 		for o in services:
-			if o != services[best] and str(o.kind) == "pier" and str(o.get("from", "shore")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):
-				town_why = "Take away the pier that leaves from it first."
+			if o != gone and str(o.kind) == "pier" and str(o.get("from", "shore")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):
+				why = "Delete the pier that starts from it first."
 			if str(o.kind) == "dockhouse" and str(o.get("on", "")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):   # H3
-				town_why = "Take away the dockhouse that stands on it first."
-	if town_why != "":
-		note = town_why
-		if game_ui:
-			game_ui.toast(town_why)
-		return false
-	var gone: Dictionary = services[best]
+				why = "Delete the dockhouse that stands on it first."
+	if why != "":
+		return why
 	var gt := int(gone.get("town", 0))
 	if Towns.is_well(str(gone.kind)) and not gone.has("site"):   # F1: a town with people or buildings keeps its well
-		var busy := Play.families(gt) > 0
-		for s in services:
-			if s != gone and int(s.get("town", 0)) == gt:
-				busy = true
-		if busy:
-			note = "A town's well cannot be taken away while families live there or its buildings stand."
-			if game_ui:
-				game_ui.toast(note)
-			return false
+		if Play.families(gt) > 0 or services.any(func(s): return s != gone and int(s.get("town", 0)) == gt):
+			return "A town's well cannot be deleted while families live there or its buildings stand."
 	if Towns.is_piazzetta(str(gone.kind)):                     # B1: not while stalls stand on it
 		for o in services:
 			if o != gone and Towns.is_stall(str(o.kind)) and Towns.on_piazza(gone.at, o.at):
-				note = "Take its stalls away first: a piazzetta cannot go while stalls stand on it."
-				if game_ui:
-					game_ui.toast(note)
-				return false
+				return "Delete its stalls first: a piazzetta cannot go while stalls stand on it."
 	if str(gone.kind) == "quay" and quays().holds(gone) != "":   # Q1
-		note = str(Quay.cfg.words.stands) % quays().holds(gone)
-		if game_ui:
-			game_ui.toast(note)
+		return str(Quay.cfg.words.stands) % quays().holds(gone)
+	return ""
+
+
+## N32: delete the placed thing at a spot, as the player asks for it: with one question first for what is dear or a town cannot do without
+## (ui.json ask.kinds). True if there was something to delete there. `after` is called once it is gone.
+func ask_remove(at: Vector2, that := {}, after := Callable()) -> bool:
+	var i := placed_at(at, that)
+	if i < 0:
 		return false
+	var s: Dictionary = services[i]
+	var go := func():
+		if remove_service(s.at, s) and after.is_valid():
+			after.call()
+	if cannot_remove(i) != "" or game_ui == null or not (GameUI.cfg.ask.kinds as Array).has(str(s.kind)):
+		go.call()                                                # (one that cannot go says why, without a question)
+		return true
+	var A: Dictionary = GameUI.cfg.ask
+	var nm := str(Households.cfg.services[s.kind].name)
+	AskBox.open(game_ui, str(A.delete_title) % nm, str(A.delete_words) % _back_words(s), [{"words": A.delete_yes}, {"words": A.delete_no}], func(n: int):
+		if n == 0:
+			go.call())
+	return true
+
+
+## Delete the service nearest a spot, if one is within reach of the click. True if one went. that (if given) = this very one.
+func remove_service(at: Vector2, that := {}) -> bool:
+	var best := placed_at(at, that)
+	if best < 0:
+		return false
+	var why := cannot_remove(best)
+	if why != "":
+		note = why
+		if game_ui:
+			game_ui.toast(why)
+		return false
+	var gone: Dictionary = services[best]
+	var gt := int(gone.get("town", 0))
+	if str(gone.kind) == Cisterns.KIND:
+		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
@@ -2745,7 +2769,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 			Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
 		Records.note(int(pb2.id), "wood", "back", int(back.wood))
 		Records.note(int(pb2.id), "stone", "back", int(back.stone))
-		note = "Took the pier away: %s came back." % Piers.price(back)
+		note = "Deleted the pier: %s came back." % Piers.price(back)
 	else:
 		Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
 	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
@@ -3818,7 +3842,7 @@ func _click() -> void:
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
 		return
-	if tool == "delete" and remove_service(_hover):
+	if tool == "delete" and ask_remove(_hover):
 		return
 	if tool == "draw":
 		var sn := plots.snap(_hover, drawing)

@@ -296,15 +296,15 @@ static func front_check(kind: String, at: Vector2, services: Array) -> String:
 	return ""
 
 
-## May this placed thing be taken away? A well with stalls in its piazza may not.
+## May this placed thing be deleted? A well with stalls in its piazza may not.
 static func remove_check(index: int, services: Array) -> String:
 	if index < 0 or index >= services.size() or not is_well(str(services[index].kind)):
 		return ""
 	for s in services:
 		if is_stall(str(s.kind)) and town_at(s.at, services) == index:
-			return "Take the stalls in its piazza away first."
+			return "Delete the stalls on its piazza first."
 		if fronts(str(s.kind)) and front_town(s.at, services) == index:
-			return "Take the %s on its piazza away first." % str(s.kind).replace("_", " ")
+			return "Delete the %s on its piazza first." % str(s.kind).replace("_", " ")
 	return ""
 
 
