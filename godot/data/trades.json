@@ -972,7 +972,7 @@
     "all": "Resting: the town holds %d %s, enough",
     "tiles": "Only roof tiles: the town holds %d %s, enough",
     "door": "Makes less: the town holds %d %s, enough",
-    "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
+    "at_door": "%d %s famil%s no %s or store house in carrying reach: what they make waits at their door for a boat", "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
    }
   },
   "most_units": 200

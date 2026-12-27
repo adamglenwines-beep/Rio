@@ -2788,7 +2788,7 @@ func live_held(tid: int, good: String) -> int:
 	var n := 0
 	var T: Dictionary = LiveFish.towns[tid]
 	for k in T.places:
-		if str(k).begins_with("store:") or str(k).begins_with("stall:"):
+		if str(k).begins_with("store:") or str(k).begins_with("stall:") or (str(k).begins_with("land:") and GoodsLive.has(good)):
 			n += LiveFish.held_food(T, str(k), good)
 	return n
 

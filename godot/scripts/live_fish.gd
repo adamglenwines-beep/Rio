@@ -970,7 +970,7 @@ static func wanted_foods(T: Dictionary, f: String) -> Array:
 ## T5: take `n` crates of a food from a town's stores, then its stalls (boat routes and the trade post took them).
 static func ship_food(T: Dictionary, good: String, n: int) -> int:
 	var got := 0
-	for pass_k in ["store:", "stall:"]:
+	for pass_k in ["store:", "stall:"] + (["land:"] if GoodsLive.has(good) else []):   # (O11: and what lies at a maker's door)
 		for key in T.places.keys():
 			if got >= n or not str(key).begins_with(pass_k):
 				continue

@@ -822,6 +822,12 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			G.carried += spare
 			if spare > 0 or (live and rest_n > 0):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "store": int(stores[store].service)})
+		elif to < 0 and live and GoodsLive.has(GoodsLive.key_of(str(T.good))):   # O11: nobody can fetch it by land: it lies at the maker's door (until there is enough) for a boat or the trading ship
+			G.no_stall += spare
+			if spare > 0:
+				(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": str(T.good), "n": spare})
+				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "words": str(cfg.keeping.rest.words.at_door) % [fishers, job, "y has" if fishers == 1 else "ies have",
+					str(cfg.goods[T.good].get("place", "%s stall" % str(T.good)))]})
 		elif to < 0 and live and Keeping.rests(str(T.good)):      # O8, O9: it keeps, and nobody could fetch it: then it is not made
 			G.caught -= spare
 			out.makers[-1].made -= spare

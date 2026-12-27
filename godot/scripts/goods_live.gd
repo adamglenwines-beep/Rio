@@ -68,12 +68,18 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 		L.n = int(tr.n)
 		L.to = to
 		L.eff = way.call(L.at, at_key[to])
+	for hp in w.get("heaps", []):                             # no stall or store house in reach: it lies at his door; a boat route or the trading ship takes it from there
+		var g := key_of(str(hp.good))
+		if has(g) and at_of.has(str(hp.id)):
+			var L: Dictionary = land.call(str(hp.id), g)
+			L.n = int(hp.n)
+			L.keep = 1 << 30
 	var T: Dictionary = LiveFish.towns.get(tid, {"places": {}})
 	for d in w.get("doors", []):                              # A2: in the smallest towns the neighbours fetch it at the maker's own door: what they want of it stays there, on his heap
 		var g := key_of(str(d.good))
 		if has(g) and int(d.sold) > 0 and at_of.has(str(d.door)):
 			var L: Dictionary = land.call(str(d.door), g)
-			L.keep = int(d.sold)
+			L.keep = maxi(int(L.keep), int(d.sold))
 			L.n = int(L.n) + maxi(0, int(d.sold) - LiveFish.held_food(T, "land:" + str(L.house), g))
 	var buys := {}
 	for g0 in w.get("buys", {}):
