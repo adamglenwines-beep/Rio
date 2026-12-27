@@ -7,6 +7,9 @@ extends RefCounted
 ##   bend()  the last piece of a course laid anew, clear of decks, walls, shallow water and the boats at their places; pose() reads it.
 
 static var cfg := {}
+static var _hard := []                     # everything solid in the water, and for which set of places
+static var _hard_for := -1
+static var spent := [0, 0, 0, 0]            # how long looking for one took: the last, how many, the longest, all (microseconds; for the test)
 static var _bends := {}                    # what was found: for this course, this place and these neighbours
 
 
@@ -118,34 +121,36 @@ static func bend(course: PackedVector2Array, yaw: float, kind: String, hard: Arr
 	var here := course[-1]
 	var h := Vector2(sin(yaw), cos(yaw))
 	var total := BoatRoutes.length(course)
-	var tries := []
-	for from: float in B.from:
-		if from > total * 0.8:
-			continue
-		var u := (total - from) / total
-		var a: Vector2 = BoatRoutes.along(course, u).at
-		var t: Vector2 = (BoatRoutes.along(course, u + 0.5 / total).at - BoatRoutes.along(course, u - 2.5 / total).at).normalized()
-		for m: float in B.straight[kind]:
-			for deg: float in (B.aside if sides else [0]):
-				var e := h.rotated(deg_to_rad(deg))
-				var b := here - e * m
-				var d := a.distance_to(b)
-				if d < 2.0:
+	for asides: Array in ([[0], B.aside.slice(1)] if sides else [[0]]):   # (straight in, if it can)
+		var tries := []
+		for from: float in B.from:
+			if from > total * 0.8:
+				continue
+			var u := (total - from) / total
+			var a: Vector2 = BoatRoutes.along(course, u).at
+			var t: Vector2 = (BoatRoutes.along(course, u + 0.5 / total).at - BoatRoutes.along(course, u - 2.5 / total).at).normalized()
+			for m: float in B.straight[kind]:
+				for deg: float in asides:
+					var e := h.rotated(deg_to_rad(deg))
+					var b := here - e * m
+					var d := a.distance_to(b)
+					if d < 2.0:
+						continue
+					for pull: float in B.pull:
+						var c := [a, a + t * d * minf(pull, 0.9), b - e * d * pull, b, here]
+						tries.append([maxf(0.0, _sharp(c) * float(B.radius[kind]) - 1.0) + absf(deg) * 0.006 - m * 0.012 - from * 0.008 + pull * 0.1, c, from])
+		tries.sort_custom(func(x, y): return x[0] < y[0])
+		for keeps: float in [float(B.keeps), 0.05]:
+			var n := 0
+			for w in tries:
+				n += 1
+				if n > 30 or float(w[0]) > 3.0:                      # (tighter than any boat turns: rather as it was)
+					break
+				if not _may(w[1], size, hard, deep, keeps):
 					continue
-				for pull: float in B.pull:
-					var c := [a, a + t * d * pull, b - e * d * pull, b, here]
-					var sharp := _sharp(c)
-					tries.append([maxf(0.0, sharp * float(B.radius[kind]) - 1.0) + absf(deg) * 0.006 - m * 0.012 - from * 0.008, c, from])
-	tries.sort_custom(func(x, y): return x[0] < y[0])
-	for keeps: float in [float(B.keeps), 0.05]:
-		var n := 0
-		for w in tries:
-			n += 1
-			if n > 60 or float(w[0]) > 3.0:                        # (tighter than any boat turns: rather as it was)
-				break
-			var out := _laid(w[1], float(w[2]), yaw, size)
-			if _clear(out, size, hard, deep, keeps):
-				return out
+				var out := _laid(w[1], float(w[2]), yaw, size)
+				if _clear(out, size, hard, deep, keeps):
+					return out
 	return {}
 
 
@@ -154,14 +159,44 @@ static func _sharp(c: Array) -> float:
 	var most := 0.0
 	var a: Vector2 = c[0]
 	var was := Vector2.ZERO
-	for i in range(1, 13):
-		var p: Vector2 = (c[0] as Vector2).bezier_interpolate(c[1], c[2], c[3], i / 12.0)
+	for i in range(1, 11):
+		var p := (c[0] as Vector2).bezier_interpolate(c[1], c[2], c[3], i / 10.0)
 		var d := p - a
 		if was != Vector2.ZERO:
 			most = maxf(most, absf(was.angle_to(d)) / maxf(0.05, (was.length() + d.length()) * 0.5))
 		was = d
 		a = p
 	return most
+
+
+## A quick look first, at its middle and its bow only: most ways that will not do are out by that.
+static func _may(c: Array, size: Vector2, hard: Array, deep: Callable, keeps: float) -> bool:
+	var r := size.y * 0.5 + keeps * 0.5
+	var was: Vector2 = c[0]
+	for i in range(1, 15):
+		var p: Vector2 = (c[0] as Vector2).bezier_interpolate(c[1], c[2], c[3], i / 14.0)
+		var bow := p + (p - was).normalized() * size.x * 0.34
+		was = p
+		if not deep.call(p):
+			return false
+		for o in hard:
+			if (o.c as Vector2).distance_to(p) > float(o.r) + size.x * 0.5:
+				continue
+			var poly: Array = o.p
+			for q: Vector2 in [p, bow]:
+				var least := INF
+				var inside := true
+				var side := 0.0
+				for j in poly.size():
+					var a: Vector2 = poly[j]
+					var b: Vector2 = poly[(j + 1) % poly.size()]
+					least = minf(least, Geometry2D.get_closest_point_to_segment(q, a, b).distance_squared_to(q))
+					var s := signf((b - a).cross(q - a))
+					inside = inside and (side == 0.0 or s == side)
+					side = s
+				if inside or least < r * r * 0.8:
+					return false
+	return true
 
 
 static func _laid(c: Array, from: float, yaw: float, size: Vector2) -> Dictionary:
@@ -285,19 +320,24 @@ static func into(f: PlotField, course: PackedVector2Array, sp: Dictionary, kind:
 	if _bends.size() > 200:
 		_bends.clear()
 	var here: Vector2 = sp.at
+	if _hard_for != hm.version:
+		_hard_for = hm.version
+		_hard = []
+		for h in hm.hosts():
+			for q in Piers.shapes(h.line, 0.0):
+				_hard.append(["", HarbourMaster.solid(Array(q))])
+		for s in f.services:
+			if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
+				_hard.append(["", HarbourMaster.solid(Array(PlotField.dockhouse_rect(s, 0.0)))])
+		for k in hm.spots:
+			var o: Dictionary = hm.spots[k]
+			if not o.poly.is_empty():
+				var z := Mooring.size_of(o.kind)
+				_hard.append([k, HarbourMaster.solid(HarbourMaster.hull(o.at, Vector2(sin(o.yaw), cos(o.yaw)), z.x, z.y))])
 	var hard := []
-	for h in hm.hosts():
-		for q in Piers.shapes(h.line, 0.0):
-			hard.append(HarbourMaster.solid(Array(q)))
-	for s in f.services:
-		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
-			hard.append(HarbourMaster.solid(Array(PlotField.dockhouse_rect(s, 0.0))))
-	for k in hm.spots:
-		var o: Dictionary = hm.spots[k]
-		if not k in own and not o.poly.is_empty():
-			var z := Mooring.size_of(o.kind)
-			hard.append(HarbourMaster.solid(HarbourMaster.hull(o.at, Vector2(sin(o.yaw), cos(o.yaw)), z.x, z.y)))
-	hard = hard.filter(func(o): return (o.c as Vector2).distance_to(here) < float(o.r) + 48.0)
+	for o in _hard:
+		if (o[1].c as Vector2).distance_to(here) < float(o[1].r) + 48.0 and not o[0] in own:
+			hard.append(o[1])
 	var need := 0.45 if kind == "gozzo" else 0.8
 	var blocks := f.sea_blocks()
 	var beach := str(sp.get("how", "")) in ["beach", "ramp"]
@@ -305,6 +345,8 @@ static func into(f: PlotField, course: PackedVector2Array, sp: Dictionary, kind:
 		if beach and p.distance_to(here) < 8.0:
 			return true
 		return PlotField.height(p.x, p.y) < -need and not Mooring.within(blocks, p)
+	var t0 := Time.get_ticks_usec()
 	var w := bend(course, float(sp.yaw), kind, hard, deep, kind != "gozzo")
+	spent = [Time.get_ticks_usec() - t0, spent[1] + 1, maxi(spent[2], Time.get_ticks_usec() - t0), spent[3] + Time.get_ticks_usec() - t0]
 	_bends[key] = w
 	return w

@@ -846,6 +846,10 @@ func round_boats(c: PackedVector2Array, own: Array) -> PackedVector2Array:
 		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
 			decks.append(PlotField.dockhouse_rect(s, 1.6))
 	c = c.duplicate()
+	var mine := []
+	for k in own:
+		if spots.has(k):
+			mine.append(spots[k].at)
 	for k in spots:
 		var o: Dictionary = spots[k]
 		if k in own or o.poly.is_empty() or o.how == "beach":
@@ -854,6 +858,9 @@ func round_boats(c: PackedVector2Array, own: Array) -> PackedVector2Array:
 		while i < c.size() - 1 and c.size() < 60:
 			var p := c[i]
 			var q := c[i + 1]
+			if mine.any(func(e): return (e as Vector2).distance_to(p) < 0.5 or (e as Vector2).distance_to(q) < 0.5):
+				i += 1                                             # N35: straight out of its own berth and into it, as the harbour master laid it out: round the next boat, 3 m off, it went right through it
+				continue
 			if p.distance_to(q) > 1.0 and Plots._overlap(HarbourMaster.strip(p, q, 3.4, 0.0), o.poly):
 				var side := (q - p).orthogonal().normalized()
 				if side.dot((o.at as Vector2) - p) > 0.0:

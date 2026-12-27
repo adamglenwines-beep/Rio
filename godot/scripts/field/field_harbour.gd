@@ -545,6 +545,9 @@ func _lay_at(_tid: int, key: String) -> Dictionary:
 ## N35: a boat sent exploring, or off to found a town, leaves from the very place it lies at, and is not suddenly somewhere else. Its hours stay those of the way from
 ## the open water before the dock; it goes the first metres on top of that.
 func _from_mooring(v: Dictionary, sp: Dictionary) -> void:
+	if str(sp.get("how", "")) == "beach":                      # (pushed off: from where it floats free)
+		var at: Vector2 = (sp.at as Vector2) + (sp.beach.dir as Vector2) * BeachHaul.launch(sp.beach)
+		sp = {"at": at, "yaw": sp.yaw, "how": "buoy", "key": sp.key, "way": [at + (sp.beach.dir as Vector2) * BeachHaul.backs(sp)]}
 	if sp.is_empty() or not str(sp.get("how", "")) in ["deck", "buoy"] or not v.has("path") or (sp.at as Vector2).distance_to(v.path[0]) > float(ComesIn.cfg.leaves.reach):
 		return
 	var c := moorings().from_berth(sp, v.b)
