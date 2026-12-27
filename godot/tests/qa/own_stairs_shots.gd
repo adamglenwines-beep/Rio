@@ -74,7 +74,7 @@ func shoot(kind: String) -> void:
 func show_ghost(L: Dictionary) -> void:
 	f._hover_ok = true
 	f.stairs()._ghost = L
-	f.stairs()._ghost_for = hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, int(Towns.book(f.owner_town(f._hover, true)).stock.get("stone", 0))])
+	f.stairs()._ghost_for = hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Towns.books.values().map(func(b): return b.stock.get("stone", 0))])
 	f._draw_preview()
 
 

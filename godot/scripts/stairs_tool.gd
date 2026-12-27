@@ -276,7 +276,9 @@ func _edges() -> Array:
 	var ns: Array = f.plots.nearest_sample(h)                      # (the slow part is to find the road: the spot where the ray comes through its height is asked of the same one)
 	if int(ns[0]) >= 0 and int(ns[0]) < f.lane_ys.size():
 		for p: Vector2 in [h, _on_y(f.lane_ys[int(ns[0])][int(ns[1])])]:
-			out.append_array(_lane_side(int(ns[0]), int(ns[1]), p, near * 0.6))
+			for E in _lane_side(int(ns[0]), int(ns[1]), p, near * 0.6):
+				if not out.any(func(o): return o.on == "lane" and (o.top as Vector2).distance_to(E.top) < 0.5):   # (the same spot twice)
+					out.append(E)
 	out.append_array(_terrace_edges(h, near))
 	return out
 
@@ -357,7 +359,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 func look() -> Dictionary:
 	if not f._hover_ok:
 		return {}
-	var key := hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, int(Towns.book(f.owner_town(f._hover, true)).stock.get("stone", 0))])
+	var key := hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Towns.books.values().map(func(b): return b.stock.get("stone", 0))])
 	if key == _ghost_for:
 		return _ghost
 	_ghost_for = key
