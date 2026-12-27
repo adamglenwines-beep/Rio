@@ -1,5 +1,5 @@
 AT='/home/user/wt/salt'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2400
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/salt/fresh3.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/salt/fresh3.log')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/salt/n1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/home/user/wt/salt/godot/tests/qa/salting_shots.gd' '--shot=/tmp/claude-0/s/694582732614/scratchpad/salt/n1')

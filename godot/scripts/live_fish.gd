@@ -537,8 +537,8 @@ static func _step(T: Dictionary, t: float) -> void:
 	# 4. store houses send on to their stalls: mules and carts wait for a full load, porters take 3
 	if not (NewTime.on and not day_time(t)):
 		if RealCarry.on:
-			_store_legs(T, t)
 			Salting.bring(T, t)                                  # O7: last night's salted fish, to a store house
+			_store_legs(T, t)
 		else:
 			_store_runs(T, t)
 	# 5. person 2 of each family walks to its stall and back with one crate, once a day, when the larder has room

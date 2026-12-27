@@ -252,7 +252,7 @@ static func _why(T: Dictionary, place: String, note: Dictionary) -> String:
 	return "busy" if near.all(func(H): return int(note.saved.get(str(H.at), 0)) >= int(rule().takes_live.most)) else "hands"
 
 
-## In the morning, once the day's food is under way: the salted fish goes to the store house.
+## In the morning, first of all: the salted fish goes to the store house. (Last of all, it lay there for a day and more in a town whose few porters are always out; and the way is short.)
 static func bring(T: Dictionary, t: float) -> void:
 	for H in houses(T):
 		var key := str(H.key)

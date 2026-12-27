@@ -40,8 +40,8 @@ func run(m) -> void:
 			for g in ["fish", "anchovies", "tuna", "shellfish"]:
 				if e.goods.has(g):
 					lost[g] = int(e.goods[g].by.get("spoiled", 0))
-			print("Salting: day %d town %d: spoiled %s; salt %d, salted fish %d (sold %d), coin %d, families %d; %s" % [int(e.day), tid, str(lost), int(b.stock.get("salt", 0)), int(b.stock.get("salted_fish", 0)),
-				int((e.goods.get("salted_fish", {}) as Dictionary).get("by", {}).get("bought", 0)), int(b.purse), Play.families(tid), str(T.get("salt_note", "no salting house"))])
+			print("Salting: day %d town %d: spoiled %s; salt %d, salted fish %d of %d (sold %d, sent away %d), hungry %d, coin %d, families %d; %s" % [int(e.day), tid, str(lost), int(b.stock.get("salt", 0)), int(b.stock.get("salted_fish", 0)),
+				int(b.stock.get("salted_fish", 0)) + Salting.room_in(b), int((e.goods.get("salted_fish", {}) as Dictionary).get("by", {}).get("bought", 0)), int((e.goods.get("salted_fish", {}) as Dictionary).get("out", 0)), (T.get("hungry", {}) as Dictionary).size(), int(b.purse), Play.families(tid), str(T.get("salt_note", "no salting house"))])
 			for H in Salting.houses(T):
 				var ways := []
 				for k in H.ways:
@@ -93,4 +93,4 @@ func _hours(tid: int, seen: Dictionary) -> void:
 			n += int(b[0]) if int(b[1]) < int(T.day) and LiveFish.food_of(b) in ["fish", "tuna", "anchovies"] else 0
 		if n > 0:
 			old[k] = [n, Salting.leftover(T, k)]
-	print("Salting:      %.1f: free %s, busy %s; carried now %s; from before today [all, left over] %s" % [T.hour, str(free), str(busy), str(legs), str(old)])
+	print("Salting:      %.1f: stock %d and %d not there yet; free %s, busy %s; carried now %s; from before today [all, left over] %s" % [T.hour, int(Towns.book(tid).stock.get("salted_fish", 0)), Salting.fresh(T), str(free), str(busy), str(legs), str(old)])
