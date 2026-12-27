@@ -1179,6 +1179,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.484 · The cart shed can be seen again
+- The cart shed (90 coin) worked but could not be seen from v1.473 to v1.483: it used the old olive press's model, and that went out when the press became a house. It has its own entry again (`CART_SHED` in `scripts/main.gd`).
+- Turned by hand away from a lane, the building now turns too, not only its footing.
+- New rule test: `tests/named_buildings_test.gd`: every building that `data/households.json` places by name has a model.
+- Picture: `docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg`.
+
 ## v1.483 · Salt pans, and imported salt costs more
 - **Salt pans** (O14): a new button behind the terrace icon, beside the crops. Click a place by the sea on **Palmaria or Giannutri**: the game finds the shape by itself, about 600 m² of low stepped pools along the shore, round rocks and whatever stands there. Its outline is under the pointer before the click: green, amber when coin or stone is short, red where there is no room (with the reason).
 - **Several side by side** go on in the same lines, with a path between them. They cost 60 coin and 20 stone each. Ctrl+Z takes the last one back.
