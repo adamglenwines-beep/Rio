@@ -27,6 +27,15 @@ func plan(rng: RandomNumberGenerator) -> Dictionary:
 	for s in ["store:0", "store:5"]:
 		for g in [["stall:1", "fish"], ["stall:2", "lemons"], ["stall:3", "bread"], ["stall:1", "tuna"], ["stall:2", "bread"]]:
 			links.append({"from": s, "to": g[0], "goods": [g[1]], "eff": rng.randf_range(30, 160), "cart": rng.randf() < 0.4, "mules": 2 if s == "store:5" else 0})
+	for i in 4:                                              # O11: firewood, pottery and wine: several families a house, one house keeps some for its neighbours
+		var good: String = ["fuel", "fuel", "pottery", "wine"][i]
+		landings.append({"house": "g%d#%s" % [i, good], "at": Vector2(i, 5), "n": rng.randi_range(4, 30), "own": ["g%d/0" % i, "g%d/1" % i], "fams": 2, "to": ["store:0", "store:5"][i % 2], "eff": rng.randf_range(20, 200),
+			"hour": rng.randf_range(6.5, 8.5), "good": good, "keep": 3 if i == 1 else 0, "cart": i == 0})
+	var buys := {}
+	for g in [["stall:7", "fuel"], ["stall:8", "pottery"], ["stall:9", "wine"]]:
+		for s in ["store:0", "store:5"]:
+			links.append({"from": s, "to": g[0], "goods": [g[1]], "eff": rng.randf_range(30, 160), "cart": rng.randf() < 0.4, "mules": 2 if s == "store:5" else 0})
+		buys[g[1]] = range(30).map(func(i): return [float(i), "h%d" % i, 1, [g[0]] if g[1] != "fuel" or i % 3 > 0 else ["land:g1#fuel", g[0]]])
 	var shoppers := []
 	for i in 30:
 		var o := []
@@ -35,7 +44,7 @@ func plan(rng: RandomNumberGenerator) -> Dictionary:
 				o.append({"stall": g[0], "good": g[1], "eff": rng.randf_range(20, 120)})
 		if not o.is_empty():
 			shoppers.append({"fam": "h%d/0" % i, "stall": o[0].stall, "eff": o[0].eff, "first": rng.randf() < 0.7, "options": o})
-	return {"landings": landings, "links": links, "shoppers": shoppers, "carriers": {"mule": 1, "cart": 1, "porter": 4}, "places": ["store:0", "store:5", "stall:1", "stall:2", "stall:3", "salt:4"], "fallback": {},
+	return {"landings": landings, "links": links, "shoppers": shoppers, "carriers": {"mule": 1, "cart": 1, "porter": 4}, "places": ["store:0", "store:5", "stall:1", "stall:2", "stall:3", "salt:4", "stall:7", "stall:8", "stall:9"], "fallback": {}, "buys": buys,
 		"caps": {"stall:2|lemons": {"market": "", "good": "lemons", "most": 9}},
 		"salting": {"houses": [{"key": "salt:4", "at": "a", "ways": {"stall:1": 60.0, "store:0": 80.0, "land:f0": 100.0}, "store": "store:0", "eff": 60.0}], "sellers": {"stall:1": "h3"}}}
 
@@ -86,7 +95,7 @@ func _init() -> void:
 	ok(who.call(3, false) == "porter:1" and who.call(3, false, 11.0) == "porter:0", "the next one goes while the first is out, and he again when he is back")
 	WhoCarries.goes(T, "porter:0", 20.0)
 	WhoCarries.goes(T, "porter:1", 20.0)
-	ok(who.call(5, false) == "-" and who.call(5, false, 17.5) == "mule:town:0", "with the porters out the mule waits for them (as v1.478; step 3 of O11 changes this)")
+	ok(who.call(5, false) == "mule:town:0" and who.call(3, false) == "-" and who.call(3, false, 17.5) == "mule:town:0", "with the porters out the mule takes 5 of its 12, but not 3 (O11 step 3: from a third of its load on; it waited for them before)")
 	WhoCarries.new_day(T)
 	ok(WhoCarries.is_free(T, "porter:1", 0.0), "the hours of a new day begin again")
 	ok(LiveFish.load_of("child", "stone") == 0 and LiveFish.load_of("person", "stone") == 1 and LiveFish.load_of("mule", "stone") == 6, "stone takes two places: no child carries it")

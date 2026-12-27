@@ -355,7 +355,7 @@ static func _resting(town: Dictionary, houses: Array) -> Dictionary:
 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary:
 	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
 	var words := str(cfg.keeping.rest.words["little" if little else how])
-	var gname := str(cfg.goods[good].get("name", good)).trim_suffix(" (placeholder)")
+	var gname := str(cfg.keeping.rest.get("names", {}).get(good, cfg.goods[good].get("name", good))).trim_suffix(" (placeholder)")
 	return {"good": good, "how": "little" if little else how, "name": gname, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
 
 
@@ -834,6 +834,12 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			G.carried += spare
 			if spare > 0 or (live and rest_n > 0):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "store": int(stores[store].service)})
+		elif to < 0 and live and GoodsLive.has(GoodsLive.key_of(str(T.good))):   # O11: nobody can fetch it by land: it lies at the maker's door (until there is enough) for a boat or the trading ship
+			G.no_stall += spare
+			if spare > 0:
+				(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": str(T.good), "n": spare})
+				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "words": str(cfg.keeping.rest.words.at_door) % [fishers, job, "y has" if fishers == 1 else "ies have",
+					str(cfg.goods[T.good].get("place", "%s stall" % str(T.good)))]})
 		elif to < 0 and live and Keeping.rests(str(T.good)):      # O8, O9: it keeps, and nobody could fetch it: then it is not made
 			G.caught -= spare
 			out.makers[-1].made -= spare
@@ -968,6 +974,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		stalls[to]["from_stock"] = int(stalls[to].get("from_stock", 0)) + have
 	# 3. sales: every other family buys at a staffed stall in reach of its door, the nearest served first
 	var pairs := []
+	var buys := []
 	for k in stalls.size():
 		if not stalls[k].staffed:
 			continue
@@ -977,14 +984,21 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			if cfg.trades.has(fn) and cfg.trades[fn].get("good", "") == stalls[k].good:
 				continue                                     # they supply themselves
 			if efforts[k][h.id] <= reach:
+				if GoodsLive.has(GoodsLive.key_of(str(stalls[k].good))):   # O11: who can buy it where, for the live count
+					buys.append([float(efforts[k][h.id]), str(stalls[k].good), int(stalls[k].service), h.id, int(h.get("home_floors", 1))])
 				for f in int(h.get("home_floors", 1)):
 					pairs.append([efforts[k][h.id], k, "%s/%d" % [h.id, f]])
 	var sellers: Array = stalls + doors                        # A2: a door sells like a stall, to those in reach of it
 	for d in doors.size():
 		for h in houses:
 			if doors[d].eff.has(h.id):
+				if GoodsLive.has(GoodsLive.key_of(str(doors[d].good))):
+					buys.append([float(doors[d].eff[h.id]), str(doors[d].good), str(doors[d].door), h.id, int(h.get("home_floors", 1))])
 				for f in int(h.get("home_floors", 1)):
 					pairs.append([float(doors[d].eff[h.id]), stalls.size() + d, "%s/%d" % [h.id, f]])
+	buys.sort_custom(func(a, b): return [a[0], a[3], str(a[2])] < [b[0], b[3], str(b[2])])
+	for b in buys:
+		((out.get_or_add("buys", {}) as Dictionary).get_or_add(b[1], []) as Array).append([b[0], b[2], b[3], b[4]])
 	pairs.sort_custom(func(a, b):
 		if a[0] != b[0]:
 			return a[0] < b[0]
