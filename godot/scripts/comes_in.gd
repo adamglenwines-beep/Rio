@@ -8,7 +8,7 @@ extends RefCounted
 
 static var cfg := {}
 static var _hard := []                     # everything solid in the water, and for which set of places
-static var _hard_for := -1
+static var _hard_for := []
 static var spent := [0, 0, 0, 0]            # how long looking for one took: the last, how many, the longest, all (microseconds; for the test)
 static var _bends := {}                    # what was found: for this course, this place and these neighbours
 
@@ -16,6 +16,16 @@ static var _bends := {}                    # what was found: for this course, th
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/comes_in.json"))
+
+
+## A new town (NewGame): nothing found for the old one.
+static func reset() -> void:
+	_bends = {}
+	_hard = []
+	_hard_for = []
+	_asked = []
+	_pace = Vector2.ZERO
+	spent = [0, 0, 0, 0]
 
 
 static func on() -> bool:
@@ -144,7 +154,7 @@ static func bend(course: PackedVector2Array, yaw: float, kind: String, hard: Arr
 			var n := 0
 			for w in tries:
 				n += 1
-				if n > 30 or float(w[0]) > 3.0:                      # (tighter than any boat turns: rather as it was)
+				if n > 40 or float(w[0]) > 3.0:                      # (tighter than any boat turns: rather as it was)
 					break
 				if not _may(w[1], size, hard, deep, keeps):
 					continue
@@ -314,14 +324,15 @@ static func into(f: PlotField, course: PackedVector2Array, sp: Dictionary, kind:
 	if not on() or course.size() < 2:
 		return {}
 	var hm := f.moorings()
-	var key := hash([course, sp.at, sp.yaw, kind, hm.version])
+	var now := [f.get_instance_id(), hm.version]
+	var key := hash([course, sp.at, sp.yaw, kind, now])
 	if _bends.has(key):
 		return _bends[key]
 	if _bends.size() > 200:
 		_bends.clear()
 	var here: Vector2 = sp.at
-	if _hard_for != hm.version:
-		_hard_for = hm.version
+	if _hard_for != now:
+		_hard_for = now
 		_hard = []
 		for h in hm.hosts():
 			for q in Piers.shapes(h.line, 0.0):

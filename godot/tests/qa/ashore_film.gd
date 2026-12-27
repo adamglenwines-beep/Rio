@@ -50,3 +50,4 @@ func run(m) -> void:
 				print("Ashore film: picture %d at %.2f" % [n, Coin.clock - ends])
 			n += 1
 	print("Ashore film: %d pictures" % n)
+	m.get_tree().quit()

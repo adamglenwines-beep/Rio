@@ -23,6 +23,7 @@ func run(m) -> void:
 	var day := float(Coin.cfg.rent.every_seconds)
 	if QA.has("send"):
 		await _send(m)
+		m.get_tree().quit()
 		return
 	var from := float(QA.arg("at", "0")) * day
 	var n := int(float(QA.arg("for", "1")) * day / 0.2)
@@ -76,6 +77,7 @@ func run(m) -> void:
 	var file := FileAccess.open(QA.arg("into", "user://ashore.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(out))
 	file.close()
+	m.get_tree().quit()
 
 
 func _note(tracks: Dictionary, key: String, b: Node3D) -> void:
