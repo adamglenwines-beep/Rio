@@ -1737,7 +1737,7 @@ func _shore_bake() -> void:
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
-			ShoreWaves.start(r.rect, wcfg.get("live", {}), dtex, wcfg.get("fronts", {}))       # V14
+			ShoreWaves.start(r.rect, wcfg.get("live", {}))       # V14
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -1898,7 +1898,7 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		if valley_water:
 			valley_water.shader = SeaMend.shader()
 			SeaBeds.numbers(valley_water, wcfg)                # (the floor's pictures are others)
