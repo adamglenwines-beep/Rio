@@ -1136,6 +1136,11 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 			var gy := quays().land_y(f1)
 			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
+		for k in 8:                                                # KA3: where the edge runs aslant or bends before the first step: paved up to it (there was a hole at one side)
+			var w := [side * (k / 4.0 - 1.0), side * ((k + 1) / 4.0 - 1.0)].map(func(sd: Vector2) -> Array: return [top + sd, _back_to(rim_pt, top + sd, out)])
+			if w[0][1] != w[0][0] or w[1][1] != w[1][0]:
+				pm.quad("piazza", _v3(w[0][0], y + 0.045) - off, _v3(w[1][0], y + 0.045) - off, _v3(w[1][1], y + 0.045) - off, _v3(w[0][1], y + 0.045) - off, Vector3.UP, Color(0.88, 0.86, 0.83))
+				pm.quad("piazza", _v3(w[0][1], y + 0.045) - off, _v3(w[1][1], y + 0.045) - off, _v3(w[1][0], y + 0.045) - off, _v3(w[0][0], y + 0.045) - off, Vector3.UP, Color(0.88, 0.86, 0.83))
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": int(fl[2]), "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	var ends := []                                             # KA7: both ends of every such house front: [the corner of the rim, the spot in the house, does the front end here]
@@ -1209,6 +1214,17 @@ func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array:
 	out.sort()
 	out.append(out[0] + TAU)
 	return PackedFloat32Array(out)
+
+
+## KA3: from a spot at the head of a flight back against its way to where the piazza's paving begins (at most 1.2 m: else the spot itself).
+func _back_to(rim: PackedVector2Array, p: Vector2, out: Vector2) -> Vector2:
+	if Geometry2D.is_point_in_polygon(p, rim):
+		return p
+	for i in rim.size():
+		var x = Geometry2D.segment_intersects_segment(p, p - out * 1.2, rim[i], rim[(i + 1) % rim.size()])
+		if x != null:
+			return x - out * 0.05
+	return p
 
 
 ## PL1: the levelled piazza's walls and kerb as separate stones (scripts/stone_wall.gd): a wall down to the
