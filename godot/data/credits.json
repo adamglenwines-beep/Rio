@@ -1,5 +1,5 @@
 {
- "_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game. picture = a photo-scanned surface under a licence that asks for no credit (CC0); listed all the same.",
+ "_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game. picture = a photo-scanned surface under a licence that asks for no credit (CC0); listed all the same. music = a recording the game plays (godot/music/).",
  "entries": [
   {
    "kind": "code",
@@ -46,6 +46,8 @@
    "work": "the MakeHuman base mesh, its shapes and bone weights",
    "url": "http://www.makehumancommunity.org",
    "licence": "CC0"
-  }
+  },
+  {"kind": "music", "in_game": true, "what": "Vivaldi, \"Winter\", Largo", "who": "John Harrison with the Wichita State University Chamber Players", "url": "https://archive.org/details/The_Four_Seasons_Vivaldi-10361", "licence": "CC BY-SA 3.0"},
+  {"kind": "music", "in_game": true, "what": "Braga, \"Angel's Serenade\" (1905)", "who": "Valentine Abt, mandolin, with orchestra", "url": "https://commons.wikimedia.org/wiki/File:Valentine_Abt_-_AngelsSerenade1905.ogg", "licence": "Public Domain Mark"}
  ]
 }

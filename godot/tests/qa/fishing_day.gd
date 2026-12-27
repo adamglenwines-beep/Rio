@@ -152,6 +152,7 @@ func _ramp() -> void:
 	_rich()
 	for h in _fishers():
 		var sp = f.shore_point(h.m)
+		BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 		var why: String = f.place_service("slipway", sp, true) if sp != null else "no shore"
 		print("Fishing day: a ramp for the house at %s: %s" % [h.m, "yes" if why == "" else why])
 		if why == "":

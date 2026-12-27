@@ -26,6 +26,7 @@ var tool_buttons := {}
 var strip: PanelContainer               # the row above the tool bar: what goes with the chosen tool
 var strip_box: HBoxContainer
 var strip_hint: Label
+var function_menu: FunctionMenu         # O17: the house functions, small squares
 var _strip_for := ""
 var strip_cards: HBoxContainer          # F3: the cards of the open Build group, above the slim row
 var build_group := ""                   # F3: which Build group is chosen ("" = none yet)
@@ -311,9 +312,94 @@ func _top_bar() -> void:
 			if field.picture_changed.is_valid():
 				field.picture_changed.call())
 		picture_btn.name = "PictureButton"
+	_music_row(mb)
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
 	mb.add_child(help)
+
+
+## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
+func _music_row(mb: Control) -> void:
+	var music := Music.new()
+	add_child(music)
+	var row := HBoxContainer.new()
+	row.name = "MusicRow"
+	mb.add_child(row)
+	var note := Control.new()
+	note.custom_minimum_size = Vector2(24, 24)
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	note.tooltip_text = "Music"
+	note.draw.connect(func() -> void:                      # two joined notes, drawn: not every font has the sign
+		var c := col("heading")
+		note.draw_circle(Vector2(6, 19), 4.0, c)
+		note.draw_circle(Vector2(18, 17), 4.0, c)
+		note.draw_line(Vector2(9, 19), Vector2(9, 5), c, 2.0)
+		note.draw_line(Vector2(21, 17), Vector2(21, 3), c, 2.0)
+		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0))
+	row.add_child(note)
+	var vol := HSlider.new()
+	vol.name = "MusicVolume"
+	vol.max_value = 1.0
+	vol.step = 0.05
+	vol.value = music.volume
+	vol.custom_minimum_size.x = 260
+	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.tooltip_text = "Music volume"
+	vol.value_changed.connect(music.set_volume)
+	row.add_child(vol)
+	var sw := CheckButton.new()
+	sw.name = "MusicOn"
+	sw.button_pressed = music.on
+	sw.focus_mode = Control.FOCUS_NONE
+	sw.tooltip_text = "Music on or off"
+	sw.toggled.connect(music.set_on)
+	row.add_child(sw)
+	var panel := _credits_panel()
+	_button(row, "©", "Credits: whose music, pictures and code.", func():
+		panel.visible = not panel.visible
+		if panel.visible:
+			panel.move_to_front()                              # over the goal card
+			panel.offset_right = menu.offset_right - menu.size.x - 8).name = "CreditsButton"
+	menu.visibility_changed.connect(func() -> void:
+		if not menu.visible:
+			panel.visible = false)
+
+
+## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
+func _credits_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "Credits"
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_top = under_clock() + 6
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.add_theme_stylebox_override("panel", panel_style(true))
+	panel.visible = false
+	add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(430, 460)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/credits.json")).entries
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.kind) == "music" and str(b.kind) != "music")
+	for e in all:
+		if not bool(e.in_game):
+			continue
+		var lines := PackedStringArray([str(e.what), str(e.who)])
+		for k in ["work", "licence", "notice", "url", "note"]:
+			if e.has(k):
+				lines.append(str(e[k]))
+		var l := style_label(Label.new(), "quiet")
+		l.text = "\n".join(lines)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(l)
+	return panel
 
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
@@ -654,6 +740,9 @@ func _tool_bar() -> void:
 	strip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip_hint.custom_minimum_size = Vector2(620, 0)
 	sv.add_child(strip_hint)
+	function_menu = FunctionMenu.new()                         # O17
+	function_menu.setup(self)
+	sv.add_child(function_menu)
 	sv.move_child(strip_hint, 1)                               # B3: cards, the hint, then the row touching the tool bar
 	# the bar fades in (data: fade_in)
 	for p in [tool_bar, strip]:
@@ -1058,24 +1147,7 @@ func _fill_strip() -> void:
 				field.brush_btn.pressed.emit()
 				update())
 		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
-			style_button(_button(strip_box, "One house", "Click a house to see who lives there and choose its function from a list.", func():
-				field.set_tool("use")
-				update()), t == "use")
-			for fn in field.function_list():
-				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), use_tip(str(fn))], func():
-					field.brush_use = fn
-					field.set_tool("paint")
-					update())
-				fb.name = "Brush_" + fn
-				var sw := ColorRect.new()
-				sw.name = "TradeColour"
-				sw.color = Trades.key_colour(fn)
-				sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				sw.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-				sw.offset_top = -5
-				fb.add_child(sw)
-				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
-				style_button(fb, t == "paint" and field.brush_use == fn)
+			pass                                               # O17: function_menu below, made once and kept
 		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
 			Households.ready()
 			for g in build_groups():
@@ -1108,6 +1180,17 @@ func _fill_strip() -> void:
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
+	function_menu.refresh()                                    # O17
+	if function_menu.visible:
+		strip_hint.text = function_menu.hint()
+	strip_hint.custom_minimum_size.x = 0.0 if function_menu.visible else 620.0
+
+
+## O17: how much higher than one row the strip stands while the house functions are open: the house card keeps clear of it too.
+func menu_extra() -> float:
+	if function_menu == null or not function_menu.visible:
+		return 0.0
+	return maxf(0.0, 8.0 - strip.offset_bottom + strip.get_combined_minimum_size().y - HouseCard.bottom_reserve())
 
 
 ## The Build groups (F3; data: ui.json build_groups), each with the placeable things of this
@@ -1191,7 +1274,7 @@ func _place_popup() -> void:
 	half = maxf(absf(edge.x - mid.x), 24.0)
 	p.reset_size()
 	var top := float(cfg.sizes.bar_height) + 8.0
-	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0)   # overnight 9: the house card stays clear of the toasts
+	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0) - menu_extra()   # overnight 9: the house card stays clear of the toasts
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x

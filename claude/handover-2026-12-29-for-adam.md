@@ -1,0 +1,38 @@
+# Handover for Adam
+
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.468).
+
+## 1. Finished
+- **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
+- **v1.466, the house functions menu (O17) and quicker arrows (O10):** open the house functions tool; hover the squares.
+- **v1.467, the foam (N2):** look at an open beach from your usual height, then close to the rocks. Test tools, "Sea: long foam fronts", switches between old and new.
+- **v1.468, the boat ramp stone by stone (N11):** place a ramp and watch it for a day at 10x.
+
+## 2. What I decided for you
+- **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
+
+- **N12, © list:** the game had no credits screen, so a small © in the Menu shows them. To drop it: say so.
+- **N12, how it plays:** 3 to 6 minutes of quiet between pieces, slider at 70%. Change: `godot/data/music.json`.
+- **N12, the loudness was set by measuring; nobody has listened to it.** To take a piece out: remove its line in `music.json`.
+- **O17, a click on a square changes the house you have chosen;** with no house chosen it is a brush, as before. To have only the brush back: say so.
+- **O17, the number on a square counts this town only.** To count all towns: say so.
+- **O17, the squares have the softer colours of the houses on the map,** not the stronger ones of the boxes view.
+- **N2, waves break a few metres off the sand,** not far out. Numbers: `godot/data/water.json`, "fronts".
+- **N2, sheltered beaches (Porto Vecchio) get no long front,** so they stay calm.
+- **N2, the pale sheet of water on the sand is fainter,** because it showed the jagged edge of the ground.
+- **N11, a ramp still costs 40 coin and no stone,** so the work starts at once. It takes one day; the masons rest at night. Number: `godot/data/boat_ramp.json`, `build.days`.
+- **N11, giving up half way** returns half the coin, as at a quay.
+
+## 3. Not finished
+- **N11, what falls short:** no masons are seen at work; the stones appear one after another.
+- **N2, what falls short:** close up the foam is flatter and creamier than in your stills. Not timed on your PC (in the cloud: no slower than the old foam, within 2%).
+- **O4:** measured on your PC: v1.464 stands still about 12.5 seconds in each minute in a late town at 10x. The first try is being timed there against it.
+- **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
+Everything on the list from O4 on.
+
+## 4. Try this first
+Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
+
+## 5. Questions for you
+- O4: only your PC can prove the 75%. The test script in Rio-reference (`pc-tests/README.md`) times it there by itself while its window is open; without it, please play about 20 minutes at 10x once O4 is out. When you are done with the tests: close that window and delete `C:\Adam\Games\Borgo-tests`.
+- O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
