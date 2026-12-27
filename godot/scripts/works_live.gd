@@ -192,7 +192,7 @@ static func _share_out(book: Dictionary, yards: Array) -> void:
 
 # ---------------------------------------------------------------- the day
 
-## Its own hours, for LiveDay.build (at the others a landing is due in any case).
+## What the works and workshops have done today.
 static func today(T: Dictionary) -> Dictionary:
 	if int(T.get("works", {}).get("day", -1)) != int(T.day):
 		T["works"] = {"day": int(T.day), "done": {}, "used": {}, "note": {}, "new": false}
@@ -276,7 +276,7 @@ static func use_up(T: Dictionary, D: LiveDay, key: String, good: String, n: int)
 
 ## From when on (today's hours) who needs this good at this door may fetch it himself: so long after somebody last set out with some, or some was used up. The night does not count.
 static func fetch_hour(T: Dictionary, key: String, good: String) -> float:
-	return maxf(LiveFish.since(T, key, good), float(Coin.cfg.day.dawn_hour)) + float(cfg().fetch_after_h)
+	return snappedf(maxf(LiveFish.since(T, key, good), float(Coin.cfg.day.dawn_hour)) + float(cfg().fetch_after_h), 0.01)   # (a round hour: two that are a hair apart would be one moment for LiveDay.next, and the second be missed)
 
 
 # ---------------------------------------------------------------- what others ask
