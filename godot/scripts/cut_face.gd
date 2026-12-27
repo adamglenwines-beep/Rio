@@ -67,7 +67,7 @@ func forget() -> void:
 func make(map: PackedByteArray, wide: int, land: Callable, ground: int, pace, me: int) -> bool:
 	var keys := _now.keys()
 	keys.sort()
-	_next_key = hash([keys, PlotField.maps_rect(), wide, ground])
+	_next_key = hash([keys, PlotField.maps_rect(), wide, ground]) if not keys.is_empty() else 1      # (nothing is cut: a new game is as clean as the first)
 	if _next_key == _key:
 		_next = _tiles
 		return true
