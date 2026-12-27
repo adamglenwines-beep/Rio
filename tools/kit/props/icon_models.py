@@ -168,6 +168,8 @@ def MAT(name):
         "tuna_back": lambda: flat("i_tunab", (0.10, 0.14, 0.30), rough=0.3, metallic=0.4),
         "tuna_belly": lambda: flat("i_tunaw", (0.80, 0.82, 0.86), rough=0.3, metallic=0.3),
         "tuna_fin": lambda: flat("i_tunaf", (0.96, 0.78, 0.12), rough=0.5),
+        "glaze": lambda: flat("i_glaze", (0.95, 0.90, 0.78), rough=0.25),
+        "cloth_blue_flat": lambda: flat("i_bluef", (0.14, 0.30, 0.62), rough=0.3),
         "crust": lambda: flat("i_crust", (0.70, 0.42, 0.16), rough=0.75),
         "crumb": lambda: flat("i_crumb", (0.95, 0.85, 0.62), rough=0.9),
     }
@@ -853,6 +855,20 @@ def bread():
     for x in (-0.11, -0.03, 0.05):
         box("crumb", (x - 0.012, -0.11, 0.0), (x + 0.012, 0.11, 0.012), m=TR((0, 0, 0.145), (0, 0.0, 0.35)))
     sphere("crust", 0.07, m=TR((0.17, -0.09, 0.04), scale=(1.1, 1.0, 0.65)))
+
+
+def pottery():
+    """Pottery (O17): a jug with a handle, its shoulder dipped in cream glaze with a blue line, and a bowl beside it."""
+    j = TR((-0.07, 0.03, 0))
+    lathe("terracotta", [(0, 0), (0.075, 0), (0.085, 0.012), (0.125, 0.09), (0.142, 0.16)], segs=40, m=j)
+    lathe("cloth_blue_flat", [(0.142, 0.16), (0.1435, 0.172), (0.142, 0.184)], segs=40, m=j)
+    lathe("glaze", [(0.142, 0.184), (0.128, 0.23), (0.09, 0.275), (0.066, 0.31), (0.064, 0.345), (0.082, 0.385),
+                    (0.074, 0.387), (0.054, 0.345), (0.05, 0.30)], segs=40, m=j)
+    cyl("dark", 0.058, 0.002, segs=24, m=TR((-0.07, 0.03, 0.345)))
+    torus("terracotta", 0.082, 0.017, m=TR((-0.17, 0.03, 0.275), (90, 0, 0), (0.95, 1.2, 1.0)), segs=28, tsegs=12)
+    b = TR((0.15, -0.1, 0))
+    lathe("terracotta", [(0, 0), (0.05, 0), (0.055, 0.014), (0.095, 0.055), (0.115, 0.1)], segs=36, m=b)
+    lathe("glaze", [(0.115, 0.1), (0.112, 0.106), (0.105, 0.1), (0.085, 0.058), (0.045, 0.026), (0, 0.022)], segs=36, m=b)
 
 
 def grape_bunch():

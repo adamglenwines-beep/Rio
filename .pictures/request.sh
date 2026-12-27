@@ -1,6 +1,5 @@
-AT='/home/user/wt/rod'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-rod'
-LIMIT=2400
+AT='/home/user/wt/base25'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-base25'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/rod/bench7.log' 'xvfb-run' '-a' '-s' '-screen 0 640x360x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/rod.gd' '--bench')
-export QUIET='1200'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/base25/cost2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' '/home/user/wt/base25/godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/stone_base.gd' '--cost')

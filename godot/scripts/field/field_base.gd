@@ -50,7 +50,8 @@ var households := Households.new()           # the household rules (v1.52); they
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
 var services_node := Node3D.new()            # what the services look like (v1.53)
-var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
+var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground (a map layer: hidden with no tool in hand)
+var stonework_mi := MeshInstance3D.new()     # N25: the plain buildings' bases, pads and footings: always drawn
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
 var brush_use := "fishing"                   # what the function brush gives (A4)
@@ -139,7 +140,6 @@ var _ghost := {}                            # issue 14: {"kind", "at", "turn", "
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
 var live_view: LiveView                     # L5
-var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
 static var _heights := {}
@@ -294,7 +294,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func live_hour() -> float
-@abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2
 @abstract func begin_site(placed: Dictionary) -> String
 @abstract func harbour_sites() -> HarbourSiteView
