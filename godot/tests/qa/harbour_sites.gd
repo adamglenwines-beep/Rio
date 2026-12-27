@@ -533,7 +533,8 @@ func _upgrades_first() -> void:
 			if not own and went < 0 and (id == "" or way == "clicked every day"):
 				if id == "":
 					id = str(f.ready_houses(0)[0])
-				said = f.approve_upgrade(id)
+				f.approve_all_upgrades(0)                          # N6: at the well; one house alone is refused while the town is short
+				said = str(f.upgrade_short.get(0, ""))
 				if BuildingWorks.list.size() == works:
 					check(said.ends_with(str(HarbourSite.cfg.words.by_itself)), "it says that it will move up by itself: " + said)
 			else:

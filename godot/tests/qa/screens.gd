@@ -81,6 +81,7 @@ func _N6() -> void:
 	print("  ready: %d; trades %s" % [list.size(), str(list.slice(0, 8).map(func(h): return h.get("use", "home")))])
 	check(not f._ready_marks.visible, "the marks are hidden")
 	var h: Dictionary = list[0]
+	await _short(list.slice(0, 3))
 	await m.play("play_test")._in_look(h.m, 60.0)
 	await _hold(KEY_SHIFT, true)
 	check(f._ready_marks.visible, "Shift held: they show")
@@ -137,6 +138,38 @@ func _N6() -> void:
 	check(Upgrades.auto_levels.has(str(lvl)) and not Upgrades.auto and left == 0, "ticked: every ready Lvl %d house moves up (%d left)" % [lvl, left])
 	await _panel("n6-card-ticked")
 	await m.play("play_test")._in_key(KEY_ESCAPE)
+
+
+## N6: a town that cannot pay: Shift and a click only says why, as the card does. Nothing is promised, the house stays ready.
+func _short(houses: Array) -> void:
+	var was := {}
+	for t in Towns.ids():
+		was[t] = Towns.book(t).stock.duplicate()
+		Towns.book(t).stock["lime"] = 0
+		Towns.book(t).stock["stone"] = 1
+	var n := _ready_list().size()
+	for h in houses:
+		var id: String = f.house_id(h)
+		var b := Towns.book(int(h.get("town", 0)))
+		var before := str([b.stock, b.purse, f.bar_promised(int(h.get("town", 0))), Upgrades.waiting])
+		await m.play("play_test")._in_look(h.m, 60.0)
+		await _hold(KEY_SHIFT, true)
+		await _click_house(h)
+		await _hold(KEY_SHIFT, false)
+		check(str(f.note).contains("needs") and str(f.note).contains("the town has"), "short of goods: it says why (%s)" % str(f.note))
+		check(Upgrades.ready.has(id) and not BuildingWorks.has(id) and _ready_list().size() == n, "short of goods: the house stays ready")
+		check(f._ready_marks.get_children().any(func(l): return str(l.get_meta("house")) == id), "short of goods: it keeps its mark")
+		check(str([b.stock, b.purse, f.bar_promised(int(h.get("town", 0))), Upgrades.waiting]) == before, "short of goods: stock, coin and the top bar stay as they are")
+	print("  short of goods, Shift and a click: ", f.note)
+	# the same for "Upgrade every ready house" at the well (a town where no quay, pier or breakwall is being built)
+	for t in Towns.ids().filter(func(q): return not f.has_site(q)):
+		var r: int = f.ready_houses(t).size()
+		var moved: int = f.approve_all_upgrades(t)
+		check(moved == 0 and f.ready_houses(t).size() == r and f.bar_promised(t).values().all(func(v): return int(v) == 0), "all at once, short of goods: still ready, nothing promised (%d moved, %d of %d ready, %s)" % [moved, f.ready_houses(t).size(), r, str(f.bar_promised(t))])
+	for t in was:
+		Towns.book(t).stock = was[t]
+	f.refresh(false)
+	check(_ready_list().size() == n, "goods again: as many ready as before")
 
 
 ## A lime kiln by a click in the Build menu's way, its card, - and +, and the Production screen says the same.
