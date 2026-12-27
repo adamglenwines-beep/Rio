@@ -1,0 +1,354 @@
+{
+ "about": "Borgo prop kit (branch kit-props). Made by tools/kit/props/*.py in Blender. Metres. Pivot: bottom-centre on the ground (boats: hull centre at the waterline / ground). Pieces face +Z in Godot. Material names are slots the game recolours; colours in the files are previews. 'AO' = baked ambient occlusion in vertex colour COLOR_0 (linear, multiply into albedo) where ao_baked is true. Variants/fill levels are child nodes: show one. size_m: w = x, d = depth (Godot z), h = height.",
+ "slots": {
+  "Wood": {
+   "preview_rgb": [
+    0.42,
+    0.3,
+    0.19
+   ],
+   "note": "standard kit slot"
+  },
+  "WoodPaint": {
+   "preview_rgb": [
+    0.22,
+    0.42,
+    0.3
+   ],
+   "note": "standard kit slot"
+  },
+  "Stone": {
+   "preview_rgb": [
+    0.56,
+    0.53,
+    0.49
+   ],
+   "note": "standard kit slot"
+  },
+  "Iron": {
+   "preview_rgb": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "note": "standard kit slot"
+  },
+  "Terracotta": {
+   "preview_rgb": [
+    0.66,
+    0.33,
+    0.2
+   ],
+   "note": "standard kit slot"
+  },
+  "Rope": {
+   "preview_rgb": [
+    0.62,
+    0.52,
+    0.36
+   ],
+   "note": "standard kit slot"
+  },
+  "Cloth": {
+   "preview_rgb": [
+    0.66,
+    0.57,
+    0.42
+   ],
+   "note": "standard kit slot"
+  },
+  "Wicker": {
+   "preview_rgb": [
+    0.6,
+    0.46,
+    0.27
+   ],
+   "note": "standard kit slot"
+  },
+  "Glass": {
+   "preview_rgb": [
+    0.1,
+    0.12,
+    0.13
+   ],
+   "note": "standard kit slot"
+  },
+  "LampGlow": {
+   "preview_rgb": [
+    1.0,
+    0.78,
+    0.45
+   ],
+   "note": "standard kit slot"
+  },
+  "HullPaint": {
+   "preview_rgb": [
+    0.86,
+    0.86,
+    0.83
+   ],
+   "note": "standard kit slot"
+  },
+  "HullTrim": {
+   "preview_rgb": [
+    0.1,
+    0.33,
+    0.62
+   ],
+   "note": "standard kit slot"
+  },
+  "Fish": {
+   "preview_rgb": [
+    0.55,
+    0.6,
+    0.64
+   ],
+   "note": "standard kit slot"
+  },
+  "Plant": {
+   "preview_rgb": [
+    0.17,
+    0.33,
+    0.12
+   ],
+   "note": "standard kit slot"
+  },
+  "Bark": {
+   "preview_rgb": [
+    0.27,
+    0.21,
+    0.15
+   ],
+   "note": "log bark (Wood is the cut end grain)"
+  },
+  "Fruit": {
+   "preview_rgb": [
+    0.25,
+    0.27,
+    0.12
+   ],
+   "note": "olives / lemons in baskets (preview colour differs per piece)"
+  },
+  "HullBottom": {
+   "preview_rgb": [
+    0.55,
+    0.12,
+    0.08
+   ],
+   "note": "antifouling below the boat's waterline"
+  },
+  "Net": {
+   "preview_rgb": [
+    0.55,
+    0.42,
+    0.3
+   ],
+   "note": "fishing net: small embedded RGBA mesh texture, alpha-clipped, double-sided"
+  },
+  "Cork": {
+   "preview_rgb": [
+    0.72,
+    0.52,
+    0.32
+   ],
+   "note": "cork net floats"
+  },
+  "Water": {
+   "preview_rgb": [
+    0.16,
+    0.27,
+    0.27
+   ],
+   "note": "still water surface in wells, fountains and troughs"
+  },
+  "Marble": {
+   "preview_rgb": [
+    0.85,
+    0.84,
+    0.8
+   ],
+   "note": "cafe table top"
+  },
+  "Soil": {
+   "preview_rgb": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "note": "earth in planters"
+  },
+  "WaterMask": {
+   "preview_rgb": [
+    0.2,
+    0.5,
+    0.9
+   ],
+   "note": "boat only: flat cap at the waterline inside the hull. Not for display: draw it depth-only / into a mask so the sea is not drawn inside the boat"
+  },
+  "FurnWood": {
+   "preview_rgb": [
+    0.52,
+    0.3,
+    0.16
+   ],
+   "note": "oiled chestnut: legs and rungs of the furniture maker's chairs and tables"
+  },
+  "FurnTop": {
+   "preview_rgb": [
+    0.62,
+    0.39,
+    0.22
+   ],
+   "note": "the same wood planed: table top, drawer, stool"
+  },
+  "Rush": {
+   "preview_rgb": [
+    0.76,
+    0.64,
+    0.38
+   ],
+   "note": "twisted rush of a chair's seat"
+  },
+  "PackPine": {
+   "preview_rgb": [
+    0.66,
+    0.53,
+    0.36
+   ],
+   "note": "rough pine laths of the crate furniture travels in"
+  },
+  "PackStraw": {
+   "preview_rgb": [
+    0.8,
+    0.68,
+    0.38
+   ],
+   "note": "the straw in it"
+  }
+ },
+ "groups": {
+  "furniture": {
+   "furniture": {
+    "file": "kit/props/furniture/furniture.glb",
+    "description": "What the furniture maker makes: a rush-seated chair, a small table with a drawer, a three-legged stool; ...Over: upside down, its seat at 0, to lie on a table.",
+    "slots": [
+     "FurnWood",
+     "Rush",
+     "FurnTop"
+    ],
+    "size_m": {
+     "w": 0.6,
+     "d": 0.52,
+     "h": 1.27,
+     "min_z": -0.41
+    },
+    "tris": 2952,
+    "tris_unique": 1656,
+    "ao_baked": true,
+    "variants": {
+     "Chair": {
+      "size_m": {
+       "w": 0.43,
+       "d": 0.46,
+       "h": 0.86,
+       "min_z": -0.0
+      },
+      "tris": 900,
+      "children": [
+       "ChairWood"
+      ]
+     },
+     "ChairOver": {
+      "size_m": {
+       "w": 0.43,
+       "d": 0.46,
+       "h": 0.86,
+       "min_z": -0.41
+      },
+      "tris": 900,
+      "children": [
+       "ChairOverWood"
+      ]
+     },
+     "Table": {
+      "size_m": {
+       "w": 0.6,
+       "d": 0.42,
+       "h": 0.6,
+       "min_z": 0.0
+      },
+      "tris": 360,
+      "children": [
+       "TableWood"
+      ]
+     },
+     "Stool": {
+      "size_m": {
+       "w": 0.29,
+       "d": 0.31,
+       "h": 0.4,
+       "min_z": -0.0
+      },
+      "tris": 396,
+      "children": [
+       "StoolWood"
+      ]
+     },
+     "StoolOver": {
+      "size_m": {
+       "w": 0.29,
+       "d": 0.31,
+       "h": 0.4,
+       "min_z": -0.0
+      },
+      "tris": 396,
+      "children": [
+       "StoolOverWood"
+      ]
+     }
+    }
+   },
+   "furniture_crate": {
+    "file": "kit/props/furniture/furniture_crate.glb",
+    "description": "A chair packed in straw in a crate of pine laths, its back out over the rim: for store house, quay and boats.",
+    "slots": [
+     "PackPine",
+     "PackStraw",
+     "FurnWood",
+     "Rush"
+    ],
+    "size_m": {
+     "w": 0.69,
+     "d": 0.6,
+     "h": 0.89,
+     "min_z": 0.0
+    },
+    "tris": 1952,
+    "tris_unique": 1952,
+    "ao_baked": true,
+    "variants": {
+     "CrateLaths": {
+      "size_m": {
+       "w": 0.69,
+       "d": 0.6,
+       "h": 0.52,
+       "min_z": 0.0
+      },
+      "tris": 1052,
+      "children": []
+     },
+     "CrateChair": {
+      "size_m": {
+       "w": 0.43,
+       "d": 0.46,
+       "h": 0.86,
+       "min_z": 0.03
+      },
+      "tris": 900,
+      "children": []
+     }
+    }
+   }
+  }
+ }
+}
