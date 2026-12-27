@@ -86,7 +86,39 @@ static func _gate(f: PlotField, A: Meets, all: Array, flights: Dictionary, c: Di
 		var way := (pts[c.i] - pts[clampi(c.i + int(c.go) * 2, 0, pts.size() - 1)]).normalized()
 		var slant := maxf(absf(way.dot(Meets._out_at(S.ring, pts[c.i]))), 0.05)
 		g["flat"] = minf(f.plots.half_w * sqrt(1.0 - minf(slant * slant, 1.0)) / slant, float(Meets.cfg.opening_most) * 0.5) + float(Meets.cfg.quay_flat)
+		if _tears(f, A, all[c.li], g):
+			g.how = "drop"
 	return g
+
+
+## O1: would steps of its own before a quay's edge draw a lane down (or up) at a spot where another lane meets it? They would tear the two apart: there is no room for them there.
+static func _tears(f: PlotField, A: Meets, ys: PackedFloat32Array, g: Dictionary) -> bool:
+	var C: Dictionary = Meets.cfg
+	var pts: PackedVector2Array = A.lines[g.li].pts
+	var to := come_to(ys, pts, g.i, g.go, g.want, 0.5 if _steep(ys, pts, g.i, g.go, float(C.stairs_look)) else minf(float(C.stairs), 0.5), 0.0, g.flat, false)
+	var moved := PackedVector2Array()
+	var i := int(g.i)
+	while i >= 0 and i < pts.size() and (absf(to[i] - ys[i]) > float(C.quay_moved) or i == int(g.i)):
+		moved.append(pts[i])
+		i += int(g.go)
+	if moved.size() < 2:
+		return false
+	var near := f.plots.half_w * 2.0
+	var box := Rect2(moved[0], Vector2.ZERO)
+	for p in moved:
+		box = box.expand(p)
+	box = box.grow(near + 2.0)
+	for o in A.lines.size():
+		if o == int(g.li):
+			continue
+		var P: PackedVector2Array = A.lines[o].pts
+		for k in P.size() - 1:
+			if box.has_point(P[k]) or box.has_point(P[k + 1]):
+				for j in moved.size() - 1:
+					var q := Geometry2D.get_closest_points_between_segments(moved[j], moved[j + 1], P[k], P[k + 1])
+					if q[0].distance_to(q[1]) < near:
+						return true
+	return false
 
 
 ## A lane by itself: the hill's height under it, a paving's where it lies on that.

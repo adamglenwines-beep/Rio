@@ -224,10 +224,17 @@ func _quay(p: Vector2, M) -> int:
 	return n if n >= 0 and M.surf[n].k == "quay" else -1
 
 
+## O1: does a lane come on to a quay at its height? (Where the quay's own flight or a wall stands there, that fills the corner.)
+func _level(li: int, quay: int, M) -> bool:
+	return M.gates_of(quay).any(func(g): return int(g.get("li", -1)) == li and g.how == "level")
+
+
 ## O1: a lane's edge that goes on to a quay between `from` (outside) and `to`: the bank goes round the corner to the back of the quay's wall, as rows like the spokes of a fan.
 ## Without them the hill stood on between the bank's end and the wall. [] where the quay's edge runs to the lane at a sharp angle: there the bank narrows by itself.
 func _round_corner(li: int, from: Vector2, to: Vector2, n: Vector2, y: float, s: float, quay: int, solid: Dictionary, M, side: float, out: Dictionary) -> Array:
 	var rows := []
+	if not _level(li, quay, M):
+		return rows
 	var P: PackedVector2Array = M.surf[quay].poly
 	for k in P.size():
 		var b := P[(k + 1) % P.size()]
@@ -255,7 +262,7 @@ func _round_corner(li: int, from: Vector2, to: Vector2, n: Vector2, y: float, s:
 func _to_quay(li: int, e: Vector2, way: Vector2, n: Vector2, y: float, s: float, solid: Dictionary, M, side: float, out: Dictionary) -> Array:
 	var mid := e - n * f.plots.half_w + way * 0.4
 	var quay := _quay(mid, M)
-	if quay < 0 or _quay(e, M) >= 0:
+	if quay < 0 or _quay(e, M) >= 0 or not _level(li, quay, M):
 		return []
 	var far := 0.05
 	while _quay(e + way * far, M) != quay:
