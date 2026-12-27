@@ -278,6 +278,7 @@ func _terrace(s: Dictionary, tid: int) -> String:
 	var stop := Terraces.town_stop(field, from, 110.0)
 	var best := {}
 	var why := "no room for a terrace there"
+	tool.crop = str(s.crop)                                    # (O13: he looks where it grows)
 	for ring in range(0, int(s.get("rings", 6)) + 1):
 		for k in (1 if ring == 0 else 12):
 			var q := from + Vector2.from_angle(TAU * k / 12.0) * float(s.get("step", 3.0)) * ring
@@ -375,6 +376,15 @@ func _do(s: Dictionary) -> String:
 			if why == "":
 				field.refresh(false)
 			return why
+		"press":                                            # O2: a plain home becomes an olive press, as with the place tool
+			var homes := _plain(tid, _v(s.near, str(s.get("island", ""))))
+			if homes.size() <= int(s.get("keep_plain", cfg.keep_plain)) + _staff_wanted(tid):
+				return "waiting for a plain home to make an olive press (%s has %d plain homes)" % [str(b.name), homes.size()]
+			var why_p: String = field.presses().make(homes[0])
+			if why_p == "":
+				field.refresh(false)
+				_say("the house at %s becomes an olive press (%s); purse now %d" % [homes[0].m, Coin.price("olive_press"), int(b.purse)])
+			return why_p
 		"explore":                                          # X3: send a boat to chart an island
 			if Chart.known(str(s.island)):
 				return ""

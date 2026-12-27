@@ -181,6 +181,11 @@ func _ready() -> void:
 	add_child(chain)
 	production.chain = chain
 	chain.back = func(g: String): production.open(g)
+	if PlotField.land == "island":
+		var fv := FertilityView.new()                           # O13: what grows where
+		fv.setup(field)
+		add_child(fv)
+		move_child(fv, 0)
 	update()
 
 
@@ -616,7 +621,7 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var C: Dictionary = cfg.bar
 	var short := Coin.cannot_afford(k)
 	var nm := (s.name as String).capitalize()
-	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip("Serves %s. Click, then click the ground." % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
 	square_style(b, false, false)
@@ -1073,6 +1078,15 @@ func _fill_strip() -> void:
 				cb.add_theme_constant_override("icon_max_width", 26)
 				cb.custom_minimum_size = Vector2(112, 0)
 				style_button(cb, field.terraces().crop == str(kind))
+			if field.fertility_view != null:                    # O13: where things grow, without building anything
+				var S13: Dictionary = Fertility.cfg.say
+				var fb := _button(strip_box, str(S13.button), wrap_tip(str(S13.button_tip)), field.fertility_view.toggle)
+				fb.name = "Terrace_Fertility"
+				fb.icon = load(str(Fertility.cfg.icons.button))
+				fb.expand_icon = true
+				fb.add_theme_constant_override("icon_max_width", 26)
+				fb.custom_minimum_size = Vector2(124, 0)
+				style_button(fb, field.fertility_view.layer)
 			if field.terraces().drawing():
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
