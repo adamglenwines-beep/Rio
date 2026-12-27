@@ -3000,6 +3000,9 @@ func on_new_ground(r: Rect2) -> void:
 		_steps.append([func():
 			_lane_heights()
 			_f2_begin()                                       # (what each step below is drawn from, asked again)
+			_cut_out()                                        # KA3: the earth beside a lane goes up to the ground as it is now
+			if banks.made > 0 and not after_parts.is_empty():
+				(after_parts[0] as Callable).call()            # (and the gravel there: the trodden ground)
 			var todo := [
 				[func(): _draw_empty(), "houses", "empty plots"],     # (a plot he has not approved may be built over: its outline lies on the new ground)
 				[func():

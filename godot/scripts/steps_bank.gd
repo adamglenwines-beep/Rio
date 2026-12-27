@@ -1,0 +1,666 @@
+extends RefCounted
+## KA3 (27 Dec 2026, Adam's photo 20): the earth beside steps, and beside a lane that lies lower than the hill. What lay over the ends of the steps was the
+## hill itself: it is cut away there (the same map of cut ground as under yards and piazzas), and a small bank of the ground's own earth goes from the
+## steps up to the hill. In the seam lie gravel (painted by the ground's shader, from the second half of the map of trodden ground), loose stones and dry tufts.
+## Only where open earth lies beside the edge: never before a house, a yard, paving or a wall, and never over a tread. Drawing only.
+## Numbers: data/steps_bank.json. Used by preload, without a class_name.
+##
+## The bank is worked out when the hill is cut (PlotField._cut_lanes) and put in the scene in the same moment as the cut, so there is never a hole.
+## Each lane's is kept until the lane or something beside it changes.
+
+const NONE := -1e9
+const COLS := 7                            # points of one row: under the edge, at it, three up the bank, on the hill, in it
+
+static var cfg := {}
+static var grass_mat: Material = null      # the hill grass's own (main.gd lends it), so that the tufts follow the hour with it
+static var _stone_mat: StandardMaterial3D = null
+static var _stones := []
+static var _tufts := []
+
+var f: PlotField
+var root := Node3D.new()
+var recs := {}                             # what a lane and its neighbours look like, as one number -> its bank (see _lane)
+var _grid := {}                            # square of the cut map -> how high the bank lies there
+var _wide := 0
+var _flights := {}
+var _hill := {}                            # (while one lane is worked out: the drawn hill at the spots asked for)
+var made := 0                              # lanes worked out afresh the last time (for checks)
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/steps_bank.json"))
+
+
+func _init(field: PlotField) -> void:
+	ready()
+	f = field
+	root.name = "Banks"
+
+
+## How ragged the ends of a lane's steps are (StoneWall.step).
+static func ragged() -> Array:
+	ready()
+	return cfg.ragged
+
+
+## Soft noise, -1 to 1.
+static func noise(x: float, s: int) -> float:
+	var i := floori(x)
+	var a := float(hash([i, s]) % 1000) / 500.0 - 1.0
+	var b := float(hash([i + 1, s]) % 1000) / 500.0 - 1.0
+	var u := x - i
+	return lerpf(a, b, u * u * (3.0 - 2.0 * u))
+
+
+## How high the bank lies at a spot, or NAN where there is none.
+func at(p: Vector2) -> float:
+	if _grid.is_empty():
+		return NAN
+	var mr := PlotField.maps_rect()
+	var m := PlotField.map_spot(p)
+	if is_inf(m.x) or not mr.has_point(m):
+		return NAN
+	var q := (m - mr.position) / PlotField.CUT_CELL - Vector2(0.5, 0.5)
+	var ix := floori(q.x)
+	var iz := floori(q.y)
+	var sum := 0.0
+	var by := 0.0
+	for k in 4:
+		var c := (iz + (k >> 1)) * _wide + ix + (k & 1)
+		if _grid.has(c):
+			var w := (q.x - ix if k & 1 else 1.0 - q.x + ix) * (q.y - iz if k >> 1 else 1.0 - q.y + iz)
+			sum += float(_grid[c]) * w
+			by += w
+	return sum / by if by > 0.45 else NAN
+
+
+# ---------------------------------------------------------------- where it lies
+
+## Everything beside lanes on one island that is no open earth, by squares (PlotField._note_beside).
+func _solid(isle: int, M: Dictionary) -> Dictionary:
+	var out := f._beside_lanes(true, M)
+	for sv in f.services:
+		if PlotField.isle_at(sv.at) != isle:
+			continue
+		if not (sv.get("land", []) as Array).is_empty():
+			f._note_beside(out, PackedVector2Array(sv.land))
+		if str(sv.kind) == "quay" and sv.has("poly"):
+			var q := Geometry2D.offset_polygon(PackedVector2Array(sv.poly), 0.3)
+			f._note_beside(out, q[0] if not q.is_empty() else PackedVector2Array(sv.poly))
+	for q: PackedVector2Array in f.feet().gaps():
+		if PlotField.isle_at(q[0]) == isle:
+			f._note_beside(out, q)
+	for F in f.meets().flights_of(isle):
+		if F.kind != "lane steps":
+			var n := (F.way as Vector2).orthogonal() * (float(F.half) + 0.35)
+			var a: Vector2 = (F.top as Vector2) - (F.way as Vector2) * 0.3
+			var b: Vector2 = (F.top as Vector2) + (F.way as Vector2) * (float(F.long) + 0.3)
+			f._note_beside(out, PackedVector2Array([a - n, a + n, b + n, b - n]))
+	return out
+
+
+## Cut the hill away beside the lanes and over every flight of steps, in `map` (PlotField.cut).
+func cut(map: PackedByteArray) -> PackedByteArray:
+	made = 0
+	_grid = {}
+	var mr := PlotField.maps_rect()
+	_wide = int(mr.size.x / PlotField.CUT_CELL)
+	var kept := {}
+	var by_isle := {}
+	var rec_of := f.meets()
+	for isle in f.marks.by:
+		for li: int in f.marks.by[isle].lanes:
+			if li >= f.lane_ys.size() or li >= f.plots.lines.size() or (f.plots.lines[li].pts as PackedVector2Array).size() < 2:
+				continue
+			if not by_isle.has(isle):
+				by_isle[isle] = _solid(isle, f.marks.by[isle])
+			var key := _key(li, by_isle[isle])
+			var r: Dictionary = recs.get(key, {})
+			if r.is_empty():
+				made += 1
+				r = _lane(li, by_isle[isle], rec_of)
+			kept[key] = r
+			var cells: PackedInt32Array = r.cells
+			var ys: PackedFloat32Array = r.ys
+			for k in cells.size():
+				_grid[cells[k]] = ys[k]
+			for c: int in r.gone:
+				map[c] = 255
+	for k in recs:
+		if not kept.has(k) and recs[k].node != null:
+			recs[k].node.queue_free()
+	recs = kept
+	_over_flights(map, rec_of)
+	return map
+
+
+## What a lane's bank is worked out from, as one number.
+func _key(li: int, solid: Dictionary) -> int:
+	var L: Dictionary = f.plots.lines[li]
+	var all := [cfg, L.pts, L.nrm, bool(L.get("cart", false)), f.lane_ys[li], f.lane_tilt.get(li, []), f.ramps().lane_ramp(li), PlotField.maps_rect(), f.walls_near, f.plots.half_w, DrawnGround.gives]
+	var seen := {}
+	for p: Vector2 in L.pts:
+		var k := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				seen[k + Vector2i(dx, dz)] = true
+	for k in seen:
+		if solid.has(k):
+			all.append(solid[k])
+	var box := Rect2(L.pts[0], Vector2.ZERO)
+	for p: Vector2 in L.pts:
+		box = box.expand(p)
+	box = box.grow(5.0)
+	for o in f.plots.lines.size():                             # another lane that runs by
+		if o != li:
+			var by := false
+			for p: Vector2 in f.plots.lines[o].pts:
+				by = by or box.has_point(p)
+			if by:
+				all.append(f.plots.lines[o].pts)
+	for y in f.yards:
+		if box.has_point(y.poly[0]):
+			all.append(y)
+	for P in Levelling.pads:
+		if box.grow(float(P.r)).has_point(P.at):
+			all.append(P)
+	return hash(all)
+
+
+func _h(p: Vector2) -> float:
+	return DrawnGround.at(p).x
+
+
+## Is it no open earth at p?
+func _shut(p: Vector2, solid: Dictionary, M) -> bool:
+	if not (M.at(p) as Array).is_empty() or f._paved_beside(solid, p) or f.cut_at(p):      # (by the lanes' own lines, its own too: plots.lane_at() goes by squares)
+		return true
+	var g := DrawnGround.at(p)
+	return g.z > 0.02 or g.w > 0.3 or not Terraces.walls_at(p).is_empty()
+
+
+## One lane's: {"cells", "ys": the squares under its banks and how high they lie, "gone": where the hill is not drawn, "runs": each a list of rows, "seam": spots along
+## the edges with open earth, "node"}. A row = {"e" (the edge), "n" (out), "y" (the earth at the edge), "w" (how wide), "top" (the hill there), "s" (metres along), "st" (beside steps)}.
+func _lane(li: int, solid: Dictionary, M) -> Dictionary:
+	var B: Dictionary = cfg.bank
+	var L: Dictionary = f.plots.lines[li]
+	var pts: PackedVector2Array = L.pts
+	var nrm: PackedVector2Array = L.nrm
+	var ys: PackedFloat32Array = f.lane_ys[li]
+	var tilt: PackedFloat32Array = f.lane_tilt.get(li, PackedFloat32Array())
+	var ramp := f.ramps().lane_ramp(li)
+	var hw := f.plots.half_w
+	var out := {"cells": PackedInt32Array(), "ys": PackedFloat32Array(), "gone": PackedInt32Array(), "runs": [], "seam": [], "node": null}
+	var cart := bool(L.get("cart", false))
+	var rise := float(LaneStone.cfg.stairs.rise)
+	var wall := float(LaneStone.cfg.wall_from)
+	var wall_out := float(LaneStone.cfg.wall_out)
+	var stepped := PackedByteArray()
+	for i in pts.size() - 1:
+		stepped.append(1 if not cart and absf(ys[i + 1] - ys[i]) > PlotField.STEP_GRADE * maxf(pts[i].distance_to(pts[i + 1]), 0.01) and not (i < ramp.size() and ramp[i] == 1) else 0)
+	for side: float in [1.0, -1.0]:
+		var rows := []                                         # null where there is no bank
+		var s := 0.0
+		for i in pts.size() - 1:
+			var long := pts[i].distance_to(pts[i + 1])
+			var cuts := maxi(1, roundi(long / float(B.every)))
+			var st := stepped[i] == 1
+			var sub := maxi(1, ceili(absf(ys[i + 1] - ys[i]) / rise))
+			for c in cuts + (1 if i == pts.size() - 2 else 0):
+				var u := float(c) / cuts
+				var n := nrm[i].lerp(nrm[i + 1], u).normalized() * side
+				var e := pts[i].lerp(pts[i + 1], u) + n * hw
+				var y := lerpf(ys[i], ys[i + 1], u)
+				if not st and not tilt.is_empty():
+					y += side * hw * lerpf(tilt[i], tilt[i + 1], u)
+				rows.append(_row(li, e, n, y, s + long * u, st, absf(ys[i + 1] - ys[i]) / sub, solid, M, side, out, wall, wall_out))
+			s += long
+		_even(rows)
+		var i := 0
+		while i < rows.size():
+			var j := i
+			while j < rows.size() and rows[j] != null:
+				j += 1
+			if j - i >= 3:
+				var run := rows.slice(i, j)
+				run[0]["end"] = true
+				run[-1]["end"] = true
+				_cells(run, li, out)
+				out.runs.append(run)
+			i = maxi(j, i + 1)
+	return out
+
+
+func _row(li: int, e: Vector2, n: Vector2, y: float, s: float, st: bool, rise: float, solid: Dictionary, M, side: float, out: Dictionary, wall: float, wall_out: float):
+	var B: Dictionary = cfg.bank
+	var over := _h(e + n * 0.15) - y
+	if over < -0.35:                                           # (far below: a wall stands there)
+		return null
+	if y + 0.05 - minf(PlotField.height(e.x + n.x * wall_out, e.y + n.y * wall_out), PlotField.height(e.x + n.x * 0.12, e.y + n.y * 0.12)) > wall:      # a wall stands there (PlotField._lanes_of)
+		return null
+	var some := over >= float(B.from_steps if st else B.from_level)
+	if not some and out.seam.size() > 0 and (out.seam[-1][0] as Vector2).distance_to(e) < 0.4:      # (for the gravel alone a look every half metre will do)
+		return null
+	if _shut(e + n * 0.15, solid, M) or _shut(e + n * 0.32, solid, M):
+		return null
+	out.seam.append([e, n, st])
+	if not some:
+		return null
+	var W: Array = B.steps if st else B.level
+	var no := li * 2 + (1 if side > 0.0 else 0)
+	var w := minf(float(W[0]) + float(W[1]) * maxf(over, 0.0) + float(W[2]) * noise(s * 0.9, 11 + no), float(B.most))
+	var d := 0.5
+	while d < w + 0.3:                                         # as wide as there is room
+		if _shut(e + n * d, solid, M):
+			w = minf(w, d - 0.22)
+			break
+		d += 0.2
+	if w < float(B.least):
+		return null
+	return {"e": e, "n": n, "y": y + (0.05 - rise * 0.5 - float(B.low) if st else 0.035), "w": w, "s": s, "st": st, "over": over, "no": no}
+
+
+## No sudden changes of width, and how high the hill stands at the outer edge.
+func _even(rows: Array) -> void:
+	for go: int in [1, -1]:
+		for q in range(1, rows.size()):
+			var k := q if go == 1 else rows.size() - 1 - q
+			var a = rows[k - go]
+			var b = rows[k]
+			if a != null and b != null:
+				b.w = minf(b.w, float(a.w) + 0.8 * absf(float(b.s) - float(a.s)) + 0.02)
+	for k in rows.size():
+		var r = rows[k]
+		if r != null:
+			r["top"] = _h(r.e + r.n * r.w)
+			if k > 0 and rows[k - 1] != null and r.st != rows[k - 1].st:      # from steps to level floor: the earth's edge does not jump
+				var m := (float(r.y) + float(rows[k - 1].y)) * 0.5
+				r.y = m
+				rows[k - 1].y = m
+
+
+## How high the bank stands d metres out from the edge.
+func height(r: Dictionary, d: float) -> float:
+	if d <= 0.0:
+		return float(r.y) - 0.35 * minf(-d, 0.14) * (1.0 if r.st else 0.0)
+	var w: float = r.w
+	if d >= w:
+		return _h(r.e + r.n * d)
+	var k := d / w
+	k = k * k * (3.0 - 2.0 * k) * 0.5 + k * 0.5
+	return lerpf(r.y, r.top, k) + float(cfg.bank.rough) * noise(float(r.s) * 2.7 + d * 3.1, 3 + int(r.no)) * minf(1.0, d * 5.0) * minf(1.0, (w - d) * 5.0)
+
+
+## The squares of the cut map a run of rows lies on.
+func _cells(run: Array, li: int, out: Dictionary) -> void:
+	var mr := PlotField.maps_rect()
+	var sh := PlotField.map_spot(run[0].e) - (run[0].e as Vector2) - mr.position
+	if is_inf(sh.x):
+		return
+	var seen := {}
+	for q in run.size() - 1:
+		var a: Dictionary = run[q]
+		var b: Dictionary = run[q + 1]
+		var n := maxi(1, ceili(maxf((a.e as Vector2).distance_to(b.e), ((a.e + a.n * a.w) as Vector2).distance_to(b.e + b.n * b.w)) / 0.14))
+		for k in n:
+			var u := (k + 0.5) / n
+			var e := (a.e as Vector2).lerp(b.e, u)
+			var o := (a.n as Vector2).lerp(b.n, u)
+			var w := lerpf(a.w, b.w, u)
+			var d := -float(cfg.bank.in_steps if a.st else cfg.bank.in_level)
+			while d < w - 0.04:
+				var p := e + o * d
+				var c := int((p.y + sh.y) / PlotField.CUT_CELL) * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)
+				if not seen.has(c):
+					seen[c] = true
+					var y := lerpf(height(a, d), height(b, d), u)
+					out.cells.append(c)
+					out.ys.append(y)
+					if d < w - 0.12 and _h(p) > y - 0.02:
+						out.gone.append(c)
+				d += 0.12
+
+
+## The hill is not drawn over the steps of piazzas and quays either (their walls stand beside them).
+func _over_flights(map: PackedByteArray, M) -> void:
+	var mr := PlotField.maps_rect()
+	var high := int(mr.size.y / PlotField.CUT_CELL)
+	var kept := {}
+	for F in M.flights_of():
+		if not F.kind in ["piazza steps", "quay steps", "way"]:
+			continue
+		var key := hash([F.top, F.way, F.half, F.long, F.y, F.y1, mr, f.walls_near])
+		if not _flights.has(key):
+			var cells := PackedInt32Array()
+			var sh := PlotField.map_spot(F.top) - (F.top as Vector2) - mr.position
+			var n := (F.way as Vector2).orthogonal()
+			var d := 0.0
+			while d < float(F.long) and not is_inf(sh.x):
+				var y := lerpf(F.y, F.y1, d / maxf(F.long, 0.01))
+				var o := -float(F.half)
+				while o <= float(F.half):
+					var p: Vector2 = F.top + F.way * d + n * o
+					if _h(p) > y - 0.08:
+						var iz := int((p.y + sh.y) / PlotField.CUT_CELL)
+						var c := iz * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)
+						if iz >= 0 and iz < high and not c in cells:
+							cells.append(c)
+					o += 0.12
+				d += 0.12
+			_flights[key] = cells
+		kept[key] = _flights[key]
+		for c in kept[key]:
+			map[c] = 255
+	_flights = kept
+
+
+# ---------------------------------------------------------------- what is drawn
+
+## Put the banks in the scene that are not there yet. mat = the ground's own material.
+func draw(mat: Material) -> void:
+	for k in recs:
+		var r: Dictionary = recs[k]
+		if r.node == null:
+			r.node = Node3D.new()
+			r.node.name = "Bank"
+			root.add_child(r.node)
+			if not r.runs.is_empty():
+				_earth(r, mat)
+				_strew(r)
+
+
+func _earth(r: Dictionary, mat: Material) -> void:
+	var B: Dictionary = cfg.bank
+	var reach := float(cfg.dirt.reach)
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for run: Array in r.runs:
+		var from := v.size()
+		for a: Dictionary in run:
+			var ins := (float(B.in_steps) + 0.03 * noise(float(a.s) * 2.3, 5 + int(a.no))) if a.st else float(B.in_level)
+			var w: float = a.w
+			var D := [-ins, 0.0, w * 0.22, w * 0.5, w * 0.78, w + 0.04, w + float(B.lap)]
+			for q in COLS:
+				var p: Vector2 = a.e + a.n * float(D[q])
+				var y := height(a, D[q])
+				if q == COLS - 2:
+					y += 0.012
+				elif q == COLS - 1:
+					y -= 0.04
+				v.append(Vector3(p.x, y, p.y))
+				uv.append(Vector2(clampf(1.0 - (maxf(D[q], 0.0) + (0.0 if a.st else float(cfg.dirt.level))) / reach, 0.0, 1.0), 1.0))
+				nr.append(Vector3(_h(p + Vector2(-1, 0)) - _h(p + Vector2(1, 0)), 2.0, _h(p + Vector2(0, -1)) - _h(p + Vector2(0, 1))).normalized() if q >= COLS - 2 else Vector3.ZERO)
+		for q in run.size() - 1:
+			for c in COLS - 1:
+				var i := from + q * COLS + c
+				_tri(v, nr, ix, i, i + COLS, i + COLS + 1)
+				_tri(v, nr, ix, i, i + COLS + 1, i + 1)
+		for e: int in [0, run.size() - 1]:                     # at its ends the hill stands on: a face of earth closes the step up to it
+			var a: Dictionary = run[e]
+			var k := from + e * COLS
+			var base := v.size()
+			var way := ((run[1].e - run[0].e) as Vector2 if e == 0 else (run[-2].e - run[-1].e) as Vector2).normalized()
+			var some := false
+			for c in COLS - 1:
+				var p := Vector2(v[k + c].x, v[k + c].z)
+				var up := maxf(_h(p) + 0.01, v[k + c].y)
+				some = some or up > v[k + c].y + 0.04
+				v.append(v[k + c])
+				v.append(Vector3(p.x - way.x * 0.12, up, p.y - way.y * 0.12))
+				for t in 2:
+					uv.append(uv[k + c])
+					nr.append(Vector3(way.x, 1.2, way.y).normalized())
+			if some:
+				for c in COLS - 2:
+					var i := base + c * 2
+					for t: Array in [[i, i + 2, i + 3], [i, i + 3, i + 1]]:
+						var N := (v[t[1]] - v[t[0]]).cross(v[t[2]] - v[t[0]])
+						ix.append_array(PackedInt32Array(t if N.dot(Vector3(way.x, 0.3, way.y)) < 0.0 else [t[0], t[2], t[1]]))
+	for i in nr.size():
+		nr[i] = nr[i].normalized() if nr[i].length_squared() > 0.0 else Vector3.UP
+	var col := PackedColorArray()
+	col.resize(v.size())
+	col.fill(Color(0, 0, 1, 1))                               # (no terrace, no rock over it, not sunk: shaders/field.gdshader)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nr
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = ix
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.name = "BankEarth"
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	r.node.add_child(mi)
+
+
+## One triangle, front up; its lie is added to its corners' (not to the outer ones: those lie as the hill does).
+static func _tri(v: PackedVector3Array, nr: PackedVector3Array, ix: PackedInt32Array, a: int, b: int, c: int) -> void:
+	var N := (v[b] - v[a]).cross(v[c] - v[a])
+	if N.y > 0.0:
+		ix.append_array(PackedInt32Array([a, c, b]))
+	else:
+		ix.append_array(PackedInt32Array([a, b, c]))
+		N = -N
+	for i: int in [a, b, c]:
+		if absf(nr[i].length_squared() - 1.0) > 0.00001:
+			nr[i] += N
+
+
+## Loose stones and tufts beside the steps.
+func _strew(r: Dictionary) -> void:
+	var S: Dictionary = cfg.stones
+	var G: Dictionary = cfg.grass
+	var small := []
+	var large := []
+	var tufts := []
+	for run: Array in r.runs:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([(run[0].e as Vector2).snapped(Vector2(0.1, 0.1)), "strew"])
+		var tint := StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(run[0].e))))
+		var earth := Color(0.72, 0.62, 0.47)
+		var far := PackedFloat32Array()                        # how far along each row is from the nearest step
+		far.resize(run.size())
+		far.fill(1e9)
+		for go: int in [1, -1]:
+			var was := 1e9
+			for q in run.size():
+				var k := q if go == 1 else run.size() - 1 - q
+				was = 0.0 if run[k].st else was + float(cfg.bank.every)
+				far[k] = minf(far[k], was)
+		for q in run.size() - 1:
+			var a: Dictionary = run[q]
+			var b: Dictionary = run[q + 1]
+			var much := 1.0 - minf(far[q], far[q + 1]) / float(S.ends)
+			if much <= 0.0:
+				continue
+			var long := (a.e as Vector2).distance_to(b.e)
+			var heap := 0.75 + 0.6 * noise(float(a.s) * 1.3, 31 + int(a.no))     # (here more, there fewer)
+			for K: Array in S.kinds:
+				var want := float(K[0]) * long * much * heap
+				for i in int(want) + (1 if rng.randf() < want - int(want) else 0):
+					var size := lerpf(float(K[1]), float(K[2]), pow(rng.randf(), 1.6))
+					var d := -0.05 + pow(rng.randf(), float(K[4])) * float(K[3])
+					var u := rng.randf()
+					var p := (a.e as Vector2).lerp(b.e, u) + (a.n as Vector2).lerp(b.n, u) * d
+					var y := lerpf(height(a, d), height(b, d), u)
+					var col := tint.lerp(earth, float(S.earth) if size < 0.09 else 0.35) * rng.randf_range(0.72, 1.12)
+					var bs := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
+					bs = bs * Basis.from_scale(Vector3(size * rng.randf_range(1.0, 1.5), size * rng.randf_range(0.5, 0.85), size * rng.randf_range(0.8, 1.15)))
+					(large if size >= float(S.shadow) else small).append([Transform3D(bs, Vector3(p.x, y - size * 0.12, p.y)), Color(col.r, col.g, col.b)])
+			var stand := noise(float(a.s) * 0.7, 21 + int(a.no))
+			if rng.randf() < float(G.per_m) * long * much * smoothstep(-0.5, 0.4, stand) * 1.4:
+				var d := rng.randf_range(0.0, 0.2) if rng.randf() < 0.7 else rng.randf_range(0.2, 1.3)
+				var p := (a.e as Vector2) + (a.n as Vector2) * d
+				var k := rng.randf_range(0.6, 1.25)
+				tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k * rng.randf_range(0.8, 1.2), k)), Vector3(p.x, height(a, d) - 0.01, p.y)), Color.WHITE])
+	_hang(r.node, "BankChips", small, _shapes(), _stone_mat, false)
+	_hang(r.node, "BankStones", large, _shapes(), _stone_mat, true)
+	if grass_mat != null:
+		_hang(r.node, "BankTufts", tufts, _tufts, grass_mat, false)
+
+
+func _hang(node: Node3D, name: String, list: Array, shapes: Array, mat: Material, shadow: bool) -> void:
+	var cells := {}
+	for e: Array in list:
+		var o: Vector3 = (e[0] as Transform3D).origin
+		cells.get_or_add(Vector2i(floori(o.x / 16.0), floori(o.z / 16.0)), []).append(e)
+	for c: Vector2i in cells:
+		var all: Array = cells[c]
+		var mid := Vector3(c.x * 16.0 + 8.0, (all[0][0] as Transform3D).origin.y, c.y * 16.0 + 8.0)
+		for k in shapes.size():
+			var mine := range(k, all.size(), shapes.size())
+			if mine.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = shapes[k]
+			mm.instance_count = mine.size()
+			for i in mine.size():
+				var t: Transform3D = all[mine[i]][0]
+				t.origin -= mid
+				mm.set_instance_transform(i, t)
+				mm.set_instance_color(i, all[mine[i]][1])
+			var mi := MultiMeshInstance3D.new()
+			mi.name = name
+			mi.multimesh = mm
+			mi.material_override = mat
+			mi.position = mid
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = float(cfg.stones.range)
+			node.add_child(mi)
+
+
+## Rounded pebbles of 14 triangles, and dry tufts.
+static func _shapes() -> Array:
+	if not _stones.is_empty():
+		return _stones
+	_stone_mat = StandardMaterial3D.new()
+	_stone_mat.vertex_color_use_as_albedo = true
+	_stone_mat.vertex_color_is_srgb = true
+	_stone_mat.roughness = 1.0
+	_stone_mat.metallic_specular = 0.15
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4127
+	for shape in 3:
+		var n := 5
+		var ring := [[], []]
+		for i in n:
+			var a := TAU * (i + rng.randf_range(-0.3, 0.3)) / n
+			var r := rng.randf_range(0.42, 0.56)
+			ring[0].append(Vector3(cos(a) * r, rng.randf_range(-0.12, 0.05), sin(a) * r))
+			a += TAU * 0.5 / n
+			r *= rng.randf_range(0.5, 0.75)
+			ring[1].append(Vector3(cos(a) * r, rng.randf_range(0.28, 0.5), sin(a) * r))
+		var v := PackedVector3Array()
+		for t in ring:
+			v.append_array(PackedVector3Array(t))
+		v.append(Vector3(rng.randf_range(-0.1, 0.1), 0.5, rng.randf_range(-0.1, 0.1)))
+		var ix := PackedInt32Array()
+		for i in n:
+			var k := (i + 1) % n
+			ix.append_array(PackedInt32Array([i, k, n + i, k, n + k, n + i, n + i, n + k, 2 * n]))
+		for i in range(0, ix.size(), 3):                       # (front out)
+			if (v[ix[i + 1]] - v[ix[i]]).cross(v[ix[i + 2]] - v[ix[i]]).dot(v[ix[i]] + v[ix[i + 1]] + v[ix[i + 2]]) > 0.0:
+				var k := ix[i + 1]
+				ix[i + 1] = ix[i + 2]
+				ix[i + 2] = k
+		var nr := PackedVector3Array()
+		for p in v:
+			nr.append((p + Vector3(0, 0.12, 0)).normalized())
+		_stones.append(_mesh(v, nr, ix))
+	var G: Dictionary = cfg.grass
+	for shape in 3:
+		var v := PackedVector3Array()
+		var nr := PackedVector3Array()
+		var uv := PackedVector2Array()
+		var c := PackedColorArray()
+		var ix := PackedInt32Array()
+		for i in int(G.blades):
+			var a := TAU * (i + rng.randf()) / int(G.blades)
+			var o := Vector3(cos(a), 0, sin(a))
+			var side := Vector3(-o.z, 0, o.x).rotated(Vector3.UP, rng.randf_range(-0.7, 0.7))
+			var foot := o * float(G.spread) * sqrt(rng.randf())
+			var h := rng.randf_range(float(G.tall[0]), float(G.tall[1]))
+			var top := foot + o * h * rng.randf_range(float(G.lean[0]), float(G.lean[1])) + Vector3.UP * h
+			for e: Array in [[foot - Vector3.UP * 0.03, -1.0, 0.0], [foot - Vector3.UP * 0.03, 1.0, 0.0], [top, 0.0, 1.0]]:      # (as HillGrass._clump makes them)
+				ix.append(v.size())
+				v.append(e[0])
+				nr.append(side)
+				uv.append(Vector2(e[1], e[2]))
+				c.append(Color(1.0, rng.randf_range(0.3, 1.0), 0.0))      # (red 1: straw, hardly any green)
+		_tufts.append(_mesh(v, nr, ix, uv, c))
+	return _stones
+
+
+static func _mesh(v: PackedVector3Array, n: PackedVector3Array, ix: PackedInt32Array, uv := PackedVector2Array(), c := PackedColorArray()) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	if not uv.is_empty():
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = ix
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
+
+
+# ---------------------------------------------------------------- the map of trodden ground
+
+## Under a bank nothing grows; and how near each square is to an edge with open earth goes into the second half of the map (1.0 = 1 m inside it, 0 = `reach`
+## metres out, along a straight line, so that it blends well between the squares, 1 m wide). worn = the map as it is, w = squares side by side, lo = its corner.
+func paint(worn: PackedByteArray, w: int, lo: Vector2, cell: float) -> Array:
+	var grit := {}
+	var reach := float(cfg.dirt.reach)
+	for k in recs:
+		var r: Dictionary = recs[k]
+		for run: Array in r.runs:
+			for a: Dictionary in run:
+				var d := 0.0
+				while d < float(a.w):
+					var m := (PlotField.map_spot(a.e + a.n * d) - lo) / cell
+					var c := int(m.y) * w + int(m.x)
+					if c >= 0 and c < worn.size() and worn[c] < 200:
+						worn[c] = 200
+					d += 0.5
+		var last := Vector2(1e9, 1e9)
+		for e: Array in r.seam:
+			if (e[0] as Vector2).distance_to(last) < 0.4 and not e[2]:
+				continue
+			last = e[0]
+			var m0 := PlotField.map_spot(e[0])
+			if is_inf(m0.x):
+				continue
+			var n: Vector2 = e[1]
+			var t := n.orthogonal()
+			var more := 0.0 if e[2] else float(cfg.dirt.level)
+			var c0 := (m0 - lo) / cell
+			for iz in range(floori(c0.y) - 3, floori(c0.y) + 4):
+				for ix in range(floori(c0.x) - 3, floori(c0.x) + 4):
+					var q := (Vector2(ix + 0.5, iz + 0.5) * cell + lo) - m0
+					if absf(q.dot(t)) > 0.75:
+						continue
+					var d := q.dot(n)
+					if d < -1.6 or d > reach:
+						continue
+					var v := (1.0 - (d + more) / reach) / (1.0 + 1.0 / reach)
+					var c := iz * w + ix
+					if v > float(grit.get(c, 0.0)):
+						grit[c] = v
+	return [worn, grit]
+
+
+## The numbers of the painted gravel go to the ground's material (shaders/field.gdshader).
+func to_shader(m: ShaderMaterial) -> void:
+	var D: Dictionary = cfg.dirt
+	m.set_shader_parameter("seam", Vector4(1.0 + 1.0 / float(D.reach), D.far[0], D.far[1], 1.0 if str(D.way) == "paint" else 0.0))

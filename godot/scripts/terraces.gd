@@ -700,7 +700,7 @@ static func town_stop(f: PlotField, mid: Vector2, far: float) -> Callable:
 		var t: String = world.call(p)
 		if t != "":
 			return t
-		if f.plots.lane_dist(p) < wide:
+		if f.plots.lane_dist(p) < wide or not is_nan(f.banks.at(p)):      # (KA3: nor on the earth that goes from a lane up to the hill)
 			return "lane"
 		if not more.is_empty() and absf(Levelling.apply(p.x, p.y, 1000.0) - 1000.0) > 0.001:
 			return "pad"

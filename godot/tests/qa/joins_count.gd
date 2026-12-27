@@ -28,7 +28,7 @@ const FAULTS := {
 	"runs into": "one flight runs into another",
 	"other slabs": "the pier's own pale slabs lie between",
 	"dirt over": "earth lies over the ends of the steps",
-	"no side": "steps end at earth without a stone side",
+	"no side": "steps end at earth with neither a stone side nor a bank",
 }
 
 var f: PlotField
@@ -179,7 +179,20 @@ func _stone_at(p: Vector2, near := INF, grown := 0.0) -> Array:
 
 
 func _ground(p: Vector2) -> float:
-	return -INF if f.cut_at(p) else f._ground_drawn(p)
+	var up: float = f.banks.at(p)                             # (piece 4: the bank of earth beside steps and lanes; under it the hill is cut away)
+	if not is_nan(up):
+		return up
+	if f.cut_at(p) or _cut_here(p):
+		return -INF
+	return f._ground_drawn(p)
+
+
+## Is the hill not drawn at p?
+func _cut_here(p: Vector2) -> bool:
+	var mr: Rect2 = f.maps_rect()
+	var q: Vector2 = (f.map_spot(p) - mr.position) / f.CUT_CELL
+	var w := int(mr.size.x / f.CUT_CELL)
+	return mr.has_point(f.map_spot(p)) and f.cut[int(q.y) * w + int(q.x)] != 0
 
 
 # ---------------------------------------------------------------- the flights of steps and the ramps
@@ -884,7 +897,7 @@ func _sides(F: Dictionary, name: String) -> void:
 				if most > 0.03:
 					over += each
 					over_most = maxf(over_most, most)
-				var has := false
+				var has := not is_nan(f.banks.at(p + o * (float(F.half) + 0.2)))      # (piece 4: a side with a bank of earth on it is finished: his own picture has no side stones there)
 				for q: float in [-0.1, 0.05, 0.2]:
 					var st := _stone_at(p + o * (float(F.half) + q), y)
 					has = has or (not st.is_empty() and not _is_tread(st[1]) and st[0] > g - 0.02)

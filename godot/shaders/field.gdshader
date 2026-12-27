@@ -44,6 +44,10 @@ uniform sampler2D wear_tex : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 wear_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
 uniform float wear_amount = 1.0;
 uniform vec3 wear_colour : source_color = vec3(0.64, 0.57, 0.45);
+// KA3 (scripts/steps_bank.gd): the map's green = how near an edge of steps or of a lane with open earth beside it is; gravel lies there. seam: x = what the green is
+// taken times (1 = on the edge, 0 = where the gravel ends), y to z = metres from the eye over which it fades out, w = 1 on, 0 off.
+// The bank of earth beside steps has this same material: its UV.y is 1 (never cut away), its UV.x says how near the edge a spot is.
+uniform vec4 seam = vec4(1.0, 40.0, 60.0, 0.0);
 // Rock and pebbles (v1.47, data/ground.json -> rock). One file holds both, to stay inside the
 // browser's limit on textures per material: cliff rock in the colour, beach pebbles (grey) in
 // the alpha. Rock is looked up from the three sides and mixed by which way the ground faces, so
@@ -105,6 +109,7 @@ uniform float lines_wide = 1.5;
 uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
 varying vec3 wn;
 varying vec3 wp;
+varying vec2 on_bank;     // KA3: UV of the bank
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
 #include "res://shaders/cliff_gone.gdshaderinc"
 uniform float gives = 1.0;  // D1: 1 the ground gives way under the cliffs' rock, 0 it stands where it is (no rock drawn)
@@ -116,6 +121,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tilled = COLOR.r * (1.0 - COLOR.g);
+	on_bank = UV;
 	rock_here = COLOR.g * (1.0 - COLOR.b);
 	// under the cliffs' rock the ground gives way, so that flat faces and deep clefts may be cut into it; not where something is built
 	fell = 0.0;
@@ -153,7 +159,7 @@ void fragment() {
 	vec3 spot = isle_spot(wp.xz);          // where this ground is in the top-down maps
 	float shore_rough = 0.96;              // V14: wet sand shines
 	float shore_shine = 0.0;
-	if (spot.z > 0.5 && texture(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw).r > 0.5) {
+	if (on_bank.y < 0.5 && spot.z > 0.5 && texture(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw).r > 0.5) {
 		discard;
 	}
 	float n1 = texture(noise_tex, wp.xz * 0.011).r;
@@ -215,8 +221,11 @@ void fragment() {
 	c *= mix(0.82 + 0.36 * n3, 0.92 + 0.16 * n3, tex_amount);
 	// ---- wear: trodden ground. The edge is broken up by noise, and the high points of the
 	// ground below (its stones) are the last to be covered.
-	float worn = texture(wear_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).r * wear_amount * spot.z;
+	vec2 wear_here = texture(wear_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).rg;
+	float worn = wear_here.r * wear_amount * spot.z;
 	worn = smoothstep(0.38, 0.62, worn * 1.25 + (n2 - 0.5) * 0.45 - (nh.b - 0.5) * 0.4 * tex_amount);
+	float gravel = seam.w * spot.z * (1.0 - smoothstep(seam.y, seam.z, dist)) * (on_bank.y > 0.5 ? on_bank.x : clamp(wear_here.g * seam.x, 0.0, 1.0));
+	worn = max(worn, smoothstep(0.2, 0.55, gravel * 1.2 + (n2 - 0.5) * 0.6));
 	vec3 packed = wear_colour * g_packed;
 	if (worn > 0.0) {
 		packed *= (0.9 + 0.2 * n3) * mix(vec3(1.0), mix(texture(dry_tex, uv_n * 1.7 + vec2(0.4, 0.1)).rgb, dry_f, far * 0.75) / dry_mean, 0.55 * tex_amount);
@@ -338,6 +347,19 @@ void fragment() {
 		vec3 tg = mix(c * mix(vec3(1.0), rel, contrast), own * rel * (lum_c / lum_own), own_hue);
 		c = mix(c, tg, tex_amount);
 		c = mix(c, packed, worn * 0.92);
+	}
+	// KA3: gravel in the seam beside steps and lanes: small stones in the earth's own colour, thick at the edge, single ones further out
+	if (gravel > 0.01) {
+		float mp = MEAN_ROCK_PEBBLE.a;
+		float some = texture(noise_tex, wp.xz * 0.6).g;
+		float peb = mix(texture(rock_tex, wp.xz * 0.62).a, texture(rock_tex, mat2(vec2(0.574, -0.819), vec2(0.819, 0.574)) * wp.xz * 0.47 + vec2(0.27, 0.61)).a, smoothstep(0.4, 0.6, some)) / mp;
+		float fine = texture(rock_tex, wp.xz * 1.9 + vec2(0.13, 0.4)).a / mp;
+		float lay = smoothstep(0.3, 0.8, gravel * 1.1 + (n3 - 0.5) * 0.7 + (n2 - 0.5) * 0.5);
+		float big = smoothstep(1.15, 1.35, peb) * smoothstep(0.3, 0.8, gravel + (n3 - 0.5) * 0.5);
+		vec3 stones = packed * mix(0.45, 1.25, smoothstep(0.55, 1.45, fine));
+		stones = mix(stones, packed * vec3(1.18, 1.17, 1.14), big * 0.8);
+		stones *= mix(1.0, 0.62, smoothstep(0.9, 1.0, gravel));      // (dark right at the edge)
+		c = mix(c, stones, lay * 0.85);
 	}
 	// surface relief from the normal maps, on ground that faces up; fades with distance and is
 	// flatter on worn ground
