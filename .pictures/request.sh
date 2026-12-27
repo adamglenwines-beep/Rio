@@ -1,5 +1,5 @@
-AT='/home/user/Rio-base'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-base25'
+AT='/home/user/wt/clothes'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/base25/old.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' '/home/user/Rio-base/godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/base25/shot.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/base25/old')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/o3j-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')

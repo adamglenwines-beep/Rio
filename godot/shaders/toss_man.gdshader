@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-// T5 (28 Dec 2026): the man of a fishing gozzo while he tosses his rope on to a bollard. As net_man.gdshader (H2), and his body is turned to the bollard: not at all at
+// T5 (28 Dec 2026): the man of a fishing gozzo while he tosses his rope on to a bollard. As the net thrower had it (H2), and his body is turned to the bollard: not at all at
 // his feet, all of it from the hips up, about the upright through where he stands. scripts/toss_show.gd turns his hands (and so the rope) by the same sum.
 // UV2: which part of him (1 shirt, 2 trousers, 3 cap, 4 skin, 0 its own colour), and the point's number.
 
