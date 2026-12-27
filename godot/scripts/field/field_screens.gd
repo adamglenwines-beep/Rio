@@ -187,6 +187,8 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	var key := "porter"
 	if who == "shopper":
 		key = "shopper"
+	elif id.begins_with("s1:") or id.begins_with("s2:"):     # O7: what is left on the stall, to the salting house
+		key = "seller"
 	elif who == "child":
 		key = "child"
 	elif who == "cart":
@@ -668,7 +670,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if Records.day_key(str(tr.good)) != key or not at_of.has(str(tr.id)):
 				continue
 			var si := int(tr.get("store", tr.get("stall", -1)))
-			if si >= 0 and si < idx.size():
+			if si >= 0 and si < idx.size() and int(tr.n) > 0:      # (O8: 0 = made for its own table only)
 				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall", "id": str(tr.id)})
 		for so in work.get("stores", []):
 			if int(so.service) >= idx.size():
@@ -1059,6 +1061,8 @@ func fish_lines() -> String:
 		boats += int(trade.boats[id])
 	var quiet := int(trade.get("goods", {}).get("fish", {}).get("own_quiet", 0))   # F1: the fishers' own families, fed first and not counted
 	var t := "\nFish: %d boat%s, catch feeds %d%s" % [boats, "" if boats == 1 else "s", int(trade.caught) - quiet, "" if quiet == 0 else " besides the fishers' own %d famil%s" % [quiet, "y" if quiet == 1 else "ies"]]
+	for id in trade.get("rods", {}):                             # N1
+		boats += int(trade.rods[id].n)
 	if boats > 0:
 		t += "\n  %ssold %d, left over %d" % ["" if quiet > 0 else "eaten by the fishers %d, " % int(trade.eaten_at_home), int(trade.sold), int(trade.left) + int(trade.no_stall)]
 		if int(trade.no_stall) > 0:
@@ -1234,12 +1238,15 @@ func choose_function(use: String) -> String:
 	var h = picked_house()
 	if h == null:
 		return "No house is chosen."
+	var was: String = str(h.get("use", "home"))
 	var why := Uses.choose(plots.houses, h, use)
 	if why != "":
 		note = "Not a %s: %s." % [Uses.cfg.uses[use].one, why]
 		_fill_picker()
 		_status()
 		return why
+	if was == PressYard.USE and use != was:                  # O2: part of what the press cost comes back
+		Coin.refund(PressYard.USE, int(h.get("town", 0)))
 	note = "This house is now %s." % Uses.cfg.uses[use].now
 	refresh(plan_stale())                                    # F1: planning never looks at functions: plan again only if its inputs changed since the last plan
 	return ""
@@ -1519,20 +1526,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 					ywhys.append(yw)
 			if not ywhys.is_empty():
 				body.text += "\nCANNOT ORDER: " + " ".join(ywhys)
-	if str(s.kind) == "olive_press":              # S2
-		var ptid := owner_town(s.at)
-		var growers := 0
-		for ph in plots.houses:
-			if ph.kind != "annex" and int(ph.get("town", -1)) == ptid and str(ph.get("use", "home")) == "olive_grower":
-				growers += maxi(1, int(ph.get("families", 1)))
-		var presses := (Towns.book(ptid).get("kept", []) as Array).count("olive_press")
-		var each_p := int(Trades.cfg.trades.olive_grower.press.each)
-		body.text = "Presses the olive growers' olives into oil. One press serves %d grower families.\n%s has %d olive grower famil%s and %d finished press%s (room for %d)." % [each_p, str(Towns.book(ptid).name), growers, "y" if growers == 1 else "ies", presses, "" if presses == 1 else "es", presses * each_p]
-		if growers == 0:
-			body.text += "\nNo olive growers yet: give a house near a terrace planted with olives the function \"An olive grower family\"."
-		if not bool(Trades.cfg.get("press_on", true)):
-			body.text += "\nThe press rule is switched off in Test tools: growers need no press."
-	if Works.is_works(str(s.kind)):               # S1
+	if str(s.kind) == "salting_house" and not s.has("site"):   # O7: last night in a few lines, each with its picture
+		body.text = "" if Works.on else "Mills and works are switched off in Test tools: it does nothing."
+		_salting_lines(s)
+	elif Works.is_works(str(s.kind)):             # S1
 		var wb := Towns.book(owner_town(s.at))
 		var W: Dictionary = Works.cfg.works[str(s.kind)]
 		var wl: Dictionary = wb.get("works_last", {}).get(str(s.kind), {})
@@ -1543,10 +1540,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
 		if str(wl.get("why", "")) != "":
 			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
-		if W.has("takes_spare"):
-			body.text += "\nEach day it takes %s of the catch before it goes to the stalls (one share from each fishing family) and salts it with %s.\nSalted fish keeps: it stays in the town's stock until sold at its stall or to the trading ship." % [_goods_words(W.takes_spare), _goods_words(W.takes)]
-			if int(wb.stock.get("salt", 0)) < int(W.takes.get("salt", 0)):
-				body.text += "\nSalt comes by the trading ship: ask for it at the trade post."
 		if W.takes.has("grain") and int(wb.stock.get("grain", 0)) < int(W.takes.grain):
 			body.text += "\nGrain comes by the trading ship: build a trade post at the dock and ask for grain there."
 		if not Works.on:
@@ -1596,6 +1589,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)
+	if str(s.kind) == "salting_house" and body.text.strip_edges() == "":   # O7: its rows say it all; no empty line below them
+		body.visible = false
 	picker_box.add_child(body)
 	for l in store_links:                                      # one switch per stall in reach
 		var sv: Dictionary = services[trade.stalls[l.stall].service]
@@ -2154,6 +2149,29 @@ func house_facts(h: Dictionary) -> String:
 	return t.strip_edges()
 
 
+## O7: a salting house's card: what it saved last night, what spoiled all the same and why, and the salt.
+func _salting_lines(s: Dictionary) -> void:
+	for ln in Salting.card(Towns.book(owner_town(s.at)), str(s.at)):
+		var row := HBoxContainer.new()
+		row.name = "SaltingLine"
+		row.add_theme_constant_override("separation", 8)
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = str(Works.cfg.works.salting_house.words.tip)
+		picker_box.add_child(row)
+		var pic := TextureRect.new()
+		pic.texture = GameUI.icon(str(ln.icon))
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(28, 28)
+		pic.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(pic)
+		var lb := GameUI.style_label(Label.new(), "text")
+		lb.text = str(ln.words)
+		if bool(ln.bad):
+			lb.add_theme_color_override("font_color", GameUI.col("problem"))
+		row.add_child(lb)
+
+
 ## A live-goods place key ("stall:12", "store:9": the number is the building's place in `services`) in words.
 func _live_place_words(key: String) -> String:
 	var i := int(key.get_slice(":", 1)) if key.contains(":") else -1
@@ -2180,11 +2198,16 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	var LT: Dictionary = LiveFish.towns.get(tid, {}) if LiveFish.on() else {}
 	var landing := {}
 	for L in (LT.get("plan", {}) as Dictionary).get("landings", []):
-		if str(L.house) == id:
+		if str(L.house) == id or landing.is_empty() and str(L.house) == id + Angling.MARK:
 			landing = L
+	var rods: Dictionary = trade.get("rods", {}).get(id, {})     # N1: its families without a boat
 	var shop_of := {}
 	for S in (LT.get("plan", {}) as Dictionary).get("shoppers", []):
 		shop_of[str(S.fam)] = S
+	var resting := 0                                           # O8, O9: how many of its families rest because the town holds enough
+	for y in trade_by.get(tid, trade).get("why", []):
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little"]:
+			resting = int(y.n)
 	var people := []
 	for fam in fams:
 		var fk := "%s/%d" % [id, int(fam.floor)]
@@ -2196,6 +2219,8 @@ func card_tabs(h: Dictionary) -> Dictionary:
 			one = str(P.no_job)
 		elif Trades.no_ground(use, h.get("near", {})):
 			one = str(P.works_idle) % job
+		elif resting >= fams.size() and resting > 0:                  # O8, O9
+			one = str(P.works_rests) % job
 		elif wp.is_empty():
 			one = str(P.works_home) % job
 		else:
@@ -2248,7 +2273,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	if not fl.is_empty():
 		var bw := PackedStringArray()
 		for kind in ["gozzo", "tartana", "leudo"]:
-			var nb := int(fl.gozzo_crews) if kind == "gozzo" else (int(fl.leudo_sail) if kind == "tartana" else 0)
+			var nb := maxi(0, int(fl.gozzo_crews) - int(rods.get("n", 0))) if kind == "gozzo" else (int(fl.leudo_sail) if kind == "tartana" else 0)
 			if nb > 0:
 				bw.append("%d %s" % [nb, kind])
 		if not bw.is_empty():
@@ -2256,8 +2281,10 @@ func card_tabs(h: Dictionary) -> Dictionary:
 			fn.append({"label": str(Fw.boats), "words": ", ".join(bw) + lie})
 	elif trade.get("boats", {}).has(id):
 		fn.append({"label": str(Fw.boats), "words": str(int(trade.boats[id]))})
+	if not rods.is_empty():
+		fn.append({"label": str(Fw.rods), "words": str(Fw.rods_n) % int(rods.n)})
 	if not landing.is_empty():
-		fn.append({"label": str(Fw.made), "words": str(Fw.made_n) % [int(landing.get("n", 0)), str(landing.get("good", "fish")).replace("_", " ")]})
+		fn.append({"label": str(Fw.made), "words": str(Fw.made_n) % [int(landing.get("n", 0)) + (0 if Angling.is_rod(str(landing.house)) else int(rods.get("fish", 0))), str(landing.get("good", "fish")).replace("_", " ")]})
 		var to := str(landing.get("to", ""))
 		if to != "":
 			var tw := HouseFacts.cap(_live_place_words(to))
@@ -2267,7 +2294,13 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(Fw.made), "words": str(Fw.warms) % (Trades.supplies("woodcutter", h.get("near", {})) * maxi(1, fams.size()))})
 	elif use == "quarry":
 		fn.append({"label": str(Fw.made), "words": str(Fw.stone) % (int(Trades.cfg.trades.quarry.yield) * maxi(1, fams.size()))})
+	if use == PressYard.USE:                                  # O2
+		var L2: Array = presses().load_of(tid)
+		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})
 	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough":   # O8, O9: the town holds enough: they rest
+			fn.append({"label": str(Fw.rests), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
+			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
 			break
@@ -2286,6 +2319,10 @@ func work_place(h: Dictionary) -> Dictionary:
 	var use := str(h.get("use", "home"))
 	var id := house_id(h)
 	var NW: Dictionary = GameUI.cfg.house_card.new.get("work_names", {})
+	if trade.get("rods", {}).has(id) and not trade.get("boats", {}).has(id):   # N1: no boat: where he stands with his rod
+		var stand := angling().spot(id, h.m, 0)
+		if not stand.is_empty():
+			return {"name": str(NW.get("shore", "the shore")), "at": stand.at}
 	if live_parking.has(id):                                   # a fishing house with live fish: where its boat lies
 		var pk: Dictionary = live_parking[id]
 		var k := str(pk.get("kind", "anchor"))
@@ -3016,6 +3053,9 @@ func tool_hint() -> String:
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
 			t = quays().hint()
+		elif PressYard.as_use(place_kind) != "":                # O2
+			PressYard.ready()
+			t = str(PressYard.cfg.words.hint) % Coin.price(place_kind)
 		elif place_kind == "dockhouse" and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
@@ -3050,6 +3090,9 @@ func _status() -> void:
 			t += "\n" + note
 	elif tool == "place":
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
+		if PressYard.as_use(place_kind) != "":                 # O2
+			PressYard.ready()
+			t = str(PressYard.cfg.words.hint) % Coin.price(place_kind)
 		if note != "":
 			t += "\n" + note
 	elif tool == "terrace":                                   # K7
