@@ -218,7 +218,7 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 	rng_g.seed = seed * 31 + 5
 	for gt in gatherers:                                    # v1.281: to the trees (or the rock, the shore), pick, and home with the day's goods
 		var G: Dictionary = Gather.cfg.goods[str(gt.good)]
-		var p4: PackedVector2Array = way.call(gt.home, gt.spot, -1.0)
+		var p4: PackedVector2Array = way.call(gt.home, gt.spot, -1.0) if not gt.has("way") else _fine(gt.way)
 		if p4.size() < 2:                                    # no lane that way: straight over the ground
 			p4 = _fine(across.call(gt.home, gt.spot) if across.is_valid() else PackedVector2Array([gt.home, gt.spot]))
 		var tg := _trip("people", p4, rng_g.randf_range(float(G.out_h[0]), float(G.out_h[1])), float(G.pick_h))
