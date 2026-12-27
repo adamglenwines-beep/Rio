@@ -74,7 +74,8 @@
    "potter": "pottery",
    "baker": "bread",
    "olive_grower": "olives",
-   "olive_press": "olive_press"
+   "olive_press": "olive_press",
+   "furniture_maker": "furniture"
   }
  },
  "sizes": {
@@ -370,6 +371,7 @@
    "lemon_grower": {"name": "Lemon grower", "from": [], "to": ["lemon_grower"], "line": "Near a lemon terrace", "no": "No lemons near"},
    "fibre_gatherer": {"name": "Fibre gatherer", "from": [], "to": ["fibre_gatherer"], "line": "Near the fibre field", "no": "No fibre near"},
    "baker": {"name": "Baker", "from": [], "to": ["bread"], "line": "Needs flour"},
+   "furniture_maker": {"name": "Furniture maker", "from": ["wood"], "to": ["furniture"], "line": "Needs wood"},
    "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
    "osteria_house": {"name": "Osteria", "from": [], "to": ["osteria"], "line": "Touches a piazza", "no": "No piazza beside it"},
    "clothing_workshop": {"name": "Clothing workshop", "from": ["fibre_gatherer"], "to": ["clothing_workshop"], "line": "Needs fibre"},

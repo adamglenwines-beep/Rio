@@ -137,8 +137,6 @@ static func start(f: PlotField) -> void:
 	strip(f)
 	for n in FIELD:
 		f.set(n, _copy(f.at_start[n]))
-	if f.fertility_view != null:
-		f.fertility_view.put_away()       # (O13)
 	f.set_tool("select")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()

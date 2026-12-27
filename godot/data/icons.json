@@ -258,6 +258,16 @@
       ],
       "shows": "An olive twig: narrow leaves, green olives and two ripe dark ones",
       "from": "new model: icon_models.olive_twig()"
+    },
+    "furniture": {
+      "file": "res://ui/icons/furniture.png",
+      "master": "godot/ui/icons/master/furniture.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A rush-seated ladder-back chair and a small table with a drawer",
+      "from": "godot/kit/props/furniture/furniture.glb"
     }
   },
   "build_cards": {

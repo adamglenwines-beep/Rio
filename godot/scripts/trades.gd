@@ -175,7 +175,7 @@ static func supplies(trade: String, near := {}) -> int:
 		return int(T.feeds)
 	var d := float(near.get(T.near, INF))
 	var t := clampf((d - float(T.full_within)) / maxf(0.001, float(T.near_within) - float(T.full_within)), 0.0, 1.0)
-	return int(round(lerpf(float(T.feeds), float(T.least), t) * Fertility.harvest(str(T.near), near)))      # O13: half of it on yellow ground
+	return int(round(lerpf(float(T.feeds), float(T.least), t)))
 
 
 ## Stored goods (stone), added to every rent day (A1). F1: each town has its own stock, kept
@@ -710,9 +710,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		var perk_more := int(town.get("yields", {}).get(fn, 0))
 		if each < int(T.feeds) + perk_more and not hp.has("T") and fishers > 0:   # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
-			var poor := Fertility.harvest(str(T.get("near", "")), near_of) < 1.0      # O13
-			var less := "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
-			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "poor_ground" if poor else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
+			var less := "no slipway or dock, the boat is beached" if beached else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
+			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
 		if T.has("boats_per_family") and fishers > 0:
 			out.boats[h.id] = fishers * int(T.boats_per_family)
