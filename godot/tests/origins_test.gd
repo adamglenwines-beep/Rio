@@ -107,9 +107,8 @@ func _initialize() -> void:
 	ok(made.why == "" and Origins.total(made.voyage.stone_from) == 8 and Origins.total(Origins.heap(fb)) == 32, "8 stone aboard a founding boat (%s); 32 left at home" % Origins.words(made.voyage.get("stone_from", {})))
 	var site := F.new_site()
 	var nb := {"id": 1, "purse": 0, "stock": {}, "stone_origin": "giannutri", "food": 0}
-	var landed := []
-	for d in 10:
-		landed += V.day()
+	V.go(3600.0)
+	var landed := V.landed()
 	var unl: Dictionary = V.unload(landed[0], site, {"stone": 6, "coin": 50}, nb)
 	ok(int(unl.stone) == 6 and Origins.total(Origins.heap(site)) == 6 and int(site.stone) == 6, "the building site gets 6 and knows what they are (%s)" % Origins.words(Origins.heap(site)))
 	ok(int(nb.stock.stone) == 2 and Origins.total(Origins.heap(nb)) == 2, "the other 2 go into the new town's stock with their origin (%s)" % Origins.words(Origins.heap(nb)))

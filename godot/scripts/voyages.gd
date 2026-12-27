@@ -5,8 +5,8 @@ extends RefCounted
 ## The player picks a boat type at a town, chooses what to load and how many settler families
 ## sail, and where it lands. A voyage under way:
 ##   {"id", "from": town id, "boat", "cargo": {good: amount}, "settlers", "a": Vector2 start,
-##    "b": Vector2 landing, "site": Vector2 the well site it sails for, "days": rent days
-##    left, "total": rent days the whole voyage takes}
+##    "b": Vector2 landing, "site": Vector2 the well site it sails for, "secs": how long the whole way takes
+##    (N34, sea_speed.gd), "gone": how long it has been under way; both in seconds of the game's clock}
 ## When it lands, its stone and coin count toward the construction site (Founding); the rest
 ## goes into the new town's own book. Nothing else moves between towns.
 
@@ -67,12 +67,6 @@ static func cannot(boat: String, cargo: Dictionary, settlers: int, book: Diction
 	return ""
 
 
-## Rent days a voyage of this length takes.
-static func days_for(boat: String, metres: float) -> int:
-	ready()
-	return maxi(1, int(ceil(metres / maxf(1.0, float(cfg.boats[boat].reach)))))
-
-
 ## Load and sail. Takes the cargo out of the sending town's book. Returns
 ## {"why": "" or the reason, "voyage": the voyage}.
 static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, settlers: int, jobless: int, a: Vector2, b: Vector2, site: Vector2, course := PackedVector2Array()) -> Dictionary:
@@ -86,8 +80,8 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 			Records.note(int(book.get("id", 0)), g, "founding_out", int(cargo[g]))
 	book.purse = int(book.purse) - coin_needed(cargo)
 	Records.note(int(book.get("id", 0)), "coin", "founding_out", coin_needed(cargo))
-	var n := days_for(boat, a.distance_to(b) if course.size() < 2 else SeaLanes.length(course))   # K2: the distance sailed, round the land
-	var v := {"id": _next, "from": from, "boat": boat, "cargo": cargo.duplicate(), "settlers": settlers, "a": a, "b": b, "site": site, "days": n, "total": n}
+	var secs := SeaSpeed.seconds(boat, a.distance_to(b) if course.size() < 2 else SeaLanes.length(course))   # K2: the distance sailed, round the land
+	var v := {"id": _next, "from": from, "boat": boat, "cargo": cargo.duplicate(), "settlers": settlers, "a": a, "b": b, "site": site, "secs": secs, "gone": 0.0}
 	if course.size() >= 2:
 		v["path"] = course
 	if not stone_parts.is_empty():
@@ -97,15 +91,20 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 	return {"why": "", "voyage": v}
 
 
-## A rent day passes. Returns the voyages that land today (they leave the list).
-static func day() -> Array:
-	var landed := []
+## So many seconds go by for every boat under way. True when one of them is there now.
+static func go(seconds: float) -> bool:
+	var there := false
 	for v in list:
-		v.days = int(v.days) - 1
-		if int(v.days) <= 0:
-			landed.append(v)
-	list = list.filter(func(v): return int(v.days) > 0)
-	return landed
+		v.gone = float(v.gone) + seconds
+		there = there or float(v.gone) >= float(v.secs)
+	return there
+
+
+## The voyages that have come to their landing (they leave the list).
+static func landed() -> Array:
+	var out := list.filter(func(v): return float(v.gone) >= float(v.secs))
+	list = list.filter(func(v): return float(v.gone) < float(v.secs))
+	return out
 
 
 ## The boat lands: its stone and coin go to the construction site, up to what the site still
@@ -134,11 +133,10 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 	return {"stone": s, "coin": k}
 
 
-## Where the boat is: `phase` = how far through today (0 dawn to 1 dusk). Returns
+## Where the boat is, `more` seconds after the rules last looked (it is drawn between their steps, too); it casts off `waits` seconds after it was sent. Returns
 ## {"at": Vector2, "heading": Vector2, "t": 0..1 of the whole way}.
-static func at(v: Dictionary, phase: float, course := PackedVector2Array()) -> Dictionary:
-	var done := float(int(v.total) - int(v.days)) + clampf(phase, 0.0, 1.0)
-	var t := clampf(done / maxf(1.0, float(v.total)), 0.0, 1.0)
+static func at(v: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0) -> Dictionary:
+	var t := FishTrips.gone((float(v.gone) + more - waits) / maxf(0.001, float(v.secs) - waits), SeaSpeed.gather(float(v.secs)))
 	var a: Vector2 = v.a
 	var b: Vector2 = v.b
 	if v.has("path"):                                         # K2: along its course round the land

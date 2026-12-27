@@ -80,7 +80,37 @@ func _init() -> void:
 	var x := SeaTraffic.new([g, h], none)
 	x.work(10000.0)
 	ok(_worst(x) <= 40.0 and x._finished, "it ends, and keeps the best it found, even where nothing helps")
-	# 7. the numbers
+	# 7. N34: a boat that left yesterday and sails home today; the others see it, and it is not there any more when it is home
+	var night := {"key": "voyage:x1", "ln": 7.1, "bm": 2.2, "home": line[0], "way": line, "back": [0.0, 0.1], "span_back": [0.5, 1.0], "seen": false, "sides_back": [0.0]}
+	var i := _boat("i", line, 0.02, 0.2)
+	var y := SeaTraffic.new([night, i])
+	ok(y.work(10000.0), "a boat with only a way home is worked out too")
+	var T: Dictionary = y._tracks[0]
+	ok((T.at[0] as Vector2).distance_to(Vector2(150, 0)) < 2.0 and T.there[int(0.05 * y._n)] == 1 and T.there[int(0.5 * y._n)] == 0, "at dawn it is half way home, and gone from the sea when it is there")
+	ok(float(y.chosen.i.out[2]) <= SeaTraffic.ENOUGH and _worst(y) <= SeaTraffic.ENOUGH, "a boat that leaves the port meanwhile gives way")
+	night = night.duplicate(true)
+	night["back"] = [0.05, 0.2]
+	night.erase("span_back")
+	var y2 := SeaTraffic.new([night])
+	y2.work(10000.0)
+	ok(y2._tracks[0].at[0] == line[1] and y2._tracks[0].there[0] == 1, "before it turns for home it is at the other end")
+	# 8. one more boat when the others have their ways: it looks for a side of its own, today and for its way tomorrow
+	var z := SeaTraffic.new([_boat("k", line, 0.1, 0.3, {"sides": [0.0], "lates": [0.0]})])
+	z.work(10000.0)
+	var one := {"key": "voyage:x2", "ln": 7.1, "bm": 2.2, "home": line[0], "way": line, "out": [0.1, 0.3], "seen": false, "sides_out": [0.0, 4.0], "sides_back": [0.0, 4.0]}
+	var then := one.duplicate(true)
+	then.erase("out")
+	then["back"] = [0.1, 0.3]
+	var got := z.place([[one, then]])
+	ok(got == {"which": 0, "out": 4.0, "back": 4.0}, "beside a boat that leaves at the same moment, and clear of the one it will meet tomorrow (%s)" % str(got))
+	var narrow := SeaTraffic.new([_boat("k", line, 0.1, 0.3, {"sides": [0.0], "lates": [0.0]})], func(_p: Vector2) -> bool: return false)
+	narrow.work(10000.0)
+	var soon := {"key": "voyage:x3", "ln": 7.1, "bm": 2.2, "home": line[0], "way": line, "out": [0.1, 0.3], "seen": false, "sides_out": [0.0]}
+	var later := soon.duplicate(true)
+	later["out"] = [0.13, 0.3]
+	later["waits"] = 0.03
+	ok(int(narrow.place([[soon, {}], [later, {}]]).which) == 1 and narrow._tracks[1].there[int(0.115 * narrow._n)] == 1, "where there is no room to the side it casts off a little later, and lies ready until then")
+	# 9. the numbers
 	for l in (SeaTraffic.cfg.late as Array) + (SeaTraffic.cfg.wait as Array):
 		ok(float(l) >= 0.0 and float(l) <= 0.1, "nobody waits longer than a tenth of a day")
 	print("Sea traffic tests: %d checks, %d failed" % [n, bad])

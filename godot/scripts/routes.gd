@@ -154,6 +154,8 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 		return "A route needs two different towns."
 	if not cfg.goods.has(good):
 		return "No route can carry that."
+	if bool(opts.get("site", false)) and not stored(good) and not is_coin(good):   # N37: a town still being built
+		return str(cfg.site.words.nobody)
 	if not cfg.boats.has(boat):
 		return "There is no such boat."
 	if bool(opts.get("land", false)):                         # C3: a route by land: no boat, no dock, dry ground all the way
@@ -162,6 +164,8 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 		if is_inf(float(opts.get("land_effort", INF))):
 			return "There is no way by land between these towns."
 	else:
+		if str(opts.get("no_beach", "")) != "":                  # N37: no beach there for a gozzo, or no way up from it
+			return str(cfg.site.words.no_beach) % str(opts.no_beach)
 		if beach_rule():                                        # A3: no dock at either end = a gozzo, beached; a bigger boat needs both docks
 			var stop := no_dock_end(from, to, boat, docks)
 			if stop >= 0:
@@ -192,7 +196,7 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 	var why := cannot(from, to, good, boat, docks, opts)
 	if why != "":
 		return {"why": why, "route": {}}
-	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0}
+	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0, "sails": false}   # (sails: today; from the next dawn on)
 	r["every"] = clampi(int(opts.get("every", int(cfg.boats[boat].days))), int(cfg.boats[boat].days), int(cfg.every_most))
 	for k in ["from_store", "to_store"]:
 		if str(opts.get(k, "")) != "":
@@ -206,8 +210,41 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 	return {"why": "", "route": r}
 
 
-static func remove(id: int) -> void:
+## N34: `books` as for day(): what its boat had aboard goes back to the town that sent it.
+static func remove(id: int, books := {}) -> void:
+	for r in list:
+		if int(r.id) == id and books.has(int(r.from)):
+			_ashore(r, int(r.from), books[int(r.from)], "back")
 	list = list.filter(func(r): return int(r.id) != id)
+
+
+## N34: a load at sea is there: it becomes the other town's. (Stone, wood and all that a town keeps, and coin; food and the other goods of the day are
+## sold in the town on the day their boat is there: Trades.work, PlotField._live_plan_town.) Returns how much it was.
+## N37: `site` = the site of a town still being built: it takes what it wants of the load, the rest is the new town's stock (as with a founding boat).
+static func land(r: Dictionary, books: Dictionary, site := {}) -> int:
+	if not site.is_empty() and books.has(int(r.to)):
+		var n := int(r.get("aboard", 0))
+		r.erase("aboard")
+		if n > 0:
+			Voyages.unload({"cargo": {("coin" if is_coin(str(r.good)) else str(r.good)): n}, "settlers": 0, "stone_from": r.get("stone_from", {}) if str(r.good) == "stone" else {}}, site, Founding.wants(site), books[int(r.to)])
+		return n
+	return _ashore(r, int(r.to), books[int(r.to)], "route_in") if books.has(int(r.to)) else 0
+
+
+static func _ashore(r: Dictionary, tid: int, b: Dictionary, word: String) -> int:
+	var n := int(r.get("aboard", 0))
+	r.erase("aboard")
+	if n <= 0:
+		return 0
+	var g := str(r.good)
+	if is_coin(g):
+		b.purse = int(b.purse) + n
+	else:
+		if g == "stone" and Origins.on:                         # M1: the stone keeps its origin across the sea
+			Origins.gain_parts(b, r.get("stone_from", {}))
+		b.stock[g] = int(b.stock.get(g, 0)) + n
+	Records.note(tid, g if not is_coin(g) else "coin", word, n)
+	return n
 
 
 ## Routes whose town has gone are dropped.
@@ -261,6 +298,8 @@ static func upkeep(tid: int) -> int:
 ## (X1) the level of its dockhouse, 0 for a bare dock}}:
 ## a load is carried to and from the boat by the towns' carriers (haul.gd); a land route moves
 ## what the sending town's carriers can take over its distance.
+## N37: opts.nobody = {town id: true}: towns where no family lives yet. opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
+## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
 	ready()
 	var trips := []
@@ -288,6 +327,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var B: Dictionary = cfg.boats[r.boat]
 		var g := str(r.good)
 		r["no_dock"] = false
+		r["sails"] = false                                     # N34: does its boat sail today
 		if not is_land(r) and opts.has("docks") and no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks) >= 0:
 			r["no_dock"] = true                                  # A3: a bigger boat and a town with no dock: the route stops and says why
 			r["no_dock_town"] = no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks)
@@ -342,20 +382,23 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 					_take_berth(free[tid], need)
 			r["waited"] = 0
 		r.days = 0
+		r["sails"] = true
+		var at_sea := bool(opts.get("by_sea", false)) and not is_land(r) or (opts.get("sites", []) as Array).has(int(r.to))   # (N37: land() knows the site)
 		var a: Dictionary = books[int(r.from)]
 		var b: Dictionary = books[int(r.to)]
 		var n := 0
 		var hold := 9999 if is_land(r) else RealCarry.hold_for(int(B.hold), str(g))   # RC2: stone takes 2 spaces
 		var ta: Dictionary = opts.get("carry", {}).get(int(r.from), {})
 		var tb: Dictionary = opts.get("carry", {}).get(int(r.to), {})
+		if (opts.get("nobody", {}) as Dictionary).has(int(r.to)):   # N37: nobody lives there yet: the boat's own people land it, as they did for its building
+			tb = {}
 		var has_docks: bool = opts.has("docks")
 		r["short"] = 0
 		if is_coin(g):
 			n = clampi(int(a.purse) - int(cfg.keep.get("coin", 0)), 0, int(B.hold))
 			a.purse = int(a.purse) - n
-			b.purse = int(b.purse) + n
 			Records.note(int(r.from), "coin", "route_out", n)
-			Records.note(int(r.to), "coin", "route_in", n)
+			r["aboard"] = n
 		elif stored(g):
 			n = clampi(int(a.stock.get(g, 0)) - int(cfg.keep.get(g, 0)), 0, hold)
 			var want := n
@@ -368,13 +411,10 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 					r["no_dock_town"] = int(r.from) if not opts.docks.has(int(r.from)) else int(r.to)
 			r["short"] = 0 if bool(r.get("no_dock", false)) else ((want - n) if is_land(r) or has_docks else 0)   # what the carriers could not take; it stays in the stock
 			if g == "stone" and Origins.on:                      # M1: the stone keeps its origin across the sea
-				var parts := Origins.spend(a, n)
-				Origins.gain_parts(b, parts)
-				r["stone_from"] = parts
+				r["stone_from"] = Origins.spend(a, n)
 			a.stock[g] = int(a.stock.get(g, 0)) - n
-			b.stock[g] = int(b.stock.get(g, 0)) + n
 			Records.note(int(r.from), g, "route_out", n)
-			Records.note(int(r.to), g, "route_in", n)
+			r["aboard"] = n
 		else:
 			n = int(r.waiting)
 			r.waiting = 0
@@ -394,6 +434,8 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 				if not b.has("brought"):
 					b["brought"] = {}
 				b.brought[g] = int(b.brought.get(g, 0)) + n
+		if not at_sea:
+			_ashore(r, int(r.to), b, "route_in")
 		r.last = n
 		r["empty"] = n == 0                                    # P1: it sailed with nothing aboard
 		if n > 0:

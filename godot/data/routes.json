@@ -135,6 +135,17 @@
   "boats": ["gozzo"],
   "words": "%s has no dock: only a gozzo can be beached there"
  },
+ "site": {
+  "about": "N37 (27 Dec 2026, Adam: a town being built can be sent goods): a town is on the list of places for a route from the day its building begins. By sea only by gozzo, run up a beach near the well from which there is a way up on foot (search and slope: mooring.json beach). What the site wants of the load goes into the building, the rest waits as the new town's stock. try = so many of the nearest places on the beach are tried for a way up, apart = metres between them.",
+  "try": 6, "apart": 12.0,
+  "words": {
+   "no_beach": "No boat can land at %s: there is no beach with a way up to it",
+   "nobody": "Nobody lives there yet: send stone, coin or wood",
+   "wants": "%s is still being built. It still wants %s.",
+   "send": "to %s, still wants %s",
+   "done": "%s is still being built. All it needs is there or on its way."
+  }
+ },
  "most_routes": 4,
  "sail": {
   "stand_off": 45,

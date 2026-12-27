@@ -383,7 +383,7 @@ func _do(s: Dictionary) -> String:
 			var why_e: String = field.explore(tid, str(s.island), str(s.get("boat", "gozzo")))
 			if why_e != "":
 				return "waiting to explore %s: %s" % [str(s.island), why_e]
-			_say("%s sends a %s to chart %s (%d m, %d days out); purse now %d" % [str(b.name), str(s.get("boat", "gozzo")), str(s.island), int(field.explore_metres), int(Chart.trips[-1].out), int(b.purse)])
+			_say("%s sends a %s to chart %s (%d m, %d s out); purse now %d" % [str(b.name), str(s.get("boat", "gozzo")), str(s.island), int(field.explore_metres), int(Chart.trips[-1].secs), int(b.purse)])
 			return ""
 		"charted":                                          # X3: wait until a boat has reached the island
 			if not Chart.known(str(s.island)):
@@ -622,6 +622,16 @@ func _reflex() -> void:
 			if str(wy.reason) == "no_hull":
 				_want_boat(int(tid), "gozzo")
 				break
+		if str(Towns.book(int(tid)).get("works_last", {}).get("salting_house", {}).get("why", "")).begins_with("too little fish"):   # N34: the salting house wants a share from more fishing families than there are (before, boats away exploring for days had made the script build more of them)
+			var home := _plain(int(tid), Towns.book(int(tid)).at)
+			if field.boat_free_why(int(tid), "gozzo") != "":
+				_want_boat(int(tid), "gozzo")
+			elif not home.is_empty():
+				field.picked = home[-1].m
+				if field.choose_function("fishing") == "":
+					_say("the salting house of %s wants more fish: the house at %s becomes a fishing family" % [str(Towns.book(int(tid)).name), home[-1].m])
+				field.close_picker()
+				field.refresh(false)
 		var tally: Dictionary = field.carry_tally(int(tid))
 		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
