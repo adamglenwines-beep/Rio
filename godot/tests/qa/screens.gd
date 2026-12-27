@@ -275,3 +275,32 @@ func _N28() -> void:
 	await m.play("play_test")._in_press("Load_7")
 	loading = {"at": "loaded"}
 	_box().answer(0)                                           # (not by a click: the scene goes while the click is still on its way)
+
+
+## Tab and Shift+Tab: only islands that are charted.
+func _N33() -> void:
+	await _town([SHORE])
+	Chart.seen = {}
+	Chart.see(str(Island.sea.get("home", "")))
+	var home: int = Island.index_of(str(Island.sea.get("home", "")))
+	m.cam.isle_now = home
+	await m.play("play_test")._in_key(KEY_TAB)
+	check(m.cam.isle_now == home, "one charted island: Tab stays there")
+	var others := range(Island.isles.size()).filter(func(i): return i != home)
+	var far: int = others[-1]
+	Chart.see(str(Island.isles[far].name))
+	await m.play("play_test")._in_key(KEY_TAB)
+	check(m.cam.isle_now == far, "Tab goes to the other charted one")
+	await _hold(KEY_SHIFT, true)
+	var went := []
+	for k in 2:
+		for pressed in [true, false]:
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_TAB
+			ev.shift_pressed = true
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+			await _frames(2)
+		went.append(m.cam.isle_now)
+	await _hold(KEY_SHIFT, false)
+	check(went == [home, far], "Shift+Tab too: %s" % str(went))

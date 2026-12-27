@@ -1090,6 +1090,7 @@ func _island_views() -> void:
 	views.append_array(isle_views)
 	cam.presets = views
 	cam.isle_views = isle_views
+	cam.isle_open = func(i: int) -> bool: return Chart.known(str(Island.isles[i].name))      # N33
 	cam.sea_view = sea_view
 	var J: Dictionary = Island.sea.get("jump", {})
 	cam.sea_key = OS.find_keycode_from_string(str(J.get("overview_key", "M")))
@@ -1113,7 +1114,7 @@ func _island_views() -> void:
 	panel.position = Vector2(-px - float(J.map_margin[0]), -px - float(J.map_margin[1]))
 	sea_map_panel = panel
 	panel.self_modulate = Color(0.55, 0.75, 0.9, 0.85)
-	panel.tooltip_text = "The sea. Click an island to go there (Tab: next island; %s: the whole sea)." % str(J.get("overview_key", "M"))
+	panel.tooltip_text = "The sea. Click an island to go there (Tab: next island you have charted; %s: the whole sea)." % str(J.get("overview_key", "M"))
 	layer.add_child(panel)
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
