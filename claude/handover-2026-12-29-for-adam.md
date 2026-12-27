@@ -110,7 +110,7 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 
 ## 6. Usage
-One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over the limit of 250,000.
+One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
 
 | Version | Job | Model, effort | Working / waiting (min) | Units | Tries | Longest conversation |
 |---|---|---|---|---|---|---|
@@ -135,6 +135,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.483 | O14 salt pans | Opus 5.6, high | 21 / 47 | 2.8 | 3 | **364,000** |
 | not out yet | O12, the mock-up | Opus 5.6, medium | 10 / 70 | 1.3 | 1 | **285,000** |
 | not out yet | O16, the looks | Opus 5.6, medium | 9 / 46 | 1.3 | 3 | **321,000** |
+| no version | S1b, the index of the code | Sonnet 5.6, low | 0 / 0 | 0.1 | 1 | 66,000 |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -145,4 +146,19 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 - **Why:** each starts at 60,000 and then reads large code files; O11's plan and O14 were past 250,000 in their first four minutes. A helper cannot see its own size, and I did not watch it for them. None handed over to a fresh helper. At about 365,000 the app shortened the conversation by itself, in 13 of them. This main chat grew to 366,000 and was shortened twice.
 - **Running now and already over:** N26 (363,000), N5 (319,000), O11 step 3 (299,000).
 
-**Changed from now on:** helpers get a small command that tells them their size; they read parts of files, not whole ones; all waits in one answer together stay under 4½ minutes; and my publishing script refuses a version whose usage is not counted.
+**Changed from now on** (your words of 28 Dec, 9:08 am): 250,000 is a checkpoint, not a stop. Every helper keeps notes from its first step and can look up its own size. All waits in one answer together stay under 4½ minutes. My publishing script refuses a version whose usage is not counted.
+
+## 7. Looks for you to judge
+From v1.484 on I publish the first version that works, and wait for your word before a second. The older ones had up to three tries. "Next" is what I would change.
+
+| Version | What, and where | Picture | Next |
+|---|---|---|---|
+| v1.467 | Foam: any beach, from about 60 m | [foam](../docs/progress/adam-feedback-2026-12-28/n2-foam.jpg) | More difference between one wave and the next |
+| v1.468 | A boat ramp while it is built | [ramp](../docs/progress/adam-feedback-2026-12-28/ramp-works.jpg) | Nothing planned |
+| v1.472 | The night sky, any clear night | [sky](../docs/progress/adam-feedback-2026-12-28/n41-night-sky.jpg) | Nothing planned |
+| v1.473 | The olive press: a violet house with its mill | [press](../docs/progress/adam-feedback-2026-12-28/olive-press.jpg) | The mill where there is little room |
+| v1.476 | A man fishing with a rod, at the shore | [rod](../docs/progress/adam-feedback-2026-12-28/n1-rod.jpg) | Nothing planned |
+| v1.480 | Fertility colours: choose a crop | [fertility](../docs/progress/adam-feedback-2026-12-28/fertility.jpg) | Nothing planned |
+| v1.483 | Salt pans, on Palmaria or Giannutri | [pans](../docs/progress/adam-feedback-2026-12-28/salt-pans.jpg) | Nothing planned |
+| v1.484 | The cart shed, back again | [shed](../docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg) | N26 will set it into the slope |
+<!-- looks rows end -->
