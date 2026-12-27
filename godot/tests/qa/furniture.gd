@@ -55,8 +55,9 @@ func run(m) -> void:
 	for i in 3:                                               # and some of it packed, at the side of the lane
 		var q: Vector2 = way.mid - side * 1.7 + (L[2].w.dir as Vector2) * (i * 0.95 - 3.0)
 		PropKit.add(m, "furniture_crate", Vector3(q.x, f.stand_height(q), q.y), float(way.yaw) + 170.0 + i * 13.0)
-	await _seen(m, "street", Vector3(L[2].w.at.x, float(L[2].w.y) + 0.8, L[2].w.at.y), way.yaw, -16.0, 7.5)
-	await _seen(m, "lane", Vector3(L[3].w.at.x, float(L[3].w.y) + 0.8, L[3].w.at.y), way.yaw, -22.0, 12.0)
+	var ahead := signf(wrapf(rad_to_deg(atan2(L[2].w.dir.x, L[2].w.dir.y)) - float(way.yaw), -180.0, 180.0)) * 22.0   # (seen a little from the front)
+	await _seen(m, "street", Vector3(L[1].w.at.x, float(L[1].w.y) + 0.85, L[1].w.at.y).lerp(Vector3(L[2].w.at.x, float(L[2].w.y) + 0.85, L[2].w.at.y), 0.6), float(way.yaw) + ahead, -12.0, 6.0)
+	await _seen(m, "cart", Vector3(L[4].w.at.x, float(L[4].w.y) + 0.9, L[4].w.at.y), float(way.yaw) + ahead * 2.0, -24.0, 7.5)
 	await _seen(m, "houses", Vector3(way.mid.x, float(L[2].w.y) + 3.0, way.mid.y), way.yaw, -38.0, 60.0)
 	for sv in f.services:                                      # packed: at a store house, on a pier, and on a tartana's deck beside it
 		if str(sv.kind) == "store_house" and not bool(sv.get("over_water", false)):
@@ -70,7 +71,11 @@ func run(m) -> void:
 			for i in 4:
 				var q := c + d.orthogonal() * (i * 0.9 - 1.3) + d * (0.12 * (i % 2))
 				PropKit.add(m, "furniture_crate", Vector3(q.x, f.stand_height(q), q.y), rad_to_deg(atan2(d.x, d.y)) + i * 11.0 - 15.0)
-			await _seen(m, "store", Vector3(c.x, f.stand_height(c) + 0.6, c.y), rad_to_deg(atan2(d.x, d.y)) + 25.0, -24.0, 9.0)
+			for by in [30.0, -30.0, 55.0, -55.0, 10.0, 80.0, -80.0]:
+				var y := rad_to_deg(atan2(d.x, d.y)) + float(by)
+				if not _behind(c, c + Vector2(sin(deg_to_rad(y)), cos(deg_to_rad(y))) * 8.0):
+					await _seen(m, "store", Vector3(c.x, f.stand_height(c) + 0.7, c.y), y, -24.0, 7.0)
+					break
 			break
 	for sv in f.services:
 		if str(sv.kind) == "pier":
@@ -82,7 +87,8 @@ func run(m) -> void:
 			var b: Vector2 = sv.at + d.orthogonal() * 5.0
 			var boat := PropKit.add(m, "tartana", Vector3(b.x, 0.0, b.y), rad_to_deg(atan2(d.x, d.y)), "Afloat")
 			f._show_cargo(boat, "tartana", {good: 30})
-			await _seen(m, "pier", Vector3(sv.at.x, f.stand_height(sv.at) + 0.4, sv.at.y), rad_to_deg(atan2(d.orthogonal().x, d.orthogonal().y)) + 180.0, -32.0, 14.0)
+			await _seen(m, "pier", Vector3(lerpf(sv.at.x, b.x, 0.4), f.stand_height(sv.at) + 0.3, lerpf(sv.at.y, b.y, 0.4)), rad_to_deg(atan2(d.orthogonal().x, d.orthogonal().y)) + 180.0, -34.0, 9.0)
+			boat.free()
 			break
 	m.get_tree().quit()
 
@@ -93,6 +99,9 @@ func _seen(m, name: String, at: Vector3, yaw: float, pitch: float, dist: float) 
 
 
 func _shot(m, name: String) -> void:
+	if DisplayServer.get_name() == "headless":                 # (only to see that it runs)
+		print("Furniture: would take ", name)
+		return
 	m.get_viewport().disable_3d = false
 	var im: Image = await QA.snap(m, "")
 	im.save_jpg("%s-%s.jpg" % [QA.arg("shot", "/tmp/furniture"), name], 0.92)
