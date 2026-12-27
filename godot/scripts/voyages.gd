@@ -76,7 +76,7 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 	var stone_parts := Origins.spend(book, int(cargo.get("stone", 0)))   # M1: the stone aboard keeps its origin
 	for g in ["stone", "wood"]:
 		if int(cargo.get(g, 0)) > 0:
-			book.stock[g] = int(book.stock.get(g, 0)) - int(cargo[g])
+			Stock.take(book, g, int(cargo[g]), "founding_out")
 			Records.note(int(book.get("id", 0)), g, "founding_out", int(cargo[g]))
 	book.purse = int(book.purse) - coin_needed(cargo)
 	Records.note(int(book.get("id", 0)), "coin", "founding_out", coin_needed(cargo))
@@ -122,8 +122,8 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 		Origins.gain_parts(book, aboard)
 	site.stone = int(site.get("stone", 0)) + s
 	site.coin = int(site.get("coin", 0)) + k
-	book.stock["stone"] = int(book.stock.get("stone", 0)) + int(c.get("stone", 0)) - s
-	book.stock["wood"] = int(book.stock.get("wood", 0)) + int(c.get("wood", 0))
+	Stock.put(book, "stone", int(c.get("stone", 0)) - s, "founding_in")
+	Stock.put(book, "wood", int(c.get("wood", 0)), "founding_in")
 	book.purse = int(book.purse) + int(c.get("coin", 0)) - k
 	Records.note(int(book.get("id", 0)), "stone", "founding_in", int(c.get("stone", 0)) - s)
 	Records.note(int(book.get("id", 0)), "wood", "founding_in", int(c.get("wood", 0)))

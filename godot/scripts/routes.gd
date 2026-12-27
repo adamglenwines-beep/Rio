@@ -240,9 +240,7 @@ static func _ashore(r: Dictionary, tid: int, b: Dictionary, word: String) -> int
 	if is_coin(g):
 		b.purse = int(b.purse) + n
 	else:
-		if g == "stone" and Origins.on:                         # M1: the stone keeps its origin across the sea
-			Origins.gain_parts(b, r.get("stone_from", {}))
-		b.stock[g] = int(b.stock.get(g, 0)) + n
+		Stock.put(b, g, n, "route_in", r.get("stone_from", {}))   # M1: the stone keeps its origin across the sea
 	Records.note(tid, g if not is_coin(g) else "coin", word, n)
 	return n
 
@@ -410,9 +408,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 					r["no_dock"] = true
 					r["no_dock_town"] = int(r.from) if not opts.docks.has(int(r.from)) else int(r.to)
 			r["short"] = 0 if bool(r.get("no_dock", false)) else ((want - n) if is_land(r) or has_docks else 0)   # what the carriers could not take; it stays in the stock
+			var parts := Stock.take(a, g, n, "route_out", true)
 			if g == "stone" and Origins.on:                      # M1: the stone keeps its origin across the sea
-				r["stone_from"] = Origins.spend(a, n)
-			a.stock[g] = int(a.stock.get(g, 0)) - n
+				r["stone_from"] = parts
 			Records.note(int(r.from), g, "route_out", n)
 			r["aboard"] = n
 		else:
