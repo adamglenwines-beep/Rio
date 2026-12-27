@@ -1179,18 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.467 · Long foam fronts on the beaches
-**Long foam fronts on the beaches (N2).** Made after Adam's twelve pictures of the beach foam.
-- On an open beach a wave now comes in as one long front. It turns white first beside the rocks, then the white runs sideways until it is one line along the beach. Before, it broke in short patches.
-- The front is thick and lumpy, with a little blue shade in its creases, and it slows down as it nears the sand.
-- Behind it the white tears into long holes that point the way the wave runs.
-- A collar of foam opens round each rock as the wave passes, and a web of thin threads stays on the water after it.
-- On the sand the wave leaves a thin white line, which slides back a little and breaks up before the next wave comes.
-- Coves, harbours and the water behind breakwalls stay calm, as before. Looks only: boats, depths and building do not change.
-- Test tools: "Sea: long foam fronts" switches between old and new, so the two can be compared and timed. Start word for the old foam: `--oldfronts`.
-- Numbers: `data/water.json`, "fronts". The foam picture is made by `tools/sea/foam_front.py`.
-- Old beside new: `docs/progress/adam-feedback-2026-12-28/n2-foam.jpg`, and as film `n2-foam-height.mp4` and `n2-foam-close.mp4`.
-
 ## v1.466 · House functions as small coloured squares, quicker goods arrows
 - **The house functions take less room** (O17): small squares with only a picture on them, in two short rows in the middle: a little over a quarter of the screen wide, where the old row ran off both sides. There is room for five more.
 - **Each square is in its function's own colour**, the one its houses are painted in. The pictures have a pale edge, so that they stay clear on light and dark. The potter, the baker, the clay digger and the olive grower have pictures of their own now (the potter's jug is new); on the house card too.

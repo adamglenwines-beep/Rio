@@ -1,11 +1,10 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.467).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.466).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
 - **v1.466, the house functions menu (O17) and quicker arrows (O10):** open the house functions tool; hover the squares.
-- **v1.467, the foam (N2):** look at an open beach from your usual height, then close to the rocks. Test tools, "Sea: long foam fronts", switches between old and new.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -16,13 +15,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O17, a click on a square changes the house you have chosen;** with no house chosen it is a brush, as before. To have only the brush back: say so.
 - **O17, the number on a square counts this town only.** To count all towns: say so.
 - **O17, the squares have the softer colours of the houses on the map,** not the stronger ones of the boxes view.
-- **N2, waves break a few metres off the sand,** not far out. Numbers: `godot/data/water.json`, "fronts".
-- **N2, sheltered beaches (Porto Vecchio) get no long front,** so they stay calm.
-- **N2, the pale sheet of water on the sand is fainter,** because it showed the jagged edge of the ground.
 
 ## 3. Not finished
-- **N2, what falls short:** close up the foam is flatter and creamier than in your stills. Not timed on your PC (in the cloud: no slower than the old foam, within 2%).
-- **O4:** measured on your PC: v1.464 stands still about 12.5 seconds in each minute in a late town at 10x. The first try is being timed there against it.
 - **N12, the Paganini is missing:** its site asks "are you human". Download file 123663 (Andante) from the IMSLP page in the plan and give it to Claude.
 Everything on the list from O4 on.
 

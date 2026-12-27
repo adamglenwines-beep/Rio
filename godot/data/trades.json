@@ -770,6 +770,7 @@
    "shades": [[0.56, 0.68, 0.4], [0.52, 0.64, 0.38], [0.6, 0.72, 0.44], [0.5, 0.66, 0.42], [0.58, 0.66, 0.36]]
   },
   "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
+  "olive_press": {"about": "O2: a soft violet, as of ripe olives: no other trade has it, and the growers are light olive green (Claude's pick).", "shades": [[0.63, 0.47, 0.61], [0.58, 0.43, 0.57], [0.68, 0.52, 0.65], [0.6, 0.47, 0.62], [0.64, 0.46, 0.57]]},
   "osteria_house": {"about": "O1: lime green, a colour no other trade uses (Claude's pick).", "shades": [[0.62, 0.82, 0.18], [0.56, 0.76, 0.16], [0.68, 0.86, 0.24], [0.58, 0.8, 0.22], [0.66, 0.84, 0.14]]},
   "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright).", "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
   "neighbour_m": 14.0
