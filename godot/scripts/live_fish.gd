@@ -102,7 +102,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 				sa[sk] = int(sa.get(sk, 0)) + int(b[0])
 			else:
 				keep.append(b)
-		T.places[key] = keep
+		T.places[key] = _heaped([], keep)                       # (O8)
 	set_plan(T, plan)
 	var lsize := larder_size()
 	for s in plan.get("shoppers", []) + _own_fams(plan):

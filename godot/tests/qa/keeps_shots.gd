@@ -1,6 +1,6 @@
 extends RefCounted
 ## O8, O9 (28 Dec 2026), pictures: a saved town is played on for some days, then the production screen at each good asked for, and the card of a house whose makers rest.
-##   --qasave=late --shot=<file without .jpg> [--days=8] [--goods=lemons,fish] [--card=lemons]
+##   --qasave=late --shot=<file without .jpg> [--days=8] [--goods=lemons,fish] [--card=lemons] [--feeds=lemon_grower:30]
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -11,6 +11,11 @@ func run(m) -> void:
 	m.get_viewport().disable_3d = true
 	for i in 6:
 		await m.get_tree().process_frame
+	var grow := QA.arg("feeds", "")                            # (--feeds=lemon_grower:30: each family makes that many, so that there is something left over)
+	if grow != "":
+		Trades.cfg.trades[grow.get_slice(":", 0)].feeds = int(grow.get_slice(":", 1))
+		Trades.cfg.trades[grow.get_slice(":", 0)].least = int(grow.get_slice(":", 1))
+		f.refresh(false)
 	for d in int(QA.arg("days", "8")):
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
@@ -38,6 +43,9 @@ func run(m) -> void:
 
 
 func _snap(m, name: String) -> void:
+	for n in ["toast_panel", "goal_card"]:
+		if m.field.game_ui.get(n) is Control:
+			m.field.game_ui.get(n).visible = false
 	for i in 6:
 		await m.get_tree().process_frame
 	await RenderingServer.frame_post_draw
