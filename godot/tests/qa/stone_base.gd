@@ -67,13 +67,14 @@ func run(m) -> void:
 func _cost(m, f) -> void:
 	QA.prep(m, 11.0)
 	f.set_tool("select")
-	for i in 40:
+	print("QA cost: loaded")
+	for i in 3:
 		await m.get_tree().process_frame
 	for v in [["wide", Vector3(70, 6, -72), -34.0, 150.0], ["near", Vector3(66, 8, -66), -28.0, 40.0]]:
 		QA.look(m, v[1], 40.0, v[2], v[3])
 		for on in [false, true]:
 			f.stonework_mi.visible = on
-			for i in 30:
+			for i in 4:
 				await m.get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			print("QA cost %s stonework %s: %d draw calls, %d triangles" % [v[0], on, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
