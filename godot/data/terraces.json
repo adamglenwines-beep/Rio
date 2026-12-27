@@ -43,6 +43,11 @@
     "first": "Click where the wall begins. It runs along the height lines; every wall is %s m high, and the ground above it becomes flat.",
     "off": "Terraces can be built on the island only.",
     "next_wall": "Next, the hill: vines, lemon and olive trees grow only on terraces you build. Choose Terraces (key I), then Lemons, Vines or Olives; click on the hill where a wall begins, and again where it ends. A wall takes 1 stone for each 4 m: a quarry family brings it.",
+    "next_lack": {
+      "small": "Next: your terrace with {what} is too small for a {who}: {area} m² of flat ground, it needs {least} m². Choose Terraces (key I) and make the wall longer: click where it ends, then further along the hill.",
+      "built": "Next: the town stands on your terrace with {what}: {area} m² are still free, a {who} needs {least} m². Choose Terraces (key I) and make the wall longer from its end, or build another on open ground.",
+      "no_tree": "Next: too few {what} are left on your terrace for a {who}, because the town stands on it. Choose Terraces (key I) and build another on open ground."
+    },
     "next_grower": "Next: %s grow on your terrace. Choose Functions, click a house near it and make it a %s (within %d m), then Build the stall for what they bring.",
     "not_here": "Not here: %s.", "next": "Move along the hill and click again to build it.", "further": "A wall is at least %d m long: go on along the hill and click again.",
     "plan": "Wall %.0f m, flat %s m deep. %s. Deep enough for %s.", "stops": "It stops at %s.", "stops_at": {"deep": "It stops where the hill is too gentle to need a terrace.", "steep": "It stops where the hill is too steep: the flat would be too narrow.", "low": "It stops near the sea."}, "no_room": "No room for a wall of %d m: it would stop at %s.", "longest": "%d m is the most in one go: build it, then go on from its end.",

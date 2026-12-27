@@ -53,8 +53,56 @@ func _init() -> void:
 			if d.why == "" and (d.along(0, 16.0).ok or d.along(1, 16.0).ok):
 				spots += 1
 	ok("walls can stand on the hill above the first lane", spots >= 40, "(%d spots)" % spots)
+	_small()
 	print("Bare map: %d checks, %d failed" % [good + fails, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## A planted terrace nobody can work (a new player's first wall is short): the refusal says what is wrong with it, not that nothing grows anywhere.
+func _small() -> void:
+	var at := Terraces.snap(Vector2(72, 0))
+	var plan := {}
+	for x in range(-60, 14, 3):                                # a short wall with little flat ground behind it
+		for z in range(-60, 60, 6):
+			at = Terraces.snap(Vector2(92 + x, -18 + z))
+			if at.is_empty() or not plan.is_empty():
+				continue
+			var P := Terraces.Draft.new(at.at, Callable(), at.K).along(0, 7.0)
+			if P.ok:
+				var w := Terraces.add(P, {"crop": "lemons"})
+				if Terraces.lack(w) == "small":
+					plan = P
+				else:
+					Terraces.remove(w.id)
+	ok("a wall of 7 m can be too small for a family", Terraces.walls.size() == 1)
+	if Terraces.walls.is_empty():
+		return
+	var w: Dictionary = Terraces.walls[0]
+	var home: Vector2 = w.line[0] + Vector2(20, 0)
+	var said := Trades.can("lemon_grower", INF, PlotField.near_dists(home))
+	ok("the refusal says it is too small, with the numbers", said.contains("too small") and said.contains("%d m²" % roundi(Terraces.area(w))) and said.contains("40 m²"), said)
+	ok("vines still grow nowhere", Trades.can("winemaker", INF, PlotField.near_dists(home)).contains("nowhere"))
+	var far := Trades.can("lemon_grower", INF, PlotField.near_dists(w.line[0] + Vector2(120, 0)))
+	ok("a house too far from it hears how far it is", far.contains("m away") and not far.contains("nowhere"), far)
+	Terraces.remove(w.id)
+	ok("pulled down: they grow nowhere again", Trades.can("lemon_grower", INF, PlotField.near_dists(home)).contains("nowhere"))
+	# one that was big enough, and the town built over it
+	for x in range(-60, 14, 3):
+		var s2 := Terraces.snap(Vector2(92 + x, -18))
+		if s2.is_empty() or not Terraces.walls.is_empty():
+			continue
+		var P := Terraces.Draft.new(s2.at, Callable(), s2.K).along(0, 28.0)
+		if P.ok:
+			w = Terraces.add(P, {"crop": "lemons"})
+			if not Terraces.workable(w):
+				Terraces.remove(w.id)
+	home = w.line[0] + Vector2(10, 0)
+	ok("a long one feeds a family", Trades.can("lemon_grower", INF, PlotField.near_dists(home)) == "")
+	Terraces.measure(w, func(_p) -> String: return "house")
+	said = Trades.can("lemon_grower", INF, PlotField.near_dists(home))
+	ok("built over: the refusal says so", said.contains("the town stands on") and said.contains(" 0 m² are still free"), said)
+	Terraces.measure(w, func(_p) -> String: return "")
+	ok("the town gone: a family can work there again", Trades.can("lemon_grower", INF, PlotField.near_dists(home)) == "")
 
 
 func _file(s: Dictionary) -> String:

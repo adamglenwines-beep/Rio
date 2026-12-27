@@ -2873,8 +2873,14 @@ func how_to_play() -> String:
 		var planted := Terraces.walls.filter(func(w) -> bool: return Terraces.is_crop(str(w.crop)))
 		if planted.is_empty():
 			return TerraceTool.say("next_wall")
+		var good := planted.filter(func(w) -> bool: return Terraces.lack(w) == "")
+		if good.is_empty():                                    # (planted, but nobody can work there: what is wrong with it, and what to do)
+			var bad: Dictionary = planted[-1]
+			var B := Terraces.crop_of(str(bad.crop))
+			var why := Terraces.lack(bad)
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
-			var C := Terraces.crop_of(str(planted[-1].crop))
+			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
 	return "%d plots approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [approved, Play.homes.size()]
 

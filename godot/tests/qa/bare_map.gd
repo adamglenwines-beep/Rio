@@ -36,6 +36,40 @@ func _do_words() -> void:
 	print("Crops: the tool says: %s" % f.note)
 	check(f.note.contains("store house"), "too long for the heap: it says so")
 	await _whole("words-tool")
+	# ---- a short wall with too little flat ground for a family: the card and the house say so (not that nothing grows here)
+	await P._in_key(KEY_ESCAPE)
+	await P._in_key(KEY_ESCAPE)
+	var small := false
+	for x in range(-50, 51, 5):
+		for z in range(-50, 51, 5):
+			var s7 := Terraces.snap(T.near[0].m + Vector2(x, z))
+			if small or s7.is_empty():
+				continue
+			var P7 := Terraces.Draft.new(s7.at, Terraces.town_stop(f, s7.at, 40.0), s7.K).along(0, 7.0)
+			if P7.ok:
+				small = Terraces.lack(Terraces.add(P7, {"crop": "lemons"})) == "small"
+				if not small:
+					Terraces.remove(Terraces.walls[-1].id)
+	check(small, "a wall of 7 m can be too small for a family")
+	f.terraces()._changed("")
+	f.refresh()
+	f.finish_steps()
+	if small:
+		print("Crops: the goal card says: %s" % f.how_to_play())
+		check(f.how_to_play().contains("too small"), "the goal card says that it is too small")
+		var no := Uses.can(Uses.house_near(f.plots.houses, T.near[0].m), "lemon_grower")
+		check(no.contains("too small"), "and so does a house near it (%s)" % no)
+		await _tool("use")
+		await _cam(T.near[0].m, 60, -70, 60)
+		await P._in_click(P._in_at(T.near[0].m))
+		await _frames(6)
+		await _whole("words-small")
+		f.close_picker()
+		f.terraces().pull_down(Terraces.walls[0])
+	Towns.book(0).stock["stone"] = 6
+	await _cam(spot, 60, -70, 80)
+	await _crop("Lemons")
+	await P._in_click(P._in_at(d.along(0, 0.5).get("at", on_it.at)))
 	await P._in_move(P._in_at(d.along(0, 18.0).get("at", on_it.at)))
 	await P._in_click(P._in_at(d.along(0, 18.0).get("at", on_it.at)))
 	check(Terraces.walls.size() == 1, "a shorter one is built (%s)" % f.terraces().said)
@@ -46,6 +80,17 @@ func _do_words() -> void:
 	check(f.how_to_play().contains("lemon grower"), "then it leads to the grower")
 	f.terrace_view.all_now()
 	check(m._own_icons.size() == 1, "his terrace has an icon on the map (%d)" % m._own_icons.size())
+	# ---- a grower, and the town stands on his terrace
+	f.picked = T.near[0].m
+	check(f.choose_function("lemon_grower") == "" and not Trades.no_ground("lemon_grower", f.picked_house().near), "a house near it becomes a lemon grower's")
+	Terraces.measure(Terraces.walls[0], func(_p) -> String: return "house")
+	f.terraces()._changed("")
+	check(f.how_to_play().contains("the town stands on"), "built over: the goal card says it (%s)" % f.how_to_play())
+	await _tool("use")
+	await _cam(T.near[0].m, 60, -70, 60)
+	await P._in_click(P._in_at(T.near[0].m))
+	await _frames(6)
+	await _whole("words-over")
 	print("Crops: %d not right" % bad)
 
 
