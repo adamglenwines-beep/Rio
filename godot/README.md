@@ -1179,6 +1179,32 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.459 · The map starts without terraces
+**The map starts without terraces (chunk K7, last part: "the map would start empty without any terraces, and you as the player would need to build them").**
+
+- All islands start as bare hills. The old terraces are gone, and with them the vines, lemon trees and olive trees that came with the map. Wine, lemons and olive oil now come only from terraces you build and plant.
+- The card at the top left leads you there: Terraces (key I), what to plant, two clicks on the hill, then a grower family within 70 m.
+- If a terrace feeds nobody, the game says why (too small, built over, too few trees) and what to do, the same on every card. Planted terraces have a mark on the map.
+- A new town has stone for a first small terrace after about four days. Without a store house it keeps only 6 stone, so a wall stays under about 24 m.
+- **To judge:** do the hills look natural? Is it clear what to do first? In our test game the town grows more slowly in weeks two to four (21 families instead of 37 on day 25), because walls and houses want the same stone; by day 78 it has caught up.
+- Not perfect: the cliffs still have the shape they had round the old terraces. The hills on Giannutri and Palmaria are rather plain close by.
+- The scripted game now builds three terraces of its own, so its check words changed on purpose.
+- Mended with it: after "New game" the walking ways round the old town's terraces were remembered.
+
+To bring the old terraces back: `start_terraces` in `data/ground.json`. Tests: `tests/bare_map_test.gd`, `tests/qa/bare_map.gd`. Picture: `docs/progress/adam-answers-2026-12-26/k7-bare-map.jpg`.
+
+## v1.458 · Plant the terraces you build
+**Plant the terraces you build (chunk K7, second part: "planting whatever crops or trees or whatever you want").**
+
+- The Terraces tool has four buttons: Bare, Vines, Lemons, Olives. Pick one, then draw the wall. The choice stays until you change it. Planting is free. Click a wall later to plant something else.
+- A lemon grower, winemaker or olive grower whose house is within 70 m works on your terrace and sells as usual. A terrace needs 40 m² of free flat ground, and at least two trees where there is room for two, before a family can work there.
+- If you clear, replant, build over or pull down a terrace somebody works on, he keeps his trade but stands idle, and his card says why.
+- Pickers walk round the ends of your walls. Trees give way to houses and lanes.
+- **Not there yet:** the map without its old terraces and fields. While they stand, a grower goes to whichever is nearer, so a new terrace can say "Work here now: 0".
+- Not perfect: on a narrow terrace there is one row of rather small trees, and on a wall of 6 m often only one tree. Round a long wall the way is long. Every planted terrace gives the same; fertility is for later, as you said.
+
+Numbers and words: `crops` in `data/terraces.json`. Tests: `tests/terrace_crops_test.gd`, `tests/qa/terrace_crops.gd`, story 13. Picture: `docs/progress/adam-answers-2026-12-26/k7-crops.jpg`.
+
 ## v1.457 · No stone through doors
 **No stone through doors (chunk KA7: "stone going through doors").**
 

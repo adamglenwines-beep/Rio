@@ -251,6 +251,7 @@ func _rest_ground() -> void:
 	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
+	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	# the game: functions first, the families' day depends on them
 	for h in plots.houses:
 		if h.kind != "annex":

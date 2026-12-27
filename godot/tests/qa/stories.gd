@@ -773,11 +773,14 @@ func _story_13() -> void:
 	if not after.is_empty():
 		var words := []
 		for w in Terraces.walls:
-			words.append([w.K, w.line.size(), snappedf(w.len, 0.01), w.paid])
+			words.append([w.K, w.line.size(), snappedf(w.len, 0.01), w.paid, w.crop])
 		check(str(words) == after.walls and Terraces.walls.size() > 0, "saved %s, loaded %s" % [after.walls, words])
 		check(absf(PlotField.height(place.x, place.y) - float(after.y)) < 0.001, "the ground is %.2f m high, it was %.2f" % [PlotField.height(place.x, place.y), after.y])
+		check(not f.trees._own_batches.is_empty(), "the lemon trees are not there after loading")
 		f.new_game()
 		await _frames(3)
+		f.terrace_view.all_now()
+		check(f.trees._own_batches.is_empty(), "a new game still has the old terraces' trees")
 		check(Terraces.walls.is_empty() and absf(PlotField.height(place.x, place.y) - PlotField.bare_height(place.x, place.y)) < 0.001, "a new game still has the old walls")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path("story-13")))
 		return
@@ -819,11 +822,14 @@ func _story_13() -> void:
 	check(f.terraces().draft == null and Terraces.walls.is_empty(), "another tool left a half-drawn wall")
 	await _tool("terrace")
 	check(not f.terraces().drawing(), "the half-drawn wall came back")
+	# ---- what to plant: chosen in the tool's row, and kept
+	await P._in_press("Terrace_Lemons")
+	check(f.terraces().crop == "lemons" and f.tool == "terrace", "the button Lemons did not answer (%s)" % f.terraces().crop)
 	# ---- built, taken back, built again
 	var stone := int(book.stock.stone)
 	await press.call(on.call(3.0))
 	await P._in_move(P._in_at(on.call(20.0)))
-	check("6 m deep" in f.note or "m deep" in f.note, "the words of the preview: %s" % f.note)
+	check("m deep" in f.note and "lemon trees" in f.note, "the words of the preview: %s" % f.note)
 	await _snap13("a-preview")
 	await press.call(on.call(20.0))
 	check(Terraces.walls.size() == 1, "the second click built no wall (%s)" % f.terraces().said)
@@ -834,6 +840,9 @@ func _story_13() -> void:
 	await P._in_move(P._in_at(on.call(20.0)))
 	await P._in_key(KEY_ENTER)
 	check(Terraces.walls.size() == 1, "Enter built no wall (%s)" % f.terraces().said)
+	var trees := func() -> int: return f.trees._own_batches.values().reduce(func(n, b): return n + b.at.size(), 0)
+	f.terrace_view.all_now()
+	check(Terraces.walls[0].crop == "lemons" and trees.call() > 2, "planted with '%s': %d trees" % [Terraces.walls[0].crop, trees.call()])
 	# ---- made longer, with a right-click; and back
 	var long: float = Terraces.walls[0].len if not Terraces.walls.is_empty() else 0.0
 	var paid := int(book.stock.stone)
@@ -870,6 +879,12 @@ func _story_13() -> void:
 	await press.call(flat)
 	check(f.picker.visible and f.terraces().picked > 0, "a click on its flat opened no card (%s)" % f.terraces().said)
 	await _snap13("c-card")
+	var own: int = f.terraces().picked
+	for kind in ["Vines", "Bare", "Olives"]:                    # (planted again from the card: the ground stays)
+		await P._in_press("TerraceCrop_" + kind, f.picker)
+		check(Terraces.crop_of(Terraces.wall(own).crop).name == kind and f.picker.visible, "the card's button %s: '%s'" % [kind, Terraces.wall(own).crop])
+	f.terrace_view.all_now()
+	check(int(book.stock.stone) == stone, "planting cost %d stone" % (stone - int(book.stock.stone)))
 	await P._in_press("TerraceDown", f.picker)
 	check(Terraces.walls.size() == 1 and not f.picker.visible and int(book.stock.stone) == stone + 2, "Pull down: %d walls left, %d stone back" % [Terraces.walls.size(), int(book.stock.stone) - stone])
 	await _tool("draw")
@@ -898,13 +913,14 @@ func _story_13() -> void:
 	for id in beside:
 		Terraces.remove(id)
 	f.terrace_view.all_now()
+	check(trees.call() == 0, "%d trees of terraces that are gone" % trees.call())
 	# ---- saved and loaded
 	await _tool("terrace")
 	await press.call(on.call(3.0))
 	await press.call(on.call(25.0))
 	await P._in_key(KEY_ESCAPE)
 	f.save_game("story-13")
-	loading = {"slot": "story-13", "walls": str(Terraces.walls.map(func(w): return [w.K, w.line.size(), snappedf(w.len, 0.01), w.paid])), "y": PlotField.height(place.x, place.y)}
+	loading = {"slot": "story-13", "walls": str(Terraces.walls.map(func(w): return [w.K, w.line.size(), snappedf(w.len, 0.01), w.paid, w.crop])), "y": PlotField.height(place.x, place.y)}
 
 
 ## Pictures in the middle of story 13 (--shots13=DIR).

@@ -139,7 +139,9 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **KA5, v1.455:** the boat ramp reaches further into the water; the road behind it stays whole.
 - **KA6, v1.456:** no big door hangs in the air any more.
 - **KA7, v1.457:** a piazza's wall stops at a house; no stone or earth in doorways.
-- Where it is: Part K: out are K1 to K5, K8, KA1, KA2, KA4 to KA7, KA10 and the first terraces (v1.442 to v1.457); being built: KA3 (joins, with KA8), planting on terraces and the bare map; KA9 last. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **K7, v1.458:** vines, lemons and olives on your own terraces; growers work there, pickers walk round the walls. The map without its old terraces is still to come.
+- **K7, v1.459:** all islands start as bare hills; wine, lemons and oil come only from terraces the player builds. The scripted game builds its own; its check words are new on purpose (77c16434, houses faaefb46).
+- Where it is: Part K: out are K1 to K5, K7, K8, KA1, KA2, KA4 to KA7, KA10 (v1.442 to v1.459); being built: KA3 (joins, with KA8), Part N batches 1 and 2, N20, N19, N17, N34, N36, N37; then KA9, K6 and the rest of Part N. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

@@ -74,3 +74,12 @@ Stone: 2 on day 2, 4 on day 4, 6 (all the heap holds) from day 6. Smallest usefu
 - Thin dark level streaks across hills and rock in the upper part of near pictures (PC renderer on the processor): in the old map's pictures too, same place. Looks like the seam between two rings of the sun's shadow (sun_reach.gd). Not looked into.
 - Cliffs were shaped round the old terraces; not baked again (step 6 of the design).
 - A late save in the PC renderer does not close by itself on GitHub's machines (pictures are all there; g.sh stops it after 300 s); other helpers' runs did the same.
+## The judge's two faults, mended (27 Dec, third helper)
+1. Too small a terrace: `Terraces.lack(w)` = "small" / "built" / "no_tree" / ""; `Terraces.lacks(spot)` the nearest such wall per crop, put into a house's `near` as `lacks` (near_dists). `Trades.lack / lack_words` (words: trades.json `lack`)
+   serve the refusal, the idle family's reason, and the house card's walk row (ui.json `lack_ground`). A house too far from it hears "the nearest lemon trees are N m away". Goal card: terraces.json `next_lack`, only when no planted wall is workable.
+2. Built over: came with the crops' own mending (wt-l-crops-pub2, 818e0aa0), merged in. Judge's case again: 0 of 7 trees, 9 m2 free, lemons 0 a day, the family idle, no picker, refusal, goal card and card agree.
+Checks for both: tests/bare_map_test.gd `_small`, tests/qa/bare_map.gd --do=words (small wall; built over). Replays: l-crops/fix/h.sh sm play2 small, ov play over.
+Branch now holds v1.457.
+3. Found by the clean start: FootWays.forget() did not clear `_led` (ways round the old town's walls). Mended; part 1 alone needs it too.
+Checks (27 Dec): lc9 on the merge with v1.457 (all passed but the clean start), lc10 after the mending: clean start 0 left over, 154 of 154 rule tests. bare_map.gd words 0 not right.
+Words now 77c1643443eb123edc480f6fe6ede962 / houses faaefb46... (as before): from day 76 one family more reaches the osteria and there is 1 coin more; from the mended crops, not looked into further.

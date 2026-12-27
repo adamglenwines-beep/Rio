@@ -268,6 +268,52 @@ func _want_boat(tid: int, kind: String) -> String:
 	return "waiting for the boatyard of %s to build a %s" % [str(b.name), kind]
 
 
+## K7, step 4: builds a terrace wall from about `at` to about `to` and plants it. It looks as a player looks: where the hill or what stands
+## there leaves no room for `long` metres of wall, a little further on (rings of `step` metres).
+func _terrace(s: Dictionary, tid: int) -> String:
+	var tool: TerraceTool = field.terraces()
+	var isle := str(s.get("island", ""))
+	var from := _v(s.at, isle)
+	var way := _v(s.to, isle) - from
+	var stop := Terraces.town_stop(field, from, 110.0)
+	var best := {}
+	var why := "no room for a terrace there"
+	for ring in range(0, int(s.get("rings", 6)) + 1):
+		for k in (1 if ring == 0 else 12):
+			var q := from + Vector2.from_angle(TAU * k / 12.0) * float(s.get("step", 3.0)) * ring
+			var on_it := Terraces.snap(q)
+			if on_it.is_empty() or tool.not_here(q) != "":
+				continue
+			var plan := Terraces.Draft.new(on_it.at, stop, on_it.K).to(on_it.at + way)
+			if plan.ok and float(plan.long) >= float(s.long) and Terraces.joins(plan).is_empty():
+				best = {"from": on_it.at, "to": plan.at, "stone": int(plan.stone), "long": float(plan.long)}
+				break
+		if not best.is_empty():
+			break
+	if best.is_empty():
+		return why
+	var b := Towns.book(tid)
+	if int(b.stock.get("stone", 0)) < int(best.stone):
+		return "waiting for %d stone in %s for a terrace wall of %d m (it has %d)" % [int(best.stone), str(b.name), roundi(best.long), int(b.stock.get("stone", 0))]
+	var n := Terraces.walls.size()
+	if drawn:
+		why = await hand.wall(best.from, best.to, str(s.crop))
+	else:                                                     # (the old way needs no window: the tool itself, without the mouse)
+		field.set_tool("terrace")
+		tool.choose(str(s.crop))
+		for q in [best.from, best.to]:
+			field._hover = q
+			tool.click()
+		field.set_tool("select")
+		why = "" if Terraces.walls.size() > n else tool.said
+	if why != "":
+		return why
+	var w: Dictionary = Terraces.walls[-1]
+	field.refresh(false)
+	_say("%s builds a terrace: a wall of %d m from (%.0f, %.0f) for %d stone, %d m2 of flat ground, planted with %s; stone now %d" % [str(b.name), roundi(best.long), best.from.x, best.from.y, int(w.paid), roundi(Terraces.area(w)), str(Terraces.crop_of(str(w.crop)).what), int(b.stock.get("stone", 0))])
+	return ""
+
+
 func _do(s: Dictionary) -> String:
 	if bool(s.get("_done", false)):
 		return ""
@@ -312,6 +358,8 @@ func _do(s: Dictionary) -> String:
 			field.refresh(false)
 			_say("plots approved with the brush: %d free places in %s" % [int(Play.room_by.get(tid, 0)), str(b.name)])
 			return ""
+		"terrace":                                          # K7, step 4: a terrace wall, planted
+			return await _terrace(s, tid)
 		"function":
 			var plain := _plain(tid, _v(s.near, str(s.get("island", ""))))
 			if plain.size() <= int(s.get("keep_plain", cfg.keep_plain)) + _staff_wanted(tid):
