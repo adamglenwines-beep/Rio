@@ -36,6 +36,15 @@
     "crew": {"gozzo": 1, "tartana": 2},
     "catch": {"gozzo": {"fish": 5}, "tartana": {"fish": 10, "tuna": 5}}
    },
+   "rod": {
+    "about": "N1 (28 Dec 2026): a fishing family without a boat stands at the shore with a rod. feeds = how many OTHER families one such family feeds (its own meal comes on top, as with own_quiet). on: false, or the flag --norod, = it is idle, as before. words = what the town's lists say of one and of several. Where, when and how they stand there: data/rod.json.",
+    "on": true,
+    "feeds": 1,
+    "words": [
+     "%d fisher family without a boat: it fishes from the shore (%d for the town)",
+     "%d fisher families without a boat: they fish from the shore (%d each for the town)"
+    ]
+   },
    "own_quiet_about": "F1 (v1.211): a fishing family feeds itself first, quietly, on top of `feeds`: every one of the `feeds` fish is left over for the stall (a gozzo catches 5 and 5 are carried). false, or the flag --noquietown, = its own share comes out of `feeds` (5 caught, 4 carried), as before.",
    "feeds_no_dock": 4
   },
