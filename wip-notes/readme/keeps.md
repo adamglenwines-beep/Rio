@@ -1,0 +1,13 @@
+**What keeps, what spoils, and makers that rest (O8, O9)**
+- **Never spoil now:** lemons, bread, olive oil, wine, pottery and clothing, as firewood and salted fish already did. What is not sold lies ready for the next day.
+- **All seafood spoils at one moment:** fish, anchovies, tuna and shellfish at 22:00 on the day after landing. Salted fish on a stall used to go off after a day although its text said never; that is mended.
+- **Nothing piles up without end.** When the town holds enough, the makers of that good rest: they make only what they eat or use at home, and a workshop uses up no flour, clay or fibre. Enough = about three days of what the town uses.
+- **You can set your own number:** Production screen, "Stop making at", now for these six goods too. "auto 48" means it goes by itself. Below 10 it goes back to auto.
+- The card of a house that rests says so (Function tab): a picture of the good and "248 lemons in town: enough". People: "Lemon grower, resting today".
+- Potters whose pottery is enough go on making roof tiles, unless the tiles are at their limit too.
+- For a good that keeps, the Production screen shows a second graph, "Kept".
+- What is kept lies on all the stalls of that good, shared evenly (it was all put on one).
+- Crates that keep lie in one heap for each good and place, so the live count does not grow with every day.
+- The scripted game changes: the same up to day 23, then a little richer (day 91: 105 families, not 101; rent 157 a day, not 147). Its check on coin piling up now allows 12 days over 300 coin; it was 6.
+- Numbers: `trades.json` keeping.rest and keeps_days, `real_carry.json` fish. Tests: `tests/rest_test.gd`, `tests/qa/what_keeps.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o8-o9-keeps-old-new.jpg`.
