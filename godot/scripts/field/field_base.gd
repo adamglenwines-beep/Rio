@@ -130,6 +130,7 @@ var edit_drag := -1                      # the corner being dragged (-1 = none)
 var edit_ghost := []                     # the outline under the mouse while dragging
 var edit_ghost_why := ""                 # why it may not be so ("" = it may)
 var edit_last_ok := []                   # the last outline of this drag that may be kept
+var _walk_held := 0                         # > 0: somebody asks for a whole list of ways, and nothing changes meanwhile: the marks are looked at once for all of them
 var _land_ways := {}                        # carts plan D3: the ways by land found on the walking map
 var pz_keep := false                           # B5: the note holds the last answer until the next click
 var pz_pts: Array = []                       # the corners clicked so far: none, the first corner, or one whole side
@@ -296,6 +297,8 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_calm(tid: int) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
+@abstract func ways_missing(who: Callable) -> Array
+@abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2

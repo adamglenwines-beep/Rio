@@ -782,9 +782,46 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
-		var w := Movers.route(walk_map(), a, b)
-		_land_ways[key] = feet().round_pans(feet().round_terraces(feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)))
+		if _ways_open:                                         # (it only says which ways it will want)
+			_ways_wanted.append([a, b])
+			return PackedVector2Array([a, b])
+		var _fn := FreezeLog.now()
+		var hh_ := walk_map()
+		_fn = FreezeLog.fine("way: the map", _fn)
+		hh_.hooks(a, hh_.y_of(a))
+		hh_.hooks(b, hh_.y_of(b))
+		_fn = FreezeLog.fine("way: on to the lanes", _fn)
+		hh_.tree_from(a, hh_.y_of(a))
+		_fn = FreezeLog.fine("way: tree", _fn)
+		var w := Movers.route(hh_, a, b)
+		_fn = FreezeLog.fine("way: by the lanes", _fn)
+		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
+		_fn = FreezeLog.fine("way: shorter", _fn)
+		_land_ways[key] = feet().round_pans(feet().round_terraces(w))
+		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
+
+
+## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? It is called with a straight line in the place of each of them, and what it
+## makes of that is thrown away; with none missing its answer stands. So the ways a whole town asks for at once (1 to 2 s after a load, 0.1 s after a lane) can be
+## found a few in each picture before they are wanted, whoever wants them.
+var _ways_open := false                    # track_way only writes down what it is asked for
+var _ways_wanted := []
+
+func ways_missing(who: Callable) -> Array:
+	walk_facts()                                              # (forgets the ways found on another map)
+	_ways_open = true
+	_ways_wanted = []
+	var efforts := _way_cache                                 # (no effort of a straight line is kept)
+	var berths := live_parking
+	_way_cache = efforts.duplicate()
+	live_parking = berths.duplicate()
+	who.call()
+	_ways_open = false
+	if not _ways_wanted.is_empty():
+		_way_cache = efforts
+		live_parking = berths
+	return _ways_wanted
 
 
 ## P2 (27 Dec 2026): the way they are seen to walk: track_way (which the rules reckon with), but on a boat ramp from the side of the winch, and round the bow of the boat, not through it.
@@ -1297,8 +1334,10 @@ func _play_tick(delta: float, played := false) -> void:
 	_in_turn = true
 	while true:
 		if not _day_parts.is_empty():                         # V3: first what is left of the day's end. (A part need not wait for the drawing, only for the rules' own work)
-			if until > 0 and (Time.get_ticks_usec() >= until or rules_due()):
+			if until > 0 and (Time.get_ticks_usec() >= until or rules_due() or crowded(_part_waits)):
+				_part_waits += 1
 				break
+			_part_waits = 0
 			if until > 0 and (_day_parts[0] as Callable).get_method() == &"live_tick" and _harbour_first():
 				break
 			finish_rules()
@@ -1391,6 +1430,7 @@ func sea_step(seconds: float, day_ends: bool) -> void:
 ## at sunrise until all of it is done, and no other rule has its turn. Whatever the player does with a click or a key comes after it (_input): then the
 ## rest is done at once. A test that runs the clock on by itself gets it all in one go.
 var _day_parts: Array = []                  # what is left of the day's end, in order
+var _part_waits := 0                        # pictures the next part has waited in
 var _day_told := ""                         # what it has to say
 var _day_note := ""
 
@@ -1680,6 +1720,16 @@ func _live_join(tid: int, w: Dictionary) -> void:
 ## stands: where each boat lands and where its catch goes, which stalls each store house serves, which stall each
 ## family shops at, and the carriers. Ways are found along the lanes (track_way) and remembered until they change.
 func live_plan(tid: int) -> Dictionary:
+	if land == "island" and not (trade_by.get(tid, {}) as Dictionary).is_empty():
+		moorings().refresh()
+	walk_facts()
+	_walk_held += 1                                            # (it asks for hundreds of ways: a third of its time went into looking each time whether a lane had changed)
+	var plan := _live_plan_of(tid)
+	_walk_held -= 1
+	return plan
+
+
+func _live_plan_of(tid: int) -> Dictionary:
 	var w: Dictionary = trade_by.get(tid, {})
 	var plan := {"landings": [], "links": [], "shoppers": [], "carriers": {"mule": 0, "cart": 0, "porter": 0}, "places": [], "fallback": {}}
 	if w.is_empty():
@@ -1700,6 +1750,7 @@ func live_plan(tid: int) -> Dictionary:
 		var p := track_way(a, b)
 		return Track.effort_of(p, feet().heights(p))             # P1: over a deck at the height of its planks
 	var stalls: Array = w.get("stalls", [])
+	var _fp := FreezeLog.now()
 	var fish_stalls := []
 	for st in stalls:
 		if str(st.good) == "fish" and int(st.service) < idx.size():
@@ -1727,10 +1778,12 @@ func live_plan(tid: int) -> Dictionary:
 				best = o
 		if best != "":
 			plan.fallback[k] = best
+	_fp = FreezeLog.fine("  plan: stores", _fp)
 	LiveFish.ready()
 	var H := harbour_cfg()
 	if land == "island":
 		moorings().refresh()
+	_fp = FreezeLog.fine("  plan: moorings", _fp)
 	var taken := {"used": berths_of(tid).used}                  # L3: route and outpost boats have first claim on the berths
 	for tr in w.get("trips", []):
 		if str(tr.good) != "fish" or not at_of.has(str(tr.id)):
@@ -1753,7 +1806,9 @@ func live_plan(tid: int) -> Dictionary:
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n) - Angling.part(rod, int(tr.n)), "own": own, "to": to, "park": str(park.get("kind", "anchor")),
 			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		plan.landings[-1]["ashore"] = Berthing.ashore(float(plan.landings[-1].hour) + float(plan.landings[-1].row), berth_wait(hid, str(park.get("kind", ""))))   # Y2: that is when the boat arrives; its fish waits until it has berthed
+	_fp = FreezeLog.fine("  plan: landings", _fp)
 	angling().plan(w, plan.landings, key_of, at_key, at_of, eff)   # N1
+	_fp = FreezeLog.fine("  plan: anglers", _fp)
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
 		for h in plots.houses:
@@ -1778,8 +1833,11 @@ func live_plan(tid: int) -> Dictionary:
 		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
 		plan.shoppers = firsts + rest
 	if NewTime.on:                                            # T5: every food carried live, as crates, by the same rules
+		_fp = FreezeLog.fine("  plan: shoppers", _fp)
 		_live_plan_foods(tid, w, plan, idx, key_of, at_key, at_of, eff, taken)
+		_fp = FreezeLog.fine("  plan: foods", _fp)
 		_live_plan_town(tid, w, plan, idx, key_of, at_key)
+	_fp = FreezeLog.fine("  plan: town", _fp)
 	var C: Dictionary = carry_for(tid, svs).get("carry", {})
 	plan.carriers = {"mule": int(C.get("mules", 0)), "cart": int(C.get("carts", 0)), "porter": 0 if int(C.get("mules", 0)) + int(C.get("carts", 0)) > 0 else int(LiveFish.cfg.porters)}
 	if RealCarry.on:                                          # RC4: a mule goes only where it is given: a leg is carried by the mules locked to it
@@ -1815,7 +1873,9 @@ func live_plan(tid: int) -> Dictionary:
 		plan.carriers.porter = live_porters(w)
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
+		_fp = FreezeLog.fine("  plan: links", _fp)
 		Salting.plan(self, tid, w, plan, at_key, idx, eff)      # O7
+		_fp = FreezeLog.fine("  plan: salting", _fp)
 	return plan
 
 
@@ -2319,6 +2379,9 @@ func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, th
 ## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
 var _plans_for := ""
 var _plans_left := []
+var _plan_ways := []                     # the ways the next one will ask for that are not found yet
+var _plan_waits := 0                     # pictures it has waited in
+var _plan_looks := 0                     # how often it has been looked which (with the real ways another stall can be the nearest one, which asks for more)
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
@@ -2332,20 +2395,42 @@ func _live_plans_ahead() -> bool:
 	if _plans_for != sig:
 		_plans_for = sig
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
+		_plan_ways = []
+		_plan_looks = 0
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
 		return false
+	if crowded(_plan_waits):
+		_plan_waits += 1
+		return true
+	_plan_waits = 0
 	_fk = FreezeLog.now()
 	var wait := _harbour_first()
 	FreezeLog.fine("rules: is the harbour ready", _fk)
 	if wait:
 		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
-	var tid = _plans_left.pop_front()
+	var _fn := FreezeLog.now()
+	if LiveFish.towns.has(_plans_left[0]) and not _plan_ways.is_empty():      # the ways the plan will ask for, a few in each picture
+		var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
+		while not _plan_ways.is_empty() and Time.get_ticks_usec() < until:
+			var q: Array = _plan_ways.pop_back()
+			track_way(q[0], q[1])
+		FreezeLog.fine("live fish: ways ahead", _fn)
+		return true
+	var tid = _plans_left[0]
 	if LiveFish.towns.has(tid):
-		var _fn := FreezeLog.now()
-		LiveFish.set_plan(LiveFish.towns[tid], live_plan(tid))
+		var plan := []
+		_plan_ways = ways_missing(func() -> void: plan.append(live_plan(tid)))
+		_plan_looks += 1
+		if not _plan_ways.is_empty() and _plan_looks < 4:
+			FreezeLog.fine("live fish: which ways", _fn)
+			return true
+		LiveFish.set_plan(LiveFish.towns[tid], plan[0] if _plan_ways.is_empty() else live_plan(tid))
+		_plan_ways = []
 		FreezeLog.fine("live fish", _fn)
+	_plans_left.pop_front()
+	_plan_looks = 0
 	if _plans_left.is_empty():
 		_live_sig = sig
 		_plans_for = ""
