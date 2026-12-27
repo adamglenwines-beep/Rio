@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.485).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.486).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -25,6 +25,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.483, salt pans (O14):** found a town on Palmaria, open the terrace tool, choose Salt pans and click near the sea; then two or three more beside it. They are white in summer and full of water in winter.
 - **v1.484, the cart shed can be seen again.** You could pay 90 coin for one and see nothing, from v1.473 on: my mistake when the olive press became a house. Look: Build, cart shed.
 - **v1.485, grass and stones beside steps (O1, last piece).** O1 is now all out: v1.479, v1.481 and this. Look: any lane that goes down in steps, from close by. [All of O1, old beside new](../docs/progress/adam-feedback-2026-12-28/o1-try-1-and-2.jpg).
+- **v1.486, buildings on a slope (N26).** Place a chapel, store house, cistern, lighthouse, stable or cart shed on a hillside: it is cut into the hill behind and stands on a stone terrace in front, and you see that before you click. [Before and now](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
@@ -81,6 +82,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O14, your own salt sells to the trading ship for 1 coin.** So it pays better to salt fish with it.
 - **O14, the ground is not dug:** the pools stand on it, with low walls that take up the slope.
 - **O1 piece C:** the grass beside steps is the hill's own, not thin blades (`grass.kinds` in `data/steps_bank.json`). Tufts and stones lie only beside steps and 1.5 m past them, not along level lanes (`stones.ends`).
+- **N26, which buildings:** chapel, store house, cistern, lighthouse, both stables and the cart shed. Churches, trade post, outpost, lime kiln, wood store and osteria stay as they were. Under 30 cm of fall nothing changes. No extra price. Beside a lane on a slope the building goes a little further back by itself. Numbers: `godot/data/stands.json`.
+- **N26, the scripted test game:** its first mule stable stands 4 m further along, because its coin check hangs on a few metres there, in the older version too. The limit itself was not changed.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -106,6 +109,11 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O11** is at step 3 of 9.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
+- **Freezes, test 6 on your PC:** the extra ones came with v1.477 (what keeps and what spoils): about 1.0 s of standing still for each minute played, against 0.6 s in v1.476. v1.482 is still at 1.1 s, for another reason: one single stop of 1.2 s in "people and carts". An ordinary picture did get faster: 61 ms, it was 65. A helper is mending both.
+
+- **The salting house stays a plain placeholder** for now (you said so on 28 Dec). Nobody works on its looks until you ask.
+- **N26, what falls short:** two such buildings need about 1 m more between them. Where nobody could get in at any height, the terrace has no steps. Close to them there is up to a third more to draw; not timed on your PC yet.
+- **Found on the way, not mended:** some towns make the game crash while it closes. Nothing is lost, and v1.464 did it too. A town with a planted terrace nobody can work pays 90 ms at each redraw.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -142,6 +150,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | no version | S1b, the index of the code | Sonnet 5.6, low | 0 / 0 | 0.1 | 1 | 66,000 |
 | v1.484 | N26 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
 | v1.485 | O1 | Opus 5.6, medium | 8 / 88 | 1.2 | 3, third kept | **279,000** |
+| v1.486 | N26 | Opus 5.6, high | 30 / 122 | 4.1 | 3, third kept | **363,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -168,4 +177,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.483 | Salt pans, on Palmaria or Giannutri | [pans](../docs/progress/adam-feedback-2026-12-28/salt-pans.jpg) | Nothing planned |
 | v1.484 | The cart shed, back again | [shed](../docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg) | N26 will set it into the slope |
 | v1.485 | Earth beside steps, from close by | [steps](../docs/progress/adam-feedback-2026-12-28/o1c-earth-beside-steps.jpg) | Finer gravel by the treads, a few large sunken slabs, softer ledges |
+| v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
 <!-- looks rows end -->

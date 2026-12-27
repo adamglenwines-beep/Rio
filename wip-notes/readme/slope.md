@@ -4,7 +4,7 @@
 - **Beside a lane on a slope** the building goes a little further back by itself, so that the terrace has room before the door. Where there is no room the terrace is narrower, or the floor lies nearer to the ground before the door.
 - The terrace keeps off lanes, houses, other buildings, ramps and ground you have planted. Nothing grows on it.
 - Left as they are: churches, trade post, outpost, lime kiln, wood store, osteria. They have their own ways of sitting on a slope.
-- In the cloud, old and new in turns: a click that places a building takes about 15 to 30 ms more, the longest single picture is as long as before, and a redraw of the town takes the same time. Close to such buildings there is about a third more to draw.
+- In the cloud, old and new in turns: a click that places a building takes about 10 to 30 ms more, the longest single picture is as long as before, and a redraw of the town takes the same time. Close to such buildings there is about a third more to draw.
 - The scripted game puts its first mule stable 4 m further (`carry.off` in `data/fresh_start.json`). How many days its purse lies over 300 coin hangs on a few metres there, in the older version too.
 - Numbers and colours: `data/stands.json`. Rules: `scripts/stands.gd`; drawing: `scripts/stand_view.gd`. Checks: `tests/stands_test.gd`, `tests/qa/stands.gd`.
 - Pictures: `docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg` (before and now), `n26-before-the-click.jpg`.

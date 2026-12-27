@@ -129,3 +129,7 @@ Each picture has a label:
 2. Make one version, mend plain faults, publish it, and let Adam judge.
 3. When he says yes or no to a look, change this page in the same push: one line, and the picture if there is a better one.
 4. Keep it short. No new section without a decision from Adam.
+
+## Placeholders that may stay for now
+
+- **Salting house:** plain walls and a plain roof are fine for now (Adam, 28 Dec 2026). Not a fault; do not mend or dress it until he asks.
