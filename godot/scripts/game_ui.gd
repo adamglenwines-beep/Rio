@@ -36,6 +36,7 @@ var goal_body: Label
 var goal_next: Label
 var menu: PanelContainer
 var saves_box: VBoxContainer
+var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
 var movers_btn: Button                       # follow-on D: Menu, Movers on/off
 var movers_row: HBoxContainer                # v1.277: how fast they walk
 var movers_lbl: Label
@@ -293,6 +294,11 @@ func _top_bar() -> void:
 	movers_lbl.name = "MoversSpeed"
 	movers_row.add_child(movers_lbl)
 	_button(movers_row, "Faster", "They walk faster. Only how they look: the town runs the same.", pace_step.bind(1)).name = "MoversFaster"
+	Upgrades.ready_cfg()
+	marks_btn = _button(mb, "", str(Upgrades.cfg.words.menu_tip), func():      # N6
+		Upgrades.show_marks = not Upgrades.show_marks
+		update())
+	marks_btn.name = "UpgradeMarks"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
@@ -817,6 +823,8 @@ func update() -> void:
 	if field.old_panel:
 		field.old_panel.visible = (test_open and test_window == null)   # overnight 6: in the game its switches live in the Test tools window
 	Coin.ready()
+	if marks_btn:
+		marks_btn.text = str(Upgrades.cfg.words.menu) % str(Upgrades.cfg.words.shown if Upgrades.show_marks else Upgrades.cfg.words.hidden)
 	if movers_btn:
 		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
 		movers_row.visible = MoversView.on

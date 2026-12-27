@@ -3368,6 +3368,9 @@ func _process(delta: float) -> void:
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
+	marks_held = Input.is_key_pressed(KEY_SHIFT)              # N6
+	if _ready_marks != null and _ready_marks.visible != marks_wanted():
+		_ready_marks.visible = marks_wanted()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		paint_flush()                                         # F1: let go outside the window
 	_play_tick(delta)
@@ -3875,6 +3878,15 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
+		var rid := ready_at(_click_pos)
+		if rid != "":
+			var why := approve_upgrade(rid)
+			note = why if why != "" else str(Upgrades.cfg.words.started if BuildingWorks.has(rid) else Upgrades.cfg.words.moved)
+			if game_ui:
+				game_ui.toast(note)
+			_status()
+			return
 	if RealCarry.on and live_view != null:         # RC5: a carrier on the lane: its small card
 		var cr: Dictionary = live_view.carrier_under(_click_pos, cam)
 		if not cr.is_empty():

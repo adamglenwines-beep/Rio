@@ -2417,7 +2417,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 func _upgrade_waits(hid: String, level: int, cost: Dictionary, coin: int, tid: int) -> void:
 	var kept := has_site(tid)
 	Upgrades.wait_for(hid, level, cost, coin, kept)
-	if kept and not Upgrades.auto:
+	if kept and not Upgrades.by_itself(level - 1):
 		HarbourSite.ready()
 		upgrade_short[tid] = str(upgrade_short.get(tid, "")) + " " + str(HarbourSite.cfg.words.by_itself)
 

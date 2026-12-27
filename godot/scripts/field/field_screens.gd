@@ -2411,7 +2411,7 @@ func house_lines(h: Dictionary) -> String:
 			costs.append("%d %s" % [int(up[g]), g])
 		if Upgrades.ready.has(id):                              # M6
 			t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
-		elif Upgrades.auto:
+		elif Upgrades.by_itself(top_level):
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:
 			t += "\nCan be upgraded to level %d when every need above is met (you approve it; it takes %s)." % [top_level + 1, " and ".join(costs)]

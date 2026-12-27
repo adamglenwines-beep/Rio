@@ -89,7 +89,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
-		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto, "waiting": Upgrades.waiting},   # overnight 9: the card's tick box
+		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto, "waiting": Upgrades.waiting, "levels": Upgrades.auto_levels, "marks": Upgrades.show_marks},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
 		"growth": {"speed": Growth.speed},
 		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
@@ -232,6 +232,8 @@ static func load_into_statics(slot: String) -> bool:
 		Upgrades.auto = bool(d.upgrades.automatic)
 	Upgrades.ready = {}
 	Upgrades.waiting = d.upgrades.get("waiting", {})
+	Upgrades.auto_levels = d.upgrades.get("levels", {})        # N6
+	Upgrades.show_marks = bool(d.upgrades.get("marks", Upgrades.show_marks))
 	Uses.choices = d.uses
 	Growth.speed = str(d.growth.speed)
 	pending = d.field

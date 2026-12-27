@@ -239,6 +239,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func upgrade_cost_in(tid: int, level: int) -> Dictionary
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
+@abstract func house_under(pos: Vector2)
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
 @abstract func live_replan(tid: int) -> void
 @abstract func live_spot(key: String, T: Dictionary)

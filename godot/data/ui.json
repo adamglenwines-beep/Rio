@@ -416,7 +416,7 @@
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nTerraces: two clicks, where the wall begins and where it ends; Ctrl+Z takes the last one back; click a wall to see it or pull it down.\nQuays: as roads; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, I terraces, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nTerraces: two clicks, where the wall begins and where it ends; Ctrl+Z takes the last one back; click a wall to see it or pull it down.\nQuays: as roads; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nUpgrades: hold Shift to see which houses are ready; Shift and click one to upgrade it.  Tab: the next island you have charted.\nTools: L roads, K cart road, P plots, I terraces, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
  "build_groups": [
   {
    "id": "town",
@@ -791,7 +791,8 @@
    "osteria"
   ],
   "words": {
-   "auto_tip": "One switch for every house (the same as 'Upgrades automatic' in Test tools). Off: a ready house waits for you to click Upgrade.",
+   "auto_tip": "Every ready house of every level moves up by itself, as soon as its town can pay. Off: it waits for you.",
+   "auto_level_tip": "Every ready Level %d house moves up by itself, as soon as its town can pay. Other levels wait for you.",
    "button_tip": "The house moves up a level. The town pays the cost above from its store, once.",
    "close_tip": "Close (Esc)"
   },
@@ -809,6 +810,7 @@
     "change_head": "Change function",
     "people_tab": {"family": "Floor %d family, level %d", "worker": "Works", "shopper": "Shops", "no_job": "No job: a plain home", "works_home": "%s, at the house", "works_idle": "%s, standing idle", "works_at": "%s, at %s", "brought": "Brought in %d %s today", "shops_at": "At the %s", "shop_no_way": "No way to the %s", "came_home": "Shopped today. %d in the larder now", "not_yet": "Has not shopped yet today", "own_catch": "Fed from the house's own catch", "no_stall": "No food stall to shop at", "has": "Has: %s", "lacks": "Lacks: %s"},
     "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle"},
+    "auto_level": "Upgrade every Lvl %d house when ready",
     "auto": "Upgrade every house when ready",
     "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
     "tax_day": "+%d a day",

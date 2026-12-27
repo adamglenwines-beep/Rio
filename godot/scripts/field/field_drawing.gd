@@ -37,6 +37,7 @@ var osteria_looks := {}
 ## M6: a small marker over each ready house.
 var _ready_marks: Node3D = null
 var _ready_seen := 0
+var marks_held := false                  # N6: Shift is down (plot_field.gd _process reads the key)
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
 var edit_mi: MeshInstance3D
@@ -367,16 +368,18 @@ func _draw_town_site(root: Node3D, s: Dictionary) -> void:
 		PropKit.add(root, "townsite_coin", Vector3(cp.x, (height(s.at.x + cp.x, s.at.y + cp.y) if hill else 0.0) - root.position.y, cp.y), -25.0)
 
 
+## M6: the marks over the houses that are ready to move up. N6: with the picture of the house's trade, and hidden until they are asked for (_look_marks).
 func _draw_ready_marks() -> void:
 	if _ready_marks != null:
 		_ready_marks.queue_free()
 		_ready_marks = null
-	if Upgrades.auto or Upgrades.ready.is_empty():
+	if Upgrades.ready.is_empty():                             # (a house that moves up by itself is never on this list)
 		_ready_seen = 0
 		return
 	var M: Dictionary = Upgrades.cfg.mark
 	_ready_marks = Node3D.new()
 	_ready_marks.name = "ReadyMarks"
+	_ready_marks.visible = marks_wanted()
 	add_child(_ready_marks)
 	for h in plots.houses:
 		if h.kind == "annex" or not Upgrades.ready.has(house_id(h)):
@@ -391,11 +394,46 @@ func _draw_ready_marks() -> void:
 		l.outline_size = 16
 		l.modulate = Color(M.colour[0], M.colour[1], M.colour[2])
 		l.position = _v3(h.m, float(h.get("floor_y", 0.0)) + float(int(h.floors)) * 3.0 + 1.5 + float(M.above))
+		l.set_meta("house", house_id(h))
 		_ready_marks.add_child(l)
+		var pic: Texture2D = GameUI.icon(str(GameUI.cfg.icons.jobs.get(str(h.get("use", "home")), ""))) if str(h.get("use", "home")) != "home" else null
+		if pic != null:
+			var sp := Sprite3D.new()
+			sp.texture = pic
+			sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sp.no_depth_test = true
+			sp.pixel_size = float(M.picture) / pic.get_height()
+			sp.offset = Vector2(0.0, -float(M.picture_down) / sp.pixel_size)
+			l.add_child(sp)
 	var n := Upgrades.ready.size()
 	if n > _ready_seen and game_ui:
-		game_ui.toast("%d house%s ready to upgrade. Click one, or the well for all of them." % [n, " is" if n == 1 else "s are"])
+		game_ui.toast(str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"])
 	_ready_seen = n
+
+
+## N6: do the marks show now? With the Menu's switch on, or while Shift is held and no tool is in hand (with the approve brush Shift means "take back").
+func marks_wanted() -> bool:
+	return Upgrades.show_marks or marks_held and (tool == "select" or tool == "use")
+
+
+## N6: Shift and a click at `sp`: the ready house there, by its mark or by the house itself ("" = none).
+func ready_at(sp: Vector2) -> String:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or _ready_marks == null:
+		return ""
+	var best := ""
+	var near := float(Upgrades.cfg.mark.click_px)
+	for l: Label3D in _ready_marks.get_children():
+		for down in [0.0, float(Upgrades.cfg.mark.picture_down)]:
+			var p: Vector3 = l.global_position - cam.global_basis.y * down
+			if not cam.is_position_behind(p) and cam.unproject_position(p).distance_to(sp) < near:
+				near = cam.unproject_position(p).distance_to(sp)
+				best = str(l.get_meta("house"))
+	if best == "":
+		var h = house_under(sp)
+		if h != null and Upgrades.ready.has(house_id(h)):
+			best = house_id(h)
+	return best
 
 
 ## M4: is this house bare stone (level 1, lime on, Stone origins on)?
