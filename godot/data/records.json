@@ -154,11 +154,11 @@
   },
   "kept_in": {
    "side": "in",
-   "words": "kept from earlier days (it has not spoiled yet)"
+   "words": "kept from earlier days"
   },
   "kept_out": {
    "side": "out",
-   "words": "kept for tomorrow (it has not spoiled yet)"
+   "words": "kept for tomorrow"
   },
   "spoiled": {
    "side": "lost",

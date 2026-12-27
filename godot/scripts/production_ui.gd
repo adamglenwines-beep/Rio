@@ -616,7 +616,7 @@ func refresh() -> void:
 		return
 	var ids := towns()
 	var keys := Records.keys(ids)
-	if RealCarry.on and keys.any(func(k): return Records.is_food(str(k))):
+	if RealCarry.on and not keys.has("food") and keys.any(func(k): return Records.is_food(str(k))):
 		keys.push_front("food")                                # RC5: the generic food picture: every food added together
 	if good == "" or not keys.has(good):
 		good = "fish" if keys.has("fish") else (str(keys[0]) if not keys.is_empty() else "")
