@@ -98,13 +98,27 @@ func _treads() -> void:
 		for r in f.banks.recs[k].runs:
 			for a in r:
 				if a.st:
-					var y: float = f._lane_y_on(int(a.no) / 2, a.e - a.n * 0.05)      # (its own lane: at a junction another one may be nearer)
+					var y := _lane_y(int(a.no) / 2, a.e)
 					var lies: float = f.banks.height(a, -0.05) - y - 0.05
 					most = maxf(most, lies)
 					over += 1 if lies > 0.03 else 0
 					if lies > 0.03:
 						print("Bank:   %.2f m at %.1f,%.1f, the hill %.2f m over it" % [lies, a.e.x, a.e.y, a.over])
 	say(over == 0, "banks over a tread: %d (the most %.2f m over the line of the steps)" % [over, most])
+
+
+## The line of a lane's floor at its edge there (between its points too).
+func _lane_y(li: int, e: Vector2) -> float:
+	var pts: PackedVector2Array = f.plots.lines[li].pts
+	var best := INF
+	var y := 0.0
+	for i in pts.size() - 1:
+		var u := clampf((e - pts[i]).dot(pts[i + 1] - pts[i]) / maxf(pts[i].distance_squared_to(pts[i + 1]), 0.0001), 0.0, 1.0)
+		var d := pts[i].lerp(pts[i + 1], u).distance_to(e)
+		if d < best:
+			best = d
+			y = lerpf(f.lane_ys[li][i], f.lane_ys[li][i + 1], u)
+	return y
 
 
 func _growing() -> void:
