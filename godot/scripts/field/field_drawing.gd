@@ -1650,11 +1650,30 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			_draw_piazza_model(root, s, lvl)
 		else:
 			_draw_pad(pm, s, root.position, root)
+			var met := meets()                                    # KA3: its slabs run out among a lane's cobbles where it is open to one
+			if StoneWall.floor_kind != str(LaneStone.cfg.paving) and met.number(s.at) >= 0:
+				MeetStone.runs_out(pm, met, met.number(s.at), root.position)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _floor_mat(lvl, false, "", false, s), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true, s)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
+	pmi.mesh = pm.commit({"seam": _seam_mat(lvl, s), "piazza": _floor_mat(lvl, false, "", false, s), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true, s)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
+
+
+## KA3: a piazza's own floor, for the slabs that lie among a lane's cobbles.
+func _seam_mat(lvl: int, s: Dictionary) -> ShaderMaterial:
+	var base := _floor_mat(lvl, false, "", false, s)
+	var key := "floor_seam_%d_%s" % [lvl, str((s.at as Vector2).snapped(Vector2(0.01, 0.01)))]
+	if not mats.has(key):
+		var m: ShaderMaterial = base.duplicate()
+		m.set_shader_parameter("seam", 1.0)
+		m.set_shader_parameter("seam_from", float(Meets.cfg.seam_from))
+		if paving_hook.is_valid():
+			paving_hook.call(m)
+		mats[key] = m
+	floor_worn[key] = s
+	_floor_tracks(mats[key], s)
+	return mats[key]
 
 
 ## V2: the town's clay colour as PropKit slots for a pot there ({} when the rule is off).
@@ -2319,14 +2338,15 @@ func _stone_yards(H: Dictionary, mine: Array) -> void:
 		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(isles[nm][0].poly[0]), float(H.wall_thick) + 0.12)
 
 
-## KA7: a yard's wall as the pieces of it that stand outside every house: one that runs into a neighbour stops at his wall (it came out in his doors
+## KA7, N8: a yard's wall as the pieces of it that stand outside every house and off all paving: one that runs into a neighbour stops at his wall (it came out in his doors
 ## and windows), and goes on after it. mid = the yard's middle; the rest as in _stone_yards.
 func _clear_of_houses(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array, face: float, caps: bool, mid: Vector2) -> Array:
 	var near := []
 	for h in plots.houses:
 		if (h.c as Vector2).distance_to(mid) < 24.0:
 			near.append_array(Geometry2D.offset_polygon(PackedVector2Array(h.poly), -0.12))
-	var inside := func(p: Vector2) -> bool: return near.any(func(q): return Geometry2D.is_point_in_polygon(p, q))
+	var paved = outlines()                                     # N8 (Adam, 27 Dec 2026): nor out over a piazza, a quay or a lane: his yard's walls ran out on to the piazza
+	var inside := func(p: Vector2) -> bool: return near.any(func(q): return Geometry2D.is_point_in_polygon(p, q)) or not (paved.at(p) as Array).is_empty()
 	var out := []
 	var cur := [PackedVector2Array(), PackedFloat32Array(), PackedFloat32Array(), face, caps]
 	var cut_any := false
@@ -2340,7 +2360,7 @@ func _clear_of_houses(line: PackedVector2Array, bot: PackedFloat32Array, top: Pa
 				if (cur[0] as PackedVector2Array).size() > 1:
 					out.append(cur)
 				cur = [PackedVector2Array(), PackedFloat32Array(), PackedFloat32Array(), face, caps]
-			elif k == steps or (cur[0] as PackedVector2Array).is_empty() or near.any(func(q): return Geometry2D.is_point_in_polygon(line[i - 1].lerp(line[i], u + 1.0 / steps), q)):
+			elif k == steps or (cur[0] as PackedVector2Array).is_empty() or inside.call(line[i - 1].lerp(line[i], u + 1.0 / steps)):
 				cur[0].append(p)
 				cur[1].append(bot[i] if k == steps else lerpf(bot[i - 1], bot[i], u))
 				cur[2].append(top[i] if k == steps else lerpf(top[i - 1], top[i], u))

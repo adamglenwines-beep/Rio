@@ -218,6 +218,12 @@ func _road() -> void:
 	for t in range(4, 16):
 		if w.is_empty():
 			w = Walls.build(f, (lane[0] as Vector2).lerp(lane[2], t / 19.0), 14.0)
+	f.set_tool("draw")                                         # laid and taken away once beforehand: a small gap that the road shuts in beside a quay is paved, and stays (KA4)
+	f.drawing = lane.duplicate()
+	f.finish_path()
+	await _calm()
+	f.plots.remove_path(f.plots.paths.size() - 1)
+	f.refresh()
 	await _calm()
 	var before := _state()
 	print("Bank: a road from %.1f,%.1f to %.1f,%.1f, over a terrace wall: %s" % [lane[0].x, lane[0].y, lane[2].x, lane[2].y, not w.is_empty()])

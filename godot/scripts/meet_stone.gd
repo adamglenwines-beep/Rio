@@ -184,6 +184,56 @@ static func _lip(mb: MeshBuilder, R: Meets, li: int, i: int, e: Array, sd: float
 	mb.quad(mat.call(i), a[0][0], a[1][0], a[1][1], a[0][1], up if up.y > 0.0 else -up)
 
 
+## KA3 piece 5: where the edge of piazza n is open to a lane or a quay at its height, its slabs run out among the cobbles over seam_wide metres: its own paving once more over the other's
+## floor, with holes (shaders/paving.gdshader, `seam`: UV.x = 0 at the edge, 1 where the last slab lies). Put into mb as "seam"; `off` = where its root stands.
+static func runs_out(mb: MeshBuilder, R: Meets, n: int, off: Vector3) -> void:
+	var wide := float(Meets.cfg.seam_wide)
+	for E: Array in R.edges(n):
+		var line: PackedVector2Array = E[0]
+		var count: int = (E[1] as PackedInt32Array).size()
+		var outs := PackedVector2Array()
+		for i in count:
+			var t := (line[(i + 1) % line.size()] - line[i]).normalized()
+			var o := Vector2(t.y, -t.x)
+			outs.append(o if not Geometry2D.is_point_in_polygon((line[i] + line[(i + 1) % line.size()]) * 0.5 + o * 0.15, R.surf[n].poly) else -o)
+		for i in count:
+			if E[1][i] != Meets.OPEN or E[2][i] < 0 or not (R.surf[E[2][i]].k in ["lane", "quay"]):
+				continue
+			var a := line[i]
+			var b := line[(i + 1) % line.size()]
+			var oa := _between(outs[posmod(i - 1, count)], outs[i])
+			var ob := _between(outs[i], outs[(i + 1) % count])
+			var cuts := maxi(1, ceili(a.distance_to(b) / 0.45))
+			var rows := ceili(wide / 0.3)
+			var P := []
+			for k in cuts + 1:
+				var u := float(k) / cuts
+				var col := []
+				for j in rows + 1:
+					var d := wide * j / rows
+					var p := a.lerp(b, u) + oa.lerp(ob, u) * d
+					var h := R.at(p + oa.lerp(ob, u) * (0.03 if j == 0 else 0.0), n)
+					var y := NAN
+					if not h.is_empty() and R.surf[h[0]].k in ["lane", "quay"]:
+						y = R.y_of(h[0], p, h[1]) if R.surf[h[0]].k == "lane" else R.lane_y(h[0])
+						if absf(y - float(R.surf[n].y)) > 0.3:
+							y = NAN
+					col.append([p, y, float(j) / rows])
+				P.append(col)
+			for k in cuts:
+				for j in rows:
+					var q := [P[k][j], P[k + 1][j], P[k + 1][j + 1], P[k][j + 1]]
+					if q.any(func(c): return is_nan(c[1])):
+						continue
+					var v := q.map(func(c): return Vector3(c[0].x, float(c[1]) + 0.058, c[0].y) - off)
+					mb.quad("seam", v[0], v[1], v[2], v[3], Vector3.UP, Color.WHITE, q.map(func(c): return Vector2(maxf(c[2], 0.01), 0.0)))
+
+
+static func _between(a: Vector2, b: Vector2) -> Vector2:
+	var m := (a + b).normalized()
+	return m / maxf(0.6, m.dot(a))
+
+
 static func _flat(p: Vector3) -> Vector2:
 	return Vector2(p.x, p.z)
 

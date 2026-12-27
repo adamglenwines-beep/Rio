@@ -1103,7 +1103,7 @@ func edge_key(n: int) -> int:
 		for E in edges(n):
 			out.append([E[0], E[1]])
 			for i in E[1].size():                                  # (and how high the others lie, where their height counts)
-				if E[2][i] >= 0 and E[1][i] != OPEN:
+				if E[2][i] >= 0 and (E[1][i] != OPEN or surf[n].k == "piazza"):
 					out.append(snappedf(y_of(E[2][i], E[0][i]), 0.01))
 		for g in _by.get(n, []):
 			out.append([g.posts, g.ya, g.yb, g.how, g.group])
