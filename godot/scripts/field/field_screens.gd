@@ -1354,6 +1354,11 @@ func open_terrace(w: Dictionary) -> void:
 		cb.expand_icon = true
 		cb.add_theme_constant_override("icon_max_width", 24)
 		cb.custom_minimum_size = Vector2(100, 0)
+		if Terraces.is_crop(str(kind)):                         # O13: a full or half disc on it, or a cross: then it cannot be planted here
+			var lv := int(Fertility.of_wall(w, str(kind)).level)
+			cb.disabled = lv == Fertility.NONE
+			cb.tooltip_text = str(Fertility.cfg.say[["none", "half", "full"][lv]])
+			FertilityView.badge(cb, lv)
 	var row := HBoxContainer.new()
 	picker_box.add_child(row)
 	var down := _button(row, TerraceTool.say("down") % int(C[2]), TerraceTool.say("down_tip") if str(C[3]) == "" else str(C[3]), func():

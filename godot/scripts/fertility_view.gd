@@ -198,6 +198,18 @@ static func _pic(tex: Texture2D, px: float) -> TextureRect:
 	return t
 
 
+## A small disc in the corner of a button: full, half, or a cross.
+static func badge(b: Control, level: int, px := 15.0) -> void:
+	var d := _pic(soil_icon(level), px)
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	d.offset_left = -px - 2.0
+	d.offset_right = -2.0
+	d.offset_top = 2.0
+	d.offset_bottom = 2.0 + px
+	b.add_child(d)
+
+
 func _make_column() -> void:
 	_column = PanelContainer.new()
 	_column.name = "FertilityColumn"
