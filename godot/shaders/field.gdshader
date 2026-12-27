@@ -414,7 +414,7 @@ void fragment() {
 		float arm = min(abs(u.x + u.y), abs(u.x - u.y)) * 0.707;
 		float cross_ = inside * (1.0 - smoothstep(0.17 - e, 0.17 + e, arm));
 		float sign_ = w >= 0.75 ? inside : w >= 0.25 ? halfed : cross_;
-		sign_ *= soil_sign.z * soil_on * smoothstep(0.9, 0.35, e);
+		sign_ *= soil_sign.z * soil_on * (1.0 - smoothstep(0.35, 0.9, e));
 		c = mix(c, vec3(0.95, 0.92, 0.82), sign_);
 	}
 	if (lines_on > 0.0 && wp.y > 0.6) {
