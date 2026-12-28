@@ -1492,27 +1492,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Checks:** `breakwall_curve_test`, `tests/qa/bay.gd` (builds a curved wall with three piers in a saved town, sails boats, brings goods, saves and loads, deletes).
 - Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg` and `bw1-piers.jpg`.
 
-## v1.527 · Hand carts for the dockworkers
-- **Every dockhouse worker has a hand cart** (HC1; free with the dockhouse). With it he brings 5 crates a trip where he brought 3, or 2 blocks of stone where he brought 1.
-- The cart never goes up or down stairs. Where only stairs lead to the quay he goes by hand with 3, as before. So a way without steps from the dock to the store house is worth building.
-- Where a cart's way and a way with steps both lead there, he takes the one that has all the goods there soonest: a few crates by the short steps, many crates by the longer lane. A cart's way up to a tenth longer counts as the same.
-- He does not wait for a full cart: he sets off with as little as before.
-- If stairs are built or a lane is deleted while he is out, he leaves the cart and carries what he has the rest of the way. Nothing is lost.
-- The dockhouse's day allows as many trips as before; with the cart each brings more. Its card says how much.
-- Mended with it: a landed good that was sent to another store house (the first was full or did not take it) still used the first one's answer about whether a cart can go there and how far that is.
-- Numbers: `speed.handcart`, `loads.handcart` and `handcart` in `data/real_carry.json`; the load in the cart: `hand` in `data/cart_loads.json`. The rule is `sooner()` in `scripts/who_carries.gd`; the picture is `scripts/hand_carts.gd`.
-- Tests: `tests/hand_cart_test.gd` (rules and whole days), `tests/qa/hand_carts.gd` (in a saved town: `--changes`, `--days=`, `--frames=`, `--keep=` and `--cartpics`).
-- Pictures: `docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg` (in the town), `hc1-the-carts-close.jpg` (what they carry).
-
-## v1.528 · Small faults mended
-- **Dockhouse:** "Upgrade" on its card is only green where the bigger building has room. If not, the box says what is in the way, for example "No room: pier". Before, it was made bigger into whatever stood there.
-- **Production screen:** where families go without a good and there is nothing to build for it, a short reason now stands beside "Short by 6 families": "They have it by now", "Other food was left over", "Enough is made", "Too little food is made". Before, there was nothing.
-- **House card:** the box beside it (Upgrade and the others) no longer lies over the house. If the house stands there, the box moves a little up or down, or to the other side of the house. Your view of the town stays where it is.
-- **Messages** no longer cover the title of the dock card, the New town page and the Production screen. They stand in the free strip between the top bar and the card.
-- **Fill a gap:** the small pictures on its buttons are new and show the plants as they are now.
-- **Looked at, and in order:** what comes back when you delete a building. It is half the coin of level 1, whether it was placed at a high level or raised later. The delete button says so before you click.
-- **Looked at, and not found again:** a gap that once took 2 stone where the price said 1. All 27 fillings tried cost exactly what the button said, also with a quick second click.
-
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.528).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.526).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -85,8 +85,6 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.524, trees keep their leaves (LEAF1):** from high up the cypresses had lost their foot, and olives, figs, carobs and oleanders whole clumps. No heavier at High and As now.
 - **v1.525, piazza floor (LOOK3), round 2:** worn paler ways between stalls and stairs, darker along the walls and under the stalls.
 - **v1.526, better breakwalls (BW1), part 1:** walls curve like quays, and piers start from the inside, the outside or the end. Building a wall in a town of 270 families stops the game for 0.2 s, not 0.8.
-- **v1.527, hand carts (HC1):** a dockhouse worker brings 5 crates a trip (2 blocks of stone), never over steps. Few crates go by short steps by hand, many by the longer lane with the cart.
-- **v1.528, small faults mended (FIX1):** a dockhouse is raised only where there is room; the box beside a house card keeps off the house; messages keep off the cards' heads; "Short by 6 families" has a reason; new small pictures for Fill a gap.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -192,8 +190,6 @@ His own saved games and his own Graphics setting are not touched.
 - **Leaves, decided for you:** very far off a tree has half as many leaves, each larger (`thin` in `trees.json`).
 - **Piazza floor, decided for you:** the ways follow where stalls, stairs and lanes stand. Test tools, "Piazza stones: old" is the look from before v1.517.
 - **Breakwalls, decided for you:** a pier may lean 40° at most; a wall with a pier on it is deleted only after the pier; a pier is refused where nobody can walk to it; the tightest curve is 3.2 m.
-- **Hand carts, decided for you:** they are free with the dockhouse; as fast as walking; the dockhouse's trips a day stay the same, so each brings more; full mules still go first.
-- **Small faults, decided for you:** the box moves, not your view; a box you are pointing at stays where it is.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -294,7 +290,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Fish boats, what falls short:** fish still rot on days when no boat sails, about 16 a day in the test town. A boat told to load at one store house sails empty when nothing lies there; the dock card says so now.
 - **Furniture limit, what falls short:** a town with little timber and three makers can now use all of it: in a test with 10 timber left no house moved up from day 4 to 10. "Keep back" on timber, or one maker less, is meant to stop that. Pottery and clothing may still go a little over their own limits.
 - **The click, what falls short:** with the road tool one later picture takes 0.075 s where it was 0.045. Not timed on your PC.
-- **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels.
+- **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels. Deleting a building placed at a high level gives back only half the price of level 1. "Raise" on a dockhouse's card still does not check for room.
 - **Piazza stones, what falls short:** a little plain in full sun; `vary` in `piazza_look.json` brings more difference back.
 - **Loading, what falls short:** the first load of a save made before v1.518 is as slow as ever: save once, and the next load is quick. A save by hand takes 0.01 to 0.04 s longer. The first 5 seconds of a very big town are still slow. Not timed on your PC.
 - **Finder, what falls short:** in a town of 271 families it is not sure in some of the cases, and then says only what it knows. In our late test town, moving houses to the trades it named brought firewood, furniture and clothing to many more families in five days, but hardly any more houses moved up.
@@ -306,8 +302,6 @@ His own saved games and his own Graphics setting are not touched.
 - **Leaves, what falls short:** at Low the figs' edges are a little ragged, and Low draws up to 1.6 % more. Medium was not looked at in a picture.
 - **Piazza floor, what falls short:** in deep shade it is a little browner than before; the small piazzas of the other towns were not judged. Not timed on your PC.
 - **Breakwalls, what falls short:** the water behind a wall is not calm yet (part 2, being built). No boat was seen tied up on the harbour side: the water was too shallow there. The first picture after a click in the late town takes 79 to 108 ms, not 73 to 86.
-- **Hand carts, what falls short:** the gain is small so far, 1 or 2 crates in 4 days, because most quay ways in the test towns have steps (10 of 12 and 30 of 43). The cart is not set down and loaded at the quay; he starts with it full.
-- **Small faults, what falls short:** deleting a building gives back half the coin of level 1 however it got its level; that is the rule, not a fault. The gap that cost 2 stone was not found again in 27 tries. A few carriers' ways (12 of 612 in the late test town) still lead through a building.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -395,8 +389,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.524 | LEAF1 | Opus 5.6, medium | 6 / 89 | 0.8 | 1 | 216,000 |
 | v1.525 | LOOK3b | Opus 5.6, medium | 5 / 45 | 0.7 | 2 | 218,000 |
 | v1.526 | BW1 | Opus 5.6, high | 27 / 190 | 4.4 | 1 | **364,000** |
-| v1.527 | HC1 | Opus 5.6, high | 18 / 181 | 3.8 | 1 | **366,000** |
-| v1.528 | FIX1 | Opus 5.6, high | 11 / 55 | 1.8 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -456,5 +448,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.525 | Piazza floor, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look3b-close-by.jpg) (oldest, round 1, round 2) | A little less brown in shade |
 | v1.526 | Curved breakwalls with piers | [from above](../docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/bw1-piers.jpg) | A post or kerb where the boardwalk leaves the wall; calm water |
 | v1.527 | Hand carts at the dock | [in the town](../docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg), [the loads](../docs/progress/adam-feedback-2026-12-28/hc1-the-carts-close.jpg) | He sets the cart down and loads it |
-| v1.528 | Boxes and messages out of the way; gap pictures | [cards](../docs/progress/adam-feedback-2026-12-28/fix1-cards.jpg), [gap pictures, old above new](../docs/progress/adam-feedback-2026-12-28/fix1-gap-pictures.jpg) | A lighter lemon tree picture |
 <!-- looks rows end -->

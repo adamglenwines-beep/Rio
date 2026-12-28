@@ -37,11 +37,6 @@
    "nobody": {"words": "Add a %s family", "works": "Build a %s"},
    "add": {"words": "Add %d %s famil%s", "sub": "One gives about %d"}
   },
-  "mend_why": {
-   "about": "FIX1 (28 Dec 2026): families go without, but there is nothing to build or add for it: the reason that stands beside 'Short by' then. served = they have bought it since the day was written down; the lines with a number are small ones under it.",
-   "served": "They have it by now", "other_food": "Other food was left over", "food_left": "Food was left over", "crates": "%d crates last night", "little_food": "Too little food is made", "enough_for": "Enough for %d of %d families",
-   "enough": "Enough is made", "came": "Too little came in", "on_stalls": "It lies on the stalls", "none_left": "None left on the stalls"
-  },
   "mend_by": {
    "about": "FOOD1 (28 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",
    "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans",
@@ -50,8 +45,8 @@
   }
  },
  "side": {
-  "about": "UI3 (28 Dec 2026): a narrow card at the left with a box beside it (scripts/cards/side_card.gd): the house card, later the store house card. left, top = where it stands (top = under the top bar), width, pad = its side margins, side = the box's width, gap = between the two, cover = the part of the building's place in the picture that the box may lie over; over that it steps aside. foot = the tools' height at the foot of the screen that the box keeps clear where it can. turn_s = so long one must point at another line before an open box changes to it, away_s = so long after the mouse has left both the box closes.",
-  "left": 16, "top": 54, "width": 400, "pad": 18, "side": 320, "gap": 10, "foot": 180, "cover": 0.06, "turn_s": 0.12, "away_s": 0.45
+  "about": "UI3 (28 Dec 2026): a narrow card at the left with a box beside it (scripts/cards/side_card.gd): the house card, later the store house card. left, top = where it stands (top = under the top bar), width, pad = its side margins, side = the box's width, gap = between the two, foot = the tools' height at the foot of the screen that the box keeps clear where it can. turn_s = so long one must point at another line before an open box changes to it, away_s = so long after the mouse has left both the box closes.",
+  "left": 16, "top": 54, "width": 400, "pad": 18, "side": 320, "gap": 10, "foot": 180, "turn_s": 0.12, "away_s": 0.45
  },
  "house": {
   "about": "UI3 (28 Dec 2026): the house card (scripts/cards/home_card.gd, after docs/mockups/new-cards/house-*.png). picture = its height, small = the same when there are more than `many` lines of needs; row, fam = the height of a line of needs and of a family (and small_row, small_fam then; tight = these and the picture's height and the round pictures' size where the card would else be higher than the screen); pick_side = the width of the list of works; look_s = seconds between two looks at what the families do while it is open. shot = the picture of the house: turn (degrees beside its front), down (degrees from above), lens, room (how much round it), times (points for each point of the card). need_pics: a need -> its picture; need_names: its name on the card, where data/ui.json has no short one. A need that is in neither list shows under its own name.",
@@ -62,7 +57,7 @@
  },
  "chart": {"rect": [-492, -657, 1415, 963], "found_edge": 90, "sail": 74, "round": 3, "near": 60, "beside": 52, "apart": 44},
  "words": {
-  "store": {"goods": "Goods", "routes": "Routes", "workers": "Workers", "from": "Supplied by", "to": "Deliver to", "level": "LEVEL %d", "upgrade": "Upgrade to Level %d", "no_room": "No room: %s", "land": "land", "all": "Allow all", "none": "Allow none", "delete": "Delete",
+  "store": {"goods": "Goods", "routes": "Routes", "workers": "Workers", "from": "Supplied by", "to": "Deliver to", "level": "LEVEL %d", "upgrade": "Upgrade to Level %d", "all": "Allow all", "none": "Allow none", "delete": "Delete",
    "here": "%d here", "low": "Fetch below", "high": "Fill to", "never": "Never store it here", "again": "Store it here", "warnings": "Warnings", "space": "Space", "full": "Full", "no_supplier": "No supplier",
    "why": {"no_way": "No way there", "idle": "Nobody works there", "far": "Too far"}, "metres": "%d m", "requested": "Requested", "on_way": "On the way", "pick": "Pick in the town", "only": "Only picked ones", "off": "Take off", "stop": "Never from here",
    "never_goes": "Never", "ask_from": "Who supplies this store?", "ask_to": "Where does this store deliver?", "free": "%d free", "only_here": "Only for here", "crew": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "dock": "Dock", "workshop": "Workshop", "home": "Home"},
