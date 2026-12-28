@@ -86,6 +86,11 @@ func _rule() -> void:
 	WhoCarries.goes(T, "dock:0", 20.0, 5)
 	ok(who.call(flat, 5) == "person 3" and who.call(li.call(60.0, 100.0), 5) == "person 3", "while he is out there is no second one of him")
 	ok(who.call(li.call(60.0, 60.0, {"may": {"porter": -1}}), 5) == "mule 5", "whoever goes on foot forbidden (O12): he too")
+	T.plan.carriers.porter = 0
+	var own: Array = li.call(60.0, 60.0, {"of": "store:0", "given": {"porter": 1}})
+	ok(who.call(own, 5) == "person 3", "he is out, and the store house has a porter of its own: that one goes, 3 by hand")
+	T.busy.erase("dock:0")
+	ok(who.call(own, 5) == "person 3" and who.call(li.call(60.0, 60.0, {"of": "store:0"}), 5) == "handcart 5", "he is back: the store house's own still goes first (SH1), elsewhere he does")
 	ok(WhoCarries.counts("handcart", 5, "wine") == 3 and WhoCarries.counts("handcart", 2, "wine") == 2 and WhoCarries.counts("handcart", 2, "stone") == 1 and WhoCarries.counts("mule", 12, "wine") == 12, "a trip with the cart counts for the dockhouse's day as the trip by hand")
 
 

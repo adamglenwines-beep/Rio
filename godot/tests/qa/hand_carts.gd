@@ -108,8 +108,12 @@ func _note(seen: Dictionary, sum: Dictionary) -> void:
 func _out(on_lane := false) -> Array:
 	Growth.speed = "fastest"
 	var day := int(Records.today)
+	var told := Time.get_ticks_msec()
 	var last := day + 3
 	while int(Records.today) < last:
+		if Time.get_ticks_msec() > told + 60000:
+			told = Time.get_ticks_msec()
+			print("Hand: looking: day %d, hour %.1f" % [int(Records.today), f.live_hour()])
 		if int(Records.today) != day:
 			day = int(Records.today)
 			print("Hand: day %d: nobody yet" % day)
@@ -182,11 +186,14 @@ func _loaded() -> void:
 	var tid := int(was.town)
 	var T: Dictionary = LiveFish.towns[tid]
 	if _lanes(tid, ld).is_empty():
-		var keys: Array = T.places.keys().filter(func(k): return str(k).get_slice(":", 0) in ["store", "stall", "quay"] and f.live_spot(str(k), T) != null)
+		var keys := []
+		for i in f.services.size():
+			if int(f.services[i].get("town", 0)) == tid and (str(f.services[i].kind) == "store" or "stall" in str(f.services[i].kind)):
+				keys.append("%s:%d" % ["store" if str(f.services[i].kind) == "store" else "stall", i])
 		var most := 0
 		for x in keys:
 			for y in keys:
-				if str(x) < str(y) and f.live_spot(str(x), T).distance_to(f.live_spot(str(y), T)) > 40.0 and f._cart_way(f.live_spot(str(x), T), f.live_spot(str(y), T)):
+				if str(x) < str(y) and f.live_spot(str(x), T).distance_to(f.live_spot(str(y), T)) > 15.0 and f._cart_way(f.live_spot(str(x), T), f.live_spot(str(y), T)):
 					var over := _lanes(tid, {"from": x, "to": y}).size()   # (the one that needs most lanes)
 					if over > most:
 						most = over
