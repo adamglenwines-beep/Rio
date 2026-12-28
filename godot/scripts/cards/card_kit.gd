@@ -407,30 +407,6 @@ static func frame(size: Vector2, title: String, tabs := [], now := "", on_tab :=
 	return {"root": root, "body": body, "title": t, "tabs": by}
 
 
-## UI2: a name in a card's head (or, thin = true, a number with a gold line under it when it is the one: how many weeks a graph shows).
-static func head_tab(parent: Node, name: String, text: String, lit: bool, action: Callable, thin := false) -> Button:
-	var under := StyleBoxEmpty.new() as StyleBox
-	if thin and lit:
-		var u := box_style("", "gold")
-		u.set_border_width_all(0)
-		u.border_width_bottom = 2
-		under = u
-	var b := bare(parent, name, action, under)
-	_written(b, text if thin else text.to_upper(), 20, "gold" if lit else ("edge" if thin else "tab"))
-	if thin and not lit:
-		b.add_theme_color_override("font_color", col("quiet"))
-	b.add_theme_color_override("font_hover_color", col("white"))
-	b.add_theme_font_override("font", font("700", not thin))
-	b.custom_minimum_size = Vector2(maxf(44.0, b.get_minimum_size().x + 26.0) if thin else tab_wide(text), 44)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return b
-
-
-## How wide such a name is.
-static func tab_wide(text: String) -> float:
-	return font("700", true).get_string_size(text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 36.0
-
-
 static func close_button(parent: Node, name: String, action: Callable) -> Button:
 	var b := bare(parent, name, action, StyleBoxEmpty.new())
 	b.custom_minimum_size = Vector2(44, 44)
