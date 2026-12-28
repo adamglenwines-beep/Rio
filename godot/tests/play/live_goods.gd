@@ -145,25 +145,13 @@ func _rc4_card() -> void:
 		print("RC4 CARD: no fishing house")
 		return
 	var hid := PlotField.house_id(h)
-<<<<<<< ours
-	var opts: Array = game.field.deliver_options(h)
-	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %d m" % [str(o.name), int(o.d)]))])
-	game.field.picked = h.m
-	game.field._fill_picker()
-	var hc := game.field.picker_box.get_node("HomeCard") as HomeCard   # UI3: Deliver to: a list beside the card
-	hc.open_side("work", true)
-	ok = ok and hc.find_child("DeliverTo", true, false) != null
-	hc.open_side("deliver", true)
-	for i in opts.size() + 1:
-		var b := hc.find_child("Deliver_%d" % (i if i < opts.size() else -1), true, false) as Button
-=======
 	var opts: Array = CarryChoices.places(game.field, h).filter(func(p): return str(p.why) == "")
 	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %.0f" % [str(o.name_at), float(o.effort)]))])
 	for id in opts.map(func(o): return str(o.name_at)) + [""]:   # O12: the button opens the choosing on the map; each place in turn, then the nearest again
 		game.field.picked = h.m
 		game.field._fill_picker()
+		(game.field.picker_box.get_node("HomeCard") as HomeCard).open_side("work", true)   # UI3: the button is in the box of the work
 		var b := game.field.picker_box.find_child("DeliverTo", true, false) as Button
->>>>>>> theirs
 		if b == null:
 			ok = false
 			print("RC4 CARD: no button")
@@ -176,12 +164,8 @@ func _rc4_card() -> void:
 		var to := CarryChoices.goes_to(game.field, h)
 		var good: bool = opened and not game.field.deliver_view.is_open() and CarryChoices.chosen(game.field, h) == id and (id == "" and to != "" or to == id)
 		ok = ok and good
-<<<<<<< ours
-		print("RC4 CARD: press %d; the plan sends its catch to %s: %s" % [i + 1, to, "PASS" if good else "FAIL"])
-=======
 		print("RC4 CARD: chosen '%s'; the plan sends its catch to %s: %s" % [id, to, "PASS" if good else "FAIL"])
 	game.field.deliver_view.leave()
->>>>>>> theirs
 	# a mule given to the boat leg by the card's "+": the live plan hears of it at once
 	await _rc_mules()
 	Towns.book(int(h.town)).erase("locks")

@@ -11,6 +11,7 @@ var id := ""
 var tid := 0
 var F := {}                             # HouseFacts of this house
 var fams := []
+var _tight := false                     # it would be higher than the screen: everything a little smaller (data/cards.json house.tight)
 var _doing := []                        # the families' labels
 var _said := ""
 var _next := 0.0
@@ -70,6 +71,14 @@ func fill() -> void:
 	CardKit.column(column, 0).custom_minimum_size.y = 14
 	_said = _changes()
 	filled()
+	if many and not _tight and card.size.y > get_viewport().get_visible_rect().size.y - float(S().top) - 8.0:
+		_tight = true
+		fill()
+
+
+## A size of data/cards.json house; where the card would be too high, the smaller one.
+func _size_of(what: String) -> float:
+	return float(C().tight.get(what, C().get(what, 0))) if _tight else float(C().get(what, 0))
 
 
 ## What of all this changes by itself between two looks: then the card is made anew. (What the families do is only written over.)
@@ -118,7 +127,7 @@ func _place_house() -> void:
 
 
 func _picture(many: bool) -> void:
-	var high := float(C().small if many else C().picture)
+	var high := _size_of("small" if many else "picture")
 	var box := CardKit.bare(column, "HousePicture", Callable(), StyleBoxEmpty.new())
 	box.custom_minimum_size.y = high
 	box.clip_contents = true
@@ -154,7 +163,6 @@ func _picture(many: bool) -> void:
 	CardKit.picture(w, CardKit.mark("down", "gold", 16), 16).position = Vector2(60, 22)
 	point(w, "work", _work_box, 380.0, false)
 	page("pick", w, _pick_box, float(C().pick_side))
-	page("deliver", w, _deliver_box, 340.0)
 	w.pressed.connect(func() -> void:
 		if side_id == "pick":
 			close_side()
@@ -215,7 +223,7 @@ func _families(many: bool) -> void:
 	var m := margin(column, float(S().pad), 6.0)
 	var v := CardKit.column(m, 0)
 	v.name = "Families"
-	var px := float(C().small_fam if many else C().fam)
+	var px := _size_of("small_fam" if many else "fam")
 	if fams.is_empty():
 		var none := CardKit.row(v, 10)
 		none.custom_minimum_size.y = px
@@ -275,7 +283,7 @@ func _needs(rows: Array, many: bool) -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_theme_constant_override("margin_left", 8)
 		c.add_theme_constant_override("margin_right", 4)
-		c.custom_minimum_size = Vector2((float(S().width) - float(S().pad) * 2.0 - 14.0) * 0.5 if two else 0.0, float(C().small_row if many else C().row))
+		c.custom_minimum_size = Vector2((float(S().width) - float(S().pad) * 2.0 - 14.0) * 0.5 if two else 0.0, _size_of("small_row" if many else "row"))
 		if not two:
 			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(c)
@@ -283,7 +291,7 @@ func _needs(rows: Array, many: bool) -> void:
 		CardKit.label(n, str(r.name), 20 if many else 21, "700")
 		CardKit.spacer(n)
 		for s in r.slots:
-			var b := CardKit.round_pic(n, "Need_" + str(s.need), str(s.pic), str(s.state), Callable(), str(s.count), 42 if many else 46)
+			var b := CardKit.round_pic(n, "Need_" + str(s.need), str(s.pic), str(s.state), Callable(), str(s.count), int(C().tight.pic) if _tight else 42 if many else 46)
 			b.set_meta(&"state", str(s.state))
 			point(b, "need_" + str(s.need), _need_box.bind(s))
 
@@ -325,6 +333,12 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 		_arc(P.at, say("metres") % far if far >= 0 else say("no_way"), str(s.state) == "not")
 	if why != "" and str(s.state) == "not":
 		words(v, NewTime.weekly(HouseFacts.cap(why)), "bad")
+	if bool((Households.cfg.needs.get(need, {}) as Dictionary).get("apart", false)):   # O16: what it is for: no poorer without it, but the rent and the next level
+		var less := int((Coin.cfg.rent.get("without", {}) as Dictionary).get(need, 0))
+		if less > 0:
+			words(v, say("less_rent") % less, "quiet" if str(s.state) != "not" else "wait").name = "LessRent"
+		if int(F.level) < Households.top_level():
+			words(v, say("stays") % (int(F.level) + 1), "quiet" if str(s.state) != "not" else "wait").name = "NeededFor"
 	_build_button(v, need)
 
 
@@ -550,7 +564,7 @@ func _family_box(v: VBoxContainer, i: int) -> void:
 	title(v, HomeFacts.surname(id, int(fam.floor)), "ink")
 	CardKit.label(v.get_node("Title"), say("level") % int(fam.level), 18, "700", "gold")
 	CardKit.fact(v, "families", "%s %d,  %s %d" % [say("adults"), int(P.adults), say("children").to_lower(), int(P.children)], HouseFacts.cap(str(B.band)))
-	CardKit.fact(v, "coin", say("tax_week" if NewTime.on else "tax_day"), "+%d" % int((Coin.cfg.rent as Dictionary).get(str(fam.band), 0)), "gold")
+	CardKit.fact(v, "coin", say("tax_week" if NewTime.on else "tax_day"), "+%d" % Coin.of_family(fam), "gold")
 	for k in (B.lines as Array).size():
 		var L: Dictionary = B.lines[k]
 		_line(v, str(h.get("use", "home")) if k == 0 else "food", "", HomeFacts.plain(str(L.words)).replace(" (placeholder)", ""), L.get("walk", {})).name = "Person_%d" % k
@@ -611,21 +625,39 @@ func _work_box(v: VBoxContainer) -> void:
 	_carried(v)
 	var made: String = f.live_good_of(use)
 	if made != "" and h.has("pid"):                            # RC4: where the catch goes (K3: every live food)
-		var r := CardKit.row(margin(v, 0.0, 4.0), 10)
-		CardKit.label(r, say("deliver"), 18, "500", "quiet")
-		CardKit.spacer(r)
-		var now := say("nearest")
-		for o in f.deliver_options(h):
-			if LiveFish.deliver.has(id) and (o.at as Vector2).distance_to(LiveFish.deliver[id]) < 0.5:
-				now = HouseFacts.cap(str(o.name))
-				_arc(o.at, say("metres") % int(o.d))
-		CardKit.small(r, "DeliverTo", now + "  ›", func() -> void: open_side("deliver", true)).custom_minimum_size.y = 40
+		_deliver_row(v, made)
 	if h.has("pid") and Trades.cfg.trades.has(use):              # mules plan C1: a maker's house can have a mule of its own
 		_mules(v)
 	var wp: Dictionary = f.work_place(h)
 	if not wp.is_empty():
 		_arc(wp.at, HomeFacts.plain(HouseFacts.cap(str(wp.name))))
 	CardKit.bar(margin(v, 0.0, 8.0), "ChangeWork", say("change"), "gold", func() -> void: open_side("pick", true), 42)
+
+
+## RC4, O12: what it brings, "Deliver to", and the place it goes to now. A click opens the choosing on the map (DeliverView).
+func _deliver_row(v: VBoxContainer, good: String) -> void:
+	var mine := CarryChoices.chosen(f, h)
+	var goes := mine if mine != "" else CarryChoices.goes_to(f, h)
+	var kind := ""
+	for sv in f.services:
+		if goes != "" and int(sv.get("town", 0)) == tid and Choices.name_at(goes.get_slice(":", 0), sv.at) == goes:
+			kind = str(sv.kind)
+			_arc(sv.at, HouseFacts.cap(HomeFacts.plain(str(Households.cfg.services[kind].name))))
+	var b := CardKit.bare(margin(v, 0.0, 6.0), "DeliverTo", func() -> void: f.deliver_view.open(h), CardKit.box_style("plate", "edge", 1), CardKit.box_style("plate", "gold", 1))
+	b.custom_minimum_size.y = 44
+	b.set_meta(&"to", goes)
+	var r := CardKit.row(b, 8)
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.offset_left = 8
+	r.offset_right = -10
+	CardKit.picture(r, _pic(good), 32)
+	CardKit.label(r, DeliverView.W("button"), 19, "700")
+	CardKit.spacer(r)
+	if mine == "":
+		CardKit.label(r, DeliverView.W("nearest"), 18, "500", "quiet")
+	if kind != "":
+		CardKit.picture(r, _pic(kind), 34)
+	CardKit.label(r, "›", 22, "700", "gold")
 
 
 static func _good_of(use: String) -> String:
@@ -645,7 +677,7 @@ func _mules(v: VBoxContainer) -> void:
 		return
 	var key := Carrying.key_house(id)
 	var b := Towns.book(tid)
-	var here := int(b.get("mule_locks", {}).get(key, 0))
+	var here := int(Carrying.locks(b).get(key, 0))
 	var free := all - Carrying.locked_count(b)
 	var r := CardKit.row(margin(v, 0.0, 4.0), 8)
 	r.name = "MuleLock"
@@ -697,21 +729,3 @@ func _pick_box(v: VBoxContainer) -> void:
 		b.mouse_entered.connect(func() -> void:
 			tell.text = say("wrong") % [short, why] if why != "" else HomeFacts.plain(str(Uses.cfg.uses[use].pick))
 			tell.add_theme_color_override("font_color", CardKit.col("bad" if why != "" else "quiet")))
-
-
-## Where this house takes what it brings: the nearest, or one of the stores and stalls that take it.
-func _deliver_box(v: VBoxContainer) -> void:
-	title(v, say("deliver"))
-	var O: Array = f.deliver_options(h)
-	var cur := -1
-	for i in O.size():
-		if LiveFish.deliver.has(id) and (O[i].at as Vector2).distance_to(LiveFish.deliver[id]) < 0.5:
-			cur = i
-	v.add_theme_constant_override("separation", 6)
-	for i in range(-1, O.size()):
-		var text := say("nearest") if i < 0 else "%s, %s" % [HouseFacts.cap(HomeFacts.plain(str(O[i].name))), say("metres") % int(O[i].d)]
-		CardKit.choice_line(v, "Deliver_%d" % i, text, i == cur, func() -> void:
-			f.deliver_choose(h, {} if i < 0 else O[i])
-			again(), true, 40)
-	if cur >= 0:
-		_arc(O[cur].at, say("metres") % int(O[cur].d))

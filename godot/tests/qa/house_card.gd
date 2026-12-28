@@ -8,7 +8,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["OPEN", "ALL", "NEEDS", "UPGRADE", "WORK", "GOES", "FAMILY", "STATES", "SAVE"]
+	return ["OPEN", "ALL", "TALL", "NEEDS", "UPGRADE", "WORK", "GOES", "FAMILY", "STATES", "SAVE"]
 
 
 func card() -> HomeCard:
@@ -49,6 +49,10 @@ func wait(s: float) -> void:
 func texts(nm: String) -> String:
 	var n := at(nm)
 	return "" if n == null else " ".join(n.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree()).map(func(l): return l.text)) + (str(n.get("text")) if n is Button or n is Label else "")
+
+
+func places(h: Dictionary) -> int:
+	return CarryChoices.places(f, h).filter(func(p): return str(p.why) == "").size()
 
 
 func houses(which: Callable) -> Array:
@@ -141,6 +145,54 @@ func _ALL() -> void:
 		c.close_side()
 		await _panel("all_" + k.replace(" ", "_"))
 	print("  %d kinds of house, %d boxes: %s" % [seen.size(), boxes, seen])
+
+
+## O16: the tallest cards: four families that ask for everything, in a level 3, 4 and 5 house; the furniture want and the furniture maker.
+func _TALL() -> void:
+	for lv in [3, 4, 5]:
+		var H := houses(func(_h, id): return f.households.house_level_of(id) == lv)
+		H.sort_custom(func(a, b): return (f.fam_by_house.get(f.house_id(a), []) as Array).size() > (f.fam_by_house.get(f.house_id(b), []) as Array).size())
+		if H.is_empty():
+			print("  no house of level ", lv)
+			continue
+		var id: String = f.house_id(H[0])
+		var was: Array = f.fam_by_house.get(id, [])
+		var four := []
+		for i in 4:
+			var fam: Dictionary = (was[0] as Dictionary).duplicate(true)
+			fam["floor"] = i
+			four.append(fam)
+		f.fam_by_house[id] = four
+		var c := await show(H[0])
+		print("  level %d, four families, %d needs: %d high%s" % [lv, (four[0].needs as Dictionary).size(), int(c.card.size.y), ", tight" if c._tight else ""])
+		check((four[0].needs as Dictionary).has("furniture"), "level %d asks for furniture" % lv)
+		check(fits() == "" and c.card.get_global_rect().position.y >= 50.0, "level %d with four families fits under the top bar: %s" % [lv, fits()])
+		var said := await point("Need_furniture")
+		print("  furniture: ", said)
+		check(at("LessRent") != null and said.contains("1 coin less rent") and (at("NeededFor") != null) == (lv < 5), "what furniture is for")
+		if lv < 5:
+			said = await point("UpgradeHouse")
+			check(at("Cost_furniture") != null or bool(four[0].needs.furniture.met), "furniture among what the upgrade needs: " + said)
+		await _panel("tall_%d" % lv)
+		f.fam_by_house[id] = was
+	var M := houses(func(h, _id): return str(h.get("use", "")) == "furniture_maker")
+	if M.is_empty():
+		M = houses(func(h, id): return Uses.can(h, "furniture_maker") == "" and str(h.get("use", "home")) == "home" and not (f.fam_by_house.get(id, []) as Array).is_empty())
+		var fp: Vector2 = M[0].m
+		await show(M[0])
+		await press("Work")
+		await press("Fn_furniture_maker")
+		M = [Uses.house_near(f.plots.houses, fp)]
+	Towns.book(int(M[0].town)).stock["wood"] = 0
+	await _secs(float(Coin.cfg.rent.every_seconds) * 1.1)
+	Towns.book(int(M[0].town)).stock["wood"] = 0
+	f.refresh(false)
+	var c := await show(Uses.house_near(f.plots.houses, M[0].m))
+	check(str(c.h.get("use", "")) == "furniture_maker", "a furniture maker's house: " + texts("CardTitle"))
+	var said := await point("Work")
+	print("  maker: ", said)
+	check(said.contains("timber is low"), "it says that the town's timber is low")
+	await _panel("furniture_maker")
 
 
 func _NEEDS() -> void:
@@ -293,7 +345,7 @@ func _WORK() -> void:
 
 func _GOES() -> void:
 	for use in ["fishing", "lemon_grower", "quarry"]:
-		var L := houses(func(h, id): return str(h.get("use", "")) == use and f.deliver_options(h).size() > 0 and not (f.fam_by_house.get(id, []) as Array).is_empty())
+		var L := houses(func(h, id): return str(h.get("use", "")) == use and places(h) > 0 and not (f.fam_by_house.get(id, []) as Array).is_empty())
 		if L.is_empty():
 			print("  no ", use, " with a choice")
 			continue
@@ -301,15 +353,28 @@ func _GOES() -> void:
 		await point("Work")
 		print("  %s: %s" % [use, texts("Side")])
 		await _panel("work_" + use)
+		if not c.outline.is_empty():
+			check(c.places.size() >= 1, "with an arc to where it goes now")
 		check(await press("DeliverTo"), use + ": Deliver to")
-		check(c.side_id == "deliver", "opens the places")
-		check(await press("Deliver_0"), "the first of them")
 		await _frames(5)
-		check(LiveFish.deliver.has(c.id), "is chosen")
-		check(not c.places.is_empty(), "with an arc to it")
+		var V: DeliverView = f.deliver_view
+		check(V.is_open() and not f.picker.visible and card() == null, "opens the choosing on the map, and the card is away")
+		var one: String = str(CarryChoices.places(f, L[0]).filter(func(p): return str(p.why) == "")[0].name_at)
 		await _panel("deliver_" + use)
-		await press("Deliver_-1")
-		check(not LiveFish.deliver.has(c.id), "and the nearest again")
+		V.choose(one)
+		await _frames(3)
+		check(CarryChoices.chosen(f, L[0]) == one, "a place is chosen")
+		c = await show(L[0])
+		await point("Work")
+		check(str(at("DeliverTo").get_meta(&"to")) == one and not texts("DeliverTo").contains(DeliverView.W("nearest")), "and the card shows it: " + texts("DeliverTo"))
+		await press("DeliverTo")
+		await _frames(3)
+		V.choose("")
+		await _frames(3)
+		V.leave()
+		c = await show(L[0])
+		await point("Work")
+		check(CarryChoices.chosen(f, L[0]) == "" and texts("DeliverTo").contains(DeliverView.W("nearest")), "and the nearest again")
 		c.close_side()
 	var M := houses(func(h, _id): return Trades.cfg.trades.has(str(h.get("use", ""))) and f.town_mules(int(h.town)) > 0)
 	if M.is_empty():
@@ -320,7 +385,7 @@ func _GOES() -> void:
 	var was := texts("MuleHere")
 	check(await press("MuleMore"), "a mule more")
 	await _frames(5)
-	check(int(texts("MuleHere")) == int(was) + 1 and int(Towns.book(c.tid).mule_locks.get(Carrying.key_house(c.id), 0)) == int(was) + 1, "is locked to the house (%s)" % texts("MuleHere"))
+	check(int(texts("MuleHere")) == int(was) + 1 and int(Carrying.locks(Towns.book(c.tid)).get(Carrying.key_house(c.id), 0)) == int(was) + 1, "is locked to the house (%s)" % texts("MuleHere"))
 	await press("MuleLess")
 	await _frames(5)
 	check(texts("MuleHere") == was, "and free again")
@@ -393,17 +458,16 @@ func _SAVE() -> void:
 		var c := await show(h)
 		var names := c.find_children("Surname", "", true, false).map(func(l): return l.text)
 		check(str(names) == str(after.names), "loaded: the same families (%s)" % str(names))
-		check(LiveFish.deliver.has(c.id), "and where its goods go")
+		check(CarryChoices.chosen(f, h) == str(after.to), "and where its goods go")
 		f.close_picker()
 		return
-	var h: Dictionary = houses(func(x, id): return str(x.get("use", "")) == "fishing" and f.deliver_options(x).size() > 0 and not (f.fam_by_house.get(id, []) as Array).is_empty())[0]
+	var h: Dictionary = houses(func(x, id): return str(x.get("use", "")) == "fishing" and places(x) > 0 and not (f.fam_by_house.get(id, []) as Array).is_empty())[0]
 	var c := await show(h)
-	await point("Work")
-	await press("DeliverTo")
-	await press("Deliver_0")
+	var to := str(CarryChoices.places(f, h).filter(func(p): return str(p.why) == "")[0].name_at)
+	CarryChoices.send(f, h, to)
 	var names := c.find_children("Surname", "", true, false).map(func(l): return l.text)
 	f.save_game("housecard")
-	loading = {"slot": "housecard", "id": c.id, "names": names}
+	loading = {"slot": "housecard", "id": c.id, "names": names, "to": to}
 
 
 func _PICTURES() -> void:
