@@ -601,7 +601,7 @@ func _plot_field(wall_shader: Shader) -> void:
 		terrace_grid = []
 		if terraces != null:                                  # K7
 			terraces.setup(cover, field, gcfg)
-		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): await cover.use.work(), func(): cover.know_ground(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
 				tw3.rehide()
@@ -1875,6 +1875,9 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
+	if what == "use" and hill_grass != null:                   # LOOK2
+		hill_grass.cover.use.work()
+		hill_grass.cover.replant()
 	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
 		hill_grass.cover.replant()
 	if what == "cliffs" and field:                             # C1, C2

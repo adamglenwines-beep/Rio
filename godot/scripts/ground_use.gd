@@ -1,0 +1,239 @@
+extends RefCounted
+## LOOK2 (28 Dec 2026): the ground shows use. Drawing only, no rule knows of it. A second small map beside the trodden ground (GroundCover._wear, which stays what it was for everybody
+## who asks it): how much each metre of open ground is used, 0 to 1. Three things make it:
+##  - broad: a little everywhere among houses, more round a piazza and a market. There the grass is worn through in patches, and the earth beside a lane is wide;
+##    out of town, where nobody goes, the grass comes nearly up to the lane.
+##  - spots: before house fronts and doors, where lanes meet, and the short way from a building's door to the lane.
+## shaders/field.gdshader paints it (one more look into a small picture, nothing more to draw); the low plants and the grass ask bare_at() and stand where it is green.
+## Worked out as a step of its own after a change, a little in each picture, and only round what has changed. Numbers: data/ground.json -> use.
+## (Used by preload, without a class_name, so that no checkout has to be imported anew for it.)
+
+var cover                                # the GroundCover
+var C := {}
+var map := PackedByteArray()             # the same squares as the wear map
+var _have := {}                          # what the map was made from: [broad (0) or spot (1), from, to, full up to, nothing from, how much] -> its squares (Rect2i)
+var _size := Vector2i.ZERO
+var _lo := Vector2.ZERO
+var _tex: ImageTexture
+var _forks := []
+var _forks_for := 0
+var ms := 0.0                            # what the last time took, and how many squares were worked out
+var squares := 0
+
+
+func _init(cover_) -> void:
+	cover = cover_
+	C = cover.cfg.use
+
+
+static func on() -> bool:
+	return StoneRun.on("use")
+
+
+## The numbers for the ground's shader, and whether it looks at them at all.
+func to_shader() -> void:
+	var m: ShaderMaterial = cover.ground_mat
+	if m == null:
+		return
+	m.set_shader_parameter("use_on", 1.0 if on() and _tex != null else 0.0)
+	m.set_shader_parameter("use_tex", _tex)
+	m.set_shader_parameter("use_rim", Vector2(C.rim[0], C.rim[1]))
+	m.set_shader_parameter("use_edge", Vector2(C.edge[0], C.edge[1]))
+	m.set_shader_parameter("use_patch", Vector3(C.patch[0], C.patch[1], C.patch[2]))
+	m.set_shader_parameter("use_thin", Vector3(C.thin[0], C.thin[1], C.thin[2]))
+	m.set_shader_parameter("use_tone", Vector3(C.tone[0], C.tone[1], C.tone[2]))
+	m.set_shader_parameter("use_green", Vector3(C.green[0], C.green[1], C.green[2]))
+
+
+func work() -> void:
+	if not on():
+		to_shader()
+		return
+	var t0 := Time.get_ticks_usec()
+	var pace = cover.field.pace
+	var me: int = pace.begin("use")
+	var mr := PlotField.maps_rect()
+	var size := Vector2i(int(mr.size.x), int(mr.size.y))
+	var have := _have
+	var to := map
+	if size != _size or mr.position != _lo or to.is_empty():
+		have = {}
+		to = PackedByteArray()
+		to.resize(size.x * size.y)
+		_lo = mr.position
+	var now := _sources(size)
+	var again: Array[Rect2i] = []                             # where something came or went; what touches is done together
+	for part in [[now, have], [have, now]]:
+		for s in part[0]:
+			if (part[1] as Dictionary).has(s):
+				continue
+			var r: Rect2i = part[0][s]
+			for i in range(again.size() - 1, -1, -1):
+				if again[i].intersects(r):
+					r = r.merge(again[i])
+					again.remove_at(i)
+			again.append(r)
+	squares = 0
+	var done := []
+	for r in again:
+		if pace.over() and await pace.gone("use", me):
+			return
+		var broad := PackedFloat32Array()
+		broad.resize(r.size.x * r.size.y)
+		var spot := broad.duplicate()
+		squares += broad.size()
+		for s: Array in now:
+			var q: Rect2i = (now[s] as Rect2i).intersection(r)
+			if not q.has_area():
+				continue
+			if pace.over() and await pace.gone("use", me):
+				return
+			_lay(s, q, r, spot if s[0] == 1 else broad)
+		done.append([r, broad, spot])
+	var most := float(C.broad_most)
+	for d in done:                                            # all at once, so that nobody sees it half done
+		var r: Rect2i = d[0]
+		var broad: PackedFloat32Array = d[1]
+		var spot: PackedFloat32Array = d[2]
+		var k := 0
+		for z in range(r.position.y, r.end.y):
+			var i := z * size.x + r.position.x
+			for x in r.size.x:
+				to[i + x] = int(maxf(minf(broad[k], most), spot[k]) * 255.0)
+				k += 1
+	map = to
+	_size = size
+	_have = now
+	if not done.is_empty() or _tex == null:
+		var img := Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, map)
+		if _tex != null and Vector2i(_tex.get_size()) == size:
+			_tex.update(img)
+		else:
+			_tex = ImageTexture.create_from_image(img)
+	to_shader()
+	ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## One of the things in the squares `q` of the piece `r`: full up to s[3] metres from its line, nothing from s[4] on.
+static func _lay(s: Array, q: Rect2i, r: Rect2i, out: PackedFloat32Array) -> void:
+	var a: Vector2 = s[1]
+	var ab: Vector2 = (s[2] as Vector2) - a
+	var long := maxf(ab.length_squared(), 0.0001)
+	var full: float = s[3]
+	var none: float = s[4]
+	var much: float = s[5]
+	var sum: bool = s[0] == 0
+	for z in range(q.position.y, q.end.y):
+		var k := (z - r.position.y) * r.size.x - r.position.x
+		for x in range(q.position.x, q.end.x):
+			var p := Vector2(x + 0.5, z + 0.5) - a
+			var d := (p - ab * clampf(p.dot(ab) / long, 0.0, 1.0)).length()
+			if d >= none:
+				continue
+			var v := much * (1.0 - smoothstep(full, none, d))
+			if sum:
+				out[k + x] += v
+			elif v > out[k + x]:
+				out[k + x] = v
+
+
+## Everything that wears the ground: [kind, from, to, full, none, how much] -> its squares. Places in squares of the map.
+func _sources(size: Vector2i) -> Dictionary:
+	var f = cover.field
+	var out := {}
+	var whole := Rect2i(Vector2i.ZERO, size)
+	var lo := _lo
+	var put := func(kind: int, a: Vector2, b: Vector2, n: Dictionary) -> void:
+		var m := PlotField.map_spot(a)
+		if is_inf(m.x):
+			return
+		var none := float(n.none)
+		var from := m - lo
+		var to := from + b - a
+		var r := Rect2(from, Vector2.ZERO).expand(to).grow(none)
+		var q := Rect2i(Vector2i(r.position.floor()), Vector2i(r.end.ceil()) - Vector2i(r.position.floor())).intersection(whole)
+		if q.has_area():
+			out[[kind, from, to, float(n.full), none, float(n.much)]] = q
+	for h in f.plots.houses:
+		var way: Vector2 = -(h.back as Vector2)
+		put.call(0, (h.c as Vector2), (h.c as Vector2), C.house)
+		put.call(1, (h.m as Vector2) + way * float(C.front.away), (h.m as Vector2) + way * float(C.front.away), C.front)
+	var half: float = f.plots.half_w
+	for s in f.services:
+		var kind := str(s.kind)
+		var n: Dictionary = C.places.get(kind, {})
+		if Towns.has_piazza(kind):
+			n = C.places.piazza
+		if not n.is_empty():
+			put.call(0, s.at, s.at, n)
+		if not PlotField.whole_building(kind) or s.has("over_water") or s.has("dir") or s.has("site") or s.has("house"):
+			continue
+		var F := Stands.frame(s)
+		var door: Vector2 = (s.at as Vector2) + (F[2] as Vector2) * ((F[0] as Vector2).y + float(C.door.away))
+		put.call(1, door, door, C.door)
+		var to: Dictionary = f.plots.nearest(door)
+		if float(to.dist) > half + 0.5 and float(to.dist) < float(C.way.longest) and not _barred(f, door, to.point):
+			put.call(1, door, to.point, C.way)
+	for p: Vector2 in _where_lanes_meet(f):
+		put.call(1, p, p, C.fork)
+	return out
+
+
+## Is a house or another building in the way?
+static func _barred(f, a: Vector2, b: Vector2) -> bool:
+	var line := PackedVector2Array([a, b])
+	for h in f.plots.houses:
+		if (h.m as Vector2).distance_to(a) < 30.0 and not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array(h.poly)).is_empty():
+			return true
+	for s in f.services:
+		if (s.at as Vector2).distance_to(a) < 30.0 and PlotField.whole_building(str(s.kind)) and not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array(PlotField.service_solid(s))).is_empty():
+			return true
+	return false
+
+
+## The ends of lanes that lie on another lane.
+func _where_lanes_meet(f) -> Array:
+	var lines: Array = f.plots.lines
+	var key := hash([lines.map(func(l): return l.pts), f.plots.half_w])
+	if key == _forks_for:
+		return _forks
+	_forks_for = key
+	_forks = []
+	var near: float = f.plots.half_w + 0.6
+	for i in lines.size():
+		var pts: PackedVector2Array = lines[i].pts
+		for e: Vector2 in ([pts[0], pts[-1]] if pts.size() > 1 else []):
+			if _forks.any(func(p: Vector2) -> bool: return p.distance_to(e) < 1.5):
+				continue
+			for j in lines.size():
+				if j == i:
+					continue
+				var q: PackedVector2Array = lines[j].pts
+				var on_it := false
+				for k in q.size() - 1:
+					if Geometry2D.get_closest_point_to_segment(e, q[k], q[k + 1]).distance_to(e) < near:
+						on_it = true
+						break
+				if on_it:
+					_forks.append(e)
+					break
+	return _forks
+
+
+# ---------------------------------------------------------------- asked by the plants and the grass
+
+func at(p: Vector2) -> float:
+	var m := PlotField.map_spot(p) - _lo
+	if not (m.x >= 0.0 and m.y >= 0.0 and m.x < _size.x and m.y < _size.y) or map.is_empty():
+		return 0.0
+	return map[int(m.y) * _size.x + int(m.x)] / 255.0
+
+
+## How bare the ground is painted here, 0 grass to 1 all earth: the same reckoning as shaders/field.gdshader (but for its finest grain).
+func bare_at(p: Vector2) -> float:
+	var u := at(p)
+	var w := maxf(cover.wear_at(p) * lerpf(float(C.rim[0]), float(C.rim[1]), smoothstep(0.0, 0.5, u)), u)
+	if w <= 0.0:
+		return 0.0
+	var n: float = (cover._noise_at(p.x * 0.09 + 0.37, p.y * 0.09 + 0.11) - 0.5) * float(C.patch[0]) + (cover._noise_at(p.x * 0.011, p.y * 0.011) - 0.5) * float(C.patch[1])
+	return smoothstep(float(C.edge[0]), float(C.edge[1]), w + n * minf(1.0, w * 3.0))
