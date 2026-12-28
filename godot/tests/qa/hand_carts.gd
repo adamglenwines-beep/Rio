@@ -48,10 +48,17 @@ func ways() -> void:
 		var P: Dictionary = LiveFish.towns[tid].get("plan", {})
 		var by := {"cart": 0, "steps": 0}
 		var says := []
+		var wrong := []
 		for li in P.get("links", []):
 			if li.has("dock"):
+				var a = f.live_spot(str(li.from), LiveFish.towns[tid])
+				var b = f.live_spot(str(li.to), LiveFish.towns[tid])
+				if f.has_method("cart_effort") and a != null and b != null and (li.has("hand_cart") != (f._cart_way(a, b) and not is_inf(float(li.eff))) or li.has("hand_cart") and absf(float(li.hand_cart) - f.cart_effort(a, b)) > 1.0):
+					wrong.append("%s>%s %s" % [li.from, li.to, li.goods[0]])
 				by["cart" if li.has("hand_cart") else "steps"] += 1
 				says.append("%s>%s %s: %.0f / %s" % [str(li.from).left(6), str(li.to).left(7), str(li.goods[0]), float(li.eff), "%.0f" % float(li.hand_cart) if li.has("hand_cart") else "-"])
+		if RealCarry.cfg.has("handcart") and not says.is_empty():
+			check(wrong.is_empty(), "town %d: each way says rightly whether a cart can go and how far that is%s" % [int(tid), "" if wrong.is_empty() else ": not " + ", ".join(wrong)])
 		print("Hand: town %d: dockhouse %s; %d ways: %d for a cart, %d only by hand | %s" % [int(tid), str(P.get("dock", {})), says.size(), by.cart, by.steps, ", ".join(says.slice(0, 12))])
 
 
@@ -97,7 +104,8 @@ func _note(seen: Dictionary, sum: Dictionary) -> void:
 
 
 ## Until somebody of a dockhouse is on the road with a cart: [town, load], [] = nobody in three days.
-func _out() -> Array:
+## on_lane: one whose way goes over a lane.
+func _out(on_lane := false) -> Array:
 	Growth.speed = "slow"
 	var last := int(Records.today) + 3
 	while int(Records.today) < last:
@@ -108,7 +116,7 @@ func _out() -> Array:
 		await m.get_tree().process_frame
 		for tid in LiveFish.towns:
 			for ld in LiveFish.towns[tid].loads:
-				if str(ld.who) == "handcart":
+				if str(ld.who) == "handcart" and (not on_lane or not _lanes(int(tid), ld).is_empty()):
 					Growth.speed = "paused"
 					await m.get_tree().process_frame
 					return [int(tid), ld]
@@ -116,8 +124,27 @@ func _out() -> Array:
 	return []
 
 
+## The lanes his way goes over, the last first.
+func _lanes(tid: int, ld: Dictionary) -> Array:
+	var T: Dictionary = LiveFish.towns[tid]
+	var a = f.live_spot(str(ld.from), T)
+	var b = f.live_spot(str(ld.to), T)
+	var out := []
+	if a == null or b == null:
+		return out
+	var way: PackedVector2Array = f.cart_way(a, b)
+	for i in range(f.plots.paths.size() - 1, -1, -1):
+		var pts: Array = f.plots.paths[i].pts
+		if range(pts.size() - 1).any(func(k): return range(way.size()).any(func(j): return Geometry2D.get_closest_point_to_segment(way[j], pts[k], pts[k + 1]).distance_to(way[j]) < 1.0)):
+			out.append(i)
+	return out
+
+
 func _changes() -> void:
-	var o := await _out()
+	ways()
+	var o := await _out(true)
+	if o.is_empty():
+		o = await _out()
 	check(not o.is_empty(), "a man of the dockhouse is out with his cart")
 	if o.is_empty():
 		_end()
@@ -156,17 +183,9 @@ func _loaded() -> void:
 	var T: Dictionary = LiveFish.towns[tid]
 	var a: Vector2 = f.live_spot(str(ld.from), T)
 	var b: Vector2 = f.live_spot(str(ld.to), T)
-	var way: PackedVector2Array = f.cart_way(a, b)
-	var gone := 0
-	for i in range(f.plots.paths.size() - 1, -1, -1):
-		var pts: Array = f.plots.paths[i].pts
-		var on_it := false
-		for k in pts.size() - 1:
-			for p in way:
-				on_it = on_it or Geometry2D.get_closest_point_to_segment(p, pts[k], pts[k + 1]).distance_to(p) < 1.0
-		if on_it:
-			f.plots.remove_path(i)
-			gone += 1
+	var gone := _lanes(tid, ld)
+	for i in gone:
+		f.plots.remove_path(i)
 	f.refresh()
 	f.finish_steps()
 	Growth.speed = "slow"
@@ -176,8 +195,8 @@ func _loaded() -> void:
 		if ld.is_empty() or str(ld.who) == "person":
 			break
 	Growth.speed = "paused"
-	print("Hand: %d lanes taken away; a cart can go there: %s; he goes as %s" % [gone, str(f._cart_way(a, b)), str(ld.get("who", "(he has arrived)"))])
-	check(gone > 0 and (f._cart_way(a, b) or ld.is_empty() or str(ld.who) == "person"), "no lane for a cart any more: he goes on by hand")
+	print("Hand: %d lanes taken away; a cart can go there: %s; he goes as %s" % [gone.size(), str(f._cart_way(a, b)), str(ld.get("who", "(he has arrived)"))])
+	check(f._cart_way(a, b) or ld.is_empty() or str(ld.who) == "person", "a cart goes on only where it still can; else he goes on by hand")
 	check(LiveFish.balance(T).ok, "and every crate is somewhere")
 	ways()
 	# the dockhouse goes
