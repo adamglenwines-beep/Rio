@@ -487,31 +487,11 @@ func choose(fill: String) -> void:
 			return
 		Fills.drop(was)                                              # (what its walls and ways are is looked at as if it were not there)
 		f.sync_pads()
-		ground.forget()
-		var L := ground.look(was.at, 1.0e6)
-		if not L.has("poly"):
-			L = _spot_in(was)
+		ground.know_edges(g)                                         # (its floors stay as they are)
 		Fills.add(was)
-		if L.has("poly"):
-			ground.plan(L)
-			if str(L.why) == "" and absf(float(L.area) - float(was.area)) < float(was.area) * 0.3:
-				g = L
-		if not g.has("keep"):
-			ground.know_edges(g)
 		build(fill, g, was)
 		return
 	build(fill, g)
-
-
-## (the middle of a crooked gap may lie outside it)
-func _spot_in(m: Dictionary) -> Dictionary:
-	for F in m.floors:
-		var tri := Geometry2D.triangulate_polygon(F.poly)
-		if tri.size() > 2:
-			var L := ground.look(((F.poly[tri[0]] as Vector2) + F.poly[tri[1]] + F.poly[tri[2]]) / 3.0, 1.0e6)
-			if L.has("poly"):
-				return L
-	return {}
 
 
 func preview(mb: MeshBuilder) -> void:
