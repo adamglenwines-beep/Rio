@@ -194,7 +194,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	elif id.begins_with("p1:") and (str(ld.to).begins_with("site:") or str(ld.from).begins_with("site:")):
 		key = "family"
 	elif id.begins_with("dock:"):                            # O11 step 7
-		key = "docker"
+		key = "docker_cart" if who == "handcart" else "docker"   # HC1
 	elif not id.begins_with("porter"):                       # O11 step 8: somebody of the family whose goods they are, or who needs them
 		key = "job_child" if who == "child" else "job"
 	var job := job_of(id.get_slice(":", 1)) if key.begins_with("job") else ""
@@ -215,7 +215,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		else:
 			out.append(str(W.holding).replace("{n}", str(n)).replace("{room}", str(room)).replace("{good}", Records.name_of(g)))
 	else:
-		out.append(str(W.empty_cart if who == "cart" else W.empty))
+		out.append(str(W.empty_cart if WhoCarries.rolls(who) else W.empty))
 	if who == "shopper" and n <= 0:
 		out.append(str(W.market))
 	elif bool(c.back):
@@ -1674,6 +1674,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if Haul.docks_on:                                          # X1: what the level does
 			var men := Haul.dock_men(Haul.crane(lv))
 			said.text += " %s of its own %s up to %d units a day between the quay and the town%s." % ["One worker" if men == 1 else "%d workers" % men, "carries" if men == 1 else "carry", Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
+			if RealCarry.on and bool(RealCarry.cfg.handcart.on):   # HC1
+				said.text += " With hand carts %d a trip, up to %d a day; where only steps lead, %d by hand." % [LiveFish.load_of("handcart"), Haul.crane(lv) * LiveFish.load_of("handcart") / LiveFish.load_of("person"), LiveFish.load_of("person")]
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
@@ -2771,12 +2773,6 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
-	var calm_btn := _button(more_box, "", "LOOK3: the slabs of the piazzas: new = smaller, and closer to each other in colour; old = as they were. Looks only", func(): pass)
-	calm_btn.name = "PiazzaStones"
-	calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old")
-	calm_btn.pressed.connect(func() -> void:
-		StoneWall.set_calm(not StoneWall.calm, mats)
-		calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old"))
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
