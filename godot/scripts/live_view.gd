@@ -90,8 +90,9 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	if a == null or b == null:
 		return {}
 	var key := "%s>%s" % [str((a as Vector2).round()), str((b as Vector2).round())]
-	var foot := not str(ld.who) in ["mule", "cart"]
-	var cart := str(ld.who) == "cart"
+	var pushes: bool = str(ld.who) == "handcart" and field._cart_way(a, b)   # HC1 (the lanes have just changed and no cart goes there any more: he is seen by hand, as BoatsLive.hand_carts has it from the next step on)
+	var foot := not str(ld.who) in ["mule", "cart"] and not pushes
+	var cart := str(ld.who) == "cart" or pushes
 	if cart:                                                   # N5b: a cart's way is its own: no steps
 		key += "c"
 	var way := key if foot else key + "#"
@@ -104,7 +105,7 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	if not late and not _paths.has(key):
 		_paths[key] = field.seen_way(a, b) if not cart else field.cart_way(a, b)
 	var p: PackedVector2Array = _paths_were[key] if late else _paths[key]
-	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child"}
+	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child", "pushes": pushes}
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		R["sets_out"] = NewTime.real_at(R.left)
 		R["takes"] = maxf(0.0001, NewTime.real_at(R.arrive) - float(R.sets_out))
@@ -374,8 +375,8 @@ func _follow(_delta: float) -> void:
 			var w := _now_at(R, hour)
 			if not w.is_empty():
 				if not R.has("g"):
-					R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n)
-					if R.has("mix") and str(ld.who) == "cart":              # O6: a mixed load is seen in the cart
+					R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n, R.pushes)
+					if R.has("mix") and WhoCarries.rolls(str(ld.who)):              # O6: a mixed load is seen in the cart
 						R.g.g["mix"] = R.mix
 					R["tid"] = tid
 				guests.append(_guest(R.g, w))
@@ -401,7 +402,7 @@ func _follow(_delta: float) -> void:
 				var w := _now_at(R, hour)
 				if not w.is_empty():
 					if not R.has("g"):
-						R["g"] = _figure(str(r.who), str(r.carrier), [R.left, R.arrive, true], "", 0)
+						R["g"] = _figure(str(r.who), str(r.carrier), [R.left, R.arrive, true], "", 0, R.pushes)
 						R["tid"] = tid
 					guests.append(_guest(R.g, w))
 					_out.append(R)
@@ -640,13 +641,16 @@ func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary:
 
 ## RC3: each live carrier as one of the game's walking figures (MoversView draws them). A family's child keeps to its
 ## adult's side of the lane, a step behind; who a carrier is stays the same from day to day. This is what does not change on his way (trip: [when it began, when it ends, is it the walk back]).
-func _figure(who: String, carrier: String, trip: Array, good: String, n: int) -> Dictionary:
+func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pushes := false) -> Dictionary:
 	var kind := who if who in ["mule", "cart", "child"] else "people"
 	var rf := absf(float(hash(carrier.get_slice(":", 1)) % 1000)) / 1000.0   # the family: which side of the lane
 	var rc := absf(float(hash(carrier) % 1000)) / 1000.0
 	var g := {"kind": kind, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
 		"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
 		"good": good, "n": n}
+	if pushes:                                                # HC1: with his hand cart, far enough aside for a mule to pass
+		g["cart"] = true
+		g["aside"] = 0.5
 	return {"g": g, "plain": g, "trip": trip, "carrier": carrier, "asked": 0, "own": {}, "kind": kind}
 
 
