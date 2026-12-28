@@ -748,12 +748,19 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   another store house or the dockhouse; only what fits nowhere is lost, and a message says so.
 - **Furniture (O16, 28 Dec 2026).** Families from level 3 up want one piece every 4 sunrises. Without it they neither fall a level nor go hungry: they pay
   1 coin less rent and do not move up until they have one. A furniture maker's family makes 3 pieces a sunrise at home from 2 timber each; nothing stands outside
-  its house, and families fetch their piece at its door. The makers stop when 20 pieces lie in
-  the town (LIM1, Adam): the same "Stop at" as other goods have, set to 20 at first, his to change or take off. Timber is kept from them only by his own
-  "Keep back".
+  its house, and families fetch their piece at its door. With less than 60 timber in stock only pieces that a family is due are made, none to keep or to sell.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
-  No place is ever full; a market's daily limit stops loads to its stalls.
+  A stall is never full (a market's daily limit stops loads to it); a store house can be (next point).
+- **A store house has room for only so much (SH1, 28 Dec 2026, Adam).** 100 spaces at level 1, 200 at level 2, shared by all goods; stone takes 2. The
+  dockhouse, a store too, has 100, 150, 200 and 300 by its level. What is above that is never thrown away: the store only takes nothing more in.
+  Each good has a range: below the first number it is fetched, up to the second, and then nobody sets out for it until there is less than the first again.
+  The usual ranges need no care: together they leave room for every good, and what the player keeps back of a good (Production screen) comes on top. A good
+  can be forbidden; what is there stays until it is used. *Who fills a store waits for a full load*, unless the store has none of it, the food would spoil that
+  night, or the maker has no room left. Goods no store takes go straight to the stalls that need them. "Supplied by" and "Deliver to" are the same table as
+  the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
+  store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
+  `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
 - **"Deliver to" is chosen on the map (O12, Dec 2026).** The button on the card takes most of the map's colour away. Only
   the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
   trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
