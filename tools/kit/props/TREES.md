@@ -25,9 +25,25 @@ Trunk, limbs and the places of the 67 clumps are still those of `trees.py`; only
   own turn, size and light, or leaves it out (a thin place). So three versions cost no more draw calls than one. Every crown can be changed in `pine_crowns.json` without a new model.
 - Cards are stored once and drawn from both sides (as the lemon's). `generate_lods` is off in `pine2.glb.import` and `lod_bias` stays 128: Godot's own versions would strip the needles.
 - **Measured:** `lod_bias` 128 does not keep the leaves of the other trees whole. Godot's first reduced versions of the old pine are "wrong by" only 0.001 m, so from a distance it still drew
-  half its needles or fewer (bare crowns at 380 m). `generate_lods=false` is the only sure way. The olive, cypress, fig and carob still have this fault.
-- Weak: at about 60 m the sprigs can look like broad leaves.
+  half its needles or fewer (bare crowns at 380 m). `generate_lods=false` is the only sure way. The olive, cypress, fig and carob had this fault until LEAF1 (below).
+- Weak: at about 60 m the sprigs can look like broad leaves (that is what round 2, below, is for).
 - Leaves 2,546 triangles (old 5,772), LeavesFar 1,056 (old 1,924), trunk as before.
+
+### Round 2 (TREE1b): a trial, NOT the game's pine
+
+**Not clearly better from 60 m, so round 1 stays on.** The broad leaves are gone and the grain is fine, but the crown is darker and flatter: few dark hollows, no light tops, and it reads as a dense oak.
+Close by (24 m) its flat umbrella is good. A next try: keep these small tufts, but let them radiate from the middle of each clump as the oldest pine's sprigs do, with more light on top and deeper gaps between clumps.
+
+In round 1 a card was one sprig: 17 dots wide from 60 m, so a broad leaf. Now a card is a whole **bough** of some 50 to 90 small tufts (0.19 to 0.31 m), put together from the same pieces of Adam's sheet.
+Files: `godot/kit/props/trees_pine3/`, numbers under `pine_boughs` in `godot/data/trees.json`. Trunk, shader, clump places and the three crowns (`pine_crowns.json`) are those of round 1.
+
+- Build: `python3 tools/kit/props/pine_tex2.py SHEET.jpg godot/kit/props/trees_pine3` then `python3 tools/kit/props/pine2.py godot/kit/props/trees_pine3` (it takes its functions from `pine.py` and `pine_tex.py`).
+- A clump: four slightly bulging boughs lying on it, eleven standing up and leaning outward. Light at its top, dark at its foot.
+- Time on the cloud's renderer: 0 to 1% slower than round 1 from 60 m, the same from 150 m and 380 m.
+- **What did not work:** closed round boughs (green balls), smooth light over a whole clump (mushroom caps), light from dark to bright within one card (every card gets a bright rim and reads as a leaf again).
+  What works: small tufts, each with its own light, gaps between those at the rim, notches between bundles of needles.
+- Leaves 2,106 triangles (round 1 2,546), LeavesFar 1,100 (1,056).
+- `IslandTrees.pine_look`: 0 old, 1 round 1, 2 round 2.
 
 ## The lemon tree of 22 Dec 2026 (v1.332)
 
@@ -79,3 +95,12 @@ From Adam's picture `docs/reference/trees-lemon-palm-oleander.png`. Files: `godo
     (only in a plain test scene with the game's leaf settings).
 - **Bytes added:** 4.6 MB of source files (27 files incl. `.import`) in the repo; the imported versions that go into the
   web export are about 1.8 MB (the palm's leaf sheet is the biggest, 0.45 MB).
+
+## Leaves kept from far off (LEAF1, 28 Dec 2026)
+
+- **Who had the fault:** carob, cypress, fig, olive, oleander from about 300 m at High, 150 m at As now and 60 m at Low; the palm only at Low. Not: the new stone pine, the lemon (its cards are joined, Godot's
+  first copy is far off), the bushes (`hill_plants.gd`, `cliff_bush.gd`) and the flowers in pots, which have copies of their own.
+- **The cure:** the front and the back of each leaf card were two cards in the same place. Now each is stored once and `trees/leaf_cards.gdshader` draws both sides: half the triangles, the same picture. For that price the
+  leaves can stay whole. `IslandTrees._cards()` leaves Godot's copies behind and gives the far leaves one of our own: every other card, 1.41 times as large (`thin` in `godot/data/trees.json`; not the palm, its fronds would come off the trunk).
+- After `trees.py` or `trees_new.py`, from the repo root:
+  `python3 tools/kit/props/leaf_once.py godot/kit/props/trees/{carob,cypress,fig,olive}.gltf godot/kit/props/trees_new/{oleander,palm}.gltf`

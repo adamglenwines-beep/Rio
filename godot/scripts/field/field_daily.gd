@@ -549,7 +549,10 @@ func begin_site(placed: Dictionary) -> String:
 	_save_services()
 	_pier_sig = "-"
 	_sync_pier_blocks()
-	refresh(false)
+	if str(placed.kind) in ["pier", "breakwall"]:             # BW1
+		_built_out(placed)
+	else:
+		refresh(false)
 	var name := str(Households.cfg.services[placed.kind].name)
 	var got := {}
 	for g in HarbourSite.GOODS:
@@ -1091,7 +1094,7 @@ func haul_spot(tid: int) -> Vector2:
 				mine = mine or Piers.dist(Piers.line_of(o, dock_length() - Piers.head()), dh.at) <= float(Piers.cfg.joined_within)
 			if mine:
 				for o in grp:
-					if (str(o.kind) == "dock" or str(o.get("from", "")) == "shore") and (best == null or (o.at as Vector2).distance_to(dh.at) < (best.at as Vector2).distance_to(dh.at)):
+					if (str(o.kind) == "dock" or str(o.get("from", "")) in ["shore", "wall"]) and (best == null or (o.at as Vector2).distance_to(dh.at) < (best.at as Vector2).distance_to(dh.at)):
 						best = o
 		if best != null:
 			d = best
@@ -2283,8 +2286,12 @@ func _live_plan_of(tid: int, out: Dictionary, breathe: Callable) -> void:
 			return
 		var carts := int(C.get("carts", 0)) > 0
 		var spots: Dictionary = plan.get("spots", {})             # O6: how far it is from one stop of a round to the next
+		var by_hand := {}                                        # HC1: the ends of the ways from the quay on which a hand cart goes: from one of them to the next it goes too
+		for li in plan.links:
+			if li.has("hand_cart"):
+				by_hand[at_key.get(str(li.to), spots.get(str(li.to)))] = true
 		await Rounds.plan(plan, _hops_of.get_or_add(tid, {}) as Dictionary, func(k: String) -> Variant: return at_key.get(k, spots.get(k)), func(a: Vector2, b: Vector2) -> float: return _way_eff(a, b, eff),
-			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if carts and _cart_way(a, b) else INF, breathe)
+			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if (carts or by_hand.has(a) and by_hand.has(b)) and _cart_way(a, b) else INF, breathe)
 		if await breathe.call():
 			return
 	plan.erase("book")
@@ -2396,7 +2403,9 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		if pick[0] != str(li.to):
 			li.to = pick[0]
 			li.eff = _way_eff(from, pick[1], eff)
-			if carts and bool(li.get("cart", false)):
+			if str(li.from).begins_with("quay:"):                   # (HC1: how far it is for a cart is another thing too now)
+				BoatsLive.cart_ways(self, plan, li, from, pick[1], not li.has("beasts"))
+			elif carts and bool(li.get("cart", false)):
 				li["cart"] = _cart_way(from, pick[1])
 
 
@@ -3060,7 +3069,7 @@ func moving_ends() -> Dictionary:
 		for ld in T.get("loads", []):
 			if str(ld.who) != "shopper":
 				for b in ld.items:
-					live["%d|%s>%s%s|%s" % [int(tid), nm.call(str(ld.from)), nm.call(str(ld.to)), "#cart" if str(ld.who) == "cart" else "", LiveFish.food_of(b)]] = true
+					live["%d|%s>%s%s|%s" % [int(tid), nm.call(str(ld.from)), nm.call(str(ld.to)), "#cart" if WhoCarries.rolls(str(ld.who)) else "", LiveFish.food_of(b)]] = true
 	var ends := []
 	var now := Coin.clock
 	if movers != null and MoversView.on:
@@ -3375,9 +3384,13 @@ func _live_tick(new_day: bool, only := -1) -> void:
 		_live_sig = sig
 
 
+var _carts_for := {}                       # town id -> _walk_seen when it was last looked whether the hand carts that are out can go on (BoatsLive.hand_carts)
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	var b := Towns.book(tid)
+	if _carts_for.get(tid, 0) != _walk_seen:                   # HC1: the lanes, steps and ramps are not what they were
+		_carts_for[tid] = _walk_seen
+		BoatsLive.hand_carts(self, T)
 	BuildLive.before(self, tid, T, b)
 	BoatsLive.before(self, tid, T, b)
 	StockLive.settle(T, b)                                     # O11 step 4: whoever took from the stock or put into it since the last time did so by its number: the crates follow

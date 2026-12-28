@@ -989,12 +989,12 @@ func _story_14() -> void:
 		return
 	place = spot
 	var had := int(Towns.book(0).stock.stone)
-	await _stairs_click(P, spot)
-	check(O.made.size() == 1, "a click builds no stairs (%s)" % str(f.note))
+	await _stairs_click(P, spot, false)
+	check(O.made.is_empty() and _stairs_begun().size() == 1, "a click begins no stairs (%s)" % str(f.note))
 	check(int(Towns.book(0).stock.stone) < had, "they cost no stone")
 	await m.play("drawn_plots")._pd_keyc(KEY_Z, true)
 	await _frames(3)
-	check(O.made.is_empty() and int(Towns.book(0).stock.stone) == had, "Ctrl+Z does not take them back with all their stone")
+	check(O.made.is_empty() and _stairs_begun().is_empty() and int(Towns.book(0).stock.stone) == had, "Ctrl+Z does not take them back with all their stone")
 	await _stairs_click(P, spot)
 	check(O.made.size() == 1, "the same click again builds none")
 	if O.made.is_empty():
@@ -1021,9 +1021,18 @@ func _story_14() -> void:
 	check(O.made.is_empty() and f.stairs().standing().is_empty(), "their road is gone and they still stand")
 
 
-func _stairs_click(P, q: Vector2) -> void:
+func _stairs_begun() -> Array:                                 # ST1: they go up stone by stone, in a minute
+	return preload("res://scripts/step_works.gd").list
+
+
+func _stairs_click(P, q: Vector2, wait := true) -> void:
 	await P._in_look(q, 30.0)
 	await P._in_click(P._in_at(q))
 	await _frames(3)
 	f.finish_steps()
 	await _frames(2)
+	for w in (_stairs_begun() if wait else []):                # (the minute goes by)
+		w.t0 = float(w.t0) - 61.0
+	if wait:
+		await _frames(4)
+		f.finish_steps()

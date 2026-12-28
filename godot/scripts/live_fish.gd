@@ -960,7 +960,7 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array[LiveDay
 				continue
 			_cap_note(T, e.to, e.good, "sent", n)
 			StockLive.sent(T, e, items)
-			_send(T, items, e.from, e.to, e.eff if c.kind != "cart" else e.eff_cart, c.kind, WhoCarries.first_free(T, c, t), t, {"own": true} if e.own and c.help else {})
+			_send(T, items, e.from, e.to, e.eff if not WhoCarries.rolls(c.kind) else e.eff_cart, c.kind, WhoCarries.first_free(T, c, t), t, {"own": true} if e.own and c.help else {})
 			if not e.cap.is_empty():                                # (what one trip takes of a market's most for the day counts for the other store houses too)
 				for o in D.links:
 					if o.from != e.from and not o.cap.is_empty() and str(o.cap.market) == str(e.cap.market) and str(o.cap.good) == str(e.cap.good):
@@ -1351,7 +1351,7 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 		return
 	var h := _hours(eff, who, t)
 	var until := (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0
-	WhoCarries.goes(T, carrier, until, _sum(items))                         # busy until it is back
+	WhoCarries.goes(T, carrier, until, WhoCarries.counts(who, _sum(items), food_of(items[0])))                         # busy until it is back
 	set_off(T, items, from, to, eff, who, carrier, t, t + h, until, more)
 
 
@@ -1366,7 +1366,7 @@ static func set_off(T: Dictionary, items: Array, from: String, to: String, eff: 
 		D.gone(from, to, arrive, carrier, until)
 		D.road(to, items)
 	if _said != null:                                          # (K3: the day ahead is being written down)
-		_said.append([from, to, items.duplicate(true), t, who == "cart"])
+		_said.append([from, to, items.duplicate(true), t, WhoCarries.rolls(who)])
 	var ld := {"id": _id(T), "who": who, "carrier": carrier, "n": _sum(items), "items": items, "from": from, "to": to, "left": t, "arrive": arrive, "eff": eff}
 	ld.merge(more)
 	T.loads.append(ld)
@@ -1660,7 +1660,7 @@ static func flows(tid: int) -> Array:
 			var k := "%s>%s|%s" % [str(ld.from), str(ld.to), food_of(b)]
 			var f: Dictionary = out.get_or_add(k, {"from": str(ld.from), "to": str(ld.to), "good": food_of(b), "n": 0, "now": 0})
 			f.now = int(f.now) + int(b[0])
-			if str(ld.who) == "cart":
+			if WhoCarries.rolls(str(ld.who)):
 				f["cart_now"] = int(f.get("cart_now", 0)) + int(b[0])
 			if not planned.has(k):
 				f.n = int(f.now)

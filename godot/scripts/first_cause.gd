@@ -315,6 +315,12 @@ static func _stalls(C: Dictionary, g: String) -> Array:
 	return all[g]
 
 
+## The same for FixFacts.
+static func stalls(C: Dictionary, g: String) -> Array:
+	ready()
+	return _stalls(C, g)
+
+
 ## What keeps this very family from buying the good, however much of it there is: {} = nothing.
 static func _door(C: Dictionary, fam: Dictionary, g: String) -> Dictionary:
 	var hid := str(fam.house)
@@ -380,6 +386,12 @@ static func _buyers(C: Dictionary, g: String) -> Dictionary:
 					out[str(S.fam).get_slice("/", 0)] = true
 		all[g] = out
 	return all[g]
+
+
+## How a good stands in this town (FixFacts): {"faults", "none", "could", "made", ..}.
+static func supply(C: Dictionary, g: String) -> Dictionary:
+	ready()
+	return _supply(C, g)
 
 
 # ---------------------------------------------------------------- how much there is, and what keeps the rest away

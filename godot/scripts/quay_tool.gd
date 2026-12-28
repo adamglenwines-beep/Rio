@@ -196,8 +196,8 @@ func _walls(box: Rect2, list: Array) -> Dictionary:
 			var foot: Vector2 = (st[0] as Vector2) - (st[3] as Vector2) * 0.4
 			var q := Quay._facing(PackedVector2Array([(st[2] as Vector2) - (st[3] as Vector2) * 0.3 + side, (st[2] as Vector2) - (st[3] as Vector2) * 0.3 - side, foot - side, foot + side]))
 			each.append([q, "steps", Quay.box_of(q)])
-	for r in f.ramps().on_ground():
-		var q := Quay._facing(Ramps.shape(r))
+	for g in f.stairs().works.ground() + f.ramps().on_ground().map(func(r): return Ramps.shape(r)):   # (ST1: and steps being built)
+		var q := Quay._facing(g)
 		if box.intersects(Quay.box_of(q)):
 			each.append([q, "steps", Quay.box_of(q)])
 	var rings := []
@@ -329,7 +329,7 @@ func bend(yes: bool) -> void:
 
 ## What the tool strip shows for it, in a word (it is laid out again when this changes).
 func ui_key() -> String:
-	return str(curved) if drawing() else ""
+	return str(curved) if drawing() or f.wall_drawing() else ""   # (BW1: a breakwall is drawn the same way, with the same two buttons)
 
 
 func hint() -> String:

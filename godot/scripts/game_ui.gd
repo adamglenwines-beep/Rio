@@ -179,6 +179,7 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
+	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
 	add_child(chain)
@@ -600,16 +601,19 @@ func _key_hint(keys: Array, word: String, action: Callable, row: HBoxContainer =
 	box.add_child(l)
 
 
-## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing.
+## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing. (BW1: the Breakwall tool's too.)
 func _quay_row() -> void:
+	var wall: bool = field.wall_drawing()
+	if wall:
+		Breakwall.ready()
 	var T: Dictionary = Quay.cfg.words
 	for c: bool in [false, true]:
-		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str(T.curved if c else T.straight), func(): field.quays().bend(c))
+		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str((Breakwall.cfg.words if wall else T)["curved" if c else "straight"]), func(): field.quays().bend(c))
 		b.name = "Quay_curved" if c else "Quay_straight"
 		style_button(b, field.quays().curved == c)
 	_key_hint(["V"], str(T.swap), func(): field.quays().bend(not field.quays().curved), strip_cards)
-	_key_hint(["Enter", "Right-click"], "Finish", field.quays().finish, strip_cards)
-	_key_hint(["Backspace"], "Undo point", field.quays().undo, strip_cards)
+	_key_hint(["Enter", "Right-click"], "Finish", field.wall_finish if wall else field.quays().finish, strip_cards)
+	_key_hint(["Backspace"], "Undo point", field.wall_undo if wall else field.quays().undo, strip_cards)
 	_key_hint(["Esc"], "Give up", field.quays().again, strip_cards)
 
 
@@ -1227,7 +1231,7 @@ func _fill_strip() -> void:
 							gap.custom_minimum_size = Vector2(float(cfg.bar.set_gap), 0)
 							strip_cards.add_child(gap)
 						_tall_card(k, s, take).name = "Card_" + k
-			if not cards_open and field.quays().drawing() and Quay.on():
+			if not cards_open and (field.quays().drawing() and Quay.on() or field.wall_drawing()):
 				_quay_row()
 			if not cards_open:                                       # PL1
 				field.place_help.level_row(strip_cards)
@@ -1301,6 +1305,8 @@ func _each_picture(delta: float) -> void:
 	if _toast_t > 0.0:
 		if strip and strip.visible:                      # sit just above the strip, however tall it is
 			toast_panel.offset_bottom = strip.position.y - get_viewport().get_visible_rect().size.y - 10.0
+		if _big:
+			_toast_clear()
 		_toast_t -= delta
 		if _toast_t <= 0.0:
 			toast_panel.visible = false
@@ -1322,10 +1328,24 @@ func _big_card(open_: bool) -> void:
 	var map = field.get_parent().get("sea_map_panel")
 	if map is Control:
 		map.visible = not open_
-	if open_:                                                  # a message stands in the card's blue head meanwhile
+	if open_:                                                  # a message stands between the top bar and the card meanwhile (FIX1: it stood in the card's blue head, over its title and its pages' names)
 		toast_panel.offset_bottom = float(cfg.big_card.toast) - get_viewport().get_visible_rect().size.y
 	else:
 		toast_panel.offset_bottom = -196
+		_toast_beside(0.0)
+
+
+## FIX1: a long message over a big card moves to the left, clear of the clock and the speed buttons.
+func _toast_clear() -> void:
+	var over := 0.0
+	if clock_plate != null and clock_plate.is_visible_in_tree():
+		over = (get_viewport().get_visible_rect().size.x + toast_panel.get_combined_minimum_size().x) * 0.5 + 8.0 - clock_plate.get_global_rect().position.x
+	_toast_beside(-maxf(over, 0.0))
+
+
+func _toast_beside(x: float) -> void:
+	toast_panel.offset_left = x
+	toast_panel.offset_right = x
 
 
 ## The pop-up for the clicked house or building stands beside it: to its right if there is
@@ -2261,3 +2281,8 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		hb.visible = false
 		bb.visible = false
 		_zone_each.append({"pid": pid, "hammer": hb, "bin": bb})
+
+
+## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
+func _fix_facts(tid: int) -> Dictionary:
+	return WhyFacts.of(field, tid) if is_instance_valid(field) else {}
