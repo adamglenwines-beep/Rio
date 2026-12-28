@@ -215,17 +215,6 @@ static func _hull(at: Vector2, bow: Vector2, p: Vector2) -> float:
 ## Where one of the two at the boat stands: the middle of where the movement has him.
 func _stands(H: BeachHaulShow, who: String) -> Vector2:
 	var mi: Node3D = H._who[who]
-	if who == "man":                                               # (O3: he is bent by bones, and has rows of his own)
-		var row: float = mi.get_instance_shader_parameter("row")
-		for k: String in BeachHaulShow.him.clips:
-			var B: Array = BeachHaulShow.him.clips[k]
-			if row >= B[0] and row < B[0] + B[1]:
-				var M: Dictionary = BeachHaulShow.parts.man.clips[k]
-				var on: PackedVector2Array = M.where
-				var q := on[clampi(int(BeachHaulShow.him.times[int(row)] / float(M.seconds) * (on.size() - 1)), 0, on.size() - 1)]
-				var at := mi.transform * Vector3(q.x, 0, q.y)
-				return Vector2(at.x, at.z)
-		return Vector2(mi.position.x, mi.position.z)
 	var rows: Vector4 = mi.get_instance_shader_parameter("rows")
 	for c in BeachHaulShow.parts[who].clips.values():
 		var i := int(rows.y) - int(c.row)
@@ -262,7 +251,6 @@ func _ramp() -> void:
 			Towns.book(tid).stock[g] = 999
 	for h in f.plots.houses.filter(func(q): return q.kind != "annex" and f.trade.get("boats", {}).has(f.house_id(q))):
 		var sp = f.shore_point(h.m)
-		BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 		var why: String = f.place_service("slipway", sp, true) if sp != null else "no shore"
 		print("Haul day: a ramp for the house at %s: %s" % [h.m, "yes" if why == "" else why])
 		if why == "":

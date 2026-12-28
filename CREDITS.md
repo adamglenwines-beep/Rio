@@ -23,19 +23,6 @@ Textures, models and other assets are listed in `ASSETS.md`.
   source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
   not need either.
 
-## Leaf, flower and vegetable pictures (godot/kit/props/plants/plants_atlas.png)
-- The 36 leaves, flowers and vegetables were made with Gemini by Adam (28 Dec 2026) and cut out by `tools/kit/props/plants_tex.py`. The clay, soil, bark, iron and cactus skin in the same
-  picture are painted by that script.
-
-## Music (godot/music/, each file with its licence beside it)
-The files are as published: in the game they are only played, turned up or down and faded in and out.
-- Antonio Vivaldi, "Winter", Largo. **John Harrison with the Wichita State University Chamber Players.** Creative Commons
-  Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/); the recording stays under that licence.
-  https://archive.org/details/The_Four_Seasons_Vivaldi-10361
-- Gaetano Braga, "Angel's Serenade", a record of 1905. **Valentine Abt**, mandolin, with orchestra. Public Domain Mark.
-  https://commons.wikimedia.org/wiki/File:Valentine_Abt_-_AngelsSerenade1905.ogg (file from the source named there,
-  https://archive.org/details/AngelsSerenadeByValentineAbt1905).
-
 ## Models
 
 ### The MakeHuman project: the townspeople's bodies (CC0)

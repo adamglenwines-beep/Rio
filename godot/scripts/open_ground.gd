@@ -23,8 +23,6 @@ var after := PackedVector2Array()
 var first := 0                              # its first corner's number
 var gates := PackedInt32Array()             # the points where lanes come on to it
 var spots := PackedVector2Array()           # what stands on it and is walked to (a well, stalls)
-var doors := []                             # KA9: the buildings on a quay, which are walked to at their door (OnQuay.door)
-var by_gate := PackedVector2Array()         # KA9: the spots at buildings and stalls on a quay from which one leaves by the quay's ways on
 var spot_first := 0                         # the first spot's number
 
 
@@ -46,8 +44,6 @@ static func of(shape: Dictionary) -> OpenGround:
 		for k in n:
 			G.outline.append(at + Vector2.from_angle(TAU * k / n) * (float(shape.rim[k]) if shape.has("rim") else float(shape.get("edge_r", 0.0))))
 	G.outline = simple(G.outline, 0.12)
-	G.doors = shape.get("doors", [])
-	G.by_gate = shape.get("by_gate", G.by_gate)
 	if G.outline.size() < 3:
 		return G
 	if Geometry2D.is_polygon_clockwise(G.outline):

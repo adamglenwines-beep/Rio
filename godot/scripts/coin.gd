@@ -117,13 +117,13 @@ static func pay(kind: String, tid := -1) -> bool:
 	last_stone = ""
 	if cost_stone(kind) > 0:
 		var lux_n := Origins.take_of(b, str(Origins.cfg.get("luxury", {}).get("origin", "")), Origins.luxury_for(kind))   # X2: the Portoro in it comes off the town's Portoro
-		Stock.take(b, "stone", lux_n, "building")
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - lux_n
 		last_stone = Origins.main(Origins.spend(b, cost_stone(kind) - lux_n))   # M1: what the building is made of
-		Stock.put(b, "stone", lux_n, "building")                  # (the whole price comes off just below)
-		Stock.take(b, "stone", cost_stone(kind), "building")
+		b.stock["stone"] = int(b.stock.get("stone", 0)) + lux_n   # (the whole price comes off just below)
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
 		Records.note(int(b.id), "stone", "building", cost_stone(kind))
 	if cost_lime(kind) > 0:                                    # W2
-		Stock.take(b, "lime", cost_lime(kind), "building")
+		b.stock["lime"] = int(b.stock.get("lime", 0)) - cost_lime(kind)
 		Records.note(int(b.id), "lime", "building", cost_lime(kind))
 	return true
 
@@ -174,22 +174,12 @@ static func refund(kind: String, tid := -1) -> int:
 	return back
 
 
-## What one family pays: by its wealth band; O16: a little less for each thing of rent.without that it asks for and has not got (never below nothing).
-static func of_family(fam: Dictionary) -> int:
-	ready()
-	var n := int(cfg.rent.get(fam.band, 0))
-	for need in cfg.rent.get("without", {}):
-		if fam.get("needs", {}).has(need) and not bool(fam.needs[need].met):
-			n -= int(cfg.rent.without[need])
-	return maxi(0, n)
-
-
 ## What one rent day brings from these families (as Households.evaluate returns them).
 static func rent(fams: Array) -> int:
 	ready()
 	var sum := 0
 	for fam in fams:
-		sum += of_family(fam)
+		sum += int(cfg.rent.get(fam.band, 0))
 	return sum
 
 

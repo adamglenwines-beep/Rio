@@ -117,13 +117,6 @@ static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionar
 	return out
 
 
-## TB1 (28 Dec 2026): "Needed per day: 120". wanted = the number the production screen calls wanted (the field asks for it there); feeds = for how many of
-## them what is there is enough: red when that is less than one day.
-static func needed_line(wanted: int, feeds: int) -> Dictionary:
-	ready()
-	return {"text": str(cfg.words.needed) % wanted, "kind": "short" if feeds < wanted else "text", "needed": wanted}
-
-
 ## Y12 (26 Dec 2026, Adam: "hover to see the sums"): a day's coin, reason by reason, what came in first: [{"n": with its sign, "words"}]. by = the day's
 ## entry in Records ("by"); town = the part of the upkeep that is the town's own (-1: not known, then upkeep is one line). They add up to the day's change.
 static func sums(by: Dictionary, town := -1) -> Array:
@@ -187,8 +180,6 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 			add.call(str(W.carts) % c.carts)
 		if int(c.waiting) > 0:
 			add.call(str(W.carry_waiting) % int(c.waiting), "short")
-		if str(c.get("few", "")) != "":
-			add.call(str(c.few), "short")
 	elif id in cfg.boats or id == "boats":
 		var b: Dictionary = F.boats
 		if (b.list as Array).is_empty():

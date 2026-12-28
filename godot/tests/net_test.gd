@@ -47,22 +47,6 @@ func _place(im: Image, points: int, p: int, t: float) -> Vector3:
 	return out
 
 
-## O3: some corners of him (0) or of his clothes (1) at this second: he is bent by bones (net_bones.res).
-func _him(s: int, t: float, only := PackedInt32Array()) -> PackedVector3Array:
-	return RopeMan.corners(NetShow.him, s, RopeMan.row_at(NetShow.him.times, t), only)
-
-
-## The farthest any corner of him and his clothes is at one second from where it is at another.
-func _apart(a: float, b: float) -> float:
-	var most := 0.0
-	for s in 2:
-		var x := _him(s, a)
-		var y := _him(s, b)
-		for i in range(0, x.size(), 7):
-			most = maxf(most, x[i].distance_to(y[i]))
-	return most
-
-
 func _moments() -> void:
 	var P := NetShow.parts
 	var at: PackedFloat32Array = P.at
@@ -75,9 +59,13 @@ func _moments() -> void:
 		ok(absf(w.x + w.y + w.z + w.w - 1.0) < 0.0001, "the four moments count for one whole at %.2f s" % t)
 		ok(absf(at[int(m[0].x)] * w.x + at[int(m[0].y)] * w.y + at[int(m[0].z)] * w.z + at[int(m[0].w)] * w.w - minf(t, at[at.size() - 1])) < 0.001, "and stand for the right time at %.2f s" % t)
 	# the joins: a throw ends as it began; he sits as the rowing man sits
+	var im := _img(P.places)
 	var nt := _img(P.net_places)
-	var most := maxf(_apart(float(T.up), float(T.lay) - 0.0001), _apart(float(T.lay), float(T.lay) - 0.0001))
+	var most := 0.0
 	var mostn := 0.0
+	for p in range(0, int(P.man_points), 7):
+		most = maxf(most, _place(im, P.man_points, p, float(T.up)).distance_to(_place(im, P.man_points, p, float(T.lay) - 0.0001)))
+		most = maxf(most, _place(im, P.man_points, p, float(T.lay)).distance_to(_place(im, P.man_points, p, float(T.lay) - 0.0001)))
 	for p in range(0, int(P.net_points) - int(P.NL) - 28, 3):
 		mostn = maxf(mostn, _place(nt, P.net_points, p, float(T.up)).distance_to(_place(nt, P.net_points, p, float(T.lay) - 0.0001)))
 		mostn = maxf(mostn, _place(nt, P.net_points, p, 0.0).distance_to(_place(nt, P.net_points, p, float(T.end) - 0.0001)))
@@ -109,35 +97,44 @@ func _lamp() -> void:
 	ok(near > 0.05, "the net does not touch the lamp of a night boat (%.2f m)" % near)
 
 
-## His sitting shape at the first moment and at the last against the rowing man's.
+## His sitting shape against the rowing man's: every corner of that mesh has a point of the first moment (and of the last) where it is.
 func _hands() -> void:
-	var H := GozzoNew._him
-	for s in 2:
-		var some := PackedInt32Array(range(0, ((H.mesh as ArrayMesh).surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 7))
-		var sit := RopeMan.corners(H, s, float(H.clips.laid[0]), some)
-		for t in [0.0, float(T.end)]:
-			var now := _him(s, t, some)
-			var most := 0.0
-			for i in sit.size():
-				most = maxf(most, sit[i].distance_to(now[i]))
-			print("at %.0f s, %s: %.1f mm from the rowing man" % [t, "his clothes" if s else "he", most * 1000.0])
-			ok(most < (0.03 if s else 0.015), "at %.0f s he sits as the rowing man does (%.1f mm)" % [t, most * 1000.0])
+	var P := NetShow.parts
+	var im := _img(P.places)
+	var sit: PackedVector3Array = (GozzoNew.parts.sit as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for t in [0.0, float(T.end)]:
+		var cells := {}
+		for p in int(P.man_points):
+			var q := _place(im, P.man_points, p, t)
+			(cells.get_or_add(Vector3i((q / 0.02).round()), []) as Array).append(q)
+		var most := 0.0
+		for i in range(0, sit.size(), 5):
+			var near := INF
+			var c := Vector3i((sit[i] / 0.02).round())
+			for x in range(-1, 2):
+				for y in range(-1, 2):
+					for z in range(-1, 2):
+						for q in cells.get(c + Vector3i(x, y, z), []):
+							near = minf(near, (q as Vector3).distance_to(sit[i]))
+			most = maxf(most, near)
+		ok(most < 0.004, "at %.0f s he sits as the rowing man does (%.1f mm)" % [t, most * 1000.0])
 
 
 ## His hands on the net and the line, from when he takes it up until he has laid it down. A hand = the points of his skin round an oar's handle at the moment he
 ## has them out. (How near each closed hand is, to the millimetre and 48 times a second: tools/kit/props/gozzo_new/net/check.py.)
 func _hold() -> void:
 	var P := NetShow.parts
+	var im := _img(P.places)
 	var nt := _img(P.net_places)
 	var O: Array = P.oars
-	var hands := [PackedInt32Array(), PackedInt32Array()]
-	var him := _him(0, float(T.out))
-	for i in him.size():
+	var hands := [[], []]
+	for p in int(P.man_points):
+		var q := _place(im, P.man_points, p, float(T.out))
 		for s in 2:
 			var h: Vector3 = O[O.size() - 1][s][0]
 			var d := (O[O.size() - 1][s][1] as Vector3).normalized()
-			if him[i].distance_to(Geometry3D.get_closest_point_to_segment(him[i], h, h + d * 0.22)) < 0.06:
-				hands[s].append(i)
+			if q.distance_to(Geometry3D.get_closest_point_to_segment(q, h, h + d * 0.22)) < 0.06:
+				(hands[s] as Array).append(p)
 	ok(hands[0].size() > 60 and hands[1].size() > 60, "both his hands are found (%d and %d points)" % [hands[0].size(), hands[1].size()])
 	var n := int(P.NR) * int(P.NS)
 	var most := 0.0
@@ -153,7 +150,8 @@ func _hold() -> void:
 			for p in range(0, n, 2):
 				cords.append(_place(nt, P.net_points, p, t))
 		for s in 2:
-			for q in _him(0, t, hands[s]):
+			for i in range(0, hands[s].size(), 6):
+				var q := _place(im, P.man_points, hands[s][i], t)
 				for k in line.size() - 1:
 					near = minf(near, q.distance_to(Geometry3D.get_closest_point_to_segment(q, line[k], line[k + 1])))
 				for c in cords:
@@ -170,6 +168,8 @@ func _hold() -> void:
 func _oars() -> void:
 	var O: Array = NetShow.parts.oars
 	ok(absf((O.size() - 1) / 24.0 - float(T.out) + float(T.end)) < 0.001 and absf(float(T.out) - float(T.end) - float(NetThrow.cfg.trip.oars_seconds)) < 0.001, "the oars take as long as the movement was made for (gozzo.json oars.seconds)")
+	var im := _img(NetShow.parts.places)
+	var n := int(NetShow.parts.man_points)
 	var fast := 0.0
 	var low := INF
 	for s in 2:
@@ -186,7 +186,9 @@ func _oars() -> void:
 	print("oars: turn at most %.0f degrees a second; %.3f m over the rail at least" % [fast, low])
 	ok(fast < 130.0, "the oars swing no faster than a man swings them (%.0f degrees a second)" % fast)
 	ok(low > 0.0, "and pass over the rail, not through it (%.3f)" % low)
-	var most := _apart(float(T.end), float(T.end) - 0.0001)
+	var most := 0.0
+	for p in range(0, n, 7):
+		most = maxf(most, _place(im, n, p, float(T.end)).distance_to(_place(im, n, p, float(T.end) - 0.0001)))
 	ok(most < 0.004, "from the net to the oars: no jump (%.1f mm)" % (most * 1000.0))
 
 

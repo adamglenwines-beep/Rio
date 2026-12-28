@@ -63,11 +63,10 @@ func run(m) -> void:
 			await _time(m, v[0], int(QA.arg("time", "3")))
 			continue
 		for tk in takes:
-			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor") and not str(tk[0]).begins_with("oldwaves") and not str(tk[0]).begins_with("oldisles") and not str(tk[0]).begins_with("oldshore") and not str(tk[0]).begins_with("oldfronts")))
+			_repairs(m, not (str(tk[0]).begins_with("old") and not str(tk[0]).begins_with("oldfloor") and not str(tk[0]).begins_with("oldwaves") and not str(tk[0]).begins_with("oldisles") and not str(tk[0]).begins_with("oldshore")))
 			_switch(m, "sea_isles", not (str(tk[0]).begins_with("oldisles") or str(tk[0]).begins_with("oldwaves")))      # V13: "oldisles" = only the floors as in v1.418, "oldwaves" = all of V13 off
 			_switch(m, "sea_waves", not str(tk[0]).begins_with("oldwaves"))      # V13: "oldwaves" = v1.418's waves and foam over the new floor
 			_switch(m, "sea_shore", not str(tk[0]).begins_with("oldshore"))    # V14: "oldshore" = v1.422's shore
-			_switch(m, "sea_fronts", not str(tk[0]).begins_with("oldfronts"))    # N2: "oldfronts" = v1.464's foam at the shore
 			_switch(m, "sea_open", not (str(tk[0]).begins_with("oldopen") or str(tk[0]).begins_with("before")))    # Y5: "oldopen" (or "before") = v1.424's open sea
 			_switch(m, "sea_depth", not str(tk[0]).begins_with("flat"))      # Y4: a take whose name begins with "flat" has the floor of before Y4
 			_switch(m, "sea_beds", not str(tk[0]).begins_with("oldfloor"))      # V12b: a take whose name begins with "oldfloor" has V12's sea over the old floor

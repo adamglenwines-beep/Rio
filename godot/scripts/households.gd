@@ -140,19 +140,14 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 			_piazzas = g[5]
 			_kept = g[6]
 			_grounds = g[7]
-			_note_doors()
 			return
-	var _fn := FreezeLog.now()
 	_set_lanes_build(lanes, piazzas)
-	_note_doors()
-	_fn = FreezeLog.fine("map: joined up", _fn)
 	if graph_keep:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
 		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
-			FreezeLog.fine("map: asked ahead", _fn)
 		_asked.erase(sort)
 		_asked[sort] = _kept
 		while _asked.size() > 12:
@@ -514,7 +509,7 @@ func _join_lanes(lanes: Array) -> void:
 				ends[first + i] = -1
 			ends[first] = 1
 			ends[first + pts.size() - 1] = 2 if L.has("ground") else 1
-			_tips.append_array([] if L.get("both_ends", false) else [first] if L.has("ground") else [first, first + pts.size() - 1])   # (R2: its foot on open ground is stepped on to like any place of a lane)
+			_tips.append_array([first] if L.has("ground") else [first, first + pts.size() - 1])   # (R2: its foot on open ground is stepped on to like any place of a lane)
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other
@@ -644,9 +639,6 @@ func _attach(at: Vector2, y: float) -> Array:
 ## One hook-on point could leave a house cut off while a joined lane ran past its door. A spot on a piazza
 ## (or at its edge) walks its paving at the lane rate, not the off-lane rate.
 func hooks(at: Vector2, y: float) -> Array:
-	var D := door_at(at)                                       # KA9
-	if not D.is_empty():
-		at = D[1]
 	var key := [at, y]
 	var kept: Dictionary = _kept.hooks
 	_kept.asked_h[key] = true
@@ -742,8 +734,6 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			for net in best.keys():
 				if wet(best[net]):
 					best.erase(net)
-	if _by_gate.has(at) and not open.is_empty():
-		best.clear()                                            # KA9: from the door of a building on a quay one goes round what stands there to the quay's ways on, not straight to the lane beyond
 	var out: Array = best.values()
 	out.append_array(open)
 	return out
@@ -841,24 +831,6 @@ func _steps_on(at: Vector2, y: float, k: int) -> bool:
 		return true
 	var q := G.onto(at)
 	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q))
-
-
-## KA9: a building on a quay, by its middle: [its middle, the spot before its door, the door, its outline], or []. One goes to its door, not to the nearest wall.
-func door_at(at: Vector2) -> Array:
-	return _doors.get(at, [])
-
-
-var _doors := {}                           # a building's middle -> as above
-var _by_gate := {}                         # the spots from which one leaves a quay by its ways on (OpenGround.by_gate), where it has any
-func _note_doors() -> void:
-	_doors = {}
-	_by_gate = {}
-	for G: OpenGround in _grounds:
-		for D: Array in G.doors:
-			_doors[D[0]] = D
-		if not G.gates.is_empty():
-			for q in G.by_gate:
-				_by_gate[q] = true
 
 
 ## W1: the ways on to open ground k for somebody standing on it or at its edge: [[point, effort], ...] added to `out`.
@@ -1228,9 +1200,6 @@ func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 			var mine: Array = town.get("services", [])
 			if towns.size() > 1 or tn != -1:                       # F1: a house with a town is served by that town's buildings only
 				mine = mine.filter(func(s): return int(s.get("town", -1)) == tn)
-			if cfg.needs[need].has("maker"):                         # O16: fetched at the door of a house with this function
-				mine = (town.get("houses", []) as Array).filter(func(m): return str(m.get("function", "home")) == str(cfg.needs[need].maker) and int(m.get("town", -1)) == tn).map(
-					func(m): return {"kind": "door", "at": m.at, "y": float(m.get("y", 0.0))})
 			var dist := effort_map(cfg.needs[need].from, mine)
 			var edge := float(cfg.effort.get("piazza_edge", -1.0))
 			for h in town.get("houses", []):
@@ -1315,8 +1284,6 @@ func evaluate(town: Dictionary) -> Array:
 			levels[key] = level
 			var L: Dictionary = cfg.levels[str(level)]
 			var needs := {}
-			var lacks := []                                    # O16: needs that count apart (households.json needs.<need>.apart): no poorer without, but the house stays at its level
-			var of := 0
 			var met := 0
 			for need in L.needs:
 				var e: float = eff[need][h.id]
@@ -1332,18 +1299,11 @@ func evaluate(town: Dictionary) -> Array:
 					entry.met = yes
 					entry["from"] = str(supply[need].get(key, ""))
 				needs[need] = entry
-				if bool(cfg.needs[need].get("apart", false)):
-					if not yes:
-						lacks.append(need)
-					continue
-				of += 1
 				if yes:
 					met += 1
-			var wealth := float(met) / maxf(1.0, float(of))
-			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": of,
+			var wealth := float(met) / maxf(1.0, float(L.needs.size()))
+			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": L.needs.size(),
 				"wealth": wealth, "band": band_of(wealth)})
-			if not lacks.is_empty():
-				out[-1]["lacks"] = lacks
 	return out
 
 
@@ -1460,7 +1420,7 @@ func step(town: Dictionary) -> Array:
 			continue
 		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 			continue
-		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001 and not f.has("lacks")):
+		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
 			continue
 		var top: Dictionary = fams[0]
 		for f in fams:

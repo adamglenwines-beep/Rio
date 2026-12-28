@@ -33,7 +33,7 @@ static func reset() -> void:
 ## (north to south), worked out when first asked for and kept; what has been built since is worked in first.
 static func map(i: int) -> Dictionary:
 	ready()
-	var seen := Vector3i(Terraces.turn, Levelling.turn, Levelling.pads.size() + Levelling.stands.size())
+	var seen := Vector3i(Terraces.turn, Levelling.turn, Levelling.pads.size())
 	if _maps.has(i) and _maps[i].seen == seen:
 		return _maps[i]
 	if i < 0 or i >= Island.isles.size():
@@ -84,7 +84,7 @@ static func _built(i: int) -> Dictionary:
 	for w in Terraces.walls:
 		if w.isle == i and (w.box as Rect2i).size != Vector2i.ZERO:
 			out[hash([w.K, w.line, w.built])] = Rect2i(w.box.position, w.box.size + Vector2i.ONE).intersection(whole)      # (a box of squares: their far corners too)
-	for P in Levelling.pads + Levelling.stands:
+	for P in Levelling.pads:
 		var a := _cell(i, (P.at as Vector2) - Vector2(P.r, P.r)).floor()
 		var b := _cell(i, (P.at as Vector2) + Vector2(P.r, P.r)).ceil()
 		var r := Rect2i(Vector2i(a), Vector2i(b - a) + Vector2i.ONE).intersection(whole)

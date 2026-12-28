@@ -314,7 +314,7 @@ static func keep_clear(services: Array) -> void:
 		var w := SeaRocks.in_the_way(s, dock_walk)
 		for q in w[0] + w[1] + (SeaRocks.ramp_water(s) if str(s.kind) == "slipway" and BeachHaul.on() and not Founding.is_site(s) else []):   # (P2: where a ramp's boat turns)
 			shapes.append([q, 0])
-		if not str(s.kind) in ["dock", "pier", "quay", "breakwall", "slipway", "dockhouse"] and not Towns.has_piazza(str(s.kind)) and not s.has("pools"):   # (O14: salt pans go round the rock)
+		if not str(s.kind) in ["dock", "pier", "quay", "breakwall", "slipway", "dockhouse"] and not Towns.has_piazza(str(s.kind)):
 			shapes.append([PlotField.service_shape(s, float(S().look.building_clear)), 1])
 	var r := PlotField.maps_rect()
 	var key := hash([shapes, r])

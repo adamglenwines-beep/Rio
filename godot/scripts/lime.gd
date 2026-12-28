@@ -66,9 +66,9 @@ static func burn(stock: Dictionary, kilns: int, limits := {}, reserves := {}) ->
 			out.idle += 1
 			out.why = why
 			continue
-		Stock.take(stock, "stone", int(K.stone), "kiln_in")
-		Stock.take(stock, "wood", int(K.wood), "kiln_in")
-		Stock.put(stock, "lime", int(K.lime), "kiln_out")
+		stock["stone"] = int(stock.get("stone", 0)) - int(K.stone)
+		stock["wood"] = int(stock.get("wood", 0)) - int(K.wood)
+		stock["lime"] = int(stock.get("lime", 0)) + int(K.lime)
 		out.made += int(K.lime)
 		out.stone += int(K.stone)
 		out.wood += int(K.wood)

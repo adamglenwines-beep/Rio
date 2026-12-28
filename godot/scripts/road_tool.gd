@@ -194,17 +194,7 @@ func preview(mb: MeshBuilder, pts: Array, closed: bool, R: Dictionary) -> void:
 				_flight(mb, st[2], st[3], float(int(st[4])) * float(Levelling.cfg.step_tread), float(Levelling.cfg.step_width) * 0.5, float(S.y), float(st[1]))
 				w = "Joins the piazza, %d steps up." % int(st[4])
 			"steps":
-				w = "Joins the %s, %s." % [name, _steps(float(g.dh), float(Levelling.cfg.step_rise), "")]
-				if name == "quay":                                 # O1: where the road's own steps will lie
-					var from := int(g.i)
-					var to_ := from
-					while from + int(g.go) >= 0 and from + int(g.go) < p.size() and absf(T.ys[from + int(g.go)] - T.ys[from]) <= PlotField.STEP_GRADE * p[from].distance_to(p[from + int(g.go)]) and p[from].distance_to(p[g.i]) < float(g.get("flat", 0.0)) + 1.0:
-						from += int(g.go)
-					to_ = from
-					while to_ + int(g.go) >= 0 and to_ + int(g.go) < p.size() and absf(T.ys[to_ + int(g.go)] - T.ys[to_]) > PlotField.STEP_GRADE * p[to_].distance_to(p[to_ + int(g.go)]):
-						to_ += int(g.go)
-					if to_ != from:
-						_flight(mb, p[to_], (p[from] - p[to_]).normalized(), p[to_].distance_to(p[from]), hw, T.ys[to_], T.ys[from])
+				w = "Joins the piazza, %s." % _steps(float(g.dh), float(Levelling.cfg.step_rise), "")
 			"drop":
 				var W: Dictionary = Quay.cfg.walk
 				var dh: float = float(g.dh) + T.M.lane_y(g.on) - float(S.y)      # over its paving, as its steps are counted (QuayTool._flight_at)

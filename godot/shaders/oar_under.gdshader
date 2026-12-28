@@ -20,7 +20,6 @@ void vertex() {
 	if (abs(VERTEX.x) < PIN) {
 		deep = -1.0;
 	}
-	VERTEX.z += kept(VERTEX);
 	VERTEX.y += dipped(VERTEX);
 	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	float far = length(v.xyz);

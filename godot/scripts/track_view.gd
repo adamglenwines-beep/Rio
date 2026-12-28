@@ -69,11 +69,8 @@ func build() -> void:
 			res = Track.marks(field.track_facts(tid, Track.good))
 		for m in res.marks:
 			m["town"] = tid
-		for l in res.lines:                                     # (O12: the pill beside it knows its town)
-			l["town"] = tid
 		last.marks.append_array(res.marks)
 		last.lines.append_array(res.lines)
-	_only_one()
 	var pic := GameUI.icon(Track.icon_of(Track.good))
 	var unit := float(C.unit)
 	var B: Dictionary = C.badge
@@ -333,7 +330,7 @@ func _stop_back(p: PackedVector2Array, C: Dictionary) -> float:
 	var shape := []
 	for s in field.services:
 		if (s.at as Vector2).distance_to(e) < 1.0:
-			shape = PlotField.service_solid(s, float(C.head_gap))
+			shape = PlotField.service_shape(s, float(C.head_gap))
 			break
 	if shape.is_empty():
 		for h in field.plots.houses:
@@ -426,7 +423,7 @@ func _in_use(C: Dictionary, mb: MeshBuilder) -> void:
 						if nd.has_meta("svc_at") and (nd.get_meta("svc_at") as Vector2).distance_to(s.at) < 0.5:
 							lit += _outline_node(nd)
 				if lit == 0:
-					shapes.append(PlotField.service_solid(s, float(C.in_use_m)))
+					shapes.append(PlotField.service_shape(s, float(C.in_use_m)))
 				last["outlined"] = int(last.get("outlined", 0)) + (1 if lit > 0 else 0)
 	for ln in last.lines:                                     # a workshop: the house a line arrives at
 		if bool(ln.get("sea", false)) or str(ln.get("kind", "")) != "user":
@@ -497,57 +494,6 @@ static func clearer() -> bool:
 	return StoneRun.on("arrows")
 
 
-## O12: he has just chosen where one house's goods go: only its own arrow, and the numbers at both ends of it.
-func _only_one() -> void:
-	var one: String = field.deliver_view.only_now() if field.deliver_view != null else ""
-	if one == "":
-		return
-	last.lines = last.lines.filter(func(l):
-		var from := str(l.get("key", "")).get_slice(">", 0)
-		return from == "land:" + one or from.begins_with("land:%s#" % one))
-	var near := float(Track.cfg.merge_m) * 0.5
-	last.marks = last.marks.filter(func(m): return last.lines.any(func(l): return (l.path[0] as Vector2).distance_to(m.at) < near or (l.path[-1] as Vector2).distance_to(m.at) < near))
-
-
-## O12: for the pill beside an arrow: the middle of the longest stretch that only this way uses (or that the fewest share), and the whole way for the mouse.
-func _routes(N: Dictionary, trips: Array, mids: PackedVector3Array, looks: Dictionary) -> void:
-	for w in N.ways:
-		var ln: Dictionary = trips[w.trip].line
-		if not ln.has("key") or str(ln.get("kind", "")) == "gather":
-			continue
-		var row: PackedInt32Array = w.i
-		var pts := PackedVector3Array()
-		var best := [INF, 0.0, 0, 0]                               # how many share it, how long, from, to
-		var from := 0
-		for i in range(1, row.size()):
-			var k := int(N.links[Vector2i(row[i - 1], row[i])].k)
-			var more := i + 1 < row.size() and int(N.links[Vector2i(row[i], row[i + 1])].k) == k
-			if not more:
-				var long := 0.0
-				for q in range(from, i):
-					long += mids[row[q]].distance_to(mids[row[q + 1]])
-				if k < best[0] or k == best[0] and long > best[1]:
-					best = [k, long, from, i]
-				from = i
-		for i in row.size():
-			var a: int = row[maxi(0, i - 1)]
-			var b: int = row[mini(row.size() - 1, i + 1)]
-			var d := mids[b] - mids[a]
-			var on := Vector2(d.x, d.z).normalized()
-			var o := float((looks[Vector2i(row[i - 1], row[i])] if i > 0 else looks[Vector2i(row[0], row[1])])[1])
-			pts.append(mids[row[i]] + Vector3(on.y, 0.0, -on.x) * o)
-		var half := float(best[1]) * 0.5
-		var at := pts[best[2]]
-		for q in range(int(best[2]), int(best[3])):
-			var s := pts[q].distance_to(pts[q + 1])
-			if half <= s:
-				at = pts[q].lerp(pts[q + 1], half / maxf(s, 0.001))
-				break
-			half -= s
-			at = pts[q + 1]
-		_kept_last.routes.append({"town": int(ln.get("town", 0)), "good": str(ln.get("good", Track.good)), "key": str(ln.key), "at": at, "pts": pts, "pace": Track.pace_of(float(ln.get("effort", 0.0)))})
-
-
 func _clear_lines(C: Dictionary) -> void:
 	for ln in last.lines:                                     # how hard each trip is: as before
 		_effort(ln)
@@ -568,7 +514,7 @@ func _clear_lines(C: Dictionary) -> void:
 	_rows = []
 	lines_made += 1
 	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
-	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": [], "routes": []}
+	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": []}
 	for sea in [false, true]:
 		var trips := []
 		for ln in last.lines:
@@ -674,7 +620,7 @@ func _outside(p: PackedVector2Array, C: Dictionary) -> PackedVector2Array:
 func _shape_at(at: Vector2, by: float) -> PackedVector2Array:
 	for s in field.services:
 		if (s.at as Vector2).distance_to(at) < 1.0:
-			return PackedVector2Array(PlotField.service_solid(s, by))
+			return PackedVector2Array(PlotField.service_shape(s, by))
 	for h in field.plots.houses:
 		if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(at) < 1.0:
 			return PackedVector2Array(_grown(h.poly, by))
@@ -883,8 +829,6 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 	solid.add(B)
 	solid.add(top)
 	_kept_last["links"].merge(links)
-	if not sea:
-		_routes(N, trips, mids, looks)
 
 
 ## How high people walk at each point. Asking is most of the work, so first only every fourth point is asked, and of those between only the ones
@@ -1113,9 +1057,8 @@ func _look_who_moves(at_once := false) -> void:
 	if _rows.is_empty():
 		return
 	var ends := field.moving_ends()
-	var one: bool = field.deliver_view != null and field.deliver_view.only_now() != ""   # (O12: the way he has just chosen shows at its full strength)
 	for r in _rows:
-		r.to = 1.0 if one or (r.lines as Array).any(func(l): return field.moving_on(l, ends)) else 0.0
+		r.to = 1.0 if (r.lines as Array).any(func(l): return field.moving_on(l, ends)) else 0.0
 		if at_once:
 			r.is = r.to
 	if at_once:
@@ -1276,12 +1219,6 @@ var _roofs_seen := -1
 
 ## The numbers: once the camera and whatever carries a number have moved, each is put where it covers no other (NumberSpread has the rule).
 func _process(delta: float) -> void:
-	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
-	_place_numbers(delta)
-	FreezeLog.part("numbers over the town", _fz)
-
-
-func _place_numbers(delta: float) -> void:
 	var live: Dictionary = field.live_view._nodes if field != null and field.live_view != null else {}
 	var clear := clearer() and Track.good != "" and Track.on()
 	var cam := get_viewport().get_camera_3d()

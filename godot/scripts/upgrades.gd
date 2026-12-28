@@ -46,7 +46,6 @@ static func by_itself(level: int) -> bool:
 
 
 static func set_level(level: int, on: bool) -> void:
-	LastActs.did("houses move up to level %d by themselves: %s" % [level, "on" if on else "off"])   # FR1
 	if on:
 		auto_levels[str(level)] = true
 	else:

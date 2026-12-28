@@ -68,13 +68,11 @@ static func change(book: Dictionary, good: String, steps: int) -> int:
 	var now := int(book.caps.get(good, -1))
 	var next := (int(cfg.first) if steps > 0 else 0) if now < 0 else clampi(now + steps * int(cfg.step), 0, int(cfg.most))
 	book.caps[good] = next
-	LastActs.did("market: %s at most %d" % [good, next])           # FR1
 	return next
 
 
 ## Take a cap away: the good is sold with no limit again.
 static func clear(book: Dictionary, good: String) -> void:
-	LastActs.did("market: %s with no limit" % good)
 	if book.has("caps"):
 		book.caps.erase(good)
 

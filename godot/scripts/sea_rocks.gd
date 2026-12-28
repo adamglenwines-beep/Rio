@@ -20,7 +20,6 @@ static var aside := {}       # P2 (27 Dec 2026): rock id -> true: not drawn, bec
 							 # rules (where boats, piers and quays may be, the ways by sea) still reckon with it, so the switch changes nothing in the game itself
 static var ignore := false    # true while a shut-in check runs: rocks do not count there
 static var _built := false
-static var _looked := 0       # what update() looked at the last time: the same again clears the same rocks
 static var redraw_due := false      # v1.273: was "changed", which from outside reads as Godot's own signal of that name: always true
 
 
@@ -170,7 +169,6 @@ static func place() -> void:
 
 ## A3 (v1.342): a new game: every rock is back.
 static func reset() -> void:
-	_looked = 0
 	redraw_due = redraw_due or not cleared.is_empty() or not aside.is_empty()
 	cleared = {}
 	aside = {}
@@ -241,9 +239,6 @@ static func in_the_way(s: Dictionary, dock_walk: float) -> Array:
 static func update(services: Array, dock_walk: float) -> bool:
 	if not on or all.is_empty():
 		return false
-	var asked := hash([services, dock_walk, Levelling.pads, all.size(), cleared])
-	if asked == _looked:                                        # (every way over the sea asks for this first, and with the trading ship about one is asked for in each picture: 19 ms)
-		return false
 	var before := cleared.size()
 	var deck := float(cfg.get("deck_clear", 1.0))
 	var berth_top := float(cfg.get("berth_top", -1.0))
@@ -264,7 +259,6 @@ static func update(services: Array, dock_walk: float) -> bool:
 				if _near_poly(p, rr, poly) and (kind in ["slipway", "boatyard"] or float(r.top) > berth_top):
 					cleared[int(r.id)] = "where boats tie up at a %s" % kind if not kind in ["slipway", "boatyard"] else ("on a boat ramp" if kind == "slipway" else "before a boatyard")
 	redraw_due = cleared.size() != before or redraw_due
-	_looked = hash([services, dock_walk, Levelling.pads, all.size(), cleared])
 	return cleared.size() != before
 
 

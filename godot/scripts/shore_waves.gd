@@ -18,11 +18,6 @@ static func on() -> bool:
 	return StoneRun.on("sea_shore") and SeaMend.lace()
 
 
-## N2 (28 Dec 2026): long foam fronts, holes that stretch behind them, collars and webs round the rocks (water.json -> fronts; Test tools "Sea: long foam fronts"; --oldfronts).
-static func fronts() -> bool:
-	return StoneRun.on("sea_fronts") and on()
-
-
 ## A new scene, or a new game: begin again.
 static func fresh() -> void:
 	if _task >= 0:
@@ -36,7 +31,7 @@ static func fresh() -> void:
 
 
 ## Put the islands' pictures side by side, as main.gd _depth_bake() does with their depths, and tell every shader where they lie.
-static func start(rect: Vector4, live: Dictionary, heights: Texture2D = null, long: Dictionary = {}) -> void:
+static func start(rect: Vector4, live: Dictionary) -> void:
 	fresh()
 	_rect = rect
 	var w := int(round(1.0 / rect.z))
@@ -68,11 +63,6 @@ static func start(rect: Vector4, live: Dictionary, heights: Texture2D = null, lo
 	var R := RenderingServer
 	R.global_shader_parameter_set("shore_waves", _tex)
 	R.global_shader_parameter_set("shore_waves_at", rect)
-	if heights:
-		R.global_shader_parameter_set("shore_land", heights)      # N2: the sand's own height, smooth, for the edge of the sheet
-	if long.has("land"):
-		var L: Array = long.land.long
-		R.global_shader_parameter_set("shore_long", Vector4(L[0], L[1], L[2], L[3]))
 	R.global_shader_parameter_set("shore_isles", where)
 	R.global_shader_parameter_set("shore_half", wide)
 	numbers(live)
@@ -103,7 +93,7 @@ static func tick(sea: Sea, live: Dictionary) -> void:
 			_next = []
 			_begin(again[0], again[1])
 	_swell = sea.waves[0][0]
-	RenderingServer.global_shader_parameter_set("shore_beat", Vector4(Sea.now(), TAU / float(sea.waves[0][4]), (2.0 if fronts() else 1.0) if on() else 0.0, float(live.get("uneven", 0.3))))
+	RenderingServer.global_shader_parameter_set("shore_beat", Vector4(Sea.now(), TAU / float(sea.waves[0][4]), 1.0 if on() else 0.0, float(live.get("uneven", 0.3))))
 
 
 ## Something in the water was built, grew or was taken away (main.gd, where the foam round it is made again): work out the calm behind breakwalls and quays

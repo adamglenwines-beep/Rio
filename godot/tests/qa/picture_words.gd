@@ -9,7 +9,7 @@ static var _mesh_words := {}             # a mesh from a file -> its word (they 
 static func words(f: PlotField) -> Dictionary:
 	var out := {}
 	var known := {}
-	for p in ["yards_mi", "lanes_mi", "life_mi", "life_props", "empty_mi", "services_node", "dress_mi", "stonework_mi", "springs_mi", "reach_mi", "boats_node", "plots_mi", "preview_mi", "base_kit", "step_kit",
+	for p in ["yards_mi", "lanes_mi", "life_mi", "life_props", "empty_mi", "services_node", "dress_mi", "springs_mi", "reach_mi", "boats_node", "plots_mi", "preview_mi", "base_kit", "step_kit",
 			"works_node", "house_feet", "moored_node", "trade_props", "sites_node"]:
 		if f.get(p) != null:
 			known[f.get(p)] = p

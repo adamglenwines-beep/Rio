@@ -78,7 +78,7 @@ func _state() -> String:
 	for b: Node3D in _boats():
 		var g: GozzoNew = b.get_meta("crew")
 		out.append([_key(b), snappedf(b.position.x, 0.0001), snappedf(b.position.z, 0.0001), snappedf(b.rotation.y, 0.0001), g.net.throw.t, g.net.throw.rate, g.rowing.out, g.rowing.phase, g.net._since, g.net._off, g.net._aimed, g.net.man.visible, g.net.drops.visible,
-			g.net.net.get_instance_shader_parameter("rows"), g.net.net.get_instance_shader_parameter("part"), g.net.man.get_instance_shader_parameter("row"), g.him.get_instance_shader_parameter("row")])
+			g.net.net.get_instance_shader_parameter("rows"), g.net.net.get_instance_shader_parameter("part"), g.net.man.get_instance_shader_parameter("rows"), g.net.man.get_instance_shader_parameter("part")])
 	return str(out) + str(NetShow._clock) + str(NetShow._rings)
 
 
