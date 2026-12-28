@@ -372,6 +372,8 @@ func _send(stone: int, coin: int) -> void:
 
 ## The well on a spring, from the Build menu, by clicks.
 func _build_on(kind: String, at: Vector2) -> void:
+	if f.picker.visible and f.picker_box.find_child("ChooseSpring", true, false) != null:   # UI1: the dock card hides the tools; its button takes the well in hand
+		check(await pt._in_press("ChooseSpring", f.picker_box) and f.tool == "place" and Towns.is_well(str(f.place_kind)) and not f.picker.visible, "Choose a spring: the card goes and the well is in hand")
 	await pt._in_look(at, 60.0)
 	var why: String = await pt._in_build(kind)
 	check(why == "", "the Build menu: " + why)

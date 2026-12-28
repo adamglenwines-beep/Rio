@@ -821,8 +821,9 @@ func _f1_test() -> void:
 		var gap := float(src.made) - float(src.carried)
 		print(tag, "made less carried = %s%s" % [Chain.num(gap), "" if absf(gap) < 0.01 else " (this many did not reach a family: set aside, kept, or lost; before v1.211 the fishers' own %s were in this gap too)" % Chain.num(eaten_r)])
 		ok = ok and gap > -0.01 and (not bool(src.carried_ok) or absf(gap - aside_r) < 0.01)   # an arrow that is fine carries everything not set aside
-		var f5 := int(Trades.cfg.trades.fishing.feeds)
-		var fb := int(Trades.cfg.trades.fishing.feeds_no_dock)
+		var perk := int(Towns.yields(tid).get("fishing", 0))    # G8: what the town chose may bring each boat more
+		var f5 := int(Trades.cfg.trades.fishing.feeds) + perk
+		var fb := int(Trades.cfg.trades.fishing.feeds_no_dock) + perk
 		print(tag, "each of the %d boats leaves %s for the stall (a gozzo's catch is %d; %d when it is beached for want of a slipway or dock)" % [int(src.n), Chain.num(float(src.made) / maxf(1.0, float(src.n))), f5, fb])
 		ok = ok and (is_equal_approx(float(src.made), float(src.n) * f5) or is_equal_approx(float(src.made), float(src.n) * fb))
 		for wa in OS.get_cmdline_user_args():
