@@ -207,11 +207,13 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 		r["every"] = 1
 	_next += 1
 	list.append(r)
+	LastActs.did("route: town %d to town %d, %s, by %s" % [from, to, good, boat])   # FR1
 	return {"why": "", "route": r}
 
 
 ## N34: `books` as for day(): what its boat had aboard goes back to the town that sent it.
 static func remove(id: int, books := {}) -> void:
+	LastActs.did("route %d ended" % id)
 	for r in list:
 		if int(r.id) == id and books.has(int(r.from)):
 			_ashore(r, int(r.from), books[int(r.from)], "back")
@@ -262,6 +264,7 @@ static func every(r: Dictionary) -> int:
 static func change_every(r: Dictionary, by: int) -> void:
 	r["every"] = clampi(every(r) + by, int(cfg.boats[r.boat].days), int(cfg.every_most))
 	r.days = mini(int(r.days), int(r.every) - 1)
+	LastActs.did("route %d: every %d days" % [int(r.id), int(r.every)])
 
 
 ## What one route costs its town each day: the boat's upkeep for its own trip time, spread

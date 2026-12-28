@@ -466,6 +466,7 @@ func begin_site(placed: Dictionary) -> String:
 	if coin > 0:
 		Records.note(int(b.id), "coin", "building", coin)
 	services.append(placed)
+	LastActs.did("began: " + str(placed.kind), placed.at)
 	var left := site_spare(int(placed.town))
 	for o in site_list(int(placed.town)):                      # one begun before it is served first
 		if not is_same(o, placed):
@@ -671,6 +672,7 @@ func approve_upgrade(id: String) -> String:
 	FreezeLog.cause("an upgrade approved")
 	var tid := int(house_town.get(id, 0))
 	upgrade_short.erase(tid)
+	LastActs.did("house upgrade: " + id)
 	Upgrades.approve(id)
 	refresh(false)
 	if BuildingWorks.has(id):                                # U1: paid; the builders are at work
@@ -683,6 +685,7 @@ func approve_upgrade(id: String) -> String:
 ## M6: every ready house of a town at once. Returns how many moved up.
 func approve_all_upgrades(tid: int) -> int:
 	FreezeLog.cause("an upgrade approved")
+	LastActs.did("all ready houses upgraded, town %d" % tid)
 	var ids := ready_houses(tid)
 	if ids.is_empty():
 		return 0
@@ -780,11 +783,111 @@ func works_day(tid: int) -> void:
 ## straight. Uses the lanes land routes already keep (land_way_at); looked up once a pair of ends.
 func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
-	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
+	var key := _way_key(a, b)
 	if not _land_ways.has(key):
+		if _ways_open:                                         # (it only says which ways it will want)
+			_ways_wanted.append([a, b])
+			return PackedVector2Array([a, b])
+		var _fn := FreezeLog.now()
 		var w := Movers.route(walk_map(), a, b)
-		_land_ways[key] = feet().round_pans(feet().round_terraces(feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)))
+		_fn = FreezeLog.fine("way: by the lanes", _fn)
+		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
+		_fn = FreezeLog.fine("way: shorter", _fn)
+		_land_ways[key] = feet().round_pans(feet().round_terraces(w))
+		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
+
+
+## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? It is called with a straight line in the place of each of them, and what it
+## makes of that is thrown away; with none missing its answer stands. So the ways a whole town asks for at once (1 to 2 s after a load, 0.1 s after a lane) can be
+## found a few in each picture before they are wanted, whoever wants them.
+var _ways_open := false                    # track_way only writes down what it is asked for
+var _ways_wanted := []
+
+func ways_missing(who: Callable) -> Array:
+	walk_facts()                                              # (forgets the ways found on another map)
+	_ways_open = true
+	_ways_wanted = []
+	var efforts := _way_cache                                 # (no effort of a straight line is kept)
+	var berths := live_parking
+	_way_cache = efforts.duplicate()
+	live_parking = berths.duplicate()
+	who.call()
+	_ways_open = false
+	if not _ways_wanted.is_empty():
+		_way_cache = efforts
+		live_parking = berths
+	return _ways_wanted
+
+
+## One such way found ahead, a little at a time (`breathe`: FootWays.round_terraces_ahead). If the lanes or the ground change meanwhile nothing is kept.
+func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
+	walk_facts()
+	if _land_ways.has(_way_key(a, b)):
+		return
+	var w := Movers.route(walk_map(), a, b)
+	w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
+	var seen := [Engine.get_process_frames(), _walk_seen]
+	await feet().round_terraces_ahead(w, func() -> bool:
+		if await breathe.call():
+			return true
+		if seen[0] == Engine.get_process_frames():
+			return false
+		seen[0] = Engine.get_process_frames()
+		return _walk_marks() != seen[1])
+	if _walk_marks() == seen[1]:
+		track_way(a, b)
+
+
+## The ways of `list` ([[from, to], ...]) are found, for as long as spread.ways_ms says in this picture; what is found is taken off it. Asked again in every picture until it
+## says false: all of them are there.
+var _ways_pace := Pace.new()
+var _ways_on := []                         # the list that is being worked on now (the very one, not its content)
+var _ways_busy := false
+
+func _ways_go(list: Array) -> bool:
+	if list.is_empty():
+		return false
+	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
+	if _ways_busy and is_same(_ways_on, list):
+		_ways_pace.share(until)
+	else:
+		_ways_pace.drop()
+		_ways_on = list
+		_ways_pace.share(until, _find_ways.bind(list))
+	return true
+
+
+func _find_ways(list: Array) -> void:
+	_ways_busy = true
+	var me := _ways_pace.begin("ways")
+	var since := _ways_pace.drops()
+	var breathe := func() -> bool: return _ways_pace.over() and await _ways_pace.gone("ways", me)
+	while not list.is_empty():
+		await way_ahead(list[-1][0], list[-1][1], breathe)
+		if _ways_pace.lost("ways", me, since):      # (somebody else's list has begun)
+			return
+		list.pop_back()
+		if await breathe.call():
+			return
+	_ways_busy = false
+
+
+## The effort of track_way, over a deck at the height of its planks (P1). Reckoned once for each way while the ground and the decks are the same.
+var _efforts := {}                         # its name -> [the way, its effort]
+var _efforts_for := 0
+func way_effort(a: Vector2, b: Vector2) -> float:
+	var p := track_way(a, b)
+	var key := _way_key(a, b)
+	var had: Array = _efforts.get(key, [])
+	if had.is_empty() or had[0] != p:
+		had = [p, Track.effort_of(p, feet().heights(p))]
+		_efforts[key] = had
+	return had[1]
+
+
+func _way_key(a: Vector2, b: Vector2) -> String:
+	return "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 
 
 ## P2 (27 Dec 2026): the way they are seen to walk: track_way (which the rules reckon with), but on a boat ramp from the side of the winch, and round the bow of the boat, not through it.
@@ -1297,14 +1400,16 @@ func _play_tick(delta: float, played := false) -> void:
 	_in_turn = true
 	while true:
 		if not _day_parts.is_empty():                         # V3: first what is left of the day's end. (A part need not wait for the drawing, only for the rules' own work)
-			if until > 0 and (Time.get_ticks_usec() >= until or rules_due()):
+			if until > 0 and (Time.get_ticks_usec() >= until or rules_due() or crowded(_part_waits)):
+				_part_waits += 1
 				break
+			_part_waits = 0
 			if until > 0 and (_day_parts[0] as Callable).get_method() == &"live_tick" and _harbour_first():
 				break
 			finish_rules()
 			_day_part()
 			continue
-		if _rules_wait() or _live_plans_ahead():
+		if _rules_wait() or _live_plans_ahead() or _works_ways_ahead():
 			break
 		var st := GameClock.next()
 		if st.is_empty():
@@ -1391,6 +1496,7 @@ func sea_step(seconds: float, day_ends: bool) -> void:
 ## at sunrise until all of it is done, and no other rule has its turn. Whatever the player does with a click or a key comes after it (_input): then the
 ## rest is done at once. A test that runs the clock on by itself gets it all in one go.
 var _day_parts: Array = []                  # what is left of the day's end, in order
+var _part_waits := 0                        # pictures the next part has waited in
 var _day_told := ""                         # what it has to say
 var _day_note := ""
 
@@ -1680,6 +1786,21 @@ func _live_join(tid: int, w: Dictionary) -> void:
 ## stands: where each boat lands and where its catch goes, which stalls each store house serves, which stall each
 ## family shops at, and the carriers. Ways are found along the lanes (track_way) and remembered until they change.
 func live_plan(tid: int) -> Dictionary:
+	if land == "island" and not (trade_by.get(tid, {}) as Dictionary).is_empty():
+		moorings().refresh()
+	feet().look()
+	walk_facts()
+	var ground := hash([Levelling.pads, Levelling.stands, Terraces.turn, feet()._seen, hill])
+	if ground != _efforts_for:
+		_efforts_for = ground
+		_efforts = {}
+	_walk_held += 1                                            # (it asks for hundreds of ways: a third of its time went into looking each time whether a lane had changed)
+	var plan := _live_plan_of(tid)
+	_walk_held -= 1
+	return plan
+
+
+func _live_plan_of(tid: int) -> Dictionary:
 	var w: Dictionary = trade_by.get(tid, {})
 	var plan := {"landings": [], "links": [], "shoppers": [], "carriers": {"mule": 0, "cart": 0, "porter": 0}, "places": [], "fallback": {}}
 	if w.is_empty():
@@ -1696,9 +1817,7 @@ func live_plan(tid: int) -> Dictionary:
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex":
 			at_of[house_id(h)] = h.m
-	var eff := func(a: Vector2, b: Vector2) -> float:
-		var p := track_way(a, b)
-		return Track.effort_of(p, feet().heights(p))             # P1: over a deck at the height of its planks
+	var eff := way_effort
 	var stalls: Array = w.get("stalls", [])
 	var fish_stalls := []
 	for st in stalls:
@@ -2319,6 +2438,9 @@ func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, th
 ## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
 var _plans_for := ""
 var _plans_left := []
+var _plan_ways := []                     # the ways the next one will ask for that are not found yet
+var _plan_waits := 0                     # pictures it has waited in
+var _plan_looks := 0                     # how often it has been looked which (with the real ways another stall can be the nearest one, which asks for more)
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
@@ -2332,20 +2454,38 @@ func _live_plans_ahead() -> bool:
 	if _plans_for != sig:
 		_plans_for = sig
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
+		_plan_ways = []
+		_plan_looks = 0
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
 		return false
+	if crowded(_plan_waits):
+		_plan_waits += 1
+		return true
+	_plan_waits = 0
 	_fk = FreezeLog.now()
 	var wait := _harbour_first()
 	FreezeLog.fine("rules: is the harbour ready", _fk)
 	if wait:
 		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
-	var tid = _plans_left.pop_front()
+	var _fn := FreezeLog.now()
+	if LiveFish.towns.has(_plans_left[0]) and _ways_go(_plan_ways):      # the ways the plan will ask for, a few in each picture
+		FreezeLog.fine("live fish: ways ahead", _fn)
+		return true
+	var tid = _plans_left[0]
 	if LiveFish.towns.has(tid):
-		var _fn := FreezeLog.now()
-		LiveFish.set_plan(LiveFish.towns[tid], live_plan(tid))
+		var plan := []
+		_plan_ways = ways_missing(func() -> void: plan.append(live_plan(tid)))
+		_plan_looks += 1
+		if not _plan_ways.is_empty() and _plan_looks < 4:
+			FreezeLog.fine("live fish: which ways", _fn)
+			return true
+		LiveFish.set_plan(LiveFish.towns[tid], plan[0] if _plan_ways.is_empty() else live_plan(tid))
+		_plan_ways = []
 		FreezeLog.fine("live fish", _fn)
+	_plans_left.pop_front()
+	_plan_looks = 0
 	if _plans_left.is_empty():
 		_live_sig = sig
 		_plans_for = ""
@@ -2455,6 +2595,35 @@ func works_tick(days: float) -> void:
 		refresh(false, _by_parts())                            # (V3: in parts)
 
 
+## The ways to the houses being built that have not been found since a lane or a building changed: a few in each picture, before the step that asks for them (0.15 s after a
+## load). True: that step waits for the next picture.
+var _works_ways := []
+func _works_ways_ahead() -> bool:
+	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not BuildingWorks.on() or BuildingWorks.list.is_empty() or GameClock.due() < 0.0:
+		return false
+	if _works_ways.is_empty():
+		_works_forget()
+		var new := BuildingWorks.list.keys().filter(func(id): return not _works_eff.has(id) and not _works_asked.has(id))
+		if new.is_empty():
+			return false
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and new.has(house_id(h)):
+				_works_ways.append([works_spot(int(BuildingWorks.list[house_id(h)].get("town", 0))), h.m])
+		for id in new:
+			_works_asked[id] = true
+	return _ways_go(_works_ways)
+
+
+var _works_asked := {}                     # whose way has been asked for ahead (whether it was used or not)
+## The efforts are of these lanes and buildings; with others they are forgotten.
+func _works_forget() -> void:
+	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	if sig != _works_eff_sig:
+		_works_eff_sig = sig
+		_works_eff = {}
+		_works_asked = {}
+
+
 func _works_carry(days: float) -> void:
 	var at_of := {}
 	for h in plots.houses:
@@ -2463,10 +2632,7 @@ func _works_carry(days: float) -> void:
 	for id in BuildingWorks.list.keys():                      # a house that has gone: its goods go back, its loads turn back
 		if not at_of.has(str(id)):
 			works_call_off(str(id))
-	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
-	if sig != _works_eff_sig:
-		_works_eff_sig = sig
-		_works_eff = {}
+	_works_forget()
 	# v1.273: who can carry is counted now and then, or when the services change, not at every step (U1: by the game's clock, not by real time)
 	_works_men_t += days * GameClock.day()
 	if _works_men.is_empty() or _works_men_n != services.size() or _works_men_t >= float(GameClock.cfg().get("count_carriers", 4.0)) - 0.001:

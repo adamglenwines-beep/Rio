@@ -267,7 +267,6 @@ static func town(f: PlotField, s: Dictionary, taken := []) -> Callable:
 		more.append(PackedVector2Array(q))
 	for r in f.ramps().on_ground():
 		more.append(PackedVector2Array(Ramps.shape(r, 0.0, 0.3)))
-	more.append_array(f.stairs().ground(0.0, 0.3))              # N5
 	more = more.filter(func(q: PackedVector2Array) -> bool: return q.size() > 2 and Rect2(at, Vector2.ZERO).grow(far).intersects(_box(q)))
 	var tread := float(Terraces.cfg.crops.beside) if Terraces.some else 0.0
 	var beside := [Vector2.ZERO, Vector2(tread, 0), Vector2(-tread, 0), Vector2(0, tread), Vector2(0, -tread)] if Terraces.some else []

@@ -1179,6 +1179,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.487 · Fewer stops
+A measurement on Adam's own PC had shown more and longer stops than some versions ago. This version takes them away again. Nothing in the game's rules changes: the same
+town played on for three days by the old and the new version ends exactly alike.
+
+- **The one long stop soon after loading** came from the first look at who walks where: every way round the terrace walls was searched for at that one moment. These ways are now looked
+  up beforehand, a few in each picture, and a long search can pause and go on in the next picture.
+- **The plan of the day** is made the same way: first it is asked which ways it will need, those are found over several pictures, and only then is the plan made. The ways to houses
+  being built are found ahead too.
+- **"Houses" stopped more often** since the ground's goodness was brought in: for every house and every terrace wall all the fields were gathered anew. They are gathered once now.
+- Houses that are drawn again, and the scaffolding round them, are built out of sight over several pictures. The old ones stand until the new ones are ready.
+- A picture that has already had much to do is no longer given more: work that can wait goes into the next one, but it never waits longer than 20 pictures.
+- The numbers are in `data/play.json`, block `spread`: `ways_ms`, `crowded_ms`, `crowded_most`.
+- For testing: `tests/qa/frozen_minutes.gd` knows `--secs=` for a short look.
+
 ## v1.486 · Buildings sit in their slope, on a stone terrace
 - **Placed buildings stand halfway up their slope** (N26). The floor lies halfway between the lowest and the highest ground under the building. Behind, the hill is cut away, with a low stone wall that holds it back. In front, the building stands on a walled terrace of stone. This goes for the chapel, store house, cistern, lighthouse, both mule stables and the cart shed. On nearly level ground (less than 30 cm of fall) nothing changes. No extra price.
 - **A way in.** Steps lead from the terrace down to the ground, or from a higher lane down on to it. Stables and the cart shed first look for a level way in from the side, where the hill is as high as the floor. People, mules and carriers go that way.
