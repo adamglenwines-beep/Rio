@@ -52,7 +52,7 @@ func _stones(walls: TerraceWalls, many: Dictionary, goes := false) -> void:
 	var B := TerraceWork.cfg()
 	var old := []                                              # the walls it goes on from: their own stones are there
 	for o in Terraces.walls:
-		if not w.has("over") and o.isle == w.isle and o.K == w.K and not Terraces.under_way(o):
+		if not w.has("instead") and o.isle == w.isle and o.K == w.K and not Terraces.under_way(o):
 			old.append([o.line, Terraces.lengths(o.line)])
 	for key: String in many:
 		var m: Dictionary = many[key]

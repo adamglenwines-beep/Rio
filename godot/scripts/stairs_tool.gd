@@ -565,7 +565,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 			continue
 		var way: Vector2 = e[1]
 		var E := Terraces.top_of(w)
-		if w.has("over"):                                          # (TH1: as high as the masons have it right here)
+		if w.has("instead"):                                          # (TH1: as high as the masons have it right here)
 			var up := Terraces.grad(w.isle, e[0]).normalized()
 			var now := Terraces.ground(e[0].x + up.x, e[0].y + up.y)
 			E = E if is_nan(now) else minf(now, E) if Terraces.top_of(w) > Terraces.top_of(Terraces.old_of(w)) else maxf(now, E)

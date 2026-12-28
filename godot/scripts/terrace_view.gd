@@ -287,7 +287,7 @@ func _made() -> void:
 			if J.soft:
 				if main.hill_grass != null:
 					_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])
-				if field.trees != null and Terraces.walls.any(func(w) -> bool: return w.has("over")):      # TH1: the trees on it go up or down with the ground
+				if field.trees != null and Terraces.walls.any(func(w) -> bool: return w.has("instead")):      # TH1: the trees on it go up or down with the ground
 					_steps.append(["trees", func(): field.trees.on_new_ground(r)])
 				continue
 			if main.hill_grass != null:

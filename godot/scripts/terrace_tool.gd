@@ -561,13 +561,13 @@ func go_on(quiet := false, ground := true) -> String:
 				b.were = D.were
 				b["stone"] = int(w.paid)
 				b["parts"] = w.get("stone_from", {})
-		if w.has("over") and back_of(int(w.get("less", 0))) > 0:      # TH1: made lower: the stone that is left over, as when a wall is pulled down
+		if w.has("instead") and back_of(int(w.get("less", 0))) > 0:      # TH1: made lower: the stone that is left over, as when a wall is pulled down
 			var book := Towns.book(int(w.town))
 			var n := back_of(int(w.less))
 			Stock.put(book, "stone", n, "back")
 			Origins.gain(book, str(book.get("stone_origin", "plain")), n)
 			Records.note(int(book.id), "stone", "back", n)
-		var t := say("done_high") % metres(Terraces.high_of(D.wall)) if w.has("over") else say("done") if str(D.wall.crop) == "" else say("done_crop") % Terraces.crop_of(str(D.wall.crop)).what
+		var t := say("done_high") % metres(Terraces.high_of(D.wall)) if w.has("instead") else say("done") if str(D.wall.crop) == "" else say("done_crop") % Terraces.crop_of(str(D.wall.crop)).what
 		if quiet:
 			f._land_ways.clear()
 			told.append(t)
@@ -625,7 +625,7 @@ func pull_down(w: Dictionary) -> bool:
 		Origins.gain(book, str(book.get("stone_origin", "plain")), n)
 		Records.note(int(book.id), "stone", "back", n)
 	picked = 0
-	_changed(say("pulled") % n if not w.has("over") else say("as_was"))
+	_changed(say("pulled") % n if not w.has("instead") else say("as_was"))
 	if Terraces.under_way(w):                                  # (its ground is free again for lanes and plots)
 		ground_new(false)
 	return true
@@ -802,8 +802,8 @@ func _works_card(w: Dictionary) -> Array:
 	if HarbourSite.is_one(w):
 		t = HarbourSite.card(w.site, say("name"), name if name != "" else say("town"), say("works_rest") % int(HarbourSite.cfg.a_day))
 	else:
-		t = say("works") % [maxf(1.0, float(w.len) - 2.0 * Terraces.TAPER), int(w.paid), floori(float(HarbourSite.laid(w)[0]) * 100.0)] if not w.has("over") else say("works_done") % floori(float(HarbourSite.laid(w)[0]) * 100.0)
-	if w.has("over"):                                          # TH1
+		t = say("works") % [maxf(1.0, float(w.len) - 2.0 * Terraces.TAPER), int(w.paid), floori(float(HarbourSite.laid(w)[0]) * 100.0)] if not w.has("instead") else say("works_done") % floori(float(HarbourSite.laid(w)[0]) * 100.0)
+	if w.has("instead"):                                          # TH1
 		return [say("title"), say("works_high") % [metres(Terraces.high_of(Terraces.old_of(w))), metres(Terraces.high_of(w))] + "\n" + t + "\n" + say("works_back") % back(w), back(w), ""]
 	t += "\n" + say("works_back") % back(w) + "\n" + (say("works_crop") % Terraces.crop_of(str(w.next_crop)).what if str(w.next_crop) != "" else say("works_bare"))
 	return [say("title"), t, back(w), ""]

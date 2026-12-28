@@ -325,7 +325,7 @@ static func _by_wall(p: Vector2) -> bool:
 		var y := PlotField.height(p.x + d.x, p.y + d.y)
 		low = minf(low, y)
 		high = maxf(high, y)
-	return on_one and high - low > Terraces.H * 0.6
+	return on_one and high - low > float(Terraces.heights()[0]) * 0.75     # (TH1: the lowest wall there is)
 
 
 ## The same for a whole line of points: the first reason found, and every bad stretch.

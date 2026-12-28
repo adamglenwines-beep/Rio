@@ -15,7 +15,7 @@ extends RefCounted
 ##
 ## TH1 (29 Dec 2026): how high a wall is, is its own: `high`, one of cfg.heights (H, the normal one, is also how far apart the height lines are). A foot stands on one of
 ## the lines, or right where the flat of a terrace that stands there ends; so K is a whole number or a third of one. While a wall is made higher or lower the old one
-## stays in the list, works and keeps its number; the new one stands beside it on the same line, being built, with `over` = the old one's number. Where the masons
+## stays in the list, works and keeps its number; the new one stands beside it on the same line, being built, with `instead` = the old one's number. Where the masons
 ## have been the ground is the new one's (`_fill`), and when the last stone lies it takes the old one's place (finish).
 
 static var cfg := {}
@@ -1000,7 +1000,7 @@ static func begin(plan: Dictionary, more: Dictionary) -> Dictionary:
 static func begin_again(old: Dictionary, plan: Dictionary, more: Dictionary) -> Dictionary:
 	ready()
 	var w := {"id": _next, "isle": old.isle, "K": old.K, "high": high_of(plan), "line": old.line, "built": 0.0, "crop": "", "paid": 0, "site": {}, "town": old.town, "root": old.get("root", old.line[0]),
-		"kind": "terrace", "skip": [0.0, 0.0], "far": false, "next_crop": old.crop, "over": old.id}
+		"kind": "terrace", "skip": [0.0, 0.0], "far": false, "next_crop": old.crop, "instead": old.id}
 	w.merge(more, true)
 	_next += 1
 	var first: Vector2 = old.line[0]
@@ -1016,12 +1016,12 @@ static func new_of(w: Dictionary) -> Dictionary:
 
 ## The wall whose place this one will take; {} = none.
 static func old_of(w: Dictionary) -> Dictionary:
-	return wall(int(w.over)) if w.has("over") else {}
+	return wall(int(w.instead)) if w.has("instead") else {}
 
 
 ## The last stone lies: it is a wall like every other, joined to those beside it, and planted. Returns {wall, were: [those it was joined with]}.
 static func finish(w: Dictionary) -> Dictionary:
-	if w.has("over"):                                          # TH1: it takes the old one's place, with its number and its crop
+	if w.has("instead"):                                          # TH1: it takes the old one's place, with its number and its crop
 		var old := old_of(w)
 		_take(w)
 		_take(old)
@@ -1291,8 +1291,8 @@ static func of_isle(i: int) -> Dictionary:
 
 static func _put(w: Dictionary, at := -1) -> void:
 	_weigh(w)
-	if w.has("over"):                                          # TH1
-		_news[int(w.over)] = w
+	if w.has("instead"):                                          # TH1
+		_news[int(w.instead)] = w
 	for k in ["both", "rows", "fields", "gone", "over", "seen", "ground", "soil"]:               # (worked out again when asked for; what the town has built there: measure)
 		w.erase(k)
 	if at < 0:
@@ -1304,8 +1304,8 @@ static func _put(w: Dictionary, at := -1) -> void:
 
 static func _take(w: Dictionary) -> void:
 	walls.erase(w)
-	if w.has("over"):
-		_news.erase(int(w.over))
+	if w.has("instead"):
+		_news.erase(int(w.instead))
 	_note(w, false)
 
 
@@ -1452,7 +1452,7 @@ static func _weigh(w: Dictionary) -> void:
 	w["box"] = box
 	w["ts"] = ts
 	w.erase("whole")
-	if float(w.built) < 1.0:                                   # only its first part stands yet
+	if float(w.built) < 1.0 or w.has("instead"):               # only its first part stands yet (TH1: or the old one is still to go)
 		w["whole"] = ws
 		_grown(w)
 
@@ -1468,7 +1468,7 @@ static func _grown(w: Dictionary) -> void:
 		if part > 0.0:
 			ws[q] = w.whole[q] * part
 	w["w"] = ws
-	if not w.has("over"):
+	if not w.has("instead"):
 		return
 	var old := old_of(w)                                       # TH1: and so much of the old one is gone there
 	var gives := {}
@@ -1882,7 +1882,7 @@ static func mark() -> int:
 static func to_save() -> Dictionary:
 	return {"next": _next, "walls": walls.map(func(w):
 		var o := {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "high": high_of(w), "line": w.line, "built": w.built, "crop": w.crop, "root": w.get("root", w.line[0]), "paid": w.paid, "site": w.site, "town": w.town}
-		for k in ["laying", "next_crop", "skip", "far", "kind", "at", "over", "less"]:      # N17: of one that is being built
+		for k in ["laying", "next_crop", "skip", "far", "kind", "at", "instead", "less"]:      # N17: of one that is being built
 			if under_way(w) and w.has(k):
 				o[k] = w[k]
 		return o)}
