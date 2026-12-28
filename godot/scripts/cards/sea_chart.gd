@@ -4,7 +4,7 @@ extends Control
 ## real place. It draws what it is given and says what was clicked; it reads nothing of the game itself. Numbers: data/cards.json -> chart.
 ##   towns: [{"id", "at": Vector2, "name", "here": bool (the card's own town), "dashed": bool (being built)}]
 ##   lines: [{"id", "way": PackedVector2Array, "lit": bool}]
-##   boats: [{"id", "at", "pic", "text", "lit", "dim": bool, "n": how many it stands for, "beside": Vector2 (UI5: it lies in harbour there: small, beside that town's ring and never on it)}]
+##   boats: [{"id", "at", "pic", "text", "lit", "dim": bool}]
 ##   dark: [{"isle", "at", "half", "name", "lit"}] islands nobody has been to
 
 signal town_picked(id: int)
@@ -19,8 +19,6 @@ var shows := Rect2()                    # what is seen, in metres
 var picture := true                     # (the valley and the test grounds have no chart: plain sea)
 var _over := ""                         # what the mouse is on: "town 2", "boat r5", "isle palmaria"
 var _labels: Array = []                 # Rect2 of each town's name, worked out once a change
-var _beside := {}                       # boat id -> the middle of a boat in harbour, and
-var _beside_for := ""                   # for which boats
 
 
 var _chart: Texture2D                   # (kept: a picture that nobody holds is gone before it is drawn)
@@ -48,7 +46,6 @@ func _init() -> void:
 ## New things to show: the names find their places again.
 func show_these() -> void:
 	_labels = []
-	_beside_for = ""
 	queue_redraw()
 
 
@@ -126,25 +123,19 @@ func _draw() -> void:
 		draw_string(f, m + Vector2(-20.0, 13.0), "?", HORIZONTAL_ALIGNMENT_CENTER, 40, 38, c)
 		_plate(Rect2(m + Vector2(46.0, -14.0), _word(str(d.name), 18)), str(d.name), 18, "gold" if lit else "ink")
 	var px := _boat_px()
-	_place_names()
-	_place_beside()
 	for b in boats:
-		var m := boat_px(b)
+		var m := to_px(b.at)
 		var lit: bool = bool(b.get("lit", false)) or _over == "boat " + str(b.id)
-		var s: float = float(CardKit.cfg.chart.beside) if _beside.has(str(b.id)) else (px if str(b.get("text", "")) == "" else 60.0)
 		if lit and str(b.get("text", "")) != "":
-			draw_circle(m, s * 0.55, CardKit.col("halo"))
+			draw_circle(m, 33.0, CardKit.col("halo"))
+		var s := px if str(b.get("text", "")) == "" else 60.0
 		var t := CardKit.pic(str(b.pic))
 		if t != null:
 			draw_texture_rect(t, Rect2(m - Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(1, 1, 1, 0.45 if bool(b.get("dim", false)) else 1.0))
 		if str(b.get("text", "")) != "":
 			var w := _word(str(b.text), 18)
-			_plate(Rect2(m + Vector2(-w.x * 0.5, s * 0.5 - 7.0), w), str(b.text), 18, "gold" if lit else "ink")
-		if int(b.get("n", 1)) > 1:
-			var many := "×%d" % int(b.n)
-			var at := m + Vector2(s * 0.5 - 12.0, s * 0.5 - 12.0)
-			draw_string_outline(CardKit.font("800"), at, many, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, CardKit.col("glass"))
-			draw_string(CardKit.font("800"), at, many, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CardKit.col("gold"))
+			_plate(Rect2(m + Vector2(-w.x * 0.5, 23.0), w), str(b.text), 18, "gold" if lit else "ink")
+	_place_names()
 	for i in towns.size():
 		_plate(_labels[i], str(towns[i].name), 20 if bool(towns[i].get("here", false)) else 18, "gold" if bool(towns[i].get("here", false)) else "ink")
 
@@ -206,58 +197,13 @@ func _place_names() -> void:
 		_labels.append(best)
 
 
-## The middle of a boat as it is drawn.
-func boat_px(b: Dictionary) -> Vector2:
-	return _beside.get(str(b.id), to_px(b.at))
-
-
-## UI5: the boats in harbour, each beside its town's ring where it covers the least: no name, no way, no other boat, no ring. They stay where they are while the same boats lie there.
-func _place_beside() -> void:
-	var here := boats.filter(func(b): return b.has("beside"))
-	var sig := str(here.map(func(b): return [b.id, b.beside, str(b.text).length()]))
-	if sig == _beside_for:
-		return
-	_beside_for = sig
-	_beside = {}
-	var ways := []
-	for l in lines:
-		ways.append(_soft(l.way))
-	var s := float(CardKit.cfg.chart.beside)
-	var taken: Array = _labels.duplicate()
-	for b in here:
-		var m := to_px(b.beside)
-		var w := maxf(s, _word(str(b.text), 18).x if str(b.text) != "" else 0.0)
-		var best := m
-		var least := INF
-		for ring in [46.0, 64.0, 86.0, 112.0]:
-			for i in 16:
-				var q := m + Vector2.from_angle(TAU * i / 16.0) * Vector2(ring + (w - s) * 0.3, ring)
-				var r := Rect2(q.x - w * 0.5, q.y - s * 0.42, w, s * (1.2 if str(b.text) != "" else 0.84))
-				var bad: float = ring * 0.25 + i * 0.05 + q.distance_to(to_px(b.at)) * 0.4   # (on the side where it really lies)
-				bad += 0.0 if Rect2(Vector2.ZERO, size).grow(-4.0).encloses(r) else 200.0
-				for t in taken:
-					bad += 100.0 if (t as Rect2).grow(1.0).intersects(r) else 0.0
-				for t in towns:
-					bad += 100.0 if r.grow(9.0).has_point(to_px(t.at)) else 0.0
-				for d in dark:
-					bad += 60.0 if r.grow(30.0).has_point(to_px(d.at)) else 0.0
-				for y: PackedVector2Array in ways:
-					for p in y:
-						bad += 4.0 if r.has_point(p) else 0.0
-				if bad < least:
-					least = bad
-					best = q
-		_beside[str(b.id)] = best
-		taken.append(Rect2(best.x - w * 0.5, best.y - s * 0.42, w, s * (1.2 if str(b.text) != "" else 0.84)))
-
-
 ## What lies under a point: boats first, then towns with their names, then the dark islands.
 func under(p: Vector2) -> String:
 	var best := ""
 	var d := 30.0
 	for b in boats:
-		if boat_px(b).distance_to(p) < d:
-			d = boat_px(b).distance_to(p)
+		if to_px(b.at).distance_to(p) < d:
+			d = to_px(b.at).distance_to(p)
 			best = "boat " + str(b.id)
 	if best != "":
 		return best

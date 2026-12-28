@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1gqsl8f0cogb"
-path="res://.godot/imported/cart.png-25584ab33617adc05f5681a84aa2f9df.ctex"
+uid="uid://bgiapste7dke5"
+path="res://.godot/imported/gear.jpg-45590a6fff6c14d12208ca580e628e4b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/cards/pics/cart.png"
-dest_files=["res://.godot/imported/cart.png-25584ab33617adc05f5681a84aa2f9df.ctex"]
+source_file="res://ui/gaps/gear.jpg"
+dest_files=["res://.godot/imported/gear.jpg-45590a6fff6c14d12208ca580e628e4b.ctex"]
 
 [params]
 

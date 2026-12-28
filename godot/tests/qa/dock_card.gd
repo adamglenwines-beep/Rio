@@ -27,9 +27,7 @@ func point(nm: String) -> void:
 	var c := at(nm)
 	if c != null:
 		await pt._in_move(Vector2(800, 60))
-		c = at(nm)                                              # (the page may just have been made anew)
 		await pt._in_move(c.get_global_rect().get_center() + Vector2(3, 0))
-		c = at(nm)
 		await pt._in_move(c.get_global_rect().get_center())
 		await _frames(3)
 

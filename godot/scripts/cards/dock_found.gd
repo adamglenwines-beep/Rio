@@ -26,5 +26,5 @@ func fill() -> void:
 	card.chart.show_these()
 
 
-func look() -> bool:
-	return false
+func look() -> void:
+	pass
