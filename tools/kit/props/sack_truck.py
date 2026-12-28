@@ -19,7 +19,7 @@ R, AXLE = 0.14, np.array((0.0, 0.14, -0.085))                      # a wheel's s
 SIDE = [(0.015, 0.0), (0.30, -0.028), (0.62, -0.042), (0.93, -0.026), (1.05, -0.050), (1.12, -0.082)]      # the rails from the side: height, z
 GRIP = [(1.10, -0.072), (1.215, -0.142)]                            # the handles
 X = (1.0, 0, 0)
-WORN = (0.70, 0.655, 0.60)                                         # how much darker than the new wood of the other props
+WORN = (0.60, 0.565, 0.53)                                         # how much darker than the new wood of the other props
 
 
 def back(y):
@@ -64,7 +64,7 @@ def frame():
 
 
 def wheels():
-    out = sf.Make(); w = sf.Make(); h, r1, r2 = 0.017, R - 0.047, R - 0.009
+    out = sf.Make(); w = sf.Make(); h, r1, r2 = 0.017, R - 0.050, R - 0.014
     w.turned("Iron", (0, 0, 0), [(r2, -0.020), (R, -0.020), (R, 0.020), (r2, 0.020)], 20)
     w.turned("Wood", (0, 0, 0), [(r1, -h), (r2, -h)], 20); w.turned("Wood", (0, 0, 0), [(r2, h), (r1, h), (r1, -h)], 20)
     for k in range(6):
