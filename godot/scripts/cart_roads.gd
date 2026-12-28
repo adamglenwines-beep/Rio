@@ -83,7 +83,7 @@ static func _built(i: int) -> Dictionary:
 	var whole := Rect2i(0, 0, n, n)
 	for w in Terraces.walls:
 		if w.isle == i and (w.box as Rect2i).size != Vector2i.ZERO:
-			out[hash([w.K, w.line, w.built])] = Rect2i(w.box.position, w.box.size + Vector2i.ONE).intersection(whole)      # (a box of squares: their far corners too)
+			out[hash([w.K, w.line, w.built, Terraces.high_of(w)])] = Rect2i(w.box.position, w.box.size + Vector2i.ONE).intersection(whole)      # (a box of squares: their far corners too)
 	for P in Levelling.pads + Levelling.stands:
 		var a := _cell(i, (P.at as Vector2) - Vector2(P.r, P.r)).floor()
 		var b := _cell(i, (P.at as Vector2) + Vector2(P.r, P.r)).ceil()
@@ -105,10 +105,10 @@ static func _shown(i: int, M: Dictionary, r: Rect2i) -> void:
 			var y: float = s.h[k]
 			if Terraces.some:
 				for q in [[k, 0], [k - 1, 1], [k - n - 1, 2], [k - n, 3]]:      # (the four squares it is a corner of)
-					for b in Terraces.of_isle(i).get(q[0], []):
-						if y > b[0] and y < b[0] + Terraces.H and b[1][q[1]] > 0.0:
-							y = Terraces.lift(y, b[0], b[1][q[1]])
-							break
+					var up := Terraces.lift_corner(y, Terraces.of_isle(i).get(q[0], []), q[1])
+					if up != y:                                 # (the hill's own height is asked of each square: once lifted, it is done)
+						y = up
+						break
 			var p := spot(i, z, x)
 			h[k] = Levelling.apply(p.x, p.y, y)
 	M.h = h

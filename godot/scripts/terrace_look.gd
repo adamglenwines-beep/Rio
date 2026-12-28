@@ -79,17 +79,25 @@ static func walls() -> Array[ArrayMesh]:
 		var line := func(r: int, x1: float, l: float) -> float:   # the height of row r's upper line at x1, in a stretch 2 x l long
 			var x := x1 / l
 			return ys[r] + (0.0 if r == 0 else float(W.wave) * (sin(PI * x + waves[r][0]) + 0.6 * sin(3.0 * PI * x + waves[r][1])))
-		for i in SHAPES + 1:                                   # the last one is half as long: for the bend at a wall's end
-			var hl := 1.0 if i < SHAPES else 0.5
+		var normal := ys.size()                                 # (TH1: the same rows, and more of them below, for walls higher than `deepest`: shapes SHAPES + 1 and on)
+		while ys[-1] > -float(W.deepest_high):
+			ys.append(ys[-1] - rows.randf_range(W.row[0], W.row[1]))
+			waves.append([rows.randf() * TAU, rows.randf() * TAU, rows.randf_range(-1.0, 1.0)])
+		var all_ys := ys
+		for i in (SHAPES + 1) * 2:                             # the last one of three is half as long: for the bend at a wall's end
+			var high := i > SHAPES
+			ys = all_ys if high else all_ys.slice(0, normal)
+			var deepest := float(W.deepest_high if high else W.deepest)
+			var hl := 1.0 if i % (SHAPES + 1) < SHAPES else 0.5
 			var rng := RandomNumberGenerator.new()
-			rng.seed = 611 + i
+			rng.seed = 611 + i % (SHAPES + 1)
 			var m := _empty()
 			# the dark between the stones: a plain sheet behind them, in four parts so that it follows a bend
 			for q in 4:
 				var x := (-1.0 + q * 0.5) * hl
-				_face(m, [Vector3(x, -float(W.deepest) - 0.1, 0), Vector3(x + 0.5 * hl, -float(W.deepest) - 0.1, 0), Vector3(x + 0.5 * hl, 0.05, 0), Vector3(x, 0.05, 0)], Vector3.BACK, [Vector3.BACK], [float(W.joint_dark)], 0.0, 0.0, true)
+				_face(m, [Vector3(x, -deepest - 0.1, 0), Vector3(x + 0.5 * hl, -deepest - 0.1, 0), Vector3(x + 0.5 * hl, 0.05, 0), Vector3(x, 0.05, 0)], Vector3.BACK, [Vector3.BACK], [float(W.joint_dark)], 0.0, 0.0, true)
 			for x in [-hl, hl]:                              # the ends, seen only where a wall stops
-				_face(m, [Vector3(x, -float(W.deepest), -0.3), Vector3(x, -float(W.deepest), 0.0), Vector3(x, 0.05, 0.0), Vector3(x, 0.05, -0.3)], Vector3(x / hl, 0, 0), [Vector3(x / hl, 0, 0)], [0.6], 0.0, 0.5)
+				_face(m, [Vector3(x, -deepest, -0.3), Vector3(x, -deepest, 0.0), Vector3(x, 0.05, 0.0), Vector3(x, 0.05, -0.3)], Vector3(x / hl, 0, 0), [Vector3(x / hl, 0, 0)], [0.6], 0.0, 0.5)
 			var held := []                                     # where stones of the row above reach down into this one: [from, to]
 			for r in ys.size() - 1:
 				var from := -hl + (0.0 if r % 2 == 0 else float(W.shift))

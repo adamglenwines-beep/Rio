@@ -38,11 +38,13 @@ func know(i: int, G: Dictionary) -> PackedFloat32Array:
 ## The heights at the corners of these squares.
 static func lift_corners(now: PackedFloat32Array, h: PackedFloat32Array, n: int, grid: Dictionary, squares) -> void:
 	for k in squares:
-		for b in grid.get(k, []):
-			var q: Vector4 = b[1]
-			for e in [[k, q.x], [k + 1, q.y], [k + n + 1, q.z], [k + n, q.w]]:
-				if h[e[0]] > b[0] and h[e[0]] < b[0] + Terraces.H:
-					now[e[0]] = Terraces.lift(h[e[0]], b[0], e[1])
+		var bands: Array = grid.get(k, [])
+		if bands.is_empty():
+			continue
+		for e in [[k, 0], [k + 1, 1], [k + n + 1, 2], [k + n, 3]]:
+			var y := Terraces.lift_corner(h[e[0]], bands, e[1])
+			if y != h[e[0]]:
+				now[e[0]] = y
 
 
 ## Once the plants and the town are there.
