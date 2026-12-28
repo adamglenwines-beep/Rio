@@ -111,7 +111,7 @@ func _carry_place(key: String, _tid: int) -> String:
 	if key.begins_with("aside:"):                             # (set aside for a site in this store house, else on the heap)
 		var at = live_spot(key, LiveFish.towns.get(_tid, {}))
 		for s in services:
-			if at != null and (s.at as Vector2).distance_squared_to(at) < 0.25 and Trades.cfg.stores.has(str(s.kind)):
+			if at != null and (s.at as Vector2).distance_squared_to(at) < 1.0 and Trades.cfg.stores.has(str(s.kind)):
 				return "the " + str(Households.cfg.services[str(s.kind)].name).to_lower()
 		return str(RealCarry.cfg.card.heap)
 	if key.begins_with("quay:") or key.begins_with("land:boat:"):
@@ -939,6 +939,8 @@ func _find_ways(list: Array) -> void:
 	var breathe := func() -> bool: return _ways_pace.over() and await _ways_pace.gone("ways", me)
 	while not list.is_empty():
 		await way_ahead(list[-1][0], list[-1][1], breathe)
+		if not _ways_pace.lost("ways", me, since) and _land_ways.has(_way_key(list[-1][0], list[-1][1])):
+			way_effort(list[-1][0], list[-1][1])                # N5c: and how much effort it is, which the plan asks next: all of them together took 0.12 s of the plan
 		if _ways_pace.lost("ways", me, since):      # (somebody else's list has begun)
 			return
 		list.pop_back()
@@ -1492,6 +1494,8 @@ func _play_tick(delta: float, played := false) -> void:
 	var frame := Engine.get_process_frames()
 	_tick_whole = (delta > 0.25 and not played) or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
 	_tick_frame = frame
+	if _tick_whole and town_behind():                         # N5c (in play the rules wait for the drawing: _rules_wait)
+		finish_rules()
 	GameClock.go(delta, _tick_whole)
 	if not _day_parts.is_empty():
 		GameClock.stand()
@@ -1600,9 +1604,19 @@ var _day_told := ""                         # what it has to say
 var _day_note := ""
 
 func _input(e: InputEvent) -> void:
+	if town_behind() and _is_act(e):                          # N5c: the player does the next thing: first the town follows the last one
+		finish_rules()
 	if _day_parts.is_empty() or not (e is InputEventKey or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE)):
 		return
 	finish_day()
+
+
+## N5c: may this key or button do something to the town? (Not: the pointer moves, the wheel, the view turned, moved or tilted, Shift or Control held.)
+const VIEW_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_TAB]
+func _is_act(e: InputEvent) -> bool:
+	if e is InputEventMouseButton:
+		return e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not e.alt_pressed or e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed
+	return e is InputEventKey and e.pressed and not e.echo and (e.ctrl_pressed or e.meta_pressed or not e.keycode in VIEW_KEYS) and not e.keycode in [KEY_CTRL, KEY_META, KEY_SHIFT, KEY_ALT]
 
 
 ## All that is left of the day's end, now.
@@ -2043,7 +2057,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 			var stores := []
 			for so in w.get("stores", []):
 				if int(so.service) < idx.size():
-					stores.append([key_of.call("store", int(so.service)), services[idx[int(so.service)]].at])
+					stores.append([key_of.call("store", int(so.service)), services[idx[int(so.service)]].at, so.get("way_from", {})])
 			var stall_keys := []
 			for st in stalls:
 				if bool(st.get("staffed", false)) and int(st.service) < idx.size():
@@ -2075,6 +2089,10 @@ func _live_plan_of(tid: int) -> Dictionary:
 		plan.carriers.porter = live_porters(w)
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
+		_live_near(tid, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), GoodsLive.key_of(str(st.good))]), at_key, eff, int(C.get("carts", 0)) > 0)
+		var by_eff: Array = range(plan.links.size()).map(func(i): return [float(plan.links[i].eff), i])   # where two are in equal need the shortest way goes first
+		by_eff.sort()
+		plan.links = by_eff.map(func(e): return plan.links[e[1]])
 		Salting.plan(self, tid, w, plan, at_key, idx, eff)      # O7
 		if plan.has("book"):
 			_lay_salting(tid, plan, at_key)
@@ -2166,6 +2184,31 @@ func _stands(place: String) -> bool:
 var _hops_of := {}                                            # O6: town -> which of its places are near each other (Rounds.plan)
 
 
+## O11 (29 Dec 2026): a maker's goods, or a catch, go to a store house. The stalls that sell them and are nearer than it (`near` of a landing, the nearest first) get what they need on the way: nobody
+## walks past a stall in need, and nobody has to bring it back there (LiveFish._to_the_near). Not where the player has said where to (Deliver to). stall_keys: [[key, good], ...] of the stalls with somebody at them.
+func _live_near(tid: int, plan: Dictionary, stall_keys: Array, at_key: Dictionary, eff: Callable, carts: bool) -> void:
+	plan["sellers"] = {}
+	for s in stall_keys:
+		(plan.sellers.get_or_add(s[1], []) as Array).append(s[0])
+	if not bool(GoodsLive.cfg().get("near_first", true)):
+		return
+	for L in plan.landings:
+		var good := str(L.get("good", "fish"))
+		if not str(L.get("to", "")).begins_with("store:") or L.has("stock") or bool(L.get("there", false)) or not plan.sellers.has(good) or is_inf(float(L.eff)) or deliver_key(str(L.house).get_slice("#", 0), good, tid) != "":
+			continue
+		var out := []
+		for k in plan.sellers[good]:
+			var name_ := CarryNow.by_spot(str(k), at_key.get(k))
+			if at_key.has(k) and (at_key[k] as Vector2).distance_to(L.at) < float(L.eff) and (not plan.has("book") or Choices.allows(plan.book, good, "land:" + str(L.house), name_)):   # (O12: not where he has said no)
+				var e := _way_eff(L.at, at_key[k], eff)
+				if e < float(L.eff):
+					out.append([e, k, (_cart_eff(L.at, at_key[k]) if _cart_way(L.at, at_key[k]) else INF) if carts else INF,
+						Choices.may(plan.book, good, "land:%s>%s" % [str(L.house), name_]) if plan.has("book") else {}])
+		if not out.is_empty():
+			out.sort_custom(func(x, y): return [x[0], x[1]] < [y[0], y[1]])
+			L["near"] = out
+
+
 var _angling: Angling
 ## N1: the families without a boat, who fish from the shore.
 func angling() -> Angling:
@@ -2200,6 +2243,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 	var foods: Array = NewTime.foods()
 	var stalls: Array = w.get("stalls", [])
 	var by_good := {}
+	var far_of := {}                                          # stall -> {house: how far}: the day's sum knows it (O11: so the nearest two are the nearest on foot, not in a straight line)
 	for st in stalls:
 		var g := str(st.good)
 		if g == "fish" or not (foods.has(g) or GoodsLive.has(GoodsLive.key_of(g))) or int(st.service) >= idx.size():
@@ -2214,6 +2258,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			by_good[g] = []
 		if not (by_good[g] as Array).has(k):
 			by_good[g].append(k)
+			far_of[k] = st.get("way_from", {})
 	for so in w.get("stores", []):
 		if int(so.service) >= idx.size():
 			continue
@@ -2295,7 +2340,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			var best := ""
 			var be := INF
 			var near: Array = (by_good[g] as Array).filter(func(k): return (at_key[k] as Vector2).distance_to(h.m) <= reach * 3.0)
-			near.sort_custom(func(a, b): return (at_key[a] as Vector2).distance_squared_to(h.m) < (at_key[b] as Vector2).distance_squared_to(h.m))
+			near.sort_custom(func(a, b): return [float(far_of[a].get(hid, INF)), (at_key[a] as Vector2).distance_squared_to(h.m)] < [float(far_of[b].get(hid, INF)), (at_key[b] as Vector2).distance_squared_to(h.m)])
 			for k in near.slice(0, int(NewTime.cfg.get("ways_tried", 2))):   # T5: the ways to the nearest two stalls only
 				var e: float = way.call(h.m, at_key[k])
 				if e < be:
@@ -2563,7 +2608,7 @@ func live_spot(key: String, T: Dictionary):
 	if key == StockLive.HEAP:
 		return T.get("plan", {}).get("heap_at")
 	if key.get_slice(":", 0) in StockLive.OWN:
-		return T.get("plan", {}).get("spots", {}).get(key)
+		return StockLive.own_spot(key, T)
 	var kind := key.get_slice(":", 0)
 	var rest := key.substr(kind.length() + 1)
 	match kind:

@@ -23,6 +23,8 @@ static func ways(f, tid: int) -> Dictionary:
 	for L in P.get("landings", []):
 		if str(L.get("crew", "")) != "rod" and not bool(L.get("there", false)) and str(L.get("to", "")) != "" and not is_inf(float(L.eff)):
 			add.call(str(L.get("good", "fish")), "land:" + str(L.house), str(L.to), L.at, f.live_spot(str(L.to), T))
+			for s in L.get("near", []):                          # (O11: stalls nearer than that, which get theirs first)
+				add.call(str(L.get("good", "fish")), "land:" + str(L.house), str(s[1]), L.at, f.live_spot(str(s[1]), T))
 	for li in P.get("links", []):
 		if not is_inf(float(li.eff)):
 			for g in li.get("goods", ["fish"]):

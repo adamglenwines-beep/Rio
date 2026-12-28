@@ -626,7 +626,7 @@ func _place_name(at: Vector2) -> String:
 
 ## K3: is this good carried live, a crate at a time?
 func is_live_food(key: String) -> bool:
-	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.goods().has(key)))
+	return CarryNow.is_live(key)
 
 
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what

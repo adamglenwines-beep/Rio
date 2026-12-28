@@ -117,15 +117,15 @@ static func near_ways(D: LiveDay, e: LiveDay.Way) -> Array:
 
 
 static func near_lands(D: LiveDay, e: LiveDay.Land) -> Array:
-	if e.near == null:
-		e.near = []
+	if e.mates == null:
+		e.mates = []
 		if not e.no_way and gathers(e.L):
 			for o: LiveDay.Land in D.lands_to.get(e.to, []):
 				if o != e and not o.no_way and gathers(o.L):
 					var pools := _both(D, e.key, o.key, float(e.L.eff), float(o.L.eff), float(e.L.get("eff_cart", e.L.eff)), float(o.L.get("eff_cart", o.L.eff)), e.groups, o.groups, true)
 					if not pools.is_empty():
-						e.near.append([o, pools])
-	return e.near
+						e.mates.append([o, pools])
+	return e.mates
 
 
 static func _both(D: LiveDay, a: String, b: String, ea: float, eb: float, ca: float, cb: float, mine: Array, theirs: Array, help: bool) -> Dictionary:

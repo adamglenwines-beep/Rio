@@ -166,26 +166,34 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 		"speed": speed, "end": t0 + rest + walk}
 
 
+static func day_way(hh: Households, a: Vector2, b: Vector2, grade: float) -> PackedVector2Array:
+	var _fn := FreezeLog.now()
+	hh.hooks(a, hh.y_of(a))
+	hh.hooks(b, hh.y_of(b))
+	_fn = FreezeLog.fine("trips: on to the lanes", _fn)
+	hh.tree_from(a, hh.y_of(a), grade)
+	_fn = FreezeLog.fine("trips: tree", _fn)
+	var out := _fine(route(hh, a, b, grade))
+	FreezeLog.fine("trips: way", _fn)
+	return out
+
+
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
 ## [{"home", "stall"}]. `seed` keeps the times the same from day to day. (O11: who carries goods is no trip of these: he is one of the live carriers.)
 ## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home.
-static func day(hh: Households, houses: Array, sellers: Array, seed: int, gatherers := []) -> Array:
+static func day(hh: Households, houses: Array, sellers: Array, seed: int, gatherers := [], cache := {}, asked = null) -> Array:   # (N5c: `cache` = ways found ahead, `asked` = a list: which others it needs is only written down there, and what it gives back is worth nothing)
 	ready()
 	var out := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var cache := {}
 	var way := func(a: Vector2, b: Vector2, grade: float) -> PackedVector2Array:
 		var key := "%s|%s|%s" % [a, b, grade]
 		if not cache.has(key):
-			var _fn := FreezeLog.now()
-			hh.hooks(a, hh.y_of(a))
-			hh.hooks(b, hh.y_of(b))
-			_fn = FreezeLog.fine("trips: on to the lanes", _fn)
-			hh.tree_from(a, hh.y_of(a), grade)
-			_fn = FreezeLog.fine("trips: tree", _fn)
-			cache[key] = _fine(route(hh, a, b, grade))
-			FreezeLog.fine("trips: way", _fn)
+			if asked != null:
+				if not asked.any(func(q): return q[3] == key):
+					asked.append([a, b, grade, key])
+				return PackedVector2Array([a, b])
+			cache[key] = day_way(hh, a, b, grade)
 		return cache[key]
 	for h in houses:                                        # water: there and back, twice a day
 		if h.get("water_at") == null:

@@ -32,6 +32,16 @@ static func has(good: String) -> bool:
 	return goods().has(good)
 
 
+## Where a place of its own stands (OWN: "in", "site", "quay", "aside"): as today's plan has it, else by its name, which holds the spot. The one place to ask for that: a figure on the road,
+## an arrow, a number. (A plan names only what it needs now: who walks back from a site that is finished, or from what was set aside and is all gone, still comes from somewhere.)
+static func own_spot(key: String, T: Dictionary):
+	var at = T.get("plan", {}).get("spots", {}).get(key)
+	if at != null:
+		return at
+	var xz := key.get_slice(":", 1).get_slice("#", 0).trim_suffix("+").split(",")
+	return Vector2(float(xz[0]), float(xz[1])) if xz.size() == 2 and xz[0].is_valid_float() and xz[1].is_valid_float() else null
+
+
 ## Is this one of the places where the stock lies?
 static func is_store(key: String) -> bool:
 	return key == HEAP or key.begins_with("store:") and not key.ends_with(":gone")
@@ -350,7 +360,7 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 	at_key[HEAP] = heap
 	if not (P.places as Array).has(HEAP):
 		P.places.append(HEAP)
-	var by_quay := _near(stores, quay)
+	var by_quay := by_way(stores, quay, way)
 	P["stock_at"] = str(by_quay[0][0]) if not by_quay.is_empty() else HEAP
 	# 1. the makers
 	var by := {}
@@ -366,11 +376,9 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 			elif stores.is_empty():
 				eff = way.call(at_of[house], heap)
 			else:
-				for s in _near(stores, at_of[house]).slice(0, 2):     # (the nearest two as the crow flies are enough to look at)
-					var e: float = way.call(at_of[house], s[1])
-					if e < eff or to == HEAP:
-						eff = e
-						to = str(s[0])
+				var s: Array = by_way(stores, at_of[house], way, house)[0]
+				to = str(s[0])
+				eff = way.call(at_of[house], s[1])
 			by[k] = {"house": k, "at": at_of[house], "n": 0, "own": [], "fams": 1, "to": to, "good": good, "park": "house", "row": 0.0, "eff": eff, "hour": LiveFish.ready_hour(house, good),
 				"ashore": LiveFish.ready_hour(house, good), "keep": 0, "stock": true}
 			P.landings.append(by[k])
@@ -391,7 +399,7 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 		var stalls := stall_keys.filter(func(s): return str(s[1]) == g and at_key.has(s[0])).map(func(s): return str(s[0]))
 		for sk in stalls:
 			if not P.links.any(func(li): return str(li.to) == sk and (li.goods as Array).has(g)):   # (no store house within its reach of this stall: the nearest one serves it, as the day's sum did)
-				var near := _near(from, at_key[sk])
+				var near := by_way(from, at_key[sk], way)
 				if P.has("book"):                                      # O12: not one he has switched off
 					near = near.filter(func(o): return Choices.allows(P.book, g, Choices.name_at("store", o[1]) if is_store(str(o[0])) and str(o[0]) != HEAP else str(o[0]), Choices.name_at("stall", at_key[sk])))
 				if near.is_empty():
@@ -423,7 +431,7 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 	(P.get_or_add("spots", {}) as Dictionary)[key] = spot
 	if not (P.places as Array).has(key):
 		P.places.append(key)
-	var from := _near(stores if not stores.is_empty() else [[HEAP, P.heap_at]], spot)
+	var from := by_way(stores if not stores.is_empty() else [[HEAP, P.heap_at]], spot, way)
 	if P.has("book"):                                            # O12: only from where the player lets it come
 		from = from.filter(func(s): return Choices.allows(P.book, good, Choices.name_at("store", s[1]) if str(s[0]) != HEAP else HEAP, key))
 		if from.is_empty():
@@ -440,8 +448,16 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 		P.links.append(li)
 
 
-## These places, the nearest first (as the crow flies).
-static func _near(places: Array, at: Vector2) -> Array:
-	var out := places.duplicate()
-	out.sort_custom(func(a, b): return [(a[1] as Vector2).distance_squared_to(at), a[0]] < [(b[1] as Vector2).distance_squared_to(at), b[0]])
-	return out
+## These places, the shortest way first: by the real way of who carries (Adam: always the shortest suitable trip), never in a straight line. places: [[key, spot, {house: effort} (may be left out)], ...];
+## way(a, b) = effort; house: whose door `at` is: how far each house is from every store house and stall the day's sum knows already (Trades: way_from), so that only the first `tries` ways are looked for.
+static func by_way(places: Array, at: Vector2, way: Callable, house := "", tries := 2) -> Array:
+	if places.size() < 2:
+		return places
+	var known := func(p: Array) -> float: return float(p[2].get(house, INF)) if house != "" and p.size() > 2 and p[2] is Dictionary else INF
+	var out := places.map(func(p): return [known.call(p), (p[1] as Vector2).distance_squared_to(at), str(p[0]), p])
+	out.sort()
+	var n := mini(tries, out.size()) if not is_inf(float(out[0][0])) else out.size()   # (nothing is known of a spot that is no door: then all of them, a town has few)
+	for i in out.size():
+		out[i] = [float(way.call(at, out[i][3][1])) if i < n else INF, i, out[i][3]]
+	out.sort()
+	return out.map(func(p): return p[2])

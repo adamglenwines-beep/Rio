@@ -151,8 +151,17 @@ static func stores_of(f, tid: int) -> Array:
 	for i in f.services.size():
 		var s: Dictionary = f.services[i]
 		if int(s.get("town", 0)) == tid and Trades.cfg.get("stores", {}).has(str(s.kind)) and not s.has("site"):
-			out.append(["store:%d" % i, s.at])
+			var known := {}
+			for so in (f.trade_by if "trade_by" in f else {}).get(tid, {}).get("stores", []):    # (how far each house is from it, as the day's sum knows)
+				if str(so.key) == str(s.at):
+					known = so.get("way_from", {})
+			out.append(["store:%d" % i, s.at, known])
 	return out if not out.is_empty() else [[StockLive.HEAP, f.heap_spot(tid)]]
+
+
+## The same, the shortest way to this spot first (`id`: the house it is at, "" = none).
+static func _by_way(f, stores: Array, at: Vector2, id := "") -> Array:
+	return StockLive.by_way(stores, at, f.build_way, id)
 
 
 static func _aside(store: Vector2, key: String) -> String:
@@ -221,7 +230,7 @@ static func before(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 ## already let go for it (StockLive.settle), or what only came into the stock by its number since, is counted in anew.
 static func _set_aside(f, tid: int, T: Dictionary, book: Dictionary, key: String) -> void:
 	var o: Dictionary = orders[key]
-	var stores := StockLive._near(stores_of(f, tid), o.at)
+	var stores := _by_way(f, stores_of(f, tid), o.at, str(o.id))
 	var there := StockLive.in_stores(T)
 	for g in o.fresh:
 		var n := int(o.fresh[g])
@@ -257,7 +266,7 @@ static func _rehome(f, tid: int, T: Dictionary) -> void:
 			if orders.has(key):
 				var items: Array = T.places[k]
 				T.places.erase(k)
-				LiveFish._put(T, _aside(StockLive._near(stores, orders[key].at)[0][1], key), items)
+				LiveFish._put(T, _aside(_by_way(f, stores, orders[key].at, str(orders[key].id))[0][1], key), items)
 				_patch(f, tid, T, key)
 
 
@@ -360,7 +369,7 @@ static func _lay(f, tid: int, T: Dictionary, P: Dictionary, key: String) -> Arra
 		P.places.append(key)
 	var stores := stores_of(f, tid)
 	if back:
-		var s: Array = StockLive._near(stores, S.at)[0]
+		var s: Array = _by_way(f, stores, S.at)[0]
 		add.call(key, str(s[0]), S.at, s[1], str(s[0]))
 	else:
 		for k in _asides(T, key):
@@ -404,7 +413,7 @@ static func call_off(f, key: String) -> Dictionary:
 		at_once[g] = int(o.fresh[g])
 	orders.erase(key)
 	if not T.is_empty():
-		var stores := StockLive._near(stores_of(f, tid), o.at)
+		var stores := _by_way(f, stores_of(f, tid), o.at, str(o.id))
 		for k in _asides(T, key):
 			var into: Array = stores[0]
 			for s in stores:
