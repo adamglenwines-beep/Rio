@@ -5,12 +5,12 @@
 
 A small, flat, hand-laid Ligurian scene to judge the look in a real engine before moving the
 game: a round piazza with a fountain, one lane, and six houses. No generator, terrain, sea,
-trees or gameplay. Built with Godot 4.7.2.
+trees or gameplay. Built with Godot 4.8 (since v1.533; v1.532 and older: Godot 4.7.2).
 
 ## See it
 - **Browser:** https://adamglenwines-beep.github.io/Rio/godot-web/ (uses Godot's simpler
   "Compatibility" renderer, so it is flatter than the PC version).
-- **On a PC (the view that counts):** download Godot 4.7 (free, no install) from
+- **On a PC (the view that counts):** download Godot 4.8 (free, no install) from
   https://godotengine.org/download, choose Import, pick `godot/project.godot`, then press F5.
   This uses the full Forward+ renderer. Since v1.6 the PC version has its own lighting set-up:
   real bounced light (SDFGI), contact shading (SSAO + SSIL), reflections on the water (SSR) and
