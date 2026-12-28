@@ -107,23 +107,13 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 	}
 	for k in ["when", "day", "town_names", "families"]:
 		d._head[k] = d[k]
-	var out: Dictionary = d.duplicate(true) if copy else _clean(d)
-	out["ways"] = KeptWays.to_save(field)                     # LD1: packed when it is written (_text)
-	return out
-
-
-## The text of a save. LD1: the ways are packed small first.
-static func _text(d: Dictionary, clean := false) -> String:   # (clean: nothing in it that cannot be written)
-	if typeof(d.get("ways")) == TYPE_DICTIONARY:
-		d["ways"] = KeptWays.pack(d.ways)
-	return var_to_str(d if clean else _clean(d))
+	return d.duplicate(true) if copy else _clean(d)
 
 
 ## Issue 12 (v1.142): a scene rebuild that is not a load (a Test tools switch such as Crooked or
 ## Colours) keeps the families' levels and the rest of the per-scene state the same way a load does.
 static func keep_for_reload(field: Node) -> void:
 	var d := collect(field)
-	KeptWays.reset()                                           # (the switch may be one that changes the ways)
 	pending = d.field
 	spots = d.plot_spots
 	moved = {}
@@ -137,7 +127,7 @@ static func save(field: Node, slot: String) -> bool:
 	if f == null:
 		last_note = "Could not save (error %d)." % FileAccess.get_open_error()
 		return false
-	f.store_string(_text(collect(field), true))
+	f.store_string(var_to_str(collect(field)))
 	f.close()
 	last_note = "Saved to %s." % slot_name(slot)
 	if SLOTS.has(slot) and slot != "auto":
@@ -159,7 +149,7 @@ static var _writing := -1                 # the worker's job (-1: none)
 static func _write(to: String, d: Dictionary) -> void:
 	var f := FileAccess.open(to, FileAccess.WRITE)
 	if f != null:
-		f.store_string(_text(d))
+		f.store_string(var_to_str(_clean(d)))
 		f.close()
 
 
@@ -303,7 +293,6 @@ static func load_into_statics(slot: String) -> bool:
 		for bk in (Towns.books as Dictionary).values():
 			stocks.append(bk.get("stock", {}))
 		Records.seen_from_past(stocks)
-	KeptWays.from_save(d.get("ways", ""))                     # LD1
 	Upgrades.approved = d.upgrades.approved
 	if (d.upgrades as Dictionary).has("automatic"):            # overnight 9 (older saves keep the setting as it is)
 		Upgrades.auto = bool(d.upgrades.automatic)

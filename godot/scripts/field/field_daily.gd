@@ -1960,25 +1960,6 @@ func _live_join(tid: int, w: Dictionary) -> void:
 		GoodsLive.join(T, w)
 
 
-func _efforts_ground() -> int:
-	return hash([Levelling.pads, Levelling.stands, Terraces.turn, feet()._seen, hill])
-
-
-## LD1: the efforts that came with the save, of ways known to be the right ones for the ground as it is now (KeptWays).
-func efforts_known(of: Dictionary, ways: Dictionary) -> void:
-	var ground := _efforts_ground()
-	if ground != _efforts_for:
-		_efforts_for = ground
-		_efforts = {}
-	for k in of:
-		_efforts[k] = [ways[k], of[k]]
-
-
-## LD1: is the plan of the day still to be made after a load, or for something built just now? (It decides when the fish is landed, and so when the boats sail.)
-func day_plan_due() -> bool:
-	return LiveFish.on() and spread and not Pace.old and _live_sig != _live_key()
-
-
 ## L2: the day's plan for the live fish of a town, from what the daily sum decided (trade_by) and the town as it
 ## stands: where each boat lands and where its catch goes, which stalls each store house serves, which stall each
 ## family shops at, and the carriers. Ways are found along the lanes (track_way) and remembered until they change.
@@ -1987,7 +1968,7 @@ func live_plan(tid: int) -> Dictionary:
 		moorings().refresh()
 	feet().look()
 	walk_facts()
-	var ground := _efforts_ground()
+	var ground := hash([Levelling.pads, Levelling.stands, Terraces.turn, feet()._seen, hill])
 	if ground != _efforts_for:
 		_efforts_for = ground
 		_efforts = {}
