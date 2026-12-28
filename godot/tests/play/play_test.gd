@@ -165,6 +165,8 @@ func _in_route(to: int, good: String, boat: String) -> String:
 			for fr in 2:
 				await game.get_tree().process_frame
 			var h := card.find_child("HoverBox", true, false)
+			if h == null:                                          # the picked one: it stands in the box itself
+				h = card.find_child("RouteFacts", true, false)
 			_in_said[nm] = " ".join(h.find_children("*", "Label", true, false).map(func(l): return l.text)) if h != null else ""
 	var by := card.find_child("RouteByLand" if boat == "land" else "RouteBoat_" + boat, true, false) as Button
 	if by == null or by.disabled:                               # it is grey: its reason

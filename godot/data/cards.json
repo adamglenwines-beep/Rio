@@ -14,6 +14,7 @@
  "chart": {"rect": [-492, -657, 1415, 963], "sail": 74, "round": 3},
  "words": {
   "title": "%s %s", "beach": "beach",
+  "spring": "Choose a spring",
   "tabs": {"boats": "Boats", "routes": "Routes", "found": "New town"},
   "boats": {"gozzo": "Gozzo", "tartana": "Tartana", "leudo": "Leudo", "land": "By land"},
   "free": "%s: free / all", "berths": "Berths in use",

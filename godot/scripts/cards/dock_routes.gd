@@ -369,13 +369,13 @@ func _box() -> void:
 		var b := CardKit.choice(bg, "RouteBoat_" + k, k, CardKit.say("boats." + k), k == str(P.boat) and not bool(P.land), _take.bind({"boat": k, "land": false}), str(e[1]) == "", Vector2(wide, 84), 54)
 		if str(e[1]) != "":
 			CardKit.why(b, str(e[1]))
-		else:
+		elif k != str(P.boat) or bool(P.land):                    # (what the picked one does stands below)
 			CardKit.hover(b, _compares.bind(k), 240.0)
 	if bool(O.land.can):                                      # C3: no boat, no coin, but only what the carriers can take
 		var b := CardKit.choice(bg, "RouteByLand", "carriers", CardKit.say("boats.land"), bool(P.land), _take.bind({"land": true}), str(O.land.why) == "", Vector2(wide, 84), 54)
 		if str(O.land.why) != "":
 			CardKit.why(b, str(O.land.why))
-		else:
+		elif not bool(P.land):
 			CardKit.hover(b, _compares.bind("land"), 240.0)
 	if not bool(P.land):
 		var h := CardKit.row(right, 6)
@@ -398,7 +398,7 @@ func _box() -> void:
 		CardKit.spacer(h)
 		var turn := func(by: int) -> void: _take({e[1]: str(e[2][posmod(at + by, e[2].size())][0])})
 		CardKit.square(h, "Route%sBack" % str(e[0]).capitalize(), "left", turn.bind(-1), true, 36)
-		var l := CardKit.label(h, str(e[2][at][1]), 18, "700")
+		var l := CardKit.label(h, _first_big(str(e[2][at][1])), 18, "700")
 		l.custom_minimum_size.x = 116
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		CardKit.square(h, "Route%sNext" % str(e[0]).capitalize(), "right", turn.bind(1), true, 36)
@@ -419,6 +419,10 @@ func _box() -> void:
 	var p := all.get_parent() as Control
 	p.reset_size()
 	p.position = Vector2(580.0, float(CardKit.cfg.dock.height) - 20.0 - p.size.y)
+
+
+static func _first_big(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
 
 
 ## The same load by this boat, or by land: what it takes, when it is there, what it costs.

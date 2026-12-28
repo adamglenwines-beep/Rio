@@ -8,7 +8,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["SAVE", "ROUTES", "BEACH"]
+	return ["SAVE", "ROUTES", "BEACH", "STATES"]
 
 
 func box() -> Node:
@@ -194,6 +194,7 @@ func _BEACH() -> void:
 	check(_texts("RouteFacts").contains("Beach, a day"), "it says what a beach takes a day: %s" % _texts("RouteFacts"))
 	await _panel("beach_new")
 	await pt._in_key(KEY_ESCAPE)
+	Boatyard.add(f.boat_book(b), "gozzo")
 	var well: Dictionary = {}
 	for s in f.services:
 		if Towns.is_well(str(s.kind)) and int(s.get("town", 0)) == b:
@@ -211,6 +212,30 @@ func _BEACH() -> void:
 	await press("RouteAdd")
 	check(Routes.list.size() == n + 1, "and it sends a gozzo from its beach")
 	await _panel("beach_town_on")
+
+
+## What a row says when its boat cannot sail (set by the script), and that New route's reasons are the same.
+func _STATES() -> void:
+	var a: int = Towns.ids()[0]
+	var L := []
+	for r in Routes.from_town(a):
+		Routes.pause(r, false)
+		if not L.any(func(x): return Routes.key_of(x) == Routes.key_of(r)):
+			L.append(r)
+	L[0]["no_berth"] = true
+	if L.size() > 1:
+		L[1]["short"] = 5
+		L[1]["waiting"] = 7
+	var held: Dictionary = L[-1]
+	held["boat"] = "leudo"                                        # (too deep for this harbour)
+	await _dock_card(a)
+	check(_texts("Route_%d" % int(L[0].id)).contains("No free berth"), "no berth: %s" % _texts("Route_%d" % int(L[0].id)))
+	check(_texts("Route_%d" % int(held.id)).contains("Too shallow"), "too shallow: %s" % _texts("Route_%d" % int(held.id)))
+	if L.size() > 2:
+		await point("Route_%d" % int(L[1].id))
+		check(hint().contains("Left behind") and hint().contains("On the quay"), "what stayed behind: " + hint())
+	await _panel("states")
+	await pt._in_key(KEY_ESCAPE)
 
 
 ## The pictures for docs/progress: the town behind the card, by day (--look, the PC renderer).
