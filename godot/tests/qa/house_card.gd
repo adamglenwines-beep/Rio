@@ -183,15 +183,15 @@ func _TALL() -> void:
 		await press("Work")
 		await press("Fn_furniture_maker")
 		M = [Uses.house_near(f.plots.houses, fp)]
-	Towns.book(int(M[0].town)).stock["wood"] = 5
 	await _secs(float(Coin.cfg.rent.every_seconds) * 1.1)
-	Towns.book(int(M[0].town)).stock["wood"] = 5
-	f.refresh(false)
+	var mt := int(M[0].town)
+	var low := Trades._rests("all", "furniture", 1, 1, [0, 0, 0, 0, 5], {"at": M[0].m, "id": f.house_id(M[0])})      # (what the rules say when the timber is low, laid on this house)
+	f.trade_by[mt]["why"] = [low]
 	var c := await show(Uses.house_near(f.plots.houses, M[0].m))
 	check(str(c.h.get("use", "")) == "furniture_maker", "a furniture maker's house: " + texts("CardTitle"))
 	var said := await point("Work")
 	print("  maker: ", said)
-	check(said.contains("timber is low"), "it says that the town's timber is low")
+	check(said.contains("Waiting: the town's timber is low (5)"), "it says that the town's timber is low")
 	await _panel("furniture_maker")
 
 
