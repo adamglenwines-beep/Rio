@@ -46,13 +46,12 @@ static func carriers(T: Dictionary, mules := -1) -> Dictionary:
 
 
 ## Somebody sets out (LiveFish._send tells it): what each day's record needs: T.carried = {day: {"who": {kind: {"trips", "n", "hours"}}, "good": {good: {kind: crates}}, "late": {good: crates}, "in": {good: {store house: crates}}}}.
-static func went(T: Dictionary, id: String, items: Array, from: float, until: float, to: String, first := true) -> void:
+static func went(T: Dictionary, id: String, items: Array, from: float, until: float, to: String) -> void:
 	var D := _day(T, int(T.day))
 	var k := kind_of(id)
 	var W: Dictionary = D.who.get_or_add(k, {"trips": 0, "n": 0, "hours": 0.0})
-	if first:                                                 # (O6: the further stops of a round are the same trip)
-		W.trips = int(W.trips) + 1
-		W.hours = float(W.hours) + until - from
+	W.trips = int(W.trips) + 1
+	W.hours = float(W.hours) + until - from
 	for b in items:
 		W.n = int(W.n) + int(b[0])
 		var G: Dictionary = D.good.get_or_add(LiveFish.food_of(b), {})
@@ -83,11 +82,11 @@ static func evening(T: Dictionary) -> void:
 	var at_store := {}
 	var at := []
 	for w in waiting(T):
-		if str(w.why) in ["none", "busy", "load", "own", "night", "barred"]:
+		if str(w.why) in ["none", "busy", "load", "own", "night"]:
 			late[w.good] = int(late.get(w.good, 0)) + int(w.n)
 			if str(w.at).begins_with("store:"):
 				at_store[w.good] = int(at_store.get(w.good, 0)) + int(w.n)
-			at.append({"at": w.at, "good": w.good, "n": w.n, "why": str(w.why) if str(w.why) in ["none", "barred"] else "busy", "since": w.since})
+			at.append({"at": w.at, "good": w.good, "n": w.n, "why": "none" if str(w.why) == "none" else "busy", "since": w.since})
 	D["late"] = late
 	var n := LiveFish._sum(late.values().map(func(x): return [x]))
 	T["short_days"] = int(T.get("short_days", 0)) + 1 if n >= int(RealCarry.cfg.waits.short.crates) else 0      # how many days running so much was left
@@ -167,15 +166,7 @@ static func lying(T: Dictionary, places: Array) -> Dictionary:
 		for b in T.get("places", {}).get(p, []):
 			if int(b[0]) > 0:
 				out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
-	for ld in T.get("loads", []):                              # (O6: whoever fetches it on his round is not here yet)
-		if ld.has("fetched") and places.has(str(ld.from)) and not _fetched(T, ld):
-			for b in ld.items:
-				out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
 	return out
-
-
-static func _fetched(T: Dictionary, ld: Dictionary) -> bool:
-	return not ld.has("fetched") or float(ld.set) + float(ld.fetched) <= float(T.hour) + 0.0001
 
 
 ## What is on its way there at this moment: {good: crates}.
@@ -191,7 +182,7 @@ static func leaving(T: Dictionary, places: Array) -> Dictionary:
 static func _road(T: Dictionary, places: Array, end: String) -> Dictionary:
 	var out := {}
 	for ld in T.get("loads", []):
-		if places.has(str(ld[end])) and str(ld.who) != "shopper" and _fetched(T, ld):
+		if places.has(str(ld[end])) and str(ld.who) != "shopper":
 			for b in ld.items:
 				if int(b[0]) > 0:
 					out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
@@ -215,7 +206,6 @@ static func on_road(T: Dictionary, to: String) -> Dictionary:
 ## Every heap that is to go somewhere and lies: [{"at" (place), "good", "n", "to", "since" (hours it has lain), "why"}], one entry a place and good. why (data/real_carry.json waits):
 ##   none = the town has nobody who could carry it    busy = all who could are out        load = somebody is free and waits until there is a full load for him    own = its own family comes for it first, others help a little later
 ##   night = nobody sets out in the dark              no_way = no lane leads there        full = there is no room where it is to go
-##   barred = O12: the player has forbidden everybody who could go this way (his mules are gone since, or steps were built)
 static func waiting(T: Dictionary) -> Array:
 	var out := []
 	if (T.get("plan", {}) as Dictionary).is_empty():
@@ -229,7 +219,7 @@ static func waiting(T: Dictionary) -> Array:
 		if n <= 0 or e.to == "" or not bool(e.L.get("landed", false)):
 			continue
 		var room := StockLive.room_at(T, e.to, e.good)
-		var why := "barred" if e.L.has("barred") else "no_way" if is_inf(float(e.L.eff)) else "full" if room <= 0 else "night" if night else _why(T, e.groups, t, t - LiveFish.since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h), e.L.get("may", {}))
+		var why := "no_way" if is_inf(float(e.L.eff)) else "full" if room <= 0 else "night" if night else _why(T, e.groups, t, t - LiveFish.since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h))
 		_put(out, seen, T, e.key, e.good, mini(n, room) if room > 0 else n, e.to, why)
 	var left := {}                                             # a heap from which several ways start is counted once
 	for e in D.links:
@@ -248,7 +238,7 @@ static func waiting(T: Dictionary) -> Array:
 			if n <= 0:
 				continue
 			var helped: bool = (not e.own or t >= WorksLive.fetch_hour(T, e.wait, g)) and (not e.late or t >= BoatsLive.fetch_hour(T, e.from, g))
-			_put(out, seen, T, e.from, g, n, e.to, "no_way" if is_inf(e.eff) else "night" if night else _why(T, e.groups, t, helped, e.may))
+			_put(out, seen, T, e.from, g, n, e.to, "no_way" if is_inf(e.eff) else "night" if night else _why(T, e.groups, t, helped))
 			left[k] = int(left[k]) - n
 	return out
 
@@ -264,7 +254,7 @@ static func _put(out: Array, seen: Dictionary, T: Dictionary, at: String, good: 
 
 
 ## Why does nobody set out? helped: those who only help (the town at a maker's, the family that needs it) may come by now.
-static func _why(T: Dictionary, groups: Array, t: float, helped: bool, may := {}) -> String:
+static func _why(T: Dictionary, groups: Array, t: float, helped: bool) -> String:
 	var any := false
 	var soon := false
 	var town_out := false
@@ -278,7 +268,7 @@ static func _why(T: Dictionary, groups: Array, t: float, helped: bool, may := {}
 			soon = true
 		elif not g.help and kind_of(str(g.ids[0])) in KINDS:
 			town_out = true                                    # (the town's carriers are the first who should come, and are out)
-	return "own" if soon and not town_out else "busy" if any else "none" if not may.values().has(-1) else "barred"
+	return "own" if soon and not town_out else "busy" if any else "none"
 
 
 ## The ways of the plan in force. What the rules keep is used when it is of this plan; else (paused, just after a change) it is made for this look alone and leaves no trace.
@@ -313,10 +303,10 @@ static func waits_of(tid: int) -> Array:
 static func want(tid: int, good := "", places := []) -> Dictionary:
 	var out := {"n": 0, "why": ""}
 	for w in waits_of(tid):
-		if not str(w.why) in ["none", "busy", "barred"] or (good != "" and str(w.good) != good) or not (places.is_empty() or places.has(w.at) or (w.tos as Array).any(func(p): return places.has(p))):
+		if not str(w.why) in ["none", "busy"] or (good != "" and str(w.good) != good) or not (places.is_empty() or places.has(w.at) or (w.tos as Array).any(func(p): return places.has(p))):
 			continue
 		out.n = int(out.n) + int(w.n)
-		out.why = str(w.why) if out.why == "" or str(w.why) in ["none", "barred"] else out.why
+		out.why = str(w.why) if out.why == "" or str(w.why) == "none" else out.why
 	return out
 
 
