@@ -1901,6 +1901,23 @@ func _bar_update() -> void:
 		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
+	_bar_fit()
+
+
+## REV1 (28 Dec 2026): a big town with boats of every kind and thousands in store has more in its bar than the screen is wide, and Map was cut off at the edge: the pictures move closer
+## together then, as far as is needed, and after that the name plate gets shorter.
+func _bar_fit() -> void:
+	var row := town_btn.get_parent() as HBoxContainer
+	var sb := (row.get_parent() as Control).get_theme_stylebox("panel")
+	var room: float = get_viewport().get_visible_rect().size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT)
+	town_btn.custom_minimum_size.x = float(TownBar.cfg.plate_width)
+	for gap in range(int(TownBar.cfg.gap), -1, -1):
+		for box in [row, row.get_node("Left"), row.get_node("Right")]:
+			if (box as Control).get_theme_constant("separation") != gap:
+				(box as Control).add_theme_constant_override("separation", gap)
+		if row.get_combined_minimum_size().x <= room:
+			return
+	town_btn.custom_minimum_size.x = maxf(float(TownBar.cfg.plate_least), float(TownBar.cfg.plate_width) - (row.get_combined_minimum_size().x - room))
 
 
 ## A click on a number: the camera goes to the cause, or the production screen opens.

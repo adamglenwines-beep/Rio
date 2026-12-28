@@ -1530,6 +1530,63 @@
       ]
      }
     }
+   },
+   "sack_truck": {
+    "file": "kit/props/street/sack_truck.glb",
+    "description": "Sack truck of wood with two small iron-rimmed wheels and an iron plate, standing upright (HC2). Empty; RopeBox / RopeRound: the rope round its load.",
+    "slots": [
+     "Iron",
+     "Wood",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.53,
+     "d": 0.46,
+     "h": 1.22,
+     "min_z": 0.0
+    },
+    "tris": 1828,
+    "tris_unique": 1828,
+    "ao_baked": true,
+    "variants": {
+     "Empty": {
+      "size_m": {
+       "w": 0.53,
+       "d": 0.46,
+       "h": 1.22,
+       "min_z": 0.0
+      },
+      "tris": 1216,
+      "children": [
+       "Empty_frame",
+       "Empty_wheels"
+      ]
+     },
+     "RopeBox": {
+      "size_m": {
+       "w": 0.58,
+       "d": 0.42,
+       "h": 0.11,
+       "min_z": -0.06
+      },
+      "tris": 256,
+      "children": [
+       "RopeBox_mesh"
+      ]
+     },
+     "RopeRound": {
+      "size_m": {
+       "w": 0.54,
+       "d": 0.57,
+       "h": 0.11,
+       "min_z": -0.06
+      },
+      "tris": 356,
+      "children": [
+       "RopeRound_mesh"
+      ]
+     }
+    }
    }
   }
  }
