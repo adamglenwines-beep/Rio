@@ -3421,39 +3421,42 @@ godot/scripts/island.gd:438 static func sea_shelf() -> bool
 ```
 
 ## godot/scripts/island_trees.gd
-23.6 KB, 624 lines. The trees of the islands (v1.230, drawing only; no rule reads them): olives on the olive
+26.6 KB, 686 lines. The trees of the islands (v1.230, drawing only; no rule reads them): olives on the olive
 ```
-godot/scripts/island_trees.gd:25 static func cfg() -> Dictionary
-godot/scripts/island_trees.gd:31 static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial
-godot/scripts/island_trees.gd:39 static func meshes(kind: String) -> Dictionary
-godot/scripts/island_trees.gd:68 func build() -> void
-godot/scripts/island_trees.gd:97 func _late_palms() -> void
-godot/scripts/island_trees.gd:116 func new_town() -> void
-godot/scripts/island_trees.gd:138 func planted() -> void
-godot/scripts/island_trees.gd:183 func _all() -> Array
-godot/scripts/island_trees.gd:187 func _key(t: Array) -> Array
-godot/scripts/island_trees.gd:193 func _add(list: Array) -> Array
-godot/scripts/island_trees.gd:206 func _process(_dt: float) -> void
-godot/scripts/island_trees.gd:222 func _batch(key: Array, trees: Array) -> Dictionary
-godot/scripts/island_trees.gd:281 func _slope(p: Vector2) -> float
-godot/scripts/island_trees.gd:285 func _one(rng: RandomNumberGenerator, kind: String, p: Vector2, sz: Array) -> Array
-godot/scripts/island_trees.gd:290 func _fill(list: Array, rng: RandomNumberGenerator, r: Dictionary, F: Dictionary, mix: Dictionary) -> void
-godot/scripts/island_trees.gd:312 func _wild(list: Array, rng: RandomNumberGenerator) -> void
-godot/scripts/island_trees.gd:350 static func boat_ground(at: Vector2, dir: Vector2, launch: float, ln: float, bm: float) -> PackedVector2Array
-godot/scripts/island_trees.gd:355 static func off_ground(p: Vector2, poly: PackedVector2Array) -> float
-godot/scripts/island_trees.gd:367 func _read_boats() -> void
-godot/scripts/island_trees.gd:378 func boats_moved() -> void
-godot/scripts/island_trees.gd:388 func _boat_places() -> Array[PackedVector2Array]
-godot/scripts/island_trees.gd:400 func taken(p: Vector2) -> bool
-godot/scripts/island_trees.gd:428 func _hangs(p: Vector2, here: Vector4) -> bool
-godot/scripts/island_trees.gd:433 func rehide(pace = null) -> void
-godot/scripts/island_trees.gd:451 func _place(b: Dictionary, i: int) -> bool
-godot/scripts/island_trees.gd:484 static func _crop(p: Vector2) -> bool
-godot/scripts/island_trees.gd:493 func on_new_ground(r: Rect2) -> void
-godot/scripts/island_trees.gd:504 func give_way(new: Array) -> bool
-godot/scripts/island_trees.gd:531 func add_button(box: Control) -> void
-godot/scripts/island_trees.gd:541 func _palms(list: Array, rng: RandomNumberGenerator) -> void
-godot/scripts/island_trees.gd:594 func _oleanders(list: Array, rng: RandomNumberGenerator) -> void
+godot/scripts/island_trees.gd:27 static func cfg() -> Dictionary
+godot/scripts/island_trees.gd:33 static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial
+godot/scripts/island_trees.gd:43 static func _pine() -> Dictionary
+godot/scripts/island_trees.gd:76 static func _part(kind: String, part: String) -> Mesh
+godot/scripts/island_trees.gd:85 func set_pine(to: bool) -> void
+godot/scripts/island_trees.gd:94 static func meshes(kind: String) -> Dictionary
+godot/scripts/island_trees.gd:127 func build() -> void
+godot/scripts/island_trees.gd:156 func _late_palms() -> void
+godot/scripts/island_trees.gd:175 func new_town() -> void
+godot/scripts/island_trees.gd:197 func planted() -> void
+godot/scripts/island_trees.gd:242 func _all() -> Array
+godot/scripts/island_trees.gd:246 func _key(t: Array) -> Array
+godot/scripts/island_trees.gd:252 func _add(list: Array) -> Array
+godot/scripts/island_trees.gd:265 func _process(_dt: float) -> void
+godot/scripts/island_trees.gd:281 func _batch(key: Array, trees: Array) -> Dictionary
+godot/scripts/island_trees.gd:340 func _slope(p: Vector2) -> float
+godot/scripts/island_trees.gd:344 func _one(rng: RandomNumberGenerator, kind: String, p: Vector2, sz: Array) -> Array
+godot/scripts/island_trees.gd:349 func _fill(list: Array, rng: RandomNumberGenerator, r: Dictionary, F: Dictionary, mix: Dictionary) -> void
+godot/scripts/island_trees.gd:371 func _wild(list: Array, rng: RandomNumberGenerator) -> void
+godot/scripts/island_trees.gd:409 static func boat_ground(at: Vector2, dir: Vector2, launch: float, ln: float, bm: float) -> PackedVector2Array
+godot/scripts/island_trees.gd:414 static func off_ground(p: Vector2, poly: PackedVector2Array) -> float
+godot/scripts/island_trees.gd:426 func _read_boats() -> void
+godot/scripts/island_trees.gd:437 func boats_moved() -> void
+godot/scripts/island_trees.gd:447 func _boat_places() -> Array[PackedVector2Array]
+godot/scripts/island_trees.gd:459 func taken(p: Vector2) -> bool
+godot/scripts/island_trees.gd:487 func _hangs(p: Vector2, here: Vector4) -> bool
+godot/scripts/island_trees.gd:492 func rehide(pace = null) -> void
+godot/scripts/island_trees.gd:510 func _place(b: Dictionary, i: int) -> bool
+godot/scripts/island_trees.gd:543 static func _crop(p: Vector2) -> bool
+godot/scripts/island_trees.gd:552 func on_new_ground(r: Rect2) -> void
+godot/scripts/island_trees.gd:563 func give_way(new: Array) -> bool
+godot/scripts/island_trees.gd:590 func add_button(box: Control) -> void
+godot/scripts/island_trees.gd:603 func _palms(list: Array, rng: RandomNumberGenerator) -> void
+godot/scripts/island_trees.gd:656 func _oleanders(list: Array, rng: RandomNumberGenerator) -> void
 ```
 
 ## godot/scripts/keeping.gd
@@ -3854,7 +3857,7 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-150.4 KB, 3126 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+150.5 KB, 3126 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:125 func _ready() -> void
 godot/scripts/main.gd:267 func play(file: String) -> Object
