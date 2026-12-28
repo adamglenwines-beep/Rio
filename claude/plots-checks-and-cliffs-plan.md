@@ -646,6 +646,11 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
 - [ ] **ST2 · go · Stairs he shapes, first part.** Small buttons beside the green stairs while placing, and again when he clicks stairs that stand (taking them away gets a button of its own there): **straight, left, right**; **a landing with a turn** (L and U); **width** narrow, normal, grand; **sides** open, low stone wall, iron rail. They stay stairs. His reason: "not necessarily for mechanics, partly so, but more so for looks, so once again people can really change the appearance of their town."
 - [ ] **ST3 · go · Spiral stone stairs.** Little ground, slower, on foot only; people really walk round the curve. After ST2, with its buttons.
 - [ ] **ST4 · go · Stairs he shapes, second part.** Steepness (steep, normal, gentle: less ground against easier to climb); dressing (flower pots, a lamp, a small shrine on a landing), never in anybody's way; an arch over the stairs. After ST2.
+  - **Target for the arch (Adam, 29 Dec, 8:09 am): the archway in Alassio, a watercolour of about 1860.** His words: "The archway nails something that I've been thinking about".
+    Picture: https://commons.wikimedia.org/wiki/Special:FilePath/DV307_no.60_Alassio,_Italy_March_1860.png · its page: https://commons.wikimedia.org/wiki/File:DV307_no.60_Alassio,_Italy_March_1860.png (Frances Elizabeth Wynne, CC0).
+    Look at it before you draw anything. What it shows (Claude's reading): a wide round arch in a thick wall of rough brown stone and brick, with a ring of flat stones or bricks set on edge round the opening; both ends run straight into
+    the walls beside it, so that it looks grown into the houses and not put there; a second, lower arch further down the lane; and through both a view of the sea.
+    The picture has a flat lane, not stairs: take the look of the arch from it. This is about ST4's arch over the stairs. The archway between houses under "To talk over with Adam later" stays there until he says so.
   - **For all stairs:** built stone by stone in one minute (ST1), Ctrl+Z, saving, New game, "Steps into a ramp" where it still makes sense. People take the shortest suitable trip, whatever is prettier (his rule); carts never over steps. If nobody will use them, say so before he builds only where that is sure.
 
 ## The order
