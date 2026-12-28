@@ -1,6 +1,5 @@
-AT='/home/user/wt/lim'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lim'
-LIMIT=5040
+AT='/home/user/wt/fps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fps'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5000' '/tmp/claude-0/s/694582732614/scratchpad/lim/days-town270.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/lim/both.sh' 'town270')
-export QUIET='1800'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/fps/b3.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=/tmp/claude-0/s/694582732614/scratchpad/fps/pc_test.gd' '--days=-5' '--shot=/tmp/claude-0/s/694582732614/scratchpad/fps/shots/b3.jpg' '--counts' '--all' '--views=his' '--only=nothing;unseen;012;mild')

@@ -148,17 +148,6 @@ func _initialize() -> void:
 	var purse := int(book.purse)
 	r = Outposts.day(o, book, 100.0, 5)
 	ok(str(r.why).contains("at its limit") and int(r.made) == 0 and int(book.purse) == purse, "at the limit the boat stays in and costs nothing: %s" % str(r.why))
-	# 5b. LIM1: furniture has a limit of 20 in every town where the player has set none
-	var fb := {"id": 3}
-	ok(Limits.limit(fb, "furniture") == 20 and int(Limits.of(fb).limits.furniture) == 20 and Limits.limit_words(fb, "furniture") == "20" and not fb.has("limits"), "a town without a number of its own stops at 20 furniture, and nothing is written into its book")
-	ok(Limits.change_limit(fb, "furniture", 1) == 30 and Limits.limit(fb, "furniture") == 30, "+ gives 30")
-	Limits.change_limit(fb, "furniture", -2)
-	ok(Limits.limit(fb, "furniture") == 10, "- gives 10")
-	Limits.change_limit(fb, "furniture", -1)
-	fb = str_to_var(var_to_str(fb))
-	ok(Limits.limit(fb, "furniture") == -1 and Limits.room(Limits.of(fb).limits, "furniture", 500) > 1000 and Limits.limit_words(fb, "furniture").begins_with("auto"), "once more takes it off, and it stays off when the town is saved and loaded: %s" % Limits.limit_words(fb, "furniture"))
-	ok(Limits.change_limit(fb, "furniture", 1) == 10, "and + sets one again")
-	ok(int(Limits.of({"id": 4, "limits": {"stone": 40}}).limits.furniture) == 20 and int(Limits.of({"id": 4, "limits": {"stone": 40}}).limits.stone) == 40, "beside the player's own on another good")
 	# 6. copy to other towns
 	var a := {"id": 0, "limits": {"stone": 60, "wood": 30}, "reserves": {"fibre": 10}}
 	var c1 := {"id": 1, "limits": {"stone": 10}}
@@ -169,7 +158,7 @@ func _initialize() -> void:
 	ok(Limits.limit(a, "stone") == 60, "and each town's settings are its own afterwards")
 	# 7. the switch: off = every setting is ignored
 	Limits.on = false
-	ok(Limits.limit(a, "stone") == -1 and Limits.reserve(a, "fibre") == 0 and Limits.of(a).limits.is_empty() and Limits.limit({}, "furniture") == -1, "off: no limit, no reserve")
+	ok(Limits.limit(a, "stone") == -1 and Limits.reserve(a, "fibre") == 0 and Limits.of(a).limits.is_empty(), "off: no limit, no reserve")
 	r = Outposts.day(o, book, 100.0, 5)
 	ok(int(r.made) > 0, "off: the outpost works whatever the stock")
 	Limits.on = true

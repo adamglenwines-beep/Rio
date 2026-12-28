@@ -39,13 +39,7 @@ static func can_reserve(good: String) -> bool:
 static func limit(book: Dictionary, good: String) -> int:
 	if not on:
 		return -1
-	return _town_or_default(book, good)
-
-
-## LIM1: what the town's book says about this good (-1 = none, or taken off by the player), else its default (limits.json defaults: furniture 20).
-static func _town_or_default(book: Dictionary, good: String) -> int:
-	ready()
-	return int((book.get("limits", {}) as Dictionary).get(good, (cfg.defaults as Dictionary).get(good, -1)))
+	return int(book.get("limits", {}).get(good, -1))
 
 
 ## The town's reserve of a good (0 = none).
@@ -59,10 +53,7 @@ static func reserve(book: Dictionary, good: String) -> int:
 static func of(book: Dictionary) -> Dictionary:
 	if not on:
 		return {"limits": {}, "reserves": {}}
-	var all: Dictionary = book.get("limits", {})
-	if not all.has_all(cfg.defaults.keys()):                   # LIM1: a copy: a default is never written into the book
-		all = (cfg.defaults as Dictionary).merged(all, true)
-	return {"limits": all, "reserves": book.get("reserves", {})}
+	return {"limits": book.get("limits", {}), "reserves": book.get("reserves", {})}
 
 
 ## How much more of a good may be made today: `limits` as in of(), `stock` now, `made` already
@@ -100,7 +91,7 @@ static func change_limit(book: Dictionary, good: String, steps: int) -> int:
 		return -1
 	if not book.has("limits"):
 		book["limits"] = {}
-	var now := _town_or_default(book, good)
+	var now := int(book.limits.get(good, -1))
 	var next := now
 	var rule := by_rule(good)
 	if rule >= 0:
@@ -114,9 +105,7 @@ static func change_limit(book: Dictionary, good: String, steps: int) -> int:
 		if next < int(cfg.least):
 			next = -1
 		next = mini(next, int(cfg.most))
-	if next < 0 and (cfg.defaults as Dictionary).has(good):
-		book.limits[good] = -1                                 # LIM1: taken off: that is kept too, or the default would be back
-	elif next < 0:
+	if next < 0:
 		book.limits.erase(good)
 	else:
 		book.limits[good] = next
@@ -155,7 +144,7 @@ static func copy(from: Dictionary, to: Array) -> int:
 
 ## The setting in words, for a panel.
 static func limit_words(book: Dictionary, good: String) -> String:
-	var l := _town_or_default(book, good)
+	var l := int(book.get("limits", {}).get(good, -1))
 	if l < 0:
 		l = by_rule(good)
 	if l < 0 and Keeping.rests(good):                          # O8, O9: about three days of what the town uses
