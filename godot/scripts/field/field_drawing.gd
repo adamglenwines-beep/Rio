@@ -5360,6 +5360,8 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
+		if not gaps().Fills.made.is_empty():                   # N14, N15: nothing grows at a lane's edge on the floor of a filled gap
+			fronts.append(plots.lines.map(func(L): return gaps().by_line(L.pts, plots.half_w + 2.0)))
 	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
 
 
