@@ -37,7 +37,7 @@ func lane(x0: float, x1: float, y := 0.0) -> Dictionary:
 
 
 func house(id: String, x: float, use := "home", fams := 1, more := {}) -> Dictionary:
-	return {"id": id, "at": Vector2(x, 4.0), "y": 0.0, "home_floors": fams, "function": use}.merged(more, true)
+	return {"id": id, "at": Vector2(x, 4.0), "y": 0.0, "home_floors": fams, "function": use, "level": 1}.merged(more, true)
 
 
 func svc(kind: String, x: float, more := {}) -> Dictionary:
@@ -79,6 +79,7 @@ func lived(town: Dictionary, days := 3) -> Dictionary:
 	T = LiveFish.blank(1)
 	LiveFish.towns = {0: T}
 	hh = Households.new()
+	hh.pay_upgrade = func(_a, _b) -> bool: return false       # (every house stays at the level it has here)
 	book = {"id": 0, "at": Vector2(125, 0), "stock": town.stock.duplicate(), "level": 1, "kept": town.services.filter(func(s): return not s.has("site")).map(func(s): return str(s.kind))}
 	book.merge(town.get("book", {}), true)
 	Towns.books = {0: book}
@@ -104,6 +105,8 @@ func lived(town: Dictionary, days := 3) -> Dictionary:
 			for g in w.used:
 				book.stock[g] = int(book.stock.get(g, 0)) - int(w.used[g])
 			book["works_last"] = Works.day(book.stock, book.kept, ask.limits, ask.reserves)
+			if town.has("works_last"):
+				book.works_last.merge(town.works_last, true)
 		ask.stock = book.stock
 		ask.rest = Keeping.resting(book)
 		w = Trades.work(ask, hh)
@@ -169,8 +172,8 @@ func plan(town: Dictionary, w: Dictionary) -> Dictionary:
 		P.landings.append({"house": str(tr.id) + ("" if g == "fish" else "#" + g), "at": at[tr.id], "n": int(tr.n), "own": own, "to": to, "good": g, "park": "house", "row": 0.0, "eff": way.call(at[tr.id], spot[to]), "hour": float(town.get("lands", 8.0)), "ashore": float(town.get("lands", 8.0))})
 	for so in w.stores:
 		for l in so.links:
-			var g := str(w.stalls[l.stall].good)
-			if bool(l.on) and NewTime.foods().has(g):
+			var g := GoodsLive.key_of(str(w.stalls[l.stall].good))
+			if bool(l.on):
 				P.links.append({"from": "store:%d" % int(so.service), "to": "stall:%d" % int(w.stalls[l.stall].service), "eff": float(l.effort), "cart": true, "goods": [g]})
 	for L in P.links:
 		if town.has("no_cart"):
@@ -244,7 +247,7 @@ func towns() -> void:
 	fault("no boat", with({"hulls": {"gozzo": 0}}), "d", "food", "no_boat", "fish")
 	fault("maker far", with({"@fish": {"at": Vector2(700, 4)}, "@d": {}}), "a", "food", "maker_far", "fish")
 	fault("maker no lane", with({"lanes": [lane(0, 260), lane(700, 900, 300)], "@fish": {"at": Vector2(800, 304)}}), "a", "food", "maker_no_way", "fish")
-	fault("woods far", with({"@wood": {"home_floors": 1, "near": {"woods": 79.0}}}), "d", "fuel", "poor_place", "fuel")
+	fault("woods far", with({"@wood": {"near": {"woods": 79.0}}, "+": [house("e", 160, "home", 5)]}), "d", "fuel", "poor_place", "fuel")
 	fault("just begun", with({"@wood": {"home_floors": 1}, "until": 7.0, "-c": 1}), "d", "fuel", "just_started", "fuel", 0)
 	# --- the store house and who carries
 	fault("nobody carries", with({"carriers": {"mule": 0, "cart": 0, "porter": 0}, "plan": nobody}), "a", "food", "no_carrier", "fish")
@@ -257,7 +260,7 @@ func towns() -> void:
 	fault("store full", with({"plan": filled}), "a", "food", "store_full", "fish")
 	fault("not let in", with({"book": {"stores": {str(Vector2(115, -4)): {"never": {"fish": true}}}}, "plan": only_store}), "a", "food", "store_forbids", "fish")
 	fault("range", with({"book": {"stores": {str(Vector2(115, -4)): {"range": {"fish": [0, 1]}}}}, "plan": only_store_shut}), "a", "food", "store_range", "fish")
-	fault("spoiled", with({"lands": 17.5, "plan": late}), "a", "food", "spoiled", "fish")
+	fault("spoiled", with({"plan": late, "carriers": {"mule": 0, "cart": 0, "porter": 60}}), "a", "food", "spoiled", "fish")
 	# --- what a maker works with
 	var rich := {"levels": {"d": 3, "c": 3}}
 	fault("no wine", with(rich.merged({"+": [svc("osteria", 138)]})), "d", "osteria", "no_maker", "wine")
@@ -275,13 +278,13 @@ func towns() -> void:
 	fault("grain boat paused", with(bread.merged({"routes": [{"id": 1, "from": 1, "to": 0, "good": "grain", "paused": true, "last": 0}]})), "d", "food", "route_stopped", "grain")
 	fault("grain boat empty", with(bread.merged({"routes": [{"id": 1, "from": 1, "to": 0, "good": "grain", "empty": true, "last": 0}]})), "d", "food", "route_empty", "grain")
 	fault("no coin", with(bread.merged({"idle": [{"good": "grain", "key": "grain", "reason": "no_coin", "n": 1, "at": Vector2.ZERO, "id": "outpost", "words": ""}]})), "d", "food", "no_coin", "grain")
-	var salt := {"levels": {"d": 4, "c": 4}, "+": [svc("salted_fish_stall", 138), svc("salting_house", 180), house("salt", 155, "salt_worker", 2)], "pans": [], "pan_yield": 10}
+	var salt := {"levels": {"d": 4, "c": 4}, "+": [svc("salted_fish_stall", 138), svc("salting_house", 180), house("salt", 155, "salt_worker", 2)], "pans": [], "pan_yield": 10, "works_last": {"salting_house": {"n": 1, "made": {}, "used": {}, "idle": 1, "why": "no salt"}}}
 	fault("no pans", with(salt.duplicate(true)), "d", "delicacy", "no_pans", "salt")
-	fault("winter", with(salt.merged({"pans": [{"at": Vector2(158, 10), "area": 400.0, "id": 1}], "pan_yield": 0}, true)), "d", "delicacy", "winter", "salt")
+	fault("winter", with(salt.merged({"pans": [[Vector2(158, 10), 20.0]], "pan_yield": 0}, true)), "d", "delicacy", "winter", "salt")
 	fault("no luxuries", with({"levels": {"d": 5}, "+": [svc("luxury_stall", 138)]}), "d", "luxury", "no_import", "luxuries")
 	# --- kinds of food
 	fault("one food", with({"levels": {"d": 2}}), "d", "food2", "few_foods")
-	fault("new here", with({"levels": {"d": 2}}), "d", "food2", "new_here", "", 1)
+	fault("new here", with({"levels": {"d": 2}}), "d", "food2", "new_here", "", 0)
 	fault("uneven", with({"levels": {"d": 2, "c": 2, "b": 2, "a": 2}, "+": [svc("shellfish_stall", 142), house("shell", 152, "shellfish", 1, {"near": {"shellfish": 5.0}})]}), "d", "food2", "uneven_foods")
 	fault("piazza", with({"levels": {"d": 4}}), "d", "piazza", "town_level")
 
@@ -324,18 +327,63 @@ func slow(P: Dictionary) -> void:
 
 
 func forbidden(P: Dictionary) -> void:
-	P["book"] = {"choices": {}}
+	for l in P.links:
+		l["may"] = {"porter": -1, "mule": -1, "cart": -1}
 
 
+## Stone lies in the store house up to the roof.
 func filled(P: Dictionary) -> void:
 	only_store(P)
+	if LiveFish.held_food(T, "store:4", "stone") == 0:
+		LiveFish._put(T, "store:4", [[50, 1, "stone"]])
 
 
+## There are people enough to carry it, but the way takes so long that it spoils.
 func late(P: Dictionary) -> void:
+	for l in P.links:
+		l.eff = 2500.0
+
+
+## So long a way that the crates are still on it.
+func very_late(P: Dictionary) -> void:
 	for l in P.links:
 		l.eff = 6000.0
 
 
-## The answers that need no town: asked straight.
+## What needs no fault in the town, and what the finder must not claim.
 func answers() -> void:
-	pass
+	for hour in [6.5, 9.0, 12.0, 20.0, 29.0]:
+		var H := FirstCause.town(lived(with({"until": hour})))
+		ok(int(H.asked) == 0, "a healthy town at %.1f: nothing is wrong (%s)" % [hour, str(H.by)])
+	# it has bought it since the card was made
+	var C := lived(healthy())
+	var fam: Dictionary = C.fams.filter(func(f): return str(f.house) == "a")[0]
+	fam.needs.fuel.met = false
+	said("served", FirstCause.of(C, fam, "fuel"))
+	fam.needs.fuel.met = true
+	ok(FirstCause.of(C, fam, "fuel").is_empty() and FirstCause.of(C, fam, "luxury").is_empty(), "a need that is met, or that it does not have: no answer")
+	fam.needs.water.merge({"met": false, "by": "full"}, true)
+	said("cistern_full", FirstCause.of(C, fam, "water"))
+	# it can buy a delicacy, and had fish at the last sunrise
+	C = lived(with({"levels": {"a": 4, "b": 4, "c": 4, "d": 4}, "+": [svc("shellfish_stall", 142), house("shell", 152, "shellfish", 1, {"near": {"shellfish": 5.0}})]}))
+	var other := {}
+	for f in C.fams:
+		var A := FirstCause.of(C, f, "delicacy")
+		if not A.is_empty():
+			other[str(A.cause)] = true
+			if A.cause == "ate_other":
+				seen["ate_other"] = true
+	ok(other.has("ate_other") and other.keys().all(func(c): return c in ["ate_other", "served"]), "a delicacy in reach, another food eaten: %s" % str(other))
+	# the mill stands still, and the game does not say why in a way the finder knows
+	fault("mill odd", with({"-fish": 1, "-fish_stall": 1, "+": [svc("bread_stall", 138), svc("mill", 180), house("baker", 155, "baker", 2)], "works_last": {"mill": {"n": 1, "made": {}, "used": {}, "idle": 1, "why": "the wind is still"}}}), "d", "food", "works_idle", "flour")
+	# not known: the catch is on the road, nothing lies anywhere and nothing has spoiled yet
+	C = lived(with({"plan": very_late, "carriers": {"mule": 0, "cart": 0, "porter": 60}}))
+	for f in C.fams:
+		if str(f.house) == "a":
+			var A := FirstCause.of(C, f, "food")
+			ok(str(A.cause) == "" and not bool(A.sure) and str(A.known) == "sold_out", "nothing is certain but that there is none left: it says no more (%s)" % str(A))
+
+
+func said(cause: String, A: Dictionary) -> void:
+	ok(str(A.get("cause", "")) == cause and bool(A.get("sure", false)), "%s asked, said %s" % [cause, str(A)])
+	seen[str(A.get("cause", ""))] = true

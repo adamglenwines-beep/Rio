@@ -179,7 +179,7 @@ static func _one_of(C: Dictionary, fam: Dictionary, goods: Array, need: String) 
 		var A := {}
 		for g in goods:                                          # (somebody was to make one of them: what stops him is the cause)
 			var S := _supply(C, str(g))
-			if (S.faults as Array).any(func(q): return not str(q.cause) in ["no_maker", "no_import"]):
+			if not (S.faults as Array).all(func(q): return _nobody(q, str(g))):
 				A = _pick(S.faults, _short(C, need), str(g))
 				break
 		if A.is_empty():
@@ -190,7 +190,7 @@ static func _one_of(C: Dictionary, fam: Dictionary, goods: Array, need: String) 
 		return doors[0].merged({"also": doors.slice(1)}, true) if not doors.is_empty() else _unsure("not_reached", need)
 	if need == "delicacy" and C.T.get("fed", {}).has(f) and open.any(func(g): return int(_supply(C, g).lies) > 0 or float(_supply(C, g).could) > 0.0):   # (it can have one, and had another food last sunrise)
 		return _answer("ate_other", true, open[0], _home(C, fam))
-	list = list.filter(func(q): return not str(q.cause) in ["no_maker", "no_import"])
+	list = list.filter(func(q): return not _nobody(q, str(q.chain[0])))
 	if list.is_empty():
 		var made := 0.0
 		for g in goods:
@@ -216,7 +216,7 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 		var own := _makes(C, fam, str(g))
 		if not bool(S.none) and (own or _door(C, fam, str(g)).is_empty()):
 			have.append(str(g))
-		elif not bool(S.none) or not (S.faults as Array).all(func(q): return str(q.cause) in ["no_maker", "no_import"]):   # (some of it is about, or somebody is there to make it)
+		elif not bool(S.none) or not (S.faults as Array).all(func(q): return _nobody(q, str(g))):   # (some of it is about, or somebody is there to make it)
 			held.append(str(g))
 	if have.size() < want:                                     # it cannot have that many: what keeps the others away?
 		var why := []
@@ -245,6 +245,11 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 		return _unsure("few_kinds", "food", {"have": have})
 	F.append({"cause": "uneven_foods", "n": gap, "good": "food", "chain": ["food"], "at": null, "key": ""})
 	return _pick(F, ceili(gap), "food").merged({"have": have, "short": _short(C, "food%d" % want)}, true)
+
+
+## Does this fault only say that nobody makes this good here and nobody brings it? (of a food: then it is none of this town's foods)
+static func _nobody(q: Dictionary, g: String) -> bool:
+	return str(q.cause) in ["no_maker", "no_import"] and str(q.good) == g
 
 
 static func _makes(C: Dictionary, fam: Dictionary, g: String) -> bool:
@@ -412,6 +417,8 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			n = float(y.get("n", 0)) * maxf(0.0, each - have)
 			add.call("poor_place" if why in ["poor_ground", "out_of_reach"] else "no_boat" if why == "no_hull" else "no_dock", n, y.get("at"), id)
 			continue
+		elif why == "enough":
+			could += n
 		match why:
 			"no_input":
 				var I := _input(C, str(y.input), deep + 1)
@@ -490,6 +497,9 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			add.call("few_makers" if hands + idle > 0 else "no_import", want - gives, null)
 		elif made > 0.0 and float(E.get("made", 0)) <= 0.0 and hands > 0 and F.is_empty():
 			add.call("just_started", INF, null)
+	if made <= 0.0 and brings <= 0.0:                          # (none of it at all is made: whatever stands in the way of the first of it is the cause, however little he would make)
+		for q in F:
+			q["start"] = true
 	return {"good": g, "faults": F, "none": lies == 0 and made <= 0.0 and brings <= 0.0, "lies": lies, "could": could, "made": made, "gives": made + brings * serves}
 
 
@@ -537,6 +547,8 @@ static func _works(C: Dictionary, g: String, deep: int) -> Dictionary:
 					out.faults.append({"cause": "works_idle", "good": str(q), "chain": [q], "at": mine[0].at, "key": str(kind)})
 		if not named and Limits.on and (C.book.get("limits", {}) as Dictionary).has(g):
 			out.faults.append({"cause": "stop_at", "good": g, "chain": [g], "at": mine[0].at, "key": str(kind)})
+		elif not named and not why.contains("enough"):
+			out.faults.append({"cause": "works_idle", "good": g, "chain": [g], "at": mine[0].at, "key": str(kind)})
 		return out
 	return {}
 
@@ -682,7 +694,7 @@ static func _pick(faults: Array, short: int, g: String) -> Dictionary:
 	full.sort_custom(func(a, b): return _rank(a) < _rank(b))
 	var q: Dictionary = full[0] if not full.is_empty() else F[0]
 	var n: int = short if is_inf(float(q.n)) or not full.is_empty() and short > 0 else int(ceil(float(q.n)))
-	var sure := str(q.cause) != "" and (not full.is_empty() or float(q.n) >= num("sure_part") * float(short))
+	var sure := str(q.cause) != "" and (not full.is_empty() or q.has("start") or float(q.n) >= num("sure_part") * float(short))
 	var also := []
 	for o in F:
 		if o != q:
