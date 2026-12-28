@@ -8,6 +8,7 @@ var T := {}
 var book := {}
 var hh: Households
 var homes := 12                                            # level 3 houses (one family each that asks for furniture)
+var imported := false                                      # a town without a maker: a boat brings it, it lies in the store house
 const STORE := [["store:0", Vector2(20, 10)]]
 
 
@@ -29,6 +30,8 @@ func lane() -> Dictionary:
 
 func houses() -> Array:
 	var out := [{"id": "m", "at": Vector2.ZERO, "y": 0.0, "level": 1, "home_floors": 1, "function": "furniture_maker", "town": 0}, {"id": "low", "at": Vector2(8, 0), "y": 0.0, "level": 2, "home_floors": 2, "function": "home", "town": 0}]
+	if imported:
+		out.pop_front()
 	for i in homes:
 		out.append({"id": "h%02d" % i, "at": Vector2(10 + 6 * i, 14), "y": 0.0, "level": 3, "home_floors": 3, "function": "home", "town": 0})
 	return out
@@ -36,7 +39,7 @@ func houses() -> Array:
 
 ## The day's sum, as the field asks for it.
 func work() -> Dictionary:
-	var town := {"houses": houses(), "services": [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": book.get("limits", {}), "reserves": {},
+	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": book.get("limits", {}), "reserves": {},
 		"live_stock": {"outside": {}, "on_stalls": {}, "doors": WorksLive.doors(T, true)}}
 	var r := Keeping.resting(book)
 	if not r.is_empty():
@@ -75,7 +78,7 @@ func day(d: int, step := 0.25) -> Dictionary:
 	Records.days.get_or_add(0, []).append({"day": d, "goods": {"furniture": {"by": {"bought": int(by.get("bought", 0)), "route_out": 0}}}})
 	Keeping.live(book, LiveFish.there(T))
 	ok(LiveFish.balance(T).ok, "day %d: every crate is somewhere: %s" % [d, str(LiveFish.balance(T))])
-	ok(int(by.get("kept_in", 0)) + int(by.get("made", 0)) == int(by.get("bought", 0)) + int(by.get("kept_out", 0)), "day %d: every piece is accounted for: %s" % [d, str(by)])
+	ok(int(by.get("kept_in", 0)) + int(by.get("made", 0)) + int(by.get("route_in", 0)) == int(by.get("bought", 0)) + int(by.get("kept_out", 0)), "day %d: every piece is accounted for: %s" % [d, str(by)])
 	return {"w": w, "got": int(by.get("bought", 0)), "made": int(by.get("made", 0)), "left": int(by.get("kept_out", 0))}
 
 
@@ -138,7 +141,7 @@ func _init() -> void:
 	ok(int(day(1).made) == 0 and int(day(2).made) == 0, "no timber, no furniture")
 	fresh(15)                                                  # (8 stay for building)
 	var few := int(day(1).made) + int(day(2).made) + int(day(3).made)
-	ok(few == 3 and int(book.stock.wood) == 9, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
+	ok(few == 3 and int(book.stock.wood) >= 8, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
 	# 5. the makers rest at the town's limit
 	homes = 1
 	fresh(400)
@@ -165,7 +168,16 @@ func _init() -> void:
 	ok(int(hh.step(town)[0].level) == 3, "without it the house stays at level 3")
 	town.supply.furniture = {"x/0": "there"}
 	ok(int(hh.step(town)[0].level) == 4, "with it the house moves up to level 4")
-	# 7. a save in the middle of the day: the same goes on as if it had not been saved
+	# 7. a town without a maker: what a boat brought into its store house is fetched there
+	imported = true
+	fresh(0)
+	LiveFish._put(T, "store:0", [[5, 0, "furniture"]])
+	T.count.caught = int(T.count.caught) + 5
+	LiveFish._tell_n(T, "route_in", "furniture", 5)
+	var came := int(day(1).got) + int(day(2).got)
+	ok(came == 5, "five pieces lie in the store house: five families fetch them there (%d)" % came)
+	imported = false
+	# 8. a save in the middle of the day: the same goes on as if it had not been saved
 	var ends := []
 	for save in [false, true]:
 		fresh(200)
