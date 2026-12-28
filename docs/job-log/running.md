@@ -6,3 +6,4 @@
 | UI1 with UI5 (the dock card: Routes, Boats), on top of O11 | 05:05 | Opus 5.6 | high |
 | O11 step 9 (mend what the fresh reviewer found, then out) | 05:24 | Opus 5.6 | high |
 | N14 with N15 (nothing beside the sea, a quick click, then out) | 05:24 | Opus 5.6 | medium |
+| GS1 (graphics settings in the Menu) | 06:10 | Opus 5.6 | medium |
