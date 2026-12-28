@@ -1,5 +1,6 @@
-AT='/home/user/wt/prod'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-prod'
-LIMIT=3000
+AT='/home/user/wt/live'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/prod/far-times.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/prod/turns.sh' '4' 'prod_times.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/live10/gap.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--freshstart' '--landroadtest')
+export QUIET='1500'
