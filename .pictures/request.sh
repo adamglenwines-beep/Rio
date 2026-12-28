@@ -1,7 +1,5 @@
-AT='/home/user/wt/hand'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2820
+AT='/home/user/wt/stonesb'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stonesb'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/hand-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/hand-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/c2.log' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/pics.sh' 'c2' 'late' '--cost' '--towns=0' '--views=162:-40:110,162:-60:18')
