@@ -60,14 +60,16 @@ func picture(kind: String, sh: Dictionary) -> void:
 	for i in 14:
 		f.stairs().plan.step()
 	await frames(6)
-	f.game_ui.visible = true                                      # (of the interface only the pictures beside the stairs)
+	f.game_ui.hidden = false                                      # (with the screen round it)
+	f.game_ui.update()
 	var box: Control = f.game_ui.get_node_or_null("StairsPanel")
 	if box != null:
 		box.visible = true
 	else:
 		print("Shapes WRONG: no pictures beside the stairs")
 	await shot(tag, "plan")
-	f.game_ui.visible = false
+	f.game_ui.hidden = true
+	f.game_ui.update()
 	f.stairs().plan.close()
 	if QA.has("half"):
 		Step.cfg()["secs"] = 60.0
