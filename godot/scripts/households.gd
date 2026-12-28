@@ -866,7 +866,7 @@ func _steps_on(at: Vector2, y: float, k: int) -> bool:
 	if G.has(at):
 		return true
 	var q := G.onto(at)
-	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q))
+	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q)) and (_ramped.is_empty() or not through_ramp(at, q))   # (ST2: nor through the side of stairs)
 
 
 ## KA9: a building on a quay, by its middle: [its middle, the spot before its door, the door, its outline], or []. One goes to its door, not to the nearest wall.

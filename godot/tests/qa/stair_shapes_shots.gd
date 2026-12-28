@@ -12,8 +12,11 @@ func run(m_) -> void:
 	f = m.field
 	Step.at_once()
 	shots = QA.arg("stairshots")
+	print("Shapes: pictures begin")
+	m.get_viewport().disable_3d = true                            # (drawn only for the pictures: a frame takes seconds without a graphics card)
 	await frames(12)
 	f.finish_steps()
+	print("Shapes: the town stands")
 	for t in Towns.books:
 		Towns.book(int(t)).stock["stone"] = 60
 	if QA.has("high"):
@@ -33,6 +36,7 @@ func run(m_) -> void:
 		var w := one_.split(":")
 		if not spots.has(w[0]):
 			var all := places(w[0], 60, 2.0).map(func(e): return e[2])
+			print("Shapes: looked round for ", w[0])
 			spots[w[0]] = (all + reds).filter(func(L): return L.has("edge"))
 		await picture(w[0], shape(w[1], w[2], w[3]))
 	print("Shapes: pictures done")
@@ -40,7 +44,9 @@ func run(m_) -> void:
 
 
 func shot(tag: String, what: String) -> void:
+	m.get_viewport().disable_3d = false
 	await QA.snap(m, "%s/%s-%s.jpg" % [shots, tag, what])
+	m.get_viewport().disable_3d = true
 	print("Shapes: a picture ", tag, " ", what)
 
 
