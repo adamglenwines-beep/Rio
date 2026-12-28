@@ -186,10 +186,7 @@ func _loaded() -> void:
 	var tid := int(was.town)
 	var T: Dictionary = LiveFish.towns[tid]
 	if _lanes(tid, ld).is_empty():
-		var keys := []
-		for i in f.services.size():
-			if int(f.services[i].get("town", 0)) == tid and (str(f.services[i].kind) == "store" or "stall" in str(f.services[i].kind)):
-				keys.append("%s:%d" % ["store" if str(f.services[i].kind) == "store" else "stall", i])
+		var keys: Array = T.places.keys().filter(func(k): return str(k).get_slice(":", 0) in ["store", "stall", "quay"] and f.live_spot(str(k), T) != null)
 		var most := 0
 		for x in keys:
 			for y in keys:
