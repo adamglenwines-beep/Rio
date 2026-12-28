@@ -1,5 +1,4 @@
 shader_type spatial;
-#include "res://shaders/first_pass.gdshaderinc"
 // Limewashed plaster wall. One tint per house, with tone varying inside each wall:
 // soft mottling, faded patches, damp at the foot, shade under the eaves, and a few
 // patches where the plaster has fallen away and brick shows.
@@ -107,9 +106,7 @@ void fragment() {
 	vec3 an = abs(wnrm);
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 	float h = wpos.y - base_y;
-	if (FIRST_PASS) {                         // HI1: in the first of the two paintings the wall's plain direction is enough
-		ROUGHNESS = 0.9;
-	} else if (built > 0.5) {
+	if (built > 0.5) {
 		h = wpos.y - v_house.y;
 		// along the wall whichever way it faces (the old uv squeezes the stones on slanting walls)
 		vec2 way = normalize(vec2(-wnrm.z, wnrm.x) + vec2(1e-5, 0.0));

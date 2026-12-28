@@ -189,8 +189,7 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **Stops2, v1.505:** After a road, a shrine or a changed house the game no longer stops about a second later; in a town of 271 families that stop was more than a second.
 - **O15, v1.506:** Big towns run smoother at 10x: about half as many slow pictures in a town of 633 families. The C++ test is done and is in no version.
 - **FS1, v1.507:** Placed buildings stand closer to lanes and houses, with paving and things that suit them where the ground is level; a church's bare terrace is paved.
-- **UI3, v1.508:** The house card is new, as in the approved picture: dark, at the left, families with names, needs as round pictures, and a box beside it with the details.
-- Where it is: v1.508 is out. At work (docs/job-log/running.md): SH1 with UI4 (wt-store), the click in big towns (wt-click). Then S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- Where it is: v1.507 is out. At work (docs/job-log/running.md): UI3 joined, closing (wt-out8), SH1 with UI4 (wt-store). Then S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
