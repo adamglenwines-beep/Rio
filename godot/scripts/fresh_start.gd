@@ -756,6 +756,7 @@ func _reflex() -> void:
 # O11 step 9: what he sees of the live carriers, town by town: {"day", "late": {good: crates that still wait for a carrier at dusk, as nobody had time to come}, "busy": {who: [out, looks]}}.
 # (Every good is carried live now, so the day's sum has nothing waiting any more, and the scripted player never bought a mule before his 50 families.)
 var _carriers := {}
+var _site_wait := {}                        # a town -> the longest wait of a building site for its next crate: [hours, day, place, good]
 
 
 ## How many crates waited at dusk, all goods together.
@@ -795,6 +796,11 @@ func _look_at_carriers() -> void:
 			continue
 		C.done = int(T.day)
 		C.late = {}
+		for p in T.places:                                        # how long the slowest building site has seen no crate (what is paid for it lies set aside in the store house)
+			if str(p).begins_with("aside:"):
+				for g in ["stone", "wood", "tiles", "lime"]:
+					if LiveFish.held_food(T, str(p), g) > 0 and t - LiveFish.since(T, str(p), g) > float(_site_wait.get(tid, [0.0])[0]):
+						_site_wait[tid] = [t - LiveFish.since(T, str(p), g), int(T.day), str(p), g]
 		var D := LiveDay.of(T)
 		var left := {}
 		for e in D.landings:
@@ -1107,6 +1113,8 @@ func _report(ms: int, plan_done: bool) -> bool:
 				st_n += 1
 		print("Fresh start: carrying in %s: goods waited for a carrier on %d days; first mule stable %s; %d stable(s) at the end; last day: %s" % [str(Towns.book(int(tid)).name), int(_carry_days.get(tid, 0)),
 			("on day %d" % int(_stable_day[tid])) if _stable_day.has(tid) else "never built", st_n, Carrying.words(tl).replace("\n", " ")])
+		if _site_wait.has(tid):
+			print("Fresh start: building in %s: the longest wait of a site for its next crate: %d hours (day %d, %s)" % [str(Towns.book(int(tid)).name), roundi(float(_site_wait[tid][0])), int(_site_wait[tid][1]), str(_site_wait[tid][3])])
 	var over_land := 0
 	var cl := PackedStringArray()
 	for c in field.boat_courses() + _courses:
