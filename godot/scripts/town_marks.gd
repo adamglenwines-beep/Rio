@@ -57,12 +57,6 @@ func gather(geo: PackedStringArray, life: PackedStringArray, places: Array) -> v
 		if not P.has(k):
 			P[k] = []
 		P[k].append(places[i])
-	for i in range(f.services.size(), places.size()):           # N14, N15: filled gaps
-		var k := PlotField.isle_at(places[i][1])
-		_isle(k)
-		if not P.has(k):
-			P[k] = []
-		P[k].append(places[i])
 	for p in Levelling.pads:
 		var k := PlotField.isle_at(p.at)
 		if not P.has(k):

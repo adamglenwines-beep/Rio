@@ -285,7 +285,6 @@ func _landroad_test() -> void:
 			well = sv
 	for kind in ["cart_shed", "mule_stable", "store_house"]:  # put in by the script (building by clicks was shown in v1.195)
 		ok = ok and _script_building(kind, t1)
-	game.field.plots.paths.clear()                              # (the scripted town has a lane of its own along the shore by now: it led round the gap, and the carts rightly took it)
 	game.field.refresh(false)
 	_save_test_days(1)
 	out.append("%s and %s (founded by the script at Cala del Ceppo); %s has a cart shed, a mule stable and a store house (with no store house a town keeps only a small heap of stone)" % [str(b1.name), str(b2.name), str(b1.name)])

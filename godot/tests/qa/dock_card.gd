@@ -27,9 +27,7 @@ func point(nm: String) -> void:
 	var c := at(nm)
 	if c != null:
 		await pt._in_move(Vector2(800, 60))
-		c = at(nm)                                              # (the page may just have been made anew)
 		await pt._in_move(c.get_global_rect().get_center() + Vector2(3, 0))
-		c = at(nm)
 		await pt._in_move(c.get_global_rect().get_center())
 		await _frames(3)
 
@@ -161,9 +159,6 @@ func _ROUTES() -> void:
 		await _dock_card(a)
 	for t in ["boats", "found", "routes"]:
 		await press("DockTab_" + t)
-		if t == "found" and f.spring_pick != null:                 # UI6: no place yet: the card steps aside for the springs; Esc brings it back
-			await _panel("page_springs")
-			await pt._in_key(KEY_ESCAPE)
 		check(f.dock_tab == t, "the page " + t)
 		await _panel("page_" + t)
 	await press("CardClose")

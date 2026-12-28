@@ -259,8 +259,8 @@ func _do_town() -> void:
 	await _cam(home, 60, -40, 50)
 	f.picked = home
 	f._fill_picker()
-	for t in [["people", "Tab1"], ["function", "Tab2"]]:
-		await P._in_press(t[1], f.picker)
+	for t in [["people", "family_0"], ["function", "work"]]:      # UI3: the boxes beside the card
+		(f.picker_box.get_node("HomeCard") as HomeCard).open_side(t[1], true)
 		await _frames(12)
 		await _pic("idle_" + t[0])
 	f.close_picker()
