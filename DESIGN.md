@@ -741,9 +741,6 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   **Always the shortest suitable trip:** the store house is chosen by the real way there, and a stall nearer than the store house gets what it needs first. Nobody walks through a house where
   there is a way round it. What has come to a building site lies there to be seen until it is built in. When the last stall or store house of a kind is pulled down, its food, firewood and clothing go to
   another store house or the dockhouse; only what fits nowhere is lost, and a message says so.
-- **Furniture (O16, 28 Dec 2026).** Families from level 3 up want one piece every 4 sunrises. Without it they neither fall a level nor go hungry: they pay
-  1 coin less rent and do not move up until they have one. A furniture maker's family makes 3 pieces a sunrise at home from 2 timber each; nothing stands outside
-  its house, and families fetch their piece at its door. With less than 60 timber in stock only pieces that a family is due are made, none to keep or to sell.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   No place is ever full; a market's daily limit stops loads to its stalls.

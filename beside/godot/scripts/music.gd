@@ -1,0 +1,109 @@
+class_name Music
+extends Node
+## N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
+## Numbers and the list: data/music.json. Who plays: data/credits.json and godot/music/. It reads the clock only to know of a pause.
+
+const FILE := "user://sound.json"
+var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/music.json"))
+var on := true
+var volume := 0.7                    # the slider, 0 to 1
+var player: AudioStreamPlayer
+var at := -1                         # the piece that plays, or played last
+var sounding := false                # a piece is under way (also while it waits through a pause)
+var quiet := 0.0                     # seconds of quiet still to go
+var held := 1.0                      # 1 = heard, 0 = hushed (pause, switched off)
+var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	name = "Music"
+	on = bool(cfg.on)
+	volume = float(cfg.volume)
+	if FileAccess.file_exists(FILE):         # the player's choice, not the saved town's (as Quality does)
+		var kept = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+		if kept is Dictionary:
+			on = bool(kept.get("on", on))
+			volume = clampf(float(kept.get("volume", volume)), 0.0, 1.0)
+	_rng.seed = int(cfg.seed)
+	quiet = float(cfg.first_wait)
+	player = AudioStreamPlayer.new()
+	player.finished.connect(over)
+	add_child(player)
+
+
+func _exit_tree() -> void:                  # (or the piece still playing is counted as left in use when the game closes)
+	player.stop()
+	player.stream = null
+
+
+func set_on(v: bool) -> void:
+	on = v
+	if on and not sounding:
+		quiet = float(cfg.back_wait)
+	_keep()
+
+
+func set_volume(v: float) -> void:
+	volume = clampf(v, 0.0, 1.0)
+	_loudness()
+	_keep()
+
+
+func _keep() -> void:
+	var f := FileAccess.open(FILE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"on": on, "volume": volume}))
+
+
+func _process(delta: float) -> void:
+	step(delta, GameClock.paused())
+
+
+## So many seconds go by (on its own for the rule test).
+func step(delta: float, paused: bool) -> void:
+	var heard := on and not paused
+	held = move_toward(held, 1.0 if heard else 0.0, delta / maxf(float(cfg.hush), 0.01))
+	if sounding:
+		if held <= 0.0:
+			if on:
+				player.stream_paused = true      # a pause: the piece waits where it is
+			else:
+				player.stop()
+				sounding = false
+		else:
+			player.stream_paused = false
+		_loudness()
+	elif heard:
+		quiet -= delta
+		if quiet <= 0.0:
+			_start()
+
+
+func _start() -> void:
+	at = (at + 1) % (cfg.pieces as Array).size()
+	player.stream = load(str(cfg.pieces[at].file))
+	held = 1.0
+	sounding = true
+	player.stream_paused = false
+	_loudness()                               # silent at its first moment: no click
+	player.play()
+
+
+## The piece is through: some minutes of quiet.
+func over() -> void:
+	sounding = false
+	var q: Array = cfg.quiet_minutes
+	quiet = _rng.randf_range(float(q[0]), float(q[1])) * 60.0
+
+
+## Slider, pause and the soft ends together, as a share of full sound.
+func gain(pos: float, length: float) -> float:
+	var soft := clampf(minf(pos / float(cfg.fade_in), (length - pos) / float(cfg.fade_out)), 0.0, 1.0)
+	return volume * volume * held * soft      # (squared: the ear hears the slider's middle as the middle)
+
+
+func _loudness() -> void:
+	if player.stream == null or not sounding:
+		return
+	var g := gain(player.get_playback_position(), player.stream.get_length())
+	player.volume_db = linear_to_db(maxf(g, 0.00001)) + float(cfg.pieces[at].gain_db)

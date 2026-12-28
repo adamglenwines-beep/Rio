@@ -1,7 +1,5 @@
-AT='/home/user/wt/wood'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/asset'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
+LIMIT=2940
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodtb-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-woodtb'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2900' '/tmp/claude-0/s/694582732614/scratchpad/asset/time2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair.sh' 'time')

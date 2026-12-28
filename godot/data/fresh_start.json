@@ -66,7 +66,6 @@
   "route": "a boat route delivered",
   "outpost": "an outpost's boat brought produce home",
   "pottery": "pottery sold at a pottery stall",
-  "furniture": "furniture fetched at the furniture maker's door (O16)",
   "bread": "focaccia sold at a bread stall",
   "oil": "olive oil sold at an oil stall",
   "boat": "a boat built at a boatyard and launched",
@@ -732,16 +731,6 @@
    "say": "a house at level 3"
   },
   {
-   "do": "function",
-   "trade": "furniture_maker",
-   "near": [
-    80,
-    -56
-   ],
-   "keep_plain": 4,
-   "say": "O16: a furniture maker, now that there are houses at level 3: without furniture none of them moves up to level 4"
-  },
-  {
    "do": "lane",
    "free": 8,
    "town": 0,
@@ -979,8 +968,7 @@
     "oil",
     "bread",
     "stone",
-    "salted_fish",
-    "furniture"
+    "salted_fish"
    ],
    "say": "S4: salted fish goes to the trading ship too"
   },
@@ -1043,9 +1031,7 @@
    "town": 0,
    "to": 1,
    "good": "wood",
-   "boat": "gozzo",
-   "every": 4,
-   "say": "O16: timber every 4 days: a boat every day took 24 of the 28 a day the first town makes, and 700 lay unused in the second"
+   "boat": "gozzo"
   },
   {
    "do": "route",
