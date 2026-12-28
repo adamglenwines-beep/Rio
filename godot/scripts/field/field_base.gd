@@ -10,7 +10,10 @@ extends Node3D
 ##   field_piazzas    drawing: the piazzas
 ##   field_buildings  drawing: houses, building sites, placed buildings, yards
 ##   field_drawing    drawing: plans, previews, marks and views over the town, and what is drawn again after a change
-##   plot_field       the class itself: the town worked out anew, placing things, the mouse and the keys
+##   field_walks      the walking map, what stands in the way on it, the heights people, lanes and floors are at, the water line
+##   field_placing    placing things and taking them away; piazzas and their levels
+##   field_plots      plots by the player's hand: asked for, changed, painted on, drawn; cottages
+##   plot_field       the class itself: the town worked out anew, each picture, saving, the mouse and the keys, the lane being drawn
 ## So any of them may call any other as before, and from outside there is only PlotField.
 
 static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
@@ -394,6 +397,13 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _f2_skip(step: String, key: String) -> bool
 @abstract func _f2_key_uphill(all := true) -> String
 @abstract func _f2_key_buildings() -> String
+@abstract func old_town() -> bool
+@abstract func finish_steps() -> void
+@abstract func town_on_map(at: Vector2, with_sites := false) -> int
+@abstract func _drop_plots(list: Array, gone: Dictionary, count: bool) -> Array
+@abstract func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary
+@abstract func _drop_cottages(s: Dictionary) -> void
+@abstract func _ground_under(pos: Vector2) -> bool
 
 
 ## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
