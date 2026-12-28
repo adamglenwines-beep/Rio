@@ -138,7 +138,7 @@ static func segments(services: Array, to_map: Callable) -> PackedVector2Array:
 			continue
 		var ring := PackedVector2Array()
 		if str(s.kind) == "breakwall" and s.has("pts"):
-			ring = Breakwall.plain(s.pts)
+			ring = PackedVector2Array(s.pts)
 		elif str(s.kind) == "quay" and s.has("poly"):
 			ring = Quay.outline(s.poly)
 			if ring.size() > 0:

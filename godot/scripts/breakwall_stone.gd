@@ -93,7 +93,7 @@ static func harbour_side(pts: PackedVector2Array, share: Callable) -> float:
 ## height over the sea; height = the ground; side = harbour_side; joined = its start or end meets another wall: [bool, bool].
 ## G5: way = its slope down to the land (BreakwallWay.find; {} = none): the stones, caps, paving and boulders follow it; bare(Vector2) -> true
 ## where no boulder may lie (on a quay, a lane).
-static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float, height: Callable, side: float, joined: Array, tint: Color, floor_mat: Material, way := {}, bare := Callable(), piers := []) -> void:
+static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float, height: Callable, side: float, joined: Array, tint: Color, floor_mat: Material, way := {}, bare := Callable()) -> void:
 	ready()
 	StoneWall.ready()
 	var n := pts.size()
@@ -202,18 +202,7 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	var all := boulders(line, half, height, side, joined, rock_meshes().size())
 	if not way.is_empty():
 		all = all.filter(func(B): return _low_enough(B, line, top_at, height, top) and not (bare.is_valid() and [B.p, B.p + sideways(line, side) * B.size * 0.5].any(func(q): return bare.call(q))))
-	for L in piers:                                             # BW1: a pier goes out over them
-		make_room(all, L)
 	_boulders(root, all, tint)
-
-
-## BW1: the boulders under a pier's planks lie low. L = the pier (Piers.line_of).
-static func make_room(all: Array, L: Dictionary) -> void:
-	var low := float(Breakwall.cfg.piers.boulder_top)
-	for B in all:
-		var o := (B.p as Vector2) - (L.at as Vector2)
-		if o.dot(L.dir) > -0.5 and o.dot(L.dir) < float(L.len) and absf(o.dot((L.dir as Vector2).orthogonal())) < float(Piers.cfg.walk_width) * 0.5 + float(B.size) * 0.4:
-			B.y = minf(float(B.y), low - float(B.tall) * 0.5)
 
 
 ## G5: beside the slope down to the land no boulder stands above the paving: it lies lower, or is left out where the ground is too high for that.
