@@ -920,6 +920,43 @@ func _lane_heights() -> void:
 	lane_ys = _led_to_ramps(H.ys, feet_, lane_tilt)
 
 
+## REV1 (28 Dec 2026): a lane was taken away or put in, and the town follows a little later (refresh_soon): until the heights are found anew every lane keeps its own. They go by number, so after a lane
+## that was deleted each had the next one's: for some pictures people on it stood too high or too low, or (where the next one is shorter) at the level of the sea.
+## were: the lanes that lane_ys was found for. A new lane at the end has none yet, as before: who walks there goes by the ground.
+func lanes_moved_up(were: Array) -> void:
+	if not hill or were.size() != lane_ys.size():
+		return
+	var no := {}
+	for i in were.size():
+		no[hash(were[i].pts)] = i
+	var ys := []
+	var own := []
+	var tilt := {}
+	var slid := {}
+	for L in plots.lines:
+		var i: int = no.get(hash(L.pts), -1)
+		if i < 0:                                              # (bent anew: the ground)
+			var g := PackedFloat32Array()
+			for p: Vector2 in L.pts:
+				g.append(height(p.x, p.y))
+			ys.append(g)
+			own.append(g)
+			continue
+		if lane_tilt.has(i):
+			tilt[ys.size()] = lane_tilt[i]
+		if lane_slid.has(i):
+			slid[ys.size()] = lane_slid[i]
+		ys.append(lane_ys[i])
+		own.append(lane_ys_own[i] if i < lane_ys_own.size() else lane_ys[i])
+	while not ys.is_empty() and not no.has(hash(plots.lines[ys.size() - 1].pts)):
+		ys.pop_back()
+		own.pop_back()
+	lane_ys = ys
+	lane_ys_own = own
+	lane_tilt = tilt
+	lane_slid = slid
+
+
 ## KA3: what lies where, for the lanes' heights: the first half of meets(), which needs none.
 var _outlines: Meets = null
 var _outlines_key := 0
