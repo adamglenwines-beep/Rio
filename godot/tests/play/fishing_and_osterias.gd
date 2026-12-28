@@ -787,7 +787,9 @@ func _f1_test() -> void:
 		await game.get_tree().process_frame
 	var opened: bool = gu.production.visible
 	var row: Button = null
-	row = gu.production.find_child("Good_fish", true, false) as Button
+	for b in gu.production.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Fish ") and (b as Button).is_visible_in_tree():
+			row = b
 	if row != null:
 		await _in_click(row.get_global_rect().get_center())
 		for i in 8:

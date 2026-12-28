@@ -525,18 +525,19 @@ func run() -> void:
 				if best == "":
 					notes.append("nothing carried on the last day")
 				else:
-					var gb: Button = pr.row_of.get(best)
+					var gb: Button = null
+					for bt in pr.goods_box.get_children():
+						if bt is Button and (bt as Button).text.begins_with(pr._title(best)):
+							gb = bt
 					if gb == null:
 						ok = false
-						notes.append("no line for %s (screen open %s, goods: %s; Production button at %s)" % [best, str(pr.visible), str(pr.row_of.keys()), str(pbtn.get_global_rect())])
+						notes.append("no button for %s (screen open %s, %d goods: %s; Production button at %s)" % [best, str(pr.visible), pr.goods_box.get_child_count(), str(pr.goods_box.get_children().map(func(c): return c.text if c is Button else c.name).slice(0, 4)), str(pbtn.get_global_rect())])
 					else:
-						(pr.list.get_parent() as ScrollContainer).ensure_control_visible(gb)
-						await game.get_tree().process_frame
 						await _click_control(gb)
 						await game.get_tree().process_frame
-						var told: Node = pr.find_child("FactCarried", true, false)   # UI2: the number of what was carried, by all who carry
-						ok = ok and pr.good == best and told != null and int(told.find_child("N", true, false).text) == bn
-						notes.append("%s: %d carried, the screen says %s" % [best, bn, told.find_child("N", true, false).text if told != null else "nothing"])
+						var want := NewTime.weekly(pr.carry_line([0], best))   # (a sunrise is a week: the screen says "week")
+						ok = ok and pr.good == best and want != "" and NewTime.weekly(pr.summary.text).contains(want)
+						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(game.field.trade_by[0].get("goods", {}).get(best, {})), str(game.field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
@@ -1900,7 +1901,7 @@ func run() -> void:
 				game.field.game_ui.production.scope = pa[2]
 			game.field.game_ui.production.open(pa[0])
 			if pa.size() > 3:                                    # the day under a pretend mouse: so many days back
-				game.field.game_ui.production.chart._over = maxi(0, game.field.game_ui.production.chart.count() - 1 - int(pa[3]))
+				game.field.game_ui.production.chart._hover = maxi(0, game.field.game_ui.production.chart.count() - 1 - int(pa[3]))
 				game.field.game_ui.production.chart.queue_redraw()
 		if arg.begins_with("--chain=") and game.field and game.field.game_ui:   # v1.170: open the resource chain screen, for pictures: --chain=good
 			game.field.game_ui.production.visible = false
