@@ -200,6 +200,10 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 			var came := d
 			for y in out:
 				came += int(out[y])
+			var by: Dictionary = T.get("stock_in", {}).get(g, {})      # step 5: lime, flour: what the kilns and mills made has lines of its own
+			for y in by:
+				said[g][y] = int(said[g].get(y, 0)) + int(by[y])
+				came -= int(by[y])
 			said[g]["made"] = came - (int(T.get("salt_done", {}).get("fish", 0)) if g == Salting._good() else 0)   # (what the salting houses brought is told by Salting.take)
 		if d > 0:
 			Stock.put(book, g, d, "carried", _parts(T, book, d, origin) if g == "stone" else null)
@@ -207,6 +211,7 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 			Stock.take(book, g, -d, "to_stalls", g == "stone")
 	T.erase("stone_in")
 	T.erase("stock_out")
+	T.erase("stock_in")
 	if not said.is_empty() and LiveDay.of(T).stock_is != null:
 		LiveDay.of(T).stock_is = (book.stock as Dictionary).hash()
 	return said
@@ -249,6 +254,12 @@ static func sent(T: Dictionary, e: Dictionary, items: Array) -> void:
 ## A load has come to a store house or the heap (LiveFish._arrive): of which quarry its stone is.
 static func arrived(T: Dictionary, ld: Dictionary) -> void:
 	if is_store(str(ld.to)) and str(ld.from).begins_with("land:"):
+		var why := str(LiveDay.of(T).landing_of.get(str(ld.from).substr(5), {}).get("made_why", ""))
+		if why != "":
+			for b in ld.items:
+				var I: Dictionary = (T.get_or_add("stock_in", {}) as Dictionary).get_or_add(LiveFish.food_of(b), {})
+				I[why] = int(I.get(why, 0)) + int(b[0])
+			return
 		for b in ld.items:
 			if LiveFish.food_of(b) == "stone":
 				var S: Dictionary = T.get_or_add("stone_in", {})
@@ -281,6 +292,17 @@ static func _coming(T: Dictionary, to: String, good: String) -> int:
 ## How many crates of a good that is sold from the stock may still be sent to this stall: it is filled up to `fill`, the rest waits in the store house. fill < 0 = no such bound.
 static func wanted(T: Dictionary, stall: String, good: String, fill: int) -> int:
 	return 1 << 30 if fill < 0 else maxi(0, fill - LiveFish.held_food(T, stall, good) - _coming(T, stall, good))
+
+
+## How many crates of a good may leave the store houses when so many are to stay there.
+static func spare(T: Dictionary, good: String, keep_back: int) -> int:
+	if keep_back <= 0:
+		return 1 << 30
+	var n := 0
+	for k in T.places:
+		if is_store(str(k)):
+			n += LiveFish.held_food(T, str(k), good)
+	return maxi(0, n - keep_back)
 
 
 ## A crate of these goods was bought at a stall: its store houses may send another.
@@ -364,7 +386,9 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 ## For steps 5 to 7: a place of its own (key: "in:", "site:" or "quay:" and its spot) wants to have `n` crates of a good lying there: whoever carries brings them from the store houses, the nearest that has any first.
 ## why = what the records call it ("workshops", "homes"...); cls = when its turn comes (0 = as the good's own class: GoodsLive.class_of). Who uses them up there takes them with LiveFish._take(T.places[key], n, good)
 ## and marks LiveDay.touched(T, <the store houses>), so that more is sent; the stock has nothing to do with it any more. When the place is no longer in a later plan, what lies there goes back to the stock (_sweep).
-static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spot: Vector2, good: String, n: int, why: String, way: Callable, cls := 0) -> void:
+## Step 5: own = the names of those who need it there ("p1:<house>" ...): when nobody has come for real_carry.json works_live fetch_after_h hours they fetch it themselves, so nothing stops for want of a porter.
+## keep_back = so many of the good stay in the store houses (what the player keeps back).
+static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spot: Vector2, good: String, n: int, why: String, way: Callable, cls := 0, own := [], keep_back := 0) -> void:
 	(P.get_or_add("spots", {}) as Dictionary)[key] = spot
 	if not (P.places as Array).has(key):
 		P.places.append(key)
@@ -374,7 +398,13 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 		var li := {"from": str(s[0]), "to": key, "eff": way.call(s[1], spot), "cart": false, "goods": [good], "fill": n, "why": why}
 		if cls > 0:
 			li["cls"] = cls
+		if not own.is_empty():
+			li["own"] = own
+		if keep_back > 0:
+			li["keep_back"] = keep_back
 		P.links.append(li)
+	if not own.is_empty() and not (T.get("moved", {}) as Dictionary).has(key + "|" + good):
+		LiveFish._moved(T, key, good)                              # (it is waited for from now on)
 
 
 ## These places, the nearest first (as the crow flies).
