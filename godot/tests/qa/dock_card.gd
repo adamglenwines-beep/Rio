@@ -161,9 +161,6 @@ func _ROUTES() -> void:
 		await _dock_card(a)
 	for t in ["boats", "found", "routes"]:
 		await press("DockTab_" + t)
-		if t == "found" and f.spring_pick != null:                 # UI6: no place yet: the card steps aside for the springs; Esc brings it back
-			await _panel("page_springs")
-			await pt._in_key(KEY_ESCAPE)
 		check(f.dock_tab == t, "the page " + t)
 		await _panel("page_" + t)
 	await press("CardClose")
