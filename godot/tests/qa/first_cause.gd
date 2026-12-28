@@ -49,9 +49,11 @@ func told(tid: int) -> void:
 			continue
 		var E: Dictionary = C.day.get("goods", {}).get(g, {})
 		var S := FirstCause._supply(C, g)
+		print("Why stalls: %s %s" % [g, str(FirstCause._stalls(C, g).map(func(st): return "%s%s holds %d" % [st.key, "" if st.staffed else " NO SELLER", LiveFish.held_food(C.T, st.key, g)]))])
 		print("Why:     %s: supply %s; yesterday %s; lies %s; waits %s; why %s; makers %s" % [g, str(S), str(E.get("by", {})), str(lies(C, g)), str(C.waits.filter(func(w): return w.good == g).map(func(w): return "%s>%s %d %s %.1fh" % [w.at, w.to, w.n, w.why, w.since])),
 			str(C.work.why.filter(func(y): return FirstCause._is(C, y, g)).map(func(y): return "%s %s %d" % [y.id, y.words, y.n])), str(C.work.makers.filter(func(y): return FirstCause._is(C, y, g)).map(func(y): return "%d/%d by %d" % [y.made, y.get("could", y.made), y.n]))])
 	# what the production screen's "To fix it" says of the same goods (its words and look stay as they are)
+	CardKit.ready()
 	var ids := [tid]
 	for r in ProdFacts.rows(ids, Records.keys(ids)):
 		var M := ProdFacts.mend(ids, r)

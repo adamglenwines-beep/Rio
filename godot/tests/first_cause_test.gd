@@ -217,6 +217,7 @@ func fault(name: String, town: Dictionary, id: String, need: String, cause: Stri
 	if "--say" in OS.get_cmdline_user_args():
 		print("%-14s %-9s %s" % [name, need, str(A)])
 		print("     loads %s" % str(T.loads.filter(func(l): return str(l.who) != "shopper").map(func(l): return "%s %.1f-%.1f" % [l.to, l.left, l.arrive])))
+		print("     ate %s larder %s" % [str(T.get("ate_log", {})), str(T.larder)])
 		print("     waits %s why %s day %s" % [str(C.waits), str(C.work.why.map(func(y): return "%s %s" % [y.id, y.words])), str(C.day.get("goods", {}).get(str(A.get("good", "")), {}).get("by"))])
 	return A
 
@@ -287,6 +288,7 @@ func towns() -> void:
 	fault("one food", with({"levels": {"d": 2}}), "d", "food2", "few_foods")
 	fault("new here", with({"levels": {"d": 2}}), "d", "food2", "new_here", "", 0)
 	fault("uneven", with({"levels": {"d": 2, "c": 2, "b": 2, "a": 2}, "+": [svc("shellfish_stall", 142), house("shell", 152, "shellfish", 1, {"near": {"shellfish": 5.0}})]}), "d", "food2", "uneven_foods")
+	fault("own food", with({"levels": {"shell": 2}, "+": [svc("shellfish_stall", 142), house("shell", 152, "shellfish", 2, {"near": {"shellfish": 5.0}})]}), "shell", "food2", "own_food", "shellfish", 9)
 	fault("piazza", with({"levels": {"d": 4}}), "d", "piazza", "town_level")
 
 

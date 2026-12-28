@@ -229,7 +229,12 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 		if have.size() + why.size() == want and why.size() == 1:   # (that one food would do, and there is no other)
 			return why[0].merged({"have": have}, true)
 		return _answer("few_foods", true, "food", _home(C, fam), "", {"have": have, "also": why})
-	# enough kinds within its reach, but it did not get them
+	# enough kinds within its reach, but it makes one of them itself and has eaten nothing else
+	var ate: Array = C.T.get("ate_log", {}).get("%s/%d" % [fam.house, fam.floor], []) if not C.T.is_empty() else []
+	for g in have:
+		if ate.size() >= want and _makes(C, fam, g) and ate.count(g) == ate.size():
+			return _answer("own_food", true, g, _home(C, fam), "", {"have": have})
+	# or it did not get them
 	var uneven: Dictionary = C.get_or_add("_uneven", {})
 	if not uneven.has(want):
 		uneven[want] = _uneven(C, want)
@@ -498,7 +503,12 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 	var lost := float(by.get("spoiled", 0))
 	if lost > 0.0:
 		add.call("spoiled", lost, null)
-	# 5. too few, or nobody
+	# 5. it lies at a stall that nobody keeps, while the others have none for all
+	if not Routes.stored(g) or g == "fuel":
+		for st in _stalls(C, g):
+			if not bool(st.staffed) and not C.T.is_empty():
+				add.call("no_seller", float(LiveFish.held_food(C.T, st.key, g)) * serves, st.at, st.key)
+	# 6. too few, or nobody
 	var quiet: bool = trade != "" and bool(Trades.cfg.trades[trade].get("own_quiet", false))   # (their own share is not in what the day's sum says they make)
 	var own := 0.0 if quiet or Routes.stored(g) and g != "fuel" else float(hands + idle)
 	if not C.has("_there"):
@@ -520,6 +530,12 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			add.call("few_makers" if hands + idle > 0 else "no_import", want - gives, null)
 		elif made > 0.0 and float(E.get("made", 0)) <= 0.0 and hands > 0 and F.is_empty():
 			add.call("just_started", INF, null)
+	var left := float(by.get("kept_out", 0)) * serves if not Routes.stored(g) else 0.0
+	if left > 0.0:                                             # (last night there was some left over: so far it is not for want of more of it)
+		for q in F:
+			if q.cause in ["poor_place", "few_makers"] and q.good == g:
+				q.n -= left
+		F = F.filter(func(q): return float(q.n) > 0.0)
 	if made <= 0.0 and brings <= 0.0:                          # (none of it at all is made: whatever stands in the way of the first of it is the cause, however little he would make)
 		for q in F:
 			q["start"] = true
