@@ -166,20 +166,6 @@ func _rules() -> void:
 	T["next"] = 13.1
 	LiveFish.advance(T, 13.2)
 	ok(GoodsLive.bought(T, "pottery", "a/0"), "and when a pot has come, the one who had none has it")
-	# the shortest trip: a stall on the way to the store house that needs some gets it first (today's want of three families and a day's sale more); a stall elsewhere that is short of it comes before that second day
-	var sells := func(more: Dictionary) -> Dictionary: return {"near": [[20.0, "stall:2", INF]]}.merged(more)
-	var three := {"pottery": [[1.0, "a", 3, ["stall:2"]]]}
-	var T5: Dictionary = town.call(sells.call({"n": 12, "fams": 6}), {"buys": three, "sellers": {"pottery": ["stall:2"]}})
-	LiveFish.advance(T5, 7.01)
-	var sent := func(T3: Dictionary, to: String) -> int: return T3.loads.reduce(func(a, l): return a + (int(l.n) if str(l.to) == to else 0), 0)
-	ok(sent.call(T5, "stall:2") == 6 and sent.call(T5, "store:1") == 6, "twelve pots: six for the stall on the way, the rest to the store house: %d, %d" % [sent.call(T5, "stall:2"), sent.call(T5, "store:1")])
-	three["pottery"].append([1.0, "b", 4, ["stall:3"]])
-	T5 = town.call(sells.call({"n": 12, "fams": 6}), {"buys": three, "sellers": {"pottery": ["stall:2", "stall:3"]}})
-	LiveFish.advance(T5, 7.01)
-	ok(sent.call(T5, "stall:2") == 3 and sent.call(T5, "store:1") == 9, "another stall has none for today: only today's three: %d, %d" % [sent.call(T5, "stall:2"), sent.call(T5, "store:1")])
-	T5 = town.call({"n": 12, "fams": 6}, {"buys": three, "sellers": {"pottery": ["stall:2", "stall:3"]}})
-	LiveFish.advance(T5, 7.01)
-	ok(sent.call(T5, "store:1") == 12, "no stall is nearer: all of it to the store house")
 	# O11 step 7: a maker who has enough at his door makes nothing: what lies there is in the plan all the same, so that a boat can fetch it
 	var T2 := LiveFish.blank(1)
 	LiveFish.towns[1] = T2

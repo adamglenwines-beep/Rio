@@ -9,22 +9,6 @@ const KINDS := ["porter", "mule", "cart"]
 
 
 ## A town's live state, or {} (live carrying is off, or the town has not begun).
-## Every good that is carried live, a crate at a time, by the records' names: foods, what is sold besides, and all of the stock (stone, timber, clay, tiles, lime, flour, salt, grain ...).
-## The one place to ask: marks, arrows, numbers on carriers, the top bar. (Step 8 asked NewTime.goods() for that, which has only what families buy, so stone and timber went on telling the day's sum.)
-static func goods() -> Array:
-	if not LiveFish.on():
-		return []
-	var out: Array = NewTime.goods() if NewTime.on else ["fish"]
-	for g in StockLive.goods():
-		if not out.has(g):
-			out.append(g)
-	return out
-
-
-static func is_live(good: String) -> bool:
-	return good != "" and (NewTime.on and (NewTime.goods().has(good) or StockLive.has(good)) or good == "fish") and LiveFish.on()
-
-
 static func town(tid: int) -> Dictionary:
 	return LiveFish.towns.get(tid, {}) if LiveFish.on() else {}
 

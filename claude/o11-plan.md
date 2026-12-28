@@ -140,4 +140,3 @@ field_harbour.gd 639, 2719, 3871, 3876, 4302; field_daily.gd 362, 456, 1161, 251
 10. **A step gets too big** (4, 6, 7 are the likely ones): split by good or by kind of site, commit what is whole, hand over at 250,000 tokens. If one way fails three times, take another; never drop the job.
 - O14 (salt pans) is in: the salt worker is a stored maker like the others (salt_pans.gd, trades.json); step 4 took his salt along (landing house#salt). O16's looks are on branch wt-wood, notes in $S/wood/NOTES.md.
 - Steps 5, 6 and 7 (28 Dec): built and joined on wt-live. At work: 8, and the speed of the live day. Then the fresh reviewer, then 9.
-- Step 8, the speed and the balance (28 Dec): built and joined on wt-live, all checks passed. At work: the fresh reviewer; a timing on Adam's PC is asked for. Then 9: mend what the reviewer found, tune, publish.
