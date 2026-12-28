@@ -3,8 +3,13 @@
 **DRAFT. BUILD NOTHING FROM THIS FILE YET.** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
-Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490). He has agreed to none of
-it yet. His answers go in the last part, and then each job gets a "go" or is taken out.
+Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
+
+**Where each one stands (28 Dec, 12:34 pm):**
+- **WHY:** Adam approves the idea, but not yet how it is done. Next: a mock-up with him. Not a go to build.
+- **SEA:** not talked over yet.
+- **HOME:** a discussion point only. "As iteration 1, it's not bad", but it needs work. A second version of the idea is below.
+- **MOVE:** a small trial he is happy to do. To talk over.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -15,16 +20,17 @@ something went wrong, and a late game with little left to do.
 |---|---|---|---|
 | 1 | **WHY** · Say why | The game names the real cause, and one click takes you there | 2 to 3 rounds |
 | 2 | **SEA** · Seasons that matter | Each season has something plentiful and something short | 4 or more rounds, with Adam playing in between |
-| 3 | **HOME** · One extra for each house | Hens, a vegetable patch, a lemon tree or a salting barrel | 2 to 3 rounds |
+| - | **HOME** · One extra for each house | Discussion only: see "Second version of the idea" | Not known yet |
+| - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
 
-**Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first. The house
-extras are most useful in winter, so they come after the seasons.
+**Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
-**Not before:** O11 (every good carried live) and O6 with O12 are out and Adam has played them. All three jobs here lean on them.
+**Not before:** O11 (every good carried live) and O6 with O12 are out and Adam has played them. WHY, SEA and HOME lean on them.
 
 ---
 
 ## Job 1: WHY · Say why
+**Idea approved by Adam, 28 Dec ("approved in concept but not execution"). How it looks and works is still open: mock-up first.**
 
 ### What is there already
 A lot. The house card gives a reason for each unmet need, the production records keep reasons for idle makers, and UI2 will get a "To fix it" box.
@@ -154,7 +160,51 @@ That is the feeling to aim for: a town that lives on one thing suffers, and a to
 
 ---
 
-## Job 3: HOME · One extra for each house
+## Discussion point: HOME · One extra for each house
+**Not a job. Talk it over with Adam first.**
+
+### Second version of the idea (28 Dec, after more thought)
+
+**What is wrong with the first version**
+1. **No real choice.** In Manor Lords, players call hens and goats free income for a tiny price, and one writer simply put hens in every garden. If
+   an extra is always worth having, clicking it is a chore. The child's help as a price makes it a cost, but not an interesting one.
+2. **Too many clicks** for a small gain, in a town of 100 houses.
+3. **It works against the market.** Food made at home gives fewer reasons to have stalls, carriers and growers, which are the heart of Borgo.
+4. **It needs ground,** and his rule is that the plot is the house.
+
+**What works in Manor Lords:** the workshops behind the house. They turn one good into a better one, and they tie that family to it.
+
+**So the better idea may be: the family's own speciality.** From level 3, a working house may turn part of what it already makes into something finer.
+It goes in the cellar or on the balcony, so it needs no ground.
+
+| House | Speciality | What it gives up | What it is for |
+|---|---|---|---|
+| Lemon grower | Limoncello (a must for Adam, 17 Dec) | Lemons that could have been eaten | Sells dear; a treat for level 4 homes |
+| Winemaker | Sciacchetra, the sweet wine from dried grapes | A lot of ordinary wine, and time | Sells dearest; level 4 homes |
+| Baker | Farinata, the chickpea pancake | Some focaccia; needs chickpeas from the ship | Another kind of food |
+| Fishing family | Anchovies in jars, matured | Fresh anchovies, and salt | Open: see below |
+
+- **The choice is real:** eat it now, or turn it into less of something worth more. In a hungry winter he would stop it.
+- **Few clicks:** only some working houses, not every home.
+- **It gives money and level 4 something to do,** which is the late game that Manor Lords lacks.
+- **It fits an earlier point of his** (13 Dec): long chains belong at the highest house levels; keep levels 1 and 2 simple.
+- **It looks like Liguria:** racks of grapes, yellow bottles, jars. The Cinque Terre park says there was no cellar there without jars of anchovies.
+
+**Hens and vegetables can then stay for looks only,** as in N14 and N15. His "just visuals for now" need not change.
+
+**What is not solved**
+1. The anchovy jars could take work from the salting house, which he wants to be a powerful building. Perhaps fishing families get none.
+2. Each speciality is a new good: a picture, a price, carrying, a stall or a shelf. So start with **one, limoncello,** and see if it is fun.
+3. How much is given up for how much, once every good is carried live.
+
+**Three ways to go**
+- **A. The first version:** food for the home only. Charming, weak choice.
+- **B. The speciality.** Claude's pick.
+- **C. Both:** hens and gardens for looks, specialities for play.
+
+---
+
+### The first version, kept to compare
 
 ### What is there already
 A house's function is its main job. N14 with N15 will let Adam fill gaps between houses, and one filling is a vegetable plot, "just visuals for now"
@@ -199,10 +249,24 @@ one, the town must still need at least four fifths of its food from the market.
 
 ---
 
+## To talk over: MOVE · Adam acts, a villager copies
+**A trial, not a go to build.** Adam, 28 Dec: "happy to do it or trial it. Could be fun!" He also thinks it is not the biggest gain for the looks. Claude agrees.
+
+1. **One movement first:** walking with a crate held in front. It is seen hundreds of times a day, and it is easy to film.
+2. **How:** he films himself, whole body in the picture, phone standing still. A program turns the film into a moving skeleton (Rokoko Vision is
+   free and gives a file Blender can read). Claude puts it on a villager and makes the first and last step meet.
+3. **What usually goes wrong:** feet that slide, hands that do not hold the crate, a few shaky frames. These are cleaned up by hand.
+4. **Judge it beside today's walk,** the same villager, from his usual height and close by. If he cannot see a difference from his usual height, stop there.
+5. **If it works, next:** pulling a boat up the beach, mending a net, raking salt, picking grapes.
+6. **Private:** his films go to `Rio-reference` only, never into this public repo. Only the skeleton's movement goes into the game.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
-- **HOME:** least sure. It is charming, but it is the easiest of the three to get wrong and the easiest to live without.
+- **HOME:** least sure. The second version is better than the first, but nothing has been tried.
+- **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - If only one is built, build WHY. If two, add SEA.
 
 ## Questions for Adam (one topic at a time)
@@ -217,9 +281,11 @@ one, the town must still need at least four fifths of its food from the market.
    penalties should be settled first or together with it.
 
 **HOME**
-6. May the vegetable plot from N15 become a working one?
-7. Is the child's help the right price?
-8. Are these four the right ones? Which would he drop?
+6. Way A, B or C?
+7. If B: is limoncello the one to start with?
+8. Should fishing families have a speciality, or is that the salting house's job?
 
 ## Adam's answers
-None yet.
+- 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
+- 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
+- 28 Dec, 12:34 pm. Filming his own movements: "happy to do it or trial it. Could be fun!"
