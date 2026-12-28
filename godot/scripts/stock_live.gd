@@ -249,7 +249,7 @@ static func moved(T: Dictionary) -> void:
 
 
 ## A load leaves a store house for a place that is no store house (LiveFish._store_legs): what the records call it. e: LiveDay.links.
-static func sent(T: Dictionary, e: Dictionary, items: Array) -> void:
+static func sent(T: Dictionary, e: LiveDay.Way, items: Array) -> void:
 	if is_store(e.from) and not is_store(e.to):
 		moved(T)
 		for b in items:
@@ -329,8 +329,8 @@ static func spare(T: Dictionary, good: String, keep_back: int) -> int:
 ## A crate of these goods was bought at a stall: its store houses may send another.
 static func sold(D: LiveDay, stall: String, good: String) -> void:
 	if has(good):
-		for e in D.links:
-			if e.to == stall and int(e.fill) >= 0:
+		for e: LiveDay.Way in D._links_to.get(stall, []):
+			if e.fill >= 0:
 				D.look[e.from] = true
 
 

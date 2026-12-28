@@ -2069,7 +2069,6 @@ func _live_plan_of(tid: int) -> Dictionary:
 					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
 					if int(C.get("carts", 0)) > 0 and at_key.has(str(L.to)):
 						L["cart"] = _cart_way(L.at, at_key[str(L.to)])
-		GoodsLive.keepers(w, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), st]))   # step 9: who keeps a stall fetches for it too
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var of_ := str(li.of) if li.has("of") else str(li.from)   # (step 6: goods set aside in a store house are carried by its mules too)
 			var sv_i := int(of_.get_slice(":", 1)) if of_.begins_with("store:") else -1   # (step 4: the loose heap has no mules of its own)
@@ -2587,6 +2586,11 @@ func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, th
 	FreezeLog.part("live fish", _lf)
 
 
+## Are plans made before the rules' next step, a little in each picture? (Not in a test, at a button, in the old pace, or while a day ends.)
+func plans_ahead() -> bool:
+	return spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty()
+
+
 ## V3 (25 Dec 2026): a lane or a building has changed, so every town's live fish needs a new plan: one town in each picture, before the rules' next step
 ## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
 var _plans_for := ""
@@ -2597,14 +2601,20 @@ var _plan_looks := 0                     # how often it has been looked which (w
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
-	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not LiveFish.on() or not _day_parts.is_empty():
+	if not plans_ahead() or not LiveFish.on():
 		return false
 	var _fk := FreezeLog.now()
 	var sig := _live_key()
 	FreezeLog.fine("rules: has anything changed", _fk)
-	if sig == _live_sig:
-		return false
-	if _plans_for != sig:
+	if sig == _live_sig and _plans_for != sig + "/boats":      # O11: nothing built: is there a town whose boats ask for another plan (a new route, goods nobody expected, a founding boat)?
+		var due := Towns.ids().filter(func(tid): return LiveFish.towns.has(tid) and BoatsLive.stale(int(tid), LiveFish.towns[tid]))
+		if due.is_empty():
+			return false
+		_plans_for = sig + "/boats"
+		_plans_left = due
+		_plan_ways = []
+		_plan_looks = 0
+	elif sig != _live_sig and _plans_for != sig:
 		_plans_for = sig
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
 		_plan_ways = []
