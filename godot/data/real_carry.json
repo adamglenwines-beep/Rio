@@ -159,10 +159,6 @@
   ],
   "seller_out": 6.1,
   "seller_back": 17.5,
-  "carry_hours": [
-   7.5,
-   15.0
-  ],
   "home_by": 18.5
  },
  "others_night": {
@@ -178,10 +174,6 @@
    ]
   ],
   "seller_out": 6.1,
-  "seller_back": 29.0,
-  "carry_hours": [
-   7.0,
-   28.0
-  ]
+  "seller_back": 29.0
  }
 }

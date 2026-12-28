@@ -324,7 +324,6 @@ func _do_short() -> void:
 	var was := int(w.site.stone)
 	while HarbourSite.is_one(w) and days < 12:
 		_stock(_stock() + 3)
-		f.trade_by[0] = {"carry": {"porter": 500.0, "mule": 0.0, "cart": 0.0, "want": 0.0, "used": 0.0, "waiting": 0, "by_cart": 0, "cart_blocked": 0, "own": 0.0}}             # (this town has no families: somebody who can carry)
 		f.harbour_sites_day()
 		days += 1
 		if HarbourSite.is_one(w):
