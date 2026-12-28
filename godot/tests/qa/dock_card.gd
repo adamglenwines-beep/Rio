@@ -194,6 +194,7 @@ func _BEACH() -> void:
 	check(_texts("RouteFacts").contains("Beach, a day"), "it says what a beach takes a day: %s" % _texts("RouteFacts"))
 	await _panel("beach_new")
 	await pt._in_key(KEY_ESCAPE)
+	Boatyard.add(f.boat_book(b), "gozzo")
 	var well: Dictionary = {}
 	for s in f.services:
 		if Towns.is_well(str(s.kind)) and int(s.get("town", 0)) == b:
