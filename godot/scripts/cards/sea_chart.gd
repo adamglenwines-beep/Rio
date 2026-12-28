@@ -212,7 +212,7 @@ func _place_names() -> void:
 			for q in _labels:
 				bad += 100.0 if (q as Rect2).grow(3.0).intersects(r) else 0.0
 			for q in towns:
-				bad += 40.0 if q != t and r.grow(8.0).has_point(to_px(q.at)) else 0.0
+				bad += 40.0 if q != t and r.grow(22.0).has_point(to_px(q.at)) else 0.0
 			for d in dark:
 				bad += 60.0 if r.grow(34.0).has_point(to_px(d.at)) else 0.0
 			for w: PackedVector2Array in ways:
