@@ -41,7 +41,7 @@ func _init() -> void:
 	S.half = 0.9
 	ok("no stairs on level ground", Shape.make(Vector2.ZERO, Vector2(0, 1), 0.0, "u_left", S, down, func(_p): return 0.0).has("why"))
 	ok("nor through a hill beside them", str(Shape.make(Vector2.ZERO, Vector2(0, 1), 2.7, "left", S, down, func(p): return 3.0 if p.x > 1.0 else 0.0).get("why", "")) == "hill")
-	ok("the price goes by the width", Own.stone_for(12, 0.75) < Own.stone_for(12) and Own.stone_for(12) < Own.stone_for(12, 1.8), "%d %d %d" % [Own.stone_for(12, 0.75), Own.stone_for(12), Own.stone_for(12, 1.8)])
+	ok("the price goes by the width", Own.stone_for(20, 0.75) < Own.stone_for(20) and Own.stone_for(20) < Own.stone_for(20, 1.8), "%d %d %d" % [Own.stone_for(20, 0.75), Own.stone_for(20), Own.stone_for(20, 1.8)])
 	Own.reset()
 	Own.add({"on": "pad", "at": Vector2(1.5, 2), "in": Vector2(0, 1), "stone": 3, "parts": {"0": 3}, "town": 0, "shape": {"go": "u_left", "wide": "grand", "sides": "rail", "n1": 5}})
 	Own.add({"on": "lane", "at": Vector2(9, 2), "in": Vector2(0, 1), "stone": 1, "parts": {}, "town": 0})
