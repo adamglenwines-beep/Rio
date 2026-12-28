@@ -49,7 +49,7 @@ static func carriers(T: Dictionary, mules := -1) -> Dictionary:
 	var C: Dictionary = T.get("plan", {}).get("carriers", {})
 	var out := {}
 	for k in KINDS:
-		out[k] = [0, int(C.get(k, 0))]
+		out[k] = [0, int(C.get(k, 0)) + int(T.get("plan", {}).get("given", {}).get(k, 0))]   # (SH1: those given to a store house too)
 	if mules >= 0:
 		out.mule[1] = mules
 	var now := float(T.get("hour", 0.0))

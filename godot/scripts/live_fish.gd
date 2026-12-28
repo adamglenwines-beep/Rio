@@ -816,7 +816,7 @@ static func _elsewhere(T: Dictionary, e: LiveDay.Land, n: int, D: LiveDay, t: fl
 			n = mini(n, open)
 			var must := _must(T, D, e.key, o[0], e.good, n, stops, t)
 			while n > 0 and WhoCarries.any_free(T, e.groups, t):
-				var c := WhoCarries.choose(T, e.groups.filter(func(g): return g.kind != "cart"), n, not bool(e.L.get("landed", false)), t, t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001, null, "", "", [], must)
+				var c := WhoCarries.choose(T, e.groups.filter(func(g): return g.kind != "cart" and not WhoCarries.is_given(g)), n, not bool(e.L.get("landed", false)), t, t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001, null, "", "", [], must)
 				if c == null:
 					break
 				var k := mini(n, c.room)
