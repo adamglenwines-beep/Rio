@@ -1,6 +1,6 @@
-AT='/home/user/wt/asset'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
-LIMIT=3300
+AT='/home/user/wt/live'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair-time.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair.sh' 'time')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/live10/stops.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live10/stops.sh' '2')
+export QUIET='2300'

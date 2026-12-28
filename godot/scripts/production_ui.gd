@@ -399,6 +399,13 @@ func _fill_limits() -> void:
 		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more." % [good, str(b.name)] + ("" if Limits.by_rule(good) >= 0 else ("" if Keeping.rests(good) else " First click: %d." % int(Limits.cfg.first))), func():
 			Limits.change_limit(Towns.book(), good, 1)
 			again.call())
+	var LT := CarryNow.town(int(b.id))
+	if StockLive.has(good) and not LT.is_empty():             # O11 step 8: what the limit is held against, and what is still on its way to it
+		var road := int(StockLive.outside(LT).get(good, 0))
+		var nl := GameUI.style_label(Label.new(), "quiet")
+		nl.name = "StockNow"
+		nl.text = str(GameUI.cfg.carry_words.stock_now) % int(b.stock.get(good, 0)) + (str(GameUI.cfg.carry_words.stock_road) % road if road > 0 else "")
+		limits_row.add_child(nl)
 	if Limits.can_reserve(good):
 		_small("   Workshops leave")
 		_step("-", "Lower the reserve of %s by %d." % [good, int(Limits.cfg.reserve_step)], func():
@@ -439,13 +446,13 @@ func _fill_limits() -> void:
 ## Issue 13: one line on how a good was carried on the last day in these towns: by its makers, by
 ## porters (families with no work), by mule, by cart, and how much waited. "" if nothing was carried.
 func carry_line(ids: Array, key: String) -> String:
-	if field == null or not Carrying.on:
-		return ""
 	var sum := {"own": 0, "porter": 0, "mule": 0, "cart": 0, "waited": 0}
-	for tid in ids:
-		var g: Dictionary = field.trade_by.get(int(tid), {}).get("carry", {}).get("goods", {}).get(key, {})
-		for k in sum:
-			sum[k] = int(sum[k]) + int(g.get(k, 0))
+	for tid in ids:                                           # O11: as it was really carried, trip by trip
+		var D := CarryNow.last_day(CarryNow.town(int(tid)))
+		var g: Dictionary = D.get("good", {}).get(key, {})
+		for k in g:
+			sum["porter" if k == "dock" else k] += int(g[k])
+		sum.waited += int(D.get("late", {}).get(key, 0))
 	var W: Dictionary = GameUI.cfg.get("carry_words", {})
 	var parts := PackedStringArray()
 	for k in ["own", "porter", "mule", "cart"]:
