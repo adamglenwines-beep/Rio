@@ -182,7 +182,7 @@ func _ready() -> void:
 	chain.field = field
 	add_child(chain)
 	production.chain = chain
-	chain.back = func(g: String): production.open(g)
+	chain.back = func(g: String): production.open(g, true)
 	if PlotField.land == "island":
 		var fv := FertilityView.new()                           # O13: what grows where
 		fv.setup(field)
@@ -534,7 +534,7 @@ static func wrap_tip(t: String) -> String:
 func tool_press(id: String) -> void:
 	if id == "production":                                 # P2: the production screen opens over the game
 		if production.visible or chain.visible:
-			production.visible = false
+			production.close()
 			chain.visible = false
 		else:
 			production.open()
@@ -809,7 +809,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
-	production.visible = false
+	production.close()
 	chain.visible = false
 	build_group = ""
 	cards_open = false
@@ -1322,7 +1322,7 @@ func _big_card(open_: bool) -> void:
 ## room, else to its left, always on screen and never over the thing itself.
 func _place_popup() -> void:
 	var p: PanelContainer = field.picker
-	_big_card(p != null and p.visible and field.picker_box.has_node("DockCard"))
+	_big_card(production.visible or (p != null and p.visible and field.picker_box.has_node("DockCard")))   # (UI2: the production screen too)
 	if p != null and not p.visible and p.has_meta("slid_for"):
 		p.remove_meta("slid_for")
 	if p == null or not p.visible or field.cam == null or field.popup_at == null:
