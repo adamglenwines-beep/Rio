@@ -77,8 +77,8 @@ func run(m) -> void:
 	Growth.speed = "paused"
 	print("PC test: surf: %s" % ("after every step everything was back exactly" if wrong == 0 else "NOT EVERYTHING WAS BACK after %d steps: see the lines with NOT BACK" % wrong))
 	print("PC test: surf: done")
-	await tree.create_timer(1.0).timeout
-	OS.kill(OS.get_process_id())
+	Engine.time_scale = 1.0                                  # (it stood at 0 for the measuring: a timer would never ring)
+	tree.quit()                                              # (the usual way, not killed: so that the last lines reach the file run.ps1 reads)
 
 
 ## Close by a roof between the eye and the well would fill half the picture: of eight sides, the one with the most room between that line and the nearest house.
