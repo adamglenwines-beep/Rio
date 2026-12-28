@@ -1,5 +1,5 @@
-AT='/home/user/wt/who'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-who'
-LIMIT=1800
+AT='/home/user/wt/bigtown'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bigtown'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/who3/p-b.log' 'env' 'VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/who_map.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/who3/p-b')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/build250.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/bigtown/build.gd' '--spec=/tmp/claude-0/s/694582732614/scratchpad/bigtown/towns.json' '--size=250' '--out=/tmp/claude-0/s/694582732614/scratchpad/bigtown/saves/town250.save' '--days=8' '--help=5')
