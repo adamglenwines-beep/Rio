@@ -148,7 +148,17 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - Decided for you: a stop joins only if it costs at most 30% of a trip of its own (5% for people on foot). The number may change with the last tuning: at 50% the scripted game failed because coin piled up.
   - Not explained yet: the scripted town has 5 families fewer at day 90 (107 against 112), and fewer meals with a third food at one time. One run each, so it may be chance. It is looked at before it goes out.
   - A mixed load is drawn as the good there is most of; its card names them all.
-- **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, a steady 30 on yours, at 1x. Your PC has only been timed at 10x so far (about 21 a second in v1.487), so how far off it is at 1x is not known. O15 will say.
+- **Test 8 on your PC (28 Dec): O11 stops the game less, and runs at the same frame rate.** Your late town, three days at 10x, then two minutes at 1x, the versions in turns.
+
+  | | v1.492 | With O11 |
+  |---|---|---|
+  | Standing still for each minute at 10x, turn 1 / turn 2 | 1.93 / 0.71 s | **0.45 / 0.35 s** |
+  | Longest stops | five over 1 s in turn 1, while the picture was drawn (perhaps the new graphics driver getting ready) | none over half a second |
+  | Pictures a second at 10x | 20 / 18 | 19 / 19 |
+  | Pictures a second at 1x | 26 / 26 | 25 / 25 |
+
+  - Turn 3 is left out: both versions ran at another pace there, and in v1.492 something was built during it, which the test never does.
+- **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, never under 30 on yours, at 1x. **Yours is at 25 to 26 at 1x in your late town, so it falls short.** At 10x the graphics card alone needs 37 of the 50 thousandths of a second of each picture, which would be 27 a second even if everything else cost nothing. So the way to 30 is less work for the graphics card (shadows, sea, trees, small parts far away). C++ would not help there. O15 looks for which parts cost the most.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
 - **Freezes, test 7 on your PC (28 Dec): v1.487 "Fewer stops" works.** Standing still for each minute played at 10x, two turns each: v1.476 0.73 and 1.04 s, v1.486 1.44 and 1.82 s, **v1.487 0.58 and 0.30 s**. The one stop of 1.3 s is gone; the longest left is just over half a second. In the turns where nothing else kept the graphics card busy, an ordinary picture took 74 ms (v1.476), 72 ms (v1.486) and **49 ms (v1.487)**. In three of the six turns the graphics card needed about twice as long as usual, so something else was probably using it: the numbers are rough, the direction is clear.
