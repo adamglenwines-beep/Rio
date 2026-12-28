@@ -146,9 +146,12 @@ static func _bought(C: Dictionary, fam: Dictionary, g: String, need: String) -> 
 		return D
 	if S.faults.is_empty():
 		return D if not D.is_empty() else _unsure(_known(C, fam, [g]), g)
-	var A := _pick(S.faults, _short(C, need), g)
+	var picked: Dictionary = C.get_or_add("_picked", {})        # (the same for every family that waits for this good)
+	if not picked.has(need):
+		picked[need] = _pick(S.faults, _short(C, need), g)
+	var A: Dictionary = (picked[need] as Dictionary).duplicate()
 	if not D.is_empty():
-		A.also.append(D)
+		A.also = (A.also as Array) + [D]
 	return A
 
 
@@ -209,15 +212,11 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 		return _answer("new_here", true, "", _home(C, fam)) if not C.T.get("hungry", {}).has(f) else _one_of(C, fam, _foods(C), "food")
 	if C.T.get("hungry", {}).has(f):
 		return _one_of(C, fam, _foods(C), "food")
-	var have := []
-	var held := []
-	for g in _foods(C):
-		var S := _supply(C, str(g))
-		var own := _makes(C, fam, str(g))
-		if not bool(S.none) and (own or _door(C, fam, str(g)).is_empty()):
-			have.append(str(g))
-		elif not bool(S.none) or not (S.faults as Array).all(func(q): return _nobody(q, str(g))):   # (some of it is about, or somebody is there to make it)
-			held.append(str(g))
+	var can: Dictionary = C.get_or_add("_can", {})              # house -> [the foods it can have, the foods that something keeps away]
+	if not can.has(str(fam.house)):
+		can[str(fam.house)] = _can_have(C, fam)
+	var have: Array = can[str(fam.house)][0]
+	var held: Array = can[str(fam.house)][1]
 	if have.size() < want:                                     # it cannot have that many: what keeps the others away?
 		var why := []
 		for g in held:
@@ -230,7 +229,29 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 		if have.size() + why.size() == want and why.size() == 1:   # (that one food would do, and there is no other)
 			return why[0].merged({"have": have}, true)
 		return _answer("few_foods", true, "food", _home(C, fam), "", {"have": have, "also": why})
-	# enough kinds within its reach, but it did not get them. Every family eats one crate a sunrise, so of so many sunrises each food can feed a family only once: what there is more of one food than that helps nobody
+	# enough kinds within its reach, but it did not get them
+	var uneven: Dictionary = C.get_or_add("_uneven", {})
+	if not uneven.has(want):
+		uneven[want] = _uneven(C, want)
+	return (uneven[want] as Dictionary).merged({"have": have}, true)
+
+
+## The foods a family can have (it makes them, or a stall in its reach has them), and those that are about in the town but do not come to it.
+static func _can_have(C: Dictionary, fam: Dictionary) -> Array:
+	var have := []
+	var held := []
+	for g in _foods(C):
+		var S := _supply(C, str(g))
+		var own := _makes(C, fam, str(g))
+		if not bool(S.none) and (own or _door(C, fam, str(g)).is_empty()):
+			have.append(str(g))
+		elif not bool(S.none) or not (S.faults as Array).all(func(q): return _nobody(q, str(g))):   # (some of it is about, or somebody is there to make it)
+			held.append(str(g))
+	return [have, held]
+
+
+## Every family eats one crate a sunrise, so of so many sunrises each food can feed a family only once: what there is more of one food than that helps nobody.
+static func _uneven(C: Dictionary, want: int) -> Dictionary:
 	var all := float((C.fams as Array).size())
 	var most := all / float(want)
 	var got := 0.0
@@ -242,9 +263,9 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 			F.append_array(S.faults)
 	var gap := all - got
 	if gap <= 0.5:                                             # (there is enough of each: it is chance, or the way it is shared out)
-		return _unsure("few_kinds", "food", {"have": have})
+		return _unsure("few_kinds", "food")
 	F.append({"cause": "uneven_foods", "n": gap, "good": "food", "chain": ["food"], "at": null, "key": ""})
-	return _pick(F, ceili(gap), "food").merged({"have": have, "short": _short(C, "food%d" % want)}, true)
+	return _pick(F, ceili(gap), "food").merged({"short": _short(C, "food%d" % want)}, true)
 
 
 ## Does this fault only say that nobody makes this good here and nobody brings it? (of a food: then it is none of this town's foods)
@@ -296,7 +317,7 @@ static func _door(C: Dictionary, fam: Dictionary, g: String) -> Dictionary:
 	var k := hid + "|" + g
 	if not memo.has(k):
 		memo[k] = _door_of(C, fam, hid, g)
-	return (memo[k] as Dictionary).duplicate(true)
+	return (memo[k] as Dictionary).duplicate()
 
 
 static func _door_of(C: Dictionary, fam: Dictionary, hid: String, g: String) -> Dictionary:
