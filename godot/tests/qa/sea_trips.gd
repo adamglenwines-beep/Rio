@@ -8,6 +8,14 @@ var out := ""
 var pt                                   # the hands: tests/play/play_test.gd
 
 
+func title() -> String:
+	return "Sea trips"
+
+
+func parts() -> Array:
+	return ["N34", "NIGHT", "GONE", "N37"]                        # (GONE before N37: both use the spring on Gorgona, and N37 founds a town there)
+
+
 func run(main) -> void:
 	m = main
 	f = m.field
@@ -21,7 +29,7 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in ["N34", "NIGHT", "GONE", "N37"]:                  # (GONE before N37: both use the spring on Gorgona, and N37 founds a town there)
+	for part in parts():
 		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
@@ -32,8 +40,8 @@ func run(main) -> void:
 			return
 		after = {}
 		bad += 0 if fails.is_empty() else 1
-		print("Sea trips %s: %s" % [part, "passed" if fails.is_empty() else "FAILED: " + "; ".join(fails)])
-	print("Sea trips: done, %d failed" % bad)
+		print("%s %s: %s" % [title(), part, "passed" if fails.is_empty() else "FAILED: " + "; ".join(fails)])
+	print("%s: done, %d failed" % [title(), bad])
 	m.get_tree().quit(0 if bad == 0 else 1)
 
 
@@ -288,30 +296,20 @@ func _N37() -> void:
 	await pt._in_press("SendTo_%d" % tid, f.picker_box)
 	check(Voyages.list.size() == 2 and f.boat_load.is_empty(), "it sails to the same place (%s)" % _toast())
 	# (a) a route, from the day the building begins
-	await pt._in_press("DockTab_routes", f.picker_box)
-	for i in 6:
-		if int(f.route_pick.to) == tid:
-			break
-		await pt._in_press("RouteTo", f.picker_box)
-	check(int(f.route_pick.to) == tid, "the town being built is on the list of places for a route")
-	for i in 12:
-		if str(f.route_pick.good) == "stone":
-			break
-		await pt._in_press("RouteGood", f.picker_box)
-	var hint := f.picker_box.find_child("RouteSite", true, false) as Label
-	print("  the route's page: %s" % (hint.text if hint != null else ""))
-	await _panel("n37-route")
-	print("  how long: %s" % f.route_compare(0, tid, "stone", "gozzo"))
-	check(f.route_compare(0, tid, "stone", "gozzo").contains("By sea: there about "), "the route's page says when its boat is there")
 	var n0 := Routes.list.size()
+	var says: String = await pt._in_route(tid, "stone", "gozzo")
+	check(int(f.route_pick.to) == tid, "the town being built is on the list of places for a route")
+	var wants: Node = f.picker_box.find_child("RouteSite", true, false)
+	check(wants != null, "and the box says what it still wants")
+	await _panel("n37-route")
+	var there: String = str(pt._in_said.get("RouteBoat_gozzo", ""))
+	print("  the route's page: %s; %s" % [says, there])
+	check(there.contains("There") and there.contains(":"), "it says when its boat is there")
 	await pt._in_press("RouteAdd", f.picker_box)
-	check(Routes.list.size() == n0 + 1, "a stone route to it is set up by gozzo (%s)" % str((f.picker_box.find_child("RouteAdd", true, false) as Button).text))
-	for i in 12:
-		if str(f.route_pick.good) == "coin":
-			break
-		await pt._in_press("RouteGood", f.picker_box)
+	check(Routes.list.size() == n0 + 1, "a stone route to it is set up by gozzo (%s)" % says)
+	says = await pt._in_route(tid, "coin", "gozzo")
 	await pt._in_press("RouteAdd", f.picker_box)
-	check(Routes.list.size() == n0 + 2, "and one for coin")
+	check(Routes.list.size() == n0 + 2, "and one for coin (%s)" % says)
 	await pt._in_key(KEY_ESCAPE)
 	# the boats land at their own time
 	var site: Dictionary = f.town_sites()[tid].site
