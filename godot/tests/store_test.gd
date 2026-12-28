@@ -66,6 +66,7 @@ func _init() -> void:
 	loads()
 	given()
 	long()
+	nobody_shut_out()
 	print("store_test: %d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
 
@@ -76,12 +77,12 @@ func settings() -> void:
 	ok(StoreRules.takes("stone") == 2 and StoreRules.takes("wood") == 1, "stone takes 2")
 	for g in StoreRules.cfg.range.goods:
 		var R := StoreRules.usual(g, 100)
-		ok(int(R[0]) > 0 and int(R[0]) < int(R[1]) and int(R[1]) * StoreRules.takes(g) <= 50, "%s: a usual range that never fills the store alone: %s" % [g, R])
+		ok(int(R[0]) > 0 and int(R[0]) < int(R[1]) and int(R[1]) * StoreRules.takes(g) <= 60, "%s: a usual range that never fills the store alone: %s" % [g, R])
 		ok(StoreRules.usual(g, 200) == [int(R[0]) * 2, int(R[1]) * 2], "level 2: twice as much")
-	ok(StoreRules.set_range(B, "s", "fish", 0, 20, 100) == [20, 30], "fetch below 20")
+	ok(StoreRules.set_range(B, "s", "fish", 0, 20, 100) == [20, 40], "fetch below 20")
 	ok(StoreRules.set_range(B, "s", "fish", 0, 45, 100) == [45, 45], "the high number gives way")
 	ok(StoreRules.set_range(B, "s", "fish", 1, 10, 100) == [10, 10], "the low number gives way")
-	ok(StoreRules.set_range(B, "s", "stone", 1, 90, 100) == [6, 50], "no more stone than fits: 50")
+	ok(StoreRules.set_range(B, "s", "stone", 1, 90, 100) == [8, 50], "no more stone than fits: 50")
 	StoreRules.clear_range(B, "s", "fish")
 	StoreRules.clear_range(B, "s", "stone")
 	StoreRules.allow(B, "s", "wine", false)
@@ -190,6 +191,21 @@ func given() -> void:
 	var B := {}
 	for k in ["porter", "cart"]:
 		ok(Carrying.lock(B, k, "s:1,1", 1, 2) == 1 and Carrying.lock(B, k, "s:2,2", 1, 2) == 1 and Carrying.lock(B, k, "s:2,2", 1, 2) == 1, "%s: no more than there are" % k)
+
+
+## One store house, eight makers, nobody takes anything away: the space is shared: every good reaches its low number, and the makers with most to bring do not fill it alone.
+func nobody_shut_out() -> void:
+	var T := town({"wood": 40, "stone": 20, "tiles": 6, "clay": 6, "lime": 3, "fibre": 6, "flour": 3, "oil": 3})
+	for L in T.plan.landings:
+		L.others = []
+		StoreRules.comes(T.plan, "store:0", L.good)
+	T.changed = true
+	for d in 12:
+		LiveFish.advance(T, 23.9)
+		again(T)
+	for L in T.plan.landings:
+		ok(has(T, "store:0", L.good) >= int(StoreRules.usual(L.good, 100)[0]), "%s has its place: %d" % [L.good, has(T, "store:0", L.good)])
+	ok(LiveDay.of(T).used("store:0") in range(95, 101), "and the store is full: %d" % LiveDay.of(T).used("store:0"))
 
 
 ## Thirty days, everything made and carried: no crate is lost, no store above its space or a high number.

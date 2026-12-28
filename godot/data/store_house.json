@@ -18,7 +18,7 @@
   }
  },
  "range": {
-  "about": "[fetch below, fill to] for each good while the player has set nothing, at level 1; at other levels times the store's space / the space of a level 1 store house. Below the first number it is fetched, up to the second one; between the two nobody sets out for it. Claude's pick: what is built with or worked up needs 60 to 80 spaces of the 100 in an ordinary town, so that food and firewood still find room, and no good fills the store alone. step = one click on - or +.",
+  "about": "[fetch below, fill to] for each good while the player has set nothing, at level 1; at other levels times the store's space / the space of a level 1 store house. Below the first number it is fetched, up to the second one; between the two nobody sets out for it. The space that the other goods brought here still need to reach their first number is kept free for them (keep_free), so that no good fills the store alone and none is shut out. Claude's pick; stone and wood are what a growing town uses most of. step = one click on - or +.",
   "default": [
    4,
    12
@@ -26,98 +26,99 @@
   "step": 5,
   "goods": {
    "stone": [
-    6,
-    12
+    8,
+    24
    ],
    "wood": [
-    8,
-    20
+    12,
+    40
    ],
    "tiles": [
-    4,
-    12
+    6,
+    18
    ],
    "clay": [
-    4,
-    10
+    5,
+    12
    ],
    "lime": [
-    3,
-    8
+    5,
+    12
    ],
    "fibre": [
     4,
-    10
+    12
    ],
    "flour": [
     3,
-    8
+    10
    ],
    "grain": [
     4,
-    10
+    12
    ],
    "salt": [
-    3,
-    8
+    4,
+    10
    ],
    "salted_fish": [
-    5,
-    12
+    4,
+    15
    ],
    "luxuries": [
     3,
-    8
+    10
    ],
    "fish": [
-    10,
-    30
+    6,
+    40
    ],
    "anchovies": [
-    8,
-    24
-   ],
-   "tuna": [
-    8,
-    24
-   ],
-   "shellfish": [
-    8,
-    24
-   ],
-   "lemons": [
-    8,
-    24
-   ],
-   "bread": [
-    8,
-    24
-   ],
-   "fuel": [
-    10,
+    4,
     30
    ],
-   "wine": [
+   "tuna": [
+    4,
+    30
+   ],
+   "shellfish": [
+    4,
+    30
+   ],
+   "lemons": [
+    4,
+    30
+   ],
+   "bread": [
+    4,
+    30
+   ],
+   "fuel": [
     6,
-    20
+    40
+   ],
+   "wine": [
+    4,
+    24
    ],
    "oil": [
-    5,
+    3,
     15
    ],
    "pottery": [
-    5,
+    3,
     15
    ],
    "clothing": [
-    5,
+    3,
     15
    ],
    "furniture": [
-    2,
+    1,
     6
    ]
-  }
+  },
+  "keep_free": true
  },
  "loads": {
   "about": "Who fills a store waits for a full load (what he empties on one round counts), unless the store has none of that good, the food would spoil this night, or the maker has no room left at his door. on = false: as before. wait_most_h: after so many hours it goes all the same, so that the last crates of a maker who has stopped do not lie there for ever (Claude's pick).",

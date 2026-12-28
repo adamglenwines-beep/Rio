@@ -2190,6 +2190,7 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 			L.eff = _way_eff(L.at, at_key[pick[0]], eff)
 			if carts and str(L.get("park", "")) != "shore":
 				L["cart"] = _cart_way(L.at, at_key[pick[0]])
+		StoreRules.comes(plan, str(pick[0]), good)
 		L["others"] = order.filter(func(o): return o[0] != pick[0] and not is_inf(o[1]))
 		L["far"] = []
 		if not L.has("stock"):
@@ -2209,6 +2210,7 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		if order.is_empty():
 			continue
 		var pick: Array = StoreRules.choose(T, plan, there, order, str(li.goods[0]), true)
+		StoreRules.comes(plan, str(pick[0]), str(li.goods[0]))
 		if pick[0] != str(li.to):
 			li.to = pick[0]
 			li.eff = _way_eff(from, pick[1], eff)

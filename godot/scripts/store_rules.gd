@@ -161,14 +161,16 @@ static func _count(h: Dictionary, b: Array) -> void:
 static func choose(T: Dictionary, P: Dictionary, there: Dictionary, stores: Array, good: String, urgent := false) -> Array:
 	for u in ([true] if urgent else [false, true]):
 		for s in stores:
-			if fits(P.stores.get(str(s[0]), {}), T.get("rest", {}), str(s[0]), good, int(there.get(str(s[0]), {}).get(good, 0)), int(there.get(str(s[0]), {}).get("", 0)), u) > 0:
+			var h: Dictionary = there.get(str(s[0]), {})
+			var S: Dictionary = P.stores.get(str(s[0]), {})
+			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), int(h.get("", 0)), _kept(S, h, good) if not S.is_empty() else 0, u) > 0:
 				return s
 	return stores[0]
 
 
 ## How many crates of a good fit into this store: S = plan.stores[key], there = crates of it there and on their way, used = the spaces taken. urgent: up to the high number, also while nobody would set out for it
-## (what lies on a quay; a maker who has no room left).
-static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, there: int, used: int, urgent := false) -> int:
+## (what lies on a quay; a maker who has no room left). kept = the spaces kept free for the others, once there is enough of this one (_kept).
+static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, there: int, used: int, kept := 0, urgent := false) -> int:
 	if S.is_empty():
 		return 1 << 30
 	if S.never.has(good):
@@ -176,7 +178,9 @@ static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, the
 	var R := _range(S, good)
 	if there >= int(R[1]) or (not urgent and there >= int(R[0]) and rest.has(key + "|" + good)):
 		return 0
-	return maxi(0, mini(int(R[1]) - there, (int(S.most) - used) / takes(good)))
+	var w := takes(good)
+	var free_ := int(S.most) - used
+	return maxi(0, mini(int(R[1]) - there, maxi(mini(int(R[0]) - there, floori(float(free_) / w)), floori(float(free_ - kept) / w))))
 
 
 ## The range of a good in a store of the plan (looked up once a plan).
@@ -184,6 +188,38 @@ static func _range(S: Dictionary, good: String) -> Array:
 	if not S.range.has(good):
 		S.range[good] = usual(good, int(S.most))
 	return S.range[good]
+
+
+## Is this good brought here? (what the space kept free is for)
+static func comes(P: Dictionary, store: String, good: String) -> void:
+	if (P.get("stores", {}) as Dictionary).has(store):
+		(P.stores[store].get_or_add("goods", {}) as Dictionary)[good] = true
+
+
+## The spaces to be left for the other goods that are brought here, so that each can reach its first number. h: {good: crates there and on their way}.
+static func _kept(S: Dictionary, h: Dictionary, good: String) -> int:
+	if not bool(cfg.range.keep_free):
+		return 0
+	var n := 0
+	for g in S.get("goods", {}):
+		if g != good and not S.never.has(g):
+			n += maxi(0, int(_range(S, g)[0]) - int(h.get(g, 0))) * takes(g)
+	return n
+
+
+## The same from what the rules keep.
+static func _kept_now(S: Dictionary, D: LiveDay, store: String, good: String) -> int:
+	if not bool(cfg.range.keep_free):
+		return 0
+	var n := 0
+	var have := D.have(store)
+	for g: String in S.get("goods", {}):
+		if g != good and not S.never.has(g):
+			var low := int(_range(S, g)[0])
+			var is_: int = have.get(g, 0)
+			if is_ < low:
+				n += maxi(0, low - is_ - D.on_road(store + "|" + g)) * takes(g)
+	return n
 
 
 # ---------------------------------------------------------------- while the day goes on
@@ -202,7 +238,9 @@ static func room(T: Dictionary, D: LiveDay, store: String, good: String, urgent 
 	var there: int = D.have(store).get(good, 0) + D.on_road(key)
 	if rest.has(key) and there < int(_range(S, good)[0]):
 		rest.erase(key)
-	return fits(S, rest, store, good, there, D.used(store), urgent)
+	if there >= int(_range(S, good)[1]):
+		return 0
+	return fits(S, rest, store, good, there, D.used(store), _kept_now(S, D, store, good), urgent)
 
 
 ## The spaces that are free there, all goods together.
@@ -213,7 +251,9 @@ static func room_left(T: Dictionary, D: LiveDay, store: String) -> int:
 ## A maker's goods find no room there: he is asked again when there is less of this good, or, when the whole store is full, as soon as anything leaves it.
 static func waits(T: Dictionary, D: LiveDay, store: String, good: String, place: String) -> void:
 	if has_rules(T, store):
-		D.waits_for(store, "" if room_left(T, D, store) < takes(good) else good, place)
+		var R := _range(T.plan.stores[store], good)
+		var there: int = D.have(store).get(good, 0) + D.on_road(store + "|" + good)
+		D.waits_for(store, good if there >= int(R[1]) or (T.get("rest", {}) as Dictionary).has(store + "|" + good) else "", place)
 
 
 ## Why these n crates of a maker's do not go to a store house now: "full" (no space), "rest" (enough of it there), "fill" (not a full load yet); "" = the store house is not the reason. (CarryNow.waiting)
@@ -232,7 +272,7 @@ static func room_at(T: Dictionary, store: String, good: String, urgent := true) 
 	if not has_rules(T, store):
 		return 1 << 30
 	var there: Dictionary = tally(T, {store: true})[store]
-	return fits(T.plan.stores[store], T.get("rest", {}), store, good, int(there.get(good, 0)), int(there[""]), urgent)
+	return fits(T.plan.stores[store], T.get("rest", {}), store, good, int(there.get(good, 0)), int(there[""]), _kept(T.plan.stores[store], there, good), urgent)
 
 
 ## Somebody has set out for a store: has it all it wants of this good now?
