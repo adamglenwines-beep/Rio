@@ -1,0 +1,9 @@
+- **Menu, Graphics: a page of settings,** in the place of the wide Menu, so that you see the town while you choose. It replaces the old button "Picture".
+- **Nothing looks different until you pick something.** You start on "As now", which is the game exactly as it was. "Back to as now" is always there, and the panels and words are never affected.
+- **Four ready-made levels:** Low, Medium, High and As now.
+- **Single settings:** smooth edges, drawing size, shadows and their edges, dark corners, glow, cloud shadows, sea, how far off trees and plants are drawn, how far off small things and people are drawn, most pictures a second, and waiting for the screen.
+- Each works at once. The word on the right says what the present choice costs the graphics card: light, medium or heavy. Where the card was timed on 19 December the word comes from that; the others are guesses until your PC has been timed.
+- **Counter:** a small number of pictures a second in the bottom right corner, off at first.
+- The settings are kept for the computer, not in the saved game. A broken settings file counts as "As now".
+- If you had chosen "full" or "smoothest" under Picture before, that choice is carried over.
+- For tests: `--graphics=sea:plain,size:half`, `--quality=low`. Numbers and words: `data/quality.json`; `scripts/quality.gd` sets everything. Checks: `tests/graphics_test.gd`, `tests/qa/graphics.gd`.

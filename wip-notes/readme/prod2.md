@@ -1,0 +1,9 @@
+- **The production screen is new** (UI2, after your approved picture). Open it as before: its button, its key, or a good in the top bar.
+- **Every good has two bars:** green is what was made, gold is what was wanted. Red with a warning sign means that families go without it, or that a maker stands idle. Point at the sign to see which. The last number is what is in store; point at it to see how long it lasts.
+- **"Wanted" is one count for every good:** what was taken that week, and what families went without. So 98 fish taken and 6 families without is 104 wanted.
+- **On the right, the good you picked:** its two lines over 1, 7, 30 or all weeks, how many families are short, and what would mend it. A click on "To fix it" takes you to the place, or opens the list of reasons. When the game does not know a cause, the box is not there.
+- **Under it, small buttons:** who makes it and who uses it (click a line to go there), what spoiled, what is in store (the graph changes to that), and how it was carried.
+- **Each town has its own name at the top.** You can look at another town without leaving the one you are in. With many towns, "+3" opens a list.
+- "Stop at", "Keep back" and "Copy to" are where they belong, under the good. The chain and "Show on map" are the two big buttons.
+- Esc closes it. The tools step aside while it is open.
+- Mended on the way: timber no longer says that families are short of it. What they want is firewood, and that has its own line.
