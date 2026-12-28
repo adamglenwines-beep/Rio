@@ -1323,6 +1323,28 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - There is always room for the first 3 crates of what the works use. A store full of timber can no longer keep the baker's flour out.
 - Measured: in two test towns, over 8 and 10 days, about as many families get each good as before the change (a little less salted fish, a little more fresh food).
 
+## v1.511 · Light sliders
+- **You can set the light yourself (LOOK1).** Test tools, tab Look, first button: **Light sliders**. A small panel at the side with six sliders: how strong the sun is, how warm it is, how dark the shade is, how blue the shade is, how strong the colours are, how hazy it is. They work at once, on your own town.
+- **Nothing has changed until you move one.**
+- **F2 shows the old light, and F2 again yours**, with the panel closed too. The number behind a slider puts that one back; the round arrow puts all six back.
+- **They are for noon** (about 9:15 to 14:45, fading out before and after). Move one at another hour and the sun is held at noon until you close the panel. The game's clock runs on as it was.
+- **"Keep this"** writes down your six numbers with two pictures from the same spot, your light and the old one, and your town, packs them into one zip file (`light_...zip`) and opens its folder. Put that file in a chat. Nothing is sent by itself.
+- The sliders stay where you leave them, also the next time you open the game, like the graphics settings. They are not part of a saved game: every town gets the same light.
+- They work beside Menu, Graphics: neither changes the other. A fault report (F1) says where the sliders stand, and opens with the same light.
+- To make his numbers the game's own: copy the `light` line of his report into `own` in `data/light.json`. Rules: `scripts/light_set.gd`; the panel: `scripts/light_sliders.gd`. Checks: `tests/light_set_test.gd`, `tests/qa/light_sliders.gd` (real clicks, pictures).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/look1-sliders.jpg` and `look1-old-and-moved.jpg`.
+
+## v1.512 · The ground shows where people go
+- **The ground shows where people go** (LOOK2). Bare earth lies before doors, where lanes meet, and on the short way from a building's door to the lane. Among the houses the grass is worn through in soft patches, and what is left is a little greener. It lies on the ground as it is: no walls, no steps, no hard edges.
+- **Lanes differ now.** In town the strip of earth beside a lane is wide; out in the country, where few go, the grass comes nearly up to it.
+- **Small plants stand in groups** near the town, with bare ground between them. There are none on earth where people walk, before doors, on lanes or on a piazza. The bare hills are as they were.
+- **How busy a place is** comes from what stands there (houses, piazza, stables, store house, church), not from counting people. So it changes when you build, not from day to day.
+- **Switch:** Test tools, "Worn ground" (on). To start without it: `--oldground`.
+- **Cost:** no new draw calls and no more triangles than before (on the late save 5,023,764 triangles and 4,610 draw calls against 5,024,851 and 4,612 at the usual height; 4,557,110 and 5,057 against 4,553,318 and 5,058 close by). The graphics card looks into one more small picture for the ground: at the usual height a picture took 0 to 2% longer in the steadiest runs, close by no longer; that is about the noise (measured without a graphics card). Not yet timed on Adam's PC.
+- **After a click** only the ground near the change is worked out again: about 3 to 6 ms for one house, in pieces of its own.
+- Numbers: `data/ground.json`, `use`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`, `scripts/ground_cover.gd`. Check: `tests/qa/ground_use.gd` (also pictures and cost).
+- Pictures, before and now: `docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg` and `look2-2-close-by.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

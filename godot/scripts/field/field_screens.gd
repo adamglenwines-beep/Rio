@@ -956,7 +956,7 @@ func _close_second() -> void:
 ## The words on the Place button: what it places and, in the game, what that costs.
 func place_text() -> String:
 	var t := str(Households.cfg.services[place_kind].name)
-	t += " (%s)" % Coin.price(place_kind)
+	t += " (%s)" % PlaceRules.price_words(place_kind, PlaceRules.picked(place_kind))
 	return t
 
 
@@ -2057,7 +2057,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		shop_of[str(S.fam)] = S
 	var resting := 0                                           # O8, O9: how many of its families rest because the town holds enough
 	for y in trade_by.get(tid, trade).get("why", []):
-		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little", "low"]:
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little"]:
 			resting = int(y.n)
 	var people := []
 	for fam in fams:
@@ -2771,12 +2771,6 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
-	var calm_btn := _button(more_box, "", "LOOK3: the slabs of the piazzas: new = smaller, and closer to each other in colour; old = as before v1.512. Looks only", func(): pass)
-	calm_btn.name = "PiazzaStones"
-	calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old")
-	calm_btn.pressed.connect(func() -> void:
-		StoneWall.set_calm(not StoneWall.calm, mats)
-		calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old"))
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
