@@ -220,7 +220,7 @@ func _GONE() -> void:
 	await _frames(4)
 	print("  the well's card: %s" % [f.picker_box.find_children("*", "Button", true, false).map(func(q): return (q as Button).text)])
 	for c in f.picker_box.find_children("*", "Button", true, false):
-		if (c as Button).text.contains("Take it away"):
+		if (c as Button).text.contains("Delete"):
 			await pt._in_click(c.get_global_rect().get_center())
 			break
 	await _frames(4)
