@@ -898,12 +898,21 @@ func piazza_gates(s: Dictionary) -> Array:
 func _floor_tracks(m: ShaderMaterial, s: Dictionary) -> void:
 	var arr := PackedVector4Array()
 	var at: Vector2 = s.at
-	for g in piazza_gates(s):
+	var gates := piazza_gates(s)
+	for g in gates:
 		arr.append(Vector4(g.x, g.y, at.x, at.y))
 	m.set_shader_parameter("track_n", arr.size())
 	while arr.size() < 6:
 		arr.append(Vector4.ZERO)
 	m.set_shader_parameter("tracks", arr)
+	var stalls := []                                            # LOOK3: people walk from stall to stall
+	for o in services:
+		if Towns.is_stall(str(o.kind)) and Towns.on_piazza(at, o.at):
+			stalls.append(o.at)
+	var ways := StoneWall.trodden(stalls, gates + [at])
+	m.set_shader_parameter("way_n", ways.size())
+	ways.resize(StoneWall.WAYS_MOST)
+	m.set_shader_parameter("ways", ways)
 
 
 ## PL4: lanes changed: every piazza's worn tracks follow them.
@@ -1704,7 +1713,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> boo
 			for i in mi.mesh.get_surface_count():
 				var m := mi.mesh.surface_get_material(i)
 				if m and m.resource_name.begins_with("Paving_"):
-					mi.set_surface_override_material(i, _floor_mat(lvl, true, "", false, s))
+					mi.set_surface_override_material(i, _well_floor_mat(lvl, s))
 	# the piazza: rings from under the apron out to the rim, lying on the ground
 	var pm := MeshBuilder.new()
 	var r_out := Towns.radius_at(s.at)
@@ -1726,7 +1735,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> boo
 		var a := TAU * (k % segs) / segs
 		var rr := Towns.rim(at, a) if not Towns.shape_of(at).is_empty() else r_out
 		var r := lerpf(r_in, maxf(r_in, rr - em), float(mini(j, rings)) / rings)
-		var uv := Vector2.ZERO
+		var uv := Vector2(minf(0.0, r - maxf(r_in, rr - em)), 0.0)      # LOOK3: how far in from the edge band (the old look reads less than nothing as nothing)
 		if j == rings + 1:
 			r = maxf(r_in, rr - em * 0.45)
 			uv = Vector2(0.55, 0.0)
@@ -1769,6 +1778,20 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> boo
 	root.add_child(pmi)
 	root.visible = true
 	return true
+
+
+## LOOK3: the round paving that comes with the well's model: as trodden as the floor it lies in, but without an edge of its own.
+func _well_floor_mat(lvl: int, s: Dictionary) -> ShaderMaterial:
+	var key := "floor_well_%d_%s" % [lvl, str((s.at as Vector2).snapped(Vector2(0.01, 0.01)))]
+	if not mats.has(key):
+		var m: ShaderMaterial = _floor_mat(lvl, true, "", false, s).duplicate()
+		StoneWall.live_too(m)
+		if paving_hook.is_valid():
+			paving_hook.call(m)
+		mats[key] = m
+	floor_worn[key] = s
+	_floor_tracks(mats[key], s)
+	return mats[key]
 
 
 ## KA3: a piazza's own floor, for the slabs that lie among a lane's cobbles.
@@ -1901,6 +1924,7 @@ func services_changed() -> void:
 	for r in fresh:
 		r.visible = true
 	_breathe = Callable()
+	floor_tracks_refresh()                                    # LOOK3: a stall more or less: other ways are trodden
 	stairs().seen_new()                                       # N5c: the piazza or the quay has his new steps now
 	_svc_kept = now
 	for c in services_node.get_children():

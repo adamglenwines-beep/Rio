@@ -12,6 +12,7 @@ static var _meshes := {}               # kind -> {trunk, leaves, far}
 static var _cfg := {}
 
 const MARGIN := 4.0
+const LEAVES_BIAS := 128.0             # lod_bias of the leaves
 
 var cover: GroundCover
 var field: PlotField
@@ -35,6 +36,74 @@ static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial:
 	out.shader = load("res://kit/props/trees_lemon2/lemon_leaves.gdshader")
 	out.set_shader_parameter("tex", m.albedo_texture)
 	out.set_shader_parameter("cut", cut)
+	return out
+
+
+## LEAF1 (28 Dec 2026): leaf cards that are stored once (tools/kit/props/leaf_once.py) and drawn from both sides. The simpler copies that Godot made when it read the
+## file threw whole cards away, so from high up the trees went bare: they are left behind here. The far leaves get one of our own instead, for very far off: every other
+## card, and each of them larger, so that the crown covers as much as before.
+static func _cards(from: Mesh, far: bool, kind: String) -> ArrayMesh:
+	var A := from.surface_get_arrays(0)
+	A[Mesh.ARRAY_TANGENT] = null
+	var was := from.surface_get_material(0) as BaseMaterial3D
+	var T: Dictionary = cfg().thin
+	var copies := {}
+	if far and not kind in T.whole:
+		copies[float(T.copy) / LEAVES_BIAS] = _thinned(A, float(T.bigger))
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], copies)
+	m.resource_name = from.resource_name
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://kit/props/trees/leaf_cards.gdshader")
+	mat.set_shader_parameter("tex", was.albedo_texture)
+	mat.set_shader_parameter("cut", 0.22 if far else was.alpha_scissor_threshold)     # (far: small on screen the cut-out leaves thin out to nothing: keep more of each)
+	m.surface_set_material(0, mat)
+	return m
+
+
+## Every other card, `bigger` times as large about its own middle. Their corners are added to the lists in A; what comes back are the triangles.
+static func _thinned(A: Array, bigger: float) -> PackedInt32Array:
+	var P: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+	var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+	var first := {}                                            # place -> the first corner there (the two halves of a card may have corners of their own)
+	var up := PackedInt32Array()
+	up.resize(P.size())
+	for i in P.size():
+		up[i] = first.get_or_add(P[i], i)
+	var top := func(i: int) -> int:
+		while up[i] != i:
+			i = up[i]
+		return i
+	for k in range(0, I.size(), 3):
+		var a: int = top.call(I[k])
+		up[top.call(I[k + 1])] = a
+		up[top.call(I[k + 2])] = top.call(a)
+	var cards := {}                                            # card -> its places in I
+	for k in I.size():
+		cards.get_or_add(top.call(I[k]), PackedInt32Array()).append(k)
+	var order := []
+	for c in cards:
+		var mid := Vector3.ZERO
+		for k in cards[c]:
+			mid += P[I[k]]
+		mid /= cards[c].size()
+		order.append([roundf(mid.y), atan2(mid.z, mid.x), mid, cards[c]])
+	order.sort()                                               # round the crown, layer by layer, so that no side goes bare
+	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
+	var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]
+	var C: PackedColorArray = A[Mesh.ARRAY_COLOR]
+	var out := PackedInt32Array()
+	for c in range(0, order.size(), 2):
+		for k: int in order[c][3]:
+			out.append(P.size())
+			P.append(order[c][2] + (P[I[k]] - order[c][2]) * bigger)
+			N.append(N[I[k]])
+			U.append(U[I[k]])
+			C.append(C[I[k]])
+	A[Mesh.ARRAY_VERTEX] = P
+	A[Mesh.ARRAY_NORMAL] = N
+	A[Mesh.ARRAY_TEX_UV] = U
+	A[Mesh.ARRAY_COLOR] = C
 	return out
 
 
@@ -106,6 +175,9 @@ static func meshes(kind: String) -> Dictionary:
 				m = m.duplicate()
 				m.surface_set_material(0, _lemon_leaves(m.surface_get_material(0) as BaseMaterial3D, 0.45 if part[1] == "leaves" else 0.3))
 				out[part[1]] = m
+				continue
+			if part[0] != "Trunk" and (m.surface_get_material(0) as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED:
+				out[part[1]] = _cards(m, part[1] == "far", kind)  # LEAF1: these are stored once, too
 				continue
 			(m.surface_get_material(0) as BaseMaterial3D).vertex_color_use_as_albedo = true     # the baked shading
 			if part[0] != "Trunk":
@@ -322,7 +394,7 @@ func _batch(key: Array, trees: Array) -> Dictionary:
 		elif is_new and not ND.is_empty():
 			mi.lod_bias = float(ND.leaves_lod_bias)        # T2: Godot's own reduced versions (Adam, 17 Dec)
 		else:
-			mi.lod_bias = 128.0                            # Godot's own reduced versions would delete the leaves (engine-facts.md)
+			mi.lod_bias = LEAVES_BIAS                      # Godot's own reduced versions would delete the leaves (engine-facts.md)
 		if part == "leaves":
 			mi.visibility_range_end = near_k
 			_fresh.append(mi)

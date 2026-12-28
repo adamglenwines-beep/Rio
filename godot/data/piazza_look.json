@@ -208,6 +208,15 @@
   "tread_earth": 0.45,
   "town_mix": 0.3
  },
+ "calmer": {
+  "about": "LOOK3 (28 Dec 2026): calmer piazza stones. on: the slabs are laid with these numbers over their own (Test tools 'Piazza stones: new / old', flag --oldstones). tile_m = metres one picture covers: 2.4 for 3.6 makes every slab two thirds as wide. vary, warm = how far one slab's lightness and tint lie from the next one's. hue_keep, punch = how much of the photo's own colours, and light and dark, come through. joint_dark = 1 for no dark in the joints. depth goes with the size. Only the slabs of piazzas and of the ground beside buildings: cobbles, lanes, quays and house walls are not touched.",
+  "on": true,
+  "slabs": {"tile_m": 2.4, "vary": 0.14, "warm": 0.05, "hue_keep": 0.12, "punch": 0.3, "joint_dark": 0.62, "depth": 0.022},
+  "life": {
+   "about": "LOOK3, second round (28 Dec 2026): large soft differences on a piazza's slabs, so that the floor is not one even sheet from high up; never between one stone and the next. Metres and shares. way_w, way_light = half the width of the ways people tread from stall to stall and to the stairs and lanes, and how much paler they are; rest_dark = how much darker the floor is where few walk; under_r, under_dark = the dirt round and under a stall; wide_m, wide_dark = the broad uneven band of dirt along the edge; cloud = how much one part of the floor differs from another; moss = how green the shady (south) side of that band is; grime = the brown a dirty floor turns to [r, g, b]. All of it goes with the switch.",
+   "way_w": 1.7, "way_light": 0.1, "rest_dark": 0.08, "under_r": 1.9, "under_dark": 0.2, "wide_m": 3.5, "wide_dark": 0.2, "cloud": 0.1, "moss": 0.45, "grime": [0.92, 0.83, 0.71]
+  }
+ },
  "wear": {
   "about": "PL4: edges and wear on the piazza's floor, all drawn by rule from the piazza's own place (never the clock). Nothing here moves the edge the rules use for houses, lanes and stalls: the drawing only reaches further out. edge_m = how far in from the edge the dirt, extra earth and weeds reach. dirt = how much darker the floor is at the edge. edge_earth = extra earth at the edge. weeds = how much green grows in the joints at the edge (0 to 1); weed_col its colour. track_w = half the width of the worn track from each entrance (a lane that reaches the piazza, the flight of steps) to the well; track_light = how much paler it is; track_smooth = how far its stones are worn toward one even colour; tracks_most = the most tracks one piazza draws. skirt_m = how far past the rules' edge the outermost stones and the strip of earth reach on a piazza lying on the ground (a levelled piazza ends at its kerb); skirt_gap = no ragged edge within this many metres of an entrance, so a lane meets a clean line. loose = small stones lying at the foot of a retaining wall (wall_per_m for each metre of wall, out to wall_out metres from it) and along the ragged edge (edge_per_m), size smallest and largest in metres, and none within gap metres of an entrance.",
   "edge_m": 1.3,
