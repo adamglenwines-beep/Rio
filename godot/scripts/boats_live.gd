@@ -903,9 +903,11 @@ static func ashore(f, r: Dictionary) -> bool:
 	return true
 
 
-## The hours from the boat's arrival until its load lies on the quay: calm water behind a breakwall is quicker, as for the fishing boats.
+## The hours from the boat's arrival until its load lies on the quay: calm water behind a breakwall is quicker, as for the fishing boats: the water where it is tied up
+## (BW1; until then that at the town's first dock).
 static func unload_h(f, r: Dictionary) -> float:
-	return Calm.unload_h(f.town_calm(int(r.to))) if on(int(r.to)) and not Routes.is_coin(str(r.good)) else 0.0
+	var sp: Dictionary = f.moorings().spot("visit:%d" % int(r.id)) if f.land == "island" else {}
+	return Calm.unload_h(f.calm_at(sp.at) if not sp.is_empty() else f.town_calm(int(r.to))) if on(int(r.to)) and not Routes.is_coin(str(r.good)) else 0.0
 
 
 ## A route is given up: what its boat has aboard is back on the quay of the town that sent it. (What waits there for it: tidy.)

@@ -1513,6 +1513,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Looked at, and in order:** what comes back when you delete a building. It is half the coin of level 1, whether it was placed at a high level or raised later. The delete button says so before you click.
 - **Looked at, and not found again:** a gap that once took 2 stone where the price said 1. All 27 fillings tried cost exactly what the button said, also with a quick second click.
 
+## v1.529 · Calm water behind a breakwall
+- **A breakwall makes a calm bay, and what looks calm is calm.** Before, two parts of the game each had their own idea: the boats counted how much open sea they could see in every direction, whatever side the waves came from, and the sea's picture had numbers of its own. Now there is one number for every spot: how much of the swell gets there. The water you see and the speed at which boats unload both use it.
+- **Across the waves, not along them.** The waves always come from the same side. A wall that stands across them shelters the water behind it, a little less towards its ends, where the waves bend round. The same wall along the waves shelters nothing. Two walls work together, a wall over the mouth of a cove calms the whole cove, and straight and curved walls count the same.
+- **In calm water:** no foam, no breaking waves and no white caps, only small ripples and a much softer swell; boats there rock less too. Coves and the lee of an island follow the same rule, so a few of them are calmer than they were.
+- **Why there was foam behind walls:** the calm ended 30 to 58 m from land however good the wall was, some foam was always left round boulders and at the beach, white caps never asked, and the moving swell was not lessened at all.
+- **Boats:** in calm water they unload twice as fast as in open water, in half sheltered water a third faster (the numbers of before). A boat that brings goods now goes by the water at its own berth; until now it went by the water at the town's first dock.
+- **The cards say it:** a pier or dock in the bay: "Calm water: boats here unload twice as fast as in open water". A breakwall says what lies behind it, or that it does not stand across the waves.
+- While you draw a wall, the coloured water is exactly the water that will be calm, and it is looked at further out than before (70 m). A wall calms the water once it is finished, not while it is being built. Deleted again, everything is as before.
+- **Changed for present towns:** a harbour in a cove that faces the waves can be less calm than before, one on the sheltered side calmer.
+- Numbers: `data/calm.json` (what counts as calm, how far a wall reaches, how fast boats unload, how soft the swell is). Rule: `scripts/calm.gd`. Tests: `tests/calm_test.gd`, `tests/shore_waves_test.gd`; in a saved town `tests/qa/calm_bay.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-calm-bay.jpg` (before and now) and `bw1-calm-boat.jpg` (two boats at a pier inside).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
