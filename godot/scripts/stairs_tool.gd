@@ -496,17 +496,23 @@ func gaps() -> Array:
 	for F in on_ground():
 		if F.has("parts"):                                            # ST2
 			out.append(Own.strip((F.top as Vector2) - (F.way as Vector2) * 0.5, F.way, 0.5 + float(F.long), float(F.half)))
-			out.append_array((F.parts as Array).slice(1).map(func(p): return Shape.strip(p)))
+			out.append_array((F.parts as Array).slice(1).map(func(p): return _off_edge(p.top, p.way, float(p.long), float(p.half), F.way)))
 			continue
 		var a: Vector2 = F.land.at if F.has("land") else F.top
 		var d: Vector2 = F.land.out if F.has("land") else F.way
 		out.append(Own.strip(a - d * 0.5, d, 0.5 + (float(F.half) * 2.0 if F.has("land") else float(F.long)), float(F.half)))
 		if F.has("land"):
-			out.append(Own.strip(F.top, F.way, F.long, F.half))
+			out.append(_off_edge(F.top, F.way, float(F.long), float(F.half), F.land.out))
 	for r in ramps():
 		if r.own.on == "lane":
 			out.append(Own.strip((r.was.head as Vector2) - (r.was["in"] as Vector2) * 0.6, r.was["in"], 1.4, float(r.wide) * 0.5))
 	return out
+
+
+## The strip of steps that go down along the edge they leave, without the hand's breadth next to it: the road's own low wall stays between the two (ST2: where the road bent away there was a dark hole).
+func _off_edge(top: Vector2, way: Vector2, long: float, half: float, out: Vector2) -> PackedVector2Array:
+	var by := float(Shape.cfg().off_edge) * 0.5 if absf(way.dot(out)) < 0.5 else 0.0
+	return Own.strip(top + out * by, way, long, half - by)
 
 
 ## ... and as short lanes for the walking map: come on to at both ends, from no side; no mule and no cart.

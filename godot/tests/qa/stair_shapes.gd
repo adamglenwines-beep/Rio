@@ -145,6 +145,8 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 		await wipe()
 		return
 	var G: Dictionary = all[0]
+	if f.trees != null and bushes() > 0:
+		ok(false, "%s: %d trees or bushes stand in them" % [name_, bushes()])
 	var parts := Shape.parts(G)
 	var first: Dictionary = parts[0]
 	var foot := Shape.foot(G)
@@ -517,3 +519,13 @@ func _new() -> void:
 	f.new_game() if f.has_method("new_game") else m.new_game()
 	await frames(20)
 	ok(f.stairs().Own.made.is_empty() and Step.list.is_empty() and not f.stairs().plan.open() and f.stairs().plan.auto() and f.game_ui.get_node_or_null("StairsPanel") == null, "a new game has none, and nothing stays picked")
+
+
+## No tree or bush stands in them (one did, 28 Dec 2026).
+func bushes() -> int:
+	var n := 0
+	for b in f.trees._all():
+		for i in b.at.size():
+			if not b.has("own") and not f.trees.taken(b.at[i]) and f.stairs().ground(0.3).any(func(q): return Geometry2D.is_point_in_polygon(b.at[i], q)):
+				n += 1
+	return n

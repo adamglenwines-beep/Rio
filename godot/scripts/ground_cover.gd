@@ -156,6 +156,7 @@ func give_way() -> bool:
 		outlines.append_array(m.floors.map(func(F): return F.poly))
 	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
 		outlines.append(Ramps.shape(r, 0.0, 0.5))
+	outlines.append_array(field.stairs().ground(0.5))         # ST2: a bush stood in the middle of the player's stairs
 	for o in outlines:
 		if _is_new(o, was):
 			new.append([_box(o), PackedVector2Array(o)])
@@ -295,6 +296,8 @@ func _paint_wear() -> void:
 	Ramps.ready()
 	for r in field.ramps().on_ground():                      # R2: under a ramp from a piazza down to the ground, and trodden before its foot
 		_stamp_poly(Array(Ramps.outer(r, float(Ramps.cfg.open.worn_foot), float(Ramps.cfg.open.beside))), float(Ramps.cfg.open.worn), 1.0, 1.0)
+	for q in field.stairs().ground(0.5):                      # ST2: and under the player's stairs
+		_stamp_poly(Array(q), float(Ramps.cfg.open.worn), 1.0, 1.0)
 	for q in field.presses().rounds():                       # O2: under a mill and a screw press
 		_stamp_poly(q, 0.7, 1.0, 1.0)
 	# back yards dug into the hill
