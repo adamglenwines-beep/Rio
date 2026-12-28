@@ -40,33 +40,25 @@ static func drop(m: Dictionary) -> void:
 
 
 static func to_save() -> Array:
-	return made.map(mark_out)
-
-
-## One of them as it is saved, and back again.
-static func mark_out(m: Dictionary) -> Dictionary:
-	var o := {"on": m.on, "at": [m.at.x, m.at.y], "in": [m["in"].x, m["in"].y], "stone": m.stone, "parts": m.parts, "town": m.town}
-	if m.has("out"):
-		o["out"] = [m.out.x, m.out.y]
-	if m.has("ramp"):
-		o["ramp"] = m.ramp.merged({"at": [m.ramp.at.x, m.ramp.at.y]}, true)
-	return o
+	return made.map(func(m):
+		var o := {"on": m.on, "at": [m.at.x, m.at.y], "in": [m["in"].x, m["in"].y], "stone": m.stone, "parts": m.parts, "town": m.town}
+		if m.has("out"):
+			o["out"] = [m.out.x, m.out.y]
+		if m.has("ramp"):
+			o["ramp"] = m.ramp.merged({"at": [m.ramp.at.x, m.ramp.at.y]}, true)
+		return o)
 
 
 static func from_save(list) -> void:
 	reset()
 	for e in (list if list is Array else []):
-		add(mark_in(e))
-
-
-static func mark_in(e: Dictionary) -> Dictionary:
-	var m := {"on": str(e.on), "stone": int(e.stone), "parts": e.get("parts", {}), "town": int(e.town)}
-	for k in ["at", "in", "out"]:
-		if e.has(k):
-			m[k] = Vector2(float(e[k][0]), float(e[k][1]))
-	if e.has("ramp"):
-		m["ramp"] = (e.ramp as Dictionary).merged({"at": Vector2(float(e.ramp.at[0]), float(e.ramp.at[1]))}, true)
-	return m
+		var m := {"on": str(e.on), "stone": int(e.stone), "parts": e.get("parts", {}), "town": int(e.town)}
+		for k in ["at", "in", "out"]:
+			if e.has(k):
+				m[k] = Vector2(float(e[k][0]), float(e[k][1]))
+		if e.has("ramp"):
+			m["ramp"] = (e.ramp as Dictionary).merged({"at": Vector2(float(e.ramp.at[0]), float(e.ramp.at[1]))}, true)
+		add(m)
 
 
 static func stone_for(steps: int) -> int:

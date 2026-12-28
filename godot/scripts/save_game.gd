@@ -87,7 +87,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"terraces": Terraces.to_save(),                         # K7: the walls the player built on the hill
 		"gaps": GapFills.to_save(),                             # N14, N15: the gaps the player filled
 		"stairs": OwnStairs.to_save(),                          # N5: the stairs the player placed
-		"step_works": preload("res://scripts/step_works.gd").to_save(),    # ST1: stairs and ramps half built
 		"ramps": Ramps.to_save(),                               # R1: the steps the player made into ramps
 		"door_steps": DoorSteps.kept,                           # X1X2: which steps each approved house was given, and which way they go down
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
@@ -108,32 +107,13 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 	}
 	for k in ["when", "day", "town_names", "families"]:
 		d._head[k] = d[k]
-	var out: Dictionary = d.duplicate(true) if copy else _clean(d)
-	out["ways"] = KeptWays.to_save(field)                     # LD1: packed when it is written (_text)
-	return out
-
-
-## The text of a save. LD1: the ways are packed small first.
-static func _text(d: Dictionary, clean := false) -> String:   # (clean: nothing in it that cannot be written)
-	if typeof(d.get("ways")) != TYPE_DICTIONARY:
-		return var_to_str(d if clean else _clean(d))
-	var box := [d.ways, ""]
-	d["ways"] = "@WAYS@"
-	var packs := WorkerThreadPool.add_task(func() -> void: box[1] = KeptWays.pack(box[0])) if clean else -1   # (he waits for it: packed on another core meanwhile)
-	var text := var_to_str(d if clean else _clean(d))
-	if packs >= 0:
-		WorkerThreadPool.wait_for_task_completion(packs)
-	else:
-		box[1] = KeptWays.pack(box[0])
-	var at := text.rfind("\"@WAYS@\"")
-	return text.left(at + 1) + box[1] + text.substr(at + 7)
+	return d.duplicate(true) if copy else _clean(d)
 
 
 ## Issue 12 (v1.142): a scene rebuild that is not a load (a Test tools switch such as Crooked or
 ## Colours) keeps the families' levels and the rest of the per-scene state the same way a load does.
 static func keep_for_reload(field: Node) -> void:
 	var d := collect(field)
-	KeptWays.reset()                                           # (the switch may be one that changes the ways)
 	pending = d.field
 	spots = d.plot_spots
 	moved = {}
@@ -147,7 +127,7 @@ static func save(field: Node, slot: String) -> bool:
 	if f == null:
 		last_note = "Could not save (error %d)." % FileAccess.get_open_error()
 		return false
-	f.store_string(_text(collect(field), true))
+	f.store_string(var_to_str(collect(field)))
 	f.close()
 	last_note = "Saved to %s." % slot_name(slot)
 	if SLOTS.has(slot) and slot != "auto":
@@ -169,7 +149,7 @@ static var _writing := -1                 # the worker's job (-1: none)
 static func _write(to: String, d: Dictionary) -> void:
 	var f := FileAccess.open(to, FileAccess.WRITE)
 	if f != null:
-		f.store_string(_text(d))
+		f.store_string(var_to_str(_clean(d)))
 		f.close()
 
 
@@ -274,7 +254,6 @@ static func load_into_statics(slot: String) -> bool:
 	GapFills.from_save(d.get("gaps", []))                    # N14, N15
 	OwnStairs.from_save(d.get("stairs", []))                 # N5
 	Ramps.from_save(d.get("ramps", []))                      # R1
-	preload("res://scripts/step_works.gd").from_save(d.get("step_works", []))   # ST1 (after the stairs)
 	DoorSteps.kept = d.get("door_steps", {})                 # X1X2
 	Play.approved_town = P.approved_town
 	Play.homes = P.homes
@@ -314,7 +293,6 @@ static func load_into_statics(slot: String) -> bool:
 		for bk in (Towns.books as Dictionary).values():
 			stocks.append(bk.get("stock", {}))
 		Records.seen_from_past(stocks)
-	KeptWays.from_save(d.get("ways", ""))                     # LD1
 	Upgrades.approved = d.upgrades.approved
 	if (d.upgrades as Dictionary).has("automatic"):            # overnight 9 (older saves keep the setting as it is)
 		Upgrades.auto = bool(d.upgrades.automatic)
