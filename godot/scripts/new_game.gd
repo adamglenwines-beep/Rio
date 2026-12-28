@@ -63,11 +63,11 @@ const FIELD := [
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
 	"_grow_warn",
 	# open cards and what was said
-	"picked", "popup_at", "popup_half", "_card_for", "card_tab", "well_tab", "carrier_open", "_carrier_said", "boat_plan", "route_pick",
+	"picked", "popup_at", "popup_half", "_card_for", "card_tab", "well_tab", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
 	"dock_tab", "dock_pick", "dock_box", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
-	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
+	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "live_parking",
 	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_stage_came", "_built",
 	"_works_done", "_camps_said", "_night_trade", "_trade_ahead", "ahead_hits", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
@@ -79,7 +79,7 @@ const FIELD := [
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
 	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
-	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_found_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
+	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
 	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
 ]
@@ -98,7 +98,7 @@ static func strip(f: PlotField) -> void:
 	for s in f.sites:                                         # houses going up
 		(s.root as Node).queue_free()
 	f.sites = []
-	for n in ["works_node", "_found_hints", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
+	for n in ["works_node", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)

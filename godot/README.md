@@ -1201,6 +1201,55 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Building goods show only what is there, as before.
 - To take the new picture off the bar: remove `goods` from `top_bar.left` in `godot/data/ui.json`.
 
+## v1.502 · Who delivers where, and mixed loads
+### Mixed loads (O6)
+- Mules and carts carry several goods on one trip: 4 fish to the fish stall, 4 lemons to the lemon stall, 4 salted fish to a third, and home. People do it only where it costs them next to nothing.
+- It works the other way too: on the way to a store house a town's mule or cart empties several makers' doors, or several boats.
+- At most three stops. A stop joins only if it costs at most a third of a trip of its own, and the stops are taken in the order that makes the whole round shortest.
+- Every stop first gets what it lacks at that moment; then what still fits is loaded.
+- Click the carrier: "Carrying 3 clay, 2 firewood, 3 plain cloth", where from, where to, and then where.
+- A stall that is taken away meanwhile: its crates ride on with the carrier and come home.
+- Numbers: `data/real_carry.json`, `rounds`.
+- A cart shows up to three of its goods lying in it.
+
+### Who carries, and where to (O12)
+- **"Deliver to"** on a house's card now opens on the map. The map goes grey; only the places this good can go keep their colour, each with its picture and a green, yellow or red mark for the trip.
+- One click on a place chooses it. "Nearest" at the house itself goes back to the shortest trip. Right click or Esc leaves without a change.
+- A stall you choose counts only for what it sells: a woodcutter sent to a wood store still brings his timber to the store house.
+- A place that cannot be chosen is faint, with the reason: "Too far", "No way", "Closed".
+- After the click only that house's arrow shows. Esc brings the rest back.
+- **The pills beside the arrows:** show a good on the map, go near or point at an arrow: porter, mule, cart. Click one: star = prefer; again: red line = forbid; again: normal. Right click = normal.
+- Hold Control: the click counts for every way of that good in the town.
+- The last who could go cannot be forbidden; the pill shakes. A grey cart with a stair: there are steps on that way.
+- From afar you see only the pills you have changed.
+- What waits because of your choice says "you forbade it": on the map, on the card, and in the list "Cannot go on".
+- The button that stepped through the names one by one is gone.
+- A small thing mended with it: a tall card's + under the small sea map in the corner did nothing; the map now steps aside.
+
+## v1.503 · New town page, with fleets
+- The dock card's third page, **New town**, is new, and a new town is now founded by a fleet instead of by one boat (after the three approved pictures).
+- First the place: the card steps aside, a small bar at the top lists the islands with the number of their free springs, and over each spring stands a sign with what the site needs and what grows there. Click a sign (or the ground by the spring); "Change place" does it again. An island with "?" has not been explored: a click there opens the Boats page to send a boat.
+- Then what to take: Need, Have and Take for stone, coin, families, food and wood. What the site needs is filled in already; the food line says for how many days it lasts.
+- The page works out the boats from their room and their seats and says it in pictures ("4 gozzi or 1 tartana + 1 gozzo"); any mix can be chosen by hand.
+- Too few boats: order the missing ones, free a busy boat from a list, or send what fits now and the rest later.
+- "Set sail" turns green when the boats are enough. All are loaded at the quay first, then they leave one after another, sail as a group and stay with the new town.
+- While a founding boat is still at the quay it can be called off on the Boats page: boat, coin, families and load come back.
+- Gone: loading one boat first and then going to Build, Well. Build, Well on a spring across the sea now opens this page with that spring; the building site's own card has "Send boats".
+
+## v1.504 · Vegetables, wood, wicker and iron
+- **Real vegetables in the vegetable plot:** chard with red stalks, tomatoes on canes with red and orange fruit, cabbages with a pale heart, beans climbing up three poles with their pods, lettuce and basil. Leaves and fruit are cut out of the pictures you made with Gemini.
+- **Same places, same sizes** as before, and three of each kind so that no two rows look alike.
+- **Lighter to draw:** each plant has a fifth to a half fewer triangles close up, and changes to two lighter versions farther off.
+- Leeks, which are not in the game's plots, were not added.
+- **Wood looks like wood:** crates, barrels, casks, handcarts, planks, market stalls, tubs and posts have grain along each plank, knots and patches bleached by the sun. Each plank has a slightly different shade.
+- **Woven baskets:** grape, olive, chestnut and fruit baskets and the covers of the big bottles show their weave.
+- **Iron** is dark and a little rusty: hoops, wheels, the small anchor, scales, the wine press.
+- **The green bench** has cast iron ends with curled arms. **The table with chairs** is a round iron table with two folding chairs with green slats.
+- **The vegetable crate** holds cabbages with leaves and tomatoes, and **the grape basket** is full of grapes.
+- **No heavier:** no piece has more triangles or parts than before; the bench, table, crate and grape basket have fewer. Your card has not timed it yet.
+- Left as they were: the pieces that already looked right (single barrel, stone bench, lemon basket, fish crate, rope), what people carry, and the furniture.
+- Lighter, darker or duller: `data/prop_surfaces.json`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
