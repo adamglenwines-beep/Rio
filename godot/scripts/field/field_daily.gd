@@ -1708,6 +1708,8 @@ var _day_told := ""                         # what it has to say
 var _day_note := ""
 
 func _input(e: InputEvent) -> void:
+	if not _dawn_out.is_empty() and _day_parts.is_empty() and (_is_act(e) or (e is InputEventMouseButton and not e.pressed) or (e is InputEventKey and not e.pressed)):
+		_dawn_out = {}                                           # DAYEND1: a plan half made in the middle of the day is begun again: he may be changing what it goes by
 	if town_behind() and _is_act(e):                          # N5c: the player does the next thing: first the town follows the last one
 		finish_rules()
 	if _day_parts.is_empty() or not (e is InputEventKey or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE)):
@@ -3114,9 +3116,7 @@ func plans_ahead() -> bool:
 ## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
 var _plans_for := ""
 var _plans_left := []
-var _plan_ways := []                     # the ways the next one will ask for that are not found yet
 var _plan_waits := 0                     # pictures it has waited in
-var _plan_looks := 0                     # how often it has been looked which (with the real ways another stall can be the nearest one, which asks for more)
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
@@ -3131,13 +3131,9 @@ func _live_plans_ahead() -> bool:
 			return false
 		_plans_for = sig + "/boats"
 		_plans_left = due
-		_plan_ways = []
-		_plan_looks = 0
 	elif sig != _live_sig and _plans_for != sig:
 		_plans_for = sig
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
-		_plan_ways = []
-		_plan_looks = 0
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
 		return false
@@ -3152,22 +3148,16 @@ func _live_plans_ahead() -> bool:
 		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
 	var _fn := FreezeLog.now()
-	if LiveFish.towns.has(_plans_left[0]) and _ways_go(_plan_ways):      # the ways the plan will ask for, a few in each picture
-		FreezeLog.fine("live fish: ways ahead", _fn)
-		return true
 	var tid = _plans_left[0]
-	if LiveFish.towns.has(tid):
-		var plan := []
-		_plan_ways = ways_missing(func() -> void: plan.append(live_plan(tid)))
-		_plan_looks += 1
-		if not _plan_ways.is_empty() and _plan_looks < 4:
-			FreezeLog.fine("live fish: which ways", _fn)
+	if LiveFish.towns.has(tid):                                # DAYEND1: the plan itself a little in each picture, with the ways it asks for (it was made whole up to four times over, to hear which ways those are)
+		if not _plan_in_parts(int(tid), Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)):
+			FreezeLog.fine("live fish: plan ahead", _fn)
 			return true
-		LiveFish.set_plan(LiveFish.towns[tid], plan[0] if _plan_ways.is_empty() else live_plan(tid))
-		_plan_ways = []
-		FreezeLog.fine("live fish", _fn)
+		var plan: Dictionary = _dawn_out.plan
+		_dawn_out = {}
+		LiveFish.set_plan(LiveFish.towns[tid], plan)
+		FreezeLog.fine("live fish: plan ahead", _fn)
 	_plans_left.pop_front()
-	_plan_looks = 0
 	if _plans_left.is_empty():
 		_live_sig = sig
 		_plans_for = ""
@@ -3246,6 +3236,17 @@ func _dawn_plan(tid: int) -> void:
 	var until := 0
 	if spread and _frames_up > 5 and _by_parts():
 		until = _lp + int(float(Play.cfg.get("spread", {}).get("dawn_ms", 25.0)) * 1000.0)
+	if _plan_in_parts(tid, until):
+		_dawn_plans[tid] = _dawn_out.plan
+		_dawn_out = {}
+	else:
+		_day_parts.push_front(_dawn_plan.bind(tid))
+	FreezeLog.fine("  live plan", _fn)
+	FreezeLog.part("live fish: the day's plan", _lp)
+
+
+## A town's plan is worked on until `until` (0: to its end). True: it is ready, _dawn_out.plan.
+func _plan_in_parts(tid: int, until: int) -> bool:
 	if not _dawn_out.is_empty() and int(_dawn_out.tid) == tid and _dawn_out.on == _dawn_on():
 		_dawn_pace.share(until)
 	else:
@@ -3255,13 +3256,7 @@ func _dawn_plan(tid: int) -> void:
 		_dawn_pace.drop()
 		_dawn_out = {"tid": tid, "again": again}
 		_dawn_pace.share(until, _dawn_begin.bind(tid, _dawn_out))
-	if _dawn_out.has("plan"):
-		_dawn_plans[tid] = _dawn_out.plan
-		_dawn_out = {}
-	else:
-		_day_parts.push_front(_dawn_plan.bind(tid))
-	FreezeLog.fine("  live plan", _fn)
-	FreezeLog.part("live fish: the day's plan", _lp)
+	return _dawn_out.has("plan")
 
 
 ## DAYEND1: the new day of a town begins. Its first moment, when everybody sets out at once, goes on in the next picture when it takes long, as such a moment does at any other hour (live_fish.slice_until). No
@@ -3280,9 +3275,10 @@ func _dawn_day(tid: int) -> void:
 var _dawn_half := {}                     # the town whose first moment is not over yet
 
 
-## What a plan hangs on besides the day's sum: the lanes and the ground (a drawing step may still be at them), the boats' berths.
+## What a half made plan was begun on: the lanes and the ground (a drawing step may still be at them), the boats' berths, the day's sum, and that nobody has put another plan in its place meanwhile. (What
+## the player does in the middle of it: _input.)
 func _dawn_on() -> Array:
-	return [_live_key(), _walk_marks()]
+	return [_live_key(), _walk_marks(), _f2_no, LiveFish.plans]
 
 
 func _dawn_begin(tid: int, out: Dictionary) -> void:
@@ -3320,7 +3316,7 @@ func _live_tick(new_day: bool, only := -1) -> void:
 			LiveFish.new_day(T, Records.today, lp)
 			FreezeLog.part("live fish: the new day", _ln)
 		elif sig != _live_sig:
-			if _rules_wait():                                 # v1.278: after the town has been drawn. (U1: and their hours wait with it, so that all after the change goes by the new plan)
+			if _rules_wait() or (_in_turn and plans_ahead()):  # DAYEND1: (it changed in this very step, such as with the last stone of a stair: _live_plans_ahead makes the plan before the next one) v1.278: after the town has been drawn. (U1: and their hours wait with it, so that all after the change goes by the new plan)
 				wait_sig = true
 				continue
 			LiveFish.set_plan(T, live_plan(tid))
