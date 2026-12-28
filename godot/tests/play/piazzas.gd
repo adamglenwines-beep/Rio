@@ -604,6 +604,9 @@ func _b5_test() -> void:
 		for fr in 4:
 			await game.get_tree().process_frame
 		c1_note = "%s; the store house's card has no + for mules" % how
+		var plus = game.field.picker.find_child("MuleMore", true, false)
+		if plus != null:
+			how += " (%d mules, %d locked elsewhere, the + %s at %s of %s)" % [game.field.town_mules(tid), Carrying.locked_count(b), "is off" if plus.disabled else "is on", str(plus.get_global_rect()), str(game.get_viewport().get_visible_rect().size)]
 		if game.field.picker.visible and await _in_press("MuleMore", game.field.picker):
 			c1 = int(Carrying.locks(b).get(Carrying.key_service(sa), 0)) == 1
 			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(Carrying.locks(b).get(Carrying.key_service(sa), 0))]
