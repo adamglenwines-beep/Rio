@@ -5,7 +5,6 @@ extends RefCounted
 const Meets := preload("res://scripts/meets.gd")
 const MeetStone := preload("res://scripts/meet_stone.gd")
 const StepLaying := preload("res://scripts/step_laying.gd")
-const ShapedStone := preload("res://scripts/shaped_stone.gd")
 
 
 ## A row of block stones along each step's front edge, and a stone side to the left and right, which ends in a block at the foot. y = the floor at the head;
@@ -42,9 +41,6 @@ static func stones(sw: StoneWall, head: Vector2, out: Vector2, steps: int, y: fl
 ## works (ST1): it is still being built: the very same stones, each with its turn.
 static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material, works: StepLaying = null) -> void:
 	LaneStone.ready()
-	if F.has("parts"):                                             # ST2: the shapes he picks
-		ShapedStone.draw(root, F, land, tint, tread_mat, works)
-		return
 	var way: Vector2 = F.way
 	var n := int(F.n)
 	var tread := float(F.long) / n
