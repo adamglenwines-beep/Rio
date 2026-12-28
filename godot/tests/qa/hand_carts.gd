@@ -31,10 +31,10 @@ func run(m_) -> void:
 	if QA.has("changes"):
 		await _changes()
 		return
-	if QA.has("shots"):
+	if QA.arg("shots", "") != "":
 		await _shots()
 		return
-	if QA.has("frames"):
+	if QA.arg("frames", "") != "":
 		await _frames(int(QA.arg("frames", "1500")))
 		return
 	ways()
@@ -196,10 +196,16 @@ func _loaded() -> void:
 	var b: Vector2 = f.live_spot(str(ld.to), T)
 	var gone := _lanes(tid, ld)
 	check(f._cart_way(a, b) and not gone.is_empty(), "he is on a way with lanes (%d) that a cart can go" % gone.size())
-	for i in gone:
-		f.plots.remove_path(i)
-	f.refresh()
-	f.finish_steps()
+	var n := 0
+	for turn in 12:                                            # (there may be another way round: that goes too)
+		for i in gone:
+			f.plots.remove_path(i)
+			n += 1
+		f.refresh()
+		f.finish_steps()
+		gone = _lanes(tid, ld) if f._cart_way(a, b) else []
+		if gone.is_empty():
+			break
 	Growth.speed = "slow"
 	for i in 400:
 		await m.get_tree().process_frame
@@ -207,7 +213,7 @@ func _loaded() -> void:
 		if ld.is_empty() or str(ld.who) == "person":
 			break
 	Growth.speed = "paused"
-	print("Hand: %d lanes taken away; a cart can go there: %s; he goes as %s" % [gone.size(), str(f._cart_way(a, b)), str(ld.get("who", "(he has arrived)"))])
+	print("Hand: %d lanes taken away; a cart can go there: %s; he goes as %s" % [n, str(f._cart_way(a, b)), str(ld.get("who", "(he has arrived)"))])
 	check(not f._cart_way(a, b) and str(ld.get("who", "")) == "person" and int(ld.n) == int(was.n), "no cart can go there any more: he goes on by hand, with all he had")
 	check(LiveFish.balance(T).ok, "and every crate is somewhere")
 	ways()
