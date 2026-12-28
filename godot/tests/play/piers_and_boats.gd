@@ -1175,10 +1175,11 @@ func _w1_test() -> void:
 	_w1_log(" | ".join(lines))
 	game.field.refresh(false)
 	var card := ""
-	game.field.dock_box = "here"                                # (UI1: the words about the water stand in the dock card's own box)
 	game.field._fill_service_popup(dock)
+	game.field.dock_box = "here"                                # (UI1: the words about the water stand in the dock card's own box)
+	game.field.picker_box.get_node("DockCard")._here()
 	await game.get_tree().process_frame
-	for c in game.field.picker_box.find_children("*", "Label", true, false):
+	for c in game.get_tree().root.find_children("*", "Label", true, false):
 		for t in (c as Label).text.split("\n"):
 			if t.contains("water:"):
 				card = t

@@ -141,6 +141,17 @@ func _calm() -> void:
 	for e in tint:
 		off += 1 if f.calm_at(e[0]) != str(e[1]) and absf(f.calm_share(e[0]) - float(Calm.cfg.calm_below)) > 0.06 and absf(f.calm_share(e[0]) - float(Calm.cfg.half_below)) > 0.06 else 0
 	check(off == 0, "what was coloured is what it became (%d of %d squares not)" % [off, tint.size()])
+	var dock = f._dock_of(int(W.town))
+	if dock != null and f.is_dock_card(dock):                    # (UI1: a card of its own; the water stands in its box "Here")
+		var L := Piers.line_of(dock, f.dock_length() - Piers.head())
+		f._fill_service_popup(dock)
+		f.dock_box = "here"
+		f.picker_box.get_node("DockCard")._here()
+		await m.get_tree().process_frame
+		var says: Array = m.get_tree().root.find_children("*", "Label", true, false).map(func(l): return str(l.text)).filter(func(t): return t.contains("water:"))
+		f.dock_box = ""
+		f.close_picker()
+		check(says.has(Calm.words(f.calm_at((L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + float(f.harbour_cfg().berths.off))))), "the dock's card says how calm its water is: %s" % str(says))
 	check(f.calm_share(c - to * 40.0) > 0.85, "outside it the sea is as it was (%.2f)" % f.calm_share(c - to * 40.0))
 	await _same(c, "with the wall")
 	var one := _shares(c)
