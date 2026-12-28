@@ -64,7 +64,7 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 	var land := func(house: String, good: String) -> Dictionary:
 		var k := house + "#" + good
 		if not by.has(k):
-			by[k] = {"house": k, "at": at_of[house], "n": 0, "own": range(int(fams.get(k, 0))).map(func(f): return "%s/%d" % [house, f]), "fams": int(fams.get(k, 1)), "to": "", "good": good, "park": "house",
+			by[k] = {"house": k, "at": at_of[house], "n": 0, "own": [] if Furniture.lasts(good) > 0 else range(int(fams.get(k, 0))).map(func(f): return "%s/%d" % [house, f]), "fams": int(fams.get(k, 1)), "to": "", "good": good, "park": "house",
 				"row": 0.0, "eff": INF, "hour": LiveFish.ready_hour(house, good), "ashore": LiveFish.ready_hour(house, good), "keep": 0}
 			P.landings.append(by[k])
 		return by[k]
@@ -113,6 +113,7 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 				(all[b[2]][3] as Array).append(place)
 		buys[g] = all.values()
 	P["buys"] = buys
+	Furniture.plan(T, w, P)                                    # O16: furniture is fetched at its maker's door
 
 
 ## O11 step 9: who fetches for each stall besides the town's carriers (a link's keep): an adult of the family that keeps it; where nobody keeps it (the wood store) one of each family that makes what it
@@ -250,6 +251,7 @@ static func new_day(T: Dictionary) -> void:
 	T["bought_last"] = T.get("bought", {})
 	T["bought"] = {}
 	T["knows"] = {}
+	Furniture.new_day(T)                                       # O16
 	for g in T.plan.get("buys", {}):
 		for b in T.plan.buys[g]:
 			for f in int(b[2]):
@@ -265,7 +267,7 @@ static func join(T: Dictionary, w: Dictionary) -> void:
 			makers["%s#%s" % [str(m.id), str(m.good)]] = true
 	for g in keys():
 		var s := sum_name(g)
-		if not w.had.has(s):
+		if not w.had.has(s) or Furniture.lasts(s) > 0:
 			continue
 		var was: Dictionary = w.had[s]
 		var now := {}
@@ -278,3 +280,4 @@ static func join(T: Dictionary, w: Dictionary) -> void:
 					now[f] = was.get(f, str(Trades.cfg.goods[s].from))
 		w.had[s] = now
 		w.supplied[str(Trades.cfg.goods[s].need)] = now.duplicate()
+	Furniture.join(T, w)                                       # O16
