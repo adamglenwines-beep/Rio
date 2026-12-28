@@ -1244,6 +1244,11 @@
     "clothing_workshop"
    ]
   },
+  "cold": {
+   "about": "O11 (29 Dec 2026): when more than about this share of the town has no firewood, and its porters were on the road for less than about `busy` of yesterday with nothing left waiting at dusk, one of them becomes a woodcutter, also when no more plain homes are left than he keeps for carrying. (Homes go up sooner since every good is carried live, so there are more families for the same few woodcutters; keep_share is from when a porter was busy all day.)",
+   "share": 0.33,
+   "busy": 0.6
+  },
   "blocked": {
    "stone": "quarry"
   },
