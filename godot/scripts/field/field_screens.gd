@@ -2771,7 +2771,7 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
-	var calm_btn := _button(more_box, "", "LOOK3: the slabs of the piazzas: new = smaller, and closer to each other in colour; old = as before v1.512. Looks only", func(): pass)
+	var calm_btn := _button(more_box, "", "LOOK3: the slabs of the piazzas: new = smaller, and closer to each other in colour; old = as they were. Looks only", func(): pass)
 	calm_btn.name = "PiazzaStones"
 	calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old")
 	calm_btn.pressed.connect(func() -> void:
