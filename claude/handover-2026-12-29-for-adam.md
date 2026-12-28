@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.490).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.491).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -30,6 +30,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.488, a fault report with one key (FR1).** See a fault, press **F1**, type a few words, Enter. Later: Menu, "Fault reports: 2 new" makes one zip file and opens its folder. Put that file in the chat. [The box, the sign, the button](../docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg).
 - **v1.489, right-click a good in the top bar (TR1).** This worked already: food, firewood, stone, wood, lime and tiles. But the tip only said how to switch it on, never how to stop. Now it says both. [The bar and its tip](../docs/progress/adam-feedback-2026-12-28/bar-right-click-tracking.jpg). If you meant something else, tell me.
 - **v1.490, stairs you place yourself (N5).** Bottom bar, Logistics, the second button: Stairs. Point at the edge of a piazza, quay, road or terrace. Green shows the steps and the price, red says why not. [All four edges](../docs/progress/adam-feedback-2026-12-28/n5-stairs-you-place.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/n5-stairs-close-by.jpg) (the ramp in that picture was made with looser ground rules, to show how one looks).
+- **v1.491, buildings on a quay (KA9).** Build menu, pick a building, point at a quay. It goes to the nearest spot with room; red says why there is none. R and T turn it. [Six pictures](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg).
+  - **Not on a quay:** houses; wells (they stand on a spring); piazzettas, the boatyard, outposts and salt pans (they need their own ground); the olive press (a house does that work); docks, piers, breakwalls, boat ramps and dockhouses (they start from the shore or the quay's edge).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -98,6 +100,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **FR1:** a click beside the box does nothing, so your words are not lost by accident; Enter keeps, Esc throws away. The key and the words: `godot/data/fault_report.json`.
 - **TR1:** coin still cannot be tracked, as before.
 - **N5, stairs:** 1 stone for each 4 steps; Ctrl+Z gives all of it back, taking them away later gives half. At most 26 steps. Built at once. Nothing can be built over them. If the ground under them goes, they go too. No four versions to choose from: your new rule "first version that works" came first. Numbers: `godot/data/stairs.json`.
+- **KA9, on a quay:** 2.2 m along the water stays free. A building goes at most 6 m from where you point. Its door faces the wider paving. Stalls and the osteria need no piazza there. Half on a quay is refused. A quay with a building on it cannot be deleted before the building is. Numbers: `godot/data/on_quay.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -141,6 +144,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **FR1, not seen yet:** that the folder really opens on Windows. If it does not: the zip lies in the game's data folder, in `fault_reports`. Please say so.
 - **TR1:** the open tip covers a part of the green line "Showing stone on the map".
 - **N5, what falls short:** a click stops the game for about half a second (a ramp up to 1 s). Stairs help only where people really walk: your arrows get shorter only a little, or not at all, depending on the place. "Steps into a ramp" at roads and terraces mostly says no, because the ground is too steep. They cannot lead up to the new building terraces yet.
+- **KA9, what falls short:** the two churches need a quay about 17 m deep, close to the deepest the game allows. A small quay is soon full. The pointed tip of a quay takes nothing. Not tried: a cart driving off a quay, work in a mill or salting house there, and changing a quay that has a building on it.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -184,6 +188,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.488 | FR1 | Opus 5.6, medium | 10 / 60 | 1.4 | 1 | **320,000** |
 | v1.489 | TR1 | Opus 5.6, low | 2 / 17 | 0.3 | 1 | 159,000 |
 | v1.490 | N5 | Opus 5.6, high | 29 / 157 | 3.4 | 1 | **366,000** |
+| v1.491 | KA9 | Opus 5.6, high | 18 / 97 | 2.3 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
