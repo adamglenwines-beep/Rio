@@ -1173,6 +1173,7 @@ func shown_approval() -> Dictionary:
 ## U1: how fast the game goes: "paused", "slow" (1x), "fast" (5x) or "fastest" (10x). From the buttons in the top bar.
 var _speed_was := "slow"                   # the speed the game had before it was stopped
 func set_speed(id: String) -> void:
+	LastActs.did("speed: " + id)                                 # FR1
 	if GameClock.paused() and id != "paused":
 		_speed_was = id
 	elif not GameClock.paused():

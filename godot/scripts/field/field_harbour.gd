@@ -3917,6 +3917,7 @@ func place_pier(plan: Dictionary) -> String:
 		Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_sync_pier_blocks()
 	refresh(false)                                             # fishing houses near it land their catch
@@ -4340,6 +4341,7 @@ func wall_finish() -> bool:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_pier_sig = "-"
 	_sync_pier_blocks()

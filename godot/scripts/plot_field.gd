@@ -2126,6 +2126,7 @@ func edit_delete() -> int:
 	PlotEdit.clear_pick()
 	replan_plots()
 	note = PlotEdit.say("deleted", PlotEdit.plots_n(n))
+	LastActs.did(note)
 	_status()
 	return n
 
@@ -2158,6 +2159,7 @@ func edit_approve() -> int:
 	PlotEdit.clear_pick()
 	_route_obs = null
 	note = PlotEdit.say("approved", PlotEdit.plots_n(n))
+	LastActs.did(note)
 	if Play.waiting > 0:
 		refresh(false)
 	else:
@@ -2577,6 +2579,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		Play.unapprove(h)
 	_take_warn = {}
 	services.append(placed)
+	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
 	return ""
@@ -2865,6 +2868,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		note = "Deleted the pier: %s came back." % Piers.price(back)
 	else:
 		Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
+	LastActs.did("deleted: " + str(gone.kind), gone.at)
 	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
 	if str(gone.kind) == "quay":
@@ -3012,6 +3016,7 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 		Records.note(int(b.id), "stone", "building", st)
 	placed["paid"] = {"coin": int(plan.coin), "stone": st}
 	services.append(placed)
+	LastActs.did("built: piazzetta", at)
 	_save_services()
 	refresh(true)
 	return ""
@@ -3604,7 +3609,7 @@ func _process(delta: float) -> void:
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
-	marks_held = Input.is_key_pressed(KEY_SHIFT)              # N6
+	marks_held = Input.is_key_pressed(KEY_SHIFT) and not FaultReport.asking   # N6 (FR1: not while he types a capital)
 	if _ready_marks != null and _ready_marks.visible != marks_wanted():
 		_ready_marks.visible = marks_wanted()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -3694,6 +3699,7 @@ func _paint(shift: bool) -> void:
 	Play.fix_plots(_planned, plots.strips)                    # R1: an approved plot is stored at once
 	_route_obs = null
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
+	LastActs.did(note, _hover)
 	if add and Play.waiting > 0 and not _paint_dragging:
 		refresh(false)                                         # a waiting family moves straight in
 	else:
@@ -3744,6 +3750,7 @@ func end_stroke() -> String:
 ## v1.141: save to a slot ("auto", "1" to "3"); the note says how it went.
 func save_game(slot: String) -> void:
 	FreezeLog.cause("a save")
+	LastActs.did("saved: " + slot)
 	SaveGame.save(self, slot)
 	note = SaveGame.last_note
 	print(SaveGame.last_note)
@@ -3755,6 +3762,7 @@ func save_game(slot: String) -> void:
 ## v1.141: load a slot: the saved state goes back and the scene is rebuilt from it.
 func load_game(slot: String) -> void:
 	FreezeLog.cause("a load")
+	LastActs.did("loaded: " + slot.get_file())
 	FreezeLog.loaded()
 	close_picker()
 	if not SaveGame.load_into_statics(slot):
@@ -3769,6 +3777,7 @@ func load_game(slot: String) -> void:
 ## A new game: no lanes, nothing placed, nobody living anywhere.
 ## Menu, New game: everything the old town left goes. What that is stands in one list: scripts/new_game.gd (A3).
 func new_game() -> void:
+	LastActs.did("new game")
 	NewGame.start(self)
 
 
@@ -4639,6 +4648,7 @@ func set_tool(t: String) -> void:
 		zd_hover = {}
 		_zd_cursor(false)
 	drop_half_done()                                          # E1
+	LastActs.did("tool: %s" % ("place, " + place_kind if t == "place" else t))   # FR1
 	tool = t
 	press_house = null                                        # O2
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
