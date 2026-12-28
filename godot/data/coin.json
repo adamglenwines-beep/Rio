@@ -1,6 +1,6 @@
 {
  "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing. A3 (island run): rebalanced so coin stays tight for the first goals; stone_costs = stone a thing needs on top of its coin; upkeep = coin each placed thing costs every rent day. tests/coin_tuning_test.gd plays a plain game through with these numbers and checks coin is not piling up at the third goal. F1: each town has its own purse and its own goals. `goals` is the first town's list; `goals_later` is the list every town founded later works through. K1 (v1.95): retuned against the fresh-start game (godot -- --play --freshstart): building upkeep roughly halved, the town's own cost per family 0.6 -> 0.3 with the crowd cost starting at 20 families (0.5 each), because at v1.94 a new town's upkeep outran its rent by day 5 and it could never afford a shrine.",
- "start": 60,
+ "start": 80,
  "costs": {
   "about": "What each placed thing costs, in coin. Lanes and approving plots are free.",
   "fountain": 30,
