@@ -13,7 +13,7 @@ const KEPT := {
 		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
 		"salt_pans cfg", "salt_pans _bounds", "salt_pans _land", "salt_look _mats", "salt_look _made", "salt_look _week",    # (O14: numbers, the lines the pools lie along, what the land says, materials, meshes of works seen)
-		"stands cfg", "house_floor _cfg", "site_ground _mat",
+		"stands cfg", "on_quay cfg", "on_quay _offs", "house_floor _cfg", "site_ground _mat",
 		"fault_report cfg", "fault_report delivered", "last_acts list",    # (FR1: its numbers, the switches as delivered, and what he did in the last ten minutes, a new game too)
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
@@ -43,7 +43,7 @@ const KEPT := {
 		"drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
-	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
+	"counts up with every change, or measures time": ["LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
 		"levelling turn", "CartShade: last_ms",
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
