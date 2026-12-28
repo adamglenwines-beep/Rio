@@ -17,6 +17,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **BREAK:** breakwalls: calm water behind them, piers off them, and curves. Adam's four points, 3:35 pm, added at his word 3:44 pm. He wants them; the details are to talk over.
 - **LOOK:** closing the gap to Manor Lords and to Adam's new target picture. Four steps, two of them new (GROUND and PATTERNS). Added at his word, 4:36 pm. To talk over.
 - **HANDCART:** dockworkers get hand carts, 5 a trip, not up stairs. Adam's idea, 28 Dec, about 6 pm. To talk over.
+- **WANTS:** needs and wants: needs to upgrade, wants for extra tax and a richer look. Adam's idea, 28 Dec, about 6 pm. To talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
@@ -48,6 +49,7 @@ something went wrong, and a late game with little left to do.
 | - | **BREAK** · Better breakwalls | Calm bay behind, piers off it, curved or straight | 2 to 4 rounds |
 | - | **NOW** · A "Deliver now" button | Send what is ready off early, by hand | Less than 1 round |
 | - | **HANDCART** · Hand carts for the dockworkers | 5 a trip, but not up stairs | About 1 round |
+| - | **WANTS** · Needs and wants | Needs move a family up; wants pay more tax and show as wealth | Not known yet |
 | - | **LOOK** · Closer to Manor Lords and the new target | Light, then ground, then patterns, then one tree | See its four steps |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
@@ -399,6 +401,21 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
+## To talk over: WANTS · Needs and wants
+**Not a go to build.** Adam, 28 Dec, about 6 pm: "Idea to discuss. Needs and wants. Eg must fulfil needs to upgrade, but fulfilling wants gets extra tax benefit, maybe even changes overall wealth appearance of buildings. To discuss".
+
+1. **What it is:** each family has needs (it must have them to move up a level) and wants (nice to have).
+2. **How it is now:** there are only needs. The share that is met decides three things at once: moving up (all of them), the rent (0, 1 or 2 coin a day for poor, getting by and prosperous) and how rich the house looks.
+3. **What would change:** needs only decide moving up, wants decide the extra rent and the rich look. So two houses of the same level could look and pay differently, and he could choose to serve a street well without making it grow.
+4. **To decide:**
+   - Which goods become wants: some of today's needs, only new things (a festival, a garden, a view, furniture from O16), or the next level's needs early.
+   - What a family with all needs and no wants looks like: "getting by".
+   - Whether wants are the same for every family of a level, or differ from house to house.
+   - Coin already piles up late in the game: more rent needs something to spend it on.
+5. **It touches** HOME (one extra for each house) on this sheet: talk about the two together.
+
+---
+
 ## To talk over: LOOK · Closer to Manor Lords and the new target picture
 **Not a go to build.** Adam, 28 Dec, 4:36 pm: "Pop these into the repo run for discussion for next repo run."
 
@@ -596,3 +613,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 3:44 pm. BREAK: "Yes add breakwall to NEXT repo run list".
 - 28 Dec, 4:36 pm. LOOK: "Pop these into the repo run for discussion for next repo run."
 - 28 Dec, about 6 pm. HANDCART: "Idea: add to next repo run to discuss".
+- 28 Dec, about 6 pm. WANTS: "Idea to discuss. Needs and wants".
