@@ -47,6 +47,7 @@ static func forget() -> void:
 	Levelling.stands = []                                     # N26
 	StandView.kept = {}
 	OnQuay.reset()                                            # KA9
+	PlaceRules.reset()                                        # PL1: the level picked for the next one
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
 	SaveGame.spots = {}
@@ -57,8 +58,8 @@ static func forget() -> void:
 ## 2. The town's own variables in plot_field.gd.
 const FIELD := [
 	# half done with a tool, and what the pointer was on
-	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "dry_quay", "_quay_asked", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
-	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_bent", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
+	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_way", "dry_payer", "dry_footing", "dry_at", "dry_quay", "_quay_asked", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
+	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
 	"edit_ghost_why", "edit_last_ok", "ask_from", "ask_preview", "zd_hover", "zd_drag", "zd_drag_zone", "zd_drag_moved", "_zd_planning",
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
 	"_grow_warn",
@@ -74,7 +75,7 @@ const FIELD := [
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
 	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_outlines", "_outlines_key", "_meets", "_meets_key", "_roads", "edge_memo", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig",
 	"_recut_memo", "_haul_spot_memo", "_way_cache", "_led_near", "_land_effort", "_land_ways",
-	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
+	"_cart_ways", "_carts_for", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
 	"_walls_for", "_calm_cache", "_calm_sig", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_plan_ways", "_plan_waits", "_part_waits", "_plan_looks", "_ways_wanted", "_ways_on", "_efforts", "_efforts_for", "_hops_of", "_ways_busy", "_aside",
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
 	"_marks_late", "_marks_on", "_marks_hang", "_behind", "lanes_behind", "_re", "_laid", "_cot_ahead", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
@@ -104,6 +105,8 @@ static func strip(f: PlotField) -> void:
 			f.set(n, null)
 	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
 		f.deliver_view.forget()
+	if f.place_help != null:                                  # PL1
+		f.place_help.forget()
 	if f.who_pills != null:
 		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
