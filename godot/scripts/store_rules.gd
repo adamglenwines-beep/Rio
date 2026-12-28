@@ -212,14 +212,18 @@ static func _kept(S: Dictionary, h: Dictionary, good: String) -> int:
 static func _kept_now(S: Dictionary, D: LiveDay, store: String, good: String) -> int:
 	if not bool(cfg.range.keep_free):
 		return 0
+	if not S.has("lows"):                                     # (once a plan: it is asked for every maker who waits)
+		S["lows"] = []
+		for g: String in S.get("goods", {}):
+			if not S.never.has(g):
+				S.lows.append([g, int(_range(S, g)[0]), store + "|" + g, takes(g)])
 	var n := 0
 	var have := D.have(store)
-	for g: String in S.get("goods", {}):
-		if g != good and not S.never.has(g):
-			var low := int(_range(S, g)[0])
-			var is_: int = have.get(g, 0)
-			if is_ < low:
-				n += maxi(0, low - is_ - D.on_road(store + "|" + g)) * takes(g)
+	for L: Array in S.lows:
+		if L[0] != good:
+			var is_: int = have.get(L[0], 0)
+			if is_ < L[1]:
+				n += maxi(0, L[1] - is_ - D.on_road(L[2])) * L[3]
 	return n
 
 
