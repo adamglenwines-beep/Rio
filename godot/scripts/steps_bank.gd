@@ -214,7 +214,7 @@ func _h(p: Vector2) -> float:
 func _shut(p: Vector2, solid: Dictionary, M) -> bool:
 	if not (M.at(p) as Array).is_empty() or f._paved_beside(solid, p) or f.cut_at(p):      # (by the lanes' own lines, its own too: plots.lane_at() goes by squares)
 		return true
-	return not Terraces.walls_at(p).is_empty()
+	return not Terraces.walls_at(p).is_empty() or f.gaps().covers(p)      # (N14, N15: a filled gap has its own floor)
 
 
 ## O1: the quay that p lies on (its number among the surfaces), or -1.
