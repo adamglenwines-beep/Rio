@@ -17,6 +17,7 @@ func run(m) -> void:
 	told("day 0")
 	var step := float(Coin.cfg.rent.every_seconds) / float(QA.arg("steps", "240"))
 	var sum := {}
+	var each := {}                                              # "town reason" -> [each day]
 	for d in int(QA.arg("days", "8")):
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
@@ -28,10 +29,19 @@ func run(m) -> void:
 					for k in days[-1].goods[g].by:
 						var key := "%d %s" % [tid, k]
 						sum[key] = float(sum.get(key, 0.0)) + float(days[-1].goods[g].by[k])
+						var a: Array = each.get_or_add(key, [])
+						a.resize(d + 1)
+						a[d] = int(a[d] if a[d] != null else 0) + int(days[-1].goods[g].by[k])
+						if k == "spoiled":
+							var b: Array = each.get_or_add("%d spoiled %s" % [tid, g], [])
+							b.resize(d + 1)
+							b[d] = int(days[-1].goods[g].by[k])
 		told("day %d" % (d + 1))
 	var keys := sum.keys()
 	keys.sort()
 	print("Food all days (%s): %s" % ["new" if OwnFood.on else "old", ", ".join(PackedStringArray(keys.map(func(k): return "%s %d" % [k, sum[k]])))])
+	for k in keys + each.keys().filter(func(q): return not sum.has(q)):
+		print("Food each day (%s): %s: %s" % ["new" if OwnFood.on else "old", k, str(each[k])])
 	m.get_tree().quit()
 
 
