@@ -41,9 +41,12 @@ func forget() -> void:
 	_boxes_for = 0
 	_rounds = {}
 	_led = {}
-	_led_houses = {}
+	_arounds = {}
+	_squares = {}
 	_blocks = []
+	_bins = {}
 	_blocks_key = 0
+	_around_for = 0
 	_joints = PackedVector2Array()
 	_seen = 0
 	_kept = {}
@@ -457,20 +460,11 @@ func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2A
 				back += d
 			for e in ends:                                       # (metres gone on the way before it is left)
 				e[2] = back - float(e[2])
-			var box := Rect2(way[to], Vector2.ZERO).expand(way[from]).grow(float(H.beyond))
-			led = box if led.size == Vector2.ZERO else led.merge(box)
-			ends = ends.filter(func(e): return box.has_point(e[0]))
-			var walls := _blocks.filter(func(S): return (S[0] as Rect2).intersects(box) and not _comes_out(S[1], way[0]) and not _comes_out(S[1], way[-1]))
-			var key := hash([way[to], ends.map(func(e): return e[0]), walls, Terraces.mark(), f.plots.half_w])
-			if not _led_houses.has(key):
-				var found: Dictionary = await _round_walls(way[to], ends, box, walls, breathe, int(H.most))
-				if found.has("given_up"):
-					return was
-				if _led_houses.size() > 600:
-					_led_houses = {}
-				_led_houses[key] = found
-			var r: Dictionary = _led_houses[key]
-			if r.is_empty():
+			var r: Dictionary = await _round_from(way[to], ends, breathe)
+			if r.has("given_up"):
+				return was
+			led = r.seen if led.size == Vector2.ZERO else led.merge(r.seen)
+			if not r.has("pts"):
 				at = from                                          # (no way round: look further back)
 			else:
 				var on: PackedVector2Array = r.pts.duplicate()
@@ -486,7 +480,259 @@ func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2A
 
 
 var led := Rect2()                                             # the ground the last round_houses looked at (empty: its way went through nothing)
-var _led_houses := {}                                          # what it found
+
+
+## The least effort from a spot over open ground, round all houses and buildings, to where somebody may leave the lanes: one field of efforts for each such spot, kept while nothing changes there.
+## So the way round is looked for once for each building and not for each trip to it, and a longer trip only makes the field larger. The squares are 1 m, as in _round_walls, and so are the rules.
+class Around:
+	var a: Vector2
+	var at: Rect2                                               # the ground it may look at
+	var wide := 0                                               # squares along each side of it
+	var dist := PackedFloat32Array()                            # square -> effort from `a`
+	var ys := PackedFloat32Array()
+	var on := PackedByteArray()                                 # 0 = not looked at yet, 1 = free, 2 = a rise of a terrace, 3 = at the edge of one, 4 = nobody walks there
+	var from := PackedInt32Array()
+	var rows := {}                                              # effort in halves of a metre -> the squares to go on from
+	var row := 0                                                # all that is less than this is known
+	var last := 0
+	var looked := 0
+	var sides := false                                          # are there docks, piers or the like near it?
+	var own := []                                               # the houses and buildings that `a` comes out of
+	var low: Vector2i                                           # the squares looked at so far lie between these
+	var high: Vector2i
+	var seen: Rect2                                             # the same as ground
+	var busy := false                                           # somebody is at work on it and waits for the next picture
+
+
+var _arounds := {}                                             # spot -> Around
+var _around_for := 0                                            # the ground they were found on
+
+
+func _around(a: Vector2) -> Around:
+	var A: Around = _arounds.get(a)
+	if A != null and not A.busy:
+		return A
+	A = Around.new()
+	var far := int(float(cfg.houses.back) + float(cfg.houses.beyond))
+	A.a = a
+	A.wide = far * 2 + 1
+	A.at = Rect2(a.floor() - Vector2(far, far), Vector2.ONE * far * 2)    # (whole metres of the map: what lies there is looked up once for all these fields)
+	A.sides = _sides.any(func(S): return (S[0] as Rect2).grow(float(cfg.beside) + 1.5).intersects(A.at))
+	A.dist.resize(A.wide * A.wide)
+	A.dist.fill(INF)
+	A.ys.resize(A.wide * A.wide)
+	A.on.resize(A.wide * A.wide)
+	A.from.resize(A.wide * A.wide)
+	A.own = _bin(a).filter(func(S): return _comes_out(S[1], a))
+	A.seen = Rect2(a, Vector2.ZERO)
+	A.low = Vector2i(far, far)
+	A.high = A.low
+	for o: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		var i := (far + o.y) * A.wide + far + o.x
+		var p := A.at.position + Vector2(far + o.x, far + o.y)
+		if _look_at(A, i) < 4 or p.distance_to(a) < 0.1:
+			A.dist[i] = p.distance_to(a) * float(cfg.round.metre) + absf(A.ys[i] - _ground(a)) * float(Households.cfg.effort.climb)
+			A.on[i] = maxi(1, A.on[i] % 4)
+			A.from[i] = -1
+			(A.rows.get_or_add(int(A.dist[i] * 2.0), []) as Array).append(i)
+			A.last = maxi(A.last, int(A.dist[i] * 2.0))
+	if not _arounds.has(a):
+		if _arounds.size() > 150:
+			_arounds = {}
+		_arounds[a] = A
+	return A
+
+
+## The houses and buildings near a spot (squares of 8 m, for look_blocks' list).
+var _bins := {}
+func _bin(p: Vector2) -> Array:
+	return _bins.get(Vector2i((p / 8.0).floor()), [])
+
+
+func _look_at(A: Around, i: int) -> int:
+	var p := A.at.position + Vector2(i % A.wide, i / A.wide)
+	var key := int(p.x) * 65536 + int(p.y)
+	var had = _squares.get(key)
+	if had == null:
+		had = Vector2(_ground(p), 1.0)
+		for S in _bin(p):
+			if (S[0] as Rect2).has_point(p) and _in_walls(p, [S], float(cfg.walls.keep)):
+				had.y = 4.0
+				break
+		if had.y == 1.0 and Terraces.some:
+			for o: Vector2 in [Vector2(0.5, 0.5), Vector2(-0.5, 0.5), Vector2(0.5, -0.5), Vector2(-0.5, -0.5)]:
+				if not Terraces.walls_at(p + o).is_empty():
+					var most := 0.0
+					for q: Vector2 in [Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5)]:
+						most = maxf(most, absf(_ground(p + q) - had.x))
+					had.y = 3.0 if most > 0.6 else (2.0 if most > 0.2 else 1.0)
+					break
+		if _squares.size() > 60000:
+			_squares = {}
+		_squares[key] = had
+	A.ys[i] = had.x
+	A.on[i] = int(had.y)
+	if had.y == 4.0 and not A.own.is_empty() and _in_walls(p, A.own, float(cfg.walls.keep)) and not _bin(p).any(func(S): return not A.own.has(S) and _in_walls(p, [S], float(cfg.walls.keep))):
+		A.on[i] = 1
+	return A.on[i]
+
+
+var _squares := {}                                             # a metre of the map -> (its height, what is there: Around.on), for all of them
+
+
+## The field made larger until every effort less than `enough` is known. false = given up (`breathe`).
+func _grow(A: Around, enough: float, breathe: Callable) -> bool:
+	var T: Dictionary = cfg.terraces
+	var metre := float(cfg.round.metre)
+	var climb := float(Households.cfg.effort.climb)
+	var rise := float(T.rise[1])
+	var wide := A.wide
+	var most := int(cfg.houses.most)
+	var pause := breathe.is_valid()
+	var dist := A.dist                                           # (the same fields, not copies: quicker to read so)
+	var ys := A.ys
+	var on := A.on
+	var hilly := Terraces.some
+	var slant := metre * 1.41421
+	var round_ := PackedInt32Array([-wide - 1, -wide, -wide + 1, -1, 1, wide - 1, wide, wide + 1])
+	while A.row * 0.5 < enough and A.row <= A.last and A.looked < most:
+		var list: Array = A.rows.get(A.row, [])
+		A.rows.erase(A.row)
+		for i: int in list:
+			if on[i] >= 16 or int(dist[i] * 2.0) != A.row:         # (it was here already, or a shorter way to it was found since)
+				continue
+			on[i] += 16
+			A.looked += 1
+			if pause and A.looked & 31 == 0:
+				A.busy = true
+				var over: bool = await breathe.call()
+				A.busy = false
+				if over:
+					_arounds.erase(A.a)                            # (half done: not kept)
+					return false
+			var d := dist[i]
+			var x := i % wide
+			var z := i / wide
+			A.low = A.low.min(Vector2i(x, z))
+			A.high = A.high.max(Vector2i(x, z))
+			if x == 0 or z == 0 or x == wide - 1 or z == wide - 1:
+				continue
+			var y := ys[i]
+			for k in 8:
+				var n := i + round_[k]
+				var step := slant if k == 0 or k == 2 or k == 5 or k == 7 else metre
+				if d + step >= dist[n]:
+					continue
+				var is_ := on[n]
+				if is_ == 0:
+					is_ = _look_at(A, n)
+				if is_ >= 4:
+					continue
+				var up := absf(ys[n] - y)
+				var e := d + step * (float(T.edge) if is_ == 3 else 1.0) + up * climb
+				var metres := step / metre
+				if e >= dist[n] or up > rise * metres:
+					continue
+				if A.sides or y <= 0.0 or ys[n] <= 0.0 or hilly and (is_ > 1 or on[i] > 17 or up > 0.4):
+					var p := A.at.position + Vector2(x, z)
+					var q := A.at.position + Vector2(n % wide, n / wide)
+					if not _next_dry(p, y, q, ys[n]):
+						continue
+					if hilly and (is_ > 1 or on[i] > 17 or up > 0.4):
+						up = maxf(up / metres, rise_of(p, q, rise))
+						if up > rise:
+							continue
+						e += maxf(0.0, up - float(T.rise[0])) * float(T.steep)
+						if e >= dist[n]:
+							continue
+				dist[n] = e
+				A.from[n] = i
+				var to := int(dist[n] * 2.0)
+				if A.rows.has(to):
+					A.rows[to].append(n)
+				else:
+					A.rows[to] = [n]
+				if to > A.last:
+					A.last = to
+		A.row += 1
+	A.seen = Rect2(A.at.position + Vector2(A.low), Vector2(A.high - A.low))
+	return true
+
+
+static func _squares_of(p: Vector2, q: Vector2, wide: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for z in range(int(p.y), int(q.y)):
+		for x in range(int(p.x), int(q.x)):
+			out.append(z * wide + x)
+	return out
+
+
+## The way from `a` to the one of `goals` ([spot, height, metres gone before it, ...]) that is least effort to get to: {seen = the ground looked at} and, where there is one, {goal, pts};
+## {given_up} = `breathe` said so.
+func _round_from(a: Vector2, goals: Array, breathe: Callable) -> Dictionary:
+	var A := _around(a)
+	var metre := float(cfg.round.metre)
+	var climb := float(Households.cfg.effort.climb)
+	var rise := float(cfg.terraces.rise[1])
+	var most := int(cfg.houses.most)
+	var best := INF
+	var goal := -1
+	var by := -1
+	var enough := INF
+	for g in goals:
+		enough = minf(enough, a.distance_to(g[0]) * metre + float(g[2]))
+	var homes := goals.map(func(g) -> Array:
+		for S in _bin(g[0]):
+			if not A.own.has(S) and _comes_out(S[1], g[0]):
+				return S
+		return [])
+	var beside := {}                                            # goal -> the squares next to it
+	var sure := {}                                              # goal and square -> can one step from the one to the other?
+	while true:
+		if not await _grow(A, enough, breathe):
+			return {"given_up": true}
+		var known := A.row * 0.5
+		for g in goals.size():
+			var q: Vector2 = goals[g][0]
+			var gone := float(goals[g][2])
+			if gone >= best or gone + maxf(0.0, a.distance_to(q) - 1.5) * metre >= minf(best, known + 4.0) or not A.at.grow(-2.0).has_point(q):
+				continue
+			var home: Array = homes[g]                             # (the end of it is a building: from any side of that)
+			if not beside.has(g):
+				var near: Array = [q.round(), q.round() + Vector2.ONE] if home.is_empty() else [home[0].position.floor(), home[0].end.ceil() + Vector2.ONE]
+				beside[g] = _squares_of((near[0] - A.at.position - Vector2.ONE).max(Vector2.ZERO), (near[1] - A.at.position + Vector2.ONE).min(Vector2.ONE * A.wide), A.wide)
+			for i: int in beside[g]:
+				if A.on[i] < 16 or A.dist[i] + gone >= best:
+					continue
+				var p := A.at.position + Vector2(i % A.wide, i / A.wide)
+				var up := absf(float(goals[g][1]) - A.ys[i])
+				var e := A.dist[i] + p.distance_to(q) * metre + up * climb + gone
+				if e >= best or up > maxf(float(cfg.round.step), rise * p.distance_to(q)):
+					continue
+				var key := g * 100000 + i
+				if not sure.has(key):
+					sure[key] = dry(p, q) and not climbs(p, q, rise) and (home.is_empty() or not _blocks.any(func(S): return (S[0] as Rect2).intersects(Rect2(p, Vector2.ZERO).expand(q)) and S[1] != home[1] and not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([p, q]), S[1]).is_empty()))
+				if sure[key]:
+					best = e
+					goal = g
+					by = i
+		if best <= known or A.looked >= most or A.row > A.last:
+			break
+		enough = minf(best, known + 4.0)
+	if goal < 0:
+		return {"seen": A.seen}
+	var back := [goals[goal][0]]
+	while A.from[by] >= 0:
+		back.append(A.at.position + Vector2(by % A.wide, by / A.wide))
+		by = A.from[by]
+	back.append(a)
+	back.reverse()
+	var stride := float(cfg.terraces.rise[0])
+	for i in back.size() - 1:
+		stride = maxf(stride, rise_of(back[i], back[i + 1]))
+	var box := _box(PackedVector2Array(back)).grow(1.0)
+	var pulled: PackedVector2Array = await _pulled_round(PackedVector2Array(back), _blocks.filter(func(S): return (S[0] as Rect2).intersects(box) and not A.own.has(S)), stride, breathe)
+	return {"seen": A.seen, "goal": goal, "pts": pulled} if not pulled.is_empty() else {"given_up": true}
 
 
 ## The houses and buildings a way goes through, but for those it comes out of or ends at.
@@ -512,6 +758,11 @@ func look_blocks() -> Array:                                    # (called with t
 	for h in f.plots.houses:
 		if _stands(h):
 			list.append(PackedVector2Array(h.poly))
+	var ground := hash([Terraces.mark(), f.plots.half_w, f.pads_still(), f.stairs().gaps() if Terraces.some else []])
+	if ground != _around_for:                                  # (the ground itself is another: no way round is known any more)
+		_around_for = ground
+		_arounds = {}
+		_squares = {}
 	var key := hash(list)
 	if key == _blocks_key:
 		return []
@@ -524,7 +775,22 @@ func look_blocks() -> Array:                                    # (called with t
 	for S in _blocks:
 		if not was.erase(S[1]):
 			other.append(S)
-	return other + was.values()
+	_bins = {}
+	for S in _blocks:
+		var r0 := Vector2i(((S[0] as Rect2).position / 8.0).floor())
+		var r1 := Vector2i(((S[0] as Rect2).end / 8.0).floor())
+		for x in range(r0.x, r1.x + 1):
+			for z in range(r0.y, r1.y + 1):
+				(_bins.get_or_add(Vector2i(x, z), []) as Array).append(S)
+	other += was.values()
+	for S in other:
+		for x in range(floori(S[0].position.x), ceili(S[0].end.x) + 1):
+			for z in range(floori(S[0].position.y), ceili(S[0].end.y) + 1):
+				_squares.erase(x * 65536 + z)
+	for a in _arounds.keys():
+		if other.any(func(S): return (S[0] as Rect2).grow(1.5).intersects(_arounds[a].seen)):
+			_arounds.erase(a)
+	return other
 
 
 ## Does somebody at this spot come out of this house or building (inside it, or at its wall: the door)?
@@ -580,6 +846,8 @@ func climbs(a: Vector2, b: Vector2, most := -1.0) -> bool:
 ## The most it rises or falls there within a metre, where that is more than the bare hill does (0: it nowhere is; 9: up a wall's face). It stops looking once it is over `enough`.
 func rise_of(a: Vector2, b: Vector2, enough := INF) -> float:
 	var worst := 0.0
+	if not Terraces.some:
+		return worst
 	var n := maxi(1, ceili(a.distance_to(b) / 0.2))
 	var ys := PackedFloat32Array()
 	var hs := PackedFloat32Array()
@@ -607,7 +875,7 @@ func rise_of(a: Vector2, b: Vector2, enough := INF) -> float:
 ## rises more than rise[1] metres in a metre, and what rises more than rise[0] only where every gentler way is much longer; not along the very edge of a terrace where
 ## there is room. {goal, pts} or {}. Squares of 1 m; at his terraces every step is looked at closely.
 ## `breathe`: as in round_terraces_ahead; {given_up} = it said so.
-func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: Callable, most_ := 0) -> Dictionary:
+func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: Callable) -> Dictionary:
 	if goals.is_empty():
 		return {}
 	var T: Dictionary = cfg.terraces
@@ -657,7 +925,7 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: C
 	var heap := [[0.0, 0, Vector2i.ZERO]]
 	look.call(Vector2i.ZERO)
 	var looked := 0
-	while not heap.is_empty() and looked < (most_ if most_ > 0 else int(T.most)):
+	while not heap.is_empty() and looked < int(T.most):
 		if breathe.is_valid() and looked & 15 == 0 and await breathe.call():
 			return {"given_up": true}
 		var top: Array = Households._pop(heap)
@@ -674,7 +942,7 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: C
 			for i in back.size() - 1:
 				most = maxf(most, rise_of(back[i], back[i + 1]))
 			var pulled: PackedVector2Array = await _pulled_round(PackedVector2Array(back), walls, most, breathe)
-			return {"goal": g, "pts": pulled, "looked": looked} if not pulled.is_empty() else {"given_up": true}
+			return {"goal": g, "pts": pulled} if not pulled.is_empty() else {"given_up": true}
 		var c: Vector2i = top[2]
 		if done.has(c):
 			continue
