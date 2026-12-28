@@ -179,7 +179,7 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
-	FixFacts.facts = func(tid: int) -> Dictionary: return WhyFacts.of(field, tid) if is_instance_valid(field) else {}   # FOOD1: "To fix it" asks the finder of the first cause
+	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
 	add_child(chain)
@@ -2262,3 +2262,8 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		hb.visible = false
 		bb.visible = false
 		_zone_each.append({"pid": pid, "hammer": hb, "bin": bb})
+
+
+## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
+func _fix_facts(tid: int) -> Dictionary:
+	return WhyFacts.of(field, tid) if is_instance_valid(field) else {}
