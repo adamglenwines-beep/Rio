@@ -240,7 +240,7 @@ copies off its disk?")
     waves go, the two nets at slightly different speeds. A line can mostly be followed for about a second while it bends, joins and fades; the lace as a whole stays equally bright, it does not flash. It is an AI film: trust the way it moves more than
     the exact numbers. If the lines pulse as one picture melts into the next, make more moments (`nets.steps`, then
     `tools/sea/caustics.py`). It still stands still in a pause (Y7). All islands. Show him a short clip beside his, from his usual height and from close by. One version, then his feedback.
-- [ ] **KA9 · go, the very last of all · Any placeable building can stand on a quay** (Adam, 26 Dec, 10:52 pm: "add something else to the codes run at the very end. The ability to put any placeable buildings on a key. So I can't place houses, but I
+- [x] v1.491 **KA9 · go, the very last of all · Any placeable building can stand on a quay** (Adam, 26 Dec, 10:52 pm: "add something else to the codes run at the very end. The ability to put any placeable buildings on a key. So I can't place houses, but I
   could place any of the placeable buildings."; "key" is taken as **quay**: he dictates). As the code reads at v1.441, only the dockhouse is placed on one. Houses stay off quays. The building stands flat on the deck, wholly on it, its door towards the paving;
   people and carriers reach it; berths, ways, steps, ramps and piers stay free, and the ghost says why when it does not fit. A quay with a building on it cannot be taken away. A building that needs its own ground (a well on its spring, a mine)
   keeps that rule: list those for him. After KA3 and KA4. One version, then his feedback.
