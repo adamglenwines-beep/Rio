@@ -140,39 +140,25 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 			_piazzas = g[5]
 			_kept = g[6]
 			_grounds = g[7]
-			_there = g[8]
 			return
-	_there = null
-	if WaysNative.may():                                       # N5c (a trial): the same map made in C++
-		_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0, 0]}
-		_piazzas = piazzas
-		_there = WaysNative.build(self, lanes, piazzas)
-	else:
-		_set_lanes_build(lanes, piazzas)
+	var _fn := FreezeLog.now()
+	_set_lanes_build(lanes, piazzas)
+	_fn = FreezeLog.fine("map: joined up", _fn)
 	if graph_keep:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
 		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
+			FreezeLog.fine("map: asked ahead", _fn)
 		_asked.erase(sort)
 		_asked[sort] = _kept
 		while _asked.size() > 12:
 			_asked.erase(_asked.keys()[0])
-		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept, _grounds, _there]
+		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept, _grounds]
 		_graph_order.append(gkey)
 		while _graph_order.size() > 8:
 			_graphs.erase(_graph_order.pop_front())
-
-
-## N5c (a trial): this map as it stands in C++ (RioWalk), or null: then everything is worked out here. The answers are the same.
-var _there: RefCounted = null
-
-## Everybody's neighbours, for whoever wants to read them.
-func links() -> Array:
-	if _nb.is_empty() and _there != null:
-		_nb.append_array(_there.links())
-	return _nb
 
 
 ## What a walking map is known by: all it is made from.
@@ -670,11 +656,6 @@ func hooks(at: Vector2, y: float) -> Array:
 
 ## hooks() worked out; writes nothing, so many can be worked out side by side.
 func _hooks_work(at: Vector2, y: float) -> Array:
-	if _there != null:                                         # N5c
-		WaysNative.sync()
-		var got: Array = _there.hooks(at, y)
-		WaysNative.told(_there)
-		return got
 	var most := float(cfg.effort.max_off_lane)
 	var off := float(cfg.effort.off_lane)
 	var mine := {}                                             # the piazzas this spot stands on
@@ -911,13 +892,6 @@ var _done := []
 func _ask_ahead(was: Dictionary) -> void:
 	if _p.is_empty():
 		return
-	if _there != null:                                         # N5c: all of it over there, on this processor: nobody to wait for
-		var got: Array = _there.ask_ahead(was.asked_h.keys(), was.asked_m.keys(), was.asked_t.keys())
-		for l in [[was.asked_h.keys(), got[0], _kept.hooks], [was.asked_m.keys(), got[1], _kept.maps], [was.asked_t.keys(), got[2], _kept.trees], [got[3], got[4], _kept.hooks]]:
-			for i in l[0].size():
-				l[2][l[0][i]] = l[1][i]
-		WaysNative.told(_there)
-		return
 	if _kept.grid.is_empty():
 		_make_grid(float(cfg.effort.max_off_lane) + 0.5)
 	_plain_stretches()
@@ -1041,8 +1015,6 @@ func _plain_stretches() -> void:
 ## v1.274: the least effort from some lane points ([[point, effort], ...]) to every point, and the point each was reached
 ## from: [PackedFloat64Array, PackedInt32Array]. The heap is two packed lists, written out here: no calls, no small lists.
 func spread(from: Array, max_grade := -1.0) -> Array:
-	if _there != null:                                         # N5c
-		return _there.spread(from, max_grade)
 	_plain_stretches()
 	var nfrom: PackedInt32Array = _kept.two[6]
 	var nto: PackedInt32Array = _kept.two[7]
