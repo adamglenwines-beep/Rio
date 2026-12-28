@@ -265,7 +265,14 @@ func general() -> void:
 
 
 ## A cart is seen on the way that is free of steps, whatever way those on foot take between the same two places: tried with a load from every store house to every stall of its town.
-func carts() -> void:
+## (Where no cart gets anywhere in this town: once more as if carts could climb steeper lanes, to see that their ways are kept apart.)
+func carts(grade := 0.0) -> void:
+	var was = Carrying.cfg.cart_grade
+	if grade > 0.0:
+		Carrying.cfg.cart_grade = grade
+		f._land_ways = {}
+		f.live_view._paths = {}
+		f.live_view._ways = {}
 	var n := {"ways": 0, "no way for a cart": 0, "a way of its own": 0, "wrong": 0}
 	for tid in LiveFish.towns:
 		var T: Dictionary = LiveFish.towns[tid]
@@ -283,7 +290,10 @@ func carts() -> void:
 				var R: Dictionary = f.live_view._ride({"who": "cart", "from": a, "to": b, "left": 1.0, "arrive": 2.0}, T, false)
 				n.wrong += int(absf(eff_of(R.p) - eff_of(w)) > 0.5)
 	wrong += n.wrong
-	print("Stairs: carts from store house to stall: %s" % str(n))
+	print("Stairs: carts from store house to stall%s: %s" % ["" if grade == 0.0 else ", as if they climbed %.1f" % grade, str(n)])
+	Carrying.cfg.cart_grade = was
+	if n["a way of its own"] == 0 and grade < 1.0:
+		carts(grade + 0.4)
 
 
 ## A flight of his as it stands now.
