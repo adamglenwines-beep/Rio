@@ -506,17 +506,13 @@ func _over_flights(map: PackedByteArray, M, faces = null) -> void:
 	var high := int(mr.size.y / PlotField.CUT_CELL)
 	var kept := {}
 	for F in M.flights_of():
-		if not F.kind in ["piazza steps", "quay steps", "way"] and not F.has("shaped"):      # (ST2: nor over the shapes he picked)
+		if not F.kind in ["piazza steps", "quay steps", "way"]:
 			continue
 		var key := _flight_key(F)
 		if not _flights.has(key):
 			var cells := PackedInt32Array()
 			var sh := PlotField.map_spot(F.top) - (F.top as Vector2) - mr.position
 			var n := (F.way as Vector2).orthogonal()
-			var less := PlotField.CUT_CELL * 0.9
-			var from := 0.02 if not F.has("shaped") or F.shaped[0] else -less
-			var to := float(F.long) - (0.12 if not F.has("shaped") else (less if F.shaped[1] else 0.0))
-			var side := float(F.half) - (less if F.has("shaped") else 0.0)      # (ST2: the walls of those stand inside their strip: a square that reached out beside them was a dark hole in the grass)
 			var d := 0.0
 			while d < float(F.long) and not is_inf(sh.x):
 				var y := lerpf(F.y, F.y1, d / maxf(F.long, 0.01))
@@ -527,7 +523,7 @@ func _over_flights(map: PackedByteArray, M, faces = null) -> void:
 						var iz := int((p.y + sh.y) / PlotField.CUT_CELL)
 						var c := iz * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)
 						var mid := Vector2((c % _wide + 0.5) * PlotField.CUT_CELL, (iz + 0.5) * PlotField.CUT_CELL) - sh - (F.top as Vector2)      # (the square's own middle lies over the flight)
-						if iz >= 0 and iz < high and not c in cells and absf(mid.dot(n)) < side and mid.dot(F.way) > from and mid.dot(F.way) < to:
+						if iz >= 0 and iz < high and not c in cells and absf(mid.dot(n)) < float(F.half) and mid.dot(F.way) > 0.02 and mid.dot(F.way) < float(F.long) - 0.12:
 							cells.append(c)
 					o += 0.12
 				d += 0.12

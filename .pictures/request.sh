@@ -1,5 +1,6 @@
-AT='/home/user/wt/shape'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shape'
-LIMIT=2040
+AT='/home/user/wt/surf'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-surf'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/turns2.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/shape/turns.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/surf/i-close.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/surfaces.gd' '--short' '--pictures' '--shot=/tmp/claude-0/s/694582732614/scratchpad/surf/shots/i-close.jpg' '--part=plain' '--views=close' '--only=nothing;leaves')
+export QUIET='1500'
