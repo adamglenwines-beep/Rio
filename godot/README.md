@@ -1179,6 +1179,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.492 · Everybody takes the shortest way
+- **People use new stairs at once.** The people who carry goods and those who shop kept to their old ways after you placed stairs or made a ramp, until a road was drawn or the next day began. Now they look for their ways anew straight after the click, a few in each picture.
+- **Everybody takes the shortest way that suits them** (Adam: "This is a rule for all pathfinding"). Checked for every walk of a whole day in the test town, with ten flights of stairs placed: apart from a few metres round the steps at a door or to a place of their own at the well, all take the shortest way there is, and every trip that a flight makes shorter goes over it. A flight that shortens nobody's trip stays empty.
+- **Carts keep off steps.** A cart was only sent where a way without steps exists, but it was then drawn on the shorter way of the people, up and down any steps on it. Now it goes its own way, and its time is that of its own way.
+- The check can be run again: `tests/qa/stairs_walkers.gd`.
+
 ## v1.491 · Buildings on a quay
 - 24 kinds of building from the Build menu can now stand on a quay (the few that cannot are listed below). It stands flat on the paving, wholly on it, with its door to the wider side.
 - Point anywhere on the quay: the building goes to the nearest spot with room, at most 6 m away. The ghost shows that spot, with a bar at the door. R and T turn it.

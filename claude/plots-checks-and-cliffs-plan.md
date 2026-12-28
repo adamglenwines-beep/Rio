@@ -303,7 +303,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 - [x] v1.476 **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
 - [x] v1.490 **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
   join. **"Please give your best of 4 attempts"**: his word for this one job, over the rule of three.
-- [ ] **N5b · go · Everybody takes the shortest suitable trip, placed stairs included** (Adam, 28 Dec: "people should actually walk on placed stairs", then: "No, PPL should only take stairs if it gives them a shorter trip. They should always try to find the shortest suitable trip. **This is a rule for all pathfinding**"). So no preference for stairs. The job: find walkers for whom a placed flight is the shorter suitable trip and who do not take it, and mend that.
+- [x] v1.492 **N5b · go · Everybody takes the shortest suitable trip, placed stairs included** (Adam, 28 Dec: "people should actually walk on placed stairs", then: "No, PPL should only take stairs if it gives them a shorter trip. They should always try to find the shortest suitable trip. **This is a rule for all pathfinding**"). So no preference for stairs. The job: find walkers for whom a placed flight is the shorter suitable trip and who do not take it, and mend that.
 - [ ] **N5c · go · The stop after placing stairs or a ramp, two ways side by side** (Adam, 28 Dec: "Try showing stairs at once and spreading load as you propose and also try the same with C++. This will give us a good comparison and direction"). About half a second today, a ramp up to 1 s.
   - **Way 1:** the stairs show at once; the rest of the work is spread over the next pictures (as v1.487). Same results. It may be published when it works.
   - **Way 2:** the finding of ways once more in C++ on a side branch, same results, timed beside way 1 and beside both together. **A trial: it goes into no version before he has seen the numbers and said yes.** It is the first part of O15's C++ test.
@@ -513,7 +513,8 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 
 ## Frame rate: the target (Adam, 28 Dec 2026, 12:12 pm: "whatever is industry standard is a good target to aim for")
 - **60 frames a second on an ordinary gaming PC of today**, in a full-grown town. Not testable on his PC or in the cloud: it needs someone with such a PC.
-- **On his own old PC (i7-3770, GTX 1050 Ti): a steady 30 is the floor to work towards**, and no standing still (Claude's pick; 30 is what the makers of Cities: Skylines II name as their target). Measured at 1x speed with the clock running, in one of his late towns.
+- **On his own old PC (i7-3770, GTX 1050 Ti): never under 30 in a late, full-grown town, and 40 is better** (Adam, 28 Dec, 1:27 pm: "sounds good. 40 is even better - and this comes from late game more so than early game"). No standing still. Measured at 1x speed with the clock running, in one of his late towns; an early town proves little.
+- **He updated his graphics driver on 28 Dec at about 1:27 pm.** Speed tests on his PC from before and after that do not compare fairly: run the old and the new version again on the new driver before saying one is faster.
 - This is a goal for speed jobs and for O15's report, not a new job. O15 says how far off each of the two is.
 
 ## Part S: from the talk on Foundation and Manor Lords (Adam, 28 Dec 2026, 10:39 am: "Love all your other points! Approved")
@@ -524,7 +525,9 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
   - Doors, walking ways, carriers' stops and lanes stay clear. No pot plants on a piazza. When something is built there later, the things make room by themselves.
   - Speed: they fade with distance and are drawn in groups. First version, publish, then he judges it. His example: a store house near the docks in his own save.
 - **Later, not a job yet:** the crates by a store house show what it really holds.
-- **To be drawn first, not to build yet:** the new store house card (a slot for each good, with four orders: accept, refuse, fill up from other stores, empty out; goods as a grid of pictures with ticks, and all / none), and the new house card. Mock-ups are being made with Adam.
+- **To be drawn first, not to build yet:** the new store house card and the new house card. Mock-ups are being made with Adam.
+  - **Store house, what Adam wants (28 Dec, 1:27 and 1:41 pm). The four orders are dropped.** Supplied by several places, and Deliver to several places, with a generous cap. For each good a range: fetch below the low number, fill to the high one. Goods that are not allowed. Porters, mules and carts can be locked to the store. A limit by space, shared by all goods (stone takes 2). Levels give more space and workers. A warning "!" says what is wrong and where. Empty out and delete: later.
+  - Why the range: he does not want a long walk for a single fish because a store stands at 19 of 20.
 - [x] v1.489 **TR1 · go · Right-click a good in the top bar** to switch its tracking on or off (small; the tracking itself is there already). Beside another job, any time.
 
 ## The order

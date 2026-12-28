@@ -10,7 +10,9 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SEA:** not talked over yet.
 - **HOME:** a discussion point only. "As iteration 1, it's not bad", but it needs work. A second version of the idea is below.
 - **MOVE:** a small trial he is happy to do. To talk over.
+- **CLOTHES:** pictures of old Ligurian clothing, saved for possible extra villagers. Added 1:50 pm. To talk over.
 - **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
+- **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
@@ -38,9 +40,11 @@ something went wrong, and a late game with little left to do.
 | 2 | **SEA** · Seasons that matter | Each season has something plentiful and something short | 4 or more rounds, with Adam playing in between |
 | - | **HOME** · One extra for each house | Discussion only: see "Second version of the idea" | Not known yet |
 | - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
+| - | **PLACE** · Easier placing of buildings | Choose the level; right-click to visit; green arrows to the others | 1 to 2 rounds |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
+| - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -308,6 +312,36 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
+## To talk over: PLACE · Easier placing of buildings
+**Not a go to build.** Adam's "random thoughts for next repo", 28 Dec, 1:49 pm. His words:
+1. "When placing upgradeable building, have the option of choosing which level you want, rather than having to place then upgrade"
+2. "Right clicking on placeable building will cause camera to jump to those buildings as you click again but only in that town."
+3. "When placing placeable building, have visible green ghost arrow appear and point to other buildings of the same type (regardless of upgrade level)"
+
+### 1. Choose the level
+- **What can be upgraded today (read in the code):** the dockhouse, 5 levels (each step 80, 140, 220, 320 coin and 6, 10, 16, 24 stone, on top of placing it: 80 coin, 4 stone); the boatyard and the lighthouse, 2 levels each, free and for looks. The well's look follows
+  the town's level, so it is not a choice. The store house gets levels too (Adam, 28 Dec).
+- **Claude's pick:** small number buttons, 1 to 5, beside the green building while placing, and the wheel or a key to step through them. The building under the pointer changes to that level's real size, with the full price of all steps added up.
+- **The best part:** a level 5 dockhouse is far bigger than a level 1 (17.4 x 15.8 m against 6.7 x 7.8). Today the game checks the room for level 1 when it is placed. Choosing first shows whether the big one fits.
+- What he cannot pay for is grey, with the price in red. The choice is remembered for the next one of that kind.
+- **Keep:** no short cut past a rule. If a level will ever need a town level or something else, it needs it here too.
+
+### 2. Right-click a building's button to visit them
+- Right-click the button in the Build menu: the camera goes to the nearest one of that kind in the town he is in. Right-click again: the next one, round and round. Left-click still places.
+- A small "2 of 5" by the button, and a short glow on the building. None in this town: the button shakes and shows 0.
+- The jump itself is in the game already (`production_ui.gd jump`, `field.jump_to`). Right-click on goods in the top bar already means "show on the map", so the two fit together.
+
+### 3. Green arrows to the others of the same kind
+- While he holds a building, soft green arrows run from the pointer to the others of its kind, with a green glow on each. For those out of view, the arrow stops at the edge of the picture and shows how far.
+- **Why it is useful:** he sees at once whether an area has one already, and how they are spread.
+- **Claude's pick:** this town only, as in 2; the nearest five at most, or stalls and shrines fill the screen. They fade while he moves fast.
+- They must not look like the goods arrows: no numbers on them, thin, dashed, see-through.
+- Not over the rings and reach marks that some buildings show already: look at both together first.
+
+**How sure:** 1 and 2 quite sure. 3 needs a look on screen, because it can get crowded.
+
+---
+
 ## To talk over: NUDGE · Adam sets the light himself
 **Not a go to build.** Adam, 28 Dec: "I can nudge."
 
@@ -335,14 +369,30 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - **Tried before:** the remade olive, stone pine and fig were turned down as a downgrade (22 Dec). Changing the shape again without better leaf pictures would likely end the same way.
 
 ### Who has solved it
+**All the notes, with sources: branch `reference/trees-and-forests`, `README.md`** (notes only; never merge it). The most important of it is below.
 - **Big forest in Godot 4.7:** KANA (@KanaWorks_AI), Nov 2026: a Japanese hill landscape with 103,453 trees, about 30 pictures a second at 1920x1080 on a Mac. Trees from Poly Haven (CC0). He wrote the method down for Claude Code:
-  https://x.com/KanaWorks_AI/status/2127178787620307256 (Claude cannot open X; Adam can, and paste it). About it: https://agihunt.info/en/p/1a229e44e1f79f345fefad81873
+  https://x.com/KanaWorks_AI/status/2127178787620307256 (Adam pasted the text, 28 Dec; the method is below). About it: https://agihunt.info/en/p/1a229e44e1f79f345fefad81873
 - **Free code for far trees in Godot 4.8:** https://github.com/PelvisBass/Godot-Experiments (MIT; 12,000 trees; 3.0 to 4.7 ms on an RTX 5070, a far stronger card than his; needs Godot 4.8, so after K6).
 - **A talk on realistic plants in Godot,** Karl Bittner, GodotFest 2025, 45 minutes: https://media.ccc.de/v/godotfest2025-plants-polygons-and-pixels-large-scale-vegetation-rendering-in-godot (EZ-Tree, Blender, plants from photographs)
 - **The shared trick:** near trees are real models; far trees are pictures of the tree taken from many sides ("impostors"), two triangles each.
 - **Manor Lords:** bought and own scans of real things (Megascans and photogrammetry): https://insiders.intel.com/projects/manor-lords
 - **Free models:** Poly Haven has 13 trees, no olive, stone pine or cypress, and up to 17 million triangles each, so they need work. mint.gg has a CC0 stone pine, olive, cypress and fig at about 19,000 triangles;
   how good they look was not judged. A Blender add-on, "Foliage Generator" (Superhive, US$9 to 18), grows trees from photographed leaves; no pine or olive preset is named, and its licence line should be read first.
+
+### KANA's method, for when there are big woods (in Claude's words, from his post)
+- **Baking:** each kind of tree is pictured from 144 sides (12 x 12, upper half only, hemi-octahedral), flat camera, 4x finer and then reduced. Three sheets: colour; normal with depth; baked light. Each view a tall narrow strip, no empty sides.
+- **Drawing:** each dot blends the three nearest views, and feels for the depth along the line of sight: first a blurred depth (four mip steps down) finds the crown's shell, then a binary search. A view that disagrees with the others fades
+  out, against ghosts. The card stands at the very front of the tree, so nothing sticks out.
+- **Eight strips in place of one card:** the edges of each row come from all 144 views, joined for each of 4 bands of camera height. Dynamic programming sets the cuts so that the eight strips cover the least area. One small mesh of eight quads,
+  so still one instance a tree. Empty dots: 31% fewer at 30 m, 48% at 100 m, 49.6% over the whole forest.
+- **Shadows:** 8 more views from the sun's side, 45 degrees apart, and trees turned only in steps of 45 degrees. One tight card, one look at the picture. With the full search, shadows cost over a second a frame.
+- **Groups:** tiles of 256 m, one MultiMesh each, left out when not in view: a few hundred draw calls.
+- **Traps:** a minimised window spoils the timing: draw into an offscreen SubViewport and wait until the shaders are compiled. In a MultiMesh, `MODEL_MATRIX` in `fragment()` lacks the instance's own place: hand the matrix over from `vertex()`.
+- **His times (1920x1080, a Mac, model not said):** one card 51.4 ms, eight strips 33.7 ms (29.6 a second). The nearest 100 trees as full models with no savings: 292 ms. His models are Poly Haven's, with hundreds of thousands to millions
+  of triangles; ours have 3,000 to 12,000, so that last number does not hold for Borgo.
+- **What it means for Borgo:** it is about drawing very many trees cheaply. It does **not** make a tree look better, so it comes after good single trees. Even with it, 34 ms a frame on that Mac is all of a 30-a-second budget. His PC already needs about 64.
+  Borgo would need far fewer trees than 103,453. Our sun moves through the day and his shadow views are made for one path of the sun: that part would need its own answer. **Found since: the free code by PelvisBass has shadows that follow a moving sun.** So if Borgo ever builds this, start from that code (after K6) and add KANA's eight strips only if they prove to be needed.
+- An impostor is a picture of the tree it is given: a plain tree gives a plain forest.
 
 ### What Claude recommends
 1. **One tree first: the stone pine.** It is 70% of the woods and gives the skyline its look.
@@ -369,11 +419,25 @@ Light was always near the top of his list, so Claude thinks this gains more than
 
 ---
 
+## To talk over: CLOTHES · Extra villagers in local clothes
+**Not a go to build.** Adam, 28 Dec, asked for clothing like this from the Cinque Terre, had it saved, and wants it on this sheet.
+
+1. **The man and woman in the game stay as they are** (Adam, 23 Dec). This is only about extra people beside them.
+2. **Pictures and notes:** the private repo `Rio-reference`, folder `costumes/`. Read its `README.md` first. Reference only: never copy the pictures into this public repo.
+3. **Closest match:** `1-biassa-peasant-woman-1885.jpg`, a countrywoman from near La Spezia. White blouse, dark bodice, long plum skirt, orange headdress.
+   Its colours were added by hand, so do not trust them exactly.
+4. **Not Ligurian:** `4-rome-and-ancona-costumes-1888.jpg`. General shapes only.
+5. **What should show from Adam's usual height** (Claude's view): headscarf, white blouse on a dark bodice, skirt colour, a red sash. Embroidery and jewellery would not.
+6. **Still missing:** the one picture labelled as Cinque Terre costume. Its website was not answering on 28 Dec; the link is in the notes.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
 - **HOME:** least sure. The second version is better than the first, but nothing has been tried.
 - **STEPS:** quite sure. The game does it for quays already.
+- **PLACE:** quite sure of the first two, the arrows need a look on screen.
 - **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - If only one is built, build WHY. If two, add SEA.
@@ -398,6 +462,10 @@ Light was always near the top of his list, so Claude thinks this gains more than
 9. (Answered: 1 minute at 1x.)
 10. Should "Steps into a ramp" be built the same way?
 
+**PLACE**
+15. Green arrows: this town only, or every town?
+16. Green arrows: the nearest five, or all?
+
 **TREES**
 12. Is the stone pine the right one to start with?
 13. Photographs by Adam, pictures from Gemini, or both side by side?
@@ -406,6 +474,9 @@ Light was always near the top of his list, so Claude thinks this gains more than
 **NUDGE**
 11. Are these six sliders the right ones to begin with?
 
+**CLOTHES**
+17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -413,3 +484,5 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 12:45 pm. STEPS: the green stairs staying for a short while are no issue; build them brick by brick or with the pegs. "All your other ideas are really good. Pop those into the next repo run and we'll discuss them before acting on any of them."
 - 28 Dec, 12:47 pm. STEPS: "Let's go with 1 minute at normal speed."
 - 28 Dec, 1:02 pm. Looks: "90% is a good aim, with 80% a target floor." TREES: "I also don't love our current tree models. Can you do some research and see who else has made large photorealistic forest models in game to inspire us?"
+- 28 Dec, 1:49 pm. PLACE: his three ideas, word for word in that part. TREES: he pasted KANA's post.
+- 28 Dec, 1:50 pm. CLOTHES: "Yep, for next run", when asked whether to put it on this sheet as something to talk over.
