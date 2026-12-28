@@ -3756,8 +3756,7 @@ func _lane_floor(lvl: int, s: Dictionary) -> ShaderMaterial:
 ## Y3: the height of the ground as it is drawn (triangles a metre wide), a finger or two off what the rules know: the sand's outer end hung over it and threw a thin line.
 ## The hill as it is drawn, with what it gives way under the cliffs' rock put back (see StepsBank._h).
 func _hill_drawn(p: Vector2) -> float:
-	var g := DrawnGround.at(p)
-	return g.x + g.z
+	return DrawnGround.whole(p)
 
 
 func _ground_drawn(p: Vector2) -> float:

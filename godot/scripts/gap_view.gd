@@ -47,12 +47,12 @@ func draw(soon := false) -> void:
 	var keep := {}
 	var seen := {}
 	for m in all:
-		if (m.floors as Array).is_empty():
+		if (m.floors as Array).is_empty() and not m.has("base"):
 			continue
-		var by := _by(m)
-		seen[by] = _known[by] if _known.has(by) else _edges(m)
+		var by := _by(m) if not (m.floors as Array).is_empty() else hash(m.base)
+		seen[by] = _known[by] if _known.has(by) else (_edges(m) if not (m.floors as Array).is_empty() else [])
 		var edges: Array = seen[by]
-		var key := hash([m.at, m.fill, m.floors, m.steps, m.rows, edges, StoneWall.style, LaneStone.plants.size()])
+		var key := hash([m.at, m.fill, m.get("base", 0), m.floors, m.steps, m.rows, edges, StoneWall.style, LaneStone.plants.size()])
 		if _floors.has(key):
 			keep[key] = _floors[key]
 			_floors.erase(key)
@@ -167,11 +167,12 @@ func _floor(m: Dictionary, edges: Array) -> Node3D:
 	hold.set_meta("at", m.at)
 	var F: Dictionary = Fills.look(m.fill)
 	var G: Dictionary = Fills.cfg.ground
-	var off := Vector3(m.at.x, float(m.floors[0].y), m.at.y)
+	var laid: Array = m.floors + m.get("base", [])
+	var off := Vector3(m.at.x, float(laid[0].y), m.at.y)
 	hold.position = off
 	_root.add_child(hold)
 	var cobbles := str(F.floor) == "cobbles"
-	for fl in m.floors:
+	for fl in laid:
 		_surface(hold, fl.poly, float(fl.y), off, f._floor_mat(3, true, "cobbles", false, {"at": m.at}) if cobbles else SoftFoot.yard_material(), cobbles)
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(m.at))))
 	var sw := StoneWall.new(hash([snappedf(m.at.x, 0.01), snappedf(m.at.y, 0.01), "gap"]))
