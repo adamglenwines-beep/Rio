@@ -19,7 +19,10 @@ func look_round() -> void:
 func trips() -> void:
 	for i in f.movers.trips.size():
 		var t: Dictionary = f.movers.trips[i]
-		seen["trip%d" % i] = [str(t.why) if t.has("why") else "seller", t.path[0], t.path[-1], t.path]
+		var p: PackedVector2Array = t.path
+		if str(t.get("why", "")) == "water":                         # (he stands beside the well, his hand over its rim)
+			p = p.slice(0, p.size() - 1)
+		seen["trip%d" % i] = [str(t.why) if t.has("why") else "seller", p[0], p[-1], p]
 
 
 func day(part := 1.0) -> void:
@@ -126,6 +129,7 @@ func run(m_) -> void:
 	await day(1.0)
 	trips()
 	count(made, ways, "the day after")
+	carts()
 	print("Stairs: %d wrong" % wrong)
 	m.get_tree().quit()
 
@@ -133,6 +137,26 @@ func run(m_) -> void:
 func eff_of(p: PackedVector2Array) -> float:
 	var q := Movers._fine(p, 0.5)                                # (every rise counts, however few points the way has)
 	return Track.effort_of(q, f.feet().heights(q))
+
+
+## The shortest way there is, found anew; for a building on a terrace of its own (N26): to the foot of its steps or its level way, and in by that.
+func shortest(hh: Households, a: Vector2, b: Vector2, cart: bool) -> PackedVector2Array:
+	var ins := []
+	for p in [a, b]:
+		var W: Dictionary = f._stands_at[p].own_stand.way if f._stands_at.has(p) else {}
+		ins.append(PackedVector2Array() if W.is_empty() else PackedVector2Array(W.pts))
+	var from: Vector2 = a if ins[0].is_empty() else ins[0][0]
+	var to: Vector2 = b if ins[1].is_empty() else ins[1][0]
+	var w := Movers.route(hh, from, to, 0.2 if cart else -1.0)
+	if not cart:
+		w = f.feet().shorter(from, to, w) if w.size() >= 2 else f.feet().across(from, to)
+		w = f.feet().round_pans(f.feet().round_terraces(w))
+	if not ins[0].is_empty():
+		ins[0].reverse()
+		w = PackedVector2Array([a]) + ins[0] + w
+	if not ins[1].is_empty():
+		w = w + ins[1] + PackedVector2Array([b])
+	return w
 
 
 func long(p: PackedVector2Array) -> float:
@@ -157,10 +181,7 @@ func count(made: Array, ways: Dictionary, when: String) -> void:
 		var cart: bool = t[0] == "cart"
 		var name := "%s>%s%s" % [t[1], t[2], "#" if cart else ""]
 		if not anew.has(name):
-			var w := Movers.route(hh, t[1], t[2], 0.2 if cart else -1.0)
-			if not cart:
-				w = f.feet().shorter(t[1], t[2], w) if w.size() >= 2 else f.feet().across(t[1], t[2])
-				w = f.feet().round_pans(f.feet().round_terraces(w))
+			var w := shortest(hh, t[1], t[2], cart)
 			anew[name] = [w, eff_of(w), on_steps.call(w)]
 		var A: Array = anew[name]
 		var e := eff_of(t[3])
@@ -170,7 +191,7 @@ func count(made: Array, ways: Dictionary, when: String) -> void:
 		if cart and mine:
 			cart_steps += 1
 		more.append(e - float(A[1]))
-		if e > float(A[1]) + 1.5 or mine != A[2] and e > float(A[1]) + 0.3:     # (a metre: round the steps at a door, up a kerb)
+		if e > float(A[1]) + 3.5 or mine != A[2] and e > float(A[1]) + 0.3:     # (up to there: round the steps at a door, and the same way looked at at other points)
 			var W: Array = bad_who.get_or_add(t[0], [0, 0.0, 0, ""])
 			W[0] += 1
 			W[2] += int(A[2] and not mine)
@@ -241,6 +262,38 @@ func general() -> void:
 	for w in n:
 		n[w].sort()
 		print("Stairs: all ways (%d): %s: %d%s" % [had.size(), w, n[w].size(), "" if n[w].is_empty() else ", half by %.1f, the most by %.1f" % [n[w][n[w].size() / 2], n[w][-1]]])
+
+
+## A cart is seen on the way that is free of steps, whatever way those on foot take between the same two places: tried with a load from every store house to every stall of its town.
+## (Where no cart gets anywhere in this town: once more as if carts could climb steeper lanes, to see that their ways are kept apart.)
+func carts(grade := 0.0) -> void:
+	var was = Carrying.cfg.cart_grade
+	if grade > 0.0:
+		Carrying.cfg.cart_grade = grade
+		f._land_ways = {}
+		f.live_view._paths = {}
+		f.live_view._ways = {}
+	var n := {"ways": 0, "no way for a cart": 0, "a way of its own": 0, "wrong": 0}
+	for tid in LiveFish.towns:
+		var T: Dictionary = LiveFish.towns[tid]
+		var all: Array = T.plan.places
+		for a in all.filter(func(k): return str(k).begins_with("store:")):
+			for b in all.filter(func(k): return str(k).begins_with("stall:")):
+				var pa = f.live_view.spot_of(a, T)
+				var pb = f.live_view.spot_of(b, T)
+				var w := Movers.route(f.walk_map(), pa, pb, float(Carrying.cfg.cart_grade))
+				if w.size() < 2:
+					n["no way for a cart"] += 1
+					continue
+				n.ways += 1
+				n["a way of its own"] += int(absf(eff_of(w) - eff_of(f.track_way(pa, pb))) > 1.0)
+				var R: Dictionary = f.live_view._ride({"who": "cart", "from": a, "to": b, "left": 1.0, "arrive": 2.0}, T, false)
+				n.wrong += int(absf(eff_of(R.p) - eff_of(w)) > 0.5)
+	wrong += n.wrong
+	print("Stairs: carts from store house to stall%s: %s" % ["" if grade == 0.0 else ", as if they climbed %.1f" % grade, str(n)])
+	Carrying.cfg.cart_grade = was
+	if n["a way of its own"] == 0 and grade < 1.0:
+		carts(grade + 0.4)
 
 
 ## A flight of his as it stands now.
