@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.524).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.525).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -83,6 +83,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.522, better advice on the production screen (FOOD1, first half):** no more "Add 1 potter family" where pottery is not short, and "Keep back less" only when that is the cause.
 - **v1.523, trodden earth (LOOK2), round 2:** pale dusty earth, ragged grass edges, short ways between near doors. Test tools, "Worn ground: tracks" off gives round 1.
 - **v1.524, trees keep their leaves (LEAF1):** from high up the cypresses had lost their foot, and olives, figs, carobs and oleanders whole clumps. No heavier at High and As now.
+- **v1.525, piazza floor (LOOK3), round 2:** worn paler ways between stalls and stairs, darker along the walls and under the stalls.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -186,6 +187,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Advice, decided for you:** where the game is not sure, the old line stays. The screen looks the same.
 - **Trodden earth, decided for you:** no way crosses the open hill, because you like the bare hills as they are; a first try did, and I took it out.
 - **Leaves, decided for you:** very far off a tree has half as many leaves, each larger (`thin` in `trees.json`).
+- **Piazza floor, decided for you:** the ways follow where stalls, stairs and lanes stand. Test tools, "Piazza stones: old" is the look from before v1.517.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -296,6 +298,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Stone pine, round 2:** tried and left out. From your usual height the crown came out darker and flatter than round 1, more like an oak. The work is kept on the branch `wt-pineb` in the hourly save, and what did not work is in `tools/kit/props/TREES.md`.
 - **Trodden earth, what falls short:** still gentle from your usual height. Behind the piazza the earth is fairly even from high up. Not timed on your PC.
 - **Leaves, what falls short:** at Low the figs' edges are a little ragged, and Low draws up to 1.6 % more. Medium was not looked at in a picture.
+- **Piazza floor, what falls short:** in deep shade it is a little browner than before; the small piazzas of the other towns were not judged. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -381,6 +384,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | FOOD1 | Families that make food, second half (waits for your answer) | Opus 5.6, high | 2 / 13 | 0.3 | 1 | **274,000** |
 | v1.523 | LOOK2b | Opus 5.6, medium | 9 / 105 | 1.2 | 5 | **274,000** |
 | v1.524 | LEAF1 | Opus 5.6, medium | 6 / 89 | 0.8 | 1 | 216,000 |
+| v1.525 | LOOK3b | Opus 5.6, medium | 5 / 45 | 0.7 | 2 | 218,000 |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

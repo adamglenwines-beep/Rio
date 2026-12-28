@@ -4,4 +4,3 @@
 | BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
 | DAYEND1 (the stop at the end of a day) | 13:35 | Opus 5.6 | high |
 | HC1 (hand carts for the dockworkers) | 13:25 | Opus 5.6 | high |
-| LOOK3b (calmer piazza stones, round 2) | 15:20 | Opus 5.6 | medium |
