@@ -23,7 +23,6 @@ static func on_maps(p: Vector2) -> bool:
 
 var _click_pos := Vector2.ZERO
 var _planned := []                           # every plot of the plan, untouched (v1.34)
-var _ray := []                              # R1: the line of sight through the pointer: [from, which way]
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var blocked := 0                             # how many plots are left empty for that reason
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
@@ -3099,6 +3098,8 @@ func cannot_remove(i: int) -> String:
 		for o in services:
 			if o != gone and Towns.is_stall(str(o.kind)) and Towns.on_piazza(gone.at, o.at):
 				return "Delete its stalls first: a piazzetta cannot go while stalls stand on it."
+	if str(gone.kind) == "breakwall" and gone.has("pts") and not gone.has("site") and breakwalls().holds(gone) != "":   # BW1: not while a pier starts from it
+		return breakwalls().holds(gone)
 	if str(gone.kind) == "quay" and quays().holds(gone) != "":   # Q1
 		return str(Quay.cfg.words.stands) % quays().holds(gone)
 	return ""
@@ -4407,7 +4408,7 @@ func _unhandled_input(e: InputEvent) -> void:
 						_update_ghost()
 					_draw_preview()
 			KEY_V:
-				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
+				if quays().drawing() or wall_drawing():               # D3, BW1: the next stretch of the quay or the breakwall straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
 				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back():   # K7: the last wall
@@ -5031,6 +5032,7 @@ func drop_half_done() -> void:
 	terraces().drop()                                         # K7
 	gaps().closes()                                           # N14, N15
 	wall_pts = []
+	wall_bent = []
 	wall_tint = []
 	wall_why = ""
 	pier_pts = []

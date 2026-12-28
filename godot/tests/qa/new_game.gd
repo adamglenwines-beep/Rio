@@ -13,6 +13,7 @@ const KEPT := {
 		"own_stairs cfg",    # (N5)
 		"kept_ways _rules",    # (LD1: what the rule files are known by)
 		"step_laying _shaders", "step_laying cfg",    # (ST1)
+		"breakwall _few", "field_harbour _planks", "Field: _planks",    # (BW1: a line in fewer pieces, kept under the line itself; the material of the planks)
 		"suits cfg", "place_ground cfg", "place_ground off", "gap_fills looks", "gap_fills cfg", "gap_plants plants", "gap_plants _hay", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
 		"store_rules cfg", "place_rules cfg", "card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
 		"dock_found _crate_pic", "found_facts _mix", "found_facts _mix_for",    # (UI6: a picture; the boats that carry a load, kept under everything they come from)
