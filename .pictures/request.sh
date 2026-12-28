@@ -1,5 +1,5 @@
-AT='/home/user/wt/wall'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wall'
-LIMIT=3000
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-steps'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/wall/t1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wall/turns.sh' '2' '--qasave=late' '--qasave=town270')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/steps/p1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-steps' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/step_works_shots.gd' '--qasave=late' '--stairshots=/tmp/claude-0/s/694582732614/scratchpad/steps/p1')
