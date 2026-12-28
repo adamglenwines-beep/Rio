@@ -617,6 +617,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				if T.has("also"):
 					makes.append(str(T.also.good))
 				(out.get_or_add("wants", []) as Array).append({"id": h.id, "at": h.at, "good": str(T.uses.good), "each": want, "n": fishers, "makes": makes})
+				if Furniture.lasts(str(T.good)) > 0:                 # LIM1: this sum is made a day ahead: he has what he needs for a full day, and stops at the limit at his hour (WorksLive.moment)
+					out.wants[-1].merge({"each": int(T.uses.each), "n": fishers + rest_n, "lasts": str(T.good), "pieces": supplies(fn, h.get("near", {})) + int(town.get("yields", {}).get(fn, 0))}, true)
 			if door.has("done"):                                 # he has worked today: what lies at his door now is for tomorrow
 				can_work = mini(fishers, int(door.done))
 				there = can_work * want
@@ -666,7 +668,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 					out["boat_kinds"] = {}
 				out.boat_kinds[h.id] = kinds
 		if Furniture.lasts(str(T.good)) > 0:                    # O16: furniture: no share of its own, no stall: it lies at the door and is fetched there
-			Furniture.made(out, h, str(T.good), job, fishers, rest_n, fishers * each if pieces < 0 else mini(fishers * each, pieces))
+			Furniture.made(out, h, str(T.good), job, fishers, rest_n, fishers * each if pieces < 0 else mini(fishers * each, pieces), (fishers + rest_n) * each if live_stock else -1)
 			continue
 		# F1 (v1.211): a trade with own_quiet feeds its own families first, on top of what it makes: `each` is
 		# then what is left over for everyone else (a gozzo's 5 fish all go to the stall), and the family's own

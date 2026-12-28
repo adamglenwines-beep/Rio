@@ -9,7 +9,7 @@ extends RefCounted
 ##
 ## The plan has: works = [{"key" ("in:<spot>"), "spot", "kind" (shop / a works' own name / salting_house / boatyard), "takes": {good: how much one working takes}, "n": how many families may work (else 1), "hour",
 ##   "id" (the house of a workshop), "lands": [the landings of what is made here]}].
-## The town has: T.works = {"day", "done": {key: how many worked today}, "used": {key: {good: n}}, "note": {kind: {n, made, used, idle, why}}}; T.works_most = {good: the kilns and mills stop when the town holds so many}.
+## The town has: T.works = {"day", "done": {key: how many worked today}, "used": {key: {good: n}}, "note": {kind: {n, made, used, idle, why}}}; plan.works_most = {good: the kilns, mills and furniture makers stop when the town holds so many}.
 
 const DOOR := "in:"
 
@@ -71,6 +71,7 @@ static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: 
 static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way: Callable, places: Array, homes: Array, wrights: Dictionary, book: Dictionary, reserves: Dictionary) -> void:
 	P["works"] = []
 	var first := (P.links as Array).size()
+	var most := {}
 	# 1. the workshops: a house each, where so many families would work if they had the material (trades.gd: wants)
 	for W in w.get("wants", []):
 		var outs: Array = W.makes
@@ -87,11 +88,15 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 				U.lands.append(str(e.house))
 				U.hour = minf(float(U.hour), LiveFish.lands(e))
 				fams = maxi(fams, int(e.get("fams", 1)))
+		if W.has("lasts"):                                       # LIM1: all his families may work; how many pieces they make is decided at their hour, by what lies in the town then
+			U["lasts"] = str(W.lasts)
+			U["each"] = int(W.pieces)
+			U.n = int(W.n)
+			most[U.lasts] = Keeping.enough(book, U.lasts)
 		P.works.append(U)
 		_bring(T, P, stores, U, {str(W.good): int(W.n) * int(W.each)}, "workshops", way, _carriers(who, fams), reserves)
 	# 2. the kilns and mills
 	var R := rules()
-	var most := {}
 	for p in places:
 		var kind: String = p.kind
 		if not R.has(kind):
@@ -216,6 +221,9 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 		var can := int(U.n)
 		if W.done.has(U.key):                                    # (it has worked already: the plan is a new one)
 			can = int(W.done[U.key])
+			if U.has("lasts"):
+				_sure(T, U)
+				continue
 		else:
 			var why := ""
 			if U.has("makes"):
@@ -228,6 +236,22 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 				if n < can:
 					can = n
 					why = "none:" + g
+			if U.has("lasts"):                                     # LIM1: only until the town holds enough; the last one makes what is missing, from so much less timber
+				var room := maxi(0, int(T.plan.works_most[U.lasts]) - int(LiveFish.there(T).get(U.lasts, 0)))
+				for L in T.plan.landings:                              # (what others made this very moment does not lie there yet)
+					if L.has("sure") and not bool(L.get("landed", false)) and str(L.get("good", "")) == str(U.lasts):
+						room -= int(L.n)
+				var pieces := mini(can * int(U.each), maxi(0, room))
+				can = ceili(float(pieces) / float(U.each))
+				(W.get_or_add("pieces", {}) as Dictionary)[U.key] = pieces
+				W.done[U.key] = can
+				W.used[U.key] = {}
+				for g in U.takes:
+					W.used[U.key][g] = ceili(float(int(U.takes[g]) * pieces) / float(U.each))
+					if pieces > 0:
+						use_up(T, D, U.key, g, int(W.used[U.key][g]))
+				_sure(T, U)
+				continue
 			W.done[U.key] = can
 			W.used[U.key] = {}
 			for g in U.takes:
@@ -247,6 +271,14 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 				L.n = int(L.n) * can / maxi(1, int(U.n))
 				if L.has("own"):                                       # (who rests makes one for his own table and needs nothing: he keeps it)
 					L.own = (L.own as Array).slice(0, maxi(0, (L.own as Array).size() - (int(U.n) - can)))
+
+
+## LIM1: so many pieces come out of this house today.
+static func _sure(T: Dictionary, U: Dictionary) -> void:
+	for L in T.plan.landings:
+		if (U.lands as Array).has(str(L.house)) and not bool(L.get("landed", false)):
+			L.n = int(T.works.get("pieces", {}).get(U.key, 0))
+			L["sure"] = true
 
 
 static func _note(W: Dictionary, U: Dictionary, can: int, why: String) -> void:
@@ -358,5 +390,7 @@ static func before(_f, _tid: int, T: Dictionary, book: Dictionary) -> void:
 		return
 	for g in most:
 		var l := Limits.limit(book, g)
-		if l >= 0:
+		if Furniture.lasts(g) > 0:                                # LIM1
+			most[g] = Keeping.enough(book, g)
+		elif l >= 0:
 			most[g] = l

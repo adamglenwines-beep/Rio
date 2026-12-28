@@ -8,6 +8,9 @@ var T := {}
 var book := {}
 var hh: Households
 var homes := 12                                            # level 3 houses (one family each that asks for furniture)
+var behind := false                                        # the plan of a day is made from the sum of the day before, as in the game
+var last_sum := {}
+var makers := 1                                            # families of the maker's house
 var imported := false                                      # a town without a maker: a boat brings it, it lies in the store house
 const STORE := [["store:0", Vector2(20, 10)]]
 
@@ -29,7 +32,7 @@ func lane() -> Dictionary:
 
 
 func houses() -> Array:
-	var out := [{"id": "m", "at": Vector2.ZERO, "y": 0.0, "level": 1, "home_floors": 1, "function": "furniture_maker", "town": 0}, {"id": "low", "at": Vector2(8, 0), "y": 0.0, "level": 2, "home_floors": 2, "function": "home", "town": 0}]
+	var out := [{"id": "m", "at": Vector2.ZERO, "y": 0.0, "level": 1, "home_floors": makers, "function": "furniture_maker", "town": 0}, {"id": "low", "at": Vector2(8, 0), "y": 0.0, "level": 2, "home_floors": 2, "function": "home", "town": 0}]
 	if imported:
 		out.pop_front()
 	for i in homes:
@@ -62,7 +65,9 @@ func plan(w: Dictionary) -> Dictionary:
 ## One day: returns {"w", "got": pieces fetched}.
 func day(d: int, step := 0.25) -> Dictionary:
 	var w := work()
-	LiveFish.new_day(T, d, plan(w))
+	LiveFish.new_day(T, d, plan(w if not behind or last_sum.is_empty() else last_sum))
+	last_sum = w
+	WorksLive.before(null, 0, T, book)
 	T.larder = {}                                              # (their food is no matter here)
 	for h in houses():
 		for f in 3:
@@ -83,6 +88,7 @@ func day(d: int, step := 0.25) -> Dictionary:
 
 
 func fresh(wood: int) -> void:
+	last_sum = {}
 	LiveFish.reset()
 	LiveDay.forget()
 	T = LiveFish.blank(0)
@@ -166,6 +172,25 @@ func _init() -> void:
 			book.stock.wood = maxi(int(book.stock.wood), 50)
 		ok(lies == 20 and first > 0, "%d timber: they stop at 20, not one more (%d lie there at the most, 20 on day %d)" % [wood, lies, first])
 		ok(said == "Resting: the town holds 20 furniture, enough", "and the card says so: %s" % said)
+	# 4c. LIM1: in the game the sum is a day behind the crates, and a house can have several families: still never one more than 20, and no timber is lost
+	behind = true
+	makers = 5
+	fresh(400)
+	var all_made := 0
+	var most_there := 0
+	for d in range(1, 13):
+		var r := day(d)
+		all_made += int(r.made)
+		most_there = maxi(most_there, int(r.left))
+	ok(most_there == 20, "five families in one house, the sum a day behind: 20 lie there at the most (%d)" % most_there)
+	var used := 400 - int(LiveFish.there(T).get("wood", 0))      # (in the store, at his door and on the way)
+	ok(used == all_made * 2, "%d timber for %d pieces, two each" % [used, all_made])
+	var before := int(LiveFish.there(T).get("furniture", 0))
+	book["limits"] = {"furniture": 30}
+	day(13)
+	ok(int(LiveFish.there(T).get("furniture", 0)) > maxi(20, before - 3), "+ : they go on the same day (%d, then %d)" % [before, int(LiveFish.there(T).get("furniture", 0))])
+	behind = false
+	makers = 1
 	homes = 12
 	# 5. the makers rest at the town's limit
 	homes = 1

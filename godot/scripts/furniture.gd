@@ -34,13 +34,13 @@ static func a_day(good: String, families: int) -> int:
 
 # ---------------------------------------------------------------- the day's sum
 
-## One house of makers in the day's sum: `n` families work, `rest` rest, they make `pieces`. What they make lies at their own door.
-static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, pieces: int) -> void:
+## One house of makers in the day's sum: `n` families work, `rest` rest, they make `pieces`. What they make lies at their own door. live = so many at the most in the live day, where it is decided at the hour itself (-1: this sum decides).
+static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, pieces: int, live := -1) -> void:
 	var G: Dictionary = out.goods[good]
 	G.makers += n + rest
 	G.caught += pieces
 	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": pieces})
-	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": pieces})
+	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": pieces if live < 0 else live})
 
 
 ## Who fetches where, and (for a day without live carriers) who has one: the nearest families first, as far as the pieces go.
