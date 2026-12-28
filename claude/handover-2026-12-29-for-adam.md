@@ -289,6 +289,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Faster High, what falls short:** 30 pictures a second is not promised. At High your late town takes about 62 ms a picture; the steps that hardly show add up to about 16 ms (partly estimated), so about 46; 30 a second needs 33. What v1.520 adds is not known until the test on your PC. In one test run without pictures the game stood still for 21 seconds once; a second run did not, and I do not know why.
 - **Stairs, what falls short:** the stones appear by themselves, nobody is seen working, and there is no sound. In a town of 271 families the town's work now comes after the last stone and still makes pictures of 0.1 to 0.2 s, twice over 0.4 s (cloud).
 - **Advice, what falls short:** where the line goes away, the screen still says "Short by 6 families" and gives no reason. "A family is missing here" stays on goods that really lack a seller. **Not out yet:** families that make food can reach "2 or 3 kinds of food", but then coin piled up in the test game (1,000 where it was 340); the cause is being looked for.
+- **Stone pine, round 2:** tried and left out. From your usual height the crown came out darker and flatter than round 1, more like an oak. The work is kept on the branch `wt-pineb` in the hourly save, and what did not work is in `tools/kit/props/TREES.md`.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -365,6 +366,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.520 | FPS1 | Opus 5.6, high | 20 / 147 | 3.4 | 2 | **364,000** |
 | v1.521 | ST1 | Opus 5.6, high | 17 / 99 | 2.8 | 1 | **366,000** |
 | v1.522 | FOOD1 | Opus 5.6, high | 13 / 46 | 1.6 | 1 | **364,000** |
+| TREE1b | Stone pine, round 2 (not in the game) | Opus 5.6, medium | 7 / 73 | 1.0 | 3 | **260,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -418,4 +420,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.517 | Calmer piazza stones, round 1 | [old and new](../docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg) | A little more difference between the stones in full sun |
 | High, **you choose** | What High could give up to be faster (none of it is in the game) | [all together](../docs/progress/adam-feedback-2026-12-28/hi1-together.jpg), [dark corners off](../docs/progress/adam-feedback-2026-12-28/hi1-dark-corners-off.jpg), [cheaper](../docs/progress/adam-feedback-2026-12-28/hi1-dark-corners-cheap.jpg), [shadow edges](../docs/progress/adam-feedback-2026-12-28/hi1-shadow-edges.jpg), [shadows](../docs/progress/adam-feedback-2026-12-28/hi1-shadows.jpg), [things end nearer](../docs/progress/adam-feedback-2026-12-28/hi1-things-nearer.jpg), [simpler houses](../docs/progress/adam-feedback-2026-12-28/hi1-shapes-houses.jpg) | Best after the test on your PC |
 | v1.521 | Stairs and ramps stone by stone | [stairs at a piazza](../docs/progress/adam-feedback-2026-12-28/st1-stairs-piazza.jpg), [on a terrace](../docs/progress/adam-feedback-2026-12-28/st1-stairs-terrace.jpg), [a ramp](../docs/progress/adam-feedback-2026-12-28/st1-ramp.jpg) | A mason at work, and the sound of it |
+| not in the game | Stone pine, round 2: **not better, so round 1 stays** | [usual height](../docs/progress/adam-feedback-2026-12-28/tree1b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/tree1b-close.jpg), [far](../docs/progress/adam-feedback-2026-12-28/tree1b-far.jpg) | Small tufts that spread from the middle of each clump, lighter tops, deeper gaps |
 <!-- looks rows end -->
