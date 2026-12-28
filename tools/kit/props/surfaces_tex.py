@@ -41,7 +41,7 @@ def wood():
     for _ in range(5):                                         # knots: the grain runs round them
         cy, cx = rng.integers(0, n, 2); dy = (np.arange(n)[:, None] - cy + n / 2) % n - n / 2; dx = (np.arange(n)[None] - cx + n / 2) % n - n / 2
         d = np.hypot(dy * 1.5, dx * 0.55); k = np.exp(-(d / 11) ** 2); G = G - 2.6 * k + 0.9 * np.sin(d * 0.9) * np.exp(-(d / 26) ** 2)
-    t = 0.5 + 0.16 * G + 0.15 * G2 + 0.10 * g3
+    t = 0.5 + 0.12 * G + 0.12 * G2 + 0.10 * g3
     c = mix((0.40, 0.295, 0.20), (0.75, 0.625, 0.47), np.clip(t, 0, 1)); grey = soft(noise(n, n, 30, 110) + 0.25 * G, 0.1, 1.9)
     c = c * (1 - 0.55 * grey[..., None]) + np.array((0.66, 0.62, 0.56)) * (0.72 + 0.45 * t[..., None]) * 0.55 * grey[..., None]      # bleached by the sun
     c = c * (1 - 0.6 * crack[..., None]); save("wood_c.jpg", c); save("wood_n.jpg", bumps(0.5 * G + 0.25 * G2 - 1.6 * crack, 0.30))
@@ -62,8 +62,8 @@ def wicker():
 
 
 def iron():
-    n = 256; a, b, d = noise(n, n, 7, 7), noise(n, n, 1.2, 1.2), noise(n, n, 22, 22); rust = soft(d + 0.45 * a + 0.3 * b, 0.55, 2.0)
-    c = np.array((0.205, 0.200, 0.200)) * (1 + 0.10 * a + 0.07 * b)[..., None]; c = c * (1 - rust[..., None]) + np.array((0.34, 0.205, 0.13)) * (1 + 0.14 * b)[..., None] * rust[..., None]
+    n = 256; a, b, d = noise(n, n, 7, 7), noise(n, n, 1.2, 1.2), noise(n, n, 22, 22); rust = soft(d + 0.45 * a + 0.3 * b, 0.9, 2.6)
+    c = np.array((0.180, 0.172, 0.168)) * (1 + 0.10 * a + 0.07 * b)[..., None]; c = c * (1 - rust[..., None]) + np.array((0.29, 0.195, 0.14)) * (1 + 0.14 * b)[..., None] * rust[..., None]
     save("iron_c.jpg", c); save("iron_n.jpg", bumps(0.8 * noise(n, n, 5, 5) + 0.12 * b, 0.35))
 
 

@@ -841,8 +841,8 @@
      "h": 0.36,
      "min_z": 0.0
     },
-    "tris": 7768,
-    "tris_unique": 7768,
+    "tris": 7684,
+    "tris_unique": 7684,
     "ao_baked": true,
     "node": "GrapeBasket"
    },

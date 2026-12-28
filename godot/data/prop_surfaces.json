@@ -1,7 +1,7 @@
 {
  "about": "AS1 (28 Dec 2026): pictures of wood, wicker and wrought iron on props that were of one plain colour. Laid on by tools/kit/props/surfaces.py (it must have been run on a piece that is named here); used by scripts/prop_kit.gd. slots: the part of a prop -> its picture (c colour, n bumps), tint = a colour laid over it (1 = as painted), mean = the picture's own middle colour (when a prop gets a colour of its own, the picture is shifted to it), rough = how dull, bumps = how strong the bumps are.",
  "slots": {
-  "Wood": {"c": "res://kit/props/surfaces/wood_c.jpg", "n": "res://kit/props/surfaces/wood_n.jpg", "tint": [1.0, 1.0, 1.0], "mean": [0.55, 0.44, 0.33], "rough": 0.88, "bumps": 0.8},
+  "Wood": {"c": "res://kit/props/surfaces/wood_c.jpg", "n": "res://kit/props/surfaces/wood_n.jpg", "tint": [0.92, 0.91, 0.90], "mean": [0.55, 0.44, 0.33], "rough": 0.88, "bumps": 0.8},
   "WoodPaint": {"c": "res://textures/PaintedWood009A_c.jpg", "n": "res://textures/PaintedWood009A_n.jpg", "tint": [0.90, 0.78, 0.86], "mean": [0.12, 0.52, 0.30], "rough": 0.7, "bumps": 0.8},
   "Iron": {"c": "res://kit/props/surfaces/iron_c.jpg", "n": "res://kit/props/surfaces/iron_n.jpg", "tint": [1.0, 1.0, 1.0], "mean": [0.21, 0.20, 0.19], "rough": 0.55, "bumps": 0.6},
   "Wicker": {"c": "res://kit/props/surfaces/wicker_c.jpg", "n": "res://kit/props/surfaces/wicker_n.jpg", "tint": [1.12, 1.12, 1.12], "mean": [0.49, 0.38, 0.23], "rough": 0.85, "bumps": 1.0}

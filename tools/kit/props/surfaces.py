@@ -67,6 +67,7 @@ def write(name, J, parts):
     for M in J["meshes"]:
         M["primitives"] = []
     for M, p, G in parts:
+        assert all(np.isfinite(G[k]).all() for k in "PNTC"), name
         M["primitives"].append({"attributes": {"POSITION": put(G["P"].astype("<f4"), 5126, "VEC3", 34962, box=True), "NORMAL": put(G["N"].astype("<f4"), 5126, "VEC3", 34962), "TEXCOORD_0": put(G["T"].astype("<f4"), 5126, "VEC2", 34962),
                                                "COLOR_0": put(np.clip(np.round(G["C"] * 255), 0, 255).astype("u1"), 5121, "VEC4", 34962, norm=True)}, "indices": put(G["F"].ravel().astype("<u4"), 5125, "SCALAR", 34963), "material": p["material"]})
     while len(blob) % 4:
@@ -111,7 +112,7 @@ def lay(G, kind, r):
         if basket or ring:
             D = P - mid; ang = np.arctan2(D @ a2, D @ a1) / TAU; far = np.hypot(D @ a1, D @ a2); wide = far[at].max()
         for f in fs:
-            n = np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]); n = n / max(1e-12, np.linalg.norm(n)); uv = []
+            n = np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]); n = n / np.linalg.norm(n) if np.linalg.norm(n) > 1e-10 else N[f[0]]; uv = []        # (a triangle without any size: as its corner looks)
             if basket or ring:
                 g = [ang[i] for i in f]; g = [q + 1 if max(g) - q > 0.5 else q for q in g]
             if basket:
@@ -123,6 +124,8 @@ def lay(G, kind, r):
                 k = max(1, round(TAU * wide / (WEAVE[0] if kind == "wicker" else SIZE[kind][0]))); width = SIZE[kind][1] if kind != "wicker" else 1
                 if kind == "wicker":
                     uv = [(q * k + go[0], 0.095 + 0.07 * float(N[i] @ ax)) for q, i in zip(g, f)]; key = "r"
+                elif kind == "iron" and abs(n @ ax) > 0.7 and min(far[i] for i in f) < 0.5 * wide:
+                    uv = [(go[0] + float((P[i] - mid) @ a1) / width, go[1] + float((P[i] - mid) @ a2) / width) for i in f]; key = "d"
                 elif abs(n @ ax) > 0.7:
                     uv = [(q * k + go[0], go[1] + far[i] / width) for q, i in zip(g, f)]; key = "t"
                 else:
@@ -132,10 +135,12 @@ def lay(G, kind, r):
             elif rod:                                                # a pole: the picture lies on it from two sides
                 uv = [(go[0] + float((P[i] - mid) @ s[0]) / SIZE[kind][0], go[1] + abs(math.atan2(N[i] @ s[2], N[i] @ s[1])) * e[1] / 2 / SIZE[kind][1]) for i in f]; key = "p"
             else:
-                k = int(np.argmax([abs(n @ q) for q in s])); a, b = ((1, 2) if k == 0 else (0, 3 - k)); sx, sy = SIZE[kind]
-                if k == 0:
-                    sx, sy = sx * 0.35, sy                           # the sawn end: short grain, darker
-                uv = [(go[0] + 0.37 * k + float((P[i] - mid) @ s[a]) / sx, go[1] + 0.29 * k + float((P[i] - mid) @ s[b]) / sy) for i in f]; key = k
+                end = abs(n @ s[0]) > 0.75; sx, sy = SIZE[kind]; k = 0 if end else 1 + int(abs(n @ s[2]) > abs(n @ s[1])); a = s[1] if end else s[0]; b = np.cross(n, a); b = b / np.linalg.norm(b) if np.linalg.norm(b) > 1e-6 else s[2]
+                if b[np.argmax(abs(b))] < 0:
+                    b = -b
+                if end:
+                    sx = sx * 0.35                                   # the sawn end: short grain, darker
+                uv = [(go[0] + 0.37 * k + float((P[i] - mid) @ a) / sx, go[1] + 0.29 * k + float((P[i] - mid) @ b) / sy) for i in f]; key = 0 if end else tuple(np.round(n, 1))
             dark = shade * (0.78 if key == 0 and kind == "wood" else 1.0)
             out["F"].append([corner(i, (key, int(q[0] - ang[i] > 0.5) if basket or ring else 0) if key != 0 else 0, t, dark) for i, q, t in zip(f, [(v,) for v in g] if basket or ring else [(0,)] * 3, uv)])
     return {k: np.array(v, int if k == "F" else float) for k, v in out.items()}
@@ -255,18 +260,18 @@ def greens(J, mesh, build, name="Plants"):
 
 def crate_greens(old, r):
     """What lies in the vegetable crate: two cabbages, tomatoes, on a bed of leaves; where the plain ones lay (old: their corners)."""
-    lo, hi = old.min(0), old.max(0); w, d, h = hi[0] - lo[0], hi[2] - lo[2], hi[1]; x0, z0 = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
+    lo, hi = old.min(0), old.max(0); hi[1] = 0.33; w, d, h = hi[0] - lo[0], hi[2] - lo[2], hi[1]; x0, z0 = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
 
     def build(b):
         V = pl.V; m = lambda x, y, z: V(x0 + x * w / 2, -z0 + y * d / 2, z)
         for i in range(26):
-            b.card(r.choice(["cabbage", "lettuce", "romaine"]), m(r.uniform(-0.80, 0.80), r.uniform(-0.75, 0.75), h - 0.125 + 0.01 * (i % 4)), V(r.uniform(-1, 1), r.uniform(-1, 1), 0.1), V(r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 1), 0.17, tint=r.uniform(0.40, 0.6), bend=0.3, middle=True)
+            b.card(r.choice(["cabbage", "lettuce", "romaine"]), m(r.uniform(-0.80, 0.80), r.uniform(-0.75, 0.75), h - 0.095 + 0.01 * (i % 4)), V(r.uniform(-1, 1), r.uniform(-1, 1), 0.1), V(r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 1), 0.17, tint=r.uniform(0.40, 0.6), bend=0.3, middle=True)
         for x, y, k in ((-0.60, -0.30, 1.0), (-0.42, 0.42, 0.93)):
-            c = m(x, y, h - 0.085 * k); b.fruit("cabbage_heart", c, 0.082 * k, 8, 5, tint=0.95, above=True, turn=r.uniform(0, 6))
+            c = m(x, y, h - 0.035 * k); b.fruit("cabbage_heart", c, 0.082 * k, 8, 5, tint=0.95, above=True, turn=r.uniform(0, 6))
             for i in range(5):
                 a = TAU * i / 5 + r.uniform(-0.2, 0.2); b.leaf("cabbage", c + V(math.cos(a) * 0.03, math.sin(a) * 0.03, -0.075 * k), a, 0.95, 0.165 * k, -0.95, 0.45, tint=0.92, dark=0.7, round_=c, soft=0.8)
         for i in range(15):
-            x, y = 0.02 + 0.80 * ((i % 5) / 4.0) + r.uniform(-0.04, 0.04), -0.62 + 0.62 * (i // 5) + r.uniform(-0.08, 0.08); b.fruit("tomato" if r.random() < 0.85 else "tomato_orange", m(x, y, h - 0.075 - 0.012 * ((i * 7) % 4)), 0.034 * r.uniform(0.92, 1.12), 7, 4, flat=0.88, turn=r.uniform(0, 6), above=False)
+            x, y = 0.02 + 0.80 * ((i % 5) / 4.0) + r.uniform(-0.04, 0.04), -0.62 + 0.62 * (i // 5) + r.uniform(-0.08, 0.08); b.fruit("tomato" if r.random() < 0.85 else "tomato_orange", m(x, y, h - 0.042 - 0.010 * ((i * 7) % 4)), 0.034 * r.uniform(0.92, 1.12), 7, 4, flat=0.88, turn=r.uniform(0, 6), above=False)
     return build
 
 
@@ -285,18 +290,18 @@ def grapes(J, mesh, old, slot_mat, r):
             n = (i + 1) % segs; F.append((row(0), row(1) + n, row(1) + i)); z = row(rings); F.append((z, row(rings - 1) + i, row(rings - 1) + n))
             for j in range(1, rings - 1):
                 F.extend([(row(j) + i, row(j) + n, row(j + 1) + n), (row(j) + i, row(j + 1) + n, row(j + 1) + i)])
-    n = 124
+    n = 122
     for i in range(n):
         q = math.sqrt((i + 0.4) / n); a = i * 2.39996 + r.uniform(-0.2, 0.2); rad = wide * q; lump = 0.5 + 0.5 * math.sin(rad * 40 + math.sin(a * 3) * 1.4); y = top - 0.028 - 0.055 * q * q - 0.020 * lump + r.uniform(-0.006, 0.006)
-        t = r.uniform(0.75, 1.0); tone = (t * r.uniform(0.9, 1.15), t, t * r.uniform(0.95, 1.25)); ball(np.array((math.cos(a) * rad, y, math.sin(a) * rad)), 0.0150 * r.uniform(0.92, 1.12), 0.62 + 0.38 * (1 - lump * 0.7))
-    b = len(P); P.append(np.array((0, top - 0.055, 0))); N.append(np.array((0, 1.0, 0))); C.append((0.22,) * 3 + (1,))                  # the dark between them
+        t = r.uniform(0.85, 1.0); tone = (t * r.uniform(0.9, 1.15), t, t * r.uniform(0.95, 1.25)); ball(np.array((math.cos(a) * rad, y, math.sin(a) * rad)), 0.0185 * r.uniform(0.92, 1.12), 1.35 - 0.35 * lump)
+    b = len(P); P.append(np.array((0, top - 0.055, 0))); N.append(np.array((0, 1.0, 0))); C.append((0.30,) * 3 + (1,))                  # the dark between them
     for i in range(16):
-        P.append(np.array((math.cos(TAU * i / 16) * 0.245, top - 0.105, math.sin(TAU * i / 16) * 0.245))); N.append(np.array((0, 1.0, 0))); C.append((0.22,) * 3 + (1,)); F.append((b, b + 1 + (i + 1) % 16, b + 1 + i))
+        P.append(np.array((math.cos(TAU * i / 16) * 0.245, top - 0.105, math.sin(TAU * i / 16) * 0.245))); N.append(np.array((0, 1.0, 0))); C.append((0.30,) * 3 + (1,)); F.append((b, b + 1 + (i + 1) % 16, b + 1 + i))
     G = {"P": np.array(P), "N": np.array(N), "C": np.clip(np.array(C), 0, 1), "F": np.array(F), "T": np.zeros((len(P), 2))}
 
     def leaves(b_):
-        for x, y, a in ((0.02, 0.10, 0.6), (0.10, -0.02, 2.4), (-0.13, -0.05, 4.2), (0.13, 0.12, 5.4)):
-            b_.leaf("ivy", pl.V(x, y, top - 0.018), a, 0.35, 0.115, 0.7, 0.25, tint=(1.0, 1.0, 0.8), dark=0.9, wide=1.15)
+        for x, y, a in ((0.06, 0.02, 0.6), (0.08, -0.03, 5.2), (-0.10, 0.06, 3.9)):
+            b_.leaf("ivy", pl.V(x, y, top - 0.012), a, 0.15, 0.115, 0.7, 0.25, tint=(1.0, 1.0, 0.8), dark=0.9, wide=1.15)
     return [(mesh, {"material": slot_mat}, G), greens(J, mesh, leaves)]
 
 
@@ -314,12 +319,12 @@ def main():
         elif me == "cafe_set":
             new = cafe(J, mesh, r)
         else:
-            new = []
+            new = []; both = np.concatenate([G["P"] for _, p, G in parts if slot(p) in ("Plant", "Veg")] + [np.zeros((0, 3))])
             for M, p, G in parts:
                 k = slot(p)
                 if me == "vegetable_crate" and k in ("Plant", "Veg"):
                     if k == "Veg":
-                        new.append(greens(J, M, crate_greens(G["P"], r)))
+                        new.append(greens(J, M, crate_greens(both, r)))
                 elif me == "grape_basket" and k in ("Fruit", "Plant"):
                     new += grapes(J, M, G["P"], p["material"], r) if k == "Fruit" else []
                 else:
