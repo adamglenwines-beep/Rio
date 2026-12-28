@@ -129,7 +129,7 @@ static func clear(box: Node) -> void:
 
 func _process(delta: float) -> void:
 	_next -= delta
-	if _next > 0.0 or page == null or not is_visible_in_tree():
+	if _next > 0.0 or page == null or not is_visible_in_tree() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):   # (UI5: never made anew in the middle of a click: the button would be gone before it is let go)
 		return
 	_next = float(CardKit.cfg.dock.look_s)
 	if (dock != null and not f.services.any(func(s): return is_same(s, dock))) or not Towns.ids().has(tid):   # it was pulled down

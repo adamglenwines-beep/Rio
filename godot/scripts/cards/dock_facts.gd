@@ -481,7 +481,7 @@ static func _ordered(f, tid: int) -> Array:
 				lies[at] = WorksLive.at_door(LiveFish.towns[tid], at, "wood")
 			lacks = maxi(0, int(o.wood) - int(lies[at]))
 			lies[at] = maxi(0, int(lies[at]) - int(o.wood))
-		var key := "build:%s:%d:%d" % [o.kind, days[i], mini(lacks, 1)]
+		var key := "build:%s:%s" % [o.kind, "wood" if lacks > 0 else str(days[i])]
 		if not by.has(key):
 			by[key] = _row(key, "build", str(o.kind), _say("boat.built"), {"ink": "wait", "dim": true, "order": o, "days": days[i], "men": men, "lacks": 0})
 			var r: Dictionary = by[key]

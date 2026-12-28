@@ -352,7 +352,7 @@ func _lit(r: Dictionary) -> bool:
 	return r.key == str(f.dock_boat) and f.dock_isle == ""
 
 
-## Each boat where it is now. Those in harbour stand beside the town's ring, one for each kind; those of a kind that are close together at sea are one with their number.
+## Each boat where it is now. Those in harbour stand beside the town's ring, one for each kind (the free ones apart); those of a kind that are close together at sea are one with their number.
 func _boats() -> void:
 	var C: Dictionary = CardKit.cfg.chart
 	var c := card.chart
@@ -365,7 +365,7 @@ func _boats() -> void:
 			var near: bool = ring != Vector2.INF and c.to_px(b.at).distance_to(c.to_px(ring)) < float(C.near if b.where != "sea" else C.apart)
 			var m := {}
 			if near:
-				var k := str([b.town, r.pic, b.where, r.dim])
+				var k := str([b.town, r.pic, b.where, r.dim, r.job == "free"])
 				m = by.get(k, {})
 			else:
 				for x in out:
@@ -376,7 +376,7 @@ func _boats() -> void:
 				m = {"id": b.id, "at": b.at, "pic": r.pic, "text": b.text, "lit": false, "dim": r.dim, "n": 0, "where": b.where}
 				if near:
 					m["beside"] = ring
-					by[str([b.town, r.pic, b.where, r.dim])] = m
+					by[str([b.town, r.pic, b.where, r.dim, r.job == "free"])] = m
 				_marks[b.id] = []
 				out.append(m)
 			m.n += 1

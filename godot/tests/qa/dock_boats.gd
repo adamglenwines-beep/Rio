@@ -96,7 +96,7 @@ func _BOATS() -> void:
 	print("  the town owns %d, the page shows %d" % [own, n])
 	for job in ["free", "fish", "route"]:
 		check(not rows(job).is_empty(), "a row for " + job)
-	check(rows("fish").all(func(r): return r.sub.contains("about")), "fishing says when it is home")
+	check(rows("fish").all(func(r): return r.sub.begins_with("Home") or r.sub.begins_with("Out about")), "fishing says when it is home")
 	# every row by a click: marked, and its buttons
 	for r in rows():
 		check(await press(row(r)), "row " + r.key)
@@ -225,6 +225,7 @@ func _ORDER() -> void:
 	await press("OrderGo")
 	check(Boatyard.orders(A).size() == 4, "three more: four on order")
 	print("  ", rows("build").map(said))
+	check(rows("build").all(func(r): return r.sub != "Waits for wood") or rows("build").filter(func(r): return r.pic == "gozzo" and r.sub == "Waits for wood").size() <= 1, "those that wait for wood share a row")
 	check(DockFacts.no_order(f, a).contains("the most"), "orders full: " + DockFacts.no_order(f, a))
 	var sees := (at("List").get_parent() as Control).get_global_rect()
 	check(sees.encloses((at(row(page().picked())) as Control).get_global_rect()), "the new row is in sight")
@@ -321,7 +322,10 @@ func _EXPLORE() -> void:
 	await _panel("explore")
 	print("  ", foot())
 	isle = f.dock_isle
+	Towns.book(a).purse = 200
+	Engine.time_scale = 0.0                                     # (no rent comes in between)
 	await press("ExploreSend")
+	Engine.time_scale = 1.0
 	check(Chart.going(isle) and int(Towns.book(a).purse) == 194 and str(Chart.trips[-1].boat) == "tartana", "it sails, for 6 coin (%s)" % _toast())
 	check(page().picked().get("job", "") == "explore", "its row is picked: %s" % [rows("explore").map(said)])
 	await _panel("explore_sent")
@@ -340,8 +344,8 @@ func _EXPLORE() -> void:
 	page()._isle(other)
 	await point("ExploreSend")
 	print("  none free: ", other, " ", foot(), " ", B, " used ", f.boats_used(a), " held ", f.boats_held(a), " ", hint())
-	await _panel("explore_fishing")
 	check(_texts("ExploreSend") == "Send the gozzo" and hint() == "From the fishing", "none free: a fishing boat can go (%s)" % hint())
+	await _panel("explore_fishing")
 	B.merge(f.boats_held(a), true)
 	B["gozzo"] = int(f.boats_held(a).get("gozzo", 0))
 	for i in 30:
@@ -373,8 +377,8 @@ func _CAMP() -> void:
 			if made or f.isle_name_at(r.at) == f.isle_name_at(f._dock_of(a).at):
 				break
 			var q: Vector2 = (r.at as Vector2) + Vector2.from_angle(i * 2.4) * (2.0 + i * 0.7)
-			var why: String = f.place_service(Outposts.camp_for("woods"), q)
-			made = f.services.any(func(s): return s.has("outpost"))
+			var why: String = f.place_service("outpost", q)
+			made = f.services.any(func(s): return s.has("outpost") and str(s.outpost.kind) == "woods")
 			if i == 0 or made:
 				print("  camp at ", r.name, ": ", why)
 	check(made, "a camp stands")
@@ -468,3 +472,31 @@ func _FOUND() -> void:
 	print("  the second town: ", rows().map(said))
 	await _panel("found_second")
 	await pt._in_key(KEY_ESCAPE)
+
+
+## The pictures for docs/progress (--look, the PC renderer): the page by day, an island, and the order box.
+func _PICTURES() -> void:
+	var a: int = Towns.ids()[0]
+	var b: int = Towns.ids()[1]
+	Boatyard.add(f.boat_book(a), "gozzo", 2)
+	Boatyard.add(f.boat_book(a), "tartana")
+	f.boat_book(a).stock["wood"] = 60
+	Towns.book(a).purse = 180
+	_spare_family(a)
+	f.order_boat(a, "gozzo")
+	await _secs(float(Coin.cfg.rent.every_seconds) * 0.3)
+	await _open(a)
+	await press(row(rows("route")[0]))
+	await _frames(20)
+	await _panel("ui5-boats")
+	for d in box().chart.dark:
+		await on_chart(box().chart.to_px(d.at))
+	await _frames(10)
+	await _panel("ui5-explore")
+	for y in f.services.filter(func(s): return str(s.kind) == "boatyard" and int(s.town) == b):
+		f.services.erase(y)
+	await press("OrderBoat")
+	await press("OrderKind_tartana")
+	await point("OrderTown_%d" % b)
+	await _frames(10)
+	await _panel("ui5-order")
