@@ -1426,7 +1426,7 @@ func _track_test() -> void:
 		await game.get_tree().process_frame
 	t = Track.tally(view.last)
 	out.append("right-click on food in the bar: tracking %s: %d marks (%d makers, %d holders, %d stuck) and %d loads on the move" % [Track.good, int(t.marks), int(t.maker), int(t.holder), int(t.stuck), int(t.lines)])
-	ok = ok and Track.good == "fish" and int(t.maker) >= 1 and int(t.holder) >= 1 and int(t.lines) >= 1
+	ok = ok and Track.good == GameUI.bar_good("food") and int(t.maker) >= 1 and int(t.holder) >= 1 and int(t.lines) >= 1
 	await _track_shot("fish-porto-vecchio")
 	var fish_stuck := PackedStringArray()
 	var stuck_at = null
