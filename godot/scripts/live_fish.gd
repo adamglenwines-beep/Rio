@@ -147,6 +147,7 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 		if landed.has(str(L.house)):
 			L["landed"] = true
 	_boat_or_rod(T, old.get("landings", []))
+	BoatsLive.kept(T)                                         # O11 step 7
 
 
 ## N1 (28 Dec 2026): in the middle of the day a family got a boat, or its boat went elsewhere and it takes its rod. What it caught this morning is not caught again: whoever had
@@ -785,7 +786,7 @@ static func _link_goes(T: Dictionary, e: LiveDay.Way, D: LiveDay, t: float) -> W
 	var there := D.have(e.from)
 	var n := 0
 	for g in e.goods:
-		n += there.get(g, 0)
+		n += there.get(g, 0) - e.leave - (int(T.waiting.get(e.from + "|" + g, 0)) if e.fill >= 0 else 0)   # (step 7: what the neighbours or a shopper on the way have a claim to)
 	if n <= 0:
 		return null
 	var cap := 1 << 30
@@ -801,7 +802,7 @@ static func _link_goes(T: Dictionary, e: LiveDay.Way, D: LiveDay, t: float) -> W
 	if n <= 0:
 		return null
 	var all: bool = e.supply and n < there.get(e.good, 0)        # (step 5: no more than that is wanted there, so nobody waits for more to come)
-	var helped: bool = not e.own or t >= WorksLive.fetch_hour(T, e.wait, e.good) - 0.0001
+	var helped: bool = (not e.own or t >= WorksLive.fetch_hour(T, e.wait, e.good) - 0.0001) and (not e.late or t >= BoatsLive.fetch_hour(T, e.from, e.good) - 0.0001)   # (step 7: late = it has lain on the quay for so long)
 	var c := WhoCarries.choose(T, e.groups, n, false, t, helped, null if all else D, e.from, e.good)
 	if c != null:
 		e.most = mini(c.room, cap if e.fill < 0 else n)
@@ -867,10 +868,11 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 	var any := false
 	for i in D.stalls.size():
 		var k := D.stalls[i]
+		var quay := k.begins_with("quay:")                        # (step 7: food that nobody fetches from the quay)
 		var n_all := 0
 		for b: Array in T.places.get(k, []):
 			var g: String = b[2] if b.size() > 2 else "fish"
-			if D.sold.has(g):
+			if D.sold.has(g) or quay and not (T.get("quay_open", {}) as Dictionary).has(k + "|" + g):
 				continue                                          # (O11: bought on the same walk: GoodsLive)
 			var kn: int = D.kind_no.get(k + "|" + g, -1)
 			if kn >= 0:
@@ -1112,7 +1114,7 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 		_moved(T, from, food_of(b))
 	var h := _hours(eff, who, t)
 	var until := (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0
-	WhoCarries.goes(T, carrier, until)                         # busy until it is back
+	WhoCarries.goes(T, carrier, until, _sum(items))                         # busy until it is back
 	var D := LiveDay.kept(T)
 	if D != null:
 		D.taken(from, items)
@@ -1136,7 +1138,7 @@ static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 			if sg != "":
 				T.waiting[to + "|" + sg] = maxi(0, int(T.waiting.get(to + "|" + sg, 0)) - 1)
 			var got := _take(T.places.get(to, []), 1, sg)
-			if got.is_empty() and sg != "":
+			if got.is_empty() and sg != "" and not to.begins_with("quay:"):
 				got = _take(T.places.get(to, []), 1)
 			LiveDay.of(T).taken(to, got)
 			ld.items = got

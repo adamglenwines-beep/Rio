@@ -357,7 +357,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				if field.house_id(h) == str(st.id):
 					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site", "looks": "stone" if hash(str(st.id)) % 2 == 0 else "wood"})   # (looks: the rules do not say what it is, so no number is shown on the map)
 					break
-	if bool(H.get("boats", true)) and (dock != null or post != null):
+	if bool(H.get("boats", true)) and (dock != null or post != null) and not BoatsLive.on(tid):   # (O11 step 7: the real carriers are on the way)
 		var landed := {"dock": 0, "post": 0}
 		var loaded := {"dock": 0, "post": 0}
 		for g in Records.keys([tid]):

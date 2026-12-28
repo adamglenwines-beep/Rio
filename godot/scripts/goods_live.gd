@@ -92,6 +92,10 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 			var L: Dictionary = land.call(str(d.door), g)
 			L.keep = maxi(int(L.keep), int(d.sold))
 			L.n = int(L.n) + maxi(0, int(d.sold) - LiveFish.held_food(T, "land:" + str(L.house), g))
+	for k in T.places:                                        # O11 step 7: it lies at the door of a maker who makes nothing today, as he has enough there: a boat still fetches it
+		var hk := str(k).trim_prefix("land:")
+		if str(k).begins_with("land:") and has(hk.get_slice("#", 1)) and not by.has(hk) and at_of.has(hk.get_slice("#", 0)) and LiveFish.held_food(T, str(k), hk.get_slice("#", 1)) > 0:
+			(land.call(hk.get_slice("#", 0), hk.get_slice("#", 1)) as Dictionary).keep = 1 << 30
 	var buys := {}
 	for g0 in w.get("buys", {}):
 		var g := key_of(str(g0))

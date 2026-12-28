@@ -50,6 +50,12 @@ static func crane(level: int) -> int:
 	return int(C[clampi(level, 0, C.size() - 1)])
 
 
+## O11 step 7: how many men a dockhouse has of its own that lifts `most` units a day.
+static func dock_men(most: int) -> int:
+	ready()
+	return ceili(float(most) / maxf(1.0, float(cfg.dockhouse.get("man_lifts", 12))))
+
+
 ## Is this a heavy good, which needs a dock at both ends of a boat route?
 static func heavy(good: String) -> bool:
 	ready()
@@ -156,7 +162,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 		if not in_cell.has(c):
 			in_cell[c] = PackedInt32Array()
 		in_cell[c].append(i)
-	if not hh.has_meta("gaps"):                                 # a break in a road: from each lane's end straight to the nearest point of every other network near it
+	if not hh._kept.has("gaps"):                                # (kept with this road map: another one has other points) a break in a road: from each lane's end straight to the nearest point of every other network near it
 		var gaps := {}
 		var reach := float(cfg.roads.get("gap_most", 60.0))
 		for i in hh._p.size():
@@ -181,8 +187,8 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 						if not gaps.has(pr[0]):
 							gaps[pr[0]] = []
 						gaps[pr[0]].append([pr[1], e])
-		hh.set_meta("gaps", gaps)
-	var gaps: Dictionary = hh.get_meta("gaps")
+		hh._kept["gaps"] = gaps
+	var gaps: Dictionary = hh._kept.gaps
 	var hs := {}
 	var h_at := func(c: Vector2i) -> float:
 		if not hs.has(c):

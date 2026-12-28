@@ -35,6 +35,8 @@ class Way extends RefCounted:
 	var supply := false
 	var own := false
 	var keep_back := 0
+	var leave := 0                         # step 7: so many stay for the neighbours who fetch it here
+	var late := false                      # step 7: he who needs it comes when it has lain on the quay for so long
 	var fill := -1
 	var why := ""
 	var groups: Array
@@ -116,6 +118,7 @@ var _links_from := {}                  # place -> {good: the ways that start the
 var _links_to := {}                    # place -> the ways that end there
 var _lands_to := {}                    # "place|good" -> the landings whose goods go there
 var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
+var piles := {}                        # O11 step 7: the ways to the quay's piles and the store houses (BoatsLive.moment)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 var salts := {}                        # and the salting houses' own places
 var salt_from := INF                   # from this hour on they take leftovers
@@ -195,7 +198,7 @@ func build() -> void:
 	_buys_stale = true
 	buy = {}
 	pools_of = {}
-	var all_for := [P.get("carriers", {}), LiveFish.cfg.loads.duplicate(), RealCarry.on]
+	var all_for := [P.get("carriers", {}), LiveFish.cfg.loads.duplicate(), RealCarry.on, P.get("dock", {}).get("men", 0)]
 	if _crews_for != all_for:                                  # (more porters, or another number of crates to a load: all groups anew. What the player may choose for a way, O12, belongs here too)
 		_crews_for = all_for.duplicate(true)
 		_crews = {}
@@ -214,6 +217,7 @@ func build() -> void:
 		sold[g] = StockLive.serves(g)
 	half = {}
 	ways = []
+	piles = {}
 	salts = {}
 	salt_from = Salting.from_hour()
 	stock_is = null
@@ -289,6 +293,8 @@ func build() -> void:
 	var D: Dictionary = Coin.cfg.day
 	var dusk := float(D.dusk_hour)
 	for h in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), Salting.from_hour(), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
+		_at(h, "")
+	for h in BoatsLive.hours(T):                               # O11 step 7
 		_at(h, "")
 	var noon := float(RealCarry.cfg.fish.others_from_hour)       # O11: from then on one buys without a walk, one good after the other
 	var i := 0
@@ -374,10 +380,12 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.cap = caps.get(e.to_key, {})
 	e.supply = e.to.get_slice(":", 0) in StockLive.OWN
 	e.own = li.has("own")
+	e.leave = int(li.get("leave", 0))
+	e.late = li.has("late")
 	e.keep_back = int(li.get("keep_back", 0))
 	e.fill = int(li.get("fill", -1))
 	e.why = str(li.get("why", "bought"))
-	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", [])], li, false)
+	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("late", ""), li.get("beasts", false)], li, false)
 	e.cls = int(li.get("cls", GoodsLive.class_of(e.good)))
 	e.no = links.size()
 	e.turn = int(li.get("turn", -1))                           # (step 6: turn = begun as the how many-th; wait = the place whose waiting counts for own)
@@ -465,6 +473,7 @@ func _at(hour: float, id: String) -> void:
 
 
 func look_everywhere() -> void:
+	sated = {}                                                 # (goods went by another hand: a boat took them)
 	look = origins.duplicate()
 	_have.clear()
 

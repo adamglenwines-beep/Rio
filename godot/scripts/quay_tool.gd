@@ -1026,7 +1026,7 @@ func _find_ways(s: Dictionary, joined_too := true) -> Array:
 			for w in _on_from(s, touch[k], solid, true):
 				w["touch"] = k
 				out.append(w)
-	out = _one_place(s, out, touch, solid)
+	out = f.stairs().quay_ways(s, _one_place(s, out, touch, solid))   # N5: with those the player placed
 	for o in standing():                                        # D3: another quay that it touches, beside it or in front of it: walked straight over
 		if (o.at as Vector2) == (s.at as Vector2) or (o.at as Vector2).distance_to(s.at) > float(o.get("far", 60.0)) + float(s.far) + 1.0:
 			continue
