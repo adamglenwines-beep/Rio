@@ -713,8 +713,6 @@ func _look_at(s: Shopper) -> void:
 	if not out:
 		s.n = LiveFish._larder_n(T, s.fam)
 	s.wants = not out and s.n < LiveFish.larder_size() and not (T.get("at_maker", {}) as Dictionary).has(s.fam)   # (at_maker: its grown-up is fetching furniture)
-	if s.wants and s.S.has("own") and OwnFood.waits(T, s.S, s.n):   # FOOD1: its own food comes today, and that is what it needs
-		s.wants = false
 	var short_ := not out and s.n < int(LiveFish.cfg.larder)
 	if short_ != s.is_short:
 		s.is_short = short_

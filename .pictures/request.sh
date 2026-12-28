@@ -1,5 +1,6 @@
-AT='/home/user/wt/food'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-food'
-LIMIT=1740
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/food/two.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/food/two.sh' '--qasave=late' '--qasave=town270')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/steps-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/steps-redraw-out.log'

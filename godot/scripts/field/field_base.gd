@@ -153,10 +153,6 @@ var press_house = null                     # O2: the house under the pointer whi
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
-var place_help: PlaceHelp                    # PL1: levels, arrows and visits while placing
-var dry_payer := -1                          # PL1: the town that would pay for the building in hand (-1: it did not come to that)
-var dry_footing := 0                         # PL1: the stone more it would take for a footing in the water
-var dry_way := Vector2.ZERO                  # PL1: which way a harbour building in hand would run
 var deliver_view: DeliverView               # O12: "Deliver to" on the map
 var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5
@@ -175,8 +171,6 @@ static var V := {}
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
 var _led_near := {}                          # O11: a way of _land_ways that was led round a house -> the ground that was looked at for it
-var _way_ends := {}                          # LD1: a way of _land_ways -> the very ends it was found for
-var _way_unsure := {}                        # and of those that came with the save and nobody has asked for yet (KeptWays)
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
