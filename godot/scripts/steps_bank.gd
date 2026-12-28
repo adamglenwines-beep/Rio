@@ -506,7 +506,7 @@ func _over_flights(map: PackedByteArray, M, faces = null) -> void:
 	var high := int(mr.size.y / PlotField.CUT_CELL)
 	var kept := {}
 	for F in M.flights_of():
-		if not F.kind in ["piazza steps", "quay steps", "way"]:
+		if not F.kind in ["piazza steps", "quay steps", "way"] and not F.has("shaped"):      # (ST2: nor over the shapes he picked)
 			continue
 		var key := _flight_key(F)
 		if not _flights.has(key):
