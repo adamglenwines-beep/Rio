@@ -273,7 +273,7 @@ func planted() -> void:
 		if not Terraces.crop_of(str(w.crop)).has("tree"):
 			continue
 		there[w.id] = true
-		var mark := hash([w.isle, w.K, w.line, w.built, w.crop, Terraces.high_of(w)])
+		var mark := hash([w.isle, w.K, w.line, w.built, w.crop])
 		var rows := Terraces.rows(w)
 		if _own.has(w.id) and _own[w.id].mark == mark and is_same(_own[w.id].rows, rows):
 			continue

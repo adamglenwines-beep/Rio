@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhxieunjj448u"
-path="res://.godot/imported/height.svg-d544ff70f2d616b1cd76e0ad1b215f96.ctex"
+uid="uid://yennn32terdi"
+path="res://.godot/imported/l_left.svg-99ea79dd803ceada9345aa3da3e34d13.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/tools/height.svg"
-dest_files=["res://.godot/imported/height.svg-d544ff70f2d616b1cd76e0ad1b215f96.ctex"]
+source_file="res://ui/stairs/l_left.svg"
+dest_files=["res://.godot/imported/l_left.svg-99ea79dd803ceada9345aa3da3e34d13.ctex"]
 
 [params]
 
