@@ -14,6 +14,8 @@ const GroundUse := preload("res://scripts/ground_use.gd")
 
 var field: PlotField
 var use: GroundUse                     # LOOK2: how much the ground is used
+var use_ms := 0.0                      # what the last time took (ground_use.gd), and how many squares were worked out
+var use_squares := 0
 var ground_mat: ShaderMaterial
 var cfg := {}
 static var on := true                  # plants shown; kept while the scene is reloaded or switched
