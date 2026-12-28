@@ -701,11 +701,12 @@ static func ramp_joins_on() -> bool:
 var _joins := {}
 var _joins_for := 0
 var _joins_quick := 0                       # D3: the same in short, looked at first
+var _joins_asked := false                   # O15 trial: just looked at, and nothing changes meanwhile (_walk_look)
 var _joins_kept := {}                       # ... and the last few answers: key -> [joins, runs]
 func ramp_joins() -> Dictionary:
 	if not ramp_joins_on() or not hill:
 		return {}
-	if old_town():
+	if old_town() or _joins_asked:
 		return _joins
 	var sig := [StoneRun.on("walk")]
 	var any := false
@@ -1965,9 +1966,9 @@ func _own_lane(h: Dictionary) -> PackedVector2Array:
 
 
 ## P1: the town a plot belongs to (its nearest well's town; 0 if there is none).
-func plot_town(h: Dictionary) -> int:
+func plot_town(h: Dictionary, wells := []) -> int:
 	var at: Vector2 = h.m if h.has("m") else (h.c as Vector2)
-	var i := Towns.town_of(at, services)
+	var i := Towns.town_of(at, services, wells)
 	return int(services[i].get("town", 0)) if i >= 0 else 0
 
 
@@ -3598,10 +3599,14 @@ func _walk_look() -> void:
 		return s if str(s.kind) == "slipway" else {"kind": s.kind, "at": s.at, "dir": s.get("dir", Vector2(1, 0)), "_line": Piers.line_of(s, dock_length() - Piers.head())})
 	_walk_ramps = ramps().on_ground().map(func(r): return [Ramps.box(r), r])
 	var C: Dictionary = Levelling.cfg
+	if Cheap.on:
+		ramp_joins()
+		_joins_asked = ramp_joins_on() and hill
 	for s in services:
 		if s.has("pad_y"):
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
+	_joins_asked = false
 	_walk_flights.append_array(stairs().walked())               # N5
 	_walk_flights.append_array(gaps().walked())                 # N14, N15
 	for at in _stands_at:                                      # N26
