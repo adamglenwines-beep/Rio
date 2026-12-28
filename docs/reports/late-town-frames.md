@@ -1,25 +1,8 @@
 # What costs pictures a second in a late town, and what would help (FPS1 and HI1, 28 December 2026)
 
-**At High the graphics card sets the pace: about 62 ms a picture in Adam's late town at 1x, so 16 a second. 30 a second needs 33 ms. The savings below that hardly show add up to about 16 ms at the usual height (62 down to about 46). The new unseen savings brought about 10 of them. So 30 is not promised.**
+**At High the graphics card sets the pace: about 62 ms a picture in Adam's late town at 1x, so 16 a second. 30 a second needs 33 ms. The savings below that hardly show add up to about 16 ms at the usual height (62 down to about 46). What the new unseen savings bring on his card is not known yet: test 017 on his PC measures that. So 30 is not promised.**
 
 Milliseconds are his card's (GTX 1050 Ti, 1920 x 1061, High), one thing at a time, in the order *usual height / close by / from high up*. Figures marked * are estimates. "017" = to be filled in from test 017. Nothing measured in the cloud is given as a figure for his PC. In the made towns the card needs a little more (67 and 69 ms), and in the biggest one the processor holds it back too: 86 ms a picture.
-
-## Measured on his PC, 29 December 2026 (tests 017 to 020 and 023 to 028)
-What the graphics card needs for a picture at High, paused, in ms. Two equal runs differ by up to 2.
-
-| Late town | his own view | usual height | close by |
-|---|---|---|---|
-| High without any saving | 58 to 60 | 54 to 56 | 41 to 42 |
-| **The unseen savings** (in the game since v1.520) | 48.5 | 46 | 34 |
-| **Offer A:** those, dark corners off, shadow edges and shadows as in "As now", simpler house parts sooner, things nearer; trees whole | 38 | 35 | 23 |
-| **Offer B:** the same, but dark corners stay, at half the work | 42 | 39 | 26 |
-
-- **Steps 3 and 4 of the table below:** heavy materials once: 8. Land painted before the sea: 4 to 6.5. The sea asks only the boats in view: about 1. Together about 10. Leaving out what is hidden: under 1, but 4 from low down.
-- **Dark corners "at half the work" saves only 0.5.** Off saves 8.5 to 12.5. So the corners are the dearest single thing that hardly shows from the usual height.
-- **Played at 1x,** his own view in the made town of 271 families: 16 pictures a second without savings, 20 with the unseen ones, 24 with offer A.
-- **30 a second is not reached everywhere.** With offer A the card alone would allow about 29 at the usual height, 26 in his own view and over 40 close by. In the big made towns the processor is then the slower one.
-- **v1.496 against the newest version at that time,** at 1x and High: 10 to 12 pictures a second instead of 9 to 10 in the town of 271 families, 8 to 9 instead of 7 to 8 in that of 633.
-- **Godot 4.8 (v1.533) costs his card more than 4.7.2 (v1.532):** 56 against 50 ms in the late town (two runs each), 59 against 52.5 in the town of 271 families. The processor's part is about the same or a little shorter. Which part of the picture it is: tests 031 and 032.
 
 ## Best first
 

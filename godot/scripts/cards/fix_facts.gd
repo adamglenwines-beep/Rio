@@ -125,7 +125,7 @@ static func reason(ids: Array, R: Dictionary) -> Dictionary:
 		return say.call("came")
 	var stall := str(W.on_stalls if lies else W.none_left) if stalls else ""
 	if need != "food" and enough:
-		return say.call("enough" if float(R.get("made", 0.0)) >= float(R.get("want", 0.0)) else "makers", stall)   # REV1: beside "Made 20, wanted 35" the words "Enough is made" were not true
+		return say.call("enough", stall)
 	return say.call("on_stalls" if lies else "none_left") if stalls else {}
 
 
