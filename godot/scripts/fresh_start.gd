@@ -649,7 +649,7 @@ func _store_room(tid: int, S: Dictionary) -> void:
 		return
 	var n := 0
 	for w in CarryNow.waiting(LiveFish.towns.get(tid, {})):
-		if str(w.why) in ["full", "rest"] and str(w.good) in S.goods:
+		if str(w.why) == "full" and str(w.good) in S.goods:
 			n += int(w.n)
 	_store_full[tid] = int(_store_full.get(tid, 0)) + 1 if n >= int(S.crates) else 0
 	if int(_store_full[tid]) < int(S.days):
