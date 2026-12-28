@@ -21,7 +21,7 @@ func frames(n: int) -> void:
 
 
 func parts() -> Array:
-	return ["RAMP_AND_WALL"]
+	return ["RAMP_AND_WALL", "LANE_GONE"]
 
 
 func run(main) -> void:
@@ -76,3 +76,36 @@ func _RAMP_AND_WALL() -> void:
 	s.erase("site")
 	check(str(f.wall_check(line)) == half, "for the same reason as when it stands: '%s'" % str(f.wall_check(line)))
 	f.remove_service(s.at, s)
+
+
+## A lane is deleted, and the town follows a little later (v1.515): meanwhile everybody on the other lanes must stand where he stood. The lanes' heights went by number, and each lane had the next one's.
+func _LANE_GONE() -> void:
+	f.finish_steps()
+	var were := []                                             # [a place on a lane, the height there]
+	for li in range(1, f.plots.lines.size()):
+		var L: Dictionary = f.plots.lines[li]
+		for i in range(3, L.pts.size() - 3, 4):
+			if L.pts[i].distance_to(f.plots.lines[0].pts[0]) > 25.0:
+				were.append([L.pts[i], f.stand_height(L.pts[i])])
+	var gone: Dictionary = f.plots.paths[0].duplicate(true)
+	var n: int = f.plots.paths.size()
+	f.plots.remove_path(0)
+	f.refresh_soon(true)
+	check(f.town_behind() and f.plots.lines.size() == n - 1, "a lane of %d is deleted, and the town follows a little later" % n)
+	for when in ["in the same picture", "some pictures later", "when it has followed"]:
+		var most := 0.0
+		var off := 0
+		for w in were:
+			if f.plots.lane_dist(w[0]) > 0.5:                   # (it was on the one that went)
+				continue
+			var d := absf(f.stand_height(w[0]) - float(w[1]))
+			most = maxf(most, d)
+			off += int(d > 0.3)
+		check(off <= (0 if when != "when it has followed" else were.size() / 20), "%s: of %d places on the other lanes %d are at another height (at most %.2f m)" % [when, were.size(), off, most])
+		if when == "in the same picture":
+			await frames(3)
+		else:
+			f.finish_steps()
+	f.plots.paths.append(gone)
+	f.refresh(true)
+	await frames(10)
