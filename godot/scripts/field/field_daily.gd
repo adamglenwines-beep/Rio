@@ -3119,6 +3119,8 @@ var _plans_left := []
 var _plan_waits := 0                     # pictures it has waited in
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
+var _plan_ways := []                     # the ways the next one will ask for that are not found yet
+var _plan_looks := 0                     # how often it has been looked which (with the real ways another stall can be the nearest one, and it asks for others)
 func _live_plans_ahead() -> bool:
 	if not plans_ahead() or not LiveFish.on():
 		return false
@@ -3130,9 +3132,13 @@ func _live_plans_ahead() -> bool:
 		if due.is_empty():
 			return false
 		_plans_for = sig + "/boats"
+		_plan_ways = []
+		_plan_looks = 0
 		_plans_left = due
 	elif sig != _live_sig and _plans_for != sig:
 		_plans_for = sig
+		_plan_ways = []
+		_plan_looks = 0
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
 	var at := GameClock.due()
 	if _plans_left.is_empty() or at < 0.0:
@@ -3148,16 +3154,25 @@ func _live_plans_ahead() -> bool:
 		return true
 	Coin.clock = at                                            # (every rule sees the hour of its own step; done() puts the clock back)
 	var _fn := FreezeLog.now()
+	if LiveFish.towns.has(_plans_left[0]) and _ways_go(_plan_ways):      # the ways the plan will ask for, a few in each picture
+		FreezeLog.fine("live fish: ways ahead", _fn)
+		return true
 	var tid = _plans_left[0]
-	if LiveFish.towns.has(tid):                                # DAYEND1: the plan itself a little in each picture, with the ways it asks for (it was made whole up to four times over, to hear which ways those are)
-		if not _plan_in_parts(int(tid), Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)):
-			FreezeLog.fine("live fish: plan ahead", _fn)
+	if LiveFish.towns.has(tid):                                # DAYEND1: the look at the whole plan a little in each picture too (0.4 s in one picture when a stair opened a way in a town of 270 families)
+		if not _plan_in_parts(int(tid), Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("dawn_ms", 25.0)) * 1000.0), _plan_looks < 4):
+			FreezeLog.fine("live fish: which ways", _fn)
 			return true
-		var plan: Dictionary = _dawn_out.plan
+		var made := _dawn_out
 		_dawn_out = {}
-		LiveFish.set_plan(LiveFish.towns[tid], plan)
-		FreezeLog.fine("live fish: plan ahead", _fn)
+		_plan_ways = (made.get("look", {}) as Dictionary).get("wanted", [])
+		_plan_looks += 1
+		if not _plan_ways.is_empty():                             # (once more when they are found)
+			FreezeLog.fine("live fish: which ways", _fn)
+			return true
+		LiveFish.set_plan(LiveFish.towns[tid], made.plan)
+		FreezeLog.fine("live fish", _fn)
 	_plans_left.pop_front()
+	_plan_looks = 0
 	if _plans_left.is_empty():
 		_live_sig = sig
 		_plans_for = ""
@@ -3246,8 +3261,9 @@ func _dawn_plan(tid: int) -> void:
 
 
 ## A town's plan is worked on until `until` (0: to its end). True: it is ready, _dawn_out.plan.
-func _plan_in_parts(tid: int, until: int) -> bool:
-	if not _dawn_out.is_empty() and int(_dawn_out.tid) == tid and _dawn_out.on == _dawn_on():
+## `look`: it is only looked at which ways it asks for that nobody has found yet (_dawn_out.look.wanted); if there are none, it is the plan itself.
+func _plan_in_parts(tid: int, until: int, look := false) -> bool:
+	if not _dawn_out.is_empty() and int(_dawn_out.tid) == tid and _dawn_out.has("look") == look and _dawn_out.on == _dawn_on():
 		_dawn_pace.share(until)
 	else:
 		var again := int(_dawn_out.get("again", 0)) + 1 if int(_dawn_out.get("tid", -1)) == tid else 0
@@ -3255,6 +3271,8 @@ func _plan_in_parts(tid: int, until: int) -> bool:
 			until = 0
 		_dawn_pace.drop()
 		_dawn_out = {"tid": tid, "again": again}
+		if look:
+			_dawn_out["look"] = {"wanted": [], "efforts": _way_cache.duplicate(), "berths": live_parking.duplicate()}
 		_dawn_pace.share(until, _dawn_begin.bind(tid, _dawn_out))
 	return _dawn_out.has("plan")
 
@@ -3282,6 +3300,8 @@ func _dawn_on() -> Array:
 
 
 func _dawn_begin(tid: int, out: Dictionary) -> void:
+	var look: Dictionary = out.get("look", {})
+	_look_on(look)
 	_plan_ready(tid)
 	out["on"] = _dawn_on()
 	var me := _dawn_pace.begin("plan")
@@ -3289,11 +3309,39 @@ func _dawn_begin(tid: int, out: Dictionary) -> void:
 	_walk_held += 1
 	await _live_plan_of(tid, out, func() -> bool:
 		if not gone[0] and _dawn_pace.over():
-			_walk_held -= 1                                      # (others may ask for ways while it waits)
+			_walk_held -= 1                                      # (others may ask for ways while it waits, and see only what is really known)
+			_look_off(look)
 			gone[0] = await _dawn_pace.gone("plan", me)
+			_look_on(look)
 			_walk_held += 1
 		return gone[0])
 	_walk_held -= 1
+	_look_off(look)
+	if not gone[0] and not look.is_empty() and look.wanted.is_empty():   # (nothing was missing: what it found out is true)
+		_way_cache.merge(look.efforts, true)
+		live_parking.merge(look.berths, true)
+
+
+## DAYEND1: while such a look works, track_way only writes down which ways it is asked for (as in ways_missing), and what is worked out with the missing ones is kept on the side.
+func _look_on(look: Dictionary) -> void:
+	if look.is_empty():
+		return
+	look["true"] = [_way_cache, live_parking]
+	_way_cache = look.efforts
+	live_parking = look.berths
+	_ways_wanted = look.wanted
+	_ways_open = true
+
+
+func _look_off(look: Dictionary) -> void:
+	if look.is_empty():
+		return
+	look.efforts = _way_cache
+	look.berths = live_parking
+	_way_cache = look["true"][0]
+	live_parking = look["true"][1]
+	_ways_wanted = []
+	_ways_open = false
 
 
 func _live_tick(new_day: bool, only := -1) -> void:
