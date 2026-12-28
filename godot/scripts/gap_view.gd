@@ -325,6 +325,10 @@ static func pieces(id: String, variant: String, colours: Dictionary) -> Array:
 				t = (n as Node3D).transform * t
 				n = n.get_parent()
 			var mesh: Mesh = mi.mesh
+			var first := mesh.surface_get_material(0)
+			if first != null and first.resource_name == "Plants":         # AS1: the potted plants: one material for all; the colours of the house go to the group (_group)
+				out.append([mesh, t, "", colours])
+				continue
 			var own := false
 			for i in mesh.get_surface_count():
 				own = own or mi.get_surface_override_material(i) != null
@@ -415,6 +419,9 @@ static func _group(node: Node3D, piece: Array, how: String, ats: Array) -> void:
 			mm.set_instance_color(i, Color.WHITE)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
+	if piece.size() > 3:
+		mi.material_override = PropKit.PLANTS
+		PropKit.plant_colours(mi, piece[3])
 	var far := float(W.props_m)
 	if how == "tree":
 		far = float(W.trees_m)

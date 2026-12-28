@@ -48,9 +48,7 @@
   "every_seconds": 210.0,
   "poor": 0,
   "getting_by": 1,
-  "prosperous": 2,
-  "without_about": "O16 (28 Dec 2026): so much less a family pays while it asks for this and has not got it (the need of households.json); it stays at its wealth. Claude's pick: 1 coin a day, of the 6 of a level 3 house.",
-  "without": {"furniture": 1}
+  "prosperous": 2
  },
  "goals": [
   {

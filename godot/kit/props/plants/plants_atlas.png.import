@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6afglfmdckc1"
-path="res://.godot/imported/furniture.png-c5c645eeaa06d99ef65324b846d51fb6.ctex"
+uid="uid://bis5ppc3wfnfg"
+path.s3tc="res://.godot/imported/plants_atlas.png-13a5b50a10ab03f2baba91497aac7478.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://ui/icons/furniture.png"
-dest_files=["res://.godot/imported/furniture.png-c5c645eeaa06d99ef65324b846d51fb6.ctex"]
+source_file="res://kit/props/plants/plants_atlas.png"
+dest_files=["res://.godot/imported/plants_atlas.png-13a5b50a10ab03f2baba91497aac7478.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
