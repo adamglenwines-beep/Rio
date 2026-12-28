@@ -129,14 +129,33 @@ static func clear(box: Node) -> void:
 
 func _process(delta: float) -> void:
 	_next -= delta
-	if _next > 0.0 or page == null or not is_visible_in_tree():
+	if _next > 0.0 or page == null or not is_visible_in_tree() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):   # (UI5: never made anew in the middle of a click: the button would be gone before it is let go)
 		return
 	_next = float(CardKit.cfg.dock.look_s)
 	if (dock != null and not f.services.any(func(s): return is_same(s, dock))) or not Towns.ids().has(tid):   # it was pulled down
 		close()
 		return
 	_said_top()
-	page.look()
+	if page.look():                                           # UI5: made anew under a mouse that lies still: what it points at says its word again
+		_point_again.call_deferred()
+
+
+var _mouse := Vector2(-1, -1)            # where the mouse was last
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		_mouse = e.position
+
+
+func _point_again() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame                            # (the new rows are laid out first)
+	if is_inside_tree() and is_visible_in_tree() and get_global_rect().has_point(_mouse):
+		var e := InputEventMouseMotion.new()
+		e.position = _mouse
+		e.global_position = _mouse
+		get_viewport().push_input(e, true)
 
 
 ## Free and owned boats of each kind, and the berths in use.
@@ -241,7 +260,7 @@ func set_sea(points: Array) -> void:
 		chart.dark = []
 		for nm in f.uncharted():
 			var S: Dictionary = Island.isles[Island.index_of(str(nm))]
-			chart.dark.append({"isle": str(nm), "at": S.at, "half": S.half, "name": str(S.cfg.get("name", nm)), "lit": false})
+			chart.dark.append({"isle": str(nm), "at": S.at, "half": S.half, "name": DockFacts.isle_words(str(nm)), "lit": false})
 		return
 	var r := Rect2(points[0].at, Vector2.ZERO)                  # (a test ground: as much as holds its towns)
 	for p in points:

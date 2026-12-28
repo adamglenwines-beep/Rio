@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.497).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.499).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -38,6 +38,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.495, Fill a gap (N14, N15).** A new button in the bottom bar (key U), six fillings: vegetable plot, lemon garden, lemon tree, cobbled court, pots and flowers, fishing gear. Click the gap, choose, done; it stands at once.
 - **v1.496, every good is carried live (O11).** Stone, timber, tiles, wine, clothes and all the rest: each crate is somewhere, and somebody carries it. Sites are supplied before your eyes; boats load at the quay.
 - **v1.497, the dock card and the production screen (UI1, UI2),** after your mock-ups. Routes on a sea map with boats − and +, pause; made against wanted for every good, with what would mend a shortage.
+- **v1.498, the dock's Boats page (UI5),** after your mock-up: every boat and its job, the map with each boat where it is, exploring, ordering. A town without a boatyard is grey.
+- **v1.499, the potted plants (AS1, part 1),** from your three cut-out sheets: every pot, window box, balcony box and urn. Lighter to draw than before.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -113,6 +115,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O11, decided for you:** food goes first, then firewood and building materials, then the rest. Whoever keeps a stall fetches for it too, so that a town without spare people still eats. More families are cold in our test games (38 to 40% of family-days against 36 to 37%), because the town grows faster with the same woodcutters: accepted, one more woodcutter helps. When the last store house is deleted, what fits nowhere is lost.
 - **The dock card (UI1), decided for you:** minus and plus add or take a boat on a route, and several boats count as one route. Pause is new: the boat stays at home, takes nothing and costs nothing; a trip already begun is finished. The number in a row is what is aboard now, else the last trip. The tools and the small sea map hide while the card is open. The dock's own details and Delete open from the picture of the berths.
 - **The production screen, decided for you:** "wanted" is what was taken that week and what families went without, one count for every good. "Stop at", "Keep back" and "Copy to" were not in your picture; they stand under the good, so that nothing is lost.
+- **The Boats page, decided for you:** exploring takes a free boat first, then a fishing one, never one from a route or a camp. When no boatwright is free, this card does not take an order; the boatyard's own card still does. Boats of one kind close together are one picture with ×n.
+- **Plants, decided for you:** each house keeps its own flower colours; pots are of worn clay; two lighter versions of each plant are used farther off.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -191,6 +195,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O11, what falls short:** a few ways still lead through a building where there is no way round (4 of 424). A boat route for fish can sail empty while fish rot in that town (an older fault).
 - **The dock card, what falls short:** a trip by land that is part cart, part mule shows only its main carrier; a boat in harbour covers the town's dot on the chart. How much the large open card costs your graphics card is not timed yet.
 - **The production screen, what falls short:** not timed against the old one (the old side gave no numbers); by itself it opens in about 13 thousandths of a second, 46 the first time.
+- **The Boats page, what falls short:** the map gets crowded when many boats lie near the harbour.
+- **Plants, what falls short:** reds are stronger than before; not yet timed on your graphics card; vegetables, wood, wicker, iron, bench and table come next.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -242,6 +248,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.495 | N14, N15 | Opus 5.6, medium | 35 / 243 | 5.0 | 1 | **366,000** |
 | v1.496 | O11 | Opus 5.6, high | 194 / 761 | 26.0 | 1 | **366,000** |
 | v1.497 | UI1 | Opus 5.6, high | 33 / 150 | 4.5 | 1 | **360,000** |
+| v1.498 | UI5 | Opus 5.6, high | 18 / 86 | 3.0 | 1 | **365,000** |
+| v1.499 | AS1 | Opus 5.6, high | 18 / 101 | 2.3 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -278,4 +286,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.495 | Fill a gap: the six fillings | [six fillings](../docs/progress/adam-feedback-2026-12-28/n14-n15-six-fillings.jpg), [the tool](../docs/progress/adam-feedback-2026-12-28/n14-n15-the-tool.jpg), five more places: n14-more-1 to 5 | More green on the larger lemon and court floors; new, sunny choice pictures |
 | v1.496 | Every good is carried: stacks at a building site | [a site, and timber on the map](../docs/progress/adam-feedback-2026-12-28/o11-9-site.jpg) | Nothing planned |
 | v1.497 | Dock card, Routes page; production screen | [routes](../docs/progress/adam-feedback-2026-12-28/ui1-routes.jpg), [new route](../docs/progress/adam-feedback-2026-12-28/ui1-new-route.jpg), [production beside your picture](../docs/progress/adam-feedback-2026-12-28/ui2-production-beside-mockup.jpg) | A wider gap between title and tabs, a bigger "Short by" number |
+| v1.498 | Dock card, Boats page | [boats](../docs/progress/adam-feedback-2026-12-28/ui5-boats.jpg), [explore](../docs/progress/adam-feedback-2026-12-28/ui5-explore.jpg), [order](../docs/progress/adam-feedback-2026-12-28/ui5-order.jpg) | More room between boats that lie close together near the harbour |
+| v1.499 | Potted plants | [old and new](../docs/progress/adam-feedback-2026-12-28/plants-old-and-new.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/plants-in-town.jpg) | Softer reds |
 <!-- looks rows end -->
