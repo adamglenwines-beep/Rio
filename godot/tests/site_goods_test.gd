@@ -54,10 +54,14 @@ func _init() -> void:
 			Routes.land(x, books, S)
 	ok(Founding.done(S) and int(S.coin) == int(F.coin), "after some days it has everything")
 	ok(int(B.purse) + int(S.coin) + int(A.purse) == 500 and int(A.stock.stone) + int(B.stock.stone) + int(S.stone) == 60 + int(F.stone) + 2 - 3, "no coin and no stone lost on the way")
-	# just founded, and nobody lives there yet: the boat's own people land the load
+	# just founded, and nobody lives there yet: its carriers can do nothing (an empty tally of its day), the boat's own people land the load
 	B.stock["stone"] = 0
 	A.stock["stone"] = 60
-	var town := {"by_sea": true, "docks": docks}
+	var none := {"porter": 0.0, "mule": 0.0, "cart": 0.0}
+	var town := {"by_sea": true, "docks": docks, "carry": {1: none.duplicate()}}
+	Routes.day(books, {}, {}, town)
+	ok(int(r.last) == 0, "a town whose people all have work lands nothing on a beach, as before")
+	town["nobody"] = {1: true}
 	for d in 3:
 		var was := int(B.stock.stone)
 		Routes.day(books, {}, {}, town)
