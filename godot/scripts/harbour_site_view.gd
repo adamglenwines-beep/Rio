@@ -436,8 +436,8 @@ func _marked(root: Node3D, ropes: MeshBuilder) -> MeshInstance3D:
 
 
 ## A rope from one stake to the next, hanging a little: a square strand.
-func _rope(mb: MeshBuilder, a: Vector3, b: Vector3) -> void:
-	var r := float(HarbourSite.cfg.look.rope_thick) * 0.5
+func _rope(mb: MeshBuilder, a: Vector3, b: Vector3, thick := 0.0) -> void:    # (ST1: thinner round stairs)
+	var r := (thick if thick > 0.0 else float(HarbourSite.cfg.look.rope_thick)) * 0.5
 	var C: Array = HarbourSite.cfg.look.rope_colour
 	var col := Color(C[0], C[1], C[2])
 	var side := Vector3(-(b - a).z, 0.0, (b - a).x).normalized() * r
