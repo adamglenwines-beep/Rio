@@ -402,6 +402,16 @@ func landing_for(site: Vector2, from: Vector2) -> Vector2:
 	var L: Dictionary = Voyages.cfg.landing
 	var dir := (from - site).normalized()
 	var d := 0.0
+	if land == "island" and Island.which(from.x, from.y) == Island.which(site.x, site.y):   # UI6: round the coast of the same island: the shore nearest the site, not the one that lies towards the town over the hill
+		while d < float(L.look):
+			for i in 24:
+				var u := Vector2.from_angle(TAU * i / 24.0)
+				var q := site + u * d
+				var out := q + u * float(L.off_shore)
+				if height(q.x, q.y) < float(L.sea_below) and height(out.x, out.y) < float(L.sea_below):
+					return out
+			d += float(L.step)
+		d = 0.0
 	while d < minf(float(L.look), site.distance_to(from)):
 		var q := site + dir * d
 		if height(q.x, q.y) < float(L.sea_below):
