@@ -44,8 +44,11 @@ func run(main) -> void:
 	ok(M.squares.has("furniture_maker"), "it has a square in the menu of functions")
 	var ids := []
 	for h0 in live:
-		if ids.size() == 2:
+		if ids.size() == 3:
 			break
+		f.set_tool("")                                         # (the menu of the last house stands where the next one is)
+		f.set_tool("use")
+		f.game_ui.update()
 		QA.look(m, f._g3(h0.m, 0.0), 200.0, -62.0, 60.0)
 		await _frames(4)
 		await _click(m.cam.unproject_position(f._g3(h0.m, 3.0)))
@@ -58,7 +61,7 @@ func run(main) -> void:
 		await _click(M.squares["furniture_maker"].get_global_rect().get_center())
 		if str(f.picked_house().get("use", "")) == "furniture_maker":
 			ids.append(f.house_id(f.picked_house()))
-	ok(ids.size() == 2, "two houses are made furniture makers' by clicks: %s" % str(ids.size()))
+	ok(ids.size() == 3, "three houses are made furniture makers' by clicks: %s" % str(ids.size()))
 	for i in 4:
 		await _frames(1)
 	var b := Towns.book(tid)

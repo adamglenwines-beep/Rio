@@ -1192,6 +1192,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - The scripted game makes one too. Beside the same game without it: level 4 on day 50 in both; on day 90, 118 families instead of 115, 178 coin of rent instead of 170, 399 timber in stock instead of 1026.
 - In a first run the stock fell to 2. That was not the makers alone: a boat took 24 timber every day to the second town, where 700 lay unused. The scripted player now sends it every 4 days. A real player can make the same mistake.
 
+## v1.501 · Needed per day in the top bar
+- Pointing at **food** still shows each food with how much the town has. Under them it now says what a day takes: **"Needed per day: 104"**. (A day is one sunrise. The game says "week" for that in most of its words; this line keeps Adam's own word. `keep` in `godot/data/time.json` decides.)
+- Pointing at **firewood** says the same of firewood.
+- A new picture beside it (a pot) stands for **all other goods that families use up**: wine, clothing, pottery, oil, furniture, plain cloth, luxuries. Each has its picture, how much there is, and what a day needs. The small red number on the bar is of how many of them some families went without on the last day.
+- The line is red when less than a day's worth is there.
+- The number is the one the production screen calls wanted, from the same record, so the two cannot disagree.
+- Building goods show only what is there, as before.
+- To take the new picture off the bar: remove `goods` from `top_bar.left` in `godot/data/ui.json`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
