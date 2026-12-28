@@ -7,8 +7,6 @@ extends RefCounted
 static var cfg := {}
 static var made: Array = []
 static var version := 0                     # goes up whenever the list changes
-static var around: Array = []               # FS1: the ground round placed buildings (scripts/place_ground.gd), of the same make; drawn with these, worked out from the town, never saved
-static var looks := {}                      # FS1: and what each kind of it is made of
 
 
 static func ready() -> void:
@@ -18,22 +16,12 @@ static func ready() -> void:
 
 static func reset() -> void:
 	made = []
-	around = []
 	version += 1
 
 
 static func words(k: String) -> String:
 	ready()
 	return str(cfg.words[k])
-
-
-## FS1: all there is to draw, and what it is made of.
-static func all() -> Array:
-	return made + around
-
-
-static func look(fill: String) -> Dictionary:
-	return looks[fill] if looks.has(fill) else cfg.fills[fill]
 
 
 static func add(m: Dictionary) -> void:
