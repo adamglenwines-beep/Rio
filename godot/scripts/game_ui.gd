@@ -1834,6 +1834,10 @@ func _bar_update() -> void:
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
+		var used: Array = field.used_goods(Towns.active)
+		var few: int = used.filter(func(g): return bool(g.short)).size()
+		_bar_set("goods", str(few) if few > 0 else "", "", "short", "quiet", not used.is_empty())
 	var ch := int(F.coin.change)
 	_bar_set("coin", TownBar.short(int(F.coin.purse)), TownBar.signed(ch) if ch != 0 else "", "text", "good" if ch > 0 else "short")
 	for g in TownBar.cfg.materials:
@@ -1898,8 +1902,12 @@ func bar_lines(id: String) -> Array:
 		if track_key(id) != "":
 			fl.append({"text": track_tip(id), "kind": "quiet", "track": id})
 		return fl
+	if id == "goods":                                       # TB1: everything families use up that is neither food nor firewood
+		return [{"text": str(TownBar.cfg.words.goods_head), "kind": "heading"}, {"text": "", "kind": "foods", "foods": field.used_goods(Towns.active), "hint": str(TownBar.cfg.goods_pick)}]
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
+		if id == "fuel":                                      # TB1: how much firewood there is and how much a day takes
+			out.append({"text": "", "kind": "foods", "foods": field.used_goods(Towns.active, true), "hint": ""})
 		if cfg.production.bar_goods.has(id):
 			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
@@ -1931,7 +1939,7 @@ func _bar_fill_hover(id: String) -> void:
 		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover
 			var grid := GridContainer.new()
 			grid.name = "Foods"
-			grid.columns = int(TownBar.cfg.food_cols)
+			grid.columns = 1 if l.has("hint") else int(TownBar.cfg.food_cols)   # (TB1: a good with its own line beside it takes the whole width)
 			grid.add_theme_constant_override("h_separation", 18)
 			grid.add_theme_constant_override("v_separation", 6)
 			var isz := float(TownBar.cfg.food_icon)
@@ -1954,6 +1962,13 @@ func _bar_fill_hover(id: String) -> void:
 				num.mouse_filter = Control.MOUSE_FILTER_PASS
 				num.custom_minimum_size = Vector2(44, 0)
 				cell.add_child(num)
+				if g.has("line") and int(g.line.needed) > 0:      # TB1
+					var per := style_label(Label.new(), "text")
+					per.name = "Needed"
+					per.text = str(g.line.text)
+					per.add_theme_color_override("font_color", col(str(g.line.kind)))
+					per.mouse_filter = Control.MOUSE_FILTER_PASS
+					cell.add_child(per)
 				var gk := str(g.key)                             # F1: a right-click shows this food on the map
 				if Track.can(gk):
 					cell.gui_input.connect(func(e: InputEvent):
@@ -1970,13 +1985,21 @@ func _bar_fill_hover(id: String) -> void:
 					cell.add_child(tm)
 				grid.add_child(cell)
 			hover_box.add_child(grid)
+			if l.has("under"):                                 # TB1: what a day takes of all of them
+				var under := style_label(Label.new(), "text")
+				under.name = "Needed"
+				under.text = str(l.under.text)
+				under.add_theme_color_override("font_color", col(str(l.under.kind)))
+				hover_box.add_child(under)
+			n += 1
+			if str(l.get("hint", "-")) == "":
+				continue
 			var hint := style_label(Label.new(), "quiet")      # F1: say so
 			hint.name = "FoodPickHint"
-			hint.text = str(TownBar.cfg.get("food_pick", "Right-click a food to show it on the map."))
+			hint.text = str(l.get("hint", TownBar.cfg.get("food_pick", "Right-click a food to show it on the map.")))
 			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			hint.custom_minimum_size = Vector2(w, 0)
 			hover_box.add_child(hint)
-			n += 1
 			continue
 		if l.has("at") or l.has("open"):
 			var b := Button.new()
