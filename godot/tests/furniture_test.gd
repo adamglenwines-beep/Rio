@@ -136,9 +136,9 @@ func _init() -> void:
 	# 4. no timber: nothing is made, nobody has any; a little timber: only what it is enough for
 	fresh(0)
 	ok(int(day(1).made) == 0 and int(day(2).made) == 0, "no timber, no furniture")
-	fresh(7)
+	fresh(15)                                                  # (8 stay for building)
 	var few := int(day(1).made) + int(day(2).made) + int(day(3).made)
-	ok(few == 3, "seven timber: three pieces (%d)" % few)
+	ok(few == 3 and int(book.stock.wood) == 9, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
 	# 5. the makers rest at the town's limit
 	homes = 1
 	fresh(400)
