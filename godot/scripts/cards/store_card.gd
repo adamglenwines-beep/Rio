@@ -272,7 +272,7 @@ func _show() -> void:
 	if _new("Crew", str(D.crew)):
 		_crew(_parts.Crew[0])
 		anew = true
-	if _new("Up", str(D.cost.map(func(q): return [q[0], q[1], int(q[2]) >= int(q[1])])) + str(D.level)):
+	if _new("Up", str(D.cost.map(func(q): return [q[0], q[1], int(q[2]) >= int(q[1])])) + str(D.level) + str(D.no_room)):
 		_up(_parts.Up[0])
 		anew = true
 	_beside()
@@ -432,7 +432,7 @@ func _crew(box: Control) -> void:
 func _up(box: Control) -> void:
 	if (D.cost as Array).is_empty():
 		return
-	var can: bool = (D.cost as Array).all(func(q): return int(q[2]) >= int(q[1]))
+	var can: bool = str(D.no_room) == "" and (D.cost as Array).all(func(q): return int(q[2]) >= int(q[1]))
 	var b := CardKit.bar(box, "Upgrade" if str(s.kind) != "dockhouse" else "RaiseLevel", CardKit.say("store.upgrade") % (int(D.level) + 1), "go" if can else "no", func() -> void:
 		var why: String = f.raise_store(s)
 		if why != "" and f.game_ui != null:
@@ -440,6 +440,11 @@ func _up(box: Control) -> void:
 		_look(), 46)
 	CardKit.hover(b, func(v: VBoxContainer) -> void:
 		CardKit.need_have(v, (D.cost as Array).map(func(q): return {"pic": q[0], "name": StoreFacts.good_name(q[0]), "need": int(q[1]), "have": int(q[2])}))
+		if str(D.no_room) != "":                                 # FIX1
+			var no := CardKit.row(v, 10)
+			no.name = "NoRoom"
+			CardKit.picture(no, CardKit.mark("cross", "bad", 22), 22)
+			CardKit.label(no, PlotField.no_room_words(str(D.no_room)), 20, "800", "bad")
 		CardKit.rule(v, true)
 		CardKit.fact(v, "store_house", CardKit.say("store.space"), "%d > %d" % [int(D.most), StoreRules.space(str(s.kind), int(D.level) + 1)], "good")
 		CardKit.fact(v, "porter", CardKit.say("store.crew.porter"), "%d > %d" % [int(D.crew.porter[1]), StoreRules.places_for(str(s.kind), int(D.level) + 1)], "good"), 340.0)
