@@ -763,6 +763,9 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
   store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
   `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
+- **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
+  whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at
+  the town's buildings of that kind, one after another. While one is in hand, thin green arrows go to the nearest five others of its kind in that town (`place_help.gd`).
 - **"Deliver to" is chosen on the map (O12, Dec 2026).** The button on the card takes most of the map's colour away. Only
   the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
   trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
