@@ -1,5 +1,4 @@
 shader_type spatial;
-#include "res://shaders/first_pass.gdshaderinc"
 // Open ground of the valley and the flat ground: dry grass and bare earth, mottled with noise.
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 // Hillside (v1.23): a top-down map of ground that has been dug out (back yards cut into the
@@ -185,7 +184,6 @@ void fragment() {
 	if (on_bank.y < 0.5 && spot.z > 0.5 && texture(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw).r > 0.5) {
 		discard;
 	}
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	float n1 = texture(noise_tex, wp.xz * 0.011).r;
 	float n2 = texture(noise_tex, wp.xz * 0.09 + vec2(0.37, 0.11)).r;
 	float n3 = texture(noise_tex, wp.xz * 0.8).r;
@@ -459,5 +457,4 @@ void fragment() {
 	}
 	ROUGHNESS = shore_rough;
 	SPECULAR = 0.5 * mix(1.0, 1.3, shore_shine);
-	}
 }
