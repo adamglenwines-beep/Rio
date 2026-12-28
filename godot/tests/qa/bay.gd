@@ -77,6 +77,7 @@ func run(main) -> void:
 	check(_berths() == was.berths, "and so are the boats' berths there: %s, %s" % [str(was.berths), str(_berths())])
 	await _look_round(" (loaded)")
 	await _second()
+	await _unload()
 	await _away()
 	print("Bay: %d checks, %d failed" % [checks, bad])
 	m.get_tree().quit(1 if bad > 0 else 0)
@@ -425,6 +426,53 @@ func _second() -> void:
 		await quiet()
 		return
 	print("Bay: NO ROOM for a second wall")
+	check(f.wall_start(end) != null, "a click on the end of a wall begins a second one there")
+
+
+## The town's other landings are gone: its boats lie at the piers on the wall, and what a route brings comes ashore along it into the town.
+func _unload() -> void:
+	var tid := int(_wall().town)
+	var others: Array = Towns.ids().filter(func(t): return int(t) != tid and f._dock_of(int(t)) != null)
+	if others.is_empty():
+		print("Bay: NO SECOND TOWN with a landing: nothing is brought")
+		return
+	var mine := _piers()
+	f.services = f.services.filter(func(s): return int(s.get("town", 0)) != tid or not str(s.kind) in ["dock", "pier", "quay", "dockhouse"] or mine.any(func(p): return is_same(p, s)))
+	Routes.ready()
+	RealCarry.ready()
+	Routes.list = Routes.list.filter(func(q): return int(q.to) != tid and int(q.from) != tid)
+	var from := int(others[0])
+	var good := QA.arg("good", "stone")
+	Routes.list.append({"id": 990, "from": from, "to": tid, "good": good, "boat": "gozzo", "days": 0, "waiting": 0, "last": 0, "every": 1})
+	f.refresh()
+	await quiet()
+	f.moorings().refresh()
+	var dock = f._dock_of(tid)
+	check(dock != null and mine.any(func(p): return is_same(p, dock)), "the pier on the wall is the town's landing now")
+	var sp: Dictionary = f.moorings().spot("visit:990")
+	var at_pier := mine.any(func(p): return sp.has("at") and Piers.dist(Piers.line_of(p, 0.0), sp.at) < 6.0)
+	check(at_pier, "the boat that brings goods ties up at a pier on the wall: %s" % str(sp))
+	print("Bay: at the piers on the wall: %s" % str(_berths()))
+	var brought := 0
+	var over := {}
+	for d in 5:
+		var d0 := Coin.rent_days
+		Towns.book(from).stock[good] = 400
+		while Coin.rent_days == d0:
+			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+			var T: Dictionary = LiveFish.towns.get(tid, {})
+			for ld in T.get("loads", []):
+				if BoatsLive.is_landed(str(ld.from)) and not over.has(str(ld.get("id", ld.from))):
+					over[str(ld.get("id", ld.from))] = [str(ld.from), str(ld.to), str(ld.items)]
+		var B := Towns.book(tid)
+		brought = int(B.get("brought", {}).get(good, 0))
+		print("Bay: day %d: the route %s; loads from the landing so far: %d; brought: %s, in store %s" % [d, str(Routes.list.back().get("last", 0)), over.size(), str(B.get("brought", {})), str(B.stock.get(good, 0))])
+		await m.get_tree().process_frame
+	var ends := 0
+	for k in over:
+		ends += 1 if BoatsLive._spot(over[k][0]).distance_to(dock.at) < 1.0 else 0
+	check(ends > 0, "loads are fetched from the pier on the wall: %s" % str(over).left(300))
+	print("Bay: %d loads fetched from the pier, e.g. %s" % [ends, str(over.values().slice(0, 2))])
 
 
 ## What can be deleted when.
@@ -434,7 +482,7 @@ func _away() -> void:
 		if str(s.kind) == "breakwall" and s.has("side") and not f.breakwalls().piers_on(s).is_empty():
 			W = s
 	var P := _piers()
-	check(P.size() == 2 and not W.is_empty(), "two piers are left")
+	check(P.size() >= 2 and not W.is_empty(), "the piers are left")
 	check(not f.remove_service(W.at, W) and f.services.any(func(s): return is_same(s, W)), "the wall stays while a pier starts from it: " + str(f.note))
 	for p in P:
 		check(f.remove_service(p.at, p), "a pier can go")

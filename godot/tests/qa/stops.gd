@@ -212,6 +212,7 @@ func road() -> String:
 ## BW1: a straight breakwall of 24 m out from the shore near a harbour, and a pier from the shore; both looked for beforehand. unpier: that pier deleted.
 var shores := []
 var at_shore := 0
+var at_of := {"wall": 0, "pier": 0}                 # (each looks along the shore from the beginning)
 var no_pier := {}
 func shore(kind: String) -> String:
 	Breakwall.ready()
@@ -233,6 +234,7 @@ func shore(kind: String) -> String:
 		Towns.book(int(t)).purse = 50000
 		for k in ["stone", "wood"]:
 			Towns.book(int(t)).stock[k] = 900
+	at_shore = int(at_of[kind])
 	while at_shore < shores.size():
 		var P: Array = shores[at_shore]
 		at_shore += 1
@@ -240,14 +242,14 @@ func shore(kind: String) -> String:
 			if f.wall_start(P[0]) != null and f.wall_check([P[0], P[0] + P[1] * 24.0]) == "":
 				spot = P[0]
 				way_out = P[1]
-				at_shore += 12
+				at_shore += 12; at_of[kind] = at_shore
 				return ""
 		var pw := str(f.pier_plan(P[0], P[0] + P[1] * 17.0).why) if kind == "pier" else "-"
 		no_pier[pw] = int(no_pier.get(pw, 0)) + 1
 		if pw == "":
 			spot = P[0]
 			way_out = P[1]
-			at_shore += 12
+			at_shore += 12; at_of[kind] = at_shore
 			return ""
 	return "no place: " + str(no_pier)
 
