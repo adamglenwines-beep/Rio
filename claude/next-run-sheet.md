@@ -367,6 +367,7 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - **Tried before:** the remade olive, stone pine and fig were turned down as a downgrade (22 Dec). Changing the shape again without better leaf pictures would likely end the same way.
 
 ### Who has solved it
+**All the notes, with sources: branch `reference/trees-and-forests`, `README.md`** (notes only; never merge it). The most important of it is below.
 - **Big forest in Godot 4.7:** KANA (@KanaWorks_AI), Nov 2026: a Japanese hill landscape with 103,453 trees, about 30 pictures a second at 1920x1080 on a Mac. Trees from Poly Haven (CC0). He wrote the method down for Claude Code:
   https://x.com/KanaWorks_AI/status/2127178787620307256 (Adam pasted the text, 28 Dec; the method is below). About it: https://agihunt.info/en/p/1a229e44e1f79f345fefad81873
 - **Free code for far trees in Godot 4.8:** https://github.com/PelvisBass/Godot-Experiments (MIT; 12,000 trees; 3.0 to 4.7 ms on an RTX 5070, a far stronger card than his; needs Godot 4.8, so after K6).
@@ -388,7 +389,8 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - **His times (1920x1080, a Mac, model not said):** one card 51.4 ms, eight strips 33.7 ms (29.6 a second). The nearest 100 trees as full models with no savings: 292 ms. His models are Poly Haven's, with hundreds of thousands to millions
   of triangles; ours have 3,000 to 12,000, so that last number does not hold for Borgo.
 - **What it means for Borgo:** it is about drawing very many trees cheaply. It does **not** make a tree look better, so it comes after good single trees. Even with it, 34 ms a frame on that Mac is all of a 30-a-second budget. His PC already needs about 64.
-  Borgo would need far fewer trees than 103,453. Our sun moves through the day and his shadow views are made for one path of the sun: that part would need its own answer.
+  Borgo would need far fewer trees than 103,453. Our sun moves through the day and his shadow views are made for one path of the sun: that part would need its own answer. **Found since: the free code by PelvisBass has shadows that follow a moving sun.** So if Borgo ever builds this, start from that code (after K6) and add KANA's eight strips only if they prove to be needed.
+- An impostor is a picture of the tree it is given: a plain tree gives a plain forest.
 
 ### What Claude recommends
 1. **One tree first: the stone pine.** It is 70% of the woods and gives the skyline its look.
