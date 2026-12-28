@@ -10,7 +10,6 @@ const KEY_HIGH := 32.0                   # the key at the top
 static var cfg := {}
 
 var field
-var job := {}                             # UI4: it is a store house that is asked for, and several may be picked: {"tid", "s" (the store), "items", "click"(id), "none"() (nothing picked), "still"(), "done"(), "ask"}
 var hid := ""                             # the house that is being asked for ("" = closed)
 var good := ""
 var tid := 0
@@ -111,50 +110,6 @@ func open(h: Dictionary) -> void:
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
-## UI4: the same for a store house (Supplied by, Deliver to): a click picks a place or takes it off again, and it stays open until Esc, a right click or Done.
-func open_job(J: Dictionary) -> void:
-	ready()
-	put_away()
-	job = J
-	hid = "job"
-	good = ""
-	tid = int(J.tid)
-	_before = Track.good
-	Track.stop()
-	field.close_picker()
-	_from = J.s.at
-	items = J.items
-	_ways = {}
-	items.append({"id": "", "at": J.s.at, "kind": str(J.s.kind), "pace": "easy", "why": "", "gold": J.none.call(), "near": true})
-	var small: bool = items.size() > int(cfg.tile.many)
-	for it in items:
-		it["pace"] = _pace(str(it.pace))
-		it["y"] = maxf(0.0, field.lane_y_at(it.at)) + 2.5
-		it["size"] = Vector2(200, 50) if it.id == "" else Vector2(cfg.tile.small[0], cfg.tile.small[1]) if small else Vector2(cfg.tile.size[0], cfg.tile.size[1])
-		it["small"] = small
-		it["c"] = Vector2.INF
-	_make_nodes()
-	var b := CardKit.bar(_layer, "PickDone", W("done"), "go", finish, 44)
-	b.custom_minimum_size.x = 150
-	b.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	b.offset_left = -75
-	b.offset_right = 75
-	b.offset_top = float(GameUI.cfg.sizes.bar_height) + KEY_HIGH + 14.0
-	b.offset_bottom = b.offset_top + 44.0
-	_make_mask({})
-	_on = 0.0
-	hot = "-"
-	_words()
-
-
-## Esc, a right click or Done: closed, and the store's card is there again.
-func finish() -> void:
-	var J := job
-	put_away(true)
-	if not J.is_empty():
-		J.done.call()
-
-
 ## The line at the bottom and the plates at the top.
 func _words() -> void:
 	field._status()
@@ -246,16 +201,8 @@ func _make_mask(h: Dictionary) -> void:
 		it["root"] = null
 		if it.id == "":
 			it["root"] = field.house_nodes.get(str(h.get("key", "")), null)
-			for nd in (at if not job.is_empty() else {}):
-				if (at[nd] as Vector2).distance_to(it.at) < 0.5:
-					it.root = nd
 			if it.root != null and is_instance_valid(it.root):
 				roots[it.root] = [4, n]
-			continue
-		if it.get("house") != null:                               # UI4: a maker's house
-			it["root"] = field.house_nodes.get(str(it.house.get("key", "")), null)
-			if it.root != null and is_instance_valid(it.root) and str(it.why) == "":
-				roots[it.root] = [{"easy": 1, "long": 2, "hard": 3}.get(it.pace, 1), n]
 			continue
 		for nd in at:
 			if (at[nd] as Vector2).distance_to(it.at) < 0.5 and str(nd.get_meta("svc_kind", it.kind)) == str(it.kind):
@@ -342,7 +289,6 @@ static func drags(field_, e: InputEvent) -> bool:
 func put_away(back := false) -> bool:
 	var was := is_open()
 	hid = ""
-	job = {}
 	items = []
 	_hiders = []
 	for n in [_wash, _layer, _mask]:
@@ -389,12 +335,6 @@ func choose(id: String) -> void:
 	var it := _item(id)
 	if it.is_empty() or str(it.why) != "":
 		return
-	if not job.is_empty():                                    # UI4: picked, or taken off again; more may follow
-		job.click.call(id)
-		for o in items:
-			o["gold"] = job.none.call() if o.id == "" else job.has_.call(o.id)
-			o.tile.queue_redraw()
-		return
 	var h = _house()
 	var g := good
 	var me := hid
@@ -420,8 +360,6 @@ func _item(id: String) -> Dictionary:
 
 
 func _house():
-	if not job.is_empty():
-		return job if job.still.call() else null
 	for h in field.plots.houses:
 		if field.house_id(h) == hid and int(h.get("town", 0)) == tid:
 			return h
@@ -433,7 +371,7 @@ func takes(e: InputEvent) -> bool:
 	if not is_open():
 		return false
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
-		finish()
+		put_away(true)
 		return true
 	if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if e.pressed:
@@ -442,7 +380,7 @@ func takes(e: InputEvent) -> bool:
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_press = Vector2.INF
 			if e.button_index == MOUSE_BUTTON_RIGHT:
-				finish()
+				put_away(true)
 			else:
 				var id := at_mouse(e.position)
 				if id != "-":
@@ -462,11 +400,6 @@ func at_mouse(pos: Vector2) -> String:
 			if it.id != "" and (it.at as Vector2).distance_to(sv.at) < 0.5 and str(it.kind) == str(sv.kind):
 				return str(it.id)
 	var h = field.house_under(pos)
-	if not job.is_empty():
-		for it in items:
-			if h != null and it.get("house") != null and field.house_id(it.house) == field.house_id(h):
-				return str(it.id)
-		return "" if sv != null and is_same(sv, job.s) else "-"
 	return "" if h != null and field.house_id(h) == hid else "-"
 
 
@@ -654,7 +587,7 @@ class Tile extends Control:
 				if e.pressed:
 					_down = e.global_position
 				elif _down.distance_to(e.global_position) < 6.0:
-					view.finish.call_deferred()
+					view.put_away.call_deferred(true)
 				if not e.pressed:
 					_down = Vector2.INF
 			elif e.pressed and not e.alt_pressed:
@@ -671,7 +604,7 @@ class Tile extends Control:
 			draw_style_box(DeliverView.box(Color.TRANSPARENT, int(T.corner) + 4, DeliverView.col("gold"), float(T.gold), 2.0 + float(T.gold)), r)
 		if it.id == "":
 			draw_style_box(DeliverView.box(DeliverView.panel(), int(T.corner), DeliverView.col("grey"), 1.0), r)
-			var g := GameUI.icon(Track.icon_of(view.good)) if view.job.is_empty() else null
+			var g := GameUI.icon(Track.icon_of(view.good))
 			if g != null:
 				draw_texture_rect(g, _fit(g, Rect2(7, 7, 36, 36)), false)
 			draw_string(font, Vector2(51, size.y * 0.5 + 6.0), DeliverView.W("nearest"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.word_font), GameUI.col("text"))
@@ -679,18 +612,14 @@ class Tile extends Control:
 			var p := GameUI.icon(str(it.kind))
 			if p != null:
 				draw_texture_rect(p, _fit(p, Rect2(59 + w, 9, 44, 32)), false)
-			if view.job.is_empty():
-				DeliverView.chevrons(self, Vector2(size.x - 19.0, size.y * 0.5), it.pace, c, float(T.mark))
+			DeliverView.chevrons(self, Vector2(size.x - 19.0, size.y * 0.5), it.pace, c, float(T.mark))
 			return
 		if no:
 			modulate = Color(1, 1, 1, 0.75)
 		draw_style_box(DeliverView.box(DeliverView.panel(), int(T.corner), c, float(T.border)), r)
-		var pic := GameUI.icon(str(it.kind)) if not it.has("pic") else CardKit.pic(str(it.pic))
+		var pic := GameUI.icon(str(it.kind))
 		if pic == null:
 			pic = GameUI.icon("store_house")
-		if it.get("small", false):
-			draw_texture_rect(DeliverView.faint(str(it.get("pic", it.kind)), pic) if no else pic, _fit(pic, Rect2(4, 4, size.x - 8.0, size.y - 8.0)), false)
-			return
 		if pic != null:
 			draw_texture_rect(DeliverView.faint(str(it.kind), pic) if no else pic, _fit(pic, Rect2((size.x - float(T.picture[0])) * 0.5, 7.0, float(T.picture[0]), float(T.picture[1]))), false)
 		if no:

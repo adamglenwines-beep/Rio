@@ -310,9 +310,7 @@ static func made(T: Dictionary, L: Dictionary) -> int:
 
 ## How many more crates of a good this place takes (the loose heap is small: trades.json stores.loose_stone), those on their way counted.
 static func room_at(T: Dictionary, place: String, good: String) -> int:
-	if place != HEAP:
-		return StoreRules.room_at(T, place, good)
-	if not has(good):
+	if place != HEAP or not has(good):
 		return 1 << 30
 	return maxi(0, int(Trades.cfg.stores.loose_stone) - LiveFish.held_food(T, HEAP, good) - _coming(T, HEAP, good))
 
