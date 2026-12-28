@@ -1179,8 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-<<<<<<< ours
-=======
 ## v1.500 · Furniture maker
 - A new house function in the menu of small pictures: **Furniture maker** (third group, violet front). Nothing stands outside the house: no planks, no bench, no chairs.
 - **Who wants it:** families from level 3 up. Each wants one piece every 4 sunrises (about once a month). Levels 1 and 2 do not ask for it.
@@ -1194,7 +1192,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - The scripted game makes one too. Beside the same game without it: level 4 on day 50 in both; on day 90, 118 families instead of 115, 178 coin of rent instead of 170, 399 timber in stock instead of 1026.
 - In a first run the stock fell to 2. That was not the makers alone: a boat took 24 timber every day to the second town, where 700 lay unused. The scripted player now sends it every 4 days. A real player can make the same mistake.
 
->>>>>>> theirs
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
