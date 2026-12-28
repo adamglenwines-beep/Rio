@@ -226,12 +226,31 @@ func _BOTH() -> void:
 
 func _PICTURES() -> void:
 	var s := _store()
+	var dt := float(Coin.cfg.rent.every_seconds) / 960.0
+	for k in int(QA.arg("days", "2.3").to_float() * 960.0):    # (days of play first, so that something lies in the store)
+		f._play_tick(dt)
+		if k % 240 == 0:
+			await _frames(1)
+	print("  the store after that: ", LiveDay.of(LiveFish.towns[int(s.get("town", 0))]).have(StoreFacts.key_of(f, s)))
 	await _open(s)
 	await _secs(30.0)
-	await press("Good_fish")
+	await press("Good_" + QA.arg("good", "fibre"))
 	await _frames(20)
 	await _panel("sh1-card")
 	await press("from_add")
 	await _frames(40)
 	await _panel("sh1-map")
 	await pt._in_press("PickDone", f.deliver_view)
+	await _open(s)
+	await press("Crew_porter")
+	await press("CrewMore")
+	await _frames(10)
+	await _panel("sh1-workers")
+	var b := Towns.book(int(s.get("town", 0)))
+	b.purse = maxi(int(b.purse), 100)
+	for g in ["stone", "wood"]:
+		Stock.put(b, g, maxi(0, 10 - int(b.stock.get(g, 0))), "test")
+	card()._look()
+	await press("Upgrade")
+	await _frames(20)
+	await _panel("sh1-level2")

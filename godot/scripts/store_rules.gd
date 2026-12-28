@@ -2,7 +2,7 @@ class_name StoreRules
 extends RefCounted
 ## SH1 (28 Dec 2026, Adam): what a store house takes in. Rules only, no drawing. Numbers: data/store_house.json.
 ##
-##   Space    a level 1 store has 100 spaces, level 2 200, shared by all goods (stone takes 2). More than that is never thrown away: the store only takes nothing more in.
+##   Space    a level 1 store has 100 spaces, level 2 200, shared by all goods (stone takes 2). More than that is never thrown away: a store that holds more (from an older game) only takes each good up to its first number, and only when its maker has no room left.
 ##   Range    for each good [fetch below, fill to]: below the first number it is fetched, up to the second; then nobody sets out for it until there is less than the first again.
 ##   Never    goods the player does not allow here are not brought. What is there stays until it is used.
 ##   Loads    who fills a store waits for a full load, unless the store has none, the food would spoil this night, or the maker has no room left (part()).
@@ -164,14 +164,14 @@ static func choose(T: Dictionary, P: Dictionary, there: Dictionary, stores: Arra
 		for s in stores:
 			var h: Dictionary = there.get(str(s[0]), {})
 			var S: Dictionary = P.stores.get(str(s[0]), {})
-			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), int(h.get("", 0)), _kept(S, h, good) if not S.is_empty() else 0, u) > 0:
+			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), int(h.get("", 0)), _kept(S, h, good) if not S.is_empty() else Vector2i.ZERO, u) > 0:
 				return s
 	return stores[0]
 
 
 ## How many crates of a good fit into this store: S = plan.stores[key], there = crates of it there and on their way, used = the spaces taken. urgent: up to the high number, also while nobody would set out for it
-## (what lies on a quay; a maker who has no room left). kept = the spaces kept free for the others, once there is enough of this one (_kept).
-static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, there: int, used: int, kept := 0, urgent := false) -> int:
+## (what lies on a quay; a maker who has no room left). kept = the spaces kept free for the others (_kept): x once there is enough of this one, y (their first few crates) always.
+static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, there: int, used: int, kept := Vector2i.ZERO, urgent := false) -> int:
 	if S.is_empty():
 		return 1 << 30
 	if S.never.has(good):
@@ -181,7 +181,16 @@ static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, the
 		return 0
 	var w := takes(good)
 	var free_ := int(S.most) - used
-	return maxi(0, mini(int(R[1]) - there, maxi(mini(int(R[0]) - there, floori(float(free_) / w)), floori(float(free_ - kept) / w))))
+	if free_ < 0 and urgent:                                  # (it holds more than its space, from before there was one: that does not keep the others out for good, each comes in up to its first number)
+		return maxi(0, int(R[0]) - there)
+	var first := mini(first_of(S, good) - there, floori(float(free_) / w))
+	var low := mini(int(R[0]) - there, floori(float(free_ - kept.y) / w))
+	return maxi(0, mini(int(R[1]) - there, maxi(maxi(first, low), floori(float(free_ - kept.x) / w))))
+
+
+## The first crates of a good, for which there is always room: of what the works of the town use, and of what no stall sells (S.first, laid with the plan). A store full of timber let the baker's flour lie at the mill.
+static func first_of(S: Dictionary, good: String) -> int:
+	return mini(int(cfg.range.first), int(_range(S, good)[0])) if (S.get("first", {}) as Dictionary).has(good) else 0
 
 
 ## The range of a good in a store of the plan (looked up once a plan).
@@ -197,34 +206,41 @@ static func comes(P: Dictionary, store: String, good: String) -> void:
 		(P.stores[store].get_or_add("goods", {}) as Dictionary)[good] = true
 
 
-## The spaces to be left for the other goods that are brought here, so that each can reach its first number. h: {good: crates there and on their way}.
-static func _kept(S: Dictionary, h: Dictionary, good: String) -> int:
-	if not bool(cfg.range.keep_free):
-		return 0
-	var n := 0
-	for g in S.get("goods", {}):
-		if g != good and not S.never.has(g):
-			n += maxi(0, int(_range(S, g)[0]) - int(h.get(g, 0))) * takes(g)
+## The spaces to be left for the other goods: x = so that each that is brought here can reach its first number, y = so that there is room for the first crates of each (first_of). h: {good: crates there and on their way}.
+static func _kept(S: Dictionary, h: Dictionary, good: String) -> Vector2i:
+	var n := Vector2i.ZERO
+	for L: Array in _lows(S, ""):
+		if L[0] != good:
+			var is_ := int(h.get(L[0], 0))
+			n += Vector2i(maxi(0, L[1] - is_), maxi(0, L[4] - is_)) * int(L[3])
 	return n
 
 
 ## The same from what the rules keep.
-static func _kept_now(S: Dictionary, D: LiveDay, store: String, good: String) -> int:
-	if not bool(cfg.range.keep_free):
-		return 0
+static func _kept_now(S: Dictionary, D: LiveDay, store: String, good: String) -> Vector2i:
 	if not S.has("lows"):                                     # (once a plan: it is asked for every maker who waits)
-		S["lows"] = []
-		for g: String in S.get("goods", {}):
-			if not S.never.has(g):
-				S.lows.append([g, int(_range(S, g)[0]), store + "|" + g, takes(g)])
-	var n := 0
+		S["lows"] = _lows(S, store + "|")
+	var n := Vector2i.ZERO
 	var have := D.have(store)
 	for L: Array in S.lows:
 		if L[0] != good:
 			var is_: int = have.get(L[0], 0)
 			if is_ < L[1]:
-				n += maxi(0, L[1] - is_ - D.on_road(L[2])) * L[3]
+				is_ += D.on_road(L[2])
+				n += Vector2i(maxi(0, L[1] - is_), maxi(0, L[4] - is_)) * int(L[3])
 	return n
+
+
+## [good, its first number (or, if it is not brought here, its first crates), before + good, the spaces a crate takes, its first crates] of all goods for which space is kept free here.
+static func _lows(S: Dictionary, before: String) -> Array:
+	var out := []
+	if bool(cfg.range.keep_free):
+		var G: Dictionary = S.get("goods", {})
+		for g: String in G.keys() + (S.get("first", {}) as Dictionary).keys().filter(func(x): return not G.has(x)):
+			if not S.never.has(g):
+				var f := first_of(S, g)
+				out.append([g, int(_range(S, g)[0]) if G.has(g) else f, before + g, takes(g), f])
+	return out
 
 
 # ---------------------------------------------------------------- while the day goes on
@@ -311,9 +327,9 @@ static func part(T: Dictionary, D: LiveDay, place: String, store: String, good: 
 	return false
 
 
-## The maker of these goods would have to stop: what he makes in a day no longer fits at his door.
+## The maker of these goods would have to stop: what he makes in a day no longer fits at his door. (A mill and a boat never stop: for them it is so when door_days days of it lie there.)
 static func door_full(T: Dictionary, D: LiveDay, e: LiveDay.Land) -> bool:
-	return e.L.has("door_most") and int(D.have(e.key).get(e.good, 0)) + int(e.L.n) > int(e.L.door_most)
+	return int(D.have(e.key).get(e.good, 0)) + int(e.L.n) > int(e.L.get("door_most", int(e.L.n) * int(cfg.loads.door_days)))
 
 
 ## The building's number has changed (LiveFish.place_gone): no(old name) -> new name, "" = gone.

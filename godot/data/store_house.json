@@ -18,7 +18,7 @@
   }
  },
  "range": {
-  "about": "[fetch below, fill to] for each good while the player has set nothing, at level 1; at other levels times the store's space / the space of a level 1 store house. Below the first number it is fetched, up to the second one; between the two nobody sets out for it. The space that the other goods brought here still need to reach their first number is kept free for them (keep_free), so that no good fills the store alone and none is shut out. Claude's pick; stone and wood are what a growing town uses most of. step = one click on - or +.",
+  "about": "[fetch below, fill to] for each good while the player has set nothing, at level 1; at other levels times the store's space / the space of a level 1 store house. Below the first number it is fetched, up to the second one; between the two nobody sets out for it. The space that the other goods brought here still need to reach their first number is kept free for them (keep_free), so that no good fills the store alone and none is shut out. first: so many crates of every good that a works of the town uses, or that no stall sells, always find room, also where another store gets it: the other goods never take these spaces. Claude's pick; stone and wood are what a growing town uses most of. step = one click on - or +.",
   "default": [
    4,
    12
@@ -118,11 +118,13 @@
     6
    ]
   },
-  "keep_free": true
+  "keep_free": true,
+  "first": 3
  },
  "loads": {
-  "about": "Who fills a store waits for a full load (what he empties on one round counts), unless the store has none of that good, the food would spoil this night, or the maker has no room left at his door. on = false: as before. wait_most_h: after so many hours it goes all the same, so that the last crates of a maker who has stopped do not lie there for ever (Claude's pick).",
+  "about": "Who fills a store waits for a full load (what he empties on one round counts), unless the store has none of that good, the food would spoil this night, or the maker has no room left at his door. on = false: as before. door_days: a mill or a boat has no room left when so many days of its goods lie there. wait_most_h: after so many hours it goes all the same, so that the last crates of a maker who has stopped do not lie there for ever (Claude's pick).",
   "on": true,
+  "door_days": 3,
   "wait_most_h": 72.0
  },
  "workers": {

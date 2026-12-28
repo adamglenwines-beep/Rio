@@ -98,6 +98,29 @@ func _space() -> void:
 	LiveFish.advance(T, 12.0)
 	ok(has(T, "store:0", "wood") == 300, "what is there stays")
 	ok(sent(T, "store:0") == 0 and has(T, "store:0", "clay") == 0 and has(T, "store:1", "clay") + sent(T, "store:1") == 3, "the clay went to the other store")
+	# over-full and no other takes it (an older game's store): it waits until the maker has no room left, then comes in up to its first number
+	T = town({"clay": 3})
+	T.plan.landings[0].others = []
+	lay(T, "store:0", {"wood": 300})
+	LiveFish.advance(T, 12.0)
+	ok(has(T, "store:0", "clay") == 0 and has(T, "land:hclay#clay", "clay") == 3, "an over-full store takes nothing while the maker has room")
+	T = town({"clay": 3})
+	T.plan.landings[0].others = []
+	T.plan.landings[0].door_most = 3
+	lay(T, "store:0", {"wood": 300})
+	LiveFish.advance(T, 12.0)
+	ok(has(T, "store:0", "clay") == 3, "and then it takes it, so that no works stands still for good")
+	lay(T, "store:0", {"clay": 2})
+	ok(StoreRules.room_at(T, "store:0", "clay") == 0 and StoreRules.room_at(T, "store:0", "wood") == 0, "up to its first number, and no more of what fills it")
+	# timber never takes the place of the first crates of what the works use, though they are brought to another store today
+	T = town({"wood": 60})
+	T.plan.landings[0].others = []
+	T.plan.stores["store:0"]["first"] = {"flour": true, "stone": true}
+	lay(T, "store:0", {"tiles": 80})
+	for d in 3:
+		LiveFish.advance(T, 10.0 + d * 3.0)
+	ok(LiveDay.of(T).used("store:0") == 91, "timber leaves 3 spaces for flour and 6 for stone (%d)" % LiveDay.of(T).used("store:0"))
+	ok(StoreRules.room_at(T, "store:0", "flour") >= 3 and StoreRules.room_at(T, "store:0", "stone") >= 3 and StoreRules.room_at(T, "store:0", "wood") == 0, "and they find it")
 	# both full: it waits at the maker's, and goes as soon as there is room
 	T = town({"clay": 4})
 	lay(T, "store:0", {"wood": 100})

@@ -2204,14 +2204,28 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 			known[k] = so.get("way_from", {})
 	if plan.stores.is_empty():
 		return
-	var sells := {}                                            # good -> the staffed stalls that sell it
+	var sells := {}                                            # good -> the stalls that sell it: those somebody keeps, and those nobody keeps that the store houses serve (else it would lie at the maker's for good)
+	var served := {}
+	for li in plan.links:
+		if str(li.to).begins_with("stall:"):
+			served[str(li.to) + "|" + str(li.goods[0])] = true
 	for st in w.get("stalls", []):
-		if bool(st.get("staffed", false)) and int(st.service) < idx.size():
+		if int(st.service) < idx.size():
 			var k: String = key_of.call("stall", int(st.service))
-			if at_key.has(k):
+			if at_key.has(k) and (bool(st.get("staffed", false)) or served.has(k + "|" + GoodsLive.key_of(str(st.good)))):
 				(sells.get_or_add(GoodsLive.key_of(str(st.good)), []) as Array).append(k)
 				name_[k] = Choices.name_at("stall", at_key[k])
 				known[k] = st.get("way_from", {})
+	var first := {}                                            # the goods whose first crates always find room in a store: what the works use, and what no stall sells
+	for li in plan.links:
+		if str(li.to).begins_with("in:"):
+			for g in li.goods:
+				first[str(g)] = true
+	for L in plan.landings:
+		if plan.stores.has(str(L.get("to", ""))) and not sells.has(str(L.get("good", "fish"))):
+			first[str(L.get("good", "fish"))] = true
+	for k in plan.stores:
+		plan.stores[k]["first"] = first
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var there := StoreRules.tally(T, plan.stores)
 	var far := func(L: Dictionary, k: String) -> float:       # (a door's way is known to the day's sum; only a boat's is looked for)
