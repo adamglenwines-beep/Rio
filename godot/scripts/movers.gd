@@ -7,8 +7,6 @@ extends RefCounted
 ## v1.277: times are seconds since dawn at the slow speed (Coin.clock), not hours: the night's hours pass quickly, and
 ## nobody should run because of it. The hours in movers.json are turned into seconds by secs().
 
-const OwnStairs := preload("res://scripts/own_stairs.gd")
-
 static var cfg := {}
 static var pace := 1.0                 # v1.277: Menu, Movers: slower or faster than movers.json's speed
 
@@ -69,17 +67,9 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 		return PackedVector2Array()
 	var rev := PackedVector2Array([b])
 	var j := int(B[0])
-	var over := PackedInt32Array()                              # N5b: over stairs he placed, where that is hardly further
-	if not OwnStairs.ends.is_empty() and max_grade < 0.0:
-		over = OwnStairs.way_over(hh, As, hh.own_hooks(Bs, b), be, a, b)
-	if not over.is_empty():
-		j = over[0]
 	rev.append_array(hh.between(b, j, Bs))                      # P1: round the water, where the straight way to the lane is not dry
 	var first := j
-	for i in over:
-		rev.append(hh._p[i])
-		first = i
-	while over.is_empty() and j >= 0:
+	while j >= 0:
 		rev.append(hh._p[j])
 		first = j
 		j = prev[j]
