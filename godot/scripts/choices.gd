@@ -60,6 +60,12 @@ static func clear(book: Dictionary, side: String, place: String, good := "") -> 
 	_clean(book)
 
 
+## Everything picked for this place, whatever the good.
+static func clear_place(book: Dictionary, side: String, place: String) -> void:
+	_table(book, side).erase(place)
+	_clean(book)
+
+
 ## A store house that is never to supply this stall.
 static func stops(book: Dictionary, place: String, other: String) -> bool:
 	return (of(book).get("never", {}).get(place, []) as Array).has(other)

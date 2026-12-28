@@ -114,7 +114,7 @@ static func places(f, h: Dictionary) -> Array:
 
 ## What is chosen for this house: a name as in places(), "" = the nearest.
 static func chosen(f, h: Dictionary) -> String:
-	var P := Choices.picked(Towns.book(int(h.get("town", 0))), "to", "land:" + str(f.house_id(h)))
+	var P := Choices.picked(Towns.book(int(h.get("town", 0))), "to", "land:" + str(f.house_id(h)), f.live_good_of(str(h.get("use", "home"))))
 	return "" if P.is_empty() else str(P[0])
 
 
@@ -129,7 +129,21 @@ static func goes_to(f, h: Dictionary) -> String:
 	return ""
 
 
-## The click: all this house brings goes there from now on; "" = the nearest again.
+## The click: what this house brings goes there from now on; "" = the nearest again. A store house takes all of it. A stall only what it sells: the choice is kept for those goods, so a woodcutter whose firewood goes
+## to a wood store still brings his timber to the nearest store house, and a house that gets another trade is not held to a stall that does not sell its new goods.
 static func send(f, h: Dictionary, name_at: String) -> void:
-	Choices.only(Towns.book(int(h.get("town", 0))), "to", "land:" + str(f.house_id(h)), "", name_at)
+	choose(f, h, name_at)
 	f.live_replan(int(h.get("town", 0)))
+
+
+static func choose(f, h: Dictionary, name_at: String) -> void:
+	var b := Towns.book(int(h.get("town", 0)))
+	var me := "land:" + str(f.house_id(h))
+	Choices.clear_place(b, "to", me)
+	if not name_at.begins_with("stall:"):
+		Choices.only(b, "to", me, "", name_at)
+		return
+	for sv in f.services:
+		if Choices.name_at("stall", sv.at) == name_at and Trades.sells(str(sv.kind)):
+			for g in [str(Trades.cfg.stalls[str(sv.kind)].good)] + Trades.cfg.stalls[str(sv.kind)].get("also", []):
+				Choices.pick(b, "to", me, GoodsLive.key_of(str(g)), name_at)

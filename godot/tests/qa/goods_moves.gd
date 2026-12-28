@@ -12,7 +12,7 @@ var good := 0
 
 ## O12: this house's goods go there ("" = the nearest).
 func _send_to(h: Dictionary, name_at: String) -> void:
-	Choices.only(Towns.book(int(h.get("town", 0))), "to", "land:" + PlotField.house_id(h), "", name_at)
+	CarryChoices.choose(f, h, name_at)
 
 
 func run(m_) -> void:

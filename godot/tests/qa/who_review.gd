@@ -1,7 +1,7 @@
 extends RefCounted
 ## O12, the fresh reviewer: what a player does in the middle of something else, with a real mouse and real keys on the late town: "Deliver to" open and then a tool, a card, a good, another town, a deleted house;
 ## the view dragged and zoomed with the mouse on a pill or a mark; everybody forbidden on the way to a nearer stall and allowed again; a cart shed that goes; cards of carriers with two boats at one quay.
-##   xvfb-run ... godot --path godot --rendering-driver opengl3 ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/who_review.gd [--only=open,pills,near]
+##   xvfb-run ... godot --path godot --rendering-driver opengl3 ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/who_review.gd [--only=goods,open,pills,near]
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f: PlotField
@@ -38,7 +38,7 @@ func run(m_) -> void:
 		f.live_replan(t)
 	hand.tid = tid
 	f.show_town(tid)
-	for p in QA.arg("only", "open,pills,near").split(","):
+	for p in QA.arg("only", "goods,open,pills,near").split(","):
 		await call("_" + p)
 	print("QA who_review: done, %d checks, %d faults" % [n, bad + hand.bad])
 	m.get_tree().quit(1 if bad + hand.bad > 0 else 0)
@@ -100,7 +100,7 @@ func _open() -> void:
 	f.show_town(tid, true)
 	await hand._look(h.m, 90.0)
 	await hand._open(h)                                         # another card
-	f.picked = f.plots.houses.filter(func(x): return x.has("pid") and f.house_id(x) != f.house_id(h))[0]
+	f.picked = f.plots.houses.filter(func(x): return x.has("pid") and f.house_id(x) != f.house_id(h))[0].m
 	f._fill_picker()
 	await hand._frames(40)
 	_ok(_clean(), "another card: the choosing goes")
@@ -120,11 +120,11 @@ func _open() -> void:
 		await hand._frames(1)
 	Growth.speed = "paused"
 	_ok(f.deliver_view.is_open(), "it stays while the town goes on")
-	var tw: Array = f.deliver_view.items.map(func(it): return it.at)
-	f.plots.houses.erase(h)                                      # the house itself is gone
+	var all: Array = f.plots.houses.duplicate()                   # the house itself is gone
+	f.plots.houses.assign(all.filter(func(x): return f.house_id(x) != f.house_id(h)))
 	await hand._frames(40)
 	_ok(_clean(), "its house is gone: the choosing goes")
-	f.plots.houses.append(h)
+	f.plots.houses.assign(all)
 	await hand._frames(5)
 
 
@@ -181,6 +181,38 @@ func _pills() -> void:
 	Track.stop()
 	await hand._frames(5)
 	_ok(S.pills.is_empty(), "no good: no pills")
+
+
+## A stall chosen for one of the goods of a house leaves its other goods alone, and a house with another trade is not held to it.
+func _goods() -> void:
+	var seen := 0
+	for h in f.plots.houses:
+		var t := int(h.get("town", 0))
+		if not h.has("pid") or CarryChoices.goes_to(f, h) == "":
+			continue
+		var all := func() -> Array: return LiveFish.towns[t].plan.landings.filter(func(L): return str(L.house).get_slice("#", 0) == f.house_id(h))
+		if all.call().size() < 2:
+			continue
+		for p in CarryChoices.places(f, h):
+			if str(p.why) != "" or not str(p.name_at).begins_with("stall:"):
+				continue
+			seen += 1
+			CarryChoices.send(f, h, p.name_at)
+			_ok(CarryChoices.goes_to(f, h) == str(p.name_at) and CarryChoices.chosen(f, h) == str(p.name_at) and not all.call().any(func(L): return L.has("barred")), "%s to a stall: nothing else of the house is stopped" % h.use)
+		CarryChoices.send(f, h, "")
+		_ok(CarryChoices.chosen(f, h) == "", "and the nearest again")
+	_ok(seen > 0, "%d choices of houses with two goods" % seen)
+	for h in f.plots.houses:
+		if f.live_good_of(str(h.get("use", "home"))) == "fish":
+			for p in CarryChoices.places(f, h):
+				if str(p.why) == "" and str(p.name_at).begins_with("stall:"):
+					var was := str(h.use)
+					CarryChoices.send(f, h, p.name_at)
+					h.use = "potter"
+					_ok(CarryChoices.chosen(f, h) == "" and Choices.allows(Towns.book(int(h.town)), "pottery", "land:" + f.house_id(h), "store:1.0,1.0"), "a fisher sent to a fish stall becomes a potter: his pots go to the nearest")
+					h.use = was
+					CarryChoices.send(f, h, "")
+					return
 
 
 ## Everybody forbidden on the way to a nearer stall, then allowed again: a day each. And the same on the way to the store house.

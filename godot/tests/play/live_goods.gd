@@ -69,7 +69,7 @@ func _rc4_test(arg: String) -> void:
 		for o in CarryChoices.places(game.field, h).filter(func(p): return str(p.why) == ""):
 			var is_store := str(o.name_at).begins_with("store")
 			if (way == "store") == is_store:
-				Choices.only(Towns.book(int(h.town)), "to", "land:" + game.field.house_id(h), "", o.name_at)
+				CarryChoices.choose(game.field, h, o.name_at)
 				n += 1
 				break
 	if mules:
@@ -186,7 +186,7 @@ func _rc4_card() -> void:
 		var good: bool = was and given == (1 if nm == "MuleMore" else 0)
 		ok = ok and good
 		print("RC4 CARD: '%s' at Mules locked here: the boat leg now has %d mule(s), without waiting for a sunrise: %s" % ["+" if nm == "MuleMore" else "-", given, "PASS" if good else "FAIL"])
-	Choices.only(Towns.book(int(h.town)), "to", "land:" + hid, "", opts[0].name_at)
+	CarryChoices.choose(game.field, h, opts[0].name_at)
 	var kept: Dictionary = Choices.of(Towns.book(int(h.town))).duplicate(true)
 	var data = LiveFish.to_save()
 	LiveFish.from_save(str_to_var(var_to_str(data)))
