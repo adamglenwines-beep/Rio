@@ -70,6 +70,10 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
+	var piles := SitePiles.new()                               # O11: what has come to a building site
+	piles.name = "SitePiles"
+	piles.field = self
+	add_child(piles)
 	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
 	anglers.name = "Anglers"
 	anglers.field = self
@@ -574,8 +578,23 @@ func walk_facts() -> Dictionary:
 			_land_ways = {}
 			_cart_ways = {}
 			_way_cache = {}
+			_led_near = {}
+		_forget_ways(feet().look_blocks())
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
 	return _walk
+
+
+## O11: these houses and buildings have come or gone: the ways that led round there, or go through one now, are looked for afresh.
+func _forget_ways(blocks: Array) -> void:
+	if blocks.is_empty() or _land_ways.is_empty():
+		return
+	for key in _land_ways.keys():
+		var near = _led_near.get(key)
+		var box := FootWays._box(_land_ways[key])
+		if blocks.any(func(S): return near != null and (near as Rect2).intersects(S[0]) or box.intersects(S[0]) and not Geometry2D.intersect_polyline_with_polygon(_land_ways[key], S[1]).is_empty()):
+			_land_ways.erase(key)
+			_led_near.erase(key)
+			_way_cache = {}
 
 
 func walk_map(on: Households = null) -> Households:
