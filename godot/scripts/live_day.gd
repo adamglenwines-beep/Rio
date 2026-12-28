@@ -118,7 +118,7 @@ var _links_from := {}                  # place -> {good: the ways that start the
 var _links_to := {}                    # place -> the ways that end there
 var _lands_to := {}                    # "place|good" -> the landings whose goods go there
 var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
-var piles := {}                        # O11 step 7: the ways to the quay's piles and the store houses (BoatsLive.moment)
+var piles: BoatsLive.Piles = null      # O11 step 7: what the boats take, looked up once (BoatsLive.moment)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 var salts := {}                        # and the salting houses' own places
 var salt_from := INF                   # from this hour on they take leftovers
@@ -217,7 +217,7 @@ func build() -> void:
 		sold[g] = StockLive.serves(g)
 	half = {}
 	ways = []
-	piles = {}
+	piles = null
 	salts = {}
 	salt_from = Salting.from_hour()
 	stock_is = null
