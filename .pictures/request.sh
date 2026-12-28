@@ -1,5 +1,7 @@
-AT='/home/user/wt/ground'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-ground'
-LIMIT=1740
+AT='/home/user/wt/wood'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wood'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/ground/p1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ground.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/ground/p1' '--qasave=late' '--each=2' '--cost')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/wood2-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/wood2-fresh.log')
+export T='2600'
+export QUIET='1500'

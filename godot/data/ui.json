@@ -76,7 +76,8 @@
    "potter": "pottery",
    "baker": "bread",
    "olive_grower": "olives",
-   "olive_press": "olive_press"
+   "olive_press": "olive_press",
+   "furniture_maker": "furniture"
   }
  },
  "sizes": {
@@ -259,11 +260,11 @@
    "room": "Room for %d more in approved plots and houses.",
    "room_none": "No room for more: approve more plots.",
    "waiting": "%d families are waiting for a home.",
-   "porters": "Porters: %d free of %d today.",
-   "mules": "Mules: %d free of %d today.",
-   "carts": "Carts: %d free of %d today.",
-   "carry_off": "Carrying takes no carriers in this game (Test tools).",
-   "carry_waiting": "Goods left waiting for a carrier today: %d.",
+   "porters": "Porters: %d free of %d now.",
+   "mules": "Mules: %d free of %d now.",
+   "carts": "Carts: %d free of %d now.",
+   "carry_off": "Nobody carries in this game (Test tools).",
+   "carry_waiting": "Waiting for a carrier now: %d crates.",
    "boat": "%s: %d free of %d",
    "boat_free": "  %d free",
    "no_boats": "The town has no boats.",
@@ -372,6 +373,7 @@
    "lemon_grower": {"name": "Lemon grower", "from": [], "to": ["lemon_grower"], "line": "Near a lemon terrace", "no": "No lemons near"},
    "fibre_gatherer": {"name": "Fibre gatherer", "from": [], "to": ["fibre_gatherer"], "line": "Near the fibre field", "no": "No fibre near"},
    "baker": {"name": "Baker", "from": [], "to": ["bread"], "line": "Needs flour"},
+   "furniture_maker": {"name": "Furniture maker", "from": ["wood"], "to": ["furniture"], "line": "Needs wood"},
    "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
    "osteria_house": {"name": "Osteria", "from": [], "to": ["osteria"], "line": "Touches a piazza", "no": "No piazza beside it"},
    "clothing_workshop": {"name": "Clothing workshop", "from": ["fibre_gatherer"], "to": ["clothing_workshop"], "line": "Needs fibre"},
@@ -431,13 +433,6 @@
    "icon": "res://ui/tools/build.svg",
    "name": "Build",
    "tip": "Place a building. Each costs coin."
-  },
-  {
-   "id": "gaps",
-   "key": "U",
-   "icon": "res://ui/tools/gap.svg",
-   "name": "Fill a gap",
-   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden."
   },
   {
    "id": "logistics",
@@ -857,6 +852,7 @@
    "cloth": "fibre_gatherer",
    "oil": "lemon_grower",
    "pottery": "store_house",
+   "furniture": "furniture",
    "delicacy": "shellfish",
    "piazza": "well",
    "luxury": "trade_post"
@@ -871,6 +867,7 @@
    "cloth",
    "oil",
    "pottery",
+   "furniture",
    "delicacy",
    "luxury",
    "osteria"
@@ -897,7 +894,7 @@
     "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "rods": "Rods", "rods_n": "%d, from the shore", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle", "rests": "Resting", "rests_all": "%d %s in town: enough", "rests_some": "%d of %d families: %d %s in town"},
     "auto_level": "Upgrade every Lvl %d house when ready",
     "auto": "Upgrade every house when ready",
-    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
+    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "furniture": "Furniture", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
     "tax_day": "+%d a day",
     "tax_week": "+%d a week",
     "tax": "Tax",
@@ -1169,7 +1166,9 @@
   "mule": "%d by mule",
   "cart": "%d by cart",
   "nothing": "nothing",
-  "waited": "%d waited for a carrier."
+  "waited": "%d waited for a carrier.",
+  "stock_now": " %d in stock",
+  "stock_road": ", %d to come in"
  },
  "chain": {
   "about": "v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points. v1.172: back to Adam's locked template (the inputs meet in the works on the right, the market at the end), with store houses on a day good's way to the market, time spans (the production records' spans; span = the one it opens on, 1 = Week) and, as he chose, the other places a good went as one quiet line: also = the words for each records reason (the order here is the order in the line).",

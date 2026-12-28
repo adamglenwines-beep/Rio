@@ -82,7 +82,7 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 		rev.append(hh._p[j])
 		first = j
 		j = prev[j]
-	var way_on := hh.between(a, first, As)
+	var way_on := hh.between(a, first, As).duplicate()         # (a copy: it is the kept one, and turned round in there every second way out led back and forth, through the houses: O11)
 	way_on.reverse()
 	rev.append_array(way_on)
 	rev.append(a)
@@ -179,10 +179,9 @@ static func day_way(hh: Households, a: Vector2, b: Vector2, grade: float) -> Pac
 
 
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
-## [{"home", "stall"}]; `deliveries`: [{"from", "to", "units", "cart_ok" (no steps on the way), "after" (not before this hour)}];
-## `carriers`: {"mules": n, "carts": n}. `seed` keeps the times the same from day to day.
+## [{"home", "stall"}]. `seed` keeps the times the same from day to day. (O11: who carries goods is no trip of these: he is one of the live carriers.)
 ## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home.
-static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array, carriers: Dictionary, seed: int, gatherers := [], cache := {}, asked = null) -> Array:   # (N5c: `cache` = ways found ahead, `asked` = a list: which others it needs is only written down there, and what it gives back is worth nothing)
+static func day(hh: Households, houses: Array, sellers: Array, seed: int, gatherers := [], cache := {}, asked = null) -> Array:   # (N5c: `cache` = ways found ahead, `asked` = a list: which others it needs is only written down there, and what it gives back is worth nothing)
 	ready()
 	var out := []
 	var rng := RandomNumberGenerator.new()
@@ -212,33 +211,6 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 			continue
 		var t0 := float(cfg.seller_out) + rng.randf_range(0.0, 0.5)
 		out.append(_trip("people", p2, t0, float(cfg.seller_back) - t0 - 0.2, maxf(0.0, 1.3 - p2[-1].distance_to(sl.stall))))
-	var grade := float(Carrying.cfg.get("cart_grade", 0.2))
-	for dv in deliveries:                                   # store to stall: by cart if it can, else mule, else porter
-		var kind := "people"
-		var p3: PackedVector2Array
-		if int(carriers.get("carts", 0)) > 0:
-			p3 = way.call(dv.from, dv.to, grade)
-			if p3.size() >= 2:
-				kind = "cart"
-		if kind != "cart":
-			p3 = way.call(dv.from, dv.to, -1.0)
-			if p3.size() < 2:
-				continue
-			kind = "mule" if int(carriers.get("mules", 0)) > 0 else "people"
-		var trips := clampi(int(ceil(float(dv.units) / float(cfg.per_trip.get(kind, 2)))), 1, int(cfg.most_trips))
-		for k in trips:
-			var first := maxf(float(cfg.carry_hours[0]), float(dv.get("after", 0.0)))   # (N34: what a boat brings is not carried before the boat is there)
-			var tr := _trip(kind, p3, lerpf(first, maxf(float(cfg.carry_hours[1]), first), (k + rng.randf()) / trips), float(cfg.dwell), maxf(0.0, (1.5 if kind != "cart" else 3.0) - p3[-1].distance_to(dv.to)))
-			if dv.has("good"):                                    # RC5: what it carries on the way out, so the map can show the number
-				tr["good"] = str(dv.good)
-				tr["n"] = int(dv.units) / trips + (1 if k < int(dv.units) % trips else 0)
-			elif dv.has("looks"):                                # v1.339: only for the load seen in the cart
-				tr["looks"] = str(dv.looks)
-				tr["n"] = int(dv.units)
-			tr["why"] = str(dv.get("why", "store"))             # v1.165: what the trip is for (store, site, boat, founding)
-			out.append(tr)
-		if out.size() > int(cfg.most_movers):
-			break
 	var rng_g := RandomNumberGenerator.new()                 # their own stream, so everyone else leaves when they did before
 	rng_g.seed = seed * 31 + 5
 	for gt in gatherers:                                    # v1.281: to the trees (or the rock, the shore), pick, and home with the day's goods
