@@ -865,8 +865,6 @@ func _find_ways(list: Array) -> void:
 	var breathe := func() -> bool: return _ways_pace.over() and await _ways_pace.gone("ways", me)
 	while not list.is_empty():
 		await way_ahead(list[-1][0], list[-1][1], breathe)
-		if not _ways_pace.lost("ways", me, since) and _land_ways.has(_way_key(list[-1][0], list[-1][1])):
-			way_effort(list[-1][0], list[-1][1])                # N5c: and how much effort it is, which the plan asks next: all of them together took 0.12 s of the plan
 		if _ways_pace.lost("ways", me, since):      # (somebody else's list has begun)
 			return
 		list.pop_back()
@@ -1503,19 +1501,9 @@ var _day_told := ""                         # what it has to say
 var _day_note := ""
 
 func _input(e: InputEvent) -> void:
-	if town_behind() and _is_act(e):                          # N5c: the player does the next thing: first the town follows the last one
-		finish_rules()
 	if _day_parts.is_empty() or not (e is InputEventKey or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE)):
 		return
 	finish_day()
-
-
-## N5c: may this key or button do something to the town? (Not: the pointer moves, the wheel, the view turned, moved or tilted, Shift or Control held.)
-const VIEW_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_TAB]
-func _is_act(e: InputEvent) -> bool:
-	if e is InputEventMouseButton:
-		return e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not e.alt_pressed or e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed
-	return e is InputEventKey and e.pressed and not e.echo and (e.ctrl_pressed or e.meta_pressed or not e.keycode in VIEW_KEYS) and not e.keycode in [KEY_CTRL, KEY_META, KEY_SHIFT, KEY_ALT]
 
 
 ## All that is left of the day's end, now.
@@ -2519,7 +2507,7 @@ func _harbour_first() -> bool:
 
 
 func _live_key() -> String:
-	return "%d/%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths(), Ramps.version]   # (N5b: with the stairs and ramps he placed: carriers and shoppers went on by the old ways until a lane was drawn or the next day's sum came)
+	return "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths()]
 
 
 ## Y2 (26 Dec 2026): where the fishing boats lie, as one number: a boat that gets another berth in the middle of a day lands its fish by that one. Worked out again only when a
@@ -2629,7 +2617,7 @@ func _works_ways_ahead() -> bool:
 var _works_asked := {}                     # whose way has been asked for ahead (whether it was used or not)
 ## The efforts are of these lanes and buildings; with others they are forgotten.
 func _works_forget() -> void:
-	var sig := "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), Ramps.version]
+	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
 	if sig != _works_eff_sig:
 		_works_eff_sig = sig
 		_works_eff = {}
