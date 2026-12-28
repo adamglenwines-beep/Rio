@@ -374,7 +374,7 @@ func lines() -> void:
 	ok(not FixFacts.lies_plenty({"town": 0, "input": "fibre"}), "20 lie there and 30 are kept back: that is why")
 	# and the day's sum itself: one who has not worked today with plenty there is not told of the reserve
 	for left in [800, 9]:
-		var w := lived(ropes.merged({"stock": {"fibre": left}, "book": {"reserves": {"fibre": 10}}, "live_stock": {"doors": {"ws": {"done": 0}}}}, true))["work"] as Dictionary
+		var w := lived(ropes.merged({"stock": {"fibre": left}, "book": {"reserves": {"fibre": 10}}, "live_stock": {"doors": {"ws": {"done": 0}}, "outside": {}, "on_stalls": {}}}, true))["work"] as Dictionary
 		var said_: Array = w.why.filter(func(y): return str(y.get("input", "")) == "fibre")
 		ok(said_.size() == 1 and str(said_[0].words).contains("reserve") == (left == 9), "%d in store, 10 kept back: %s" % [left, str(said_)])
 

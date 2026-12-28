@@ -37,6 +37,15 @@ func run(m) -> void:
 							b.resize(d + 1)
 							b[d] = int(days[-1].goods[g].by[k])
 		told("day %d" % (d + 1))
+	for tid in Towns.ids():
+		var T: Dictionary = LiveFish.towns.get(tid, {})
+		for S in T.get("plan", {}).get("shoppers", []):
+			if S.has("own") and int(S.own.kinds) == 3:
+				var ate := {}
+				for g in T.ate_log[S.fam]:
+					ate[g] = true
+				if ate.size() < 3:
+					print("Food without a third kind, town %d: %s makes %s, can buy %s, ate %s, has %s" % [tid, S.fam, S.own.goods, S.options.map(func(o): return o.good), T.ate_log[S.fam], T.larder[S.fam]])
 	var keys := sum.keys()
 	keys.sort()
 	print("Food all days (%s): %s" % ["new" if OwnFood.on else "old", ", ".join(PackedStringArray(keys.map(func(k): return "%s %d" % [k, sum[k]])))])
