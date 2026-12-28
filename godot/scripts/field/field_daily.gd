@@ -2507,7 +2507,7 @@ func _harbour_first() -> bool:
 
 
 func _live_key() -> String:
-	return "%d/%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths(), Ramps.version]   # (N5b: with the stairs and ramps he placed: carriers and shoppers went on by the old ways until a lane was drawn or the next day's sum came)
+	return "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths()]
 
 
 ## Y2 (26 Dec 2026): where the fishing boats lie, as one number: a boat that gets another berth in the middle of a day lands its fish by that one. Worked out again only when a
@@ -2617,7 +2617,7 @@ func _works_ways_ahead() -> bool:
 var _works_asked := {}                     # whose way has been asked for ahead (whether it was used or not)
 ## The efforts are of these lanes and buildings; with others they are forgotten.
 func _works_forget() -> void:
-	var sig := "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), Ramps.version]
+	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
 	if sig != _works_eff_sig:
 		_works_eff_sig = sig
 		_works_eff = {}
