@@ -219,7 +219,7 @@ static func compare(f, tid: int, P: Dictionary, kind: String) -> Dictionary:
 	if kind == "land":
 		var w: Dictionary = f.land_way_between(tid, to, str(P.from_store), str(P.to_store)) if Haul.roads_on else {}
 		var L := Haul.by_land(units, g, float(w.effort) if Haul.roads_on else f.land_effort_between(tid, to), f.town_has_mules(tid), w, f.town_has_carts(tid))
-		return {"units": units, "hours": float(L.get("hours", 0.0)), "trips": int(L.get("trips", 0)), "who": str(L.get("who", "")), "can": bool(L.get("can", false))}
+		return {"units": units, "hours": float(L.get("hours", 0.0)), "trips": int(L.get("trips", 0)), "who": str(L.get("who", "")), "parts": L.get("parts", [{"who": str(L.get("who", "")), "trips": int(L.get("trips", 0))}]), "can": bool(L.get("can", false))}
 	var metres := SeaLanes.length(f.sea_path(f.haul_spot(tid), f.haul_spot(to)))
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var go := SeaSpeed.route_day(kind, metres, day_s)

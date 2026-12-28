@@ -8,7 +8,7 @@
   "sea": "#78999e", "plate": "#1a1712d6", "ring": "#f3e7ca", "ring_edge": "#33281b", "line_under": "#2b201673", "halo": "#ffd87361", "veil": "#3e5a5fc8", "no_ring": "#e0785e"
  },
  "font": {"400": "alegreya-sans-latin-400-normal", "500": "alegreya-sans-latin-500-normal", "700": "alegreya-sans-latin-700-normal", "800": "alegreya-sans-latin-800-normal", "italic": "alegreya-sans-latin-500-italic"},
- "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post", "cart": "mules"},
+ "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post"},
  "hover_s": 0.06,
  "dock": {"width": 1480, "height": 800, "list": 560, "map": [920, 626], "look_s": 0.25},
  "chart": {"rect": [-492, -657, 1415, 963], "sail": 74, "round": 3, "near": 60, "beside": 52, "apart": 44},
