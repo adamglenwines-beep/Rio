@@ -38,7 +38,7 @@ func run(m_) -> void:
 		for tid in Towns.ids():
 			if not CarryNow.town(tid).is_empty():
 				_town(tid)
-		if QA.has("out"):
+		if QA.arg("out") != "":
 			await _pictures(str(h))
 	if QA.has("times"):
 		await _times()
