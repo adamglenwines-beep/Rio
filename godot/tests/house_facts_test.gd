@@ -157,18 +157,21 @@ func _init() -> void:
 	ok(wk2.works.time == str(W.works_wait), "while goods are still coming it says the building has not started: '%s'" % wk2.works.time)
 
 	# 8. the card's text can be read on its panels (contrast by numbers, as for the other panels)
-	var lum := func(c: Color) -> float:
+	var C: Dictionary = GameUI.cfg.house_card.new.colours
+	var lum := func(c: Array) -> float:
 		var l := 0.0
 		var k := [0.2126, 0.7152, 0.0722]
 		for i in 3:
-			var v: float = c[i]
+			var v := float(c[i])
 			l += k[i] * (v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4))
 		return l
-	for pair in [["ink", "glass"], ["quiet", "glass"], ["gold", "glass"], ["good", "glass"], ["bad", "glass"], ["wait", "glass"], ["off", "glass"], ["ink", "head"], ["gold", "head"], ["white", "go"]]:   # (UI3: the dark cards' colours)
-		var la: float = lum.call(CardKit.col(pair[0]))
-		var lb: float = lum.call(CardKit.col(pair[1]))
-		var con := (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
-		ok(con >= 4.5, "%s on %s can be read: contrast %.1f (4.5 or more)" % [pair[0], pair[1], con])
+	var con := func(a: Array, b: Array) -> float:
+		var la: float = lum.call(a)
+		var lb: float = lum.call(b)
+		return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+	for pair in [["text", "panel"], ["text", "box"], ["text", "box_alt"], ["quiet", "panel"], ["quiet", "box"], ["green", "box"], ["amber", "box"], ["red", "box"], ["red", "tile_short"],
+			["head_text", "head"], ["head_text", "table_head"], ["button_text", "button"], ["hover_text", "hover_bg"], ["green", "panel"], ["red", "panel"], ["amber", "panel"]]:
+		ok(con.call(C[pair[0]], C[pair[1]]) >= 4.5, "%s on %s can be read: contrast %.1f (4.5 or more)" % [pair[0], pair[1], con.call(C[pair[0]], C[pair[1]])])
 
 	print("House facts tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
