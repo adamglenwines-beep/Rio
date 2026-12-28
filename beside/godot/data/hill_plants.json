@@ -1,0 +1,61 @@
+{
+ "about": "X3 (plots, checks and cliffs run): the plants of the dry hills, all islands (scripts/hill_plants.gd, shaders/hill_plant.gdshader): mastic, myrtle, rock rose, rosemary, tree spurge and broom, everlasting, thyme, straw-coloured grass, small weeds and an agave now and then. They take the places that the spiky clumps had (data/look.json b1 and data/ground.json plants say where those are); the grass blades, stones and trees are not touched. Switch: Test tools 'Real hill plants', start word --oldplants. The leaves are one picture of ours, textures/hill_leaves.webp (made by tools/textures/hill_leaves.py). They stand still: how far each corner may bend one day is already in the shapes (V7).",
+ "how_many": {
+  "about": "Adam, 25 Dec: 'Yes, but fewer plants': about as many as before, never more. empty = share of the old bushes' places left bare, as a new bush is bigger. company = smaller plants gathered at the feet of a bush: each = a list, one of its numbers is drawn for each bush (how many it gets); away = how far off they stand, in sizes of that bush (nearest, furthest); mix = what they are, each as likely as the others (own = a small one of the bush's own kind); size = their size, own_size = that of a small one of the same kind.",
+  "empty": 0.45,
+  "grass": {"about": "The straw-coloured tufts show much more than the thin ones before them, and spread evenly they looked like dots: they grow in drifts instead. empty = share of their places left bare inside a drift and outside one; drift = how wide the drifts are (smaller = wider); edge = where in the noise a drift ends and begins.", "empty": [0.1, 0.85], "drift": 0.028, "edge": [0.42, 0.58]},
+  "company": {"each": [0, 0, 0, 1, 1, 2], "away": [0.45, 1.25], "mix": ["scrub", "tuft", "tuft", "weed", "scrub", "own"], "size": [0.8, 1.5], "own_size": [0.6, 1.1]}
+ },
+ "which": {
+  "about": "Which kind stands where. bush, scrub, weed, tuft = the four sorts of place there were before, each with the kinds that may take it: a name again and again = more often. together = share of the bushes that follow the drift, so that the same kinds grow side by side; the others are mixed in. drift = how wide a drift is (smaller = wider), turns = how often the kind changes across it. agave = share of the bushes that are agaves (Adam's picture: about 1 in 20). bush_size = no bush smaller or bigger than this.",
+  "bush": ["mastic", "myrtle", "rosemary", "mastic", "spurge", "myrtle", "rock_rose", "mastic", "broom", "myrtle", "rosemary", "rock_rose"],
+  "scrub": ["low_rosemary", "everlasting", "thyme", "low_rock_rose"],
+  "weed": ["rosette", "green_grass", "small_thyme", "green_grass", "small_everlasting"],
+  "tuft": ["oats", "mixed_grass", "oats", "mixed_grass", "oats", "green_grass"],
+  "together": 0.55,
+  "drift": 0.013,
+  "turns": 12.6,
+  "agave": 0.05,
+  "bush_size": [0.8, 1.9]
+ },
+ "shape": {
+  "about": "How a bush is put together from its leaf pictures. inner = how far the ones in the middle lean out (degrees, least and most), spreading, upright = the same for the outer ones of a spreading bush and of an upright one (each kind's own `upright` says where between the two it is). side_wide = half the width of a standing picture, as a share of its height. top_at = where the pictures on the top lie, as a share of the bush's height and width (1 = at the tips of the leaves, less = further down in the bush), top_wide = how big they are, as a share of its width; a kind may have its own of these two.",
+  "inner": [12, 26], "spreading": [36, 60], "upright": [16, 34], "side_wide": 0.52, "top_at": 0.86, "top_wide": 0.42
+ },
+ "stand": {
+  "about": "How they stand. lean = how far a plant leans with the slope (0 = straight up, 1 = square to the ground), flat_lean = the same for the ones that lie on the ground, most = never more than this many degrees. sunk = metres its foot is in the ground. foot = share of its own width that must be free: no lane, house, yard or building in it, or it does not grow there; small = before that it is tried this much smaller. trodden = how trodden the ground under its edge may be (0 to 1); trodden_mid = the same under its middle, for the plant that minds most and for the one that minds least; shrink = on trodden ground a plant is smaller, by this share on wholly trodden ground. off_boulders = share of its own width that a bush or an agave keeps off the boulders at the ends of terrace walls (no plant grows inside one).",
+  "lean": 0.35, "flat_lean": 1.0, "most": 30.0, "sunk": 0.02, "foot": 0.7, "small": 0.6, "trodden": 0.8, "trodden_mid": [0.12, 0.62], "shrink": 0.45, "off_boulders": 0.4
+ },
+ "light": {
+  "about": "The leaves' colour and light. tint = times the picture's own colour (red, green, blue); grey = how much of the colour is taken out; through = the sun shining through a leaf from behind; cut = how solid the picture must be to count as leaf, thick = how much more of it counts with distance, so that a far plant does not thin out; thin_edge = a leaf picture seen from its narrow side is not drawn (not at all below the first number, wholly from the second); thin_top = the same for the pictures lying on top of a bush, which would hover over it like a lid.",
+  "tint": [1.06, 1.0, 0.9], "grey": 0.2, "through": [0.17, 0.19, 0.08], "cut": 0.42, "thick": 0.3, "thin_edge": [0.04, 0.22], "thin_top": [0.12, 0.38]
+ },
+ "far": {
+  "about": "What they cost. copies = when the two simpler sets of leaves (fewer and bigger ones, in the same shape) take over: larger = sooner. shadow_m = a piece of ground whose middle is further from the camera than this casts none of its plants' shadows. bigger = how much bigger the leaves of the two simpler sets are.",
+  "copies": [0.03, 0.085], "bigger": [1.22, 1.5], "shadow_m": 45.0
+ },
+ "kinds": {
+  "about": "Each kind. make: shrub (leaf pictures standing round a dark middle, `tops` lying on its round top), tuft (pictures standing crosswise), mat (rosettes lying flat), agave (real leaves: leaf_long, leaf_wide = metres long and half as wide, for the lowest and for the topmost leaf; rise = how steeply those two stand, degrees). wide, high = metres at size 1 (from the middle, up); sides, tops, cards = how many leaf pictures; top_at, top_wide = where those on the top lie and how big they are (where it is not said: `shape`); upright = 0 spreading, 1 straight up; middle = colour of the dark middle; tint = times the colour of the whole plant; side, top, cells = which of the 4 x 4 pictures (column, row). range_m = drawn up to here. shadow = casts one near by. patch_m = all of one kind on a piece of ground this wide are drawn in one order; shapes = how many different ones there are, each piece of ground uses one. As = the same plant as another kind, `times` as big (so it costs no drawing order of its own).",
+  "mastic": {"make": "shrub", "side": [2, 0], "top": [0, 0], "wide": 0.62, "high": 0.62, "sides": 15, "tops": 15, "upright": 0.0, "middle": [0.03, 0.045, 0.02], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "myrtle": {"make": "shrub", "side": [3, 0], "top": [1, 0], "top_at": 0.75, "wide": 0.52, "high": 0.78, "sides": 14, "tops": 12, "upright": 0.6, "middle": [0.03, 0.045, 0.02], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "spurge": {"make": "shrub", "side": [3, 1], "top": [2, 3], "top_wide": 0.55, "wide": 0.6, "high": 0.6, "sides": 13, "tops": 10, "upright": 0.2, "middle": [0.03, 0.045, 0.02], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "rock_rose": {"make": "shrub", "side": [0, 1], "top": [0, 1], "top_at": 0.66, "top_wide": 0.55, "wide": 0.5, "high": 0.55, "sides": 14, "tops": 4, "upright": 0.4, "middle": [0.03, 0.045, 0.02], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "rosemary": {"make": "shrub", "side": [1, 1], "top": [2, 1], "wide": 0.46, "high": 0.62, "sides": 14, "tops": 10, "top_at": 0.72, "top_wide": 0.5, "tint": [0.92, 0.98, 0.82], "upright": 0.55, "middle": [0.035, 0.05, 0.03], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "broom": {"make": "shrub", "side": [0, 2], "top": [0, 2], "wide": 0.4, "high": 0.95, "sides": 11, "tops": 0, "upright": 0.9, "middle": [0.035, 0.06, 0.02], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "agave": {"make": "agave", "wide": 0.9, "leaves": 26, "leaf_long": [0.98, 0.58], "leaf_wide": [0.105, 0.06], "rise": [14, 80], "colour": [0.23, 0.33, 0.27], "range_m": 260.0, "patch_m": 64.0, "shadow": true, "shapes": 1},
+  "everlasting": {"make": "shrub", "side": [1, 3], "top": [1, 3], "wide": 0.34, "high": 0.42, "sides": 11, "tops": 0, "upright": 0.75, "middle": [0.17, 0.16, 0.08], "range_m": 190.0, "patch_m": 64.0, "shadow": true, "shapes": 2},
+  "thyme": {"make": "mat", "cells": [[3, 3]], "wide": 0.42, "cards": 5, "range_m": 150.0, "patch_m": 32.0, "shadow": false, "shapes": 2},
+  "rosette": {"make": "mat", "cells": [[0, 3]], "wide": 0.2, "cards": 3, "range_m": 120.0, "patch_m": 32.0, "shadow": false, "shapes": 2},
+  "oats": {"make": "tuft", "cells": [[1, 2]], "wide": 0.3, "high": 0.5, "cards": 5, "range_m": 120.0, "patch_m": 32.0, "shadow": false, "shapes": 2, "straw": true},
+  "mixed_grass": {"make": "tuft", "cells": [[3, 2], [1, 2]], "wide": 0.3, "high": 0.46, "cards": 5, "range_m": 120.0, "patch_m": 32.0, "shadow": false, "shapes": 2, "straw": true},
+  "green_grass": {"make": "tuft", "cells": [[2, 2], [3, 2]], "wide": 0.25, "high": 0.38, "cards": 4, "range_m": 120.0, "patch_m": 32.0, "shadow": false, "shapes": 2},
+  "low_rosemary": {"as": "rosemary", "times": 0.82},
+  "low_rock_rose": {"as": "rock_rose", "times": 0.75},
+  "small_thyme": {"as": "thyme", "times": 0.57},
+  "small_everlasting": {"as": "everlasting", "times": 0.68}
+ },
+ "colour": {
+  "about": "Each plant is a little lighter or darker than the next: light = darkest and lightest, warm = how far its green may go either way. straw = times the colour for the straw-coloured grasses.",
+  "light": [0.86, 1.12], "warm": 0.03, "straw": [0.68, 0.77, 0.95], "other": [1.0, 1.0, 0.96]
+ }
+}

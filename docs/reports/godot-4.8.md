@@ -1,7 +1,9 @@
-# The game is on Godot 4.8 (K6, 28 December 2026)
+# Moving the game to Godot 4.8 (K6, first half; 28 December 2026)
 
-**From v1.533 on, open the game with Godot 4.8.** v1.532 is the last version for 4.7.2.
-Not one script of the game had to change. Every check passed, and the towns grow exactly as before. You will hardly see a difference. Expect a little more speed, not a leap.
+**My advice: yes. Move the game to 4.8, in a version of its own, once nothing else is half done.** The game runs on 4.8 without a single change to its scripts. Every check passed, and the towns grow exactly as before.
+You will hardly see a difference. Expect a little more speed, not a leap.
+
+The game has **not** moved yet. Until a version note says otherwise, open it with Godot 4.7.2.
 
 ## Is 4.8 finished?
 Yes. The finished ("stable") version came out on 10 December 2026. There is no 4.8.1 yet. The makers' own pages were the source: godotengine.org and their pages on GitHub.
@@ -15,7 +17,7 @@ Yes. The finished ("stable") version came out on 10 December 2026. There is no 4
 
 Two new looks can be switched on later. I tried both in the late town:
 - **Light thrown back in dark corners.** Almost nothing to see in our town: no dot changed clearly. Not worth it now.
-- **Small shadows close to things** (under sills, plants, stones). A small, crisp gain close by, on about 1 dot in 100. It costs time on the card. Worth one try with a timing on your PC.
+- **Small shadows close to things** (under sills, plants, stones). A small, crisp gain close by, on about 1 dot in 100. It costs time on the card. Worth one try with a timing on your PC, after the move.
 
 "Loading pictures bit by bit" (texture streaming) is new too. It helps when the card's memory is full. The late town needs about 1 GB and your card has 4, so we do not need it.
 
@@ -44,13 +46,15 @@ Each version draws the same picture twice, to the last dot. Between the two vers
 - **Reported by a few: the game can hang while it loads very many things at once.** Our game loads only a few at a time. It never hung in all the runs above.
 - **4.8 is 18 days old.** A 4.8.1 with repairs usually follows within weeks. Waiting for it is possible, but nothing I found makes it necessary.
 
-## What was changed
-Nothing in the game's scripts.
+## What has to change first
+Nothing in the game's scripts. The move is ready on the side branch `wt-engine`, in two commits named "K6, the move itself":
 - **747 small settings files** beside the pictures and models (`.import`): Godot 4.8 adds one to three lines to each, all of them "as before".
-- **`godot/project.godot`**: one line says 4.8 in place of 4.7. No `.uid` file changed.
-- **The checks on GitHub** use 4.8. For older versions of the game they still use 4.7.2.
+- **`godot/project.godot`**: one line says 4.8 in place of 4.7. No `.uid` file changes.
+- **The two checks on GitHub** fetch 4.8 in place of 4.7.2.
 
-## Your steps, once, for v1.533
+When the move is made, new pictures or models from other jobs need the 4.8 lines too: open the project once in 4.8 and commit what it adds.
+
+## Your steps (when the version note says "open with 4.8")
 You have installed 4.8 already. If you ever need it again: go to https://godotengine.org/download/windows, click **Godot Engine 4.8** (not the one with ".NET"), right-click the zip file, **Extract All**. Keep the 4.7.2 files beside it.
 
 1. Close the game and Godot.
@@ -67,7 +71,7 @@ Your saved towns stay where they are. Both versions use the same folder.
 ## The way back
 There is one, and I tried it here:
 - **Quick:** open the same folder with Godot 4.7.2 again. It may warn that the project was made with 4.8: open it all the same. In my test (without a window) it needed no new preparing, and the late town played.
-- **Clean:** in GitHub Desktop open **History**, right-click the last version for 4.7.2 (v1.532, number `4bf7996e`), **Checkout commit**, and open that with 4.7.2. To return: **Current branch**, `godot-v1`.
+- **Clean:** in GitHub Desktop open **History**, right-click the last version for 4.7.2 (the handover names it), **Checkout commit**, and open that with 4.7.2. To return: **Current branch**, `godot-v1`.
 - A town saved in 4.8 opened in 4.7.2, and the other way round.
 
 ## Your PC test script (`run.ps1` in Rio-reference; not changed)
@@ -78,4 +82,4 @@ It does not have 4.7.2 built in. Each request names its Godot, and the script lo
   2. The folder a version is prepared in must carry the Godot version in its name (`Get-Version` names it by the commit only), or the two would share one set of prepared pictures.
 - The test itself (`pc_test.gd`) loads in 4.8.
 
-**First test I would run:** v1.532 on 4.7.2 against v1.533 on 4.8, your late town, High, two turns. If 4.8 is not slower, we stay.
+**First test I would run:** the last 4.7.2 version against the first 4.8 version, your late town, High, two turns. If 4.8 is not slower, we stay.
