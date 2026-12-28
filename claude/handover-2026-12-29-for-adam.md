@@ -265,4 +265,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.493 | Stairs right after the click (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5c-stairs-at-once.jpg) | - |
 | v1.494 | Graphics settings: the four levels | [levels](../docs/progress/adam-feedback-2026-12-28/gs1-levels.jpg), [page](../docs/progress/adam-feedback-2026-12-28/gs1-menu.jpg) | Less grit on roofs and windows in Low |
 | v1.495 | Fill a gap: the six fillings | [six fillings](../docs/progress/adam-feedback-2026-12-28/n14-n15-six-fillings.jpg), [the tool](../docs/progress/adam-feedback-2026-12-28/n14-n15-the-tool.jpg), five more places: n14-more-1 to 5 | More green on the larger lemon and court floors; new, sunny choice pictures |
+| v1.496 | Every good is carried: stacks at a building site | [a site, and timber on the map](../docs/progress/adam-feedback-2026-12-28/o11-9-site.jpg) | Nothing planned |
 <!-- looks rows end -->
