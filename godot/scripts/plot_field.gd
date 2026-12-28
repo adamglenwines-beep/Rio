@@ -4248,6 +4248,10 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
+		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
+		for g in rest:
+			back[g] = int(back.get(g, 0)) + int(rest[g])
 	var words := Piers.price(back)
 	return words if words != "free" else "0 coin"
 

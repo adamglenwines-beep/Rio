@@ -316,6 +316,10 @@ static func card(site: Dictionary, name: String, town: String, rest := "") -> St
 			t.append(str(W["in"]) % [str(g).capitalize(), int(site.get(g, 0)), int(site.price[g]), int(want.get(g, 0))])
 	if int(site.price.get("coin", 0)) > 0:
 		t.append(str(W.coin) % int(site.price.coin))
+	if BuildLive.orders.has(str(site.get("key", ""))):         # O11 step 8: what is put by, on its way and lies there stands under this, crate by crate (CarryRows)
+		if rest != "":
+			t.append(rest)
+		return "\n".join(t)
 	if on_way(site) > 0:
 		t.append(str(W.on_way) % words(site.coming))
 	if int(site.get("days", 0)) <= 0:
