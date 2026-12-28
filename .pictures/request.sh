@@ -1,5 +1,7 @@
-AT='/home/user/wt/cpp2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-cpp2'
-LIMIT=3000
+AT='/home/user/wt/found'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/cpp2/prof_b.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/cpp2/prof_in.sh' 'town630' '--' '--qasave=town630')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/found-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/found-stories-out.log'
+export T='1500'

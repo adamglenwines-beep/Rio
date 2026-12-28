@@ -12,7 +12,6 @@ var _outpost_boats := {}                # the camp's place as text -> the boat's
 var courses_mi: MeshInstance3D = null
 var _courses_sig := ""
 ## ---- J3: founding by boat (rules in voyages.gd, numbers in data/boats.json) ----
-var boat_plan := {}                     # what the dock's panel is set to: {"boat", "cargo", "settlers"}
 var _voyage_boats := {}                 # voyage id -> the boat's node
 var explore_metres := 0.0                                    # X3: the last exploring boat's course, for the scripted game's report
 ## Metres from a house to the sea (INF if there is none within trades.json -> boats.search),
@@ -36,15 +35,11 @@ var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy b
 	get:
 		return not Engine.has_meta("nonightboats")
 ## Overnight 3: the boats a town owns but is not using, moored alongside its dock (or off its
-## boatyard's shore if it has no dock), and the boat loaded for founding with its cargo on deck.
+## boatyard's shore if it has no dock).
 ## Numbers: data/boatyard.json moored. Drawn again only when what is moored changes.
 var moored_node: Node3D
 var _moored_sig := ""
 var _moored_t := 0.0
-## Overnight 4: while a boat is loaded to found a town, "found a town here" over every free spring
-## of a charted island other than the loading town's own.
-var _found_hints: Node3D = null
-var _found_sig := ""
 ## True if p is within `keep` metres of a placed dock (boats sail round it, C1).
 ## L4 (v1.221): is this spot of sea on a breakwall or a drawn pier, or too close to one for a boat?
 var _blocks_for := ""
@@ -78,8 +73,6 @@ func boats_held(tid: int, skip = null) -> Dictionary:
 	for sv in services:
 		if sv.has("outpost") and int(sv.outpost.home) == tid and not (skip != null and is_same(sv, skip)):
 			used[str(sv.outpost.boat)] = int(used.get(str(sv.outpost.boat), 0)) + 1
-	if not boat_load.is_empty() and int(boat_load.from) == tid:
-		used[str(boat_load.boat)] = int(used.get(str(boat_load.boat), 0)) + 1
 	var away := Chart.boats_away(tid)                          # X3: boats away exploring
 	for k in away:
 		used[k] = int(used.get(k, 0)) + int(away[k])
@@ -403,35 +396,22 @@ func _draw_courses() -> void:
 	courses_mi.mesh = mb.commit({"preview": preview_mat})
 
 
-func boat_plan_now() -> Dictionary:
-	Voyages.ready()
-	if boat_plan.is_empty():
-		boat_plan = (Voyages.cfg.default as Dictionary).duplicate(true)
-	return boat_plan
-
-
-## Load the boat set in the panel at this dock. Nothing is taken from the town until it sails.
-## Returns "" or why not.
-func load_boat(dock: Dictionary) -> String:
-	var tid := int(dock.get("town", 0))
-	var p := boat_plan_now()
-	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
-	if why == "":
-		boat_load = {}
-		why = boat_free_why(tid, str(p.boat))                   # S3: the boat must be one of the town's
-	if why != "":
-		return why
-	boat_load = {"from": tid, "dock": sea_end_of(dock, 0.0),
-		"boat": str(p.boat), "cargo": (p.cargo as Dictionary).duplicate(), "settlers": int(p.settlers)}
-	return ""
-
-
 ## Where a boat for the site at `site` lands, coming from `from`: the first water on the way.
 func landing_for(site: Vector2, from: Vector2) -> Vector2:
 	Voyages.ready()
 	var L: Dictionary = Voyages.cfg.landing
 	var dir := (from - site).normalized()
 	var d := 0.0
+	if land == "island" and Island.which(from.x, from.y) == Island.which(site.x, site.y):   # UI6: round the coast of the same island: the shore nearest the site, not the one that lies towards the town over the hill
+		while d < float(L.look):
+			for i in 24:
+				var u := Vector2.from_angle(TAU * i / 24.0)
+				var q := site + u * d
+				var out := q + u * float(L.off_shore)
+				if height(q.x, q.y) < float(L.sea_below) and height(out.x, out.y) < float(L.sea_below):
+					return out
+			d += float(L.step)
+		d = 0.0
 	while d < minf(float(L.look), site.distance_to(from)):
 		var q := site + dir * d
 		if height(q.x, q.y) < float(L.sea_below):
@@ -440,37 +420,12 @@ func landing_for(site: Vector2, from: Vector2) -> Vector2:
 	return site
 
 
-## The loaded boat sails for the site at `site_at`. Returns "" or why not.
-func send_boat(site_at: Vector2) -> String:
-	if boat_load.is_empty():
-		return "No boat is loaded. Click a dock and load one."
-	var tid := int(boat_load.from)
-	var fb := Towns.book(tid)
-	var from := cast_off_at(tid, site_at) if _dock_of(tid) != null else boat_load.dock as Vector2   # N34
-	var to := landing_for(site_at, from)
-	var course := _open_way(from, to)
-	var lay := _lay_at(tid, "load:%d" % tid)
-	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), from, to, site_at, course)
-	if str(r.why) != "":
-		return str(r.why)
-	var v: Dictionary = r.voyage
-	_from_mooring(v, lay)
-	if BoatsLive.on(tid):
-		BoatsLive.order(self, tid, v)                            # O11 step 7: its stone and timber are brought to the quay first
-	Boatyard.sail_away(boat_book(tid), str(boat_load.boat))    # S3: the boat leaves for good
-	boat_load = {}
-	if v.has("loading"):
-		note = "%s is loading at %s. It sails when all of it is on the quay." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name)]
-		if game_ui:
-			game_ui.toast(note)
-	else:
-		founding_sails(v)
-	return ""
-
-
-## The founding boat casts off: at once, or (O11 step 7) when carriers have brought its load.
+## The founding boat casts off: at once, or (O11 step 7) when carriers have brought its load; UI6: the boats of a fleet when the last of them has its load.
 func founding_sails(v: Dictionary) -> void:
-	note = "%s has sailed from %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(Towns.book(int(v.from)).name), SeaSpeed.there(Coin.clock, float(v.secs))]
+	if Voyages.waits(v):
+		return
+	var n := Voyages.list.filter(func(o): return v.has("fleet") and int(o.get("fleet", 0)) == int(v.fleet)).size()
+	note = "%s sailed from %s. There %s." % ["%d boats have" % n if n > 1 else Voyages.words(str(v.boat), v.cargo, int(v.settlers)) + " has", str(Towns.book(int(v.from)).name), SeaSpeed.there(Coin.clock, float(v.secs))]
 	if game_ui:
 		game_ui.toast(note)
 
@@ -612,7 +567,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var bk := Towns.book(tid)
 	bk.purse = int(bk.purse) - int(Chart.cfg.provisions)
 	Records.note(tid, "coin", "building", int(Chart.cfg.provisions))
-	var idle := moored_boats().filter(func(e): return not bool(e.loaded) and int(e.town) == tid and str(e.kind) == boat).size() if land == "island" else 0
+	var idle := moored_boats().filter(func(e): return int(e.town) == tid and str(e.kind) == boat).size() if land == "island" else 0
 	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, W.a, W.b, W.way)
 	_from_mooring(trip, lay)
@@ -664,8 +619,8 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 					continue
 				Stock.put(fb, g, int(v.cargo.get(g, 0)), "boat_back")
 				Records.note(int(fb.id), g, "back", int(v.cargo.get(g, 0)))
-			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
-			Records.note(int(fb.id), "coin", "back", int(v.cargo.get("coin", 0)))
+			fb.purse = int(fb.purse) + Voyages.coin_needed(v.cargo)   # (UI6: and what its food cost)
+			Records.note(int(fb.id), "coin", "back", Voyages.coin_needed(v.cargo))
 			said = "The boat found no site to land at and brought its load home to %s." % str(fb.name)
 			if Boatyard.on:
 				Boatyard.add(boat_book(int(v.from)), str(v.boat))
@@ -673,14 +628,14 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 		var nb := Towns.book(int(s.town))
 		if Boatyard.on:                                          # S3: the boat stays with the town it landed at
 			Boatyard.add(boat_book(int(s.town)), str(v.boat))
-		var free := jobless_homes(int(v.from)).size()
+		var free := maxi(0, jobless_homes(int(v.from)).size() - FoundFleet.due(int(v.from)))   # (UI6: those who are still to move are not free twice)
 		if Founding.is_site(s):
 			var got := Voyages.unload(v, s.site, Founding.wants(s.site), nb)
 			if Founding.done(s.site):
 				said = _town_founded(s, int(v.from), parts)
 			else:
 				var w := Founding.wants(s.site)
-				said = "The boat landed %d stone and %d coin at the new town's site; it still wants %d stone and %d coin. Load another boat." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
+				said = "The boat landed %d stone and %d coin at the new town's site; it still wants %d stone and %d coin. Send another boat." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
 		else:                                                    # a later boat to a town already founded
 			var ashore: Dictionary = v                                        # O11 step 7: its stone and timber lie on the quay there
 			if BoatsLive.on(int(s.town)):
@@ -701,7 +656,7 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 func _town_founded(s: Dictionary, from: int, parts := false) -> String:
 	var fb := Towns.book(from)
 	var nb := Towns.book(int(s.town))
-	var free := jobless_homes(from).size()
+	var free := maxi(0, jobless_homes(from).size() - FoundFleet.due(from))
 	s.erase("site")
 	Founding.found(nb, free)
 	Boatyard.found(boat_book(int(s.town)), "")
@@ -732,7 +687,7 @@ func _sail_voyages() -> void:
 		var id: String = e[0]
 		var v: Dictionary = e[1]
 		var key := "voyage:" + id
-		var more := 0.0 if v.has("loading") else since            # (O11 step 7: it lies there until it is loaded)
+		var more := 0.0 if not e[2] and Voyages.waits(v) else since   # (O11 step 7: it lies there until it is loaded; UI6: and until its fleet is)
 		var course := PackedVector2Array([v.a, v.b])
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
 			course = boat_ways().way(key, "back" if e[2] and float(v.gone) + more >= float(v.secs) else "out", v.path)
@@ -752,7 +707,7 @@ func _sail_voyages() -> void:
 		var model := str(Voyages.cfg.boats[v.boat].get("model", v.boat))
 		live[id] = true
 		if not _voyage_boats.has(id) or not is_instance_valid(_voyage_boats[id]):
-			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing", _sail_colours(model, "route" if v.has("home") else ("explorer" if e[2] else "voyage"), int(v.get("home", v.id))))
+			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing", _sail_colours(model, str(v.get("looks", ["route" if v.has("home") else ("explorer" if e[2] else "voyage")])[0]), int(v.get("looks", [0, v.get("home", v.id)])[1])))
 			if boat == null:
 				continue
 			boat.name = "Voyage_" + id
@@ -784,9 +739,9 @@ func _sail_colours(model: String, owner: String, number := 0) -> Dictionary:
 	return SailGozzo.colours(owner, number) if SailGozzo.has(model) else {}
 
 
-## The same for a boat that lies idle (nth = which of its town's), or loaded for a founding trip: that one has the colours it will sail in.
+## The same for a boat that lies idle (nth = which of its town's). UI6: one that founds a town keeps them ("looks").
 func _moored_colours(model: String, e: Dictionary, nth: int) -> Dictionary:
-	return _sail_colours(model, "voyage", Voyages._next) if bool(e.loaded) else _sail_colours(model, "idle:%d" % int(e.town), nth)
+	return _sail_colours(model, "idle:%d" % int(e.town), nth)
 
 
 ## K4: put a boat's load on its deck (crates, stone, barrels; Cargo works out which and where).
@@ -2356,28 +2311,19 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 
 
 func moored_boats() -> Array:
-	var out := []                                             # [{"town", "kind", "loaded"}]
+	var out := []                                             # [{"town", "kind"}]
 	if not Boatyard.on:
 		return out
 	for tid in Towns.ids():
 		var b := boat_book(tid)
 		var used := boats_used(tid)
-		if not boat_load.is_empty() and int(boat_load.from) == tid:
-			out.append({"town": tid, "kind": str(boat_load.boat), "loaded": true})
-			used[str(boat_load.boat)] = int(used.get(str(boat_load.boat), 0)) - 1
 		for k in Boatyard.fleet(b):
 			for n in maxi(0, int(b.boats[k]) - int(used.get(k, 0))):
-				out.append({"town": tid, "kind": str(k), "loaded": false})
+				out.append({"town": tid, "kind": str(k)})
 	return out
 
 
 func _draw_moored(delta: float) -> void:
-	if Hoist.on() and moored_node != null:                     # T3-hoist: the crew of a boat that is loaded for a founding trip
-		for b in moored_node.get_children():
-			if b.has_meta(&"moored") and bool(b.get_meta(&"moored").get("loaded", false)) and not b.is_queued_for_deletion():
-				var bs := moorings().spot(str(b.get_meta(&"place", ""))) if land == "island" else {}
-				if not bs.is_empty() and bs.how != "beach":
-					_berthed(b, "voyage:%d" % Voyages._next, Transform3D(Basis(Vector3.UP, float(bs.yaw)), Vector3(bs.at.x, 0.0, bs.at.y)), 0.0, 0.0, false)
 	_moored_t += delta
 	if _moored_t < 0.5:
 		return
@@ -2387,7 +2333,7 @@ func _draw_moored(delta: float) -> void:
 	for s in services:
 		if str(s.kind) in ["dock", "boatyard"] and not s.has("site"):
 			docks.append([s.kind, s.at, s.get("dir", Vector2.ZERO), int(s.get("town", 0))])
-	var sig := str(list) + str(docks) + str(boat_load.get("cargo", {}))
+	var sig := str(list) + str(docks)
 	var by_master := land == "island"
 	if by_master:                                              # M1
 		sig += str(Routes.list.size()) + str(moorings().version)
@@ -2401,7 +2347,7 @@ func _draw_moored(delta: float) -> void:
 	if by_master:
 		if moorings().refresh():
 			_draw_boats()
-			_moored_sig = str(list) + str(docks) + str(boat_load.get("cargo", {})) + str(Routes.list.size()) + str(moorings().version)
+			_moored_sig = str(list) + str(docks) + str(Routes.list.size()) + str(moorings().version)
 		if trees != null:                                          # U2: no tree grows where a boat is drawn up
 			trees.boats_moved()
 	if moored_node == null:
@@ -2417,9 +2363,8 @@ func _draw_moored(delta: float) -> void:
 		for i in list.size():
 			var e: Dictionary = list[i]
 			var kk := "%d:%s" % [int(e.town), str(e.kind)]
-			var key := "load:%d" % int(e.town) if bool(e.loaded) else "idle:%s:%d" % [kk, int(nth.get(kk, 0))]
-			if not bool(e.loaded):
-				nth[kk] = int(nth.get(kk, 0)) + 1
+			var key := "idle:%s:%d" % [kk, int(nth.get(kk, 0))]
+			nth[kk] = int(nth.get(kk, 0)) + 1
 			var sp := moorings().spot(key)
 			if sp.is_empty():
 				continue
@@ -2431,8 +2376,6 @@ func _draw_moored(delta: float) -> void:
 			boat.name = "Moored_%s_%d" % [e.kind, i]
 			boat.set_meta("moored", e)
 			boat.set_meta("place", key)
-			if bool(e.loaded):
-				_show_cargo(boat, model, boat_load.get("cargo", {}))
 			if float_boat.is_valid():
 				float_boat.call(boat)
 			if sp.how == "beach":
@@ -2447,7 +2390,7 @@ func _draw_moored(delta: float) -> void:
 		by_town[e.town].append(e)
 	for tid in by_town:
 		var boats: Array = by_town[tid]
-		boats.sort_custom(func(a, b): return bool(a.loaded) or (not bool(b.loaded) and float(M.get("length", {}).get(a.kind, 7.0)) * BoatSizes.scale(str(a.kind)) > float(M.get("length", {}).get(b.kind, 7.0)) * BoatSizes.scale(str(b.kind))))
+		boats.sort_custom(func(a, b): return float(M.get("length", {}).get(a.kind, 7.0)) * BoatSizes.scale(str(a.kind)) > float(M.get("length", {}).get(b.kind, 7.0)) * BoatSizes.scale(str(b.kind)))
 		var dock = _dock_of(tid)
 		var a: Vector2
 		var dir: Vector2
@@ -2488,8 +2431,6 @@ func _draw_moored(delta: float) -> void:
 				continue
 			boat.name = "Moored_%s_%d" % [e.kind, i]
 			boat.set_meta("moored", e)
-			if bool(e.loaded):
-				_show_cargo(boat, model, boat_load.get("cargo", {}))
 			if float_boat.is_valid():
 				float_boat.call(boat)
 
@@ -2514,7 +2455,7 @@ func _apply_layers() -> void:
 
 
 ## Overnight 4: the moored boat under a screen spot (within moored.click_px of its middle), or null:
-## {"town", "kind", "loaded"}.
+## {"town", "kind"}.
 func moored_under(pos: Vector2):
 	if moored_node == null or cam == null:
 		return null
@@ -2531,48 +2472,6 @@ func moored_under(pos: Vector2):
 			bd = d
 			best = c.get_meta("moored")
 	return best
-
-
-func _draw_found_hints() -> void:
-	var sig := str(boat_load.get("from", -1)) + str(boat_load.is_empty()) + str(services.size()) + str(Chart.version)
-	if sig == _found_sig:
-		return
-	_found_sig = sig
-	if _found_hints != null:
-		_found_hints.queue_free()
-		_found_hints = null
-	if boat_load.is_empty() or land != "island":
-		return
-	_found_hints = Node3D.new()
-	_found_hints.name = "FoundHints"
-	add_child(_found_hints)
-	var home := Island.which(Towns.book(int(boat_load.from)).at.x, Towns.book(int(boat_load.from)).at.y)
-	for sp in springs():
-		var ii := Island.which(sp.x, sp.y)
-		if ii == home or not charted_at(sp) or services.any(func(o): return (o.at as Vector2).distance_to(sp) < 1.0):
-			continue
-		var l := Label3D.new()
-		l.text = str(Founding.cfg().get("how", {}).get("hint", "found a town here"))
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.no_depth_test = true
-		l.font_size = 30
-		l.outline_size = 10
-		l.fixed_size = true                                    # the same size on screen however far
-		l.pixel_size = 0.0011
-		l.modulate = Color(1.0, 0.85, 0.35)
-		l.position = Vector3(sp.x, height(sp.x, sp.y) + 14.0, sp.y)
-		l.name = "FoundHint"
-		_found_hints.add_child(l)
-		var sp13 := Sprite3D.new()                             # O13: what grows on that island
-		sp13.texture = FertilityView.grows_picture(ii)
-		sp13.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		sp13.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		sp13.no_depth_test = true
-		sp13.fixed_size = true
-		sp13.pixel_size = 0.0003
-		sp13.offset = Vector2(0, -100)
-		sp13.position = l.position
-		_found_hints.add_child(sp13)
 
 
 func in_sea_block(p: Vector2) -> bool:

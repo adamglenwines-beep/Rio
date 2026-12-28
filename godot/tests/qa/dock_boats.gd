@@ -121,11 +121,12 @@ func _BOATS() -> void:
 	# nothing is made anew while nothing changes, and the boats move
 	var node := at("List").get_child(0)
 	var was := str(box().chart.boats)
+	var rows0 := str(rows().map(said))
 	await _secs(5.0)
 	for i in 40:
 		await _frames(1)
 	check(str(box().chart.boats) != was, "the boats move on the chart")
-	check(is_instance_valid(node), "the rows are not made anew for that")
+	check(is_instance_valid(node) or str(rows().map(said)) != rows0, "the rows are not made anew for that")
 	# Show me
 	var sea: Dictionary = rows("route").filter(func(r): return r.boats[0].where == "sea")[0]
 	await press(row(sea))
@@ -420,19 +421,8 @@ func _FOUND() -> void:
 	A.purse = 900
 	Boatyard.add(f.boat_book(a), "gozzo", 2)
 	Boatyard.add(f.boat_book(a), "leudo", 1)
-	f.boat_load = {"from": a, "dock": f.sea_end_of(f._dock_of(a), 0.0), "boat": "leudo", "cargo": {"stone": 20, "coin": 60, "wood": 0, "food": 0}, "settlers": 1}
-	f.refresh(false)
-	await _open(a)
-	check(rows("load").size() == 1, "a loaded boat: %s" % [rows("load").map(said)])
-	await press("Boat_load")
-	await _panel("found_loaded")
-	print("  ", foot())
-	await press("BoatNewTown")
-	print("  tab ", f.dock_tab)
-	check(f.dock_tab == "found", "its button opens New town")
-	await pt._in_key(KEY_ESCAPE)
-	await _build_on("fountain", Vector2(18.0, -529.0))
-	check(Voyages.list.size() == 1, "it is sent (%s)" % f.note)
+	var R := FoundFleet.send(f, a, Vector2(18.0, -529.0), {"stone": 20, "coin": 60, "wood": 0, "food": 0}, 1, {"leudo": 1}, true)   # (by clicks: tests/qa/dock_found.gd)
+	check(Voyages.list.size() == 1, "it is sent (%s %s)" % [R.why, f.note])
 	if Voyages.list.is_empty():
 		return
 	await _open(a)

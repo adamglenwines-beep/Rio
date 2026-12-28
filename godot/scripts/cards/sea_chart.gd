@@ -81,15 +81,34 @@ func _boat_px() -> float:
 	return float(CardKit.cfg.chart.sail)
 
 
+## The sea chart itself. UI6: where more is shown than the picture has (the low, wide chart of the New town page), its water goes on mirrored at the left and right edges.
+func _sheet(sea: Rect2) -> void:
+	var k := _chart.get_size() / sea.size
+	var mid := shows.intersection(sea)
+	var parts := [[mid, mid, 1.0]]
+	var l := sea.position.x - shows.position.x
+	var r := shows.end.x - sea.end.x
+	if l > 0.0:
+		parts.append([Rect2(shows.position.x, mid.position.y, l, mid.size.y), Rect2(sea.position.x, mid.position.y, l, mid.size.y), -1.0])
+	if r > 0.0:
+		parts.append([Rect2(sea.end.x, mid.position.y, r, mid.size.y), Rect2(sea.end.x - r, mid.position.y, r, mid.size.y), -1.0])
+	for p in parts:
+		var a := to_px(p[0].position)
+		draw_texture_rect_region(_chart, Rect2(a, (to_px(p[0].end) - a) * Vector2(p[2], 1.0)), Rect2((p[1].position - sea.position) * k, p[1].size * k))
+
+
 func _draw() -> void:
 	var all := Rect2(Vector2.ZERO, size)
 	draw_rect(all, CardKit.col("sea"))
 	if picture:
-		draw_texture_rect(_chart, all, false)
+		var sea := rect_of_sea()                                 # (UI6: a part of it, where only a part is shown)
+		_sheet(sea)
 		for d in dark:
 			var r := Rect2(to_px(d.at - Vector2.ONE * float(d.half)), Vector2.ONE * float(d.half) * 2.0 / shows.size * size).intersection(all)
-			var k := _land.get_size() / size
-			draw_texture_rect_region(_land, r, Rect2(r.position * k, r.size * k), CardKit.col("veil"))
+			if not r.has_area():
+				continue
+			var k := shows.size / size / sea.size * _land.get_size()
+			draw_texture_rect_region(_land, r, Rect2((shows.position - sea.position) / sea.size * _land.get_size() + r.position * k, r.size * k), CardKit.col("veil"))
 	for pass_ in 2:
 		for l in lines:
 			if bool(l.lit) != (pass_ == 1):
@@ -193,7 +212,7 @@ func _place_names() -> void:
 			for q in _labels:
 				bad += 100.0 if (q as Rect2).grow(3.0).intersects(r) else 0.0
 			for q in towns:
-				bad += 40.0 if q != t and r.grow(8.0).has_point(to_px(q.at)) else 0.0
+				bad += 40.0 if q != t and r.grow(22.0).has_point(to_px(q.at)) else 0.0
 			for d in dark:
 				bad += 60.0 if r.grow(34.0).has_point(to_px(d.at)) else 0.0
 			for w: PackedVector2Array in ways:
