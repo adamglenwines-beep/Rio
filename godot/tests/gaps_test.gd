@@ -107,7 +107,7 @@ func shore() -> void:
 			far += 0 if wet else 1
 			if not says and (wet or h < float(S.high) and d < float(S.shore)):
 				wrong += 1
-			if says and d > float(S.off) + float(S.wall) + 2.0 and h > float(S.high):
+			if says and d > float(S.off) + float(S.wall) + 2.0 and h > float(S.high) + 0.5:
 				shy += 1
 	ok("spots near the water and further off were looked at", near > 100 and far > 100, "%d, %d" % [near, far])
 	ok("nothing within %.0f m of the water, nor where the waves wet it" % float(S.off), wrong == 0, "%d of %d" % [wrong, near])

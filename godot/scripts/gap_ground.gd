@@ -113,7 +113,7 @@ static func by_the_sea(p: Vector2, F: Dictionary, quay := Callable(), more := 0.
 	var d := Island.coast(p.x, p.y)
 	if d >= float(F.shore):
 		return false
-	if PlotField.height_raw(p.x, p.y) < float(F.high):
+	if PlotField.height_raw(p.x, p.y) < float(F.high) + more * 0.35:         # (and a little higher where a wall's thickness is to be kept)
 		return true
 	var off := float(F.off) + more
 	if d >= off + 2.0:                                           # (the islands' map of how far the coast is: good to a metre or so)

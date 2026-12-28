@@ -88,6 +88,22 @@ func run(m_) -> void:
 			see(own, shot[2], shot[1])
 			await QA.snap(m, "%s/%s-%s.jpg" % [out, own.fill, shot[0]])
 			print("Gaps: a picture %s %s" % [own.fill, shot[0]])
+	if "shore" in only:                                             # the gap nearest to the sea, filled, with the shore before it
+		var by := all.duplicate()
+		var from_sea := func(g) -> float: return Array(g.poly).map(func(q): return Island.coast(q.x, q.y)).min()
+		by.sort_custom(func(a, b): return from_sea.call(a) < from_sea.call(b))
+		for g in by.slice(0, 2):
+			var q := spot(g)
+			var own: Dictionary = G.Fills.at(q)
+			if own.is_empty():
+				own = G.build(G.offers(float(g.area), q)[0], G.ground.look(q, 1.0e6))
+				f.finish_steps()
+			if own.is_empty():
+				continue
+			print("Gaps: shore: %s, %.1f m from the coast" % [own.fill, from_sea.call(g)])
+			var out_ := Island.seaward(q.x, q.y)
+			QA.look(m, f._v3(q + out_ * 5.0, 1.5), rad_to_deg(atan2(out_.x, out_.y)), -48.0, 42.0)
+			await QA.snap(m, "%s/shore-%d.jpg" % [out, by.find(g)])
 	if "before" in only:                                            # the same places without them
 		for own in made.duplicate():
 			G.Fills.drop(own)
