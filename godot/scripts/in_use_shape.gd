@@ -43,7 +43,7 @@ static func of(root: Node3D, C: Dictionary) -> Dictionary:
 		var mi := m as MeshInstance3D
 		if mi.mesh == null or mi.layers == SunReach.SHEET or (not mi.visible and str(mi.name) != "RoofTilesFar") or leave.any(func(w): return str(mi.name).begins_with(w)):
 			continue
-		var T := _where(mi, in_root, root)
+		var T := _where(mi, in_root)
 		var known = _shapes.get(key_of(mi.mesh))
 		if known != null:
 			var first := at.size()
@@ -77,11 +77,8 @@ static func of(root: Node3D, C: Dictionary) -> Dictionary:
 	return {"at": box, "idx": all, "whole": whole}
 
 
-static func _where(n: Node, in_root: Dictionary, root: Node3D) -> Transform3D:
+static func _where(n: Node, in_root: Dictionary) -> Transform3D:
 	if not in_root.has(n):
-		if n is Node3D and ((n as Node3D).top_level or not n.get_parent() is Node3D):   # (O12: it stands in the world by itself, under a plain node: its place was added twice, and the line lay out at sea)
-			in_root[n] = (root.global_transform if root.is_inside_tree() else root.transform).affine_inverse() * (n as Node3D).transform
-		else:
-			var T := _where(n.get_parent(), in_root, root)
-			in_root[n] = T * (n as Node3D).transform if n is Node3D else T
+		var T := _where(n.get_parent(), in_root)
+		in_root[n] = T * (n as Node3D).transform if n is Node3D else T
 	return in_root[n]
