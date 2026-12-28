@@ -194,8 +194,6 @@ static func beside_land(T: Dictionary, D: LiveDay, e: LiveDay.Land) -> Array:
 		for s in o.near:                                       # (O11: what a stall nearer to him still lacks is not taken past it)
 			if k > 0 and not (s[3] as Array).is_empty():
 				k -= LiveFish.near_want(T, o, s[1], D)
-		if k > 0 and o.limited:                                  # SH1: no more than the store house takes
-			k = mini(k, StoreRules.room(T, D, o.to, o.good, StoreRules.door_full(T, D, o)))
 		if k > 0:
 			out.append([o, m[1], k, k * space(o.good) / mine])
 	return out
@@ -208,8 +206,6 @@ static func beside_land(T: Dictionary, D: LiveDay, e: LiveDay.Land) -> Array:
 static func share_out(D: LiveDay, e: Variant, more: Array, c: WhoCarries.Crew, most: int, lying: int, need: Callable) -> Array:
 	var room := LiveFish.load_of(c.kind, "")                     # in spaces
 	var land: bool = e is LiveDay.Land
-	if land and e.limited:                                      # SH1: all of it together must find room there
-		room = mini(room, StoreRules.room_left(D.T, D, e.to))
 	var got := [[e, 0, most, need.call(e) if not land else most]]   # [way, crates, at most, lacks]
 	var left := [room]                                         # (a list: what a lambda writes into a number of its own is lost)
 	var pool := {}                                             # place|good -> crates of it left there
