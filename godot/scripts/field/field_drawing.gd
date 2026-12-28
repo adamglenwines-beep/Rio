@@ -59,6 +59,7 @@ var _stone_kms := {}
 var house_feet: Node3D
 const SoftFoot := preload("res://scripts/soft_foot.gd")
 const StepsBank := preload("res://scripts/steps_bank.gd")
+const FlightStone := preload("res://scripts/flight_stone.gd")
 const CutFace := preload("res://scripts/cut_face.gd")
 var cut_faces := CutFace.new()         # KA3: earth that closes every cut in the hill
 var banks := StepsBank.new(self)       # KA3: the earth beside steps and beside lanes that lie lower than the hill
@@ -1397,34 +1398,14 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for g in across:
 		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
-	var PS: Dictionary = StoneWall.cfg.steps                    # PL2: the flights: a row of block stones along each step's front edge, and stone sides
+	# PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
 	var tread := float(C.step_tread)
 	for fi in flights.size():
 		var ftop: Vector2 = flights[fi][0]
 		var fout: Vector2 = flights[fi][1]
 		var steps := int(flights[fi][2]) if (flights[fi] as Array).size() > 2 else 0
-		var fside := Vector2(-fout.y, fout.x) * float(C.step_width) * 0.5
-		for j in steps:
-			var edge: Vector2 = ftop + fout * (j * tread)
-			sw.row(edge - fside, edge + fside, y + 0.05 - j * rise + float(PS.block_lift), fout, tint, float(PS.block_depth), rise + float(PS.block_lift) + float(PS.sink), PS.block_length, [PS.uneven_depth, PS.uneven_level], fi * 100 + j, float(PS.block_proud))
-		for sd in [-1.0, 1.0]:
-			var line := PackedVector2Array()
-			var bot := PackedFloat32Array()
-			var top := PackedFloat32Array()
-			for j in steps + 1:
-				var p: Vector2 = ftop + fout * (j * tread) + fside * sd
-				line.append(p)
-				top.append(y + 0.05 - j * rise + float(PS.cheek_rise))
-				bot.append(minf(land_.call(p) - 0.4, y - j * rise - 0.3))
-			var back := Meets.on_ring(rim_pt, line[0], fout)          # KA3: where the edge runs aslant this side begins further back, on the block at the corner
-			if steps > 0 and (line[0] - back).dot(fout) > 0.08 and back.distance_to(line[0]) < 1.3 and absf((line[0] - back).cross(fout)) < 0.05:
-				line.insert(0, back)
-				top.insert(0, top[0])
-				bot.insert(0, bot[0])
-			sw.wall(line, bot, top, -sd, tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
-			if steps > 0:                                            # KA3: it ends in one block at the foot
-				MeetStone.block(sw, line[-1], fout, land_.call(line[-1]), top[-1], tint, -fside.normalized() * sd * float(PS.cheek_cap_depth) * 0.4)
+		FlightStone.stones(sw, ftop, fout, steps, y + 0.05, rise, tread, float(C.step_width) * 0.5, tint, fi * 100, land_, rim_pt)   # (N5: the same for those the player places on a road or a terrace)
 	if foot != null:
 		foot.commit(root, sw, tint, off)
 	sw.commit(root, off)
@@ -3162,20 +3143,27 @@ func _draw_works() -> void:
 	if sig == _works_sig:
 		return
 	_works_sig = sig
+	var me := pace.begin("works")
 	var t0 := Time.get_ticks_usec()
-	if works_node != null:
-		works_node.queue_free()
-		works_node = null
+	var old := works_node
 	if BuildingWorks.list.is_empty() or not show_houses:
+		works_node = null
+		if old != null:
+			old.queue_free()
 		return
-	works_node = Node3D.new()
-	works_node.name = "BuildingWorks"
-	add_child(works_node)
+	var node := Node3D.new()                                  # (put up beside the old one, unseen, a few houses in each picture)
+	node.name = "BuildingWorks"
+	node.visible = false
+	add_child(node)
 	var W: Dictionary = BuildingWorks.cfg
 	var bay := float(W.bay_m)
 	for h in plots.houses:
 		if str(h.get("kind", "")) == "annex" or not BuildingWorks.has(house_id(h)):
 			continue
+		if pace.over() and await pace.gone("works", me):
+			node.queue_free()
+			_works_sig = ""
+			return
 		var poly: Array = h.poly
 		var faces: Array = h.get("faces", [])
 		var y0 := float(h.get("floor_y", height((h.m as Vector2).x, (h.m as Vector2).y)))
@@ -3198,9 +3186,13 @@ func _draw_works() -> void:
 			var lift := 0.0
 			while lift < top - 0.5:
 				for k in bays:
-					PropKit.add(works_node, "site_scaffold", Vector3(start.x + d.x * bay * k, y0 + lift, start.y + d.y * bay * k), rad_to_deg(atan2(-d.y, d.x)), "Bay")
-				PropKit.add(works_node, "site_scaffold", Vector3(start.x + d.x * bay * (bays - 1), y0 + lift, start.y + d.y * bay * (bays - 1)), rad_to_deg(atan2(-d.y, d.x)), "End")
+					PropKit.add(node, "site_scaffold", Vector3(start.x + d.x * bay * k, y0 + lift, start.y + d.y * bay * k), rad_to_deg(atan2(-d.y, d.x)), "Bay")
+				PropKit.add(node, "site_scaffold", Vector3(start.x + d.x * bay * (bays - 1), y0 + lift, start.y + d.y * bay * (bays - 1)), rad_to_deg(atan2(-d.y, d.x)), "End")
 				lift += float(W.lift_m)
+	if old != null:
+		old.queue_free()
+	works_node = node
+	node.visible = true
 	works_ms = int((Time.get_ticks_usec() - t0) / 1000)
 
 
@@ -4414,6 +4406,7 @@ func repaint() -> void:
 
 
 func _sync_houses() -> void:
+	var me := pace.begin("houses")
 	var want := {}
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
@@ -4437,29 +4430,45 @@ func _sync_houses() -> void:
 		if not ps.is_empty():
 			h.key += "p" + (ps.Terracotta as Color).to_html(false)
 		want[h.key] = h
+	if hill and show_houses and _bases_sig != _bases_key():          # H2
+		_draw_bases()
+	var fresh := {}                                            # key -> [the house, its spec, avoid]: built unseen, a few in each picture; what stood there stands until all are ready
+	for key in want if show_houses else {}:
+		if house_nodes.has(key):
+			continue
+		if not fresh.is_empty() and pace.over() and await pace.gone("houses", me):
+			for k in fresh:
+				(fresh[k][0] as Node).queue_free()
+				if fresh[k][3] == null:                        # (as it was: the shades are given out in this order again)
+					(want[k] as Dictionary).erase("shade")
+				else:
+					want[k]["shade"] = fresh[k][3]
+			return
+		var h: Dictionary = want[key]
+		var shade = h.get("shade")
+		if h.has("cottage"):
+			fresh[key] = [_cottage_node(h), {}, -1, shade]
+		else:
+			var avoid := _neighbour_shade(h, key, want)
+			var spec := house_spec(h, key, avoid)
+			var kept := spec.duplicate(true)
+			fresh[key] = [build_house.call(spec), kept, avoid, shade]
+		(fresh[key][0] as Node3D).visible = false
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
 			house_nodes[key].queue_free()
 			house_nodes.erase(key)
 			house_drawn.erase(key)
 	_drop_sites()
-	if hill and show_houses and _bases_sig != _bases_key():          # H2
-		_draw_bases()
 	if not show_houses:
 		return
-	for key in want:
-		if house_nodes.has(key):
-			continue
+	for key in fresh:
 		var h: Dictionary = want[key]
-		if h.has("cottage"):
-			house_nodes[key] = _cottage_node(h)
-			_house_stage(h, key)
-			continue
-		var avoid := _neighbour_shade(h, key, want)
-		var spec := house_spec(h, key, avoid)
-		house_drawn[key] = {"spec": spec.duplicate(true), "avoid": avoid}   # A5: what this house was built from
-		house_nodes[key] = build_house.call(spec)
-		window_facts(h, key)
+		house_nodes[key] = fresh[key][0]
+		(fresh[key][0] as Node3D).visible = true
+		if not h.has("cottage"):
+			house_drawn[key] = {"spec": fresh[key][1], "avoid": fresh[key][2]}   # A5: what this house was built from
+			window_facts(h, key)
 		_house_stage(h, key)
 	_stage_new = false
 	_stood = {}                                                # O4 (pad_fronts)
@@ -4752,6 +4761,7 @@ func _draw_preview() -> void:
 			terraces().mark(mb, tw, Color(1.0, 0.9, 0.2, 0.95))
 	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
 		ramps().preview(mb)
+		stairs().preview(mb)                                     # N5
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":

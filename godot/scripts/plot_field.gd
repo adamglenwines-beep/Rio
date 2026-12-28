@@ -254,6 +254,7 @@ func _rest_ground() -> void:
 	var _fz := Time.get_ticks_usec()
 	var _fn := FreezeLog.now()
 	_lane_heights()
+	stairs().tidy()                                           # N5: what stood on ground that is gone
 	ramps().tidy()                                            # R1: a ramp that no longer fits is steps again
 	_fz = FreezeLog.part("lanes", _fz)
 	_floors()
@@ -262,12 +263,16 @@ func _rest_ground() -> void:
 	if _replanned:
 		_shore = {}
 	SaltPans.know(services)                                    # O14
+	_fn = FreezeLog.fine("floors", _fn)
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
+	_fn = FreezeLog.fine("terraces measured", _fn)
 	# the game: functions first, the families' day depends on them
+	var near := near_all()                                     # (the same for all of them)
 	for h in plots.houses:
 		if h.kind != "annex":
 			h["shore"] = shore_dist(h)
-			h["near"] = near_dists(h.m)
+			h["near"] = near_dists(h.m, near)
+	_fn = FreezeLog.fine("how near all is", _fn)
 	use_counts = Uses.assign(plots.houses)
 	_fz = FreezeLog.part("houses", _fz)
 	_fn = FreezeLog.fine("trades given", _fn)
@@ -323,6 +328,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 					return
 			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
 				_f2_keys.erase("ground"), "lanes"],
+		[func(): stairs().draw(), "lanes", "own stairs"],                # N5
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
@@ -333,7 +339,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			var _fh := FreezeLog.now()
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
-			_sync_houses()
+			await _sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
@@ -342,7 +348,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
 				await _draw_life(), "town life", "yard things"],
-		[func(): _draw_works(), "buildings", "works"],                  # U1
+		[func(): await _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
 				await services_changed()
@@ -455,7 +461,6 @@ func _ground_steps() -> void:
 ## asks this one map: walk_facts() is what it is made of, walk_map() the map itself (on `households`, or on an object of the asker's own).
 ## _walk_marks() is the one list of what makes it out of date. It is looked at before every answer, so nobody has to say that something changed.
 var _walk := {}                             # {"lanes", "piazzas", "services" (as _hh_services gives them), "walk_key"}
-var _walk_seen := 0                         # _walk_marks() when it was made
 var _standing := []                         # the houses that stand (plots nobody has built on yet are in nobody's way)
 var _standing_no := 0                       # goes up whenever they are not the same ones
 
@@ -489,7 +494,10 @@ func _stand(list: Array) -> void:
 	_standing_no += 1
 
 
+
 func walk_facts() -> Dictionary:
+	if _walk_held > 0 and not _walk.is_empty():
+		return _walk
 	var marks := _walk_marks()
 	if marks != _walk_seen or _walk.is_empty():
 		_walk_seen = marks
@@ -535,7 +543,7 @@ func _hh_lanes() -> Array:
 		if not led.is_empty():
 			lanes[-1]["led"] = led
 	for r in ramps().on_ground():                             # R2: a ramp from a piazza down to the ground: entered at its head or its foot only
-		lanes.append({"pts": r.pts, "ys": r.ys, "closed": false, "cart": false, "ramp": _all_ramp((r.pts as Array).size()), "only_ends": true, "ground": true, "shape": Ramps.walled(r)})
+		lanes.append({"pts": r.pts, "ys": r.ys, "closed": false, "cart": false, "ramp": _all_ramp((r.pts as Array).size()), "only_ends": true, "ground": true, "both_ends": bool(r.get("both_ends", false)), "shape": Ramps.walled(r)})
 	if StoneRun.on("walk"):                                   # W2: a ramp's way to its piazza or lane is walked as a short lane
 		var J := ramp_joins()
 		for at in J:
@@ -551,6 +559,7 @@ func _hh_lanes() -> Array:
 				lanes[-1]["ramp"] = _all_ramp(pts.size())
 			elif int(J[at].steps) > 0:
 				lanes[-1]["steps"] = true
+		lanes.append_array(stairs().lanes())                    # N5: the player's own steps from a road or a terrace
 		if Quay.on():                                         # Q2: where a quay meets lanes, piazzas, piers and ramps
 			for q in quays().standing():
 				for w in quays().ways(q):
@@ -560,6 +569,8 @@ func _hh_lanes() -> Array:
 						lanes[-1]["only_ends"] = true
 					elif str(w.kind) in ["steps", "stairs"]:
 						lanes[-1]["steps"] = true
+						if w.has("own"):                                    # N5: down to open ground, from which people come on to it
+							lanes[-1].merge({"only_ends": true, "ground": true})
 		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
 		lanes.append_array(feet().lanes(lanes))                 # P1: along every pier and dock, and from its foot over the beach
 	return lanes
@@ -763,7 +774,7 @@ func pad_flights_all(s: Dictionary) -> Array:
 		return []
 	var lines: Array = ramps().ramp_lines()
 	var pins: Array = ramps().pins(s)                          # R2: flights the player made into ramps stay in their place, whatever lanes come beside them
-	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines])
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines, stairs().tops(s)])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
 	var at: Vector2 = s.at
@@ -810,6 +821,7 @@ func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> A
 				if x != null and (top.is_equal_approx(ep + eo * margin) or (x - ep).dot(eo) > (top - ep).dot(eo)):
 					top = x
 			tops.append([top, eo])
+	var his: Array = stairs().tops(s)                           # N5: those the player placed; the game makes none beside them
 	if tops.is_empty() and pins.is_empty():
 		var worst := -1
 		var least := 0.0
@@ -826,7 +838,7 @@ func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> A
 		if worst >= 0 and Levelling.wants_steps(least):
 			var am := TAU * (worst + 0.5) / 48.0
 			tops.append([at + Vector2.from_angle(am) * (Towns.rim(at, am) + margin), Vector2.from_angle(am)])
-	return tops
+	return stairs().without(tops, his) + his
 
 
 ## A flight of steps from a piazza's edge at `top` down to the land, as pad_stairs gives them.
@@ -1583,7 +1595,7 @@ func _set_piazza_fronts() -> void:
 
 ## R2: the ground that ramps from a piazza take, with room to come to their foot: no plot is laid there.
 func _ramp_ground() -> Array:
-	return ramps().on_ground().map(func(r): return Ramps.outer(r, 1.5, float(Ramps.cfg.open.beside)))
+	return ramps().on_ground().map(func(r): return Ramps.outer(r, 1.5, float(Ramps.cfg.open.beside))) + stairs().ground(float(stairs().Own.cfg.foot), 0.2)   # (N5)
 
 
 ## v1.165: every lane as it will be drawn (smoothed as Plots does), for the piazzas' corners.
@@ -3432,6 +3444,7 @@ func _walk_look() -> void:
 		if s.has("pad_y"):
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
+	_walk_flights.append_array(stairs().walked())               # N5
 	for at in _stands_at:                                      # N26
 		var fl := Stands.flight(_stands_at[at])
 		if not fl.is_empty():
@@ -3583,8 +3596,17 @@ func _ground_y(p: Vector2) -> float:
 	return height(p.x, p.y)
 
 
+## Has this picture had enough work already? Then what can as well be done in the next one waits for it: two long pieces that fell in one picture were a stop
+## which neither of them was alone. (play.json spread.crowded_ms) `waited`: how often who asks has waited already; not for ever (crowded_most).
+var _picture_from := 0
+func crowded(waited := 0) -> bool:
+	var S: Dictionary = Play.cfg.get("spread", {})
+	return spread and _frames_up > 5 and not Pace.old and waited < int(S.get("crowded_most", 20)) and Time.get_ticks_usec() - _picture_from > int(float(S.get("crowded_ms", 25.0)) * 1000.0)
+
+
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
+	_picture_from = Time.get_ticks_usec()
 	_frame_time(delta)
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
@@ -4003,7 +4025,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -4029,6 +4051,8 @@ func _click() -> void:
 	if tool == "logistics":                                   # R1
 		if ramps().on:
 			ramps().click()
+		elif stairs().on:                                        # N5
+			stairs().click()
 		return
 	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
 		terraces().click()
@@ -4062,6 +4086,8 @@ func _click() -> void:
 		if note == "":
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
+		return
+	if tool == "delete" and stairs().delete_click():           # N5
 		return
 	if tool == "delete" and ask_remove(_hover):
 		return
@@ -4542,6 +4568,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 					else:
 						bit.append(q)
 				free.append(bit)
+		shapes.append_array(stairs().ground())                     # N5: nor over his own steps
 		for r in on_ground:                             # R2 (try 2): nor over a ramp; but up to its foot, also where that is near a wall
 			shapes.append(Ramps.shape(r))
 			var mid := (r.f as Vector2) * float(r.wide) * 0.5
@@ -4626,6 +4653,7 @@ func set_tool(t: String) -> void:
 	drop_half_done()                                          # E1
 	tool = t
 	press_house = null                                        # O2
+	stairs().on = false                                       # N5
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
