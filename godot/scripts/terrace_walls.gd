@@ -233,6 +233,29 @@ func own_drop(id: int, keys: Dictionary) -> void:
 	own.erase(id)
 
 
+## TH1: a wall that is being made higher or lower: only what grows on it is still drawn here, its stones by scripts/terrace_laying.gd.
+func own_no_stones(id: int, keys := {}) -> void:
+	for key in own[id].many:
+		keys["many:" + key] = true
+	own[id].many = {}
+	own[id].rocks = PackedVector3Array()
+	own[id].mark = 0
+
+
+## ... and its vines stand on the ground as it is now.
+func own_vines_up(id: int, keys: Dictionary) -> void:
+	for key in own[id].vines:
+		var m: Dictionary = own[id].vines[key]
+		for i in m.xf.size():
+			var p: Vector2 = m.at[i]
+			var xf: Transform3D = m.xf[i]
+			var y := PlotField.height(p.x, p.y) - 0.03
+			if absf(xf.origin.y - y) > 0.005:
+				xf.origin.y = y
+				m.xf[i] = xf
+				keys["vines:" + key] = true
+
+
 func _keys_of(id: int, keys: Dictionary) -> void:
 	for sort in ["many", "vines"]:
 		for key in own.get(id, {}).get(sort, {}):

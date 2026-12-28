@@ -397,6 +397,15 @@ class Draft:
 		had = had_
 		high = high_ if high_ > 0.0 else Terraces.H
 		but = but_
+		if whole.has("like"):                                  # TH1: the same line at another height: it is not looked for again
+			var D: Draft = whole.like
+			_bare = D._bare
+			from = D.from
+			_ways = D._ways.map(func(W: Array) -> Array: return [W[0], W[1], {}, {}])
+			why = "" if _bare else ("off" if from.is_empty() else blocked(0, 0))
+			if why == "" and not _bare and not has_room(0, 0):
+				why = "short"
+			return
 		_bare = not whole.is_empty()
 		from = whole if _bare else Terraces.snap(at, K)
 		if from.is_empty():
@@ -411,6 +420,10 @@ class Draft:
 		why = blocked(0, 0)
 		if why == "" and not has_room(0, 0):
 			why = "short"
+
+	## TH1: the same place on the same line for a wall of another height.
+	func other(high_: float) -> Draft:
+		return Draft.new(Vector2.ZERO, stop, from.get("K", -1), {"like": self}, null, high_)
 
 	## Is there room for the shortest wall with both its ends round that metre of the line?
 	func has_room(side: int, m: int) -> bool:
@@ -745,16 +758,27 @@ static func may_lines(i: int) -> Array:
 					var back := 0 if ring else floori(D._ways[1][1][-1])
 					var free := PackedByteArray()                  # a number for each half metre: looked at every metre first, and between them where that leaves room for a wall
 					free.resize((back + ahead) * 2 + 1)
+					var others := []                               # TH1: too gentle for a wall of the normal height: may be right for a lower one; too steep: for a higher one
+					for high in cfg.heights:
+						others.append([] if high == H else [D.other(high), "deep" if high < H else "steep", {}])
 					for m in range(-back, ahead + 1):
-						free[(m + back) * 2] = int((D.blocked(0, m) if m >= 0 else D.blocked(1, -m)) == "")
-					for q in range(1, free.size(), 2):
-						free[q] = free[q - 1] & free[q + 1]
-					_long_only(free, need * 2, ring)
-					for q in range(1, free.size(), 2):
-						if free[q] == 1:
-							var m := q * 0.5 - back
-							free[q] = int((D._look(0, m) if m >= 0.0 else D._look(1, -m)) == "")
-					_long_only(free, need * 2, ring)
+						var no := D.blocked(0, m) if m >= 0 else D.blocked(1, -m)
+						free[(m + back) * 2] = int(no == "")
+						for o in (others if no == "deep" or no == "steep" else []):
+							if not o.is_empty() and o[1] == no:
+								for q in range(maxi(m - need, -back), mini(m + need, ahead) + 1):
+									o[2][q] = true
+					_sure(D, free, back, need, ring)
+					for o in others:
+						if o.is_empty() or o[2].is_empty():
+							continue
+						var free_o := PackedByteArray()
+						free_o.resize(free.size())
+						for m in o[2]:
+							free_o[(m + back) * 2] = int((o[0].blocked(0, m) if m >= 0 else o[0].blocked(1, -m)) == "")
+						_sure(o[0], free_o, back, need, ring)
+						for q in free.size():
+							free[q] |= free_o[q]
 					var spots := PackedVector2Array()
 					var yes := []
 					for q in free.size():                      # (its last half metre is red: a hand is not that exact)
@@ -762,6 +786,18 @@ static func may_lines(i: int) -> Array:
 						yes.append(free[q] == 1 and (q == 0 or free[q - 1] == 1) and (q == free.size() - 1 or free[q + 1] == 1))
 					out.append([spots, yes])
 	return out
+
+
+## A number for each half metre of a line, looked at every whole metre so far: between them where that leaves room for a wall, and no stretch too short for one.
+static func _sure(D: Draft, free: PackedByteArray, back: int, need: int, ring: bool) -> void:
+	for q in range(1, free.size(), 2):
+		free[q] = free[q - 1] & free[q + 1]
+	_long_only(free, need * 2, ring)
+	for q in range(1, free.size(), 2):
+		if free[q] == 1:
+			var m := q * 0.5 - back
+			free[q] = int((D._look(0, m) if m >= 0.0 else D._look(1, -m)) == "")
+	_long_only(free, need * 2, ring)
 
 
 ## Stretches of ones that are shorter than `need` steps are taken out. ring: its end is its beginning.
