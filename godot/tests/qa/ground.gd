@@ -124,7 +124,7 @@ func build() -> void:
 					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0 or Island.coast(p.x, p.y) < 14.0:
 						continue
 					var q: Vector2 = f.place_spot(kind, p)
-					if f.place_service(kind, q, kind == "chapel", true) == "":
+					if f.place_service(kind, q, true, true) == "":
 						asked += 1
 						if q.distance_to(f._place_spot(kind, p)) > 0.2:
 							slid += 1
@@ -136,7 +136,7 @@ func build() -> void:
 			continue
 		var q: Vector2 = f.place_spot(kind, spot)
 		var t0 := Time.get_ticks_usec()
-		var why: String = f.place_service(kind, q, kind == "chapel")
+		var why: String = f.place_service(kind, q, true)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		f.finish_steps()
 		await frames(3)
