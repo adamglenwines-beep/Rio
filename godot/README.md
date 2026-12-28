@@ -1479,19 +1479,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Numbers: `calmer`, `life` in `data/piazza_look.json` (each explained there). Code: `shaders/paving.gdshader` (`life`), `scripts/stone_wall.gd`, `scripts/field/field_drawing.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd` (pictures, and time with `--cost`).
 - Pictures, oldest, round 1, round 2: `docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg` and `look3b-close-by.jpg`.
 
-## v1.526 · Curved breakwalls, and piers from them
-- **Breakwalls can curve.** The Breakwall tool has the same two buttons as the quay: Curved and Straight (or press V while drawing). You can switch between corners, so one wall can have both. The stones follow the curve without gaps, and the big boulders stay on the sea side.
-- **Piers can start anywhere on a breakwall:** from the harbour side, from the open sea side, and from its end. Choose the Pier tool, click on the wall, then click out over the water. A pier that is nearly square to the wall snaps to square; it may lean up to 40 degrees.
-- A pier on a wall lies a little lower than the wall, so a short sloping boardwalk leads down to it. The boulders under it lie low.
-- **People, mules and carts walk along the wall to the pier,** and goods that a boat lands there are carried back along the wall into town. The wall must join the land by a way people can use. If it does not, the pier is refused and the game says why.
-- **Boats find their way round a curved wall.** They tie up at a pier on a wall as at any other. If a wall shuts the water in so that no boat can get to the pier, you are told.
-- The end of a standing wall catches your click, so a second wall joins it neatly.
-- **A wall with a pier on it cannot be deleted** until the pier is gone.
-- Not allowed: a curve so tight that the stones would run into each other, and a wall that touches itself.
-- Still to come: calm water behind the wall that looks and works the same (no breaking waves inside, boats unloaded faster).
-- **Checks:** `breakwall_curve_test`, `tests/qa/bay.gd` (builds a curved wall with three piers in a saved town, sails boats, brings goods, saves and loads, deletes).
-- Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg` and `bw1-piers.jpg`.
-
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

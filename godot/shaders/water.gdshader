@@ -544,6 +544,14 @@ float roll_calm(vec2 p) {
 	return mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, sd));
 }
 
+#ifndef OLD_SHORE
+// BW1: and of that what gets behind walls and into coves
+float roll_left(vec2 p) {
+	vec3 spot = isle_spot(p);
+	return spot.z > 0.5 ? shore_left(textureLod(shore_waves, (spot.xy - shore_rect.xy) * shore_rect.zw, 0.0).g) : 1.0;
+}
+#endif
+
 #ifndef OLD_DEPTH
 // Y4: a step on the floor made at least `least` long, so that a picture looked up with it is blurred by so much
 vec2 at_least(vec2 g, float least) {
@@ -566,6 +574,9 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	rest = w.xz;
 	float calm = roll_calm(w.xz);
+#ifndef OLD_SHORE
+	calm *= roll_left(w.xz);
+#endif
 	float sp = UV.x * roll_zoom;                    // size of the grid's squares here, in metres
 	vec3 off = vec3(0.0);
 	float env = roll_set(w.xz);
@@ -637,12 +648,13 @@ void fragment() {
 	// V14: when the waves arrive here and how much of the swell comes in (one lookup in place of the four below)
 	vec2 te = vec2(0.0, 1.0);
 	float live = 0.0;
-	if (spot.z > 0.5 && sd < live_from.z) {
+	if (spot.z > 0.5 && sd < shore_calm.w) {
 		te = textureLod(shore_waves, suv, 0.0).rg;
 		live = 1.0 - smoothstep(live_from.x, live_from.y, sd);
 		expo = te.y;
 	}
-	float swell_in = mix(te.y, 1.0, smoothstep(live_from.y * 0.8, live_from.z, sd));      // 1 = open sea, less behind walls and headlands and in coves
+	float swell_in = te.y;                            // 1 = open sea (the picture says so itself further out), less behind walls and headlands and in coves
+	float stir = shore_stir(te.y);                    // BW1: 0 = calm water, the very same for the boats that unload: no foam, no breaking waves
 #else
 	if (soft_on > 0.5 && spot.z > 0.5 && sd < soft_reach * 2.0) {
 		// a cove has land on several sides, so the spots round it are nearer land than it is; a point the opposite
@@ -1107,6 +1119,9 @@ void fragment() {
 
 	// the waves: their true slope for the light, their height for colour
 	float rc = roll_calm(rest);
+#ifndef OLD_SHORE
+	rc *= shore_left(swell_in);
+#endif
 	float px = max(length(dFdx(rest)), length(dFdy(rest)));
 	vec2 gs = vec2(0.0);
 	float den = 1.0;
@@ -1151,7 +1166,7 @@ void fragment() {
 #endif
 		float m = floor(lclk + 0.5);
 		float rise;
-		float tall = live * te.y * shore_size(m, la1.g) * mix(0.5, 1.15, shore_pick(la1, m)) * smoothstep(0.0, 2.0, sd);
+		float tall = live * stir * te.y * shore_size(m, la1.g) * mix(0.5, 1.15, shore_pick(la1, m)) * smoothstep(0.0, 2.0, sd);
 		float hh_ = live_shape((lclk - m) * shore_beat.y, rise) * tall;
 		line_ = hh_;
 		hsum = clamp(hsum + hh_, -1.0, 1.0);
@@ -1311,7 +1326,11 @@ void fragment() {
 			float crest = floor(ph / 6.2832);
 			float age = (ph - crest * 6.2832) / roll_b[i].y;
 			float life = age / sea3_cap_life;
+#ifndef OLD_SHORE
+			float ready = stir * smoothstep(0.75, 1.2, env) * smoothstep(0.25, 0.8, rc) * (i == 0 ? 1.0 : 0.8) * pow(max(1.0 - life, 0.0), 1.3);
+#else
 			float ready = smoothstep(0.75, 1.2, env) * smoothstep(0.25, 0.8, rc) * (i == 0 ? 1.0 : 0.8) * pow(max(1.0 - life, 0.0), 1.3);
+#endif
 			if (ready > 0.04) {
 				vec2 jump = vec2(fract(crest * 0.618 + float(i) * 0.37), fract(crest * 0.414));
 				// V1: at full size, however far off: blurred, hardly a place would reach the number at which a cap breaks
@@ -1343,7 +1362,7 @@ void fragment() {
 	// the wash on the shore: a front comes in, spills up to the land and draws back as lace
 	float shore_w = sea3_shore * mix(0.35, 1.0, expo);
 #ifndef OLD_SHORE
-	if (live > 0.0) {
+	if (live * stir > 0.0) {
 		vec3 a1;
 #else
 	if (sd < break_reach) {
@@ -1365,7 +1384,8 @@ void fragment() {
 			aside /= max(length(aside), 0.2);
 		}
 		float lean;
-		long_ = fronts_foam(uv, way_, lclk, runs, mix(dep, sdep_now, 0.25), sd, wd, aside, te.y, la1, la2, farf, lean) * vec4(live, 1.0, live, 1.0);
+		long_ = fronts_foam(uv, way_, lclk, runs, mix(dep, sdep_now, 0.25), sd, wd, aside, te.y, la1, la2, farf, lean) * vec4(live * stir, 1.0, live * stir, 1.0);
+		lean *= stir;
 		slope -= way_ * (lean * fronts_light.x * live);
 		col *= 1.0 - fronts_light.y * max(-lean, 0.0) * live;
 		air = max(air, long_.z);
@@ -1401,6 +1421,9 @@ void fragment() {
 		amt = max(amt, (1.0 - smoothstep(0.05, 0.75, sde)) * 0.62);           // always a thin line at the land itself
 		amt = min(amt, 0.94);
 #endif
+#ifndef OLD_SHORE
+		amt *= stir;
+#endif
 		if (amt > 0.01) {
 			fm = max(fm, foam_wear(uv / (sea3_tile * 0.62) + vec2(t * 0.003, a1.b * 0.3), amt, farf));
 			air = max(air, lace_air(amt));
@@ -1408,7 +1431,7 @@ void fragment() {
 	}
 	// the wash round rocks, pier legs and walls: it bursts as each long wave arrives, spreads and wears away
 #ifndef OLD_FRONTS
-	if (spot.z > 0.5 && live < 0.95) {                      // (near land the collars above)
+	if (spot.z > 0.5 && live < 0.95 && stir > 0.0) {                      // (near land the collars above)
 #else
 	if (spot.z > 0.5) {
 #endif
@@ -1442,7 +1465,7 @@ void fragment() {
 #endif
 			if (amt > 0.01) {
 #ifndef OLD_SHORE
-				amt *= mix(0.45, 1.0, swell_in);                     // V14: little white round what stands in calm water
+				amt *= mix(0.45, 1.0, swell_in) * stir;              // V14: little white round what stands in calm water
 #ifndef OLD_FRONTS
 				amt *= 1.0 - live;
 #endif

@@ -4601,7 +4601,7 @@ func _wall_tint_make() -> void:
 	Calm.ready()
 	var C: Dictionary = Calm.cfg
 	var line := wall_line()
-	var shapes := Breakwall.shapes(line, 0.5)
+	var mine := Calm.pieces(Breakwall.plain(line), func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for q in line:
@@ -4618,7 +4618,7 @@ func _wall_tint_make() -> void:
 			var q := Vector2(x, y)
 			if height(q.x, q.y) < -0.3 and Breakwall.dist(line, q) <= float(C.tint_m) and Breakwall.dist(line, q) > 3.0:
 				var now := calm_at(q)
-				var then := Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p, shapes)))
+				var then := Calm.band(calm_share(q, mine))
 				if int(rank[then]) > int(rank[now]):
 					wall_tint.append([q, then])
 			y += cell

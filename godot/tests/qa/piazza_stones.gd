@@ -1,9 +1,8 @@
 extends RefCounted
-## LOOK3: the piazza stones of three versions from the same spots (0 = the oldest, 1 = the first round, 2 = the second, with large soft differences, 3 = the third, paler in the shade), with the draw calls and
-## triangles of each. PC renderer; -- --play --qasave=late --qa=res://tests/qa/piazza_stones.gd --out=DIR [--views=yaw:pitch:dist,...] [--hours=12,17] [--looks=2,3]
+## LOOK3: the piazza stones of three versions from the same spots (0 = the oldest, 1 = the first round, 2 = the second, with large soft differences), with the draw calls and
+## triangles of each. PC renderer; -- --play --qasave=late --qa=res://tests/qa/piazza_stones.gd --out=DIR [--views=yaw:pitch:dist,...] [--hours=12,17] [--looks=0,1,2]
 ##   [--towns=0,1,...] (the piazzas in the order they were laid; default: the first)   [--cost]  how long a picture takes with each, taking turns
 const QA := preload("res://tests/qa/qa.gd")
-const SECOND := {"way_light": 0.1, "rest_dark": 0.08, "under_dark": 0.2, "wide_dark": 0.2, "cloud": 0.1, "grime": Color(0.92, 0.83, 0.71), "lift": Vector3.ONE}
 var m
 
 
@@ -13,11 +12,6 @@ func look(n: int) -> void:
 		for k in m.field.mats:
 			if str(k).begins_with("floor_"):
 				m.field.mats[k].set_shader_parameter("life", 0.0)
-	if n == 2:                                                # (its numbers in v1.525)
-		for k in m.field.mats:
-			if str(k).begins_with("floor_"):
-				for v in SECOND:
-					m.field.mats[k].set_shader_parameter(v, SECOND[v])
 
 
 func run(m_) -> void:
@@ -42,7 +36,7 @@ func run(m_) -> void:
 				if QA.has("cost"):
 					await cost("%s, piazza %s" % [v, t])
 					continue
-				for n in QA.arg("looks", "2,3").split(","):
+				for n in QA.arg("looks", "0,1,2").split(","):
 					look(int(n))
 					m.get_viewport().disable_3d = false
 					await QA.snap(m, "%s/p%s-%s-%s-%s.png" % [QA.arg("out"), t, v.replace(":", "_"), h, n], 14)
@@ -55,11 +49,11 @@ func cost(where: String) -> void:
 	Engine.time_scale = 0.0
 	for i in 12:
 		await m.get_tree().process_frame
-	var got := {2: [], 3: []}
-	for r in 10:
+	var got := {0: [], 1: [], 2: []}
+	for r in 8:
 		print("STONES round %d" % r)
-		for k in 2:
-			var n := 2 + (k + r) % 2
+		for k in 3:
+			var n := (k + r) % 3
 			look(n)
 			for i in 5:
 				var t0 := Time.get_ticks_usec()

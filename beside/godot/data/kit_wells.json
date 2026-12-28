@@ -1,0 +1,276 @@
+{
+ "_about": "Town centre: the well at the heart of every town, five levels, one .glb each (well_1 .. well_5). Each file holds the well or fountain AND the round apron of ground right round it; the game lays the wider piazza paving itself ('piazza_paving' says which CC0 texture set suits each level). Pivot: centre of the well at ground level; +Y up; metres; the front faces +Z in Godot. Each file is ONE mesh with one surface per material; material names are exact. The apron's material begins 'Paving_': its UVs are flat and world-scale (u = x / tile_m + 0.5, v = -z / tile_m + 0.5 in Godot axes), so the game's parallax paving shader can be swapped in on that surface; 'height_map' is the matching height map. Textures are separate shared .jpg files (not inside the .glb): new ones in kit/props/wells/tex/, the rest reused from textures/, kit/props/harbour_tex/ and kit/props/dockhouse/ (so do not delete or rename those). Keep the imported materials: do not repaint with flat colours. Contact shading is baked into the vertex colour (COLOR_0, 'AO'), multiplied into the albedo; Godot's import does not switch that on for the Paving_ surface, so set vertex_color_use_as_albedo there or multiply COLOR in the shader. 'WellWater' is the water surface (opaque, glossy, with a ripple normal map); 'WellFall' is falling water; both can be swapped for a water shader.",
+ "textured_slots": [
+  "Paving_Cobble",
+  "Paving_Earth",
+  "Paving_Flags",
+  "Paving_Marble",
+  "Paving_Rough",
+  "WellFall",
+  "WellIron",
+  "WellMarble",
+  "WellRope",
+  "WellRubble",
+  "WellStone",
+  "WellTimber",
+  "WellWater",
+  "WellWaterDark"
+ ],
+ "texture_sources": {
+  "Paving_Earth": "Ground067",
+  "Paving_Rough": "stone_wall",
+  "Paving_Flags": "Bricks111B",
+  "Paving_Cobble": "cobblestone_floor_001",
+  "Paving_Marble": "floor_tiles_06",
+  "WellRubble": "rock_face_03",
+  "WellStone": "rock_face_03",
+  "WellMarble": "Marble007",
+  "WellTimber": "Planks012",
+  "WellRope": "Rope001",
+  "WellIron": "Metal041B",
+  "WellWater": "made by the script (ripples)",
+  "WellWaterDark": "made by the script (ripples)",
+  "WellFall": "flat colour (falling water)"
+ },
+ "texture_files": {
+  "Paving_Earth": {
+   "c": "tex/Paving_Earth_c.jpg",
+   "n": "tex/Paving_Earth_n.jpg",
+   "r": "tex/Paving_Earth_r.jpg"
+  },
+  "Paving_Rough": {
+   "c": "../../../textures/stone_wall_c.jpg",
+   "n": "../../../textures/stone_wall_n.jpg"
+  },
+  "Paving_Flags": {
+   "c": "tex/Paving_Flags_c.jpg",
+   "n": "tex/Paving_Flags_n.jpg",
+   "r": "tex/Paving_Flags_r.jpg"
+  },
+  "Paving_Cobble": {
+   "c": "../../../textures/cobble.jpg",
+   "n": "../../../textures/cobble_n.jpg"
+  },
+  "Paving_Marble": {
+   "c": "tex/Paving_Marble_c.jpg",
+   "n": "tex/Paving_Marble_n.jpg",
+   "r": "tex/Paving_Marble_r.jpg"
+  },
+  "WellRubble": {
+   "c": "../harbour_tex/QuayStone_color.jpg",
+   "n": "../harbour_tex/QuayStone_normal.jpg",
+   "r": "../harbour_tex/QuayStone_roughness.jpg"
+  },
+  "WellStone": {
+   "c": "../harbour_tex/QuayStone_color.jpg",
+   "n": "../harbour_tex/QuayStone_normal.jpg",
+   "r": "../harbour_tex/QuayStone_roughness.jpg"
+  },
+  "WellMarble": {
+   "c": "tex/WellMarble_c.jpg",
+   "n": "tex/WellMarble_n.jpg",
+   "r": "tex/WellMarble_r.jpg"
+  },
+  "WellTimber": {
+   "c": "../dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "../dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "WellRope": {
+   "c": "../dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "../dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "WellIron": {
+   "c": "../dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "../dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "WellWater": {
+   "n": "tex/WellWater_n.jpg"
+  },
+  "WellWaterDark": {
+   "n": "tex/WellWater_n.jpg"
+  },
+  "WellFall": {}
+ },
+ "groups": {
+  "wells": {
+   "well_1": {
+    "file": "kit/props/wells/well_1.glb",
+    "level": 1,
+    "description": "Basic well on beaten earth: rough stone ring, two forked posts, a windlass pole with a crank, rope and bucket, stepping stones.",
+    "size_m": {
+     "w": 5.44,
+     "d": 5.6,
+     "h": 1.88,
+     "min_z": -0.05
+    },
+    "height_m": 1.83,
+    "footprint_radius_m": 2.94,
+    "tris": 9742,
+    "file_kb": 482,
+    "materials": [
+     "Paving_Earth",
+     "WellRubble",
+     "WellWaterDark",
+     "WellTimber",
+     "WellRope",
+     "WellIron"
+    ],
+    "apron": {
+     "material": "Paving_Earth",
+     "texture_set": "Ground067",
+     "tile_m": 3.0,
+     "height_map": "kit/props/wells/tex/Paving_Earth_h.jpg",
+     "radius_m": 2.82,
+     "top_y_m": 0.038
+    },
+    "piazza_paving": {
+     "texture_set": "Ground067",
+     "note": "beaten earth; same set as the apron (lightened and greyed a little)",
+     "ready": "kit/props/wells/tex/Paving_Earth_{c,n,r,h}.jpg"
+    }
+   },
+   "well_2": {
+    "file": "kit/props/wells/well_2.glb",
+    "level": 2,
+    "description": "Stone well-head: dressed stone drum on a base slab with a moulded coping, wrought-iron overthrow with scrolls and a pulley, bucket on its rope, a stone trough.",
+    "size_m": {
+     "w": 5.73,
+     "d": 5.66,
+     "h": 2.53,
+     "min_z": -0.05
+    },
+    "height_m": 2.48,
+    "footprint_radius_m": 2.95,
+    "tris": 6602,
+    "file_kb": 329,
+    "materials": [
+     "Paving_Rough",
+     "WellStone",
+     "WellWaterDark",
+     "WellIron",
+     "WellTimber",
+     "WellRope"
+    ],
+    "apron": {
+     "material": "Paving_Rough",
+     "texture_set": "stone_wall",
+     "tile_m": 3.2,
+     "height_map": "kit/props/wells/tex/Paving_Rough_h.jpg",
+     "radius_m": 2.85,
+     "top_y_m": 0.03
+    },
+    "piazza_paving": {
+     "texture_set": "stone_wall",
+     "note": "rough, irregular stone paving; same set as the apron. Colour and normal are already in the game; the height map for parallax is new",
+     "ready": "textures/stone_wall_{c,n}.jpg + kit/props/wells/tex/Paving_Rough_h.jpg"
+    }
+   },
+   "well_3": {
+    "file": "kit/props/wells/well_3.glb",
+    "level": 3,
+    "description": "Small fountain: low round stone basin with a coping, square pillar with two iron spouts running into the water.",
+    "size_m": {
+     "w": 5.96,
+     "d": 5.96,
+     "h": 2.04,
+     "min_z": -0.05
+    },
+    "height_m": 1.99,
+    "footprint_radius_m": 2.98,
+    "tris": 5456,
+    "file_kb": 228,
+    "materials": [
+     "Paving_Flags",
+     "WellStone",
+     "WellIron",
+     "WellFall",
+     "WellWater"
+    ],
+    "apron": {
+     "material": "Paving_Flags",
+     "texture_set": "Bricks111B",
+     "tile_m": 3.2,
+     "height_map": "kit/props/wells/tex/Paving_Flags_h.jpg",
+     "radius_m": 2.9,
+     "top_y_m": 0.03
+    },
+    "piazza_paving": {
+     "texture_set": "Bricks111B",
+     "note": "squared stone flags, pale and warm; same set as the apron",
+     "ready": "kit/props/wells/tex/Paving_Flags_{c,n,r,h}.jpg"
+    }
+   },
+   "well_4": {
+    "file": "kit/props/wells/well_4.glb",
+    "level": 4,
+    "description": "Carved fountain: octagonal panelled basin on a step, corner piers, turned column with four spouts and a pine-cone finial; cobbles inside a stone kerb ring.",
+    "size_m": {
+     "w": 6.0,
+     "d": 6.0,
+     "h": 2.6,
+     "min_z": -0.06
+    },
+    "height_m": 2.54,
+    "footprint_radius_m": 3.0,
+    "tris": 8304,
+    "file_kb": 374,
+    "materials": [
+     "Paving_Cobble",
+     "WellStone",
+     "WellIron",
+     "WellFall",
+     "WellWater"
+    ],
+    "apron": {
+     "material": "Paving_Cobble",
+     "texture_set": "cobblestone_floor_001",
+     "tile_m": 3.333,
+     "height_map": "textures/cobble_h.jpg",
+     "radius_m": 2.76,
+     "top_y_m": 0.05
+    },
+    "piazza_paving": {
+     "texture_set": "cobblestone_floor_001",
+     "note": "cobbles: the game's own lane cobbles ('cobble_warm' in main.gd), so the piazza and the lanes match; the apron uses the same files",
+     "ready": "textures/cobble.jpg, cobble_n.jpg, cobble_h.jpg"
+    }
+   },
+   "well_5": {
+    "file": "kit/props/wells/well_5.glb",
+    "level": 5,
+    "description": "Ornate fountain: two scalloped bowls over a moulded, gadrooned round basin on two steps, water falling from every lobe; chequered marble dais with a marble kerb.",
+    "size_m": {
+     "w": 6.52,
+     "d": 6.52,
+     "h": 3.14,
+     "min_z": -0.06
+    },
+    "height_m": 3.08,
+    "footprint_radius_m": 3.26,
+    "tris": 18164,
+    "file_kb": 730,
+    "materials": [
+     "Paving_Marble",
+     "WellMarble",
+     "WellStone",
+     "WellFall",
+     "WellWater"
+    ],
+    "apron": {
+     "material": "Paving_Marble",
+     "texture_set": "floor_tiles_06",
+     "tile_m": 2.0,
+     "height_map": "kit/props/wells/tex/Paving_Marble_h.jpg",
+     "radius_m": 3.0,
+     "top_y_m": 0.14
+    },
+    "piazza_paving": {
+     "texture_set": "floor_tiles_06",
+     "note": "chequered marble, lightened and warmed; same set as the apron. For a calmer piazza keep the chequer to the dais and tile the rest with pavement_05 (small setts)",
+     "ready": "kit/props/wells/tex/Paving_Marble_{c,n,r,h}.jpg",
+     "alternative": "pavement_05"
+    }
+   }
+  }
+ }
+}
