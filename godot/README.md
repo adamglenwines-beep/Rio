@@ -1345,6 +1345,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Numbers: `data/ground.json`, `use`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`, `scripts/ground_cover.gd`. Check: `tests/qa/ground_use.gd` (also pictures and cost).
 - Pictures, before and now: `docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg` and `look2-2-close-by.jpg`.
 
+## v1.513 · Boats take the fish that would rot
+- **A boat for fish no longer sails empty while fish rot.** The boat went by the day's sum, which said that all fish was sold, while up to half of it rotted on the stall. Now what really lies there counts: today's catch, less as much as the families bought on the best of the last three days.
+- That fish is brought to the quay on the evening before the boat sails, the freshest first. Before, a boat that sails every second day got fish that was too old. The trading ship is served the same way, after your own routes.
+- In a test town the boat took 0 before and is full now (24 each time). Rotten fish in five days: 241 before, 79 now. The salting house gets no less.
+- If you chose a store house for the boat to load at, your choice stays: only what lies there goes. When there is none, the route now says "None at that store house".
+- **Furniture:** families that found no food on a day never went for furniture either, though pieces lay ready. Now they still look for food first, but from 15:00 they go all the same. Nobody is out twice at once.
+- In the late test town families went a second day without a piece 21 times in ten days, though pieces lay ready. Now it does not happen. A family that is out buying food until the evening goes the next day, and one that has just moved up to level 3 has its first piece within a day or two.
+- **Mixed loads do not cost families.** The 5% fewer families came from one game each. Eight games with mixed loads and eight without, each with everybody walking a hair faster or slower, gave 114.2 families against 113.2 on day 90, and 41% cold against 42%. So it was chance; nothing was changed there. The number swings by about 5 families either way from one game to the next: one game proves nothing.
+- Numbers: `data/real_carry.json` (`sells_days`, `piece_anyway_h`). Checks: `tests/qa/fish_boat.gd`, `tests/qa/furniture_day.gd`, `boats_live_test`, `furniture_test`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
