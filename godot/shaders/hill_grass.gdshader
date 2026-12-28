@@ -51,7 +51,8 @@ void vertex() {
 	float fades = away * (1.0 - 0.7 * tuft);
 	col = mix(c * mix(0.42, 0.85, fades), mix(tip * 1.12, c * mix(0.8, 1.2, own_tone), fades * 0.65), up) * mix(0.78 + 0.44 * COLOR.g, 1.0, away * 0.6);
 	// wider with distance, so a blade never gets thinner than the picture can show; lower towards the end of the range
-	VERTEX += NORMAL * UV.x * blade_w * (1.0 + 2.6 * away);
+	VERTEX.xz *= 1.0 - 0.45 * tuft;          // (a tuft grows close together, with broader leaves, or it is a few loose hairs)
+	VERTEX += NORMAL * UV.x * blade_w * (1.0 + 2.6 * away) * (1.0 + 1.1 * tuft);
 	VERTEX.y *= mix(1.0, 0.12, smoothstep(range_m * mix(0.55, 0.8, tuft), range_m * 0.97, d));
 	float t = sea_now * 1.3 + root.x * 0.35 + root.z * 0.27;
 	VERTEX.x += sin(t) * 0.03 * up * up;
