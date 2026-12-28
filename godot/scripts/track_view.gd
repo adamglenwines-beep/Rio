@@ -69,8 +69,11 @@ func build() -> void:
 			res = Track.marks(field.track_facts(tid, Track.good))
 		for m in res.marks:
 			m["town"] = tid
+		for l in res.lines:                                     # (O12: the pill beside it knows its town)
+			l["town"] = tid
 		last.marks.append_array(res.marks)
 		last.lines.append_array(res.lines)
+	_only_one()
 	var pic := GameUI.icon(Track.icon_of(Track.good))
 	var unit := float(C.unit)
 	var B: Dictionary = C.badge
@@ -494,6 +497,57 @@ static func clearer() -> bool:
 	return StoneRun.on("arrows")
 
 
+## O12: he has just chosen where one house's goods go: only its own arrow, and the numbers at both ends of it.
+func _only_one() -> void:
+	var one: String = field.deliver_view.only_now() if field.deliver_view != null else ""
+	if one == "":
+		return
+	last.lines = last.lines.filter(func(l):
+		var from := str(l.get("key", "")).get_slice(">", 0)
+		return from == "land:" + one or from.begins_with("land:%s#" % one))
+	var near := float(Track.cfg.merge_m) * 0.5
+	last.marks = last.marks.filter(func(m): return last.lines.any(func(l): return (l.path[0] as Vector2).distance_to(m.at) < near or (l.path[-1] as Vector2).distance_to(m.at) < near))
+
+
+## O12: for the pill beside an arrow: the middle of the longest stretch that only this way uses (or that the fewest share), and the whole way for the mouse.
+func _routes(N: Dictionary, trips: Array, mids: PackedVector3Array, looks: Dictionary) -> void:
+	for w in N.ways:
+		var ln: Dictionary = trips[w.trip].line
+		if not ln.has("key") or str(ln.get("kind", "")) == "gather":
+			continue
+		var row: PackedInt32Array = w.i
+		var pts := PackedVector3Array()
+		var best := [INF, 0.0, 0, 0]                               # how many share it, how long, from, to
+		var from := 0
+		for i in range(1, row.size()):
+			var k := int(N.links[Vector2i(row[i - 1], row[i])].k)
+			var more := i + 1 < row.size() and int(N.links[Vector2i(row[i], row[i + 1])].k) == k
+			if not more:
+				var long := 0.0
+				for q in range(from, i):
+					long += mids[row[q]].distance_to(mids[row[q + 1]])
+				if k < best[0] or k == best[0] and long > best[1]:
+					best = [k, long, from, i]
+				from = i
+		for i in row.size():
+			var a: int = row[maxi(0, i - 1)]
+			var b: int = row[mini(row.size() - 1, i + 1)]
+			var d := mids[b] - mids[a]
+			var on := Vector2(d.x, d.z).normalized()
+			var o := float((looks[Vector2i(row[i - 1], row[i])] if i > 0 else looks[Vector2i(row[0], row[1])])[1])
+			pts.append(mids[row[i]] + Vector3(on.y, 0.0, -on.x) * o)
+		var half := float(best[1]) * 0.5
+		var at := pts[best[2]]
+		for q in range(int(best[2]), int(best[3])):
+			var s := pts[q].distance_to(pts[q + 1])
+			if half <= s:
+				at = pts[q].lerp(pts[q + 1], half / maxf(s, 0.001))
+				break
+			half -= s
+			at = pts[q + 1]
+		_kept_last.routes.append({"town": int(ln.get("town", 0)), "good": str(ln.get("good", Track.good)), "key": str(ln.key), "at": at, "pts": pts, "pace": Track.pace_of(float(ln.get("effort", 0.0)))})
+
+
 func _clear_lines(C: Dictionary) -> void:
 	for ln in last.lines:                                     # how hard each trip is: as before
 		_effort(ln)
@@ -514,7 +568,7 @@ func _clear_lines(C: Dictionary) -> void:
 	_rows = []
 	lines_made += 1
 	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
-	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": []}
+	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": [], "routes": []}
 	for sea in [false, true]:
 		var trips := []
 		for ln in last.lines:
@@ -829,6 +883,8 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 	solid.add(B)
 	solid.add(top)
 	_kept_last["links"].merge(links)
+	if not sea:
+		_routes(N, trips, mids, looks)
 
 
 ## How high people walk at each point. Asking is most of the work, so first only every fourth point is asked, and of those between only the ones

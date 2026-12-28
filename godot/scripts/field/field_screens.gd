@@ -267,48 +267,38 @@ func live_good_of(use: String) -> String:
 	return g if RealCarry.on and LiveFish.on() and NewTime.goods().has(g) else ""
 
 
-## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first. (K3: every maker of a live food, and the stalls that sell it.)
-func deliver_options(h: Dictionary) -> Array:
-	var out := []
-	var tid := int(h.get("town", 0))
-	var good := live_good_of(str(h.get("use", "home")))
-	if good == "":
-		return out
-	for i in services.size():
-		var sv: Dictionary = services[i]
-		if int(sv.get("town", 0)) != tid or sv.has("site"):
-			continue
-		var k := str(sv.kind)
-		if Trades.cfg.get("stores", {}).has(k) or _stall_takes(k, good) and not StockLive.has(good):
-			var way := track_way(h.m, sv.at)                    # in reach along the lanes, as for the trade's own carrying
-			var ys := PackedFloat32Array()
-			for q in way:
-				ys.append(maxf(0.0, height(q.x, q.y)))
-			if Track.effort_of(way, ys) > float(Trades.cfg.trades[str(h.use)].get("carry_reach", 220.0)):
-				continue
-			out.append({"at": sv.at, "name_at": Choices.name_at("store" if Trades.cfg.get("stores", {}).has(k) else "stall", sv.at), "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
-	out.sort_custom(func(a, b): return float(a.d) < float(b.d))
-	return out
-
-
-## RC4: the "Deliver to" row on a fishing house's card: one button that steps through nearest, then each choice.
+## RC4, O12: the "Deliver to" button on a maker's card: the good, the words, and the place it goes to now. A click opens the choosing on the map (DeliverView).
 func deliver_row(box: VBoxContainer, h: Dictionary) -> void:
-	var opts := deliver_options(h)
-	var now := "the nearest (as the town chooses)"
-	var cur := -1
-	var hid := house_id(h)
-	var mine := Choices.picked(Towns.book(int(h.get("town", 0))), "to", "land:" + hid)
-	if not mine.is_empty():
-		for i in opts.size():
-			if mine.has(opts[i].name_at):
-				cur = i
-				now = "%s, %d m away" % [str(opts[i].name), int(opts[i].d)]
-	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes what it brings: a store house or a stall of its town that sells it. Click for the next one; after the last comes 'the nearest' again.", func():
-		var nx := cur + 1
-		Choices.only(Towns.book(int(h.get("town", 0))), "to", "land:" + hid, "", "" if nx >= opts.size() else str(opts[nx].name_at))
-		live_replan(int(h.get("town", 0)))
-		_fill_picker()))
+	var mine := CarryChoices.chosen(self, h)
+	var goes := mine if mine != "" else CarryChoices.goes_to(self, h)
+	var kind := ""
+	for sv in services:
+		if goes != "" and int(sv.get("town", 0)) == int(h.get("town", 0)) and Choices.name_at(goes.get_slice(":", 0), sv.at) == goes:
+			kind = str(sv.kind)
+	var b := GameUI.style_button(_button(box, "", DeliverView.W("button_tip"), func(): deliver_view.open(h)))
 	b.name = "DeliverTo"
+	b.custom_minimum_size.y = 40
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	b.add_child(row)
+	for what in [Track.icon_of(live_good_of(str(h.get("use", "home")))), "#" + DeliverView.W("button"), "#" + DeliverView.W("nearest") if mine == "" else "", kind]:
+		if str(what).begins_with("#"):
+			var l := GameUI.style_label(Label.new(), "text" if str(what).ends_with(DeliverView.W("button")) else "quiet")
+			l.text = str(what).substr(1)
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(l)
+		elif GameUI.icon(str(what)) != null:
+			var t := TextureRect.new()
+			t.texture = GameUI.icon(str(what))
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			t.custom_minimum_size = Vector2(36, 30)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(t)
 
 
 ## The shown town's numbers (F1): what the top bar and the hover panels read.
@@ -3051,6 +3041,8 @@ func plots_of(tid: int) -> Array:
 ## The line that goes with the chosen tool, for the game's tool bar (U1).
 func tool_hint() -> String:
 	var t := ""
+	if deliver_view != null and deliver_view.is_open():       # O12
+		return DeliverView.W("ask").replace("{good}", Records.name_of(deliver_view.good).replace(" (placeholder)", "").to_lower())
 	if tool == "draw" and cart_mode and drawing.is_empty():   # carts plan D1
 		t = str(CartRoads.cfg.words.hint)
 	elif tool == "draw":

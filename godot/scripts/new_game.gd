@@ -101,6 +101,10 @@ static func strip(f: PlotField) -> void:
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
+	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
+		f.deliver_view.forget()
+	if f.who_pills != null:
+		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
 		f.live_view.forget()
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
