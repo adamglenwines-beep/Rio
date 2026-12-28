@@ -604,10 +604,12 @@ func _b5_test() -> void:
 		for fr in 4:
 			await game.get_tree().process_frame
 		c1_note = "%s; the store house's card has no + for mules" % how
-		var plus = game.field.picker.find_child("MuleMore", true, false)
+		if game.field.picker.visible:                         # (UI4: the store house's card: the mules' box, beside the card)
+			await _in_press("Crew_mule", game.field.picker)
+		var plus = game.field.picker.find_child("CrewMore", true, false)
 		if plus != null:
 			how += " (%d mules, %d locked elsewhere, the + %s at %s of %s)" % [game.field.town_mules(tid), Carrying.locked_count(b), "is off" if plus.disabled else "is on", str(plus.get_global_rect()), str(game.get_viewport().get_visible_rect().size)]
-		if game.field.picker.visible and await _in_press("MuleMore", game.field.picker):
+		if game.field.picker.visible and await _in_press("CrewMore", game.field.picker):
 			var over := game.get_viewport().gui_get_hovered_control()
 			how += "; the pointer is over %s; the + is now %s" % [str(over.get_path()).right(90) if over != null else "nothing", str(plus.get_global_rect()) if is_instance_valid(plus) else "drawn again"]
 			c1 = int(Carrying.locks(b).get(Carrying.key_service(sa), 0)) == 1
