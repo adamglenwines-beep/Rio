@@ -1,6 +1,6 @@
-AT='/home/user/wt/who'
+AT='/tmp/claude-0/s/694582732614/scratchpad/who3/off'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-who'
 LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/who3/r/on-18.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/who3/r/on-18.log' '--freshcarry' '--freshstable=18,10')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/who3/r/off-18.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/who3/r/off-18.log' '--freshcarry' '--freshstable=18,10')
 export QUIET='2000'
