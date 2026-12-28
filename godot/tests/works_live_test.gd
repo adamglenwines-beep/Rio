@@ -268,6 +268,14 @@ func _init() -> void:
 	Boatyard.day(book, 1, func(x): return WorksLive.yard_has(T, x))
 	ok(int(book.boat_orders[0].left) == 2 and int(book.boat_orders[1].left) == 1, "the second is begun while the first waits: %s" % str(book.boat_orders))
 
+	# a plan may be made several times before one is kept (v1.487): it leaves the town as it was, and comes out the same
+	fresh({"wood": 9, "clay": 9, "stone": 5})
+	Boatyard.order(book, "gozzo", 1)
+	var was := var_to_str(T)
+	var p1 := var_to_str(plan())
+	var b1 := var_to_str(book)
+	ok(var_to_str(plan()) == p1 and var_to_str(T) == was and var_to_str(book) == b1, "planning twice does no harm")
+
 	# 5. salt: a salting house without salt of its own takes no fish
 	fresh({"salt": 3})
 	for d in 3:

@@ -403,8 +403,6 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 		if keep_back > 0:
 			li["keep_back"] = keep_back
 		P.links.append(li)
-	if not own.is_empty() and not (T.get("moved", {}) as Dictionary).has(key + "|" + good):
-		LiveFish._moved(T, key, good)                              # (it is waited for from now on)
 
 
 ## These places, the nearest first (as the crow flies).

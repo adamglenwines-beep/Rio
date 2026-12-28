@@ -173,6 +173,7 @@ static func _nearest(homes: Array, at: Vector2) -> String:
 	return best
 
 
+## (The only thing that planning writes down anywhere. A plan may be made several times before one is kept: the second time nothing changes.)
 ## Which yard builds which boat: the one it was given to, else (the yard is gone, or it is new) the one with the fewest.
 static func _share_out(book: Dictionary, yards: Array) -> void:
 	var n := {}

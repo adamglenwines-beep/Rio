@@ -191,6 +191,8 @@ func build() -> void:
 		if LiveFish.held(T, e.key) > 0:
 			_help_at(e.key, e.good)
 	for k in fetch:
+		if not (T.get("moved", {}) as Dictionary).has(k):        # (a new place: it is waited for from now on. Here and not while planning: a plan may be made several times before one is kept)
+			LiveFish._moved(T, fetch[k][0], fetch[k][1])
 		_at(WorksLive.fetch_hour(T, fetch[k][0], fetch[k][1]), "@" + str(fetch[k][0]))
 	for U in P.get("works", []):
 		if not bool(U.get("cut", false)) and not is_inf(float(U.hour)):
