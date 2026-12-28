@@ -70,6 +70,10 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
+	var piles := SitePiles.new()                               # O11: what has come to a building site
+	piles.name = "SitePiles"
+	piles.field = self
+	add_child(piles)
 	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
 	anglers.name = "Anglers"
 	anglers.field = self
@@ -78,6 +82,10 @@ func _ready() -> void:
 	track_view.name = "Track"
 	track_view.field = self
 	add_child(track_view)
+	deliver_view = DeliverView.new(self)                      # O12: "Deliver to" on the map, and who may carry beside each arrow
+	add_child(deliver_view)
+	who_pills = WhoPills.new(self)
+	add_child(who_pills)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -229,7 +237,13 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
+	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
+		for h in settled.houses:
+			var pid := Play.plot_id(h) if h.kind != "annex" else ""
+			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
+				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -2341,6 +2355,7 @@ func _site_for(id: String):
 
 
 ## The building sites move on; a finished one gives way to its house (C1).
+var picture_changed := Callable()        # v1.273: set by main.gd: the Menu's Picture choice was changed
 
 
 ## The springs of this ground (data/households.json -> springs).
@@ -2668,6 +2683,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
+	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
+		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2909,6 +2926,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
+	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
+		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -4028,6 +4047,8 @@ func _ground_under(pos: Vector2) -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if deliver_view != null and deliver_view.takes(e):         # O12: he is choosing where the goods go
+		return
 	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
 		return
 	if e is InputEventMouseMotion:
@@ -4113,6 +4134,8 @@ func _unhandled_input(e: InputEvent) -> void:
 						game_ui.update()
 					return
 				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
+					return
+				if tool == "select" and deliver_view != null and deliver_view.leave():   # O12: one house's arrow: back to what was shown before
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
@@ -4257,6 +4280,8 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if deliver_view != null:                                  # O12: a click elsewhere: every arrow again
+		deliver_view.leave()
 	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
 		var rid := ready_at(_click_pos)
 		if rid != "":
@@ -4339,6 +4364,10 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
+		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
+		for g in rest:
+			back[g] = int(back.get(g, 0)) + int(rest[g])
 	var words := Piers.price(back)
 	return words if words != "free" else "0 coin"
 
