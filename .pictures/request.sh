@@ -1,6 +1,5 @@
-AT='/home/user/wt/house'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-house'
-LIMIT=2400
+AT='/home/user/wt/who'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-whorv'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/house/far-pics.log' 'env' 'VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/house_card.gd' '--look' '--parts=PICTURES' '--out=/tmp/claude-0/s/694582732614/scratchpad/house/pics')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/who/rv/lane-town250.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/turns.sh' '3' 'LaneT' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=town250' '--qa=/tmp/claude-0/s/694582732614/scratchpad/who/rv/lane.gd')

@@ -259,6 +259,8 @@ A **Manor Lords-style hybrid**:
 - **Yard walls stop at paving; narrow gaps by the sea are paved too** (Adam, 27 Dec 2026, N8 and N29). A house's back yard wall ends where a piazza, a quay or a lane begins. A gap beside a quay that is narrower than 1.2 m is paved even when its end is open to the sea; a wall closes that end.
   cut away there and a small bank of its own earth, 0.65 to 1.7 m wide, runs from the ends of the steps up to it, with gravel in the seam, a few loose stones and dry tufts. The ends of the steps are a little uneven. Narrower or none
   where a house, yard, wall or paving is near. It never lies on a tread, nothing grows on it, and a terrace wall cannot be built on it. Looks only (`scripts/steps_bank.gd`, `data/steps_bank.json`).
+- **Bare ground between houses is filled by the player** (N14, N15, Adam, 28 Dec 2026): a small pocket with pots and a bench, fishing gear or a lemon tree; a larger gap with a cobbled court, a lemon garden or a
+  vegetable plot. Nothing within 6 m of the sea or down at its height (Adam, 28 Dec). Only for the looks: nothing grows or is sold there. What stands round the gap decides what is offered first and which pieces are used. The game makes the level floors, low walls and steps.
 - **A placed building stands halfway up its slope** (N26, Adam, 27 Dec 2026: "Yes, add it"): its floor is halfway between the lowest and the highest ground under it, the hill behind is cut away and held by a low
   stone wall, and in front it stands on a walled stone terrace with steps or a level way in. Churches, the kiln, trade post and outpost keep their own ways. Ground he has planted is never paved over.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
@@ -363,6 +365,10 @@ the colour palette, and the vegetation.
   thick stone frame, mostly closed by weathered timber double doors, a few open onto a
   vaulted store with a boat or nets inside; lane archways are vaulted passages.
 
+- **Graphics settings (GS1, Adam 28 Dec 2026):** Menu, Graphics. Ready-made levels (Low, Medium, High) and "As now", which is the game's own look and what everybody
+  starts with; below them every single thing. Kept for the computer, not in the saved game. A new effect that costs the graphics card gets its own row there (`data/quality.json`).
+  A lighter setting may make the picture simpler, never the town's rules.
+
 **Style test (v0.7):** three candidate styles can be switched live in ⚙️ Settings —
 Clean low-poly, Soft stylised, Hand-painted — plus a Warmth control (cool / neutral /
 warm). Default: neutral midday with a blue sky and sea. Comparison grids are in
@@ -452,6 +458,11 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
 - **Who carries first (v1.193; live since O11).** When there are too few carriers they take food first, then building
   materials, then everything else; the player cannot change it. A family's own hands and locked mules are outside the order.
+- **Mixed loads (O6, Dec 2026).** One trip may serve several places: 4 fish for one stall, 4 lemons for the next, 4 salted
+  fish for a third. The place in most need leads; then each stop gets what it lacks, then what still fits. At most 3 stops,
+  in the order that makes the round shortest, and a stop joins only if it costs at most a third of a trip of its own (people:
+  next to nothing). The other way too: a town's mule empties several makers' doors or boats on its way to a store house.
+  A cart shows up to three of its goods lying in it; a mule's packs look alike whatever is in them.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.
@@ -732,9 +743,23 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   The day's sum (`trades.gd`) is a plan only: who works, how much is made, what is sold and at what price. It moves nothing. What a card, an arrow,
   the graph or the top bar says about goods is asked of the live count (`carry_now.gd`), never worked out a second time. "Waiting" always comes with
   how many crates and why; it turns red only when a carrier is missing for good or for three hours.
+  **Always the shortest suitable trip:** the store house is chosen by the real way there, and a stall nearer than the store house gets what it needs first. Nobody walks through a house where
+  there is a way round it. What has come to a building site lies there to be seen until it is built in. When the last stall or store house of a kind is pulled down, its food, firewood and clothing go to
+  another store house or the dockhouse; only what fits nowhere is lost, and a message says so.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   No place is ever full; a market's daily limit stops loads to its stalls.
+- **"Deliver to" is chosen on the map (O12, Dec 2026).** The button on the card takes most of the map's colour away. Only
+  the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
+  trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
+  click chooses; "Nearest" on the house itself is the default. Afterwards only that house's arrow shows, until Esc.
+- **Who carries is set on the arrow (O12).** With a good's arrows shown, each way has a pill with a porter, a mule and a cart:
+  click = prefer (star), forbid (red line), normal; right click = normal; Control = every way of that good in the town. The
+  last who can go cannot be forbidden: the pill shakes. A cart where there are steps is grey with a stair. From afar only
+  the pills he has changed show, and the way under the mouse. Rules in `choices.gd` (what is decided), `carry_choices.gd`
+  (what the map asks); drawing and mouse in `deliver_view.gd`, `who_pills.gd`; numbers and words in `data/who_look.json`.
+- **A choice of the player is always stronger than the town's own.** The town takes the shortest real way; a closed or
+  forbidden way is never used, and what waits because of it says "you forbade it".
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
   What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.

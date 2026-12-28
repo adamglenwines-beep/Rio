@@ -1,0 +1,1015 @@
+{
+	"tartana": {
+		"rig": {
+			"length": 13.052,
+			"hull_length": 9.72,
+			"beam": 3.1,
+			"draught": 1.05,
+			"mast_foot": [
+				0.0,
+				0.448,
+				0.75
+			],
+			"mast_head": [
+				0.0,
+				7.747,
+				0.877
+			],
+			"mast_thick": [
+				0.115,
+				0.075
+			],
+			"yard_hangs": [
+				0.0,
+				7.427,
+				1.052
+			],
+			"yard_length": 12.6,
+			"yard_thick": 0.085,
+			"yard_fore_end": [
+				0.0,
+				2.05,
+				5.35
+			],
+			"yard_peak": [
+				0.0,
+				11.892,
+				-2.517
+			],
+			"sheet": {
+				"port": [
+					1.189,
+					0.895,
+					-3.1
+				],
+				"starboard": [
+					-1.189,
+					0.895,
+					-3.1
+				]
+			},
+			"shrouds": {
+				"head": [
+					0.0,
+					7.247,
+					0.869
+				],
+				"port": [
+					[
+						1.592,
+						0.791,
+						0.3
+					],
+					[
+						1.599,
+						0.791,
+						-0.3
+					]
+				],
+				"starboard": [
+					[
+						-1.592,
+						0.791,
+						0.3
+					],
+					[
+						-1.599,
+						0.791,
+						-0.3
+					]
+				]
+			},
+			"bowsprit": [
+				[
+					-0.17,
+					1.258,
+					3.55
+				],
+				[
+					-0.17,
+					1.85,
+					7.88
+				]
+			],
+			"bowsprit_thick": [
+				0.075,
+				0.045
+			],
+			"stem_head": [
+				0.0,
+				1.82,
+				4.91
+			],
+			"rudder_axis": [
+				[
+					0.0,
+					-0.89,
+					-4.672
+				],
+				[
+					0.0,
+					1.486,
+					-5.012
+				]
+			],
+			"tiller": {
+				"pivot": [
+					0.0,
+					1.386,
+					-4.997
+				],
+				"length": 1.2,
+				"hand": [
+					0.0,
+					1.386,
+					-4.147
+				],
+				"deck": 0.586,
+				"hard_over": 25.0
+			},
+			"helmsman": {
+				"seat": [
+					-0.62,
+					1.016,
+					-4.147
+				],
+				"deck": 0.586,
+				"side": "starboard",
+				"looks": [
+					1,
+					0,
+					0.35
+				]
+			},
+			"rope_man": {
+				"stands": [
+					0.46,
+					0.438,
+					0.0
+				],
+				"looks": [
+					0,
+					0,
+					1
+				],
+				"rope_from": [
+					0.1,
+					7.327,
+					0.87
+				],
+				"rope_to": [
+					0.46,
+					1.287,
+					0.45
+				],
+				"deck": 0.437
+			},
+			"hatch": {
+				"centre": [
+					0.0,
+					0.816,
+					-1.05
+				],
+				"width": 1.1,
+				"length": 1.2,
+				"height": 0.36,
+				"deck": 0.456
+			},
+			"load": [
+				[
+					-0.72,
+					0.417,
+					1.35,
+					0.0
+				],
+				[
+					0.72,
+					0.417,
+					1.35,
+					0.0
+				],
+				[
+					-0.74,
+					0.42,
+					2.05,
+					0.0
+				],
+				[
+					0.74,
+					0.42,
+					2.05,
+					0.0
+				],
+				[
+					-0.98,
+					0.395,
+					-0.3,
+					90.0
+				],
+				[
+					-0.98,
+					0.399,
+					-0.95,
+					0.0
+				],
+				[
+					0.86,
+					0.412,
+					-1.0,
+					0.0
+				],
+				[
+					-0.98,
+					0.407,
+					-1.6,
+					0.0
+				],
+				[
+					0.8,
+					0.426,
+					-1.66,
+					0.0
+				],
+				[
+					0.0,
+					0.447,
+					1.36,
+					90.0
+				]
+			],
+			"rail": {
+				"over_deck": 0.45999999999999996,
+				"bow": 1.44,
+				"middle": 0.78,
+				"stern": 1.2
+			},
+			"bitts": {
+				"bow": [
+					0.27,
+					0.77,
+					4.02
+				],
+				"stern": [
+					1.141,
+					0.949,
+					-3.35
+				],
+				"about": "bow: one post, on the port side (not mirrored); stern: a cleat on the rail, one on each side"
+			},
+			"nets": {
+				"centre": [
+					0.0,
+					0.482,
+					-2.55
+				],
+				"half": [
+					1.15,
+					0.62
+				]
+			},
+			"poles": {
+				"side": "port",
+				"length": 5.2,
+				"thick": 0.045,
+				"fore": [
+					1.308,
+					0.819,
+					1.75
+				],
+				"aft": [
+					1.084,
+					0.93,
+					-3.45
+				]
+			}
+		},
+		"sail": {
+			"dye": [
+				0.45,
+				0.265,
+				0.185
+			],
+			"faded": [
+				0.62,
+				0.44,
+				0.325
+			],
+			"drop": 1.5,
+			"bend": 0.32,
+			"laced": [
+				0.035,
+				0.985
+			],
+			"clew": [
+				2.25,
+				-4.25
+			],
+			"swing": [
+				2,
+				24,
+				8,
+				44
+			],
+			"belly": [
+				1.0,
+				0.75,
+				0.45,
+				0.28
+			],
+			"roll": [
+				0.145,
+				0.42,
+				0.35
+			],
+			"ties": 12,
+			"rows": 11,
+			"shake": [
+				0.32,
+				1.1
+			],
+			"jib": {
+				"head": 0.66,
+				"clew": [
+					0.75,
+					1.95,
+					4.15
+				],
+				"roll": [
+					0.075,
+					0.4,
+					0.2
+				],
+				"ties": 5,
+				"belly": 0.42
+			},
+			"ropes": [
+				0.034,
+				0.028,
+				0.018
+			],
+			"reefs": {
+				"at": [
+					0.13,
+					0.24
+				],
+				"points": 13,
+				"long": 0.42
+			},
+			"fast": {
+				"stem": [
+					1.62,
+					4.905,
+					0.066,
+					0.09
+				],
+				"jib": [
+					1.273,
+					0.825,
+					2.06
+				],
+				"jib_rail": [
+					-0.089,
+					-0.109,
+					0.99
+				]
+			}
+		},
+		"colours": {
+			"hull": [
+				0.2,
+				0.42,
+				0.52
+			],
+			"trim": [
+				0.92,
+				0.88,
+				0.78
+			]
+		},
+		"load_size": 0.72,
+		"beached": {
+			"tip": 3.5,
+			"lift": 1.21,
+			"roller": 0.08,
+			"prop": 0.055,
+			"prop_at": -0.2,
+			"prop_out": 0.55,
+			"props": [
+				-0.27,
+				0.02,
+				0.25
+			]
+		},
+		"about_half_size": "T1: how large the half-built tartana is drawn on the stocks of a boatyard, so that it takes the room of the old frame (9.2 m).",
+		"half_size": 0.92
+	},
+	"leudo": {
+		"rig": {
+			"length": 19.172,
+			"hull_length": 15.1,
+			"beam": 5.3,
+			"draught": 1.6,
+			"mast_foot": [
+				0.0,
+				1.216,
+				0.7
+			],
+			"mast_head": [
+				0.0,
+				9.596,
+				2.635
+			],
+			"mast_thick": [
+				0.17,
+				0.11
+			],
+			"yard_hangs": [
+				0.0,
+				9.255,
+				2.801
+			],
+			"yard_length": 16.9,
+			"yard_thick": 0.115,
+			"yard_fore_end": [
+				0.0,
+				3.35,
+				7.85
+			],
+			"yard_peak": [
+				0.0,
+				16.195,
+				-3.133
+			],
+			"sheet": {
+				"port": [
+					2.003,
+					1.307,
+					-5.2
+				],
+				"starboard": [
+					-2.003,
+					1.307,
+					-5.2
+				]
+			},
+			"shrouds": {
+				"head": [
+					0.0,
+					9.08,
+					2.515
+				],
+				"port": [
+					[
+						2.7,
+						1.1,
+						0.15
+					],
+					[
+						2.698,
+						1.102,
+						-0.55
+					],
+					[
+						2.685,
+						1.108,
+						-1.25
+					]
+				],
+				"starboard": [
+					[
+						-2.7,
+						1.1,
+						0.15
+					],
+					[
+						-2.698,
+						1.102,
+						-0.55
+					],
+					[
+						-2.685,
+						1.108,
+						-1.25
+					]
+				]
+			},
+			"bowsprit": [
+				[
+					-0.22,
+					2.069,
+					6.1
+				],
+				[
+					-0.22,
+					2.72,
+					11.16
+				]
+			],
+			"bowsprit_thick": [
+				0.105,
+				0.06
+			],
+			"stem_head": [
+				0.0,
+				3.12,
+				7.6
+			],
+			"rudder_axis": [
+				[
+					0.0,
+					-1.4,
+					-7.252
+				],
+				[
+					0.0,
+					2.074,
+					-7.705
+				]
+			],
+			"tiller": {
+				"pivot": [
+					0.0,
+					1.974,
+					-7.692
+				],
+				"length": 1.25,
+				"hand": [
+					0.0,
+					1.974,
+					-6.842
+				],
+				"deck": 1.174,
+				"hard_over": 25.0
+			},
+			"helmsman": {
+				"seat": [
+					-0.62,
+					1.604,
+					-6.842
+				],
+				"deck": 1.174,
+				"side": "starboard",
+				"looks": [
+					1,
+					0,
+					0.35
+				]
+			},
+			"rope_man": {
+				"stands": [
+					0.52,
+					1.19,
+					-0.05
+				],
+				"looks": [
+					0,
+					0,
+					1
+				],
+				"rope_from": [
+					0.1,
+					9.158,
+					2.533
+				],
+				"rope_to": [
+					0.52,
+					2.04,
+					0.4
+				],
+				"deck": 1.19
+			},
+			"hatch": {
+				"centre": [
+					0.0,
+					1.584,
+					2.95
+				],
+				"width": 2.2,
+				"length": 2.9,
+				"height": 0.4,
+				"deck": 1.184
+			},
+			"load": [
+				[
+					-0.8,
+					1.154,
+					-1.0,
+					0.0
+				],
+				[
+					0.8,
+					1.152,
+					-1.55,
+					0.0
+				],
+				[
+					-0.8,
+					1.148,
+					-2.05,
+					0.0
+				],
+				[
+					0.8,
+					1.14,
+					-2.6,
+					0.0
+				],
+				[
+					-0.8,
+					1.131,
+					-3.1,
+					90.0
+				],
+				[
+					1.62,
+					0.956,
+					-0.95,
+					0.0
+				],
+				[
+					-1.62,
+					0.954,
+					-1.55,
+					0.0
+				],
+				[
+					1.62,
+					0.95,
+					-2.1,
+					0.0
+				],
+				[
+					-1.62,
+					0.942,
+					-2.65,
+					0.0
+				],
+				[
+					1.55,
+					0.953,
+					-3.2,
+					90.0
+				],
+				[
+					-1.6,
+					0.945,
+					2.2,
+					0.0
+				],
+				[
+					1.6,
+					0.945,
+					2.2,
+					0.0
+				],
+				[
+					-1.55,
+					0.933,
+					3.4,
+					0.0
+				],
+				[
+					1.55,
+					0.933,
+					3.4,
+					0.0
+				]
+			],
+			"rail": {
+				"over_deck": 0.54,
+				"bow": 2.11,
+				"middle": 1.09,
+				"stern": 1.81
+			},
+			"bitts": {
+				"bow": [
+					0.5,
+					1.396,
+					6.35
+				],
+				"stern": [
+					1.827,
+					1.422,
+					-5.75
+				],
+				"about": "bow: one post, on the port side (not mirrored); stern: a cleat on the rail, one on each side"
+			}
+		},
+		"sail": {
+			"dye": [
+				0.8,
+				0.74,
+				0.62
+			],
+			"faded": [
+				0.93,
+				0.9,
+				0.82
+			],
+			"drop": 2.0,
+			"bend": 0.45,
+			"laced": [
+				0.03,
+				0.985
+			],
+			"clew": [
+				3.35,
+				-6.1
+			],
+			"swing": [
+				2,
+				24,
+				8,
+				42
+			],
+			"belly": [
+				1.35,
+				1.0,
+				0.6,
+				0.38
+			],
+			"roll": [
+				0.19,
+				0.42,
+				0.35
+			],
+			"ties": 15,
+			"rows": 11,
+			"shake": [
+				0.4,
+				0.85
+			],
+			"jib": {
+				"head": 0.62,
+				"clew": [
+					1.0,
+					3.1,
+					6.2
+				],
+				"roll": [
+					0.1,
+					0.4,
+					0.2
+				],
+				"ties": 6,
+				"belly": 0.6
+			},
+			"ropes": [
+				0.042,
+				0.034,
+				0.022
+			],
+			"reefs": {
+				"at": [
+					0.13,
+					0.24
+				],
+				"points": 15,
+				"long": 0.5
+			},
+			"fast": {
+				"stem": [
+					2.62,
+					7.63,
+					0.102,
+					0.135
+				],
+				"jib": [
+					2.417,
+					1.169,
+					3.13
+				],
+				"jib_rail": [
+					-0.138,
+					0.049,
+					0.989
+				]
+			}
+		},
+		"colours": {
+			"hull": [
+				0.86,
+				0.84,
+				0.78
+			],
+			"trim": [
+				0.16,
+				0.36,
+				0.3
+			]
+		},
+		"load_size": 1.0,
+		"beached": {
+			"tip": 3.5,
+			"lift": 1.82,
+			"roller": 0.11,
+			"prop": 0.075,
+			"prop_at": -0.4,
+			"prop_out": 0.55,
+			"props": [
+				-0.28,
+				-0.02,
+				0.24
+			]
+		}
+	},
+	"about_look": "T1: colours and drawing. hull, trim: a boat with no colours of its own. lighter: how soon the lighter versions of a part come (smaller = sooner). wood, paint: how bright bare wood and paint are drawn, as in gozzo.json. dye, faded: the canvas fresh, and where the sun has bleached it: tan on the tartana, pale on the leudo (a pick, to tell them apart). rope, yard: the colours of rope and spars. through: how much of the sun shines through a sail. rope_dots: no rope is drawn thinner than so many dots of the screen; the more it had to be widened the fainter it is (rope_power 1 = by as much as it was widened, smaller = stronger). rope_far: metres from the eye at which ropes start to fade and are gone. rope_plain: dots wide on the screen; a rope narrower than the first is one plain colour, wider than the second its twist shows whole.",
+	"look": {
+		"wood": 0.86,
+		"paint": 1.22,
+		"lighter": {
+			"hull": 1.0,
+			"rig": 1.0
+		},
+		"rope_dots": 1.2,
+		"rope_power": 0.75,
+		"rope_far": [
+			260,
+			420
+		],
+		"through": 0.42,
+		"rope": [
+			0.6,
+			0.52,
+			0.38
+		],
+		"yard": [
+			0.6,
+			0.51,
+			0.4
+		],
+		"rope_plain": [
+			2.0,
+			6.0
+		]
+	},
+	"about_states": "T1: how the sail stands, as the numbers of shaders/big_rig.gdshader (all 0 to 1 unless said): open = how far it is set (0 rolled up along the yard); side = which side it lies on (1 port, -1 starboard); full = how full of wind; flutter = how much its free edge shakes; yard = how high the yard hangs (0 = let down by `drop`); sheet = how far the sheet is let out; jib = how far the jib is set. T1 knows two states, berth and sea. T2 goes from one to the other.",
+	"states": {
+		"berth": {
+			"open": 0,
+			"side": 1,
+			"full": 0,
+			"flutter": 0,
+			"yard": 0,
+			"sheet": 0.2,
+			"jib": 0
+		},
+		"sea": {
+			"open": 1,
+			"side": 1,
+			"full": 1,
+			"flutter": 0,
+			"yard": 1,
+			"sheet": 0.45,
+			"jib": 1
+		}
+	},
+	"about_sail": "T1: the sail and ropes on the places of `rig`. Metres, degrees, or shares of a length. drop = how far the yard is let down at a berth; bend = how far its ends bend down; laced = the part of the yard the canvas is laced to; clew = where the sail's free corner is with the sheet hauled in, [y, z]; swing = degrees the yard turns out with the sheet in and out, then the canvas below it; belly = how deep the sail fills in the middle, along its foot, along its aft edge, and how far the foot is cut; roll = the rolled-up sail: radius, how much the ties pull it in, how far it hangs between them; ties = how many; rows = how many rows of cloth; shake = how far the edge flutters, waves to the metre; jib: head = share of the way up from the bowsprit's end to the masthead, clew = its free corner on the port side; ropes = thickness of shrouds, running ropes, thin lines; reefs = where the rows of reef points are (share of the way down), how many points, how long.",
+	"about_rig": "T1: the new tartana and leudo. `rig` = the places the hull, the rig, the sail and the crew share: metres in the boat's own frame, [x, y, z] with y up, the water at y = 0, the bow at +z, port at +x. Made by tools/kit/props/big_boats/hull.py from the same numbers as the hull: change them there, not here. mast_foot, mast_head = the middle line of the mast from the deck to its top; yard_hangs = the middle of the yard where the halyard holds it when the sail is up; yard_fore_end, yard_peak = its two ends then; sheet = where the sail's sheet comes down to the rail; shrouds = from `head` to the points on the rail; tiller: `hand` = where the helmsman holds it, `deck` = the deck under his feet; rope_man: he stands at `stands` and the halyard runs straight from `rope_from` to the pin at `rope_to`; hatch: `centre` = the middle of its cover's top; load = free places on the deck [x, y, z, yaw].",
+	"about_load_size": "T1: how big the goods of data/cargo.json are drawn on this deck (1 = as that file says).",
+	"about_beached": "T1: hauled out on the beach: how far it heels over (degrees), how high its waterline is over the ground, how thick the rollers under it are (radius, metres); the wooden props that hold it up: prop = their thickness (radius), prop_at = the height on the hull they stand against (from the waterline), prop_out = how far their feet stand out (metres for each metre of height), props = where along the hull (shares of its length from the middle).",
+	"about_fast": "T1: where ropes are made fast, measured on the hull (metres, the boat's own frame, port side). stem = the turns of rope round the stem that hold the yard's fore end: height, how far forward, half the stem's thickness across and fore and aft there; jib = the cleat on the rail for the jib's sheet; jib_rail = which way the rail runs there.",
+	"about_wake": "T2: the strip of foam behind a moving boat (scripts/wakes.gd, shaders/wake.gdshader; Test tools 'Wakes', --nowakes). kinds: which boats have one (gozzo, since V14: every small boat, rowed or under sail); long = metres behind the stern until it is gone, wide = half its width in metres at the stern and at its end, beam = half the hull's width at the water, strong = how strong its wake is beside the others' (1 if not given). speed: metres a second at which it begins and at which it is full; rise: under 1 = slow boats show more of it. settle: seconds it takes to follow a change of speed; life: seconds until foam is worn away, however slow the boat. jump: a boat that moves further than this in one picture was set down there and leaves nothing. bow, sides = white at the stem and along the planks; middle = the churned water behind the rudder; arms = the two lines going apart; lace = thin foam between them; bubbles = pale water under it; most = the most of the water foam may cover (all 0 to 1). tile: metres one copy of the sea's foam picture covers, along and across: longer than wide, so the foam lies in streaks. milk: the colour of the pale water, from the sea's bubble colour (0) to foam's (1). gone: metres from the eye at which it starts to fade and is not drawn any more. (A boat further off than the end of `gone` lays its trail one frame in nine, a nearer one in three.) nearer: metres it is drawn nearer the eye, so that the water does not cut through it.",
+	"wake": {
+		"kinds": {
+			"tartana": {
+				"long": 20.0,
+				"wide": [
+					2.1,
+					3.2
+				],
+				"beam": 1.4
+			},
+			"leudo": {
+				"long": 25.0,
+				"wide": [
+					3.4,
+					5.2
+				],
+				"beam": 2.4
+			},
+			"gozzo": {
+				"long": 9.0,
+				"wide": [
+					0.95,
+					1.6
+				],
+				"beam": 0.55,
+				"strong": 0.75
+			}
+		},
+		"speed": [0.55, 4.0],
+		"rise": 0.4,
+		"settle": 0.8,
+		"life": 11.0,
+		"jump": 20.0,
+		"bow": 0.85,
+		"sides": 0.75,
+		"middle": 1.0,
+		"arms": 0.8,
+		"lace": 0.34,
+		"bubbles": 0.55,
+		"most": 0.9,
+		"tile": [
+			6.0,
+			3.0
+		],
+		"milk": 0.2,
+		"gone": [
+			230.0,
+			330.0
+		],
+		"nearer": 0.05
+	},
+	"about_sailing": "T2: how a tartana or leudo sails (rules: scripts/sailing.gd, drawn by scripts/sailing_boat.gd; nothing in the game's rules asks these). Seconds are real ones, degrees unless said otherwise. hoist = seconds in which the yard goes up and the sail opens after leaving, and in which it is gathered in before the berth; at the faster game speeds that is shortened, to hoist_least as long as the trip leaves room for it; share = the most of its time under way it may take for each of the two; if that is less than hoist_part, the sail opens only part of the way. often = metres from the eye beyond which a boat's sail and men are worked out one frame in three only (what flutters goes on by itself). clear = metres a boat is past the lane out of its berth before the yard goes up, and before its berth when the sail is in. up = which part of the hoist (0 to 1) the yard, the big sail and the jib take; down = the same counted back from the moment all is in (1 = it begins, 0 = done). luff = degrees off the wind's eye: under the first the sail hangs slack, over the second it is full; shake = under the first it shakes as hard as it can, over the second only its edge moves, by `edge`; slack = how hard it shakes when it hangs slack, half_set = when it is only half set; flutter_s = seconds in which it goes from still to shaking as hard as it can. flap = how a slack sail flaps: beats = how quick its two beats are (higher = quicker), jib = the jib's, wild = how much further it flaps when it hangs quite slack (0 = no further). side_ropes = the ropes from the masthead to the rail on the sail's side, which are cast off to make room for it: when = how far the sail is set when they are cast off, and when they are fast at the mast (the foremost; the others a little later); fast = metres above the deck there; round = metres ahead of the mast their ends go round, clear of the man; bow = metres a loose one bows out. sheet = degrees off the wind at which the sheet is hauled right in, and let right out; sheet_s = seconds from the one to the other. over = seconds the sail takes from one side to the other; dead = it goes over only when the wind is so much on the other side (0 to 1), so that it does not go to and fro; fill, spill = seconds in which it fills and empties. breath = how much of its fullness comes and goes with the gusts of wind.json. lean = how far the boat leans away from the wind with a full sail, in degrees; lean_s = how slowly it answers (seconds), lean_rate = the most in a second, lean_rest = the least, so that it comes to rest; lean_with = how it grows with the wind from the side (1 = evenly, less = it leans early). tiller: for_turn = degrees of tiller for a turn of one degree in a second; turn_s = seconds over which the boat's turning is evened out; most = hard over; rate = the most in a second (faster looks jerked); steady = the little he steers all the time, and every how many seconds. lying = a fishing tartana at its fishing ground (until T3): the sail stays up with the sheet let go: sheet, full, and how much it flutters at the least. crew: seen = metres from the eye beyond which the men are not drawn; sit_after = seconds with nothing to do after which the second man of a tartana sits down on the hatch; begin = seconds he needs to take hold before the yard moves; far = metres from the eye beyond which a sail no longer flutters or breathes; lighter = how soon the men's lighter versions come.",
+	"sailing": {
+		"hoist": 10.0,
+		"hoist_least": 3.0,
+		"hoist_part": 1.8,
+		"share": 0.42,
+		"clear": 9.0,
+		"often": 70.0,
+		"up": {
+			"yard": [
+				0.0,
+				0.75
+			],
+			"open": [
+				0.38,
+				1.0
+			],
+			"jib": [
+				0.68,
+				1.0
+			]
+		},
+		"down": {
+			"yard": [
+				0.0,
+				0.72
+			],
+			"open": [
+				0.2,
+				0.9
+			],
+			"jib": [
+				0.68,
+				1.0
+			]
+		},
+		"luff": [
+			18.0,
+			48.0
+		],
+		"shake": [
+			24.0,
+			56.0
+		],
+		"edge": 0.12,
+		"slack": 0.85,
+		"half_set": 0.45,
+		"flutter_s": 0.8,
+		"flap": {"beats": [9.0, 14.5], "jib": 11.0, "wild": 1.0},
+		"side_ropes": {"when": [0.34, 0.54], "fast": 1.15, "round": 0.7, "bow": 0.35},
+		"sheet": [
+			45.0,
+			160.0
+		],
+		"sheet_s": 3.0,
+		"over": 2.4,
+		"dead": 0.1,
+		"fill": 1.5,
+		"spill": 0.8,
+		"breath": 0.8,
+		"lean": {
+			"tartana": 6.0,
+			"leudo": 4.5
+		},
+		"lean_s": 1.5,
+		"lean_rate": 4.0,
+		"lean_rest": 0.3,
+		"lean_with": 0.7,
+		"tiller": {
+			"for_turn": 1.4,
+			"turn_s": 0.35,
+			"most": 25.0,
+			"rate": 24.0,
+			"steady": [
+				1.6,
+				7.0
+			]
+		},
+		"lying": {
+			"sheet": 0.85,
+			"full": 0.4,
+			"flutter": 0.35
+		},
+		"crew": {
+			"seen": 300.0,
+			"sit_after": 12.0,
+			"begin": 1.25,
+			"far": 900.0,
+			"lighter": 0.6
+		}
+	}
+}
