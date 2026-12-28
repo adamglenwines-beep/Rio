@@ -1,5 +1,7 @@
 AT='/home/user/wt/stops'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stops'
-LIMIT=2700
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/stopsb/g-town250.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/stopsb/turns2.sh' 'town250' '1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/stops3-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/stops3-fresh.log')
+export T='2600'
+export QUIET='1500'
