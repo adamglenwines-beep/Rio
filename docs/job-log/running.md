@@ -1,7 +1,6 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| O16 (the furniture maker, on top of O11), then TB1 ("Needed per day") | 07:32 | Opus 5.6 | high |
 | UI3 (house card) | 07:38 | Opus 5.6 | high |
 | FS1 (the ground round placed buildings) | 07:44 | Opus 5.6 | medium |
 | UI6 (New town page) | 08:05 | Opus 5.6 | high |
