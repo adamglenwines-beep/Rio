@@ -119,6 +119,12 @@ static func rests(good: String) -> bool:
 static func used(book: Dictionary, good: String) -> int:
 	var days: Array = Records.days.get(int(book.get("id", 0)), [])
 	var most := 0
+	var over := Furniture.lasts(good)                          # O16: what is fetched every so many days, many on one day: the middle of so many days
+	if over > 0:
+		for e in days.slice(-over):
+			var b2: Dictionary = (e.goods.get(good, {}) as Dictionary).get("by", {})
+			most += int(b2.get("bought", 0)) + int(b2.get("route_out", 0))
+		return ceili(float(most) / float(over))
 	for e in days.slice(-int(Trades.cfg.keeping.rest.use_days)):
 		var by: Dictionary = (e.goods.get(GoodsLive.key_of(good), {}) as Dictionary).get("by", {})
 		most = maxi(most, int(by.get("bought", 0)) + int(by.get("route_out", 0)))
@@ -129,7 +135,7 @@ static func used(book: Dictionary, good: String) -> int:
 static func enough(book: Dictionary, good: String) -> int:
 	var l := Limits.limit(book, good) if good != "wood" else -1   # (O11: the player's limit on wood is for timber; here it is firewood)
 	var R: Dictionary = Trades.cfg.keeping.rest
-	return l if l >= 0 else maxi(int(R.least), int(R.days) * used(book, good))
+	return l if l >= 0 else maxi(int(R.get("least_of", {}).get(good, R.least)), int(R.days) * used(book, good))
 
 
 ## O8, O9: for a town's day (Trades.work, town.rest): {good: [what it holds, what is enough, how much is wanted from its makers today, how much it uses in a day]}. {} = nobody rests.
@@ -146,9 +152,15 @@ static func resting(book: Dictionary) -> Dictionary:
 		var most := enough(book, str(g))
 		var have := int(holds.get(g, 0))
 		var uses := used(book, str(g))
+		if Furniture.lasts(str(g)) > 0:                            # O16: little timber: only what families are due, none to keep or to sell
+			var low := Furniture.low(book, str(g))
+			var due := Furniture.orders(int(book.get("id", 0)), str(g))
+			if low >= 0 and due >= 0 and have < most:
+				out[g] = [have, most, maxi(0, due - have), uses, low]
+				continue
 		if uses == 0 and have < most:                              # (nobody has bought any yet: a new good fills its stalls first)
 			continue
-		out[g] = [have, most, 0 if most <= 0 else maxi(0, roundi(uses + (most - have) * float(R.catch_up))), uses]
+		out[g] = [have, most, 0 if most <= 0 or have >= most and Furniture.lasts(str(g)) > 0 else maxi(0, roundi(uses + (most - have) * float(R.catch_up))), uses]
 	return out
 
 

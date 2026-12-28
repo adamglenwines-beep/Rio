@@ -1,5 +1,7 @@
-AT='/home/user/wt/asset'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
-LIMIT=1740
+AT='/home/user/wt/wood'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wood'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/asset/gnew.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/gp.sh' 'new')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodA-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodA-fresh.log')
+export T='2600'
+export QUIET='1500'

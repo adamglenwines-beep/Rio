@@ -325,10 +325,6 @@ static func pieces(id: String, variant: String, colours: Dictionary) -> Array:
 				t = (n as Node3D).transform * t
 				n = n.get_parent()
 			var mesh: Mesh = mi.mesh
-			var first := mesh.surface_get_material(0)
-			if first != null and first.resource_name == "Plants":         # AS1: the potted plants: one material for all; the colours of the house go to the group (_group)
-				out.append([mesh, t, "", colours])
-				continue
 			var own := false
 			for i in mesh.get_surface_count():
 				own = own or mi.get_surface_override_material(i) != null
@@ -370,7 +366,7 @@ func _things() -> void:
 					continue
 				var p := a.lerp(b, (i + 0.5) / n) + Vector2(rng.randf_range(-0.05, 0.05), rng.randf_range(-0.05, 0.05))
 				var v := rng.randi() % 3
-				_put(by, side, "%s%d" % [r[3], v], [[Plants._plant(r[3], v), Transform3D.IDENTITY, "", {}]], "veg",
+				_put(by, side, "%s%d" % [r[3], v], [[Plants._plant(r[3], v), Transform3D.IDENTITY, ""]], "veg",
 					Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.72, 1.15)), Vector3(p.x, float(r[2]) + high - 0.02, p.y)))
 	for k in _tiles.keys():
 		if not by.has(k) or hash(by[k].map_key) != _tiles[k][0]:
@@ -419,9 +415,6 @@ static func _group(node: Node3D, piece: Array, how: String, ats: Array) -> void:
 			mm.set_instance_color(i, Color.WHITE)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
-	if piece.size() > 3:
-		mi.material_override = PropKit.PLANTS
-		PropKit.plant_colours(mi, piece[3])
 	var far := float(W.props_m)
 	if how == "tree":
 		far = float(W.trees_m)

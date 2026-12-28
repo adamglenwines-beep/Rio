@@ -1,7 +1,7 @@
 extends "res://tests/qa/gaps.gd"
 ## N14, N15: pictures of the filled gaps (PC renderer): each filling in a gap of its own, from Adam's usual height (-far), nearer (-near) and small for the button (-card);
 ## and the tool in use, with its small pictures beside the gap (tool.jpg).
-##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool,high,fade]
+##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool]
 
 ## Look at it from the side where one sees most of its ground past the houses. d = metres away, pitch = degrees down (steeper where the houses stand close).
 func see(own: Dictionary, d: float, pitch: float) -> void:
@@ -89,12 +89,12 @@ func run(m_) -> void:
 	f._hover_ok = false
 	f._draw_preview()
 	for own in made:
-		for shot in [["fade", 42.0, float(G.Fills.cfg.show.props_m) - 0.5 * float(G.Fills.cfg.show.margin_m)], ["high", 42.0, 70.0], ["far", 42.0, 45.0], ["near", 38.0, 13.0 if float(own.area) <= 15.0 else 22.0], ["card", 48.0, 10.0 if float(own.area) <= 15.0 else 17.0]]:
+		for shot in [["far", 42.0, 45.0], ["near", 38.0, 13.0 if float(own.area) <= 15.0 else 22.0], ["card", 48.0, 10.0 if float(own.area) <= 15.0 else 17.0]]:
 			if not shot[0] in only:
 				continue
 			see(own, shot[2], shot[1])
 			await QA.snap(m, "%s/%s-%s.jpg" % [out, own.fill, shot[0]])
-			print("Gaps: a picture %s %s: %d triangles, %d draw calls" % [own.fill, shot[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+			print("Gaps: a picture %s %s" % [own.fill, shot[0]])
 	if "shore" in only:                                             # the gap nearest to the sea, filled, with the shore before it
 		var by := all.duplicate()
 		var from_sea := func(g) -> float: return Array(g.poly).map(func(q): return Island.coast(q.x, q.y)).min()
