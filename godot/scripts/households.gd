@@ -639,9 +639,6 @@ func _attach(at: Vector2, y: float) -> Array:
 ## One hook-on point could leave a house cut off while a joined lane ran past its door. A spot on a piazza
 ## (or at its edge) walks its paving at the lane rate, not the off-lane rate.
 func hooks(at: Vector2, y: float) -> Array:
-	var D := door_at(at)                                       # KA9
-	if not D.is_empty():
-		at = D[1]
 	var key := [at, y]
 	var kept: Dictionary = _kept.hooks
 	_kept.asked_h[key] = true
@@ -737,8 +734,6 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			for net in best.keys():
 				if wet(best[net]):
 					best.erase(net)
-	if not open.is_empty() and not best.is_empty() and mine.keys().any(func(k): return not (_grounds[k] as OpenGround).gates.is_empty() and Array((_grounds[k] as OpenGround).by_gate).any(func(q): return (q as Vector2).distance_to(at) < 0.05)):
-		best.clear()                                            # KA9: from the door of a building on a quay one goes round what stands there to the quay's ways on, not straight to the lane beyond
 	var out: Array = best.values()
 	out.append_array(open)
 	return out
@@ -836,15 +831,6 @@ func _steps_on(at: Vector2, y: float, k: int) -> bool:
 		return true
 	var q := G.onto(at)
 	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q))
-
-
-## KA9: a building on a quay, by its middle: [its middle, the spot before its door, the door, its outline], or []. One goes to its door, not to the nearest wall.
-func door_at(at: Vector2) -> Array:
-	for G: OpenGround in _grounds:
-		for D: Array in G.doors:
-			if (D[0] as Vector2).distance_to(at) < 0.05:
-				return D
-	return []
 
 
 ## W1: the ways on to open ground k for somebody standing on it or at its edge: [[point, effort], ...] added to `out`.
