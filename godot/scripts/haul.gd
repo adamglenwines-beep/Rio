@@ -50,12 +50,6 @@ static func crane(level: int) -> int:
 	return int(C[clampi(level, 0, C.size() - 1)])
 
 
-## O11 step 7: how many men a dockhouse has of its own that lifts `most` units a day.
-static func dock_men(most: int) -> int:
-	ready()
-	return ceili(float(most) / maxf(1.0, float(cfg.dockhouse.get("man_lifts", 12))))
-
-
 ## Is this a heavy good, which needs a dock at both ends of a boat route?
 static func heavy(good: String) -> bool:
 	ready()
@@ -166,7 +160,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 		var gaps := {}
 		var reach := float(cfg.roads.get("gap_most", 60.0))
 		for i in hh._p.size():
-			if (hh._nb[i][0] as PackedInt32Array).size() != 1:
+			if (hh.links()[i][0] as PackedInt32Array).size() != 1:
 				continue
 			var near := {}
 			for j in hh._p.size():
@@ -214,8 +208,8 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 				continue
 			if hk_b.has(i):
 				best = minf(best, d + float(hk_b[i]))
-			var nb: PackedInt32Array = hh._nb[i][0]
-			var ne: PackedFloat32Array = hh._nb[i][1]
+			var nb: PackedInt32Array = hh.links()[i][0]
+			var ne: PackedFloat32Array = hh.links()[i][1]
 			for k in nb.size():
 				var nd := d + ne[k]
 				if nd < float(dl.get(nb[k], INF)):
