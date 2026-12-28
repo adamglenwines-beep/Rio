@@ -1,5 +1,5 @@
-AT='/home/user/wt/shop'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/load'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-load'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/shop-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/load/words2_late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/load/words_in.sh' 'late' '--qasave=late')

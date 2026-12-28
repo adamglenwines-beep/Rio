@@ -129,7 +129,6 @@ var dock_boat := ""                                          # UI5: the line pic
 var dock_one := ""                                           # UI5: which of that line's boats was clicked on the chart
 var dock_isle := ""                                          # UI5: the island picked to be explored
 var order_pick := {"town": -1, "kind": "gozzo", "n": 1}      # UI5: what the box "Order a boat" is about to order
-var store_side := {}                                         # UI4: the box open beside the store house's card
 var dock_box := ""                                           # UI1: the box open over the dock card ("" / "new" a new route / "order" a boat / "here" the dock itself)
 var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
@@ -170,6 +169,8 @@ static var V := {}
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
 var _led_near := {}                          # O11: a way of _land_ways that was led round a house -> the ground that was looked at for it
+var _way_ends := {}                          # LD1: a way of _land_ways -> the very ends it was found for
+var _way_unsure := {}                        # and of those that came with the save and nobody has asked for yet (KeptWays)
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
