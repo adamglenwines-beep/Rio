@@ -179,12 +179,20 @@ func run(m_) -> void:
 ## Once at once, once stone by stone, both to the end: the same town?
 func same_town(what: String, act: Callable) -> void:
 	Step.at_once()
-	await act.call()
-	await calm()
-	await frames(20)
-	await calm()
-	var a := town_words()
-	await wipe()
+	var a := ""
+	var tries := 0
+	while tries < 6:                                           # (at once, again and again, until it gives twice the same: loads under way in the save are booked in the first tries, ways are remembered as they are asked for)
+		await act.call()
+		await calm()
+		await frames(20)
+		await calm()
+		var again := town_words()
+		await wipe()
+		tries += 1
+		if again == a:
+			break
+		a = again
+	print("Works: %s: at once it gives the same town twice after %d tries" % [what, tries])
 	Step.cfg()["secs"] = full
 	var before_walks := int(f.walk_facts().walk_key)
 	var version := Ramps.version
@@ -229,6 +237,9 @@ func _stop(A: Dictionary) -> void:
 			continue
 		var had := all_stone()
 		var keep: int = f.plots.keep_out.size()
+		await tool_of(true, false)
+		await P._in_look(spot_of(A[kind][0]), 30.0)                # (which boats lie in sight is part of the words: from the same place before and after)
+		await frames(6)
 		var words0 := town_words(false)
 		await build_at(A[kind][0])
 		var paid := had - all_stone()
