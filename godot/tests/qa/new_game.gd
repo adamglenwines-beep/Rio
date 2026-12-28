@@ -10,6 +10,7 @@ const KEPT := {
 	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"own_stairs cfg",    # (N5)
+		"card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks",    # (UI1: words and colours, fonts, pictures)
 		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
 		"salt_pans cfg", "salt_pans _bounds", "salt_pans _land", "salt_look _mats", "salt_look _made", "salt_look _week",    # (O14: numbers, the lines the pools lie along, what the land says, materials, meshes of works seen)
@@ -45,7 +46,6 @@ const KEPT := {
 		"households _asked", "plots _smoothed", "plot_field _heights"],
 	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
 		"levelling turn", "CartShade: last_ms",
-		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",

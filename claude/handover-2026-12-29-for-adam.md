@@ -125,40 +125,14 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
-- **O11 (28 Dec): steps 1 to 8 of 9 are built and joined, on a side branch, not in your game.** Every good is carried live there, and the cards, arrows and top bar show the real crates. Still to do: a fresh reviewer, a timing on your PC, the last tuning, then it goes out.
-  - **Goods that lie somewhere are a number, not a heap you can see:** 12 stone and 24 timber wait on a quay, and it looks empty. A job of its own, if you want it.
+- **O11 (28 Dec): steps 1 to 7 of 9 are built and joined, on a side branch, not in your game.** Every good is carried live there. Still to do: what you see (step 8), its speed, the balance, a fresh reviewer, then it goes out.
   - **It holds together now; two aims are not met yet.** Cause of the pile-up: when the last porters became makers, nobody brought goods from the store houses to the stalls. Now a stall's own family fetches for it. The scripted game passes again, and coin no longer piles up too much.
     - The town grows faster: 7 to 11% more families than in today's game (I aimed for 5% at most).
     - A little more hunger and cold: hungry 15.6 to 17.9% of family-days (today 15.2 to 16.2%), cold 35.6 to 37.0% (today 32.6 to 36.6%). Worst before day 60: about 12% hungry, today 3.5%, because more families have come and no more fishers.
     - A town with no porter, mule or cart no longer starves: 10 to 16 of about 104 families hungry, today 51 to 58.
-  - **Its speed:** working out a day of carrying was made twice as fast, with the same results (about 500 down to 250 thousandths of a second a day, both towns together, cloud; the longest single moment by day from 5-7 down to about 2). I aimed for 150. The helper thinks about 200 is possible as the game is written now; C++ could take over about two thirds of it.
-- **The stop after placing stairs or a ramp (N5c): the comparison you asked for.** In thousandths of a second, late test town, one cloud machine, taking turns, about the middle of what was measured:
-
-  | | Today | Spread | C++ | Both |
-  |---|---|---|---|---|
-  | From the click until the stairs show | 220 | **67** | 168 | 67 |
-  | Until a ramp shows | 252 | **70** | 215 | 71 |
-  | Longest single picture | 129 | **51** | 124 | 50 |
-
-  - **Spreading wins.** C++ on top of it brings nothing more for this stop, because finding ways is only a third of the click (a fifth in a grown town).
-  - **C++ itself works:** the same ways in 233,000 comparisons in each of two towns, and a single search is about 20 times faster. It would pay where the sums are heavy: the day's carrying, above all in towns of hundreds of families. Not for drawing houses.
-  - **What it costs:** about 1,860 lines that stand beside the game's own, so every rule for ways is written twice. The file for Windows could be made, but has never been started on Windows.
-  - It is in no version, on a side branch. O15 tries it on the day's carrying.
-- **O6, mixed loads (28 Dec): built, on a side branch, comes out with O12.** A mule or cart serves up to 3 places on one trip, and can empty several boats or makers on the way to one place.
-  - Decided for you: a stop joins only if it costs at most 30% of a trip of its own (5% for people on foot). The number may change with the last tuning: at 50% the scripted game failed because coin piled up.
-  - Not explained yet: the scripted town has 5 families fewer at day 90 (107 against 112), and fewer meals with a third food at one time. One run each, so it may be chance. It is looked at before it goes out.
-  - A mixed load is drawn as the good there is most of; its card names them all.
-- **Test 8 on your PC (28 Dec): O11 stops the game less, and runs at the same frame rate.** Your late town, three days at 10x, then two minutes at 1x, the versions in turns.
-
-  | | v1.492 | With O11 |
-  |---|---|---|
-  | Standing still for each minute at 10x, turn 1 / turn 2 | 1.93 / 0.71 s | **0.45 / 0.35 s** |
-  | Longest stops | five over 1 s in turn 1, while the picture was drawn (perhaps the new graphics driver getting ready) | none over half a second |
-  | Pictures a second at 10x | 20 / 18 | 19 / 19 |
-  | Pictures a second at 1x | 26 / 26 | 25 / 25 |
-
-  - Turn 3 is left out: both versions ran at another pace there, and in v1.492 something was built during it, which the test never does.
-- **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, never under 30 on yours, at 1x. **Yours is at 25 to 26 at 1x in your late town, so it falls short.** At 10x the graphics card alone needs 37 of the 50 thousandths of a second of each picture, which would be 27 a second even if everything else cost nothing. So the way to 30 is less work for the graphics card (shadows, sea, trees, small parts far away). C++ would not help there. O15 looks for which parts cost the most.
+  - **It is slower:** the boats and roads step made a day of carrying take about 75% longer to work out (cloud). A helper works on it.
+- **The stop after placing stairs or a ramp (N5c):** two trials side by side, as you asked: spreading the work over the next pictures, and finding ways in C++. You get one table. The C++ goes into no version before you say yes.
+- **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, a steady 30 on yours, at 1x. Your PC has only been timed at 10x so far (about 21 a second in v1.487), so how far off it is at 1x is not known. O15 will say.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
 - **Freezes, test 7 on your PC (28 Dec): v1.487 "Fewer stops" works.** Standing still for each minute played at 10x, two turns each: v1.476 0.73 and 1.04 s, v1.486 1.44 and 1.82 s, **v1.487 0.58 and 0.30 s**. The one stop of 1.3 s is gone; the longest left is just over half a second. In the turns where nothing else kept the graphics card busy, an ordinary picture took 74 ms (v1.476), 72 ms (v1.486) and **49 ms (v1.487)**. In three of the six turns the graphics card needed about twice as long as usual, so something else was probably using it: the numbers are rough, the direction is clear.
@@ -179,7 +153,6 @@ Leave the game running a minute with the sound on: the first piece begins after 
 
 ## 5. Questions for you
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
-- **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
@@ -250,5 +223,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
 | v1.491 | Buildings on a quay | [quay](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg) | Worn stone or a low plinth where the walls meet the paving |
 | v1.492 | People on placed stairs (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5b-people-on-stairs.jpg) | - |
-| v1.493 | Stairs right after the click (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5c-stairs-at-once.jpg) | - |
 <!-- looks rows end -->

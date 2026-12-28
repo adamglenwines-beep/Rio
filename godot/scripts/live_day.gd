@@ -23,7 +23,6 @@ class Land extends RefCounted:
 	var moved_key := ""                    # key|good, as T.moved has it
 	var no_way := false
 	var to_heap := false                   # it goes to the loose heap, which is small
-	var near := []                         # stalls nearer than where it goes, which get what they need of it first: [[effort, stall, a cart's effort], ...]
 
 
 ## A way from a store house (or from what is set aside in it) to a stall, a works, a building site.
@@ -253,7 +252,6 @@ func build() -> void:
 		e.moved_key = e.key + "|" + good
 		e.no_way = e.to == "" or is_inf(float(L.eff))
 		e.to_heap = e.to == StockLive.HEAP and StockLive.has(good)
-		e.near = L.get("near", [])
 		landings.append(e)
 		_from(e.key, e.groups)
 	var caps: Dictionary = P.get("caps", {})
@@ -674,21 +672,6 @@ func buys_of(house: String) -> Dictionary:
 				else:
 					_buys_of[h] = {g: b[3]}
 	return _buys_of.get(house, {})
-
-
-## How many crates of a good this stall can use: [for families who have not bought today, for a whole day of them all]. For food: the families that may buy it here, whatever else they may choose.
-func needs(stall: String, good: String) -> Array:
-	if sold.has(good):
-		return [GoodsLive.want_at(T, stall, good), ceili(float(wanters(stall, good).size()) / float(sold[good]))]
-	var now := 0
-	var all := 0
-	waiting()
-	var no: int = kind_no.get(stall + "|" + good, -1)
-	for s in shoppers:
-		if no >= 0 and s.kind.has(no):
-			all += 1
-			now += 1 if s.wants else 0
-	return [now, all]
 
 
 ## The families that have this place as their nearest for a good that is bought on the way.

@@ -142,17 +142,14 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 			_grounds = g[7]
 			_note_doors()
 			return
-	var _fn := FreezeLog.now()
 	_set_lanes_build(lanes, piazzas)
 	_note_doors()
-	_fn = FreezeLog.fine("map: joined up", _fn)
 	if graph_keep:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
 		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
-			FreezeLog.fine("map: asked ahead", _fn)
 		_asked.erase(sort)
 		_asked[sort] = _kept
 		while _asked.size() > 12:

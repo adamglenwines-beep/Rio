@@ -407,13 +407,13 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		for h in houses:
 			per[h.id] = INF if int(h.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, at[h.id])   # T2: towns are not linked
 		efforts.append(per)
-		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "way_from": per, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
+		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
 			"own": str(s.get("house", "")),                    # O1: an osteria house keeps its own inn
 			"market": Towns.market_of(s.at, services),
 			"staffed": not cfg.stalls[s.kind].has("staff_reach")})
 		for g2 in (cfg.stalls[s.kind].get("also", []) as Array).filter(func(g): return second_goods.has(str(g))):   # F2: a second good on the same stall (tuna on the fish stall): its own counts, the same seller
 			efforts.append(per)
-			stalls.append({"service": si, "kind": s.kind, "good": str(g2), "way_from": per, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
+			stalls.append({"service": si, "kind": s.kind, "good": str(g2), "seller": "", "stock": 0, "sold": 0, "carriers": 0,
 				"market": Towns.market_of(s.at, services), "twin": stalls.size() - 1,
 				"staffed": not cfg.stalls[s.kind].has("staff_reach")})
 	# the store houses (A2), and the effort from every door and every stall to each of them
@@ -434,7 +434,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var e: float = INF if int(sv.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, hh.hooks(sv.at, float(sv.get("y", 0.0))))
 			if e <= float(cfg.stores[s.kind].supply_reach):
 				links.append({"stall": k, "effort": e, "on": not (s.get("off", []) as Array).has(sv.at)})
-		var st0 := {"service": si, "kind": s.kind, "way_from": per, "stock": {}, "passed": {}, "links": links, "carriers": 0, "gave": {}, "left": {}, "key": str(s.at)}
+		var st0 := {"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0, "gave": {}, "left": {}, "key": str(s.at)}
 		for g in town.get("brought_store", {}).get(str(s.at), {}):   # K3: what a boat route landed in this store yesterday
 			st0.stock[g] = int(town.brought_store[str(s.at)][g])
 			st0["brought"] = int(st0.get("brought", 0)) + int(st0.stock[g])
