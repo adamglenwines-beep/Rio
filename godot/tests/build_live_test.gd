@@ -338,9 +338,9 @@ func _init() -> void:
 				h = 6.05
 			go(h)
 			for ld in T.loads:
-				if out.has(ld.carrier) and int(out[ld.carrier][0]) != int(ld.get("round", ld.id)) and float(out[ld.carrier][1]) > T.day * 24.0 + float(ld.left) + 0.0001:
+				if out.has(ld.carrier) and int(out[ld.carrier][0]) != int(ld.id) and float(out[ld.carrier][1]) > T.day * 24.0 + float(ld.left) + 0.0001:
 					twice += 1
-				out[ld.carrier] = [ld.get("round", ld.id), T.day * 24.0 + float(ld.arrive)]
+				out[ld.carrier] = [ld.id, T.day * 24.0 + float(ld.arrive)]
 			for id in BuildingWorks.tick(0.25 / 24.0):
 				BuildingWorks.finish(id)
 				built += 1

@@ -21,7 +21,7 @@ static func is_rod(key: String) -> bool:
 
 
 ## The landings of a town's men with rods, put into its plan for the day. w: the day's sum (its `rods` and `trips`).
-func plan(w: Dictionary, landings: Array, key_of: Callable, at_key: Dictionary, at_of: Dictionary, eff: Callable, tid := 0) -> void:
+func plan(w: Dictionary, landings: Array, key_of: Callable, at_key: Dictionary, at_of: Dictionary, eff: Callable) -> void:
 	var rods: Dictionary = w.get("rods", {})
 	if rods.is_empty():
 		return
@@ -39,9 +39,6 @@ func plan(w: Dictionary, landings: Array, key_of: Callable, at_key: Dictionary, 
 			if str(tr.id) == str(hid) and str(tr.good) == "fish":
 				n = part(R, int(tr.n))
 				to = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
-				var own_choice: String = f.deliver_key(str(hid), "fish", tid)   # O12: his choice for this house counts for who fishes with a rod too
-				if own_choice != "" and at_key.has(own_choice):
-					to = own_choice
 		var own := []
 		for m in w.get("makers", []):
 			if str(m.get("id", "")) == str(hid) and str(m.get("good", "")) == "fish":
