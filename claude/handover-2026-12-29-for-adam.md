@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.516).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.517).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -75,6 +75,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.514, furniture stops at 20 (LIM1):** your rule. Production screen, Furniture, "Stop at".
 - **v1.515, a road or a building shows at once (CLICK1):** in a town of 271 families a road took up to 1.6 s, taking the tool in hand included, a shrine about 0.5 s; now 0.1 to 0.2 s and under 0.05 s (cloud).
 - **v1.516, easier placing (PL1):** choose the level while placing (buttons over the tool bar, or keys 1 to 5), right-click a Build button to visit those you have, thin green arrows to the nearest five.
+- **v1.517, calmer piazza stones (LOOK3), round 1:** smaller stones, closer in colour. Test tools, "Piazza stones".
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -170,6 +171,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Furniture limit, decided for you:** the makers work at full speed until 20.
 - **The click, decided for you:** a new lane is a pale strip for a moment until it is paved; the water colours beside the lanes follow about 2 seconds later. Wells, quays, breakwalls and what stands on a piazza still do everything in the click.
 - **Placing, decided for you:** keys and buttons choose the level, not the wheel, because you need it to zoom. A level you cannot pay for can still be picked, to see if it fits. Arrows can be switched off with `arrows.on` in `place_help.json`.
+- **Piazza stones, decided for you:** the new ones are on. The paved ground beside placed buildings is the same stone and changes along.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -271,6 +273,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Furniture limit, what falls short:** a town with little timber and three makers can now use all of it: in a test with 10 timber left no house moved up from day 4 to 10. "Keep back" on timber, or one maker less, is meant to stop that. Pottery and clothing may still go a little over their own limits.
 - **The click, what falls short:** with the road tool one later picture takes 0.075 s where it was 0.045. Not timed on your PC.
 - **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels. Deleting a building placed at a high level gives back only half the price of level 1. "Raise" on a dockhouse's card still does not check for room.
+- **Piazza stones, what falls short:** a little plain in full sun; `vary` in `piazza_look.json` brings more difference back.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -341,6 +344,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.514 | LIM1 | Opus 5.6, medium | 8 / 67 | 1.0 | 2 | **284,000** |
 | v1.515 | CLICK1 | Opus 5.6, high | 27 / 211 | 4.0 | 2 | **365,000** |
 | v1.516 | PL1 | Opus 5.6, high | 11 / 52 | 1.3 | 1 | **358,000** |
+| v1.517 | LOOK3 | Opus 5.6, medium | 2 / 33 | 0.8 | 1 | **328,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -391,4 +395,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.511 | Light sliders: **you set the light** | [the panel](../docs/progress/adam-feedback-2026-12-28/look1-sliders.jpg), [old beside moved, only an example](../docs/progress/adam-feedback-2026-12-28/look1-old-and-moved.jpg) | The same for the low sun |
 | v1.512 | The ground shows use, round 1 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2-2-close-by.jpg) | Small stones and cart ruts in the large patches; softer shadow edges |
 | v1.516 | Placing buildings: level, arrows, visits | [level and size](../docs/progress/adam-feedback-2026-12-28/pl1-level.jpg), [arrows and visit](../docs/progress/adam-feedback-2026-12-28/pl1-arrows.jpg) | The real building, see-through, in place of the box |
+| v1.517 | Calmer piazza stones, round 1 | [old and new](../docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg) | A little more difference between the stones in full sun |
 <!-- looks rows end -->
