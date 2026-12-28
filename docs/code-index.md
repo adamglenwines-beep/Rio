@@ -2926,51 +2926,67 @@ godot/scripts/graphics_page.gd:133 func _count() -> void
 ```
 
 ## godot/scripts/ground_cover.gd
-52.7 KB, 1200 lines. What lies on the open ground round the town (drawing only; no rules):
+55.0 KB, 1246 lines. What lies on the open ground round the town (drawing only; no rules):
 ```
-godot/scripts/ground_cover.gd:38 func _ready() -> void
-godot/scripts/ground_cover.gd:81 func add_button(box: Control) -> void
-godot/scripts/ground_cover.gd:89 func rebuild() -> void
-godot/scripts/ground_cover.gd:96 func replant() -> void
-godot/scripts/ground_cover.gd:103 func know_ground() -> void
-godot/scripts/ground_cover.gd:110 func plant() -> void
-godot/scripts/ground_cover.gd:129 func give_way() -> bool
-godot/scripts/ground_cover.gd:179 func _is_new(shape, was: Dictionary) -> bool
-godot/scripts/ground_cover.gd:185 static func _box(shape) -> Rect2
-godot/scripts/ground_cover.gd:194 func _stamp(ix: int, iz: int, v: float) -> void
-godot/scripts/ground_cover.gd:203 func wear_at(p: Vector2) -> float
-godot/scripts/ground_cover.gd:214 func _paint_wear() -> void
-godot/scripts/ground_cover.gd:316 func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void
-godot/scripts/ground_cover.gd:329 func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
-godot/scripts/ground_cover.gd:363 func _noise_at(u: float, v: float) -> float
-godot/scripts/ground_cover.gd:376 func _candidates(mid: Vector2, me: int) -> bool
-godot/scripts/ground_cover.gd:398 static func _row_rng(W: Dictionary, number: int) -> RandomNumberGenerator
-godot/scripts/ground_cover.gd:406 func _low_plants(mid: Vector2, W: Dictionary) -> bool
-godot/scripts/ground_cover.gd:470 func _bushes(mid: Vector2, W: Dictionary) -> bool
-godot/scripts/ground_cover.gd:536 func _stand(p: Vector2, what: String, far: float) -> void
-godot/scripts/ground_cover.gd:542 func beside(p: Vector2, what: String, far: float) -> Variant
-godot/scripts/ground_cover.gd:550 func _beside_cliff(p: Vector2, at: Array) -> float
-godot/scripts/ground_cover.gd:566 static func _height(x: float, z: float) -> float
-godot/scripts/ground_cover.gd:574 func _stones(mid: Vector2, W: Dictionary) -> bool
-godot/scripts/ground_cover.gd:611 func _scatter() -> bool
-godot/scripts/ground_cover.gd:698 func on_new_ground(r: Rect2, pace, turn: int) -> void
-godot/scripts/ground_cover.gd:736 func _piece_of(key: Array) -> Rect2
-godot/scripts/ground_cover.gd:744 func _on_terrace(p: Vector2, small: bool, wide: float, luck: float) -> float
-godot/scripts/ground_cover.gd:764 func _not_wanted(now_kept: Dictionary, was: Dictionary) -> void
-godot/scripts/ground_cover.gd:775 func _wear_round(mid: Vector2) -> int
-godot/scripts/ground_cover.gd:786 func _strays(isle: int) -> Array
-godot/scripts/ground_cover.gd:798 func _wear_in(r: Rect2) -> int
-godot/scripts/ground_cover.gd:808 func _plant_isle(isle: int, me: int, only := Rect2(), own_pace = null) -> Array
-godot/scripts/ground_cover.gd:926 func _real_one(cnd: Array, groups: Dictionary) -> void
-godot/scripts/ground_cover.gd:969 func _room(p: Vector2, r: float, trodden: float) -> bool
-godot/scripts/ground_cover.gd:980 func _know_built() -> void
-godot/scripts/ground_cover.gd:1001 func suits(p: Vector2) -> bool
-godot/scripts/ground_cover.gd:1010 func _process(_dt: float) -> void
-godot/scripts/ground_cover.gd:1033 func _blades(rng: RandomNumberGenerator, n: int, height: float, width: float, lean: float, base: Color, tip: Color) -> ArrayMesh
-godot/scripts/ground_cover.gd:1066 func _shrub(rng: RandomNumberGenerator) -> ArrayMesh
-godot/scripts/ground_cover.gd:1109 func _spiky(rng: RandomNumberGenerator, which: int) -> ArrayMesh
-godot/scripts/ground_cover.gd:1153 func _dome(rng: RandomNumberGenerator, lobes: int) -> ArrayMesh
-godot/scripts/ground_cover.gd:1191 func _mesh(v: PackedVector3Array, nr: PackedVector3Array, c: PackedColorArray, uv: PackedVector2Array) -> ArrayMesh
+godot/scripts/ground_cover.gd:43 func _ready() -> void
+godot/scripts/ground_cover.gd:87 func add_button(box: Control) -> void
+godot/scripts/ground_cover.gd:95 func rebuild() -> void
+godot/scripts/ground_cover.gd:103 func replant() -> void
+godot/scripts/ground_cover.gd:110 func know_ground() -> void
+godot/scripts/ground_cover.gd:117 func plant() -> void
+godot/scripts/ground_cover.gd:136 func give_way() -> bool
+godot/scripts/ground_cover.gd:186 func _is_new(shape, was: Dictionary) -> bool
+godot/scripts/ground_cover.gd:192 static func _box(shape) -> Rect2
+godot/scripts/ground_cover.gd:201 func _stamp(ix: int, iz: int, v: float) -> void
+godot/scripts/ground_cover.gd:210 func wear_at(p: Vector2) -> float
+godot/scripts/ground_cover.gd:221 func _paint_wear() -> void
+godot/scripts/ground_cover.gd:323 func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void
+godot/scripts/ground_cover.gd:336 func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
+godot/scripts/ground_cover.gd:370 func _noise_at(u: float, v: float) -> float
+godot/scripts/ground_cover.gd:383 func _candidates(mid: Vector2, me: int) -> bool
+godot/scripts/ground_cover.gd:405 static func _row_rng(W: Dictionary, number: int) -> RandomNumberGenerator
+godot/scripts/ground_cover.gd:413 func _low_plants(mid: Vector2, W: Dictionary) -> bool
+godot/scripts/ground_cover.gd:477 func _bushes(mid: Vector2, W: Dictionary) -> bool
+godot/scripts/ground_cover.gd:543 func _stand(p: Vector2, what: String, far: float) -> void
+godot/scripts/ground_cover.gd:549 func beside(p: Vector2, what: String, far: float) -> Variant
+godot/scripts/ground_cover.gd:557 func _beside_cliff(p: Vector2, at: Array) -> float
+godot/scripts/ground_cover.gd:573 static func _height(x: float, z: float) -> float
+godot/scripts/ground_cover.gd:581 func _stones(mid: Vector2, W: Dictionary) -> bool
+godot/scripts/ground_cover.gd:618 func _scatter() -> bool
+godot/scripts/ground_cover.gd:705 func on_new_ground(r: Rect2, pace, turn: int) -> void
+godot/scripts/ground_cover.gd:743 func _piece_of(key: Array) -> Rect2
+godot/scripts/ground_cover.gd:751 func _on_terrace(p: Vector2, small: bool, wide: float, luck: float) -> float
+godot/scripts/ground_cover.gd:771 func _not_wanted(now_kept: Dictionary, was: Dictionary) -> void
+godot/scripts/ground_cover.gd:782 func _wear_round(mid: Vector2) -> int
+godot/scripts/ground_cover.gd:793 func _strays(isle: int) -> Array
+godot/scripts/ground_cover.gd:805 func _wear_in(r: Rect2) -> int
+godot/scripts/ground_cover.gd:818 func _plant_isle(isle: int, me: int, only := Rect2(), own_pace = null) -> Array
+godot/scripts/ground_cover.gd:936 func _real_one(cnd: Array, groups: Dictionary) -> void
+godot/scripts/ground_cover.gd:986 func _with_others(cnd: Array, size: float, G: Dictionary, arr: Array) -> void
+godot/scripts/ground_cover.gd:1015 func _room(p: Vector2, r: float, trodden: float) -> bool
+godot/scripts/ground_cover.gd:1026 func _know_built() -> void
+godot/scripts/ground_cover.gd:1047 func suits(p: Vector2) -> bool
+godot/scripts/ground_cover.gd:1056 func _process(_dt: float) -> void
+godot/scripts/ground_cover.gd:1079 func _blades(rng: RandomNumberGenerator, n: int, height: float, width: float, lean: float, base: Color, tip: Color) -> ArrayMesh
+godot/scripts/ground_cover.gd:1112 func _shrub(rng: RandomNumberGenerator) -> ArrayMesh
+godot/scripts/ground_cover.gd:1155 func _spiky(rng: RandomNumberGenerator, which: int) -> ArrayMesh
+godot/scripts/ground_cover.gd:1199 func _dome(rng: RandomNumberGenerator, lobes: int) -> ArrayMesh
+godot/scripts/ground_cover.gd:1237 func _mesh(v: PackedVector3Array, nr: PackedVector3Array, c: PackedColorArray, uv: PackedVector2Array) -> ArrayMesh
+```
+
+## godot/scripts/ground_use.gd
+9.3 KB, 238 lines. LOOK2 (28 Dec 2026): the ground shows use. Drawing only, no rule knows of it. A second small map beside the trodden ground (GroundCover._wear, which stays what it was for everybody
+```
+godot/scripts/ground_use.gd:23 func _init(cover_) -> void
+godot/scripts/ground_use.gd:28 static func on() -> bool
+godot/scripts/ground_use.gd:33 func to_shader() -> void
+godot/scripts/ground_use.gd:47 func work() -> void
+godot/scripts/ground_use.gd:117 static func _lay(s: Array, q: Rect2i, r: Rect2i, out: PackedFloat32Array) -> void
+godot/scripts/ground_use.gd:140 func _sources(size: Vector2i) -> Dictionary
+godot/scripts/ground_use.gd:182 static func _barred(f, a: Vector2, b: Vector2) -> bool
+godot/scripts/ground_use.gd:194 func _where_lanes_meet(f) -> Array
+godot/scripts/ground_use.gd:224 func at(p: Vector2) -> float
+godot/scripts/ground_use.gd:232 func bare_at(p: Vector2) -> float
 ```
 
 ## godot/scripts/growth.gd
@@ -3131,7 +3147,7 @@ godot/scripts/haul.gd:430 static func _n(v: float) -> String
 ```
 
 ## godot/scripts/hill_grass.gd
-15.3 KB, 382 lines. L1 (stone and quay run): dry grass in clumps near the camera, laid in small squares as he moves and thinned out with distance.
+15.7 KB, 385 lines. L1 (stone and quay run): dry grass in clumps near the camera, laid in small squares as he moves and thinned out with distance.
 ```
 godot/scripts/hill_grass.gd:20 static func ready() -> void
 godot/scripts/hill_grass.gd:25 func _ready() -> void
@@ -3146,8 +3162,8 @@ godot/scripts/hill_grass.gd:113 func clear() -> void
 godot/scripts/hill_grass.gd:123 func _process(_dt: float) -> void
 godot/scripts/hill_grass.gd:141 func _look_round(at: Vector3) -> void
 godot/scripts/hill_grass.gd:183 func _lay(e: Array) -> void
-godot/scripts/hill_grass.gd:306 static func _by_edge(near: PackedByteArray, m: int, ix: int, iz: int, u: float, v: float, r: float) -> bool
-godot/scripts/hill_grass.gd:313 func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out: Dictionary, near: PackedByteArray, tw: PackedFloat32Array) -> void
+godot/scripts/hill_grass.gd:309 static func _by_edge(near: PackedByteArray, m: int, ix: int, iz: int, u: float, v: float, r: float) -> bool
+godot/scripts/hill_grass.gd:316 func _path_stones(k: Vector2i, mid: Vector3, hs: PackedFloat32Array, m: int, out: Dictionary, near: PackedByteArray, tw: PackedFloat32Array) -> void
 ```
 
 ## godot/scripts/hill_plants.gd
@@ -3973,7 +3989,7 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-150.8 KB, 3129 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+150.9 KB, 3132 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:125 func _ready() -> void
 godot/scripts/main.gd:268 func play(file: String) -> Object
@@ -4011,40 +4027,40 @@ godot/scripts/main.gd:1760 func _floor_light() -> void
 godot/scripts/main.gd:1806 func _depth_bake(w: int, h: int) -> ImageTexture
 godot/scripts/main.gd:1840 func _hill_switched() -> void
 godot/scripts/main.gd:1851 func _stone_switched(what: String) -> void
-godot/scripts/main.gd:1928 func _shore_switch() -> void
-godot/scripts/main.gd:1960 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
-godot/scripts/main.gd:1998 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
-godot/scripts/main.gd:2077 func _hill_normal(g: Array, x: float, z: float) -> Vector3
-godot/scripts/main.gd:2092 func _clip_k(poly: Array, level: float, side: float) -> Array
-godot/scripts/main.gd:2109 func _vine_look() -> void
-godot/scripts/main.gd:2122 func _rock_look() -> void
-godot/scripts/main.gd:2172 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
-godot/scripts/main.gd:2274 func _crag_slope(p: Vector2) -> Vector3
-godot/scripts/main.gd:2285 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
-godot/scripts/main.gd:2301 func _valley_boulders() -> void
-godot/scripts/main.gd:2333 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
-godot/scripts/main.gd:2352 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
-godot/scripts/main.gd:2361 func _materials() -> void
-godot/scripts/main.gd:2421 func _environment() -> void
-godot/scripts/main.gd:2492 func _rock_fill(day: float) -> void
-godot/scripts/main.gd:2505 func _shadow_reach() -> void
-godot/scripts/main.gd:2523 func _apply_time() -> void
-godot/scripts/main.gd:2629 func _sky_paint() -> void
-godot/scripts/main.gd:2642 func _sky_seen() -> bool
-godot/scripts/main.gd:2649 func _corner_shade() -> void
-godot/scripts/main.gd:2662 func _rebuild() -> void
-godot/scripts/main.gd:2670 func _set_time(h: float) -> void
-godot/scripts/main.gd:2675 func _process(delta: float) -> void
-godot/scripts/main.gd:2719 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:2732 func _apply_lighting() -> void
-godot/scripts/main.gd:2761 func _say_switches() -> void
-godot/scripts/main.gd:2768 func _ui() -> void
-godot/scripts/main.gd:3021 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:3062 func _palette_env() -> void
-godot/scripts/main.gd:3083 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:3091 func _palette_sky() -> void
-godot/scripts/main.gd:3109 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:3123 func _exit_tree() -> void
+godot/scripts/main.gd:1931 func _shore_switch() -> void
+godot/scripts/main.gd:1963 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
+godot/scripts/main.gd:2001 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
+godot/scripts/main.gd:2080 func _hill_normal(g: Array, x: float, z: float) -> Vector3
+godot/scripts/main.gd:2095 func _clip_k(poly: Array, level: float, side: float) -> Array
+godot/scripts/main.gd:2112 func _vine_look() -> void
+godot/scripts/main.gd:2125 func _rock_look() -> void
+godot/scripts/main.gd:2175 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
+godot/scripts/main.gd:2277 func _crag_slope(p: Vector2) -> Vector3
+godot/scripts/main.gd:2288 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
+godot/scripts/main.gd:2304 func _valley_boulders() -> void
+godot/scripts/main.gd:2336 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
+godot/scripts/main.gd:2355 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
+godot/scripts/main.gd:2364 func _materials() -> void
+godot/scripts/main.gd:2424 func _environment() -> void
+godot/scripts/main.gd:2495 func _rock_fill(day: float) -> void
+godot/scripts/main.gd:2508 func _shadow_reach() -> void
+godot/scripts/main.gd:2526 func _apply_time() -> void
+godot/scripts/main.gd:2632 func _sky_paint() -> void
+godot/scripts/main.gd:2645 func _sky_seen() -> bool
+godot/scripts/main.gd:2652 func _corner_shade() -> void
+godot/scripts/main.gd:2665 func _rebuild() -> void
+godot/scripts/main.gd:2673 func _set_time(h: float) -> void
+godot/scripts/main.gd:2678 func _process(delta: float) -> void
+godot/scripts/main.gd:2722 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:2735 func _apply_lighting() -> void
+godot/scripts/main.gd:2764 func _say_switches() -> void
+godot/scripts/main.gd:2771 func _ui() -> void
+godot/scripts/main.gd:3024 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:3065 func _palette_env() -> void
+godot/scripts/main.gd:3086 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:3094 func _palette_sky() -> void
+godot/scripts/main.gd:3112 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:3126 func _exit_tree() -> void
 ```
 
 ## godot/scripts/map_layers.gd
