@@ -9,8 +9,6 @@ static var pieces := {}       # prop id -> its entry in kit_props.json (with "gr
 static var _scenes := {}      # prop id -> PackedScene
 static var _mats := {}        # slot + colour -> material
 static var textured := {}     # slots that carry their own image textures (kit_textured.json): keep them
-const PLANTS := preload("res://kit/props/plants/plants.tres")
-const PLANT_SLOTS := {"FlowerRed": &"red", "FlowerPink": &"pink", "Terracotta": &"clay", "TerracottaAged": &"aged", "PotBlue": &"blue", "PotGreen": &"green", "PotYellow": &"yellow", "PotWhite": &"white"}
 static var lamp_glow: Array[StandardMaterial3D] = []   # brightened at dusk by main.gd
 static var hull_profile := PackedFloat32Array()        # the gozzo's half-width along its length, at the waterline
 const PROFILE_STEP := 0.25
@@ -34,7 +32,7 @@ static func ready() -> void:
 		textured[slot] = true
 	# The later packs keep their own lists (v1.35): the market pack and the goods props.
 	# The plants pack and the textured props (v1.38) are on display in the prop row only.
-	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json", "res://data/kit_plants.json", "res://data/kit_textured.json", "res://data/kit_dockhouse.json", "res://data/kit_dock.json", "res://data/kit_boats.json", "res://data/kit_buildings.json", "res://data/kit_buildings2.json", "res://data/kit_buildings3.json", "res://data/kit_buildings4.json", "res://data/kit_buildings5.json", "res://data/kit_buildings6.json", "res://data/kit_buildings7.json", "res://data/kit_buildings8.json", "res://data/kit_buildings9.json", "res://data/kit_buildings10.json", "res://data/kit_camp.json", "res://data/kit_cottages.json", "res://data/kit_shrines.json", "res://data/kit_press.json"]:
+	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json", "res://data/kit_plants.json", "res://data/kit_textured.json", "res://data/kit_dockhouse.json", "res://data/kit_dock.json", "res://data/kit_boats.json", "res://data/kit_buildings.json", "res://data/kit_buildings2.json", "res://data/kit_buildings3.json", "res://data/kit_buildings4.json", "res://data/kit_buildings5.json", "res://data/kit_buildings6.json", "res://data/kit_buildings7.json", "res://data/kit_buildings8.json", "res://data/kit_buildings9.json", "res://data/kit_buildings10.json", "res://data/kit_camp.json", "res://data/kit_cottages.json", "res://data/kit_shrines.json", "res://data/kit_press.json", "res://data/kit_furniture.json"]:
 		if not FileAccess.file_exists(extra):
 			continue
 		var more: Dictionary = JSON.parse_string(FileAccess.open(extra, FileAccess.READ).get_as_text())
@@ -143,11 +141,6 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 		return
 	var mi: MeshInstance3D = node
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var only := mi.mesh.surface_get_material(0)
-	if only != null and only.resource_name == "Plants":          # AS1: the potted plants: one material for all, the colours of the house given to each piece
-		mi.set_surface_override_material(0, PLANTS)
-		plant_colours(mi, colours)
-		return
 	for i in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 		if src == null:
@@ -158,14 +151,6 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 			continue
 		var m := _mat(slot, src, colours)
 		mi.set_surface_override_material(i, _rough_mat(m) if slot == "Stone" and rough().props.has(_id) else Weathering.material(_id, slot, m))
-
-
-## AS1: the colours of one house on a plant piece (or on a MultiMeshInstance3D of them): flowers, clay and glazed pots.
-static func plant_colours(on: GeometryInstance3D, colours: Dictionary) -> void:
-	for slot: String in PLANT_SLOTS:
-		if colours.has(slot):
-			var c := (colours[slot] as Color).srgb_to_linear()
-			on.set_instance_shader_parameter(PLANT_SLOTS[slot], Vector3(c.r, c.g, c.b))
 
 
 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D:

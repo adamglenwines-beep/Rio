@@ -439,8 +439,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   cart, and it may change carrier at a store house on the way. The sea stays the better choice for anything
   long or over rough ground.
 - **The store house is the changeover (v1.195).** Goods may come to a store house by mule or porter and go on
-  from it by cart, wherever a way with no steps joins the store house to where they are going: a stall, or a
-  house going up. A cart never carries for a building site it cannot reach from a store house.
+  from it by cart, wherever a way with no steps joins the two. Since O11 each crate really lies there in between.
 - **Cart roads (v1.194).** A second road tool draws a cart road: a lane that never gets steps. It may climb
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
@@ -451,9 +450,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   place) and stops at the door of where they go. Trips that share a lane are one line, two directions side by side; the line
   lies on the ground and shows faintly through roofs; a white line goes round a building in use; numbers never cover each
   other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
-- **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
-  the stalls first, then building materials and houses going up, then everything else. The player cannot
-  change it. A family's own hands and locked mules are outside the order.
+- **Who carries first (v1.193; live since O11).** When there are too few carriers they take food first, then building
+  materials, then everything else; the player cannot change it. A family's own hands and locked mules are outside the order.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.
@@ -707,7 +705,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 ## Real carrying (Adam 21 Dec 2026; built v1.298 to v1.304, on by default)
 One switch for the run (Test tools "Real carrying", `--norealcarry`; numbers in `data/real_carry.json`). It is not a second
 set of rules: it puts its numbers into the clock, the new time (which it switches on), live fish and the drawn people, so
-what is seen and what is counted are the same thing. Off = v1.297.
+what is seen and what is counted are the same thing. Off = the old short day, and nobody carries (goods are simply there).
 - **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
 - **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
   (the wait grew with the day), the first four at the old quick pace.
@@ -730,9 +728,13 @@ what is seen and what is counted are the same thing. Off = v1.297.
   fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
   starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
   family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
-  The work of carrying it is taken off what the same people and mules can carry of the other goods that day (fish excepted).
-  Wood, wine, clothes, pottery, oil, cloth, luxuries and the building materials stay on the daily sum, worked out once a
-  sunrise: they have no larder at home and no stock of their own in each store house, which a live good needs.
+- **Every good is carried live (O11, 28 Dec 2026).** Wood, stone, wine, pottery, building materials, boat loads and land routes go crate by crate too.
+  The day's sum (`trades.gd`) is a plan only: who works, how much is made, what is sold and at what price. It moves nothing. What a card, an arrow,
+  the graph or the top bar says about goods is asked of the live count (`carry_now.gd`), never worked out a second time. "Waiting" always comes with
+  how many crates and why; it turns red only when a carrier is missing for good or for three hours.
+  **Always the shortest suitable trip:** the store house is chosen by the real way there, and a stall nearer than the store house gets what it needs first. Nobody walks through a house where
+  there is a way round it. What has come to a building site lies there to be seen until it is built in. When the last stall or store house of a kind is pulled down, its food, firewood and clothing go to
+  another store house or the dockhouse; only what fits nowhere is lost, and a message says so.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   No place is ever full; a market's daily limit stops loads to its stalls.
