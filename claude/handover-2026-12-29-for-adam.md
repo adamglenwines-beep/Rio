@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.496).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.495).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -36,7 +36,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.493, the stop after stairs and ramps (N5c).** They stand there at once. The longest single stop went from about 0.12 to 0.04 seconds (late test town, cloud machine, both versions taking turns).
 - **v1.494, graphics settings (GS1).** Menu, "Graphics". Four levels and thirteen single settings; each works at once, with the town in view. "As now" is what you start with, and "Back to as now" is always there. The counter of pictures a second is the last one in the list.
 - **v1.495, Fill a gap (N14, N15).** A new button in the bottom bar (key U), six fillings: vegetable plot, lemon garden, lemon tree, cobbled court, pots and flowers, fishing gear. Click the gap, choose, done; it stands at once.
-- **v1.496, every good is carried live (O11).** Stone, timber, tiles, wine, clothes and all the rest: each crate is somewhere, and somebody carries it. Sites are supplied before your eyes; boats load at the quay.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -109,7 +108,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N5b, mules still climb steps** (the game's rule since v1.358); only carts do not. I had told you in the chat that mules do not either: that was my mistake. Keeping them off steps would cut off stores on the hill. Say so if you want it otherwise.
 - **Graphics settings, decided for you:** the page takes the Menu's place, because the Menu covered the town. Low draws at half size with hard shadows, a plain sea floor and fewer small things; Medium at 67% without dark corners; High at 100% with everything finest. ("As now" is 77%, which it has been since 19 December.) The most pictures a second, waiting for the screen and the counter do not change with a level.
 - **Fill a gap, decided for you:** nothing is filled in within 6 m of the water, or on low ground by the shore (within 15 m and under 1.6 m high); this holds for all six, after what you said about the garden in the sea. When you draw plots over a filled gap, the filling gives way.
-- **O11, decided for you:** food goes first, then firewood and building materials, then the rest. Whoever keeps a stall fetches for it too, so that a town without spare people still eats. More families are cold in our test games (38 to 40% of family-days against 36 to 37%), because the town grows faster with the same woodcutters: accepted, one more woodcutter helps. When the last store house is deleted, what fits nowhere is lost.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -184,7 +182,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N5c falls short in three small ways.** Stairs taken away from a piazza or quay go after about 0.4 seconds, not at once. The first click after loading still has one short stop of about 0.08 seconds, two seconds later. The town takes about two seconds to follow, as before; the picture moves meanwhile. Not yet timed on your PC.
 - **Graphics settings, what falls short:** the words "light", "medium" and "heavy" are from an older timing or guesses until your PC has measured each one. Low looks a little gritty on roofs and windows. With smooth edges at "None" or "Quick", small black dots may show between planks.
 - **Fill a gap, what falls short:** narrow pockets lie in shade and are hard to see from your usual height. The little choice pictures in the tool are still darker, older ones. Once in an early test 2 stone were taken where the price said 1; it did not come back in 4 tries, and the cause was not found.
-- **O11, what falls short:** a few ways still lead through a building where there is no way round (4 of 424). A boat route for fish can sail empty while fish rot in that town (an older fault).
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -234,7 +231,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.493 | N5c | Opus 5.6, high | 37 / 297 | 6.6 | 1 | **366,000** |
 | v1.494 | GS1 | Opus 5.6, medium | 8 / 62 | 1.3 | 1 | **319,000** |
 | v1.495 | N14, N15 | Opus 5.6, medium | 35 / 243 | 5.0 | 1 | **366,000** |
-| v1.496 | O11 | Opus 5.6, high | 194 / 761 | 26.0 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
