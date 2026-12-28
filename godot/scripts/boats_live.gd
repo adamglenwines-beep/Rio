@@ -169,7 +169,7 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 			if to.is_empty() and _stock_good(g):
 				to = [[StockLive.HEAP, P.heap_at]]
 			for s in to:
-				_link(f, P, key, q, str(s[0]), s[1], GoodsLive.key_of(g) if not _stock_good(g) else g, way, {"why": "bought"} if named.is_empty() or not str(s[0]).begins_with("store:") else {"why": "bought", "named": true})   # (SH1: the player has said which store)
+				_link(f, P, key, q, str(s[0]), s[1], GoodsLive.key_of(g) if not _stock_good(g) else g, way, {"why": "bought"})
 				if (s as Array).size() > 2 and str(s[2]) != "":
 					P.links[-1]["late"] = str(s[2])                     # (nobody comes for it: the family that is to sell it does)
 		# food that nobody fetches: the families do their shopping here
