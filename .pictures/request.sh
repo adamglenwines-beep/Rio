@@ -1,6 +1,6 @@
-AT='/home/user/wt/livetune'
+AT='/tmp/claude-0/s/694582732614/scratchpad/livetune/old'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-livetune'
-LIMIT=1500
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/l-new-nohands.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/livetune/days.gd' '--days=10' '--kind=nohands')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/old-poor.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/old-poor.log')
+export QUIET='2000'
