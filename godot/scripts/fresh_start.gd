@@ -1008,7 +1008,7 @@ func run(f: PlotField, days_most := -1) -> bool:
 					refused_ups += 1
 		if int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)) > 0:   # M3
 			_mark("pottery")
-		if LiveFish.towns.get(tid, {}).get("pieces", {}).values().any(func(p): return not (p as Dictionary).is_empty()):   # O16
+		if LiveFish.towns.values().any(func(LT): return (LT.get("pieces", {}) as Dictionary).values().any(func(p): return not (p as Dictionary).is_empty())):   # O16
 			_mark("furniture")
 		if int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)) > 0:     # S1
 			_mark("bread")
