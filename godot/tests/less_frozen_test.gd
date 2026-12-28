@@ -1,10 +1,11 @@
 extends SceneTree
 ## O4 (28 Dec 2026), shorter and fewer freezes: what is now made only where something changed, or a little in each picture, is what it was when it was made
-## all at once: the earth that closes the cuts in the hill (cut_face.gd). And a job given up leaves no trace.
+## all at once: the earth that closes the cuts in the hill (cut_face.gd) and the trades' day (trades.gd work_apart). And a job given up leaves no trace.
 ## (That the whole town is drawn the same: tests/qa/marks.gd, which needs a window. How long the game stands still: tests/qa/frozen_minutes.gd.)
 ##   godot --headless --path godot -s tests/less_frozen_test.gd
 const Pace := preload("res://scripts/pace.gd")
 const CutFace := preload("res://scripts/cut_face.gd")
+const T := preload("res://scripts/trades.gd")
 const WIDE := 480                        # squares side by side in the little map (three pieces of land each way)
 var n := 0
 var bad := 0
@@ -20,6 +21,7 @@ func ok(c: bool, what: String) -> void:
 
 func _init() -> void:
 	_faces()
+	_trades()
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
 
@@ -117,3 +119,47 @@ func _faces() -> void:
 	ok(g.made == 3 and _word(g) == _fresh(three), "forgotten (a new game): all of it is made anew, the same")
 	f.root.free()
 	g.root.free()
+
+
+# ---------------------------------------------------------------- the trades' day
+
+func _day(town: Dictionary, hh, pace) -> void:
+	got = await T.work_apart(town, hh, pace, pace.begin("trades"))
+
+
+func _trades() -> void:
+	T.ready()
+	Households.ready()
+	Carrying.ready()
+	var hh := Households.new()
+	var pts := []
+	var ys := []
+	for i in 401:
+		pts.append(Vector2(i, 0.0))
+		ys.append(0.0)
+	var houses := []
+	for i in 10:
+		houses.append({"id": "w%d" % i, "at": Vector2(20 + i * 6, 4.0), "y": 0.0, "home_floors": 3, "function": "woodcutter", "near": {"woods": 5.0}})
+	houses.append({"id": "fisher", "at": Vector2(200, 4.0), "y": 0.0, "home_floors": 2, "function": "fishing", "near": {"woods": 5.0}})
+	for i in 4:
+		houses.append({"id": "b%d" % i, "at": Vector2(300 + i * 5, 4.0), "y": 0.0, "home_floors": 1, "function": "home", "near": {"woods": 5.0}})
+	var services := []
+	for x in [["store_house", 204.0], ["fish_stall", 320.0], ["wood_store", 390.0]]:
+		services.append({"kind": x[0], "at": Vector2(x[1], -3.0), "y": 0.0})
+	var ordered := 0
+	for mules in [0, 1, 60]:
+		for want in [0.0, 500.0]:
+			var town := {"lanes": [{"pts": pts, "ys": ys}], "houses": houses, "services": services, "stock": {}, "carry": {"mules": mules, "queue": {}, "site_want": want}}
+			var before := var_to_str(town)
+			var whole: Dictionary = T.work(town, hh)
+			ok(var_to_str(town) == before and var_to_str(T.work(town, hh)) == var_to_str(whole), "the trades' day changes nothing of what it is asked with, and is the same when asked again")
+			ordered += int(T._by_phases(town, T._work(town, hh, {})))
+			var pace = Pace.new()
+			got = null
+			pace.share(Time.get_ticks_usec() + 1, _day.bind(town, hh, pace))
+			var shares := 1
+			while got == null and shares < 50:
+				pace.share(Time.get_ticks_usec() + 1)
+				shares += 1
+			ok(got != null and var_to_str(got) == var_to_str(whole), "mules %d, sites want %.0f: the same day's work in %d shares" % [mules, want, shares])
+	ok(ordered > 0, "and some of those days went by what comes first (%d)" % ordered)

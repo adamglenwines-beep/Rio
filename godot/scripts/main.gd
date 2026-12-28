@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.492 · Everybody takes the shortest way"
+const VERSION := "v1.493 · Stairs and ramps stand at once"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -2839,7 +2839,7 @@ func _ui() -> void:
 	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
 	rcarry.name = "RealCarrySwitch"
-	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = the old short day, and nobody carries: goods are simply where they are wanted"
+	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
 	rcarry.focus_mode = Control.FOCUS_NONE
 	rcarry.pressed.connect(func():
 		RealCarry.turn(not RealCarry.on)

@@ -1,73 +1,42 @@
-# Pot plants and balcony flowers (branch `kit-plants`)
+# Pot plants and balcony flowers
 
-Made 10 Dec 2026 by `plants.py` in Blender, using the Rio-reference photos as the guide
-(the favourite courtyard with its crowd of pots; the stone house with pots up its outside
-stairs and a geranium balcony; the roof-terrace plants in the Rome street). The photos
-themselves stay in the private repo.
+17 files in `godot/kit/props/plants/` (67 variants), list `godot/data/kit_plants.json`. Made anew on 28 Dec 2026 (AS1) with real leaves and flowers;
+names, variants, sizes and pivots are those of the first pack (10 Dec 2026), so whatever places them did not change.
 
 ```
-python3 tools/kit/props/plants.py                                   # build and export every piece
-python3 tools/kit/props/plants.py --only pot_geranium,wall_pot      # some pieces
-python3 tools/kit/props/plants.py --render godot/screenshots/kit-plants            # + contact sheets and the fitted facade
-python3 tools/kit/props/plants.py --dressed-only --render godot/screenshots/kit-plants   # only the fitted facade
+python3 tools/kit/props/plants_tex.py FOLDER       # only when the pictures change; FOLDER = Adam's cut-leaves.jpg, cut-flowers.jpg, cut-vegetables.jpg (private repo)
+python3 tools/kit/props/plants.py [--only name]    # the models: 7 seconds, no Blender
+godot --headless --path godot --import
 ```
 
-Output: 17 files in `godot/kit/props/plants/` (67 variants), manifest `godot/data/kit_plants.json`
-(its own file; `kit_props.json` is untouched). **Nothing is placed in the Godot scene and no
-existing file was changed.** Bougainvillea was left out on purpose.
+## How they are made
+- **One picture for all:** `plants_atlas.png`, 2048 x 2048, 8 by 8 cells, 4 of them free. 36 leaves, flowers and vegetables cut out of Adam's three pictures (made with Gemini), white
+  copies of three flowers that take the colour of the house, bunches of them for far off, and clay, soil, bark, iron and cactus skin painted by the script.
+  `plants_atlas.json` tells where each lies and the narrow outline of its card.
+- No coloured rim: the colour runs on under the edge. The edge is a slope (half see-through = the edge), and the shader lets thin parts keep their width in the small copies.
+- **One material** (`plants.tres`, `plants.gdshader`) and **one surface for each piece**: one draw call, where the old ones took 3 to 12. Cut out, not blended.
+- **Leaves and flowers** are cards of four triangles that bend a little, lit as if they lay on a round head of leaves, the same from both sides. In the middle of each plant is a small
+  dark round body with leaves painted on it, so nobody looks through it and fewer cards do.
+- **Colours of the house:** the see-through value of the vertex colour (times 15) says what a part is: 0 own colour, 1 `FlowerRed`, 2 `FlowerPink`, 3 solid, 4 `Terracotta`, 5 `TerracottaAged`,
+  6 to 9 `PotBlue`, `PotGreen`, `PotYellow`, `PotWhite`. `PropKit` hands the colours to each piece (instance shader parameters `red`, `pink`, `clay` ...). Purple, white and
+  yellow flowers, daisies and leaves keep their own colour, as before.
+- **Three levels of detail** made by the script (near, from about 25 m, from about 60 m), as three surfaces in the `.glb`; `plants_import.gd` joins them into one mesh with Godot's own table of
+  lighter versions. Godot's automatic ones would delete the cards (`claude/engine-facts.md`). A new `.glb` here needs `import_script/path` and `generate_lods=false` in its `.import`.
+- In a MultiMesh all copies share one set of colours: give them to the MultiMeshInstance3D with `PropKit.plant_colours(node, colours)`.
+
+## Triangles (all variants together)
+Before 179,564. Now 123,000 near, about 43,000 from 25 m, 14,000 from 60 m. No single variant has more than before.
 
 ## Pieces
+Loose (pivot bottom centre): `pot_geranium` (Small/Medium/Large), `pot_flowers` (Petunia, PetuniaPurple, Marguerite, Marigold), `bowl_flowers` (Mixed, White), `urn_flowers` (Lilac, Pink, Agave),
+`pot_herbs` (Basil, Rosemary, Lavender), `pot_succulents` (Agave, Aloe, Echeveria, PricklyPear), `pot_tree` (Lemon, Bay), `pot_ivy` (Tall, Urn), `pot_painted` (Blue, Yellow, Green, White, BlueSmall, GreenTall).
 
-Loose (pivot bottom-centre on the ground):
-`pot_geranium` (Small/Medium/Large), `pot_flowers` (Petunia, PetuniaPurple, Marguerite, Marigold),
-`bowl_flowers` (Mixed, White), `urn_flowers` (Lilac, Pink, Agave), `pot_herbs` (Basil, Rosemary,
-Lavender), `pot_succulents` (Agave, Aloe, Echeveria, PricklyPear), `pot_tree` (Lemon, Bay),
-`pot_ivy` (Tall, Urn), `pot_painted` (Blue, Yellow, Green, White, BlueSmall, GreenTall).
+Against a wall (pivot on the wall face): `pot_cluster` (A, B, C, Row), `wall_pot` (Geranium, Petunia, Ivy; pivot at the iron ring), `step_pots` (Row3, Row5, Row5Mixed; one pot per tread).
 
-Against a wall (pivot on the wall face): `pot_cluster` (A, B, C, Row), `wall_pot` (Geranium,
-Petunia, Ivy; pivot at the iron ring), `step_pots` (Row3, Row5, Row5Mixed; one pot per kit tread).
-
-Fitted to the building kit (pivot = the kit piece's own attach point; details under `placing`
-in the manifest):
-- `windowbox_flowers`: `Box760_*` / `Box1000_*` in Geranium, Trailing, Mixed, Herbs. Same pivot
-  and node sizes as the kit's plain `windowbox`, so `facade.gd` can use it in its place.
-- `sill_pots`: `Sill760_A/B`, `Sill1000_A/B`, little pots on the sill (open shutters only).
-- `balcony_rail_boxes`: `Rail1720_*` / `Rail2200_*` in Trailing, Geranium, Mixed, hooked over the
-  outside of the railing. Pivot = the balcony bay's pivot.
-- `balcony_pots`: `Floor1720_A/B`, `Floor2200_A/B`, pots on the balcony floor clear of the door.
+Fitted to the building kit (details under `placing` in the list):
+- `windowbox_flowers`: `Box760_*` / `Box1000_*` in Geranium, Trailing, Mixed, Herbs: in the place of the kit's plain `windowbox`.
+- `sill_pots`: `Sill760_A/B`, `Sill1000_A/B` (open shutters only).
+- `balcony_rail_boxes`: `Rail1720_*` / `Rail2200_*` in Trailing, Geranium, Mixed, hooked over the outside of the railing. `balcony_pots`: `Floor1720_A/B`, `Floor2200_A/B`.
 - `doorstep_pots`: `Narrow_*` / `Wide_*` in Pair, Bay, Jumble.
 
-## Things the game must know
-
-1. **Leaves and petals are single faces with double-sided materials.** Keep back-face culling
-   off for the Plant* and Flower* slots (`prop_kit.gd` already keeps the file's setting).
-2. **New slots:** `PlantDark`, `PlantLight`, `PlantGrey`, `FlowerPink`, `FlowerRed`,
-   `FlowerPurple`, `FlowerWhite`, `FlowerYellow`, `TerracottaAged`, `PotBlue`, `PotGreen`,
-   `PotYellow`, `PotWhite`. Flower colours are separate slots so each house can repaint its
-   flowers; the painted-pot slots can take any colour per copy.
-3. **The `AO` vertex colour carries more than contact shading on plants:** each clump goes from
-   light on the outside to dark in the middle. Multiply it into albedo as for the other props.
-4. `prop_kit.gd` has its own tint for `Plant` and `Terracotta`; the new slots have none, so
-   they show the colours stored in the files until tints are added.
-
-## Checks done
-
-- All 17 files import in Godot 4.7.2 (headless) with the expected variant nodes, the AO colour
-  on every surface and double-sided materials.
-- `plants-dressed-front.jpg` / `-side.jpg` put the fitted pieces on the real kit bays
-  (window, door and balcony bays loaded from `godot/kit/`): boxes sit on their windows,
-  rail boxes on the railings, pots inside the balcony and on the sills.
-- Not done: nothing was seen in the Godot scene or under its lighting.
-
-## Honest read
-
-- **Best:** geraniums (round leaves read at once), the trailing window and rail boxes, the
-  clusters. The amount of pots does most of the work, as in the favourite photo.
-- **Looks made by code:** petals and leaves are flat facets with one colour each; close up the
-  flowers are five-sided blobs. Rosemary and basil are weak. The lemon and bay canopies are
-  loose leaves, not a dense crown. Pots are perfectly round and unweathered.
-- **Heavy:** triangle counts are per file with every variant (one shown at a time). The fullest
-  single variants (rail boxes, cluster B, big urn) are 6-8.5k triangles; many copies in one view
-  will want simpler far versions later.
-- **Next round:** a leaf/petal texture sheet, weathered and chipped pots, dead-heads and bare
-  stems for poor households, far versions, and bougainvillea when wanted.
+Bougainvillea was left out on purpose (Adam). Notes on the first pack: `claude/plants-pack-2026-12-10.md`.
