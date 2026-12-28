@@ -1,18 +1,22 @@
 {
- "about": "Live goods plan W1 (v1.225; rules in scripts/calm.gd): calm water behind breakwalls. From a berth or a boat's spot the game looks out in `rays` directions, `step_m` at a time, as far as `look_m`: a direction is open when it meets no land and no breakwall (piers on posts do not block it). share of open directions at or under calm_below = calm, at or under half_below = half sheltered, else open. speed = how much faster boats unload and load there than in open water: open water is the time the game had before, so a breakwall is a gain and no present town loses. unload_h = the hours a fishing boat takes to unload its catch in open water (with live fish on). A dock's crane and a beached boat load `speed` times as much in a day. Worked out only when a wall, dock or pier changes. tint = the colour of the water that would become calmer while a wall is drawn; tint_cell = its squares in metres, tint_m = how far from the wall it is looked at.",
- "rays": 24,
- "step_m": 3.0,
- "look_m": 90.0,
- "calm_below": 0.15,
- "half_below": 0.45,
+ "about": "How calm the water is: one answer for the rule and the picture (BW1 part 2, 28 Dec 2026; scripts/calm.gd). A number says how much of the swell gets to a spot: 1 = open sea, 0 = none. The bare islands' part is made by tools/sea/shore_waves.py, walls = what breakwalls and quays keep out. At or under calm_below the water is calm: no foam, no breaking waves, boats unload quickest. At or under half_below it is half sheltered, else open. speed = how much faster boats unload and load there than in open water. unload_h = the hours a fishing boat, or a route's boat, takes to unload in open water. A dock's crane and a beached boat load `speed` times as much in a day. tint = the colour of the water that would become calmer while a wall is drawn; tint_cell = its squares in metres, tint_m = how far from the wall it is looked at. rays, step_m, look_m: only for which side of a wall its harbour is on.",
+ "calm_below": 0.3,
+ "half_below": 0.6,
+ "walls_about": "What a finished breakwall, or a quay's face in the water, keeps out. From each spot `rays` lines are drawn back to where the waves come from, up to fan degrees to either side, so waves come a little round a wall's end. reach: metres behind a wall at which nothing of its calm is left (it is whole up to about half of that); takes: the share of the swell a long wall keeps out; land: metres along a line in which land is looked for.",
+ "walls": {"reach": 110, "takes": 0.88, "fan": 60, "rays": 11, "land": 150},
+ "look_about": "How the sea is drawn by it (shaders/water.gdshader). foam: how far over calm_below the foam and the breaking waves are all there again; swell: what is left of the moving swell where none gets in.",
+ "look": {"foam": 0.14, "swell": 0.15},
  "speed": {"open": 1.0, "half": 1.33, "calm": 2.0},
  "unload_h": 0.5,
  "tint": [0.55, 0.95, 0.85, 0.35],
  "tint_cell": 6.0,
- "tint_m": 45.0,
+ "tint_m": 70.0,
+ "rays": 24,
+ "step_m": 3.0,
+ "look_m": 90.0,
  "words": {
-  "calm": "Calm water: boats unload quickly",
-  "half": "Half sheltered water: boats unload a little quicker",
-  "open": "Open water: slow to unload"
+  "calm": "Calm water: boats here unload {times} in open water",
+  "half": "Half sheltered water: boats here unload {times} in open water",
+  "open": "Open water: boats here unload slowest"
  }
 }

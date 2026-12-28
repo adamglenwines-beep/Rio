@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.526).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.525).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -84,7 +84,6 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.523, trodden earth (LOOK2), round 2:** pale dusty earth, ragged grass edges, short ways between near doors. Test tools, "Worn ground: tracks" off gives round 1.
 - **v1.524, trees keep their leaves (LEAF1):** from high up the cypresses had lost their foot, and olives, figs, carobs and oleanders whole clumps. No heavier at High and As now.
 - **v1.525, piazza floor (LOOK3), round 2:** worn paler ways between stalls and stairs, darker along the walls and under the stalls.
-- **v1.526, better breakwalls (BW1), part 1:** walls curve like quays, and piers start from the inside, the outside or the end. Building a wall in a town of 270 families stops the game for 0.2 s, not 0.8.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -189,7 +188,6 @@ His own saved games and his own Graphics setting are not touched.
 - **Trodden earth, decided for you:** no way crosses the open hill, because you like the bare hills as they are; a first try did, and I took it out.
 - **Leaves, decided for you:** very far off a tree has half as many leaves, each larger (`thin` in `trees.json`).
 - **Piazza floor, decided for you:** the ways follow where stalls, stairs and lanes stand. Test tools, "Piazza stones: old" is the look from before v1.517.
-- **Breakwalls, decided for you:** a pier may lean 40° at most; a wall with a pier on it is deleted only after the pier; a pier is refused where nobody can walk to it; the tightest curve is 3.2 m.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -301,7 +299,6 @@ His own saved games and his own Graphics setting are not touched.
 - **Trodden earth, what falls short:** still gentle from your usual height. Behind the piazza the earth is fairly even from high up. Not timed on your PC.
 - **Leaves, what falls short:** at Low the figs' edges are a little ragged, and Low draws up to 1.6 % more. Medium was not looked at in a picture.
 - **Piazza floor, what falls short:** in deep shade it is a little browner than before; the small piazzas of the other towns were not judged. Not timed on your PC.
-- **Breakwalls, what falls short:** the water behind a wall is not calm yet (part 2, being built). No boat was seen tied up on the harbour side: the water was too shallow there. The first picture after a click in the late town takes 79 to 108 ms, not 73 to 86.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -388,7 +385,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.523 | LOOK2b | Opus 5.6, medium | 9 / 105 | 1.2 | 5 | **274,000** |
 | v1.524 | LEAF1 | Opus 5.6, medium | 6 / 89 | 0.8 | 1 | 216,000 |
 | v1.525 | LOOK3b | Opus 5.6, medium | 5 / 45 | 0.7 | 2 | 218,000 |
-| v1.526 | BW1 | Opus 5.6, high | 27 / 190 | 4.4 | 1 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -446,5 +442,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.523 | The ground shows use, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2b-2-close-by.jpg) (oldest, round 1, round 2) | Real low tufts along the edges |
 | v1.524 | Trees keep their leaves from high up | [in the town](../docs/progress/adam-feedback-2026-12-28/leaf1-town.jpg), [every kind](../docs/progress/adam-feedback-2026-12-28/leaf1-kinds.jpg) | The figs at Low |
 | v1.525 | Piazza floor, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look3b-close-by.jpg) (oldest, round 1, round 2) | A little less brown in shade |
-| v1.526 | Curved breakwalls with piers | [from above](../docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/bw1-piers.jpg) | A post or kerb where the boardwalk leaves the wall; calm water |
 <!-- looks rows end -->
