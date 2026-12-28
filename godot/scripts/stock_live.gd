@@ -23,7 +23,9 @@ static func cfg() -> Dictionary:
 
 ## The goods of the stock that lie somewhere ([] = none: the stock is only a number, as before O11).
 static func goods() -> Array:
-	return cfg().get("goods", []) if RealCarry.on and NewTime.on and LiveFish.on() else []
+	if not RealCarry.on or not NewTime.on or not LiveFish.on():
+		return []
+	return cfg().get("goods", [])
 
 
 static func has(good: String) -> bool:
@@ -191,11 +193,14 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 		return {}
 	var there := in_stores(T)
 	var said := {}
+	var told: Dictionary = T.get("told", {})
+	var outs: Dictionary = T.get("stock_out", {})
+	var ins: Dictionary = T.get("stock_in", {})
 	for g in goods():
-		(T.get("told", {}) as Dictionary).erase(g)
+		told.erase(g)
 		var d := int(there.get(g, 0)) - Stock.lying(book, g)
-		var out: Dictionary = T.get("stock_out", {}).get(g, {})
-		if d != 0 or not out.is_empty() or T.get("stock_in", {}).has(g):
+		var out: Dictionary = outs.get(g, {})
+		if d != 0 or not out.is_empty() or ins.has(g):
 			said[g] = out.duplicate()
 			var came := d
 			for y in out:
@@ -249,7 +254,7 @@ static func moved(T: Dictionary) -> void:
 
 
 ## A load leaves a store house for a place that is no store house (LiveFish._store_legs): what the records call it. e: LiveDay.links.
-static func sent(T: Dictionary, e: Dictionary, items: Array) -> void:
+static func sent(T: Dictionary, e: LiveDay.Way, items: Array) -> void:
 	if is_store(e.from) and not is_store(e.to):
 		moved(T)
 		for b in items:
@@ -329,8 +334,8 @@ static func spare(T: Dictionary, good: String, keep_back: int) -> int:
 ## A crate of these goods was bought at a stall: its store houses may send another.
 static func sold(D: LiveDay, stall: String, good: String) -> void:
 	if has(good):
-		for e in D.links:
-			if e.to == stall and int(e.fill) >= 0:
+		for e: LiveDay.Way in D._links_to.get(stall, []):
+			if e.fill >= 0:
 				D.look[e.from] = true
 
 

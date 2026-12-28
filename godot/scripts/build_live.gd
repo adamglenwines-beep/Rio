@@ -189,8 +189,17 @@ static func late(tid: int) -> Array:
 
 # ---------------------------------------------------------------- the live hours
 
+static func _any_fresh() -> bool:
+	for key in orders:
+		if not orders[key].fresh.is_empty():
+			return true
+	return false
+
+
 ## The live hours of a town are about to move on (field_daily._live_hours): what was ordered since is set aside.
 static func before(f, tid: int, T: Dictionary, book: Dictionary) -> void:
+	if not T.get("changed", false) and not T.has("sites_look") and not _any_fresh():   # (nearly always; asked at every step)
+		return
 	if not on() or not StockLive._ready_for(T):
 		return
 	if bool(T.get("changed", false)) or T.has("sites_look"):    # (a new plan: something may have been taken down)
@@ -254,11 +263,17 @@ static func _rehome(f, tid: int, T: Dictionary) -> void:
 
 ## The live hours have moved on: what has come to each site.
 static func after(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
+	if orders.is_empty():
+		return
+	var D := LiveDay.kept(T)
+	var all := D == null or D.sites_all
+	if not all and D.sites.is_empty() and orders.values().all(func(o): return o.kind == "up"):
+		return
 	if not on():
 		return
 	for key in orders.keys():
 		var o: Dictionary = orders[key]
-		if int(o.town) != tid:
+		if int(o.town) != tid or o.kind == "up" and not all and not D.sites.has(key):   # (a house made bigger changes only when something comes; the others look at the day too)
 			continue
 		if o.kind == "found":                                   # a new town: laid down at its well as it comes
 			if LiveFish.held(T, key) > 0:
@@ -275,6 +290,9 @@ static func after(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
 				BuildingWorks.version += 1
 		elif share(key) >= 1.0 and (bool(o.stands) or not f.stages_on() or int(o.day) < Records.today - 1):   # (a home whose going up is not seen; one that is, is finished by field_drawing._build_sites)
 			used(key)
+	if D != null:
+		D.sites_all = false
+		D.sites.clear()
 
 
 # ---------------------------------------------------------------- the plan
@@ -412,6 +430,8 @@ static func call_off(f, key: String) -> Dictionary:
 static func _turn_round(T: Dictionary, key: String, store: String) -> void:
 	var now := float(T.hour)
 	var D := LiveDay.kept(T)
+	if D != null:
+		D.road()
 	for ld in T.loads:
 		if str(ld.to) != key:
 			continue

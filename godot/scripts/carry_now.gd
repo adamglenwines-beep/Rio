@@ -258,15 +258,15 @@ static func _why(T: Dictionary, groups: Array, t: float, helped: bool) -> String
 	var any := false
 	var soon := false
 	var town_out := false
-	for g in groups:
-		if int(g.room) <= 0 or (g.ids as Array).is_empty():
+	for g: WhoCarries.Crew in groups:
+		if g.room <= 0 or g.ids.is_empty():
 			continue
 		any = true
 		if WhoCarries.first_free(T, g, t) != "":
-			if not bool(g.get("help", false)) or helped:
+			if not g.help or helped:
 				return "load"
 			soon = true
-		elif not bool(g.get("help", false)) and kind_of(str(g.ids[0])) in KINDS:
+		elif not g.help and kind_of(str(g.ids[0])) in KINDS:
 			town_out = true                                    # (the town's carriers are the first who should come, and are out)
 	return "own" if soon and not town_out else "busy" if any else "none"
 

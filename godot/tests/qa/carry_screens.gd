@@ -51,6 +51,8 @@ func _town(tid: int) -> void:
 	var was := hash(var_to_str(T))
 	var keys := {}
 	var arrows := 0
+	var carts := 0
+	var own_ways := 0
 	for g in NewTime.goods():
 		var F: Dictionary = f.track_facts(tid, g)
 		var lies := 0
@@ -81,7 +83,16 @@ func _town(tid: int) -> void:
 			var b = f.live_spot(str(ld.to), T)
 			if a == null or b == null:
 				continue
-			check(keys.has("%s>%s|%s" % [CarryNow.by_spot(str(ld.from), a), CarryNow.by_spot(str(ld.to), b), g]), "%s: somebody carries it from %s to %s and no arrow says so" % [g, ld.from, ld.to])
+			var kk := "%s>%s" % [CarryNow.by_spot(str(ld.from), a), CarryNow.by_spot(str(ld.to), b)]
+			if str(ld.who) == "cart":                            # a cart's line goes the way the cart goes
+				carts += 1
+				var ln: Array = F.hauls.filter(func(h): return str(h.get("key", "")).trim_suffix("#cart") == kk and h.path == f.cart_way(a, b))
+				check(not ln.is_empty() and int(ln[0].now) >= int(ld.n), "%s: a cart goes from %s to %s and no line lies on its way" % [g, ld.from, ld.to])
+				own_ways += 1 if f.cart_way(a, b) != f.track_way(a, b) else 0
+				continue
+			check(keys.has("%s|%s" % [kk, g]), "%s: somebody carries it from %s to %s and no arrow says so" % [g, ld.from, ld.to])
+	if carts > 0:
+		print("CarryScreens: %d carts on the road, %d of them on a way of their own" % [carts, own_ways])
 	# the cards
 	var cards := 0
 	var seen := {}
