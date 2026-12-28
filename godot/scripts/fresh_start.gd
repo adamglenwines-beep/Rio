@@ -644,7 +644,7 @@ func _do(s: Dictionary) -> String:
 var _store_full := {}                       # SH1: a town -> for how many days its makers have had to wait for room in its store houses
 
 ## SH1: the player's reflex when a store house's card says that it is full: raise it a level; when all are at the top, one more beside it (data: reflex.store).
-func _more_room(tid: int, S: Dictionary) -> void:
+func _store_room(tid: int, S: Dictionary) -> void:
 	if S.is_empty():
 		return
 	var n := 0
@@ -684,7 +684,7 @@ func _reflex() -> void:
 				break
 		var short: bool = not BuildLive.late(int(tid)).is_empty() or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))   # (O11 step 6: a building site for which nobody has come for a long time; step 9: so many crates waited at dusk)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
-		_more_room(int(tid), R.get("store", {}))
+		_store_room(int(tid), R.get("store", {}))
 		if short:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
 		var stables := 0
