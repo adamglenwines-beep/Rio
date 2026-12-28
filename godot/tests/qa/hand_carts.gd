@@ -31,6 +31,9 @@ func run(m_) -> void:
 	if QA.has("changes"):
 		await _changes()
 		return
+	if QA.has("frames"):
+		await _frames(int(QA.arg("frames", "1500")))
+		return
 	ways()
 	await _days(int(QA.arg("days", "3")))
 	m.get_tree().quit()
@@ -185,8 +188,30 @@ func _loaded() -> void:
 	f.new_game()
 	for i in 60:
 		await m.get_tree().process_frame
-	check(f.movers.guests.all(func(g): return not g.has("cart")) and not (f.movers.carts.get("_body") != null and f.movers.carts.get("_body").visible), "a new game: no cart is left standing")
+	check(f.movers.guests.all(func(g): return not g.has("cart")) and not _stands(), "a new game: no cart is left standing")
 	_end()
+
+
+func _stands() -> bool:                                     # (is the cart's MultiMesh still shown?)
+	var body = f.movers.get("carts").get("_body")
+	return body != null and body.visible
+
+
+## An ordinary picture: the scripts' share, in ms, over so many pictures from 13:00 on, the clock at its slowest.
+func _frames(n: int) -> void:
+	Growth.speed = "fastest"
+	while f.live_hour() < 13.0 or f.live_hour() > 13.5:
+		await m.get_tree().process_frame
+	Growth.speed = "slow"
+	for i in 200:
+		await m.get_tree().process_frame
+	var all := []
+	for i in n:
+		await m.get_tree().process_frame
+		all.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+	all.sort()
+	print("HandTime: ordinary picture: median %.2f ms, mean %.2f, 95 of 100 under %.2f (%d figures)" % [all[n / 2], all.reduce(func(a, b): return a + b, 0.0) / n, all[n * 95 / 100], f.movers.guests.size()])
+	m.get_tree().quit()
 
 
 func _end() -> void:
