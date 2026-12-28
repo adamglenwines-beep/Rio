@@ -1,5 +1,7 @@
-AT='/home/user/wt/walkstairs'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs'
-LIMIT=900
+AT='/home/user/wt/cpp'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare2'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/k2.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/both2.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/cpp/tests-far.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/cpp/with_lib.sh' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/cpp/t-lib'
+export J='4'
