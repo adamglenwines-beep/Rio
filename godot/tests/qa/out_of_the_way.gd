@@ -1,15 +1,16 @@
 extends "res://tests/qa/house_card.gd"
 ## FIX1 (28 Dec 2026): what a card or a message lies over, with real clicks. HOUSE: the box beside the house card (Upgrade, the needs, the works) does not lie over the house itself, wherever it stands in the picture, and the
-## mouse still reaches the box. MESSAGE: a message of the game does not cover the title, the pages' names or the close button of the big cards.
+## mouse still reaches the box. HOLD: a box that is in use stays where it is when the card is filled anew.
+## MESSAGE: a message of the game does not cover the title, the pages' names or the close button of the big cards.
 ##   godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/out_of_the_way.gd
-## --out=<dir>: pictures; --look: with the town behind it; --parts=HOUSE,MESSAGE; --asitwas: the box beside the house card as it was before (it must fail then)
+## --out=<dir>: pictures; --look: with the town behind it; --parts=HOUSE,HOLD,MESSAGE; --asitwas: the box beside the house card as it was before (it must fail then)
 
 func title() -> String:
 	return "Out of the way"
 
 
 func parts() -> Array:
-	return ["HOUSE", "MESSAGE"]
+	return ["HOUSE", "HOLD", "MESSAGE"]
 
 
 ## The building's place in the picture, from its own outline.
@@ -73,6 +74,44 @@ func _HOUSE() -> void:
 				await wait(0.6)
 	check(seen >= 12, "%d times looked at" % seen)
 	check(worst <= 0.1, "never more than a tenth of the house under its box (at most %d%%)" % int(worst * 100.0))
+	f.close_picker()
+
+
+## A box that is kept open (or has the mouse in it) does not jump away when the card is filled anew while the view has moved: a click in it went beside it (house_card.gd UPGRADE, now and then).
+func _HOLD() -> void:
+	var up := houses(func(_h, id): return f.households.house_level_of(id) in [1, 2, 3, 4])
+	for kept in [true, false]:
+		f.close_picker()
+		var h: Dictionary = up[0]
+		f.show_town(int(h.town), true)
+		f.cam.dist = 60.0
+		f.cam.target = Vector3(h.c.x, f.height(h.c.x, h.c.y), h.c.y)
+		await _frames(6)
+		var c := await show(h)
+		await wait(1.5)                                           # (the view has moved aside)
+		await point("UpgradeHouse")
+		check(c.side != null, "the box is open")
+		if c.side == null:
+			continue
+		if kept:
+			c.open_side(c.side_id, true)
+		else:
+			await pt._in_move(c.side.get_global_rect().get_center())
+		await _frames(2)
+		var was := c.side.global_position
+		var mid := c.side.get_global_rect().get_center()
+		# the view goes on until the house lies in the middle of the box
+		var right: Vector3 = f.cam.global_transform.basis.x
+		var here := Vector3(h.c.x, f.height(h.c.x, h.c.y) + 3.0, h.c.y)
+		for k in 3:
+			var per := absf(f.cam.unproject_position(here + right).x - f.cam.unproject_position(here).x)
+			f.cam.target += Vector3(right.x, 0, right.z).normalized() * (f.cam.unproject_position(here).x - mid.x) / maxf(per, 0.5)
+			await wait(0.5)
+		var over := c.side.get_global_rect().intersection(_place(c)).get_area() / maxf(_place(c).get_area(), 1.0)
+		f._fill_picker()
+		await _frames(3)
+		check(over > 0.1, "the view has moved so that a box opened now would step aside (%d%%)" % int(over * 100.0))
+		check(c.side != null and c.side.global_position.distance_to(was) < 2.0, "%s: it stays (%s, before %s)" % ["kept open" if kept else "under the mouse", str(c.side.global_position) if c.side != null else "closed", str(was)])
 	f.close_picker()
 
 
