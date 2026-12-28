@@ -373,7 +373,7 @@ which would be worse. So point 3 is the heart of it.
 1. **One answer for calm water,** used by the rule, by the looks and by the coloured water while drawing: sheltered from where the waves come from, with the waves bending a little round the wall's end. What looks calm is calm.
 2. **Inside a calm bay: no foam and no breaking waves,** only small ripples. First find out why the foam is there today.
 3. **Curves:** use the quay's way of drawing, so both tools feel the same. The stone wall, the boulders, the walkway and the foam all have to follow the curve.
-4. **Piers off a breakwall: from anywhere on it, the inner side, the outer side and the end** (Adam, 28 Dec, 10:08 pm; Claude had proposed the inner side only). On the outer side the boulders make room for the pier. Boats there lie in open water, so the unloading speed follows the calm rule. People walk along the wall to reach a pier, so the wall must be joined to the shore.
+4. **Piers off a breakwall:** from its inner side only, because the outer side is boulders in the waves. People walk along the wall to reach it, so the wall must be joined to the shore.
 
 ### Done when
 - A wall across the waves makes a calm bay, and the same wall along the waves does not. The picture and the unloading speed agree.
@@ -438,7 +438,6 @@ which would be worse. So point 3 is the heart of it.
 ---
 
 ## To talk over: LOOK · Closer to Manor Lords and the new target picture
-**"Go" since 28 Dec, 10:36 pm, on the list of the run going now: LOOK1 (light sliders), LOOK2 (ground), LOOK3 (piazza stones), TREE1 (stone pine). The green stone stays as it is.**
 **Not a go to build.** Adam, 28 Dec, 4:36 pm: "Pop these into the repo run for discussion for next repo run."
 
 **Target picture:** private repo `Rio-reference`, `look-target-v4/` (read its `README.md`). Gemini made it from the game. Never copy it into this public repo.
@@ -474,7 +473,6 @@ which would be worse. So point 3 is the heart of it.
 ---
 
 ## To talk over: NUDGE · Adam sets the light himself
-**"Go" since 28 Dec, 10:36 pm: it is LOOK1 on the list of the run going now.**
 **Not a go to build.** Adam, 28 Dec: "I can nudge."
 
 1. **Why:** an artist looks and changes, many times an hour. With Claude every round takes hours. With sliders Adam does twenty rounds in ten minutes.
@@ -491,7 +489,6 @@ Light was always near the top of his list, so Claude thinks this gains more than
 ---
 
 ## To talk over: TREES · Trees that look real, then woods
-**The stone pine is out of here since 28 Dec, 10:35 pm: it is job TREE1 on the list of the run going now, one round only, with needles Adam made in Gemini.** The other trees and the woods wait until he has judged it.
 **Not a go to build.** Adam, 28 Dec, 1:02 pm: "We currently don't have large forests, but I also don't love our current tree models." He asked who has made large photorealistic forests, for inspiration.
 
 ### Why ours look the way they do (looked at: `docs/progress/trees-new/contact-sheet.jpg` and the leaf pictures)
@@ -615,7 +612,7 @@ Light was always near the top of his list, so Claude thinks this gains more than
 11. Are these six sliders the right ones to begin with?
 
 **BREAK**
-19. (Answered: from anywhere, inside, outside and the end.)
+19. Piers from the inner side only, or from both sides?
 20. Do the waves always come from the same side, or may that change one day? Always the same is simpler, and he can plan for it.
 
 **NOW**
@@ -639,6 +636,3 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, about 6 pm. HANDCART: "Idea: add to next repo run to discuss".
 - 28 Dec, about 6 pm. WANTS: "Idea to discuss. Needs and wants".
 - 28 Dec, about 6:10 pm. GROVES: "Add to next repo, olive trees produce olive with salt and olive oil. Lemon trees take 1 year to grow, vineyards takes 3".
-- 28 Dec, 10:08 pm. BREAK: piers "should be able to come off the outside of break walls as well. Pretty much anywhere from break walls, peers can come off, inside, outside, end." (Not yet a go to build.)
-- 28 Dec, 10:35 pm. TREES: he made the stone pine needles in Gemini. "Rather than doing 2 or 3 rounds, just do 1 round and then move on."
-- 28 Dec, 10:36 pm. LOOK and NUDGE: "add to do the looks and just really make what decisions it can."

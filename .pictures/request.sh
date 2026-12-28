@@ -1,5 +1,5 @@
-AT='/home/user/wt/light'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light'
-LIMIT=1500
+AT='/home/user/wt/click'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-click'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/light/clicks.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light/all.sh' 'clicks')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/clickb/left.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clickb/left.sh')
