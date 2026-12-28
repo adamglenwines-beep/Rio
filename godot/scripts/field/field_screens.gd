@@ -1165,6 +1165,7 @@ func shown_approval() -> Dictionary:
 ## U1: how fast the game goes: "paused", "slow" (1x), "fast" (5x) or "fastest" (10x). From the buttons in the top bar.
 var _speed_was := "slow"                   # the speed the game had before it was stopped
 func set_speed(id: String) -> void:
+	LastActs.did("speed: " + id)                                 # FR1
 	if GameClock.paused() and id != "paused":
 		_speed_was = id
 	elif not GameClock.paused():
@@ -3055,7 +3056,7 @@ func tool_hint() -> String:
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint()
+		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3116,7 +3117,7 @@ func _status() -> void:
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint() + ("\n" + note if note != "" else "")
+		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	t += "\n\n" + how_to_play()

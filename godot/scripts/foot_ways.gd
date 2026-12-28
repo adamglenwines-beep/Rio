@@ -432,7 +432,7 @@ static func _walls_round(box: Rect2) -> Rect2:
 ## metre than the bare hill there, and by more than anybody takes in his stride?
 func climbs(a: Vector2, b: Vector2, most := -1.0) -> bool:
 	most = float(cfg.terraces.rise[0]) if most < 0.0 else most
-	return rise_of(a, b, most) > most
+	return rise_of(a, b, most) > most and not f.stairs().over(a, b)      # (N5: up his own steps)
 
 
 ## The most it rises or falls there within a metre, where that is more than the bare hill does (0: it nowhere is; 9: up a wall's face). It stops looking once it is over `enough`.
@@ -1007,7 +1007,7 @@ func gaps(but := []) -> Array:
 			var d := P[i - 1].direction_to(P[i])
 			var n := d.orthogonal() * half
 			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
-	return out
+	return out + f.stairs().gaps()                              # N5: nor where the player's own steps leave a road
 
 
 ## O1: the ways from piers' feet up to a lane or a paving.

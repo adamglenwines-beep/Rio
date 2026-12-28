@@ -50,6 +50,7 @@ static func stored(good: String) -> bool:
 static func toggle_export(post: Dictionary, good: String) -> bool:
 	if not can_export(good):
 		return false
+	LastActs.did("trade post: export %s %s" % [good, "off" if post.export.has(good) else "on"])   # FR1
 	if post.export.has(good):
 		post.export.erase(good)
 		post.waiting.erase(good)
@@ -67,6 +68,7 @@ static func change_import(post: Dictionary, good: String, steps: int) -> int:
 		post.import.erase(good)
 	else:
 		post.import[good] = n
+	LastActs.did("trade post: import %s, %d" % [good, n])
 	return n
 
 

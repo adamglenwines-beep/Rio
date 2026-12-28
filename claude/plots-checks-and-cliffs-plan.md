@@ -301,7 +301,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
 - [x] v1.468 **N11 · The boat ramp is built stone by stone**, as the quay is (K4). It takes one game day from the moment its goods are there.
 - [x] v1.462 **N17 · Terraces are built stone by stone, and may be begun before the stone is there**, as quays are (W1, K4). With or straight after K7.
 - [x] v1.476 **N1 · A fishing family without a boat fishes from the shore with a rod.** It feeds itself and one other family: 1 fish is carried to the stall or wherever its fish goes. Somebody of the family stands at the water near the house, casts, waits, lands a fish. When it gets a boat, it rows again.
-- [ ] **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
+- [x] v1.490 **N5 · Stairs you place yourself**, a button in Logistics (`05`). He clicks the edge of raised ground: piazza, quay, terrace, road. The flight shows before he clicks, says its price and why when it does not fit; it can become a ramp (R1) and be deleted. The goods arrows and everybody's ways use it at once. **After KA3**, which decides how such edges
   join. **"Please give your best of 4 attempts"**: his word for this one job, over the rule of three.
 - [x] v1.467 **N2 · The foam at the beach and the rocks, like Adam's pictures** (Adam, 27 Dec, 11 pm: "a marked improvement on ours"; go given with the pictures). Looks only: no boat, depth, wave height or rule changes. One version, then his feedback.
   - **His pictures:** `docs/reference/beach-foam-2026-12-27/`. Look at `00-all-twelve-in-order.jpg` first (the movement), then `00-close-front-holes-collars-web.jpg` (the foam from close by). `01` to `12` are the same stills at full size: open one only when you need it.
@@ -473,7 +473,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - **Better food for richer houses** ("a level 4 house or a level 3 house, for example, might want shellfish, but a level 1 house [...] might just want fish"). Level 4 asks for a delicacy already (shellfish or salted fish).
 
 ## Part Q: the code itself, and tools for finding faults (Adam, 28 Dec 2026)
-- [ ] **FR1 · go · A fault report with one key** (Adam, 9:47 am: "Add fault", to: one key keeps a picture, a copy of his town, where the camera was and his last few minutes of clicks). After O11 and O12 with O6. He finds faults by playing and sends screenshots; with this,
+- [x] v1.488 **FR1 · go · A fault report with one key** (Adam, 9:47 am: "Add fault", to: one key keeps a picture, a copy of his town, where the camera was and his last few minutes of clicks). After O11 and O12 with O6. He finds faults by playing and sends screenshots; with this,
   Code opens his real town at the right spot.
   - **F1** (use another key if F1 is taken, and tell him). The picture is taken first, before anything opens over it. Then a small box with one line for a few words; Enter keeps it, and it may stay empty. The game stands still while the box is open and goes on
     at the speed it had. A short sign says that it is kept.
@@ -514,7 +514,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
   - Speed: they fade with distance and are drawn in groups. First version, publish, then he judges it. His example: a store house near the docks in his own save.
 - **Later, not a job yet:** the crates by a store house show what it really holds.
 - **To be drawn first, not to build yet:** the new store house card (a slot for each good, with four orders: accept, refuse, fill up from other stores, empty out; goods as a grid of pictures with ticks, and all / none), and the new house card. Mock-ups are being made with Adam.
-- [ ] **TR1 · go · Right-click a good in the top bar** to switch its tracking on or off (small; the tracking itself is there already). Beside another job, any time.
+- [x] v1.489 **TR1 · go · Right-click a good in the top bar** to switch its tracking on or off (small; the tracking itself is there already). Beside another job, any time.
 
 ## The order
 - **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then **FR1** (the fault report), then O15 (it only measures), O16, KA9, **UI1 and UI2 (Part R)**, N14 with N15 **and FS1 (Part S)** (looks),

@@ -1,0 +1,4 @@
+- **Right-click a good in the top bar** (food, firewood, stone, wood, lime, tiles) to show it on the map. Right-click it again to stop. The green line under it shows which one is on, as before.
+- This was in the game already, but its tip only ever told you how to switch it on. Now the tip says what the next right-click does: "Right-click: show on map", or "Right-click: stop showing". It changes at once while you look at it.
+- The left click is as it was: it opens the production graph.
+- Checked with real mouse clicks on a late town: every good on and off, with ten tools in hand (a lane, breakwall, pier, piazzetta or plot half drawn stays as it was), and paused. A right-click on anything else in the bar, coin too, does nothing.
