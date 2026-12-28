@@ -102,7 +102,7 @@ func _do_new() -> void:
 	await P._in_key(KEY_ESCAPE)
 	check(not T().plans.up and f.tool == "terrace" and Terraces.walls.is_empty(), "Esc drops it, and the tool stays")
 	await _drawn(K, -12.0, 12.0)
-	check(absf(T().plans.high - 3.2) < 0.01, "the height he chose last is kept for the next wall")
+	check(absf(T().plans.high - 3.2) < 0.01, "the height he chose last is kept for the next wall (%s, wanted %s, %s)" % [T().plans.high, T().want(), T().fits(_on(K, -12.0))[0].high])
 	await P._in_press("Terrace_drop")
 	check(not T().plans.up and Terraces.walls.is_empty(), "its cross drops it too")
 	await _drawn(K, -12.0, 12.0)
@@ -231,28 +231,21 @@ func _do_no() -> void:
 	await P._in_press("Terrace_build")
 	await _finish_walls()
 	check(absf(Terraces.high_of(Terraces.walls.filter(func(w): return w.K == K)[0]) - 1.6) < 0.01, "lower it can be: %s" % T().said)
-	# a building on it
+	# a lane on it
 	for w in Terraces.walls.duplicate():
 		if w.K != K:
 			T().pull_down(w)
-	var put := ""
-	for s in [0.0, 4.0, -4.0, 8.0]:
-		for kind in ["osteria", "lemon_stall"]:
-			put = f.place_service(kind, _flat_at_(K, s, 0.4))
-			if put == "":
-				break
-		if put == "":
-			break
+	var lane := [_flat_at_(K, 2.0, 0.35), _flat_at_(K, 6.0, 0.35), _flat_at_(K, 10.0, 0.35)]
+	f.plots.add_path(lane, false)
+	f.refresh()
 	f.finish_steps()
 	await _tool("terrace")
 	await _cam(spot, 60, -60, 70)
-	print("Tool: a building on it: '%s' (the tool in hand: %s, %s)" % [put, f.tool, fails])
-	if put == "":
-		if not T().reshape:
-			await P._in_press("Terrace_Height")
-		await P._in_click(P._in_at(_flat_at_(K, -8.0, 0.3)))
-		await _frames(5)
-		check(not T().plans.up and "stands on it" in T().said, "with a building on it: %s" % T().said)
+	if not T().reshape:
+		await P._in_press("Terrace_Height")
+	await P._in_click(P._in_at(_flat_at_(K, -8.0, 0.3)))
+	await _frames(5)
+	check(not T().plans.up and "stands on it" in T().said, "with a lane on it: %s" % T().said)
 	# no terrace there
 	if not T().reshape:
 		await P._in_press("Terrace_Height")

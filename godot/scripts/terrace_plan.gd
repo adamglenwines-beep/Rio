@@ -198,7 +198,7 @@ func _of_old(h: float) -> Dictionary:
 		out.why = _no(str(P.why))
 		return out
 	var S := Terraces.shape(P)
-	S.merge({"crop": old.crop, "root": old.get("root", old.line[0])})
+	S.merge({"crop": old.crop, "root": old.get("root", old.line[0]), "keep": Terraces.keep_of(old)})
 	out.area = Terraces.area(S)
 	if Terraces.is_crop(str(old.crop)):
 		if Terraces.crop_of(str(old.crop)).has("tree"):

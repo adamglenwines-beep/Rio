@@ -942,6 +942,8 @@ static func add(plan: Dictionary, more := {}) -> Dictionary:
 		w.root = old.get("stand", old.get("root", w.root))      # (a short wall's trees stand evenly: the longer one goes on from the first of them)
 		w.crop = joined_crop(u.with, str(w.crop))
 		for o in u.with:
+			if not (o.get("keep", []) as Array).is_empty() and str(o.crop) == str(w.crop):
+				w["keep"] = (w.get("keep", []) as Array) + o.keep
 			w.paid = int(w.paid) + int(o.paid)
 			_take(o)
 	else:
@@ -1025,8 +1027,9 @@ static func finish(w: Dictionary) -> Dictionary:
 		var old := old_of(w)
 		_take(w)
 		_take(old)
-		var n := {"id": old.id, "isle": old.isle, "K": old.K, "high": high_of(w), "line": old.line, "built": 1.0, "crop": w.next_crop, "paid": maxi(0, int(old.paid) + int(w.paid) - int(w.get("less", 0))),
-			"site": {}, "town": old.town, "root": old.get("root", old.line[0])}
+		var n_crop := str(w.next_crop)
+		var n := {"id": old.id, "isle": old.isle, "K": old.K, "high": high_of(w), "line": old.line, "built": 1.0, "crop": n_crop, "paid": maxi(0, int(old.paid) + int(w.paid) - int(w.get("less", 0))),
+			"site": {}, "town": old.town, "root": old.get("root", old.line[0]), "keep": keep_of(old) if n_crop == str(old.crop) else []}
 		_put(n)
 		return {"wall": n, "were": [old]}
 	var plan := {"isle": w.isle, "K": w.K, "high": high_of(w), "line": w.line}
@@ -1220,6 +1223,8 @@ static func _again(id: int, what: String, to: Variant) -> void:
 		return
 	var i := walls.find(w)
 	_take(w)
+	if what == "crop":
+		w.erase("keep")
 	w[what] = to
 	_put(w, i)
 
@@ -1799,6 +1804,8 @@ static func rows(w: Dictionary) -> Array:
 		w["stand"] = at_length(line, acc, root)
 	else:
 		w.erase("stand")
+	for t in w.get("keep", []):                                # TH1: those that stood there before its height was changed stay where they are, if there is ground for them
+		_kept_tree(w, C, out, line, acc, t)
 	var most := 1 + int(float(cfg.limits.most_deep) / float(C.row))
 	for r in most:
 		var k0 := -int(root / step) - 1
@@ -1845,6 +1852,33 @@ static func rows(w: Dictionary) -> Array:
 	return out
 
 
+## TH1: the trees of a wall as they stand, for the wall that takes its place (its `keep`).
+static func keep_of(w: Dictionary) -> Array:
+	return rows(w).map(func(t): return {"at": t.at, "size": t.size, "turn": t.turn, "shade": t.shade, "s": t.s}) if not (rows(w) as Array).is_empty() else []
+
+
+static func _kept_tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, t: Dictionary) -> void:
+	var A := _across(w, at_length(line, acc, t.s))
+	var d := A[0].distance_to(t.at) if not A.is_empty() else 0.0
+	var i := int(d / ACROSS)
+	if i < 1 or i >= A.size() - 1:
+		return
+	var size := minf(t.size, ((A.size() - 1) * ACROSS - d + 0.25) / float(C.crown))
+	if size < float(C.least) * 0.85 or _full_here(w, t.at) < 0.7 or not grows_at(w, t.at):
+		return
+	var up := (A[i + 1] - A[i]).normalized()
+	out.append({"at": t.at, "size": size, "turn": t.turn, "shade": t.shade, "s": t.s, "beside": _beside(w, t.at, up, 0.7)})
+
+
+## A clear spot right beside a tree, for who works at it; null = none.
+static func _beside(w: Dictionary, at: Vector2, up: Vector2, full_: float) -> Variant:
+	var way := up.orthogonal()
+	for q: Vector2 in [at + way * 0.9, at - way * 0.9, at + up * 0.8, at - up * 0.8]:
+		if _full_here(w, q) > full_ and hill(w.isle, q) > w.K * H + LEAN and hill(w.isle, q) < top_of(w) - 0.1:
+			return q
+	return null
+
+
 ## One tree at `s` metres along the wall and `d` metres in from its edge, if there is room for it: put to `out`. `who` seeds what is by chance about it.
 static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, s: float, d: float, who: Array, missing: float, least: float, full_ := 0.85) -> void:
 	var A := _across(w, at_length(line, acc, s))
@@ -1866,11 +1900,7 @@ static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2A
 		return
 	if out.any(func(t): return (t.at as Vector2).distance_to(at) < float(C.along) * 0.72):      # (behind a bend the rows come together)
 		return
-	var beside = null
-	for q: Vector2 in [at + way * 0.9, at - way * 0.9, at + up * 0.8, at - up * 0.8]:
-		if beside == null and _full_here(w, q) > full_ and hill(w.isle, q) > w.K * H + LEAN and hill(w.isle, q) < top_of(w) - 0.1:
-			beside = q
-	out.append({"at": at, "size": size, "turn": turn, "shade": shade, "s": s, "beside": beside})
+	out.append({"at": at, "size": size, "turn": turn, "shade": shade, "s": s, "beside": _beside(w, at, up, full_)})
 
 
 # ---------------------------------------------------------------- saving
@@ -1886,6 +1916,8 @@ static func to_save() -> Dictionary:
 		for k in ["laying", "next_crop", "skip", "far", "kind", "at", "instead", "less"]:      # N17: of one that is being built
 			if under_way(w) and w.has(k):
 				o[k] = w[k]
+		if not (w.get("keep", []) as Array).is_empty():        # TH1
+			o["keep"] = w.keep
 		return o)}
 
 

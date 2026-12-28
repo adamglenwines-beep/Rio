@@ -249,6 +249,7 @@ func finish() -> bool:
 			_say(why)
 	else:
 		plans.open_new(draft, plan, f._hover)
+		draft = null                                           # (Esc drops the plan: nothing is being drawn then; Backspace begins it again)
 	_redraw()
 	return true
 
