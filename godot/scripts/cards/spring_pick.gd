@@ -67,6 +67,8 @@ func _look() -> bool:
 func jump(to: Vector2) -> void:
 	if f.jump_to.is_valid():
 		f.jump_to.call(to)
+	if f.cam != null and float(f.cam.dist) < float(Voyages.cfg.fleet.view):   # (wide enough to see the coast round the spring)
+		f.cam.dist = float(Voyages.cfg.fleet.view)
 
 
 func make() -> void:
@@ -219,7 +221,10 @@ func _process(_delta: float) -> void:
 		var b: Button = _signs[i]
 		b.visible = at != Vector2.INF
 		if b.visible:
-			b.position = (at - Vector2(b.size.x * 0.5, b.size.y + 74.0)).round()
+			b.position = (at - Vector2(b.size.x * 0.5, b.size.y + float(Voyages.cfg.fleet.sign_up))).round()
+			var under := _bar.position.y + _bar.size.y + 8.0
+			if b.position.y < under and at.y > under and absf(at.x - size.x * 0.5) < (_bar.size.x + b.size.x) * 0.5:   # (never behind the bar)
+				b.position.y = under
 	queue_redraw()
 
 
@@ -261,4 +266,6 @@ func _draw() -> void:
 				draw_polyline(w, Color(1, 1, 1, 0.8), 2.0, true)
 			else:
 				draw_polyline(w, ring[1], ring[2], true)
-		draw_line(m, m - Vector2(0, 74.0), gold, 3.0, true)
+		var b: Button = _signs[i]
+		if b.position.y + b.size.y < m.y:
+			draw_line(m, Vector2(m.x, b.position.y + b.size.y), gold, 3.0, true)

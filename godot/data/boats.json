@@ -59,12 +59,12 @@
   "food": 6
  },
  "fleet": {
-  "about": "UI6: a town founded with several boats (the dock card's New town page). first = what is taken aboard first when not all of it fits. gap = seconds of the game's clock between two boats that leave together (a day is 210). most = boats of one kind it reckons with. spring_near = a click so many metres from a spring picks it. ring = the ring drawn round it, in metres.",
+  "about": "UI6: a town founded with several boats (the dock card's New town page). first = what is taken aboard first when not all of it fits. gap = seconds of the game's clock between two boats that leave together (a day is 210). most = boats of one kind it reckons with. spring_near = a click so many metres from a spring picks it. ring = the ring drawn round it, in metres. sign_up = points on the screen between a spring and its sign, view = the camera is at least so many metres away while a spring is chosen.",
   "first": ["stone", "coin", "settlers", "food", "wood"],
   "gap": 5.0,
   "most": 12,
   "spring_near": 14.0,
-  "ring": 9.0
+  "ring": 9.0, "sign_up": 74, "view": 110.0
  },
  "landing": {
   "sea_below": -0.3,

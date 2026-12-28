@@ -26,7 +26,11 @@ func pick_() -> SpringPick:
 ## A real click on something of the picking bar or on a sign.
 func tap(nm: String) -> bool:
 	var c := pick_().find_child(nm, true, false) as Control if pick_() != null else null
-	if c == null or not c.is_visible_in_tree():
+	var was := Vector2.INF
+	while c != null and c.is_inside_tree() and c.global_position != was:   # (the camera glides there: wait till it stands still)
+		was = c.global_position
+		await _frames(8)
+	if c == null or not is_instance_valid(c) or not c.is_visible_in_tree():
 		return false
 	await pt._in_click(c.get_global_rect().get_center())
 	await _frames(4)
@@ -99,7 +103,9 @@ func _SPRINGS() -> void:
 	await _panel("springs_home")
 	check(pick_().spots.all(func(s): return int(s.need.coin) == int(Founding.cfg().coin) and int(s.need.stone) == int(Founding.cfg().stone) + int(f.level_cost(s.at))), "each sign says the game's own numbers")
 	check(await tap("Isle_gorgona") and pick_().isle == "gorgona", "a click on an island of the bar")
+	await _frames(150)
 	check(f.isle_name_at(Vector2(m.cam.target.x, m.cam.target.z)) == "gorgona", "the camera goes there")
+	await _frames(150)
 	await _panel("springs_gorgona")
 	# Esc: back to the card, no place: the gold button
 	await pt._in_key(KEY_ESCAPE)
@@ -117,7 +123,7 @@ func _SPRINGS() -> void:
 	await _dock_card(a)
 	await press("DockTab_found")
 	await tap("Isle_gorgona")
-	await _frames(4)
+	await _frames(150)
 	var s: Dictionary = pick_().spots.filter(func(q): return str(q.isle) == "gorgona" and int(q.site) < 0)[0]
 	await pt._in_click(pt._in_at((s.at as Vector2) + Vector2(4.0, 3.0)))
 	await _frames(4)
