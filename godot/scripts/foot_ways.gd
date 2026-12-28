@@ -63,6 +63,11 @@ func forget() -> void:
 	solid_key = 0
 
 
+## LD1: what the houses and buildings that stand are known by (KeptWays).
+func blocks_key() -> int:
+	return _blocks_key
+
+
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/foot_ways.json"))
