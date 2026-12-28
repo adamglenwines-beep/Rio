@@ -1,6 +1,7 @@
 AT='/home/user/wt/engine'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-engine'
-LIMIT=5400
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5400' '/tmp/claude-0/s/694582732614/scratchpad/engine/v533.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/engine/q4/both.sh' '--qasave=late')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/engine-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/engine-stories-out.log'
+export T='1500'
