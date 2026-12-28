@@ -253,7 +253,7 @@ func _HOME() -> void:
 	check(not out_.is_empty(), "a boat of a route is at sea: %s" % said(out_) if not out_.is_empty() else "a boat of a route is at sea")
 	await _secs(4.0)
 	await _to_page(a)
-	await set_take({"settlers": 1, "food": 6})
+	await set_take({"settlers": 1, "food": 0})
 	var use0 := int(new_page()._O.use.gozzo)
 	await press("FreeBusy")
 	await press("Free_" + str(out_.key).validate_node_name())
