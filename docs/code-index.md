@@ -738,7 +738,7 @@ godot/scripts/cards/found_facts.gd:166 static func many(kind: String, n: int) ->
 ```
 
 ## godot/scripts/cards/home_card.gd
-32.0 KB, 731 lines. UI3 (28 Dec 2026): the house card, after docs/mockups/new-cards/house-ready.png and house-not-ready.png: the kind of house and its level, a picture of the
+31.9 KB, 731 lines. UI3 (28 Dec 2026): the house card, after docs/mockups/new-cards/house-ready.png and house-not-ready.png: the kind of house and its level, a picture of the
 ```
 godot/scripts/cards/home_card.gd:22 static func C() -> Dictionary
 godot/scripts/cards/home_card.gd:26 static func say(path: String) -> String
@@ -2600,24 +2600,22 @@ godot/scripts/function_menu.gd:293 func _small(row: Control, picture_name: Strin
 ```
 
 ## godot/scripts/furniture.gd
-12.1 KB, 252 lines. O16 (28 Dec 2026): goods that last: a family needs a new one only every so many sunrises (trades.json goods.<good>.lasts; furniture: 4, about once a month). The furniture maker makes them at home from timber that is carried to
+11.4 KB, 234 lines. O16 (28 Dec 2026): goods that last: a family needs a new one only every so many sunrises (trades.json goods.<good>.lasts; furniture: 4, about once a month). The furniture maker makes them at home from timber that is carried to
 ```
 godot/scripts/furniture.gd:14 static func _good(good: String) -> Dictionary
 godot/scripts/furniture.gd:21 static func lasts(good: String) -> int
 godot/scripts/furniture.gd:25 static func goods() -> Array
 godot/scripts/furniture.gd:31 static func a_day(good: String, families: int) -> int
-godot/scripts/furniture.gd:38 static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, each: int) -> void
+godot/scripts/furniture.gd:38 static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, pieces: int, live := -1) -> void
 godot/scripts/furniture.gd:47 static func sum(out: Dictionary, town: Dictionary, hh: Households, at: Dictionary, stores: Array) -> void
 godot/scripts/furniture.gd:93 static func plan(T: Dictionary, w: Dictionary, P: Dictionary, key_for: Callable) -> void
-godot/scripts/furniture.gd:129 static func orders(tid: int, good: String) -> int
-godot/scripts/furniture.gd:137 static func low(book: Dictionary, good: String) -> int
-godot/scripts/furniture.gd:147 static func due(T: Dictionary, good: String, fam: String, ahead := 0) -> bool
-godot/scripts/furniture.gd:152 static func has_one(T: Dictionary, good: String, fam: String) -> bool
-godot/scripts/furniture.gd:157 static func hours(P: Dictionary) -> Array
-godot/scripts/furniture.gd:168 static func moment(T: Dictionary, t: float, D: LiveDay) -> void
-godot/scripts/furniture.gd:207 static func arrived(T: Dictionary, ld: Dictionary) -> bool
-godot/scripts/furniture.gd:231 static func new_day(T: Dictionary) -> void
-godot/scripts/furniture.gd:245 static func join(T: Dictionary, w: Dictionary) -> void
+godot/scripts/furniture.gd:129 static func due(T: Dictionary, good: String, fam: String, ahead := 0) -> bool
+godot/scripts/furniture.gd:134 static func has_one(T: Dictionary, good: String, fam: String) -> bool
+godot/scripts/furniture.gd:139 static func hours(P: Dictionary) -> Array
+godot/scripts/furniture.gd:150 static func moment(T: Dictionary, t: float, D: LiveDay) -> void
+godot/scripts/furniture.gd:189 static func arrived(T: Dictionary, ld: Dictionary) -> bool
+godot/scripts/furniture.gd:213 static func new_day(T: Dictionary) -> void
+godot/scripts/furniture.gd:227 static func join(T: Dictionary, w: Dictionary) -> void
 ```
 
 ## godot/scripts/game_clock.gd
@@ -3546,7 +3544,7 @@ godot/scripts/island_trees.gd:656 func _oleanders(list: Array, rng: RandomNumber
 ```
 
 ## godot/scripts/keeping.gd
-7.5 KB, 170 lines. Issue 19 (v1.144): goods keep for different times. Rules only; numbers in data/trades.json
+7.3 KB, 167 lines. Issue 19 (v1.144): goods keep for different times. Rules only; numbers in data/trades.json
 ```
 godot/scripts/keeping.gd:16 static func keeps(good: String) -> int
 godot/scripts/keeping.gd:32 static func carried(book: Dictionary) -> Dictionary
@@ -3556,7 +3554,7 @@ godot/scripts/keeping.gd:111 static func rests(good: String) -> bool
 godot/scripts/keeping.gd:119 static func used(book: Dictionary, good: String) -> int
 godot/scripts/keeping.gd:135 static func enough(book: Dictionary, good: String) -> int
 godot/scripts/keeping.gd:142 static func resting(book: Dictionary) -> Dictionary
-godot/scripts/keeping.gd:168 static func words(good: String) -> String
+godot/scripts/keeping.gd:165 static func words(good: String) -> String
 ```
 
 ## godot/scripts/kiln_smoke.gd
@@ -3765,21 +3763,22 @@ godot/scripts/lime.gd:50 static func burn(stock: Dictionary, kilns: int, limits 
 ```
 
 ## godot/scripts/limits.gd
-5.1 KB, 152 lines. P4 (depth run): production limits and reserves, per good and per town. Rules only. Numbers
+5.8 KB, 163 lines. P4 (depth run): production limits and reserves, per good and per town. Rules only. Numbers
 ```
 godot/scripts/limits.gd:17 static func ready() -> void
 godot/scripts/limits.gd:23 static func can_limit(good: String) -> bool
 godot/scripts/limits.gd:29 static func can_reserve(good: String) -> bool
 godot/scripts/limits.gd:39 static func limit(book: Dictionary, good: String) -> int
-godot/scripts/limits.gd:46 static func reserve(book: Dictionary, good: String) -> int
-godot/scripts/limits.gd:53 static func of(book: Dictionary) -> Dictionary
-godot/scripts/limits.gd:61 static func room(limits: Dictionary, good: String, stock: int, made := 0) -> int
-godot/scripts/limits.gd:68 static func usable(reserves: Dictionary, good: String, stock: int) -> int
-godot/scripts/limits.gd:74 static func by_rule(good: String) -> int
-godot/scripts/limits.gd:88 static func change_limit(book: Dictionary, good: String, steps: int) -> int
-godot/scripts/limits.gd:117 static func change_reserve(book: Dictionary, good: String, steps: int) -> int
-godot/scripts/limits.gd:134 static func copy(from: Dictionary, to: Array) -> int
-godot/scripts/limits.gd:146 static func limit_words(book: Dictionary, good: String) -> String
+godot/scripts/limits.gd:46 static func _town_or_default(book: Dictionary, good: String) -> int
+godot/scripts/limits.gd:52 static func reserve(book: Dictionary, good: String) -> int
+godot/scripts/limits.gd:59 static func of(book: Dictionary) -> Dictionary
+godot/scripts/limits.gd:70 static func room(limits: Dictionary, good: String, stock: int, made := 0) -> int
+godot/scripts/limits.gd:77 static func usable(reserves: Dictionary, good: String, stock: int) -> int
+godot/scripts/limits.gd:83 static func by_rule(good: String) -> int
+godot/scripts/limits.gd:97 static func change_limit(book: Dictionary, good: String, steps: int) -> int
+godot/scripts/limits.gd:128 static func change_reserve(book: Dictionary, good: String, steps: int) -> int
+godot/scripts/limits.gd:145 static func copy(from: Dictionary, to: Array) -> int
+godot/scripts/limits.gd:157 static func limit_words(book: Dictionary, good: String) -> String
 ```
 
 ## godot/scripts/line_chart.gd
@@ -7439,7 +7438,7 @@ godot/scripts/trade_post.gd:188 static func lines(book: Dictionary) -> String
 ```
 
 ## godot/scripts/trades.gd
-62.1 KB, 1071 lines. Trades, first slice (v1.59): fishing families and the fish stall. Rules only: this file
+62.8 KB, 1071 lines. Trades, first slice (v1.59): fishing families and the fish stall. Rules only: this file
 ```
 godot/scripts/trades.gd:23 static func ready() -> void
 godot/scripts/trades.gd:29 static func planted(trade: String) -> bool
@@ -7461,10 +7460,9 @@ godot/scripts/trades.gd:218 static func merge(parts: Array) -> Dictionary
 godot/scripts/trades.gd:267 static func sells(kind: String) -> bool
 godot/scripts/trades.gd:273 static func _press_jobs(houses: Array, jobs: Dictionary) -> void
 godot/scripts/trades.gd:282 static func _resting(town: Dictionary, houses: Array) -> Dictionary
-godot/scripts/trades.gd:310 static func _kept_back(town: Dictionary, T: Dictionary) -> Dictionary
-godot/scripts/trades.gd:320 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary
-godot/scripts/trades.gd:332 static func _put_out(stalls: Array, good: String, n: int, G: Dictionary) -> void
-godot/scripts/trades.gd:351 static func work(town: Dictionary, hh: Households) -> Dictionary
+godot/scripts/trades.gd:310 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary
+godot/scripts/trades.gd:321 static func _put_out(stalls: Array, good: String, n: int, G: Dictionary) -> void
+godot/scripts/trades.gd:340 static func work(town: Dictionary, hh: Households) -> Dictionary
 godot/scripts/trades.gd:1031 static func colour(function: String, seed: int, avoid := -1) -> Dictionary
 godot/scripts/trades.gd:1058 static func soften(c: Color) -> Color
 godot/scripts/trades.gd:1066 static func key_colour(function: String) -> Color
@@ -7675,7 +7673,7 @@ godot/scripts/works.gd:34 static func day(stock: Dictionary, kept: Array, limits
 ```
 
 ## godot/scripts/works_live.gd
-17.2 KB, 363 lines. O11 step 5 (28 Dec 2026): makers and works are supplied by carriers: potters (clay), clothing workshops (fibre), bakers (flour), lime kilns (stone, timber), mills (grain), salting houses (salt), boatyards (timber).
+18.7 KB, 396 lines. O11 step 5 (28 Dec 2026): makers and works are supplied by carriers: potters (clay), clothing workshops (fibre), bakers (flour), lime kilns (stone, timber), mills (grain), salting houses (salt), boatyards (timber).
 ```
 godot/scripts/works_live.gd:17 static func cfg() -> Dictionary
 godot/scripts/works_live.gd:23 static func on() -> bool
@@ -7684,21 +7682,22 @@ godot/scripts/works_live.gd:32 static func at_door(T: Dictionary, key: String, g
 godot/scripts/works_live.gd:37 static func rules() -> Dictionary
 godot/scripts/works_live.gd:54 static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: Callable) -> void
 godot/scripts/works_live.gd:71 static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way: Callable, places: Array, homes: Array, wrights: Dictionary, book: Dictionary, reserves: Dictionary) -> void
-godot/scripts/works_live.gd:149 static func _bring(T: Dictionary, P: Dictionary, stores: Array, U: Dictionary, day: Dictionary, why: String, way: Callable, own: Array, reserves: Dictionary, days := 0.0) -> void
-godot/scripts/works_live.gd:161 static func _carriers(first: String, fams: int) -> Array
-godot/scripts/works_live.gd:165 static func _nearest(homes: Array, at: Vector2, way: Callable) -> String
-godot/scripts/works_live.gd:175 static func _share_out(book: Dictionary, yards: Array) -> void
-godot/scripts/works_live.gd:196 static func today(T: Dictionary) -> Dictionary
-godot/scripts/works_live.gd:204 static func moment(T: Dictionary, t: float, D: LiveDay) -> void
-godot/scripts/works_live.gd:253 static func _note(W: Dictionary, U: Dictionary, can: int, why: String) -> void
-godot/scripts/works_live.gd:267 static func use_up(T: Dictionary, D: LiveDay, key: String, good: String, n: int) -> int
-godot/scripts/works_live.gd:278 static func fetch_hour(T: Dictionary, key: String, good: String) -> float
-godot/scripts/works_live.gd:285 static func doors(T: Dictionary, night: bool) -> Dictionary
-godot/scripts/works_live.gd:301 static func yard_owed(book: Dictionary) -> int
-godot/scripts/works_live.gd:313 static func yard_has(T: Dictionary, o: Dictionary) -> bool
-godot/scripts/works_live.gd:330 static func words(why: String, takes: Dictionary) -> String
-godot/scripts/works_live.gd:338 static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void
-godot/scripts/works_live.gd:356 static func before(_f, _tid: int, T: Dictionary, book: Dictionary) -> void
+godot/scripts/works_live.gd:153 static func _bring(T: Dictionary, P: Dictionary, stores: Array, U: Dictionary, day: Dictionary, why: String, way: Callable, own: Array, reserves: Dictionary, days := 0.0) -> void
+godot/scripts/works_live.gd:165 static func _carriers(first: String, fams: int) -> Array
+godot/scripts/works_live.gd:169 static func _nearest(homes: Array, at: Vector2, way: Callable) -> String
+godot/scripts/works_live.gd:179 static func _share_out(book: Dictionary, yards: Array) -> void
+godot/scripts/works_live.gd:200 static func today(T: Dictionary) -> Dictionary
+godot/scripts/works_live.gd:208 static func moment(T: Dictionary, t: float, D: LiveDay) -> void
+godot/scripts/works_live.gd:277 static func _sure(T: Dictionary, U: Dictionary) -> void
+godot/scripts/works_live.gd:284 static func _note(W: Dictionary, U: Dictionary, can: int, why: String) -> void
+godot/scripts/works_live.gd:298 static func use_up(T: Dictionary, D: LiveDay, key: String, good: String, n: int) -> int
+godot/scripts/works_live.gd:309 static func fetch_hour(T: Dictionary, key: String, good: String) -> float
+godot/scripts/works_live.gd:316 static func doors(T: Dictionary, night: bool) -> Dictionary
+godot/scripts/works_live.gd:332 static func yard_owed(book: Dictionary) -> int
+godot/scripts/works_live.gd:344 static func yard_has(T: Dictionary, o: Dictionary) -> bool
+godot/scripts/works_live.gd:361 static func words(why: String, takes: Dictionary) -> String
+godot/scripts/works_live.gd:369 static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void
+godot/scripts/works_live.gd:387 static func before(_f, _tid: int, T: Dictionary, book: Dictionary) -> void
 ```
 
 ## godot/scripts/yard_life.gd
