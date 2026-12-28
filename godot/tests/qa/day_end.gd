@@ -3,7 +3,7 @@ extends RefCounted
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=town270 --qa=res://tests/qa/day_end.gd [--what=times] [--days=5] [--at=slow] [--secs=25]
 ## times: how long is the longest picture while the day ends, and in the hours round it (the game's own computing time, without drawing)? 10x until shortly before, then --at.
 ## same: one word a day over all that a saved game holds, right after each day's end. The same for old and new, for --onego (all in one picture), and with --do= in the middle of the work:
-##   save (a save by hand, read back and compared), click (a key), speed (10x and back), new (New game, and two days of it). Start it with --fixed-fps 60. --into=folder: what the words are made of is kept there.
+##   save (a save by hand, read back and compared), click (a key), speed (10x and back), new (New game, and two days of it; --plain: at a quiet moment). Start it with --fixed-fps 60. --into=folder: what the words are made of is kept there.
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
@@ -106,6 +106,9 @@ func same() -> void:
 	for i in 60:
 		await tree.process_frame
 	GameClock.owed = 0.0
+	if QA.has("plain"):                                        # (New game at a quiet moment, to hold the one in the middle against)
+		await _do("new", 0)
+		return
 	var all := []
 	var done := 0
 	for d in int(QA.arg("days", "5")):
