@@ -37,9 +37,11 @@
   "food_family_days": 18,
   "start_purse": 20,
   "how": {
-   "about": "Overnight 4 (v1.158): words that show how to found a town. line = on the dock's New town page; hint = over every free spring of a charted island while a boat is loaded; uncharted = when the old chart of an island no boat has reached is clicked (the dock's Boats page opens).",
-   "line": "How: choose a boat and what it carries here, press Load; then Build > Town and water > Well, and click a spring on a charted island (the gold \"found a town here\" signs). The boat sails there and the town is founded when the goods arrive.",
-   "hint": "found a town here",
+   "about": "Words that show how to found a town. sea = a well on a spring across the sea (the dock card's New town page opens with that spring, UI6); no_dock = the same with no dock to send from; pick = while a spring is being chosen; send = the button on the card of a town that is being built and is supplied by boat; uncharted = when the old chart of an island no boat has reached is clicked (the dock's Boats page opens).",
+   "sea": "That spring is across the sea. Click, and choose the boats that go there.",
+   "no_dock": "That spring is across the sea, and %s has no dock to send boats from.",
+   "pick": "Click a spring: the new town stands there. Esc: back to the dock.",
+   "send": "Send boats",
    "uncharted": "Not charted: send a boat from a dock to explore it (the dock's Boats page is open)."
   }
  },

@@ -70,6 +70,10 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
+	var piles := SitePiles.new()                               # O11: what has come to a building site
+	piles.name = "SitePiles"
+	piles.field = self
+	add_child(piles)
 	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
 	anglers.name = "Anglers"
 	anglers.field = self
@@ -78,6 +82,10 @@ func _ready() -> void:
 	track_view.name = "Track"
 	track_view.field = self
 	add_child(track_view)
+	deliver_view = DeliverView.new(self)                      # O12: "Deliver to" on the map, and who may carry beside each arrow
+	add_child(deliver_view)
+	who_pills = WhoPills.new(self)
+	add_child(who_pills)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -235,7 +243,13 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
+	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
+		for h in settled.houses:
+			var pid := Play.plot_id(h) if h.kind != "annex" else ""
+			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
+				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -577,8 +591,23 @@ func walk_facts() -> Dictionary:
 			_land_ways = {}
 			_cart_ways = {}
 			_way_cache = {}
+			_led_near = {}
+		_forget_ways(feet().look_blocks())
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
 	return _walk
+
+
+## O11: these houses and buildings have come or gone: the ways that led round there, or go through one now, are looked for afresh.
+func _forget_ways(blocks: Array) -> void:
+	if blocks.is_empty() or _land_ways.is_empty():
+		return
+	for key in _land_ways.keys():
+		var near = _led_near.get(key)
+		var box := FootWays._box(_land_ways[key])
+		if blocks.any(func(S): return near != null and (near as Rect2).intersects(S[0]) or box.intersects(S[0]) and not Geometry2D.intersect_polyline_with_polygon(_land_ways[key], S[1]).is_empty()):
+			_land_ways.erase(key)
+			_led_near.erase(key)
+			_way_cache = {}
 
 
 func walk_map(on: Households = null) -> Households:
@@ -2608,17 +2637,11 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 	if not bool(Towns.book(payer).founded):
 		payer = 0
-	var by_boat := later_well and bool(Founding.cfg().on) and not boat_load.is_empty()   # J3: a loaded boat waits at a dock
+	var by_boat := later_well and bool(Founding.cfg().on) and sea_from >= 0   # J3, UI6: boats bring what it needs (found_fleet.gd)
 	if by_boat:
-		payer = int(boat_load.from)
-		var bwhy := Voyages.cannot(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), Towns.book(payer), jobless_homes(payer).size())
-		if bwhy != "":
-			return bwhy
-		var well_coin := 0 if free_well else Coin.cost(kind)
-		if Voyages.coin_needed(boat_load.cargo) + well_coin > int(Towns.book(payer).purse):
-			return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), well_coin, Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
+		payer = sea_from
 	elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
-		return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
+		return str(Founding.cfg().how.sea)
 	elif later_well and bool(Founding.cfg().on) and second_of.is_empty() and no_land_way(Towns.book(payer).at, at):   # N2: a spring beyond a cliff is reached like one across the sea
 		return str(plots.cfg.lane.cliff.spring_words)
 	if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
@@ -2667,7 +2690,6 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			placed.site["from"] = payer
 			if by_boat:                                         # J3: its goods come by sea, not along a lane
 				placed.site["boat"] = true
-				send_boat(at)
 		elif not later_well:
 			show_town(0)
 	if dry:
@@ -2693,6 +2715,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
+	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
+		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2965,6 +2989,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
+	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
+		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -3813,7 +3839,6 @@ func _process(delta: float) -> void:
 	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
-	_draw_found_hints()                                    # overnight 4
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
@@ -4090,6 +4115,8 @@ func _ground_under(pos: Vector2) -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if deliver_view != null and deliver_view.takes(e):         # O12: he is choosing where the goods go
+		return
 	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
 		return
 	if e is InputEventMouseMotion:
@@ -4176,7 +4203,12 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
 					return
+				if tool == "select" and deliver_view != null and deliver_view.leave():   # O12: one house's arrow: back to what was shown before
+					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
+					return
+				if tool == "spring" and spring_pick != null:        # UI6: back to the card it was opened from
+					spring_pick.back()
 					return
 				if tool != "select":                    # issue 2: Esc always comes back to the neutral tool
 					set_tool("select")
@@ -4255,12 +4287,18 @@ func _click() -> void:
 		if not second_question(place_kind, spot).is_empty():    # B4: a spring near a town: a new town, or a second well for it?
 			_ask_second(spot)
 			return
+		if _over_sea(spot):                                    # UI6: boats bring what it needs: the dock card's New town page, with this spring
+			return
 		var again: bool = not _take_warn.is_empty() and str(_take_warn.kind) == place_kind and (_take_warn.at as Vector2).distance_to(_hover) <= float(Play.cfg.approve.take_again)
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
 		if note == "":
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
+		return
+	if tool == "spring":                                       # UI6
+		if spring_pick != null and _hover_ok:
+			spring_pick.near(_hover)
 		return
 	if tool == "delete" and stairs().delete_click():           # N5
 		return
@@ -4324,6 +4362,8 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if deliver_view != null:                                  # O12: a click elsewhere: every arrow again
+		deliver_view.leave()
 	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
 		var rid := ready_at(_click_pos)
 		if rid != "":
@@ -4347,7 +4387,7 @@ func _click_use() -> void:
 		var dk = _dock_of(int(mb.town))
 		if dk != null:
 			picked = null
-			dock_tab = "found" if bool(mb.loaded) else "boats"
+			dock_tab = "boats"
 			note = ""
 			_fill_service_popup(dk)
 			_status()
@@ -4406,6 +4446,10 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
+		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
+		for g in rest:
+			back[g] = int(back.get(g, 0)) + int(rest[g])
 	var words := Piers.price(back)
 	return words if words != "free" else "0 coin"
 
@@ -4829,6 +4873,9 @@ func set_tool(t: String) -> void:
 		zd_hover = {}
 		_zd_cursor(false)
 	drop_half_done()                                          # E1
+	if spring_pick != null:                                   # UI6: its bar and signs go with it
+		spring_pick.queue_free()
+		spring_pick = null
 	LastActs.did("tool: %s" % ("place, " + place_kind if t == "place" else t))   # FR1
 	tool = t
 	press_house = null                                        # O2

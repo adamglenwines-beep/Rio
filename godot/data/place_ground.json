@@ -24,6 +24,8 @@
  "about_ground": "How it is levelled: as data/gaps.json ground, with these instead.",
  "floors_most": 3,
  "about_floors_most": "Ground so steep that a piece would need more floors than this, one above the other, is left as it is.",
+ "calm": {"wide": 2.0, "drop_most": 0.8, "level": 0.2, "least": 2.0, "along": 1.0},
+ "about_calm": "Rather less than too much. A piece that needs a wall is left out where it is narrower than `wide`; no floor lies more than drop_most above or below the ground (or the building's terrace) beside it; nor beside another floor more than `level` higher or lower (so there are no steps); none is smaller than `least` m2; each lies for at least `along` metres against the building and against a lane, house, quay or piazza.",
  "tries": 150,
  "about_tries": "How many spots are tried for one thing before it is left out.",
  "door_long": 5.0,

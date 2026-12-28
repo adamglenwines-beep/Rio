@@ -238,6 +238,7 @@ func _make(s: Dictionary, me: int):
 			ground.plan(g)
 			if g.why != "" or g.floors.size() > int(cfg.floors_most) or g.floors.any(func(F): return Geometry2D.triangulate_polygon(F.poly).is_empty()):
 				continue
+			_calm(g, B, near, top, K.has("wall"))
 			for w in g.walls:
 				if _leans(w, g.floors[w[3]], B, top):
 					walls.append([w[0], w[1], w[2], int(w[3]) + m.floors.size()])
@@ -310,6 +311,56 @@ static func _join(to: Array, q: PackedVector2Array) -> void:
 				continue
 		i += 1
 	to.append(q)
+
+
+## Rather less than too much: of what was planned for one piece only level aprons stay. Each lies against the building and against what it is joined to; one that stands on walls (or gets
+## the low wall round it) is nowhere narrower than `wide`, and no higher or lower than `drop_most` beside the ground, or beside the building's terrace; and there are no steps.
+func _calm(g: Dictionary, B: PackedVector2Array, near: Array, top: float, walled: bool) -> void:
+	var C: Dictionary = cfg.calm
+	var level := float(C.level)
+	var list: Array = g.floors.duplicate()
+	list.sort_custom(func(a, b): return Suits.size_of(a.poly) > Suits.size_of(b.poly))
+	var kept := []
+	for F in list:
+		var y := float(F.y)
+		if top != -INF and absf(top - y) > float(C.drop_most):
+			continue
+		var off := 0.0
+		for q in Ground._edge_points(F.poly, 0.4):
+			if PiazzaShape.edge_dist(B, q[0]) > 0.3 and not ground._touches(q[0], 2, 0.35):
+				off = maxf(off, absf(ground.outside(q[0], q[1], []) - y))
+		if off > float(C.drop_most):
+			continue
+		var parts := [F.poly]
+		if walled or off > level:
+			parts = []
+			for a in Geometry2D.offset_polygon(F.poly, -float(C.wide) * 0.5, Geometry2D.JOIN_MITER):
+				for b in Geometry2D.offset_polygon(a, float(C.wide) * 0.5, Geometry2D.JOIN_MITER):
+					parts.append_array(Geometry2D.intersect_polygons(b, F.poly))
+		for q: PackedVector2Array in parts:
+			if q.size() < 3 or Geometry2D.is_polygon_clockwise(q) != Geometry2D.is_polygon_clockwise(F.poly) or Suits.size_of(q) < float(C.least) or Geometry2D.triangulate_polygon(q).is_empty():
+				continue
+			if not _along(q, [B]) or not _along(q, near):
+				continue
+			if kept.any(func(o): return absf(float(o.y) - y) > level and not Geometry2D.intersect_polygons(Geometry2D.offset_polygon(o.poly, 0.3)[0], q).is_empty()):
+				continue
+			kept.append({"poly": q, "y": y, "band": F.band})
+	g.floors = kept
+	g.steps = []
+	g.keep = []
+	g.open = []
+	g.walls = []
+	if not kept.is_empty():
+		ground._walls(g)
+
+
+## Does this outline lie against one of those, for at least `along` metres?
+static func _along(q: PackedVector2Array, those: Array) -> bool:
+	var n := 0
+	for e in Ground._edge_points(q, 0.25):
+		if those.any(func(o): return absf(PiazzaShape.edge_dist(o, e[0])) < 0.35):
+			n += 1
+	return n * 0.25 >= float(cfg.calm.along)
 
 
 ## Too close to the sea, too low, or his planted ground? (gap_ground.gd has the rule for the sea)
