@@ -38,6 +38,7 @@ static func forget() -> void:
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
+	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
