@@ -34,6 +34,7 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
+	KeptWays.reset()                                          # LD1
 	ComesIn.reset()                                           # N35: the boats' ways into their berths
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
@@ -74,7 +75,7 @@ const FIELD := [
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
 	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_outlines", "_outlines_key", "_meets", "_meets_key", "_roads", "edge_memo", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig",
-	"_recut_memo", "_haul_spot_memo", "_way_cache", "_led_near", "_land_effort", "_land_ways",
+	"_recut_memo", "_haul_spot_memo", "_way_cache", "_led_near", "_way_ends", "_way_unsure", "_land_effort", "_land_ways",
 	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
 	"_walls_for", "_calm_cache", "_calm_sig", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_plan_ways", "_dawn_out", "_plan_waits", "_part_waits", "_plan_looks", "_ways_wanted", "_ways_on", "_efforts", "_efforts_for", "_hops_of", "_ways_busy", "_aside",
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
