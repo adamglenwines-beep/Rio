@@ -105,11 +105,10 @@ func _berths() -> Dictionary:                                 # pier -> how many
 	for p in _piers():
 		var L := Piers.line_of(p, 0.0)
 		var n := 0
-		for tid in Towns.ids():
-			for k in Towns.book(tid).get("berths", {}):
-				var b: Dictionary = Towns.book(tid).berths[k]
-				if b.has("at") and Piers.dist(L, b.at) < 6.0:
-					n += 1
+		for k in f.moorings().spots:
+			var b: Dictionary = f.moorings().spots[k]
+			if str(b.get("how", "")) == "deck" and Piers.dist(L, b.at) < 6.0:
+				n += 1
 		out[str((p.at as Vector2).round())] = n
 	return out
 
@@ -586,7 +585,7 @@ func _pictures() -> void:
 	m.get_viewport().disable_3d = false
 	for v in QA.arg("views", ",".join(views.keys())).split(","):
 		var a: Array = views[v]
-		QA.look(m, Vector3(a[0].x, a[1], a[0].y), deg_to_rad(a[2]) if QA.has("rad") else a[2], a[3], a[4])
+		QA.look(m, Vector3(a[0].x, a[1], a[0].y), deg_to_rad(a[2]) if QA.has("rad") else a[2], -a[3], a[4])
 		await QA.snap(m, "%s/%s.jpg" % [QA.arg("out"), v])
 		print("Picture: " + v)
 	m.get_tree().quit()

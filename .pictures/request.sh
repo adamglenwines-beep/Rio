@@ -1,5 +1,5 @@
 AT='/home/user/wt/wall'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wall'
-LIMIT=1800
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/wall/marks2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wall/old.sh' 'marks' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/wall/pics2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wall/pics.sh' '--qasave=town270' '--note=vulkan')
