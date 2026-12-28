@@ -23,7 +23,8 @@ func run(main) -> void:
 	m._set_time(10.0)
 	await _frames(6)
 	var tid := int(Towns.active)
-	var live: Array = f.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == tid and str(h.get("use", "home")) == "home" and int(Play.homes.get(Play.plot_id(h), 0)) > 0 and int(h.get("level", 1)) <= 2)
+	var live: Array = f.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == tid and str(h.get("use", "home")) != "furniture_maker" and int(Play.homes.get(Play.plot_id(h), 0)) > 0 and int(h.get("level", 1)) <= 2)
+	live.sort_custom(func(a, b): return (1 if str(a.get("use", "home")) == "home" else 2 if str(a.use) == "woodcutter" else 3) < (1 if str(b.get("use", "home")) == "home" else 2 if str(b.use) == "woodcutter" else 3))
 	if QA.has("after"):
 		print("Furniture: after loading: %d families have a piece, %d lie there, %d on the road" % _state(tid))
 		ok(int(_state(tid)[0]) > 0, "the pieces are still in their homes after loading")
@@ -105,10 +106,14 @@ func run(main) -> void:
 			to = int(o)
 	if to >= 0:
 		var r: Dictionary = {"why": "no boat"}
+		for old in Routes.from_town(tid).slice(int(Routes.cfg.most_routes) - 1):   # (room for one more)
+			Routes.remove(int(old.id))
 		for boat in Routes.cfg.boats:
-			b["boats"] = b.get("boats", {})
-			b.boats[boat] = int(b.boats.get(boat, 0)) + 1
+			var bb: Dictionary = f.boat_book(tid)
+			bb["boats"] = bb.get("boats", {})
+			bb.boats[boat] = int(b.boats.get(boat, 0)) + 1
 			r = Routes.add(tid, to, "furniture", str(boat), f.docks_by_town(), {})
+			print("Furniture: with a %s: %s" % [str(boat), "yes" if str(r.why) == "" else str(r.why)])
 			if str(r.why) == "":
 				break
 		ok(str(r.why) == "", "a route of furniture is set up: %s" % str(r.why))
