@@ -363,6 +363,10 @@ the colour palette, and the vegetation.
   thick stone frame, mostly closed by weathered timber double doors, a few open onto a
   vaulted store with a boat or nets inside; lane archways are vaulted passages.
 
+- **Graphics settings (GS1, Adam 28 Dec 2026):** Menu, Graphics. Ready-made levels (Low, Medium, High) and "As now", which is the game's own look and what everybody
+  starts with; below them every single thing. Kept for the computer, not in the saved game. A new effect that costs the graphics card gets its own row there (`data/quality.json`).
+  A lighter setting may make the picture simpler, never the town's rules.
+
 **Style test (v0.7):** three candidate styles can be switched live in ⚙️ Settings —
 Clean low-poly, Soft stylised, Hand-painted — plus a Warmth control (cool / neutral /
 warm). Default: neutral midday with a blue sky and sea. Comparison grids are in
