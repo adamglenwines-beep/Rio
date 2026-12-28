@@ -1265,6 +1265,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Nothing you see, count or do changes: the same towns end two days with the same numbers.
 - **The C++ test is done** (`docs/reports/cpp-test.md`): the same game, but only about 2 thousandths of a second a picture in big towns. It is in no version; you decide.
 
+## v1.507 · The ground round placed buildings
+- **Where there is room, a placed building gets a level apron of its own** (FS1): paved, or trodden earth at the stables and the cart shed, between it and a lane, house, quay or piazza near by. No steps, nothing narrower than 2 m on a wall, no piece that lies by itself. Open country and slopes stay as they are, so many buildings on a terrace only get things to stand on it.
+- **Things that suit stand there.** Store house: a handcart, crates, barrels, sacks. Church and chapel: a low dry-stone wall, stone benches, cypresses. Mule stables: a trough, hay, sacks, a barrel. Cart shed: a cart, a trough, hay, planks, a wheel. Cistern and lighthouse: a stone bench, jars or barrels, a coil of rope.
+- **Buildings stand closer when you place them:** 25 cm from a lane's edge (it was 60), and a building slides up to 2.2 m along the lane to stand against a house, building or quay beside it. The ghost shows it before the click. Further than 6 m from a lane it still stands where you point. On a slope it keeps the room its terrace needs.
+- **Doors, ways in, steps and lanes stay free.** Nothing stands within the sea's reach (the same rule as Fill a gap), nothing outside a furniture maker, and there are no pot plants.
+- **It makes room by itself** for a lane, a house, a building or a filled gap that comes later. It costs nothing, changes no number of the game, and is not saved: it is worked out from the town, so the buildings in a town you load have it too.
+- **A church's pale bare terrace is paved** in the same stone as the rest.
+- It is worked out after the click, a little in each picture. On the late save the click that places a store house takes 91 to 130 ms and a church 98 to 118 (a shrine, which has no ground: 87 to 117); the longest picture after it 48 to 70 ms and 49 to 57 (shrine 49 to 58). Draw calls in `late`: 2,136 against 2,104 without it at the usual height, 678 against 649 close by, 2,591 against 2,584 from far.
+- Not here: on a quay (that is paved already), the osteria and the trade post (they have their own things), stalls and kilns. On steep ground there is less room, so fewer things.
+- Numbers: `data/place_ground.json`. Rules: `scripts/place_ground.gd`, with v1.495's `gap_ground.gd`, `suits.gd` and `gap_view.gd`. Checks: `tests/place_ground_test.gd`, `tests/qa/ground.gd` (also pictures and cost).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/fs1-ground-1.jpg` and `fs1-ground-2.jpg` (before and now).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
