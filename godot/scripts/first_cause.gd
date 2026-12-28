@@ -412,10 +412,10 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			idle += int(y.get("n", 0))
 			if why != "out_of_reach":
 				could += n if not why in ["store_full"] else 0.0
-		elif why in ["poor_ground", "no_boat", "no_hull", "out_of_reach"]:   # they work, but bring less
+		elif why in ["poor_ground", "no_hull", "out_of_reach"]:   # they work, but bring less
 			var have := made / maxf(1.0, float(hands))
 			n = float(y.get("n", 0)) * maxf(0.0, each - have)
-			add.call("poor_place" if why in ["poor_ground", "out_of_reach"] else "no_boat" if why == "no_hull" else "no_dock", n, y.get("at"), id)
+			add.call("no_boat" if why == "no_hull" else "poor_place", n, y.get("at"), id)
 			continue
 		elif why == "enough":
 			could += n

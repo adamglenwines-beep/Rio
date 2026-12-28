@@ -21,7 +21,7 @@ func _init() -> void:
 	Salting.rule()
 	towns()
 	answers()
-	print("first_cause_test: %d checks, %d failed; %d of the %d causes named here; not: %s" % [n, bad, seen.size(), FirstCause.cfg.causes.size(), str(FirstCause.cfg.order.filter(func(c): return not seen.has(c)))])
+	print("first_cause_test: %d checks, %d failed; %d of the %d causes named here; not: %s" % [n, bad, FirstCause.cfg.order.filter(func(c): return seen.has(c)).size(), FirstCause.cfg.causes.size(), str(FirstCause.cfg.order.filter(func(c): return not seen.has(c)))])
 	quit(1 if bad else 0)
 
 
@@ -331,17 +331,17 @@ func forbidden(P: Dictionary) -> void:
 		l["may"] = {"porter": -1, "mule": -1, "cart": -1}
 
 
-## Stone lies in the store house up to the roof.
+## Salted fish lies in the store house up to the roof.
 func filled(P: Dictionary) -> void:
 	only_store(P)
-	if LiveFish.held_food(T, "store:4", "stone") == 0:
-		LiveFish._put(T, "store:4", [[50, 1, "stone"]])
+	if LiveFish.held_food(T, "store:4", "salted_fish") == 0:
+		LiveFish._put(T, "store:4", [[100, 1, "salted_fish"]])
 
 
 ## There are people enough to carry it, but the way takes so long that it spoils.
 func late(P: Dictionary) -> void:
 	for l in P.links:
-		l.eff = 2500.0
+		l.eff = 5000.0
 
 
 ## So long a way that the crates are still on it.
