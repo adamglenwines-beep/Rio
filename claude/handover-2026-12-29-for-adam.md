@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.522).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.523).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -81,6 +81,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.520, less painted that nobody sees (FPS1, HI1):** sea, ground, walls and rock are worked out once a picture at High, not twice. The report with every step that would make High faster, best first: `docs/reports/late-town-frames.md`.
 - **v1.521, stairs and ramps go up stone by stone (ST1):** one minute at 1x whatever the length, 6 seconds at 10x. Steps that become a ramp stay usable until the last stone.
 - **v1.522, better advice on the production screen (FOOD1, first half):** no more "Add 1 potter family" where pottery is not short, and "Keep back less" only when that is the cause.
+- **v1.523, trodden earth (LOOK2), round 2:** pale dusty earth, ragged grass edges, short ways between near doors. Test tools, "Worn ground: tracks" off gives round 1.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -182,6 +183,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Faster High, decided for you:** what stands behind houses is built to be left out, but switched off until your PC has timed it. Steps that change how High looks are not in the game: **you choose them from the pictures**.
 - **Stairs, decided for you:** work goes on day and night. Ctrl+Z while it is being built gives all the stone back, Delete gives half. If the ground of unfinished stairs goes, half the stone comes back. The time is `build.secs` in `stairs.json`.
 - **Advice, decided for you:** where the game is not sure, the old line stays. The screen looks the same.
+- **Trodden earth, decided for you:** no way crosses the open hill, because you like the bare hills as they are; a first try did, and I took it out.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -290,6 +292,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Stairs, what falls short:** the stones appear by themselves, nobody is seen working, and there is no sound. In a town of 271 families the town's work now comes after the last stone and still makes pictures of 0.1 to 0.2 s, twice over 0.4 s (cloud).
 - **Advice, what falls short:** where the line goes away, the screen still says "Short by 6 families" and gives no reason. "A family is missing here" stays on goods that really lack a seller. **Not out yet:** families that make food can reach "2 or 3 kinds of food", but then coin piled up in the test game (1,000 where it was 340); the cause is being looked for.
 - **Stone pine, round 2:** tried and left out. From your usual height the crown came out darker and flatter than round 1, more like an oak. The work is kept on the branch `wt-pineb` in the hourly save, and what did not work is in `tools/kit/props/TREES.md`.
+- **Trodden earth, what falls short:** still gentle from your usual height. Behind the piazza the earth is fairly even from high up. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -373,6 +376,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.522 | FOOD1 | Opus 5.6, high | 13 / 46 | 1.6 | 1 | **364,000** |
 | TREE1b | Stone pine, round 2 (not in the game) | Opus 5.6, medium | 7 / 73 | 1.0 | 3 | **260,000** |
 | FOOD1 | Families that make food, second half (waits for your answer) | Opus 5.6, high | 2 / 13 | 0.3 | 1 | **274,000** |
+| v1.523 | LOOK2b | Opus 5.6, medium | 9 / 105 | 1.2 | 5 | **274,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
