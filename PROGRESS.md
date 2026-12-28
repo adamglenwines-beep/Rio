@@ -198,7 +198,9 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **LIM1, v1.514:** Furniture makers stop when 20 pieces lie in the town; you change the number where you change the others. No timber is kept back except by your own number.
 - **CLICK1, v1.515:** In a big town a road or a building shows at once after the click; the rest follows over the next pictures. A new lane is a pale strip for a moment, until it is paved.
 - **PL1, v1.516:** Choose a building's level while you place it, right-click a Build button to visit those you have, and thin arrows show where the nearest ones stand.
-- Where it is: v1.516 is out. At work (docs/job-log/running.md): FPS1 with HI1, LD1, LOOK3, ST1, BW1, HC1. Then WHY1, second rounds, S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **LOOK3, v1.517:** The stones of the piazzas are a third smaller and closer to each other in colour. Test tools, Piazza stones, switches between new and old.
+- **LD1, v1.518:** The ways of people, carts and boats are saved with the game: after a load a big town is slow for about 10 seconds, not 40 to 60.
+- Where it is: v1.518 is out. At work (docs/job-log/running.md): FPS1 with HI1, ST1, BW1, HC1, WHY1, DAYEND1, TREE1b, LOOK2b. Then S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

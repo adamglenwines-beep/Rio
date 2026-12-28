@@ -1,6 +1,5 @@
-AT='/home/user/wt/dayend'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dayend'
-LIMIT=3300
+AT='/home/user/wt/food'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-food'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/dayend/b630t.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/dayend/run_in.sh' 'town630' 'times' '3' '--qasave=town630')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/food/pic.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/fix_shot.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/food/pic')

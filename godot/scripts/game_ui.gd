@@ -179,6 +179,7 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
+	FixFacts.facts = func(tid: int) -> Dictionary: return WhyFacts.of(field, tid) if is_instance_valid(field) else {}   # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
 	add_child(chain)

@@ -55,7 +55,7 @@ static func class_of(key: String) -> int:
 # ---------------------------------------------------------------- the plan
 
 ## The landings and the buyers of the day. way(a, b) = effort between two spots; cart(a, b) = can a cart go there.
-static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_key: Dictionary, key_for: Callable, way: Callable, deliver: Callable, breathe := Callable()) -> void:   # (breathe: DAYEND1, field_daily._plan_breathe)
+static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_key: Dictionary, key_for: Callable, way: Callable, deliver: Callable) -> void:
 	var fams := {}                                            # house#good -> its families that work at it
 	for m in w.get("makers", []):
 		if has(key_of(str(m.good))) and not bool(m.get("stored", false)):
@@ -82,8 +82,6 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 		L.n = int(tr.n)
 		L.to = to
 		L.eff = way.call(L.at, at_key[to])
-		if breathe.is_valid() and await breathe.call():
-			return
 	for hp in w.get("heaps", []):                             # no stall or store house in reach: it lies at his door; a boat route or the trading ship takes it from there
 		var g := key_of(str(hp.good))
 		if has(g) and at_of.has(str(hp.id)):
