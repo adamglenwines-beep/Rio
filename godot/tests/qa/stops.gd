@@ -43,11 +43,13 @@ func quiet(most := 1500) -> void:
 func watch(what: String, act: Callable) -> void:
 	if what == "day":                                          # (first up to a moment before its end: all hours jumped over come in one picture, which no player ever sees)
 		await quiet()
-		for i in 900:
+		for i in 60:                                              # the clock jumps, which it never does in play: the hours jumped over are caught up at once and are not timed
 			Coin.clock = float(Coin.cfg.rent.every_seconds) - 2.5 * GameClock.times()
+			if i in [5, 30]:
+				f._tick_whole = true
+				f.live_tick(false)
+				f._tick_whole = false
 			await m.get_tree().process_frame
-			if i > 30 and LiveFish.towns.values().all(func(T): return not T.has("half") and not bool(T.get("changed", false)) and float(T.get("next", INF)) > f.live_hour()):
-				break
 	else:
 		await quiet()
 	var day := int(Records.today)
