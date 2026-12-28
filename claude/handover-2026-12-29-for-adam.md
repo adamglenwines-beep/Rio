@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.512).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.518).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -71,6 +71,12 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.510, the store house (SH1, UI4):** click a store house. Room for 100, 200 at level 2; each good has "Fetch below" and "Fill to"; "Supplied by" and "Deliver to" with several places; porters, mules and carts only for this store.
 - **v1.511, light sliders (LOOK1):** Menu, Test tools, Look, "Light sliders". Move them at noon in your own town, F2 shows old and new, "Keep this" makes a zip file: put it in a chat and I make your numbers the game's own.
 - **v1.512, the ground shows use (LOOK2), round 1:** bare earth before doors, at crossings and between houses, plants in groups. Test tools, "Worn ground".
+- **v1.513, boats take the fish that would rot:** in the test town a fish boat sailed empty every time, now it takes its full 24; 79 fish rotted in 5 days instead of 241. Families fetch furniture even when they found no food that day. The 5% fewer families with mixed loads (O12) was chance: 8 games each way show no difference.
+- **v1.514, furniture stops at 20 (LIM1):** your rule. Production screen, Furniture, "Stop at".
+- **v1.515, a road or a building shows at once (CLICK1):** in a town of 271 families a road took up to 1.6 s, taking the tool in hand included, a shrine about 0.5 s; now 0.1 to 0.2 s and under 0.05 s (cloud).
+- **v1.516, easier placing (PL1):** choose the level while placing (buttons over the tool bar, or keys 1 to 5), right-click a Build button to visit those you have, thin green arrows to the nearest five.
+- **v1.517, calmer piazza stones (LOOK3), round 1:** smaller stones, closer in colour. Test tools, "Piazza stones".
+- **v1.518, calm sooner after a load (LD1):** the ways of people, carts and boats are saved with the town. In our town of 630 families the boats are planned in 1.3 s, not 75, and the first long stop is 0.4 s, not 3.1 (cloud).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -162,6 +168,12 @@ His own saved games and his own Graphics setting are not touched.
 - **Store house, decided for you:** level 2 costs 8 stone, 8 timber and 40 coin; 3 porter places, 5 at level 2; the dockhouse has the same card and rules (100/150/200/300); the first 3 crates of every good the works need always find room; a part load goes after 72 hours; what no store takes goes straight to the stalls; Delete is the small bin on the card.
 - **Light sliders, decided for you:** noon only for now; at another hour the sun is held at noon while the panel is open. They stay as you left them, for every town. The key is F2.
 - **Worn ground, decided for you:** it follows from what stands there, not from counting feet, so it changes when you build. At most about half the ground between houses is bare.
+- **Fish and furniture, decided for you:** the town keeps as much fish as its families bought on the best of the last 3 days, the boat gets the rest before the salting house does; a store house you picked for loading is never overruled; furniture is fetched from 15:00 if food was not found.
+- **Furniture limit, decided for you:** the makers work at full speed until 20.
+- **The click, decided for you:** a new lane is a pale strip for a moment until it is paved; the water colours beside the lanes follow about 2 seconds later. Wells, quays, breakwalls and what stands on a piazza still do everything in the click.
+- **Placing, decided for you:** keys and buttons choose the level, not the wheel, because you need it to zoom. A level you cannot pay for can still be picked, to see if it fits. Arrows can be switched off with `arrows.on` in `place_help.json`.
+- **Piazza stones, decided for you:** the new ones are on. The paved ground beside placed buildings is the same stone and changes along.
+- **Loading, decided for you:** saves are 48 to 300 kB bigger. After a load some carriers appear a few pictures later than before.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -259,6 +271,12 @@ His own saved games and his own Graphics setting are not touched.
 - **Store house, what falls short:** in a town of 271 families the stop at the end of a day is longer (cloud: about 0.24 s before, 0.40 s on day 2 after loading, 0.27 s by day 5). A house's own "Deliver to" still picks one place. One store cannot supply another by choice. The salting house does not mind the room.
 - **Light sliders, what falls short:** morning and evening have none yet.
 - **Worn ground, what falls short:** gentle from your usual height, clearer close by. Large bare patches are plain, and saw-tooth edges of shadows show more on smooth earth. Not timed on your PC.
+- **Fish boats, what falls short:** fish still rot on days when no boat sails, about 16 a day in the test town. A boat told to load at one store house sails empty when nothing lies there; the dock card says so now.
+- **Furniture limit, what falls short:** a town with little timber and three makers can now use all of it: in a test with 10 timber left no house moved up from day 4 to 10. "Keep back" on timber, or one maker less, is meant to stop that. Pottery and clothing may still go a little over their own limits.
+- **The click, what falls short:** with the road tool one later picture takes 0.075 s where it was 0.045. Not timed on your PC.
+- **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels. Deleting a building placed at a high level gives back only half the price of level 1. "Raise" on a dockhouse's card still does not check for room.
+- **Piazza stones, what falls short:** a little plain in full sun; `vary` in `piazza_look.json` brings more difference back.
+- **Loading, what falls short:** the first load of a save made before v1.518 is as slow as ever: save once, and the next load is quick. A save by hand takes 0.01 to 0.04 s longer. The first 5 seconds of a very big town are still slow. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -325,6 +343,12 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.510 | SH1 | Opus 5.6, high | 34 / 170 | 5.4 | 2 | **365,000** |
 | v1.511 | LOOK1 | Opus 5.6, medium | 8 / 76 | 1.9 | 1 | **295,000** |
 | v1.512 | LOOK2 | Opus 5.6, medium | 8 / 77 | 1.0 | 1 | **297,000** |
+| v1.513 | REST1 | Opus 5.6, high | 10 / 48 | 1.4 | 1 | **322,000** |
+| v1.514 | LIM1 | Opus 5.6, medium | 8 / 67 | 1.0 | 2 | **284,000** |
+| v1.515 | CLICK1 | Opus 5.6, high | 27 / 211 | 4.0 | 2 | **365,000** |
+| v1.516 | PL1 | Opus 5.6, high | 11 / 52 | 1.3 | 1 | **358,000** |
+| v1.517 | LOOK3 | Opus 5.6, medium | 2 / 33 | 0.8 | 1 | **328,000** |
+| v1.518 | LD1 | Opus 5.6, high | 13 / 108 | 1.9 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -374,4 +398,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.510 | The store house card | [card](../docs/progress/adam-feedback-2026-12-28/sh1-card.jpg), [choosing on the map](../docs/progress/adam-feedback-2026-12-28/sh1-map.jpg), [workers, level 2](../docs/progress/adam-feedback-2026-12-28/sh1-workers-level2.jpg) | A real picture of the store's surroundings behind the bar |
 | v1.511 | Light sliders: **you set the light** | [the panel](../docs/progress/adam-feedback-2026-12-28/look1-sliders.jpg), [old beside moved, only an example](../docs/progress/adam-feedback-2026-12-28/look1-old-and-moved.jpg) | The same for the low sun |
 | v1.512 | The ground shows use, round 1 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2-2-close-by.jpg) | Small stones and cart ruts in the large patches; softer shadow edges |
+| v1.516 | Placing buildings: level, arrows, visits | [level and size](../docs/progress/adam-feedback-2026-12-28/pl1-level.jpg), [arrows and visit](../docs/progress/adam-feedback-2026-12-28/pl1-arrows.jpg) | The real building, see-through, in place of the box |
+| v1.517 | Calmer piazza stones, round 1 | [old and new](../docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg) | A little more difference between the stones in full sun |
 <!-- looks rows end -->

@@ -36,6 +36,12 @@
    "bring": {"words": "Bring it in by boat"},
    "nobody": {"words": "Add a %s family", "works": "Build a %s"},
    "add": {"words": "Add %d %s famil%s", "sub": "One gives about %d"}
+  },
+  "mend_by": {
+   "about": "FOOD1 (29 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",
+   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans",
+   "no_carrier": "no_carrier", "few_carriers": "no_carrier", "maker_no_way": "no_way", "store_far": "out_of_reach", "maker_far": "out_of_reach", "no_stall": "out_of_reach",
+   "no_coin": "no_coin", "route_stopped": "route", "route_empty": "route", "spoiled": "stalls", "no_maker": "nobody", "no_import": "bring", "poor_place": "add", "few_makers": "add"
   }
  },
  "side": {
