@@ -1567,7 +1567,7 @@ func _cut_pads(me: int) -> bool:
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
 	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
-	for p in pads_still() + Levelling.stands + Levelling.pads.filter(func(q): return q.has("begun")):      # (N26: and for a building's terrace)
+	for p in pads_still() + Levelling.stands + gaps().round.pads() + Levelling.pads.filter(func(q): return q.has("begun")):      # (N26: and for a building's terrace)
 		if p.has("begun") and still == 0:
 			still = hash(_cutting)
 		var at: Vector2 = p.at
@@ -5307,6 +5307,22 @@ func _f2_begin() -> void:
 		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
 
 
+## FS1: the ground round placed buildings, worked out before anything is drawn (scripts/place_ground.gd); what is drawn from the places then knows of it.
+func _place_ground() -> void:
+	var since := pace.drops()
+	await gaps().round.work()
+	if since != pace.drops() or _f2_sig.is_empty():
+		return
+	var by := {}
+	for m in gaps().round.marks():
+		(by.get_or_add(PlotField.isle_at(m[1]), []) as Array).append(m)
+	if by.is_empty():
+		return
+	_f2_sig["places"] = str(hash([_f2_sig.places, by]))
+	for k in by:
+		marks._isle(k).places = hash([marks.by[k].places, by[k]])
+
+
 func _f2_skip(step: String, key: String) -> bool:
 	if not _f2_read:
 		_f2_read = true
@@ -5360,7 +5376,7 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-		if not gaps().Fills.made.is_empty():                   # N14, N15: nothing grows at a lane's edge on the floor of a filled gap
+		if not gaps().Fills.all().is_empty():                  # N14, N15: nothing grows at a lane's edge on the floor of a filled gap
 			fronts.append(plots.lines.map(func(L): return gaps().by_line(L.pts, plots.half_w + 2.0)))
 	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
 

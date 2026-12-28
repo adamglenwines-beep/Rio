@@ -361,6 +361,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 	if not _step_runs:
 		_rest_in = Engine.get_process_frames()
 	_steps = [
+		[func(): await _place_ground(), "buildings", "ground round buildings"],     # FS1
 		[func():
 			_replanned = _owed
 			if not _f2_skip("uphill", _f2_key_uphill()):
@@ -418,6 +419,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_f2_check()                                           # F2: --redrawcheck
 			_fill_picker()
 			_status(), "houses", "status"],
+		[func(): gaps().round.after(), "buildings", "doors at the ground round buildings"],     # FS1
 	]
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
@@ -2750,9 +2752,40 @@ func _update_ghost() -> void:
 		game_ui.update.call_deferred()
 
 
+## FS1: the same, and snug: it slides a little along the lane (or, away from lanes, over open ground) to stand against a house, a building or a quay beside it.
+func place_spot(kind: String, at: Vector2) -> Vector2:
+	var spot := _place_spot(kind, at)
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	if not gaps().round.cfg.kinds.has(kind) or not S.has("half") or dry_quay_under(kind, at):
+		return spot
+	var face := place_face
+	var turn := place_turn if can_turn(kind) else 0
+	var own := func(q: Vector2) -> Array:
+		return service_keep(kind, q, 0.0, turn) if is_nan(face) else service_shape({"kind": kind, "at": q, "face": face, "turn": turn})
+	var way := Vector2.ZERO
+	if plots.lines.size() > 0:
+		var n := plots.nearest(at)
+		if n.path >= 0 and float(n.dist) <= float(Play.cfg.get("place", {}).get("snap_m", 6.0)) and at.distance_to(n.point) > 0.01:
+			way = (at - (n.point as Vector2)).normalized().orthogonal()
+	var go: Vector2 = gaps().round.slide(spot, way, own)
+	if go == Vector2.ZERO:
+		return spot
+	if way == Vector2.ZERO:
+		return spot + go
+	var there := _place_spot(kind, at + go)                       # (the lane may bend: it is put against it again there)
+	face = place_face
+	if gaps().round.free_at(there, own):
+		return there
+	return _place_spot(kind, at)
+
+
+func dry_quay_under(kind: String, at: Vector2) -> bool:
+	return not OnQuay.under(self, kind, at).is_empty()
+
+
 ## Issue 14: where a click with the Build tool puts a whole building: next to the nearest lane if
 ## one is within snap metres (its side against the lane's edge), else where the mouse is.
-func place_spot(kind: String, at: Vector2) -> Vector2:
+func _place_spot(kind: String, at: Vector2) -> Vector2:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	var P: Dictionary = Play.cfg.get("place", {})
 	place_face = NAN
@@ -3590,8 +3623,9 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var on := PackedByteArray()
 	var any := false
 	var held := quays().hold()                                # (V3)
+	var ground_round = gaps().round
 	var step := func(q: Vector2) -> float:                     # X2: with the steps at the houses' doors
-		var y := walk_y(q)
+		var y := ground_round.y_at(q, walk_y(q))                  # (FS1)
 		var up := door_steps.height(q)
 		if up > y:
 			walk_steps = true
@@ -3737,6 +3771,9 @@ func crowded(waited := 0) -> bool:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_picture_from = Time.get_ticks_usec()
+	if _steps.is_empty() and gaps().round.due:                # FS1: a house came to stand, whose door or stairs lie where a building's ground is
+		gaps().round.due = false
+		_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
 	_frame_time(delta)
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera

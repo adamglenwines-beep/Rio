@@ -19,6 +19,7 @@ var _gap := {}
 var _gap_for := Vector2.INF
 var _doors := []
 var _doors_for := -1
+var _whose = null                           # FS1: the building whose outlines are being gathered (the fourth entry of each in _w.solid)
 
 
 func _init(field: PlotField, c: Dictionary) -> void:
@@ -176,7 +177,7 @@ func _add(poly, what: int) -> void:
 		return
 	var b := Quay.box_of(q)
 	if b.intersects(Rect2(_w.mid, Vector2.ZERO).grow(float(cfg.find.half))):
-		_w.solid.append([b, q, what])
+		_w.solid.append([b, q, what, _whose])
 
 
 func _grown(poly, by: float) -> PackedVector2Array:
@@ -209,6 +210,8 @@ func _houses() -> void:
 
 ## Every door of the town, once (and again when a house has come).
 func know_doors() -> void:
+	if f.door_steps.f == null:                                   # (a town just loaded: no house is drawn yet)
+		return
 	if _doors_for != f._standing_no or _doors.is_empty():
 		_doors_for = f._standing_no
 		_doors = f.door_steps.doors().filter(func(D): return int(D.upf) == 0).map(func(D): return [D.at, D.dir, D.out, float(D.half)])
@@ -221,6 +224,7 @@ func _others() -> void:
 	for s in f.services:
 		var kind := str(s.kind)
 		var d := (s.at as Vector2).distance_to(mid)
+		_whose = s
 		if Towns.has_piazza(kind):
 			if d < far + 30.0:
 				var ring := PackedVector2Array()
@@ -253,6 +257,7 @@ func _others() -> void:
 			yaw = int(s.get("turn", 0)) * PI * 0.5 if is_nan(yaw) else yaw
 			var at: Vector2 = (s.at as Vector2) + Vector2(cos(yaw), -sin(yaw)) * float(p.at[0]) + Vector2(sin(yaw), cos(yaw)) * float(p.at[2])
 			_add(PlotField.turned_rect(at, 0.9, 0.9, yaw), 3)
+	_whose = null
 	for r in f.ramps().on_ground():
 		_add(Ramps.shape(r, 0.0, 0.4), 3)
 	for q in f.stairs().ground(float(F.foot), 0.2):
