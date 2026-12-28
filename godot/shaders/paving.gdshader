@@ -1,5 +1,4 @@
 shader_type spatial;
-#include "res://shaders/first_pass.gdshaderinc"
 #include "res://shaders/picture_means.gdshaderinc"
 // Piazza look run, PL3 (20 Dec 2026): the piazza's floor of slabs or cobbles. Grown from ground.gdshader
 // (the same names, so main.gd's parallax switch still reaches it). What is new:
@@ -213,7 +212,6 @@ void fragment() {
 			tex = mix(tex, sand_col * g_packed, 0.28 * smoothstep(0.2, 1.2, q));                    // dust on the stones
 		}
 	}
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings only the holes and the direction are asked for
 	// earth in the joints, and over the lower stones when there is more of it
 	float e_noise = texture(noise_tex, wpos.xz * 0.09).b;
 	float earth_here = (earth + ed * edge_earth) * (1.0 - 0.7 * tr);
@@ -247,5 +245,4 @@ void fragment() {
 	NORMAL_MAP_DEPTH = bump * (0.35 + 0.65 * detail) * (1.0 - 0.5 * tr);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.3;
-	}
 }

@@ -1,13 +1,5 @@
 {
  "about": "V2 (25 Dec 2026): less painting where it cannot be seen. Nothing here may change the picture by more than about one level of 255. scripts/less_painting.gd; the start word --allpainting puts all of it off, for comparing; \"on\": false puts one of the three off for good, alone.",
- "first_pass": {
-  "on": true,
-  "about": "HI1 (28 Dec 2026): with the soft dark in corners on, the heavy materials (sea, ground, walls, roofs) are worked out in full only once a picture, in the colours; in the first painting, which only finds distances and directions, they say which way their shape faces and stop (scripts/first_pass.gd). false = worked out twice, as before."
- },
- "boats": {
-  "on": true,
-  "about": "HI1: the sea is told only of the boats in the picture: at every dot it asks each of them whether its hull keeps the water out there, and whether its shadow lies on the floor."
- },
  "corner": {
   "on": true,
   "about": "The soft dark in corners and under eaves (s1 corners in look.json) is worked out for every dot, and takes 7 to 11 ms a frame on a GTX 1050 Ti (measured 19 Dec 2026). From high up it is too small to see: from 150 m with and without it lie 0.1 of 255 levels apart, from 200 m 0.03. It keeps its full strength up to 'from', fades, and is not worked out at all beyond 'to'. dist = metres from the camera to the spot it looks at; near = metres to the nearest roofs in the picture, so that a low view with houses in front keeps it however far it looks: of the two the one that leaves more of it counts. roofs: how far above the ground the nearest things may stand, in metres.",
