@@ -1,5 +1,5 @@
 @abstract
-extends "res://scripts/field/field_harbour.gd"
+extends "res://scripts/field/field_routes.gd"
 ## The field: screens (F3). The panels, cards, buttons, hints and words that the player reads.
 ## Part of PlotField: see field_base.gd.
 
