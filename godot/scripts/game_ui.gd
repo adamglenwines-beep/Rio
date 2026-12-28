@@ -1940,7 +1940,13 @@ func _bar_fill_hover(id: String) -> void:
 				num.mouse_filter = Control.MOUSE_FILTER_PASS
 				num.custom_minimum_size = Vector2(44, 0)
 				cell.add_child(num)
-				if g.has("line") and int(g.line.needed) > 0:      # TB1
+				if g.has("line"):                                  # TB1: (a picture alone does not tell wine from oil, and luxuries have none yet)
+					var called := style_label(Label.new(), "text")
+					called.text = str(g.name)
+					called.mouse_filter = Control.MOUSE_FILTER_PASS
+					called.custom_minimum_size = Vector2(110, 0)
+					cell.add_child(called)
+				if g.has("line") and int(g.line.needed) > 0:
 					var per := style_label(Label.new(), "text")
 					per.name = "Needed"
 					per.text = str(g.line.text)
@@ -2013,6 +2019,7 @@ func _bar_fill_hover(id: String) -> void:
 				lb.set_meta("track", str(l.track))
 			hover_box.add_child(lb)
 		n += 1
+	NewTime.weekly_tree(hover_box)                           # TB1: (a sunrise is a week: said at once, not half a second later)
 
 
 var _mouse := Vector2(-1, -1)             # where the mouse last was, from its own events

@@ -33,7 +33,8 @@ func run(main) -> void:
 			elif str(l.kind) == "foods":
 				for g in l.foods:
 					_same(tid, str(g.key), int(g.line.needed), str(g.line.text), str(g.line.kind), g.n)
-		ok(ui.hover_box.find_children("Needed*", "Label", true, false).size() > 0, "and says what is needed in a day")
+		var said: Array = ui.hover_box.find_children("Needed*", "Label", true, false)
+		ok(said.size() > 0 and said.all(func(l): return l.text.begins_with(NewTime.weekly(str(TownBar.cfg.words.needed)).trim_suffix("%d"))), "and says it at once in the game's own words: %s" % (said[0].text if said.size() > 0 else ""))
 		ok(ui.hover_panel.get_global_rect().end.x <= m.get_viewport().get_visible_rect().size.x and ui.bar_items["town"].is_visible_in_tree(), "all of it is on the screen")
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
@@ -46,4 +47,4 @@ func run(main) -> void:
 
 func _same(tid: int, key: String, n: int, text: String, kind: String, have) -> void:
 	var told := int(f.game_ui.production._one([tid], key, "wanted"))
-	ok(n == told or told == 0, "%s: %s (%s); the production screen: %d; there: %s" % [key, text, "red" if kind == "short" else "plain", told, str(have).left(160)])
+	ok(n == told or told == 0, "%s: %s (%s); the production screen: %s; there: %s" % [key, text, "red" if kind == "short" else "plain", str(told) if told > 0 else "no record yet", str(have).left(160)])
