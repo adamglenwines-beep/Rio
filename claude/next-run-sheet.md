@@ -642,3 +642,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 10:08 pm. BREAK: piers "should be able to come off the outside of break walls as well. Pretty much anywhere from break walls, peers can come off, inside, outside, end." (Not yet a go to build.)
 - 28 Dec, 10:35 pm. TREES: he made the stone pine needles in Gemini. "Rather than doing 2 or 3 rounds, just do 1 round and then move on."
 - 28 Dec, 10:36 pm. LOOK and NUDGE: "add to do the looks and just really make what decisions it can."
+- 28 Dec, 10:37 pm. LOOK and TREES: one round first; a second or third when the rest of the list is done and he has not said stop.
