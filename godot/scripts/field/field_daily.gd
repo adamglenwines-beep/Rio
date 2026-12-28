@@ -2157,6 +2157,12 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 			live_stores.append({"at": services[i].at, "n": LiveFish.held_food(T, k, key)})
 		if LiveFish.held_food(T, "salt:%d" % i, key) > 0:       # O7
 			live_stores.append({"at": services[i].at, "n": LiveFish.held_food(T, "salt:%d" % i, key)})
+	var on_quay := {}                                          # O11 step 7: what lies on the quay, landed or for a boat: one number
+	for k in T.places:
+		if str(k).begins_with(BoatsLive.Q) and LiveFish.held_food(T, k, key) > 0:
+			on_quay[BoatsLive._spot(k)] = int(on_quay.get(BoatsLive._spot(k), 0)) + LiveFish.held_food(T, k, key)
+	for at in on_quay:
+		live_stores.append({"at": at, "n": on_quay[at]})
 	F.stores = live_stores
 	var land_of := {}
 	for L in T.plan.get("landings", []):
