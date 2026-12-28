@@ -132,7 +132,7 @@ func _N6() -> void:
 	await _click_house(h)
 	await _panel("n6-card")
 	(f.picker_box.get_node("HomeCard") as HomeCard).open_side("up", true)   # UI3: the two boxes stand beside the card, under what the upgrade takes
-	var auto := f.picker_box.find_child("AutoLevel", true, false)
+	var auto: Node = f.picker_box.find_child("AutoLevel", true, false)
 	check(auto != null and str(auto.find_children("*", "Label", true, false)[0].text) == str(CardKit.say("house.auto_level")) % lvl, "the box names the level of this house")
 	await m.play("play_test")._in_press("AutoLevel", f.picker_box)
 	f.finish_steps()
