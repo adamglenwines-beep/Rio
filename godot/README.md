@@ -1305,24 +1305,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - To compare: Menu, Test tools, **Stone pines: new / old**. It changes them at once.
 - To adjust: `pine` in `godot/data/trees.json` (how light, how green, how full).
 
-## v1.510 · The store house: new rules and card
-- A store house has room for 100 crates at level 1 and 200 at level 2. A crate of stone takes two places. What is already above that stays; such a store takes a good only when its maker has no room left, up to the first number of its range.
-- Each good has a range. Below the first number it is fetched, up to the second. Then nobody sets out for it until it is low again. The usual ranges need no care.
-- A good can be forbidden here. What is there stays until it is used.
-- Whoever fills a store waits for a full load. Not when the store has none, the food would spoil that night, or the maker has no room left.
-- **The new card:** the space at the top, every good as a picture with its amount and range, where goods come from, where they go, who works here, and the green bar for level 2.
-- Click a good: two handles, minus and plus, "Never store it here", and its ways as arcs in the town. Blue comes in, gold goes out, red has no way there.
-- Click the + behind "Supplied by" or "Deliver to": the town goes grey and every place you can pick lights up. Click as many as you like, then Done. Nothing picked: the nearest.
-- Porters, mules and carts can be given to one store. They then work only for it. Level 2 has places for 5 porters, level 1 for 3.
-- Over the store, while its card is open: "Requested" (still wanted, nobody bringing it) and "On the way".
-- The "!" at the top is only there when something is wrong: "Full", "No supplier", "No way there".
-- The dockhouse has the same card and the same rules: 100, 150, 200 and 300 places by its level.
-- Numbers: `data/store_house.json`.
-- When no store takes a good, it goes straight to the stalls that sell it, also to a stall nobody keeps.
-- Only one card is open at a time: opening a house closes the store's card, and the other way round.
-- There is always room for the first 3 crates of what the works use. A store full of timber can no longer keep the baker's flour out.
-- Measured: in two test towns, over 8 and 10 days, about as many families get each good as before the change (a little less salted fish, a little more fresh food).
-
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
