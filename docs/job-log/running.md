@@ -3,7 +3,6 @@
 |---|---|---|---|
 | FPS1 with HI1 (what costs frames in a late town; High faster) | 11:32 | Opus 5.6 | high |
 | LD1 (less route planning after loading) | 11:32 | Opus 5.6 | high |
-| PL1 (easier placing of buildings) | 12:20 | Opus 5.6 | high |
 | ST1 (stairs and ramps built stone by stone) | 13:10 | Opus 5.6 | high |
 | BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
 | LOOK3 (calmer piazza stones) | 13:00 | Opus 5.6 | medium |
