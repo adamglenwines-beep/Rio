@@ -26,6 +26,7 @@ func _ready() -> void:
 
 ## A new game: the ways of the old town's carriers.
 func forget() -> void:
+	_rounds = {}                                               # O6
 	_paths = {}
 	_ways = {}
 	_paths_were = {}
