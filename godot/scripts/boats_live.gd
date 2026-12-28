@@ -305,7 +305,7 @@ static func _boat(f, T: Dictionary, r: Dictionary, key: String, docks: Dictionar
 	var from := float(Coin.hour(float(SeaSpeed.cfg.route.leave))) if not SeaSpeed.cfg.is_empty() else 8.0
 	if r.has("go"):
 		from = Coin.hour(clampf(float(r.go.out_from) + float(r.go.get("late", 0.0)), 0.0, 1.0))
-	var stopped := bool(r.get("no_dock", false)) or bool(r.get("no_depth", false)) or (Routes.paused(r) and not bool(r.get("loading", false)))   # (UI1: one that is loading today still sails)
+	var stopped := bool(r.get("no_dock", false)) or bool(r.get("no_depth", false))
 	return {"id": int(r.id), "good": g if _stock_good(g) else GoodsLive.key_of(g), "sum": g, "key": key, "land": land, "day": day + in_days, "hour": from, "every": Routes.every(r), "take": 0 if stopped else take,
 		"sails": bool(r.get("loading", false)), "keep": int(Routes.cfg.keep.get(g, 0))}
 
@@ -315,7 +315,7 @@ static func sig(tid: int) -> int:
 	var h := 17                                                # (asked at every step of the rules: numbers, no lists)
 	for r in Routes.list:
 		if int(r.from) == tid or int(r.to) == tid:
-			h = _mix(h, int(r.id) * 64 + Routes.every(r) * 8 + (1 if Routes.is_land(r) else 0) + (2 if bool(r.get("no_dock", false)) else 0) + (4 if bool(r.get("no_depth", false)) else 0) + (1 << 30 if Routes.paused(r) else 0))
+			h = _mix(h, int(r.id) * 64 + Routes.every(r) * 8 + (1 if Routes.is_land(r) else 0) + (2 if bool(r.get("no_dock", false)) else 0) + (4 if bool(r.get("no_depth", false)) else 0))
 			h = _mix(_mix(h, str(r.good).hash()), str(r.boat).hash())
 	var post: Dictionary = Towns.book(tid).get("post", {})
 	for w in ["export", "import"]:

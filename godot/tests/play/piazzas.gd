@@ -604,8 +604,8 @@ func _b5_test() -> void:
 			await game.get_tree().process_frame
 		c1_note = "%s; the store house's card has no + for mules" % how
 		if game.field.picker.visible and await _in_press("MuleMore", game.field.picker):
-			c1 = int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0)) == 1
-			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0))]
+			c1 = int(Carrying.locks(b).get(Carrying.key_service(sa), 0)) == 1
+			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(Carrying.locks(b).get(Carrying.key_service(sa), 0))]
 		await _b5_shot("8-mule")
 	ok = ok and c1
 	out.append("C1 mule lock: %s" % (c1_note if c1 else "FAILED: " + c1_note))

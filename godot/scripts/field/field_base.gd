@@ -122,8 +122,6 @@ var walls_laid := {}                        # S4: a breakwall in stone -> [its p
 var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
 static var _flags := {}
 var berths_on := true                          # H2: Test tools / --noberths
-var dock_pick := ""                                          # UI1: the line picked on the dock card's page (Routes.key_of, or a boat's)
-var dock_box := ""                                           # UI1: the box open over the dock card ("" / "new" a new route / "here" the dock itself)
 var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
 ## saved); worked out again when its size changes. Ground before levelling (height_raw).
@@ -145,6 +143,8 @@ var press_house = null                     # O2: the house under the pointer whi
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var deliver_view: DeliverView               # O12: "Deliver to" on the map
+var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5
 var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
@@ -160,6 +160,7 @@ static var V := {}
 ## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
+var _led_near := {}                          # O11: a way of _land_ways that was led round a house -> the ground that was looked at for it
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
