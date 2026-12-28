@@ -157,7 +157,7 @@ static func _boat_or_rod(T: Dictionary, was: Array) -> void:
 	var had := {}                                              # house -> its families that have had their fish today
 	for L in was:
 		if bool(L.get("landed", false)) and str(L.get("good", "fish")) == "fish":
-			(had.get_or_add(str(L.house).trim_suffix(Angling.MARK), []) as Array).append_array(L.get("own", []))
+			(had.get_or_add(str(L.house).trim_suffix(Angling.MARK), []) as Array).append_array((L.get("own", []) as Array) + (L.get("gave", []) as Array))
 	var now := {}
 	for L in T.plan.get("landings", []):
 		now[str(L.house)] = true
@@ -697,6 +697,7 @@ static func _in_turn(D: LiveDay, own: int, key: String, cls: int, t: float) -> b
 ## A boat lands (or a house has made its goods).
 static func _land(T: Dictionary, L: Dictionary, day: int) -> void:
 	L["landed"] = true
+	OwnFood.share(T, L)                                       # FOOD1: a family that wants other food today sends its own crate on with the rest
 	var own: Array = L.get("own", [])
 	var lg := str(L.get("good", "fish"))
 	if GoodsLive.has(lg):                                     # O11
@@ -1178,7 +1179,7 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 				one = j
 				continue
 			if want == null:
-				want = wanted_foods(T, s.fam)
+				want = OwnFood.wants(T, s.S, wanted_foods(T, s.fam))
 				best_rank = _rank_of(options[one], want)
 				best = one if best_rank < 1e18 else -1
 				best_rank = minf(best_rank, 1e18)

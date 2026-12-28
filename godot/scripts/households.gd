@@ -1550,6 +1550,17 @@ static func delicacy(had: Dictionary) -> Dictionary:
 	return out
 
 
+## FOOD1: who ate a delicacy at one of its last sunrises. logs: {family: [the foods it ate, the last one at the end]} (live_fish.gd ate_log).
+static func delicacy_of(logs: Dictionary) -> Dictionary:
+	ready()
+	var out := {}
+	for f in logs:
+		for g in cfg.needs.delicacy.goods:
+			if (logs[f] as Array).has(g):
+				out[f] = str(g).replace("_", " ")
+	return out
+
+
 ## How many floors of a house may hold families, by the level its families have reached.
 static func family_floors(level: int) -> int:
 	ready()
