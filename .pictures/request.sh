@@ -1,5 +1,6 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/fixa/base'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fixa'
-LIMIT=1500
+AT='/home/user/wt/dayend'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dayend'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/fixa/b_house_card.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/house_card.gd' '--parts=TALL,UPGRADE')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/dayend/e270.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/dayend/run_in.sh' 'town270' 'times' '4' '--qasave=town270')
+export QUIET='900'

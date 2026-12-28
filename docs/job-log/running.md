@@ -1,8 +1,11 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| BW1 part 2 (calm water behind the wall; branch `wt-bay`) | 16:15 | Opus 5.6 | high |
+| ST1 (stairs and ramps built stone by stone) | 13:10 | Opus 5.6 | high |
+| BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
 | DAYEND1 (the stop at the end of a day) | 13:35 | Opus 5.6 | high |
 | HC1 (hand carts for the dockworkers) | 13:25 | Opus 5.6 | high |
-| FIX1 (small faults from the handover; branch `wt-fixa`) | 16:40 | Opus 5.6 | high |
-| LOOK23C (third round, ground and piazza; branch `wt-lookc`) | 16:40 | Opus 5.6 | medium |
+| TREE1b (stone pine, round 2) | 14:05 | Opus 5.6 | medium |
+| LOOK2b (the ground shows use, round 2) | 14:05 | Opus 5.6 | medium |
+| FOOD1 (families that make food, and wrong advice on the production screen) | 14:20 | Opus 5.6 | high |
+| LEAF1 (trees keep their leaves from far off) | 14:45 | Opus 5.6 | medium |

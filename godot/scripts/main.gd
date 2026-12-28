@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.527 · Hand carts for the dockworkers"
+const VERSION := "v1.520 · Less painted that nobody sees"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -1882,7 +1882,7 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
-	if what in ["use", "use2"] and hill_grass != null:                   # LOOK2
+	if what == "use" and hill_grass != null:                   # LOOK2
 		hill_grass.cover.use.work()
 		hill_grass.cover.replant()
 	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them

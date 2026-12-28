@@ -51,7 +51,7 @@ static func rules() -> Dictionary:
 # ---------------------------------------------------------------- the plan
 
 ## The plan of a town's day is made (field_daily.live_plan): what is wanted where. stores: [[key, spot], ...]; way(a, b) = effort.
-static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: Callable) -> void:
+static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: Callable, breathe := Callable()) -> void:
 	if not on():
 		return
 	var L := Limits.of(Towns.book(tid))
@@ -64,11 +64,11 @@ static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: 
 		if str(h.get("kind", "")) != "annex" and int(h.get("town", 0)) == tid and int(h.get("families", 1)) > 0:
 			homes.append([f.house_id(h), h.m, Play.plot_id(h)])
 	var wrights: Dictionary = f.boatwrights(tid) if places.any(func(p): return p.kind == "boatyard") else {}
-	lay(LiveFish.towns.get(tid, {}), w, P, stores, way, places, homes, wrights, Towns.book(tid), L.reserves)
+	await lay(LiveFish.towns.get(tid, {}), w, P, stores, way, places, homes, wrights, Towns.book(tid), L.reserves, breathe)
 
 
 ## The same without the field (tests). places: [{"kind", "at"}] the finished buildings; homes: [[house, spot, plot], ...]; wrights: {plot: true}.
-static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way: Callable, places: Array, homes: Array, wrights: Dictionary, book: Dictionary, reserves: Dictionary) -> void:
+static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way: Callable, places: Array, homes: Array, wrights: Dictionary, book: Dictionary, reserves: Dictionary, breathe := Callable()) -> void:
 	P["works"] = []
 	var first := (P.links as Array).size()
 	var most := {}
@@ -95,9 +95,13 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 			most[U.lasts] = Keeping.enough(book, U.lasts)
 		P.works.append(U)
 		_bring(T, P, stores, U, {str(W.good): int(W.n) * int(W.each)}, "workshops", way, _carriers(who, fams), reserves)
+		if breathe.is_valid() and await breathe.call():
+			return
 	# 2. the kilns and mills
 	var R := rules()
 	for p in places:
+		if breathe.is_valid() and await breathe.call():
+			return
 		var kind: String = p.kind
 		if not R.has(kind):
 			continue

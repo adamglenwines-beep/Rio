@@ -16,7 +16,6 @@ var bad := 0
 func run(main) -> void:
 	m = main
 	f = m.field
-	preload("res://scripts/step_works.gd").at_once()           # (ST1: they stand at once here, as before; step by step: step_works.gd)
 	var was := loading
 	loading = {}
 	if was.is_empty():

@@ -58,16 +58,6 @@ uniform vec3 use_patch = vec3(1.0, 0.5, 0.35);
 uniform vec3 use_thin = vec3(0.84, 0.79, 0.72);
 uniform vec3 use_tone = vec3(0.92, 0.85, 0.75);
 uniform vec3 use_green = vec3(0.76, 0.84, 0.66);
-// LOOK2b (use_on = 2): use_tex's green = tracks; numbers: data/ground.json -> use -> two -> paint
-uniform vec2 use2_edge = vec2(0.48, 0.6);
-uniform float use2_ragged = 0.5;
-uniform float use2_soft = 0.14;
-uniform float use2_warp = 2.4;
-uniform vec3 use2_dust = vec3(1.12, 1.1, 1.06);
-uniform vec3 use2_core = vec3(0.8, 0.75, 0.68);
-uniform float use2_mottle = 1.6;
-uniform vec3 use2_grass = vec3(0.62, 0.7, 0.5);
-uniform vec3 use2_stones = vec3(0.5, 1.35, 0.6);
 // Rock and pebbles (v1.47, data/ground.json -> rock). One file holds both, to stay inside the
 // browser's limit on textures per material: cliff rock in the colour, beach pebbles (grey) in
 // the alpha. Rock is looked up from the three sides and mixed by which way the ground faces, so
@@ -257,22 +247,7 @@ void fragment() {
 	// ground below (its stones) are the last to be covered.
 	vec2 wear_here = texture(wear_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).rg;
 	float worn = wear_here.r * wear_amount * spot.z;
-	float trod = 0.0;           // LOOK2b: a track; how far inside the earth; how dark the grass beside it
-	float inside = 0.0;
-	float by_earth = 0.0;
-	if (use_on > 1.5) {
-		vec2 used2 = texture(use_tex, (spot.xy + (vec2(n2, n3) - 0.5) * use2_warp - wear_rect.xy) * wear_rect.zw).rg * spot.z * smoothstep(1.3, 2.2, wp.y);
-		worn = max(worn * mix(use_rim.x, use_rim.y, smoothstep(0.0, 0.5, used2.r)), used2.r);
-		if (worn > 0.0) {
-			float on_way = clamp(used2.g * 4.0, 0.0, 1.0);      // (a track fades out into the grass, with loose patches, where a worn place has a ragged rim)
-			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.47).r - 0.42) * use2_ragged * (1.0 - 0.5 * on_way)) * min(1.0, worn * 3.0);
-			inside = worn;
-			by_earth = smoothstep(0.02, 0.4, used2.r) * mix(0.35, 1.0, smoothstep(use2_edge.x - 0.45, use2_edge.x, worn));
-			worn = smoothstep(use2_edge.x - use2_soft * on_way, use2_edge.y + use2_soft * on_way, worn);
-			trod = used2.g;
-			by_earth *= (1.0 - 0.6 * on_way) * (1.0 - worn) * (1.0 - w_soil);
-		}
-	} else if (use_on > 0.5) {      // LOOK2: wide where many go, narrow where nobody does, and worn through in patches among the houses (GroundUse.bare_at reckons the same)
+	if (use_on > 0.5) {      // LOOK2: wide where many go, narrow where nobody does, and worn through in patches among the houses (GroundUse.bare_at reckons the same)
 		float used = texture(use_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).r * spot.z * smoothstep(1.3, 2.2, wp.y);
 		worn = max(worn * mix(use_rim.x, use_rim.y, smoothstep(0.0, 0.5, used)), used);
 		worn += dot(vec3(n2, n1, n3) - 0.5, use_patch) * min(1.0, worn * 3.0) - (nh.b - 0.5) * 0.4 * tex_amount * min(1.0, worn * 3.0);
@@ -286,15 +261,7 @@ void fragment() {
 	gravel *= smoothstep(0.42, 0.66, abs(lies.y) / max(length(lies), 1e-9));      // (none on a steep bank: it would be drawn out into streaks there, and loose stones roll down)
 	worn = max(worn, smoothstep(0.2, 0.55, gravel * 1.2 + (n2 - 0.5) * 0.6));
 	vec3 packed = wear_colour * g_packed;
-	if (use_on > 1.5) {         // LOOK2b: pale dust at the rim and on the tracks, darker packed earth further in, in patches, and small stones
-		float deep = smoothstep(0.0, 0.4, inside - use2_edge.y + ((n2 + n3) * 0.5 - 0.5) * use2_mottle) * (1.0 - smoothstep(0.25, 0.7, trod));
-		packed *= mix(use2_dust, use2_core, deep);
-		if (worn > 0.3 && use2_stones.x > 0.0) {
-			float lie = use2_stones.x * smoothstep(0.35, 0.6, n1 * 0.4 + n2 * 0.6 + 0.1 * (1.0 - deep)) * (1.0 - 0.8 * smoothstep(0.3, 0.7, trod));
-			float st = texture(rock_tex, mat2(vec2(0.574, -0.819), vec2(0.819, 0.574)) * wp.xz * 0.27 + vec2(0.4, 0.17)).a / MEAN_ROCK_PEBBLE.a;
-			packed *= mix(1.0, mix(use2_stones.z, use2_stones.y, smoothstep(0.7, 1.3, st)), lie * worn);
-		}
-	} else if (use_on > 0.5) {
+	if (use_on > 0.5) {
 		packed *= use_tone * mix(use_thin, vec3(1.0), worn * worn);
 	}
 	if (worn > 0.0) {
@@ -348,7 +315,6 @@ void fragment() {
 				c = mix(c, mix(bare_earth, cliff_pale, smoothstep(0.5, 0.75, nh_dry.b + (n3 - 0.5) * 0.3) * (1.0 - smoothstep(0.2, 0.42, steep))) * grit * (0.8 + 0.4 * n3), bare * 0.85);
 			}
 		}
-		c *= mix(vec3(1.0), use2_grass, by_earth);
 		c = mix(c, packed, worn * 0.92);
 		ground_w *= 1.0 - relief * rk;
 		ground_w *= 1.0 - relief * smoothstep(1.3, 0.4, wp.y);

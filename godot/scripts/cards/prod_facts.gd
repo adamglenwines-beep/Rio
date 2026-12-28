@@ -196,12 +196,7 @@ static func job_of(trade: String) -> String:
 
 ## What would mend it, as far as the game knows: {"words", "pic", "sub", "at" (a place to look, or null), "n" (families idle, or loads waiting), "waits": bool}. {} = nothing known.
 ## R = the good's line of rows(). The reasons are the ones its makers and stalls gave that day; the words are in cards.json -> production -> mend.
-## FOOD1: that is what the day's own reasons say (said); the finder of the first cause (FixFacts) puts it right where it knows better.
 static func mend(ids: Array, R: Dictionary) -> Dictionary:
-	return FixFacts.better(ids, R, said(ids, R))
-
-
-static func said(ids: Array, R: Dictionary) -> Dictionary:
 	var key := str(R.key)
 	var short := int(R.short)
 	if short <= 0 and not bool(R.stopped):
@@ -217,8 +212,6 @@ static func said(ids: Array, R: Dictionary) -> Dictionary:
 			continue
 		if str(w.get("id", "")).begins_with("route"):
 			why = "route"
-		if why == "no_input" and FixFacts.lies_plenty(w):             # FOOD1: hundreds of it lie in store, and what he keeps back is not in the way: it is not for want of it
-			continue
 		if not own.has(why):
 			own[why] = {"n": 0, "at": w.get("at"), "input": str(w.get("input", "")), "town": int(w.town)}
 		own[why].n += maxi(1, int(w.get("n", 1)))
@@ -250,19 +243,6 @@ static func said(ids: Array, R: Dictionary) -> Dictionary:
 		return {}
 	if plenty:
 		return {"words": str(M.stalls.words), "pic": str(M.stalls.pic), "sub": str(M.stalls.sub) % int(spare), "at": null, "n": 0, "why": "stalls"}
-	return more_of(ids, R)
-
-
-## FOOD1: "Add a %s family" with the word in it: "a potter", "an olive grower".
-static func one_more(line: String, word: String) -> String:
-	return (line.replace(" a %s", " an %s") if word.left(1).to_lower() in ["a", "e", "i", "o", "u"] else line) % word
-
-
-## More of it has to be made (or brought): how many families, of which trade.
-static func more_of(ids: Array, R: Dictionary) -> Dictionary:
-	var key := str(R.key)
-	var short := int(R.short)
-	var M: Dictionary = CardKit.cfg.production.mend
 	if key == "food":                                             # (any food would do: which one is his to choose)
 		return {}
 	var fams := 0
@@ -277,7 +257,7 @@ static func more_of(ids: Array, R: Dictionary) -> Dictionary:
 			return {}
 		if trade == "":
 			return {"words": str(M.bring.words), "pic": "tartana", "sub": "", "at": null, "n": 0, "why": "bring"}
-		return {"words": one_more(str(M.nobody.words), job_of(trade)) if Trades.cfg.trades.has(trade) else one_more(str(M.nobody.works), trade.replace("_", " ")), "pic": maker_pic(key), "sub": "", "at": null, "n": 0, "why": "nobody"}
+		return {"words": str(M.nobody.words) % job_of(trade) if Trades.cfg.trades.has(trade) else str(M.nobody.works) % trade.replace("_", " "), "pic": maker_pic(key), "sub": "", "at": null, "n": 0, "why": "nobody"}
 	if trade == "" or not Trades.cfg.trades.has(trade):
 		return {}
 	var per := float(amount) / float(fams) * serves(key)

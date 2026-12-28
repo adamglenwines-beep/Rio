@@ -23,6 +23,7 @@ static func on_maps(p: Vector2) -> bool:
 
 var _click_pos := Vector2.ZERO
 var _planned := []                           # every plot of the plan, untouched (v1.34)
+var _ray := []                              # R1: the line of sight through the pointer: [from, which way]
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var blocked := 0                             # how many plots are left empty for that reason
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
@@ -346,16 +347,24 @@ func _re_settle(by_parts: bool) -> void:
 				_rest_ground()
 				plots.houses = houses_was, "the families' day"],
 			[_trades_ahead.bind(houses_new), "the families' day", "trades ahead"],      # O4
-			[func():
-				plots.houses = houses_new
-				_rest_day()
-				plots.houses = houses_was, "the families' day"],
+			# DAYEND1 (28 Dec 2026): and the families' look itself in three: the trades, the needs, what follows from them (all at once: 0.1 s in a town of 630 families)
+			[_with_houses.bind(houses_new, _rest_day_trades), "the families' day", "trades"],
+			[_with_houses.bind(houses_new, _households_needs), "the families' day", "needs"],
+			[_with_houses.bind(houses_new, _rest_day_after), "the families' day", "after the needs"],
 			[func():
 				plots.houses = houses_new
 				_rest_drawing(t0, t1), "the families' day"],
 		]
 		return
 	_refresh_rest(t0, t1)
+
+
+## One part of the families' day, with the new houses in their places only for as long as it lasts.
+func _with_houses(houses_new: Array, part: Callable) -> void:
+	var houses_was: Array = plots.houses
+	plots.houses = houses_new
+	part.call()
+	plots.houses = houses_was
 
 
 ## V3: what the rules still have to work out of the last rebuild is done at once (its drawing goes on over the next frames).
@@ -413,12 +422,25 @@ func _rest_ground() -> void:
 
 ## 2. The towns' trades and the families' needs.
 func _rest_day() -> void:
+	_rest_day_trades()
+	_households_needs()
+	_rest_day_after()
+
+
+var _levels_were := ""
+func _rest_day_trades() -> void:
 	var _fz := Time.get_ticks_usec()
-	var lv_before := str(households.house_levels) if households != null else ""
+	_levels_were = str(households.house_levels) if households != null else ""
 	if _sites_due:                                          # W1
 		_clicked_before()
-	_households_turn()
-	if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
+	_households_trades()
+	FreezeLog.part("the families' day", _fz)
+
+
+func _rest_day_after() -> void:
+	var _fz := Time.get_ticks_usec()
+	_households_after()
+	if households != null and str(households.house_levels) != _levels_were:   # U1: a house moved up in this look
 		_level_floors()
 		_floors()
 	if _sites_due:                                          # W1: the houses have had theirs
@@ -3098,8 +3120,6 @@ func cannot_remove(i: int) -> String:
 		for o in services:
 			if o != gone and Towns.is_stall(str(o.kind)) and Towns.on_piazza(gone.at, o.at):
 				return "Delete its stalls first: a piazzetta cannot go while stalls stand on it."
-	if str(gone.kind) == "breakwall" and gone.has("pts") and not gone.has("site") and breakwalls().holds(gone) != "":   # BW1: not while a pier starts from it
-		return breakwalls().holds(gone)
 	if str(gone.kind) == "quay" and quays().holds(gone) != "":   # Q1
 		return str(Quay.cfg.words.stands) % quays().holds(gone)
 	return ""
@@ -3992,7 +4012,6 @@ func _process(delta: float) -> void:
 	_fz = FreezeLog.part("trading boats", _fz)
 	_build_sites(delta)
 	harbour_sites().look()                                 # K-quay
-	stairs().works.look()                                  # ST1
 	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
@@ -4408,7 +4427,7 @@ func _unhandled_input(e: InputEvent) -> void:
 						_update_ghost()
 					_draw_preview()
 			KEY_V:
-				if quays().drawing() or wall_drawing():               # D3, BW1: the next stretch of the quay or the breakwall straight or curved
+				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
 				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back():   # K7: the last wall
@@ -5032,7 +5051,6 @@ func drop_half_done() -> void:
 	terraces().drop()                                         # K7
 	gaps().closes()                                           # N14, N15
 	wall_pts = []
-	wall_bent = []
 	wall_tint = []
 	wall_why = ""
 	pier_pts = []

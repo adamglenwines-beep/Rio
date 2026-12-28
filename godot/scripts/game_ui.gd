@@ -179,7 +179,6 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
-	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
 	add_child(chain)
@@ -601,19 +600,16 @@ func _key_hint(keys: Array, word: String, action: Callable, row: HBoxContainer =
 	box.add_child(l)
 
 
-## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing. (BW1: the Breakwall tool's too.)
+## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing.
 func _quay_row() -> void:
-	var wall: bool = field.wall_drawing()
-	if wall:
-		Breakwall.ready()
 	var T: Dictionary = Quay.cfg.words
 	for c: bool in [false, true]:
-		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str((Breakwall.cfg.words if wall else T)["curved" if c else "straight"]), func(): field.quays().bend(c))
+		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str(T.curved if c else T.straight), func(): field.quays().bend(c))
 		b.name = "Quay_curved" if c else "Quay_straight"
 		style_button(b, field.quays().curved == c)
 	_key_hint(["V"], str(T.swap), func(): field.quays().bend(not field.quays().curved), strip_cards)
-	_key_hint(["Enter", "Right-click"], "Finish", field.wall_finish if wall else field.quays().finish, strip_cards)
-	_key_hint(["Backspace"], "Undo point", field.wall_undo if wall else field.quays().undo, strip_cards)
+	_key_hint(["Enter", "Right-click"], "Finish", field.quays().finish, strip_cards)
+	_key_hint(["Backspace"], "Undo point", field.quays().undo, strip_cards)
 	_key_hint(["Esc"], "Give up", field.quays().again, strip_cards)
 
 
@@ -1231,7 +1227,7 @@ func _fill_strip() -> void:
 							gap.custom_minimum_size = Vector2(float(cfg.bar.set_gap), 0)
 							strip_cards.add_child(gap)
 						_tall_card(k, s, take).name = "Card_" + k
-			if not cards_open and (field.quays().drawing() and Quay.on() or field.wall_drawing()):
+			if not cards_open and field.quays().drawing() and Quay.on():
 				_quay_row()
 			if not cards_open:                                       # PL1
 				field.place_help.level_row(strip_cards)
@@ -2265,8 +2261,3 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		hb.visible = false
 		bb.visible = false
 		_zone_each.append({"pid": pid, "hammer": hb, "bin": bb})
-
-
-## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
-func _fix_facts(tid: int) -> Dictionary:
-	return WhyFacts.of(field, tid) if is_instance_valid(field) else {}
