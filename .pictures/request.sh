@@ -1,5 +1,5 @@
-AT='/home/user/wt/dock'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dock'
-LIMIT=2400
+AT='/home/user/wt/who'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-who'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/dock/far-berth.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--berthtest' '--berthshots=/tmp/claude-0/s/694582732614/scratchpad/dock/berth/')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/who3/p-w.log' 'env' 'VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/who_words.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/who3/p-w')
