@@ -1179,6 +1179,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.499 · Potted plants with real leaves and flowers
+- **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
+- **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
+- **Pots of worn clay,** with a lighter, chalky rim and a little damp low down. Each town's clay still gives them its colour.
+- **Each house still has its own flower colours.** Purple, white and yellow flowers and daisies keep theirs, as before.
+- **The cactus is mended:** every pad grows out of the one below it.
+- **Lighter to draw:** a third fewer triangles close up, and each piece is drawn in one go where it took 3 to 17. Farther off it changes to two lighter versions made for it. In streets full of flowers the whole picture has up to 9% fewer triangles; in one close view it had 1% more. Your card has not timed it yet.
+- Notes: `tools/kit/props/PLANTS.md`. Views and timings: `tests/qa/plants_views.gd`.
+- Still to come: the vegetables, and the wooden, wicker and iron things.
+
 ## v1.498 · The dock's Boats page
 - **The dock card's Boats page is new** (UI5, after `docs/mockups/new-cards/dock-boats.png` and `dock-boats-order.png`): every boat of the town and its job, each with its picture, what it carries and when it is there or home. Boats that do the same share a row ("×3").
 - **The map** shows each boat where it is now, with its hour. A click on a row or on a boat marks both. Several boats in one place are one picture with their number; another click picks the next of them.
