@@ -242,13 +242,14 @@ func finish() -> bool:
 		return false
 	draft = Terraces.Draft.new(draft.from.at, _stands(draft.from.at), draft.from.K, {}, null, draft.high)      # (looked at afresh: the town may have changed while he was drawing)
 	plan = draft.to(f._hover)
-	plan["soil"] = soil_of(plan)                               # O13
+	var S := Terraces.shape(plan) if plan.ok else {}
+	plan["soil"] = soil_of(plan, S)                            # O13
 	var why := check(plan)
 	if why != "":
 		if not begun(plan):                                    # (too short yet is no refusal: the row under the hint says so)
 			_say(why)
 	else:
-		plans.open_new(draft, plan, f._hover)
+		plans.open_new(draft, plan, f._hover, S)
 		draft = null                                           # (Esc drops the plan: nothing is being drawn then; Backspace begins it again)
 	_redraw()
 	return true
