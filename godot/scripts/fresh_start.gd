@@ -663,7 +663,8 @@ func _reflex() -> void:
 		for sv in field.services:
 			if Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == int(tid):
 				stables += 1
-		if RC.is_empty() or int(_carry_short[tid]) < int(RC.days) or stables >= int(RC.most) or Play.families(int(tid)) < int(RC.families_least) * (stables + 1):
+		var anyway: bool = stables == 0 and Play.families(int(tid)) >= int(RC.get("anyway_families", 1 << 30))   # (O11 step 6)
+		if RC.is_empty() or (int(_carry_short[tid]) < int(RC.days) and not anyway) or stables >= int(RC.most) or Play.families(int(tid)) < int(RC.families_least) * (stables + 1):
 			continue
 		var cb := Towns.book(int(tid))
 		if int(cb.purse) < Coin.cost("mule_stable") + int(RC.keep_coin):
@@ -679,7 +680,7 @@ func _reflex() -> void:
 			_carry_short[tid] = 0
 			if not _stable_day.has(tid):
 				_stable_day[tid] = day
-			_say("%s has had goods waiting for a carrier %d days running: it builds a %s (%s) at %s; purse now %d" % [str(cb.name), int(RC.days), str(Households.cfg.services[st_kind].name), Coin.price(st_kind), field.services[-1].at, int(cb.purse)])
+			_say("%s %s: it builds a %s (%s) at %s; purse now %d" % [str(cb.name), "has %d families" % Play.families(int(tid)) if anyway else "has had goods waiting for a carrier %d days running" % int(RC.days), str(Households.cfg.services[st_kind].name), Coin.price(st_kind), field.services[-1].at, int(cb.purse)])
 	for word in R.get("blocked", {}):                         # the next step waits for stone (or wood): one more quarry family
 		var have := 0
 		for h0 in field.plots.houses:
