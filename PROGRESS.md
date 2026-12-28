@@ -191,7 +191,14 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **FS1, v1.507:** Placed buildings stand closer to lanes and houses, with paving and things that suit them where the ground is level; a church's bare terrace is paved.
 - **UI3, v1.508:** The house card is new, as in the approved picture: dark, at the left, families with names, needs as round pictures, and a box beside it with the details.
 - **TREE1, v1.509:** Stone pines wear the needles from your sheet, in three crowns with dark hollows and gaps; Test tools switches between new and old.
-- Where it is: v1.509 is out. Built and next: SH1 with UI4 (wt-shop), REST1 (wt-rest), LIM1 (wt-lim). At work (docs/job-log/running.md): FPS1 with HI1, LD1, the click, LOOK1 to LOOK3, PL1. Then ST1, BW1, HC1, WHY1, second rounds, S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **SH1, v1.510:** A store house has room for 100 (200 at level 2), fetches a good below one number and fills to another, waits for full loads, and has a new card with its own routes and workers.
+- **LOOK1, v1.511:** Test tools, Look, Light sliders: six sliders for sun, warmth, shade, blue shade, colours and haze, at once in your own town. F2: old and new. Keep this packs your numbers.
+- **LOOK2, v1.512:** Bare earth before doors, where lanes meet and between houses; small plants in groups. Test tools, Worn ground, switches between new and old.
+- **REST1, v1.513:** A fish boat takes what the town will not eat, instead of sailing empty while fish rot; families fetch furniture even on a day without food.
+- **LIM1, v1.514:** Furniture makers stop when 20 pieces lie in the town; you change the number where you change the others. No timber is kept back except by your own number.
+- **CLICK1, v1.515:** In a big town a road or a building shows at once after the click; the rest follows over the next pictures. A new lane is a pale strip for a moment, until it is paved.
+- **PL1, v1.516:** Choose a building's level while you place it, right-click a Build button to visit those you have, and thin arrows show where the nearest ones stand.
+- Where it is: v1.516 is out. At work (docs/job-log/running.md): FPS1 with HI1, LD1, LOOK3, ST1, BW1, HC1. Then WHY1, second rounds, S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
