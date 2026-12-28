@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET.** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) and the stone pine (TREE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -643,3 +643,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 10:35 pm. TREES: he made the stone pine needles in Gemini. "Rather than doing 2 or 3 rounds, just do 1 round and then move on."
 - 28 Dec, 10:36 pm. LOOK and NUDGE: "add to do the looks and just really make what decisions it can."
 - 28 Dec, 10:37 pm. LOOK and TREES: one round first; a second or third when the rest of the list is done and he has not said stop.
+- 28 Dec, 10:54 pm. PLACE, STEPS, BREAK, HANDCART and the unseen half of WHY: "Add anything that has enough information onto the end of code's run sheet for tonight." They are in Part W of the running list.
