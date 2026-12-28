@@ -283,7 +283,7 @@ func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionar
 	for s in near:
 		if room.intersects(s[2]):
 			by.append(s[1])
-	var stood := hash([by, Terraces.walls.size()])
+	var stood := hash([by, Terraces.walls.map(func(w): return [w.id, w.crop])])
 	var had: Array = _ways.get([a, b], [])
 	if had.is_empty() or had[0] != stood:
 		had = [stood, _find(a, b, T, by)]
@@ -322,7 +322,7 @@ static func _hard_going(f, line: PackedVector2Array, most: float) -> bool:
 	for i in line.size():
 		var p := line[i]
 		var y := PlotField.height(p.x, p.y)
-		if y < 1.3 or f.cut_at(p) or PlotField.valley_parts(p.x, p.y).y > 0.3 or (i > 0 and absf(y - was) > most * p.distance_to(line[i - 1])):
+		if y < 1.3 or f.cut_at(p) or PlotField.valley_parts(p.x, p.y).y > 0.3 or (Terraces.some and Terraces.planted_at(p)) or (i > 0 and absf(y - was) > most * p.distance_to(line[i - 1])):
 			return true
 		was = y
 	return false
