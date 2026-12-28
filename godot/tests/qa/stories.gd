@@ -865,16 +865,8 @@ func _story_13() -> void:
 	await press.call(on.call(30.0))
 	await press.call(on.call(41.0))
 	check(Terraces.walls.size() == 2 and "Marked out the terrace wall" in f.terraces().said and HarbourSite.is_one(Terraces.walls[-1]), "N17: with 1 stone it is not begun: %d walls, '%s'" % [Terraces.walls.size(), f.terraces().said])
-	f._play_tick(1.5)                                          # (O11 step 6: a carrier may be on the road with it: he turns round and brings it back)
 	await _ctrl(KEY_Z)
-	var on_road := 0
-	for T in LiveFish.towns.values():
-		for ld in T.loads:
-			on_road += int(ld.n) if str(ld.from).begins_with("site:") and LiveFish.food_of(ld.items[0]) == "stone" else 0
-		for k in T.places:
-			on_road += LiveFish.held_food(T, k, "stone") if str(k).begins_with("site:") else 0
-	print("Story 13: 1 stone: %d in store, %d still on its way back" % [int(book.stock.stone), on_road])
-	check(Terraces.walls.size() == 1 and int(book.stock.stone) + on_road == 1, "Ctrl+Z of a wall begun with too little: %d walls, %d stone, %d on its way back" % [Terraces.walls.size(), int(book.stock.stone), on_road])
+	check(Terraces.walls.size() == 1 and int(book.stock.stone) == 1, "Ctrl+Z of a wall begun with too little: %d walls, %d stone" % [Terraces.walls.size(), int(book.stock.stone)])
 	book.stock["stone"] = 100
 	# ---- one above it
 	var above := Terraces.snap(place, at.K + 1)

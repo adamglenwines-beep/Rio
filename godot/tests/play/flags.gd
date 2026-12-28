@@ -514,29 +514,28 @@ func run() -> void:
 					notes.append("the Production button did not open the screen (mouse at %s, under it %s, modal %s, disabled %s)" % [str(game.get_viewport().get_mouse_position()), str(hov.get_path()) if hov else "nothing", str(game.get_viewport().gui_get_focus_owner()), str(pbtn.disabled)])
 				var best := ""
 				var bn := 0
-				var went: Dictionary = CarryNow.last_day(CarryNow.town(0)).get("good", {})
-				for g in went:
-					var n := 0
-					for k in went[g]:
-						n += int(went[g][k])
+				for g in game.field.trade_by.get(0, {}).get("carry", {}).get("goods", {}):
+					var G: Dictionary = game.field.trade_by[0].carry.goods[g]
+					var n := int(G.own) + int(G.porter) + int(G.mule) + int(G.cart)
 					if n > bn:
 						best = str(g)
 						bn = n
 				if best == "":
 					notes.append("nothing carried on the last day")
 				else:
-					var gb: Button = pr.row_of.get(best)
+					var gb: Button = null
+					for bt in pr.goods_box.get_children():
+						if bt is Button and (bt as Button).text.begins_with(pr._title(best)):
+							gb = bt
 					if gb == null:
 						ok = false
-						notes.append("no line for %s (screen open %s, goods: %s; Production button at %s)" % [best, str(pr.visible), str(pr.row_of.keys()), str(pbtn.get_global_rect())])
+						notes.append("no button for %s (screen open %s, %d goods: %s; Production button at %s)" % [best, str(pr.visible), pr.goods_box.get_child_count(), str(pr.goods_box.get_children().map(func(c): return c.text if c is Button else c.name).slice(0, 4)), str(pbtn.get_global_rect())])
 					else:
-						(pr.list.get_parent() as ScrollContainer).ensure_control_visible(gb)
-						await game.get_tree().process_frame
 						await _click_control(gb)
 						await game.get_tree().process_frame
-						var told: Node = pr.find_child("FactCarried", true, false)   # UI2: the number of what was carried, by all who carry
-						ok = ok and pr.good == best and told != null and int(told.find_child("N", true, false).text) == bn
-						notes.append("%s: %d carried, the screen says %s" % [best, bn, told.find_child("N", true, false).text if told != null else "nothing"])
+						var want := NewTime.weekly(pr.carry_line([0], best))   # (a sunrise is a week: the screen says "week")
+						ok = ok and pr.good == best and want != "" and NewTime.weekly(pr.summary.text).contains(want)
+						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(game.field.trade_by[0].get("goods", {}).get(best, {})), str(game.field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
@@ -1430,6 +1429,10 @@ func run() -> void:
 			of("piazzas")._pzmarket_test()
 		if arg == "--b5test" and game.field:                       # B5 (v1.192): with --freshstart, under xvfb: the piazzetta and this run's other tools reached by input events only
 			of("piazzas")._b5_test()
+		if arg == "--mulelocktest" and game.field:                 # mules plan C1 (v1.191): with --freshstart: lock a mule to the store house from its card
+			of("carts_and_mules")._mulelock_test()
+		if arg == "--carryordertest" and game.field:               # mules plan C2 (v1.193): with --freshstart: a day short of carrying, with no order and in order
+			of("carts_and_mules")._carryorder_test()
 		if arg == "--cartroadonly" and game.field and not Engine.has_meta("cro_done"):   # carts plan D1: for --savetest: a cart road along the far half of the Capraia shore, put in by the script
 			Engine.set_meta("cro_done", true)
 			var S0: Dictionary = Island.isles[0].cfg.sites
@@ -1705,6 +1708,17 @@ func run() -> void:
 			print("Land route only: second town %d; a stone route by land over %d effort set up as an old save holds it: %s" % [t2o, roundi(e_old), "yes" if str(made_o.why) == "" else "NO: " + str(made_o.why)])
 		if arg == "--nolandroads":                            # carts plan D3: land routes over open ground by mule and porter only, as before v1.196
 			Haul.roads_on = false
+		if arg == "--changeovertest" and game.field:               # carts plan D2 (v1.195): with --freshstart, in a real window: a cart shed built by clicks, its card read
+			of("carts_and_mules")._changeover_test()
+		if arg == "--nochangeover":                           # carts plan D2: the carts' spare work counts for every building site, as before v1.195
+			Carrying.ready()
+			Carrying.cfg.changeover.on = false
+		if arg == "--nocarryorder":                           # mules plan C2: first come, first carried, as before v1.193
+			Carrying.ready()
+			Carrying.cfg.order.on = false
+		if arg == "--nomulelocks":                            # mules plan C1: every lock ignored
+			Carrying.ready()
+			Carrying.cfg["locks"] = false
 		if arg == "--nosecondwells":                          # B4: never asked: a later well always founds a town
 			Towns.ready()
 			Towns.cfg.second_well.on = false
@@ -1900,7 +1914,7 @@ func run() -> void:
 				game.field.game_ui.production.scope = pa[2]
 			game.field.game_ui.production.open(pa[0])
 			if pa.size() > 3:                                    # the day under a pretend mouse: so many days back
-				game.field.game_ui.production.chart._over = maxi(0, game.field.game_ui.production.chart.count() - 1 - int(pa[3]))
+				game.field.game_ui.production.chart._hover = maxi(0, game.field.game_ui.production.chart.count() - 1 - int(pa[3]))
 				game.field.game_ui.production.chart.queue_redraw()
 		if arg.begins_with("--chain=") and game.field and game.field.game_ui:   # v1.170: open the resource chain screen, for pictures: --chain=good
 			game.field.game_ui.production.visible = false
