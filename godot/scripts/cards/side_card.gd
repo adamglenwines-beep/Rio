@@ -19,6 +19,7 @@ var _points := {}                       # id -> {"c": Control, "fill": Callable,
 var _wanted := ""
 var _wanted_t := 0.0
 var _away := 0.0
+var _over_there := false                # FIX1: the box stands on the other side of the building: the way across to it counts as being on it
 var _arcs: Control
 var _mouse := Vector2.ZERO              # where it was seen last
 
@@ -142,6 +143,9 @@ func again() -> void:
 
 func _show(id: String) -> void:
 	var stay := pinned
+	# FIX1: filled anew under the mouse, or while it is kept open: it stays where it is (the view may still be moving, and it jumped to the other side of the building just when one clicked in it)
+	var held := side.position if side != null and side_id == id and (pinned or side.get_global_rect().has_point(_mouse)) else Vector2.INF
+	var there := _over_there
 	close_side()
 	pinned = stay
 	side_id = id
@@ -166,6 +170,10 @@ func _show(id: String) -> void:
 		close_side()
 		return
 	_place_side()
+	if held != Vector2.INF:
+		var view := get_viewport().get_visible_rect().size.y - global_position.y
+		side.position = Vector2(held.x, clampf(held.y, minf(0.0, view - 6.0 - side.size.y), maxf(0.0, view - 6.0 - side.size.y)))
+		_over_there = there
 
 
 ## Beside what it tells about: its top at that line's top, on the screen, and above the tools where it can be.
@@ -180,7 +188,46 @@ func _place_side() -> void:
 	var view := get_viewport().get_visible_rect().size.y - global_position.y
 	var low := view - float(S().foot)
 	y = minf(y, maxf(low - side.size.y, 0.0))
-	side.position = Vector2(card.size.x + float(S().gap), clampf(y, minf(0.0, view - 6.0 - side.size.y), maxf(0.0, view - 6.0 - side.size.y))).round()
+	y = clampf(y, minf(0.0, view - 6.0 - side.size.y), maxf(0.0, view - 6.0 - side.size.y))
+	side.position = Vector2(card.size.x + float(S().gap), y).round()
+	_step_aside(low)
+
+
+## FIX1: the box never lies over the building it tells about: a little higher or lower where that is enough (it still touches its line's height, so that the mouse goes straight across), else on the building's other side.
+## Where neither has room it stays.
+func _step_aside(low: float) -> void:
+	_over_there = false
+	var on := on_screen()
+	if on.size == Vector2.ZERO:
+		return
+	var gap := float(S().gap)
+	var now := Rect2(global_position + side.position, side.size)
+	if now.intersection(on).get_area() <= on.get_area() * float(S().cover):
+		return
+	var c: Control = _points[side_id].c
+	var line := c.get_global_rect().get_center().y if is_instance_valid(c) and c.is_inside_tree() else now.position.y
+	var best := INF
+	for y in [on.position.y - gap - now.size.y, on.end.y + gap]:
+		if y >= global_position.y and y + now.size.y <= global_position.y + low and line > y + 10.0 and line < y + now.size.y - 10.0 and absf(y - now.position.y) < absf(best - now.position.y):
+			best = y
+	if best < INF:
+		side.position.y = roundf(best - global_position.y)
+	elif on.end.x + gap + now.size.x <= get_viewport().get_visible_rect().size.x - 6.0:
+		side.position.x = roundf(on.end.x + gap - global_position.x)
+		_over_there = true
+
+
+## Where the building stands in the picture (its outline); no size = it is not to be seen.
+func on_screen() -> Rect2:
+	var r := Rect2()
+	if f == null or f.cam == null or outline.is_empty():
+		return r
+	for i in outline.size():
+		if f.cam.is_position_behind(outline[i]):
+			return Rect2()
+		var q: Vector2 = f.cam.unproject_position(outline[i])
+		r = Rect2(q, Vector2.ZERO) if i == 0 else r.expand(q)
+	return r.intersection(get_viewport().get_visible_rect())
 
 
 ## A heading of the box, with a line under it; `right` = the names of the columns at its right.
@@ -216,7 +263,7 @@ func _process(delta: float) -> void:
 			_wanted = ""
 	if side != null and not pinned:
 		var m := _mouse
-		var on := card.get_global_rect().merge(side.get_global_rect()).has_point(m) and (card.get_global_rect().grow(4.0).has_point(m) or side.get_global_rect().grow_individual(float(S().gap) + 4.0, 4.0, 4.0, 4.0).has_point(m))
+		var on := card.get_global_rect().merge(side.get_global_rect()).has_point(m) and (_over_there or card.get_global_rect().grow(4.0).has_point(m) or side.get_global_rect().grow_individual(float(S().gap) + 4.0, 4.0, 4.0, 4.0).has_point(m))
 		_away = 0.0 if on else _away + delta
 		if _away > float(S().away_s):
 			close_side()

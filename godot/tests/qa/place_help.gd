@@ -10,7 +10,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["PRICE", "ROOM", "POOR", "OTHERS_LEVELS", "ESC", "VISIT", "ARROWS", "SAVE"]
+	return ["PRICE", "ROOM", "RAISE", "BACK", "POOR", "OTHERS_LEVELS", "ESC", "VISIT", "ARROWS", "SAVE"]
 
 
 ## With --seen: the town behind it, seen from the side as one plays (at = the middle of the picture); else only the panels.
@@ -195,6 +195,101 @@ func _ROOM() -> void:
 	if f.services.size() > n:
 		f.remove_service(f.services[-1].at, f.services[-1])
 	await pt._in_key(KEY_ESCAPE)
+
+
+## FIX1 (28 Dec 2026): the same place, but the bigger one is asked for later, on its card: where there is no room for it the card says so, and nothing is paid.
+func _RAISE() -> void:
+	var q := Vector2.INF
+	var no := 0
+	for lv in [2, 3, 4, 5]:
+		for tid in Towns.ids():
+			f.show_town(tid)
+			q = _joint(lv - 1, lv)
+			no = lv
+			if q != Vector2.INF:
+				break
+		if q != Vector2.INF:
+			break
+	check(q != Vector2.INF, "a joint with room for level %d and not for level %d" % [no - 1, no])
+	if q == Vector2.INF:
+		return
+	_rich()
+	PlaceRules.pick("dockhouse", no - 1)
+	var n: int = f.services.size()
+	check(f.place_service("dockhouse", q) == "" and f.services.size() == n + 1, "a dockhouse of level %d stands there" % (no - 1))
+	if f.services.size() == n:
+		return
+	var s: Dictionary = f.services[-1]
+	var tid: int = int(s.town)
+	_rich(tid)
+	f._fill_service_popup(s)
+	await _frames(4)
+	var b := f.picker_box.find_child("RaiseLevel", true, false) as Button
+	check(b != null and b.disabled, "its card: the upgrade to level %d is dark" % no)
+	if b != null:
+		b.mouse_entered.emit()
+		await _frames(3)
+		await _panel("raise_noroom")
+		check(f.picker_box.find_child("NoRoom", true, false) != null, "and its box says what is in the way")
+		b.mouse_exited.emit()
+	var was := _have(tid)
+	var why: String = f.raise_store(s)
+	check(why != "" and int(s.get("level", 1)) == no - 1 and _have(tid) == was, "raised all the same: refused, nothing paid (%s)" % why)
+	f.close_picker()
+	f.remove_service(s.at, s)
+	# where there is room it goes up as before, all the way
+	for t2 in Towns.ids():
+		f.show_town(t2)
+		q = _joint(5)
+		if q != Vector2.INF:
+			break
+	check(q != Vector2.INF, "a joint with room for level 5")
+	if q != Vector2.INF:
+		PlaceRules.pick("dockhouse", 1)
+		_rich()
+		if f.place_service("dockhouse", q) == "":
+			s = f.services[-1]
+			for lv in range(2, 6):
+				_rich(int(s.town))
+				check(f.raise_store(s) == "" and int(s.level) == lv, "with room it is raised to level %d" % lv)
+			f.remove_service(s.at, s)
+	PlaceRules.pick("dockhouse", 1)
+
+
+## FIX1: what comes back for a building does not depend on how it got its level: half the coin of level 1 (coin.json refund_share), placed high or raised later; and it is what its button says.
+func _BACK() -> void:
+	for kind in ["dockhouse", "store_house"]:
+		var top := 3 if kind == "dockhouse" else 2
+		var got := []
+		for how in ["placed", "raised"]:
+			var q := Vector2.INF
+			PlaceRules.pick(kind, top)
+			for tid in Towns.ids():
+				f.show_town(tid)
+				_rich()
+				q = _joint(top) if kind == "dockhouse" else _ground(kind)
+				if q != Vector2.INF:
+					break
+			check(q != Vector2.INF, "room for a %s of level %d" % [kind, top])
+			if q == Vector2.INF:
+				break
+			if how == "raised":
+				PlaceRules.pick(kind, 1)
+			var why: String = f.place_service(kind, q if kind == "dockhouse" else f.place_spot(kind, q))
+			check(why == "", "a %s is %s (%s)" % [kind, how, why])
+			if why != "":
+				break
+			var s: Dictionary = f.services[-1]
+			while int(s.get("level", 1)) < top and f.raise_store(s) == "":
+				pass
+			var was := _have(int(s.town))
+			var words: String = f._back_words(s)
+			f.remove_service(s.at, s)
+			var now := _have(int(s.town))
+			got.append([int(s.get("level", 1)), now.coin - was.coin, now.stone - was.stone, now.wood - was.wood])
+			check(words == "%d coin" % (now.coin - was.coin), "its button said %s, and that came back" % words)
+		check(got.size() == 2 and got[0] == got[1] and got[0][0] == top and got[0][1] == floori(Coin.cost(kind) * float(Coin.cfg.refund_share)), "a %s of level %d gives back the same, placed so or raised later: [level, coin, stone, timber] %s" % [kind, top, got])
+		PlaceRules.pick(kind, 1)
 
 
 ## Not enough for the level he has picked.
