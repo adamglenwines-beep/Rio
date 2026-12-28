@@ -257,7 +257,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.498 | UI5 | Opus 5.6, high | 18 / 86 | 3.0 | 1 | **365,000** |
 | v1.499 | AS1 | Opus 5.6, high | 18 / 101 | 2.3 | 1 | **365,000** |
 | v1.500 | O16 | Opus 5.6, high | 19 / 79 | 2.7 | 1 | **365,000** |
-| v1.501 | TB1 | Opus 5.6, high | 19 / 79 | 2.7 | 1 | **365,000** |
+| v1.501 | TB1 | Opus 5.6, high | 19 / 79 | in v1.500 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -298,4 +298,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.499 | Potted plants | [old and new](../docs/progress/adam-feedback-2026-12-28/plants-old-and-new.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/plants-in-town.jpg) | Softer reds |
 | v1.500 | Furniture maker | [house and menu](../docs/progress/adam-feedback-2026-12-28/o16-furniture-maker.jpg), [carried, on the boat](../docs/progress/adam-feedback-2026-12-28/o16-furniture-looks.jpg) | A softer violet for the house |
 | v1.501 | Needed per day | [the boxes](../docs/progress/adam-feedback-2026-12-28/tb1-needed-per-day.jpg) | A picture of its own for "goods" instead of the pot; a picture for luxuries |
+| v1.502 | Who delivers where; mixed loads | [the map, the marks, the carts](../docs/progress/adam-feedback-2026-12-28/o12-who-carries-and-where-to.jpg) | Smaller marks where many arrows meet |
 <!-- looks rows end -->
