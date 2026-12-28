@@ -183,14 +183,16 @@ func _loaded() -> void:
 	var T: Dictionary = LiveFish.towns[tid]
 	if _lanes(tid, ld).is_empty():
 		var keys: Array = T.places.keys().filter(func(k): return str(k).get_slice(":", 0) in ["store", "stall", "quay"] and f.live_spot(str(k), T) != null)
+		var far := 15.0
 		for x in keys:
 			for y in keys:
 				var p: Vector2 = f.live_spot(str(x), T)
 				var q: Vector2 = f.live_spot(str(y), T)
-				if x != y and p.distance_to(q) > 15.0 and _lanes(tid, ld).is_empty() and f._cart_way(p, q) and not _lanes(tid, {"from": x, "to": y}).is_empty():
+				if x != y and p.distance_to(q) > far and f._cart_way(p, q):   # (the furthest: it needs its lanes most)
+					far = p.distance_to(q)
 					ld["from"] = str(x)
 					ld["to"] = str(y)
-					ld.arrive = float(ld.arrive) + 2.0
+		ld.arrive = float(ld.arrive) + 2.0
 		print("Hand: sent from %s to %s instead" % [str(ld.from), str(ld.to)])
 	var a: Vector2 = f.live_spot(str(ld.from), T)
 	var b: Vector2 = f.live_spot(str(ld.to), T)
@@ -243,12 +245,14 @@ func _shots() -> void:
 		var o := await _out()
 		if o.is_empty():
 			break
-		var on: Array = f.movers.guests.filter(func(g): return g.has("cart") and g.has("w") and not bool(g.w.get("still", false)))
+		var on := []
+		for i in 300:                                          # (he is drawn a picture or two later)
+			await m.get_tree().process_frame
+			on = f.movers.guests.filter(func(g): return g.has("cart"))
+			if not on.is_empty():
+				break
 		if on.is_empty():
-			Growth.speed = "slow"
-			for i in 20:
-				await m.get_tree().process_frame
-			Growth.speed = "paused"
+			print("Hand: he is not seen: hour %.2f, %d figures, %s" % [f.live_hour(), f.movers.guests.size(), str(o[1])])
 			continue
 		took += 1
 		var w: Dictionary = on[0].w
