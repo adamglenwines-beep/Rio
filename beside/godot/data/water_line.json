@@ -1,0 +1,22 @@
+{
+ "about": "Plan W1 (v1.207): no house plots beyond the water line. A plot is suggested (and so can be approved) only where a family living there would have water in reach: the water need's own measure (households.json needs.water: from which buildings, and reach, the walking effort along the lanes with the piazza as open ground), from a well or second well of the plot's town. Rules in scripts/water_line.gd; the field asks scripts/households.gd for the efforts, the same code the water need uses. Houses built or approved beyond the line stay. A town with no well yet is not limited. on: the rule (Test tools: 'Water line'; flag --nowaterline). The marking shown while the Roads or Approve plots tool is picked: a ribbon along both edges of every lane, green where plots may come, amber in the last part before the limit (from amber_from of the reach), red beyond; step = metres between samples along a lane, ribbon = its width in metres, lift = metres above the lane. hover_m = how near a lane the mouse must be for the hover line. words: {n} the effort, {lim} the reach.",
+ "on": true,
+ "amber_from": 0.85,
+ "step": 3.0,
+ "ribbon": 0.9,
+ "lift": 0.14,
+ "hover_m": 7.0,
+ "colours": {
+  "in": [0.25, 0.75, 0.9, 0.75],
+  "edge": [0.95, 0.72, 0.2, 0.85],
+  "out": [0.9, 0.3, 0.25, 0.85]
+ },
+ "words": {
+  "out": "No plots here: the well is {n} effort away by the lanes, and a family fetches water up to {lim}.",
+  "cut": "No plots here: no lane joins this stretch to a well.",
+  "edge": "Plots may come here, but only just: the well is {n} effort away (limit {lim}).",
+  "in": "In reach of water: the well is {n} effort away (limit {lim}).",
+  "legend": "Blue: in reach of a well, or of a cistern with room. Amber: near the limit. Red: too far for water, so no plots; a cistern (Build, Town and water) would open it.",
+  "stopped": "{n} beyond the water line"
+ }
+}

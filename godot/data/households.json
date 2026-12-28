@@ -602,7 +602,7 @@
   "breakwall": {
    "drawn": true,
    "name": "breakwall",
-   "serves": "shelter for boats; a stone wall in the sea, curved or straight, from the shore or a quay. Piers can start anywhere on it",
+   "serves": "shelter for boats; a stone wall in the sea, drawn as straight runs from the shore or a quay",
    "needs_spring": false,
    "shore": true,
    "harbour": "breakwall",
