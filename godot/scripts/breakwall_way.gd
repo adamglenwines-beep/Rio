@@ -207,7 +207,9 @@ func all() -> Array:
 	_kept = {}
 	for s in walls:
 		var mine := _near_by(s, _list)
-		var w: Dictionary = was[s.pts][1] if was.has(s.pts) and int(was[s.pts][0]) == mine else of(PackedVector2Array(s.pts), _list)
+		if not s.has("side"):                                      # BW1: its harbour stays on the side it had when it was built, whatever is built later: piers stand there
+			s["side"] = f.wall_side(PackedVector2Array(s.pts))
+		var w: Dictionary = was[s.pts][1] if was.has(s.pts) and int(was[s.pts][0]) == mine else of(PackedVector2Array(s.pts), _list, float(s.side))
 		_kept[s.pts] = [mine, w]
 		_list.append([s, w])
 		s["land"] = outline(w)
@@ -255,14 +257,15 @@ func waits() -> bool:
 
 ## The way of a wall along these corners (one that stands, or one being drawn). before = the walls that stand already, as all() gives them.
 ## A10: with the pointer still on the corner clicked last, the last run has no length, and a wall of one such run no way.
-func of(corners: PackedVector2Array, before: Array) -> Dictionary:
+## BW1: own_side = the side its harbour is on, where that is known.
+func of(corners: PackedVector2Array, before: Array, own_side := 0.0) -> Dictionary:
 	var held := f.quays().hold()                                # (V3)
-	var r := _of(corners, before)
+	var r := _of(corners, before, own_side)
 	f.quays().hold(held)
 	return r
 
 
-func _of(corners: PackedVector2Array, before: Array) -> Dictionary:
+func _of(corners: PackedVector2Array, before: Array, own_side := 0.0) -> Dictionary:
 	var pts := PackedVector2Array()
 	for q in corners:
 		if pts.is_empty() or q.distance_to(pts[-1]) > 0.02:
@@ -275,7 +278,7 @@ func _of(corners: PackedVector2Array, before: Array) -> Dictionary:
 	var out := float(BreakwallStone.cfg.top_out)
 	var top := float(Breakwall.cfg.above_water)
 	var _fn := FreezeLog.now()
-	var side := f.wall_side(pts)
+	var side := own_side if own_side != 0.0 else f.wall_side(pts)
 	_fn = FreezeLog.fine("   wall: harbour side", _fn)
 	var solid: Array = f.ground_blocks(pts[0], float(C.reach) + 4.0)
 	for h in f.plots.houses:                                    # (and the plots that wait to be built)
@@ -450,16 +453,79 @@ func y_at(p: Vector2) -> float:
 		_n = f.services.size()
 		_seen = all().filter(func(e): return not e[1].is_empty())
 	for e in _seen:
-		var s: Dictionary = e[0]
-		if (s.at as Vector2).distance_squared_to(p) > 40000.0:
-			continue
 		var w: Dictionary = e[1]
-		var a := along(w.line, p)
-		if absf(a[1]) > half + 0.1 or _beyond(w.line, p):
+		if not w.has("box"):                                     # BW1: a curved wall has many points: a plain box round it first
+			w["box"] = FootWays._box(w.line, half + 1.0)
+		if not (w.box as Rect2).has_point(p):
 			continue
-		if a[1] * float(w.side) > -float(BreakwallStone.cfg.top_out) - 0.1:
-			y = maxf(y, height_at(w, a[0]) - 0.03)
+		y = maxf(y, y_on(w, p))
 	return y
+
+
+## The same for one way ({} is not asked).
+static func y_on(w: Dictionary, p: Vector2) -> float:
+	var a := along(w.line, p)
+	if absf(a[1]) > float(Breakwall.cfg.width) * 0.5 + 0.1 or _beyond(w.line, p) or a[1] * float(w.side) <= -float(BreakwallStone.cfg.top_out) - 0.1:
+		return -INF
+	return height_at(w, a[0]) - 0.03
+
+
+## ---- BW1: piers from a wall
+
+## The wall that stands at a spot, with its way: [the wall, its way], or []. near = metres beside its middle line that still count.
+func at_spot(p: Vector2, near: float) -> Array:
+	var out := []
+	for e in all():
+		var d := Breakwall.dist(e[0].pts, p)
+		if d <= near:
+			near = d
+			out = e
+	return out
+
+
+## Where a pier from wall e (as all() gives it) would leave it, clicked at `click` and drawn towards `to`: Breakwall.join, or {"why"}.
+func join(e: Array, click: Vector2, to: Vector2) -> Dictionary:
+	var W: Dictionary = Breakwall.cfg.piers.words
+	var s: Dictionary = e[0]
+	var w: Dictionary = e[1]
+	if PlotField.hill and (w.is_empty() or w.get("shut", false)):
+		return {"why": str(W.no_way)}
+	BreakwallStone.ready()
+	var from := 0.0 if w.is_empty() else maxf(0.0, ((w.ys as PackedFloat32Array).size() - 1) * float(w.step) - float(w.from))
+	var end: Vector2 = s.pts[-1]
+	var open_end := not all().any(func(o): return not is_same(o[0], s) and Breakwall.dist(o[0].pts, end) < float(Breakwall.cfg.width) * 0.6)
+	var J := Breakwall.join(PackedVector2Array(s.pts), float(s.side), float(Breakwall.cfg.width) * 0.5, float(BreakwallStone.cfg.top_out), from, open_end, click, to)
+	return J if not J.is_empty() else {"why": str(W.short)}
+
+
+## The piers that start from this wall.
+func piers_on(s: Dictionary) -> Array:
+	return f.services.filter(func(o): return str(o.kind) == "pier" and str(o.get("from", "")) == "wall" and Breakwall.dist(s.pts, o.at) < float(Breakwall.cfg.width) * 0.5 + 0.1)
+
+
+## What would be cut off if it were taken away, in words: a pier on it, or on a wall that goes on from it ("" = nothing).
+func holds(s: Dictionary, seen := []) -> String:
+	if not piers_on(s).is_empty():
+		return str(Breakwall.cfg.piers.words.stands)
+	seen.append(s)
+	for o in f.services:
+		if str(o.kind) == "breakwall" and o.has("pts") and not seen.any(func(q): return is_same(q, o)) and Breakwall.dist(s.pts, o.pts[0]) < float(Breakwall.cfg.width) * 0.6 and holds(o, seen) != "":
+			return str(Breakwall.cfg.piers.words.goes_on)
+	return ""
+
+
+## The short way between a pier's planks and the middle of its wall, for the walking map: {"pts", "ys"}, or {}. pier = its line (Piers.line_of).
+func to_pier(L: Dictionary) -> Dictionary:
+	for e in all():
+		var w: Dictionary = e[1]
+		if w.is_empty() or w.get("shut", false) or Breakwall.dist(e[0].pts, L.at) > float(Breakwall.cfg.width) * 0.5 + 0.1:
+			continue
+		var best := 0
+		for i in (w.pts as Array).size():
+			if (w.pts[i] as Vector2).distance_squared_to(L.at) < (w.pts[best] as Vector2).distance_squared_to(L.at):
+				best = i
+		return {"pts": [L.at, w.pts[best]], "ys": [FootWays.deck_y(L, L.at), w.ys_walk[best]]}
+	return {}
 
 
 ## The ways for the walking map, as PlotField._hh_lanes wants them.
