@@ -1030,7 +1030,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1064,13 +1064,25 @@ func _fill_strip() -> void:
 				update()).name = "Suggest_back"
 		elif t == "logistics":                                 # R1: ways for carts; for now one thing to do
 			var R: Dictionary = RampTool.words()
-			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func(): field.ramps().pick(not field.ramps().on))
+			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func():
+				field.stairs().on = false
+				field.ramps().pick(not field.ramps().on))
 			rb.name = "Logistics_ramp"
 			rb.icon = load("res://ui/tools/ramp.svg")
 			rb.expand_icon = true
 			rb.add_theme_constant_override("icon_max_width", 26)
 			rb.custom_minimum_size = Vector2(190, 0)
 			style_button(rb, field.ramps().on)
+			var St := field.stairs().Own                          # N5: stairs he places himself
+			var ob := _button(strip_box, St.words("name"), wrap_tip(St.words("tip")), func():
+				field.ramps().on = false
+				field.stairs().pick(not field.stairs().on))
+			ob.name = "Logistics_stairs"
+			ob.icon = load("res://ui/tools/stairs.svg")
+			ob.expand_icon = true
+			ob.add_theme_constant_override("icon_max_width", 26)
+			ob.custom_minimum_size = Vector2(110, 0)
+			style_button(ob, field.stairs().on)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())

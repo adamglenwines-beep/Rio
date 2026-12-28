@@ -437,7 +437,7 @@
    "key": "J",
    "icon": "res://ui/tools/logistics.svg",
    "name": "Logistics",
-   "tip": "Ways for carts: turn a flight of public steps into a ramp, or a ramp back into steps. It costs nothing."
+   "tip": "Shorter ways for people and goods: build stairs where you want them, or turn steps into a ramp for carts."
   },
   {
    "id": "use",
