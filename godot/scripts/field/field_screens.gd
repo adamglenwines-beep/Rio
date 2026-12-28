@@ -956,7 +956,7 @@ func _close_second() -> void:
 ## The words on the Place button: what it places and, in the game, what that costs.
 func place_text() -> String:
 	var t := str(Households.cfg.services[place_kind].name)
-	t += " (%s)" % Coin.price(place_kind)
+	t += " (%s)" % PlaceRules.price_words(place_kind, PlaceRules.picked(place_kind))
 	return t
 
 
@@ -2057,7 +2057,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		shop_of[str(S.fam)] = S
 	var resting := 0                                           # O8, O9: how many of its families rest because the town holds enough
 	for y in trade_by.get(tid, trade).get("why", []):
-		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little", "low"]:
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough" and str(y.how) in ["rest", "all", "little"]:
 			resting = int(y.n)
 	var people := []
 	for fam in fams:
