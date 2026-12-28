@@ -2462,7 +2462,7 @@ godot/scripts/gap_tool.gd:517 func preview(mb: MeshBuilder) -> void
 ```
 
 ## godot/scripts/gap_view.gd
-23.1 KB, 566 lines. N14, N15 (28 Dec 2026): draws the filled gaps (scripts/gap_fills.gd): their paving or trodden earth, the low walls and steps between the floors (the stones N26's terraces are built
+23.4 KB, 573 lines. N14, N15 (28 Dec 2026): draws the filled gaps (scripts/gap_fills.gd): their paving or trodden earth, the low walls and steps between the floors (the stones N26's terraces are built
 ```
 godot/scripts/gap_view.gd:20 func _init(field: PlotField) -> void
 godot/scripts/gap_view.gd:24 func clear() -> void
@@ -2474,13 +2474,13 @@ godot/scripts/gap_view.gd:154 func _floor(m: Dictionary, edges: Array) -> Node3D
 godot/scripts/gap_view.gd:230 static func _surface(root: Node3D, poly: PackedVector2Array, y: float, off: Vector3, mat: Material, cobbles: bool) -> void
 godot/scripts/gap_view.gd:255 func _beds(hold: Node3D, m: Dictionary, off: Vector3) -> void
 godot/scripts/gap_view.gd:307 static func pieces(id: String, variant: String, colours: Dictionary) -> Array
-godot/scripts/gap_view.gd:343 func _things() -> void
-godot/scripts/gap_view.gd:391 static func _put(by: Dictionary, side: float, what: String, made_of: Array, how: String, at: Transform3D) -> void
-godot/scripts/gap_view.gd:401 static func _group(node: Node3D, piece: Array, how: String, ats: Array) -> void
-godot/scripts/gap_view.gd:441 func outline(mb: MeshBuilder, g: Dictionary, k: String) -> void
-godot/scripts/gap_view.gd:480 func _process(_dt: float) -> void
-godot/scripts/gap_view.gd:489 func panel(tool, g: Dictionary) -> void
-godot/scripts/gap_view.gd:555 static func _cost(to: Control, icon: String, words: String, short: bool) -> void
+godot/scripts/gap_view.gd:347 func _things() -> void
+godot/scripts/gap_view.gd:395 static func _put(by: Dictionary, side: float, what: String, made_of: Array, how: String, at: Transform3D) -> void
+godot/scripts/gap_view.gd:405 static func _group(node: Node3D, piece: Array, how: String, ats: Array) -> void
+godot/scripts/gap_view.gd:448 func outline(mb: MeshBuilder, g: Dictionary, k: String) -> void
+godot/scripts/gap_view.gd:487 func _process(_dt: float) -> void
+godot/scripts/gap_view.gd:496 func panel(tool, g: Dictionary) -> void
+godot/scripts/gap_view.gd:562 static func _cost(to: Control, icon: String, words: String, short: bool) -> void
 ```
 
 ## godot/scripts/gather.gd
@@ -4838,18 +4838,19 @@ godot/scripts/production_ui.gd:839 static func level_of(key: String) -> int
 ```
 
 ## godot/scripts/prop_kit.gd
-10.3 KB, 206 lines. The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
+11.2 KB, 221 lines. The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
 ```
-godot/scripts/prop_kit.gd:26 static func ready() -> void
-godot/scripts/prop_kit.gd:55 static func ids(group: String) -> Array
-godot/scripts/prop_kit.gd:60 static func variants(id: String) -> Array
-godot/scripts/prop_kit.gd:66 static func size(id: String, variant := "") -> Vector3
-godot/scripts/prop_kit.gd:76 static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant := "", colours := {}, scale := 1.0) -> Node3D
-godot/scripts/prop_kit.gd:114 static func rough() -> Dictionary
-godot/scripts/prop_kit.gd:120 static func _rough_mat(m: StandardMaterial3D) -> ShaderMaterial
-godot/scripts/prop_kit.gd:137 static func _paint(node: Node, colours: Dictionary) -> void
-godot/scripts/prop_kit.gd:156 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D
-godot/scripts/prop_kit.gd:193 static func profile() -> PackedFloat32Array
+godot/scripts/prop_kit.gd:28 static func ready() -> void
+godot/scripts/prop_kit.gd:57 static func ids(group: String) -> Array
+godot/scripts/prop_kit.gd:62 static func variants(id: String) -> Array
+godot/scripts/prop_kit.gd:68 static func size(id: String, variant := "") -> Vector3
+godot/scripts/prop_kit.gd:78 static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant := "", colours := {}, scale := 1.0) -> Node3D
+godot/scripts/prop_kit.gd:116 static func rough() -> Dictionary
+godot/scripts/prop_kit.gd:122 static func _rough_mat(m: StandardMaterial3D) -> ShaderMaterial
+godot/scripts/prop_kit.gd:139 static func _paint(node: Node, colours: Dictionary) -> void
+godot/scripts/prop_kit.gd:164 static func plant_colours(on: GeometryInstance3D, colours: Dictionary) -> void
+godot/scripts/prop_kit.gd:171 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D
+godot/scripts/prop_kit.gd:208 static func profile() -> PackedFloat32Array
 ```
 
 ## godot/scripts/props.gd
