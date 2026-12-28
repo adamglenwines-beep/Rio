@@ -55,7 +55,7 @@ func fill() -> void:
 	F = f.card_facts(h)
 	fams = HomeFacts.families(f, id)
 	set_meta("facts", F)
-	var what := HomeFacts.plain(str(Uses.cfg.uses[str(h.get("use", "home"))].one))
+	var what := HomeFacts.plain(str(Uses.cfg.uses[str(h.get("use", "home"))].one)).replace("'s workshop", "'s house")
 	fresh(say("plain") if what == "home" else what, str(Towns.book(tid).name) if Towns.on else "", say("level") % int(F.level), f.close_picker)
 	_place_house()
 	var N := HomeFacts.needs(h, id, fams[0]) if not fams.is_empty() else {"market": [], "town": []}

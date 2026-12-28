@@ -363,8 +363,8 @@ static func fact(parent: Node, picture_name: String, name: String, value: String
 	return h
 
 
-## UI3: a head of two lines (house card, store house card): the name in capitals with a word beside it, and the level in gold under it.
-static func head_two(parent: Node, title: String, beside: String, under: String, close: Callable) -> void:
+## UI3: a head of two lines (house card, store house card): the name in capitals with a word beside it, and the level in gold under it. Where the two do not fit on a line of `wide` the word stands beside the level.
+static func head_two(parent: Node, title: String, beside: String, under: String, close: Callable, wide := 400.0) -> void:
 	var head := PanelContainer.new()
 	head.name = "Head"
 	head.add_theme_stylebox_override("panel", _head_style())
@@ -382,11 +382,13 @@ static func head_two(parent: Node, title: String, beside: String, under: String,
 	var t := label(top, title.to_upper(), 22, "800")
 	t.name = "CardTitle"
 	t.add_theme_font_override("font", font("800", true))
-	var b := label(top, beside, 18, "italic", "tab")
+	var low := row(v, 10)
+	var u := label(low, under.to_upper(), 17, "700", "gold")
+	var whole := font("800", true).get_string_size(title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + font("italic").get_string_size(beside, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 10.0
+	var b := label(top if whole <= wide - 62.0 else low, beside, 18, "italic", "tab")
 	b.name = "CardTown"
 	b.clip_text = true
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var u := label(v, under.to_upper(), 17, "700", "gold")
 	u.name = "LevelOf"
 	u.add_theme_font_override("font", font("700", true))
 	close_button(h, "CardClose", close)

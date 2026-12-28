@@ -58,7 +58,7 @@ func fresh(title: String, beside: String, under: String, close: Callable) -> voi
 	add_child(card)
 	column = CardKit.column(card, 0)
 	column.name = "Column"
-	CardKit.head_two(column, title, beside, under, close)
+	CardKit.head_two(column, title, beside, under, close, float(S().width))
 
 
 ## After the card has been filled: its size, and the box beside it once more.

@@ -10,7 +10,7 @@
  "font": {"400": "alegreya-sans-latin-400-normal", "500": "alegreya-sans-latin-500-normal", "700": "alegreya-sans-latin-700-normal", "800": "alegreya-sans-latin-800-normal", "italic": "alegreya-sans-latin-500-italic"},
  "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post", "cart": "mules",
   "osteria_house": "osteria", "fountain": "well", "second_well": "well", "cistern": "water", "church_rustic": "church", "pottery_stall": "pottery", "bread_stall": "bread", "oil_stall": "olives", "salted_fish_stall": "salted_fish", "cloth_stall": "fibre_gatherer", "luxury_stall": "trade_post", "boatyard": "slipway", "market_stall": "food", "salt_pans": "salt_worker", "small_mule_stable": "mules", "mule_stable": "mules", "olive oil": "olives", "clothes": "clothing_workshop", "cloth": "fibre_gatherer", "shop": "home", "workshop": "home",
-  "potter": "pottery", "baker": "bread", "clay_digger": "clay", "olive_grower": "olives", "mill": "flour", "salting_house": "salted_fish", "lime_kiln": "lime"},
+  "potter": "pottery", "furniture_maker": "furniture", "baker": "bread", "clay_digger": "clay", "olive_grower": "olives", "mill": "flour", "salting_house": "salted_fish", "lime_kiln": "lime"},
  "hover_s": 0.06,
  "dock": {"width": 1480, "height": 800, "list": 560, "map": [920, 626], "look_s": 0.25},
  "production": {

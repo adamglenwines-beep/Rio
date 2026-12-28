@@ -70,6 +70,11 @@ func show(h: Dictionary) -> HomeCard:
 func fits() -> String:
 	var view: Rect2 = m.get_viewport().get_visible_rect()
 	var out_ := PackedStringArray()
+	if absf(card().card.size.x - float(SideCard.S().width)) > 1.0:
+		out_.append("%d wide" % int(card().card.size.x))
+	var tn := at("CardTown") as Label
+	if tn.get_theme_font("font").get_string_size(tn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tn.get_theme_font_size("font_size")).x > tn.size.x + 1.0:
+		out_.append("the town's name is cut off")
 	for n in card().find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree() or c.name == "Arcs" or c.size.x <= 0.0:
