@@ -329,7 +329,7 @@ func bend(yes: bool) -> void:
 
 ## What the tool strip shows for it, in a word (it is laid out again when this changes).
 func ui_key() -> String:
-	return str(curved) if drawing() else ""
+	return str(curved) if drawing() or f.wall_drawing() else ""   # (BW1: a breakwall is drawn the same way, with the same two buttons)
 
 
 func hint() -> String:
