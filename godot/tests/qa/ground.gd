@@ -98,10 +98,10 @@ func run(m_) -> void:
 	await R.work()
 	print("Ground: looked whether anything changed: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	await build()
-	if QA.has("cost"):
-		await cost()
 	if QA.arg("out") != "":
 		await pictures()
+	if QA.has("cost"):
+		await cost()
 	print("Ground: DONE, %d wrong" % bad)
 	m.get_tree().quit()
 
@@ -124,7 +124,7 @@ func build() -> void:
 					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0:
 						continue
 					var q: Vector2 = f.place_spot(kind, p)
-					if f.place_service(kind, q, false, true) == "":
+					if f.place_service(kind, q, kind == "chapel", true) == "":
 						asked += 1
 						if q.distance_to(f._place_spot(kind, p)) > 0.2:
 							slid += 1
@@ -136,7 +136,7 @@ func build() -> void:
 			continue
 		var q: Vector2 = f.place_spot(kind, spot)
 		var t0 := Time.get_ticks_usec()
-		var why: String = f.place_service(kind, q)
+		var why: String = f.place_service(kind, q, kind == "chapel")
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		f.finish_steps()
 		await frames(3)
@@ -231,17 +231,17 @@ func cost() -> void:
 	list.sort_custom(func(a, b): return worth(a) > worth(b))
 	for v in [["his usual height", 45.0], ["close by", 18.0], ["far", 120.0]]:
 		QA.look(m, Vector3(list[0].at.x, float(list[0].y), list[0].at.y), 150.0, -40.0, v[1])
-		await frames(20)
+		await frames(6)
 		var got := {true: [], false: []}
 		var info := {}
-		for t in 8:
+		for t in 2:
 			var on := t % 2 == 0
 			G.view._root.visible = on
-			await frames(4)
-			for i in 20:
+			await frames(3)
+			for i in 4:
 				await m.get_tree().process_frame
 				got[on].append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.viewport_get_measured_render_time_gpu(rid))
 			info[on] = RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		for on in got:
 			got[on].sort()
-		print("Ground: ms a picture, %s: with %.1f, without %.1f; draw calls %d and %d" % [v[0], got[true][40], got[false][40], info[true], info[false]])
+		print("Ground: ms a picture, %s: with %.1f, without %.1f; draw calls %d and %d" % [v[0], got[true][2], got[false][2], info[true], info[false]])
