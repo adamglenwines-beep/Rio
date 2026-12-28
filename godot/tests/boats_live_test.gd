@@ -183,6 +183,7 @@ func _init() -> void:
 	_voyage()
 	_dockhouse()
 	_twice()
+	_share()
 	print("boats_live_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -418,3 +419,22 @@ func _twice() -> void:
 	dawn(2)
 	day_on(20.0)
 	ok(int(Towns.book(0).stock.get("stone", 0)) == 66 - sent, "the given-up route's stone is home the next day, that on the way too: %d" % int(Towns.book(0).stock.get("stone", 0)))
+
+
+## Salted fish has a stall in the town: the trading ship leaves the stall its part (trades.json stall_share), so that some of it is on sale even in the days before she calls.
+func _share() -> void:
+	for with_stall in [true, false]:
+		setup()
+		if with_stall:
+			f.services.append({"kind": "salt_stall", "town": 0, "at": Vector2(60, 40)})
+			var nth: int = f.services.filter(func(s): return int(s.get("town", 0)) == 0).size() - 1
+			f.trade_by[0]["stalls"] = [{"service": nth, "good": "salted_fish", "staffed": true, "seller": ""}]
+		TradePost.of(Towns.book(0)).export = {"salted_fish": true}
+		dawn(1)
+		give(0, "salted_fish", 20)
+		var took := 0
+		for d in range(2, 5):
+			day_on()
+			dawn(d)
+			took = maxi(took, int((TradePost.of(Towns.book(0)).last as Dictionary).get("sold", {}).get("salted_fish", 0)))
+		ok(took == (10 if with_stall else 20), "of 20 salted fish the ship takes %d (%s)" % [took, "a stall sells it" if with_stall else "no stall"])

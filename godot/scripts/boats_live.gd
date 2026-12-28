@@ -240,6 +240,8 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 			if post.export.has(g):
 				_ways_of(f, T, P, key, q, str(g), StockLive._near(from_all, q), stalls, way, "ship_out", {})
 				P.ship.goods.append({"good": str(g), "keep": int(TradePost.cfg.keep.get(g, 0))})
+				if str(StockLive.cfg().get("sold", {}).get(g, "")) == "share" and stalls.any(func(s): return s[1] == str(g)):   # salted fish: so much of it is for the town's own stalls (trades.json stall_share)
+					P.ship.goods[-1]["stalls"] = float((Trades.cfg.goods[g] as Dictionary).get("stall_share", 1.0))
 	for v in Voyages.list:
 		if int(v.from) == tid and v.has("loading"):
 			var key := key_at(q, "v%d" % int(v.id))
@@ -482,6 +484,9 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 				want = int(T.get("left_for", {}).get(P.ship.key + "|" + name, 0))
 			elif last <= 0 or (last == 1 and t >= float(cfg().stock_from_hour) - 0.0001):
 				var free := maxi(0, _lying(T, name, D.piles.stores, lying) - int(g.keep) - int(spoken.get(name, 0)))
+				if g.has("stalls"):
+					var out := int(ceil(float(StockLive.on_stalls(T).get(name, 0)) / float(StockLive.serves(name))))
+					free = maxi(0, free - maxi(0, int(ceil(float(free + there + out) * float(g.stalls))) - out))
 				want = mini(room, there + free)
 				spoken[name] = int(spoken.get(name, 0)) + maxi(0, want - there)
 			fill[P.ship.key + "|" + name] = want
