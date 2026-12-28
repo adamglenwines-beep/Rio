@@ -433,13 +433,6 @@
    "tip": "Place a building. Each costs coin."
   },
   {
-   "id": "gaps",
-   "key": "U",
-   "icon": "res://ui/tools/gap.svg",
-   "name": "Fill a gap",
-   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden."
-  },
-  {
    "id": "logistics",
    "key": "J",
    "icon": "res://ui/tools/logistics.svg",

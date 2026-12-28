@@ -214,7 +214,7 @@ func _h(p: Vector2) -> float:
 func _shut(p: Vector2, solid: Dictionary, M) -> bool:
 	if not (M.at(p) as Array).is_empty() or f._paved_beside(solid, p) or f.cut_at(p):      # (by the lanes' own lines, its own too: plots.lane_at() goes by squares)
 		return true
-	return not Terraces.walls_at(p).is_empty() or f.gaps().covers(p)      # (N14, N15: a filled gap has its own floor)
+	return not Terraces.walls_at(p).is_empty()
 
 
 ## O1: the quay that p lies on (its number among the surfaces), or -1.
@@ -497,7 +497,7 @@ func _cells(run: Array, li: int, out: Dictionary) -> void:
 
 
 func _flight_key(F: Dictionary) -> int:
-	return hash([F.top, F.way, F.half, F.long, F.y, F.y1, PlotField.maps_rect(), f.walls_near] + f.gaps().beside(F.top, float(F.long) + 3.0))
+	return hash([F.top, F.way, F.half, F.long, F.y, F.y1, PlotField.maps_rect(), f.walls_near])
 
 
 ## The hill is not drawn over the steps of piazzas and quays either (their walls stand beside them).
@@ -745,8 +745,6 @@ static func _spot(a: Dictionary, b: Dictionary, u: float, d: float) -> Vector2:
 
 ## O1 C: may something lie at p? On the bank itself unless something is paved or built there; beyond it only on open earth.
 func _free(a: Dictionary, b: Dictionary, p: Vector2, d: float, solid: Dictionary, M) -> bool:
-	if f.gaps().covers(p):                                     # N14, N15: nor on the floor of a filled gap
-		return false
 	if d < minf(a.w, b.w) - 0.1 and not a.has("fan") and not b.has("fan"):
 		return not f._paved_beside(solid, p)                   # (_row looked every few steps only)
 	return not _shut(p, solid, M)

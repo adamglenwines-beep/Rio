@@ -3250,7 +3250,7 @@ func _draw_life() -> void:
 				stretches.append({"p": w.p, "dir": w.dir, "out": w.out, "len": w.len, "use": h.get("use", "home"), "seed": int(h.seed) * 7 + i})
 		var level_ok := Callable()
 		if hill:
-			level_ok = func(p: Vector2) -> bool: return cut_at(p) and not gaps().covers(p)      # (N14, N15: a filled gap has its own things)
+			level_ok = func(p: Vector2) -> bool: return cut_at(p)
 		var _fn := FreezeLog.now()
 		var things := YardLife.plan(plots, stretches, level_ok)
 		_fn = FreezeLog.fine("  yard things planned", _fn)
@@ -3713,7 +3713,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 				E2.kind.fill(2)
 				E2.face = w[3]
 				edges.append(E2)
-			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw, gaps().by_line(pts, hw + 2.0))
+			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw)
 	for pi in M.lanes:
 		_lane_looks.erase(pi)
 	_lane_looks.merge(looks)
@@ -4791,7 +4791,6 @@ func _draw_preview() -> void:
 	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
 		ramps().preview(mb)
 		stairs().preview(mb)                                     # N5
-	gaps().preview(mb)                                        # N14, N15
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -5300,7 +5299,6 @@ func _f2_begin() -> void:
 	for sv in services:
 		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null),
 			sv.get("piazza_r", 0.0), sv.get("piazza_poly", null)])       # G3: a piazza made bigger: the hill is cut away under the new paving at once (its grass lay over it until the level changed)
-	places.append_array(gaps().marks())                       # N14, N15: filled gaps
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "shape": shape, "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),

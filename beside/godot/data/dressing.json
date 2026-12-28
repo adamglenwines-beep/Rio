@@ -1,0 +1,4 @@
+{
+	"about": "V2: the pots at a town's houses are the colour of the clay it digs. clay: on = they are (false: plain terracotta, as before v1.124); aged = how much darker the weathered parts of a pot are. The rules that stood pots on piazzas, on their steps and round their wells were taken out in v1.355 (Adam: clutter).",
+	"clay": {"on": true, "aged": 0.22}
+}
