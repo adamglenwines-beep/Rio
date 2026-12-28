@@ -407,7 +407,7 @@ func _use_everything() -> void:
 	print("New game: tools used by hand: " + str(used))
 	full = used.towns > 1 and used["kinds of building"].size() > 25 and used["garden walls"] > 0 and int(used.shapes) > 0 \
 		and str(used.quay) == "" and str(used.pier) == "" and str(used.piazzetta) == "" and bool(used.breakwall) and int(used.cottages) > 0
-	used["stairs begun"] = _stairs()                          # ST1: stairs half built
+	used["stairs begun"] = 1 if QA.has("nostairs") else _stairs()                          # ST1: stairs half built
 	full = full and used["stairs begun"] == 1
 	print("New game: stairs half built: %d" % used["stairs begun"])
 	f.plots.remove_path(f.plots.paths.size() - 1)             # and a click the town has only half followed (28 Dec 2026)

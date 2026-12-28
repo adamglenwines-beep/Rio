@@ -20,7 +20,7 @@
  "stone_per_step": 0.25, "back": 0.5,
  "build_about": "ST1 (28 Dec 2026, Adam: 'Let's go with 1 minute at normal speed'): stairs, and steps made into a ramp, go up stone by stone (scripts/step_works.gd). secs = how long that takes at normal speed, whatever the length (0 = they stand at once, as before). Order, in shares of that time: run = from the foot to the head; wall = the lowest stone of a wall at its side is so much ahead of its highest, over `lead` metres; paving, cap = a step or a row of paving, and the cap stones, come so much after the wall beside them; settle = so long one stone comes down. row = metres of a row of paving where a lane loses its steps, over = metres above the old steps. pegs: every = metres from one to the next at the most, out = how far outside the ground it takes, size, rope = how thick. core = the colour of the earth and mortar seen where a stone does not lie yet. heap = [size, metres beside its foot].",
  "build": {"secs": 60.0, "run": 0.8, "wall": 0.08, "lead": 1.2, "paving": 0.09, "cap": 0.13, "settle": 0.012, "row": 0.45, "over": 0.1,
-  "pegs": {"every": 4.5, "out": 0.25, "size": 1.1, "rope": 0.05}, "core": [0.40, 0.325, 0.24], "heap": [0.75, 1.0],
+  "pegs": {"every": 4.5, "out": 0.25, "size": 1.1, "rope": 0.05}, "core": [0.64, 0.54, 0.41], "heap": [0.75, 1.0],
   "words": {
    "begun": "Stairs begun: %d stone. Ctrl+Z gives it back.",
    "ramp": "The ramp is begun. The steps can be used until it is finished.",

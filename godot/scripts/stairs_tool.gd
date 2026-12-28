@@ -123,8 +123,8 @@ func living(m: Dictionary) -> Dictionary:
 	for o in Own.made:
 		if is_same(o, m):
 			return m
-	for o in Own.made:
-		if o == m:
+	for o in Own.made:                                             # (by its place: the old one may have been made into a ramp since it was noted down)
+		if o.on == m.on and (o.at as Vector2).distance_to(m.at) < 0.01 and (o["in"] as Vector2).distance_to(m["in"]) < 0.01:
 			return o
 	return m
 
@@ -282,7 +282,7 @@ func for_ramps() -> Array:
 	var out := []
 	for F in standing():
 		if F.own.on != "pad":
-			out.append({"of": "own", "at": F.top, "m": F.own, "w": {"kind": "steps", "top": F.top, "in": F.way, "half": F.half, "long": F.long, "low": F.low, "y": F.y},
+			out.append({"of": "own", "at": F.top, "m": living(F.own), "w": {"kind": "steps", "top": F.top, "in": F.way, "half": F.half, "long": F.long, "low": F.low, "y": F.y},
 				"shapes": [[Own.strip(F.top, F.way, F.long, F.half), float(F.low), float(F.y)]]})
 	for r in ramps():
 		out.append({"of": "own", "at": r.was.head, "m": r.own, "w": r.was, "ramp": r, "shapes": [[Ramps.shape(r), float(r.low), float(r.y)]]})

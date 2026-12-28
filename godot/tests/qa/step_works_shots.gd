@@ -15,7 +15,7 @@ func shoot(kind: String) -> void:
 		f.ramps().on = true
 		var F := {}
 		for G in f.ramps().flights():
-			if not G.has("ramp") and not f.ramps().offer(G).has("why") and (F.is_empty() or int(G.steps) > int(F.steps)):
+			if not G.has("ramp") and not f.ramps().offer(G).has("why") and (F.is_empty() or float(G.shapes[0][1]) - float(G.shapes[0][2]) > float(F.shapes[0][1]) - float(F.shapes[0][2])):
 				F = G
 		if F.is_empty():
 			print("Works WRONG: no steps to make a ramp of")
@@ -40,6 +40,7 @@ func shoot(kind: String) -> void:
 			return
 		f.stairs().build(L)
 	f._hover_ok = false
+	f.set_tool("select")                                       # (without the marks of the tool)
 	f._draw_preview()
 	await frames(20)
 	for part in AT:
@@ -55,5 +56,6 @@ func shoot(kind: String) -> void:
 		f.stairs().remove(x, true)
 	f.finish_steps()
 	await frames(3)
+	f.set_tool("logistics")
 	f.ramps().on = false
-	f.stairs().on = true
+	f.stairs().pick(true)
