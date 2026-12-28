@@ -1312,6 +1312,15 @@ static func _ahead_sig(w_in: Dictionary) -> int:
 
 
 func _households_turn() -> void:
+	_households_trades()
+	_households_needs()
+	_households_after()
+
+
+## DAYEND1 (28 Dec 2026): the families' look in three parts, one after the other, or each in a picture of its own (PlotField._re_settle). No rule has its turn in between, and a click does the rest at once
+## (finish_rules).
+var _turn := {}                          # what one part leaves for the next: {"town", "fams", "T3", "t3"}
+func _households_trades() -> void:
 	var _t3 := Time.get_ticks_usec()
 	var T3 := {}
 	var _fn := FreezeLog.now()
@@ -1406,7 +1415,12 @@ func _households_turn() -> void:
 			town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
 	households.pay_upgrade = _pay_upgrade
 	T3["before needs"] = Time.get_ticks_usec() - _t3
-	_fn = FreezeLog.fine("trades of the towns", _fn)
+	FreezeLog.fine("trades of the towns", _fn)
+	_turn = {"town": town, "T3": T3, "t3": _t3}
+
+
+func _households_needs() -> void:
+	var _fn := FreezeLog.now()
 	if BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
 			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
@@ -1415,10 +1429,18 @@ func _households_turn() -> void:
 				households.house_levels[str(wid)] = maxi(households.house_level_of(str(wid)), mini(int(BuildingWorks.list[wid].level), Households.top_level()))
 				_works_done[str(wid)] = true
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
-	var fams := households.step(town)
+	_turn["fams"] = households.step(_turn.town)
 	Upgrades.end(SaveGame.pending.is_empty())
-	T3["needs (step)"] = Time.get_ticks_usec() - _t3
-	_fn = FreezeLog.fine("families' needs", _fn)
+	_turn.T3["needs (step)"] = Time.get_ticks_usec() - int(_turn.t3)
+	FreezeLog.fine("families' needs", _fn)
+
+
+func _households_after() -> void:
+	var fams: Array = _turn.fams
+	var T3: Dictionary = _turn.T3
+	var _t3: int = _turn.t3
+	_turn = {}
+	var _fn := FreezeLog.now()
 	_works_after()                                           # U1: the finished works' scaffolding comes down
 	last_fams = fams
 	fams_by = {}

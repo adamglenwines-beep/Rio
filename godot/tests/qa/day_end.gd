@@ -95,6 +95,9 @@ func state() -> String:
 	var d: Dictionary = SaveGame.collect(f, true)
 	for k in ["when", "_head", "version", "coin_clock", "clock_owed", "growth", "ways"]:
 		d.erase(k)
+	for t in d.live_fish:
+		if d.live_fish[t] is Dictionary:
+			d.live_fish[t].erase("boats_seen")                 # (a number that says whether the boats' lists were looked at: another in every run)
 	return var_to_str(SaveGame._clean(d))
 
 
