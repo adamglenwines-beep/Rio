@@ -361,6 +361,13 @@ func _landroad_test() -> void:
 	var c1: Dictionary = cost.call()
 	ok = ok and opened and l1.contains("mule trip") and float(c1.cost) < float(c0.cost)
 	out.append("a cart road of %d m with a gap of %d m in the middle: '%s' (%.1f carrier-hours)" % [roundi(road_m), roundi((pts[i1] as Vector2).distance_to(pts[i2])), l1, float(c1.cost)])
+	print("GAP ends ", a.round(), " ", b.round(), " gap ", (pts[i1] as Vector2).round(), " .. ", (pts[i2] as Vector2).round(), " pts ", pts.map(func(q): return (q as Vector2).round()))
+	print("GAP cart way ", Array(Movers.route(game.field.walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))).map(func(q): return q.snapped(Vector2(0.1, 0.1))))
+	var hh_ = game.field.walk_map()
+	print("GAP hooks a ", hh_.hooks(a, hh_.y_of(a)).map(func(h): return [h[0], snappedf(h[1], 0.1), hh_._p[h[0]].round(), hh_._net[h[0]]]), " b ", hh_.hooks(b, hh_.y_of(b)).map(func(h): return [h[0], snappedf(h[1], 0.1), hh_._p[h[0]].round(), hh_._net[h[0]]]))
+	for l in game.field.walk_facts().lanes:
+		print("GAP lane ", l.keys(), " ", Array(l.pts).map(func(q): return q.round()).slice(0, 3), " .. ", (l.pts[-1] as Vector2).round())
+	print("GAP services ", game.field.services.map(func(v): return [v.kind, v.at.round()]))
 	game.field.plots.add_path(pts.slice(i1, i2 + 1), false, true)
 	var mid: int = game.field.plots.paths.size() - 1
 	game.field.refresh()
