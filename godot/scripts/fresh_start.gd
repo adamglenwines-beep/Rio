@@ -642,7 +642,6 @@ func _do(s: Dictionary) -> String:
 
 
 var _salt_idle := {}                        # a town -> for how many days its salting house has had nothing to salt
-var _timber_day := {}                                      # O16: town -> the day it last got a woodcutter for its timber
 
 
 ## What a player does without thinking: when several families go short of something a trade
@@ -720,21 +719,6 @@ func _reflex() -> void:
 			if field.choose_function("fishing") == "":
 				_say("the salting house of %s has too little fish: the house at %s becomes a fishing family" % [str(Towns.book(tid).name), h.m])
 				_salt_idle[tid] = 0
-				break
-		field.close_picker()
-		field.refresh(false)
-	for tid in Towns.ids():                                   # O16: a town with a furniture maker that runs low on timber gets one more woodcutter family, at most every so many days
-		if int(Towns.book(tid).stock.get("wood", 0)) >= int(R.timber_below) or day - int(_timber_day.get(tid, -100)) < int(R.timber_every) or (LiveFish.towns.get(tid, {}).get("pieces", {}) as Dictionary).is_empty():
-			continue
-		var some := _plain(tid, Towns.book(tid).at)
-		if some.size() <= int(R.keep_plain) + _staff_wanted(tid):
-			continue
-		some.reverse()
-		for h in some:
-			field.picked = h.m
-			if field.choose_function("woodcutter") == "":
-				_say("%s has only %d timber: the house at %s becomes a woodcutter family" % [str(Towns.book(tid).name), int(Towns.book(tid).stock.get("wood", 0)), h.m])
-				_timber_day[tid] = day
 				break
 		field.close_picker()
 		field.refresh(false)
