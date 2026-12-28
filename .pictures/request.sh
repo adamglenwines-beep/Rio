@@ -1,6 +1,6 @@
-AT='/home/user/wt/sfour'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/fps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fps'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/sfour-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/sfour-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/fps/u-late.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '320x180' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/fps/cpu.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/fps/u-late' '--hidethings')
+export QUIET='1500'
