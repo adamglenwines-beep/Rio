@@ -4,6 +4,7 @@ extends RefCounted
 
 const Meets := preload("res://scripts/meets.gd")
 const MeetStone := preload("res://scripts/meet_stone.gd")
+const StepLaying := preload("res://scripts/step_laying.gd")
 
 
 ## A row of block stones along each step's front edge, and a stone side to the left and right, which ends in a block at the foot. y = the floor at the head;
@@ -13,7 +14,9 @@ static func stones(sw: StoneWall, head: Vector2, out: Vector2, steps: int, y: fl
 	var side := Vector2(-out.y, out.x) * half
 	for j in steps:
 		var edge := head + out * (j * tread)
+		sw.what = QuayLaying.PAVING                                  # (ST1: its turn, where the stones are laid one by one)
 		sw.row(edge - side, edge + side, y - j * rise + float(PS.block_lift), out, tint, float(PS.block_depth), rise + float(PS.block_lift) + float(PS.sink), PS.block_length, [PS.uneven_depth, PS.uneven_level], key + j, float(PS.block_proud))
+	sw.what = QuayLaying.WALL
 	for sd: float in [-1.0, 1.0]:
 		var line := PackedVector2Array()
 		var bot := PackedFloat32Array()
@@ -35,7 +38,8 @@ static func stones(sw: StoneWall, head: Vector2, out: Vector2, steps: int, y: fl
 
 
 ## N5: a whole flight by itself, from a road or a terrace: the stones, and the cobbled treads behind them. F as StairsTool._down gives it.
-static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material) -> void:
+## works (ST1): it is still being built: the very same stones, each with its turn.
+static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material, works: StepLaying = null) -> void:
 	LaneStone.ready()
 	var way: Vector2 = F.way
 	var n := int(F.n)
@@ -51,19 +55,28 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 		var a: Vector2 = (F.top as Vector2) + way * tread * i
 		var b := a + way * tread
 		var h := y - (i + 1) * rise
+		if works != null:
+			mb.num = works.key(up.call(b, h), QuayLaying.PAVING)
 		mb.quad("core", up.call(a - side, h + rise), up.call(a + side, h + rise), up.call(a + side, h - 0.2), up.call(a - side, h - 0.2), Vector3(way.x, 0, way.y), back)
 		mb.quad("tread", up.call(b - side, h), up.call(b + side, h), up.call(a + side, h), up.call(a - side, h), Vector3.UP, col)
 		for sd: float in [-1.0, 1.0]:
 			var g: float = minf(land.call(b + side * sd), h) - 0.4
+			if works != null:
+				mb.num = works.key(up.call(b + side * sd, h), QuayLaying.FILL)
 			mb.quad("core", up.call(a + side * sd, g), up.call(b + side * sd, g), up.call(b + side * sd, h), up.call(a + side * sd, h + rise), Vector3(side.x, 0, side.y).normalized() * sd, back)
 	var t0: Vector2 = F.top                                         # the floor goes up to the first row: over the edge stones that stood there
 	var sw := StoneWall.new(hash([(F.top as Vector2).snapped(Vector2(0.01, 0.01)), "own steps"]))
+	if works != null:
+		sw.lay = works
+		mb.num = works.key(up.call(t0, y), QuayLaying.PAVING)
 	if F.has("land"):                                              # its landing: a block of stone against the wall, its floor in cobbles, a side out to the front and one at its end
 		var o: Vector2 = F.land.out
 		var deep := float(F.half) * 2.0
 		var c := [t0 - way * deep - o * float(F.half), t0 - o * float(F.half), t0 + o * float(F.half), t0 - way * deep + o * float(F.half)]
 		mb.quad("tread", up.call(c[0] - o * 0.45, y - 0.004), up.call(c[1] - o * 0.45, y - 0.004), up.call(c[2], y - 0.004), up.call(c[3], y - 0.004), Vector3.UP, col)
 		var PS: Dictionary = StoneWall.cfg.steps
+		if works != null:
+			mb.num = works.key(up.call((c[1] as Vector2).lerp(c[3], 0.5), y), QuayLaying.FILL)
 		for e: Array in [[c[3], c[2], o], [c[0], c[3], -way]]:
 			var along := ((e[1] as Vector2) - (e[0] as Vector2)).normalized()
 			var line := PackedVector2Array([e[0], (e[0] as Vector2).lerp(e[1], 0.5), e[1]])
@@ -82,7 +95,7 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	core.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var mi := MeshInstance3D.new()
 	mi.name = "Treads"
-	mi.mesh = mb.commit({"tread": tread_mat, "core": core})
+	mi.mesh = mb.commit({"tread": tread_mat, "core": core} if works == null else {"tread": works.material(tread_mat), "core": works.material(core)})
 	root.add_child(mi)
 	stones(sw, F.top, way, n, y, rise, tread, float(F.half), tint, 0, land)
 	sw.commit(root)

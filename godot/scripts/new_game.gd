@@ -40,6 +40,7 @@ static func forget() -> void:
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
+	preload("res://scripts/step_works.gd").reset()             # ST1
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
 	Terraces.reset()                                          # K7: the walls the player built on the hill
