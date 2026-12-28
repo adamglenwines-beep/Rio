@@ -132,7 +132,18 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
     - A little more hunger and cold: hungry 15.6 to 17.9% of family-days (today 15.2 to 16.2%), cold 35.6 to 37.0% (today 32.6 to 36.6%). Worst before day 60: about 12% hungry, today 3.5%, because more families have come and no more fishers.
     - A town with no porter, mule or cart no longer starves: 10 to 16 of about 104 families hungry, today 51 to 58.
   - **Its speed:** working out a day of carrying was made twice as fast, with the same results (about 500 down to 250 thousandths of a second a day, both towns together, cloud; the longest single moment by day from 5-7 down to about 2). I aimed for 150. The helper thinks about 200 is possible as the game is written now; C++ could take over about two thirds of it.
-- **The stop after placing stairs or a ramp (N5c):** two trials side by side, as you asked: spreading the work over the next pictures, and finding ways in C++. You get one table. The C++ goes into no version before you say yes.
+- **The stop after placing stairs or a ramp (N5c): the comparison you asked for.** In thousandths of a second, late test town, one cloud machine, taking turns, about the middle of what was measured:
+
+  | | Today | Spread | C++ | Both |
+  |---|---|---|---|---|
+  | From the click until the stairs show | 220 | **67** | 168 | 67 |
+  | Until a ramp shows | 252 | **70** | 215 | 71 |
+  | Longest single picture | 129 | **51** | 124 | 50 |
+
+  - **Spreading wins.** C++ on top of it brings nothing more for this stop, because finding ways is only a third of the click (a fifth in a grown town).
+  - **C++ itself works:** the same ways in 233,000 comparisons in each of two towns, and a single search is about 20 times faster. It would pay where the sums are heavy: the day's carrying, above all in towns of hundreds of families. Not for drawing houses.
+  - **What it costs:** about 1,860 lines that stand beside the game's own, so every rule for ways is written twice. The file for Windows could be made, but has never been started on Windows.
+  - It is in no version, on a side branch. O15 tries it on the day's carrying.
 - **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, a steady 30 on yours, at 1x. Your PC has only been timed at 10x so far (about 21 a second in v1.487), so how far off it is at 1x is not known. O15 will say.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
@@ -154,6 +165,7 @@ Leave the game running a minute with the sound on: the first piece begins after 
 
 ## 5. Questions for you
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
+- **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
