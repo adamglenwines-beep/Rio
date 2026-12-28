@@ -13,6 +13,8 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **CLOTHES:** pictures of old Ligurian clothing, saved for possible extra villagers. Added 1:50 pm. To talk over.
 - **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
 - **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
+- **WEATHER:** weather and rain. Added at his word, 28 Dec, 10:56 pm. To talk over.
+- **ORCHARDS:** drawing groves and vegetable plots the way the big Godot forest is drawn. Adam's idea, 28 Dec, 10:56 pm. To talk over.
 - **NOW:** dropped. Adam said no to a "Deliver now" button, 28 Dec, 10:55 pm.
 - **BREAK:** breakwalls: calm water behind them, piers off them, and curves. Adam's four points, 3:35 pm, added at his word 3:44 pm. He wants them; the details are to talk over.
 - **LOOK:** closing the gap to Manor Lords and to Adam's new target picture. Four steps, two of them new (GROUND and PATTERNS). Added at his word, 4:36 pm. To talk over.
@@ -51,6 +53,8 @@ something went wrong, and a late game with little left to do.
 | - | **HANDCART** · Hand carts for the dockworkers | 5 a trip, but not up stairs | About 1 round |
 | - | **WANTS** · Needs and wants | Needs move a family up; wants pay more tax and show as wealth | Not known yet |
 | - | **GROVES** · Olives two ways, and slow trees | Salted olives and oil; lemons 1 year, vines 3 | 1 to 2 rounds |
+| - | **WEATHER** · Weather and rain | Looks first, then whether it changes play | Not known yet |
+| - | **ORCHARDS** · Fuller groves, drawn cheaply | Far trees as pictures, as in the big Godot forest | After TREE1 and Godot 4.8 |
 | - | **LOOK** · Closer to Manor Lords and the new target | Light, then ground, then patterns, then one tree | See its four steps |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
@@ -431,6 +435,30 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
+## To talk over: WEATHER · Weather and rain
+**Not a go to build.** Adam, 28 Dec, 10:56 pm: "Add to the next repo weather and rain and to discuss." This is the old N22.
+
+1. **Said before:** he definitely wants open sea and storms later (8 Dec). For SEA: no threats for now. The two do not clash if weather is looks only at first.
+2. **There already:** moving cloud shadows. No rain, no wet ground.
+3. **Claude's pick, in two steps:** first looks only (a grey sky, rain, darker wet stone and roofs, puddles, a rougher sea, people going indoors, sound); then, once he has seen it, whether it does anything.
+4. **What it could do later:** rain fills cisterns; a rough sea keeps boats in port for a day or two, which gives salted fish and the store house a purpose. It must be seen coming.
+5. **To decide:** looks only, or does it change play? How often, and more in autumn and winter (SEA)? Can he switch it off?
+6. **The risk:** his graphics card. Rain over the whole picture and wet, shining stone cost card time, and High is over budget. FPS1 and HI1 first.
+
+---
+
+## To talk over: ORCHARDS · Groves and plots drawn like the big forest
+**Not a go to build.** Adam, 28 Dec, 10:56 pm: "The forest that was built in Godot, the examples that you found online, maybe we could use that to also build lemon groves or olive groves or even vegetable plots."
+
+1. **What fits:** the far half of that method (KANA, PelvisBass: see TREES): far trees are flat pictures of the tree from many sides. Good for whole hillsides of olive and lemon terraces seen from high up.
+2. **What it does not do:** it makes many trees cheap, not one tree better. Near trees stay real models.
+3. **How much it saves today:** little. On his card trees and plants cost next to nothing in the views timed so far (`docs/reports/big-towns.md`). It pays once there are far more trees.
+4. **Vegetable plots:** too small and low for it. The way there is one row of plants, repeated and turned, and a flat picture from far off.
+5. **Claude's pick:** first judge the stone pine (TREE1), then better olive leaves the same way, then fuller groves; the far pictures only when the number of trees asks for them. PelvisBass's code needs Godot 4.8 (K6).
+6. **To decide:** does he want bigger, fuller groves, or the same number looking better? (17 Dec: the number of trees is right.)
+
+---
+
 ## To talk over: LOOK · Closer to Manor Lords and the new target picture
 **"Go" since 28 Dec, 10:36 pm, on the list of the run going now: LOOK1 (light sliders), LOOK2 (ground), LOOK3 (piazza stones), TREE1 (stone pine). The green stone stays as it is.**
 **Not a go to build.** Adam, 28 Dec, 4:36 pm: "Pop these into the repo run for discussion for next repo run."
@@ -636,3 +664,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 10:37 pm. LOOK and TREES: one round first; a second or third when the rest of the list is done and he has not said stop.
 - 28 Dec, 10:54 pm. PLACE, STEPS, BREAK, HANDCART and the unseen half of WHY: "Add anything that has enough information onto the end of code's run sheet for tonight." They are in Part W of the running list.
 - 28 Dec, 10:55 pm. NOW: "No to the Deliver Now button."
+- 28 Dec, 10:56 pm. WEATHER: "Add to the next repo weather and rain and to discuss." ORCHARDS: his idea, word for word in that part.
