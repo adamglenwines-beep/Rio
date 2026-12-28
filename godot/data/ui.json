@@ -852,6 +852,7 @@
    "cloth": "fibre_gatherer",
    "oil": "lemon_grower",
    "pottery": "store_house",
+   "furniture": "furniture",
    "delicacy": "shellfish",
    "piazza": "well",
    "luxury": "trade_post"
@@ -866,6 +867,7 @@
    "cloth",
    "oil",
    "pottery",
+   "furniture",
    "delicacy",
    "luxury",
    "osteria"
@@ -892,7 +894,7 @@
     "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "rods": "Rods", "rods_n": "%d, from the shore", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle", "rests": "Resting", "rests_all": "%d %s in town: enough", "rests_some": "%d of %d families: %d %s in town"},
     "auto_level": "Upgrade every Lvl %d house when ready",
     "auto": "Upgrade every house when ready",
-    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
+    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "furniture": "Furniture", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
     "tax_day": "+%d a day",
     "tax_week": "+%d a week",
     "tax": "Tax",
