@@ -380,6 +380,7 @@ func _b5_test() -> void:
 	if Engine.has_meta("b5_done"):
 		return
 	Engine.set_meta("b5_done", true)
+	game.get_viewport().disable_3d = not Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--b5shots="))   # (without a graphics card a 3D frame takes three seconds, and this test needs hundreds: it never came to its end)
 	var out := PackedStringArray()
 	var ok := true
 	var well = null
@@ -604,8 +605,8 @@ func _b5_test() -> void:
 			await game.get_tree().process_frame
 		c1_note = "%s; the store house's card has no + for mules" % how
 		if game.field.picker.visible and await _in_press("MuleMore", game.field.picker):
-			c1 = int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0)) == 1
-			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0))]
+			c1 = int(Carrying.locks(b).get(Carrying.key_service(sa), 0)) == 1
+			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(Carrying.locks(b).get(Carrying.key_service(sa), 0))]
 		await _b5_shot("8-mule")
 	ok = ok and c1
 	out.append("C1 mule lock: %s" % (c1_note if c1 else "FAILED: " + c1_note))
