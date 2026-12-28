@@ -447,4 +447,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.524 | Trees keep their leaves from high up | [in the town](../docs/progress/adam-feedback-2026-12-28/leaf1-town.jpg), [every kind](../docs/progress/adam-feedback-2026-12-28/leaf1-kinds.jpg) | The figs at Low |
 | v1.525 | Piazza floor, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look3b-close-by.jpg) (oldest, round 1, round 2) | A little less brown in shade |
 | v1.526 | Curved breakwalls with piers | [from above](../docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/bw1-piers.jpg) | A post or kerb where the boardwalk leaves the wall; calm water |
+| v1.527 | Hand carts at the dock | [in the town](../docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg), [the loads](../docs/progress/adam-feedback-2026-12-28/hc1-the-carts-close.jpg) | He sets the cart down and loads it |
 <!-- looks rows end -->
