@@ -93,8 +93,8 @@ func go(hour: float) -> void:
 			(told.get_or_add(g, {}) as Dictionary)[r] = int(told[g].get(r, 0)) + int(said[g][r])
 	Salting.take(T, 0, book)
 	for ld in T.loads:                                        # nobody carries two loads at once
-		if str(ld.who) != "shopper" and not seen.has(ld.get("round", ld.id)):   # (O6: the stops of one round are one job)
-			seen[ld.get("round", ld.id)] = true
+		if str(ld.who) != "shopper" and not seen.has(ld.id):
+			seen[ld.id] = true
 			var out := float(T.day) * 24.0 + float(ld.left)
 			if out < float(until.get(str(ld.carrier), -INF)) - 0.001:
 				twice.append([ld.carrier, ld.from, ld.to])

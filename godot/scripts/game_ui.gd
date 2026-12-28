@@ -1334,24 +1334,12 @@ func _place_popup() -> void:
 		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null and absf(over) > 0.0 and ((x <= 8.0) == (over > 0.0)):
 			p.set_meta("slid_for", field._card_for)
 			var right: Vector3 = field.cam.global_transform.basis.x
-			var stood: Vector3 = field.cam.target
 			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
-			_slid = [stood, field.cam.target]
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
 	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
 		top = under_clock() + 6.0
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)
-
-
-## O12: the view slid across for a wide card that is closed now: back to where it stood, if he has not moved it since.
-func slide_back() -> void:
-	if not _slid.is_empty() and field.cam != null and (field.cam.target as Vector3).is_equal_approx(_slid[1]):
-		field.cam.target = _slid[0]
-	_slid = []
-
-
-var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
 ## Check the screen as it stands: is every visible part inside the window, and is any text cut
@@ -1586,8 +1574,6 @@ func _track_key_show() -> void:
 ## Where the plate "Paused" hangs: under the top bar, or under the words and the key of a good shown on the map (it covered them).
 func _under_track() -> float:
 	var y := float(cfg.sizes.bar_height) + 8.0
-	if field != null and field.deliver_view != null and field.deliver_view.is_open():   # O12: its own key hangs there
-		return y + DeliverView.KEY_HIGH + 4.0
 	if track_banner != null and track_banner.visible:
 		y += track_banner.get_combined_minimum_size().y + 6.0
 		if track_key_plate != null and track_key_plate.visible:
