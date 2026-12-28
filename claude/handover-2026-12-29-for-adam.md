@@ -293,4 +293,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.498 | Dock card, Boats page | [boats](../docs/progress/adam-feedback-2026-12-28/ui5-boats.jpg), [explore](../docs/progress/adam-feedback-2026-12-28/ui5-explore.jpg), [order](../docs/progress/adam-feedback-2026-12-28/ui5-order.jpg) | More room between boats that lie close together near the harbour |
 | v1.499 | Potted plants | [old and new](../docs/progress/adam-feedback-2026-12-28/plants-old-and-new.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/plants-in-town.jpg) | Softer reds |
 | v1.500 | Furniture maker | [house and menu](../docs/progress/adam-feedback-2026-12-28/o16-furniture-maker.jpg), [carried, on the boat](../docs/progress/adam-feedback-2026-12-28/o16-furniture-looks.jpg) | A softer violet for the house |
+| v1.501 | Needed per day | [the boxes](../docs/progress/adam-feedback-2026-12-28/tb1-needed-per-day.jpg) | A picture of its own for "goods" instead of the pot; a picture for luxuries |
 <!-- looks rows end -->

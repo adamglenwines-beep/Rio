@@ -7,5 +7,5 @@
 | AS1: plants are ready; next the vegetables, wood, bench and table | 08:08 | Opus 5.6 | medium |
 | O11, mend: the stop after a road or a new building is 0.6 to 0.9 s, was 0.2 | 08:17 | Opus 5.6 | high |
 | O15, last part: the C++ test (a trial, in no version) | 08:52 | Opus 5.6 | high |
-| TB1 (closing checks), then O12 with O6 (joining, closing checks) | 09:13 | Opus 5.6 | high |
+| O12 with O6: joined, closing checks | 09:13 | Opus 5.6 | high |
 | SH1 with UI4 (the store house: new rules and its card) | 09:16 | Opus 5.6 | high |
