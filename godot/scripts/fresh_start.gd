@@ -599,6 +599,15 @@ func _do(s: Dictionary) -> String:
 				if str(st.get("good", "")) == str(s.good):
 					got += int(st.get("brought", 0))
 			if got <= 0 and int(Towns.book(to).stock.get(str(s.good), 0)) <= 0:
+				for x in LiveFish.towns:
+					var TT: Dictionary = LiveFish.towns[x]
+					var lie := {}
+					for k in TT.places:
+						if LiveFish.held_food(TT, k, str(s.good)) > 0: lie[k] = LiveFish.held_food(TT, k, str(s.good))
+					print("OILDBG town ", x, " lies ", lie, " left ", TT.plan.get("left_over", {}).get(str(s.good)), " for ", TT.get("left_for"), " boats ", TT.plan.get("boats", []).filter(func(q): return q.good == str(s.good)), " landings ", TT.plan.landings.filter(func(q): return str(q.get("good")) == str(s.good)).map(func(q): return [q.house, q.to, q.n, q.get("keep"), q.get("landed")]), " links ", TT.plan.links.filter(func(q): return q.goods.has(str(s.good))).map(func(q): return [q.from, q.to, q.eff, q.get("fill"), q.get("leave")]), " G ", field.trade_by.get(x, {}).get("goods", {}).get(str(s.good)))
+				print("OILDBG ", Routes.list.filter(func(q): return str(q.good) == str(s.good)))
+				if Records.today > 90:
+					field.get_tree().quit()
 				return "waiting for the route to bring %s to %s" % [str(s.good), str(Towns.book(to).name)]
 			_say("the route brought %s to %s (%d on its stall today)" % [str(s.good), str(Towns.book(to).name), got])
 			_mark("route")
