@@ -50,7 +50,7 @@ func drawn() -> int:
 func settled() -> bool:
 	if not f._steps.is_empty() or f._live_sig != f._live_key() or not f._plans_left.is_empty():
 		return false
-	if f.get("town_behind") != null and f.town_behind():        # (N5c: the town is still being worked out)
+	if f.has_method("town_behind") and f.town_behind():        # (N5c: the town is still being worked out)
 		return false
 	return f.movers == null or not (f.movers.dirty or f.movers._building)
 
@@ -190,6 +190,7 @@ func run(m_) -> void:
 			A[kind] = places(kind)
 			if A[kind].is_empty():
 				print("Stop: no place at %s" % KINDS[kind])
+	f.stairs().patience_ms = float(f.stairs().Own.cfg.patience)
 	FreezeLog.fine_on = true
 	m.get_tree().process_frame.connect(tick)
 	Growth.speed = "paused" if QA.has("words") else "slow"
