@@ -76,7 +76,8 @@
    "potter": "pottery",
    "baker": "bread",
    "olive_grower": "olives",
-   "olive_press": "olive_press"
+   "olive_press": "olive_press",
+   "furniture_maker": "furniture"
   }
  },
  "sizes": {
@@ -231,11 +232,13 @@
   "food_pick": "Right-click a food to show it on the map (again to stop).",
   "food_pick_about": "F1 (roofs and shadows run): each food's picture and number in the food panel takes a right-click and shows that food on the map; a second right-click stops. The tracked one is marked. Right-clicking the food heading itself still shows fish.",
   "food_icon": 34,
-  "left": ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"],
+  "left": ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "goods", "faith"],
   "right": ["coin", "stone", "wood", "lime", "tiles", "stuck"],
   "materials": ["stone", "wood", "lime", "tiles"],
   "boats": ["gozzo", "tartana", "leudo"],
-  "icons": {"room": "home", "gozzo": "fishing"},
+  "goods_about": "TB1 (28 Dec 2026): under the foods of the food panel stands how much the families need in a day, in red when what is there is less than that; the firewood panel says the same of firewood, and the item goods (one picture; its number, in red, is of how many of them some families went without on the last day) opens a panel of everything else families use up: wine, clothing, pottery and so on. The number is the one the production screen calls wanted. Take goods out of left above and the item is gone.",
+  "goods_pick": "Right-click a good to show it on the map (again to stop).",
+  "icons": {"room": "home", "gozzo": "fishing", "goods": "pottery"},
   "stand_in": {},
   "icon": 24,
   "pad": 4,
@@ -245,7 +248,7 @@
   "hover_width": 400,
   "keep": 10,
   "words": {
-   "food_head": "Food",
+   "needed": "Needed per day: %d", "goods_head": "Goods your families use", "food_head": "Food",
    "food_has": "%d families have",
    "food_need": "%d families need",
    "no_room": "%d families are waiting for a home and no approved plot is free",
@@ -372,6 +375,7 @@
    "lemon_grower": {"name": "Lemon grower", "from": [], "to": ["lemon_grower"], "line": "Near a lemon terrace", "no": "No lemons near"},
    "fibre_gatherer": {"name": "Fibre gatherer", "from": [], "to": ["fibre_gatherer"], "line": "Near the fibre field", "no": "No fibre near"},
    "baker": {"name": "Baker", "from": [], "to": ["bread"], "line": "Needs flour"},
+   "furniture_maker": {"name": "Furniture maker", "from": ["wood"], "to": ["furniture"], "line": "Needs wood"},
    "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
    "osteria_house": {"name": "Osteria", "from": [], "to": ["osteria"], "line": "Touches a piazza", "no": "No piazza beside it"},
    "clothing_workshop": {"name": "Clothing workshop", "from": ["fibre_gatherer"], "to": ["clothing_workshop"], "line": "Needs fibre"},
@@ -857,6 +861,7 @@
    "cloth": "fibre_gatherer",
    "oil": "lemon_grower",
    "pottery": "store_house",
+   "furniture": "furniture",
    "delicacy": "shellfish",
    "piazza": "well",
    "luxury": "trade_post"
@@ -871,6 +876,7 @@
    "cloth",
    "oil",
    "pottery",
+   "furniture",
    "delicacy",
    "luxury",
    "osteria"
@@ -897,7 +903,7 @@
     "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "rods": "Rods", "rods_n": "%d, from the shore", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle", "rests": "Resting", "rests_all": "%d %s in town: enough", "rests_some": "%d of %d families: %d %s in town"},
     "auto_level": "Upgrade every Lvl %d house when ready",
     "auto": "Upgrade every house when ready",
-    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
+    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "furniture": "Furniture", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
     "tax_day": "+%d a day",
     "tax_week": "+%d a week",
     "tax": "Tax",

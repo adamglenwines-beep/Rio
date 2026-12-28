@@ -589,7 +589,51 @@ func food_panel_lines(tid: int) -> Array:
 		if n > 0:
 			Records.foods_seen[str(g)] = true
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
-	return TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen)
+	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen)
+	var feeds := 0
+	for d in foods:                                            # TB1: for how many families it is enough
+		feeds += int(d.n) * StockLive.serves(str(d.key))
+	var wanted := needed_a_day(tid, "food")
+	if wanted > 0:
+		L[-1]["under"] = TownBar.needed_line(wanted, feeds)
+	return L
+
+
+## TB1: how much of this good (records key; "food" = all food) the town's families need in a day: the number the production screen calls wanted, from the day last written down; before there is one, what that number is made from.
+func needed_a_day(tid: int, key: String) -> int:
+	var v: Array = Records.series([tid], key, "wanted", 1).values
+	if not v.is_empty() and float(v[-1]) > 0.0:
+		return int(v[-1])
+	return int(need_tally([tid], key).get("wanted", 0))
+
+
+## TB1: did some families that wanted this good go without on the day last written down (the production screen's "wanted" and "got")?
+func _short_yesterday(tid: int, key: String) -> bool:
+	var v: Array = Records.series([tid], key, "wanted", 1).values
+	var got: Array = Records.series([tid], key, "got", 1).values
+	if not v.is_empty() and float(v[-1]) > 0.0:
+		return float(got[-1]) < float(v[-1])
+	var t := need_tally([tid], key)
+	return int(t.get("got", 0)) < int(t.get("wanted", 0))
+
+
+## TB1: firewood (only_fuel) or everything else that families use up and is no food: [{"key", "n": what the town has now, "name", "line": TownBar.needed_line, "short": families went without it on the last day}]; a good nobody asks for and nobody has is left out.
+func used_goods(tid: int, only_fuel := false) -> Array:
+	Trades.ready()
+	var out := []
+	var stock: Dictionary = Towns.book(tid).get("stock", {})
+	var there: Dictionary = LiveFish.there(LiveFish.towns[tid]) if LiveFish.towns.has(tid) else {}
+	for g in Trades.cfg.goods:
+		if not (Trades.cfg.goods[g] is Dictionary) or str(Trades.cfg.goods[g].get("need", "")) in ["", "food"]:
+			continue
+		var key := "fuel" if str(g) == "wood" else str(g)          # (by the names the production screen uses)
+		if (key == "fuel") != only_fuel:
+			continue
+		var n := int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else int(there.get(key, 0))
+		var wanted := needed_a_day(tid, key)
+		if n > 0 or wanted > 0:
+			out.append({"key": key, "n": n, "name": Records.name_of(key).capitalize(), "line": TownBar.needed_line(wanted, n * StockLive.serves(str(g))), "short": wanted > 0 and _short_yesterday(tid, key)})
+	return out
 
 
 ## Live goods L1: the card words for the tracked good's trips into and out of a place, such as "Fish to the
@@ -2608,6 +2652,10 @@ func need_tally(tids: Array, key: String) -> Dictionary:
 			if (fam.needs as Dictionary).has(need):
 				wanted += 1
 				got += 1 if bool(fam.needs[need].met) else 0
+	if Furniture.lasts(key) > 0:                                # O16: pieces a day, not families: each family wants one only every so many days
+		var all := wanted
+		wanted = Furniture.a_day(key, all)
+		got = wanted if got >= all else mini(wanted - 1, Furniture.a_day(key, got))
 	return {"wanted": wanted, "got": got, "need": need, "words": str(need_words([need])[0])}
 
 
@@ -2628,6 +2676,15 @@ func need_context(need: String, h: Dictionary) -> Dictionary:
 			ctx.exists = true
 			ctx.straight = minf(float(ctx.straight), (s.at as Vector2).distance_to(h.m))
 			ctx.name = str(Households.cfg.services.get(s.kind, {}).get("name", s.kind)) if float(ctx.straight) == (s.at as Vector2).distance_to(h.m) else ctx.name
+	if N.has("maker"):                                         # O16: no stall: the door of a house with this function
+		ctx.name = str(Uses.cfg.uses[N.maker].brush)
+		for o in plots.houses:
+			if str(o.get("kind", "")) != "annex" and str(o.get("use", "home")) == str(N.maker) and int(o.get("town", 0)) == tid:
+				ctx.exists = true
+				ctx.straight = minf(float(ctx.straight), (o.m as Vector2).distance_to(h.m))
+		ctx["supplied"] = ctx.exists
+		ctx["left"] = int(LiveFish.there(LiveFish.towns[tid]).get(need, 0)) if LiveFish.towns.has(tid) else 0
+		return ctx
 	var work: Dictionary = trade_by.get(tid, trade)
 	var stalls: Array = work.get("stalls", [])
 	var mine := stalls.filter(func(st): return kinds.has(str(st.get("kind", ""))))

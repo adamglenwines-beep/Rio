@@ -38,7 +38,7 @@
  },
  "words": {
   "about": "T4: words that mean a sunrise say week with the new time on (rent day becomes rent week, for 2 days becomes for 2 weeks). Numbers stay as they are. Applied to the game's panels and the top bar.",
-  "keep_about": "N7 (Adam, 27 Dec 2026): a text that begins like this keeps its days, in Adam's own words.", "keep": ["Net yesterday:"], "pairs": [
+  "keep_about": "N7 (Adam, 27 Dec 2026): a text that begins like this keeps its days, in Adam's own words. (TB1, 28 Dec 2026: \"Needed per day\" too.)", "keep": ["Net yesterday:", "Needed per day:"], "pairs": [
    [
     "Days",
     "Weeks"
@@ -81,7 +81,7 @@
   "shellfish": 9.0,
   "lemons": 9.5,
   "bread": 7.5,
-  "salted_fish": 8.0, "fuel": 7.0, "wine": 7.0, "oil": 8.0, "pottery": 8.0, "clothing": 8.0
+  "salted_fish": 8.0, "fuel": 7.0, "wine": 7.0, "oil": 8.0, "pottery": 8.0, "clothing": 8.0, "furniture": 10.0
  },
  "variety_keep": 3,
  "ways_tried": 1,
