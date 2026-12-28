@@ -3991,6 +3991,7 @@ func _process(delta: float) -> void:
 	_fz = FreezeLog.part("trading boats", _fz)
 	_build_sites(delta)
 	harbour_sites().look()                                 # K-quay
+	stairs().works.look()                                  # ST1
 	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
