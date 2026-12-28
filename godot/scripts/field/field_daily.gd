@@ -239,6 +239,8 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 		if h.has("pid"):
 			keys[Carrying.key_house(house_id(h))] = true
 	Carrying.drop_locks(Towns.book(tid), "mule", keys, mules_n)
+	Carrying.drop_locks(Towns.book(tid), "cart", keys, Carrying.carts(sheds))   # SH1
+	Carrying.drop_locks(Towns.book(tid), "porter", keys, 1 << 30)   # (their number changes from day to day: how many there really are is asked in the plan)
 	return {"carry": {"mules": mules_n, "carts": Carrying.carts(sheds), "queue": StockLive.queue(LiveFish.towns[tid]) if LiveFish.towns.has(tid) else {}}}
 
 
@@ -861,7 +863,7 @@ func works_day(tid: int) -> void:
 func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := _way_key(a, b)
-	if not _way_known(key, a, b):
+	if not _land_ways.has(key):
 		if _ways_open:                                         # (it only says which ways it will want)
 			_ways_wanted.append([a, b])
 			return PackedVector2Array([a, b])
@@ -870,30 +872,14 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 		_fn = FreezeLog.fine("way: by the lanes", _fn)
 		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 		_fn = FreezeLog.fine("way: shorter", _fn)
-		_way_found(key, w, a, b)
+		_way_found(key, w)
 		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
 
 
-## Is the way for this pair of ends there? LD1: ends less than a metre apart share one way, the one that was found for whoever asked first. A way that came with the save is taken only when he
-## who asks first now stands at the very ends it was found for; else it is found afresh, as it would be without the save's.
-func _way_known(key: String, a: Vector2, b: Vector2) -> bool:
-	if not _land_ways.has(key):
-		return false
-	if _way_unsure.has(key):
-		var same: bool = _way_unsure[key] == Vector4(a.x, a.y, b.x, b.y)
-		_way_unsure.erase(key)
-		if not same:
-			_land_ways.erase(key)
-			_led_near.erase(key)
-		return same
-	return true
-
-
 ## The way `w` that the lanes give (track_way), led round what stands in it, is the one for this pair of ends.
-func _way_found(key: String, w: PackedVector2Array, a: Vector2, b: Vector2) -> void:
+func _way_found(key: String, w: PackedVector2Array) -> void:
 	_land_ways[key] = feet().led_round(w)
-	_way_ends[key] = Vector4(a.x, a.y, b.x, b.y)
 	if feet().led.has_area():
 		_led_near[key] = feet().led
 
@@ -923,20 +909,20 @@ func ways_missing(who: Callable) -> Array:
 ## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
 func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
-	if _way_known(_way_key(a, b), a, b):
+	if _land_ways.has(_way_key(a, b)):
 		return
 	var w := Movers.route(walk_map(), a, b)
 	w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	var seen := _walk_seen
 	await feet().led_ahead(w, false, _as_long_as(seen, breathe))
 	if _walk_marks() == seen and seen == _walk_seen:
-		_way_found(_way_key(a, b), w, a, b)
+		_way_found(_way_key(a, b), w)
 
 
 ## The same for a cart (cart_way).
 func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
-	if _way_known("c" + _way_key(a, b), a, b):
+	if _land_ways.has("c" + _way_key(a, b)):
 		return
 	var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
 	var seen := _walk_seen
@@ -1027,7 +1013,7 @@ func _effort_of(key: String, p: PackedVector2Array) -> float:
 func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "c" + _way_key(a, b)
-	if not _way_known(key, a, b):
+	if not _land_ways.has(key):
 		if _ways_open:                                         # (as in track_way)
 			_ways_wanted.append([a, b, "cart"])
 			return PackedVector2Array([a, b])
@@ -1043,7 +1029,6 @@ func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 			_land_ways[key] = w
 		else:
 			_land_ways[key] = track_way(a, b)
-		_way_ends[key] = Vector4(a.x, a.y, b.x, b.y)
 	return _land_ways[key]
 
 
@@ -1977,25 +1962,6 @@ func _live_join(tid: int, w: Dictionary) -> void:
 		GoodsLive.join(T, w)
 
 
-func _efforts_ground() -> int:
-	return hash([Levelling.pads, Levelling.stands, Terraces.turn, feet()._seen, hill])
-
-
-## LD1: the efforts that came with the save, of ways known to be the right ones for the ground as it is now (KeptWays).
-func efforts_known(of: Dictionary, ways: Dictionary) -> void:
-	var ground := _efforts_ground()
-	if ground != _efforts_for:
-		_efforts_for = ground
-		_efforts = {}
-	for k in of:
-		_efforts[k] = [ways[k], of[k]]
-
-
-## LD1: is the plan of the day still to be made after a load, or for something built just now? (It decides when the fish is landed, and so when the boats sail.)
-func day_plan_due() -> bool:
-	return LiveFish.on() and spread and not Pace.old and _live_sig != _live_key()
-
-
 ## L2: the day's plan for the live fish of a town, from what the daily sum decided (trade_by) and the town as it
 ## stands: where each boat lands and where its catch goes, which stalls each store house serves, which stall each
 ## family shops at, and the carriers. Ways are found along the lanes (track_way) and remembered until they change.
@@ -2004,7 +1970,7 @@ func live_plan(tid: int) -> Dictionary:
 		moorings().refresh()
 	feet().look()
 	walk_facts()
-	var ground := _efforts_ground()
+	var ground := hash([Levelling.pads, Levelling.stands, Terraces.turn, feet()._seen, hill])
 	if ground != _efforts_for:
 		_efforts_for = ground
 		_efforts = {}
@@ -2169,20 +2135,40 @@ func _live_plan_of(tid: int) -> Dictionary:
 					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
 					if int(C.get("carts", 0)) > 0 and at_key.has(str(L.to)):
 						L["cart"] = _cart_way(L.at, at_key[str(L.to)])
+		if StoreRules.on() and not StockLive.goods().is_empty():
+			_lay_stores(tid, w, plan, idx, key_of, at_key, eff, int(C.get("carts", 0)) > 0)   # SH1
 		GoodsLive.keepers(w, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), st]))   # step 9: who keeps a stall fetches for it too
 		if plan.has("book"):
 			_lay_choices(tid, plan, at_key)                      # O12
+		var given := {}                                        # SH1: store house -> the porters, mules and carts that work only for it: they fetch for it too
+		for kd in ["porter", "mule", "cart"]:
+			var Lk := Carrying.locks(Towns.book(tid), kd)
+			var left_g := live_porters(w) if kd == "porter" else 1 << 30
+			for k in (plan.get("stores", {}) if not Lk.is_empty() else {}):
+				var ng := mini(left_g, int(Lk.get(Carrying.key_service(at_key[k]), 0)))
+				if ng > 0:
+					left_g -= ng
+					(given.get_or_add(k, {}) as Dictionary)[kd] = ng
+		for L in (plan.landings if not given.is_empty() else []):
+			if given.has(str(L.get("to", ""))) and not str(L.get("crew", "")) in ["rod", "porters"] and str(L.get("park", "")) != "shore":
+				L["given"] = given[str(L.to)]
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var of_ := str(li.of) if li.has("of") else str(li.from)   # (step 6: goods set aside in a store house are carried by its mules too)
 			var sv_i := int(of_.get_slice(":", 1)) if of_.begins_with("store:") else -1   # (step 4: the loose heap has no mules of its own)
 			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
+			if given.has(of_):
+				li["given"] = given[of_]                          # SH1: and its own porters and carts
 			if int(C.get("carts", 0)) > 0 and bool(li.get("cart", false)) and at_key.has(str(li.from)) and at_key.has(str(li.to)):
 				li["eff_cart"] = _cart_eff(at_key[str(li.from)], at_key[str(li.to)])   # N5b: its own way, without steps, may be longer
 		if int(C.get("carts", 0)) > 0:
 			for L in plan.landings:
 				if bool(L.get("cart", false)) and at_key.has(str(L.get("to", ""))):
 					L["eff_cart"] = _cart_eff(L.at, at_key[str(L.to)])
-		plan.carriers.porter = live_porters(w)
+		var g_p := mini(live_porters(w), Carrying.locked_count(Towns.book(tid), "porter"))   # SH1: who is given to a store house does not roam
+		var g_c := Carrying.locked_count(Towns.book(tid), "cart")
+		plan.carriers.porter = maxi(0, live_porters(w) - g_p)
+		plan.carriers.cart = maxi(0, int(C.get("carts", 0)) - g_c)
+		plan["given"] = {"porter": g_p, "cart": g_c}
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
 		_live_near(tid, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), GoodsLive.key_of(str(st.good))]), at_key, eff, int(C.get("carts", 0)) > 0)
@@ -2198,6 +2184,111 @@ func _live_plan_of(tid: int) -> Dictionary:
 			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if carts and _cart_way(a, b) else INF)
 	plan.erase("book")
 	return plan
+
+
+# ---------------------------------------------------------------- SH1: what the store houses take in
+
+## The stores of the plan with their space and ranges, and for each maker's (or boat's) goods the store they go to: the nearest that takes them now (StoreRules.choose); the others stay in reserve, and so do the stalls
+## that sell the good, for when no store has room (LiveFish._elsewhere).
+func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary, eff: Callable, carts: bool) -> void:
+	var b := Towns.book(tid)
+	plan["stores"] = {}
+	var known := {}                                            # store or stall -> {house: effort}, as the day's sum knows it
+	var name_ := {}
+	for so in w.get("stores", []):
+		if int(so.service) < idx.size():
+			var k: String = key_of.call("store", int(so.service))
+			var sv: Dictionary = services[idx[int(so.service)]]
+			name_[k] = Choices.name_at("store", sv.at)
+			plan.stores[k] = StoreRules.in_plan(b, name_[k], str(sv.kind), int(sv.get("level", 1)))
+			known[k] = so.get("way_from", {})
+	if plan.stores.is_empty():
+		return
+	var sells := {}                                            # good -> the stalls that sell it: those somebody keeps, and those nobody keeps that the store houses serve (else it would lie at the maker's for good)
+	var served := {}
+	for li in plan.links:
+		if str(li.to).begins_with("stall:"):
+			served[str(li.to) + "|" + str(li.goods[0])] = true
+	for st in w.get("stalls", []):
+		if int(st.service) < idx.size():
+			var k: String = key_of.call("stall", int(st.service))
+			if at_key.has(k) and (bool(st.get("staffed", false)) or served.has(k + "|" + GoodsLive.key_of(str(st.good)))):
+				(sells.get_or_add(GoodsLive.key_of(str(st.good)), []) as Array).append(k)
+				name_[k] = Choices.name_at("stall", at_key[k])
+				known[k] = st.get("way_from", {})
+	var first := {}                                            # the goods whose first crates always find room in a store: what the works use, and what no stall sells
+	for li in plan.links:
+		if str(li.to).begins_with("in:"):
+			for g in li.goods:
+				first[str(g)] = true
+	for L in plan.landings:
+		if plan.stores.has(str(L.get("to", ""))) and not sells.has(str(L.get("good", "fish"))):
+			first[str(L.get("good", "fish"))] = true
+	for k in plan.stores:
+		plan.stores[k]["first"] = first
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	var there := StoreRules.tally(T, plan.stores)
+	var steered: bool = plan.has("book") and Choices.any(b)
+	var ways := func(L: Dictionary, keys: Array) -> Dictionary:   # {place: effort} (a door's way is known to the day's sum; only a boat's is looked for: to the two nearest in a straight line, unless the player has a say in it. All of them cost 60 ms more in a town with four stores)
+		var out := {}
+		var ask := []
+		for k: String in keys:
+			var e := float(known[k].get(str(L.house).get_slice("#", 0), INF)) if str(L.get("park", "")) == "house" else INF
+			out[k] = float(L.eff) if k == str(L.to) else e if not is_inf(e) else float(_way_cache.get(_eff_key(L.at, at_key[k]), INF))
+			if is_inf(out[k]):
+				ask.append([(at_key[k] as Vector2).distance_squared_to(L.at), k])
+		ask.sort()
+		for i in (ask.size() if steered else mini(ask.size(), 2)):
+			out[ask[i][1]] = _way_eff(L.at, at_key[ask[i][1]], eff)
+		return out
+	for L in plan.landings:
+		var to := str(L.get("to", ""))
+		if not plan.stores.has(to) or bool(L.get("there", false)) or str(L.get("crew", "")) == "porters":
+			continue
+		var good := str(L.get("good", "fish"))
+		var me := "land:" + str(L.house)
+		var all := []
+		var e_to: Dictionary = ways.call(L, plan.stores.keys())
+		for k in plan.stores:
+			all.append([name_[k], e_to[k], k])
+		all.sort_custom(func(x, y): return [x[1], x[2]] < [y[1], y[2]])
+		if plan.has("book"):
+			all = Choices.targets(b, good, me, all)
+		if all.is_empty():
+			continue                                             # (_lay_choices says it: barred)
+		var order := all.map(func(o): return [o[2], o[1]])
+		var stops: bool = L.has("door_most") and LiveFish.held(T, me) + int(L.n) > int(L.door_most)
+		var pick: Array = StoreRules.choose(T, plan, there, order, good, stops)
+		if pick[0] != to:
+			L.to = pick[0]
+			L.eff = float(pick[1]) if not is_inf(float(pick[1])) else _way_eff(L.at, at_key[pick[0]], eff)
+			if carts and str(L.get("park", "")) != "shore":
+				L["cart"] = _cart_way(L.at, at_key[pick[0]])
+		StoreRules.comes(plan, str(pick[0]), good)
+		L["others"] = order.filter(func(o): return o[0] != pick[0] and not is_inf(o[1]))
+		L["far"] = []
+		if not L.has("stock"):
+			var e_st: Dictionary = ways.call(L, sells.get(good, []).filter(func(k): return not plan.has("book") or Choices.allows(b, good, me, name_[k])))
+			for k in e_st:
+				if not is_inf(e_st[k]):
+					L.far.append([e_st[k], k, INF])
+			L.far.sort_custom(func(x, y): return [x[0], x[1]] < [y[0], y[1]])
+	for li in plan.links:                                      # from a quay, or from the loose heap: the nearest that has room
+		if not plan.stores.has(str(li.to)) or li.has("named") or not (str(li.from).begins_with("quay:") or str(li.from) == StockLive.HEAP):
+			continue
+		var from: Vector2 = plan.get("spots", {}).get(str(li.from), plan.get("heap_at", Vector2.ZERO))
+		var order := StockLive.by_way(plan.stores.keys().map(func(k): return [k, at_key[k]]), from, func(x, y): return _way_eff(x, y, eff), "", 3)
+		if plan.has("book"):
+			order = order.filter(func(o): return Choices.allows(b, str(li.goods[0]), CarryNow.by_spot(str(li.from), from), name_[o[0]]))
+		if order.is_empty():
+			continue
+		var pick: Array = StoreRules.choose(T, plan, there, order, str(li.goods[0]), true)
+		StoreRules.comes(plan, str(pick[0]), str(li.goods[0]))
+		if pick[0] != str(li.to):
+			li.to = pick[0]
+			li.eff = _way_eff(from, pick[1], eff)
+			if carts and bool(li.get("cart", false)):
+				li["cart"] = _cart_way(from, pick[1])
 
 
 # ---------------------------------------------------------------- O12: the player's choices in the plan
@@ -2315,10 +2406,14 @@ func angling() -> Angling:
 
 ## The effort of the way between two spots, found once and kept while the lanes stay the same.
 func _way_eff(a: Vector2, b: Vector2, eff: Callable) -> float:
-	var k := "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
+	var k := _eff_key(a, b)
 	if not _way_cache.has(k):
 		_way_cache[k] = eff.call(a, b)
 	return float(_way_cache[k])
+
+
+static func _eff_key(a: Vector2, b: Vector2) -> String:
+	return "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
 
 
 ## N5b: how hard a cart's own way is.
@@ -2804,6 +2899,7 @@ func _place_gone(i: int) -> void:
 	var went := LiveFish.place_gone(i, best, other)
 	for kk in ["store", "stall", "salt"]:                       # O12: and nothing he has decided names it any more
 		Choices.gone(Towns.book(int(services[i].get("town", 0))), Choices.name_at(kk, services[i].at))
+	StoreRules.gone(Towns.book(int(services[i].get("town", 0))), Choices.name_at("store", services[i].at))   # SH1
 	_say_gone(str(Households.cfg.services[kind].name) if Households.cfg.services.has(kind) else kind, went[0], went[1], str(other.get("*", "")) != "")
 
 
