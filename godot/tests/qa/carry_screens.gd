@@ -1,0 +1,210 @@
+extends RefCounted
+const QA := preload("res://tests/qa/qa.gd")
+## O11 step 8: do the screens say what the live count says? On a saved town: --qasave=late --qa=res://tests/qa/carry_screens.gd [--hours=8,12,17] [--out=<dir>: pictures] [--times: how long the open
+## screens take]. For every good its marks and arrows; for every building its card; who carries; and asking changes nothing in the town.
+var m
+var f
+var bad := 0
+var n := 0
+
+
+func check(cond: bool, what: String) -> void:
+	n += 1
+	if not cond:
+		bad += 1
+		if bad < 40:
+			print("CarryScreens: WRONG: ", what)
+
+
+func run(m_) -> void:
+	m = m_
+	f = m.field
+	Play.ready()
+	Play.cfg["autosave"] = false
+	for i in 6:
+		await m.get_tree().process_frame
+	var pace := Growth.speed
+	for d in int(QA.arg("days", "1")):                        # (a day first, so that every record is of the live carriers)
+		var d0 := Coin.rent_days
+		while Coin.rent_days == d0:
+			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+	for h in QA.arg("hours", "8,12,17").split(",", false):
+		var guard := 0
+		while absf(f.day_hour() - float(h)) > 0.15 and guard < 4000:
+			guard += 1
+			Growth.speed = pace
+			f._play_tick(float(Coin.cfg.rent.every_seconds) / 960.0)
+		Growth.speed = "paused"
+		for tid in Towns.ids():
+			if not CarryNow.town(tid).is_empty():
+				_town(tid)
+		if QA.arg("out") != "":
+			await _pictures(str(h))
+	if QA.has("times"):
+		await _times()
+	print("CarryScreens: %d checks, %d wrong" % [n, bad])
+	m.get_tree().quit()
+
+
+func _town(tid: int) -> void:
+	var T := CarryNow.town(tid)
+	var was := hash(var_to_str(T))
+	var keys := {}
+	var arrows := 0
+	for g in NewTime.goods():
+		var F: Dictionary = f.track_facts(tid, g)
+		var lies := 0
+		for k in T.places:
+			if not str(k).begins_with("home:"):
+				lies += LiveFish.held_food(T, str(k), g)
+		var shown := 0
+		for s in F.stores:
+			shown += int(s.n)
+		for s in F.stalls:
+			shown += int(s.stock)
+		check(shown == lies, "town %d, %s: the marks show %d, there lie %d" % [tid, g, shown, lies])
+		var spots := {}
+		for s in F.stores:
+			check(not spots.has(s.at), "%s: two numbers on one spot %s" % [g, s.at])
+			spots[s.at] = true
+		for h in F.hauls:
+			arrows += 1
+			check(str(h.get("key", "")) != "", "%s: a line without a name: %s" % [g, str(h).left(120)])
+			var k := "%s|%s" % [h.key, g]
+			check(not keys.has(k), "%s: two lines with one name: %s" % [g, h.key])
+			keys[k] = true
+		# what is on the road now has its line
+		for ld in T.loads:
+			if str(ld.who) == "shopper" or int(ld.n) <= 0 or not ld.items.any(func(b): return LiveFish.food_of(b) == g):
+				continue
+			var a = f.live_spot(str(ld.from), T)
+			var b = f.live_spot(str(ld.to), T)
+			if a == null or b == null:
+				continue
+			check(keys.has("%s>%s|%s" % [CarryNow.by_spot(str(ld.from), a), CarryNow.by_spot(str(ld.to), b), g]), "%s: somebody carries it from %s to %s and no arrow says so" % [g, ld.from, ld.to])
+	# the cards
+	var cards := 0
+	var seen := {}
+	for i in f.services.size():
+		var s: Dictionary = f.services[i]
+		if int(s.get("town", 0)) != tid:
+			continue
+		var c := CarryNow.card(tid, s.at, i)
+		cards += 1
+		for p in c.places:
+			seen[p] = int(seen.get(p, 0)) + 1
+	for h in f.plots.houses:
+		if int(h.get("town", 0)) == tid and h.has("pid"):
+			var c := CarryNow.card(tid, h.m, -1, f.house_id(h))
+			cards += 1
+			for p in c.places:
+				seen[p] = int(seen.get(p, 0)) + 1
+	var lost := []
+	for k in T.places:
+		if LiveFish.held(T, str(k)) > 0 and not seen.has(str(k)) and not str(k).begins_with("home:"):
+			lost.append(str(k).get_slice(":", 0))
+	print("CarryScreens: town %d at %.1f h: %d lines, %d cards; goods that lie where no card shows them: %s" % [tid, f.live_hour(), arrows, cards, str(lost)])
+	var C := CarryNow.carriers(T, f.town_mules(tid))
+	var by := {}
+	for ld in T.loads:
+		by[CarryNow.kind_of(str(ld.carrier))] = int(by.get(CarryNow.kind_of(str(ld.carrier)), 0)) + 1
+	print("CarryScreens:   carriers [out, all] %s, loads on the road by kind %s; waiting %s" % [C, by, _why(CarryNow.waits_of(tid))])
+	for k in CarryNow.KINDS:
+		check(int(C[k][0]) >= mini(int(C[k][1]), int(by.get(k, 0))), "%s: %d on the road, %d said to be out" % [k, int(by.get(k, 0)), int(C[k][0])])
+	print("CarryScreens:   the last day: ", str(CarryNow.record(T, f.town_mules(tid))).left(400))
+	check(was == hash(var_to_str(T)), "asking changed something in town %d" % tid)
+
+
+func _why(list: Array) -> Dictionary:
+	var out := {}
+	for w in list:
+		out[w.why] = int(out.get(w.why, 0)) + int(w.n)
+	return out
+
+
+## The cards of one building of each kind, a home of each trade, a building site; the map with a good; the production screen.
+func _pictures(h: String) -> void:
+	var tid: int = Towns.active
+	var T := CarryNow.town(tid)
+	var kinds := {}
+	for s in f.services:
+		var k := str(s.kind) + ("_site" if s.has("site") else "")
+		if int(s.get("town", 0)) != tid or str(s.kind) in ["well", "shrine", "piazzetta", "bench"]:
+			continue
+		var c := CarryNow.card(tid, s.at, f.services.find(s))
+		var score: int = (c.here as Dictionary).size() * 2 + (c.coming as Dictionary).size() * 3 + (c.waits as Array).size()
+		if not kinds.has(k) or score > int(kinds[k][0]):
+			kinds[k] = [score, s]
+	for k in kinds:
+		f._fill_service_popup(kinds[k][1])
+		f.picker.visible = true
+		await _snap("%s_card_%s" % [h, k])
+	f.close_picker()
+	var uses := {}
+	for q in f.plots.houses:
+		if int(q.get("town", 0)) == tid and q.has("pid"):
+			var c := CarryNow.card(tid, q.m, -1, f.house_id(q))
+			var score: int = (c.here as Dictionary).size() * 2 + (c.coming as Dictionary).size() * 3 + (c.waits as Array).size()
+			var k := str(q.get("use", "home")) + ("_works" if BuildingWorks.list.has(f.house_id(q)) else "")
+			if score > 0 and (not uses.has(k) or score > int(uses[k][0])):
+				uses[k] = [score, q]
+	for k in uses:
+		f.picked = uses[k][1].m
+		f._fill_picker()
+		f.picker.visible = true
+		await _snap("%s_house_%s" % [h, k])
+	f.close_picker()
+	for g in QA.arg("map", "stone,pottery").split(",", false):
+		Track.good = g
+		f.track_view.look_now()
+		var o: Vector2 = Towns.book(tid).at
+		var v := QA.arg("view", "%f,%f,35,-52,110" % [o.x, o.y]).split(",")
+		QA.look(m, Vector3(float(v[0]), f.height(float(v[0]), float(v[1])), float(v[1])), float(v[2]), float(v[3]), float(v[4]))
+		await _snap("%s_map_%s" % [h, g], 40)
+	Track.good = ""
+	for g in QA.arg("graph", "stone,fish").split(",", false):
+		f.game_ui.production.open(g)
+		await _snap("%s_graph_%s" % [h, g], 20)
+	f.game_ui.production.close()
+	print("CarryScreens: words of who carries: ", " | ".join(_lines(tid)))
+
+
+## The first line of every carrier's tip, each kind once.
+func _lines(tid: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	var kinds := {}
+	for ld in CarryNow.town(tid).loads:
+		var L: PackedStringArray = f.carrier_lines({"tid": tid, "ld": ld, "carrier": ld.carrier, "who": ld.who, "back": false, "at": Vector3.ZERO})
+		var k := "%s %s" % [L[0], str(ld.from).get_slice(":", 0)]
+		if not kinds.has(k):
+			kinds[k] = true
+			out.append(" / ".join(L))
+	return out
+
+
+func _snap(name: String, frames := 12) -> void:
+	for i in frames:
+		await m.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	m.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [QA.arg("out"), name], 0.9)
+
+
+## What the open screens cost in a late town: the marks and lines of each good, the top bar, a card's look.
+func _times() -> void:
+	var tid: int = Towns.active
+	var t := {}
+	for r in 5:
+		for g in ["fish", "stone", "wood", "fuel", "pottery"]:
+			CarryNow.forget()
+			var t0 := Time.get_ticks_usec()
+			f.track_facts(tid, g)
+			t["marks " + g] = minf(float(t.get("marks " + g, INF)), (Time.get_ticks_usec() - t0) / 1000.0)
+		CarryNow.forget()
+		var t1 := Time.get_ticks_usec()
+		f.bar_facts(tid)
+		t["bar"] = minf(float(t.get("bar", INF)), (Time.get_ticks_usec() - t1) / 1000.0)
+		t1 = Time.get_ticks_usec()
+		f.moving_ends()
+		t["moving"] = minf(float(t.get("moving", INF)), (Time.get_ticks_usec() - t1) / 1000.0)
+	print("CarryScreens: ms: ", str(t))
+	await m.get_tree().process_frame

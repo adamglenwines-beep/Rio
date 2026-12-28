@@ -139,4 +139,4 @@ field_harbour.gd 639, 2719, 3871, 3876, 4302; field_daily.gd 362, 456, 1161, 251
 9. **A town with no porter left goes hungry** (seen in step 4's scripted game, days 36 to 41: the last plain families became sellers before the first mule stable). Step 9: look at it first; it may be the scripted player's order (stable before osteria and clothing stall), or a guard "a town of 40 families keeps two carriers".
 10. **A step gets too big** (4, 6, 7 are the likely ones): split by good or by kind of site, commit what is whole, hand over at 250,000 tokens. If one way fails three times, take another; never drop the job.
 - O14 (salt pans) is in: the salt worker is a stored maker like the others (salt_pans.gd, trades.json); step 4 took his salt along (landing house#salt). O16's looks are on branch wt-wood, notes in $S/wood/NOTES.md.
-- Steps 5, 6 and 7 (28 Dec): built and joined on wt-live. At work: 8, and the speed of the live day. Then the fresh reviewer, then 9.
+- Steps 5 (makers and works supplied) and 6 (building sites), 28 Dec: built and joined on wt-live (355c4a86). 7 is being finished on wt-live7. Then 8, reviewer, 9.
