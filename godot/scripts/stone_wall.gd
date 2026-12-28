@@ -101,6 +101,12 @@ static func _live(m: ShaderMaterial, yes: bool) -> void:
 	m.set_shader_parameter("grime", Color(V.grime[0], V.grime[1], V.grime[2]))
 
 
+## The same for a floor without an edge of its own that lies in the middle of a piazza (the one round the well).
+static func live_too(m: ShaderMaterial) -> void:
+	m.set_meta("live", true)
+	_live(m, calm and m.get_shader_parameter("col_tex") == load(cfg.floors.slabs.c))
+
+
 ## The ways people tread on a piazza: from every stall to the nearest of `from` (its well, its stairs, its lanes) or of the stalls that are joined already. [stall x, z, there x, z]
 static func trodden(stalls: Array, from: Array) -> PackedVector4Array:
 	var out := PackedVector4Array()
@@ -139,7 +145,7 @@ static func set_calm(on: bool, mats: Dictionary) -> void:
 			mats[k].set_shader_parameter("parallax_depth", float(S.depth))
 			for n in ["vary", "warm", "joint_dark", "hue_keep", "punch"]:
 				mats[k].set_shader_parameter(n, float(S[n]))
-			_live(mats[k], on and float(mats[k].get_shader_parameter("wear")) > 0.5)
+			_live(mats[k], on and (float(mats[k].get_shader_parameter("wear")) > 0.5 or mats[k].has_meta("live")))
 
 
 static func ready() -> void:

@@ -1713,7 +1713,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> boo
 			for i in mi.mesh.get_surface_count():
 				var m := mi.mesh.surface_get_material(i)
 				if m and m.resource_name.begins_with("Paving_"):
-					mi.set_surface_override_material(i, _floor_mat(lvl, true, "", false, s))
+					mi.set_surface_override_material(i, _well_floor_mat(lvl, s))
 	# the piazza: rings from under the apron out to the rim, lying on the ground
 	var pm := MeshBuilder.new()
 	var r_out := Towns.radius_at(s.at)
@@ -1778,6 +1778,20 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> boo
 	root.add_child(pmi)
 	root.visible = true
 	return true
+
+
+## LOOK3: the round paving that comes with the well's model: as trodden as the floor it lies in, but without an edge of its own.
+func _well_floor_mat(lvl: int, s: Dictionary) -> ShaderMaterial:
+	var key := "floor_well_%d_%s" % [lvl, str((s.at as Vector2).snapped(Vector2(0.01, 0.01)))]
+	if not mats.has(key):
+		var m: ShaderMaterial = _floor_mat(lvl, true, "", false, s).duplicate()
+		StoneWall.live_too(m)
+		if paving_hook.is_valid():
+			paving_hook.call(m)
+		mats[key] = m
+	floor_worn[key] = s
+	_floor_tracks(mats[key], s)
+	return mats[key]
 
 
 ## KA3: a piazza's own floor, for the slabs that lie among a lane's cobbles.

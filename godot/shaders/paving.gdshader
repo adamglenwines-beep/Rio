@@ -269,8 +269,15 @@ void fragment() {
 			walk = max(walk, 1.0 - smoothstep(way_w * 0.2, way_w * 1.3, length(d)));
 			under = max(under, 1.0 - smoothstep(under_r * 0.35, under_r, length(wpos.xz - a) + n1 * 1.2));
 		}
+		if (wear < 0.5) {
+			for (int i = 0; i < track_n; i++) {
+				vec2 a = tracks[i].xy;
+				vec2 ab = tracks[i].zw - a;
+				tr = max(tr, 1.0 - smoothstep(track_w * 0.35, track_w, length(q - a - ab * clamp(dot(q - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0))));
+			}
+		}
 		walk = max(walk, tr) * (1.0 - under);
-		float band = smoothstep(-wide_m, 0.0, min(edge_uv.x, 0.0) + n1 * wide_m * 0.9);
+		float band = wear > 0.5 ? smoothstep(-wide_m, 0.0, min(edge_uv.x, 0.0) + n1 * wide_m * 0.9) : 0.0;     // (the round floor under the well lies in the middle: no edge)
 		band *= 1.0 - 0.85 * walk;
 		float dirty = under * under_dark + band * wide_dark + (1.0 - walk) * (1.0 - band) * rest_dark - n1 * 2.0 * cloud;
 		col *= mix(vec3(1.0), grime, clamp(dirty * 2.5, 0.0, 1.0)) * (1.0 - max(dirty, -0.1)) * (1.0 + way_light * walk);
