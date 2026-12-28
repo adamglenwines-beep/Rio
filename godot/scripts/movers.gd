@@ -89,7 +89,7 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	rev.reverse()
 	if not hh._grounds.is_empty():                            # W1: straight across where nothing stands between, no sharp corners, and not into the stall
 		for G: OpenGround in hh._grounds:
-			if G.outline.size() > 2 and G.away(a) <= float(OpenGround.cfg.reach) and G.away(b) <= float(OpenGround.cfg.reach) and hh.steps_on(a, G) and hh.steps_on(b, G) and (hh._ramped.is_empty() or not hh.through_ramp(a, b)) and G.sees(G.from(a), G.from(b), G.inside(G.from(a)), G.inside(G.from(b))):
+			if G.outline.size() > 2 and G.away(a) <= float(OpenGround.cfg.reach) and G.away(b) <= float(OpenGround.cfg.reach) and hh.steps_on(a, G) and hh.steps_on(b, G) and G.sees(G.from(a), G.from(b), G.inside(G.from(a)), G.inside(G.from(b))):
 				rev = PackedVector2Array([a, G.from(a), G.from(b), b])
 				break
 		return OpenGround.smooth(rev, hh._grounds)
