@@ -5,7 +5,3 @@ tools/island/__pycache__/
 tools/cliffs/__pycache__/
 # the photo sets tools/paving/make_paving.py downloads (it fetches them again when missing)
 tools/paving/_download/
-# fault reports hold Adam's own towns: never in this repo (FR1)
-fault_reports/
-fault_opened/
-fault-reports_*.zip

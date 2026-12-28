@@ -127,7 +127,6 @@ func build(p: Vector2) -> String:
 		s["stone"] = Coin.last_stone
 	s["town"] = tid
 	f.services.append(s)
-	LastActs.did("built: " + str(s.kind), s.at)
 	built.append([s, tid, Coin.cost_stone(SaltPans.KIND), Coin.cost(SaltPans.KIND)])
 	_changed()
 	return ""

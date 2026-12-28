@@ -38,8 +38,8 @@ Not in those numbers: workshop inputs about 5, works 4 and sites 6 (nobody carri
 **One live count.** Keep the class name LiveFish (it is used in 20 files; a rename buys nothing). New parts go in files of their own with short hooks, as O7's salting.gd does: `plan`, `tell`/`take`, `renumber`, own test. Steps 5, 6, 7 can then be built side by side.
 - **A crate** is `[n, day]` or `[n, day, good]` as now. Good = the records' key (`Records.day_key`): "fuel" = firewood, "wood" = timber. Pictures of both: hand_loads/cart_loads "wood".
 - **Places** (keys): `land:<house>#<good>` at the maker's; `store:<i>`, `stall:<i>`, `salt:<i>` as now; new: `heap` (at the well, no store house), `in:<spot>` (a works' or workshop's heap of what it needs), `site:<spot>` (a building site), `quay:<spot>` (what a boat takes or has landed). New keys go by SPOT, not by number, so `place_gone` 179 need not renumber them.
-- **A leg** = {from, to, good, eff, steps (cart or not), class, who may}. Every leg has `key` = "from>to": in step 1 the way names are made of today's place names (numbers); O12 needs them by spot (live_plan can give the plan a table place -> spot).
-- **who_carries.gd (WhoCarries)**: the ONE place that decides who goes, for every leg of every good. (as built in step 1, see STEP1.md) `of_landing/of_link/of_leftovers` make groups of carriers, `pick(T, groups, n, coming, t)`, `may(T, good, way, kind)` (returns "allow" today; O12 puts `book.who[good][key]` into the plan, `T.plan.who`, for it: the look-ahead plays on copies of T, which know no book), `goes`. No other file may write `T.busy`.
+- **A leg** = {from, to, good, eff, steps (cart or not), class, who may}. Every leg has `key` = "from>to" by spot: O12 hangs his choices on it.
+- **who_carries.gd (WhoCarries)**: the ONE place that decides who goes, for every leg of every good. `candidates(T, leg, t)`, `pick(cands, n, coming, t)`, `may(tid, good, key, kind)` (returns "allow" today; O12 fills it from `book.who[good][key]`; nothing stored = today's rules), `busy`. No other file may write `T.busy`.
 - **stock_place.gd (Stock)**: the ONE door to the stock: `Stock.put(tid, good, n, at, why)`, `take(tid, good, n, near, why)`, `free(tid, good)`, `set_aside(tid, good, n, for)`, `give_back(for)`. `book.stock[g]` stays the number everybody reads = what lies in store houses and is not set aside.
   Always true, and tested every sunrise: crates in stores + heap = stock + set aside.
 - **The sum becomes a plan only:** who works, how much is made, which stall may be supplied, prices. It no longer carries, sells or uses up. One round instead of four, so a short day gets cheaper.
@@ -70,9 +70,8 @@ Not in those numbers: workshop inputs about 5, works 4 and sites 6 (nobody carri
 12. **Trading ship:** it buys what was brought to the quay (from what the trade post put by). What it sells lies on the quay and is in the stock when it reaches the store.
 13. **Land routes:** a load of its own kind on the road, the sending town's mules and carts, busy there and back.
 14. **More than one store house:** a maker brings to the nearest, unless "Deliver to" says other (`LiveFish.deliver`). A taker is served from the nearest that has it. No moving between stores.
-15. **Limits:** a maker rests as in O8/O9 (step 3: firewood too; it was left out of O9, and the limit "wood" is timber's, never firewood's). Limits and keep-backs count all the town holds, the crates at its makers' too.
+15. **Limits:** a maker rests as in O8/O9. Limits and keep-backs count all the town holds, the crates at its makers' too.
 16. **Night:** as now, nothing is carried after dusk except what is under way.
-(To 11, found in step 3: a maker with no stall or store in reach still supplies boat routes from his own door; step 7 must bring that to the quay.)
 17. **All real porters count**: `porters_most` 12 goes. If one day needs a bound for speed, bound what is drawn.
 18. **Mixed loads:** not here (O6). But `_send` takes a list of crates of several goods, and room is counted over the whole load in spaces.
 
@@ -81,25 +80,17 @@ Every step: runs, passes its tests on wt-live, is committed there, and is not pu
 
 **1. Fast, and one place that decides.** Nothing he sees changes; CHECK WORDS STAY THE SAME. (about 500 lines; one helper)
  - Look only where something changed: a list "touched" (a crate came, a carrier is back, an hour's gate passed); links and shoppers kept by place. A pass that would send nobody is not run. Events in a heap.
- - `spot_of`: remembers where each place was found (still the same house?). The way is kept with the load. Off the picture or far away: placed every 8th picture; beyond a distance in data: counted, not drawn.
+ - `spot_of`: a table place -> spot, made once for each plan. The way is kept with the load. Off the picture or far away: placed every 8th picture; beyond a distance in data: counted, not drawn.
  - WhoCarries with today's rules exactly; `load_of(kind, good)` in spaces everywhere (today `_boat_leg` and `_store_pass` leave the good out).
- - DONE (STEP1.md): 31% and about 30%; longest moment 3 to 3.5 ms (with every good about 8 ms, at dawn, when every family sets out at once: step 3 must cut that, see STEP1.md). Two sorted lists instead of a heap. Proved with ab.gd and vw.gd (measure.gd, follow.gd fit the old inner functions only). "Beyond a distance: counted, not drawn" was NOT built: it would change what he sees; do it in step 8 or 9 if the window's timing asks for it.
+ - Goal, on `late`: today's day at half the time or less; `_follow` under a third. Prove with measure.gd and follow.gd.
 **2. One door to the stock.** Every writer goes through Stock; nothing else changes; SAME CHECK WORDS. (about 400 lines in 15 files, mostly one-line; under one helper) Beside step 1.
  - A test reads the scripts and fails on a write to `.stock[` outside stock_place.gd. Origins (stone's origins) moves inside the door.
-**3. (BUILT, see STEP3.md for what is left)** The goods sold that are not food: firewood, wine, oil, pottery, clothing. (about 600 lines; one full helper)
+**3. The goods sold that are not food:** firewood, wine, oil, pottery, clothing. (about 600 lines; one full helper)
  - Makers' landings with rules 1, 2, 4; their heaps (O8) are the live places; buying (rule 9), needs and rent from what was really bought. Doors at town level 1 (`direct`) sell from the maker's heap.
  - The first plan after the change is made in pieces (scripts/pace.gd, as `Trades.work_apart` 300): the 0.4-1 s of new ways.
 **4. The stock gets places:** stone, timber, clay, fibre, tiles, lime, flour, salt, luxuries, grain. (about 700 lines; one full helper, perhaps a second)
  - Crates in the store houses and the heap; stored makers carry; `carry_queue` becomes the crates at the door; cloth, luxuries and salted fish from store to stall (ends O7's double book). Takers still take at once, through the door.
  - Store house taken down: its crates go to the nearest other, else the heap. `loose_stone` still holds for the heap.
- - **BUILT (28 Dec, see STEP4.md; scripts/stock_live.gd, class StockLive).** Otherwise than planned:
-   - `carry_queue` is not a list of its own any more: StockLive.queue makes it from the crates at the doors when the sum asks.
-   - The number and the crates are kept the same by two calls round the live hours in `_live_hours`: `settle` (before: takers changed the number, the crates follow) and `follow` (after: carriers moved crates, the number follows, through Stock). Nobody else writes both.
-   - A crate at the maker's door or on the road is NOT in the stock (Trades' limits count it: `town.live_stock.outside`). Records: "made" = the day it came into the stock, "bought" = the day it left for its stall.
-   - Stalls that sell from the stock (cloth, luxuries, salted fish) are filled up to so much (`fill` of a link), not emptied into.
-   - The heap: makers bring up to `loose_stone` 6 of a good and then stop at their own door (2 days' work); boats may put down any number. Nothing is thrown away any more.
-   - "Taken from the nearest" (rule 14) is not there yet: at once from the fullest store. It comes with steps 5 to 7, when somebody goes there.
-   - Hooks for 5, 6, 7 are laid: works_live.gd, build_live.gd, boats_live.gd, and StockLive.supply (how to use them: STEP4.md).
 **5. Makers and works are supplied:** potter, clothing, baker, kiln, mill, salting house (salt), boatyard. (about 450 lines; one helper)
 **6. Building:** houses made bigger, houses going up, quays, piers, breakwalls, terraces, founding sites. BuildingWorks loses its carriers and its clock. (about 600 lines; one full helper)
 **7. Boats and roads:** routes both ways, trading ship, outposts, founding voyages, land routes. (about 600 lines; one full helper)
@@ -121,7 +112,7 @@ Every step: runs, passes its tests on wt-live, is committed there, and is not pu
  - Scripted game: coin, families, hungry days, days short of carriers, day of each mark. Goal: no mark lost; families within 5% on the last day; no more hungry days; no site without a crate for 3 days. Turn first: rule 4's third, rule 2's 2 hours, then loads or porter numbers. **Not speeds**: those are Adam's.
  - `late` and Adam's day-122 town (HERE=1, headless, private), 10 days each, same measures. Then in a window through `room.sh 6600`, 10x, taking turns with the version O4 ends with: frozen seconds, longest picture, carriers' share of a picture. **Goes out only with no new freezes and at most about 5% of a picture more.**
  - farbare.sh (all tests, stories, scripted game, picture check, clean start, late save in real frames); fresh start list (new_game.gd) for every new static var.
-**Check words:** steps 1 and 2 keep them (at v1.477: words 3e447382ec9aa07fc4eee3a8decc458e, houses d6e3b29416bbffc1269bf6e82671f160; O7 has new ones; v1.482: 108925a9c8854f48e02e3a23c74874ec, houses e617ee95...; after step 3: bea5ade9e0a6e9bd6a3e7a44c757e20f, houses 7bf0b321...; after step 4: 46589f8014f36d5c108d0e5b001b7431, houses 2ec381c5...). Steps 3 to 7 and 9 each change them, on purpose; write the new ones in the step's notes. Step 8: only the words of screens may change, not the game's.
+**Check words:** steps 1 and 2 keep them (at v1.477: words 3e447382ec9aa07fc4eee3a8decc458e, houses d6e3b29416bbffc1269bf6e82671f160; O7 has new ones: take those from its notes). Steps 3 to 7 and 9 each change them, on purpose; write the new ones in the step's notes. Step 8: only the words of screens may change, not the game's.
 **Tests whose expectations change:** 3: trades, carrying, carry_order, carts, direct, market, limits, records. 4: origins, goods_destination, chain, mule_locks, trades. 5: works, chain, boatyard. 6: works_carry, site_goods, breakwall, docks, piazza_open. 7: haul, routes, land_roads, trade_post, outposts, voyages. 8: carrying, carry_order, live_arrows, why. A changed expectation needs its reason in the test's own line.
 
 ## 8. Writers of the stock (step 2)
@@ -135,7 +126,5 @@ field_harbour.gd 639, 2719, 3871, 3876, 4302; field_daily.gd 362, 456, 1161, 251
 5. **More figures than the PC can draw.** About 100 may be on the road at once in a large town. Counted always; drawn near him; far ones not. Count draw calls and figures in the window, not headless.
 6. **A crate lost or doubled** at the seam between sum and live while only some goods are live. One good has one book: never both. The count test runs for every good from step 1 on, live or not.
 7. **The two woods.** Step 3 names firewood "fuel" in every live place and never "wood"; a test looks for "wood" on a stall.
-8. **Steps 5 to 7 clash when merged.** Hooks of one line each, in the same agreed place in `live_plan` and `_live_hours` (O7's), laid empty by step 4's helper (DONE).
-9. **A town with no porter left goes hungry** (seen in step 4's scripted game, days 36 to 41: the last plain families became sellers before the first mule stable). Step 9: look at it first; it may be the scripted player's order (stable before osteria and clothing stall), or a guard "a town of 40 families keeps two carriers".
-10. **A step gets too big** (4, 6, 7 are the likely ones): split by good or by kind of site, commit what is whole, hand over at 250,000 tokens. If one way fails three times, take another; never drop the job.
-- O14 (salt pans) is in: the salt worker is a stored maker like the others (salt_pans.gd, trades.json); step 4 took his salt along (landing house#salt). O16's looks are on branch wt-wood, notes in $S/wood/NOTES.md.
+8. **Steps 5 to 7 clash when merged.** Hooks of one line each, in the same agreed place in `live_plan` and `_live_hours` (O7's), laid empty by step 4's helper.
+9. **A step gets too big** (4, 6, 7 are the likely ones): split by good or by kind of site, commit what is whole, hand over at 250,000 tokens. If one way fails three times, take another; never drop the job.
