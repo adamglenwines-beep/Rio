@@ -32,15 +32,27 @@ func _init(field_ = null) -> void:
 	name = "PlaceHelp"
 
 
+## A new game or a load: as if it had just been made (it makes its drawing again when it is needed).
 func forget() -> void:
+	if _layer != null:
+		_layer.queue_free()
+	_layer = null
+	_face = null
+	tag = null
 	list = []
 	arrows = []
 	town = -1
 	_for = []
+	_look = 0.0
+	parts = []
+	ms = 0.0
+	_show = 1.0
+	_was_at = Vector2.INF
+	_ghost_was = {}
+	_ghosts = 0
+	_seen = []
 	round_ = {}
 	glow = {}
-	if _layer != null:
-		_layer.visible = false
 
 
 # ---------------------------------------------------------------- the level
