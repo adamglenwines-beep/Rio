@@ -437,7 +437,7 @@
    "key": "J",
    "icon": "res://ui/tools/logistics.svg",
    "name": "Logistics",
-   "tip": "Shorter ways for people and goods: build stairs where you want them, or turn steps into a ramp for carts."
+   "tip": "Ways for carts: turn a flight of public steps into a ramp, or a ramp back into steps. It costs nothing."
   },
   {
    "id": "use",
@@ -496,7 +496,7 @@
   "leave_tip": "What you did since your last save is lost.",
   "cancel": "Cancel"
  },
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nTerraces: two clicks, where the wall begins and where it ends; Ctrl+Z takes the last one back; click a wall to see it or delete it.\nQuays: as roads; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.  F1: report a fault.\nUpgrades: hold Shift to see which houses are ready; Shift and click one to upgrade it.  Tab: the next island you have charted.\nTools: L roads, K cart road, P plots, I terraces, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nTerraces: two clicks, where the wall begins and where it ends; Ctrl+Z takes the last one back; click a wall to see it or delete it.\nQuays: as roads; V makes the next stretch straight or curved.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nUpgrades: hold Shift to see which houses are ready; Shift and click one to upgrade it.  Tab: the next island you have charted.\nTools: L roads, K cart road, P plots, I terraces, O approve, N change plots, C build, J logistics (steps into ramps for carts), H functions, B boxes view, G production.",
  "build_groups": [
   {
    "id": "town",

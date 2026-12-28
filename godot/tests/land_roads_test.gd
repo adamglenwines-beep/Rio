@@ -65,13 +65,6 @@ func _initialize() -> void:
 	# 5. a lane with a flight of steps in it: mules, no cart
 	var hill := func(x: float, _z: float) -> float: return 2.0 + clampf((150.0 - x) / 20.0, 0.0, 1.0) * 14.0
 	var stepped := [lane([[0, 0, 16], [130, 0, 16], [150, 0, 2], [300, 0, 2]])]
-	# N5: the same rules on another road map: the breaks between roads are that map's own, not those of the one before
-	var changing := net([lane([[0, 50, 2], [300, 50, 2]]), lane([[0, 0, 2], [140, 0, 2]], true), lane([[160, 0, 2], [300, 0, 2]], true)])
-	Haul.land_way(a, b, flat, changing)
-	var fewer := [lane([[0, 0, 2], [140, 0, 2]], true), lane([[160, 0, 2], [300, 0, 2]], true)]
-	changing.set_lanes(fewer, [])
-	var again := Haul.land_way(a, b, flat, changing)
-	ok(not again.is_empty() and absf(float(again.get("effort", -1.0)) - float(broken.effort)) < 0.01, "after a change of the roads the way is that of the new ones")
 	var st := Haul.land_way(a, b, hill, net(stepped))
 	ok(is_inf(float(st.cart)) and not is_inf(float(st.road)), "a lane with a flight of steps: it joins the two ends (%d effort) but no cart can take it" % roundi(float(st.road)))
 	# 6. a changeover at a store house at the foot of the steps

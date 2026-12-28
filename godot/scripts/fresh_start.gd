@@ -157,6 +157,25 @@ func _more_room() -> void:
 			return
 
 
+## O11 step 4: the next step has waited for days for a home, and there is no ground left beside the lanes: a player would not wait for ever, he would lay his next lane now. So does the script: the town's next
+## lane with plots along it comes before the step that waits. (One woodcutter more than in the run before, and the game stood still from day 35 on with 1,600 coin in the purse.)
+func _stuck_for_ground() -> void:
+	var M: Dictionary = cfg.drawn.more
+	var plan: Array = cfg.plan
+	if step_i >= plan.size() or day - last_done_day < int(M.lane_after) or not (M.when as Array).any(func(w): return blocked.contains(str(w))):
+		return
+	var tid := _tid(plan[step_i])
+	if tid < 0 or int(Play.room_by.get(tid, 0)) >= int(M.below) or (drawn and _no_ground == ""):   # (the old way draws no plots of its own: the plan's lanes are all it has)
+		return
+	for i in range(step_i + 1, plan.size()):
+		if str(plan[i].do) == "lane" and plan[i].has("brush_side") and _tid(plan[i]) == tid:
+			var s: Dictionary = plan[i]
+			plan.remove_at(i)
+			plan.insert(step_i, s)
+			_say("no ground left beside the lanes, and the next step waits: the lane of step %d is laid now" % (i + 1))
+			return
+
+
 func _v(q: Array, isle := "") -> Vector2:
 	var p := Vector2(q[0], q[1])
 	if isle != "":
@@ -859,9 +878,12 @@ func run(f: PlotField, days_most := -1) -> bool:
 		_reflex()
 		if drawn:                                               # C1
 			await _more_room()
+			_stuck_for_ground()
 			if broken() != "":
 				return _broke()
 			await field.get_tree().process_frame                  # (the window stays alive)
+		else:
+			_stuck_for_ground()
 		if day == most and "--freshturn" in OS.get_cmdline_user_args():   # v1.141: stop after the player's turn (a boat just sent is still at sea)
 			break
 		# the game's own clock, one day
