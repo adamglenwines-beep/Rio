@@ -10,6 +10,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SEA:** not talked over yet.
 - **HOME:** a discussion point only. "As iteration 1, it's not bad", but it needs work. A second version of the idea is below.
 - **MOVE:** a small trial he is happy to do. To talk over.
+- **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -21,6 +22,8 @@ something went wrong, and a late game with little left to do.
 | 1 | **WHY** · Say why | The game names the real cause, and one click takes you there | 2 to 3 rounds |
 | 2 | **SEA** · Seasons that matter | Each season has something plentiful and something short | 4 or more rounds, with Adam playing in between |
 | - | **HOME** · One extra for each house | Discussion only: see "Second version of the idea" | Not known yet |
+| - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
+| - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
@@ -249,6 +252,61 @@ one, the town must still need at least four fifths of its food from the market.
 
 ---
 
+## To talk over: STEPS · Stairs and ramps are built, not dropped in
+**Not a go to build.** Adam, 28 Dec, 12:45 pm: "Potentially we could build steps one brick at a time like we do other things, or just turn steps into a under
+construction zone with the pegs that we currently use." And: the green stairs staying for a short while before the steps are built "aren't an issue".
+
+### What is there already
+- Quays, boat ramps and terrace walls are built stone by stone, with pegs and rope round what is still to come. Stairs and "Steps into a ramp" appear at once.
+- **N5c is on the list of the run going now:** stairs show at once and the rest of the work is spread over the next pictures, with a C++ trial beside it.
+  STEPS comes after it and does not replace it. What N5c finds decides how much of the part below is still needed.
+
+### Claude's pick: his two ideas are one
+1. **Click:** the green stairs turn into pegs and rope, with a small heap of stone. That is little to draw. The stone is paid and the ground is kept free.
+2. **The steps are laid stone by stone, from the foot up.** The stones are made once, out of sight, and shown one after another, as at the quay. So no
+   stone makes the game work the town out again.
+3. **When the last stone lies, people may use the stairs.** Only then does the town work out its ways, once, spread over many pictures. Nobody is waiting for it.
+4. **Quick:** about 2 game hours for a short flight and 4 for the longest. That is 1.5 to 3 minutes at 1x, and 9 to 18 seconds at 10x. Stairs are small and should
+   not feel like a quay.
+5. **Ctrl+Z while it is being built** gives all the stone back.
+
+**What it does not do:** building slowly does not remove the work, it only moves it. If the end is not spread, the same stop comes later, out of nowhere,
+which would be worse. So point 3 is the heart of it.
+
+### What Claude measured (28 Dec, in the cloud, a private copy of v1.490, a test town of 52 houses, 36 clicks each way, turns swapped)
+| | Usual stop at the click | The first click |
+|---|---|---|
+| As now (`refresh(false)`) | 95 ms | 545 ms |
+| Spread, as terraces do it (`refresh(false, true)`) | 46 ms | 112 ms, but it was not the very first click of the game |
+
+- **The very first click after loading was the worst by far.** What it works out for the first time is not known yet. Find that first.
+- **Things that had not changed were drawn again:** the fountain (about 80 ms a click) and the cart shed (about 28 ms). Leave them alone when only stairs changed.
+- Spread, the drawing was done after 20 to 41 pictures. The longest picture after the click stayed about 60 ms (up to 105) both ways.
+- Only times were looked at. Whether the town ends up exactly the same was **not** checked. Ramps were not timed. His PC will differ.
+
+### Done when
+- No stop he can feel at the click or at the end, on his PC, in his big town. The very first click counts too.
+- The town ends up exactly as when all is worked out at once.
+- Saved and loaded half built, it goes on from there.
+
+---
+
+## To talk over: NUDGE · Adam sets the light himself
+**Not a go to build.** Adam, 28 Dec: "I can nudge."
+
+1. **Why:** an artist looks and changes, many times an hour. With Claude every round takes hours. With sliders Adam does twenty rounds in ten minutes.
+2. **Few sliders, about six:** how strong the sun is, how warm it is, how dark the shade is, how blue the shade is, how strong the colours are, how hazy it is.
+   They sit in Test tools and work at once, while he looks at his own town.
+3. **Old and new with one key,** because the eye gets used to anything within a minute.
+4. **"Keep this":** one button writes his numbers down with a picture, and packs them as the fault reports are packed. Code makes them the game's own.
+5. **Morning, noon and evening each have their own light.** Start with noon only.
+6. **If it works, next:** the colours of walls and roofs.
+
+**The limit:** sliders change the light and the colours, not the shapes. It helps most with how the whole town feels, and not with one poor model.
+Light was always near the top of his list, so Claude thinks this gains more than MOVE.
+
+---
+
 ## To talk over: MOVE · Adam acts, a villager copies
 **A trial, not a go to build.** Adam, 28 Dec: "happy to do it or trial it. Could be fun!" He also thinks it is not the biggest gain for the looks. Claude agrees.
 
@@ -266,6 +324,8 @@ one, the town must still need at least four fifths of its food from the market.
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
 - **HOME:** least sure. The second version is better than the first, but nothing has been tried.
+- **STEPS:** quite sure. The game does it for quays already.
+- **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - If only one is built, build WHY. If two, add SEA.
 
@@ -285,7 +345,15 @@ one, the town must still need at least four fifths of its food from the market.
 7. If B: is limoncello the one to start with?
 8. Should fishing families have a speciality, or is that the salting house's job?
 
+**STEPS**
+9. Is 1.5 to 3 minutes at 1x right, or should stairs be quicker?
+10. Should "Steps into a ramp" be built the same way?
+
+**NUDGE**
+11. Are these six sliders the right ones to begin with?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
 - 28 Dec, 12:34 pm. Filming his own movements: "happy to do it or trial it. Could be fun!"
+- 28 Dec, 12:45 pm. STEPS: the green stairs staying for a short while are no issue; build them brick by brick or with the pegs. "All your other ideas are really good. Pop those into the next repo run and we'll discuss them before acting on any of them."
