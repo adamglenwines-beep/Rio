@@ -147,6 +147,7 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 		if landed.has(str(L.house)):
 			L["landed"] = true
 	_boat_or_rod(T, old.get("landings", []))
+	BoatsLive.kept(T)                                         # O11 step 7
 
 
 ## N1 (28 Dec 2026): in the middle of the day a family got a boat, or its boat went elsewhere and it takes its rod. What it caught this morning is not caught again: whoever had

@@ -45,7 +45,7 @@ static func _stock_good(g: String) -> bool:
 static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: Callable) -> void:
 	if not bool(cfg().get("on", false)) or StockLive.goods().is_empty():
 		return
-	var T: Dictionary = LiveFish.towns.get(tid, {"places": {}, "loads": []})
+	var T := _sketch(LiveFish.towns.get(tid, {"places": {}, "loads": []}))   # (a plan may be made several times before one is kept, and none may be kept: so it changes nothing)
 	var q: Vector2 = f.haul_spot(tid)
 	P["quay_at"] = q
 	P["boats_sig"] = sig(tid)
@@ -54,7 +54,8 @@ static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: 
 	if docks.has(tid) and Haul.on and Haul.crane(int(docks[tid])) > 0:   # the dockhouse's own men: so much a day, more in calm water (as its crane did)
 		var most := int(floor(float(Haul.crane(int(docks[tid]))) * Calm.speed(f.town_calm(tid))))
 		P["dock"] = {"most": most, "men": Haul.dock_men(Haul.crane(int(docks[tid])))}
-	tidy(T, tid, q, P)
+	P["tidy"] = _ours(tid, q)
+	tidy(T, P.tidy, {})
 	var idx := []                                              # (the day's sum counts the town's own services, the plan all of them)
 	for i in f.services.size():
 		if int(f.services[i].get("town", 0)) == tid:
@@ -65,6 +66,24 @@ static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: 
 			stalls.append(["stall:%d" % int(idx[int(st.service)]), GoodsLive.key_of(str(st.good)), f.services[int(idx[int(st.service)])].at, str(st.get("seller", ""))])
 	_ways_from(f, tid, T, P, stores, stalls, q, way)
 	_ways_to(f, tid, T, w, P, stores, stalls, q, way)
+
+
+## The town as its quay will be when this plan is kept: enough of it to plan by, and nothing in it is the town's own.
+static func _sketch(T: Dictionary) -> Dictionary:
+	var C := T.duplicate()
+	C["places"] = {}
+	for k in T.places:
+		C.places[k] = (T.places[k] as Array).duplicate(true) if str(k).begins_with(Q) else T.places[k]
+	C["loads"] = T.loads.map(func(ld): return ld.duplicate() if str(ld.to).begins_with(Q) else ld)
+	C["moved"] = {}
+	C["came_by"] = {}
+	return C
+
+
+## The plan is the town's now (LiveFish.set_plan): its piles become those of this plan.
+static func kept(T: Dictionary) -> void:
+	if T.plan.has("tidy"):
+		tidy(T, T.plan.tidy, T.plan)
 
 
 static func _place(P: Dictionary, key: String, spot: Vector2) -> void:
@@ -99,6 +118,10 @@ static func _lands(f, tid: int, T: Dictionary) -> Dictionary:
 		if is_landed(str(k)):
 			for b in T.places[k]:
 				(out.get_or_add(str(k).get_slice("#", 1).trim_prefix("to") if str(k).contains("#") else "", {}) as Dictionary)[LiveFish.food_of(b)] = true
+	for ld in T.loads:                                         # (and who is on his way back to it)
+		if is_landed(str(ld.to)):
+			for b in ld.items:
+				(out.get_or_add(str(ld.to).get_slice("#", 1).trim_prefix("to") if str(ld.to).contains("#") else "", {}) as Dictionary)[LiveFish.food_of(b)] = true
 	return out
 
 
@@ -285,18 +308,23 @@ static func sig(tid: int) -> int:
 	return hash(all)
 
 
-## The piles are those of today: what nobody will take any more (a route given up, a good the ship is not sold any longer, a founding boat that is gone), and what lies on a quay that is no more, becomes
-## landed goods of the quay there is now, and is fetched from there. Who is on his way to such a pile brings it to the new one.
-static func tidy(T: Dictionary, tid: int, q: Vector2, P := {}) -> void:
-	var here := key_at(q)
-	var ours := {}
+## Whose piles this town has today: {"quay", "ours": {the name after "#": it lies on our own quay}, "export"}.
+static func _ours(tid: int, q: Vector2) -> Dictionary:
+	var ours := {"ship": true}
 	for r in Routes.from_town(tid):
 		ours["r%d" % int(r.id)] = not Routes.is_land(r)
-	var post: Dictionary = Towns.book(tid).get("post", {})
-	ours["ship"] = true
 	for v in Voyages.list:
 		if int(v.from) == tid and v.has("loading"):
 			ours["v%d" % int(v.id)] = true
+	return {"quay": q, "ours": ours, "export": (Towns.book(tid).get("post", {}).get("export", {}) as Dictionary).duplicate()}
+
+
+## The piles are those of today: what nobody will take any more (a route given up, a good the ship is not sold any longer, a founding boat that is gone), and what lies on a quay that is no more, becomes
+## landed goods of the quay there is now, and is fetched from there. Who is on his way to such a pile brings it to the new one.
+static func tidy(T: Dictionary, O: Dictionary, P := {}) -> void:
+	var q: Vector2 = O.quay
+	var ours: Dictionary = O.ours
+	var here := key_at(q)
 	var to_of := func(key: String) -> String:                   # where a pile belongs now
 		var whose := key.get_slice("#", 1) if key.contains("#") else ""
 		if whose.begins_with("v") and ours.has(whose):
@@ -320,7 +348,7 @@ static func tidy(T: Dictionary, tid: int, q: Vector2, P := {}) -> void:
 			_over(T, key, to, func(_g): return true)
 			T.places.erase(k)
 		elif key.ends_with("#ship"):
-			_over(T, key, here, func(g): return not (post.get("export", {}) as Dictionary).has(GoodsLive.sum_name(g) if not _stock_good(g) else g))
+			_over(T, key, here, func(g): return not (O.export as Dictionary).has(GoodsLive.sum_name(g) if not _stock_good(g) else g))
 	T["quay_was"] = here
 
 

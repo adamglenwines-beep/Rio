@@ -182,6 +182,7 @@ func _init() -> void:
 	_hungry()
 	_voyage()
 	_dockhouse()
+	_twice()
 	print("boats_live_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -374,3 +375,44 @@ func _dockhouse() -> void:
 	dawn(1)
 	day_on()
 	ok(int(LiveFish.towns[0].get("dock_used", 0)) >= 4, "the man of the dockhouse carries first, beside the town's own: %d" % int(LiveFish.towns[0].get("dock_used", 0)))
+
+
+## A plan may be made several times before one is kept (v1.487: the ways are found over several pictures) and changes nothing until it is.
+func _twice() -> void:
+	setup()
+	give(0, "stone", 60)
+	give(0, "wood", 60)
+	give(0, "wine", 9)
+	Routes.add(0, 1, "stone", "tartana", f.docks)
+	Routes.add(0, 1, "wood", "gozzo", f.docks)
+	TradePost.of(Towns.book(0)).export = {"wood": true}
+	dawn(1)
+	give(0, "wine", 9)
+	day_on(20.0)
+	var T: Dictionary = LiveFish.towns[0]
+	T.loads.append({"id": 900, "who": "person", "carrier": "porter:0", "n": 3, "items": [[3, 1, "stone"]], "from": "store:0", "to": T.plan.boats[0].key, "left": 20.0, "arrive": 20.3, "eff": 100.0})
+	T.count.start = int(T.count.start) + 3
+	var sent := int(Routes.list[0].last)
+	Routes.remove(int(Routes.list[0].id), Towns.books)           # its pile, and what is on the way to it, go back
+	TradePost.of(Towns.book(0)).export = {}
+	f.quay[0] = Vector2(140, 60)                                 # and the quay is another one
+	var was := var_to_str(T)
+	var one: Dictionary = f.live_plan(0)
+	var two: Dictionary = f.live_plan(0)
+	ok(var_to_str(T) == was, "planning changes nothing in the town")
+	ok(var_to_str(one) == var_to_str(two), "the second plan is the first")
+	var A: Dictionary = T.duplicate(true)
+	LiveFish.set_plan(A, one)
+	var B: Dictionary = T.duplicate(true)
+	for i in 3:
+		f.live_plan(0)
+	LiveFish.set_plan(B, f.live_plan(0))
+	ok(var_to_str(A) == var_to_str(B), "planned once or five times: the same town")
+	LiveFish.set_plan(B, f.live_plan(0))
+	ok(var_to_str(A.places) == var_to_str(B.places) and var_to_str(A.loads) == var_to_str(B.loads) and str(A.get("came_by", {})) == str(B.get("came_by", {})), "kept twice: no crate moves again")
+	ok(LiveFish.balance(A).ok and not (A.places as Dictionary).keys().any(func(k): return str(k).begins_with("quay:100,40") and LiveFish.held(A, k) > 0), "all of it lies on the new quay")
+	LiveFish.set_plan(T, one)
+	day_on(31.0, 20.0)
+	dawn(2)
+	day_on(20.0)
+	ok(int(Towns.book(0).stock.get("stone", 0)) == 63 - sent, "the given-up route's stone is home the next day, that on the way too: %d" % int(Towns.book(0).stock.get("stone", 0)))
