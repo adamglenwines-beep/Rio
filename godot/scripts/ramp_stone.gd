@@ -6,11 +6,8 @@ extends RefCounted
 ## R2 (25 Dec 2026): one that ends on open ground (r.ground): its walls go down to the ground as it lies, its foot lies aslant where the ground does,
 ## and its last stones run in under the earth.
 
-const StepLaying := preload("res://scripts/step_laying.gd")
-
 ## Draw it under `root` (at the origin). ground(Vector2) -> the height outside the paving behind it (a lane, the land); floor_mat = the paving's.
-## works (ST1): it is still being built: the very same stones, each with its turn; its cobbles a piece at a time.
-static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, floor_mat: Material, works: StepLaying = null) -> void:
+static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, floor_mat: Material) -> void:
 	Ramps.ready()
 	var K: Dictionary = Ramps.cfg.look
 	var e: Vector2 = r.e
@@ -21,8 +18,6 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	var sw := StoneWall.new(hash([(r.o as Vector2).snapped(Vector2(0.01, 0.01)), "ramp made"]))
 	sw.datum = low + 0.03
 	sw.few = 5
-	sw.lay = works
-	var laid := func(p: Vector2, h: float, what: int) -> float: return NAN if works == null else works.key(Vector3(p.x, h, p.y), what)
 	var mb := MeshBuilder.new()
 	var dark := tint * 0.7
 	dark.a = 1.0
@@ -47,7 +42,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var p1 := _at(r, a, Ramps.back_at(r, a) - (0.04 if r.both else 0.0))
 		var q0 := _at(r, b, 0.04)
 		var q1 := _at(r, b, Ramps.back_at(r, b) - (0.04 if r.both else 0.0))
-		if works == null and (not land or maxf(absf(Ramps.surface(r, b, 0.0) - yb), absf(Ramps.surface(r, a, 0.0) - ya)) < 0.004):
+		if not land or maxf(absf(Ramps.surface(r, b, 0.0) - yb), absf(Ramps.surface(r, a, 0.0) - ya)) < 0.004:
 			mb.quad("floor", Vector3(p0.x, ya, p0.y), Vector3(p1.x, ya, p1.y), Vector3(q1.x, yb, q1.y), Vector3(q0.x, yb, q0.y), nrm)
 			continue
 		var over := 4                                               # R2: aslant: in strips
@@ -56,7 +51,6 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 			var v := c.map(func(p: Vector2) -> Vector3:
 				var d := p - (r.o as Vector2)
 				return Vector3(p.x, Ramps.surface(r, d.dot(e), -d.dot(f)), p.y))
-			mb.num = laid.call((c[0] as Vector2).lerp(c[2], 0.5), ya, QuayLaying.PAVING)
 			var nn: Vector3 = ((v[1] as Vector3) - v[0]).cross((v[3] as Vector3) - v[0]).normalized()
 			mb.quad("floor", v[0], v[1], v[2], v[3], nn if nn.y > 0.0 else -nn)
 	if land:                                                    # R2: past its foot the cobbles dip under the earth
@@ -64,7 +58,6 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 			var p := _at(r, s, lerpf(0.04, Ramps.back_at(r, r.s2) - 0.04, t))
 			var y := Ramps.surface(r, r.s2, lerpf(0.04, Ramps.back_at(r, r.s2) - 0.04, t))
 			return Vector3(p.x, y if down == 0.0 else minf(y, float(ground.call(p))) - down, p.y)
-		mb.num = laid.call(_at(r, r.s2, float(r.wide) * 0.5), low, QuayLaying.PAVING)
 		for j in 4:
 			mb.quad("floor", dip.call(r.s2, j / 4.0, 0.0), dip.call(r.s2, (j + 1) / 4.0, 0.0), dip.call(float(r.s2) + 0.5, (j + 1) / 4.0, 0.12), dip.call(float(r.s2) + 0.5, j / 4.0, 0.12), Vector3.UP)
 	# its sill: the paving carried on to the piazza or lane behind its head, where bare ground lies open between them
@@ -83,7 +76,6 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 		var b0: Vector2 = behind.call(u1, 0.0)
 		var b1: Vector2 = behind.call(u1, J[i + 1].x + 0.14)
 		var y0 := float(r.y) - 0.004                              # (a hair under the paving it meets)
-		mb.num = laid.call(a0, y0, QuayLaying.PAVING)
 		var c0 := Vector3(a0.x, y0, a0.y)
 		var c1 := Vector3(a1.x, J[i].y - 0.008, a1.y)
 		var d1 := Vector3(b1.x, J[i + 1].y - 0.008, b1.y)
@@ -147,10 +139,8 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 			var o := Vector2(tt.y, -tt.x) * face
 			var a := line[i] - o * 0.1
 			var b := line[i + 1] - o * 0.1
-			mb.num = laid.call(a.lerp(b, 0.5), top[i], QuayLaying.FILL)
 			mb.quad("core", Vector3(a.x, bot[i] - 0.1, a.y), Vector3(b.x, bot[i + 1] - 0.1, b.y), Vector3(b.x, top[i + 1] - up + 0.03, b.y), Vector3(a.x, top[i] - up + 0.03, a.y), Vector3(o.x, 0, o.y), dark)
 	# the cross-ribs, and the row of stones at its foot
-	sw.what = QuayLaying.PAVING
 	var every := float(K.rib_every)
 	var m := maxi(1, roundi(float(r.long) / every))
 	for i in range(0 if int(r.turn) != 0 else 1, m + 1):
@@ -171,7 +161,7 @@ static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, flo
 	core.roughness = 1.0
 	var mi := MeshInstance3D.new()
 	mi.name = "RampTop"
-	mi.mesh = mb.commit({"floor": floor_mat, "core": core} if works == null else {"floor": works.material(floor_mat), "core": works.material(core)})
+	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
 	root.add_child(mi)
 	sw.commit(root, Vector3.ZERO, 32.0)
 

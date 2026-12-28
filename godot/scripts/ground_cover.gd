@@ -10,7 +10,12 @@ extends Node3D
 # the wear map covers +-PlotField.CUT_HALF metres, like PlotField's cut map
 const CHUNK := 32.0                    # plants are grouped in squares this size so far ones can be skipped
 
+const GroundUse := preload("res://scripts/ground_use.gd")
+
 var field: PlotField
+var use: GroundUse                     # LOOK2: how much the ground is used
+var use_ms := 0.0                      # what the last time took (ground_use.gd), and how many squares were worked out
+var use_squares := 0
 var ground_mat: ShaderMaterial
 var cfg := {}
 static var on := true                  # plants shown; kept while the scene is reloaded or switched
@@ -38,6 +43,7 @@ var _cand_land := ""
 func _ready() -> void:
 	name = "GroundCover"
 	add_child(_holder)
+	use = GroundUse.new(self)
 	_noise = (load("res://textures/noise.png") as Texture2D).get_image()
 	if _noise.is_compressed():
 		_noise.decompress()
@@ -88,6 +94,7 @@ func add_button(box: Control) -> void:
 ## Work everything out again from the town as it stands.
 func rebuild() -> void:
 	_paint_wear()
+	use.work()
 	replant()
 
 
@@ -799,8 +806,11 @@ func _wear_in(r: Rect2) -> int:
 	var x0 := clampi(int((r.position.x - _lo.x) / _cell), 0, _cells)
 	var x1 := clampi(int((r.end.x - _lo.x) / _cell) + 1, 0, _cells)
 	var out := PackedInt32Array()
+	var used := GroundUse.on() and use.map.size() == _wear.size()      # LOOK2
 	for iz in range(clampi(int((r.position.y - _lo.y) / _cell), 0, _cells_z), clampi(int((r.end.y - _lo.y) / _cell) + 1, 0, _cells_z)):
 		out.append(hash(_wear.slice(iz * _cells + x0, iz * _cells + x1)))
+		if used:
+			out.append(hash(use.map.slice(iz * _cells + x0, iz * _cells + x1)))
 	return hash(out)
 
 
@@ -943,6 +953,11 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 				size *= float(S.small)
 				if not _room(p, foot * float(S.small), float(S.trodden)):
 					return
+	var groups_of: Dictionary = {}                            # LOOK2: in groups, where the ground is green
+	if GroundUse.on() and use.at(p) > 0.02:
+		groups_of = use.C.groups
+		if use.bare_at(p) > lerpf(groups_of.bare[0], groups_of.bare[1], cnd[8]):
+			return
 	var y: float = cnd[1]
 	if cnd[9] != null:
 		y = _beside_cliff(p, cnd[9])
@@ -963,6 +978,37 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 	(arr as Array).append(Transform3D(stands * size, Vector3(p.x, y - 0.02, p.y) - (cnd[13] as Vector3)))
 	(arr as Array).append(cnd[4])
 	(arr as Array).append(p)
+	if not groups_of.is_empty() and cnd[9] == null and str(HillPlants.kind(cnd[2]).make) != "agave":
+		_with_others(cnd, size, groups_of, arr)
+
+
+## LOOK2: smaller ones of its kind beside a plant in the town, where it is green and there is room: a group and not a dot. The same ones each time.
+func _with_others(cnd: Array, size: float, G: Dictionary, arr: Array) -> void:
+	var p: Vector2 = cnd[0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([p, 62])
+	if rng.randf() > float(G.company):
+		return
+	var turn := rng.randf() * TAU
+	for i in rng.randi_range(int(G.how_many[0]), int(G.how_many[1])):
+		turn += rng.randf_range(0.9, 2.4)
+		var less := rng.randf_range(float(G.size[0]), float(G.size[1]))
+		var q := p + Vector2.from_angle(turn) * (rng.randf_range(float(G.away[0]), float(G.away[1])) + float(cnd[11]) * 0.6)
+		var m := PlotField.map_spot(q)
+		if is_inf(m.x):
+			continue
+		m -= _lo
+		var k := int(m.y / _cell) * _cells + int(m.x / _cell)
+		if k < 0 or k >= _built.size() or _built[k] != 0 or use.bare_at(q) > float(G.bare[0]) or not suits(q) or not _room(q, float(cnd[11]) * less * 0.7, 0.5):
+			continue
+		if Terraces.some and _on_terrace(q, true, 0.6, 0.0) != INF:      # (none in or beside a wall of his)
+			continue
+		var on_it := DrawnGround.at(q)
+		if on_it.x < float(cfg.plants.min_height) or DrawnGround.near_cliff(q, 1.0):
+			continue
+		arr.append(Transform3D((cnd[5] as Basis) * Basis(Vector3.UP, turn) * size * less, Vector3(q.x, on_it.x - 0.02, q.y) - (cnd[13] as Vector3)))
+		arr.append(cnd[4])
+		arr.append(q)
 
 
 ## Is there room for a plant this wide: no lane, house or yard under it?

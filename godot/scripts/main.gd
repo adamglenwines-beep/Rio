@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.509 · The stone pine with real needles"
+const VERSION := "v1.517 · Calmer piazza stones"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -253,6 +253,7 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
+	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
 		return
@@ -601,7 +602,7 @@ func _plot_field(wall_shader: Shader) -> void:
 		terrace_grid = []
 		if terraces != null:                                  # K7
 			terraces.setup(cover, field, gcfg)
-		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): await cover.use.work(), func(): cover.know_ground(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
 				tw3.rehide()
@@ -1875,6 +1876,9 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
+	if what == "use" and hill_grass != null:                   # LOOK2
+		hill_grass.cover.use.work()
+		hill_grass.cover.replant()
 	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
 		hill_grass.cover.replant()
 	if what == "cliffs" and field:                             # C1, C2
@@ -2543,7 +2547,8 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
+	var sh := LightSet.over(Look.shade_at(hgt), hgt)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
+	fill.light_color = Color(0.62, 0.66, 0.95) * (sh.get("fill_tint", Color.WHITE) as Color)
 	sun.light_energy *= lerpf(1.0, sh.sun, day)
 	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
 	fill.light_energy *= lerpf(1.0, sh.fill, day)
@@ -2578,6 +2583,7 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
+	env.fog_density = LightSet.haze(env.fog_density, hgt)                              # LOOK1
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
 	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
