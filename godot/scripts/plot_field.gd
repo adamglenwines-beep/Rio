@@ -102,57 +102,9 @@ func _ready() -> void:
 ## is kept and only what stands on it is worked out again.
 ## `by_parts` (v1.278, a road finished by the player): planning, the walking distances and the families' day each in a
 ## picture of their own, so the game never stands still for all of them together. The town stays as it was until then.
-## N5c (28 Dec 2026, Adam: "is there any way we could reduce how long the game stops when you place stairs or ramp"): the same as refresh(false, true), but in the click itself nothing
-## at all is worked out: what was built is drawn by who asks for this, and the town follows over the next pictures. First everything that hangs on it and is kept by its own name (heights,
-## ways, records) is worked out ahead, a little in each picture; then refresh() finds all that ready. Until then everybody goes by the town as it was: old_town(). The player's next click or
-## key, a save, or anybody else's refresh() has the rest done first (_input, SaveGame.collect).
-func refresh_soon() -> void:
-	if not (spread and _frames_up > 5) or Pace.old or OS.get_cmdline_user_args().has("--wholeclick"):   # (--wholeclick: as before N5c, to compare the two)
-		refresh(false)
-		return
-	_drop_steps()
-	_behind = true
-	_steps = [[_town_ahead, "the families' day", "worked out ahead"], [func(): refresh(false, true), "the families' day", "settled"]]
-
-
-## Is somebody asking between two pictures while the town has not followed yet? Then he gets what was known before: all of it still fits together, and the work stays spread.
-func old_town() -> bool:
-	return _behind and not _step_runs
-
-
-## Is the town still being worked out for the last thing the player built?
-func town_behind() -> bool:
-	return _behind or rules_due()
-
-
-## Everything that refresh() will want to know, each asked for by itself, with a pause between where the picture's time is up. Nothing is changed here; each answer is kept where it always is.
-func _town_ahead() -> void:
-	var me := pace.begin("ahead")
-	var todo := [[func(): stairs().on_ground(), "his stairs"]]
-	for s in services:                                         # (a ramp made just now asks for the steps of every piazza near it)
-		if s.has("pad_y"):
-			todo.append([func(): pad_flights_all(s), "a piazza's steps"])
-	todo.append_array([[func(): ramps().on_ground(), "ramps"], [_lane_heights, "lane heights"], [ramp_joins, "ramps' ways"]])
-	for q in quays().standing():
-		todo.append([func(): quays().ways(q), "a quay's ways"])
-	var breathe := func() -> bool: return pace.over() and await pace.gone("ahead", me)
-	for c in todo:
-		var _fn := FreezeLog.now()
-		(c[0] as Callable).call()
-		FreezeLog.fine("ahead: " + c[1], _fn)
-		if await breathe.call():
-			return
-	await feet().lanes_ahead(_hh_lanes(false), breathe)
-	for c: Callable in [walk_facts, walk_map, meets]:
-		if await breathe.call():
-			return
-		c.call()
-
-
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
 func refresh(replan := true, by_parts := false) -> void:
 	_f2_no += 1
-	_behind = false                                           # (N5c: all of it is worked out here)
 	if _walk_due or not Terraces.some:                        # K7
 		_walk_due = false
 		walls_walk = Terraces.mark()
@@ -229,7 +181,13 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
+	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
+		for h in settled.houses:
+			var pid := Play.plot_id(h) if h.kind != "annex" else ""
+			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
+				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -544,25 +502,19 @@ func _stand(list: Array) -> void:
 
 
 func walk_facts() -> Dictionary:
-	if (_walk_held > 0 or old_town()) and not _walk.is_empty():
+	if _walk_held > 0 and not _walk.is_empty():
 		return _walk
 	var marks := _walk_marks()
 	if marks != _walk_seen or _walk.is_empty():
-		var _fn := FreezeLog.now()
 		_walk_seen = marks
 		_point_uses_here()
 		feet().look()                                          # P1: what is dry, before anybody asks
 		_lane_heights()
-		_fn = FreezeLog.fine("map: dry, lane heights", _fn)
 		var lanes := _hh_lanes()
-		_fn = FreezeLog.fine("map: lanes", _fn)
 		var svs := _hh_services()
-		_fn = FreezeLog.fine("map: piazzas and quays", _fn)
 		var pz := Households.piazzas_of(svs)
 		feet().look_walls()                                    # P1: and which houses by the sea it goes round
-		_fn = FreezeLog.fine("map: walls", _fn)
 		var key := hash([Households.map_key(lanes, pz), feet().solid_key] + ([walls_walk] if walls_walk > 0 else []))
-		FreezeLog.fine("map: key", _fn)
 		if _walk.is_empty() or key != int(_walk.walk_key):     # another map: what was worked out on the last one goes
 			_own_maps = {}
 			_land_ways = {}
@@ -580,9 +532,8 @@ func walk_map(on: Households = null) -> Households:
 
 
 ## The lanes with their heights, as the household rules want them.
-func _hh_lanes(piers := true) -> Array:
+func _hh_lanes() -> Array:
 	var lanes := []
-	var _fn := FreezeLog.now()
 	for li in plots.lines.size():
 		var ys := []
 		if hill and li < lane_ys.size():
@@ -597,13 +548,10 @@ func _hh_lanes(piers := true) -> Array:
 		var led := ramps().led_by(li)                            # R2 (try 3): this near the ramp's foot people take the ramp
 		if not led.is_empty():
 			lanes[-1]["led"] = led
-	_fn = FreezeLog.fine("L: plain", _fn)
 	for r in ramps().on_ground():                             # R2: a ramp from a piazza down to the ground: entered at its head or its foot only
 		lanes.append({"pts": r.pts, "ys": r.ys, "closed": false, "cart": false, "ramp": _all_ramp((r.pts as Array).size()), "only_ends": true, "ground": true, "both_ends": bool(r.get("both_ends", false)), "shape": Ramps.walled(r)})
 	if StoneRun.on("walk"):                                   # W2: a ramp's way to its piazza or lane is walked as a short lane
-		_fn = FreezeLog.fine("L: ramps on ground", _fn)
 		var J := ramp_joins()
-		_fn = FreezeLog.fine("L: joins", _fn)
 		for at in J:
 			if J[at].is_empty():
 				continue
@@ -618,7 +566,6 @@ func _hh_lanes(piers := true) -> Array:
 			elif int(J[at].steps) > 0:
 				lanes[-1]["steps"] = true
 		lanes.append_array(stairs().lanes())                    # N5: the player's own steps from a road or a terrace
-		_fn = FreezeLog.fine("L: stairs", _fn)
 		if Quay.on():                                         # Q2: where a quay meets lanes, piazzas, piers and ramps
 			for q in quays().standing():
 				for w in quays().ways(q):
@@ -630,12 +577,8 @@ func _hh_lanes(piers := true) -> Array:
 						lanes[-1]["steps"] = true
 						if w.has("own"):                                    # N5: down to open ground, from which people come on to it
 							lanes[-1].merge({"only_ends": true, "ground": true})
-		_fn = FreezeLog.fine("L: quays", _fn)
 		lanes.append_array(breakwalls().lanes())                # G5: the way out along each breakwall
-		_fn = FreezeLog.fine("L: breakwalls", _fn)
-		if piers:
-			lanes.append_array(feet().lanes(lanes))                 # P1: along every pier and dock, and from its foot over the beach
-	_fn = FreezeLog.fine("L: feet", _fn)
+		lanes.append_array(feet().lanes(lanes))                 # P1: along every pier and dock, and from its foot over the beach
 	return lanes
 
 
@@ -673,8 +616,6 @@ var _joins_kept := {}                       # ... and the last few answers: key 
 func ramp_joins() -> Dictionary:
 	if not ramp_joins_on() or not hill:
 		return {}
-	if old_town():
-		return _joins
 	var sig := [StoneRun.on("walk")]
 	var any := false
 	for s in services:
@@ -686,7 +627,7 @@ func ramp_joins() -> Dictionary:
 		_joins_quick = 0
 		_joins_kept = {}
 		return {}
-	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys), hash([Ramps.made, stairs().Own.made.filter(func(m): return m.has("ramp"))])])   # (N5c: not Ramps.version: his stairs change none of these ways, only his ramps)
+	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys), Ramps.version])
 	var quick := hash([sig, _standing_no])
 	if quick == _joins_quick:
 		return _joins
@@ -2365,20 +2306,10 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
 		PressYard.ready()
 		return str(PressYard.cfg.words.no_house)
-	dry_quay = OnQuay.fit(self, kind, at, place_turn)         # KA9: on a quay it goes to the nearest spot with room, its door towards the paving
-	var on_quay := not dry_quay.is_empty()
-	if on_quay:
-		_quay_asked = at
-		at = dry_quay.at
-		dry_at = at
-		if str(dry_quay.why) != "":
-			return str(dry_quay.why)
 	var clicked := at
-	var turn := place_turn if can_turn(kind) or on_quay else 0            # issue 14: R / T turn a whole building a quarter at a time
+	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
 	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
 	var face := place_face if (faces_lane(kind) and not is_nan(place_face) and at.distance_to(_face_spot) < 0.01) else NAN
-	if on_quay:
-		face = float(dry_quay.face)
 	var as_placed := func(spot: Vector2, more: float) -> Array:
 		if is_nan(face):
 			return service_keep(kind, spot, more, turn)
@@ -2431,12 +2362,12 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 				continue
 			if str(s.kind) != "quay" and (s.at as Vector2).distance_to(at) < float(Households.cfg.services.gap):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
-	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad)) if not on_quay or Towns.wells(services).is_empty() else ""   # (KA9: a quay is as good as a piazza)
-	if town_why == "" and not on_quay:
+	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad))
+	if town_why == "":
 		town_why = Towns.front_check(kind, at, services)       # the osteria fronts a piazza (G3)
 	if town_why != "":
 		return town_why
-	if Towns.fronts(kind) and not on_quay:                    # and faces its well
+	if Towns.fronts(kind):                                    # and faces its well
 		var fw: Dictionary = services[Towns.front_town(at, services)]
 		extra = {"dir": ((fw.at as Vector2) - at).normalized()}
 	if bool(Households.cfg.services[kind].get("outpost", false)):   # J5: a camp at a resource across the sea
@@ -2464,8 +2395,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if best < 0:
 			return str(NK.why)
 		extra = {"dir": ((services[best].at as Vector2) - at).normalized()}
-	if on_quay and extra.has("dir"):                          # KA9: (a trade post) its door as on any quay
-		extra.dir = door_dir(kind, face + turn * PI * 0.5)
 	if at.distance_to(clicked) > 0.01:
 		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
 	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": 1})
@@ -2477,10 +2406,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		begun = site_busy(clicked) if site_busy(clicked) != "" else site_busy(at)
 	if begun != "":
 		return begun
-	if on_deck.is_empty() and not on_quay and OnQuay.half_on(self, kind, own) != "":   # KA9
-		return OnQuay.half_on(self, kind, own)
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
-		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind) or on_quay and str(s.kind) == "quay":   # B2: a stall stands on a piazzetta
+		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
 			continue
 		if on_deck.is_empty() and (whole_building(kind) or whole_building(str(s.kind))):
 			if service_shapes(s).any(func(q): return Plots._overlap(own, q)):
@@ -2533,15 +2460,13 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	var taken := approved_under(sq)        # F3: approved plots are never taken silently
 	if not taken.is_empty() and not take_plots:
 		if not dry:
-			_take_warn = {"kind": kind, "at": _quay_asked if on_quay else clicked}
+			_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
 	if not on_deck.is_empty():
 		placed.y = 0.0
 	dry_stand = {}
-	if on_quay:                                                # KA9: its floor is the quay's paving, with nothing cut or built up under it
-		placed.merge({"y": float(dry_quay.quay.y_deck), "on_quay": true, "own_stand": {}}, true)
-	elif hill and on_deck.is_empty() and over_water.is_empty() and Stands.knows(placed):      # N26: halfway up the slope, on a terrace of its own
+	if hill and on_deck.is_empty() and over_water.is_empty() and Stands.knows(placed):      # N26: halfway up the slope, on a terrace of its own
 		placed["turn"] = turn
 		if not is_nan(face):
 			placed["face"] = face
@@ -2575,7 +2500,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	well_spot = true                                          # N37c: the ground is right; what may still stop it is only how to get there
 	var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
 	var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
-	if (Towns.is_stall(kind) or Towns.fronts(kind)) and not on_quay:
+	if Towns.is_stall(kind) or Towns.fronts(kind):
 		var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
 		if tw >= 0:
 			payer = int(services[tw].get("town", 0))
@@ -2669,6 +2594,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
+	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
+		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2704,14 +2631,9 @@ func _update_ghost() -> void:
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
 		_ghost["dir"] = dry_dir
 		_ghost["level"] = 1
-	if not dry_quay.is_empty():                              # KA9
-		_ghost["face"] = dry_quay.face
-		_ghost["deck_y"] = float(dry_quay.quay.y_deck)
-	elif faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
+	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
-	if why == "" and not dry_quay.is_empty() and OnQuay.warning(self, place_kind, dry_quay.quay) != "":
-		note = OnQuay.warning(self, place_kind, dry_quay.quay) + " " + note
 	if well_spot and second_town(dry_at).is_empty() and Founding.by_well(place_kind):   # N37c: what a new town wants at this very spot
 		var wants := Founding.price_words(level_cost(dry_at))
 		note = str(Founding.cfg().words.here) % wants if why == "" else why + " " + str(Founding.cfg().words.there) % wants
@@ -2735,8 +2657,6 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 	var P: Dictionary = Play.cfg.get("place", {})
 	place_face = NAN
 	var facing := faces_lane(kind)
-	if not OnQuay.under(self, kind, at).is_empty():           # KA9: place_service finds its spot on a quay
-		return at
 	if not (S.has("half") or facing) or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty():
 		return at
 	var n := plots.nearest(at)
@@ -2835,8 +2755,6 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = minf(d, Piers.dist(Piers.line_of(services[i], dock_length() - Piers.head()), at) + 1.0)
 		if str(services[i].kind) == "breakwall" and services[i].has("pts"):   # L4: anywhere on it
 			d = minf(d, Breakwall.dist(services[i].pts, at))
-		if services[i].has("on_quay") and Plots._inside(service_shape(services[i]), at):   # KA9: before the quay it stands on
-			d = minf(d, 1.0)
 		if str(services[i].kind) == "quay" and services[i].has("poly"):   # Q1: anywhere on it, but what stands on it first
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
 		if services[i].has("pools"):                             # O14: anywhere on them
@@ -2910,6 +2828,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
+	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
+		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -3156,8 +3076,6 @@ var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
 var well_spot := false                       # N37c: that run found the ground right for a well
-var dry_quay := {}                          # KA9: and how it would stand on a quay there (OnQuay.fit)
-var _quay_asked := Vector2.INF              # ... for a click at this spot
 var dry_stand := {}                         # N26: and what it would stand on there (Stands.plan)
 var _stands_at := {}                        # N26: the middle of each building on a terrace -> it, for who walks there
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
@@ -3241,8 +3159,6 @@ var _lane_ys_key := 0
 var lane_ys_own := []                       # R2: the same as they would be without the ramps they come up to
 var lane_ys_floor := []                     # KA3: the lanes' heights as they were before KA3 (_lane_heights_floor): _floor_today() alone reads them
 func _lane_heights() -> void:
-	if old_town() and lane_ys.size() == plots.lines.size():
-		return
 	var feet_ := ramps().lane_feet()                          # R2
 	var A := outlines()
 	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w, feet_, walls_near, _outlines_key, Ramps.version])      # v1.274: only again when a lane or a levelled piazza changes
@@ -3270,9 +3186,7 @@ func outlines() -> Meets:
 	var key := Meets.key_of(self)
 	if _outlines == null or key != _outlines_key:
 		_outlines_key = key
-		var _fn := FreezeLog.now()
 		_outlines = Meets.new(self)
-		FreezeLog.fine("record of outlines", _fn)
 	return _outlines
 
 
@@ -3282,16 +3196,12 @@ var _meets: Meets = null
 var _meets_key := 0
 func meets() -> Meets:
 	assert(OS.get_thread_caller_id() == OS.get_main_thread_id(), "the record of meetings is asked from the main thread only")
-	if old_town() and _meets != null:
-		return _meets
 	_lane_heights()
 	outlines()
 	var key := hash([_outlines_key, _lane_ys_key, hash(lane_ys), Ramps.version, _lanes_open(), _standing_no])
 	if _meets == null or key != _meets_key:
 		_meets_key = key
-		var _fn := FreezeLog.now()
 		_meets = Meets.new(self)
-		FreezeLog.fine("record of meetings", _fn)
 		if edge_memo[0].size() > _meets.surf.size():                # (not at every record: a redraw makes two or three before all edges are asked for, and forgot them each time)
 			edge_memo = [{}, edge_memo[0]]
 	return _meets
@@ -3539,8 +3449,6 @@ var _walk_frame := -1                       # the frame they were gathered in, a
 var _walk_n := -1
 func _walk_look() -> void:
 	_walk_frame = Engine.get_process_frames()
-	if old_town() and _walk_n == services.size():
-		return
 	_walk_n = services.size()
 	_walk_flights = []
 	_walk_docks = services.filter(func(s): return str(s.kind) in ["dock", "pier", "slipway"]).map(func(s):
@@ -4126,7 +4034,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
-				if tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
+				if tool == "place" and can_turn(place_kind) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
 					if _hover_ok:

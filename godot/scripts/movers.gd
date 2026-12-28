@@ -49,15 +49,6 @@ static func secs(hour: float) -> float:
 ## The way from a to b along the lanes of `hh` (a Households whose lanes are set), door to door:
 ## the least-effort path over the lane points (Dijkstra). Empty if no lane joins them.
 static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> PackedVector2Array:
-	var Da := hh.door_at(a)                                   # KA9: to the door of a building on a quay, and out of it
-	var Db := hh.door_at(b)
-	if Da.size() + Db.size() > 0:
-		var w := route(hh, a if Da.is_empty() else Da[1], b if Db.is_empty() else Db[1], max_grade)
-		if w.size() > 1 and not Da.is_empty():
-			w.insert(0, Da[2])
-		if w.size() > 1 and not Db.is_empty():
-			w.append(Db[2])
-		return w
 	var ya := hh.y_of(a)                                     # W1: at the height they stand (0 before)
 	var As: Array = hh.hooks(a, ya)                          # R3: on to every lane network in reach, at both ends
 	var Bs: Array = hh.hooks(b, hh.y_of(b))
@@ -166,35 +157,27 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 		"speed": speed, "end": t0 + rest + walk}
 
 
-static func day_way(hh: Households, a: Vector2, b: Vector2, grade: float) -> PackedVector2Array:
-	var _fn := FreezeLog.now()
-	hh.hooks(a, hh.y_of(a))
-	hh.hooks(b, hh.y_of(b))
-	_fn = FreezeLog.fine("trips: on to the lanes", _fn)
-	hh.tree_from(a, hh.y_of(a), grade)
-	_fn = FreezeLog.fine("trips: tree", _fn)
-	var out := _fine(route(hh, a, b, grade))
-	FreezeLog.fine("trips: way", _fn)
-	return out
-
-
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
 ## [{"home", "stall"}]; `deliveries`: [{"from", "to", "units", "cart_ok" (no steps on the way), "after" (not before this hour)}];
 ## `carriers`: {"mules": n, "carts": n}. `seed` keeps the times the same from day to day.
 ## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home.
-static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array, carriers: Dictionary, seed: int, gatherers := [], cache := {}, asked = null) -> Array:   # (N5c: `cache` = ways found ahead, `asked` = a list: which others it needs is only written down there, and what it gives back is worth nothing)
+static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array, carriers: Dictionary, seed: int, gatherers := []) -> Array:
 	ready()
 	var out := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
+	var cache := {}
 	var way := func(a: Vector2, b: Vector2, grade: float) -> PackedVector2Array:
 		var key := "%s|%s|%s" % [a, b, grade]
 		if not cache.has(key):
-			if asked != null:
-				if not asked.any(func(q): return q[3] == key):
-					asked.append([a, b, grade, key])
-				return PackedVector2Array([a, b])
-			cache[key] = day_way(hh, a, b, grade)
+			var _fn := FreezeLog.now()
+			hh.hooks(a, hh.y_of(a))
+			hh.hooks(b, hh.y_of(b))
+			_fn = FreezeLog.fine("trips: on to the lanes", _fn)
+			hh.tree_from(a, hh.y_of(a), grade)
+			_fn = FreezeLog.fine("trips: tree", _fn)
+			cache[key] = _fine(route(hh, a, b, grade))
+			FreezeLog.fine("trips: way", _fn)
 		return cache[key]
 	for h in houses:                                        # water: there and back, twice a day
 		if h.get("water_at") == null:
