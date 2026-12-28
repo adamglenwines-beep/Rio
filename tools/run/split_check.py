@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Was a script split without a change? Every function, variable, constant and comment of the old file must be in exactly one new one.
     tools/run/split_check.py COMMIT OLD.gd NEW1.gd NEW2.gd ...      (paths from the root of the repo; the old one as it was in COMMIT)
-Only this may differ: the new files' heads (extends, the ## lines before the first empty line), empty lines, and the order of the pieces."""
+Only this may differ: the new files' heads (extends, the ## lines before the first empty line), empty lines, the order of the pieces, and
+"@abstract func" lines (what a lower file asks of a higher one)."""
 import collections
 import re
 import subprocess
@@ -27,7 +28,8 @@ def pieces(text):
             end += 1
         while end > i + 1 and (not lines[end - 1].strip() or lines[end - 1].startswith("#")):
             end -= 1
-        out.append((m[1] + " " + m[2], "\n".join(lines[i:end])))
+        if not lines[i].startswith("@abstract func"):
+            out.append((m[1] + " " + m[2], "\n".join(lines[i:end])))
         i = end
     return head, out, loose
 
