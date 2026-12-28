@@ -1,5 +1,6 @@
-AT='/home/user/wt/click'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-click'
-LIMIT=1500
+AT='/home/user/wt/shop'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shop'
+LIMIT=3240
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/clickb/cot.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clickb/cot.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3200' '/tmp/claude-0/s/694582732614/scratchpad/shop/cards.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/shop/cards.sh')
+export QUIET='1500'
