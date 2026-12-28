@@ -174,9 +174,14 @@ static func first_free(T: Dictionary, group: Crew, t: float) -> String:
 
 
 static func any_free(T: Dictionary, groups: Array, t: float) -> bool:
-	var busy: Dictionary = T.busy
+	return any_of(groups, T.busy, t)
+
+
+static func any_of(groups: Array, busy: Dictionary, t: float) -> bool:
+	var now := went
 	for g: Crew in groups:
-		if g.pool.first(busy, t) >= 0:
+		var p := g.pool
+		if (p._first if p._t == t and p._went == now else p.first(busy, t)) >= 0:   # (Pool.first, without the call: this is asked thousands of times a day)
 			return true
 	return false
 

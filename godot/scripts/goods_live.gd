@@ -155,7 +155,7 @@ static func _buy(T: Dictionary, D: LiveDay, good: String, fam: String, places: A
 	for p in places:
 		if not _some(T, D, p, good) or LiveFish._cap_left(T, p, good, "sold") <= 0:
 			continue
-		var each := StockLive.serves(good)
+		var each: int = D.sold.get(good, 1)
 		var begun: String = str(p) + "|" + good
 		if int(T.get("open", {}).get(begun, 0)) > 0:               # step 4: out of the crate that is open
 			T.open[begun] = int(T.open[begun]) - 1
@@ -163,7 +163,7 @@ static func _buy(T: Dictionary, D: LiveDay, good: String, fam: String, places: A
 			_got(T, good, fam)
 			return true
 		var got := LiveFish._take(T.places[p], 1, good)
-		D.taken(p)
+		D.taken(p, got)
 		if each > 1:
 			(T.get_or_add("open", {}) as Dictionary)[begun] = each - 1
 		T.count.eaten = int(T.count.eaten) + 1                  # (used up: this is the end of the crate's way)
@@ -212,7 +212,7 @@ static func want_at(T: Dictionary, place: String, good: String) -> int:
 	for f in LiveDay.of(T).wanters(place, good):
 		if not have.has(f):
 			n += 1
-	return ceili(float(n) / float(StockLive.serves(good)))
+	return ceili(float(n) / float(LiveDay.of(T).sold.get(good, 1)))
 
 
 ## Sunrise: a new day of buying.

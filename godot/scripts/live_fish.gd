@@ -529,13 +529,16 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 				continue
 			D.look[str(ld.to)] = true
 			D.look[str(ld.from)] = true
-			if str(ld.who) != "shopper":
-				D.road()
+			var carried: bool = ld.who != "shopper"
+			if carried:
+				D.road(ld.to, ld.items, -1)
 			if _arrive(T, ld):
 				D.sent(float(ld.arrive))
+				if carried:
+					D.road(ld.to, ld.items)                          # (it goes on to another place)
 				continue
 			over.append(i)
-			if str(ld.who) != "shopper":
+			if carried:
 				var back := float(T.busy.get(str(ld.carrier), float(ld.arrive)))
 				if back > float(ld.arrive):
 					(T.get_or_add("returns", []) as Array).append({"who": str(ld.who), "carrier": str(ld.carrier), "from": str(ld.to), "to": str(ld.from), "left": float(ld.arrive), "arrive": back, "n": 0})
@@ -558,14 +561,14 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 			now = D.half.now
 			first = D.half.cls
 			D.half = {}
-		var here := D.landings_at(now)                           # (step 5: only what starts at these places is gone through, not every way of the town three times a moment; and of that only where something lies)
-		var ways := D.links_at(now)
+		var here := D.landings_at(now, t)                           # (step 5: only what starts at these places is gone through, not every way of the town three times a moment; and of that only where something lies)
+		var ways := D.links_at(now, t)
 		for cls in range(first, 4):
 			# the family (or its mule) carries what was landed to the drop-off; the fullest goes first
 			for e in here:
 				if _in_turn(D, e.cls, e.moved_key, cls, t):
 					_boat_leg(T, e, D, t)
-			if cls == 1 and not D.salts.is_empty():
+			if cls == 1 and not D.salts.is_empty() and (t >= D.salt_from or D.salts.keys().any(func(k): return now.has(k))):
 				# O7: late in the day the leftovers go to the salting houses, before anything else is carried; families choose first
 				var marks := D.look
 				D.look = now.duplicate()                           # (Salting looks at the same places)
@@ -774,7 +777,7 @@ static func _link_goes(T: Dictionary, e: LiveDay.Way, D: LiveDay, t: float) -> W
 		n = mini(n, cap)
 	if e.fill >= 0:                                            # O11 step 4: plain cloth, luxuries, salted fish: the stall is filled up to so many, the rest stays in the stock
 		n = mini(n, maxi(0, e.fill - D.have(e.to).get(e.good, 0) - D.on_road(e.to_key)))   # (StockLive.wanted)
-		if n <= 0 and e.supply:
+		if n <= 0:
 			D.sated[e.to_key] = true                               # (step 5: all that is wanted there lies there or is on its way: not asked again until something changes)
 		if n > 0 and e.keep_back > 0:                            # step 5: what the player keeps back stays
 			n = mini(n, StockLive.spare(T, e.good, e.keep_back))
@@ -790,7 +793,8 @@ static func _link_goes(T: Dictionary, e: LiveDay.Way, D: LiveDay, t: float) -> W
 
 ## K3 (26 Dec 2026): A1's cap: how many more crates this stall's market may get ("sent") or sell ("sold") today; no cap = as many as you like.
 static func _cap_left(T: Dictionary, stall: String, good: String, what: String) -> int:
-	return _cap_free(T, (T.plan.get("caps", {}) as Dictionary).get(stall + "|" + good, {}), what)
+	var caps: Dictionary = T.plan.get("caps", {})
+	return 1 << 30 if caps.is_empty() else _cap_free(T, caps.get(stall + "|" + good, {}), what)
 
 
 static func _cap_free(T: Dictionary, c: Dictionary, what: String) -> int:
@@ -800,7 +804,10 @@ static func _cap_free(T: Dictionary, c: Dictionary, what: String) -> int:
 
 
 static func _cap_note(T: Dictionary, stall: String, good: String, what: String, n: int) -> void:
-	var c: Dictionary = (T.plan.get("caps", {}) as Dictionary).get(stall + "|" + good, {})
+	var caps: Dictionary = T.plan.get("caps", {})
+	if caps.is_empty():
+		return
+	var c: Dictionary = caps.get(stall + "|" + good, {})
 	if c.is_empty():
 		return
 	var k := "%s|%s|%s" % [what, str(c.market), str(c.good)]
@@ -1091,6 +1098,7 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 	WhoCarries.goes(T, carrier, until)                         # busy until it is back
 	var D := LiveDay.kept(T)
 	if D != null:
+		D.taken(from, items)
 		D.gone(from, to, t + h, carrier, until)
 		D.road(to, items)
 	if _said != null:                                          # (K3: the day ahead is being written down)
@@ -1113,7 +1121,7 @@ static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 			var got := _take(T.places.get(to, []), 1, sg)
 			if got.is_empty() and sg != "":
 				got = _take(T.places.get(to, []), 1)
-			LiveDay.of(T).taken(to)
+			LiveDay.of(T).taken(to, got)
 			ld.items = got
 			ld.n = _sum(got)
 			_tell(T, "bought", got)
