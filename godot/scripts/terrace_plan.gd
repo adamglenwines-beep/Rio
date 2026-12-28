@@ -262,7 +262,8 @@ func preview(mb: MeshBuilder) -> void:
 	var L := look(high)
 	f.note = words()
 	mb.merge(_mesh(L))
-	_show_stones(L)
+	if _stones != null and _stones_for != _stones_key():       # (the new ones come in the next picture: next)
+		_no_stones()
 	t.last["plan"] = (Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -338,13 +339,25 @@ func _no_stones() -> void:
 	_stones_for = ""
 
 
+func _stones_key() -> String:
+	return "%s|%s|%s" % [_for, high, old.get("id", 0)]
+
+
+## One thing in each picture that no click should wait for: the stones of the wall as it is shown, then the heights nobody has asked for yet.
+func next() -> void:
+	if _stones_for != _stones_key():
+		_show_stones(look(high))
+		return
+	for h in Terraces.heights():
+		if not looks.has(h):
+			look(h)
+			return
+
+
 ## The stones the wall would have, laid by the code that lays the real ones. (A lower one is shown before the wall that stands.)
 func _show_stones(L: Dictionary) -> void:
-	var key := "%s|%s|%s" % [_for, high, old.get("id", 0)]
-	if key == _stones_for:
-		return
 	_no_stones()
-	_stones_for = key
+	_stones_for = _stones_key()
 	if str(L.why) != "" or L.same or f.terrace_view == null or not f.terrace_view.walls.has(int(L.plan.isle)):
 		return
 	var W: TerraceWalls = f.terrace_view.walls[int(L.plan.isle)]

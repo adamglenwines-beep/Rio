@@ -724,7 +724,7 @@ static func may_map(lines := []) -> Dictionary:           # (lines: may_lines of
 
 
 ## Every height line of an island a wall may have its foot on, a spot for each half metre and whether a wall can run there: [[spots, yes or no], ...].
-static func may_lines(i: int) -> Array:
+static func may_lines(i: int, every_height := true) -> Array:      # (false: only for a wall of the normal height)
 	var s: Dictionary = Island.isles[i]
 	var h: PackedFloat32Array = s.h
 	var n: int = s.n
@@ -760,7 +760,7 @@ static func may_lines(i: int) -> Array:
 					free.resize((back + ahead) * 2 + 1)
 					var others := []                               # TH1: too gentle for a wall of the normal height: may be right for a lower one; too steep: for a higher one
 					for high in cfg.heights:
-						others.append([] if high == H else [D.other(high), "deep" if high < H else "steep", {}])
+						others.append([] if high == H or not every_height else [D.other(high), "deep" if high < H else "steep", {}])
 					for m in range(-back, ahead + 1):
 						var no := D.blocked(0, m) if m >= 0 else D.blocked(1, -m)
 						free[(m + back) * 2] = int(no == "")

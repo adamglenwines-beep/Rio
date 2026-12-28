@@ -948,6 +948,7 @@ func _story_13() -> void:
 	await _tool("terrace")
 	await press.call(on.call(3.0))
 	await press.call(on.call(25.0))
+	await P._in_press("Terrace_build")
 	await P._in_key(KEY_ESCAPE)
 	f.save_game("story-13")
 	loading = {"slot": "story-13", "walls": str(Terraces.walls.map(func(w): return [w.K, w.line.size(), snappedf(w.len, 0.01), w.paid, w.crop])), "y": PlotField.height(place.x, place.y)}

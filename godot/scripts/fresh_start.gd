@@ -324,6 +324,7 @@ func _terrace(s: Dictionary, tid: int) -> String:
 		for q in [best.from, best.to]:
 			field._hover = q
 			tool.click()
+		tool.finish()                                          # (TH1: it is a plan now, and this builds it)
 		field.set_tool("select")
 		why = "" if Terraces.walls.size() > n else tool.said
 	if why != "":

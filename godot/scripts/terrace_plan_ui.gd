@@ -84,6 +84,10 @@ func _round(nm: String, icon: String, size_: float, col: Color, tip: String, act
 	b.tooltip_text = tip
 	_dress(b, size_, col, false)
 	b.pressed.connect(action)
+	b.gui_input.connect(func(e: InputEvent) -> void:           # (a right-click builds, wherever the pointer is)
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed:
+			plan.t.finish()
+			_told())
 	_row.add_child(b)
 	return b
 
@@ -108,11 +112,7 @@ func _process(_dt: float) -> void:
 	if not plan.up or not plan.fresh():
 		visible = false
 		return
-	var all := Terraces.heights()                              # the heights nobody has asked for yet: one in each picture, so that no click waits for them
-	for h in all:
-		if not plan.looks.has(h):
-			plan.look(h)
-			break
+	plan.next()
 	_place()
 
 
