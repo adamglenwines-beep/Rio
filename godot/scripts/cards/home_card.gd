@@ -96,6 +96,8 @@ func _process(delta: float) -> void:
 
 
 func look() -> void:
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):        # (in the middle of a click: the button under it stays)
+		return
 	if _changes() != _said:
 		fill()
 		return
@@ -142,7 +144,6 @@ func _picture(many: bool) -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(shade)
 	var pips := CardKit.pips(box, int(F.level), Households.top_level(), int(F.top))
-	pips.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	pips.position = Vector2(20, high - 38)
 	point(box, "house", _house_box)
 	var use := str(h.get("use", "home"))

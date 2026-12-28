@@ -20,6 +20,7 @@ var _wanted := ""
 var _wanted_t := 0.0
 var _away := 0.0
 var _arcs: Control
+var _mouse := Vector2.ZERO              # where it was seen last
 
 
 static func S() -> Dictionary:
@@ -29,6 +30,7 @@ static func S() -> Dictionary:
 
 func begin(field) -> void:
 	f = field
+	_mouse = field.get_viewport().get_mouse_position()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arcs = Control.new()
 	_arcs.name = "Arcs"
@@ -197,6 +199,11 @@ static func title(v: VBoxContainer, text: String, colour := "ink", right := []) 
 
 # ---- while it is open ----
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_mouse = event.position
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		_wanted = ""
@@ -208,7 +215,7 @@ func _process(delta: float) -> void:
 		elif _wanted_t <= 0.0:
 			_wanted = ""
 	if side != null and not pinned:
-		var m := get_global_mouse_position()
+		var m := _mouse
 		var on := card.get_global_rect().merge(side.get_global_rect()).has_point(m) and (card.get_global_rect().grow(4.0).has_point(m) or side.get_global_rect().grow_individual(float(S().gap) + 4.0, 4.0, 4.0, 4.0).has_point(m))
 		_away = 0.0 if on else _away + delta
 		if _away > float(S().away_s):

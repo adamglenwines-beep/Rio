@@ -24,14 +24,19 @@ func press(nm: String) -> bool:
 
 
 func point(nm: String) -> String:
-	var c := at(nm)
-	if c == null:
-		return "nothing called " + nm
 	await pt._in_move(Vector2(1500, 500))
 	await wait(0.6)
-	await pt._in_move(c.get_global_rect().get_center() + Vector2(3, 0))
-	await pt._in_move(c.get_global_rect().get_center())
-	await _frames(4)
+	for go in 2:
+		var c := at(nm)
+		if c == null:
+			return "nothing called " + nm
+		var p := c.get_global_rect().get_center()
+		await pt._in_move(p + Vector2(3, 0))
+		await pt._in_move(p)
+	var t := Time.get_ticks_msec()
+	while card() != null and card().side == null and Time.get_ticks_msec() - t < 1500:
+		await _frames(1)
+	await _frames(2)
 	return texts("Side")
 
 
@@ -141,7 +146,7 @@ func _ALL() -> void:
 func _NEEDS() -> void:
 	var h: Dictionary = houses(func(_h, id): return f.households.house_level_of(id) >= 2 and not (f.fam_by_house.get(id, []) as Array).is_empty())[0]
 	var c := await show(h)
-	var fam: Dictionary = c.fams[0]
+	var fam: Dictionary = c.fams[0].duplicate(true)
 	for need in fam.needs:
 		var said := await point("Need_" + str(need))
 		check(c.side != null and str(c.side_id) == "need_" + str(need), "pointing at %s opens its box" % need)
@@ -158,13 +163,31 @@ func _NEEDS() -> void:
 	check(c.side == null, "away from the card the box closes")
 	# from the line to the box, over other lines: it stays, and its buttons can be used
 	await point("Work")
+	if c.side == null:
+		check(false, "the box of the work opens")
+		return
 	var g: Rect2 = c.side.get_global_rect()
 	await pt._in_move(g.position + Vector2(30, g.size.y - 20))
 	await wait(0.8)
 	check(c.side != null and c.side_id == "work", "the mouse may go into the box")
 
 
+## Houses that are ready to go up, in towns that have all it costs.
+func _make_ready() -> void:
+	Upgrades.auto = false
+	Upgrades.auto_levels = {}
+	for d in 6:
+		for t in Towns.ids():
+			Towns.book(t).purse = 9000
+			for k in ["stone", "wood", "lime", "tiles", "slate"]:
+				Towns.book(t).stock[k] = 900
+		if not houses(func(_h, id): return Upgrades.ready.has(id) and not BuildingWorks.has(id)).is_empty():
+			return
+		await _secs(float(Coin.cfg.rent.every_seconds))
+
+
 func _UPGRADE() -> void:
+	await _make_ready()
 	var ready := houses(func(_h, id): return Upgrades.ready.has(id) and not BuildingWorks.has(id))
 	print("  ready now: ", ready.size())
 	# one that is ready and can be paid
@@ -384,6 +407,7 @@ func _SAVE() -> void:
 
 
 func _PICTURES() -> void:
+	await _make_ready()
 	await _secs(float(Coin.cfg.rent.every_seconds) * 0.3)
 	var ids := {}
 	for h in houses(func(h, id): return str(h.get("use", "")) == "fishing" and f.households.house_level_of(id) == 2):
