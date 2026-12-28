@@ -176,14 +176,16 @@ func _make(s: Dictionary, me: int):
 	var solid := []                                              # everybody else's
 	var near := []                                               # what it is joined to
 	for e: Array in ground._w.solid:
-		if e[3] != null and is_same(e[3], s):
+		if e[3] is Dictionary and is_same(e[3], s):
 			if e[2] == 2 and B.is_empty():
 				B = e[1]
 			else:
 				keep.append(e[1])
 			continue
 		solid.append(e)
-		if e[2] in [1, 2] or e[3] != null and str(e[3].kind) == "quay":
+		if e[3] is String:                                       # (an empty plot or a field's wall: open country, as far as the paving goes)
+			continue
+		if e[2] in [1, 2] or e[3] is Dictionary and str(e[3].kind) == "quay":
 			near.append(e[1])
 	if B.is_empty():
 		return {}

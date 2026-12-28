@@ -121,7 +121,7 @@ func build() -> void:
 			for i in range(1, L.pts.size() - 1, 3):
 				for sd: float in [-1.0, 1.0]:
 					var p: Vector2 = L.pts[i] + ((L.pts[i + 1] - L.pts[i - 1]) as Vector2).normalized().orthogonal() * 5.5 * sd
-					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0:
+					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0 or Island.coast(p.x, p.y) < 14.0:
 						continue
 					var q: Vector2 = f.place_spot(kind, p)
 					if f.place_service(kind, q, kind == "chapel", true) == "":
