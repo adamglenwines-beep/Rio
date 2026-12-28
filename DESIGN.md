@@ -756,6 +756,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   dockhouse, a store too, has 100, 150, 200 and 300 by its level. What is above that is never thrown away; such a store (from an older game) takes a good
   only when its maker has no room left, up to the first number of its range.
   Each good has a range: below the first number it is fetched, up to the second, and then nobody sets out for it until there is less than the first again.
+  The first 3 crates of every good that the works use, or that no stall sells, always find room: timber never keeps the baker's flour out.
   The usual ranges need no care: together they leave room for every good, and what the player keeps back of a good (Production screen) comes on top. A good
   can be forbidden; what is there stays until it is used. *Who fills a store waits for a full load*, unless the store has none of it, the food would spoil that
   night, or the maker has no room left. Goods no store takes go straight to the stalls that sell them, also to stalls nobody keeps. "Supplied by" and "Deliver to" are the same table as
