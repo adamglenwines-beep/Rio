@@ -2,13 +2,18 @@ extends RefCounted
 ## KA9 (28 Dec 2026): every placed building once on a straight, a curved and a cornered quay, with the real mouse, in a new town of the script's own. Looks whether it stands
 ## wholly on the paving with its door free, whether people get to that door, whether berths and ways on are what they were, and whether all of it is the same after a save and a load.
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --plotdraw --askplots
-##     --qa=res://tests/qa/on_quay.gd [--shapes=straight,curved,cornered] [--out=<dir>: pictures too (PC renderer)]
+##     --qa=res://tests/qa/on_quay.gd [--shapes=straight,curved,cornered,wide,wide-curved,wide-cornered] [--out=<dir>: pictures too (PC renderer)]
 const QA := preload("res://tests/qa/qa.gd")
-const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 20)]
+const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 20), Vector2(88, 42), Vector2(76, 60), Vector2(60, 70), Vector2(46, 79), Vector2(35, 90)]
 const SHAPES := {
 	"straight": [[Vector2(113.3, -31), Vector2(113, -4)], [false]],
 	"curved": [[Vector2(101, 40), Vector2(108, 30), Vector2(110, 20), Vector2(108, 8)], [true, true, true]],
-	"cornered": [[Vector2(103, -40), Vector2(112, -37), Vector2(113, -8), Vector2(103, -6)], [false, false, false]]}
+	"cornered": [[Vector2(103, -40), Vector2(112, -37), Vector2(113, -8), Vector2(103, -6)], [false, false, false]],
+	# only here is there room for the two churches (13 and 15 m deep, with the boats' strip)
+	"wide": [[Vector2(46.8, 105.9), Vector2(68.0, 84.7)], [false]],
+	"wide-curved": [[Vector2(46.1, 105.2), Vector2(57.4, 95.3), Vector2(67.3, 84.0)], [true, true]],
+	"wide-cornered": [[Vector2(46.1, 105.2), Vector2(57.4, 95.3), Vector2(67.3, 84.0)], [false, false]]}
+const FROM := Vector2(92.5, -46)          # somebody on the lane
 const SLOT := "on-quay"
 static var loading := {}
 var m
@@ -48,6 +53,12 @@ func run(main) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path(SLOT)))
 		await _frames(20)
 		check(_all() == L.all, "all stands as it did after a save and a load")
+		if _all() != L.all:
+			var i := 0
+			while i < mini(_all().length(), (L.all as String).length()) and _all()[i] == L.all[i]:
+				i += 1
+			print("QUAY before: ...%s\nQUAY after: ...%s" % [(L.all as String).substr(maxi(0, i - 80), 300), _all().substr(maxi(0, i - 80), 300)])
+		was = L.was
 		quay = f.quays().standing()[0]
 		await _emptied(str(L.shape))
 		_end()
@@ -67,7 +78,7 @@ func run(main) -> void:
 	QuayLaying.on()
 	QuayLaying.cfg["at_once"] = false
 	await _frames(6)
-	var shapes := QA.arg("shapes", "straight,curved,cornered").split(",")
+	var shapes := QA.arg("shapes", "straight,curved,cornered,wide,wide-curved,wide-cornered").split(",")
 	for shape in shapes:
 		await _quay(shape)
 		if quay.is_empty():
@@ -104,6 +115,10 @@ func _quay(shape: String) -> void:
 		return
 	check(f.quays().joined(quay), "%s: a way leads on to it" % shape)
 	was = _quay_is()
+	if not shape.begins_with("wide"):
+		var no: Dictionary = OnQuay.fit(f, "church", quay.at, 0)
+		check(str(no.why) != "", "%s: too small for a church" % shape)
+		print("QUAY %s: a church: %s" % [shape, no.why])
 	print("QUAY %s: %.0f m2, ways on: %s" % [shape, quay.area, f.quays().ways(quay).map(func(w): return w.kind)])
 
 
@@ -143,7 +158,7 @@ func _place(kind: String) -> Vector2:
 
 
 func _all_kinds(shape: String, last: bool) -> void:
-	var kinds := _kinds()
+	var kinds := _kinds().filter(func(k): return k.begins_with("church") == shape.begins_with("wide"))
 	var put := []
 	var n := 0
 	for kind in kinds:
@@ -181,7 +196,7 @@ func _all_kinds(shape: String, last: bool) -> void:
 		print("QUAY %s %s at %s, click %.0f ms" % [shape, kind, s.at, ms])
 	await _pictures(shape, put)
 	if last:
-		loading = {"checks": checks, "bad": bad, "all": _all(), "shape": shape}
+		loading = {"checks": checks, "bad": bad, "all": _all(), "shape": shape, "was": was}
 		f.save_game(SLOT)
 		f.load_game(SLOT)
 		await _frames(600)                                      # (it goes on in the new game)
@@ -203,8 +218,10 @@ func _looks(shape: String, s: Dictionary, g: Dictionary) -> void:
 	check(f.placed_at(s.at) == f.services.size() - 1, "%s: a click on it is on the building" % name)
 	# from the lane to its door, through nothing
 	var D := OnQuay.door(s)
-	var w: PackedVector2Array = Movers.route(f.walk_map(), Vector2(92.5, -46), s.at)
-	check(w.size() > 1 and w[w.size() - 1].distance_to(D[2]) < 0.2, "%s: whoever goes there ends at its door (%s)" % [name, w[w.size() - 1].distance_to(D[2]) if w.size() > 1 else "no way"])
+	var w: PackedVector2Array = Movers.route(f.walk_map(), FROM, s.at)
+	if not OnQuay.has_door(s):
+		D[2] = s.at                                             # (a stall: from any side up to it)
+	check(w.size() > 1 and w[w.size() - 1].distance_to(D[2]) < (0.2 if OnQuay.has_door(s) else 2.3), "%s: whoever goes there ends at its door (%s)" % [name, w[w.size() - 1].distance_to(D[2]) if w.size() > 1 else "no way"])
 	var solid := []
 	for o in f.services:
 		if o.has("on_quay"):
@@ -215,8 +232,8 @@ func _looks(shape: String, s: Dictionary, g: Dictionary) -> void:
 			if not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([w[i], w[i + 1]]), q).is_empty():
 				through += 1
 	check(through == 0, "%s: the way there goes through nothing (%d)" % [name, through])
-	var back: PackedVector2Array = Movers.route(f.walk_map(), s.at, Vector2(92.5, -46))
-	check(back.size() > 1 and back[0].distance_to(D[2]) < 0.2, "%s: and whoever leaves comes out of its door" % name)
+	var back: PackedVector2Array = Movers.route(f.walk_map(), s.at, FROM)
+	check(back.size() > 1 and back[0].distance_to(D[2]) < (0.2 if OnQuay.has_door(s) else 2.3), "%s: and whoever leaves comes out of its door" % name)
 
 
 func _emptied(shape: String) -> void:

@@ -71,6 +71,11 @@ static func _door(kind: String, R: Array) -> Array:
 	return [v, (R[2] if v.x > 0.5 else -R[0] if v.x < -0.5 else R[3] if v.y > 0.0 else -R[1])]
 
 
+## Is it a building on a quay that one goes to by its door? (Not a stall: people stand all round one.)
+static func has_door(s: Dictionary) -> bool:
+	return s.has("on_quay") and not Towns.is_stall(str(s.kind))
+
+
 ## For who walks there: [its middle, the spot before its door, the door, its outline].
 static func door(s: Dictionary) -> Array:
 	var R := room(str(s.kind))
@@ -162,6 +167,8 @@ static func _why(K: Dictionary, kind: String, at: Vector2, R: Array, yaw: float)
 
 ## Would it shut something in, or could nobody get to its own door?
 static func _shuts(f: PlotField, K: Dictionary, kind: String, at: Vector2, R: Array, yaw: float) -> String:
+	if Towns.is_stall(kind):
+		return OpenGround.shut_by(K.ground, PackedVector2Array(PlotField.turned_rect(at, float(OpenGround.cfg.stall[0]), float(OpenGround.cfg.stall[1]), yaw)), (K.places as Array) + [[at, "stall"]])
 	var D := door({"kind": kind, "at": at, "face": yaw})
 	if not Geometry2D.is_point_in_polygon(D[1], K.poly):
 		return "door"
@@ -205,8 +212,11 @@ static func keeps(f: PlotField, q: Dictionary) -> Dictionary:
 		if kind == "slope":
 			add.call(Geometry2D.offset_polygon(Ramps.shape(w), float(Ramps.cfg.beside), Geometry2D.JOIN_MITER)[0], str(W.way) % str(cfg.ways.slope), "way")
 		K.places.append([pts[-1], str(cfg.ways.get(kind, cfg.ways.level))])
-	for s in f.quays()._on_paving(q):
-		add.call(PackedVector2Array(s), str(W.way) % str(cfg.ways.way), "way")
+	for e in f.quays().doors(q):                                # the stone way to a lane, with the room it asked for when it was found, or it would find itself another place
+		if e[2].has("line"):
+			var clear := RampJoin.half_of(e[2]) + float(RampJoin.cfg().clear) + float(cfg.beside)
+			line.call(Quay.plainer(PackedVector2Array(e[2].line), 0.05, false), clear, str(W.way) % str(cfg.ways.way), "way")
+			line.call(PackedVector2Array([e[0], e[2].line[-1]]), float(cfg.way), str(W.way) % str(cfg.ways.way), "way")
 	var g := float(cfg.goods)
 	add.call(PackedVector2Array([q.at + Vector2(-g, -g), q.at + Vector2(g, -g), q.at + Vector2(g, g), q.at + Vector2(-g, g)]), str(W.goods), "goods")
 	K.places.append([q.at, "landing"])
@@ -218,7 +228,7 @@ static func keeps(f: PlotField, q: Dictionary) -> Dictionary:
 		for shape in shapes:
 			add.call(PackedVector2Array(shape), str(W.thing) % str(Households.cfg.services[s.kind].name), "thing")
 		if Geometry2D.is_point_in_polygon(s.at, poly):
-			K.places.append([door(s)[1] if s.has("on_quay") else s.at, str(Households.cfg.services[s.kind].name)])
+			K.places.append([door(s)[1] if has_door(s) else s.at, str(Households.cfg.services[s.kind].name)])
 	for h in f.plots.houses:
 		if (h.poly[0] as Vector2).distance_to(q.at) < far + 20.0:
 			for shape in Geometry2D.offset_polygon(PackedVector2Array(h.poly), float(Households.cfg.services.clear), Geometry2D.JOIN_MITER):
@@ -297,22 +307,3 @@ static func warning(f: PlotField, kind: String, q: Dictionary) -> String:
 			return str(cfg.words.no_cart)
 	return ""
 
-
-# ---------------------------------------------------------------- who walks there
-
-## The end of somebody's way on open ground at a building with a door there: round it to the door, not up to the nearest wall. path's last point is the building's middle.
-static func to_door(path: PackedVector2Array, doors: Array) -> PackedVector2Array:
-	var n := path.size()
-	for D: Array in doors:
-		if n < 2 or (D[0] as Vector2).distance_to(path[n - 1]) > 0.05:
-			continue
-		var near := OpenGround._grow(D[3], float(OpenGround.cfg.clear) - 0.02)
-		var i := n - 2
-		while i > 0 and Geometry2D.is_point_in_polygon(path[i], near):
-			i -= 1
-		var out := path.slice(0, i + 1)
-		out.append_array(Stands._round(path[i], D[1], near) if not Geometry2D.is_point_in_polygon(path[i], near) else PackedVector2Array())
-		out.append(D[1])
-		out.append(D[2])
-		return out
-	return path
