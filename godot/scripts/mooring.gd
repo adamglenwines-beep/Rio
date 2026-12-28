@@ -186,6 +186,9 @@ func places_ahead(breathe: Callable) -> bool:
 			if _ground() != _ground_sig or await breathe.call():   # (the ground has changed meanwhile, or nobody wants it any more)
 				return false
 	_next = [sig, got]
+	for b in list:                                             # (28 Dec 2026) where the crew of a boat at a buoy comes ashore: some 25 whole ways each, 0.2 s together after every change
+		if got.has(b.key) and not await f.feet().ashore_ahead(got[b.key], b, breathe):
+			return false
 	var legs := []                                             # from where to where the courses go that course() and course_to() will ask for
 	for r in Routes.list:
 		var pa: Dictionary = got.get("route:%d" % int(r.id), {})

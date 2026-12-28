@@ -34,8 +34,7 @@ func clear() -> void:
 
 ## soon = straight after a click, before the ground itself is drawn anew: the floor of one taken away stays until then (there would be a hole), what stood on it goes at once.
 func draw(soon := false) -> void:
-	var all := Fills.all()
-	if all.is_empty() and _root == null:
+	if Fills.made.is_empty() and _root == null:
 		return
 	if _root == null or not is_instance_valid(_root):
 		clear()
@@ -46,9 +45,7 @@ func draw(soon := false) -> void:
 	LaneStone.ready()
 	var keep := {}
 	var seen := {}
-	for m in all:
-		if (m.floors as Array).is_empty():
-			continue
+	for m in Fills.made:
 		var by := _by(m)
 		seen[by] = _known[by] if _known.has(by) else _edges(m)
 		var edges: Array = seen[by]
@@ -60,7 +57,7 @@ func draw(soon := false) -> void:
 			keep[key] = _floor(m, edges)
 	for key in _floors:
 		var at: Vector2 = _floors[key].get_meta("at")
-		if soon and not all.any(func(m): return (m.at as Vector2).distance_to(at) < 0.5):
+		if soon and not Fills.made.any(func(m): return (m.at as Vector2).distance_to(at) < 0.5):
 			keep[key] = _floors[key]
 			continue
 		(_floors[key] as Node).queue_free()
@@ -103,8 +100,6 @@ func _edges(m: Dictionary) -> Array:
 	for s in f.services:
 		if (s.at as Vector2).distance_to(m.at) < 40.0 and PlotField.whole_building(str(s.kind)):
 			walls.append(PackedVector2Array(PlotField.service_solid(s)))
-	if m.has("slab"):                                          # FS1
-		walls.append(m.slab)
 	var held := []                                               # (and the walls of the terraces beside it)
 	for w in Terraces.walls:
 		for i in range(0, w.line.size() - 1):
@@ -130,9 +125,6 @@ func _edges(m: Dictionary) -> Array:
 				if walls.any(func(w): return PiazzaShape.edge_dist(w, mid) < 0.12):
 					out.append([p, q, y, y, k, 0, o])
 					continue
-				if m.has("round") and Levelling.stands.any(func(p): return (p.at as Vector2).distance_squared_to(mid) < float(p.r + 0.3) * float(p.r + 0.3) and PiazzaShape.edge_dist(p.poly, mid + o * 0.1) < 0.02):
-					out.append([p, q, y, y, k, 0, o])                        # (FS1: a building's terrace: it has its own walls there)
-					continue
 				var lane := float(f.plots.nearest(mid).dist) < f.plots.half_w + float(Fills.cfg.find.off_lane) + 0.35
 				var gp := _ground(m, p + (q - p) * 0.1, o, lane)
 				var gq := _ground(m, q - (q - p) * 0.1, o, lane)
@@ -145,8 +137,6 @@ func _edges(m: Dictionary) -> Array:
 				for s in m.steps:                                    # (its steps lie before the wall: they are in front of it)
 					if what == 2 and (s[0] as Vector2).distance_to(mid) < float(s[3]):
 						what = 0
-				if what in [0, 1] and m.has("wall") and (m.wall as Array).any(func(w): return mid.distance_squared_to(w) < 0.0009):
-					what = 3                                                 # FS1: the low wall round a church's ground
 				out.append([p, q, gp, gq, k, what, o])
 	return out
 
@@ -165,7 +155,7 @@ func _floor(m: Dictionary, edges: Array) -> Node3D:
 	var hold := Node3D.new()
 	hold.name = "Gap"
 	hold.set_meta("at", m.at)
-	var F: Dictionary = Fills.look(m.fill)
+	var F: Dictionary = Fills.cfg.fills[m.fill]
 	var G: Dictionary = Fills.cfg.ground
 	var off := Vector3(m.at.x, float(m.floors[0].y), m.at.y)
 	hold.position = off
@@ -194,24 +184,14 @@ func _floor(m: Dictionary, edges: Array) -> Node3D:
 				var e: Array = edges[mini(k, j)]
 				var g: float = e[2] if k <= j else e[3]
 				line.append(e[0] if k <= j else e[1])
-				bot.append(minf(g, y) - float(G.under) if what in [1, 3] else y - 0.02)
-				top.append(y if what == 1 else (y + float(m.high) if what == 3 else maxf(g, y) + float(G.over)))
+				bot.append(minf(g, y) - float(G.under) if what == 1 else y - 0.02)
+				top.append(y if what == 1 else maxf(g, y) + float(G.over))
 			var o: Vector2 = edges[i][6]
 			var left := (line[1] - line[0]).orthogonal().dot(o)       # (StoneWall's face: +1 = to this side of the line, as StandView gives it for a ring that runs the other way)
 			var side := (1.0 if left < 0.0 else -1.0) if what == 1 else (-1.0 if left < 0.0 else 1.0)
 			if what == 1:
 				sw.wall(line, bot, top, side, tint, false)
 				sw.caps(line, top, side, tint)
-			elif what == 3:                                            # (it stands free: two faces, its cap stones over both, its ends closed)
-				var thick := float(m.thick)
-				var outer := PackedVector2Array()
-				for k in line.size():
-					outer.append(line[k] + (edges[mini(i + k, j)][6] as Vector2) * thick)
-				sw.wall(line, bot, top, side, tint, true, thick + 0.06, Callable(), 0.0)
-				sw.wall(outer, bot, top, -side, tint, false, 0.0, Callable(), 0.0)
-				for e in [0, line.size() - 1]:
-					var ends := PackedVector2Array([line[e], outer[e]])
-					sw.wall(ends, PackedFloat32Array([bot[e], bot[e]]), PackedFloat32Array([top[e], top[e]]), side * (1.0 if e == 0 else -1.0), tint, false, 0.0, Callable(), 0.0)
 			else:
 				sw.wall(line, bot, top, side, tint, true, 0.4, Callable(), 0.4)
 			for k in line.size() - 1:
@@ -219,12 +199,6 @@ func _floor(m: Dictionary, edges: Array) -> Node3D:
 				var q := [Vector3(line[k].x, bot[k], line[k].y) - off, Vector3(line[k + 1].x, bot[k + 1], line[k + 1].y) - off, Vector3(line[k + 1].x, top[k + 1] - 0.03, line[k + 1].y) - off, Vector3(line[k].x, top[k] - 0.03, line[k].y) - off]
 				back.quad("rubble", q[0], q[1], q[2], q[3], n, dark)
 				back.quad("rubble", q[3], q[2], q[1], q[0], -n, dark)
-				if what == 3:
-					var w3 := Vector3(o.x, 0, o.y) * (float(m.thick) - 0.04)
-					back.quad("rubble", q[0] + w3, q[1] + w3, q[2] + w3, q[3] + w3, n, dark)
-					back.quad("rubble", q[3] + w3, q[2] + w3, q[1] + w3, q[0] + w3, -n, dark)
-					back.quad("rubble", q[3], q[2], q[2] + w3, q[3] + w3, Vector3.UP, dark)
-					back.quad("rubble", q[3] + w3, q[2] + w3, q[2], q[3], Vector3.UP, dark)
 				if what == 2:                                         # (the edge of the cut lies under this)
 					var w := o * (float(G.behind) + 0.2)
 					var a := line[k]
@@ -279,7 +253,7 @@ static func _surface(root: Node3D, poly: PackedVector2Array, y: float, off: Vect
 
 ## The raised beds of the vegetable plot.
 func _beds(hold: Node3D, m: Dictionary, off: Vector3) -> void:
-	var C: Dictionary = Fills.look(m.fill).rows
+	var C: Dictionary = Fills.cfg.fills[m.fill].rows
 	if _soil == null:
 		_soil = StandardMaterial3D.new()
 		_soil.albedo_texture = load("res://textures/paving/yard_earth_c.jpg")
@@ -335,9 +309,7 @@ static func pieces(id: String, variant: String, colours: Dictionary) -> Array:
 	if _pieces.has(key):
 		return _pieces[key]
 	var out := []
-	if id == "hay":                                             # FS1
-		out.append([Plants.hay(), Transform3D.IDENTITY, ""])
-	elif id.begins_with("tree:"):
+	if id.begins_with("tree:"):
 		var M := IslandTrees.meshes(id.trim_prefix("tree:"))
 		for part in ["trunk", "leaves", "far"]:
 			out.append([M[part], Transform3D.IDENTITY, part])
@@ -372,7 +344,7 @@ func _things() -> void:
 	var W: Dictionary = Fills.cfg.show
 	var side := float(W.tile)
 	var by := {}                                                  # tile -> {what is drawn alike -> [pieces, how it is shown, [where]]}
-	for m in Fills.all():
+	for m in Fills.made:
 		var cols := HousePlants.colours(absi(int(m.seed)) % 5)      # (a few colourings, so that many stand in one group)
 		cols.merge(f.pot_slots(m.at), true)
 		for t in m.things:
@@ -380,8 +352,8 @@ func _things() -> void:
 			var c := cols if plant else {}
 			_put(by, side, "%s|%s|%d" % [t.p, t.v, hash(c)], pieces(t.p, t.v, c), "tree" if str(t.p).begins_with("tree:") else ("plant" if plant else "prop"),
 				Transform3D(Basis(Vector3.UP, deg_to_rad(float(t.yaw))).scaled(Vector3.ONE * float(t.s)), Vector3(t.at.x, float(t.y) + 0.012, t.at.y)))
-		var sorts: Dictionary = Fills.look(m.fill).get("rows", {}).get("sorts", {})
-		var high := float(Fills.look(m.fill).get("rows", {}).get("high", 0.0))
+		var sorts: Dictionary = Fills.cfg.fills[m.fill].get("rows", {}).get("sorts", {})
+		var high := float(Fills.cfg.fills[m.fill].get("rows", {}).get("high", 0.0))
 		for r in m.rows:
 			var a: Vector2 = r[0]
 			var b: Vector2 = r[1]
