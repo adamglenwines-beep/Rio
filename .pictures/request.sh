@@ -1,5 +1,5 @@
-AT='/home/user/wt/gaps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps'
-LIMIT=1740
+AT='/home/user/wt/review'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-review'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/gaps/p2.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/gaps_shots.gd' '--qasave=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/gaps/p2')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/review/fuzz2.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/review/fuzz.gd' '--days=5' '--seed=2' '--rich')
