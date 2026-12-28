@@ -14,6 +14,7 @@ uniform vec3 deep : source_color = vec3(0.025, 0.12, 0.25);
 // (smallest x, smallest z, 1 / width, 1 / depth). Numbers come from data/water.json.
 uniform sampler2D shore_tex : repeat_disable, filter_linear;
 #include "res://shaders/picture_means.gdshaderinc"
+#include "res://shaders/first_pass.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float deep_at = 46.0;
@@ -622,6 +623,9 @@ void fragment() {
 			discard;
 		}
 	}
+	if (FIRST_PASS) {                         // HI1: only how far off and which way it lies is asked for
+		ROUGHNESS = 0.7;
+	} else {
 	vec2 uv = wpos.xz;
 	float t = roll_time;                     // Y7 (26 Dec 2026): the sea's own clock for ripples, foam and light too, not TIME: it stands still in a pause
 	vec3 spot = isle_spot(uv);
@@ -1558,6 +1562,7 @@ void fragment() {
 		EMISSION = mix(EMISSION, haze_colour * haze_glow, hz);
 		SPECULAR *= 1.0 - 0.5 * hz;
 	}
+	}
 }
 #else
 	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wpos);
@@ -1625,6 +1630,7 @@ void fragment() {
 		}
 	}
 #endif
+	}
 }
 
 // V12: the light on the sea. The even light is as before; the shine is worked out here, so that shade (ATTENUATION) takes it away: a soft one for every light,

@@ -47,3 +47,17 @@ static func sky_step(hour: float) -> float:
 static func sky_in(down: float, fov: float) -> bool:
 	ready()
 	return down < fov * 0.5 + deg_to_rad(float(cfg.sky.spare))
+
+
+## HI1 (28 Dec 2026): the sides of what the camera sees; empty = not to be used. The sea asks each boat it is told of at every dot (its hull keeps the water out, its shadow lies on the floor): so it is only told of those in view.
+static func view_planes(cam: Camera3D) -> Array[Plane]:
+	ready()
+	return cam.get_frustum() if cam != null and on and bool(cfg.boats.on) else ([] as Array[Plane])
+
+
+## Is a ball of `r` metres round `at` wholly out of the picture?
+static func outside(planes: Array[Plane], at: Vector3, r: float) -> bool:
+	for p in planes:
+		if p.distance_to(at) > r:
+			return true
+	return false
