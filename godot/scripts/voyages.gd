@@ -175,6 +175,8 @@ static func more_of(kind: String, have: Dictionary, take: Dictionary, settlers: 
 static func mixes(take: Dictionary, settlers: int, most: Dictionary) -> Array:
 	ready()
 	var kinds: Array = in_order(most.keys().reduce(func(d, k): d[k] = mini(1, int(most[k])); return d, {}))
+	if kinds.is_empty():
+		return []
 	var all := [{}]
 	for i in kinds.size():
 		var next := []

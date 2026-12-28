@@ -181,7 +181,12 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **UI1, v1.497:** Click the dock: a new card with your routes on a sea map. The production screen shows made against wanted for every good.
 - **UI5, v1.498:** Click the dock, Boats: every boat, where it is and what it does; explore and order from the same page.
 - **AS1, v1.499:** Look closely at any window box, balcony or potted plant: leaves and flowers cut from your own pictures.
-- Where it is: v1.499 is out, the plants of AS1 are done; its vegetables and wooden things are at work (wt-asset). At work (docs/job-log/running.md): the stop after a road or building (wt-stops2), O12 with O6 in review (wt-who), O15 (wt-bigtown), UI6 (wt-found), UI3 (wt-house), O16 and TB1 (wt-wood), FS1 (wt-ground). Then SH1 with UI4, S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **O16, v1.500:** A new house function: a furniture maker. Families from level 3 up want a piece about once a month.
+- **TB1, v1.501:** Point at food, firewood or the new pot in the top bar: what there is, and what a day needs.
+- **O12, v1.502:** On a house's card, Deliver to opens on the map: click the place. Click a porter, mule or cart beside an arrow to prefer or forbid it. Mules and carts carry several goods on one trip.
+- **UI6, v1.503:** Click the dock, New town: pick a spring on the map, choose what to take and which boats, and send several at once.
+- **AS1, v1.504:** Vegetable plots, crates, baskets, barrels, carts, stalls, benches and cafe tables have real leaves, wood grain, weave and iron.
+- Where it is: v1.504 is out, AS1 is done. At work (docs/job-log/running.md): UI3 being joined (wt-out8), SH1 with UI4 (wt-store), the stop after a road or building (wt-stops2), the C++ test (wt-cpp2), FS1 (wt-ground). Then S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
