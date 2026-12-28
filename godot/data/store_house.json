@@ -1,0 +1,154 @@
+{
+ "about": "SH1 (28 Dec 2026, Adam): what a store house holds and takes in (rules in scripts/store_rules.gd; what the player has set is in the town's book: book.stores). on = false: everything fits, as before. A dockhouse is a store too and follows the same rules.",
+ "on": true,
+ "space": {
+  "about": "How many spaces a store has at each level, shared by all goods. takes = the spaces one crate needs (any good not named: 1). Goods set aside for a building site do not count. What a store holds above its space is never thrown away: it only takes nothing more in.",
+  "store_house": [
+   100,
+   200
+  ],
+  "dockhouse": [
+   100,
+   150,
+   200,
+   300
+  ],
+  "takes": {
+   "stone": 2
+  }
+ },
+ "range": {
+  "about": "[fetch below, fill to] for each good while the player has set nothing, at level 1; at other levels times the store's space / the space of a level 1 store house. Below the first number it is fetched, up to the second one; between the two nobody sets out for it. The space that the other goods brought here still need to reach their first number is kept free for them (keep_free), so that no good fills the store alone and none is shut out. Claude's pick; stone and wood are what a growing town uses most of. step = one click on - or +.",
+  "default": [
+   4,
+   12
+  ],
+  "step": 5,
+  "goods": {
+   "stone": [
+    24,
+    30
+   ],
+   "wood": [
+    20,
+    40
+   ],
+   "tiles": [
+    8,
+    18
+   ],
+   "clay": [
+    5,
+    12
+   ],
+   "lime": [
+    8,
+    14
+   ],
+   "fibre": [
+    4,
+    12
+   ],
+   "flour": [
+    3,
+    10
+   ],
+   "grain": [
+    4,
+    12
+   ],
+   "salt": [
+    4,
+    10
+   ],
+   "salted_fish": [
+    4,
+    15
+   ],
+   "luxuries": [
+    3,
+    10
+   ],
+   "fish": [
+    6,
+    40
+   ],
+   "anchovies": [
+    4,
+    30
+   ],
+   "tuna": [
+    4,
+    30
+   ],
+   "shellfish": [
+    4,
+    30
+   ],
+   "lemons": [
+    4,
+    30
+   ],
+   "bread": [
+    4,
+    30
+   ],
+   "fuel": [
+    6,
+    40
+   ],
+   "wine": [
+    4,
+    24
+   ],
+   "oil": [
+    3,
+    15
+   ],
+   "pottery": [
+    3,
+    15
+   ],
+   "clothing": [
+    3,
+    15
+   ],
+   "furniture": [
+    1,
+    6
+   ]
+  },
+  "keep_free": true
+ },
+ "loads": {
+  "about": "Who fills a store waits for a full load (what he empties on one round counts), unless the store has none of that good, the food would spoil this night, or the maker has no room left at his door. on = false: as before. wait_most_h: after so many hours it goes all the same, so that the last crates of a maker who has stopped do not lie there for ever (Claude's pick).",
+  "on": true,
+  "wait_most_h": 72.0
+ },
+ "workers": {
+  "about": "How many porters can be given to one store, by its level (Claude's pick: 3, and 2 more at level 2). Mules and carts: as many as the town has.",
+  "porter": {
+   "store_house": [
+    3,
+    5
+   ],
+   "dockhouse": [
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "upgrade": {
+  "about": "What the next level costs (Claude's pick: the stone and wood a house pays for its level 5, and two thirds of the coin of a new store house).",
+  "store_house": [
+   {},
+   {
+    "stone": 8,
+    "wood": 8,
+    "coin": 40
+   }
+  ]
+ }
+}
