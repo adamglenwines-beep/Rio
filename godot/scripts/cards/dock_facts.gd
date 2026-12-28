@@ -51,8 +51,6 @@ static func routes(f, tid: int) -> Array:
 			g.there = clock(f.route_now(r).get("there", 0.0))
 		if g.stuck == "":
 			g.stuck = stuck(r, docks, names)
-			if g.stuck == "" and bool(r.get("empty", false)) and not g.paused and str(r.get("from_store", "")) != "" and day_good(str(r.good)):   # (it loads at a store house he has chosen, and what the town has over lies elsewhere)
-				g.stuck = _say("why.store_none")
 	return out
 
 
