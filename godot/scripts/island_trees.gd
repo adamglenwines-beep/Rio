@@ -7,7 +7,8 @@ extends Node3D
 ## if it is taken away. Numbers: data/trees.json. Models: tools/kit/props/TREES.md.
 
 static var on := true                  # the panel's button; kept while the scene is reloaded
-static var new_pine := true            # TREE1: the stone pine with Adam's needles (Test tools, "Stone pines"); false: the one of v1.230
+const PINE_WORDS := [" Stone pines: old ", " Stone pines: round 1 ", " Stone pines: new "]
+static var pine_look := 2              # TREE1: the stone pine (Test tools, "Stone pines"). 2: boughs of fine needles, 1: Adam's needles as in v1.509, 0: the one of v1.230
 static var _meshes := {}               # kind -> {trunk, leaves, far}
 static var _cfg := {}
 
@@ -40,8 +41,8 @@ static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial:
 
 ## TREE1 (28 Dec 2026): the needles of the stone pine, cut out of Adam's own sheet of sprigs. The trunk is the old one. There are three crowns, but only one mesh: the shader
 ## puts the 67 clumps where the crown of this tree has them (data/pine_crowns.json), so that a wood costs no more draw calls than before.
-static func _pine() -> Dictionary:
-	var F: Dictionary = cfg().pine
+static func _pine(look: int) -> Dictionary:
+	var F: Dictionary = cfg()["pine" if look == 1 else "pine_boughs"]
 	var C: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/pine_crowns.json"))
 	var home := PackedVector4Array()
 	var place := PackedVector4Array()
@@ -52,13 +53,13 @@ static func _pine() -> Dictionary:
 		for q in crown:
 			place.append(Vector4(q[0], q[1], q[2], q[3]))
 			more.append(Vector4(q[4], q[5], q[6], 0))
-	var root: Node = (load("res://kit/props/trees_pine2/pine2.glb") as PackedScene).instantiate()
+	var root: Node = (load("res://kit/props/" + str(F.model)) as PackedScene).instantiate()
 	var out := {"trunk": _part("stone_pine", "trunk")}
 	for part in [["Leaves", "leaves"], ["LeavesFar", "far"]]:
 		var m: ArrayMesh = (root.find_child(part[0], true, false) as MeshInstance3D).mesh.duplicate()
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://kit/props/trees_pine2/pine_needles.gdshader")
-		mat.set_shader_parameter("tex", load("res://kit/props/trees_pine2/pine_needles.png"))
+		mat.set_shader_parameter("tex", load("res://kit/props/" + str(F.picture)))
 		mat.set_shader_parameter("home", home)
 		mat.set_shader_parameter("place", place)
 		mat.set_shader_parameter("more", more)
@@ -74,16 +75,16 @@ static func _pine() -> Dictionary:
 
 
 static func _part(kind: String, part: String) -> Mesh:
-	var was := new_pine
-	new_pine = false
+	var was := pine_look
+	pine_look = 0
 	var m: Mesh = meshes(kind)[part]
-	new_pine = was
+	pine_look = was
 	return m
 
 
 ## The switch: the same trees in the same places with the other needles.
-func set_pine(to: bool) -> void:
-	new_pine = to
+func set_pine(to: int) -> void:
+	pine_look = to
 	var M := meshes("stone_pine")
 	for b in _all():
 		if b.kind == "stone_pine":
@@ -92,10 +93,11 @@ func set_pine(to: bool) -> void:
 
 
 static func meshes(kind: String) -> Dictionary:
-	if kind == "stone_pine" and new_pine:
-		if not _meshes.has("stone_pine new"):
-			_meshes["stone_pine new"] = _pine()
-		return _meshes["stone_pine new"]
+	if kind == "stone_pine" and pine_look > 0:
+		var key := "stone_pine %d" % pine_look
+		if not _meshes.has(key):
+			_meshes[key] = _pine(pine_look)
+		return _meshes[key]
 	if not _meshes.has(kind):
 		var file := str(cfg().get("files", {}).get(kind, "kit/props/trees/%s.gltf" % kind))   # T2: the new trees have their own folder
 		var root: Node = (load("res://" + file) as PackedScene).instantiate()
@@ -592,9 +594,9 @@ func add_button(box: Control) -> void:
 		on = not on
 		visible = on
 		btn.text = " Trees: on " if on else " Trees: off ")
-	pine_btn = field._button(box, " Stone pines: new " if new_pine else " Stone pines: old ", "TREE1: the pine trees with Adam's needles in three crowns, or the old ones. The same trees in the same places.", func():
-		set_pine(not new_pine)
-		pine_btn.text = " Stone pines: new " if new_pine else " Stone pines: old ")
+	pine_btn = field._button(box, PINE_WORDS[pine_look], "TREE1: the pine trees with whole boughs of fine needles (new), with single sprigs (round 1), or the old ones. The same trees in the same places.", func():
+		set_pine((pine_look + 1) % 3)
+		pine_btn.text = PINE_WORDS[pine_look])
 
 
 
