@@ -766,6 +766,8 @@ static func _boat_leg(T: Dictionary, e: LiveDay.Land, D: LiveDay, t: float) -> v
 			n = D.have(e.key)[""] - e.keep
 	n -= rest
 	var must := 0
+	if e.limited and n > 0 and not WhoCarries.any_free(T, e.groups, t):   # (nobody could go anyway: he is asked again when somebody is free)
+		return
 	if e.limited and n > 0:                                    # SH1: what the store house takes, and only full loads
 		var stops := StoreRules.door_full(T, D, e)
 		var open := StoreRules.room(T, D, e.to, e.good, stops)
