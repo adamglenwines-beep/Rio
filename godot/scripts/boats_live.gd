@@ -295,17 +295,24 @@ static func _boat(f, T: Dictionary, r: Dictionary, key: String, docks: Dictionar
 
 ## What would change the piles and ways of a town: when it is another, the plan is made again.
 static func sig(tid: int) -> int:
-	var all := []
+	var h := 17                                                # (asked at every step of the rules: numbers, no lists)
 	for r in Routes.list:
 		if int(r.from) == tid or int(r.to) == tid:
-			all.append([r.id, r.good, Routes.is_land(r), r.boat, Routes.every(r), bool(r.get("no_dock", false)), bool(r.get("no_depth", false))])
+			h = _mix(h, int(r.id) * 64 + Routes.every(r) * 8 + (1 if Routes.is_land(r) else 0) + (2 if bool(r.get("no_dock", false)) else 0) + (4 if bool(r.get("no_depth", false)) else 0))
+			h = _mix(_mix(h, str(r.good).hash()), str(r.boat).hash())
 	var post: Dictionary = Towns.book(tid).get("post", {})
-	all.append((post.get("export", {}) as Dictionary).keys())
-	all.append((post.get("import", {}) as Dictionary).keys())
+	for w in ["export", "import"]:
+		for g in post.get(w, {}):
+			h = _mix(h, str(g).hash())
+		h = _mix(h, 1)
 	for v in Voyages.list:
 		if int(v.from) == tid and v.has("loading"):
-			all.append(v.id)
-	return hash(all)
+			h = _mix(h, int(v.id))
+	return h
+
+
+static func _mix(h: int, n: int) -> int:
+	return (h * 1000003 + n) & 0xffffffffffff
 
 
 ## Whose piles this town has today: {"quay", "ours": {the name after "#": it lies on our own quay}, "export"}.
@@ -390,6 +397,21 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 	var P: Dictionary = T.plan
 	if not P.has("quay_at"):
 		return
+	T["boats_done"] = true                                     # (after() has something to look at)
+	if D.piles.is_empty():
+		D.piles = {"ways": [], "stores": []}
+		for e in D.links:
+			if str(e.to).begins_with(Q):
+				D.piles.ways.append([e, e.to + "|" + str(e.goods[0])])
+	D.piles.stores = T.places.keys().filter(func(k): return StockLive.is_store(k)) if int(D.piles.get("n", -1)) != T.places.size() else D.piles.stores
+	D.piles["n"] = T.places.size()
+	var coming := {}                                           # pile|good -> crates on the way there
+	for ld in T.loads:
+		if str(ld.to).begins_with(Q):
+			for b in ld.items:
+				var kg: String = ld.to + "|" + LiveFish.food_of(b)
+				coming[kg] = int(coming.get(kg, 0)) + int(b[0])
+	var lying := {}                                            # good -> crates of it in the store houses, counted once
 	# 1. who casts off takes what lies on the quay
 	for b in P.boats:
 		if bool(b.sails) and not bool(b.land) and int(b.day) == int(T.day) and t >= float(b.hour) - 0.0001:
@@ -426,11 +448,11 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 		if bool(b.land):
 			open = LiveFish.day_time(t) and fposmod(t, 24.0) < float(cfg().road_until_hour)
 		var there := LiveFish.held(T, b.key)
-		var way := StockLive._coming(T, b.key, b.good)
+		var way := int(coming.get(b.key + "|" + b.good, 0))
 		var want := 0
 		if _stock_good(b.good):
 			if open:
-				var free := maxi(0, _lying(T, b.good) - int(b.keep) - int(spoken.get(b.good, 0)))
+				var free := maxi(0, _lying(T, b.good, D.piles.stores, lying) - int(b.keep) - int(spoken.get(b.good, 0)))
 				want = mini(int(b.take), there + way + free)
 				if bool(b.land):
 					want = mini(want, there + way + (free if _loads_to(T, b.key) < int(cfg().road_loads) else 0))
@@ -445,22 +467,22 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 		var room := int(TradePost.cfg.ship.hold)
 		for g in P.ship.goods:
 			var name: String = g.good if _stock_good(g.good) else GoodsLive.key_of(g.good)
-			var there := LiveFish.held_food(T, P.ship.key, name) + StockLive._coming(T, P.ship.key, name)
+			var there := LiveFish.held_food(T, P.ship.key, name) + int(coming.get(P.ship.key + "|" + name, 0))
 			var want := 0
 			if not _stock_good(g.good):
 				want = int(T.get("left_for", {}).get(P.ship.key + "|" + name, 0))
 			elif last <= 0 or (last == 1 and t >= float(cfg().stock_from_hour) - 0.0001):
-				var free := maxi(0, _lying(T, name) - int(g.keep) - int(spoken.get(name, 0)))
+				var free := maxi(0, _lying(T, name, D.piles.stores, lying) - int(g.keep) - int(spoken.get(name, 0)))
 				want = mini(room, there + free)
 				spoken[name] = int(spoken.get(name, 0)) + maxi(0, want - there)
 			fill[P.ship.key + "|" + name] = want
 			room = maxi(0, room - maxi(there, want))
-	for e in D.links:
-		var k: String = e.to + "|" + str(e.goods[0])
-		if fill.has(k):
-			if int(fill[k]) > int(e.fill):
+	for w in D.piles.ways:
+		var e: Dictionary = w[0]
+		if fill.has(w[1]):
+			if int(fill[w[1]]) > int(e.fill):
 				D.look[e.from] = true
-			e.fill = int(fill[k])
+			e.fill = int(fill[w[1]])
 	# 3. food that nobody has fetched for so long: the families may do their shopping on the quay
 	var opened: Dictionary = T.get("quay_open", {})
 	for k in P.get("quays", []):
@@ -484,12 +506,13 @@ static func _gone(T: Dictionary, good: String, items: Array) -> void:
 		LiveFish._tell(T, "route_out", items)
 
 
-static func _lying(T: Dictionary, good: String) -> int:
-	var n := 0
-	for k in T.places:
-		if StockLive.is_store(str(k)):
-			n += LiveFish.held_food(T, str(k), good)
-	return n
+static func _lying(T: Dictionary, good: String, stores: Array, known: Dictionary) -> int:
+	if not known.has(good):
+		var n := 0
+		for k in stores:
+			n += LiveFish.held_food(T, k, good)
+		known[good] = n
+	return known[good]
 
 
 static func _loads_to(T: Dictionary, key: String) -> int:
@@ -578,13 +601,20 @@ static func fetched(T: Dictionary, items: Array) -> void:
 
 ## The live hours of a town are about to move on: has a route, an export or a founding boat come or gone since the plan was made?
 static func before(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
-	if T.get("plan", {}).has("quay_at") and int(T.plan.boats_sig) != sig(tid) and not bool(T.get("half", false)):
+	if not T.get("plan", {}).has("quay_at") or bool(T.get("half", false)):
+		return
+	var seen := [int(T.get("plan_no", 0)), Routes.list, Towns.book(tid).get("post", {}), Voyages.list].hash()   # (quick to ask: as long as nothing at all has changed there, nor has this)
+	if seen == int(T.get("boats_seen", 0)):
+		return
+	T["boats_seen"] = seen
+	if int(T.plan.boats_sig) != sig(tid):
 		LiveFish.set_plan(T, f.live_plan(tid))
 
 
 static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void:
-	if not T.get("plan", {}).has("quay_at"):
+	if not T.has("boats_done") or not T.get("plan", {}).has("quay_at"):   # (no moment since the last time: nothing has moved)
 		return
+	T.erase("boats_done")
 	for id in T.get("cast_off", {}):
 		for r in Routes.list:
 			if str(int(r.id)) == str(id):

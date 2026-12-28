@@ -40,6 +40,7 @@ var _stale := true
 var _left := {}                        # O7: place -> the groups that take its leftovers
 var fetch := {}                        # O11 step 5: "place|good" -> [place, good]: what those who need it there may fetch themselves when nobody comes (WorksLive.fetch_hour)
 var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
+var piles := {}                        # O11 step 7: the ways to the quay's piles and the store houses (BoatsLive.moment)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 
 
@@ -103,6 +104,7 @@ func build() -> void:
 	groups_of = {}
 	half = {}
 	ways = []
+	piles = {}
 	stock_is = null
 	stock_moved = true
 	made_now = false
