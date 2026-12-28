@@ -41,8 +41,6 @@ var marks_held := false                  # N6: Shift is down (plot_field.gd _pro
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
 var edit_mi: MeshInstance3D
-var _carry := {}        # K6: each town's carrying speed, kept for half a second
-var _carry_age := 0.0
 var floor_worn := {}                        # PL4: floor material key -> the piazza it belongs to (its worn tracks follow the lanes)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 var _pad_cells := {}
@@ -704,20 +702,18 @@ func _show_site(s: Dictionary) -> void:
 
 
 func _build_sites(delta: float) -> void:
-	_carry_age += delta
-	if _carry_age > 0.5:
-		_carry_age = 0.0
-		_carry.clear()
 	for i in range(sites.size() - 1, -1, -1):
 		var s: Dictionary = sites[i]
-		var tid := int(house_town.get(s.id, 0))                 # G7: families with no job carry the materials; fewer hands, slower building
-		if not _carry.has(tid):                                 # K6: counted once per town, twice a second, not per site per frame
-			_carry[tid] = 1.0
-			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
-				_carry[tid] = site_carry_speed(tid)
-		var carry := float(_carry[tid])
-		s.t = float(s.t) + delta * GameClock.times() * carry
+		s.t = float(s.t) + delta * GameClock.times()
+		var o := BuildLive.home(s.id)                           # O11 step 6: ground and frame at once, the walls rise with the stone and wood that has come
+		if not o.is_empty():
+			var B: Dictionary = Play.cfg.building
+			var came := BuildLive.share(str(o.key))
+			s.t = float(s.t) if came >= 1.0 else minf(float(s.t), maxf(float(o.t), float(B.seconds) * lerpf(float(B.footing), float(B.walls), came)))
+			o["t"] = float(s.t)
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
+			if not o.is_empty() and BuildLive.supplied(str(o.key)):
+				BuildLive.used(str(o.key))
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
@@ -1961,7 +1957,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 					placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
 		return root
 	var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
-	var on_paving: bool = Towns.is_stall(str(s.kind)) or s.has("on_quay") and not S.has("pad_material")   # G9: a stall stands straight on the piazza's cobbles (KA9: and so does what stands on a quay)
+	var on_paving: bool = Towns.is_stall(str(s.kind))   # G9: a stall stands straight on the piazza's cobbles
 	if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
 		var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
 		mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
@@ -4638,14 +4634,15 @@ func _house_stage(h: Dictionary, key: String) -> void:
 	if stages_on():
 		var hid := house_id(h)
 		var site = _site_for(hid)
-		if site == null and _stage_new and not _built.has(hid):
+		var under := BuildLive.home(hid) if site == null else {}   # O11 step 6: still going up when the game was saved
+		if site == null and (_stage_new and not _built.has(hid) or not under.is_empty()):
 			var hs := h
 			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
 				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
 				hs = h.duplicate()
 				hs["poly"] = Cottages.rect(h.cot_at, float(h.cot_yaw), CM.walls)
 				hs["floors"] = int(CM.floors[0])
-			site = _start_site(hs, key)
+			site = _start_site(hs, key, float(under.get("t", 0.0)))
 		if site != null:
 			site.key = key
 			(house_nodes[key] as Node3D).visible = false
@@ -4847,17 +4844,14 @@ func _draw_preview() -> void:
 			mb.quad("ghost", Vector3(sq[0].x, dy, sq[0].y), Vector3(sq[1].x, dy, sq[1].y), Vector3(sq[2].x, dy, sq[2].y), Vector3(sq[3].x, dy, sq[3].y), Vector3.UP, col)
 			mb.quad("ghost", Vector3(sq[3].x, dy, sq[3].y), Vector3(sq[2].x, dy, sq[2].y), Vector3(sq[1].x, dy, sq[1].y), Vector3(sq[0].x, dy, sq[0].y), Vector3.UP, col)
 			sq = []
-		var flat := float(_ghost.get("deck_y", NAN))              # KA9: on a quay it lies flat at the paving's height, also where a corner is off the quay
-		var on_it := func(p: Vector2, dy: float) -> Vector3:
-			return _g3(p, dy) if is_nan(flat) else Vector3(p.x, flat + dy, p.y)
 		for k in sq.size():
 			var a: Vector2 = sq[k]
 			var b: Vector2 = sq[(k + 1) % sq.size()]
 			var nn := Vector2(-(b - a).y, (b - a).x).normalized() * 0.18
-			mb.quad("ghost", on_it.call(a - nn, lift), on_it.call(a + nn, lift), on_it.call(b + nn, lift), on_it.call(b - nn, lift), Vector3.UP, Color(col.r, col.g, col.b, 0.95))
+			mb.quad("ghost", _g3(a - nn, lift), _g3(a + nn, lift), _g3(b + nn, lift), _g3(b - nn, lift), Vector3.UP, Color(col.r, col.g, col.b, 0.95))
 		if sq.size() == 4:
-			mb.quad("ghost", on_it.call(sq[0], lift - 0.05), on_it.call(sq[1], lift - 0.05), on_it.call(sq[2], lift - 0.05), on_it.call(sq[3], lift - 0.05), Vector3.UP, col)
-			mb.quad("ghost", on_it.call(sq[3], lift - 0.05), on_it.call(sq[2], lift - 0.05), on_it.call(sq[1], lift - 0.05), on_it.call(sq[0], lift - 0.05), Vector3.UP, col)
+			mb.quad("ghost", _g3(sq[0], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[3], lift - 0.05), Vector3.UP, col)
+			mb.quad("ghost", _g3(sq[3], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[0], lift - 0.05), Vector3.UP, col)
 		if _ghost.has("ramp"):                                  # W2: the ramp itself where it would stand, and the way to what it joins
 			var rd: Vector2 = _ghost.ramp[1]
 			var rs := rd.orthogonal() * float(harbour_cfg().slipway.solid_half)
@@ -4872,7 +4866,7 @@ func _draw_preview() -> void:
 					var n0 := (wl[k + 1] - wl[maxi(k - 1, 0)]).normalized().orthogonal() * float(RampJoin.cfg().half)
 					var n1 := (wl[mini(k + 2, wl.size() - 1)] - wl[k]).normalized().orthogonal() * float(RampJoin.cfg().half)
 					two_ghost.call(_v3(wl[k] - n0, way.ys[k] + 0.2), _v3(wl[k] + n0, way.ys[k] + 0.2), _v3(wl[k + 1] + n1, way.ys[k + 1] + 0.2), _v3(wl[k + 1] - n1, way.ys[k + 1] + 0.2), col)
-		if can_turn(str(_ghost.kind)) or _ghost.has("face"):    # the front: a short white bar on the side it faces (turn 0 = towards +z)
+		if can_turn(str(_ghost.kind)):                          # the front: a short white bar on the side it faces (turn 0 = towards +z)
 			var fwd := Vector2(0, 1).rotated(-int(_ghost.turn) * PI * 0.5)
 			var reach := float(svc_half(str(_ghost.kind))[(int(_ghost.turn) + 1) % 2])
 			if _ghost.has("face"):                               # R8: the door's side, whichever way it was turned
@@ -4881,7 +4875,7 @@ func _draw_preview() -> void:
 				reach = float(svc_half(str(_ghost.kind))[0 if absf(float(dd[0])) > 0.5 else 1])
 			var fc: Vector2 = (_ghost.at as Vector2) + fwd * (reach + 0.6)
 			var side := Vector2(-fwd.y, fwd.x) * 1.2
-			mb.quad("ghost", on_it.call(fc - side, lift), on_it.call(fc + side, lift), on_it.call(fc + side + fwd * 0.5, lift), on_it.call(fc - side + fwd * 0.5, lift), Vector3.UP, Color(1, 1, 1, 0.9))
+			mb.quad("ghost", _g3(fc - side, lift), _g3(fc + side, lift), _g3(fc + side + fwd * 0.5, lift), _g3(fc - side + fwd * 0.5, lift), Vector3.UP, Color(1, 1, 1, 0.9))
 	elif tool == "delete" and _hover_ok:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
