@@ -5,6 +5,7 @@
   "about": "RC1: metres a real second at the normal game speed (x1), by day and by night. Adults and children alike (Adam). Mule and cart keep their old ratio to a person (Claude's pick: 1.5 and 1.75).",
   "person": 1.4,
   "mule": 2.1,
+  "handcart": 1.4,
   "cart": 2.45
  },
  "day": {
@@ -47,6 +48,8 @@
   "about": "RC2 (Adam): what one trip carries. child 1, adult 3, mule 12, cart 36 (were 3, 8, 20 and no child). Stone takes 2 spaces (live_fish.json space), so a child can never carry stone.",
   "child": 1,
   "person": 3,
+  "handcart_about": "HC1 (Adam, 28 Dec 2026: 'can carry 5 per trip, but not up stairs'): the hand cart of a man of the dockhouse; see handcart below. He walks as fast with it as without.",
+  "handcart": 5,
   "mule": 12,
   "cart": 36
  },
@@ -66,10 +69,14 @@
   "coming_soon_h": 1.0,
   "last_call_h": 0.75
  },
+ "handcart": {
+  "about": "HC1 (28 Dec 2026, Adam): every man of a dockhouse has a hand cart, free with the dockhouse: loads.handcart crates a trip, on the big carts' own ways (carrying.json cart_grade: no steps, no steep lane). Where no such way leads he goes by hand with an ordinary load. Where both lead there, one with steps and one without, he takes whichever has ALL that waits there delivered soonest: trips (what waits, over what he takes in one go, over how many men the dockhouse has), there and back, times how long that way is. longer: a cart's way that is no more than so many times as long counts as the same way. He sets off with as little as he would by hand (loads.person), so nothing waits longer for a fuller cart. The dockhouse's day (haul.json dockhouse.crane) counts a cart trip as the trip by hand it stands for. on = false: by hand, as before.",
+  "on": true, "longer": 1.1
+ },
  "rounds": {
   "about": "O6 (28 Dec 2026, Adam: 'they could carry 4 fish, 4 lemons, 4 salted fish'): one trip to several places (scripts/rounds.gd). on: false = one place a trip, as before. stops: places at most on one round. near_m: so many metres apart at most, as the crow flies, or on_way_m: at most so many metres off the way to another. near_each: of each place only its nearest few are looked at (each pair is a way to be found). detour: how much of a trip of its own one more stop may cost, by who goes (0.3 = a third; people only where it costs next to nothing).",
   "on": true, "stops": 3, "near_m": 60.0, "on_way_m": 10.0, "near_each": 4,
-  "detour": {"child": 0.05, "person": 0.05, "mule": 0.3, "cart": 0.3}
+  "detour": {"child": 0.05, "person": 0.05, "handcart": 0.05, "mule": 0.3, "cart": 0.3}
  },
  "live_foods": {
   "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones. no_work = foods whose carrying is not taken off the day's carrying work (carrying.json) of the people and mules who carry it; fish has been so since it went live, and the island's coin and wood are weighed with that.",
@@ -146,7 +153,8 @@
    "town_mule": "A mule of the town",
    "mason": "A mason",
    "family": "Of the family that lives there",
-   "docker": "Works at the dockhouse"
+   "docker": "Works at the dockhouse",
+   "docker_cart": "Dockhouse, with hand cart"
   },
   "holding": "Carrying {n} of {room} ({good})",
   "mixed": "Carrying {goods}",

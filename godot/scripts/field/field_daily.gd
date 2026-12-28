@@ -26,6 +26,8 @@ var _walls := []
 ## W1: how calm the water is at a spot ("open", "half", "calm"), remembered until a wall, dock or pier changes.
 var _calm_cache := {}
 var _calm_sig := ""
+var _calm_segs := PackedVector2Array()    # BW1: what stands in the waves' way (Calm.segments), and what was worked out for it
+var _calm_spots := {}
 
 
 ## W2: the ids of the houses that draw from this cistern (as the household rules last found them).
@@ -2219,8 +2221,12 @@ func _live_plan_of(tid: int) -> Dictionary:
 			_lay_salting(tid, plan, at_key)
 		var carts := int(C.get("carts", 0)) > 0
 		var spots: Dictionary = plan.get("spots", {})             # O6: how far it is from one stop of a round to the next
+		var by_hand := {}                                        # HC1: the ends of the ways from the quay on which a hand cart goes: from one of them to the next it goes too
+		for li in plan.links:
+			if li.has("hand_cart"):
+				by_hand[at_key.get(str(li.to), spots.get(str(li.to)))] = true
 		Rounds.plan(plan, _hops_of.get_or_add(tid, {}) as Dictionary, func(k: String) -> Variant: return at_key.get(k, spots.get(k)), func(a: Vector2, b: Vector2) -> float: return _way_eff(a, b, eff),
-			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if carts and _cart_way(a, b) else INF)
+			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if (carts or by_hand.has(a) and by_hand.has(b)) and _cart_way(a, b) else INF)
 	plan.erase("book")
 	return plan
 
@@ -2326,7 +2332,9 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		if pick[0] != str(li.to):
 			li.to = pick[0]
 			li.eff = _way_eff(from, pick[1], eff)
-			if carts and bool(li.get("cart", false)):
+			if str(li.from).begins_with("quay:"):                   # (HC1: how far it is for a cart is another thing too now)
+				BoatsLive.cart_ways(self, plan, li, from, pick[1], not li.has("beasts"))
+			elif carts and bool(li.get("cart", false)):
 				li["cart"] = _cart_way(from, pick[1])
 
 
@@ -2668,10 +2676,6 @@ func _live_caps(tid: int, w: Dictionary, idx: Array, key_of: Callable) -> Dictio
 	return out
 
 
-func calm_blocked(q: Vector2, extra := []) -> bool:
-	return height(q.x, q.y) > 0.0 or Mooring.within(_calm_walls(), q) or extra.any(func(poly): return Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)))
-
-
 func _calm_walls() -> Array:
 	var sig := ""
 	for s in services:
@@ -2686,8 +2690,19 @@ func _calm_walls() -> Array:
 	return _walls
 
 
-## (V3, 25 Dec 2026: looked at again only when a breakwall or a quay changes; docks and piers stand on posts and block no view.)
-func calm_at(q: Vector2) -> String:
+## BW1: how much of the swell gets to a spot (Calm.share: exactly what the sea is painted by), with the walls that stand. Looked at again only when a breakwall or a
+## quay changes. more = pieces of a wall that is only being drawn (Calm.pieces).
+func calm_share(q: Vector2, more := PackedVector2Array()) -> float:
+	_calm_now()
+	var at := Island.to_map(q, 1)
+	if more.is_empty():
+		return Calm.share(at, _calm_segs, _calm_spots)
+	var all := _calm_segs.duplicate()
+	all.append_array(more)
+	return 1.0 if is_inf(at.x) else Calm.bare(at) * (1.0 - Calm.kept_out(at, all, Calm.isles(), Calm.cfg.walls))
+
+
+func _calm_now() -> void:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "quay"] and not s.has("site"):
@@ -2695,11 +2710,30 @@ func calm_at(q: Vector2) -> String:
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}
+		_calm_spots = {}
+		_calm_segs = Calm.segments(services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
+
+
+func calm_at(q: Vector2) -> String:
+	_calm_now()
 	var k := str(q.snapped(Vector2(2, 2)))
 	if not _calm_cache.has(k):
-		var walls := _calm_walls()
-		_calm_cache[k] = Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return height(p.x, p.y) > 0.0 or Mooring.within(walls, p)))
+		_calm_cache[k] = Calm.band(Calm.share(Island.to_map(q, 1), _calm_segs, _calm_spots))
 	return str(_calm_cache[k])
+
+
+## The calmest water right beside a breakwall that lies in more than a hand of water, on either side.
+func wall_calm(s: Dictionary) -> String:
+	var rank := {"open": 0, "half": 1, "calm": 2}
+	var best := "open"
+	var line := Breakwall.plain(s.pts)
+	for i in line.size() - 1:
+		var out := (line[i + 1] - line[i]).normalized().orthogonal() * 9.0
+		for u: float in [0.25, 0.75]:
+			for q: Vector2 in [line[i].lerp(line[i + 1], u) + out, line[i].lerp(line[i + 1], u) - out]:
+				if height(q.x, q.y) < -1.0 and int(rank[calm_at(q)]) > int(rank[best]):
+					best = calm_at(q)
+	return best
 
 
 ## W1: a town's harbour water: how calm it is at the head of its first dock (open with no dock).
@@ -2984,7 +3018,7 @@ func moving_ends() -> Dictionary:
 		for ld in T.get("loads", []):
 			if str(ld.who) != "shopper":
 				for b in ld.items:
-					live["%d|%s>%s%s|%s" % [int(tid), nm.call(str(ld.from)), nm.call(str(ld.to)), "#cart" if str(ld.who) == "cart" else "", LiveFish.food_of(b)]] = true
+					live["%d|%s>%s%s|%s" % [int(tid), nm.call(str(ld.from)), nm.call(str(ld.to)), "#cart" if WhoCarries.rolls(str(ld.who)) else "", LiveFish.food_of(b)]] = true
 	var ends := []
 	var now := Coin.clock
 	if movers != null and MoversView.on:
@@ -3183,9 +3217,13 @@ func _live_tick(new_day: bool, only := -1, plan_only := false) -> void:
 		_live_sig = sig
 
 
+var _carts_for := {}                       # town id -> _walk_seen when it was last looked whether the hand carts that are out can go on (BoatsLive.hand_carts)
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	var b := Towns.book(tid)
+	if _carts_for.get(tid, 0) != _walk_seen:                   # HC1: the lanes, steps and ramps are not what they were
+		_carts_for[tid] = _walk_seen
+		BoatsLive.hand_carts(self, T)
 	BuildLive.before(self, tid, T, b)
 	BoatsLive.before(self, tid, T, b)
 	StockLive.settle(T, b)                                     # O11 step 4: whoever took from the stock or put into it since the last time did so by its number: the crates follow

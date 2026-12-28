@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.526 · Curved breakwalls, and piers from them"
+const VERSION := "v1.528 · Small faults mended"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -2692,7 +2692,7 @@ func _process(delta: float) -> void:
 		var wt := SeaWash.build(get_tree(), field.services, shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 		if wt:
 			valley_water.set_shader_parameter("wash_tex", wt)
-			ShoreWaves.walls(field.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1), wcfg.get("live", {}))   # V14: the calm behind them
+			ShoreWaves.walls(field.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))   # V14: the calm behind them
 	if SeaRocks.redraw_due and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too

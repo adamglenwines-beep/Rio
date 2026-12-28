@@ -194,7 +194,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	elif id.begins_with("p1:") and (str(ld.to).begins_with("site:") or str(ld.from).begins_with("site:")):
 		key = "family"
 	elif id.begins_with("dock:"):                            # O11 step 7
-		key = "docker"
+		key = "docker_cart" if who == "handcart" else "docker"   # HC1
 	elif not id.begins_with("porter"):                       # O11 step 8: somebody of the family whose goods they are, or who needs them
 		key = "job_child" if who == "child" else "job"
 	var job := job_of(id.get_slice(":", 1)) if key.begins_with("job") else ""
@@ -215,7 +215,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		else:
 			out.append(str(W.holding).replace("{n}", str(n)).replace("{room}", str(room)).replace("{good}", Records.name_of(g)))
 	else:
-		out.append(str(W.empty_cart if who == "cart" else W.empty))
+		out.append(str(W.empty_cart if WhoCarries.rolls(who) else W.empty))
 	if who == "shopper" and n <= 0:
 		out.append(str(W.market))
 	elif bool(c.back):
@@ -1598,7 +1598,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if str(s.kind) != "breakwall":
 			var CL := Piers.line_of(s, dock_length() - Piers.head())
 			cq = (CL.at as Vector2) + (CL.dir as Vector2) * (float(CL.len) + float(harbour_cfg().berths.off))
-		body.text += "\n" + Calm.words(calm_at(cq))
+		body.text += "\n" + (Calm.words(calm_at(cq)) if str(s.kind) != "breakwall" else Calm.wall_words(wall_calm(s)))
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)
@@ -1674,16 +1674,21 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if Haul.docks_on:                                          # X1: what the level does
 			var men := Haul.dock_men(Haul.crane(lv))
 			said.text += " %s of its own %s up to %d units a day between the quay and the town%s." % ["One worker" if men == 1 else "%d workers" % men, "carries" if men == 1 else "carry", Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
+			if RealCarry.on and bool(RealCarry.cfg.handcart.on):   # HC1
+				said.text += " With hand carts %d a trip, up to %d a day; where only steps lead, %d by hand." % [LiveFish.load_of("handcart"), Haul.crane(lv) * LiveFish.load_of("handcart") / LiveFish.load_of("person"), LiveFish.load_of("person")]
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
 			var st := int(LV[lv].stone)
-			var can := (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st)
+			var hits := str(dockhouse_bigger(s).hits)                # FIX1
+			var can := (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st) and hits == ""
 			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes: at level %d its own workers carry %d units a day." % [lv + 1, Haul.crane(lv + 1)] if Haul.docks_on else "A bigger dockhouse with more cranes. Only the look changes (Docks matter is off).", func():
 				raise_dockhouse(s)
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
+			if hits != "":
+				ub.tooltip_text = no_room_words(hits)
 	if s.kind == "boatyard" and not s.has("site"):             # the free upgrade to the level 2 look (Z3)
 		var bsaid := GameUI.style_label(Label.new(), "text")
 		bsaid.text = "Level %d look." % (2 if int(s.get("level", 1)) >= 2 else 1)
