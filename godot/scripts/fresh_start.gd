@@ -819,8 +819,11 @@ func _carry_line(tid: int) -> String:
 	var C: Dictionary = _carriers.get(tid, {})
 	var plan: Dictionary = T.get("plan", {}).get("carriers", {})
 	var who := PackedStringArray()
-	for k in C.get("busy", {}):
-		var B: Array = C.busy[k]
+	var out: Dictionary = C.get("busy", {})                    # (the day's line is written in the first hours of the next day)
+	if int((out.get("porter", [0, 0]) as Array)[1]) < int((C.get("was", {}).get("porter", [0, 0]) as Array)[1]):
+		out = C.was
+	for k in out:
+		var B: Array = out[k]
 		if B[1] > 0:
 			who.append("%s %d %d%%" % [k, int(plan.get(k, 0)), roundi(100.0 * B[0] / B[1])])
 		elif B[0] > 0:
