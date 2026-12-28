@@ -425,7 +425,7 @@ static func _head_style() -> StyleBox:
 	if not _marks.has("head"):
 		var svg := "<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14'><rect width='28' height='14' fill='#%s'/><path d='M0 14a14 14 0 0 1 28 0M7 14a7 7 0 0 1 14 0' fill='none' stroke='#fff' stroke-opacity='.09' stroke-width='1.5'/></svg>" % col("head").to_html(false)
 		var im := Image.new()
-		im.load_svg_from_string(svg, 2.0)
+		im.load_svg_from_string(svg, 1.0)
 		_marks["head"] = ImageTexture.create_from_image(im)
 	var s := StyleBoxTexture.new()
 	s.texture = _marks["head"]

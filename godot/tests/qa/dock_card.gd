@@ -227,13 +227,18 @@ func _STATES() -> void:
 		L[1]["short"] = 5
 		L[1]["waiting"] = 7
 	var held: Dictionary = L[-1]
-	held["boat"] = "leudo"                                        # (too deep for this harbour)
+	f.boat_book(a)
+	held["no_depth"] = true                                       # (too deep for this harbour)
+	held["berth_town"] = a
 	await _dock_card(a)
 	check(_texts("Route_%d" % int(L[0].id)).contains("No free berth"), "no berth: %s" % _texts("Route_%d" % int(L[0].id)))
 	check(_texts("Route_%d" % int(held.id)).contains("Too shallow"), "too shallow: %s" % _texts("Route_%d" % int(held.id)))
 	if L.size() > 2:
+		L[1]["waiting"] = 7
+		await _frames(20)
 		await point("Route_%d" % int(L[1].id))
-		check(hint().contains("Left behind") and hint().contains("On the quay"), "what stayed behind: " + hint())
+		check(hint().contains("Left behind"), "what stayed behind: " + hint())
+		check(hint().contains("On the quay") == (int(L[1].waiting) > 0), "and what waits: " + hint())
 	await _panel("states")
 	await pt._in_key(KEY_ESCAPE)
 
