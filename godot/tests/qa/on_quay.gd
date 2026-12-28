@@ -2,7 +2,7 @@ extends RefCounted
 ## KA9 (28 Dec 2026): every placed building once on a straight, a curved and a cornered quay, with the real mouse, in a new town of the script's own. Looks whether it stands
 ## wholly on the paving with its door free, whether people get to that door, whether berths and ways on are what they were, and whether all of it is the same after a save and a load.
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --plotdraw --askplots
-##     --qa=res://tests/qa/on_quay.gd [--shapes=straight,curved,cornered,wide,wide-curved] [--out=<dir>: pictures too (PC renderer)]
+##     --qa=res://tests/qa/on_quay.gd [--shapes=straight,curved,cornered,wide,wide-curved] [--out=<dir>: pictures too, one shape at a time (PC renderer)]
 const QA := preload("res://tests/qa/qa.gd")
 const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 20), Vector2(88, 42), Vector2(75, 58), Vector2(58.6, 67.6), Vector2(44.2, 77), Vector2(33, 88)]
 const SHAPES := {
@@ -245,11 +245,13 @@ func _dock() -> void:
 func _all_kinds(shape: String, last: bool) -> void:
 	var kinds := _kinds().filter(func(k): return shape == "cornered" or k.begins_with("church") == shape.begins_with("wide"))
 	var put := []
+	var rounds := []
+	var asked := {}                                            # where the pointer was for each
 	var n := 0
 	for kind in kinds:
 		var p := _place(kind)
 		if p == Vector2.INF and not put.is_empty():
-			await _pictures(shape, put)
+			rounds.append(put.map(func(s): return [s.kind, s.at, asked[s.at]]))
 			await _emptied(shape)
 			put = []
 			p = _place(kind)
@@ -277,9 +279,20 @@ func _all_kinds(shape: String, last: bool) -> void:
 		n += 1
 		var s: Dictionary = f.services[-1]
 		put.append(s)
+		asked[s.at] = p
 		_looks(shape, s, g)
 		print("QUAY %s %s at %s, click %.0f ms" % [shape, kind, s.at, ms])
-	await _pictures(shape, put)
+	rounds.append(put.map(func(s): return [s.kind, s.at, asked[s.at]]))
+	for R in rounds:                                          # all of it once more, from the same spots of the pointer: it stands where it stood; and the pictures, without the screen's own things
+		await _emptied(shape)
+		for e in R:
+			var why: String = f.place_service(e[0], e[2])
+			check(why == "" and (f.services[-1].at as Vector2).distance_to(e[1]) < 0.05, "%s: the %s once more at %s: %s, %s" % [shape, e[0], e[1], why, f.services[-1].at])
+		f.finish_steps()
+		await _pictures(shape, f.services.filter(func(s): return s.has("on_quay")))
+	if out != "":
+		_end()
+		return
 	if last:
 		loading = {"checks": checks, "bad": bad, "all": _all(), "shape": shape, "was": was}
 		f.save_game(SLOT)
@@ -334,6 +347,8 @@ func _emptied(shape: String) -> void:
 
 func _ghost_picture(shape: String, kind: String, g: Dictionary) -> void:
 	f.preview_mi.visible = true
+	m.sun_follows = false
+	m._set_time(11.0)
 	_eye(g, 24.0)
 	m.get_viewport().disable_3d = false
 	await QA.snap(m, "%s/ghost-%s-%s.jpg" % [out, shape, kind], 5)
@@ -350,10 +365,6 @@ func _eye(s: Dictionary, dist: float) -> void:
 func _pictures(shape: String, put: Array) -> void:
 	if out == "" or put.is_empty():
 		return
-	for n in m.field.game_ui.get_children():
-		if n is CanvasItem or n is CanvasLayer:
-			n.visible = false
-	var hidden: bool = m.field.game_ui.hidden
 	QA.prep(m, 11.0)
 	m.get_viewport().disable_3d = false
 	var mid := Vector2.ZERO
@@ -364,14 +375,3 @@ func _pictures(shape: String, put: Array) -> void:
 	for s in put:
 		_eye(s, 17.0 + 1.1 * sqrt(_size(str(s.kind))))
 		await QA.snap(m, "%s/%s-%s.jpg" % [out, shape, s.kind], 5)
-	m.get_viewport().disable_3d = true
-	m.field.game_ui.hidden = hidden
-	for nm in ["UI"]:
-		if m.get_node_or_null(nm):
-			m.get_node(nm).visible = true
-	m.field.get_node("PlotUI").visible = true
-	for n in m.field.game_ui.get_children():
-		if n is CanvasItem or n is CanvasLayer:
-			n.visible = true
-	m.field.game_ui.update()
-	await _frames(4)
