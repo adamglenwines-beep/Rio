@@ -55,6 +55,7 @@ func stretch(name: String, speed: String, secs: float, days: int) -> void:
 		var c2 := cpu(); var t2 := Time.get_ticks_usec()
 		var ms := c2 - c; one.append(ms); clock.append((t2 - t) / 1000.0)
 		var k := int((t2 - t0) / 5e6)
+		if not ten.has(k) and k % 10 == 0: print("MS . %d s" % (Time.get_ticks_msec() / 1000))
 		if not ten.has(k): at5[k] = FreezeLog.usual.duplicate()
 		ten.get_or_add(k, []).append(ms)
 		var parts := {}

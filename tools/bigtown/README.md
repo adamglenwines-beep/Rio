@@ -12,4 +12,7 @@ as an ordinary saved game. `towns.json` says what stands where: lanes, buildings
 `measure.gd` tells what such a town costs the processor: `--qa=$PWD/tools/bigtown/measure.gd --qasave=town250 --slow=60 --days=2` (seconds at 1x; days at 10x).
 `planpic.py` draws the plan of a town over the map of the slopes (it needs the `plan_<size>.json` that build.gd writes beside itself).
 
+`pic.gd` takes pictures of a town in a window: `--qa=$PWD/tools/bigtown/pic.gd --qasave=town250 --to=/some/where/town250 "--spots=porto=66,-72,95,-30,75"` (x, z, distance, tilt, turn; more after a `;`).
+Do not call that argument `--shots`: that is the game's own and moves the camera.
+
 No game rule reads anything here.
