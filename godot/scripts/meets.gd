@@ -19,7 +19,7 @@ const HOUSE := 5                           # KA7: a house holds the hill back
 const SQUARE := 4.0
 
 ## Who goes first where several come in at one place.
-const RANK := {"ramp": 0, "piazza steps": 1, "quay steps": 2, "way": 3, "pier": 4, "piazza": 5, "quay": 6, "lane": 7, "lane steps": 8}
+const RANK := {"ramp": 0, "piazza steps": 1, "quay steps": 2, "own steps": 2, "way": 3, "pier": 4, "piazza": 5, "quay": 6, "lane": 7, "lane steps": 8}
 
 static var cfg := {}
 
@@ -381,6 +381,10 @@ func _find_flights() -> void:
 					_ramp(s.id, w)
 	for r in f.ramps().on_ground():
 		_ramp(r.get("pad", r.top), r)
+	for F in f.stairs().on_ground():                            # N5: the player's own, from a road or a terrace
+		_flight("own steps", F.top, F.top, F.way, F.half, F.long, F.y, F.low)
+		if F.has("land"):
+			_add("landing", [F.top, "head"], _strip(F.land.at, F.land.out, float(F.half) * 2.0, F.half), F.y)
 	var J := f.ramp_joins()
 	for k in J:
 		if not J[k].is_empty():

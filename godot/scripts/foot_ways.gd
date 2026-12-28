@@ -333,6 +333,16 @@ func _on_paving(x: Vector2) -> bool:
 ## ground to the place on the rest of the way that is least effort to get to. The flat is level with the hill at its two ends and at its back, so there is a way.
 ## (27 Dec: with a search of its own, _round_walls. The one for the shore looks at too little ground for a long wall, and in steps too long for a wall's low end.)
 func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
+	return _round_them.call(way, Callable())                  # (nothing to wait for: found at once)
+
+
+## The same search a little at a time, for who has the time: afterwards round_terraces has it at once. `breathe` is asked now and then: it waits for the next picture
+## when this one's time is up, and says true when the work is not wanted any more. (One long way round a grown town's terraces took 0.3 to 0.4 s in the cloud.)
+func round_terraces_ahead(way: PackedVector2Array, breathe: Callable) -> void:
+	await _round_them(way, breathe)
+
+
+func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
 	if not Terraces.some or way.size() < 2:
 		return way
 	var from := -1                                             # the last point before the first wall, the first after the last one
@@ -346,7 +356,7 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 	if from == 0 and to < way.size() - 1:                      # it begins on the terrace: the same the other way round
 		var back := way.duplicate()
 		back.reverse()
-		back = round_terraces(back)
+		back = await _round_them(back, breathe)
 		back.reverse()
 		return back
 	var ends := []                                             # where the way may be left: [spot, height, metres gone so far, the last point of the way before it]
@@ -367,9 +377,12 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 			solid.append([_box(poly, float(cfg.walls.keep)), poly])
 	var key := hash([way, Terraces.mark(), solid, f.plots.half_w])
 	if not _led.has(key):                                      # (a search takes a while: the same one again only when something in its way has changed)
+		var found: Dictionary = await _round_walls(way[to], ends, box, solid, breathe)
+		if found.has("given_up"):
+			return way
 		if _led.size() > 200:
 			_led = {}
-		_led[key] = _round_walls(way[to], ends, box, solid)
+		_led[key] = found
 	var r: Dictionary = _led[key]
 	if r.is_empty():
 		return way
@@ -419,7 +432,7 @@ static func _walls_round(box: Rect2) -> Rect2:
 ## metre than the bare hill there, and by more than anybody takes in his stride?
 func climbs(a: Vector2, b: Vector2, most := -1.0) -> bool:
 	most = float(cfg.terraces.rise[0]) if most < 0.0 else most
-	return rise_of(a, b, most) > most
+	return rise_of(a, b, most) > most and not f.stairs().over(a, b)      # (N5: up his own steps)
 
 
 ## The most it rises or falls there within a metre, where that is more than the bare hill does (0: it nowhere is; 9: up a wall's face). It stops looking once it is over `enough`.
@@ -451,7 +464,8 @@ func rise_of(a: Vector2, b: Vector2, enough := INF) -> float:
 ## The least effort from `a` to one of `goals` ([spot, height, metres gone before it, ...]) over open ground inside `box`, through no house (`walls`), up nothing that
 ## rises more than rise[1] metres in a metre, and what rises more than rise[0] only where every gentler way is much longer; not along the very edge of a terrace where
 ## there is room. {goal, pts} or {}. Squares of 1 m; at his terraces every step is looked at closely.
-func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array) -> Dictionary:
+## `breathe`: as in round_terraces_ahead; {given_up} = it said so.
+func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: Callable) -> Dictionary:
 	if goals.is_empty():
 		return {}
 	var T: Dictionary = cfg.terraces
@@ -496,6 +510,8 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array) -> Diction
 	look.call(Vector2i.ZERO)
 	var looked := 0
 	while not heap.is_empty() and looked < int(T.most):
+		if breathe.is_valid() and looked & 15 == 0 and await breathe.call():
+			return {"given_up": true}
 		var top: Array = Households._pop(heap)
 		if int(top[1]) == 1:
 			var g := int(top[2])
@@ -509,7 +525,8 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array) -> Diction
 			var most := stride
 			for i in back.size() - 1:
 				most = maxf(most, rise_of(back[i], back[i + 1]))
-			return {"goal": g, "pts": _pulled_round(PackedVector2Array(back), walls, most)}
+			var pulled: PackedVector2Array = await _pulled_round(PackedVector2Array(back), walls, most, breathe)
+			return {"goal": g, "pts": pulled} if not pulled.is_empty() else {"given_up": true}
 		var c: Vector2i = top[2]
 		if done.has(c):
 			continue
@@ -554,10 +571,13 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array) -> Diction
 
 
 ## Such a way pulled straight where the ground lets it, with a little room to both sides (people keep to one side of their way).
-func _pulled_round(p: PackedVector2Array, walls: Array, rise: float) -> PackedVector2Array:
+## (`breathe`: as above; empty = given up)
+func _pulled_round(p: PackedVector2Array, walls: Array, rise: float, breathe: Callable) -> PackedVector2Array:
 	var out := PackedVector2Array([p[0]])
 	var i := 0
 	while i < p.size() - 1:
+		if breathe.is_valid() and await breathe.call():
+			return PackedVector2Array()
 		var to := i + 1
 		for j in range(mini(p.size() - 1, i + 14), i + 1, -1):
 			var side := (p[j] - p[i]).normalized().orthogonal() * 0.4
@@ -987,7 +1007,7 @@ func gaps(but := []) -> Array:
 			var d := P[i - 1].direction_to(P[i])
 			var n := d.orthogonal() * half
 			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
-	return out
+	return out + f.stairs().gaps()                              # N5: nor where the player's own steps leave a road
 
 
 ## O1: the ways from piers' feet up to a lane or a paving.
@@ -1022,7 +1042,8 @@ func deck_at(p: Vector2) -> float:
 
 ## The heights a way goes at for what a load costs: over a deck its planks, elsewhere the ground (the sea counts as 0, as before).
 func heights(p: PackedVector2Array) -> PackedFloat32Array:
-	look()
+	if f._walk_held == 0:                                      # (held: looked at once for a whole list of ways)
+		look()
 	var ys := PackedFloat32Array()
 	for q in p:
 		var y := maxf(0.0, PlotField.height(q.x, q.y))
