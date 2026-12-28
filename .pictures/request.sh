@@ -1,5 +1,5 @@
-AT='/home/user/wt/steps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-steps'
-LIMIT=1500
+AT='/home/user/wt/pineb'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pineb'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/steps/all2.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-steps' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/step_works.gd' '--qasave=late' '--only=whole,ramp,own')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/pineb/town1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pineb/town.sh' '1600x900' '--out=/tmp/claude-0/s/694582732614/scratchpad/pineb/t1')
