@@ -341,6 +341,8 @@ func hosts() -> Array:
 		if str(s.kind) == "quay" and s.has("poly") and not s.has("site") and not HarbourSite.still_laid(s) and StoneRun.on("quay"):   # Q3: each straight run of its sea edge (K-quay: no boat ties up to a wall whose stones are still going in)
 			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
+			if s.has("lip") and not f.boats_get_in(f.pier_berth(s), s.dir):   # BW1: a pier in a pocket behind a breakwall that no boat gets into
+				continue
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
 	return out
 
@@ -380,7 +382,8 @@ func _solid_things() -> Array:
 				var L := Piers.line_of(s, PlotField.dock_length() - Piers.head())
 				for q in Piers.shapes(L, 0.05):
 					out.append(HarbourMaster.solid(q))
-				out.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) - (L.dir as Vector2) * 7.0, L.at, 5.0, 0.0)))   # the way to it
+				if not L.has("lip"):                                  # (BW1: behind one from a breakwall is the wall, and boats may lie on its other side)
+					out.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) - (L.dir as Vector2) * 7.0, L.at, 5.0, 0.0)))   # the way to it
 			"dockhouse":
 				out.append(HarbourMaster.solid(PlotField.dockhouse_rect(s, 0.4)))
 			"quay":

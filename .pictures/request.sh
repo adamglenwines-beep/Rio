@@ -1,5 +1,5 @@
-AT='/home/user/wt/stonesb'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stonesb'
-LIMIT=1800
+AT='/home/user/wt/wall'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wall'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/c2.log' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/pics.sh' 'c2' 'late' '--cost' '--towns=0' '--views=162:-40:110,162:-60:18')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/wall/un2_stone.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wall/bayfar.sh' '--qasave=town270' '--nobuoys' '--unload' '--good=stone')
