@@ -7,7 +7,7 @@ class_name KeptWays
 ## the scripts and numbers that work it out. If that number is another one after the load (another game version, something built in the same moment), the part is not used, and all is worked
 ## out as before. So a kept way can never be older than the town. --nokept: a load without them, to compare.
 
-const LAND_RULES := ["res://scripts/foot_ways.gd", "res://scripts/movers.gd", "res://scripts/households.gd", "res://scripts/open_ground.gd", "res://scripts/track.gd", "res://scripts/field/field_daily.gd",
+const LAND_RULES := ["res://scripts/foot_ways.gd", "res://scripts/movers.gd", "res://scripts/households.gd", "res://scripts/open_ground.gd", "res://scripts/track.gd", "res://scripts/field/field_live.gd", "res://scripts/field/field_daily.gd",
 	"res://scripts/levelling.gd", "res://scripts/terraces.gd", "res://scripts/own_stairs.gd", "res://scripts/ramps.gd", "res://scripts/ramp_tool.gd", "res://scripts/salt_pans.gd", "res://scripts/kept_ways.gd",
 	"res://data/foot_ways.json", "res://data/movers.json", "res://data/households.json", "res://data/carrying.json", "res://data/levelling.json"]
 const BOAT_RULES := ["res://scripts/sea_traffic.gd", "res://scripts/boat_ways.gd", "res://scripts/comes_in.gd", "res://scripts/fish_trips.gd", "res://scripts/sea_lanes.gd", "res://scripts/kept_ways.gd",
