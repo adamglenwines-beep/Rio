@@ -95,6 +95,8 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 static func go(seconds: float) -> bool:
 	var there := false
 	for v in list:
+		if v.has("loading"):                                   # O11 step 7: carriers still bring its load to the quay
+			continue
 		v.gone = float(v.gone) + seconds
 		there = there or float(v.gone) >= float(v.secs)
 	return there

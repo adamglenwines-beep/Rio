@@ -70,6 +70,10 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
+	var piles := SitePiles.new()                               # O11: what has come to a building site
+	piles.name = "SitePiles"
+	piles.field = self
+	add_child(piles)
 	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
 	anglers.name = "Anglers"
 	anglers.field = self
@@ -78,6 +82,10 @@ func _ready() -> void:
 	track_view.name = "Track"
 	track_view.field = self
 	add_child(track_view)
+	deliver_view = DeliverView.new(self)                      # O12: "Deliver to" on the map, and who may carry beside each arrow
+	add_child(deliver_view)
+	who_pills = WhoPills.new(self)
+	add_child(who_pills)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -235,7 +243,13 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
+	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
+		for h in settled.houses:
+			var pid := Play.plot_id(h) if h.kind != "annex" else ""
+			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
+				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -361,7 +375,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 	if not _step_runs:
 		_rest_in = Engine.get_process_frames()
 	_steps = [
-		[func(): await _place_ground(), "buildings", "ground round buildings"],     # FS1
 		[func():
 			_replanned = _owed
 			if not _f2_skip("uphill", _f2_key_uphill()):
@@ -419,7 +432,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_f2_check()                                           # F2: --redrawcheck
 			_fill_picker()
 			_status(), "houses", "status"],
-		[func(): gaps().round.after(), "buildings", "doors at the ground round buildings"],     # FS1
 	]
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
@@ -577,8 +589,23 @@ func walk_facts() -> Dictionary:
 			_land_ways = {}
 			_cart_ways = {}
 			_way_cache = {}
+			_led_near = {}
+		_forget_ways(feet().look_blocks())
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
 	return _walk
+
+
+## O11: these houses and buildings have come or gone: the ways that led round there, or go through one now, are looked for afresh.
+func _forget_ways(blocks: Array) -> void:
+	if blocks.is_empty() or _land_ways.is_empty():
+		return
+	for key in _land_ways.keys():
+		var near = _led_near.get(key)
+		var box := FootWays._box(_land_ways[key])
+		if blocks.any(func(S): return near != null and (near as Rect2).intersects(S[0]) or box.intersects(S[0]) and not Geometry2D.intersect_polyline_with_polygon(_land_ways[key], S[1]).is_empty()):
+			_land_ways.erase(key)
+			_led_near.erase(key)
+			_way_cache = {}
 
 
 func walk_map(on: Households = null) -> Households:
@@ -2693,6 +2720,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
+	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
+		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2752,40 +2781,9 @@ func _update_ghost() -> void:
 		game_ui.update.call_deferred()
 
 
-## FS1: the same, and snug: it slides a little along the lane (or, away from lanes, over open ground) to stand against a house, a building or a quay beside it.
-func place_spot(kind: String, at: Vector2) -> Vector2:
-	var spot := _place_spot(kind, at)
-	var S: Dictionary = Households.cfg.services.get(kind, {})
-	if not gaps().round.cfg.kinds.has(kind) or not S.has("half") or dry_quay_under(kind, at):
-		return spot
-	var face := place_face
-	var turn := place_turn if can_turn(kind) else 0
-	var own := func(q: Vector2) -> Array:
-		return service_keep(kind, q, 0.0, turn) if is_nan(face) else service_shape({"kind": kind, "at": q, "face": face, "turn": turn})
-	var way := Vector2.ZERO
-	if plots.lines.size() > 0:
-		var n := plots.nearest(at)
-		if n.path >= 0 and float(n.dist) <= float(Play.cfg.get("place", {}).get("snap_m", 6.0)) and at.distance_to(n.point) > 0.01:
-			way = (at - (n.point as Vector2)).normalized().orthogonal()
-	var go: Vector2 = gaps().round.slide(spot, way, own)
-	if go == Vector2.ZERO:
-		return spot
-	if way == Vector2.ZERO:
-		return spot + go
-	var there := _place_spot(kind, at + go)                       # (the lane may bend: it is put against it again there)
-	face = place_face
-	if gaps().round.free_at(there, own):
-		return there
-	return _place_spot(kind, at)
-
-
-func dry_quay_under(kind: String, at: Vector2) -> bool:
-	return not OnQuay.under(self, kind, at).is_empty()
-
-
 ## Issue 14: where a click with the Build tool puts a whole building: next to the nearest lane if
 ## one is within snap metres (its side against the lane's edge), else where the mouse is.
-func _place_spot(kind: String, at: Vector2) -> Vector2:
+func place_spot(kind: String, at: Vector2) -> Vector2:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	var P: Dictionary = Play.cfg.get("place", {})
 	place_face = NAN
@@ -2965,6 +2963,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
+	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
+		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -3623,9 +3623,8 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var on := PackedByteArray()
 	var any := false
 	var held := quays().hold()                                # (V3)
-	var ground_round = gaps().round
 	var step := func(q: Vector2) -> float:                     # X2: with the steps at the houses' doors
-		var y := ground_round.y_at(q, walk_y(q))                  # (FS1)
+		var y := walk_y(q)
 		var up := door_steps.height(q)
 		if up > y:
 			walk_steps = true
@@ -3771,9 +3770,6 @@ func crowded(waited := 0) -> bool:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_picture_from = Time.get_ticks_usec()
-	if _steps.is_empty() and gaps().round.due:                # FS1: a house came to stand, whose door or stairs lie where a building's ground is
-		gaps().round.due = false
-		_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
 	_frame_time(delta)
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
@@ -4089,6 +4085,8 @@ func _ground_under(pos: Vector2) -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if deliver_view != null and deliver_view.takes(e):         # O12: he is choosing where the goods go
+		return
 	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
 		return
 	if e is InputEventMouseMotion:
@@ -4174,6 +4172,8 @@ func _unhandled_input(e: InputEvent) -> void:
 						game_ui.update()
 					return
 				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
+					return
+				if tool == "select" and deliver_view != null and deliver_view.leave():   # O12: one house's arrow: back to what was shown before
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
@@ -4323,6 +4323,8 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if deliver_view != null:                                  # O12: a click elsewhere: every arrow again
+		deliver_view.leave()
 	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
 		var rid := ready_at(_click_pos)
 		if rid != "":
@@ -4405,6 +4407,10 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
+		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
+		for g in rest:
+			back[g] = int(back.get(g, 0)) + int(rest[g])
 	var words := Piers.price(back)
 	return words if words != "free" else "0 coin"
 
