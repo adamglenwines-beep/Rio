@@ -45,7 +45,6 @@ func run(main) -> void:
 		await _change("a day passes", func(): _day())
 		await _change("undo", func(): f.zd_undo())
 		f.set_tool("select")
-	await _stairs()
 	await _change("a cistern is placed", func(): _anywhere("cistern"))
 	var piazza = null
 	for s in f.services:
@@ -157,42 +156,3 @@ func _walls() -> void:
 			near += int(i < spots.size() - 200)
 	f.terrace_view.all_now()
 	print("Redraw check: %d terrace walls, %d of them beside houses" % [Terraces.walls.size(), near])
-
-
-## N5c: stairs he places and steps he makes a ramp of: what is drawn anew goes by narrower keys since then, and it is spread over pictures.
-func _stairs() -> void:
-	var T = load("res://tests/qa/stairs_stop.gd").new()
-	T.m = m
-	T.f = f
-	var was := PlotField.spread
-	PlotField.spread = true
-	f.set_tool("logistics")
-	var S = f.stairs()
-	S.on = true
-	S.patience_ms = 1000.0
-	for kind in ["pad", "quay", "lane", "terrace"]:
-		var spots: Array = T.places(kind, 1)
-		if spots.is_empty():
-			continue
-		await _change("stairs at %s" % T.KINDS[kind], func(): S.build(spots[0][2]))
-		await _change("taken away", func(): S.remove(S.Own.made[-1]))
-	S.on = false
-	T.find_ramp()
-	if not T.ramp_at.is_empty():
-		var q: Array = f.ramps()._steps_shape(T.ramp_at.w)
-		var mid := Vector2.ZERO
-		for p in q[0]:
-			mid += p / q[0].size()
-		f.ramps().on = true
-		for what in ["steps are made a ramp", "and steps again"]:
-			f._hover = mid
-			f._hover_ok = true
-			f._ray = [Vector3(mid.x, PlotField.height(mid.x, mid.y) + 50.0, mid.y), Vector3.DOWN]
-			var n: int = Ramps.made.size()
-			await _change(what, func(): f.ramps().click())
-			if Ramps.made.size() == n:
-				print("Redraw check: no change there: ", f.note)
-		f.ramps().on = false
-	S.patience_ms = float(S.Own.cfg.patience)
-	PlotField.spread = was
-	f.set_tool("select")

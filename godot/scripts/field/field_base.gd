@@ -105,7 +105,6 @@ var after_parts: Array = []               # after_refresh in pieces, set by main
 const Pace := preload("res://scripts/pace.gd")
 var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames
 var _step_runs := false
-var _behind := false                        # N5c: something new stands in the picture already, and the town has still to be worked out for it (refresh_soon)
 var _step_on := []                        # V3: the step that has been begun and not finished ([] = none); it stays first in _steps until it is done
 var _frames_up := 0
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
@@ -143,6 +142,8 @@ var press_house = null                     # O2: the house under the pointer whi
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var deliver_view: DeliverView               # O12: "Deliver to" on the map
+var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5
 var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
@@ -226,7 +227,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _follow_camera() -> void
 @abstract func site_connected(s: Dictionary) -> bool
 @abstract func town_mules(tid: int) -> int
-@abstract func carry_tally(tid: int) -> Dictionary
+@abstract func job_of(hid: String) -> String
 @abstract func jobless_homes(tid: int) -> Array
 @abstract func breakwalls() -> BreakwallWay
 @abstract func wall_side(pts: PackedVector2Array) -> float
@@ -287,7 +288,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func services_changed() -> void
 @abstract func finish_rules() -> void
 @abstract func rules_due() -> bool
-@abstract func town_behind() -> bool
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
 @abstract func _g3(p: Vector2, dy := 0.0) -> Vector3
