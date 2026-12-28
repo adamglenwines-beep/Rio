@@ -183,9 +183,9 @@ func _TALL() -> void:
 		await press("Work")
 		await press("Fn_furniture_maker")
 		M = [Uses.house_near(f.plots.houses, fp)]
-	Towns.book(int(M[0].town)).stock["wood"] = 0
+	Towns.book(int(M[0].town)).stock["wood"] = 5
 	await _secs(float(Coin.cfg.rent.every_seconds) * 1.1)
-	Towns.book(int(M[0].town)).stock["wood"] = 0
+	Towns.book(int(M[0].town)).stock["wood"] = 5
 	f.refresh(false)
 	var c := await show(Uses.house_near(f.plots.houses, M[0].m))
 	check(str(c.h.get("use", "")) == "furniture_maker", "a furniture maker's house: " + texts("CardTitle"))
