@@ -69,7 +69,7 @@ func _rc4_test(arg: String) -> void:
 		for o in game.field.deliver_options(h):
 			var is_store := not str(o.name).contains("stall")
 			if (way == "store") == is_store:
-				Choices.only(Towns.book(int(h.town)), "to", "land:" + game.field.house_id(h), "", o.name_at)
+				LiveFish.deliver[game.field.house_id(h)] = o.at
 				n += 1
 				break
 	if mules:
@@ -98,11 +98,11 @@ func _rc_mules() -> void:
 		var all: int = game.field.town_mules(tid0)
 		for h in game.field.plots.houses:
 			if str(h.get("use", "")) == "fishing" and str(h.get("kind", "")) != "annex":
-				Carrying.lock(bk, "mule", Carrying.key_house(game.field.house_id(h)), 1, all)
+				Carrying.lock(bk, Carrying.key_house(game.field.house_id(h)), 1, all)
 		for sv in game.field.services:
 			if str(sv.kind) == "store_house" and not sv.has("site"):
-				Carrying.lock(bk, "mule", Carrying.key_service(sv.at), 1, all)
-		print("RC4: stable at %s, %d mules, locks %s" % [put, all, str(Carrying.locks(bk))])
+				Carrying.lock(bk, Carrying.key_service(sv.at), 1, all)
+		print("RC4: stable at %s, %d mules, locks %s" % [put, all, str(bk.get("mule_locks", {}))])
 
 
 func _rc4_day(way: String, mules: bool, n: int) -> void:
@@ -170,7 +170,7 @@ func _rc4_card() -> void:
 		print("RC4 CARD: press %d: '%s'; the plan sends its catch to %s: %s" % [i + 1, b.text.strip_edges() if b else "?", to, "PASS" if good else "FAIL"])
 	# a mule given to the boat leg by the card's "+": the live plan hears of it at once
 	await _rc_mules()
-	Towns.book(int(h.town)).erase("locks")
+	Towns.book(int(h.town))["mule_locks"] = {}
 	game.field._live_sig = ""
 	game.field.live_tick(false)
 	game.field.picked = h.m
@@ -189,11 +189,11 @@ func _rc4_card() -> void:
 		var good: bool = was and given == (1 if nm == "MuleMore" else 0)
 		ok = ok and good
 		print("RC4 CARD: '%s' at Mules locked here: the boat leg now has %d mule(s), without waiting for a sunrise: %s" % ["+" if nm == "MuleMore" else "-", given, "PASS" if good else "FAIL"])
-	Choices.only(Towns.book(int(h.town)), "to", "land:" + hid, "", opts[0].name_at)
-	var kept: Dictionary = Choices.of(Towns.book(int(h.town))).duplicate(true)
+	LiveFish.deliver[hid] = opts[0].at
+	var kept: Dictionary = LiveFish.deliver.duplicate()
 	var data = LiveFish.to_save()
 	LiveFish.from_save(str_to_var(var_to_str(data)))
-	var sv_ok: bool = Choices.of(Towns.book(int(h.town))) == kept and not LiveFish.towns.is_empty()
+	var sv_ok: bool = LiveFish.deliver == kept and not LiveFish.towns.is_empty()
 	ok = ok and sv_ok
 	print("RC4 CARD: the choice after a save and a load: %s" % ("PASS" if sv_ok else "FAIL"))
 	# a store house's card: a stall switched off gets nothing from it
@@ -206,8 +206,8 @@ func _rc4_card() -> void:
 		var mine: Array = plan0.links.filter(func(l): return str(l.from) == "store:%d" % i)
 		var off := []
 		for l in mine:
-			off.append(Choices.name_at("stall", game.field.services[int(str(l.to).get_slice(":", 1))].at))
-			Choices.set_stop(Towns.book(tid), Choices.name_at("store", sv.at), off[-1], true)
+			off.append(game.field.services[int(str(l.to).get_slice(":", 1))].at)
+		sv["off"] = off
 		game.field.refresh(false)
 		var plan1: Dictionary = game.field.live_plan(tid)
 		var left: Array = plan1.links.filter(func(l): return str(l.from) == "store:%d" % i)
@@ -772,12 +772,12 @@ func _u2_test() -> void:
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var shot := false
 	var guard := 0
-	var t0 := Records.today * 24.0 + game.field.live_hour()
+	var t0 := BuildingWorks.clock
 	while guard < 300 and not ids.slice(0, 3).all(func(i): return BuildingWorks.supplied(str(i)) or not BuildingWorks.has(str(i))):
 		guard += 1
 		game.field._play_tick(day_s / 200.0)
 		await game.get_tree().process_frame
-		if not shot and LiveFish.towns[tid].loads.any(func(l): return str(l.to) == str(BuildingWorks.list.get(str(ids[0]), {}).get("key", "-")) and LiveFish.food_of(l.items[0]) == "stone"):
+		if not shot and BuildingWorks.loads.any(func(l): return str(l.good) == "stone" and str(l.house) == str(ids[0])):
 			for fr in 6:
 				await game.get_tree().process_frame
 			game.cam.set_view({"target": Vector3((h0.m as Vector2).x, game.field.height((h0.m as Vector2).x, (h0.m as Vector2).y), (h0.m as Vector2).y), "yaw": 200.0, "pitch": -40.0, "dist": 60.0, "fov": 50.0})
@@ -785,8 +785,8 @@ func _u2_test() -> void:
 				await game.get_tree().process_frame
 			game.get_viewport().get_texture().get_image().save_png("/tmp/arr/u2-materials-arriving.png")
 			shot = true
-			_u2_log("stone on its way to the first house: %d loads on the road; the card: '%s'" % [LiveFish.towns[tid].loads.filter(func(l): return str(l.to).begins_with("site:")).size(), BuildingWorks.words(str(ids[0]))])
-	var hours := Records.today * 24.0 + game.field.live_hour() - t0
+			_u2_log("stone on its way to the first house: %d loads on the road (%s), the badges drawn %d; the card: '%s'" % [BuildingWorks.loads.size(), str(BuildingWorks.loads.map(func(l): return "%s %d by %s" % [str(l.good), int(l.n), str(l.who)])), game.field.live_view.shown, BuildingWorks.words(str(ids[0]))])
+	var hours := BuildingWorks.clock - t0
 	_u2_log("everything carried to the three houses in %.1f game hours (%d ticks); the cards: %s" % [hours, guard, str(ids.slice(0, 3).map(func(i): return BuildingWorks.words(str(i)) if BuildingWorks.has(str(i)) else "done"))])
 	ok = ok and shot and ids.slice(0, 3).all(func(i): return BuildingWorks.supplied(str(i)) or not BuildingWorks.has(str(i)))
 	var lv0 := {}

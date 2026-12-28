@@ -26,7 +26,6 @@ static func forget() -> void:
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
-	CarryNow.forget()                                         # O11 step 8: the waiting it last looked up
 	Suggest.reset()                                           # P1: a new game has asked for no plots yet
 	PlotDraw.reset()                                          # the drawn shapes, and the steps of Undo and Redo
 	DoorSteps.reset()                                         # X1X2: the steps each house was given
@@ -38,6 +37,7 @@ static func forget() -> void:
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
+	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
@@ -71,10 +71,10 @@ const FIELD := [
 	"_works_done", "_camps_said", "_night_trade", "_trade_ahead", "ahead_hits", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
 	"_planned", "_empty", "_usable", "_plan_key_was", "plan_near", "_walk", "_walk_seen", "_standing", "_standing_no", "_own_maps", "_cam_t", "_cam_town", "_shore", "_shore_at",
-	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_outlines", "_outlines_key", "_meets", "_meets_key", "_roads", "edge_memo", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig",
-	"_recut_memo", "_haul_spot_memo", "_way_cache", "_land_effort", "_land_ways",
+	"_shore_pads", "_joins", "_joins_for", "_joins_quick", "_joins_kept", "_runs", "_lanes_joins", "_outlines", "_outlines_key", "_meets", "_meets_key", "_roads", "edge_memo", "_stairs_kept", "_walk_flights", "_walk_docks", "_walk_frame", "_walk_n", "_shut_for", "_shut_word", "_cot_sig", "_carry",
+	"_carry_age", "_recut_memo", "_haul_spot_memo", "_way_cache", "_land_effort", "_land_ways",
 	"_cart_ways", "_outpost_ab", "_route_lanes", "_route_shapes", "_route_obs", "_blocks", "_blocks_for", "_walls",
-	"_walls_for", "_calm_cache", "_calm_sig", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_plan_ways", "_plan_waits", "_part_waits", "_plan_looks", "_ways_wanted", "_ways_on", "_efforts", "_efforts_for", "_hops_of", "_ways_busy", "_aside",
+	"_walls_for", "_calm_cache", "_calm_sig", "_works_eff", "_works_asked", "_works_ways", "_works_eff_sig", "_works_men", "_works_men_n", "_works_men_t", "_live_sig", "_fish_berths_for", "_fish_berths_are", "_plans_for", "_plans_left", "_plan_ways", "_plan_waits", "_part_waits", "_plan_looks", "_ways_wanted", "_ways_on", "_efforts", "_efforts_for", "_ways_busy", "_aside",
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
 	"_marks_late", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
@@ -101,10 +101,6 @@ static func strip(f: PlotField) -> void:
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
-	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
-		f.deliver_view.forget()
-	if f.who_pills != null:
-		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
 		f.live_view.forget()
 	if f._moorings != null and is_instance_valid(f._moorings.buoy_node):
@@ -117,10 +113,6 @@ static func strip(f: PlotField) -> void:
 	f._beside_kept.clear()                                    # Y3: what lay beside its lanes
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
-	if f.is_inside_tree():
-		for wk in f.get_tree().root.find_children("Wakes", "Node3D", true, false):   # O11 step 9: the foam behind a boat that was under way: on pause it wears away no more
-			(wk as Wakes).clear()
-	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
