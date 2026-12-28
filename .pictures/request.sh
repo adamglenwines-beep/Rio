@@ -1,6 +1,5 @@
-AT='/home/user/wt/spread'
-DATA=''
-LIMIT=1200
+AT='/home/user/wt/review'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-review'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/shot.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/zz_shot.gd' '--qasave=late')
-export QUIET='400'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/review/inside.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/review/two2.sh' '--qasave=late' '--qasave=fsnew' '/tmp/claude-0/s/694582732614/scratchpad/review/inside.gd')
