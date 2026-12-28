@@ -1,6 +1,6 @@
-AT='/home/user/wt/live'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
-LIMIT=1800
+AT='/home/user/wt/asset'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
+LIMIT=2640
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/live10/gap2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--freshstart' '--landroadtest')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2600' '/tmp/claude-0/s/694582732614/scratchpad/asset/pctry.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/pctry.sh' '/tmp/claude-0/s/694582732614/scratchpad/asset/pc_try.gd')
+export QUIET='1200'

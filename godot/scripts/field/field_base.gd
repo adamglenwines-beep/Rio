@@ -158,7 +158,6 @@ static var V := {}
 ## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
-var _led_near := {}                          # O11: a way of _land_ways that was led round a house -> the ground that was looked at for it
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
@@ -227,7 +226,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _follow_camera() -> void
 @abstract func site_connected(s: Dictionary) -> bool
 @abstract func town_mules(tid: int) -> int
-@abstract func job_of(hid: String) -> String
+@abstract func carry_tally(tid: int) -> Dictionary
 @abstract func jobless_homes(tid: int) -> Array
 @abstract func breakwalls() -> BreakwallWay
 @abstract func wall_side(pts: PackedVector2Array) -> float
