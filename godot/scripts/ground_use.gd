@@ -252,7 +252,10 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 		if float(to.dist) > half + 0.5 and float(to.dist) < longest:
 			if pace.over() and await pace.gone("use", me):
 				return false
-			said[0] += 1 if _track(out, whole, a, to.point, T, near, kept) else 0
+			var got = await _track(out, whole, a, to.point, T, near, kept, pace, me)
+			if got == null:
+				return false
+			said[0] += 1 if got else 0
 		var by := []
 		for e in ends:
 			var d := (e[0] as Vector2).distance_to(a) - float(e[1])
@@ -266,7 +269,10 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 			var b: Vector2 = (x[1][0] as Vector2).move_toward(a, float(x[1][1]))
 			var key := [a, b] if a < b else [b, a]
 			if not made.has(key):
-				made[key] = _track(out, whole, key[0], key[1], T, near, kept)
+				var got = await _track(out, whole, key[0], key[1], T, near, kept, pace, me)
+				if got == null:
+					return false
+				made[key] = got
 				said[0 if made[key] else 1] += 1
 			if made[key]:
 				n += 1
@@ -277,16 +283,20 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 	return true
 
 
-func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionary, near: Array, kept: Dictionary) -> bool:
+## Is there a way between the two (null: broken off)? It goes into the list.
+func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionary, near: Array, kept: Dictionary, pace, me: int) -> Variant:
 	var room := Rect2(a, Vector2.ZERO).expand(b).grow(float(T.reach))
 	var by := []
 	for s in near:
 		if room.intersects(s[2]):
-			by.append(s[1])
-	var stood := hash([by, Terraces.walls.map(func(w): return [w.id, w.crop])])
+			by.append(s)
+	var stood := hash([by.map(func(s): return s[1]), Terraces.walls.map(func(w): return [w.id, w.crop])])
 	var had: Array = _ways.get([a, b], [])
 	if had.is_empty() or had[0] != stood:
-		had = [stood, _find(a, b, T, by)]
+		var found = await _find(a, b, T, by, pace, me)
+		if found == null:
+			return null
+		had = [stood, found]
 	kept[[a, b]] = had
 	var line: PackedVector2Array = had[1]
 	for i in line.size() - 1:
@@ -294,23 +304,29 @@ func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionar
 	return not line.is_empty()
 
 
-## One way: nearly straight if that goes, else in a bow round what is in between, the smallest that is clear of walls, yards, steep ground and the beach. Empty: none is.
-func _find(a: Vector2, b: Vector2, T: Dictionary, near: Array) -> PackedVector2Array:
+## One way: nearly straight if that goes, else in a bow round what is in between, the smallest that is clear of walls, yards, steep ground and the beach. Empty: none is. Null: broken off.
+func _find(a: Vector2, b: Vector2, T: Dictionary, near: Array, pace, me: int) -> Variant:
 	var f = cover.field
 	var long := a.distance_to(b)
 	var luck := float(posmod(hash([a.round(), b.round()]), 200)) / 100.0 - 1.0
 	var across := (b - a).orthogonal().normalized()
 	var n := clampi(int(long / 2.5), 1, 12)
-	for bow in T.bows:
-		var off := float(bow) * (1.0 if luck > 0.0 else -1.0) + luck * float(T.bend) * long
-		if absf(off) > long * 0.8 + 1.0:
+	if _hard_going(f, PackedVector2Array([a]), 1.0) or _hard_going(f, PackedVector2Array([b]), 1.0):
+		return PackedVector2Array()
+	for bow: Array in T.bows:                                 # how far out it is pulled after a third and after two thirds of the way
+		if maxf(absf(bow[0]), absf(bow[1])) > long * 0.9 + 1.0:
 			continue
-		var mid := (a + b) * 0.5 + across * off
+		if pace.over() and await pace.gone("use", me):
+			return null
+		var one := a.lerp(b, 0.33) + across * (float(bow[0]) + luck * float(T.bend) * long)
+		var two_ := a.lerp(b, 0.67) + across * (float(bow[1]) + luck * float(T.bend) * long)
 		var line := PackedVector2Array()
+		var box := Rect2(a, Vector2.ZERO)
 		for i in n + 1:
 			var t := float(i) / n
-			line.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
-		if near.any(func(poly: PackedVector2Array) -> bool: return not Geometry2D.intersect_polyline_with_polygon(line, poly).is_empty()) or _hard_going(f, line, float(T.steep)):
+			line.append(a.bezier_interpolate(one, two_, b, t))
+			box = box.expand(line[i])
+		if near.any(func(s: Array) -> bool: return box.intersects(s[2]) and not Geometry2D.intersect_polyline_with_polygon(line, s[1]).is_empty()) or _hard_going(f, line, float(T.steep)):
 			continue
 		return line
 	return PackedVector2Array()

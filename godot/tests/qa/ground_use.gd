@@ -70,6 +70,9 @@ func run(m_) -> void:
 	print("Use: what stands there: %s; %d houses" % [kinds, f.plots.houses.size()])
 	var way: Array = cover.use._have.keys().filter(func(s): return s[0] == 2)
 	print("Use: %d pieces of track, %.0f m in all; laid, no way found: %s" % [way.size(), way.reduce(func(n, s): return n + (s[1] as Vector2).distance_to(s[2]), 0.0), cover.use_ways])
+	for k in cover.use._ways:
+		var l: PackedVector2Array = cover.use._ways[k][1]
+		print("Use: a way of %.0f m: %s" % [(k[0] as Vector2).distance_to(k[1]), "found" if not l.is_empty() else "none (%s)" % ("an end is on steep ground, beach, yard or vines" if cover.use._hard_going(f, PackedVector2Array([k[0]]), 1.0) or cover.use._hard_going(f, PackedVector2Array([k[1]]), 1.0) else "all bows blocked")])
 	var now := plants()
 	for k in ["on a lane", "in a house", "on a piazza", "in a yard", "on the beach", "before a door"]:
 		say(now[k] == 0, "%d of %d plants %s" % [now[k], now.all, k])
@@ -106,10 +109,22 @@ func alone() -> void:
 	for i in a.size():
 		off += 0 if absi(a[i] - cover.use.map[i]) <= 1 else 1
 	say(off == 0, "%d squares differ from the map made from nothing" % off)
-	# in shares of 3 ms
 	cover.use._size = Vector2i.ZERO
 	cover.use._have = {}
 	cover.use.map = PackedByteArray()
+	in_shares("all of it")
+	for turn in 3:
+		for n in [1, 2]:                                      # one house gone, with the first round and with the second, taking turns
+			StoneRun.set_on("use2", n == 2)
+			cover.use.work()
+			h = f.plots.houses.pop_back()
+			in_shares("one house less, round %d," % n)
+			f.plots.houses.append(h)
+			cover.use.work()
+
+
+## In shares of 3 ms, as after a click.
+func in_shares(what: String) -> void:
 	var took := []
 	var done := [false]
 	var t0 := Time.get_ticks_usec()
@@ -121,7 +136,7 @@ func alone() -> void:
 		t0 = Time.get_ticks_usec()
 		f.pace.share(t0 + 3000)
 		took.append((Time.get_ticks_usec() - t0) / 1000.0)
-	print("Use: all of it in %d shares of 3 ms, the longest %.1f ms" % [took.size(), took.max()])
+	print("Use: %s in %d shares of 3 ms, the longest %.1f ms: %s" % [what, took.size(), took.max(), took])
 
 
 ## Where most open ground among houses is used, apart from each other: [middle, side to look from].
