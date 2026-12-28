@@ -122,7 +122,7 @@
   "picture": "trees_pine3/pine_boughs.png",
   "cut": 0.45,
   "cut_far": 0.42,
-  "bright": 1.5,
+  "bright": 1.8,
   "tone": [0.98, 1.0, 0.95],
   "through": [0.07, 0.09, 0.03],
   "room": 0.8

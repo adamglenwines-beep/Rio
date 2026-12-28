@@ -24,7 +24,7 @@ def lay(at, p, x, y, size, turn, light, tone, rng=None, bundles=0):
     f, a, r, th, whole = p; r = np.clip(r, 0, 1)
     # needles stand together in bundles, with notches between them that open toward the tips: one needle is far thinner than a dot of the screen, a bundle is seen from 60 m
     if bundles: t = th * bundles / (6.283 if whole else 2.5) + rng.uniform(0, 9); t = t + .22 * np.sin(1.7 * t); saw = np.abs((t % 1) - .5) * 2; a = a * np.clip((1.22 - .84 * r ** .8 - saw) / .3 + .5, 0, 1); f = f * (1.18 - .42 * saw)[..., None]
-    g = np.dstack([f * (.60 + .52 * r)[..., None] * light * tone, a]); s = size / max(a.shape); w, h = max(2, int(a.shape[1] * s)), max(2, int(a.shape[0] * s))
+    g = np.dstack([f * (.66 + .40 * r)[..., None] * light * tone, a]); s = size / max(a.shape); w, h = max(2, int(a.shape[1] * s)), max(2, int(a.shape[0] * s))
     g[..., :3] *= g[..., 3:]; ch = []
     for j in range(4):
         q = Image.fromarray(g[..., j].astype(np.float32), 'F').resize((w, h), Image.BOX if s < .4 else Image.LANCZOS); ch.append(np.asarray(q.rotate(turn, Image.BICUBIC, expand=True)))
@@ -44,7 +44,7 @@ def bough(P, seed, side, thin):
             for k in range(m):
                 a = np.pi * (.03 + .94 * (k + .5 + r.uniform(-.25, .25)) / m); e = q * r.uniform(.84, 1.12); x, y = e * X * np.cos(a), fy - e * Y * np.sin(a)
                 if thin and row < 4 and r.rand() < .4: continue
-                todo.append((e + r.normal(0, .05), x, y, np.degrees(np.arctan2(np.sin(a) * 1.5, np.cos(a))) - 90 + r.normal(0, 14), .86 + .16 * np.clip((fy - y) / Y, 0, 1) ** .8, r.uniform(.19, .31), 0))
+                todo.append((e + r.normal(0, .05), x, y, np.degrees(np.arctan2(np.sin(a) * 1.5, np.cos(a))) - 90 + r.normal(0, 14), 1.10 - .42 * q ** 2 - .10 * np.clip(y / fy, 0, 1), r.uniform(.19, .31), 0))
         todo.sort(key=lambda v: v[0])                                  # (the outer ones in front: their dark feet hide in the bough)
     else:
         n = 20 if thin else 25; ph = r.uniform(0, 6.3, 2)
@@ -52,7 +52,7 @@ def bough(P, seed, side, thin):
             for k in range(m):
                 a = 6.283 * (k + r.uniform(-.3, .3)) / m; e = q * r.uniform(.84, 1.10) * (1 + .07 * np.sin(2 * a + ph[0]) + .05 * np.sin(3 * a + ph[1]))
                 if r.rand() < (.38 if thin else .14): continue
-                todo.append((-e, e * R * np.cos(a), e * R * np.sin(a), np.degrees(np.arctan2(-np.sin(a), np.cos(a))) - 90 + r.normal(0, 20), 1.0 - .12 * q, r.uniform(.19, .31), int(q < .4 and r.rand() < .75)))
+                todo.append((-e, e * R * np.cos(a), e * R * np.sin(a), np.degrees(np.arctan2(-np.sin(a), np.cos(a))) - 90 + r.normal(0, 20), 1.10 - .42 * q ** 2, r.uniform(.19, .31), int(q < .4 and r.rand() < .75)))
         todo.sort(key=lambda v: v[0])                                  # the rim first, the middle over it
     for _, x, y, turn, light, size, flat in todo:
         k = r.choice([8, 9, 9]) if flat else (11 if r.rand() < .12 else r.randint(4))
