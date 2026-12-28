@@ -1,6 +1,7 @@
 AT='/home/user/wt/shop'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shop'
-LIMIT=3420
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/shop/turns3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/shop/turns.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/shop-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/shop-fresh.log')
+export T='2600'
 export QUIET='1500'
