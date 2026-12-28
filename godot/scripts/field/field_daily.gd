@@ -2046,7 +2046,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 			var stores := []
 			for so in w.get("stores", []):
 				if int(so.service) < idx.size():
-					stores.append([key_of.call("store", int(so.service)), services[idx[int(so.service)]].at])
+					stores.append([key_of.call("store", int(so.service)), services[idx[int(so.service)]].at, so.get("way_from", {})])
 			var stall_keys := []
 			for st in stalls:
 				if bool(st.get("staffed", false)) and int(st.service) < idx.size():
@@ -2076,8 +2076,35 @@ func _live_plan_of(tid: int) -> Dictionary:
 		plan.carriers.porter = live_porters(w)
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
+		_live_near(plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), GoodsLive.key_of(str(st.good))]), at_key, eff, int(C.get("carts", 0)) > 0)
+		var by_eff: Array = range(plan.links.size()).map(func(i): return [float(plan.links[i].eff), i])   # where two are in equal need the shortest way goes first
+		by_eff.sort()
+		plan.links = by_eff.map(func(e): return plan.links[e[1]])
 		Salting.plan(self, tid, w, plan, at_key, idx, eff)      # O7
 	return plan
+
+
+## O11 (29 Dec 2026): a maker's goods, or a catch, go to a store house. The stalls that sell them and are nearer than it (`near` of a landing, the nearest first) get what they need on the way: nobody
+## walks past a stall in need, and nobody has to bring it back there (LiveFish._to_the_near). Not where the player has said where to (Deliver to). stall_keys: [[key, good], ...] of the stalls with somebody at them.
+func _live_near(plan: Dictionary, stall_keys: Array, at_key: Dictionary, eff: Callable, carts: bool) -> void:
+	plan["sellers"] = {}
+	for s in stall_keys:
+		(plan.sellers.get_or_add(s[1], []) as Array).append(s[0])
+	if not bool(GoodsLive.cfg().get("near_first", true)):
+		return
+	for L in plan.landings:
+		var good := str(L.get("good", "fish"))
+		if not str(L.get("to", "")).begins_with("store:") or L.has("stock") or bool(L.get("there", false)) or not plan.sellers.has(good) or is_inf(float(L.eff)) or deliver_key(str(L.house).get_slice("#", 0), good) != "":
+			continue
+		var out := []
+		for k in plan.sellers[good]:
+			if at_key.has(k) and (at_key[k] as Vector2).distance_to(L.at) < float(L.eff):
+				var e := _way_eff(L.at, at_key[k], eff)
+				if e < float(L.eff):
+					out.append([e, k, (_cart_eff(L.at, at_key[k]) if _cart_way(L.at, at_key[k]) else INF) if carts else INF])
+		if not out.is_empty():
+			out.sort()
+			L["near"] = out
 
 
 var _angling: Angling
@@ -2114,6 +2141,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 	var foods: Array = NewTime.foods()
 	var stalls: Array = w.get("stalls", [])
 	var by_good := {}
+	var far_of := {}                                          # stall -> {house: how far}: the day's sum knows it (O11: so the nearest two are the nearest on foot, not in a straight line)
 	for st in stalls:
 		var g := str(st.good)
 		if g == "fish" or not (foods.has(g) or GoodsLive.has(GoodsLive.key_of(g))) or int(st.service) >= idx.size():
@@ -2128,6 +2156,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			by_good[g] = []
 		if not (by_good[g] as Array).has(k):
 			by_good[g].append(k)
+			far_of[k] = st.get("way_from", {})
 	for so in w.get("stores", []):
 		if int(so.service) >= idx.size():
 			continue
@@ -2209,7 +2238,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			var best := ""
 			var be := INF
 			var near: Array = (by_good[g] as Array).filter(func(k): return (at_key[k] as Vector2).distance_to(h.m) <= reach * 3.0)
-			near.sort_custom(func(a, b): return (at_key[a] as Vector2).distance_squared_to(h.m) < (at_key[b] as Vector2).distance_squared_to(h.m))
+			near.sort_custom(func(a, b): return [float(far_of[a].get(hid, INF)), (at_key[a] as Vector2).distance_squared_to(h.m)] < [float(far_of[b].get(hid, INF)), (at_key[b] as Vector2).distance_squared_to(h.m)])
 			for k in near.slice(0, int(NewTime.cfg.get("ways_tried", 2))):   # T5: the ways to the nearest two stalls only
 				var e: float = way.call(h.m, at_key[k])
 				if e < be:

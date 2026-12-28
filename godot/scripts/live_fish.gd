@@ -724,15 +724,51 @@ static func _boat_leg(T: Dictionary, e: LiveDay.Land, D: LiveDay, t: float) -> v
 		T.stuck[e.key] = str(cfg.words.no_way)
 		return
 	T.stuck.erase(e.key)
+	var rest := 0                                              # what a stall on the way still needs: nobody carries that past it
+	for s in e.near:
+		if n > rest:
+			rest += _to_the_near(T, e, s, n - rest, D, t)
+			n = D.have(e.key)[""] - e.keep
+	n -= rest
 	while n > 0 and WhoCarries.any_free(T, e.groups, t):
 		var helped: bool = t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001
 		var c := WhoCarries.choose(T, e.groups, n, not bool(L.get("landed", false)), t, helped)
 		if c == null:
 			return
 		_send(T, _take(T.places[e.key], mini(n, c.room)), e.key, e.to, float(L.eff if c.kind != "cart" else L.get("eff_cart", L.eff)), c.kind, WhoCarries.first_free(T, c, t), t, {"at": L.at})
-		n = D.have(e.key)[""] - e.keep
+		n = D.have(e.key)[""] - e.keep - rest
 		if e.to_heap:
 			n = mini(n, StockLive.room_at(T, e.to, e.good))
+
+
+## O11: up to n crates of a landing go to a stall that is nearer than the store house they are meant for, if it needs them: what its families still want today; and of goods that keep, a day's sale more, so
+## that it need not come back from the store house in the morning (but not while another stall that sells it has too little for today). Returns how many it still needs of those n that nobody is free to bring.
+static func _to_the_near(T: Dictionary, e: LiveDay.Land, near: Array, n: int, D: LiveDay, t: float) -> int:
+	var stall: String = near[1]
+	var need: Array = D.needs(stall, e.good)
+	var there: int = D.have(stall).get(e.good, 0) + D.on_road(stall + "|" + e.good)
+	var want: int = need[0] - there
+	if want < int(need[1]) + int(need[0]) - there and _keeps(e.good) and not (T.plan.get("sellers", {}).get(e.good, []) as Array).any(func(o): return o != stall and D.have(o).get(e.good, 0) + D.on_road(o + "|" + e.good) < int(D.needs(o, e.good)[0])):
+		want = int(need[0]) + int(need[1]) - there
+	want = mini(want, _cap_left(T, stall, e.good, "sent"))
+	if want <= 0:
+		return 0
+	want = mini(n, maxi(want, load_of("person", e.good)))       # (nobody walks for one crate when he can carry three)
+	while want > 0 and WhoCarries.any_free(T, e.groups, t):
+		var helped: bool = t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001
+		var c := WhoCarries.choose(T, e.groups, want, not bool(e.L.get("landed", false)), t, helped)
+		if c == null or c.kind == "cart" and is_inf(float(near[2])):
+			break
+		var k := mini(want, c.room)
+		_cap_note(T, stall, e.good, "sent", k)
+		_send(T, _take(T.places[e.key], k), e.key, stall, float(near[0] if c.kind != "cart" else near[2]), c.kind, WhoCarries.first_free(T, c, t), t, {"at": e.L.at})
+		want -= k
+	return want
+
+
+## Does this good keep from one day to the next? (Seafood does not.)
+static func _keeps(good: String) -> bool:
+	return not (RealCarry.cfg.fish.foods as Array).has(good)
 
 
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else the town's porters; a town's carts too where the lane has no steps. The stall in
