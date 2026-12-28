@@ -41,9 +41,6 @@ func forget() -> void:
 	_boxes_for = 0
 	_rounds = {}
 	_led = {}
-	_led_houses = {}
-	_blocks = []
-	_blocks_key = 0
 	_joints = PackedVector2Array()
 	_seen = 0
 	_kept = {}
@@ -311,7 +308,7 @@ func shorter(a: Vector2, b: Vector2, way: PackedVector2Array) -> PackedVector2Ar
 	if blocked.call(a) or blocked.call(b):
 		return way
 	var r := over_ground(a, [[b, _ground(b), 0.0]], d + float(cfg.round.beyond), blocked)
-	return r.pts if not r.is_empty() and float(r.effort) < by_lanes and _hit(r.pts).is_empty() else way
+	return r.pts if not r.is_empty() and float(r.effort) < by_lanes else way
 
 
 func _on_ramp(p: Vector2) -> bool:
@@ -342,7 +339,7 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 ## The same search a little at a time, for who has the time: afterwards round_terraces has it at once. `breathe` is asked now and then: it waits for the next picture
 ## when this one's time is up, and says true when the work is not wanted any more. (One long way round a grown town's terraces took 0.3 to 0.4 s in the cloud.)
 func round_terraces_ahead(way: PackedVector2Array, breathe: Callable) -> void:
-	await _round_houses(round_pans(await _round_them(way, breathe)), breathe)
+	await _round_them(way, breathe)
 
 
 func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
@@ -415,145 +412,6 @@ func round_pans(way: PackedVector2Array) -> PackedVector2Array:
 	return way if r.is_empty() else way.slice(0, from) + (r.pts as PackedVector2Array) + way.slice(to + 1)
 
 
-## O11 (29 Dec 2026): nobody walks through a house or a building: where a way leaves the lanes straight through one (a store house behind a row of houses: the nearest place on a lane is in front of the
-## row), it is led round, over open ground from its end to the place on the rest of the way that is least effort to get to. Where there is no such way it stays as it is: they get there all the same.
-func round_houses(way: PackedVector2Array) -> PackedVector2Array:
-	return _round_houses.call(way, Callable())
-
-
-func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
-	led = Rect2()
-	if way.size() < 2:
-		return way
-	var H: Dictionary = cfg.houses
-	if _hit(way).is_empty():
-		return way
-	var was := way
-	way = way.duplicate()                                      # (it is turned round in here)
-	for turned in 2:                                           # first where it comes to its end; then, the other way round, where it begins
-		var at := way.size() - 1
-		var hit := _hit(way)
-		for again in int(H.times):
-			var to := -1                                         # the last piece that goes through one, and the last point before that and those next to it
-			var from := -1
-			for i in range(at - 1, -1, -1) if not hit.is_empty() else []:
-				if _through(hit, way[i], way[i + 1]):
-					to = i + 1 if to < 0 else to
-					from = i
-				elif to >= 0 and way[i].distance_to(way[from]) > float(H.next):
-					break
-			if to < 0 or from == 0 and to < way.size() - 1 and turned == 0:
-				break
-			var ends := []                                       # as in _round_them, but only the last metres before it: so all who come this way ask the same
-			var back := 0.0
-			for i in range(from, -1, -1):
-				ends.append([way[i], _stand_y(way[i]), back, i - 1])
-				if i == 0 or back > float(H.back):
-					break
-				var d := way[i - 1].distance_to(way[i])
-				for k in range(1, ceili(d / 2.0)):
-					var p := way[i].lerp(way[i - 1], float(k) / ceili(d / 2.0))
-					ends.append([p, _stand_y(p), back + way[i].distance_to(p), i - 1])
-				back += d
-			for e in ends:                                       # (metres gone on the way before it is left)
-				e[2] = back - float(e[2])
-			var box := Rect2(way[to], Vector2.ZERO).expand(way[from]).grow(float(H.beyond))
-			led = box if led.size == Vector2.ZERO else led.merge(box)
-			ends = ends.filter(func(e): return box.has_point(e[0]))
-			var walls := _blocks.filter(func(S): return (S[0] as Rect2).intersects(box) and not _comes_out(S[1], way[0]) and not _comes_out(S[1], way[-1]))
-			var key := hash([way[to], ends.map(func(e): return e[0]), walls, Terraces.mark(), f.plots.half_w])
-			if not _led_houses.has(key):
-				var found: Dictionary = await _round_walls(way[to], ends, box, walls, breathe, int(H.most))
-				if found.has("given_up"):
-					return was
-				if _led_houses.size() > 600:
-					_led_houses = {}
-				_led_houses[key] = found
-			var r: Dictionary = _led_houses[key]
-			if r.is_empty():
-				at = from                                          # (no way round: look further back)
-			else:
-				var on: PackedVector2Array = r.pts.duplicate()
-				on.reverse()
-				var before := way.slice(0, int(ends[int(r.goal)][3]) + 1)
-				at = before.size()
-				way = before + on + way.slice(to + 1)
-				hit = _hit(way)
-			if at < 1:
-				break
-		way.reverse()
-	return way
-
-
-var led := Rect2()                                             # the ground the last round_houses looked at (empty: its way went through nothing)
-var _led_houses := {}                                          # what it found
-
-
-## The houses and buildings a way goes through, but for those it comes out of or ends at.
-func _hit(way: PackedVector2Array) -> Array:
-	var box := _box(way)
-	return _blocks.filter(func(S): return (S[0] as Rect2).intersects(box) and not Geometry2D.intersect_polyline_with_polygon(way, S[1]).is_empty() and not _comes_out(S[1], way[0]) and not _comes_out(S[1], way[-1]))
-
-
-## How high somebody stands on a way: on the lane, or on the ground beside it.
-func _stand_y(p: Vector2) -> float:
-	return maxf(f.lane_y_at(p), _ground(p)) if f.plots.lane_dist(p) < 1.0 else _ground(p)
-
-
-## Every house and building that stands, near the sea or not: [[its box, its outline], ...] (_solid has only those by the sea). A stall is none: one walks up to it.
-var _blocks := []
-var _blocks_key := 0
-func look_blocks() -> Array:                                    # (called with the walking map; what has come and what has gone since: [[box, outline], ...])
-	var list := []
-	for s in f.services:
-		if s.has("site") or s.has("pools") or Towns.is_stall(str(s.kind)) or Towns.has_piazza(str(s.kind)) or (cfg.houses.free as Array).has(str(s.kind)):
-			continue
-		list.append(PackedVector2Array(PlotField.service_shape(s)))
-	for h in f.plots.houses:
-		if _stands(h):
-			list.append(PackedVector2Array(h.poly))
-	var key := hash(list)
-	if key == _blocks_key:
-		return []
-	_blocks_key = key
-	var was := {}
-	for S in _blocks:
-		was[S[1]] = S
-	_blocks = list.filter(func(p): return p.size() > 2).map(func(p): return [_box(p, float(cfg.walls.keep)), p])
-	var other := []
-	for S in _blocks:
-		if not was.erase(S[1]):
-			other.append(S)
-	return other + was.values()
-
-
-## Does somebody at this spot come out of this house or building (inside it, or at its wall: the door)?
-static func _comes_out(poly: PackedVector2Array, p: Vector2) -> bool:
-	if Geometry2D.is_point_in_polygon(p, poly):
-		return true
-	for i in poly.size():
-		if Geometry2D.get_closest_point_to_segment(p, poly[i - 1], poly[i]).distance_squared_to(p) < 0.09:
-			return true
-	return false
-
-
-## Does the straight way from p to q lead through one of these houses or buildings? Not where a lane leads through it.
-func _through(blocks: Array, p: Vector2, q: Vector2) -> bool:
-	var least := float(cfg.houses.least)
-	var box := Rect2(p, Vector2.ZERO).expand(q)
-	for S in blocks:
-		if not (S[0] as Rect2).intersects(box):
-			continue
-		var inside := 0.0
-		for piece in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([p, q]), S[1]):
-			var mid: Vector2 = (piece[0] + piece[-1]) * 0.5
-			if f.plots.lane_dist(mid) > f.plots.half_w:
-				inside += (piece[0] as Vector2).distance_to(piece[-1])
-		if inside > least:
-			return true
-	return false
-
-
 var _led := {}                                                 # what _round_walls and round_pans found
 
 
@@ -607,7 +465,7 @@ func rise_of(a: Vector2, b: Vector2, enough := INF) -> float:
 ## rises more than rise[1] metres in a metre, and what rises more than rise[0] only where every gentler way is much longer; not along the very edge of a terrace where
 ## there is room. {goal, pts} or {}. Squares of 1 m; at his terraces every step is looked at closely.
 ## `breathe`: as in round_terraces_ahead; {given_up} = it said so.
-func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: Callable, most_ := 0) -> Dictionary:
+func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: Callable) -> Dictionary:
 	if goals.is_empty():
 		return {}
 	var T: Dictionary = cfg.terraces
@@ -626,20 +484,14 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: C
 		to = to.expand(goals[g][0])
 	var ys := {Vector2i.ZERO: _ground(a)}
 	var on := {}                                                # square -> 0 = nothing steep of a terrace there, 1 = a rise, 2 = at the edge of one, 3 = nobody walks there
-	for S in walls:                                              # (the squares in a house, once for each house)
-		var r0 := Vector2i((((S[0] as Rect2).position.max(box.position) - a) / cell).floor())
-		var r1 := Vector2i((((S[0] as Rect2).end.min(box.end) - a) / cell).ceil())
-		for x in range(r0.x, r1.x + 1):
-			for y in range(r0.y, r1.y + 1):
-				if not on.has(Vector2i(x, y)) and _in_walls(a + Vector2(x, y) * cell, [S], keep):
-					on[Vector2i(x, y)] = 3
-	var hilly := Terraces.some
 	var look := func(c: Vector2i) -> int:
 		if not on.has(c):
 			var p := a + Vector2(c) * cell
 			ys[c] = _ground(p)
 			on[c] = 0
-			if hilly:
+			if _in_walls(p, walls, keep):
+				on[c] = 3
+			else:
 				for o: Vector2 in [Vector2(cell, cell), Vector2(-cell, cell), Vector2(cell, -cell), Vector2(-cell, -cell)]:
 					if not Terraces.walls_at(p + o * 0.5).is_empty():
 						on[c] = 1
@@ -657,7 +509,7 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: C
 	var heap := [[0.0, 0, Vector2i.ZERO]]
 	look.call(Vector2i.ZERO)
 	var looked := 0
-	while not heap.is_empty() and looked < (most_ if most_ > 0 else int(T.most)):
+	while not heap.is_empty() and looked < int(T.most):
 		if breathe.is_valid() and looked & 15 == 0 and await breathe.call():
 			return {"given_up": true}
 		var top: Array = Households._pop(heap)
@@ -674,7 +526,7 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: C
 			for i in back.size() - 1:
 				most = maxf(most, rise_of(back[i], back[i + 1]))
 			var pulled: PackedVector2Array = await _pulled_round(PackedVector2Array(back), walls, most, breathe)
-			return {"goal": g, "pts": pulled, "looked": looked} if not pulled.is_empty() else {"given_up": true}
+			return {"goal": g, "pts": pulled} if not pulled.is_empty() else {"given_up": true}
 		var c: Vector2i = top[2]
 		if done.has(c):
 			continue
