@@ -44,7 +44,7 @@
  "house": {
   "about": "UI3 (28 Dec 2026): the house card (scripts/cards/home_card.gd, after docs/mockups/new-cards/house-*.png). picture = its height, small = the same when there are more than `many` lines of needs; row, fam = the height of a line of needs and of a family (and small_row, small_fam then); pick_side = the width of the list of works; look_s = seconds between two looks at what the families do while it is open. shot = the picture of the house: turn (degrees beside its front), down (degrees from above), lens, room (how much round it), times (points for each point of the card). need_pics: a need -> its picture; need_names: its name on the card, where data/ui.json has no short one. A need that is in neither list shows under its own name.",
   "picture": 146, "small": 96, "many": 6, "row": 52, "small_row": 46, "fam": 50, "small_fam": 40, "pick_side": 430, "look_s": 0.5,
-  "shot": {"turn": 32, "down": 20, "lens": 24, "room": 1.12, "times": 2.0},
+  "shot": {"turn": 32, "down": 20, "lens": 24, "room": 0.74, "times": 2.0},
   "need_pics": {"food2": "food", "food3": "food", "faith": "shrine", "cloth": "fibre_gatherer", "clothing": "clothing_workshop", "oil": "olives", "delicacy": "salted_fish", "piazza": "piazzetta", "luxury": "trade_post"},
   "need_names": {"food": "Food", "food2": "Second food", "food3": "Third food", "fuel": "Firewood", "faith": "Shrine", "chapel": "Chapel", "church": "Church", "cloth": "Cloth", "clothing": "Clothing", "osteria": "Osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "Delicacy", "piazza": "Piazza", "luxury": "Luxury", "water": "Water"}
  },

@@ -33,9 +33,7 @@ func run(m) -> void:
 		if f.house_id(h) == id:
 			f.picked = h.m
 			f._fill_picker()
-			f.card_tab = 2
-			f._fill_picker()
-			f.picker.visible = true
+			(f.picker_box.get_node("HomeCard") as HomeCard).open_side("work", true)   # UI3
 			print("Shots: ", f.card_tabs(h).function, f.card_tabs(h).people.map(func(p): return p.lines[0].words))
 	await _snap(m, "card")
 	print("Shots: done")

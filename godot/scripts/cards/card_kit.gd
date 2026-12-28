@@ -375,7 +375,7 @@ static func head_two(parent: Node, title: String, beside: String, under: String,
 	m.add_theme_constant_override("margin_right", 6)
 	head.add_child(m)
 	var h := row(m, 0)
-	var v := column(h, -4)
+	var v := column(h, 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	var top := row(v, 10)

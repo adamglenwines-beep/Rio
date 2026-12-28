@@ -373,8 +373,10 @@ func _upgrade() -> void:
 			words(v, str(U.top_words) if str(U.top_words) != "" else str(GameUI.cfg.house_card.new.words.top)))
 	else:
 		var ready: bool = not bool(U.blocked)
-		b = CardKit.bar(m, "UpgradeHouse", "      " + say("up") % int(U.level), "go" if ready else "no", _approve, 48)
+		b = CardKit.bar(m, "UpgradeHouse", say("up") % int(U.level), "go" if ready else "no", _approve, 48)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+			b.get_theme_stylebox(st).content_margin_left = 52
 		b.set_meta(&"ready", ready)
 		var i := CardKit.picture(b, CardKit.mark("up_house", "white" if ready else "off", 28), 28)
 		i.position = Vector2(12, 10)
