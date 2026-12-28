@@ -1305,8 +1305,6 @@ func _each_picture(delta: float) -> void:
 	if _toast_t > 0.0:
 		if strip and strip.visible:                      # sit just above the strip, however tall it is
 			toast_panel.offset_bottom = strip.position.y - get_viewport().get_visible_rect().size.y - 10.0
-		if _big:
-			_toast_clear()
 		_toast_t -= delta
 		if _toast_t <= 0.0:
 			toast_panel.visible = false
@@ -1328,24 +1326,10 @@ func _big_card(open_: bool) -> void:
 	var map = field.get_parent().get("sea_map_panel")
 	if map is Control:
 		map.visible = not open_
-	if open_:                                                  # a message stands between the top bar and the card meanwhile (FIX1: it stood in the card's blue head, over its title and its pages' names)
+	if open_:                                                  # a message stands in the card's blue head meanwhile
 		toast_panel.offset_bottom = float(cfg.big_card.toast) - get_viewport().get_visible_rect().size.y
 	else:
 		toast_panel.offset_bottom = -196
-		_toast_beside(0.0)
-
-
-## FIX1: a long message over a big card moves to the left, clear of the clock and the speed buttons.
-func _toast_clear() -> void:
-	var over := 0.0
-	if clock_plate != null and clock_plate.is_visible_in_tree():
-		over = (get_viewport().get_visible_rect().size.x + toast_panel.get_combined_minimum_size().x) * 0.5 + 8.0 - clock_plate.get_global_rect().position.x
-	_toast_beside(-maxf(over, 0.0))
-
-
-func _toast_beside(x: float) -> void:
-	toast_panel.offset_left = x
-	toast_panel.offset_right = x
 
 
 ## The pop-up for the clicked house or building stands beside it: to its right if there is

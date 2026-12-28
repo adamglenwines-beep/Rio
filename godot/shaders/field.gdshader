@@ -68,6 +68,9 @@ uniform vec3 use2_core = vec3(0.8, 0.75, 0.68);
 uniform float use2_mottle = 1.6;
 uniform vec3 use2_grass = vec3(0.62, 0.7, 0.5);
 uniform vec3 use2_stones = vec3(0.5, 1.35, 0.6);
+// LOOK23C: islands of grass in worn earth (ground.json use.two.isles; GroundUse.bare_at reckons the same)
+uniform vec4 use3_isles = vec4(0.14, 0.53, 0.66, 0.0);      // how small, begins, whole, how strong
+uniform vec2 use3_keep = vec2(0.62, 0.85);
 // Rock and pebbles (v1.47, data/ground.json -> rock). One file holds both, to stay inside the
 // browser's limit on textures per material: cliff rock in the colour, beach pebbles (grey) in
 // the alpha. Rock is looked up from the three sides and mixed by which way the ground faces, so
@@ -265,7 +268,9 @@ void fragment() {
 		worn = max(worn * mix(use_rim.x, use_rim.y, smoothstep(0.0, 0.5, used2.r)), used2.r);
 		if (worn > 0.0) {
 			float on_way = clamp(used2.g * 4.0, 0.0, 1.0);      // (a track fades out into the grass, with loose patches, where a worn place has a ragged rim)
-			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.47).r - 0.42) * use2_ragged * (1.0 - 0.5 * on_way)) * min(1.0, worn * 3.0);
+			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.47).r - 0.42) * use2_ragged * (1.0 - 0.5 * on_way)
+				- use3_isles.w * smoothstep(use3_isles.y, use3_isles.z, texture(noise_tex, wp.xz * use3_isles.x + vec2(0.23, 0.47)).r)
+				* (1.0 - smoothstep(use3_keep.x, use3_keep.y, max(used2.r, wear_here.r))) * (1.0 - smoothstep(0.05, 0.3, used2.g))) * min(1.0, worn * 3.0);
 			inside = worn;
 			by_earth = smoothstep(0.02, 0.4, used2.r) * mix(0.35, 1.0, smoothstep(use2_edge.x - 0.45, use2_edge.x, worn));
 			worn = smoothstep(use2_edge.x - use2_soft * on_way, use2_edge.y + use2_soft * on_way, worn);

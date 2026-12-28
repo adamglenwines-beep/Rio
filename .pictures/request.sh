@@ -1,7 +1,5 @@
-AT='/home/user/wt/fixa'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/lookc'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lookc'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/fixa-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-fixa'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/lookc/s1.log' '/tmp/claude-0/s/694582732614/scratchpad/lookc/stones.sh' 's1' 'late' '--hours=12,16' '--views=162:-40:110,162:-40:40')

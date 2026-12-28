@@ -364,13 +364,6 @@ func lines() -> void:
 	line("all kept back", with({"levels": {"d": 3}, "stock": {"fibre": 20}, "+": [svc("clothing_stall", 138), house("ws", 155, "clothing_workshop", 1)], "book": {"reserves": {"fibre": 30}}}), "clothing",
 		{"words": "Bring in more fibre", "why": "no_input"}, "Keep back less")
 	line("fish enough", with({"levels": {"d": 2}}), "fish", {"words": "Add 1 fisher family", "why": "add"}, "")
-	# FIX1: nothing to build or add, but why they went without is said (before: "Short by 6 families" and nothing beside it)
-	var ropes_ok := {"levels": {"d": 3}, "stock": {"fibre": 90}, "+": [svc("clothing_stall", 138), house("ws", 155, "clothing_workshop", 2)]}
-	why_short("fish, and other food too", healthy(), "fish", 1.0)
-	why_short("any food at all", healthy(), "food", 1.0)
-	why_short("too few hands make food", with({"@fish": {"families": 1}, "@fish_stall": {}, "+": [house("e", 142, "home", 9), house("f", 143, "home", 9)]}), "food", 9.0)
-	why_short("clothing, makers enough", with(ropes_ok), "clothing", 1.0)
-	why_short("firewood, all have bought", healthy(), "fuel", 1.0)
 	line("no line for this cause", with({"plan": forbidden}), "fish", {"words": "Get it to the stalls", "why": "stalls"}, "Get it to the stalls")
 	FixFacts.facts = Callable()
 	for w in [["olive grower", "Add an olive grower family"], ["anchovy fisher", "Add an anchovy fisher family"], ["potter", "Add a potter family"]]:
@@ -394,16 +387,6 @@ func line(name: String, town: Dictionary, key: String, was: Dictionary, now: Str
 	var got := FixFacts.better([0], {"key": key, "short": 1.0, "made": 0.0, "stopped": false}, was)
 	var words := str(got.get("words", ""))
 	ok(words.begins_with(now) if now != "" else words == "", "%s: %s asked, %s said" % [name, now, str(got)])
-
-
-## FIX1: the screen has no line of what to do, and families go without: it says why, and that it is a reason.
-func why_short(name: String, town: Dictionary, key: String, short: float) -> void:
-	var C := lived(town)
-	FixFacts.facts = func(_t) -> Dictionary: return C
-	var R := {"key": key, "short": short, "made": 5.0, "stopped": false}
-	var got := FixFacts.reason([0], R)
-	print("  %s: %s (%s)" % [name, got.get("words", "-"), got.get("sub", "")])
-	ok(str(got.get("words", "")) != "" and bool(got.get("tells", false)), "%s: a reason is said (%s)" % [name, got])
 
 
 ## What needs no fault in the town, and what the finder must not claim.
