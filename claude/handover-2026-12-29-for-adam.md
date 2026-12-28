@@ -189,6 +189,7 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.483 | Salt pans, on Palmaria or Giannutri | [pans](../docs/progress/adam-feedback-2026-12-28/salt-pans.jpg) | Nothing planned |
 | v1.484 | The cart shed, back again | [shed](../docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg) | N26 will set it into the slope |
 | v1.485 | Earth beside steps, from close by | [steps](../docs/progress/adam-feedback-2026-12-28/o1c-earth-beside-steps.jpg) | Finer gravel by the treads, a few large sunken slabs, softer ledges |
+| v1.490 | Stairs you place yourself | [stairs](../docs/progress/adam-feedback-2026-12-28/n5-stairs-you-place.jpg) | Honey-coloured sides, worn earth at the foot, a rusty rail here and there |
 | v1.488 | The box of F1 and its button in the Menu | [F1](../docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg) | A bolder icon |
 | v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
 <!-- looks rows end -->
