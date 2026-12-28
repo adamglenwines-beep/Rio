@@ -1,0 +1,34 @@
+{
+ "about": "N41 (28 Dec 2026): the night sky. scripts/night_sky.gd reads this and tells shaders/sky.gdshader. The stars are worked out in the shader; the Milky Way is a picture of our own (textures/milky_way.png, made by tools/sky/make_milky_way.py). Colours are red, green, blue from 0 to 1.",
+ "sky": {
+  "about": "The night's own blue: top = overhead, low = at the horizon. Only the sky; the town, the sea and the hills keep their own night colours. comes: from how many hours after sunset (18:00) to how many it takes over from the evening's colours; in the morning the same, backwards.",
+  "comes": [0.3, 1.3],
+  "top": [0.075, 0.12, 0.195],
+  "low": [0.185, 0.225, 0.29]
+ },
+ "stars": {
+  "about": "light: how bright the stars are (1 = as made; more, and they outshine the town's windows). twinkle: how much their light wavers, 0 = not at all. come_out: how many hours after sunset the first star is seen, and when all of them are out (sunset is at 18:00; in the morning the same, backwards).",
+  "light": 1.0,
+  "twinkle": 0.3,
+  "come_out": [0.4, 1.9]
+ },
+ "milky_way": {
+  "about": "light: how bright the band is, 0 = none. heart_way: where its bright heart stands at midnight, in degrees from the south towards the east. heart_high: how high, in degrees above the horizon. lean: how steeply the band climbs from there to the upper left, in degrees (0 = flat along the horizon, 90 = straight up).",
+  "light": 0.26,
+  "heart_way": 52.0,
+  "heart_high": 7.0,
+  "lean": 42.0
+ },
+ "turn": {
+  "about": "How far the whole sky turns from evening to morning, in degrees. The real sky turns half round, but a night lasts 25 seconds here: that would be a spinning top. ease: how softly it follows the clock, in seconds.",
+  "degrees": 12.0,
+  "ease": 0.8
+ },
+ "clouds": {
+  "about": "The clouds at night, in front of the stars. cover: how much of the sky they take (by day it is 0.5). thick: how much of the stars a cloud hides (by day 0.88). lit, shade: the colours of their thin and their thick parts.",
+  "cover": 0.4,
+  "thick": 0.7,
+  "lit": [0.21, 0.24, 0.32],
+  "shade": [0.085, 0.12, 0.195]
+ }
+}

@@ -80,12 +80,12 @@ func run(main) -> void:
 	if hm != null:
 		print("Furniture: the maker's card: ", JSON.stringify(f.card_facts(hm)).left(1500))
 	# 2. a limit: they rest
-	b.get_or_add("limits", {})["furniture"] = 5
+	Limits.of(b).limits["furniture"] = 5
 	for d in 8:
 		_day()
 	_say(tid, days + 8)
 	ok(int(LiveFish.there(T).get("furniture", 0)) <= 5 + 6, "with a limit of 5 they rest: %d lie there" % int(LiveFish.there(T).get("furniture", 0)))
-	b.limits["furniture"] = 40
+	Limits.of(b).limits["furniture"] = 40
 	# 3. a boat to the second town: it gets a store house and four families at level 3 when it has none
 	var to := -1
 	for o in Towns.ids():

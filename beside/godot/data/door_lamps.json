@@ -1,0 +1,11 @@
+{
+ "about": "U3 (25 Dec 2026): the lamp beside a house's door lights the wall and the ground in front of it from dusk to dawn, as the lime kiln's fire does (scripts/door_lamps.gd). colour; energy = how strong; range = how far it reaches, in metres; attenuation = how quickly it falls off (higher: a smaller, brighter pool); specular = how much it shines on wet or smooth stone; at = where the light sits, from the lamp's foot on the wall: along it, up, out of it (metres). fade: from so many metres from the camera a lamp's light goes out over so many metres more (the lamp itself still glows). No shadows: a real light with shadows for every door would cost far too much. Which doors have a lamp: kit.json, rules.fixings.lamp.",
+ "on": true,
+ "colour": [1.0, 0.7, 0.38],
+ "energy": 0.6,
+ "range": 5.5,
+ "attenuation": 1.3,
+ "specular": 0.25,
+ "at": [0.0, -0.05, 0.4],
+ "fade": {"from": 190.0, "over": 60.0}
+}
