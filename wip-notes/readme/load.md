@@ -1,0 +1,9 @@
+- **A loaded town is calm much sooner** (LD1). The ways people, carts and boats take are now saved with the game. Before, all of them were worked out anew after every load, although the town was just as it was saved.
+- **Big town (630 families, 246 boats):** the boats' ways are there 1.3 seconds after they are begun, not 75. The first long stop is 0.4 seconds, not 3.1. Slow pictures last about 10 seconds, not 40 to 60. Town of 270: boats 0.8 seconds, not 38; slow for about 10 seconds, not 20.
+- **The same ways come out.** Each kept way was compared with one worked out afresh, and three towns played two days from the same load, before and now: the same coin, goods, families and levels.
+- **Nothing old is ever used.** The save notes what the ways hang on (ground, lanes, buildings, berths, boats, and the rules for finding ways). If anything differs, they are worked out as before. Build something right after a load and the ways follow it.
+- **Boats' days come round again.** The last six kinds of day are remembered, so a morning like an earlier one needs no planning.
+- **The save** is 48 to 300 kB bigger (big town: 1.9 to 2.2 MB) and is put together in 1 to 10 ms more; the packing is done beside the game.
+- **The first load of a save made before this version is as slow as ever.** Save it once and the next load is quick.
+- Still slow: the first 5 seconds of a very big town (about 80 ms a picture).
+- To compare: start with `--nokept`. Code: `scripts/kept_ways.gd`, `boat_ways.gd`, `sea_traffic.gd`. Number: `ways_new_ms` in `data/live_view.json` (20, was 50). Test: `tests/kept_ways_test.gd`.

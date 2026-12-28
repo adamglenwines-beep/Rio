@@ -105,6 +105,7 @@ var after_parts: Array = []               # after_refresh in pieces, set by main
 const Pace := preload("res://scripts/pace.gd")
 var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames
 var _step_runs := false
+var _laid := []                             # the lane just finished, shown as it was drawn until the real one is there (_draw_preview)
 var _behind := false                        # N5c: something new stands in the picture already, and the town has still to be worked out for it (refresh_soon)
 var _step_on := []                        # V3: the step that has been begun and not finished ([] = none); it stays first in _steps until it is done
 var _frames_up := 0
@@ -152,6 +153,10 @@ var press_house = null                     # O2: the house under the pointer whi
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var place_help: PlaceHelp                    # PL1: levels, arrows and visits while placing
+var dry_payer := -1                          # PL1: the town that would pay for the building in hand (-1: it did not come to that)
+var dry_footing := 0                         # PL1: the stone more it would take for a footing in the water
+var dry_way := Vector2.ZERO                  # PL1: which way a harbour building in hand would run
 var deliver_view: DeliverView               # O12: "Deliver to" on the map
 var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5

@@ -1,0 +1,7 @@
+- **Calmer piazza stones (LOOK3).** The big slabs of the piazzas are a third smaller, and closer to each other in colour: fewer dark and reddish ones beside pale ones, and softer joints. The floor keeps its own colour, its worn tracks, its dirt and its weeds.
+- The paved ground beside placed buildings is the same stone, so it changes along.
+- **Not touched:** house walls (Gorgona's green stone too), lanes, stairs and quays.
+- **Switch:** Test tools, "Piazza stones: new / old", at once. `--oldstones` starts with the old ones.
+- **Cost:** the same shader, pictures and shapes with other numbers: no draw call and no triangle more.
+- Numbers: `calmer` in `data/piazza_look.json` (`tile_m` = the size, `vary` = how different the stones are). Code: `scripts/stone_wall.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd` (pictures).
+- Picture: `docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg`.
