@@ -886,6 +886,16 @@ func way_effort(a: Vector2, b: Vector2) -> float:
 	return had[1]
 
 
+## N5b: the way a cart goes: the shortest without steps (it was seen on the way of those on foot, up and down any steps on it); track_way where there is none.
+func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	walk_facts()                                              # (F1: forgets the ways found on another map)
+	var key := "c" + _way_key(a, b)
+	if not _land_ways.has(key):
+		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
+		_land_ways[key] = feet().round_pans(w) if w.size() >= 2 else track_way(a, b)
+	return _land_ways[key]
+
+
 func _way_key(a: Vector2, b: Vector2) -> String:
 	return "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 
@@ -1928,6 +1938,9 @@ func _live_plan_of(tid: int) -> Dictionary:
 				if is_inf(e0):
 					e0 = eff.call(at_key[fk], at_key[tk])
 				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [str(stalls[ks].good)]})
+				if plan.links[-1].cart and int(C.get("carts", 0)) > 0:      # N5b: its own way may be longer
+					var p := cart_way(at_key[fk], at_key[tk])
+					plan.links[-1]["eff_cart"] = Track.effort_of(p, feet().heights(p))
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var sv_i := int(str(li.from).get_slice(":", 1))
 			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
@@ -2507,7 +2520,7 @@ func _harbour_first() -> bool:
 
 
 func _live_key() -> String:
-	return "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths()]
+	return "%d/%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths(), Ramps.version]   # (N5b: with the stairs and ramps he placed: carriers and shoppers went on by the old ways until a lane was drawn or the next day's sum came)
 
 
 ## Y2 (26 Dec 2026): where the fishing boats lie, as one number: a boat that gets another berth in the middle of a day lands its fish by that one. Worked out again only when a
@@ -2617,7 +2630,7 @@ func _works_ways_ahead() -> bool:
 var _works_asked := {}                     # whose way has been asked for ahead (whether it was used or not)
 ## The efforts are of these lanes and buildings; with others they are forgotten.
 func _works_forget() -> void:
-	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	var sig := "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), Ramps.version]
 	if sig != _works_eff_sig:
 		_works_eff_sig = sig
 		_works_eff = {}
