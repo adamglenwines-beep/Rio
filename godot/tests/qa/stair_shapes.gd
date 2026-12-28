@@ -126,11 +126,11 @@ func _walk() -> void:
 	Step.cfg()["secs"] = 60.0
 
 
-## Does a way go over the ground without a jump, and through no side of the stairs?
+## Does a way go over the ground without a jump (off a low kerb they step anywhere), and through no side of the stairs?
 func _soft(p: PackedVector2Array, parts: Array) -> bool:
 	var fine := Movers._fine(p, 0.3)
 	for i in range(1, fine.size()):
-		if absf(f.walk_y(fine[i]) - f.walk_y(fine[i - 1])) > 0.3 or parts.any(func(q): return Geometry2D.is_point_in_polygon(fine[i], Shape.strip(q, 0.0))):
+		if absf(f.walk_y(fine[i]) - f.walk_y(fine[i - 1])) > 0.62 or parts.any(func(q): return Geometry2D.is_point_in_polygon(fine[i], Shape.strip(q, 0.0))):
 			return false
 	return true
 

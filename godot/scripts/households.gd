@@ -576,7 +576,7 @@ func up_bank(at: Vector2, y: float, to: Vector2, to_y: float) -> bool:
 		var up := absf(y - float(B[2])) < absf(to_y - float(B[2]))      # (which of the two stands on the road)
 		var hi := at if up else to
 		var lo := to if up else at
-		if absf((y if up else to_y) - float(B[2])) < 0.6 and hi.distance_to(B[0]) < float(B[3]) and lo.distance_to(B[1]) < float(B[3]):
+		if (absf((y if up else to_y) - float(B[2])) < 0.6 or absf(y - to_y) > 0.6) and hi.distance_to(B[0]) < float(B[3]) and lo.distance_to(B[1]) < float(B[3]):
 			return true
 	return false
 
