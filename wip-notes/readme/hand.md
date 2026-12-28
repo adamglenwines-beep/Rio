@@ -7,4 +7,4 @@
 - Mended with it: a landed good that was sent to another store house (the first was full or did not take it) still used the first one's answer about whether a cart can go there and how far that is.
 - Numbers: `speed.handcart`, `loads.handcart` and `handcart` in `data/real_carry.json`; the load in the cart: `hand` in `data/cart_loads.json`. The rule is `sooner()` in `scripts/who_carries.gd`; the picture is `scripts/hand_carts.gd`.
 - Tests: `tests/hand_cart_test.gd` (rules and whole days), `tests/qa/hand_carts.gd` (in a saved town: `--changes`, `--days=`, `--frames=`, `--keep=` and `--cartpics`).
-- Pictures: `docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg` (in the town), `hc1-the-carts-close.jpg` (what they carry).

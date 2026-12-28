@@ -510,3 +510,8 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 ## Two traps when testing (28 Dec 2026, HI1 and TREE1)
 - The sea's paint IS its `material_override` (`scripts/sea.gd`): a test that paints things grey must put back the material that was there, not `null`. Tests 010, 012 and 015 on Adam's PC did not, and timed a blank sea from halfway on.
 - `lod_bias` 128 does not protect leaf cards from Godot's simplifying; only `generate_lods=false` in the model's `.import` file does.
+
+## Leaves: stored once, and without Godot's simpler copies (28 Dec 2026, v1.524)
+- **Godot's simpler copies take whole leaf cards off a tree**, because a card is only two triangles. It showed from about 300 m at High, 150 m at As now and 60 m at Low. This is the one exception to "do not build hand-made far copies": leaves get a copy of our own (every other card, 1.41 times as large).
+- **A front and a back card can be stored once** and drawn from both sides (`cull_disabled` and `if (!FRONT_FACING) NORMAL = -NORMAL`): the same look for half the triangles.
+- A mesh rebuilt with `add_surface_from_arrays` leaves Godot's own copies behind, so no import setting is needed.

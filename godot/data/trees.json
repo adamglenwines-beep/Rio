@@ -2,6 +2,10 @@
  "about": "The five trees (v1.230, scripts/island_trees.gd; models tools/kit/props/TREES.md). Drawing only: no rule reads them. near: metres from the camera at which a group changes from all its leaves to the light far leaves; range: where it stops being drawn. The game builds the same trees every time from seed. clear: metres round a trunk that must be free of lanes, houses, yards and placed buildings, or the tree is not shown. spring_clear / resource_clear: wild trees keep this far from springs and from the edge of resource places.",
  "seed": 1216,
  "group": 48.0,
+ "thin": {
+  "about": "LEAF1: the leaves far off are drawn whole (Godot's own simpler copies threw cards away and the trees went bare). Very far off every other card is left out and the others are drawn 'bigger' times as large, so that the crown stays as full. copy: when; 0.12 is from about 300 m at High, 150 m at As now, 60 m at Low; larger = later. whole: kinds that never get this.",
+  "copy": 0.12, "bigger": 1.41, "whole": ["palm"]
+ },
  "near": 85.0,
  "near_web": 60.0,
  "range": 700.0,

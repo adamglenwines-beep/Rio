@@ -1,0 +1,9 @@
+- **Piazza stones, second round (LOOK3).** In full sun the floor of a piazza was one pale even sheet. Now it looks used, and it is still calm.
+- **Worn paler ways** run from stall to stall, and to the stairs and lanes. Build or remove a stall and they follow.
+- **Darker and browner** under the stalls and in a broad uneven band along the walls. A little moss on the side that lies in shade.
+- These are large soft differences. Single stones stay as alike as they were after the first round.
+- **Not touched:** house walls (Gorgona's green stone too), lanes, stairs, quays, and the paving beside buildings.
+- **Switch:** Test tools, "Piazza stones: new / old", at once. Old = as before v1.517.
+- **Cost:** no draw call, triangle or picture more. Old against new in turns (on a machine without a graphics card): the same within the noise, at most 2% where the floor fills the picture. Not yet timed on your PC.
+- Numbers: `calmer`, `life` in `data/piazza_look.json` (each explained there). Code: `shaders/paving.gdshader` (`life`), `scripts/stone_wall.gd`, `scripts/field/field_drawing.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd` (pictures, and time with `--cost`).
+- Pictures, oldest, round 1, round 2: `docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg` and `look3b-close-by.jpg`.

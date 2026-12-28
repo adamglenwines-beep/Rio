@@ -1460,6 +1460,38 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Numbers: `data/ground.json`, `use`, `two`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`. Check: `tests/qa/ground_use.gd`.
 - Pictures, the oldest, the first round and now: `docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg` and `look2b-2-close-by.jpg`.
 
+## v1.524 · Trees keep their leaves from high up
+- From high up the trees keep their leaves. At As now, Medium and Low the cypresses had lost their foot, and the carobs, figs, olives and oleanders had gone thin or bare.
+- The reason: Godot makes simpler copies of every model for far away, and for trees it threw leaves out. Those copies are no longer used for leaves.
+- It costs your graphics card nothing: each leaf was stored twice, front and back. Now it is stored once and drawn from both sides, so the leaves of these trees need half the triangles.
+- Very far off every other leaf is left out and the others are drawn larger, so that the tree stays just as full. When this starts, and how much larger: `thin` in `godot/data/trees.json`.
+- Close by, and at High from your usual height, the trees look as before. They stand where they stood.
+- The stone pine, the lemon, the bushes and the flowers in pots did not have this fault and are as they were.
+
+## v1.525 · A piazza floor that people walk on
+- **Piazza stones, second round (LOOK3).** In full sun the floor of a piazza was one pale even sheet. Now it looks used, and it is still calm.
+- **Worn paler ways** run from stall to stall, and to the stairs and lanes. Build or remove a stall and they follow.
+- **Darker and browner** under the stalls and in a broad uneven band along the walls. A little moss on the side that lies in shade.
+- These are large soft differences. Single stones stay as alike as they were after the first round.
+- **Not touched:** house walls (Gorgona's green stone too), lanes, stairs, quays, and the paving beside buildings.
+- **Switch:** Test tools, "Piazza stones: new / old", at once. Old = as before v1.517.
+- **Cost:** no draw call, triangle or picture more. Old against new in turns (on a machine without a graphics card): the same within the noise, at most 2% where the floor fills the picture. Not yet timed on your PC.
+- Numbers: `calmer`, `life` in `data/piazza_look.json` (each explained there). Code: `shaders/paving.gdshader` (`life`), `scripts/stone_wall.gd`, `scripts/field/field_drawing.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd` (pictures, and time with `--cost`).
+- Pictures, oldest, round 1, round 2: `docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg` and `look3b-close-by.jpg`.
+
+## v1.526 · Curved breakwalls, and piers from them
+- **Breakwalls can curve.** The Breakwall tool has the same two buttons as the quay: Curved and Straight (or press V while drawing). You can switch between corners, so one wall can have both. The stones follow the curve without gaps, and the big boulders stay on the sea side.
+- **Piers can start anywhere on a breakwall:** from the harbour side, from the open sea side, and from its end. Choose the Pier tool, click on the wall, then click out over the water. A pier that is nearly square to the wall snaps to square; it may lean up to 40 degrees.
+- A pier on a wall lies a little lower than the wall, so a short sloping boardwalk leads down to it. The boulders under it lie low.
+- **People, mules and carts walk along the wall to the pier,** and goods that a boat lands there are carried back along the wall into town. The wall must join the land by a way people can use. If it does not, the pier is refused and the game says why.
+- **Boats find their way round a curved wall.** They tie up at a pier on a wall as at any other. If a wall shuts the water in so that no boat can get to the pier, you are told.
+- The end of a standing wall catches your click, so a second wall joins it neatly.
+- **A wall with a pier on it cannot be deleted** until the pier is gone.
+- Not allowed: a curve so tight that the stones would run into each other, and a wall that touches itself.
+- Still to come: calm water behind the wall that looks and works the same (no breaking waves inside, boats unloaded faster).
+- **Checks:** `breakwall_curve_test`, `tests/qa/bay.gd` (builds a curved wall with three piers in a saved town, sails boats, brings goods, saves and loads, deletes).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg` and `bw1-piers.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

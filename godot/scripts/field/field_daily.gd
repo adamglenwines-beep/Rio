@@ -549,7 +549,10 @@ func begin_site(placed: Dictionary) -> String:
 	_save_services()
 	_pier_sig = "-"
 	_sync_pier_blocks()
-	refresh(false)
+	if str(placed.kind) in ["pier", "breakwall"]:             # BW1
+		_built_out(placed)
+	else:
+		refresh(false)
 	var name := str(Households.cfg.services[placed.kind].name)
 	var got := {}
 	for g in HarbourSite.GOODS:
@@ -1091,7 +1094,7 @@ func haul_spot(tid: int) -> Vector2:
 				mine = mine or Piers.dist(Piers.line_of(o, dock_length() - Piers.head()), dh.at) <= float(Piers.cfg.joined_within)
 			if mine:
 				for o in grp:
-					if (str(o.kind) == "dock" or str(o.get("from", "")) == "shore") and (best == null or (o.at as Vector2).distance_to(dh.at) < (best.at as Vector2).distance_to(dh.at)):
+					if (str(o.kind) == "dock" or str(o.get("from", "")) in ["shore", "wall"]) and (best == null or (o.at as Vector2).distance_to(dh.at) < (best.at as Vector2).distance_to(dh.at)):
 						best = o
 		if best != null:
 			d = best

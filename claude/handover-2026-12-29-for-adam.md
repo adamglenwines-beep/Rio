@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.523).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.526).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -15,7 +15,7 @@ The PC must stay on and awake, and nobody should use it meanwhile: a game window
 
 4. That is all. It fetches the new version (about 10 minutes, nothing to be seen but lines of writing), then it plays by itself. The lines in the window say what it is at.
 5. The order: **017** (his late town at High, about 13 minutes), **018** (the made town of 271 families, about 7), **019** and **020** (the new version against v1.496 in the two made towns, about 8 each). After each one its results are sent off at once, so he may stop after any of them.
-6. After 020 it goes on by itself with an older test that is still waiting (now 021). It can wait: close the window (and the game's window) as soon as it says "request 021".
+6. After 020 it goes on by itself with two longer tests (021, older plants; 022, the new looks of 28 December). They can wait: close the window (and the game's window) as soon as it says "request 021".
 
 If a window from before with "waiting for the next request" is still open, do nothing: it finds the new tests by itself within 15 minutes.
 His own saved games and his own Graphics setting are not touched.
@@ -82,6 +82,9 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.521, stairs and ramps go up stone by stone (ST1):** one minute at 1x whatever the length, 6 seconds at 10x. Steps that become a ramp stay usable until the last stone.
 - **v1.522, better advice on the production screen (FOOD1, first half):** no more "Add 1 potter family" where pottery is not short, and "Keep back less" only when that is the cause.
 - **v1.523, trodden earth (LOOK2), round 2:** pale dusty earth, ragged grass edges, short ways between near doors. Test tools, "Worn ground: tracks" off gives round 1.
+- **v1.524, trees keep their leaves (LEAF1):** from high up the cypresses had lost their foot, and olives, figs, carobs and oleanders whole clumps. No heavier at High and As now.
+- **v1.525, piazza floor (LOOK3), round 2:** worn paler ways between stalls and stairs, darker along the walls and under the stalls.
+- **v1.526, better breakwalls (BW1), part 1:** walls curve like quays, and piers start from the inside, the outside or the end. Building a wall in a town of 270 families stops the game for 0.2 s, not 0.8.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -184,6 +187,9 @@ His own saved games and his own Graphics setting are not touched.
 - **Stairs, decided for you:** work goes on day and night. Ctrl+Z while it is being built gives all the stone back, Delete gives half. If the ground of unfinished stairs goes, half the stone comes back. The time is `build.secs` in `stairs.json`.
 - **Advice, decided for you:** where the game is not sure, the old line stays. The screen looks the same.
 - **Trodden earth, decided for you:** no way crosses the open hill, because you like the bare hills as they are; a first try did, and I took it out.
+- **Leaves, decided for you:** very far off a tree has half as many leaves, each larger (`thin` in `trees.json`).
+- **Piazza floor, decided for you:** the ways follow where stalls, stairs and lanes stand. Test tools, "Piazza stones: old" is the look from before v1.517.
+- **Breakwalls, decided for you:** a pier may lean 40° at most; a wall with a pier on it is deleted only after the pier; a pier is refused where nobody can walk to it; the tightest curve is 3.2 m.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -293,6 +299,9 @@ His own saved games and his own Graphics setting are not touched.
 - **Advice, what falls short:** where the line goes away, the screen still says "Short by 6 families" and gives no reason. "A family is missing here" stays on goods that really lack a seller. **Not out yet:** families that make food can reach "2 or 3 kinds of food", but then coin piled up in the test game (1,000 where it was 340); the cause is being looked for.
 - **Stone pine, round 2:** tried and left out. From your usual height the crown came out darker and flatter than round 1, more like an oak. The work is kept on the branch `wt-pineb` in the hourly save, and what did not work is in `tools/kit/props/TREES.md`.
 - **Trodden earth, what falls short:** still gentle from your usual height. Behind the piazza the earth is fairly even from high up. Not timed on your PC.
+- **Leaves, what falls short:** at Low the figs' edges are a little ragged, and Low draws up to 1.6 % more. Medium was not looked at in a picture.
+- **Piazza floor, what falls short:** in deep shade it is a little browner than before; the small piazzas of the other towns were not judged. Not timed on your PC.
+- **Breakwalls, what falls short:** the water behind a wall is not calm yet (part 2, being built). No boat was seen tied up on the harbour side: the water was too shallow there. The first picture after a click in the late town takes 79 to 108 ms, not 73 to 86.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -377,6 +386,9 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | TREE1b | Stone pine, round 2 (not in the game) | Opus 5.6, medium | 7 / 73 | 1.0 | 3 | **260,000** |
 | FOOD1 | Families that make food, second half (waits for your answer) | Opus 5.6, high | 2 / 13 | 0.3 | 1 | **274,000** |
 | v1.523 | LOOK2b | Opus 5.6, medium | 9 / 105 | 1.2 | 5 | **274,000** |
+| v1.524 | LEAF1 | Opus 5.6, medium | 6 / 89 | 0.8 | 1 | 216,000 |
+| v1.525 | LOOK3b | Opus 5.6, medium | 5 / 45 | 0.7 | 2 | 218,000 |
+| v1.526 | BW1 | Opus 5.6, high | 27 / 190 | 4.4 | 1 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -432,4 +444,8 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.521 | Stairs and ramps stone by stone | [stairs at a piazza](../docs/progress/adam-feedback-2026-12-28/st1-stairs-piazza.jpg), [on a terrace](../docs/progress/adam-feedback-2026-12-28/st1-stairs-terrace.jpg), [a ramp](../docs/progress/adam-feedback-2026-12-28/st1-ramp.jpg) | A mason at work, and the sound of it |
 | not in the game | Stone pine, round 2: **not better, so round 1 stays** | [usual height](../docs/progress/adam-feedback-2026-12-28/tree1b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/tree1b-close.jpg), [far](../docs/progress/adam-feedback-2026-12-28/tree1b-far.jpg) | Small tufts that spread from the middle of each clump, lighter tops, deeper gaps |
 | v1.523 | The ground shows use, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2b-2-close-by.jpg) (oldest, round 1, round 2) | Real low tufts along the edges |
+| v1.524 | Trees keep their leaves from high up | [in the town](../docs/progress/adam-feedback-2026-12-28/leaf1-town.jpg), [every kind](../docs/progress/adam-feedback-2026-12-28/leaf1-kinds.jpg) | The figs at Low |
+| v1.525 | Piazza floor, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look3b-close-by.jpg) (oldest, round 1, round 2) | A little less brown in shade |
+| v1.526 | Curved breakwalls with piers | [from above](../docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/bw1-piers.jpg) | A post or kerb where the boardwalk leaves the wall; calm water |
+| v1.527 | Hand carts at the dock | [in the town](../docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg), [the loads](../docs/progress/adam-feedback-2026-12-28/hc1-the-carts-close.jpg) | He sets the cart down and loads it |
 <!-- looks rows end -->
