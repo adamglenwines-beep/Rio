@@ -586,7 +586,9 @@ func harbour_sites_day() -> void:
 				for g in came:
 					s.site[g] = int(s.site.get(g, 0)) + int(came[g])
 					s.site.coming[g] = int(s.site.coming.get(g, 0)) - int(came[g])
-				if came.is_empty() and HarbourSite.on_way(s.site) > 0:   # (what was asked yesterday is still on its way)
+				if not came.is_empty():
+					s.site["why"] = ""
+				elif HarbourSite.on_way(s.site) > 0:                 # (what was asked yesterday is still on its way)
 					s.site["why"] = "carry"
 				for g in loads[i]:
 					ask_site(s, g, int(loads[i][g]))

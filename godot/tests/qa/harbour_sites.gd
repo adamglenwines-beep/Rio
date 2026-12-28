@@ -502,6 +502,7 @@ func _houses_first() -> void:
 func _upgrades_first() -> void:
 	var b := Towns.book(0)
 	var need := float(Households.cfg.move_up_at)
+	_stock(0, 0)                                               # (nothing to move up with yet)
 	Households.cfg.move_up_at = 0.0                            # (every family is content: all houses are ready)
 	var leave := int(Approval.cfg.leave_after_days)
 	Approval.cfg.leave_after_days = 999                        # (this town has no food: after three rounds of eight days nobody would be left to carry)
@@ -535,8 +536,6 @@ func _upgrades_first() -> void:
 			var said := ""
 			if not own and went < 0 and (id == "" or way == "clicked every day"):
 				if id == "":
-					if f.ready_houses(0).is_empty():
-						print("NONE READY day ", d, " way ", way, " sites ", f.sites, " orders ", BuildLive.orders, " works ", BuildingWorks.list, " T ", LiveFish.towns.get(0, {}).get("places"), LiveFish.towns.get(0, {}).get("loads"))
 					id = str(f.ready_houses(0)[0])
 				f.approve_all_upgrades(0)                          # N6: at the well; one house alone is refused while the town is short
 				said = str(f.upgrade_short.get(0, ""))
