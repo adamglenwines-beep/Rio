@@ -517,5 +517,6 @@ func _cut_sea(at: Array) -> void:
 		s *= all.size.y / s.y
 	var o := r.get_center() - s * 0.5
 	if c.picture:
-		o = o.clamp(all.position, (all.end - s).max(all.position))
+		o.y = clampf(o.y, all.position.y, maxf(all.position.y, all.end.y - s.y))
+		o.x = clampf(o.x, all.position.x, all.end.x - s.x) if s.x <= all.size.x else all.get_center().x - s.x * 0.5
 	c.shows = Rect2(o, s)
