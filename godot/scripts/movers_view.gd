@@ -11,6 +11,7 @@ var trips: Array = []
 var _mm := {}                          # kind -> MultiMeshInstance3D
 var build_ms := 0
 var loads: CartLoads = null            # v1.339: what the carts carry, seen in them
+var carts: CartLoads = null            # HC1: the hand carts (hand_carts.gd)
 var hands: HandLoads = null            # E2: and what the people carry, in their hands
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
@@ -31,6 +32,9 @@ func _ready() -> void:
 	loads = CartLoads.new()
 	loads.name = "CartLoads"
 	add_child(loads)
+	carts = (load("res://scripts/hand_carts.gd") as GDScript).new()
+	carts.name = "HandCarts"
+	add_child(carts)
 	var looks := {}
 	for kind in people:                                  # "man", "woman", "mule" and "cart": in full, and "_far" with few triangles
 		var m := ShaderMaterial.new()
@@ -378,6 +382,7 @@ func _walk_all(_delta: float) -> void:
 		(q[0] as MultiMeshInstance3D).multimesh.set_instance_color(q[1], Color.WHITE)
 	_dim.clear()
 	loads.clear()
+	carts.clear()
 	hands.clear()
 	var room_c := int(Movers.cfg.per_trip.cart)
 	var cam := get_viewport().get_camera_3d()
@@ -457,7 +462,12 @@ func _walk_all(_delta: float) -> void:
 				_by[[by, name_]] = Engine.get_process_frames()
 				_out["people"] = int(_out["people"]) + 1
 				continue
-		if str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
+		if g.has("cart"):                                     # HC1: both hands on his cart, laden or empty
+			var hold: int = hands.pushes()
+			if hold > 0:
+				look.a += 2.0 * hold
+				carts.push(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)) * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5))), spot), hands.spot(kind, f, mo[1], "push").origin * float(g.tall), float(w.walked), g.get("mix", [str(g.get("good", ""))]), int(g.get("n", 0)), int(LiveFish.cfg.loads.get("handcart", 5)))
+		elif str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
 			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq, Vector3.ZERO, 1.0, seen)
 		_put(put, kind, f, Transform3D(basis, spot), look, far, seen)
 		if kind == "cart":
@@ -471,6 +481,7 @@ func _walk_all(_delta: float) -> void:
 			(q[0] as BeachHaulShow).walked(q[1])
 			_by.erase(q)
 	loads.done()
+	carts.done()
 	hands.done()
 	_some = not put.is_empty() or not _by.is_empty()
 	for kind in _mm:
