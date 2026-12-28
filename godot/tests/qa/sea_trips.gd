@@ -208,9 +208,10 @@ func _GONE() -> void:
 		Routes.remove(int(Routes.from_town(0)[-1].id), Towns.books)
 	for i in 5:
 		Boatyard.add(f.boat_book(0), "gozzo")
-	await _load(4, 10)
 	var at := Vector2(18.0, -529.0)
 	await _build_on("fountain", at)
+	await _send(4, 10)
+	await pt._in_key(KEY_ESCAPE)
 	var tids: Array = f.town_sites().keys()
 	check(tids.size() == 1, "a town is being built")
 	if tids.is_empty():

@@ -97,7 +97,7 @@ func _play_island(nm: String) -> void:
 		boat_settlers = int(BT.settlers)
 		for tid0 in before:                                    # what the town has once the script's own additions are in
 			before[tid0] = [Play.families(tid0), int(Towns.book(tid0).purse), str(Towns.book(tid0).stock)]
-	var why: String = FoundFleet.send(game.field, from_tid, well, boat_cargo, boat_settlers, {str(BT.boat): 1}).why if second else game.field.place_service("fountain", well)
+	var why: String = FoundFleet.send(game.field, from_tid, well, boat_cargo, boat_settlers, {str(Play.cfg.test_boat.boat): 1}).why if second else game.field.place_service("fountain", well)
 	print(tag, "the well on the spring at %s (the island's own %s), ground %.1f m%s" % [well, T.well, PlotField.height(well.x, well.y), "" if why == "" else " REFUSED: " + why])
 	if why != "":
 		print(tag, "FAIL")
