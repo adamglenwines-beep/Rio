@@ -391,7 +391,9 @@ func _twice() -> void:
 	day_on(20.0)
 	var T: Dictionary = LiveFish.towns[0]
 	T.loads.append({"id": 900, "who": "person", "carrier": "porter:0", "n": 3, "items": [[3, 1, "stone"]], "from": "store:0", "to": T.plan.boats[0].key, "left": 20.0, "arrive": 20.3, "eff": 100.0})
-	T.count.start = int(T.count.start) + 3
+	T.loads.push_front({"id": 901, "who": "person", "carrier": "porter:1", "n": 3, "items": [[3, 1, "stone"]], "from": "quay:100,40", "to": "store:0", "left": 20.0, "arrive": 20.3, "eff": 100.0})
+	T.loads.push_front({"id": 902, "who": "person", "carrier": "porter:2", "n": 3, "items": [[3, 1, "wood"]], "from": "quay:100,40", "to": T.plan.boats[1].key, "left": 20.0, "arrive": 20.3, "eff": 100.0})
+	T.count.start = int(T.count.start) + 9
 	var sent := int(Routes.list[0].last)
 	Routes.remove(int(Routes.list[0].id), Towns.books)           # its pile, and what is on the way to it, go back
 	TradePost.of(Towns.book(0)).export = {}
@@ -415,4 +417,4 @@ func _twice() -> void:
 	day_on(31.0, 20.0)
 	dawn(2)
 	day_on(20.0)
-	ok(int(Towns.book(0).stock.get("stone", 0)) == 63 - sent, "the given-up route's stone is home the next day, that on the way too: %d" % int(Towns.book(0).stock.get("stone", 0)))
+	ok(int(Towns.book(0).stock.get("stone", 0)) == 66 - sent, "the given-up route's stone is home the next day, that on the way too: %d" % int(Towns.book(0).stock.get("stone", 0)))

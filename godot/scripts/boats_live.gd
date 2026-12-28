@@ -342,9 +342,9 @@ static func tidy(T: Dictionary, O: Dictionary, P := {}) -> void:
 	for ld in T.loads:
 		if str(ld.to).begins_with(Q):
 			ld.to = to_of.call(str(ld.to))
-			if not P.is_empty():
+			if P.has("places"):                                   # (a plan that is kept; not a sketch)
 				_place(P, str(ld.to), q if not str(ld.to).contains("#r") else _spot(str(ld.to)))
-		if str(ld.from).begins_with(Q):                          # (he walks from where he took it)
+		if str(ld.from).begins_with(Q) and P.has("places"):      # (he walks from where he took it)
 			(P.get_or_add("spots", {}) as Dictionary)[str(ld.from)] = _spot(str(ld.from))
 	for k in T.places.keys():
 		var key := str(k)
