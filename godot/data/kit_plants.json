@@ -1,5 +1,5 @@
 {
- "about": "Borgo pot plants and balcony flowers (branch kit-plants). Made by tools/kit/props/plants.py in Blender. Same conventions as kit_props.json: metres, pieces face +Z in Godot, material names are slots the game recolours, 'AO' vertex colour is baked shading (leaves also carry an outside-light, inside-dark gradient in it), variants are child nodes (show one). Leaf and petal materials are double-sided: keep back-face culling off. Loose pots pivot bottom-centre; kit-fit pieces pivot where 'placing' says.",
+ "about": "Borgo pot plants and balcony flowers. Made by tools/kit/props/plants.py (AS1, 28 Dec 2026; notes in tools/kit/props/PLANTS.md). Metres, pieces face +Z in Godot, variants are child nodes (show one). All share one picture and one material (plants.tres); 'slots' are the parts whose colour the house or the town may set. tris: near; tris_far: from about 25 m and from about 60 m. Loose pots pivot bottom centre; fitted pieces where 'placing' says.",
  "slots": {
   "Wood": {
    "preview_rgb": [

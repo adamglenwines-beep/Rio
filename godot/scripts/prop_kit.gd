@@ -146,10 +146,7 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 	var only := mi.mesh.surface_get_material(0)
 	if only != null and only.resource_name == "Plants":          # AS1: the potted plants: one material for all, the colours of the house given to each piece
 		mi.set_surface_override_material(0, PLANTS)
-		for slot: String in PLANT_SLOTS:
-			if colours.has(slot):
-				var c := (colours[slot] as Color).srgb_to_linear()
-				mi.set_instance_shader_parameter(PLANT_SLOTS[slot], Vector3(c.r, c.g, c.b))
+		plant_colours(mi, colours)
 		return
 	for i in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
@@ -161,6 +158,14 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 			continue
 		var m := _mat(slot, src, colours)
 		mi.set_surface_override_material(i, _rough_mat(m) if slot == "Stone" and rough().props.has(_id) else Weathering.material(_id, slot, m))
+
+
+## AS1: the colours of one house on a plant piece (or on a MultiMeshInstance3D of them): flowers, clay and glazed pots.
+static func plant_colours(on: GeometryInstance3D, colours: Dictionary) -> void:
+	for slot: String in PLANT_SLOTS:
+		if colours.has(slot):
+			var c := (colours[slot] as Color).srgb_to_linear()
+			on.set_instance_shader_parameter(PLANT_SLOTS[slot], Vector3(c.r, c.g, c.b))
 
 
 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D:
