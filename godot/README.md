@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.494 · Graphics settings
+- **Menu, Graphics: a page of settings,** in the place of the wide Menu, so that you see the town while you choose. It replaces the old button "Picture".
+- **Nothing looks different until you pick something.** You start on "As now", which is the game exactly as it was. "Back to as now" is always there, and the panels and words are never affected.
+- **Four ready-made levels:** Low, Medium, High and As now.
+- **Single settings:** smooth edges, drawing size, shadows and their edges, dark corners, glow, cloud shadows, sea, how far off trees and plants are drawn, how far off small things and people are drawn, most pictures a second, and waiting for the screen.
+- Each works at once. The word on the right says what the present choice costs the graphics card: light, medium or heavy. Where the card was timed on 19 December the word comes from that; the others are guesses until your PC has been timed.
+- **Counter:** a small number of pictures a second in the bottom right corner, off at first.
+- The settings are kept for the computer, not in the saved game. A broken settings file counts as "As now".
+- If you had chosen "full" or "smoothest" under Picture before, that choice is carried over.
+- For tests: `--graphics=sea:plain,size:half`, `--quality=low`. Numbers and words: `data/quality.json`; `scripts/quality.gd` sets everything. Checks: `tests/graphics_test.gd`, `tests/qa/graphics.gd`.
+
 ## v1.493 · Stairs and ramps stand at once
 - **Stairs and ramps no longer stop the game.** A click used to work the whole town out again before the next picture. Now the click only builds: the stairs or the ramp stand there in the next pictures, with the sound and the message, and the town (who walks where, the day's plan, the drawing round it) follows over the next two seconds or so, a little in each picture. Longest single picture on one test machine, both versions in turns: 110 to 160 ms before, about 40 ms now.
 - **The very first click after a load** also shows its stairs at once. One picture of about 80 ms (it was about 100) is left some two seconds after it, when it is worked out who walks where.

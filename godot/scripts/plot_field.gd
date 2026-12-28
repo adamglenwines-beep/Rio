@@ -2350,7 +2350,6 @@ func _site_for(id: String):
 
 
 ## The building sites move on; a finished one gives way to its house (C1).
-var picture_changed := Callable()        # v1.273: set by main.gd: the Menu's Picture choice was changed
 
 
 ## The springs of this ground (data/households.json -> springs).

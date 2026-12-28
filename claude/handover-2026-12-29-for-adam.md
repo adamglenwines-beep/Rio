@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.493).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.494).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -34,6 +34,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - **Not on a quay:** houses; wells (they stand on a spring); piazzettas, the boatyard, outposts and salt pans (they need their own ground); the olive press (a house does that work); docks, piers, breakwalls, boat ramps and dockhouses (they start from the shore or the quay's edge).
 - **v1.492, everybody takes the shortest way (N5b).** Place stairs where they really shorten a trip: people use them at once. Before, 46 of 99 people went on by their old way; now everybody takes the shortest, apart from a few metres at a door. [Picture](../docs/progress/adam-feedback-2026-12-28/n5b-people-on-stairs.jpg).
 - **v1.493, the stop after stairs and ramps (N5c).** They stand there at once. The longest single stop went from about 0.12 to 0.04 seconds (late test town, cloud machine, both versions taking turns).
+- **v1.494, graphics settings (GS1).** Menu, "Graphics". Four levels and thirteen single settings; each works at once, with the town in view. "As now" is what you start with, and "Back to as now" is always there. The counter of pictures a second is the last one in the list.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -104,6 +105,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N5, stairs:** 1 stone for each 4 steps; Ctrl+Z gives all of it back, taking them away later gives half. At most 26 steps. Built at once. Nothing can be built over them. If the ground under them goes, they go too. No four versions to choose from: your new rule "first version that works" came first. Numbers: `godot/data/stairs.json`.
 - **KA9, on a quay:** 2.2 m along the water stays free. A building goes at most 6 m from where you point. Its door faces the wider paving. Stalls and the osteria need no piazza there. Half on a quay is refused. A quay with a building on it cannot be deleted before the building is. Numbers: `godot/data/on_quay.json`.
 - **N5b, mules still climb steps** (the game's rule since v1.358); only carts do not. I had told you in the chat that mules do not either: that was my mistake. Keeping them off steps would cut off stores on the hill. Say so if you want it otherwise.
+- **Graphics settings, decided for you:** the page takes the Menu's place, because the Menu covered the town. Low draws at half size with hard shadows, a plain sea floor and fewer small things; Medium at 67% without dark corners; High at 100% with everything finest. ("As now" is 77%, which it has been since 19 December.) The most pictures a second, waiting for the screen and the counter do not change with a level.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -145,6 +147,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - **C++ itself works:** the same ways in 233,000 comparisons in each of two towns, and a single search is about 20 times faster. It would pay where the sums are heavy: the day's carrying, above all in towns of hundreds of families. Not for drawing houses.
   - **What it costs:** about 1,860 lines that stand beside the game's own, so every rule for ways is written twice. The file for Windows could be made, but has never been started on Windows.
   - It is in no version, on a side branch. O15 tries it on the day's carrying.
+- **O11, what the fresh reviewer found (28 Dec), being mended before it goes out.** The counting is right: no crate was lost or doubled in nine rough tests. But nobody who supplies a building site was drawn, stone, wood and the other building goods still showed the old kind of number on the map, some carriers did not take the nearest store or stall, some walk through houses on their way to a store behind a row, and removing the last stall of a kind threw its goods away.
 - **O6, mixed loads (28 Dec): built, on a side branch, comes out with O12.** A mule or cart serves up to 3 places on one trip, and can empty several boats or makers on the way to one place.
   - Decided for you: a stop joins only if it costs at most 30% of a trip of its own (5% for people on foot). The number may change with the last tuning: at 50% the scripted game failed because coin piled up.
   - Not explained yet: the scripted town has 5 families fewer at day 90 (107 against 112), and fewer meals with a third food at one time. One run each, so it may be chance. It is looked at before it goes out.
@@ -175,6 +178,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **KA9, what falls short:** the two churches need a quay about 17 m deep, close to the deepest the game allows. A small quay is soon full. The pointed tip of a quay takes nothing. Not tried: a cart driving off a quay, work in a mill or salting house there, and changing a quay that has a building on it.
 - **N5b, what falls short:** stairs that shorten nobody's trip stay empty: 5 of the 10 flights in the test. The tool does not say so before you click, because a first try at guessing it was wrong. The goods arrow of a cart load still shows the way on foot. A cart in real play was not seen: none gets anywhere in the test town.
 - **N5c falls short in three small ways.** Stairs taken away from a piazza or quay go after about 0.4 seconds, not at once. The first click after loading still has one short stop of about 0.08 seconds, two seconds later. The town takes about two seconds to follow, as before; the picture moves meanwhile. Not yet timed on your PC.
+- **Graphics settings, what falls short:** the words "light", "medium" and "heavy" are from an older timing or guesses until your PC has measured each one. Low looks a little gritty on roofs and windows. With smooth edges at "None" or "Quick", small black dots may show between planks.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -222,6 +226,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.491 | KA9 | Opus 5.6, high | 18 / 97 | 2.3 | 1 | **366,000** |
 | v1.492 | N5b | Opus 5.6, medium | 11 / 60 | 1.5 | 1 | **362,000** |
 | v1.493 | N5c | Opus 5.6, high | 37 / 297 | 6.6 | 1 | **366,000** |
+| v1.494 | GS1 | Opus 5.6, medium | 8 / 62 | 1.3 | 1 | **319,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -254,4 +259,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.491 | Buildings on a quay | [quay](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg) | Worn stone or a low plinth where the walls meet the paving |
 | v1.492 | People on placed stairs (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5b-people-on-stairs.jpg) | - |
 | v1.493 | Stairs right after the click (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5c-stairs-at-once.jpg) | - |
+| v1.494 | Graphics settings: the four levels | [levels](../docs/progress/adam-feedback-2026-12-28/gs1-levels.jpg), [page](../docs/progress/adam-feedback-2026-12-28/gs1-menu.jpg) | Less grit on roofs and windows in Low |
 <!-- looks rows end -->

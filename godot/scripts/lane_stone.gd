@@ -396,5 +396,5 @@ class Foot:
 				mi.material_override = LaneStone.plants.mat
 				mi.position = mid - off
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				mi.visibility_range_end = float(LaneStone.cfg.foot.range)
+				Quality.reach(mi, &"small", float(LaneStone.cfg.foot.range))      # GS1
 				parent.add_child(mi)
