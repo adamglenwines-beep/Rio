@@ -144,6 +144,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - **C++ itself works:** the same ways in 233,000 comparisons in each of two towns, and a single search is about 20 times faster. It would pay where the sums are heavy: the day's carrying, above all in towns of hundreds of families. Not for drawing houses.
   - **What it costs:** about 1,860 lines that stand beside the game's own, so every rule for ways is written twice. The file for Windows could be made, but has never been started on Windows.
   - It is in no version, on a side branch. O15 tries it on the day's carrying.
+- **O6, mixed loads (28 Dec): built, on a side branch, comes out with O12.** A mule or cart serves up to 3 places on one trip, and can empty several boats or makers on the way to one place.
+  - Decided for you: a stop joins only if it costs at most 30% of a trip of its own (5% for people on foot). The number may change with the last tuning: at 50% the scripted game failed because coin piled up.
+  - Not explained yet: the scripted town has 5 families fewer at day 90 (107 against 112), and fewer meals with a third food at one time. One run each, so it may be chance. It is looked at before it goes out.
+  - A mixed load is drawn as the good there is most of; its card names them all.
 - **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, a steady 30 on yours, at 1x. Your PC has only been timed at 10x so far (about 21 a second in v1.487), so how far off it is at 1x is not known. O15 will say.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
