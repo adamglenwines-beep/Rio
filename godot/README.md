@@ -1438,6 +1438,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - There is no sound yet: the game has none for laying stone.
 - How long it takes: `build.secs` in `godot/data/stairs.json` (0 = they stand at once, as before).
 
+## v1.522 · Better advice on the production screen
+- **"To fix it"** on the Production screen now looks further for the real cause.
+- It no longer says "Add a potter family" or "Build a salting house" where enough is made already.
+- Where nobody in the town makes a good, it says so: "Add a winemaker family", not "A family is missing here".
+- When nothing that the screen can name would help, "To fix it" stays away.
+- **"Keep back less …"** is only said when what you keep back is really the reason, not while hundreds lie in store.
+- "Add a olive grower family" is now "Add an olive grower family".
+- Same place, same kind of line, and the screen opens as fast as before.
+- Nothing in the towns themselves changes.
+- For us: rules in `scripts/cards/fix_facts.gd`; which line belongs to which cause is in `data/cards.json` (`mend_by`).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
