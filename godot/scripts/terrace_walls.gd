@@ -113,13 +113,14 @@ func _vine_batch(key: String, m: Dictionary) -> Array:
 	vmi.multimesh = vmm
 	vmi.material_override = _vmat
 	vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(vcfg.shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	vmi.visibility_range_end = float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
+	var vines_to := float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
 	vmi.lod_bias = float(vcfg.lod_bias)
 	if _new:
 		vmi.material_override = TerraceLook.leaf_material()
 		vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(TerraceLook.cfg.vines.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		vmi.visibility_range_end = float(TerraceLook.cfg.vines.range_m)
+		vines_to = float(TerraceLook.cfg.vines.range_m)
 		vmi.lod_bias = 128.0
+	Quality.reach(vmi, &"plants", vines_to)                # GS1
 	vmi.visibility_range_end_margin = float(vcfg.range_margin)
 	return [vmi, {"mm": vmm, "xf": m.xf, "at": m.at}]
 
