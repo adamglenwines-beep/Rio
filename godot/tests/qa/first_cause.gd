@@ -26,7 +26,56 @@ func run(m) -> void:
 	for tid in Towns.ids():
 		told(tid)
 	speed()
+	if QA.arg("mend", "") != "":
+		mend(step)
 	m.get_tree().quit()
+
+
+## Is it true? Do what the answer asks for (here: more families at the trade that is short) and play on: fewer families should go without that good, and more of them can move up.
+## --mend=clothing_workshop:3 = three plain homes of town 0 with the most families take up this trade; --mend=none:0 = the same days with nothing done, to compare with.
+func mend(step: float) -> void:
+	var way := QA.arg("mend", "").split(":")
+	count("before")
+	var homes := f.plots.houses.filter(func(h): return str(h.get("use", "home")) == "home" and int(h.get("town", 0)) == 0 and (f.fams_by.get(0, []) as Array).any(func(fam): return str(fam.house) == f.house_id(h)))
+	homes.sort_custom(func(a, b): return [-many(a), f.house_id(a)] < [-many(b), f.house_id(b)])
+	var done := 0
+	for h in homes:                                            # (the houses where the most families live, so that few houses are enough)
+		if done < int(way[1]) and Uses.choose(f.plots.houses, h, way[0]) == "":
+			done += 1
+	f.refresh(false)
+	print("Why mend %s: %d houses changed, %d families work there now" % [QA.arg("mend", ""), done, (f.fams_by.get(0, []) as Array).filter(func(fam): return use_of(str(fam.house)) == way[0]).size()])
+	for d in int(QA.arg("after", "4")):
+		var d0 := Coin.rent_days
+		while Coin.rent_days == d0:
+			f._play_tick(step)
+		count("day %d" % (d + 1))
+	while f.day_hour() < 11.0 or f.day_hour() > 12.0:
+		f._play_tick(step)
+	f.refresh(false)
+	count("at the end")
+	told(0)
+
+
+func many(h: Dictionary) -> int:
+	return (f.fams_by.get(0, []) as Array).filter(func(fam): return str(fam.house) == f.house_id(h)).size()
+
+
+func use_of(id: String) -> String:
+	for h in f.plots.houses:
+		if f.house_id(h) == id:
+			return str(h.get("use", "home"))
+	return ""
+
+
+func count(when: String) -> void:
+	var without := {}
+	var levels := {}
+	for fam in f.fams_by.get(0, []):
+		levels[int(fam.level)] = int(levels.get(int(fam.level), 0)) + 1
+		for need in fam.needs:
+			if not bool(fam.needs[need].met):
+				without[need] = int(without.get(need, 0)) + 1
+	print("Why mend %s, %s: %d families, by level %s, without %s" % [QA.arg("mend", ""), when, (f.fams_by.get(0, []) as Array).size(), str(levels), str(without)])
 
 
 func told(tid: int) -> void:

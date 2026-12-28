@@ -549,8 +549,10 @@ static func _input(C: Dictionary, g: String, deep: int) -> Dictionary:
 	var sum := GoodsLive.sum_name(g)
 	var there := int(C.book.get("stock", {}).get(sum, 0))
 	var back := Limits.reserve(C.book, sum)
-	if there > 0 and back > 0:
+	if there > 0 and back > 0 and Limits.usable(C.book.get("reserves", {}), sum, there) <= 0:   # (only where all that lies there is kept back: 10 kept of 800 stop nobody)
 		return _answer("keep_back", true, g)
+	if Limits.usable(C.book.get("reserves", {}), sum, there) >= int(num("plenty")):   # (there is plenty of it in the store houses: that it is short here is not for want of it)
+		return _unsure("no_goods", g)
 	var S := _supply(C, g, deep)
 	if (S.faults as Array).is_empty():
 		if there <= 0 and float(S.could) > 0.0:                   # everybody who makes it works, and all of it is used

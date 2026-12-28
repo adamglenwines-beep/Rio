@@ -377,6 +377,12 @@ func answers() -> void:
 			if A.cause == "ate_other":
 				seen["ate_other"] = true
 	ok(other.has("ate_other") and other.keys().all(func(c): return c in ["ate_other", "served"]), "a delicacy in reach, another food eaten: %s" % str(other))
+	# one maker stands idle with plenty in the store house, a little of it kept back: that is not why
+	C = lived(healthy())
+	C.book.stock["fibre"] = 800
+	C.book["reserves"] = {"fibre": 10}
+	var I := FirstCause._input(C, "fibre", 1)
+	ok(str(I.cause) == "" and not bool(I.sure), "10 kept back of 800 stop nobody (%s)" % str(I))
 	# the mill stands still, and the game does not say why in a way the finder knows
 	fault("mill odd", with({"-fish": 1, "-fish_stall": 1, "+": [svc("bread_stall", 138), svc("mill", 180), house("baker", 155, "baker", 2)], "works_last": {"mill": {"n": 1, "made": {}, "used": {}, "idle": 1, "why": "the wind is still"}}}), "d", "food", "works_idle", "flour")
 	# not known: the catch is on the road, nothing lies anywhere and nothing has spoiled yet

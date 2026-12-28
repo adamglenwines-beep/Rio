@@ -58,7 +58,7 @@
   "none": "no_carrier", "busy": "few_carriers", "no_way": "maker_no_way", "barred": "barred", "full": "store_full", "rest": "store_range"
  },
  "numbers": {
-  "about": "busy_h = hours a heap must have lain before too few carriers are the cause (a heap that goes with the next carrier is no fault; the same as the red mark on the map). sure_part = a cause that explains less than this part of what is missing is named, but marked as not sure. climb_ratio = a way more than so many times the straight one is put down to climbing. deepest = so many goods back it follows a chain (focaccia, flour, grain).",
-  "busy_h": 3.0, "sure_part": 0.5, "climb_ratio": 2.0, "deepest": 5
+  "about": "plenty = with so much of a material in the store houses, a maker who has none does not lack it for want of it. busy_h = hours a heap must have lain before too few carriers are the cause (a heap that goes with the next carrier is no fault; the same as the red mark on the map). sure_part = a cause that explains less than this part of what is missing is named, but marked as not sure. climb_ratio = a way more than so many times the straight one is put down to climbing. deepest = so many goods back it follows a chain (focaccia, flour, grain).",
+  "busy_h": 3.0, "plenty": 20, "sure_part": 0.5, "climb_ratio": 2.0, "deepest": 5
  }
 }
