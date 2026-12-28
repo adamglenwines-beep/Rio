@@ -1226,6 +1226,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - The button that stepped through the names one by one is gone.
 - A small thing mended with it: a tall card's + under the small sea map in the corner did nothing; the map now steps aside.
 
+## v1.503 · New town page, with fleets
+- The dock card's third page, **New town**, is new, and a new town is now founded by a fleet instead of by one boat (after the three approved pictures).
+- First the place: the card steps aside, a small bar at the top lists the islands with the number of their free springs, and over each spring stands a sign with what the site needs and what grows there. Click a sign (or the ground by the spring); "Change place" does it again. An island with "?" has not been explored: a click there opens the Boats page to send a boat.
+- Then what to take: Need, Have and Take for stone, coin, families, food and wood. What the site needs is filled in already; the food line says for how many days it lasts.
+- The page works out the boats from their room and their seats and says it in pictures ("4 gozzi or 1 tartana + 1 gozzo"); any mix can be chosen by hand.
+- Too few boats: order the missing ones, free a busy boat from a list, or send what fits now and the rest later.
+- "Set sail" turns green when the boats are enough. All are loaded at the quay first, then they leave one after another, sail as a group and stay with the new town.
+- While a founding boat is still at the quay it can be called off on the Boats page: boat, coin, families and load come back.
+- Gone: loading one boat first and then going to Build, Well. Build, Well on a spring across the sea now opens this page with that spring; the building site's own card has "Send boats".
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
