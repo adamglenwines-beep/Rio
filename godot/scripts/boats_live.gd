@@ -413,7 +413,7 @@ class Pile:
 	var good := ""                         # as the crates are called
 	var sum := ""                          # as the plan calls it
 	var kg := ""                           # key + "|" + good
-	var stock := false                     # one of the stock's goods
+	var kept := false                      # one of the stock's goods
 	var land := false
 	var take := 0
 	var keep := 0
@@ -441,7 +441,7 @@ static func _piles(T: Dictionary, D: LiveDay) -> Piles:
 		p.id = str(b.id)
 		p.key = b.key
 		p.good = str(b.good)
-		p.stock = _stock_good(p.good)
+		p.kept = _stock_good(p.good)
 		p.land = bool(b.land)
 		p.take = int(b.take)
 		p.keep = int(b.keep)
@@ -450,8 +450,8 @@ static func _piles(T: Dictionary, D: LiveDay) -> Piles:
 		var p := Pile.new()
 		p.key = P.ship.key
 		p.sum = g.good
-		p.stock = _stock_good(p.sum)
-		p.good = p.sum if p.stock else GoodsLive.key_of(p.sum)
+		p.kept = _stock_good(p.sum)
+		p.good = p.sum if p.kept else GoodsLive.key_of(p.sum)
 		p.keep = int(g.keep)
 		p.stalls = float(g.get("stalls", -1.0))
 		out.all.append(p)
@@ -553,7 +553,7 @@ static func _wants(T: Dictionary, t: float, D: LiveDay, A: Piles, day: int) -> v
 		if p.land:
 			open = LiveFish.day_time(t) and fposmod(t, 24.0) < float(cfg().road_until_hour)
 		var want := 0
-		if not p.stock:
+		if not p.kept:
 			want = int(left_for.get(p.kg, 0))
 			if p.id != "":
 				want = mini(p.take, want)
