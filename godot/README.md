@@ -1277,6 +1277,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Numbers: `data/place_ground.json`. Rules: `scripts/place_ground.gd`, with v1.495's `gap_ground.gd`, `suits.gd` and `gap_view.gd`. Checks: `tests/place_ground_test.gd`, `tests/qa/ground.gd` (also pictures and cost).
 - Pictures: `docs/progress/adam-feedback-2026-12-28/fs1-ground-1.jpg` and `fs1-ground-2.jpg` (before and now).
 
+## v1.508 · The new house card
+- **The house card is new (UI3), as in the approved picture.** Dark, narrow, at the left of the screen; the view moves aside once if the house would lie under it. The house has a gold line round it in the town.
+- From top to bottom: the kind of house and its town, its level, a picture of the house itself with the level in diamonds, its work, its families, its needs, the Upgrade bar, and the new needs of the next level.
+- **Every family has a name that it keeps**, from a list of 131 Ligurian surnames (`data/surnames.json`), and a line saying what it is doing now: at sea, carrying lemons, shopping, at the osteria. The line says only what the game really does with that family.
+- **Needs are round pictures.** Whole gold ring: met. Dashed red ring: not met. Amber with a 0: met, but none left at home.
+- **Pointing at anything opens a box beside the card**, and the mouse may go into that box to use its buttons. A click keeps it open.
+  - A need: where it comes from and how far, with an arc to that place in the town.
+  - Upgrade: what it takes, Need and Have, with ticks and crosses; under a line what it brings, only where it brings something. At the foot the two boxes to let houses move up by themselves.
+  - The picture of the house: tax, people, and the ways to work, piazza and well.
+  - A family: where it works and shops, what it brought in, its larder, what it lacks.
+  - The work: today's work, Deliver to, mules, carriers. A click on it opens the list of works; what cannot be chosen is dim and says why.
+- The three tabs are gone; nothing they showed or did is lost.
+- A house being built up shows what has come and the hours left, and can be called off, in the same place.
+- Files: `scripts/cards/home_card.gd` (the card), `home_facts.gd` (families, what they do, needs, price), `side_card.gd` (a card with a box beside it, meant for the store house too), `data/cards.json` house and side. `house_card_new.gd` is gone. Tests: `tests/qa/house_card.gd`.
+- **On v1.502:** "Deliver to" is in the box of the work and opens on the map. Families from level 3 up ask for furniture: the card says "Without it 1 coin less rent" and "Needed for Level 4". The furniture maker says when the town's timber is low.
+- The card always fits: with four families and every need its rows are a little lower. With a long name the town stands beside the level.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

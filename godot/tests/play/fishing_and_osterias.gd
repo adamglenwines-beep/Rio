@@ -262,9 +262,8 @@ func _o1_test() -> void:
 			break
 	if far != null:
 		var fb := await _f4_function_button(far, "osteria_house")
-		var wl := game.field.picker.find_child("Why_osteria_house", true, false) as Label
-		print(tag, "a house away from the piazza, Function tab by clicks: the osteria button %s; the card says '%s'" % ["is held down" if fb != null and fb.disabled else "IS PRESSABLE", wl.text if wl != null else "(nothing)"])
-		ok = ok and fb != null and fb.disabled and wl != null and wl.text.contains("must touch a piazza or piazzetta")
+		print(tag, "a house away from the piazza, Function tab by clicks: the osteria button %s; the card says '%s'" % ["is held down" if fb != null and fb.disabled else "IS PRESSABLE", _f4_why(fb)])
+		ok = ok and fb != null and fb.disabled and _f4_why(fb).contains("must touch a piazza or piazzetta")
 		game.field.close_picker()
 	# 2. a house on the town's piazza, by clicks
 	var h1 = _o1_house_by(tid, well)
@@ -395,24 +394,19 @@ func _f4_shot(tag: String) -> void:
 			game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--f4shots=") + tag + ".png")
 
 
-## The card's Function tab, opened by clicks; the button for `use`, or null.
+## Why a work cannot be chosen: what the list says when it is pointed at.
+func _f4_why(b: Button) -> String:
+	return str(b.get_meta(&"why", "")) if b != null else ""
+
+
+## The card's list of works, opened by a click on its picture (UI3); the button for `use`, or null.
 func _f4_function_button(h: Dictionary, use: String) -> Button:
 	await _ct_card(h.m, float(h.floors) * 3.0, 40.0)
-	await _in_press("Tab2", game.field.picker)
+	if game.field.picker.find_child("FunctionGrid", true, false) == null:
+		await _in_press("Work", game.field.picker)
 	for i in 4:
 		await game.get_tree().process_frame
-	var grid := game.field.picker.find_child("FunctionGrid", true, false)
-	if grid == null:
-		return null
-	for b in grid.get_children():
-		if b is Button and (b as Button).tooltip_text.contains(str(Uses.cfg.uses[use].pick)):
-			var sc := game.field.picker.find_child("CardBody", true, false) as ScrollContainer
-			if sc != null:                                      # scrolled into view, as a player scrolls the card
-				sc.ensure_control_visible(b)
-				for i in 4:
-					await game.get_tree().process_frame
-			return b
-	return null
+	return game.field.picker.find_child("Fn_" + use, true, false) as Button
 
 
 func _f4_test() -> void:
@@ -596,12 +590,14 @@ func _f3_card(h: Dictionary) -> Dictionary:
 	var t := await _ct_card(h.m, float(h.floors) * 3.0, 40.0)
 	var ub := game.field.picker.find_child("UpgradeHouse", true, false) as Button
 	var lines := {}
-	for k in ["free", "boatyard", "berth"]:
-		var l := game.field.picker.find_child("Need_" + k, true, false) as Label
-		if l != null:
-			lines[k] = [l.text, l.get_theme_color("font_color")]
-	var fl := game.field.picker.find_child("FleetLine", true, false) as Label
-	return {"text": t, "button": ub, "disabled": ub == null or ub.disabled, "lines": lines, "fleet": fl.text if fl != null else ""}
+	var card := game.field.picker_box.get_node_or_null("HomeCard") as HomeCard
+	if ub != null and card != null:                            # UI3: what it takes stands in the box beside the card
+		card.open_side("up", true)
+		for k in ["free", "boatyard", "berth"]:
+			var l := card.find_child("Cost_" + ("boat" if k == "free" else k), true, false)
+			if l != null:
+				lines[k] = [("✓  " if bool(l.get_meta(&"ok")) else "✗  ") + " ".join(l.find_children("*", "Label", true, false).map(func(x): return x.text)), CardKit.col("good" if bool(l.get_meta(&"ok")) else "bad")]
+	return {"text": t, "button": ub, "disabled": ub == null or not bool(ub.get_meta(&"ready", false)), "lines": lines, "fleet": ""}
 
 
 func _f3_test() -> void:
