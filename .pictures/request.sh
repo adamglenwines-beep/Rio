@@ -1,6 +1,7 @@
-AT='/home/user/wt/out8'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-out8'
-LIMIT=1200
+AT='/home/user/wt/store'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-store'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/out8/far-before.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/out8/pair.sh')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/store/fresh-s5.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/store/fresh-s5.log')
+export T='2600'
+export QUIET='1500'

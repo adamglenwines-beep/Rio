@@ -132,10 +132,6 @@ func _on_house(h: Dictionary) -> Vector2:                       # a spot of the 
 func _open(h: Dictionary) -> bool:
 	f.close_picker()
 	await _click(_on_house(h))
-	var w = f.picker_box.find_child("Work", true, false)          # UI3: the button is in the box of the work: pointing at the work's picture opens it
-	if w != null:
-		await _move((w as Control).get_global_rect().get_center())
-		await _frames(5)
 	var b = f.picker_box.find_child("DeliverTo", true, false)
 	if not _ok(f.picker.visible and b != null, "a click on the house opens its card with the button"):
 		return false

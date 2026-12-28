@@ -224,7 +224,6 @@ func _pictures(h: String) -> void:
 		f.picked = uses[k][1].m
 		f._fill_picker()
 		f.picker.visible = true
-		(f.picker_box.get_node("HomeCard") as HomeCard).open_side("work", true)   # UI3: what lies there and what is coming stands in the box of the work
 		await _snap("%s_house_%s" % [h, k])
 	f.close_picker()
 	m.get_viewport().disable_3d = false
