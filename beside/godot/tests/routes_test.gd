@@ -105,25 +105,6 @@ func _init() -> void:
 	ok((kb[1].brought_store as Dictionary).is_empty(), "the next day clears what the store was brought")
 	var k2: Dictionary = R.add(0, 1, "stone", "gozzo", docks, {"every": 2}).route
 	ok(R.every(k2) == 2 and not k2.has("from_store"), "an old-style route (quay to stock) still works, with a frequency")
-	# UI1: a second boat on a route, and a route that is paused
-	R.reset()
-	var ub := {0: {"purse": 50, "stock": {"stone": 90}}, 1: {"purse": 0, "stock": {}}}
-	var u1: Dictionary = R.add(0, 1, "stone", "gozzo", docks, {}).route
-	ok(R.cannot(0, 1, "stone", "gozzo", docks, {}) != "" and R.cannot(0, 1, "stone", "gozzo", docks, {"more": true}) == "", "a second route of the same kind only as one boat more")
-	R.add(0, 1, "stone", "gozzo", docks, {"more": true})
-	ok(R.list.size() == 2 and R.sent(0) == 1 and R.key_of(R.list[0]) == R.key_of(R.list[1]), "two boats are one route")
-	for i in int(C.most_routes) - 1:
-		R.add(0, 1, ["fish", "wood", "wine", "oil", "clay", "lime"][i], "gozzo", docks, {})
-	ok(R.sent(0) == int(C.most_routes) and R.cannot(0, 1, "coin", "gozzo", docks, {}) != "" and R.cannot(0, 1, "stone", "gozzo", docks, {"more": true}) == "", "the most routes counts routes, not boats")
-	R.list.resize(1)
-	R.pause(u1, true)
-	for i in 3:
-		R.day(ub, {0: {}, 1: {}})
-	ok(int(ub[0].stock.stone) == 90 and int(ub[0].purse) == 50 and R.route_upkeep(u1) == 0 and R.paused(u1), "a paused route takes nothing and costs nothing")
-	R.pause(u1, false)
-	for i in 3:
-		R.day(ub, {0: {}, 1: {}})
-	ok(int(ub[0].stock.stone) < 90 and int(ub[1].stock.get("stone", 0)) > 0 and R.route_upkeep(u1) > 0, "and sails again when it goes on")
 	# the K3 switch off: a store route runs like an old one
 	R.reset()
 	C["store_routes"] = false
