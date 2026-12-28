@@ -288,9 +288,8 @@ func _shots() -> void:
 	m.get_tree().quit()
 
 
-func _stands() -> bool:                                     # (is the cart's MultiMesh still shown?)
-	var body = f.movers.get("carts").get("_body")
-	return body != null and body.visible
+func _stands() -> bool:                                     # (is any part of a truck or of its load still shown?)
+	return f.movers.carts.get_children().any(func(c): return c.visible)
 
 
 ## An ordinary picture: the scripts' share, in ms, over so many pictures from 13:00 on, the clock at its slowest.
