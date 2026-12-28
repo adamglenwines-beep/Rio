@@ -234,6 +234,9 @@ static func place_gone(i: int, instead := -1) -> void:
 		for li in P.get("links", []):
 			li["from"] = no.call(str(li.from))
 			li["to"] = no.call(str(li.to))
+			if str(li.get("of", "")) != "":                       # (step 6: set aside in that store house)
+				li["of"] = no.call(str(li.of))
+				li["from"] = "" if li.of == "" else li.from
 		P["links"] = (P.get("links", []) as Array).filter(func(li): return li.from != "" and li.to != "")
 		for L in P.get("landings", []):
 			L["to"] = to_now.call(str(L.get("to", ""))) if str(L.get("to", "")) != "" else ""
@@ -715,8 +718,8 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array, cls: i
 			var e: Dictionary = ways[i]
 			var k: String = e.to + "|" + str(e.goods[0])
 			if not wait.has(k):
-				wait[k] = GoodsLive.want_at(T, e.to, e.goods[0]) if GoodsLive.has(e.goods[0]) else int(D.short().get(e.to, 0))
-			rank.append([held_food(T, e.to, e.goods[0]) - int(wait[k]), int(e.no), i])
+				wait[k] = 0 if int(e.turn) >= 0 else GoodsLive.want_at(T, e.to, e.goods[0]) if GoodsLive.has(e.goods[0]) else int(D.short().get(e.to, 0))
+			rank.append([int(e.turn) if int(e.turn) >= 0 else held_food(T, e.to, e.goods[0]) - int(wait[k]), int(e.no), i])   # (step 6: of the building sites the one begun first)
 		rank.sort()
 		for r in rank:
 			var e: Dictionary = ways[r[2]]
@@ -731,11 +734,13 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array, cls: i
 				continue
 			_cap_note(T, e.to, e.goods[0], "sent", _sum(items))
 			StockLive.sent(T, e, items)
-			_send(T, items, e.from, e.to, e.eff, str(c.kind), str(c.id), t)
+			_send(T, items, e.from, e.to, e.eff, str(c.kind), str(c.id), t, {"own": true} if e.own and bool(c.get("help", false)) else {})
 			if not (e.cap as Dictionary).is_empty():             # (what one trip takes of a market's most for the day counts for the other store houses too)
 				for o in D.links:
 					if o.from != e.from and not (o.cap as Dictionary).is_empty() and str(o.cap.market) == str(e.cap.market) and str(o.cap.good) == str(e.cap.good):
 						D.look[o.from] = true
+			if int(e.turn) >= 0:                                    # (step 6: the site begun first gets all it can before the next one: in turns each would have half)
+				break
 		ways = ways.filter(func(e): return not _link_goes(T, e, D, t).is_empty())
 
 
@@ -757,7 +762,7 @@ static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Di
 	if n <= 0 or not WhoCarries.any_free(T, e.groups, t):
 		return {}
 	var all: bool = e.supply and n < held_food(T, e.from, e.goods[0])   # (step 5: no more than that is wanted there, so nobody waits for more to come)
-	var helped: bool = not e.own or t >= WorksLive.fetch_hour(T, e.to, e.goods[0]) - 0.0001
+	var helped: bool = not e.own or t >= WorksLive.fetch_hour(T, e.wait, e.goods[0]) - 0.0001
 	var c := WhoCarries.pick(T, e.groups, n, not all and D.coming(e.from, e.goods[0], t), t, helped)
 	if not c.is_empty():
 		c["most"] = mini(int(c.room), cap if e.fill < 0 else n)
@@ -1031,7 +1036,7 @@ static func _id(T: Dictionary) -> int:
 static func _send(T: Dictionary, items: Array, from: String, to: String, eff: float, who: String, carrier: String, t: float, more := {}) -> void:
 	if items.is_empty():
 		return
-	for b in items:
+	for b in (items if not more.has("own") else []):          # (step 6: who fetches it himself is no sign that a carrier has come)
 		_moved(T, from, food_of(b))
 	var h := _hours(eff, who, t)
 	var until := (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0

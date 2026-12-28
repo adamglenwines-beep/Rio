@@ -132,10 +132,7 @@ func build() -> void:
 		_from(e.key, e.groups)
 	var caps: Dictionary = P.get("caps", {})
 	for li in P.get("links", []):
-		var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
-		var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
-		links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "supply": str(li.to).get_slice(":", 0) in StockLive.OWN, "own": li.has("own"), "keep_back": int(li.get("keep_back", 0)), "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size()})
-		_from(links[-1].from, links[-1].groups)
+		_link(li, caps)
 	for H in Salting.houses(T):
 		_from(str(H.key), leftovers(str(H.key)))
 		for k in H.ways:
@@ -153,9 +150,7 @@ func build() -> void:
 	for e in links:
 		if e.keep_back > 0:
 			keeping[e.from] = true
-		if e.own:
-			(serves.get_or_add("@" + e.to, {}) as Dictionary)[e.from] = true
-			fetch[e.to + "|" + e.goods[0]] = [e.to, e.goods[0]]
+		_fetches(e)
 	works_next = -INF
 	# the moments to come
 	for ld in T.loads:
@@ -218,6 +213,33 @@ func links_at(places: Dictionary) -> Array:
 		if _links_from.has(k):
 			out.append_array(_links_from[k])
 	return out
+
+
+## One way from a store house (or from what is set aside in it, step 6) to where its goods are wanted.
+func _link(li: Dictionary, caps: Dictionary) -> void:
+	var goods: Array = (li.get("goods", ["fish"]) as Array).map(func(g): return str(g))
+	var cap: Dictionary = caps.get("%s|%s" % [str(li.to), goods[0]], {})
+	links.append({"from": str(li.from), "to": str(li.to), "eff": float(li.eff), "goods": goods, "supply": str(li.to).get_slice(":", 0) in StockLive.OWN, "own": li.has("own"), "keep_back": int(li.get("keep_back", 0)), "fill": int(li.get("fill", -1)), "why": str(li.get("why", "bought")), "groups": WhoCarries.of_link(T, li), "cap": cap, "cls": int(li.get("cls", GoodsLive.class_of(goods[0]))), "no": links.size(),
+		"turn": int(li.get("turn", -1)), "wait": str(li.get("wait", li.to))})   # (step 6: turn = begun as the how many-th; wait = the place whose waiting counts for own)
+	_from(links[-1].from, links[-1].groups)
+
+
+## Step 5: when who needs what this way brings may fetch it himself.
+func _fetches(e: Dictionary) -> void:
+	if e.own:
+		(serves.get_or_add("@" + e.wait, {}) as Dictionary)[e.from] = true
+		fetch[e.wait + "|" + e.goods[0]] = [e.wait, e.goods[0]]
+
+
+## O11 step 6: one more way in the middle of a day (BuildLive: something was ordered); who can go goes now.
+func add_link(li: Dictionary) -> void:
+	_link(li, T.plan.get("caps", {}))
+	(_links_from.get_or_add(links[-1].from, []) as Array).append(links[-1])
+	_fetches(links[-1])
+	if links[-1].own:
+		_at(WorksLive.fetch_hour(T, links[-1].wait, links[-1].goods[0]), "@" + links[-1].wait)
+	look[str(li.from)] = true
+	T["next"] = float(T.hour)
 
 
 ## Step 5: more of this good is wanted at a place of its own (some was used up there): who can bring it is looked for, and later on whoever needs it may go himself.
@@ -327,6 +349,10 @@ func gone(from: String, to: String, arrives: float, id: String, until: float) ->
 		_fetch_at(to)
 	if from.begins_with("land:") and landing_of.has(from.substr(5)):
 		_help_at(from, str(landing_of[from.substr(5)].get("good", "fish")))
+	if not fetch.is_empty() and from.get_slice(":", 0) in StockLive.OWN:   # (step 6: a building site waits by what lies set aside for it)
+		for k in fetch:
+			if fetch[k][0] == from:
+				_at(WorksLive.fetch_hour(T, from, fetch[k][1]), "@" + from)
 	if not (groups_of.get(id, []) as Array).any(func(o): return WhoCarries.is_free(T, o, float(T.hour))):   # O11: the last of them has gone: somebody heavier may now leave with a part of his load
 		look.merge(serves.get(id, {}))
 	look[from] = true                                         # (less waits there now, which may be enough for somebody heavier to go with a part)
