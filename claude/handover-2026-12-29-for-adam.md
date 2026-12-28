@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.520).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.521).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -79,6 +79,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.518, calm sooner after a load (LD1):** the ways of people, carts and boats are saved with the town. In our town of 630 families the boats are planned in 1.3 s, not 75, and the first long stop is 0.4 s, not 3.1 (cloud).
 - **v1.519, the finder of the first cause (WHY1):** nothing to see. The game can follow "no bread" back to its first cause; it knows 46 of them, each tried in a small town with only that fault. How it should look is for you and me to draw.
 - **v1.520, less painted that nobody sees (FPS1, HI1):** sea, ground, walls and rock are worked out once a picture at High, not twice. The report with every step that would make High faster, best first: `docs/reports/late-town-frames.md`.
+- **v1.521, stairs and ramps go up stone by stone (ST1):** one minute at 1x whatever the length, 6 seconds at 10x. Steps that become a ramp stay usable until the last stone.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -178,6 +179,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Loading, decided for you:** saves are 48 to 300 kB bigger. After a load some carriers appear a few pictures later than before.
 - **Finder, decided for you:** the production screen does not use it yet. When causes weigh the same, your own settings are named first.
 - **Faster High, decided for you:** what stands behind houses is built to be left out, but switched off until your PC has timed it. Steps that change how High looks are not in the game: **you choose them from the pictures**.
+- **Stairs, decided for you:** work goes on day and night. Ctrl+Z while it is being built gives all the stone back, Delete gives half. If the ground of unfinished stairs goes, half the stone comes back. The time is `build.secs` in `stairs.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -283,6 +285,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Loading, what falls short:** the first load of a save made before v1.518 is as slow as ever: save once, and the next load is quick. A save by hand takes 0.01 to 0.04 s longer. The first 5 seconds of a very big town are still slow. Not timed on your PC.
 - **Finder, what falls short:** in a town of 271 families it is not sure in some of the cases, and then says only what it knows. In our late test town, moving houses to the trades it named brought firewood, furniture and clothing to many more families in five days, but hardly any more houses moved up.
 - **Faster High, what falls short:** 30 pictures a second is not promised. At High your late town takes about 62 ms a picture; the steps that hardly show add up to about 16 ms (partly estimated), so about 46; 30 a second needs 33. What v1.520 adds is not known until the test on your PC. In one test run without pictures the game stood still for 21 seconds once; a second run did not, and I do not know why.
+- **Stairs, what falls short:** the stones appear by themselves, nobody is seen working, and there is no sound. In a town of 271 families the town's work now comes after the last stone and still makes pictures of 0.1 to 0.2 s, twice over 0.4 s (cloud).
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -357,6 +360,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.518 | LD1 | Opus 5.6, high | 13 / 108 | 1.9 | 1 | **365,000** |
 | v1.519 | WHY1 | Opus 5.6, high | 14 / 37 | 1.6 | 1 | **363,000** |
 | v1.520 | FPS1 | Opus 5.6, high | 20 / 147 | 3.4 | 2 | **364,000** |
+| v1.521 | ST1 | Opus 5.6, high | 17 / 99 | 2.8 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
