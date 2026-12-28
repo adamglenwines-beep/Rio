@@ -117,6 +117,7 @@ func _init() -> void:
 	ok(LiveFish.load_of("child", "stone") == 0 and LiveFish.load_of("person", "stone") == 1 and LiveFish.load_of("mule", "stone") == 6, "stone takes two places: no child carries it")
 	var stone := WhoCarries.of_landing(T, {"house": "q", "good": "stone", "to": "store:0"})
 	ok(str(WhoCarries.pick(T, stone, 5, false, 10.0).get("id", "-")) == "p1:q" and int(stone[1].room) == 0, "and not from a landing either")
+	ok(WhoCarries.may(T, "fish", "store:0>stall:1", "mule") == WhoCarries.ALLOW, "everybody may (until O12)")
 	# 2. looking only where something has changed is enough
 	for s in 6:
 		var a := days("", s)
