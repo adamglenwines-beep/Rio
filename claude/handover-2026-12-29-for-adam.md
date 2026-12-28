@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.508).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.509).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -67,6 +67,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.506, big test towns and the C++ test (O15):** three towns of 271, 469 and 633 families for you to load; reports in `docs/reports/big-towns.md` and `docs/reports/cpp-test.md`. Four small mends found on the way are in this version.
 - **v1.507, the ground round placed buildings (FS1):** they stand closer to a lane or house, get things that suit them, and paving where the ground is level. A church's bare terrace is paved.
 - **v1.508, the house card (UI3):** as in the picture you approved. The three tabs are gone; everything they had is in the boxes beside the card.
+- **v1.509, the stone pine (TREE1), round 1:** the needles from your sheet, three crowns. Test tools, tab Look: "Stone pines: new / old".
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -154,6 +155,7 @@ His own saved games and his own Graphics setting are not touched.
 - **C++, for you to decide:** I would leave it out. It gives the same game, but only about 2 thousandths of a second a picture in big towns, and every such rule would have to be kept twice. The four mends in the scripts do more; I put them in without asking, as nothing you see or count changes.
 - **Placed buildings, decided for you:** no paving on slopes. The first version had it, and its small walls looked like ruins. Quays, the osteria, the trade post, stalls and kilns get nothing.
 - **House card, decided for you:** it always stands at the left and the view moves aside once; each family's surname belongs to its house; the two boxes to let houses move up by themselves are at the foot of the Upgrade box; the Osteria stands under Town.
+- **Stone pine, decided for you:** the new pine is on; colour kept close to the old one, a little greener; a few brown sprigs, seen only from close by.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -247,6 +249,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Big towns, what falls short:** at High your graphics card is the limit, and nothing here helps that. The first 20 to 60 seconds after loading a big town are still slow.
 - **Placed buildings, what falls short:** on Borgo's slopes most of them change little: in one test town 5 of 20 got paving of their own. The store house in the picture looks as it did before.
 - **House card, what falls short:** in tight lanes the picture of a tall house shows mostly its neighbours; a long Upgrade box can cover the house in the town.
+- **Stone pine, what falls short:** better from your usual height, about equal close by, but at about 60 m the sprigs look like broad leaves. The crown is a little fuller. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -309,6 +312,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.506 | O15 | Opus 5.6, high | 42 / 278 | 7.3 | 1 | **366,000** |
 | v1.507 | FS1 | Opus 5.6, medium | 19 / 158 | 3.6 | 2 | **366,000** |
 | v1.508 | UI3 | Opus 5.6, high | 22 / 165 | 2.9 | 1 | **365,000** |
+| v1.509 | TREE1 | Opus 5.6, high | 9 / 50 | 1.3 | 1 | **299,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
