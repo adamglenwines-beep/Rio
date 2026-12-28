@@ -260,7 +260,7 @@ func _OFF() -> void:
 	check(int(Towns.book(a).purse) == purse + Voyages.coin_needed(v.cargo), "its coin is back")
 	check(LiveFish.balance(T).ok, "every crate is somewhere: %s" % [LiveFish.balance(T)])
 	print("  stone before %d, in the boat's load %d, after %d" % [was, int(v.cargo.stone), int(stone.call())])
-	check(int(stone.call()) == was + int(v.cargo.stone), "and its stone, once")
+	check(int(stone.call()) == was, "and its stone lies in the town, once (what waited on the quay counted as the town's before too)")
 	await _secs(30.0)
 	check(LiveFish.balance(T).ok, "later too: %s" % [LiveFish.balance(T)])
 	await pt._in_key(KEY_ESCAPE)

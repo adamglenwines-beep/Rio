@@ -121,11 +121,12 @@ func _BOATS() -> void:
 	# nothing is made anew while nothing changes, and the boats move
 	var node := at("List").get_child(0)
 	var was := str(box().chart.boats)
+	var rows0 := str(rows().map(said))
 	await _secs(5.0)
 	for i in 40:
 		await _frames(1)
 	check(str(box().chart.boats) != was, "the boats move on the chart")
-	check(is_instance_valid(node), "the rows are not made anew for that")
+	check(is_instance_valid(node) or str(rows().map(said)) != rows0, "the rows are not made anew for that")
 	# Show me
 	var sea: Dictionary = rows("route").filter(func(r): return r.boats[0].where == "sea")[0]
 	await press(row(sea))

@@ -304,7 +304,6 @@ func _N37() -> void:
 	await _panel("n37-page")
 	await _send(2, 0)
 	check(Voyages.list.size() == 2 and f.fleet_plan.is_empty(), "it sails to the same place (%s)" % _toast())
-	await pt._in_key(KEY_ESCAPE)
 	# (a) a route, from the day the building begins
 	var n0 := Routes.list.size()
 	var says: String = await pt._in_route(tid, "stone", "gozzo")

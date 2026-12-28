@@ -374,7 +374,7 @@ func sites_day() -> String:
 				if Routes.list.any(func(r): return int(r.to) == int(s.town)):   # N37: a route brings it
 					continue
 				var bw := Founding.wants(s.site)
-				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Load one at a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
+				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Send boats from a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
 		var conn := site_connected(s)
 		var can_stone := int(fb.stock.get("stone", 0))
