@@ -461,7 +461,11 @@ func _walk_all(_delta: float) -> void:
 			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq, Vector3.ZERO, 1.0, seen)
 		_put(put, kind, f, Transform3D(basis, spot), look, far, seen)
 		if kind == "cart":
-			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
+			var full := CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", "")))
+			if g.has("mix"):                                     # O6: two or three goods at once
+				loads.add_mix(sway(Transform3D(basis, spot), f, look.a), g.mix, full)
+			else:
+				loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), full)
 	for q in _by.keys():
 		if _by[q] != Engine.get_process_frames():
 			(q[0] as BeachHaulShow).walked(q[1])

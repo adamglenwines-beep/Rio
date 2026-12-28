@@ -380,6 +380,7 @@ func _b5_test() -> void:
 	if Engine.has_meta("b5_done"):
 		return
 	Engine.set_meta("b5_done", true)
+	game.get_viewport().disable_3d = not Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--b5shots="))   # (without a graphics card a 3D frame takes three seconds, and this test needs hundreds: it never came to its end)
 	var out := PackedStringArray()
 	var ok := true
 	var well = null
@@ -603,9 +604,14 @@ func _b5_test() -> void:
 		for fr in 4:
 			await game.get_tree().process_frame
 		c1_note = "%s; the store house's card has no + for mules" % how
+		var plus = game.field.picker.find_child("MuleMore", true, false)
+		if plus != null:
+			how += " (%d mules, %d locked elsewhere, the + %s at %s of %s)" % [game.field.town_mules(tid), Carrying.locked_count(b), "is off" if plus.disabled else "is on", str(plus.get_global_rect()), str(game.get_viewport().get_visible_rect().size)]
 		if game.field.picker.visible and await _in_press("MuleMore", game.field.picker):
-			c1 = int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0)) == 1
-			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0))]
+			var over := game.get_viewport().gui_get_hovered_control()
+			how += "; the pointer is over %s; the + is now %s" % [str(over.get_path()).right(90) if over != null else "nothing", str(plus.get_global_rect()) if is_instance_valid(plus) else "drawn again"]
+			c1 = int(Carrying.locks(b).get(Carrying.key_service(sa), 0)) == 1
+			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(Carrying.locks(b).get(Carrying.key_service(sa), 0))]
 		await _b5_shot("8-mule")
 	ok = ok and c1
 	out.append("C1 mule lock: %s" % (c1_note if c1 else "FAILED: " + c1_note))
