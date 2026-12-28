@@ -1926,6 +1926,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 	var plan := {"landings": [], "links": [], "shoppers": [], "carriers": {"mule": 0, "cart": 0, "porter": 0}, "places": [], "fallback": {}}
 	if w.is_empty():
 		return plan
+	var _fp := FreezeLog.now()
 	var idx := []
 	var svs := []
 	for i in services.size():
@@ -1967,10 +1968,12 @@ func _live_plan_of(tid: int) -> Dictionary:
 				best = o
 		if best != "":
 			plan.fallback[k] = best
+	_fp = FreezeLog.fine("P stores", _fp)
 	LiveFish.ready()
 	var H := harbour_cfg()
 	if land == "island":
 		moorings().refresh()
+	_fp = FreezeLog.fine("P moorings", _fp)
 	var taken := {"used": berths_of(tid).used}                  # L3: route and outpost boats have first claim on the berths
 	for tr in w.get("trips", []):
 		if str(tr.good) != "fish" or not at_of.has(str(tr.id)):
@@ -1993,7 +1996,9 @@ func _live_plan_of(tid: int) -> Dictionary:
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n) - Angling.part(rod, int(tr.n)), "own": own, "to": to, "park": str(park.get("kind", "anchor")),
 			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": LiveFish.landing_hour(hid)})   # T2: boats land 9:00 to 10:30
 		plan.landings[-1]["ashore"] = Berthing.ashore(float(plan.landings[-1].hour) + float(plan.landings[-1].row), berth_wait(hid, str(park.get("kind", ""))))   # Y2: that is when the boat arrives; its fish waits until it has berthed
+	_fp = FreezeLog.fine("P landings", _fp)
 	angling().plan(w, plan.landings, key_of, at_key, at_of, eff)   # N1
+	_fp = FreezeLog.fine("P anglers", _fp)
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
 		for h in plots.houses:
@@ -2018,12 +2023,17 @@ func _live_plan_of(tid: int) -> Dictionary:
 		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
 		plan.shoppers = firsts + rest
 	if NewTime.on:                                            # T5: every food carried live, as crates, by the same rules
+		_fp = FreezeLog.fine("P shoppers", _fp)
 		_live_plan_foods(tid, w, plan, idx, key_of, at_key, at_of, eff, taken)
+		_fp = FreezeLog.fine("P foods", _fp)
 		_live_plan_town(tid, w, plan, idx, key_of, at_key)
+	_fp = FreezeLog.fine("P town", _fp)
 	var C: Dictionary = carry_for(tid, svs).get("carry", {})
+	_fp = FreezeLog.fine("P carry_for", _fp)
 	plan.carriers = {"mule": int(C.get("mules", 0)), "cart": int(C.get("carts", 0)), "porter": 0 if int(C.get("mules", 0)) + int(C.get("carts", 0)) > 0 else int(LiveFish.cfg.porters)}
 	if RealCarry.on and NewTime.on:                          # O11
 		GoodsLive.plan(tid, w, plan, at_of, at_key, key_of, func(a, b): return _way_eff(a, b, eff), func(hid, g): return deliver_key(hid, g))
+	_fp = FreezeLog.fine("P goods", _fp)
 	if RealCarry.on:                                          # RC4: a mule goes only where it is given: a leg is carried by the mules locked to it
 		var locks: Dictionary = Towns.book(tid).get("mule_locks", {})
 		for L in plan.landings:                               # the boat leg: a mule locked to the fishing house carries instead of the family
@@ -2062,12 +2072,17 @@ func _live_plan_of(tid: int) -> Dictionary:
 			for st in stalls:
 				if bool(st.get("staffed", false)) and int(st.service) < idx.size():
 					stall_keys.append([key_of.call("stall", int(st.service)), str(st.good)])
+			_fp = FreezeLog.fine("P links", _fp)
 			StockLive.plan(LiveFish.towns.get(tid, {}), w, plan, Towns.book(tid).stock, at_of, at_key, stores, stall_keys, haul_spot(tid), heap_spot(tid), func(a, b): return _way_eff(a, b, eff),
 				func(hid, g): return deliver_key(hid, g), func(n): return Carrying.queue_most(n))
 			var way_eff := func(a: Vector2, b: Vector2) -> float: return _way_eff(a, b, eff)
+			_fp = FreezeLog.fine("P stock", _fp)
 			WorksLive.plan(self, tid, w, plan, stores, way_eff)   # O11 step 5: potters, bakers, kilns, mills ... have what they need brought to them
+			_fp = FreezeLog.fine("P works", _fp)
 			BuildLive.plan(self, tid, w, plan, stores, way_eff)   # step 6: building sites
+			_fp = FreezeLog.fine("P build", _fp)
 			BoatsLive.plan(self, tid, w, plan, stores, way_eff)   # step 7: boats and roads
+			_fp = FreezeLog.fine("P boats", _fp)
 			for L in plan.landings:
 				if L.has("stock"):
 					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
@@ -2084,6 +2099,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 			for L in plan.landings:
 				if bool(L.get("cart", false)) and at_key.has(str(L.get("to", ""))):
 					L["eff_cart"] = _cart_eff(L.at, at_key[str(L.to)])
+		_fp = FreezeLog.fine("P keepers and mules", _fp)
 		plan.carriers.porter = live_porters(w)
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
@@ -2091,7 +2107,9 @@ func _live_plan_of(tid: int) -> Dictionary:
 		var by_eff: Array = range(plan.links.size()).map(func(i): return [float(plan.links[i].eff), i])   # where two are in equal need the shortest way goes first
 		by_eff.sort()
 		plan.links = by_eff.map(func(e): return plan.links[e[1]])
+		_fp = FreezeLog.fine("P caps, near", _fp)
 		Salting.plan(self, tid, w, plan, at_key, idx, eff)      # O7
+		_fp = FreezeLog.fine("P salting", _fp)
 	return plan
 
 
