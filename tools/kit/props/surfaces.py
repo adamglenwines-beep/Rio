@@ -113,6 +113,7 @@ def lay(G, kind, r):
         rod = bent and not ring and not basket and not tub and many > 6 and e[0] > 1.5 * e[1] and e[1] < 0.2 and e[1] < 1.35 * e[2]
         if basket or ring or tub:
             D = P - mid; ang = np.arctan2(D @ a2, D @ a1) / TAU; far = np.hypot(D @ a1, D @ a2); wide = far[at].max()
+            cr = np.cross(P[fs[:, 1]] - P[fs[:, 0]], P[fs[:, 2]] - P[fs[:, 0]]); solid = np.linalg.norm(cr[abs(cr @ ax) > 0.9 * np.linalg.norm(cr, axis=1)], axis=1).sum() / 4 > 0.5 * math.pi * wide ** 2       # a disc, not a hoop
         for f in fs:
             n = np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]); n = n / np.linalg.norm(n) if np.linalg.norm(n) > 1e-10 else N[f[0]]; uv = []        # (a triangle without any size: as its corner looks)
             if basket or ring or tub:
@@ -126,11 +127,11 @@ def lay(G, kind, r):
                 k = max(1, round(TAU * wide / SIZE[kind][1])); uv = [(go[0] + P[i][1] / SIZE[kind][0], q * k) for q, i in zip(g, f)]; key = "v"
             elif ring:
                 k = max(1, round(TAU * wide / (WEAVE[0] if kind == "wicker" else SIZE[kind][0]))); width = SIZE[kind][1] if kind != "wicker" else 1
-                if kind == "wicker" and abs(n @ ax) > 0.9 and e[2] < 0.05 and max(far[i] for i in f) - min(far[i] for i in f) > 0.3 * wide:      # a woven floor
+                if kind == "wicker" and abs(n @ ax) > 0.9 and solid:      # a woven floor
                     uv = [((P[i] - mid) @ a1 / WEAVE[0], 1 - WEAVE[2] * (0.5 + (P[i] - mid) @ a2 / max(WEAVE[1], e[1]) * 0.96)) for i in f]; key = "f"
                 elif kind == "wicker":
                     uv = [(q * k + go[0], 0.095 + 0.07 * float(N[i] @ ax)) for q, i in zip(g, f)]; key = "r"
-                elif abs(n @ ax) > 0.7 and min(far[i] for i in f) < 0.5 * wide:
+                elif abs(n @ ax) > 0.7 and solid:
                     uv = [(go[0] + float((P[i] - mid) @ a1) / SIZE[kind][0], go[1] + float((P[i] - mid) @ a2) / width) for i in f]; key = "d"
                 elif abs(n @ ax) > 0.7:
                     uv = [(q * k + go[0], go[1] + far[i] / width) for q, i in zip(g, f)]; key = "t"
