@@ -1,5 +1,5 @@
-AT='/home/user/wt/live8'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live8'
-LIMIT=1740
+AT='/home/user/wt/spread'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spread'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/live8/p1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x800x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x800' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/carry_screens.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/live8/p1' '--days=1' '--hours=8.3,12')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/old.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spread' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stairs_stop.gd' '--qasave=late' '--rounds=3')
