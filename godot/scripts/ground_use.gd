@@ -17,8 +17,7 @@ var _lo := Vector2.ZERO
 var _tex: ImageTexture
 var _forks := []
 var _forks_for := 0
-var ms := 0.0                            # what the last time took, and how many squares were worked out
-var squares := 0
+# (what the last time took, and how many squares were worked out: cover.use_ms, cover.use_squares)
 
 
 func _init(cover_) -> void:
@@ -73,7 +72,7 @@ func work() -> void:
 					r = r.merge(again[i])
 					again.remove_at(i)
 			again.append(r)
-	squares = 0
+	cover.use_squares = 0
 	var done := []
 	for r in again:
 		if pace.over() and await pace.gone("use", me):
@@ -81,7 +80,7 @@ func work() -> void:
 		var broad := PackedFloat32Array()
 		broad.resize(r.size.x * r.size.y)
 		var spot := broad.duplicate()
-		squares += broad.size()
+		cover.use_squares += broad.size()
 		for s: Array in now:
 			var q: Rect2i = (now[s] as Rect2i).intersection(r)
 			if not q.has_area():
@@ -111,7 +110,7 @@ func work() -> void:
 		else:
 			_tex = ImageTexture.create_from_image(img)
 	to_shader()
-	ms = (Time.get_ticks_usec() - t0) / 1000.0
+	cover.use_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
 ## One of the things in the squares `q` of the piece `r`: full up to s[3] metres from its line, nothing from s[4] on.

@@ -57,7 +57,7 @@ func run(m_) -> void:
 	cover = f.cover if "cover" in f else m.get_node("GroundCover")
 	await frames(12)
 	f.finish_steps()
-	print("Use: worked out for the whole sea at the start: %.1f ms, %d squares, %d things" % [cover.use.ms, cover.use.squares, cover.use._have.size()])
+	print("Use: worked out for the whole sea at the start: %.1f ms, %d squares, %d things" % [cover.use_ms, cover.use_squares, cover.use._have.size()])
 	var now := plants()
 	for k in ["on a lane", "in a house", "on a piazza", "in a yard", "on the beach", "before a door"]:
 		say(now[k] == 0, "%d of %d plants %s" % [now[k], now.all, k])
@@ -81,10 +81,10 @@ func run(m_) -> void:
 func alone() -> void:
 	var h: Dictionary = f.plots.houses.pop_back()
 	cover.use.work()
-	print("Use: one house less: %.1f ms, %d squares" % [cover.use.ms, cover.use.squares])
+	print("Use: one house less: %.1f ms, %d squares" % [cover.use_ms, cover.use_squares])
 	f.plots.houses.append(h)
 	cover.use.work()
-	print("Use: one house more: %.1f ms, %d squares" % [cover.use.ms, cover.use.squares])
+	print("Use: one house more: %.1f ms, %d squares" % [cover.use_ms, cover.use_squares])
 	var a: PackedByteArray = cover.use.map.duplicate()
 	cover.use._size = Vector2i.ZERO
 	cover.use._have = {}
