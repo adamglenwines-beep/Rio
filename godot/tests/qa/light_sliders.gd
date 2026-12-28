@@ -10,6 +10,7 @@ var m
 var s: LightSliders
 var n := 0
 var bad := 0
+static var kept := {}                     # his sliders before the load (the script is started again after it), and what was counted till then
 
 
 func ok(cond: bool, what: String) -> void:
@@ -89,7 +90,9 @@ func run(main) -> void:
 	m.get_viewport().disable_3d = true                         # (the town itself only for the pictures: in the cloud each takes seconds)
 	print("LIGHT begins")
 	await _frames(20)
-	if QA.has("again"):
+	if not kept.is_empty():
+		await _loaded()
+	elif QA.has("again"):
 		ok(LightSet.at.late.warm != 0.0 and LightSet.moved(), "opened again: his sliders stand where he left them (%s)" % LightSet.told())
 		s.open()
 		await _frames(3)
@@ -101,6 +104,7 @@ func run(main) -> void:
 		await _pictures()
 	else:
 		await _clicks()
+		return                                                  # (it goes on after the load)
 	print("LIGHT RESULT %s: %d checks, %d wrong" % ["PASS" if bad == 0 else "FAIL", n, bad])
 	m.get_tree().quit(1 if bad > 0 else 0)
 
@@ -256,41 +260,26 @@ func _clicks() -> void:
 	ok(_now() == night, "at 22:00 his light and the old one are the same, to the last digit")
 	LightSet.old = false
 	# save, load, New game: his light stays, and a sun that was held is let go
-	var kept := LightSet.at.duplicate(true)
 	m.sun_follows = true
 	await _click(s.hours.late)
+	kept = {"at": LightSet.at.duplicate(true), "n": n, "bad": bad}
 	m.field.save_game("light")
 	m.field.load_game("light")
-	await _again()
-	ok(LightSet.at == kept and m.sun_follows, "save and load: his light stays, the sun follows the clock")
+
+
+func _loaded() -> void:
+	n = kept.n
+	bad = kept.bad
+	ok(LightSet.at == kept.at and m.sun_follows, "save and load: his light stays, the sun follows the clock")
 	s.open()
 	await _frames(3)
 	await _click(s.hours.morning)
-	ok(s.shown == "morning" and s.rows.warm.bar.value == kept.morning.warm, "and the panel works in the loaded game")
+	ok(s.shown == "morning" and s.rows.warm.bar.value == kept.at.morning.warm, "and the panel works in the loaded game")
 	m.field.new_game()
 	await _frames(40)
-	if not is_instance_valid(s) or not s.is_inside_tree():
-		await _again()
-	ok(LightSet.at == kept, "New game: his light stays")
-	if s.panel != null and s.panel.visible:
-		await _click(s.panel.find_child("Close", true, false))
-	ok(m.sun_follows and s._held.is_empty(), "New game: the sun follows the clock again")
-
-
-## The scene is built again: wait for the new one.
-func _again() -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	var was: int = m.get_instance_id() if is_instance_valid(m) else 0
-	for i in 600:
-		await tree.process_frame
-		var now = tree.current_scene
-		if now != null and now.get_instance_id() != was and now.get_node_or_null("LightSliders") != null and i > 30:
-			m = now
-			break
-	s = m.get_node("LightSliders")
-	Growth.speed = "paused"
-	m.get_viewport().disable_3d = true
-	await _frames(20)
+	ok(LightSet.at == kept.at, "New game: his light stays")
+	await _click(s.panel.find_child("Close", true, false))
+	ok(m.sun_follows and s._held.is_empty() and not s.panel.visible, "New game: the sun follows the clock again once the panel closes")
 
 
 func _drag_nothing() -> void:
