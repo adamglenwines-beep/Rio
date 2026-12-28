@@ -149,6 +149,19 @@
       "shows": "A man walking bent under a big sack, with a staff",
       "from": "new model: icon_models.porter()"
     },
+    "salt": {
+      "file": "res://ui/icons/salt.png"
+    },
+    "cart": {
+      "file": "res://ui/icons/cart.png",
+      "master": "godot/ui/icons/master/cart.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A hand cart with two wheels, three crates on it",
+      "from": "godot/kit/props/street/handcart.glb, drawn by tools/icons/make_cart_icon.py"
+    },
     "mules": {
       "file": "res://ui/icons/mules.png",
       "master": "godot/ui/icons/master/mules.png",
