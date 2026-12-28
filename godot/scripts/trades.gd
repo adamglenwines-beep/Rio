@@ -614,6 +614,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var door: Dictionary = at_door.get(h.id, {})
 			var there := int(door.get(T.uses.good, 0))
 			var can_work := mini(fishers, (there + Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0)))) / maxi(1, want))
+			var enough := can_work >= fishers                    # FOOD1: for all of them, with what is kept back left alone
 			if live_stock:                                      # (step 5: so much is brought to him: WorksLive.plan)
 				var makes := [GoodsLive.key_of(str(T.good))]
 				if T.has("also"):
@@ -627,7 +628,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.goods[T.good].makers += fishers - can_work     # idle families still count as makers in the panel
 			if can_work < fishers:
 				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_work
-				var held_by_reserve := kept > 0 and int(stock_left.get(T.uses.good, 0)) / maxi(1, want) > can_work
+				var held_by_reserve := kept > 0 and not enough and int(stock_left.get(T.uses.good, 0)) / maxi(1, want) > can_work
 				out.why.append({"good": str(T.good), "reason": "no_input", "n": fishers - can_work, "at": h.at, "id": h.id, "input": str(T.uses.good),
 					"words": ("%d %s famil%s idle: the town keeps a reserve of %d %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", kept, str(T.uses.good)]) if held_by_reserve
 						else "%d %s famil%s idle: no %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", str(T.uses.good)]})
