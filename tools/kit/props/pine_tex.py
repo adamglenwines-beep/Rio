@@ -29,7 +29,7 @@ def green(f, a, dead=False):
     pink = np.clip((b - g * .62) / (g * .30 + .01), 0, 1)           # 0 clean green or bark, 1 purple
     pink = np.maximum(pink, np.clip((.75 - a) / .4, 0, 1))
     if dead:                                                        # the old brown sprig: straw, not orange
-        s = lum(f)[..., None] * np.array([1.24, .96, .62]); return np.clip(f * .12 + s * .88, 0, 1)
+        s = lum(f)[..., None] * np.array([1.0, .84, .60]); return np.clip(f * .12 + s * .88, 0, 1)
     brown = (r > g * 1.02) & (a > .8)                               # twigs are thick, needles thin: only a thick brown thing is bark
     bark = nd.gaussian_filter(nd.binary_opening(brown, nd.generate_binary_structure(2, 1), iterations=4).astype(float), 2) * (b < g * .86)
     red = np.clip((r / np.maximum(g, .02) - .90) / .16, 0, 1)
@@ -44,18 +44,12 @@ def fill(f, a):
         new = ~done & (w > .02); out[new] = g[new]; done = done | new
     out[~done] = f[a > .5].mean(0); return out
 
-def strands(f, a, seed):
-    """0 to 1: noise drawn out along the needles, in strands a few needles wide. From twenty metres a single needle is thinner than a dot of the screen and a clump becomes a smooth
-    leaf; bundles of needles with gaps between them are still seen."""
-    L = nd.gaussian_filter(lum(f) * a, 1.2); gy, gx = np.gradient(L); q = 5
-    xx, yy, xy = (nd.gaussian_filter(v, q) for v in (gx * gx, gy * gy, gx * gy)); th = .5 * np.arctan2(2 * xy, xx - yy) + np.pi / 2; dx, dy = np.cos(th), np.sin(th)
-    N = nd.gaussian_filter(np.random.RandomState(seed).normal(size=a.shape), 2.6); N /= N.std(); out = np.zeros(a.shape); yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(float)
-    for sg in (1, -1):
-        y, x = yy.copy(), xx.copy(); px, py = dx * sg, dy * sg
-        for i in range(26):
-            out += nd.map_coordinates(N, [y, x], order=1, mode='reflect'); y += py * 1.6; x += px * 1.6
-            nx, ny = nd.map_coordinates(dx, [y, x], order=0, mode='nearest'), nd.map_coordinates(dy, [y, x], order=0, mode='nearest'); s = np.sign(nx * px + ny * py); s[s == 0] = 1; px, py = nx * s, ny * s
-    return np.clip(.5 + out / out.std() * .36, 0, 1)
+def strands(a, foot, low, seed, wide=3.4):
+    """0 to 1: noise drawn out away from the middle of the piece, in strands a few needles wide. From fifteen metres a single needle is thinner than a dot of the screen and a clump
+    becomes a smooth leaf; bundles of needles with gaps between them are still seen."""
+    h, w = a.shape; y, x = np.mgrid[:h, :w].astype(float); x -= foot * w; y = low * h - y; th = np.arctan2(x, y); rad = np.hypot(x, y); R = .42 * h
+    N = nd.gaussian_filter(np.random.RandomState(seed).normal(size=(int(2 * np.pi * R) + 1, h * 2)), (wide, 30), mode='wrap'); N /= N.std()
+    return np.clip(.5 + nd.map_coordinates(N, [(th + np.pi) * R + 5 * np.sin(rad / 37 + seed), rad], order=1, mode='wrap') * .36, 0, 1)
 
 if __name__ == '__main__':
     im = np.asarray(Image.open(sys.argv[1]).convert('RGB'), float) / 255; n = im.shape[0]
@@ -66,12 +60,12 @@ if __name__ == '__main__':
     for i, bx in enumerate(big):
         p = 4; ys, xs = slice(max(0, bx[0].start - p), bx[0].stop + p), slice(max(0, bx[1].start - p), bx[1].stop + p)
         f, a = cut(im[ys, xs]); f = green(f, a, i == 10)
-        k = strands(f, a, i); edge = np.clip(1.25 - nd.gaussian_filter(a, 16) * 1.35, 0, 1)   # 1 at the outline, 0 inside
-        gap = np.clip((k - .22 - .34 * edge) / .16, 0, 1); wood = nd.gaussian_filter(nd.binary_opening((f[..., 0] > f[..., 1] * 1.05) & (a > .8), iterations=4).astype(float), 3)
-        if 4 <= i < 8: a = a * (1 - np.clip(edge * 1.3 + .25, 0, 1) * (1 - gap) * (1 - np.clip(wood * 2, 0, 1)))       # (the needles of the other two rows are thick enough)
-        k = k * .5 + .25 if not 4 <= i < 8 else k; f = f * (.70 + .50 * k)[..., None]; f = np.clip(f, 0, 1)
-        # where the twig is cut off: the foot of the card
-        low = np.nonzero(a[-26:-8].sum(0) > 3)[0]; foot = float(low.mean()) / a.shape[1] if len(low) else .5
+        # (foot: where the twig is cut off)
+        low = np.nonzero(a[-26:-8].sum(0) > 3)[0]; foot = float(low.mean()) / a.shape[1] if len(low) else .5; k = strands(a, foot if i < 8 else .5, .80 if 3 < i < 8 else .66, i); edge = np.clip(1.25 - nd.gaussian_filter(a, 16) * 1.35, 0, 1)   # 1 at the outline, 0 inside
+        gap = np.clip((k - .20 - .34 * edge) / .12, 0, 1); wood = nd.gaussian_filter(nd.binary_opening((f[..., 0] > f[..., 1] * 1.05) & (a > .8), iterations=4).astype(float), 3)
+        if 3 < i < 8: a = a * (1 - np.clip(edge * 1.6 + .2, 0, 1) * (1 - gap) * (1 - np.clip(wood * 2, 0, 1)))       # (the needles of the other two rows are thick enough)
+        if i < 4 or i == 11: a = a * (1 - .42 * edge * (1 - np.clip(wood * 2, 0, 1)))                                    # (from afar only their thick part is left: no leaf shape)
+        k = k * .5 + .25 if not 3 < i < 8 else k; f = f * (.62 + .66 * k)[..., None]; f = np.clip(f, 0, 1)
         c = fill(f, a); s = min((CW - 14) / a.shape[1], (CH - 14) / a.shape[0]); w, h = int(a.shape[1] * s), int(a.shape[0] * s)
         rs = lambda q: np.asarray(Image.fromarray(q.astype(np.float32), 'F').resize((w, h), Image.LANCZOS))
         A = np.clip(rs(a) * 1.15, 0, 1); x0, y0 = (i % 4) * CW + (CW - w) // 2, (i // 4) * CH + (CH - h) // 2

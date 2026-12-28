@@ -29,12 +29,12 @@ def crown(cells, puffs, ctr, seed, far=False):
         def lit(d, o=o): return unit(d * .75 + o * .6 + UP * .35)       # a card is lit as the side of the clump it points to
         g = r.uniform(.92, 1.08); a0 = r.uniform(0, 6.3)
         # sprigs fanning out from the middle of the clump: broad ones for the body, single tips between them
-        nb, nt = ((5, 4) if far else (10, 10)) if top else ((3, 1) if far else (6, 4)); n = nb + nt
+        nb, nt = ((4, 5) if far else (8, 13)) if top else ((3, 1) if far else (6, 4)); n = nb + nt
         for k in range(n):
-            z = 1 - 2 * (k + .5) / n; a = a0 + GA * k; q = math.sqrt(1 - z * z); d = unit(V(q * math.cos(a), q * math.sin(a), z * .8 + .62) + r.normal(0, .16, 3)); nn = lit(d); x = unit(np.cross(d, r.normal(size=3))); f = lambda q, nn=nn: nn
+            z = 1 - 2 * (k + .5) / n; a = a0 + GA * k; q = math.sqrt(1 - z * z); d = unit(V(q * math.cos(a), q * math.sin(a), z * .8 + .62) + r.normal(0, .16, 3)); d = unit(V(d[0], d[1], max(d[2], .02))); nn = lit(d); x = unit(np.cross(d, r.normal(size=3))); f = lambda q, nn=nn: nn
             t = g * r.uniform(.92, 1.08); big = 1.32 if far else 1
-            if (k * nb) % n < nb: L.card(c + d * .06, d, x, r.uniform(.80, 1.0) * big, BROAD[r.choice(4, p=[.30, .27, .27, .16])], i, f, t, r.rand() < .5)
-            else: L.card(c + d * .12, d, x, r.uniform(.84, 1.06) * big, FRESH if r.rand() < .14 else TIPS[r.randint(4)], i, f, t, r.rand() < .5)
+            if (k * nb) % n < nb: L.card(c + d * .06, d, x, r.uniform(.76, .94) * big, BROAD[r.choice(4, p=[.30, .27, .27, .16])], i, f, t, r.rand() < .5)
+            else: L.card(c + d * (.2 if d[2] > .1 else .08), d, x, r.uniform(.80, 1.0) * big, (cell := FRESH if r.rand() < .12 else TIPS[r.randint(4)]), i, f, t * (.86 if cell == FRESH else 1), r.rand() < .5)
         if top and not far and i % 2 == 0:                           # a tuft on top, as one sees it from above
             d = unit(ax + r.normal(0, .3, 3)); L.tuft(c + d * .72, d, r.uniform(.7, .85), TUFT[int(r.rand() < .3)], i, lambda q, nn=lit(d): nn, r.uniform(0, 6.3), g)
         if i in (9, 23, 38, 47, 58) and not far:                    # the old brown sprig: five in a crown, low on a clump
