@@ -221,6 +221,21 @@
    "colour_name": "clay brown",
    "brush": "clay digger"
   },
+  "furniture_maker": {
+   "label": "Furniture makers",
+   "colour": [
+    0.46,
+    0.26,
+    0.8
+   ],
+   "ground": "workshop",
+   "pick": "A furniture maker (workshop below, home above)",
+   "now": "a furniture maker's workshop",
+   "one": "furniture maker's workshop",
+   "tip": "Makes three chairs or small tables a day from six timber of the town's stock, enough for twelve families from level 3 up. They fetch them at its door, about once a month each. Idle with no timber.",
+   "colour_name": "violet",
+   "brush": "furniture maker"
+  },
   "potter": {
    "label": "Potters",
    "colour": [

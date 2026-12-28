@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.499 · Potted plants with real leaves and flowers"
+const VERSION := "v1.502 · Who delivers where, and mixed loads"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -2697,6 +2697,8 @@ func _process(delta: float) -> void:
 			sea_map_panel.offset_left += sea_map_shift - shift
 			sea_map_panel.offset_right += sea_map_shift - shift
 			sea_map_shift = shift
+	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
+		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
 	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = Chart.version
 		_chart_look()
