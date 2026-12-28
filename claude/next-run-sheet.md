@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) and the stone pine (TREE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET.** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -13,9 +13,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **CLOTHES:** pictures of old Ligurian clothing, saved for possible extra villagers. Added 1:50 pm. To talk over.
 - **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
 - **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
-- **WEATHER:** weather and rain. Added at his word, 28 Dec, 10:56 pm. To talk over.
-- **ORCHARDS:** drawing groves and vegetable plots the way the big Godot forest is drawn. Adam's idea, 28 Dec, 10:56 pm. To talk over.
-- **NOW:** dropped. Adam said no to a "Deliver now" button, 28 Dec, 10:55 pm.
+- **NOW:** a "Deliver now" button, seen in Whiskerwood. Adam skipped it for this run, 3:12 pm. To talk over.
 - **BREAK:** breakwalls: calm water behind them, piers off them, and curves. Adam's four points, 3:35 pm, added at his word 3:44 pm. He wants them; the details are to talk over.
 - **LOOK:** closing the gap to Manor Lords and to Adam's new target picture. Four steps, two of them new (GROUND and PATTERNS). Added at his word, 4:36 pm. To talk over.
 - **HANDCART:** dockworkers get hand carts, 5 a trip, not up stairs. Adam's idea, 28 Dec, about 6 pm. To talk over.
@@ -50,11 +48,10 @@ something went wrong, and a late game with little left to do.
 | - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
 | - | **PLACE** · Easier placing of buildings | Choose the level; right-click to visit; green arrows to the others | 1 to 2 rounds |
 | - | **BREAK** · Better breakwalls | Calm bay behind, piers off it, curved or straight | 2 to 4 rounds |
+| - | **NOW** · A "Deliver now" button | Send what is ready off early, by hand | Less than 1 round |
 | - | **HANDCART** · Hand carts for the dockworkers | 5 a trip, but not up stairs | About 1 round |
 | - | **WANTS** · Needs and wants | Needs move a family up; wants pay more tax and show as wealth | Not known yet |
 | - | **GROVES** · Olives two ways, and slow trees | Salted olives and oil; lemons 1 year, vines 3 | 1 to 2 rounds |
-| - | **WEATHER** · Weather and rain | Looks first, then whether it changes play | Not known yet |
-| - | **ORCHARDS** · Fuller groves, drawn cheaply | Far trees as pictures, as in the big Godot forest | After TREE1 and Godot 4.8 |
 | - | **LOOK** · Closer to Manor Lords and the new target | Light, then ground, then patterns, then one tree | See its four steps |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
@@ -386,8 +383,13 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
-## NOW · A "Deliver now" button: dropped
-**No** (Adam, 28 Dec, 10:55 pm: "No to the Deliver Now button"). Do not build it and do not ask again.
+## To talk over: NOW · A "Deliver now" button
+**Not a go to build.** Adam, 28 Dec, 3:12 pm: "Skip deliver now for now anyway, add to next repo to discuss".
+
+1. **What it is:** in Whiskerwood every maker's card has a "Deliver now" button. It sends what is ready off at once and does not wait until the maker is full.
+2. **Why it may be useful here:** from SH1 on, carriers wait for a full load when they fill a store. Sometimes he may want the last few stones right now.
+3. **Why it may not be needed:** SH1 already lets them go early when the store has none left, when food would spoil that night, or when the maker has no room. Building sites are not made to wait.
+4. **Claude's pick:** play with SH1 first. Add the button only if he finds himself waiting for a load.
 
 ---
 
@@ -435,32 +437,7 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
-## To talk over: WEATHER · Weather and rain
-**Not a go to build.** Adam, 28 Dec, 10:56 pm: "Add to the next repo weather and rain and to discuss." This is the old N22.
-
-1. **Said before:** he definitely wants open sea and storms later (8 Dec). For SEA: no threats for now. The two do not clash if weather is looks only at first.
-2. **There already:** moving cloud shadows. No rain, no wet ground.
-3. **Claude's pick, in two steps:** first looks only (a grey sky, rain, darker wet stone and roofs, puddles, a rougher sea, people going indoors, sound); then, once he has seen it, whether it does anything.
-4. **What it could do later:** rain fills cisterns; a rough sea keeps boats in port for a day or two, which gives salted fish and the store house a purpose. It must be seen coming.
-5. **To decide:** looks only, or does it change play? How often, and more in autumn and winter (SEA)? Can he switch it off?
-6. **The risk:** his graphics card. Rain over the whole picture and wet, shining stone cost card time, and High is over budget. FPS1 and HI1 first.
-
----
-
-## To talk over: ORCHARDS · Groves and plots drawn like the big forest
-**Not a go to build.** Adam, 28 Dec, 10:56 pm: "The forest that was built in Godot, the examples that you found online, maybe we could use that to also build lemon groves or olive groves or even vegetable plots."
-
-1. **What fits:** the far half of that method (KANA, PelvisBass: see TREES): far trees are flat pictures of the tree from many sides. Good for whole hillsides of olive and lemon terraces seen from high up.
-2. **What it does not do:** it makes many trees cheap, not one tree better. Near trees stay real models.
-3. **How much it saves today:** little. On his card trees and plants cost next to nothing in the views timed so far (`docs/reports/big-towns.md`). It pays once there are far more trees.
-4. **Vegetable plots:** too small and low for it. The way there is one row of plants, repeated and turned, and a flat picture from far off.
-5. **Claude's pick:** first judge the stone pine (TREE1), then better olive leaves the same way, then fuller groves; the far pictures only when the number of trees asks for them. PelvisBass's code needs Godot 4.8 (K6).
-6. **To decide:** does he want bigger, fuller groves, or the same number looking better? (17 Dec: the number of trees is right.)
-
----
-
 ## To talk over: LOOK · Closer to Manor Lords and the new target picture
-**"Go" since 28 Dec, 10:36 pm, on the list of the run going now: LOOK1 (light sliders), LOOK2 (ground), LOOK3 (piazza stones), TREE1 (stone pine). The green stone stays as it is.**
 **Not a go to build.** Adam, 28 Dec, 4:36 pm: "Pop these into the repo run for discussion for next repo run."
 
 **Target picture:** private repo `Rio-reference`, `look-target-v4/` (read its `README.md`). Gemini made it from the game. Never copy it into this public repo.
@@ -496,7 +473,6 @@ which would be worse. So point 3 is the heart of it.
 ---
 
 ## To talk over: NUDGE · Adam sets the light himself
-**"Go" since 28 Dec, 10:36 pm: it is LOOK1 on the list of the run going now.**
 **Not a go to build.** Adam, 28 Dec: "I can nudge."
 
 1. **Why:** an artist looks and changes, many times an hour. With Claude every round takes hours. With sliders Adam does twenty rounds in ten minutes.
@@ -513,7 +489,6 @@ Light was always near the top of his list, so Claude thinks this gains more than
 ---
 
 ## To talk over: TREES · Trees that look real, then woods
-**The stone pine is out of here since 28 Dec, 10:35 pm: it is job TREE1 on the list of the run going now, one round only, with needles Adam made in Gemini.** The other trees and the woods wait until he has judged it.
 **Not a go to build.** Adam, 28 Dec, 1:02 pm: "We currently don't have large forests, but I also don't love our current tree models." He asked who has made large photorealistic forests, for inspiration.
 
 ### Why ours look the way they do (looked at: `docs/progress/trees-new/contact-sheet.jpg` and the leaf pictures)
@@ -640,6 +615,9 @@ Light was always near the top of his list, so Claude thinks this gains more than
 19. (Answered: from anywhere, inside, outside and the end.)
 20. Do the waves always come from the same side, or may that change one day? Always the same is simpler, and he can plan for it.
 
+**NOW**
+18. After playing with full loads (SH1): did you ever want to send something off by hand?
+
 **CLOTHES**
 17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
 
@@ -659,9 +637,3 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, about 6 pm. WANTS: "Idea to discuss. Needs and wants".
 - 28 Dec, about 6:10 pm. GROVES: "Add to next repo, olive trees produce olive with salt and olive oil. Lemon trees take 1 year to grow, vineyards takes 3".
 - 28 Dec, 10:08 pm. BREAK: piers "should be able to come off the outside of break walls as well. Pretty much anywhere from break walls, peers can come off, inside, outside, end." (Not yet a go to build.)
-- 28 Dec, 10:35 pm. TREES: he made the stone pine needles in Gemini. "Rather than doing 2 or 3 rounds, just do 1 round and then move on."
-- 28 Dec, 10:36 pm. LOOK and NUDGE: "add to do the looks and just really make what decisions it can."
-- 28 Dec, 10:37 pm. LOOK and TREES: one round first; a second or third when the rest of the list is done and he has not said stop.
-- 28 Dec, 10:54 pm. PLACE, STEPS, BREAK, HANDCART and the unseen half of WHY: "Add anything that has enough information onto the end of code's run sheet for tonight." They are in Part W of the running list.
-- 28 Dec, 10:55 pm. NOW: "No to the Deliver Now button."
-- 28 Dec, 10:56 pm. WEATHER: "Add to the next repo weather and rain and to discuss." ORCHARDS: his idea, word for word in that part.
