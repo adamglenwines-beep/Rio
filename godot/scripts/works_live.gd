@@ -107,12 +107,9 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 		P.works.append(U)
 		most[good] = int(r.most) if not Limits.on else int(book.get("limits", {}).get(good, r.most))
 		_bring(T, P, stores, U, r.takes, str(r["in"]), way, own, reserves)
-		var goals: Array = StockLive.by_way(stores, at, way) if not stores.is_empty() else [[StockLive.HEAP, P.heap_at]]
-		if P.has("book") and not stores.is_empty() and Choices.steers(P.book, "land:" + house.get_slice("#", 0)):   # O12: where the player lets it go
-			var let := Choices.targets(P.book, good, "land:" + house, goals.map(func(s): return [Choices.name_at("store", s[1]), s])).map(func(o): return o[1])
-			goals = goals if let.is_empty() else let
-		var to := str(goals[0][0])
-		var eff: float = way.call(at, goals[0][1])
+		var near_by: Array = StockLive.by_way(stores, at, way)[0] if not stores.is_empty() else [StockLive.HEAP, P.heap_at]
+		var to := str(near_by[0])
+		var eff: float = way.call(at, near_by[1])
 		P.landings.append({"house": house, "at": at, "n": U.makes, "own": [], "fams": 1, "to": to, "good": good, "park": "house", "row": 0.0, "eff": eff, "hour": hour, "ashore": hour, "keep": 0, "stock": true,
 			"crew": "works", "fetch": own, "made_why": str(r.out)})
 		if cfg().get("class", {}).has(good):                     # (flour goes in the food's turn here too)
