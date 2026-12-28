@@ -155,12 +155,12 @@ func line_at(p: Vector2) -> Terraces.Draft:
 	var s := Terraces.snap(p)
 	if s.is_empty():
 		return null
-	if _near != null and _near.from.isle == s.isle and _near.from.K == s.K:
+	if _near != null and _near.from.isle == s.isle and _near.from.K == s.K and _near.high == want():
 		var on_it := _near.place(s.at)
 		if on_it.z < 0.05 and on_it.y < 30.0:
 			return _near
 	_near = Terraces.Draft.new(s.at, stop, s.K, {}, null, want())
-	_others = {}
+	_others = {}                                               # (TH1: of this line)
 	return _near
 
 
@@ -505,10 +505,11 @@ func _begun(w: Dictionary, told: String, lacks: bool) -> void:
 func rebuild(old: Dictionary, P: Dictionary) -> String:
 	var t0 := Time.get_ticks_usec()
 	town = int(old.town)
-	var w := Terraces.begin_again(old, P, {"town": town, "less": int(P.less)})
+	var more := {"town": town, "less": int(P.less)}
+	more["site" if int(P.stone) > 0 else "laying"] = HarbourSite.begin(price(P)) if int(P.stone) > 0 else {}      # (one or the other from the start: that says that it is being built)
+	var w := Terraces.begin_again(old, P, more)
 	var lacks := false
 	if int(P.stone) > 0:
-		w["site"] = HarbourSite.begin(price(P))
 		lacks = _stone_to(w, P)
 	else:
 		w["laying"] = TerraceWork.last_part(w, 0.0)

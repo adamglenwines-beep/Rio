@@ -157,18 +157,18 @@ func _fill(L: Dictionary) -> void:
 		_line.remove_child(c)
 		c.queue_free()
 	if str(L.why) != "":
-		_word(str(L.why), GameUI.col("bad"))
+		_word(str(L.why), GameUI.col("problem"))
 		return
 	if not L.same:
 		if int(L.back) > 0:
 			_fact("res://ui/icons/stone.png", "+%d" % int(L.back), "good", plan.t.say("back_tip"))
 		else:
-			_fact("res://ui/icons/stone.png", str(int(L.stone)), "bad" if plan.short() else "text", plan.t.say("stone_tip"))
+			_fact("res://ui/icons/stone.png", str(int(L.stone)), "problem" if plan.short() else "text", plan.t.say("stone_tip"))
 	_fact("res://ui/terrace/flat.svg", "%d m²" % roundi(L.area), "text", plan.t.say("flat_tip"))
 	if float(L.was) > 0.0 and not L.same:
-		_word("%s%d" % ["+" if L.area >= L.was else "−", absi(roundi(L.area - L.was))], GameUI.col("good" if L.area >= L.was else "bad"))
+		_word("%s%d" % ["+" if L.area >= L.was else "−", absi(roundi(L.area - L.was))], GameUI.col("good" if L.area >= L.was else "problem"))
 	if int(L.trees) > 0 or bool(L.vines):
-		_fact(str(Terraces.crop_of(str(plan.old.crop)).icon), "−%d" % int(L.trees) if int(L.trees) > 0 else "−", "bad", plan.t.say("goes_tip"))
+		_fact(str(Terraces.crop_of(str(plan.old.crop)).icon), "−%d" % int(L.trees) if int(L.trees) > 0 else "−", "problem", plan.t.say("goes_tip"))
 
 
 func _fact(icon: String, text: String, colour: String, tip: String) -> void:

@@ -1099,6 +1099,8 @@ static func as_if(plan: Dictionary, old: Dictionary, what: Callable) -> void:
 	var w := shape(plan)
 	w.merge({"id": -1, "crop": old.get("crop", ""), "root": old.get("root", plan.line[0]), "paid": 0, "site": {}, "town": 0})
 	var by: Dictionary = _by.get_or_add(w.isle, {})
+	var news := _news
+	_news = _news.duplicate()
 	var squares := {}
 	for k in w.squares + old.get("squares", []):
 		squares[k] = true
@@ -1117,8 +1119,7 @@ static func as_if(plan: Dictionary, old: Dictionary, what: Callable) -> void:
 	some = there
 	_box = box
 	walls.erase(w)
-	if not old.is_empty():
-		_news.erase(old.id)
+	_news = news
 	for k in squares:
 		if by.has(k):
 			(by[k] as Array).erase(-1)

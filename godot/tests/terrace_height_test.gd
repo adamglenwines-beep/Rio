@@ -124,11 +124,31 @@ func _init() -> void:
 		rising = rising and y >= last - 0.002
 		last = y
 	ok("the ground only rises meanwhile", rising)
-	var kept = str_to_var(var_to_str(Terraces.to_save()))
+	# ---- half way: the new height on one side, the old one on the other; the same after a save, and after a look at what another wall would be
+	Terraces.grow(n, 0.5)
 	var half := heights(mid)
+	var acc := Terraces.lengths(P.line)
+	var ys := []
+	for part in [0.25, 0.75]:
+		var q := Terraces.at_length(P.line, acc, acc[-1] * part)
+		q += Terraces.grad(P.isle, q).normalized() * 0.8
+		ys.append(PlotField.height(q.x, q.y) - Terraces.foot_of(w))
+	ok("half way: one side high, the other as it was", absf(maxf(ys[0], ys[1]) - 3.2) < 0.1 and absf(minf(ys[0], ys[1]) - 2.4) < 0.1, str(ys))
+	Terraces.as_if({"isle": P.isle, "K": P.K, "high": 1.6, "line": P.line}, w, func(_w): pass)
+	ok("a look at another height leaves the ground alone", far_apart(heights(mid), half) < 0.001)
+	var above_ := wall(mid + up * 12.0, 12.0, P.K + 2)
+	print("Heights: another two lines up: ", above_.ok, " ", above_.why)
+	if above_.ok:
+		Terraces.as_if(above_, {}, func(_w): pass)
+		ok("... and so does a look at another wall", far_apart(heights(mid), half) < 0.001)
+	var kept = str_to_var(var_to_str(Terraces.to_save()))
 	Terraces.reset()
 	Terraces.from_save(kept)
 	ok("saved in the middle of it", Terraces.walls.size() == 2 and not Terraces.old_of(Terraces.walls[1]).is_empty() and far_apart(heights(mid), half) < 0.001, "%d %s %.3f" % [Terraces.walls.size(), Terraces.walls[-1].get("instead"), far_apart(heights(mid), half)])
+	Terraces.grow(Terraces.walls[1], 0.52)
+	var q2 := Terraces.at_length(P.line, acc, acc[-1] * 0.75)
+	q2 += Terraces.grad(P.isle, q2).normalized() * 0.8
+	ok("... and it goes on from there", absf(PlotField.height(q2.x, q2.y) - Terraces.foot_of(w) - ys[1]) < 0.01, "%.2f" % (PlotField.height(q2.x, q2.y) - Terraces.foot_of(w)))
 	Terraces.finish(Terraces.walls[1])
 	w = Terraces.walls[0]
 	ok("finished: one wall, with the old one's number and crop", Terraces.walls.size() == 1 and int(w.id) == id and str(w.crop) == "vines" and absf(Terraces.high_of(w) - 3.2) < 0.001)
