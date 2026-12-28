@@ -125,7 +125,7 @@ func open_job(J: Dictionary) -> void:
 	_from = J.s.at
 	items = J.items
 	_ways = {}
-	items.append({"id": "", "at": J.s.at, "kind": str(J.s.kind), "pace": "", "why": "", "gold": J.none.call(), "near": true})
+	items.append({"id": "", "at": J.s.at, "kind": str(J.s.kind), "pace": "easy", "why": "", "gold": J.none.call(), "near": true})
 	var small: bool = items.size() > int(cfg.tile.many)
 	for it in items:
 		it["pace"] = _pace(str(it.pace))

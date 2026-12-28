@@ -78,14 +78,17 @@ func _build() -> void:
 	m.add_theme_constant_override("margin_bottom", 14)
 	v.add_child(m)
 	var b := CardKit.column(m, 6)
-	var gh := CardKit.band(b, CardKit.say("store.goods"))
+	var band := CardKit.band(b, CardKit.say("store.goods"))
+	var gh := Control.new()
+	gh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.add_child(gh)
 	for yes in [true, false]:
 		var q := CardKit.square(gh, "AllowAll" if yes else "AllowNone", "tick" if yes else "cross", func() -> void:
 			for g in D.goods:
 				StoreRules.allow(book(), D.name, g.good, yes)
 			changed(), true, 28)
-		q.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-		q.position = Vector2(wide - 36.0 - (62.0 if yes else 28.0), (gh.custom_minimum_size.y - 28.0) * 0.5)
+		q.position = Vector2(wide - 46.0 - (66.0 if yes else 32.0), 1.0)
+		q.size = Vector2(28, 28)
 		CardKit.tip(q, CardKit.say("store.all" if yes else "store.none"))
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

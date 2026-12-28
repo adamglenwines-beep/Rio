@@ -82,7 +82,7 @@ func settings() -> void:
 	ok(StoreRules.set_range(B, "s", "fish", 0, 20, 100) == [20, 40], "fetch below 20")
 	ok(StoreRules.set_range(B, "s", "fish", 0, 45, 100) == [45, 45], "the high number gives way")
 	ok(StoreRules.set_range(B, "s", "fish", 1, 10, 100) == [10, 10], "the low number gives way")
-	ok(StoreRules.set_range(B, "s", "stone", 1, 90, 100) == [8, 50], "no more stone than fits: 50")
+	ok(StoreRules.set_range(B, "s", "stone", 1, 90, 100) == [24, 50], "no more stone than fits: 50")
 	StoreRules.clear_range(B, "s", "fish")
 	StoreRules.clear_range(B, "s", "stone")
 	StoreRules.allow(B, "s", "wine", false)

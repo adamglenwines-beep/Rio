@@ -47,12 +47,13 @@ static func takes(good: String) -> int:
 	return int(cfg.space.takes.get(good, 1))
 
 
-## The range while he has set nothing: a bigger store takes more.
-static func usual(good: String, most: int) -> Array:
+## The range while he has set nothing: a bigger store takes more. back = what he has told the town to keep back of it (Production screen): the store must hold more than that, or nothing of it is ever used.
+static func usual(good: String, most: int, back := 0) -> Array:
 	ready()
 	var R: Array = cfg.range.goods.get(good, cfg.range.default)
 	var k := float(most) / float(cfg.space.store_house[0])
-	return [int(round(float(R[0]) * k)), int(round(float(R[1]) * k))]
+	var more := mini(back, most / takes(good) / 3)
+	return [int(round(float(R[0]) * k)) + more, int(round(float(R[1]) * k)) + more]
 
 
 static func of(book: Dictionary, place: String) -> Dictionary:
@@ -60,7 +61,7 @@ static func of(book: Dictionary, place: String) -> Dictionary:
 
 
 static func range_of(book: Dictionary, place: String, good: String, most: int) -> Array:
-	return of(book, place).get("range", {}).get(good, usual(good, most))
+	return of(book, place).get("range", {}).get(good, usual(good, most, int(book.get("reserves", {}).get(good, 0))))
 
 
 static func allowed(book: Dictionary, place: String, good: String) -> bool:
@@ -133,7 +134,7 @@ static func next_cost(kind: String, level: int) -> Dictionary:
 ## A store as the day's plan has it.
 static func in_plan(book: Dictionary, place: String, kind: String, level: int) -> Dictionary:
 	var M := of(book, place)
-	return {"most": space(kind, level), "range": (M.get("range", {}) as Dictionary).duplicate(true), "never": (M.get("never", {}) as Dictionary).duplicate()}
+	return {"most": space(kind, level), "range": (M.get("range", {}) as Dictionary).duplicate(true), "never": (M.get("never", {}) as Dictionary).duplicate(), "back": book.get("reserves", {})}
 
 
 ## What lies in each store of this plan and is on its way there: {store: {good: crates, "": spaces taken}}. For choosing while the plan is made (counted once).
@@ -186,7 +187,7 @@ static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, the
 ## The range of a good in a store of the plan (looked up once a plan).
 static func _range(S: Dictionary, good: String) -> Array:
 	if not S.range.has(good):
-		S.range[good] = usual(good, int(S.most))
+		S.range[good] = usual(good, int(S.most), int(S.get("back", {}).get(good, 0)))
 	return S.range[good]
 
 
@@ -259,19 +260,27 @@ static func waits(T: Dictionary, D: LiveDay, store: String, good: String, place:
 ## Why these n crates of a maker's do not go to a store house now: "full" (no space), "rest" (enough of it there), "fill" (not a full load yet); "" = the store house is not the reason. (CarryNow.waiting)
 static func why_waits(T: Dictionary, D: LiveDay, e: LiveDay.Land, n: int, t: float) -> String:
 	var stops := door_full(T, D, e)
-	var space_ := false
+	var enough := false
+	var full := false
 	for k in [e.to] + e.others.map(func(o): return o[0]):
 		if room(T, D, k, e.good, stops) > 0:
 			return "fill" if n < LiveFish.load_of("person", e.good) and not part(T, D, e.key, k, e.good, stops, t) else ""
-		space_ = space_ or (T.plan.stores.has(k) and room_left(T, D, k) >= takes(e.good))
-	return "rest" if space_ else "full"
+		if T.plan.stores.has(k):                                # (there is enough of it, or he does not want it there; else the store is what is too small)
+			var R := _range(T.plan.stores[k], e.good)
+			enough = enough or (not T.plan.stores[k].never.has(e.good) and ((T.get("rest", {}) as Dictionary).has(str(k) + "|" + e.good) or D.have(k).get(e.good, 0) + D.on_road(str(k) + "|" + e.good) >= int(R[1])))
+			full = full or not T.plan.stores[k].never.has(e.good)
+	return "rest" if enough or not full else "full"
 
 
 ## The same without what the rules keep (cards, lists; the game may be paused).
 static func room_at(T: Dictionary, store: String, good: String, urgent := true) -> int:
 	if not has_rules(T, store):
 		return 1 << 30
-	var there: Dictionary = tally(T, {store: true})[store]
+	return room_of(T, store, good, tally(T, {store: true})[store], urgent)
+
+
+## The same with what is there already counted (tally).
+static func room_of(T: Dictionary, store: String, good: String, there: Dictionary, urgent := true) -> int:
 	return fits(T.plan.stores[store], T.get("rest", {}), store, good, int(there.get(good, 0)), int(there[""]), _kept(T.plan.stores[store], there, good), urgent)
 
 

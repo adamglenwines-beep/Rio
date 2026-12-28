@@ -32,22 +32,21 @@ static func of(f, s: Dictionary) -> Dictionary:
 		if str(ld.to) == key and str(ld.who) != "shopper":
 			for q in ld.items:
 				coming[LiveFish.food_of(q)] = int(coming.get(LiveFish.food_of(q), 0)) + int(q[0])
-	var F := flows(f, s)
+	var MK := makers(f, tid)
+	var TK := takers(f, tid)
+	var F := flows(f, s, MK, TK)
 	out["from"] = F.from
 	out["to"] = F.to
 	var made := {}                                             # what somebody in the town makes, or what is brought here
-	for p in makers(f, tid):
+	for p in MK:
 		for g in p.goods:
 			made[g] = true
 	for p in F.from:
 		for g in p.goods:
 			made[g] = true
 	var used := {}
-	for p in takers(f, tid):
-		for g in p.goods:
-			used[g] = true
-	for p in F.to:
-		for g in p.goods:
+	for p in TK:
+		for g in ([p.goods[0]] if str(p.name).begins_with("stall:") else p.goods):   # (what a stall sells besides, tuna, is not asked for)
 			used[g] = true
 	StoreRules.ready()
 	var all: Array = StoreRules.cfg.range.goods.keys()
@@ -55,12 +54,14 @@ static func of(f, s: Dictionary) -> Dictionary:
 		if not all.has(g):
 			all.append(g)
 	var M := StoreRules.of(b, nm)
+	var S: Dictionary = T.get("plan", {}).get("stores", {})
+	var there: Dictionary = StoreRules.tally(T, {key: true})[key] if S.has(key) else {}
 	for g in all:
 		var R := StoreRules.range_of(b, nm, g, int(out.most))
 		var yes := StoreRules.allowed(b, nm, g)
 		var n := int(here.get(g, 0))
 		out.goods.append({"good": g, "n": n, "low": int(R[0]), "high": int(R[1]), "yes": yes, "set": M.get("range", {}).has(g) or not yes, "coming": int(coming.get(g, 0)),
-			"wanted": StoreRules.room_at(T, key, g, false) if yes and made.has(g) and StoreRules.has_rules(T, key) else 0, "made": made.has(g), "used": used.has(g), "known": n > 0 or coming.has(g) or made.has(g) or used.has(g)})
+			"wanted": StoreRules.room_of(T, key, g, there, false) if yes and made.has(g) and S.has(key) else 0, "made": made.has(g), "used": used.has(g), "known": n > 0 or coming.has(g) or made.has(g) or used.has(g)})
 	out["warn"] = _warn(f, out)
 	out["crew"] = crew(f, s, T, b)
 	out["cost"] = f.store_cost(s)
@@ -70,7 +71,9 @@ static func of(f, s: Dictionary) -> Dictionary:
 ## What is wrong, in two or three words: [{"pic", "name", "words", "place" (the name of the place it is about, "")}].
 static func _warn(f, D: Dictionary) -> Array:
 	var W := []
-	if int(D.used) >= int(D.most):
+	var good := func(g: String) -> bool: return D.goods.any(func(o): return o.good == g and o.yes)
+	var short: Array = CarryNow.waiting(LiveFish.towns.get(int(D.tid), {})).filter(func(w): return str(w.why) == "full" and good.call(str(w.good)))
+	if int(D.used) >= int(D.most) or not short.is_empty():   # (no space, or what is left of it is kept for the goods of which there is too little)
 		W.append({"pic": "store_house", "name": CardKit.say("store.space"), "words": CardKit.say("store.full"), "place": ""})
 	for side in ["from", "to"]:
 		for p in D[side]:
@@ -83,7 +86,8 @@ static func _warn(f, D: Dictionary) -> Array:
 
 
 static func good_name(g: String) -> String:
-	return Records.name_of(g).replace(" (placeholder)", "")
+	var n := Records.name_of(g).replace(" (placeholder)", "")
+	return n.left(1).to_upper() + n.substr(1)
 
 
 ## Porters, mules and carts: [given to this store, how many it may have (-1 = as many as there are), how many are free, how many the town has].
@@ -160,7 +164,7 @@ static func takers(f, tid: int) -> Array:
 
 
 ## Where the goods of this store come from and go to: what he has picked (picked, first), and what the town does by itself now. Each as in makers(), with "picked", "n" (how many such places one picture stands for), "why" ("" / "no_way"), "stop".
-static func flows(f, s: Dictionary) -> Dictionary:
+static func flows(f, s: Dictionary, MK: Array, TK: Array) -> Dictionary:
 	var tid := int(s.get("town", 0))
 	var b := Towns.book(tid)
 	var T: Dictionary = LiveFish.towns.get(tid, {})
@@ -169,7 +173,7 @@ static func flows(f, s: Dictionary) -> Dictionary:
 	var out := {}
 	for side in ["from", "to"]:
 		var all := {}
-		for p in makers(f, tid) if side == "from" else takers(f, tid):
+		for p in MK if side == "from" else TK:
 			all[p.name] = p
 		var P := picks(b, side, nm)
 		var got := {}
