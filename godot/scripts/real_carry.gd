@@ -39,7 +39,7 @@ static func apply() -> void:
 		_was = {"every": float(Coin.cfg.rent.every_seconds), "day": (Coin.cfg.day as Dictionary).duplicate(),
 			"nt_on": NewTime.on, "nt_speed": (NewTime.cfg.get("speed", {}) as Dictionary).duplicate(),
 			"mv_speed": (Movers.cfg.get("speed", {}) as Dictionary).duplicate(),
-			"mv_hours": {"water_hours": Movers.cfg.water_hours, "seller_out": Movers.cfg.seller_out, "seller_back": Movers.cfg.seller_back},
+			"mv_hours": {"water_hours": Movers.cfg.water_hours, "seller_out": Movers.cfg.seller_out, "seller_back": Movers.cfg.seller_back, "carry_hours": Movers.cfg.carry_hours},
 			"mv_trip": (Movers.cfg.get("per_trip", {}) as Dictionary).duplicate(),
 			"nb": (Trades.cfg.night_boats as Dictionary).duplicate(),
 			"loads": (LiveFish.cfg.loads as Dictionary).duplicate(),
@@ -69,9 +69,9 @@ static func apply() -> void:
 	Movers.cfg["speed"] = {"people": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
 	var LD: Dictionary = cfg.loads                             # RC2: loads for one trip
 	LiveFish.cfg.loads = {"child": int(LD.child), "person": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}
-	for k in ["water_hours", "seller_out", "seller_back"]:   # the other people's hours, for the new dusk
+	for k in ["water_hours", "seller_out", "seller_back", "carry_hours"]:   # the other people's hours, for the new dusk
 		Movers.cfg[k] = (cfg.others_night if night_looks_only else cfg.others)[k]
-	Movers.cfg["per_trip"] = {"people": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}   # (what hands and carts are drawn with)
+	Movers.cfg["per_trip"] = {"people": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}   # the acted-out runs of the other goods too
 	var BH: Dictionary = cfg.boats                             # RC2: one hold for every kind of boat trip
 	var hh := {}
 	for b in BH:

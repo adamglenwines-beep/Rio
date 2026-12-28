@@ -154,11 +154,6 @@ static func foods() -> Array:
 	return cfg.get("foods", ["fish"])
 
 
-## O11 step 3: everything that is carried live, by the records' names: the foods, and what is sold besides (fuel = firewood).
-static func goods() -> Array:
-	return foods() + GoodsLive.keys()
-
-
 ## Is every food live (T5)? With Real carrying: when its own list (real_carry.json live_foods) has them all, as since K3 (26 Dec 2026).
 static func all_live() -> bool:
 	if not on:

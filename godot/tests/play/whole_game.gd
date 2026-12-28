@@ -408,7 +408,7 @@ func _play_test(stage: String) -> void:
 		lv_line.call("after three days of quarry and woodcutter work")
 		before_f = Play.families()
 		game.field.arrive({Towns.active: 1})
-		print("Levels: a family arrives now -> families %d -> %d; jobless families to carry: %d" % [before_f, Play.families(), game.field.jobless_homes(Towns.active).size()])
+		print("Levels: a family arrives now -> families %d -> %d; jobless families to carry: %d, so the house goes up at %.2f of the plain speed" % [before_f, Play.families(), game.field.jobless_homes(Towns.active).size(), Play.carry_speed(game.field.jobless_homes(Towns.active).size())])
 		lv_line.call("its home was paid for from the stock")
 		if game.field.upgrade_short.has(Towns.active):
 			print("Levels: ", game.field.upgrade_short[Towns.active])
