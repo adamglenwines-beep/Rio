@@ -861,7 +861,7 @@ func works_day(tid: int) -> void:
 func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := _way_key(a, b)
-	if not _land_ways.has(key):
+	if not _way_known(key, a, b):
 		if _ways_open:                                         # (it only says which ways it will want)
 			_ways_wanted.append([a, b])
 			return PackedVector2Array([a, b])
@@ -870,14 +870,30 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 		_fn = FreezeLog.fine("way: by the lanes", _fn)
 		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 		_fn = FreezeLog.fine("way: shorter", _fn)
-		_way_found(key, w)
+		_way_found(key, w, a, b)
 		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
 
 
+## Is the way for this pair of ends there? LD1: ends less than a metre apart share one way, the one that was found for whoever asked first. A way that came with the save is taken only when he
+## who asks first now stands at the very ends it was found for; else it is found afresh, as it would be without the save's.
+func _way_known(key: String, a: Vector2, b: Vector2) -> bool:
+	if not _land_ways.has(key):
+		return false
+	if _way_unsure.has(key):
+		var same: bool = _way_unsure[key] == Vector4(a.x, a.y, b.x, b.y)
+		_way_unsure.erase(key)
+		if not same:
+			_land_ways.erase(key)
+			_led_near.erase(key)
+		return same
+	return true
+
+
 ## The way `w` that the lanes give (track_way), led round what stands in it, is the one for this pair of ends.
-func _way_found(key: String, w: PackedVector2Array) -> void:
+func _way_found(key: String, w: PackedVector2Array, a: Vector2, b: Vector2) -> void:
 	_land_ways[key] = feet().led_round(w)
+	_way_ends[key] = Vector4(a.x, a.y, b.x, b.y)
 	if feet().led.has_area():
 		_led_near[key] = feet().led
 
@@ -907,20 +923,20 @@ func ways_missing(who: Callable) -> Array:
 ## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
 func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
-	if _land_ways.has(_way_key(a, b)):
+	if _way_known(_way_key(a, b), a, b):
 		return
 	var w := Movers.route(walk_map(), a, b)
 	w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	var seen := _walk_seen
 	await feet().led_ahead(w, false, _as_long_as(seen, breathe))
 	if _walk_marks() == seen and seen == _walk_seen:
-		_way_found(_way_key(a, b), w)
+		_way_found(_way_key(a, b), w, a, b)
 
 
 ## The same for a cart (cart_way).
 func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
-	if _land_ways.has("c" + _way_key(a, b)):
+	if _way_known("c" + _way_key(a, b), a, b):
 		return
 	var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
 	var seen := _walk_seen
@@ -1011,7 +1027,7 @@ func _effort_of(key: String, p: PackedVector2Array) -> float:
 func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "c" + _way_key(a, b)
-	if not _land_ways.has(key):
+	if not _way_known(key, a, b):
 		if _ways_open:                                         # (as in track_way)
 			_ways_wanted.append([a, b, "cart"])
 			return PackedVector2Array([a, b])
@@ -1027,6 +1043,7 @@ func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 			_land_ways[key] = w
 		else:
 			_land_ways[key] = track_way(a, b)
+		_way_ends[key] = Vector4(a.x, a.y, b.x, b.y)
 	return _land_ways[key]
 
 

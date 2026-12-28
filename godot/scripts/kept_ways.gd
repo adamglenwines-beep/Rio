@@ -13,7 +13,7 @@ const LAND_RULES := ["res://scripts/foot_ways.gd", "res://scripts/movers.gd", "r
 const BOAT_RULES := ["res://scripts/sea_traffic.gd", "res://scripts/boat_ways.gd", "res://scripts/comes_in.gd", "res://scripts/fish_trips.gd", "res://scripts/sea_lanes.gd", "res://scripts/kept_ways.gd",
 	"res://data/sea_traffic.json", "res://data/comes_in.json", "res://data/sea_lanes.json"]
 
-static var land := {}                     # from the save, until the first walking map that fits: {"key", "ways", "near", "effort"}
+static var land := {}                     # from the save, until the first walking map that fits: {"key", "ways", "near" (the ground looked at), "ends", "effort"}
 static var boats := {}                    # the same for the boats: {"days": BoatWays._had, "alone"}
 static var said := {}                     # what became of them, for the tests: "land" / "boats" -> how many were taken
 static var _rules := {}                   # which files -> one number
@@ -33,7 +33,7 @@ static func to_save(f: PlotField) -> Dictionary:
 	var out := {}
 	f.walk_facts()
 	if not f._land_ways.is_empty():
-		out["land"] = {"key": land_key(f, int(f._walk.walk_key)), "ways": f._land_ways.duplicate(), "near": f._led_near.duplicate(), "effort": f._efforts.duplicate()}
+		out["land"] = {"key": land_key(f, int(f._walk.walk_key)), "ways": f._land_ways.duplicate(), "near": f._led_near.duplicate(), "ends": f._way_ends.duplicate(), "effort": f._efforts.duplicate()}
 	var b := f.boat_ways().to_keep()
 	if not b.is_empty():
 		out["boats"] = b
@@ -44,6 +44,13 @@ static func to_save(f: PlotField) -> Dictionary:
 static func pack(d: Dictionary) -> String:
 	if d.has("land"):
 		var L: Dictionary = d.land
+		for k in L.ways.keys():                                  # (what a boat route by land keeps there too is found again; and no ends without a way)
+			if not L.ways[k] is PackedVector2Array or not L.ends.has(k):
+				L.ways.erase(k)
+		for part in [L.near, L.ends]:
+			for k in part.keys():
+				if not L.ways.has(k):
+					part.erase(k)
 		var eff := {}
 		for k in L.effort:                                       # (only of the very way that is kept)
 			if L.ways.has(k) and L.effort[k][0] == L.ways[k]:
@@ -85,8 +92,13 @@ static func land_key(f: PlotField, walk_key: int) -> int:
 static func give_land(f: PlotField) -> void:
 	if land.is_empty() or land_key(f, int(f._walk.walk_key)) != int(land.key):
 		return
-	f._land_ways.merge(land.ways, true)
-	f._led_near.merge(land.near, true)
+	for k in land.ways:
+		if not f._land_ways.has(k):
+			f._land_ways[k] = land.ways[k]
+			f._way_ends[k] = land.ends[k]
+			f._way_unsure[k] = land.ends[k]
+			if land.near.has(k):
+				f._led_near[k] = land.near[k]
 	f.efforts_known(land.effort, land.ways)
 	said["land"] = land.ways.size()
 	land = {}

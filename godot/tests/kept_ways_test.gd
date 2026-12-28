@@ -13,11 +13,12 @@ func ok(c: bool, what: String) -> void:
 
 func _init() -> void:
 	var w := PackedVector2Array([Vector2(1.25, -7.1), Vector2(3.3, 4.7), Vector2(8.123456, 0.1)])
-	var kept := {"land": {"key": 12, "ways": {"ta>b": w, "cta>b": w}, "near": {"ta>b": Rect2(1, 2, 3, 4)}, "effort": {"ta>b": [w, 17.25], "old": [w, 3.0], "cta>b": [PackedVector2Array(), 2.0]}},
+	var kept := {"land": {"key": 12, "ways": {"ta>b": w, "cta>b": w}, "near": {"ta>b": Rect2(1, 2, 3, 4)}, "ends": {"ta>b": Vector4(1, 2, 3, 4), "cta>b": Vector4(1, 2, 3, 4), "gone": Vector4()}, "effort": {"ta>b": [w, 17.25], "old": [w, 3.0], "cta>b": [PackedVector2Array(), 2.0]}},
 		"boats": {"days": {77: {"a": {"out": [4.0, 0.01, 0.0]}}, 78: {}}, "alone": {"3": 5}}}
 	var text := KeptWays.pack(kept)
 	KeptWays.from_save(str_to_var(var_to_str(text)))
 	ok(KeptWays.land.ways == {"ta>b": w, "cta>b": w} and KeptWays.land.near["ta>b"] == Rect2(1, 2, 3, 4), "the ways come out as they went in, to the last digit")
+	ok(KeptWays.land.ends.keys() == ["ta>b", "cta>b"], "with the ends they were found for")
 	ok(KeptWays.land.effort == {"ta>b": 17.25}, "an effort is kept only with the very way it is of")
 	ok(KeptWays.boats.days.keys() == [77, 78] and KeptWays.boats.alone == {"3": 5}, "the boats' days in their order")
 	for clean in [true, false]:                                 # (at once, or beside the game)
