@@ -407,11 +407,6 @@ func mule_lock_lines(tid: int) -> String:
 	return "Locked: " + ", ".join(parts) + ". The rest roam."
 
 
-## C1: the carrying tally of a town's latest day ({} = free).
-func carry_tally(tid: int) -> Dictionary:
-	return (trade_by.get(tid, {}) as Dictionary).get("carry", {})
-
-
 ## X5: gather the depth run's switches at the end of the Test tools, in groups under headings
 ## (data/ui.json test_groups). Only the order changes; every button keeps what it does.
 func _group_test_switches() -> void:

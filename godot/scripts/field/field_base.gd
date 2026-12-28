@@ -225,7 +225,6 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _follow_camera() -> void
 @abstract func site_connected(s: Dictionary) -> bool
 @abstract func town_mules(tid: int) -> int
-@abstract func carry_tally(tid: int) -> Dictionary
 @abstract func job_of(hid: String) -> String
 @abstract func jobless_homes(tid: int) -> Array
 @abstract func breakwalls() -> BreakwallWay

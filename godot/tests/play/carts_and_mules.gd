@@ -466,7 +466,7 @@ func _smallstable_test() -> void:
 	var S: Dictionary = Households.cfg.services
 	var mules0: int = game.field.town_mules(tid)
 	var stables0: Array = game.field.services.filter(func(sv): return Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == tid)
-	say.call("the town before: %d stable(s) (%s), %d mules; the top bar's mules: %s" % [stables0.size(), ", ".join(PackedStringArray(stables0.map(func(sv): return str(sv.kind)))), mules0, str(game.field.carry_tally(tid).get("mules", "?"))])
+	say.call("the town before: %d stable(s) (%s), %d mules; the top bar's mules: %s" % [stables0.size(), ", ".join(PackedStringArray(stables0.map(func(sv): return str(sv.kind)))), mules0, str(game.field.bar_facts(tid).carriers.mules)])
 	# 1. a steep spot beside a lane where the small one may stand and the big one may not
 	var spots := _ss_spots(tid, "small_mule_stable", "mule_stable", 0.3)
 	var steep: Array = spots.filter(func(x): return str(x.why).contains("steep"))
