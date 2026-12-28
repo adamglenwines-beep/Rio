@@ -36,7 +36,7 @@ func forget() -> void:
 
 ## What was gathered is good for as long as this stays the same.
 func _mark(mid: Vector2) -> int:
-	return hash([mid, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Ramps.version, preload("res://scripts/step_works.gd").version, Levelling.turn, Play.fixed.size(), f.door_steps.list.size()])
+	return hash([mid, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Ramps.version, Levelling.turn, Play.fixed.size(), f.door_steps.list.size()])
 
 
 ## The gap under this spot, or {} (not shut in), or {"wait": true} while what stands there is still being gathered (a little in each picture, `most_ms`).
