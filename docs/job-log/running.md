@@ -1,7 +1,7 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| UI3 (house card) | 07:38 | Opus 5.6 | high |
+| UI3 (house card): built, being joined with v1.502 | 07:38 | Opus 5.6 | high |
 | FS1 (the ground round placed buildings) | 07:44 | Opus 5.6 | medium |
 | UI6 (New town page) | 08:05 | Opus 5.6 | high |
 | AS1: plants are ready; next the vegetables, wood, bench and table | 08:08 | Opus 5.6 | medium |

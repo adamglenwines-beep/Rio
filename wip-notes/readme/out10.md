@@ -1,0 +1,12 @@
+- **Real vegetables in the vegetable plot:** chard with red stalks, tomatoes on canes with red and orange fruit, cabbages with a pale heart, beans climbing up three poles with their pods, lettuce and basil. Leaves and fruit are cut out of the pictures you made with Gemini.
+- **Same places, same sizes** as before, and three of each kind so that no two rows look alike.
+- **Lighter to draw:** each plant has a fifth to a half fewer triangles close up, and changes to two lighter versions farther off.
+- Leeks, which are not in the game's plots, were not added.
+- **Wood looks like wood:** crates, barrels, casks, handcarts, planks, market stalls, tubs and posts have grain along each plank, knots and patches bleached by the sun. Each plank has a slightly different shade.
+- **Woven baskets:** grape, olive, chestnut and fruit baskets and the covers of the big bottles show their weave.
+- **Iron** is dark and a little rusty: hoops, wheels, the small anchor, scales, the wine press.
+- **The green bench** has cast iron ends with curled arms. **The table with chairs** is a round iron table with two folding chairs with green slats.
+- **The vegetable crate** holds cabbages with leaves and tomatoes, and **the grape basket** is full of grapes.
+- **No heavier:** no piece has more triangles or parts than before; the bench, table, crate and grape basket have fewer. Your card has not timed it yet.
+- Left as they were: the pieces that already looked right (single barrel, stone bench, lemon basket, fish crate, rope), what people carry, and the furniture.
+- Lighter, darker or duller: `data/prop_surfaces.json`.

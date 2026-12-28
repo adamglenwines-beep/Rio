@@ -205,6 +205,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Plants, what falls short:** reds are stronger than before; not yet timed on your graphics card; vegetables, wood, wicker, iron, bench and table come next.
 - **Furniture, what falls short:** three makers can still use up a town's timber if few houses cut wood, or if a boat takes timber away every day. In one test 2 to 5 families went without a piece although some lay ready. The trading ship buying furniture was not tried in play.
 - **Needed per day, what falls short:** the line is often red at dawn, because what is made in a day is also used in a day. Luxuries have no picture yet.
+- **Speed on your PC, late town, test 011 (v1.495 against v1.496, three turns each):** at High 16 pictures a second at 1x in both; at As now 26 before and 24 after every good was carried live. At 10x it stood still longer than a quarter of a second 1 time in three days before, 4 times after (0.3 s and 1.8 s in all; longest 0.4 to 0.5 s). At High the graphics card takes 63 of the 64 ms: the target of 30 is missed by half.
 - **Who delivers where, what falls short:** in the scripted game with mixed loads about 5% fewer families came by day 90, cause not found (one run each). Changing a lane stops a very big town for 1.5 to 3.6 s (cloud); that was so before. A cart serving two boats at one quay was not tried by itself.
 
 ## 4. Try this first
@@ -303,4 +304,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.500 | Furniture maker | [house and menu](../docs/progress/adam-feedback-2026-12-28/o16-furniture-maker.jpg), [carried, on the boat](../docs/progress/adam-feedback-2026-12-28/o16-furniture-looks.jpg) | A softer violet for the house |
 | v1.501 | Needed per day | [the boxes](../docs/progress/adam-feedback-2026-12-28/tb1-needed-per-day.jpg) | A picture of its own for "goods" instead of the pot; a picture for luxuries |
 | v1.502 | Who delivers where; mixed loads | [the map, the marks, the carts](../docs/progress/adam-feedback-2026-12-28/o12-who-carries-and-where-to.jpg) | Smaller marks where many arrows meet |
+| v1.503 | Dock card, New town page | [pick a spring](../docs/progress/adam-feedback-2026-12-28/ui6-spring.jpg), [too few boats](../docs/progress/adam-feedback-2026-12-28/ui6-few.jpg), [ready](../docs/progress/adam-feedback-2026-12-28/ui6-ready.jpg) | Something for the empty space under Wood |
+| v1.504 | Vegetables; wood, wicker, iron | [vegetables](../docs/progress/adam-feedback-2026-12-28/as1-vegetables.jpg), [in a plot](../docs/progress/adam-feedback-2026-12-28/as1-vegetables-in-town.jpg), [things](../docs/progress/adam-feedback-2026-12-28/as1-things.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/as1-things-in-town.jpg) | More red on the tomatoes; real fruit on the stalls |
 <!-- looks rows end -->
