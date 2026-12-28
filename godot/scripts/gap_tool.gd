@@ -435,9 +435,10 @@ func beside(p: Vector2, by: float) -> Array:
 ## The same along a lane.
 func by_line(pts: PackedVector2Array, by: float) -> Array:
 	var out := []
+	var box := Quay.box_of(pts).grow(by) if pts.size() > 0 else Rect2()
 	for m in Fills.all():
 		for F in m.floors:
-			if (F.poly as PackedVector2Array).size() > 2 and not Geometry2D.intersect_polyline_with_polygon(pts, Geometry2D.offset_polygon(F.poly, by)[0]).is_empty():
+			if (F.poly as PackedVector2Array).size() > 2 and box.intersects(Quay.box_of(F.poly)) and not Geometry2D.intersect_polyline_with_polygon(pts, Geometry2D.offset_polygon(F.poly, by)[0]).is_empty():
 				out.append(F.poly)
 	return out
 

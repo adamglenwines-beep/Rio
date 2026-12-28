@@ -97,6 +97,7 @@ func run(m_) -> void:
 	R._all_for = 0
 	await R.work()
 	print("Ground: looked whether anything changed: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+	speed()
 	await build()
 	if QA.arg("out") != "":
 		await pictures()
@@ -104,6 +105,40 @@ func run(m_) -> void:
 		await cost()
 	print("Ground: DONE, %d wrong" % bad)
 	m.get_tree().quit()
+
+
+## What it costs a picture: worked out for the whole town in shares of 3 ms, and what the ghost under the pointer asks.
+func speed() -> void:
+	R._have = {}
+	R._all_for = 0
+	var took := []
+	var done := [false]
+	var t0 := Time.get_ticks_usec()
+	f.pace.share(Time.get_ticks_usec() + 3000, func():
+		await R.work()
+		done[0] = true)
+	took.append((Time.get_ticks_usec() - t0) / 1000.0)
+	while not done[0] and took.size() < 5000:
+		t0 = Time.get_ticks_usec()
+		f.pace.share(Time.get_ticks_usec() + 3000)
+		took.append((Time.get_ticks_usec() - t0) / 1000.0)
+	took.sort()
+	print("Ground: worked out in %d shares of 3 ms: half took under %.1f, nine of ten under %.1f, the longest %.1f ms" % [took.size(), took[took.size() / 2], took[took.size() * 9 / 10], took[-1]])
+	var a := []
+	var b := []
+	for L in f.plots.lines:
+		for i in range(1, L.pts.size() - 1, 6):
+			var p: Vector2 = L.pts[i] + Vector2(3.0, 3.0)
+			t0 = Time.get_ticks_usec()
+			f._place_spot("store_house", p)
+			var t1 := Time.get_ticks_usec()
+			f.place_spot("store_house", p)
+			a.append((t1 - t0) / 1000.0)
+			b.append((Time.get_ticks_usec() - t1) / 1000.0)
+	a.sort()
+	b.sort()
+	if not a.is_empty():
+		print("Ground: the spot under the pointer: before half under %.2f, longest %.2f ms; now %.2f and %.2f" % [a[a.size() / 2], a[-1], b[b.size() / 2], b[-1]])
 
 
 ## Set down by hand: snug, with ground round it, and what stands there gives way.
