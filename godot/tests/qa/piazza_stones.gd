@@ -51,6 +51,7 @@ func cost(where: String) -> void:
 		await m.get_tree().process_frame
 	var got := {0: [], 1: [], 2: []}
 	for r in 8:
+		print("STONES round %d" % r)
 		for k in 3:
 			var n := (k + r) % 3
 			look(n)
