@@ -1,0 +1,9 @@
+- **The ground shows where people go** (LOOK2). Bare earth lies before doors, where lanes meet, and on the short way from a building's door to the lane. Among the houses the grass is worn through in soft patches, and what is left is a little greener. It lies on the ground as it is: no walls, no steps, no hard edges.
+- **Lanes differ now.** In town the strip of earth beside a lane is wide; out in the country, where few go, the grass comes nearly up to it.
+- **Small plants stand in groups** near the town, with bare ground between them. There are none on earth where people walk, before doors, on lanes or on a piazza. The bare hills are as they were.
+- **How busy a place is** comes from what stands there (houses, piazza, stables, store house, church), not from counting people. So it changes when you build, not from day to day.
+- **Switch:** Test tools, "Worn ground" (on). To start without it: `--oldground`.
+- **Cost:** no new draw calls and no more triangles than before (@@TRI@@). The graphics card looks into one more small picture for the ground: @@COST@@. Not yet timed on Adam's PC.
+- **After a click** only the ground near the change is worked out again: about 3 to 6 ms for one house, in pieces of its own.
+- Numbers: `data/ground.json`, `use`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`, `scripts/ground_cover.gd`. Check: `tests/qa/ground_use.gd` (also pictures and cost).
+- Pictures, before and now: `docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg` and `look2-2-close-by.jpg`.

@@ -4,6 +4,6 @@
 - In a test town the boat took 0 before and is full now (24 each time). Rotten fish in five days: 241 before, 79 now. The salting house gets no less.
 - If you chose a store house for the boat to load at, your choice stays: only what lies there goes. When there is none, the route now says "None at that store house".
 - **Furniture:** families that found no food on a day never went for furniture either, though pieces lay ready. Now they still look for food first, but from 15:00 they go all the same. Nobody is out twice at once.
-- In the late test town families went a second day without a piece 22 times in ten days, though pieces lay ready. PIECES
-- **Mixed loads and fewer families:** DICE
+- In the late test town families went a second day without a piece 21 times in ten days, though pieces lay ready. Now it does not happen. A family that is out buying food until the evening goes the next day, and one that has just moved up to level 3 has its first piece within a day or two.
+- **Mixed loads do not cost families.** The 5% fewer families came from one game each. Eight games with mixed loads and eight without, each with everybody walking a hair faster or slower, gave 114.2 families against 113.2 on day 90, and 41% cold against 42%. So it was chance; nothing was changed there. The number swings by about 5 families either way from one game to the next: one game proves nothing.
 - Numbers: `data/real_carry.json` (`sells_days`, `piece_anyway_h`). Checks: `tests/qa/fish_boat.gd`, `tests/qa/furniture_day.gd`, `boats_live_test`, `furniture_test`.
