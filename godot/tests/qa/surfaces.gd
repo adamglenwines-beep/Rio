@@ -30,6 +30,7 @@ var needed := []                        # the groups that the steps of this run 
 var figures := []                       # what draws people
 var beasts := []                        # and mules and carts
 var hidden := []
+var no_corners := false
 var had := {}
 var first: Image                        # the picture as it is, for this view
 var wrong := 0
@@ -130,7 +131,7 @@ func _steps(vn: String) -> Array:
 	elif part == "passes":
 		var all := {}
 		for g in ["walls", "roofs", "ground", "rocks", "sea", "plants", "rest"]: all[g] = "plain"
-		out = [["as it is", {}, 0.0, []], ["no shadows from the sun", {}, 0.0, [], "shadows"], ["no dark corners", {}, 0.0, [], "corners"], ["no smooth edges", {}, 0.0, [], "edges"], ["everything in one plain grey", all, 0.0, []], ["as it is, again", {}, 0.0, []]]
+		out = [["as it is", {}, 0.0, []], ["no shadows from the sun", {}, 0.0, [], "shadows"], ["no dark corners", {}, 0.0, [], "corners"], ["everything in one plain grey", all, 0.0, []], ["as it is, again", {}, 0.0, []]]
 	else:
 		out = [same, ["nobody drawn", {}, 0.0, ["people"]], ["nobody drawn, no mules, no carts", {}, 0.0, ["people", "beasts"]]]
 	var only := QA.arg("only")
@@ -271,14 +272,11 @@ func _passes(vn: String) -> void:
 	var rd := RenderingServer.get_rendering_device()
 	var vp: Viewport = main.get_viewport()
 	var sun: Array = main.find_children("*", "DirectionalLight3D", true, false).filter(func(l): return l.visible and l.shadow_enabled)
-	var had_edges: int = vp.msaa_3d
-	var e: Environment = main.env
 	for s in _steps(vn):
 		var off: String = s[4] if s.size() > 4 else ""
 		_step(s)
 		for l in sun: l.shadow_enabled = off != "shadows"
-		vp.msaa_3d = Viewport.MSAA_DISABLED if off == "edges" else had_edges
-		if off == "corners": e.ssao_enabled = false
+		no_corners = off == "corners"
 		await _ready_to_time()
 		await _measure(0.0)
 		var got := [[], [], [], [], [], []]
@@ -295,7 +293,7 @@ func _passes(vn: String) -> void:
 		for g in got: g.sort()
 		print("PC test: surf: PASSES %s | %-32s | the card %6.1f ms = first painting %5.1f + shadows, corners, colours %5.1f + sky %4.1f + see-through %4.1f + the rest %4.1f | %d things, %d calls, %dk triangles | %d pictures" % ([vn, s[0]] + got.map(func(g): return g[g.size() / 2]) + [
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) / 1000, got[0].size()]))
-		if off == "corners": e.ssao_enabled = true
+	no_corners = false
 	_step([])
 	we.compositor.compositor_effects = were
 
@@ -390,6 +388,7 @@ func _step(s: Array) -> void:
 
 ## The game hides and shows figures by itself: said again before every picture.
 func _say_again() -> void:
+	if no_corners: main.env.ssao_enabled = false          # (the game sets it anew at every picture)
 	for g in hidden:
 		if is_instance_valid(g) and g.visible:
 			had[g] = true
@@ -649,16 +648,17 @@ const FAR := {
 	vec2 id = floor(vec2(cu, rv));
 	vec2 f = vec2(cu, rv) - id;
 	if (COLOR.g > 0.45) { id.y = floor((COLOR.g - 0.5) * 128.0); f.y = clamp(rv - id.y, 0.0, 1.0); }
-	float keep_u = 1.0 - smoothstep(0.45, 1.1, fwidth(cu));
+	float px_u = max(fwidth(cu), 0.001);
+	float keep_u = 1.0 - smoothstep(0.45, 1.1, px_u);
 	float px_v = fwidth(rv);
 	float keep_v = 1.0 - smoothstep(0.45, 1.1, px_v);
-	float channel = step(COVER, f.x) * (is_cap ? 0.0 : 1.0);
-	float r = hash(id + vec2(hs * 3.17, hs * 1.31) + channel * 57.0);
+	float channel = is_cap ? 0.0 : clamp((f.x - COVER) / px_u + 0.5, 0.0, 1.0) * clamp((1.0 - f.x) / px_u + 0.5, 0.0, 1.0);
+	float r = hash(id + vec2(hs * 3.17, hs * 1.31));
 	vec3 col = mix(red, mid, smoothstep(0.02, 0.32, r));
 	col = mix(col, pale, smoothstep(0.38, 0.66, r));
 	col = mix(col, cream, smoothstep(0.72, 0.95, r));
 	vec3 avg = mix(mid, pale, 0.42);
-	if (channel > 0.5) { col = mix(dark, red, 0.55 + 0.6 * r); }
+	col = mix(col, mix(dark, red, 0.55 + 0.6 * hash(id + vec2(hs * 3.17 + 57.0, hs * 1.31 + 57.0))), channel);
 	if (is_cap) { col = mix(mid, pale, 0.25 + 0.5 * r); avg = col; }
 	float house = hash(vec2(hs, 2.7));
 	col = mix(avg, col, keep_u * keep_v) * mix(0.85, 1.0, house) * 0.95;
