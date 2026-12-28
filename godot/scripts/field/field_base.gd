@@ -116,9 +116,7 @@ var carrier_open := {}                       # {"tid", "carrier"} while such a c
 var _cart_ways := {}
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
-var fleet_plan := {}                    # UI6: the new town the dock card is planning: where, what to take, which boats (found_fleet.gd); nothing has left yet
-var sea_from := -1                      # UI6: only while found_fleet.gd asks or places a well: the town whose boats bring what it needs
-var spring_pick: SpringPick = null      # UI6: the bar and the signs while a spring is being chosen (tool "spring")
+var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
 static var harbour := {}                     # data/harbour.json (B1)
 var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
 var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
@@ -261,7 +259,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func house_under(pos: Vector2)
-@abstract func plot_town(h: Dictionary) -> int
+@abstract func plot_town(h: Dictionary, wells := []) -> int
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
 @abstract func live_replan(tid: int) -> void
 @abstract func live_spot(key: String, T: Dictionary)
