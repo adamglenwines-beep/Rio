@@ -48,7 +48,7 @@ static func pack(d: Dictionary) -> String:
 		for k in L.effort:                                       # (only of the very way that is kept)
 			if L.ways.has(k) and L.effort[k][0] == L.ways[k]:
 				eff[k] = L.effort[k][1]
-		d["land"] = L.merged({"effort": eff}, true)
+		d = d.merged({"land": L.merged({"effort": eff}, true)}, true)
 	var raw := var_to_bytes(d)
 	return "%d:%s" % [raw.size(), Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_ZSTD))]   # (its length first: that is needed to unpack it)
 
