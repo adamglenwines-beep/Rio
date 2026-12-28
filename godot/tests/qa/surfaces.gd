@@ -3,7 +3,7 @@ extends RefCounted
 ## the picture is other than in the game. Made for v1.533 and Godot 4.8 (it changes the shaders' own words, so another version may have to be looked at again: it says so when it finds something else).
 ##   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/surfaces.gd --part=plain|far|people|passes [--views=usual,close,high,out] [--shot=x.jpg] [--short] [--pictures] [--only=word;word]
 ## How: every material belongs to a group (walls, roofs, ground, rocks, sea, plants, rest). "plain" gives it a copy of its own shader that keeps the shape, the movement, the holes of the leaves and the shadows,
-## and works out one grey. "far" gives walls, roofs, paving and ground a copy that asks first: further off than so many metres? Then only the picture and the colour, without bumps, depth and fine work.
+## and works out one grey. "far" gives walls, roofs and the open ground a copy that asks first: further off than so many metres? Then only the picture and the colour, without bumps, depth and fine work.
 ## Each step: as it is, then changed, then back, in a pause and with the clock standing still; after each step the picture is laid on the first one, dot by dot, to see that everything is back.
 const QA := preload("res://tests/qa/qa.gd")
 
@@ -57,7 +57,7 @@ func run(m) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	RenderingServer.viewport_set_measure_render_time(rid, true)
-	for g in [&"surf_d", &"surf_w"]: RenderingServer.global_shader_parameter_add(g, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0e6)      # (from how many metres simple: roofs and ground; walls and paving)
+	for g in [&"surf_d", &"surf_w"]: RenderingServer.global_shader_parameter_add(g, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0e6)      # (from how many metres simple: roofs and ground; walls)
 	RenderingServer.frame_pre_draw.connect(_say_again)
 	if m.field.game_ui: m.field.game_ui.hidden = true         # (else the game shows them again by itself)
 	for u in m.get_children() + m.field.get_children():       # (the panels and writing: the clock on them would spoil the comparing)
@@ -106,7 +106,7 @@ func _clear_side(spot: Vector3, dist: float) -> float:
 
 # ---------------------------------------------------------------- one view
 
-## The steps of a part: [name, what is on: {group: "plain" or "far"}, from how many metres off ([roofs and ground, walls and paving]), what is not drawn]
+## The steps of a part: [name, what is on: {group: "plain" or "far"}, from how many metres off ([roofs and ground, walls]), what is not drawn]
 func _steps(vn: String) -> Array:
 	var same := ["(nothing changed)", {}, 0.0, []]
 	var out := []
@@ -117,15 +117,15 @@ func _steps(vn: String) -> Array:
 		for g in [["walls, windows and shutters", "walls"], ["roofs", "roofs"], ["ground, paving and terraces", "ground"], ["sea", "sea"], ["leaves and plants", "plants"], ["rocks and cliffs", "rocks"], ["everything else (goods, boats, people)", "rest"]]:
 			out.append(["plain: " + g[0], {g[1]: "plain"}, 0.0, []])
 	elif part == "far":
-		var land := {"walls": "far", "roofs": "far", "paving": "far", "field": "far"}
+		var land := {"walls": "far", "roofs": "far", "field": "far"}
 		out = [same]
-		# (looked at side by side, 29 Dec 2026: plastered walls lose their streaks and cracks nearer than 60 m, and paving its joints; roofs and open ground look alike from 30 m)
+		# (looked at side by side, 29 Dec 2026: plastered walls lose their streaks and cracks nearer than 60 m, and paving its worn ways and joints even further off, so it is left alone; roofs and open ground look alike from 30 m)
 		var both := [30.0, 60.0]
 		var ds: Array = {"close": [both, [60.0, 60.0]], "usual": [both, [60.0, 60.0]], "high": [both, [120.0, 120.0]], "out": [both, [120.0, 120.0]]}[vn]
 		for d in ds:
-			out.append(["roofs, ground from %d m, walls, paving from %d m" % [int(d[0]), int(d[1])], land, d, []])
+			out.append(["roofs, open ground from %d m, walls from %d m" % [int(d[0]), int(d[1])], land, d, []])
 		if vn in ["usual", "high"]:
-			for g in [["roofs", "roofs", 30], ["open ground", "field", 30], ["walls", "walls", 60], ["paving", "paving", 60]]:
+			for g in [["roofs", "roofs", 30], ["open ground", "field", 30], ["walls", "walls", 60]]:
 				out.append(["only %s simple from %d m" % [g[0], g[2]], {g[1]: "far"}, both, []])
 		if vn in ["close", "usual"]: out.append(["simple nowhere, only asked for", land, [1.0e6, 1.0e6], []])
 	elif part == "passes":
@@ -183,7 +183,7 @@ func _view(vn: String) -> void:
 			if r == 0:
 				var p := await _photo()
 				how = first.compute_image_metrics(p, false)
-				if shot != "" and (QA.has("pictures") or String(s[0]).begins_with("everything") or String(s[0]).begins_with("roofs, ground")):
+				if shot != "" and (QA.has("pictures") or String(s[0]).begins_with("everything") or String(s[0]).begins_with("roofs, open ground")):
 					p.save_jpg(shot.replace(".jpg", "-%s-%s.jpg" % [vn, String(s[0]).replace(" ", "_").replace(",", "").replace(":", "").replace("(", "").replace(")", "")]), 0.88)
 			_step([])
 			var a2 := await _measure(secs)
@@ -553,10 +553,9 @@ static func _far_code(code: String, w: String) -> String:
 	var short_way: String = FAR.get(w, "")
 	if short_way == "": return ""
 	var b := _inside(code, "void fragment()")
-	var dist := "surf_w" if w in WALLS or w == "paving" else "surf_d"
+	var dist := "surf_w" if w in WALLS else "surf_d"
 	var when := "length(VERTEX) > %s" % dist
-	if w == "paving": when += " && sandy < 0.5 && seam < 0.5 && edge_uv.y <= 0.001"      # (a ragged edge has holes: worked out as ever)
-	return _put_inside(code, ("\tNORMAL_MAP = vec3(0.5, 0.5, 1.0);\n" if w in ["plaster", "paving", "ground"] else "") + "\tif (%s) {\n\t%s {\n%s\n\t}\n\t} else {\n%s\n\t}" % [when, "if (!FIRST_PASS)" if code.contains("define FIRST_PASS") else "", short_way, code.substr(b[0], b[1] - b[0])]).replace("void vertex()", "global uniform float %s;\nvoid vertex()" % dist)
+	return _put_inside(code, ("\tNORMAL_MAP = vec3(0.5, 0.5, 1.0);\n" if w == "plaster" else "") + "\tif (%s) {\n\t%s {\n%s\n\t}\n\t} else {\n%s\n\t}" % [when, "if (!FIRST_PASS)" if code.contains("define FIRST_PASS") else "", short_way, code.substr(b[0], b[1] - b[0])]).replace("void vertex()", "global uniform float %s;\nvoid vertex()" % dist)
 
 
 const FAR := {
@@ -569,26 +568,29 @@ const FAR := {
 		if (way.x + way.y * 0.3 < 0.0) way = -way;
 		vec2 suv = an.y > 0.7 ? wpos.xz : vec2(dot(wpos.xz, way), wpos.y);
 		vec3 n1 = texture(noise_tex, suv * 0.045).rgb;
+		vec3 n2 = texture(noise_tex, suv * 0.17 + vec2(0.37, 0.11)).rgb;
 		vec4 st = texture(brick_tex, suv * built_m * mix(0.94, 1.08, v_house.x) + vec2(v_house.x * 7.3, v_house.x * 3.1));
 		float is_stone = smoothstep(0.08, 0.2, st.a);
-		col = st.rgb * (1.0 + is_stone * sin(6.2832 * (st.a * 5.3 + v_house.x * 9.7 + n1.r * 1.3)) * built_a.x) * mix(0.9, 1.08, n1.r);
+		col = st.rgb * (1.0 + is_stone * sin(6.2832 * (st.a * 5.3 + v_house.x * 9.7 + n1.r * 1.3)) * built_a.x) * mix(0.9, 1.08, n1.r) * mix(0.95, 1.05, n2.g);
 		col *= bare_tint * v_house.z;
 		col = mix(col, vec3(dot(col, vec3(0.333))) * vec3(0.98, 0.97, 0.90), built_grey);
-		col *= mix(vec3(1.0), vec3(0.72, 0.70, 0.64), smoothstep(1.3, 0.0, h) * smoothstep(-2.6, -0.6, h) * built_b.z * (0.7 + wear * 0.6));
+		float m = n1.g * 0.55 + n2.b * 0.35 + n2.r * 0.10 + (1.0 - is_stone) * 0.035 - st.g * 0.05;
+		col = mix(col, built_plaster * 0.96 * mix(0.9, 1.05, n1.b), smoothstep(0.0, 0.045, m - mix(0.80, 0.60, built_a.w * (0.45 + wear * 0.8))) * 0.88 * step(an.y, 0.5));
+		col *= mix(vec3(1.0), vec3(0.72, 0.70, 0.64), smoothstep(1.3, 0.0, h + (n2.r - 0.5) * 1.3) * smoothstep(-2.6, -0.6, h) * built_b.z * (0.7 + wear * 0.6));
 	} else {
 		vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 		float h = wpos.y - base_y;
-		vec3 base = ground_h > 0.0 && h < ground_h ? ground_tint : tint;
 		vec3 nz = texture(noise_tex, uv * 0.045).rgb;
-		float t = clamp(h / max(top_y - base_y, 1.0), 0.0, 1.0);
-		vec3 pig = sat(base, 0.90) * 0.92;
-		vec3 chalk = mix(pig * 1.06, vec3(0.97, 0.90, 0.74), 0.28);
-		vec3 deep = sat(pig, 1.25) * vec3(0.72, 0.64, 0.62);
-		col = mix(mix(deep, pig, 0.30), mix(pig, chalk, 0.60), smoothstep(0.05, 0.95, t + (nz.r - 0.5) * 0.35));
-		col = mix(col, chalk, smoothstep(0.42, 0.66, nz.b) * (0.40 + wear * 0.35));
-		col = mix(col, deep, smoothstep(0.44, 0.68, 1.0 - nz.g) * 0.55);
-		float foot = smoothstep(1.7, 0.0, h);
-		col = mix(col, sat(col, 0.60) * vec3(0.62, 0.66, 0.58), foot * (0.60 + wear * 0.30)) * 0.96;
+		vec3 nz2 = texture(noise_tex, uv * 0.17 + vec2(0.37, 0.11)).rgb;
+		vec2 bx = dFdx(uv) * 0.55;
+		vec2 by = dFdy(uv) * 0.55;
+		col = painted(ground_h > 0.0 && h < ground_h ? ground_tint : tint, uv, h, nz, nz2, 0.5);
+		float m = nz.g * 0.55 + nz2.b * 0.45 + smoothstep(4.5, 0.3, h) * 0.16 + (wear - 0.5) * 0.22;
+		if (m > 0.66 && an.y < 0.5) {
+			vec3 brick = textureGrad(brick_tex, uv * 0.55, bx, by).rgb * vec3(1.15, 0.95, 0.85) + 0.04;
+			if (wall_broken > 0.5) { brick = mix(brick, vec3(0.50, 0.40, 0.30), 0.30); }
+			col = mix(mix(col, vec3(0.92, 0.88, 0.80), 0.2 * smoothstep(0.66, 0.685, m)), brick * 0.80, smoothstep(0.685, 0.70, m));
+		}
 	}
 	if (an.y < 0.5 && (built < 0.5 || built_inst < 0.5)) {
 		float below = roof_d >= 0.0 ? roof_d : top_y - wpos.y;
@@ -673,40 +675,23 @@ const FAR := {
 		}
 	}
 	float line = 1.0 - smoothstep(0.0, 0.055 + px_v, 1.0 - f.y);
-	float ao = is_cap ? 1.0 - 0.45 * line * keep_v : mix(0.80, mix(1.0, 0.50, channel), keep_u) * mix(0.93, 1.0 - 0.62 * line, keep_v);
+	float ao = is_cap ? 1.0 - 0.45 * line * keep_v : mix(0.80, mix(0.40, 1.0, pow(smoothstep(-DIP, H * 0.85, prof(f.x)), 0.75)), keep_u) * mix(0.93, 1.0 - 0.62 * line, keep_v);
 	if (COLOR.b > 0.75) { col = vec3(0.035, 0.018, 0.010); ao = 1.0; }
 	else if (COLOR.b > 0.3) { col = mix(mid, red, 0.5) * 0.8; ao = 1.0; }
+	if (mode < 3 && !is_cap && COLOR.b < 0.3) {
+		vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
+		vec2 dux = dFdx(UV); vec2 duy = dFdy(UV);
+		float det = dux.x * duy.y - duy.x * dux.y;
+		if (abs(det) > 1e-12) {
+			vec3 T = normalize((dpx * duy.y - dpy * dux.y) / det);
+			vec3 B = normalize((dpy * dux.x - dpx * duy.x) / det);
+			float du = mode == 1 ? clamp((prof(clamp(f.x + 0.012, 0.0, 0.999)) - prof(clamp(f.x - 0.012, 0.0, 0.999))) / (0.024 * W), -2.2, 2.2) : 0.0;
+			NORMAL = normalize(NORMAL - T * du * keep_u - B * (-0.10 + 0.9 * (1.0 - smoothstep(0.0, 0.07, f.y))) * keep_v);
+		}
+	}
 	ALBEDO = col * ao * gain;
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.18;",
-	"paving": "
-	vec2 uv = wpos.xz * tex_scale;
-	vec3 c = texture(col_tex, uv).rgb;
-	vec3 m = texture(map_tex, uv).rgb;
-	float detail = 1.0 - smoothstep(calm_start, calm_end, length(VERTEX));
-	const vec3 LUM = vec3(0.299, 0.587, 0.114);
-	float lm = dot(tex_mean, LUM);
-	float lc = dot(c, LUM);
-	vec3 tex = tint * pow(clamp(lc / lm, 0.25, 1.7), punch) * mix(vec3(1.0), (c / max(lc, 0.004)) / (tex_mean / lm), hue_keep) * (1.0 + (m.g - 0.5) * 2.0 * vary * (1.0 - m.b));
-	tex *= mix(1.0, joint_dark, m.b * detail);
-	tex = mix(tex, earth_col, smoothstep(1.0 - earth * 2.2, 1.25 - earth * 2.2, m.b) * step(0.001, earth));
-	vec3 col = mix(calm_col, tex, clamp(contrast * mix(keep_far, 1.0, detail), 0.0, 1.0));
-	vec2 b = texture(noise_tex, wpos.xz * 0.02).rg;
-	col *= mix(0.90, 1.08, b.r * 0.65 + b.g * 0.35);
-	col = mix(col, col * vec3(1.05, 1.0, 0.92), smoothstep(0.45, 0.8, b.g) * 0.5);
-	if (life > 0.5) { col *= mix(vec3(1.0), grime, 0.12) * 0.95; }
-	col *= mix(1.0, COLOR.r, vertex_shade);
-	ALBEDO = col;
-	ROUGHNESS = 0.92;
-	SPECULAR = 0.3;",
-	"ground": "
-	float detail = 1.0 - smoothstep(calm_start, calm_end, length(VERTEX));
-	vec3 col = mix(calm_col, texture(col_tex, wpos.xz * tex_scale).rgb * tint, contrast * detail);
-	float m1 = texture(noise_tex, wpos.xz * 0.013).r;
-	col *= mix(0.90, 1.08, m1);
-	ALBEDO = col * mix(vec3(1.0), COLOR.rgb, vertex_shade);
-	ROUGHNESS = 0.92;
-	SPECULAR = 0.3;",
 }
 
 ## The open ground: its own words, but further than surf_d the close-up pictures (bumps, heights, the near copies, the pebbles' and the sand's second copies) are not looked up.
