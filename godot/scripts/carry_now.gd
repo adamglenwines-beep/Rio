@@ -113,7 +113,10 @@ static func short_of(T: Dictionary) -> Dictionary:
 
 static func short_words(T: Dictionary) -> String:
 	var S := short_of(T)
-	return "" if S.is_empty() else str(RealCarry.cfg.waits.short.words) % [int(S.n), int(S.days)]
+	if S.is_empty():
+		return ""
+	var t := str(RealCarry.cfg.waits.short.words) % [int(S.days), int(S.n)]
+	return NewTime.weekly(t) if NewTime.on else t              # (a sunrise is a week)
 
 
 ## Who fetches for these stalls besides the town's carriers (step 9, GoodsLive.keepers): the names of the plan, "s1:<house>" its family, "p1:<house>" a maker's.
