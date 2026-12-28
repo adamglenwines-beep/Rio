@@ -1194,6 +1194,7 @@ func _keep_watered(list: Array) -> Array:
 	water_stopped = 0
 	water_gone = []
 	water_marks_for = ""
+	_marks_hang = 0
 	if not WaterLine.on() or not Towns.on:
 		return list
 	var t0 := Time.get_ticks_msec()

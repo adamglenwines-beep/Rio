@@ -8,7 +8,7 @@ var m
 var f
 var tried := 0
 var lanes := 0
-var no := 0
+var bad := 0
 
 func settled() -> bool:
 	return f._steps.is_empty() and not f.town_behind()
@@ -31,6 +31,25 @@ func word(d: Dictionary) -> String:
 	out.append("lanes %08x" % [var_to_str([f.lane_ys, f.walk_facts().walk_key]).hash()])
 	out.append("paving %08x" % [var_to_str([f.plots.wedges.size(), f.plots.strips.size(), f._empty.size(), f._planned.size()]).hash()])
 	return ", ".join(out)
+
+## When all is done: the first looks (a lane, a building) are gone, and the marks along the lanes are what they are when worked out in one go.
+func left(n: int) -> void:
+	if not "_laid" in f:
+		return
+	var first: int = f._laid.size() + f.stonework_mi.get_children().filter(func(c): return not c.is_queued_for_deletion()).size()
+	f.set_tool("draw")
+	for i in 1500:
+		await m.get_tree().process_frame
+		if not f._marks_on and not f._marks_late:
+			break
+	var was := var_to_str(f.water_marks)
+	var many: int = f.water_marks.size()
+	f._marks_hang = 0
+	f._marks_find(Callable())
+	var same: bool = was == var_to_str(f.water_marks)
+	bad += (1 if first > 0 else 0) + (0 if same else 1)
+	print("Click left %d: first looks %d, marks %d, the same in one go: %s" % [n, first, many, str(same)])
+
 
 func shrine() -> bool:
 	var well: Vector2 = Towns.book(int(Towns.ids()[0])).at
@@ -104,5 +123,6 @@ func run(m_) -> void:
 				continue
 		await quiet()
 		print("Click word %s %d: %s" % [mode, n, word(SaveGame.collect(f, true))])
-	print("Click mid %s done, faults %s" % [mode, str(f.f2_faults)])
+		await left(n)
+	print("Click mid %s done, faults %s, left over or other marks: %d" % [mode, str(f.f2_faults), bad])
 	m.get_tree().quit()
