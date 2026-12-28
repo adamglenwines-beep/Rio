@@ -66,10 +66,10 @@ func _rc4_test(arg: String) -> void:
 	for h in game.field.plots.houses:
 		if str(h.get("use", "")) != "fishing" or str(h.get("kind", "")) == "annex":
 			continue
-		for o in game.field.deliver_options(h):
-			var is_store := not str(o.name).contains("stall")
+		for o in CarryChoices.places(game.field, h).filter(func(p): return str(p.why) == ""):
+			var is_store := str(o.name_at).begins_with("store")
 			if (way == "store") == is_store:
-				LiveFish.deliver[game.field.house_id(h)] = o.at
+				CarryChoices.choose(game.field, h, o.name_at)
 				n += 1
 				break
 	if mules:
@@ -98,11 +98,11 @@ func _rc_mules() -> void:
 		var all: int = game.field.town_mules(tid0)
 		for h in game.field.plots.houses:
 			if str(h.get("use", "")) == "fishing" and str(h.get("kind", "")) != "annex":
-				Carrying.lock(bk, Carrying.key_house(game.field.house_id(h)), 1, all)
+				Carrying.lock(bk, "mule", Carrying.key_house(game.field.house_id(h)), 1, all)
 		for sv in game.field.services:
 			if str(sv.kind) == "store_house" and not sv.has("site"):
-				Carrying.lock(bk, Carrying.key_service(sv.at), 1, all)
-		print("RC4: stable at %s, %d mules, locks %s" % [put, all, str(bk.get("mule_locks", {}))])
+				Carrying.lock(bk, "mule", Carrying.key_service(sv.at), 1, all)
+		print("RC4: stable at %s, %d mules, locks %s" % [put, all, str(Carrying.locks(bk))])
 
 
 func _rc4_day(way: String, mules: bool, n: int) -> void:
@@ -139,18 +139,17 @@ func _rc4_card() -> void:
 	var ok := true
 	var h = null
 	for hh in game.field.plots.houses:
-		if str(hh.get("use", "")) == "fishing" and str(hh.get("kind", "")) != "annex" and hh.has("pid"):
-			h = hh
-			break
+		if str(hh.get("use", "")) == "fishing" and str(hh.get("kind", "")) != "annex" and hh.has("pid") and (h == null or CarryChoices.places(game.field, hh).size() > CarryChoices.places(game.field, h).size()):
+			h = hh                                                # (the one with the most places to go to)
 	if h == null:
 		print("RC4 CARD: no fishing house")
 		return
 	var hid := PlotField.house_id(h)
-	var opts: Array = game.field.deliver_options(h)
-	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %d m" % [str(o.name), int(o.d)]))])
-	game.field.picked = h.m
-	game.field._fill_picker()
-	for i in opts.size() + 1:
+	var opts: Array = CarryChoices.places(game.field, h).filter(func(p): return str(p.why) == "")
+	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %.0f" % [str(o.name_at), float(o.effort)]))])
+	for id in opts.map(func(o): return str(o.name_at)) + [""]:   # O12: the button opens the choosing on the map; each place in turn, then the nearest again
+		game.field.picked = h.m
+		game.field._fill_picker()
 		var b := game.field.picker_box.find_child("DeliverTo", true, false) as Button
 		if b == null:
 			ok = false
@@ -158,19 +157,17 @@ func _rc4_card() -> void:
 			break
 		b.pressed.emit()
 		await game.get_tree().process_frame
-		game.field.live_tick(false)
-		var want: String = game.field.deliver_key(hid)
-		var to := ""
-		for L in LiveFish.towns[int(h.town)].plan.get("landings", []):
-			if str(L.house) == hid:
-				to = str(L.to)
-		var good: bool = (want == "" and i == opts.size()) or (want != "" and to == want)
+		var opened: bool = game.field.deliver_view.is_open()
+		game.field.deliver_view.choose(id)
+		await game.get_tree().process_frame
+		var to := CarryChoices.goes_to(game.field, h)
+		var good: bool = opened and not game.field.deliver_view.is_open() and CarryChoices.chosen(game.field, h) == id and (id == "" and to != "" or to == id)
 		ok = ok and good
-		b = game.field.picker_box.find_child("DeliverTo", true, false) as Button
-		print("RC4 CARD: press %d: '%s'; the plan sends its catch to %s: %s" % [i + 1, b.text.strip_edges() if b else "?", to, "PASS" if good else "FAIL"])
+		print("RC4 CARD: chosen '%s'; the plan sends its catch to %s: %s" % [id, to, "PASS" if good else "FAIL"])
+	game.field.deliver_view.leave()
 	# a mule given to the boat leg by the card's "+": the live plan hears of it at once
 	await _rc_mules()
-	Towns.book(int(h.town))["mule_locks"] = {}
+	Towns.book(int(h.town)).erase("locks")
 	game.field._live_sig = ""
 	game.field.live_tick(false)
 	game.field.picked = h.m
@@ -189,11 +186,11 @@ func _rc4_card() -> void:
 		var good: bool = was and given == (1 if nm == "MuleMore" else 0)
 		ok = ok and good
 		print("RC4 CARD: '%s' at Mules locked here: the boat leg now has %d mule(s), without waiting for a sunrise: %s" % ["+" if nm == "MuleMore" else "-", given, "PASS" if good else "FAIL"])
-	LiveFish.deliver[hid] = opts[0].at
-	var kept: Dictionary = LiveFish.deliver.duplicate()
+	CarryChoices.choose(game.field, h, opts[0].name_at)
+	var kept: Dictionary = Choices.of(Towns.book(int(h.town))).duplicate(true)
 	var data = LiveFish.to_save()
 	LiveFish.from_save(str_to_var(var_to_str(data)))
-	var sv_ok: bool = LiveFish.deliver == kept and not LiveFish.towns.is_empty()
+	var sv_ok: bool = Choices.of(Towns.book(int(h.town))) == kept and not LiveFish.towns.is_empty()
 	ok = ok and sv_ok
 	print("RC4 CARD: the choice after a save and a load: %s" % ("PASS" if sv_ok else "FAIL"))
 	# a store house's card: a stall switched off gets nothing from it
@@ -203,14 +200,14 @@ func _rc4_card() -> void:
 		if str(sv.kind) != "store_house" or int(sv.get("town", 0)) != tid or sv.has("site"):
 			continue
 		var plan0: Dictionary = game.field.live_plan(tid)
-		var mine: Array = plan0.links.filter(func(l): return str(l.from) == "store:%d" % i)
+		var mine: Array = plan0.links.filter(func(l): return str(l.from) == "store:%d" % i and str(l.to).begins_with("stall:"))
 		var off := []
 		for l in mine:
-			off.append(game.field.services[int(str(l.to).get_slice(":", 1))].at)
-		sv["off"] = off
+			off.append(Choices.name_at("stall", game.field.services[int(str(l.to).get_slice(":", 1))].at))
+			Choices.set_stop(Towns.book(tid), Choices.name_at("store", sv.at), off[-1], true)
 		game.field.refresh(false)
 		var plan1: Dictionary = game.field.live_plan(tid)
-		var left: Array = plan1.links.filter(func(l): return str(l.from) == "store:%d" % i)
+		var left: Array = plan1.links.filter(func(l): return str(l.from) == "store:%d" % i and str(l.to).begins_with("stall:"))
 		var good: bool = mine.size() > 0 and left.is_empty()
 		ok = ok and good
 		print("RC4 CARD: the store house supplies %d fish stall(s); switched off on its card: %d: %s" % [mine.size(), left.size(), "PASS" if good else "FAIL"])

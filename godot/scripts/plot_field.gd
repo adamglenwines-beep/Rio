@@ -82,6 +82,10 @@ func _ready() -> void:
 	track_view.name = "Track"
 	track_view.field = self
 	add_child(track_view)
+	deliver_view = DeliverView.new(self)                      # O12: "Deliver to" on the map, and who may carry beside each arrow
+	add_child(deliver_view)
+	who_pills = WhoPills.new(self)
+	add_child(who_pills)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -701,12 +705,11 @@ static func ramp_joins_on() -> bool:
 var _joins := {}
 var _joins_for := 0
 var _joins_quick := 0                       # D3: the same in short, looked at first
-var _joins_asked := false                   # O15 trial: just looked at, and nothing changes meanwhile (_walk_look)
 var _joins_kept := {}                       # ... and the last few answers: key -> [joins, runs]
 func ramp_joins() -> Dictionary:
 	if not ramp_joins_on() or not hill:
 		return {}
-	if old_town() or _joins_asked:
+	if old_town():
 		return _joins
 	var sig := [StoneRun.on("walk")]
 	var any := false
@@ -1966,9 +1969,9 @@ func _own_lane(h: Dictionary) -> PackedVector2Array:
 
 
 ## P1: the town a plot belongs to (its nearest well's town; 0 if there is none).
-func plot_town(h: Dictionary, wells := []) -> int:
+func plot_town(h: Dictionary) -> int:
 	var at: Vector2 = h.m if h.has("m") else (h.c as Vector2)
-	var i := Towns.town_of(at, services, wells)
+	var i := Towns.town_of(at, services)
 	return int(services[i].get("town", 0)) if i >= 0 else 0
 
 
@@ -3599,14 +3602,10 @@ func _walk_look() -> void:
 		return s if str(s.kind) == "slipway" else {"kind": s.kind, "at": s.at, "dir": s.get("dir", Vector2(1, 0)), "_line": Piers.line_of(s, dock_length() - Piers.head())})
 	_walk_ramps = ramps().on_ground().map(func(r): return [Ramps.box(r), r])
 	var C: Dictionary = Levelling.cfg
-	if Cheap.on:
-		ramp_joins()
-		_joins_asked = ramp_joins_on() and hill
 	for s in services:
 		if s.has("pad_y"):
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
-	_joins_asked = false
 	_walk_flights.append_array(stairs().walked())               # N5
 	_walk_flights.append_array(gaps().walked())                 # N14, N15
 	for at in _stands_at:                                      # N26
@@ -4086,6 +4085,8 @@ func _ground_under(pos: Vector2) -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if deliver_view != null and deliver_view.takes(e):         # O12: he is choosing where the goods go
+		return
 	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
 		return
 	if e is InputEventMouseMotion:
@@ -4171,6 +4172,8 @@ func _unhandled_input(e: InputEvent) -> void:
 						game_ui.update()
 					return
 				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
+					return
+				if tool == "select" and deliver_view != null and deliver_view.leave():   # O12: one house's arrow: back to what was shown before
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
@@ -4320,6 +4323,8 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if deliver_view != null:                                  # O12: a click elsewhere: every arrow again
+		deliver_view.leave()
 	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
 		var rid := ready_at(_click_pos)
 		if rid != "":

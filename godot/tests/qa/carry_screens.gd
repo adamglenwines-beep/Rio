@@ -76,7 +76,11 @@ func _road() -> void:
 	var hour: float = f.live_hour()
 	for tid in LiveFish.towns:
 		var T: Dictionary = LiveFish.towns[tid]
-		out += T.loads.size() + T.get("returns", []).filter(func(r): return float(r.left) <= hour and float(r.arrive) > hour).size()
+		var rounds := {}                                         # O6: a round has a load for each stop, but one carrier
+		for ld in T.loads:
+			if ld.has("round"):
+				rounds[int(ld.round)] = int(rounds.get(int(ld.round), 0)) + 1
+		out += T.loads.size() - rounds.values().reduce(func(a, n): return a + n - 1, 0) + T.get("returns", []).filter(func(r): return float(r.left) <= hour and float(r.arrive) > hour).size()
 		for ld in T.loads:
 			for b in (ld.get("items", []) if str(ld.who) != "shopper" else []):
 				by[LiveFish.food_of(b)] = int(by.get(LiveFish.food_of(b), 0)) + int(b[0])
