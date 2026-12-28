@@ -2224,7 +2224,7 @@ godot/scripts/field/field_harbour.gd:4743 func boats_catch(good: String) -> Arra
 ```
 
 ## godot/scripts/field/field_screens.gd
-168.7 KB, 3002 lines. The field: screens (F3). The panels, cards, buttons, hints and words that the player reads.
+169.1 KB, 3008 lines. The field: screens (F3). The panels, cards, buttons, hints and words that the player reads.
 ```
 godot/scripts/field/field_screens.gd:76 func cistern_lines(s: Dictionary) -> String
 godot/scripts/field/field_screens.gd:102 func cistern_words(h: Dictionary) -> String
@@ -2322,11 +2322,11 @@ godot/scripts/field/field_screens.gd:2477 static func need_words(needs: Array) -
 godot/scripts/field/field_screens.gd:2483 func _drawn_box(n: Node) -> AABB
 godot/scripts/field/field_screens.gd:2500 func _button(parent: Control, text: String, tip: String, action: Callable) -> Button
 godot/scripts/field/field_screens.gd:2511 func _ui() -> void
-godot/scripts/field/field_screens.gd:2833 func how_to_play() -> String
-godot/scripts/field/field_screens.gd:2868 func plots_of(tid: int) -> Array
-godot/scripts/field/field_screens.gd:2875 func tool_hint() -> String
-godot/scripts/field/field_screens.gd:2933 func _status() -> void
-godot/scripts/field/field_screens.gd:2987 func zd_hint() -> String
+godot/scripts/field/field_screens.gd:2839 func how_to_play() -> String
+godot/scripts/field/field_screens.gd:2874 func plots_of(tid: int) -> Array
+godot/scripts/field/field_screens.gd:2881 func tool_hint() -> String
+godot/scripts/field/field_screens.gd:2939 func _status() -> void
+godot/scripts/field/field_screens.gd:2993 func zd_hint() -> String
 ```
 
 ## godot/scripts/fish_trips.gd
@@ -6741,39 +6741,41 @@ godot/scripts/stone_run.gd:30 static func buttons(row: Node, changed: Callable) 
 ```
 
 ## godot/scripts/stone_wall.gd
-40.9 KB, 866 lines. PL1 (piazza look run, 20 Dec 2026): a wall built of separate stones. Drawing only: no rule reads it.
+42.1 KB, 887 lines. PL1 (piazza look run, 20 Dec 2026): a wall built of separate stones. Drawing only: no rule reads it.
 ```
-godot/scripts/stone_wall.gd:45 static func floor_material(lvl: int, kind := "", tread := false, town_stone := Color(0, 0, 0, 0), worn := true) -> ShaderMaterial
-godot/scripts/stone_wall.gd:92 static func ready() -> void
-godot/scripts/stone_wall.gd:106 static func w() -> Dictionary
-godot/scripts/stone_wall.gd:117 static func _over(a: Dictionary, b: Dictionary) -> Dictionary
-godot/scripts/stone_wall.gd:125 static func reset() -> void
-godot/scripts/stone_wall.gd:133 static func roughness() -> float
-godot/scripts/stone_wall.gd:141 static func mortar_material() -> ShaderMaterial
-godot/scripts/stone_wall.gd:166 static func cap_material() -> ShaderMaterial
-godot/scripts/stone_wall.gd:174 static func next_style() -> String
-godot/scripts/stone_wall.gd:181 static func style_name() -> String
-godot/scripts/stone_wall.gd:186 static func _hash3(a: int, b: int, c: int) -> float
-godot/scripts/stone_wall.gd:193 static func meshes() -> Array
-godot/scripts/stone_wall.gd:264 static func material() -> ShaderMaterial
-godot/scripts/stone_wall.gd:280 static func tint(town_stone: Color) -> Color
-godot/scripts/stone_wall.gd:286 static func backing() -> Color
-godot/scripts/stone_wall.gd:295 func _init(seed_: int) -> void
-godot/scripts/stone_wall.gd:304 func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, out: Vector3, size: Vector3, col: Color, neat: float) -> void
-godot/scripts/stone_wall.gd:325 func loose(at: Vector3, size: float, tint_: Color, key: int) -> void
-godot/scripts/stone_wall.gd:334 func _colour(rng: RandomNumberGenerator, tint_: Color, light := 1.0) -> Color
-godot/scripts/stone_wall.gd:344 static func _at(line: PackedVector2Array, acc: PackedFloat32Array, s: float, from := 0) -> Array
-godot/scripts/stone_wall.gd:357 func _row_at(k: int) -> Vector2
-godot/scripts/stone_wall.gd:371 func _faces(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array) -> Array
-godot/scripts/stone_wall.gd:396 func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array, face: float, tint_: Color, with_cap := true, cap_depth := 0.0, skip_cap := Callable(), lean := 1.0) -> void
-godot/scripts/stone_wall.gd:541 func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_: Color, depth := 0.0, skip := Callable()) -> void
-godot/scripts/stone_wall.gd:608 func _bed_stone(a: Vector2, b: Vector2, lo: float, hi: float, tt: float, nrm: Vector2, lean: float, s: float, l: float, tint_: Color) -> void
-godot/scripts/stone_wall.gd:635 static func slope_drop(slope: float, l: float) -> float
-godot/scripts/stone_wall.gd:642 func _bed_wall(F: Dictionary, acc: PackedFloat32Array, top_max: float, under: float, face: float, tint_: Color, lean: float) -> void
-godot/scripts/stone_wall.gd:677 func _bed_cap(a: Vector2, b: Vector2, ya: float, yb: float, nrm: Vector2, dep: float, tint_: Color, s: float) -> void
-godot/scripts/stone_wall.gd:703 func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth: float, height: float, lens: Array, uneven: Array, key: int, proud := 0.045) -> void
-godot/scripts/stone_wall.gd:735 func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: float, rise: float, tint_: Color, S: Dictionary, key: int, ragged := []) -> void
-godot/scripts/stone_wall.gd:797 func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void
+godot/scripts/stone_wall.gd:46 static func floor_material(lvl: int, kind := "", tread := false, town_stone := Color(0, 0, 0, 0), worn := true) -> ShaderMaterial
+godot/scripts/stone_wall.gd:94 static func _slabs(F: Dictionary) -> Dictionary
+godot/scripts/stone_wall.gd:99 static func set_calm(on: bool, mats: Dictionary) -> void
+godot/scripts/stone_wall.gd:112 static func ready() -> void
+godot/scripts/stone_wall.gd:127 static func w() -> Dictionary
+godot/scripts/stone_wall.gd:138 static func _over(a: Dictionary, b: Dictionary) -> Dictionary
+godot/scripts/stone_wall.gd:146 static func reset() -> void
+godot/scripts/stone_wall.gd:154 static func roughness() -> float
+godot/scripts/stone_wall.gd:162 static func mortar_material() -> ShaderMaterial
+godot/scripts/stone_wall.gd:187 static func cap_material() -> ShaderMaterial
+godot/scripts/stone_wall.gd:195 static func next_style() -> String
+godot/scripts/stone_wall.gd:202 static func style_name() -> String
+godot/scripts/stone_wall.gd:207 static func _hash3(a: int, b: int, c: int) -> float
+godot/scripts/stone_wall.gd:214 static func meshes() -> Array
+godot/scripts/stone_wall.gd:285 static func material() -> ShaderMaterial
+godot/scripts/stone_wall.gd:301 static func tint(town_stone: Color) -> Color
+godot/scripts/stone_wall.gd:307 static func backing() -> Color
+godot/scripts/stone_wall.gd:316 func _init(seed_: int) -> void
+godot/scripts/stone_wall.gd:325 func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, out: Vector3, size: Vector3, col: Color, neat: float) -> void
+godot/scripts/stone_wall.gd:346 func loose(at: Vector3, size: float, tint_: Color, key: int) -> void
+godot/scripts/stone_wall.gd:355 func _colour(rng: RandomNumberGenerator, tint_: Color, light := 1.0) -> Color
+godot/scripts/stone_wall.gd:365 static func _at(line: PackedVector2Array, acc: PackedFloat32Array, s: float, from := 0) -> Array
+godot/scripts/stone_wall.gd:378 func _row_at(k: int) -> Vector2
+godot/scripts/stone_wall.gd:392 func _faces(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array) -> Array
+godot/scripts/stone_wall.gd:417 func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array, face: float, tint_: Color, with_cap := true, cap_depth := 0.0, skip_cap := Callable(), lean := 1.0) -> void
+godot/scripts/stone_wall.gd:562 func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_: Color, depth := 0.0, skip := Callable()) -> void
+godot/scripts/stone_wall.gd:629 func _bed_stone(a: Vector2, b: Vector2, lo: float, hi: float, tt: float, nrm: Vector2, lean: float, s: float, l: float, tint_: Color) -> void
+godot/scripts/stone_wall.gd:656 static func slope_drop(slope: float, l: float) -> float
+godot/scripts/stone_wall.gd:663 func _bed_wall(F: Dictionary, acc: PackedFloat32Array, top_max: float, under: float, face: float, tint_: Color, lean: float) -> void
+godot/scripts/stone_wall.gd:698 func _bed_cap(a: Vector2, b: Vector2, ya: float, yb: float, nrm: Vector2, dep: float, tint_: Color, s: float) -> void
+godot/scripts/stone_wall.gd:724 func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth: float, height: float, lens: Array, uneven: Array, key: int, proud := 0.045) -> void
+godot/scripts/stone_wall.gd:756 func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: float, rise: float, tint_: Color, S: Dictionary, key: int, ragged := []) -> void
+godot/scripts/stone_wall.gd:818 func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void
 ```
 
 ## godot/scripts/store_facts.gd
