@@ -291,6 +291,11 @@ His own saved games and his own Graphics setting are not touched.
 - **Advice, what falls short:** where the line goes away, the screen still says "Short by 6 families" and gives no reason. "A family is missing here" stays on goods that really lack a seller. **Not out yet:** families that make food can reach "2 or 3 kinds of food", but then coin piled up in the test game (1,000 where it was 340); the cause is being looked for.
 - **Stone pine, round 2:** tried and left out. From your usual height the crown came out darker and flatter than round 1, more like an oak. The work is kept on the branch `wt-pineb` in the hourly save, and what did not work is in `tools/kit/props/TREES.md`.
 
+- **A question for you, about coin (FOOD1, second half; built, not in the game).** Families that make food eat only their own, so they never reach "2 or 3 kinds of food". It is mended on the branch `wt-food`, but it makes the town richer, so I did not put it in without you. In the test game coin passes 300 from day 75, not day 105, and at the end 33 coin a day are left over, not 27. The cause is tax: families with 80% of their needs pay 2 coin, not 1. **Also without this mend, a finished town of about 115 families earns some 30 coin a day with nothing left to buy.**
+  - **A.** Put the mend in and leave the coin as it is. (My advice; then one day decide what a finished town can spend on.)
+  - **B.** The mend, and a town costs a little more to run (0.6 for 0.5 a family above 20): 14 coin a day left over.
+  - **C.** The mend, and full tax only from 85% of needs: hardly anything piles up, but the test player's plan takes 161 days, not 83.
+
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
@@ -367,6 +372,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.521 | ST1 | Opus 5.6, high | 17 / 99 | 2.8 | 1 | **366,000** |
 | v1.522 | FOOD1 | Opus 5.6, high | 13 / 46 | 1.6 | 1 | **364,000** |
 | TREE1b | Stone pine, round 2 (not in the game) | Opus 5.6, medium | 7 / 73 | 1.0 | 3 | **260,000** |
+| FOOD1 | Families that make food, second half (waits for your answer) | Opus 5.6, high | 2 / 13 | 0.3 | 1 | **274,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
