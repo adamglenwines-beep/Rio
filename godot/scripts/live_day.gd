@@ -45,7 +45,6 @@ class Way extends RefCounted:
 	var limited := false                   # SH1: it ends at a store house with a space and ranges of its own
 	var late := false                      # step 7: he who needs it comes when it has lain on the quay for so long
 	var fill := -1
-	var fresh := -1                        # only crates landed on this day or later, the freshest first (seafood for a boat: BoatsLive)
 	var why := ""
 	var groups: Array
 	var cap: Dictionary
@@ -712,7 +711,7 @@ func _look_at(s: Shopper) -> void:
 	var out: bool = T.shopped.has(s.fam)
 	if not out:
 		s.n = LiveFish._larder_n(T, s.fam)
-	s.wants = not out and s.n < LiveFish.larder_size() and not (T.get("at_maker", {}) as Dictionary).has(s.fam)   # (at_maker: its grown-up is fetching furniture)
+	s.wants = not out and s.n < LiveFish.larder_size()
 	var short_ := not out and s.n < int(LiveFish.cfg.larder)
 	if short_ != s.is_short:
 		s.is_short = short_
