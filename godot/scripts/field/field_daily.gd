@@ -374,7 +374,7 @@ func sites_day() -> String:
 				if Routes.list.any(func(r): return int(r.to) == int(s.town)):   # N37: a route brings it
 					continue
 				var bw := Founding.wants(s.site)
-				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Send boats from a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
+				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Load one at a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
 		var conn := site_connected(s)
 		var can_stone := int(fb.stock.get("stone", 0))
@@ -1515,7 +1515,7 @@ func _play_tick(delta: float, played := false) -> void:
 			finish_rules()
 			_day_part()
 			continue
-		if _rules_wait() or (played and spread and _frames_up <= 5 and not Pace.old) or _live_plans_ahead():   # (O11: the rules begin with the sixth picture, so the first plan after a load is made a little in each, too)
+		if _rules_wait() or _live_plans_ahead():
 			break
 		var st := GameClock.next()
 		if st.is_empty():

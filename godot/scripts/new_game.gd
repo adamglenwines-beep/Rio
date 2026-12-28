@@ -63,11 +63,11 @@ const FIELD := [
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
 	"_grow_warn",
 	# open cards and what was said
-	"picked", "popup_at", "popup_half", "_card_for", "card_tab", "well_tab", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
-	"dock_tab", "dock_pick", "dock_box", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
+	"picked", "popup_at", "popup_half", "_card_for", "card_tab", "well_tab", "carrier_open", "_carrier_said", "boat_plan", "route_pick",
+	"dock_tab", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
-	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "live_parking",
+	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
 	"explore_metres", "blocked", "last_moved", "_arrivals", "_stock_fed", "_arrive_refresh", "_settler_stage", "_stage_new", "_stage_came", "_built",
 	"_works_done", "_camps_said", "_night_trade", "_trade_ahead", "ahead_hits", "night_hits", "night_runs",
 	# worked out from the old lanes, houses and piazzas, and kept until something changes
@@ -98,7 +98,7 @@ static func strip(f: PlotField) -> void:
 	for s in f.sites:                                         # houses going up
 		(s.root as Node).queue_free()
 	f.sites = []
-	for n in ["works_node", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
+	for n in ["works_node", "_found_hints", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
