@@ -1673,7 +1673,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		said.text = "Level %d of %d." % [lv, LV.size()]
 		if Haul.docks_on:                                          # X1: what the level does
 			var men := Haul.dock_men(Haul.crane(lv))
-			said.text += " %s of its own %s up to %d units a day between the quay and the town%s." % ["One worker" if men == 1 else "%d workers" % men, "carries" if men == 1 else "carry", Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
+			said.text += " %s of its own %s up to %d units a day by hand between the quay and the town%s." % ["One worker" if men == 1 else "%d workers" % men, "carries" if men == 1 else "carry", Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
+			if RealCarry.on and bool(RealCarry.cfg.handcart.on):   # HC1
+				said.text += " %s a hand cart, %d a trip: with it up to %d a day. A cart cannot take steps: where only steps lead, %d a trip by hand." % ["It has" if men == 1 else "Each has", LiveFish.load_of("handcart"), Haul.crane(lv) * LiveFish.load_of("handcart") / LiveFish.load_of("person"), LiveFish.load_of("person")]
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
