@@ -12,6 +12,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D foam_age_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D shore_tex : repeat_disable, filter_linear;
 #include "res://shaders/isles.gdshaderinc"
+#include "res://shaders/shore_waves.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform int roll_count = 0;
 uniform vec4 roll_a[8];
@@ -83,6 +84,12 @@ vec2 bend(vec2 p) {
 	return p + roll_bend * vec2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017));
 }
 
+// BW1: what is left of the swell behind walls and in coves (roll_left in the sea's shader)
+float left(vec2 p) {
+	vec3 spot = shore_spot(p);
+	return spot.z > 0.5 && shore_beat.z > 0.5 ? shore_left(textureLod(shore_waves, spot.xy, 0.0).g) : 1.0;
+}
+
 float shore(vec2 p) {
 	vec3 spot = isle_spot(p);
 	return spot.z > 0.5 ? textureLod(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw, 0.0).r : 1000.0;
@@ -98,7 +105,7 @@ vec3 water_at(vec2 p, vec2 eye) {
 	float sp = (gd < grid_cells.y ? grid_cells.x : grid_cells.x + (gd - grid_cells.y) * (grid_cells.z - 1.0)) * grid.z;
 	vec3 r = vec3(0.0);
 	for (int s = 0; s < 5; s++) {
-		float calm = mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, shore(q))) * far;
+		float calm = mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, shore(q))) * far * left(q);
 		float env = polish_on > 0.5 ? 1.0 + set_amount * sin(set_k * dot(set_dir, q) - set_w * roll_time + 0.4) : 1.0;
 		vec2 qb = bend(q);
 		vec2 off = vec2(0.0);
