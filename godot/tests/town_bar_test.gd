@@ -19,7 +19,8 @@ func texts(lines: Array) -> String:
 func _init() -> void:
 	TownBar.ready()
 	var C: Dictionary = TownBar.cfg
-	ok(C.left == ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"], "left of the name, in Adam's order")
+	ok(C.left == ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "goods", "faith"], "left of the name, in Adam's order (TB1: goods after firewood)")
+	ok(str(TownBar.needed_line(120, 119).text) == "Needed per day: 120" and str(TownBar.needed_line(120, 119).kind) == "short" and str(TownBar.needed_line(120, 120).kind) == "text", "TB1: needed per day, in red when less than a day's worth is there")
 	ok(C.right == ["coin", "stone", "wood", "lime", "tiles", "stuck"], "right of the name, in Adam's order")
 	# free families
 	ok(TownBar.free_families(8, 1, 2) == 5, "free = no trade, less the boatyard's family and the outpost crews")

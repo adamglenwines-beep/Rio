@@ -1130,8 +1130,8 @@
      "h": 0.86,
      "min_z": -0.0
     },
-    "tris": 728,
-    "tris_unique": 728,
+    "tris": 784,
+    "tris_unique": 784,
     "ao_baked": true,
     "node": "BenchWood"
    },
@@ -1453,6 +1453,7 @@
     "file": "kit/props/street/cafe_set.glb",
     "description": "Cafe table (marble top, iron pedestal) with two bistro chairs.",
     "slots": [
+     "Marble",
      "Iron",
      "WoodPaint"
     ],
@@ -1462,8 +1463,8 @@
      "h": 0.88,
      "min_z": -0.0
     },
-    "tris": 1056,
-    "tris_unique": 1056,
+    "tris": 1746,
+    "tris_unique": 1746,
     "ao_baked": true,
     "node": "CafeSet"
    },

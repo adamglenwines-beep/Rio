@@ -61,6 +61,7 @@ var _toast_t := 0.0
 var clock_lbl: Label
 var town_btn: Button                    # F1: which town the bar shows; click for the next
 var _tick := 0.0
+var _big := false                       # UI1: a big card (the dock's) is open
 var production: ProductionUI            # P2: the production screen
 var chain: ChainUI                      # v1.170: the resource chain screen
 
@@ -182,7 +183,7 @@ func _ready() -> void:
 	chain.field = field
 	add_child(chain)
 	production.chain = chain
-	chain.back = func(g: String): production.open(g)
+	chain.back = func(g: String): production.open(g, true)
 	if PlotField.land == "island":
 		var fv := FertilityView.new()                           # O13: what grows where
 		fv.setup(field)
@@ -534,7 +535,7 @@ static func wrap_tip(t: String) -> String:
 func tool_press(id: String) -> void:
 	if id == "production":                                 # P2: the production screen opens over the game
 		if production.visible or chain.visible:
-			production.visible = false
+			production.close()
 			chain.visible = false
 		else:
 			production.open()
@@ -809,7 +810,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
-	production.visible = false
+	production.close()
 	chain.visible = false
 	build_group = ""
 	cards_open = false
@@ -1308,15 +1309,36 @@ func _each_picture(delta: float) -> void:
 		goal_card.visible = not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
 
 
+## UI1: a big card covers the foot of the screen: the tools, their line of words and the small sea map step aside while it is open.
+func _big_card(open_: bool) -> void:
+	if open_ == _big:
+		return
+	_big = open_
+	tool_bar.visible = not open_
+	strip.visible = not open_
+	var map = field.get_parent().get("sea_map_panel")
+	if map is Control:
+		map.visible = not open_
+	if open_:                                                  # a message stands in the card's blue head meanwhile
+		toast_panel.offset_bottom = float(cfg.big_card.toast) - get_viewport().get_visible_rect().size.y
+	else:
+		toast_panel.offset_bottom = -196
+
+
 ## The pop-up for the clicked house or building stands beside it: to its right if there is
 ## room, else to its left, always on screen and never over the thing itself.
 func _place_popup() -> void:
 	var p: PanelContainer = field.picker
+	_big_card(production.visible or (p != null and p.visible and field.picker_box.has_node("DockCard")))   # (UI2: the production screen too)
 	if p != null and not p.visible and p.has_meta("slid_for"):
 		p.remove_meta("slid_for")
 	if p == null or not p.visible or field.cam == null or field.popup_at == null:
 		return
 	var view := get_viewport().get_visible_rect().size
+	if field.picker_box.has_node("DockCard"):                # UI1: a big card stands in the middle, under the top bar
+		p.reset_size()
+		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
+		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
 	var half := 60.0                                       # how wide the thing is on screen, roughly
@@ -1812,6 +1834,10 @@ func _bar_update() -> void:
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
+		var used: Array = field.used_goods(Towns.active)
+		var few: int = used.filter(func(g): return bool(g.short)).size()
+		_bar_set("goods", str(few) if few > 0 else "", "", "short", "quiet", not used.is_empty())
 	var ch := int(F.coin.change)
 	_bar_set("coin", TownBar.short(int(F.coin.purse)), TownBar.signed(ch) if ch != 0 else "", "text", "good" if ch > 0 else "short")
 	for g in TownBar.cfg.materials:
@@ -1876,8 +1902,12 @@ func bar_lines(id: String) -> Array:
 		if track_key(id) != "":
 			fl.append({"text": track_tip(id), "kind": "quiet", "track": id})
 		return fl
+	if id == "goods":                                       # TB1: everything families use up that is neither food nor firewood
+		return [{"text": str(TownBar.cfg.words.goods_head), "kind": "heading"}, {"text": "", "kind": "foods", "foods": field.used_goods(Towns.active), "hint": str(TownBar.cfg.goods_pick)}]
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
+		if id == "fuel":                                      # TB1: how much firewood there is and how much a day takes
+			out.append({"text": "", "kind": "foods", "foods": field.used_goods(Towns.active, true), "hint": ""})
 		if cfg.production.bar_goods.has(id):
 			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
@@ -1909,7 +1939,7 @@ func _bar_fill_hover(id: String) -> void:
 		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover
 			var grid := GridContainer.new()
 			grid.name = "Foods"
-			grid.columns = int(TownBar.cfg.food_cols)
+			grid.columns = 1 if l.has("hint") else int(TownBar.cfg.food_cols)   # (TB1: a good with its own line beside it takes the whole width)
 			grid.add_theme_constant_override("h_separation", 18)
 			grid.add_theme_constant_override("v_separation", 6)
 			var isz := float(TownBar.cfg.food_icon)
@@ -1932,6 +1962,19 @@ func _bar_fill_hover(id: String) -> void:
 				num.mouse_filter = Control.MOUSE_FILTER_PASS
 				num.custom_minimum_size = Vector2(44, 0)
 				cell.add_child(num)
+				if g.has("line"):                                  # TB1: (a picture alone does not tell wine from oil, and luxuries have none yet)
+					var called := style_label(Label.new(), "text")
+					called.text = str(g.name)
+					called.mouse_filter = Control.MOUSE_FILTER_PASS
+					called.custom_minimum_size = Vector2(110, 0)
+					cell.add_child(called)
+				if g.has("line") and int(g.line.needed) > 0:
+					var per := style_label(Label.new(), "text")
+					per.name = "Needed"
+					per.text = str(g.line.text)
+					per.add_theme_color_override("font_color", col(str(g.line.kind)))
+					per.mouse_filter = Control.MOUSE_FILTER_PASS
+					cell.add_child(per)
 				var gk := str(g.key)                             # F1: a right-click shows this food on the map
 				if Track.can(gk):
 					cell.gui_input.connect(func(e: InputEvent):
@@ -1948,13 +1991,21 @@ func _bar_fill_hover(id: String) -> void:
 					cell.add_child(tm)
 				grid.add_child(cell)
 			hover_box.add_child(grid)
+			if l.has("under"):                                 # TB1: what a day takes of all of them
+				var under := style_label(Label.new(), "text")
+				under.name = "Needed"
+				under.text = str(l.under.text)
+				under.add_theme_color_override("font_color", col(str(l.under.kind)))
+				hover_box.add_child(under)
+			n += 1
+			if str(l.get("hint", "-")) == "":
+				continue
 			var hint := style_label(Label.new(), "quiet")      # F1: say so
 			hint.name = "FoodPickHint"
-			hint.text = str(TownBar.cfg.get("food_pick", "Right-click a food to show it on the map."))
+			hint.text = str(l.get("hint", TownBar.cfg.get("food_pick", "Right-click a food to show it on the map.")))
 			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			hint.custom_minimum_size = Vector2(w, 0)
 			hover_box.add_child(hint)
-			n += 1
 			continue
 		if l.has("at") or l.has("open"):
 			var b := Button.new()
@@ -1990,6 +2041,7 @@ func _bar_fill_hover(id: String) -> void:
 				lb.set_meta("track", str(l.track))
 			hover_box.add_child(lb)
 		n += 1
+	NewTime.weekly_tree(hover_box)                           # TB1: (a sunrise is a week: said at once, not half a second later)
 
 
 var _mouse := Vector2(-1, -1)             # where the mouse last was, from its own events

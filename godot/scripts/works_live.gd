@@ -88,7 +88,8 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 				U.hour = minf(float(U.hour), LiveFish.lands(e))
 				fams = maxi(fams, int(e.get("fams", 1)))
 		P.works.append(U)
-		_bring(T, P, stores, U, {str(W.good): int(W.n) * int(W.each)}, "workshops", way, _carriers(who, fams), reserves)
+		_bring(T, P, stores, U, {str(W.good): int(W.n) * int(W.each)}, "workshops", way, _carriers(who, fams),
+			{str(W.good): maxi(int(reserves.get(W.good, 0)), int(W.get("leaves", 0)))})          # (O16: furniture leaves timber for building)
 	# 2. the kilns and mills
 	var R := rules()
 	var most := {}
