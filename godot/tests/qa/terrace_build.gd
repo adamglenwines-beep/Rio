@@ -268,6 +268,7 @@ func _do_laid() -> void:
 
 # ---- N17: too little stone: begun all the same, the rest day by day
 func _do_short() -> void:
+	(RealCarry.cfg.live_build as Dictionary)["on"] = false           # (O11 step 6: its days are made by hand, without hours in which somebody could carry; that is tested in build_live_test and harbour_sites)
 	at_once = false
 	_quick(true)
 	await _town([])
@@ -323,7 +324,6 @@ func _do_short() -> void:
 	var was := int(w.site.stone)
 	while HarbourSite.is_one(w) and days < 12:
 		_stock(_stock() + 3)
-		f.trade_by[0] = {"carry": {"porter": 500.0, "mule": 0.0, "cart": 0.0, "want": 0.0, "used": 0.0, "waiting": 0, "by_cart": 0, "cart_blocked": 0, "own": 0.0}}             # (this town has no families: somebody who can carry)
 		f.harbour_sites_day()
 		days += 1
 		if HarbourSite.is_one(w):
