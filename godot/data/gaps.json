@@ -23,6 +23,13 @@
   }
  },
  "about_find": "A spot is shut in when at least `sides` of eight directions meet a house, a wall, a lane or a piazza within `reach`. cell, half = the squares it is looked at with, and how far round the pointer. walls = this share of the gap's edge has to be a house, a building or a wall. least, most = its size in m2 (a larger one is filled in parts). above_sea = the ground is at least so high. thin = ends narrower than this are left out. off_ = how far it keeps from each. door, foot, before = what stays as it is before doors, at the foot of steps, and before a building's front.",
+ "sea": {
+  "off": 6.0,
+  "high": 1.6,
+  "shore": 15.0,
+  "wall": 1.0
+ },
+ "about_sea": "Adam, 28 Dec 2026: 'Nothing should appear there, it's too close to the ocean.' Ground nearer to the water than `off` metres is no part of a gap, nor, up to `shore` metres from the coast, ground lower than `high` metres over the sea (the waves wet it so high: water.json wet_height; sand ends at 1.3). At a quay the water begins at its edge. wall = so many metres more, for the thickness of the low walls and the corners of the outline.",
  "small_most": 15.0,
  "about_small_most": "Up to so many m2 it is a small pocket, above that a larger gap.",
  "ground": {
@@ -578,6 +585,7 @@
   "hint": "Point at bare ground between houses, then click.",
   "none": "Not shut in here.",
   "steep": "Too steep.",
+  "sea": "Too close to the sea.",
   "can": "%d m²",
   "own": "%s. Click to change.",
   "built": "%s.",

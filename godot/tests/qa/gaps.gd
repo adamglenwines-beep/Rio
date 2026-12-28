@@ -97,6 +97,15 @@ func click_at(q: Vector2) -> void:
 	await frames(2)
 
 
+## What stone went out for in every town's book today: what else took some while a gap was filled?
+func stone_out() -> Dictionary:
+	var out := {}
+	for t in Records._open:
+		for why in Records._open[t].get("stone", {}):
+			out["town %s, %s" % [t, why]] = int(Records._open[t].stone[why])
+	return out
+
+
 func purse() -> Array:
 	var b := Towns.book(town)
 	return [int(b.purse), int(b.stock.get("stone", 0))]
@@ -109,6 +118,7 @@ func fill(g: Dictionary, what: String) -> Dictionary:
 	for t in Towns.books:
 		town = int(t)
 		all[town] = purse()
+	var stones0: Dictionary = stone_out()
 	await click_at(q)
 	if f.game_ui.get_node_or_null("GapPanel") == null:
 		say(false, "%s: no pictures after the click at %s (%s)" % [what, str(q), f.note])
@@ -131,6 +141,10 @@ func fill(g: Dictionary, what: String) -> Dictionary:
 		return {}
 	var P2: Array = G.Fills.price(what, float(own.area))
 	town = int(own.town)                                         # (the town its middle belongs to)
+	var stones1: Dictionary = stone_out()
+	for k in stones1:
+		if stones1[k] != stones0.get(k, 0):
+			print("Gaps: stone taken meanwhile: %s %d" % [k, stones1[k] - stones0.get(k, 0)])
 	var had: Array = all[town]
 	say(had[0] - purse()[0] >= P2[0] and had[1] - purse()[1] >= P2[1] and int(own.coin) == P2[0] and int(own.stone) == P2[1], "%s: %d coin and %d stone paid (%d and %d gone: the town goes on meanwhile)" % [what, P2[0], P2[1], had[0] - purse()[0], had[1] - purse()[1]])
 	return own
@@ -197,6 +211,70 @@ func right(own: Dictionary) -> void:
 	reach.append([reached.size(), own.floors.size()])
 
 
+## Adam, 28 Dec 2026: nothing of a gap near the sea: not its ground, its walls (half a metre further out) or what stands there.
+func dry(list: Array, word: String) -> void:
+	var S: Dictionary = G.Fills.cfg.sea
+	var worst := INF
+	var low := INF
+	var wet := 0
+	var near := 0
+	for g in list:
+		var pts := []
+		for F in (g.get("floors", []) if g.get("why", "") == "" and not g.get("floors", []).is_empty() else [{"poly": g.poly}]):
+			for q in Geometry2D.offset_polygon(F.poly, 0.5):
+				for e in G.Ground._edge_points(q, 0.7):
+					pts.append(e[0])
+		for t in g.get("things", []):
+			pts.append(t.at)
+		var it := false
+		G.ground._w = {"mid": pts[0]}
+		var quay: Callable = G.ground._quay_here()
+		for p in pts:
+			var d := Island.coast(p.x, p.y)
+			if d < float(S.shore):
+				it = true
+				worst = minf(worst, d)
+				low = minf(low, PlotField.height_raw(p.x, p.y))
+				if G.Ground.by_the_sea(p, S, quay):
+					wet += 1
+		near += 1 if it else 0
+	G.ground.forget()
+	say(wet == 0, "%s: %d of %d within %.0f m of the coast, nearest %.1f m from it, lowest ground %.1f m over the sea; %d spots too close" % [word, near, list.size(), S.shore, worst, low, wet])
+
+
+## The pointer and a click on such ground: the bar says why not, and no pictures open.
+func at_the_shore() -> void:
+	var S: Dictionary = G.Fills.cfg.sea
+	var tried := 0
+	var right_ := 0
+	for h in f.plots.houses:
+		if tried == 4:
+			break
+		for k in 16:
+			var p: Vector2 = (h.c as Vector2) + Vector2.from_angle(TAU * k / 16.0) * 6.5
+			var d := Island.coast(p.x, p.y)
+			if d < 1.0 or d > 4.5 or not f.quays().at(p, 8.0).is_empty():
+				continue
+			G.ground.forget()
+			if not G.ground.look(p, 1.0e6).has("sea"):              # (a house, a lane or a deck is there)
+				continue
+			await P._in_look(p, 24.0)
+			await P._in_move(P._in_at(p))
+			await frames(30)
+			if not (f._hover as Vector2).distance_to(p) < 0.8 or f.game_ui == null:
+				continue
+			tried += 1
+			var said: String = f.note
+			await P._in_click(P._in_at(p))
+			await frames(3)
+			if said == G.Fills.words("sea") and f.note == said and f.game_ui.get_node_or_null("GapPanel") == null:
+				right_ += 1
+			else:
+				print("Gaps: at the shore: '%s', then '%s'" % [said, f.note])
+			break
+	say(tried > 0 and right_ == tried, "%d of %d clicks beside the sea: '%s'" % [right_, tried, G.Fills.words("sea")])
+
+
 var reach := []
 func run(m_) -> void:
 	m = m_
@@ -225,6 +303,7 @@ func run(m_) -> void:
 	if QA.has("list"):
 		for g in all:
 			print("Gap at %.1f,%.1f %d m2, floors %s, steps %d, open %d %s" % [spot(g).x if str(g.why) == "" else g.seen.x, spot(g).y if str(g.why) == "" else g.seen.y, g.area, str(g.floors.map(func(F): return F.y)), g.steps.size(), g.get("open", []).size(), g.why])
+	dry(all, "found")
 	if QA.has("count"):
 		m.get_tree().quit()
 		return
@@ -253,6 +332,8 @@ func run(m_) -> void:
 			continue
 		right(own)
 		built.append(own)
+	dry(built, "filled")
+	await at_the_shore()
 	var moved := 0
 	for h in f.plots.houses:
 		if absf(float(floors.get(f.house_id(h), h.floor_y)) - float(h.floor_y)) > 0.001:

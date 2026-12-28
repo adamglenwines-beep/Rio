@@ -8,7 +8,8 @@ extends RefCounted
 ## A gap: {"at", "poly": its outline, "area", "why": "" or a word} and, once cut (plan()): "floors": [{"poly", "y"}], "steps": [[the head, the way down, how many, half its width,
 ## the height at the head], ...], "walls": what things may stand against, "keep": what stays free, "open": [[a, b, which floor]] where one comes in level.
 
-const STAGES := 20
+const STAGES := 21
+const SEA := 4                               # (on the map: too close to the sea)
 
 var f: PlotField
 var cfg := {}
@@ -51,9 +52,11 @@ func look(p: Vector2, most_ms := 3.0) -> Dictionary:
 		_w = {"mid": mid, "stage": 0}
 	while int(_w.stage) < STAGES:
 		var t0 := Time.get_ticks_usec()
+		if int(_w.stage) == 4 and not _sea(until):
+			return {"wait": true}
 		_gather()
 		_w.stage += 1
-		if Time.get_ticks_usec() + (Time.get_ticks_usec() - t0) > until and int(_w.stage) < STAGES or most_ms < 100.0 and int(_w.stage) in [3, 4, STAGES]:
+		if Time.get_ticks_usec() + (Time.get_ticks_usec() - t0) > until and int(_w.stage) < STAGES or most_ms < 100.0 and int(_w.stage) in [3, 4, 5, STAGES]:
 			return {"wait": true}                                    # (each part takes about as long as the one before it)
 	if not _gap.is_empty() and _gap.has("poly") and Geometry2D.is_point_in_polygon(p, _gap.poly) and not _gap.has("part"):
 		_gap_for = p                                             # (still in the same gap)
@@ -96,8 +99,75 @@ func _gather() -> void:
 			for s: Array in _w.solid:
 				_fill(map, n, c, _w.from, s[1], s[2])
 			_w["map"] = map
+		4:
+			pass                                                  # (_sea, see look())
 		_:
-			_shut_in(int(_w.stage) - 4)                          # 4 to 19: half a direction each
+			_shut_in(int(_w.stage) - 5)                          # 5 to 20: half a direction each
+
+
+## Adam, 28 Dec 2026: "Nothing should appear there, it's too close to the ocean." Is this spot too close to the sea for a gap? Nearer to the water than `off`, or, on the shore, so low that
+## the waves wet it. `quay` (may be empty): is a spot under a quay? The water begins at its edge then, not at the shore it was built over.
+static func by_the_sea(p: Vector2, F: Dictionary, quay := Callable(), more := 0.0) -> bool:
+	if PlotField.land != "island":
+		return false
+	var d := Island.coast(p.x, p.y)
+	if d >= float(F.shore):
+		return false
+	if PlotField.height_raw(p.x, p.y) < float(F.high):
+		return true
+	var off := float(F.off) + more
+	if d >= off + 2.0:                                           # (the islands' map of how far the coast is: good to a metre or so)
+		return false
+	if d < off - 2.0 and not quay.is_valid():
+		return true
+	for k in 16:                                                 # the water itself
+		var way := Vector2.from_angle(TAU * k / 16.0)
+		for r: float in ([off, off * 0.75, off * 0.5, off * 0.25] if not quay.is_valid() else range(1, int(off)) + [off]):
+			var q := p + way * r
+			if PlotField.height_raw(q.x, q.y) <= 0.0 and not (quay.is_valid() and quay.call(q)):
+				return true
+	return false
+
+
+## The squares too close to the sea, row by row until the picture's time is up. The land never moves: a square asked before is remembered (until a quay comes or goes). True = all of them.
+var _wet := {}
+var _wet_for := 0
+func _sea(until: int) -> bool:
+	var n: int = _w.n
+	var c := float(cfg.find.cell)
+	var S: Dictionary = cfg.sea
+	var mid: Vector2 = _w.mid
+	if PlotField.land != "island" or Island.coast(mid.x, mid.y) > n * c * 0.71 + float(S.shore):
+		return true
+	var quays := hash(f.quays().standing().map(func(s): return s.poly))
+	if quays != _wet_for or _wet.size() > 60000:
+		_wet_for = quays
+		_wet = {}
+	var map: PackedByteArray = _w.map
+	var quay := _quay_here()
+	var iz := int(_w.get("row", 0))
+	var from: Vector2 = _w.from
+	while iz < n:
+		for ix in n:
+			if map[iz * n + ix] == 0:
+				var p := from + Vector2(ix + 0.5, iz + 0.5) * c
+				var is_wet = _wet.get(p)
+				if is_wet == null:
+					is_wet = by_the_sea(p, S, quay, float(S.wall))
+					_wet[p] = is_wet
+				if is_wet:
+					map[iz * n + ix] = SEA
+		iz += 1
+		if Time.get_ticks_usec() > until:
+			break
+	_w["row"] = iz
+	_w["map"] = map
+	return iz >= n
+
+
+func _quay_here() -> Callable:
+	var near: Array = f.quays().standing().filter(func(s): return (s.at as Vector2).distance_to(_w.mid) < float(s.get("far", 60.0)) + float(cfg.find.half) + 20.0).map(func(s): return PackedVector2Array(s.poly))
+	return (func(q: Vector2) -> bool: return near.any(func(o): return Geometry2D.is_point_in_polygon(q, o))) if not near.is_empty() else Callable()
 
 
 func _add(poly, what: int) -> void:
@@ -279,7 +349,9 @@ func _shut_in(part: int) -> void:
 			var i := z * n + x
 			var ago := 999
 			while x >= 0 and x < n and z >= 0 and z < n:
-				if map[i] != 0:
+				if map[i] == SEA:                                    # (what stands across the water shuts nothing in)
+					ago = 999
+				elif map[i] != 0:
 					ago = 0
 				else:
 					ago += 1
@@ -305,6 +377,8 @@ func _find(p: Vector2) -> Dictionary:
 	if i0.x < 1 or i0.y < 1 or i0.x >= n - 1 or i0.y >= n - 1:
 		return {}
 	var start := i0.y * n + i0.x
+	if map[start] == SEA:
+		return {"sea": true}
 	if map[start] != 0 or hits[start] < sides:                   # (right at an edge: a neighbour will do)
 		start = -1
 		for o in [1, -1, n, -n]:

@@ -36,7 +36,7 @@ func on() -> bool:
 
 # ------------------------------------------------------------------ what lies here
 
-## {"own"} a filled gap, {"gap"} one that can be filled, {"wait"}, or {}.
+## {"own"} a filled gap, {"gap"} one that can be filled, {"wait"}, {"sea"} too close to the sea, or {}.
 func look(all := false) -> Dictionary:
 	if not f._hover_ok:
 		return {}
@@ -45,6 +45,8 @@ func look(all := false) -> Dictionary:
 		return {"own": m}
 	var g := ground.look(f._hover, 1.0e6 if all else float(Fills.cfg.show.patience))
 	if g.has("wait"):
+		return g
+	if g.has("sea"):
 		return g
 	if g.is_empty() or not g.has("poly"):
 		return {}
@@ -264,7 +266,9 @@ func delete_click() -> bool:
 func _changed(t: String) -> void:
 	ground.forget()
 	FreezeLog.cause("a gap filled")
-	f.refresh(false)                                           # (levels the ground first)
+	f.sync_pads()                                              # N5c: the ground is level and the filling stands there at once, the town follows over the next pictures
+	view.draw(true)
+	f.refresh_soon()
 	_say(t)
 
 
@@ -437,7 +441,7 @@ func click() -> void:
 		open(L.gap)
 	else:
 		close()
-		_say(Fills.words(str(L.gap.why) if L.has("gap") else "none"))
+		_say(Fills.words(str(L.gap.why) if L.has("gap") else ("sea" if L.has("sea") else "none")))
 	_shown = "?"
 	f._draw_preview()
 
@@ -527,6 +531,8 @@ func preview(mb: MeshBuilder) -> void:
 	elif L.has("gap"):
 		view.outline(mb, L.gap, "ok" if str(L.gap.why) == "" else "no")
 		t = Fills.words("can") % roundi(float(L.gap.area)) if str(L.gap.why) == "" else Fills.words(str(L.gap.why))
+	elif L.has("sea"):
+		t = Fills.words("sea")
 	if t != _shown:
 		_shown = t
 		f.note = t

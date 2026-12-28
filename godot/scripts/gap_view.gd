@@ -32,7 +32,8 @@ func clear() -> void:
 
 # ------------------------------------------------------------------ what stands
 
-func draw() -> void:
+## soon = straight after a click, before the ground itself is drawn anew: the floor of one taken away stays until then (there would be a hole), what stood on it goes at once.
+func draw(soon := false) -> void:
 	if Fills.made.is_empty() and _root == null:
 		return
 	if _root == null or not is_instance_valid(_root):
@@ -55,6 +56,10 @@ func draw() -> void:
 		else:
 			keep[key] = _floor(m, edges)
 	for key in _floors:
+		var at: Vector2 = _floors[key].get_meta("at")
+		if soon and not Fills.made.any(func(m): return (m.at as Vector2).distance_to(at) < 0.5):
+			keep[key] = _floors[key]
+			continue
 		(_floors[key] as Node).queue_free()
 	_floors = keep
 	_known = seen
@@ -149,6 +154,7 @@ func _ground(m: Dictionary, p: Vector2, o: Vector2, lane: bool) -> float:
 func _floor(m: Dictionary, edges: Array) -> Node3D:
 	var hold := Node3D.new()
 	hold.name = "Gap"
+	hold.set_meta("at", m.at)
 	var F: Dictionary = Fills.cfg.fills[m.fill]
 	var G: Dictionary = Fills.cfg.ground
 	var off := Vector3(m.at.x, float(m.floors[0].y), m.at.y)
