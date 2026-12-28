@@ -193,6 +193,7 @@
   "clothing_workshop",
   "clay_digger",
   "potter",
+  "furniture_maker",
   "baker",
   "olive_grower",
   "salt_worker"
@@ -662,14 +663,12 @@
   "floor_height": 3.0
  },
  "home_cost": {
-  "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The materials are carried to the site by families with no job (plain homes that are not a stall's seller): with carriers_wanted of them the house goes up at the plain speed (building.seconds), with fewer it is slower, never under no_carrier_speed.",
+  "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The town's carriers bring them to the site (O11), and the walls rise with what has come.",
   "goods": {
    "stone": 1,
    "wood": 2
   },
-  "free_families": 6,
-  "carriers_wanted": 2,
-  "no_carrier_speed": 0.35
+  "free_families": 6
  },
  "levels_show": {
   "about": "G7, H1: a house has its level + 1 storeys (two at level 1, six at level 5), up to max_floors, and holds as many families as its level, whatever height the plan drew.",

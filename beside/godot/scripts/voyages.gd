@@ -6,7 +6,9 @@ extends RefCounted
 ## sail, and where it lands. A voyage under way:
 ##   {"id", "from": town id, "boat", "cargo": {good: amount}, "settlers", "a": Vector2 start,
 ##    "b": Vector2 landing, "site": Vector2 the well site it sails for, "secs": how long the whole way takes
-##    (N34, sea_speed.gd), "gone": how long it has been under way; both in seconds of the game's clock}
+##    (N34, sea_speed.gd), "gone": how long it has been under way; both in seconds of the game's clock,
+##    "fleet": the id of the first boat of those that sail together (UI6): each has its own load, none casts off before
+##    all are loaded, all take as long as the slowest; "gone" below 0 = it leaves so much later than the first}
 ## When it lands, its stone and coin count toward the construction site (Founding); the rest
 ## goes into the new town's own book. Nothing else moves between towns.
 
@@ -95,9 +97,105 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 static func go(seconds: float) -> bool:
 	var there := false
 	for v in list:
+		if waits(v):                                           # O11 step 7: carriers still bring its load to the quay
+			continue
 		v.gone = float(v.gone) + seconds
 		there = there or float(v.gone) >= float(v.secs)
 	return there
+
+
+## Does this boat still lie at the quay: its own load is on its way there, or (UI6) that of another boat of its fleet?
+static func waits(v: Dictionary) -> bool:
+	return v.has("loading") or (v.has("fleet") and list.any(func(o): return int(o.get("fleet", 0)) == int(v.fleet) and o.has("loading")))
+
+
+## UI6: the boats of one founding, any mix. boats = {kind: n}. The kinds in a row, the biggest first: they are loaded in this order.
+static func in_order(boats: Dictionary) -> Array:
+	ready()
+	var out := []
+	for k in cfg.boats:
+		for i in int(boats.get(k, 0)):
+			out.append(str(k))
+	out.sort_custom(func(a, b): return int(cfg.boats[a].hold) > int(cfg.boats[b].hold) or (int(cfg.boats[a].hold) == int(cfg.boats[b].hold) and str(a) < str(b)))
+	return out
+
+
+## Shares a load out over the boats: stone and coin first, then as many families as have a seat, then food, then wood (boats.json fleet.first).
+## {"parts": [{"boat", "cargo", "settlers"}], "left": what found no room, {good: n, "settlers": n}, "aboard": the same for what did}.
+static func share_out(boats: Dictionary, take: Dictionary, settlers: int) -> Dictionary:
+	var parts := in_order(boats).map(func(k): return {"boat": k, "cargo": {}, "settlers": 0})
+	var room := parts.map(func(p): return int(cfg.boats[p.boat].hold))
+	var left := {}
+	var aboard := {}
+	for g in cfg.fleet.first:
+		var n := settlers if str(g) == "settlers" else maxi(0, int(take.get(g, 0)))
+		var all := n
+		for i in parts.size():
+			var fits := n
+			if str(g) == "settlers":
+				fits = int(cfg.boats[parts[i].boat].seats)
+			elif int(cfg.cargo[g].per_unit) > 0:
+				fits = int(room[i]) / RealCarry.space_of(str(g)) * int(cfg.cargo[g].per_unit)
+			var k := mini(n, fits)
+			if k <= 0:
+				continue
+			n -= k
+			if str(g) == "settlers":
+				parts[i].settlers = k
+			else:
+				parts[i].cargo[g] = k
+				room[i] = int(room[i]) - units({g: k})
+		left[g] = n
+		aboard[g] = all - n
+	return {"parts": parts, "left": left, "aboard": aboard}
+
+
+static func fits(boats: Dictionary, take: Dictionary, settlers: int) -> bool:
+	return share_out(boats, take, settlers).left.values().all(func(n): return int(n) == 0)
+
+
+static func space(boats: Dictionary, what: String) -> int:
+	var n := 0
+	for k in in_order(boats):
+		n += int(cfg.boats[k][what])
+	return n
+
+
+## The fewest boats of one kind that carry it together with those in `have` (-1: more than `most`).
+static func more_of(kind: String, have: Dictionary, take: Dictionary, settlers: int, most := 20) -> int:
+	for n in most + 1:
+		var b := have.duplicate()
+		b[kind] = int(b.get(kind, 0)) + n
+		if fits(b, take, settlers) and not in_order(b).is_empty():
+			return n
+	return -1
+
+
+## The mixes that carry it and have no boat too many: [{kind: n}], the fewest boats first, then the least empty room. most = {kind: n at most}.
+static func mixes(take: Dictionary, settlers: int, most: Dictionary) -> Array:
+	ready()
+	var kinds: Array = in_order(most.keys().reduce(func(d, k): d[k] = mini(1, int(most[k])); return d, {}))
+	var all := [{}]
+	for i in kinds.size():
+		var next := []
+		for m in all:
+			if i == kinds.size() - 1:                           # (the smallest fills up what is still wanted)
+				var n := more_of(kinds[i], m, take, settlers, int(most[kinds[i]]))
+				if n >= 0:
+					next.append(m.merged({kinds[i]: n}))
+				continue
+			for n in int(most[kinds[i]]) + 1:
+				next.append(m.merged({kinds[i]: n}))
+				if fits(next[-1], take, settlers) and not in_order(next[-1]).is_empty():
+					break
+		all = next
+	var out := all.filter(func(m):
+		for k in m:
+			if int(m[k]) > 0 and in_order(m).size() > 1 and fits(m.merged({k: int(m[k]) - 1}, true), take, settlers):
+				return false
+		return true)
+	out.sort_custom(func(a, b): return [in_order(a).size(), space(a, "hold")] < [in_order(b).size(), space(b, "hold")])
+	return out
 
 
 ## The voyages that have come to their landing (they leave the list).

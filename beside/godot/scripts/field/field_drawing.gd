@@ -41,8 +41,6 @@ var marks_held := false                  # N6: Shift is down (plot_field.gd _pro
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
 var edit_mi: MeshInstance3D
-var _carry := {}        # K6: each town's carrying speed, kept for half a second
-var _carry_age := 0.0
 var floor_worn := {}                        # PL4: floor material key -> the piazza it belongs to (its worn tracks follow the lanes)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 var _pad_cells := {}
@@ -677,6 +675,8 @@ func _kit_site(root: Node3D, poly: Array, mid: Vector2, y0: float, top: float, h
 	var front: Dictionary = by_len[0] if not by_len.is_empty() else {}
 	if not front.is_empty():                                  # what the builders left by the longest wall
 		var kinds := ["StoneStack", "MortarTub", "TimberStack", "SandHeap", "Wheelbarrow", "TilePile"]
+		if BuildLive.on():                                      # (O11: stone, timber and tiles only when they have come: SitePiles)
+			kinds = ["MortarTub", "Wheelbarrow", "SandHeap"]
 		var seed := int(absf((h.m as Vector2).x * 13.0 + (h.m as Vector2).y * 7.0))
 		for k in 2:
 			var along := 0.25 + 0.5 * k
@@ -704,20 +704,18 @@ func _show_site(s: Dictionary) -> void:
 
 
 func _build_sites(delta: float) -> void:
-	_carry_age += delta
-	if _carry_age > 0.5:
-		_carry_age = 0.0
-		_carry.clear()
 	for i in range(sites.size() - 1, -1, -1):
 		var s: Dictionary = sites[i]
-		var tid := int(house_town.get(s.id, 0))                 # G7: families with no job carry the materials; fewer hands, slower building
-		if not _carry.has(tid):                                 # K6: counted once per town, twice a second, not per site per frame
-			_carry[tid] = 1.0
-			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
-				_carry[tid] = site_carry_speed(tid)
-		var carry := float(_carry[tid])
-		s.t = float(s.t) + delta * GameClock.times() * carry
+		s.t = float(s.t) + delta * GameClock.times()
+		var o := BuildLive.home(s.id)                           # O11 step 6: ground and frame at once, the walls rise with the stone and wood that has come
+		if not o.is_empty():
+			var B: Dictionary = Play.cfg.building
+			var came := BuildLive.share(str(o.key))
+			s.t = float(s.t) if came >= 1.0 else minf(float(s.t), maxf(float(o.t), float(B.seconds) * lerpf(float(B.footing), float(B.walls), came)))
+			o["t"] = float(s.t)
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
+			if not o.is_empty() and BuildLive.supplied(str(o.key)):
+				BuildLive.used(str(o.key))
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
@@ -4667,14 +4665,15 @@ func _house_stage(h: Dictionary, key: String) -> void:
 	if stages_on():
 		var hid := house_id(h)
 		var site = _site_for(hid)
-		if site == null and _stage_new and not _built.has(hid):
+		var under := BuildLive.home(hid) if site == null else {}   # O11 step 6: still going up when the game was saved
+		if site == null and (_stage_new and not _built.has(hid) or not under.is_empty()):
 			var hs := h
 			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
 				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
 				hs = h.duplicate()
 				hs["poly"] = Cottages.rect(h.cot_at, float(h.cot_yaw), CM.walls)
 				hs["floors"] = int(CM.floors[0])
-			site = _start_site(hs, key)
+			site = _start_site(hs, key, float(under.get("t", 0.0)))
 		if site != null:
 			site.key = key
 			(house_nodes[key] as Node3D).visible = false

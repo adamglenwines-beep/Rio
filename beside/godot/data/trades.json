@@ -181,6 +181,23 @@
    "near_name": "a clay bank",
    "near_within": 60.0
   },
+  "furniture_maker": {
+   "about": "O16 (28 Dec 2026): feeds = pieces a family makes at a sunrise, uses.each = the timber it takes for them (2 a piece). They lie at its door, families fetch them there (scripts/furniture.gd).",
+   "name": "furniture maker family",
+   "job": "Furniture maker",
+   "good": "furniture",
+   "feeds": 3,
+   "uses": {
+    "good": "wood",
+    "each": 6,
+    "leaves": 8,
+    "stock_from": 60,
+    "stock_about": "O16: with less timber than this in the stock the makers work only for families that are due a piece; pieces to keep or to sell are made only from this much on. (28 Dec 2026; the number is Claude's pick.)",
+    "leaves_about": "O16: so much timber stays in the stock for building: homes and bigger houses come before furniture (a home takes 2, a house going up to level 4 takes 6). The player's own reserve counts instead when it is higher. Claude's pick."
+   },
+   "carry_reach": 260.0,
+   "own": "its own workshop"
+  },
   "potter": {
    "name": "potter family",
    "job": "Potter",
@@ -371,6 +388,17 @@
    "place": "clothing stall",
    "verb": "worn by the makers",
    "keeps_days": -1
+  },
+  "furniture": {
+   "need": "furniture",
+   "from": "the furniture maker",
+   "name": "furniture",
+   "maker": "furniture maker famil",
+   "place": "furniture maker",
+   "verb": "kept by the furniture makers",
+   "keeps_days": -1,
+   "lasts": 4,
+   "lasts_about": "O16: so many sunrises a piece serves a family; then it goes for the next (about once a month)."
   },
   "pottery": {
    "need": "pottery",
@@ -800,6 +828,7 @@
   },
   "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
   "olive_press": {"about": "O2: a soft violet, as of ripe olives: no other trade has it, and the growers are light olive green (Claude's pick).", "shades": [[0.63, 0.47, 0.61], [0.58, 0.43, 0.57], [0.68, 0.52, 0.65], [0.6, 0.47, 0.62], [0.64, 0.46, 0.57]]},
+  "furniture_maker": {"about": "O16: a clear violet, as of lavender: no other trade has it (green was tried: on the walls it looked like the shellfish gatherers' teal), and the brown chair stands out on it (Claude's pick). The function itself comes with O16.", "shades": [[0.46, 0.26, 0.8], [0.42, 0.24, 0.75], [0.5, 0.3, 0.84], [0.44, 0.22, 0.77], [0.5, 0.27, 0.78]]},
   "osteria_house": {"about": "O1: lime green, a colour no other trade uses (Claude's pick).", "shades": [[0.62, 0.82, 0.18], [0.56, 0.76, 0.16], [0.68, 0.86, 0.24], [0.58, 0.8, 0.22], [0.66, 0.84, 0.14]]},
   "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright).", "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
   "neighbour_m": 14.0
@@ -978,19 +1007,23 @@
   "rest": {
    "about": "O8, O9 (28 Dec 2026): what keeps must not pile up without end, so its makers rest while the town holds enough. goods = the goods this is for. Enough = the town's own limit (Production screen, limits.json) or, with none set, `days` days of what the town uses: the most that was bought and sent away in one of its last `use_days` days, and never less than `least`. Each day just so many families work as make one day's use, and `catch_up` of what is missing from (or over) enough; the rest of them make only what they use at home. On the lowest town level, where families buy at the maker's door, nobody rests, but no more than that goes to the stalls. most_units = the most of one of these goods a town carries over in the day's sum. on = false: nobody rests. Claude's picks, but for the town's own limit.",
    "on": true,
-   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing"],
+   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing", "wood", "furniture"],
+   "wood_about": "O11 (28 Dec 2026): wood here is the firewood; the woodcutters fell timber as before while they rest. Its crates are carried live now, so more than is burnt must not be made without end.",
+   "names": {"wood": "firewood"},
    "days": 3,
    "use_days": 4,
-   "least": 12,
+   "least": 12, "least_of": {"furniture": 6},
    "catch_up": 0.5,
    "most_units": 500,
    "words": {
     "rest": "%d of %d rest: the town holds %d %s, enough",
     "little": "%d of %d rest: the town uses only %d %s a day",
     "all": "Resting: the town holds %d %s, enough",
+    "low": "Waiting: the town's timber is low (%d); no family is due",
+    "low_some": "%d of %d wait: the town's timber is low (%d)",
     "tiles": "Only roof tiles: the town holds %d %s, enough",
     "door": "Makes less: the town holds %d %s, enough",
-    "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
+    "at_door": "%d %s famil%s no %s or store house in carrying reach: what they make waits at their door for a boat", "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
    }
   },
   "most_units": 200
