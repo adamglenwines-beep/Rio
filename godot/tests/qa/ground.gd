@@ -4,6 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## FS1: the ground round placed buildings. Lines begin with "Ground".
 ##   --play --plotdraw --askplots --qa=res://tests/qa/ground.gd --qasave=late              (without a window; about a minute)
 ##   --out=<dir>  pictures as well (PC renderer): each kind of building in the town, from Adam's usual height (-far) and close by (-near), each with the ground and without it (-was)
+##   --views=<file> the pictures from the places that stand in it
 ##   --cost       and what it costs to draw: draw calls with and without, from three heights
 ## Checked: what stands there stands on level ground, clear of its own walls, of houses, lanes, doors, steps and piazzas, never within the sea's reach, never outside a furniture maker;
 ## no rule knows of it (the ground's height is as before); it gives way to a building placed over it; the buildings of a loaded town have it at once; a building is set down snug.
@@ -256,6 +257,11 @@ func pictures() -> void:
 		for v in [["far", 45.0, -42.0], ["near", 21.0, -38.0]]:
 			see(s, v[1], v[2])
 			shots.append([{"target": m.cam.target, "yaw": rad_to_deg(m.cam.yaw), "pitch": rad_to_deg(m.cam.pitch), "dist": m.cam.dist}, "%s-%d-%s" % [s.kind, n[s.kind], v[0]], s, v])
+	if QA.arg("views") != "":                                   # (the same views as another time: name -> [x, y, z, yaw, pitch, distance])
+		shots = []
+		var V: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(QA.arg("views")))
+		for k in V:
+			shots.append([{"target": Vector3(V[k][0], V[k][1], V[k][2]), "yaw": V[k][3], "pitch": V[k][4], "dist": V[k][5]}, k])
 	for turn in ["", "-was"]:
 		R.off = turn != ""
 		R._all_for = 0
