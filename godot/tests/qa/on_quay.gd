@@ -83,6 +83,7 @@ func run(main) -> void:
 		await _quay(shape)
 		if quay.is_empty():
 			continue
+		_with_stairs(shape)
 		await _all_kinds(shape, shape == shapes[-1])
 		if shape != shapes[-1]:
 			for s in f.services.filter(func(s): return s.kind == "dock" and f.quays().holds(quay) != ""):
@@ -164,6 +165,68 @@ func _place(kind: String) -> Vector2:
 		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(quay.poly)) and str(OnQuay.fit(f, kind, p, 0).why) == "" and f.place_service(kind, p, false, true) == "":
 			return p
 	return Vector2.INF
+
+
+## N5: the player's own flight from the quay's edge and a building on the quay keep off each other, whichever comes first.
+func _with_stairs(shape: String) -> void:
+	var S = f.stairs()
+	S.patience_ms = 1000.0
+	var ring := PackedVector2Array(quay.poly)
+	var tried := 0
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		var n := int(a.distance_to(b) / 1.5)
+		for k in n:
+			var q := a.lerp(b, (k + 0.5) / n)
+			var F := _flight_at(q)
+			if F.is_empty() or F.has("why") or F.on != "quay" or tried >= 4:
+				continue
+			# a building first: no flight where its door or wall is
+			for kind in ["mill", "store_house"]:
+				var at: Vector2 = (F.top as Vector2) - (F.way as Vector2) * 1.6
+				var got := OnQuay.fit(f, kind, at, 0)
+				if got.is_empty() or got.why != "" or f.place_service(kind, at) != "":
+					continue
+				f.finish_steps()
+				var s: Dictionary = f.services[-1]
+				var G := _flight_at(F.top)
+				var free: bool = G.is_empty() or G.has("why") or not OnQuay.at_head(f, quay, G.top, G.way, float(G.half))
+				check(free, "%s: no flight where a %s stands: %s" % [shape, kind, G.get("why", "none")])
+				f.remove_service(s.at, s)
+				f.finish_steps()
+				# the flight first: the building goes beside it or says why
+				F = _flight_at(F.top)
+				if F.is_empty() or F.has("why"):
+					continue
+				S.build(F)
+				f.finish_steps()
+				var mine: Array = f.quays().ways(quay).filter(func(w): return w.has("own"))
+				check(not mine.is_empty(), "%s: the flight is one of the quay's ways" % shape)
+				var why: String = f.place_service(kind, at)
+				if why == "":
+					f.finish_steps()
+					s = f.services[-1]
+					check(not OnQuay.at_head(f, quay, F.top, F.way, float(F.half)), "%s: a %s keeps off the flight" % [shape, kind])
+					check(f.quays().ways(quay).filter(func(w): return w.has("own")).size() == mine.size(), "%s: the flight is still a way on" % shape)
+					f.remove_service(s.at, s)
+				for w in mine:
+					S.remove(w.own)
+				f.finish_steps()
+				tried += 1
+				print("QUAY %s: a flight at %s and a %s: %s" % [shape, F.top, kind, why if why != "" else "beside it at %s" % s.at])
+				F = _flight_at(F.top)
+				if F.is_empty() or F.has("why"):
+					break
+	print("QUAY %s: %d flights tried with a building" % [shape, tried])
+	check(_quay_is() == was, "%s: after the flights the quay is what it was" % shape)
+
+
+func _flight_at(q: Vector2) -> Dictionary:
+	f._hover = q
+	f._hover_ok = true
+	f._ray = [Vector3(q.x, PlotField.height(q.x, q.y) + 50.0, q.y), Vector3.DOWN]
+	return f.stairs().look()
 
 
 func _dock() -> void:
