@@ -1179,6 +1179,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.489 · The top bar's tip says how to stop tracking
+- **Right-click a good in the top bar** (food, firewood, stone, wood, lime, tiles) to show it on the map. Right-click it again to stop. The green line under it shows which one is on, as before.
+- This was in the game already, but its tip only ever told you how to switch it on. Now the tip says what the next right-click does: "Right-click: show on map", or "Right-click: stop showing". It changes at once while you look at it.
+- The left click is as it was: it opens the production graph.
+- Checked with real mouse clicks on a late town: every good on and off, with ten tools in hand (a lane, breakwall, pier, piazzetta or plot half drawn stays as it was), and paused. A right-click on anything else in the bar, coin too, does nothing.
+
 ## v1.488 · F1 keeps a fault
 - **See a fault? Press F1.** The game stands still and a small box opens with one line for a few words. **Enter** keeps the report, **Esc** keeps nothing. The line may stay empty. A short sign says "Kept", and the game goes on at the speed it had.
 - It works at any moment: with a tool in hand, a card or a question open, the game paused, or while you type somewhere else. What you type in the box sets nothing off in the game.

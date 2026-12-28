@@ -514,7 +514,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
   - Speed: they fade with distance and are drawn in groups. First version, publish, then he judges it. His example: a store house near the docks in his own save.
 - **Later, not a job yet:** the crates by a store house show what it really holds.
 - **To be drawn first, not to build yet:** the new store house card (a slot for each good, with four orders: accept, refuse, fill up from other stores, empty out; goods as a grid of pictures with ticks, and all / none), and the new house card. Mock-ups are being made with Adam.
-- [ ] **TR1 · go · Right-click a good in the top bar** to switch its tracking on or off (small; the tracking itself is there already). Beside another job, any time.
+- [x] v1.489 **TR1 · go · Right-click a good in the top bar** to switch its tracking on or off (small; the tracking itself is there already). Beside another job, any time.
 
 ## The order
 - **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then **FR1** (the fault report), then O15 (it only measures), O16, KA9, **UI1 and UI2 (Part R)**, N14 with N15 **and FS1 (Part S)** (looks),
