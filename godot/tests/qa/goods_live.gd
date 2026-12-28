@@ -113,7 +113,7 @@ func facts() -> void:
 			var G: Dictionary = w.goods[g]
 			if int(G.caught) + int(G.get("sold", 0)) + int(G.get("brought", 0)) > 0:
 				print("Goods:   %s made %d, own %d, carried %d, sold %d, brought %d, no stall %d" % [g, G.caught, G.own, G.carried, G.sold, int(G.get("brought", 0)), G.no_stall])
-		print("Goods:   porters ", (w.get("carry", {}) as Dictionary).get("porters", -1), " deliver ", LiveFish.deliver)
+		print("Goods:   porters ", (w.get("carry", {}) as Dictionary).get("porters", -1), " deliver ", Choices.of(Towns.book(0)))
 		print("Goods:   trips ", w.get("trips", []).map(func(t): return "%s %s n%d %s" % [t.id, t.good, t.n, ("store %d" % t.store) if t.has("store") else ("stall %d" % t.stall)]))
 		print("Goods:   gave ", w.get("stores", []).map(func(t): return t.gave), " doors ", w.get("doors", []).size(), " brought ", Towns.book(tid).get("brought", {}), Towns.book(tid).get("brought_store", {}), " made ", w.get("made", {}))
 	print("Goods: routes ", Routes.list)
