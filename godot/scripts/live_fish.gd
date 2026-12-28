@@ -76,7 +76,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	T["changed"] = true
 	if NewTime.on:                                            # T1: a trip can run into the next day: whoever is still out stays out
 		for ld in T.loads:
-			if str(ld.get("who", "")) == "shopper":
+			if str(ld.get("who", "")) == "shopper" and not ld.has("piece"):   # (O16: who fetches furniture)
 				T.shopped[str(ld.fam)] = true
 	T.plan = {}                                               # a new day: every boat goes out again
 	for ld in T.loads:                                        # L6: the day's hours start again: what is under way keeps its time
@@ -115,7 +115,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	if NewTime.on:                                            # T2: no meal hour: every family eats at sunrise
 		var still := []
 		for ld in T.loads:                                    # a shopper still on the way home counts as home
-			if str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "home":
+			if str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "home" and not ld.has("piece"):
 				_larder_add(T, str(ld.fam), ld.items)
 			else:
 				still.append(ld)
@@ -179,8 +179,11 @@ static func _boat_or_rod(T: Dictionary, was: Array) -> void:
 ## K3 (26 Dec 2026): a store house or stall is taken away: number `i` of the placed things, by whose number each place is known here. All later ones move up
 ## by one; before this their goods and loads were left under the old numbers, so that they came to lie in the wrong building. `instead` = the nearest
 ## other of its kind (its number before the change), or -1: what lies in the old one goes there, and what is on its way to it turns round for it. With no
-## other a load goes back to where it came from, and what lay there is lost (counted as spoiled).
-static func place_gone(i: int, instead := -1) -> void:
+## other a load goes back to where it came from, and what lay there goes where there is room for it (O11, 29 Dec 2026): other = {good: a place, by its number before the change}, "*" = for every good
+## that is not named. What fits nowhere is lost (counted as spoiled). Returns [{good: crates} moved so, {good: crates} lost].
+static func place_gone(i: int, instead := -1, other := {}) -> Array:
+	var moved := {}
+	var lost := {}
 	var no := func(key: String) -> String:                     # the new name of a place, "" = the one that is gone
 		var kind := key.get_slice(":", 0)
 		if not kind in ["store", "stall", "salt"]:
@@ -207,8 +210,18 @@ static func place_gone(i: int, instead := -1) -> void:
 						T.count.shipped = int(T.count.shipped) + _sum(own)
 					elif not own.is_empty():
 						places[kn] = (places.get(kn, []) as Array) + own
-				T.count.spoiled = int(T.count.spoiled) + _sum(T.places[k])
-				_tell(T, "spoiled", T.places[k])
+				var left := []
+				for b in T.places[k]:
+					var g := food_of(b)
+					var to := str(other.get(g, other.get("*", "")))
+					var into := moved if to != "" else lost
+					into[g] = int(into.get(g, 0)) + int(b[0])
+					if to != "":
+						(places.get_or_add(no.call(to), []) as Array).append(b)
+					else:
+						left.append(b)
+				T.count.spoiled = int(T.count.spoiled) + _sum(left)
+				_tell(T, "spoiled", left)
 				continue
 			if not places.has(kn):
 				places[kn] = []
@@ -254,6 +267,7 @@ static func place_gone(i: int, instead := -1) -> void:
 		T["changed"] = true
 	_ahead = {}
 	plans += 1
+	return [moved, lost]
 
 
 ## v1.280: the hours of a fishing boat's day. It is at its fishing spot from "from" to "to" and back at its mooring by
@@ -520,6 +534,8 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 		WorksLive.moment(T, t, D)                                  # O11 steps 5, 6, 7: what works, building sites and boats do at hours of their own
 	BuildLive.moment(T, t, D)
 	BoatsLive.moment(T, t, D)
+	if not D.piece_hours.is_empty():
+		Furniture.moment(T, t, D)                                # O16
 	# 1. boats land where they park; the family keeps its own share first
 	if t >= D.lands_next:
 		D.lands_next = INF
@@ -1176,6 +1192,8 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 	var P: Dictionary = T.plan
 	var to := str(ld.to)
+	if ld.has("piece"):                                       # O16
+		return Furniture.arrived(T, ld)
 	if str(ld.who) == "shopper":
 		if str(ld.leg) == "out":                                # at the stall: the fish set aside is picked up
 			T.waiting[to] = maxi(0, int(T.waiting.get(to, 0)) - 1)
