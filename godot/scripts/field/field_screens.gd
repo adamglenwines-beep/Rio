@@ -38,7 +38,6 @@ var routes_btn: Button
 var sroutes_btn: Button
 var ft_btn: Button
 var lim_btn: Button
-var carry_btn: Button
 var lux_btn: Button
 var haul_btn: Button
 var stone_btn: Button
@@ -55,15 +54,12 @@ var psz_btn: Button
 var top_btn: Button
 var needs_btn: Button
 var mat_btn: Button
-var ch_btn: Button                          # members, not locals: a local is copied into its handler before it is set (v1.196 fix)
-var co_btn: Button
 var lr_btn: Button
 var gozzo_btn: Button
 var pz_btn: Button
 var pzs_btn: Button
 var pzt_btn: Button
 var sw_btn: Button
-var ml_btn: Button
 var cr_btn: Button
 var pier_btn: Button
 var berth_btn: Button
@@ -357,14 +353,14 @@ func town_lines(tid: int) -> String:
 ## Mules plan C1: can a mule be locked to this placed thing? A store house, a stall of any kind, a dock.
 func lockable(kind: String) -> bool:
 	Trades.ready()
-	return Carrying.on and bool(Carrying.cfg.get("locks", true)) and (Trades.sells(kind) or Trades.cfg.get("stores", {}).has(kind))
+	return Trades.sells(kind) or Trades.cfg.get("stores", {}).has(kind)
 
 
 ## Mules plan C1: the line "Mules locked here: N" with - and +, for a building's card. `key` = the building's
 ## lock key; `again` redraws the card. Nothing is added when the town has no mules.
 func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> void:
 	var all := town_mules(tid)
-	if all <= 0 or not Carrying.on or not bool(Carrying.cfg.get("locks", true)):
+	if all <= 0:
 		return
 	var b := Towns.book(tid)
 	var here := int(b.get("mule_locks", {}).get(key, 0))
@@ -708,19 +704,12 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if Records.day_key(str(d.good)) == key:
 				F.doors.append({"at": d.at, "sold": int(d.sold)})
 	else:
-		if not live:
+		if not live:                                          # (Real carrying off: nobody carries, all of it is simply in the store)
 			F["pool"] = {"at": spot, "n": int(b.stock.get(key, 0))}
-		var waiting := {}
-		var queue: Dictionary = b.get("carry_queue", {}) if not live else {}
-		for qk in queue:
-			if str(qk).get_slice("/", 1) == key and int(queue[qk]) > 0 and at_of.has(str(qk).get_slice("/", 0)):
-				F.queue.append({"at": at_of[str(qk).get_slice("/", 0)], "n": int(queue[qk])})
-				waiting[str(qk).get_slice("/", 0)] = int(queue[qk])
-		F.hauls.append_array(Track.input_hauls(spot, F.users, track_way))   # live goods L1: the store to each workshop (clay to the potter)
-		for id in made_at:                                    # what the makers' houses sent to the town's store
-			var went := int(made_at[id]) - int(waiting.get(id, 0))
-			if went > 0 and at_of.has(id):
-				F.hauls.append({"path": track_way(at_of[id], spot), "n": went})
+			F.hauls.append_array(Track.input_hauls(spot, F.users, track_way))   # live goods L1: the store to each workshop (clay to the potter)
+			for id in made_at:                                    # what the makers' houses sent to the town's store
+				if int(made_at[id]) > 0 and at_of.has(id):
+					F.hauls.append({"path": track_way(at_of[id], spot), "n": int(made_at[id])})
 		for pp in promised_places(tid):
 			if int(pp.cost.get(key, 0)) > 0:
 				F.sites.append({"at": pp.at, "n": int(pp.cost[key]), "owed": live})   # (owed: said there, but no crate of it lies there)
@@ -1587,8 +1576,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Carrying.is_stable(str(s.kind)):                        # C1; M1: each kind of stable has its own number of mules
 		var sm := Carrying.stable_mules(str(s.kind))
 		body.text = "%s here. %s goods to the stores, stalls and building sites of %s before any porter has to." % ["1 mule lives" if sm == 1 else "%d mules live" % sm, "It carries" if sm == 1 else "They carry", str(Towns.book(int(s.get("town", 0))).name)]
-		if bool(Carrying.cfg.get("locks", true)):
-			body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
+		body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
 	if s.kind == "cart_shed":                                  # C2
 		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps, and steps can be made into a ramp for it (Logistics)." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 	var store_links := []
@@ -2789,10 +2777,6 @@ func _ui() -> void:
 		cottage_btn.text = " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off")
 		_cot_sig = {}
 		refresh())
-	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
-		Carrying.on = not Carrying.on
-		carry_btn.text = " Carrying free: %s " % ("off" if Carrying.on else "on")
-		refresh(false))
 	stone_btn = _button(more_box, " Stone origins: %s " % ("on" if Origins.on else "off"), "M1: stone remembers which quarry it came from (the island's rock, Portoro, slate), through stores, boats and building sites; buildings remember what they are made of. Off = all stone is plain stone and nothing is tracked", func():
 		Origins.on = not Origins.on
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
@@ -2833,10 +2817,6 @@ func _ui() -> void:
 	sw_btn = _button(more_box, " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"), "B4: a well placed on a spring near a town brings the question: a new town, or a second well for that town. Off = never asked; a later well always founds a town", func():
 		Towns.cfg.second_well.on = not bool(Towns.cfg.second_well.on)
 		sw_btn.text = " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"))
-	ml_btn = _button(more_box, " Mule locks: %s " % ("on" if bool(Carrying.cfg.get("locks", true)) else "off"), "Mules plan C1: a mule can be locked to one building from that building's card; it then carries only that building's goods. Off = every lock is ignored and all mules roam", func():
-		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
-		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
-		refresh(false))
 	berth_btn = _button(more_box, " Berths and water depth: %s " % ("on" if berths_on else "off"), "Plan H2: a harbour has one berth for each stretch of free deck side, and a bigger boat needs deeper water at its berth. Off = any number of boats at any dock, as before v1.199", func():
 		berths_on = not berths_on
 		berth_btn.text = " Berths and water depth: %s " % ("on" if berths_on else "off")
@@ -2858,14 +2838,6 @@ func _ui() -> void:
 		Haul.roads_on = not Haul.roads_on
 		lr_btn.text = " Land routes use roads and carts: %s " % ("on" if Haul.roads_on else "off")
 		_land_ways = {})
-	ch_btn = _button(more_box, " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off"), "Carts plan D2: a cart takes a building site's materials on from a store house, so it counts for a site only where a way with no steps joins the two. Off = as before v1.195: the carts' spare work counts for every site, steps or not", func():
-		Carrying.cfg.changeover.on = not bool(Carrying.cfg.changeover.on)
-		ch_btn.text = " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off")
-		refresh(false))
-	co_btn = _button(more_box, " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off"), "Mules plan C2: on a day with too little carrying, food for the stalls goes first, then building materials and building sites, then everything else. Off = as before v1.193: first come, first carried", func():
-		Carrying.cfg.order.on = not Carrying.ordered()
-		co_btn.text = " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off")
-		refresh(false))
 	Trades.ready()
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():
 		Trades.cfg.direct.on = not bool(Trades.cfg.direct.on)

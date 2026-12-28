@@ -216,11 +216,11 @@ static func kept(houses: Dictionary, keeps: Dictionary) -> Dictionary:
 	return out
 
 
-## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it); carry(site, good, n) -> how
-## many of n pieces the carriers can still take there today. Each site's "came" and "why" are set. Returns one {good: n} for each site.
+## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it).
+## Each site's "came" and "why" are set. Returns one {good: n} for each site.
 ## why: "" / "no_stock" / "houses" / "keeps" / "carry" / "first", for the first material it wants. names = what each is called: the card says
 ## which of them had the material that day. kept_ = kept(): the materials the player's own reserve holds back.
-static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callable, names := [], kept_ := {}) -> Array:
+static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], kept_ := {}) -> Array:
 	ready()
 	var out := []
 	var may := {}
@@ -241,10 +241,6 @@ static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callab
 			var why := ""
 			if n <= 0:
 				why = "first" if gone.has(g) else ("no_stock" if int(stock.get(g, 0)) <= 0 else ("keeps" if kept_.has(g) else "houses"))
-			else:
-				n = clampi(int(carry.call(site, g, n)), 0, n)
-				if n <= 0:
-					why = "carry"
 			if n > 0:
 				site.came[g] = n
 				left[g] = int(left[g]) - n
