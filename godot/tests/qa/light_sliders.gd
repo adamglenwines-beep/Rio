@@ -192,7 +192,7 @@ func _clicks() -> void:
 	var lamps := Quality.choice("corners")
 	await _drag("shade", 20.0)
 	ok(Quality.choice("corners") == lamps and Quality.chosen.is_empty(), "and the sliders do not touch the graphics settings")
-	await _click(s.hours.noon)
+	ok(s.shown == "noon" and not s._held.is_empty(), "still held at noon")
 	ok(not "\"warm\"" in var_to_str(SaveGame.collect(m.field)), "a saved game knows nothing of it")
 	if QA.arg("out") != "":
 		m.get_viewport().disable_3d = false

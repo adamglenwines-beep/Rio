@@ -389,6 +389,9 @@ func _show() -> void:
 		var b: Button = hours[k]
 		GameUI.style_button(b, not _held.is_empty() and k == shown)
 		b.add_theme_color_override("font_color", GameUI.col("text" if k == shown else "quiet"))
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:                 # room for its picture
+			b.get_theme_stylebox(state).content_margin_left = 34
+			b.get_theme_stylebox(state).content_margin_right = 8
 	_copy.disabled = _before.is_empty() and LightSet.cfg.sets.all(func(k): return LightSet.at[k] == LightSet.at[shown])
 	_copy.tooltip_text = str(W.copy_tip if _before.is_empty() else W.uncopy_tip)
 	_copy.queue_redraw()
