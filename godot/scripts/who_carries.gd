@@ -6,7 +6,7 @@ extends RefCounted
 ## The carriers of a way are GROUPS: [{"ids": [names], "kind": person / child / mule / cart, "room": how much of this good one of them takes, "may"}]. Everybody in a group is alike, so the first who is
 ## free goes. The order of the groups counts where two would leave equally full.
 ## A carrier's name: "p1:<house>", "c2:<house>" the family; "m1:<house>" a mule given to it; "porter:3", "mule:town:0", "cart:0" the town's; "mule:store:12:0" a mule given to a store house;
-## "s1:<house>" the family that keeps a stall.
+## "s1:<house>" the family that keeps a stall; "dock:0" a man of the dockhouse (step 7).
 ##
 ## The rule (RC2; Adam): of the free carriers the one who would leave fullest goes; equally full, the bigger load. Part full only when nothing more is coming and nobody lighter who is free could take it full;
 ## O11: while the lighter ones are out, only from a third of a load on (live_goods part_full).
@@ -83,6 +83,18 @@ static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	_add(out, T, _many("mule:%s:%%d" % str(li.from), int(li.get("mules", 0))), "mule", good, way)
 	if out.is_empty():
 		_town(out, T, good, way)
+		if bool(li.get("beasts", false)):                       # O11 step 7: a road to another town: mules and carts; people only where a town has neither
+			var C: Dictionary = T.plan.get("carriers", {})
+			if int(C.get("mule", 0)) > 0 or int(C.get("cart", 0)) > 0 and bool(li.get("cart", false)):
+				out = out.filter(func(g): return str(g.kind) != "person")
+	if bool(li.get("dock", false)):                            # step 7: to or from the quay: the dockhouse's own men, before the town's people
+		var men := []
+		_add(men, T, _many("dock:%d", int(T.plan.get("dock", {}).get("men", 0))), "person", good, way)
+		for g in men:
+			g["dock"] = true
+		out = men + out
+	if str(li.get("late", "")) != "":                          # step 7: nobody comes to the quay: the family that is to sell it
+		_add(out, T, ["s1:" + str(li.late)], "person", good, way, true)
 	if bool(li.get("cart", false)):
 		_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way)
 	_add(out, T, li.get("own", []), "person", good, way, true)   # step 5: who needs it there, when nobody has come for long
@@ -118,6 +130,8 @@ static func is_free(T: Dictionary, id: String, t: float) -> bool:
 
 
 static func first_free(T: Dictionary, group: Dictionary, t: float) -> String:
+	if group.has("dock") and dock_done(T):
+		return ""
 	var busy: Dictionary = T.busy
 	for id in group.ids:
 		if float(busy.get(id, 0.0)) <= t:
@@ -172,13 +186,21 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 
 # ---------------------------------------------------------------- who is out
 
-## He sets off and is back at `until`.
-static func goes(T: Dictionary, id: String, until: float) -> void:
+## He sets off with n crates and is back at `until`.
+static func goes(T: Dictionary, id: String, until: float, n := 0) -> void:
 	T.busy[id] = until
+	if id.begins_with("dock:"):
+		T["dock_used"] = int(T.get("dock_used", 0)) + n
+
+
+## Step 7: the dockhouse's men have carried what they carry in a day (haul.json dockhouse.crane, and more in calm water).
+static func dock_done(T: Dictionary) -> bool:
+	return int(T.get("dock_used", 0)) >= int(T.plan.get("dock", {}).get("most", 0))
 
 
 ## A new day: the hours begin again, whoever is out stays out.
 static func new_day(T: Dictionary) -> void:
+	T.erase("dock_used")
 	for k in T.busy.keys():
 		T.busy[k] = float(T.busy[k]) - 24.0
 

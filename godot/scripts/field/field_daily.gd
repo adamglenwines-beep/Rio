@@ -117,17 +117,7 @@ func _carry_place(key: String, _tid: int) -> String:
 		return str(RealCarry.cfg.card.landing)
 	if key.begins_with("home:"):
 		return str(RealCarry.cfg.card.home)
-	if key == StockLive.HEAP:
-		return str(RealCarry.cfg.card.heap)
 	var i := int(key.get_slice(":", 1))
-	if key.get_slice(":", 0) in StockLive.OWN:                 # O11 step 5: the door of a works or a workshop, by its spot
-		var at = live_spot(key, LiveFish.towns.get(_tid, {}))
-		i = -1
-		for k in services.size():
-			if at != null and (services[k].at as Vector2).distance_squared_to(at) < 0.25:
-				i = k
-		if i < 0:
-			return str(RealCarry.cfg.card.workshop)
 	return "the " + str(Households.cfg.services[str(services[i].kind)].name).to_lower() if i >= 0 and i < services.size() else "a building"
 
 
@@ -736,9 +726,6 @@ func ready_houses(tid: int) -> Array:
 ## M4: a town's lime kilns burn a day's stone and wood into lime. What they did is kept in
 ## book.kiln_last for the kiln's pop-up.
 func lime_day(tid: int) -> void:
-	if WorksLive.on() and LiveFish.towns.has(tid):           # O11 step 5: they burn at an hour of the live day, from what was carried to them (WorksLive.after tells the book)
-		kiln_smoke_update(tid)
-		return
 	var b := Towns.book(tid)
 	var kilns := (b.get("kept", []) as Array).count("lime_kiln")
 	var r := Lime.burn(b.stock, kilns, b.get("limits", {}), b.get("reserves", {}))
@@ -792,8 +779,6 @@ func upgrade_cost_in(tid: int, level: int) -> Dictionary:
 ## kept in book.works_last for their pop-ups.
 func works_day(tid: int) -> void:
 	var b := Towns.book(tid)
-	if WorksLive.on() and LiveFish.towns.has(tid):           # O11 step 5: as for the kilns
-		return
 	var r := Works.day(b.stock, b.get("kept", []), b.get("limits", {}), b.get("reserves", {}))
 	for kind in Works.cfg.works:                             # O7: the salting houses work at night, on what was carried there (Salting.take): their last night stays
 		if Works.on and Works.cfg.works[kind].has("takes_live") and (b.get("kept", []) as Array).has(kind):
@@ -989,8 +974,7 @@ func _live_goods() -> Dictionary:
 func _trade_input(tid: int, town: Dictionary, svs: Array) -> Dictionary:
 	var out := _trade_input_of(tid, town, svs)
 	if not StockLive.goods().is_empty() and Towns.on and LiveFish.towns.has(tid):   # O11 step 4
-		out["live_stock"] = {"outside": StockLive.outside(LiveFish.towns[tid]), "on_stalls": StockLive.on_stalls(LiveFish.towns[tid]),
-			"doors": WorksLive.doors(LiveFish.towns[tid], day_hour() < float(Coin.cfg.day.dawn_hour) or day_hour() >= float(Coin.cfg.day.dusk_hour))}   # step 5
+		out["live_stock"] = {"outside": StockLive.outside(LiveFish.towns[tid]), "on_stalls": StockLive.on_stalls(LiveFish.towns[tid])}
 	return out
 
 
@@ -1514,6 +1498,7 @@ func _exit_tree() -> void:
 func _day_routes() -> void:
 	var _fn := FreezeLog.now()
 	var route_said := routes_day()                         # J4: the player's boats carry goods between towns
+	BoatsLive.today(self)                                  # O11 step 7: now it is known who sails today
 	_fn = FreezeLog.fine("routes of the day", _fn)
 	if route_said != "" or ship_note != "":
 		FreezeLog.cause("a ship or route's news")
@@ -2057,7 +2042,7 @@ func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_
 			store = key_of.call("store", int(so.service))
 	var b := Towns.book(tid)
 	var came := []                                             # [good, n, to]
-	for g in b.get("brought", {}):
+	for g in b.get("brought", {}) if not bool(BoatsLive.cfg().get("on", false)) or StockLive.goods().is_empty() else {}:   # (O11 step 7: it lies on the quay already)
 		if not foods.has(str(g)) or int(b.brought[g]) <= 0:
 			continue
 		var to := ""
@@ -2172,10 +2157,6 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 			live_stores.append({"at": services[i].at, "n": LiveFish.held_food(T, k, key)})
 		if LiveFish.held_food(T, "salt:%d" % i, key) > 0:       # O7
 			live_stores.append({"at": services[i].at, "n": LiveFish.held_food(T, "salt:%d" % i, key)})
-	var spots: Dictionary = T.plan.get("spots", {})           # O11 step 5: what lies at the works' and workshops' doors
-	for k in spots:
-		if LiveFish.held_food(T, k, key) > 0:
-			live_stores.append({"at": spots[k], "n": LiveFish.held_food(T, k, key)})
 	F.stores = live_stores
 	var land_of := {}
 	for L in T.plan.get("landings", []):
@@ -2537,6 +2518,7 @@ func _live_tick(new_day: bool, only := -1) -> void:
 						LiveFish.ship_food(T, str(g), int(shp[g]))
 			var _lp := Time.get_ticks_usec()
 			var _fn := FreezeLog.now()
+			BoatsLive.dawn(T)
 			var lp := live_plan(tid)
 			FreezeLog.fine("  live plan", _fn)
 			FreezeLog.part("live fish: the day's plan", _lp)
