@@ -75,6 +75,7 @@ func _goods() -> void:
 	check(none.is_empty(), "%d goods, each with a load of its own (none for: %s)" % [goods.size(), str(none)])
 	check(HandLoads.pieces("fish", 1).size() == 1 and HandLoads.pieces("fish", 2).size() == 2 and HandLoads.pieces("fish", 3).size() == 3, "one, two or three crates of fish are one, two or three in the arms")
 	check(HandLoads.pieces("grain", 0).is_empty(), "no load: no pieces")
+	check([1, 2, 3].map(func(k): return HandLoads.pieces("furniture", k).size()) == [1, 2, 3], "one, two or three pieces of furniture: a chair; a table with one or two stools on it")
 
 
 ## In every moment of the walk, for the man and the woman: the hands (the corners the shader puts there) are at the load.
