@@ -141,7 +141,7 @@ func boatyard_day(tid: int) -> void:
 	var b := boat_book(tid)
 	var staffed := boatwrights(tid).size()
 	b["yards_staffed"] = staffed
-	var out := Boatyard.day(b, staffed)
+	var out := Boatyard.day(b, staffed, func(o): return WorksLive.yard_has(LiveFish.towns[tid], o) if LiveFish.towns.has(tid) else true)
 	for k in out:
 		note = "%s: a new %s is launched from the boatyard." % [str(b.name), str(Boatyard.cfg.build[k].name)]
 		if game_ui:
@@ -153,7 +153,10 @@ func order_boat(tid: int, kind: String) -> String:
 	var B: Dictionary = Boatyard.cfg.build.get(kind, {})
 	var why := Boatyard.order(b, kind, town_boatyards(tid).size())
 	if why == "":
-		Records.note(tid, "wood", "boat_built", int(B.wood))
+		if not (Boatyard.orders(b)[-1] as Dictionary).has("wood"):   # (O11 step 5: else it is told when it leaves the store house)
+			Records.note(tid, "wood", "boat_built", int(B.wood))
+		else:
+			live_replan(tid)                                       # the first of it sets out now
 		Records.note(tid, "coin", "boat_built", int(B.coin))
 	return why
 
