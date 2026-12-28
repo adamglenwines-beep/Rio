@@ -28,22 +28,72 @@ func run(m_) -> void:
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+			_placed()
 	for h in QA.arg("hours", "8,12,17").split(",", false):
 		var guard := 0
 		while absf(f.day_hour() - float(h)) > 0.15 and guard < 4000:
 			guard += 1
 			Growth.speed = pace
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / 960.0)
+			_placed()
 		Growth.speed = "paused"
 		for tid in Towns.ids():
 			if not CarryNow.town(tid).is_empty():
 				_town(tid)
+		await _road()
 		if QA.arg("out") != "":
 			await _pictures(str(h))
 	if QA.has("times"):
 		await _times()
-	print("CarryScreens: %d checks, %d wrong" % [n, bad])
+	check(lost.is_empty(), "on the road and never seen (from > to, by whom: how many): %s" % lost)
+	print("CarryScreens: %d checks, %d wrong; %d trips were looked at" % [n, bad, met.size()])
 	m.get_tree().quit()
+
+
+var met := {}                          # every trip there and back that was seen
+var lost := {}                         # those among them whose carrier cannot be placed on the map
+
+
+## Everybody on the road has a place on the map, at every hour of the days that are played (the builders' check looked only at three hours, and passed over whom it could not place).
+func _placed() -> void:
+	for tid in LiveFish.towns:
+		var T: Dictionary = LiveFish.towns[tid]
+		for ld in T.loads + T.get("returns", []):
+			var id := "%d:%s:%s:%s:%.3f" % [tid, str(ld.get("id", "")), str(ld.get("carrier", "")), str(ld.to), float(ld.left)]
+			if met.has(id):
+				continue
+			met[id] = true
+			if f.live_view.spot_of(str(ld.from), T) == null or f.live_view.spot_of(str(ld.to), T) == null or f.live_spot(str(ld.from), T) == null or f.live_spot(str(ld.to), T) == null:
+				var k := "%s > %s, %s" % [str(ld.from).get_slice(":", 0), str(ld.to).get_slice(":", 0), str(ld.who)]
+				lost[k] = int(lost.get(k, 0)) + 1
+
+
+## The figures in the picture: one for everybody on the road, and with a good on the map the numbers over them add up to what is on the road of it.
+func _road() -> void:
+	var was := Track.good
+	var out := 0
+	var by := {}
+	var hour: float = f.live_hour()
+	for tid in LiveFish.towns:
+		var T: Dictionary = LiveFish.towns[tid]
+		out += T.loads.size() + T.get("returns", []).filter(func(r): return float(r.left) <= hour and float(r.arrive) > hour).size()
+		for ld in T.loads:
+			for b in (ld.get("items", []) if str(ld.who) != "shopper" else []):
+				by[LiveFish.food_of(b)] = int(by.get(LiveFish.food_of(b), 0)) + int(b[0])
+	for i in 40:                                              # (new ways are found a few in each picture)
+		await m.get_tree().process_frame
+	check(f.live_view.carriers.size() == out, "%d figures walk, %d are on the road" % [f.live_view.carriers.size(), out])
+	for g in by:
+		Track.good = g
+		Track.version += 1
+		f.live_view._follow(0.0)
+		var said := 0
+		for q in f.live_view.last:
+			said += int(q.n) if str(q.who) != "landing" else 0
+		check(said == int(by[g]), "%s: %d on the road, the numbers over the carriers say %d" % [g, by[g], said])
+	print("CarryScreens: at %.1f h %d are on the road; of each good: %s" % [hour, out, by])
+	Track.good = was
+	Track.version += 1
 
 
 func _town(tid: int) -> void:
@@ -53,7 +103,13 @@ func _town(tid: int) -> void:
 	var arrows := 0
 	var carts := 0
 	var own_ways := 0
-	for g in NewTime.goods():
+	var goods := {}                                            # what there is, from the crates themselves: not from the list the screens ask (which had no stone and no timber)
+	for g in CarryNow.goods() + ["stone", "wood", "clay", "tiles", "lime", "flour", "salt", "grain"]:
+		goods[g] = true
+	for k in T.places:
+		for b in T.places[k]:
+			goods[LiveFish.food_of(b)] = true
+	for g in goods:
 		var F: Dictionary = f.track_facts(tid, g)
 		var lies := 0
 		for k in T.places:
