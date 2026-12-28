@@ -56,9 +56,8 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 		if s.is_empty():
 			continue
 		if str(s.kind) == "breakwall" and s.has("pts"):
-			var line := Breakwall.plain(s.pts)                      # BW1: a curve in few pieces
-			for i in line.size() - 1:
-				_run(d, w, h, o, to_map.call(line[i]), to_map.call(line[i + 1]), float(Breakwall.cfg.width) * 0.5)
+			for i in s.pts.size() - 1:
+				_run(d, w, h, o, to_map.call(s.pts[i]), to_map.call(s.pts[i + 1]), float(Breakwall.cfg.width) * 0.5)
 		if str(s.kind) == "quay" and s.has("poly"):              # Q1: along every face that stands in the water
 			var ring := Quay.outline(s.poly)
 			for i in ring.size():
