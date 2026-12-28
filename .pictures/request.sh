@@ -1,6 +1,7 @@
-AT='/home/user/wt/gset'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gset'
-LIMIT=900
+AT='/home/user/wt/gaps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/gset/two-old2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gset/all.sh' 'one' 'old2' '--qasave=late' '/tmp/claude-0/s/694582732614/scratchpad/gset/still.gd')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/gaps-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/gaps-stories-out.log'
+export T='1500'
