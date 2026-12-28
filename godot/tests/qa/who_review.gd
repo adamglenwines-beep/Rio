@@ -281,7 +281,11 @@ func _card() -> void:
 	f._ground_under(Vector2(800, 450))
 	await hand._click(m.get_viewport().get_camera_3d().unproject_position(Vector3(store.at.x, f.height(store.at.x, store.at.y) + 1.0, store.at.y)))
 	await hand._frames(5)
-	var plus = f.picker.find_child("MuleMore", true, false)
+	var mules = f.picker.find_child("Crew_mule", true, false)
+	if mules != null:
+		await hand._click(mules.get_global_rect().get_center())                # (UI4: the store house's card: the mules' box, beside the card)
+	await hand._frames(5)
+	var plus = f.picker.find_child("CrewMore", true, false)
 	if not _ok(plus != null, "the store house's card has a + for mules"):
 		return
 	var sea: Rect2 = m.sea_map_panel.get_global_rect()
