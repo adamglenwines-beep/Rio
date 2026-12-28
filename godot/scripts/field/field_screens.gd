@@ -1981,7 +1981,7 @@ func _carry_rows(s: Dictionary) -> void:
 		r = CarryRows.carriers(picker_box, self, tid)
 	else:
 		var at: Vector2 = haul_spot(tid) if str(s.kind) in ["dock", "pier", "quay", "dockhouse"] and not s.has("site") and _dock_of(tid) == s else s.at
-		r = CarryRows.building(picker_box, self, tid, at, services.find(s), "", false, str((Trades.cfg.stalls.get(str(s.kind)) as Dictionary).good) if Trades.cfg.stalls.get(str(s.kind)) is Dictionary and not s.has("site") else "")
+		r = CarryRows.building(picker_box, self, tid, at, services.find(s), "", false, GoodsLive.key_of(str((Trades.cfg.stalls.get(str(s.kind)) as Dictionary).good)) if Trades.cfg.stalls.get(str(s.kind)) is Dictionary and not s.has("site") else "")
 	r.fit = func(): picker.reset_size()
 
 

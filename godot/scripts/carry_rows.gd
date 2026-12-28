@@ -130,8 +130,8 @@ func _line(f: Dictionary) -> void:
 	if f.has("wait"):
 		if f.has("pic"):
 			_pic(row, str(f.pic), "")
-		else:
-			_pic(row, Track.icon_of(str(f.good)), Records.name_of(str(f.good)))
+		elif not _pic(row, Track.icon_of(str(f.good)), Records.name_of(str(f.good))):
+			_words(row, Records.name_of(str(f.good)).capitalize())
 		_words(row, str(f.wait), "red" if bool(f.red) else "")
 		return
 	var h := _words(row, str(f.head), "quiet")
@@ -164,10 +164,8 @@ func _words(row: Control, text: String, tone := "") -> Label:
 	if dark:
 		l = HouseCardNew.label(row, text, "text", HouseCardNew.col("red") if tone == "red" else HouseCardNew.col("quiet") if tone == "quiet" else null)
 	else:
-		l = GameUI.style_label(Label.new(), "quiet" if tone == "quiet" else "text")
+		l = GameUI.style_label(Label.new(), {"quiet": "quiet", "red": "short"}.get(tone, "text"))
 		l.text = text
-		if tone == "red":
-			l.add_theme_color_override("font_color", Color(str(GameUI.cfg.colours.get("short", "b5351c"))) if GameUI.cfg.get("colours", {}).get("short", "") is String else Color(0.71, 0.21, 0.11))
 		row.add_child(l)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return l
