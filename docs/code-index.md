@@ -2612,10 +2612,9 @@ godot/scripts/gap_ground.gd:843 static func over(floors: Array, q: PackedVector2
 ```
 
 ## godot/scripts/gap_plants.gd
-4.8 KB, 104 lines. N15 (28 Dec 2026): the plants of the vegetable plot that fills a gap: chard, tomatoes, cabbages, beans, lettuce and basil, made here (from the mock-up,
+0.8 KB, 15 lines. N15 (28 Dec 2026), AS1: the plants of the vegetable plot that fills a gap: chard, tomatoes, cabbages, beans, lettuce and basil, three of each. Made by tools/kit/props/plants.py
 ```
-godot/scripts/gap_plants.gd:8 static func _leaf(st: SurfaceTool, base: Vector3, yaw: float, lean: float, long: float, wide: float, col: Color, rib: Color, curl := 0.9) -> void
-godot/scripts/gap_plants.gd:31 static func _plant(kind: String, seed_: int) -> ArrayMesh
+godot/scripts/gap_plants.gd:9 static func _plant(kind: String, seed_: int) -> Mesh
 ```
 
 ## godot/scripts/gap_tool.gd
@@ -5049,19 +5048,20 @@ godot/scripts/production_ui.gd:839 static func level_of(key: String) -> int
 ```
 
 ## godot/scripts/prop_kit.gd
-11.2 KB, 221 lines. The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
+12.9 KB, 254 lines. The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
 ```
 godot/scripts/prop_kit.gd:28 static func ready() -> void
-godot/scripts/prop_kit.gd:57 static func ids(group: String) -> Array
-godot/scripts/prop_kit.gd:62 static func variants(id: String) -> Array
-godot/scripts/prop_kit.gd:68 static func size(id: String, variant := "") -> Vector3
-godot/scripts/prop_kit.gd:78 static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant := "", colours := {}, scale := 1.0) -> Node3D
-godot/scripts/prop_kit.gd:116 static func rough() -> Dictionary
-godot/scripts/prop_kit.gd:122 static func _rough_mat(m: StandardMaterial3D) -> ShaderMaterial
-godot/scripts/prop_kit.gd:139 static func _paint(node: Node, colours: Dictionary) -> void
-godot/scripts/prop_kit.gd:164 static func plant_colours(on: GeometryInstance3D, colours: Dictionary) -> void
-godot/scripts/prop_kit.gd:171 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D
-godot/scripts/prop_kit.gd:208 static func profile() -> PackedFloat32Array
+godot/scripts/prop_kit.gd:58 static func ids(group: String) -> Array
+godot/scripts/prop_kit.gd:63 static func variants(id: String) -> Array
+godot/scripts/prop_kit.gd:69 static func size(id: String, variant := "") -> Vector3
+godot/scripts/prop_kit.gd:79 static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant := "", colours := {}, scale := 1.0) -> Node3D
+godot/scripts/prop_kit.gd:117 static func rough() -> Dictionary
+godot/scripts/prop_kit.gd:123 static func _rough_mat(m: StandardMaterial3D) -> ShaderMaterial
+godot/scripts/prop_kit.gd:140 static func _paint(node: Node, colours: Dictionary) -> void
+godot/scripts/prop_kit.gd:173 static func _surface(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D
+godot/scripts/prop_kit.gd:197 static func plant_colours(on: GeometryInstance3D, colours: Dictionary) -> void
+godot/scripts/prop_kit.gd:204 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D
+godot/scripts/prop_kit.gd:241 static func profile() -> PackedFloat32Array
 ```
 
 ## godot/scripts/props.gd
