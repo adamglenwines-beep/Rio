@@ -1413,41 +1413,6 @@ func open_dock_card(s, tid: int) -> void:
 	picker.reset_size()
 
 
-## The Boats page of the dock card as it was before UI5: every boat in words, and a button for each island to explore.
-func _boats_page(s, tid: int, into: Control) -> void:
-	Routes.ready()
-	Voyages.ready()
-	Outposts.ready()
-	var bl := GameUI.style_label(Label.new(), "text")
-	bl.text = town_boat_lines(tid)
-	bl.name = "DockBoats"
-	into.add_child(bl)
-	var etid := tid
-	for t in Chart.trips:                                      # X3: boats away exploring, and more to send
-		if int(t.from) == etid:
-			var el := GameUI.style_label(Label.new(), "quiet")
-			el.text = "A %s is on its way home: %s." % [str(t.boat), SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone))] if t.has("home") else "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("there " + SeaSpeed.there(Coin.clock, float(t.secs) - float(t.gone))) if float(t.gone) < float(t.secs) else ("home " + SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone)))]
-			into.add_child(el)
-	for isle in uncharted():
-		var ename := str(Island.isles[Island.index_of(isle)].cfg.get("name", isle))
-		var eboat := "gozzo"
-		for k in Chart.cfg.boats:
-			if not Boatyard.on or int(boat_book(etid).get("boats", {}).get(k, 0)) > 0:
-				eboat = str(k)
-				break
-		var ewhy := Chart.cannot(isle, eboat, -1 if not Boatyard.on else int(boat_book(etid).get("boats", {}).get(eboat, 0)), int(Towns.book(etid).purse), true)
-		var eb := GameUI.style_button(_button(into, " Explore %s: send a %s (%d coin) " % [ename, eboat, int(Chart.cfg.provisions)], "X3: the boat sails to %s and back. Until a boat gets there the island is an old chart: nothing marked, no well or camp can be placed. The town has one %s fewer while it is away." % [ename, eboat] + ("" if ewhy == "" else " Cannot: " + ewhy), func():
-			var w := explore(etid, isle, eboat)
-			if w != "" and game_ui:
-				game_ui.toast(w)
-			refresh(false)
-			open_dock_card(s, tid)))
-		eb.name = "Explore_" + isle
-		eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		eb.disabled = ewhy != ""
-		into.add_child(FertilityView.grows_row(Island.index_of(isle)))      # O13: what would grow there
-
-
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to delete it.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
