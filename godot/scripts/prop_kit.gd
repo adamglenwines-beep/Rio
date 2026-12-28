@@ -47,6 +47,7 @@ static func ready() -> void:
 			data["placing_plants" if extra.ends_with("kit_plants.json") else "placing"] = more.placing
 		for slot in more.get("textured_slots", []):
 			textured[slot] = true
+	data["surfaces"] = JSON.parse_string(FileAccess.get_file_as_string("res://data/prop_surfaces.json"))
 	for g in data.groups:
 		for id in data.groups[g]:
 			var p: Dictionary = data.groups[g][id]
@@ -148,16 +149,47 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 		mi.set_surface_override_material(0, PLANTS)
 		plant_colours(mi, colours)
 		return
+	var S: Dictionary = data.surfaces
+	var better: bool = (S.pieces as Array).has(_id)
 	for i in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 		if src == null:
 			continue
 		var slot := src.resource_name
+		if slot == "Plants":                                     # AS1: real leaves and fruit in a crate or a basket
+			mi.set_surface_override_material(i, PLANTS)
+			continue
+		if better and S.slots.has(slot):                         # AS1: a picture of wood, wicker or iron in place of one plain colour
+			mi.set_surface_override_material(i, _surface(slot, colours))
+			continue
 		if slot == "WaterMask":      # not for display: main.gd cuts the sea out inside the boat instead
 			mi.visible = false
 			continue
 		var m := _mat(slot, src, colours)
 		mi.set_surface_override_material(i, _rough_mat(m) if slot == "Stone" and rough().props.has(_id) else Weathering.material(_id, slot, m))
+
+
+## AS1: wood, wicker or iron with a picture (data/prop_surfaces.json), shifted to a colour of its own where the copy asks for one.
+static func _surface(slot: String, colours: Dictionary) -> StandardMaterial3D:
+	var key := "surface|%s|%s" % [slot, str(colours[slot]) if colours.has(slot) else ""]
+	if _mats.has(key):
+		return _mats[key]
+	var L: Dictionary = data.surfaces.slots[slot]
+	var m := StandardMaterial3D.new()
+	m.resource_name = slot
+	m.albedo_texture = load(L.c)
+	m.normal_enabled = true
+	m.normal_texture = load(L.n)
+	m.normal_scale = float(L.bumps)
+	m.roughness = float(L.rough)
+	m.metallic_specular = 0.35
+	m.vertex_color_use_as_albedo = true                          # the baked contact shading, and each plank's own shade
+	m.albedo_color = Color(L.tint[0], L.tint[1], L.tint[2])
+	if colours.has(slot):
+		var c: Color = colours[slot]
+		m.albedo_color = Color(c.r / float(L.mean[0]), c.g / float(L.mean[1]), c.b / float(L.mean[2]))
+	_mats[key] = m
+	return m
 
 
 ## AS1: the colours of one house on a plant piece (or on a MultiMeshInstance3D of them): flowers, clay and glazed pots.
