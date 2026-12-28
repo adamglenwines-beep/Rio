@@ -7,6 +7,7 @@ const AT := [0.0, 0.16, 0.5, 0.85, 1.0]
 
 
 func shoot(kind: String) -> void:
+	Step.cfg()["secs"] = 60.0
 	Growth.speed = "paused"
 	var L := {}
 	if kind == "ramp":

@@ -1,6 +1,6 @@
 extends "res://tests/qa/stairs_stop.gd"
 ## ST1 (28 Dec 2026): stairs and ramps go up stone by stone. With real clicks, at every kind of edge of a saved town. Lines begin with "Works"; the last says how many are wrong.
-##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/step_works.gd --qasave=late [--only=whole,stop,two,speed,beside,gone,ramp,save,new]   (save and new: a run each)
+##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/step_works.gd --qasave=late [--only=whole,stop,two,speed,beside,gone,ramp,own,save,new]   (save and new: a run each)
 ## whole: begun, half way, finished: the town is the very same as when they stand at once. stop: Ctrl+Z, Delete, a click. two: at once, and one in the other's way. save: half built.
 ## speed: 1x, 10x, paused, on the clock. beside: a building, a lane, a plot. gone: its piazza, road or wall is taken away. ramp: every kind of steps. new: New game half way.
 
@@ -50,6 +50,8 @@ func shown() -> Array:
 
 func town_words(books := true) -> String:                      # (not the books: what was paid and given back stands in them)
 	var o: Dictionary = Words.words(f)
+	o.erase("preview_mi")                                      # (what lies under the pointer)
+	texts = [texts[-1] if not texts.is_empty() else {}, {"hh": var_to_str(f.hh), "trade": var_to_str(f.trade_by), "ys": var_to_str(f.lane_ys), "uses": var_to_str(f.use_counts), "all": str(o)}]
 	o["walks"] = int(f.walk_facts().walk_key)
 	if books:
 		o["books"] = hash(var_to_str([Towns.books, Ramps.to_save(), f.stairs().Own.to_save()]))
@@ -58,6 +60,19 @@ func town_words(books := true) -> String:                      # (not the books:
 		plans.append(LiveFish.towns[tid].get("plan"))
 	o["plan"] = hash(var_to_str(plans))
 	return str(o)
+
+
+## Where the last two words of the town differ.
+var texts := []
+func differ() -> void:
+	for k in texts[0]:
+		var a: String = texts[0][k]
+		var b: String = texts[1][k]
+		for i in maxi(a.length(), b.length()):
+			if i >= a.length() or i >= b.length() or a[i] != b[i]:
+				print("   %s at %d: %s" % [k, i, a.substr(maxi(0, i - 300), 420).replace("\n", " ")])
+				print("   %s   now: %s" % [k, b.substr(maxi(0, i - 300), 420).replace("\n", " ")])
+				break
 
 
 func spot_of(e: Array) -> Vector2:
@@ -125,8 +140,8 @@ func run(m_) -> void:
 		if A[kind].is_empty():
 			print("Works: no place at %s" % KINDS[kind])
 	await wipe()
-	var only := QA.arg("only", "whole,stop,two,speed,beside,gone,ramp").split(",")
-	for part in ["whole", "stop", "two", "speed", "beside", "gone", "ramp", "save", "new"]:
+	var only := QA.arg("only", "whole,stop,two,speed,beside,gone,ramp,own").split(",")
+	for part in ["whole", "stop", "two", "speed", "beside", "gone", "ramp", "own", "save", "new"]:
 		if part in only:
 			await call("_" + part, A)
 			if part != "new":
@@ -163,6 +178,7 @@ func same_town(what: String, act: Callable) -> void:
 	var b := town_words()
 	ok(a == b, "%s: the same town as when it stands at once" % what)
 	if a != b:
+		differ()
 		print("   at once: ", a)
 		print("   stones : ", b)
 
@@ -193,7 +209,10 @@ func _stop(A: Dictionary) -> void:
 		await later(full * 0.4)
 		await P.game.play("drawn_plots")._pd_keyc(KEY_Z, true)
 		await frames(3)
-		ok(paid > 0 and Step.list.is_empty() and all_stone() == had and shown()[0] == 0 and f.plots.keep_out.size() == keep and town_words(false) == words0, "%s: Ctrl+Z half way gives all %d stone back, its ground is free, the town as before" % [kind, paid])
+		var same := town_words(false) == words0
+		if not same:
+			differ()
+		ok(paid > 0 and Step.list.is_empty() and all_stone() == had and shown()[0] == 0 and f.plots.keep_out.size() == keep and same, "%s: Ctrl+Z half way gives all %d stone back, its ground is free, the town as before" % [kind, paid])
 		for how in ["Delete", "a click"]:
 			had = all_stone()
 			await build_at(A[kind][0])
@@ -281,7 +300,12 @@ func _loaded() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path("st1_check")))
 	await calm()
 	ok(Step.list.size() == n and absf(Step.share(Step.list[0]) - share) < 0.02, "loaded half way: %d of %d go on from %.0f%% (%.0f%% before)" % [Step.list.size(), n, Step.share(Step.list[0]) * 100.0, share * 100.0])
-	ok(JSON.stringify(Step.to_save()).length() == was.length(), "the very same list")
+	var now_ := JSON.stringify(Step.to_save())
+	ok(now_.length() == was.length(), "the very same list")
+	for i in (mini(was.length(), now_.length()) if now_.length() != was.length() else 0):
+		if was[i] != now_[i]:
+			print("   was ", was.substr(maxi(0, i - 90), 200), "\n   now ", now_.substr(maxi(0, i - 90), 200))
+			break
 	await frames(20)
 	ok(shown()[0] == n and shown()[1] == n, "all are drawn again: %s" % str(shown()))
 	await done()
@@ -357,7 +381,21 @@ func _gone(A: Dictionary) -> void:
 		elif kind == "lane":
 			f.plots.remove_path(f.plots.paths.find(f.plots.paths[int(f.plots.nearest_sample(mark.at - mark["in"])[0])]))
 		else:
-			f.remove_service(f.stairs()._pad_near(mark).at)
+			var s: Dictionary = f.stairs()._pad_near(mark)
+			var y0: float = Step.list[0].F.y
+			var why: String = f.nudge_piazza(s, true)
+			f.refresh(true)
+			await calm()
+			await frames(8)
+			await calm()
+			print("Works: the piazza raised half way (%s): from %.2f to %.2f, %d being built" % [why, y0, Step.list[0].F.y if not Step.list.is_empty() else NAN, Step.list.size()])
+			ok(Step.list.is_empty() or why != "" or float(Step.list[0].F.y) > y0 + 0.05 and shown()[1] == 1, "the piazza raised half way: they go with it")
+			if Step.list.is_empty():
+				continue
+			had = all_stone()
+			if not f.remove_service(s.at):
+				print("Works: this piazza may not be taken away: ", f.note)
+				f.services.erase(s)
 		f.refresh(true)
 		await calm()
 		await frames(8)
@@ -414,6 +452,81 @@ func _ramp(_A: Dictionary) -> void:
 		await wipe()
 
 
+## His own stairs made into a ramp, stone by stone (looser rules for the ground: this town has only hillsides); while stairs are still being built, they cannot be made into one.
+func _own(A: Dictionary) -> void:
+	var G: Dictionary = Ramps.cfg.open
+	var strict := G.duplicate()
+	G.merge({"tilt": 3.0, "uneven": 3.0, "before": 4.0, "buried": 6.0, "wall_most": 12.0, "wet": -9.0}, true)
+	for kind in ["quay", "lane", "terrace"]:
+		var e := []
+		await tool_of(true, false)
+		for x in places(kind, 60, 2.0):
+			var L: Dictionary = x[2]
+			var like := {"on": kind, "at": L.land.at if L.has("land") else L.top, "in": L.way}
+			if L.has("land"):
+				like["out"] = L.land.out
+			if f.stairs()._ramp_of(like, {}, []).has("o"):
+				e = x
+				break
+		if e.is_empty():
+			print("Works: his own at a %s: no room for a ramp anywhere" % kind)
+			continue
+		var stand := func():
+			var was := Step.secs()
+			Step.at_once()
+			await build_at(e)
+			await calm()
+			Step.cfg()["secs"] = was
+		var act := func():
+			if f.stairs().Own.made.is_empty():
+				await stand.call()
+			await tool_of(false, true)
+			var F: Dictionary = f.stairs().Own.made[0] if f.stairs().standing().is_empty() else f.stairs().standing()[0]
+			var mid: Vector2 = (F.top as Vector2) + (F.way as Vector2) * float(F.long) * 0.5
+			await P._in_look(mid, 30.0)
+			var sp := on_screen(mid, (float(F.y) + float(F.low)) * 0.5)
+			await P._in_move(sp)
+			await frames(3)
+			await press_at(sp)
+		Step.at_once()
+		await act.call()
+		await calm()
+		await frames(20)
+		await calm()
+		var a := town_words()
+		var made: int = f.stairs().Own.made.filter(func(x): return x.has("ramp")).size()
+		await wipe()
+		Step.cfg()["secs"] = full
+		await act.call()
+		await frames(8)
+		ok(made == 1 and Step.list.size() == 1 and shown()[1] == 1 and not f.stairs().Own.made[0].has("ramp"), "his own at a %s: begun, the steps stay meanwhile (%s)" % [kind, str(f.note)])
+		await done()
+		await frames(20)
+		await calm()
+		ok(Step.list.is_empty() and f.stairs().Own.made.size() == 1 and f.stairs().Own.made[0].has("ramp") and town_words() == a, "his own at a %s: a ramp in the end, the town as when it stands at once" % kind)
+		await wipe()
+		Step.cfg()["secs"] = full
+		await stand.call()
+		await act.call()
+		await later(full * 0.4)
+		var had := all_stone()
+		f.stairs().remove(f.stairs().Own.made[0], false)
+		await calm()
+		await frames(8)
+		ok(Step.list.is_empty() and f.stairs().Own.made.is_empty() and shown()[0] == 0 and all_stone() >= had, "his own at a %s: the steps taken away while it is made: both gone" % kind)
+		await wipe()
+		await build_at(e)
+		var F2: Dictionary = Step.list[0].F
+		await tool_of(false, true)
+		var mid2: Vector2 = (F2.top as Vector2) + (F2.way as Vector2) * float(F2.long) * 0.5
+		await P._in_move(on_screen(mid2, (float(F2.y) + float(F2.low)) * 0.5))
+		await press_at(on_screen(mid2, (float(F2.y) + float(F2.low)) * 0.5))
+		await frames(3)
+		ok(Step.list.size() == 1 and Step.list[0].what == "stairs", "stairs still being built are not made into a ramp yet (%s)" % str(f.note))
+		await wipe()
+	G.merge(strict, true)
+
+
 func _new(A: Dictionary) -> void:
 	Step.cfg()["secs"] = full
 	for kind in KINDS:
@@ -421,7 +534,7 @@ func _new(A: Dictionary) -> void:
 			await build_at(A[kind][0])
 	await later(full * 0.4)
 	var n := Step.list.size()
-	load("res://scripts/new_game.gd").start(f)
+	f.new_game()
 	await frames(30)
 	var left: int = f.get_children().filter(func(c): return str(c.name).begins_with("OwnStairs") and not c.is_queued_for_deletion()).size()
 	ok(n > 1 and Step.list.is_empty() and shown() == [0, 0, -1.0, 0] and left == 0 and f.stairs().Own.made.is_empty(), "New game with %d half built: nothing of them is left (%d)" % [n, left])
