@@ -736,6 +736,9 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   The day's sum (`trades.gd`) is a plan only: who works, how much is made, what is sold and at what price. It moves nothing. What a card, an arrow,
   the graph or the top bar says about goods is asked of the live count (`carry_now.gd`), never worked out a second time. "Waiting" always comes with
   how many crates and why; it turns red only when a carrier is missing for good or for three hours.
+  **Always the shortest suitable trip:** the store house is chosen by the real way there, and a stall nearer than the store house gets what it needs first. Nobody walks through a house where
+  there is a way round it. What has come to a building site lies there to be seen until it is built in. When the last stall or store house of a kind is pulled down, its food, firewood and clothing go to
+  another store house or the dockhouse; only what fits nowhere is lost, and a message says so.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   No place is ever full; a market's daily limit stops loads to its stalls.
