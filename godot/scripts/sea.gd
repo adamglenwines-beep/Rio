@@ -359,13 +359,10 @@ func _feed_hulls() -> void:
 		mat.set_shader_parameter("boat_count", 0)
 		return
 	var near := []
-	var planes := LessPainting.view_planes(get_viewport().get_camera_3d() if is_inside_tree() else null)
 	for f in floats:
 		if not is_instance_valid(f.node):
 			continue
 		var t: Transform3D = (f.node as Node3D).global_transform if (f.node as Node3D).is_inside_tree() else (f.node as Node3D).transform
-		if not planes.is_empty() and LessPainting.outside(planes, t.origin, 14.0):
-			continue                                          # HI1: every dot of the sea asks each boat on this list: only those in the picture
 		near.append([Vector2(t.origin.x, t.origin.z).distance_squared_to(_cam_xz), f, t])
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	var most := mini(int(H.get("most", 32)), 32)

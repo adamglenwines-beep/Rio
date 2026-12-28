@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.520).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.517).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -76,9 +76,6 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.515, a road or a building shows at once (CLICK1):** in a town of 271 families a road took up to 1.6 s, taking the tool in hand included, a shrine about 0.5 s; now 0.1 to 0.2 s and under 0.05 s (cloud).
 - **v1.516, easier placing (PL1):** choose the level while placing (buttons over the tool bar, or keys 1 to 5), right-click a Build button to visit those you have, thin green arrows to the nearest five.
 - **v1.517, calmer piazza stones (LOOK3), round 1:** smaller stones, closer in colour. Test tools, "Piazza stones".
-- **v1.518, calm sooner after a load (LD1):** the ways of people, carts and boats are saved with the town. In our town of 630 families the boats are planned in 1.3 s, not 75, and the first long stop is 0.4 s, not 3.1 (cloud).
-- **v1.519, the finder of the first cause (WHY1):** nothing to see. The game can follow "no bread" back to its first cause; it knows 46 of them, each tried in a small town with only that fault. How it should look is for you and me to draw.
-- **v1.520, less painted that nobody sees (FPS1, HI1):** sea, ground, walls and rock are worked out once a picture at High, not twice. The report with every step that would make High faster, best first: `docs/reports/late-town-frames.md`.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -175,9 +172,6 @@ His own saved games and his own Graphics setting are not touched.
 - **The click, decided for you:** a new lane is a pale strip for a moment until it is paved; the water colours beside the lanes follow about 2 seconds later. Wells, quays, breakwalls and what stands on a piazza still do everything in the click.
 - **Placing, decided for you:** keys and buttons choose the level, not the wheel, because you need it to zoom. A level you cannot pay for can still be picked, to see if it fits. Arrows can be switched off with `arrows.on` in `place_help.json`.
 - **Piazza stones, decided for you:** the new ones are on. The paved ground beside placed buildings is the same stone and changes along.
-- **Loading, decided for you:** saves are 48 to 300 kB bigger. After a load some carriers appear a few pictures later than before.
-- **Finder, decided for you:** the production screen does not use it yet. When causes weigh the same, your own settings are named first.
-- **Faster High, decided for you:** what stands behind houses is built to be left out, but switched off until your PC has timed it. Steps that change how High looks are not in the game: **you choose them from the pictures**.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -280,9 +274,6 @@ His own saved games and his own Graphics setting are not touched.
 - **The click, what falls short:** with the road tool one later picture takes 0.075 s where it was 0.045. Not timed on your PC.
 - **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels. Deleting a building placed at a high level gives back only half the price of level 1. "Raise" on a dockhouse's card still does not check for room.
 - **Piazza stones, what falls short:** a little plain in full sun; `vary` in `piazza_look.json` brings more difference back.
-- **Loading, what falls short:** the first load of a save made before v1.518 is as slow as ever: save once, and the next load is quick. A save by hand takes 0.01 to 0.04 s longer. The first 5 seconds of a very big town are still slow. Not timed on your PC.
-- **Finder, what falls short:** in a town of 271 families it is not sure in some of the cases, and then says only what it knows. In our late test town, moving houses to the trades it named brought firewood, furniture and clothing to many more families in five days, but hardly any more houses moved up.
-- **Faster High, what falls short:** 30 pictures a second is not promised. At High your late town takes about 62 ms a picture; the steps that hardly show add up to about 16 ms (partly estimated), so about 46; 30 a second needs 33. What v1.520 adds is not known until the test on your PC. In one test run without pictures the game stood still for 21 seconds once; a second run did not, and I do not know why.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -354,9 +345,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.515 | CLICK1 | Opus 5.6, high | 27 / 211 | 4.0 | 2 | **365,000** |
 | v1.516 | PL1 | Opus 5.6, high | 11 / 52 | 1.3 | 1 | **358,000** |
 | v1.517 | LOOK3 | Opus 5.6, medium | 2 / 33 | 0.8 | 1 | **328,000** |
-| v1.518 | LD1 | Opus 5.6, high | 13 / 108 | 1.9 | 1 | **365,000** |
-| v1.519 | WHY1 | Opus 5.6, high | 14 / 37 | 1.6 | 1 | **363,000** |
-| v1.520 | FPS1 | Opus 5.6, high | 20 / 147 | 3.4 | 2 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -408,6 +396,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.512 | The ground shows use, round 1 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2-2-close-by.jpg) | Small stones and cart ruts in the large patches; softer shadow edges |
 | v1.516 | Placing buildings: level, arrows, visits | [level and size](../docs/progress/adam-feedback-2026-12-28/pl1-level.jpg), [arrows and visit](../docs/progress/adam-feedback-2026-12-28/pl1-arrows.jpg) | The real building, see-through, in place of the box |
 | v1.517 | Calmer piazza stones, round 1 | [old and new](../docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg) | A little more difference between the stones in full sun |
-| High, **you choose** | What High could give up to be faster (none of it is in the game) | [all together](../docs/progress/adam-feedback-2026-12-28/hi1-together.jpg), [dark corners off](../docs/progress/adam-feedback-2026-12-28/hi1-dark-corners-off.jpg), [cheaper](../docs/progress/adam-feedback-2026-12-28/hi1-dark-corners-cheap.jpg), [shadow edges](../docs/progress/adam-feedback-2026-12-28/hi1-shadow-edges.jpg), [shadows](../docs/progress/adam-feedback-2026-12-28/hi1-shadows.jpg), [things end nearer](../docs/progress/adam-feedback-2026-12-28/hi1-things-nearer.jpg), [simpler houses](../docs/progress/adam-feedback-2026-12-28/hi1-shapes-houses.jpg) | Best after the test on your PC |
-| v1.521 | Stairs and ramps stone by stone | [stairs at a piazza](../docs/progress/adam-feedback-2026-12-28/st1-stairs-piazza.jpg), [on a terrace](../docs/progress/adam-feedback-2026-12-28/st1-stairs-terrace.jpg), [a ramp](../docs/progress/adam-feedback-2026-12-28/st1-ramp.jpg) | A mason at work, and the sound of it |
 <!-- looks rows end -->
