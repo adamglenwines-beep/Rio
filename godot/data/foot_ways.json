@@ -13,6 +13,11 @@
   "keep": 0.5,
   "coast": 45.0
  },
+ "houses": {
+  "about": "O11: nobody walks through a house or a building to a store house behind a row (foot_ways.gd round_houses). least = metres inside one before it counts (a corner cut is no matter); next = pieces this near to each other are led round together; back = the way is left at most about so many metres before; beyond = how far to the side the way round may go; times = so many such places at each end; most = squares of 1 m looked at before it gives up; free = what one walks over or past",
+  "least": 0.3, "next": 6.0, "back": 40.0, "beyond": 22.0, "times": 3, "most": 3000,
+  "free": ["dock", "pier", "breakwall", "slipway", "quay", "shrine"]
+ },
  "short": {
   "about": "a crew and a store house beside each other on the beach: up to `most` metres apart and both within `coast` metres of the water, they go straight over the open ground where that is easier than by the lanes",
   "most": 30.0,

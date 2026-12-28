@@ -19,7 +19,6 @@ var _gap := {}
 var _gap_for := Vector2.INF
 var _doors := []
 var _doors_for := -1
-var _whose = null                           # FS1: the building whose outlines are being gathered (the fourth entry of each in _w.solid), or "plot" (no house there yet), "field" (a wall of his terraces)
 
 
 func _init(field: PlotField, c: Dictionary) -> void:
@@ -177,7 +176,7 @@ func _add(poly, what: int) -> void:
 		return
 	var b := Quay.box_of(q)
 	if b.intersects(Rect2(_w.mid, Vector2.ZERO).grow(float(cfg.find.half))):
-		_w.solid.append([b, q, what, _whose])
+		_w.solid.append([b, q, what])
 
 
 func _grown(poly, by: float) -> PackedVector2Array:
@@ -192,11 +191,9 @@ func _houses() -> void:
 	for h in f.plots.houses:
 		if (h.m as Vector2).distance_to(mid) < far:
 			_add(_grown(h.poly, float(F.off_house)), 2)
-	_whose = "plot"
 	for h in Play.fixed.values():
 		if h.has("poly") and (h.poly[0] as Vector2).distance_to(mid) < far:
 			_add(h.poly, 2)
-	_whose = null
 	for y in f.yards:                                            # (a yard dug into the hill behind a house has its own floor and wall)
 		if (y.poly[0] as Vector2).distance_to(mid) < far:
 			_add(_grown(y.poly, float(F.off_yard)), 2)
@@ -212,8 +209,6 @@ func _houses() -> void:
 
 ## Every door of the town, once (and again when a house has come).
 func know_doors() -> void:
-	if f.door_steps.f == null:                                   # (a town just loaded: no house is drawn yet)
-		return
 	if _doors_for != f._standing_no or _doors.is_empty():
 		_doors_for = f._standing_no
 		_doors = f.door_steps.doors().filter(func(D): return int(D.upf) == 0).map(func(D): return [D.at, D.dir, D.out, float(D.half)])
@@ -226,7 +221,6 @@ func _others() -> void:
 	for s in f.services:
 		var kind := str(s.kind)
 		var d := (s.at as Vector2).distance_to(mid)
-		_whose = s
 		if Towns.has_piazza(kind):
 			if d < far + 30.0:
 				var ring := PackedVector2Array()
@@ -259,21 +253,18 @@ func _others() -> void:
 			yaw = int(s.get("turn", 0)) * PI * 0.5 if is_nan(yaw) else yaw
 			var at: Vector2 = (s.at as Vector2) + Vector2(cos(yaw), -sin(yaw)) * float(p.at[0]) + Vector2(sin(yaw), cos(yaw)) * float(p.at[2])
 			_add(PlotField.turned_rect(at, 0.9, 0.9, yaw), 3)
-	_whose = null
 	for r in f.ramps().on_ground():
 		_add(Ramps.shape(r, 0.0, 0.4), 3)
 	for q in f.stairs().ground(float(F.foot), 0.2):
 		_add(q, 3)
 	for q in f.terrace_works():
 		_add(q, 3)
-	_whose = "field"
 	for w in Terraces.walls:
 		var L: PackedVector2Array = w.line
 		for i in range(0, L.size() - 1):
 			if L[i].distance_to(mid) < far:
 				var o := (L[i + 1] - L[i]).orthogonal().normalized() * 0.45
 				_add([L[i] - o, L[i + 1] - o, L[i + 1] + o, L[i] + o], 2)
-	_whose = null
 	for g in f.gaps().Fills.made:
 		for q in g.floors:
 			_add(q.poly, 3)

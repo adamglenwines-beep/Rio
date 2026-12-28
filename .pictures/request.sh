@@ -1,6 +1,5 @@
-AT='/home/user/wt/ground'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-ground'
+AT='/home/user/wt/found'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-found'
 LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/ground/p6.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ground.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/ground/p6' '--qasave=town250' '--each=1')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/found/p1.log' 'env' 'VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--look' '--qa=res://tests/qa/dock_found.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/found/p1' '--parts=PICTURES')
