@@ -97,6 +97,7 @@ func look() -> void:
 	_sides = []
 	_lines = []
 	_joints = PackedVector2Array()
+	_look_up()
 	for s in _docks():
 		_lines.append(Piers.line_of(s, PlotField.dock_length() - Piers.head()))
 	var add := func(q: Array, by: float) -> void:
@@ -105,6 +106,9 @@ func look() -> void:
 		for q in Piers.shapes(L, 0.1):
 			add.call(q, 0.0)
 		var w: Array = Piers.shapes(L)[0]
+		if L.has("lip"):                                         # BW1: one from a breakwall has no sides where it still lies on the wall
+			w[0] += (L.dir as Vector2) * float(L.lip)
+			w[1] += (L.dir as Vector2) * float(L.lip)
 		var h: Array = Piers.shapes(L)[1]
 		_sides.append([_box(PackedVector2Array(w + h), 0.1), [[w[0], w[3]], [w[1], w[2]], [h[0], w[3]], [w[2], h[1]], [h[0], h[3]], [h[1], h[2]], [h[2], h[3]]], L])
 	for s in f.services:
@@ -1377,6 +1381,7 @@ func lanes(others: Array) -> Array:
 	_gaps = []
 	no_way = {}
 	_shore = {}
+	_look_up()
 	var deck := float(PlotField.harbour_cfg().deck_above_water) + 0.05
 	var joins := []                                             # for each: the places along it where others leave it
 	for i in _lines.size():
@@ -1403,6 +1408,8 @@ func lanes(others: Array) -> Array:
 			t += float(cfg.deck.every)
 		ts.append(last)
 		ts.append_array(joins[i])
+		if L.has("lip"):                                         # BW1: down the sloping boards from a breakwall
+			ts.append_array([float(L.lip), float(L.lip) + float(Breakwall.cfg.piers.gangway)])
 		ts.sort()
 		var pts := []
 		var ys := []
@@ -1410,7 +1417,7 @@ func lanes(others: Array) -> Array:
 			var p: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(u)
 			if pts.is_empty() or (pts[-1] as Vector2).distance_to(p) > 0.02:
 				pts.append(p)
-				ys.append(deck)
+				ys.append(deck if not L.has("lip") else deck_y(L, p))
 		if not ends[i].is_empty():
 			pts.push_front(ends[i][0])
 			ys.push_front(deck)
@@ -1418,7 +1425,11 @@ func lanes(others: Array) -> Array:
 	var known := {}
 	var steps := f.walk_steps                                   # (stand_height says there whether the last spot it was asked about is on steps)
 	for i in _lines.size():
-		if ends[i].is_empty() and not _from_quay(_lines[i]):       # (a pier from a quay: the quay's own way there, QuayTool)
+		if str(mine[i].get("from", "")) == "wall":                 # BW1: over the breakwall it starts from
+			var o := f.breakwalls().to_pier(_lines[i])
+			if not o.is_empty():
+				_lanes.append({"pts": o.pts, "ys": o.ys, "closed": false, "cart": true, "pier": true})
+		elif ends[i].is_empty() and not _from_quay(_lines[i]):     # (a pier from a quay: the quay's own way there, QuayTool)
 			var w := _foot(_lines[i], others, deck)
 			known[_lines[i].at] = _kept.get(_lines[i].at)
 			if not w.is_empty():
@@ -1557,8 +1568,13 @@ static func deck_y(L: Dictionary, p: Vector2) -> float:
 	var side := absf(o.dot((L.dir as Vector2).orthogonal()))
 	var on := side <= float(Piers.cfg.walk_width) * 0.5 + 0.1 if out < float(L.walk) else side <= float(Piers.cfg.head_width) * 0.5 + 0.1
 	if out < 0.0:
-		on = out > -1.5 and side < 1.7
-	return float(PlotField.harbour_cfg().deck_above_water) + 0.05 if on and out <= float(L.len) + 0.1 else -INF
+		on = out > -1.5 and side < 1.7 if not L.has("lip") else out > -0.3 and side < 1.2   # (BW1: behind that the breakwall's own paving)
+	if not on or out > float(L.len) + 0.1:
+		return -INF
+	var y := float(PlotField.harbour_cfg().deck_above_water) + 0.05
+	if L.has("lip"):                                            # BW1: the sloping boards from a breakwall's top
+		y = maxf(y, lerpf(float(Breakwall.cfg.above_water) - 0.03, y, clampf((out - float(L.lip)) / float(Breakwall.cfg.piers.gangway), 0.0, 1.0)))
+	return y
 
 
 ## The height somebody stands at, on a deck too.
@@ -1566,12 +1582,29 @@ func stand(p: Vector2) -> float:
 	return maxf(f.stand_y(p), deck_at(p))
 
 
-## The height of the planks somebody stands on, or -INF.
+## The height of the planks somebody stands on, or -INF. (BW1: or of a breakwall's paving: loads go over it to a pier.)
 func deck_at(p: Vector2) -> float:
-	var y := -INF
+	var y := _on_wall(p)
 	for L in _lines:
 		if (L.at as Vector2).distance_squared_to(p) < pow(float(L.len) + 4.0, 2.0):
 			y = maxf(y, deck_y(L, p))
+	return y
+
+
+## BW1: the ways on to the breakwalls that piers start from, as they were when all this was gathered (read only: many threads ask).
+var _walls_up := []
+func _look_up() -> void:
+	_walls_up = []
+	for e in f.breakwalls().all():
+		if not e[1].is_empty() and not f.breakwalls().piers_on(e[0]).is_empty():
+			_walls_up.append([_box(e[1].line, float(Breakwall.cfg.width) * 0.5 + 1.0), e[1]])
+
+
+func _on_wall(p: Vector2) -> float:
+	var y := -INF
+	for W in _walls_up:
+		if (W[0] as Rect2).has_point(p):
+			y = maxf(y, BreakwallWay.y_on(W[1], p))
 	return y
 
 
@@ -1581,7 +1614,7 @@ func heights(p: PackedVector2Array) -> PackedFloat32Array:
 		look()
 	var ys := PackedFloat32Array()
 	for q in p:
-		var y := maxf(0.0, PlotField.height(q.x, q.y))
+		var y := maxf(maxf(0.0, PlotField.height(q.x, q.y)), _on_wall(q))
 		for L in _lines:
 			if (L.at as Vector2).distance_squared_to(q) < pow(float(L.len) + 4.0, 2.0):
 				y = maxf(y, deck_y(L, q))
