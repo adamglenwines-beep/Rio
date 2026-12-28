@@ -150,12 +150,8 @@ func _rc4_card() -> void:
 	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %d m" % [str(o.name), int(o.d)]))])
 	game.field.picked = h.m
 	game.field._fill_picker()
-	var hc := game.field.picker_box.get_node("HomeCard") as HomeCard   # UI3: Deliver to: a list beside the card
-	hc.open_side("work", true)
-	ok = ok and hc.find_child("DeliverTo", true, false) != null
-	hc.open_side("deliver", true)
 	for i in opts.size() + 1:
-		var b := hc.find_child("Deliver_%d" % (i if i < opts.size() else -1), true, false) as Button
+		var b := game.field.picker_box.find_child("DeliverTo", true, false) as Button
 		if b == null:
 			ok = false
 			print("RC4 CARD: no button")
@@ -170,7 +166,8 @@ func _rc4_card() -> void:
 				to = str(L.to)
 		var good: bool = (want == "" and i == opts.size()) or (want != "" and to == want)
 		ok = ok and good
-		print("RC4 CARD: press %d; the plan sends its catch to %s: %s" % [i + 1, to, "PASS" if good else "FAIL"])
+		b = game.field.picker_box.find_child("DeliverTo", true, false) as Button
+		print("RC4 CARD: press %d: '%s'; the plan sends its catch to %s: %s" % [i + 1, b.text.strip_edges() if b else "?", to, "PASS" if good else "FAIL"])
 	# a mule given to the boat leg by the card's "+": the live plan hears of it at once
 	await _rc_mules()
 	Towns.book(int(h.town))["mule_locks"] = {}
@@ -178,7 +175,6 @@ func _rc4_card() -> void:
 	game.field.live_tick(false)
 	game.field.picked = h.m
 	game.field._fill_picker()
-	(game.field.picker_box.get_node("HomeCard") as HomeCard).open_side("work", true)
 	for nm in ["MuleMore", "MuleLess"]:
 		var mb := game.field.picker_box.find_child(nm, true, false) as Button
 		var was := mb != null
@@ -1430,7 +1426,7 @@ func _track_test() -> void:
 		await game.get_tree().process_frame
 	t = Track.tally(view.last)
 	out.append("right-click on food in the bar: tracking %s: %d marks (%d makers, %d holders, %d stuck) and %d loads on the move" % [Track.good, int(t.marks), int(t.maker), int(t.holder), int(t.stuck), int(t.lines)])
-	ok = ok and Track.good == "fish" and int(t.maker) >= 1 and int(t.holder) >= 1 and int(t.lines) >= 1
+	ok = ok and Track.good == GameUI.bar_good("food") and int(t.maker) >= 1 and int(t.holder) >= 1 and int(t.lines) >= 1
 	await _track_shot("fish-porto-vecchio")
 	var fish_stuck := PackedStringArray()
 	var stuck_at = null
