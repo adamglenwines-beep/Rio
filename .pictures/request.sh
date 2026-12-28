@@ -1,5 +1,5 @@
-AT='/home/user/wt/pine'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pine'
-LIMIT=1500
+AT='/home/user/wt/load'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-load'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/pine/town1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pine/town.sh' '1600x900' '--out=/tmp/claude-0/s/694582732614/scratchpad/pine/t1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/load/days_late.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/load/days.gd')

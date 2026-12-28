@@ -15,6 +15,12 @@ var _doing: SeaTraffic
 var _sig := ""
 var _solid := {}                       # 2 m squares a boat keeps out of: docks, dockhouses, boats at their places
 var _solid_for := -1
+const WAITS := 60000                    # LD1: milliseconds it waits at most for the day's plan
+const DAYS := 6                         # how many days' answers are remembered
+var _had := {}                          # LD1: what a day is known by (_key_of) -> the ways the boats were given on it (SeaTraffic.answer)
+var _doing_key := 0
+var plan_key := 0                       # ... and the day whose ways they have now
+var _since := 0                         # when the answer to the last change was put off first
 
 
 func _init(field: PlotField) -> void:
@@ -67,13 +73,32 @@ func look(all := false) -> void:
 			_trip(e)
 	var sig := _signature()
 	_fn = FreezeLog.fine(" ways: today", _fn)
+	if sig == _sig or all or plan == null or not f.day_plan_due():
+		_since = 0
+	else:                                                      # LD1: the day's plan is not made yet: it changes the boats' hours, and all of this would have to be done again
+		_since = Time.get_ticks_msec() if _since == 0 else _since
+		if Time.get_ticks_msec() - _since < WAITS:
+			sig = _sig
 	if sig != _sig:
 		_sig = sig
+		_alone.merge(KeptWays.boats.get("alone", {}))
 		var bs := _boats()
 		_fn = FreezeLog.fine(" ways: boats", _fn)
 		var ok := may()
 		_fn = FreezeLog.fine(" ways: may", _fn)
 		_doing = SeaTraffic.new(bs, ok, float(Coin.cfg.rent.every_seconds))
+		_doing_key = _key_of(bs)
+		_fn = FreezeLog.fine(" ways: known by", _fn)
+		if _had.has(_doing_key):                                 # LD1: a day just like one before
+			_doing.take(_had[_doing_key])
+		elif not KeptWays.boats.is_empty() and (plan == null or int(KeptWays.boats.key) == _doing_key):   # LD1: just loaded. (Not yet the day it was saved on: the ways of then all the same, until the day's plan is there)
+			_doing.take(KeptWays.boats.chosen)
+			KeptWays.said["boats"] = int(KeptWays.boats.key) == _doing_key
+			if int(KeptWays.boats.key) != _doing_key:
+				_sig = "for now"
+				_doing_key = 0
+			else:
+				KeptWays.boats = {}
 		for k in _trips:                                         # (the very ways they keep to, also when a new pier would shape them otherwise)
 			for leg in ["out", "back"]:
 				if _trips[k].has(leg):
@@ -93,8 +118,35 @@ func look(all := false) -> void:
 					{"usual": b.way, "way": _doing.way_of(b, float(c[0]) if leg == "out" else -float(c[0])), "late": c[1]}]
 		plan = _doing
 		_doing = null
+		if _doing_key != 0:                                      # LD1
+			_had.erase(_doing_key)
+			_had[_doing_key] = plan.answer()
+			plan_key = _doing_key
+			while _had.size() > DAYS:
+				_had.erase(_had.keys()[0])
 	if not _wait.is_empty():
 		_hand_out(all)
+
+
+## LD1: one number for all that the ways of the day are made of: every boat with its course, its hours and its place, and what stands in the water. (Not those that found a way clear of
+## everybody when they were sent: they change nothing for the others.)
+func _key_of(bs: Array) -> int:
+	var hm := f.moorings()
+	var all := []
+	for b in bs:
+		if not (str(b.key).begins_with("voyage:") and _alone.has(str(b.key).get_slice(":", 1))):
+			all.append(KeptWays.number(b))
+	all.sort()                                                 # (whichever of them is asked first)
+	return hash([all, KeptWays.rules(KeptWays.BOAT_RULES), KeptWays.number(hm.spots.keys().map(func(k): var o: Dictionary = hm.spots[k]; return [k, o.at, o.yaw, o.kind, str(o.get("how", "")), o.poly])),
+		f.feet()._seen, SeaLanes._blocked.size(), float(Coin.cfg.rent.every_seconds)])
+
+
+## LD1: what a save keeps of this (KeptWays), so that the boats need not look for their ways again after the load.
+func to_keep() -> Dictionary:
+	if not on() or plan == null or plan_key == 0 or not _had.has(plan_key):
+		return {}
+	var c: Dictionary = plan.answer()                          # (with the boats sent off since)
+	return {"key": plan_key, "chosen": c, "alone": _alone.duplicate()}
 
 
 ## Each boat takes its new way when it is not at sea on the old one, so that none ever jumps.

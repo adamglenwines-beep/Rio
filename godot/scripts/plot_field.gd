@@ -593,7 +593,10 @@ func walk_facts() -> Dictionary:
 			_way_cache = {}
 			_led_near = {}
 		_forget_ways(feet().look_blocks())
+		var another: bool = _walk.is_empty() or key != int(_walk.walk_key)
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
+		if another or not KeptWays.land.is_empty():
+			KeptWays.give_land(self)                            # LD1: just loaded: the ways the save brought along
 	return _walk
 
 
