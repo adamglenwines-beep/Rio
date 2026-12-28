@@ -18,7 +18,6 @@ dest_files=["res://.godot/imported/rooms.webp-94f8621e16d5e4ae041ca0958fe55f93.s
 
 compress/mode=2
 compress/high_quality=false
-compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -111,7 +111,11 @@ func refresh_soon(replan := false) -> void:
 	_rest_in = Engine.get_process_frames()                    # (the rest begins with the next picture)
 	if replan:
 		_step_runs = true                                       # (what it asks for is the town as it is now)
+		var were: Array = plots.lines.duplicate()
+		var ys := lane_ys
 		_apart(_re_plan.bind(true))                             # at once, so that the lanes and what is known of them are never two different things
+		if is_same(ys, lane_ys):                                # REV1: ... nor their heights
+			lanes_moved_up(were)
 		_step_runs = false
 	else:
 		_steps = [[func(): _apart(_re_plan.bind(false)), "the families' day", "planned"]]
@@ -876,7 +880,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
-				if gaps().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if gaps().closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
