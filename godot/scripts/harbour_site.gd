@@ -88,6 +88,24 @@ static func wants(site: Dictionary) -> Dictionary:
 	return out
 
 
+## O11 step 6: how much of what it wants is set aside for it, on its way, or lies there and is built in at dawn: site.coming = {good: n}.
+static func on_way(site: Dictionary, good := "") -> int:
+	var n := 0
+	for g in GOODS:
+		n += int(site.get("coming", {}).get(g, 0)) if good == "" or good == g else 0
+	return n
+
+
+## What it still lacks: what it wants less what is on its way.
+static func lacks(site: Dictionary) -> Dictionary:
+	var out := {}
+	var want := wants(site)
+	for g in want:
+		if int(want[g]) > on_way(site, g):
+			out[g] = int(want[g]) - on_way(site, g)
+	return out
+
+
 static func done(site: Dictionary) -> bool:
 	return wants(site).is_empty()
 
@@ -198,33 +216,31 @@ static func kept(houses: Dictionary, keeps: Dictionary) -> Dictionary:
 	return out
 
 
-## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it); carry(site, good, n) -> how
-## many of n pieces the carriers can still take there today. Each site's "came" and "why" are set. Returns one {good: n} for each site.
-## why: "" / "no_stock" / "houses" / "keeps" / "carry" / "first", for the first material it wants. names = what each is called: the card says
+## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it).
+## Each site's "came" and "why" are set. Returns one {good: n} for each site.
+## why: "" / "no_stock" / "houses" / "keeps" / "first", for the first material it wants. names = what each is called: the card says
 ## which of them had the material that day. kept_ = kept(): the materials the player's own reserve holds back.
-static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callable, names := [], kept_ := {}) -> Array:
+static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], kept_ := {}) -> Array:
 	ready()
 	var out := []
 	var may := {}
 	var gone := {}                                             # a material somebody before has taken some of -> their names
 	for g in GOODS:
 		may[g] = int(cfg.a_day)
+		for site in sites:                                       # (O11 step 6: what was set aside before and is not built in yet counts)
+			may[g] = maxi(0, int(may[g]) - on_way(site, g))
 	for i in sites.size():
 		var site: Dictionary = sites[i]
 		site.days = int(site.get("days", 0)) + 1
 		site["came"] = {}
 		site["why"] = ""
 		site.erase("why_who")
-		var want := wants(site)
+		var want := lacks(site)
 		for g in want:
 			var n := mini(int(want[g]), mini(int(left[g]), int(may[g])))
 			var why := ""
 			if n <= 0:
 				why = "first" if gone.has(g) else ("no_stock" if int(stock.get(g, 0)) <= 0 else ("keeps" if kept_.has(g) else "houses"))
-			else:
-				n = clampi(int(carry.call(site, g, n)), 0, n)
-				if n <= 0:
-					why = "carry"
 			if n > 0:
 				site.came[g] = n
 				left[g] = int(left[g]) - n
@@ -296,11 +312,17 @@ static func card(site: Dictionary, name: String, town: String, rest := "") -> St
 			t.append(str(W["in"]) % [str(g).capitalize(), int(site.get(g, 0)), int(site.price[g]), int(want.get(g, 0))])
 	if int(site.price.get("coin", 0)) > 0:
 		t.append(str(W.coin) % int(site.price.coin))
+	if BuildLive.orders.has(str(site.get("key", ""))):         # O11 step 8: what is put by, on its way and lies there stands under this, crate by crate (CarryRows)
+		if rest != "":
+			t.append(rest)
+		return "\n".join(t)
+	if on_way(site) > 0:
+		t.append(str(W.on_way) % words(site.coming))
 	if int(site.get("days", 0)) <= 0:
 		t.append(str(W.today))
 	elif not (site.get("came", {}) as Dictionary).is_empty():
 		t.append(str(W.came) % words(site.came))
-	else:
+	elif why_words(site, town) != "":                          # (O11 step 6: no reason: today's has just been set aside)
 		t.append(str(W.none) % why_words(site, town))
 	t.append(str(W.rest) % int(cfg.a_day) if rest == "" else rest)
 	return "\n".join(t)
@@ -313,7 +335,6 @@ static func why_words(site: Dictionary, town: String) -> String:
 		"no_stock": return str(W.why_no_stock) % [g, town]
 		"houses": return str(W.why_houses) % [town, g]
 		"keeps": return str(W.why_keeps) % [town, int(site.get("why_n", 0)), g]
-		"carry": return str(W.why_carry)
 		"first": return str(W.why_first) % str(site.get("why_who", ""))
 	return ""
 
