@@ -180,8 +180,11 @@ static func _boat_or_rod(T: Dictionary, was: Array) -> void:
 ## K3 (26 Dec 2026): a store house or stall is taken away: number `i` of the placed things, by whose number each place is known here. All later ones move up
 ## by one; before this their goods and loads were left under the old numbers, so that they came to lie in the wrong building. `instead` = the nearest
 ## other of its kind (its number before the change), or -1: what lies in the old one goes there, and what is on its way to it turns round for it. With no
-## other a load goes back to where it came from, and what lay there is lost (counted as spoiled).
-static func place_gone(i: int, instead := -1) -> void:
+## other a load goes back to where it came from, and what lay there goes where there is room for it (O11, 29 Dec 2026): other = {good: a place, by its number before the change}, "*" = for every good
+## that is not named. What fits nowhere is lost (counted as spoiled). Returns [{good: crates} moved so, {good: crates} lost].
+static func place_gone(i: int, instead := -1, other := {}) -> Array:
+	var moved := {}
+	var lost := {}
 	var no := func(key: String) -> String:                     # the new name of a place, "" = the one that is gone
 		var kind := key.get_slice(":", 0)
 		if not kind in ["store", "stall", "salt"]:
@@ -208,8 +211,18 @@ static func place_gone(i: int, instead := -1) -> void:
 						T.count.shipped = int(T.count.shipped) + _sum(own)
 					elif not own.is_empty():
 						places[kn] = (places.get(kn, []) as Array) + own
-				T.count.spoiled = int(T.count.spoiled) + _sum(T.places[k])
-				_tell(T, "spoiled", T.places[k])
+				var left := []
+				for b in T.places[k]:
+					var g := food_of(b)
+					var to := str(other.get(g, other.get("*", "")))
+					var into := moved if to != "" else lost
+					into[g] = int(into.get(g, 0)) + int(b[0])
+					if to != "":
+						(places.get_or_add(no.call(to), []) as Array).append(b)
+					else:
+						left.append(b)
+				T.count.spoiled = int(T.count.spoiled) + _sum(left)
+				_tell(T, "spoiled", left)
 				continue
 			if not places.has(kn):
 				places[kn] = []
@@ -256,6 +269,7 @@ static func place_gone(i: int, instead := -1) -> void:
 		T["changed"] = true
 	_ahead = {}
 	plans += 1
+	return [moved, lost]
 
 
 ## v1.280: the hours of a fishing boat's day. It is at its fishing spot from "from" to "to" and back at its mooring by
