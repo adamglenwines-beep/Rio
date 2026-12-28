@@ -79,6 +79,7 @@
    "olive_press": "olive_press"
   }
  },
+ "big_card": {"about": "UI1: a card that takes most of the screen (the dock card): top = where it begins, under the top bar and the clock; toast = where a message ends while it is open.", "top": 88, "toast": 142},
  "sizes": {
   "text": 15,
   "quiet": 13,
