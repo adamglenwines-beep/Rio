@@ -1598,7 +1598,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if str(s.kind) != "breakwall":
 			var CL := Piers.line_of(s, dock_length() - Piers.head())
 			cq = (CL.at as Vector2) + (CL.dir as Vector2) * (float(CL.len) + float(harbour_cfg().berths.off))
-		body.text += "\n" + (Calm.words(calm_at(cq)) if str(s.kind) != "breakwall" else Calm.wall_words(wall_calm(s)))
+		body.text += "\n" + Calm.words(calm_at(cq))
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)

@@ -52,6 +52,9 @@ func to_shader() -> void:
 	m.set_shader_parameter("use_tone", Vector3(C.tone[0], C.tone[1], C.tone[2]))
 	m.set_shader_parameter("use_green", Vector3(C.green[0], C.green[1], C.green[2]))
 	var T: Dictionary = C.two
+	var I: Dictionary = T.isles                              # LOOK23C
+	m.set_shader_parameter("use3_isles", Vector4(I.grain, I.from, I.to, I.much))
+	m.set_shader_parameter("use3_keep", Vector2(I.keep[0], I.keep[1]))
 	for k in T.paint:
 		var v = T.paint[k]
 		m.set_shader_parameter("use2_" + str(k), v if v is float else (Vector2(v[0], v[1]) if v.size() == 2 else Vector3(v[0], v[1], v[2])))
@@ -430,4 +433,23 @@ func bare_at(p: Vector2) -> float:
 		return 0.0
 	var n: float = (cover._noise_at(p.x * 0.09 + 0.37, p.y * 0.09 + 0.11) - 0.5) * float(C.patch[0]) + (cover._noise_at(p.x * 0.011, p.y * 0.011) - 0.5) * float(C.patch[1])
 	var edge: Array = C.two.paint.edge if two() else C.edge
+	if two():                                                 # LOOK23C: islands of grass
+		var I: Dictionary = C.two.isles
+		var free := (1.0 - smoothstep(float(I.keep[0]), float(I.keep[1]), maxf(u, cover.wear_at(p)))) * (1.0 - smoothstep(0.05, 0.3, track_at(p)))
+		if free > 0.0:
+			n -= smoothstep(float(I.from), float(I.to), cover._noise_at(p.x * float(I.grain) + 0.23, p.y * float(I.grain) + 0.47)) * float(I.much) * free
 	return smoothstep(float(edge[0]), float(edge[1]), w + n * minf(1.0, w * 3.0))
+
+
+## How much of a track lies here, 0 to 1.
+func track_at(p: Vector2) -> float:
+	var m := PlotField.map_spot(p) - _lo
+	if not (m.x >= 0.0 and m.y >= 0.0 and m.x < _size.x and m.y < _size.y) or _both.is_empty():
+		return 0.0
+	return _both[(int(m.y) * _size.x + int(m.x)) * 2 + 1] / 255.0
+
+
+## LOOK23C: may a clump of grass beside worn earth be a low tuft here: in groups, off the tracks, clear of lanes, houses and yards?
+func tuft_at(p: Vector2, size: float) -> bool:
+	var T: Dictionary = C.two.tufts
+	return cover._noise_at(p.x * 0.23 + 0.41, p.y * 0.23 + 0.09) > float(T.patch) and at(p) > 0.03 and track_at(p) < 0.5 and cover._room(p, size * float(T.free), 0.8)

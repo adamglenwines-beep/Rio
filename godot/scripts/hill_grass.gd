@@ -220,6 +220,14 @@ func _lay(e: Array) -> void:
 		var cliff := not near.is_empty()
 		var terraced := not tw.is_empty()
 		var walls := Terraces.some and range(0, int(s) + 1).any(func(a): return range(0, int(s) + 1).any(func(b): return not Terraces.walls_at(Vector2(x0 + a, z0 + b)).is_empty()))    # K7
+		var T: Dictionary = cover.use.C.two.tufts            # LOOK23C
+		var tufted := used and near_built and not walls and not terraced and GroundCover.GroundUse.two() and float(T.share) > 0.0
+		var may := []                                         # [which clump, its cell, where, how big as a tuft]
+		var barest := PackedFloat32Array()                    # the barest earth found in each of 10 x 10 cells
+		barest.resize(100)
+		var cell := 0
+		var rng_t := RandomNumberGenerator.new()
+		rng_t.seed = hash([k, "edge"])
 		for i in int(float(G.per_m2) * s * s):
 			var fx := rng.randf() * s
 			var fz := rng.randf() * s
@@ -272,6 +280,9 @@ func _lay(e: Array) -> void:
 				continue
 			if near_built:
 				var wear := cover.use.bare_at(p) if used else cover.wear_at(p)      # LOOK2: as the ground is painted
+				if tufted:
+					cell = mini(int(fz / s * 10.0), 9) * 10 + mini(int(fx / s * 10.0), 9)
+					barest[cell] = maxf(barest[cell], wear)
 				if wear > worn * luck or field.plots.lane_at(p) != 0:
 					continue
 			if field.cut_at(p):
@@ -281,7 +292,23 @@ func _lay(e: Array) -> void:
 			var up := Vector3(-gx, 1.0, -gz).normalized()
 			var bs := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
 			bs = Basis(Quaternion(Vector3.UP, up)) * bs
+			if tufted and y >= float(T.lowest) and not (cliff and near[iz * m + ix] > 0) and rng_t.randf() < float(T.share):
+				may.append([xf.size(), cell, p, lerpf(float(T.size[0]), float(T.size[1]), rng_t.randf() * rng_t.randf())])
 			xf.append(Transform3D(bs, Vector3(p.x, y, p.y) - mid))
+		if not may.is_empty():                                # LOOK23C: the clumps beside worn earth, in groups, are low tufts: the same grass, bigger; they come first, so they show from far off too
+			var first := 0
+			for c: Array in may:
+				var i: int = c[0]
+				var g: int = c[1]
+				var most_bare := maxf(barest[g], maxf(maxf(barest[g - 1] if g % 10 > 0 else 0.0, barest[g + 1] if g % 10 < 9 else 0.0), maxf(barest[g - 10] if g > 9 else 0.0, barest[g + 10] if g < 90 else 0.0)))
+				if most_bare < float(T.earth) or not cover.use.tuft_at(c[2], c[3]):
+					continue
+				var x := xf[i]
+				x.basis = x.basis.orthonormalized().scaled_local(Vector3.ONE * float(c[3]))
+				xf[i] = xf[first]
+				xf[first] = x
+				first += 1
+				(out.get_or_add("tufts", []) as Array).append(x.origin + mid)      # (for the check)
 		if not xf.is_empty():
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
