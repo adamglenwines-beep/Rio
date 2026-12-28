@@ -1,5 +1,7 @@
-AT='/home/user/wt/bigtown'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bigtown'
-LIMIT=6540
+AT='/home/user/wt/gaps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '6500' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/times_a.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/ms_in.sh' 'late' 'town250' 'town387' '--' '--slow=60' '--days=2' '--qasave=late' '--qasave=town250' '--qasave=town387')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/gaps-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/gaps-fresh.log')
+export T='2600'
+export QUIET='1500'
