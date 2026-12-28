@@ -96,7 +96,7 @@ func run(main) -> void:
 	for k in b:
 		if not noise.has(k) and d.get(k) != b[k] and not kept.has(k):
 			left += 1
-			print("  left over: %s: %s -> %s" % [k, str(b[k]).left(150), str(d.get(k, "-")).left(150)])
+			print("  left over: %s: %s -> %s%s" % [k, str(b[k]).left(150), str(d.get(k, "-")).left(150), _differs(str(b[k]), str(d.get(k, "-")))])
 	var wrong := _ground_wrong()
 	print("New game: the drawn ground beside the cliffs is remembered in %d squares of the town; %d things remembered are no longer true" % [DrawnGround._busy.size(), wrong])
 	left += wrong
@@ -173,7 +173,24 @@ func _with_script(n: Node, out: Dictionary) -> void:
 ## A value as short text that is the same for the same contents: big ones as their size and a digest.
 func _short(v) -> String:
 	var t := _text(v, 0)
-	return t if t.length() <= 200 else "%s ... (%d letters, %s)" % [t.left(90), t.length(), t.md5_text().left(8)]
+	if t.length() <= 200:
+		return t
+	var said := "%s ... (%d letters, %s)" % [t.left(90), t.length(), t.md5_text().left(8)]
+	if t.length() < 3000:
+		whole[said] = t
+	return said
+
+
+var whole := {}                           # the long ones, so that a left over can say which part of it differs
+
+
+## The parts of two long texts that are not in the other: "_seen=12 -> _seen=15".
+func _differs(was: String, now: String) -> String:
+	if not whole.has(was) or not whole.has(now):
+		return ""
+	var a: PackedStringArray = str(whole[was]).split(", ")
+	var b: PackedStringArray = str(whole[now]).split(", ")
+	return " | differs: %s -> %s" % [", ".join(Array(a).filter(func(x): return not b.has(x))).left(400), ", ".join(Array(b).filter(func(x): return not a.has(x))).left(400)]
 
 
 func _text(v, deep: int) -> String:
