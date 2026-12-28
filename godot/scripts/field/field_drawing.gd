@@ -59,6 +59,7 @@ var _stone_kms := {}
 var house_feet: Node3D
 const SoftFoot := preload("res://scripts/soft_foot.gd")
 const StepsBank := preload("res://scripts/steps_bank.gd")
+const FlightStone := preload("res://scripts/flight_stone.gd")
 const CutFace := preload("res://scripts/cut_face.gd")
 var cut_faces := CutFace.new()         # KA3: earth that closes every cut in the hill
 var banks := StepsBank.new(self)       # KA3: the earth beside steps and beside lanes that lie lower than the hill
@@ -714,17 +715,9 @@ func _build_sites(delta: float) -> void:
 			_carry[tid] = 1.0
 			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
 				_carry[tid] = site_carry_speed(tid)
-		var carry := float(_carry[tid]) if not BuildLive.on() else 1.0
+		var carry := float(_carry[tid])
 		s.t = float(s.t) + delta * GameClock.times() * carry
-		var o := BuildLive.home(s.id)                           # O11 step 6: ground and frame at once, the walls rise with the stone and wood that has come
-		if not o.is_empty():
-			var B: Dictionary = Play.cfg.building
-			var came := BuildLive.share(str(o.key))
-			s.t = float(s.t) if came >= 1.0 else minf(float(s.t), maxf(float(o.t), float(B.seconds) * lerpf(float(B.footing), float(B.walls), came)))
-			o["t"] = float(s.t)
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
-			if not o.is_empty() and BuildLive.supplied(str(o.key)):
-				BuildLive.used(str(o.key))
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
@@ -1405,34 +1398,14 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for g in across:
 		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
-	var PS: Dictionary = StoneWall.cfg.steps                    # PL2: the flights: a row of block stones along each step's front edge, and stone sides
+	# PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
 	var tread := float(C.step_tread)
 	for fi in flights.size():
 		var ftop: Vector2 = flights[fi][0]
 		var fout: Vector2 = flights[fi][1]
 		var steps := int(flights[fi][2]) if (flights[fi] as Array).size() > 2 else 0
-		var fside := Vector2(-fout.y, fout.x) * float(C.step_width) * 0.5
-		for j in steps:
-			var edge: Vector2 = ftop + fout * (j * tread)
-			sw.row(edge - fside, edge + fside, y + 0.05 - j * rise + float(PS.block_lift), fout, tint, float(PS.block_depth), rise + float(PS.block_lift) + float(PS.sink), PS.block_length, [PS.uneven_depth, PS.uneven_level], fi * 100 + j, float(PS.block_proud))
-		for sd in [-1.0, 1.0]:
-			var line := PackedVector2Array()
-			var bot := PackedFloat32Array()
-			var top := PackedFloat32Array()
-			for j in steps + 1:
-				var p: Vector2 = ftop + fout * (j * tread) + fside * sd
-				line.append(p)
-				top.append(y + 0.05 - j * rise + float(PS.cheek_rise))
-				bot.append(minf(land_.call(p) - 0.4, y - j * rise - 0.3))
-			var back := Meets.on_ring(rim_pt, line[0], fout)          # KA3: where the edge runs aslant this side begins further back, on the block at the corner
-			if steps > 0 and (line[0] - back).dot(fout) > 0.08 and back.distance_to(line[0]) < 1.3 and absf((line[0] - back).cross(fout)) < 0.05:
-				line.insert(0, back)
-				top.insert(0, top[0])
-				bot.insert(0, bot[0])
-			sw.wall(line, bot, top, -sd, tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
-			if steps > 0:                                            # KA3: it ends in one block at the foot
-				MeetStone.block(sw, line[-1], fout, land_.call(line[-1]), top[-1], tint, -fside.normalized() * sd * float(PS.cheek_cap_depth) * 0.4)
+		FlightStone.stones(sw, ftop, fout, steps, y + 0.05, rise, tread, float(C.step_width) * 0.5, tint, fi * 100, land_, rim_pt)   # (N5: the same for those the player places on a road or a terrace)
 	if foot != null:
 		foot.commit(root, sw, tint, off)
 	sw.commit(root, off)
@@ -4637,15 +4610,14 @@ func _house_stage(h: Dictionary, key: String) -> void:
 	if stages_on():
 		var hid := house_id(h)
 		var site = _site_for(hid)
-		var under := BuildLive.home(hid) if site == null else {}   # O11 step 6: still going up when the game was saved
-		if site == null and (_stage_new and not _built.has(hid) or not under.is_empty()):
+		if site == null and _stage_new and not _built.has(hid):
 			var hs := h
 			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
 				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
 				hs = h.duplicate()
 				hs["poly"] = Cottages.rect(h.cot_at, float(h.cot_yaw), CM.walls)
 				hs["floors"] = int(CM.floors[0])
-			site = _start_site(hs, key, float(under.get("t", 0.0)))
+			site = _start_site(hs, key)
 		if site != null:
 			site.key = key
 			(house_nodes[key] as Node3D).visible = false
@@ -4761,6 +4733,7 @@ func _draw_preview() -> void:
 			terraces().mark(mb, tw, Color(1.0, 0.9, 0.2, 0.95))
 	if tool == "logistics":                                    # R1: the steps under the pointer, and the ramp they would become
 		ramps().preview(mb)
+		stairs().preview(mb)                                     # N5
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":

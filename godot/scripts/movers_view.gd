@@ -160,7 +160,7 @@ func _build() -> void:
 				continue
 			for gk in so.get("gave", {}):
 				var k := int(str(gk).get_slice("/", 1))
-				if RealCarry.on and LiveFish.on() and NewTime.goods().has(GoodsLive.key_of(str(gk).get_slice("/", 0))):
+				if RealCarry.on and LiveFish.on() and NewTime.foods().has(str(gk).get_slice("/", 0)):
 					continue                                  # RC3: fish is carried by the live carriers (guests below), not acted out a second time
 				if k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk]), "good": str(gk).get_slice("/", 0)})
@@ -332,7 +332,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			dock = sv.at
 		if str(sv.kind) == "trade_post" and post == null:
 			post = sv.at
-	if bool(H.get("sites", true)) and not BuildLive.on():     # (O11 step 6: live carriers bring it)
+	if bool(H.get("sites", true)):
 		for st in field.sites:
 			if int(field.house_town.get(st.id, 0)) != tid:
 				continue
@@ -366,7 +366,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 					var by: Dictionary = Records.latest_by([tid], str(g))
 					var up := int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
 					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
-					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.goods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
+					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.foods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
 						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})
 					if down > 0:
 						out.append({"from": store, "to": at, "units": down, "why": "boat", "good": str(g)})
@@ -376,10 +376,10 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
 	for sv in field.site_list(tid):                            # W1: what came yesterday to a quay, pier or breakwall still being built (N17: or a terrace)
-		if bool(H.get("sites", true)) and not BuildLive.on():
+		if bool(H.get("sites", true)):
 			for g in sv.site.get("came", {}):
 				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
-	if bool(H.get("founding", true)) and not BuildLive.on():
+	if bool(H.get("founding", true)):
 		for sv in field.services:
 			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
