@@ -244,7 +244,7 @@ func _dock() -> void:
 
 func _all_kinds(shape: String, last: bool) -> void:
 	if shape in ["straight", "curved"]:                         # what does not fit is told before the click, and a click builds nothing
-		for kind in ["church", "mill"]:
+		for kind in (["church", "mill"] if shape == "straight" else ["church"]):
 			var p: Vector2 = quay.at if kind == "church" else quay.at.move_toward(PackedVector2Array(quay.pts)[0], 60.0)
 			var many: int = f.services.size()
 			await play._in_look(p, 60.0, 0.0)

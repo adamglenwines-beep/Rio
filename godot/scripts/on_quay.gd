@@ -146,8 +146,22 @@ static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary
 				first = why
 			if tried.size() >= int(cfg.tries):
 				break
-	got.why = first
+	got.why = first if _roomy(K, p, L, R, face) else _too_big(kind, R)
 	return got
+
+
+static func _too_big(kind: String, R: Array) -> String:
+	return str(cfg.words.edge) % [str(Households.cfg.services[kind].name), ceilf(R[2] - R[0]), ceilf(R[3] - R[1]), float(cfg.water)]
+
+
+## Is there paving enough near p at all, whatever stands on it? (If not, that is what to say, not what it would block there.)
+static func _roomy(K: Dictionary, p: Vector2, L: Array, R: Array, face: float) -> bool:
+	for turn: float in [0.0, PI * 0.5]:
+		for i in range(0, _offs.size(), 3):
+			var own := rect(p + (L[0] as Vector2) * _offs[i].x + (L[1] as Vector2) * _offs[i].y, R, face + turn)
+			if Array(own).all(func(c: Vector2) -> bool: return Geometry2D.is_point_in_polygon(c, K.inner)) and not (K.blocks as Array).any(func(b: Array) -> bool: return b[3] == "water" and not Geometry2D.intersect_polygons(own, b[0]).is_empty()):
+				return true
+	return false
 
 
 ## Why it cannot stand just there ("" = it can, as far as room goes).
@@ -165,7 +179,7 @@ static func _why(K: Dictionary, kind: String, at: Vector2, R: Array, yaw: float)
 			if on or b[3] != "water":
 				return b[2]
 	if not on or not Geometry2D.clip_polygons(own, K.inner).is_empty():
-		return str(W.edge) % [str(Households.cfg.services[kind].name), ceilf(R[2] - R[0]), ceilf(R[3] - R[1])]
+		return _too_big(kind, R)
 	for k in K.some:                                            # level ways on from one lane: some may go, one stays
 		if (K.some[k] as Array).all(func(q: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(own, q).is_empty()):
 			return str(W.way) % str(cfg.ways.level)

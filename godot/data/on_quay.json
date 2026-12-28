@@ -46,7 +46,7 @@
  "half_on": 0.35,
  "about_half_on": "A building beside a quay may touch its paving by this much; further on it is told to stand wholly on it or off it.",
  "words": {
-  "edge": "No room: the %s needs %.0f x %.0f m of quay.",
+  "edge": "No room: the %s needs %.0f x %.0f m, %.0f m off the water.",
   "water": "Too near the water: boats need %.0f m.",
   "way": "It would block the %s.",
   "goods": "Goods come and go here.",
