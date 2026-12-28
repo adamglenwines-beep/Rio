@@ -2228,9 +2228,19 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		plan.stores[k]["first"] = first
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var there := StoreRules.tally(T, plan.stores)
-	var far := func(L: Dictionary, k: String) -> float:       # (a door's way is known to the day's sum; only a boat's is looked for)
-		var e := float(known[k].get(str(L.house).get_slice("#", 0), INF)) if str(L.get("park", "")) == "house" else INF
-		return e if not is_inf(e) else _way_eff(L.at, at_key[k], eff)
+	var steered: bool = plan.has("book") and Choices.any(b)
+	var ways := func(L: Dictionary, keys: Array) -> Dictionary:   # {place: effort} (a door's way is known to the day's sum; only a boat's is looked for: to the two nearest in a straight line, unless the player has a say in it. All of them cost 60 ms more in a town with four stores)
+		var out := {}
+		var ask := []
+		for k: String in keys:
+			var e := float(known[k].get(str(L.house).get_slice("#", 0), INF)) if str(L.get("park", "")) == "house" else INF
+			out[k] = float(L.eff) if k == str(L.to) else e if not is_inf(e) else float(_way_cache.get(_eff_key(L.at, at_key[k]), INF))
+			if is_inf(out[k]):
+				ask.append([(at_key[k] as Vector2).distance_squared_to(L.at), k])
+		ask.sort()
+		for i in (ask.size() if steered else mini(ask.size(), 2)):
+			out[ask[i][1]] = _way_eff(L.at, at_key[ask[i][1]], eff)
+		return out
 	for L in plan.landings:
 		var to := str(L.get("to", ""))
 		if not plan.stores.has(to) or bool(L.get("there", false)) or str(L.get("crew", "")) == "porters":
@@ -2238,8 +2248,9 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		var good := str(L.get("good", "fish"))
 		var me := "land:" + str(L.house)
 		var all := []
+		var e_to: Dictionary = ways.call(L, plan.stores.keys())
 		for k in plan.stores:
-			all.append([name_[k], float(L.eff) if k == to else far.call(L, k), k])
+			all.append([name_[k], e_to[k], k])
 		all.sort_custom(func(x, y): return [x[1], x[2]] < [y[1], y[2]])
 		if plan.has("book"):
 			all = Choices.targets(b, good, me, all)
@@ -2250,18 +2261,17 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		var pick: Array = StoreRules.choose(T, plan, there, order, good, stops)
 		if pick[0] != to:
 			L.to = pick[0]
-			L.eff = _way_eff(L.at, at_key[pick[0]], eff)
+			L.eff = float(pick[1]) if not is_inf(float(pick[1])) else _way_eff(L.at, at_key[pick[0]], eff)
 			if carts and str(L.get("park", "")) != "shore":
 				L["cart"] = _cart_way(L.at, at_key[pick[0]])
 		StoreRules.comes(plan, str(pick[0]), good)
 		L["others"] = order.filter(func(o): return o[0] != pick[0] and not is_inf(o[1]))
 		L["far"] = []
 		if not L.has("stock"):
-			for k in sells.get(good, []):
-				if not plan.has("book") or Choices.allows(b, good, me, name_[k]):
-					var e: float = far.call(L, k)
-					if not is_inf(e):
-						L.far.append([e, k, INF])
+			var e_st: Dictionary = ways.call(L, sells.get(good, []).filter(func(k): return not plan.has("book") or Choices.allows(b, good, me, name_[k])))
+			for k in e_st:
+				if not is_inf(e_st[k]):
+					L.far.append([e_st[k], k, INF])
 			L.far.sort_custom(func(x, y): return [x[0], x[1]] < [y[0], y[1]])
 	for li in plan.links:                                      # from a quay, or from the loose heap: the nearest that has room
 		if not plan.stores.has(str(li.to)) or li.has("named") or not (str(li.from).begins_with("quay:") or str(li.from) == StockLive.HEAP):
@@ -2396,10 +2406,14 @@ func angling() -> Angling:
 
 ## The effort of the way between two spots, found once and kept while the lanes stay the same.
 func _way_eff(a: Vector2, b: Vector2, eff: Callable) -> float:
-	var k := "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
+	var k := _eff_key(a, b)
 	if not _way_cache.has(k):
 		_way_cache[k] = eff.call(a, b)
 	return float(_way_cache[k])
+
+
+static func _eff_key(a: Vector2, b: Vector2) -> String:
+	return "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
 
 
 ## N5b: how hard a cart's own way is.

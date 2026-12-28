@@ -164,7 +164,11 @@ static func choose(T: Dictionary, P: Dictionary, there: Dictionary, stores: Arra
 		for s in stores:
 			var h: Dictionary = there.get(str(s[0]), {})
 			var S: Dictionary = P.stores.get(str(s[0]), {})
-			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), int(h.get("", 0)), _kept(S, h, good) if not S.is_empty() else Vector2i.ZERO, u) > 0:
+			var used := int(h.get("", 0))
+			var full: bool = not S.is_empty() and used >= int(S.most)
+			if full and (not u or used == int(S.most)):         # (as in room: nobody need count what is kept free)
+				continue
+			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), used, _kept(S, h, good) if not S.is_empty() and not full else Vector2i.ZERO, u) > 0:
 				return s
 	return stores[0]
 
@@ -209,7 +213,9 @@ static func comes(P: Dictionary, store: String, good: String) -> void:
 ## The spaces to be left for the other goods: x = so that each that is brought here can reach its first number, y = so that there is room for the first crates of each (first_of). h: {good: crates there and on their way}.
 static func _kept(S: Dictionary, h: Dictionary, good: String) -> Vector2i:
 	var n := Vector2i.ZERO
-	for L: Array in _lows(S, ""):
+	if not S.has("lows_0") or int(S.lows_0[0]) != (S.get("goods", {}) as Dictionary).size():   # (more goods are added while the plan is made)
+		S["lows_0"] = [(S.get("goods", {}) as Dictionary).size(), _lows(S, "")]
+	for L: Array in S.lows_0[1]:
 		if L[0] != good:
 			var is_ := int(h.get(L[0], 0))
 			n += Vector2i(maxi(0, L[1] - is_), maxi(0, L[4] - is_)) * int(L[3])
