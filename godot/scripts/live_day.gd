@@ -385,7 +385,7 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.keep_back = int(li.get("keep_back", 0))
 	e.fill = int(li.get("fill", -1))
 	e.why = str(li.get("why", "bought"))
-	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("late", ""), li.get("beasts", false)], li, false)
+	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("late", ""), li.get("beasts", false), li.get("keep", [])], li, false)
 	e.cls = int(li.get("cls", GoodsLive.class_of(e.good)))
 	e.no = links.size()
 	e.turn = int(li.get("turn", -1))                           # (step 6: turn = begun as the how many-th; wait = the place whose waiting counts for own)
