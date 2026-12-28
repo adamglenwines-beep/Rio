@@ -61,6 +61,11 @@ func run(main) -> void:
 			print("Bay: NO PLACE FOUND")
 			m.get_tree().quit(1)
 			return
+		if QA.has("unload"):                                     # only what a boat brings; --dock: with the town's own landings left as they are, to compare
+			await _unload()
+			print("Bay: %d checks, %d failed" % [checks, bad])
+			m.get_tree().quit()
+			return
 		await _look_round("")
 		if QA.has("once"):
 			m.get_tree().quit()
@@ -516,37 +521,50 @@ func _unload() -> void:
 		print("Bay: NO SECOND TOWN with a landing: nothing is brought")
 		return
 	var mine := _piers()
-	f.services = f.services.filter(func(s): return int(s.get("town", 0)) != tid or not str(s.kind) in ["dock", "pier", "quay", "dockhouse"] or mine.any(func(p): return is_same(p, s)))
+	if not QA.has("dock"):
+		f.services = f.services.filter(func(s): return int(s.get("town", 0)) != tid or not str(s.kind) in ["dock", "pier", "quay", "dockhouse"] or mine.any(func(p): return is_same(p, s)))
 	Routes.ready()
 	RealCarry.ready()
 	Routes.list = Routes.list.filter(func(q): return int(q.to) != tid and int(q.from) != tid)
 	var from := int(others[0])
-	var good := QA.arg("good", "stone")
+	var good := QA.arg("good", "lemons")      # (stone or wood: town270's store houses are full and take none, at its old dock neither)
 	Routes.list.append({"id": 990, "from": from, "to": tid, "good": good, "boat": "gozzo", "days": 0, "waiting": 0, "last": 0, "every": 1})
 	f.refresh()
 	await quiet()
 	f.moorings().refresh()
 	var dock = f._dock_of(tid)
-	check(dock != null and mine.any(func(p): return is_same(p, dock)), "the pier on the wall is the town's landing now")
+	if not QA.has("dock"):
+		check(dock != null and mine.any(func(p): return is_same(p, dock)), "the pier on the wall is the town's landing now")
 	var sp: Dictionary = f.moorings().spot("visit:990")
 	var at_pier := mine.any(func(p): return sp.has("at") and Piers.dist(Piers.line_of(p, 0.0), sp.at) < 6.0)
-	check(at_pier, "the boat that brings goods ties up at a pier on the wall: %s" % str(sp))
+	if not QA.has("dock"):
+		check(at_pier, "the boat that brings goods ties up at a pier on the wall: %s" % str(sp))
 	print("Bay: at the piers on the wall: %s" % str(_berths()))
-	var brought := 0
 	var over := {}
+	var landed := 0                                            # of that good: laid down on the landing by the boat, and taken away from there by carriers
+	var fetched := 0
+	var lay := 0
 	for d in 5:
 		var d0 := Coin.rent_days
 		Towns.book(from).stock[good] = 400
 		while Coin.rent_days == d0:
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
 			var T: Dictionary = LiveFish.towns.get(tid, {})
+			var lies := 0
+			for k in T.get("places", {}):
+				if BoatsLive.is_landed(str(k)):
+					for b in T.places[k]:
+						lies += int(b[0]) if str(b[2]) == good else 0
+			landed += maxi(0, lies - lay)
+			fetched += maxi(0, lay - lies)
+			lay = lies
 			for ld in T.get("loads", []):
 				if BoatsLive.is_landed(str(ld.from)) and not over.has(str(ld.get("id", ld.from))):
 					over[str(ld.get("id", ld.from))] = [str(ld.from), str(ld.to), str(ld.items)]
 		var B := Towns.book(tid)
-		brought = int(B.get("brought", {}).get(good, 0))
-		print("Bay: day %d: the route %s; loads from the landing so far: %d; brought: %s, in store %s" % [d, str(Routes.list.back().get("last", 0)), over.size(), str(B.get("brought", {})), str(B.stock.get(good, 0))])
+		print("Bay: day %d: the route %s; loads from the landing so far: %d; %s laid down there: %d, fetched: %d, lies there: %d; in store %s" % [d, str(Routes.list.back().get("last", 0)), over.size(), good, landed, fetched, lay, str(B.stock.get(good, 0))])
 		await m.get_tree().process_frame
+	check(landed > 0 and fetched > 0, "the boat's %s is laid down on the pier and fetched: %d, %d" % [good, landed, fetched])
 	var ends := 0
 	for k in over:
 		ends += 1 if BoatsLive._spot(over[k][0]).distance_to(dock.at) < 1.0 else 0
