@@ -80,15 +80,22 @@ static func line(ids: Array, R: Dictionary, A: Dictionary, old: Dictionary) -> D
 static func need_of(key: String) -> String:
 	if Households.cfg.needs.has(key):
 		return key
+	if NewTime.foods().has(key):                                # (salted fish is kept in store, but it is eaten)
+		return "food"
 	for g in Trades.cfg.goods:
 		if Trades.cfg.goods[g] is Dictionary and Records.day_key(str(g)) == key:
 			return str(Trades.cfg.goods[g].get("need", ""))
 	return ""
 
 
-## Is there as much of it as all the families here take, so that more makers would not help? A food: on each of the last three nights as much food of any kind was left over as families went without.
+## Is there as much of it as all the families here take, so that more makers would not help? A food: its makers can feed all, and on each of the last three nights as much food of any kind was left over as families went without.
 static func has_enough(C: Dictionary, tid: int, key: String, need: String, g: String) -> bool:
 	if need == "food":
+		var could := 0.0
+		for food in NewTime.foods():
+			could += float(FirstCause.supply(C, food).could)
+		if could < (C.fams as Array).size():                     # (fewer crates a day than families: more of any food helps)
+			return false
 		var days: Array = Records.days.get(tid, [])
 		for day in days.slice(-3):
 			var left := 0.0

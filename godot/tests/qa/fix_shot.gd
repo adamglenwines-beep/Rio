@@ -13,6 +13,7 @@ func run(m) -> void:
 	var step := float(Coin.cfg.rent.every_seconds) / 240.0
 	for d in 2:
 		var d0 := Coin.rent_days
+		print("Fix shot: day %d" % d)
 		while Coin.rent_days == d0:
 			f._play_tick(step)
 	f.refresh(false)
