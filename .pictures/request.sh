@@ -1,5 +1,6 @@
-AT='/home/user/wt/hand'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/leaf'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-leaf'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/hand-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/leaf/p3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/leaf/two.sh' 'p3' 'vulkan' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/leaf/pic.gd')
+export QUIET='1500'

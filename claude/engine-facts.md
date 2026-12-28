@@ -506,3 +506,7 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
   trousers and 8 recorded folds. 99 % of points within 11 mm, worst 43 mm. A blind judge could not tell them apart from 1.7 m.
 - Bones of the figure alone are not enough: loose trousers stay up to 154 mm off. Extra bones for the clothes cost less memory than more folds. Fit the skin first and alone, then the clothes. Put the kept moments closer together where he is swift.
 - Drawing one man took 8.5 ms in place of 6.5 with a processor standing in for a graphics card. **Not measured on a real card.** On in the game since v1.441 for the man who tosses the rope; start word `--pointtoss` for the old way; tool `tools/kit/people/bones/pack_bones.py`.
+
+## Two traps when testing (28 Dec 2026, HI1 and TREE1)
+- The sea's paint IS its `material_override` (`scripts/sea.gd`): a test that paints things grey must put back the material that was there, not `null`. Tests 010, 012 and 015 on Adam's PC did not, and timed a blank sea from halfway on.
+- `lod_bias` 128 does not protect leaf cards from Godot's simplifying; only `generate_lods=false` in the model's `.import` file does.
