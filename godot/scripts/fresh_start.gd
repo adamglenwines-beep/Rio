@@ -906,6 +906,19 @@ func _keep_back(plan: Array) -> void:
 	_kept = want
 
 
+## FOOD1: one number of the data files changed for this game: "file/key/key=number".
+func _try_number(what: String) -> void:
+	for c in [Coin, Trades, Households]:
+		c.ready()
+	var keys := what.get_slice("=", 0).split("/")
+	var at: Dictionary = {"coin": Coin.cfg, "trades": Trades.cfg, "households": Households.cfg}[keys[0]]
+	for i in range(1, keys.size() - 1):
+		at = at[keys[i]]
+	assert(at.has(keys[-1]))
+	print("Fresh start: TRYING %s = %s (it is %s)" % [what.get_slice("=", 0), what.get_slice("=", 1), str(at[keys[-1]])])
+	at[keys[-1]] = float(what.get_slice("=", 1))
+
+
 ## The ready houses of a town that leave alone what is kept back. Returns how many moved up.
 func _approve_but(tid: int) -> int:
 	var n := 0
@@ -1032,6 +1045,12 @@ func run(f: PlotField, days_most := -1) -> bool:
 		field.get_viewport().disable_3d = not OS.get_cmdline_user_args().has("--freshlook")   # the picture is not needed for the clicks, and is most of the time without a good graphics card
 		Engine.time_scale = 0.0                               # the clock stands still while he clicks: the days go by below, so the same clicks give the same game on a slow computer and on a fast one
 	OwnFood.on = not OS.get_cmdline_user_args().has("--freshfoodold")   # FOOD1: old against new: makers of food eat only their own
+	var play_on := 0                                          # FOOD1: --freshon=N: so many days longer after the plan is done, to see what the coin does then
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--freshon="):
+			play_on = int(a.trim_prefix("--freshon="))
+		if a.begins_with("--freshtry="):                      # and --freshtry=coin/upkeep/crowd_extra=0.6: one number of the rules other than it is, in this game only
+			_try_number(a.trim_prefix("--freshtry="))
 	var plan: Array = cfg.plan
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var ticks := int(cfg.ticks_per_day)
@@ -1121,8 +1140,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 		_record()
 		if step_i >= plan.size():
 			after += 1
-			if after > int(cfg.coin.days_after):
-				if (cfg.marks as Dictionary).keys().all(func(k): return marks.has(k)) or after > int(cfg.coin.days_after) + int(cfg.coin.days_more):
+			if after > int(cfg.coin.days_after) + play_on:
+				if (cfg.marks as Dictionary).keys().all(func(k): return marks.has(k)) or after > int(cfg.coin.days_after) + play_on + int(cfg.coin.days_more):
 					break
 				var post := TradePost.of(Towns.book(int(towns[0])))   # C1: something not reached yet: he plays on a little, and leaves the ship room for it
 				for g in cfg.coin.ship_less:
