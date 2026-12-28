@@ -956,7 +956,7 @@ func _close_second() -> void:
 ## The words on the Place button: what it places and, in the game, what that costs.
 func place_text() -> String:
 	var t := str(Households.cfg.services[place_kind].name)
-	t += " (%s)" % Coin.price(place_kind)
+	t += " (%s)" % PlaceRules.price_words(place_kind, PlaceRules.picked(place_kind))
 	return t
 
 
@@ -1471,7 +1471,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			docks += 1 if str(o.kind) == "dock" else 0
 		body.text = "A pier%s, %.1f m long, %s. Fishing families near it land their whole catch here, as at a dock.\nIts harbour: %.0f m of deck in all (%s%d pier%s joined together).%s" % [
 			(" of " + str(Towns.book(int(s.get("town", 0))).name)) if str(Towns.book(int(s.get("town", 0))).name) != "" else "", Piers.length(int(s.get("n", 1))),
-			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a breakwall" if str(s.from) == "wall" else "built out from a dock or pier",
+			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a dock or pier",
 			float(hb.metres), "the dock and " if docks > 0 else "", int(hb.piers), "" if int(hb.piers) == 1 else "s",
 			("\nIt cost %s; deleting it gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if s.kind == "pier" and berths_on and land == "island":   # H2
@@ -2771,6 +2771,12 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
+	var calm_btn := _button(more_box, "", "LOOK3: the slabs of the piazzas: new = smaller, and closer to each other in colour; old = as they were. Looks only", func(): pass)
+	calm_btn.name = "PiazzaStones"
+	calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old")
+	calm_btn.pressed.connect(func() -> void:
+		StoneWall.set_calm(not StoneWall.calm, mats)
+		calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old"))
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
