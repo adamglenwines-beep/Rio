@@ -76,6 +76,7 @@ func run(main) -> void:
 	f.moorings().refresh()
 	check(_berths() == was.berths, "and so are the boats' berths there: %s, %s" % [str(was.berths), str(_berths())])
 	await _look_round(" (loaded)")
+	await _short()
 	await _second()
 	await _unload()
 	await _away()
@@ -387,13 +388,50 @@ func _over_boats() -> void:
 	print("Bay: walls drawn over boats' places: %d" % done)
 
 
+## With too little wood in store a pier on the wall is begun, its loads are carried out along the wall, and it is a pier once they are there.
+func _short() -> void:
+	var P: Dictionary = _piers()[0]
+	var a: Vector2 = P.at
+	var b: Vector2 = a + P.dir * float(int(P.n) * Piers.unit())
+	check(f.remove_service(P.at, P), "a pier can go")
+	await quiet()
+	var B := Towns.book(int(_wall().town))
+	var had: Dictionary = B.stock.duplicate()
+	B.stock["wood"] = 2
+	var plan: Dictionary = f.pier_plan(BreakwallWay.at(PackedVector2Array(_wall().pts), BreakwallWay.along(PackedVector2Array(_wall().pts), a)[0]), b)
+	check(str(plan.why) == "" and str(plan.get("short", "")) != "", "short of wood it may be begun: %s" % str(plan))
+	check(f.place_pier(plan) == "", "it is begun")
+	await quiet()
+	var s: Dictionary = f.services[-1]
+	check(s.has("site") and str(s.kind) == "pier" and not f.is_landing(s), "it is a site, and no boat calls yet")
+	if not s.has("site"):
+		return
+	var foot: Vector2 = f.site_foot(s)
+	var way: PackedVector2Array = f.track_way(B.at, foot)
+	check(Breakwall.dist(_wall().pts, foot) < 2.6 and way.size() > 1 and way[-1].distance_to(foot) < 2.5, "its wood is carried out to it along the wall: %s, %s" % [str(foot), str(way.slice(-2))])
+	check(f.cannot_remove(f.services.find(_wall())) != "", "and the wall stays while it is being built")
+	B.stock = had
+	for d in 8:
+		if not s.has("site"):
+			break
+		var d0 := Coin.rent_days
+		while Coin.rent_days == d0:
+			f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+		await m.get_tree().process_frame
+		B.stock["wood"] = maxi(int(B.stock.get("wood", 0)), 200)
+		B.stock["stone"] = maxi(int(B.stock.get("stone", 0)), 200)
+	check(not s.has("site") and f.is_landing(s), "some days later it is a pier, and boats call: %s" % str(s.get("site", {})).left(300))
+	await quiet()
+
+
 ## A second wall that begins at the end of the first, and one that comes to it from the open sea side.
 func _second() -> void:
 	var W := _wall()
 	var P := _piers()
 	var end: Vector2 = W.pts[-1]
 	var w := (end - (W.pts[-2] as Vector2)).normalized()
-	check(f.remove_service(P[2].at, P[2]), "the pier at its end can go")
+	P.sort_custom(func(a, b): return (a.at as Vector2).distance_to(end) < (b.at as Vector2).distance_to(end))
+	check(f.remove_service(P[0].at, P[0]), "the pier at its end can go")
 	await quiet()
 	for turn: float in [0.0, 25.0, -25.0, 50.0, -50.0, 80.0, -80.0]:
 		var clicks := [end, end + w.rotated(deg_to_rad(turn)) * 14.0]
