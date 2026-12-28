@@ -3,7 +3,7 @@ extends RefCounted
 ## at every speed of --speeds: the end of a day, a house's function changed, a shrine placed, a road finished, each --rounds= times. The picture of the island is not drawn: the scripts' share only.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/stops.gd [--speeds=slow,fastest] [--rounds=2] [--only=day,use,shrine,road] [--each=30]
 ## Lines begin with "Stop10". click = the picture of the click itself; longest = the longest one after it, in the game's own computing time, and what it was made of; done = until ways, plan and drawing
-## have followed. --onego: all in one go (as a run with other switches does it). --each=N: every picture over N ms. --words: the town at the very end. Old against new: the same command, taking turns.
+## have followed. --check: after each thing, are the ways kept from before (FootWays.led_round) the same as looked for afresh? --onego: all in one go (as a run with other switches does it). --each=N: every picture over N ms. --words: the town at the very end. Old against new: the same command, taking turns.
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
@@ -73,10 +73,35 @@ func watch(what: String, act: Callable) -> void:
 	rest.reverse()
 	print("Stop10: %-7s %-9s | click %4.0f | longest %4.0f, next %.0f %.0f %.0f | done %5d | %s%s" % [tag, what, pics[0][0], rest[0], rest[1], rest[2], rest[3], done, made_of(pics[most][1]), "" if day == int(Records.today) or what == "day" else " (a day ended)"])
 	(sum.get_or_add("%s %s" % [tag, what], []) as Array).append([pics[0][0], rest[0]])
+	if QA.has("check"):
+		check()
 	if QA.arg("each") != "":
 		for i in pics.size():
 			if pics[i][0] > float(QA.arg("each")):
 				print("Stop10:       picture %d: %.0f ms: %s" % [i, pics[i][0], made_of(pics[i][1])])
+
+
+## All ways the towns' plans ask for: with what is kept, and with nothing kept.
+func check() -> void:
+	var got := []
+	var t := []
+	for fresh in [false, true]:
+		f._way_cache = {}
+		f._land_ways = {}
+		f._cart_ways = {}
+		f._led_near = {}
+		if fresh:
+			f.feet()._done = [{}, {}]
+		t.append(Time.get_ticks_msec())
+		for tid in LiveFish.towns:
+			f.live_plan(int(tid))
+		got.append(f._land_ways.duplicate())
+	t.append(Time.get_ticks_msec())
+	var bad := 0
+	for k in got[1]:
+		if got[0].get(k) != got[1][k]:
+			bad += 1
+	print("Stop10 check: %d ways, %d other than afresh; %d ms with what is kept, %d ms afresh" % [got[1].size(), bad + absi(got[0].size() - got[1].size()), t[1] - t[0], t[2] - t[1]])
 
 
 func day() -> void:

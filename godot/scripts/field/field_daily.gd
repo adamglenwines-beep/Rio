@@ -869,7 +869,7 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 		_fn = FreezeLog.fine("way: by the lanes", _fn)
 		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 		_fn = FreezeLog.fine("way: shorter", _fn)
-		_land_ways[key] = feet().round_houses(feet().round_pans(feet().round_terraces(w)))
+		_land_ways[key] = feet().led_round(w)
 		if feet().led.has_area():
 			_led_near[key] = feet().led
 		FreezeLog.fine("way: round terraces", _fn)
@@ -921,7 +921,7 @@ func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	if w.size() < 2:                                           # (it goes as those on foot do)
 		await way_ahead(a, b, breathe)
 	else:
-		await feet().round_houses_ahead(feet().round_pans(w), _as_long_as(seen, breathe))
+		await feet().round_cart_ahead(w, _as_long_as(seen, breathe))
 	if _walk_marks() == seen:
 		cart_way(a, b)
 
@@ -1011,12 +1011,13 @@ func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 			return PackedVector2Array([a, b])
 		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
 		if w.size() >= 2:
-			w = feet().round_pans(w)
-			var round_ := feet().round_houses(w)                   # (O11: round a house only where a cart can go: no steps, nor steeper than what it goes up anyway)
+			var round_ := feet().led_round(w, true)
+			var led := feet().led
+			w = feet().round_pans(w)                   # (O11: round a house only where a cart can go: no steps, nor steeper than what it goes up anyway)
 			if round_ != w and feet().steepest(round_) <= maxf(float(Carrying.cfg.get("cart_grade", 0.2)), feet().steepest(w)) and not range(round_.size() - 1).any(func(i): return stairs().over(round_[i], round_[i + 1])):
 				w = round_
-			if feet().led.has_area():
-				_led_near[key] = feet().led
+			if led.has_area():
+				_led_near[key] = led
 			_land_ways[key] = w
 		else:
 			_land_ways[key] = track_way(a, b)
