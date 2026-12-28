@@ -221,7 +221,7 @@ func _lay(e: Array) -> void:
 		var terraced := not tw.is_empty()
 		var walls := Terraces.some and range(0, int(s) + 1).any(func(a): return range(0, int(s) + 1).any(func(b): return not Terraces.walls_at(Vector2(x0 + a, z0 + b)).is_empty()))    # K7
 		var T: Dictionary = cover.use.C.two.tufts            # LOOK23C
-		var tufted := used and near_built and not walls and not terraced and not cliff and GroundCover.GroundUse.two() and float(T.share) > 0.0
+		var tufted := used and near_built and not walls and not terraced and GroundCover.GroundUse.two() and float(T.share) > 0.0
 		var may := []                                         # [which clump, its cell, where, how big as a tuft]
 		var barest := PackedFloat32Array()                    # the barest earth found in each of 10 x 10 cells
 		barest.resize(100)
@@ -292,7 +292,7 @@ func _lay(e: Array) -> void:
 			var up := Vector3(-gx, 1.0, -gz).normalized()
 			var bs := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)
 			bs = Basis(Quaternion(Vector3.UP, up)) * bs
-			if tufted and y >= float(T.lowest) and rng_t.randf() < float(T.share):
+			if tufted and y >= float(T.lowest) and not (cliff and near[iz * m + ix] > 0) and rng_t.randf() < float(T.share):
 				may.append([xf.size(), cell, p, lerpf(float(T.size[0]), float(T.size[1]), rng_t.randf() * rng_t.randf())])
 			xf.append(Transform3D(bs, Vector3(p.x, y, p.y) - mid))
 		if not may.is_empty():                                # LOOK23C: the clumps beside worn earth, in groups, are low tufts: the same grass, bigger; they come first, so they show from far off too

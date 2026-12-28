@@ -452,4 +452,4 @@ func track_at(p: Vector2) -> float:
 ## LOOK23C: may a clump of grass beside worn earth be a low tuft here: in groups, off the tracks, clear of lanes, houses and yards?
 func tuft_at(p: Vector2, size: float) -> bool:
 	var T: Dictionary = C.two.tufts
-	return cover._noise_at(p.x * 0.23 + 0.41, p.y * 0.23 + 0.09) > float(T.patch) and at(p) > 0.03 and track_at(p) < 0.25 and cover._room(p, size * float(T.free), 0.8)
+	return cover._noise_at(p.x * 0.23 + 0.41, p.y * 0.23 + 0.09) > float(T.patch) and at(p) > 0.03 and track_at(p) < 0.5 and cover._room(p, size * float(T.free), 0.8)

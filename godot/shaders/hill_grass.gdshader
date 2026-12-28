@@ -46,12 +46,13 @@ void vertex() {
 	tip *= mix(0.62, 1.38, own_tone);
 	// LOOK23C: the big ones are the tufts beside worn earth: a deeper green, as the painted grass there, and they keep their height and colour further off
 	float tuft = smoothstep(1.4, 1.46, length(MODEL_MATRIX[0].xyz));
-	tip = mix(tip, mix(green, straw, 0.12 + 0.4 * COLOR.r) * mix(0.75, 1.15, own_tone), tuft * 0.75);
+	tip = mix(tip, mix(green, straw, 0.1 + 0.35 * COLOR.r) * mix(0.6, 1.05, own_tone), tuft * 0.85);
 	c = mix(c, c * vec3(0.62, 0.7, 0.5), tuft);
 	float fades = away * (1.0 - 0.7 * tuft);
 	col = mix(c * mix(0.42, 0.85, fades), mix(tip * 1.12, c * mix(0.8, 1.2, own_tone), fades * 0.65), up) * mix(0.78 + 0.44 * COLOR.g, 1.0, away * 0.6);
 	// wider with distance, so a blade never gets thinner than the picture can show; lower towards the end of the range
-	VERTEX += NORMAL * UV.x * blade_w * (1.0 + 2.6 * away);
+	VERTEX.xz *= 1.0 - 0.45 * tuft;          // (a tuft grows close together, with broader leaves, or it is a few loose hairs)
+	VERTEX += NORMAL * UV.x * blade_w * (1.0 + 2.6 * away) * (1.0 + 1.1 * tuft);
 	VERTEX.y *= mix(1.0, 0.12, smoothstep(range_m * mix(0.55, 0.8, tuft), range_m * 0.97, d));
 	float t = sea_now * 1.3 + root.x * 0.35 + root.z * 0.27;
 	VERTEX.x += sin(t) * 0.03 * up * up;
