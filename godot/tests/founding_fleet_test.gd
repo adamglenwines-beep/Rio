@@ -63,5 +63,5 @@ func _init() -> void:
 	Voyages.list[1].erase("loading")
 	Voyages.go(100.0)
 	ok(Voyages.landed().map(func(v): return v.id) == [1, 3] and Voyages.list.size() == 1, "the first is there, the second still on its way")
-	print("Founding fleet: %d checks, %s" % [checks, "all passed" if failed == 0 else "%d FAILED" % failed])
+	print("Founding fleet tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)
