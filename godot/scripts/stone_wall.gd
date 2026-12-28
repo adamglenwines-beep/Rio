@@ -99,7 +99,6 @@ static func _live(m: ShaderMaterial, yes: bool) -> void:
 		if V[k] is float:
 			m.set_shader_parameter(k, V[k])
 	m.set_shader_parameter("grime", Color(V.grime[0], V.grime[1], V.grime[2]))
-	m.set_shader_parameter("lift", Vector3(V.lift[0], V.lift[1], V.lift[2]))
 
 
 ## The same for a floor without an edge of its own that lies in the middle of a piazza (the one round the well).

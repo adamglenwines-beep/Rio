@@ -213,8 +213,8 @@
   "on": true,
   "slabs": {"tile_m": 2.4, "vary": 0.14, "warm": 0.05, "hue_keep": 0.12, "punch": 0.3, "joint_dark": 0.62, "depth": 0.022},
   "life": {
-   "about": "LOOK3, second round (28 Dec 2026): large soft differences on a piazza's slabs, so that the floor is not one even sheet from high up; never between one stone and the next. Metres and shares. way_w, way_light = half the width of the ways people tread from stall to stall and to the stairs and lanes, and how much paler they are; rest_dark = how much darker the floor is where few walk; under_r, under_dark = the dirt round and under a stall; wide_m, wide_dark = the broad uneven band of dirt along the edge; cloud = how much one part of the floor differs from another; moss = how green the shady (south) side of that band is; grime = the brown a dirty floor turns to [r, g, b]; lift = the whole floor times this [r, g, b] (third round, LOOK23C: in deep shade it was too dark and too brown, so less dirt, a paler brown and a little lift). All of it goes with the switch.",
-   "way_w": 1.7, "way_light": 0.19, "rest_dark": 0.03, "under_r": 1.9, "under_dark": 0.23, "wide_m": 3.5, "wide_dark": 0.21, "cloud": 0.09, "moss": 0.45, "grime": [0.97, 0.91, 0.82], "lift": [1.13, 1.14, 1.12]
+   "about": "LOOK3, second round (28 Dec 2026): large soft differences on a piazza's slabs, so that the floor is not one even sheet from high up; never between one stone and the next. Metres and shares. way_w, way_light = half the width of the ways people tread from stall to stall and to the stairs and lanes, and how much paler they are; rest_dark = how much darker the floor is where few walk; under_r, under_dark = the dirt round and under a stall; wide_m, wide_dark = the broad uneven band of dirt along the edge; cloud = how much one part of the floor differs from another; moss = how green the shady (south) side of that band is; grime = the brown a dirty floor turns to [r, g, b]. All of it goes with the switch.",
+   "way_w": 1.7, "way_light": 0.1, "rest_dark": 0.08, "under_r": 1.9, "under_dark": 0.2, "wide_m": 3.5, "wide_dark": 0.2, "cloud": 0.1, "moss": 0.45, "grime": [0.92, 0.83, 0.71]
   }
  },
  "wear": {
