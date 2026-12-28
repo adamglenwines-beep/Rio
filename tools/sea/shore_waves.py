@@ -5,7 +5,8 @@ For every island one picture, laid out exactly like its depth file (data/islands
   first number   seconds: the crest of a wave passes this spot so much later than it passed the starting line (whole beats taken off). Where the number grows
                  slowly the waves run fast. Lines of equal seconds ARE the crests, so waves turn to face the beach by themselves: they run slower in shallow water.
   second number  0.. 1: how much of the swell comes in here: 1 on open coast that faces it, little in a cove, behind a headland, on the far side of an island.
-The islands' ground never changes shape, so this is worked out once, here; walls and quays built in play are laid over it by scripts/shore_waves.gd.
+The islands' ground never changes shape, so this is worked out once, here; walls and quays built in play are laid over it by scripts/calm.gd (which also
+tells how fast boats unload by it) and scripts/shore_waves.gd (the picture).
 
 The first wave of data/water.json (rolling, the preset in use) is the swell: its direction, its length and its beat. Change those and run this again
 (godot/tests/shore_waves_test.gd says so if you forget).   python3 tools/sea/shore_waves.py [--look DIR]        about 20 seconds
@@ -109,6 +110,7 @@ def island(name, at, half, margin):
     share = open_share(land, dirs, wt, 200.0)
     E = soft(share, ~land, N['share_soft']); E = np.where(land, soft(E[near[0], near[1]], np.ones_like(land), 2.0), E)
     E = N['least'] + (1 - N['least']) * np.clip(E / N['full'], 0, 1)
+    t = np.clip((off - N['fade'][0]) / (N['fade'][1] - N['fade'][0]), 0, 1); E += (1 - E) * t * t * (3 - 2 * t)      # further out it is the open sea again (BW1: said here, so that boats and picture have one number)
     cut = slice(pad, pad + side); T = T[cut, cut]; E = E[cut, cut]
     T -= beat * round(float(np.median(T)) / beat)
     out = np.stack([T, np.round(E * 255) / 255], 2).astype('<f2')
