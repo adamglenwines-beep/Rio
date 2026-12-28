@@ -16,6 +16,8 @@
  "smooth": 1.0,
  "moved_about": "When the edge under it moves by no more than this (a road drawn anew, a piazza made larger) the flight moves with it; further, and it is gone.",
  "moved": 1.5,
+ "prefer_about": "N5b (Adam: people should actually walk on placed stairs): everybody on foot goes over stairs he placed where that is at most this much further than the shortest way: share = part of the way, most = metres. 0 = only where they are the shortest way.",
+ "prefer": {"share": 0.2, "most": 30.0},
  "cost_about": "Stone for one step; at least 1 for a flight. back = the share of it that comes back when it is taken away later (Ctrl+Z at once: all of it).",
  "stone_per_step": 0.25, "back": 0.5,
  "show_about": "The flight under the pointer: ok = it can be built, no = it cannot, own = one that stands: red, green, blue, how solid. lift = metres over the stones.",

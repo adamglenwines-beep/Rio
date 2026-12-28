@@ -515,6 +515,7 @@ func walk_facts() -> Dictionary:
 			_cart_ways = {}
 			_way_cache = {}
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
+		stairs().tell_ends()                                    # N5b
 	return _walk
 
 
