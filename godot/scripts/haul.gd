@@ -156,7 +156,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 		if not in_cell.has(c):
 			in_cell[c] = PackedInt32Array()
 		in_cell[c].append(i)
-	if not hh._kept.has("gaps"):                                # (kept with this road map: another one has other points) a break in a road: from each lane's end straight to the nearest point of every other network near it
+	if not hh.has_meta("gaps"):                                 # a break in a road: from each lane's end straight to the nearest point of every other network near it
 		var gaps := {}
 		var reach := float(cfg.roads.get("gap_most", 60.0))
 		for i in hh._p.size():
@@ -181,8 +181,8 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 						if not gaps.has(pr[0]):
 							gaps[pr[0]] = []
 						gaps[pr[0]].append([pr[1], e])
-		hh._kept["gaps"] = gaps
-	var gaps: Dictionary = hh._kept.gaps
+		hh.set_meta("gaps", gaps)
+	var gaps: Dictionary = hh.get_meta("gaps")
 	var hs := {}
 	var h_at := func(c: Vector2i) -> float:
 		if not hs.has(c):
