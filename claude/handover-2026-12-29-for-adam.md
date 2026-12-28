@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.505).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.506).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -46,6 +46,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.503, the dock's New town page (UI6):** pick a spring on the map, choose what to take, send several boats at once. The old way (load first, then Build, Well) is gone; Build, Well on a spring across the sea opens this page.
 - **v1.504, vegetables, wood, wicker and iron (AS1, parts 2 and 3):** six vegetables from your cut-outs; 38 things with real wood, weave or iron; a new bench and a new cafe table with chairs.
 - **v1.505, no stop a moment after a road or a building:** about a second after such a click one picture took 0.15 s in the test town and 1.1 to 1.4 s in a town of 271 families (cloud); now under 0.15 s.
+- **v1.506, big test towns and the C++ test (O15):** three towns of 271, 469 and 633 families for you to load; reports in `docs/reports/big-towns.md` and `docs/reports/cpp-test.md`. Four small mends found on the way are in this version.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -129,6 +130,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **New town, decided for you:** "Send what fits" takes stone and coin first, then families, food and wood. Boats leave 5 seconds apart, after the last one is loaded. The page starts with 2 families and 6 food. Springs on the town's own island are offered too. A fishing boat you free keeps fishing until it sails; then its families fish from the shore.
 - **Things, decided for you:** the wood is lighter than on Gemini's sheet; the cafe table's top is dark iron as on that sheet, no longer white marble.
 - **Stops, decided for you:** none that you see.
+- **C++, for you to decide:** I would leave it out. It gives the same game, but only about 2 thousandths of a second a picture in big towns, and every such rule would have to be kept twice. The four mends in the scripts do more; I put them in without asking, as nothing you see or count changes.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -218,6 +220,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **New town, what falls short:** with stone or wood aboard it says how long the trip is "after loading", not a time of day. A spring without a name is called "Town 3". The game's messages cover the card's head for a few seconds.
 - **Things, what falls short:** tomatoes show less red from a height; the fruit on the market stalls is still plain; the small pictures on the gap buttons still show the old plants; not timed on your graphics card.
 - **Stops, what falls short:** in a very big town the click itself is still slow, as it was before: 0.5 to 0.9 s for a shrine, 1.5 to 1.9 s for a road (cloud). The day's end is 3 to 15 ms longer than in v1.495.
+- **Big towns, what falls short:** at High your graphics card is the limit, and nothing here helps that. The first 20 to 60 seconds after loading a big town are still slow.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -277,6 +280,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.503 | UI6 | Opus 5.6, high | 19 / 70 | 3.2 | 1 | **365,000** |
 | v1.504 | AS1 | Opus 5.6, medium | 13 / 81 | 3.1 | 1 | **351,000** |
 | v1.505 | Stops2 | Opus 5.6, high | 14 / 101 | 2.2 | 1 | **365,000** |
+| v1.506 | O15 | Opus 5.6, high | 42 / 278 | 7.3 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
