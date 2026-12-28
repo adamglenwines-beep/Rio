@@ -1154,6 +1154,19 @@ static func _plank_mat() -> Material:                         # (the pier's own 
 	return _planks
 
 
+## A board with the grain of the pier's planks along its length (its x), each cut from another part of the picture. (0.5 of the picture a metre along, 2 across: as the planks of the kit.)
+static func _board(mb: MeshBuilder, at: Vector3, size: Vector3, b: Basis, no: float) -> void:
+	var h := size * 0.5
+	var o := Vector2(fposmod(sin(no * 12.9) * 43.7, 1.0), fposmod(sin(no * 7.3) * 91.1, 1.0))
+	for e: Array in [[b.y, b.z, h.y, h.z], [-b.y, b.z, h.y, h.z], [b.z, b.y, h.z, h.y], [-b.z, b.y, h.z, h.y], [b.x, b.y, h.x, h.y], [-b.x, b.y, h.x, h.y]]:
+		var along: Vector3 = b.x * h.x if (e[0] as Vector3).abs() != b.x.abs() else b.z * h.z
+		var c: Vector3 = at + (e[0] as Vector3) * float(e[2])
+		var w: Vector3 = (e[1] as Vector3) * float(e[3])
+		var u := along.length()
+		var v := w.length() * 4.0
+		mb.quad("wood", c - along - w, c + along - w, c + along + w, c - along + w, e[0], Color.WHITE, [o, o + Vector2(u, 0), o + Vector2(u, v), o + Vector2(0, v)])
+
+
 ## BW1: the boards between a breakwall's top and the planks of a pier that starts from it: flat until all of the pier is off the wall, then sloping down.
 func _gangway(root: Node3D, lip: float, deck: float) -> void:
 	Breakwall.ready()
@@ -1167,12 +1180,11 @@ func _gangway(root: Node3D, lip: float, deck: float) -> void:
 		var z := (lip + long) * (i + 0.5) / n
 		var y := lerpf(top, deck, clampf((z - lip) / long, 0.0, 1.0)) + 0.035
 		var tilt := atan((top - deck) / long) if z > lip else 0.0
-		var v := 0.9 + 0.2 * fposmod(sin(i * 12.9 + root.position.x) * 43.7, 1.0)
-		mb.box("wood", Vector3(0, y - 0.03, z), Vector3(half * 2.0 - 0.06 * (i % 3), 0.06, (lip + long) / n - 0.015), Basis(Vector3.RIGHT, tilt), Color(v, v, v))
+		_board(mb, Vector3(0, y - 0.03, z), Vector3(half * 2.0 - 0.06 * (i % 3), 0.06, (lip + long) / n - 0.015), Basis(Vector3.RIGHT, tilt), i + root.position.x)
 	for x: float in [-half + 0.25, half - 0.25]:                # what they are nailed to
 		var a := Vector3(x, top - 0.09, lip)
 		var b := Vector3(x, deck - 0.02, lip + long)
-		mb.box("wood", (a + b) * 0.5, Vector3(0.12, 0.16, a.distance_to(b)), Basis(Vector3.RIGHT, atan((top - deck) / long)), Color(0.8, 0.8, 0.8))
+		_board(mb, (a + b) * 0.5, Vector3(a.distance_to(b), 0.16, 0.12), Basis(Vector3.RIGHT, atan((top - deck) / long)) * Basis(Vector3.UP, PI * 0.5), x)
 	var mi := MeshInstance3D.new()
 	mi.name = "Gangway"
 	mi.mesh = mb.commit({"wood": _plank_mat()})
