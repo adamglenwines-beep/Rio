@@ -232,8 +232,9 @@ func _init() -> void:
 	ok((wk3.fed as Dictionary).size() == int(wk3.stalls[0].sold) and int(wk3.stalls[0].sold) >= 1, "and families buy it there")
 	# the player switches a stall off
 	var store_off := svc("store_house", 12)
-	store_off["off"] = [Vector2(15, -3.0)]
-	var w3: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), store_off]}, hh)
+	var book := {}                                             # O12: in the town's table of choices
+	Choices.set_stop(book, Choices.name_at("store", store_off.at), Choices.name_at("stall", Vector2(15, -3.0)), true)
+	var w3: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), store_off], "choices": book.choices}, hh)
 	ok(int(w3.stalls[0].stock) == 0 and int(w3.goods.fish.in_store) == feeds - 1, "a stall switched off gets nothing; the fish stays in the store")
 	ok((w3.fed as Dictionary).size() == 1, "then only the fisher eats")
 	# two stalls: shared evenly, or all to the one chosen
@@ -241,8 +242,7 @@ func _init() -> void:
 	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": two}, hh)
 	ok(int(w3.stalls[0].stock) + int(w3.stalls[1].stock) == feeds - 1 and absi(int(w3.stalls[0].stock) - int(w3.stalls[1].stock)) <= 1, "two stalls share the store's fish evenly")
 	var pick := svc("store_house", 12)
-	pick["off"] = [Vector2(15, -3.0)]
-	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), svc("fish_stall", 40), pick]}, hh)
+	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), svc("fish_stall", 40), pick], "choices": book.choices}, hh)
 	ok(int(w3.stalls[0].stock) == 0 and int(w3.stalls[1].stock) == feeds - 1, "with one switched off the other gets it all")
 	# a stall beyond the store's reach is not offered
 	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15 + SR + 40.0), svc("store_house", 12)]}, hh)

@@ -422,6 +422,13 @@ def b_pottery():
     IM.pottery()
 
 
+def b_furniture():                                      # O16 (28 Dec 2026): what the furniture maker makes
+    for o in (imp("props/furniture/furniture.glb", keep="Table", loc=(0.21, 0.36, 0), rotz=-8)
+              + imp("props/furniture/furniture.glb", keep="Chair", loc=(-0.13, -0.12, 0), rotz=38)):
+        for v in o.data.vertices:                       # (its legs a little thicker than they are, or they are lost at 28 pixels)
+            v.co += v.normal * 0.008
+
+
 def b_olives():
     IM.olive_twig()
 
@@ -613,6 +620,7 @@ ICONS = {
     "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
              "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
     "pottery": ("A", b_pottery, 18, 24, "A jug with a handle, half glazed in cream, and a small bowl", "new model: icon_models.pottery()", {}),
+    "furniture": ("A", b_furniture, 12, 24, "A rush-seated ladder-back chair and a small table with a drawer", "godot/kit/props/furniture/furniture.glb", {}),
     "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",
                {"roll": -24}),
     # G9 additions
@@ -843,6 +851,12 @@ def write_manifest():
         data["top_bar" if set_ == "A" else "build_cards"][name] = {
             "file": f"res://ui/icons/{name}.png", "master": f"godot/ui/icons/master/{name}.png",
             "size": list(size), "shows": shows, "from": src}
+    if os.path.exists(MANIFEST):                        # pictures made by other scripts (tools/icons/) stay in the list
+        with open(MANIFEST) as f:
+            for group, old in json.load(f).items():
+                if group in ("top_bar", "build_cards"):
+                    for name, entry in old.items():
+                        data[group].setdefault(name, entry)
     with open(MANIFEST, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")

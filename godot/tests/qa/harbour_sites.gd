@@ -202,7 +202,7 @@ func _begin_three() -> void:
 	if not HarbourSite.is_one(s):
 		return
 	check(int(b.purse) == 5000 - int(want.coin), "its coin is paid at once")
-	check(int(b.stock.stone) + int(s.site.stone) == 10 and int(s.site.stone) <= 10, "what the town can spare goes in (%d of 10)" % int(s.site.stone))
+	check(int(b.stock.stone) + int(s.site.stone) + HarbourSite.on_way(s.site, "stone") == 10 and int(s.site.stone) <= 10, "what the town can spare is set aside for it (%d of 10)" % HarbourSite.on_way(s.site, "stone"))
 	check(str(f.note).begins_with("Marked out the quay"), "and it says so")
 	if say:
 		print("  quay, begun: ", f.note, "  houses want ", f.houses_want(0))
@@ -421,7 +421,7 @@ func _one_more() -> void:
 		if f.game_ui.get_node_or_null("AskBox") != null:           # N32: the question before it goes
 			await m.play("play_test")._in_press("Answer0", f.game_ui.get_node("AskBox"))
 	await _frames(6)
-	check(f.services.size() == n - 1 and int(b.stock.stone) == 2 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
+	check(f.services.size() == n - 1 and int(b.stock.stone) == 4 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone that was in it, the 2 that lay aside for it and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
 	if say:
 		print("  given up: ", f.note)
 	await _key(KEY_ESCAPE)
@@ -502,6 +502,7 @@ func _houses_first() -> void:
 func _upgrades_first() -> void:
 	var b := Towns.book(0)
 	var need := float(Households.cfg.move_up_at)
+	_stock(0, 0)                                               # (nothing to move up with yet)
 	Households.cfg.move_up_at = 0.0                            # (every family is content: all houses are ready)
 	var leave := int(Approval.cfg.leave_after_days)
 	Approval.cfg.leave_after_days = 999                        # (this town has no food: after three rounds of eight days nobody would be left to carry)
@@ -529,7 +530,8 @@ func _upgrades_first() -> void:
 		var id := ""
 		var takes := 0                                          # what the first of them takes
 		for d in 8:
-			var works: int = BuildingWorks.list.size()
+			var works: Array = BuildingWorks.list.keys()
+			var more := func() -> bool: return BuildingWorks.list.keys().any(func(k): return not works.has(k))   # (one of the round before may be finished meanwhile)
 			b.stock["stone"] = int(b.stock.stone) + 1
 			Origins.settle_book(b)
 			var said := ""
@@ -538,16 +540,16 @@ func _upgrades_first() -> void:
 					id = str(f.ready_houses(0)[0])
 				f.approve_all_upgrades(0)                          # N6: at the well; one house alone is refused while the town is short
 				said = str(f.upgrade_short.get(0, ""))
-				if BuildingWorks.list.size() == works:
+				if not more.call():
 					check(said.ends_with(str(HarbourSite.cfg.words.by_itself)), "it says that it will move up by itself: " + said)
 			else:
 				f.refresh(false)
-			if went < 0 and BuildingWorks.list.size() > works:
+			if went < 0 and more.call():
 				went = d + 1
 			elif went < 0 and takes == 0 and not Upgrades.waiting.is_empty():
 				takes = Upgrades.waiting.values().map(func(w): return int(w.cost.get("stone", 0))).min()
 			await st._days(1)
-			if went < 0 and BuildingWorks.list.size() > works:     # (clicked once: it moves up as the day ends)
+			if went < 0 and more.call():     # (clicked once: it moves up as the day ends)
 				went = d + 1
 			if say:
 				print("  upgrades %s, day %d: %d stone in store, %d in the breakwall, %d of %d houses being made bigger, kept for houses %s%s. %s" % [way, d + 1, int(b.stock.stone), int(_one("breakwall").site.stone), BuildingWorks.list.size(), Play.families(0),
