@@ -1,12 +1,12 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
+| SH1 with UI4 (the store house: new rules and its card): built, being joined with the house card (wt-shop) | 09:16 | Opus 5.6 | high |
+| The click in big towns: a road or a shrine shows without a wait (O11 fell short there) | 11:00 | Opus 5.6 | high |
+| Second round on goods that do not arrive: fish left to rot, furniture not fetched, fewer families with mixed loads (O11, O16, O12 fell short there) | 11:12 | Opus 5.6 | high |
 | FPS1 with HI1 (what costs frames in a late town; High faster) | 11:32 | Opus 5.6 | high |
-| ST1 (stairs and ramps built stone by stone) | 13:10 | Opus 5.6 | high |
-| BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
-| DAYEND1 (the stop at the end of a day) | 13:35 | Opus 5.6 | high |
-| HC1 (hand carts for the dockworkers) | 13:25 | Opus 5.6 | high |
-| TREE1b (stone pine, round 2) | 14:05 | Opus 5.6 | medium |
-| LOOK2b (the ground shows use, round 2) | 14:05 | Opus 5.6 | medium |
-| FOOD1 (families that make food, and wrong advice on the production screen) | 14:20 | Opus 5.6 | high |
-| LEAF1 (trees keep their leaves from far off) | 14:45 | Opus 5.6 | medium |
+| LD1 (less route planning after loading) | 11:32 | Opus 5.6 | high |
+| LIM1 (furniture stops at 20, no timber reserve) | 11:32 | Opus 5.6 | medium |
+| LOOK1, then LOOK3 (light sliders; calmer piazza stones) | 11:50 | Opus 5.6 | medium |
+| LOOK2 (the ground shows use) | 11:50 | Opus 5.6 | medium |
+| PL1 (easier placing of buildings) | 12:20 | Opus 5.6 | high |

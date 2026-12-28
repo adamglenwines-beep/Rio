@@ -1,6 +1,5 @@
-AT='/home/user/wt/leaf'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-leaf'
-LIMIT=3420
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-steps'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/leaf/p1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/leaf/two.sh' 'p1' 't' 'vulkan' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/leaf/pic.gd')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/steps/d270.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-steps' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/step_works.gd' '--qasave=town270' '--only=whole,stop,own')

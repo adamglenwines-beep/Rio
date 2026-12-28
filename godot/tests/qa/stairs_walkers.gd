@@ -65,6 +65,7 @@ func via(list: Array, L: Dictionary) -> Array:
 func run(m_) -> void:
 	m = m_
 	f = m.field
+	preload("res://scripts/step_works.gd").at_once()           # (ST1: they stand at once here, as before; step by step: step_works.gd)
 	P = m.play("play_test")
 	MoversView.on = true
 	await frames(12)
