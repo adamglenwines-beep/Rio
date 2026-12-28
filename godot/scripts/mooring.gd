@@ -56,9 +56,9 @@ func boats() -> Array:
 		var d = f._dock_of(tid)
 		var yards := f.town_boatyards(tid)
 		centre[int(tid)] = d.at if d != null else (yards[0].at if not yards.is_empty() else Towns.book(tid).at)
-	for e in f.moored_boats():
-		if bool(e.loaded):
-			out.append(_boat("load:%d" % int(e.town), str(e.kind), int(e.town), centre[int(e.town)], centre[int(e.town)]))
+	for v in Voyages.list:                                     # UI6: a founding boat keeps its place until it casts off
+		if v.has("berth") and str(v.berth.key).begins_with("found:") and Voyages.waits(v) and centre.has(int(v.from)):
+			out.append(_boat(str(v.berth.key), str(v.boat), int(v.from), centre[int(v.from)], centre[int(v.from)]))
 	for r in Routes.list:
 		if Routes.is_land(r) or f._dock_of(int(r.from)) == null or not centre.has(int(r.to)):
 			continue
@@ -88,10 +88,9 @@ func boats() -> Array:
 				out[-1]["beach"] = true
 	var n := {}
 	for e in f.moored_boats():
-		if not bool(e.loaded):
-			var kk := "%d:%s" % [int(e.town), str(e.kind)]
-			n[kk] = int(n.get(kk, 0)) + 1
-			out.append(_boat("idle:%s:%d" % [kk, int(n[kk]) - 1], str(e.kind), int(e.town), centre[int(e.town)], centre[int(e.town)]))
+		var kk := "%d:%s" % [int(e.town), str(e.kind)]
+		n[kk] = int(n.get(kk, 0)) + 1
+		out.append(_boat("idle:%s:%d" % [kk, int(n[kk]) - 1], str(e.kind), int(e.town), centre[int(e.town)], centre[int(e.town)]))
 	for i in out.size():
 		out[i]["i"] = i
 	out.sort_custom(func(a, b): return a.i < b.i if HarbourMaster.is_big(a) == HarbourMaster.is_big(b) and a.ln == b.ln else a.ln > b.ln)
@@ -231,6 +230,14 @@ func known() -> bool:
 ## Has a boat, a dock or the ground by the water changed since the places were given out? (V3)
 func changed() -> bool:
 	return PlotField.land == "island" and _places_sig(boats(), _ground()) != _sig
+
+
+## UI6: the boat that lies here is called something else from now on, and keeps its place.
+func rename(was: String, now: String) -> void:
+	for b in [spots] + Towns.ids().map(func(t): return Towns.book(t).get("berths", {})):
+		if b.has(was):
+			b[now] = b[was]
+			b.erase(was)
 
 
 ## Work out every place again if so. Returns true if any place did change.

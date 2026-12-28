@@ -85,11 +85,14 @@ func _draw() -> void:
 	var all := Rect2(Vector2.ZERO, size)
 	draw_rect(all, CardKit.col("sea"))
 	if picture:
-		draw_texture_rect(_chart, all, false)
+		var sea := rect_of_sea()                                 # (UI6: a part of it, where only a part is shown)
+		draw_texture_rect_region(_chart, all, Rect2((shows.position - sea.position) / sea.size * _chart.get_size(), shows.size / sea.size * _chart.get_size()))
 		for d in dark:
 			var r := Rect2(to_px(d.at - Vector2.ONE * float(d.half)), Vector2.ONE * float(d.half) * 2.0 / shows.size * size).intersection(all)
-			var k := _land.get_size() / size
-			draw_texture_rect_region(_land, r, Rect2(r.position * k, r.size * k), CardKit.col("veil"))
+			if not r.has_area():
+				continue
+			var k := shows.size / size / sea.size * _land.get_size()
+			draw_texture_rect_region(_land, r, Rect2((shows.position - sea.position) / sea.size * _land.get_size() + r.position * k, r.size * k), CardKit.col("veil"))
 	for pass_ in 2:
 		for l in lines:
 			if bool(l.lit) != (pass_ == 1):

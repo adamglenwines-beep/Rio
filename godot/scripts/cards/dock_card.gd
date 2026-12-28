@@ -42,8 +42,18 @@ func close() -> void:
 	f.close_picker()
 
 
-## Another page, or the same one anew.
+## UI6: without the boats along the top (a page that has its own).
+func bare_left() -> void:
+	_fleet.visible = false
+	(_left.get_child(1) as Control).visible = false
+
+
+## Another page, or the same one anew. UI6: New town with no place chosen yet goes to choose one at once.
 func go(to: String) -> void:
+	if to == "found" and tab != "found" and bool(Founding.cfg().on) and bool(Towns.book(tid).founded) and not FoundFacts.still_good(f, tid):
+		f.dock_tab = to
+		SpringPick.begin(f, tid, dock)
+		return
 	f.dock_tab = to
 	tab = to
 	f.dock_box = ""

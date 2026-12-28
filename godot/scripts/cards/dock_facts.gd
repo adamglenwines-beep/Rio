@@ -244,7 +244,7 @@ static func about(word: String, secs: float) -> String:
 
 
 ## Every boat that works for a town, those that do the same in one row:
-## [{"key", "job": free / fish / route / camp / explore / home / found / load / build, "pic", "title", "sub", "ink", "good": picture or "", "n": text, "dim",
+## [{"key", "job": free / fish / route / camp / explore / home / found / build, "pic", "title", "sub", "ink", "good": picture or "", "n": text, "dim",
 ##   "boats": [{"id", "at", "where": sea / home / away / yard / load (at the quay with its load), "town": whose harbour it lies in, "text": for the chart}], and what its job knows: "routes", "camp", "trip", "voyage", "order"}]
 static func boats(f, tid: int) -> Array:
 	Routes.ready()
@@ -260,7 +260,7 @@ static func _row(key: String, job: String, kind: String, title: String, more := 
 static func _free(f, tid: int) -> Array:
 	var by := {}
 	for e in f.moored_boats():
-		if int(e.town) == tid and not bool(e.loaded):
+		if int(e.town) == tid:
 			by[str(e.kind)] = int(by.get(str(e.kind), 0)) + 1
 	var out := []
 	for k in Routes.cfg.boats:
@@ -424,7 +424,7 @@ static func _at_sea(f, id: String, v: Dictionary, trip: bool) -> Vector2:
 	return (Chart.at(v) if trip else Voyages.at(v)).at
 
 
-## Boats that found a town, and one that is loaded and waits to be sent.
+## Boats that found a town.
 static func _founding(f, tid: int) -> Array:
 	var out := []
 	for v in Voyages.list:
@@ -437,17 +437,10 @@ static func _founding(f, tid: int) -> Array:
 				to = int(t)
 		var r := _row("v%d" % int(v.id), "found", str(v.boat), _say("boat.founding") % (f.site_name(to) if to >= 0 else _say("boat.a_town")), {"voyage": v, "way": v.get("path", PackedVector2Array([v.a, v.b]))})
 		_aboard(r, v.cargo)
-		var lies: bool = v.has("loading")
+		var lies := Voyages.waits(v)
 		var secs: float = float(v.secs) - float(v.gone) - f._since_step()
 		r.sub = _say("boat.loading") if lies else about("boat.there", secs)
 		r.boats.append({"id": r.key, "at": _at_sea(f, str(int(v.id)), v, false), "where": "load" if lies else "sea", "town": tid, "text": _say("boat.loading") if lies else clock(secs)})
-		out.append(r)
-	var L: Dictionary = f.boat_load
-	if not L.is_empty() and int(L.from) == tid:
-		var r := _row("load", "load", str(L.boat), _say("boat.loaded"), {"voyage": L, "sub": _say("boat.waits")})
-		_aboard(r, L.cargo)
-		var sp: Dictionary = f.moorings().spot("load:%d" % tid) if f.land == "island" else {}
-		r.boats.append({"id": "load", "at": sp.get("at", L.dock), "where": "load", "town": tid, "text": _say("boat.loaded")})
 		out.append(r)
 	return out
 
