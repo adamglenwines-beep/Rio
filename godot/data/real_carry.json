@@ -70,7 +70,7 @@
   "last_call_h": 0.75
  },
  "handcart": {
-  "about": "HC1 (28 Dec 2026, Adam): every man of a dockhouse has a hand cart, free with the dockhouse: loads.handcart crates a trip, on the big carts' own ways (carrying.json cart_grade: no steps, no steep lane). Where no such way leads he goes by hand with an ordinary load. Where both lead there, one with steps and one without, he takes whichever has ALL that waits there delivered soonest: trips (what waits, over what he takes in one go, over how many men the dockhouse has), there and back, times how long that way is. longer: a cart's way that is no more than so many times as long counts as the same way. He sets off with as little as he would by hand (loads.person), so nothing waits longer for a fuller cart. The dockhouse's day (haul.json dockhouse.crane) counts a cart trip as the trip by hand it stands for. on = false: by hand, as before.",
+  "about": "HC1 (28 Dec 2026, Adam): every man of a dockhouse has a hand cart (HC2: it is drawn as a sack truck), free with the dockhouse: loads.handcart crates a trip, on the big carts' own ways (carrying.json cart_grade: no steps, no steep lane). Where no such way leads he goes by hand with an ordinary load. Where both lead there, one with steps and one without, he takes whichever has ALL that waits there delivered soonest: trips (what waits, over what he takes in one go, over how many men the dockhouse has), there and back, times how long that way is. longer: a cart's way that is no more than so many times as long counts as the same way. He sets off with as little as he would by hand (loads.person), so nothing waits longer for a fuller cart. The dockhouse's day (haul.json dockhouse.crane) counts a cart trip as the trip by hand it stands for. on = false: by hand, as before.",
   "on": true, "longer": 1.1
  },
  "rounds": {
@@ -154,7 +154,7 @@
    "mason": "A mason",
    "family": "Of the family that lives there",
    "docker": "Works at the dockhouse",
-   "docker_cart": "Dockhouse, with hand cart"
+   "docker_cart": "Dockhouse, with sack truck"
   },
   "holding": "Carrying {n} of {room} ({good})",
   "mixed": "Carrying {goods}",
