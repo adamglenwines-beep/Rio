@@ -107,10 +107,23 @@ static func _obey(out: Array, may: Dictionary) -> Array:
 	return out
 
 
+## SH1: the porters, mules and carts given to this store house. They carry what leaves it, and help to fetch what is brought there.
+static func _given(out: Array, store: String, n: Dictionary, good: String, carts: bool, help: bool, pools: Dictionary) -> void:
+	for kind in n:
+		if kind != "cart" or carts:
+			_add(out, {}, _many("%s:%s:%%d" % [kind, store], int(n[kind])), "person" if kind == "porter" else kind, good, "", help, pools)
+
+
+## Is he given to a store house?
+static func is_given(g: Crew) -> bool:
+	return str(g.ids[0]).contains(":store:")
+
+
 ## Who carries away what a boat (or a house) has landed: the mules given to the house, else the fisher and a child. L: a landing of the plan.
 ## O12: once the player has set anything for this way (L.may), everybody he has not forbidden is asked, also where a mule given to the house would go alone.
 static func of_landing(T: Dictionary, L: Dictionary, pools := {}) -> Array:
 	var out := _of_landing(T, L, L.get("may", {}), pools)
+	_given(out, str(L.get("to", "")), L.get("given", {}), str(L.get("good", "fish")), bool(L.get("cart", false)), true, pools)
 	return out if not L.has("may") else _obey(out, L.may)
 
 
@@ -155,6 +168,10 @@ static func _of_landing(T: Dictionary, L: Dictionary, may: Dictionary, pools: Di
 ## keep (O11 step 9, GoodsLive.keepers): the family that keeps the stall: an adult of it fetches for this stall, so that no stall stands empty because the town has no porter.
 static func of_link(T: Dictionary, li: Dictionary, pools := {}) -> Array:
 	var out := _of_link(T, li, li.get("may", {}), pools)
+	if li.has("given"):
+		var own: Dictionary = (li.given as Dictionary).duplicate()
+		own.erase("mule")                                      # (they are in it already)
+		_given(out, str(li.of) if str(li.get("of", "")) != "" else str(li.from), own, str((li.get("goods", ["fish"]) as Array)[0]), bool(li.get("cart", false)), false, pools)
 	return out if not li.has("may") else _obey(out, li.may)
 
 
@@ -251,8 +268,9 @@ static func _with(n: int, g: Crew, more: Array) -> int:
 
 
 ## The same: the group whose first free one goes, null = wait. D: whether more is coming is only asked for (LiveDay.coming) when it matters: D, and the place and good.
+## must (SH1, filling a store house): 1 = nobody goes with less than he can take, and no child by itself; 2 = the same, and a child may go along (there was a full load for a grown-up).
 ## O12: is somebody free whom the player prefers here, only those are asked; and while they wait for a full load the others wait too. Nobody of them free: everybody who may.
-static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "", more := []) -> Crew:
+static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "", more := [], must := 0) -> Crew:
 	var busy: Dictionary = T.busy
 	for g: Crew in groups:
 		if g.may > 0 and g.room > 0 and g.pool.first(busy, t) >= 0:
@@ -284,6 +302,8 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
 			continue
 		var take := mini(room, n)
+		if must > 0 and (take < room or must == 1 and g.kind == "child"):
+			continue
 		if take < room and not last:                             # part full: only when nothing more is coming, and nobody lighter who is free could take it full
 			if coming or (least < room and least <= n) or (lightest < least and float(take) < float(room) * part):
 				continue
@@ -327,10 +347,10 @@ static func renumber(T: Dictionary, no: Callable) -> void:
 	var busy := {}
 	for k in T.busy:
 		var p := str(k).split(":")                              # ("mule:store:12:0": the mules of a store house)
-		if p.size() == 4 and p[0] == "mule" and p[1] == "store":
+		if p.size() == 4 and p[1] == "store":
 			var kn: String = no.call("store:" + p[2])
 			if kn != "":
-				busy["mule:%s:%s" % [kn, p[3]]] = T.busy[k]
+				busy["%s:%s:%s" % [p[0], kn, p[3]]] = T.busy[k]
 		else:
 			busy[k] = T.busy[k]
 	T.busy = busy

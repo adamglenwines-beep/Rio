@@ -188,6 +188,7 @@ func _init() -> void:
 	_dockhouse()
 	_twice()
 	_share()
+	_would_rot()
 	print("boats_live_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -495,3 +496,38 @@ func _share() -> void:
 			dawn(d)
 			took = maxi(took, int((TradePost.of(Towns.book(0)).last as Dictionary).get("sold", {}).get("salted_fish", 0)))
 		ok(took == (10 if with_stall else 20), "of 20 salted fish the ship takes %d (%s)" % [took, "a stall sells it" if with_stall else "no stall"])
+
+
+## Second round on O11 (28 Dec 2026): a boat for fish sailed empty while fish rotted in that town. 30 fish are landed a day at 11 and 8 of them are bought; the day's sum says so many are left over (`says`).
+## The boat takes what would rot, fresh, on the evening before it sails; the families' part is left to them.
+func _would_rot() -> void:
+	for c in [[0, 1, ""], [0, 2, ""], [30, 2, ""], [0, 1, "picked"]]:
+		setup()
+		f.trade_by[0]["goods"] = {"fish": {"left": c[0]}}
+		Routes.add(0, 1, "fish", "gozzo", f.docks, {"every": c[1]} if c[2] == "" else {"every": c[1], "from_store": "(60.0, 20.0)"})
+		var r: Dictionary = Routes.list[0]
+		var T: Dictionary = LiveFish.towns[0]
+		var loads := []
+		var short := 0
+		for d in range(1, 13):
+			dawn(d)
+			day_on(9.0)
+			if int(r.days) == 0 and d > 4:
+				loads.append(int(r.last))
+			T = LiveFish.towns[0]
+			day_on(11.0, 9.0)
+			made["fish"] = int(made.get("fish", 0)) + 30
+			LiveFish._put(T, "store:1", [[30, d]])
+			T.count.start = int(T.count.start) + 30
+			LiveDay.touched(T)
+			day_on(13.0, 11.0)
+			var got := LiveFish._take(T.places["store:1"], 8, "fish")   # what the families buy
+			short += 8 - LiveFish._sum(got)
+			T.count.eaten = int(T.count.eaten) + LiveFish._sum(got)
+			LiveFish._tell(T, "bought", got)
+			day_on(31.0, 13.0)
+			LiveFish.close_day(T)
+		var rot := int(T.get("spoiled_food", {}).get("fish", 0))
+		print("a boat every %d days, the sum says %d are left over %s: loads %s, spoiled %d, short %d" % [c[1], c[0], c[2], loads, rot, short])
+		ok(not loads.is_empty() and loads.min() >= 20, "it never sails empty while fish rot: %s" % str(loads))
+		ok(short == 0, "and the families find theirs (%d short)" % short)

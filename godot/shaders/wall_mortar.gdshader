@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode cull_disabled;
-#include "res://shaders/first_pass.gdshaderinc"
 // S1 (stone and quay run): what lies between the stones of a wall (scripts/stone_wall.gd): sandy mortar and earth, uneven,
 // darker toward its depth. From far_from to far_to metres away the same sheet turns into a picture of the wall's stones,
 // rows and joints in the wall's own colours, because the separate stones are not drawn that far off.
@@ -38,7 +37,6 @@ float h1(vec2 p) {
 }
 
 void fragment() {
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	float dist = length(wp - CAMERA_POSITION_WORLD);
 	float far = smoothstep(far_from, far_to, dist);
 	vec2 q = vec2(UV.x + wp.y * 0.13, wp.y + UV.y * 0.31);
@@ -70,5 +68,4 @@ void fragment() {
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((n2 - 0.5) * bump, (n1 - 0.5) * bump, (n2 - n1) * bump, 0.0)).xyz * (1.0 - far));
 	ROUGHNESS = 0.96;
 	SPECULAR = 0.15;
-	}
 }

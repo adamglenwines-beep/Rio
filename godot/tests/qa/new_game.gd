@@ -9,10 +9,9 @@ extends "res://tests/qa/stories.gd"
 const KEPT := {
 	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
-		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"own_stairs cfg",    # (N5)
 		"suits cfg", "place_ground cfg", "place_ground off", "gap_fills looks", "gap_fills cfg", "gap_plants plants", "gap_plants _hay", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
-		"card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
+		"store_rules cfg", "card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
 		"dock_found _crate_pic", "found_facts _mix", "found_facts _mix_for",    # (UI6: a picture; the boats that carry a load, kept under everything they come from)
 		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
@@ -34,6 +33,7 @@ const KEPT := {
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
+		"Wakes: _look", "Field: _catch_t", "SitePiles: _wait",    # (the same: 0 to 0.5 s until they look again, 28 Dec)
 		"Music: quiet", "Music: at", "Music: sounding", "Music: held",    # (N12: the music runs by the real clock and is the player's, not the town's: a new game leaves it playing)
 		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show him", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
 		"sea_beds cfg", "sea_beds _nets", "window_lights cfg", "window_rooms mat", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, what kind of opening each kit piece is; V12b: the sea floor's numbers and the net of light)
@@ -97,7 +97,7 @@ func run(main) -> void:
 	for k in b:
 		if not noise.has(k) and d.get(k) != b[k] and not kept.has(k):
 			left += 1
-			print("  left over: %s: %s -> %s" % [k, str(b[k]).left(150), str(d.get(k, "-")).left(150)])
+			print("  left over: %s: %s -> %s%s" % [k, str(b[k]).left(150), str(d.get(k, "-")).left(150), _differs(str(b[k]), str(d.get(k, "-")))])
 	var wrong := _ground_wrong()
 	print("New game: the drawn ground beside the cliffs is remembered in %d squares of the town; %d things remembered are no longer true" % [DrawnGround._busy.size(), wrong])
 	left += wrong
@@ -174,7 +174,24 @@ func _with_script(n: Node, out: Dictionary) -> void:
 ## A value as short text that is the same for the same contents: big ones as their size and a digest.
 func _short(v) -> String:
 	var t := _text(v, 0)
-	return t if t.length() <= 200 else "%s ... (%d letters, %s)" % [t.left(90), t.length(), t.md5_text().left(8)]
+	if t.length() <= 200:
+		return t
+	var said := "%s ... (%d letters, %s)" % [t.left(90), t.length(), t.md5_text().left(8)]
+	if t.length() < 3000:
+		whole[said] = t
+	return said
+
+
+var whole := {}                           # the long ones, so that a left over can say which part of it differs
+
+
+## The parts of two long texts that are not in the other: "_seen=12 -> _seen=15".
+func _differs(was: String, now: String) -> String:
+	if not whole.has(was) or not whole.has(now):
+		return ""
+	var a: PackedStringArray = str(whole[was]).split(", ")
+	var b: PackedStringArray = str(whole[now]).split(", ")
+	return " | differs: %s -> %s" % [", ".join(Array(a).filter(func(x): return not b.has(x))).left(400), ", ".join(Array(b).filter(func(x): return not a.has(x))).left(400)]
 
 
 func _text(v, deep: int) -> String:
@@ -388,6 +405,13 @@ func _use_everything() -> void:
 	print("New game: tools used by hand: " + str(used))
 	full = used.towns > 1 and used["kinds of building"].size() > 25 and used["garden walls"] > 0 and int(used.shapes) > 0 \
 		and str(used.quay) == "" and str(used.pier) == "" and str(used.piazzetta) == "" and bool(used.breakwall) and int(used.cottages) > 0
+	f.plots.remove_path(f.plots.paths.size() - 1)             # and a click the town has only half followed (28 Dec 2026)
+	PlotField.spread = true                                   # (as in play; off in a check: then nothing is left to follow)
+	f.refresh_soon(true)
+	await _frames(2)
+	PlotField.spread = false
+	print("New game: pressed while the town still follows a click: %s" % str(f.town_behind()))
+	full = full and f.town_behind()
 
 
 func _kinds() -> Array:
