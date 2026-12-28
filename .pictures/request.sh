@@ -1,5 +1,5 @@
-AT='/home/user/wt/pineb'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pineb'
-LIMIT=1200
+AT='/home/user/wt/food'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-food'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/pineb/town1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pineb/town.sh' '1600x900' '--out=/tmp/claude-0/s/694582732614/scratchpad/pineb/t1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/food/days.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/food/days.sh' '--qasave=late' '--qasave=town270')
