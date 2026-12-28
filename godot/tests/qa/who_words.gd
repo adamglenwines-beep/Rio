@@ -58,12 +58,12 @@ func _mixed(tid: int, pace: String) -> void:
 			for c in f.live_view.carriers:
 				if str(c.carrier) == str(R.ld.carrier):
 					f.open_carrier(tid, str(c.carrier))
-			await hand._look(at, 13.0, 40.0, -48.0)
+			await hand._look(at, 16.0, 40.0, -42.0)
 			await hand._snap("m%d" % shot)
 			shot += 1
 			next = k + 100
 			break
-		if shot >= int(QA.arg("shots", "2")):
+		if shot >= int(QA.arg("carts", "2")):
 			break
 	f.close_picker()
 	f.carrier_open = {}

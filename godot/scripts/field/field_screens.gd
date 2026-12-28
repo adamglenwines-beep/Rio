@@ -223,8 +223,11 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		out.append(str(W.back))
 	out.append(str(W.from).replace("{place}", _carry_place(str(ld.from), int(c.tid))))
 	out.append(str(W.to).replace("{place}", _carry_place(str(ld.to), int(c.tid))))
+	var before := _carry_place(str(ld.to), int(c.tid))
 	for p in ld.get("then", []):                               # O6: the further stops of his round
-		out.append(str(W.then).replace("{place}", _carry_place(str(p), int(c.tid))))
+		if _carry_place(str(p), int(c.tid)) != before:           # (two boats at one quay: said once)
+			before = _carry_place(str(p), int(c.tid))
+			out.append(str(W.then).replace("{place}", before))
 	return out
 
 

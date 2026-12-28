@@ -139,9 +139,8 @@ func _rc4_card() -> void:
 	var ok := true
 	var h = null
 	for hh in game.field.plots.houses:
-		if str(hh.get("use", "")) == "fishing" and str(hh.get("kind", "")) != "annex" and hh.has("pid"):
-			h = hh
-			break
+		if str(hh.get("use", "")) == "fishing" and str(hh.get("kind", "")) != "annex" and hh.has("pid") and (h == null or CarryChoices.places(game.field, hh).size() > CarryChoices.places(game.field, h).size()):
+			h = hh                                                # (the one with the most places to go to)
 	if h == null:
 		print("RC4 CARD: no fishing house")
 		return
@@ -201,14 +200,14 @@ func _rc4_card() -> void:
 		if str(sv.kind) != "store_house" or int(sv.get("town", 0)) != tid or sv.has("site"):
 			continue
 		var plan0: Dictionary = game.field.live_plan(tid)
-		var mine: Array = plan0.links.filter(func(l): return str(l.from) == "store:%d" % i)
+		var mine: Array = plan0.links.filter(func(l): return str(l.from) == "store:%d" % i and str(l.to).begins_with("stall:"))
 		var off := []
 		for l in mine:
 			off.append(Choices.name_at("stall", game.field.services[int(str(l.to).get_slice(":", 1))].at))
 			Choices.set_stop(Towns.book(tid), Choices.name_at("store", sv.at), off[-1], true)
 		game.field.refresh(false)
 		var plan1: Dictionary = game.field.live_plan(tid)
-		var left: Array = plan1.links.filter(func(l): return str(l.from) == "store:%d" % i)
+		var left: Array = plan1.links.filter(func(l): return str(l.from) == "store:%d" % i and str(l.to).begins_with("stall:"))
 		var good: bool = mine.size() > 0 and left.is_empty()
 		ok = ok and good
 		print("RC4 CARD: the store house supplies %d fish stall(s); switched off on its card: %d: %s" % [mine.size(), left.size(), "PASS" if good else "FAIL"])
