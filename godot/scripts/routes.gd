@@ -48,6 +48,32 @@ static func from_town(tid: int) -> Array:
 	return list.filter(func(r): return int(r.from) == tid)
 
 
+## UI1: what makes two boats' routes one route to the player: the same towns and stores, the same good, the same boat.
+static func key_of(r: Dictionary) -> String:
+	return "%d>%d %s %s %s %s" % [int(r.from), int(r.to), str(r.good), "land" if is_land(r) else str(r.boat), str(r.get("from_store", "")), str(r.get("to_store", ""))]
+
+
+## UI1: how many routes a town sends, as the player counts them (a route with two boats is one).
+static func sent(tid: int) -> int:
+	var seen := {}
+	for r in from_town(tid):
+		seen[key_of(r)] = true
+	return seen.size()
+
+
+## UI1: a route the player has stopped for a while: its boat stays at home and costs nothing, and nobody brings it a load.
+static func paused(r: Dictionary) -> bool:
+	return bool(r.get("paused", false))
+
+
+static func pause(r: Dictionary, yes: bool) -> void:
+	if yes:
+		r["paused"] = true
+	else:
+		r.erase("paused")
+	LastActs.did("route %d %s" % [int(r.id), "paused" if yes else "goes on"])
+
+
 ## A3 (v1.185): is the gozzo rule on? (Only with boat loading not free: a beached boat is a C3 thing.)
 static func beach_rule() -> bool:
 	ready()
@@ -180,7 +206,9 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 			return no_depth_words(shallow, boat, opts.get("names", {})) + "."
 		if Haul.heavy(good) and not (docks.has(from) and docks.has(to)):   # X1: stone and timber need a quay at both ends
 			return "%s needs a dock at both ends (the %s town has none)." % [str(cfg.goods[good].name).capitalize(), "sending" if not docks.has(from) else "receiving"]
-	if from_town(from).size() >= int(cfg.most_routes):
+	if bool(opts.get("more", false)):                         # UI1: one more boat on a route that is there already
+		return ""
+	if sent(from) >= int(cfg.most_routes):
 		return "A town can send %d routes at most." % int(cfg.most_routes)
 	for r in list:
 		if int(r.from) == from and int(r.to) == to and str(r.good) == good and bool(r.get("land", false)) == bool(opts.get("land", false)) and str(r.get("from_store", "")) == str(opts.get("from_store", "")) and str(r.get("to_store", "")) == str(opts.get("to_store", "")):
@@ -241,6 +269,9 @@ static func _ashore(r: Dictionary, tid: int, b: Dictionary, word: String) -> int
 	var g := str(r.good)
 	if is_coin(g):
 		b.purse = int(b.purse) + n
+	elif not stored(g):                                       # (O11 step 7: a day's good, landed in a town whose goods are not carried live)
+		(b.get_or_add("brought", {}) as Dictionary)[g] = int(b.get("brought", {}).get(g, 0)) + n
+		return n
 	else:
 		Stock.put(b, g, n, "route_in", r.get("stone_from", {}))   # M1: the stone keeps its origin across the sea
 	Records.note(tid, g if not is_coin(g) else "coin", word, n)
@@ -270,7 +301,7 @@ static func change_every(r: Dictionary, by: int) -> void:
 ## What one route costs its town each day: the boat's upkeep for its own trip time, spread
 ## over the days between sailings (a boat that sails less often costs less), at least 1.
 static func route_upkeep(r: Dictionary) -> int:
-	if is_land(r):
+	if is_land(r) or paused(r):
 		return 0
 	var B: Dictionary = cfg.boats[r.boat]
 	return maxi(1, int(ceil(float(int(B.upkeep) * int(B.days)) / float(every(r)))))
@@ -295,11 +326,8 @@ static func upkeep(tid: int) -> int:
 ## store}}}. A route that names a sending store takes only from that store's leftovers; one
 ## that names a receiving store lands its goods in that store (book.brought_store), which
 ## passes them to the stalls it supplies.
-## C3: `opts` = {"carry": {town id: its carrying tally of the day}, "docks": {town id: true, or
-## (X1) the level of its dockhouse, 0 for a bare dock}}:
-## a load is carried to and from the boat by the towns' carriers (haul.gd); a land route moves
-## what the sending town's carriers can take over its distance.
-## N37: opts.nobody = {town id: true}: towns where no family lives yet. opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
+## C3: `opts` = {"docks": {town id: true, or (X1) the level of its dockhouse, 0 for a bare dock}}. opts.live = {town id: true}: its goods are carried crate by crate (BoatsLive); this only sends the boats.
+## N37: opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
 ## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
 	ready()
@@ -329,6 +357,15 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var g := str(r.good)
 		r["no_dock"] = false
 		r["sails"] = false                                     # N34: does its boat sail today
+		if paused(r):                                          # UI1: it stays at home, and what lies on the quay for it stays there
+			r["short"] = 0
+			r["empty"] = false
+			r["no_depth"] = false
+			r["no_berth"] = false
+			if is_land(r):                                       # (what was still on the road yesterday)
+				r.last = int(r.get("came", 0))
+				r["came"] = 0
+			continue
 		if not is_land(r) and opts.has("docks") and no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks) >= 0:
 			r["no_dock"] = true                                  # A3: a bigger boat and a town with no dock: the route stops and says why
 			r["no_dock_town"] = no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks)
@@ -336,7 +373,8 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r.last = 0
 			r["empty"] = false
 			continue
-		if not stored(g) and not is_coin(g):                  # the day's unsold goods wait on the quay
+		var live: bool = (opts.get("live", {}) as Dictionary).has(int(r.from)) and not is_coin(g)   # O11 step 7: carriers bring its load to the quay; the boat takes what lies there when it casts off (BoatsLive)
+		if not live and not stored(g) and not is_coin(g):     # the day's unsold goods wait on the quay
 			var have := int(spare.get(int(r.from), {}).get(g, 0))
 			if k3 and r.has("from_store"):                              # only what that store has left
 				have = mini(have, int(sspare.get(int(r.from), {}).get(str(r.from_store), {}).get(g, 0)))
@@ -384,15 +422,23 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r["waited"] = 0
 		r.days = 0
 		r["sails"] = true
+		if live:
+			r["short"] = 0 if is_land(r) else int(r.get("short", 0))
+			if is_land(r):                                         # what got there yesterday
+				r.last = int(r.get("came", 0))
+				r["came"] = 0
+				r["by"] = {}
+				r["empty"] = int(r.last) == 0
+				if int(r.last) > 0:
+					trips.append({"id": int(r.id), "from": int(r.from), "to": int(r.to), "good": g, "units": int(r.last)})
+			else:
+				r["loading"] = true
+			continue
 		var at_sea := bool(opts.get("by_sea", false)) and not is_land(r) or (opts.get("sites", []) as Array).has(int(r.to))   # (N37: land() knows the site)
 		var a: Dictionary = books[int(r.from)]
 		var b: Dictionary = books[int(r.to)]
 		var n := 0
 		var hold := 9999 if is_land(r) else RealCarry.hold_for(int(B.hold), str(g))   # RC2: stone takes 2 spaces
-		var ta: Dictionary = opts.get("carry", {}).get(int(r.from), {})
-		var tb: Dictionary = opts.get("carry", {}).get(int(r.to), {})
-		if (opts.get("nobody", {}) as Dictionary).has(int(r.to)):   # N37: nobody lives there yet: the boat's own people land it, as they did for its building
-			tb = {}
 		var has_docks: bool = opts.has("docks")
 		r["short"] = 0
 		if is_coin(g):
@@ -404,9 +450,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			n = clampi(int(a.stock.get(g, 0)) - int(cfg.keep.get(g, 0)), 0, hold)
 			var want := n
 			if is_land(r):
-				n = _overland(r, n, g, ta, opts)
+				n = _overland(r, n, opts)
 			elif has_docks:
-				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
+				n = Haul.through(n, g, opts.docks.has(int(r.from)), opts.docks.has(int(r.to)))
 				if Haul.heavy(g) and not (opts.docks.has(int(r.from)) and opts.docks.has(int(r.to))):   # X1 (the list of heavy goods is empty since A3)
 					r["no_dock"] = true
 					r["no_dock_town"] = int(r.from) if not opts.docks.has(int(r.from)) else int(r.to)
@@ -421,9 +467,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r.waiting = 0
 			var want2 := n
 			if is_land(r):
-				n = _overland(r, n, g, ta, opts)
+				n = _overland(r, n, opts)
 			elif has_docks:
-				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
+				n = Haul.through(n, g, opts.docks.has(int(r.from)), opts.docks.has(int(r.to)))
 			r["short"] = (want2 - n) if is_land(r) or has_docks else 0   # day goods left on the quay are lost
 			if n > 0 and k3 and r.has("to_store"):
 				if not b.has("brought_store"):
@@ -445,28 +491,18 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 
 
 ## Carts plan D3: a land route's load for the day, by the way found for it today (opts.ways = {route id: way};
-## none = over the effort fixed when it was set up). r.by = who carried it: {"cart", "mule", "porter"}.
-static func _overland(r: Dictionary, n: int, g: String, ta: Dictionary, opts: Dictionary) -> int:
+## none = over the effort fixed when it was set up), where no live carriers take it.
+static func _overland(r: Dictionary, n: int, opts: Dictionary) -> int:
 	var way: Dictionary = opts.get("ways", {}).get(int(r.id), {})
-	var was: Dictionary = (ta.get("goods", {}) as Dictionary).get(g, {}).duplicate()
-	var got := Haul.overland(n, g, ta, float(r.get("effort", INF)), way)
-	var now: Dictionary = (ta.get("goods", {}) as Dictionary).get(g, {})
 	r["by"] = {}
-	for k in ["cart", "mule", "porter"]:
-		r.by[k] = int(now.get(k, 0)) - int(was.get(k, 0))
 	r["via"] = str(way.get("at", ""))
-	return got
-
-
-## X1: the dockhouse level in a `docks` entry (true or 0 = a bare dock).
-static func _level(docks: Dictionary, tid: int) -> int:
-	var v = docks.get(tid, 0)
-	return int(v) if v is int else 0
+	return Haul.overland(n, float(r.get("effort", INF)), way)
 
 
 ## A town's day has used what the boats brought (Trades.work put it on the stalls): clear it.
 static func used(book: Dictionary) -> void:
-	book["brought"] = {}
+	book["brought"] = book.get("landed", {})                  # (O11 step 7: what its boats landed since yesterday: the day's sum counts on as much again)
+	book.erase("landed")
 	book["brought_store"] = {}
 
 

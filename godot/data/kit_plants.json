@@ -1,5 +1,5 @@
 {
- "about": "Borgo pot plants and balcony flowers. Made by tools/kit/props/plants.py (AS1, 28 Dec 2026; notes in tools/kit/props/PLANTS.md). Metres, pieces face +Z in Godot, variants are child nodes (show one). All share one picture and one material (plants.tres); 'slots' are the parts whose colour the house or the town may set. tris: near; tris_far: from about 25 m and from about 60 m. Loose pots pivot bottom centre; fitted pieces where 'placing' says.",
+ "about": "Borgo pot plants and balcony flowers (branch kit-plants). Made by tools/kit/props/plants.py in Blender. Same conventions as kit_props.json: metres, pieces face +Z in Godot, material names are slots the game recolours, 'AO' vertex colour is baked shading (leaves also carry an outside-light, inside-dark gradient in it), variants are child nodes (show one). Leaf and petal materials are double-sided: keep back-face culling off. Loose pots pivot bottom-centre; kit-fit pieces pivot where 'placing' says.",
  "slots": {
   "Wood": {
    "preview_rgb": [
@@ -296,67 +296,58 @@
     "file": "kit/props/plants/pot_geranium.glb",
     "description": "Geraniums in a terracotta pot. Small / Medium / Large (pot radius 0.10 / 0.15 / 0.21 m).",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
      "Terracotta",
+     "Soil",
+     "Plant",
+     "PlantDark",
+     "PlantLight",
+     "FlowerRed",
      "TerracottaAged"
     ],
     "size_m": {
      "w": 0.65,
-     "d": 0.62,
-     "h": 0.75,
+     "d": 0.61,
+     "h": 0.77,
      "min_z": 0.0
     },
-    "tris": 1801,
-    "tris_unique": 1801,
+    "tris": 3492,
+    "tris_unique": 3492,
     "ao_baked": true,
     "variants": {
      "Small": {
       "size_m": {
        "w": 0.35,
-       "d": 0.3,
-       "h": 0.41,
+       "d": 0.37,
+       "h": 0.39,
        "min_z": 0.0
       },
-      "tris": 527,
+      "tris": 984,
       "children": [
        "Small_mesh"
-      ],
-      "tris_far": [
-       202,
-       72
       ]
      },
      "Medium": {
       "size_m": {
-       "w": 0.45,
-       "d": 0.42,
-       "h": 0.56,
+       "w": 0.49,
+       "d": 0.51,
+       "h": 0.55,
        "min_z": 0.0
       },
-      "tris": 591,
+      "tris": 1140,
       "children": [
        "Medium_mesh"
-      ],
-      "tris_far": [
-       216,
-       78
       ]
      },
      "Large": {
       "size_m": {
        "w": 0.65,
-       "d": 0.62,
-       "h": 0.75,
+       "d": 0.61,
+       "h": 0.77,
        "min_z": 0.0
       },
-      "tris": 683,
+      "tris": 1368,
       "children": [
        "Large_mesh"
-      ],
-      "tris_far": [
-       240,
-       90
       ]
      }
     }
@@ -365,82 +356,74 @@
     "file": "kit/props/plants/pot_flowers.glb",
     "description": "Flowering pots: Petunia (pink, trailing), PetuniaPurple, Marguerite (white daisies), Marigold (small, yellow).",
     "slots": [
-     "FlowerPink",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerPink",
+     "TerracottaAged",
+     "FlowerPurple",
+     "FlowerWhite",
+     "PlantGrey",
+     "FlowerYellow"
     ],
     "size_m": {
-     "w": 0.47,
-     "d": 0.49,
-     "h": 0.55,
+     "w": 0.52,
+     "d": 0.52,
+     "h": 0.56,
      "min_z": 0.0
     },
-    "tris": 3062,
-    "tris_unique": 3062,
+    "tris": 4307,
+    "tris_unique": 4307,
     "ao_baked": true,
     "variants": {
      "Petunia": {
       "size_m": {
-       "w": 0.46,
-       "d": 0.47,
-       "h": 0.46,
+       "w": 0.47,
+       "d": 0.43,
+       "h": 0.48,
        "min_z": 0.0
       },
-      "tris": 859,
+      "tris": 1084,
       "children": [
        "Petunia_mesh"
-      ],
-      "tris_far": [
-       280,
-       90
       ]
      },
      "PetuniaPurple": {
       "size_m": {
-       "w": 0.47,
-       "d": 0.49,
+       "w": 0.52,
+       "d": 0.52,
        "h": 0.53,
-       "min_z": -0.0
+       "min_z": 0.0
       },
-      "tris": 953,
+      "tris": 1255,
       "children": [
        "PetuniaPurple_mesh"
-      ],
-      "tris_far": [
-       294,
-       94
       ]
      },
      "Marguerite": {
       "size_m": {
-       "w": 0.47,
-       "d": 0.45,
-       "h": 0.55,
+       "w": 0.48,
+       "d": 0.48,
+       "h": 0.56,
        "min_z": 0.0
       },
-      "tris": 687,
+      "tris": 1210,
       "children": [
        "Marguerite_mesh"
-      ],
-      "tris_far": [
-       236,
-       78
       ]
      },
      "Marigold": {
       "size_m": {
-       "w": 0.35,
-       "d": 0.33,
+       "w": 0.36,
+       "d": 0.35,
        "h": 0.4,
        "min_z": 0.0
       },
-      "tris": 563,
+      "tris": 758,
       "children": [
        "Marigold_mesh"
-      ],
-      "tris_far": [
-       208,
-       70
       ]
      }
     }
@@ -449,50 +432,50 @@
     "file": "kit/props/plants/bowl_flowers.glb",
     "description": "Wide low terracotta bowls: Mixed (pink, white and lilac, spilling over the rim), White (marguerites).",
     "slots": [
-     "FlowerPink",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerPurple",
+     "FlowerPink",
+     "FlowerWhite",
+     "TerracottaAged",
+     "PlantGrey",
+     "FlowerYellow"
     ],
     "size_m": {
-     "w": 0.76,
-     "d": 0.76,
-     "h": 0.68,
-     "min_z": -0.04
+     "w": 0.79,
+     "d": 0.79,
+     "h": 0.67,
+     "min_z": -0.0
     },
-    "tris": 2540,
-    "tris_unique": 2540,
+    "tris": 4052,
+    "tris_unique": 4052,
     "ao_baked": true,
     "variants": {
      "Mixed": {
       "size_m": {
-       "w": 0.76,
-       "d": 0.76,
-       "h": 0.68,
-       "min_z": -0.04
+       "w": 0.79,
+       "d": 0.79,
+       "h": 0.67,
+       "min_z": -0.0
       },
-      "tris": 1651,
+      "tris": 2314,
       "children": [
        "Mixed_mesh"
-      ],
-      "tris_far": [
-       452,
-       134
       ]
      },
      "White": {
       "size_m": {
        "w": 0.64,
-       "d": 0.64,
-       "h": 0.58,
+       "d": 0.63,
+       "h": 0.6,
        "min_z": 0.0
       },
-      "tris": 889,
+      "tris": 1738,
       "children": [
        "White_mesh"
-      ],
-      "tris_far": [
-       270,
-       88
       ]
      }
     }
@@ -501,35 +484,38 @@
     "file": "kit/props/plants/urn_flowers.glb",
     "description": "Big terracotta oil-jar planters (0.55-0.7 m tall): Lilac and Pink overflow with flowers, Agave holds one large agave.",
     "slots": [
+     "Terracotta",
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerWhite",
+     "FlowerPurple",
+     "TerracottaAged",
      "FlowerPink",
      "FlowerRed",
-     "Terracotta",
-     "TerracottaAged"
+     "PlantGrey"
     ],
     "size_m": {
-     "w": 0.98,
-     "d": 0.87,
-     "h": 1.1,
+     "w": 0.87,
+     "d": 0.91,
+     "h": 1.36,
      "min_z": 0.0
     },
-    "tris": 5152,
-    "tris_unique": 5152,
+    "tris": 7047,
+    "tris_unique": 7047,
     "ao_baked": true,
     "variants": {
      "Lilac": {
       "size_m": {
-       "w": 0.84,
-       "d": 0.82,
-       "h": 1.07,
+       "w": 0.87,
+       "d": 0.87,
+       "h": 1.08,
        "min_z": 0.0
       },
-      "tris": 2313,
+      "tris": 3550,
       "children": [
        "Lilac_mesh"
-      ],
-      "tris_far": [
-       608,
-       158
       ]
      },
      "Pink": {
@@ -539,29 +525,21 @@
        "h": 0.86,
        "min_z": 0.0
       },
-      "tris": 2045,
+      "tris": 2545,
       "children": [
        "Pink_mesh"
-      ],
-      "tris_far": [
-       568,
-       140
       ]
      },
      "Agave": {
       "size_m": {
-       "w": 0.98,
-       "d": 0.87,
-       "h": 1.1,
+       "w": 0.78,
+       "d": 0.84,
+       "h": 1.36,
        "min_z": 0.0
       },
-      "tris": 794,
+      "tris": 952,
       "children": [
        "Agave_mesh"
-      ],
-      "tris_far": [
-       277,
-       98
       ]
      }
     }
@@ -571,64 +549,58 @@
     "description": "Kitchen herbs: Basil, Rosemary, Lavender.",
     "slots": [
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "Plant",
+     "PlantLight",
+     "TerracottaAged",
+     "PlantGrey",
+     "PlantDark",
+     "FlowerPurple"
     ],
     "size_m": {
-     "w": 0.6,
-     "d": 0.6,
-     "h": 0.74,
+     "w": 0.58,
+     "d": 0.57,
+     "h": 0.77,
      "min_z": 0.0
     },
-    "tris": 1499,
-    "tris_unique": 1499,
+    "tris": 2332,
+    "tris_unique": 2332,
     "ao_baked": true,
     "variants": {
      "Basil": {
       "size_m": {
-       "w": 0.33,
-       "d": 0.3,
-       "h": 0.42,
+       "w": 0.37,
+       "d": 0.34,
+       "h": 0.48,
        "min_z": 0.0
       },
-      "tris": 451,
+      "tris": 504,
       "children": [
        "Basil_mesh"
-      ],
-      "tris_far": [
-       164,
-       56
       ]
      },
      "Rosemary": {
       "size_m": {
-       "w": 0.52,
-       "d": 0.54,
-       "h": 0.54,
+       "w": 0.48,
+       "d": 0.46,
+       "h": 0.56,
        "min_z": 0.0
       },
-      "tris": 418,
+      "tris": 792,
       "children": [
        "Rosemary_mesh"
-      ],
-      "tris_far": [
-       175,
-       63
       ]
      },
      "Lavender": {
       "size_m": {
-       "w": 0.6,
-       "d": 0.6,
-       "h": 0.74,
+       "w": 0.58,
+       "d": 0.57,
+       "h": 0.77,
        "min_z": 0.0
       },
-      "tris": 630,
+      "tris": 1036,
       "children": [
        "Lavender_mesh"
-      ],
-      "tris_far": [
-       231,
-       79
       ]
      }
     }
@@ -638,80 +610,69 @@
     "description": "Dry-garden pots: Agave, Aloe, Echeveria (a bowl of rosettes), PricklyPear.",
     "slots": [
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "PlantGrey",
+     "TerracottaAged",
+     "Plant",
+     "PlantLight",
+     "FlowerPink"
     ],
     "size_m": {
-     "w": 0.73,
-     "d": 0.67,
-     "h": 0.96,
+     "w": 0.61,
+     "d": 0.81,
+     "h": 0.81,
      "min_z": 0.0
     },
-    "tris": 2172,
-    "tris_unique": 2172,
+    "tris": 2372,
+    "tris_unique": 2372,
     "ao_baked": true,
     "variants": {
      "Agave": {
       "size_m": {
-       "w": 0.73,
-       "d": 0.67,
-       "h": 0.69,
+       "w": 0.57,
+       "d": 0.53,
+       "h": 0.8,
        "min_z": 0.0
       },
-      "tris": 538,
+      "tris": 576,
       "children": [
        "Agave_mesh"
-      ],
-      "tris_far": [
-       205,
-       98
       ]
      },
      "Aloe": {
       "size_m": {
-       "w": 0.35,
-       "d": 0.3,
-       "h": 0.51,
+       "w": 0.58,
+       "d": 0.74,
+       "h": 0.81,
        "min_z": 0.0
       },
-      "tris": 418,
+      "tris": 484,
       "children": [
        "Aloe_mesh"
-      ],
-      "tris_far": [
-       181,
-       86
       ]
      },
      "Echeveria": {
       "size_m": {
        "w": 0.39,
        "d": 0.38,
-       "h": 0.24,
+       "h": 0.22,
        "min_z": 0.0
       },
-      "tris": 550,
+      "tris": 556,
       "children": [
        "Echeveria_mesh"
-      ],
-      "tris_far": [
-       273,
-       78
       ]
      },
      "PricklyPear": {
       "size_m": {
-       "w": 0.59,
-       "d": 0.28,
-       "h": 0.96,
+       "w": 0.29,
+       "d": 0.68,
+       "h": 0.8,
        "min_z": 0.0
       },
-      "tris": 666,
+      "tris": 756,
       "children": [
        "PricklyPear_mesh"
-      ],
-      "tris_far": [
-       381,
-       150
       ]
      }
     }
@@ -721,48 +682,46 @@
     "description": "Small trees in big pots: Lemon (1.8 m, with fruit in slot Fruit), Bay (a clipped ball on a stem, 1.4 m).",
     "slots": [
      "Terracotta",
+     "Soil",
+     "Bark",
+     "Plant",
+     "PlantDark",
+     "PlantLight",
+     "Fruit",
      "TerracottaAged"
     ],
     "size_m": {
-     "w": 0.77,
-     "d": 0.82,
-     "h": 1.78,
+     "w": 0.84,
+     "d": 0.87,
+     "h": 1.7,
      "min_z": 0.0
     },
-    "tris": 2708,
-    "tris_unique": 2708,
+    "tris": 3120,
+    "tris_unique": 3120,
     "ao_baked": true,
     "variants": {
      "Lemon": {
       "size_m": {
-       "w": 0.77,
-       "d": 0.82,
-       "h": 1.78,
+       "w": 0.84,
+       "d": 0.87,
+       "h": 1.7,
        "min_z": 0.0
       },
-      "tris": 1644,
+      "tris": 1868,
       "children": [
        "Lemon_mesh"
-      ],
-      "tris_far": [
-       581,
-       146
       ]
      },
      "Bay": {
       "size_m": {
-       "w": 0.53,
-       "d": 0.53,
+       "w": 0.63,
+       "d": 0.6,
        "h": 1.36,
        "min_z": 0.0
       },
-      "tris": 1064,
+      "tris": 1252,
       "children": [
        "Bay_mesh"
-      ],
-      "tris_far": [
-       283,
-       94
       ]
      }
     }
@@ -772,48 +731,43 @@
     "description": "Ivy trailing down the sides of a tall jar (Tall) or an urn (Urn).",
     "slots": [
      "Terracotta",
+     "Soil",
+     "Plant",
+     "PlantDark",
      "TerracottaAged"
     ],
     "size_m": {
-     "w": 0.46,
-     "d": 0.46,
-     "h": 0.63,
-     "min_z": -0.04
+     "w": 0.57,
+     "d": 0.58,
+     "h": 0.64,
+     "min_z": -0.05
     },
-    "tris": 2068,
-    "tris_unique": 2068,
+    "tris": 2654,
+    "tris_unique": 2654,
     "ao_baked": true,
     "variants": {
      "Tall": {
       "size_m": {
-       "w": 0.46,
-       "d": 0.41,
-       "h": 0.45,
-       "min_z": -0.02
+       "w": 0.47,
+       "d": 0.47,
+       "h": 0.46,
+       "min_z": -0.04
       },
-      "tris": 837,
+      "tris": 1024,
       "children": [
        "Tall_mesh"
-      ],
-      "tris_far": [
-       282,
-       86
       ]
      },
      "Urn": {
       "size_m": {
-       "w": 0.46,
-       "d": 0.46,
-       "h": 0.63,
-       "min_z": -0.04
+       "w": 0.57,
+       "d": 0.58,
+       "h": 0.64,
+       "min_z": -0.05
       },
-      "tris": 1231,
+      "tris": 1630,
       "children": [
        "Urn_mesh"
-      ],
-      "tris_far": [
-       366,
-       86
       ]
      }
     }
@@ -822,116 +776,101 @@
     "file": "kit/props/plants/pot_painted.glb",
     "description": "The colourful glazed pots: Blue, Yellow, Green, White, BlueSmall, GreenTall. Pot colours are slots PotBlue / PotGreen / PotYellow / PotWhite.",
     "slots": [
-     "FlowerPink",
      "PotBlue",
-     "PotGreen",
      "PotWhite",
-     "PotYellow"
+     "Soil",
+     "Plant",
+     "PlantDark",
+     "PlantLight",
+     "FlowerPink",
+     "PotYellow",
+     "FlowerRed",
+     "PotGreen",
+     "PlantGrey",
+     "FlowerWhite",
+     "FlowerYellow",
+     "FlowerPurple"
     ],
     "size_m": {
-     "w": 0.58,
+     "w": 0.61,
      "d": 0.61,
-     "h": 0.72,
+     "h": 0.77,
      "min_z": 0.0
     },
-    "tris": 4731,
-    "tris_unique": 4731,
+    "tris": 6903,
+    "tris_unique": 6903,
     "ao_baked": true,
     "variants": {
      "Blue": {
       "size_m": {
-       "w": 0.46,
-       "d": 0.52,
-       "h": 0.53,
+       "w": 0.45,
+       "d": 0.45,
+       "h": 0.54,
        "min_z": 0.0
       },
-      "tris": 941,
+      "tris": 1177,
       "children": [
        "Blue_mesh"
-      ],
-      "tris_far": [
-       286,
-       104
       ]
      },
      "Yellow": {
       "size_m": {
-       "w": 0.4,
-       "d": 0.44,
+       "w": 0.48,
+       "d": 0.46,
        "h": 0.56,
        "min_z": 0.0
       },
-      "tris": 723,
+      "tris": 1240,
       "children": [
        "Yellow_mesh"
-      ],
-      "tris_far": [
-       268,
-       90
       ]
      },
      "Green": {
       "size_m": {
-       "w": 0.58,
-       "d": 0.59,
-       "h": 0.53,
+       "w": 0.61,
+       "d": 0.61,
+       "h": 0.54,
        "min_z": 0.0
       },
-      "tris": 815,
+      "tris": 1562,
       "children": [
        "Green_mesh"
-      ],
-      "tris_far": [
-       260,
-       84
       ]
      },
      "White": {
       "size_m": {
-       "w": 0.43,
-       "d": 0.4,
-       "h": 0.42,
+       "w": 0.41,
+       "d": 0.45,
+       "h": 0.44,
        "min_z": 0.0
       },
-      "tris": 911,
+      "tris": 1107,
       "children": [
        "White_mesh"
-      ],
-      "tris_far": [
-       324,
-       88
       ]
      },
      "BlueSmall": {
       "size_m": {
-       "w": 0.25,
-       "d": 0.25,
-       "h": 0.29,
+       "w": 0.27,
+       "d": 0.28,
+       "h": 0.31,
        "min_z": 0.0
       },
-      "tris": 635,
+      "tris": 753,
       "children": [
        "BlueSmall_mesh"
-      ],
-      "tris_far": [
-       246,
-       78
       ]
      },
      "GreenTall": {
       "size_m": {
-       "w": 0.55,
-       "d": 0.61,
-       "h": 0.72,
+       "w": 0.5,
+       "d": 0.49,
+       "h": 0.77,
        "min_z": 0.0
       },
-      "tris": 706,
+      "tris": 1064,
       "children": [
        "GreenTall_mesh"
-      ],
-      "tris_far": [
-       275,
-       87
       ]
      }
     }
@@ -940,87 +879,81 @@
     "file": "kit/props/plants/pot_cluster.glb",
     "description": "Ready-made groups to stand against a wall (pivot on the wall face): A (5 pots, 1.1 m wide), B (8 pots with a lemon tree, 2.2 m), C (6 pots, dry garden), Row (6 pots in a line, 2 m).",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
-     "PotBlue",
-     "PotGreen",
-     "PotWhite",
-     "PotYellow",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "Plant",
+     "PlantDark",
+     "PlantLight",
+     "FlowerRed",
+     "FlowerPink",
+     "TerracottaAged",
+     "PlantGrey",
+     "FlowerPurple",
+     "FlowerYellow",
+     "Bark",
+     "Fruit",
+     "PotBlue",
+     "PotWhite",
+     "FlowerWhite",
+     "PotYellow",
+     "PotGreen"
     ],
     "size_m": {
-     "w": 2.28,
-     "d": 0.91,
-     "h": 1.76,
-     "min_z": -0.01
+     "w": 2.18,
+     "d": 1.06,
+     "h": 1.68,
+     "min_z": 0.0
     },
-    "tris": 16265,
-    "tris_unique": 16265,
+    "tris": 23032,
+    "tris_unique": 23032,
     "ao_baked": true,
     "variants": {
      "A": {
       "size_m": {
-       "w": 1.38,
-       "d": 0.65,
-       "h": 0.73,
+       "w": 1.33,
+       "d": 0.68,
+       "h": 0.75,
        "min_z": 0.0
       },
-      "tris": 3117,
+      "tris": 4478,
       "children": [
        "A_mesh"
-      ],
-      "tris_far": [
-       1190,
-       395
       ]
      },
      "B": {
       "size_m": {
-       "w": 2.28,
-       "d": 0.9,
-       "h": 1.76,
+       "w": 2.18,
+       "d": 1.06,
+       "h": 1.68,
        "min_z": 0.0
       },
-      "tris": 5950,
+      "tris": 8455,
       "children": [
        "B_mesh"
-      ],
-      "tris_far": [
-       2114,
-       695
       ]
      },
      "C": {
       "size_m": {
-       "w": 1.25,
-       "d": 0.91,
-       "h": 0.9,
+       "w": 1.35,
+       "d": 0.97,
+       "h": 0.88,
        "min_z": 0.0
       },
-      "tris": 3607,
+      "tris": 4602,
       "children": [
        "C_mesh"
-      ],
-      "tris_far": [
-       1515,
-       568
       ]
      },
      "Row": {
       "size_m": {
-       "w": 1.99,
-       "d": 0.51,
-       "h": 0.68,
-       "min_z": -0.01
+       "w": 2.02,
+       "d": 0.48,
+       "h": 0.71,
+       "min_z": 0.0
       },
-      "tris": 3591,
+      "tris": 5497,
       "children": [
        "Row_mesh"
-      ],
-      "tris_far": [
-       1279,
-       467
       ]
      }
     }
@@ -1029,69 +962,65 @@
     "file": "kit/props/plants/step_pots.glb",
     "description": "One small pot per tread going up kit steps (0.16 m rise, 0.33 m going). Row3, Row5, Row5Mixed. Pivot at the foot of the first riser, pots on the centre line: slide sideways to the edge of the flight.",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
-     "PotBlue",
-     "PotYellow",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerRed",
+     "TerracottaAged",
+     "FlowerPink",
+     "FlowerYellow",
+     "PlantGrey",
+     "FlowerWhite",
+     "PotYellow",
+     "FlowerPurple",
+     "PotBlue"
     ],
     "size_m": {
-     "w": 0.58,
-     "d": 1.66,
-     "h": 1.04,
+     "w": 0.41,
+     "d": 1.67,
+     "h": 1.01,
      "min_z": 0.16
     },
-    "tris": 6814,
-    "tris_unique": 6814,
+    "tris": 10585,
+    "tris_unique": 10585,
     "ao_baked": true,
     "variants": {
      "Row3": {
       "size_m": {
-       "w": 0.35,
-       "d": 0.95,
-       "h": 0.62,
+       "w": 0.37,
+       "d": 0.98,
+       "h": 0.65,
        "min_z": 0.16
       },
-      "tris": 1596,
+      "tris": 2495,
       "children": [
        "Row3_mesh"
-      ],
-      "tris_far": [
-       630,
-       232
       ]
      },
      "Row5": {
       "size_m": {
-       "w": 0.36,
-       "d": 1.66,
-       "h": 1.04,
+       "w": 0.37,
+       "d": 1.67,
+       "h": 0.99,
        "min_z": 0.16
       },
-      "tris": 2598,
+      "tris": 4056,
       "children": [
        "Row5_mesh"
-      ],
-      "tris_far": [
-       1018,
-       380
       ]
      },
      "Row5Mixed": {
       "size_m": {
-       "w": 0.58,
-       "d": 1.56,
-       "h": 0.96,
+       "w": 0.41,
+       "d": 1.59,
+       "h": 1.01,
        "min_z": 0.16
       },
-      "tris": 2620,
+      "tris": 4034,
       "children": [
        "Row5Mixed_mesh"
-      ],
-      "tris_far": [
-       1106,
-       405
       ]
      }
     }
@@ -1100,67 +1029,61 @@
     "file": "kit/props/plants/wall_pot.glb",
     "description": "A pot in an iron ring fixed to the wall: Geranium, Petunia, Ivy. Pivot on the wall face at ring height (hang at 1.2-2.0 m).",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "Iron",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerRed",
+     "TerracottaAged",
+     "FlowerPurple",
+     "FlowerPink"
     ],
     "size_m": {
-     "w": 0.39,
-     "d": 0.37,
-     "h": 0.75,
-     "min_z": -0.59
+     "w": 0.43,
+     "d": 0.44,
+     "h": 0.93,
+     "min_z": -0.61
     },
-    "tris": 3213,
-    "tris_unique": 3213,
+    "tris": 4863,
+    "tris_unique": 4863,
     "ao_baked": true,
     "variants": {
      "Geranium": {
       "size_m": {
-       "w": 0.39,
-       "d": 0.35,
-       "h": 0.57,
-       "min_z": -0.27
+       "w": 0.42,
+       "d": 0.4,
+       "h": 0.55,
+       "min_z": -0.23
       },
-      "tris": 825,
+      "tris": 1693,
       "children": [
        "Geranium_mesh"
-      ],
-      "tris_far": [
-       333,
-       92
       ]
      },
      "Petunia": {
       "size_m": {
-       "w": 0.36,
-       "d": 0.35,
-       "h": 0.56,
-       "min_z": -0.34
+       "w": 0.41,
+       "d": 0.42,
+       "h": 0.59,
+       "min_z": -0.36
       },
-      "tris": 1111,
+      "tris": 1482,
       "children": [
        "Petunia_mesh"
-      ],
-      "tris_far": [
-       393,
-       92
       ]
      },
      "Ivy": {
       "size_m": {
-       "w": 0.35,
-       "d": 0.37,
-       "h": 0.75,
-       "min_z": -0.59
+       "w": 0.37,
+       "d": 0.42,
+       "h": 0.76,
+       "min_z": -0.61
       },
-      "tris": 1277,
+      "tris": 1688,
       "children": [
        "Ivy_mesh"
-      ],
-      "tris_far": [
-       403,
-       72
       ]
      }
     }
@@ -1169,147 +1092,124 @@
     "file": "kit/props/plants/windowbox_flowers.glb",
     "description": "Planted terracotta window boxes on iron brackets, for the kit's 0.76 m and 1.0 m windows: Box760_* / Box1000_* in styles Geranium, Trailing, Mixed, Herbs. Same pivot as the kit's plain windowbox.",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
+     "Iron",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerRed",
+     "FlowerPink",
+     "FlowerPurple",
+     "FlowerWhite",
+     "FlowerYellow",
+     "TerracottaAged",
+     "PlantGrey"
     ],
     "size_m": {
-     "w": 1.19,
-     "d": 0.49,
-     "h": 0.83,
-     "min_z": -0.34
+     "w": 1.16,
+     "d": 0.52,
+     "h": 1.07,
+     "min_z": -0.4
     },
-    "tris": 13342,
-    "tris_unique": 13342,
+    "tris": 19931,
+    "tris_unique": 19931,
     "ao_baked": true,
     "variants": {
      "Box760_Geranium": {
       "size_m": {
-       "w": 0.96,
+       "w": 0.92,
        "d": 0.4,
-       "h": 0.64,
+       "h": 0.61,
        "min_z": -0.2
       },
-      "tris": 1167,
+      "tris": 2334,
       "children": [
        "Box760_Geranium_mesh"
-      ],
-      "tris_far": [
-       369,
-       162
       ]
      },
      "Box1000_Geranium": {
       "size_m": {
-       "w": 1.19,
-       "d": 0.43,
-       "h": 0.64,
+       "w": 1.16,
+       "d": 0.4,
+       "h": 0.59,
        "min_z": -0.2
       },
-      "tris": 1528,
+      "tris": 3054,
       "children": [
        "Box1000_Geranium_mesh"
-      ],
-      "tris_far": [
-       464,
-       210
       ]
      },
      "Box760_Trailing": {
       "size_m": {
-       "w": 0.92,
-       "d": 0.4,
-       "h": 0.62,
-       "min_z": -0.29
+       "w": 1.01,
+       "d": 0.46,
+       "h": 0.61,
+       "min_z": -0.3
       },
-      "tris": 2291,
+      "tris": 2862,
       "children": [
        "Box760_Trailing_mesh"
-      ],
-      "tris_far": [
-       619,
-       180
       ]
      },
      "Box1000_Trailing": {
       "size_m": {
        "w": 1.16,
-       "d": 0.4,
-       "h": 0.62,
-       "min_z": -0.29
+       "d": 0.45,
+       "h": 0.63,
+       "min_z": -0.31
       },
-      "tris": 3014,
+      "tris": 3610,
       "children": [
        "Box1000_Trailing_mesh"
-      ],
-      "tris_far": [
-       794,
-       234
       ]
      },
      "Box760_Mixed": {
       "size_m": {
        "w": 0.92,
-       "d": 0.39,
-       "h": 0.76,
-       "min_z": -0.34
+       "d": 0.4,
+       "h": 0.71,
+       "min_z": -0.33
       },
-      "tris": 1589,
+      "tris": 2159,
       "children": [
        "Box760_Mixed_mesh"
-      ],
-      "tris_far": [
-       469,
-       152
       ]
      },
      "Box1000_Mixed": {
       "size_m": {
-       "w": 1.17,
+       "w": 1.16,
        "d": 0.4,
-       "h": 0.74,
-       "min_z": -0.31
+       "h": 0.79,
+       "min_z": -0.4
       },
-      "tris": 1918,
+      "tris": 2866,
       "children": [
        "Box1000_Mixed_mesh"
-      ],
-      "tris_far": [
-       566,
-       200
       ]
      },
      "Box760_Herbs": {
       "size_m": {
-       "w": 1.05,
+       "w": 0.98,
        "d": 0.49,
-       "h": 0.83,
+       "h": 0.87,
        "min_z": -0.2
       },
-      "tris": 809,
+      "tris": 1418,
       "children": [
        "Box760_Herbs_mesh"
-      ],
-      "tris_far": [
-       269,
-       114
       ]
      },
      "Box1000_Herbs": {
       "size_m": {
        "w": 1.16,
-       "d": 0.49,
-       "h": 0.82,
+       "d": 0.43,
+       "h": 0.85,
        "min_z": -0.2
       },
-      "tris": 1026,
+      "tris": 1628,
       "children": [
        "Box1000_Herbs_mesh"
-      ],
-      "tris_far": [
-       312,
-       140
       ]
      }
     }
@@ -1318,85 +1218,77 @@
     "file": "kit/props/plants/sill_pots.glb",
     "description": "A row of little pots on the window sill inside the reveal: Sill760_A/B, Sill1000_A/B. Same pivot as the window box. For windows with open shutters.",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
-     "PotBlue",
-     "PotYellow",
      "Terracotta",
-     "TerracottaAged"
+     "PotBlue",
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerPink",
+     "PotYellow",
+     "FlowerRed",
+     "PlantGrey",
+     "FlowerYellow",
+     "FlowerPurple",
+     "TerracottaAged",
+     "FlowerWhite"
     ],
     "size_m": {
-     "w": 1.04,
-     "d": 0.54,
-     "h": 0.57,
-     "min_z": 0.01
+     "w": 1.14,
+     "d": 0.42,
+     "h": 0.63,
+     "min_z": 0.0
     },
-    "tris": 6859,
-    "tris_unique": 6859,
+    "tris": 9968,
+    "tris_unique": 9968,
     "ao_baked": true,
     "variants": {
      "Sill760_A": {
       "size_m": {
-       "w": 0.82,
-       "d": 0.27,
-       "h": 0.31,
-       "min_z": 0.01
+       "w": 0.87,
+       "d": 0.28,
+       "h": 0.3,
+       "min_z": 0.0
       },
-      "tris": 1465,
+      "tris": 2058,
       "children": [
        "Sill760_A_mesh"
-      ],
-      "tris_far": [
-       668,
-       232
       ]
      },
      "Sill1000_A": {
       "size_m": {
-       "w": 0.99,
-       "d": 0.29,
-       "h": 0.3,
-       "min_z": 0.01
+       "w": 1.01,
+       "d": 0.31,
+       "h": 0.33,
+       "min_z": 0.0
       },
-      "tris": 2007,
+      "tris": 2614,
       "children": [
        "Sill1000_A_mesh"
-      ],
-      "tris_far": [
-       983,
-       310
       ]
      },
      "Sill760_B": {
       "size_m": {
-       "w": 0.95,
-       "d": 0.49,
-       "h": 0.54,
-       "min_z": 0.01
+       "w": 0.85,
+       "d": 0.37,
+       "h": 0.61,
+       "min_z": 0.0
       },
-      "tris": 1416,
+      "tris": 2289,
       "children": [
        "Sill760_B_mesh"
-      ],
-      "tris_far": [
-       681,
-       215
       ]
      },
      "Sill1000_B": {
       "size_m": {
-       "w": 1.04,
-       "d": 0.54,
-       "h": 0.57,
-       "min_z": 0.01
+       "w": 1.12,
+       "d": 0.42,
+       "h": 0.63,
+       "min_z": 0.0
       },
-      "tris": 1971,
+      "tris": 3007,
       "children": [
        "Sill1000_B_mesh"
-      ],
-      "tris_far": [
-       931,
-       293
       ]
      }
     }
@@ -1405,115 +1297,99 @@
     "file": "kit/props/plants/balcony_rail_boxes.glb",
     "description": "Flower boxes hooked over the outside of the balcony railing: Rail1720_* (1.8 m bay) / Rail2200_* (2.4 m bay) in styles Trailing, Geranium, Mixed. Pivot = the balcony bay's pivot.",
     "slots": [
+     "Iron",
+     "TerracottaAged",
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
      "FlowerPink",
-     "FlowerRed",
+     "FlowerPurple",
+     "FlowerWhite",
      "Terracotta",
-     "TerracottaAged"
+     "FlowerRed",
+     "FlowerYellow"
     ],
     "size_m": {
-     "w": 2.02,
-     "d": 0.47,
-     "h": 0.94,
-     "min_z": 0.32
+     "w": 2.04,
+     "d": 0.46,
+     "h": 0.95,
+     "min_z": 0.31
     },
-    "tris": 20088,
-    "tris_unique": 20088,
+    "tris": 29965,
+    "tris_unique": 29965,
     "ao_baked": true,
     "variants": {
      "Rail1720_Trailing": {
       "size_m": {
        "w": 1.51,
-       "d": 0.43,
-       "h": 0.83,
-       "min_z": 0.34
+       "d": 0.4,
+       "h": 0.84,
+       "min_z": 0.32
       },
-      "tris": 3788,
+      "tris": 4761,
       "children": [
        "Rail1720_Trailing_mesh"
-      ],
-      "tris_far": [
-       1062,
-       252
       ]
      },
      "Rail2200_Trailing": {
       "size_m": {
-       "w": 2.01,
-       "d": 0.39,
+       "w": 1.99,
+       "d": 0.41,
        "h": 0.85,
-       "min_z": 0.32
+       "min_z": 0.31
       },
-      "tris": 5638,
+      "tris": 7192,
       "children": [
        "Rail2200_Trailing_mesh"
-      ],
-      "tris_far": [
-       1580,
-       378
       ]
      },
      "Rail1720_Geranium": {
       "size_m": {
        "w": 1.5,
-       "d": 0.37,
-       "h": 0.45,
+       "d": 0.39,
+       "h": 0.42,
        "min_z": 0.83
       },
-      "tris": 1636,
+      "tris": 3244,
       "children": [
        "Rail1720_Geranium_mesh"
-      ],
-      "tris_far": [
-       572,
-       228
       ]
      },
      "Rail2200_Geranium": {
       "size_m": {
        "w": 2.02,
-       "d": 0.47,
-       "h": 0.45,
+       "d": 0.41,
+       "h": 0.41,
        "min_z": 0.83
       },
-      "tris": 2454,
+      "tris": 4866,
       "children": [
        "Rail2200_Geranium_mesh"
-      ],
-      "tris_far": [
-       858,
-       342
       ]
      },
      "Rail1720_Mixed": {
       "size_m": {
        "w": 1.5,
-       "d": 0.42,
-       "h": 0.9,
-       "min_z": 0.35
+       "d": 0.4,
+       "h": 0.94,
+       "min_z": 0.32
       },
-      "tris": 2726,
+      "tris": 4137,
       "children": [
        "Rail1720_Mixed_mesh"
-      ],
-      "tris_far": [
-       816,
-       240
       ]
      },
      "Rail2200_Mixed": {
       "size_m": {
-       "w": 1.98,
-       "d": 0.43,
-       "h": 0.94,
-       "min_z": 0.35
+       "w": 2.02,
+       "d": 0.44,
+       "h": 0.92,
+       "min_z": 0.34
       },
-      "tris": 3846,
+      "tris": 5765,
       "children": [
        "Rail2200_Mixed_mesh"
-      ],
-      "tris_far": [
-       1154,
-       356
       ]
      }
     }
@@ -1522,87 +1398,80 @@
     "file": "kit/props/plants/balcony_pots.glb",
     "description": "Pots on the balcony floor inside the railing, clear of the door: Floor1720_A/B, Floor2200_A/B. Pivot = the balcony bay's pivot. Can be shown together with balcony_rail_boxes.",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
-     "PotBlue",
-     "PotGreen",
-     "PotWhite",
-     "PotYellow",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "Plant",
+     "PlantDark",
+     "PlantLight",
+     "FlowerPink",
+     "TerracottaAged",
+     "FlowerWhite",
+     "FlowerPurple",
+     "PotBlue",
+     "FlowerYellow",
+     "PlantGrey",
+     "FlowerRed",
+     "PotYellow",
+     "Bark",
+     "PotGreen",
+     "PotWhite"
     ],
     "size_m": {
-     "w": 2.26,
-     "d": 0.81,
-     "h": 1.31,
-     "min_z": 0.05
+     "w": 2.2,
+     "d": 0.87,
+     "h": 1.35,
+     "min_z": 0.03
     },
-    "tris": 14922,
-    "tris_unique": 14922,
+    "tris": 22598,
+    "tris_unique": 22598,
     "ao_baked": true,
     "variants": {
      "Floor1720_A": {
       "size_m": {
-       "w": 1.71,
-       "d": 0.81,
-       "h": 0.66,
+       "w": 1.68,
+       "d": 0.85,
+       "h": 0.7,
        "min_z": 0.05
       },
-      "tris": 3234,
+      "tris": 4961,
       "children": [
        "Floor1720_A_mesh"
-      ],
-      "tris_far": [
-       1243,
-       375
       ]
      },
      "Floor2200_A": {
       "size_m": {
-       "w": 2.26,
-       "d": 0.81,
-       "h": 0.64,
+       "w": 2.2,
+       "d": 0.78,
+       "h": 0.71,
        "min_z": 0.05
       },
-      "tris": 4569,
+      "tris": 6934,
       "children": [
        "Floor2200_A_mesh"
-      ],
-      "tris_far": [
-       1812,
-       547
       ]
      },
      "Floor1720_B": {
       "size_m": {
-       "w": 1.73,
-       "d": 0.75,
-       "h": 1.31,
-       "min_z": 0.05
+       "w": 1.7,
+       "d": 0.81,
+       "h": 1.34,
+       "min_z": 0.03
       },
-      "tris": 2916,
+      "tris": 4443,
       "children": [
        "Floor1720_B_mesh"
-      ],
-      "tris_far": [
-       1054,
-       315
       ]
      },
      "Floor2200_B": {
       "size_m": {
-       "w": 2.13,
-       "d": 0.8,
-       "h": 1.3,
+       "w": 2.18,
+       "d": 0.75,
+       "h": 1.34,
        "min_z": 0.05
       },
-      "tris": 4203,
+      "tris": 6260,
       "children": [
        "Floor2200_B_mesh"
-      ],
-      "tris_far": [
-       1549,
-       489
       ]
      }
     }
@@ -1611,117 +1480,102 @@
     "file": "kit/props/plants/doorstep_pots.glb",
     "description": "Pots flanking a door: Narrow_* (doors up to 1.0 m) / Wide_* (1.2 m arches) in Pair (two big geraniums), Bay (two clipped bay trees), Jumble (a mixed gathering). Pivot: door centre on the ground, on the wall face.",
     "slots": [
-     "FlowerPink",
-     "FlowerRed",
-     "PotBlue",
-     "PotYellow",
      "Terracotta",
-     "TerracottaAged"
+     "Soil",
+     "PlantDark",
+     "Plant",
+     "PlantLight",
+     "FlowerRed",
+     "FlowerPink",
+     "TerracottaAged",
+     "Bark",
+     "FlowerPurple",
+     "FlowerWhite",
+     "PotBlue",
+     "FlowerYellow",
+     "PlantGrey",
+     "PotYellow"
     ],
     "size_m": {
-     "w": 3.22,
-     "d": 0.72,
-     "h": 1.35,
+     "w": 3.1,
+     "d": 0.78,
+     "h": 1.37,
      "min_z": 0.0
     },
-    "tris": 15726,
-    "tris_unique": 15726,
+    "tris": 22343,
+    "tris_unique": 22343,
     "ao_baked": true,
     "variants": {
      "Narrow_Pair": {
       "size_m": {
-       "w": 2.19,
+       "w": 2.21,
        "d": 0.6,
-       "h": 0.72,
+       "h": 0.76,
        "min_z": 0.0
       },
-      "tris": 1562,
+      "tris": 2876,
       "children": [
        "Narrow_Pair_mesh"
-      ],
-      "tris_far": [
-       572,
-       172
       ]
      },
      "Narrow_Bay": {
       "size_m": {
-       "w": 2.15,
-       "d": 0.55,
-       "h": 1.35,
+       "w": 2.2,
+       "d": 0.57,
+       "h": 1.36,
        "min_z": 0.0
       },
-      "tris": 2128,
+      "tris": 2504,
       "children": [
        "Narrow_Bay_mesh"
-      ],
-      "tris_far": [
-       566,
-       188
       ]
      },
      "Narrow_Jumble": {
       "size_m": {
-       "w": 2.76,
-       "d": 0.72,
-       "h": 0.73,
+       "w": 2.74,
+       "d": 0.78,
+       "h": 0.75,
        "min_z": 0.0
       },
-      "tris": 4176,
+      "tris": 5786,
       "children": [
        "Narrow_Jumble_mesh"
-      ],
-      "tris_far": [
-       1462,
-       477
       ]
      },
      "Wide_Pair": {
       "size_m": {
-       "w": 2.64,
-       "d": 0.56,
-       "h": 0.72,
+       "w": 2.68,
+       "d": 0.61,
+       "h": 0.75,
        "min_z": 0.0
       },
-      "tris": 1562,
+      "tris": 2876,
       "children": [
        "Wide_Pair_mesh"
-      ],
-      "tris_far": [
-       572,
-       172
       ]
      },
      "Wide_Bay": {
       "size_m": {
-       "w": 2.58,
-       "d": 0.55,
-       "h": 1.35,
+       "w": 2.62,
+       "d": 0.61,
+       "h": 1.37,
        "min_z": 0.0
       },
-      "tris": 2128,
+      "tris": 2504,
       "children": [
        "Wide_Bay_mesh"
-      ],
-      "tris_far": [
-       566,
-       188
       ]
      },
      "Wide_Jumble": {
       "size_m": {
-       "w": 3.22,
-       "d": 0.7,
-       "h": 0.74,
+       "w": 3.1,
+       "d": 0.78,
+       "h": 0.75,
        "min_z": 0.0
       },
-      "tris": 4170,
+      "tris": 5797,
       "children": [
        "Wide_Jumble_mesh"
-      ],
-      "tris_far": [
-       1472,
-       477
       ]
      }
     }
