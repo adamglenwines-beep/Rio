@@ -13,7 +13,6 @@ var _clock := 0.0
 
 
 func _process(delta: float) -> void:
-	RodPose.ready()
 	if not LiveFish.on() or not RealCarry.on:
 		if not men.is_empty():
 			forget()

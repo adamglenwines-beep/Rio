@@ -866,9 +866,7 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 		_fn = FreezeLog.fine("way: by the lanes", _fn)
 		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 		_fn = FreezeLog.fine("way: shorter", _fn)
-		_land_ways[key] = feet().round_houses(feet().round_pans(feet().round_terraces(w)))
-		if feet().led.has_area():
-			_led_near[key] = feet().led
+		_land_ways[key] = feet().round_pans(feet().round_terraces(w))
 		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
 
@@ -969,16 +967,7 @@ func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var key := "c" + _way_key(a, b)
 	if not _land_ways.has(key):
 		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
-		if w.size() >= 2:
-			w = feet().round_pans(w)
-			var round_ := feet().round_houses(w)                   # (O11: round a house only where a cart can go: no steps, nor steeper than what it goes up anyway)
-			if round_ != w and feet().steepest(round_) <= maxf(float(Carrying.cfg.get("cart_grade", 0.2)), feet().steepest(w)) and not range(round_.size() - 1).any(func(i): return stairs().over(round_[i], round_[i + 1])):
-				w = round_
-			if feet().led.has_area():
-				_led_near[key] = feet().led
-			_land_ways[key] = w
-		else:
-			_land_ways[key] = track_way(a, b)
+		_land_ways[key] = feet().round_pans(w) if w.size() >= 2 else track_way(a, b)
 	return _land_ways[key]
 
 
@@ -2582,44 +2571,7 @@ func _place_gone(i: int) -> void:
 			if (Trades.cfg.get("stores", {}).has(str(o.kind)) if store else str(o.kind) == kind) and (o.at as Vector2).distance_to(services[i].at) < bd:
 				bd = (o.at as Vector2).distance_to(services[i].at)
 				best = k
-	var other := {}                                           # O11: it was the last of its kind: what lies there goes to the nearest store house or the dockhouse, where there is room for any amount; with none to the nearest stall that sells it
-	var near := {}
-	for k in services.size() if best < 0 and (store or Trades.sells(kind) or kind == "salting_house") else 0:
-		var o: Dictionary = services[k]
-		if k == i or int(o.get("town", 0)) != int(services[i].get("town", 0)) or o.has("site"):
-			continue
-		var d := (o.at as Vector2).distance_to(services[i].at)
-		if Trades.cfg.get("stores", {}).has(str(o.kind)):
-			if d < float(near.get("*", INF)):
-				near["*"] = d
-				other["*"] = "store:%d" % k
-		elif Trades.sells(str(o.kind)):
-			for g in [str(Trades.cfg.stalls[str(o.kind)].good)] + Trades.cfg.stalls[str(o.kind)].get("also", []):
-				g = GoodsLive.key_of(str(g))
-				if d < float(near.get(g, INF)):
-					near[g] = d
-					other[g] = "stall:%d" % k
-	if other.has("*"):
-		other = {"*": other["*"]}
-	var went := LiveFish.place_gone(i, best, other)
-	_say_gone(str(Households.cfg.services[kind].name) if Households.cfg.services.has(kind) else kind, went[0], went[1], str(other.get("*", "")) != "")
-
-
-## What became of the goods that lay in the last store house or stall of its kind: a short message.
-func _say_gone(nm: String, moved: Dictionary, lost: Dictionary, stored: bool) -> void:
-	var W: Dictionary = RealCarry.cfg.gone
-	var said := []
-	for e in [[moved, W.moved if stored else W.to_stalls], [lost, W.lost]]:
-		var goods: Array = (e[0] as Dictionary).keys()
-		if goods.is_empty():
-			continue
-		goods.sort_custom(func(a, b): return int(e[0][a]) > int(e[0][b]) if e[0][a] != e[0][b] else str(a) < str(b))
-		said.append(str(e[1]) % ", ".join(goods.map(func(g): return "%d %s" % [int(e[0][g]), Records.name_of(str(g)).to_lower()])))
-	if said.is_empty():
-		return
-	note = str(W.words) % [nm.left(1).to_upper() + nm.substr(1), " ".join(said)]
-	if game_ui != null:
-		game_ui.toast(note)
+	LiveFish.place_gone(i, best)
 
 
 ## K3 (26 Dec 2026): is something on this way at this moment? For the arrows (`ln`: a line of Track.marks). A load of the live rules; a picker on the way home (he is acted out); a

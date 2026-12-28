@@ -411,8 +411,8 @@ func _changed_switches() -> PackedStringArray:
 			if now[i] != delivered[i]:
 				out.append("%s   (delivered: %s)" % [now[i], delivered[i]])
 	Quality.ready()
-	if Quality.told() != "":
-		out.append("Graphics: %s   (delivered: all as now)" % Quality.told())
+	if Quality.level != str(Quality.cfg.start):
+		out.append("Picture: %s   (delivered: %s)" % [Quality.level, str(Quality.cfg.start)])
 	return out
 
 
