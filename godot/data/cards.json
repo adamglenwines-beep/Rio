@@ -39,7 +39,7 @@
  },
  "side": {
   "about": "UI3 (28 Dec 2026): a narrow card at the left with a box beside it (scripts/cards/side_card.gd): the house card, later the store house card. left, top = where it stands (top = under the top bar), width, pad = its side margins, side = the box's width, gap = between the two, foot = the tools' height at the foot of the screen that the box keeps clear where it can. turn_s = so long one must point at another line before an open box changes to it, away_s = so long after the mouse has left both the box closes.",
-  "left": 16, "top": 54, "width": 400, "pad": 18, "side": 320, "gap": 10, "foot": 76, "turn_s": 0.12, "away_s": 0.45
+  "left": 16, "top": 54, "width": 400, "pad": 18, "side": 320, "gap": 10, "foot": 126, "turn_s": 0.12, "away_s": 0.45
  },
  "house": {
   "about": "UI3 (28 Dec 2026): the house card (scripts/cards/home_card.gd, after docs/mockups/new-cards/house-*.png). picture = its height, small = the same when there are more than `many` lines of needs; row, fam = the height of a line of needs and of a family (and small_row, small_fam then); pick_side = the width of the list of works; look_s = seconds between two looks at what the families do while it is open. shot = the picture of the house: turn (degrees beside its front), down (degrees from above), lens, room (how much round it), times (points for each point of the card). need_pics: a need -> its picture; need_names: its name on the card, where data/ui.json has no short one. A need that is in neither list shows under its own name.",

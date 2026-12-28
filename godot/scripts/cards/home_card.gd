@@ -691,7 +691,7 @@ func _pick_box(v: VBoxContainer) -> void:
 		var l := CardKit.label(c, short, 15, "700", "ink" if why == "" else "off")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_constant_override("line_spacing", -5)
+		l.add_theme_constant_override("line_spacing", -2)
 		if why != "":
 			b.set_meta(&"why", why)
 		b.mouse_entered.connect(func() -> void:
