@@ -2180,8 +2180,12 @@ func _live_plan_of(tid: int) -> Dictionary:
 			_lay_salting(tid, plan, at_key)
 		var carts := int(C.get("carts", 0)) > 0
 		var spots: Dictionary = plan.get("spots", {})             # O6: how far it is from one stop of a round to the next
+		var by_hand := {}                                        # HC1: the ends of the ways from the quay on which a hand cart goes: from one of them to the next it goes too
+		for li in plan.links:
+			if li.has("hand_cart"):
+				by_hand[at_key.get(str(li.to), spots.get(str(li.to)))] = true
 		Rounds.plan(plan, _hops_of.get_or_add(tid, {}) as Dictionary, func(k: String) -> Variant: return at_key.get(k, spots.get(k)), func(a: Vector2, b: Vector2) -> float: return _way_eff(a, b, eff),
-			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if carts and _cart_way(a, b) else INF)
+			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if (carts or by_hand.has(a) and by_hand.has(b)) and _cart_way(a, b) else INF)
 	plan.erase("book")
 	return plan
 
@@ -2945,7 +2949,7 @@ func moving_ends() -> Dictionary:
 		for ld in T.get("loads", []):
 			if str(ld.who) != "shopper":
 				for b in ld.items:
-					live["%d|%s>%s%s|%s" % [int(tid), nm.call(str(ld.from)), nm.call(str(ld.to)), "#cart" if str(ld.who) == "cart" else "", LiveFish.food_of(b)]] = true
+					live["%d|%s>%s%s|%s" % [int(tid), nm.call(str(ld.from)), nm.call(str(ld.to)), "#cart" if WhoCarries.rolls(str(ld.who)) else "", LiveFish.food_of(b)]] = true
 	var ends := []
 	var now := Coin.clock
 	if movers != null and MoversView.on:
@@ -3144,9 +3148,13 @@ func _live_tick(new_day: bool, only := -1, plan_only := false) -> void:
 		_live_sig = sig
 
 
+var _carts_for := {}                       # town id -> _walk_seen when it was last looked whether the hand carts that are out can go on (BoatsLive.hand_carts)
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	var b := Towns.book(tid)
+	if _carts_for.get(tid, 0) != _walk_seen:                   # HC1: the lanes, steps and ramps are not what they were
+		_carts_for[tid] = _walk_seen
+		BoatsLive.hand_carts(self, T)
 	BuildLive.before(self, tid, T, b)
 	BoatsLive.before(self, tid, T, b)
 	StockLive.settle(T, b)                                     # O11 step 4: whoever took from the stock or put into it since the last time did so by its number: the crates follow
