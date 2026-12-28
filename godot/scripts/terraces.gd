@@ -1330,27 +1330,19 @@ static func lack(w: Dictionary) -> String:
 
 ## The same for a spot of the land: {kind: {d (metres to the nearest such wall), why, area (flat ground, or what is free of it), least, what}}, so that who asks for a
 ## grower is not told that nothing grows here when he has planted a terrace nobody can work.
-## `idle`: idle_walls(), for who asks for many spots in one go (it was looked up for every house of the town again: 0.15 s of every redraw of a grown town).
-static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary:
+static func lacks(at: Vector2) -> Dictionary:
 	var out := {}
-	for i in idle:
-		var d := INF
-		for p in i[0].line:
-			d = minf(d, at.distance_to(p))
-		if not out.has(i[0].crop) or d < float(out[i[0].crop].d):
-			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what)}
-	return out
-
-
-## The planted walls no family can work: [[the wall, why (lack), square metres]].
-static func idle_walls() -> Array:
-	var out := []
 	for w in walls:
 		if not fields(w).is_empty():
 			continue
 		var why := lack(w)
-		if why != "":
-			out.append([w, why, roundi(sown_area(w) if why == "small" else free_area(w))])
+		if why == "":
+			continue
+		var d := INF
+		for p in w.line:
+			d = minf(d, at.distance_to(p))
+		if not out.has(w.crop) or d < float(out[w.crop].d):
+			out[w.crop] = {"d": d, "why": why, "area": roundi(sown_area(w) if why == "small" else free_area(w)), "least": int(cfg.crops.least_area), "what": str(crop_of(w.crop).what)}
 	return out
 
 
