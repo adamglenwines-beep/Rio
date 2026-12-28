@@ -1,5 +1,7 @@
 AT='/home/user/wt/prod'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-prod'
-LIMIT=3000
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/prod/far-times.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/prod/turns.sh' '4' 'prod_times.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/prod-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/prod-stories-out.log'
+export T='1500'
