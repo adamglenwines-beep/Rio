@@ -1,7 +1,5 @@
-AT='/home/user/wt/rest-base'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-rest'
-LIMIT=2820
+AT='/home/user/wt/click'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-click'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/rest/d/onb.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/rest/g5.sh' 'on' '1.005' '1.01' '1.015' '1.02')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/clickb/m3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clickb/mid.sh')
