@@ -82,7 +82,7 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 		rev.append(hh._p[j])
 		first = j
 		j = prev[j]
-	var way_on := hh.between(a, first, As)
+	var way_on := hh.between(a, first, As).duplicate()         # (a copy: it is the kept one, and turned round in there every second way out led back and forth, through the houses: O11)
 	way_on.reverse()
 	rev.append_array(way_on)
 	rev.append(a)
