@@ -606,7 +606,7 @@ func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
 		_ways[key] = {"path": f, "cum": cum, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
 		_ways[key].merge(field.walk_heights(f, cum))             # "ys" and "treads" (G1)
 		if StoneRun.on("walk") and field.movers != null and not field.movers.walls_now.is_empty():
-			_ways[key]["room"] = field.movers._room(f, 0.32 if foot else 0.55, field.movers.walls_now)
+			_ways[key]["room"] = field.movers._room(f, 0.55 if pushes else 0.32, field.movers.walls_now)
 	return _ways[key]
 
 
