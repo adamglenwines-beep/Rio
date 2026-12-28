@@ -1,7 +1,7 @@
 extends RefCounted
 ## SURF1 (29 Dec 2026): what the surfaces cost the graphics card at each zoom. A measuring tool only: nothing here is part of the game, nothing is kept, and with nothing switched on not one dot of
 ## the picture is other than in the game. Made for v1.533 and Godot 4.8 (it changes the shaders' own words, so another version may have to be looked at again: it says so when it finds something else).
-##   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/surfaces.gd --part=plain|far|people [--views=usual,close,high,out] [--shot=x.jpg] [--short] [--pictures] [--only=word;word]
+##   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/surfaces.gd --part=plain|far|people|passes [--views=usual,close,high,out] [--shot=x.jpg] [--short] [--pictures] [--only=word;word]
 ## How: every material belongs to a group (walls, roofs, ground, rocks, sea, plants, rest). "plain" gives it a copy of its own shader that keeps the shape, the movement, the holes of the leaves and the shadows,
 ## and works out one grey. "far" gives walls, roofs, paving and ground a copy that asks first: further off than so many metres? Then only the picture and the colour, without bumps, depth and fine work.
 ## Each step: as it is, then changed, then back, in a pause and with the clock standing still; after each step the picture is laid on the first one, dot by dot, to see that everything is back.
@@ -39,7 +39,7 @@ func run(m) -> void:
 	main = m
 	tree = m.get_tree()
 	short = QA.has("short")
-	part = QA.arg("part", {-7: "plain", -8: "far", -9: "people"}.get(int(QA.arg("days", "-7")), "plain"))
+	part = QA.arg("part", {-7: "plain", -8: "far", -9: "people", -10: "passes"}.get(int(QA.arg("days", "-7")), "plain"))
 	var vp: Viewport = m.get_viewport()
 	rid = vp.get_viewport_rid()
 	Play.cfg["autosave"] = false
@@ -56,7 +56,7 @@ func run(m) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	RenderingServer.viewport_set_measure_render_time(rid, true)
-	RenderingServer.global_shader_parameter_add(&"surf_d", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0e6)
+	for g in [&"surf_d", &"surf_w"]: RenderingServer.global_shader_parameter_add(g, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0e6)      # (from how many metres simple: roofs and ground; walls and paving)
 	RenderingServer.frame_pre_draw.connect(_say_again)
 	if m.field.game_ui: m.field.game_ui.hidden = true         # (else the game shows them again by itself)
 	for u in m.get_children() + m.field.get_children():       # (the panels and writing: the clock on them would spoil the comparing)
@@ -70,11 +70,12 @@ func run(m) -> void:
 	var spot := Vector3(well.x, maxf(0.0, c.ground_h(well.x, well.y)), well.y)
 	print("PC test: surf: %d houses, %d families; he can zoom out to %.0f m" % [m.field.plots.houses.size(), Towns.ids().reduce(func(a, t): return a + Play.families(int(t)), 0), c.dist_max])
 	var views := {"usual": 60.0, "close": 22.0, "high": 120.0, "out": float(c.dist_max)}
-	for vn in QA.arg("views", "usual" if part == "people" else "usual,close,high,out").split(","):
+	for vn in QA.arg("views", {"people": "usual", "passes": "usual,high"}.get(part, "usual,close,high,out")).split(","):
 		var yaw := 75.0 if vn != "close" else _clear_side(spot, views[vn])
 		c.set_view({"target": spot, "yaw": yaw, "pitch": -36.0, "dist": views[vn], "fov": 45.0})
 		Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.42     # about ten in the morning
-		await _view(vn)
+		if part == "passes": await _passes(vn)
+		else: await _view(vn)
 	Growth.speed = "paused"
 	print("PC test: surf: %s" % ("after every step everything was back exactly" if wrong == 0 else "NOT EVERYTHING WAS BACK after %d steps: see the lines with NOT BACK" % wrong))
 	print("PC test: surf: done")
@@ -104,7 +105,7 @@ func _clear_side(spot: Vector3, dist: float) -> float:
 
 # ---------------------------------------------------------------- one view
 
-## The steps of a part: [name, what is on: {group: "plain" or "far"}, from how many metres off, what is not drawn]
+## The steps of a part: [name, what is on: {group: "plain" or "far"}, from how many metres off ([roofs and ground, walls and paving]), what is not drawn]
 func _steps(vn: String) -> Array:
 	var same := ["(nothing changed)", {}, 0.0, []]
 	var out := []
@@ -115,17 +116,21 @@ func _steps(vn: String) -> Array:
 		for g in [["walls, windows and shutters", "walls"], ["roofs", "roofs"], ["ground, paving and terraces", "ground"], ["sea", "sea"], ["leaves and plants", "plants"], ["rocks and cliffs", "rocks"], ["everything else (goods, boats, people)", "rest"]]:
 			out.append(["plain: " + g[0], {g[1]: "plain"}, 0.0, []])
 	elif part == "far":
-		var town := {"walls": "far", "roofs": "far", "paving": "far"}
-		var land := town.duplicate(); land["field"] = "far"
+		var land := {"walls": "far", "roofs": "far", "paving": "far", "field": "far"}
 		out = [same]
-		var ds: Array = {"close": [30.0, 60.0], "usual": [30.0, 60.0, 120.0], "high": [60.0, 120.0], "out": [120.0]}[vn]
+		# (looked at side by side, 29 Dec 2026: plastered walls lose their streaks and cracks nearer than 60 m, and paving its joints; roofs and open ground look alike from 30 m)
+		var both := [30.0, 60.0]
+		var ds: Array = {"close": [both, [60.0, 60.0]], "usual": [both, [60.0, 60.0]], "high": [both, [120.0, 120.0]], "out": [both, [120.0, 120.0]]}[vn]
 		for d in ds:
-			out.append(["walls, roofs, paving simple from %d m" % int(d), town, d, []])
-			out.append(["the same and the open ground, from %d m" % int(d), land, d, []])
+			out.append(["roofs, ground from %d m, walls, paving from %d m" % [int(d[0]), int(d[1])], land, d, []])
 		if vn in ["usual", "high"]:
-			for g in [["walls", "walls"], ["roofs", "roofs"], ["paving", "paving"], ["open ground", "field"]]:
-				out.append(["only %s simple from %d m" % [g[0], int(ds[0])], {g[1]: "far"}, ds[0], []])
-		if vn != "out": out.append(["simple nowhere, only asked for", land, 1.0e6, []])
+			for g in [["roofs", "roofs", 30], ["open ground", "field", 30], ["walls", "walls", 60], ["paving", "paving", 60]]:
+				out.append(["only %s simple from %d m" % [g[0], g[2]], {g[1]: "far"}, both, []])
+		if vn in ["close", "usual"]: out.append(["simple nowhere, only asked for", land, [1.0e6, 1.0e6], []])
+	elif part == "passes":
+		var all := {}
+		for g in ["walls", "roofs", "ground", "rocks", "sea", "plants", "rest"]: all[g] = "plain"
+		out = [["as it is", {}, 0.0, []], ["no shadows from the sun", {}, 0.0, [], "shadows"], ["no dark corners", {}, 0.0, [], "corners"], ["no smooth edges", {}, 0.0, [], "edges"], ["everything in one plain grey", all, 0.0, []], ["as it is, again", {}, 0.0, []]]
 	else:
 		out = [same, ["nobody drawn", {}, 0.0, ["people"]], ["nobody drawn, no mules, no carts", {}, 0.0, ["people", "beasts"]]]
 	var only := QA.arg("only")
@@ -177,7 +182,7 @@ func _view(vn: String) -> void:
 			if r == 0:
 				var p := await _photo()
 				how = first.compute_image_metrics(p, false)
-				if shot != "" and (QA.has("pictures") or String(s[0]).begins_with("everything") or String(s[0]).begins_with("the same")):
+				if shot != "" and (QA.has("pictures") or String(s[0]).begins_with("everything") or String(s[0]).begins_with("roofs, ground")):
 					p.save_jpg(shot.replace(".jpg", "-%s-%s.jpg" % [vn, String(s[0]).replace(" ", "_").replace(",", "").replace(":", "").replace("(", "").replace(")", "")]), 0.88)
 			_step([])
 			var a2 := await _measure(secs)
@@ -233,6 +238,66 @@ func _people_1x() -> void:
 			var b := await _measure(12.0)
 			print("PC test: surf: at 1x, turn %d | %-40s | a picture %.1f ms, the card %.1f ms, the processor's drawing %.1f ms; %d things, %d calls, %dk triangles" % ([r + 1, s[0]] + b.slice(0, 6)))
 	_step([])
+
+
+# ---------------------------------------------------------------- pass by pass (days -10): the same in two versions of Godot
+
+class Stamp extends CompositorEffect:                        # writes down the card's own clock at one point of the picture
+	var word := ""
+	func _init(at := 0, w := "") -> void:
+		effect_callback_type = at
+		word = w
+	func _render_callback(_t: int, _d: RenderData) -> void: RenderingServer.get_rendering_device().capture_timestamp(word)
+
+
+## Where the card's time goes inside a picture: 1 the first painting (how far off, which way it faces), 2 shadows, dark corners and the colours, 3 the sky, 4 the see-through things, 5 the rest (smoothing, glow, tones).
+func _passes(vn: String) -> void:
+	for u in main.get_children() + main.field.get_children():
+		if (u is CanvasLayer or u is CanvasItem) and u.visible: u.visible = false
+	for s in _steps(vn): needed.append_array(s[1].keys() + (["paving", "field"] if s[1].has("ground") else []))
+	Engine.time_scale = 1.0
+	Growth.speed = "slow"
+	await _measure(0.0 if short else 5.0, 3 if short else 40)
+	Growth.speed = "paused"
+	for i in (4 if short else 40): await tree.process_frame
+	Engine.time_scale = 0.0
+	await _at_rest()
+	await _collect()
+	var we: WorldEnvironment = main.find_children("*", "WorldEnvironment", true, false)[0]
+	if we.compositor == null: we.compositor = Compositor.new()
+	var were: Array = we.compositor.compositor_effects
+	const POINTS := [[0, "s1"], [1, "s2"], [2, "s3"], [4, "s4"]]      # (before the solid things, after them, after the sky, after the see-through things)
+	we.compositor.compositor_effects = were + POINTS.map(func(p): return Stamp.new(p[0], p[1]))
+	var rd := RenderingServer.get_rendering_device()
+	var vp: Viewport = main.get_viewport()
+	var sun: Array = main.find_children("*", "DirectionalLight3D", true, false).filter(func(l): return l.visible and l.shadow_enabled)
+	var had_edges: int = vp.msaa_3d
+	var e: Environment = main.env
+	for s in _steps(vn):
+		var off: String = s[4] if s.size() > 4 else ""
+		_step(s)
+		for l in sun: l.shadow_enabled = off != "shadows"
+		vp.msaa_3d = Viewport.MSAA_DISABLED if off == "edges" else had_edges
+		if off == "corners": e.ssao_enabled = false
+		await _ready_to_time()
+		await _measure(0.0)
+		var got := [[], [], [], [], [], []]
+		var t0 := Time.get_ticks_msec()
+		while got[0].size() < 3 or not short and Time.get_ticks_msec() - t0 < 10000:
+			await RenderingServer.frame_post_draw
+			var at := {}
+			for i in rd.get_captured_timestamps_count():
+				var w := rd.get_captured_timestamp_name(i)
+				at["a" if w.begins_with("vp_begin") else "z" if w.begins_with("vp_end") else w] = rd.get_captured_timestamp_gpu_time(i) / 1.0e6
+			if at.size() < 6: continue
+			var row := [at.z - at.a, at.s1 - at.a, at.s2 - at.s1, at.s3 - at.s2, at.s4 - at.s3, at.z - at.s4]
+			for i in 6: got[i].append(row[i])
+		for g in got: g.sort()
+		print("PC test: surf: PASSES %s | %-32s | the card %6.1f ms = first painting %5.1f + shadows, corners, colours %5.1f + sky %4.1f + see-through %4.1f + the rest %4.1f | %d things, %d calls, %dk triangles | %d pictures" % ([vn, s[0]] + got.map(func(g): return g[g.size() / 2]) + [
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) / 1000, got[0].size()]))
+		if off == "corners": e.ssao_enabled = true
+	_step([])
+	we.compositor.compositor_effects = were
 
 
 # ---------------------------------------------------------------- measuring
@@ -301,7 +366,9 @@ func _ready_to_time() -> void:
 
 func _step(s: Array) -> void:
 	var want: Dictionary = s[1] if s.size() > 1 else {}
-	if s.size() > 2 and s[2] > 0.0: RenderingServer.global_shader_parameter_set(&"surf_d", s[2])
+	if s.size() > 2 and s[2] is Array:
+		RenderingServer.global_shader_parameter_set(&"surf_d", s[2][0])
+		RenderingServer.global_shader_parameter_set(&"surf_w", s[2][1])
 	for mat in group:
 		var g: String = group[mat]
 		var to: String = want.get(g, "")
@@ -384,7 +451,7 @@ func _copies(m: Material) -> void:
 		if not made.has(own):
 			var w := _word(m)
 			var code := _whole(own.code, {})
-			made[own] = {"plain": _shader(_plain_code(code, w)) if part == "plain" else null, "far": _shader(_far_code(code, w)) if part == "far" else null}
+			made[own] = {"plain": _shader(_plain_code(code, w)) if part in ["plain", "passes"] else null, "far": _shader(_far_code(code, w)) if part == "far" else null}
 		if made[own].plain: plain[m] = [func(): m.shader = made[own].plain, func(): m.shader = own]
 		if made[own].far: far[m] = [func(): m.shader = made[own].far, func(): m.shader = own]
 		return
@@ -487,9 +554,10 @@ static func _far_code(code: String, w: String) -> String:
 	var short_way: String = FAR.get(w, "")
 	if short_way == "": return ""
 	var b := _inside(code, "void fragment()")
-	var when := "length(VERTEX) > surf_d"
+	var dist := "surf_w" if w in WALLS or w == "paving" else "surf_d"
+	var when := "length(VERTEX) > %s" % dist
 	if w == "paving": when += " && sandy < 0.5 && seam < 0.5 && edge_uv.y <= 0.001"      # (a ragged edge has holes: worked out as ever)
-	return _put_inside(code, ("\tNORMAL_MAP = vec3(0.5, 0.5, 1.0);\n" if w in ["plaster", "paving", "ground"] else "") + "\tif (%s) {\n\t%s {\n%s\n\t}\n\t} else {\n%s\n\t}" % [when, "if (!FIRST_PASS)" if code.contains("define FIRST_PASS") else "", short_way, code.substr(b[0], b[1] - b[0])]).replace("void vertex()", "global uniform float surf_d;\nvoid vertex()")
+	return _put_inside(code, ("\tNORMAL_MAP = vec3(0.5, 0.5, 1.0);\n" if w in ["plaster", "paving", "ground"] else "") + "\tif (%s) {\n\t%s {\n%s\n\t}\n\t} else {\n%s\n\t}" % [when, "if (!FIRST_PASS)" if code.contains("define FIRST_PASS") else "", short_way, code.substr(b[0], b[1] - b[0])]).replace("void vertex()", "global uniform float %s;\nvoid vertex()" % dist)
 
 
 const FAR := {
