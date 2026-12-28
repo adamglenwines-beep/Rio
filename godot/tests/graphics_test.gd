@@ -2,9 +2,11 @@ extends SceneTree
 ## GS1: the graphics settings' choices, levels and file (scripts/quality.gd), without a picture.
 
 var bad := 0
+var n := 0
 
 
 func ok(yes: bool, what: String) -> void:
+	n += 1
 	if not yes:
 		bad += 1
 		print("  FAILED: " + what)
@@ -67,5 +69,5 @@ func _initialize() -> void:                                # (not _init: there i
 	m.set_shader_parameter("sea2_on", 0.0)
 	Quality.sea_look(m)
 	ok(m.get_shader_parameter("sea2_on") == 1.0 and not m.has_meta(&"own_numbers"), "the sea as it was")
-	print("Graphics settings: %s" % ("all passed" if bad == 0 else "%d failed" % bad))
+	print("Graphics settings: %d checks, %d failed" % [n, bad])
 	quit(0 if bad == 0 else 1)
