@@ -90,18 +90,6 @@ func _dock_card(tid: int) -> void:
 	check(f.picker.visible and f.picker_box.find_child("DockTab_boats", true, false) != null, "a click on the dock opens its card")
 
 
-## UI5: a click on the island on the dock card's chart, then on the green button under it.
-func _explore(isle: String) -> bool:
-	var c := f.picker_box.find_child("SeaChart", true, false) as SeaChart
-	for d in c.dark:
-		if str(d.isle) == isle:
-			await pt._in_click(c.get_global_transform() * c.to_px(d.at))
-			await _frames(3)
-			var go := f.picker_box.find_child("ExploreSend", true, false) as Button
-			return go != null and not go.disabled and await pt._in_press("ExploreSend", f.picker_box)
-	return false
-
-
 ## An exploring boat: it is there when it says, off the island for a moment, home when it says; saved and loaded on its way.
 func _N34() -> void:
 	var isle := "gorgona"
@@ -110,7 +98,7 @@ func _N34() -> void:
 		Coin.purse = maxi(Coin.purse, 60)
 		await _dock_card(0)
 		await pt._in_press("DockTab_boats", f.picker_box)
-		check(await _explore(isle), "the button that sends a boat to Gorgona")
+		check(await pt._in_press("Explore_" + isle, f.picker_box), "the button that sends a boat to Gorgona")
 		var said := _toast()
 		print("  the message: %s" % said)
 		check(said.contains("There today, about "), "the message says when it is there")
@@ -158,7 +146,7 @@ func _NIGHT() -> void:
 			await _secs(5.0)
 		await _dock_card(0)
 		await pt._in_press("DockTab_boats", f.picker_box)
-		check(await _explore("gorgona") and await _explore("giannutri"), "two boats are sent in the late afternoon")
+		check(await pt._in_press("Explore_gorgona", f.picker_box) and await pt._in_press("Explore_giannutri", f.picker_box), "two boats are sent in the late afternoon")
 		await pt._in_key(KEY_ESCAPE)
 		if Chart.trips.size() < 2:
 			check(false, "two boats are out (%d)" % Chart.trips.size())

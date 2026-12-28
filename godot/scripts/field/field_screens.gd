@@ -13,7 +13,6 @@ var jump_to := Callable()                    # supplied by main.gd: (Vector2) mo
 var forget_btn: Button
 var clear_btn: Button
 var well_tab := 0                            # issue 17: the town card's open tab (0 town, 1 piazza and perks, 2 market (A1))
-var card_tab := 0                            # overnight 9: the house card's open tab (0 needs, 1 families, 2 function)
 var _card_for := ""
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
@@ -278,26 +277,13 @@ func deliver_options(h: Dictionary) -> Array:
 	return out
 
 
-## RC4: the "Deliver to" row on a fishing house's card: one button that steps through nearest, then each choice.
-func deliver_row(box: VBoxContainer, h: Dictionary) -> void:
-	var opts := deliver_options(h)
-	var now := "the nearest (as the town chooses)"
-	var cur := -1
-	var hid := house_id(h)
-	if LiveFish.deliver.has(hid):
-		for i in opts.size():
-			if (opts[i].at as Vector2).distance_to(LiveFish.deliver[hid]) < 0.5:
-				cur = i
-				now = "%s, %d m away" % [str(opts[i].name), int(opts[i].d)]
-	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes what it brings: a store house or a stall of its town that sells it. Click for the next one; after the last comes 'the nearest' again.", func():
-		var nx := cur + 1
-		if nx >= opts.size():
-			LiveFish.deliver.erase(hid)
-		else:
-			LiveFish.deliver[hid] = opts[nx].at
-		live_replan(int(h.get("town", 0)))
-		_fill_picker()))
-	b.name = "DeliverTo"
+## RC4: this house takes what it brings to `to` (one of deliver_options), or, {} = to the nearest, as the town chooses. (UI3: chosen on the house card.)
+func deliver_choose(h: Dictionary, to: Dictionary) -> void:
+	if to.is_empty():
+		LiveFish.deliver.erase(house_id(h))
+	else:
+		LiveFish.deliver[house_id(h)] = to.at
+	live_replan(int(h.get("town", 0)))
 
 
 ## The shown town's numbers (F1): what the top bar and the hover panels read.
@@ -356,6 +342,13 @@ func lockable(kind: String) -> bool:
 	return Trades.sells(kind) or Trades.cfg.get("stores", {}).has(kind)
 
 
+## One mule more (or fewer) locked to the building with this key.
+func mule_lock(tid: int, key: String, by: int) -> void:
+	Carrying.lock(Towns.book(tid), key, by, town_mules(tid))
+	refresh(false)
+	live_replan(tid)                                          # RC4: the live carriers hear of it now, not at the next sunrise
+
+
 ## Mules plan C1: the line "Mules locked here: N" with - and +, for a building's card. `key` = the building's
 ## lock key; `again` redraws the card. Nothing is added when the town has no mules.
 func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> void:
@@ -373,16 +366,12 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 	lb.name = "MuleLockText"
 	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var less: Button = GameUI.style_button(_button(row, " - ", "Free one mule: it roams to any job again.", func():
-		Carrying.lock(Towns.book(tid), key, -1, town_mules(tid))
-		refresh(false)
-		live_replan(tid)                                       # RC4: the live carriers hear of it now, not at the next sunrise
+		mule_lock(tid, key, -1)
 		again.call()))
 	less.name = "MuleLess"
 	less.disabled = here <= 0
 	var more: Button = GameUI.style_button(_button(row, " + ", "Lock one mule to this building: it carries only goods going into or out of here, even when it has nothing to do.", func():
-		Carrying.lock(Towns.book(tid), key, 1, town_mules(tid))
-		refresh(false)
-		live_replan(tid)
+		mule_lock(tid, key, 1)
 		again.call()))
 	more.name = "MuleMore"
 	more.disabled = free <= 0
@@ -1250,24 +1239,18 @@ func close_picker() -> void:
 	terraces().picked = 0
 	if picker:
 		picker.visible = false
-		var big := picker_box.get_node_or_null("DockCard")       # UI1: closed, nothing of the big card is left to work anything out
-		if big != null:
-			picker_box.remove_child(big)
-			big.queue_free()
+		for nm in ["DockCard", "HomeCard"]:                      # UI1, UI3: closed, nothing of the new cards is left to work anything out
+			var big := picker_box.get_node_or_null(nm)
+			if big != null:
+				picker_box.remove_child(big)
+				big.queue_free()
 	_draw_preview()
 
 
-## O17: the height the house card may take: the window, less what the house functions stand higher than a row.
+## O17: the height a building's card may take: the window, less what the house functions stand higher than a row.
 func _card_room() -> float:
 	var more: float = game_ui.menu_extra() if game_ui else 0.0
 	return get_viewport().get_visible_rect().size.y - more - (float(GameUI.cfg.speed.plate) if more > 0.0 else 0.0)   # (it may have to start under the clock)
-
-
-func _refit_card() -> void:
-	if picker == null or not picker.visible or picked_house() == null:
-		return
-	HouseCard.fit(picker_box, _card_room())
-	picker.reset_size()
 
 
 ## Fill the picker for the picked house: one line per function, the present one marked, those
@@ -1287,32 +1270,19 @@ func _fill_picker() -> void:
 		return
 	terraces().picked = 0                                    # K7
 	carrier_open = {}
-	for c in picker_box.get_children():
-		picker_box.remove_child(c)
-		c.queue_free()
 	picker_box.custom_minimum_size.x = 0
 	popup_at = Vector3(h.c.x, lane_y_at(h.m) + 3.0, h.c.y) if h.has("c") else _g3(h.m, 3.0)
 	popup_half = maxf(float(h.get("w", 8.0)), float(h.get("d", 8.0))) * 0.5 + 1.0
-	# beside the house, wherever it is on the screen (GameUI moves it)
+	# UI3: at the left of the screen (GameUI puts it there and moves the view when it lies over the house)
 	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	picker.grow_horizontal = Control.GROW_DIRECTION_END
 	picker.grow_vertical = Control.GROW_DIRECTION_END
-	var cid := house_id(h)                                  # overnight 9: the house card, after Adam's mockup
-	if cid != _card_for:
-		card_tab = 0
-		_card_for = cid
-	picker.add_theme_stylebox_override("panel", HouseCardNew.frame_style())
-	HouseCardNew.fill(self, h, picker_box, card_tab)
-	if live_good_of(str(h.get("use", "home"))) != "" and h.has("pid"):   # RC4: where the catch goes (K3: every live food)
-		deliver_row(picker_box, h)
-	if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
-		mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
-	if h.has("pid"):                                         # O11 step 8: what lies at his door, what is on its way to it
-		CarryRows.building(picker_box, self, int(house_town.get(cid, 0)), h.m, -1, cid, true).fit = _refit_card
-	HouseCard.fit(picker_box, _card_room())
+	_card_for = house_id(h)
+	if not picker_box.has_node("HomeCard"):
+		picker.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	HomeCard.open(self, picker_box, h)
 	picker.visible = true
 	picker.reset_size()
-	_refit_card.call_deferred()                             # v1.286: once the wrapped lines know their width, fit the height again
 
 
 ## K7: the card of a terrace wall the player built: how long, how deep, what it cost, and a button to pull it down.
@@ -1402,8 +1372,7 @@ func open_dock_card(s, tid: int) -> void:
 	picker.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	Households.ready()
 	Routes.ready()
-	if Towns.active != tid:
-		show_town(tid)                                         # the top bar shows the town of the thing clicked (F1); UI5: 12 ms, so only when it is another town
+	show_town(tid)                                             # the top bar shows the town of the thing clicked (F1)
 	var at: Vector2 = s.at if s != null else Towns.book(tid).at
 	popup_at = Vector3(at.x, height(at.x, at.y) + 2.0, at.y)
 	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -1412,6 +1381,41 @@ func open_dock_card(s, tid: int) -> void:
 	DockCard.open(self, picker_box, s, tid).tree_exiting.connect(func() -> void: picker.add_theme_stylebox_override("panel", plain))
 	picker.visible = true
 	picker.reset_size()
+
+
+## The Boats page of the dock card as it was before UI5: every boat in words, and a button for each island to explore.
+func _boats_page(s, tid: int, into: Control) -> void:
+	Routes.ready()
+	Voyages.ready()
+	Outposts.ready()
+	var bl := GameUI.style_label(Label.new(), "text")
+	bl.text = town_boat_lines(tid)
+	bl.name = "DockBoats"
+	into.add_child(bl)
+	var etid := tid
+	for t in Chart.trips:                                      # X3: boats away exploring, and more to send
+		if int(t.from) == etid:
+			var el := GameUI.style_label(Label.new(), "quiet")
+			el.text = "A %s is on its way home: %s." % [str(t.boat), SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone))] if t.has("home") else "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("there " + SeaSpeed.there(Coin.clock, float(t.secs) - float(t.gone))) if float(t.gone) < float(t.secs) else ("home " + SeaSpeed.there(Coin.clock, Chart.whole(t) - float(t.gone)))]
+			into.add_child(el)
+	for isle in uncharted():
+		var ename := str(Island.isles[Island.index_of(isle)].cfg.get("name", isle))
+		var eboat := "gozzo"
+		for k in Chart.cfg.boats:
+			if not Boatyard.on or int(boat_book(etid).get("boats", {}).get(k, 0)) > 0:
+				eboat = str(k)
+				break
+		var ewhy := Chart.cannot(isle, eboat, -1 if not Boatyard.on else int(boat_book(etid).get("boats", {}).get(eboat, 0)), int(Towns.book(etid).purse), true)
+		var eb := GameUI.style_button(_button(into, " Explore %s: send a %s (%d coin) " % [ename, eboat, int(Chart.cfg.provisions)], "X3: the boat sails to %s and back. Until a boat gets there the island is an old chart: nothing marked, no well or camp can be placed. The town has one %s fewer while it is away." % [ename, eboat] + ("" if ewhy == "" else " Cannot: " + ewhy), func():
+			var w := explore(etid, isle, eboat)
+			if w != "" and game_ui:
+				game_ui.toast(w)
+			refresh(false)
+			open_dock_card(s, tid)))
+		eb.name = "Explore_" + isle
+		eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		eb.disabled = ewhy != ""
+		into.add_child(FertilityView.grows_row(Island.index_of(isle)))      # O13: what would grow there
 
 
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to delete it.
