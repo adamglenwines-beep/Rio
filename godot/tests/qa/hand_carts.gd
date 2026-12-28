@@ -209,9 +209,16 @@ func _loaded() -> void:
 			n += 1
 		f.refresh()
 		f.finish_steps()
-		gone = (_lanes(tid, ld) if turn < 2 else range(f.plots.paths.size() - 1, -1, -1)) if f._cart_way(a, b) else []
+		gone = _lanes(tid, ld) if f._cart_way(a, b) else []
 		if gone.is_empty():
 			break
+	if f._cart_way(a, b):                                      # (open ground leads there too: then as if all of it had steps)
+		print("Hand: over open ground a cart still can: now nowhere any more")
+		Carrying.cfg["cart_grade"] = 0.0001
+		f._cart_ways = {}
+		f._way_cache = {}
+		f._land_ways = {}
+		f._carts_for = {}
 	Growth.speed = "slow"
 	for i in 400:
 		await m.get_tree().process_frame
