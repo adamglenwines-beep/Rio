@@ -1,5 +1,7 @@
 AT='/home/user/wt/stairs'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stairs'
-LIMIT=420
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '400' '/tmp/claude-0/s/694582732614/scratchpad/stairs/side.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/stairs/side.gd' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/stairs4-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/stairs4-stories-out.log'
+export T='1500'
