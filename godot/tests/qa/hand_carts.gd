@@ -284,7 +284,7 @@ func _shots() -> void:
 		for v in [["usual", 60.0, -38.0, 60.0], ["near", 55.0, -30.0, 13.0], ["close", 60.0, -20.0, 5.5], ["other", -60.0, -22.0, 5.5]]:
 			QA.look(m, at, yaw + float(v[1]), float(v[2]), float(v[3]))
 			await QA.snap(m, "%s/%s-%s.png" % [QA.arg("out", "."), QA.arg("qasave", "hand"), v[0]])
-			print("Hand: picture ", v[0])
+			print("Hand: picture %s: %d draw calls, %d thousand triangles" % [v[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 	m.get_tree().quit()
 
 
