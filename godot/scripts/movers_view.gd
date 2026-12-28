@@ -116,7 +116,6 @@ func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 
 var walls_now := {}                    # W1: 8 m squares -> the outlines of what stands there, for the live carriers' ways too
 var _building := false
-const WAYS_US := 8000                  # N5c: how long in one picture its ways may be looked for
 var _waits := 0                        # pictures in which it could not begin
 ## Work the day's trips out. In play one town a frame (v1.278), the old trips walking on meanwhile.
 func _build() -> void:
@@ -174,7 +173,7 @@ func _build() -> void:
 				continue
 			for gk in so.get("gave", {}):
 				var k := int(str(gk).get_slice("/", 1))
-				if RealCarry.on and LiveFish.on() and NewTime.foods().has(str(gk).get_slice("/", 0)):
+				if RealCarry.on and LiveFish.on() and NewTime.goods().has(GoodsLive.key_of(str(gk).get_slice("/", 0))):
 					continue                                  # RC3: fish is carried by the live carriers (guests below), not acted out a second time
 				if k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk]), "good": str(gk).get_slice("/", 0)})
@@ -185,26 +184,7 @@ func _build() -> void:
 		_fn = FreezeLog.fine("walks: asked", _fn)
 		var gs: Array = field.gatherers(tid)
 		_fn = FreezeLog.fine("walks: gatherers", _fn)
-		var by := {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}
-		var known := {}
-		if PlotField.spread:                                    # N5c: the ways ahead, a few in each picture (all in one were 0.1 s after every flight of steps); then the same day as ever from them
-			for look in 3:                                        # (a way that turns out not to be there makes it ask for another)
-				var asked := []
-				Movers.day(hh, houses, sellers, deliveries, by, 7 + tid, gs, known, asked)
-				for q in asked:
-					if Time.get_ticks_usec() - t0 > WAYS_US:
-						spent += Time.get_ticks_usec() - t0
-						await get_tree().process_frame
-						t0 = Time.get_ticks_usec()
-						field.walk_map(hh)
-					known[q[3]] = Movers.day_way(hh, q[0], q[1], q[2])
-				if asked.is_empty():
-					break
-			spent += Time.get_ticks_usec() - t0
-			await get_tree().process_frame
-			t0 = Time.get_ticks_usec()
-			_fn = FreezeLog.now()
-		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, by, 7 + tid, gs, known))
+		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid, gs))
 		_fn = FreezeLog.fine("walks: trips", _fn)
 	var rng := RandomNumberGenerator.new()
 	var room_of := {}
@@ -369,7 +349,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			dock = sv.at
 		if str(sv.kind) == "trade_post" and post == null:
 			post = sv.at
-	if bool(H.get("sites", true)):
+	if bool(H.get("sites", true)) and not BuildLive.on():     # (O11 step 6: live carriers bring it)
 		for st in field.sites:
 			if int(field.house_town.get(st.id, 0)) != tid:
 				continue
@@ -377,7 +357,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				if field.house_id(h) == str(st.id):
 					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site", "looks": "stone" if hash(str(st.id)) % 2 == 0 else "wood"})   # (looks: the rules do not say what it is, so no number is shown on the map)
 					break
-	if bool(H.get("boats", true)) and (dock != null or post != null):
+	if bool(H.get("boats", true)) and (dock != null or post != null) and not BoatsLive.on(tid):   # (O11 step 7: the real carriers are on the way)
 		var landed := {"dock": 0, "post": 0}
 		var loaded := {"dock": 0, "post": 0}
 		for g in Records.keys([tid]):
@@ -403,7 +383,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 					var by: Dictionary = Records.latest_by([tid], str(g))
 					var up := int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
 					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
-					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.foods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
+					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.goods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
 						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})
 					if down > 0:
 						out.append({"from": store, "to": at, "units": down, "why": "boat", "good": str(g)})
@@ -413,10 +393,10 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
 	for sv in field.site_list(tid):                            # W1: what came yesterday to a quay, pier or breakwall still being built (N17: or a terrace)
-		if bool(H.get("sites", true)):
+		if bool(H.get("sites", true)) and not BuildLive.on():
 			for g in sv.site.get("came", {}):
 				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
-	if bool(H.get("founding", true)):
+	if bool(H.get("founding", true)) and not BuildLive.on():
 		for sv in field.services:
 			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})

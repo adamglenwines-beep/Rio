@@ -57,8 +57,6 @@ static func _clean(v: Variant) -> Variant:
 
 ## Everything the game needs to come back as it was. `field` is the PlotField.
 static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, only copied; _write drops what cannot be written)
-	if field.has_method("finish_rules"):                    # N5c: nor while the town has still to follow what was built last
-		field.finish_rules()
 	field.plots._save()
 	field._save_services()
 	var books := {}
