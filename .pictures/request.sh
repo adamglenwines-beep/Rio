@@ -1,7 +1,5 @@
-AT='/home/user/wt/gaps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2820
+AT='/home/user/wt/review'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-review'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/gaps-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/gaps-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/logs/review/frozen.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/review/turns.sh' '3' 'Frozen minutes' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/frozen_minutes.gd' '--days=3' '--secs=450')
