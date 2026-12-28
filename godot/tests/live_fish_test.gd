@@ -41,8 +41,6 @@ func run_days(T: Dictionary, days: int, P: Dictionary, steps := 1) -> void:
 
 func _init() -> void:
 	LiveFish.ready()
-	RealCarry.ready()                                         # (O11: read before anything asks for it, or Real carrying turns itself on halfway through a day)
-	RealCarry.on = false                                      # the older rules: who_carries_test and live_goods_test play with Real carrying
 	ok(LiveFish.load_of("person") == 3 and LiveFish.load_of("mule") == 8 and LiveFish.load_of("cart") == 20, "loads: a person 3, a mule 8, a cart 20")
 	ok(LiveFish.load_of("person", "stone") == 1 and LiveFish.load_of("mule", "stone") == 4 and LiveFish.load_of("cart", "stone") == 10, "stone takes 2 places: 1, 4, 10")
 	# v1.280: the catch goes up aboard the boat while it fishes, then comes ashore whole
