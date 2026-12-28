@@ -431,20 +431,21 @@ func run() -> void:
 						sv = s2
 				game.field.set_tool("select")
 				await _click_world(Vector3((sv.at as Vector2).x, game.field.height(sv.at.x, sv.at.y) + 1.0, (sv.at as Vector2).y))
+				var card := game.field.picker_box.get_node_or_null("StoreCard") as StoreCard   # (UI4: its own card: the stalls it supplies, and one of them switched off)
 				var lines := []
-				for bt in game.field.picker_box.find_children("Supply_*", "Button", true, false):
-					lines.append((bt as Button).text.strip_edges())
-				var good_words := lines.all(func(t): return t.contains("got ") or t.contains("nothing today") or t.contains("switched off"))
 				var off_ok := true
-				if not lines.is_empty():
-					var first: Button = game.field.picker_box.find_children("Supply_*", "Button", true, false)[0]
-					var nm := first.name
-					await _click_control(first)
+				if card != null:
+					card.beside({"what": "route", "side": "to", "key": "*"})
 					await game.get_tree().process_frame
-					var again := game.field.picker_box.find_child(nm, true, false) as Button
-					off_ok = again != null and again.text.contains("switched off")
-				oks = good_words and off_ok
-				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
+					await game.get_tree().process_frame
+					lines = card.D.to.map(func(p): return str(p.title))
+					var stops := card.find_children("Stop_*", "Button", true, false)
+					if not stops.is_empty():
+						await _click_control(stops[0])
+						await game.get_tree().process_frame
+						off_ok = not (Choices.of(Towns.book(int(sv.get("town", 0)))).get("never", {}) as Dictionary).is_empty()
+				oks = card != null and off_ok
+				msg = "it delivers to %d: %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
 			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
 			game.get_tree().quit()
 		if arg == "--carrycheck" and game.field and game.field.game_ui:   # issues 13 and 17: the carrying line by clicks
