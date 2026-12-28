@@ -556,7 +556,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 - This is a goal for speed jobs and for O15's report, not a new job. O15 says how far off each of the two is.
 
 ## Part S: from the talk on Foundation and Manor Lords (Adam, 28 Dec 2026, 10:39 am: "Love all your other points! Approved")
-- [x] v1.507 **FS1 · go · The ground round a placed building is filled with things that suit it** (his words: placed buildings, "unlike procedurally generated buildings that fill the space", always have space round them). With N14 and N15, which fill the gaps between houses: one tool and one set of rules if that is simplest.
+- [ ] **FS1 · go · The ground round a placed building is filled with things that suit it** (his words: placed buildings, "unlike procedurally generated buildings that fill the space", always have space round them). With N14 and N15, which fill the gaps between houses: one tool and one set of rules if that is simplest.
   1. When placed, a building sits tight against its lane, quay or neighbour where it can, so that less ground is left over. It must still be free to stand elsewhere.
   2. The ground left between it and a lane, house, quay or piazza near by is paved or walled to suit. Use N26's terraces; do not make a second system. Open country is not filled.
   3. Things stand on it. Store house: crates, barrels, sacks, a handcart. Church and chapel: a low dry-stone wall, a stone bench, a cypress. Mule stable and cart shed: a trough, hay, a cart. Others: Claude's pick, from models the game has.
