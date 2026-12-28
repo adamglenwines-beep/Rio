@@ -208,11 +208,6 @@
   "tread_earth": 0.45,
   "town_mix": 0.3
  },
- "calmer": {
-  "about": "LOOK3 (28 Dec 2026): calmer piazza stones. on: the slabs are laid with these numbers over their own (Test tools 'Piazza stones: new / old', flag --oldstones). tile_m = metres one picture covers: 2.4 for 3.6 makes every slab two thirds as wide. vary, warm = how far one slab's lightness and tint lie from the next one's. hue_keep, punch = how much of the photo's own colours, and light and dark, come through. joint_dark = 1 for no dark in the joints. depth goes with the size. Only the slabs of piazzas and of the ground beside buildings: cobbles, lanes, quays and house walls are not touched.",
-  "on": true,
-  "slabs": {"tile_m": 2.4, "vary": 0.14, "warm": 0.05, "hue_keep": 0.12, "punch": 0.3, "joint_dark": 0.62, "depth": 0.022}
- },
  "wear": {
   "about": "PL4: edges and wear on the piazza's floor, all drawn by rule from the piazza's own place (never the clock). Nothing here moves the edge the rules use for houses, lanes and stalls: the drawing only reaches further out. edge_m = how far in from the edge the dirt, extra earth and weeds reach. dirt = how much darker the floor is at the edge. edge_earth = extra earth at the edge. weeds = how much green grows in the joints at the edge (0 to 1); weed_col its colour. track_w = half the width of the worn track from each entrance (a lane that reaches the piazza, the flight of steps) to the well; track_light = how much paler it is; track_smooth = how far its stones are worn toward one even colour; tracks_most = the most tracks one piazza draws. skirt_m = how far past the rules' edge the outermost stones and the strip of earth reach on a piazza lying on the ground (a levelled piazza ends at its kerb); skirt_gap = no ragged edge within this many metres of an entrance, so a lane meets a clean line. loose = small stones lying at the foot of a retaining wall (wall_per_m for each metre of wall, out to wall_out metres from it) and along the ragged edge (edge_per_m), size smallest and largest in metres, and none within gap metres of an entrance.",
   "edge_m": 1.3,
