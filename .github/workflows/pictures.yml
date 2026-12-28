@@ -19,8 +19,10 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: 4.7.2-stable               # the same as in tests.yml
-  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  GODOT_VERSION: 4.8-stable
+  OLD_VERSION: 4.7.2-stable
+  OLD_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
 
 jobs:
   run:
@@ -49,7 +51,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}
+          key: godot-two-${{ env.GODOT_VERSION }}
 
       - name: Godot, fetched and checked
         if: steps.godot.outputs.cache-hit != 'true'
@@ -60,6 +62,11 @@ jobs:
           mkdir -p ~/godot
           unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
           mv ~/godot/"$file" ~/godot/godot
+          file=Godot_v${OLD_VERSION}_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$OLD_VERSION/$file.zip"
+          echo "$OLD_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
+          mv ~/godot/"$file" ~/godot/godot472
 
       - name: What draws without a card and without a screen
         run: |
@@ -102,16 +109,16 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: beside/godot/.godot
-          key: pictures-beside-${{ env.GODOT_VERSION }}-${{ hashFiles('beside/godot/project.godot', 'beside/godot/kit/**', 'beside/godot/textures/**', 'beside/godot/ui/**') }}
-          restore-keys: pictures-beside-${{ env.GODOT_VERSION }}-
+          key: pictures-beside-${{ env.OLD_VERSION }}-${{ hashFiles('beside/godot/project.godot', 'beside/godot/kit/**', 'beside/godot/textures/**', 'beside/godot/ui/**') }}
+          restore-keys: pictures-beside-${{ env.OLD_VERSION }}-
 
       - name: Import of the copy beside it
         id: import2
         if: hashFiles('beside/godot/project.godot') != ''
         run: |
           t=$(date +%s)
-          timeout 1200 godot --headless --path beside/godot --import > "$RUNNER_TEMP/back/import-beside.log" 2>&1 || { tail -40 "$RUNNER_TEMP/back/import-beside.log"; exit 1; }
-          if [ -e tools/run/unpack_here.gd ]; then timeout 600 godot --headless --path beside/godot -s res://../../tools/run/unpack_here.gd >> "$RUNNER_TEMP/back/import-beside.log" 2>&1 || true; fi
+          timeout 1200 godot472 --headless --path beside/godot --import > "$RUNNER_TEMP/back/import-beside.log" 2>&1 || { tail -40 "$RUNNER_TEMP/back/import-beside.log"; exit 1; }
+          if [ -e tools/run/unpack_here.gd ]; then timeout 600 godot472 --headless --path beside/godot -s res://../../tools/run/unpack_here.gd >> "$RUNNER_TEMP/back/import-beside.log" 2>&1 || true; fi
           echo "took=$(( $(date +%s) - t ))" >> "$GITHUB_OUTPUT"
           echo "T_IMPORT=$(date +%s)" >> "$GITHUB_ENV"
 

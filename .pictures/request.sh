@@ -1,5 +1,6 @@
-AT='/home/user/wt/split'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/engine'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-engine'
+LIMIT=4800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/splita2-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '4800' '/tmp/claude-0/s/694582732614/scratchpad/engine/extra.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/engine/qx/extra.sh' '--qasave=late')
+export QUIET='1500'
