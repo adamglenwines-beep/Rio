@@ -1,6 +1,5 @@
-AT='/home/user/wt/livetune'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-livetune'
-LIMIT=2820
+AT='/home/user/wt/live8'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live8'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/e-22.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/e-22.log' '--freshcarry' '--freshstable=22,10')
-export QUIET='2000'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/live8/turns.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live8/turns.sh' '3')

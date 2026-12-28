@@ -442,7 +442,6 @@ func _follow(_delta: float) -> void:
 	_fn = FreezeLog.fine("carriers: catch", _fn)
 	for g in Track.shown():
 		picks.append_array(field.gather_now(str(g)))
-		picks.append_array(field.runs_now(str(g)))            # RC5: and the acted-out store runs of the goods still on the daily sum
 	_fn = FreezeLog.fine("carriers: runs", _fn)
 	for b in boats + picks:
 		var bk := str(b.id)
@@ -507,8 +506,6 @@ var carriers: Array:
 		var all := []
 		for R in _out:
 			all.append({"tid": R.tid, "carrier": R.g.carrier, "ld": R.ld, "back": R.g.trip[2], "at": Vector3(R.w.at.x, float(R.w.y), R.w.at.y)})
-		for rn in (field.runs_now() if field != null else []):   # RC5: the other goods' carriers can be clicked too
-			all.append({"tid": -1, "carrier": str(rn.id), "ld": rn, "back": false, "at": rn.at3, "run": rn})
 		return all
 
 

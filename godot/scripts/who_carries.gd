@@ -76,7 +76,6 @@ static func of_landing(T: Dictionary, L: Dictionary) -> Array:
 
 
 ## Who takes goods from a store house to a stall, a workshop, a building site: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
-## keep (O11 step 9, GoodsLive.keepers): the family that keeps the stall: an adult of it fetches for this stall, so that no stall stands empty because the town has no porter.
 static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	var out := []
 	var good := str((li.get("goods", ["fish"]) as Array)[0])
@@ -88,7 +87,6 @@ static func of_link(T: Dictionary, li: Dictionary) -> Array:
 			var C: Dictionary = T.plan.get("carriers", {})
 			if int(C.get("mule", 0)) > 0 or int(C.get("cart", 0)) > 0 and bool(li.get("cart", false)):
 				out = out.filter(func(g): return str(g.kind) != "person")
-	_add(out, T, li.get("keep", []), "person", good, way)      # O11 step 9: whoever keeps the stall fetches for it too, and nothing else
 	if bool(li.get("dock", false)):                            # step 7: to or from the quay: the dockhouse's own men, before the town's people
 		var men := []
 		_add(men, T, _many("dock:%d", int(T.plan.get("dock", {}).get("men", 0))), "person", good, way)
