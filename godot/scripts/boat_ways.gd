@@ -139,8 +139,9 @@ func _key_of(bs: Array) -> int:
 		if not (str(b.key).begins_with("voyage:") and _alone.has(str(b.key).get_slice(":", 1))):
 			all.append(KeptWays.number(b))
 	all.sort()                                                 # (whichever of them is asked first)
-	return hash([all, KeptWays.rules(KeptWays.BOAT_RULES), KeptWays.number(hm.spots.keys().map(func(k): var o: Dictionary = hm.spots[k]; return [k, o.at, {"yaw": o.yaw}, o.kind, str(o.get("how", ""))])),
-		f.feet()._seen, SeaLanes._blocked.size(), float(Coin.cfg.rent.every_seconds)])
+	var lie := hm.spots.keys().map(func(k): var o: Dictionary = hm.spots[k]; return KeptWays.number([k, o.at, {"yaw": o.yaw}, o.kind, str(o.get("how", ""))]))
+	lie.sort()                                                 # (the towns' books list their berths in another order after a load)
+	return hash([all, KeptWays.rules(KeptWays.BOAT_RULES), lie, f.feet()._seen, SeaLanes._blocked.size(), float(Coin.cfg.rent.every_seconds)])
 
 
 ## LD1: what a save keeps of this (KeptWays), so that the boats need not look for their ways again after the load.
