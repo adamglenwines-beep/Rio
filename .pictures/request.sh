@@ -1,5 +1,6 @@
-AT='/home/user/wt/dock'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dock'
-LIMIT=1500
+AT='/home/user/wt/live'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/dock/far-clicks.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/dock_card.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/dock/clicks')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/live9/fresh-f3.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/live9/fresh-f3.log')
+export QUIET='1500'

@@ -63,7 +63,7 @@ const FIELD := [
 	"_grow_warn",
 	# open cards and what was said
 	"picked", "popup_at", "popup_half", "_card_for", "card_tab", "well_tab", "carrier_open", "_carrier_said", "boat_plan", "route_pick",
-	"dock_tab", "dock_pick", "dock_box", "note", "left_note", "ship_note", "reach_note",
+	"dock_tab", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
 	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "boat_load", "live_parking",
