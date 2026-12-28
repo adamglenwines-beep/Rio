@@ -833,7 +833,8 @@
     "slots": [
      "Wicker",
      "Fruit",
-     "Wood"
+     "Wood",
+     "Plant"
     ],
     "size_m": {
      "w": 0.62,
@@ -841,8 +842,8 @@
      "h": 0.36,
      "min_z": 0.0
     },
-    "tris": 7684,
-    "tris_unique": 7684,
+    "tris": 8684,
+    "tris_unique": 8684,
     "ao_baked": true,
     "node": "GrapeBasket"
    },
@@ -923,7 +924,9 @@
     "file": "kit/props/goods/vegetable_crate.glb",
     "description": "Market crate of cabbages, tomatoes and onions.",
     "slots": [
-     "Wood"
+     "Wood",
+     "Plant",
+     "Veg"
     ],
     "size_m": {
      "w": 0.6,
@@ -931,8 +934,8 @@
      "h": 0.37,
      "min_z": 0.0
     },
-    "tris": 1338,
-    "tris_unique": 1338,
+    "tris": 1504,
+    "tris_unique": 1504,
     "ao_baked": true,
     "node": "VegCrate"
    },
