@@ -1,6 +1,8 @@
 {
-  "about": "K7 (26 Dec 2026): terraces built by the player, one wall at a time (scripts/terraces.gd has the rules, scripts/terrace_view.gd draws them). A wall runs along a height line of the bare hill. Uphill of it everything that lies less than `height` metres above its foot is filled up level; nothing is ever dug away. height = how high every wall is, and how far apart the height lines are (metres). lean = metres of the hill's own height that the wall's face takes up, so that it leans back a little. taper = at each end the flat runs out into the hill over this many metres.",
+  "about": "K7 (26 Dec 2026): terraces built by the player, one wall at a time (scripts/terraces.gd has the rules, scripts/terrace_view.gd draws them). A wall runs along a height line of the bare hill. Uphill of it everything that lies less than `height` metres above its foot is filled up level; nothing is ever dug away. height = how high a wall is that nobody has made higher or lower, and how far apart the height lines on the hill are (metres). TH1 (29 Dec 2026): heights = the heights he can choose for a wall, from low to high; height is one of them. parts = a foot may also stand right where a terrace's flat ends: so many such places lie between two height lines (every one of heights has to be a whole number of height / parts). lean = metres of the hill's own height that the wall's face takes up, so that it leans back a little. taper = at each end the flat runs out into the hill over this many metres.",
   "height": 2.4,
+  "heights": [1.6, 2.4, 3.2],
+  "parts": 3,
   "lean": 0.16,
   "taper": 3.0,
   "limits": {
@@ -27,7 +29,7 @@
         "tree": "olive", "along": 5.2, "row": 4.4, "edge": 1.3, "back": 1.3, "crown": 4.0, "size": [0.5, 0.66], "least": 0.33, "nudge": 0.35, "missing": 0.03}
     }
   },
-  "cost": {"about": "stone_per_m = stone for a metre of wall (1 for 4 m; planting is free, no coin).", "stone_per_m": 0.25},
+  "cost": {"about": "stone_per_m = stone for a metre of wall of the normal height (1 for 4 m; planting is free, no coin); a higher or lower one takes more or less in proportion.", "stone_per_m": 0.25},
   "build": {
     "about": "N17: a wall is built stone by stone, and may be begun before its stone is there, as a quay is (scripts/terrace_work.gd; what comes each day: harbour_site.json a_day, for quays, piers, breakwaters and terraces together). per_m = the masons take so many seconds for a metre of wall when all of its stone is there; whole_secs = but at least and at most so many for a whole wall. behind = the ground is filled up so many metres behind the lowest course. lead = each course is so many metres ahead of the one a metre higher; top_lead = and the heavy stones on top come so many metres behind the last one. settle = seconds in which one stone comes down into its place, from drop metres up. ground_step = the ground is raised each time the masons are so many metres further. stake_every, stake_front, heap: the stakes along what is still to come, metres apart and in front of the foot, and how large its heap of stone is.",
     "per_m": 2.2, "whole_secs": [40.0, 110.0], "behind": 0.4, "lead": 1.2, "top_lead": 0.5, "settle": 0.8, "drop": 0.3, "ground_step": 1.0,
@@ -39,13 +41,25 @@
     "band": [0.21, 0.11, 0.05, 0.96], "amber": [1.0, 0.30, 0.01, 0.95], "flat": [1.0, 0.97, 0.84, 0.42], "bad": [0.95, 0.10, 0.04, 0.92], "lit": [1.0, 0.55, 0.03, 1.0],
     "uses": [[0.0, "a row of vines"], [3.0, "vines and trees"], [7.0, "vines, trees and houses"]]
   },
+  "plan": {
+    "about": "TH1: a wall as a plan while he chooses its height (scripts/terrace_plan.gd, buttons scripts/terrace_plan_ui.gd). rim = how much white is in the line along its top edge (0 to 1), edge_px = half its width in points of the screen, before = metres it is drawn in front of a wall that stands there, goes = how solid the red is where one made lower gives ground back (0 to 1), over = metres above the wall's top edge where the buttons are. small, big = size of the round buttons (points), gap = between them, icons = a picture for each of heights, from low to high.",
+    "rim": 0.55, "edge_px": 1.8, "before": 0.16, "goes": 0.62, "over": 1.6, "small": 50, "big": 62, "gap": 7, "icons": ["low", "mid", "high"]
+  },
   "lines": {
     "about": "The height lines on the hill while the tool is in hand, drawn by the ground's own shader: one for each height a wall can begin at. good / bad = their colours where a wall can run and where it cannot. dim / dim_bad = how much of the ground's own light stays between them. wide = their width in points of the screen. fade = seconds they take to come and go.",
     "good": [1.0, 0.93, 0.72], "bad": [0.80, 0.23, 0.14], "dim": 0.84, "dim_bad": 0.66, "wide": 1.5, "fade": 0.25
   },
   "say": {
     "about": "What the tool and the card of a wall say. In `plan`: metres of wall, depth of the flat, stone, what it is deep enough for.",
-    "first": "Click where the wall begins. It runs along the height lines; every wall is %s m high, and the ground above it becomes flat.",
+    "first": "Click where the wall begins. It runs along the height lines, and the ground above it becomes flat.",
+    "choose": "Choose a height, then build.", "pick": "Click a terrace to make it higher or lower.", "height": "Height", "height_tip": "Makes a terrace that stands higher or lower: click it, then choose.", "no_wall": "No terrace here.",
+    "high_tip": "%s m high", "now": " (as it is now)", "build_tip": "Build it (Enter)", "drop_tip": "Drop the plan (Esc)", "stone_tip": "Stone it takes", "back_tip": "Stone that comes back", "flat_tip": "Flat ground", "goes_tip": "What has to go", "free": "Drawing again.",
+    "at_works": "It is being built: wait until it is finished.", "holds_high": "Its height cannot be changed: %s stands on it.",
+    "high_no": {"deep": "the flat would be more than 14 m deep", "steep": "the flat would be too narrow", "wall": "it would reach the terrace above", "wall_works": "it would reach a terrace that is being built", "short": "there would be no room"},
+    "same": "It is %s m high now. Choose another height.", "again": "%s m instead of %s m: %d m² of flat ground instead of %d m². %s.", "more": "%d stone more", "less": "%d stone comes back", "nothing": "No stone needed",
+    "goes": " Lost: %d of its %s.", "goes_vines": " Lost: some of its vines.", "too_small": " Then it is too small for a %s family: it needs %d m².",
+    "higher": "The masons are making the terrace wall %s m high.", "lower": "The masons are taking the terrace wall down to %s m.", "done_high": "The terrace wall is %s m high now.", "as_was": "The terrace stays as it was.",
+    "works_high": "From %s m to %s m high.", "works_done": "%d%% is done. It is worked as before until then.",
     "off": "Terraces can be built on the island only.",
     "next_wall": "Next, the hill: vines and lemon trees grow only on terraces you build, and not everywhere. Choose Terraces (key I), then Lemons or Vines: green ground gives a full harvest, yellow half, red none. Click on the green where a wall begins, and again where it ends. A wall takes 1 stone for each 4 m. No stone? Choose Functions and make a house near the quarry rock a quarry family.",
     "next_lack": {

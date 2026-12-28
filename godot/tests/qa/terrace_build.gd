@@ -285,6 +285,7 @@ func _do_short() -> void:
 	check(str(f.note).contains("You can start it"), "it says that it may be begun")
 	await _shot("short_1")
 	await P._in_click(P._in_at(_on(K, 16.0)))
+	await P._in_press("Terrace_build")
 	await _frames(8)
 	check(Terraces.walls.size() == 1 and HarbourSite.is_one(Terraces.walls[0]), "begun: " + f.terraces().said)
 	var w: Dictionary = Terraces.walls[0]
