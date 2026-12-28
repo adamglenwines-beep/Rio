@@ -2645,22 +2645,14 @@ func dockhouse_spot(click: Vector2, level := 1) -> Dictionary:      # (PL1: leve
 
 func _dockhouse_why(h: Dictionary) -> String:
 	var Z: Dictionary = harbour_cfg().dockhouse
-	match _dockhouse_hits(h):
-		"": return ""
-		"land": return str(Z.words.land)
-		var kind: return str(Z.words.into) % str(Households.cfg.services.get(kind, {}).get("name", kind))
-
-
-## What a dockhouse of this size would run into there: "", "land" or the kind of that thing. but: this one does not count (the dockhouse itself, when it is to be raised).
-func _dockhouse_hits(h: Dictionary, but := {}) -> String:
 	var rect := dockhouse_rect(h, 0.0, 0.3)
 	var mid: Vector2 = (rect[0] + rect[1] + rect[2] + rect[3]) * 0.25
 	for q in [rect[0], rect[1], rect[2], rect[3], mid]:
 		if height(q.x, q.y) > 0.0:
-			return "land"
+			return str(Z.words.land)
 	var dock_walk := dock_length() - Piers.head()
 	for o in services:
-		if Founding.is_site(o) or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)) or is_same(o, but):
+		if Founding.is_site(o) or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
 			continue
 		var theirs := service_shapes(o, 0.2) if str(o.kind) != "quay" else service_shapes(o)
 		if str(o.kind) in ["dock", "pier"]:
@@ -2669,29 +2661,8 @@ func _dockhouse_hits(h: Dictionary, but := {}) -> String:
 			theirs = Breakwall.shapes(o.pts)
 		for b in theirs:
 			if Plots._overlap(rect, b):
-				return str(o.kind)
+				return str(Z.words.into) % str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind))
 	return ""
-
-
-## FIX1: room for a dockhouse that is to be one level higher, by the same rules as for placing it at that level: {"hits": "" or what is in the way, "at", "dir"}. It stays where it is, except at a curved quay: a wider
-## front touches a curve a little further out or in.
-func dockhouse_bigger(s: Dictionary) -> Dictionary:
-	var up := {"kind": "dockhouse", "at": s.at, "dir": s.get("dir", Vector2.ZERO), "level": int(s.get("level", 1)) + 1}
-	if land != "island" or not s.has("dir") or int(up.level) > (harbour_cfg().dockhouse.levels as Array).size():
-		return {"hits": "", "at": s.at, "dir": up.dir}
-	if str(s.get("on", "")) == "quay":
-		var near := INF
-		for q in quays().standing():
-			for h in quays().hosts(q):
-				if not (h.line as Dictionary).has("bend"):
-					continue
-				var by := Quay.nearest(h.line, s.at)
-				if float(by[0]) < minf(near, 3.0):
-					near = by[0]
-					var to := Quay.beside(h.line, float(by[1]), float(dockhouse_size(int(up.level))[0]))
-					up.at = to[0]
-					up.dir = to[2]
-	return {"hits": _dockhouse_hits(up, s), "at": up.at, "dir": up.dir}
 
 
 ## H2: shore to the far end of a dock or pier, in metres.
@@ -2788,12 +2759,6 @@ func raise_dockhouse(s: Dictionary) -> String:
 	var st := int(LV[lv].stone)
 	if (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
 		return "raising the dockhouse to level %d wants %d coin and %d stone" % [lv + 1, c, st]
-	var room := dockhouse_bigger(s)                            # FIX1: it was made bigger into whatever stood beside it
-	if room.hits != "":
-		return no_room_words(str(room.hits))
-	if s.has("dir"):
-		s["at"] = room.at
-		s["dir"] = room.dir
 	Coin.purse -= c
 	Stock.take(-1, "stone", st, "dockhouse")
 	if Origins.on:
@@ -2804,12 +2769,6 @@ func raise_dockhouse(s: Dictionary) -> String:
 	_save_services()
 	services_changed()
 	return ""
-
-
-## FIX1: "No room: pier" for the card, the box that opens on its button, and the game's message.
-static func no_room_words(hits: String) -> String:
-	CardKit.ready()
-	return CardKit.say("store.no_room") % str(CardKit.say("store.land") if hits == "land" else Households.cfg.services.get(hits, {}).get("name", hits))
 
 
 ## SH1: what a store house's next level costs and what the town has of it: [[good ("coin"), need, have], ...]; [] = it has no higher level.
@@ -4642,7 +4601,7 @@ func _wall_tint_make() -> void:
 	Calm.ready()
 	var C: Dictionary = Calm.cfg
 	var line := wall_line()
-	var shapes := Breakwall.shapes(line, 0.5)
+	var mine := Calm.pieces(Breakwall.plain(line), func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for q in line:
@@ -4659,7 +4618,7 @@ func _wall_tint_make() -> void:
 			var q := Vector2(x, y)
 			if height(q.x, q.y) < -0.3 and Breakwall.dist(line, q) <= float(C.tint_m) and Breakwall.dist(line, q) > 3.0:
 				var now := calm_at(q)
-				var then := Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p, shapes)))
+				var then := Calm.band(calm_share(q, mine))
 				if int(rank[then]) > int(rank[now]):
 					wall_tint.append([q, then])
 			y += cell
