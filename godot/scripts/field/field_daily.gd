@@ -2586,6 +2586,11 @@ func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, th
 	FreezeLog.part("live fish", _lf)
 
 
+## Are plans made before the rules' next step, a little in each picture? (Not in a test, at a button, in the old pace, or while a day ends.)
+func plans_ahead() -> bool:
+	return spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty()
+
+
 ## V3 (25 Dec 2026): a lane or a building has changed, so every town's live fish needs a new plan: one town in each picture, before the rules' next step
 ## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
 var _plans_for := ""
@@ -2596,14 +2601,20 @@ var _plan_looks := 0                     # how often it has been looked which (w
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
-	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not LiveFish.on() or not _day_parts.is_empty():
+	if not plans_ahead() or not LiveFish.on():
 		return false
 	var _fk := FreezeLog.now()
 	var sig := _live_key()
 	FreezeLog.fine("rules: has anything changed", _fk)
-	if sig == _live_sig:
-		return false
-	if _plans_for != sig:
+	if sig == _live_sig and _plans_for != sig + "/boats":      # O11: nothing built: is there a town whose boats ask for another plan (a new route, goods nobody expected, a founding boat)?
+		var due := Towns.ids().filter(func(tid): return LiveFish.towns.has(tid) and BoatsLive.stale(int(tid), LiveFish.towns[tid]))
+		if due.is_empty():
+			return false
+		_plans_for = sig + "/boats"
+		_plans_left = due
+		_plan_ways = []
+		_plan_looks = 0
+	elif sig != _live_sig and _plans_for != sig:
 		_plans_for = sig
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
 		_plan_ways = []

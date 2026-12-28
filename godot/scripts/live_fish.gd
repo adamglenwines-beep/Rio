@@ -472,6 +472,9 @@ static func _advance_events(T: Dictionary, hour: float) -> void:
 		N.made_now = false
 		T["changed"] = false
 		T["shop"] = true
+		if _over():                                           # (in a window: all that is known of the day has just been put together, which is enough for this picture)
+			T["half"] = true
+			return
 		if _go_on(T, float(T.hour), N):
 			return
 	if float(T.get("next", INF)) <= hour:

@@ -91,6 +91,7 @@ static func _sketch(T: Dictionary) -> Dictionary:
 
 ## The plan is the town's now (LiveFish.set_plan): its piles become those of this plan.
 static func kept(T: Dictionary) -> void:
+	T.erase("plan_due")
 	if T.plan.has("tidy"):
 		tidy(T, T.plan.tidy, T.plan)
 
@@ -657,7 +658,7 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 		var b := Towns.book(tid)
 		(b.get_or_add("landed", {}) as Dictionary)[good] = int(b.get("landed", {}).get(good, 0)) + n
 	if not (T.plan.links as Array).any(func(li): return str(li.from) == key and (li.goods as Array).has(name)):
-		LiveFish.set_plan(T, f.live_plan(tid))                   # (nobody expected this here: the ways from the quay for it)
+		_plan_anew(f, tid, T)                                    # (nobody expected this here: the ways from the quay for it)
 	else:
 		var D := LiveDay.kept(T)
 		if D != null:
@@ -693,14 +694,32 @@ static func fetched(T: Dictionary, items: Array) -> void:
 
 
 ## The live hours of a town are about to move on: has a route, an export or a founding boat come or gone since the plan was made?
+## (In a window field._live_plans_ahead has asked the same just before, and has made the plan with its ways found a few in each picture: v1.487.)
 static func before(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
+	if stale(tid, T):
+		LiveFish.set_plan(T, f.live_plan(tid))
+
+
+## Does this town need another plan because of its boats?
+static func stale(tid: int, T: Dictionary) -> bool:
 	if not T.get("plan", {}).has("quay_at") or bool(T.get("half", false)):
-		return
+		return false
+	if T.has("plan_due"):
+		return true
 	var seen := [int(T.get("plan_no", 0)), Routes.list, Towns.book(tid).get("post", {}), Voyages.list].hash()   # (quick to ask: as long as nothing at all has changed there, nor has this)
 	if seen == int(T.get("boats_seen", 0)):
-		return
-	T["boats_seen"] = seen
+		return false
 	if int(T.plan.boats_sig) != sig(tid):
+		return true
+	T["boats_seen"] = seen
+	return false
+
+
+## In the middle of a step, or at a click: the town needs another plan. In a window it is made before the rules' next step, once for all that came together, and its ways are found over several pictures.
+static func _plan_anew(f, tid: int, T: Dictionary) -> void:
+	if f.plans_ahead():
+		T["plan_due"] = true
+	else:
 		LiveFish.set_plan(T, f.live_plan(tid))
 
 
@@ -845,4 +864,4 @@ static func order(f, tid: int, v: Dictionary) -> void:
 		if n > 0:                                                # (some of it is on the road between two store houses: settle() takes it from there)
 			LiveFish._put(T, key_at(T.plan.heap_at, "v%d" % int(v.id)), [[n, int(T.day), g]])
 			T.count.start = int(T.count.start) + n
-	LiveFish.set_plan(T, f.live_plan(tid))
+	_plan_anew(f, tid, T)
