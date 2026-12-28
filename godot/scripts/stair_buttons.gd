@@ -15,7 +15,7 @@ var _seen := 0
 
 
 static func put(plan_) -> void:
-	var ui: Control = plan_.t.f.game_ui
+	var ui: Node = plan_.t.f.game_ui
 	var old: Node = ui.get_node_or_null(plan_.PANEL)
 	if old != null:
 		ui.remove_child(old)
