@@ -238,6 +238,32 @@ func _row() -> void:
 					continue
 				ok(through(w, walls) == 0, "%s to %s: through no house (%d)" % ["a cart" if grade > 0.0 else "on foot", str(to.round()), through(w, walls)])
 				ok(walk(w)[0] <= 0.42 and walk(w)[1] == "", "and dry: %.2f m" % walk(w)[0])
+	var once := Movers.route(hh, store, Vector2(94.1, -41.6))
+	Movers.route(hh, store, Vector2(94.1, -41.6))              # (O11: the kept points round the row were turned round by every way out: each second one led back and forth)
+	var back := Movers.route(hh, Vector2(94.1, -41.6), store)
+	back.reverse()
+	ok(Movers.route(hh, store, Vector2(94.1, -41.6)) == once and back.size() == once.size() and through(back, walls) == 0, "asked again it is the same way, there and back")
+	# O11: the same on dry land, where nobody asks the sea: a store house behind another row, on the hill side of the lane
+	var hut := Vector2(80.0, -45.0)
+	var all := walls.duplicate()
+	f.services.append({"kind": "store_house", "at": hut, "town": 0})
+	for x in 3:
+		var poly := [Vector2(71.5 + 5.5 * x, -56.5), Vector2(77.0 + 5.5 * x, -56.5), Vector2(77.0 + 5.5 * x, -50.0), Vector2(71.5 + 5.5 * x, -50.0)]
+		all.append(PackedVector2Array(poly))
+		f.plots.houses.append({"poly": poly, "m": poly[0].lerp(poly[2], 0.5), "pid": "hill%d" % x, "kind": "row"})
+	f.walk_map()
+	var straight := Movers.route(f.households, foot, hut)
+	var led := f.track_way(foot, hut)
+	ok(through(straight, all) > 0 and through(led, all) == 0 and led[-1] == straight[-1], "a store house behind a row on the hill side: by the lanes alone one walks through %d, now round (%d)" % [through(straight, all), through(led, all)])
+	var home := f.track_way(hut, foot)
+	home.reverse()
+	ok(through(home, all) == 0 and home.size() == led.size(), "and back the same way")
+	f.services.pop_back()
+	f.plots.houses = f.plots.houses.slice(0, 3)
+	f.walk_map()
+	f._standing_no += 1
+	f.walk_map()
+	ok(f.track_way(foot, hut) == straight, "with the row gone they go straight again (%d points, %d)" % [f.track_way(foot, hut).size(), straight.size()])
 	for grade in [-1.0, 0.2]:                                  # and from the foot of the dock, where its goods are fetched
 		var w := Movers.route(hh, Vector2(94.1, -41.6), Vector2(85.87926, -73.0135), grade)
 		ok((w.size() < 2 and grade > 0.0) or through(w, walls) == 0, "%s to the foot of the dock: through no house" % ("a cart" if grade > 0.0 else "on foot"))

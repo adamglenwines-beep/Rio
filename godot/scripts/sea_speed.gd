@@ -63,6 +63,14 @@ static func camp_day(boat: String, metres: float, day_s: float, S: Dictionary) -
 	return {"out": [float(S.out), float(S.out) + way], "home": [float(S.home) - way, float(S.home)], "gather": gather(way * day_s)}
 
 
+## UI1: the same moment as a clock shows it: [how many days on, "11:20"].
+static func clock_at(now: float, secs: float) -> Array:
+	Coin.ready()
+	var at := (now + maxf(0.0, secs)) / float(Coin.cfg.rent.every_seconds)
+	var m := roundi(Coin.hour(at - floorf(at)) * 6.0) * 10 % 1440
+	return [int(floorf(at)), "%d:%02d" % [m / 60, m % 60]]
+
+
 ## When something is there that takes `secs` from now on, in plain words: "today, about 14:00". now = seconds since dawn.
 static func there(now: float, secs: float) -> String:
 	Coin.ready()
