@@ -30,6 +30,7 @@ HOLDS = {
     "front": {"sides": ("right", "left"), "hand": {"man": (.065, -.565, .62), "woman": (.09, -.565, .62)}, "elbow": (.35, -1, -.55)},
     "shoulder": {"sides": ("right",), "hand": {"man": (.10, .20, .40), "woman": (.12, .20, .40)}, "elbow": (.55, -.8, .45)},
     "hang": {"sides": ("right",), "hand": {"man": (.33, -.935, .02), "woman": (.37, -.92, .02)}, "elbow": (.3, 0, -1)},
+    "push": {"sides": ("right", "left"), "hand": {"man": (.19, -.80, .46), "woman": (.23, -.76, .46)}, "elbow": (.45, -.35, -1)},   # HC1: both hands on the shafts of a hand cart
 }
 
 

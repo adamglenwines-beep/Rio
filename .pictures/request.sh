@@ -1,6 +1,5 @@
-AT='/home/user/wt/dayend'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dayend'
-LIMIT=1500
+AT='/home/user/wt/hand'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-hand'
+LIMIT=2640
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/dayend/ng.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2600' '/tmp/claude-0/s/694582732614/scratchpad/hand/shot.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/hand/pics.sh')

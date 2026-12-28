@@ -57,7 +57,7 @@ static func pairs(from: Vector2, tos: Array, at: Dictionary) -> Array:
 
 
 ## Written into the plan: P.hops = {"a>b": [effort on foot, a cart's effort or INF]}, a before b by name. spot(place) = Vector2 or null; way(a, b), cart(a, b) = effort (INF = steps).
-static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable, cart: Callable, breathe := Callable()) -> void:
+static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable, cart: Callable) -> void:
 	if not on():
 		return
 	var groups := {}                                           # where the round begins (or, for makers, ends) -> [its spot, {the places}]
@@ -76,20 +76,15 @@ static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable,
 			add.call("to " + str(L.to), str(L.to), "land:" + str(L.house), L.at)
 	var sig := hash([groups, at, cfg()])
 	if kept.get("sig", 0) != sig:                              # (the same places as yesterday: the same pairs)
+		kept["sig"] = sig
 		var all := {}
 		for k in groups:
-			if breathe.is_valid() and await breathe.call():
-				return
 			if (groups[k][1] as Dictionary).size() > 1:
 				for p in pairs(groups[k][0], (groups[k][1] as Dictionary).keys(), at):
 					all[p] = true
 		kept["pairs"] = all.keys()
-		kept["sig"] = sig
 	var hops := {}
-	var now: Array = kept.pairs                                # (this very list: another plan may be made while this one waits)
-	for p in now:
-		if breathe.is_valid() and await breathe.call():
-			return
+	for p in kept.pairs:
 		var a: Vector2 = at[p[0]]
 		var b: Vector2 = at[p[1]]
 		hops["%s>%s" % p] = [0.0, 0.0] if a.distance_squared_to(b) < 0.25 else [way.call(a, b), cart.call(a, b)]
@@ -141,7 +136,7 @@ static func _both(D: LiveDay, a: String, b: String, ea: float, eb: float, ca: fl
 	for g: WhoCarries.Crew in mine:
 		if g.help and not help:                                  # (who fetches for himself fetches only that)
 			continue
-		var cart := g.kind == "cart"
+		var cart := WhoCarries.rolls(g.kind)
 		var h: float = hop[1] if cart else hop[0]
 		if h + (cb if cart else eb) - (ca if cart else ea) > share(g.kind) * 2.0 * (cb if cart else eb) + 0.01:
 			continue
@@ -275,15 +270,15 @@ static func _joins(D: LiveDay, got: Array, q: Array, kind: String, land: bool) -
 
 static func _eff(e: Variant, kind: String, land: bool) -> float:
 	if land:
-		return float(e.L.eff if kind != "cart" else e.L.get("eff_cart", e.L.eff))
-	return e.eff if kind != "cart" else e.eff_cart
+		return float(e.L.eff if not WhoCarries.rolls(kind) else e.L.get("eff_cart", e.L.eff))
+	return e.eff if not WhoCarries.rolls(kind) else e.eff_cart
 
 
 static func _hop(D: LiveDay, a: String, b: String, kind: String) -> float:
 	if a == b:
 		return 0.0
 	var h := D.hop(a, b)
-	return INF if h.is_empty() else float(h[1] if kind == "cart" else h[0])
+	return INF if h.is_empty() else float(h[1] if WhoCarries.rolls(kind) else h[0])
 
 
 ## The whole round, there and home.
@@ -343,7 +338,7 @@ static func send(T: Dictionary, D: LiveDay, got: Array, items: Array, kind: Stri
 	var n := 0
 	for q in got:
 		n += int(q[1])
-	WhoCarries.goes(T, who, until, n)
+	WhoCarries.goes(T, who, until, WhoCarries.counts(kind, n, got[0][0].good))
 	for i in got.size():
 		var e: Variant = got[i][0]
 		var more := {"round": id, "leg": i + 1, "legs": got.size(), "set": t, "path": path.duplicate(true)}
