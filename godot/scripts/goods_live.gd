@@ -43,6 +43,9 @@ static func sum_name(key: String) -> String:
 
 ## Which goods go before others when hands are short (rule 3; carrying.json order): 1 food, 2 building materials, 3 the rest.
 static func class_of(key: String) -> int:
+	var own: Dictionary = cfg().get("class", {})
+	if own.has(key):                                           # step 9: firewood goes with the building materials: a cold house is worse than a late one
+		return int(own[key])
 	Carrying.ready()
 	if (Carrying.cfg.get("order", {}).get("materials", []) as Array).has(key):   # step 4: stone, timber, clay, tiles, lime
 		return 2
