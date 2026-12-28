@@ -525,7 +525,9 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
   - Doors, walking ways, carriers' stops and lanes stay clear. No pot plants on a piazza. When something is built there later, the things make room by themselves.
   - Speed: they fade with distance and are drawn in groups. First version, publish, then he judges it. His example: a store house near the docks in his own save.
 - **Later, not a job yet:** the crates by a store house show what it really holds.
-- **To be drawn first, not to build yet:** the new store house card (a slot for each good, with four orders: accept, refuse, fill up from other stores, empty out; goods as a grid of pictures with ticks, and all / none), and the new house card. Mock-ups are being made with Adam.
+- **To be drawn first, not to build yet:** the new store house card and the new house card. Mock-ups are being made with Adam.
+  - **Store house, what Adam wants (28 Dec, 1:27 and 1:41 pm). The four orders are dropped.** Supplied by several places, and Deliver to several places, with a generous cap. For each good a range: fetch below the low number, fill to the high one. Goods that are not allowed. Porters, mules and carts can be locked to the store. A limit by space, shared by all goods (stone takes 2). Levels give more space and workers. A warning "!" says what is wrong and where. Empty out and delete: later.
+  - Why the range: he does not want a long walk for a single fish because a store stands at 19 of 20.
 - [x] v1.489 **TR1 · go · Right-click a good in the top bar** to switch its tracking on or off (small; the tracking itself is there already). Beside another job, any time.
 
 ## The order
