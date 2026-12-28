@@ -75,6 +75,10 @@ shore_long={
 "type": "vec4",
 "value": Vector4(15, 1, 4.6, 1.5)
 }
+shore_calm={
+"type": "vec4",
+"value": Vector4(0.3, 0.14, 0.15, 0)
+}
 shore_waves_at={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 1)

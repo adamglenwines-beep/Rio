@@ -1,5 +1,5 @@
 AT='/home/user/wt/lookc'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lookc'
-LIMIT=1800
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/lookc/n2.log' '/tmp/claude-0/s/694582732614/scratchpad/lookc/stones.sh' 'n2' 'town270' '--looks=2,2,3' '--hours=12' '--views=72:-45:45')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/lookj-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')

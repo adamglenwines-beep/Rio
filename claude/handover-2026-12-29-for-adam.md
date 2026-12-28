@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.528).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.530).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -87,6 +87,8 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.526, better breakwalls (BW1), part 1:** walls curve like quays, and piers start from the inside, the outside or the end. Building a wall in a town of 270 families stops the game for 0.2 s, not 0.8.
 - **v1.527, hand carts (HC1):** a dockhouse worker brings 5 crates a trip (2 blocks of stone), never over steps. Few crates go by short steps by hand, many by the longer lane with the cart.
 - **v1.528, small faults mended (FIX1):** a dockhouse is raised only where there is room; the box beside a house card keeps off the house; messages keep off the cards' heads; "Short by 6 families" has a reason; new small pictures for Fill a gap.
+- **v1.529, calm water behind a breakwall (BW1, part 2):** one rule for the look, the unloading and the coloured water while you draw. A wall across the waves makes a calm bay, a wall along them does not.
+- **v1.530, no stop when a day ends (DAYEND1):** in a town of 270 families the longest picture is 61 to 85 thousandths of a second (cloud), not up to 200. Goods, coin and families are the same.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -194,6 +196,8 @@ His own saved games and his own Graphics setting are not touched.
 - **Breakwalls, decided for you:** a pier may lean 40° at most; a wall with a pier on it is deleted only after the pier; a pier is refused where nobody can walk to it; the tightest curve is 3.2 m.
 - **Hand carts, decided for you:** they are free with the dockhouse; as fast as walking; the dockhouse's trips a day stay the same, so each brings more; full mules still go first.
 - **Small faults, decided for you:** the box moves, not your view; a box you are pointing at stays where it is.
+- **Calm water, decided for you:** unloading speeds stay (calm twice, half sheltered a third faster than open water); a wall calms the water once it is finished; a boat goes by the water at its own berth, no longer by that at the town's first dock.
+- **The day's end, decided for you:** the clock waits at sunrise up to 0.3 s longer, while everything keeps moving. A click or a save finishes the day at once.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -308,6 +312,8 @@ His own saved games and his own Graphics setting are not touched.
 - **Breakwalls, what falls short:** the water behind a wall is not calm yet (part 2, being built). No boat was seen tied up on the harbour side: the water was too shallow there. The first picture after a click in the late town takes 79 to 108 ms, not 73 to 86.
 - **Hand carts, what falls short:** the gain is small so far, 1 or 2 crates in 4 days, because most quay ways in the test towns have steps (10 of 12 and 30 of 43). The cart is not set down and loaded at the quay; he starts with it full.
 - **Small faults, what falls short:** deleting a building gives back half the coin of level 1 however it got its level; that is the rule, not a fault. The gap that cost 2 stone was not found again in 27 tries. A few carriers' ways (12 of 612 in the late test town) still lead through a building.
+- **Calm water, what falls short:** some harbours in coves change: calmer on the sheltered side, less calm where the cove faces the waves. A breakwall is still refused in deep water, so in some towns only a short one fits. Not timed on your PC (cloud: no slower).
+- **The day's end, what falls short:** in a town of 630 families the first day after loading still has one picture of about 0.13 s. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -397,6 +403,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.526 | BW1 | Opus 5.6, high | 27 / 190 | 4.4 | 1 | **364,000** |
 | v1.527 | HC1 | Opus 5.6, high | 18 / 181 | 3.8 | 1 | **366,000** |
 | v1.528 | FIX1 | Opus 5.6, high | 11 / 55 | 1.8 | 1 | **365,000** |
+| v1.529 | BW1 | Opus 5.6, high | 13 / 105 | 2.0 | 1 | **364,000** |
+| v1.530 | DAYEND1 | Opus 5.6, high | 20 / 283 | 3.0 | 1 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
