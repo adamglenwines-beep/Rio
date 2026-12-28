@@ -15,6 +15,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
 - **NOW:** a "Deliver now" button, seen in Whiskerwood. Adam skipped it for this run, 3:12 pm. To talk over.
 - **BREAK:** breakwalls: calm water behind them, piers off them, and curves. Adam's four points, 3:35 pm, added at his word 3:44 pm. He wants them; the details are to talk over.
+- **LOOK:** closing the gap to Manor Lords and to Adam's new target picture. Four steps, two of them new (GROUND and PATTERNS). Added at his word, 4:36 pm. To talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
@@ -45,6 +46,7 @@ something went wrong, and a late game with little left to do.
 | - | **PLACE** · Easier placing of buildings | Choose the level; right-click to visit; green arrows to the others | 1 to 2 rounds |
 | - | **BREAK** · Better breakwalls | Calm bay behind, piers off it, curved or straight | 2 to 4 rounds |
 | - | **NOW** · A "Deliver now" button | Send what is ready off early, by hand | Less than 1 round |
+| - | **LOOK** · Closer to Manor Lords and the new target | Light, then ground, then patterns, then one tree | See its four steps |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
@@ -385,6 +387,41 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
+## To talk over: LOOK · Closer to Manor Lords and the new target picture
+**Not a go to build.** Adam, 28 Dec, 4:36 pm: "Pop these into the repo run for discussion for next repo run."
+
+**Target picture:** private repo `Rio-reference`, `look-target-v4/` (read its `README.md`). Gemini made it from the game. Never copy it into this public repo.
+**What Claude compared:** that picture, five of Adam's screenshots (v1.455 to v1.464) and his Manor Lords shots, which are all in snow. So look at the newest version again first.
+
+### What is weakest (Claude's view)
+1. **The light is not shaped.** In a late afternoon picture (16:39) walls, piazza and grass are all equally grey. The target has gold walls against dark lanes.
+2. **The ground looks thrown together.** Similar stones and bushes lie evenly everywhere. In Manor Lords the ground shows use: tracks, mud by doors, fenced yards.
+3. **Buildings sit apart from the land.** The olive press stands on clean grass like a toy put down.
+4. **Patterns are too big or too even:** the piazza's stones, and the green stone houses.
+5. **The trees look like models.** Crowns are solid, even clumps.
+- Strong already: roofs, harbour, water close by.
+
+### What Claude recommends, in this order
+1. **Light: NUDGE,** below. It changes the whole screen at once. 1 to 2 rounds.
+2. **GROUND (new).** N14 with N15 and FS1 are on the list of the run going now and fill the gaps. After them: worn earth at doors and along busy ways, and plants in groups with bare ground between. 2 to 3 rounds.
+3. **PATTERNS (new).** Piazza stones smaller and closer in colour; the green stone softer. 1 to 2 rounds.
+   **Careful:** on the last check sheet Adam called Gorgona's stone good. Ask him before touching the green stone.
+4. **One tree: TREES,** below, the stone pine first. 2 to 3 rounds.
+
+### Do not copy from the target
+- Lamps lit at ten in the morning, and low gold sun all day. Keep that light for early morning and evening.
+- Its bars, icons and words.
+
+### From Gemini's written feedback (`look-target-v4/`, an opinion from a 10-second video)
+- **Worth a look:** deeper darks (the target's darkest parts are clearly darker than the game's: part of NUDGE); a spotted pattern on the sea from far away (not confirmed, needs a zoomed-out screenshot).
+- **Against Adam's choices or the target:** bluer shade (the target's darks are warm), faded shutters ("do not fade them"), trees all over the hills (he said the bare hills are good).
+- **In the game already:** cloud shadows, sun shadows that follow the zoom, corner shade, dirt and weeds at the foot of walls.
+
+**How far (guesses, from his usual height):** about 80% of Manor Lords with all four, his floor. 90% is possible but much harder. About 70% of the target picture, which is a painting of one view.
+**The risk:** his graphics card. Time GROUND and TREES on his PC.
+
+---
+
 ## To talk over: NUDGE · Adam sets the light himself
 **Not a go to build.** Adam, 28 Dec: "I can nudge."
 
@@ -482,6 +519,7 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - **STEPS:** quite sure. The game does it for quays already.
 - **PLACE:** quite sure of the first two, the arrows need a look on screen.
 - **BREAK:** quite sure of curves and piers. The calm bay needs a few looks on screen.
+- **LOOK:** quite sure of the light and the order. The percentages are guesses.
 - **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - If only one is built, build WHY. If two, add SEA.
@@ -515,6 +553,11 @@ Light was always near the top of his list, so Claude thinks this gains more than
 13. Photographs by Adam, pictures from Gemini, or both side by side?
 14. Does he want big woods at all, or only better single trees?
 
+**LOOK**
+21. Is the order right: light, ground, patterns, one tree?
+22. The green stone houses: leave them as they are, or make the pattern softer?
+23. Do the piazza's stones look too big to him as well?
+
 **NUDGE**
 11. Are these six sliders the right ones to begin with?
 
@@ -539,3 +582,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 1:50 pm. CLOTHES: "Yep, for next run", when asked whether to put it on this sheet as something to talk over.
 - 28 Dec, 3:12 pm. NOW: "Skip deliver now for now anyway, add to next repo to discuss".
 - 28 Dec, 3:44 pm. BREAK: "Yes add breakwall to NEXT repo run list".
+- 28 Dec, 4:36 pm. LOOK: "Pop these into the repo run for discussion for next repo run."

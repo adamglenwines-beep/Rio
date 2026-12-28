@@ -1,0 +1,43 @@
+{
+ "about": "Follow-on D (v1.154, scripts/movers.gd): movers, Adam's idea 'just to get a bit of a visual'. The trips the rules already work out, drawn moving along the real lanes: people (water carriers, sellers, porters), mules and carts. Trips: each house whose water is met sends one person to its well at water_hours (two trips a day); each stall's seller walks from home at seller_out and back at seller_back and stands at the stall between; each store house's delivery to a stall goes in loads of per_trip units by cart (only on a route with no steps and only if the town has a cart), else mule (if it has mules), else porter, spread over carry_hours, at most most_trips per delivery. speed = metres a real second at the slow game speed (v1.278: 1.4, a real walk: Adam's pick, 20 Dec 2026. Looks only: time.json keeps 4, because at 1.4 the new time's rules feed far fewer families); paces = the steps of Menu, Movers, Slower and Faster; dwell = game-hours standing at the far end. on: whether a game starts with them (Menu: People and carts; flags --movers / --nomovers). The figures are in kit/people (tools/bake_people.gd). stop_short = metres a water carrier stops before the middle of the well. near_m = metres from the camera within which they are drawn in full; beyond it with about 1,100 triangles.",
+ "on": true,
+ "speed": {"people": 0.7, "mule": 0.75, "cart": 0.875},
+ "near_m": 20.0,
+ "tread_every_about": "G1: on steps (a piazza's, a quay's, a lane's) the height people walk at is worked out every so many metres, about half a tread, so that they go down tread by tread. More = smoother, like a ramp.",
+ "tread_every": 0.16,
+ "least_stay": 6.0,
+ "stop_short": [1.6, 3.2],
+ "paces": [0.7, 1.0, 1.5, 2.0, 3.0, 4.5, 7.0, 11.5],
+ "per_trip": {
+  "people": 2,
+  "mule": 6,
+  "cart": 15
+ },
+ "most_trips": 6,
+ "water_hours": [
+  [
+   7.0,
+   9.0
+  ],
+  [
+   16.5,
+   18.5
+  ]
+ ],
+ "seller_out": 7.5,
+ "seller_back": 18.0,
+ "carry_hours": [
+  8.0,
+  16.0
+ ],
+ "dwell": 0.25,
+ "most_movers": 2000,
+ "hauls": {
+  "about": "v1.165: more carrying drawn. sites: materials from the town's store (its first store house, else the heap at the well) to each house going up, site_units units a day. boats: what the town's boats landed today (route_in, founding_in) from its dock to the store, and what they loaded (route_out, founding_out) the other way; the trading ship's goods (ship_in, ship_out) between the trading post and the store. founding: stone and coin carried overland from the old town's well to a new town's site, founding_units a day. Each goes by cart, mule or porter like a store's delivery.",
+  "sites": true,
+  "site_units": 6,
+  "boats": true,
+  "founding": true,
+  "founding_units": 6
+ }
+}
