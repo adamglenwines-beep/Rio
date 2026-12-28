@@ -198,7 +198,7 @@ func _place(cam: Camera3D, far: float) -> void:
 		var up: float = field.track_view.number_up(str(it.id))
 		fixed.append(Rect2(float(it.x) - float(it.w) * 0.5, float(it.y) - up - float(it.h) * 0.5, float(it.w), float(it.h)))
 	var bar: float = field.game_ui._under_track() + (40.0 if Growth.speed == "paused" else 0.0) if field.game_ui != null else 50.0   # (under the words at the top, and under "Paused")
-	SpreadBoxes.step(list, fixed, Rect2(6.0, bar + 6.0, see.x - 12.0, see.y - bar - 130.0), float(C.gap))
+	SpreadBoxes.step(list, fixed, Rect2(6.0, bar + 6.0, see.x - 12.0, see.y - bar - 130.0), float(C.gap), 5, Engine.get_process_frames() % maxi(1, list.size()))
 	for q in list + held:
 		var P: Pill = q.P
 		P.c = q.c

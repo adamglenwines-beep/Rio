@@ -40,14 +40,15 @@ func _tick(pace: String, part := 960.0) -> void:
 
 func _mixed(tid: int, pace: String) -> void:
 	var shot := 0
+	var next := 0
 	for k in 3000:
 		_tick(pace, 2400.0)
-		if k % 3 != 0 or f.live_hour() < 7.0 or f.live_hour() > 17.0:
+		if k < next or k % 3 != 0 or f.live_hour() < 7.0 or f.live_hour() > 17.0:
 			continue
 		f.live_view._process(0.1)
 		for key in f.live_view._rides:
 			var R: Dictionary = f.live_view._rides[key]
-			if not R.has("mix") or QA.arg("by", "cart") == "cart" and (R.mix as Array).has("wood") or str(R.ld.who) != QA.arg("by", "cart") or not R.has("g") or not str(key).begins_with("%d:" % tid):
+			if not R.has("mix") or str(R.ld.who) != QA.arg("by", "cart") or not R.has("g") or not str(key).begins_with("%d:" % tid):
 				continue
 			var w: Dictionary = f.live_view._now_at(R, f.live_hour())
 			if w.is_empty() or not w.has("at") or w.has("seen") and not bool(w.seen):
@@ -57,14 +58,13 @@ func _mixed(tid: int, pace: String) -> void:
 			for c in f.live_view.carriers:
 				if str(c.carrier) == str(R.ld.carrier):
 					f.open_carrier(tid, str(c.carrier))
-			await hand._look(at, 16.0, 40.0, -42.0)
+			await hand._look(at, 13.0, 40.0, -48.0)
 			await hand._snap("m%d" % shot)
 			shot += 1
+			next = k + 100
 			break
 		if shot >= int(QA.arg("shots", "2")):
 			break
-		if shot > 0 and k % 60 != 0:
-			continue
 	f.close_picker()
 	f.carrier_open = {}
 	print("QA who_words: %d pictures of mixed loads" % shot)

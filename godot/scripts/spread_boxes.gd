@@ -5,55 +5,77 @@ extends RefCounted
 
 
 ## items: [{"want": the middle it would like, "size", "c": where its middle is now (changed here)}]. fixed: boxes that do not give way. area: the screen's part to stay in. gap: the clear space between two.
-static func step(items: Array, fixed: Array, area: Rect2, gap: float, times := 12) -> void:
-	for n in times:
-		var pull := 0.25 if n < times - 5 else 0.0             # (the last rounds only push, so that they end apart)
-		for i in items.size():
-			var a: Dictionary = items[i]
-			a.c = (a.c as Vector2).lerp(a.want, pull)
-			for r: Rect2 in fixed:
-				var by := push(a.c, a.size, r.get_center(), r.size, gap)
-				a.c += by
+## times: so often they push each other (fewer when it is called every picture); look: for which one of them a free spot is looked for if it is held fast (-1 = for all).
+static func step(items: Array, fixed: Array, area: Rect2, gap: float, times := 12, look := -1) -> void:
+	var n := items.size()
+	var c := PackedVector2Array()                              # (in packed lists and written out: it runs in every picture while the camera moves)
+	var want := PackedVector2Array()
+	var half := PackedVector2Array()
+	var fc := PackedVector2Array()
+	var fh := PackedVector2Array()
+	for it: Dictionary in items:
+		c.append(it.c)
+		want.append(it.want)
+		half.append((it.size as Vector2) * 0.5)
+	for r: Rect2 in fixed:
+		fc.append(r.get_center())
+		fh.append(r.size * 0.5)
+	for turn in times:
+		var pull := 0.25 if turn < times - mini(5, times - 1) else 0.0   # (the last rounds only push, so that they end apart)
+		for i in n:
+			var p := c[i].lerp(want[i], pull)
+			for j in fc.size():
+				var o := half[i] + fh[j] + Vector2(gap, gap) - (p - fc[j]).abs()
+				if o.x > 0.0 and o.y > 0.0:
+					p += _off(p - fc[j], o)
 			for j in i:
-				var b: Dictionary = items[j]
-				var by := push(a.c, a.size, b.c, b.size, gap)
-				a.c += by * 0.5
-				b.c -= by * 0.5
-		for a in items:
-			var half: Vector2 = a.size * 0.5
-			a.c = (a.c as Vector2).clamp(area.position + half, (area.end - half).max(area.position + half))
-	for i in items.size():                                     # one that is held fast between others: the free spot nearest to where it would like to be
-		var others := fixed.duplicate()
-		for j in items.size():
-			if j != i:
-				others.append(Rect2(items[j].c - items[j].size * 0.5, items[j].size))
-		if _free(items[i].c, items[i].size, others, area, 0.0):
-			continue
-		for ring in range(1, 16):
-			var best := Vector2.INF
-			for k in ring * 8:
-				var c: Vector2 = (items[i].want as Vector2) + Vector2.from_angle(TAU * k / (ring * 8.0) - PI * 0.5) * ring * 26.0
-				if _free(c, items[i].size, others, area, gap * 0.5) and (best == Vector2.INF or c.distance_squared_to(items[i].c) < best.distance_squared_to(items[i].c)):
-					best = c
-			if best != Vector2.INF:
-				items[i].c = best
-				break
+				var o := half[i] + half[j] + Vector2(gap, gap) - (p - c[j]).abs()
+				if o.x > 0.0 and o.y > 0.0:
+					var by := _off(p - c[j], o) * 0.5
+					p += by
+					c[j] -= by
+			c[i] = p
+		for i in n:
+			c[i] = c[i].clamp(area.position + half[i], (area.end - half[i]).max(area.position + half[i]))
+	for i in n:                                                # one that is held fast between others: the free spot nearest to where it would like to be
+		if (look < 0 or i == look) and not _free(c[i], i, c, half, fc, fh, area, 0.0):
+			c[i] = _spot(i, c, want, half, fc, fh, area, gap)
+	for i in n:
+		items[i].c = c[i]
 
 
-static func _free(c: Vector2, size: Vector2, others: Array, area: Rect2, gap: float) -> bool:
-	var r := Rect2(c - size * 0.5, size)
-	if not area.grow(1.0).encloses(r):
+static func _spot(i: int, c: PackedVector2Array, want: PackedVector2Array, half: PackedVector2Array, fc: PackedVector2Array, fh: PackedVector2Array, area: Rect2, gap: float) -> Vector2:
+	for ring in range(1, 16):
+		var best := Vector2.INF
+		var parts := mini(ring * 8, 40)
+		for k in parts:
+			var p := want[i] + Vector2.from_angle(TAU * k / parts - PI * 0.5) * ring * 26.0
+			if (best == Vector2.INF or p.distance_squared_to(c[i]) < best.distance_squared_to(c[i])) and _free(p, i, c, half, fc, fh, area, gap * 0.5):
+				best = p
+		if best != Vector2.INF:
+			return best
+	return c[i]
+
+
+static func _free(p: Vector2, i: int, c: PackedVector2Array, half: PackedVector2Array, fc: PackedVector2Array, fh: PackedVector2Array, area: Rect2, gap: float) -> bool:
+	var h := half[i]
+	if not area.grow(1.0).encloses(Rect2(p - h, h * 2.0)):
 		return false
-	r = r.grow(gap - 1.0)
-	return not others.any(func(o): return r.intersects(o))
+	h += Vector2(gap - 1.0, gap - 1.0)
+	for j in fc.size():
+		var d := (p - fc[j]).abs() - h - fh[j]
+		if d.x < 0.0 and d.y < 0.0:
+			return false
+	for j in c.size():
+		if j != i:
+			var d := (p - c[j]).abs() - h - half[j]
+			if d.x < 0.0 and d.y < 0.0:
+				return false
+	return true
 
 
-## How far a must move to stand clear of b, the shortest way (zero: it does already).
-static func push(a: Vector2, a_size: Vector2, b: Vector2, b_size: Vector2, gap: float) -> Vector2:
-	var d := a - b
-	var over := (a_size + b_size) * 0.5 + Vector2(gap, gap) - d.abs()
-	if over.x <= 0.0 or over.y <= 0.0:
-		return Vector2.ZERO
+## The shortest way out: d = from the other's middle to this one's, over = how far they are in each other.
+static func _off(d: Vector2, over: Vector2) -> Vector2:
 	if over.x < over.y:
 		return Vector2(over.x if d.x >= 0.0 else -over.x, 0.0)
 	return Vector2(0.0, over.y if d.y > 0.0 else -over.y)
