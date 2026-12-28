@@ -2932,54 +2932,6 @@ func end_route(r: Dictionary) -> void:
 		_voyage_boats["x%d" % int(t.id)] = node
 
 
-## UI1: where a route's boat is at this moment and what it does: {"st": "out" / "fishing" (it lies at the other town) / "back" / "moored", "at": Vector2,
-## "there" and "home": seconds from now until it is there, and until it is home again}. {} = it goes by land, or has no way. Asked only while the dock's card is open.
-func route_now(r: Dictionary) -> Dictionary:
-	if Routes.is_land(r):
-		return {}
-	if not r.has("go"):
-		plan_routes(r)
-	var S: Dictionary = r.get("go", {})
-	if S.is_empty():
-		return {}
-	var late := float(S.get("late", 0.0))
-	var day_s := float(Coin.cfg.rent.every_seconds)
-	var out := {"there": (float(S.ashore) + late) * day_s - Coin.clock, "home": (float(S.back_to) + late) * day_s - Coin.clock}
-	var node = _route_boats.get(int(r.id))
-	if node != null and is_instance_valid(node) and node.has_meta(&"way_now"):
-		out["st"] = str(node.get_meta(&"way_now")[2])
-		out["at"] = Vector2(node.position.x, node.position.z)
-		return out
-	var phase := day_phase() - late                            # (a town without a dock: its boat is not drawn at sea, but its hours are known)
-	out["st"] = BoatRoutes.state(phase, S) if bool(r.get("sails", true)) else "moored"
-	var c := _route_course(r)
-	if c.size() < 2:
-		out["at"] = haul_spot(int(r.from))
-		return out
-	var u := 0.0
-	match str(out.st):
-		"out": u = (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from))
-		"fishing": u = 1.0
-		"back": u = 1.0 - (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from))
-	out["at"] = SeaLanes.along(c, clampf(u, 0.0, 1.0)).at
-	return out
-
-
-## UI1: one more boat of the same kind on a route that is there already. "" or why not.
-func route_more(r: Dictionary) -> String:
-	var why := boat_free_why(int(r.from), str(r.boat))
-	if why != "" or Routes.is_land(r):
-		return why
-	var opts := {"every": Routes.every(r), "names": town_names(), "more": true}
-	for k in ["from_store", "to_store"]:
-		if r.has(k):
-			opts[k] = r[k]
-	var got := Routes.add(int(r.from), int(r.to), str(r.good), str(r.boat), docks_by_town(), opts)
-	if str(got.why) == "" and Routes.paused(r):
-		Routes.pause(got.route, true)
-	return str(got.why)
-
-
 ## The first part of a course, up to this share of it.
 static func _first_of(c: PackedVector2Array, share: float) -> PackedVector2Array:
 	var cum := SeaTraffic.lengths(c)
@@ -3069,15 +3021,6 @@ func site_name(tid: int) -> String:
 
 ## "4 stone and 20 coin", or "" when it has everything. What is on its way there by boat is taken off.
 func site_wants(tid: int) -> String:
-	var w := site_wants_left(tid)
-	var bits := PackedStringArray()
-	for g in w:
-		bits.append("%d %s" % [int(w[g]), g])
-	return " and ".join(bits)
-
-
-## UI1: the same as numbers: {"stone": n, "coin": n}, only what is still wanted.
-func site_wants_left(tid: int) -> Dictionary:
 	var s = town_sites().get(tid)
 	var w := Founding.wants(s.site) if s != null else {}
 	for v in Voyages.list:
@@ -3088,11 +3031,11 @@ func site_wants_left(tid: int) -> Dictionary:
 		if int(r.to) == tid:
 			var g := "coin" if Routes.is_coin(str(r.good)) else str(r.good)
 			w[g] = int(w.get(g, 0)) - int(r.get("aboard", 0))
-	var out := {}
+	var bits := PackedStringArray()
 	for g in ["stone", "coin"]:
 		if int(w.get(g, 0)) > 0:
-			out[g] = int(w[g])
-	return out
+			bits.append("%d %s" % [int(w[g]), g])
+	return " and ".join(bits)
 
 
 func site_wants_line(tid: int) -> String:
