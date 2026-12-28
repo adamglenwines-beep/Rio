@@ -1384,6 +1384,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - While a building with levels is in your hand, the keys 1 to 5 choose the level; otherwise they are the camera's views, as before.
 - Numbers: `godot/data/place_help.json`. Tests: `tests/place_rules_test.gd`, `tests/qa/place_help.gd` (real clicks).
 
+## v1.517 · Calmer piazza stones
+- **Calmer piazza stones (LOOK3).** The big slabs of the piazzas are a third smaller, and closer to each other in colour: fewer dark and reddish ones beside pale ones, and softer joints. The floor keeps its own colour, its worn tracks, its dirt and its weeds.
+- The paved ground beside placed buildings is the same stone, so it changes along.
+- **Not touched:** house walls (Gorgona's green stone too), lanes, stairs and quays.
+- **Switch:** Test tools, "Piazza stones: new / old", at once. `--oldstones` starts with the old ones.
+- **Cost:** the same shader, pictures and shapes with other numbers: no draw call and no triangle more.
+- Numbers: `calmer` in `data/piazza_look.json` (`tile_m` = the size, `vary` = how different the stones are). Code: `scripts/stone_wall.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd` (pictures).
+- Picture: `docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
