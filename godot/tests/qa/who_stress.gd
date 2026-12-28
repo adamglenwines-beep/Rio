@@ -1,7 +1,7 @@
 extends RefCounted
 ## O6 with O12, the fresh reviewer: a town that goes on at full speed while everything happens to it that a player can do: pills clicked at random (Control too), "Deliver to" set and taken back, a store house's stalls
 ## switched, stalls, store houses and lanes deleted, saved and opened again in the middle of rounds. After every picture: no crate lost or doubled, nobody in two places, nobody on his way for ever, no goods laid at a
-## stall that does not sell them, nobody who is forbidden sets off.
+## stall that does not sell them, a chosen place gets the goods. (That nobody who is forbidden sets off: choices_play.gd.)
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/who_stress.gd [--days=6] [--seed=1] [--calm: nothing is done to it]
 const QA := preload("res://tests/qa/qa.gd")
 var m

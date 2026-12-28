@@ -753,6 +753,8 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
   trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
   click chooses; "Nearest" on the house itself is the default. Afterwards only that house's arrow shows, until Esc.
+  A store house chosen takes all the house brings; a stall chosen counts only for what it sells (a woodcutter's timber still goes to
+  the nearest store house).
 - **Who carries is set on the arrow (O12).** With a good's arrows shown, each way has a pill with a porter, a mule and a cart:
   click = prefer (star), forbid (red line), normal; right click = normal; Control = every way of that good in the town. The
   last who can go cannot be forbidden: the pill shakes. A cart where there are steps is grey with a stair. From afar only
