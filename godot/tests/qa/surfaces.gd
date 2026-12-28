@@ -58,6 +58,7 @@ func run(m) -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	RenderingServer.global_shader_parameter_add(&"surf_d", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0e6)
 	RenderingServer.frame_pre_draw.connect(_say_again)
+	if m.field.game_ui: m.field.game_ui.hidden = true         # (else the game shows them again by itself)
 	for u in m.get_children() + m.field.get_children():       # (the panels and writing: the clock on them would spoil the comparing)
 		if (u is CanvasLayer or u is CanvasItem) and u.visible: u.visible = false
 	print("PC test: surf: part '%s', %s, %s, Godot %s, window %s, High drawn at %.2f, smoothing %d" % [part, RenderingServer.get_video_adapter_name(), OS.get_processor_name(), Engine.get_version_info().string, str(DisplayServer.window_get_size()), vp.scaling_3d_scale, [0, 2, 4, 8][vp.msaa_3d]])
