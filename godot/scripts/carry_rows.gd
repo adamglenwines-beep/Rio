@@ -71,7 +71,7 @@ static func _building(field, tid: int, at: Vector2, i: int, hid: String, sells :
 static func _waits(list: Array) -> Array:
 	var by := {}
 	for w in list:
-		if str(w.why) in ["load", "own"]:
+		if str(w.why) in ["load", "own", "fill"]:
 			continue
 		var e: Dictionary = by.get_or_add("%s|%s" % [w.good, w.why], {"good": w.good, "why": w.why, "n": 0, "since": 0.0})
 		e.n = int(e.n) + int(w.n)
@@ -162,7 +162,7 @@ func _pic(row: Control, icon: String, tip: String) -> bool:
 func _words(row: Control, text: String, tone := "") -> Label:
 	var l: Label
 	if dark:
-		l = HouseCardNew.label(row, text, "text", HouseCardNew.col("red") if tone == "red" else HouseCardNew.col("quiet") if tone == "quiet" else null)
+		l = CardKit.label(row, text, 18, "500", {"red": "bad", "quiet": "quiet"}.get(tone, "ink"))   # (UI3: on a dark card)
 	else:
 		l = GameUI.style_label(Label.new(), {"quiet": "quiet", "red": "short"}.get(tone, "text"))
 		l.text = text

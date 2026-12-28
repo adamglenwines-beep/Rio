@@ -105,7 +105,6 @@ var after_parts: Array = []               # after_refresh in pieces, set by main
 const Pace := preload("res://scripts/pace.gd")
 var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames
 var _step_runs := false
-var _laid := []                             # the lane just finished, shown as it was drawn until the real one is there (_draw_preview)
 var _behind := false                        # N5c: something new stands in the picture already, and the town has still to be worked out for it (refresh_soon)
 var _step_on := []                        # V3: the step that has been begun and not finished ([] = none); it stays first in _steps until it is done
 var _frames_up := 0
@@ -130,6 +129,7 @@ var dock_boat := ""                                          # UI5: the line pic
 var dock_one := ""                                           # UI5: which of that line's boats was clicked on the chart
 var dock_isle := ""                                          # UI5: the island picked to be explored
 var order_pick := {"town": -1, "kind": "gozzo", "n": 1}      # UI5: what the box "Order a boat" is about to order
+var store_side := {}                                         # UI4: the box open beside the store house's card
 var dock_box := ""                                           # UI1: the box open over the dock card ("" / "new" a new route / "order" a boat / "here" the dock itself)
 var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is

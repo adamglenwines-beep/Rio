@@ -114,38 +114,13 @@ func _ready() -> void:
 ## at all is worked out: what was built is drawn by who asks for this, and the town follows over the next pictures. First everything that hangs on it and is kept by its own name (heights,
 ## ways, records) is worked out ahead, a little in each picture; then refresh() finds all that ready. Until then everybody goes by the town as it was: old_town(). The player's next click or
 ## key, a save, or anybody else's refresh() has the rest done first (_input, SaveGame.collect).
-## 28 Dec 2026: a lane drawn or deleted (`replan`) and a building placed go the same way, each part of refresh() in a picture of its own: the plan, what hangs on it a little at a time, the
-## cottages, who lives where. (In a town of 271 families a road took 0.6 s in the click, a shrine 0.55 s.)
-func refresh_soon(replan := false) -> void:
-	if not soon():
-		refresh(replan, replan)
+func refresh_soon() -> void:
+	if not (spread and _frames_up > 5) or Pace.old or OS.get_cmdline_user_args().has("--wholeclick"):   # (--wholeclick: as before N5c, to compare the two)
+		refresh(false)
 		return
 	_drop_steps()
 	_behind = true
-	_rest_in = Engine.get_process_frames()                    # (the rest begins with the next picture)
-	if replan:
-		_step_runs = true                                       # (what it asks for is the town as it is now)
-		_apart(_re_plan.bind(true))                             # at once, so that the lanes and what is known of them are never two different things
-		_step_runs = false
-	else:
-		_steps = [[func(): _apart(_re_plan.bind(false)), "the families' day", "planned"]]
-	_steps.append_array([[_town_ahead, "the families' day", "worked out ahead"], [func(): _apart(_re_grow), "the families' day", "cottages"],
-		[func(): _re_settle(true), "the families' day", "settled"]])
-
-
-## May the town follow a click a little later? (Not in a test that works everything out in one go.)
-func soon() -> bool:
-	return spread and _frames_up > 5 and not Pace.old and not OS.get_cmdline_user_args().has("--wholeclick")   # (--wholeclick: as before N5c, to compare the two)
-
-
-## A part of refresh() in a picture of its own: afterwards the old houses are back in their places, so nobody sees the new ones half worked out.
-func _apart(part: Callable) -> void:
-	var was: Array = plots.houses
-	if _re.has("plots"):
-		plots.houses = _re.plots
-	part.call()
-	_re["plots"] = plots.houses
-	plots.houses = was
+	_steps = [[_town_ahead, "the families' day", "worked out ahead"], [func(): refresh(false, true), "the families' day", "settled"]]
 
 
 ## Is somebody asking between two pictures while the town has not followed yet? Then he gets what was known before: all of it still fits together, and the work stays spread.
@@ -183,26 +158,15 @@ func _town_ahead() -> void:
 
 
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
-var _re := {}                             # what the parts of refresh() still have to hand on: {"old_at": where the plots were before it, "planned": it is a new one,
-	                                         # "plots": the new plan's houses while the old ones are shown, "was": the old ones, "t0"}. Dropped half-way by another refresh(), that one takes it over.
 func refresh(replan := true, by_parts := false) -> void:
-	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
-	_re["was"] = plots.houses
-	if _re.has("plots"):                                      # (the player's click before this one was still being followed)
-		plots.houses = _re.plots
-	_behind = false                                           # (N5c: all of it is worked out here)
-	_re_plan(replan)
-	_re_grow()
-	_re_settle(by_parts)
-
-
-## 1. The plan: which plots there are.
-func _re_plan(replan: bool) -> void:
-	_re["t0"] = Time.get_ticks_msec()
 	_f2_no += 1
+	_behind = false                                           # (N5c: all of it is worked out here)
 	if _walk_due or not Terraces.some:                        # K7
 		_walk_due = false
 		walls_walk = Terraces.mark()
+	by_parts = by_parts and spread and _frames_up > 5
+	var houses_was: Array = plots.houses
+	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
 	gaps().tidy()                                             # N14, N15: what has come to stand on a filled gap takes it away, before the ground is levelled
@@ -211,13 +175,13 @@ func _re_plan(replan: bool) -> void:
 	_fn = FreezeLog.fine("pads", _fn)
 	_route_obs = null
 	_dbg = []
+	var t0 := Time.get_ticks_msec()
 	_replanned = replan or _planned.is_empty()
-	var old_at: Dictionary = _re.get("old_at", {})             # (of the plan before the one that nobody has followed yet)
+	var old_at := {}
 	FreezeLog.redraw(_replanned)
 	if _replanned:
 		plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
-		if old_at.is_empty():
-			old_at = _plot_spots(_planned)
+		old_at = _plot_spots(_planned)
 		if old_at.is_empty() and not SaveGame.spots.is_empty():  # the first plan after a load: the saved plan's plots
 			old_at = SaveGame.spots
 			SaveGame.spots = {}
@@ -235,16 +199,6 @@ func _re_plan(replan: bool) -> void:
 		_fn = FreezeLog.fine("planning", _fn)
 		_planned = asked_only(plots.houses)
 		_plan_key_was = _plan_key()
-	_re["old_at"] = old_at
-	_re["planned"] = _re.get("planned", false) or _replanned
-
-
-## 2. The cottages round a cistern, and everything that is kept by plot follows the plots that moved.
-func _re_grow() -> void:
-	var _fz := Time.get_ticks_usec()
-	var _fn := FreezeLog.now()
-	_replanned = _re.planned
-	var old_at: Dictionary = _re.old_at
 	if _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
 		_replanned = true
 		plots.fixed = _plan_fixed()
@@ -261,21 +215,8 @@ func _re_grow() -> void:
 			follow_plots(mv)
 			if not SaveGame.pending.is_empty():
 				SaveGame.moved = mv
-	FreezeLog.fine("cottages, families follow plots", _fn)
+	_fn = FreezeLog.fine("cottages, families follow plots", _fn)
 	_owed = _owed or _replanned
-	_re["old_at"] = {}
-	_re["planned"] = false
-
-
-## 3. Who lives where. `by_parts`: what follows from that (_refresh_rest) in the next pictures.
-func _re_settle(by_parts: bool) -> void:
-	by_parts = by_parts and spread and _frames_up > 5
-	var houses_was: Array = _re.get("was", plots.houses)
-	if _re.has("plots"):
-		plots.houses = _re.plots
-	var t0: int = _re.t0
-	var _fz := Time.get_ticks_usec()
-	var _fn := FreezeLog.now()
 	_replanned = _owed
 	if Stands.give_all(self):                               # N26: buildings of an older save, once the lanes and houses round them are known
 		sync_pads()
@@ -328,8 +269,6 @@ func _re_settle(by_parts: bool) -> void:
 	if OS.get_cmdline_user_args().has("--f3time"):
 		print("Before the families' turn (ms, running): %s" % str(T4))
 	_fz = FreezeLog.part("the families' day", _fz)          # (settling the families on their plots)
-	_re = {}
-	_behind = false
 	if by_parts:
 		var houses_new: Array = plots.houses
 		plots.houses = houses_was
@@ -456,9 +395,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 				await _draw_lanes()
 				if since != pace.drops():
 					return
-			if not _laid.is_empty():                              # (the lane stands now, so its first look goes)
-				_laid = []
-				_draw_preview()
 			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
 				_f2_keys.erase("ground"), "lanes"],
 		[func(): stairs().draw(), "lanes", "own stairs"],                # N5
@@ -560,18 +496,12 @@ var _rest_in := -1                       # V3: the frame in which the last chang
 func _some_steps() -> void:
 	_frames_up += 1
 	if _steps.is_empty():
-		if _marks_on or _marks_late:
-			var share := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("frame_ms", 12.0)) * 1000.0)
-			if not water_shown():
-				_marks_late = false
-				if _marks_on:
-					_marks_on = false
-					_marks_pace.drop()
-			elif _marks_on:
-				_marks_pace.share(share)
-			else:
-				_marks_late = false
-				_marks_pace.share(share, _marks_ahead)
+		if _marks_late:
+			_marks_late = false
+			if water_shown():
+				_draw_water()
+				if game_ui:
+					game_ui.strip_hint.text = tool_hint()
 		return
 	if _rest_in == Engine.get_process_frames() and not Pace.old:      # V3: the change itself was worked out in this very frame: the drawing begins with the next
 		return
@@ -1254,32 +1184,14 @@ func water_marks_now() -> Array:
 	var key := _marks_key()
 	if key == water_marks_for:
 		return water_marks
-	if soon() and not _tick_whole:                            # v1.278: the marks come last, when the town is drawn; 28 Dec 2026: and a little in each picture (0.8 s in a town of 271 families). Until then the old ones
+	if spread and _frames_up > 5 and not _steps.is_empty():   # v1.278: the town is still being drawn: the marks come last
 		_marks_late = true
 		return water_marks
-	_marks_find(Callable())
-	return water_marks
-
-
-var _marks_hang := 0                       # what the marks were worked out from: the lanes, the wells and cisterns, who draws from them
-var _marks_pace := Pace.new()
-var _marks_on := false                     # they are being worked out now
-## The marks, worked out. `breathe`: asked now and then, true = not wanted any more (nothing has changed then).
-func _marks_find(breathe: Callable) -> void:
-	var key := _marks_key()
+	water_marks_for = key
+	water_marks = []
 	if not WaterLine.on() or not Towns.on:
-		water_marks_for = key
-		water_marks = []
-		_marks_hang = 0
-		return
+		return water_marks
 	var t0 := Time.get_ticks_msec()
-	var W := walk_facts()
-	var held := _water_held(plots.houses)
-	var hang := hash([W.walk_key, lane_ys, plots.half_w, W.services.map(func(s): return [str(s.kind), s.at, s.get("y", 0.0), s.get("town", 0)]),
-		services.map(func(s): return s.has("site")), held, Cisterns.cfg, WaterLine.cfg])
-	if hang == _marks_hang and not _f2_whole():
-		water_marks_for = key
-		return
 	var watered := WaterLine.towns_with_water(services)
 	var step := float(WaterLine.cfg.step)
 	var spots := []
@@ -1298,56 +1210,24 @@ func _marks_find(breathe: Callable) -> void:
 			run = 0.0
 			for side in [-1.0, 1.0]:
 				var at: Vector2 = pts[i] + nrm[i] * side * plots.half_w
-				spots.append({"at": at, "y": float(lane_ys[li][i]) if hill and li < lane_ys.size() and i < lane_ys[li].size() else 0.0, "out": nrm[i] * side})
+				spots.append({"at": at, "y": float(lane_ys[li][i]) if hill and li < lane_ys.size() and i < lane_ys[li].size() else 0.0, "town": town_on_map(at, true), "out": nrm[i] * side})
 			if last >= 0:
 				segs.append([spots.size() - 4, spots.size() - 2])
 				segs.append([spots.size() - 3, spots.size() - 1])
 			last = i
-	for s in spots:
-		s["town"] = town_on_map(s.at, true)
-		if breathe.is_valid():
-			households.hooks(s.at, s.y)                             # (kept: water_efforts asks for it)
-			if await breathe.call():
-				return
-	var eff := []
-	var by := []
-	var most := 200 if breathe.is_valid() else maxi(1, spots.size())
-	for from in range(0, spots.size(), most):                 # (each of them only asks and takes nobody's water, so it does not matter how many are asked for together)
-		eff.append_array(water_efforts(spots.slice(from, from + most), held, true))
-		by.append_array(water_by)
-		if breathe.is_valid() and await breathe.call():
-			return
-	var found := []
+	if spots.is_empty():
+		return water_marks
+	var eff := water_efforts(spots, _water_held(plots.houses), true)
 	for sg in segs:
 		var a: Dictionary = spots[sg[0]]
 		var b: Dictionary = spots[sg[1]]
 		if not watered.has(int(a.town)) or not watered.has(int(b.town)):
 			continue
 		var e := maxf(float(eff[sg[0]]), float(eff[sg[1]]))
-		found.append({"a": a.at, "b": b.at, "ya": float(a.y), "yb": float(b.y), "out": a.out, "band": WaterLine.band(e), "effort": e,
-			"by": Cisterns.KIND if WaterLine.in_reach(e) and (by[sg[0]] == Cisterns.KIND or by[sg[1]] == Cisterns.KIND) else "well"})
-	water_marks = found
-	water_marks_for = key
-	_marks_hang = hang
+		water_marks.append({"a": a.at, "b": b.at, "ya": float(a.y), "yb": float(b.y), "out": a.out, "band": WaterLine.band(e), "effort": e,
+			"by": Cisterns.KIND if WaterLine.in_reach(e) and (water_by[sg[0]] == Cisterns.KIND or water_by[sg[1]] == Cisterns.KIND) else "well"})
 	water_marks_ms = Time.get_ticks_msec() - t0
-
-
-## The marks a little in each picture, when nothing else is waiting (_some_steps).
-func _marks_ahead() -> void:
-	_marks_on = true
-	var me := _marks_pace.begin("marks")
-	var key := _marks_key()
-	await _marks_find(func() -> bool:
-		return _marks_pace.over() and (await _marks_pace.gone("marks", me) or _marks_key() != key))
-	if _marks_pace._turn["marks"] != me:
-		return
-	_marks_on = false
-	if water_marks_for != _marks_key():                       # (the town has changed meanwhile: once more)
-		_marks_late = water_shown()
-		return
-	_draw_water()
-	if game_ui:
-		game_ui.strip_hint.text = tool_hint()
+	return water_marks
 
 
 ## Which town a spot belongs to (F1): the town whose well is the least walking effort away
@@ -2835,11 +2715,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	gaps().stands_there(placed)                               # N14, N15
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
-	if soon() and stands_plain(placed):
-		refresh_soon()                                            # the houses' looks follow; a plot under it stays empty
-		show_now(placed)
-	else:
-		refresh(false)
+	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
 	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
 		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
@@ -4444,12 +4320,8 @@ func _click() -> void:
 				_status()
 				return
 			plots.add_path(rc.pts, true, cart_mode)
-			if soon():
-				_laid = (rc.pts as Array) + [rc.pts[0]]
 			drawing = []
-			refresh_soon(true)
-			if not _laid.is_empty():
-				_draw_preview()
+			refresh()
 			return
 		if sn.has("refuse"):
 			note = str(sn.refuse)
@@ -4484,7 +4356,7 @@ func _click() -> void:
 			FreezeLog.cause("a lane deleted")
 			plan_near = isle_at(n.point)                          # F4
 			plots.remove_path(n.path)
-			refresh_soon(true)
+			refresh()
 		else:                                                  # K7: a terrace wall of his
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
@@ -4737,13 +4609,9 @@ func finish_path() -> void:
 			_status()
 			return
 		plots.add_path(r.pts, false, cart_mode)
-		if soon():
-			_laid = r.pts
 		plan_near = isle_at((r.pts as Array)[0])               # F4: plan again only on the island the road is on
 	drawing = []
-	refresh_soon(true)
-	if not _laid.is_empty():
-		_draw_preview()
+	refresh(true, true)
 
 
 ## R2 (v1.174): the lane as it will really run through the clicked points `pts`: round every approved or
