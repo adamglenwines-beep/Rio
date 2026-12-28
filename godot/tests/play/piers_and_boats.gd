@@ -1175,12 +1175,16 @@ func _w1_test() -> void:
 	_w1_log(" | ".join(lines))
 	game.field.refresh(false)
 	var card := ""
+	game.field.dock_box = "here"                                # (UI1: the words about the water stand in the dock card's own box)
 	game.field._fill_service_popup(dock)
-	for c in game.field.picker_box.get_children():
-		if c is Label and (c as Label).text.contains("water"):
-			card = (c as Label).text.get_slice("\n", (c as Label).text.count("\n"))
+	await game.get_tree().process_frame
+	for c in game.field.picker_box.find_children("*", "Label", true, false):
+		for t in (c as Label).text.split("\n"):
+			if t.contains("water:"):
+				card = t
 	game.field.close_picker()
-	_w1_log("the dock's card ends: '%s'" % card)
+	game.field.dock_box = ""
+	_w1_log("the dock's card says: '%s'" % card)
 	ok = ok and card.contains("Calm water")
 	# the tint while a wall is drawn: take the walls away and draw one by the Build menu and clicks
 	var keep := game.field.services.filter(func(s): return str(s.kind) != "breakwall")

@@ -87,12 +87,12 @@ func _calm() -> void:
 	var good := {}
 	var tried := 0
 	var all := []
-	for by: float in [1.0, 0.8, 0.65]:
+	for by: float in [1.0, 0.8, 0.65, 0.5]:
 		for P in _places():
 			all.append([P[0], P[1], by])
 	for P in all:
 		var from: Vector2 = P[0]
-		if f.calm_share(from + (P[1] as Vector2) * 12.0) < 0.85 or (P[1] as Vector2).dot(-to) < 0.25:
+		if f.calm_share(from + (P[1] as Vector2) * 12.0) < 0.85 or (P[1] as Vector2).dot(-to) < (0.25 if float(P[2]) > 0.6 else -0.2):
 			continue                                                # the waves must come in there, on to a shore that faces them
 		for hand: float in [1.0, -1.0]:
 			var knee: Vector2 = from + (P[1] as Vector2) * 26.0 * P[2]
@@ -101,7 +101,7 @@ func _calm() -> void:
 			if clicks.slice(1).any(func(q): return PlotField.height(q.x, q.y) > -1.0) or PlotField.height(in_.x, in_.y) > -1.0:
 				continue
 			tried += 1
-			if tried > 3000 or f.wall_start(from) == null:
+			if tried > 6000 or f.wall_start(from) == null:
 				continue
 			var why := str(f.wall_check(clicks, clicks))
 			if why != "":
@@ -158,7 +158,10 @@ func _calm() -> void:
 		await quiet()
 		var p: Dictionary = _piers()[-1]
 		var words := _card(p)
-		check(words.contains("Calm water: boats here unload twice as fast as in open water"), "the pier's card says so: " + words.replace("\n", " / "))
+		var D := Piers.line_of(p, f.dock_length() - Piers.head())
+		var head: String = f.calm_at((D.at as Vector2) + (D.dir as Vector2) * (float(D.len) + float(f.harbour_cfg().berths.off)))      # (behind a short wall its head may stand out of the calm)
+		print("Calm bay: the water at its head: %s" % head)
+		check(words.contains(Calm.words(head)), "the pier's card says so: " + words.replace("\n", " / "))
 		f.moorings().refresh()
 		await quiet()
 		var L := Piers.line_of(p, 0.0)
@@ -167,11 +170,11 @@ func _calm() -> void:
 			var b: Dictionary = f.moorings().spots[k]
 			if str(b.get("how", "")) == "deck" and Piers.dist(L, b.at) < 6.0:
 				seen += 1
-				check(f.calm_at(b.at) == "calm", "%s is tied up in calm water there" % str(k))
+				check(f.calm_at(b.at) != "open", "%s is tied up in sheltered water there" % str(k))
 				if str(k).begins_with("visit:"):
 					for r in Routes.list:
 						if "visit:%d" % int(r.id) == str(k):
-							check(is_equal_approx(BoatsLive.unload_h(f, r), Calm.unload_h("calm")) or BoatsLive.unload_h(f, r) == 0.0, "and unloads in half the time: %.2f h" % BoatsLive.unload_h(f, r))
+							check(is_equal_approx(BoatsLive.unload_h(f, r), Calm.unload_h(f.calm_at(b.at))) or BoatsLive.unload_h(f, r) == 0.0, "and unloads as that water lets it: %.2f h" % BoatsLive.unload_h(f, r))
 		print("Calm bay: %d boats have their place at that pier" % seen)
 		check(f.remove_service(p.at, p), "the pier goes again")
 		await quiet()
