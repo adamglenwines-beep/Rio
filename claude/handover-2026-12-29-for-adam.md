@@ -292,7 +292,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Fish boats, what falls short:** fish still rot on days when no boat sails, about 16 a day in the test town. A boat told to load at one store house sails empty when nothing lies there; the dock card says so now.
 - **Furniture limit, what falls short:** a town with little timber and three makers can now use all of it: in a test with 10 timber left no house moved up from day 4 to 10. "Keep back" on timber, or one maker less, is meant to stop that. Pottery and clothing may still go a little over their own limits.
 - **The click, what falls short:** with the road tool one later picture takes 0.075 s where it was 0.045. Not timed on your PC.
-- **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels. Deleting a building placed at a high level gives back only half the price of level 1. "Raise" on a dockhouse's card still does not check for room.
+- **Placing, what falls short:** the frame is a plain box, not the building. The store house looks the same at both levels.
 - **Piazza stones, what falls short:** a little plain in full sun; `vary` in `piazza_look.json` brings more difference back.
 - **Loading, what falls short:** the first load of a save made before v1.518 is as slow as ever: save once, and the next load is quick. A save by hand takes 0.01 to 0.04 s longer. The first 5 seconds of a very big town are still slow. Not timed on your PC.
 - **Finder, what falls short:** in a town of 271 families it is not sure in some of the cases, and then says only what it knows. In our late test town, moving houses to the trades it named brought firewood, furniture and clothing to many more families in five days, but hardly any more houses moved up.
@@ -452,4 +452,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.525 | Piazza floor, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look3b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look3b-close-by.jpg) (oldest, round 1, round 2) | A little less brown in shade |
 | v1.526 | Curved breakwalls with piers | [from above](../docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/bw1-piers.jpg) | A post or kerb where the boardwalk leaves the wall; calm water |
 | v1.527 | Hand carts at the dock | [in the town](../docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg), [the loads](../docs/progress/adam-feedback-2026-12-28/hc1-the-carts-close.jpg) | He sets the cart down and loads it |
+| v1.528 | Boxes and messages out of the way; gap pictures | [cards](../docs/progress/adam-feedback-2026-12-28/fix1-cards.jpg), [gap pictures, old above new](../docs/progress/adam-feedback-2026-12-28/fix1-gap-pictures.jpg) | A lighter lemon tree picture |
 <!-- looks rows end -->

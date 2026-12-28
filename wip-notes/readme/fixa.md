@@ -1,0 +1,7 @@
+- **Dockhouse:** "Upgrade" on its card is only green where the bigger building has room. If not, the box says what is in the way, for example "No room: pier". Before, it was made bigger into whatever stood there.
+- **Production screen:** where families go without a good and there is nothing to build for it, a short reason now stands beside "Short by 6 families": "They have it by now", "Other food was left over", "Enough is made", "Too little food is made". Before, there was nothing.
+- **House card:** the box beside it (Upgrade and the others) no longer lies over the house. If the house stands there, the box moves a little up or down, or to the other side of the house. Your view of the town stays where it is.
+- **Messages** no longer cover the title of the dock card, the New town page and the Production screen. They stand in the free strip between the top bar and the card.
+- **Fill a gap:** the small pictures on its buttons are new and show the plants as they are now.
+- **Looked at, and in order:** what comes back when you delete a building. It is half the coin of level 1, whether it was placed at a high level or raised later. The delete button says so before you click.
+- **Looked at, and not found again:** a gap that once took 2 stone where the price said 1. All 27 fillings tried cost exactly what the button said, also with a quick second click.
