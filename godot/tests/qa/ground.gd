@@ -116,6 +116,7 @@ func build() -> void:
 		var spot := Vector2.INF
 		f.place_turn = 0
 		var slid := 0
+		var whys := {}
 		var asked := 0
 		for L in f.plots.lines:
 			for i in range(1, L.pts.size() - 1, 3):
@@ -124,7 +125,10 @@ func build() -> void:
 					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0 or Island.coast(p.x, p.y) < 14.0:
 						continue
 					var q: Vector2 = f.place_spot(kind, p)
-					if f.place_service(kind, q, true, true) == "":
+					var no: String = f.place_service(kind, q, true, true)
+					if no != "":
+						whys[no.left(60)] = int(whys.get(no.left(60), 0)) + 1
+					else:
 						asked += 1
 						if q.distance_to(f._place_spot(kind, p)) > 0.2:
 							slid += 1
@@ -132,7 +136,7 @@ func build() -> void:
 						elif spot == Vector2.INF:
 							spot = p
 		if spot == Vector2.INF:
-			print("Ground: no room for a %s at a lane" % kind)
+			print("Ground: no room for a %s at a lane: %s" % [kind, str(whys)])
 			continue
 		var q: Vector2 = f.place_spot(kind, spot)
 		var t0 := Time.get_ticks_usec()

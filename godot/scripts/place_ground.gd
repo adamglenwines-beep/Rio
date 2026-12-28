@@ -375,6 +375,10 @@ func _before(s: Dictionary, K: Dictionary) -> Array:
 			if pts[i].distance_to(pts[i + 1]) > 0.05:
 				out.append(Ground._strip(pts[i], (pts[i + 1] - pts[i]).normalized(), pts[i].distance_to(pts[i + 1]), 0.65))
 		out.append(Ground._strip((W.at as Vector2) - (W.out as Vector2) * 1.2, W.out, 4.0, 0.9))
+	for o in f.services:                                        # (and before the doors of the other buildings)
+		if not is_same(o, s) and (o.at as Vector2).distance_squared_to(s.at) < 900.0 and (cfg.kinds as Dictionary).has(str(o.kind)) and not o.has("dir"):
+			var G := Stands.frame(o)
+			out.append(Ground._strip((o.at as Vector2) + (G[2] as Vector2) * (G[0] as Vector2).y, G[2], 3.2, minf(float(cfg.kinds[o.kind].door), 2.0)))
 	for h in f.plots.houses:                                    # (and a strip along the front of every house)
 		if (h.m as Vector2).distance_squared_to(s.at) < 900.0 and h.has("c") and (h.m as Vector2).distance_to(h.c) > 0.1:
 			out.append(Ground._strip(h.m, ((h.m as Vector2) - (h.c as Vector2)).normalized(), 0.9, 2.5))
