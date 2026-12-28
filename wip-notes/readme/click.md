@@ -1,0 +1,7 @@
+- **Roads and buildings follow the click at once, also in a big town.** In a town of 271 families the game stood still for 0.6 seconds when a road was finished and for over half a second when a shrine was placed. Now the road or the building stands there straight away, and the town follows over the next pictures: the plots, the ways, the cottages, who lives where.
+- **Taking the road tool in hand no longer stops the game.** There it took 0.8 seconds each time, for the colours along the lanes that show how far it is to water. They are kept now while nothing they hang on has changed. When something has, they come a second or two later, a little in each picture.
+- **Deleting a road goes the same way.**
+- **The search for a place for cottages is about five times quicker.** Most of the half second went into it. It looks only at what lies near each spot, and the cottages come up in the same places as before.
+- **Doing the next thing at once, or saving, is safe.** Whatever is still to follow is finished first.
+- Nothing that is counted changes.
+- For checking: `tests/qa/stops.gd` also times the road tool (`pick`), and no longer counts the time it takes to look for a place. `tests/qa/click.gd` saves, clicks and redraws in the middle of what follows a click.

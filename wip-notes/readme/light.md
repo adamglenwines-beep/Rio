@@ -1,0 +1,9 @@
+- **You can set the light yourself (LOOK1).** Test tools, tab Look, first button: **Light sliders**. A small panel at the side with six sliders: how strong the sun is, how warm it is, how dark the shade is, how blue the shade is, how strong the colours are, how hazy it is. They work at once, on your own town.
+- **Nothing has changed until you move one.**
+- **F2 shows the old light, and F2 again yours**, with the panel closed too. The number behind a slider puts that one back; the round arrow puts all six back.
+- **They are for noon** (about 9:15 to 14:45, fading out before and after). Move one at another hour and the sun is held at noon until you close the panel. The game's clock runs on as it was.
+- **"Keep this"** writes down your six numbers with two pictures from the same spot, your light and the old one, and your town, packs them into one zip file (`light_...zip`) and opens its folder. Put that file in a chat. Nothing is sent by itself.
+- The sliders stay where you leave them, also the next time you open the game, like the graphics settings. They are not part of a saved game: every town gets the same light.
+- They work beside Menu, Graphics: neither changes the other. A fault report (F1) says where the sliders stand, and opens with the same light.
+- To make his numbers the game's own: copy the `light` line of his report into `own` in `data/light.json`. Rules: `scripts/light_set.gd`; the panel: `scripts/light_sliders.gd`. Checks: `tests/light_set_test.gd`, `tests/qa/light_sliders.gd` (real clicks, pictures).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/look1-sliders.jpg` and `look1-old-and-moved.jpg`.
