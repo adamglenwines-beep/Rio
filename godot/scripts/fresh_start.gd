@@ -724,17 +724,12 @@ func _reflex() -> void:
 		field.refresh(false)
 	for tid in Towns.ids():
 		var needs: Dictionary = field.town_sum.get(tid, {}).get("needs", {})
-		var cold: bool = needs.has("fuel") and int(needs.fuel[1]) - int(needs.fuel[0]) > int(needs.fuel[1]) * float(R.cold.share) and _stand_about(tid)
-		_cold_days[tid] = int(_cold_days.get(tid, 0)) + 1 if cold else 0
 		for need in R.needs:
 			if not needs.has(need) or int(needs[need][1]) - int(needs[need][0]) < int(R.short_by):
 				continue
 			var plain := _plain(tid, Towns.book(tid).at)
 			if plain.size() <= int(R.keep_plain) + int(Play.families(tid) * float(R.keep_share)) + _staff_wanted(tid):
-				if need == "fuel" and int(_cold_days[tid]) >= int(R.cold.days) and plain.size() > int(R.keep_plain) + _staff_wanted(tid):
-					_cold_days[tid] = 0                              # (O11: a good part of the town has been cold for days while carriers stand about: one of them goes for firewood)
-				else:
-					continue
+				break
 			var done := false
 			for tr in R.needs[need]:
 				if need != "food" and need != "fuel" and not _stall_for(tid, str(tr)):
@@ -761,17 +756,6 @@ func _reflex() -> void:
 # (Every good is carried live now, so the day's sum has nothing waiting any more, and the scripted player never bought a mule before his 50 families.)
 var _carriers := {}
 var _site_wait := {}                        # a town -> the longest wait of a building site for its next crate: [hours, day, place, good]
-
-
-var _cold_days := {}                        # a town -> for how many days running a good part of it was cold while its porters stood about
-
-
-## Do the town's porters stand about? Nothing waited at dusk, and yesterday they were on the road for less than so much of the day.
-func _stand_about(tid: int) -> bool:
-	if not (RealCarry.on and LiveFish.on()) or _waited(tid) > 0:
-		return false
-	var B: Array = (_carriers.get(tid, {}).get("was", {}) as Dictionary).get("porter", [0, 0])
-	return int(B[1]) > 0 and int(B[0]) < int(B[1]) * float(cfg.reflex.cold.busy)
 
 
 ## How many crates waited at dusk, all goods together.

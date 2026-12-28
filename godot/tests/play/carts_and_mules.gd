@@ -286,7 +286,6 @@ func _landroad_test() -> void:
 	for kind in ["cart_shed", "mule_stable", "store_house"]:  # put in by the script (building by clicks was shown in v1.195)
 		ok = ok and _script_building(kind, t1)
 	game.field.refresh(false)
-	print("GAP day ", Time.get_ticks_msec())
 	_save_test_days(1)
 	out.append("%s and %s (founded by the script at Cala del Ceppo); %s has a cart shed, a mule stable and a store house (with no store house a town keeps only a small heap of stone)" % [str(b1.name), str(b2.name), str(b1.name)])
 	game.field.set_tool("select")
@@ -330,9 +329,7 @@ func _landroad_test() -> void:
 	var cost := func() -> Dictionary:
 		var w: Dictionary = game.field.land_way_between(t1, t2)
 		return Haul.by_land(int(Routes.cfg.boats[game.field.route_pick.boat].hold), "stone", float(w.effort), game.field.town_has_mules(t1), w, game.field.town_has_carts(t1))
-	print("GAP begins ", Time.get_ticks_msec())
 	var opened: bool = await open_panel.call()
-	print("GAP opened ", Time.get_ticks_msec())
 	if not game.field.picker.visible:                               # (a click while the panel was re-laid out fell outside it and closed it)
 		opened = await open_panel.call()
 	var l0: String = await line.call()
@@ -340,7 +337,7 @@ func _landroad_test() -> void:
 	ok = ok and opened and l0.contains("By land") and l0.contains("mule trip")
 	out.append("the route panel opened from %s's %s by clicks, stone to %s picked: %s" % [str(b1.name), "dock (Routes page)" if dock != null else "well (Boats tab)", str(b2.name), "yes" if opened else "NO"])
 	out.append("no road: '%s' (%.1f carrier-hours by land)" % [l0, float(c0.get("cost", -1.0))])
-	print("GAP road next ", Time.get_ticks_msec())
+	# the cart road, in three pieces
 	var a: Vector2 = game.field.route_end(t1)
 	var b: Vector2 = game.field.route_end(t2)
 	var rr: Dictionary = CartRoads.route(0, a, b)
@@ -364,13 +361,6 @@ func _landroad_test() -> void:
 	var c1: Dictionary = cost.call()
 	ok = ok and opened and l1.contains("mule trip") and float(c1.cost) < float(c0.cost)
 	out.append("a cart road of %d m with a gap of %d m in the middle: '%s' (%.1f carrier-hours)" % [roundi(road_m), roundi((pts[i1] as Vector2).distance_to(pts[i2])), l1, float(c1.cost)])
-	print("GAP ends ", a.round(), " ", b.round(), " gap ", (pts[i1] as Vector2).round(), " .. ", (pts[i2] as Vector2).round(), " pts ", pts.map(func(q): return (q as Vector2).round()))
-	print("GAP cart way ", Array(Movers.route(game.field.walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))).map(func(q): return q.snapped(Vector2(0.1, 0.1))))
-	var hh_ = game.field.walk_map()
-	print("GAP hooks a ", hh_.hooks(a, hh_.y_of(a)).map(func(h): return [h[0], snappedf(h[1], 0.1), hh_._p[h[0]].round(), hh_._net[h[0]]]), " b ", hh_.hooks(b, hh_.y_of(b)).map(func(h): return [h[0], snappedf(h[1], 0.1), hh_._p[h[0]].round(), hh_._net[h[0]]]))
-	for l in game.field.walk_facts().lanes:
-		print("GAP lane ", l.keys(), " ", Array(l.pts).map(func(q): return q.round()).slice(0, 3), " .. ", (l.pts[-1] as Vector2).round())
-	print("GAP services ", game.field.services.map(func(v): return [v.kind, v.at.round()]))
 	game.field.plots.add_path(pts.slice(i1, i2 + 1), false, true)
 	var mid: int = game.field.plots.paths.size() - 1
 	game.field.refresh()
