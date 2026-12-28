@@ -55,7 +55,7 @@ func _init() -> void:
 	ok(ft.contains("No room for more") and ft.contains("3 families are waiting"), "families: room for more")
 	ok(fl[1].get("at") == Vector2(1, 2), "the free line goes to a free family's house")
 	var ct := texts(TownBar.lines("porters", F, "", ""))
-	ok(ct.contains("Porters: 2 free of 9") and ct.contains("Mules: 0 free of 4") and not ct.contains("Carts") and ct.contains("for a carrier now: 7 crates"), "carriers: free of total, and what waited")
+	ok(ct.contains("Porters: 2 free of 9") and ct.contains("Mules: 0 free of 4") and not ct.contains("Carts") and ct.contains("waiting for a carrier today: 7"), "carriers: free of total, and what waited")
 	var bt_lines := TownBar.lines("gozzo", F, "", "")
 	var bt := texts(bt_lines)
 	ok(bt.contains("Gozzo: 0 free of 5") and bt.contains("1 on the wood route to Cala") and bt.contains("4 fishing") and bt.contains("Leudo: 1 free of 1") and bt.contains("Berths: 2 of 5"), "boats: each kind by what it is doing, and the berths")
