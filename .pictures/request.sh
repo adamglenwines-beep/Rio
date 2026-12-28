@@ -1,6 +1,6 @@
-AT='/home/user/wt/asset'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
-LIMIT=3300
+AT='/home/user/wt/gset'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gset'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair-time.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair.sh' 'time')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/gset/one-old.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gset/all.sh' 'one' 'old' '--qasave=late' '/tmp/claude-0/s/694582732614/scratchpad/gset/still.gd')
 export QUIET='1500'
