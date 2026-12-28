@@ -1,6 +1,5 @@
-AT='/home/user/wt/livetune'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-livetune'
+AT='/home/user/wt/walkstairs'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/l-new-trips.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/livetune/days.gd' '--days=10' '--kind=plain')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/b1.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/both.sh')
