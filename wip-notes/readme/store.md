@@ -1,0 +1,13 @@
+### The store house: new rules and a new card (SH1, UI4)
+- A store house has room for 100 crates at level 1 and 200 at level 2. A crate of stone takes two places. What is already above that stays; the store only takes nothing more in.
+- Each good has a range. Below the first number it is fetched, up to the second. Then nobody sets out for it until it is low again. The usual ranges need no care.
+- A good can be forbidden here. What is there stays until it is used.
+- Whoever fills a store waits for a full load. Not when the store has none, the food would spoil that night, or the maker has no room left.
+- **The new card:** the space at the top, every good as a picture with its amount and range, where goods come from, where they go, who works here, and the green bar for level 2.
+- Click a good: two handles, minus and plus, "Never store it here", and its ways as arcs in the town. Blue comes in, gold goes out, red has no way there.
+- Click the + behind "Supplied by" or "Deliver to": the town goes grey and every place you can pick lights up. Click as many as you like, then Done. Nothing picked: the nearest.
+- Porters, mules and carts can be given to one store. They then work only for it. Level 2 has places for 5 porters, level 1 for 3.
+- Over the store, while its card is open: "Requested" (still wanted, nobody bringing it) and "On the way".
+- The "!" at the top is only there when something is wrong: "Full", "No supplier", "No way there".
+- The dockhouse has the same card and the same rules: 100, 150, 200 and 300 places by its level.
+- Numbers: `data/store_house.json`.

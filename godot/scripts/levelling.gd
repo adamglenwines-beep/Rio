@@ -86,11 +86,13 @@ static var turn := 0                    # goes up each time (N20: cart roads loo
 static func pads_new() -> void:
 	_near = {}
 	turn += 1
+	var nth := -1
 	for p in pads + stands:
+		nth += 1
 		var r := float(p.r) + 0.5
 		for ix in range(floori((p.at.x - r) / 32.0), floori((p.at.x + r) / 32.0) + 1):
 			for iz in range(floori((p.at.y - r) / 32.0), floori((p.at.y + r) / 32.0) + 1):
-				_near[Vector2i(ix, iz)] = true
+				_near.get_or_add(Vector2i(ix, iz), [[], []])[0 if nth < pads.size() else 1].append(p)   # O15: which ones
 	_near_for = pads.size() + stands.size()
 
 
@@ -102,7 +104,10 @@ static func near(p: Vector2) -> bool:
 static func apply(x: float, z: float, ground: float) -> float:
 	if _near_for == pads.size() + stands.size() and not _near.has(Vector2i(floori(x / 32.0), floori(z / 32.0))):
 		return ground
-	for p in pads:
+	var by := [pads, stands]
+	if _near_for == pads.size() + stands.size():
+		by = _near[Vector2i(floori(x / 32.0), floori(z / 32.0))]
+	for p in by[0]:
 		var at: Vector2 = p.at
 		var dx := x - at.x
 		var dz := z - at.y
@@ -112,7 +117,7 @@ static func apply(x: float, z: float, ground: float) -> float:
 			continue
 		if dx * dx + dz * dz <= float(p.r) * float(p.r):
 			return float(p.y)
-	for p in stands:                                            # N26
+	for p in by[1]:                                             # N26
 		if (p.at as Vector2).distance_squared_to(Vector2(x, z)) <= float(p.r) * float(p.r) and Geometry2D.is_point_in_polygon(Vector2(x, z), p.poly):
 			return float(p.y)
 	return ground

@@ -1,6 +1,7 @@
 - **After a shrine, a road or another change the town no longer stops a moment later.** One picture, about a second after the click, held up everything while it was looked for where the crews of boats at a buoy come ashore. In a town of 271 families that was 1.5 seconds each time. It is now worked out a little in each picture.
 - **This fault was older than v1.496.** The stop first reported (600 to 880 ms) was real only in a check that did not play as the player does: with certain switches the game works everything out in one go. That check now plays as you do.
-- **After a change the town follows sooner.** Every way was led round houses and terraces anew, also where nothing had changed. Those ways are kept now, until a lane, a building or the ground near them changes.
+- **After a change the town follows sooner.** Every way was led round houses and terraces anew, also where nothing had changed. Those ways are kept now, until a lane, a building or the ground near them changes. (A way that had to go round a terrace or a salt pan is looked for again after any change.)
 - **Carts' ways are looked for a few in each picture too,** no longer all at once with the plan.
+- **The day's end:** the new day's plan is made in one picture and the day begins in the next.
 - What people carry, buy and eat does not change.
 - For checking: `tests/qa/stops.gd` times a day's end, a changed house, a shrine and a road, at 1x and 10x (`--check`: are the kept ways the same as found afresh?). `--playtimes` now plays with the work spread, whatever other switches it gets, so its numbers cannot be held against those of v1.497 and before.

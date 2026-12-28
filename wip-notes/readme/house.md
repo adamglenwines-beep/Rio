@@ -11,3 +11,5 @@
 - The three tabs are gone; nothing they showed or did is lost.
 - A house being built up shows what has come and the hours left, and can be called off, in the same place.
 - Files: `scripts/cards/home_card.gd` (the card), `home_facts.gd` (families, what they do, needs, price), `side_card.gd` (a card with a box beside it, meant for the store house too), `data/cards.json` house and side. `house_card_new.gd` is gone. Tests: `tests/qa/house_card.gd`.
+- **On v1.502:** "Deliver to" is in the box of the work and opens on the map. Families from level 3 up ask for furniture: the card says "Without it 1 coin less rent" and "Needed for Level 4". The furniture maker says when the town's timber is low.
+- The card always fits: with four families and every need its rows are a little lower. With a long name the town stands beside the level.

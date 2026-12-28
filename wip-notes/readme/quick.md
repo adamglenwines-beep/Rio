@@ -1,0 +1,4 @@
+- **The slow moments at 10x in a big town are shorter.** In a town of 633 families there are about half as many pictures over a tenth of a second (cloud), and a usual one takes about a quarter less. In a small town you will hardly notice.
+- Four questions were asked again and again in every picture (which quays, which steps at a piazza, which levelled places, which wells); each is asked once now.
+- Nothing you see, count or do changes: the same towns end two days with the same numbers.
+- **The C++ test is done** (`docs/reports/cpp-test.md`): the same game, but only about 2 thousandths of a second a picture in big towns. It is in no version; you decide.
