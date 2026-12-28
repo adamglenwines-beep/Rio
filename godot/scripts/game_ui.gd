@@ -48,8 +48,7 @@ var test_filter: LineEdit
 var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
-var picture_btn: Button              # Menu, Graphics
-var graphics_page: GraphicsPage      # GS1
+var picture_btn: Button              # v1.273
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
@@ -61,6 +60,7 @@ var _toast_t := 0.0
 var clock_lbl: Label
 var town_btn: Button                    # F1: which town the bar shows; click for the next
 var _tick := 0.0
+var _big := false                       # UI1: a big card (the dock's) is open
 var production: ProductionUI            # P2: the production screen
 var chain: ChainUI                      # v1.170: the resource chain screen
 
@@ -182,7 +182,7 @@ func _ready() -> void:
 	chain.field = field
 	add_child(chain)
 	production.chain = chain
-	chain.back = func(g: String): production.open(g)
+	chain.back = func(g: String): production.open(g, true)
 	if PlotField.land == "island":
 		var fv := FertilityView.new()                           # O13: what grows where
 		fv.setup(field)
@@ -318,13 +318,13 @@ func _top_bar() -> void:
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
-	if Quality.can():                                       # GS1: the graphics settings, on a page of their own
-		Quality.ready()
-		graphics_page = GraphicsPage.new()
-		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
-		picture_btn.name = "GraphicsButton"
-		add_child(graphics_page)
-		graphics_page.setup(self)
+	if Quality.can():                                       # v1.273: how finely the picture is drawn
+		picture_btn = _button(mb, "Picture: " + Quality.name(), "How finely the picture is drawn. Full: the finest, the slowest. Smooth: nearly the same, much quicker. Smoothest: a little softer, without the soft dark in corners. Remembered for next time.", func():
+			Quality.next()
+			picture_btn.text = "Picture: " + Quality.name()
+			if field.picture_changed.is_valid():
+				field.picture_changed.call())
+		picture_btn.name = "PictureButton"
 	_music_row(mb)
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
@@ -534,7 +534,7 @@ static func wrap_tip(t: String) -> String:
 func tool_press(id: String) -> void:
 	if id == "production":                                 # P2: the production screen opens over the game
 		if production.visible or chain.visible:
-			production.visible = false
+			production.close()
 			chain.visible = false
 		else:
 			production.open()
@@ -809,7 +809,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
-	production.visible = false
+	production.close()
 	chain.visible = false
 	build_group = ""
 	cards_open = false
@@ -1302,15 +1302,36 @@ func _each_picture(delta: float) -> void:
 		goal_card.visible = not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
 
 
+## UI1: a big card covers the foot of the screen: the tools, their line of words and the small sea map step aside while it is open.
+func _big_card(open_: bool) -> void:
+	if open_ == _big:
+		return
+	_big = open_
+	tool_bar.visible = not open_
+	strip.visible = not open_
+	var map = field.get_parent().get("sea_map_panel")
+	if map is Control:
+		map.visible = not open_
+	if open_:                                                  # a message stands in the card's blue head meanwhile
+		toast_panel.offset_bottom = float(cfg.big_card.toast) - get_viewport().get_visible_rect().size.y
+	else:
+		toast_panel.offset_bottom = -196
+
+
 ## The pop-up for the clicked house or building stands beside it: to its right if there is
 ## room, else to its left, always on screen and never over the thing itself.
 func _place_popup() -> void:
 	var p: PanelContainer = field.picker
+	_big_card(production.visible or (p != null and p.visible and field.picker_box.has_node("DockCard")))   # (UI2: the production screen too)
 	if p != null and not p.visible and p.has_meta("slid_for"):
 		p.remove_meta("slid_for")
 	if p == null or not p.visible or field.cam == null or field.popup_at == null:
 		return
 	var view := get_viewport().get_visible_rect().size
+	if field.picker_box.has_node("DockCard"):                # UI1: a big card stands in the middle, under the top bar
+		p.reset_size()
+		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
+		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
 	var half := 60.0                                       # how wide the thing is on screen, roughly
