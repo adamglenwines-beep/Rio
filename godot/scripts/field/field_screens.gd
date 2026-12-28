@@ -2771,12 +2771,6 @@ func _ui() -> void:
 		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
 		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
-	var calm_btn := _button(more_box, "", "LOOK3: the slabs of the piazzas: new = smaller, and closer to each other in colour; old = as before v1.512. Looks only", func(): pass)
-	calm_btn.name = "PiazzaStones"
-	calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old")
-	calm_btn.pressed.connect(func() -> void:
-		StoneWall.set_calm(not StoneWall.calm, mats)
-		calm_btn.text = " Piazza stones: %s " % ("new" if StoneWall.calm else "old"))
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
