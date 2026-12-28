@@ -405,6 +405,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.528 | FIX1 | Opus 5.6, high | 11 / 55 | 1.8 | 1 | **365,000** |
 | v1.529 | BW1 | Opus 5.6, high | 13 / 105 | 2.0 | 1 | **364,000** |
 | v1.530 | DAYEND1 | Opus 5.6, high | 20 / 283 | 3.0 | 1 | **364,000** |
+| LOOK23C | Ground and piazza, round 3 (not in the game) | Opus 5.6, medium | 8 / 121 | 2.2 | 2 (piazza), 3 (ground) | **316,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -466,4 +467,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.527 | Hand carts at the dock | [in the town](../docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg), [the loads](../docs/progress/adam-feedback-2026-12-28/hc1-the-carts-close.jpg) | He sets the cart down and loads it |
 | v1.528 | Boxes and messages out of the way; gap pictures | [cards](../docs/progress/adam-feedback-2026-12-28/fix1-cards.jpg), [gap pictures, old above new](../docs/progress/adam-feedback-2026-12-28/fix1-gap-pictures.jpg) | A lighter lemon tree picture |
 | v1.529 | Calm bay behind a breakwall | [before and now](../docs/progress/adam-feedback-2026-12-28/bw1-calm-bay.jpg), [boats inside](../docs/progress/adam-feedback-2026-12-28/bw1-calm-boat.jpg) | A smoother surface in the deep part of a bay |
+| not in the game | Piazza floor and ground, round 3 | [usual height](../docs/progress/adam-feedback-2026-12-28/look23c-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look23c-close-by.jpg), [tries](../docs/job-log/tries/look23c-tries.jpg) | Stopped here: hardly seen from your usual height. The code is on `wt-lookc` |
 <!-- looks rows end -->
