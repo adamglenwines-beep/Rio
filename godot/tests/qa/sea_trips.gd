@@ -218,11 +218,15 @@ func _GONE() -> void:
 	await pt._in_look(at, 60.0)
 	await pt._in_click(pt._in_at(at))
 	await _frames(4)
+	print("  the well's card: %s" % [f.picker_box.find_children("*", "Button", true, false).map(func(q): return (q as Button).text)])
 	for c in f.picker_box.find_children("*", "Button", true, false):
-		if (c as Button).text.contains("Take it away"):
+		if (c as Button).text.contains("Delete"):
 			await pt._in_click(c.get_global_rect().get_center())
 			break
 	await _frames(4)
+	if f.game_ui.get_node_or_null("AskBox") != null:           # (N32: the question before it goes)
+		await pt._in_press("Answer0", f.game_ui.get_node("AskBox"))
+		await _frames(4)
 	check(f.town_sites().is_empty(), "the well is taken away (%s)" % f.note)
 	check(Routes.list.size() == n0, "its routes are gone at once")
 	check(_has(0, "stone") == stone, "all the stone is back in the town, on its quay or in its store (%d of %d)" % [_has(0, "stone"), stone])
