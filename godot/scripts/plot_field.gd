@@ -82,6 +82,10 @@ func _ready() -> void:
 	track_view.name = "Track"
 	track_view.field = self
 	add_child(track_view)
+	deliver_view = DeliverView.new(self)                      # O12: "Deliver to" on the map, and who may carry beside each arrow
+	add_child(deliver_view)
+	who_pills = WhoPills.new(self)
+	add_child(who_pills)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -578,23 +582,8 @@ func walk_facts() -> Dictionary:
 			_land_ways = {}
 			_cart_ways = {}
 			_way_cache = {}
-			_led_near = {}
-		_forget_ways(feet().look_blocks())
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
 	return _walk
-
-
-## O11: these houses and buildings have come or gone: the ways that led round there, or go through one now, are looked for afresh.
-func _forget_ways(blocks: Array) -> void:
-	if blocks.is_empty() or _land_ways.is_empty():
-		return
-	for key in _land_ways.keys():
-		var near = _led_near.get(key)
-		var box := FootWays._box(_land_ways[key])
-		if blocks.any(func(S): return near != null and (near as Rect2).intersects(S[0]) or box.intersects(S[0]) and not Geometry2D.intersect_polyline_with_polygon(_land_ways[key], S[1]).is_empty()):
-			_land_ways.erase(key)
-			_led_near.erase(key)
-			_way_cache = {}
 
 
 func walk_map(on: Households = null) -> Households:
@@ -4058,6 +4047,8 @@ func _ground_under(pos: Vector2) -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if deliver_view != null and deliver_view.takes(e):         # O12: he is choosing where the goods go
+		return
 	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
 		return
 	if e is InputEventMouseMotion:
@@ -4143,6 +4134,8 @@ func _unhandled_input(e: InputEvent) -> void:
 						game_ui.update()
 					return
 				if fertility_view != null and fertility_view.put_away():      # O13: the first Esc puts the layer away, the next the tool
+					return
+				if tool == "select" and deliver_view != null and deliver_view.leave():   # O12: one house's arrow: back to what was shown before
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
@@ -4287,6 +4280,8 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if deliver_view != null:                                  # O12: a click elsewhere: every arrow again
+		deliver_view.leave()
 	if marks_held:                                            # N6: Shift and a click on a ready house: it moves up at once
 		var rid := ready_at(_click_pos)
 		if rid != "":

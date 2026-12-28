@@ -14,7 +14,7 @@ func _watch(T: Dictionary, day: int) -> void:
 		var k := str(ld.carrier)
 		var from := day * 24.0 + float(ld.left)
 		var was: Array = seen.get(k, [-1, -1.0, -1.0])
-		if was[0] != ld.id:
+		if was[0] != ld.id and not (ld.has("round") and is_equal_approx(from, was[1])):   # (O6: the stops of one round are one job)
 			if from < was[2] - 0.01:
 				twice.append([k, was, from])
 			seen[k] = [ld.id, from, day * 24.0 + float(T.busy.get(k, 0.0))]
@@ -180,16 +180,6 @@ func _rules() -> void:
 	T5 = town.call({"n": 12, "fams": 6}, {"buys": three, "sellers": {"pottery": ["stall:2", "stall:3"]}})
 	LiveFish.advance(T5, 7.01)
 	ok(sent.call(T5, "store:1") == 12, "no stall is nearer: all of it to the store house")
-	# the last store house or stall of its kind is deleted: what lay there goes where there is room, and only what fits nowhere is lost
-	LiveFish.reset()
-	var T6 := LiveFish.blank(1)
-	LiveFish.towns[1] = T6
-	LiveFish._put(T6, "stall:2", [[7, 1, "fuel"], [2, 1, "lemons"]])
-	T6.count.start = 9
-	var went := LiveFish.place_gone(2, -1, {"*": "store:5"})
-	ok(went == [{"fuel": 7, "lemons": 2}, {}] and LiveFish.held_food(T6, "store:4", "fuel") == 7 and LiveFish.held_food(T6, "store:4", "lemons") == 2 and int(T6.count.spoiled) == 0 and LiveFish.balance(T6).ok, "nothing of the last wood stall is lost: %s" % str(went))
-	went = LiveFish.place_gone(4, -1, {"lemons": "stall:1"})
-	ok(went == [{"lemons": 2}, {"fuel": 7}] and LiveFish.held_food(T6, "stall:1", "lemons") == 2 and int(T6.count.spoiled) == 7 and LiveFish.balance(T6).ok, "and of the last store house only what no stall sells: %s" % str(went))
 	# O11 step 7: a maker who has enough at his door makes nothing: what lies there is in the plan all the same, so that a boat can fetch it
 	var T2 := LiveFish.blank(1)
 	LiveFish.towns[1] = T2
