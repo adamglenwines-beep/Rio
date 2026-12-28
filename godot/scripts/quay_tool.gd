@@ -1310,8 +1310,10 @@ func ground(s: Dictionary) -> Dictionary:
 	var spots := PackedVector2Array()
 	var doors_ := []                                            # KA9: whoever goes to a building here goes to its door
 	for o in f.services:
-		if o.has("on_quay") and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
-			doors_.append(OnQuay.door(o))
+		if OnQuay.has_door(o):
+			if Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
+				doors_.append(OnQuay.door(o))
+			continue
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
 			spots.append(o.at)
 	return {"at": s.at, "y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks, "spots": spots, "doors": doors_, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}

@@ -23,7 +23,7 @@ var after := PackedVector2Array()
 var first := 0                              # its first corner's number
 var gates := PackedInt32Array()             # the points where lanes come on to it
 var spots := PackedVector2Array()           # what stands on it and is walked to (a well, stalls)
-var doors := []                             # KA9: of those, the ones with a door of their own (OnQuay.door)
+var doors := []                             # KA9: the buildings on a quay, which are walked to at their door (OnQuay.door)
 var spot_first := 0                         # the first spot's number
 
 
@@ -278,11 +278,6 @@ static func smooth(path: PackedVector2Array, grounds: Array) -> PackedVector2Arr
 	if p.size() < 2:
 		return path
 	for G: OpenGround in grounds:
-		if not G.doors.is_empty():                               # KA9
-			p = OnQuay.to_door(p, G.doors)
-			p.reverse()
-			p = OnQuay.to_door(p, G.doors)
-			p.reverse()
 		if G.away(p[0]) < float(cfg.reach):
 			p[0] = G.stop(p[1], p[0])
 		if G.away(p[p.size() - 1]) < float(cfg.reach):
