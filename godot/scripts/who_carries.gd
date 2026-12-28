@@ -14,6 +14,39 @@ extends RefCounted
 ## cart load, or when nobody has come for help_after_h hours (pick: helped).
 
 const ALLOW := "allow"
+static var went := 0                                         # goes up whenever somebody sets off: until then the same carriers are free (Pool)
+
+
+## A group of carriers of one way.
+class Crew extends RefCounted:
+	var ids: Array
+	var pool: Pool
+	var kind := ""
+	var room := 0
+	var may := ""
+	var help := false
+	var person := false
+
+
+## The same carriers, whatever they carry and wherever: who of them is free is looked up once a moment, however many ways ask.
+class Pool extends RefCounted:
+	var ids: Array
+	var _first := -1
+	var _t := -INF
+	var _went := -1
+
+	## The number of the first who is free, -1 = nobody.
+	func first(busy: Dictionary, t: float) -> int:
+		if _t == t and _went == WhoCarries.went:
+			return _first
+		_t = t
+		_went = WhoCarries.went
+		_first = -1
+		for i in ids.size():
+			if busy.get(ids[i], 0.0) <= t:
+				_first = i
+				break
+		return _first
 
 
 ## O12 will ask here what the player has chosen for this way ("from>to"), this good and this kind of carrier: allow, prefer or forbid. Nothing is chosen yet: everybody may.
@@ -24,8 +57,18 @@ static func may(_T: Dictionary, _good: String, _way: String, _kind: String) -> S
 # ---------------------------------------------------------------- who there is
 
 static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: String, way: String, help := false) -> void:
-	if not ids.is_empty():
-		out.append({"ids": ids, "kind": kind, "room": LiveFish.load_of(kind, good), "may": may(T, good, way, kind), "help": help})
+	if ids.is_empty():
+		return
+	var g := Crew.new()
+	g.ids = ids
+	g.pool = Pool.new()
+	g.pool.ids = ids
+	g.kind = kind
+	g.room = LiveFish.load_of(kind, good)
+	g.may = may(T, good, way, kind)
+	g.help = help
+	g.person = kind == "person"
+	out.append(g)
 
 
 static var _names := {}                                      # (written once: the names of all porters are asked for with every way of every plan)
@@ -117,17 +160,15 @@ static func is_free(T: Dictionary, id: String, t: float) -> bool:
 	return float(T.busy.get(id, 0.0)) <= t
 
 
-static func first_free(T: Dictionary, group: Dictionary, t: float) -> String:
-	var busy: Dictionary = T.busy
-	for id in group.ids:
-		if float(busy.get(id, 0.0)) <= t:
-			return id
-	return ""
+static func first_free(T: Dictionary, group: Crew, t: float) -> String:
+	var i := group.pool.first(T.busy, t)
+	return "" if i < 0 else str(group.ids[i])
 
 
 static func any_free(T: Dictionary, groups: Array, t: float) -> bool:
-	for g in groups:
-		if first_free(T, g, t) != "":
+	var busy: Dictionary = T.busy
+	for g: Crew in groups:
+		if g.pool.first(busy, t) >= 0:
 			return true
 	return false
 
@@ -139,35 +180,47 @@ static func last_call(t: float) -> bool:
 
 ## The one to send now: {"id", "kind", "room"}, or {} to wait. n: how much waits there; coming: more is on its way to that place; helped: the town's own may fetch less than a full load too.
 static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true) -> Dictionary:
-	var last := last_call(t)
-	var can := []                                              # [group, who of it is free]
+	var g := choose(T, groups, n, coming, t, helped)
+	return {} if g == null else {"id": first_free(T, g, t), "kind": g.kind, "room": g.room, "help": g.help}
+
+
+## The same: the group whose first free one goes, null = wait. D: whether more is coming is only asked for (LiveDay.coming) when it matters: D, and the place and good.
+static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "") -> Crew:
+	var busy: Dictionary = T.busy
 	var least := 1 << 30                                       # the least that somebody who is free takes in one go
 	var lightest := 1 << 30                                    # and that anybody here takes, free or not
-	for g in groups:
-		if int(g.room) <= 0 or (bool(g.get("help", false)) and not helped and (n < int(g.room) or str(g.kind) == "person")):
+	for g: Crew in groups:
+		var r := g.room
+		if r <= 0 or (not helped and g.help and (n < r or g.person)):
 			continue
-		lightest = mini(lightest, int(g.room))
-		var id := first_free(T, g, t)
-		if id != "":
-			can.append([g, id])
-			least = mini(least, int(g.room))
-	var best := {}
-	var best_id := ""
+		if r < lightest:
+			lightest = r
+		if r < least and g.pool.first(busy, t) >= 0:
+			least = r
+	if least == 1 << 30:
+		return null
+	var last := last_call(t)
+	var best: Crew = null
 	var fill := 0.0
 	var part := float(GoodsLive.cfg().get("part_full", 0.3333))
-	for c in can:
-		var g: Dictionary = c[0]
-		var room: int = g.room
+	for g: Crew in groups:
+		var room := g.room
+		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
+			continue
 		var take := mini(room, n)
 		if take < room and not last:                             # part full: only when nothing more is coming, and nobody lighter who is free could take it full
 			if coming or (least < room and least <= n) or (lightest < least and float(take) < float(room) * part):
 				continue
+			if D != null:
+				if D.coming(place, good, t):
+					coming = true
+					continue
+				D = null
 		var f := float(take) / float(room)
-		if best_id == "" or f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > int(best.room)):
+		if best == null or f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > best.room):
 			best = g
-			best_id = c[1]
 			fill = f
-	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room, "help": bool(best.get("help", false))}
+	return best
 
 
 # ---------------------------------------------------------------- who is out
@@ -175,10 +228,12 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 ## He sets off and is back at `until`.
 static func goes(T: Dictionary, id: String, until: float) -> void:
 	T.busy[id] = until
+	went += 1
 
 
 ## A new day: the hours begin again, whoever is out stays out.
 static func new_day(T: Dictionary) -> void:
+	went += 1
 	for k in T.busy.keys():
 		T.busy[k] = float(T.busy[k]) - 24.0
 
@@ -195,3 +250,4 @@ static func renumber(T: Dictionary, no: Callable) -> void:
 		else:
 			busy[k] = T.busy[k]
 	T.busy = busy
+	went += 1

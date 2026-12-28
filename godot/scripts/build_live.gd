@@ -412,6 +412,8 @@ static func call_off(f, key: String) -> Dictionary:
 static func _turn_round(T: Dictionary, key: String, store: String) -> void:
 	var now := float(T.hour)
 	var D := LiveDay.kept(T)
+	if D != null:
+		D.road()
 	for ld in T.loads:
 		if str(ld.to) != key:
 			continue
