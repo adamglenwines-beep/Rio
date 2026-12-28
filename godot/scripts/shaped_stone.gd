@@ -94,7 +94,8 @@ static func _side(sw: StoneWall, mb: MeshBuilder, s: Dictionary, kind: String, W
 			var y := lerpf(ya, yb, float(k) / n)
 			line.append(p)
 			inner.append(p - o * thick)
-			top.append(y + high)
+			var hill: float = land.call(p + o * 0.12) + 0.08
+			top.append(hill if hill > y + high and hill < y + high + 0.6 else y + high)      # (where the hill stands a little higher than the steps it holds the hill; more than that is the wall they stand by)
 			floor_.append(y - 0.24)
 			bot.append(minf(land.call(p) - 0.4, y - 0.35))
 		var face := _face(a, b, o)
