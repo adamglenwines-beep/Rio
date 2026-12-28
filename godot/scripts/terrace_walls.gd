@@ -113,13 +113,14 @@ func _vine_batch(key: String, m: Dictionary) -> Array:
 	vmi.multimesh = vmm
 	vmi.material_override = _vmat
 	vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(vcfg.shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	vmi.visibility_range_end = float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
+	var vines_to := float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
 	vmi.lod_bias = float(vcfg.lod_bias)
 	if _new:
 		vmi.material_override = TerraceLook.leaf_material()
 		vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(TerraceLook.cfg.vines.shadow) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		vmi.visibility_range_end = float(TerraceLook.cfg.vines.range_m)
+		vines_to = float(TerraceLook.cfg.vines.range_m)
 		vmi.lod_bias = 128.0
+	Quality.reach(vmi, &"plants", vines_to)                # GS1
 	vmi.visibility_range_end_margin = float(vcfg.range_margin)
 	return [vmi, {"mm": vmm, "xf": m.xf, "at": m.at}]
 
@@ -764,7 +765,7 @@ func _plants(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst
 			var kind := rng.randi() % TerraceLook.vines().size()
 			var pr := _parts(at)
 			var lv := pr.x / tst
-			if skip or pr.y < float(Island.NT.vines_tw) or pr.z < 0.999 or lv < level or lv - level > wf - 0.03:
+			if skip or pr.y < float(Island.NT.vines_tw) or pr.z < 0.999 or lv < level or lv - level > wf - 0.03 or (not _wall.is_empty() and Fertility.level("vines", at) == Fertility.NONE):      # (O13: none on red ground)
 				continue
 			var key := "%d/%d,%d" % [kind, int(floor(at.x / cell)), int(floor(at.y / cell))]
 			if not _vmany.has(key):

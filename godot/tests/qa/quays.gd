@@ -348,6 +348,7 @@ func _pictures() -> void:
 		await _frames(1)
 	for one in QA.arg("ramps").split("|", false):
 		f.place_kind = "slipway"
+		BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 		print("Ramp: '%s'" % f.place_service("slipway", _spot(one, 0)))
 	for one in QA.arg("piers").split("|", false):
 		print("Pier: '%s'" % f.place_pier(f.pier_plan(_spot(one, 0), _spot(one, 2))))

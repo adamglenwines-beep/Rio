@@ -111,12 +111,14 @@ func add_path(pts: Array, closed := false, cart := false) -> void:
 	if pts.size() < 2:
 		return
 	paths.append({"id": _next_id, "pts": pts.duplicate(), "closed": closed, "cart": cart})
+	LastActs.did("%s drawn, %d points" % ["cart road" if cart else "road", pts.size()], pts[0])   # FR1
 	_next_id += 1
 	_save()
 
 
 func remove_path(index: int) -> void:
 	if index >= 0 and index < paths.size():
+		LastActs.did("road deleted", paths[index].pts[0])
 		paths.remove_at(index)
 		_save()
 

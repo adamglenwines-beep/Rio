@@ -317,5 +317,10 @@
    0.5
   ],
   "font": 20
+ },
+ "fertile": {
+  "about": "O13 (28 Dec 2026): what grows on this island (scripts/fertility.gd). For each of olives, vines, lemons and salt: no entry = it grows nowhere here. half_above = it grows everywhere, a full harvest up to about so many metres above the sea and half of one higher up. patches = it grows only here: [x, z, metres from the middle to where the full harvest ends]; round each lies a ring of half a harvest (fertility.json ring). salt = level ground by the sea, where salt pans may go (its numbers are in fertility.json salt). Adam's table, 28 Dec: Capraia lemons and vines in some areas; Gorgona vines everywhere, olives in some areas; Palmaria lemons everywhere, olives in some areas, salt; Giannutri olives everywhere, vines in some areas, salt. The spots are Claude's: each spring has green ground with room for walls within 60 m.",
+  "lemons": {"patches": [[72, 14, 23], [40, -112, 21], [22, 98, 19]]},
+  "vines": {"patches": [[58, -30, 22], [30, 44, 21], [-56, 112, 24]]}
  }
 }

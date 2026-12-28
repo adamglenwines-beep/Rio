@@ -153,6 +153,7 @@ func _other(s: Dictionary, name: String) -> Dictionary:
 			for d in range(3, 30):
 				for x in [104.0, 102.0, 100.0, 106.0, 98.0]:
 					var at := Vector2(x, 6.0 - d if kind == "pier" else 14.0 + d)
+					BoatRamp.done_at_once()                                    # N11: a ramp takes a day to build: not here
 					if not got and kind == "slipway" and f.place_service(kind, at, false, true) == "":
 						f.place_service(kind, at, false)
 						got = true

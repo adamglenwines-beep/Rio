@@ -1,5 +1,5 @@
-AT='/home/user/Rio-base'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-steps'
+AT='/home/user/wt/why'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-why'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/steps/ngb.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-steps' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/why/both.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/why/both.sh' '--qasave=late' '--qasave=town270')

@@ -26,6 +26,7 @@ var tool_buttons := {}
 var strip: PanelContainer               # the row above the tool bar: what goes with the chosen tool
 var strip_box: HBoxContainer
 var strip_hint: Label
+var function_menu: FunctionMenu         # O17: the house functions, small squares
 var _strip_for := ""
 var strip_cards: HBoxContainer          # F3: the cards of the open Build group, above the slim row
 var build_group := ""                   # F3: which Build group is chosen ("" = none yet)
@@ -47,17 +48,20 @@ var test_filter: LineEdit
 var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
-var picture_btn: Button              # v1.273
+var picture_btn: Button              # Menu, Graphics
+var graphics_page: GraphicsPage      # GS1
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
 var test_btn: Button
 var toast_panel: PanelContainer
+var fault_btn: Button                    # FR1
 var toast_label: Label
 var _toast_t := 0.0
 var clock_lbl: Label
 var town_btn: Button                    # F1: which town the bar shows; click for the next
 var _tick := 0.0
+var _big := false                       # UI1: a big card (the dock's) is open
 var production: ProductionUI            # P2: the production screen
 var chain: ChainUI                      # v1.170: the resource chain screen
 
@@ -179,7 +183,12 @@ func _ready() -> void:
 	chain.field = field
 	add_child(chain)
 	production.chain = chain
-	chain.back = func(g: String): production.open(g)
+	chain.back = func(g: String): production.open(g, true)
+	if PlotField.land == "island":
+		var fv := FertilityView.new()                           # O13: what grows where
+		fv.setup(field)
+		add_child(fv)
+		move_child(fv, 0)
 	update()
 
 
@@ -301,19 +310,110 @@ func _top_bar() -> void:
 	marks_btn.name = "UpgradeMarks"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
+	fault_btn = _button(mb, "", str(FaultReport.menu_tip()), func():   # FR1
+		menu.visible = false
+		field.get_parent().get_node("FaultReport").pack())
+	fault_btn.name = "FaultReports"
+	fault_btn.icon = load(str(FaultReport.cfg.icon))
+	fault_btn.add_theme_constant_override("icon_max_width", 22)
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
-	if Quality.can():                                       # v1.273: how finely the picture is drawn
-		picture_btn = _button(mb, "Picture: " + Quality.name(), "How finely the picture is drawn. Full: the finest, the slowest. Smooth: nearly the same, much quicker. Smoothest: a little softer, without the soft dark in corners. Remembered for next time.", func():
-			Quality.next()
-			picture_btn.text = "Picture: " + Quality.name()
-			if field.picture_changed.is_valid():
-				field.picture_changed.call())
-		picture_btn.name = "PictureButton"
+	if Quality.can():                                       # GS1: the graphics settings, on a page of their own
+		Quality.ready()
+		graphics_page = GraphicsPage.new()
+		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
+		picture_btn.name = "GraphicsButton"
+		add_child(graphics_page)
+		graphics_page.setup(self)
+	_music_row(mb)
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
 	mb.add_child(help)
+
+
+## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
+func _music_row(mb: Control) -> void:
+	var music := Music.new()
+	add_child(music)
+	var row := HBoxContainer.new()
+	row.name = "MusicRow"
+	mb.add_child(row)
+	var note := Control.new()
+	note.custom_minimum_size = Vector2(24, 24)
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	note.tooltip_text = "Music"
+	note.draw.connect(func() -> void:                      # two joined notes, drawn: not every font has the sign
+		var c := col("heading")
+		note.draw_circle(Vector2(6, 19), 4.0, c)
+		note.draw_circle(Vector2(18, 17), 4.0, c)
+		note.draw_line(Vector2(9, 19), Vector2(9, 5), c, 2.0)
+		note.draw_line(Vector2(21, 17), Vector2(21, 3), c, 2.0)
+		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0))
+	row.add_child(note)
+	var vol := HSlider.new()
+	vol.name = "MusicVolume"
+	vol.max_value = 1.0
+	vol.step = 0.05
+	vol.value = music.volume
+	vol.custom_minimum_size.x = 260
+	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.tooltip_text = "Music volume"
+	vol.value_changed.connect(music.set_volume)
+	row.add_child(vol)
+	var sw := CheckButton.new()
+	sw.name = "MusicOn"
+	sw.button_pressed = music.on
+	sw.focus_mode = Control.FOCUS_NONE
+	sw.tooltip_text = "Music on or off"
+	sw.toggled.connect(music.set_on)
+	row.add_child(sw)
+	var panel := _credits_panel()
+	_button(row, "©", "Credits: whose music, pictures and code.", func():
+		panel.visible = not panel.visible
+		if panel.visible:
+			panel.move_to_front()                              # over the goal card
+			panel.offset_right = menu.offset_right - menu.size.x - 8).name = "CreditsButton"
+	menu.visibility_changed.connect(func() -> void:
+		if not menu.visible:
+			panel.visible = false)
+
+
+## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
+func _credits_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "Credits"
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_top = under_clock() + 6
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.add_theme_stylebox_override("panel", panel_style(true))
+	panel.visible = false
+	add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(430, 460)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/credits.json")).entries
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.kind) == "music" and str(b.kind) != "music")
+	for e in all:
+		if not bool(e.in_game):
+			continue
+		var lines := PackedStringArray([str(e.what), str(e.who)])
+		for k in ["work", "licence", "notice", "url", "note"]:
+			if e.has(k):
+				lines.append(str(e[k]))
+		var l := style_label(Label.new(), "quiet")
+		l.text = "\n".join(lines)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(l)
+	return panel
 
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
@@ -435,7 +535,7 @@ static func wrap_tip(t: String) -> String:
 func tool_press(id: String) -> void:
 	if id == "production":                                 # P2: the production screen opens over the game
 		if production.visible or chain.visible:
-			production.visible = false
+			production.close()
 			chain.visible = false
 		else:
 			production.open()
@@ -530,9 +630,10 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var C: Dictionary = cfg.bar
 	var short := Coin.cannot_afford(k)
 	var nm := (s.name as String).capitalize()
-	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip("Serves %s. Click, then click the ground." % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
+	field.place_help.on_card(b, k)                              # PL1: right-click: look at the town's
 	square_style(b, false, false)
 	if k == field.place_kind:
 		for state in ["normal", "hover", "pressed"]:
@@ -654,6 +755,9 @@ func _tool_bar() -> void:
 	strip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip_hint.custom_minimum_size = Vector2(620, 0)
 	sv.add_child(strip_hint)
+	function_menu = FunctionMenu.new()                         # O17
+	function_menu.setup(self)
+	sv.add_child(function_menu)
 	sv.move_child(strip_hint, 1)                               # B3: cards, the hint, then the row touching the tool bar
 	# the bar fades in (data: fade_in)
 	for p in [tool_bar, strip]:
@@ -698,6 +802,7 @@ func _toast() -> void:
 func toast(text: String) -> void:
 	if toast_label == null:
 		return
+	LastActs.did("the game said: " + text)                          # FR1
 	toast_label.text = text
 	toast_panel.visible = true
 
@@ -706,7 +811,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
-	production.visible = false
+	production.close()
 	chain.visible = false
 	build_group = ""
 	cards_open = false
@@ -861,6 +966,12 @@ func detail(id: String) -> String:
 
 ## Bring every number and word up to date. Cheap; called after each change and twice a second.
 func update() -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_update()
+	FreezeLog.part("the bars and panels", _fz)
+
+
+func _update() -> void:
 	if field == null or tool_bar == null:
 		return
 	visible = not hidden
@@ -922,7 +1033,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -956,13 +1067,31 @@ func _fill_strip() -> void:
 				update()).name = "Suggest_back"
 		elif t == "logistics":                                 # R1: ways for carts; for now one thing to do
 			var R: Dictionary = RampTool.words()
-			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func(): field.ramps().pick(not field.ramps().on))
+			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func():
+				field.stairs().on = false
+				field.ramps().pick(not field.ramps().on))
 			rb.name = "Logistics_ramp"
 			rb.icon = load("res://ui/tools/ramp.svg")
 			rb.expand_icon = true
 			rb.add_theme_constant_override("icon_max_width", 26)
 			rb.custom_minimum_size = Vector2(190, 0)
 			style_button(rb, field.ramps().on)
+			var St := field.stairs().Own                          # N5: stairs he places himself
+			var ob := _button(strip_box, St.words("name"), wrap_tip(St.words("tip")), func():
+				field.ramps().on = false
+				field.stairs().pick(not field.stairs().on))
+			ob.name = "Logistics_stairs"
+			ob.icon = load("res://ui/tools/stairs.svg")
+			ob.expand_icon = true
+			ob.add_theme_constant_override("icon_max_width", 26)
+			ob.custom_minimum_size = Vector2(110, 0)
+			style_button(ob, field.stairs().on)
+			_key_hint(["Esc"], "Done", func():
+				field.set_tool("select")
+				update())
+		elif t == "gaps":                                      # N14, N15: the choosing is done beside the gap itself
+			if not field.gaps().last.is_empty():
+				_key_hint(["Ctrl+Z"], "Take the last one back", field.gaps().take_back)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -978,13 +1107,31 @@ func _fill_strip() -> void:
 				cb.add_theme_constant_override("icon_max_width", 26)
 				cb.custom_minimum_size = Vector2(112, 0)
 				style_button(cb, field.terraces().crop == str(kind))
+			var sb := _button(strip_box, SaltTool.say("button"), wrap_tip("%s\n%s" % [SaltTool.say("tip"), Coin.price(SaltPans.KIND)]), func():      # O14
+				field.terraces().choose("salt")
+				update())
+			sb.name = "Terrace_Salt"
+			sb.icon = load(Fertility.icon("salt"))
+			sb.expand_icon = true
+			sb.add_theme_constant_override("icon_max_width", 26)
+			sb.custom_minimum_size = Vector2(124, 0)
+			style_button(sb, field.terraces().crop == "salt")
+			if field.fertility_view != null:                    # O13: where things grow, without building anything
+				var S13: Dictionary = Fertility.cfg.say
+				var fb := _button(strip_box, str(S13.button), wrap_tip(str(S13.button_tip)), field.fertility_view.toggle)
+				fb.name = "Terrace_Fertility"
+				fb.icon = load(str(Fertility.cfg.icons.button))
+				fb.expand_icon = true
+				fb.add_theme_constant_override("icon_max_width", 26)
+				fb.custom_minimum_size = Vector2(124, 0)
+				style_button(fb, field.fertility_view.layer)
 			if field.terraces().drawing():
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
 				_key_hint(["Esc"], "Give up", field.terraces().again)
 			else:
-				if not field.terraces().built.is_empty():
-					_key_hint(["Ctrl+Z"], "Take the last wall back", field.terraces().take_back)
+				if not (field.salts().built if field.terraces().crop == "salt" else field.terraces().built).is_empty():
+					_key_hint(["Ctrl+Z"], "Take the last one back" if field.terraces().crop == "salt" else "Take the last wall back", field.terraces().take_back)
 				_key_hint(["Esc"], "Done", func():
 					field.set_tool("select")
 					update())
@@ -1052,24 +1199,7 @@ func _fill_strip() -> void:
 				field.brush_btn.pressed.emit()
 				update())
 		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
-			style_button(_button(strip_box, "One house", "Click a house to see who lives there and choose its function from a list.", func():
-				field.set_tool("use")
-				update()), t == "use")
-			for fn in field.function_list():
-				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), use_tip(str(fn))], func():
-					field.brush_use = fn
-					field.set_tool("paint")
-					update())
-				fb.name = "Brush_" + fn
-				var sw := ColorRect.new()
-				sw.name = "TradeColour"
-				sw.color = Trades.key_colour(fn)
-				sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				sw.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-				sw.offset_top = -5
-				fb.add_child(sw)
-				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
-				style_button(fb, t == "paint" and field.brush_use == fn)
+			pass                                               # O17: function_menu below, made once and kept
 		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
 			Households.ready()
 			for g in build_groups():
@@ -1099,9 +1229,22 @@ func _fill_strip() -> void:
 						_tall_card(k, s, take).name = "Card_" + k
 			if not cards_open and field.quays().drawing() and Quay.on():
 				_quay_row()
+			if not cards_open:                                       # PL1
+				field.place_help.level_row(strip_cards)
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
+	function_menu.refresh()                                    # O17
+	if function_menu.visible:
+		strip_hint.text = function_menu.hint()
+	strip_hint.custom_minimum_size.x = 0.0 if function_menu.visible else 620.0
+
+
+## O17: how much higher than one row the strip stands while the house functions are open: the house card keeps clear of it too.
+func menu_extra() -> float:
+	if function_menu == null or not function_menu.visible:
+		return 0.0
+	return maxf(0.0, 8.0 - strip.offset_bottom + strip.get_combined_minimum_size().y - HouseCard.bottom_reserve())
 
 
 ## The Build groups (F3; data: ui.json build_groups), each with the placeable things of this
@@ -1129,6 +1272,12 @@ func build_groups() -> Array:
 
 
 func _process(delta: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_each_picture(delta)
+	FreezeLog.part("the bars and panels", _fz)
+
+
+func _each_picture(delta: float) -> void:
 	if not visible or field == null:
 		return
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
@@ -1163,38 +1312,90 @@ func _process(delta: float) -> void:
 		goal_card.visible = not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
 
 
+## UI1: a big card covers the foot of the screen: the tools, their line of words and the small sea map step aside while it is open.
+func _big_card(open_: bool) -> void:
+	if open_ == _big:
+		return
+	_big = open_
+	tool_bar.visible = not open_
+	strip.visible = not open_
+	var map = field.get_parent().get("sea_map_panel")
+	if map is Control:
+		map.visible = not open_
+	if open_:                                                  # a message stands in the card's blue head meanwhile
+		toast_panel.offset_bottom = float(cfg.big_card.toast) - get_viewport().get_visible_rect().size.y
+	else:
+		toast_panel.offset_bottom = -196
+
+
 ## The pop-up for the clicked house or building stands beside it: to its right if there is
 ## room, else to its left, always on screen and never over the thing itself.
 func _place_popup() -> void:
 	var p: PanelContainer = field.picker
+	_big_card(production.visible or (p != null and p.visible and field.picker_box.has_node("DockCard")))   # (UI2: the production screen too)
 	if p != null and not p.visible and p.has_meta("slid_for"):
 		p.remove_meta("slid_for")
 	if p == null or not p.visible or field.cam == null or field.popup_at == null:
 		return
 	var view := get_viewport().get_visible_rect().size
+	if field.picker_box.has_node("DockCard"):                # UI1: a big card stands in the middle, under the top bar
+		p.reset_size()
+		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
+		return
+	if field.picker_box.has_node("StoreCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
+		p.reset_size()
+		p.position = Vector2(view.x - p.size.x - 12.0, minf(under_clock() + 6.0, view.y - p.size.y - 4.0)).round()
+		var to_left: float = field.cam.unproject_position(field.popup_at).x - (p.position.x - 60.0)
+		if str(p.get_meta("slid_for", "")) != "store" and field.cam.get("target") != null:
+			p.set_meta("slid_for", "store")
+			if to_left > 0.0:
+				var r: Vector3 = field.cam.global_transform.basis.x
+				var per: float = absf(field.cam.unproject_position(field.popup_at + r).x - field.cam.unproject_position(field.popup_at).x)
+				var stood: Vector3 = field.cam.target
+				field.cam.target += Vector3(r.x, 0.0, r.z).normalized() * to_left / maxf(per, 0.5)
+				_slid = [stood, field.cam.target]
+		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
+	if field.picker_box.has_node("HomeCard"):                # UI3: the house card stands at the left; the view moves aside once when it lies over the house
+		var SC: Dictionary = SideCard.S()
+		p.reset_size()
+		p.position = Vector2(float(SC.left), maxf(4.0, minf(float(SC.top), view.y - p.size.y - 4.0))).round()
+		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null:
+			p.set_meta("slid_for", field._card_for)
+			var e: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
+			var wide := maxf(absf(e.x - mid.x), 24.0)
+			var over := p.position.x + p.size.x + 24.0 - (mid.x - wide)
+			if over > 0.0:
+				var right: Vector3 = field.cam.global_transform.basis.x
+				var stood: Vector3 = field.cam.target
+				field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / wide
+				_slid = [stood, field.cam.target]
+		return
 	var half := 60.0                                       # how wide the thing is on screen, roughly
 	var edge: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
 	half = maxf(absf(edge.x - mid.x), 24.0)
 	p.reset_size()
 	var top := float(cfg.sizes.bar_height) + 8.0
-	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0)   # overnight 9: the house card stays clear of the toasts
+	var bottom := view.y - 150.0 - menu_extra()
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x
-	if x < 8.0 and field.picked != null:   # v1.285: the wide house card fits on neither side: it takes the roomier
-		x = 8.0 if mid.x > view.x * 0.5 else view.x - p.size.x - 8.0   # side, and the view slides across once so the house stands clear of it
-		var over := (x + p.size.x + 16.0) - (mid.x - half) if x <= 8.0 else (x - 16.0) - (mid.x + half)
-		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null and absf(over) > 0.0 and ((x <= 8.0) == (over > 0.0)):
-			p.set_meta("slid_for", field._card_for)
-			var right: Vector3 = field.cam.global_transform.basis.x
-			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
 	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
 		top = under_clock() + 6.0
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)
+
+
+## O12: the view slid across for a wide card that is closed now: back to where it stood, if he has not moved it since.
+func slide_back() -> void:
+	if not _slid.is_empty() and field.cam != null and (field.cam.target as Vector3).is_equal_approx(_slid[1]):
+		field.cam.target = _slid[0]
+	_slid = []
+
+
+var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
 ## Check the screen as it stands: is every visible part inside the window, and is any text cut
@@ -1330,6 +1531,11 @@ func track_key(id: String) -> String:
 	return key if Track.can(key) else ""
 
 
+## TR1 (28 Dec 2026): the tip's line about the right-click: what it does now, so it changes when the good is tracked.
+func track_tip(id: String) -> String:
+	return str(Track.cfg.words.bar_tip_off if Track.good == track_key(id) else Track.cfg.words.bar_tip)
+
+
 var track_banner: Label
 var track_pick: HFlowContainer
 var _track_seen := -1
@@ -1344,6 +1550,9 @@ func _track_show() -> void:
 		var b: Button = bar_items[id]
 		if b.has_node("Tracked"):
 			b.get_node("Tracked").visible = Track.good != "" and track_key(id) == Track.good
+	for lb in hover_box.get_children():                       # TR1: the open tip says at once what the next right-click does
+		if lb.has_meta("track"):
+			lb.text = track_tip(str(lb.get_meta("track")))
 	if track_banner == null:
 		track_banner = style_label(Label.new(), "text")
 		track_banner.name = "TrackBanner"
@@ -1421,6 +1630,8 @@ func _track_key_show() -> void:
 ## Where the plate "Paused" hangs: under the top bar, or under the words and the key of a good shown on the map (it covered them).
 func _under_track() -> float:
 	var y := float(cfg.sizes.bar_height) + 8.0
+	if field != null and field.deliver_view != null and field.deliver_view.is_open():   # O12: its own key hangs there
+		return y + DeliverView.KEY_HIGH + 4.0
 	if track_banner != null and track_banner.visible:
 		y += track_banner.get_combined_minimum_size().y + 6.0
 		if track_key_plate != null and track_key_plate.visible:
@@ -1499,6 +1710,7 @@ func _bar_row(row: HBoxContainer) -> void:
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
 		menu.visible = not menu.visible
 		if menu.visible:
+			fault_btn.text = FaultReport.menu_words()
 			_fill_saves())
 	_bar_style(menu_btn)
 	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
@@ -1658,6 +1870,10 @@ func _bar_update() -> void:
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
+		var used: Array = field.used_goods(Towns.active)
+		var few: int = used.filter(func(g): return bool(g.short)).size()
+		_bar_set("goods", str(few) if few > 0 else "", "", "short", "quiet", not used.is_empty())
 	var ch := int(F.coin.change)
 	_bar_set("coin", TownBar.short(int(F.coin.purse)), TownBar.signed(ch) if ch != 0 else "", "text", "good" if ch > 0 else "short")
 	for g in TownBar.cfg.materials:
@@ -1720,18 +1936,22 @@ func bar_lines(id: String) -> Array:
 		if cfg.production.bar_goods.has(id):
 			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
-			fl.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
+			fl.append({"text": track_tip(id), "kind": "quiet", "track": id})
 		return fl
+	if id == "goods":                                       # TB1: everything families use up that is neither food nor firewood
+		return [{"text": str(TownBar.cfg.words.goods_head), "kind": "heading"}, {"text": "", "kind": "foods", "foods": field.used_goods(Towns.active), "hint": str(TownBar.cfg.goods_pick)}]
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
+		if id == "fuel":                                      # TB1: how much firewood there is and how much a day takes
+			out.append({"text": "", "kind": "foods", "foods": field.used_goods(Towns.active, true), "hint": ""})
 		if cfg.production.bar_goods.has(id):
 			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
-			out.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
+			out.append({"text": track_tip(id), "kind": "quiet", "track": id})
 		return out
 	var lines := TownBar.lines(id, bar_facts, _of_town(), str(Towns.book().name))
 	if track_key(id) != "":                                  # plan T3
-		lines.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
+		lines.append({"text": track_tip(id), "kind": "quiet", "track": id})
 	return lines
 
 
@@ -1755,7 +1975,7 @@ func _bar_fill_hover(id: String) -> void:
 		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover
 			var grid := GridContainer.new()
 			grid.name = "Foods"
-			grid.columns = int(TownBar.cfg.food_cols)
+			grid.columns = 1 if l.has("hint") else int(TownBar.cfg.food_cols)   # (TB1: a good with its own line beside it takes the whole width)
 			grid.add_theme_constant_override("h_separation", 18)
 			grid.add_theme_constant_override("v_separation", 6)
 			var isz := float(TownBar.cfg.food_icon)
@@ -1778,6 +1998,19 @@ func _bar_fill_hover(id: String) -> void:
 				num.mouse_filter = Control.MOUSE_FILTER_PASS
 				num.custom_minimum_size = Vector2(44, 0)
 				cell.add_child(num)
+				if g.has("line"):                                  # TB1: (a picture alone does not tell wine from oil, and luxuries have none yet)
+					var called := style_label(Label.new(), "text")
+					called.text = str(g.name)
+					called.mouse_filter = Control.MOUSE_FILTER_PASS
+					called.custom_minimum_size = Vector2(110, 0)
+					cell.add_child(called)
+				if g.has("line") and int(g.line.needed) > 0:
+					var per := style_label(Label.new(), "text")
+					per.name = "Needed"
+					per.text = str(g.line.text)
+					per.add_theme_color_override("font_color", col(str(g.line.kind)))
+					per.mouse_filter = Control.MOUSE_FILTER_PASS
+					cell.add_child(per)
 				var gk := str(g.key)                             # F1: a right-click shows this food on the map
 				if Track.can(gk):
 					cell.gui_input.connect(func(e: InputEvent):
@@ -1794,13 +2027,21 @@ func _bar_fill_hover(id: String) -> void:
 					cell.add_child(tm)
 				grid.add_child(cell)
 			hover_box.add_child(grid)
+			if l.has("under"):                                 # TB1: what a day takes of all of them
+				var under := style_label(Label.new(), "text")
+				under.name = "Needed"
+				under.text = str(l.under.text)
+				under.add_theme_color_override("font_color", col(str(l.under.kind)))
+				hover_box.add_child(under)
+			n += 1
+			if str(l.get("hint", "-")) == "":
+				continue
 			var hint := style_label(Label.new(), "quiet")      # F1: say so
 			hint.name = "FoodPickHint"
-			hint.text = str(TownBar.cfg.get("food_pick", "Right-click a food to show it on the map."))
+			hint.text = str(l.get("hint", TownBar.cfg.get("food_pick", "Right-click a food to show it on the map.")))
 			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			hint.custom_minimum_size = Vector2(w, 0)
 			hover_box.add_child(hint)
-			n += 1
 			continue
 		if l.has("at") or l.has("open"):
 			var b := Button.new()
@@ -1832,8 +2073,11 @@ func _bar_fill_hover(id: String) -> void:
 			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lb.custom_minimum_size = Vector2(w, 0)
 			lb.name = "Line_%d" % n
+			if l.has("track"):
+				lb.set_meta("track", str(l.track))
 			hover_box.add_child(lb)
 		n += 1
+	NewTime.weekly_tree(hover_box)                           # TB1: (a sunrise is a week: said at once, not half a second later)
 
 
 var _mouse := Vector2(-1, -1)             # where the mouse last was, from its own events

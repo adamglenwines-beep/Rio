@@ -148,6 +148,17 @@ func _initialize() -> void:
 	var purse := int(book.purse)
 	r = Outposts.day(o, book, 100.0, 5)
 	ok(str(r.why).contains("at its limit") and int(r.made) == 0 and int(book.purse) == purse, "at the limit the boat stays in and costs nothing: %s" % str(r.why))
+	# 5b. LIM1: furniture has a limit of 20 in every town where the player has set none
+	var fb := {"id": 3}
+	ok(Limits.limit(fb, "furniture") == 20 and int(Limits.of(fb).limits.furniture) == 20 and Limits.limit_words(fb, "furniture") == "20" and not fb.has("limits"), "a town without a number of its own stops at 20 furniture, and nothing is written into its book")
+	ok(Limits.change_limit(fb, "furniture", 1) == 30 and Limits.limit(fb, "furniture") == 30, "+ gives 30")
+	Limits.change_limit(fb, "furniture", -2)
+	ok(Limits.limit(fb, "furniture") == 10, "- gives 10")
+	Limits.change_limit(fb, "furniture", -1)
+	fb = str_to_var(var_to_str(fb))
+	ok(Limits.limit(fb, "furniture") == -1 and Limits.room(Limits.of(fb).limits, "furniture", 500) > 1000 and Limits.limit_words(fb, "furniture").begins_with("auto"), "once more takes it off, and it stays off when the town is saved and loaded: %s" % Limits.limit_words(fb, "furniture"))
+	ok(Limits.change_limit(fb, "furniture", 1) == 10, "and + sets one again")
+	ok(int(Limits.of({"id": 4, "limits": {"stone": 40}}).limits.furniture) == 20 and int(Limits.of({"id": 4, "limits": {"stone": 40}}).limits.stone) == 40, "beside the player's own on another good")
 	# 6. copy to other towns
 	var a := {"id": 0, "limits": {"stone": 60, "wood": 30}, "reserves": {"fibre": 10}}
 	var c1 := {"id": 1, "limits": {"stone": 10}}
@@ -158,7 +169,7 @@ func _initialize() -> void:
 	ok(Limits.limit(a, "stone") == 60, "and each town's settings are its own afterwards")
 	# 7. the switch: off = every setting is ignored
 	Limits.on = false
-	ok(Limits.limit(a, "stone") == -1 and Limits.reserve(a, "fibre") == 0 and Limits.of(a).limits.is_empty(), "off: no limit, no reserve")
+	ok(Limits.limit(a, "stone") == -1 and Limits.reserve(a, "fibre") == 0 and Limits.of(a).limits.is_empty() and Limits.limit({}, "furniture") == -1, "off: no limit, no reserve")
 	r = Outposts.day(o, book, 100.0, 5)
 	ok(int(r.made) > 0, "off: the outpost works whatever the stock")
 	Limits.on = true
@@ -173,26 +184,20 @@ func _initialize() -> void:
 	root.add_child(ui)
 	ui.build()
 	ui.open("stone")
-	var plus: Button = null
-	for c in ui.limits_row.get_children():
-		if c is Button and (c as Button).text == "+" and plus == null:
-			plus = c
-	ok(plus != null and ui.limits_row.get_node("LimitValue").text == "no limit", "stone has a limit row that starts at no limit")
-	if plus != null:
-		plus.pressed.emit()
-		ok(Limits.limit(Towns.book(home), "stone") == int(Limits.cfg.first) and ui.limits_row.get_node("LimitValue").text == str(int(Limits.cfg.first)), "pressing + sets the town's limit and shows it")
-	var all_btn: Button = null
-	for c in ui.limits_row.get_children():
-		if c is Button and (c as Button).text == "All towns":
-			all_btn = c
-	ok(all_btn != null, "with two towns there is a copy button")
-	if all_btn != null:
-		all_btn.pressed.emit()
-		ok(Limits.limit(Towns.book(other), "stone") == int(Limits.cfg.first), "it gives the other town the same limit")
+	var press := func(nm: String) -> bool:
+		var but := ui.find_child(nm, true, false) as Button
+		if but != null:
+			but.pressed.emit()
+		return but != null
+	ok(ui.limits_row != null and ui.limits_row.get_node("LimitValue").text == "no limit", "stone has a limit row that starts at no limit")
+	ok(press.call("LimitMore") and Limits.limit(Towns.book(home), "stone") == int(Limits.cfg.first) and ui.limits_row.get_node("LimitValue").text == str(int(Limits.cfg.first)), "pressing + sets the town's limit and shows it")
+	ok(press.call("CopyLimits") and press.call("CopyAll"), "with two towns there is a copy button")
+	ok(Limits.limit(Towns.book(other), "stone") == int(Limits.cfg.first), "it gives the other town the same limit")
 	ui.open("fibre")
 	ok(ui.limits_row.has_node("ReserveValue") and ui.limits_row.has_node("LimitValue"), "fibre has both a limit and a reserve")
+	ok(press.call("ReserveMore") and Limits.reserve(Towns.book(home), "fibre") == int(Limits.cfg.reserve_step), "and + sets the reserve")
 	ui.open("coin")
-	ok(ui.limits_row.get_child_count() == 0, "coin has neither")
+	ok(ui.limits_row == null, "coin has neither")
 	Records.reset()
 	print("Limits tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

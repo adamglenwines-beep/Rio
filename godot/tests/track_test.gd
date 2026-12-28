@@ -35,6 +35,7 @@ func _init() -> void:
 	ok(Track.toggle("stone") == "" and not Track.can("stone"), "--notrack: nothing can be tracked")
 	Track.off = false
 	ok(Track.icon_of("stone") == "stone" and Track.icon_of("lemons") == "lemon_grower" and Track.icon_of("fish") == "fish", "a good with no picture of its own borrows one; fish has its own (live goods L1)")
+	ok(str(C.words.bar_tip) != str(C.words.bar_tip_off) and str(C.words.bar_tip).split(" ").size() <= 5 and str(C.words.bar_tip_off).split(" ").size() <= 5, "TR1: the tip on the bar says on or off, in five words at most")
 	# Adam's case: a fishing house whose 3 spare fish never leave it
 	var R := {"no_carrier": "waiting for a carrier", "no_boat": "no boat", "out_of_reach": "out of reach"}
 	var house := Vector2(10, 10)

@@ -50,7 +50,8 @@ var households := Households.new()           # the household rules (v1.52); they
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
 var services_node := Node3D.new()            # what the services look like (v1.53)
-var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
+var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground (a map layer: hidden with no tool in hand)
+var stonework_mi := MeshInstance3D.new()     # N25: the plain buildings' bases, pads and footings: always drawn
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
 var brush_use := "fishing"                   # what the function brush gives (A4)
@@ -104,6 +105,8 @@ var after_parts: Array = []               # after_refresh in pieces, set by main
 const Pace := preload("res://scripts/pace.gd")
 var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames
 var _step_runs := false
+var _laid := []                             # the lane just finished, shown as it was drawn until the real one is there (_draw_preview)
+var _behind := false                        # N5c: something new stands in the picture already, and the town has still to be worked out for it (refresh_soon)
 var _step_on := []                        # V3: the step that has been begun and not finished ([] = none); it stays first in _steps until it is done
 var _frames_up := 0
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
@@ -114,12 +117,21 @@ var carrier_open := {}                       # {"tid", "carrier"} while such a c
 var _cart_ways := {}
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
-var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
+var fleet_plan := {}                    # UI6: the new town the dock card is planning: where, what to take, which boats (found_fleet.gd); nothing has left yet
+var sea_from := -1                      # UI6: only while found_fleet.gd asks or places a well: the town whose boats bring what it needs
+var spring_pick: SpringPick = null      # UI6: the bar and the signs while a spring is being chosen (tool "spring")
 static var harbour := {}                     # data/harbour.json (B1)
 var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
 var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
 static var _flags := {}
 var berths_on := true                          # H2: Test tools / --noberths
+var dock_pick := ""                                          # UI1: the line picked on the dock card's page (Routes.key_of, or a boat's)
+var dock_boat := ""                                          # UI5: the line picked on its Boats page
+var dock_one := ""                                           # UI5: which of that line's boats was clicked on the chart
+var dock_isle := ""                                          # UI5: the island picked to be explored
+var order_pick := {"town": -1, "kind": "gozzo", "n": 1}      # UI5: what the box "Order a boat" is about to order
+var store_side := {}                                         # UI4: the box open beside the store house's card
+var dock_box := ""                                           # UI1: the box open over the dock card ("" / "new" a new route / "order" a boat / "here" the dock itself)
 var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
 ## saved); worked out again when its size changes. Ground before levelling (height_raw).
@@ -129,16 +141,26 @@ var edit_drag := -1                      # the corner being dragged (-1 = none)
 var edit_ghost := []                     # the outline under the mouse while dragging
 var edit_ghost_why := ""                 # why it may not be so ("" = it may)
 var edit_last_ok := []                   # the last outline of this drag that may be kept
+var _walk_seen := 0                         # _walk_marks() when the walking map was made
+var _walk_held := 0                         # > 0: somebody asks for a whole list of ways, and nothing changes meanwhile: the marks are looked at once for all of them
 var _land_ways := {}                        # carts plan D3: the ways by land found on the walking map
 var pz_keep := false                           # B5: the note holds the last answer until the next click
 var pz_pts: Array = []                       # the corners clicked so far: none, the first corner, or one whole side
 var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
 var pier_keep := false                        # the note holds the last answer until the next click
 var _pier_sig := "-"                          # which piers the sea lanes were last told about
+var press_house = null                     # O2: the house under the pointer while an olive press is placed: [the house, why not ("" = it may)]
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var place_help: PlaceHelp                    # PL1: levels, arrows and visits while placing
+var dry_payer := -1                          # PL1: the town that would pay for the building in hand (-1: it did not come to that)
+var dry_footing := 0                         # PL1: the stone more it would take for a footing in the water
+var dry_way := Vector2.ZERO                  # PL1: which way a harbour building in hand would run
+var deliver_view: DeliverView               # O12: "Deliver to" on the map
+var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5
+var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
 static var _heights := {}
@@ -152,6 +174,7 @@ static var V := {}
 ## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
+var _led_near := {}                          # O11: a way of _land_ways that was led round a house -> the ground that was looked at for it
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
@@ -198,6 +221,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func walk_facts() -> Dictionary
+@abstract func _walk_marks() -> int
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
@@ -219,7 +243,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _follow_camera() -> void
 @abstract func site_connected(s: Dictionary) -> bool
 @abstract func town_mules(tid: int) -> int
-@abstract func carry_tally(tid: int) -> Dictionary
+@abstract func job_of(hid: String) -> String
 @abstract func jobless_homes(tid: int) -> Array
 @abstract func breakwalls() -> BreakwallWay
 @abstract func wall_side(pts: PackedVector2Array) -> float
@@ -245,7 +269,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func house_under(pos: Vector2)
-@abstract func plot_town(h: Dictionary) -> int
+@abstract func plot_town(h: Dictionary, wells := []) -> int
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
 @abstract func live_replan(tid: int) -> void
 @abstract func live_spot(key: String, T: Dictionary)
@@ -280,6 +304,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func services_changed() -> void
 @abstract func finish_rules() -> void
 @abstract func rules_due() -> bool
+@abstract func town_behind() -> bool
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
 @abstract func _g3(p: Vector2, dy := 0.0) -> Vector3
@@ -287,12 +312,17 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _pave_y(p: Vector2) -> float
 @abstract func _ground_y(p: Vector2) -> float
 @abstract func _draw_trade_props() -> void
+@abstract func presses() -> PressYard
 @abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
 @abstract func town_calm(tid: int) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
+@abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
+@abstract func ways_missing(who: Callable) -> Array
+@abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
+@abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2
 @abstract func begin_site(placed: Dictionary) -> String
 @abstract func harbour_sites() -> HarbourSiteView
@@ -419,8 +449,17 @@ static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
 
 ## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
 static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if Stands.has(s):                                         # N26: with the terrace it stands on
+		return Stands.shape(s, extra)
+	return service_solid(s, extra)
+
+
+## N26: the building alone, without the terrace it stands on: what one cannot walk through.
+static func service_solid(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "dockhouse" and s.has("dir"):           # H3: its own footprint, out from where it joins
 		return dockhouse_rect(s, extra)
+	if s.has("pools"):                                        # O14: salt pans (all of it: service_shapes)
+		return SaltPans.hull_of(s, extra)
 	if str(s.kind) == "quay":                                 # Q1: (its whole outline: service_shapes)
 		return service_square(s.pts[0], extra)
 	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
@@ -441,6 +480,8 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
+	if s.has("pools"):                                        # O14
+		return SaltPans.shapes_of(s, extra)
 	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
 		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]

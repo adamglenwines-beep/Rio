@@ -52,31 +52,37 @@ static func crew(o: Dictionary, jobless: int) -> int:
 
 
 ## One day. Changes the home town's `book` (stock up, purse down by the boat's upkeep) and
+## O11 step 7: landed(good, n, parts of stone): what it brings is laid on the quay; more = what of the good is the town's, but not in its stock yet (the limit counts it).
 ## o.last. Returns {"workers", "made", "good", "why"}.
-static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) -> Dictionary:
+static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int, landed := Callable(), more := 0) -> Dictionary:
 	ready()
 	var K: Dictionary = cfg.kinds[o.kind]
 	var B: Dictionary = cfg.boats[o.boat]
 	var why := cannot(o, metres, jobless, int(book.purse))
 	var out := {"workers": 0, "made": 0, "good": str(K.good), "why": why}
 	var lim := Limits.limit(book, str(K.good))                # P4: the home town's limit on this good
-	if why == "" and lim >= 0 and int(book.get("stock", {}).get(K.good, 0)) >= lim:
+	if why == "" and lim >= 0 and int(book.get("stock", {}).get(K.good, 0)) + more >= lim:
 		why = "The home town's %s is at its limit (%d): the boat stays in." % [str(K.good), lim]
 		out.why = why
 	if why == "":
 		out.workers = crew(o, jobless)
 		out.made = mini(out.workers * int(K.per_worker), RealCarry.hold_for(int(B.hold), str(K.good)))   # RC2: stone takes 2 spaces
 		if lim >= 0:
-			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)))
+			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)) - more)
 		book.purse = int(book.purse) - int(B.upkeep)
+		var parts := {}
 		if str(K.good) == "stone" and Origins.on:               # M1: a camp's stone is of its own quarry (o.origin = the spot's kind, o.island = its island)
 			Origins.settle_book(book)
+			var heap: Dictionary = parts if landed.is_valid() else Origins.heap(book)
 			for i in int(out.made):
-				Origins.add(Origins.heap(book), Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
+				Origins.add(heap, Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
 				o["pieces"] = int(o.get("pieces", 0)) + 1
-		book.stock[K.good] = int(book.stock.get(K.good, 0)) + int(out.made)
+		if landed.is_valid():
+			landed.call(str(K.good), int(out.made), parts)
+		else:
+			Stock.put(book, str(K.good), int(out.made), "outpost")
+			Records.note(int(book.get("id", 0)), str(K.good), "outpost", int(out.made))
 		Records.note(int(book.get("id", 0)), "coin", "boats", int(B.upkeep))
-		Records.note(int(book.get("id", 0)), str(K.good), "outpost", int(out.made))
 	o.last = out
 	return out
 
@@ -103,22 +109,27 @@ static func hours(boat: String, metres: float) -> Dictionary:
 
 ## Where the boat is at this time of day (`phase` 0 dawn to 1 the next dawn) on its course from the dock to the landing. H = hours(). Returns
 ## {"at", "heading", "state": "home" / "out" / "camp" / "back", "aboard": workers are on the boat}.
-static func at(course: PackedVector2Array, phase: float, H: Dictionary) -> Dictionary:
+static func at(course: PackedVector2Array, phase: float, H: Dictionary, boat := "gozzo", ends := {}) -> Dictionary:
 	var o: Array = H.out
 	var h: Array = H.home
 	var st := "home"
 	var u := 0.0
+	var day := float(Coin.cfg.rent.every_seconds)
+	var long := SeaLanes.length(course)
 	if phase >= float(o[0]) and phase < float(h[1]):
 		st = "camp"
 		u = 1.0
 		if phase < float(o[1]):
 			st = "out"
-			u = FishTrips.gone((phase - float(o[0])) / maxf(0.0001, float(o[1]) - float(o[0])), float(H.gather))
+			u = ComesIn.gone((phase - float(o[0])) / maxf(0.0001, float(o[1]) - float(o[0])), float(H.gather), (float(o[1]) - float(o[0])) * day, long, boat)   # N35
 		elif phase >= float(h[0]):
 			st = "back"
-			u = 1.0 - FishTrips.gone((phase - float(h[0])) / maxf(0.0001, float(h[1]) - float(h[0])), float(H.gather))
+			u = 1.0 - ComesIn.behind(ends, (phase - float(h[0])) / maxf(0.0001, float(h[1]) - float(h[0])), float(H.gather), (float(h[1]) - float(h[0])) * day, long, boat)
 	var w := SeaLanes.along(course, u)                       # K2: the boat keeps to its course round the land
-	return {"at": w.at, "heading": (w.heading as Vector2) * (-1.0 if st == "back" or st == "camp" else 1.0), "state": st, "aboard": st == "out" or st == "back"}
+	var round_ := 1.0 if st == "back" else 0.0
+	if st == "camp":                                          # N35: it swings round for home once it has landed its people, not in the very moment it is there
+		round_ = smoothstep(6.0, 18.0, (phase - float(o[1])) * day)
+	return {"at": w.at, "heading": (w.heading as Vector2).rotated(PI * round_), "state": st, "aboard": st == "out" or st == "back", "u": u}
 
 
 ## Yesterday in words.

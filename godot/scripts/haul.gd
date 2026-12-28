@@ -50,67 +50,42 @@ static func crane(level: int) -> int:
 	return int(C[clampi(level, 0, C.size() - 1)])
 
 
+## O11 step 7: how many men a dockhouse has of its own that lifts `most` units a day.
+static func dock_men(most: int) -> int:
+	ready()
+	return ceili(float(most) / maxf(1.0, float(cfg.dockhouse.get("man_lifts", 12))))
+
+
 ## Is this a heavy good, which needs a dock at both ends of a boat route?
 static func heavy(good: String) -> bool:
 	ready()
 	return docks_on and (cfg.dockhouse.heavy as Array).has(good)
 
 
-## How many of `n` units the carriers of one town get between its store and the boat. `tally` =
-## that town's carrying tally for the day ({} = carrying is free); `dock` = it has a dock.
-## X1: `level` = the town's dockhouse level (0 = none): its crane loads some units a day first.
-static func side(n: int, good: String, tally: Dictionary, dock: bool, level := 0) -> int:
+## How many of `n` units a boat can land or load here in one go: at a dock all of them, on a beach only small loads (porters wade out). dock = the town has a dock. O11 step 8: who carries it between
+## the store and the quay, and how long that takes, is the live carriers' business (BoatsLive); this is only for what they do not carry.
+static func side(n: int, good: String, dock: bool) -> int:
 	ready()
 	if not dock and heavy(good):                                # X1: stone and timber are not landed on a beach
 		return 0
-	if not on or n <= 0:
+	if not on or n <= 0 or dock:
 		return maxi(n, 0)
-	var calm := float(tally.get("calm", 1.0))                   # W1: calm water: the crane and the hands load faster
-	if dock:
-		if tally.is_empty():
-			return n
-		if not tally.has("crane"):                              # X1: the dockhouse's crane loads some itself, every day
-			tally["crane"] = int(floor(float(crane(level)) * calm))
-		var k := mini(n, int(tally.crane))
-		tally.crane = int(tally.crane) - k
-		return k + Carrying.move(tally, n - k, good, float(cfg.dock_effort) / calm)
-	var m := mini(n, int(floor(float(cfg.beach_most) * calm)))  # beached: porters wade out with small loads
-	if tally.is_empty():
-		return m
-	var each := Carrying.weight(good) * Carrying.factor(float(cfg.beach_effort))
-	var k := mini(m, int(floor(float(tally.get("porter", 0.0)) / each + 0.0001)))
-	tally.porter = float(tally.get("porter", 0.0)) - float(k) * each
-	tally.want = float(tally.get("want", 0.0)) + float(m) * each
-	tally.used = float(tally.get("used", 0.0)) + float(k) * each
-	tally.waiting = int(tally.get("waiting", 0)) + m - k
-	return k
+	return mini(n, int(cfg.beach_most))
 
 
 ## What a boat really carries of `n`: loaded at one end and landed at the other.
-static func through(n: int, good: String, tally_a: Dictionary, dock_a: bool, tally_b: Dictionary, dock_b: bool, level_a := 0, level_b := 0) -> int:
+static func through(n: int, good: String, dock_a: bool, dock_b: bool) -> int:
 	if heavy(good) and not (dock_a and dock_b):                 # X1: not even loaded if it cannot land
 		return 0
-	return side(side(n, good, tally_a, dock_a, level_a), good, tally_b, dock_b, level_b)
+	return side(side(n, good, dock_a), good, dock_b)
 
 
-## What goes overland of `n` units in a day over `effort`, by the sending town's carriers.
-## Carts plan D3: `way` (see land_way / with_change; {} = as before) gives the way a cart can take and a
-## changeover at a store house: carts first, then mules, then porters, as inside a town.
-static func overland(n: int, good: String, tally: Dictionary, effort: float, way := {}) -> int:
+## What goes overland of `n` units in a day over `effort`, where no live carriers take it. `way` = land_way / with_change.
+static func overland(n: int, effort: float, way := {}) -> int:
 	ready()
 	if not way.is_empty() and roads_on:
 		effort = float(way.effort)
-	if n <= 0 or is_inf(effort):
-		return 0
-	if tally.is_empty():
-		return mini(n, int(cfg.land_free_most))
-	if way.is_empty() or not roads_on:
-		return Carrying.move(tally, n, good, effort)
-	var legs: Array = way.get("legs", [])
-	if legs.size() == 2:                                        # D2: one carrier to the store house, another on from it
-		var n1 := Carrying.move(tally, n, good, float(legs[0].effort), [], float(legs[0].cart) if not is_inf(float(legs[0].cart)) else -1.0)
-		return Carrying.move(tally, n1, good, float(legs[1].effort), [], float(legs[1].cart) if not is_inf(float(legs[1].cart)) else -1.0)
-	return Carrying.move(tally, n, good, effort, [], float(way.get("cart", INF)))
+	return 0 if n <= 0 or is_inf(effort) else mini(n, int(cfg.land_free_most))
 
 
 ## Carts plan D3: land routes follow the drawn lanes and cart roads (haul.json "roads").
@@ -156,7 +131,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 		if not in_cell.has(c):
 			in_cell[c] = PackedInt32Array()
 		in_cell[c].append(i)
-	if not hh.has_meta("gaps"):                                 # a break in a road: from each lane's end straight to the nearest point of every other network near it
+	if not hh._kept.has("gaps"):                                # (kept with this road map: another one has other points) a break in a road: from each lane's end straight to the nearest point of every other network near it
 		var gaps := {}
 		var reach := float(cfg.roads.get("gap_most", 60.0))
 		for i in hh._p.size():
@@ -181,8 +156,8 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 						if not gaps.has(pr[0]):
 							gaps[pr[0]] = []
 						gaps[pr[0]].append([pr[1], e])
-		hh.set_meta("gaps", gaps)
-	var gaps: Dictionary = hh.get_meta("gaps")
+		hh._kept["gaps"] = gaps
+	var gaps: Dictionary = hh._kept.gaps
 	var hs := {}
 	var h_at := func(c: Vector2i) -> float:
 		if not hs.has(c):
@@ -267,7 +242,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 static func with_change(straight: Dictionary, via: Array) -> Dictionary:
 	ready()
 	var out := straight.duplicate()
-	if not is_inf(float(straight.cart)) or not Carrying.cfg.get("changeover", {}).get("on", true):
+	if not is_inf(float(straight.cart)):
 		return out
 	var best := float(straight.effort) * float(cfg.roads.change_most)
 	for v in via:

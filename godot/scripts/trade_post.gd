@@ -50,6 +50,7 @@ static func stored(good: String) -> bool:
 static func toggle_export(post: Dictionary, good: String) -> bool:
 	if not can_export(good):
 		return false
+	LastActs.did("trade post: export %s %s" % [good, "off" if post.export.has(good) else "on"])   # FR1
 	if post.export.has(good):
 		post.export.erase(good)
 		post.waiting.erase(good)
@@ -67,6 +68,7 @@ static func change_import(post: Dictionary, good: String, steps: int) -> int:
 		post.import.erase(good)
 	else:
 		post.import[good] = n
+	LastActs.did("trade post: import %s, %d" % [good, n])
 	return n
 
 
@@ -87,8 +89,9 @@ static func day(post: Dictionary, left: Dictionary) -> bool:
 ## The ship calls. It buys the exports (day goods that wait, and stored goods above what the
 ## town keeps), up to its hold; then sells the imports asked for, up to its hold and while
 ## the purse lasts. Changes book.purse, book.stock and the post. Returns
+## O11 step 7: took = {good: what it has taken off the quay} (nothing is taken from the stock then), landed(good, n): what it sells is laid on the quay.
 ## {"sold": {good: units}, "bought": {good: units}, "earned": coin, "spent": coin}.
-static func visit(book: Dictionary) -> Dictionary:
+static func visit(book: Dictionary, took = null, landed := Callable()) -> Dictionary:
 	ready()
 	var post := of(book)
 	var out := {"sold": {}, "bought": {}, "earned": 0, "spent": 0}
@@ -102,13 +105,15 @@ static func visit(book: Dictionary) -> Dictionary:
 			have = maxi(0, int(book.stock.get(g, 0)) - int(cfg.keep.get(g, 0)))
 		else:
 			have = int(post.waiting.get(g, 0))
+		if took != null:
+			have = int(took.get(g, 0))
 		var n := mini(have, room)
 		if n <= 0:
 			continue
-		if stored(g):
-			if g == "stone":
-				Origins.spend(book, n)
-			book.stock[g] = int(book.stock.get(g, 0)) - n
+		if took != null:
+			pass
+		elif stored(g):
+			Stock.take(book, g, n, "ship_out", true)
 			Records.note(int(book.get("id", 0)), g, "ship_out", n)
 		else:
 			post.waiting[g] = int(post.waiting.get(g, 0)) - n
@@ -126,15 +131,17 @@ static func visit(book: Dictionary) -> Dictionary:
 		if n <= 0:
 			continue
 		book.purse = int(book.purse) - n * price
-		if g == "stone":
-			Origins.gain(book, "plain", n)                      # M1: the ship's stone is of no known quarry
-		book.stock[g] = int(book.stock.get(g, 0)) + n
+		if landed.is_valid():
+			landed.call(g, n)
+		else:
+			Stock.put(book, g, n, "ship_in", "plain")           # M1: the ship's stone is of no known quarry
+			Records.note(int(book.get("id", 0)), g, "ship_in", n)
 		Records.note(int(book.get("id", 0)), "coin", "imports", n * price)
-		Records.note(int(book.get("id", 0)), g, "ship_in", n)
 		room -= n
 		out.bought[g] = n
 		out.spent += n * price
-	post.days = 0
+	if took == null:
+		post.days = 0
 	post.last = out
 	return out
 

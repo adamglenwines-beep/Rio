@@ -13,8 +13,7 @@
  },
  "larder": 2,
  "keeps": {
-  "about": "T4: with the new time a sunrise is a week, so goods that kept for days keep this many sunrises instead (Claude's pick: lemons 2, not 7). Salted fish and wood never spoil, as before.",
-  "lemons": 2
+  "about": "T4: a good that keeps another number of sunrises with the new time than its days in trades.json (goods.<good>.keeps_days) goes here: \"good\": sunrises. None since O8 (Adam, 28 Dec 2026: lemons do not spoil; they were 2 here)."
  },
  "calendar": {
   "about": "T4: the top bar shows the month half (early or late), not a date: per_month sunrises a month, half of them early. The game starts in start_month (1 = January; Claude's pick: April). No seasons yet; NewTime.month() is where they could read it later.",
@@ -39,7 +38,7 @@
  },
  "words": {
   "about": "T4: words that mean a sunrise say week with the new time on (rent day becomes rent week, for 2 days becomes for 2 weeks). Numbers stay as they are. Applied to the game's panels and the top bar.",
-  "keep_about": "N7 (Adam, 27 Dec 2026): a text that begins like this keeps its days, in Adam's own words.", "keep": ["Net yesterday:"], "pairs": [
+  "keep_about": "N7 (Adam, 27 Dec 2026): a text that begins like this keeps its days, in Adam's own words. (TB1, 28 Dec 2026: \"Needed per day\" too.)", "keep": ["Net yesterday:", "Needed per day:"], "pairs": [
    [
     "Days",
     "Weeks"
@@ -82,7 +81,7 @@
   "shellfish": 9.0,
   "lemons": 9.5,
   "bread": 7.5,
-  "salted_fish": 8.0
+  "salted_fish": 8.0, "fuel": 7.0, "wine": 7.0, "oil": 8.0, "pottery": 8.0, "clothing": 8.0, "furniture": 10.0
  },
  "variety_keep": 3,
  "ways_tried": 1,

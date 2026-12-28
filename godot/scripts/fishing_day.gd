@@ -39,6 +39,8 @@ func look() -> void:
 		if LiveFish.on():
 			for tid in LiveFish.towns:
 				for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
+					if str(L.get("park", "")) == "shore":             # (N1: a man with a rod has nothing to do with the hours of its boats)
+						continue
 					var hid := str(L.house).get_slice("#", 0)
 					var s := seconds(float(L.hour) + float(L.get("row", 0.0)))
 					_lands[hid] = minf(s, float(_lands.get(hid, INF)))
@@ -97,6 +99,10 @@ func _of(b: Node3D) -> Dictionary:
 	if tosses and not D.is_empty() and RopeToss.pace(metres * float(D.share), float(D.home) - float(D.start), float(D.gather)) <= 0.0:   # Y2: too short a way home for the slow glide in: no toss, so it lies there and they tidy up
 		D.start -= berth
 		D.rests = berth
+	if not D.is_empty() and not slides:                        # N35: it loses its way before its place; it sets out so much sooner, and fishes that much less
+		ComesIn.ready()
+		var spare := float(D.start) - float(D.there) - float(ComesIn.cfg.slows.fishes)
+		D.start -= clampf(ComesIn.costs(metres * float(D.share), float(D.pace), "tartana" if BigBoats.kind_of(b) == "tartana" else "gozzo"), 0.0, clampf(spare, 0.0, float(ComesIn.cfg.slows.sooner)))
 	if not D.is_empty():
 		D["way"] = FishTrips.cut(way, float(D.share))
 		D["spot"] = D.way[-1]
@@ -260,6 +266,19 @@ func catch_hours(b: Node3D) -> Dictionary:
 	if F.is_empty():
 		return LiveFish.fishing_hours()
 	return {"from": NewTime.hour_at(F.since), "to": NewTime.hour_at(F.until), "home": NewTime.hour_at(float(_of(b).home))}
+
+
+var _asked := {}
+## O11 step 1: the same for the number over a boat, which is drawn in every picture: these hours seldom change, so they are asked for every 20th picture.
+func catch_hours_lately(b: Node3D) -> Dictionary:
+	var now := Engine.get_process_frames()
+	var was: Array = _asked.get(b.get_instance_id(), [])
+	if was.is_empty() or now - int(was[0]) >= 20:
+		if _asked.size() > 200:                                   # (boats that are no longer drawn)
+			_asked.clear()
+		was = [now, catch_hours(b)]
+		_asked[b.get_instance_id()] = was
+	return was[1]
 
 
 ## The man and child of a house's boat, or {}: {"man", "child": their clothes, "leave", "home": the seconds they are out}.

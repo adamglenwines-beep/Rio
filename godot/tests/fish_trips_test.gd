@@ -175,7 +175,7 @@ func _day() -> void:
 			ok(hours.min() >= 9.0 and hours.max() <= 10.5, "the hours of the rules: %s" % str(hours))
 	ok(str(towns[0].count) == str(towns[1].count) and int(towns[0].count.caught) > 100, "the same catch to the last fish: %s" % str(towns[0].count))
 	# the number over a boat goes up between these hours
-	var P0: Dictionary = {"house": "a", "n": 6, "own": ["a/0"], "salted": 1}
+	var P0: Dictionary = {"house": "a", "n": 6, "own": ["a/0"]}
 	var H := {"from": 7.2, "to": 8.5, "home": 9.4}
-	ok(LiveFish.aboard(P0, 7.2, H) == 0 and LiveFish.aboard(P0, 7.9, H) in [2, 3, 4] and LiveFish.aboard(P0, 8.5, H) == 6 and LiveFish.aboard(P0, 9.3, H) == 6, "the catch aboard goes up while this boat fishes, and is what will be carried (N4: 6, not the family's own one or the salting house's)")
+	ok(LiveFish.aboard(P0, 7.2, H) == 0 and LiveFish.aboard(P0, 7.9, H) in [2, 3, 4] and LiveFish.aboard(P0, 8.5, H) == 6 and LiveFish.aboard(P0, 9.3, H) == 6, "the catch aboard goes up while this boat fishes, and is what will be carried (N4: 6, not the family's own one)")
 	ok(LiveFish.aboard(P0, 9.0, H, 5) == 5, "a boat's own part of its house's catch")

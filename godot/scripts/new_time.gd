@@ -31,18 +31,23 @@ static func ready() -> void:
 		cfg.get_or_add("spread_night", {})["on"] = false
 
 
+static var _kept := {}
 static func _day() -> Dictionary:
 	Coin.ready()
 	var D: Dictionary = Coin.cfg.day
 	var total := float(Coin.cfg.rent.every_seconds)
+	if not _kept.is_empty() and _kept.total == total and _kept.dawn == D.dawn_hour and _kept.dusk == D.dusk_hour and _kept.night == D.night_from:   # (O11: asked for twice with every trip)
+		return _kept
 	var work_h := float(D.dusk_hour) - float(D.dawn_hour)
 	var work_s := total * float(D.night_from)
-	return {"dawn": float(D.dawn_hour), "work_h": work_h, "work_s": work_s, "night_h": 24.0 - work_h, "night_s": total - work_s, "total": total}
+	_kept = {"dawn": float(D.dawn_hour), "work_h": work_h, "work_s": work_s, "night_h": 24.0 - work_h, "night_s": total - work_s, "total": total, "dusk": float(D.dusk_hour), "night": float(D.night_from)}
+	return _kept
 
 
 ## Real seconds from the dawn before hour 0's day to this hour of the island's clock (hours may run past 24).
-static func real_at(hour: float) -> float:
-	var d := _day()
+static func real_at(hour: float, d := {}) -> float:              # (d: _day(), for who asks more than once)
+	if d.is_empty():
+		d = _day()
 	var x := hour - float(d.dawn)
 	var k := floorf(x / 24.0)
 	x -= k * 24.0
@@ -51,8 +56,9 @@ static func real_at(hour: float) -> float:
 
 
 ## The clock hour at this many real seconds (the inverse of real_at).
-static func hour_at(real: float) -> float:
-	var d := _day()
+static func hour_at(real: float, d := {}) -> float:
+	if d.is_empty():
+		d = _day()
 	var k := floorf(real / float(d.total))
 	var r := real - k * float(d.total)
 	var x: float = r * float(d.work_h) / float(d.work_s) if r <= float(d.work_s) else float(d.work_h) + (r - float(d.work_s)) * float(d.night_h) / float(d.night_s)
@@ -63,14 +69,16 @@ static func hour_at(real: float) -> float:
 static func trip_hours(eff: float, who: String, t: float) -> float:
 	ready()
 	var sp := float(cfg.get("speed", {}).get(who, 4.0))
-	return hour_at(real_at(t) + eff / maxf(0.01, sp)) - t
+	var d := _day()
+	return hour_at(real_at(t, d) + eff / maxf(0.01, sp), d) - t
 
 
 ## How far along a trip is at `hour`, by real time (so a load moves at an even pace by day and night).
 static func frac(left: float, arrive: float, hour: float) -> float:
-	var a := real_at(left)
-	var b := real_at(arrive)
-	return clampf((real_at(hour) - a) / maxf(0.0001, b - a), 0.0, 1.0)
+	var d := _day()
+	var a := real_at(left, d)
+	var b := real_at(arrive, d)
+	return clampf((real_at(hour, d) - a) / maxf(0.0001, b - a), 0.0, 1.0)
 
 
 ## T4: the month (1..12) of a sunrise counted from 1, and whether it is in its early half.
@@ -144,6 +152,11 @@ static func foods() -> Array:
 		RealCarry.ready()
 		return RealCarry.cfg.get("live_foods", {}).get("foods", ["fish"])
 	return cfg.get("foods", ["fish"])
+
+
+## O11 step 3: everything that is carried live, by the records' names: the foods, and what is sold besides (fuel = firewood).
+static func goods() -> Array:
+	return foods() + GoodsLive.keys()
 
 
 ## Is every food live (T5)? With Real carrying: when its own list (real_carry.json live_foods) has them all, as since K3 (26 Dec 2026).

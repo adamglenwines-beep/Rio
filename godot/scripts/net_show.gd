@@ -7,7 +7,7 @@ extends RefCounted
 ## stay on the net. Off (--nonet): he sits with his oars laid in, as in H1.
 
 static var parts := {}
-static var _man_look: ShaderMaterial
+static var him := {}                   # O3: net_bones.res: the man, bent by bones, in the clothes of the man with the rope
 static var _net_look: ShaderMaterial
 static var _net_dry: ShaderMaterial    # the same without its picture under water, while none of it is in the water
 static var _drop_look: ShaderMaterial
@@ -55,13 +55,7 @@ static func ready() -> void:
 	GozzoNew.ready()
 	parts = (load("res://kit/props/gozzo/net.res") as Resource).get_meta("net")
 	var L: Dictionary = NetThrow.cfg.look
-	_man_look = ShaderMaterial.new()
-	_man_look.shader = load("res://shaders/net_man.gdshader")
-	_man_look.set_shader_parameter("colour", load("res://kit/people/man_c.webp"))
-	_man_look.set_shader_parameter("bumps", load("res://kit/people/man_n.webp"))
-	_man_look.set_shader_parameter("places", parts.places)
-	_man_look.set_shader_parameter("turns", parts.turns)
-	_man_look.set_shader_parameter("points", int(parts.man_points))
+	him = RopeMan.read("net_bones", "net", "bones_rower")
 	_net_look = ShaderMaterial.new()
 	_net_look.shader = load("res://shaders/net_cord.gdshader")
 	var under := ShaderMaterial.new()
@@ -99,7 +93,6 @@ static func ready() -> void:
 	(parts.oar as ArrayMesh).surface_set_material(0, _oar_look)
 	(parts.boat as ArrayMesh).surface_set_material(0, GozzoNew.paint())
 	(parts.boat as ArrayMesh).set_meta("hull_skin", GozzoNew.parts.skin)   # the sea is kept out of it as out of the other
-	(parts.man as ArrayMesh).surface_set_material(0, _man_look)
 	(parts.net as ArrayMesh).surface_set_material(0, _net_look)
 	(parts.drops as ArrayMesh).surface_set_material(0, _drop_look)
 	(parts.fish as ArrayMesh).surface_set_material(0, _fish_look)
@@ -127,7 +120,7 @@ static func rig(boat: Node3D, crew: GozzoNew, place: int) -> NetShow:
 	crew.rowing.oars_seconds = float(NetThrow.cfg.trip.oars_seconds)
 	crew.rowing.oars_within = float(NetThrow.cfg.trip.oars_within)
 	(boat.get_node("Hull") as MeshInstance3D).mesh = parts.boat
-	s.man = GozzoNew._mesh(boat, "NetMan", parts.man, sooner)
+	s.man = GozzoNew._mesh(boat, "NetMan", him.mesh, sooner)
 	s.net = GozzoNew._mesh(boat, "Net", parts.net, 1.0)
 	s.drops = GozzoNew._mesh(boat, "Drops", parts.drops, 1.0)
 	s.fish = GozzoNew._mesh(boat, "Fish", parts.fish, sooner)
@@ -334,9 +327,7 @@ func _handle() -> void:
 	if _out < 0.0:
 		return
 	var W: Dictionary = parts.times
-	var m := moment(lerpf(float(W.end), float(W.out), _out))
-	man.set_instance_shader_parameter("rows", m[0])
-	man.set_instance_shader_parameter("part", m[1])
+	man.set_instance_shader_parameter("row", RopeMan.row_at(him.times, lerpf(float(W.end), float(W.out), _out)))
 	var O: Array = parts.oars
 	var x := _out * (O.size() - 1)
 	var i := mini(int(x), O.size() - 2)
@@ -359,9 +350,10 @@ func _draw() -> void:
 		_was_out = _out
 		_pose = maxf(t, 0.0)
 		var m := moment(_pose)
-		for mi: MeshInstance3D in ([man, net] if up else [net] if _out >= 0.0 else [man, net]):
-			mi.set_instance_shader_parameter("rows", m[0])
-			mi.set_instance_shader_parameter("part", m[1])
+		net.set_instance_shader_parameter("rows", m[0])
+		net.set_instance_shader_parameter("part", m[1])
+		if up or _out < 0.0:
+			man.set_instance_shader_parameter("row", RopeMan.row_at(him.times, _pose))
 		var T: Dictionary = parts.times
 		var follow := smoothstep(float(T.release) + 0.35, float(T.land) - 0.05, t) * (1.0 - smoothstep(float(T.lift) + 1.0, float(T.lift) + 2.5, t))
 		var soaked := 0.45 if throw.thrown > 0 else 0.0

@@ -89,6 +89,12 @@ func busy() -> bool:
 
 
 func _process(_dt: float) -> void:
+	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
+	_some_walls(_dt)
+	FreezeLog.part("terraces", _fz)
+
+
+func _some_walls(_dt: float) -> void:
 	if not _set_up:
 		return
 	if Terraces.at_work or not works.is_empty() or field.terraces().ground_due:

@@ -5,7 +5,8 @@ extends RefCounted
 ## while it is on land (go()). What happens when: scripts/beach_haul.gd. Numbers: data/beach_haul.json. Everything follows from the clock of the day, so a
 ## town looks the same after a load, and all of it stands still while the game is paused.
 
-static var parts := {}                 # haul.res: "man", "boy" (each "mesh", "places", "turns", "points", "clips"), "slope", "ring"
+static var parts := {}                 # haul.res: "boy" ("mesh", "places", "turns", "points", "clips"), "man" ("mesh", "clips": his shape is in `him`), "slope", "ring"
+static var him := {}                   # O3: haul_bones.res: the man, bent by bones, in the clothes of the man with the rope
 static var _logs: Mesh
 static var _cord: Mesh
 
@@ -39,17 +40,19 @@ static func ready() -> void:
 	BeachHaul.ready()
 	GozzoNew.ready()
 	parts = (load("res://kit/props/gozzo/haul.res") as Resource).get_meta("haul")
-	for who in ["man", "boy"]:
-		var m := ShaderMaterial.new()
-		m.shader = load("res://shaders/haul_man.gdshader")
-		var sheet := "res://kit/people/man" if who == "man" else "res://kit/props/gozzo/child"
-		m.set_shader_parameter("colour", load(sheet + "_c.webp"))
-		m.set_shader_parameter("bumps", load(sheet + "_n.webp"))
-		m.set_shader_parameter("places", parts[who].places)
-		m.set_shader_parameter("turns", parts[who].turns)
-		m.set_shader_parameter("points", int(parts[who].points))
-		m.set_shader_parameter("slope", float(parts.slope))
-		(parts[who].mesh as ArrayMesh).surface_set_material(0, m)
+	him = RopeMan.read("haul_bones", "haul", "bones_haul")
+	parts.man.mesh = him.mesh
+	for i in 2:
+		((him.mesh as ArrayMesh).surface_get_material(i) as ShaderMaterial).set_shader_parameter("slope", float(parts.slope))
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/haul_man.gdshader")
+	m.set_shader_parameter("colour", load("res://kit/props/gozzo/child_c.webp"))
+	m.set_shader_parameter("bumps", load("res://kit/props/gozzo/child_n.webp"))
+	m.set_shader_parameter("places", parts.boy.places)
+	m.set_shader_parameter("turns", parts.boy.turns)
+	m.set_shader_parameter("points", int(parts.boy.points))
+	m.set_shader_parameter("slope", float(parts.slope))
+	(parts.boy.mesh as ArrayMesh).surface_set_material(0, m)
 	var R: Dictionary = BeachHaul.cfg.rollers
 	var c := CylinderMesh.new()
 	c.top_radius = float(R.thick)
@@ -336,6 +339,12 @@ func own(p: Vector2) -> Vector2:
 	return Vector2((p - at).dot(Vector2(cos(yaw), -sin(yaw))), (at - p).dot(dir))
 
 
+## O3: which row of the man's bones that is, `t` seconds into a piece of his movement.
+static func row_of(clip: String, t: float) -> float:
+	var C: Array = him.clips[clip]
+	return RopeMan.row_at(him.times, t, int(C[0]), int(C[1]))
+
+
 ## One of the two at a moment of a piece of the movement. c: BeachHaul.piece.
 func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 	var mi: MeshInstance3D = _who.get(who)
@@ -359,8 +368,11 @@ func _figure(who: String, c: Dictionary, crew: GozzoNew) -> void:
 	if str(c.clip).begins_with("end") and who == "man":         # he stays bent over the fish, his hands in the boat, until he goes: then he straightens up with it
 		c.t = minf(float(c.t), float(C.seconds) - float(BeachHaul.cfg.times.dips))
 	var m := moment(C, float(c.t))
-	mi.set_instance_shader_parameter("rows", m[0])
-	mi.set_instance_shader_parameter("part", m[1])
+	if who == "man":
+		mi.set_instance_shader_parameter("row", row_of(c.clip, float(c.t)))
+	else:
+		mi.set_instance_shader_parameter("rows", m[0])
+		mi.set_instance_shader_parameter("part", m[1])
 	var aboard := float(c.aboard)
 	var still := float(c.d) + float(c.back)                     # the ground under him stays; the boat may be somewhere else by now
 	var d := lerpf(still, _d + float(c.back), aboard if c.clip in ["in", "out"] else 0.0)
@@ -430,10 +442,14 @@ func walk(who: String, where: Transform3D, steps: float, still: bool, load_: boo
 		fists.y += high(Vector2(fists.x, fists.z)) - float(parts.slope) * ((H[i] + H[i + 1]) * 0.5).z
 		_stood(_who[who], leaves_from(boy), leaves_facing(boy))
 	var mi: MeshInstance3D = _who[who]
-	var W: Dictionary = parts[who].clips[("carry" if not still else "stand") if load_ or not boy else ("stroll" if not still else "rest")]
-	var m := moment(W, fposmod(steps, 1.0) * float(W.seconds))
-	mi.set_instance_shader_parameter("rows2", m[0])
-	mi.set_instance_shader_parameter("part2", m[1])
+	var clip := ("carry" if not still else "stand") if load_ or not boy else ("stroll" if not still else "rest")
+	var W: Dictionary = parts[who].clips[clip]
+	if boy:
+		var m := moment(W, fposmod(steps, 1.0) * float(W.seconds))
+		mi.set_instance_shader_parameter("rows2", m[0])
+		mi.set_instance_shader_parameter("part2", m[1])
+	else:
+		mi.set_instance_shader_parameter("walk", Vector3(row_of(clip, fposmod(steps, 1.0) * float(W.seconds)), 0.0, 0.0))
 	mi.set_instance_shader_parameter("goes", Vector2(maxf(k, 0.001), where.origin.y))
 	mi.set_instance_shader_parameter("pick", Vector3(clothes.r, clothes.g, clothes.b))
 	mi.transform = where
@@ -535,19 +551,7 @@ func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: f
 ## The walk of one of the two (y: the ground under him; steps = rounds of it) and his work at the crank, mixed: crank = 0 walks .. 1 turns; at_boat = 1 stands at the boat (as _figure left him) .. 0.
 func _walks(who: String, p: Vector2, looks: Vector2, steps: float, crank: float, at_boat: float, y: float) -> void:
 	var mi: MeshInstance3D = _who[who]
-	var rows := PackedFloat32Array()
-	var part := PackedFloat32Array()
-	for k in [["stroll", steps, 1.0 - crank], ["crank", turned_so_far(), crank]]:
-		if not parts[who].clips.has(k[0]):                       # (the child does not turn the crank)
-			rows.append_array([0, 0])
-			part.append_array([0.0, 0.0])
-			continue
-		var C: Dictionary = parts[who].clips[k[0]]
-		var x := fposmod(float(k[1]), 1.0) * (int(C.count) - 1)
-		rows.append_array([int(C.row) + int(x), int(C.row) + mini(int(x) + 1, int(C.count) - 1)])
-		part.append_array([(1.0 - x + int(x)) * float(k[2]), (x - int(x)) * float(k[2])])
-	mi.set_instance_shader_parameter("rows2", Vector4(rows[0], rows[1], rows[2], rows[3]))
-	mi.set_instance_shader_parameter("part2", Vector4(part[0], part[1], part[2], part[3]))
+	mi.set_instance_shader_parameter("walk", Vector3(row_of("stroll", fposmod(steps, 1.0)), row_of("crank", fposmod(turned_so_far(), 1.0)), crank))   # (only the man: the child does not turn the crank)
 	mi.set_instance_shader_parameter("goes", Vector2(maxf(1.0 - at_boat, 0.001), y))
 	mi.transform = Transform3D(Basis(Vector3.UP, atan2(looks.x, looks.y)), Vector3(p.x, y, p.y))
 	mi.visible = true

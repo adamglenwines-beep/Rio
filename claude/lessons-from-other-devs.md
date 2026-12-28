@@ -38,3 +38,14 @@ Unity from Claude. Only what fits Borgo is kept. The standing rules are also in 
 - Unity suited Claude for the shore game because its code and scenes are text. Unreal keeps much of a game in binary
   files Claude cannot edit, so more work would fall on Adam.
 - No engine change is decided. Borgo stays in Godot.
+
+## Blockscape (looked at 28 Dec 2026; Adam: "I don't want to forget about these")
+github.com/invot/Blockscape, a city builder in Godot. Read in part, not run. **Ideas only, never its code or pictures:** no licence was found for the code, and some road pictures are marked "licence unknown".
+**No job yet: build none of this unless the plan file says so.** Where to look in its code is in brackets.
+1. Every piece of ground is accounted for: lot, gap, path or shared ground; a check fails when land is missing or pieces overlap (`systems/community/generation/LotTiler.gd`, `check_coverage`). For Borgo: finding odd gaps between houses.
+2. Planning in the background: one job at a time, only the newest plan counts, an older one is stopped between two steps (`systems/community/pipeline/PreviewPipeline.gd`). For Borgo: lanes and piazzas, if drawing them still freezes.
+3. Blocks that did not change keep their old result (`PlanEvaluator.gd`). For Borgo: plots after a lane is moved.
+4. The preview and the real thing come from the same planner, plain numbers in and out, so it can be tested without the game.
+5. Files split by subject; the largest has about 3,800 lines (see S2 in the plan).
+6. One info card for everything: what is clicked hands over its own rows (`ui/inspector/`).
+7. A numbered list of decisions, each with its reason and what follows from it (`docs/04-DECISIONS-AND-RISKS.md`).

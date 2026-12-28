@@ -42,8 +42,6 @@ func _initialize() -> void:
 	R.ready()
 	Carrying.ready()
 	Haul.ready()
-	Carrying.on = true
-	Carrying.cfg.order.on = false
 	var flat := func(_x: float, _z: float) -> float: return 2.0
 	var a := Vector2(0, 0)
 	var b := Vector2(300, 0)
@@ -65,6 +63,13 @@ func _initialize() -> void:
 	# 5. a lane with a flight of steps in it: mules, no cart
 	var hill := func(x: float, _z: float) -> float: return 2.0 + clampf((150.0 - x) / 20.0, 0.0, 1.0) * 14.0
 	var stepped := [lane([[0, 0, 16], [130, 0, 16], [150, 0, 2], [300, 0, 2]])]
+	# N5: the same rules on another road map: the breaks between roads are that map's own, not those of the one before
+	var changing := net([lane([[0, 50, 2], [300, 50, 2]]), lane([[0, 0, 2], [140, 0, 2]], true), lane([[160, 0, 2], [300, 0, 2]], true)])
+	Haul.land_way(a, b, flat, changing)
+	var fewer := [lane([[0, 0, 2], [140, 0, 2]], true), lane([[160, 0, 2], [300, 0, 2]], true)]
+	changing.set_lanes(fewer, [])
+	var again := Haul.land_way(a, b, flat, changing)
+	ok(not again.is_empty() and absf(float(again.get("effort", -1.0)) - float(broken.effort)) < 0.01, "after a change of the roads the way is that of the new ones")
 	var st := Haul.land_way(a, b, hill, net(stepped))
 	ok(is_inf(float(st.cart)) and not is_inf(float(st.road)), "a lane with a flight of steps: it joins the two ends (%d effort) but no cart can take it" % roundi(float(st.road)))
 	# 6. a changeover at a store house at the foot of the steps
@@ -76,24 +81,8 @@ func _initialize() -> void:
 	ok(not Haul.with_change(road, via).has("legs"), "no changeover where a cart can go all the way")
 	var far := [{"name": "x", "first": Haul.land_way(a, Vector2(152, 600), hill, hh5), "then": {"effort": 900.0, "cart": 900.0, "road": 900.0, "open": 900.0}}]
 	ok(not Haul.with_change(st, far).has("legs"), "nor by a store house far out of the way")
-	# 7. the day's carrying: carts first along the road, mules when it is broken
-	var t := Carrying.start(0, 3, 1)
-	var got := Haul.overland(10, "stone", t, old, road)
-	ok(got == 10 and int(t.goods.stone.cart) == 10, "10 stone along the road with a cart: all 10 by cart (%s)" % str(t.goods.stone))
-	var t2 := Carrying.start(0, 3, 1)
-	var got2 := Haul.overland(10, "stone", t2, old, broken)
-	ok(int(t2.goods.stone.cart) == 0 and int(t2.goods.stone.mule) == got2 and got2 > 0, "the same with the road broken: none by cart, %d by mule" % got2)
-	var t3 := Carrying.start(0, 3, 0)
-	Haul.overland(10, "stone", t3, old, road)
-	ok(int(t3.goods.stone.cart) == 0 and int(t3.goods.stone.mule) > 0, "a town with no cart sends it by mule along the road")
-	var t4 := Carrying.start(0, 6, 1)
-	var got4 := Haul.overland(6, "stone", t4, 0.0, ch)
-	ok(got4 == 6 and int(t4.goods.stone.cart) == 6 and int(t4.goods.stone.mule) == 6, "the changeover: 6 stone by mule to the store house and the same 6 on by cart (%s)" % str(t4.goods.stone))
-	var t5 := Carrying.start(0, 3, 1)
-	var before := Carrying.start(0, 3, 1)
-	Haul.overland(10, "stone", t5, old, broken)
-	Haul.overland(10, "stone", before, old)
-	ok(float(t5.mule) > float(before.mule), "the broken road costs the mules less work than open ground did")
+	# 7. a day's load where no live carriers take it
+	ok(Haul.overland(10, old, road) == mini(10, int(Haul.cfg.land_free_most)) and Haul.overland(1000, old, road) == int(Haul.cfg.land_free_most) and Haul.overland(10, INF) == 0, "at most %d a day, and nothing where no way leads" % int(Haul.cfg.land_free_most))
 	# 8. the panel's line
 	var L0 := Haul.by_land(12, "stone", old, true)
 	var L1 := Haul.by_land(12, "stone", old, true, road, true)
@@ -112,19 +101,12 @@ func _initialize() -> void:
 	var made: Dictionary = R.add(0, 1, "stone", "gozzo", {}, {"land": true, "land_effort": old})
 	var books := {0: {"id": 0, "purse": 0, "stock": {"stone": 40}}, 1: {"id": 1, "purse": 0, "stock": {}}}
 	var keep := int(R.cfg.keep.get("stone", 0))
-	var tally := Carrying.start(0, 3, 1)
-	var trips := R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: tally, 1: {}}, "ways": {int(made.route.id): road}})
-	ok(trips.size() == 1 and int(made.route.by.cart) == int(trips[0].units) and int(trips[0].units) > 0, "a stone route along the road: %d stone, all by cart" % (int(trips[0].units) if trips.size() == 1 else 0))
+	var trips := R.day(books, {0: {}, 1: {}}, {}, {"ways": {int(made.route.id): road}})
+	ok(trips.size() == 1 and int(trips[0].units) > 0, "a stone route along the road: %d stone" % (int(trips[0].units) if trips.size() == 1 else 0))
 	ok(int(books[1].stock.get("stone", 0)) == int(trips[0].units) and int(books[0].stock.stone) == 40 - int(trips[0].units) and int(books[0].stock.stone) >= keep, "it left the sender's stock and reached the other town's")
-	var tally_b := Carrying.start(0, 3, 1)
-	var books_b := {0: {"id": 0, "purse": 0, "stock": {"stone": 40}}, 1: {"id": 1, "purse": 0, "stock": {}}}
-	var trips_b := R.day(books_b, {0: {}, 1: {}}, {}, {"carry": {0: tally_b, 1: {}}})
-	ok(int(made.route.by.cart) == 0 and trips_b.size() == 1 and int(trips_b[0].units) < int(trips[0].units), "the same route with no way given (an old save's): over its old effort, by mule, %d stone" % (int(trips_b[0].units) if trips_b.size() == 1 else 0))
 	# 10. the switch
 	Haul.roads_on = false
-	var t6 := Carrying.start(0, 3, 1)
-	Haul.overland(10, "stone", t6, old, road)
-	ok(int(t6.goods.stone.cart) == 0 and str(Haul.by_land(12, "stone", old, true, road, true).who) == "mule", "switched off: mules over open ground, as before")
+	ok(str(Haul.by_land(12, "stone", old, true, road, true).who) == "mule", "switched off: mules over open ground, as before")
 	Haul.roads_on = true
 	print("Land roads tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

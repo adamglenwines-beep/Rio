@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.464 · Everything you walk on joins up, and softer earth beside steps"
+const VERSION := "v1.512 · The ground shows where people go"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -16,6 +16,13 @@ const TEAL := Color(0.22, 0.48, 0.50)
 
 
 # Building types the game places by name (data/households.json): the two harbour houses and the olive press.
+## The cart shed: a low rubble-stone building with a cart arch. (It shared the old olive press's model, and stood there unseen when that one went: v1.473 to v1.483.)
+const CART_SHED := {
+	"name": "Press", "pos": Vector3.ZERO, "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
+	"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
+	"boat_door": Color(0.46, 0.33, 0.22), "tint": Color(1, 1, 1),
+	"sides": {"front": {"bays": 4, "gf": ["win", "boat", "win", "door"]}},
+}
 var EXTRA := [
 	{   # harbour-front tower house: boat stores below, four floors of rooms above
 		"name": "Harbour1", "pos": Vector3(53, 0, -9.5), "rot": 0.0, "w": 5.6, "d": 7.0, "floors": 5,
@@ -28,12 +35,6 @@ var EXTRA := [
 		"tint": Color(0.93, 0.76, 0.42), "wear": 0.5, "trim": CREAM, "shutter": TEAL, "seed": 109,
 		"ground_tint": Color(0.78, 0.74, 0.68), "boat_door": Color(0.30, 0.42, 0.58),
 		"sides": {"front": {"bays": 2, "gf": ["boat", "door"], "balc": {1: [0], 3: [0]}}, "left": "blank"},
-	},
-	{   # olive press: low rubble-stone work building with a cart arch (uses the Bricks078 set)
-		"name": "Press", "pos": Vector3(73, 0, -9.5), "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
-		"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
-		"boat_door": Color(0.46, 0.33, 0.22), "tint": Color(1, 1, 1),
-		"sides": {"front": {"bays": 4, "gf": ["win", "boat", "win", "door"]}},
 	},
 ]
 
@@ -122,7 +123,7 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 
 func _ready() -> void:
-	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play")
+	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -154,6 +155,8 @@ func _ready() -> void:
 		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
+	if OS.get_cmdline_user_args().has("--norod"):           # N1: a fishing family without a boat is idle, as before
+		Trades.rod_off = true
 	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
 		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
@@ -250,6 +253,10 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
+	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
+	FaultReport.start(self, field)                             # FR1: the last child of all
+	if FaultReport.open_from_start(self, field):
+		return
 	if not OS.get_cmdline_user_args().is_empty():
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
@@ -520,7 +527,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.mats = mats
 	field.rebuild_hook = _rebuild                             # L3
 	field.building_hook = func(root: Node3D, which: String) -> void:   # B1: a piazza-scene building placed in the game
-		for spec in EXTRA:
+		for spec in EXTRA + [CART_SHED]:
 			if str(spec.name) == which:
 				root.add_child(_extra_one(spec, wall_shader, load("res://shaders/plaster_tex.gdshader")))
 	field.paving_hook = func(m: ShaderMaterial) -> void:
@@ -541,7 +548,6 @@ func _plot_field(wall_shader: Shader) -> void:
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
-	PlotField.StepsBank.grass_mat = hill_grass.mat            # KA3: the dry tufts beside steps
 	_hill_switched()
 	field.after_refresh = cover.rebuild
 	# crags set into the cliffs (v1.50); --nocrags
@@ -596,7 +602,7 @@ func _plot_field(wall_shader: Shader) -> void:
 		terrace_grid = []
 		if terraces != null:                                  # K7
 			terraces.setup(cover, field, gcfg)
-		field.after_parts = [func(): cover._paint_wear(), func(): cover.know_ground(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): await cover.use.work(), func(): cover.know_ground(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
 				tw3.rehide()
@@ -629,14 +635,10 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
-	field.picture_changed = func():
-		Quality.apply(get_viewport(), env)                     # v1.273
-		if hill_grass:                                         # L1: less grass on the lighter picture settings
-			hill_grass.take_colours()
-			hill_grass.clear()
-			_hill_switched()
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtimes")):   # (28 Dec 2026: that check plays as the player does, whatever other switches it is given: with --plotdraw it timed a way of working that nobody plays with)
+		PlotField.spread = true
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
@@ -1586,6 +1588,9 @@ func terrace_icons() -> void:
 		var c: Array = Island.cfg.marks.colours[w.crop]
 		_map_icon(root, {"kind": w.crop}, Vector3(mid.x, PlotField.height(mid.x, mid.y) + float(Island.cfg.marks.height), mid.y), Color(c[0], c[1], c[2]), str(Island.isles[w.isle].name))
 		_own_icons.append(map_icons[-1])
+	for s in SaltPans.list:                                    # O14: and his salt pans
+		_map_icon(root, {"kind": "salt"}, Vector3(s.at.x, float(s.y) + float(Island.cfg.marks.height), s.at.y), Color(0.86, 0.9, 0.92), str(Island.isles[s.isle].name))
+		_own_icons.append(map_icons[-1])
 
 
 ## Overnight 5: the name of the map icon under the mouse, or "".
@@ -1737,7 +1742,7 @@ func _shore_bake() -> void:
 			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
 			shore_rect_now = r.rect
 			SeaWash.fresh()
-			ShoreWaves.start(r.rect, wcfg.get("live", {}))       # V14
+			ShoreWaves.start(r.rect, wcfg.get("live", {}), dtex, wcfg.get("fronts", {}))       # V14
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -1871,6 +1876,9 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
+	if what == "use" and hill_grass != null:                   # LOOK2
+		hill_grass.cover.use.work()
+		hill_grass.cover.replant()
 	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
 		hill_grass.cover.replant()
 	if what == "cliffs" and field:                             # C1, C2
@@ -1898,10 +1906,12 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
-	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
+	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		if valley_water:
 			valley_water.shader = SeaMend.shader()
+			Quality.sea_back(valley_water)
 			SeaBeds.numbers(valley_water, wcfg)                # (the floor's pictures are others)
+			Quality.sea_look(valley_water)
 		for sheet in find_children("*", "MeshInstance3D", true, false):
 			if sheet is Sea and (sheet as Sea).mat:
 				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
@@ -1921,6 +1931,7 @@ func _stone_switched(what: String) -> void:
 func _shore_switch() -> void:
 	if valley_water:
 		var m := valley_water
+		Quality.sea_back(m)                                  # GS1
 		m.set_shader_parameter("depth_on", 1.0 if depth_ready else 0.0)
 		m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_ready else 0.0)   # sea round one
 		m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
@@ -1937,6 +1948,7 @@ func _shore_switch() -> void:
 		m.set_shader_parameter("sea2_cut", cuts)
 		m.set_shader_parameter("soft_on", 1.0)
 		m.set_shader_parameter("polish_on", 1.0)
+		Quality.sea_look(m)
 	if field_mat:
 		var sw: Dictionary = wcfg.get("soft", {})
 		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", 0.0)))
@@ -2377,7 +2389,7 @@ func _materials() -> void:
 	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
 	# M6: the scripted checks other than the fresh-start game were written for automatic upgrades
 	var ua := OS.get_cmdline_user_args()
-	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua):
+	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua) and FaultReport.asked() == "":
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false
@@ -2414,6 +2426,7 @@ func _environment() -> void:
 	sky_mat = ShaderMaterial.new()
 	sky_mat.shader = load("res://shaders/sky.gdshader")
 	sky_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	NightSky.ready(sky_mat, SUN_TILT)                    # N41
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	env = Environment.new()
@@ -2499,12 +2512,14 @@ func _shadow_reach() -> void:
 	if SunReach.on():
 		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
 	_reach = plan
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, plan.no_small, _sun_blur]
+	plan.no_props = Quality.no_props(cam.cur_dist)
+	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, plan.no_small, _sun_blur, plan.no_props]
 	if tell == _reach_told:
 		return
 	_reach_told = tell
 	SunReach.give(sun, plan, _sun_blur, 0.04 * plan.lift_sun)
 	SunReach.give(moon, plan, 2.0, 0.1 * plan.lift_moon)
+	(cam as Camera3D).set_cull_mask_value(5, not plan.no_props)   # GS1: SunReach.SMALL
 
 
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
@@ -2532,7 +2547,8 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	var sh := Look.shade_at(hgt)                         # S1: darker shade by day (data/look.json s1), for a sun this high
+	var sh := LightSet.over(Look.shade_at(hgt), hgt)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
+	fill.light_color = Color(0.62, 0.66, 0.95) * (sh.get("fill_tint", Color.WHITE) as Color)
 	sun.light_energy *= lerpf(1.0, sh.sun, day)
 	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
 	fill.light_energy *= lerpf(1.0, sh.fill, day)
@@ -2557,8 +2573,9 @@ func _apply_time() -> void:
 		"cloud_shade": Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day),
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
-		"night": night,
+		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
+	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
@@ -2566,6 +2583,7 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
+	env.fog_density = LightSet.haze(env.fog_density, hgt)                              # LOOK1
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
 	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
@@ -2675,6 +2693,7 @@ func _process(delta: float) -> void:
 	_shadow_reach()                                      # V4
 	_corner_shade()
 	_sky_paint()
+	NightSky.tick(time_h, delta)                         # N41: the stars turn
 	_far_islands()
 	_floor_light()
 	if valley_sea:
@@ -2686,6 +2705,8 @@ func _process(delta: float) -> void:
 			sea_map_panel.offset_left += sea_map_shift - shift
 			sea_map_panel.offset_right += sea_map_shift - shift
 			sea_map_shift = shift
+	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
+		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
 	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = Chart.version
 		_chart_look()
@@ -2695,6 +2716,19 @@ func _process(delta: float) -> void:
 		var h: float = Coin.hour(field.day_phase())
 		if absf(h - time_h) > 0.015:
 			_set_time(h)
+
+
+## GS1: something was chosen in the Menu's Graphics (Quality calls everybody in the group "graphics").
+func graphics_changed(what: Array) -> void:
+	Quality.apply(get_viewport(), env, sun, moon, valley_water, what)
+	if "clouds" in what:
+		_apply_time()
+	if "small" in what:
+		_reach_told = []                                      # (_shadow_reach: the loose things the camera leaves out)
+	if "plants" in what and hill_grass:                       # L1: less grass on the lighter settings
+		hill_grass.take_colours()
+		hill_grass.clear()
+		_hill_switched()
 
 
 ## The light as it is before the hour of the day has its say (_apply_time).
@@ -2717,7 +2751,8 @@ func _apply_lighting() -> void:
 	sun.light_energy = 1.7
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14
-	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
+	add_to_group(&"graphics")
+	Quality.apply(get_viewport(), env, sun, moon)            # GS1: the Menu's graphics settings (the sea's: _shore_switch)
 	env.adjustment_color_correction = grade_tex
 	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
 		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
@@ -2828,7 +2863,7 @@ func _ui() -> void:
 	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
 	rcarry.name = "RealCarrySwitch"
-	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
+	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = the old short day, and nobody carries: goods are simply where they are wanted"
 	rcarry.focus_mode = Control.FOCUS_NONE
 	rcarry.pressed.connect(func():
 		RealCarry.turn(not RealCarry.on)

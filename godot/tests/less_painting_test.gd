@@ -27,7 +27,8 @@ func _init() -> void:
 	ok(LessPainting.on, "it is on when the game opens")
 	# a test run's own quality.json (no smoothing) once got into the branch: the picture he plays with is this one
 	var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quality.json"))
-	ok(q.start == "smooth" and q.levels.smooth.msaa == 2 and q.levels.full.msaa == 4 and q.levels.smooth.contact_shade, "the levels of Menu, Picture are the ones he plays with")
+	var now := func(k: String) -> Dictionary: return q.settings[k].choices.now.do
+	ok(q.start == "now" and q.levels.now.set.is_empty() and int(now.call("edges").msaa) == 2 and float(now.call("size").scale) == 0.77 and now.call("corners").on, "\"As now\" in Menu, Graphics is the picture he plays with")
 	for k: String in ["corner", "order", "sky"]:                  # (one of them may be put off in the data; its sums are checked all the same)
 		LessPainting.cfg[k].on = true
 	# the sum: the lower edge of the picture meets the ground (less the roofs) where geometry says it does

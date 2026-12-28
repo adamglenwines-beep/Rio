@@ -10,7 +10,12 @@ extends Node3D
 # the wear map covers +-PlotField.CUT_HALF metres, like PlotField's cut map
 const CHUNK := 32.0                    # plants are grouped in squares this size so far ones can be skipped
 
+const GroundUse := preload("res://scripts/ground_use.gd")
+
 var field: PlotField
+var use: GroundUse                     # LOOK2: how much the ground is used
+var use_ms := 0.0                      # what the last time took (ground_use.gd), and how many squares were worked out
+var use_squares := 0
 var ground_mat: ShaderMaterial
 var cfg := {}
 static var on := true                  # plants shown; kept while the scene is reloaded or switched
@@ -38,6 +43,7 @@ var _cand_land := ""
 func _ready() -> void:
 	name = "GroundCover"
 	add_child(_holder)
+	use = GroundUse.new(self)
 	_noise = (load("res://textures/noise.png") as Texture2D).get_image()
 	if _noise.is_compressed():
 		_noise.decompress()
@@ -88,6 +94,7 @@ func add_button(box: Control) -> void:
 ## Work everything out again from the town as it stands.
 func rebuild() -> void:
 	_paint_wear()
+	use.work()
 	replant()
 
 
@@ -140,6 +147,12 @@ func give_way() -> bool:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			outlines.append(Towns.piazza(s.at))
+		if Stands.has(s):                                      # N26
+			outlines.append(s.own_stand.poly)
+		if s.has("pools"):                                     # O14
+			outlines.append_array(SaltPans.shapes_of(s))
+	for m in field.gaps().Fills.all():                        # N14, N15, FS1
+		outlines.append_array(m.floors.map(func(F): return F.poly))
 	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
 		outlines.append(Ramps.shape(r, 0.0, 0.5))
 	for o in outlines:
@@ -269,11 +282,20 @@ func _paint_wear() -> void:
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):
 			_stamp_poly(Towns.piazza(s.at), 1.5, 1.0, 1.0)
+		if Stands.has(s):                                       # N26: on a building's terrace
+			_stamp_poly(Array(s.own_stand.poly), float(Stands.cfg.worn), 1.0, 1.0)
+		for q in SaltPans.shapes_of(s) if s.has("pools") else []:   # O14: under salt pans
+			_stamp_poly(q, 0.9, 1.0, 1.0)
 		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall
 			_stamp_poly(s.land, 0.8, 1.0, 1.0)
+	for m in field.gaps().Fills.all():                       # N14, N15: filled gaps; FS1: the ground round placed buildings
+		for F in m.floors:
+			_stamp_poly(Array(F.poly), float(field.gaps().Fills.cfg.ground.worn), 1.0, 1.0)
 	Ramps.ready()
 	for r in field.ramps().on_ground():                      # R2: under a ramp from a piazza down to the ground, and trodden before its foot
 		_stamp_poly(Array(Ramps.outer(r, float(Ramps.cfg.open.worn_foot), float(Ramps.cfg.open.beside))), float(Ramps.cfg.open.worn), 1.0, 1.0)
+	for q in field.presses().rounds():                       # O2: under a mill and a screw press
+		_stamp_poly(q, 0.7, 1.0, 1.0)
 	# back yards dug into the hill
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
@@ -320,6 +342,7 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var n := poly.size()
+	var whole := PackedVector2Array(poly)                     # (Plots._inside is only right for shapes without hollow corners: grass stood in filled gaps)
 	var m0 := PlotField.map_spot(poly[0])
 	if is_inf(m0.x):
 		return [at, by]
@@ -329,7 +352,7 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 			if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells_z:
 				continue
 			var p := Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh
-			if Plots._inside(poly, p):
+			if Geometry2D.is_point_in_polygon(p, whole):
 				at.append(iz * _cells + ix)
 				by.append(int(clampf(inner, 0.0, 1.0) * 255.0))
 				continue
@@ -783,8 +806,11 @@ func _wear_in(r: Rect2) -> int:
 	var x0 := clampi(int((r.position.x - _lo.x) / _cell), 0, _cells)
 	var x1 := clampi(int((r.end.x - _lo.x) / _cell) + 1, 0, _cells)
 	var out := PackedInt32Array()
+	var used := GroundUse.on() and use.map.size() == _wear.size()      # LOOK2
 	for iz in range(clampi(int((r.position.y - _lo.y) / _cell), 0, _cells_z), clampi(int((r.end.y - _lo.y) / _cell) + 1, 0, _cells_z)):
 		out.append(hash(_wear.slice(iz * _cells + x0, iz * _cells + x1)))
+		if used:
+			out.append(hash(use.map.slice(iz * _cells + x0, iz * _cells + x1)))
 	return hash(out)
 
 
@@ -881,20 +907,21 @@ func _plant_isle(isle: int, me: int, only := Rect2(), own_pace = null) -> Array:
 		mi.material_override = _mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position = Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)     # the far cut-off is measured from here
-		mi.visibility_range_end = range_end * (1.6 if key[2] == "scrub" else 1.0)
+		var to := range_end * (1.6 if key[2] == "scrub" else 1.0)
 		if key[2] == "bush":                                  # B1: drawn further, they are what makes the hills green
-			mi.visibility_range_end = float(Look.cfg.b1.range_web) if OS.has_feature("web") else float(Look.cfg.b1.range_pc)
+			to = float(Look.cfg.b1.range_web) if OS.has_feature("web") else float(Look.cfg.b1.range_pc)
 		if key[2] == "stone":
 			mi.material_override = _stone_mat
-			mi.visibility_range_end = float(HillGrass.cfg.stones.range_m)
+			to = float(HillGrass.cfg.stones.range_m)
 		var K := HillPlants.kind(key[2]) if real else {}          # X3
 		if not K.is_empty():
 			mi.material_override = HillPlants.material()
 			mi.position = Vector3((key[0] + 0.5) * float(K.patch_m), 0, (key[1] + 0.5) * float(K.patch_m))
-			mi.visibility_range_end = float(K.range_m)
+			to = float(K.range_m)
 			if bool(K.shadow):
 				_casters.append([mi, mi.position + Vector3(0, (arr[0] as Transform3D).origin.y, 0)])
 				_eye = Vector3.INF
+		Quality.reach(mi, &"plants", to)                      # GS1
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		nodes.append(mi)
@@ -926,6 +953,11 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 				size *= float(S.small)
 				if not _room(p, foot * float(S.small), float(S.trodden)):
 					return
+	var groups_of: Dictionary = {}                            # LOOK2: in groups, where the ground is green
+	if GroundUse.on() and use.at(p) > 0.02:
+		groups_of = use.C.groups
+		if use.bare_at(p) > lerpf(groups_of.bare[0], groups_of.bare[1], cnd[8]):
+			return
 	var y: float = cnd[1]
 	if cnd[9] != null:
 		y = _beside_cliff(p, cnd[9])
@@ -946,6 +978,37 @@ func _real_one(cnd: Array, groups: Dictionary) -> void:
 	(arr as Array).append(Transform3D(stands * size, Vector3(p.x, y - 0.02, p.y) - (cnd[13] as Vector3)))
 	(arr as Array).append(cnd[4])
 	(arr as Array).append(p)
+	if not groups_of.is_empty() and cnd[9] == null and str(HillPlants.kind(cnd[2]).make) != "agave":
+		_with_others(cnd, size, groups_of, arr)
+
+
+## LOOK2: smaller ones of its kind beside a plant in the town, where it is green and there is room: a group and not a dot. The same ones each time.
+func _with_others(cnd: Array, size: float, G: Dictionary, arr: Array) -> void:
+	var p: Vector2 = cnd[0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([p, 62])
+	if rng.randf() > float(G.company):
+		return
+	var turn := rng.randf() * TAU
+	for i in rng.randi_range(int(G.how_many[0]), int(G.how_many[1])):
+		turn += rng.randf_range(0.9, 2.4)
+		var less := rng.randf_range(float(G.size[0]), float(G.size[1]))
+		var q := p + Vector2.from_angle(turn) * (rng.randf_range(float(G.away[0]), float(G.away[1])) + float(cnd[11]) * 0.6)
+		var m := PlotField.map_spot(q)
+		if is_inf(m.x):
+			continue
+		m -= _lo
+		var k := int(m.y / _cell) * _cells + int(m.x / _cell)
+		if k < 0 or k >= _built.size() or _built[k] != 0 or use.bare_at(q) > float(G.bare[0]) or not suits(q) or not _room(q, float(cnd[11]) * less * 0.7, 0.5):
+			continue
+		if Terraces.some and _on_terrace(q, true, 0.6, 0.0) != INF:      # (none in or beside a wall of his)
+			continue
+		var on_it := DrawnGround.at(q)
+		if on_it.x < float(cfg.plants.min_height) or DrawnGround.near_cliff(q, 1.0):
+			continue
+		arr.append(Transform3D((cnd[5] as Basis) * Basis(Vector3.UP, turn) * size * less, Vector3(q.x, on_it.x - 0.02, q.y) - (cnd[13] as Vector3)))
+		arr.append(cnd[4])
+		arr.append(q)
 
 
 ## Is there room for a plant this wide: no lane, house or yard under it?

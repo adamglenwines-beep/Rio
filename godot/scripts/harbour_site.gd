@@ -33,6 +33,42 @@ static func begin(price: Dictionary) -> Dictionary:
 		"stone": 0, "wood": 0, "coin": int(price.get("coin", 0)), "since": now(), "stone_from": {}, "days": 0, "came": {}, "why": ""}
 
 
+## ---- N11 (28 Dec 2026, Adam: "It takes one game day from the moment its goods are there"): a boat ramp. It is paid for when it is placed, so nothing is
+## carried to it: its site has "secs", how long the masons take, and is finished when they are over. Rules and carriers leave it alone (waits()).
+
+static func begin_timed(price: Dictionary, secs: float) -> Dictionary:
+	var out := begin(price)
+	for g in GOODS:
+		out[g] = int(out.price[g])
+	out.merge({"was": 0.0, "t0": now(), "secs": maxf(1.0, secs)}, true)
+	return out
+
+
+static func timed(s: Dictionary) -> bool:
+	return is_one(s) and (s.site as Dictionary).has("secs")
+
+
+## Is it one that still wants goods day by day?
+static func waits(s: Dictionary) -> bool:
+	return is_one(s) and not (s.site as Dictionary).has("secs")
+
+
+static func timed_over(s: Dictionary) -> bool:
+	return timed(s) and now() >= float(s.site.t0) + float(s.site.secs) - 0.001
+
+
+## Seconds of daylight from the beginning of the game to a moment: the masons rest at night. (Any whole day has the same number of them.)
+static func light(t: float) -> float:
+	var day_ := float(Coin.cfg.rent.every_seconds)
+	var share_ := float(Coin.cfg.day.night_from)
+	return (floorf(t / day_) * share_ + minf(fposmod(t, day_) / day_, share_)) * day_
+
+
+## How far one is as it is told to the player, 0 to 1.
+static func far(site: Dictionary) -> float:
+	return float(laid({"site": site})[0]) if site.has("secs") else share(site)
+
+
 ## The materials that are short: {good: [needed, there]}; {} = it can be built at once.
 static func short(price: Dictionary, stock: Dictionary) -> Dictionary:
 	var out := {}
@@ -49,6 +85,24 @@ static func wants(site: Dictionary) -> Dictionary:
 		var n := int(site.price.get(g, 0)) - int(site.get(g, 0))
 		if n > 0:
 			out[g] = n
+	return out
+
+
+## O11 step 6: how much of what it wants is set aside for it, on its way, or lies there and is built in at dawn: site.coming = {good: n}.
+static func on_way(site: Dictionary, good := "") -> int:
+	var n := 0
+	for g in GOODS:
+		n += int(site.get("coming", {}).get(g, 0)) if good == "" or good == g else 0
+	return n
+
+
+## What it still lacks: what it wants less what is on its way.
+static func lacks(site: Dictionary) -> Dictionary:
+	var out := {}
+	var want := wants(site)
+	for g in want:
+		if int(want[g]) > on_way(site, g):
+			out[g] = int(want[g]) - on_way(site, g)
 	return out
 
 
@@ -115,6 +169,11 @@ static func day_secs() -> float:
 ## [how much of it is laid by now, how much of it may be laid, how much is laid in a second, how much was laid when what came last came, 0 to 1 how far they are with that].
 static func laid(s: Dictionary) -> Array:
 	QuayLaying.ready()
+	if timed(s):                                               # N11
+		var t0 := float(s.site.t0)
+		var long := maxf(1.0, light(t0 + float(s.site.secs)) - light(t0))
+		var on_ := clampf((light(now()) - light(t0)) / long, 0.0, 1.0)
+		return [on_, 1.0, 1.0 / long, 0.0, on_]
 	var L: Dictionary = s.site if is_one(s) else s.get("laying", {})
 	if L.is_empty():
 		return [1.0, 1.0, 1.0, 1.0, 1.0]
@@ -157,33 +216,31 @@ static func kept(houses: Dictionary, keeps: Dictionary) -> Dictionary:
 	return out
 
 
-## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it); carry(site, good, n) -> how
-## many of n pieces the carriers can still take there today. Each site's "came" and "why" are set. Returns one {good: n} for each site.
-## why: "" / "no_stock" / "houses" / "keeps" / "carry" / "first", for the first material it wants. names = what each is called: the card says
+## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it).
+## Each site's "came" and "why" are set. Returns one {good: n} for each site.
+## why: "" / "no_stock" / "houses" / "keeps" / "first", for the first material it wants. names = what each is called: the card says
 ## which of them had the material that day. kept_ = kept(): the materials the player's own reserve holds back.
-static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callable, names := [], kept_ := {}) -> Array:
+static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], kept_ := {}) -> Array:
 	ready()
 	var out := []
 	var may := {}
 	var gone := {}                                             # a material somebody before has taken some of -> their names
 	for g in GOODS:
 		may[g] = int(cfg.a_day)
+		for site in sites:                                       # (O11 step 6: what was set aside before and is not built in yet counts)
+			may[g] = maxi(0, int(may[g]) - on_way(site, g))
 	for i in sites.size():
 		var site: Dictionary = sites[i]
 		site.days = int(site.get("days", 0)) + 1
 		site["came"] = {}
 		site["why"] = ""
 		site.erase("why_who")
-		var want := wants(site)
+		var want := lacks(site)
 		for g in want:
 			var n := mini(int(want[g]), mini(int(left[g]), int(may[g])))
 			var why := ""
 			if n <= 0:
 				why = "first" if gone.has(g) else ("no_stock" if int(stock.get(g, 0)) <= 0 else ("keeps" if kept_.has(g) else "houses"))
-			else:
-				n = clampi(int(carry.call(site, g, n)), 0, n)
-				if n <= 0:
-					why = "carry"
 			if n > 0:
 				site.came[g] = n
 				left[g] = int(left[g]) - n
@@ -245,18 +302,27 @@ static func colour() -> Color:
 static func card(site: Dictionary, name: String, town: String, rest := "") -> String:      # (rest = its last lines, for what is no quay)
 	ready()
 	var W: Dictionary = cfg.words
-	var t := PackedStringArray([str(W.head) % [name, floori(share(site) * 100.0)]])
+	var t := PackedStringArray([str(W.head) % [name, floori(far(site) * 100.0)]])
+	if site.has("secs"):                                       # N11: nothing is brought to it
+		t.append(str(W.timed))
+		return "\n".join(t)
 	var want := wants(site)
 	for g in GOODS:
 		if int(site.price.get(g, 0)) > 0:
 			t.append(str(W["in"]) % [str(g).capitalize(), int(site.get(g, 0)), int(site.price[g]), int(want.get(g, 0))])
 	if int(site.price.get("coin", 0)) > 0:
 		t.append(str(W.coin) % int(site.price.coin))
+	if BuildLive.orders.has(str(site.get("key", ""))):         # O11 step 8: what is put by, on its way and lies there stands under this, crate by crate (CarryRows)
+		if rest != "":
+			t.append(rest)
+		return "\n".join(t)
+	if on_way(site) > 0:
+		t.append(str(W.on_way) % words(site.coming))
 	if int(site.get("days", 0)) <= 0:
 		t.append(str(W.today))
 	elif not (site.get("came", {}) as Dictionary).is_empty():
 		t.append(str(W.came) % words(site.came))
-	else:
+	elif why_words(site, town) != "":                          # (O11 step 6: no reason: today's has just been set aside)
 		t.append(str(W.none) % why_words(site, town))
 	t.append(str(W.rest) % int(cfg.a_day) if rest == "" else rest)
 	return "\n".join(t)
@@ -269,7 +335,6 @@ static func why_words(site: Dictionary, town: String) -> String:
 		"no_stock": return str(W.why_no_stock) % [g, town]
 		"houses": return str(W.why_houses) % [town, g]
 		"keeps": return str(W.why_keeps) % [town, int(site.get("why_n", 0)), g]
-		"carry": return str(W.why_carry)
 		"first": return str(W.why_first) % str(site.get("why_who", ""))
 	return ""
 

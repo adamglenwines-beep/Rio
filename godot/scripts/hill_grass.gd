@@ -64,11 +64,11 @@ static func ground_look(m: ShaderMaterial, yes: bool) -> void:
 
 
 func _share() -> float:
-	return float(cfg.quality.get(Quality.level, [1.0, 1.0])[0])
+	return float(Quality.numbers("plants").grass[0])
 
 
 func _far() -> float:
-	return float(cfg.quality.get(Quality.level, [1.0, 1.0])[1])
+	return float(Quality.numbers("plants").grass[1])
 
 
 ## One clump: single three-cornered blades leaning out of a patch. The way a blade is wide goes in its normal.
@@ -206,6 +206,9 @@ func _lay(e: Array) -> void:
 		var near_built := field.plots.lane_at(Vector2(x0 + s * 0.5, z0 + s * 0.5)) != 0 or cover.wear_at(Vector2(x0 + s * 0.5, z0 + s * 0.5)) > 0.0 \
 			or cover.wear_at(Vector2(x0, z0)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0)) > 0.0 or cover.wear_at(Vector2(x0, z0 + s)) > 0.0 or cover.wear_at(Vector2(x0 + s, z0 + s)) > 0.0 \
 			or field.ramps().on_ground().any(func(r): return (r.top as Vector2).distance_to(Vector2(x0 + s * 0.5, z0 + s * 0.5)) < s + float(r.s2) + 3.0)   # (R2: a ramp is narrower than a square)
+		var used := GroundCover.GroundUse.on()                # LOOK2
+		if used and not near_built:
+			near_built = [Vector2(x0 + s * 0.5, z0 + s * 0.5), Vector2(x0, z0), Vector2(x0 + s, z0), Vector2(x0, z0 + s), Vector2(x0 + s, z0 + s)].any(func(q: Vector2) -> bool: return cover.use.at(q) > 0.0)
 		var mid := Vector3(x0 + s * 0.5, out.y, z0 + s * 0.5)
 		var most := float(G.max_steep)                        # (the same limit as a rise over a metre, squared: quicker to ask of every clump)
 		var steepest := 1.0 / ((1.0 - most) * (1.0 - most)) - 1.0
@@ -268,7 +271,7 @@ func _lay(e: Array) -> void:
 			if bare > 0.70 - patches * luck:
 				continue
 			if near_built:
-				var wear := cover.wear_at(p)
+				var wear := cover.use.bare_at(p) if used else cover.wear_at(p)      # LOOK2: as the ground is painted
 				if wear > worn * luck or field.plots.lane_at(p) != 0:
 					continue
 			if field.cut_at(p):
