@@ -10,3 +10,4 @@
 | TREE1 (the stone pine with real needles, one round) | 11:50 | Opus 5.6 | high |
 | LOOK1, then LOOK3 (light sliders; calmer piazza stones) | 11:50 | Opus 5.6 | medium |
 | LOOK2 (the ground shows use) | 11:50 | Opus 5.6 | medium |
+| PL1 (easier placing of buildings) | 12:20 | Opus 5.6 | high |
