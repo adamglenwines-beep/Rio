@@ -55,6 +55,10 @@ static func of_landing(T: Dictionary, L: Dictionary) -> Array:
 		_add(out, T, ["p1:" + house], "person", good, way)
 		return out
 	_add(out, T, range(int(L.get("mules", 0))).map(func(i): return "m%d:%s" % [i + 1, house]), "mule", good, way)
+	if crew == "works":                                        # O11 step 5: what a kiln or a mill has made: nobody lives there, so it is the town's, and the nearest family's when nobody comes
+		_town(out, T, good, way)
+		_add(out, T, L.get("fetch", []), "person", good, way, true)
+		return out
 	if crew == "porters":                                      # K3: a boat route's load: nobody's own, so the town's porters take it
 		_add(out, T, _many("porter:%d", int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0))), "person", good, way)
 	if out.is_empty():
@@ -71,16 +75,17 @@ static func of_landing(T: Dictionary, L: Dictionary) -> Array:
 	return out
 
 
-## Who takes goods from a store house to a stall: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
+## Who takes goods from a store house to a stall, a workshop, a building site: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
 static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	var out := []
 	var good := str((li.get("goods", ["fish"]) as Array)[0])
 	var way := "%s>%s" % [str(li.from), str(li.to)]
-	_add(out, T, _many("mule:%s:%%d" % str(li.from), int(li.get("mules", 0))), "mule", good, way)
+	_add(out, T, _many("mule:%s:%%d" % (str(li.of) if str(li.get("of", "")) != "" else str(li.from)), int(li.get("mules", 0))), "mule", good, way)   # (step 6: of = the store house in which it is set aside)
 	if out.is_empty():
 		_town(out, T, good, way)
 	if bool(li.get("cart", false)):
 		_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way)
+	_add(out, T, li.get("own", []), "person", good, way, true)   # step 5: who needs it there, when nobody has come for long
 	return out
 
 
@@ -162,7 +167,7 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 			best = g
 			best_id = c[1]
 			fill = f
-	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room}
+	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room, "help": bool(best.get("help", false))}
 
 
 # ---------------------------------------------------------------- who is out

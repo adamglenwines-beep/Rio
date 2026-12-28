@@ -202,7 +202,7 @@ func _begin_three() -> void:
 	if not HarbourSite.is_one(s):
 		return
 	check(int(b.purse) == 5000 - int(want.coin), "its coin is paid at once")
-	check(int(b.stock.stone) + int(s.site.stone) == 10 and int(s.site.stone) <= 10, "what the town can spare goes in (%d of 10)" % int(s.site.stone))
+	check(int(b.stock.stone) + int(s.site.stone) + HarbourSite.on_way(s.site, "stone") == 10 and int(s.site.stone) <= 10, "what the town can spare is set aside for it (%d of 10)" % HarbourSite.on_way(s.site, "stone"))
 	check(str(f.note).begins_with("Marked out the quay"), "and it says so")
 	if say:
 		print("  quay, begun: ", f.note, "  houses want ", f.houses_want(0))
@@ -421,7 +421,7 @@ func _one_more() -> void:
 		if f.game_ui.get_node_or_null("AskBox") != null:           # N32: the question before it goes
 			await m.play("play_test")._in_press("Answer0", f.game_ui.get_node("AskBox"))
 	await _frames(6)
-	check(f.services.size() == n - 1 and int(b.stock.stone) == 2 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
+	check(f.services.size() == n - 1 and int(b.stock.stone) == 4 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone that was in it, the 2 that lay aside for it and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
 	if say:
 		print("  given up: ", f.note)
 	await _key(KEY_ESCAPE)
@@ -535,6 +535,8 @@ func _upgrades_first() -> void:
 			var said := ""
 			if not own and went < 0 and (id == "" or way == "clicked every day"):
 				if id == "":
+					if f.ready_houses(0).is_empty():
+						print("NONE READY day ", d, " way ", way, " sites ", f.sites, " orders ", BuildLive.orders, " works ", BuildingWorks.list, " T ", LiveFish.towns.get(0, {}).get("places"), LiveFish.towns.get(0, {}).get("loads"))
 					id = str(f.ready_houses(0)[0])
 				f.approve_all_upgrades(0)                          # N6: at the well; one house alone is refused while the town is short
 				said = str(f.upgrade_short.get(0, ""))
