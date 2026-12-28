@@ -34,7 +34,6 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
-	KeptWays.reset()                                          # LD1
 	ComesIn.reset()                                           # N35: the boats' ways into their berths
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
@@ -65,7 +64,7 @@ const FIELD := [
 	"_grow_warn",
 	# open cards and what was said
 	"picked", "popup_at", "popup_half", "_card_for", "well_tab", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
-	"dock_tab", "dock_pick", "dock_box", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
+	"dock_tab", "dock_pick", "dock_box", "store_side", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
 	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "live_parking",
