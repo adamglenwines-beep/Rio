@@ -135,6 +135,7 @@ func _pictures(h: String) -> void:
 		var score: int = (c.here as Dictionary).size() * 2 + (c.coming as Dictionary).size() * 3 + (c.waits as Array).size()
 		if not kinds.has(k) or score > int(kinds[k][0]):
 			kinds[k] = [score, s]
+	m.get_viewport().disable_3d = true                       # (cards need no town behind them: ten times as quick)
 	for k in kinds:
 		f._fill_service_popup(kinds[k][1])
 		f.picker.visible = true
@@ -154,18 +155,21 @@ func _pictures(h: String) -> void:
 		f.picker.visible = true
 		await _snap("%s_house_%s" % [h, k])
 	f.close_picker()
+	m.get_viewport().disable_3d = false
 	for g in QA.arg("map", "stone,pottery").split(",", false):
 		Track.good = g
 		f.track_view.look_now()
 		var o: Vector2 = Towns.book(tid).at
 		var v := QA.arg("view", "%f,%f,35,-52,110" % [o.x, o.y]).split(",")
 		QA.look(m, Vector3(float(v[0]), f.height(float(v[0]), float(v[1])), float(v[1])), float(v[2]), float(v[3]), float(v[4]))
-		await _snap("%s_map_%s" % [h, g], 40)
+		await _snap("%s_map_%s" % [h, g], 14)
 	Track.good = ""
+	m.get_viewport().disable_3d = true
 	for g in QA.arg("graph", "stone,fish").split(",", false):
 		f.game_ui.production.open(g)
 		await _snap("%s_graph_%s" % [h, g], 20)
 	f.game_ui.production.close()
+	m.get_viewport().disable_3d = false
 	print("CarryScreens: words of who carries: ", " | ".join(_lines(tid)))
 
 
@@ -183,6 +187,7 @@ func _lines(tid: int) -> PackedStringArray:
 
 
 func _snap(name: String, frames := 12) -> void:
+	print("CarryScreens: picture ", name)
 	for i in frames:
 		await m.get_tree().process_frame
 	await RenderingServer.frame_post_draw
