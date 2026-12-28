@@ -1,6 +1,6 @@
-AT='/home/user/wt/fps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fps'
-LIMIT=3420
+AT='/home/user/wt/worn'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-worn'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/fps/p-high.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/fps/pics.gd' '--days=-5' '--shot=/tmp/claude-0/s/694582732614/scratchpad/fps/shots/p-high.jpg' '--views=high' '--only=nothing;012: all;mild;corners;shapes;only;tilt' '--all' '--counts')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/worn/c4.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ground_use.gd' '--qasave=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/worn/c4' '--cost' '--spots=1' '--turns=24' '--height=usual')
+export QUIET='900'

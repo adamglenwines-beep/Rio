@@ -1,5 +1,4 @@
 shader_type spatial;
-#include "res://shaders/first_pass.gdshaderinc"
 // H2 (stone and quay run): the worked stone of a Level 1 house: door and window surrounds, sills, string courses, cornices
 // and corner stones. One colour (the wall's own, paler for trims), worn and a little uneven. With `course` above 0 each
 // corner stone, that many metres high in its piece, has its own light and warmth. Numbers: data/level1_look.json trims.
@@ -25,7 +24,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	vec3 an = abs(wnrm);
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x + wpos.z, wpos.y);
 	vec3 n1 = texture(noise_tex, uv * 0.13 + vec2(0.17, 0.41)).rgb;
@@ -48,5 +46,4 @@ void fragment() {
 	SPECULAR = 0.2;
 	vec3 b2 = texture(noise_tex, uv * 1.7).rgb;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((b2 - 0.5) * 0.4 + (n3 - 0.5) * 0.3, 0.0)).xyz);
-	}
 }
