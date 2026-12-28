@@ -65,10 +65,10 @@ static func apply() -> void:
 		Coin.cfg.day[k] = float(D[k])
 	var S: Dictionary = cfg.speed
 	NewTime.on = true
-	NewTime.cfg["speed"] = {"person": float(S.person), "child": float(S.person), "mule": float(S.mule), "cart": float(S.cart), "handcart": float(S.handcart)}
+	NewTime.cfg["speed"] = {"person": float(S.person), "child": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
 	Movers.cfg["speed"] = {"people": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
 	var LD: Dictionary = cfg.loads                             # RC2: loads for one trip
-	LiveFish.cfg.loads = {"child": int(LD.child), "person": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart), "handcart": int(LD.handcart)}
+	LiveFish.cfg.loads = {"child": int(LD.child), "person": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}
 	for k in ["water_hours", "seller_out", "seller_back"]:   # the other people's hours, for the new dusk
 		Movers.cfg[k] = (cfg.others_night if night_looks_only else cfg.others)[k]
 	Movers.cfg["per_trip"] = {"people": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}   # (what hands and carts are drawn with)
