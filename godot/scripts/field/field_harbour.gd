@@ -3884,6 +3884,10 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 			if dd <= bd:
 				bd = dd
 				parent = s
+	if parent != null and bd > 0.0 or parent != null and parent.has("lip"):   # BW1: a click on a breakwall means the wall, though a pier starts close by
+		var on_wall := breakwalls().at_spot(first, 2.0)
+		if not on_wall.is_empty() and (first - (parent.at as Vector2)).dot(parent.get("dir", Vector2.ZERO)) < float(parent.get("lip", 0.0)) + 0.2:
+			parent = null
 	var at := first
 	var dir := Vector2(1, 0)
 	var sea := Vector2.ZERO
@@ -4458,11 +4462,18 @@ func _wall_click() -> void:
 			wall_bent.append(quays().curved)
 			var line := wall_line()
 			wall_why = wall_check(line, wall_pts)
+			_wall_seen = _wall_key(line)
 			_wall_tint_make()
 			note = str(W.preview) % [Breakwall.length(line), int(Breakwall.cost(Breakwall.length(line)).stone), wall_why if wall_why != "" else (wall_short(line) if wall_short(line) != "" else str(W.next))]
 		wall_ms = Time.get_ticks_msec() - t0
 	_draw_preview()
 	_status()
+
+
+## BW1: what the last look at a wall was for (wall_check): the same corners in the same town need no second one when he finishes it.
+var _wall_seen := 0
+func _wall_key(line: Array) -> int:
+	return hash([line, services.size(), SeaRocks.sig(), plots.lines.size(), PlotField.hill])
 
 
 ## L4: Enter or a right-click: build the wall as drawn, if it may be built.
@@ -4474,8 +4485,10 @@ func wall_finish() -> bool:
 		wall_bent = []
 		_draw_preview()
 		return true
+	var _fn := FreezeLog.now()
 	var line := wall_line()
-	var why := wall_check(line, wall_pts)
+	var why := wall_why if _wall_seen == _wall_key(line) else wall_check(line, wall_pts)   # (looked at when the last corner was clicked)
+	_fn = FreezeLog.fine("wall: may it stand", _fn)
 	if why != "":
 		note = why
 		if game_ui:
@@ -4505,8 +4518,10 @@ func wall_finish() -> bool:
 	services.append(placed)
 	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
+	_fn = FreezeLog.fine("wall: put there", _fn)
 	_pier_sig = "-"
 	_sync_pier_blocks()
+	_fn = FreezeLog.fine("wall: the boats' map", _fn)
 	wall_pts = []
 	wall_bent = []
 	wall_tint = []
@@ -4514,6 +4529,7 @@ func wall_finish() -> bool:
 	for e in breakwalls().all():                              # G5: who can get on to it
 		if e[0] == placed:
 			note += " " + breakwalls().words(e[1])
+	FreezeLog.fine("wall: who gets on to it", _fn)
 	if game_ui:
 		game_ui.toast(note)
 	_built_out(placed)                                         # boats plan their courses round it
