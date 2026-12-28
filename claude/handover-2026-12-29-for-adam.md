@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.506).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.508).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -47,6 +47,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.504, vegetables, wood, wicker and iron (AS1, parts 2 and 3):** six vegetables from your cut-outs; 38 things with real wood, weave or iron; a new bench and a new cafe table with chairs.
 - **v1.505, no stop a moment after a road or a building:** about a second after such a click one picture took 0.15 s in the test town and 1.1 to 1.4 s in a town of 271 families (cloud); now under 0.15 s.
 - **v1.506, big test towns and the C++ test (O15):** three towns of 271, 469 and 633 families for you to load; reports in `docs/reports/big-towns.md` and `docs/reports/cpp-test.md`. Four small mends found on the way are in this version.
+- **v1.507, the ground round placed buildings (FS1):** they stand closer to a lane or house, get things that suit them, and paving where the ground is level. A church's bare terrace is paved.
+- **v1.508, the house card (UI3):** as in the picture you approved. The three tabs are gone; everything they had is in the boxes beside the card.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -131,6 +133,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Things, decided for you:** the wood is lighter than on Gemini's sheet; the cafe table's top is dark iron as on that sheet, no longer white marble.
 - **Stops, decided for you:** none that you see.
 - **C++, for you to decide:** I would leave it out. It gives the same game, but only about 2 thousandths of a second a picture in big towns, and every such rule would have to be kept twice. The four mends in the scripts do more; I put them in without asking, as nothing you see or count changes.
+- **Placed buildings, decided for you:** no paving on slopes. The first version had it, and its small walls looked like ruins. Quays, the osteria, the trade post, stalls and kilns get nothing.
+- **House card, decided for you:** it always stands at the left and the view moves aside once; each family's surname belongs to its house; the two boxes to let houses move up by themselves are at the foot of the Upgrade box; the Osteria stands under Town.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -214,6 +218,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Furniture, what falls short:** three makers can still use up a town's timber if few houses cut wood, or if a boat takes timber away every day. In one test 2 to 5 families went without a piece although some lay ready. The trading ship buying furniture was not tried in play.
 - **Needed per day, what falls short:** the line is often red at dawn, because what is made in a day is also used in a day. Luxuries have no picture yet.
 - **What High costs on your PC, one thing at a time (test 012, usual view, of 58 thousandths of a second):** simpler shapes sooner saves 9, dark corners off 8, shadow edges 3, shadows 2, small things and people 2: about 24 together, so about 30 pictures a second, with full size and fine edges kept. Added up, not yet measured together.
+- **The made town of 633 families on your PC (test 014, v1.496):** 12 pictures a second at High, 13 at As now, at 1x. At 10x it stops all the time. The processor sets the pace; v1.505 and v1.506 help there and are not yet timed on your PC.
 - **The made town of 271 families on your PC (test 013, v1.496):** 15 pictures a second at High, 18 at As now, both at 1x. At As now it is your processor that sets the pace there, no longer the card.
 - **Speed on your PC, late town, test 011 (v1.495 against v1.496, three turns each):** at High 16 pictures a second at 1x in both; at As now 26 before and 24 after every good was carried live. At 10x it stood still longer than a quarter of a second 1 time in three days before, 4 times after (0.3 s and 1.8 s in all; longest 0.4 to 0.5 s). At High the graphics card takes 63 of the 64 ms: the target of 30 is missed by half.
 - **Who delivers where, what falls short:** in the scripted game with mixed loads about 5% fewer families came by day 90, cause not found (one run each). Changing a lane stops a very big town for 1.5 to 3.6 s (cloud); that was so before. A cart serving two boats at one quay was not tried by itself.
@@ -221,6 +226,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Things, what falls short:** tomatoes show less red from a height; the fruit on the market stalls is still plain; the small pictures on the gap buttons still show the old plants; not timed on your graphics card.
 - **Stops, what falls short:** in a very big town the click itself is still slow, as it was before: 0.5 to 0.9 s for a shrine, 1.5 to 1.9 s for a road (cloud). The day's end is 3 to 15 ms longer than in v1.495.
 - **Big towns, what falls short:** at High your graphics card is the limit, and nothing here helps that. The first 20 to 60 seconds after loading a big town are still slow.
+- **Placed buildings, what falls short:** on Borgo's slopes most of them change little: in one test town 5 of 20 got paving of their own. The store house in the picture looks as it did before.
+- **House card, what falls short:** in tight lanes the picture of a tall house shows mostly its neighbours; a long Upgrade box can cover the house in the town.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -281,6 +288,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.504 | AS1 | Opus 5.6, medium | 13 / 81 | 3.1 | 1 | **351,000** |
 | v1.505 | Stops2 | Opus 5.6, high | 14 / 101 | 2.2 | 1 | **365,000** |
 | v1.506 | O15 | Opus 5.6, high | 42 / 278 | 7.3 | 1 | **366,000** |
+| v1.507 | FS1 | Opus 5.6, medium | 19 / 158 | 3.6 | 2 | **366,000** |
+| v1.508 | UI3 | Opus 5.6, high | 22 / 165 | 2.9 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -324,4 +333,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.502 | Who delivers where; mixed loads | [the map, the marks, the carts](../docs/progress/adam-feedback-2026-12-28/o12-who-carries-and-where-to.jpg) | Smaller marks where many arrows meet |
 | v1.503 | Dock card, New town page | [pick a spring](../docs/progress/adam-feedback-2026-12-28/ui6-spring.jpg), [too few boats](../docs/progress/adam-feedback-2026-12-28/ui6-few.jpg), [ready](../docs/progress/adam-feedback-2026-12-28/ui6-ready.jpg) | Something for the empty space under Wood |
 | v1.504 | Vegetables; wood, wicker, iron | [vegetables](../docs/progress/adam-feedback-2026-12-28/as1-vegetables.jpg), [in a plot](../docs/progress/adam-feedback-2026-12-28/as1-vegetables-in-town.jpg), [things](../docs/progress/adam-feedback-2026-12-28/as1-things.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/as1-things-in-town.jpg) | More red on the tomatoes; real fruit on the stalls |
+| v1.507 | The ground round placed buildings | [usual height](../docs/progress/adam-feedback-2026-12-28/fs1-ground-1.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/fs1-ground-2.jpg) | More of it on slopes, without small walls |
+| v1.508 | The house card | [beside the approved picture](../docs/progress/adam-feedback-2026-12-28/ui3-house-card-beside-mockup.jpg) | Hide the neighbours in the picture of the house |
 <!-- looks rows end -->
