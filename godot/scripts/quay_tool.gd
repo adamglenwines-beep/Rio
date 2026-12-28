@@ -1308,10 +1308,13 @@ func ground(s: Dictionary) -> Dictionary:
 		if Array(Ramps.shape(r)).any(func(q): return Quay.away(s.poly, q) < 0.3):
 			blocks.append(Ramps.shape(r))
 	var spots := PackedVector2Array()
+	var doors_ := []                                            # KA9: whoever goes to a building here goes to its door
 	for o in f.services:
+		if o.has("on_quay") and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
+			doors_.append(OnQuay.door(o))
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
 			spots.append(o.at)
-	return {"at": s.at, "y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks, "spots": spots, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
+	return {"at": s.at, "y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks, "spots": spots, "doors": doors_, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
 
 
 ## Bollards along the water and heaps of gear along the back: [{"props": [[id, version, spot, turn, height], ...], "at", "poly"}].

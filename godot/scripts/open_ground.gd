@@ -23,6 +23,7 @@ var after := PackedVector2Array()
 var first := 0                              # its first corner's number
 var gates := PackedInt32Array()             # the points where lanes come on to it
 var spots := PackedVector2Array()           # what stands on it and is walked to (a well, stalls)
+var doors := []                             # KA9: of those, the ones with a door of their own (OnQuay.door)
 var spot_first := 0                         # the first spot's number
 
 
@@ -44,6 +45,7 @@ static func of(shape: Dictionary) -> OpenGround:
 		for k in n:
 			G.outline.append(at + Vector2.from_angle(TAU * k / n) * (float(shape.rim[k]) if shape.has("rim") else float(shape.get("edge_r", 0.0))))
 	G.outline = simple(G.outline, 0.12)
+	G.doors = shape.get("doors", [])
 	if G.outline.size() < 3:
 		return G
 	if Geometry2D.is_polygon_clockwise(G.outline):
@@ -276,6 +278,11 @@ static func smooth(path: PackedVector2Array, grounds: Array) -> PackedVector2Arr
 	if p.size() < 2:
 		return path
 	for G: OpenGround in grounds:
+		if not G.doors.is_empty():                               # KA9
+			p = OnQuay.to_door(p, G.doors)
+			p.reverse()
+			p = OnQuay.to_door(p, G.doors)
+			p.reverse()
 		if G.away(p[0]) < float(cfg.reach):
 			p[0] = G.stop(p[1], p[0])
 		if G.away(p[p.size() - 1]) < float(cfg.reach):

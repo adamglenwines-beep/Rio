@@ -1,0 +1,273 @@
+extends RefCounted
+## KA9 (28 Dec 2026): every placed building once on a straight, a curved and a cornered quay, with the real mouse, in a new town of the script's own. Looks whether it stands
+## wholly on the paving with its door free, whether people get to that door, whether berths and ways on are what they were, and whether all of it is the same after a save and a load.
+##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --plotdraw --askplots
+##     --qa=res://tests/qa/on_quay.gd [--shapes=straight,curved,cornered] [--out=<dir>: pictures too (PC renderer)]
+const QA := preload("res://tests/qa/qa.gd")
+const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 20)]
+const SHAPES := {
+	"straight": [[Vector2(113.3, -31), Vector2(113, -4)], [false]],
+	"curved": [[Vector2(101, 40), Vector2(108, 30), Vector2(110, 20), Vector2(108, 8)], [true, true, true]],
+	"cornered": [[Vector2(103, -40), Vector2(112, -37), Vector2(113, -8), Vector2(103, -6)], [false, false, false]]}
+const SLOT := "on-quay"
+static var loading := {}
+var m
+var f
+var play
+var out := ""
+var checks := 0
+var bad := 0
+var quay := {}
+var was := {}                               # the quay before anything stood on it
+var tally := []
+
+
+func check(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		bad += 1
+		print("QUAY FAILED: %s (the game says: %s)" % [what, str(f.note).replace("\n", " / ")])
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await m.get_tree().process_frame
+
+
+func run(main) -> void:
+	m = main
+	f = m.field
+	play = m.play("play_test")
+	out = QA.arg("out", "")
+	m.get_viewport().disable_3d = true
+	if not loading.is_empty():
+		var L := loading
+		loading = {}
+		checks = L.checks
+		bad = L.bad
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path(SLOT)))
+		await _frames(20)
+		check(_all() == L.all, "all stands as it did after a save and a load")
+		quay = f.quays().standing()[0]
+		await _emptied(str(L.shape))
+		_end()
+		return
+	f.set_tool("select")
+	f.new_game()
+	f.place_service("fountain", Vector2(66, -66))
+	Towns.book(0).purse = 90000
+	for k in ["stone", "wood", "lime"]:
+		Towns.book(0).stock[k] = 9000
+	f.plots.add_path(LANE, false)
+	f.place_service("dock", Vector2(104, -52))
+	f.refresh()
+	f.finish_steps()
+	f.show_town(0)
+	Growth.speed = "paused"
+	QuayLaying.on()
+	QuayLaying.cfg["at_once"] = false
+	await _frames(6)
+	var shapes := QA.arg("shapes", "straight,curved,cornered").split(",")
+	for shape in shapes:
+		await _quay(shape)
+		if quay.is_empty():
+			continue
+		await _all_kinds(shape, shape == shapes[-1])
+	_end()
+
+
+func _end() -> void:
+	print("On a quay: %d checks, %d failed: %s" % [checks, bad, "PASS" if bad == 0 else "FAIL"])
+	m.get_tree().quit(0 if bad == 0 else 1)
+
+
+func _at(q: Vector2) -> Vector2:
+	return m.get_viewport().get_camera_3d().unproject_position(Vector3(q.x, maxf(PlotField.height(q.x, q.y), 0.0), q.y))
+
+
+## The quay, drawn with clicks.
+func _quay(shape: String) -> void:
+	var S: Array = SHAPES[shape]
+	await play._in_look((S[0][0] + S[0][-1]) * 0.5, 75.0, 0.0)
+	await play._in_build("quay")
+	for i in S[0].size():
+		if i > 0 and f.quays().curved != S[1][i - 1]:
+			f.quays().bend(S[1][i - 1])
+		await play._in_click(_at(S[0][i]))
+	await play._in_key(KEY_ENTER)
+	await _frames(6)
+	f.finish_steps()
+	var Q: Array = f.quays().standing()
+	quay = Q[0] if not Q.is_empty() else {}
+	check(not quay.is_empty(), "%s: the quay is built" % shape)
+	if quay.is_empty():
+		return
+	check(f.quays().joined(quay), "%s: a way leads on to it" % shape)
+	was = _quay_is()
+	print("QUAY %s: %.0f m2, ways on: %s" % [shape, quay.area, f.quays().ways(quay).map(func(w): return w.kind)])
+
+
+func _quay_is() -> Dictionary:
+	return {"poly": str(quay.poly), "ways": str(f.quays().ways(quay).map(func(w): return [w.kind, w.pts])), "berths": str(f.moorings().room_words(f.quays().hosts(quay)))}
+
+
+func _all() -> String:
+	return str(f.services.map(func(s): return [s.kind, s.at, s.get("face"), s.get("turn"), s.get("on_quay"), s.get("y"), s.get("poly")])) + str(f.quays().ways(f.quays().standing()[0]).map(func(w): return [w.kind, w.pts]))
+
+
+func _kinds() -> Array:
+	var out_ := []
+	for g in f.game_ui.build_groups():
+		for k in g.kinds:
+			if OnQuay.knows(k) and not out_.has(k):
+				out_.append(k)
+	out_.sort_custom(func(a, b): return _size(a) > _size(b))
+	return out_
+
+
+func _size(kind: String) -> float:
+	var R := OnQuay.room(kind)
+	return (R[2] - R[0]) * (R[3] - R[1])
+
+
+## A place on the quay where the game would let this kind stand, or INF.
+func _place(kind: String) -> Vector2:
+	var box := Quay.box_of(PackedVector2Array(quay.poly))
+	var n := 16
+	for k in n * n:
+		var i := (k * 37) % (n * n)
+		var p := box.position + box.size * Vector2((i % n + 0.5) / n, (i / n + 0.5) / n)
+		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(quay.poly)) and str(OnQuay.fit(f, kind, p, 0).why) == "" and f.place_service(kind, p, false, true) == "":
+			return p
+	return Vector2.INF
+
+
+func _all_kinds(shape: String, last: bool) -> void:
+	var kinds := _kinds()
+	var put := []
+	var n := 0
+	for kind in kinds:
+		var p := _place(kind)
+		if p == Vector2.INF and not put.is_empty():
+			await _pictures(shape, put)
+			await _emptied(shape)
+			put = []
+			p = _place(kind)
+		if p == Vector2.INF:
+			check(false, "%s: no room for a %s, even on the empty quay" % [shape, kind])
+			continue
+		await play._in_look(p, 60.0, 0.0)
+		var why: String = await play._in_build(kind)
+		check(why == "", "the card of a %s: %s" % [kind, why])
+		await play._in_move(_at(p))
+		await _frames(2)
+		var g: Dictionary = f._ghost.duplicate()
+		check(str(g.get("why", "none")) == "", "%s: the ghost of a %s says it may stand there: %s" % [shape, kind, g.get("why", "no ghost")])
+		if out != "" and n % 6 == 0:
+			await _ghost_picture(shape, kind, g)
+		var many: int = f.services.size()
+		var t0 := Time.get_ticks_usec()
+		await play._in_click(_at(p))
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		await play._in_key(KEY_ESCAPE)
+		f.finish_steps()
+		check(f.services.size() == many + 1, "%s: the click builds the %s" % [shape, kind])
+		if f.services.size() != many + 1:
+			continue
+		n += 1
+		var s: Dictionary = f.services[-1]
+		put.append(s)
+		_looks(shape, s, g)
+		print("QUAY %s %s at %s, click %.0f ms" % [shape, kind, s.at, ms])
+	await _pictures(shape, put)
+	if last:
+		loading = {"checks": checks, "bad": bad, "all": _all(), "shape": shape}
+		f.save_game(SLOT)
+		f.load_game(SLOT)
+		await _frames(600)                                      # (it goes on in the new game)
+		return
+	await _emptied(shape)
+
+
+func _looks(shape: String, s: Dictionary, g: Dictionary) -> void:
+	var name := "%s, %s" % [shape, s.kind]
+	var poly := PackedVector2Array(quay.poly)
+	check((s.at as Vector2).distance_to(g.at) < 0.5 and absf(angle_difference(float(s.get("face", INF)), float(g.get("face", INF)))) < 0.05, "%s: it stands where its ghost stood" % name)
+	check(s.has("on_quay") and absf(float(s.y) - float(quay.y_deck)) < 0.001 and not Stands.has(s), "%s: flat on the paving" % name)
+	var own := OnQuay.door(s)[3] as PackedVector2Array
+	check(Geometry2D.clip_polygons(own, poly).is_empty(), "%s: wholly on it" % name)
+	var now := _quay_is()
+	for k in now:
+		check(now[k] == was[k], "%s: the quay's %s is what it was: %s -> %s" % [name, k, was[k].left(300), now[k].left(300)])
+	check(f.cannot_remove(f.services.find(quay)) != "", "%s: the quay cannot be taken away" % name)
+	check(f.placed_at(s.at) == f.services.size() - 1, "%s: a click on it is on the building" % name)
+	# from the lane to its door, through nothing
+	var D := OnQuay.door(s)
+	var w: PackedVector2Array = Movers.route(f.walk_map(), Vector2(92.5, -46), s.at)
+	check(w.size() > 1 and w[w.size() - 1].distance_to(D[2]) < 0.2, "%s: whoever goes there ends at its door (%s)" % [name, w[w.size() - 1].distance_to(D[2]) if w.size() > 1 else "no way"])
+	var solid := []
+	for o in f.services:
+		if o.has("on_quay"):
+			solid.append(PackedVector2Array(PlotField.turned_rect(o.at, 1.3, 0.7, PlotField.svc_yaw(o)) if Towns.is_stall(str(o.kind)) else PlotField.service_solid(o, -0.08)))
+	var through := 0
+	for i in w.size() - 1:
+		for q in solid:
+			if not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([w[i], w[i + 1]]), q).is_empty():
+				through += 1
+	check(through == 0, "%s: the way there goes through nothing (%d)" % [name, through])
+	var back: PackedVector2Array = Movers.route(f.walk_map(), s.at, Vector2(92.5, -46))
+	check(back.size() > 1 and back[0].distance_to(D[2]) < 0.2, "%s: and whoever leaves comes out of its door" % name)
+
+
+func _emptied(shape: String) -> void:
+	for i in range(f.services.size() - 1, -1, -1):
+		if f.services[i].has("on_quay"):
+			f.remove_service(f.services[i].at, f.services[i])
+	f.finish_steps()
+	if not was.is_empty():
+		check(_quay_is() == was, "%s: the empty quay is what it was" % shape)
+
+
+func _ghost_picture(shape: String, kind: String, g: Dictionary) -> void:
+	f.preview_mi.visible = true
+	_eye(g, 24.0)
+	m.get_viewport().disable_3d = false
+	await QA.snap(m, "%s/ghost-%s-%s.jpg" % [out, shape, kind], 5)
+	m.get_viewport().disable_3d = true
+	await play._in_look(g.at, 60.0, 0.0)
+
+
+func _eye(s: Dictionary, dist: float) -> void:
+	var yaw := PlotField.svc_yaw(s)
+	var d := PlotField.door_dir(str(s.kind), yaw)
+	QA.look(m, Vector3(s.at.x + d.x * 1.5, float(quay.y_deck) + 1.0, s.at.y + d.y * 1.5), rad_to_deg(atan2(d.x, d.y)) + 35.0, -24.0, dist)
+
+
+func _pictures(shape: String, put: Array) -> void:
+	if out == "" or put.is_empty():
+		return
+	for n in m.field.game_ui.get_children():
+		if n is CanvasItem or n is CanvasLayer:
+			n.visible = false
+	var hidden: bool = m.field.game_ui.hidden
+	QA.prep(m, 11.0)
+	m.get_viewport().disable_3d = false
+	var mid := Vector2.ZERO
+	for q in quay.poly:
+		mid += q / quay.poly.size()
+	QA.look(m, Vector3(mid.x, 1.5, mid.y), 60.0, -38.0, 62.0)
+	await QA.snap(m, "%s/%s-all-%s.jpg" % [out, shape, put[0].kind], 5)
+	for s in put:
+		_eye(s, 17.0 + 1.1 * sqrt(_size(str(s.kind))))
+		await QA.snap(m, "%s/%s-%s.jpg" % [out, shape, s.kind], 5)
+	m.get_viewport().disable_3d = true
+	m.field.game_ui.hidden = hidden
+	for nm in ["UI"]:
+		if m.get_node_or_null(nm):
+			m.get_node(nm).visible = true
+	m.field.get_node("PlotUI").visible = true
+	for n in m.field.game_ui.get_children():
+		if n is CanvasItem or n is CanvasLayer:
+			n.visible = true
+	m.field.game_ui.update()
+	await _frames(4)
