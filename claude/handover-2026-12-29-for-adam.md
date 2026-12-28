@@ -95,6 +95,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.533, Godot 4.8 (K6):** the game has moved. Same looks, same results. Your steps and the way back: `docs/reports/godot-4.8.md`.
 - **v1.534, faults between the new things (REV1):** nothing to try; four faults are gone.
 - **v1.535, the sack truck (HC2):** build a dockhouse and watch a dockworker unload a trader's boat.
+- **v1.536, light sliders (LOOK4):** Test tools, tab Look, "Light sliders". Click Morning, Noon or Late and move the sliders; then "Keep this".
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -209,6 +210,7 @@ His own saved games and his own Graphics setting are not touched.
 
 
 - **v1.535, sack truck:** he pushes it when empty too; with several goods only the one he has most of is seen; the dockhouse card says "sack trucks".
+- **v1.536, light:** the hours held are 7:20, 12:00 and 16:40; the new sliders stop where the picture would go black or white.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -330,6 +332,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Godot 4.8, what falls short:** nobody has run it on Windows or on your card yet. One person reported that a game started from Godot on Windows 11 shows as "not responding".
 - **From the review, not mended:** deleting a pier in a big town still stops the game for 0.7 to 0.9 s, and store houses at the water's edge stand on a plain grey block.
 
+- **v1.536, light:** at 16:40 a hill in front of the sun can shade a whole town, as it does without the sliders. In the cloud the lowest sun at noon took 6% longer a picture.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -428,6 +431,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.533 | K6 | Opus 5.6, medium | 2 / 15 | 0.5 | 1 | **310,000** |
 | v1.534 | REV1 | Opus 5.6, high | 14 / 107 | 2.5 | 1 | **366,000** |
 | v1.535 | HC2 | Opus 5.6, medium | 9 / 47 | 1.1 | 2 | **315,000** |
+| v1.536 | LOOK4 | Opus 5.6, medium | 9 / 73 | 1.5 | 1 | **276,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
