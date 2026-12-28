@@ -152,8 +152,8 @@ func _sum(tid: int, why: String, days: int) -> int:
 func _say(tid: int, d: int) -> void:
 	var n: Dictionary = f.need_tally([tid], "furniture")
 	var T: Dictionary = LiveFish.towns[tid]
-	print("Furniture: day %d, town %d: wanted %d got %d; made %d fetched %d; lying %d; timber %d; rent %d; level 4 houses %d" % [d, tid, int(n.wanted), int(n.got), _sum(tid, "made", 1), _sum(tid, "bought", 1), int(LiveFish.there(T).get("furniture", 0)),
-		int(Towns.book(tid).stock.get("wood", 0)), int(Towns.book(tid).last_rent), int(f.town_sum[tid].levels.get(4, 0))])
+	print("Furniture: day %d, town %d: wanted %d got %d; made %d fetched %d; lying %d; timber %d; rent %d; level 4 houses %d; %s" % [d, tid, int(n.wanted), int(n.got), _sum(tid, "made", 1), _sum(tid, "bought", 1), int(LiveFish.there(T).get("furniture", 0)),
+		int(Towns.book(tid).stock.get("wood", 0)), int(Towns.book(tid).last_rent), int(f.town_sum[tid].levels.get(4, 0)), _lacking(tid)])
 
 
 func _makers(tid: int) -> int:
@@ -162,6 +162,24 @@ func _makers(tid: int) -> int:
 		if h.kind != "annex" and int(h.get("town", 0)) == tid and str(h.get("use", "home")) == "furniture_maker":
 			n += int(Play.homes.get(Play.plot_id(h), 0))
 	return n
+
+
+## The families that ask for a piece and have none: how many, and of those how many live too far from every maker.
+func _lacking(tid: int) -> String:
+	var T: Dictionary = LiveFish.towns[tid]
+	var can := {}
+	for e in T.plan.get("fetch", {}).get("furniture", []):
+		can[e[0]] = true
+	var n := 0
+	var far := 0
+	for hid in f.fam_by_house:
+		if int(f.house_town.get(hid, -1)) == tid:
+			for fam in f.fam_by_house[hid]:
+				if fam.needs.has("furniture") and not bool(fam.needs.furniture.met):
+					n += 1
+					if not can.keys().any(func(k): return str(k).begins_with(str(hid) + "/")):
+						far += 1
+	return "%d families lack one, %d of them out of reach" % [n, far]
 
 
 func _state(tid: int) -> Array:

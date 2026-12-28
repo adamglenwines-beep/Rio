@@ -177,6 +177,12 @@ func _init() -> void:
 	var came := int(day(1).got) + int(day(2).got)
 	ok(came == 5, "five pieces lie in the store house: five families fetch them there (%d)" % came)
 	imported = false
+	# two makers, all pieces at the far one: they stay there for the families, whatever boat comes
+	fresh(0)
+	LiveFish._put(T, "land:m2#furniture", [[9, 0, "furniture"]])
+	var two := {"landings": [{"house": "m#furniture", "good": "furniture"}, {"house": "m2#furniture", "good": "furniture"}]}
+	Furniture.plan(T, {"fetch": {"furniture": [[5.0, "m", "h00", [0, 1, 2, 3, 4, 5, 6]], [50.0, "m2", "h00", [0, 1, 2, 3, 4, 5, 6]]]}}, two, func(_k, i): return "store:%d" % i)
+	ok(int(two.landings[1].keep) == 7 and int(two.landings[0].keep) == 0, "seven families are due: seven of the nine at the second maker's stay (%d, %d)" % [int(two.landings[0].keep), int(two.landings[1].keep)])
 	# 8. a save in the middle of the day: the same goes on as if it had not been saved
 	var ends := []
 	for save in [false, true]:
