@@ -94,7 +94,7 @@ func run(m_) -> void:
 				continue
 			see(own, shot[2], shot[1])
 			await QA.snap(m, "%s/%s-%s.jpg" % [out, own.fill, shot[0]])
-			print("Gaps: a picture %s %s" % [own.fill, shot[0]])
+			print("Gaps: a picture %s %s: %d triangles, %d draw calls" % [own.fill, shot[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	if "shore" in only:                                             # the gap nearest to the sea, filled, with the shore before it
 		var by := all.duplicate()
 		var from_sea := func(g) -> float: return Array(g.poly).map(func(q): return Island.coast(q.x, q.y)).min()
