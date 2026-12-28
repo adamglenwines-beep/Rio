@@ -159,6 +159,14 @@ func _wait() -> void:
 		WorkerThreadPool.wait_for_task_completion(id)
 
 
+func _lay(W: TerraceWalls, w: Dictionary, keys: Dictionary) -> void:
+	if Terraces.wall(w.id).is_empty():
+		return
+	W.own_lay(w, keys)
+	if not Terraces.new_of(w).is_empty():                      # (TH1: its height is being changed since this was asked for)
+		W.own_no_stones(int(w.id), keys)
+
+
 ## Everything at once.
 func all_now() -> void:
 	while _set_up and busy():
@@ -269,7 +277,7 @@ func _made() -> void:
 		for w in Terraces.walls:
 			# (one beside or above it too: the ground at its foot is another)
 			if w.isle == i and not J.soft and not Terraces.under_way(w) and Terraces.new_of(w).is_empty() and (not W.own.has(w.id) or W.own[w.id].mark != TerraceWalls.own_mark(w) or J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects((w.box as Rect2i).grow(1)))):
-				_steps.append(["stones", func(): if not Terraces.wall(w.id).is_empty(): W.own_lay(w, keys[i])])
+				_steps.append(["stones", func(): _lay(W, w, keys[i])])
 	_steps.append(["shown", func():
 		for e in ready_:
 			(e[0] as MeshInstance3D).mesh = e[1]

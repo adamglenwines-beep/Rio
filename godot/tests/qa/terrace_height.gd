@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_build.gd"
 ## TH1 (29 Dec 2026): the height of a terrace, all with real clicks: a new wall as a plan at each height, dropped, drawn again, built; one that stands made higher and lower,
 ## planted; refused with the reason; two above each other; a game saved with a plan up and while a wall is being made higher, loaded, and a new game.
-##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_height.gd [--do=new,again,no,two,time,save] [--out=DIR] [--nopics]
+##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_height.gd [--do=new,again,no,two,vines,stairs,time,save] [--out=DIR] [--nopics]
 ## `three` and `beside` are the pictures (the PC renderer). `save` goes last: it loads a game. Lines begin with "Tool"; the last says how many were not right.
 static var _after := {}
 
@@ -32,7 +32,7 @@ func run(main) -> void:
 	await _frames(5)
 	m.sun_follows = false
 	m._set_time(10.5)
-	for what in QA.arg("do", "new,again,no,two,time,save").split(","):
+	for what in QA.arg("do", "new,again,no,two,vines,stairs,time,save").split(","):
 		print("Tool: ---- ", what)
 		await call("_do_" + what)
 		if not _after.is_empty():
@@ -59,6 +59,10 @@ func _drawn(K, a: float, b: float) -> void:
 
 
 func _begin(stone := 900) -> int:
+	for i in 1500:                                             # (the drawing of the terraces gets ready some seconds after the game opens)
+		if f.terrace_view._set_up:
+			break
+		await _frames(1)
 	_quick(true)
 	await _town([])
 	_stock(stone)
@@ -284,6 +288,74 @@ func _do_two() -> void:
 	_bare(false)
 
 
+# ---- vines: they stand on the ground as it goes up under them
+func _do_vines() -> void:
+	var K: int = await _begin()
+	await P._in_press("Terrace_Vines")
+	await _wall(K, -14.0, 14.0)
+	await _finish_walls()
+	var id := int(_stands_().id)
+	await P._in_press("Terrace_Height")
+	await P._in_click(P._in_at(_flat_at_(K, 0.0)))
+	await _frames(5)
+	await P._in_press("Terrace_high_2")
+	await P._in_press("Terrace_build")
+	f.terrace_view.all_now()
+	var W: TerraceWalls = f.terrace_view.walls[int(_stands_().isle)]
+	for share in [0.0, 0.5]:
+		if share > 0.0:
+			await _laid_to(_stands_(), share)
+		var n := 0
+		var off := 0.0
+		for key in W.own[id].vines:
+			var V: Dictionary = W.own[id].vines[key]
+			for i in V.xf.size():
+				n += 1
+				off = maxf(off, absf((V.xf[i] as Transform3D).origin.y + 0.03 - PlotField.height(V.at[i].x, V.at[i].y)))
+		check(n > 10 and off < 0.12, "%d vines at %.1f, at most %.2f m off the ground" % [n, share, off])
+	await _shot("vines_half")
+	await _finish_walls()
+	check(str(Terraces.wall(id).crop) == "vines" and not (W.own[id].vines as Dictionary).is_empty(), "and they grow on it: %s" % T().said)
+
+
+# ---- his own stairs at the edge of a terrace go up with it
+func _do_stairs() -> void:
+	var K: int = await _begin()
+	await _wall(K, -14.0, 14.0)
+	await _finish_walls()
+	f.stairs().patience_ms = 1000.0
+	f.set_tool("logistics")
+	await _frames(3)
+	await P._in_press("Logistics_stairs")
+	await _cam(spot, 60, -50, 30)
+	var foot := _on(K, 0.0)
+	await _stairs_click(P, foot + Terraces.grad(0, foot).normalized() * 0.3)
+	var list: Array = f.stairs().on_ground()
+	check(list.size() == 1, "his stairs at the terrace: %d (%s)" % [list.size(), f.note])
+	if list.is_empty():
+		return
+	print("Tool: his stairs: up to %.2f m, the terrace is %.2f" % [float(list[0].y), Terraces.top_of(_stands_())])
+	await _tool("terrace")
+	await _cam(spot, 60, -60, 70)
+	await P._in_press("Terrace_Height")
+	await P._in_click(P._in_at(_flat_at_(K, -6.0)))
+	await _frames(5)
+	check(T().plans.up, "the terrace is a plan: %s" % T().said)
+	await P._in_press("Terrace_high_2")
+	await P._in_press("Terrace_build")
+	await _laid_to(_stands_(), 0.5)
+	await _shot("stairs_half")
+	await _finish_walls()
+	f.finish_steps()
+	list = f.stairs().on_ground()
+	check(list.size() == 1 and absf(float(list[0].y) - Terraces.top_of(_stands_())) < 0.1, "they go up with it: %s, the terrace is %.2f" % [list.map(func(F): return snappedf(F.y, 0.01)), Terraces.top_of(_stands_())])
+	await P._in_key(KEY_ESCAPE)
+	_bare(true)
+	await _cam(_on(K, 0.0), 78, -24, 24)
+	await _shot("stairs_done")
+	_bare(false)
+
+
 # ---- what the clicks and the pictures cost
 func _do_time() -> void:
 	var K: int = await _begin()
@@ -409,6 +481,7 @@ func _do_beside() -> void:
 			await _shot("%s_%s" % [tag, v[0]])
 		_bare(false)
 	await _tool("select")                                      # (the wash of what grows where goes with the tool)
+	await _frames(90)
 	await views.call("old")
 	await _tool("terrace")
 	await _cam(spot, 60, -60, 70)

@@ -217,9 +217,13 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 
 ## N17: the stones of a wall that is being built, for scripts/terrace_laying.gd: {what and where -> its lists}. They are not among the walls' own batches.
 func works_lay(w: Dictionary) -> Dictionary:
+	var had = own.get(w.id)                                    # (TH1: of a wall that gives way to another one: what grows on it stays as it is)
+	own.erase(w.id)
 	own_lay(w, {})
 	var many: Dictionary = own[w.id].many
 	own.erase(w.id)
+	if had != null:
+		own[w.id] = had
 	return many
 
 
