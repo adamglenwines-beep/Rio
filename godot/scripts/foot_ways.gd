@@ -1580,7 +1580,7 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 		"buoy":
 			var key := [sp.at, b.get("from", sp.at), drop]
 			if not _shore.has(key):
-				_shore[key] = _ashore(sp.at, b.get("from", sp.at), drop)
+				_shore[key] = _ashore.call(sp.at, b.get("from", sp.at), drop, Callable())
 			return _shore[key]
 		"deck":                                                 # HarbourMaster._land: a step in from the edge; but a long boat at the wide head may have its middle beside the narrow walkway
 			for L in _lines:
@@ -1628,13 +1628,34 @@ func past_bow(p: Vector2) -> PackedVector2Array:
 	return out
 
 
+## step_out() for a boat at a buoy found ahead, a little at a time (`breathe`: true = nobody wants it any more). False: broken off. If the ways or the beach change meanwhile nothing is kept.
+func ashore_ahead(sp: Dictionary, b: Dictionary, breathe: Callable) -> bool:
+	if str(sp.how) != "buoy":
+		return true
+	var home: Vector2 = b.get("from", sp.at)
+	var drop: Vector2 = b.get("drop", sp.at)
+	var key := [sp.at, home, drop]
+	if _shore.has(key):
+		return true
+	var seen := [_seen, solid_key, f._walk_marks()]
+	var at = await _ashore(sp.at, home, drop, breathe)
+	if at == null:
+		return false
+	if seen == [_seen, solid_key, f._walk_marks()]:
+		_shore[key] = at
+	return true
+
+
 ## The place on the beach for a boat at `at`: near where they go, and not too far to row; `home` if there is no such place near.
-func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
+## `breathe`: asked now and then; true = broken off (null).
+func _ashore(at: Vector2, home: Vector2, drop: Vector2, breathe: Callable):
 	var A: Dictionary = cfg.ashore
 	var step := float(A.every)
 	var n := int(float(A.buoy) / step)
 	var found := []
 	for iz in range(-n, n + 1):
+		if breathe.is_valid() and await breathe.call():
+			return null
 		for ix in range(-n, n + 1):
 			var p := (at / step).round() * step + Vector2(ix, iz) * step
 			if p.distance_to(at) > float(A.buoy) or Island.coast(p.x, p.y) < -1.0 or Island.coast(p.x, p.y) > float(A.shore):
@@ -1651,6 +1672,8 @@ func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
 		if tried > 24:
 			break
 		tried += 1
+		if breathe.is_valid() and await breathe.call():
+			return null
 		if Movers.route(f.walk_map(), e[1], drop).size() >= 2 and f.households.hooks(e[1], f.households.y_of(e[1])).any(func(h): return dry(e[1], f.households._p[int(h[0])])):
 			return e[1]
 	return home
