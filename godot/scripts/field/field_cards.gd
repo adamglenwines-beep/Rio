@@ -397,7 +397,7 @@ func open_terrace(w: Dictionary) -> void:
 	terraces().picked = w.id
 	var C := terraces().card(w)
 	var mid := Terraces.at_length(w.line, Terraces.lengths(w.line), float(w.len) * 0.5)
-	popup_at = Vector3(mid.x, Terraces.top_of(w) + 1.0, mid.y)
+	popup_at = Vector3(mid.x, (w.K + 1) * Terraces.H + 1.0, mid.y)
 	popup_half = 4.0
 	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	picker.grow_horizontal = Control.GROW_DIRECTION_END

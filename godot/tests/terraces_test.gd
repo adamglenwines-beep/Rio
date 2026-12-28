@@ -348,10 +348,9 @@ func _cream() -> void:
 		if M.bytes[i + 1] > 0:
 			continue
 		var cream := int(M.bytes[i] > 127)
+		var d := Terraces.Draft.new(c.at, Callable(), c.K)
 		n[cream] += 1
-		can[cream] += int(Terraces.heights().any(func(high) -> bool:      # (TH1: at one height or another)
-			var d := Terraces.Draft.new(c.at, Callable(), c.K, {}, null, high)
-			return d.why == "" and (d.along(0, 20.0).ok or d.along(1, 20.0).ok)))
+		can[cream] += int(d.why == "" and (d.along(0, 20.0).ok or d.along(1, 20.0).ok))
 	print("Terraces: the map of the height lines took %d ms; of %d spots on cream lines %d can begin a wall, of %d on red ones %d" % [took, n[1], can[1], n[0], can[0]])
 	ok("a cream line keeps its promise", n[1] >= 1000 and can[1] >= n[1] * 0.97, "%d of %d" % [can[1], n[1]])
 	ok("and red is red", can[0] <= n[0] * 0.05, "%d of %d" % [can[0], n[0]])

@@ -17,9 +17,7 @@ static func cfg() -> Dictionary:
 static func last_part(w: Dictionary, was: float) -> Dictionary:
 	var B := cfg()
 	var long := float(w.len) - float(w.skip[0]) - float(w.skip[1])
-	var old := Terraces.old_of(w)                              # TH1: a higher wall takes longer, and one that is made higher or lower only as long as the part that is new
-	var much := absf(Terraces.high_of(w) - (0.0 if old.is_empty() else Terraces.high_of(old))) / Terraces.H
-	return {"was": was, "t0": HarbourSite.now(), "secs": clampf(long * float(B.per_m) * much, float(B.whole_secs[0]), float(B.whole_secs[1])) * (1.0 - was)}
+	return {"was": was, "t0": HarbourSite.now(), "secs": clampf(long * float(B.per_m), float(B.whole_secs[0]), float(B.whole_secs[1])) * (1.0 - was)}
 
 
 ## Metres of the work from end to end: until the last stone of the top row and the last of the fill are in their place.

@@ -112,7 +112,7 @@ static func of_wall(w: Dictionary, kind: String) -> Dictionary:
 	var sown := 0.0
 	var full := 0.0
 	for q in ws:
-		if ws[q] > 0.5 and h[q] > w.K * Terraces.H + Terraces.LEAN and h[q] < Terraces.top_of(w):      # (the same squares as in Terraces.area)
+		if ws[q] > 0.5 and h[q] > w.K * Terraces.H + Terraces.LEAN and h[q] < (w.K + 1) * Terraces.H:      # (the same squares as in Terraces.area)
 			all += 1.0
 			var l := level_of(value_on(w.isle, kind, Vector2(q % n, q / n) - Vector2(s.half, s.half)))
 			sown += 1.0 if l > NONE else 0.0
