@@ -509,7 +509,6 @@ func build(P: Dictionary) -> String:
 		var shop := f.works_spot(tid)
 		placed["laying"] = HarbourSite.last_part(float(P.area), 0.0, (P.pts[-1] as Vector2).distance_to(shop) < (P.pts[0] as Vector2).distance_to(shop))
 	f.services.append(placed)
-	LastActs.did("built: " + str(placed.kind), placed.at)
 	f._save_services()
 	f.quays_changed()
 	drop()

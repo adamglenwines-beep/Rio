@@ -714,17 +714,9 @@ func _build_sites(delta: float) -> void:
 			_carry[tid] = 1.0
 			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
 				_carry[tid] = site_carry_speed(tid)
-		var carry := float(_carry[tid]) if not BuildLive.on() else 1.0
+		var carry := float(_carry[tid])
 		s.t = float(s.t) + delta * GameClock.times() * carry
-		var o := BuildLive.home(s.id)                           # O11 step 6: ground and frame at once, the walls rise with the stone and wood that has come
-		if not o.is_empty():
-			var B: Dictionary = Play.cfg.building
-			var came := BuildLive.share(str(o.key))
-			s.t = float(s.t) if came >= 1.0 else minf(float(s.t), maxf(float(o.t), float(B.seconds) * lerpf(float(B.footing), float(B.walls), came)))
-			o["t"] = float(s.t)
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
-			if not o.is_empty() and BuildLive.supplied(str(o.key)):
-				BuildLive.used(str(o.key))
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
@@ -3170,27 +3162,20 @@ func _draw_works() -> void:
 	if sig == _works_sig:
 		return
 	_works_sig = sig
-	var me := pace.begin("works")
 	var t0 := Time.get_ticks_usec()
-	var old := works_node
-	if BuildingWorks.list.is_empty() or not show_houses:
+	if works_node != null:
+		works_node.queue_free()
 		works_node = null
-		if old != null:
-			old.queue_free()
+	if BuildingWorks.list.is_empty() or not show_houses:
 		return
-	var node := Node3D.new()                                  # (put up beside the old one, unseen, a few houses in each picture)
-	node.name = "BuildingWorks"
-	node.visible = false
-	add_child(node)
+	works_node = Node3D.new()
+	works_node.name = "BuildingWorks"
+	add_child(works_node)
 	var W: Dictionary = BuildingWorks.cfg
 	var bay := float(W.bay_m)
 	for h in plots.houses:
 		if str(h.get("kind", "")) == "annex" or not BuildingWorks.has(house_id(h)):
 			continue
-		if pace.over() and await pace.gone("works", me):
-			node.queue_free()
-			_works_sig = ""
-			return
 		var poly: Array = h.poly
 		var faces: Array = h.get("faces", [])
 		var y0 := float(h.get("floor_y", height((h.m as Vector2).x, (h.m as Vector2).y)))
@@ -3213,13 +3198,9 @@ func _draw_works() -> void:
 			var lift := 0.0
 			while lift < top - 0.5:
 				for k in bays:
-					PropKit.add(node, "site_scaffold", Vector3(start.x + d.x * bay * k, y0 + lift, start.y + d.y * bay * k), rad_to_deg(atan2(-d.y, d.x)), "Bay")
-				PropKit.add(node, "site_scaffold", Vector3(start.x + d.x * bay * (bays - 1), y0 + lift, start.y + d.y * bay * (bays - 1)), rad_to_deg(atan2(-d.y, d.x)), "End")
+					PropKit.add(works_node, "site_scaffold", Vector3(start.x + d.x * bay * k, y0 + lift, start.y + d.y * bay * k), rad_to_deg(atan2(-d.y, d.x)), "Bay")
+				PropKit.add(works_node, "site_scaffold", Vector3(start.x + d.x * bay * (bays - 1), y0 + lift, start.y + d.y * bay * (bays - 1)), rad_to_deg(atan2(-d.y, d.x)), "End")
 				lift += float(W.lift_m)
-	if old != null:
-		old.queue_free()
-	works_node = node
-	node.visible = true
 	works_ms = int((Time.get_ticks_usec() - t0) / 1000)
 
 
@@ -4433,7 +4414,6 @@ func repaint() -> void:
 
 
 func _sync_houses() -> void:
-	var me := pace.begin("houses")
 	var want := {}
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
@@ -4457,45 +4437,29 @@ func _sync_houses() -> void:
 		if not ps.is_empty():
 			h.key += "p" + (ps.Terracotta as Color).to_html(false)
 		want[h.key] = h
-	if hill and show_houses and _bases_sig != _bases_key():          # H2
-		_draw_bases()
-	var fresh := {}                                            # key -> [the house, its spec, avoid]: built unseen, a few in each picture; what stood there stands until all are ready
-	for key in want if show_houses else {}:
-		if house_nodes.has(key):
-			continue
-		if not fresh.is_empty() and pace.over() and await pace.gone("houses", me):
-			for k in fresh:
-				(fresh[k][0] as Node).queue_free()
-				if fresh[k][3] == null:                        # (as it was: the shades are given out in this order again)
-					(want[k] as Dictionary).erase("shade")
-				else:
-					want[k]["shade"] = fresh[k][3]
-			return
-		var h: Dictionary = want[key]
-		var shade = h.get("shade")
-		if h.has("cottage"):
-			fresh[key] = [_cottage_node(h), {}, -1, shade]
-		else:
-			var avoid := _neighbour_shade(h, key, want)
-			var spec := house_spec(h, key, avoid)
-			var kept := spec.duplicate(true)
-			fresh[key] = [build_house.call(spec), kept, avoid, shade]
-		(fresh[key][0] as Node3D).visible = false
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
 			house_nodes[key].queue_free()
 			house_nodes.erase(key)
 			house_drawn.erase(key)
 	_drop_sites()
+	if hill and show_houses and _bases_sig != _bases_key():          # H2
+		_draw_bases()
 	if not show_houses:
 		return
-	for key in fresh:
+	for key in want:
+		if house_nodes.has(key):
+			continue
 		var h: Dictionary = want[key]
-		house_nodes[key] = fresh[key][0]
-		(fresh[key][0] as Node3D).visible = true
-		if not h.has("cottage"):
-			house_drawn[key] = {"spec": fresh[key][1], "avoid": fresh[key][2]}   # A5: what this house was built from
-			window_facts(h, key)
+		if h.has("cottage"):
+			house_nodes[key] = _cottage_node(h)
+			_house_stage(h, key)
+			continue
+		var avoid := _neighbour_shade(h, key, want)
+		var spec := house_spec(h, key, avoid)
+		house_drawn[key] = {"spec": spec.duplicate(true), "avoid": avoid}   # A5: what this house was built from
+		house_nodes[key] = build_house.call(spec)
+		window_facts(h, key)
 		_house_stage(h, key)
 	_stage_new = false
 	_stood = {}                                                # O4 (pad_fronts)
@@ -4665,15 +4629,14 @@ func _house_stage(h: Dictionary, key: String) -> void:
 	if stages_on():
 		var hid := house_id(h)
 		var site = _site_for(hid)
-		var under := BuildLive.home(hid) if site == null else {}   # O11 step 6: still going up when the game was saved
-		if site == null and (_stage_new and not _built.has(hid) or not under.is_empty()):
+		if site == null and _stage_new and not _built.has(hid):
 			var hs := h
 			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
 				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
 				hs = h.duplicate()
 				hs["poly"] = Cottages.rect(h.cot_at, float(h.cot_yaw), CM.walls)
 				hs["floors"] = int(CM.floors[0])
-			site = _start_site(hs, key, float(under.get("t", 0.0)))
+			site = _start_site(hs, key)
 		if site != null:
 			site.key = key
 			(house_nodes[key] as Node3D).visible = false

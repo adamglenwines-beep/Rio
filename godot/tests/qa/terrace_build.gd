@@ -268,7 +268,6 @@ func _do_laid() -> void:
 
 # ---- N17: too little stone: begun all the same, the rest day by day
 func _do_short() -> void:
-	(RealCarry.cfg.live_build as Dictionary)["on"] = false           # (O11 step 6: its days are made by hand, without hours in which somebody could carry; that is tested in build_live_test and harbour_sites)
 	at_once = false
 	_quick(true)
 	await _town([])

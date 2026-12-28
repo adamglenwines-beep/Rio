@@ -1179,31 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.488 · F1 keeps a fault
-- **See a fault? Press F1.** The game stands still and a small box opens with one line for a few words. **Enter** keeps the report, **Esc** keeps nothing. The line may stay empty. A short sign says "Kept", and the game goes on at the speed it had.
-- It works at any moment: with a tool in hand, a card or a question open, the game paused, or while you type somewhere else. What you type in the box sets nothing off in the game.
-- **What is kept**, in a folder of its own for each report: the picture as it was before the box opened, a save of the town, and a text with your words, the version, the day and hour, the speed, the camera, the tool, what the mouse pointed at, the switches you changed, the last freezes, and what you did in the last ten minutes (tools, buttons, clicks on the map, built, deleted, functions, routes, speed, trade settings). It is a list to read, not a replay.
-- It takes none of your ten slots, leaves the autosave alone, and does not change where you saved last.
-- **Handing over:** Menu, "Fault reports: 3 new". That puts the new ones into one zip file and opens its folder. Put that file in a chat. Nothing is sent by itself, and nothing is deleted.
-- Pressing F1 stops the game for less time than a save by hand: in the cloud about 26 ms against 64 to 81 ms.
-- **For Code, to open a report:** `godot --path godot -- "--report=<the zip file>"` opens the newest report in it; `"--report=<the zip file>/<name of a report>"` a certain one (their names are printed); a report's folder works too. The town is loaded, the camera stands where his did and the clock is stopped (the space bar lets it go on at his speed). The report's text is printed. The autosave is off for that run. With `--qa=<script>` a check or picture script runs on that town. **Reports hold his towns: they go to `Rio-reference` only, never into this repo and never to GitHub's machines** (`.gitignore` leaves them out).
-- Files: `scripts/fault_report.gd`, `scripts/last_acts.gd` (the list: one line, `LastActs.did(...)`, where he does something), `data/fault_report.json` (the key, how many minutes, the words). Checks: `tests/fault_report_test.gd`, `tests/qa/fault_report.gd`.
-- Picture: `docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg`.
-
-## v1.487 · Fewer stops
-A measurement on Adam's own PC had shown more and longer stops than some versions ago. This version takes them away again. Nothing in the game's rules changes: the same
-town played on for three days by the old and the new version ends exactly alike.
-
-- **The one long stop soon after loading** came from the first look at who walks where: every way round the terrace walls was searched for at that one moment. These ways are now looked
-  up beforehand, a few in each picture, and a long search can pause and go on in the next picture.
-- **The plan of the day** is made the same way: first it is asked which ways it will need, those are found over several pictures, and only then is the plan made. The ways to houses
-  being built are found ahead too.
-- **"Houses" stopped more often** since the ground's goodness was brought in: for every house and every terrace wall all the fields were gathered anew. They are gathered once now.
-- Houses that are drawn again, and the scaffolding round them, are built out of sight over several pictures. The old ones stand until the new ones are ready.
-- A picture that has already had much to do is no longer given more: work that can wait goes into the next one, but it never waits longer than 20 pictures.
-- The numbers are in `data/play.json`, block `spread`: `ways_ms`, `crowded_ms`, `crowded_most`.
-- For testing: `tests/qa/frozen_minutes.gd` knows `--secs=` for a short look.
-
 ## v1.486 · Buildings sit in their slope, on a stone terrace
 - **Placed buildings stand halfway up their slope** (N26). The floor lies halfway between the lowest and the highest ground under the building. Behind, the hill is cut away, with a low stone wall that holds it back. In front, the building stands on a walled terrace of stone. This goes for the chapel, store house, cistern, lighthouse, both mule stables and the cart shed. On nearly level ground (less than 30 cm of fall) nothing changes. No extra price.
 - **A way in.** Steps lead from the terrace down to the ground, or from a higher lane down on to it. Stables and the cart shed first look for a level way in from the side, where the hill is as high as the floor. People, mules and carriers go that way.

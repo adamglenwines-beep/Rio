@@ -49,6 +49,11 @@ func _toast() -> String:
 	return str(f.game_ui.toast_label.text) if f.game_ui.toast_panel.visible else ""
 
 
+## All a town has of a good of the stock: in its store houses, on its quay, at the makers' doors, on the way.
+func _has(tid: int, good: String) -> int:
+	return int(Towns.book(tid).stock.get(good, 0)) + int(StockLive.outside(LiveFish.towns[tid]).get(good, 0))
+
+
 ## So many seconds of the game's clock, the way the game itself lets them pass.
 func _secs(n: float) -> void:
 	var left := n
@@ -202,7 +207,7 @@ func _GONE() -> void:
 		var node: Node3D = f._route_boats.get(int(r.id))
 		if bool(r.get("sails", false)) and node != null and node.has_meta(&"way_now") and node.get_meta(&"way_now")[2] == "out" and float(node.get_meta(&"way_now")[1]) >= 0.5:
 			break
-	var stone := int(b.stock.stone) + int(r.get("aboard", 0))
+	var stone := _has(0, "stone") + int(r.get("aboard", 0))
 	var ids: Array = Routes.list.slice(n0).map(func(x): return int(x.id))
 	var seen := {}
 	for id in ids:
@@ -213,14 +218,18 @@ func _GONE() -> void:
 	await pt._in_look(at, 60.0)
 	await pt._in_click(pt._in_at(at))
 	await _frames(4)
+	print("  the well's card: %s" % [f.picker_box.find_children("*", "Button", true, false).map(func(q): return (q as Button).text)])
 	for c in f.picker_box.find_children("*", "Button", true, false):
 		if (c as Button).text.contains("Take it away"):
 			await pt._in_click(c.get_global_rect().get_center())
 			break
 	await _frames(4)
+	if f.game_ui.get_node_or_null("AskBox") != null:           # (N32: the question before it goes)
+		await pt._in_press("Answer0", f.game_ui.get_node("AskBox"))
+		await _frames(4)
 	check(f.town_sites().is_empty(), "the well is taken away (%s)" % f.note)
 	check(Routes.list.size() == n0, "its routes are gone at once")
-	check(int(b.stock.stone) == stone, "all the stone is back in the town (%d of %d)" % [int(b.stock.stone), stone])
+	check(_has(0, "stone") == stone, "all the stone is back in the town, on its quay or in its store (%d of %d)" % [_has(0, "stone"), stone])
 	var homing := Chart.trips.filter(func(t): return t.has("home"))
 	check(homing.size() == 2, "both boats sail home")
 	for t in homing:
@@ -258,7 +267,7 @@ func _N37() -> void:
 	await _load(4, 10)
 	var at := Vector2(18.0, -529.0)
 	await _build_on("fountain", at)
-	check(Voyages.list.size() == 1, "the first boat sails with the well's stone (%s)" % str(f.note))
+	check(Voyages.list.size() == 1, "the first boat is ordered with the well's stone (%s)" % str(f.note))
 	var tids: Array = f.town_sites().keys()
 	check(tids.size() == 1, "a town is being built")
 	if tids.is_empty():
@@ -307,6 +316,12 @@ func _N37() -> void:
 	# the boats land at their own time
 	var site: Dictionary = f.town_sites()[tid].site
 	var t0 := Coin.clock
+	var waits := 0
+	while Voyages.list.any(func(v): return v.has("loading")) and waits < 600:   # (O11 step 7: carriers bring their loads to the quay first)
+		await _secs(1.0)
+		waits += 1
+	print("  loaded after %d s: %s" % [waits, f.note])
+	check(waits < 600, "both boats are loaded")
 	await _secs(maxf(float(Voyages.list[0].secs), float(Voyages.list[1].secs)) + 1.0)
 	check(int(site.stone) == 6 and int(site.coin) == 10, "both boats have landed (%d stone, %d coin)" % [int(site.stone), int(site.coin)])
 	var day := 0

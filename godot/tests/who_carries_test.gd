@@ -41,17 +41,6 @@ func plan(rng: RandomNumberGenerator) -> Dictionary:
 			"good": ["stone", "clay", "fibre"][i], "keep": 0, "stock": true, "door_most": 20})
 	links.append({"from": "store:0", "to": "stall:9", "goods": ["fibre"], "eff": rng.randf_range(30, 160), "cart": false, "mules": 0, "fill": 2})
 	buys["fibre"] = range(30).map(func(i): return [float(i), "h%d" % i, 1, ["stall:9"]])
-	var spots := {}                                            # O11 step 5: a potter, a tailor and a kiln with a door of their own: supplied, used up at an hour, fetched by themselves when nobody comes; and the kiln's lime
-	var works := []
-	for i in 3:
-		var k := "in:%d" % i
-		spots[k] = Vector2(i, 20)
-		var takes: Dictionary = [{"clay": 1}, {"fibre": 1}, {"stone": 1}][i]
-		works.append({"key": k, "spot": spots[k], "kind": "lime_kiln" if i == 2 else "shop", "id": "g%d" % (i + 2), "takes": takes, "n": 1 if i == 2 else 2, "hour": 9.0 + 0.3 * i, "lands": ["works:k#lime"] if i == 2 else ["g%d#%s" % [i + 2, "pottery" if i == 0 else "wine"]]})
-		for s in ["store:0", "store:5"]:
-			links.append({"from": s, "to": k, "goods": takes.keys(), "eff": rng.randf_range(30, 400), "cart": false, "mules": 2 if s == "store:5" else 0, "fill": 4, "why": "workshops", "own": ["p1:x%d" % i], "keep_back": 2 if i == 0 else 0})
-	works[2].merge({"makes": 3, "good": "lime"})
-	landings.append({"house": "works:k#lime", "at": Vector2(2, 20), "n": 3, "own": [], "fams": 1, "to": "store:0", "eff": 90.0, "hour": 9.6, "ashore": 9.6, "good": "lime", "keep": 0, "stock": true, "crew": "works", "fetch": ["p1:x2"]})
 	var shoppers := []
 	for i in 30:
 		var o := []
@@ -60,7 +49,7 @@ func plan(rng: RandomNumberGenerator) -> Dictionary:
 				o.append({"stall": g[0], "good": g[1], "eff": rng.randf_range(20, 120)})
 		if not o.is_empty():
 			shoppers.append({"fam": "h%d/0" % i, "stall": o[0].stall, "eff": o[0].eff, "first": rng.randf() < 0.7, "options": o})
-	return {"works": works, "works_most": {"lime": 20}, "spots": spots, "landings": landings, "links": links, "shoppers": shoppers, "carriers": {"mule": 1, "cart": 1, "porter": 4}, "places": ["in:0", "in:1", "in:2", "store:0", "store:5", "stall:1", "stall:2", "stall:3", "salt:4", "stall:7", "stall:8", "stall:9"], "fallback": {}, "buys": buys,
+	return {"landings": landings, "links": links, "shoppers": shoppers, "carriers": {"mule": 1, "cart": 1, "porter": 4}, "places": ["store:0", "store:5", "stall:1", "stall:2", "stall:3", "salt:4", "stall:7", "stall:8", "stall:9"], "fallback": {}, "buys": buys,
 		"caps": {"stall:2|lemons": {"market": "", "good": "lemons", "most": 9}},
 		"salting": {"houses": [{"key": "salt:4", "at": "a", "ways": {"stall:1": 60.0, "store:0": 80.0, "land:f0": 100.0}, "store": "store:0", "eff": 60.0}], "sellers": {"stall:1": "h3"}}}
 
