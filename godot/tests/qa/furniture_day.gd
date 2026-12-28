@@ -5,6 +5,7 @@ const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
 var fails := 0
+var _at_five := {}                           # how each family stood late in the afternoon that was still due
 var _asked := {}                             # the families in yesterday's plan of who goes for furniture
 
 
@@ -77,7 +78,9 @@ func run(main) -> void:
 		since = _still(tid, since)
 		if d >= 6:                                               # (the makers begin with nothing: a week to catch up)
 			for id in since:
-				long += 1 if int(since[id]) > 1 and int(LiveFish.there(LiveFish.towns[tid]).get("furniture", 0)) > 0 else 0
+				if int(since[id]) > 1 and int(LiveFish.there(LiveFish.towns[tid]).get("furniture", 0)) > 0:
+					long += 0 if str(_at_five.get(id, "")).contains('"food"') else 1   # (its grown-up was out buying food until the evening: it goes the next day)
+					print("Furniture: (%s goes without for the %dth sunrise; at 17:00 it %s)" % [id, int(since[id]), str(_at_five.get(id, "was not in the plan"))])
 		await _frames(1)
 	# (28 Dec 2026: this asked for as many pieces a day as are wanted. A house that has just moved up asks at sunrise and has its piece by the evening, so one short is no fault; one that goes without while
 	# pieces lie ready is: families with no food for the day never went)
@@ -150,8 +153,18 @@ func run(main) -> void:
 
 
 func _day() -> void:
+	var was := 24.0
 	for i in 160:
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 160.0)
+		if was < 17.0 and f.live_hour() >= 17.0:                 # (after the last look at who goes: how each family stands that is still due)
+			var T: Dictionary = LiveFish.towns[int(Towns.active)]
+			_at_five = {}
+			for e in T.plan.get("fetch", {}).get("furniture", []):
+				if Furniture.due(T, "furniture", str(e[0])):
+					_at_five[str(e[0])] = "%s, crates in its larder %d, on the road %s; pieces at its doors %s" % ["has been shopping" if T.shopped.has(e[0]) else "has not been shopping", LiveFish._larder_n(T, str(e[0])),
+						str(T.loads.filter(func(ld): return str(ld.get("fam", "")) == str(e[0])).map(func(ld): return ["piece" if ld.has("piece") else "food", str(ld.leg), snappedf(float(ld.left), 0.1), snappedf(float(ld.arrive), 0.1)])),
+						str((e[1] as Array).map(func(o): return LiveFish.held_food(T, str(o[1]), "furniture")))]
+		was = f.live_hour()
 
 
 func _sum(tid: int, why: String, days: int) -> int:
