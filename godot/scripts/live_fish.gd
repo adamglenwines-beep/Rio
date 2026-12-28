@@ -347,6 +347,17 @@ static func _heaped(list: Array, items: Array) -> Array:
 		if int(b[0]) <= 0:
 			continue
 		var g := food_of(b)
+		var same := -1                                          # (most of the time its own heap is the first of its food: then nobody needs to know how long it keeps)
+		for i in list.size():
+			if food_of(list[i]) == g:
+				same = i
+				break
+		if same >= 0 and int(list[same][1]) == int(b[1]):
+			list[same][0] = int(list[same][0]) + int(b[0])
+			continue
+		if list.is_empty():
+			list.append([int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])
+			continue
 		var never := Keeping.keeps(g) < 0
 		var at := list.size()
 		for i in list.size():
@@ -464,15 +475,16 @@ static func _advance_events(T: Dictionary, hour: float) -> void:
 			return
 	if float(T.get("next", INF)) <= hour:
 		var D := LiveDay.of(T)
-		var gates := [float(Coin.cfg.day.dawn_hour), float(RealCarry.cfg.fish.others_from_hour)]
+		var dawn := float(Coin.cfg.day.dawn_hour)
+		var noon := float(RealCarry.cfg.fish.others_from_hour)
 		var guard := 0
 		while float(T.next) <= hour and guard < 20000:
 			guard += 1
-			T.hour = float(T.next)
-			for gate in gates:
-				if absf(float(T.hour) - gate) < 0.0001:
-					T["shop"] = true
-			if _go_on(T, float(T.hour), D):
+			var t := float(T.next)
+			T.hour = t
+			if absf(t - dawn) < 0.0001 or absf(t - noon) < 0.0001:
+				T["shop"] = true
+			if _go_on(T, t, D):
 				return
 	T.hour = maxf(float(T.hour), hour)
 
@@ -546,8 +558,10 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 			all.remove_at(over[i])
 	if D.back:                                                # walks back that are over are dropped
 		D.back = false
-		if T.has("returns"):
-			T.returns = (T.returns as Array).filter(func(r): return float(r.arrive) > t)
+		var walks: Array = T.get("returns", [])
+		for i in range(walks.size() - 1, -1, -1):
+			if walks[i].arrive <= t:
+				walks.remove_at(i)
 	var light := day_time(t)                                  # T2: no new trip after dusk
 	# 3, 4. who can set off does: O11: food first, then building materials, then the rest; each time from the makers, then from the store houses. A place where something changes meanwhile is looked at once more
 	var guard := 0
@@ -563,12 +577,15 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 			D.half = {}
 		var here := D.landings_at(now, t)                           # (step 5: only what starts at these places is gone through, not every way of the town three times a moment; and of that only where something lies)
 		var ways := D.links_at(now, t)
+		var salt: bool = not D.salts.is_empty() and (t >= D.salt_from or D.salts.keys().any(func(k): return now.has(k)))
+		if here.is_empty() and ways.is_empty() and not salt:
+			continue                                              # (nearly half of all looks end here)
 		for cls in range(first, 4):
 			# the family (or its mule) carries what was landed to the drop-off; the fullest goes first
 			for e in here:
 				if _in_turn(D, e.cls, e.moved_key, cls, t):
 					_boat_leg(T, e, D, t)
-			if cls == 1 and not D.salts.is_empty() and (t >= D.salt_from or D.salts.keys().any(func(k): return now.has(k))):
+			if cls == 1 and salt:
 				# O7: late in the day the leftovers go to the salting houses, before anything else is carried; families choose first
 				var marks := D.look
 				D.look = now.duplicate()                           # (Salting looks at the same places)
