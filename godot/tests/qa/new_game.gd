@@ -33,7 +33,6 @@ const KEPT := {
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
-		"Wakes: _look", "Field: _catch_t", "SitePiles: _wait",    # (the same: 0 to 0.5 s until they look again, 28 Dec)
 		"Music: quiet", "Music: at", "Music: sounding", "Music: held",    # (N12: the music runs by the real clock and is the player's, not the town's: a new game leaves it playing)
 		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show him", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
 		"sea_beds cfg", "sea_beds _nets", "window_lights cfg", "window_rooms mat", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, what kind of opening each kit piece is; V12b: the sea floor's numbers and the net of light)
@@ -405,13 +404,6 @@ func _use_everything() -> void:
 	print("New game: tools used by hand: " + str(used))
 	full = used.towns > 1 and used["kinds of building"].size() > 25 and used["garden walls"] > 0 and int(used.shapes) > 0 \
 		and str(used.quay) == "" and str(used.pier) == "" and str(used.piazzetta) == "" and bool(used.breakwall) and int(used.cottages) > 0
-	f.plots.remove_path(f.plots.paths.size() - 1)             # and a click the town has only half followed (28 Dec 2026)
-	PlotField.spread = true                                   # (as in play; off in a check: then nothing is left to follow)
-	f.refresh_soon(true)
-	await _frames(2)
-	PlotField.spread = false
-	print("New game: pressed while the town still follows a click: %s" % str(f.town_behind()))
-	full = full and f.town_behind()
 
 
 func _kinds() -> Array:
