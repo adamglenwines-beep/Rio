@@ -34,13 +34,13 @@ static func a_day(good: String, families: int) -> int:
 
 # ---------------------------------------------------------------- the day's sum
 
-## One house of makers in the day's sum: `n` families work, `rest` rest. What they make lies at their own door.
-static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, each: int) -> void:
+## One house of makers in the day's sum: `n` families work, `rest` rest, they make `pieces`. What they make lies at their own door.
+static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, pieces: int) -> void:
 	var G: Dictionary = out.goods[good]
 	G.makers += n + rest
-	G.caught += n * each
-	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": n * each})
-	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": n * each})
+	G.caught += pieces
+	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": pieces})
+	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": pieces})
 
 
 ## Who fetches where, and (for a day without live carriers) who has one: the nearest families first, as far as the pieces go.
@@ -123,24 +123,6 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, key_for: Callable)
 		for L in P.landings:
 			if str(L.get("good", "")) == good:
 				L.keep = int(stays.get("land:" + str(L.house), 0))
-
-
-## So many families of this town are due a piece by tomorrow and can fetch one (from the plan of the day before; -1 = there is none yet).
-static func orders(tid: int, good: String) -> int:
-	var T: Dictionary = LiveFish.towns.get(tid, {})
-	if not T.get("plan", {}).has("fetch"):
-		return -1
-	return (T.plan.fetch.get(good, []) as Array).filter(func(e): return due(T, good, str(e[0]), 1)).size()
-
-
-## Is the town so short of what the makers of this good use that they make none to keep or to sell? How much of it there is, or -1 = no.
-static func low(book: Dictionary, good: String) -> int:
-	for id in Trades.cfg.trades:
-		var t = Trades.cfg.trades[id]
-		if t is Dictionary and str(t.get("good", "")) == good and t.get("uses", {}).has("stock_from"):
-			var n := int(book.get("stock", {}).get(t.uses.good, 0))
-			return n if n < int(t.uses.stock_from) else -1
-	return -1
 
 
 ## Does this family need a new piece today (or within `ahead` days)?
