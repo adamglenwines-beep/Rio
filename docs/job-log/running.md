@@ -8,3 +8,4 @@
 | O11, last stretch (speed of the ways, balance, closing) | 06:21 | Opus 5.6 | high |
 | UI5 (dock card, Boats page; UI1, the Routes page, is built) | 06:21 | Opus 5.6 | high |
 | UI2, then UI3 (production screen, house card), on top of UI1 | 06:21 | Opus 5.6 | high |
+| O16 (the furniture maker, on top of O11), then TB1 ("Needed per day") | 07:32 | Opus 5.6 | high |

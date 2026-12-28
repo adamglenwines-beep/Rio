@@ -584,6 +584,9 @@ His words: "Can you improve the graphic capabilities of those 3D assets? But may
 - **When:** GS1 now, beside the others. AS1 after N14. Both before S2.
 
 ## The order
+- **Use up the usage that is left** (Adam, 28 Dec, about 6:35 pm: "I pretty much want you to be building continuously until usage runs out. I want to get every drop of value from my subscription"). His subscription ends on 31 Dec, he believes at midnight. So: as many
+  jobs side by side as the machine bears, no pause between jobs, and stop only when the usage is gone or he says so. Because it may end at any moment: every helper commits often, finished work goes out at once, the hourly save to the side branch goes on, and `running.md` and the handover are
+  always good enough for a new chat to go on from. The rules on waste stay. The next run sheet still needs his word before anything in it is built.
 - **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then **FR1** (the fault report), then O15 (it only measures), O16, KA9, **UI1, UI2 and UI3, then UI5 and UI6, then SH1 with UI4 (Part R)**, N14 with N15 **and FS1 (Part S)** (looks), **GS1 beside these at any time, AS1 after N14 (Part T)**,
   then **S2**, and K6 last. His week's usage may run out about Thursday or Friday, so what matters for play has to be out first. Another job may run beside these where the rule "Do not leave a job waiting" allows it, but it must not take
   a helper or the machine from O11, O6 and O12. **S1b, the index, any time now:** it is tiny.
