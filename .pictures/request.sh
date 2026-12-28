@@ -1,6 +1,5 @@
-AT='/home/user/wt/fps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fps'
-LIMIT=3000
+AT='/home/user/wt/steps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-steps'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/fps/r-high.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/fps/pics3.gd' '--days=-5' '--shot=/tmp/claude-0/s/694582732614/scratchpad/fps/shots/r-high.jpg' '--views=high' '--only=nothing;proposal;parts of houses;small kept' '--all' '--counts')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/steps/r270.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-steps' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/step_works.gd' '--qasave=town270' '--only=ramp,two')
