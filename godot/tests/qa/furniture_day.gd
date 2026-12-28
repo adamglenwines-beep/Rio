@@ -5,7 +5,7 @@ const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
 var fails := 0
-var _asked := {}                             # the houses in yesterday's plan of who goes for furniture
+var _asked := {}                             # the families in yesterday's plan of who goes for furniture
 
 
 func ok(yes: bool, what: String) -> void:
@@ -200,14 +200,14 @@ func _still(tid: int, was: Dictionary) -> Dictionary:
 	var known := _asked
 	_asked = {}
 	for e in LiveFish.towns[tid].plan.get("fetch", {}).get("furniture", []):
-		_asked[str(e[0]).get_slice("/", 0)] = true
+		_asked[str(e[0])] = true
 	for hid in f.fam_by_house:
 		if int(f.house_town.get(hid, -1)) == tid:
 			for i in f.fam_by_house[hid].size():
 				var fam: Dictionary = f.fam_by_house[hid][i]
 				if fam.needs.has("furniture") and not bool(fam.needs.furniture.met):
 					var id := "%s/%d" % [str(hid), i]
-					out[id] = int(was.get(id, 0)) + 1 if known.has(str(hid)) else 1
+					out[id] = int(was.get(id, 0)) + 1 if known.has(id) else 1
 	return out
 
 
