@@ -1,9 +1,9 @@
 - **The worn ground shows better from high up** (second round of LOOK2). Bare earth is paler and dusty now, and the grass beside it darker. Before, the two were almost the same colour.
-- **Trodden tracks** run from the door of a store house, stable, church, kiln and the like to the lane and to the nearest other doors, fountains, shrines and piazzas. They bend round houses and leave out steep ground, yards and the beach. Where there is no easy way, there is no track.
+- **Trodden tracks** run from the door of a store house, stable, church, kiln and the like to the lane and to the nearest other doors, fountains, shrines and piazzas. They bend round houses and leave out steep ground, yards, vines and the beach. Where there is no easy way, there is no track.
 - **The edge is broken.** Clumps of grass reach into the earth and small patches of it stand alone. The earth itself is darker in the middle, paler at the rim, with small stones in places.
 - It is all paint on the ground: nothing solid, no walls, no steps. The bare hills are as they were. No rule of the game knows of it; nobody walks differently.
 - **Switch:** Test tools, "Worn ground: tracks" (on). Off gives the worn ground of v1.512; "Worn ground" off gives the oldest. To start without it: `--oldtracks`.
-- **Cost:** @@
-- **After a click** tracks are looked for again only where something near them has changed, in small shares as before.
+- **Cost:** none that can be measured: at the usual height a picture took 1523.1 ms with it and 1522.8 with the first round, taking turns (12 turns, measured without a graphics card). No new draw calls or triangles (4,606 and 5,022,394 against 4,671 and 5,089,439). Not yet timed on Adam's PC.
+- **After a click** tracks are looked for again only where something near them has changed, 3 to 4 ms in each picture as before. It takes 8 or 9 pictures where it took 4 (0.15 s).
 - Numbers: `data/ground.json`, `use`, `two`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`. Check: `tests/qa/ground_use.gd`.
 - Pictures, the oldest, the first round and now: `docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg` and `look2b-2-close-by.jpg`.

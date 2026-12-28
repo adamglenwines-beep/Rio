@@ -1,0 +1,9 @@
+- **"To fix it"** on the Production screen now looks further for the real cause.
+- It no longer says "Add a potter family" or "Build a salting house" where enough is made already.
+- Where nobody in the town makes a good, it says so: "Add a winemaker family", not "A family is missing here".
+- When nothing that the screen can name would help, "To fix it" stays away.
+- **"Keep back less …"** is only said when what you keep back is really the reason, not while hundreds lie in store.
+- "Add a olive grower family" is now "Add an olive grower family".
+- Same place, same kind of line, and the screen opens as fast as before.
+- Nothing in the towns themselves changes.
+- For us: rules in `scripts/cards/fix_facts.gd`; which line belongs to which cause is in `data/cards.json` (`mend_by`).
