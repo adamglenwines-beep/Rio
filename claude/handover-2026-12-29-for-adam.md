@@ -391,4 +391,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.511 | Light sliders: **you set the light** | [the panel](../docs/progress/adam-feedback-2026-12-28/look1-sliders.jpg), [old beside moved, only an example](../docs/progress/adam-feedback-2026-12-28/look1-old-and-moved.jpg) | The same for the low sun |
 | v1.512 | The ground shows use, round 1 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2-2-close-by.jpg) | Small stones and cart ruts in the large patches; softer shadow edges |
 | v1.516 | Placing buildings: level, arrows, visits | [level and size](../docs/progress/adam-feedback-2026-12-28/pl1-level.jpg), [arrows and visit](../docs/progress/adam-feedback-2026-12-28/pl1-arrows.jpg) | The real building, see-through, in place of the box |
+| v1.517 | Calmer piazza stones, round 1 | [old and new](../docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg) | A little more difference between the stones in full sun |
 <!-- looks rows end -->
