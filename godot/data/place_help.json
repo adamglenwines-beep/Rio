@@ -18,9 +18,9 @@
  },
  "arrows": {
   "about": "The green arrows to the others of the same kind in this town: at most `most` of them, the nearest. wide = how thick, dash = how long a dash is, head = the tip, start and stop = how far they keep from the pointer and from the building, edge = how far from the edge of the picture one stops whose building is out of view (top, side and bottom), font = its distance. fast = the pointer's speed (points a second) from which they fade, gone = the speed at which only `faint` of them is left, ease = how quickly they fade.",
-  "on": true, "most": 5, "colour": [0.45, 0.95, 0.5, 0.8], "wide": 2.6, "dash": 11.0, "head": 13.0, "start": 34.0, "stop": 16.0, "edge": [74.0, 44.0, 120.0], "font": 16,
+  "on": true, "most": 5, "colour": [0.42, 1.0, 0.5, 0.95], "wide": 3.4, "dash": 12.0, "head": 15.0, "start": 34.0, "stop": 16.0, "edge": [74.0, 44.0, 120.0], "font": 16,
   "fast": 500.0, "gone": 1600.0, "faint": 0.12, "ease": 9.0,
-  "glow": [0.45, 0.95, 0.5, 0.85]
+  "glow": [0.42, 1.0, 0.5, 0.95]
  },
  "visit": {
   "about": "Right-click on a button of the Build menu: the camera goes to the next one. from_at_most = from how many metres it looks at most (farther away it comes closer), seconds = how long the building glows, beats = how often in that time, colour = of that glow, shake_s = how long the button shakes when the town has none.",

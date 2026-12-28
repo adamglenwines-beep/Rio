@@ -10,11 +10,14 @@ extends Node
 var field
 var _layer: CanvasLayer
 var _face: Face
+var tag: Tag
 var list := []                            # what the arrows go to: [{"at", "s" or "h", "polys" (its outline on the ground)}]
 var arrows := []                          # as they were last drawn: [{"from", "to", "far" (metres), "out" (its building is out of view)}]; for the tests too
 var town := -1                            # whose they are
 var _for := []                            # what the list was made for
 var _look := 0.0
+var parts := []                           # (the arrows, the tag)
+var ms := 0.0                             # how long the last drawing took (for timings)
 var _show := 1.0                          # 1 = plain to see, less while the pointer moves fast
 var _was_at := Vector2.INF
 var _ghost_was := {}
@@ -328,6 +331,10 @@ func _make() -> void:
 	_face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_face)
+	tag = Tag.new()
+	tag.name = "Tag"
+	tag.visible = false
+	_layer.add_child(tag)
 	add_child(_layer)
 
 
@@ -353,13 +360,18 @@ class Face extends Control:
 		cam = get_viewport().get_camera_3d()
 		if cam == null:
 			return
+		var t0 := Time.get_ticks_usec()
 		var C := PlaceRules.cfg
 		if not help.glow.is_empty():
 			var t := 1.0 - float(help.glow.left) / float(C.visit.seconds)
 			var beat := 0.35 + 0.65 * absf(sin(t * PI * float(C.visit.beats)))
 			_glow(help.glow.polys, _col(C.visit.colour, beat * minf(1.0, (1.0 - t) * 4.0)), 2.0)
+		var t1 := Time.get_ticks_usec()
 		_arrows()
+		var t2 := Time.get_ticks_usec()
 		_tag()
+		help.parts = [(t2 - t1) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0]
+		help.ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 	func _glow(polys: Array, c: Color, big := 1.0) -> void:
 		for q in polys:
@@ -397,6 +409,9 @@ class Face extends Control:
 			return
 		var c := _col(A.colour, help._show)
 		var font := get_theme_default_font()
+		var dashes := PackedVector2Array()                       # (all of them in one go, not dash by dash: that was slower)
+		var heads := []
+		var far_ones := []
 		for o in help.list:
 			var p3: Vector3 = help._up([o.at], -99.0)[0]
 			var far: float = (o.at as Vector2).distance_to(here)
@@ -421,18 +436,29 @@ class Face extends Control:
 				continue
 			var tip := float(A.head)
 			var s := d.orthogonal() * tip * 0.42
-			for under in [true, false]:
-				var k := Color(0.05, 0.1, 0.05, c.a * 0.45) if under else c
-				draw_dashed_line(a, b - d * tip, k, float(A.wide) + (2.0 if under else 0.0), float(A.dash), true, true)
-				if not under:
-					draw_colored_polygon(PackedVector2Array([b, b - d * tip + s, b - d * tip - s]), k)
+			var e := b - d * tip
+			var dash := float(A.dash)
+			var go := 0.0
+			while go < a.distance_to(e):
+				dashes.append(a + d * go)
+				dashes.append(a + d * minf(go + dash, a.distance_to(e)))
+				go += dash * 2.0
+			heads.append(PackedVector2Array([b, e + s, e - s]))
 			if out:
 				var t: String = str(PlaceRules.cfg.words.metres) % int(round(far / 5.0) * 5.0)
 				var wide := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(A.font)).x
 				var q := b - d * (tip + 22.0) + d.orthogonal() * (wide * 0.5 * absf(d.y) + 14.0) * (1.0 if d.x >= 0.0 else -1.0)
 				q.x = clampf(q.x, wide * 0.5 + 6.0, size.x - wide * 0.5 - 6.0)
-				draw_string_outline(font, q + Vector2(-wide * 0.5, 6.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(A.font), 5, Color(0.05, 0.1, 0.05, 0.75 * help._show))
-				draw_string(font, q + Vector2(-wide * 0.5, 6.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(A.font), Color(0.85, 1.0, 0.85, help._show))
+				far_ones.append([q + Vector2(-wide * 0.5, 6.0), t])
+		if dashes.is_empty():
+			return
+		draw_multiline(dashes, Color(0.05, 0.1, 0.05, c.a * 0.45), float(A.wide) + 2.0)
+		draw_multiline(dashes, c, float(A.wide))
+		for h in heads:
+			draw_colored_polygon(h, c)
+		for t in far_ones:
+			draw_string_outline(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, int(A.font), 5, Color(0.05, 0.1, 0.05, 0.75 * help._show))
+			draw_string(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, int(A.font), Color(0.85, 1.0, 0.85, help._show))
 
 	## Where the way from a point inside the frame to one outside it goes through the frame.
 	func _edge(from: Vector2, to: Vector2, r: Rect2) -> Vector2:
@@ -448,6 +474,7 @@ class Face extends Control:
 	func _tag() -> void:
 		var F: Array = help.frame()
 		if F.is_empty():
+			help.tag.visible = false
 			return
 		var f = help.field
 		var kind: String = f.place_kind
@@ -460,6 +487,7 @@ class Face extends Control:
 			up.append(Vector3(p.x, top + float(F[1]), p.z))
 		var high := _px(up)
 		if low.is_empty() or high.is_empty():
+			help.tag.visible = false
 			return
 		var c := Color(0.75, 1.0, 0.75, 0.75) if str(f._ghost.why) == "" else Color(1.0, 0.65, 0.6, 0.75)
 		for k in high.size():
@@ -469,43 +497,69 @@ class Face extends Control:
 		var box := Rect2(low[0], Vector2.ZERO)
 		for p in low + high:
 			box = box.expand(p)
-		var T: Dictionary = PlaceRules.cfg.tag
-		var n := PlaceRules.most(kind)
-		var now := PlaceRules.picked(kind)
+		var tag: Tag = help.tag
+		tag.look(f, kind)
+		var at := Vector2(box.end.x + float(PlaceRules.cfg.tag.away), box.get_center().y - tag.size.y * 0.5)
+		if at.x + tag.size.x > size.x - 8.0:
+			at.x = box.position.x - float(PlaceRules.cfg.tag.away) - tag.size.x
+		tag.position = at.clamp(Vector2(8.0, 60.0), Vector2(maxf(8.0, size.x - tag.size.x - 8.0), maxf(60.0, size.y - tag.size.y - 190.0)))
+		tag.visible = true
+
+
+## The small plate beside the building in hand: its levels and the whole price. Drawn anew only when one of them changes; else it is only moved.
+class Tag extends Control:
+	var kind := ""
+	var book := {}
+	var foot := 0
+	var _key := []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func look(f, kind_: String) -> void:
 		var tid := int(f._ghost.get("town", -1))
-		var book := Towns.book(tid if tid >= 0 else Towns.active)
-		var side := float(T.side)
-		var step := side + float(T.gap)
-		var font := get_theme_default_font()
-		var foot := int(f._ghost.get("footing", 0))
-		var P := PlaceRules.price(kind, now, foot)
-		var lacks := PlaceRules.lacks(kind, now, book, foot)
-		var pw := 0.0
+		book = Towns.book(tid if tid >= 0 else Towns.active)
+		kind = kind_
+		foot = int(f._ghost.get("footing", 0))
+		var key := [kind, PlaceRules.picked(kind), foot, book.id, book.purse, book.stock.get("stone", 0), book.stock.get("wood", 0), book.stock.get("lime", 0)]
+		if key == _key:
+			return
+		_key = key
+		var T: Dictionary = PlaceRules.cfg.tag
+		var P := PlaceRules.price(kind, PlaceRules.picked(kind), foot)
+		var wide := _wide(str(GameUI.cfg.bar.free)) if P.is_empty() else -10.0
 		for g in P:
-			pw += float(T.icon) + 4.0 + font.get_string_size(str(int(P[g])), HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font)).x + 10.0
-		var free := str(GameUI.cfg.bar.free)
-		var wide := maxf(n * step - float(T.gap), pw - 10.0 if not P.is_empty() else font.get_string_size(free, HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font)).x) + 16.0
-		var tall := side + float(T.icon) + 22.0
-		var at := Vector2(box.end.x + float(T.away), box.get_center().y - tall * 0.5)
-		if at.x + wide > size.x - 8.0:
-			at.x = box.position.x - float(T.away) - wide
-		at = at.clamp(Vector2(8.0, 60.0), Vector2(maxf(8.0, size.x - wide - 8.0), maxf(60.0, size.y - tall - 190.0)))
-		draw_style_box(DeliverView.box(DeliverView.panel(), 7), Rect2(at, Vector2(wide, tall)))
-		for lv in range(1, n + 1):
-			var r := Rect2(at + Vector2(8.0 + (lv - 1) * step, 8.0), Vector2(side, side))
+			wide += float(T.icon) + 14.0 + _wide(str(int(P[g])))
+		size = Vector2(maxf(PlaceRules.most(kind) * (float(T.side) + float(T.gap)) - float(T.gap), wide) + 16.0, float(T.side) + float(T.icon) + 22.0)
+		queue_redraw()
+
+	func _wide(t: String) -> float:
+		return get_theme_default_font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceRules.cfg.tag.price_font)).x
+
+	func _draw() -> void:
+		var T: Dictionary = PlaceRules.cfg.tag
+		var now := PlaceRules.picked(kind)
+		var side := float(T.side)
+		var font := get_theme_default_font()
+		draw_style_box(DeliverView.box(DeliverView.panel(), 7), Rect2(Vector2.ZERO, size))
+		for lv in range(1, PlaceRules.most(kind) + 1):
+			var r := Rect2(Vector2(8.0 + (lv - 1) * (side + float(T.gap)), 8.0), Vector2(side, side))
 			var can: bool = PlaceRules.lacks(kind, lv, book, foot).is_empty()
 			var lit := lv == now
 			draw_style_box(DeliverView.box(GameUI.col("accent") if lit else GameUI.col("raised"), 5), r)
 			draw_string(font, Vector2(r.position.x, r.position.y + side * 0.5 + 6.0), str(lv), HORIZONTAL_ALIGNMENT_CENTER, side, int(T.font), GameUI.col("panel") if lit else GameUI.col("text", 1.0 if can else 0.4))
-		var x := at.x + 8.0
-		var y := at.y + side + 14.0
+		var P := PlaceRules.price(kind, now, foot)
+		var no := PlaceRules.lacks(kind, now, book, foot)
+		var x := 8.0
+		var y := side + 14.0
+		var line := y + float(T.icon) * 0.5 + 6.0
 		if P.is_empty():
-			draw_string(font, Vector2(x, y + float(T.icon) * 0.5 + 6.0), free, HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font), GameUI.col("quiet"))
+			draw_string(font, Vector2(x, line), str(GameUI.cfg.bar.free), HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font), GameUI.col("quiet"))
 		for g in P:
 			var pic := GameUI.icon(str(g))
 			if pic != null:
 				draw_texture_rect(pic, DeliverView.Tile._fit(pic, Rect2(x, y, float(T.icon), float(T.icon))), false)
 			x += float(T.icon) + 4.0
 			var t := str(int(P[g]))
-			draw_string(font, Vector2(x, y + float(T.icon) * 0.5 + 6.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font), GameUI.col("problem") if lacks.has(g) else GameUI.col("text"))
-			x += font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font)).x + 10.0
+			draw_string(font, Vector2(x, line), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font), GameUI.col("problem") if no.has(g) else GameUI.col("text"))
+			x += _wide(t) + 10.0

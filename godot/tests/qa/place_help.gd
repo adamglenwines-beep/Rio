@@ -34,6 +34,7 @@ func _panel(tag: String, at := Vector2.INF, dist := 75.0, yaw := 30.0) -> void:
 
 func run(main) -> void:
 	main.get_viewport().disable_3d = true
+	main.field.set_speed("paused")                             # (or the town itself uses goods while the price is counted)
 	await super.run(main)
 
 
@@ -103,7 +104,6 @@ func _hold(kind: String) -> void:
 
 ## A dockhouse at level 3: its room and its price, all in one click, and the same as placing it and raising it twice.
 func _PRICE() -> void:
-	f.game_ui.set_speed(0) if f.game_ui.has_method("set_speed") else null
 	var q := Vector2.INF
 	for tid in Towns.ids():
 		f.show_town(tid)
@@ -282,8 +282,22 @@ func _OTHERS_LEVELS() -> void:
 			print("  its space: ", StoreRules.space(kind, int(f.services[-1].level)), " ", L.get("most", ""))
 	await _hold("boatyard")
 	check(ui_("Level_2") != null and ui_("Level_3") == null, "the boatyard has two levels")
+	var y := _ground("boatyard")
+	if y != Vector2.INF:
+		await pt._in_press("Level_2")
+		await _point(y)
+		check(help().frame().size() == 2 and help().tag.visible, "its frame stands where the shed will be, behind the water's edge")
+		await _panel("boatyard2", y)
+		var ny: int = f.services.size()
+		await pt._in_click(_on(y))
+		await _frames(3)
+		check(f.services.size() == ny + 1 and str(f.services[-1].kind) == "boatyard" and int(f.services[-1].get("level", 1)) == 2, "and it is built at level 2 (%s)" % f.note)
+	else:
+		print("  no shore for a boatyard here")
 	await _hold("shrine")
 	check(ui_("Level_1") == null and not help().choosing(), "a shrine has no levels: no buttons, nothing beside it")
+	await _frames(3)
+	check(not help().tag.visible, "and no plate with levels")
 	var yaw0: float = m.cam.yaw
 	var t0: Vector3 = m.cam.target
 	await pt._in_key(KEY_2)
@@ -402,6 +416,14 @@ func _ARROWS() -> void:
 	far.sort()
 	check(help().list.all(func(o): return (o.at as Vector2).distance_to(here) <= float(far[want - 1]) + 0.01), "to the nearest ones")
 	check(help().list.all(func(o): return int(o.s.get("town", 0)) == tid), "of this town only")
+	var each := []
+	for i in 40:
+		help()._face.queue_redraw()
+		await m.get_tree().process_frame
+		await m.get_tree().process_frame
+		each.append([help().ms, help().parts])
+	each.sort_custom(func(a, b): return a[0] < b[0])
+	print("  one drawing of it all: %.2f ms (middle of 40; arrows and tag %s)" % [each[20][0], each[20][1]])
 	await _panel("arrows", w, 120.0)
 	await _point(w + Vector2(6, 6), 14.0)
 	await _frames(20)
