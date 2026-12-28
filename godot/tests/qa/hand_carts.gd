@@ -31,7 +31,7 @@ func run(m_) -> void:
 	if QA.has("changes"):
 		await _changes()
 		return
-	if QA.arg("shots", "") != "":
+	if QA.arg("cartpics", "") != "":
 		await _shots()
 		return
 	if QA.arg("frames", "") != "":
@@ -240,7 +240,7 @@ func _shots() -> void:
 	m.get_viewport().disable_3d = false
 	var took := 0
 	var tries := 0
-	while took < int(QA.arg("shots", "2")) and tries < 12:
+	while took < int(QA.arg("cartpics", "2")) and tries < 12:
 		tries += 1
 		var o := await _out()
 		if o.is_empty():
