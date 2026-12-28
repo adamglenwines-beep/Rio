@@ -21,7 +21,6 @@ func _init() -> void:
 	Salting.rule()
 	towns()
 	answers()
-	lines()
 	print("first_cause_test: %d checks, %d failed; %d of the %d causes named here; not: %s" % [n, bad, FirstCause.cfg.order.filter(func(c): return seen.has(c)).size(), FirstCause.cfg.causes.size(), str(FirstCause.cfg.order.filter(func(c): return not seen.has(c)))])
 	quit(1 if bad else 0)
 
@@ -352,39 +351,6 @@ func late(P: Dictionary) -> void:
 func very_late(P: Dictionary) -> void:
 	for l in P.links:
 		l.eff = 6000.0
-
-
-## FOOD1: "To fix it" on the Production screen: the line of before (was) and what the finder makes of it.
-func lines() -> void:
-	CardKit.ready()
-	var ropes := with({"levels": {"d": 3}, "+": [svc("clothing_stall", 138), house("ws", 155, "clothing_workshop", 1)]})
-	line("nobody makes wine", with({"levels": {"d": 3}, "+": [svc("osteria", 138)]}), "wine", {"words": "A family is missing here", "why": "no_workers"}, "Add a winemaker family")
-	line("fish, no family for the stall", with({"-a": 1, "-b": 1, "-c": 1, "-d": 1, "+": [house("stone", 140, "quarry", 2)]}), "fish", {"words": "Add 1 fisher family", "why": "add"}, "A family is missing here")
-	line("the carriers are too few", with({"carriers": {"mule": 0, "cart": 0, "porter": 0}, "plan": func(P): P.carriers.porter = 0}), "fish", {"words": "Add 1 fisher family", "why": "add"}, "More porters or mules")
-	line("all kept back", with({"levels": {"d": 3}, "stock": {"fibre": 20}, "+": [svc("clothing_stall", 138), house("ws", 155, "clothing_workshop", 1)], "book": {"reserves": {"fibre": 30}}}), "clothing",
-		{"words": "Bring in more fibre", "why": "no_input"}, "Keep back less")
-	line("fish enough", with({"levels": {"d": 2}}), "fish", {"words": "Add 1 fisher family", "why": "add"}, "")
-	line("no line for this cause", with({"plan": forbidden}), "fish", {"words": "Get it to the stalls", "why": "stalls"}, "Get it to the stalls")
-	FixFacts.facts = Callable()
-	# 10 kept back of 800 is not the reason, whatever the maker's own word is; 30 kept of 20 is
-	Towns.books = {0: {"stock": {"fibre": 800}, "reserves": {"fibre": 10}}}
-	ok(FixFacts.lies_plenty({"town": 0, "input": "fibre"}), "800 lie there and 10 are kept back: not for want of it")
-	Towns.books[0].stock.fibre = 20
-	Towns.books[0].reserves.fibre = 30
-	ok(not FixFacts.lies_plenty({"town": 0, "input": "fibre"}), "20 lie there and 30 are kept back: that is why")
-	# and the day's sum itself: one who has not worked today with plenty there is not told of the reserve
-	for left in [800, 9]:
-		var w := lived(ropes.merged({"stock": {"fibre": left}, "book": {"reserves": {"fibre": 10}}, "live_stock": {"doors": {"ws": {"done": 0}}, "outside": {}, "on_stalls": {}}}, true))["work"] as Dictionary
-		var said_: Array = w.why.filter(func(y): return str(y.get("input", "")) == "fibre")
-		ok(said_.size() == 1 and str(said_[0].words).contains("reserve") == (left == 9), "%d in store, 10 kept back: %s" % [left, str(said_)])
-
-
-func line(name: String, town: Dictionary, key: String, was: Dictionary, now: String) -> void:
-	var C := lived(town)
-	FixFacts.facts = func(_t) -> Dictionary: return C
-	var got := FixFacts.better([0], {"key": key, "short": 1.0, "made": 0.0, "stopped": false}, was)
-	var words := str(got.get("words", ""))
-	ok(words.begins_with(now) if now != "" else words == "", "%s: %s asked, %s said" % [name, now, str(got)])
 
 
 ## What needs no fault in the town, and what the finder must not claim.

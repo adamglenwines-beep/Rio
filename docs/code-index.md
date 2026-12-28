@@ -2335,6 +2335,55 @@ godot/scripts/field/field_screens.gd:2939 func _status() -> void
 godot/scripts/field/field_screens.gd:2993 func zd_hint() -> String
 ```
 
+## godot/scripts/first_cause.gd
+35.0 KB, 743 lines. WHY1 (29 Dec 2026): why does a family go without something? The one place that follows the way of a good back, from the family's door to the first thing that is stuck: the stall, the store house,
+```
+godot/scripts/first_cause.gd:18 static func ready() -> void
+godot/scripts/first_cause.gd:24 static func num(key: String) -> float
+godot/scripts/first_cause.gd:31 static func of(C: Dictionary, fam: Dictionary, need: String) -> Dictionary
+godot/scripts/first_cause.gd:49 static func town(C: Dictionary) -> Dictionary
+godot/scripts/first_cause.gd:76 static func good_of(need: String) -> String
+godot/scripts/first_cause.gd:85 static func _answer(cause: String, sure: bool, good := "", at = null, key := "", more := {}) -> Dictionary
+godot/scripts/first_cause.gd:91 static func _unsure(known: String, good := "", more := {}) -> Dictionary
+godot/scripts/first_cause.gd:97 static func _place(C: Dictionary, fam: Dictionary, need: String, e: Dictionary, N: Dictionary) -> Dictionary
+godot/scripts/first_cause.gd:115 static func _reached(C: Dictionary, fam: Dictionary, places: Array, eff: float, reach: float, good := "") -> Dictionary
+godot/scripts/first_cause.gd:128 static func _home(C: Dictionary, fam: Dictionary)
+godot/scripts/first_cause.gd:132 static func _name(fam: Dictionary) -> String
+godot/scripts/first_cause.gd:138 static func _bought(C: Dictionary, fam: Dictionary, g: String, need: String) -> Dictionary
+godot/scripts/first_cause.gd:159 static func _one_of(C: Dictionary, fam: Dictionary, goods: Array, need: String) -> Dictionary
+godot/scripts/first_cause.gd:208 static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary
+godot/scripts/first_cause.gd:245 static func _can_have(C: Dictionary, fam: Dictionary) -> Array
+godot/scripts/first_cause.gd:259 static func _uneven(C: Dictionary, want: int) -> Dictionary
+godot/scripts/first_cause.gd:277 static func _nobody(q: Dictionary, g: String) -> bool
+godot/scripts/first_cause.gd:281 static func _makes(C: Dictionary, fam: Dictionary, g: String) -> bool
+godot/scripts/first_cause.gd:287 static func _foods(C: Dictionary) -> Array
+godot/scripts/first_cause.gd:294 static func _known(C: Dictionary, fam: Dictionary, goods: Array) -> String
+godot/scripts/first_cause.gd:305 static func _stalls(C: Dictionary, g: String) -> Array
+godot/scripts/first_cause.gd:319 static func _door(C: Dictionary, fam: Dictionary, g: String) -> Dictionary
+godot/scripts/first_cause.gd:328 static func _door_of(C: Dictionary, fam: Dictionary, hid: String, g: String) -> Dictionary
+godot/scripts/first_cause.gd:364 static func _to_door(C: Dictionary, fam: Dictionary, g: String, reach: float) -> Dictionary
+godot/scripts/first_cause.gd:370 static func _buyers(C: Dictionary, g: String) -> Dictionary
+godot/scripts/first_cause.gd:388 static func _supply(C: Dictionary, g: String, deep := 0) -> Dictionary
+godot/scripts/first_cause.gd:396 static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary
+godot/scripts/first_cause.gd:546 static func _input(C: Dictionary, g: String, deep: int) -> Dictionary
+godot/scripts/first_cause.gd:565 static func _works(C: Dictionary, g: String, deep: int) -> Dictionary
+godot/scripts/first_cause.gd:598 static func _is(_C: Dictionary, y: Dictionary, g: String) -> bool
+godot/scripts/first_cause.gd:604 static func _trade(g: String) -> String
+godot/scripts/first_cause.gd:614 static func _each(trade: String, g: String) -> float
+godot/scripts/first_cause.gd:624 static func _no_outlet(C: Dictionary, g: String, hid: String) -> String
+godot/scripts/first_cause.gd:634 static func _stopped(C: Dictionary, service: int, sum: String) -> bool
+godot/scripts/first_cause.gd:644 static func _range_cause(C: Dictionary, w: Dictionary, g: String) -> String
+godot/scripts/first_cause.gd:656 static func _in_stores(C: Dictionary, g: String) -> int
+godot/scripts/first_cause.gd:665 static func _stairs(C: Dictionary, from: String, to: String, g: String) -> bool
+godot/scripts/first_cause.gd:686 static func _spot(C: Dictionary, key: String)
+godot/scripts/first_cause.gd:698 static func _lying(list: Array, g: String) -> Array
+godot/scripts/first_cause.gd:703 static func _want(C: Dictionary, need: String) -> float
+godot/scripts/first_cause.gd:707 static func _short(C: Dictionary, need: String) -> int
+godot/scripts/first_cause.gd:711 static func _tally(C: Dictionary, need: String) -> Array
+godot/scripts/first_cause.gd:725 static func _rank(q: Dictionary) -> int
+godot/scripts/first_cause.gd:731 static func _pick(faults: Array, short: int, g: String) -> Dictionary
+```
+
 ## godot/scripts/fish_trips.gd
 6.9 KB, 126 lines. H1 (second half): the hours of one fishing boat's trip. Rules only: nothing here draws, and nothing here changes a catch or when it
 ```
@@ -4023,7 +4072,7 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-150.9 KB, 3132 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+151.0 KB, 3132 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:125 func _ready() -> void
 godot/scripts/main.gd:268 func play(file: String) -> Object
@@ -7722,6 +7771,12 @@ godot/scripts/who_pills.gd:328 func jump(kind: String) -> void
 godot/scripts/who_pills.gd:331 func run(delta: float) -> void
 godot/scripts/who_pills.gd:340 func _draw() -> void
 godot/scripts/who_pills.gd:381 func _star(o: Vector2, r: float) -> void
+```
+
+## godot/scripts/why_facts.gd
+1.4 KB, 23 lines. WHY1 (29 Dec 2026): gathers what the game already keeps about one town, for the finder of the first cause (first_cause.gd). Nothing is worked out here and nothing is copied: only when somebody asks.
+```
+godot/scripts/why_facts.gd:9 static func of(f: PlotField, tid: int) -> Dictionary
 ```
 
 ## godot/scripts/wind.gd

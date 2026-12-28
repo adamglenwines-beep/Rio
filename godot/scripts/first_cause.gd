@@ -382,12 +382,6 @@ static func _buyers(C: Dictionary, g: String) -> Dictionary:
 	return all[g]
 
 
-## How a good stands in this town (FixFacts): {"faults", "none", "could", "made", ..}.
-static func supply(C: Dictionary, g: String) -> Dictionary:
-	ready()
-	return _supply(C, g)
-
-
 # ---------------------------------------------------------------- how much there is, and what keeps the rest away
 
 ## {"good", "faults": [{"cause", "n" (families a day), "good", "chain", "at", "key"}], "none" (there is none of it and nobody brings any), "lies" (crates of it now), "could" (families a day its makers can supply), "gives" (families a day it supplies now)}
