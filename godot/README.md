@@ -1416,6 +1416,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - It runs only when something asks for it, so it costs nothing while you play.
 - For us: rules in `scripts/first_cause.gd`, causes and their order in `data/first_cause.json`, test towns in `tests/first_cause_test.gd`.
 
+## v1.520 · Less painted that nobody sees
+- With the soft dark in corners on, the game worked out the sea, the ground, the walls and the rock twice for every picture. Now it does so once. You should see no difference.
+- Nearer than 30 metres from the eye it is still done twice, because there the shade between paving stones would have changed a little.
+- The sea now only looks at boats that are in the picture.
+- How much quicker this is on your PC is not known yet. The test waiting for your PC tells us.
+- New, but switched off: what stands behind a house or a hill is not drawn at all. It helps most when you look from low down. It waits for the same test.
+- To put the new savings off for comparing: `first_pass`, `boats` and `hidden` in `godot/data/less_painting.json` (true or false). The start word `--allpainting` puts them all off, together with the older ones.
+- What else would make High quicker, with pictures to choose from: `docs/reports/late-town-frames.md`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
