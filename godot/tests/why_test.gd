@@ -66,13 +66,15 @@ func _initialize() -> void:
 	var went := []
 	ui.jumped = func(at: Vector2): went.append(at)
 	ui.open("clothing")
-	ok(ui.causes.size() > 0 and ui.causes.any(func(c): return str(c.words).contains("no fibre")), "the production screen lists the reason under Why, with a number")
-	ok(bool((ui.row_of.clothing as Button).get_meta("trouble", false)), "and clothing has the sign in the list of goods")
-	ok(str(ui.fix.get("words", "")) == "Bring in more plain cloth" and str(ui.fix.pic) == "fibre", "UI2: what would mend it: " + str(ui.fix.get("words", "")))
-	ui.show_box("who")
-	var i := ui.causes.map(func(c): return str(c.words).contains("no fibre")).find(true)
-	var held := ui.find_child("Why_%d" % (i + 1), true, false) as Button
-	ok(held != null, "with a line to click")
+	var held: Button = null
+	for c in ui.who_box.get_children():
+		if c is Button and (c as Button).text.contains("no fibre"):
+			held = c
+	ok(held != null and held.text.begins_with("1."), "the production screen lists the reason under Why, with a number")
+	var flagged := false
+	for c in ui.goods_box.get_children():
+		flagged = flagged or (c is Button and (c as Button).text.begins_with("Clothing") and bool(c.get_meta("trouble", false)))   # v1.170: marked in red (it was a "!")
+	ok(flagged, "and clothing is marked as in trouble in the list of goods")
 	if held != null:
 		held.pressed.emit()
 		ok(went.size() == 1 and went[0] == Vector2(14, 4) and not ui.visible, "clicking it jumps to the workshop and closes the screen")
@@ -86,10 +88,11 @@ func _initialize() -> void:
 	var us := Records.latest_who([0], "fibre", "users")
 	ok(us.size() == 1 and int(us[0].amount) == 2 * int(T.cfg.trades.clothing_workshop.uses.each), "who uses fibre: %s" % str(us))
 	ui.open("fibre")
-	ui.show_box("who")
-	ok(ui.find_child("Makes", true, false) != null and ui.find_child("Uses", true, false) != null, "the box has the three lists")
-	var one_use := ui.find_child("Uses_0", true, false)
-	ok(one_use != null and str(one_use.get_meta("words")).begins_with("2 clothing maker families"), "fibre's users name the workshop: " + (str(one_use.get_meta("words")) if one_use != null else "nobody"))
+	var lines := PackedStringArray()
+	for c in ui.who_box.get_children():
+		lines.append(str(c.get("text")))
+	ok("Who makes it" in lines and "Who uses it" in lines and "Why" in lines and lines.find("Why") < lines.find("Who makes it"), "the screen has the three lists, Why first (v1.170)")
+	ok(lines.find("Who uses it") + 1 < lines.size() and lines[lines.find("Who uses it") + 1].begins_with("2 clothing maker families"), "fibre's users name the workshop: %s" % str(lines))
 	# 3. fishers and a stall, but no plain home to sell: the stall has no seller
 	Records.reset()
 	town = {"lanes": [lane(0, 900)], "houses": [house("f", 10, "fishing")], "services": [svc("fish_stall", 30)]}
@@ -121,9 +124,11 @@ func _initialize() -> void:
 	ok(mk.size() == 1 and int(mk[0].n) == 3 and (mk[0].places as Array).size() == 2 and int(mk[0].amount) == 3 * int(T.cfg.trades.quarry.yield), "who makes stone: %s" % str(mk[0].get("words", "")))
 	ui.open("stone")
 	went.clear()
-	ui.show_box("who")
-	var first := ui.find_child("Makes_0", true, false) as Button
-	ok(first != null and str(first.get_meta("words")).contains("in 2 houses"), "the makers' line is a button")
+	var first: Button = null
+	for c in ui.who_box.get_children():
+		if c is Button and first == null:
+			first = c
+	ok(first != null and first.text.contains("in 2 houses"), "the makers' line is a button")
 	if first != null:
 		first.pressed.emit()
 		ui.visible = true

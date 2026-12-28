@@ -63,9 +63,12 @@ static func pieces(good: String, lev: int) -> Array:
 		var by: Array = G.spots[i] if G.has("spots") else [0, i * float(G.get("up", 0.0)), 0]
 		var at := Transform3D(b, Vector3(float(G.at[0]) + float(by[0]), float(G.at[1]) + float(by[1]), float(G.at[2]) + float(by[2])))
 		for p in G.parts:
+			if p.has("lev") and int(p.lev) != lev:              # O16: this piece belongs to one size of load only (a chair; a table with a stool on it)
+				continue
 			var s = p.get("scale", 1.0)
 			var sv := Vector3(float(s[0]), float(s[1]), float(s[2])) if s is Array else Vector3.ONE * float(s)
-			out.append([p, at * Transform3D(Basis.from_scale(sv), Vector3(0, float(p.get("up", 0.0)), 0))])
+			var off: Array = p.get("across", [0, 0])
+			out.append([p, at * Transform3D(Basis.from_scale(sv), Vector3(float(off[0]), float(p.get("up", 0.0)), float(off[1])))])
 	return out
 
 
