@@ -143,9 +143,6 @@ func again() -> void:
 
 func _show(id: String) -> void:
 	var stay := pinned
-	# FIX1: filled anew under the mouse, or while it is kept open: it stays where it is (the view may still be moving, and it jumped to the other side of the building just when one clicked in it)
-	var held := side.position if side != null and side_id == id and (pinned or side.get_global_rect().has_point(_mouse)) else Vector2.INF
-	var there := _over_there
 	close_side()
 	pinned = stay
 	side_id = id
@@ -170,10 +167,6 @@ func _show(id: String) -> void:
 		close_side()
 		return
 	_place_side()
-	if held != Vector2.INF:
-		var view := get_viewport().get_visible_rect().size.y - global_position.y
-		side.position = Vector2(held.x, clampf(held.y, minf(0.0, view - 6.0 - side.size.y), maxf(0.0, view - 6.0 - side.size.y)))
-		_over_there = there
 
 
 ## Beside what it tells about: its top at that line's top, on the screen, and above the tools where it can be.
