@@ -277,6 +277,14 @@ func _shape(root: Node3D, code: Array) -> void:
 		_mask.add_child(mi)
 
 
+## The view is dragged with the right or the middle button (or Alt and the left one), and the mouse is on a mark or a pill, at the start or on its way over it: the camera gets it, as anywhere else on the map.
+static func drags(field_, e: InputEvent) -> bool:
+	if e is InputEventMouseMotion and ((e.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE)) != 0 or (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and e.alt_pressed):
+		field_.cam.call("_unhandled_input", e)
+		return true
+	return false
+
+
 ## Everything of it goes; nothing is chosen by this. back: what was on the map before comes back.
 func put_away(back := false) -> bool:
 	var was := is_open()
@@ -568,14 +576,22 @@ class Tile extends Control:
 			if view.hot == str(it.id):
 				view._point("-"))
 
+	var _down := Vector2.INF                # where the right button went down (a drag that begins here moves the view and closes nothing)
+
 	func _gui_input(e: InputEvent) -> void:
+		if DeliverView.drags(view.field, e):
+			return
 		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			accept_event()
-			if e.pressed:
-				if e.button_index == MOUSE_BUTTON_RIGHT:
+			if e.button_index == MOUSE_BUTTON_RIGHT:
+				if e.pressed:
+					_down = e.global_position
+				elif _down.distance_to(e.global_position) < 6.0:
 					view.put_away.call_deferred(true)
-				else:
-					view.choose.call_deferred(str(it.id))
+				if not e.pressed:
+					_down = Vector2.INF
+			elif e.pressed and not e.alt_pressed:
+				view.choose.call_deferred(str(it.id))
 
 	func _draw() -> void:
 		var C := DeliverView.cfg

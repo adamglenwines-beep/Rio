@@ -151,7 +151,23 @@ func _init() -> void:
 	LiveFish.advance(T, 6.01)
 	ok(T.loads.all(func(l): return not l.has("round")), "switched off: no rounds")
 	RealCarry.cfg.rounds["on"] = true
-	# 11. whole days and months
+	# 11. (the fresh reviewer) two workshops on one round leave what the player keeps back, two stalls together stay within their market's cap, as with two trips
+	T = town({"places": ["store:0", "in:1", "in:2"], "spots": {"in:1": Vector2.ZERO, "in:2": Vector2.ZERO}, "hops": {"in:1>in:2": [5.0, 5.0]},
+		"links": [1, 2].map(func(i): return {"from": "store:0", "to": "in:%d" % i, "goods": ["clay"], "eff": 60.0, "fill": 6, "keep_back": 4, "why": "workshops"})})
+	lay(T, "store:0", {"clay": 12})
+	LiveFish.advance(T, 6.5)
+	ok(LiveFish.held_food(T, "store:0", "clay") == 4 and T.loads.size() == 2, "kept back: 4 of 12 clay stay: %d there, %s" % [LiveFish.held_food(T, "store:0", "clay"), words(T)])
+	T = town({"links": [["stall:1", "fish"], ["stall:2", "lemons"], ["stall:3", "lemons"]].map(func(q): return {"from": "store:0", "to": q[0], "goods": [q[1]], "eff": 60.0, "mules": 0}),
+		"caps": {"stall:2|lemons": {"market": "a", "good": "lemons", "most": 3}, "stall:3|lemons": {"market": "a", "good": "lemons", "most": 3}}})
+	lay(T, "store:0", {"fish": 4, "lemons": 9})
+	LiveFish.advance(T, 6.5)
+	ok(LiveFish.held_food(T, "store:0", "lemons") >= 6, "a cap of 3 lemons for two stalls of one market: %s" % words(T))
+	# 12. and a place that is taken away moves every number of the plan, those of the stalls on the way too
+	T = town({"landings": [{"house": "p0", "at": Vector2.ZERO, "n": 4, "own": [], "to": "store:0", "eff": 60.0, "hour": 23.0, "near": [[10.0, "stall:1", INF, {}], [20.0, "stall:3", INF, {}]]}], "sellers": {"fish": ["stall:1", "stall:3"]},
+		"caps": {"stall:3|fish": {"market": "", "good": "fish", "most": 9}}, "salting": {"houses": [], "sellers": {}, "may": {"stall:1": {"mule": -1}, "stall:3": {"cart": 1}}}})
+	LiveFish.place_gone(1)
+	ok(T.plan.landings[0].near.map(func(q): return q[1]) == ["stall:2"] and T.plan.sellers.fish == ["stall:2"] and T.plan.caps.keys() == ["stall:2|fish"] and T.plan.salting.may == {"stall:2": {"cart": 1}}, "stall 1 gone, stall 3 is stall 2 everywhere: %s" % str(T.plan.landings[0].near))
+	# 13. whole days and months
 	for s in 4:
 		var a := days("", s)
 		ok(a == days("all", s), "seed %d: looked at everywhere at every moment: the same" % s)

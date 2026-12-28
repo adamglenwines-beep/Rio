@@ -258,6 +258,16 @@ static func place_gone(i: int, instead := -1, other := {}) -> Array:
 			L["to"] = to_now.call(str(L.get("to", ""))) if str(L.get("to", "")) != "" else ""
 			if str(L.to).ends_with(":gone"):
 				L["to"] = ""
+			if L.has("near"):                                       # (the stalls nearer than that, which get theirs first, have other numbers now too; so have the lists below)
+				L["near"] = (L.near as Array).map(func(q): return [q[0], no.call(str(q[1]))] + q.slice(2)).filter(func(q): return q[1] != "")
+		for g in P.get("sellers", {}):
+			P.sellers[g] = (P.sellers[g] as Array).map(func(k): return no.call(str(k))).filter(func(k): return k != "")
+		var caps := {}
+		for k in P.get("caps", {}):
+			if no.call(str(k)) != "":
+				caps[no.call(str(k))] = P.caps[k]
+		if P.has("caps"):
+			P["caps"] = caps
 		for S in P.get("shoppers", []):
 			S["stall"] = no.call(str(S.stall))
 			if S.has("options"):

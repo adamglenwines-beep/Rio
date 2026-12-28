@@ -158,6 +158,8 @@ static func roomy(groups: Array, n: int, busy: Dictionary, t: float) -> bool:
 static func beside(T: Dictionary, D: LiveDay, e: LiveDay.Way, n: int) -> Array:
 	var out := []
 	var used := {e.moved_key: n}                               # (two stalls of one good: the same crates are not counted twice)
+	var kept := {e.good: n} if e.keep_back > 0 else {}         # good -> what this round takes of it above what the player keeps back ...
+	var sold := {}                                             # ... and market|good -> what it brings there: two stops together stay within both, as one trip does
 	var mine := space(e.good)
 	for m in near_ways(D, e):
 		var o: LiveDay.Way = m[0]
@@ -166,8 +168,17 @@ static func beside(T: Dictionary, D: LiveDay, e: LiveDay.Way, n: int) -> Array:
 		if not o.cap.is_empty() and not e.cap.is_empty() and str(o.cap.market) == str(e.cap.market) and o.good == e.good:
 			continue
 		var k := LiveFish.wanted(T, o, D)
+		if o.keep_back > 0:
+			k = mini(k, StockLive.spare(T, o.good, o.keep_back) - int(kept.get(o.good, 0)))
+		var market := "%s|%s" % [o.cap.market, o.good] if not o.cap.is_empty() else ""
+		if market != "":
+			k = mini(k, LiveFish._cap_free(T, o.cap, "sent") - int(sold.get(market, 0)))
 		if k <= 0:
 			continue
+		if o.keep_back > 0:
+			kept[o.good] = int(kept.get(o.good, 0)) + k
+		if market != "":
+			sold[market] = int(sold.get(market, 0)) + k
 		var add := mini(k, D.have(o.from).get(o.good, 0) - o.leave - int(used.get(o.moved_key, 0)))
 		used[o.moved_key] = int(used.get(o.moved_key, 0)) + maxi(0, add)
 		out.append([o, m[1], k, maxi(0, add) * space(o.good) / mine])

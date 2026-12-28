@@ -300,15 +300,22 @@ class Pill extends Control:
 	func middle(i: int) -> Vector2:
 		return Vector2(pad + icon * 0.5 + float(i) * (icon + gap), size.y * 0.5)
 
+	var _down := Vector2.INF              # where the right button went down: a drag that begins on a pill moves the view, it does not put the pill back
+
 	func _gui_input(e: InputEvent) -> void:
+		if DeliverView.drags(pills.field, e):
+			return
 		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			accept_event()
-			if not e.pressed:
-				return
 			var all: bool = e.ctrl_pressed or e.meta_pressed
 			if e.button_index == MOUSE_BUTTON_RIGHT:
-				pills.back(self, all)
-			else:
+				if e.pressed:
+					_down = e.global_position
+				elif _down.distance_to(e.global_position) < 6.0:
+					pills.back(self, all)
+				if not e.pressed:
+					_down = Vector2.INF
+			elif e.pressed and not e.alt_pressed:          # (Alt and dragging turns the view)
 				pills.click(self, KINDS[kind_at(e.position.x)], all)
 
 	func _get_tooltip(at_: Vector2) -> String:

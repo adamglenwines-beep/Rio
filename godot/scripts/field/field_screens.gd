@@ -330,6 +330,8 @@ func show_town(tid: int, jump := false) -> void:
 	if not Towns.books.has(tid):
 		return
 	Towns.active = tid
+	if jump and deliver_view != null and deliver_view.is_open() and deliver_view.tid != tid:   # (O12: he goes to another town in the middle of choosing: the choosing is over, nothing changed)
+		deliver_view.put_away(true)
 	if jump and jump_to.is_valid() and bool(Towns.book(tid).placed):
 		jump_to.call(Towns.book(tid).at)
 		_cam_town = tid
