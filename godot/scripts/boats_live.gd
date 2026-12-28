@@ -496,6 +496,7 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 		if fill.has(w[1]):
 			if int(fill[w[1]]) > int(e.fill):
 				D.look[e.from] = true
+				D.sated.erase(w[1])
 			e.fill = int(fill[w[1]])
 	# 3. food that nobody has fetched for so long: the families may do their shopping on the quay
 	var opened: Dictionary = T.get("quay_open", {})

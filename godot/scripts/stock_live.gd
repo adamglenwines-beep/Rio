@@ -13,7 +13,7 @@ extends RefCounted
 ## The look-ahead (arrows) plays on copies of T and never comes here, so it can change no stock.
 
 const HEAP := "heap"
-const OWN := ["in", "site", "quay"]                         # steps 5, 6, 7: "in:<spot>" what a works has at its door, "site:<spot>" at a building site, "quay:<spot>" what a boat takes or has landed
+const OWN := ["in", "site", "quay", "aside"]                         # steps 5, 6, 7: "in:<spot>" what a works has at its door, "site:<spot>" at a building site, "quay:<spot>" what a boat takes or has landed
 
 
 static func cfg() -> Dictionary:
@@ -195,7 +195,7 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 		(T.get("told", {}) as Dictionary).erase(g)
 		var d := int(there.get(g, 0)) - Stock.lying(book, g)
 		var out: Dictionary = T.get("stock_out", {}).get(g, {})
-		if d != 0 or not out.is_empty():
+		if d != 0 or not out.is_empty() or T.get("stock_in", {}).has(g):
 			said[g] = out.duplicate()
 			var came := d
 			for y in out:
@@ -278,6 +278,14 @@ static func arrived(T: Dictionary, ld: Dictionary) -> void:
 				var S: Dictionary = T.get_or_add("stone_in", {})
 				var house := str(ld.from).substr(5).get_slice("#", 0)
 				S[house] = int(S.get(house, 0)) + int(b[0])
+	elif is_store(str(ld.to)) and str(ld.from).begins_with("site:"):   # step 6: carried back from a building site that was called off
+		for b in ld.items:
+			var g := LiveFish.food_of(b)
+			var B: Dictionary = (T.get_or_add("stock_in", {}) as Dictionary).get_or_add(g, {})
+			B["back"] = int(B.get("back", 0)) + int(b[0])
+			if g == "stone":
+				var S: Dictionary = T.get_or_add("stone_in", {})
+				S[str(ld.from)] = int(S.get(str(ld.from), 0)) + int(b[0])
 
 
 ## How much of a day's work there is room for at the maker's door: he stops when his own heap is full (carrying.json, as in the day's sum before).
@@ -416,8 +424,6 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 		if keep_back > 0:
 			li["keep_back"] = keep_back
 		P.links.append(li)
-	if not own.is_empty() and not (T.get("moved", {}) as Dictionary).has(key + "|" + good):
-		LiveFish._moved(T, key, good)                              # (it is waited for from now on)
 
 
 ## These places, the nearest first (as the crow flies).

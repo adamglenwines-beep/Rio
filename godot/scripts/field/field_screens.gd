@@ -173,6 +173,12 @@ func _carrier_card() -> void:
 	picker.visible = true
 
 
+## O11 step 5: the kilns and mills work in the morning, from what was carried to them: are these numbers today's already?
+func _which_day(book: Dictionary, last: Dictionary) -> String:
+	var T: Dictionary = LiveFish.towns.get(int(book.id), {})
+	return "Today" if last.has("day") and int(last.day) == int(T.get("day", -1)) else "Yesterday"
+
+
 ## The words of a carrier's card.
 func carrier_lines(c: Dictionary) -> PackedStringArray:
 	var W: Dictionary = RealCarry.cfg.card
@@ -195,6 +201,10 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		key = "cart"
 	elif who == "mule":
 		key = "town_mule" if id.begins_with("mule:town") else ("store_mule" if id.begins_with("mule:") else "boat_mule")
+	elif id.begins_with("mason:"):                           # O11 step 6
+		key = "mason"
+	elif id.begins_with("p1:") and (str(ld.from).begins_with("aside:") or str(ld.to).begins_with("aside:")):
+		key = "family"
 	elif id.begins_with("dock:"):                            # O11 step 7
 		key = "docker"
 	elif id.begins_with("p1:"):
@@ -548,10 +558,10 @@ func promised_places(tid: int) -> Array:
 		if int(house_town.get(id, 0)) == tid and at_of.has(id):
 			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
 	for sv in site_list(tid):                                   # W1: a quay, pier or breakwall still being built (N17: a terrace)
-		out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
+		out.append({"at": sv.at, "cost": HarbourSite.lacks(sv.site)})   # (O11 step 6: what is set aside for it is not owed any more)
 	for sv in services:
 		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
-			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
+			out.append({"at": sv.at, "cost": {"stone": maxi(0, int(Founding.wants(sv.site).stone) - int(sv.site.get("coming", 0)))}})
 	return out
 
 
@@ -719,10 +729,11 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if str(ww.get("why", "")) != "":
 				F.idle.append({"at": at_of[str(wid)], "reason": str(ww.why), "n": 0, "soft": false})
 			else:
-				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
-			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
+				F.sites.append({"at": at_of[str(wid)], "n": int(BuildingWorks.came(str(wid)).get(key, 0))})
+			if not BuildLive.on():                                  # (O11 step 6: the live carriers' ways have arrows of their own)
+				F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
 		for sv in site_list(tid):                               # W1: ... and what came yesterday to a quay, pier or breakwall still being built
-			if int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
+			if not BuildLive.on() and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
 				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
 	if is_live_food(key) and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid, key)
@@ -1171,6 +1182,7 @@ func shown_approval() -> Dictionary:
 ## U1: how fast the game goes: "paused", "slow" (1x), "fast" (5x) or "fastest" (10x). From the buttons in the top bar.
 var _speed_was := "slow"                   # the speed the game had before it was stopped
 func set_speed(id: String) -> void:
+	LastActs.did("speed: " + id)                                 # FR1
 	if GameClock.paused() and id != "paused":
 		_speed_was = id
 	elif not GameClock.paused():
@@ -1503,7 +1515,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if str(s.kind) == "lime_kiln":                # M4
 		var kb := Towns.book(owner_town(s.at))
 		var kl: Dictionary = kb.get("kiln_last", {})
-		body.text += "\nThe town holds %d lime. Yesterday its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
+		body.text += "\nThe town holds %d lime. %s its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), _which_day(kb, kl), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
 		if str(kl.get("why", "")).contains("it stops at"):        # N16: a game saved before this was mended still has the old words, with a limit in them
 			kl["why"] = "the town held enough lime"
 		if str(kl.get("why", "")) != "":
@@ -1528,7 +1540,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		else:
 			var ol := PackedStringArray()
 			for od in oq:
-				ol.append("%s (%d day%s of work left)" % [str(Boatyard.cfg.build[od.kind].name), int(od.left), "" if int(od.left) == 1 else "s"])
+				ol.append("%s (%d day%s of work left%s)" % [str(Boatyard.cfg.build[od.kind].name), int(od.left), "" if int(od.left) == 1 else "s", ", waits for its wood" if int(od.get("wood", 0)) > 0 else ""])
 			body.text += "\nOn order: %s." % ", ".join(ol)
 		if not Boatyard.on:
 			body.text += "\nBoats free is on (Test tools): nobody needs a boat to work. The yard still builds what you order."
@@ -1550,7 +1562,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var have: Array = []
 		for g in (W.takes.keys() + W.makes.keys()):
 			have.append("%d %s" % [int(wb.stock.get(g, 0)), str(g).replace("_", " ")])
-		body.text += "\nThe town holds %s. Yesterday its %ss made %s from %s." % [" and ".join(have), str(W.name),
+		body.text += "\nThe town holds %s. %s its %ss made %s from %s." % [" and ".join(have), _which_day(wb, wl), str(W.name),
 			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
 		if str(wl.get("why", "")) != "":
 			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
@@ -2524,8 +2536,9 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if BuildingWorks.has(id):
 		var w: Dictionary = BuildingWorks.list[id]
 		var rows := []
+		var there := BuildingWorks.came(id)
 		for g in w.get("need", {}):
-			rows.append({"name": str(g).replace("_", " "), "came": int(w.get("came", {}).get(g, 0)), "need": int(w.need[g])})
+			rows.append({"name": str(g).replace("_", " "), "came": int(there.get(g, 0)), "need": int(w.need[g])})
 		inp["works"] = {"rows": rows, "hours_left": BuildingWorks.hours_left(id), "words": BuildingWorks.words(id), "level": int(w.get("level", level + 1)), "supplied": BuildingWorks.supplied(id)}
 	return HouseFacts.build(inp)
 
@@ -3062,7 +3075,7 @@ func tool_hint() -> String:
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint()
+		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3123,7 +3136,7 @@ func _status() -> void:
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint() + ("\n" + note if note != "" else "")
+		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	t += "\n\n" + how_to_play()
