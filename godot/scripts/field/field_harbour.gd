@@ -1962,7 +1962,7 @@ func wall_check(pts: Array, clicks := []) -> String:
 	Breakwall.ready()
 	var others := []
 	for o in services:
-		if HarbourSite.is_one(o) and str(o.kind) in ["quay", "breakwall"]:   # W1: nor over what is still being built (a pier or a boat ramp being built: as if it stood, below)
+		if HarbourSite.is_one(o) and str(o.kind) != "pier":       # W1: nor over what is still being built
 			others.append_array(Quay.parts(o.poly) if str(o.kind) == "quay" else Breakwall.shapes(o.pts, 0.5))
 			continue
 		if Founding.is_site(o) or str(o.kind) in ["breakwall", "quay"] or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
