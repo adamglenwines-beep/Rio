@@ -115,7 +115,7 @@
    "cart": "A town cart",
    "shopper": "Out shopping",
    "town_mule": "A mule of the town",
-   "docker": "A man of the dockhouse"
+   "docker": "Works at the dockhouse"
   },
   "holding": "Carrying {n} of {room} ({good})",
   "empty": "Empty hands",

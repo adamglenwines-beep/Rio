@@ -34,6 +34,15 @@ static func is_landed(key: String) -> bool:
 	return key.begins_with(Q) and (not key.contains("#") or key.get_slice("#", 1).begins_with("to"))
 
 
+## How much of a good lies on the quay: [{"at", "n"}], landed and for a boat together (a founding boat's load also where it was put aside).
+static func on_quay(T: Dictionary, good: String) -> Array:
+	var n := {}
+	for k in T.places:
+		if str(k).begins_with(Q) and LiveFish.held_food(T, k, good) > 0:
+			n[_spot(k)] = int(n.get(_spot(k), 0)) + LiveFish.held_food(T, k, good)
+	return n.keys().map(func(at): return {"at": at, "n": n[at]})
+
+
 ## The name of a route's good among the crates (firewood is no good of the routes; timber is "wood" there and here).
 static func _stock_good(g: String) -> bool:
 	return StockLive.has(g)
