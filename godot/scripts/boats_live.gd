@@ -91,6 +91,7 @@ static func _sketch(T: Dictionary) -> Dictionary:
 
 ## The plan is the town's now (LiveFish.set_plan): its piles become those of this plan.
 static func kept(T: Dictionary) -> void:
+	T.erase("plan_due")
 	if T.plan.has("tidy"):
 		tidy(T, T.plan.tidy, T.plan)
 
@@ -403,115 +404,202 @@ static func fetch_hour(T: Dictionary, key: String, good: String) -> float:
 	return maxf(LiveFish.since(T, key, good), float(Coin.cfg.day.dawn_hour)) + float(cfg().fetch_after_h)
 
 
+## What the moment asks again and again about one good of one pile, looked up once after each new plan. Never saved.
+class Pile:
+	extends RefCounted
+	var b := {}                            # the route in the plan (P.boats); {} = the trading ship's
+	var id := ""
+	var key := ""
+	var good := ""                         # as the crates are called
+	var sum := ""                          # as the plan calls it
+	var kg := ""                           # key + "|" + good
+	var stock := false                     # one of the stock's goods
+	var land := false
+	var take := 0
+	var keep := 0
+	var stalls := -1.0                     # the part of it that is for the town's own stalls (salted fish)
+	var want := -1                         # how much may lie there now
+
+
+class Piles:
+	extends RefCounted
+	var all: Array[Pile] = []              # the routes in their order, then the ship's goods
+	var ways := []                         # [LiveDay.Way, Pile]
+	var stores := PackedStringArray()
+	var stalls := PackedStringArray()
+	var places := -1                       # how many places the town had when these were listed
+	var due := {}                          # "quay|good" -> the hour since which somebody may fetch it, looked at already
+
+
+static func _piles(T: Dictionary, D: LiveDay) -> Piles:
+	var out := Piles.new()
+	var P: Dictionary = T.plan
+	var by := {}
+	for b: Dictionary in P.boats:
+		var p := Pile.new()
+		p.b = b
+		p.id = str(b.id)
+		p.key = b.key
+		p.good = str(b.good)
+		p.stock = _stock_good(p.good)
+		p.land = bool(b.land)
+		p.take = int(b.take)
+		p.keep = int(b.keep)
+		out.all.append(p)
+	for g: Dictionary in P.get("ship", {}).get("goods", []):
+		var p := Pile.new()
+		p.key = P.ship.key
+		p.sum = g.good
+		p.stock = _stock_good(p.sum)
+		p.good = p.sum if p.stock else GoodsLive.key_of(p.sum)
+		p.keep = int(g.keep)
+		p.stalls = float(g.get("stalls", -1.0))
+		out.all.append(p)
+	for p in out.all:
+		p.kg = p.key + "|" + p.good
+		by[p.kg] = p
+	for e: LiveDay.Way in D.links:
+		if by.has(e.to_key):
+			out.ways.append([e, by[e.to_key]])
+	return out
+
+
 ## One moment of the live rules (LiveFish._moment). Rules only: nothing but T is read or changed here.
 static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 	var P: Dictionary = T.plan
 	if not P.has("quay_at"):
 		return
 	T["boats_done"] = true                                     # (after() has something to look at)
-	if D.piles.is_empty():
-		D.piles = {"ways": [], "stores": []}
-		for e in D.links:
-			if str(e.to).begins_with(Q):
-				D.piles.ways.append([e, e.to + "|" + str(e.goods[0])])
-	D.piles.stores = T.places.keys().filter(func(k): return StockLive.is_store(k)) if int(D.piles.get("n", -1)) != T.places.size() else D.piles.stores
-	D.piles["n"] = T.places.size()
-	var coming := {}                                           # pile|good -> crates on the way there
-	for ld in T.loads:
-		if str(ld.to).begins_with(Q):
-			for b in ld.items:
-				var kg: String = ld.to + "|" + LiveFish.food_of(b)
-				coming[kg] = int(coming.get(kg, 0)) + int(b[0])
-	var lying := {}                                            # good -> crates of it in the store houses, counted once
+	if D.piles == null:
+		D.piles = _piles(T, D)
+	var A: Piles = D.piles
+	if A.places != T.places.size():
+		A.places = T.places.size()
+		A.stores.clear()
+		A.stalls.clear()
+		for k: String in T.places:
+			if StockLive.is_store(k):
+				A.stores.append(k)
+			elif k.begins_with("stall:"):
+				A.stalls.append(k)
+	var day := int(T.day)
+	var ship: Dictionary = P.get("ship", {})
 	# 1. who casts off takes what lies on the quay
-	for b in P.boats:
-		if bool(b.sails) and not bool(b.land) and int(b.day) == int(T.day) and t >= float(b.hour) - 0.0001:
-			var got := LiveFish._take(T.places.get(b.key, []), int(b.take), str(b.good))
-			var n := LiveFish._sum(got)
-			(T.get_or_add("cast_off", {}) as Dictionary)[str(b.id)] = {"n": n, "behind": LiveFish.held(T, b.key) + maxi(0, int(T.get("boat_wish", {}).get(str(b.id), 0)) - n - LiveFish.held(T, b.key))}
-			_gone(T, b.good, got)
-			b.sails = false
-			b.day = int(b.day) + int(b.every)
-			(T.get_or_add("boat_wish", {}) as Dictionary).erase(str(b.id))
-			D.look_everywhere()
-	if P.has("ship") and int(P.ship.day) == int(T.day) and t >= float(P.ship.hour) - 0.0001:
+	for p in A.all:
+		if p.id == "" or p.land or not bool(p.b.sails) or int(p.b.day) != day or t < float(p.b.hour) - 0.0001:
+			continue
+		var got := LiveFish._take(T.places.get(p.key, []), p.take, p.good)
+		var n := LiveFish._sum(got)
+		(T.get_or_add("cast_off", {}) as Dictionary)[p.id] = {"n": n, "behind": LiveFish.held(T, p.key) + maxi(0, int(T.get("boat_wish", {}).get(p.id, 0)) - n - LiveFish.held(T, p.key))}
+		_gone(T, p.good, got)
+		p.b.sails = false
+		p.b.day = int(p.b.day) + int(p.b.every)
+		(T.get_or_add("boat_wish", {}) as Dictionary).erase(p.id)
+		D.look_everywhere()
+	if not ship.is_empty() and int(ship.day) == day and t >= float(ship.hour) - 0.0001:
 		var room := int(TradePost.cfg.ship.hold)
 		var sold := {}
-		for g in P.ship.goods:
-			var name: String = g.good if _stock_good(g.good) else GoodsLive.key_of(g.good)
-			var got := LiveFish._take(T.places.get(P.ship.key, []), room, name)
+		for p in A.all:
+			if p.id != "":
+				continue
+			var got := LiveFish._take(T.places.get(p.key, []), room, p.good)
 			if not got.is_empty():
-				sold[g.good] = LiveFish._sum(got)
-				room -= int(sold[g.good])
-				_gone(T, name, got)
+				sold[p.sum] = LiveFish._sum(got)
+				room -= int(sold[p.sum])
+				_gone(T, p.good, got)
 		T["ship_took"] = sold
-		P.ship.day = int(P.ship.day) + int(TradePost.cfg.ship.every_days)
+		ship.day = int(ship.day) + int(TradePost.cfg.ship.every_days)
 		D.look_everywhere()
 	# 2. how much more is to be brought
-	var fill := {}                                             # pile|good -> how much may lie there
-	var spoken := {}                                           # good -> what others of these boats still have to come
-	if t >= float(cfg().left_from_hour) - 0.0001 and int(T.get("left_day", -1)) != int(T.day):
-		T["left_day"] = int(T.day)
+	if t >= float(cfg().left_from_hour) - 0.0001 and int(T.get("left_day", -1)) != day:
+		T["left_day"] = day
 		_shares(T, P)
-	for b in P.boats:
-		var last: int = int(b.day) - int(T.day)                    # days until it sails
-		var open := last <= 0 or (last == 1 and t >= float(cfg().stock_from_hour) - 0.0001)
-		if bool(b.land):
-			open = LiveFish.day_time(t) and fposmod(t, 24.0) < float(cfg().road_until_hour)
-		var there := LiveFish.held(T, b.key)
-		var way := int(coming.get(b.key + "|" + b.good, 0))
-		var want := 0
-		if _stock_good(b.good):
-			if open:
-				var free := maxi(0, _lying(T, b.good, D.piles.stores, lying) - int(b.keep) - int(spoken.get(b.good, 0)))
-				want = mini(int(b.take), there + way + free)
-				if bool(b.land):
-					want = mini(want, there + way + (free if _loads_to(T, b.key) < int(cfg().road_loads) else 0))
-				spoken[b.good] = int(spoken.get(b.good, 0)) + maxi(0, want - there - way)
-		else:
-			want = mini(int(b.take), int(T.get("left_for", {}).get(b.key + "|" + b.good, 0)))
-		fill[b.key + "|" + b.good] = want
-		if last <= 0 or not bool(b.land):
-			(T.get_or_add("boat_wish", {}) as Dictionary)[str(b.id)] = maxi(want, 0)
-	if P.has("ship"):
-		var last: int = int(P.ship.day) - int(T.day)
-		var room := int(TradePost.cfg.ship.hold)
-		for g in P.ship.goods:
-			var name: String = g.good if _stock_good(g.good) else GoodsLive.key_of(g.good)
-			var there := LiveFish.held_food(T, P.ship.key, name) + int(coming.get(P.ship.key + "|" + name, 0))
-			var want := 0
-			if not _stock_good(g.good):
-				want = int(T.get("left_for", {}).get(P.ship.key + "|" + name, 0))
-			elif last <= 0 or (last == 1 and t >= float(cfg().stock_from_hour) - 0.0001):
-				var free := maxi(0, _lying(T, name, D.piles.stores, lying) - int(g.keep) - int(spoken.get(name, 0)))
-				if g.has("stalls"):
-					var out := int(ceil(float(StockLive.on_stalls(T).get(name, 0)) / float(StockLive.serves(name))))
-					free = maxi(0, free - maxi(0, int(ceil(float(free + there + out) * float(g.stalls))) - out))
-				want = mini(room, there + free)
-				spoken[name] = int(spoken.get(name, 0)) + maxi(0, want - there)
-			fill[P.ship.key + "|" + name] = want
-			room = maxi(0, room - maxi(there, want))
-	for w in D.piles.ways:
-		var e: Dictionary = w[0]
-		if fill.has(w[1]):
-			if int(fill[w[1]]) > int(e.fill):
-				D.look[e.from] = true
-				D.sated.erase(w[1])
-			e.fill = int(fill[w[1]])
+	if not A.all.is_empty():
+		_wants(T, t, D, A, day)
 	# 3. food that nobody has fetched for so long: the families may do their shopping on the quay
-	var opened: Dictionary = T.get("quay_open", {})
-	for k in P.get("quays", []):
-		for b in T.places.get(k, []):
-			var g := LiveFish.food_of(b)
-			if fetch_hour(T, k, g) <= t + 0.0001:
+	var opened: Dictionary = T.get_or_add("quay_open", {})
+	for k: String in P.get("quays", []):
+		for g: String in D.have(k):
+			if g == "":
+				continue
+			var kg := k + "|" + g
+			var h := fetch_hour(T, k, g)
+			if h > t + 0.0001:
+				continue
+			if A.due.get(kg, -INF) != h:                          # (looked at once when its hour has come; from then on whoever is back from a way looks at it: LiveDay.clock)
+				A.due[kg] = h
 				D.look[k] = true
-				if not opened.has(k + "|" + g):
-					opened[k + "|" + g] = true
-					T["shop"] = true
+			if not opened.has(kg):
+				opened[kg] = true
+				T["shop"] = true
 	for k in opened.keys():
-		if LiveFish.held_food(T, str(k).get_slice("|", 0), str(k).get_slice("|", 1)) <= 0:
+		if D.have(str(k).get_slice("|", 0)).get(str(k).get_slice("|", 1), 0) <= 0:
 			opened.erase(k)
-	T["quay_open"] = opened
+
+
+## How much of each good may lie at the pile of each boat and of the ship now; where it is more than before, the places it comes from are looked at.
+static func _wants(T: Dictionary, t: float, D: LiveDay, A: Piles, day: int) -> void:
+	var from_noon := t >= float(cfg().stock_from_hour) - 0.0001
+	var ship: Dictionary = T.plan.get("ship", {})
+	var room := int(TradePost.cfg.ship.hold) if not ship.is_empty() else 0
+	var lying := {}                                            # good -> crates of it in the store houses, counted once
+	var spoken := {}                                           # good -> what others of these boats still have to come
+	var left_for: Dictionary = T.get("left_for", {})
+	var wish: Dictionary = T.get("boat_wish", {})
+	var more := false
+	for p in A.all:
+		var last: int = int(p.b.day if p.id != "" else ship.day) - day   # days until it sails
+		var open := last <= 0 or (last == 1 and from_noon)
+		if p.land:
+			open = LiveFish.day_time(t) and fposmod(t, 24.0) < float(cfg().road_until_hour)
+		var want := 0
+		if not p.stock:
+			want = int(left_for.get(p.kg, 0))
+			if p.id != "":
+				want = mini(p.take, want)
+		elif open:
+			var there: int = D.have(p.key).get("" if p.id != "" else p.good, 0) + D.on_road(p.kg)
+			if not lying.has(p.good):
+				var n := 0
+				for k in A.stores:
+					n += D.have(k).get(p.good, 0)
+				lying[p.good] = n
+			var free := maxi(0, lying[p.good] - p.keep - spoken.get(p.good, 0))
+			if p.id == "":
+				if p.stalls >= 0.0 and free > 0:
+					var n := 0
+					var serves := StockLive.serves(p.good)
+					var begun: Dictionary = T.get("open", {})
+					for k in A.stalls:
+						n += D.have(k).get(p.good, 0) * serves
+						if not begun.is_empty():
+							n += int(begun.get(k + "|" + p.good, 0))
+					var out := int(ceil(float(n) / float(serves)))
+					free = maxi(0, free - maxi(0, int(ceil(float(free + there + out) * p.stalls)) - out))
+				want = mini(room, there + free)
+			else:
+				want = mini(p.take, there + free)
+				if p.land and free > 0 and _loads_to(T, p.key) >= int(cfg().road_loads):
+					want = mini(want, there)
+			spoken[p.good] = spoken.get(p.good, 0) + maxi(0, want - there)
+		if p.id == "":
+			if room > 0:
+				room = maxi(0, room - maxi(D.have(p.key).get(p.good, 0) + D.on_road(p.kg), want))
+		elif last <= 0 or not p.land:
+			wish[p.id] = maxi(want, 0)
+		if want != p.want:
+			p.want = want
+			more = true
+	if not wish.is_empty():
+		T["boat_wish"] = wish
+	if more:
+		for w in A.ways:
+			var e: LiveDay.Way = w[0]
+			var want: int = w[1].want
+			if want > e.fill:
+				D.look[e.from] = true
+				D.sated.erase(e.to_key)
+			e.fill = want
 
 
 ## So much of a good has left the town for good.
@@ -519,15 +607,6 @@ static func _gone(T: Dictionary, good: String, items: Array) -> void:
 	T.count.shipped = int(T.count.shipped) + LiveFish._sum(items)
 	if not _stock_good(good):                                 # (the stock's goods were written down when they left their store house)
 		LiveFish._tell(T, "route_out", items)
-
-
-static func _lying(T: Dictionary, good: String, stores: Array, known: Dictionary) -> int:
-	if not known.has(good):
-		var n := 0
-		for k in stores:
-			n += LiveFish.held_food(T, k, good)
-		known[good] = n
-	return known[good]
 
 
 static func _loads_to(T: Dictionary, key: String) -> int:
@@ -579,7 +658,7 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 		var b := Towns.book(tid)
 		(b.get_or_add("landed", {}) as Dictionary)[good] = int(b.get("landed", {}).get(good, 0)) + n
 	if not (T.plan.links as Array).any(func(li): return str(li.from) == key and (li.goods as Array).has(name)):
-		LiveFish.set_plan(T, f.live_plan(tid))                   # (nobody expected this here: the ways from the quay for it)
+		_plan_anew(f, tid, T)                                    # (nobody expected this here: the ways from the quay for it)
 	else:
 		var D := LiveDay.kept(T)
 		if D != null:
@@ -615,14 +694,32 @@ static func fetched(T: Dictionary, items: Array) -> void:
 
 
 ## The live hours of a town are about to move on: has a route, an export or a founding boat come or gone since the plan was made?
+## (In a window field._live_plans_ahead has asked the same just before, and has made the plan with its ways found a few in each picture: v1.487.)
 static func before(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
+	if stale(tid, T):
+		LiveFish.set_plan(T, f.live_plan(tid))
+
+
+## Does this town need another plan because of its boats?
+static func stale(tid: int, T: Dictionary) -> bool:
 	if not T.get("plan", {}).has("quay_at") or bool(T.get("half", false)):
-		return
+		return false
+	if T.has("plan_due"):
+		return true
 	var seen := [int(T.get("plan_no", 0)), Routes.list, Towns.book(tid).get("post", {}), Voyages.list].hash()   # (quick to ask: as long as nothing at all has changed there, nor has this)
 	if seen == int(T.get("boats_seen", 0)):
-		return
-	T["boats_seen"] = seen
+		return false
 	if int(T.plan.boats_sig) != sig(tid):
+		return true
+	T["boats_seen"] = seen
+	return false
+
+
+## In the middle of a step, or at a click: the town needs another plan. In a window it is made before the rules' next step, once for all that came together, and its ways are found over several pictures.
+static func _plan_anew(f, tid: int, T: Dictionary) -> void:
+	if f.plans_ahead():
+		T["plan_due"] = true
+	else:
 		LiveFish.set_plan(T, f.live_plan(tid))
 
 
@@ -767,4 +864,4 @@ static func order(f, tid: int, v: Dictionary) -> void:
 		if n > 0:                                                # (some of it is on the road between two store houses: settle() takes it from there)
 			LiveFish._put(T, key_at(T.plan.heap_at, "v%d" % int(v.id)), [[n, int(T.day), g]])
 			T.count.start = int(T.count.start) + n
-	LiveFish.set_plan(T, f.live_plan(tid))
+	_plan_anew(f, tid, T)
