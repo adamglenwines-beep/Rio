@@ -234,8 +234,6 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 			from = stores.filter(func(s): return str(s[1]) == str(r.from_store))
 		_ways_of(f, T, P, key, at, g, from, stalls if str(r.get("from_store", "")) == "" else [], way, "route_out", over)
 		P.boats.append(_boat(f, T, r, key, docks))
-		if str(r.get("from_store", "")) != "":                   # (the player's choice where it loads: only what that store house has)
-			P.boats[-1]["store"] = str(from[0][0]) if not from.is_empty() else "none"
 	if f.has_trade_post(tid):
 		TradePost.ready()
 		var post := TradePost.of(Towns.book(tid))
@@ -426,8 +424,6 @@ class Pile:
 	var keep := 0
 	var stalls := -1.0                     # the part of it that is for the town's own stalls (salted fish)
 	var want := -1                         # how much may lie there now
-	var rots := false                      # seafood: only the evening before it sails, and only what is fresh enough
-	var fresh := -1                        # = landed on this day or later
 
 
 class Piles:
@@ -465,7 +461,6 @@ static func _piles(T: Dictionary, D: LiveDay) -> Piles:
 		p.stalls = float(g.get("stalls", -1.0))
 		out.all.append(p)
 	for p in out.all:
-		p.rots = rots(p.good)
 		p.kg = p.key + "|" + p.good
 		by[p.kg] = p
 	for e: LiveDay.Way in D.links:
@@ -563,12 +558,7 @@ static func _wants(T: Dictionary, t: float, D: LiveDay, A: Piles, day: int) -> v
 		if p.land:
 			open = LiveFish.day_time(t) and fposmod(t, 24.0) < float(cfg().road_until_hour)
 		var want := 0
-		var fresh := -1
-		if p.rots:                                              # (it is no use to bring it earlier: it would rot on the quay)
-			fresh = fresh_from(day + last)
-			if last <= 0 or last == 1 and int(T.get("left_day", -1)) == day:
-				want = int(left_for.get(p.kg, 0))
-		elif not p.kept:
+		if not p.kept:
 			want = int(left_for.get(p.kg, 0))
 			if p.id != "":
 				want = mini(p.take, want)
@@ -602,9 +592,8 @@ static func _wants(T: Dictionary, t: float, D: LiveDay, A: Piles, day: int) -> v
 				room = maxi(0, room - maxi(D.have(p.key).get(p.good, 0) + D.on_road(p.kg), want))
 		elif last <= 0 or not p.land:
 			wish[p.id] = maxi(want, 0)
-		if want != p.want or fresh != p.fresh:
+		if want != p.want:
 			p.want = want
-			p.fresh = fresh
 			more = true
 	if not wish.is_empty():
 		T["boat_wish"] = wish
@@ -616,17 +605,6 @@ static func _wants(T: Dictionary, t: float, D: LiveDay, A: Piles, day: int) -> v
 				D.look[e.from] = true
 				D.sated.erase(e.to_key)
 			e.fill = want
-			e.fresh = w[1].fresh
-
-
-## Does this good (as the crates are called) spoil? All seafood does (RealCarry fish.foods).
-static func rots(good: String) -> bool:
-	return (RealCarry.cfg.fish.foods as Array).has(good)
-
-
-## Seafood landed on this day or later is still good in the morning of day `sails`.
-static func fresh_from(sails: int) -> int:
-	return maxi(0, sails - int(RealCarry.cfg.fish.spoil_days))
 
 
 ## So much of a good has left the town for good.
@@ -641,31 +619,16 @@ static func _loads_to(T: Dictionary, key: String) -> int:
 
 
 ## The day's goods, in the afternoon: each boat gets its part of what the day's sum leaves over, as far as it is really there; the routes in the order they were made, then the ship.
-## Second round on O11 (28 Dec 2026): of seafood it is what would rot that counts, not the day's sum (which may say that all of it is sold, while half of it rots on the stall): what was landed today less as much
-## as the families bought on the best of the last days (T.sells). A boat gets its part only on the evening before it sails.
 static func _shares(T: Dictionary, P: Dictionary) -> void:
 	var out := {}
 	var left: Dictionary = (P.get("left_over", {}) as Dictionary).duplicate()
 	var there := {}
-	var piles: Array = P.boats.map(func(b): return [b.key, b.good, b.sum, int(b.take) if int(b.take) < 1 << 20 else int(Haul.cfg.land_free_most), int(b.day), str(b.get("store", ""))])
+	var piles: Array = P.boats.map(func(b): return [b.key, b.good, b.sum, int(b.take) if int(b.take) < 1 << 20 else int(Haul.cfg.land_free_most)])
 	for g in P.get("ship", {}).get("goods", []):
 		if not _stock_good(g.good):
-			piles.append([P.ship.key, GoodsLive.key_of(g.good), g.good, int(TradePost.cfg.waiting_most), int(P.ship.day), ""])
+			piles.append([P.ship.key, GoodsLive.key_of(g.good), g.good, int(TradePost.cfg.waiting_most)])
 	for p in piles:
 		if _stock_good(p[1]):
-			continue
-		if rots(p[1]):
-			var from := fresh_from(int(p[4]))
-			if int(p[4]) > int(T.day) + 1:
-				continue
-			if not there.has(p[1]):
-				there[p[1]] = _to_spare(T, p[1], from, int(left.get(p[2], 0)))
-			var lie := LiveFish.held_food(T, p[0], p[1])
-			var k := clampi(int(there[p[1]]), 0, maxi(0, int(p[3]) - LiveFish.held_fresh(T, p[0], p[1], from)))
-			if p[5] != "":
-				k = mini(k, _fresh_at(T, p[1], from, p[5]))
-			there[p[1]] = int(there[p[1]]) - k
-			out[p[0] + "|" + p[1]] = lie + k
 			continue
 		if not there.has(p[1]):
 			there[p[1]] = 0
@@ -678,28 +641,6 @@ static func _shares(T: Dictionary, P: Dictionary) -> void:
 		there[p[1]] = int(there[p[1]]) - n
 		out[p[0] + "|" + p[1]] = lies + n
 	T["left_for"] = out
-
-
-## So much of a seafood the families will not buy before it spoils. Before a whole day has been counted: what the day's sum says (`left`).
-static func _to_spare(T: Dictionary, good: String, from: int, left: int) -> int:
-	var n := _fresh_at(T, good, from)
-	var sells: Array = (T.get("sells", {}) as Dictionary).get(good, [])
-	return maxi(0, n - int(sells.max())) if not sells.is_empty() else mini(left, n)
-
-
-## The fresh crates of a seafood in the store houses, on the stalls and where it was landed, and on their way there. only = in this store house.
-static func _fresh_at(T: Dictionary, good: String, from: int, only := "") -> int:
-	var mine := func(k: String) -> bool:
-		return k == only if only != "" else k.begins_with("store:") or k.begins_with("stall:") or k.begins_with("land:")
-	var n := 0
-	for k: String in T.places:
-		if mine.call(k):
-			n += LiveFish.held_fresh(T, k, good, from)
-	for ld in T.loads:
-		if str(ld.who) != "shopper" and mine.call(str(ld.to)):
-			for b in ld.items:
-				n += int(b[0]) if LiveFish.food_of(b) == good and int(b[1]) >= from else 0
-	return n
 
 
 # ---------------------------------------------------------------- what the moment did, told to the game
