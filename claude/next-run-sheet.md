@@ -14,6 +14,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
 - **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
 - **NOW:** a "Deliver now" button, seen in Whiskerwood. Adam skipped it for this run, 3:12 pm. To talk over.
+- **BREAK:** breakwalls: calm water behind them, piers off them, and curves. Adam's four points, 3:35 pm, added at his word 3:44 pm. He wants them; the details are to talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
@@ -42,6 +43,7 @@ something went wrong, and a late game with little left to do.
 | - | **HOME** · One extra for each house | Discussion only: see "Second version of the idea" | Not known yet |
 | - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
 | - | **PLACE** · Easier placing of buildings | Choose the level; right-click to visit; green arrows to the others | 1 to 2 rounds |
+| - | **BREAK** · Better breakwalls | Calm bay behind, piers off it, curved or straight | 2 to 4 rounds |
 | - | **NOW** · A "Deliver now" button | Send what is ready off early, by hand | Less than 1 round |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
@@ -344,6 +346,35 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
+## To talk over: BREAK · Better breakwalls
+**Wanted by Adam, not a go to build yet.** 28 Dec, 3:35 pm, on a marked picture of his harbour; 3:44 pm: "Yes add breakwall to NEXT repo run list".
+
+### His points
+1. Waves: "Apparent wave direction (based on visuals)". In his picture they run from the bottom left towards the shore.
+2. "Area behind breakwall would be calm, protected bay with no waves - orange outline is just a very rough guide only to explain my point, not rules as to what is classed as calm water". He outlined the corner inside an L-shaped wall, from the wall to the shore.
+3. "Piers and docks should be able to come off breakwall".
+4. "breakwall should be able to be curved or straight, just like the quay".
+
+### What is there already (read at `ae98824`, not played)
+- **Two systems that do not know of each other.** The rule for unloading (`calm.gd`) looks out in 24 directions, 90 m far, and counts how many are open. It does not know where the waves come from.
+  The looks (`shore_waves.gd`) do use the swell's direction, and lay a calm behind breakwalls and quays. His picture still shows foam inside the bay.
+- **Piers** start at the water's edge, or from a dock or pier. A breakwall is refused.
+- **Breakwalls** are straight runs between clicks. Quays have curves already (`quay.gd`, `bent` and `_bend`).
+
+### Claude's pick
+1. **One answer for calm water,** used by the rule, by the looks and by the coloured water while drawing: sheltered from where the waves come from, with the waves bending a little round the wall's end. What looks calm is calm.
+2. **Inside a calm bay: no foam and no breaking waves,** only small ripples. First find out why the foam is there today.
+3. **Curves:** use the quay's way of drawing, so both tools feel the same. The stone wall, the boulders, the walkway and the foam all have to follow the curve.
+4. **Piers off a breakwall:** from its inner side only, because the outer side is boulders in the waves. People walk along the wall to reach it, so the wall must be joined to the shore.
+
+### Done when
+- A wall across the waves makes a calm bay, and the same wall along the waves does not. The picture and the unloading speed agree.
+- A curved wall has no gaps or overlapping stones, and people can walk along it.
+- A boat tied to a pier off a breakwall is unloaded, and the goods come ashore along the wall.
+- The sea costs no more than about 5% more of a frame.
+
+---
+
 ## To talk over: NOW · A "Deliver now" button
 **Not a go to build.** Adam, 28 Dec, 3:12 pm: "Skip deliver now for now anyway, add to next repo to discuss".
 
@@ -450,6 +481,7 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - **HOME:** least sure. The second version is better than the first, but nothing has been tried.
 - **STEPS:** quite sure. The game does it for quays already.
 - **PLACE:** quite sure of the first two, the arrows need a look on screen.
+- **BREAK:** quite sure of curves and piers. The calm bay needs a few looks on screen.
 - **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - If only one is built, build WHY. If two, add SEA.
@@ -486,6 +518,10 @@ Light was always near the top of his list, so Claude thinks this gains more than
 **NUDGE**
 11. Are these six sliders the right ones to begin with?
 
+**BREAK**
+19. Piers from the inner side only, or from both sides?
+20. Do the waves always come from the same side, or may that change one day? Always the same is simpler, and he can plan for it.
+
 **NOW**
 18. After playing with full loads (SH1): did you ever want to send something off by hand?
 
@@ -502,3 +538,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 1:49 pm. PLACE: his three ideas, word for word in that part. TREES: he pasted KANA's post.
 - 28 Dec, 1:50 pm. CLOTHES: "Yep, for next run", when asked whether to put it on this sheet as something to talk over.
 - 28 Dec, 3:12 pm. NOW: "Skip deliver now for now anyway, add to next repo to discuss".
+- 28 Dec, 3:44 pm. BREAK: "Yes add breakwall to NEXT repo run list".
