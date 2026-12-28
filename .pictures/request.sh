@@ -1,5 +1,6 @@
-AT='/home/user/wt/asset'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
-LIMIT=3300
+AT='/home/user/wt/gset'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gset'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/pair.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/gset/levels3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gset/all.sh' 'levels')
+export QUIET='1500'
