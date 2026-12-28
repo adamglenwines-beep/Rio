@@ -556,13 +556,19 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 		return []
 	var out := []
 	for w in Terraces.walls:
+		if not Terraces.new_of(w).is_empty():                      # (TH1: it is being made higher or lower: the new one stands for both)
+			continue
 		if not Rect2(w.line[0], Vector2.ZERO).expand(w.line[w.line.size() / 2]).expand(w.line[-1]).grow(20.0 + near).has_point(p):
 			continue
 		var e := Own.on_edge(w.line, false, p, float(Own.cfg.smooth), 1.0)
 		if e.is_empty() or e[2] > near + 1.5:
 			continue
 		var way: Vector2 = e[1]
-		var E := (int(w.K) + 1) * Terraces.H
+		var E := Terraces.top_of(w)
+		if w.has("instead"):                                          # (TH1: as high as the masons have it right here)
+			var up := Terraces.grad(w.isle, e[0]).normalized()
+			var now := Terraces.ground(e[0].x + up.x, e[0].y + up.y)
+			E = E if is_nan(now) else minf(now, E) if Terraces.top_of(w) > Terraces.top_of(Terraces.old_of(w)) else maxf(now, E)
 		if float(Terraces.ground(e[0].x + way.x * 1.2, e[0].y + way.y * 1.2)) > float(Terraces.ground(e[0].x - way.x * 1.2, e[0].y - way.y * 1.2)):
 			way = -way
 		var top := Vector2.INF

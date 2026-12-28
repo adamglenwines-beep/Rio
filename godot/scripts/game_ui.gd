@@ -1110,7 +1110,7 @@ func _fill_strip() -> void:
 				cb.expand_icon = true
 				cb.add_theme_constant_override("icon_max_width", 26)
 				cb.custom_minimum_size = Vector2(112, 0)
-				style_button(cb, field.terraces().crop == str(kind))
+				style_button(cb, field.terraces().crop == str(kind) and not field.terraces().reshape)
 			var sb := _button(strip_box, SaltTool.say("button"), wrap_tip("%s\n%s" % [SaltTool.say("tip"), Coin.price(SaltPans.KIND)]), func():      # O14
 				field.terraces().choose("salt")
 				update())
@@ -1129,8 +1129,22 @@ func _fill_strip() -> void:
 				fb.add_theme_constant_override("icon_max_width", 26)
 				fb.custom_minimum_size = Vector2(124, 0)
 				style_button(fb, field.fertility_view.layer)
-			if field.terraces().drawing():
+			var hb := _button(strip_box, TerraceTool.say("height"), wrap_tip(TerraceTool.say("height_tip")), func():      # TH1
+				field.terraces().reshape_now(not field.terraces().reshape)
+				update())
+			hb.name = "Terrace_Height"
+			hb.icon = load("res://ui/tools/height.svg")
+			hb.expand_icon = true
+			hb.add_theme_constant_override("icon_max_width", 26)
+			hb.custom_minimum_size = Vector2(112, 0)
+			style_button(hb, field.terraces().reshape)
+			if field.terraces().plans.up:                       # TH1: the round buttons are over the wall itself
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
+				if field.terraces().plans.old.is_empty():
+					_key_hint(["Backspace"], "Change its length", field.terraces().undo)
+				_key_hint(["Esc"], "Drop it", field.terraces().again)
+			elif field.terraces().drawing():
+				_key_hint(["Enter", "Right-click"], "Choose its height", field.terraces().finish)
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
 				_key_hint(["Esc"], "Give up", field.terraces().again)
 			else:
@@ -1901,23 +1915,6 @@ func _bar_update() -> void:
 		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
-	_bar_fit()
-
-
-## REV1 (28 Dec 2026): a big town with boats of every kind and thousands in store has more in its bar than the screen is wide, and Map was cut off at the edge: the pictures move closer
-## together then, as far as is needed, and after that the name plate gets shorter.
-func _bar_fit() -> void:
-	var row := town_btn.get_parent() as HBoxContainer
-	var sb := (row.get_parent() as Control).get_theme_stylebox("panel")
-	var room: float = get_viewport().get_visible_rect().size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT)
-	town_btn.custom_minimum_size.x = float(TownBar.cfg.plate_width)
-	for gap in range(int(TownBar.cfg.gap), -1, -1):
-		for box in [row, row.get_node("Left"), row.get_node("Right")]:
-			if (box as Control).get_theme_constant("separation") != gap:
-				(box as Control).add_theme_constant_override("separation", gap)
-		if row.get_combined_minimum_size().x <= room:
-			return
-	town_btn.custom_minimum_size.x = maxf(float(TownBar.cfg.plate_least), float(TownBar.cfg.plate_width) - (row.get_combined_minimum_size().x - room))
 
 
 ## A click on a number: the camera goes to the cause, or the production screen opens.
