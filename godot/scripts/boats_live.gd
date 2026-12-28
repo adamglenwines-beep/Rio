@@ -29,11 +29,6 @@ static func key_at(at: Vector2, whose := "") -> String:
 	return "%s%d,%d%s" % [Q, roundi(at.x), roundi(at.y), "" if whose == "" else "#" + whose]
 
 
-## The places where a route's load gathers (step 8: its line on the card).
-static func places_of_route(T: Dictionary, id: int) -> Array:
-	return T.get("plan", {}).get("spots", {}).keys().filter(func(k): return str(k).begins_with(Q) and str(k).ends_with("#r%d" % id))
-
-
 ## What lies here has been landed, and somebody is to fetch it.
 static func is_landed(key: String) -> bool:
 	return key.begins_with(Q) and (not key.contains("#") or key.get_slice("#", 1).begins_with("to"))

@@ -167,10 +167,24 @@ func _build() -> void:
 				if field.house_id(h) == str(st.seller):
 					sellers.append({"home": h.m, "stall": field.services[idx[int(st.service)]].at})
 					break
+		var deliveries := []
+		for so in work.get("stores", []):
+			if int(so.service) >= idx.size():
+				continue
+			for gk in so.get("gave", {}):
+				var k := int(str(gk).get_slice("/", 1))
+				if RealCarry.on and LiveFish.on() and NewTime.goods().has(GoodsLive.key_of(str(gk).get_slice("/", 0))):
+					continue                                  # RC3: fish is carried by the live carriers (guests below), not acted out a second time
+				if k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
+					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk]), "good": str(gk).get_slice("/", 0)})
+		for dv0 in deliveries:
+			dv0["why"] = "store"
+		deliveries.append_array(extra_hauls(tid, idx))          # v1.165: building sites, boats, a new town's site
+		var tally: Dictionary = work.get("carry", {})
 		_fn = FreezeLog.fine("walks: asked", _fn)
 		var gs: Array = field.gatherers(tid)
 		_fn = FreezeLog.fine("walks: gatherers", _fn)
-		fresh.append_array(Movers.day(hh, houses, sellers, 7 + tid, gs))
+		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid, gs))
 		_fn = FreezeLog.fine("walks: trips", _fn)
 	var rng := RandomNumberGenerator.new()
 	var room_of := {}
@@ -311,6 +325,81 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 			o[i] = minf(o[i], o[i + 1] + 0.2)
 		out[side] = o
 	field.feet().narrow(path, out)                             # P1: and on the planks
+	return out
+
+
+## v1.165: the town's other carrying as deliveries {from, to, units, why}: materials from the town's
+## store (its first store house, else the well's heap) to each house going up; what its boats landed
+## today from the dock (or the trading post) to the store, and what they loaded the other way; and stone
+## and coin carried overland to a new town's site. Numbers: movers.json "hauls".
+func extra_hauls(tid: int, idx: Array) -> Array:
+	var H: Dictionary = Movers.cfg.get("hauls", {})
+	var out := []
+	var b := Towns.book(tid)
+	var store: Vector2 = b.at
+	var dock = null
+	var post = null
+	for i in idx:
+		var sv: Dictionary = field.services[i]
+		if sv.has("site"):
+			continue
+		if Trades.cfg.get("stores", {}).has(str(sv.kind)) and store == b.at:
+			store = sv.at
+		if str(sv.kind) == "dock" and dock == null:
+			dock = sv.at
+		if str(sv.kind) == "trade_post" and post == null:
+			post = sv.at
+	if bool(H.get("sites", true)) and not BuildLive.on():     # (O11 step 6: live carriers bring it)
+		for st in field.sites:
+			if int(field.house_town.get(st.id, 0)) != tid:
+				continue
+			for h in field.plots.houses:
+				if field.house_id(h) == str(st.id):
+					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site", "looks": "stone" if hash(str(st.id)) % 2 == 0 else "wood"})   # (looks: the rules do not say what it is, so no number is shown on the map)
+					break
+	if bool(H.get("boats", true)) and (dock != null or post != null) and not BoatsLive.on(tid):   # (O11 step 7: the real carriers are on the way)
+		var landed := {"dock": 0, "post": 0}
+		var loaded := {"dock": 0, "post": 0}
+		for g in Records.keys([tid]):
+			if str(g) == "coin":
+				continue
+			var by: Dictionary = Records.latest_by([tid], str(g))
+			landed.dock += int(by.get("route_in", 0)) + int(by.get("founding_in", 0))
+			landed.post += int(by.get("ship_in", 0))
+			loaded.dock += absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0)))
+			loaded.post += absi(int(by.get("ship_out", 0)))
+		for w in ["dock", "post"]:
+			var at = dock if w == "dock" else post
+			if at == null:
+				at = dock if dock != null else post
+			if RealCarry.on and w == "dock":                    # N34: what a route's boat brings today, from the moment it is there (the records say it only tomorrow)
+				for r in Routes.list:
+					if int(r.to) == tid and not Routes.is_land(r) and bool(r.get("sails", true)) and Routes.stored(str(r.good)) and int(r.last) > 0 and r.has("go"):
+						out.append({"from": at, "to": store, "units": int(r.last), "why": "boat", "good": str(r.good), "after": Coin.hour(minf(float(r.go.ashore) + float(r.go.late), 1.0))})
+			if RealCarry.on:                                     # RC5: good by good, so each run knows what it carries and can show its number
+				for g in Records.keys([tid]):
+					if str(g) == "coin":
+						continue
+					var by: Dictionary = Records.latest_by([tid], str(g))
+					var up := int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
+					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
+					if up > 0 and not (w == "dock" and LiveFish.on() and NewTime.goods().has(str(g))):   # (K3: a live food off a boat is carried by the live carriers)
+						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})
+					if down > 0:
+						out.append({"from": store, "to": at, "units": down, "why": "boat", "good": str(g)})
+				continue
+			if int(landed[w]) > 0:
+				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
+			if int(loaded[w]) > 0:
+				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
+	for sv in field.site_list(tid):                            # W1: what came yesterday to a quay, pier or breakwall still being built (N17: or a terrace)
+		if bool(H.get("sites", true)) and not BuildLive.on():
+			for g in sv.site.get("came", {}):
+				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
+	if bool(H.get("founding", true)) and not BuildLive.on():
+		for sv in field.services:
+			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
+				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
 	return out
 
 
