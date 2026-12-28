@@ -2821,6 +2821,9 @@ func store_cost(s: Dictionary) -> Array:
 	var out := []
 	var b := Towns.book(int(s.get("town", 0)))
 	var c := StoreRules.next_cost(str(s.kind), int(s.get("level", 1)))
+	if str(s.kind) == "dockhouse" and int(s.get("level", 1)) < (harbour_cfg().dockhouse.levels as Array).size():
+		var L: Dictionary = harbour_cfg().dockhouse.levels[int(s.get("level", 1))]
+		c = {"stone": int(L.stone), "coin": int(L.coin)}
 	for g in c:
 		out.append([str(g), int(c[g]), int(b.purse) if g == "coin" else int(b.stock.get(g, 0))])
 	return out
@@ -2829,6 +2832,12 @@ func store_cost(s: Dictionary) -> Array:
 ## SH1: raise a store house one level, paid from its town's purse and stock. "" or why not.
 func raise_store(s: Dictionary) -> String:
 	var tid := int(s.get("town", 0))
+	if str(s.kind) == "dockhouse":
+		if Towns.active != tid:
+			call("show_town", tid)
+		var said := raise_dockhouse(s)
+		live_replan(tid)
+		return said
 	var C := store_cost(s)
 	if C.is_empty() or s.has("site"):
 		return "it is at its top level"
