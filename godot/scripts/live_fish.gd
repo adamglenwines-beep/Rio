@@ -641,7 +641,7 @@ static func _store_pass(T: Dictionary, t: float, D: LiveDay) -> void:
 		if items.is_empty():
 			continue
 		_cap_note(T, e.to, e.goods[0], "sent", _sum(items))
-		_send(T, items, e.from, e.to, e.eff if str(c.kind) != "cart" else float(e.get("eff_cart", e.eff)), str(c.kind), str(c.id), t)
+		_send(T, items, e.from, e.to, e.eff, str(c.kind), str(c.id), t)
 
 
 ## K3 (26 Dec 2026): A1's cap: how many more crates this stall's market may get ("sent") or sell ("sold") today; no cap = as many as you like.
