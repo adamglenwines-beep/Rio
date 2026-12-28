@@ -474,7 +474,7 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.keep_back = int(li.get("keep_back", 0))
 	e.fill = int(li.get("fill", -1))
 	e.why = str(li.get("why", "bought"))
-	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("late", ""), li.get("beasts", false), li.get("keep", []), li.get("may", {}), li.get("given", {})], li, false)
+	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("hand_cart", INF), e.eff if li.has("hand_cart") else 0.0, li.get("late", ""), li.get("beasts", false), li.get("keep", []), li.get("may", {}), li.get("given", {})], li, false)
 	e.cls = int(li.get("cls", GoodsLive.class_of(e.good)))
 	e.no = links.size()
 	e.turn = int(li.get("turn", -1))                           # (step 6: turn = begun as the how many-th; wait = the place whose waiting counts for own)
@@ -713,8 +713,6 @@ func _look_at(s: Shopper) -> void:
 	if not out:
 		s.n = LiveFish._larder_n(T, s.fam)
 	s.wants = not out and s.n < LiveFish.larder_size() and not (T.get("at_maker", {}) as Dictionary).has(s.fam)   # (at_maker: its grown-up is fetching furniture)
-	if s.wants and s.S.has("own") and OwnFood.waits(T, s.S, s.n):   # FOOD1: its own food comes today, and that is what it needs
-		s.wants = false
 	var short_ := not out and s.n < int(LiveFish.cfg.larder)
 	if short_ != s.is_short:
 		s.is_short = short_
