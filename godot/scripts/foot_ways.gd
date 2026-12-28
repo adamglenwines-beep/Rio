@@ -86,9 +86,6 @@ func look() -> void:
 	if key == _seen:
 		return
 	_seen = key
-	if f.services.is_empty():
-		print('FEETDEBUG look ', key)
-		print_stack()
 	_shore = {}
 	_rounds = {}
 	_decks = []
@@ -154,9 +151,6 @@ func look_walls() -> void:
 	if key == solid_key:
 		return
 	solid_key = key
-	if f.services.is_empty():
-		print('FEETDEBUG solid ', key)
-		print_stack()
 	_solid = list.map(func(p): return [_box(p, float(cfg.walls.keep)), p])
 	_rounds = {}
 	_shore = {}
@@ -1281,9 +1275,6 @@ func lanes(others: Array) -> Array:
 	if key == _for:
 		return _lanes
 	_for = key
-	if f.services.is_empty():
-		print('FEETDEBUG lanes ', key)
-		print_stack()
 	_lanes = []
 	_gaps = []
 	no_way = {}

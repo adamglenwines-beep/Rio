@@ -149,6 +149,26 @@ func _SPRINGS() -> void:
 	check(f.services.size() == n0 and new_page() != null and (f.fleet_plan.site as Vector2) == (s.at as Vector2), "Build, Well, a spring across the sea: the page opens with it")
 	await pt._in_key(KEY_ESCAPE)
 	f.fleet_plan = {}
+	# the same near a town over there: first the question (a new town, or that town's second well), then the page
+	var near: Array = []
+	for q in f.springs():
+		if f.isle_name_at(q) == "giannutri" and not f.second_question("fountain", q).is_empty():
+			near.append(q)
+	check(not near.is_empty(), "a spring near the second town")
+	if near.is_empty():
+		return
+	await pt._in_look(near[0], 60.0)
+	check(await pt._in_build("fountain") == "", "Build, Well")
+	await pt._in_click(pt._in_at(near[0]))
+	await _frames(4)
+	check(f.second_box != null and is_instance_valid(f.second_box), "the question is asked")
+	if f.second_box != null and is_instance_valid(f.second_box):
+		await pt._in_press("AskTown", f.second_box)
+		await _frames(4)
+	check(f.services.size() == n0 and new_page() != null and (f.fleet_plan.get("site", Vector2.ZERO) as Vector2).distance_to(near[0]) < 2.0, "a new town: the page opens with it (%s)" % f.note)
+	await _panel("after_question")
+	await pt._in_key(KEY_ESCAPE)
+	f.fleet_plan = {}
 
 
 ## Three gozzi are wanted and one is free, as in new-town-too-few-boats.png.
