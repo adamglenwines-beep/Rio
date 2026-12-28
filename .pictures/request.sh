@@ -1,5 +1,5 @@
-AT='/home/user/wt/load'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-load'
-LIMIT=3300
+AT='/home/user/wt/click'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/load/all_town6302.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/load/all_in.sh' 'town630' '--qasave=town630')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/click-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
