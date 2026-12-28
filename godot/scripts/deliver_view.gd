@@ -126,6 +126,8 @@ func open_job(J: Dictionary) -> void:
 	items = J.items
 	_ways = {}
 	items.append({"id": "", "at": J.s.at, "kind": str(J.s.kind), "pace": "easy", "why": "", "gold": J.none.call(), "near": true})
+	if not _pics.has(GameUI.icon(str(J.s.kind))):
+		_pics.append(GameUI.icon(str(J.s.kind)))
 	var small: bool = items.size() > int(cfg.tile.many)
 	for it in items:
 		it["pace"] = _pace(str(it.pace))
@@ -541,7 +543,8 @@ func _place(cam: Camera3D, see: Vector2) -> void:
 	for it in on:
 		fixed.append(Rect2(it.p - Vector2(12, 12), Vector2(24, 24)))
 	var bar := float(GameUI.cfg.sizes.bar_height)
-	SpreadBoxes.step(on, fixed, Rect2(8.0, bar + 50.0, see.x - 16.0, see.y - bar - 160.0), float(cfg.tile.gap))
+	var low := 0.0 if job.is_empty() else 46.0                 # (UI4: below the Done button)
+	SpreadBoxes.step(on, fixed, Rect2(8.0, bar + 50.0 + low, see.x - 16.0, see.y - bar - 160.0 - low), float(cfg.tile.gap))
 	for it in items:
 		it.tile.visible = it.seen
 		if it.seen:

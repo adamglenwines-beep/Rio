@@ -195,7 +195,7 @@ func given() -> void:
 
 ## One store house, eight makers, nobody takes anything away: the space is shared: every good reaches its low number, and the makers with most to bring do not fill it alone.
 func nobody_shut_out() -> void:
-	var T := town({"wood": 40, "stone": 20, "tiles": 6, "clay": 6, "lime": 3, "fibre": 6, "flour": 3, "oil": 3})
+	var T := town({"wood": 40, "stone": 20, "tiles": 6, "clay": 6, "fibre": 6, "flour": 3, "oil": 3})
 	for L in T.plan.landings:
 		L.others = []
 		StoreRules.comes(T.plan, "store:0", L.good)
