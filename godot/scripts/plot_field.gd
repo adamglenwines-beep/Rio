@@ -876,7 +876,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
-				if gaps().closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if gaps().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
