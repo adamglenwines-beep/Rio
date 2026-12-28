@@ -1,7 +1,5 @@
 AT='/home/user/wt/split'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/splita-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-splita'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/split/speeda.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/split/turns.sh' '5')
