@@ -21,7 +21,7 @@ func plan(n := 12, far := 100.0, more := {}) -> Dictionary:
 	var P := {
 		"landings": [{"house": "f1", "at": Vector2(0, 0), "n": n, "own": ["f1/0"], "to": "stall:1", "eff": 40.0, "hour": 9.0}],
 		"links": [{"from": "store:0", "to": "stall:1", "eff": 80.0, "cart": false, "goods": ["fish"]}],
-		"shoppers": shoppers, "carriers": {"mule": 0, "cart": 0, "porter": 4}, "places": ["store:0", "stall:1", "salt:3"],
+		"shoppers": shoppers, "carriers": {"mule": 0, "cart": 0, "porter": 4}, "places": ["store:0", "stall:1", "salt:3"], "stock_at": "store:0",
 		"salting": {"houses": [{"key": "salt:3", "at": "a", "ways": {"stall:1": far, "store:0": far, "land:f1": far + 40.0}, "store": "store:0", "eff": 60.0}]}}
 	P.merge(more, true)
 	return P
@@ -46,8 +46,10 @@ func go(T: Dictionary, hour: float, step := 0.0) -> void:
 	var h := float(T.hour) if step > 0.0 else hour
 	while true:
 		h = minf(hour, h + step)
+		StockLive.settle(T, B)                                  # (O11 step 4: as the field does it: the stock counts what lies in the store houses)
 		Salting.tell(T, B)
 		LiveFish.advance(T, h)
+		StockLive.follow(T, B)
 		Salting.take(T, 0, B)
 		if h >= hour:
 			return
@@ -100,7 +102,7 @@ func _init() -> void:
 	go(T, 6.05)
 	ok(Salting.fresh(T) == 9 and (T.loads as Array).any(func(l): return l.from == "salt:3" and l.to == "store:0"), "in the morning porters take it to the store house")
 	go(T, 9.0)
-	ok(int(T.book.stock.salted_fish) == 9 and Salting.fresh(T) == 0 and LiveFish.held(T, "store:0") == 0, "and there it is the town's stock: %s" % str(T.book.stock))
+	ok(int(T.book.stock.salted_fish) == 9 and Salting.fresh(T) == 0 and LiveFish.held_food(T, "store:0", "salted_fish") == 9, "and there it is the town's stock (step 4: crates in the store house): %s" % str(T.book.stock))
 	ok(LiveFish.balance(T).ok, "still every crate: %s" % str(LiveFish.balance(T)))
 
 	# families first
@@ -216,6 +218,7 @@ func _init() -> void:
 				ok(T.book.stock == B.stock, "saved in the middle of the way")
 			go(T, 30.0, step)
 			T.book.stock.salted_fish = maxi(0, int(T.book.stock.salted_fish) - 5)
+		StockLive.settle(T, T.book)                            # (step 4: the last night's salt and what was taken by hand leave the store house too)
 		ends.append([T.count, T.book.stock])
 		ok(LiveFish.balance(T).ok, "thirty days, every crate: %s" % str(LiveFish.balance(T)))
 	ok(ends[0] == ends[1] and ends[0] == ends[2], "slow and fast: the same: %s" % str(ends))
