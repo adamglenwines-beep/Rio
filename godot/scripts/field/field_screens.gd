@@ -248,7 +248,7 @@ static func _stall_takes(kind: String, good: String) -> bool:
 ## K3: the food this kind of house brings that is carried live ("" = none): only then is there a choice of where to.
 func live_good_of(use: String) -> String:
 	var g := str((Trades.cfg.trades.get(use, {}) as Dictionary).get("good", "")) if Trades.cfg.trades.get(use, {}) is Dictionary else ""
-	if g == "" and Trades.cfg.trades.get(use, {}) is Dictionary and StockLive.has(str(Trades.cfg.trades[use].get("makes", ""))):   # O11 step 8: stone, clay, timber ...: to a store house
+	if g == "" and Trades.cfg.trades.get(use) is Dictionary and StockLive.has(str(Trades.cfg.trades[use].get("makes", ""))):   # O11 step 8: stone, clay, timber ...: to a store house
 		return str(Trades.cfg.trades[use].makes)
 	g = GoodsLive.key_of(g)                                    # (O11: firewood)
 	return g if RealCarry.on and LiveFish.on() and NewTime.goods().has(g) else ""
