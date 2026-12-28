@@ -1179,6 +1179,76 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.498 · The dock's Boats page
+- **The dock card's Boats page is new** (UI5, after `docs/mockups/new-cards/dock-boats.png` and `dock-boats-order.png`): every boat of the town and its job, each with its picture, what it carries and when it is there or home. Boats that do the same share a row ("×3").
+- **The map** shows each boat where it is now, with its hour. A click on a row or on a boat marks both. Several boats in one place are one picture with their number; another click picks the next of them.
+- **Under the map:** "Take off route", "Explore" for a free boat, and "Show me", which closes the card and moves the camera there.
+- **Exploring:** a click on an island with a "?" shows what the trip costs, what you have, when the boat is home, and what would grow there. One green button sends it. With no boat free a fishing one can go, as before; the button says so.
+- **Order a boat:** which town, which boat, how many (4 on order at most), with Need and Have, and in how many days the last of them is ready. Wood and coin come from the town you pick.
+- **A town without a boatyard is grey** and says "No boatyard" when you point at it. The same for "No free boatwright", "Boatyard still being built" and "4 orders: the most". If no town can build, the order button itself is grey with the reason.
+- Pointing at a row tells more: the coin a route costs, a camp's workers and what it last brought, what a founding boat carries, how many days of work are left.
+- **On the map a boat in harbour no longer covers the town's dot** (Routes page too). A land trip that goes part by cart, part by mule shows both.
+- **Gone:** the old lines of text. Nothing the old page could do is lost.
+- **A click is no longer lost** when the card happens to redraw between pressing and letting go (all pages of the dock card).
+- **Opening the dock card is faster:** the top bar is only worked out again when the town changes.
+- Decisions by Claude: exploring takes a free boat first, then a fishing one, never one from a route or a camp; without a free boatwright this card does not take an order (the boatyard's own card still does).
+
+## v1.497 · New dock card and production screen
+- **The dock has a new card, after your mock-up:** dark, in the middle of the screen, with the pages Boats, Routes and New town. Click the dock as before. The tools at the foot of the screen step aside while it is open; Esc or the
+  round cross closes it. A town without a dock has the same card: its town card's Boats tab opens it.
+- **Along the top: boats free and owned** of each kind, and the berths in use. Click the berths for the dock itself: how many berths are deep enough for which boat, how calm its water is, and Delete.
+- **One row a route:** what it carries, where to, how often, its boats, and what is aboard (or came with the last trip) of what fits in. Point at a row for more: which store it loads from and lands in, when it is there, coin a day,
+  what waits or stayed behind and why. A route that cannot sail is red with the reason ("No free berth", "Too shallow").
+- **The map shows the routes** and where the picked route's boats are now. Click a town to pick its route. Islands nobody has charted are dim, with a question mark.
+- **Under the map, the picked route:** boats − and +, how often − and +, pause, and delete.
+- **New: more boats on one route.** They sail as one row and count as one of the town's four routes.
+- **New: pause a route.** Its boat stays at home, takes nothing and costs nothing until you let it go on. A trip already begun is finished.
+- **New route opens a box:** the town, the good (by its picture), the boat or by land, how often, and which store house at each end where there is a choice. What it takes, when it is there and what it costs stand below. What cannot be is
+  grey; point at it for the reason.
+- The Boats and New town pages have their old lines and buttons in the new card for now. With a boat loaded for a new town, "Choose a spring" closes the card and takes the well in hand.
+- For developers: the parts of the card are in `scripts/cards/card_kit.gd`, for the production screen, the house card and the store house card to use too.
+- **The production screen is new** (UI2, after your approved picture). Open it as before: its button, its key, or a good in the top bar.
+- **Every good has two bars:** green is what was made, gold is what was wanted. Red with a warning sign means that families go without it, or that a maker stands idle. Point at the sign to see which. The last number is what is in store; point at it to see how long it lasts.
+- **"Wanted" is one count for every good:** what was taken that week, and what families went without. So 98 fish taken and 6 families without is 104 wanted.
+- **On the right, the good you picked:** its two lines over 1, 7, 30 or all weeks, how many families are short, and what would mend it. A click on "To fix it" takes you to the place, or opens the list of reasons. When the game does not know a cause, the box is not there.
+- **Under it, small buttons:** who makes it and who uses it (click a line to go there), what spoiled, what is in store (the graph changes to that), and how it was carried.
+- **Each town has its own name at the top.** You can look at another town without leaving the one you are in. With many towns, "+3" opens a list.
+- "Stop at", "Keep back" and "Copy to" are where they belong, under the good. The chain and "Show on map" are the two big buttons.
+- Esc closes it. The tools step aside while it is open.
+- Mended on the way: timber no longer says that families are short of it. What they want is firewood, and that has its own line.
+- **Menu, Graphics: the words light, medium and heavy are measured now** (GTX 1050 Ti, a late town, three views; the milliseconds stand in `data/quality.json`). The sea was called heavy and is light in views of the town.
+
+## v1.496 · Every good is carried
+**O11: every good is carried live.** Until now only food was; the rest changed place by a sum at the start of the day. Now a crate is always somewhere: at a maker's door, on the road, in a store house, on a quay, on a stall or at a building site.
+
+**What you see**
+- **Building sites are supplied before your eyes.** People, mules and carts bring stone, timber, tiles and lime. What has come lies there in small stacks until it is built in. A house goes on building only when its goods have come.
+- **Any good on the map** (stone, timber, clay, lime, flour, salt and so on) shows what lies where at this moment, the quay too, and how much each carrier holds.
+- **Boats load at the quay.** A boat takes what has been carried there. A founding boat says "loading" until its stone and timber have come, then it sails. Land routes go by people, mules and carts.
+- **Cards, arrows, the graph and the top bar tell the same count.** "Waiting" comes with how many crates and why.
+
+**What you do differently**
+- **Carriers matter for building too.** A site far from the store house, or a town short of carriers, builds more slowly.
+- **An empty stall may only be waiting for its next load:** its card says so.
+- **When you delete the last stall or store house of a kind,** its food, firewood and clothing go to another store house or the dockhouse, and a message says what became of them.
+
+**Rules**
+- **The shortest suitable trip:** the store house is chosen by the real way there, and a stall that is nearer than the store house gets what it needs first.
+- **Nobody walks through houses** to a store house behind a row, where there is a way round.
+- **Food goes first, then firewood and building materials, then the rest.** Whoever keeps a stall fetches for it too, so a town without spare people still eats.
+- A cart goes only where there are no steps.
+- The morning's message has a line of its own for what goes by land.
+
+**What falls short**
+- **More families are cold.** In two scripted games 38% and 40% of all family-days were without firewood; with the balance accepted earlier it was 36% and 37%. The town grows faster (118 to 120 families instead of 111 to 112) with the same few woodcutters. One more woodcutter helps.
+- **A few ways still lead through a building** where no way round was found: 4 of 424 in the late test town, 6 of 1,116 in a town of 271 families (there all of them carts).
+- **When the last store house goes,** what fits nowhere else is lost (in the test 21 pottery and 14 firewood).
+- **Finding all ways afresh takes twice as long as before** (2.2 s against 1.1 s in the late test town, in the cloud). In the game it is spread over many pictures.
+- A boat route for fish can sail empty while fish rot in that town. That is an older fault and not mended yet.
+
+**For the next session:** plan `claude/o11-plan.md`; numbers `data/real_carry.json`; rules `live_fish.gd`, `live_day.gd`, `stock_live.gd`, `works_live.gd`, `build_live.gd`, `boats_live.gd`, `who_carries.gd`; stacks at a site `site_piles.gd`; the way round houses `foot_ways.gd`. Checks: `tests/qa/carry_screens.gd`, `shortest.gd`, `through.gd`, `last_gone.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o11-9-site.jpg`.
+
 ## v1.495 · Fill a gap
 - **The bottom bar has a new button, Fill a gap (key U).** Point at bare ground shut in by houses, walls, lanes or a piazza: the gap is outlined, with its size. Click, and choose from three small pictures with
   the price under them.

@@ -26,3 +26,4 @@
 - A boat route for fish can sail empty while fish rot in that town. That is an older fault and not mended yet.
 
 **For the next session:** plan `claude/o11-plan.md`; numbers `data/real_carry.json`; rules `live_fish.gd`, `live_day.gd`, `stock_live.gd`, `works_live.gd`, `build_live.gd`, `boats_live.gd`, `who_carries.gd`; stacks at a site `site_piles.gd`; the way round houses `foot_ways.gd`. Checks: `tests/qa/carry_screens.gd`, `shortest.gd`, `through.gd`, `last_gone.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/o11-9-site.jpg`.

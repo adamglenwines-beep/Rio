@@ -3,6 +3,6 @@
 - **Pots of worn clay,** with a lighter, chalky rim and a little damp low down. Each town's clay still gives them its colour.
 - **Each house still has its own flower colours.** Purple, white and yellow flowers and daisies keep theirs, as before.
 - **The cactus is mended:** every pad grows out of the one below it.
-- **Lighter to draw:** a third fewer triangles close up, and each piece is drawn in one go where it took 3 to 12. Farther off it changes to two lighter versions made for it. In streets full of flowers the whole picture has up to 9% fewer triangles; in one close view it had 1% more. Your card has not timed it yet.
+- **Lighter to draw:** a third fewer triangles close up, and each piece is drawn in one go where it took 3 to 17. Farther off it changes to two lighter versions made for it. In streets full of flowers the whole picture has up to 9% fewer triangles; in one close view it had 1% more. Your card has not timed it yet.
 - Notes: `tools/kit/props/PLANTS.md`. Views and timings: `tests/qa/plants_views.gd`.
 - Still to come: the vegetables, and the wooden, wicker and iron things.

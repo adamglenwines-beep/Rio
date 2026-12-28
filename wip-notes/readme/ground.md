@@ -1,0 +1,10 @@
+## v1.49x · The ground round placed buildings
+- **Placed buildings no longer stand on a patch of bare grass** (FS1). What lies between one and a lane, house, quay or piazza near by is now levelled and paved, or trodden earth at the stables and the cart shed, with N26's kind of low walls and steps where it slopes. Open country stays as it is.
+- **Things that suit stand there.** Store house: a handcart, crates, barrels, sacks. Church and chapel: a low dry-stone wall, stone benches, cypresses. Mule stables: a trough, hay, sacks, a barrel. Cart shed: a cart, a trough, hay, planks, a wheel. Cistern and lighthouse: a stone bench, jars or barrels, a coil of rope.
+- **Buildings stand closer when you place them:** 25 cm from a lane's edge (it was 60), and a building slides up to 2.2 m along the lane to stand against a house, building or quay beside it. The ghost shows it before the click. Further than 6 m from a lane it still stands where you point. On a slope it keeps the room its terrace needs.
+- **Doors, ways in, steps and lanes stay free.** Nothing stands within the sea's reach (the same rule as Fill a gap), nothing outside a furniture maker, and there are no pot plants.
+- **It makes room by itself** for a lane, a house, a building or a filled gap that comes later. It costs nothing, changes no number of the game, and is not saved: it is worked out from the town, so the buildings in a town you load have it too.
+- It is worked out after the click, a little in each picture, so the click is not slower. Things fade with distance and are drawn in groups together with those of the filled gaps.
+- Not here: on a quay (that is paved already), the osteria and the trade post (they have their own things), stalls and kilns. On steep ground there is less room, so fewer things.
+- Numbers: `data/place_ground.json`. Rules: `scripts/place_ground.gd`, with v1.495's `gap_ground.gd`, `suits.gd` and `gap_view.gd`. Checks: `tests/place_ground_test.gd`, `tests/qa/ground.gd` (also pictures and cost).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/fs1-ground-1.jpg` and `fs1-ground-2.jpg` (before and now).

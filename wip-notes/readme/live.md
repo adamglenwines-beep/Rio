@@ -23,6 +23,7 @@
 - **A few ways still lead through a building** where no way round was found: 4 of 424 in the late test town, 6 of 1,116 in a town of 271 families (there all of them carts).
 - **When the last store house goes,** what fits nowhere else is lost (in the test 21 pottery and 14 firewood).
 - **Finding all ways afresh takes twice as long as before** (2.2 s against 1.1 s in the late test town, in the cloud). In the game it is spread over many pictures.
+- **Placing or removing stairs holds the picture a little longer** than in v1.493: mostly 50 to 75 thousandths of a second instead of 40 to 50 (late test town, in the cloud). The day's plan covers every good now.
 - A boat route for fish can sail empty while fish rot in that town. That is an older fault and not mended yet.
 
 **For the next session:** plan `claude/o11-plan.md`; numbers `data/real_carry.json`; rules `live_fish.gd`, `live_day.gd`, `stock_live.gd`, `works_live.gd`, `build_live.gd`, `boats_live.gd`, `who_carries.gd`; stacks at a site `site_piles.gd`; the way round houses `foot_ways.gd`. Checks: `tests/qa/carry_screens.gd`, `shortest.gd`, `through.gd`, `last_gone.gd`.

@@ -1,0 +1,13 @@
+- **The house card is new (UI3), as in the approved picture.** Dark, narrow, at the left of the screen; the view moves aside once if the house would lie under it. The house has a gold line round it in the town.
+- From top to bottom: the kind of house and its town, its level, a picture of the house itself with the level in diamonds, its work, its families, its needs, the Upgrade bar, and the new needs of the next level.
+- **Every family has a name that it keeps**, from a list of 131 Ligurian surnames (`data/surnames.json`), and a line saying what it is doing now: at sea, carrying lemons, shopping, at the osteria. The line says only what the game really does with that family.
+- **Needs are round pictures.** Whole gold ring: met. Dashed red ring: not met. Amber with a 0: met, but none left at home.
+- **Pointing at anything opens a box beside the card**, and the mouse may go into that box to use its buttons. A click keeps it open.
+  - A need: where it comes from and how far, with an arc to that place in the town.
+  - Upgrade: what it takes, Need and Have, with ticks and crosses; under a line what it brings, only where it brings something. At the foot the two boxes to let houses move up by themselves.
+  - The picture of the house: tax, people, and the ways to work, piazza and well.
+  - A family: where it works and shops, what it brought in, its larder, what it lacks.
+  - The work: today's work, Deliver to, mules, carriers. A click on it opens the list of works; what cannot be chosen is dim and says why.
+- The three tabs are gone; nothing they showed or did is lost.
+- A house being built up shows what has come and the hours left, and can be called off, in the same place.
+- Files: `scripts/cards/home_card.gd` (the card), `home_facts.gd` (families, what they do, needs, price), `side_card.gd` (a card with a box beside it, meant for the store house too), `data/cards.json` house and side. `house_card_new.gd` is gone. Tests: `tests/qa/house_card.gd`.

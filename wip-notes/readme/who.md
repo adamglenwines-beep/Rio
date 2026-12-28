@@ -11,6 +11,7 @@
 ### Who carries, and where to (O12)
 - **"Deliver to"** on a house's card now opens on the map. The map goes grey; only the places this good can go keep their colour, each with its picture and a green, yellow or red mark for the trip.
 - One click on a place chooses it. "Nearest" at the house itself goes back to the shortest trip. Right click or Esc leaves without a change.
+- A stall you choose counts only for what it sells: a woodcutter sent to a wood store still brings his timber to the store house.
 - A place that cannot be chosen is faint, with the reason: "Too far", "No way", "Closed".
 - After the click only that house's arrow shows. Esc brings the rest back.
 - **The pills beside the arrows:** show a good on the map, go near or point at an arrow: porter, mule, cart. Click one: star = prefer; again: red line = forbid; again: normal. Right click = normal.
