@@ -43,9 +43,6 @@ static func sum_name(key: String) -> String:
 
 ## Which goods go before others when hands are short (rule 3; carrying.json order): 1 food, 2 building materials, 3 the rest.
 static func class_of(key: String) -> int:
-	var own: Dictionary = cfg().get("class", {})
-	if own.has(key):                                           # step 9: firewood goes with the building materials: a cold house is worse than a late one
-		return int(own[key])
 	Carrying.ready()
 	if (Carrying.cfg.get("order", {}).get("materials", []) as Array).has(key):   # step 4: stone, timber, clay, tiles, lime
 		return 2
@@ -113,29 +110,6 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 				(all[b[2]][3] as Array).append(place)
 		buys[g] = all.values()
 	P["buys"] = buys
-
-
-## O11 step 9: who fetches for each stall besides the town's carriers (a link's keep): an adult of the family that keeps it; where nobody keeps it (the wood store) one of each family that makes what it
-## sells. Without this a town whose last plain families had become makers and sellers had food and firewood in its store houses, and nobody took it to the stalls. stalls: w.stalls with their places [[key, stall], ...].
-static func keepers(w: Dictionary, P: Dictionary, stalls: Array) -> void:
-	if not bool(cfg().get("keepers", false)):
-		return
-	var by := {}                                               # stall|good -> the names of those who fetch for it
-	for s in stalls:
-		var good := key_of(str(s[1].good))
-		var ids := []
-		if str(s[1].get("seller", "")) != "":
-			ids.append("s1:" + str(s[1].seller))
-		else:
-			for m in w.get("makers", []):
-				if key_of(str(m.good)) == good and not bool(m.get("stored", false)):
-					for f in int(m.n):
-						ids.append("p1:%s%s" % [str(m.id), "" if f == 0 else ":%d" % f])
-		by["%s|%s" % [str(s[0]), good]] = ids
-	for li in P.links:
-		var k := "%s|%s" % [str(li.to), str((li.goods as Array)[0])]
-		if not (by.get(k, []) as Array).is_empty() and StockLive.is_store(str(li.from)):
-			li["keep"] = by[k]
 
 
 ## A town whose goods went by the day's sum until now: what it had left of them lies in its first store house (else at the first stall) from now on.
