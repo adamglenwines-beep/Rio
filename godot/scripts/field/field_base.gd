@@ -6,7 +6,8 @@ extends Node3D
 ##   field_harbour    the harbour: docks, piers, ramps, breakwalls and quays, where they fit and how they are drawn
 ##   field_boats      the towns' boats: where they lie, the fishing boats' day, the boatyard's book
 ##   field_routes     boats to other places: outposts, founding, exploring, routes, the trading ship
-##   field_screens    panels, cards, buttons and words
+##   field_cards      the cards: of a house, a placed building, a carrier, the dock, a store house; the picker of functions
+##   field_screens    the top bar, the panel of buttons, hints and words, the questions the game asks
 ##   field_live       the live goods: the ways carriers go, the plan of a town's day and its hours
 ##   field_daily      the rules of each day: families, needs, trade, building works, the day's end
 ##   field_ground     drawing: lanes, the paving before houses, the hill cut away, back yards, the bases of houses
@@ -420,6 +421,14 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _by_parts() -> bool
 @abstract func _rules_wait() -> bool
 @abstract func _only_ground() -> bool
+@abstract func shown() -> Dictionary
+@abstract func show_town(tid: int, jump := false) -> void
+@abstract func track_trip_words(at: Vector2, here: String) -> PackedStringArray
+@abstract func route_lines(r: Dictionary, names: Dictionary) -> String
+@abstract func wood_lines() -> String
+@abstract func fish_lines() -> String
+@abstract func good_lines(good: String) -> String
+@abstract func _button(parent: Control, text: String, tip: String, action: Callable) -> Button
 
 
 ## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
