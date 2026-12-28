@@ -1,7 +1,7 @@
 extends RefCounted
 ## AS1 (28 Dec 2026): the potted plants in a town, from Adam's usual height (-far), nearer (-mid) and close up (-near), at the places where most of them stand; and what each view
 ## costs: triangles, draw calls, and with --time=<seconds> how long a picture takes. For comparing an older version, start that one with this very file.
-##   --play --plotdraw --askplots --qa=res://tests/qa/plants_views.gd --qasave=late --out=<dir> [--spots=2] [--time=20] [--only=far,mid,near] [--hour=11]
+##   --play --plotdraw --askplots --qa=res://tests/qa/plants_views.gd --qasave=late --out=<dir> [--spots=2] [--time=20] [--only=far,mid,near]
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -28,6 +28,32 @@ static func places(tree: SceneTree, n: int) -> Array:
 			break
 		out.append(best)
 	return out
+
+
+## How many of the plants near a place are seen from here (houses in between hide them), as a share.
+static func seen(m, near: Array) -> float:
+	m.cam.force_update_transform()
+	return float(near.filter(func(q): return not m.field.house_between(q)).size()) / maxf(1.0, near.size())
+
+
+## From which side and at which hour one sees most of a place's plants with the sun on them: [yaw, degrees down, hour].
+static func best_view(m, P: Array, near: Array, dist: float, downs: Array) -> Array:
+	var best := [-9.0, 0.0, 20.0, 11.0]
+	var yaw := rad_to_deg(atan2(P[2].x, P[2].z))
+	var hours := {}
+	for hour: float in [9.0, 11.0, 13.0, 15.0, 16.5]:
+		m._set_time(hour)
+		var d: Vector3 = m.sun.global_transform.basis.z.normalized()
+		QA.look(m, P[1], rad_to_deg(atan2(d.x, d.z)), -rad_to_deg(asin(d.y)), 70.0)
+		hours[hour] = seen(m, near) * maxf(0.0, d.dot(P[2]))
+	var hour: float = hours.keys().reduce(func(a, b): return a if hours[a] >= hours[b] else b)
+	for down: float in downs:
+		for off: float in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]:
+			QA.look(m, P[1], yaw + off, -down, dist)
+			var s := seen(m, near) + float(hours[hour]) - absf(off) * 0.002
+			if s > best[0]:
+				best = [s, yaw + off, down, hour]
+	return best
 
 
 static func time(tree: SceneTree, vp: Viewport, secs: float) -> String:
@@ -58,18 +84,29 @@ func run(m) -> void:
 		await tree.process_frame
 	m.field.finish_steps()
 	vp.disable_3d = false
-	QA.prep(m, float(QA.arg("hour", "11")))
+	QA.prep(m, 11.0)
 	if m.get_node_or_null("IslandMarks"):
 		m.get_node("IslandMarks").visible = false
 	var out := QA.arg("out")
 	var k := 0
-	for P in places(tree, int(QA.arg("spots", "2"))):
+	var all := tree.get_nodes_in_group("house_plants").filter(func(p): return p is Node3D and p.is_visible_in_tree())
+	var list := []
+	for P in places(tree, 12):
+		var near := []
+		for p: Node3D in all:
+			if p.global_position.distance_to(P[1]) < 7.0 and p.global_transform.basis.z.dot(P[2]) > 0.7:
+				near.append(p.global_position + p.global_transform.basis.z * 0.5 + Vector3(0, 0.2, 0))
+		list.append([best_view(m, P, near, 26.0, [22.0, 32.0]), P, near])
+	list.sort_custom(func(a, b): return a[0][0] * sqrt(a[2].size()) > b[0][0] * sqrt(b[2].size()))
+	for L in list.slice(0, int(QA.arg("spots", "2"))):
+		var P: Array = L[1]
 		k += 1
-		var yaw := rad_to_deg(atan2(P[2].x, P[2].z))
-		for v in [["far", 75.0, 42.0, 20.0], ["mid", 26.0, 30.0, 14.0], ["near", 8.0, 14.0, 10.0]]:
+		for v in [["far", 75.0, [42.0]], ["mid", 26.0, [22.0, 32.0]], ["near", 7.0, [8.0, 16.0]]]:
 			if not v[0] in QA.arg("only", "far,mid,near").split(","):
 				continue
-			QA.look(m, P[1] + (P[2] as Vector3) * 0.3, yaw + float(v[3]), -float(v[2]), float(v[1]), 42.0)
+			var B := best_view(m, P, L[2], float(v[1]), v[2])
+			m._set_time(float(B[3]))
+			QA.look(m, P[1] + (P[2] as Vector3) * 0.3, B[1], -float(B[2]), float(v[1]), 42.0)
 			if out != "":
 				await QA.snap(m, "%s/%d-%s.png" % [out, k, v[0]])
 			for i in 2:
