@@ -20,7 +20,7 @@ func _init() -> void:
 	var S: Dictionary = H.cfg.services
 	ok(S.has("small_mule_stable") and S.has("mule_stable"), "both stables are in the list of buildings")
 	ok(C.is_stable("mule_stable") and C.is_stable("small_mule_stable") and not C.is_stable("cart_shed") and not C.is_stable("about"), "both count as a mule stable; a cart shed does not")
-	ok(C.stable_mules("mule_stable") == 3, "the big stable keeps its 3 mules")
+	ok(C.stable_mules("mule_stable") == 3 and C.stable_mules("mule_stable") == C.mules(1), "the big stable keeps its 3 mules")
 	ok(C.stable_mules("small_mule_stable") == 1, "the small stable has 1 mule")
 	ok(C.mules_of(["small_mule_stable"]) == 1 and C.mules_of(["small_mule_stable", "mule_stable"]) == 4 and C.mules_of(["mule_stable", "mule_stable"]) == 6 and C.mules_of([]) == 0, "a town with one small stable has 1 mule, with one of each 4, with two big ones 6")
 	ok(Coin.cost("small_mule_stable") == int(round(Coin.cost("mule_stable") / 3.0)), "it costs a third of the big one, rounded (%d of %d coin)" % [Coin.cost("small_mule_stable"), Coin.cost("mule_stable")])
