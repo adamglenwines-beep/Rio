@@ -3,7 +3,7 @@ extends "res://tests/qa/own_stairs.gd"
 ## terrace of a saved town, each thing --rounds= times (3). Runs on every version since v1.486; lines begin with "Stop". One command, one table:
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/stairs_stop.gd --qasave=late [--rounds=3] [--only=first,pad,quay,lane,terrace,ramp] [--each] [--words]
 ##   --middle: not a timing: after each click the next thing (another click, Ctrl+Z, a save, a new day, all planned anew) comes 1 to 30 pictures later, while the town is still following.
-##     Prints "MID ..." lines of what the town is then; with --wholeclick the click works all out at once, as before N5c: the two must print the same.
+##     (With --fixed-fps 30 before the --, so that every run begins at the same second.) Prints "MID ..." lines of what the town is then; with --wholeclick the click works all out at once, as before N5c: the two must print the same.
 ## "stands still" = the longest single picture after the click; "over 50" = all pictures longer than 50 ms together; "seen" = until the stairs are in the picture (or out of it);
 ## "done" = until the ways, the day's plan and all drawing follow. Pictures are counted in the game's own computing time (other programs on the machine do not count), seen and
 ## done on the clock, at 60 pictures a second. --each: every picture over 30 ms. --words: the hour stands and after each thing one line "WORDS" says what the town is then: two
@@ -163,6 +163,8 @@ func on_screen(mid: Vector2, y: float) -> Vector2:
 func run(m_) -> void:
 	m = m_
 	f = m.field
+	if QA.has("middle"):
+		Growth.speed = "paused"
 	P = m.play("play_test")
 	await frames(12)
 	m.get_viewport().disable_3d = true
@@ -171,7 +173,7 @@ func run(m_) -> void:
 	MoversView.on = true
 	Play.ready()
 	Play.cfg["autosave"] = false
-	Growth.speed = "slow"
+	Growth.speed = "slow" if not QA.has("middle") else "paused"
 	f.finish_steps()
 	await frames(6)
 	for t in Towns.books:
@@ -205,6 +207,10 @@ func run(m_) -> void:
 	await tool_of(true, false)
 	var A := {}
 	if QA.has("middle"):
+		if QA.has("only"):
+			for k in KINDS.keys() + ["ramp"]:
+				if not k in only:
+					not_now.append(k)
 		await middle()
 		m.get_tree().quit()
 		return
@@ -335,6 +341,7 @@ func table() -> void:
 
 
 ## The next thing comes while the town still follows the last one: is it the same town in the end?
+var not_now := []
 func middle() -> void:
 	const NEXT := ["another click", "Ctrl+Z", "a save", "a new day", "all planned anew"]
 	const WAITS := [1, 3, 6, 12, 30]
@@ -342,11 +349,12 @@ func middle() -> void:
 	var of := []
 	for kind in KINDS:
 		of.append([kind, places(kind, 2)])
-	f.stairs().patience_ms = float(f.stairs().Own.cfg.patience)
 	of.append(["ramp", []])
 	var n := 0
 	for ki in of.size():
 		var kind: String = of[ki][0]
+		if kind in not_now:
+			continue
 		for ai in NEXT.size():
 			for t in Towns.books:
 				Towns.book(int(t)).stock["stone"] = 60
@@ -364,7 +372,7 @@ func middle() -> void:
 					print("MID no place at ", kind)
 					continue
 				await tool_of(true, false)
-				await P._in_look(spot.call(0), 40.0)
+				await P._in_look(spot.call(0), 30.0)
 				sp = P._in_at(spot.call(0))
 			await P._in_move(sp)
 			await calm()
@@ -387,7 +395,7 @@ func middle() -> void:
 						await press_at(s2)
 					else:
 						await press_at(sp)
-					said = str([Ramps.made.size(), f.stairs().Own.made.size()])
+					said = str([Ramps.made.size(), f.stairs().Own.made.map(func(x): return x.at), f.note])
 				"Ctrl+Z":
 					await P.game.play("drawn_plots")._pd_keyc(KEY_Z, true)
 					said = str([Ramps.made.size(), f.stairs().Own.made.size()])
@@ -419,9 +427,13 @@ func middle() -> void:
 func calm() -> void:
 	for i in 900:
 		await m.get_tree().process_frame
+		if GameClock.paused() and f._steps.is_empty() and not f.town_behind() and (f._live_sig != f._live_key() or not f._plans_left.is_empty()):   # (the clock stands, so the day's plan would wait for it to go on)
+			f._live_tick(false)
+			f._plans_left.clear()
 		if settled() and i > 8:
 			return
-	print("Stop: NOT CALM")
+	print("Stop: NOT CALM: steps %d, live %s, plans left %d, behind %s, walkers dirty %s building %s waits %d; clock paused %s, days parts %d" % [f._steps.size(), f._live_sig == f._live_key(), f._plans_left.size(),
+		f.town_behind() if f.has_method("town_behind") else false, f.movers.dirty, f.movers._building, f.movers._waits, GameClock.paused(), f._day_parts.size()])
 
 
 ## What a save would hold, one number for each part (not the clock on the wall).

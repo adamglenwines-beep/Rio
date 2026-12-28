@@ -826,7 +826,10 @@ func say(F: Dictionary) -> String:
 
 
 func click() -> void:
+	var was := patience_ms                                       # N5c: what he sees under the pointer is what he gets; but where it was not looked at yet (a click right after another) the look has more
+	patience_ms = maxf(was, float(Own.cfg.patience_click))       # time than while the pointer moves: it said "a building is in the way" beside a spot where a flight has room
 	var F := look()
+	patience_ms = was
 	if F.is_empty():
 		_say(Own.words("none"))
 	elif F.has("own"):
