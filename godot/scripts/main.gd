@@ -1876,7 +1876,7 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
-	if what in ["use", "use2"] and hill_grass != null:                   # LOOK2
+	if what == "use" and hill_grass != null:                   # LOOK2
 		hill_grass.cover.use.work()
 		hill_grass.cover.replant()
 	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
