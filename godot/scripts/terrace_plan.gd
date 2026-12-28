@@ -35,12 +35,12 @@ func ui_key() -> String:
 # ---------------------------------------------------------------- its beginning and its end
 
 ## The second click: `plan` = what was drawn up to `end`.
-func open_new(draft: Terraces.Draft, plan: Dictionary, end: Vector2) -> void:
+func open_new(draft: Terraces.Draft, plan: Dictionary, end: Vector2, S: Dictionary) -> void:
 	drop()
 	from = {"at": draft.from.at, "K": draft.from.K, "end": end}
 	high = draft.high
+	looks[high] = _of_new(plan, high, S)                       # (what the click has worked out already)
 	_open()
-	looks[high] = _of_new(plan, high)
 
 
 ## A click with the button Height in hand: the terrace under the pointer.
@@ -173,14 +173,17 @@ func look(h: float) -> Dictionary:
 	return looks[h]
 
 
-func _of_new(P: Dictionary, h: float) -> Dictionary:
+## `S`: its ground (Terraces.shape), when it was looked at already.
+func _of_new(P: Dictionary, h: float, S := {}) -> Dictionary:
 	var out := {"high": h, "plan": P, "why": "", "same": false, "stone": 0, "back": 0, "area": 0.0, "was": 0.0, "trees": 0, "vines": false, "small": false}
 	if not P.ok:
 		out.why = _no(str(P.stops) if str(P.get("stops", "")) != "" else str(P.why))
 		return out
-	var S := Terraces.shape(P)
-	P["soil"] = t.soil_of(P, S)
-	out.why = t.check(P)
+	if S.is_empty():
+		S = Terraces.shape(P)
+		P["soil"] = t.soil_of(P, S)
+		out.why = t.check(P)
+	out["ground"] = S
 	out.stone = int(P.stone)
 	out.area = Terraces.area(S)
 	return out
@@ -198,6 +201,7 @@ func _of_old(h: float) -> Dictionary:
 		out.why = _no(str(P.why))
 		return out
 	var S := Terraces.shape(P)
+	out["ground"] = S
 	S.merge({"crop": old.crop, "root": old.get("root", old.line[0]), "keep": Terraces.keep_of(old)})
 	out.area = Terraces.area(S)
 	if Terraces.is_crop(str(old.crop)):
@@ -309,7 +313,7 @@ func _mesh(L: Dictionary) -> MeshBuilder:
 		t._post(mb, Terraces.at_length(line, acc, e), E, rim, float(P.high))
 	var pale := t._col("flat" if str(L.why) == "" else "bad")
 	if not lower:
-		_sheet(mb, P, Terraces.shape(P), -1e9, pale, 0.0)
+		_sheet(mb, P, L.ground if L.has("ground") else Terraces.shape(P), -1e9, pale, 0.0)
 	else:                                                      # (the ground that stays flat lies under the old one: that one's own flat is marked, red where it goes)
 		var O := {"isle": old.isle, "K": old.K, "high": Terraces.high_of(old)}
 		_sheet(mb, O, old, Terraces.top_of(P), _goes(), 0.02)
