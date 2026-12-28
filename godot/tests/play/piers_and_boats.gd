@@ -1152,7 +1152,7 @@ func _w1_test() -> void:
 	var shares := []
 	var t0 := Time.get_ticks_msec()
 	bands.append(game.field.calm_at(berth))
-	shares.append(game.field.calm_share(berth))
+	shares.append(Calm.open_share(berth, func(p: Vector2) -> bool: return game.field.calm_blocked(p)))
 	var calm_ms := Time.get_ticks_msec() - t0
 	var arcs := [[-70.0, 70.0], [-165.0, 165.0]]               # walls round the berth, out to sea: first one arc, then most of the way round
 	var R := 34.0
@@ -1165,8 +1165,8 @@ func _w1_test() -> void:
 		game.field.services.append({"kind": "breakwall", "at": pts[0], "y": 0.0, "pts": pts, "town": tid, "level": 1})
 		game.field._save_services()
 		bands.append(game.field.calm_at(berth))
-		shares.append(game.field.calm_share(berth))
-	_w1_log("the berth at the head of Porto Vecchio's dock: %s (%.2f of the swell gets there), with one wall round its sea side: %s (%.2f), with a second most of the way round: %s (%.2f); working it out took %d ms" % [bands[0], shares[0], bands[1], shares[1], bands[2], shares[2], calm_ms])
+		shares.append(Calm.open_share(berth, func(p: Vector2) -> bool: return game.field.calm_blocked(p)))
+	_w1_log("the berth at the head of Porto Vecchio's dock: %s (%.2f of the view open sea), with one wall round its sea side: %s (%.2f), with a second most of the way round: %s (%.2f); working it out took %d ms" % [bands[0], shares[0], bands[1], shares[1], bands[2], shares[2], calm_ms])
 	var rank := {"open": 0, "half": 1, "calm": 2}
 	ok = ok and int(rank[bands[1]]) >= int(rank[bands[0]]) and int(rank[bands[2]]) > int(rank[bands[0]]) and str(bands[2]) == "calm"
 	var lines := PackedStringArray()

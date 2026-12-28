@@ -350,7 +350,7 @@ func _nothing_works() -> void:
 	if w.has("site"):
 		check(f.breakwalls().all().is_empty(), "nobody walks out on the breakwater")
 		check(f.wall_start(WALL[2]) == null, "no other goes on from its end")
-		check(not Mooring.within(f._calm_walls(), Vector2(111, -41)) and f._calm_segs.is_empty(), "it calms no water")
+		check(not f.calm_blocked(Vector2(111, -41)), "it calms no water")
 		check(f.in_sea_block(Vector2(112, -34)), "but boats keep off it")
 
 
@@ -366,7 +366,7 @@ func _all_work() -> void:
 	var mid: Vector2 = (p.at as Vector2) + (p.dir as Vector2) * 6.0
 	check(not str(f.pier_plan(mid, mid + (p.dir as Vector2).orthogonal() * 9.0).why).contains("still being built"), "a branch can start from the pier")
 	check(f.breakwalls().all().size() == 1, "people can walk out on the breakwater")
-	check(Mooring.within(f._calm_walls(), Vector2(112, -34)) and f.calm_share(Vector2(112, -34)) >= 0.0 and not f._calm_segs.is_empty(), "it calms the water")
+	check(f.calm_blocked(Vector2(112, -34)), "it calms the water")
 	check(f.wall_start(WALL[2]) != null, "another can go on from its end")
 	for s in [_one("quay"), p, _one("breakwall")]:
 		check(f.in_sea_block(HarbourSiteView.outline(s)[0].lerp((s.get("pts", [s.at]) as Array)[0], 0.5) if str(s.kind) != "pier" else mid), "boats keep off the %s" % str(s.kind))

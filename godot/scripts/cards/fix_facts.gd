@@ -76,6 +76,59 @@ static func line(ids: Array, R: Dictionary, A: Dictionary, old: Dictionary) -> D
 	return {"words": words, "pic": pic, "sub": sub, "at": A.at, "n": 0, "waits": why in ["no_carrier", "no_way"], "why": why}
 
 
+## FIX1 (28 Dec 2026): families go without, and there is nothing the player should build or add for it: then the box said only "Short by 6 families". The reason in a few words instead, as far as it is
+## certain (cards.json production.mend_why); "tells" = it is a reason, not something to do. {} = not even that is known.
+static func reason(ids: Array, R: Dictionary) -> Dictionary:
+	var key := str(R.key)
+	var need := "food" if key == "food" else need_of(key)
+	if not facts.is_valid() or need == "":
+		return {}
+	var W: Dictionary = CardKit.cfg.production.mend_why
+	var g := GoodsLive.key_of(key) if key != "food" else ""
+	var served := 0
+	var without := 0
+	var lies := false
+	var stalls := false
+	var could := 0.0
+	var fams := 0
+	var left := 0.0
+	var enough := true
+	for tid in ids:
+		var C: Dictionary = facts.call(int(tid))
+		if C.is_empty():
+			continue
+		fams += (C.fams as Array).size()
+		for fam in C.fams:
+			var one := FirstCause.of(C, fam, need)
+			if not one.is_empty():
+				without += 1
+				served += 1 if str(one.cause) == "served" else 0
+		for food in (NewTime.foods() if need == "food" else [g]):
+			could += float(FirstCause.supply(C, food).could)
+			for st in FirstCause.stalls(C, food):
+				stalls = true
+				lies = lies or LiveFish.held_food(C.T, st.key, food) > 0
+		if need == "food":
+			for good in NewTime.foods():
+				left += float((Records.days.get(int(tid), [{}]) as Array)[-1].get("goods", {}).get(good, {}).get("by", {}).get("kept_out", 0))
+		else:
+			enough = enough and has_enough(C, int(tid), key, need, g)
+	var say := func(what: String, sub := "") -> Dictionary: return {"words": str(W[what]), "pic": key, "sub": sub, "at": null, "n": 0, "why": what, "tells": true}
+	if without > 0 and served * 2 > without:                     # (bought since the day was written down)
+		return say.call("served")
+	if need == "food":
+		if left >= float(R.short) and left > 0.0:
+			return say.call("other_food" if key != "food" else "food_left", str(W.crates) % int(left))
+		if could < fams:
+			return say.call("little_food", str(W.enough_for) % [int(could), fams])
+	elif ProdFacts.trade_of(key) == "" and float(R.made) > 0.0:
+		return say.call("came")
+	var stall := str(W.on_stalls if lies else W.none_left) if stalls else ""
+	if need != "food" and enough:
+		return say.call("enough", stall)
+	return say.call("on_stalls" if lies else "none_left") if stalls else {}
+
+
 ## The need a good meets, by the name the records have for it. "" = no family asks for it (clay, stone).
 static func need_of(key: String) -> String:
 	if Households.cfg.needs.has(key):
