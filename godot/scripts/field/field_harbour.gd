@@ -2546,7 +2546,7 @@ func sea_end_of(dock: Dictionary, extra: float) -> Vector2:
 ## H3: where a dockhouse clicked at `click` would stand: the nearest joint of a dock or pier within reach:
 ## {"ok", "why", "at", "dir", "town"}. Not ok with the reason when no deck is near or the nearest joint has
 ## no room.
-func dockhouse_spot(click: Vector2) -> Dictionary:
+func dockhouse_spot(click: Vector2, level := 1) -> Dictionary:      # (PL1: level: the size it is to have)
 	Piers.ready()
 	var Z: Dictionary = harbour_cfg().dockhouse
 	var best := {"ok": false, "why": str(Z.words.where)}
@@ -2565,7 +2565,7 @@ func dockhouse_spot(click: Vector2) -> Dictionary:
 			var dd: float = (c[0] as Vector2).distance_to(click)
 			if dd < bd:
 				bd = dd
-				var why := _dockhouse_why({"kind": "dockhouse", "at": c[0], "dir": c[1], "level": 1})
+				var why := _dockhouse_why({"kind": "dockhouse", "at": c[0], "dir": c[1], "level": level})
 				best = {"ok": why == "", "why": why, "at": c[0], "dir": c[1], "town": int(s.get("town", 0))}
 	for s in quays().standing():                              # Q3: against a quay's edge, out over the water, as against a pier's side
 		if not StoneRun.on("quay") or Quay.away(s.poly, click) > float(Z.snap) + 4.0 or bd < 4.0:
@@ -2574,11 +2574,11 @@ func dockhouse_spot(click: Vector2) -> Dictionary:
 		for h in quays().hosts(s):
 			var n := maxi(1, int(float(h.line.len) / float(Quay.cfg.berths.house_every)))
 			for k in n:
-				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(1)[0]))   # (D3: along a curve, where its front touches)
+				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(level)[0]))   # (D3: along a curve, where its front touches)
 				tries.append([(by[0] as Vector2).distance_to(click), by[0], by[2]])
 		tries.sort_custom(func(a, b): return a[0] < b[0])
 		for k in mini(3, tries.size()):                        # the nearest place, or the next if there is no room
-			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": 1})
+			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": level})
 			if k == 0 or why == "":
 				bd = tries[0][0]
 				best = {"ok": why == "", "why": why, "at": tries[k][1], "dir": tries[k][2], "town": int(s.get("town", 0)), "on": "quay"}
