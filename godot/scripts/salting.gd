@@ -93,25 +93,19 @@ static func _room_for(T: Dictionary) -> int:
 static func leftover(T: Dictionary, place: String) -> Dictionary:
 	var last := int(T.day) - int(RealCarry.cfg.fish.spoil_days)
 	var out := {}
-	var old := {}                                              # (O11: gone through once for all of them)
-	var all := {}
-	for b: Array in T.places.get(place, []):
-		var g: String = b[2] if b.size() > 2 else "fish"
-		all[g] = all.get(g, 0) + int(b[0])
-		if int(b[1]) <= last:
-			old[g] = old.get(g, 0) + int(b[0])
-	if old.is_empty():
-		return out
 	var left := 1 << 30
-	var stall := place.begins_with("stall:")
-	if stall:
+	if place.begins_with("stall:"):
 		left = LiveFish.held(T, place) - int(T.waiting.get(place, 0))
 	for g in rule().takes_live.goods:
-		if not old.has(g):
-			continue
-		var n := mini(mini(old[g], all[g] - int(T.waiting.get("%s|%s" % [place, g], 0))), left)
-		if n > 0 and not stall:
-			n = mini(n, all[g] - _for_families(T, place, str(g)))
+		var old := 0
+		var all := 0
+		for b in T.places.get(place, []):
+			if LiveFish.food_of(b) == g:
+				all += int(b[0])
+				old += int(b[0]) if int(b[1]) <= last else 0
+		var n := mini(mini(old, all - int(T.waiting.get("%s|%s" % [place, g], 0))), left)
+		if n > 0 and not place.begins_with("stall:"):
+			n = mini(n, all - _for_families(T, place, str(g)))
 		if n > 0:
 			out[g] = n
 			left -= n
@@ -159,13 +153,8 @@ static func open(T: Dictionary, t: float) -> bool:
 ## The leftovers go to the salting houses: the nearest pairs of place and house first; a house that has all it can do in a day is passed over for the next.
 static func collect(T: Dictionary, t: float, D: LiveDay) -> void:
 	var most := int(rule().takes_live.most)
-	var lies := {}                                             # place -> what of it is left over (O11: asked once, until somebody sets out: most of the time there is nothing)
 	for w in D.ways:
 		if (T.places.get(w[1], []) as Array).is_empty():
-			continue
-		if not lies.has(w[1]):
-			lies[w[1]] = leftover(T, w[1])
-		if (lies[w[1]] as Dictionary).is_empty():
 			continue
 		var who := D.leftovers(w[1])
 		if not WhoCarries.any_free(T, who, t):                # (asked first: most of the time everybody is out)
@@ -189,7 +178,6 @@ static func collect(T: Dictionary, t: float, D: LiveDay) -> void:
 			for g in old:
 				items.append_array(LiveFish._take(T.places[w[1]], mini(int(old[g]), mini(n, int(c.room)) - LiveFish._sum(items)), str(g)))
 			LiveFish._send(T, items, w[1], w[2], w[0], str(c.kind), str(c.id), t)
-			lies = {}
 
 
 ## The hour at which fish spoils: what lies in the salting houses is salted. Then why the rest was not saved.

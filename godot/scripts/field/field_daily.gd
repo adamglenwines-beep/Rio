@@ -2587,11 +2587,6 @@ func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, th
 	FreezeLog.part("live fish", _lf)
 
 
-## Are plans made before the rules' next step, a little in each picture? (Not in a test, at a button, in the old pace, or while a day ends.)
-func plans_ahead() -> bool:
-	return spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty()
-
-
 ## V3 (25 Dec 2026): a lane or a building has changed, so every town's live fish needs a new plan: one town in each picture, before the rules' next step
 ## (which would make them all at once). True: one was made just now, so the step waits for the next picture.
 var _plans_for := ""
@@ -2602,20 +2597,14 @@ var _plan_looks := 0                     # how often it has been looked which (w
 var live_planned := -1                   # the picture in which the last one was made (MoversView then waits for the next with who walks where)
 
 func _live_plans_ahead() -> bool:
-	if not plans_ahead() or not LiveFish.on():
+	if not (spread and _frames_up > 5) or _tick_whole or Pace.old or not LiveFish.on() or not _day_parts.is_empty():
 		return false
 	var _fk := FreezeLog.now()
 	var sig := _live_key()
 	FreezeLog.fine("rules: has anything changed", _fk)
-	if sig == _live_sig and _plans_for != sig + "/boats":      # O11: nothing built: is there a town whose boats ask for another plan (a new route, goods nobody expected, a founding boat)?
-		var due := Towns.ids().filter(func(tid): return LiveFish.towns.has(tid) and BoatsLive.stale(int(tid), LiveFish.towns[tid]))
-		if due.is_empty():
-			return false
-		_plans_for = sig + "/boats"
-		_plans_left = due
-		_plan_ways = []
-		_plan_looks = 0
-	elif sig != _live_sig and _plans_for != sig:
+	if sig == _live_sig:
+		return false
+	if _plans_for != sig:
 		_plans_for = sig
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
 		_plan_ways = []
@@ -2781,23 +2770,9 @@ func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> b
 func works_tick(days: float) -> void:
 	if not BuildingWorks.on() or BuildingWorks.list.is_empty():
 		return
-	walk_facts()                                               # (forgets the ways found on another map. Asked once for all sites: to see that no lane has changed takes longer than all the rest)
-	_walk_held += 1
-	var from := {}                                             # town -> where its building goods lie
 	for id in BuildingWorks.list:                              # U2: the materials are carried there first (BuildLive)
 		var o: Dictionary = BuildLive.orders.get(str(BuildingWorks.list[id].get("key", "")), {})
-		var there := true
-		if not o.is_empty():
-			var tid := int(o.town)
-			if not from.has(tid):
-				from[tid] = works_spot(tid)
-			var known: Array = _way_cache.get("up " + str(o.key), [])
-			if known.is_empty() or known[0] != from[tid] or known[1] != o.at:
-				known = [from[tid], o.at, is_finite(build_way(from[tid], o.at, "up"))]
-				_way_cache["up " + str(o.key)] = known
-			there = known[2]
-		BuildingWorks.list[id]["why"] = "" if there else str(BuildingWorks.cfg.words.no_way)
-	_walk_held -= 1
+		BuildingWorks.list[id]["why"] = "" if o.is_empty() or is_finite(build_way(works_spot(int(o.town)), o.at, "up")) else str(BuildingWorks.cfg.words.no_way)
 	if not BuildingWorks.tick(days).is_empty():
 		FreezeLog.cause("a house made bigger")
 		refresh(false, _by_parts())                            # (V3: in parts)

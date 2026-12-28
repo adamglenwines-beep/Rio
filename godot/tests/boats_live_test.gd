@@ -46,8 +46,6 @@ class Field:
 		return services[int(k.get_slice(":", 1))].at if k.begins_with("store:") else (T.plan.heap_at if k == "heap" else BoatsLive._spot(k))
 	func _route_landed_at_once(r: Dictionary) -> void:
 		Routes.land(r, Towns.books)
-	func plans_ahead() -> bool:
-		return false
 	func live_plan(t: int) -> Dictionary:
 		var T: Dictionary = LiveFish.towns[t]
 		var P := {"landings": [], "links": [], "shoppers": [], "carriers": {"mule": 1 if porters > 0 else 0, "cart": 0, "porter": porters}, "places": [], "fallback": {}, "buys": {}}
