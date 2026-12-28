@@ -11,9 +11,9 @@ var _next := 0.0
 var _rows := 0
 
 
-## The lines of one building: at = where it stands, i = its number among the placed things (-1 = a house), hid = the house.
-static func building(parent: Control, field, tid: int, at: Vector2, i := -1, hid := "", on_dark := false) -> CarryRows:
-	return _new(parent, func() -> Array: return _building(tid, at, i, hid), on_dark)
+## The lines of one building: at = where it stands, i = its number among the placed things (-1 = a house), hid = the house. sells = what a stall sells: an empty stall says 0, not nothing.
+static func building(parent: Control, field, tid: int, at: Vector2, i := -1, hid := "", on_dark := false, sells := "") -> CarryRows:
+	return _new(parent, func() -> Array: return _building(tid, at, i, hid, sells), on_dark)
 
 
 ## The lines of a town's carriers: who is free now, and what waits for them.
@@ -37,11 +37,13 @@ static func cfg() -> Dictionary:
 	return RealCarry.cfg.waits
 
 
-static func _building(tid: int, at: Vector2, i: int, hid: String) -> Array:
+static func _building(tid: int, at: Vector2, i: int, hid: String, sells := "") -> Array:
 	var F := CarryNow.card(tid, at, i, hid)
 	var out := []
 	if F.is_empty():
 		return out
+	if sells != "" and (F.here as Dictionary).is_empty():
+		F.here = {sells: 0}
 	var W: Dictionary = cfg().rows
 	for k in ["here", "coming", "aside"]:
 		if not (F[k] as Dictionary).is_empty():

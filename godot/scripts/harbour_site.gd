@@ -218,7 +218,7 @@ static func kept(houses: Dictionary, keeps: Dictionary) -> Dictionary:
 
 ## One day at a town's sites, the first begun first. left = spare() of the town (what is taken goes off it).
 ## Each site's "came" and "why" are set. Returns one {good: n} for each site.
-## why: "" / "no_stock" / "houses" / "keeps" / "carry" / "first", for the first material it wants. names = what each is called: the card says
+## why: "" / "no_stock" / "houses" / "keeps" / "first", for the first material it wants. names = what each is called: the card says
 ## which of them had the material that day. kept_ = kept(): the materials the player's own reserve holds back.
 static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], kept_ := {}) -> Array:
 	ready()
@@ -335,7 +335,6 @@ static func why_words(site: Dictionary, town: String) -> String:
 		"no_stock": return str(W.why_no_stock) % [g, town]
 		"houses": return str(W.why_houses) % [town, g]
 		"keeps": return str(W.why_keeps) % [town, int(site.get("why_n", 0)), g]
-		"carry": return str(W.why_carry)
 		"first": return str(W.why_first) % str(site.get("why_who", ""))
 	return ""
 

@@ -1974,7 +1974,6 @@ func _label_in(parent: Control, words: String) -> Label:
 	return l
 
 
-## W1: the card of a quay, pier or breakwall still being built.
 ## O11 step 8: the live lines on a building's card: what lies there, what is coming, what waits and why; for a stable or a cart shed the town's carriers.
 func _carry_rows(s: Dictionary) -> void:
 	var tid := int(s.site.get("from", s.get("town", 0))) if s.has("site") and Founding.is_site(s) else int(s.get("town", 0))
@@ -1983,7 +1982,7 @@ func _carry_rows(s: Dictionary) -> void:
 		r = CarryRows.carriers(picker_box, self, tid)
 	else:
 		var at: Vector2 = haul_spot(tid) if str(s.kind) in ["dock", "pier", "quay", "dockhouse"] and not s.has("site") and _dock_of(tid) == s else s.at
-		r = CarryRows.building(picker_box, self, tid, at, services.find(s))
+		r = CarryRows.building(picker_box, self, tid, at, services.find(s), "", false, str((Trades.cfg.stalls.get(str(s.kind)) as Dictionary).good) if Trades.cfg.stalls.get(str(s.kind)) is Dictionary and not s.has("site") else "")
 	r.fit = func(): picker.reset_size()
 
 
@@ -1996,6 +1995,7 @@ func seller_line(s: Dictionary) -> String:
 	return ""
 
 
+## W1: the card of a quay, pier or breakwall still being built.
 func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
 	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")

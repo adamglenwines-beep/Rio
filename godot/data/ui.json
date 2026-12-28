@@ -262,7 +262,7 @@
    "porters": "Porters: %d free of %d today.",
    "mules": "Mules: %d free of %d today.",
    "carts": "Carts: %d free of %d today.",
-   "carry_off": "Carrying takes no carriers in this game (Test tools).",
+   "carry_off": "Nobody carries in this game (Test tools).",
    "carry_waiting": "Goods left waiting for a carrier today: %d.",
    "boat": "%s: %d free of %d",
    "boat_free": "  %d free",
