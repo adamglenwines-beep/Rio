@@ -1,5 +1,6 @@
-AT='/home/user/wt/walkstairs'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs'
-LIMIT=1500
+AT='/home/user/wt/livetune'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-livetune'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/b1c.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/both.sh' '--carts')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/e-14.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/e-14.log' '--freshcarry' '--freshstable=14,10')
+export QUIET='2000'
