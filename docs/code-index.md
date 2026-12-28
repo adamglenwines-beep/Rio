@@ -1866,7 +1866,7 @@ godot/scripts/game_clock.gd:94 static func from_save(behind: float) -> void
 ```
 
 ## godot/scripts/game_ui.gd
-88.4 KB, 2146 lines. The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
+88.9 KB, 2156 lines. The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
 ```
 godot/scripts/game_ui.gd:70 static func icon(name: String) -> Texture2D
 godot/scripts/game_ui.gd:83 static func set_icon(b: Button, name: String, width: int, top := false) -> void
@@ -1923,30 +1923,31 @@ godot/scripts/game_ui.gd:1374 func _bar_style(b: Button) -> void
 godot/scripts/game_ui.gd:1386 func _bar_item(row: Control, id: String) -> Button
 godot/scripts/game_ui.gd:1446 static func bar_good(id: String) -> String
 godot/scripts/game_ui.gd:1450 func track_key(id: String) -> String
-godot/scripts/game_ui.gd:1465 func _track_show() -> void
-godot/scripts/game_ui.gd:1499 func _track_key_show() -> void
-godot/scripts/game_ui.gd:1548 func _under_track() -> float
-godot/scripts/game_ui.gd:1558 func _track_fill() -> void
-godot/scripts/game_ui.gd:1583 func _bar_row(row: HBoxContainer) -> void
-godot/scripts/game_ui.gd:1642 func _clock_plate() -> void
-godot/scripts/game_ui.gd:1669 static func under_clock() -> float
-godot/scripts/game_ui.gd:1674 func _speed_row(row: Control) -> void
-godot/scripts/game_ui.gd:1709 static func _span(seconds: float) -> String
-godot/scripts/game_ui.gd:1718 func speed_show(afresh := false) -> void
-godot/scripts/game_ui.gd:1744 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void
-godot/scripts/game_ui.gd:1756 func _bar_update() -> void
-godot/scripts/game_ui.gd:1798 func _bar_click(id: String) -> void
-godot/scripts/game_ui.gd:1834 func _bar_go(at: Vector2, words: String) -> void
-godot/scripts/game_ui.gd:1844 func bar_lines(id: String) -> Array
-godot/scripts/game_ui.gd:1866 func _food_marks() -> void
-godot/scripts/game_ui.gd:1873 func _bar_fill_hover(id: String) -> void
-godot/scripts/game_ui.gd:1969 func _input(e: InputEvent) -> void
-godot/scripts/game_ui.gd:1976 func _bar_hover(delta: float) -> void
-godot/scripts/game_ui.gd:2013 func _zone_icon(n: String) -> Texture2D
-godot/scripts/game_ui.gd:2019 func _round(nm: String, icon: String, size: float, col: Color, tip: String, action: Callable) -> Button
-godot/scripts/game_ui.gd:2044 func zone_buttons_place() -> void
-godot/scripts/game_ui.gd:2087 func _zone_build(what: String) -> void
-godot/scripts/game_ui.gd:2111 func _zone_build_zone(clay: Color, dark: Color) -> void
+godot/scripts/game_ui.gd:1460 func track_tip(id: String) -> String
+godot/scripts/game_ui.gd:1470 func _track_show() -> void
+godot/scripts/game_ui.gd:1507 func _track_key_show() -> void
+godot/scripts/game_ui.gd:1556 func _under_track() -> float
+godot/scripts/game_ui.gd:1566 func _track_fill() -> void
+godot/scripts/game_ui.gd:1591 func _bar_row(row: HBoxContainer) -> void
+godot/scripts/game_ui.gd:1650 func _clock_plate() -> void
+godot/scripts/game_ui.gd:1677 static func under_clock() -> float
+godot/scripts/game_ui.gd:1682 func _speed_row(row: Control) -> void
+godot/scripts/game_ui.gd:1717 static func _span(seconds: float) -> String
+godot/scripts/game_ui.gd:1726 func speed_show(afresh := false) -> void
+godot/scripts/game_ui.gd:1752 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void
+godot/scripts/game_ui.gd:1764 func _bar_update() -> void
+godot/scripts/game_ui.gd:1806 func _bar_click(id: String) -> void
+godot/scripts/game_ui.gd:1842 func _bar_go(at: Vector2, words: String) -> void
+godot/scripts/game_ui.gd:1852 func bar_lines(id: String) -> Array
+godot/scripts/game_ui.gd:1874 func _food_marks() -> void
+godot/scripts/game_ui.gd:1881 func _bar_fill_hover(id: String) -> void
+godot/scripts/game_ui.gd:1979 func _input(e: InputEvent) -> void
+godot/scripts/game_ui.gd:1986 func _bar_hover(delta: float) -> void
+godot/scripts/game_ui.gd:2023 func _zone_icon(n: String) -> Texture2D
+godot/scripts/game_ui.gd:2029 func _round(nm: String, icon: String, size: float, col: Color, tip: String, action: Callable) -> Button
+godot/scripts/game_ui.gd:2054 func zone_buttons_place() -> void
+godot/scripts/game_ui.gd:2097 func _zone_build(what: String) -> void
+godot/scripts/game_ui.gd:2121 func _zone_build_zone(clay: Color, dark: Color) -> void
 ```
 
 ## godot/scripts/gather.gd
@@ -2972,7 +2973,7 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-149.1 KB, 3108 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+149.2 KB, 3108 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:125 func _ready() -> void
 godot/scripts/main.gd:267 func play(file: String) -> Object
