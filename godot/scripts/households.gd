@@ -140,8 +140,10 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 			_piazzas = g[5]
 			_kept = g[6]
 			_grounds = g[7]
+			_note_doors()
 			return
 	_set_lanes_build(lanes, piazzas)
+	_note_doors()
 	if graph_keep:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
@@ -737,7 +739,7 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			for net in best.keys():
 				if wet(best[net]):
 					best.erase(net)
-	if not open.is_empty() and not best.is_empty() and mine.keys().any(func(k): return not (_grounds[k] as OpenGround).gates.is_empty() and Array((_grounds[k] as OpenGround).by_gate).any(func(q): return (q as Vector2).distance_to(at) < 0.05)):
+	if _by_gate.has(at) and not open.is_empty():
 		best.clear()                                            # KA9: from the door of a building on a quay one goes round what stands there to the quay's ways on, not straight to the lane beyond
 	var out: Array = best.values()
 	out.append_array(open)
@@ -840,11 +842,20 @@ func _steps_on(at: Vector2, y: float, k: int) -> bool:
 
 ## KA9: a building on a quay, by its middle: [its middle, the spot before its door, the door, its outline], or []. One goes to its door, not to the nearest wall.
 func door_at(at: Vector2) -> Array:
+	return _doors.get(at, [])
+
+
+var _doors := {}                           # a building's middle -> as above
+var _by_gate := {}                         # the spots from which one leaves a quay by its ways on (OpenGround.by_gate), where it has any
+func _note_doors() -> void:
+	_doors = {}
+	_by_gate = {}
 	for G: OpenGround in _grounds:
 		for D: Array in G.doors:
-			if (D[0] as Vector2).distance_to(at) < 0.05:
-				return D
-	return []
+			_doors[D[0]] = D
+		if not G.gates.is_empty():
+			for q in G.by_gate:
+				_by_gate[q] = true
 
 
 ## W1: the ways on to open ground k for somebody standing on it or at its edge: [[point, effort], ...] added to `out`.
