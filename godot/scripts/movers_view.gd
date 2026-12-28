@@ -116,7 +116,6 @@ func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 
 var walls_now := {}                    # W1: 8 m squares -> the outlines of what stands there, for the live carriers' ways too
 var _building := false
-const WAYS_US := 8000                  # N5c: how long in one picture its ways may be looked for
 var _waits := 0                        # pictures in which it could not begin
 ## Work the day's trips out. In play one town a frame (v1.278), the old trips walking on meanwhile.
 func _build() -> void:
@@ -144,10 +143,6 @@ func _build() -> void:
 					return false)
 			t0 = since[0]
 			spent += since[1]
-			spent += Time.get_ticks_usec() - t0
-			await get_tree().process_frame
-			t0 = Time.get_ticks_usec()
-			town = field.households_town()
 		var _fn := FreezeLog.now()
 		field.walk_map(hh)                                    # R3: movers cross the paving too (F1: the one walking map)
 		var b := Towns.book(tid)
@@ -189,31 +184,7 @@ func _build() -> void:
 		_fn = FreezeLog.fine("walks: asked", _fn)
 		var gs: Array = field.gatherers(tid)
 		_fn = FreezeLog.fine("walks: gatherers", _fn)
-		if PlotField.spread:                                    # (N5c: that much is one picture's work, the first time above all)
-			spent += Time.get_ticks_usec() - t0
-			await get_tree().process_frame
-			t0 = Time.get_ticks_usec()
-			field.walk_map(hh)
-		var by := {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}
-		var known := {}
-		if PlotField.spread:                                    # N5c: the ways ahead, a few in each picture (all in one were 0.1 s after every flight of steps); then the same day as ever from them
-			for look in 3:                                        # (a way that turns out not to be there makes it ask for another)
-				var asked := []
-				Movers.day(hh, houses, sellers, deliveries, by, 7 + tid, gs, known, asked)
-				for q in asked:
-					if Time.get_ticks_usec() - t0 > WAYS_US:
-						spent += Time.get_ticks_usec() - t0
-						await get_tree().process_frame
-						t0 = Time.get_ticks_usec()
-						field.walk_map(hh)
-					known[q[3]] = Movers.day_way(hh, q[0], q[1], q[2])
-				if asked.is_empty():
-					break
-			spent += Time.get_ticks_usec() - t0
-			await get_tree().process_frame
-			t0 = Time.get_ticks_usec()
-			_fn = FreezeLog.now()
-		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, by, 7 + tid, gs, known))
+		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid, gs))
 		_fn = FreezeLog.fine("walks: trips", _fn)
 	var rng := RandomNumberGenerator.new()
 	var room_of := {}
