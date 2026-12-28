@@ -177,7 +177,12 @@ func pictures() -> void:
 	var n := 0
 	var by := places(14).map(func(p): return [see(p, 20.0, -36.0) + see(p, 55.0, -44.0), p])
 	by.sort_custom(func(a, b): return a[0] > b[0])
-	for p in by.slice(0, int(QA.arg("spots", "4"))).map(func(b): return b[1]):
+	var at: Array = by.slice(0, int(QA.arg("spots", "4"))).map(func(b): return b[1])
+	var ways: Array = cover.use._ways.values().map(func(w): return w[1]).filter(func(l): return l.size() > 2)      # and the two longest tracks
+	ways.sort_custom(func(a, b): return a[0].distance_to(a[-1]) > b[0].distance_to(b[-1]))
+	for l in ways.slice(0, 2):
+		at.append(l[l.size() / 2])
+	for p in at:
 		n += 1
 		for v in [["far", 55.0, -44.0], ["near", 20.0, -36.0]]:
 			see(p, v[1], v[2])

@@ -261,9 +261,9 @@ void fragment() {
 		vec2 used2 = texture(use_tex, (spot.xy + (vec2(n2, n3) - 0.5) * use2_warp - wear_rect.xy) * wear_rect.zw).rg * spot.z * smoothstep(1.3, 2.2, wp.y);
 		worn = max(worn * mix(use_rim.x, use_rim.y, smoothstep(0.0, 0.5, used2.r)), used2.r);
 		if (worn > 0.0) {
-			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.31).r - 0.42) * use2_ragged) * min(1.0, worn * 3.0);
+			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.47).r - 0.42) * use2_ragged) * min(1.0, worn * 3.0);
 			inside = worn;
-			by_earth = smoothstep(0.02, 0.4, used2.r) * smoothstep(use2_edge.x - 0.5, use2_edge.x, worn);
+			by_earth = smoothstep(0.02, 0.4, used2.r) * mix(0.35, 1.0, smoothstep(use2_edge.x - 0.45, use2_edge.x, worn));
 			worn = smoothstep(use2_edge.x, use2_edge.y, worn);
 			trod = used2.g;
 			by_earth *= (1.0 - worn) * (1.0 - w_soil);
