@@ -544,6 +544,7 @@ func _unload() -> void:
 	var landed := 0                                            # of that good: laid down on the landing by the boat, and taken away from there by carriers
 	var fetched := 0
 	var lay := 0
+	var aboard := 0
 	for d in 5:
 		var d0 := Coin.rent_days
 		Towns.book(from).stock[good] = 400
@@ -555,8 +556,10 @@ func _unload() -> void:
 				if BoatsLive.is_landed(str(k)):
 					for b in T.places[k]:
 						lies += int(b[0]) if str(b[2]) == good else 0
-			landed += maxi(0, lies - lay)
-			fetched += maxi(0, lay - lies)
+			var now := int(Routes.list.back().get("aboard", 0))      # (counted as it leaves the boat: the seller next door may take it off the pier in the same moment, and then it was never seen lying there)
+			landed += maxi(0, aboard - now)
+			aboard = now
+			fetched = maxi(fetched, landed - lies)
 			lay = lies
 			for ld in T.get("loads", []):
 				if BoatsLive.is_landed(str(ld.from)) and not over.has(str(ld.get("id", ld.from))):
