@@ -7,6 +7,3 @@
 | FPS1 with HI1 (what costs frames in a late town; High faster) | 11:32 | Opus 5.6 | high |
 | LD1 (less route planning after loading) | 11:32 | Opus 5.6 | high |
 | LIM1 (furniture stops at 20, no timber reserve) | 11:32 | Opus 5.6 | medium |
-| TREE1 (the stone pine with real needles, one round) | 11:50 | Opus 5.6 | high |
-| LOOK1, then LOOK3 (light sliders; calmer piazza stones) | 11:50 | Opus 5.6 | medium |
-| LOOK2 (the ground shows use) | 11:50 | Opus 5.6 | medium |
