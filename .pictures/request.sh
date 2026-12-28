@@ -1,5 +1,7 @@
-AT='/home/user/wt/review'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-review'
-LIMIT=2700
+AT='/home/user/wt/who'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/logs/review/fuzz8.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=fsnew' '--qa=/tmp/claude-0/s/694582732614/scratchpad/review/fuzz.gd' '--days=4' '--rest=4' '--seed=8' '--rich')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/who1-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+export T='2600'
+export QUIET='1500'

@@ -435,6 +435,12 @@ static func _turn_round(T: Dictionary, key: String, store: String) -> void:
 	for ld in T.loads:
 		if str(ld.to) != key:
 			continue
+		if ld.has("round"):                                      # O6: he goes on to his other stops, and these come home with him
+			Rounds.rides_home(T, ld, store)
+			ld.from = key
+			if D != null:
+				D.sent(float(ld.arrive))
+			continue
 		var gone_ := clampf(now - float(ld.left), 0.0, float(ld.arrive) - float(ld.left))
 		var whole := float(ld.arrive) - float(ld.left)
 		ld.from = key
