@@ -122,8 +122,8 @@
   "picture": "trees_pine3/pine_boughs.png",
   "cut": 0.45,
   "cut_far": 0.42,
-  "bright": 1.0,
-  "tone": [1.0, 1.0, 1.0],
+  "bright": 1.55,
+  "tone": [1.02, 1.0, 0.92],
   "through": [0.04, 0.052, 0.016],
   "room": 0.8
  }
