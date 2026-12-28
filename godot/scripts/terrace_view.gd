@@ -38,13 +38,11 @@ func know(i: int, G: Dictionary) -> PackedFloat32Array:
 ## The heights at the corners of these squares.
 static func lift_corners(now: PackedFloat32Array, h: PackedFloat32Array, n: int, grid: Dictionary, squares) -> void:
 	for k in squares:
-		var bands: Array = grid.get(k, [])
-		if bands.is_empty():
-			continue
-		for e in [[k, 0], [k + 1, 1], [k + n + 1, 2], [k + n, 3]]:
-			var y := Terraces.lift_corner(h[e[0]], bands, e[1])
-			if y != h[e[0]]:
-				now[e[0]] = y
+		for b in grid.get(k, []):
+			var q: Vector4 = b[1]
+			for e in [[k, q.x], [k + 1, q.y], [k + n + 1, q.z], [k + n, q.w]]:
+				if h[e[0]] > b[0] and h[e[0]] < b[0] + Terraces.H:
+					now[e[0]] = Terraces.lift(h[e[0]], b[0], e[1])
 
 
 ## Once the plants and the town are there.
@@ -75,8 +73,6 @@ func setup(cover_: GroundCover, field_: PlotField, gcfg: Dictionary) -> void:
 		for w in Terraces.walls:
 			if w.isle == i and not Terraces.under_way(w):
 				walls[i].own_lay(w, keys)
-				if not Terraces.new_of(w).is_empty():             # TH1: it is being made higher or lower: its stones are the works' (TerraceLaying)
-					walls[i].own_no_stones(int(w.id))
 		if not keys.is_empty():
 			walls[i].own_show(keys)
 
@@ -263,12 +259,9 @@ func _made() -> void:
 		for id in W.own.keys():
 			if Terraces.wall(id).is_empty() or Terraces.under_way(Terraces.wall(id)):
 				W.own_drop(id, keys[i])
-			elif not Terraces.new_of(Terraces.wall(id)).is_empty():      # TH1: (what grows on it stays, as high as the ground is there now)
-				W.own_no_stones(id, keys[i])
-				W.own_vines_up(id, keys[i])
 		for w in Terraces.walls:
 			# (one beside or above it too: the ground at its foot is another)
-			if w.isle == i and not J.soft and not Terraces.under_way(w) and Terraces.new_of(w).is_empty() and (not W.own.has(w.id) or W.own[w.id].mark != TerraceWalls.own_mark(w) or J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects((w.box as Rect2i).grow(1)))):
+			if w.isle == i and not J.soft and not Terraces.under_way(w) and (not W.own.has(w.id) or W.own[w.id].mark != TerraceWalls.own_mark(w) or J.boxes[i].any(func(b: Rect2i) -> bool: return b.intersects((w.box as Rect2i).grow(1)))):
 				_steps.append(["stones", func(): if not Terraces.wall(w.id).is_empty(): W.own_lay(w, keys[i])])
 	_steps.append(["shown", func():
 		for e in ready_:
@@ -287,8 +280,6 @@ func _made() -> void:
 			if J.soft:
 				if main.hill_grass != null:
 					_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])
-				if field.trees != null and Terraces.walls.any(func(w) -> bool: return w.has("instead")):      # TH1: the trees on it go up or down with the ground
-					_steps.append(["trees", func(): field.trees.on_new_ground(r)])
 				continue
 			if main.hill_grass != null:
 				_steps.append(["grass by the camera", func(): main.hill_grass.on_new_ground(r)])

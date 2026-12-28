@@ -1,5 +1,5 @@
-AT='/home/user/wt/tall'
-DATA=''
-LIMIT=2400
+AT='/home/user/wt/shape'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shape'
+LIMIT=2040
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/tall/turns.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/turns.sh' '4' 'Tool: time' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/tall/base_time.gd' '--do=time')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/works.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/step_works.gd' '--qasave=late')

@@ -191,14 +191,11 @@ static func on_grid(g: Isle, fx: float, fz: float, bare := false, whole := false
 	if not bare and Terraces.some and g.own.has(k):
 		var hill := Terraces._tri(g.h, k, n, u, v)
 		var slope := Vector2(g.h[k + 1] - g.h[k], g.h[k + n + 1] - g.h[k + 1]).length() if u >= v else Vector2(g.h[k + n + 1] - g.h[k + n], g.h[k + n] - g.h[k]).length()
-		var up := 0.0
-		var steep := 1.0
 		for b in g.own[k]:                                     # (exactly as main.gd _own_terrace cuts it)
-			if hill > b[0] and hill < b[3]:
+			if hill > b[0] and hill < b[0] + Terraces.H:
 				var w := Terraces.full(b[1], u, v)
-				up += Terraces.lift(hill, b[0], w, b[3]) - hill
-				steep += Terraces.steeper(hill, b, w)
-		return Vector4(hill + up, slope * maxf(steep, 0.0), 0.0, 0.0)
+				return Vector4(Terraces.lift(hill, b[0], w), slope * (lerpf(1.0, Terraces.H / Terraces.LEAN, w) if hill < b[0] + Terraces.LEAN else 1.0 - w), 0.0, 0.0)
+		return Vector4(hill, slope, 0.0, 0.0)
 	if g.tw[k] > 0.0 or g.tw[k + 1] > 0.0 or g.tw[k + n] > 0.0 or g.tw[k + n + 1] > 0.0:
 		return _stepped(g, k, u, v)
 	var a := tops[k]

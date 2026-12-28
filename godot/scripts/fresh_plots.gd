@@ -418,11 +418,9 @@ func wall(from: Vector2, to: Vector2, crop: String) -> String:
 		for q in [from, to]:
 			clicks += 1
 			await play._in_click(play._in_at(q))
-		clicks += 1                                            # (TH1: it is a plan now; the hammer over it builds it)
-		await play._in_press("Terrace_build")
 		if Terraces.walls.size() > n:
 			break
-		why = "two clicks with the Terraces tool and the hammer, at %s and (%.0f, %.0f), built no wall; the game says '%s'" % [_near([from]), to.x, to.y, f.terraces().said if f.terraces().said != "" else str(f.note)]
+		why = "two clicks with the Terraces tool, at %s and (%.0f, %.0f), built no wall; the game says '%s'" % [_near([from]), to.x, to.y, f.terraces().said if f.terraces().said != "" else str(f.note)]
 		await play._in_key(KEY_ESCAPE)                         # (what is begun is given up, and he looks from another height)
 	for k in 2:
 		if f.tool == "terrace":

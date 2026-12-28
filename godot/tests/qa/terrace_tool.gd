@@ -72,7 +72,6 @@ func _on(K: int, s: float) -> Vector2:
 func _wall(K: int, a: float, b: float) -> void:
 	await P._in_click(P._in_at(_on(K, a)))
 	await P._in_click(P._in_at(_on(K, b)))
-	await P._in_press("Terrace_build")                          # (TH1)
 	await _frames(2)
 	print("Tool: ", f.terraces().said)
 	if at_once:                                                # (N17: the masons take a minute and more)
@@ -96,7 +95,6 @@ func _do_tool() -> void:
 	await P._in_move(P._in_at(_on(K, 12.0)))
 	await _pic("3_preview")
 	await P._in_click(P._in_at(_on(K, 12.0)))
-	await P._in_press("Terrace_build")
 	f.terraces().done_now()
 	await P._in_click(P._in_at(_on(K + 1, -14.0)))
 	Towns.book(0).stock["stone"] = 2
