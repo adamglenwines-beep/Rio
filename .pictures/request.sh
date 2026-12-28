@@ -1,5 +1,6 @@
-AT='/home/user/wt/review'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-review'
-LIMIT=3420
+AT='/home/user/wt/spread'
+DATA=''
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/logs/review/frozen.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/review/turns.sh' '3' 'Frozen minutes' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/frozen_minutes.gd' '--days=3' '--secs=450')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/shot.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/zz_shot.gd' '--qasave=late')
+export QUIET='400'

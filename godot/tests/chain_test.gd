@@ -87,17 +87,8 @@ func _initialize() -> void:
 	ok(float(m.sources[0].store.held) == 8.0 and int(m.carriers.porters[0]) == 3, "the last day alone: 8 waiting, all 3 porters busy")
 	var fake := RefCounted.new()
 	fake.set_script(load("res://tests/chain_test_field.gd"))
-	var was_live := [NewTime.on, RealCarry.on]
-	RealCarry.ready()
-	NewTime.on = true
-	RealCarry.on = true
-	var LT := LiveFish.blank(home)                             # O11 step 8: crate by crate: two store houses' doors, one of them for the fish
-	LT["carried"] = {1: {"who": {}, "good": {}, "in": {"fish": {"store:3": 20}}, "late": {"fish": 10}, "late_store": {"fish": 8}, "late_at": []}}
-	LiveFish.towns[home] = LT
+	fake.trade_by = {home: {"goods": {"fish": {"no_stall": 2}}, "stores": [{"stock": {"fish": 20}, "passed": {"fish": 12}, "held": {"fish": 8}}, {"stock": {}}]}}
 	var td: Dictionary = Chain.stores_today(fake, home)
-	LiveFish.towns.erase(home)
-	NewTime.on = was_live[0]
-	RealCarry.on = was_live[1]
 	ok(int(td.fish.n) == 1 and int(td.fish["in"]) == 20 and int(td.fish.held) == 8 and int(td.fish.wasted) == 2, "what a day keeps of its store houses: one took 20 fish, 8 wait, 2 never got there")
 	# 5. the production screen: supply against demand, the shortage, the cards, the sort
 	var ui := ProductionUI.new()
