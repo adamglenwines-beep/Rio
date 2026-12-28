@@ -61,6 +61,7 @@ uniform vec3 use_green = vec3(0.76, 0.84, 0.66);
 // LOOK2b (use_on = 2): use_tex's green = tracks; numbers: data/ground.json -> use -> two -> paint
 uniform vec2 use2_edge = vec2(0.48, 0.6);
 uniform float use2_ragged = 0.5;
+uniform float use2_soft = 0.14;
 uniform float use2_warp = 2.4;
 uniform vec3 use2_dust = vec3(1.12, 1.1, 1.06);
 uniform vec3 use2_core = vec3(0.8, 0.75, 0.68);
@@ -263,12 +264,13 @@ void fragment() {
 		vec2 used2 = texture(use_tex, (spot.xy + (vec2(n2, n3) - 0.5) * use2_warp - wear_rect.xy) * wear_rect.zw).rg * spot.z * smoothstep(1.3, 2.2, wp.y);
 		worn = max(worn * mix(use_rim.x, use_rim.y, smoothstep(0.0, 0.5, used2.r)), used2.r);
 		if (worn > 0.0) {
-			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.47).r - 0.42) * use2_ragged) * min(1.0, worn * 3.0);
+			float on_way = clamp(used2.g * 4.0, 0.0, 1.0);      // (a track fades out into the grass, with loose patches, where a worn place has a ragged rim)
+			worn += (dot(vec3(n2, n1, n3) - 0.5, use_patch) - (nh.b - 0.5) * 0.4 * tex_amount - (texture(hill_tex, wp.xz * 0.47).r - 0.42) * use2_ragged * (1.0 - 0.5 * on_way)) * min(1.0, worn * 3.0);
 			inside = worn;
 			by_earth = smoothstep(0.02, 0.4, used2.r) * mix(0.35, 1.0, smoothstep(use2_edge.x - 0.45, use2_edge.x, worn));
-			worn = smoothstep(use2_edge.x, use2_edge.y, worn);
+			worn = smoothstep(use2_edge.x - use2_soft * on_way, use2_edge.y + use2_soft * on_way, worn);
 			trod = used2.g;
-			by_earth *= (1.0 - worn) * (1.0 - w_soil);
+			by_earth *= (1.0 - 0.6 * on_way) * (1.0 - worn) * (1.0 - w_soil);
 		}
 	} else if (use_on > 0.5) {      // LOOK2: wide where many go, narrow where nobody does, and worn through in patches among the houses (GroundUse.bare_at reckons the same)
 		float used = texture(use_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).r * spot.z * smoothstep(1.3, 2.2, wp.y);

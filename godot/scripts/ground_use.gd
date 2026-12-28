@@ -20,6 +20,7 @@ var _both := PackedByteArray()           # what the shader looks into: how much 
 var _forks := []
 var _ways := {}                          # LOOK2b: [from, to] -> [what stood near it then, the way found (empty: none)]: looked for again only where that has changed
 var _forks_for := 0
+var _lanes_now := 0                      # the lanes and piazzas, as one number
 # (what the last time took, and how many squares were worked out: cover.use_ms, cover.use_squares)
 
 
@@ -237,6 +238,7 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 		for p: Vector2 in s[1]:
 			box = box.expand(p)
 		s.append(box)
+	_lanes_now = hash([f.plots.lines.map(func(l): return l.pts), half, f.services.filter(func(s): return Towns.has_piazza(str(s.kind))).map(func(s): return s.at)])
 	var made := {}
 	var kept := {}
 	for D in doors:
@@ -290,7 +292,7 @@ func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionar
 	for s in near:
 		if room.intersects(s[2]):
 			by.append(s)
-	var stood := hash([by.map(func(s): return s[1]), Terraces.walls.map(func(w): return [w.id, w.crop])])
+	var stood := hash([by.map(func(s): return s[1]), _lanes_now, Terraces.walls.map(func(w): return [w.id, w.crop])])
 	var had: Array = _ways.get([a, b], [])
 	if had.is_empty() or had[0] != stood:
 		var found = await _find(a, b, T, by, pace, me)
@@ -328,8 +330,34 @@ func _find(a: Vector2, b: Vector2, T: Dictionary, near: Array, pace, me: int) ->
 			box = box.expand(line[i])
 		if near.any(func(s: Array) -> bool: return box.intersects(s[2]) and not Geometry2D.intersect_polyline_with_polygon(line, s[1]).is_empty()) or _hard_going(f, line, float(T.steep)):
 			continue
+		if not _among(f, line, near, float(T.beside)):
+			continue
 		return line
 	return PackedVector2Array()
+
+
+## Does it stay among the town's things all the way: no point farther than `most` metres from every building, lane, piazza or dug yard? (The open hill stays bare of tracks.)
+static func _among(f, line: PackedVector2Array, near: Array, most: float) -> bool:
+	for p in line:
+		if float(f.plots.nearest(p).dist) - float(f.plots.half_w) <= most:
+			continue
+		if near.any(func(s: Array) -> bool:
+				if not (s[2] as Rect2).grow(most).has_point(p):
+					return false
+				var o: PackedVector2Array = s[1]
+				for i in o.size():
+					if Geometry2D.get_closest_point_to_segment(p, o[i], o[(i + 1) % o.size()]).distance_to(p) <= most:
+						return true
+				return false):
+			continue
+		if f.services.any(func(s) -> bool: return Towns.has_piazza(str(s.kind)) and (Towns.on_piazza(s.at, p) or Towns.on_piazza(s.at, p.move_toward(s.at, most)))):
+			continue
+		var yard := false
+		for k in 16:
+			yard = yard or f.cut_at(p + Vector2.from_angle(k * TAU / 8.0) * most * (0.5 if k < 8 else 1.0))
+		if not yard:
+			return false
+	return true
 
 
 ## Does it rise or fall too much to walk there, lie on the beach, in a dug yard or on a worked terrace (vines)?

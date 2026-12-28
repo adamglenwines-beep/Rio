@@ -72,6 +72,7 @@ func run(m_) -> void:
 	print("Use: %d pieces of track, %.0f m in all; laid, no way found: %s" % [way.size(), way.reduce(func(n, s): return n + (s[1] as Vector2).distance_to(s[2]), 0.0), cover.use_ways])
 	for k in cover.use._ways:
 		var l: PackedVector2Array = cover.use._ways[k][1]
+		say(l.is_empty() or cover.use._among(f, l, f.plots.houses.map(func(h): return [h.m, PackedVector2Array(h.poly), Rect2(h.m, Vector2.ZERO).grow(20.0)]) + f.services.filter(func(s): return PlotField.whole_building(str(s.kind))).map(func(s): return [s.at, PackedVector2Array(PlotField.service_solid(s)), Rect2(s.at, Vector2.ZERO).grow(20.0)]), 8.0), "a way stays within 8 m of the town's things")
 		print("Use: a way of %.0f m: %s" % [(k[0] as Vector2).distance_to(k[1]), "found" if not l.is_empty() else "none (%s)" % ("an end is on steep ground, beach, yard or vines" if cover.use._hard_going(f, PackedVector2Array([k[0]]), 1.0) or cover.use._hard_going(f, PackedVector2Array([k[1]]), 1.0) else "all bows blocked")])
 	var now := plants()
 	for k in ["on a lane", "in a house", "on a piazza", "in a yard", "on the beach", "before a door"]:
