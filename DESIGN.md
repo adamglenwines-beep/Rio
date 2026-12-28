@@ -790,7 +790,6 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
-- **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
 - **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.
 - "Shortest" is by the effort the game counts: length and climb. "Suitable": carts do not go over steps. Mules climb them, since v1.358 (corrected 28 Dec: this line first said mules do not).
 
