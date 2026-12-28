@@ -242,7 +242,7 @@ func deliver_key(hid: String, good: String, tid: int) -> String:
 		var sv: Dictionary = services[i]
 		if int(sv.get("town", 0)) != tid or sv.has("site"):
 			continue
-		var kind: String = "store" if Trades.cfg.get("stores", {}).has(str(sv.kind)) else "stall" if _stall_takes(str(sv.kind), good) else ""
+		var kind: String = "store" if Trades.cfg.get("stores", {}).has(str(sv.kind)) else "stall" if _stall_takes(str(sv.kind), good) and not StockLive.has(good) else ""
 		if kind != "":
 			all.append([Choices.name_at(kind, sv.at), "%s:%d" % [kind, i], (sv.at as Vector2).distance_squared_to(at)])
 	all.sort_custom(func(x, y): return [x[2], x[0]] < [y[2], y[0]])
@@ -279,7 +279,7 @@ func deliver_options(h: Dictionary) -> Array:
 		if int(sv.get("town", 0)) != tid or sv.has("site"):
 			continue
 		var k := str(sv.kind)
-		if Trades.cfg.get("stores", {}).has(k) or _stall_takes(k, good):
+		if Trades.cfg.get("stores", {}).has(k) or _stall_takes(k, good) and not StockLive.has(good):
 			var way := track_way(h.m, sv.at)                    # in reach along the lanes, as for the trade's own carrying
 			var ys := PackedFloat32Array()
 			for q in way:

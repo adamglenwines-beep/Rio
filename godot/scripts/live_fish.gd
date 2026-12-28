@@ -1595,7 +1595,8 @@ static func from_save(d) -> void:
 	plans += 1
 	if d is Dictionary:
 		for k in d:
-			towns[int(k)] = d[k]
+			if str(k) != "_deliver":                               # (a game saved before O12 has the drop-offs here: Choices has them now)
+				towns[int(k)] = d[k]
 
 
 ## RC1: a switch was pressed: every town looks at once again at who may go.
