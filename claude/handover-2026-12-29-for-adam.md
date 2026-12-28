@@ -131,7 +131,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
     - A little more hunger and cold: hungry 15.6 to 17.9% of family-days (today 15.2 to 16.2%), cold 35.6 to 37.0% (today 32.6 to 36.6%). Worst before day 60: about 12% hungry, today 3.5%, because more families have come and no more fishers.
     - A town with no porter, mule or cart no longer starves: 10 to 16 of about 104 families hungry, today 51 to 58.
   - **It is slower:** the boats and roads step made a day of carrying take about 75% longer to work out (cloud). A helper works on it.
-- **Placed stairs and the shortest trip (N5b):** at work. Who should take a flight because it is shorter, and does not?
 - **The stop after placing stairs or a ramp (N5c):** two trials side by side, as you asked: spreading the work over the next pictures, and finding ways in C++. You get one table. The C++ goes into no version before you say yes.
 - **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, a steady 30 on yours, at 1x. Your PC has only been timed at 10x so far (about 21 a second in v1.487), so how far off it is at 1x is not known. O15 will say.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
@@ -223,4 +222,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.488 | The box of F1 and its button in the Menu | [F1](../docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg) | A bolder icon |
 | v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
 | v1.491 | Buildings on a quay | [quay](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg) | Worn stone or a low plinth where the walls meet the paving |
+| v1.492 | People on placed stairs (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5b-people-on-stairs.jpg) | - |
 <!-- looks rows end -->
