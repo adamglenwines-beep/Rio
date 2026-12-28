@@ -1,5 +1,5 @@
 class_name FixFacts
-## FOOD1 (29 Dec 2026): "To fix it" on the Production screen takes its cause from the finder of the first cause (first_cause.gd), in the lines the screen had already (cards.json production.mend): same place, same
+## FOOD1 (28 Dec 2026): "To fix it" on the Production screen takes its cause from the finder of the first cause (first_cause.gd), in the lines the screen had already (cards.json production.mend): same place, same
 ## kind of line, no new words. Where the finder is not sure, the line of before stays, unless it is plainly wrong: "Add fishers" where last night food enough was left over, "Build a salting house" where one stands.
 ## Which line belongs to which cause: cards.json production.mend_by. A cause without a line of its own there leaves the old one.
 

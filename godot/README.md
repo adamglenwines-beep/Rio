@@ -1404,6 +1404,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Still slow: the first 5 seconds of a very big town (about 80 ms a picture).
 - To compare: start with `--nokept`. Code: `scripts/kept_ways.gd`, `boat_ways.gd`, `sea_traffic.gd`. Number: `ways_new_ms` in `data/live_view.json` (20, was 50). Test: `tests/kept_ways_test.gd`.
 
+## v1.519 · The finder of the first cause (nothing to see yet)
+- Nothing looks different. No screen, card or button changed. How it is shown is drawn with Adam first.
+- The game can now follow a missing good back to where it is stuck. No focaccia at this house; the baker has no flour; the mill has no grain; no boat brings grain. The last one is the cause.
+- It knows 46 causes: nobody makes it, the maker's house is empty, too few makers, no seller, too far, no lane, stairs that stop a cart, too few carriers, a full store, a good you forbade, "Stop at", "Keep back", winter, no coin, and more.
+- When there are several faults, it names the one that explains all the families that go without. If none does, it names the biggest and says so.
+- When it is not sure, it says only what it knows, such as "none left". It does not guess.
+- It also knows when nothing needs mending: the family has bought it since, or has not lived here long enough.
+- It works for one family, or for a whole town: which causes hold back the most families.
+- Tried on the late town, five days on, beside the same town left alone. Four houses to woodcutting: 1 family without firewood, not 58. Three to furniture: 0 without, not 32. Two to clothing: 17 without, not 27. Hardly any more houses moved up in that time.
+- It runs only when something asks for it, so it costs nothing while you play.
+- For us: rules in `scripts/first_cause.gd`, causes and their order in `data/first_cause.json`, test towns in `tests/first_cause_test.gd`.
+
+## v1.520 · Less painted that nobody sees
+- With the soft dark in corners on, the game worked out the sea, the ground, the walls and the rock twice for every picture. Now it does so once. You should see no difference.
+- Nearer than 30 metres from the eye it is still done twice, because there the shade between paving stones would have changed a little.
+- The sea now only looks at boats that are in the picture.
+- How much quicker this is on your PC is not known yet. The test waiting for your PC tells us.
+- New, but switched off: what stands behind a house or a hill is not drawn at all. It helps most when you look from low down. It waits for the same test.
+- To put the new savings off for comparing: `first_pass`, `boats` and `hidden` in `godot/data/less_painting.json` (true or false). The start word `--allpainting` puts them all off, together with the older ones.
+- What else would make High quicker, with pictures to choose from: `docs/reports/late-town-frames.md`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -366,6 +366,8 @@ func lines() -> void:
 	line("fish enough", with({"levels": {"d": 2}}), "fish", {"words": "Add 1 fisher family", "why": "add"}, "")
 	line("no line for this cause", with({"plan": forbidden}), "fish", {"words": "Get it to the stalls", "why": "stalls"}, "Get it to the stalls")
 	FixFacts.facts = Callable()
+	for w in [["olive grower", "Add an olive grower family"], ["anchovy fisher", "Add an anchovy fisher family"], ["potter", "Add a potter family"]]:
+		ok(ProdFacts.one_more(str(CardKit.cfg.production.mend.nobody.words), w[0]) == w[1], w[1])
 	# 10 kept back of 800 is not the reason, whatever the maker's own word is; 30 kept of 20 is
 	Towns.books = {0: {"stock": {"fibre": 800}, "reserves": {"fibre": 10}}}
 	ok(FixFacts.lies_plenty({"town": 0, "input": "fibre"}), "800 lie there and 10 are kept back: not for want of it")
