@@ -9,3 +9,4 @@
 | TREE1b (stone pine, round 2) | 14:05 | Opus 5.6 | medium |
 | LOOK2b (the ground shows use, round 2) | 14:05 | Opus 5.6 | medium |
 | FOOD1 (families that make food, and wrong advice on the production screen) | 14:20 | Opus 5.6 | high |
+| LEAF1 (trees keep their leaves from far off) | 14:45 | Opus 5.6 | medium |
