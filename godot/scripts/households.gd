@@ -1228,9 +1228,6 @@ func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 			var mine: Array = town.get("services", [])
 			if towns.size() > 1 or tn != -1:                       # F1: a house with a town is served by that town's buildings only
 				mine = mine.filter(func(s): return int(s.get("town", -1)) == tn)
-			if cfg.needs[need].has("maker"):                         # O16: fetched at the door of a house with this function
-				mine = (town.get("houses", []) as Array).filter(func(m): return str(m.get("function", "home")) == str(cfg.needs[need].maker) and int(m.get("town", -1)) == tn).map(
-					func(m): return {"kind": "door", "at": m.at, "y": float(m.get("y", 0.0))})
 			var dist := effort_map(cfg.needs[need].from, mine)
 			var edge := float(cfg.effort.get("piazza_edge", -1.0))
 			for h in town.get("houses", []):
@@ -1315,8 +1312,6 @@ func evaluate(town: Dictionary) -> Array:
 			levels[key] = level
 			var L: Dictionary = cfg.levels[str(level)]
 			var needs := {}
-			var lacks := []                                    # O16: needs that count apart (households.json needs.<need>.apart): no poorer without, but the house stays at its level
-			var of := 0
 			var met := 0
 			for need in L.needs:
 				var e: float = eff[need][h.id]
@@ -1332,18 +1327,11 @@ func evaluate(town: Dictionary) -> Array:
 					entry.met = yes
 					entry["from"] = str(supply[need].get(key, ""))
 				needs[need] = entry
-				if bool(cfg.needs[need].get("apart", false)):
-					if not yes:
-						lacks.append(need)
-					continue
-				of += 1
 				if yes:
 					met += 1
-			var wealth := float(met) / maxf(1.0, float(of))
-			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": of,
+			var wealth := float(met) / maxf(1.0, float(L.needs.size()))
+			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": L.needs.size(),
 				"wealth": wealth, "band": band_of(wealth)})
-			if not lacks.is_empty():
-				out[-1]["lacks"] = lacks
 	return out
 
 
@@ -1460,7 +1448,7 @@ func step(town: Dictionary) -> Array:
 			continue
 		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 			continue
-		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001 and not f.has("lacks")):
+		if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
 			continue
 		var top: Dictionary = fams[0]
 		for f in fams:

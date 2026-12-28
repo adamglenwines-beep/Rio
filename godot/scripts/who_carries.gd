@@ -13,6 +13,7 @@ extends RefCounted
 ## O11: every family that works in a house carries, each with one adult and one child ("p1:<house>", "p1:<house>:1" ...). A group with "help" is the town's: it fetches from a maker only a full mule or
 ## cart load, or when nobody has come for help_after_h hours (pick: helped).
 
+const ALLOW := "allow"
 static var went := 0                                         # goes up whenever somebody sets off: until then the same carriers are free (Pool)
 
 
@@ -22,7 +23,7 @@ class Crew extends RefCounted:
 	var pool: Pool
 	var kind := ""
 	var room := 0
-	var may := 0                             # O12: 1 = the player prefers this kind on this way, 0 = it may go like any other
+	var may := ""
 	var help := false
 	var person := false
 
@@ -53,6 +54,11 @@ class Pool extends RefCounted:
 		return _first
 
 
+## O12 will ask here what the player has chosen for this way ("from>to"), this good and this kind of carrier: allow, prefer or forbid. Nothing is chosen yet: everybody may.
+static func may(_T: Dictionary, _good: String, _way: String, _kind: String) -> String:
+	return ALLOW
+
+
 # ---------------------------------------------------------------- who there is
 
 static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: String, way: String, help := false, pools := {}) -> void:
@@ -70,6 +76,7 @@ static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: Stri
 		pools[name] = g.pool
 	g.kind = kind
 	g.room = LiveFish.load_of(kind, good)
+	g.may = may(T, good, way, kind)
 	g.help = help
 	g.person = kind == "person"
 	out.append(g)
@@ -91,30 +98,8 @@ static func _town(out: Array, T: Dictionary, good: String, way: String, help := 
 	_add(out, T, _many("mule:town:%d", int(C.get("mule", 0))), "mule", good, way, help, pools)   # K3: the town's mules that are locked to nothing roam to this job as to any other
 
 
-## O12: the picture on the pill that stands for a kind of carrier: everybody who goes on foot is "porter".
-static func icon(kind: String) -> String:
-	return kind if kind in ["mule", "cart"] else "porter"
-
-
-## O12: what the player has set for this way (may: Choices.may): the forbidden kinds go. Whoever he prefers comes for less than a full load too, and so do the others when nobody is left whose own way it is.
-static func _obey(out: Array, may: Dictionary) -> Array:
-	out = out.filter(func(g): return int(may.get(icon(g.kind), 0)) >= 0)
-	var own := out.any(func(g): return not g.help)
-	for g: Crew in out:
-		g.may = int(may.get(icon(g.kind), 0))
-		if g.kind in ["mule", "cart"] and (g.may > 0 or not own):
-			g.help = false
-	return out
-
-
 ## Who carries away what a boat (or a house) has landed: the mules given to the house, else the fisher and a child. L: a landing of the plan.
-## O12: once the player has set anything for this way (L.may), everybody he has not forbidden is asked, also where a mule given to the house would go alone.
 static func of_landing(T: Dictionary, L: Dictionary, pools := {}) -> Array:
-	var out := _of_landing(T, L, L.get("may", {}), pools)
-	return out if not L.has("may") else _obey(out, L.may)
-
-
-static func _of_landing(T: Dictionary, L: Dictionary, may: Dictionary, pools: Dictionary) -> Array:
 	var out := []
 	var house := str(L.house)
 	var good := str(L.get("good", "fish"))
@@ -127,12 +112,10 @@ static func _of_landing(T: Dictionary, L: Dictionary, may: Dictionary, pools: Di
 	if crew == "works":                                        # O11 step 5: what a kiln or a mill has made: nobody lives there, so it is the town's, and the nearest family's when nobody comes
 		_town(out, T, good, way, false, pools)
 		_add(out, T, L.get("fetch", []), "person", good, way, true, pools)
-		if not may.is_empty() and bool(L.get("cart", false)):
-			_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way, false, pools)
 		return out
 	if crew == "porters":                                      # K3: a boat route's load: nobody's own, so the town's porters take it
 		_add(out, T, _many("porter:%d", int((T.plan.get("carriers", {}) as Dictionary).get("porter", 0))), "person", good, way, false, pools)
-	if out.is_empty() or not may.is_empty() and crew != "porters":
+	if out.is_empty():
 		var kinds: Array = RealCarry.cfg.carriers.boat_leg
 		for i in kinds.size():
 			var ids := []
@@ -143,31 +126,21 @@ static func _of_landing(T: Dictionary, L: Dictionary, may: Dictionary, pools: Di
 		_town(out, T, good, way, true, pools)
 		if bool(L.get("cart", false)):
 			_add(out, T, _many("cart:%d", int((T.plan.get("carriers", {}) as Dictionary).get("cart", 0))), "cart", good, way, true, pools)
-	elif not may.is_empty():
-		var C: Dictionary = T.plan.get("carriers", {})
-		_add(out, T, _many("mule:town:%d", int(C.get("mule", 0))), "mule", good, way, false, pools)
-		if bool(L.get("cart", false)):
-			_add(out, T, _many("cart:%d", int(C.get("cart", 0))), "cart", good, way, false, pools)
 	return out
 
 
 ## Who takes goods from a store house to a stall, a workshop, a building site: the mules given to the store house, else the town's; its carts too where the way has no steps. li: a link of the plan.
 ## keep (O11 step 9, GoodsLive.keepers): the family that keeps the stall: an adult of it fetches for this stall, so that no stall stands empty because the town has no porter.
 static func of_link(T: Dictionary, li: Dictionary, pools := {}) -> Array:
-	var out := _of_link(T, li, li.get("may", {}), pools)
-	return out if not li.has("may") else _obey(out, li.may)
-
-
-static func _of_link(T: Dictionary, li: Dictionary, may: Dictionary, pools: Dictionary) -> Array:
 	var out := []
 	var good := str((li.get("goods", ["fish"]) as Array)[0])
 	var way := "%s>%s" % [str(li.from), str(li.to)]
 	_add(out, T, _many("mule:%s:%%d" % (str(li.of) if str(li.get("of", "")) != "" else str(li.from)), int(li.get("mules", 0))), "mule", good, way)   # (step 6: of = the store house in which it is set aside)
-	if out.is_empty() or not may.is_empty():                     # (O12: the pill on this one way comes before the lock)
+	if out.is_empty():
 		_town(out, T, good, way, false, pools)
 		if bool(li.get("beasts", false)):                       # O11 step 7: a road to another town: mules and carts; people only where a town has neither
 			var C: Dictionary = T.plan.get("carriers", {})
-			if int(may.get("porter", 0)) < 1 and (int(C.get("mule", 0)) > 0 and int(may.get("mule", 0)) >= 0 or int(C.get("cart", 0)) > 0 and bool(li.get("cart", false)) and int(may.get("cart", 0)) >= 0):
+			if int(C.get("mule", 0)) > 0 or int(C.get("cart", 0)) > 0 and bool(li.get("cart", false)):
 				out = out.filter(func(g): return g.kind != "person")
 	_add(out, T, li.get("keep", []), "person", good, way, false, pools)   # O11 step 9: whoever keeps the stall fetches for it too, and nothing else
 	if bool(li.get("dock", false)):                            # step 7: to or from the quay: the dockhouse's own men, before the town's people
@@ -202,9 +175,8 @@ static func of_leftovers(T: Dictionary, place: String, pools := {}) -> Array:
 	if place.begins_with("land:"):
 		for L in T.plan.get("landings", []):
 			if "land:" + str(L.house) == place and str(L.get("crew", "")) != "porters":
-				out.append_array(_of_landing(T, L, {}, pools).filter(func(g): return not g.help))   # (the town's are in it already)
-	var may: Dictionary = T.plan.get("salting", {}).get("may", {}).get(place, {})   # O12
-	return out if may.is_empty() else _obey(out, may)
+				out.append_array(of_landing(T, L, pools).filter(func(g): return not g.help))   # (the town's are in it already)
+	return out
 
 
 # ---------------------------------------------------------------- who goes
@@ -242,29 +214,13 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 	return {} if g == null else {"id": first_free(T, g, t), "kind": g.kind, "room": g.room, "help": g.help}
 
 
-## O6: what waits for this group: the goods themselves and what else one of it could take along on a round (more: Rounds.beside).
-static func _with(n: int, g: Crew, more: Array) -> int:
-	for m in more:
-		if (m[1] as Dictionary).has(g.pool):
-			n += int(m[3])
-	return n
-
-
 ## The same: the group whose first free one goes, null = wait. D: whether more is coming is only asked for (LiveDay.coming) when it matters: D, and the place and good.
-## O12: is somebody free whom the player prefers here, only those are asked; and while they wait for a full load the others wait too. Nobody of them free: everybody who may.
-static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "", more := []) -> Crew:
+static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "") -> Crew:
 	var busy: Dictionary = T.busy
-	for g: Crew in groups:
-		if g.may > 0 and g.room > 0 and g.pool.first(busy, t) >= 0:
-			groups = groups.filter(func(o): return o.may > 0)
-			break
 	var least := 1 << 30                                       # the least that somebody who is free takes in one go
 	var lightest := 1 << 30                                    # and that anybody here takes, free or not
-	var own := n
 	for g: Crew in groups:
 		var r := g.room
-		if not more.is_empty():
-			n = _with(own, g, more)
 		if r <= 0 or (not helped and g.help and (n < r or g.person)):
 			continue
 		if r < lightest:
@@ -279,8 +235,6 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 	var part := float(GoodsLive.cfg().get("part_full", 0.3333))
 	for g: Crew in groups:
 		var room := g.room
-		if not more.is_empty():
-			n = _with(own, g, more)
 		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
 			continue
 		var take := mini(room, n)
