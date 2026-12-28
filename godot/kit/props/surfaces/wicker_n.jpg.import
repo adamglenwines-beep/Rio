@@ -2,28 +2,32 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://le3g4gy3pnuo"
-path="res://.godot/imported/furniture.png-76c2ad7274b9f2650ec2cfccbef8dbe8.ctex"
+uid="uid://bai6c3273536x"
+path.s3tc="res://.godot/imported/wicker_n.jpg-9e11348c2eff790d6f49bc29d436e9ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "dc66b673a7aa8175e2107b2ef8265d05"
 }
 
 [deps]
 
-source_file="res://ui/cards/pics/furniture.png"
-dest_files=["res://.godot/imported/furniture.png-76c2ad7274b9f2650ec2cfccbef8dbe8.ctex"]
+source_file="res://kit/props/surfaces/wicker_n.jpg"
+dest_files=["res://.godot/imported/wicker_n.jpg-9e11348c2eff790d6f49bc29d436e9ed.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
