@@ -178,12 +178,24 @@ func _loaded() -> void:
 		return
 	var seen: Array = f.movers.guests.filter(func(g): return g.has("cart"))
 	check(not seen.is_empty(), "and he is seen with it (%d)" % seen.size())
-	# every lane his cart's way uses is taken away
+	# he is sent over a lane, and every lane of his way is taken away
 	var tid := int(was.town)
 	var T: Dictionary = LiveFish.towns[tid]
+	if _lanes(tid, ld).is_empty():
+		var keys: Array = T.places.keys().filter(func(k): return str(k).get_slice(":", 0) in ["store", "stall", "quay"] and f.live_spot(str(k), T) != null)
+		for x in keys:
+			for y in keys:
+				var p: Vector2 = f.live_spot(str(x), T)
+				var q: Vector2 = f.live_spot(str(y), T)
+				if x != y and p.distance_to(q) > 15.0 and _lanes(tid, ld).is_empty() and f._cart_way(p, q) and not _lanes(tid, {"from": x, "to": y}).is_empty():
+					ld["from"] = str(x)
+					ld["to"] = str(y)
+					ld.arrive = float(ld.arrive) + 2.0
+		print("Hand: sent from %s to %s instead" % [str(ld.from), str(ld.to)])
 	var a: Vector2 = f.live_spot(str(ld.from), T)
 	var b: Vector2 = f.live_spot(str(ld.to), T)
 	var gone := _lanes(tid, ld)
+	check(f._cart_way(a, b) and not gone.is_empty(), "he is on a way with lanes (%d) that a cart can go" % gone.size())
 	for i in gone:
 		f.plots.remove_path(i)
 	f.refresh()
@@ -196,7 +208,7 @@ func _loaded() -> void:
 			break
 	Growth.speed = "paused"
 	print("Hand: %d lanes taken away; a cart can go there: %s; he goes as %s" % [gone.size(), str(f._cart_way(a, b)), str(ld.get("who", "(he has arrived)"))])
-	check(f._cart_way(a, b) or ld.is_empty() or str(ld.who) == "person", "a cart goes on only where it still can; else he goes on by hand")
+	check(not f._cart_way(a, b) and str(ld.get("who", "")) == "person" and int(ld.n) == int(was.n), "no cart can go there any more: he goes on by hand, with all he had")
 	check(LiveFish.balance(T).ok, "and every crate is somewhere")
 	ways()
 	# the dockhouse goes
