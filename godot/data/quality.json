@@ -5,9 +5,9 @@
  "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "plants", "small", "limit", "wait", "counter"],
  "aside_about": "These say nothing about the looks: a level leaves them alone (Back to as now does not).",
  "aside": ["limit", "wait", "counter"],
- "levels_about": "The ready-made levels. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
+ "levels_about": "The ready-made levels. Low keeps the edges as now: without samples the gaps between planks and stones turned into black dots. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
  "levels": {
-  "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"edges": "quick", "size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "plants": "less", "small": "less"}},
+  "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "plants": "less", "small": "less"}},
   "medium": {"word": "Medium", "tip": "A little softer than now, without the soft dark in corners.", "set": {"size": "two_thirds", "corners": "off", "sea": "calm"}},
   "high": {"word": "High", "tip": "The finest picture, for a strong graphics card.", "set": {"edges": "fine", "size": "full", "shadows": "fine", "soft": "very", "plants": "more", "small": "more"}},
   "now": {"word": "As now", "tip": "The game as it looks when it is first opened.", "set": {}}
@@ -99,7 +99,7 @@
    "about": "small: how far off flower pots and tufts at walls are drawn, times what their data files say. people: the same for the men in the boats. walkers: metres from the camera beyond which nobody on the lanes is drawn (0 = no end). props: loose things under a metre (jars, baskets) are not drawn once the camera is this many metres from the spot it looks at (0 = always). shapes: how many dots a shape may be off before a finer copy is used (Godot's own copies; 1 = as now).",
    "word": "Things and people", "tip": "How far off small things and people are drawn.",
    "choices": {
-    "less": {"word": "Nearer", "cost": "light", "do": {"small": 0.5, "people": 0.5, "walkers": 220.0, "props": 120.0, "shapes": 2.5}},
+    "less": {"word": "Nearer", "cost": "light", "do": {"small": 0.5, "people": 0.5, "walkers": 220.0, "props": 100.0, "shapes": 2.5}},
     "now": {"word": "As now", "cost": "medium", "do": {"small": 1.0, "people": 1.0, "walkers": 0.0, "props": 0.0, "shapes": 1.0}},
     "more": {"word": "Further", "cost": "heavy", "do": {"small": 1.6, "people": 1.5, "walkers": 0.0, "props": 0.0, "shapes": 0.5}}
    }
@@ -131,7 +131,7 @@
   }
  },
  "words": {
-  "menu": "Graphics: %s", "menu_tip": "How finely the picture is drawn. Remembered for next time.", "title": "Graphics", "own": "My own", "back": "Back to as now",
+  "menu": "Graphics: %s", "menu_tip": "How finely the picture is drawn. Remembered for next time.", "title": "Graphics", "own": "My own", "close": "Close", "back": "Back to as now",
   "back_tip": "Every graphics setting as when the game was first opened.", "counter": "%d a second"
  },
  "costs_about": "The colour of each cost word (names from data/ui.json colours).",

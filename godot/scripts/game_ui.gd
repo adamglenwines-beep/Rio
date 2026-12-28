@@ -318,10 +318,10 @@ func _top_bar() -> void:
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
-	if Quality.can():                                       # GS1: the graphics settings, on a page beside the Menu
+	if Quality.can():                                       # GS1: the graphics settings, on a page of their own
 		Quality.ready()
 		graphics_page = GraphicsPage.new()
-		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.toggle)
+		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
 		picture_btn.name = "GraphicsButton"
 		add_child(graphics_page)
 		graphics_page.setup(self)

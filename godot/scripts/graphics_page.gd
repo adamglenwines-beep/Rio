@@ -1,6 +1,6 @@
 class_name GraphicsPage
 extends PanelContainer
-## GS1 (28 Dec 2026): Menu, Graphics: the page beside the Menu, with the town in view, and the small counter of pictures a second. Only buttons and clicks: what
+## GS1 (28 Dec 2026): Menu, Graphics: the page in the Menu's place, so that the town stays in view, and the small counter of pictures a second. Only buttons and clicks: what
 ## a choice does is in quality.gd, every word and number in data/quality.json. Nothing here runs in every picture (the counter looks twice a second).
 
 var ui                                   # GameUI
@@ -17,6 +17,7 @@ func setup(game_ui) -> void:
 	anchor_left = 1.0
 	anchor_right = 1.0
 	offset_top = GameUI.under_clock() + 6
+	offset_right = -12
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_theme_stylebox_override("panel", GameUI.panel_style(true))
 	visible = false
@@ -27,7 +28,11 @@ func setup(game_ui) -> void:
 	add_child(v)
 	var h := GameUI.style_label(Label.new(), "heading")
 	h.text = str(W.title)
-	v.add_child(h)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var head := HBoxContainer.new()
+	v.add_child(head)
+	head.add_child(h)
+	_button(head, "×", str(W.close), "CloseGraphics", func(): visible = false)
 	var top := HBoxContainer.new()
 	top.name = "Levels"
 	v.add_child(top)
@@ -76,7 +81,7 @@ func setup(game_ui) -> void:
 	_beat.timeout.connect(_count)
 	add_child(_beat)
 	ui.menu.visibility_changed.connect(func() -> void:
-		if not ui.menu.visible:
+		if ui.menu.visible:
 			visible = false)
 	graphics_changed.call_deferred([])                            # (a timer cannot start before it stands in the scene)
 
@@ -87,11 +92,11 @@ func _button(to: Control, text: String, tip: String, called: String, does: Calla
 	return b
 
 
-func toggle() -> void:
-	visible = not visible
-	if visible:
-		move_to_front()
-		offset_right = ui.menu.offset_right - ui.menu.size.x - 8
+## The Menu is wide and covers most of the town, so it makes way: what he picks has to be seen at once.
+func open() -> void:
+	ui.menu.visible = false
+	visible = true
+	move_to_front()
 
 
 ## Quality calls this (group "graphics") after every choice.

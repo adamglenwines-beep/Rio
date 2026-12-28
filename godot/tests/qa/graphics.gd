@@ -61,10 +61,10 @@ func _click(b: Control) -> void:
 
 
 func _open() -> void:
-	if not ui.menu.visible:
-		await _click(ui.menu_btn)
 	if not page.visible:
+		await _click(ui.menu_btn)
 		await _click(ui.picture_btn)
+		_check(not ui.menu.visible, "the Menu makes way for it")
 	await _frames(2)
 	_check(page.visible, "the page is open")
 
@@ -123,7 +123,10 @@ func _clicks() -> void:
 	await _click(page._rows.counter.buttons["on"])
 	_check(Quality.level() == "low", "a limit and the counter change no level")
 	await _click(ui.menu_btn)
-	_check(not page.visible, "the page goes with the Menu")
+	_check(ui.menu.visible and not page.visible, "the Menu button brings the Menu back")
+	await _click(ui.picture_btn)
+	await _click(page.find_child("CloseGraphics", true, false))
+	_check(not page.visible and not ui.menu.visible, "closed by its cross")
 	print("GS file: ", FileAccess.get_file_as_string(Quality.FILE).replace("\n", ""))
 
 
@@ -131,7 +134,7 @@ func _again() -> void:
 	await _frames(6)
 	var s := _state()
 	print("GS after a restart: ", s)
-	_check(Quality.level() == "low" and s.size == 0.5 and s.limit == 60 and s.counter and not s.glow and not s.clouds and s.shadows[2] == 2048 and s.sea[0] == 0.0, "the choice is still there")
+	_check(Quality.level() == "low" and s.size == 0.5 and s.edges == [1, 0] and s.limit == 60 and s.counter and not s.glow and not s.clouds and s.shadows[2] == 2048 and s.sea[0] == 0.0, "the choice is still there")
 	m.get_viewport().disable_3d = true
 	await _open()
 	await _click(page.find_child("BackToNow", true, false))
@@ -147,18 +150,19 @@ func _count() -> void:
 	var vp: Viewport = m.get_viewport()
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	for dist in [40.0, 120.0]:
+	var only := QA.arg("only").split(",", false)                  # (in the cloud a long run fills the memory: a few settings, one distance a run)
+	for dist in ([float(QA.arg("dist"))] if QA.arg("dist") != "" else [40.0, 120.0]):
 		QA.look(m, m.cam.cur_target, 72.0, -36.0, dist)
 		await _one(dist, "as now", "")
 		for k in Quality.cfg.order:
-			if k in Quality.cfg.aside:
+			if k in Quality.cfg.aside or not only.is_empty() and not k in only:
 				continue
 			for o in Quality.cfg.settings[k].choices:
 				if o != "now":
 					Quality.set_one(k, o, false)
 					await _one(dist, k, o)
 			Quality.set_one(k, "now", false)
-		for l in Quality.cfg.levels:
+		for l in Quality.cfg.levels if only.is_empty() or "levels" in only else []:
 			Quality.set_level(l, false)
 			await _one(dist, "LEVEL", l)
 	Quality.back(false)
@@ -187,10 +191,10 @@ func _levels() -> void:
 	QA.prep(m, 11.0)
 	for l in Quality.cfg.levels:
 		Quality.set_level(l, false)
-		# in the cloud 2 samples show no soft dark in corners (claude/engine-facts.md); on a real card they do. So as now is taken with 4 here, or it would look poorer than it is
-		if l == "now":
+		# in the cloud 2 samples show no soft dark in corners (claude/engine-facts.md); on a real card they do. So whatever has 2 is taken with 4 here, or it would look poorer than it is
+		if int(Quality.numbers("edges").msaa) == 2:
 			m.get_viewport().msaa_3d = Viewport.MSAA_4X
-		for d in [[120.0, "usual"], [40.0, "close"]]:
+		for d in [[120.0, "usual"]] if QA.has("usual") else [[120.0, "usual"], [40.0, "close"]]:
 			QA.look(m, m.cam.cur_target, 72.0, -36.0, d[0])
 			await _still("%s-%s" % [d[1], l])
 	Quality.back(false)
@@ -209,7 +213,7 @@ func _still(name: String) -> void:
 	await _frames(40)
 	RoofTiles.pump(-1.0)
 	vp.disable_3d = false
-	await _frames(14)
+	await _frames(3)
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(out)
 	vp.get_texture().get_image().save_png(out.path_join(name + ".png"))
