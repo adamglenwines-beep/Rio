@@ -87,7 +87,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"terraces": Terraces.to_save(),                         # K7: the walls the player built on the hill
 		"gaps": GapFills.to_save(),                             # N14, N15: the gaps the player filled
 		"stairs": OwnStairs.to_save(),                          # N5: the stairs the player placed
-		"step_works": preload("res://scripts/step_works.gd").to_save(),    # ST1: stairs and ramps half built
 		"ramps": Ramps.to_save(),                               # R1: the steps the player made into ramps
 		"door_steps": DoorSteps.kept,                           # X1X2: which steps each approved house was given, and which way they go down
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
@@ -255,7 +254,6 @@ static func load_into_statics(slot: String) -> bool:
 	GapFills.from_save(d.get("gaps", []))                    # N14, N15
 	OwnStairs.from_save(d.get("stairs", []))                 # N5
 	Ramps.from_save(d.get("ramps", []))                      # R1
-	preload("res://scripts/step_works.gd").from_save(d.get("step_works", []))   # ST1 (after the stairs)
 	DoorSteps.kept = d.get("door_steps", {})                 # X1X2
 	Play.approved_town = P.approved_town
 	Play.homes = P.homes

@@ -2,7 +2,6 @@ extends "res://tests/qa/own_stairs.gd"
 ## N5c: how long does the picture stand still when the player places stairs or a ramp, takes them away or takes them back? With real clicks, at a piazza, a quay, a road and a
 ## terrace of a saved town, each thing --rounds= times (3). Runs on every version since v1.486; lines begin with "Stop". One command, one table:
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/stairs_stop.gd --qasave=late [--rounds=3] [--only=first,pad,quay,lane,terrace,ramp] [--each] [--words]
-##   ST1 (v1.514): stairs and ramps take a minute now: here they stand at once, as before, unless --works: then the click only begins them, and "the last stone" is a line of its own.
 ##   --middle: not a timing: after each click the next thing (another click, Ctrl+Z, a save, a new day, all planned anew) comes 1 to 30 pictures later, while the town is still following.
 ##     (With --fixed-fps 30 before the --, so that every run begins at the same second.) Prints "MID ..." lines of what the town is then; with --wholeclick the click works all out at once, as before N5c: the two must print the same.
 ## "stands still" = the longest single picture after the click; "over 50" = all pictures longer than 50 ms together; "seen" = until the stairs are in the picture (or out of it);
@@ -10,7 +9,6 @@ extends "res://tests/qa/own_stairs.gd"
 ## done on the clock, at 60 pictures a second. --each: every picture over 30 ms. --words: the hour stands and after each thing one line "WORDS" says what the town is then: two
 ## versions with the same words have done the same.
 
-const Works := "res://scripts/step_works.gd"                # (not there before v1.514)
 const Words := preload("res://tests/qa/picture_words.gd")
 const KINDS := {"pad": "a piazza", "quay": "a quay", "lane": "a road", "terrace": "a terrace"}
 
@@ -162,21 +160,9 @@ func on_screen(mid: Vector2, y: float) -> Vector2:
 	return m.get_viewport().get_camera_3d().unproject_position(Vector3(mid.x, y, mid.y))
 
 
-## ST1: the last stone of all that is being built lies now.
-func last_stone(what: String) -> void:
-	if not QA.has("works") or load(Works).list.is_empty():
-		return
-	await watch("  the last stone, " + what, func():
-		for w in load(Works).list:
-			w.t0 = HarbourSite.now() - load(Works).secs()
-		await frames(2))
-
-
 func run(m_) -> void:
 	m = m_
 	f = m.field
-	if ResourceLoader.exists(Works) and not QA.has("works"):
-		load(Works).at_once()
 	if QA.has("middle"):
 		Growth.speed = "paused"
 	P = m.play("play_test")
@@ -205,7 +191,6 @@ func run(m_) -> void:
 			await P._in_move(P._in_at(a0))
 			await frames(6)
 			await watch("the first click after a load", func(): await press_at(P._in_at(a0)))
-			await last_stone("the first")
 			await watch("  back by Ctrl+Z, the first", func(): await P.game.play("drawn_plots")._pd_keyc(KEY_Z, true))
 		m.get_tree().process_frame.disconnect(tick)
 	if f.quays().standing().is_empty():
@@ -260,7 +245,6 @@ func stairs_at(kind: String, e: Array) -> void:
 	await P._in_move(P._in_at(spot))
 	await frames(6)
 	await watch("stairs at %s" % KINDS[kind], func(): await press_at(P._in_at(spot)))
-	await last_stone(KINDS[kind])
 	if made.is_empty():
 		print("Stop: NOTHING BUILT at %s (%s)" % [KINDS[kind], str(f.note)])
 		return
@@ -268,7 +252,6 @@ func stairs_at(kind: String, e: Array) -> void:
 	if not made.is_empty():
 		print("Stop: Ctrl+Z took nothing back at %s" % KINDS[kind])
 	await watch("stairs at %s" % KINDS[kind], func(): await press_at(P._in_at(spot)))
-	await last_stone(KINDS[kind])
 	f.set_tool("delete")
 	await frames(3)
 	var F: Dictionary = f.stairs().standing()[0]
@@ -316,7 +299,6 @@ func ramp_once(r: int) -> void:
 	await frames(6)
 	var n := Ramps.made.size()
 	await watch("a ramp from a piazza", func(): await press_at(sp))
-	await last_stone("a ramp")
 	if Ramps.made.size() <= n:
 		print("Stop: NO RAMP (%s)" % str(f.note))
 		return
