@@ -50,7 +50,7 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	var up := func(p: Vector2, h: float) -> Vector3: return Vector3(p.x, h, p.y)
 	var mb := MeshBuilder.new()
 	var col := Color(0.9, 0.88, 0.85)
-	var back := StoneWall.backing()
+	var back := StoneWall.backing() if works == null else works.core()
 	for i in n:
 		var a: Vector2 = (F.top as Vector2) + way * tread * i
 		var b := a + way * tread

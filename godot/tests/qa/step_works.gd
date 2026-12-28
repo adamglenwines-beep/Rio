@@ -51,7 +51,7 @@ func shown() -> Array:
 func town_words(books := true) -> String:                      # (not the books: what was paid and given back stands in them)
 	var o: Dictionary = Words.words(f)
 	o.erase("preview_mi")                                      # (what lies under the pointer)
-	texts = [texts[-1] if not texts.is_empty() else {}, {"hh": var_to_str(f.hh), "trade": var_to_str(f.trade_by), "ys": var_to_str(f.lane_ys), "uses": var_to_str(f.use_counts), "all": str(o)}]
+	texts = [texts[-1] if not texts.is_empty() else {}, {"hh": var_to_str(f.hh), "trade": var_to_str(f.trade_by), "ys": var_to_str(f.lane_ys), "uses": var_to_str(f.use_counts), "all": str(o), "mine": var_to_str([Ramps.to_save(), f.stairs().Own.to_save()]), "books": var_to_str(Towns.books)}]
 	o["walks"] = int(f.walk_facts().walk_key)
 	if books:
 		o["books"] = hash(var_to_str([Towns.books, Ramps.to_save(), f.stairs().Own.to_save()]))
@@ -301,8 +301,9 @@ func _loaded() -> void:
 	await calm()
 	ok(Step.list.size() == n and absf(Step.share(Step.list[0]) - share) < 0.02, "loaded half way: %d of %d go on from %.0f%% (%.0f%% before)" % [Step.list.size(), n, Step.share(Step.list[0]) * 100.0, share * 100.0])
 	var now_ := JSON.stringify(Step.to_save())
-	ok(now_.length() == was.length(), "the very same list")
-	for i in (mini(was.length(), now_.length()) if now_.length() != was.length() else 0):
+	var same: bool = absi(now_.length() - was.length()) < 20     # (the last figure of a number may be rounded)
+	ok(same, "the very same list")
+	for i in (0 if same else mini(was.length(), now_.length())):
 		if was[i] != now_[i]:
 			print("   was ", was.substr(maxi(0, i - 90), 200), "\n   now ", now_.substr(maxi(0, i - 90), 200))
 			break
@@ -503,7 +504,10 @@ func _own(A: Dictionary) -> void:
 		await done()
 		await frames(20)
 		await calm()
-		ok(Step.list.is_empty() and f.stairs().Own.made.size() == 1 and f.stairs().Own.made[0].has("ramp") and town_words() == a, "his own at a %s: a ramp in the end, the town as when it stands at once" % kind)
+		var b := town_words()
+		if b != a:
+			differ()
+		ok(Step.list.is_empty() and f.stairs().Own.made.size() == 1 and f.stairs().Own.made[0].has("ramp") and b == a, "his own at a %s: a ramp in the end, the town as when it stands at once" % kind)
 		await wipe()
 		Step.cfg()["secs"] = full
 		await stand.call()

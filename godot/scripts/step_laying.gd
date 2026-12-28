@@ -21,6 +21,11 @@ func _init(line: PackedVector2Array, low_: float, high: float, half_: float, one
 	left = false                                                # (nothing is put off for later)
 
 
+## What is seen between and behind stones that do not lie yet: earth and mortar.
+func core() -> Color:
+	return Color(_B.core[0], _B.core[1], _B.core[2])
+
+
 func number(turn_: float) -> float:
 	return clampf(turn_, 0.002, 0.985)
 

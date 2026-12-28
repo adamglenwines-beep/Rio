@@ -442,7 +442,7 @@ func _pegs(w: Dictionary, root: Node3D) -> void:
 			peg.set_meta("a", a[0])
 			peg.set_meta("b", a[0])
 		var ropes := MeshBuilder.new()
-		view._rope(ropes, Vector3(a[0].x, a[1] + 0.76 * size, a[0].y), Vector3(b[0].x, b[1] + 0.76 * size, b[0].y))
+		view._rope(ropes, Vector3(a[0].x, a[1] + 0.76 * size, a[0].y), Vector3(b[0].x, b[1] + 0.76 * size, b[0].y), float(C.rope))
 		var rope := view._marked(root, ropes)
 		rope.set_meta("a", a[0])
 		rope.set_meta("b", b[0])

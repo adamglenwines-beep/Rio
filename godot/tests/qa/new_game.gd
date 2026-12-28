@@ -434,6 +434,7 @@ func _stairs() -> int:
 				var F: Dictionary = f.stairs().look()
 				if F.has("n") and not F.has("why") and not F.has("own"):
 					f.stairs().build(F)
+					f._ray = []
 					return preload("res://scripts/step_works.gd").list.size()
 	return 0
 
