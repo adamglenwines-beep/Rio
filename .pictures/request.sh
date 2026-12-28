@@ -2,5 +2,4 @@ AT='/home/user/wt/live'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/live10/stops.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live10/stops.sh' '2')
-export QUIET='2300'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/live10/gap.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--freshstart' '--landroadtest')
