@@ -893,15 +893,20 @@ func shore_dist(h: Dictionary) -> float:
 	return d
 
 
+## What near_dists looks through: the same for every spot, so who asks for many in one go asks for it once.
+static func near_all() -> Dictionary:
+	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else []}
+
+
 ## Metres from a spot to the edge of the nearest area of each island resource the trades ask
 ## for (A1): {"woods": m, "stone": m}; 0 inside the area. {} on grounds with no such areas.
-static func near_dists(at: Vector2) -> Dictionary:
+static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 	var out := {}
 	if land != "island":
 		return out
 	var soil := {}                                             # O13: crop -> how much of a full harvest grows where he works (Fertility.harvest)
 	var ranks := {}
-	for r in Terraces.grounds():                               # (K7: his planted terraces too)
+	for r in all.grounds:                                      # (K7: his planted terraces too)
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
 		if r.has("soil"):                                      # O13: green ground in reach before yellow
 			var o := Fertility.rank(str(r.kind), d, r.soil)
@@ -915,7 +920,7 @@ static func near_dists(at: Vector2) -> Dictionary:
 	if not soil.is_empty():
 		out["soil"] = soil
 	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
-		var lacks := Terraces.lacks(at)
+		var lacks := Terraces.lacks(at, all.idle)
 		if not lacks.is_empty():
 			out["lacks"] = lacks
 	return out
@@ -2790,18 +2795,18 @@ func dockhouse_level(tid: int) -> int:
 ## K3 (26 Dec 2026): how much of a live good a town's store houses and stalls hold now (a good on the daily sum: no limit): boats and the trading ship
 ## take no more than that, so nothing is sent off that was not there.
 func live_held(tid: int, good: String) -> int:
-	if not RealCarry.on or not LiveFish.on() or not NewTime.goods().has(good) or not LiveFish.towns.has(tid) or StockLive.has(good):   # (O11 step 4: what is sold from the stock goes by the stock)
+	if not RealCarry.on or not LiveFish.on() or not NewTime.foods().has(good) or not LiveFish.towns.has(tid):
 		return 1 << 30
 	var n := 0
 	var T: Dictionary = LiveFish.towns[tid]
 	for k in T.places:
-		if str(k).begins_with("store:") or str(k).begins_with("stall:") or (str(k).begins_with("land:") and GoodsLive.has(good)):
+		if str(k).begins_with("store:") or str(k).begins_with("stall:"):
 			n += LiveFish.held_food(T, str(k), good)
 	return n
 
 
 func _put_by(tid: int, good: String) -> int:
-	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.goods().has(good) and not StockLive.has(good) else 0
+	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.foods().has(good) else 0
 
 
 func routes_day() -> String:

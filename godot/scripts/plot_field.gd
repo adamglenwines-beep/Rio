@@ -181,13 +181,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
-	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
-	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
-		for h in settled.houses:
-			var pid := Play.plot_id(h) if h.kind != "annex" else ""
-			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
-				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -268,12 +262,16 @@ func _rest_ground() -> void:
 	if _replanned:
 		_shore = {}
 	SaltPans.know(services)                                    # O14
+	_fn = FreezeLog.fine("floors", _fn)
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
+	_fn = FreezeLog.fine("terraces measured", _fn)
 	# the game: functions first, the families' day depends on them
+	var near := near_all()                                     # (the same for all of them)
 	for h in plots.houses:
 		if h.kind != "annex":
 			h["shore"] = shore_dist(h)
-			h["near"] = near_dists(h.m)
+			h["near"] = near_dists(h.m, near)
+	_fn = FreezeLog.fine("how near all is", _fn)
 	use_counts = Uses.assign(plots.houses)
 	_fz = FreezeLog.part("houses", _fz)
 	_fn = FreezeLog.fine("trades given", _fn)
@@ -339,7 +337,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			var _fh := FreezeLog.now()
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
-			_sync_houses()
+			await _sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
@@ -348,7 +346,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
 				await _draw_life(), "town life", "yard things"],
-		[func(): _draw_works(), "buildings", "works"],                  # U1
+		[func(): await _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
 				await services_changed()
@@ -461,7 +459,6 @@ func _ground_steps() -> void:
 ## asks this one map: walk_facts() is what it is made of, walk_map() the map itself (on `households`, or on an object of the asker's own).
 ## _walk_marks() is the one list of what makes it out of date. It is looked at before every answer, so nobody has to say that something changed.
 var _walk := {}                             # {"lanes", "piazzas", "services" (as _hh_services gives them), "walk_key"}
-var _walk_seen := 0                         # _walk_marks() when it was made
 var _standing := []                         # the houses that stand (plots nobody has built on yet are in nobody's way)
 var _standing_no := 0                       # goes up whenever they are not the same ones
 
@@ -495,7 +492,10 @@ func _stand(list: Array) -> void:
 	_standing_no += 1
 
 
+
 func walk_facts() -> Dictionary:
+	if _walk_held > 0 and not _walk.is_empty():
+		return _walk
 	var marks := _walk_marks()
 	if marks != _walk_seen or _walk.is_empty():
 		_walk_seen = marks
@@ -2579,8 +2579,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	services.append(placed)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
-	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
-		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2813,8 +2811,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
-	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
-		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -3593,8 +3589,17 @@ func _ground_y(p: Vector2) -> float:
 	return height(p.x, p.y)
 
 
+## Has this picture had enough work already? Then what can as well be done in the next one waits for it: two long pieces that fell in one picture were a stop
+## which neither of them was alone. (play.json spread.crowded_ms) `waited`: how often who asks has waited already; not for ever (crowded_most).
+var _picture_from := 0
+func crowded(waited := 0) -> bool:
+	var S: Dictionary = Play.cfg.get("spread", {})
+	return spread and _frames_up > 5 and not Pace.old and waited < int(S.get("crowded_most", 20)) and Time.get_ticks_usec() - _picture_from > int(float(S.get("crowded_ms", 25.0)) * 1000.0)
+
+
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
+	_picture_from = Time.get_ticks_usec()
 	_frame_time(delta)
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
