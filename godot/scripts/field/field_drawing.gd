@@ -2244,7 +2244,6 @@ func _cut_out() -> void:
 	cut_faces.put(mats.get("field"))
 	_cut_fronts = fronts                                      # (KA7)
 	_cut_done = key
-	print("CUTKEY ", key, " ", _f2_sig.get("shape", 0), " | ", _f2_key_uphill().trim_prefix(str(_f2_sig.get("geo", ""))).left(400), " | ", hash(plots.wedges), " ", hash(_uphill_of.keys()), " ", mats.has("field"), mats.has("terrace_face"), " made ", ramps().made_key(), " edges ", _lane_edges_key())
 	if mats.has("field"):
 		var img := ImageTexture.create_from_image(Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut))
 		for m in [mats["field"], mats.get("terrace_face")]:       # (KA7: and the flat faces of the old terraces)

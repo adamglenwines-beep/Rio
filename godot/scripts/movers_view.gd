@@ -144,6 +144,10 @@ func _build() -> void:
 					return false)
 			t0 = since[0]
 			spent += since[1]
+			spent += Time.get_ticks_usec() - t0
+			await get_tree().process_frame
+			t0 = Time.get_ticks_usec()
+			town = field.households_town()
 		var _fn := FreezeLog.now()
 		field.walk_map(hh)                                    # R3: movers cross the paving too (F1: the one walking map)
 		var b := Towns.book(tid)
@@ -185,6 +189,11 @@ func _build() -> void:
 		_fn = FreezeLog.fine("walks: asked", _fn)
 		var gs: Array = field.gatherers(tid)
 		_fn = FreezeLog.fine("walks: gatherers", _fn)
+		if PlotField.spread:                                    # (N5c: that much is one picture's work, the first time above all)
+			spent += Time.get_ticks_usec() - t0
+			await get_tree().process_frame
+			t0 = Time.get_ticks_usec()
+			field.walk_map(hh)
 		var by := {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}
 		var known := {}
 		if PlotField.spread:                                    # N5c: the ways ahead, a few in each picture (all in one were 0.1 s after every flight of steps); then the same day as ever from them
