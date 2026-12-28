@@ -353,7 +353,6 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   - **"Informed by surrounding environment or buildings"** (his own words, added to the small pocket's choices). Taken as: what the tool offers first, and the pieces it puts there, follow what stands round the gap, and he can still choose another. By the harbour or fishing houses, nets and pots; by an osteria or a piazza, bench and flower
     pots; by lemon growers or gardens, the lemon tree. Colours, stone and pots follow the houses beside it. The same for the larger gap where it makes sense.
   - Doors, stairs, ways, the kiln's mouth and stalls stay free, and people can walk in from the lane. If he draws plots over a filled gap, it gives way, and the game says so. In the mock-up a pot stands a little inside the house wall and the handcart is in the way by the kiln: do better. Use the game's own plants where there are any.
-  - **Not beside the sea** (Adam, 28 Dec, on the first pictures: "These mock-ups are good, but where you've got the vegetable garden going out into the ocean, I dislike. Nothing should appear there, it's too close to the ocean."): ground near the water is no part of a gap, for every filling.
 
 **Waiting for Adam. Not jobs yet: build nothing of these.**
 - **N3**, how long foods keep. **N39, N40**, the screen for new towns and fleets (first a mock-up). **N21, N31**, hunger, cold and people without a home. **N22** rain. **N24** lamps, strings of lights and bunting. **N27**, the money, with upkeep for quays and
