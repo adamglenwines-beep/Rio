@@ -43,11 +43,10 @@ func keep_only(n: int) -> void:
 ## point; kind[i] = what stands from point i to the next (0 nothing, 1 edging stones, 2 wall, 3 steps lying
 ## in the ground: only dirt and grass). stairs = [from, its sideways, to, its sideways, height, rise] for each step, or
 ## [place, sideways, way out, height, drop] for the lane's own edge above the first step.
-## kept = the floors of filled gaps beside it, where nothing may grow or lie.
 ## ground(Vector2) -> float: the land's height. datum: the height the rows of stones are counted from (the nearest piazza's).
-func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable, half := 1.4, kept := []) -> void:
+func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable, half := 1.4) -> void:
 	ready()
-	var key := hash([sides, stairs, tint, datum, StoneWall.style] + kept)
+	var key := hash([sides, stairs, tint, datum, StoneWall.style])
 	if _kept.has(li):
 		if _kept[li][0] == key:
 			return
@@ -84,7 +83,6 @@ func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, groun
 			RampStone.rib(sw, e, half - 0.03, tint, n)
 		else:
 			sw.row(e[0] - e[1] * half, e[0] + e[1] * half, e[3], e[2], tint, float(St.lip_depth), float(e[4]) + 0.12, St.length, [St.uneven_edge, St.uneven_top], n)
-	foot.keep_off(kept)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, float(cfg.split))
 
@@ -347,15 +345,6 @@ class Foot:
 				if rng.randf() < twos:                                     # a smaller one beside it
 					plants_at.tuft.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 0.8)), Vector3(p.x + rng.randf_range(-0.13, 0.13), y - 0.04, p.y + rng.randf_range(-0.13, 0.13))))
 			s += l
-
-	## No tufts and no loose stones on these floors (N14, N15: filled gaps).
-	func keep_off(floors: Array) -> void:
-		if floors.is_empty():
-			return
-		var free := func(p: Vector3) -> bool: return not floors.any(func(F): return Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), F))
-		stones = stones.filter(func(e): return free.call(e[0]))
-		for kind in plants_at:
-			plants_at[kind] = plants_at[kind].filter(func(t: Transform3D): return free.call(t.origin))
 
 	func commit(parent: Node3D, sw: StoneWall, tint: Color, off := Vector3.ZERO) -> void:
 		var n := 0
