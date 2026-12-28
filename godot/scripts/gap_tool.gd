@@ -418,6 +418,16 @@ func covers(p: Vector2) -> bool:
 	return not Fills.made.is_empty() and not Fills.at(p).is_empty()
 
 
+## The floors of the filled gaps within so many metres of a spot, for the keys of what is strewn beside steps.
+func beside(p: Vector2, by: float) -> Array:
+	var out := []
+	for m in Fills.made:
+		for F in m.floors:
+			if PiazzaShape.edge_dist(F.poly, p) < by:
+				out.append(F.poly)
+	return out
+
+
 ## For the keys that say whether the ground has to be drawn anew: one entry for each, its spot second as for placed things.
 func marks() -> Array:
 	return Fills.made.map(func(m): return ["gap", m.at, m.floors, m.steps, m.fill])
