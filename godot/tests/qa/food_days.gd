@@ -49,7 +49,7 @@ func told(when: String) -> void:
 			levels[int(fam.level)] = int(levels.get(int(fam.level), 0)) + 1
 			for need in ["food", "food2", "food3", "delicacy"]:
 				if fam.needs.has(need):
-					var k := ("makers " if own.has("%s/%d" % [fam.house, fam.floor]) else "others ") + need
+					var k: String = ("makers " if own.has("%s/%d" % [fam.house, fam.floor]) else "others ") + need
 					var a: Array = n.get_or_add(k, [0, 0])
 					a[0] += 1 if bool(fam.needs[need].met) else 0
 					a[1] += 1
