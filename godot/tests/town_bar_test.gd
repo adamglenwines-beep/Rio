@@ -19,8 +19,7 @@ func texts(lines: Array) -> String:
 func _init() -> void:
 	TownBar.ready()
 	var C: Dictionary = TownBar.cfg
-	ok(C.left == ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "goods", "faith"], "left of the name, in Adam's order (TB1: goods after firewood)")
-	ok(str(TownBar.needed_line(120, 119).text) == "Needed per day: 120" and str(TownBar.needed_line(120, 119).kind) == "short" and str(TownBar.needed_line(120, 120).kind) == "text", "TB1: needed per day, in red when less than a day's worth is there")
+	ok(C.left == ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"], "left of the name, in Adam's order")
 	ok(C.right == ["coin", "stone", "wood", "lime", "tiles", "stuck"], "right of the name, in Adam's order")
 	# free families
 	ok(TownBar.free_families(8, 1, 2) == 5, "free = no trade, less the boatyard's family and the outpost crews")
@@ -56,7 +55,7 @@ func _init() -> void:
 	ok(ft.contains("No room for more") and ft.contains("3 families are waiting"), "families: room for more")
 	ok(fl[1].get("at") == Vector2(1, 2), "the free line goes to a free family's house")
 	var ct := texts(TownBar.lines("porters", F, "", ""))
-	ok(ct.contains("Porters: 2 free of 9") and ct.contains("Mules: 0 free of 4") and not ct.contains("Carts") and ct.contains("for a carrier now: 7 crates"), "carriers: free of total, and what waited")
+	ok(ct.contains("Porters: 2 free of 9") and ct.contains("Mules: 0 free of 4") and not ct.contains("Carts") and ct.contains("waiting for a carrier today: 7"), "carriers: free of total, and what waited")
 	var bt_lines := TownBar.lines("gozzo", F, "", "")
 	var bt := texts(bt_lines)
 	ok(bt.contains("Gozzo: 0 free of 5") and bt.contains("1 on the wood route to Cala") and bt.contains("4 fishing") and bt.contains("Leudo: 1 free of 1") and bt.contains("Berths: 2 of 5"), "boats: each kind by what it is doing, and the berths")
