@@ -9,3 +9,4 @@
 | WHY1 (the finder of the first cause, nothing to see) | 13:25 | Opus 5.6 | high |
 | TREE1b (stone pine, round 2) | 14:05 | Opus 5.6 | medium |
 | LOOK2b (the ground shows use, round 2) | 14:05 | Opus 5.6 | medium |
+| FOOD1 (families that make food, and wrong advice on the production screen) | 14:20 | Opus 5.6 | high |
