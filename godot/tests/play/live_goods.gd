@@ -150,7 +150,6 @@ func _rc4_card() -> void:
 	for id in opts.map(func(o): return str(o.name_at)) + [""]:   # O12: the button opens the choosing on the map; each place in turn, then the nearest again
 		game.field.picked = h.m
 		game.field._fill_picker()
-		(game.field.picker_box.get_node("HomeCard") as HomeCard).open_side("work", true)   # UI3: the button is in the box of the work
 		var b := game.field.picker_box.find_child("DeliverTo", true, false) as Button
 		if b == null:
 			ok = false
@@ -173,7 +172,6 @@ func _rc4_card() -> void:
 	game.field.live_tick(false)
 	game.field.picked = h.m
 	game.field._fill_picker()
-	(game.field.picker_box.get_node("HomeCard") as HomeCard).open_side("work", true)
 	for nm in ["MuleMore", "MuleLess"]:
 		var mb := game.field.picker_box.find_child(nm, true, false) as Button
 		var was := mb != null
