@@ -315,12 +315,6 @@ static func _stalls(C: Dictionary, g: String) -> Array:
 	return all[g]
 
 
-## The same for FixFacts.
-static func stalls(C: Dictionary, g: String) -> Array:
-	ready()
-	return _stalls(C, g)
-
-
 ## What keeps this very family from buying the good, however much of it there is: {} = nothing.
 static func _door(C: Dictionary, fam: Dictionary, g: String) -> Dictionary:
 	var hid := str(fam.house)
