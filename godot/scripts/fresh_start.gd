@@ -1008,8 +1008,6 @@ func run(f: PlotField, days_most := -1) -> bool:
 					refused_ups += 1
 		if int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)) > 0:   # M3
 			_mark("pottery")
-		if LiveFish.towns.values().any(func(LT): return (LT.get("pieces", {}) as Dictionary).values().any(func(p): return not (p as Dictionary).is_empty())):   # O16
-			_mark("furniture")
 		if int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)) > 0:     # S1
 			_mark("bread")
 		if int(field.trade.get("goods", {}).get("salted_fish", {}).get("sold", 0)) > 0:   # S4
@@ -1087,19 +1085,11 @@ func _report(ms: int, plan_done: bool) -> bool:
 			if int(row.day) % int(C.print_every) == 0 or int(row.day) == 1:
 				line.append("d%d %d" % [int(row.day), p])
 	print("Fresh start: coin curve of %s (purse at the end of the day): %s" % [str(Towns.book(home).name), ", ".join(line)])
-	var by_day := []                                         # O16: the same days for the families, the rent and the timber
+	var by_day := []
 	for row in curve:
 		if row.towns.has(home) and int(row.day) % int(C.print_every) == 0:
 			by_day.append("d%d %d/%d/%d" % [int(row.day), int(row.towns[home].families), int(row.towns[home].rent), int(row.towns[home].wood)])
 	print("Fresh start: families/rent/timber: %s" % ", ".join(by_day))
-	for tid in Towns.ids():                                   # O16: where the timber came from and where it went, ten days at a time
-		var spans := {}
-		for e in Records.days.get(tid, []):
-			var W: Dictionary = (e.goods.get("wood", {}) as Dictionary).get("by", {})
-			var S: Dictionary = spans.get_or_add(int(e.day) / 10 * 10, {})
-			for k in W:
-				S[k] = int(S.get(k, 0)) + int(W[k])
-		print("Fresh start: timber in %s, ten days at a time: %s" % [str(Towns.book(tid).name), JSON.stringify(spans)])
 	# late income: the days after the plan is finished, nothing left to buy
 	var late := 0.0
 	var n_late := 0
@@ -1239,9 +1229,6 @@ func _report(ms: int, plan_done: bool) -> bool:
 		print("Fresh start: salted fish: %d in stock, %d salt; sold to %d families on the last day; the works' last day: %s" % [int(t0.stock.get("salted_fish", 0)), int(t0.stock.get("salt", 0)), int(field.trade.get("goods", {}).get("salted_fish", {}).get("sold", 0)), str(t0.get("works_last", {}).get("salting_house", {}))])   # S4
 		var tcl: Dictionary = field.town_clay(int(towns[0]))
 		print("Fresh start: pottery: sold to %d families on the last day; in stock %d clay, %d roof tiles; the pots are of %s" % [int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)), int(t0.stock.get("clay", 0)), int(t0.stock.get("tiles", 0)), str(tcl.get("name", "no clay bank")).to_lower()])
-		var fur: Dictionary = field.need_tally([int(towns[0])], "furniture")     # O16
-		print("Fresh start: furniture: %d a day wanted, %d got; %d lie at the makers', %d timber in stock; made in all %d, fetched %d" % [int(fur.wanted), int(fur.got), int(LiveFish.there(LiveFish.towns.get(int(towns[0]), {"places": {}})).get("furniture", 0)), int(t0.stock.get("wood", 0)),
-			_all_days(int(towns[0]), "furniture", "made"), _all_days(int(towns[0]), "furniture", "bought")])
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(boat_words) if not boat_words.is_empty() else "none"))
 		var far_town: bool = towns.size() < 2 or Origins.heap(Towns.book(int(towns[1]))).keys().any(func(k): return str(k) != str(Towns.book(int(towns[1])).get("stone_origin", "")))
 		print("Fresh start: stone from another island reached the second town by boat: %s; kinds seen in the game: %s" % ["yes" if far_town else "NO", ", ".join(seen.keys())])
@@ -1321,11 +1308,3 @@ func _report(ms: int, plan_done: bool) -> bool:
 	if out:
 		out.store_string(all)
 	return ok and coin_ok and wrong == ""
-
-
-## O16: so much of a good was made (bought ...) in all the days the records hold.
-func _all_days(tid: int, good: String, why: String) -> int:
-	var n := 0
-	for v in Records.series([tid], good, why, 100000).values:
-		n += int(v)
-	return n

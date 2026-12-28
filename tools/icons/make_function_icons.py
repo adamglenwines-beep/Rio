@@ -15,8 +15,7 @@ OUT = os.path.join(ROOT, "godot", "ui", "icons", "functions")
 PICTURES = {"home": "home", "fishing": "fishing", "shellfish": "shellfish", "anchovy": "anchovy", "lemon_grower": "lemon_grower",
             "woodcutter": "woodcutter", "quarry": "quarry", "winemaker": "winemaker", "osteria_house": "osteria",
             "fibre_gatherer": "fibre_gatherer", "clothing_workshop": "clothing_workshop", "clay_digger": "clay", "potter": "pottery",
-            "baker": "bread", "olive_grower": "olives", "furniture_maker": "furniture", "salt_worker": "salt_worker"}
-SHADOW = {"furniture": 225}                 # how solid the shadow is at its darkest, where that is more than 170 (it lies between thin legs)
+            "baker": "bread", "olive_grower": "olives", "salt_worker": "salt_worker"}
 SIDE = 128
 PALE, PALE_W = (255, 249, 232), 7          # odd: the size of the filter that widens the shape, on the finished picture
 DARK, DARK_W, DARK_A = (40, 30, 22), 5, 0.55
@@ -26,8 +25,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for name, master in PICTURES.items():
         im = Image.open(os.path.join(MASTER, master + ".png")).convert("RGBA")
-        dark = SHADOW.get(master, 170)
-        a = im.getchannel("A").point(lambda v: max(0, min(255, int((v - dark) * 255 / (240 - dark)))))   # the shadow is see-through: it goes
+        a = im.getchannel("A").point(lambda v: max(0, min(255, int((v - 170) * 255 / 70))))   # the shadow is see-through: it goes
         im.putalpha(a)
         im = im.crop(a.point(lambda v: 255 if v > 90 else 0).getbbox())
         room = SIDE - PALE_W - DARK_W - 2
