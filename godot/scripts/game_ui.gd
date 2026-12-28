@@ -1448,11 +1448,6 @@ func track_key(id: String) -> String:
 	return key if Track.can(key) else ""
 
 
-## TR1 (28 Dec 2026): the tip's line about the right-click: what it does now, so it changes when the good is tracked.
-func track_tip(id: String) -> String:
-	return str(Track.cfg.words.bar_tip_off if Track.good == track_key(id) else Track.cfg.words.bar_tip)
-
-
 var track_banner: Label
 var track_pick: HFlowContainer
 var _track_seen := -1
@@ -1467,9 +1462,6 @@ func _track_show() -> void:
 		var b: Button = bar_items[id]
 		if b.has_node("Tracked"):
 			b.get_node("Tracked").visible = Track.good != "" and track_key(id) == Track.good
-	for lb in hover_box.get_children():                       # TR1: the open tip says at once what the next right-click does
-		if lb.has_meta("track"):
-			lb.text = track_tip(str(lb.get_meta("track")))
 	if track_banner == null:
 		track_banner = style_label(Label.new(), "text")
 		track_banner.name = "TrackBanner"
@@ -1846,18 +1838,18 @@ func bar_lines(id: String) -> Array:
 		if cfg.production.bar_goods.has(id):
 			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
-			fl.append({"text": track_tip(id), "kind": "quiet", "track": id})
+			fl.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
 		return fl
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
 		if cfg.production.bar_goods.has(id):
 			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
-			out.append({"text": track_tip(id), "kind": "quiet", "track": id})
+			out.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
 		return out
 	var lines := TownBar.lines(id, bar_facts, _of_town(), str(Towns.book().name))
 	if track_key(id) != "":                                  # plan T3
-		lines.append({"text": track_tip(id), "kind": "quiet", "track": id})
+		lines.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
 	return lines
 
 
@@ -1958,8 +1950,6 @@ func _bar_fill_hover(id: String) -> void:
 			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lb.custom_minimum_size = Vector2(w, 0)
 			lb.name = "Line_%d" % n
-			if l.has("track"):
-				lb.set_meta("track", str(l.track))
 			hover_box.add_child(lb)
 		n += 1
 

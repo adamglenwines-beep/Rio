@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.487).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.486).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -26,10 +26,9 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.484, the cart shed can be seen again.** You could pay 90 coin for one and see nothing, from v1.473 on: my mistake when the olive press became a house. Look: Build, cart shed.
 - **v1.485, grass and stones beside steps (O1, last piece).** O1 is now all out: v1.479, v1.481 and this. Look: any lane that goes down in steps, from close by. [All of O1, old beside new](../docs/progress/adam-feedback-2026-12-28/o1-try-1-and-2.jpg).
 - **v1.486, buildings on a slope (N26).** Place a chapel, store house, cistern, lighthouse, stable or cart shed on a hillside: it is cut into the hill behind and stands on a stone terrace in front, and you see that before you click. [Before and now](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg).
-- **v1.487, fewer stops.** Nothing to look at. In the cloud, old and new in turns on a large late town at 10x: stops over a quarter of a second went from 0.5 s to 0.14 s for each minute played, and the longest from 1.75 s to 0.3 s. Your PC times it again by itself (test 7).
 
 ## 2. What I decided for you
-- **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
+- **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. To change it: say so in the plan.
 
 - **N12, © list:** the game had no credits screen, so a small © in the Menu shows them. To drop it: say so.
 - **N12, how it plays:** 3 to 6 minutes of quiet between pieces, slider at 70%. Change: `godot/data/music.json`.
@@ -85,7 +84,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O1 piece C:** the grass beside steps is the hill's own, not thin blades (`grass.kinds` in `data/steps_bank.json`). Tufts and stones lie only beside steps and 1.5 m past them, not along level lanes (`stones.ends`).
 - **N26, which buildings:** chapel, store house, cistern, lighthouse, both stables and the cart shed. Churches, trade post, outpost, lime kiln, wood store and osteria stay as they were. Under 30 cm of fall nothing changes. No extra price. Beside a lane on a slope the building goes a little further back by itself. Numbers: `godot/data/stands.json`.
 - **N26, the scripted test game:** its first mule stable stands 4 m further along, because its coin check hangs on a few metres there, in the older version too. The limit itself was not changed.
-- **Fewer stops:** new lanes' figures and the plan of the day may come a few pictures later than before, so that no picture has too much to do. Numbers: `godot/data/play.json`, block `spread`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -116,7 +114,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **The salting house stays a plain placeholder** for now (you said so on 28 Dec). Nobody works on its looks until you ask.
 - **N26, what falls short:** two such buildings need about 1 m more between them. Where nobody could get in at any height, the terrace has no steps. Close to them there is up to a third more to draw; not timed on your PC yet.
 - **Found on the way, not mended:** some towns make the game crash while it closes. Nothing is lost, and v1.464 did it too. A town with a planted terrace nobody can work pays 90 ms at each redraw.
-- **Fewer stops, what is left:** about a quarter of a second once, soon after loading; drawing a fountain again about 170 ms. In one early test there was one stop of 0.9 s that did not come back; your PC's test will show whether it does.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -154,7 +151,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.484 | N26 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
 | v1.485 | O1 | Opus 5.6, medium | 8 / 88 | 1.2 | 3, third kept | **279,000** |
 | v1.486 | N26 | Opus 5.6, high | 30 / 122 | 4.1 | 3, third kept | **363,000** |
-| v1.487 | Stops | Opus 5.6, high | 13 / 75 | 2.0 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

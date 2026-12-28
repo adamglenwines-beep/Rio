@@ -170,14 +170,7 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 	var way := func(a: Vector2, b: Vector2, grade: float) -> PackedVector2Array:
 		var key := "%s|%s|%s" % [a, b, grade]
 		if not cache.has(key):
-			var _fn := FreezeLog.now()
-			hh.hooks(a, hh.y_of(a))
-			hh.hooks(b, hh.y_of(b))
-			_fn = FreezeLog.fine("trips: on to the lanes", _fn)
-			hh.tree_from(a, hh.y_of(a), grade)
-			_fn = FreezeLog.fine("trips: tree", _fn)
 			cache[key] = _fine(route(hh, a, b, grade))
-			FreezeLog.fine("trips: way", _fn)
 		return cache[key]
 	for h in houses:                                        # water: there and back, twice a day
 		if h.get("water_at") == null:
