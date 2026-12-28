@@ -9,7 +9,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["BOATS", "ORDER", "EXPLORE", "CAMP", "FOUND"]
+	return ["BOATS", "ORDER", "EXPLORE", "STILL", "CAMP", "FOUND"]
 
 
 func page() -> DockBoats:
@@ -512,11 +512,10 @@ func _STILL() -> void:
 	await _frames(30)
 	page()._isle(str(box().chart.dark[0].isle))
 	await point("ExploreSend")
-	print("  first: ", hint())
-	for i in 12:
-		await _frames(4)
-		print("  ", i, " ", hint(), " made ", at("ExploreSend").get_instance_id(), " ", at("ExploreSend").is_hovered(), " ", _texts("ExploreSend"))
+	check(hint() == "From the fishing", "pointed at: " + hint())
+	var made := at("ExploreSend").get_instance_id()
 	Towns.book(a).purse = 190
-	for i in 8:
-		await _frames(5)
-		print("  after ", i, " ", hint(), " made ", at("ExploreSend").get_instance_id(), " ", at("ExploreSend").is_hovered())
+	for i in 40:
+		await _frames(1)
+	check(at("ExploreSend").get_instance_id() != made, "the page is made anew when the purse changes")
+	check(hint() == "From the fishing", "and says it again under a mouse that lies still: '%s'" % hint())

@@ -140,12 +140,22 @@ func _process(delta: float) -> void:
 		_point_again.call_deferred()
 
 
+var _mouse := Vector2(-1, -1)            # where the mouse was last
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		_mouse = e.position
+
+
 func _point_again() -> void:
 	if not is_inside_tree():
 		return
 	await get_tree().process_frame                            # (the new rows are laid out first)
-	if is_inside_tree() and is_visible_in_tree():
-		get_viewport().update_mouse_cursor_state()
+	if is_inside_tree() and is_visible_in_tree() and get_global_rect().has_point(_mouse):
+		var e := InputEventMouseMotion.new()
+		e.position = _mouse
+		e.global_position = _mouse
+		get_viewport().push_input(e, true)
 
 
 ## Free and owned boats of each kind, and the berths in use.
