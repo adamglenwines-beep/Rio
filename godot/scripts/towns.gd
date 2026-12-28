@@ -231,10 +231,10 @@ static func market_of(at: Vector2, services: Array) -> String:
 
 
 ## The town a house belongs to: the nearest well. -1 when there is none.
-static func town_of(at: Vector2, services: Array) -> int:
+static func town_of(at: Vector2, services: Array, known := []) -> int:   # (O15: known = its wells, where many ask one after the other)
 	var best := -1
 	var bd := INF
-	for i in wells(services):
+	for i in (known if not known.is_empty() else wells(services)):
 		var d := (services[i].at as Vector2).distance_to(at)
 		if d < bd:
 			bd = d

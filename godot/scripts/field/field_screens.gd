@@ -2836,7 +2836,8 @@ func how_to_play() -> String:
 
 ## N42: [plots approved, those with a family in them] of one town: the goal card names one town and counts that one.
 func plots_of(tid: int) -> Array:
-	return [_usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h) and (not Towns.on or plot_town(h) == tid)).size(),
+	var ws := Towns.wells(services)       # (O15: asked for once, not for each plot)
+	return [_usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h) and (not Towns.on or plot_town(h, ws) == tid)).size(),
 		Play.homes.keys().filter(func(id): return not Towns.on or int(Play.home_town.get(id, 0)) == tid).size()]
 
 

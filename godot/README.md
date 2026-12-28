@@ -1259,6 +1259,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - What people carry, buy and eat does not change.
 - For checking: `tests/qa/stops.gd` times a day's end, a changed house, a shrine and a road, at 1x and 10x (`--check`: are the kept ways the same as found afresh?). `--playtimes` now plays with the work spread, whatever other switches it gets, so its numbers cannot be held against those of v1.497 and before.
 
+## v1.506 · Smoother big towns at 10x
+- **The slow moments at 10x in a big town are shorter.** In a town of 633 families there are about half as many pictures over a tenth of a second (cloud), and a usual one takes about a quarter less. In a small town you will hardly notice.
+- Four questions were asked again and again in every picture (which quays, which steps at a piazza, which levelled places, which wells); each is asked once now.
+- Nothing you see, count or do changes: the same towns end two days with the same numbers.
+- **The C++ test is done** (`docs/reports/cpp-test.md`): the same game, but only about 2 thousandths of a second a picture in big towns. It is in no version; you decide.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
