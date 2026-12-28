@@ -714,9 +714,17 @@ func _build_sites(delta: float) -> void:
 			_carry[tid] = 1.0
 			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
 				_carry[tid] = site_carry_speed(tid)
-		var carry := float(_carry[tid])
+		var carry := float(_carry[tid]) if not BuildLive.on() else 1.0
 		s.t = float(s.t) + delta * GameClock.times() * carry
+		var o := BuildLive.home(s.id)                           # O11 step 6: ground and frame at once, the walls rise with the stone and wood that has come
+		if not o.is_empty():
+			var B: Dictionary = Play.cfg.building
+			var came := BuildLive.share(str(o.key))
+			s.t = float(s.t) if came >= 1.0 else minf(float(s.t), maxf(float(o.t), float(B.seconds) * lerpf(float(B.footing), float(B.walls), came)))
+			o["t"] = float(s.t)
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
+			if not o.is_empty() and BuildLive.supplied(str(o.key)):
+				BuildLive.used(str(o.key))
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
@@ -4629,14 +4637,15 @@ func _house_stage(h: Dictionary, key: String) -> void:
 	if stages_on():
 		var hid := house_id(h)
 		var site = _site_for(hid)
-		if site == null and _stage_new and not _built.has(hid):
+		var under := BuildLive.home(hid) if site == null else {}   # O11 step 6: still going up when the game was saved
+		if site == null and (_stage_new and not _built.has(hid) or not under.is_empty()):
 			var hs := h
 			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
 				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
 				hs = h.duplicate()
 				hs["poly"] = Cottages.rect(h.cot_at, float(h.cot_yaw), CM.walls)
 				hs["floors"] = int(CM.floors[0])
-			site = _start_site(hs, key)
+			site = _start_site(hs, key, float(under.get("t", 0.0)))
 		if site != null:
 			site.key = key
 			(house_nodes[key] as Node3D).visible = false
