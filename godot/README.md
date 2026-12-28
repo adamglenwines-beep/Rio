@@ -1513,6 +1513,40 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Looked at, and in order:** what comes back when you delete a building. It is half the coin of level 1, whether it was placed at a high level or raised later. The delete button says so before you click.
 - **Looked at, and not found again:** a gap that once took 2 stone where the price said 1. All 27 fillings tried cost exactly what the button said, also with a quick second click.
 
+## v1.529 · Calm water behind a breakwall
+- **A breakwall makes a calm bay, and what looks calm is calm.** Before, two parts of the game each had their own idea: the boats counted how much open sea they could see in every direction, whatever side the waves came from, and the sea's picture had numbers of its own. Now there is one number for every spot: how much of the swell gets there. The water you see and the speed at which boats unload both use it.
+- **Across the waves, not along them.** The waves always come from the same side. A wall that stands across them shelters the water behind it, a little less towards its ends, where the waves bend round. The same wall along the waves shelters nothing. Two walls work together, a wall over the mouth of a cove calms the whole cove, and straight and curved walls count the same.
+- **In calm water:** no foam, no breaking waves and no white caps, only small ripples and a much softer swell; boats there rock less too. Coves and the lee of an island follow the same rule, so a few of them are calmer than they were.
+- **Why there was foam behind walls:** the calm ended 30 to 58 m from land however good the wall was, some foam was always left round boulders and at the beach, white caps never asked, and the moving swell was not lessened at all.
+- **Boats:** in calm water they unload twice as fast as in open water, in half sheltered water a third faster (the numbers of before). A boat that brings goods now goes by the water at its own berth; until now it went by the water at the town's first dock.
+- **The cards say it:** a pier or dock in the bay: "Calm water: boats here unload twice as fast as in open water". A breakwall says what lies behind it, or that it does not stand across the waves.
+- While you draw a wall, the coloured water is exactly the water that will be calm, and it is looked at further out than before (70 m). A wall calms the water once it is finished, not while it is being built. Deleted again, everything is as before.
+- **Changed for present towns:** a harbour in a cove that faces the waves can be less calm than before, one on the sheltered side calmer.
+- Numbers: `data/calm.json` (what counts as calm, how far a wall reaches, how fast boats unload, how soft the swell is). Rule: `scripts/calm.gd`. Tests: `tests/calm_test.gd`, `tests/shore_waves_test.gd`; in a saved town `tests/qa/calm_bay.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-calm-bay.jpg` (before and now) and `bw1-calm-boat.jpg` (two boats at a pier inside).
+
+## v1.530 · No stop when a day ends
+- **The game no longer stops for a moment when a day ends.** Since the store house's new rules (v1.510) one picture stood still for 0.2 to 0.3 s each evening, for as long as the town was still finding new ways for its goods.
+- Why: at dawn a town plans who carries what where, and looks for each new way. All of that was done in one picture. Now it is done a little in each picture (25 thousandths of a second), while the clock waits at sunrise as before. The first moment of the new day and the look at the families (trades, needs, what follows) are spread out in the same way.
+- The clock waits at sunrise up to 0.3 s longer than before (270 families: 0.6 to 1.1 s in all, before 0.6 to 0.9 s). Everything keeps moving meanwhile.
+
+| The longest picture at the end of a day (thousandths of a second) | before (v1.520) | now |
+|---|---|---|
+| town of 270 families, day 1 after loading | 194 to 197 | 81 to 85 |
+| day 2 | 95 to 104 | 68 to 74 |
+| day 3 | 199 to 200 | 70 |
+| day 4 | 61 to 63 | 61 to 63 |
+| the same town on a slower machine, days 1 to 3 | 111 to 306 | 85 to 97 |
+| town of 630 families, days 1 to 3 (before: v1.517) | 137 to 220 | 70 to 134 |
+| the longest in the hours after, 270 families | 75 | 66 |
+
+- **When a way opens** (the last stone of a stair, say) the town plans anew. That look at the plan is spread out in the same way. The 0.38 s measured there was from before v1.517; v1.517 had already taken most of it away.
+- A click, a key, saving, New game and 10x in the middle of it are safe: a click or a save does the rest at once, New game throws a half made plan away.
+- **Nothing that is counted has changed:** the same goods, coin, families and houses after every day as in v1.520 and v1.528, and the scripted game ends with the same word.
+- Numbers: `spread.dawn_ms` in `data/play.json`.
+- **Checks:** `tests/qa/day_end.gd` (new): `--what=times` measures the end of the day, `--what=same` gives one word a day for all a saved game holds; `--do=save`, `click`, `speed` or `new` does that in the middle, `--noon` does it at midday instead.
+- Mended with it: right after loading the game wrote an error into its log, because the numbers of the store house had not been read yet.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
