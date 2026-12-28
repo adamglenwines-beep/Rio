@@ -180,6 +180,9 @@ func _town_ahead() -> void:
 		if await breathe.call():
 			return
 		c.call()
+	if await breathe.call():
+		return
+	await _cottages_ahead(breathe)
 
 
 var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
@@ -4140,77 +4143,102 @@ func cottages_of(s: Dictionary) -> Array:
 ## Look for spots round every cistern that has room, when a lane, a building or a cistern changed. Each new cottage
 ## is stored and approved at once, so a family moves in as it arrives. Returns how many came up.
 func _grow_cottages() -> int:
-	if not Cottages.on() or not Cisterns.on() or not WaterLine.on() or not hill or not Towns.on:
-		return 0
-	var cs := services.filter(func(s): return str(s.kind) == Cisterns.KIND and not s.has("site"))
-	if cs.is_empty():
-		return 0
 	var t0 := Time.get_ticks_msec()
-	var ready_lanes := false
 	var P: Dictionary = plots.cfg.palette
 	var n := 0
-	for s in cs:
-		var tid := int(s.get("town", 0))
-		var others: int = (households.cistern_fed.get(str(s.at), []) as Array).filter(func(id): return not str(id).begins_with("cot:")).size()
-		var room: int = Cisterns.serves() - cottages_of(s).size() - others
-		if room <= 0:
+	for s in _cot_cisterns():
+		var A := _cot_ask(s)
+		if A.is_empty():
 			continue
-		var reach := float(Cottages.cfg.radius) + 30.0
-		var pts := PackedVector2Array()
-		for ln in plots.lines:
-			var lp: PackedVector2Array = ln.pts
-			for k in lp.size():
-				if lp[k].distance_to(s.at) < reach:
-					pts.append(lp[k])
-					if k > 0 and lp[k].distance_to(lp[k - 1]) > 1.5:
-						pts.append((lp[k] + lp[k - 1]) * 0.5)
-		var near_svc: int = services.filter(func(o): return (o.at as Vector2).distance_to(s.at) < reach).size()
-		var sum := Vector2.ZERO
-		for q in pts:
-			sum += q
-		var sig := "%d %s %d %d" % [pts.size(), str(sum.round()), near_svc, Cottages.removed.size()]
-		if str(_cot_sig.get(str(s.at), "")) == sig:              # nothing has changed round this one
-			continue
-		_cot_sig[str(s.at)] = sig
-		if not ready_lanes:
-			_lane_heights()
-			ready_lanes = true
-		var keep := []
-		for h in _planned:                                      # houses that stand and plots that are approved; bare suggestions give way
-			if (h.has("pid") or h.has("of_pid") or Play.is_approved(h)) and (h.c as Vector2).distance_to(s.at) < reach + 12.0:
-				keep.append(h.poly)
-		for id in Play.fixed:
-			if Play.fixed[id].has("cottage"):
-				keep.append(Play.fixed[id].poly)
-		for o in services:
-			if (o.at as Vector2).distance_to(s.at) < reach + maxf(20.0, float(o.get("far", 0.0)) if o.has("pools") else 0.0):
-				keep.append_array(service_shapes(o, float(Households.cfg.services.clear)))
-				if Towns.has_piazza(str(o.kind)):
-					keep.append(Towns.piazza(o.at))
-		var isle := Island.which((s.at as Vector2).x, (s.at as Vector2).y) if land == "island" else 0
-		var held := _water_held(_planned)
-		var wet := func(at: Array) -> Array:
-			var _f1 := FreezeLog.now()
-			var eff := water_efforts(at.map(func(q): return {"at": q, "y": lane_y_at(q), "town": tid}), held, true)
-			_f1 = FreezeLog.fine("   cottages: to water", _f1)
-			var res := []
-			for k in at.size():
-				res.append(float(eff[k]) <= Cisterns.reach() and str(water_by[k]) == Cisterns.KIND and owner_town(at[k], true) == tid
-					and (land != "island" or Island.which(at[k].x, at[k].y) == isle))
-			FreezeLog.fine("   cottages: whose", _f1)
-			return res
+		_cot_sig[str(s.at)] = A.sig
 		var _f0 := FreezeLog.now()
-		var L := Cottages.plan(s.at, room, pts, plots.half_w, height, keep, wet)
+		var ahead: Array = _cot_ahead.get(str(s.at), [])
+		var L: Array = ahead[1] if not ahead.is_empty() and ahead[0] == A.key else Cottages.plan(s.at, A.room, A.pts, plots.half_w, height, A.keep, A.wet)
 		FreezeLog.fine("  cottages: planned", _f0)
 		for c in L:
 			var h := Cottages.plot(c, (P.tints as Array).size(), (P.trims as Array).size(), (P.shutters as Array).size())
 			h["cist"] = s.at
 			Play.fixed[str(h.pid)] = h
 			Play.approved.append(h.c)
-			Play.approved_town.append(tid)
+			Play.approved_town.append(int(s.get("town", 0)))
 			n += 1
+	_cot_ahead = {}
 	cottages_ms = Time.get_ticks_msec() - t0
 	return n
+
+
+var _cot_ahead := {}                       # cistern's spot -> [what was asked, the cottages found], for the look that comes next (_town_ahead)
+## The same search a little in each picture; nothing is changed yet. (0.1 to 0.25 s in one picture in a town of 271 families)
+func _cottages_ahead(breathe: Callable) -> void:
+	_cot_ahead = {}
+	for s in _cot_cisterns():
+		var A := _cot_ask(s)
+		if A.is_empty():
+			continue
+		if await breathe.call():
+			return
+		var L = await Cottages.plan_ahead(s.at, A.room, A.pts, plots.half_w, height, A.keep, A.wet, breathe)
+		if L == null:
+			return
+		_cot_ahead[str(s.at)] = [A.key, L]
+
+
+func _cot_cisterns() -> Array:
+	if not Cottages.on() or not Cisterns.on() or not WaterLine.on() or not hill or not Towns.on:
+		return []
+	return services.filter(func(s): return str(s.kind) == Cisterns.KIND and not s.has("site"))
+
+
+## What the search round this cistern has to know: {"room", "pts" (points of the lanes), "keep" (outlines to stay clear of), "wet" (which spots draw from it), "sig" (what lies round it), "key"}; {}: it is
+## full, or nothing has changed round it.
+func _cot_ask(s: Dictionary) -> Dictionary:
+	var tid := int(s.get("town", 0))
+	var others: int = (households.cistern_fed.get(str(s.at), []) as Array).filter(func(id): return not str(id).begins_with("cot:")).size()
+	var room: int = Cisterns.serves() - cottages_of(s).size() - others
+	if room <= 0:
+		return {}
+	var reach := float(Cottages.cfg.radius) + 30.0
+	var pts := PackedVector2Array()
+	for ln in plots.lines:
+		var lp: PackedVector2Array = ln.pts
+		for k in lp.size():
+			if lp[k].distance_to(s.at) < reach:
+				pts.append(lp[k])
+				if k > 0 and lp[k].distance_to(lp[k - 1]) > 1.5:
+					pts.append((lp[k] + lp[k - 1]) * 0.5)
+	var near_svc: int = services.filter(func(o): return (o.at as Vector2).distance_to(s.at) < reach).size()
+	var sum := Vector2.ZERO
+	for q in pts:
+		sum += q
+	var sig := "%d %s %d %d" % [pts.size(), str(sum.round()), near_svc, Cottages.removed.size()]
+	if str(_cot_sig.get(str(s.at), "")) == sig:                # nothing has changed round this one
+		return {}
+	_lane_heights()
+	var keep := []
+	for h in _planned:                                        # houses that stand and plots that are approved; bare suggestions give way
+		if (h.has("pid") or h.has("of_pid") or Play.is_approved(h)) and (h.c as Vector2).distance_to(s.at) < reach + 12.0:
+			keep.append(h.poly)
+	for id in Play.fixed:
+		if Play.fixed[id].has("cottage"):
+			keep.append(Play.fixed[id].poly)
+	for o in services:
+		if (o.at as Vector2).distance_to(s.at) < reach + maxf(20.0, float(o.get("far", 0.0)) if o.has("pools") else 0.0):
+			keep.append_array(service_shapes(o, float(Households.cfg.services.clear)))
+			if Towns.has_piazza(str(o.kind)):
+				keep.append(Towns.piazza(o.at))
+	var isle := Island.which((s.at as Vector2).x, (s.at as Vector2).y) if land == "island" else 0
+	var held := _water_held(_planned)
+	var wet := func(at: Array) -> Array:
+		var _f1 := FreezeLog.now()
+		var eff := water_efforts(at.map(func(q): return {"at": q, "y": lane_y_at(q), "town": tid}), held, true)
+		_f1 = FreezeLog.fine("   cottages: to water", _f1)
+		var res := []
+		for k in at.size():
+			res.append(float(eff[k]) <= Cisterns.reach() and str(water_by[k]) == Cisterns.KIND and owner_town(at[k], true) == tid
+				and (land != "island" or Island.which(at[k].x, at[k].y) == isle))
+		FreezeLog.fine("   cottages: whose", _f1)
+		return res
+	return {"room": room, "pts": pts, "keep": keep, "wet": wet, "sig": sig, "key": hash([sig, room, pts, keep, held, walk_facts().walk_key, Levelling.pads])}
 
 
 ## The cistern is going: its cottages that stand empty go with it (families keep theirs).

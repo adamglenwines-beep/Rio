@@ -119,6 +119,11 @@ static func _near(p: Vector2, pts: PackedVector2Array, squares: Dictionary, most
 ##  water: ([spots]) -> [true where a house would live on this kind of water].
 ## Returns [{"model", "tight", "at", "yaw", "y", "low"}].
 static func plan(at: Vector2, room: int, lanes: PackedVector2Array, half_w: float, height: Callable, keep: Array, water: Callable) -> Array:
+	return plan_ahead.call(at, room, lanes, half_w, height, keep, water, Callable())
+
+
+## The same a little at a time: `breathe` is asked now and then; it waits for the next picture when this one's time is up, and says true when nobody wants the answer any more (null).
+static func plan_ahead(at: Vector2, room: int, lanes: PackedVector2Array, half_w: float, height: Callable, keep: Array, water: Callable, breathe: Callable):
 	ready()
 	var out := []
 	if room <= 0 or lanes.is_empty():
@@ -129,6 +134,8 @@ static func plan(at: Vector2, room: int, lanes: PackedVector2Array, half_w: floa
 	var squares := _squares(lanes)
 	var n := int(rad / st)
 	for ix in range(-n, n + 1):
+		if breathe.is_valid() and await breathe.call():
+			return null
 		for iz in range(-n, n + 1):
 			var p := at + Vector2(ix, iz) * st
 			if p.distance_to(at) > rad:
@@ -150,6 +157,8 @@ static func plan(at: Vector2, room: int, lanes: PackedVector2Array, half_w: floa
 		boxes.append(_box(o))
 	var todo := []                                            # the spots still to be measured, nearest first
 	for c in cands:
+		if breathe.is_valid() and await breathe.call():
+			return null
 		var p: Vector2 = c[1]
 		var stands := false
 		for k in keep.size():
@@ -167,7 +176,12 @@ static func plan(at: Vector2, room: int, lanes: PackedVector2Array, half_w: floa
 		todo.append([c[0], p, c[2], gx, gz])
 	if todo.is_empty():
 		return out
-	var wet: Array = water.call(todo.map(func(c): return c[1]))   # (last, for the walk to the water costs most)
+	var wet := []                                             # (last, for the walk to the water costs most)
+	var most := 24 if breathe.is_valid() else todo.size()
+	for from in range(0, todo.size(), most):
+		wet.append_array(water.call(todo.slice(from, from + most).map(func(c): return c[1])))
+		if breathe.is_valid() and await breathe.call():
+			return null
 	why.dry = wet.count(false)
 	for k in range(todo.size() - 1, -1, -1):
 		if not bool(wet[k]):
@@ -192,6 +206,8 @@ static func plan(at: Vector2, room: int, lanes: PackedVector2Array, half_w: floa
 					if _measure(todo[next], ways, names, half_w, height, lanes, squares):
 						why.free += 1
 					next += 1
+					if breathe.is_valid() and await breathe.call():
+						return null
 					if list.size() > had and (best < 0 or float(list[-1][0]) < float(list[best][0])):
 						best = list.size() - 1
 				if best < 0:
