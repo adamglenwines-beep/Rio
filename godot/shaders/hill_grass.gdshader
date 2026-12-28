@@ -44,10 +44,15 @@ void vertex() {
 	// each clump its own tone, so the grass is not one even mat; far off it settles to the ground's
 	float own_tone = fract(sin(dot(floor(xz * 7.0), vec2(12.9898, 78.233))) * 43758.5453);
 	tip *= mix(0.62, 1.38, own_tone);
-	col = mix(c * mix(0.42, 0.85, away), mix(tip * 1.12, c * mix(0.8, 1.2, own_tone), away * 0.65), up) * mix(0.78 + 0.44 * COLOR.g, 1.0, away * 0.6);
+	// LOOK23C: the big ones are the tufts beside worn earth: a deeper green, as the painted grass there, and they keep their height and colour further off
+	float tuft = smoothstep(1.4, 1.46, length(MODEL_MATRIX[0].xyz));
+	tip = mix(tip, mix(green, straw, 0.1 + 0.35 * COLOR.r) * mix(0.6, 1.05, own_tone), tuft * 0.85);
+	c = mix(c, c * vec3(0.62, 0.7, 0.5), tuft);
+	float fades = away * (1.0 - 0.7 * tuft);
+	col = mix(c * mix(0.42, 0.85, fades), mix(tip * 1.12, c * mix(0.8, 1.2, own_tone), fades * 0.65), up) * mix(0.78 + 0.44 * COLOR.g, 1.0, away * 0.6);
 	// wider with distance, so a blade never gets thinner than the picture can show; lower towards the end of the range
 	VERTEX += NORMAL * UV.x * blade_w * (1.0 + 2.6 * away);
-	VERTEX.y *= mix(1.0, 0.12, smoothstep(range_m * 0.55, range_m * 0.97, d));
+	VERTEX.y *= mix(1.0, 0.12, smoothstep(range_m * mix(0.55, 0.8, tuft), range_m * 0.97, d));
 	float t = sea_now * 1.3 + root.x * 0.35 + root.z * 0.27;
 	VERTEX.x += sin(t) * 0.03 * up * up;
 	VERTEX.z += cos(t * 0.8) * 0.02 * up * up;
