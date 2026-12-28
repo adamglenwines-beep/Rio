@@ -18,7 +18,7 @@ def crown(puffs, ctr, seed, far):
     r = np.random.RandomState(seed); L = Leaves(CELLS)
     for i, (px, py, pz, _) in enumerate(puffs):
         c = V(px, py, pz); top = i < 52; o = unit(c - ctr); ax = unit(o * .45 + UP * .9); foot = c - UP * .25; g = r.uniform(.93, 1.07)
-        def dome(q): return unit(unit((q - foot) * V(.8, .8, 1.3)) * .8 + o * .35 + UP * .3)
+        def dome(q): return unit(unit((q - foot) * V(.8, .8, 1.3)) * .6 + o * .35 + UP * .55)
         def rough(q, e=None): return unit(dome(q) + e)               # (each bough catches the light a little differently: no smooth cap)
         if top:
             n = 3 if far else 4; a0 = r.uniform(0, 6.3)
@@ -39,5 +39,5 @@ if __name__ == '__main__':
         L = crown(P, t.centre, 7, far); X = np.array(L.v); o = pine.shade(P, X, .62)
         if norm is None: norm = np.percentile(o, [6, 94])
         o = np.clip((o - norm[0]) / (norm[1] - norm[0]), 0, 1); c0 = np.array([P[i][:3] for i in L.id]); h = np.clip((X[:, 2] - c0[:, 2] + .45) / 1.0, 0, 1)      # dark at the foot of each cushion
-        c = (.38 + .62 * o) * (.46 + .54 * h); parts.append((nm, L, c[:, None] * np.array(L.t) / 1.15)); print(nm, len(L.f), 'triangles', len(L.v), 'points')
+        c = (.30 + .70 * o) * (.66 + .34 * h); parts.append((nm, L, c[:, None] * np.array(L.t) / 1.15)); print(nm, len(L.f), 'triangles', len(L.v), 'points')
     pine.glb(sys.argv[1] + '/pine3.glb', parts)
