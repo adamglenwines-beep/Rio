@@ -1031,7 +1031,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1084,12 +1084,6 @@ func _fill_strip() -> void:
 			ob.add_theme_constant_override("icon_max_width", 26)
 			ob.custom_minimum_size = Vector2(110, 0)
 			style_button(ob, field.stairs().on)
-			_key_hint(["Esc"], "Done", func():
-				field.set_tool("select")
-				update())
-		elif t == "gaps":                                      # N14, N15: the choosing is done beside the gap itself
-			if not field.gaps().last.is_empty():
-				_key_hint(["Ctrl+Z"], "Take the last one back", field.gaps().take_back)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())

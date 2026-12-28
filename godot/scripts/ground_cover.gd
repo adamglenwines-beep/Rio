@@ -144,8 +144,6 @@ func give_way() -> bool:
 			outlines.append(s.own_stand.poly)
 		if s.has("pools"):                                     # O14
 			outlines.append_array(SaltPans.shapes_of(s))
-	for m in field.gaps().Fills.made:                         # N14, N15
-		outlines.append_array(m.floors.map(func(F): return F.poly))
 	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
 		outlines.append(Ramps.shape(r, 0.0, 0.5))
 	for o in outlines:
@@ -281,9 +279,6 @@ func _paint_wear() -> void:
 			_stamp_poly(q, 0.9, 1.0, 1.0)
 		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall
 			_stamp_poly(s.land, 0.8, 1.0, 1.0)
-	for m in field.gaps().Fills.made:                        # N14, N15: filled gaps
-		for F in m.floors:
-			_stamp_poly(Array(F.poly), float(field.gaps().Fills.cfg.ground.worn), 1.0, 1.0)
 	Ramps.ready()
 	for r in field.ramps().on_ground():                      # R2: under a ramp from a piazza down to the ground, and trodden before its foot
 		_stamp_poly(Array(Ramps.outer(r, float(Ramps.cfg.open.worn_foot), float(Ramps.cfg.open.beside))), float(Ramps.cfg.open.worn), 1.0, 1.0)
@@ -335,7 +330,6 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var n := poly.size()
-	var whole := PackedVector2Array(poly)                     # (Plots._inside is only right for shapes without hollow corners: grass stood in filled gaps)
 	var m0 := PlotField.map_spot(poly[0])
 	if is_inf(m0.x):
 		return [at, by]
@@ -345,7 +339,7 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 			if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells_z:
 				continue
 			var p := Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh
-			if Geometry2D.is_point_in_polygon(p, whole):
+			if Plots._inside(poly, p):
 				at.append(iz * _cells + ix)
 				by.append(int(clampf(inner, 0.0, 1.0) * 255.0))
 				continue
