@@ -40,12 +40,14 @@ func _state() -> String:
 	return str([bits, DockFacts.no_new(f, card.tid), Chart.version, f.town_sites().keys(), DockFacts.no_boat(f, card.tid, str(picked().get("boat", "gozzo")))])
 
 
-func look() -> void:
+## Whether the page was made anew.
+func look() -> bool:
 	rows = DockFacts.routes(f, card.tid)
 	if _state() != _said:
 		fill()
-		return
+		return true
 	_boats()
+	return false
 
 
 # ---- the list ----
@@ -166,7 +168,9 @@ func _foot() -> void:
 	sub.clip_text = true
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if g.land:
-		CardKit.picture(card.foot, "carriers", 58)
+		var C := DockFacts.compare(f, card.tid, {"to": g.to, "good": g.good, "boat": g.boat, "from_store": g.from_store, "to_store": g.to_store, "every": g.every}, "land")
+		for x in C.parts if bool(C.can) else [{"who": "carriers"}]:   # UI5: who carries it: a cart as far as the road goes, then a mule
+			CardKit.picture(card.foot, str(x.who), 58)
 		CardKit.label(card.foot, CardKit.say("land"), 20, "700")
 	else:
 		var h := CardKit.row(card.foot, 6)
@@ -257,8 +261,8 @@ func _map() -> void:
 		c.lines.append({"id": g.key, "way": way, "lit": g.key == str(f.dock_pick)})
 	if not c.town_picked.is_connected(_town):
 		c.town_picked.connect(_town)
-	c.show_these()
 	_boats()
+	c.show_these()
 
 
 ## The picked route's boats, where they are now.
@@ -269,7 +273,12 @@ func _boats() -> void:
 		for r in g.routes:
 			var N: Dictionary = f.route_now(r)
 			if N.has("at"):
-				out.append({"id": "r%d" % int(r.id), "at": N.at, "pic": g.boat, "text": "", "lit": false, "dim": g.paused})
+				var b := {"id": "r%d" % int(r.id), "at": N.at, "pic": g.boat, "text": "", "lit": false, "dim": g.paused}
+				if str(N.get("st", "")) in ["moored", "fishing"]:     # UI5: in harbour, here or there: beside the town's ring, not on it
+					var ring := DockFacts.town_at(f, card.tid if N.st == "moored" else int(g.to))
+					if card.chart.to_px(ring).distance_to(card.chart.to_px(N.at)) < float(CardKit.cfg.chart.near):
+						b["beside"] = ring
+				out.append(b)
 	if str(out) != str(card.chart.boats):
 		card.chart.boats = out
 		card.chart.queue_redraw()
@@ -433,7 +442,8 @@ func _compares(box: VBoxContainer, kind: String) -> void:
 		if not bool(C.can):
 			return
 		CardKit.fact(box, str(f.route_pick.good), CardKit.say(W + "hold"), str(int(C.units)))
-		CardKit.fact(box, str(C.who).get_slice(" ", 0), CardKit.say(W + "trips"), str(int(C.trips)))
+		for x in C.parts:                                       # UI5: one line for each carrier (a cart as far as the road goes, then a mule)
+			CardKit.fact(box, str(x.who), CardKit.say(W + "trips"), str(int(x.trips)))
 		CardKit.fact(box, "", CardKit.say(W + "time"), Haul._time(float(C.hours)))
 		CardKit.fact(box, "coin", CardKit.say(W + "costs"), "0")
 		return

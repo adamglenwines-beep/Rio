@@ -174,12 +174,22 @@ static func refund(kind: String, tid := -1) -> int:
 	return back
 
 
+## What one family pays: by its wealth band; O16: a little less for each thing of rent.without that it asks for and has not got (never below nothing).
+static func of_family(fam: Dictionary) -> int:
+	ready()
+	var n := int(cfg.rent.get(fam.band, 0))
+	for need in cfg.rent.get("without", {}):
+		if fam.get("needs", {}).has(need) and not bool(fam.needs[need].met):
+			n -= int(cfg.rent.without[need])
+	return maxi(0, n)
+
+
 ## What one rent day brings from these families (as Households.evaluate returns them).
 static func rent(fams: Array) -> int:
 	ready()
 	var sum := 0
 	for fam in fams:
-		sum += int(cfg.rent.get(fam.band, 0))
+		sum += of_family(fam)
 	return sum
 
 
