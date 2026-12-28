@@ -1,5 +1,5 @@
 AT='/home/user/wt/bay'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bay'
-LIMIT=3300
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/bay/t2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/bay/time.sh' '5' '--qasave=late' '--note=vulkan' '--walls=none,wall' '--views=over,top,low')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/bay/p2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/bay/pics.sh' '--qasave=late' '--note=vulkan' '--walls=none,wall' '--views=over,top,low')
