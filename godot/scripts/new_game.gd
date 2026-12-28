@@ -34,7 +34,6 @@ static func forget() -> void:
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
-	KeptWays.reset()                                          # LD1
 	ComesIn.reset()                                           # N35: the boats' ways into their berths
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
@@ -48,6 +47,7 @@ static func forget() -> void:
 	Levelling.stands = []                                     # N26
 	StandView.kept = {}
 	OnQuay.reset()                                            # KA9
+	PlaceRules.reset()                                        # PL1: the level picked for the next one
 	PlotField.saved_services = []                             # what was placed
 	SaveGame.pending = {}
 	SaveGame.spots = {}
@@ -58,14 +58,14 @@ static func forget() -> void:
 ## 2. The town's own variables in plot_field.gd.
 const FIELD := [
 	# half done with a tool, and what the pointer was on
-	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_at", "dry_quay", "_quay_asked", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
+	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_way", "dry_payer", "dry_footing", "dry_at", "dry_quay", "_quay_asked", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
 	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
 	"edit_ghost_why", "edit_last_ok", "ask_from", "ask_preview", "zd_hover", "zd_drag", "zd_drag_zone", "zd_drag_moved", "_zd_planning",
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
 	"_grow_warn",
 	# open cards and what was said
 	"picked", "popup_at", "popup_half", "_card_for", "well_tab", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
-	"dock_tab", "dock_pick", "dock_box", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
+	"dock_tab", "dock_pick", "dock_box", "store_side", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
 	"approval_by", "home_short", "upgrade_short", "upgrades_today", "level_log", "well_looks", "osteria_looks", "live_parking",
@@ -105,6 +105,8 @@ static func strip(f: PlotField) -> void:
 			f.set(n, null)
 	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
 		f.deliver_view.forget()
+	if f.place_help != null:                                  # PL1
+		f.place_help.forget()
 	if f.who_pills != null:
 		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
