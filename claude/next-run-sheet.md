@@ -10,6 +10,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SEA:** not talked over yet.
 - **HOME:** a discussion point only. "As iteration 1, it's not bad", but it needs work. A second version of the idea is below.
 - **MOVE:** a small trial he is happy to do. To talk over.
+- **CLOTHES:** pictures of old Ligurian clothing, saved for possible extra villagers. Added 1:50 pm. To talk over.
 - **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
 - **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
@@ -43,6 +44,7 @@ something went wrong, and a late game with little left to do.
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
+| - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -417,6 +419,19 @@ Light was always near the top of his list, so Claude thinks this gains more than
 
 ---
 
+## To talk over: CLOTHES · Extra villagers in local clothes
+**Not a go to build.** Adam, 28 Dec, asked for clothing like this from the Cinque Terre, had it saved, and wants it on this sheet.
+
+1. **The man and woman in the game stay as they are** (Adam, 23 Dec). This is only about extra people beside them.
+2. **Pictures and notes:** the private repo `Rio-reference`, folder `costumes/`. Read its `README.md` first. Reference only: never copy the pictures into this public repo.
+3. **Closest match:** `1-biassa-peasant-woman-1885.jpg`, a countrywoman from near La Spezia. White blouse, dark bodice, long plum skirt, orange headdress.
+   Its colours were added by hand, so do not trust them exactly.
+4. **Not Ligurian:** `4-rome-and-ancona-costumes-1888.jpg`. General shapes only.
+5. **What should show from Adam's usual height** (Claude's view): headscarf, white blouse on a dark bodice, skirt colour, a red sash. Embroidery and jewellery would not.
+6. **Still missing:** the one picture labelled as Cinque Terre costume. Its website was not answering on 28 Dec; the link is in the notes.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -459,6 +474,9 @@ Light was always near the top of his list, so Claude thinks this gains more than
 **NUDGE**
 11. Are these six sliders the right ones to begin with?
 
+**CLOTHES**
+17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -467,3 +485,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 12:47 pm. STEPS: "Let's go with 1 minute at normal speed."
 - 28 Dec, 1:02 pm. Looks: "90% is a good aim, with 80% a target floor." TREES: "I also don't love our current tree models. Can you do some research and see who else has made large photorealistic forest models in game to inspire us?"
 - 28 Dec, 1:49 pm. PLACE: his three ideas, word for word in that part. TREES: he pasted KANA's post.
+- 28 Dec, 1:50 pm. CLOTHES: "Yep, for next run", when asked whether to put it on this sheet as something to talk over.
