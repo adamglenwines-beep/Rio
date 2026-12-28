@@ -9,5 +9,3 @@
 | ST1 (stairs and ramps built stone by stone) | 13:10 | Opus 5.6 | high |
 | BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
 | LOOK3 (calmer piazza stones) | 13:00 | Opus 5.6 | medium |
-| HC1 (hand carts for the dockworkers) | 13:25 | Opus 5.6 | high |
-| WHY1 (the finder of the first cause, nothing to see) | 13:25 | Opus 5.6 | high |
