@@ -46,12 +46,12 @@ def crowns(puffs, r):
     out = []
     for v in range(3):
         n = 52; gone = set(); amp = [.10, .30, .34][v]
-        while len(gone) < [3, 5, 5][v]:                              # a few thin places, none in the very middle, no two side by side
+        while len(gone) < [4, 6, 6][v]:                              # a few thin places, none in the very middle, no two side by side
             i = r.randint(6, n)
             if all(np.linalg.norm(np.array(puffs[i][:2]) - puffs[j][:2]) > 1.6 for j in gone): gone.add(i)
         rows = []
         for i, (x, y, z, _) in enumerate(puffs):
-            d = r.normal(0, amp, 3) * V(1, 1, .55); k = r.uniform(.86, 1.12) if i < n else r.uniform(.8, 1.05); w = [0, 2.2, 4.1][v]   # the whole crown turned on the limbs
+            d = r.normal(0, amp, 3) * V(1, 1, .55); k = r.uniform(.80, 1.04) if i < n else r.uniform(.76, .98); w = [0, 2.2, 4.1][v]   # the whole crown turned on the limbs
             rows.append([x * math.cos(w) - y * math.sin(w) + d[0], x * math.sin(w) + y * math.cos(w) + d[1], z + d[2], 0. if i in gone else k, w + r.uniform(-.4, .4), 1., r.uniform(-.025, .03)])
         out.append(rows)
     return out

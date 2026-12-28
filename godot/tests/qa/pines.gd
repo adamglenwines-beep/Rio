@@ -51,6 +51,8 @@ func run(m) -> void:
 			continue
 		var p: Vector2 = v[1]
 		QA.look(m, Vector3(p.x, m.field.height(p.x, p.y) + 6.0, p.y), yaw, v[3], v[2], 42.0)
+		if out != "":
+			await QA.snap(m, "%s/%s-first.png" % [out, v[0]])           # (thrown away: the grass of this place has to be made first)
 		for turn in int(QA.arg("turns", "1")):
 			for new in [false, true]:
 				tr.set_pine(new)

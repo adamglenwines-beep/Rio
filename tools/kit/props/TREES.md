@@ -24,7 +24,7 @@ Trunk, limbs and the places of the 67 clumps are still those of `trees.py`; only
 - **Three crowns, one mesh:** the vertex colour's see-through value is the number of the clump; the shader puts each clump where the crown of this tree has it (`INSTANCE_ID % 3`), with its
   own turn, size and light, or leaves it out (a thin place). So three versions cost no more draw calls than one. Every crown can be changed in `pine_crowns.json` without a new model.
 - Cards are stored once and drawn from both sides (as the lemon's). `generate_lods` is off in `pine2.glb.import` and `lod_bias` stays 128: Godot's own versions would strip the needles.
-- Leaves 2,442 triangles (old 5,772), LeavesFar 1,056 (old 1,924), trunk as before.
+- Leaves 2,546 triangles (old 5,772), LeavesFar 1,056 (old 1,924), trunk as before.
 
 ## The lemon tree of 22 Dec 2026 (v1.332)
 
