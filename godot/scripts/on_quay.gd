@@ -87,6 +87,13 @@ static func door(s: Dictionary) -> Array:
 	return [s.at, (s.at as Vector2) + out * (float(D[1]) + float(cfg.door)), (s.at as Vector2) + out * (float(D[1]) + 0.1), rect(s.at, R, yaw)]
 
 
+## The paving before a door that stays free: from the door out, as wide as whoever goes in there.
+static func _step(D: Array) -> PackedVector2Array:
+	var out: Vector2 = ((D[1] as Vector2) - D[2]).normalized()
+	var side := out.orthogonal() * float(cfg.door_free)
+	return PackedVector2Array([D[2] + side, D[1] + out * float(cfg.door_free) + side, D[1] + out * float(cfg.door_free) - side, D[2] - side])
+
+
 ## Where a building of this kind goes when the pointer is at p, turned by hand `turn` quarters: {} = not on a quay; else {"quay", "at", "face", "why" ("" = it may stand there)}.
 static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary:
 	var q := under(f, kind, p)
@@ -133,7 +140,7 @@ static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary
 					got.at = at
 					got.face = face - q_
 					return got
-				why = str(W.shuts) % shuts
+				why = str(W.shuts) % shuts if shuts != "door" else str(W.door)
 				tried.append(at)
 			if first == "":
 				first = why
@@ -170,7 +177,8 @@ static func _shuts(f: PlotField, K: Dictionary, kind: String, at: Vector2, R: Ar
 	if Towns.is_stall(kind):
 		return OpenGround.shut_by(K.ground, PackedVector2Array(PlotField.turned_rect(at, float(OpenGround.cfg.stall[0]), float(OpenGround.cfg.stall[1]), yaw)), (K.places as Array) + [[at, "stall"]])
 	var D := door({"kind": kind, "at": at, "face": yaw})
-	if not Geometry2D.is_point_in_polygon(D[1], K.poly):
+	var free := _step(D)
+	if not Geometry2D.is_point_in_polygon(D[1], K.poly) or (K.ground.blocks as Array).any(func(b) -> bool: return not Geometry2D.intersect_polygons(PackedVector2Array(b), free).is_empty()):
 		return "door"
 	return OpenGround.shut_by(K.ground, rect(at, R, yaw), (K.places as Array) + [[D[1], "door"]])
 
@@ -218,7 +226,7 @@ static func keeps(f: PlotField, q: Dictionary) -> Dictionary:
 			line.call(Quay.plainer(PackedVector2Array(e[2].line), 0.05, false), clear, str(W.way) % str(cfg.ways.way), "way")
 			line.call(PackedVector2Array([e[0], e[2].line[-1]]), float(cfg.way), str(W.way) % str(cfg.ways.way), "way")
 	var g := float(cfg.goods)
-	add.call(PackedVector2Array([q.at + Vector2(-g, -g), q.at + Vector2(g, -g), q.at + Vector2(g, g), q.at + Vector2(-g, g)]), str(W.goods), "goods")
+	add.call(PackedVector2Array(range(8).map(func(k: int) -> Vector2: return (q.at as Vector2) + Vector2.from_angle(TAU * k / 8.0) * g)), str(W.goods), "goods")
 	K.places.append([q.at, "landing"])
 	var far := float(q.far) + 14.0
 	for s in f.services:
@@ -228,6 +236,8 @@ static func keeps(f: PlotField, q: Dictionary) -> Dictionary:
 		for shape in shapes:
 			add.call(PackedVector2Array(shape), str(W.thing) % str(Households.cfg.services[s.kind].name), "thing")
 		if Geometry2D.is_point_in_polygon(s.at, poly):
+			if has_door(s):
+				add.call(_step(door(s)), str(W.shuts) % str(Households.cfg.services[s.kind].name), "door")
 			K.places.append([door(s)[1] if has_door(s) else s.at, str(Households.cfg.services[s.kind].name)])
 	for h in f.plots.houses:
 		if (h.poly[0] as Vector2).distance_to(q.at) < far + 20.0:
@@ -282,6 +292,17 @@ static func _nearest(p: Vector2, poly: PackedVector2Array) -> Vector2:
 			bd = e.distance_squared_to(p)
 			best = e
 	return best
+
+
+## Does a building on this quay stand where one steps on to a flight of steps at its edge? (N5: the player's own; the same room the flight keeps free afterwards.)
+static func at_head(f: PlotField, q: Dictionary, top: Vector2, way: Vector2, half: float) -> bool:
+	ready()
+	var free := Geometry2D.offset_polyline(PackedVector2Array([top - way * 0.9, top]), half + float(cfg.way), Geometry2D.JOIN_MITER, Geometry2D.END_SQUARE)
+	for s in f.services:
+		if s.has("on_quay") and (s.at as Vector2).distance_to(top) < 30.0 and Geometry2D.is_point_in_polygon(s.at, PackedVector2Array(q.poly)):
+			if not free.is_empty() and not Geometry2D.intersect_polygons(free[0], door(s)[3]).is_empty():
+				return true
+	return false
 
 
 ## A building beside a quay that stands partly on it: the words for that, or "".

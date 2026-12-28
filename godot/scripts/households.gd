@@ -737,6 +737,8 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			for net in best.keys():
 				if wet(best[net]):
 					best.erase(net)
+	if not open.is_empty() and not best.is_empty() and mine.keys().any(func(k): return not (_grounds[k] as OpenGround).gates.is_empty() and Array((_grounds[k] as OpenGround).by_gate).any(func(q): return (q as Vector2).distance_to(at) < 0.05)):
+		best.clear()                                            # KA9: from the door of a building on a quay one goes round what stands there to the quay's ways on, not straight to the lane beyond
 	var out: Array = best.values()
 	out.append_array(open)
 	return out
