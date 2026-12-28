@@ -138,10 +138,13 @@ var changed := {}
 var tried := 0
 func shrine() -> String:
 	var well: Vector2 = Towns.book(int(Towns.ids()[0])).at
+	var from := tried
+	var t0 := Time.get_ticks_msec()
 	while tried < 400:
 		tried += 1
 		var q: Vector2 = f.place_spot("shrine", well + Vector2.from_angle(tried * 0.7) * (12.0 + tried * 0.8))
 		if f.place_service("shrine", q, false, true) == "":
+			print("Stop10:       %d places tried before one was free: %d ms of this click are the check's own" % [tried - from - 1, Time.get_ticks_msec() - t0])
 			f.set_tool("place")
 			f.place_service("shrine", q)
 			f.set_tool("select")

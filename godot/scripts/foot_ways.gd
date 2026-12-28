@@ -44,6 +44,8 @@ func forget() -> void:
 	_arounds = {}
 	_done = [{}, {}]
 	_places = {}
+	_places_for = 0
+	_climbed = false
 	_squares = {}
 	_blocks = []
 	_bins = {}
@@ -370,9 +372,8 @@ func _keep_done(way: PackedVector2Array, cart: bool, w: PackedVector2Array, wide
 
 
 var _climbed := false                                          # the last _round_them found a terrace's wall in its way
-var _done := [{}, {}]                                           # on foot, and for a cart: the way as the lanes gave it -> [as it is gone, `led`, wide]
+var _done := [{}, {}]                                           # on foot, and for a cart: the way as the lanes gave it -> [as it is gone, `led`, wide]. New ones whenever some are dropped (led_ahead)
 var _places := {}                                               # what those ways hang on: the hash of a lane, a building, levelled ground -> the box round it
-var _done_turn := 0                                             # goes up whenever some of them are dropped
 var _places_for := 0                                            # and what all of them hang on together
 
 ## What has come, gone or changed since the last time: the ways near it are not known any more.
@@ -389,7 +390,6 @@ func _look_done() -> void:
 		now[hash(S)] = (S[0] as Rect2).grow(1.5)
 	if all != _places_for:
 		_done = [{}, {}]
-		_done_turn += 1
 	else:
 		var other := []
 		for k in now:
@@ -399,7 +399,7 @@ func _look_done() -> void:
 			if not now.has(k):
 				other.append(_places[k])
 		if not other.is_empty():
-			_done_turn += 1
+			_done = [_done[0].duplicate(), _done[1].duplicate()]
 			for had: Dictionary in _done:
 				for way in had.keys():
 					if had[way][2]:
@@ -419,7 +419,7 @@ func _look_done() -> void:
 func led_ahead(way: PackedVector2Array, cart: bool, breathe: Callable) -> void:
 	if (_done[int(cart)] as Dictionary).has(way):
 		return
-	var turn := _done_turn
+	var known: Dictionary = _done[int(cart)]
 	var over := [false]
 	var wait := func() -> bool:
 		over[0] = over[0] or await breathe.call()
@@ -432,7 +432,7 @@ func led_ahead(way: PackedVector2Array, cart: bool, breathe: Callable) -> void:
 	var p := round_pans(w)
 	wide = wide or p != w
 	w = await _round_houses(p, wait)
-	if not over[0] and turn == _done_turn:                     # (nothing has changed meanwhile that a way hangs on)
+	if not over[0] and is_same(known, _done[int(cart)]):   # (nothing has changed meanwhile that a way hangs on)
 		_keep_done(way, cart, w, wide)
 
 
