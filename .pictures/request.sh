@@ -1,5 +1,6 @@
 AT='/home/user/wt/live8'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live8'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/live8/turns2.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live8/turns.sh' '3')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/live8d-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/live8d-redraw-out.log'
