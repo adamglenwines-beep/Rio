@@ -23,10 +23,6 @@ Textures, models and other assets are listed in `ASSETS.md`.
   source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
   not need either.
 
-## Leaf, flower and vegetable pictures (godot/kit/props/plants/plants_atlas.png)
-- The 36 leaves, flowers and vegetables were made with Gemini by Adam (28 Dec 2026) and cut out by `tools/kit/props/plants_tex.py`. The clay, soil, bark, iron and cactus skin in the same
-  picture are painted by that script.
-
 ## Music (godot/music/, each file with its licence beside it)
 The files are as published: in the game they are only played, turned up or down and faded in and out.
 - Antonio Vivaldi, "Winter", Largo. **John Harrison with the Wichita State University Chamber Players.** Creative Commons
