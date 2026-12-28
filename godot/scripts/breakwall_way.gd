@@ -302,6 +302,7 @@ func _of(corners: PackedVector2Array, before: Array, own_side := 0.0) -> Diction
 	if r.is_empty():
 		return {}
 	r["side"] = side
+	r["box"] = FootWays._box(r.line, half + 1.0)
 	_walked(r, half, out, blocked)
 	FreezeLog.fine("   wall: walked", _fn)
 	return r
@@ -447,16 +448,13 @@ static func outline(w: Dictionary) -> Array:
 ## The height of a wall's paving at a spot, or -INF beside it.
 func y_at(p: Vector2) -> float:
 	var y := -INF
-	var half := float(Breakwall.cfg.width) * 0.5 if not Breakwall.cfg.is_empty() else 2.0
 	if Engine.get_process_frames() != _frame or f.services.size() != _n:   # (asked for thousands of spots at a time)
 		_frame = Engine.get_process_frames()
 		_n = f.services.size()
 		_seen = all().filter(func(e): return not e[1].is_empty())
 	for e in _seen:
 		var w: Dictionary = e[1]
-		if not w.has("box"):                                     # BW1: a curved wall has many points: a plain box round it first
-			w["box"] = FootWays._box(w.line, half + 1.0)
-		if not (w.box as Rect2).has_point(p):
+		if not (w.box as Rect2).has_point(p):                    # BW1: a curved wall has many points: a plain box round it first
 			continue
 		y = maxf(y, y_on(w, p))
 	return y

@@ -3986,24 +3986,25 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		for e in boat_ends():
 			ways.append([e[0], e[1]])
 		for s in services:
-			if (str(s.kind) == "dock" or s.has("lip")) and not s.has("site"):
+			if str(s.kind) == "dock" and not s.has("site"):
 				var dl := Piers.line_of(s, dock_walk)
 				var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
-				ways.append([berth, _open_sea(s, berth, dl.dir)])
+				ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
 		SeaRocks.ignore = true                                   # K1: a rock is never why a pier is refused
 		_pier_sig = "-"
 		_sync_pier_blocks()
 		if wall != null and not out.has("say"):                  # BW1: a bay with no way in: he is told, and may still have his pier
 			var mine_at: Vector2 = at + dir * (float(L.len) + 2.0)
-			if not SeaLanes.reaches(mine_at, _open_sea({"lip": lip}, mine_at, dir)):
+			if not boats_get_in(mine_at, dir):
 				out["say"] = str(Breakwall.cfg.piers.words.no_boats)
 		var open := []                                           # the ways that are open now: only those can be shut by this pier
 		for w in ways:
 			open.append(SeaLanes.reaches(w[0], w[1]))
+		var bays := services.filter(func(s): return s.has("lip") and not s.has("site") and boats_get_in(pier_berth(s), s.dir))   # BW1: nor may it shut the way in to a pier inside a wall
 		var polys := _pier_block_polys()
 		polys.append_array(Piers.shapes(L, float(Z.course_keep)))
 		SeaLanes.set_blocks(polys)
-		var shut := false
+		var shut := bays.any(func(s): return not boats_get_in(pier_berth(s), s.dir))
 		for i in ways.size():
 			if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 				shut = true
@@ -4117,7 +4118,7 @@ func _sea_ways() -> Array:
 			continue
 		if str(s.kind) in ["dock", "pier"]:
 			var dl := Piers.line_of(s, dock_length() - Piers.head())
-			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
+			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0) if not s.has("lip") else pier_berth(s)
 			ways.append([berth, _open_sea(s, berth, dl.dir)])
 		elif str(s.kind) == "quay" and s.has("poly"):          # Q3
 			var ql := Piers.line_of(s, 0.0)
@@ -4388,7 +4389,7 @@ func wall_short(pts: Array) -> String:
 ## L4: would this wall shut a harbour in? Every dock's, pier's and boat ramp's way to the open sea, and every
 ## course sailed today, that is open now must stay open.
 func wall_shuts(pts: Array) -> bool:
-	return sea_shut_by(Breakwall.shapes(pts, float(Breakwall.cfg.keep)))
+	return sea_shut_by(Breakwall.shapes(pts, float(Breakwall.cfg.keep)), true)
 
 
 ## BW1: where the open sea lies for a landing: straight on from it. A pier inside a breakwall looks at the shore: then to whichever side the water is deepest.
@@ -4404,8 +4405,25 @@ func _open_sea(s: Dictionary, berth: Vector2, dir: Vector2) -> Vector2:
 	return best
 
 
+## BW1: the water just off the end of a pier that starts from a breakwall. (Inside a small bay there is none farther off.)
+static func pier_berth(s: Dictionary) -> Vector2:
+	return (s.at as Vector2) + (s.dir as Vector2) * (Piers.length(int(s.n)) + 2.0)
+
+
+## BW1: does a boat get from the open sea to a berth off the end of a pier that starts from a breakwall?
+func boats_get_in(berth: Vector2, dir: Vector2) -> bool:
+	if land != "island":
+		return true
+	if not SeaLanes.is_set():
+		sea_path(berth, berth)
+	_sync_pier_blocks()
+	if not SeaLanes.reaches(berth, _open_sea({"lip": 1.0}, berth, dir)):
+		return false
+	return not services.any(func(o): return str(o.kind) == "breakwall" and o.has("pts") and not o.has("site") and Breakwall.dist(o.pts, berth) < 40.0 and SeaLanes.cut_off(berth, Breakwall.shapes(o.pts)))
+
+
 ## The same for any shapes put in the water (Q1: a quay).
-func sea_shut_by(shapes: Array) -> bool:
+func sea_shut_by(shapes: Array, wall := false) -> bool:
 	if not SeaLanes.is_set():
 		return false
 	var Z: Dictionary = Piers.cfg
@@ -4417,7 +4435,7 @@ func sea_shut_by(shapes: Array) -> bool:
 			continue
 		if str(s.kind) in ["dock", "pier"]:
 			var dl := Piers.line_of(s, dock_length() - Piers.head())
-			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
+			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0) if not s.has("lip") else pier_berth(s)
 			ways.append([berth, _open_sea(s, berth, dl.dir)])
 		elif str(s.kind) == "quay" and s.has("poly"):          # Q3
 			var ql := Piers.line_of(s, 0.0)
@@ -4440,7 +4458,7 @@ func sea_shut_by(shapes: Array) -> bool:
 	SeaLanes.set_blocks(polys)
 	var shut := false
 	for i in ways.size():
-		if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
+		if bool(open[i]) and (not SeaLanes.reaches(ways[i][0], ways[i][1]) or wall and SeaLanes.cut_off(ways[i][0], shapes)):   # (BW1: a pocket too small to have water of its own)
 			shut = true
 	SeaRocks.ignore = false
 	SeaLanes.put_back(before)

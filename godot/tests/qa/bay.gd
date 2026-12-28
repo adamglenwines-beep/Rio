@@ -24,10 +24,10 @@ func quiet(most := 90.0) -> void:
 	var t := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < most * 1000.0:
 		await m.get_tree().process_frame
-		n = n + 1 if f._steps.is_empty() and not f.town_behind() and f._live_sig == f._live_key() and f._plans_left.is_empty() and f._day_parts.is_empty() and not (f.movers != null and (f.movers.dirty or f.movers._building)) else 0
+		n = n + 1 if f._steps.is_empty() and not f.town_behind() and f._live_sig == f._live_key() and f._plans_left.is_empty() and f._day_parts.is_empty() else 0      # (who walks about is worked out later still: nothing here hangs on it)
 		if n > 12:
 			return
-	print("Bay: NOT QUIET: steps %d, behind %s, plan %s, left %d, day %d" % [f._steps.size(), str(f.town_behind()), str(f._live_sig == f._live_key()), f._plans_left.size(), f._day_parts.size()] + (" movers dirty %s building %s" % [str(f.movers.dirty), str(f.movers._building)] if f.movers else ""))
+	print("Bay: NOT QUIET: steps %d, behind %s, plan %s, left %d, day %d" % [f._steps.size(), str(f.town_behind()), str(f._live_sig == f._live_key()), f._plans_left.size(), f._day_parts.size()])
 
 
 static func cpu() -> float:
@@ -62,6 +62,9 @@ func run(main) -> void:
 			m.get_tree().quit(1)
 			return
 		await _look_round("")
+		if QA.has("once"):
+			m.get_tree().quit()
+			return
 		if QA.arg("out") != "":
 			await _pictures()
 			return
@@ -200,6 +203,11 @@ func _build() -> bool:
 			if not fits:
 				no_["too shallow for piers"] = int(no_.get("too shallow for piers", 0)) + 1
 				continue
+			var t0 := cpu()
+			f.wall_check(line, clicks)
+			var t1 := cpu()
+			f.wall_check(clicks, clicks)
+			print("Bay: what each corner's click looks at: curved %.0f ms, straight %.0f ms" % [t1 - t0, cpu() - t1])
 			var no := _draw(clicks, [true, true, true])
 			check(no == "", "a curved wall is built: " + no)
 			if no != "":
@@ -216,8 +224,12 @@ func _build() -> bool:
 				await quiet()
 				continue
 			var w := (end - (line[-2] as Vector2)).normalized()
+			var shut_in := false
 			for e: Array in [["in", p, p + right * 12.5], ["out", p, p - right * 14.0], ["end", end, end + w * 14.0]]:
 				var plan: Dictionary = f.pier_plan(e[1], e[2])
+				if str(plan.why) == str(Piers.cfg.words.course):      # (it would shut the inner one in: rightly refused, and no good place for this check)
+					shut_in = true
+					break
 				check(str(plan.why) == "" and str(plan.from) == "wall" and str(plan.get("how")) == e[0], "a pier from it, %s: %s" % [e[0], str(plan)])
 				var c := cpu()
 				no = f.place_pier(plan)
@@ -226,6 +238,12 @@ func _build() -> bool:
 				if e[0] == "in":
 					await quiet()
 			await quiet()
+			if shut_in:
+				no_["the next pier would shut the inner one in"] = int(no_.get("the next pier would shut the inner one in", 0)) + 1
+				for q in _piers() + [_wall()]:
+					check(f.remove_service(q.at, q), "it can go again")
+				await quiet()
+				continue
 			print("Bay: a wall of %.0f m in %d points from %s, %d places looked at; its way: %s" % [Breakwall.length(line), line.size(), str((line[0] as Vector2).round()), tried, str(way.kind)])
 			return true
 	print("Bay: %s" % str(no_))
@@ -286,6 +304,7 @@ func _look_round(when: String) -> void:
 					worst += 1
 		check(ld.size() > 2 and worst == 0, "a load goes from the pier at %s along the wall into town (%d spots, %d over the water)" % [name, ld.size(), worst])
 	# boats
+	f._sync_pier_blocks()
 	var solid := Breakwall.shapes(W.pts, 0.2).map(func(q): return PackedVector2Array(q))
 	var there := _berths()
 	print("Bay: boats with their place at each pier%s: %s; %s" % [when, str(there), ", ".join(_piers().map(func(p): return f.moorings().room_words({"id": "%s@%s" % [p.kind, str(p.at)], "town": tid, "line": Piers.line_of(p, 0.0), "sides": [1.0, -1.0]})))])
@@ -294,13 +313,16 @@ func _look_round(when: String) -> void:
 	for p in _piers():
 		var L := Piers.line_of(p, 0.0)
 		check(f.is_landing(p), "boats call at it")
-		var off: Vector2 = L.at + L.dir * (float(L.len) + 6.0)
+		check(f.boats_get_in(f.pier_berth(p), p.dir), "the game says that boats get in to it")
+		var off: Vector2 = f.pier_berth(p)
 		var open: Vector2 = Vector2.INF
 		for k in 36:                                               # the open sea: out of sight of the wall
 			var q: Vector2 = Vector2(W.pts[0]) + Vector2.from_angle(TAU * k / 36.0) * 170.0
 			if PlotField.height(q.x, q.y) < -8.0 and SeaLanes.reaches(q, off):
 				open = q
 				break
+		if open == Vector2.INF:
+			_map(W, off)
 		check(open != Vector2.INF, "a boat gets from the open sea to the pier at %s%s" % [str((p.at as Vector2).round()), when])
 		for k in 36:
 			var q: Vector2 = Vector2(W.pts[0]) + Vector2.from_angle(TAU * k / 36.0) * 170.0
@@ -332,6 +354,26 @@ func _look_round(when: String) -> void:
 				if not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([way[i - 1], way[i]]), s).is_empty() and i > 1 and i < way.size() - 1:
 					check(false, "a course of today through the wall: %s" % str(way))
 	print("Bay: %d boats have a berth, %d courses are sailed%s" % [lie, ends, when])
+
+
+## The boats' map round the wall in letters: . sailable, # shut (a wall, pier or rock), space: land or too shallow, o: where the boat is wanted, W: the wall.
+func _map(W: Dictionary, off: Vector2) -> void:
+	var c := float(SeaLanes.cfg.cell)
+	for j in range(-12, 13):
+		var line := ""
+		for i in range(-16, 17):
+			var q: Vector2 = off + Vector2(i, j) * c
+			var g := SeaLanes._cell(q)
+			var k := g.y * SeaLanes._nx + g.x
+			line += "o" if i == 0 and j == 0 else "W" if Breakwall.dist(W.pts, SeaLanes._mid(g.x, g.y)) < c * 0.5 else " " if SeaLanes._ok[k] == 0 else "#" if SeaLanes._blocked.has(k) else "."
+		print("Bay map: |%s|" % line)
+	SeaRocks.ignore = true
+	f._pier_sig = "-"
+	f._sync_pier_blocks()
+	print("Bay map: without rocks: %s" % str(range(36).any(func(k): return PlotField.height(W.pts[0].x + cos(TAU * k / 36.0) * 170.0, W.pts[0].y + sin(TAU * k / 36.0) * 170.0) < -8.0 and SeaLanes.reaches(Vector2(W.pts[0]) + Vector2.from_angle(TAU * k / 36.0) * 170.0, off))))
+	SeaRocks.ignore = false
+	f._pier_sig = "-"
+	f._sync_pier_blocks()
 
 
 static func _cum(p: PackedVector2Array) -> PackedFloat32Array:
