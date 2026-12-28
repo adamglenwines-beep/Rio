@@ -105,8 +105,10 @@ func purse() -> Array:
 var town := 0
 func fill(g: Dictionary, what: String) -> Dictionary:
 	var q := spot(g)
-	town = f.owner_town(q)
-	var had := purse()
+	var all := {}
+	for t in Towns.books:
+		town = int(t)
+		all[town] = purse()
 	await click_at(q)
 	if f.game_ui.get_node_or_null("GapPanel") == null:
 		say(false, "%s: no pictures after the click at %s (%s)" % [what, str(q), f.note])
@@ -128,7 +130,9 @@ func fill(g: Dictionary, what: String) -> Dictionary:
 		print("Gaps: nothing there: %s; pointer %s for %s; %s" % [f.note, str(f._hover), str(q), str(G.Fills.made.map(func(o): return [o.fill, o.at, o.area]))])
 		return {}
 	var P2: Array = G.Fills.price(what, float(own.area))
-	say(had[0] - purse()[0] == P2[0] and had[1] - purse()[1] == P2[1], "%s: %d coin and %d stone paid" % [what, P2[0], P2[1]])
+	town = int(own.town)                                         # (the town its middle belongs to)
+	var had: Array = all[town]
+	say(had[0] - purse()[0] >= P2[0] and had[1] - purse()[1] >= P2[1] and int(own.coin) == P2[0] and int(own.stone) == P2[1], "%s: %d coin and %d stone paid (%d and %d gone: the town goes on meanwhile)" % [what, P2[0], P2[1], had[0] - purse()[0], had[1] - purse()[1]])
 	return own
 
 

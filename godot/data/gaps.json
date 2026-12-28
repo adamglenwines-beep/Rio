@@ -550,6 +550,7 @@
   "plants_m": 70.0,
   "trees_m": 170.0,
   "margin_m": 8.0,
+  "shadow_from": 0.55,
   "tile": 32.0,
   "ok": [
    1.0,
@@ -572,7 +573,7 @@
   "lift": 0.09,
   "patience": 2.5
  },
- "about_show": "How far off things, vegetables and trees are drawn, and over how many metres they fade; tile = they are drawn in groups of so many metres. ok, rim, no = colours of the outline under the pointer; patience = milliseconds of looking in one picture.",
+ "about_show": "How far off things, vegetables and trees are drawn, and over how many metres they fade; tile = they are drawn in groups of so many metres. shadow_from = things lower than this throw no shadow. ok, rim, no = colours of the outline under the pointer; patience = milliseconds of looking in one picture.",
  "words": {
   "hint": "Point at bare ground between houses, then click.",
   "none": "Not shut in here.",

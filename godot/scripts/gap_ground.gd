@@ -331,15 +331,15 @@ func _find(p: Vector2) -> Dictionary:
 			if x == 0 or x == n - 1 or j < n or j >= n * (n - 1) or inside.has(j) or map[j] != 0 or hits[j] < sides:
 				continue
 			var q := from + Vector2(x + 0.5, j / n + 0.5) * c
-			if PlotField.height(q.x, q.y) < float(F.above_sea):
+			if PlotField.height(q.x, q.y) < float(F.above_sea) or Terraces.some and Terraces.planted_at(q):     # (his planted terraces are fields, not gaps)
 				map[j] = 3
 				low = true
 				continue
 			inside[j] = true
 			queue.append(j)
-	if low or PlotField.height(p.x, p.y) < float(F.above_sea):
+	if low:
 		_w["map"] = map
-	if PlotField.height(p.x, p.y) < float(F.above_sea):
+	if PlotField.height(p.x, p.y) < float(F.above_sea) or Terraces.some and Terraces.planted_at(p):
 		return {}
 	var loop := _outline(inside, n, c, from)
 	if loop.size() < 4:

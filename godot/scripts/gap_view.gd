@@ -420,7 +420,7 @@ static func _group(node: Node3D, piece: Array, how: String, ats: Array) -> void:
 			mi.visibility_range_begin = near
 	elif how == "veg":
 		far = float(W.plants_m)
-	if how in ["plant", "veg"]:
+	if how in ["plant", "veg"] or how == "prop" and (piece[0] as Mesh).get_aabb().size.y < float(W.shadow_from):      # (small things throw no shadow of their own: each one is drawn again for it)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if piece[2] != "leaves":
 		mi.visibility_range_end = far
