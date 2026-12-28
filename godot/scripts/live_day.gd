@@ -24,6 +24,9 @@ class Land extends RefCounted:
 	var no_way := false
 	var to_heap := false                   # it goes to the loose heap, which is small
 	var mates: Variant = null               # O6: whose goods may be fetched along with these (Rounds.near_lands); null = not asked yet
+	var limited := false                   # SH1: it goes to a store house with a space and ranges of its own (StoreRules)
+	var others := []                       # and the other store houses it may go to when that one takes no more: [[store, effort], ...], the nearest first
+	var far := []                          # and the stalls that sell it, when no store house takes it: as `near`
 	var near := []                         # stalls nearer than where it goes, which get what they need of it first: [[effort, stall, a cart's effort], ...]
 
 
@@ -39,6 +42,7 @@ class Way extends RefCounted:
 	var own := false
 	var keep_back := 0
 	var leave := 0                         # step 7: so many stay for the neighbours who fetch it here
+	var limited := false                   # SH1: it ends at a store house with a space and ranges of its own
 	var late := false                      # step 7: he who needs it comes when it has lain on the quay for so long
 	var fill := -1
 	var why := ""
@@ -110,6 +114,8 @@ var _waited_h := 24.0
 var _have := {}                        # place -> {good: crates, "": all of them}: counted once a moment (have)
 var _road := {}                        # "place|good" -> crates on their way there (on_road)
 var _road_stale := true
+var _road_sp := {}                     # SH1: store house -> the spaces that what is on its way there will take
+var shut := {}                         # SH1: store house -> {good: {places from which it is brought, and which wait until there is less of it there}}; good "" = until anything leaves
 var _pools := {}                       # name -> WhoCarries.Pool
 var _crews := {}                       # way -> [what its groups were made from, the groups]: tomorrow's plan mostly has the same ways (_crew)
 var _crews_for := []                   # and what they all hang on
@@ -193,6 +199,8 @@ static func came(town: Dictionary, place: String) -> void:
 func _touched(place: String) -> void:
 	_have.erase(place)
 	look[place] = true
+	if shut.has(place):
+		_opens(place, "")
 	if not keeping.is_empty() and StockLive.is_store(place):
 		look.merge(keeping)
 	_fetch_at(place)
@@ -229,6 +237,7 @@ func build() -> void:
 	_wanters = {}
 	_have = {}
 	_road_stale = true
+	shut = {}
 	_waited_h = float(GoodsLive.cfg().get("waited_h", 24.0))
 	sold = {}
 	for g in GoodsLive.keys():
@@ -265,6 +274,10 @@ func build() -> void:
 		e.moved_key = e.key + "|" + good
 		e.no_way = e.to == "" or is_inf(float(L.eff))
 		e.to_heap = e.to == StockLive.HEAP and StockLive.has(good)
+		e.limited = StoreRules.has_rules(T, e.to)
+		e.others = L.get("others", [])
+		for s in L.get("far", []):
+			e.far.append([s[0], s[1], s[2], e.groups])
 		for s in L.get("near", []):                           # (O12: each way has its own pill, so its own carriers once he has set anything on it or on the other)
 			var own: Dictionary = s[3] if s.size() > 3 else {}
 			var g: Array = e.groups
@@ -452,6 +465,7 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.moved_key = e.from + "|" + e.good
 	e.cap = caps.get(e.to_key, {})
 	e.supply = e.to.get_slice(":", 0) in StockLive.OWN
+	e.limited = StoreRules.has_rules(T, e.to)
 	e.own = li.has("own")
 	e.leave = int(li.get("leave", 0))
 	e.late = li.has("late")
@@ -795,6 +809,36 @@ func have(place: String) -> Dictionary:
 	return h
 
 
+## SH1: the spaces taken in this store house, what is on its way there counted.
+func used(place: String) -> int:
+	on_road(place)
+	var n: int = _road_sp.get(place, 0)
+	var h := have(place)
+	for g: String in h:
+		if g != "":
+			n += h[g] * StoreRules.takes(g)
+	return n
+
+
+static func _spaces(items: Array) -> int:
+	var n := 0
+	for b: Array in items:
+		n += int(b[0]) * StoreRules.takes(b[2] if b.size() > 2 else "fish")
+	return n
+
+
+## SH1: the goods here wait until there is less of this good in the store house (good "" = until anything leaves it): then this place is looked at again.
+func waits_for(store: String, good: String, place: String) -> void:
+	((shut.get_or_add(store, {}) as Dictionary).get_or_add(good, {}) as Dictionary)[place] = true
+
+
+func _opens(store: String, good: String) -> void:
+	for g in ([good, ""] if good != "" else (shut[store] as Dictionary).keys()):
+		if shut[store].has(g):
+			look.merge(shut[store][g])
+			shut[store].erase(g)
+
+
 ## These crates have just been taken away from there: by a carrier, or by a family that buys them.
 func taken(place: String, items: Array) -> void:
 	var known := _have.has(place)
@@ -803,6 +847,8 @@ func taken(place: String, items: Array) -> void:
 		var g: String = b[2] if b.size() > 2 else "fish"
 		if not sated.is_empty():
 			sated.erase(place + "|" + g)                          # (there may be room for more now)
+		if shut.has(place):
+			_opens(place, g)
 		if known:
 			var left: int = h.get(g, 0) - b[0]
 			h[""] -= b[0]
@@ -829,8 +875,11 @@ func on_road(key: String) -> int:
 	if _road_stale:
 		_road_stale = false
 		_road.clear()
+		_road_sp.clear()
 		for ld in T.loads:
 			if ld.who != "shopper":
+				if ld.to.begins_with("store:"):
+					_road_sp[ld.to] = _road_sp.get(ld.to, 0) + _spaces(ld.items)
 				for b in ld.items:
 					var k: String = ld.to + "|" + (b[2] if b.size() > 2 else "fish")
 					_road[k] = _road.get(k, 0) + int(b[0])
@@ -842,6 +891,8 @@ func road(to := "", items := [], sign := 1) -> void:
 	if items.is_empty():
 		_road_stale = true
 	elif not _road_stale:
+		if to.begins_with("store:"):
+			_road_sp[to] = _road_sp.get(to, 0) + sign * _spaces(items)
 		for b: Array in items:
 			var k: String = to + "|" + (b[2] if b.size() > 2 else "fish")
 			_road[k] = _road.get(k, 0) + sign * int(b[0])

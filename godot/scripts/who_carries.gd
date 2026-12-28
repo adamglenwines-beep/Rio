@@ -251,8 +251,9 @@ static func _with(n: int, g: Crew, more: Array) -> int:
 
 
 ## The same: the group whose first free one goes, null = wait. D: whether more is coming is only asked for (LiveDay.coming) when it matters: D, and the place and good.
+## must (SH1, filling a store house): 1 = nobody goes with less than he can take, and no child by itself; 2 = the same, and a child may go along (there was a full load for a grown-up).
 ## O12: is somebody free whom the player prefers here, only those are asked; and while they wait for a full load the others wait too. Nobody of them free: everybody who may.
-static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "", more := []) -> Crew:
+static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "", more := [], must := 0) -> Crew:
 	var busy: Dictionary = T.busy
 	for g: Crew in groups:
 		if g.may > 0 and g.room > 0 and g.pool.first(busy, t) >= 0:
@@ -284,6 +285,8 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
 			continue
 		var take := mini(room, n)
+		if must > 0 and (take < room or must == 1 and g.kind == "child"):
+			continue
 		if take < room and not last:                             # part full: only when nothing more is coming, and nobody lighter who is free could take it full
 			if coming or (least < room and least <= n) or (lightest < least and float(take) < float(room) * part):
 				continue

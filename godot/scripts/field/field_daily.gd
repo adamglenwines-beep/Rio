@@ -160,9 +160,6 @@ func _cart_way(a: Vector2, b: Vector2) -> bool:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var k := "%s>%s" % [a.snapped(Vector2.ONE), b.snapped(Vector2.ONE)]
 	if not _cart_ways.has(k):
-		if _ways_open:                                         # (as in track_way: it only says that it will want to know)
-			_ways_wanted.append([a, b, "can"])
-			return true
 		_cart_ways[k] = Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2))).size() >= 2
 	return _cart_ways[k]
 
@@ -870,19 +867,14 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 		_fn = FreezeLog.fine("way: by the lanes", _fn)
 		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 		_fn = FreezeLog.fine("way: shorter", _fn)
-		_way_found(key, w)
+		_land_ways[key] = feet().round_houses(feet().round_pans(feet().round_terraces(w)))
+		if feet().led.has_area():
+			_led_near[key] = feet().led
 		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
 
 
-## The way `w` that the lanes give (track_way), led round what stands in it, is the one for this pair of ends.
-func _way_found(key: String, w: PackedVector2Array) -> void:
-	_land_ways[key] = feet().led_round(w)
-	if feet().led.has_area():
-		_led_near[key] = feet().led
-
-
-## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? (With a third word where a cart is to go: "can" = _cart_way, "cart" = cart_way.) It is called with a straight line in the place of each of them, and what it
+## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? It is called with a straight line in the place of each of them, and what it
 ## makes of that is thrown away; with none missing its answer stands. So the ways a whole town asks for at once (1 to 2 s after a load, 0.1 s after a lane) can be
 ## found a few in each picture before they are wanted, whoever wants them.
 var _ways_open := false                    # track_way only writes down what it is asked for
@@ -904,44 +896,23 @@ func ways_missing(who: Callable) -> Array:
 	return _ways_wanted
 
 
-## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
+## One such way found ahead, a little at a time (`breathe`: FootWays.round_terraces_ahead). If the lanes or the ground change meanwhile nothing is kept.
 func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
 	if _land_ways.has(_way_key(a, b)):
 		return
 	var w := Movers.route(walk_map(), a, b)
 	w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
-	var seen := _walk_seen
-	await feet().led_ahead(w, false, _as_long_as(seen, breathe))
-	if _walk_marks() == seen and seen == _walk_seen:
-		_way_found(_way_key(a, b), w)
-
-
-## The same for a cart (cart_way).
-func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
-	walk_facts()
-	if _land_ways.has("c" + _way_key(a, b)):
-		return
-	var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
-	var seen := _walk_seen
-	if w.size() < 2:                                           # (it goes as those on foot do)
-		await way_ahead(a, b, breathe)
-	else:
-		await feet().led_ahead(w, true, _as_long_as(seen, breathe))
-	if _walk_marks() == seen:
-		cart_way(a, b)
-
-
-## `breathe`, which also says true (not wanted any more) when the lanes or the ground have changed since `seen` (looked at once in each picture).
-func _as_long_as(seen: int, breathe: Callable) -> Callable:
-	var at := [Engine.get_process_frames()]
-	return func() -> bool:
+	var seen := [Engine.get_process_frames(), _walk_seen]
+	await feet().round_terraces_ahead(w, func() -> bool:
 		if await breathe.call():
 			return true
-		if at[0] == Engine.get_process_frames():
+		if seen[0] == Engine.get_process_frames():
 			return false
-		at[0] = Engine.get_process_frames()
-		return _walk_marks() != seen
+		seen[0] = Engine.get_process_frames()
+		return _walk_marks() != seen[1])
+	if _walk_marks() == seen[1]:
+		track_way(a, b)
 
 
 ## The ways of `list` ([[from, to], ...]) are found, for as long as spread.ways_ms says in this picture; what is found is taken off it. Asked again in every picture until it
@@ -969,17 +940,9 @@ func _find_ways(list: Array) -> void:
 	var since := _ways_pace.drops()
 	var breathe := func() -> bool: return _ways_pace.over() and await _ways_pace.gone("ways", me)
 	while not list.is_empty():
-		var q: Array = list[-1]
-		if q.size() > 2 and q[2] == "can":
-			_cart_way(q[0], q[1])
-		elif q.size() > 2:
-			await cart_ahead(q[0], q[1], breathe)
-			if not _ways_pace.lost("ways", me, since) and _land_ways.has("c" + _way_key(q[0], q[1])):
-				cart_effort(q[0], q[1])
-		else:
-			await way_ahead(q[0], q[1], breathe)
-			if not _ways_pace.lost("ways", me, since) and _land_ways.has(_way_key(q[0], q[1])):
-				way_effort(q[0], q[1])                             # N5c: and how much effort it is, which the plan asks next: all of them together took 0.12 s of the plan
+		await way_ahead(list[-1][0], list[-1][1], breathe)
+		if not _ways_pace.lost("ways", me, since) and _land_ways.has(_way_key(list[-1][0], list[-1][1])):
+			way_effort(list[-1][0], list[-1][1])                # N5c: and how much effort it is, which the plan asks next: all of them together took 0.12 s of the plan
 		if _ways_pace.lost("ways", me, since):      # (somebody else's list has begun)
 			return
 		list.pop_back()
@@ -992,14 +955,8 @@ func _find_ways(list: Array) -> void:
 var _efforts := {}                         # its name -> [the way, its effort]
 var _efforts_for := 0
 func way_effort(a: Vector2, b: Vector2) -> float:
-	return _effort_of(_way_key(a, b), track_way(a, b))
-
-
-func cart_effort(a: Vector2, b: Vector2) -> float:
-	return _effort_of("c" + _way_key(a, b), cart_way(a, b))
-
-
-func _effort_of(key: String, p: PackedVector2Array) -> float:
+	var p := track_way(a, b)
+	var key := _way_key(a, b)
 	var had: Array = _efforts.get(key, [])
 	if had.is_empty() or had[0] != p:
 		had = [p, Track.effort_of(p, feet().heights(p))]
@@ -1012,18 +969,14 @@ func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	walk_facts()                                              # (F1: forgets the ways found on another map)
 	var key := "c" + _way_key(a, b)
 	if not _land_ways.has(key):
-		if _ways_open:                                         # (as in track_way)
-			_ways_wanted.append([a, b, "cart"])
-			return PackedVector2Array([a, b])
 		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
 		if w.size() >= 2:
-			var round_ := feet().led_round(w, true)
-			var led := feet().led
-			w = feet().round_pans(w)                   # (O11: round a house only where a cart can go: no steps, nor steeper than what it goes up anyway)
+			w = feet().round_pans(w)
+			var round_ := feet().round_houses(w)                   # (O11: round a house only where a cart can go: no steps, nor steeper than what it goes up anyway)
 			if round_ != w and feet().steepest(round_) <= maxf(float(Carrying.cfg.get("cart_grade", 0.2)), feet().steepest(w)) and not range(round_.size() - 1).any(func(i): return stairs().over(round_[i], round_[i + 1])):
 				w = round_
-			if led.has_area():
-				_led_near[key] = led
+			if feet().led.has_area():
+				_led_near[key] = feet().led
 			_land_ways[key] = w
 		else:
 			_land_ways[key] = track_way(a, b)
@@ -2131,6 +2084,8 @@ func _live_plan_of(tid: int) -> Dictionary:
 					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
 					if int(C.get("carts", 0)) > 0 and at_key.has(str(L.to)):
 						L["cart"] = _cart_way(L.at, at_key[str(L.to)])
+		if StoreRules.on() and not StockLive.goods().is_empty():
+			_lay_stores(tid, w, plan, idx, key_of, at_key, eff, int(C.get("carts", 0)) > 0)   # SH1
 		GoodsLive.keepers(w, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), st]))   # step 9: who keeps a stall fetches for it too
 		if plan.has("book"):
 			_lay_choices(tid, plan, at_key)                      # O12
@@ -2160,6 +2115,85 @@ func _live_plan_of(tid: int) -> Dictionary:
 			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if carts and _cart_way(a, b) else INF)
 	plan.erase("book")
 	return plan
+
+
+# ---------------------------------------------------------------- SH1: what the store houses take in
+
+## The stores of the plan with their space and ranges, and for each maker's (or boat's) goods the store they go to: the nearest that takes them now (StoreRules.choose); the others stay in reserve, and so do the stalls
+## that sell the good, for when no store has room (LiveFish._elsewhere).
+func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary, eff: Callable, carts: bool) -> void:
+	var b := Towns.book(tid)
+	plan["stores"] = {}
+	var known := {}                                            # store or stall -> {house: effort}, as the day's sum knows it
+	var name_ := {}
+	for so in w.get("stores", []):
+		if int(so.service) < idx.size():
+			var k: String = key_of.call("store", int(so.service))
+			var sv: Dictionary = services[idx[int(so.service)]]
+			name_[k] = Choices.name_at("store", sv.at)
+			plan.stores[k] = StoreRules.in_plan(b, name_[k], str(sv.kind), int(sv.get("level", 1)))
+			known[k] = so.get("way_from", {})
+	if plan.stores.is_empty():
+		return
+	var sells := {}                                            # good -> the staffed stalls that sell it
+	for st in w.get("stalls", []):
+		if bool(st.get("staffed", false)) and int(st.service) < idx.size():
+			var k: String = key_of.call("stall", int(st.service))
+			if at_key.has(k):
+				(sells.get_or_add(GoodsLive.key_of(str(st.good)), []) as Array).append(k)
+				name_[k] = Choices.name_at("stall", at_key[k])
+				known[k] = st.get("way_from", {})
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	var there := StoreRules.tally(T, plan.stores)
+	var far := func(L: Dictionary, k: String) -> float:       # (a door's way is known to the day's sum; only a boat's is looked for)
+		var e := float(known[k].get(str(L.house).get_slice("#", 0), INF)) if str(L.get("park", "")) == "house" else INF
+		return e if not is_inf(e) else _way_eff(L.at, at_key[k], eff)
+	for L in plan.landings:
+		var to := str(L.get("to", ""))
+		if not plan.stores.has(to) or bool(L.get("there", false)) or str(L.get("crew", "")) == "porters":
+			continue
+		var good := str(L.get("good", "fish"))
+		var me := "land:" + str(L.house)
+		var all := []
+		for k in plan.stores:
+			all.append([name_[k], float(L.eff) if k == to else far.call(L, k), k])
+		all.sort_custom(func(x, y): return [x[1], x[2]] < [y[1], y[2]])
+		if plan.has("book"):
+			all = Choices.targets(b, good, me, all)
+		if all.is_empty():
+			continue                                             # (_lay_choices says it: barred)
+		var order := all.map(func(o): return [o[2], o[1]])
+		var stops: bool = L.has("door_most") and LiveFish.held(T, me) + int(L.n) > int(L.door_most)
+		var pick: Array = StoreRules.choose(T, plan, there, order, good, stops)
+		if pick[0] != to:
+			L.to = pick[0]
+			L.eff = _way_eff(L.at, at_key[pick[0]], eff)
+			if carts and str(L.get("park", "")) != "shore":
+				L["cart"] = _cart_way(L.at, at_key[pick[0]])
+		L["others"] = order.filter(func(o): return o[0] != pick[0] and not is_inf(o[1]))
+		L["far"] = []
+		if not L.has("stock"):
+			for k in sells.get(good, []):
+				if not plan.has("book") or Choices.allows(b, good, me, name_[k]):
+					var e: float = far.call(L, k)
+					if not is_inf(e):
+						L.far.append([e, k, INF])
+			L.far.sort_custom(func(x, y): return [x[0], x[1]] < [y[0], y[1]])
+	for li in plan.links:                                      # from a quay, or from the loose heap: the nearest that has room
+		if not plan.stores.has(str(li.to)) or li.has("named") or not (str(li.from).begins_with("quay:") or str(li.from) == StockLive.HEAP):
+			continue
+		var from: Vector2 = plan.get("spots", {}).get(str(li.from), plan.get("heap_at", Vector2.ZERO))
+		var order := StockLive.by_way(plan.stores.keys().map(func(k): return [k, at_key[k]]), from, func(x, y): return _way_eff(x, y, eff), "", 3)
+		if plan.has("book"):
+			order = order.filter(func(o): return Choices.allows(b, str(li.goods[0]), CarryNow.by_spot(str(li.from), from), name_[o[0]]))
+		if order.is_empty():
+			continue
+		var pick: Array = StoreRules.choose(T, plan, there, order, str(li.goods[0]), true)
+		if pick[0] != str(li.to):
+			li.to = pick[0]
+			li.eff = _way_eff(from, pick[1], eff)
+			if carts and bool(li.get("cart", false)):
+				li["cart"] = _cart_way(from, pick[1])
 
 
 # ---------------------------------------------------------------- O12: the player's choices in the plan
@@ -2287,7 +2321,8 @@ func _way_eff(a: Vector2, b: Vector2, eff: Callable) -> float:
 func _cart_eff(a: Vector2, b: Vector2) -> float:
 	var k := "c%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
 	if not _way_cache.has(k):
-		_way_cache[k] = cart_effort(a, b)
+		var p := cart_way(a, b)
+		_way_cache[k] = Track.effort_of(p, feet().heights(p))
 	return float(_way_cache[k])
 
 
