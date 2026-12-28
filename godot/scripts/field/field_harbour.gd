@@ -2899,9 +2899,11 @@ func routes_day() -> String:
 		return ""
 	var names := town_names()
 	var parts := PackedStringArray()
+	var by_land := PackedStringArray()
 	for t in trips:
-		parts.append("%d %s from %s to %s" % [int(t.units), str(Routes.cfg.goods[t.good].name), str(names.get(int(t.from), "a town")), str(names.get(int(t.to), "a town"))])
-	return "On the boats today: " + ", ".join(parts) + "."
+		var how := by_land if Routes.list.any(func(r): return int(r.id) == int(t.id) and Routes.is_land(r)) else parts
+		how.append("%d %s from %s to %s" % [int(t.units), str(Routes.cfg.goods[t.good].name), str(names.get(int(t.from), "a town")), str(names.get(int(t.to), "a town"))])
+	return " ".join([["On the boats today: ", parts], ["On the road today: ", by_land]].filter(func(e): return not e[1].is_empty()).map(func(e): return str(e[0]) + ", ".join(e[1]) + "."))
 
 
 ## N37: a route is given up: what its boat has aboard is the sending town's again at once, and the route is gone. The boat itself, if it is at sea or at
