@@ -2608,10 +2608,6 @@ func need_tally(tids: Array, key: String) -> Dictionary:
 			if (fam.needs as Dictionary).has(need):
 				wanted += 1
 				got += 1 if bool(fam.needs[need].met) else 0
-	if Furniture.lasts(key) > 0:                                # O16: pieces a day, not families: each family wants one only every so many days
-		var all := wanted
-		wanted = Furniture.a_day(key, all)
-		got = wanted if got >= all else mini(wanted - 1, Furniture.a_day(key, got))
 	return {"wanted": wanted, "got": got, "need": need, "words": str(need_words([need])[0])}
 
 
@@ -2632,15 +2628,6 @@ func need_context(need: String, h: Dictionary) -> Dictionary:
 			ctx.exists = true
 			ctx.straight = minf(float(ctx.straight), (s.at as Vector2).distance_to(h.m))
 			ctx.name = str(Households.cfg.services.get(s.kind, {}).get("name", s.kind)) if float(ctx.straight) == (s.at as Vector2).distance_to(h.m) else ctx.name
-	if N.has("maker"):                                         # O16: no stall: the door of a house with this function
-		ctx.name = str(Uses.cfg.uses[N.maker].brush)
-		for o in plots.houses:
-			if str(o.get("kind", "")) != "annex" and str(o.get("use", "home")) == str(N.maker) and int(o.get("town", 0)) == tid:
-				ctx.exists = true
-				ctx.straight = minf(float(ctx.straight), (o.m as Vector2).distance_to(h.m))
-		ctx["supplied"] = ctx.exists
-		ctx["left"] = int(LiveFish.there(LiveFish.towns[tid]).get(need, 0)) if LiveFish.towns.has(tid) else 0
-		return ctx
 	var work: Dictionary = trade_by.get(tid, trade)
 	var stalls: Array = work.get("stalls", [])
 	var mine := stalls.filter(func(st): return kinds.has(str(st.get("kind", ""))))
@@ -3072,8 +3059,6 @@ func tool_hint() -> String:
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint() if not stairs().on else stairs().hint()
-	elif tool == "gaps":                                      # N14, N15
-		t = gaps().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3133,8 +3118,6 @@ func _status() -> void:
 			t += "\n" + note
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
-	elif tool == "gaps":                                      # N14, N15
-		t = gaps().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
 		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:

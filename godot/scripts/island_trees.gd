@@ -271,7 +271,7 @@ func _batch(key: Array, trees: Array) -> Dictionary:
 			mi.visibility_range_begin = near_k
 			_fresh.append(mi)
 		if part != "leaves":
-			Quality.reach(mi, &"trees", float(C.range))      # GS1
+			mi.visibility_range_end = float(C.range)
 		(holders[nm] as Node3D).add_child(mi)
 		b.mms.append(mm)
 		b.nodes.append(mi)
