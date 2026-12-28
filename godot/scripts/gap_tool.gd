@@ -270,6 +270,7 @@ func _changed(t: String) -> void:
 	ground.forget()
 	FreezeLog.cause("a gap filled")
 	f.sync_pads()                                              # N5c: the ground is level and the filling stands there at once, the town follows over the next pictures
+	round.make_room()                                          # FS1
 	view.draw(true)
 	f.refresh_soon()
 	_say(t)

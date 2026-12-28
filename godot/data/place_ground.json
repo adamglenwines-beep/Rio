@@ -22,6 +22,8 @@
  "about_find": "half = how far round a building one looks. close = a strip narrower than twice this, between the building and what stands near by, is filled; reach = and no further from the building than this. beside = along the building's own walls (each kind's `apron` wide) the paving goes on to so far from the lane or house. thin, least = narrower or smaller (m2) pieces are left out. off_, door, foot = as in data/gaps.json.",
  "ground": {"one": 0.4, "rise_most": 1.3, "least": 0.8, "level": 0.2},
  "about_ground": "How it is levelled: as data/gaps.json ground, with these instead.",
+ "floors_most": 3,
+ "about_floors_most": "Ground so steep that a piece would need more floors than this, one above the other, is left as it is.",
  "tries": 150,
  "about_tries": "How many spots are tried for one thing before it is left out.",
  "door_long": 5.0,

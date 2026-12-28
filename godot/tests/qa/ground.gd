@@ -121,7 +121,7 @@ func build() -> void:
 			for i in range(1, L.pts.size() - 1, 3):
 				for sd: float in [-1.0, 1.0]:
 					var p: Vector2 = L.pts[i] + ((L.pts[i + 1] - L.pts[i - 1]) as Vector2).normalized().orthogonal() * 5.5 * sd
-					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0:
+					if slid >= 3 or float(f.plots.nearest(p).dist) > 6.0 or Island.coast(p.x, p.y) < 14.0:
 						continue
 					var q: Vector2 = f.place_spot(kind, p)
 					if f.place_service(kind, q, kind == "chapel", true) == "":
@@ -168,7 +168,7 @@ func build() -> void:
 func see(s: Dictionary, d: float, pitch: float) -> void:
 	var F := Stands.frame(s)
 	var side: Vector2 = F[2]
-	var best := [-1.0, 0.0]
+	var best := [-99.0, 0.0]
 	var mid := Vector3(s.at.x, float(s.y) + 1.0, s.at.y)
 	for k in 24:
 		QA.look(m, mid, k * 15.0, pitch, d)
@@ -183,6 +183,11 @@ func see(s: Dictionary, d: float, pitch: float) -> void:
 					seen += 0.0 if f.house_between(Vector3(c.x, float(E.y) + 0.1, c.y)) else 0.6
 		var to := Vector2(m.cam.global_position.x, m.cam.global_position.z) - (s.at as Vector2)
 		seen += 0.8 * to.normalized().dot(side) + 0.5 * absf(to.normalized().dot(side.orthogonal()))
+		for a: float in [3.0, 6.0, 10.0]:                          # (no roof before the lens)
+			var e: Vector3 = m.cam.global_position.lerp(mid, a / d)
+			for h in f.plots.houses:
+				if (h.m as Vector2).distance_to(Vector2(e.x, e.z)) < 14.0 and Geometry2D.is_point_in_polygon(Vector2(e.x, e.z), PackedVector2Array(h.poly)) and e.y < PlotField.height(h.m.x, h.m.y) + 13.0:
+					seen -= 3.0
 		if seen > best[0]:
 			best = [seen, k * 15.0]
 	QA.look(m, mid, best[1], pitch, d)
@@ -201,7 +206,7 @@ func pictures() -> void:
 		n[s.kind] = int(n.get(s.kind, 0)) + 1
 		if n[s.kind] > int(QA.arg("each", "2")):
 			continue
-		for v in [["far", 45.0, -42.0], ["near", 17.0, -26.0]]:
+		for v in [["far", 45.0, -42.0], ["near", 21.0, -38.0]]:
 			see(s, v[1], v[2])
 			shots.append([{"target": m.cam.target, "yaw": rad_to_deg(m.cam.yaw), "pitch": rad_to_deg(m.cam.pitch), "dist": m.cam.dist}, "%s-%d-%s" % [s.kind, n[s.kind], v[0]], s, v])
 	for turn in ["", "-was"]:
@@ -214,6 +219,9 @@ func pictures() -> void:
 			await QA.snap(m, "%s/%s%s.jpg" % [out, h[1], turn])
 			print("Ground: a picture %s%s" % [h[1], turn])
 	R.off = false
+	R._all_for = 0
+	f.refresh(false)
+	f.finish_steps()
 
 
 func worth(s: Dictionary) -> float:

@@ -19,7 +19,7 @@ var _gap := {}
 var _gap_for := Vector2.INF
 var _doors := []
 var _doors_for := -1
-var _whose = null                           # FS1: the building whose outlines are being gathered (the fourth entry of each in _w.solid)
+var _whose = null                           # FS1: the building whose outlines are being gathered (the fourth entry of each in _w.solid), or "plot" (no house there yet), "field" (a wall of his terraces)
 
 
 func _init(field: PlotField, c: Dictionary) -> void:
@@ -192,9 +192,11 @@ func _houses() -> void:
 	for h in f.plots.houses:
 		if (h.m as Vector2).distance_to(mid) < far:
 			_add(_grown(h.poly, float(F.off_house)), 2)
+	_whose = "plot"
 	for h in Play.fixed.values():
 		if h.has("poly") and (h.poly[0] as Vector2).distance_to(mid) < far:
 			_add(h.poly, 2)
+	_whose = null
 	for y in f.yards:                                            # (a yard dug into the hill behind a house has its own floor and wall)
 		if (y.poly[0] as Vector2).distance_to(mid) < far:
 			_add(_grown(y.poly, float(F.off_yard)), 2)
@@ -264,12 +266,14 @@ func _others() -> void:
 		_add(q, 3)
 	for q in f.terrace_works():
 		_add(q, 3)
+	_whose = "field"
 	for w in Terraces.walls:
 		var L: PackedVector2Array = w.line
 		for i in range(0, L.size() - 1):
 			if L[i].distance_to(mid) < far:
 				var o := (L[i + 1] - L[i]).orthogonal().normalized() * 0.45
 				_add([L[i] - o, L[i + 1] - o, L[i + 1] + o, L[i] + o], 2)
+	_whose = null
 	for g in f.gaps().Fills.made:
 		for q in g.floors:
 			_add(q.poly, 3)

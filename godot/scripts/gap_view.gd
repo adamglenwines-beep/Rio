@@ -103,6 +103,8 @@ func _edges(m: Dictionary) -> Array:
 	for s in f.services:
 		if (s.at as Vector2).distance_to(m.at) < 40.0 and PlotField.whole_building(str(s.kind)):
 			walls.append(PackedVector2Array(PlotField.service_solid(s)))
+	if m.has("slab"):                                          # FS1
+		walls.append(m.slab)
 	var held := []                                               # (and the walls of the terraces beside it)
 	for w in Terraces.walls:
 		for i in range(0, w.line.size() - 1):

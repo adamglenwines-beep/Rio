@@ -119,6 +119,12 @@ func after() -> void:
 		_all_for = 0
 
 
+## A gap was filled just now: what stands where its floor is goes at once; the paving follows with the next redraw.
+func make_room() -> void:
+	for m in Fills.around:
+		m.things = m.things.filter(func(t): return Fills.at(t.at).is_empty())
+
+
 func _known() -> void:
 	Fills.around = _have.values().filter(func(e): return not e[1].is_empty()).map(func(e): return e[1])
 	_flat = []
@@ -176,17 +182,25 @@ func _make(s: Dictionary, me: int):
 	var solid := []                                              # everybody else's
 	var near := []                                               # what it is joined to
 	for e: Array in ground._w.solid:
-		if e[3] != null and is_same(e[3], s):
+		if e[3] is Dictionary and is_same(e[3], s):
 			if e[2] == 2 and B.is_empty():
 				B = e[1]
 			else:
 				keep.append(e[1])
 			continue
 		solid.append(e)
-		if e[2] in [1, 2] or e[3] != null and str(e[3].kind) == "quay":
+		if e[3] is String:                                       # (an empty plot or a field's wall: open country, as far as the paving goes)
+			continue
+		if e[2] in [1, 2] or e[3] is Dictionary and str(e[3].kind) == "quay":
 			near.append(e[1])
 	if B.is_empty():
 		return {}
+	var top := float(s.own_stand.y) if Stands.has(s) else -INF    # (how high the ground is it stands on, where that has an edge)
+	var S: Dictionary = Households.cfg.services[s.kind]
+	var slab := not Stands.has(s) and (s.has("base_low") or bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0)
+	if slab:                                                    # (a church on a slope: the plain terrace of G7 under it is wider than the church)
+		B = Geometry2D.offset_polygon(B, float(S.get("base_margin", 1.2)) * 0.5, Geometry2D.JOIN_MITER)[0]
+		top = float(s.y) - 0.08
 	ground._w.solid = solid + [[Quay.box_of(B), B, 2, s]]
 	ground._w["close"] = ground._w.solid
 	var R := _between(B, near, float(K.apron))
@@ -205,6 +219,8 @@ func _make(s: Dictionary, me: int):
 				if Suits.size_of(b) >= float(N.least):
 					bits.append(b)
 	var m := {"fill": "round:" + str(s.kind), "round": true, "at": at, "floors": [], "steps": [], "open": [], "rows": [], "things": [], "seed": hash([snappedf(at.x, 0.1), snappedf(at.y, 0.1), s.kind])}
+	if slab:
+		m["slab"] = B
 	var walls := []
 	var free := keep.duplicate()
 	for b: PackedVector2Array in bits:
@@ -219,10 +235,10 @@ func _make(s: Dictionary, me: int):
 				continue
 			var g := {"at": at, "poly": q, "area": Suits.size_of(q), "why": "", "todo": 4}
 			ground.plan(g)
-			if g.why != "" or g.floors.any(func(F): return Geometry2D.triangulate_polygon(F.poly).is_empty()):
+			if g.why != "" or g.floors.size() > int(cfg.floors_most) or g.floors.any(func(F): return Geometry2D.triangulate_polygon(F.poly).is_empty()):
 				continue
 			for w in g.walls:
-				if _leans(w, g.floors[w[3]], B, s):
+				if _leans(w, g.floors[w[3]], B, top):
 					walls.append([w[0], w[1], w[2], int(w[3]) + m.floors.size()])
 			m.floors.append_array(g.floors.map(func(F): return {"poly": F.poly, "y": F.y}))
 			m.steps.append_array(g.steps)
@@ -241,8 +257,6 @@ func _make(s: Dictionary, me: int):
 		stands.append({"poly": PackedVector2Array(s.own_stand.poly), "y": float(s.own_stand.y)})
 	if stands.is_empty():
 		return {}
-	if OS.get_cmdline_user_args().has("--grounddebug"):
-		print("  walls ", walls.map(func(w): return ["%.1f" % (w[0] as Vector2).distance_to(w[1]), w[3]]), " stands ", stands.map(func(F): return ["%.1f" % Suits.size_of(F.poly), "%.2f" % F.y]), " m ", s.get("own_stand", {}).get("m", []), " y ", s.y, " way ", s.get("own_stand", {}).get("way", {}).get("kind", ""), " free ", free.map(func(q): return "%.1f" % Suits.size_of(PackedVector2Array(q))))
 	m.things = Suits.stand(stands, walls, free, K.things, Suits.round_about(f, at), int(m.seed))
 	if K.has("wall"):
 		_low_wall(m, free)
@@ -339,10 +353,10 @@ func _dry(q: PackedVector2Array, me: int):
 
 
 ## May things lean here? At the building itself and at walls that hold the hill, not at other people's houses.
-func _leans(w: Array, F: Dictionary, B: PackedVector2Array, s: Dictionary) -> bool:
+func _leans(w: Array, F: Dictionary, B: PackedVector2Array, top: float) -> bool:
 	var mid: Vector2 = ((w[0] as Vector2) + (w[1] as Vector2)) * 0.5
 	if absf(PiazzaShape.edge_dist(B, mid)) < 0.15:
-		return not Stands.has(s) or float(s.own_stand.y) > float(F.y) - 0.2      # (level with its terrace: they stand along that)
+		return top == -INF or top > float(F.y) - 0.2      # (level with its terrace: they stand along that)
 	for e: Array in ground._w.solid:
 		if e[2] == 2 and (e[0] as Rect2).grow(0.35).has_point(mid) and PiazzaShape.edge_dist(e[1], mid) < 0.35:
 			return false
