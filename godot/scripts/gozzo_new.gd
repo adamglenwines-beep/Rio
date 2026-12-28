@@ -148,7 +148,7 @@ static func board(to: Node3D, place: int) -> GozzoNew:
 	for mi: MeshInstance3D in [g.man, g.him, g.child]:
 		mi.set_meta("not_hull", true)
 		mi.extra_cull_margin = 0.5
-		mi.visibility_range_end = float(L.crew_seen)
+		Quality.reach(mi, &"people", float(L.crew_seen))      # GS1
 	g.him.set_instance_shader_parameter("pick", clothes(place))
 	g.child.set_instance_shader_parameter("pick", clothes(place + 1))
 	if NetThrow.on():

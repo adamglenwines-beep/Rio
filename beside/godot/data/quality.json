@@ -1,9 +1,0 @@
-{
- "_about": "v1.273: how finely the PC version draws the picture (Menu, Picture; scripts/quality.gd; flag --quality=full). The browser version does not use it. scale: the 3D scene is drawn at this share of the window's size and sharpened back up (the panels and writing are always at full size). msaa: how many samples smooth each edge (0, 2 or 4). contact_shade: the soft dark in corners and under eaves (about 7 to 11 ms a frame on a GTX 1050 Ti). Measured times: docs/progress/smooth/report.md.",
- "start": "smooth",
- "levels": {
-  "full": {"name": "full", "scale": 1.0, "msaa": 4, "contact_shade": true},
-  "smooth": {"name": "smooth", "scale": 0.77, "msaa": 2, "contact_shade": true},
-  "smoothest": {"name": "smoothest", "scale": 0.67, "msaa": 2, "contact_shade": false}
- }
-}

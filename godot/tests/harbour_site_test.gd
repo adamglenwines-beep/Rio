@@ -14,8 +14,13 @@ func ok(cond: bool, what: String) -> void:
 
 
 ## One day of a town, as the game does it: what comes is taken off the stock.
-func a_day(sites: Array, stock: Dictionary, houses := {}, keeps := {}, names := []) -> Array:
-	var got := HarbourSite.day(sites, stock, HarbourSite.spare(stock, houses, keeps), names, HarbourSite.kept(houses, keeps))
+func a_day(sites: Array, stock: Dictionary, houses := {}, time := INF, keeps := {}, names := []) -> Array:
+	var left_time := [time]
+	var carry := func(_s: Dictionary, _g: String, n: int) -> int:
+		n = mini(n, int(minf(left_time[0], 1e6)))
+		left_time[0] -= n
+		return n
+	var got := HarbourSite.day(sites, stock, HarbourSite.spare(stock, houses, keeps), carry, names, HarbourSite.kept(houses, keeps))
 	for i in sites.size():
 		for g in got[i]:
 			sites[i][g] = int(sites[i][g]) + int(got[i][g])
@@ -104,12 +109,14 @@ func _init() -> void:
 	ok(int(s.stone) == 6 and int(stock.stone) == 4 and str(s.why) == "", "what is left over comes")
 	a_day([s], {"stone": 0, "wood": 50})
 	ok(str(s.why) == "no_stock" and HarbourSite.why_words(s, "Cala") == "there is no stone in Cala.", "no stone in the town")
-	a_day([s], {"stone": 8, "wood": 0}, {"stone": 4}, {"stone": 10})
+	a_day([s], {"stone": 8, "wood": 0}, {"stone": 4}, INF, {"stone": 10})
 	ok(str(s.why) == "keeps" and int(s.stone) == 6 and HarbourSite.why_words(s, "Cala") == "Cala keeps 10 stone in store, as you asked.", "the player's own reserve holds it back, and the card says so: " + HarbourSite.why_words(s, "Cala"))
-	a_day([s], {"stone": 8, "wood": 0}, {"stone": 14}, {"stone": 10})
+	a_day([s], {"stone": 8, "wood": 0}, {"stone": 14}, INF, {"stone": 10})
 	ok(str(s.why) == "houses", "the houses want more than that: then it is they")
-	a_day([s], {"stone": 7, "wood": 0})
-	ok(int(s.stone) == 13, "all there is comes")   # (O11 step 8: who has time to carry it is the live carriers' business)
+	a_day([s], {"stone": 50, "wood": 0}, {}, 0.0)
+	ok(str(s.why) == "carry" and int(s.stone) == 6, "nobody has time to carry")
+	a_day([s], {"stone": 50, "wood": 0}, {}, 7.0)
+	ok(int(s.stone) == 13, "only what they have time for")
 	# a day's load, and the sum
 	stock = {"stone": 1000, "wood": 0}
 	var days := 0
@@ -134,18 +141,18 @@ func _init() -> void:
 	stock = {"stone": 3, "wood": 0}
 	b = HarbourSite.begin({"stone": 30})
 	c = HarbourSite.begin({"stone": 5})
-	a_day([b, c], stock, {}, {}, ["quay", "pier"])
+	a_day([b, c], stock, {}, INF, {}, ["quay", "pier"])
 	ok(str(c.why) == "first" and HarbourSite.why_words(c, "Cala") == "what there was went to the quay begun before it.", "the second says that the first had it")
 	a = HarbourSite.begin({"stone": 3})                      # (the day the first is finished, and one between that got nothing)
 	b = HarbourSite.begin({"stone": 30})
 	c = HarbourSite.begin({"stone": 5})
-	a_day([a, b, c], {"stone": 3, "wood": 0}, {}, {}, ["quay", "pier", "breakwall"])
+	a_day([a, b, c], {"stone": 3, "wood": 0}, {}, INF, {}, ["quay", "pier", "breakwall"])
 	ok(HarbourSite.done(a) and HarbourSite.why_words(c, "Cala") == "what there was went to the quay begun before it.", "the third names who had it, not who stands before it: " + HarbourSite.why_words(c, "Cala"))
-	a_day([b, c], {"stone": 5, "wood": 0}, {}, {}, ["pier", "breakwall"])
+	a_day([b, c], {"stone": 5, "wood": 0}, {}, INF, {}, ["pier", "breakwall"])
 	ok(HarbourSite.why_words(c, "Cala") == "what there was went to the pier begun before it.", "and the next day whoever had it then")
 	a = HarbourSite.begin({"stone": 2})
 	b = HarbourSite.begin({"stone": 2})
-	a_day([a, b, c], {"stone": 4, "wood": 0}, {}, {}, ["quay", "pier", "breakwall"])
+	a_day([a, b, c], {"stone": 4, "wood": 0}, {}, INF, {}, ["quay", "pier", "breakwall"])
 	ok(HarbourSite.why_words(c, "Cala") == "what there was went to the quay and the pier begun before it.", "or both")
 	_houses_wait()
 	# two materials: the one that lags counts

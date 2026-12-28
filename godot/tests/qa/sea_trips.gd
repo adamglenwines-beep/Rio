@@ -8,14 +8,6 @@ var out := ""
 var pt                                   # the hands: tests/play/play_test.gd
 
 
-func title() -> String:
-	return "Sea trips"
-
-
-func parts() -> Array:
-	return ["N34", "NIGHT", "GONE", "N37"]                        # (GONE before N37: both use the spring on Gorgona, and N37 founds a town there)
-
-
 func run(main) -> void:
 	m = main
 	f = m.field
@@ -29,8 +21,8 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in parts() if want.is_empty() else Array(want):
-		if after.has("part") and part != str(after.part):
+	for part in ["N34", "NIGHT", "GONE", "N37"]:                  # (GONE before N37: both use the spring on Gorgona, and N37 founds a town there)
+		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
 		await call("_" + part)
@@ -40,8 +32,8 @@ func run(main) -> void:
 			return
 		after = {}
 		bad += 0 if fails.is_empty() else 1
-		print("%s %s: %s" % [title(), part, "passed" if fails.is_empty() else "FAILED: " + "; ".join(fails)])
-	print("%s: done, %d failed" % [title(), bad])
+		print("Sea trips %s: %s" % [part, "passed" if fails.is_empty() else "FAILED: " + "; ".join(fails)])
+	print("Sea trips: done, %d failed" % bad)
 	m.get_tree().quit(0 if bad == 0 else 1)
 
 
@@ -55,11 +47,6 @@ func _panel(tag: String) -> void:
 
 func _toast() -> String:
 	return str(f.game_ui.toast_label.text) if f.game_ui.toast_panel.visible else ""
-
-
-## All a town has of a good of the stock: in its store houses, on its quay, at the makers' doors, on the way.
-func _has(tid: int, good: String) -> int:
-	return int(Towns.book(tid).stock.get(good, 0)) + int(StockLive.outside(LiveFish.towns[tid]).get(good, 0))
 
 
 ## So many seconds of the game's clock, the way the game itself lets them pass.
@@ -215,7 +202,7 @@ func _GONE() -> void:
 		var node: Node3D = f._route_boats.get(int(r.id))
 		if bool(r.get("sails", false)) and node != null and node.has_meta(&"way_now") and node.get_meta(&"way_now")[2] == "out" and float(node.get_meta(&"way_now")[1]) >= 0.5:
 			break
-	var stone := _has(0, "stone") + int(r.get("aboard", 0))
+	var stone := int(b.stock.stone) + int(r.get("aboard", 0))
 	var ids: Array = Routes.list.slice(n0).map(func(x): return int(x.id))
 	var seen := {}
 	for id in ids:
@@ -226,18 +213,14 @@ func _GONE() -> void:
 	await pt._in_look(at, 60.0)
 	await pt._in_click(pt._in_at(at))
 	await _frames(4)
-	print("  the well's card: %s" % [f.picker_box.find_children("*", "Button", true, false).map(func(q): return (q as Button).text)])
 	for c in f.picker_box.find_children("*", "Button", true, false):
-		if (c as Button).text.contains("Delete"):
+		if (c as Button).text.contains("Take it away"):
 			await pt._in_click(c.get_global_rect().get_center())
 			break
 	await _frames(4)
-	if f.game_ui.get_node_or_null("AskBox") != null:           # (N32: the question before it goes)
-		await pt._in_press("Answer0", f.game_ui.get_node("AskBox"))
-		await _frames(4)
 	check(f.town_sites().is_empty(), "the well is taken away (%s)" % f.note)
 	check(Routes.list.size() == n0, "its routes are gone at once")
-	check(_has(0, "stone") == stone, "all the stone is back in the town, on its quay or in its store (%d of %d)" % [_has(0, "stone"), stone])
+	check(int(b.stock.stone) == stone, "all the stone is back in the town (%d of %d)" % [int(b.stock.stone), stone])
 	var homing := Chart.trips.filter(func(t): return t.has("home"))
 	check(homing.size() == 2, "both boats sail home")
 	for t in homing:
@@ -275,7 +258,7 @@ func _N37() -> void:
 	await _load(4, 10)
 	var at := Vector2(18.0, -529.0)
 	await _build_on("fountain", at)
-	check(Voyages.list.size() == 1, "the first boat is ordered with the well's stone (%s)" % str(f.note))
+	check(Voyages.list.size() == 1, "the first boat sails with the well's stone (%s)" % str(f.note))
 	var tids: Array = f.town_sites().keys()
 	check(tids.size() == 1, "a town is being built")
 	if tids.is_empty():
@@ -296,30 +279,34 @@ func _N37() -> void:
 	await pt._in_press("SendTo_%d" % tid, f.picker_box)
 	check(Voyages.list.size() == 2 and f.boat_load.is_empty(), "it sails to the same place (%s)" % _toast())
 	# (a) a route, from the day the building begins
-	var n0 := Routes.list.size()
-	var says: String = await pt._in_route(tid, "stone", "gozzo")
+	await pt._in_press("DockTab_routes", f.picker_box)
+	for i in 6:
+		if int(f.route_pick.to) == tid:
+			break
+		await pt._in_press("RouteTo", f.picker_box)
 	check(int(f.route_pick.to) == tid, "the town being built is on the list of places for a route")
-	var wants: Node = f.picker_box.find_child("RouteSite", true, false)
-	check(wants != null, "and the box says what it still wants")
+	for i in 12:
+		if str(f.route_pick.good) == "stone":
+			break
+		await pt._in_press("RouteGood", f.picker_box)
+	var hint := f.picker_box.find_child("RouteSite", true, false) as Label
+	print("  the route's page: %s" % (hint.text if hint != null else ""))
 	await _panel("n37-route")
-	var there: String = str(pt._in_said.get("RouteBoat_gozzo", ""))
-	print("  the route's page: %s; %s" % [says, there])
-	check(there.contains("There") and there.contains(":"), "it says when its boat is there")
+	print("  how long: %s" % f.route_compare(0, tid, "stone", "gozzo"))
+	check(f.route_compare(0, tid, "stone", "gozzo").contains("By sea: there about "), "the route's page says when its boat is there")
+	var n0 := Routes.list.size()
 	await pt._in_press("RouteAdd", f.picker_box)
-	check(Routes.list.size() == n0 + 1, "a stone route to it is set up by gozzo (%s)" % says)
-	says = await pt._in_route(tid, "coin", "gozzo")
+	check(Routes.list.size() == n0 + 1, "a stone route to it is set up by gozzo (%s)" % str((f.picker_box.find_child("RouteAdd", true, false) as Button).text))
+	for i in 12:
+		if str(f.route_pick.good) == "coin":
+			break
+		await pt._in_press("RouteGood", f.picker_box)
 	await pt._in_press("RouteAdd", f.picker_box)
-	check(Routes.list.size() == n0 + 2, "and one for coin (%s)" % says)
+	check(Routes.list.size() == n0 + 2, "and one for coin")
 	await pt._in_key(KEY_ESCAPE)
 	# the boats land at their own time
 	var site: Dictionary = f.town_sites()[tid].site
 	var t0 := Coin.clock
-	var waits := 0
-	while Voyages.list.any(func(v): return v.has("loading")) and waits < 600:   # (O11 step 7: carriers bring their loads to the quay first)
-		await _secs(1.0)
-		waits += 1
-	print("  loaded after %d s: %s" % [waits, f.note])
-	check(waits < 600, "both boats are loaded")
 	await _secs(maxf(float(Voyages.list[0].secs), float(Voyages.list[1].secs)) + 1.0)
 	check(int(site.stone) == 6 and int(site.coin) == 10, "both boats have landed (%d stone, %d coin)" % [int(site.stone), int(site.coin)])
 	var day := 0
@@ -368,8 +355,6 @@ func _load(stone: int, coin: int) -> void:
 
 ## The well on a spring, from the Build menu, by clicks.
 func _build_on(kind: String, at: Vector2) -> void:
-	if f.picker.visible and f.picker_box.find_child("ChooseSpring", true, false) != null:   # UI1: the dock card hides the tools; its button takes the well in hand
-		check(await pt._in_press("ChooseSpring", f.picker_box) and f.tool == "place" and Towns.is_well(str(f.place_kind)) and not f.picker.visible, "Choose a spring: the card goes and the well is in hand")
 	await pt._in_look(at, 60.0)
 	var why: String = await pt._in_build(kind)
 	check(why == "", "the Build menu: " + why)
