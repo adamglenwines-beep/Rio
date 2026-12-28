@@ -1,7 +1,6 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| The click in big towns: a road or a shrine shows without a wait (O11 fell short there) | 11:00 | Opus 5.6 | high |
 | FPS1 with HI1 (what costs frames in a late town; High faster) | 11:32 | Opus 5.6 | high |
 | LD1 (less route planning after loading) | 11:32 | Opus 5.6 | high |
 | PL1 (easier placing of buildings) | 12:20 | Opus 5.6 | high |

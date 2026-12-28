@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.514).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.515).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -73,6 +73,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.512, the ground shows use (LOOK2), round 1:** bare earth before doors, at crossings and between houses, plants in groups. Test tools, "Worn ground".
 - **v1.513, boats take the fish that would rot:** in the test town a fish boat sailed empty every time, now it takes its full 24; 79 fish rotted in 5 days instead of 241. Families fetch furniture even when they found no food that day. The 5% fewer families with mixed loads (O12) was chance: 8 games each way show no difference.
 - **v1.514, furniture stops at 20 (LIM1):** your rule. Production screen, Furniture, "Stop at".
+- **v1.515, a road or a building shows at once (CLICK1):** in a town of 271 families a road took up to 1.6 s, taking the tool in hand included, a shrine about 0.5 s; now 0.1 to 0.2 s and under 0.05 s (cloud).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -166,6 +167,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Worn ground, decided for you:** it follows from what stands there, not from counting feet, so it changes when you build. At most about half the ground between houses is bare.
 - **Fish and furniture, decided for you:** the town keeps as much fish as its families bought on the best of the last 3 days, the boat gets the rest before the salting house does; a store house you picked for loading is never overruled; furniture is fetched from 15:00 if food was not found.
 - **Furniture limit, decided for you:** the makers work at full speed until 20.
+- **The click, decided for you:** a new lane is a pale strip for a moment until it is paved; the water colours beside the lanes follow about 2 seconds later. Wells, quays, breakwalls and what stands on a piazza still do everything in the click.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -265,6 +267,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Worn ground, what falls short:** gentle from your usual height, clearer close by. Large bare patches are plain, and saw-tooth edges of shadows show more on smooth earth. Not timed on your PC.
 - **Fish boats, what falls short:** fish still rot on days when no boat sails, about 16 a day in the test town. A boat told to load at one store house sails empty when nothing lies there; the dock card says so now.
 - **Furniture limit, what falls short:** a town with little timber and three makers can now use all of it: in a test with 10 timber left no house moved up from day 4 to 10. "Keep back" on timber, or one maker less, is meant to stop that. Pottery and clothing may still go a little over their own limits.
+- **The click, what falls short:** with the road tool one later picture takes 0.075 s where it was 0.045. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -333,6 +336,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.512 | LOOK2 | Opus 5.6, medium | 8 / 77 | 1.0 | 1 | **297,000** |
 | v1.513 | REST1 | Opus 5.6, high | 10 / 48 | 1.4 | 1 | **322,000** |
 | v1.514 | LIM1 | Opus 5.6, medium | 8 / 67 | 1.0 | 2 | **284,000** |
+| v1.515 | CLICK1 | Opus 5.6, high | 27 / 211 | 4.0 | 2 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
