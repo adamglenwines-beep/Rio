@@ -123,7 +123,7 @@ func build() -> void:
 		return
 	for L in P.get("landings", []):
 		var good := str(L.get("good", "fish"))
-		var e := {"L": L, "key": "land:" + str(L.house), "to": str(L.get("to", "")), "groups": WhoCarries.of_landing(T, L), "good": good, "cls": GoodsLive.class_of(good), "keep": int(L.get("keep", 0))}
+		var e := {"L": L, "key": "land:" + str(L.house), "to": str(L.get("to", "")), "groups": WhoCarries.of_landing(T, L), "good": good, "cls": int(L.get("cls", GoodsLive.class_of(good))), "keep": int(L.get("keep", 0))}
 		landings.append(e)
 		_from(e.key, e.groups)
 	var caps: Dictionary = P.get("caps", {})

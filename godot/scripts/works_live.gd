@@ -116,6 +116,8 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 				to = str(s[0])
 		P.landings.append({"house": house, "at": at, "n": U.makes, "own": [], "fams": 1, "to": to, "good": good, "park": "house", "row": 0.0, "eff": eff, "hour": hour, "ashore": hour, "keep": 0, "stock": true,
 			"crew": "works", "fetch": own, "made_why": str(r.out)})
+		if cfg().get("class", {}).has(good):                     # (flour goes in the food's turn here too)
+			P.landings[-1]["cls"] = int(cfg()["class"][good])
 	P["works_most"] = most
 	# 3. the salting houses: salt for a full night
 	if Works.on and RealCarry.on:
