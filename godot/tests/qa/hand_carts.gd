@@ -183,15 +183,15 @@ func _loaded() -> void:
 	var T: Dictionary = LiveFish.towns[tid]
 	if _lanes(tid, ld).is_empty():
 		var keys: Array = T.places.keys().filter(func(k): return str(k).get_slice(":", 0) in ["store", "stall", "quay"] and f.live_spot(str(k), T) != null)
-		var far := 15.0
+		var most := 0
 		for x in keys:
 			for y in keys:
-				var p: Vector2 = f.live_spot(str(x), T)
-				var q: Vector2 = f.live_spot(str(y), T)
-				if x != y and p.distance_to(q) > far and f._cart_way(p, q):   # (the furthest: it needs its lanes most)
-					far = p.distance_to(q)
-					ld["from"] = str(x)
-					ld["to"] = str(y)
+				if str(x) < str(y) and f.live_spot(str(x), T).distance_to(f.live_spot(str(y), T)) > 40.0 and f._cart_way(f.live_spot(str(x), T), f.live_spot(str(y), T)):
+					var over := _lanes(tid, {"from": x, "to": y}).size()   # (the one that needs most lanes)
+					if over > most:
+						most = over
+						ld["from"] = str(x)
+						ld["to"] = str(y)
 		ld.arrive = float(ld.arrive) + 2.0
 		print("Hand: sent from %s to %s instead" % [str(ld.from), str(ld.to)])
 	var a: Vector2 = f.live_spot(str(ld.from), T)
@@ -205,7 +205,7 @@ func _loaded() -> void:
 			n += 1
 		f.refresh()
 		f.finish_steps()
-		gone = _lanes(tid, ld) if f._cart_way(a, b) else []
+		gone = (_lanes(tid, ld) if turn < 2 else range(f.plots.paths.size() - 1, -1, -1)) if f._cart_way(a, b) else []
 		if gone.is_empty():
 			break
 	Growth.speed = "slow"
