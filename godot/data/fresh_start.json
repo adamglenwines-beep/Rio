@@ -833,7 +833,6 @@
    },
    "settlers": 2,
    "purse_left": 10,
-   "keep": {"wood": 10},
    "say": " (L1: less food aboard, to make room for the stone that levels the new piazza)"
   },
   {
