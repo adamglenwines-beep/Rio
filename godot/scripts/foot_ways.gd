@@ -427,6 +427,11 @@ func round_houses(way: PackedVector2Array) -> PackedVector2Array:
 	return _round_houses.call(way, Callable())
 
 
+## The same search a little at a time (round_terraces_ahead): afterwards round_houses has it nearly at once.
+func round_houses_ahead(way: PackedVector2Array, breathe: Callable) -> void:
+	await _round_houses(way, breathe)
+
+
 func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
 	led = Rect2()
 	if way.size() < 2:
