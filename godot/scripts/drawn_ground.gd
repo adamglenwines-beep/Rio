@@ -166,13 +166,6 @@ static func at(p: Vector2) -> Vector4:
 	return on_grid(g, p.x - g.at.x + g.half, p.y - g.at.y + g.half)
 
 
-## How high the ground is drawn where it gives way nowhere. (x + z of at() is the same but for the last figure, and that one hangs on how far it has given way just then: a mesh made by it
-## was another one after the ground beside it was trodden, FS1.)
-static func whole(p: Vector2) -> float:
-	var g := isle(p)
-	return PlotField.height(p.x, p.y) if g == null else on_grid(g, p.x - g.at.x + g.half, p.y - g.at.y + g.half, false, true).x
-
-
 ## K7: the same as if the player had never built a terrace (what grows on the hill is strewn over that one: a wall moves nothing anywhere else).
 static func at_bare(p: Vector2) -> Vector4:
 	var g := isle(p)
@@ -180,7 +173,7 @@ static func at_bare(p: Vector2) -> Vector4:
 
 
 ## The same for a spot counted from the grid's first corner.
-static func on_grid(g: Isle, fx: float, fz: float, bare := false, whole := false) -> Vector4:
+static func on_grid(g: Isle, fx: float, fz: float, bare := false) -> Vector4:
 	var ix := clampi(int(fx), 0, g.n - 2)
 	var iz := clampi(int(fz), 0, g.n - 2)
 	var u := fx - ix
@@ -207,7 +200,7 @@ static func on_grid(g: Isle, fx: float, fz: float, bare := false, whole := false
 	var wb := 1.0 - wa - wc
 	var sunk := 0.0
 	var under := 0.0
-	if gives and not whole and not g.rock.is_empty():
+	if gives and not g.rock.is_empty():
 		var nn := n * n
 		if g.rock[nn + k] | g.rock[nn + m] | g.rock[nn + k + n + 1]:
 			var da := drop(g, k)

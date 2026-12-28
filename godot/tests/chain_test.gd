@@ -87,8 +87,17 @@ func _initialize() -> void:
 	ok(float(m.sources[0].store.held) == 8.0 and int(m.carriers.porters[0]) == 3, "the last day alone: 8 waiting, all 3 porters busy")
 	var fake := RefCounted.new()
 	fake.set_script(load("res://tests/chain_test_field.gd"))
-	fake.trade_by = {home: {"goods": {"fish": {"no_stall": 2}}, "stores": [{"stock": {"fish": 20}, "passed": {"fish": 12}, "held": {"fish": 8}}, {"stock": {}}]}}
+	var was_live := [NewTime.on, RealCarry.on]
+	RealCarry.ready()
+	NewTime.on = true
+	RealCarry.on = true
+	var LT := LiveFish.blank(home)                             # O11 step 8: crate by crate: two store houses' doors, one of them for the fish
+	LT["carried"] = {1: {"who": {}, "good": {}, "in": {"fish": {"store:3": 20}}, "late": {"fish": 10}, "late_store": {"fish": 8}, "late_at": []}}
+	LiveFish.towns[home] = LT
 	var td: Dictionary = Chain.stores_today(fake, home)
+	LiveFish.towns.erase(home)
+	NewTime.on = was_live[0]
+	RealCarry.on = was_live[1]
 	ok(int(td.fish.n) == 1 and int(td.fish["in"]) == 20 and int(td.fish.held) == 8 and int(td.fish.wasted) == 2, "what a day keeps of its store houses: one took 20 fish, 8 wait, 2 never got there")
 	# 5. the production screen: supply against demand, the shortage, the cards, the sort
 	var ui := ProductionUI.new()
@@ -97,33 +106,30 @@ func _initialize() -> void:
 	Towns.active = home
 	ui.span = 1
 	ui.open("fish")
-	ok(ui.cards.visible and ui.legend.get_child_count() == 4 and ui.chart.series.size() == 3, "fish is drawn as supply and demand, with a shortage and what spoiled in the legend")
-	ok(float(ui.chart.series[0].values[-1]) == 26.0 and float(ui.chart.series[1].values[-1]) == 30.0 and bool(ui.chart.series[1].dash), "supply 26 (delivered), demand 30 (dashed)")
-	ok(float(ui.chart.shade.top[-1]) == 30.0 and float(ui.chart.shade.bottom[-1]) == 26.0, "the shortage band runs from 26 up to 30")
-	ok(ui.short_big.text.begins_with("4 families"), "the Short by card says 4 families: " + ui.short_big.text)
-	ok(ui.fix_big.text.begins_with("Enough is made") and ui.fix_sub.text.begins_with("4 spoiled last night"), "the fix: enough is made, 4 are lost on the way: " + ui.fix_big.text)
-	ok(str(ui.fix_words([home], 12, 0)[0]) == "Add 3 more fisher families", "12 short with nothing lost, at 5 a family: 3 more families: " + str(ui.fix_words([home], 12, 0)[0]))
-	ok(not ui.second.visible, "a day good's lost graph is put away in this view")
-	ok(ui.chart.numbered.size() == 1 and int(ui.chart.numbered[0].n) == 1 and int(ui.chart.numbered[0].i) == 1, "the rise in demand is cause 1, marked on day 2")
-	var heads := []
-	var fishb: Button = null
-	for c in ui.goods_box.get_children():
-		if c is Label:
-			heads.append((c as Label).text)
-		elif (c as Button).text.begins_with("Fish"):
-			fishb = c
-	ok(heads.size() >= 2 and str(heads[0]) == "Level 1 needs" and str(heads[-1]) == "Building and other", "the list is grouped by housing level: %s" % str(heads))
-	ok(fishb != null and fishb.text.ends_with("Short today") and bool(fishb.get_meta("trouble", false)), "fish says Short today and is marked")
+	ok(ui.chart.lines.size() == 3, "fish is drawn as made and wanted, with what spoiled as bars")
+	print("  fish: ", ui.R, " ", ui.fix)
+	ok(int(ui.R.short) == 4 and int(ui.R.want) == int(ProdFacts.taken(Records.days[home][-1], "fish")) + 4, "4 families went without: wanted is what was taken and those 4")
+	ok(ui.find_child("ShortBy", true, false) != null and (ui.find_child("Big", true, false) as Label).text == "4", "Short by 4")
+	ok(str(ui.fix.words).begins_with("Get it to the stalls") and str(ui.fix.sub).begins_with("4 "), "the fix: enough is made, 4 are lost on the way: " + str(ui.fix.words))
+	var more := ui.R.duplicate()
+	more.short = 12.0
+	var e_lost: Dictionary = Records.days[home][-1].goods.fish
+	var was_lost := int(e_lost.lost)
+	e_lost.lost = 0
+	ok(str(ProdFacts.mend([home], more).words) == "Add 3 fisher families", "12 short with nothing lost, at 5 a family: 3 more families: " + str(ProdFacts.mend([home], more).words))
+	e_lost.lost = was_lost
+	ok(ui.chart.marks.size() == 1 and int(ui.chart.marks[0].n) == 1 and int(ui.chart.marks[0].i) == 1, "the rise in demand is cause 1, marked on day 2")
+	var levels := ui.list.get_children().filter(func(l): return str(l.r.key) != "food").map(func(l): return int(l.r.level))
+	var up := levels.duplicate()
+	up.sort()
+	ok(levels == up and levels[0] == 1 and levels[-1] == 99, "the list runs by housing level: %s" % str(levels))
+	ok(bool((ui.row_of.fish as Button).get_meta("trouble", false)), "fish has the sign")
 	ui.sort = "az"
 	ui.refresh()
-	var names := []
-	for c in ui.goods_box.get_children():
-		ok(c is Button, "A to Z has no group headings")
-		names.append((c as Button).text.split("   ")[0].to_lower())
+	var names := ui.list.get_children().filter(func(l): return str(l.r.key) != "food").map(func(l): return str(l.words).to_lower())
 	var sorted := names.duplicate()
 	sorted.sort()
 	ok(names == sorted and names.size() == 3, "A to Z: %s" % str(names))
-	ok(ui.sort_box.get_child_count() == 3, "the sort row: a label and two buttons")
 	ok(ProductionUI.level_of("fish") == 1 and ProductionUI.level_of("wine") == 3 and ProductionUI.level_of("stone") == 99, "fish is a level 1 need, wine level 3, stone none")
 	# 6. the chain button opens the chain screen at the good shown
 	var ch := ChainUI.new()
@@ -133,8 +139,9 @@ func _initialize() -> void:
 	ui.chain = ch
 	ui._sig = ""
 	ui.refresh()
-	ok(ui.chain_button.visible and ui.chain_button.text == "Open fish chain", "the button names the good: " + ui.chain_button.text)
-	ui.chain_button.pressed.emit()
+	var cb := ui.find_child("OpenChain", true, false) as Button
+	ok(cb != null, "the button to the chain")
+	cb.pressed.emit()
 	ok(ch.visible and not ui.visible and ch.good == "fish" and ch.title_l.text.begins_with("Fish chain"), "pressing it opens the fish chain and closes the graph")
 	ok(ch.span_box.get_child_count() == (Records.cfg.spans as Array).size() and ch.day_l.text.begins_with("Average per day over the last 2 days"), "it has the time spans and says what the figures cover: " + ch.day_l.text)
 	(ch.span_box.get_child(0) as Button).pressed.emit()

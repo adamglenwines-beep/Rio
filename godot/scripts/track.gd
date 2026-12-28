@@ -138,8 +138,8 @@ static func marks(F: Dictionary) -> Dictionary:
 		if str(w.reason) in cfg.left_reasons and int(w.get("n", 0)) <= 0 and queued.has(str((w.at as Vector2).snapped(Vector2(0.5, 0.5)))):
 			continue                                          # the queue's line says it with the amount
 		var reason := str(F.get("reasons", {}).get(str(w.reason), str(w.reason)))
-		var text := reason
-		if str(w.reason) in cfg.left_reasons and int(w.get("n", 0)) > 0:
+		var text := str(w.get("say", reason))
+		if not w.has("say") and str(w.reason) in cfg.left_reasons and int(w.get("n", 0)) > 0:
 			text = _say("left", int(w.n), {"reason": reason})
 			told[str((w.at as Vector2).snapped(Vector2(0.5, 0.5)))] = true
 		add.call(w.at, "stuck", text, true, int(w.get("n", 0)) if str(w.reason) in cfg.left_reasons else 0)
@@ -168,14 +168,14 @@ static func marks(F: Dictionary) -> Dictionary:
 		add.call(pool.at, "holder", _say("pool", int(pool.n)), false, int(pool.n))
 	for s in F.get("sites", []):
 		if int(s.n) > 0:
-			add.call(s.at, "site", _say("site", int(s.n)), false, int(s.n))
+			add.call(s.at, "site", _say("site", int(s.n)), false, 0 if bool(s.get("owed", false)) else int(s.n))
 	var lines := []
 	for h in F.get("hauls", []):
 		if int(h.n) > 0 and (h.path as PackedVector2Array).size() >= 2:
 			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false)), "kind": str(h.get("kind", ""))})
 			if h.has("home"):                                      # X4: fish starts at the boat; this is the house it belongs to
 				lines[-1]["home"] = h.home
-			for k in ["now", "key", "good", "town", "route"]:       # K3: which way it is, so that the map can ask whether something is on it now
+			for k in ["now", "key", "good", "town", "route", "soon", "cart"]:       # K3: which way it is, so that the map can ask whether something is on it now
 				if h.has(k):
 					lines[-1][k] = h[k]
 	var out := []
