@@ -729,10 +729,7 @@ func _reflex() -> void:
 				continue
 			var plain := _plain(tid, Towns.book(tid).at)
 			if plain.size() <= int(R.keep_plain) + int(Play.families(tid) * float(R.keep_share)) + _staff_wanted(tid):
-				if need == "fuel" and _stand_about(tid) and int(needs.fuel[1]) - int(needs.fuel[0]) > int(needs.fuel[1]) * float(R.cold.share) and plain.size() > int(R.keep_plain) + _staff_wanted(tid):
-					pass                                             # (O11: a good part of the town is cold while carriers stand about: one of them goes for firewood)
-				else:
-					continue
+				break
 			var done := false
 			for tr in R.needs[need]:
 				if need != "food" and need != "fuel" and not _stall_for(tid, str(tr)):
@@ -759,14 +756,6 @@ func _reflex() -> void:
 # (Every good is carried live now, so the day's sum has nothing waiting any more, and the scripted player never bought a mule before his 50 families.)
 var _carriers := {}
 var _site_wait := {}                        # a town -> the longest wait of a building site for its next crate: [hours, day, place, good]
-
-
-## Do the town's porters stand about? Nothing waited at dusk, and yesterday they were on the road for less than so much of the day.
-func _stand_about(tid: int) -> bool:
-	if not (RealCarry.on and LiveFish.on()) or _waited(tid) > 0:
-		return false
-	var B: Array = (_carriers.get(tid, {}).get("was", {}) as Dictionary).get("porter", [0, 0])
-	return int(B[1]) > 0 and int(B[0]) < int(B[1]) * float(cfg.reflex.cold.busy)
 
 
 ## How many crates waited at dusk, all goods together.
