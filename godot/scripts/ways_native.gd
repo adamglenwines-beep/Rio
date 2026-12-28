@@ -110,6 +110,8 @@ static func build(hh: Households, lanes: Array, piazzas: Array) -> RefCounted:
 		var o := OpenGround.new()
 		for k in g:
 			o.set(k, g[k])
+		o.doors = piazzas[hh._grounds.size()].get("doors", [])     # (KA9)
+		o.by_gate = piazzas[hh._grounds.size()].get("by_gate", o.by_gate)
 		hh._grounds.append(o)
 	told(W)
 	return W

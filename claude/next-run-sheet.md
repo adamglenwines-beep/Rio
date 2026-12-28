@@ -3,11 +3,34 @@
 **DRAFT. BUILD NOTHING FROM THIS FILE YET.** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
-Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490). He has agreed to none of
-it yet. His answers go in the last part, and then each job gets a "go" or is taken out.
+Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
+
+**Where each one stands (28 Dec, 12:34 pm):**
+- **WHY:** Adam approves the idea, but not yet how it is done. Next: a mock-up with him. Not a go to build.
+- **SEA:** not talked over yet.
+- **HOME:** a discussion point only. "As iteration 1, it's not bad", but it needs work. A second version of the idea is below.
+- **MOVE:** a small trial he is happy to do. To talk over.
+- **CLOTHES:** pictures of old Ligurian clothing, saved for possible extra villagers. Added 1:50 pm. To talk over.
+- **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
+- **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
+- **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
+
+**What was found on Manor Lords (28 Dec; from reviews and review summaries, not a proper study)**
+- Loved: its looks (the most common praise); plots that bend, so every town is your own; watching each family work and build; houses that do more than house people;
+  a small, calm scale. It was sold with honest films of real play.
+- Disliked: unfinished; reasons hidden (one reviewer's approval stuck at 45% with no word why); a thin late game; slow in big towns.
+- For Borgo: no battles; clear systems before more systems; several towns that need each other, joined by boats, can be the late game Manor Lords lacks.
+- Sources: https://vaporlens.app/app/1363080/manor_lords · https://www.escapistmagazine.com/?p=202406 · https://pcgamer.com/games/city-builder/manor-lords-burgage-plot ·
+  https://www.pcgamer.com/uk/games/city-builder/best-city-builder-2024-manor-lords/ · https://www.pcgamesn.com/manor-lords/interview-hooded-horse-ceo
+- Adam's own report "Why people love management sims" (9 Nov 2026, written for Wattle Creek) says the same: players forgive almost anything except a game they cannot read.
+- Its graphics cannot be matched everywhere, because of how ours are made (no scans, no filmed movement, no artist looking all day), not because of his PC.
+  Its feeling can be.
+- **Adam's aim for the looks (28 Dec, 1:02 pm): 90% of Manor Lords, with 80% as the floor.** The engine allows it: Claude's guess for Godot is about 90% for a town from his usual height, 80 to 90%
+  close by, 60 to 70% for wide views full of forest. Those are guesses about the engine, not about what our way of working has reached. He also points out that AI makes in minutes what took people days. True for the
+  making. Judging and matching still take the time (the net: 2.6 of 35.7 hours were thinking and writing).
 
 ## The short version
 
@@ -15,16 +38,22 @@ something went wrong, and a late game with little left to do.
 |---|---|---|---|
 | 1 | **WHY** · Say why | The game names the real cause, and one click takes you there | 2 to 3 rounds |
 | 2 | **SEA** · Seasons that matter | Each season has something plentiful and something short | 4 or more rounds, with Adam playing in between |
-| 3 | **HOME** · One extra for each house | Hens, a vegetable patch, a lemon tree or a salting barrel | 2 to 3 rounds |
+| - | **HOME** · One extra for each house | Discussion only: see "Second version of the idea" | Not known yet |
+| - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
+| - | **PLACE** · Easier placing of buildings | Choose the level; right-click to visit; green arrows to the others | 1 to 2 rounds |
+| - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
+| - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
+| - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
+| - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 
-**Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first. The house
-extras are most useful in winter, so they come after the seasons.
+**Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
-**Not before:** O11 (every good carried live) and O6 with O12 are out and Adam has played them. All three jobs here lean on them.
+**Not before:** O11 (every good carried live) and O6 with O12 are out and Adam has played them. WHY, SEA and HOME lean on them.
 
 ---
 
 ## Job 1: WHY · Say why
+**Idea approved by Adam, 28 Dec ("approved in concept but not execution"). How it looks and works is still open: mock-up first.**
 
 ### What is there already
 A lot. The house card gives a reason for each unmet need, the production records keep reasons for idle makers, and UI2 will get a "To fix it" box.
@@ -154,7 +183,51 @@ That is the feeling to aim for: a town that lives on one thing suffers, and a to
 
 ---
 
-## Job 3: HOME · One extra for each house
+## Discussion point: HOME · One extra for each house
+**Not a job. Talk it over with Adam first.**
+
+### Second version of the idea (28 Dec, after more thought)
+
+**What is wrong with the first version**
+1. **No real choice.** In Manor Lords, players call hens and goats free income for a tiny price, and one writer simply put hens in every garden. If
+   an extra is always worth having, clicking it is a chore. The child's help as a price makes it a cost, but not an interesting one.
+2. **Too many clicks** for a small gain, in a town of 100 houses.
+3. **It works against the market.** Food made at home gives fewer reasons to have stalls, carriers and growers, which are the heart of Borgo.
+4. **It needs ground,** and his rule is that the plot is the house.
+
+**What works in Manor Lords:** the workshops behind the house. They turn one good into a better one, and they tie that family to it.
+
+**So the better idea may be: the family's own speciality.** From level 3, a working house may turn part of what it already makes into something finer.
+It goes in the cellar or on the balcony, so it needs no ground.
+
+| House | Speciality | What it gives up | What it is for |
+|---|---|---|---|
+| Lemon grower | Limoncello (a must for Adam, 17 Dec) | Lemons that could have been eaten | Sells dear; a treat for level 4 homes |
+| Winemaker | Sciacchetra, the sweet wine from dried grapes | A lot of ordinary wine, and time | Sells dearest; level 4 homes |
+| Baker | Farinata, the chickpea pancake | Some focaccia; needs chickpeas from the ship | Another kind of food |
+| Fishing family | Anchovies in jars, matured | Fresh anchovies, and salt | Open: see below |
+
+- **The choice is real:** eat it now, or turn it into less of something worth more. In a hungry winter he would stop it.
+- **Few clicks:** only some working houses, not every home.
+- **It gives money and level 4 something to do,** which is the late game that Manor Lords lacks.
+- **It fits an earlier point of his** (13 Dec): long chains belong at the highest house levels; keep levels 1 and 2 simple.
+- **It looks like Liguria:** racks of grapes, yellow bottles, jars. The Cinque Terre park says there was no cellar there without jars of anchovies.
+
+**Hens and vegetables can then stay for looks only,** as in N14 and N15. His "just visuals for now" need not change.
+
+**What is not solved**
+1. The anchovy jars could take work from the salting house, which he wants to be a powerful building. Perhaps fishing families get none.
+2. Each speciality is a new good: a picture, a price, carrying, a stall or a shelf. So start with **one, limoncello,** and see if it is fun.
+3. How much is given up for how much, once every good is carried live.
+
+**Three ways to go**
+- **A. The first version:** food for the home only. Charming, weak choice.
+- **B. The speciality.** Claude's pick.
+- **C. Both:** hens and gardens for looks, specialities for play.
+
+---
+
+### The first version, kept to compare
 
 ### What is there already
 A house's function is its main job. N14 with N15 will let Adam fill gaps between houses, and one filling is a vegetable plot, "just visuals for now"
@@ -199,10 +272,174 @@ one, the town must still need at least four fifths of its food from the market.
 
 ---
 
+## To talk over: STEPS · Stairs and ramps are built, not dropped in
+**Not a go to build.** Adam, 28 Dec, 12:45 pm: "Potentially we could build steps one brick at a time like we do other things, or just turn steps into a under
+construction zone with the pegs that we currently use." And: the green stairs staying for a short while before the steps are built "aren't an issue".
+
+### What is there already
+- Quays, boat ramps and terrace walls are built stone by stone, with pegs and rope round what is still to come. Stairs and "Steps into a ramp" appear at once.
+- **N5c is on the list of the run going now:** stairs show at once and the rest of the work is spread over the next pictures, with a C++ trial beside it.
+  STEPS comes after it and does not replace it. What N5c finds decides how much of the part below is still needed.
+
+### Claude's pick: his two ideas are one
+1. **Click:** the green stairs turn into pegs and rope, with a small heap of stone. That is little to draw. The stone is paid and the ground is kept free.
+2. **The steps are laid stone by stone, from the foot up.** The stones are made once, out of sight, and shown one after another, as at the quay. So no
+   stone makes the game work the town out again.
+3. **When the last stone lies, people may use the stairs.** Only then does the town work out its ways, once, spread over many pictures. Nobody is waiting for it.
+4. **One minute at 1x, whatever the length** (Adam, 28 Dec, 12:47 pm: "Let's go with 1 minute at normal speed"). That is 12 seconds at 5x and 6 seconds at 10x.
+   It is enough: spread over pictures, the town's work took 20 to 41 of them, and his PC draws about 16 a second, so 1 to 3 seconds. Count the minute
+   in the game's time, so that it goes with the speed buttons and stands still when paused. Start the town's work a little before the last stone, if that helps.
+5. **Ctrl+Z while it is being built** gives all the stone back.
+
+**What it does not do:** building slowly does not remove the work, it only moves it. If the end is not spread, the same stop comes later, out of nowhere,
+which would be worse. So point 3 is the heart of it.
+
+### What Claude measured (28 Dec, in the cloud, a private copy of v1.490, a test town of 52 houses, 36 clicks each way, turns swapped)
+| | Usual stop at the click | The first click |
+|---|---|---|
+| As now (`refresh(false)`) | 95 ms | 545 ms |
+| Spread, as terraces do it (`refresh(false, true)`) | 46 ms | 112 ms, but it was not the very first click of the game |
+
+- **The very first click after loading was the worst by far.** What it works out for the first time is not known yet. Find that first.
+- **Things that had not changed were drawn again:** the fountain (about 80 ms a click) and the cart shed (about 28 ms). Leave them alone when only stairs changed.
+- Spread, the drawing was done after 20 to 41 pictures. The longest picture after the click stayed about 60 ms (up to 105) both ways.
+- Only times were looked at. Whether the town ends up exactly the same was **not** checked. Ramps were not timed. His PC will differ.
+
+### Done when
+- No stop he can feel at the click or at the end, on his PC, in his big town. The very first click counts too.
+- The town ends up exactly as when all is worked out at once.
+- Saved and loaded half built, it goes on from there.
+
+---
+
+## To talk over: PLACE · Easier placing of buildings
+**Not a go to build.** Adam's "random thoughts for next repo", 28 Dec, 1:49 pm. His words:
+1. "When placing upgradeable building, have the option of choosing which level you want, rather than having to place then upgrade"
+2. "Right clicking on placeable building will cause camera to jump to those buildings as you click again but only in that town."
+3. "When placing placeable building, have visible green ghost arrow appear and point to other buildings of the same type (regardless of upgrade level)"
+
+### 1. Choose the level
+- **What can be upgraded today (read in the code):** the dockhouse, 5 levels (each step 80, 140, 220, 320 coin and 6, 10, 16, 24 stone, on top of placing it: 80 coin, 4 stone); the boatyard and the lighthouse, 2 levels each, free and for looks. The well's look follows
+  the town's level, so it is not a choice. The store house gets levels too (Adam, 28 Dec).
+- **Claude's pick:** small number buttons, 1 to 5, beside the green building while placing, and the wheel or a key to step through them. The building under the pointer changes to that level's real size, with the full price of all steps added up.
+- **The best part:** a level 5 dockhouse is far bigger than a level 1 (17.4 x 15.8 m against 6.7 x 7.8). Today the game checks the room for level 1 when it is placed. Choosing first shows whether the big one fits.
+- What he cannot pay for is grey, with the price in red. The choice is remembered for the next one of that kind.
+- **Keep:** no short cut past a rule. If a level will ever need a town level or something else, it needs it here too.
+
+### 2. Right-click a building's button to visit them
+- Right-click the button in the Build menu: the camera goes to the nearest one of that kind in the town he is in. Right-click again: the next one, round and round. Left-click still places.
+- A small "2 of 5" by the button, and a short glow on the building. None in this town: the button shakes and shows 0.
+- The jump itself is in the game already (`production_ui.gd jump`, `field.jump_to`). Right-click on goods in the top bar already means "show on the map", so the two fit together.
+
+### 3. Green arrows to the others of the same kind
+- While he holds a building, soft green arrows run from the pointer to the others of its kind, with a green glow on each. For those out of view, the arrow stops at the edge of the picture and shows how far.
+- **Why it is useful:** he sees at once whether an area has one already, and how they are spread.
+- **Claude's pick:** this town only, as in 2; the nearest five at most, or stalls and shrines fill the screen. They fade while he moves fast.
+- They must not look like the goods arrows: no numbers on them, thin, dashed, see-through.
+- Not over the rings and reach marks that some buildings show already: look at both together first.
+
+**How sure:** 1 and 2 quite sure. 3 needs a look on screen, because it can get crowded.
+
+---
+
+## To talk over: NUDGE · Adam sets the light himself
+**Not a go to build.** Adam, 28 Dec: "I can nudge."
+
+1. **Why:** an artist looks and changes, many times an hour. With Claude every round takes hours. With sliders Adam does twenty rounds in ten minutes.
+2. **Few sliders, about six:** how strong the sun is, how warm it is, how dark the shade is, how blue the shade is, how strong the colours are, how hazy it is.
+   They sit in Test tools and work at once, while he looks at his own town.
+3. **Old and new with one key,** because the eye gets used to anything within a minute.
+4. **"Keep this":** one button writes his numbers down with a picture, and packs them as the fault reports are packed. Code makes them the game's own.
+5. **Morning, noon and evening each have their own light.** Start with noon only.
+6. **If it works, next:** the colours of walls and roofs.
+
+**The limit:** sliders change the light and the colours, not the shapes. It helps most with how the whole town feels, and not with one poor model.
+Light was always near the top of his list, so Claude thinks this gains more than MOVE.
+
+---
+
+## To talk over: TREES · Trees that look real, then woods
+**Not a go to build.** Adam, 28 Dec, 1:02 pm: "We currently don't have large forests, but I also don't love our current tree models." He asked who has made large photorealistic forests, for inspiration.
+
+### Why ours look the way they do (looked at: `docs/progress/trees-new/contact-sheet.jpg` and the leaf pictures)
+1. **The leaves are drawn by a script** (`*_leaf.png`), not photographed. Every needle and leaf is a clean, even shape. This is the biggest cause.
+2. **There is one model for each kind,** turned and resized. In a wood the eye sees the same tree again and again.
+3. **The crown is even:** clumps of the same size and colour. Real crowns have deep dark hollows, thin places, dead twigs and new light shoots.
+- What is fine: shape, trunks, triangle counts (3,000 to 12,000), the number of trees (he said so on 17 Dec). The lemon is approved: leave it alone.
+- **Tried before:** the remade olive, stone pine and fig were turned down as a downgrade (22 Dec). Changing the shape again without better leaf pictures would likely end the same way.
+
+### Who has solved it
+**All the notes, with sources: branch `reference/trees-and-forests`, `README.md`** (notes only; never merge it). The most important of it is below.
+- **Big forest in Godot 4.7:** KANA (@KanaWorks_AI), Nov 2026: a Japanese hill landscape with 103,453 trees, about 30 pictures a second at 1920x1080 on a Mac. Trees from Poly Haven (CC0). He wrote the method down for Claude Code:
+  https://x.com/KanaWorks_AI/status/2127178787620307256 (Adam pasted the text, 28 Dec; the method is below). About it: https://agihunt.info/en/p/1a229e44e1f79f345fefad81873
+- **Free code for far trees in Godot 4.8:** https://github.com/PelvisBass/Godot-Experiments (MIT; 12,000 trees; 3.0 to 4.7 ms on an RTX 5070, a far stronger card than his; needs Godot 4.8, so after K6).
+- **A talk on realistic plants in Godot,** Karl Bittner, GodotFest 2025, 45 minutes: https://media.ccc.de/v/godotfest2025-plants-polygons-and-pixels-large-scale-vegetation-rendering-in-godot (EZ-Tree, Blender, plants from photographs)
+- **The shared trick:** near trees are real models; far trees are pictures of the tree taken from many sides ("impostors"), two triangles each.
+- **Manor Lords:** bought and own scans of real things (Megascans and photogrammetry): https://insiders.intel.com/projects/manor-lords
+- **Free models:** Poly Haven has 13 trees, no olive, stone pine or cypress, and up to 17 million triangles each, so they need work. mint.gg has a CC0 stone pine, olive, cypress and fig at about 19,000 triangles;
+  how good they look was not judged. A Blender add-on, "Foliage Generator" (Superhive, US$9 to 18), grows trees from photographed leaves; no pine or olive preset is named, and its licence line should be read first.
+
+### KANA's method, for when there are big woods (in Claude's words, from his post)
+- **Baking:** each kind of tree is pictured from 144 sides (12 x 12, upper half only, hemi-octahedral), flat camera, 4x finer and then reduced. Three sheets: colour; normal with depth; baked light. Each view a tall narrow strip, no empty sides.
+- **Drawing:** each dot blends the three nearest views, and feels for the depth along the line of sight: first a blurred depth (four mip steps down) finds the crown's shell, then a binary search. A view that disagrees with the others fades
+  out, against ghosts. The card stands at the very front of the tree, so nothing sticks out.
+- **Eight strips in place of one card:** the edges of each row come from all 144 views, joined for each of 4 bands of camera height. Dynamic programming sets the cuts so that the eight strips cover the least area. One small mesh of eight quads,
+  so still one instance a tree. Empty dots: 31% fewer at 30 m, 48% at 100 m, 49.6% over the whole forest.
+- **Shadows:** 8 more views from the sun's side, 45 degrees apart, and trees turned only in steps of 45 degrees. One tight card, one look at the picture. With the full search, shadows cost over a second a frame.
+- **Groups:** tiles of 256 m, one MultiMesh each, left out when not in view: a few hundred draw calls.
+- **Traps:** a minimised window spoils the timing: draw into an offscreen SubViewport and wait until the shaders are compiled. In a MultiMesh, `MODEL_MATRIX` in `fragment()` lacks the instance's own place: hand the matrix over from `vertex()`.
+- **His times (1920x1080, a Mac, model not said):** one card 51.4 ms, eight strips 33.7 ms (29.6 a second). The nearest 100 trees as full models with no savings: 292 ms. His models are Poly Haven's, with hundreds of thousands to millions
+  of triangles; ours have 3,000 to 12,000, so that last number does not hold for Borgo.
+- **What it means for Borgo:** it is about drawing very many trees cheaply. It does **not** make a tree look better, so it comes after good single trees. Even with it, 34 ms a frame on that Mac is all of a 30-a-second budget. His PC already needs about 64.
+  Borgo would need far fewer trees than 103,453. Our sun moves through the day and his shadow views are made for one path of the sun: that part would need its own answer. **Found since: the free code by PelvisBass has shadows that follow a moving sun.** So if Borgo ever builds this, start from that code (after K6) and add KANA's eight strips only if they prove to be needed.
+- An impostor is a picture of the tree it is given: a plain tree gives a plain forest.
+
+### What Claude recommends
+1. **One tree first: the stone pine.** It is 70% of the woods and gives the skyline its look.
+2. **Real leaf pictures.** Two ways, side by side: Adam photographs a few sprigs flat on white paper in shade; or Gemini makes photo-like sprigs on plain white, four to six different ones. AI helps most here.
+3. **Keep today's shape and trunk.** Change only the leaf pictures and the light and dark in the crown. Then it is clear what helped.
+4. **Three versions of that tree,** so that a wood does not repeat.
+5. **Judge it in the game,** old beside new, his usual height and close by. If he likes it: olive, then cypress, fig and carob the same way.
+6. **Far trees as pictures only when there are woods big enough to need them.** Today's few woods do not.
+
+**How far:** Claude's guess is 80% of Manor Lords from his usual height, less close up. **The risk:** his graphics card. Leaves are among the dearest things to draw. Time it on his PC before planting more.
+
+---
+
+## To talk over: MOVE · Adam acts, a villager copies
+**A trial, not a go to build.** Adam, 28 Dec: "happy to do it or trial it. Could be fun!" He also thinks it is not the biggest gain for the looks. Claude agrees.
+
+1. **One movement first:** walking with a crate held in front. It is seen hundreds of times a day, and it is easy to film.
+2. **How:** he films himself, whole body in the picture, phone standing still. A program turns the film into a moving skeleton (Rokoko Vision is
+   free and gives a file Blender can read). Claude puts it on a villager and makes the first and last step meet.
+3. **What usually goes wrong:** feet that slide, hands that do not hold the crate, a few shaky frames. These are cleaned up by hand.
+4. **Judge it beside today's walk,** the same villager, from his usual height and close by. If he cannot see a difference from his usual height, stop there.
+5. **If it works, next:** pulling a boat up the beach, mending a net, raking salt, picking grapes.
+6. **Private:** his films go to `Rio-reference` only, never into this public repo. Only the skeleton's movement goes into the game.
+
+---
+
+## To talk over: CLOTHES · Extra villagers in local clothes
+**Not a go to build.** Adam, 28 Dec, asked for clothing like this from the Cinque Terre, had it saved, and wants it on this sheet.
+
+1. **The man and woman in the game stay as they are** (Adam, 23 Dec). This is only about extra people beside them.
+2. **Pictures and notes:** the private repo `Rio-reference`, folder `costumes/`. Read its `README.md` first. Reference only: never copy the pictures into this public repo.
+3. **Closest match:** `1-biassa-peasant-woman-1885.jpg`, a countrywoman from near La Spezia. White blouse, dark bodice, long plum skirt, orange headdress.
+   Its colours were added by hand, so do not trust them exactly.
+4. **Not Ligurian:** `4-rome-and-ancona-costumes-1888.jpg`. General shapes only.
+5. **What should show from Adam's usual height** (Claude's view): headscarf, white blouse on a dark bodice, skirt colour, a red sash. Embroidery and jewellery would not.
+6. **Still missing:** the one picture labelled as Cinque Terre costume. Its website was not answering on 28 Dec; the link is in the notes.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
-- **HOME:** least sure. It is charming, but it is the easiest of the three to get wrong and the easiest to live without.
+- **HOME:** least sure. The second version is better than the first, but nothing has been tried.
+- **STEPS:** quite sure. The game does it for quays already.
+- **PLACE:** quite sure of the first two, the arrows need a look on screen.
+- **NUDGE:** quite sure it is worth a try.
+- **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - If only one is built, build WHY. If two, add SEA.
 
 ## Questions for Adam (one topic at a time)
@@ -217,9 +454,35 @@ one, the town must still need at least four fifths of its food from the market.
    penalties should be settled first or together with it.
 
 **HOME**
-6. May the vegetable plot from N15 become a working one?
-7. Is the child's help the right price?
-8. Are these four the right ones? Which would he drop?
+6. Way A, B or C?
+7. If B: is limoncello the one to start with?
+8. Should fishing families have a speciality, or is that the salting house's job?
+
+**STEPS**
+9. (Answered: 1 minute at 1x.)
+10. Should "Steps into a ramp" be built the same way?
+
+**PLACE**
+15. Green arrows: this town only, or every town?
+16. Green arrows: the nearest five, or all?
+
+**TREES**
+12. Is the stone pine the right one to start with?
+13. Photographs by Adam, pictures from Gemini, or both side by side?
+14. Does he want big woods at all, or only better single trees?
+
+**NUDGE**
+11. Are these six sliders the right ones to begin with?
+
+**CLOTHES**
+17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
 
 ## Adam's answers
-None yet.
+- 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
+- 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
+- 28 Dec, 12:34 pm. Filming his own movements: "happy to do it or trial it. Could be fun!"
+- 28 Dec, 12:45 pm. STEPS: the green stairs staying for a short while are no issue; build them brick by brick or with the pegs. "All your other ideas are really good. Pop those into the next repo run and we'll discuss them before acting on any of them."
+- 28 Dec, 12:47 pm. STEPS: "Let's go with 1 minute at normal speed."
+- 28 Dec, 1:02 pm. Looks: "90% is a good aim, with 80% a target floor." TREES: "I also don't love our current tree models. Can you do some research and see who else has made large photorealistic forest models in game to inspire us?"
+- 28 Dec, 1:49 pm. PLACE: his three ideas, word for word in that part. TREES: he pasted KANA's post.
+- 28 Dec, 1:50 pm. CLOTHES: "Yep, for next run", when asked whether to put it on this sheet as something to talk over.

@@ -1047,7 +1047,7 @@ func front_y(at: Vector2, y: float, f: Dictionary, p: Vector2) -> float:
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
 ## the land falls away or was cut into, an apron where the difference is small, and a flight of
 ## steps down the steepest drop.
-func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> void:
+func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> bool:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
@@ -1193,7 +1193,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 				ends.append([k, PadFronts.into(at, f, turns[k], 1.0), false])
 			elif absf(angle_difference(turns[k], float(f.a1))) < 0.001:
 				ends.append([k, PadFronts.into(at, f, turns[k], -1.0), true])
-	_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs, ends, met.blocks(me) if me >= 0 else [])
+	if await _breath() or not await _pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs, ends, met.blocks(me) if me >= 0 else []) or await _breath():
+		return false
 	for r in ramps().on_ground(s):                              # R2: the flights the player made into ramps down to the ground
 		var node := Node3D.new()
 		node.name = "GroundRamp"
@@ -1201,6 +1202,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> vo
 		root.add_child(node)
 		RampStone.draw(node, r, ramps().land_at, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at)))),
 			_floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": at}))
+	return true
 
 
 ## KA3: the levelled piazza's edge with a corner wherever something else begins: [the directions, one code for each piece, how far out the edge is in each direction,
@@ -1275,7 +1277,7 @@ func _back_to(rim: PackedVector2Array, p: Vector2, out: Vector2) -> Vector2:
 ## rim_pt = the rim's corners in order, rim_g = the ground outside each, rim_kind = what stands on the
 ## stretch from each corner to the next (0 apron, 1 wall down, 2 wall up, 3 a house, 4 a narrow gap between two, 5 nothing: KA3); blocks = the corners of its openings (Meets.blocks); flights = [[top, out] ...].
 ## legs = a corner where a stretch before a house begins or ends -> the spot in the house that the wall runs into; ends = the same for both ends of every house front there (KA7).
-func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := [], blocks := []) -> void:
+func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := [], blocks := []) -> bool:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
@@ -1366,6 +1368,8 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 				li += 1
 				if absf(height_raw(p.x, p.y) - rim_g[k]) < 0.6:
 					sw.loose(Vector3(p.x, height_raw(p.x, p.y), p.y), size, tint, li)
+	if await _breath():
+		return false
 	for run in runs.call(func(kd: int) -> bool: return kd < 2):     # the kerb: cap stones wherever no wall stands up
 		var line := PackedVector2Array()
 		var top := PackedFloat32Array()
@@ -1398,6 +1402,8 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for g in across:
 		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
+	if await _breath():
+		return false
 	# PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
 	var tread := float(C.step_tread)
@@ -1408,7 +1414,10 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		FlightStone.stones(sw, ftop, fout, steps, y + 0.05, rise, tread, float(C.step_width) * 0.5, tint, fi * 100, land_, rim_pt)   # (N5: the same for those the player places on a road or a terrace)
 	if foot != null:
 		foot.commit(root, sw, tint, off)
+	if await _breath():
+		return false
 	sw.commit(root, off)
+	return true
 
 
 ## Issue 1 (--cutcheck): every cell of ground cut away round a levelled piazza must be covered:
@@ -1679,7 +1688,9 @@ func _edge_stones(s: Dictionary, root: Node3D, r_out: float, skm: float) -> void
 
 
 ## A town's well at its look, and the piazza laid on the ground round it (W1).
-func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> void:
+## False: it was given up in the middle, and `root` is gone. (Out of sight until it is done.)
+func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> bool:
+	root.visible = false
 	var L: Dictionary = Towns.cfg.levels[lvl - 1]
 	var todo: Array = []
 	if with_well:
@@ -1740,11 +1751,16 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			pm.quad("piazza", q1[0], q2[0], q3[0], q4[0], Vector3.UP, Color.WHITE, [q1[1], q2[1], q3[1], q4[1]])
 	if skm > 0.0:
 		_edge_stones(s, root, r_out, skm)
+	if await _breath():
+		root.queue_free()
+		return false
 	if s.has("pad_y") and hill:
 		if not piazza_model(s).is_empty():
 			_draw_piazza_model(root, s, lvl)
 		else:
-			_draw_pad(pm, s, root.position, root)
+			if not await _draw_pad(pm, s, root.position, root):
+				root.queue_free()
+				return false
 			var met := meets()                                    # KA3: its slabs run out among a lane's cobbles where it is open to one
 			if StoneWall.floor_kind != str(LaneStone.cfg.paving) and met.number(s.at) >= 0:
 				MeetStone.runs_out(pm, met, met.number(s.at), root.position)
@@ -1753,6 +1769,8 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 	pmi.mesh = pm.commit({"seam": _seam_mat(lvl, s), "piazza": _floor_mat(lvl, false, "", false, s), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true, s)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
+	root.visible = true
+	return true
 
 
 ## KA3: a piazza's own floor, for the slabs that lie among a lane's cobbles.
@@ -1794,7 +1812,8 @@ func services_changed() -> void:
 	var stocks := {}
 	for st in trade.get("stalls", []):
 		stocks[int(st.service)] = int(st.stock)
-	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), Ramps.version, BeachHaul.on()]))   # (R1: a piazza's stairs may have become a ramp)
+	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), BeachHaul.on()]))
+	var piazzas := "%s|%d" % [all, ramps().made_key()]             # (R1: a piazza's stairs may have become a ramp) (N5c: and nothing else that stands is drawn anew for that)
 	var was := _svc_kept
 	var now := {}
 	var keep := {}
@@ -1821,16 +1840,21 @@ func services_changed() -> void:
 				continue
 		elif not s.has("site") and Towns.has_piazza(str(s.kind)) and not s.has("house"):   # V3: a well and its paving too, until something on its island moves, grows or is built
 			var M: Dictionary = marks.by.get(isle_at(s.at), {})
-			key = "piazza|%s|%d|%d|%s|%d" % [all, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
+			key = "piazza|%s|%d|%d|%s|%d" % [piazzas, si, int(well_looks.get(si if Towns.is_well(str(s.kind)) else Towns.well_of(int(s.get("town", 0)), services), 1)), str(hash(s)),
 				hash([M.get("geo", 0), met.edge_key(met.number(s.at)) if met != null else M.get("ways", 0), M.get("places", 0), _f2_sig.get("look", ""), show_houses, Households.cfg.services.hash(),
-				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key(), pad_fronts(s)])]
+				services.map(func(q: Dictionary): return q.get("poly", 0)), ramps().drawn_key(), pad_fronts(s), pad_stairs(s)])]   # (N5c: with its flights of steps)
 			if was.has(key) and not _f2_checking and not Pace.old and not M.is_empty() and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
 				continue
 		var own := MeshBuilder.new()
 		var _fn := FreezeLog.now()
-		var root := _draw_service(s, si, own)
+		_breathe = func() -> bool: return pace.over() and await pace.gone("buildings", me)
+		var root: Node3D = await _draw_service(s, si, own)
+		if root == null:                                         # (N5c: not wanted any more, in the middle of a piazza)
+			for r in fresh:
+				r.queue_free()
+			return
 		FreezeLog.fine("  drawn: " + str(s.kind), _fn)
 		keep[root] = true
 		mb.merge(own)
@@ -1845,6 +1869,8 @@ func services_changed() -> void:
 			return
 	for r in fresh:
 		r.visible = true
+	_breathe = Callable()
+	stairs().seen_new()                                       # N5c: the piazza or the quay has his new steps now
 	_svc_kept = now
 	for c in services_node.get_children():
 		if not keep.has(c):
@@ -1889,6 +1915,11 @@ func services_changed() -> void:
 
 
 ## One placed thing, drawn: its node, with its part of the shared stonework put in `mb`.
+func _breath() -> bool:
+	return _breathe.is_valid() and await _breathe.call()
+
+
+var _breathe := Callable()                  # N5c: a piazza is much to draw (0.07 s here): asked between its parts whether to wait for the next picture; true = give up
 func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	var C: Dictionary = Households.cfg
 	var stone := Color(0.70, 0.67, 0.61)
@@ -1916,12 +1947,10 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 			_draw_osteria_front(root, s)
 		return root
 	if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
-		_draw_well(root, s, int(well_looks.get(si, 1)))
-		return root
+		return root if await _draw_well(root, s, int(well_looks.get(si, 1))) else null
 	if Towns.is_piazzetta(str(s.kind)) or Towns.is_second(str(s.kind)):   # B1: paving and walls as its town's piazza has them, and no well; B4: a second well has one
 		var pw := Towns.well_of(int(s.get("town", 0)), services)
-		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
-		return root
+		return root if await _draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind))) else null
 	if s.has("pools"):                                     # O14
 		SaltLook.draw(root, s)
 		return root
@@ -1961,7 +1990,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 					placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
 		return root
 	var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
-	var on_paving: bool = Towns.is_stall(str(s.kind))   # G9: a stall stands straight on the piazza's cobbles
+	var on_paving: bool = Towns.is_stall(str(s.kind)) or s.has("on_quay") and not S.has("pad_material")   # G9: a stall stands straight on the piazza's cobbles (KA9: and so does what stands on a quay)
 	if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
 		var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
 		mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
@@ -3435,7 +3464,7 @@ func _draw_lanes() -> void:
 			return
 		var M: Dictionary = marks.by[isle_no]
 		var key := hash([M.ways, M.places, _f2_sig.look, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
-			_lanes_joins, stone, Ramps.version, SoftFoot.on(), M.lanes.map(func(li: int) -> int: return met.edge_key(met.number(li))) if met != null else 0])
+			_lanes_joins, stone, ramps().made_key(), SoftFoot.on(), M.lanes.map(func(li: int) -> int: return met.edge_key(met.number(li))) if met != null else 0])
 		if marks.same("lanes", isle_no, key):
 			continue
 		var piece := await _lanes_of(isle_no, me, by_lane, J, met)
@@ -4847,14 +4876,17 @@ func _draw_preview() -> void:
 			mb.quad("ghost", Vector3(sq[0].x, dy, sq[0].y), Vector3(sq[1].x, dy, sq[1].y), Vector3(sq[2].x, dy, sq[2].y), Vector3(sq[3].x, dy, sq[3].y), Vector3.UP, col)
 			mb.quad("ghost", Vector3(sq[3].x, dy, sq[3].y), Vector3(sq[2].x, dy, sq[2].y), Vector3(sq[1].x, dy, sq[1].y), Vector3(sq[0].x, dy, sq[0].y), Vector3.UP, col)
 			sq = []
+		var flat := float(_ghost.get("deck_y", NAN))              # KA9: on a quay it lies flat at the paving's height, also where a corner is off the quay
+		var on_it := func(p: Vector2, dy: float) -> Vector3:
+			return _g3(p, dy) if is_nan(flat) else Vector3(p.x, flat + dy, p.y)
 		for k in sq.size():
 			var a: Vector2 = sq[k]
 			var b: Vector2 = sq[(k + 1) % sq.size()]
 			var nn := Vector2(-(b - a).y, (b - a).x).normalized() * 0.18
-			mb.quad("ghost", _g3(a - nn, lift), _g3(a + nn, lift), _g3(b + nn, lift), _g3(b - nn, lift), Vector3.UP, Color(col.r, col.g, col.b, 0.95))
+			mb.quad("ghost", on_it.call(a - nn, lift), on_it.call(a + nn, lift), on_it.call(b + nn, lift), on_it.call(b - nn, lift), Vector3.UP, Color(col.r, col.g, col.b, 0.95))
 		if sq.size() == 4:
-			mb.quad("ghost", _g3(sq[0], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[3], lift - 0.05), Vector3.UP, col)
-			mb.quad("ghost", _g3(sq[3], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[0], lift - 0.05), Vector3.UP, col)
+			mb.quad("ghost", on_it.call(sq[0], lift - 0.05), on_it.call(sq[1], lift - 0.05), on_it.call(sq[2], lift - 0.05), on_it.call(sq[3], lift - 0.05), Vector3.UP, col)
+			mb.quad("ghost", on_it.call(sq[3], lift - 0.05), on_it.call(sq[2], lift - 0.05), on_it.call(sq[1], lift - 0.05), on_it.call(sq[0], lift - 0.05), Vector3.UP, col)
 		if _ghost.has("ramp"):                                  # W2: the ramp itself where it would stand, and the way to what it joins
 			var rd: Vector2 = _ghost.ramp[1]
 			var rs := rd.orthogonal() * float(harbour_cfg().slipway.solid_half)
@@ -4869,7 +4901,7 @@ func _draw_preview() -> void:
 					var n0 := (wl[k + 1] - wl[maxi(k - 1, 0)]).normalized().orthogonal() * float(RampJoin.cfg().half)
 					var n1 := (wl[mini(k + 2, wl.size() - 1)] - wl[k]).normalized().orthogonal() * float(RampJoin.cfg().half)
 					two_ghost.call(_v3(wl[k] - n0, way.ys[k] + 0.2), _v3(wl[k] + n0, way.ys[k] + 0.2), _v3(wl[k + 1] + n1, way.ys[k + 1] + 0.2), _v3(wl[k + 1] - n1, way.ys[k + 1] + 0.2), col)
-		if can_turn(str(_ghost.kind)):                          # the front: a short white bar on the side it faces (turn 0 = towards +z)
+		if can_turn(str(_ghost.kind)) or _ghost.has("face"):    # the front: a short white bar on the side it faces (turn 0 = towards +z)
 			var fwd := Vector2(0, 1).rotated(-int(_ghost.turn) * PI * 0.5)
 			var reach := float(svc_half(str(_ghost.kind))[(int(_ghost.turn) + 1) % 2])
 			if _ghost.has("face"):                               # R8: the door's side, whichever way it was turned
@@ -4878,7 +4910,7 @@ func _draw_preview() -> void:
 				reach = float(svc_half(str(_ghost.kind))[0 if absf(float(dd[0])) > 0.5 else 1])
 			var fc: Vector2 = (_ghost.at as Vector2) + fwd * (reach + 0.6)
 			var side := Vector2(-fwd.y, fwd.x) * 1.2
-			mb.quad("ghost", _g3(fc - side, lift), _g3(fc + side, lift), _g3(fc + side + fwd * 0.5, lift), _g3(fc - side + fwd * 0.5, lift), Vector3.UP, Color(1, 1, 1, 0.9))
+			mb.quad("ghost", on_it.call(fc - side, lift), on_it.call(fc + side, lift), on_it.call(fc + side + fwd * 0.5, lift), on_it.call(fc - side + fwd * 0.5, lift), Vector3.UP, Color(1, 1, 1, 0.9))
 	elif tool == "delete" and _hover_ok:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
@@ -5302,7 +5334,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 func _f2_key_uphill(all := true) -> String:
 	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
-	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look + str(Ramps.version), laid]
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
 
 
 func _f2_keep_uphill() -> void:
@@ -5326,7 +5358,7 @@ func _f2_key_lanes() -> String:
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
 	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(Ramps.version) + "/" + str(_lane_edges_key())]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
 
 
 ## KA3: all that lies beside the lanes' edges, as one number.

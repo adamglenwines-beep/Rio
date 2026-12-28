@@ -62,6 +62,8 @@ private:
 	std::vector<int> net, pz, inner, tips, net_first;
 	std::vector<Shape> ramped;
 	std::vector<Ground> G;
+	std::vector<std::pair<V2, V2>> doors;                // KA9: a building on a quay, by its middle -> the spot before its door
+	Poly by_gate;                                        // KA9: from here one leaves a quay by its ways on
 	int pier0 = 0, pier1 = 0, pier2 = 0;
 	mutable Poly shut_at;
 	mutable std::mutex shut_lock;
@@ -101,6 +103,7 @@ private:
 
 	std::vector<int> points_near(V2 at, double most) const;
 	std::vector<Hook> work(V2 at, double h) const;
+	V2 door_of(V2 at) const;
 	bool steps_on(V2 at, double h, int k) const;
 	void open_hooks(V2 at, double h, int k, std::vector<Hook> &out, double off) const;
 	Hook dry_hook(V2 at, double h, const Hook &was, int n, double most, double off, const std::vector<char> &mine, bool go_round) const;

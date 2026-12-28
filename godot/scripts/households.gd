@@ -141,7 +141,9 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 			_kept = g[6]
 			_grounds = g[7]
 			_there = g[8]
+			_note_doors()
 			return
+	var _fn := FreezeLog.now()
 	_there = null
 	if WaysNative.may():                                       # N5c (a trial): the same map made in C++
 		_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}, "pier": [0, 0, 0]}
@@ -149,12 +151,15 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 		_there = WaysNative.build(self, lanes, piazzas)
 	else:
 		_set_lanes_build(lanes, piazzas)
+	_note_doors()
+	_fn = FreezeLog.fine("map: joined up", _fn)
 	if graph_keep:
 		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
 		for z in _piazzas:
 			sort += str(z.at)
 		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
+			FreezeLog.fine("map: asked ahead", _fn)
 		_asked.erase(sort)
 		_asked[sort] = _kept
 		while _asked.size() > 12:
@@ -656,6 +661,9 @@ func _attach(at: Vector2, y: float) -> Array:
 ## One hook-on point could leave a house cut off while a joined lane ran past its door. A spot on a piazza
 ## (or at its edge) walks its paving at the lane rate, not the off-lane rate.
 func hooks(at: Vector2, y: float) -> Array:
+	var D := door_at(at)                                       # KA9
+	if not D.is_empty():
+		at = D[1]
 	var key := [at, y]
 	var kept: Dictionary = _kept.hooks
 	_kept.asked_h[key] = true
@@ -756,6 +764,8 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			for net in best.keys():
 				if wet(best[net]):
 					best.erase(net)
+	if _by_gate.has(at) and not open.is_empty():
+		best.clear()                                            # KA9: from the door of a building on a quay one goes round what stands there to the quay's ways on, not straight to the lane beyond
 	var out: Array = best.values()
 	out.append_array(open)
 	return out
@@ -853,6 +863,24 @@ func _steps_on(at: Vector2, y: float, k: int) -> bool:
 		return true
 	var q := G.onto(at)
 	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q))
+
+
+## KA9: a building on a quay, by its middle: [its middle, the spot before its door, the door, its outline], or []. One goes to its door, not to the nearest wall.
+func door_at(at: Vector2) -> Array:
+	return _doors.get(at, [])
+
+
+var _doors := {}                           # a building's middle -> as above
+var _by_gate := {}                         # the spots from which one leaves a quay by its ways on (OpenGround.by_gate), where it has any
+func _note_doors() -> void:
+	_doors = {}
+	_by_gate = {}
+	for G: OpenGround in _grounds:
+		for D: Array in G.doors:
+			_doors[D[0]] = D
+		if not G.gates.is_empty():
+			for q in G.by_gate:
+				_by_gate[q] = true
 
 
 ## W1: the ways on to open ground k for somebody standing on it or at its edge: [[point, effort], ...] added to `out`.

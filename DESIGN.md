@@ -743,7 +743,7 @@ what is seen and what is counted are the same thing. Off = v1.297.
 
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
 - **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.
-- "Shortest" is by the effort the game counts: length and climb. "Suitable": carts and mules do not go over steps.
+- "Shortest" is by the effort the game counts: length and climb. "Suitable": carts do not go over steps. Mules climb them, since v1.358 (corrected 28 Dec: this line first said mules do not).
 
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
 Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); off = time as before. With it on:

@@ -367,6 +367,12 @@ Dictionary RioWalk::build(const Ref<RioWorld> &world, const Array &lanes, const 
 	for (int i : inner) pz[i] = -2;
 	for (int i : tips) pz[i] = -3;
 	open_grounds(piazzas);
+	for (int k = 0; k < piazzas.size() && k < (int)G.size(); k++) {
+		Dictionary shape = piazzas[k];
+		Array ds = shape.get("doors", Array());
+		for (int i = 0; i < ds.size(); i++) { Array d = ds[i]; doors.push_back({ d[0], d[1] }); }
+		if (!G[k].gates.empty() && shape.has("by_gate")) { Poly q = poly_of(shape["by_gate"]); by_gate.insert(by_gate.end(), q.begin(), q.end()); }
+	}
 	nets();
 	join_far();
 	ready_to_ask();
@@ -587,6 +593,11 @@ std::vector<int> RioWalk::points_near(V2 at, double most) const {
 	return out;
 }
 
+V2 RioWalk::door_of(V2 at) const {
+	for (auto &d : doors) if (d.first == at) return d.second;
+	return at;
+}
+
 bool RioWalk::steps_on(V2 at, double h, int k) const {
 	const Ground &g = G[k];
 	if (g.outline.size() < 3) return false;
@@ -740,6 +751,7 @@ std::vector<Hook> RioWalk::work(V2 at, double h) const {
 		}
 	}
 	std::vector<Hook> out;
+	if (!open.empty() && std::find(by_gate.begin(), by_gate.end(), at) != by_gate.end()) best.clear();
 	for (const Way &w : best) out.push_back(w.h);
 	out.insert(out.end(), open.begin(), open.end());
 	return out;
@@ -933,6 +945,7 @@ Array RioWalk::ask_ahead(const Array &asked_h, const Array &asked_m, const Array
 	std::map<std::tuple<float, float, double>, std::vector<Hook>> known;
 	Array hs, ms, ts, more_k, more_h;
 	auto ask = [&](V2 at, double h, bool told) -> const std::vector<Hook> & {
+		if (!told) at = door_of(at);
 		auto key = std::make_tuple(at.x, at.y, h);
 		auto k = known.find(key);
 		if (k != known.end()) return k->second;
