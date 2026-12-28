@@ -649,13 +649,16 @@ var _salt_idle := {}                        # a town -> for how many days its sa
 func _reflex() -> void:
 	var R: Dictionary = cfg.reflex
 	var RC: Dictionary = R.get("carry", {})                    # C1: goods wait for a carrier several days running: a mule stable
+	for a in OS.get_cmdline_user_args():                       # (--freshstable=14,10: elsewhere, to see how much hangs on a few metres)
+		if a.begins_with("--freshstable="):
+			RC["off"] = Array(a.get_slice("=", 1).split(",")).map(func(x): return float(x))
 	for tid in towns:
 		for wy in field.trade_by.get(int(tid), {}).get("why", []):   # S3: fisher families with no boat: order a gozzo
 			if str(wy.reason) == "no_hull":
 				_want_boat(int(tid), "gozzo")
 				break
 		var tally: Dictionary = field.carry_tally(int(tid))
-		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0)
+		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0) or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
 		if short:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
@@ -750,6 +753,90 @@ func _reflex() -> void:
 				break
 
 
+# O11 step 9: what he sees of the live carriers, town by town: {"day", "late": {good: crates that still wait for a carrier at dusk, as nobody had time to come}, "busy": {who: [out, looks]}}.
+# (Every good is carried live now, so the day's sum has nothing waiting any more, and the scripted player never bought a mule before his 50 families.)
+var _carriers := {}
+
+
+## How many crates waited at dusk, all goods together.
+func _waited(tid: int) -> int:
+	return LiveFish._sum((_carriers.get(tid, {}).get("late", {}) as Dictionary).values().map(func(n): return [n]))
+
+
+## Every step of the clock: who is out; and once a day, at dusk, what nobody had time to fetch.
+func _look_at_carriers() -> void:
+	if not (RealCarry.on and LiveFish.on()):
+		return
+	var dawn := float(Coin.cfg.day.dawn_hour)
+	var dusk := float(Coin.cfg.day.dusk_hour)
+	for tid in LiveFish.towns:
+		var T: Dictionary = LiveFish.towns[tid]
+		if not T.has("plan") or not T.has("busy"):
+			continue
+		var C: Dictionary = _carriers.get_or_add(tid, {"day": -1, "late": {}, "busy": {}, "was": {}, "done": -1})
+		if int(C.day) != int(T.day):
+			C.day = int(T.day)
+			C.was = C.busy
+			C.busy = {}
+		var t := float(T.hour)
+		if t < dawn:
+			continue
+		if t < dusk:
+			var plan: Dictionary = T.plan.get("carriers", {})
+			for k in ["porter", "mule", "cart"]:
+				var B: Array = (C.busy as Dictionary).get_or_add(k, [0, 0])
+				B[1] += int(plan.get(k, 0))
+			for id in T.busy:
+				if float(T.busy[id]) > t:
+					var k := str(id).get_slice(":", 0)
+					(C.busy as Dictionary).get_or_add(k, [0, 0])[0] += 1
+			continue
+		if int(C.done) == int(T.day):
+			continue
+		C.done = int(T.day)
+		C.late = {}
+		var D := LiveDay.of(T)
+		var left := {}
+		for e in D.landings:
+			var n: int = mini(LiveFish.held_food(T, e.key, e.good) - e.keep, StockLive.room_at(T, e.to, e.good))
+			if n > 0 and e.to != "" and bool(e.L.get("landed", false)) and is_finite(float(e.L.eff)):
+				C.late[e.good] = int(C.late.get(e.good, 0)) + n
+		for e in D.links:
+			for g in e.goods:
+				var k := "%s|%s" % [e.from, g]
+				left[k] = left.get(k, LiveFish.held_food(T, e.from, g) - int(T.waiting.get(k, 0)))
+				var n: int = mini(int(left[k]) - e.leave, LiveFish._cap_free(T, e.cap, "sent"))
+				if e.fill >= 0:
+					n = mini(mini(n, StockLive.wanted(T, e.to, g, e.fill)), StockLive.spare(T, g, e.keep_back))
+				if n > 0 and is_finite(e.eff):
+					left[k] = int(left[k]) - n
+					C.late[g] = int(C.late.get(g, 0)) + n
+
+
+## A line a day about the carrying (--freshcarry): who was out for how much of the daylight, what waited at dusk, and of the day's goods made > bought (what lies at the makers', in the stores, on the stalls).
+func _carry_line(tid: int) -> String:
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	var C: Dictionary = _carriers.get(tid, {})
+	var plan: Dictionary = T.get("plan", {}).get("carriers", {})
+	var who := PackedStringArray()
+	for k in C.get("busy", {}):
+		var B: Array = C.busy[k]
+		if B[1] > 0:
+			who.append("%s %d %d%%" % [k, int(plan.get(k, 0)), roundi(100.0 * B[0] / B[1])])
+		elif B[0] > 0:
+			who.append("%s %.1f" % [k, float(B[0]) / (0.75 * float(cfg.ticks_per_day))])
+	var goods := PackedStringArray()
+	for g in ["fuel", "fish", "anchovies", "shellfish", "lemons", "bread", "wine", "clothing", "wood", "stone", "clay", "fibre"]:
+		var R := Records.latest_by([tid], g)
+		var at := {"land": 0, "store": 0, "stall": 0, "in": 0, "aside": 0, "site": 0, "quay": 0}
+		for p in T.get("places", {}):
+			var kd := "store" if str(p) == StockLive.HEAP else str(p).get_slice(":", 0)
+			at[kd] = int(at.get(kd, 0)) + LiveFish.held_food(T, str(p), g)
+		if int(R.get("made", 0)) + int(R.get("bought", 0)) + at.land + at.store + at.stall > 0:
+			goods.append("%s %d>%d (%s)" % [g, int(R.get("made", 0)), int(R.get("bought", 0)), " ".join(at.keys().filter(func(k): return at[k] > 0).map(func(k): return "%s %d" % [k, at[k]]))])
+	return "Fresh carry: day %d town %d | %s | waits %s | %s" % [day, tid, ", ".join(who), JSON.stringify(C.get("late", {})), ", ".join(goods)]
+
+
 ## S3: plain homes the town's boatyards need on top of the script's usual reserve (one family
 ## each for a boatwright), counted only while boats must be built.
 func _staff_wanted(tid: int) -> int:
@@ -826,6 +913,8 @@ func _record() -> void:
 			if int(needs[k][0]) < int(needs[k][1]):
 				nd.append("%s %d/%d" % [k, int(needs[k][0]), int(needs[k][1])])
 		print("Fresh start: day %3d | %-16s | fam %2d lv%s | needs %3d%% appr %3d%% | rent %2d upkeep %2d purse %4d | stone %2d wood %2d | town level %d | short: %s" % [day, t.name, t.families, str(t.levels).replace(" ", ""), t.needs, t.approval, t.rent, t.upkeep, t.purse, t.stone, t.wood, t.town_level, ", ".join(nd)])
+		if "--freshcarry" in OS.get_cmdline_user_args() and LiveFish.towns.has(tid):
+			print(_carry_line(tid))
 
 
 ## Play the whole plan. Returns true if every milestone was reached and the coin checks hold.
@@ -893,6 +982,7 @@ func run(f: PlotField, days_most := -1) -> bool:
 		while Coin.rent_days == d0 and guard < ticks * 3:
 			guard += 1
 			field._play_tick(day_s / ticks)
+			_look_at_carriers()
 		for h in field.plots.houses:
 			if h.kind != "annex" and int(h.get("level", 1)) >= 3:
 				_mark("level3")
