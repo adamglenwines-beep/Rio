@@ -70,8 +70,6 @@ func month(how: String, seed_: int, count := false) -> String:
 				var left := int(G.get("kept_in", 0)) + int(G.get("made", 0)) + int(G.get("route_in", 0))
 				for r in ["eaten", "bought", "salting", "route_out", "spoiled", "kept_out"]:
 					left -= int(G.get(r, 0))
-				for k in T.works.used:                                # O11 step 5: clay, fibre and stone used up at the potter's, the tailor's and the kiln
-					left -= int(T.works.used[k].get(g, 0))
 				if g != "salted_fish":
 					ok(left == 0, "day %d, %s: every crate is accounted for: %s" % [d, g, str(G)])
 				for r in G:
