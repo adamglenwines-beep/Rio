@@ -21,7 +21,7 @@ func frames(n: int) -> void:
 
 
 func parts() -> Array:
-	return ["RAMP_AND_WALL", "LANE_GONE"]
+	return ["RAMP_AND_WALL", "LANE_GONE", "FULL_BAR"]
 
 
 func run(main) -> void:
@@ -109,3 +109,22 @@ func _LANE_GONE() -> void:
 	f.plots.paths.append(gone)
 	f.refresh(true)
 	await frames(10)
+
+
+## A big town has boats of every kind, thousands in store and a town's name in its bar: Menu and Map must still be on the screen.
+func _FULL_BAR() -> void:
+	var ui = f.game_ui
+	for id in ui.bar_parts:
+		ui._bar_set(str(id), "888", "/88")
+	for how in ["with numbers as they are", "with the longest numbers"]:
+		if how == "with numbers as they are":
+			ui.update()
+		else:
+			for id in ui.bar_parts:
+				ui._bar_set(str(id), "8888" if id in TownBar.cfg.right else "88", "/8" if not id in TownBar.cfg.right else "")
+			ui._bar_fit()
+		await frames(3)
+		var right: float = ui.map_btn.get_global_rect().end.x
+		check(right <= ui.get_viewport().get_visible_rect().size.x and ui.town_btn.size.x >= float(TownBar.cfg.plate_least), "%s: Map ends at %d of %d, the name plate is %d wide" % [how, right, ui.get_viewport().get_visible_rect().size.x, ui.town_btn.size.x])
+	ui.update()
+	await frames(3)
