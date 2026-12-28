@@ -34,7 +34,6 @@ var _speed := ""
 var _focus: Control
 var _task := -1
 var _down_at := Vector2.INF
-var _light := ""                          # LOOK1: the light just kept, to be packed when it is written
 
 
 static func ready() -> void:
@@ -245,19 +244,6 @@ func close(keep: bool) -> void:
 	_taken = {}
 
 
-## LOOK1: "Keep this" of the light sliders: a report like the others (picture, town, words), with the picture in the old light beside it. When it is
-## written it is packed by itself, and its folder opens.
-func keep_light(shot: Image, before: Image) -> void:
-	if field == null or asking or not SaveGame.pending.is_empty():
-		return
-	_settle()
-	field.finish_day()
-	last = _new_folder()
-	_light = last
-	var words := "the light he likes: " + (LightSet.told() if LightSet.moved() else "as delivered")
-	_task = WorkerThreadPool.add_task(_write.bind(last, words, {"shot": shot, "more": {"picture-old-light.jpg": before}, "town": SaveGame.collect(field, true), "facts": _facts(), "did": LastActs.lines()}))
-
-
 func _process(delta: float) -> void:
 	if asking and _box == null and Input.get_mouse_button_mask() == 0:
 		_open()
@@ -266,11 +252,7 @@ func _process(delta: float) -> void:
 		var ok := is_report(last)
 		if ok:
 			LastActs.did("kept a fault report")
-		if ok and _light == last:
-			pack([last], "light")                                    # LOOK1: at once, and by itself
-		else:
-			say(str(cfg.words.kept if ok else cfg.words.failed))
-		_light = ""
+		say(str(cfg.words.kept if ok else cfg.words.failed))
 	if _sign_t > 0.0:
 		_sign_t -= delta
 		if _sign_t <= 0.0:
@@ -330,9 +312,6 @@ static func _write(to: String, words: String, taken: Dictionary) -> void:
 		return
 	if taken.shot != null and (taken.shot as Image).save_jpg(to + "/" + PICTURE, float(cfg.picture_quality)) != OK:
 		return
-	for k in taken.get("more", {}):
-		if taken.more[k] != null:
-			(taken.more[k] as Image).save_jpg(to + "/" + k, float(cfg.picture_quality))
 	SaveGame._write(to + "/" + TOWN, taken.town)
 	if not FileAccess.file_exists(to + "/" + TOWN):
 		return
@@ -379,7 +358,6 @@ func _facts() -> Dictionary:
 		"the game last said": field.note,
 		"machine": "%s, %s, window %s, %d pictures a second" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), str(DisplayServer.window_get_size()), Engine.get_frames_per_second()],
 		"started with": " ".join(OS.get_cmdline_user_args()),
-		"light": JSON.stringify(LightSet.now()),                 # LOOK1: these six go into data/light.json, own, to be the game's own light
 		"switches not as delivered": _changed_switches(),
 		"last freezes": FreezeLog.recent.slice(maxi(0, FreezeLog.recent.size() - int(cfg.freezes))),
 	}
@@ -435,8 +413,6 @@ func _changed_switches() -> PackedStringArray:
 	Quality.ready()
 	if Quality.told() != "":
 		out.append("Graphics: %s   (delivered: all as now)" % Quality.told())
-	if LightSet.moved():
-		out.append("Light sliders: %s%s" % [LightSet.told(), " (he looks at the old light)" if LightSet.old else ""])
 	return out
 
 
@@ -467,14 +443,13 @@ static func menu_words() -> String:
 
 
 ## The Menu's button: all new reports into one zip file, and its folder opens. Nothing is deleted; each packed one is marked. Returns the file, "" for none.
-## only: just these (LOOK1), in a file with this name.
-func pack(only := [], name_ := "fault-reports") -> String:
+func pack() -> String:
 	_settle()
 	DirAccess.make_dir_recursive_absolute(folder())
-	var todo := only if not only.is_empty() else unpacked()
+	var todo := unpacked()
 	var file := ""
 	if not todo.is_empty():
-		file = _zip(todo, name_)
+		file = _zip(todo)
 		say(str(cfg.words.packed) % todo.size() if file != "" else str(cfg.words.pack_failed))
 	var at := ProjectSettings.globalize_path(file if file != "" else folder())
 	if show_file.is_valid():
@@ -484,8 +459,8 @@ func pack(only := [], name_ := "fault-reports") -> String:
 	return file
 
 
-func _zip(todo: Array, name_ := "fault-reports") -> String:
-	var file := "%s/%s_%s.zip" % [folder(), name_, _new_folder().get_file()]
+func _zip(todo: Array) -> String:
+	var file := "%s/fault-reports_%s.zip" % [folder(), _new_folder().get_file()]
 	var z := ZIPPacker.new()
 	if z.open(file) != OK:
 		return ""
@@ -571,12 +546,6 @@ static func open_from_start(m: Node3D, f: PlotField) -> bool:
 	var v = JSON.parse_string(fact(dir, "camera"))
 	if v is Dictionary:
 		m.cam.set_view({"target": Vector3(v.x, v.y, v.z), "yaw": v.yaw, "pitch": v.pitch, "dist": v.dist, "fov": v.fov})
-	var six = JSON.parse_string(fact(dir, "light")) if fact(dir, "light") != "" else null
-	if six is Dictionary:                                         # LOOK1: and the light he had, for this run only
-		LightSet.ready()
-		LightSet.keeps = false
-		LightSet.at = LightSet.sound(six)
-		LightSet.old = false
 	opened = {"dir": dir, "speed": fact(dir, "speed")}
 	Growth.speed = "paused"
 	Play.cfg["autosave"] = false

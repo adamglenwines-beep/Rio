@@ -621,7 +621,7 @@ func _work_box(v: VBoxContainer) -> void:
 		var bad := lb == str(Fw.idle)
 		if pic == "":
 			pic = "stuck" if bad else str({str(Fw.boats): "gozzo", str(Fw.rods): "fish", str(Fw.goes): "store_house"}.get(lb, _good_of(use) if lb == str(Fw.made) else use))
-		_line(v, pic, lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")
+		_line(v, pic, "" if str(ln.get("how", "")) == "low" else lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")
 	_carried(v)
 	var made: String = f.live_good_of(use)
 	if made != "" and h.has("pid"):                            # RC4: where the catch goes (K3: every live food)

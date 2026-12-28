@@ -34,13 +34,13 @@ static func a_day(good: String, families: int) -> int:
 
 # ---------------------------------------------------------------- the day's sum
 
-## One house of makers in the day's sum: `n` families work, `rest` rest, they make `pieces`. What they make lies at their own door. live = so many at the most in the live day, where it is decided at the hour itself (-1: this sum decides).
-static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, pieces: int, live := -1) -> void:
+## One house of makers in the day's sum: `n` families work, `rest` rest. What they make lies at their own door.
+static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: int, rest: int, each: int) -> void:
 	var G: Dictionary = out.goods[good]
 	G.makers += n + rest
-	G.caught += pieces
-	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": pieces})
-	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": pieces if live < 0 else live})
+	G.caught += n * each
+	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": n * each})
+	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": n * each})
 
 
 ## Who fetches where, and (for a day without live carriers) who has one: the nearest families first, as far as the pieces go.
@@ -125,6 +125,24 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, key_for: Callable)
 				L.keep = int(stays.get("land:" + str(L.house), 0))
 
 
+## So many families of this town are due a piece by tomorrow and can fetch one (from the plan of the day before; -1 = there is none yet).
+static func orders(tid: int, good: String) -> int:
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	if not T.get("plan", {}).has("fetch"):
+		return -1
+	return (T.plan.fetch.get(good, []) as Array).filter(func(e): return due(T, good, str(e[0]), 1)).size()
+
+
+## Is the town so short of what the makers of this good use that they make none to keep or to sell? How much of it there is, or -1 = no.
+static func low(book: Dictionary, good: String) -> int:
+	for id in Trades.cfg.trades:
+		var t = Trades.cfg.trades[id]
+		if t is Dictionary and str(t.get("good", "")) == good and t.get("uses", {}).has("stock_from"):
+			var n := int(book.get("stock", {}).get(t.uses.good, 0))
+			return n if n < int(t.uses.stock_from) else -1
+	return -1
+
+
 ## Does this family need a new piece today (or within `ahead` days)?
 static func due(T: Dictionary, good: String, fam: String, ahead := 0) -> bool:
 	return int(T.get("day", 0)) + ahead - int(T.get("pieces", {}).get(good, {}).get(fam, NEVER)) >= lasts(good)
@@ -165,10 +183,7 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 	for good in T.plan.get("fetch", {}):
 		for e in T.plan.fetch[good]:
 			var fam: String = e[0]
-			if out.has(fam) or not due(T, good, fam):
-				continue
-			var fed: bool = T.shopped.has(fam) or LiveFish._larder_n(T, fam) >= LiveFish.larder_size()   # (first the food: it is the same grown-up)
-			if not fed and now < float(GoodsLive.cfg().piece_anyway_h) - 0.0001:   # (28 Dec 2026: but who has found none by the afternoon goes all the same; else a family that no food reaches never had any furniture)
+			if out.has(fam) or not due(T, good, fam) or not (T.shopped.has(fam) or LiveFish._larder_n(T, fam) >= LiveFish.larder_size()):   # (first the food: it is the same grown-up)
 				continue
 			for w in e[1]:
 				if int(D.have(w[1]).get(good, 0)) <= int(spoken.get(w[1], 0)):
@@ -179,9 +194,6 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 				T.loads.append({"id": LiveFish._id(T), "who": "shopper", "carrier": "p2:" + fam, "n": 0, "items": [], "from": "home:" + fam, "to": w[1], "left": t, "arrive": there, "eff": float(w[0]), "fam": fam,
 					"leg": "out", "good": good, "piece": true})
 				D.sent(there)
-				if not fed:
-					(T.get_or_add("at_maker", {}) as Dictionary)[fam] = true   # (it buys no food until he is home again: LiveDay._look_at)
-					D.family_changed(fam)
 				break
 
 
@@ -189,9 +201,6 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 static func arrived(T: Dictionary, ld: Dictionary) -> bool:
 	if str(ld.leg) == "home":
 		T.count.eaten = int(T.count.eaten) + LiveFish._sum(ld.items)   # (this is the end of its way)
-		if (T.get("at_maker", {}) as Dictionary).erase(str(ld.fam)):
-			LiveDay.of(T).family_changed(str(ld.fam))
-			T["shop"] = true                                      # (there may be food by now)
 		return false
 	var good := str(ld.good)
 	var got := LiveFish._take(T.places.get(str(ld.to), []), 1, good)
@@ -212,11 +221,6 @@ static func arrived(T: Dictionary, ld: Dictionary) -> bool:
 ## Sunrise: what is worn out is forgotten.
 static func new_day(T: Dictionary) -> void:
 	T.erase("fetched_at")
-	if T.has("at_maker"):                                     # (only those who are still on the way)
-		T["at_maker"] = {}
-		for ld in T.loads:
-			if ld.has("piece"):
-				T.at_maker[str(ld.fam)] = true
 	for good in T.get("pieces", {}):
 		for fam in (T.pieces[good] as Dictionary).keys():
 			if not has_one(T, good, fam):

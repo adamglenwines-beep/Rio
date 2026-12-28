@@ -748,9 +748,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   another store house or the dockhouse; only what fits nowhere is lost, and a message says so.
 - **Furniture (O16, 28 Dec 2026).** Families from level 3 up want one piece every 4 sunrises. Without it they neither fall a level nor go hungry: they pay
   1 coin less rent and do not move up until they have one. A furniture maker's family makes 3 pieces a sunrise at home from 2 timber each; nothing stands outside
-  its house, and families fetch their piece at its door. First the food; who has found none by 15:00 goes all the same. The makers stop when 20 pieces lie in
-  the town (LIM1, Adam): the same "Stop at" as other goods have, set to 20 at first, his to change or take off. Timber is kept from them only by his own
-  "Keep back".
+  its house, and families fetch their piece at its door. With less than 60 timber in stock only pieces that a family is due are made, none to keep or to sell.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   A stall is never full (a market's daily limit stops loads to it); a store house can be (next point).
@@ -765,9 +763,6 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
   store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
   `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
-- **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
-  whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at
-  the town's buildings of that kind, one after another. While one is in hand, thin green arrows go to the nearest five others of its kind in that town (`place_help.gd`).
 - **"Deliver to" is chosen on the map (O12, Dec 2026).** The button on the card takes most of the map's colour away. Only
   the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
   trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
@@ -805,8 +800,6 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
   carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, oil, wine, pottery, clothing and salted fish
   never spoil, and their makers rest while the town holds about three days of use (O8, O9, 28 Dec 2026).
-- **A boat for fish takes what would rot (28 Dec 2026).** Counted from what really lies there, not from the day's sum: today's catch, less what the families bought on the best of the last three days. It is brought
-  to the quay only on the evening before the boat sails, the freshest first. The trading ship the same, after the routes. Where the player has chosen a store house to load at, only what lies there goes.
 - Stone, wood, cloth and pottery stay on the daily sum. Rent and upkeep amounts, the arrival clock and the 210 s day
   are unchanged. Spreading the end-of-sunrise work: measured, see PROGRESS.md (T8).
 
