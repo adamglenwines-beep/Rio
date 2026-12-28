@@ -117,6 +117,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O11** is at step 3 of 9.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
+- **Freezes, test 7 on your PC (28 Dec): v1.487 "Fewer stops" works.** Standing still for each minute played at 10x, two turns each: v1.476 0.73 and 1.04 s, v1.486 1.44 and 1.82 s, **v1.487 0.58 and 0.30 s**. The one stop of 1.3 s is gone; the longest left is just over half a second. In the turns where nothing else kept the graphics card busy, an ordinary picture took 74 ms (v1.476), 72 ms (v1.486) and **49 ms (v1.487)**. In three of the six turns the graphics card needed about twice as long as usual, so something else was probably using it: the numbers are rough, the direction is clear.
 - **Freezes, test 6 on your PC:** the extra ones came with v1.477 (what keeps and what spoils): about 1.0 s of standing still for each minute played, against 0.6 s in v1.476. v1.482 is still at 1.1 s, for another reason: one single stop of 1.2 s in "people and carts". An ordinary picture did get faster: 61 ms, it was 65. A helper is mending both.
 
 - **The salting house stays a plain placeholder** for now (you said so on 28 Dec). Nobody works on its looks until you ask.
