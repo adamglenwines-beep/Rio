@@ -1492,6 +1492,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Checks:** `breakwall_curve_test`, `tests/qa/bay.gd` (builds a curved wall with three piers in a saved town, sails boats, brings goods, saves and loads, deletes).
 - Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg` and `bw1-piers.jpg`.
 
+## v1.527 · Hand carts for the dockworkers
+- **Every dockhouse worker has a hand cart** (HC1; free with the dockhouse). With it he brings 5 crates a trip where he brought 3, or 2 blocks of stone where he brought 1.
+- The cart never goes up or down stairs. Where only stairs lead to the quay he goes by hand with 3, as before. So a way without steps from the dock to the store house is worth building.
+- Where a cart's way and a way with steps both lead there, he takes the one that has all the goods there soonest: a few crates by the short steps, many crates by the longer lane. A cart's way up to a tenth longer counts as the same.
+- He does not wait for a full cart: he sets off with as little as before.
+- If stairs are built or a lane is deleted while he is out, he leaves the cart and carries what he has the rest of the way. Nothing is lost.
+- The dockhouse's day allows as many trips as before; with the cart each brings more. Its card says how much.
+- Mended with it: a landed good that was sent to another store house (the first was full or did not take it) still used the first one's answer about whether a cart can go there and how far that is.
+- Numbers: `speed.handcart`, `loads.handcart` and `handcart` in `data/real_carry.json`; the load in the cart: `hand` in `data/cart_loads.json`. The rule is `sooner()` in `scripts/who_carries.gd`; the picture is `scripts/hand_carts.gd`.
+- Tests: `tests/hand_cart_test.gd` (rules and whole days), `tests/qa/hand_carts.gd` (in a saved town: `--changes`, `--days=`, `--frames=`, `--keep=` and `--cartpics`).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg` (in the town), `hc1-the-carts-close.jpg` (what they carry).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
