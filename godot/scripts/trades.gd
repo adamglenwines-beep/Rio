@@ -433,7 +433,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var sv: Dictionary = services[stalls[k].service]
 			var e: float = INF if int(sv.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, hh.hooks(sv.at, float(sv.get("y", 0.0))))
 			if e <= float(cfg.stores[s.kind].supply_reach):
-				links.append({"stall": k, "effort": e, "on": not (s.get("off", []) as Array).has(sv.at)})
+				links.append({"stall": k, "effort": e, "on": Choices.allows(town, GoodsLive.key_of(str(stalls[k].good)), Choices.name_at("store", s.at), Choices.name_at("stall", sv.at))})
 		var st0 := {"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0, "gave": {}, "left": {}, "key": str(s.at)}
 		for g in town.get("brought_store", {}).get(str(s.at), {}):   # K3: what a boat route landed in this store yesterday
 			st0.stock[g] = int(town.brought_store[str(s.at)][g])
