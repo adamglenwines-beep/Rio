@@ -41,7 +41,6 @@ func forget() -> void:
 	_boxes_for = 0
 	_rounds = {}
 	_led = {}
-	led = Rect2()
 	_arounds = {}
 	_squares = {}
 	_blocks = []

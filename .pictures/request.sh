@@ -1,5 +1,5 @@
-AT='/home/user/wt/found'
-DATA=''
-LIMIT=1500
+AT='/home/user/wt/cpp2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-cpp2-t'
+LIMIT=3600
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/found/newgame4.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3600' '/tmp/claude-0/s/694582732614/scratchpad/cpp2/fresh.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/cpp2/fresh_in.sh')

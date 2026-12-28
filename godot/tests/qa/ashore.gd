@@ -102,7 +102,7 @@ func _send(m) -> void:
 	for tid in Towns.ids():
 		for boat in ["gozzo", "leudo"]:
 			Chart.seen.erase("gorgona")
-			var idle := f.moored_boats().filter(func(e): return int(e.town) == tid and str(e.kind) == boat).size()
+			var idle := f.moored_boats().filter(func(e): return not bool(e.loaded) and int(e.town) == tid and str(e.kind) == boat).size()
 			var sp: Dictionary = hm.spot("idle:%d:%s:%d" % [tid, boat, idle - 1])
 			var why := f.explore(tid, "gorgona", boat)
 			if why != "":

@@ -77,19 +77,23 @@ func _play_island(nm: String) -> void:
 		if Boatyard.on and Boatyard.owned(fb, str(BT.boat)) == 0:   # the script's founding boat: a boatyard builds it in a real game
 			print(tag, "(the script gives %s a %s; a boatyard builds one in a real game)" % [str(fb.name), str(BT.boat)])
 			Boatyard.add(fb, str(BT.boat))
+		game.field.boat_plan = {"boat": str(BT.boat), "cargo": (BT.cargo as Dictionary).duplicate(), "settlers": int(BT.settlers)}
 		var free: int = game.field.jobless_homes(from_tid).size()
 		print(tag, "%s before the boat: %d families (%d with no job), purse %d, stone %d, wood %d" % [str(fb.name), Play.families(from_tid), free, int(fb.purse), int(fb.stock.get("stone", 0)), int(fb.stock.get("wood", 0))])
-		print(tag, "asked to take 99 settlers -> ", FoundFleet.cannot(game.field, from_tid, BT.cargo, 99, {str(BT.boat): 1}))
-		var need := Voyages.coin_needed(BT.cargo) - int(fb.purse)
+		game.field.boat_plan.settlers = 99
+		print(tag, "asked to take 99 settlers -> ", game.field.load_boat(dock))
+		game.field.boat_plan.settlers = int(BT.settlers)
+		var need := Voyages.coin_needed(BT.cargo) + Coin.cost("fountain") - int(fb.purse)
 		var short_stone := int(BT.cargo.get("stone", 0)) - int(fb.stock.get("stone", 0))
 		if need > 0 or short_stone > 0:
-			print(tag, "first try -> ", FoundFleet.cannot(game.field, from_tid, BT.cargo, int(BT.settlers), {str(BT.boat): 1}))
+			print(tag, "first try -> ", game.field.load_boat(dock) if game.field.load_boat(dock) != "" else "(loads, but the town could not also pay for the well)")
+			game.field.boat_load = {}
 			print(tag, "(the script adds %d coin and %d stone to %s so the boat can be loaded)" % [maxi(0, need), maxi(0, short_stone), str(fb.name)])
 			fb.purse = int(fb.purse) + maxi(0, need)
 			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + maxi(0, short_stone)
-		print(tag, "a well across the sea with no boats -> ", game.field.place_service("fountain", well))
-		var lw := FoundFleet.cannot(game.field, from_tid, BT.cargo, int(BT.settlers), {str(BT.boat): 1})
-		print(tag, "the boat at the dock at %s: %s%s" % [dock.at, Voyages.words(str(BT.boat), BT.cargo, int(BT.settlers)), "" if lw == "" else " REFUSED: " + lw])
+		print(tag, "a well across the sea with no boat loaded -> ", game.field.place_service("fountain", well))
+		var lw: String = game.field.load_boat(dock)
+		print(tag, "the boat is loaded at the dock at %s: %s%s" % [dock.at, Voyages.words(str(BT.boat), BT.cargo, int(BT.settlers)), "" if lw == "" else " REFUSED: " + lw])
 		if lw != "":
 			print(tag, "FAIL")
 			return
@@ -97,7 +101,7 @@ func _play_island(nm: String) -> void:
 		boat_settlers = int(BT.settlers)
 		for tid0 in before:                                    # what the town has once the script's own additions are in
 			before[tid0] = [Play.families(tid0), int(Towns.book(tid0).purse), str(Towns.book(tid0).stock)]
-	var why: String = FoundFleet.send(game.field, from_tid, well, boat_cargo, boat_settlers, {str(Play.cfg.test_boat.boat): 1}).why if second else game.field.place_service("fountain", well)
+	var why: String = game.field.place_service("fountain", well)
 	print(tag, "the well on the spring at %s (the island's own %s), ground %.1f m%s" % [well, T.well, PlotField.height(well.x, well.y), "" if why == "" else " REFUSED: " + why])
 	if why != "":
 		print(tag, "FAIL")
@@ -138,7 +142,10 @@ func _play_island(nm: String) -> void:
 				fb2.purse = maxi(int(fb2.purse), Voyages.coin_needed(cargo2))
 				if Boatyard.on and Boatyard.owned(fb2, str(Play.cfg.test_boat.boat)) == 0:   # the first boat stays with the new town
 					Boatyard.add(fb2, str(Play.cfg.test_boat.boat))
-				var lw2: String = FoundFleet.send(game.field, from_tid, sv.at, cargo2, 0, {str(Play.cfg.test_boat.boat): 1}).why if dock2 != null else "no dock"
+				game.field.boat_plan = {"boat": str(Play.cfg.test_boat.boat), "cargo": cargo2, "settlers": 0}
+				var lw2: String = game.field.load_boat(dock2) if dock2 != null else "no dock"
+				if lw2 == "":
+					lw2 = game.field.send_boat(sv.at)
 				print(tag, "  a second boat is loaded for what the site still wants (%s; the script tops the town's store up)%s" % [Voyages.words(str(Play.cfg.test_boat.boat), cargo2, 0), "" if lw2 == "" else " REFUSED: " + lw2])
 				if not Voyages.list.is_empty():
 					v = Voyages.list[0]
