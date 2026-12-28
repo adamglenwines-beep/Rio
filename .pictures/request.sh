@@ -1,6 +1,5 @@
-AT='/home/user/wt/hand'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+AT='/home/user/wt/wall'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wall'
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/hand-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/hand-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/wall/marks2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wall/old.sh' 'marks' '--qasave=late')
