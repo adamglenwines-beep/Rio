@@ -266,7 +266,7 @@ func _process(_delta: float) -> void:
 
 func _follow(_delta: float) -> void:
 	_larder_marks(_delta)
-	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.goods().has(Track.good)))   # T5: every live food
+	var live_good := CarryNow.is_live(Track.good)               # T5: every live food (O11: and every other good that is carried)
 	var want := Track.on() and (live_good or Gather.has(Track.good))
 	var always := RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
 	if always:
@@ -291,7 +291,7 @@ func _follow(_delta: float) -> void:
 		_rides = {}
 		if RealCarry.on:
 			_paths = {}
-	var numbers := Track.on() and (Track.shows("fish") or (NewTime.on and NewTime.goods().any(func(g): return Track.shows(str(g)))))
+	var numbers := Track.on() and Track.shown().any(func(g): return CarryNow.is_live(str(g)))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
