@@ -1,6 +1,6 @@
 AT='/home/user/wt/livefast'
-DATA=''
-LIMIT=3420
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/livefast/play.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/livefast/play.sh' '4')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/livefast-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/livefast-redraw-out.log'
