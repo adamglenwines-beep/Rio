@@ -323,7 +323,7 @@ func _landroad_test() -> void:
 		opened = await open_panel.call()
 	var l0: String = await line.call()
 	var c0: Dictionary = cost.call()
-	ok = ok and opened and l0.contains("Mule trips")
+	ok = ok and opened and l0.contains("Trips") and str(c0.get("who", "")).contains("mule")
 	out.append("the route panel opened from %s's %s by clicks, stone to %s picked: %s" % [str(b1.name), "dock (Routes page)" if dock != null else "well (Boats tab)", str(b2.name), "yes" if opened else "NO"])
 	out.append("no road: '%s' (%.1f carrier-hours by land)" % [l0, float(c0.get("cost", -1.0))])
 	# the cart road, in three pieces
@@ -348,7 +348,7 @@ func _landroad_test() -> void:
 	opened = await open_panel.call()
 	var l1: String = await line.call()
 	var c1: Dictionary = cost.call()
-	ok = ok and opened and l1.contains("Mule trips") and float(c1.cost) < float(c0.cost)
+	ok = ok and opened and l1.contains("Trips") and str(c1.get("who", "")).contains("mule") and float(c1.cost) < float(c0.cost)
 	out.append("a cart road of %d m with a gap of %d m in the middle: '%s' (%.1f carrier-hours)" % [roundi(road_m), roundi((pts[i1] as Vector2).distance_to(pts[i2])), l1, float(c1.cost)])
 	game.field.plots.add_path(pts.slice(i1, i2 + 1), false, true)
 	var mid: int = game.field.plots.paths.size() - 1
@@ -356,7 +356,7 @@ func _landroad_test() -> void:
 	opened = await open_panel.call()
 	var l2: String = await line.call()
 	var c2: Dictionary = cost.call()
-	var carted: bool = l2.contains("Cart trips") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
+	var carted: bool = l2.contains("Trips") and str(c2.get("who", "")).contains("cart") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
 	ok = ok and opened and carted
 	out.append("the road whole: '%s' (%.1f carrier-hours): %s" % [l2, float(c2.cost), "cart trips, and fewer carrier-hours than before the road" if carted else "NOT BY CART OR NOT CHEAPER"])
 	# by land, set up by clicks
