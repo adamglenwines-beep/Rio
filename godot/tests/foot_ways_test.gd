@@ -391,8 +391,37 @@ func _quay() -> void:
 			if not Breakwall.shapes(f.services[2].pts, 0.15).any(func(q): return Geometry2D.is_point_in_polygon(p, PackedVector2Array(q))):
 				wet = maxf(wet, deep(p))
 	ok(wet <= float(FootWays.cfg.deepest) and e[2] > 20.0, "from the end of the breakwall they walk along it, %.2f m deep" % wet)
+	_kept_ways(store)
 	_writes_nothing(end, store)
 	print("Foot ways: at the quay: %d boats of %d" % [at_quay, spots.size()])
+
+
+## 28 Dec 2026: a way led round houses is kept until something near it changes, and is then the one that would be found afresh.
+func _kept_ways(store: Vector2) -> void:
+	var F := f.feet()
+	var a := store + Vector2(-14, 4)
+	var raw := PackedVector2Array([a, a.lerp(store, 0.5), store])
+	var far := PackedVector2Array([store + Vector2(-60, 40), store + Vector2(-70, 46)])
+	f.walk_facts()
+	var one := F.led_round(raw)
+	F.led_round(far)
+	ok(F._done[0].has(raw) and F._done[0].has(far), "both ways are kept")
+	var mid := a.lerp(store, 0.45)
+	f.plots.houses.append({"poly": [mid + Vector2(-2, -3), mid + Vector2(2, -3), mid + Vector2(2, 3), mid + Vector2(-2, 3)], "m": mid, "pid": "kept", "kind": "row"})
+	F.look_blocks()
+	ok(not F._done[0].has(raw) and F._done[0].has(far), "a house in the way of one: only that one is looked for again")
+	var two := F.led_round(raw)
+	F._done = [{}, {}]
+	ok(two == F.led_round(raw) and two != one, "it goes round the house now (%d points)" % two.size())
+	f.plots.houses.pop_back()
+	F.look_blocks()
+	ok(F.led_round(raw) == one, "the house gone, it is the old way again")
+	F.led_round(far)
+	Levelling.pads.append({"at": far[0], "r": 3.0, "y": 5.0})
+	F.look_blocks()
+	ok(not F._done[0].has(far) and F._done[0].has(raw), "the ground levelled near the other one: that one is looked for again")
+	Levelling.pads.pop_back()
+	F.look_blocks()
 
 
 ## The questions that are asked on several processors at once (Households._ask_ahead) may not write down a single height: two that write at the same
