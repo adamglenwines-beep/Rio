@@ -2,4 +2,4 @@ AT='/home/user/wt/shape'
 DATA=''
 LIMIT=2040
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/works.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/step_works.gd' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/own.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/own_stairs.gd' '--qasave=late')
