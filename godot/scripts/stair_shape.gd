@@ -88,7 +88,7 @@ static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary
 		P = _with_landing(top, out, al, y, go, S, down, land, hint)
 		if P.size() == 1:
 			return P[0]
-	var why := _clear(P, land)
+	var why := _clear(P, land) if go != "straight" else ""          # (straight ones as they always were: a hump of the hill is cut away)
 	if why != "":
 		return {"why": why}
 	return _whole(P, top, out, al, go, S, land)

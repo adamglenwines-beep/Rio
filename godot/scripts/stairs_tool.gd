@@ -511,7 +511,15 @@ func gaps() -> Array:
 
 ## ... and as short lanes for the walking map: come on to at both ends, from no side; no mule and no cart.
 func lanes() -> Array:
-	return on_ground().map(func(F): return {"pts": F.pts, "ys": F.ys, "closed": false, "cart": false, "steps": true, "only_ends": true, "ground": true, "both_ends": F.own.on == "terrace"})
+	return on_ground().map(func(F):
+		var L := {"pts": F.pts, "ys": F.ys, "closed": false, "cart": false, "steps": true, "only_ends": true, "ground": true, "both_ends": F.own.on == "terrace"}
+		if F.has("parts"):                                            # ST2: nobody goes through them from the side ...
+			L["walls"] = (F.parts as Array).map(func(p): return Own.strip((p.top as Vector2) + (p.way as Vector2) * 0.05, p.way, float(p.long) - 0.1, float(p.half) - 0.05))
+		if F.own.on == "lane":                                        # ... nor down the bank beside them
+			var head: Vector2 = F.land.at if F.has("land") else F.top
+			var foot: Vector2 = Shape.foot(F)[0]
+			L["bank"] = [head, foot, float(F.y), head.distance_to(foot) + float(Shape.cfg().bank)]
+		return L)
 
 
 ## The heights people walk at on them: as PlotField._walk_flights.
