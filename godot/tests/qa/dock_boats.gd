@@ -505,6 +505,8 @@ func _PICTURES() -> void:
 ## A page made anew under a mouse that lies still says its word again.
 func _STILL() -> void:
 	var a: int = Towns.ids()[0]
+	Chart.seen.erase("gorgona")                                 # (EXPLORE has charted it)
+	Chart.version += 1
 	await _open(a)
 	Towns.book(a).purse = 200
 	var B: Dictionary = f.boat_book(a).boats
