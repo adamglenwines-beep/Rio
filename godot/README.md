@@ -1589,6 +1589,18 @@ Measured again, v1.504 beside this one, on the same machine. In the town of day 
 
 New check: `tests/qa/between.gd`, with one part for each fault that was mended.
 
+## v1.535 · The dockworker's sack truck
+- **The dockworker's cart is now an old wooden sack truck** (HC2). It has two small wheels with iron rims, a tall back of two bent rails with slats across, an iron plate at the foot and two handles. It is about half a metre wide. The big hand cart looked too big for 5 crates.
+- He tips it back and walks behind it with both hands on the handles, with a load and empty. The wheels turn as he walks and stay on the ground, up and down hill and on piers.
+- **The load tells you what he has, not how many.** Closed crates stand at the bottom and the good lies in an open crate or a basket on top. A small load is one crate, 3 are two crates high, 4 and 5 are three high. The stack ends at about his belt.
+- What does not go in crates: one barrel of wine or one jar of oil by itself, one or two blocks of stone at the bottom, logs standing on end, sacks lying on each other with an open one on top, a table with a stool, tiles in layers. Most loads are tied with a rope.
+- With two or three goods at once, the one he has most of is seen. Click on him for the rest.
+- Only the look has changed: still 5 crates a trip (2 of stone), the same speed, and never over steps. The dockhouse's card now says "sack trucks".
+- The old hand cart still stands at store houses, sheds and shops.
+- To change it: `truck` in `data/cart_loads.json` (what stands on it for each good), `tools/kit/props/sack_truck.py` (the model), `push` in `tools/kit/people/new/holds.py` (his arms). Drawn by `scripts/hand_carts.gd`.
+- Tests: `tests/hand_cart_test.gd` (now also: each load stands on the plate, wheels on the ground, handles in his hands), `tests/qa/hand_carts.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/hc2-sack-truck.jpg` (old beside new in the town), `hc2-loads.jpg` (what is on it for each good).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

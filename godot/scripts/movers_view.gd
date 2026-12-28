@@ -11,7 +11,7 @@ var trips: Array = []
 var _mm := {}                          # kind -> MultiMeshInstance3D
 var build_ms := 0
 var loads: CartLoads = null            # v1.339: what the carts carry, seen in them
-var carts: CartLoads = null            # HC1: the hand carts (hand_carts.gd)
+var carts: CartLoads = null            # HC2: the dockhouse's sack trucks (hand_carts.gd)
 var hands: HandLoads = null            # E2: and what the people carry, in their hands
 var frame_us := 0                      # the last frame's update, in microseconds (for the report)
 
@@ -29,6 +29,7 @@ func _ready() -> void:
 	var people: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
 	people = people.merged((load("res://kit/people/mule.res") as Resource).get_meta("people"))
 	people = people.merged((load("res://kit/people/cart.res") as Resource).get_meta("people"))
+	CartLoads.ready_()
 	loads = CartLoads.new()
 	loads.name = "CartLoads"
 	add_child(loads)
@@ -462,11 +463,11 @@ func _walk_all(_delta: float) -> void:
 				_by[[by, name_]] = Engine.get_process_frames()
 				_out["people"] = int(_out["people"]) + 1
 				continue
-		if g.has("cart"):                                     # HC1: both hands on his cart, laden or empty
+		if g.has("cart"):                                     # HC2: both hands on his sack truck, laden or empty
 			var hold: int = hands.pushes()
 			if hold > 0:
 				look.a += 2.0 * hold
-				carts.push(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)) * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5))), spot), hands.spot(kind, f, mo[1], "push").origin * float(g.tall), float(w.walked), g.get("mix", [str(g.get("good", ""))]), int(g.get("n", 0)), int(LiveFish.cfg.loads.get("handcart", 5)))
+				carts.push(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), spot), float(w.slope), float(w.get("ahead", float(w.slope) * float(CartLoads.cfg.truck.ahead_m))), hands.spot(kind, f, mo[1], "push").origin * float(g.tall), float(w.walked), g.get("mix", [str(g.get("good", ""))]), int(g.get("n", 0)))
 		elif str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
 			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq, Vector3.ZERO, 1.0, seen)
 		_put(put, kind, f, Transform3D(basis, spot), look, far, seen)
