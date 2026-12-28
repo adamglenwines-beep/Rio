@@ -123,7 +123,7 @@ Fill0/1/2.
 - bench_stone, bench_wood, lamp_post, lamp_post_arm;
 - well, fountain_basin (octagonal), trough;
 - steps: 3 or 6 steps, 1.2 or 2.4 m wide, each Plain/SideWall;
-- gate (Closed/Open), cafe_set, planter (geraniums), handcart (Empty/Loaded), sack_truck (Empty; RopeBox/RopeRound = its rope; `sack_truck.py`, no Blender).
+- gate (Closed/Open), cafe_set, planter (geraniums), handcart (Empty/Loaded).
 
 ## Run report (overnight run, 8 Dec 2026)
 
