@@ -181,13 +181,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
-	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
-	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
-		for h in settled.houses:
-			var pid := Play.plot_id(h) if h.kind != "annex" else ""
-			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
-				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -2579,8 +2573,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	services.append(placed)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
-	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
-		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2813,8 +2805,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
-	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
-		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
