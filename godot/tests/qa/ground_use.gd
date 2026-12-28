@@ -3,8 +3,8 @@ const QA := preload("res://tests/qa/qa.gd")
 
 ## LOOK2: the ground shows use. Lines begin with "Use".
 ##   --play --plotdraw --askplots --qa=res://tests/qa/ground_use.gd --qasave=late        (without a window; about a minute)
-##   --out=<dir>  pictures as well (PC renderer), each place old (-was) and new: from Adam's usual height (-far) and close by (-near). --spots=4 --hour=14
-##   --cost       how long a picture takes with it and without, taking turns (--turns=6, --height=usual: only that one)
+##   --out=<dir>  pictures as well (PC renderer), each place oldest (-was), first round (-one) and now: from Adam's usual height (-far) and close by (-near). --spots=4 --hour=14
+##   --cost       how long a picture takes with it and with the first round, taking turns (--against=0: with the oldest) (--turns=6, --height=usual: only that one)
 ## Checked: no plant stands on a lane, on a piazza, in a house, on a dug yard or on the beach; a change somewhere works out only the ground round it, and comes to the same map as all of it anew.
 var m
 var f
@@ -25,6 +25,12 @@ func frames(n: int) -> void:
 func set_to(yes: bool) -> void:
 	StoneRun.set_on("use", yes)
 	m._stone_switched("use")
+
+
+## 0 the oldest ground (v1.508), 1 the first round (v1.512), 2 the second
+func set_round(n: int) -> void:
+	StoneRun.set_on("use2", n != 1)
+	set_to(n > 0)
 
 
 func plants() -> Dictionary:
@@ -58,6 +64,16 @@ func run(m_) -> void:
 	await frames(12)
 	f.finish_steps()
 	print("Use: worked out for the whole sea at the start: %.1f ms, %d squares, %d things" % [cover.use_ms, cover.use_squares, cover.use._have.size()])
+	var kinds := {}
+	for s in f.services:
+		kinds[str(s.kind)] = int(kinds.get(str(s.kind), 0)) + 1
+	print("Use: what stands there: %s; %d houses" % [kinds, f.plots.houses.size()])
+	var way: Array = cover.use._have.keys().filter(func(s): return s[0] == 2)
+	print("Use: %d pieces of track, %.0f m in all; laid, no way found: %s" % [way.size(), way.reduce(func(n, s): return n + (s[1] as Vector2).distance_to(s[2]), 0.0), cover.use_ways])
+	for k in cover.use._ways:
+		var l: PackedVector2Array = cover.use._ways[k][1]
+		say(l.is_empty() or cover.use._among(f, l, f.plots.houses.map(func(h): return [h.m, PackedVector2Array(h.poly), Rect2(h.m, Vector2.ZERO).grow(20.0)]) + f.services.filter(func(s): return PlotField.whole_building(str(s.kind))).map(func(s): return [s.at, PackedVector2Array(PlotField.service_solid(s)), Rect2(s.at, Vector2.ZERO).grow(20.0)]), 8.0), "a way stays within 8 m of the town's things")
+		print("Use: a way of %.0f m: %s" % [(k[0] as Vector2).distance_to(k[1]), "found" if not l.is_empty() else "none (%s)" % ("an end is on steep ground, beach, yard or vines" if cover.use._hard_going(f, PackedVector2Array([k[0]]), 1.0) or cover.use._hard_going(f, PackedVector2Array([k[1]]), 1.0) else "all bows blocked")])
 	var now := plants()
 	for k in ["on a lane", "in a house", "on a piazza", "in a yard", "on the beach", "before a door"]:
 		say(now[k] == 0, "%d of %d plants %s" % [now[k], now.all, k])
@@ -94,10 +110,22 @@ func alone() -> void:
 	for i in a.size():
 		off += 0 if absi(a[i] - cover.use.map[i]) <= 1 else 1
 	say(off == 0, "%d squares differ from the map made from nothing" % off)
-	# in shares of 3 ms
 	cover.use._size = Vector2i.ZERO
 	cover.use._have = {}
 	cover.use.map = PackedByteArray()
+	in_shares("all of it")
+	for turn in 3:
+		for n in [1, 2]:                                      # one house gone, with the first round and with the second, taking turns
+			StoneRun.set_on("use2", n == 2)
+			cover.use.work()
+			h = f.plots.houses.pop_back()
+			in_shares("one house less, round %d," % n)
+			f.plots.houses.append(h)
+			cover.use.work()
+
+
+## In shares of 3 ms, as after a click.
+func in_shares(what: String) -> void:
 	var took := []
 	var done := [false]
 	var t0 := Time.get_ticks_usec()
@@ -109,7 +137,7 @@ func alone() -> void:
 		t0 = Time.get_ticks_usec()
 		f.pace.share(t0 + 3000)
 		took.append((Time.get_ticks_usec() - t0) / 1000.0)
-	print("Use: all of it in %d shares of 3 ms, the longest %.1f ms" % [took.size(), took.max()])
+	print("Use: %s in %d shares of 3 ms, the longest %.1f ms: %s" % [what, took.size(), took.max(), took])
 
 
 ## Where most open ground among houses is used, apart from each other: [middle, side to look from].
@@ -165,19 +193,24 @@ func pictures() -> void:
 	var n := 0
 	var by := places(14).map(func(p): return [see(p, 20.0, -36.0) + see(p, 55.0, -44.0), p])
 	by.sort_custom(func(a, b): return a[0] > b[0])
-	for p in by.slice(0, int(QA.arg("spots", "4"))).map(func(b): return b[1]):
+	var at: Array = by.slice(0, int(QA.arg("spots", "4"))).map(func(b): return b[1])
+	var ways: Array = cover.use._ways.values().map(func(w): return w[1]).filter(func(l): return l.size() > 2)      # and the two longest tracks
+	ways.sort_custom(func(a, b): return a[0].distance_to(a[-1]) > b[0].distance_to(b[-1]))
+	for l in ways.slice(0, 2):
+		at.append(l[l.size() / 2])
+	for p in at:
 		n += 1
 		for v in [["far", 55.0, -44.0], ["near", 20.0, -36.0]]:
 			see(p, v[1], v[2])
 			shots.append([{"target": m.cam.target, "yaw": rad_to_deg(m.cam.yaw), "pitch": rad_to_deg(m.cam.pitch), "dist": m.cam.dist}, "%d-%s" % [n, v[0]]])
-	for turn in ["", "-was"]:
-		set_to(turn == "")
+	for turn in ["", "-one", "-was"]:
+		set_round({"": 2, "-one": 1, "-was": 0}[turn])
 		for h in shots:
 			m.cam.set_view(h[0])
 			await QA.snap(m, "%s/%s%s.jpg" % [out, h[1], turn])
 			var rid: RID = m.get_viewport().get_viewport_rid()
 			print("Use: a picture %s%s: %d triangles, %d draw calls" % [h[1], turn, RenderingServer.viewport_get_render_info(rid, 0, 1) + RenderingServer.viewport_get_render_info(rid, 1, 1), RenderingServer.viewport_get_render_info(rid, 0, 2) + RenderingServer.viewport_get_render_info(rid, 1, 2)])
-	set_to(true)
+	set_round(2)
 
 
 func cost() -> void:
@@ -191,7 +224,7 @@ func cost() -> void:
 		see(p, v[1], v[2])
 		var got := {true: [], false: []}
 		for t in int(QA.arg("turns", "6")):
-			set_to(t % 2 == 0)
+			set_round(2 if t % 2 == 0 else int(QA.arg("against", "1")))
 			m.get_viewport().disable_3d = true                  # the grass is laid again meanwhile, without a picture
 			await frames(90)
 			m.get_viewport().disable_3d = false
@@ -204,4 +237,4 @@ func cost() -> void:
 		var a: Array = got[true]
 		var b: Array = got[false]
 		print("Use: drawing a picture, %s: new %.1f ms (best quarter %.1f), old %.1f ms (%.1f)" % [v[0], a[a.size() / 2], a[a.size() / 4], b[b.size() / 2], b[b.size() / 4]])
-	set_to(true)
+	set_round(2)

@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.520 · Less painted that nobody sees"
+const VERSION := "v1.525 · A piazza floor that people walk on"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -1882,7 +1882,7 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
-	if what == "use" and hill_grass != null:                   # LOOK2
+	if what in ["use", "use2"] and hill_grass != null:                   # LOOK2
 		hill_grass.cover.use.work()
 		hill_grass.cover.replant()
 	if what == "plants" and hill_grass != null:                # X3: the same places with the other plants on them
@@ -2692,7 +2692,7 @@ func _process(delta: float) -> void:
 		var wt := SeaWash.build(get_tree(), field.services, shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 		if wt:
 			valley_water.set_shader_parameter("wash_tex", wt)
-			ShoreWaves.walls(field.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1), wcfg.get("live", {}))   # V14: the calm behind them
+			ShoreWaves.walls(field.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))   # V14: the calm behind them
 	if SeaRocks.redraw_due and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too

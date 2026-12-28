@@ -1471,7 +1471,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			docks += 1 if str(o.kind) == "dock" else 0
 		body.text = "A pier%s, %.1f m long, %s. Fishing families near it land their whole catch here, as at a dock.\nIts harbour: %.0f m of deck in all (%s%d pier%s joined together).%s" % [
 			(" of " + str(Towns.book(int(s.get("town", 0))).name)) if str(Towns.book(int(s.get("town", 0))).name) != "" else "", Piers.length(int(s.get("n", 1))),
-			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a dock or pier",
+			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a breakwall" if str(s.from) == "wall" else "built out from a dock or pier",
 			float(hb.metres), "the dock and " if docks > 0 else "", int(hb.piers), "" if int(hb.piers) == 1 else "s",
 			("\nIt cost %s; deleting it gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if s.kind == "pier" and berths_on and land == "island":   # H2
@@ -1598,7 +1598,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if str(s.kind) != "breakwall":
 			var CL := Piers.line_of(s, dock_length() - Piers.head())
 			cq = (CL.at as Vector2) + (CL.dir as Vector2) * (float(CL.len) + float(harbour_cfg().berths.off))
-		body.text += "\n" + Calm.words(calm_at(cq))
+		body.text += "\n" + (Calm.words(calm_at(cq)) if str(s.kind) != "breakwall" else Calm.wall_words(wall_calm(s)))
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)

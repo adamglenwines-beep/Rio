@@ -87,7 +87,45 @@ static func floor_material(lvl: int, kind := "", tread := false, town_stone := C
 	for k in ["dirt", "edge_earth", "weeds", "track_w", "track_light", "track_smooth", "skirt_gap"]:
 		m.set_shader_parameter(k, float(W[k]))
 	m.set_shader_parameter("weed_col", Color(W.weed_col[0], W.weed_col[1], W.weed_col[2]))
+	_live(m, calm and worn and not tread and S.c == F.slabs.c)
 	return m
+
+
+## LOOK3, second round: large soft differences on a piazza's slabs (piazza_look.json calmer.life).
+static func _live(m: ShaderMaterial, yes: bool) -> void:
+	var V: Dictionary = cfg.calmer.life
+	m.set_shader_parameter("life", 1.0 if yes else 0.0)
+	for k: String in V:
+		if V[k] is float:
+			m.set_shader_parameter(k, V[k])
+	m.set_shader_parameter("grime", Color(V.grime[0], V.grime[1], V.grime[2]))
+
+
+## The same for a floor without an edge of its own that lies in the middle of a piazza (the one round the well).
+static func live_too(m: ShaderMaterial) -> void:
+	m.set_meta("live", true)
+	_live(m, calm and m.get_shader_parameter("col_tex") == load(cfg.floors.slabs.c))
+
+
+## The ways people tread on a piazza: from every stall to the nearest of `from` (its well, its stairs, its lanes) or of the stalls that are joined already. [stall x, z, there x, z]
+static func trodden(stalls: Array, from: Array) -> PackedVector4Array:
+	var out := PackedVector4Array()
+	var left := stalls.duplicate()
+	var on := from.duplicate()
+	while not left.is_empty() and out.size() < WAYS_MOST and not on.is_empty():
+		var best := [INF, 0, Vector2.ZERO]
+		for i in left.size():
+			for q: Vector2 in on:
+				var d := q.distance_squared_to(left[i])
+				if d < best[0]:
+					best = [d, i, q]
+		var p: Vector2 = left.pop_at(best[1])
+		on.append(p)
+		out.append(Vector4(p.x, p.y, best[2].x, best[2].y))
+	return out
+
+
+const WAYS_MOST := 24                              # (as many as shaders/paving.gdshader has room for)
 
 
 ## LOOK3: the slabs' numbers in use, with `calmer` over them while its switch is on.
@@ -107,6 +145,7 @@ static func set_calm(on: bool, mats: Dictionary) -> void:
 			mats[k].set_shader_parameter("parallax_depth", float(S.depth))
 			for n in ["vary", "warm", "joint_dark", "hue_keep", "punch"]:
 				mats[k].set_shader_parameter(n, float(S[n]))
+			_live(mats[k], on and (float(mats[k].get_shader_parameter("wear")) > 0.5 or mats[k].has_meta("live")))
 
 
 static func ready() -> void:

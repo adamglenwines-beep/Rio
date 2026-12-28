@@ -182,7 +182,9 @@ var live_parking := {}                      # L3: house id -> where its boat par
 var _live_sig := ""
 var lane_stone := LaneStone.new()            # S2
 var _cot_sig := {}                       # cistern -> what the last look for spots round it was worked out for
+var _ray := []                              # R1: the line of sight through the pointer: [from, which way]
 var wall_pts := []                          # L4: the corners of the breakwall being drawn
+var wall_bent := []                         # BW1: is the stretch from each to the next one a curve
 var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
 var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
@@ -222,6 +224,9 @@ var _f2_no := 0                          # rebuilds so far
 
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
+@abstract func refresh_soon(replan := false) -> void
+@abstract func soon() -> bool
+@abstract func show_now(s: Dictionary) -> void
 @abstract func walk_facts() -> Dictionary
 @abstract func _walk_marks() -> int
 @abstract func walk_map(on: Households = null) -> Households
@@ -315,9 +320,10 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _ground_y(p: Vector2) -> float
 @abstract func _draw_trade_props() -> void
 @abstract func presses() -> PressYard
-@abstract func calm_blocked(q: Vector2, extra := []) -> bool
 @abstract func calm_at(q: Vector2) -> String
+@abstract func calm_share(q: Vector2, more := PackedVector2Array()) -> float
 @abstract func town_calm(tid: int) -> String
+@abstract func wall_calm(s: Dictionary) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void

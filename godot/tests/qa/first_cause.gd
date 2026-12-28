@@ -26,6 +26,7 @@ func run(m) -> void:
 	for tid in Towns.ids():
 		told(tid)
 	speed()
+	screen(m)
 	if QA.arg("mend", "") != "":
 		mend(step)
 	m.get_tree().quit()
@@ -105,11 +106,13 @@ func told(tid: int) -> void:
 	CardKit.ready()
 	var ids := [tid]
 	for r in ProdFacts.rows(ids, Records.keys(ids)):
+		var was := ProdFacts.said(ids, r)                        # FOOD1: before the finder, and now
 		var M := ProdFacts.mend(ids, r)
-		if M.is_empty() or r.key == "food":
+		if M.is_empty() and was.is_empty() or r.key == "food":
 			continue
-		var S := FirstCause._supply(C, str(r.key))
-		print("Why screen: town %d %s: short %d; the screen: %s (%s); the finder: %s" % [tid, r.key, int(r.short), M.words, M.get("why", ""), str((S.faults as Array).map(func(q): return "%s %s %.0f" % [q.cause, q.good, q.n]))])
+		var S := FirstCause.supply(C, str(r.key))
+		print("Why screen: town %d %s: short %d; %s: %s (%s) -> %s (%s); the finder: %s" % [tid, r.key, int(r.short), "same" if str(was) == str(M) else "OTHER", was.get("words", "-"), was.get("why", ""), M.get("words", "-"), "%s, could %d" % [M.get("why", ""), S.could],
+			str((S.faults as Array).map(func(q): return "%s %s %.0f" % [q.cause, q.good, q.n]))])
 	var one := QA.arg("one", "")
 	var shown := 0
 	for fam in C.fams if one != "" else []:
@@ -126,6 +129,25 @@ func lies(C: Dictionary, g: String) -> Dictionary:
 		if n > 0:
 			out[k.get_slice(":", 0)] = int(out.get(k.get_slice(":", 0), 0)) + n
 	return out
+
+
+## FOOD1: how long the production screen takes to open at each good, without the finder and with it (taking turns).
+func screen(m) -> void:
+	var ui: ProductionUI = m.game_ui.production if m.get("game_ui") != null else m.find_children("*", "ProductionUI", true, false)[0]
+	var ask := FixFacts.facts
+	var ms := [[], []]
+	for turn in 5:
+		for key in Records.keys([Towns.active]):
+			for w in 2:
+				FixFacts.facts = ask if w == 1 else Callable()
+				var t0 := Time.get_ticks_usec()
+				ui.open(str(key))
+				ms[w].append((Time.get_ticks_usec() - t0) / 1000.0)
+				ui.close()
+	FixFacts.facts = ask
+	for a in ms:
+		a.sort()
+	print("Why time: the screen opens in %.1f ms before, %.1f ms now (middle of %d); the longest %.1f and %.1f" % [ms[0][ms[0].size() / 2], ms[1][ms[1].size() / 2], ms[0].size(), ms[0][-1], ms[1][-1]])
 
 
 func speed() -> void:
