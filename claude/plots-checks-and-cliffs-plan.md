@@ -497,7 +497,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - Words and pictures as in the art guide: icon first, few words. One version, then his feedback.
 - [x] **S1b · done 28 Dec (`docs/code-index.md`, 5013 functions; made anew with each version) · An index of the code, made by a script.** `tools/run/code_index.py` writes `docs/code-index.md`: every file in `godot/scripts`, its size, the first line of its own description, and its functions with their line numbers. Run it with each
   published version. One helper on Sonnet, low or medium; no judge, no version of its own. Helpers search it (`grep`), they do not read it whole.
-- [ ] **S2 · go, but only at the right moment · The biggest files split by subject** ("I also want to do 4 when advisable or when a good time to do so"). Six of 222 files are over 100,000 bytes: `field/field_drawing.gd`, `plot_field.gd`,
+- [x] v1.531, v1.532 **S2 · go, but only at the right moment · The biggest files split by subject** ("I also want to do 4 when advisable or when a good time to do so"). Six of 222 files are over 100,000 bytes: `field/field_drawing.gd`, `plot_field.gd`,
   `field/field_harbour.gd`, `field/field_screens.gd`, `main.gd`, `field/field_daily.gd`.
   - **The right moment is when all of these are true:** O11, O6 and O12 are out; no helper has unfinished work in the code and no side branch waits to be merged; and there is enough usage left to finish. Before K6, as versions of their own. If the moment does
     not come in this run, leave it open and say so in the handover.

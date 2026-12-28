@@ -1547,6 +1547,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Checks:** `tests/qa/day_end.gd` (new): `--what=times` measures the end of the day, `--what=same` gives one word a day for all a saved game holds; `--do=save`, `click`, `speed` or `new` does that in the middle, `--noon` does it at midday instead.
 - Mended with it: right after loading the game wrote an error into its log, because the numbers of the store house had not been read yet.
 
+## v1.531 · Big files split, part 1
+Nothing changes in the game. The biggest script files are split by subject, so that a place is found sooner and jobs done side by side clash less.
+- The file that drew the town is now four: the ground (lanes, back yards, the feet of houses), the piazzas, the buildings, and what is drawn over the town (plans, previews, marks).
+- The town's main file is now four: walking and heights, placing and taking away, plots by the player's hand, and the rest (working the town out anew, the mouse and the keys).
+- Every function was moved whole, with its comments. A new small check, `tools/run/split_check.py`, compares the old file with the new ones and finds anything lost, changed or doubled: 0 faults.
+- The scripted game ends exactly as before, day by day and house by house.
+- The check for a clean new game now looks at the shared values of these files too.
+
+## v1.532 · Big files split, part 2
+Nothing changes in the game. This is the second and last part of splitting the biggest script files by subject.
+- The harbour's file is now three: the harbour itself (docks, piers, ramps, breakwalls and quays), the towns' boats, and boats to other places (outposts, founding, exploring, routes, the trading ship).
+- The file of the daily rules is now two: the live goods with the ways that carriers go, and the rest of each day.
+- The file of the screens is now two: the cards, and the top bar with buttons, hints and questions.
+- The scene's file is now two: the land (islands, rocks, terraces, the signs on the map), and the rest (starting up, light and sky, the test switches).
+- Every function was moved whole, with its comments, and `tools/run/split_check.py` finds nothing lost, changed or doubled.
+- The largest file of the six was 276 KB; the largest of the new ones is 111 KB. The list of the town's files, in their order, stands at the top of `field_base.gd`.
+- The scripted game ends exactly as before, day by day and house by house.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
