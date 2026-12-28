@@ -10,13 +10,11 @@ extends RefCounted
 const Fills := preload("res://scripts/gap_fills.gd")
 const Ground := preload("res://scripts/gap_ground.gd")
 const View := preload("res://scripts/gap_view.gd")
-const PlaceGround := preload("res://scripts/place_ground.gd")
 const PANEL := "GapPanel"
 
 var f: PlotField
 var ground: Ground
 var view: View
-var round: PlaceGround                      # FS1: the ground round placed buildings
 var last := []                              # what Ctrl+Z takes back: [{"built", "was"}] since the tool was picked
 var picked := {}                            # the gap (or the filled one) whose pictures are open
 var _shown := ""
@@ -30,7 +28,6 @@ func _init(field: PlotField) -> void:
 	Suits.ready()
 	ground = Ground.new(field, Fills.cfg)
 	view = View.new(field)
-	round = PlaceGround.new(field)
 
 
 func on() -> bool:
@@ -270,7 +267,6 @@ func _changed(t: String) -> void:
 	ground.forget()
 	FreezeLog.cause("a gap filled")
 	f.sync_pads()                                              # N5c: the ground is level and the filling stands there at once, the town follows over the next pictures
-	round.make_room()                                          # FS1
 	view.draw(true)
 	f.refresh_soon()
 	_say(t)
@@ -419,13 +415,13 @@ func solid() -> Array:
 
 
 func covers(p: Vector2) -> bool:
-	return not Fills.made.is_empty() and not Fills.at(p).is_empty() or Fills.around.any(func(m): return (m.at as Vector2).distance_squared_to(p) < 900.0 and Fills.covers(m, p))      # (FS1: only for what is drawn)
+	return not Fills.made.is_empty() and not Fills.at(p).is_empty()
 
 
 ## The floors of the filled gaps within so many metres of a spot, for the keys of what is strewn beside steps.
 func beside(p: Vector2, by: float) -> Array:
 	var out := []
-	for m in Fills.all():
+	for m in Fills.made:
 		for F in m.floors:
 			if PiazzaShape.edge_dist(F.poly, p) < by:
 				out.append(F.poly)
@@ -435,7 +431,7 @@ func beside(p: Vector2, by: float) -> Array:
 ## The same along a lane.
 func by_line(pts: PackedVector2Array, by: float) -> Array:
 	var out := []
-	for m in Fills.all():
+	for m in Fills.made:
 		for F in m.floors:
 			if (F.poly as PackedVector2Array).size() > 2 and not Geometry2D.intersect_polyline_with_polygon(pts, Geometry2D.offset_polygon(F.poly, by)[0]).is_empty():
 				out.append(F.poly)
