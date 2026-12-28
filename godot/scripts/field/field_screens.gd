@@ -439,89 +439,6 @@ func _group_test_switches() -> void:
 	print("Test tools: %d of %d depth-run switches grouped" % [moved, wanted])
 
 
-## The dock's panel for founding a town by boat: the boat, its cargo, the settlers, and Load.
-func _boat_panel(s: Dictionary, into: Control) -> void:   # (into: the dock card's page, UI1)
-	Voyages.ready()
-	var p := boat_plan_now()
-	var tid := int(s.get("town", 0))
-	var B: Dictionary = Voyages.cfg.boats[p.boat]
-	var head := GameUI.style_label(Label.new(), "heading")
-	head.text = "Found a town by boat"
-	into.add_child(head)
-	var how := GameUI.style_label(Label.new(), "quiet")         # overnight 4: how it goes, in one line
-	how.text = str(Founding.cfg().get("how", {}).get("line", "How: choose a boat and what it carries, press Load, then Build > Well on a spring of a charted island."))
-	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	how.custom_minimum_size.x = 320
-	how.name = "HowToFound"
-	into.add_child(how)
-	Routes.ready()
-	for st in town_sites():                                    # N37: what a town being built still waits for
-		if bool(town_sites()[st].site.get("boat", false)) and boat_load.is_empty():
-			var sl := GameUI.style_label(Label.new(), "text")
-			sl.text = site_wants_line(st) + (" Load a boat here, then send it there." if site_wants(st) != "" else "")
-			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sl.custom_minimum_size.x = 320
-			sl.name = "Wants_%d" % st
-			into.add_child(sl)
-	var again := func(): _fill_service_popup(s)
-	if not boat_load.is_empty():
-		var lt := GameUI.style_label(Label.new(), "text")
-		lt.text = "Loaded: %s.\nFor a new town: choose Build, then Well, and click a spring. The boat sails there." % [Voyages.words(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers))]
-		into.add_child(lt)
-		for st in town_sites():                                  # N37: a second and a third boat to a town being built
-			if bool(town_sites()[st].site.get("boat", false)):
-				var w := site_wants(st)
-				var tb := GameUI.style_button(_button(into, " Send it %s " % (str(Routes.cfg.site.words.send) % [site_name(st), w] if w != "" else "to " + site_name(st)), "The boat sails to the town that is being built there.", func():
-					var why := send_boat(Towns.book(st).at)
-					if why != "" and game_ui:
-						game_ui.toast(why)
-					again.call()))
-				tb.name = "SendTo_%d" % st
-				tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		GameUI.style_button(_button(into, " Unload the boat ", "Nothing has left the town yet; this only empties the boat.", func():
-			boat_load = {}
-			again.call())).name = "BoatUnload"
-		return
-	var names: Array = Voyages.cfg.boats.keys()
-	var bb := GameUI.style_button(_button(into, " Boat: %s (holds %d, takes %d settler famil%s) " % [str(B.name), int(B.hold), int(B.seats), "y" if int(B.seats) == 1 else "ies"], "Press for the next kind of boat.", func():
-		p.boat = names[(names.find(p.boat) + 1) % names.size()]
-		again.call()))
-	bb.name = "BoatKind"
-	bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var rows := []
-	for g in Voyages.cfg.cargo:
-		rows.append([g, str(Voyages.cfg.cargo[g].name).left(1).to_upper() + str(Voyages.cfg.cargo[g].name).substr(1), int(p.cargo.get(g, 0)), int(Voyages.cfg.step[g])])
-	rows.append(["settlers", "Settler families", int(p.settlers), 1])
-	for r in rows:
-		var row := HBoxContainer.new()
-		into.add_child(row)
-		var change := func(by: int):
-			if str(r[0]) == "settlers":
-				p.settlers = clampi(int(p.settlers) + by, 0, int(B.seats))
-			else:
-				p.cargo[r[0]] = maxi(0, int(p.cargo.get(r[0], 0)) + by)
-			again.call()
-		GameUI.style_button(_button(row, " − ", "Less.", change.bind(-int(r[3])))).name = "Less_" + str(r[0])
-		GameUI.style_button(_button(row, " + ", "More.", change.bind(int(r[3])))).name = "More_" + str(r[0])
-		var lab := GameUI.style_label(Label.new(), "text")
-		lab.text = " %s: %d" % [str(r[1]), int(r[2])]
-		row.add_child(lab)
-	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
-	var F: Dictionary = Founding.cfg()
-	var st := GameUI.style_label(Label.new(), "text")
-	st.text = "Hold: %d of %d units (coin takes no room). Costs %d coin now.\nA new town's site wants %d stone and %d coin.%s" % [Voyages.units(p.cargo), int(B.hold), Voyages.coin_needed(p.cargo), int(F.stone), int(F.coin), "" if why == "" else "\n" + why]
-	into.add_child(st)
-	var lb := GameUI.style_button(_button(into, " Load the boat ", "Then choose where it lands: build a well on a spring, on this island or another.", func():
-		var lw := load_boat(s)
-		if lw != "" and game_ui:
-			game_ui.toast(lw)
-		elif game_ui:
-			game_ui.toast("The boat is loaded. Now choose Build, then Well, and click a spring where the new town shall stand.")
-		again.call()))
-	lb.name = "BoatLoad"
-	lb.disabled = why != ""
-
-
 ## Plan T1 (v1.201): what a town has promised to building already under way: {good: n}. Houses the player has
 ## approved to move up (their upgrade's goods) and the stone its founding sites still want. Everything else is
 ## paid at once when it is built, so it is never owed.
@@ -844,8 +761,6 @@ func bar_facts(tid: int) -> Dictionary:
 	for sv in services:
 		if sv.has("outpost") and int(sv.outpost.home) == tid:
 			(doing.get_or_add(str(sv.outpost.boat), []) as Array).append("1 serving an outpost camp")
-	if not boat_load.is_empty() and int(boat_load.from) == tid:
-		(doing.get_or_add(str(boat_load.boat), []) as Array).append("1 loaded for a new town")
 	var away := Chart.boats_away(tid)
 	for t in Chart.trips:                                      # N37: a boat on its way home from a route that is over
 		if int(t.from) == tid and t.has("home"):
@@ -1005,6 +920,28 @@ func answer_second(at: Vector2, choice: String) -> String:
 	return why
 
 
+## UI6: a new town's well on a spring that no lane reaches (across the sea, or behind a cliff): the dock card opens on its New town page with that spring chosen. False: not such a spot.
+func _over_sea(spot: Vector2) -> bool:
+	if not Founding.by_well(place_kind):
+		return false
+	var why := place_service(place_kind, spot, true, true)
+	if why != str(Founding.cfg().how.sea) and why != str(plots.cfg.lane.cliff.spring_words):
+		return false
+	var tid := Towns.active if bool(Towns.book(Towns.active).founded) else 0
+	var q := FoundFleet.spot(self, tid, Households.place_check(place_kind, spot, springs(), services).get("at", spot))
+	if q.is_empty():
+		return false
+	if _dock_of(tid) == null:
+		note = str(Founding.cfg().how.no_dock) % str(Towns.book(tid).name)
+		if game_ui:
+			game_ui.toast(note)
+		_status()
+		return true
+	FoundFleet.choose(self, tid, q)
+	open_new_town(tid)
+	return true
+
+
 func _ask_second(spot: Vector2) -> void:
 	var q := second_question(place_kind, spot)
 	if q.is_empty():
@@ -1022,7 +959,7 @@ func _ask_second(spot: Vector2) -> void:
 	var at: Vector2 = q.at
 	var done := func(choice: String) -> void:
 		_close_second()
-		if choice == "":
+		if choice == "" or (choice == "town" and _over_sea(at)):   # UI6: boats bring a new town over the sea: the dock card's New town page
 			return
 		note = answer_second(at, choice)
 		_ghost = {}
@@ -1300,11 +1237,10 @@ func close_picker() -> void:
 	terraces().picked = 0
 	if picker:
 		picker.visible = false
-		for nm in ["DockCard", "StoreCard"]:                      # UI1: closed, nothing of the big card is left to work anything out
-			var big := picker_box.get_node_or_null(nm)
-			if big != null:
-				picker_box.remove_child(big)
-				big.queue_free()
+		var big := picker_box.get_node_or_null("DockCard")       # UI1: closed, nothing of the big card is left to work anything out
+		if big != null:
+			picker_box.remove_child(big)
+			big.queue_free()
 	_draw_preview()
 
 
@@ -1330,8 +1266,6 @@ func _fill_picker() -> void:
 	if h == null:
 		if terraces().picked > 0 and not Terraces.wall(terraces().picked).is_empty():   # K7: a wall's card too
 			open_terrace(Terraces.wall(terraces().picked))
-			return
-		if picker_box.has_node("StoreCard"):                      # UI4
 			return
 		if picker_box.has_node("DockCard"):                       # UI1: so does the dock's; it looks for itself whether its dock still stands
 			return
@@ -1467,35 +1401,17 @@ func open_dock_card(s, tid: int) -> void:
 	picker.reset_size()
 
 
-## UI4: the store house's own card (scripts/cards/store_card.gd); the dockhouse, a store too, has the same.
-func open_store_card(s: Dictionary) -> void:
-	terraces().picked = 0
-	carrier_open = {}
-	_card_for = ""
-	for c in picker_box.get_children():
-		picker_box.remove_child(c)
-		c.queue_free()
-	picker_box.custom_minimum_size.x = 0
-	var plain := picker.get_theme_stylebox("panel")
-	picker.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	Households.ready()
-	if Towns.active != int(s.get("town", 0)):
-		show_town(int(s.get("town", 0)))
-	popup_at = Vector3(s.at.x, height(s.at.x, s.at.y) + 2.0, s.at.y)
-	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	picker.grow_horizontal = Control.GROW_DIRECTION_END
-	picker.grow_vertical = Control.GROW_DIRECTION_END
-	StoreCard.open(self, picker_box, s).tree_exiting.connect(func() -> void: picker.add_theme_stylebox_override("panel", plain))
-	picker.visible = true
-	picker.reset_size()
+## UI6: the dock card of a town, on its New town page.
+func open_new_town(tid: int, dock = null) -> void:
+	if tool != "select":
+		set_tool("select")
+	dock_tab = "found"
+	open_dock_card(dock if dock != null and services.any(func(s): return is_same(s, dock)) else _dock_of(tid), tid)
 
 
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to delete it.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
-		return
-	if StoreRules.on() and StoreRules.is_kind(str(s.kind)) and not s.has("site") and LiveFish.on() and LiveFish.towns.has(int(s.get("town", 0))):   # UI4
-		open_store_card(s)
 		return
 	if is_dock_card(s):                                        # UI1: a card of its own (scripts/cards/dock_card.gd)
 		open_dock_card(s, int(s.get("town", 0)))
@@ -1546,12 +1462,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 			var onway := Voyages.list.filter(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5)
 			body.text += "\nIts goods come by boat from %s." % str(fbk.name)
 			for v in onway:
-				body.text += "\n%s: %s. %s." % ["Loading" if v.has("loading") else "On its way", Voyages.words(str(v.boat), v.cargo, int(v.settlers)), "It sails when all of it is on the quay" if v.has("loading") else "There " + SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))]
+				body.text += "\n%s: %s. %s." % ["Loading" if Voyages.waits(v) else "On its way", Voyages.words(str(v.boat), v.cargo, int(v.settlers)), "It sails when all of it is on the quay" if Voyages.waits(v) else "There " + SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))]
 			var routed := Routes.list.filter(func(r): return int(r.to) == int(s.get("town", -1)))   # N37
 			for r in routed:
 				body.text += "\n" + route_lines(r, town_names())
 			if onway.is_empty() and routed.is_empty():
-				body.text += "\nNo boat is on its way. Load one at a dock of %s, then click this site and send it here." % str(fbk.name)
+				body.text += "\nNo boat is on its way. Send boats from %s." % str(fbk.name)
 			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
 		elif true:
 			body.text += "\nEach rent day carriers bring up to %d stone and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
@@ -1726,13 +1642,17 @@ func _fill_service_popup(s: Dictionary) -> void:
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lb.text = " %s  %s, %d m by lane%s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), store_link_words(store_mine, l)]
 		lb.name = "Supply_%d" % int(l.stall)
-	if s.has("site") and bool(s.site.get("boat", false)) and not boat_load.is_empty():   # J3: another boat for this site
-		var sb := GameUI.style_button(_button(picker_box, " Send the loaded %s here " % str(Voyages.cfg.boats[boat_load.boat].name), "The boat waiting at the dock sails to this site.", func():
-			var swhy := send_boat(s.at)
-			if swhy != "" and game_ui:
-				game_ui.toast(swhy)
-			_fill_service_popup(s)))
-		sb.name = "SendBoat"
+	if s.has("site") and bool(s.site.get("boat", false)) and not HarbourSite.is_one(s) and not site_wants_left(int(s.get("town", 0))).is_empty():   # J3, UI6: more boats for this site
+		var by := int(s.site.get("from", 0))
+		if _dock_of(by) != null:
+			var sb := GameUI.style_button(_button(picker_box, " %s " % str(Founding.cfg().how.send), "The dock's New town page opens with this place.", func():
+				for q in FoundFleet.spots(self, by):
+					if int(q.site) == int(s.town):
+						fleet_plan = {}
+						FoundFleet.choose(self, by, q)
+						open_new_town(by)
+						return))
+			sb.name = "SendBoat"
 	if s.has("outpost"):                           # J5: the boat and the workers
 		var o2: Dictionary = s.outpost
 		var B2: Dictionary = Outposts.cfg.boats[o2.boat]
@@ -2967,15 +2887,14 @@ func how_to_play() -> String:
 
 ## N42: [plots approved, those with a family in them] of one town: the goal card names one town and counts that one.
 func plots_of(tid: int) -> Array:
-	return [_usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h) and (not Towns.on or plot_town(h) == tid)).size(),
+	var ws := Towns.wells(services)       # (O15: asked for once, not for each plot)
+	return [_usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h) and (not Towns.on or plot_town(h, ws) == tid)).size(),
 		Play.homes.keys().filter(func(id): return not Towns.on or int(Play.home_town.get(id, 0)) == tid).size()]
 
 
 ## The line that goes with the chosen tool, for the game's tool bar (U1).
 func tool_hint() -> String:
 	var t := ""
-	if deliver_view != null and not deliver_view.job.is_empty():   # UI4
-		return str(deliver_view.job.ask)
 	if deliver_view != null and deliver_view.is_open():       # O12
 		return DeliverView.W("ask").replace("{good}", Records.name_of(deliver_view.good).replace(" (placeholder)", "").to_lower())
 	if tool == "draw" and cart_mode and drawing.is_empty():   # carts plan D1
@@ -2992,6 +2911,8 @@ func tool_hint() -> String:
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
+	elif tool == "spring":                                    # UI6
+		t = str(Founding.cfg().how.pick)
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "gaps":                                      # N14, N15
@@ -3057,6 +2978,8 @@ func _status() -> void:
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "gaps":                                      # N14, N15
 		t = gaps().hint() + ("\n" + note if note != "" else "")
+	elif tool == "spring":                                    # UI6
+		t = str(Founding.cfg().how.pick)
 	elif tool == "logistics":                                 # R1
 		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:

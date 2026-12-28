@@ -1339,19 +1339,6 @@ func _place_popup() -> void:
 		p.reset_size()
 		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
 		return
-	if field.picker_box.has_node("StoreCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
-		p.reset_size()
-		p.position = Vector2(view.x - p.size.x - 12.0, minf(under_clock() + 6.0, view.y - p.size.y - 4.0)).round()
-		var to_left: float = field.cam.unproject_position(field.popup_at).x - (p.position.x - 60.0)
-		if str(p.get_meta("slid_for", "")) != "store" and field.cam.get("target") != null:
-			p.set_meta("slid_for", "store")
-			if to_left > 0.0:
-				var r: Vector3 = field.cam.global_transform.basis.x
-				var per: float = absf(field.cam.unproject_position(field.popup_at + r).x - field.cam.unproject_position(field.popup_at).x)
-				var stood: Vector3 = field.cam.target
-				field.cam.target += Vector3(r.x, 0.0, r.z).normalized() * to_left / maxf(per, 0.5)
-				_slid = [stood, field.cam.target]
-		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
 	var half := 60.0                                       # how wide the thing is on screen, roughly

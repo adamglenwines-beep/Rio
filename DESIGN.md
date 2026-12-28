@@ -751,16 +751,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   its house, and families fetch their piece at its door. With less than 60 timber in stock only pieces that a family is due are made, none to keep or to sell.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
-  A stall is never full (a market's daily limit stops loads to it); a store house can be (next point).
-- **A store house has room for only so much (SH1, 28 Dec 2026, Adam).** 100 spaces at level 1, 200 at level 2, shared by all goods; stone takes 2. The
-  dockhouse, a store too, has 100, 150, 200 and 300 by its level. What is above that is never thrown away: the store only takes nothing more in.
-  Each good has a range: below the first number it is fetched, up to the second, and then nobody sets out for it until there is less than the first again.
-  The usual ranges need no care: together they leave room for every good, and what the player keeps back of a good (Production screen) comes on top. A good
-  can be forbidden; what is there stays until it is used. *Who fills a store waits for a full load*, unless the store has none of it, the food would spoil that
-  night, or the maker has no room left. Goods no store takes go straight to the stalls that need them. "Supplied by" and "Deliver to" are the same table as
-  the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
-  store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
-  `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
+  No place is ever full; a market's daily limit stops loads to its stalls.
 - **"Deliver to" is chosen on the map (O12, Dec 2026).** The button on the card takes most of the map's colour away. Only
   the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
   trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
@@ -809,6 +800,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - An island the camera is away from is drawn as one coarse piece made by the game from the same ground file.
 - **A town on another island is founded by boat** (v1.91): the player loads a boat at a dock with stone, coin,
   food and settler families, and builds the new well on a spring; the load founds the town when it lands.
+  **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
+  it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
+  missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
