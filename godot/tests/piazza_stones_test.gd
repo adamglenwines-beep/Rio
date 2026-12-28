@@ -32,6 +32,8 @@ func _init() -> void:
 	ok(new.get_shader_parameter("tint") == old.get_shader_parameter("tint") and new.shader == old.shader, "the floor's own colour and its shader stay")
 	ok(said(made[true].floor_3_cobbles) == said(made[false].floor_3_cobbles), "cobbles are not touched")
 	ok(new.get_shader_parameter("life") == 1.0 and old.get_shader_parameter("life") == 0.0 and made[true].floor_3_cobbles.get_shader_parameter("life") == 0.0, "the large soft differences: only on the new slabs")
+	var V: Dictionary = StoneWall.cfg.calmer.life
+	ok(new.get_shader_parameter("lift") == Vector3(V.lift[0], V.lift[1], V.lift[2]) and V.lift.min() >= 1.0, "the third round's lift reaches the floor, and never darkens it")
 	StoneWall.calm = true
 	ok(StoneWall.floor_material(3, "slabs", false, Color(0, 0, 0, 0), false).get_shader_parameter("life") == 0.0, "... and only on a piazza, not beside a building or on the steps")
 	var ways := StoneWall.trodden([Vector2(10, 0), Vector2(4, 0), Vector2(0, 9)], [Vector2.ZERO])

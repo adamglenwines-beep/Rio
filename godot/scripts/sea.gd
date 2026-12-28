@@ -443,7 +443,7 @@ func calm_at(p: Vector2) -> float:
 	var u := clampf((p.x - shore_rect.x) * shore_rect.z, 0.0, 1.0) * (shore_img.get_width() - 1)
 	var v := clampf((p.y - shore_rect.y) * shore_rect.w, 0.0, 1.0) * (shore_img.get_height() - 1)
 	var sd := shore_img.get_pixel(int(u), int(v)).r
-	return lerpf(shore_min, 1.0, smoothstep(calm_from, calm_to, sd)) * (ShoreWaves.left(p, shore_rect) if map_spot.is_valid() else 1.0)      # (BW1: less behind walls)
+	return lerpf(shore_min, 1.0, smoothstep(calm_from, calm_to, sd))
 
 
 ## Y5 (26 Dec 2026): the highest the water can come at a spot: every wave at its top at once, in a set of high ones. It does not change with the clock, so the

@@ -457,4 +457,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.526 | Curved breakwalls with piers | [from above](../docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/bw1-piers.jpg) | A post or kerb where the boardwalk leaves the wall; calm water |
 | v1.527 | Hand carts at the dock | [in the town](../docs/progress/adam-feedback-2026-12-28/hc1-hand-carts.jpg), [the loads](../docs/progress/adam-feedback-2026-12-28/hc1-the-carts-close.jpg) | He sets the cart down and loads it |
 | v1.528 | Boxes and messages out of the way; gap pictures | [cards](../docs/progress/adam-feedback-2026-12-28/fix1-cards.jpg), [gap pictures, old above new](../docs/progress/adam-feedback-2026-12-28/fix1-gap-pictures.jpg) | A lighter lemon tree picture |
+| v1.529 | Calm bay behind a breakwall | [before and now](../docs/progress/adam-feedback-2026-12-28/bw1-calm-bay.jpg), [boats inside](../docs/progress/adam-feedback-2026-12-28/bw1-calm-boat.jpg) | A smoother surface in the deep part of a bay |
 <!-- looks rows end -->
