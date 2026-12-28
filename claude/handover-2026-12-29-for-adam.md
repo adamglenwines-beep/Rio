@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.493).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.492).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -33,7 +33,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.491, buildings on a quay (KA9).** Build menu, pick a building, point at a quay. It goes to the nearest spot with room; red says why there is none. R and T turn it. [Six pictures](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg).
   - **Not on a quay:** houses; wells (they stand on a spring); piazzettas, the boatyard, outposts and salt pans (they need their own ground); the olive press (a house does that work); docks, piers, breakwalls, boat ramps and dockhouses (they start from the shore or the quay's edge).
 - **v1.492, everybody takes the shortest way (N5b).** Place stairs where they really shorten a trip: people use them at once. Before, 46 of 99 people went on by their old way; now everybody takes the shortest, apart from a few metres at a door. [Picture](../docs/progress/adam-feedback-2026-12-28/n5b-people-on-stairs.jpg).
-- **v1.493, the stop after stairs and ramps (N5c).** They stand there at once. The longest single stop went from about 0.12 to 0.04 seconds (late test town, cloud machine, both versions taking turns).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -174,7 +173,6 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **N5, what falls short:** a click stops the game for a moment: about 0.07 s for stairs and 0.09 s for a ramp on a quiet cloud machine in a late town (the half second named before came from a busy machine); longer on your PC in a big town. Stairs help only where people really walk: your arrows get shorter only a little, or not at all, depending on the place. "Steps into a ramp" at roads and terraces mostly says no, because the ground is too steep. They cannot lead up to the new building terraces yet.
 - **KA9, what falls short:** the two churches need a quay about 17 m deep, close to the deepest the game allows. A small quay is soon full. The pointed tip of a quay takes nothing. Not tried: a cart driving off a quay, work in a mill or salting house there, and changing a quay that has a building on it.
 - **N5b, what falls short:** stairs that shorten nobody's trip stay empty: 5 of the 10 flights in the test. The tool does not say so before you click, because a first try at guessing it was wrong. The goods arrow of a cart load still shows the way on foot. A cart in real play was not seen: none gets anywhere in the test town.
-- **N5c falls short in three small ways.** Stairs taken away from a piazza or quay go after about 0.4 seconds, not at once. The first click after loading still has one short stop of about 0.08 seconds, two seconds later. The town takes about two seconds to follow, as before; the picture moves meanwhile. Not yet timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -221,7 +219,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.490 | N5 | Opus 5.6, high | 29 / 157 | 3.4 | 1 | **366,000** |
 | v1.491 | KA9 | Opus 5.6, high | 18 / 97 | 2.3 | 1 | **366,000** |
 | v1.492 | N5b | Opus 5.6, medium | 11 / 60 | 1.5 | 1 | **362,000** |
-| v1.493 | N5c | Opus 5.6, high | 37 / 297 | 6.6 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
