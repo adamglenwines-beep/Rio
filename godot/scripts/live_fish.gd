@@ -748,13 +748,9 @@ static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Di
 	n = mini(n, cap)
 	if e.fill >= 0:                                            # O11 step 4: plain cloth, luxuries, salted fish: the stall is filled up to so many, the rest stays in the stock
 		n = mini(n, StockLive.wanted(T, e.to, e.goods[0], e.fill))
-		if n > 0 and e.keep_back > 0:                            # step 5: what the player keeps back stays
-			n = mini(n, StockLive.spare(T, e.goods[0], e.keep_back))
 	if n <= 0 or not WhoCarries.any_free(T, e.groups, t):
 		return {}
-	var all: bool = e.supply and n < held_food(T, e.from, e.goods[0])   # (step 5: no more than that is wanted there, so nobody waits for more to come)
-	var helped: bool = not e.own or t >= WorksLive.fetch_hour(T, e.to, e.goods[0]) - 0.0001
-	var c := WhoCarries.pick(T, e.groups, n, not all and D.coming(e.from, e.goods[0], t), t, helped)
+	var c := WhoCarries.pick(T, e.groups, n, D.coming(e.from, e.goods[0], t), t)
 	if not c.is_empty():
 		c["most"] = mini(int(c.room), cap if e.fill < 0 else n)
 	return c
