@@ -1,5 +1,5 @@
-AT='/home/user/wt/who'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-whorv'
-LIMIT=2400
+AT='/home/user/wt/asset'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/who/rv/rest.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/who/rv/rest.sh' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/asset/gnew.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/gp.sh' 'new')
