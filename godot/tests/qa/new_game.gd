@@ -11,6 +11,7 @@ const KEPT := {
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"own_stairs cfg",    # (N5)
 		"card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks",    # (UI1: words and colours, fonts, pictures)
+		"dock_found _crate_pic", "found_facts _mix", "found_facts _mix_for",    # (UI6: a picture; the boats that carry a load, kept under everything they come from)
 		"suits cfg", "gap_fills cfg", "gap_plants plants", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
 		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 

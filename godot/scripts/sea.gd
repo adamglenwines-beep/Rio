@@ -460,8 +460,6 @@ func highest_at(p: Vector2) -> float:
 ## boat rides the surface that is drawn, not waves nobody can see. false = every wave, as before.
 func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 	_numbers_now()
-	if _own != null:
-		return _own.height_at(p, t if t >= 0.0 else _clock, drawn)
 	if t < 0.0:
 		t = now()
 	var q := p
@@ -505,7 +503,6 @@ func _numbers_now() -> void:
 	if _n_frame == Engine.get_process_frames():
 		return
 	_n_frame = Engine.get_process_frames()
-	_own = null
 	if mat == null:
 		return
 	var v = mat.get_shader_parameter("polish_on")
@@ -514,14 +511,6 @@ func _numbers_now() -> void:
 	_n_far_from = float(v) if v != null else 400.0
 	v = mat.get_shader_parameter("wave_far_to")
 	_n_far_to = float(v) if v != null else 1000.0
-	if SeaNative.ready():                                    # O15 trial
-		if _native == null:
-			_native = SeaNative.new()
-		_own = _native.picture(self)
-
-
-var _native: SeaNative                  # O15 trial: the same sums in C++; null = the scripts do them
-var _own: RefCounted
 
 
 ## Issue 4: the size of the sea grid's squares at p (metres), as the shader sees it (UV.x * roll_zoom).
@@ -557,9 +546,6 @@ func _all_afloat(_delta: float) -> void:
 	beat(_delta)                                         # once a frame, however many seas there are
 	mat.set_shader_parameter("roll_time", now())
 	_follow_camera()
-	_numbers_now()
-	if _own != null:                                         # O15 trial: the clock and the camera have moved on since the first question of this picture
-		_native.clock(self)
 	if floats.is_empty():
 		_feed_hulls()
 		return
@@ -606,11 +592,6 @@ func _all_afloat(_delta: float) -> void:
 		var big := calm > 0.0 and node.has_meta(&"big_boat")
 		var lifts := float(G.get("follow", quiet_lift)) if big else quiet_lift
 		var tips := float(G.get("tip", quiet_tip)) if big else quiet_tip
-		if _own != null:
-			node.transform = _own.ride(base, float(f.half_len), float(f.half_wid), calm, lifts, tips, follow, tip, most, wet, float(f.get("lean", 0.0)), f.get("sway", Vector2.ZERO), slow)
-			f.roll = _own.roll()
-			f.pitch = _own.pitch()
-			continue
 		var h_bow := height_at(c + fw)
 		var h_stern := height_at(c - fw)
 		var h_right := height_at(c + sd)
