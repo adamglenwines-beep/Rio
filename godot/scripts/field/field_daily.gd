@@ -1515,7 +1515,7 @@ func _play_tick(delta: float, played := false) -> void:
 			finish_rules()
 			_day_part()
 			continue
-		if _rules_wait() or _live_plans_ahead():
+		if _rules_wait() or (played and spread and _frames_up <= 5 and not Pace.old) or _live_plans_ahead():   # (O11: the rules begin with the sixth picture, so the first plan after a load is made a little in each, too)
 			break
 		var st := GameClock.next()
 		if st.is_empty():
