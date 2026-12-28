@@ -1186,9 +1186,6 @@ func _w1_test() -> void:
 	for bb in bands:
 		lines.append("%s: a fishing boat unloads in %.0f minutes, a trading boat's crane and hands load %.2f times as fast" % [str(bb), Calm.unload_h(str(bb)) * 60.0, Calm.speed(str(bb))])
 	_w1_log(" | ".join(lines))
-	var tally := {"crane": 0, "porter": 10.0, "mule": 0.0, "calm": Calm.speed(str(bands[2]))}
-	var tally0 := {"crane": 0, "porter": 10.0, "mule": 0.0}
-	_w1_log("a boat beached in calm water lands %d units a day, in open water %d" % [Haul.side(40, "fish", tally, false), Haul.side(40, "fish", tally0, false)])
 	game.field.refresh(false)
 	var card := ""
 	game.field._fill_service_popup(dock)
