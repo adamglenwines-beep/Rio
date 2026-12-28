@@ -956,7 +956,7 @@ func _close_second() -> void:
 ## The words on the Place button: what it places and, in the game, what that costs.
 func place_text() -> String:
 	var t := str(Households.cfg.services[place_kind].name)
-	t += " (%s)" % Coin.price(place_kind)
+	t += " (%s)" % PlaceRules.price_words(place_kind, PlaceRules.picked(place_kind))
 	return t
 
 
