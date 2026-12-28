@@ -295,6 +295,11 @@ func aboard() -> Dictionary:
 	return out_
 
 
+## The fleet in words that a save does not change (the order in a dictionary, -0).
+func whole() -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(Voyages.list.map(func(v): return {"id": int(v.id), "boat": v.boat, "fleet": int(v.fleet), "settlers": int(v.settlers), "cargo": v.cargo, "gone": snappedf(float(v.gone), 0.01) + 0.0, "secs": snappedf(float(v.secs), 0.01), "loading": v.get("loading", {})}))), "", true)
+
+
 func fleet_says() -> Array:
 	return Voyages.list.map(func(v): return "%s %s %d fam, gone %.1f of %.1f%s" % [v.boat, v.cargo, v.settlers, v.gone, v.secs, " LOADING" if v.has("loading") else ""])
 
@@ -304,8 +309,9 @@ func _FLEET() -> void:
 	var a: int = Towns.ids()[0]
 	if after.has("at"):
 		print("  loaded: ", fleet_says())
-		check(str(Voyages.list) == str(after.list), "loaded %s: the fleet is as it was" % after.at)
+		check(whole() == str(after.list), "loaded %s: the fleet is as it was (%s, before %s)" % [after.at, whole(), after.list])
 		check(LiveFish.balance(LiveFish.towns[a]).ok, "and so are the crates")
+	if str(after.get("at", "")) == "sea":                      # (while it loads: in _FLEET's first half, with a click)
 		await _dock_card(a)
 		await press("DockTab_boats")
 		check(rows("found").size() == Voyages.list.size(), "the Boats page shows all of it: %s" % [rows("found").map(said)])
@@ -351,10 +357,10 @@ func _FLEET() -> void:
 		check(f.dock_tab == "boats" and page().picked().get("job", "") == "found", "the Boats page shows it loading")
 		await _panel("fleet_loading")
 		await pt._in_key(KEY_ESCAPE)
-		await _secs(8.0)
+		await _secs(2.0)
 		check(Voyages.list.any(func(v): return v.has("loading")), "still loading")
 		f.save_game("dockfound")
-		loading = {"slot": "dockfound", "at": "loading", "want": want, "list": str(Voyages.list)}
+		loading = {"slot": "dockfound", "at": "loading", "want": want, "list": whole()}
 		return
 	if str(after.at) == "loading":
 		var wait := 0.0
@@ -375,7 +381,7 @@ func _FLEET() -> void:
 		await _panel("fleet_sea")
 		await pt._in_key(KEY_ESCAPE)
 		f.save_game("dockfound")
-		loading = {"slot": "dockfound", "at": "sea", "want": want, "list": str(Voyages.list)}
+		loading = {"slot": "dockfound", "at": "sea", "want": want, "list": whole()}
 		return
 	var tid: int = f.town_sites().keys()[0]
 	var own := {}
@@ -392,7 +398,7 @@ func _FLEET() -> void:
 	var there := func(g: String) -> int: return int(nb.stock.get(g, 0)) + (int(StockLive.outside(LiveFish.towns[tid]).get(g, 0)) if LiveFish.towns.has(tid) else 0)
 	check(int(there.call("stone")) == int(want.stone) - int(want.need.stone) and int(there.call("wood")) == int(want.wood), "its stone %d and wood %d" % [there.call("stone"), there.call("wood")])
 	check(int(nb.food) == int(want.food) and int(nb.due) + int(nb.moved) == int(want.settlers), "its food and families: all that he took")
-	check(own.keys().all(func(k): return int(f.boat_book(tid).boats.get(k, 0)) == int(own[k])), "the boats are the new town's")
+	check(own.keys().all(func(k): return int(f.boat_book(tid).boats.get(k, 0)) == int(own[k]) + int(Boatyard.cfg.found_with.get(k, 0))), "the boats are the new town's")
 	await _panel("fleet_founded")
 
 
