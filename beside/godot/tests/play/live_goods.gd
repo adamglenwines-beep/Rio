@@ -772,12 +772,12 @@ func _u2_test() -> void:
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var shot := false
 	var guard := 0
-	var t0 := Records.today * 24.0 + game.field.live_hour()
+	var t0 := BuildingWorks.clock
 	while guard < 300 and not ids.slice(0, 3).all(func(i): return BuildingWorks.supplied(str(i)) or not BuildingWorks.has(str(i))):
 		guard += 1
 		game.field._play_tick(day_s / 200.0)
 		await game.get_tree().process_frame
-		if not shot and LiveFish.towns[tid].loads.any(func(l): return str(l.to) == str(BuildingWorks.list.get(str(ids[0]), {}).get("key", "-")) and LiveFish.food_of(l.items[0]) == "stone"):
+		if not shot and BuildingWorks.loads.any(func(l): return str(l.good) == "stone" and str(l.house) == str(ids[0])):
 			for fr in 6:
 				await game.get_tree().process_frame
 			game.cam.set_view({"target": Vector3((h0.m as Vector2).x, game.field.height((h0.m as Vector2).x, (h0.m as Vector2).y), (h0.m as Vector2).y), "yaw": 200.0, "pitch": -40.0, "dist": 60.0, "fov": 50.0})
@@ -785,8 +785,8 @@ func _u2_test() -> void:
 				await game.get_tree().process_frame
 			game.get_viewport().get_texture().get_image().save_png("/tmp/arr/u2-materials-arriving.png")
 			shot = true
-			_u2_log("stone on its way to the first house: %d loads on the road; the card: '%s'" % [LiveFish.towns[tid].loads.filter(func(l): return str(l.to).begins_with("site:")).size(), BuildingWorks.words(str(ids[0]))])
-	var hours := Records.today * 24.0 + game.field.live_hour() - t0
+			_u2_log("stone on its way to the first house: %d loads on the road (%s), the badges drawn %d; the card: '%s'" % [BuildingWorks.loads.size(), str(BuildingWorks.loads.map(func(l): return "%s %d by %s" % [str(l.good), int(l.n), str(l.who)])), game.field.live_view.shown, BuildingWorks.words(str(ids[0]))])
+	var hours := BuildingWorks.clock - t0
 	_u2_log("everything carried to the three houses in %.1f game hours (%d ticks); the cards: %s" % [hours, guard, str(ids.slice(0, 3).map(func(i): return BuildingWorks.words(str(i)) if BuildingWorks.has(str(i)) else "done"))])
 	ok = ok and shot and ids.slice(0, 3).all(func(i): return BuildingWorks.supplied(str(i)) or not BuildingWorks.has(str(i)))
 	var lv0 := {}
