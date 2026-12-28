@@ -103,13 +103,23 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, key_for: Callable)
 				var fam := "%s/%d" % [str(b[2]), int(f)]
 				(by.get_or_add(fam, []) as Array).append([float(b[0]), place])
 		P.fetch[good] = by.keys().map(func(fam): return [fam, by[fam]])
-		var stays := {}
+		var stays := {}                                         # place -> pieces that stay there for the families that are due
+		var left := {}                                          # place -> pieces there now or made there today that nobody is counted for yet
+		for k in T.get("places", {}):
+			if str(k).begins_with("land:"):
+				left[k] = LiveFish.held_food(T, str(k), good)
+		for q in w.get("heaps", []):
+			if str(q.good) == good:
+				var k := "land:%s#%s" % [str(q.id), good]
+				left[k] = int(left.get(k, 0)) + int(q.n)
 		for e in P.fetch[good]:
 			if due(T, good, str(e[0]), 1):
-				for o in e[1]:
-					if str(o[1]).begins_with("land:"):
-						stays[o[1]] = int(stays.get(o[1], 0)) + 1
-						break
+				var doors: Array = e[1].filter(func(o): return str(o[1]).begins_with("land:"))
+				var full: Array = doors.filter(func(o): return int(left.get(o[1], 0)) > 0)   # (the nearest door where one is left for it, as it will walk; a boat must not empty the second maker's while the first has none)
+				if not doors.is_empty():
+					var k: String = (full if not full.is_empty() else doors)[0][1]
+					stays[k] = int(stays.get(k, 0)) + 1
+					left[k] = int(left.get(k, 0)) - 1
 		for L in P.landings:
 			if str(L.get("good", "")) == good:
 				L.keep = int(stays.get("land:" + str(L.house), 0))
