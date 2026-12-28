@@ -1,5 +1,6 @@
-AT='/home/user/wt/click'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-click'
-LIMIT=1800
+AT='/home/user/wt/shop'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shop'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/clickb/look.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/clickb/look.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/shop/turns.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/shop/turns.sh')
+export QUIET='1500'
