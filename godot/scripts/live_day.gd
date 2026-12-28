@@ -40,6 +40,9 @@ var _stale := true
 var _left := {}                        # O7: place -> the groups that take its leftovers
 var fetch := {}                        # O11 step 5: "place|good" -> [place, good]: what those who need it there may fetch themselves when nobody comes (WorksLive.fetch_hour)
 var keeping := {}                      # the store houses some goods of which may leave only when there is more of it than the player keeps back: more in one of them lets another send
+var sated := {}                        # "place|good": enough lies there or is on its way (LiveFish._link_goes); forgotten whenever goods come or go anywhere by another hand
+var _landing_no := {}                  # place -> the numbers of its landings
+var _links_from := {}                  # place -> the ways that start there
 var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 
@@ -80,6 +83,7 @@ static func touched(town: Dictionary, place := "") -> void:
 	var d := kept(town)
 	if d == null:
 		return
+	d.sated = {}
 	if place == "":
 		d.look_everywhere()
 	else:
@@ -137,6 +141,13 @@ func build() -> void:
 		for k in H.ways:
 			ways.append([float(H.ways[k]), str(k), str(H.key)])
 	ways.sort()
+	sated = {}
+	_landing_no = {}
+	_links_from = {}
+	for i in landings.size():
+		(_landing_no.get_or_add(landings[i].key, []) as Array).append(i)
+	for e in links:
+		(_links_from.get_or_add(e.from, []) as Array).append(e)
 	keeping = {}
 	fetch = {}                                                 # step 5: when who needs a good may fetch it himself
 	for e in links:
@@ -189,12 +200,39 @@ func build() -> void:
 	look_everywhere()
 
 
+## The landings, and the ways from store houses, that start at these places; the landings in the plan's order.
+func landings_at(places: Dictionary) -> Array:
+	var no := []
+	for k in places:
+		if _landing_no.has(k):
+			no.append_array(_landing_no[k])
+	no.sort()
+	return no.map(func(i): return landings[i])
+
+
+func links_at(places: Dictionary) -> Array:
+	var out := []
+	for k in places:
+		if _links_from.has(k):
+			out.append_array(_links_from[k])
+	return out
+
+
 ## Step 5: more of this good is wanted at a place of its own (some was used up there): who can bring it is looked for, and later on whoever needs it may go himself.
 func wants(place: String, good: String) -> void:
+	sated.erase(place + "|" + good)
 	for e in links:
 		if e.to == place and e.goods[0] == good:
 			look[e.from] = true
 	_fetch_at(place)
+
+
+## It is the hour that was noted for this place: does somebody there still wait for goods, or has a carrier set out since?
+func _still_waits(place: String, t: float) -> bool:
+	for k in fetch:
+		if fetch[k][0] == place and not sated.has(k) and WorksLive.fetch_hour(T, place, fetch[k][1]) <= t + 0.0001:
+			return true
+	return false
 
 
 func _fetch_at(place: String) -> void:
@@ -240,6 +278,9 @@ func clock(t: float) -> void:
 		for i in n:
 			if _who[i].begins_with("#"):
 				buy[_who[i].substr(1)] = true
+			elif _who[i].begins_with("@") and _who[i].substr(1).get_slice(":", 0) in StockLive.OWN:
+				if _still_waits(_who[i].substr(1), t):
+					look.merge(serves.get(_who[i], {}))
 			elif _who[i] != "":
 				back = true
 				look.merge(serves.get(_who[i], {}))

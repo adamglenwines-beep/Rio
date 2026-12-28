@@ -548,10 +548,12 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 			now = D.half.now
 			first = D.half.cls
 			D.half = {}
+		var here := D.landings_at(now)                           # (step 5: only what starts at these places is gone through, not every way of the town three times a moment)
+		var ways := D.links_at(now)
 		for cls in range(first, 4):
 			# the family (or its mule) carries what was landed to the drop-off; the fullest goes first
-			for e in D.landings:
-				if now.has(e.key) and _class_now(T, e.key, e.good, e.cls, t) == cls:
+			for e in here:
+				if _class_now(T, e.key, e.good, e.cls, t) == cls:
 					_boat_leg(T, e, D, t)
 			if cls == 1:
 				# O7: late in the day the leftovers go to the salting houses, before anything else is carried; families choose first
@@ -568,7 +570,7 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 					D.look.erase(k)
 				D.look.merge(marks)
 			# store houses send on to their stalls: the mules given to them, else the town's people
-			_store_legs(T, t, D, now, cls)
+			_store_legs(T, t, D, ways, cls)
 			if cls < 3 and _over():
 				D.half = {"now": now, "cls": cls + 1}
 				return true
@@ -688,12 +690,12 @@ static func _boat_leg(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> voi
 
 
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else the town's porters; a town's carts too where the lane has no steps. The stall in
-## most need first. Everyone who may go goes now, not one an event; each trip leaves less behind, so it ends. now: the places to look at; cls: only the goods whose turn it is (O11).
-static func _store_legs(T: Dictionary, t: float, D: LiveDay, now: Dictionary, cls: int) -> void:
+## most need first. Everyone who may go goes now, not one an event; each trip leaves less behind, so it ends. from: the ways that start where something has changed; cls: only the goods whose turn it is (O11).
+static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array, cls: int) -> void:
 	var ways := []
 	var has := {}                                              # place -> {good: true}: what lies there at all (O11 step 4: a store house has many goods and many ways, and most of them have nothing to send)
-	for e in D.links:
-		if (e.cls != cls and e.cls != cls + 1) or not now.has(e.from):   # (cls + 1: what has waited long goes a class sooner)
+	for e in from:
+		if (e.cls != cls and e.cls != cls + 1) or (e.supply and D.sated.has(e.to + "|" + e.goods[0])):   # (cls + 1: what has waited long goes a class sooner)
 			continue
 		if not has.has(e.from):
 			has[e.from] = {}
@@ -748,6 +750,8 @@ static func _link_goes(T: Dictionary, e: Dictionary, D: LiveDay, t: float) -> Di
 	n = mini(n, cap)
 	if e.fill >= 0:                                            # O11 step 4: plain cloth, luxuries, salted fish: the stall is filled up to so many, the rest stays in the stock
 		n = mini(n, StockLive.wanted(T, e.to, e.goods[0], e.fill))
+		if n <= 0 and e.supply:
+			D.sated[e.to + "|" + e.goods[0]] = true               # (step 5: all that is wanted there lies there or is on its way: not asked again until something changes)
 		if n > 0 and e.keep_back > 0:                            # step 5: what the player keeps back stays
 			n = mini(n, StockLive.spare(T, e.goods[0], e.keep_back))
 	if n <= 0 or not WhoCarries.any_free(T, e.groups, t):
