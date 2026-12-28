@@ -79,8 +79,9 @@ func hour(sun_up: float) -> void:
 
 
 func _show() -> void:
-	visible = _ready_frames > 0 or (_light > 0.0 and StoneRun.on("clouds"))
-	if not StoneRun.on("clouds"):
+	var wanted: bool = StoneRun.on("clouds") and Quality.on("clouds")      # GS1: or switched off in the Menu
+	visible = _ready_frames > 0 or (_light > 0.0 and wanted)
+	if not wanted:
 		mat.set_shader_parameter("dark", 0.0)
 
 

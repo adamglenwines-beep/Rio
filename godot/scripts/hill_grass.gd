@@ -64,11 +64,11 @@ static func ground_look(m: ShaderMaterial, yes: bool) -> void:
 
 
 func _share() -> float:
-	return float(cfg.quality.get(Quality.level, [1.0, 1.0])[0])
+	return float(Quality.numbers("plants").grass[0])
 
 
 func _far() -> float:
-	return float(cfg.quality.get(Quality.level, [1.0, 1.0])[1])
+	return float(Quality.numbers("plants").grass[1])
 
 
 ## One clump: single three-cornered blades leaning out of a patch. The way a blade is wide goes in its normal.

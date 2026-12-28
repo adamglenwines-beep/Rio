@@ -117,6 +117,13 @@
   "short": {"about": "Too few carriers: so many crates still lay there at dusk, so many days running. It is said in the top bar's list of what cannot go on, in the tip of porters and mules, and on a stable's and a cart shed's card. The scripted player builds a stable at the same sign (fresh_start.json reflex.carry).", "crates": 12, "days": 2, "words": "Too few carriers for %d days: %d crates left over. Add mules."},
   "refresh_s": 0.5
  },
+ "gone": {
+  "about": "O11: the last store house or stall of its kind is deleted: what the message says of the goods that lay there. words: %s = its name, %s = the sentences below; %s in those = the goods with their numbers",
+  "words": "%s deleted. %s",
+  "moved": "Taken to the store house: %s.",
+  "to_stalls": "Taken to the stalls that sell it: %s.",
+  "lost": "Lost, there is no room for it: %s."
+ },
  "card": {
   "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
   "click_px": 26,
