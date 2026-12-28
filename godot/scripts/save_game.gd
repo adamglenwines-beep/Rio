@@ -102,7 +102,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"uses": Uses.choices,
 		"growth": {"speed": Growth.speed},
 		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
-			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "fleet_plan": field.fleet_plan,
+			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "boat_load": field.boat_load,
 			"well_looks": field.well_looks},
 	}
 	for k in ["when", "day", "town_names", "families"]:
@@ -325,6 +325,6 @@ static func take_pending(field: Node) -> bool:
 	field._arrivals = F.get("arrivals", {})
 	field.upgrades_today = F.get("upgrades_today", {})
 	field.level_log = F.get("level_log", [])
-	field.fleet_plan = F.get("fleet_plan", {})
+	field.boat_load = F.get("boat_load", {})
 	field.well_looks = F.get("well_looks", {})
 	return true
