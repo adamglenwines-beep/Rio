@@ -380,6 +380,7 @@ func _b5_test() -> void:
 	if Engine.has_meta("b5_done"):
 		return
 	Engine.set_meta("b5_done", true)
+	game.get_viewport().disable_3d = not Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--b5shots="))   # (without a graphics card a 3D frame takes three seconds, and this test needs hundreds: it never came to its end)
 	var out := PackedStringArray()
 	var ok := true
 	var well = null
