@@ -310,6 +310,8 @@ static func _resting(town: Dictionary, houses: Array) -> Dictionary:
 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary:
 	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
 	var words := str(cfg.keeping.rest.words["little" if little else how])
+	if Furniture.lasts(good) > 0 and int(held[0]) < int(held[1]):   # LIM1: not at the limit yet, but the others make all that is missing
+		return {"good": good, "how": "little", "name": str(cfg.goods[good].get("name", good)), "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": str(cfg.keeping.rest.words.missing) % [n, of, int(held[1]) - int(held[0])]}
 	var gname := str(cfg.keeping.rest.get("names", {}).get(good, cfg.goods[good].get("name", good))).trim_suffix(" (placeholder)")
 	return {"good": good, "how": "little" if little else how, "name": gname, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
 

@@ -1014,6 +1014,7 @@
    "words": {
     "rest": "%d of %d rest: the town holds %d %s, enough",
     "little": "%d of %d rest: the town uses only %d %s a day",
+    "missing": "%d of %d rest: only %d more to make",
     "all": "Resting: the town holds %d %s, enough",
     "tiles": "Only roof tiles: the town holds %d %s, enough",
     "door": "Makes less: the town holds %d %s, enough",

@@ -178,11 +178,14 @@ func _init() -> void:
 	fresh(400)
 	var all_made := 0
 	var most_there := 0
+	var bad := []
 	for d in range(1, 13):
 		var r := day(d)
 		all_made += int(r.made)
+		bad.append_array((r.w.why as Array).filter(func(y): return str(y.good) == "furniture" and str(y.words).contains("enough") and int(y.held) < 20))
 		most_there = maxi(most_there, int(r.left))
 	ok(most_there == 20, "five families in one house, the sum a day behind: 20 lie there at the most (%d)" % most_there)
+	ok(bad.is_empty(), "nobody says that there is enough while fewer than 20 lie there: %s" % str(bad))
 	var used := 400 - int(LiveFish.there(T).get("wood", 0))      # (in the store, at his door and on the way)
 	ok(used == all_made * 2, "%d timber for %d pieces, two each" % [used, all_made])
 	var before := int(LiveFish.there(T).get("furniture", 0))
