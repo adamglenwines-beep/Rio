@@ -202,7 +202,7 @@ func _begin_three() -> void:
 	if not HarbourSite.is_one(s):
 		return
 	check(int(b.purse) == 5000 - int(want.coin), "its coin is paid at once")
-	check(int(b.stock.stone) + int(s.site.stone) + HarbourSite.on_way(s.site, "stone") == 10 and int(s.site.stone) <= 10, "what the town can spare is set aside for it (%d of 10)" % HarbourSite.on_way(s.site, "stone"))
+	check(int(b.stock.stone) + int(s.site.stone) == 10 and int(s.site.stone) <= 10, "what the town can spare goes in (%d of 10)" % int(s.site.stone))
 	check(str(f.note).begins_with("Marked out the quay"), "and it says so")
 	if say:
 		print("  quay, begun: ", f.note, "  houses want ", f.houses_want(0))
@@ -421,7 +421,7 @@ func _one_more() -> void:
 		if f.game_ui.get_node_or_null("AskBox") != null:           # N32: the question before it goes
 			await m.play("play_test")._in_press("Answer0", f.game_ui.get_node("AskBox"))
 	await _frames(6)
-	check(f.services.size() == n - 1 and int(b.stock.stone) == 4 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone that was in it, the 2 that lay aside for it and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
+	check(f.services.size() == n - 1 and int(b.stock.stone) == 2 and int(b.purse) == coin - int(s.site.price.coin) + int(s.site.price.coin) / 2, "given up: half the stone and half the coin came back (%d stone, %d coin of %d)" % [int(b.stock.stone), int(b.purse) - coin + int(s.site.price.coin), int(s.site.price.coin)])
 	if say:
 		print("  given up: ", f.note)
 	await _key(KEY_ESCAPE)
@@ -502,7 +502,6 @@ func _houses_first() -> void:
 func _upgrades_first() -> void:
 	var b := Towns.book(0)
 	var need := float(Households.cfg.move_up_at)
-	_stock(0, 0)                                               # (nothing to move up with yet)
 	Households.cfg.move_up_at = 0.0                            # (every family is content: all houses are ready)
 	var leave := int(Approval.cfg.leave_after_days)
 	Approval.cfg.leave_after_days = 999                        # (this town has no food: after three rounds of eight days nobody would be left to carry)
