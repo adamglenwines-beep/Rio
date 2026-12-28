@@ -66,6 +66,11 @@
   "coming_soon_h": 1.0,
   "last_call_h": 0.75
  },
+ "rounds": {
+  "about": "O6 (28 Dec 2026, Adam: 'they could carry 4 fish, 4 lemons, 4 salted fish'): one trip to several places (scripts/rounds.gd). on: false = one place a trip, as before. stops: places at most on one round. near_m: so many metres apart at most, as the crow flies, or on_way_m: at most so many metres off the way to another. near_each: of each place only its nearest few are looked at (each pair is a way to be found). detour: how much of a trip of its own one more stop may cost, by who goes (0.5 = half; people only where it costs next to nothing).",
+  "on": true, "stops": 3, "near_m": 60.0, "on_way_m": 10.0, "near_each": 4,
+  "detour": {"child": 0.05, "person": 0.05, "mule": 0.5, "cart": 0.5}
+ },
  "live_foods": {
   "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones. no_work = foods whose carrying is not taken off the day's carrying work (carrying.json) of the people and mules who carry it; fish has been so since it went live, and the island's coin and wood are weighed with that.",
   "no_work": ["fish"],

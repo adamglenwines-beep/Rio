@@ -46,12 +46,13 @@ static func carriers(T: Dictionary, mules := -1) -> Dictionary:
 
 
 ## Somebody sets out (LiveFish._send tells it): what each day's record needs: T.carried = {day: {"who": {kind: {"trips", "n", "hours"}}, "good": {good: {kind: crates}}, "late": {good: crates}, "in": {good: {store house: crates}}}}.
-static func went(T: Dictionary, id: String, items: Array, from: float, until: float, to: String) -> void:
+static func went(T: Dictionary, id: String, items: Array, from: float, until: float, to: String, first := true) -> void:
 	var D := _day(T, int(T.day))
 	var k := kind_of(id)
 	var W: Dictionary = D.who.get_or_add(k, {"trips": 0, "n": 0, "hours": 0.0})
-	W.trips = int(W.trips) + 1
-	W.hours = float(W.hours) + until - from
+	if first:                                                 # (O6: the further stops of a round are the same trip)
+		W.trips = int(W.trips) + 1
+		W.hours = float(W.hours) + until - from
 	for b in items:
 		W.n = int(W.n) + int(b[0])
 		var G: Dictionary = D.good.get_or_add(LiveFish.food_of(b), {})
