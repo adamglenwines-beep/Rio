@@ -114,9 +114,18 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 
 ## The text of a save. LD1: the ways are packed small first.
 static func _text(d: Dictionary, clean := false) -> String:   # (clean: nothing in it that cannot be written)
-	if typeof(d.get("ways")) == TYPE_DICTIONARY:
-		d["ways"] = KeptWays.pack(d.ways)
-	return var_to_str(d if clean else _clean(d))
+	if typeof(d.get("ways")) != TYPE_DICTIONARY:
+		return var_to_str(d if clean else _clean(d))
+	var box := [d.ways, ""]
+	d["ways"] = "@WAYS@"
+	var packs := WorkerThreadPool.add_task(func() -> void: box[1] = KeptWays.pack(box[0])) if clean else -1   # (he waits for it: packed on another core meanwhile)
+	var text := var_to_str(d if clean else _clean(d))
+	if packs >= 0:
+		WorkerThreadPool.wait_for_task_completion(packs)
+	else:
+		box[1] = KeptWays.pack(box[0])
+	var at := text.rfind("\"@WAYS@\"")
+	return text.left(at + 1) + box[1] + text.substr(at + 7)
 
 
 ## Issue 12 (v1.142): a scene rebuild that is not a load (a Test tools switch such as Crooked or

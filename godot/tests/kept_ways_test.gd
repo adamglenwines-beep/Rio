@@ -20,6 +20,10 @@ func _init() -> void:
 	ok(KeptWays.land.ways == {"ta>b": w, "cta>b": w} and KeptWays.land.near["ta>b"] == Rect2(1, 2, 3, 4), "the ways come out as they went in, to the last digit")
 	ok(KeptWays.land.effort == {"ta>b": 17.25}, "an effort is kept only with the very way it is of")
 	ok(KeptWays.boats.days.keys() == [77, 78] and KeptWays.boats.alone == {"3": 5}, "the boats' days in their order")
+	for clean in [true, false]:                                 # (at once, or beside the game)
+		var d: Variant = str_to_var(SaveGame._text({"_head": {"day": 3}, "uses": {"x": Vector2(1, 2)}, "ways": kept.duplicate(true), "zoo": [1, "@WAYS"]}, clean))
+		KeptWays.from_save(d.ways if d is Dictionary else null)
+		ok(d is Dictionary and d.uses.x == Vector2(1, 2) and d.zoo == [1, "@WAYS"] and KeptWays.land.get("ways", {}).size() == 2, "a whole save written down and read again")
 	for wrong in ["", null, 3, "nonsense", "12", "5:AAAA", "-4:AAAA", text.left(40)]:
 		KeptWays.from_save(wrong)
 		ok(KeptWays.land.is_empty() and KeptWays.boats.is_empty(), "nothing usable in the save (%s): nothing is kept, and nothing breaks" % str(wrong).left(12))
