@@ -294,7 +294,7 @@ Built in **stages**, each unlocking bigger boats:
 - **The open sea has wind on it (Y5, 26 Dec 2026).** Adam: "it still looks a bit like a soft cloth". Out at sea the wind lies on the water in large patches that drift with it: small sharp waves, white caps in groups, short streaks of sun; calmer, darker water between them. The big waves keep their height and way, so boats ride as before. Numbers `data/water.json` open.
   **The camera never goes under the water:** it stays 1.6 m above the highest crest that can come by.
 **The sea at the shore (V14, 26 Dec 2026; Adam approved it the same day):** the swell comes in as single waves, one every 6.8 seconds: a small sea, not surf. They turn to face the beach, break in some stretches and not in
-others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer. Looks only: berths, depths and where you can build do not read it.
+others, run up the sand and draw back. Coves, the lee of a headland and the water behind a breakwall or quay you build are calmer (how calm is also the rule for unloading: "Calm water" below). When a wave comes is looks only: berths, depths and where you can build do not read it.
 **The foam (N2, 28 Dec 2026, after Adam's twelve stills in `docs/reference/beach-foam-2026-12-27/`):** on open beaches a wave turns white first beside the rocks, then along its whole length: one thick, lumpy front that slows down near
 the beach, tears into long holes behind it and leaves a thin line on the sand; each rock in its way gets a collar of foam, and a web of threads that stays on the water. Coves and harbours keep the calm above. Numbers: `godot/data/water.json` fronts.
 Every boat that moves leaves the same kind of wake, a small one behind the small boats.
@@ -572,8 +572,11 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
-- **Calm water (v1.225).** Water sheltered by land and breakwalls is half sheltered or calm, by how little open sea
-  can be seen from a spot. Boats load and unload faster there (open water is as before), so a breakwall pays.
+- **Calm water: one answer for the boats and for the eye (BW1, 28 Dec 2026; v1.225 looked for open sea in every direction instead).** How much of the swell gets to a spot
+  is one number: the waves always come from the same side, coves, headlands and the lee of an island keep some out, and a finished breakwall across the waves, or a quay's
+  face, keeps nearly all of it out behind it, a little less towards its ends. Below 0.3 the water is calm: no foam, no breaking waves, and boats unload twice as fast; below
+  0.6 it is half sheltered, a third faster. A wall along the waves shelters nothing. The water coloured while a wall is drawn, the cards and the sea's picture all use this
+  number. `data/calm.json`, `scripts/calm.gd`.
 - **The harbour matters (v1.224, with live fish).** A fishing boat parks at anchor (the catch is rowed ashore), on a
   ramp, or at a berth, whichever gets its catch to the drop-off quickest; a dock with a store house beside it is best.
   Trading and outpost boats keep first claim on berths. No boat sails through a dock or pier.

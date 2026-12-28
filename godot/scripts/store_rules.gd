@@ -338,6 +338,7 @@ static func part(T: Dictionary, D: LiveDay, place: String, store: String, good: 
 
 ## The maker of these goods would have to stop: what he makes in a day no longer fits at his door. (A mill and a boat never stop: for them it is so when door_days days of it lie there.)
 static func door_full(T: Dictionary, D: LiveDay, e: LiveDay.Land) -> bool:
+	ready()                                                    # (right after loading nobody has asked for the numbers yet)
 	return int(D.have(e.key).get(e.good, 0)) + int(e.L.n) > int(e.L.get("door_most", int(e.L.n) * int(cfg.loads.door_days)))
 
 

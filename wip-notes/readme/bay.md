@@ -7,3 +7,4 @@
 - While you draw a wall, the coloured water is exactly the water that will be calm, and it is looked at further out than before (70 m). A wall calms the water once it is finished, not while it is being built. Deleted again, everything is as before.
 - **Changed for present towns:** a harbour in a cove that faces the waves can be less calm than before, one on the sheltered side calmer.
 - Numbers: `data/calm.json` (what counts as calm, how far a wall reaches, how fast boats unload, how soft the swell is). Rule: `scripts/calm.gd`. Tests: `tests/calm_test.gd`, `tests/shore_waves_test.gd`; in a saved town `tests/qa/calm_bay.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-calm-bay.jpg` (before and now) and `bw1-calm-boat.jpg` (two boats at a pier inside).

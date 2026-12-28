@@ -1598,7 +1598,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if str(s.kind) != "breakwall":
 			var CL := Piers.line_of(s, dock_length() - Piers.head())
 			cq = (CL.at as Vector2) + (CL.dir as Vector2) * (float(CL.len) + float(harbour_cfg().berths.off))
-		body.text += "\n" + Calm.words(calm_at(cq))
+		body.text += "\n" + (Calm.words(calm_at(cq)) if str(s.kind) != "breakwall" else Calm.wall_words(wall_calm(s)))
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)
@@ -1680,12 +1680,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
 			var st := int(LV[lv].stone)
-			var can := (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st)
+			var hits := str(dockhouse_bigger(s).hits)                # FIX1
+			var can := (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st) and hits == ""
 			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes: at level %d its own workers carry %d units a day." % [lv + 1, Haul.crane(lv + 1)] if Haul.docks_on else "A bigger dockhouse with more cranes. Only the look changes (Docks matter is off).", func():
 				raise_dockhouse(s)
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
+			if hits != "":
+				ub.tooltip_text = no_room_words(hits)
 	if s.kind == "boatyard" and not s.has("site"):             # the free upgrade to the level 2 look (Z3)
 		var bsaid := GameUI.style_label(Label.new(), "text")
 		bsaid.text = "Level %d look." % (2 if int(s.get("level", 1)) >= 2 else 1)

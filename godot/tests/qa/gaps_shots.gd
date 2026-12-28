@@ -2,6 +2,7 @@ extends "res://tests/qa/gaps.gd"
 ## N14, N15: pictures of the filled gaps (PC renderer): each filling in a gap of its own, from Adam's usual height (-far), nearer (-near) and small for the button (-card);
 ## and the tool in use, with its small pictures beside the gap (tool.jpg).
 ##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool,high,fade,close]
+##   --only=buttons [--tries=5]: the small pictures of the tool's buttons (ui/gaps/<fill>.jpg), each filling in several gaps to choose from, from close by, at noon: <fill>-<gap>.jpg. Then: python3 tools/icons/make_gap_pictures.py
 
 ## Look at it from the side where one sees most of its ground past the houses. d = metres away, pitch = degrees down (steeper where the houses stand close).
 func see(own: Dictionary, d: float, pitch: float) -> void:
@@ -26,6 +27,53 @@ func see(own: Dictionary, d: float, pitch: float) -> void:
 			if seen > best[0]:
 				best = [seen, k * 15.0, up]
 	QA.look(m, mid, best[1], -best[2], d)
+
+
+## FIX1: each filling in several gaps, seen so that most of what stands there is in the picture and in the sun.
+func buttons(want: Array, small: Array, large: Array, out: String) -> void:
+	for what in want:
+		var is_small: bool = G.Fills.cfg.fills[what].size == "small"
+		var list: Array = small if is_small else large
+		for k in mini(int(QA.arg("tries", "5")), list.size()):
+			var own: Dictionary = G.build(what, G.ground.look(spot(list[k]), 1.0e6))
+			f.finish_steps()
+			if own.is_empty():
+				continue
+			f._hover_ok = false
+			f._draw_preview()
+			var spots := []
+			for t in own.things:
+				spots.append(Vector3(t.at.x, float(t.y) + 0.4, t.at.y))
+			for r in own.rows:
+				for u in [0.2, 0.5, 0.8]:
+					var p: Vector2 = (r[0] as Vector2).lerp(r[1], u)
+					spots.append(Vector3(p.x, float(r[2]) + 0.4, p.y))
+			var mid := Vector3.ZERO
+			for q in spots:
+				mid += q / spots.size()
+			var wide := 0.0
+			for q in spots:
+				wide = maxf(wide, q.distance_to(mid))
+			var d := clampf(wide * 2.6 + 2.0, 5.5, 15.0)
+			var space: Vector3 = m.sun.global_transform.basis.z
+			var best := [-INF, 0.0, 45.0]
+			for up: float in [38.0, 48.0, 58.0]:
+				for a in 24:
+					QA.look(m, mid, a * 15.0, -up, d)
+					m.cam.force_update_transform()
+					var see_ := 0.0
+					for q in spots:
+						see_ += (0.0 if f.house_between(q) else 1.0) / spots.size()
+					var from: Vector3 = m.cam.global_position - mid
+					see_ += 0.12 * Vector2(from.x, from.z).normalized().dot(Vector2(space.x, space.z).normalized()) - (up - 38.0) * 0.004
+					if see_ > best[0]:
+						best = [see_, a * 15.0, up]
+			QA.look(m, mid, best[1], -best[2], d)
+			await QA.snap(m, "%s/%s-%d.jpg" % [out, what, k])
+			print("Gaps: a picture %s %d: seen %.2f, %d things, %.1f m wide" % [what, k, best[0], own.things.size(), wide])
+			G.Fills.drop(own)
+			G._changed("")
+			f.finish_steps()
 
 
 func run(m_) -> void:
@@ -73,8 +121,12 @@ func run(m_) -> void:
 		await QA.snap(m, out + "/tool.jpg")
 		print("Gaps: a picture tool")
 		G.close()
-	QA.prep(m, 14.0)
+	QA.prep(m, 12.5 if "buttons" in only else 14.0)
 	m.get_node("IslandMarks").visible = false
+	if "buttons" in only:
+		await buttons(want, small, large, out)
+		m.get_tree().quit()
+		return
 	var made := []
 	for what in want:
 		var from: Array = small if G.Fills.cfg.fills[what].size == "small" else large

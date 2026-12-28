@@ -1,0 +1,8 @@
+- **Piazza stones, third and last round (LOOK3).** In the shade the floor of a piazza was too dark and too brown. It is a little lighter there now, nearer to the paved street beside it, and less brown.
+- In full sun the floor is a little paler as a whole, with as much contrast as before: the ways people tread are paler, the edges and the ground under the stalls darker.
+- **The worn ground (LOOK2) stays as it was in v1.523.** Low grass tufts along the edge of the earth, and islands of grass in the large patches, were built and tried. From the usual height you could not see a difference worth having, so they were taken out again.
+- **Not touched:** house walls, lanes, stairs, quays, and the paving beside buildings.
+- **Switch:** as before: Test tools, "Piazza stones: new / old". Old = as before v1.517.
+- **Cost:** one multiplication more for each point of the floor; no draw call, triangle or picture more. Old and new taking turns (without a graphics card): 1774 ms a picture against 1761, and 1461 against 1434, at the usual height; 1929 against 1915 close by. That is 1 to 2%, inside the spread of the runs. Not yet timed on your PC.
+- Numbers: `calmer`, `life` in `data/piazza_look.json` (`lift` is new; `way_light`, `under_dark`, `wide_dark` = how strong the ways, the stalls' dirt and the edges are). Code: `shaders/paving.gdshader`, `scripts/stone_wall.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd`.
+- Pictures, round 2 beside round 3: `docs/progress/adam-feedback-2026-12-28/look23c-usual-height.jpg` and `look23c-close-by.jpg`.
