@@ -1154,6 +1154,9 @@ func run() -> void:
 				rl.pressed = false
 				game.field._unhandled_input(rl)
 				await game.get_tree().process_frame                        # UI6: the click opens the dock card with this spring; Set sail begins the town
+				if is_instance_valid(game.field.second_box) and game.field.second_box != null:   # (a town is near: a new town, or its second well?)
+					(game.field.second_box.find_child("AskTown", true, false) as Button).pressed.emit()
+					await game.get_tree().process_frame
 				var go = game.field.picker_box.find_child("SetSail", true, false)
 				if go != null:
 					(go as Button).pressed.emit()
