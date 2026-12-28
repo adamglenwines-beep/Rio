@@ -142,6 +142,40 @@ func _in_press(nm: String, root: Node = null) -> bool:
 	return true
 
 
+## UI1: on the open dock card: Routes, New route, then the town, the good and the boat ("land" = by land), all by clicks. What the box's button says:
+## "Start the route", or "Cannot: " and the whole reason; "" when a click found nothing. Pointing at the boats leaves what each would do in `_in_said`.
+var _in_said := {}
+
+
+func _in_route(to: int, good: String, boat: String) -> String:
+	var card: Node = game.field.picker
+	if str(game.field.dock_tab) != "routes" and not await _in_press("DockTab_routes", card):
+		return ""
+	if str(game.field.dock_box) != "new" and not await _in_press("RouteNew", card) or card.find_child("NewRoute", true, false) == null:
+		return ""
+	if int(game.field.route_pick.to) != to:
+		await _in_press("RouteTo_%d" % to, card)
+	if good != "" and str(game.field.route_pick.good) != good:
+		await _in_press("RouteGood_" + good, card)
+	_in_said = {}
+	for nm in ["RouteBoat_gozzo", "RouteBoat_tartana", "RouteBoat_leudo", "RouteByLand"]:
+		var b := card.find_child(nm, true, false) as Control
+		if b != null:
+			await _in_move(b.get_global_rect().get_center())
+			for fr in 2:
+				await game.get_tree().process_frame
+			var h := card.find_child("HoverBox", true, false)
+			_in_said[nm] = " ".join(h.find_children("*", "Label", true, false).map(func(l): return l.text)) if h != null else ""
+	var by := card.find_child("RouteByLand" if boat == "land" else "RouteBoat_" + boat, true, false) as Button
+	if by == null or by.disabled:                               # it is grey: its reason
+		return "" if by == null else "Cannot: " + str(by.get_meta(&"why", ""))
+	await _in_press(str(by.name), card)
+	var add := card.find_child("RouteAdd", true, false) as Button
+	if add == null or int(game.field.route_pick.to) != to:
+		return ""
+	return "Start the route" if str(add.get_meta(&"why", "")) == "" else "Cannot: " + str(add.get_meta(&"why"))
+
+
 ## Build -> the group that holds `kind` -> its card, all by clicks. "" when the tool then holds that kind.
 func _in_build(kind: String) -> String:
 	var gid := ""

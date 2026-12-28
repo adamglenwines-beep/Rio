@@ -79,6 +79,7 @@
    "olive_press": "olive_press"
   }
  },
+ "big_card": {"about": "UI1: a card that takes most of the screen (the dock card): top = where it begins, under the top bar and the clock; toast = where a message ends while it is open.", "top": 88, "toast": 142},
  "sizes": {
   "text": 15,
   "quiet": 13,
@@ -259,11 +260,11 @@
    "room": "Room for %d more in approved plots and houses.",
    "room_none": "No room for more: approve more plots.",
    "waiting": "%d families are waiting for a home.",
-   "porters": "Porters: %d free of %d today.",
-   "mules": "Mules: %d free of %d today.",
-   "carts": "Carts: %d free of %d today.",
-   "carry_off": "Carrying takes no carriers in this game (Test tools).",
-   "carry_waiting": "Goods left waiting for a carrier today: %d.",
+   "porters": "Porters: %d free of %d now.",
+   "mules": "Mules: %d free of %d now.",
+   "carts": "Carts: %d free of %d now.",
+   "carry_off": "Nobody carries in this game (Test tools).",
+   "carry_waiting": "Waiting for a carrier now: %d crates.",
    "boat": "%s: %d free of %d",
    "boat_free": "  %d free",
    "no_boats": "The town has no boats.",
@@ -431,13 +432,6 @@
    "icon": "res://ui/tools/build.svg",
    "name": "Build",
    "tip": "Place a building. Each costs coin."
-  },
-  {
-   "id": "gaps",
-   "key": "U",
-   "icon": "res://ui/tools/gap.svg",
-   "name": "Fill a gap",
-   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden."
   },
   {
    "id": "logistics",
@@ -1169,7 +1163,9 @@
   "mule": "%d by mule",
   "cart": "%d by cart",
   "nothing": "nothing",
-  "waited": "%d waited for a carrier."
+  "waited": "%d waited for a carrier.",
+  "stock_now": " %d in stock",
+  "stock_road": ", %d to come in"
  },
  "chain": {
   "about": "v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points. v1.172: back to Adam's locked template (the inputs meet in the works on the right, the market at the end), with store houses on a day good's way to the market, time spans (the production records' spans; span = the one it opens on, 1 = Week) and, as he chose, the other places a good went as one quiet line: also = the words for each records reason (the order here is the order in the line).",
