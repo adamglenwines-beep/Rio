@@ -695,6 +695,8 @@ func _round_from(a: Vector2, goals: Array, breathe: Callable) -> Dictionary:
 		for g in goals.size():
 			var q: Vector2 = goals[g][0]
 			var gone := float(goals[g][2])
+			if not homes[g].is_empty() and int(goals[g][3]) >= 0:    # (a lane leads through a building there: nobody steps on to it inside)
+				continue
 			if gone >= best or gone + maxf(0.0, a.distance_to(q) - 1.5) * metre >= minf(best, known + 4.0) or not A.at.grow(-2.0).has_point(q):
 				continue
 			var home: Array = homes[g]                             # (the end of it is a building: from any side of that)
