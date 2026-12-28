@@ -149,6 +149,8 @@ var press_house = null                     # O2: the house under the pointer whi
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var deliver_view: DeliverView               # O12: "Deliver to" on the map
+var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5
 var anglers: AnglerShow                     # N1
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
@@ -259,7 +261,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_clay(tid: int) -> Dictionary
 @abstract func edit_picked() -> Array
 @abstract func house_under(pos: Vector2)
-@abstract func plot_town(h: Dictionary, wells := []) -> int
+@abstract func plot_town(h: Dictionary) -> int
 @abstract func track_way(a: Vector2, b: Vector2) -> PackedVector2Array
 @abstract func live_replan(tid: int) -> void
 @abstract func live_spot(key: String, T: Dictionary)
