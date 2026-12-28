@@ -141,7 +141,7 @@ func boatyard_day(tid: int) -> void:
 	var b := boat_book(tid)
 	var staffed := boatwrights(tid).size()
 	b["yards_staffed"] = staffed
-	var out := Boatyard.day(b, staffed, func(o): return WorksLive.yard_has(LiveFish.towns[tid], o) if LiveFish.towns.has(tid) else true)
+	var out := Boatyard.day(b, staffed)
 	for k in out:
 		note = "%s: a new %s is launched from the boatyard." % [str(b.name), str(Boatyard.cfg.build[k].name)]
 		if game_ui:
@@ -153,10 +153,7 @@ func order_boat(tid: int, kind: String) -> String:
 	var B: Dictionary = Boatyard.cfg.build.get(kind, {})
 	var why := Boatyard.order(b, kind, town_boatyards(tid).size())
 	if why == "":
-		if not (Boatyard.orders(b)[-1] as Dictionary).has("wood"):   # (O11 step 5: else it is told when it leaves the store house)
-			Records.note(tid, "wood", "boat_built", int(B.wood))
-		else:
-			live_replan(tid)                                       # the first of it sets out now
+		Records.note(tid, "wood", "boat_built", int(B.wood))
 		Records.note(tid, "coin", "boat_built", int(B.coin))
 	return why
 
@@ -1958,6 +1955,20 @@ func terraces() -> TerraceTool:                                  # K7
 	return _terraces
 
 
+const StairsTool := preload("res://scripts/stairs_tool.gd")
+var _stairs: StairsTool = null
+func stairs() -> StairsTool:                                    # N5: the stairs the player placed
+	if _stairs == null:
+		_stairs = StairsTool.new(self)
+	return _stairs
+
+
+func stairs_gone() -> void:
+	if _stairs != null:
+		_stairs.clear()
+	_stairs = null
+
+
 func ramps() -> RampTool:                                       # R1
 	if _ramps == null:
 		_ramps = RampTool.new(self)
@@ -2793,18 +2804,18 @@ func dockhouse_level(tid: int) -> int:
 ## K3 (26 Dec 2026): how much of a live good a town's store houses and stalls hold now (a good on the daily sum: no limit): boats and the trading ship
 ## take no more than that, so nothing is sent off that was not there.
 func live_held(tid: int, good: String) -> int:
-	if not RealCarry.on or not LiveFish.on() or not NewTime.goods().has(good) or not LiveFish.towns.has(tid) or StockLive.has(good):   # (O11 step 4: what is sold from the stock goes by the stock)
+	if not RealCarry.on or not LiveFish.on() or not NewTime.foods().has(good) or not LiveFish.towns.has(tid):
 		return 1 << 30
 	var n := 0
 	var T: Dictionary = LiveFish.towns[tid]
 	for k in T.places:
-		if str(k).begins_with("store:") or str(k).begins_with("stall:") or (str(k).begins_with("land:") and GoodsLive.has(good)):
+		if str(k).begins_with("store:") or str(k).begins_with("stall:"):
 			n += LiveFish.held_food(T, str(k), good)
 	return n
 
 
 func _put_by(tid: int, good: String) -> int:
-	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.goods().has(good) and not StockLive.has(good) else 0
+	return int(((Towns.book(tid).get("post", {}) as Dictionary).get("took", {}) as Dictionary).get(good, 0)) if NewTime.foods().has(good) else 0
 
 
 func routes_day() -> String:
@@ -4110,6 +4121,10 @@ func site_under(kind: String, at: Vector2, dir: Vector2, own: Array) -> String:
 		for q in mine:
 			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
 				return str(HarbourSite.cfg.words.under) % TerraceTool.say("name")
+	for ground in stairs().ground():                           # N5
+		for q in mine:
+			if not Geometry2D.intersect_polygons(PackedVector2Array(q), ground).is_empty():
+				return stairs().Own.words("under")
 	return ""
 
 

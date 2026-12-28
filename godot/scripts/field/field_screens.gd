@@ -173,12 +173,6 @@ func _carrier_card() -> void:
 	picker.visible = true
 
 
-## O11 step 5: the kilns and mills work in the morning, from what was carried to them: are these numbers today's already?
-func _which_day(book: Dictionary, last: Dictionary) -> String:
-	var T: Dictionary = LiveFish.towns.get(int(book.id), {})
-	return "Today" if last.has("day") and int(last.day) == int(T.get("day", -1)) else "Yesterday"
-
-
 ## The words of a carrier's card.
 func carrier_lines(c: Dictionary) -> PackedStringArray:
 	var W: Dictionary = RealCarry.cfg.card
@@ -243,15 +237,13 @@ func deliver_key(hid: String, good := "fish") -> String:
 
 ## K3: does this kind of stall sell that good? (A fish stall sells tuna too.)
 static func _stall_takes(kind: String, good: String) -> bool:
-	good = GoodsLive.sum_name(good)                            # (O11: firewood is wood there)
 	return Trades.sells(kind) and (str(Trades.cfg.stalls[kind].good) == good or (Trades.cfg.stalls[kind].get("also", []) as Array).has(good))
 
 
 ## K3: the food this kind of house brings that is carried live ("" = none): only then is there a choice of where to.
 func live_good_of(use: String) -> String:
 	var g := str((Trades.cfg.trades.get(use, {}) as Dictionary).get("good", "")) if Trades.cfg.trades.get(use, {}) is Dictionary else ""
-	g = GoodsLive.key_of(g)                                    # (O11: firewood)
-	return g if RealCarry.on and LiveFish.on() and NewTime.goods().has(g) else ""
+	return g if RealCarry.on and LiveFish.on() and NewTime.foods().has(g) else ""
 
 
 ## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first. (K3: every maker of a live food, and the stalls that sell it.)
@@ -630,7 +622,7 @@ func _place_name(at: Vector2) -> String:
 
 ## K3: is this good carried live, a crate at a time?
 func is_live_food(key: String) -> bool:
-	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.goods().has(key)))
+	return LiveFish.on() and (key == "fish" or (NewTime.on and NewTime.foods().has(key)))
 
 
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
@@ -1505,7 +1497,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if str(s.kind) == "lime_kiln":                # M4
 		var kb := Towns.book(owner_town(s.at))
 		var kl: Dictionary = kb.get("kiln_last", {})
-		body.text += "\nThe town holds %d lime. %s its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), _which_day(kb, kl), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
+		body.text += "\nThe town holds %d lime. Yesterday its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
 		if str(kl.get("why", "")).contains("it stops at"):        # N16: a game saved before this was mended still has the old words, with a limit in them
 			kl["why"] = "the town held enough lime"
 		if str(kl.get("why", "")) != "":
@@ -1530,7 +1522,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		else:
 			var ol := PackedStringArray()
 			for od in oq:
-				ol.append("%s (%d day%s of work left%s)" % [str(Boatyard.cfg.build[od.kind].name), int(od.left), "" if int(od.left) == 1 else "s", ", waits for its wood" if int(od.get("wood", 0)) > 0 else ""])
+				ol.append("%s (%d day%s of work left)" % [str(Boatyard.cfg.build[od.kind].name), int(od.left), "" if int(od.left) == 1 else "s"])
 			body.text += "\nOn order: %s." % ", ".join(ol)
 		if not Boatyard.on:
 			body.text += "\nBoats free is on (Test tools): nobody needs a boat to work. The yard still builds what you order."
@@ -1552,7 +1544,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var have: Array = []
 		for g in (W.takes.keys() + W.makes.keys()):
 			have.append("%d %s" % [int(wb.stock.get(g, 0)), str(g).replace("_", " ")])
-		body.text += "\nThe town holds %s. %s its %ss made %s from %s." % [" and ".join(have), _which_day(wb, wl), str(W.name),
+		body.text += "\nThe town holds %s. Yesterday its %ss made %s from %s." % [" and ".join(have), str(W.name),
 			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
 		if str(wl.get("why", "")) != "":
 			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
@@ -3063,7 +3055,7 @@ func tool_hint() -> String:
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint()
+		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3124,7 +3116,7 @@ func _status() -> void:
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
-		t = ramps().hint() + ("\n" + note if note != "" else "")
+		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
 	t += "\n\n" + how_to_play()
