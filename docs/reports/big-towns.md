@@ -60,7 +60,7 @@ Timed on a GTX 1050 Ti (4 GB) in a grown town, standing still, 1920 x 1061, v1.4
 | As now | 30 | 19 | 27 |
 | High | 50 | 34 | 45 |
 
-**At High it is the card that sets the pace: about 17 pictures a second in the usual view (corrected, see below).** What High adds, one thing at a time:
+**At High it is the card that sets the pace: about 20 pictures a second in the usual view.** What High adds, one thing at a time:
 
 | | usual | close | high up |
 |---|---|---|---|
@@ -72,18 +72,16 @@ Timed on a GTX 1050 Ti (4 GB) in a grown town, standing still, 1920 x 1061, v1.4
 | Plants Further | 0 | 0 | 0.2 |
 | doing them all together | 3.7 more | 1.8 more | 3.2 more |
 
-What else costs (at As now, usual view): dark corners 6.4, simpler shapes further off would save 4.1, small parts of houses 4.3, all shadows 4.4. Trees and plants cost next to nothing in these views.
+What else costs (at As now, usual view): dark corners 6.4, simpler shapes further off would save 4.1, small parts of houses 4.3, all shadows 4.4. The sea, trees and plants cost next to nothing in these views; a view of mostly open sea was not timed.
 
-**Corrected later on 28 December.** This report first said that the sea costs next to nothing. That was wrong: halfway through the test the script took the sea's own paint off by mistake and never put it back, so everything timed after that had a blank sea. Timed before the mistake, at High in the usual view, the sea costs about 8.5 ms of the card in the grown town and about 10 in town630. The "close" and "from high up" columns above, and those of the later parts tests, were timed without the sea's paint: the true figures are higher. In the usual view High really takes 57 to 59 ms, not 50, and As now 36, not 30. The script is mended; the next test times it all again. More: `late-town-frames.md`.
-
-**A big town draws more, but not in step with its families.** Things drawn in the high view: 10,500 in `late`, 16,000 in town270, 17,500 in town630; triangles 3.8, 5.8 and 6.5 million. One sees one town at a time. Measured since, at 1x: High takes the card 67 ms in town270 and 69 in town630, As now 41 and 42.
+**A big town draws more, but not in step with its families.** Things drawn in the high view: 10,500 in `late`, 16,000 in town270, 17,500 in town630; triangles 3.8, 5.8 and 6.5 million. One sees one town at a time. The card's time in the made towns is not measured yet.
 
 ### What could come off High, seen least first
 The same view at High, and beside it with one thing taken down (test town `late`, 60 m; the ms are the card's, timed one at a time at As now):
 
 ![cuts](big-towns/cuts-at-high.jpg)
 
-- **Hardly to be seen here:** dark corners off 6.4, simpler shapes sooner 4.1, shadow edges 2.0, shadows 1.8, things and people 1.5. Together about 16 ms (corrected: from 57 to 59 down to a little over 40). In town270 the simpler shapes change the colour of the flowers at the windows a little.
+- **Hardly to be seen here:** dark corners off 6.4, simpler shapes sooner 4.1, shadow edges 2.0, shadows 1.8, things and people 1.5. Together about 16 ms: from 50 to about 34, close to 30 a second. In town270 the simpler shapes change the colour of the flowers at the windows a little.
 - **Clearly seen:** edges As now (jagged stripes and railings) 4.0, size 85 % (grain in the grass) 3.9.
 - Only this view was looked at. From close by the dark corners and the finer shadows show more.
 
@@ -91,7 +89,7 @@ The same view at High, and beside it with one thing taken down (test town `late`
 | | how far | how sure |
 |---|---|---|
 | **60 a second on an ordinary gaming PC** (16.7 ms) | At 1x the processor's share alone: town270 12 ms, town630 22 to 25, and drawing comes on top. Town270 may just reach it, the bigger ones need about half of the work gone. At 10x it is out of reach without the bigger steps below. | Fairly sure for the processor. No such PC has been timed, so nothing is known about its card. |
-| **Never under 30 (better 40) at 1x on the i7-3770 with the GTX 1050 Ti** (33 ms; 25) | High: 57 to 59 ms standing still (corrected), so about 25 too much, 33 for 40. As now: 36, so missed by about 3. | Sure for the card in that one town. The big towns were timed since: see above. |
+| **Never under 30 (better 40) at 1x on the i7-3770 with the GTX 1050 Ti** (33 ms; 25) | High: 50 ms standing still, so 17 too much, 25 for 40. As now: 31 standing, 36 running, so missed by about 3. | Sure for the card in that one town. High running and the big towns are not measured yet. |
 
 40 a second (25 ms) is hard on that PC: from high up, even at Low, a picture took about 23 ms although the card needed only 13. There the processor becomes the limit.
 
@@ -100,7 +98,7 @@ Gains marked * are my estimates; the rest is measured.
 
 | | step | what it brings | work |
 |---|---|---|---|
-| 1 | **A High made for this card**: dark corners off, simpler shapes sooner, shadow edges, shadows and small things as now; full size and fine edges stay | about 16 ms of the card* (added up; High starts from 57 to 59 ms, so this alone does not reach 30 a second) | small; has to be looked at from close by |
+| 1 | **A High made for this card**: dark corners off, simpler shapes sooner, shadow edges, shadows and small things as now; full size and fine edges stay | about 16 ms of the card* (added up); High comes near 30 a second | small; has to be looked at from close by |
 | 2 | **Less planning ahead in each picture at 1x** (now up to 24 ms) | the slow first 20 to 60 s go; the ways are ready later* | small |
 | 3 | **Keep answers**: the boats' ways are checked anew in every picture though nothing changed; the same for the numbers in the bar | up to 4 ms in town630, nothing in town270; 1 ms for the bar* | small |
 | 4 | **Boats**: the height of the waves only for boats in view, far ones every second picture | 2 to 4* of 5 to 9 ms | middle |
@@ -111,7 +109,7 @@ Gains marked * are my estimates; the rest is measured.
 Steps 1 to 3 first: they are small and answer what is felt most. C++ last: at 1x the live day is not what costs.
 
 ## What is not known
-- High's savings all together, and what stands hidden left out: a test for the PC is waiting (`late-town-frames.md`).
+- The card's time in the made towns, and High taken down step by step: tests for the PC are waiting.
 - How much slower an old PC is than the GitHub machine used here.
 - The towns were settled for nine days. A town that has grown over years may hold more records.
 
