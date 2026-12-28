@@ -153,6 +153,8 @@ static func remember(f: PlotField) -> void:
 static func start(f: PlotField) -> void:
 	f._drop_steps()                                           # drawing of the old town that was still waiting
 	f._marks_pace.drop()                                       # and the marks along its lanes
+	f._dawn_pace.drop()                                        # DAYEND1: and a plan of the old town that is half made
+	f._dawn_pace = f._dawn_pace.get_script().new()
 	forget()
 	strip(f)
 	for n in FIELD:

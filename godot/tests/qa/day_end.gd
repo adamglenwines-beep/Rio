@@ -3,7 +3,7 @@ extends RefCounted
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=town270 --qa=res://tests/qa/day_end.gd [--what=times] [--days=5] [--at=slow] [--secs=25]
 ## times: how long is the longest picture while the day ends, and in the hours round it (the game's own computing time, without drawing)? 10x until shortly before, then --at.
 ## same: one word a day over all that a saved game holds, right after each day's end. The same for old and new, for --onego (all in one picture), and with --do= in the middle of the work:
-##   save (a save by hand, read back and compared), click (a key), speed (10x and back), new (New game, and two days of it; --plain: at a quiet moment). Start it with --fixed-fps 60. --into=folder: what the words are made of is kept there.
+##   save (a save by hand, read back and compared), click (a key), speed (10x and back), new (New game, and two days of it; --plain: at a quiet moment). Start it with --fixed-fps 60. --noon: not at the day's end but at midday, when every town is told to plan anew. --into=folder: what the words are made of is kept there.
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
@@ -114,13 +114,27 @@ func same() -> void:
 	for d in int(QA.arg("days", "5")):
 		Growth.speed = "fastest"
 		var day := int(Records.today)
+		var noon := QA.has("noon")
 		while f._day_parts.is_empty() and int(Records.today) == day:
 			await tree.process_frame
+			if noon and Coin.clock >= GameClock.day() * 0.5:
+				noon = false
+				f._live_sig = ""                                      # (as when a way has opened: every town wants another plan)
+				var waited := 0
+				while f.get("_dawn_out") is Dictionary and (f._dawn_out as Dictionary).is_empty() and waited < 600:
+					waited += 1
+					await tree.process_frame
+				var half: bool = f.get("_dawn_out") is Dictionary and not (f._dawn_out as Dictionary).is_empty()
+				if what != "" and half:
+					done += 1
+					if await _do(what, d):
+						return
+					Growth.speed = "fastest"
 		Growth.speed = "paused"                                  # (the day's end goes on; the hours after it do not begin, so every run is looked at in the same moment)
 		GameClock.owed = 0.0
 		var pics := 0
 		while not f._day_parts.is_empty():
-			if what != "" and f.get("_dawn_out") is Dictionary and not (f._dawn_out as Dictionary).is_empty() and done <= d and pics >= d % 4:
+			if what != "" and not QA.has("noon") and f.get("_dawn_out") is Dictionary and not (f._dawn_out as Dictionary).is_empty() and done <= d and pics >= d % 4:
 				done += 1
 				if await _do(what, d):
 					return
