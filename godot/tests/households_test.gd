@@ -203,7 +203,7 @@ func _init() -> void:
 	# G7: levels 2 and 3, kinds of food, and paying for the bigger home
 	ok(H.cfg.levels["1"].needs == ["water", "food", "fuel", "faith"], "level 1: water, food, fuel, a shrine")
 	ok(H.cfg.levels["2"].needs == ["water", "food", "food2", "fuel", "chapel", "cloth"], "level 2: water, two foods, fuel, a chapel and (S5) plain cloth")
-	ok(H.cfg.levels["3"].needs == ["water", "food", "food2", "food3", "fuel", "church", "cloth", "clothing", "osteria"], "level 3 (S5): a third food, cloth and clothing, a church, the osteria; no pottery")
+	ok(H.cfg.levels["3"].needs == ["water", "food", "food2", "food3", "fuel", "church", "cloth", "clothing", "osteria", "furniture"], "level 3 (S5): a third food, cloth and clothing, a church, the osteria; no pottery (O16: and furniture)")
 	ok(int(H.upgrade_cost(3).get("tiles", 0)) > 0 and not H.upgrade_cost(2).has("tiles"), "moving up to level 3 takes roof tiles (S5)")
 	H.set_needs_new(false)
 	ok(not (H.cfg.levels["2"].needs as Array).has("cloth") and (H.cfg.levels["3"].needs as Array).has("pottery") and not H.upgrade_cost(3).has("tiles"), "switched off, the needs are as they were before v1.118")
@@ -243,6 +243,8 @@ func _init() -> void:
 	H.cfg["levels_most"] = 99
 	ok(H.top_level() == 5 and H.family_floors(4) == 4 and H.family_floors(5) == 5, "five house levels; a level N house holds N families")
 	ok(int(H.upgrade_cost(4).tiles) > int(H.upgrade_cost(3).tiles) and int(H.upgrade_cost(5).tiles) > int(H.upgrade_cost(4).tiles) and int(H.upgrade_cost(5).stone) > int(H.upgrade_cost(4).stone), "upgrade costs rise with each level")
+	ok(int(hu.step(tu)[0].level) == 3, "O16: without furniture it stays at level 3, though nothing else is wanting")
+	tu.supply["furniture"] = {"x/0": "the furniture maker"}
 	ru = hu.step(tu)
 	ok(ru[0].level == 4, "with levels 4 and 5 on, the family moves up to level 4")
 	var n4: Dictionary = ru[0].needs

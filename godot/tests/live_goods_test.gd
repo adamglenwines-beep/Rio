@@ -94,7 +94,7 @@ func _init() -> void:
 	RealCarry.on = true
 	NewTime.on = true
 	RealCarry.apply()
-	ok(GoodsLive.keys().size() == 7 and GoodsLive.has("fuel") and GoodsLive.has("fibre") and not GoodsLive.has("wood"), "five goods are live, firewood by its own name; and two that are sold from the stock (step 4: plain cloth, luxuries)")
+	ok(GoodsLive.keys().size() == 8 and GoodsLive.has("fuel") and GoodsLive.has("fibre") and not GoodsLive.has("wood"), "six goods are live (O16: furniture too), firewood by its own name; and two that are sold from the stock (step 4: plain cloth, luxuries)")
 	for s in 3:
 		var a := month("steps", s, s == 0)
 		if s == 0:

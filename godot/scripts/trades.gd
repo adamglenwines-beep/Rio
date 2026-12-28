@@ -994,7 +994,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var n := mini(int(st.gave[gk]), int(stall_left[k]))
 			stall_left[k] = int(stall_left[k]) - n
 			st.left[good] = int(st.left.get(good, 0)) + n
-	Furniture.sum(out, town, hh, at)                           # O16
+	Furniture.sum(out, town, hh, at, stores)                           # O16
 	out.stalls = stalls
 	if limited:
 		out["carry"] = {"porters": porters, "mules": int(town.carry.get("mules", 0)), "carts": int(town.carry.get("carts", 0))}

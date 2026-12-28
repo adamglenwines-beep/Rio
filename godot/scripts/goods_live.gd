@@ -113,7 +113,7 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 				(all[b[2]][3] as Array).append(place)
 		buys[g] = all.values()
 	P["buys"] = buys
-	Furniture.plan(T, w, P)                                    # O16: furniture is fetched at its maker's door
+	Furniture.plan(T, w, P, key_for)                                    # O16: furniture is fetched at its maker's door
 
 
 ## O11 step 9: who fetches for each stall besides the town's carriers (a link's keep): an adult of the family that keeps it; where nobody keeps it (the wood store) one of each family that makes what it

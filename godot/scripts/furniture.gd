@@ -4,7 +4,7 @@ extends RefCounted
 ## his door (WorksLive), they lie at his door ("land:<house>#furniture"), and a grown-up of each family that asks for one walks there, takes one and carries it home. No stall. What nobody here asks for goes by boat or
 ## with the trading ship. Rules only, no drawing. Who asks for one: families whose level names the need (households.json, from level 3 up).
 ##
-## The day's sum (Trades.work) has: fetch = {good: [[effort, the maker's house, a house, [its floors that ask for one]], ...]}, the nearest first.
+## The day's sum (Trades.work) has: fetch = {good: [[effort, the maker's house ("@3" = store house 3 of the town: what a boat brought), a house, [its floors that ask for one]], ...]}, the nearest first.
 ## The plan of the live day has: fetch = {good: [[family, [[effort, place], ...]], ...]}.
 ## The town has: T.pieces = {good: {family: the day it fetched its last one}}, T.fetched_at = the last hour at which it was looked who goes.
 
@@ -44,7 +44,7 @@ static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: i
 
 
 ## Who fetches where, and (for a day without live carriers) who has one: the nearest families first, as far as the pieces go.
-static func sum(out: Dictionary, town: Dictionary, hh: Households, at: Dictionary) -> void:
+static func sum(out: Dictionary, town: Dictionary, hh: Households, at: Dictionary, stores: Array) -> void:
 	for good in goods():
 		var need := str(_good(good).need)
 		var asks := {}                                          # house -> its floors that ask for one
@@ -63,6 +63,10 @@ static func sum(out: Dictionary, town: Dictionary, hh: Households, at: Dictionar
 				var e: float = 0.0 if h.id == m.id else Households.over(dist, at[h.id])
 				if e <= float(Households.cfg.needs[need].reach):
 					ways.append([e, m.id, h.id, asks[h.id]])
+		for st in stores if not asks.is_empty() else []:        # what a boat brought lies in a store house: there too
+			for h in town.houses:
+				if asks.has(h.id) and float(st.way_from[h.id]) <= float(Households.cfg.needs[need].reach):
+					ways.append([float(st.way_from[h.id]), "@%d" % int(st.service), h.id, asks[h.id]])
 		ways.sort_custom(func(a, b): return [a[0], str(a[2]), str(a[1])] < [b[0], str(b[2]), str(b[1])])
 		(out.get_or_add("fetch", {}) as Dictionary)[good] = ways
 		var G: Dictionary = out.goods[good]
@@ -85,21 +89,27 @@ static func sum(out: Dictionary, town: Dictionary, hh: Households, at: Dictionar
 # ---------------------------------------------------------------- the live day
 
 ## The plan of the day (GoodsLive.plan): who fetches where; and so much stays at each maker's door for the families when a boat comes.
-static func plan(T: Dictionary, w: Dictionary, P: Dictionary) -> void:
+## key_for(kind, index) = a store house's name in the plan.
+static func plan(T: Dictionary, w: Dictionary, P: Dictionary, key_for: Callable) -> void:
 	P["fetch"] = {}
 	for good in w.get("fetch", {}):
 		if not GoodsLive.has(good):
 			continue
 		var by := {}
 		for b in w.fetch[good]:
+			var from := str(b[1])
+			var place: String = "land:%s#%s" % [from, good] if not from.begins_with("@") else str(key_for.call("store", int(from.substr(1))))
 			for f in b[3]:
 				var fam := "%s/%d" % [str(b[2]), int(f)]
-				(by.get_or_add(fam, []) as Array).append([float(b[0]), "land:%s#%s" % [str(b[1]), good]])
+				(by.get_or_add(fam, []) as Array).append([float(b[0]), place])
 		P.fetch[good] = by.keys().map(func(fam): return [fam, by[fam]])
 		var stays := {}
 		for e in P.fetch[good]:
 			if due(T, good, str(e[0]), 1):
-				stays[e[1][0][1]] = int(stays.get(e[1][0][1], 0)) + 1
+				for o in e[1]:
+					if str(o[1]).begins_with("land:"):
+						stays[o[1]] = int(stays.get(o[1], 0)) + 1
+						break
 		for L in P.landings:
 			if str(L.get("good", "")) == good:
 				L.keep = int(stays.get("land:" + str(L.house), 0))
