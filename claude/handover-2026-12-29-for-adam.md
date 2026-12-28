@@ -300,6 +300,11 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
+- **A question for you, about coin (FOOD1, second half; built, not in the game).** Families that make food eat only their own, so they never reach "2 or 3 kinds of food". It is mended on the branch `wt-food`, but it makes the town richer, so I did not put it in without you. In the test game coin passes 300 from day 75, not day 105, and at the end 33 coin a day are left over, not 27. The cause is tax: families with 80% of their needs pay 2 coin, not 1. **Also without this mend, a finished town of about 115 families earns some 30 coin a day with nothing left to buy.**
+  - **A.** Put the mend in and leave the coin as it is. (My advice; then one day decide what a finished town can spend on.)
+  - **B.** The mend, and a town costs a little more to run (0.6 for 0.5 a family above 20): 14 coin a day left over.
+  - **C.** The mend, and full tax only from 85% of needs: hardly anything piles up, but the test player's plan takes 161 days, not 83.
+
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
 
@@ -367,6 +372,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.521 | ST1 | Opus 5.6, high | 17 / 99 | 2.8 | 1 | **366,000** |
 | v1.522 | FOOD1 | Opus 5.6, high | 13 / 46 | 1.6 | 1 | **364,000** |
 | TREE1b | Stone pine, round 2 (not in the game) | Opus 5.6, medium | 7 / 73 | 1.0 | 3 | **260,000** |
+| FOOD1 | Families that make food, second half (waits for your answer) | Opus 5.6, high | 2 / 13 | 0.3 | 1 | **274,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -421,4 +427,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | High, **you choose** | What High could give up to be faster (none of it is in the game) | [all together](../docs/progress/adam-feedback-2026-12-28/hi1-together.jpg), [dark corners off](../docs/progress/adam-feedback-2026-12-28/hi1-dark-corners-off.jpg), [cheaper](../docs/progress/adam-feedback-2026-12-28/hi1-dark-corners-cheap.jpg), [shadow edges](../docs/progress/adam-feedback-2026-12-28/hi1-shadow-edges.jpg), [shadows](../docs/progress/adam-feedback-2026-12-28/hi1-shadows.jpg), [things end nearer](../docs/progress/adam-feedback-2026-12-28/hi1-things-nearer.jpg), [simpler houses](../docs/progress/adam-feedback-2026-12-28/hi1-shapes-houses.jpg) | Best after the test on your PC |
 | v1.521 | Stairs and ramps stone by stone | [stairs at a piazza](../docs/progress/adam-feedback-2026-12-28/st1-stairs-piazza.jpg), [on a terrace](../docs/progress/adam-feedback-2026-12-28/st1-stairs-terrace.jpg), [a ramp](../docs/progress/adam-feedback-2026-12-28/st1-ramp.jpg) | A mason at work, and the sound of it |
 | not in the game | Stone pine, round 2: **not better, so round 1 stays** | [usual height](../docs/progress/adam-feedback-2026-12-28/tree1b-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/tree1b-close.jpg), [far](../docs/progress/adam-feedback-2026-12-28/tree1b-far.jpg) | Small tufts that spread from the middle of each clump, lighter tops, deeper gaps |
+| v1.523 | The ground shows use, round 2 | [usual height](../docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/look2b-2-close-by.jpg) (oldest, round 1, round 2) | Real low tufts along the edges |
 <!-- looks rows end -->
