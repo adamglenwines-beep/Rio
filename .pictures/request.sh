@@ -1,7 +1,5 @@
 AT='/home/user/wt/store'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-store'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/store3-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-store3'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/store/turns3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/store/turns.sh')
