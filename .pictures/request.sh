@@ -1,5 +1,6 @@
-AT='/home/user/wt/spread-old'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spread'
-LIMIT=1200
+AT='/home/user/wt/livefast'
+DATA=''
+LIMIT=5400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/theirs.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spread' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/click_time.gd' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5400' '/tmp/claude-0/s/694582732614/scratchpad/livefast/far_plain.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/livefast/plain.sh')
+export QUIET='2000'
