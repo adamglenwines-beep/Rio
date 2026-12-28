@@ -1,6 +1,6 @@
-AT='/home/user/wt/livetune'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2400
+AT='/tmp/claude-0/s/694582732614/scratchpad/livetune/old'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-livetune'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/livetune-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/livetune-fresh.log')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/old-coin60.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/livetune/r/old-coin60.log')
+export QUIET='2000'
