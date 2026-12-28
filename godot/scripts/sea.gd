@@ -150,6 +150,7 @@ func setup(m: ShaderMaterial, y: float) -> void:
 
 ## The waves from the numbers setup() put together: their heights, their shape and the sets. Called there, and again at the press of "Sea: calmer waves, lace foam" (V13).
 func set_waves() -> void:
+	_n_frame = -1                                            # O15 trial: C++ is told at the next question
 	var c := _num
 	strength = float(c.get("scale", 1.0))
 	shore_min = float(c.get("shore_min", 0.0))
@@ -229,6 +230,7 @@ func set_waves() -> void:
 ## Hand over the shore map, so height_at can calm the waves near land as the shader does.
 func set_shore(img: Image, rect: Vector4) -> void:
 	shore_img = img
+	_n_frame = -1
 	shore_rect = rect
 
 
