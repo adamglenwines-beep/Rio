@@ -136,7 +136,7 @@ static func _both(D: LiveDay, a: String, b: String, ea: float, eb: float, ca: fl
 	for g: WhoCarries.Crew in mine:
 		if g.help and not help:                                  # (who fetches for himself fetches only that)
 			continue
-		var cart := g.kind == "cart"
+		var cart := WhoCarries.rolls(g.kind)
 		var h: float = hop[1] if cart else hop[0]
 		if h + (cb if cart else eb) - (ca if cart else ea) > share(g.kind) * 2.0 * (cb if cart else eb) + 0.01:
 			continue
@@ -270,15 +270,15 @@ static func _joins(D: LiveDay, got: Array, q: Array, kind: String, land: bool) -
 
 static func _eff(e: Variant, kind: String, land: bool) -> float:
 	if land:
-		return float(e.L.eff if kind != "cart" else e.L.get("eff_cart", e.L.eff))
-	return e.eff if kind != "cart" else e.eff_cart
+		return float(e.L.eff if not WhoCarries.rolls(kind) else e.L.get("eff_cart", e.L.eff))
+	return e.eff if not WhoCarries.rolls(kind) else e.eff_cart
 
 
 static func _hop(D: LiveDay, a: String, b: String, kind: String) -> float:
 	if a == b:
 		return 0.0
 	var h := D.hop(a, b)
-	return INF if h.is_empty() else float(h[1] if kind == "cart" else h[0])
+	return INF if h.is_empty() else float(h[1] if WhoCarries.rolls(kind) else h[0])
 
 
 ## The whole round, there and home.
@@ -338,7 +338,7 @@ static func send(T: Dictionary, D: LiveDay, got: Array, items: Array, kind: Stri
 	var n := 0
 	for q in got:
 		n += int(q[1])
-	WhoCarries.goes(T, who, until, n)
+	WhoCarries.goes(T, who, until, WhoCarries.counts(kind, n, got[0][0].good))
 	for i in got.size():
 		var e: Variant = got[i][0]
 		var more := {"round": id, "leg": i + 1, "legs": got.size(), "set": t, "path": path.duplicate(true)}

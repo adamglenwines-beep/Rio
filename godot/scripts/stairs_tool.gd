@@ -14,8 +14,6 @@ const WORLD := 19.0                         # how far round a spot what stands t
 const RampGround := preload("res://scripts/ramp_ground.gd")
 const RampStone := preload("res://scripts/ramp_stone.gd")
 const FlightStone := preload("res://scripts/flight_stone.gd")
-const Works := preload("res://scripts/step_works.gd")
-const WorksView := preload("res://scripts/step_works_view.gd")
 
 var f: PlotField
 var on := false                             # the tool is picked (in the Logistics row)
@@ -25,14 +23,13 @@ var _ghost_for := 0
 var _ground := []
 var _ground_for := 0
 var _shown := ""
-var works: WorksView                       # ST1: those that are being built
 var _root: Node3D = null
+var _drawn := 0
 
 
 func _init(field: PlotField) -> void:
 	f = field
 	Own.ready()
-	works = WorksView.new(field)
 	patience_ms = float(Own.cfg.patience)
 
 
@@ -71,45 +68,17 @@ func without(list: Array, his: Array) -> Array:
 func of_quay(s: Dictionary) -> Array:
 	var out := []
 	for m in Own.made:
-		if m.on != "quay" or m.has("ramp"):
+		if m.on != "quay" or m.has("ramp") or Quay.away(s.poly, m.at) > float(Own.cfg.moved):
 			continue
-		var F := _at_quay(s, m)
-		if not F.is_empty() and not F.has("why"):
+		var e := Own.on_edge(QuayStone.outward(PackedVector2Array(s.poly)), true, m.at, float(Own.cfg.smooth), -1.0)
+		if e.is_empty():
+			continue
+		var F := _down(e[0], m["in"], float(s.y_deck), f.quays().land_y)
+		if not F.has("why"):
 			F["own"] = m
 			F.merge({"in": F.way, "off": 0.0, "how": [Own.cfg.rise, Own.cfg.tread, Own.cfg.half, 0.5]})
 			out.append(F)
 	return out
-
-
-func _at_quay(s: Dictionary, m: Dictionary) -> Dictionary:
-	if Quay.away(s.poly, m.at) > float(Own.cfg.moved):
-		return {}
-	var e := Own.on_edge(QuayStone.outward(PackedVector2Array(s.poly)), true, m.at, float(Own.cfg.smooth), -1.0)
-	return _down(e[0], m["in"], float(s.y_deck), f.quays().land_y) if not e.is_empty() else {}
-
-
-func _on_land(m: Dictionary) -> Dictionary:
-	var E := _resolve(m)
-	if E.is_empty():
-		return {}
-	return _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y)
-
-
-## ST1: one that is being built, as the edge under it is now; {} or {"why"} where it no longer fits.
-func again(m: Dictionary) -> Dictionary:
-	match str(m.on):
-		"pad":
-			var s := _pad_near(m)
-			var e := _pad_top(s, m) if not s.is_empty() else []
-			var C: Dictionary = Levelling.cfg
-			return _down(e[0], e[1], float(s.pad_y), f.quays().land_y, float(C.step_rise), float(C.step_tread), float(C.step_width) * 0.5) if not e.is_empty() else {}
-		"quay":
-			for q in f.quays().standing():
-				var F := _at_quay(q, m)
-				if not F.is_empty():
-					return F
-			return {}
-	return _on_land(m)
 
 
 ## N5c: all the player placed or made that a quay's ways can hang on, as one number: ramps, his flights at a piazza or a quay near by, and his ramps. (Not his steps at a road or a terrace.)
@@ -123,8 +92,8 @@ func living(m: Dictionary) -> Dictionary:
 	for o in Own.made:
 		if is_same(o, m):
 			return m
-	for o in Own.made:                                             # (by its place: the old one may have been made into a ramp since it was noted down)
-		if o.on == m.on and (o.at as Vector2).distance_to(m.at) < 0.01 and (o["in"] as Vector2).distance_to(m["in"]) < 0.01:
+	for o in Own.made:
+		if o == m:
 			return o
 	return m
 
@@ -154,10 +123,12 @@ func on_ground() -> Array:
 	_ground = []
 	for m in Own.made:
 		if m.on in ["lane", "terrace"] and not m.has("ramp"):
-			var F := _on_land(m)
-			if not F.is_empty() and not F.has("why"):
-				F["own"] = m
-				_ground.append(F)
+			var E := _resolve(m)
+			if not E.is_empty():
+				var F := _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y)
+				if not F.has("why"):
+					F["own"] = m
+					_ground.append(F)
 	return _ground
 
 
@@ -282,7 +253,7 @@ func for_ramps() -> Array:
 	var out := []
 	for F in standing():
 		if F.own.on != "pad":
-			out.append({"of": "own", "at": F.top, "m": living(F.own), "w": {"kind": "steps", "top": F.top, "in": F.way, "half": F.half, "long": F.long, "low": F.low, "y": F.y},
+			out.append({"of": "own", "at": F.top, "m": F.own, "w": {"kind": "steps", "top": F.top, "in": F.way, "half": F.half, "long": F.long, "low": F.low, "y": F.y},
 				"shapes": [[Own.strip(F.top, F.way, F.long, F.half), float(F.low), float(F.y)]]})
 	for r in ramps():
 		out.append({"of": "own", "at": r.was.head, "m": r.own, "w": r.was, "ramp": r, "shapes": [[Ramps.shape(r), float(r.low), float(r.y)]]})
@@ -390,7 +361,7 @@ func ground(foot := 0.0, more := 0.0) -> Array:
 	var out := []
 	for F in on_ground():
 		out.append_array(shapes(F, more, foot))
-	return out + works.ground(foot, more)                          # ST1: and those being built, wherever they are
+	return out
 
 
 ## The strips where his flights leave a road: no low wall there (as FootWays.gaps).
@@ -443,7 +414,6 @@ func over(a: Vector2, b: Vector2) -> bool:
 
 ## The piazza was taken away, the road deleted, the wall pulled down: what stood on it goes too, with half its stone. Asked at every new plan, after the lanes' heights.
 func tidy() -> void:
-	works.tidy()
 	if Own.made.is_empty():
 		return
 	var back := 0
@@ -583,7 +553,7 @@ func _terrace_edges(p: Vector2, near: float) -> Array:
 func look() -> Dictionary:
 	if not f._hover_ok:
 		return {}
-	var key := hash([f._hover, f._ray, Ramps.version, Works.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Towns.books.values().map(func(b): return b.stock.get("stone", 0))])
+	var key := hash([f._hover, f._ray, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version, Towns.books.values().map(func(b): return b.stock.get("stone", 0))])
 	if key == _ghost_for:
 		return _ghost
 	_ghost_for = key
@@ -740,7 +710,7 @@ var patience_ms := 3.0                  # stairs.json `patience`; the checks hav
 var _about := Vector2.INF              # the spot the pointer asks about: all tries round it use what was gathered for it
 func _world(p: Vector2) -> Dictionary:
 	var mid := (p / 12.0).round() * 12.0
-	var key := hash([mid, Ramps.version, Works.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version])
+	var key := hash([mid, Ramps.version, f.services.size(), f._standing_no, f._lane_ys_key, Terraces.version])
 	if key == _near_for:
 		return _near
 	_near_for = key
@@ -753,8 +723,6 @@ func _world(p: Vector2) -> Dictionary:
 			to.append([b, poly, word])
 	for G in A.flights_of():
 		put.call(W.flights, Own.strip(G.top, G.way, float(G.long), float(G.half)) if G.has("li") else PackedVector2Array(A.surf[G.n].poly), "ramp" if G.kind == "ramp" else "steps")
-	for q in works.solids():                                       # ST1: and those being built
-		put.call(W.flights, q[0], "steps" if q[1] == "steps" else "ramp")
 	for s in A.surf:
 		if s.k in ["pier", "landing"]:
 			put.call(W.flights, s.poly, "steps" if s.id is Array else "pier")
@@ -787,9 +755,9 @@ func _world(p: Vector2) -> Dictionary:
 
 ## One of his own flights under the pointer: {"own", "top", "way", ...} or {}.
 func under() -> Dictionary:
-	if Own.made.is_empty() and Works.list.is_empty() or not f._hover_ok:
+	if Own.made.is_empty() or not f._hover_ok:
 		return {}
-	for F in standing() + works.begun():
+	for F in standing():
 		var q := Own.strip(F.top, F.way, F.long, F.half, 0.15)
 		for u: float in [0.0, 0.5, 1.0]:
 			var p := _on_y(lerpf(F.low, F.y, u))
@@ -852,8 +820,6 @@ func delete_click() -> bool:
 func say(F: Dictionary) -> String:
 	if F.is_empty():
 		return ""
-	if F.has("works"):                                             # ST1
-		return Works.words("own") % [roundi(Works.share(F.works) * 100.0), _back_of(F.own)]
 	if F.has("own"):
 		return Own.words("own") % _back_of(F.own)
 	if F.has("why"):
@@ -893,29 +859,15 @@ func build(F: Dictionary) -> void:
 	var m := {"on": F.on, "at": F.land.at if F.has("land") else F.top, "in": F.way, "stone": int(F.stone), "parts": parts, "town": int(F.town)}
 	if F.has("land"):
 		m["out"] = F.land.out
+	Own.add(m)
 	last.append(m)
 	LastActs.did("built: stairs, " + str(F.on), m.at)                # FR1
-	if Works.secs() > 0.0:                                         # ST1: stone by stone; the town hears of it when the last one lies
-		works.begin_stairs(F, m)
-		_ghost_for = 0
-		_say(Works.words("begun") % int(F.stone))
-		return
-	Own.add(m)
 	_changed(Own.words("built") % int(F.stone), F)
 
 
 ## Taken away again: half its stone comes back (all = Ctrl+Z).
 func remove(m: Dictionary, all := false) -> void:
 	var n := _give_back(m, 1.0 if all else float(Own.cfg.back))
-	var w := Works.of_mark(m)
-	if not w.is_empty():                                          # ST1: still being built, or being made into a ramp
-		works.stop(w)
-		if w.what == "stairs":
-			last = last.filter(func(o): return not is_same(o, m))
-			LastActs.did("stairs taken back, half built" if all else "deleted: stairs, half built", m.at)
-			_ghost_for = 0
-			_say(Own.words("back" if all else "gone") % n)
-			return
 	Own.drop(m)
 	for r in Ramps.made.filter(func(x): return str(x.of) in ["pad", "quay"] and (x.at as Vector2).distance_to(m.at) < float(Own.cfg.moved)):
 		Ramps.drop(r)                                              # (what he had made of it, or had back from it)
@@ -1014,43 +966,26 @@ func ghost(mb: MeshBuilder, F: Dictionary, k: String) -> void:
 	f.ramps()._line_marks(mb, [F.top + side, foot + side, foot - side, F.top - side, F.top + side], [F.y, F.low, F.low, F.y, F.y], rim)
 
 
-## The stones of the flights that belong to neither a piazza nor a quay. Each is laid again only when it changed itself.
-var _each := {}                            # what one is -> its node
+## The stones of the flights that belong to neither a piazza nor a quay. Laid again only when one of them changed.
 func draw() -> void:
-	var now := {}
+	var list := on_ground()
+	var key := hash([list.map(func(F): return [F.top, F.way, F.y, F.low, F.n, F.get("land")]), StoneWall.style])
+	key = hash([key, ramps().map(func(r): return [r.top, r.e, r.long, r.y, r.low, r.wide])])
+	if key == _drawn and (_root == null or is_instance_valid(_root)):
+		return
+	_drawn = key
+	if _root != null and is_instance_valid(_root):
+		_root.queue_free()
+	_root = null
+	if list.is_empty() and ramps().is_empty():
+		return
+	_root = Node3D.new()
+	_root.name = "OwnStairs"
+	f.add_child(_root)
 	for r in ramps():
-		now[hash([r.top, r.e, r.long, r.y, r.low, r.wide, StoneWall.style])] = r
-	for F in on_ground():
-		now[hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), StoneWall.style])] = F
-	if _root == null or not is_instance_valid(_root):
-		_each = {}
-		if now.is_empty():
-			works.seen("ground")
-			return
-		_root = Node3D.new()
-		_root.name = "OwnStairs"
-		f.add_child(_root)
-	for k in _each.keys():
-		if not now.has(k):
-			_each[k].queue_free()
-			_each.erase(k)
-	for k in now:
-		if not _each.has(k):
-			var n := Node3D.new()
-			n.name = "One"
-			_root.add_child(n)
-			_each[k] = n
-			_draw_one(n, now[k], now[k].has("o"))
-	works.seen("ground")                                           # ST1: those laid stone by stone have their place now
-
-
-func _draw_one(to: Node3D, F: Dictionary, ramp: bool) -> void:
-	var at: Vector2 = F.top
-	var tint := StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(at))))
-	if ramp:
-		RampStone.draw(to, F, f.ramps().land_at, tint, f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": at}))
-	else:
-		FlightStone.draw(to, F, f.quays().land_y, tint, f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), true, {"at": at}))
+		RampStone.draw(_root, r, f.ramps().land_at, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(r.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": r.top}))
+	for F in list:
+		FlightStone.draw(_root, F, f.quays().land_y, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(F.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), true, {"at": F.top}))
 
 
 ## N5c: what he has just built is in the picture at once, before the town is worked out for it. From a road or a terrace: as it stays. At a piazza or a quay: by itself, until the piazza or
@@ -1076,7 +1011,6 @@ func ramp_now(r: Dictionary) -> void:
 
 
 func seen_new() -> void:
-	works.seen("town")
 	if _new != null and is_instance_valid(_new):
 		_new.queue_free()
 	_new = null
@@ -1085,8 +1019,6 @@ func seen_new() -> void:
 ## A new game: nothing of the old one stays.
 func clear() -> void:
 	seen_new()
-	works.clear()
-	_each = {}
 	if _root != null and is_instance_valid(_root):
 		_root.queue_free()
 	_root = null

@@ -18,18 +18,6 @@
  "moved": 1.5,
  "cost_about": "Stone for one step; at least 1 for a flight. back = the share of it that comes back when it is taken away later (Ctrl+Z at once: all of it).",
  "stone_per_step": 0.25, "back": 0.5,
- "build_about": "ST1 (28 Dec 2026, Adam: 'Let's go with 1 minute at normal speed'): stairs, and steps made into a ramp, go up stone by stone (scripts/step_works.gd). secs = how long that takes at normal speed, whatever the length (0 = they stand at once, as before). Order, in shares of that time: run = from the foot to the head; wall = the lowest stone of a wall at its side is so much ahead of its highest, over `lead` metres; paving, cap = a step or a row of paving, and the cap stones, come so much after the wall beside them; settle = so long one stone comes down. row = metres of a row of paving where a lane loses its steps, over = metres above the old steps. pegs: every = metres from one to the next at the most, out = how far outside the ground it takes, size, rope = how thick. core = the colour of the earth and mortar seen where a stone does not lie yet. heap = [size, metres beside its foot].",
- "build": {"secs": 60.0, "run": 0.8, "wall": 0.08, "lead": 1.2, "paving": 0.09, "cap": 0.13, "settle": 0.012, "row": 0.45, "over": 0.1,
-  "pegs": {"every": 4.5, "out": 0.25, "size": 1.1, "rope": 0.05}, "core": [0.64, 0.54, 0.41], "heap": [0.75, 1.0],
-  "words": {
-   "begun": "Stairs begun: %d stone. Ctrl+Z gives it back.",
-   "ramp": "The ramp is begun. The steps can be used until it is finished.",
-   "done": "The stairs are finished.",
-   "own": "Your stairs, %d%% built. Click to take them away: %d stone back.",
-   "is": "A ramp is being built here: %d%%. Click to stop it: the steps stay.",
-   "stopped": "The steps stay as they are.",
-   "wait": "Still being built."
-  }},
  "show_about": "The flight under the pointer: ok = it can be built, no = it cannot, own = one that stands: red, green, blue, how solid. lift = metres over the stones.",
  "show": {"ok": [0.35, 0.95, 0.4, 0.62], "no": [0.95, 0.2, 0.12, 0.55], "own": [1.0, 0.85, 0.2, 0.55], "lift": 0.05, "rim": 0.95},
  "words": {
