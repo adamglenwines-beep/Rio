@@ -55,7 +55,7 @@ static func knows(s: Dictionary) -> bool:
 func work() -> void:
 	if not PlotField.hill or PlotField.land != "island":
 		return
-	var all := hash([f._standing_no, f._lane_ys_key, Terraces.version, Ramps.version, Fills.version, f.plots.houses.size(), Play.fixed.size(), f.plots.half_w,
+	var all := hash([f._standing_no, f._lane_ys_key, Terraces.version, Ramps.version, preload("res://scripts/step_works.gd").version, Fills.version, f.plots.houses.size(), Play.fixed.size(), f.plots.half_w,
 		f.services.map(func(s): return [s.kind, s.at, s.get("face", 0), s.get("turn", 0), s.has("site"), s.get("pad_y", 0), s.get("piazza_r", 0)])])
 	if all == _all_for:
 		return

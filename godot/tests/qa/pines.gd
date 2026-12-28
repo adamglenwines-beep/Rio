@@ -1,5 +1,5 @@
 extends RefCounted
-## TREE1 (28 Dec 2026): the stone pines with the old needles, those of round 1 and the new ones, in turns in one and the same game: pictures from Adam's usual height, close by and far off, and what each
+## TREE1 (28 Dec 2026): the stone pines with the old and the new needles, in turns in one and the same game: pictures from Adam's usual height, close by and far off, and what each
 ## view costs (triangles, draw calls, with --time=<seconds> how long a picture takes; "turn 1, turn 2 ..." so that the machine's own ups and downs can be seen).
 ##   --play --plotdraw --askplots --qa=res://tests/qa/pines.gd --qasave=late [--out=<dir>] [--time=20] [--turns=3] [--only=usual,mid,close,far]
 const QA := preload("res://tests/qa/qa.gd")
@@ -39,7 +39,7 @@ func measure(m, secs: float, turns: int, out := "") -> void:
 	if m.get_node_or_null("IslandMarks"):
 		m.get_node("IslandMarks").visible = false
 	var tr: IslandTrees = m.field.trees
-	var was := IslandTrees.pine_look
+	var was := IslandTrees.new_pine
 	var all := pines(tr)
 	var best := [-1, Vector2.ZERO]                              # the pine with the most others round it
 	var alone := [-1.0, Vector2.ZERO]                           # and the one that stands freest on its wood's edge
@@ -63,13 +63,13 @@ func measure(m, secs: float, turns: int, out := "") -> void:
 		if out != "":
 			await QA.snap(m, "%s/%s-first.png" % [out, v[0]])           # (thrown away: the grass of this place has to be made first)
 		for turn in turns:
-			for look in [0, 1, 2]:
-				tr.set_pine(look)
+			for new in [false, true]:
+				tr.set_pine(new)
 				if out != "" and turn == 0:
-					await QA.snap(m, "%s/%s-%s.png" % [out, v[0], ["old", "round1", "new"][look]])
+					await QA.snap(m, "%s/%s-%s.png" % [out, v[0], "new" if new else "old"])
 				for i in 3:
 					await tree.process_frame
-				var line := "Pines: %s, %s, turn %d: %d triangles, %d draw calls" % [v[0], ["old", "round1", "new"][look], turn + 1, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+				var line := "Pines: %s, %s, turn %d: %d triangles, %d draw calls" % [v[0], "new" if new else "old", turn + 1, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 				if secs > 0.0:
 					line += ", " + await PV.time(tree, vp, secs)
 				print(line)
