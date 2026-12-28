@@ -198,7 +198,8 @@ static func job_of(trade: String) -> String:
 ## R = the good's line of rows(). The reasons are the ones its makers and stalls gave that day; the words are in cards.json -> production -> mend.
 ## FOOD1: that is what the day's own reasons say (said); the finder of the first cause (FixFacts) puts it right where it knows better.
 static func mend(ids: Array, R: Dictionary) -> Dictionary:
-	return FixFacts.better(ids, R, said(ids, R))
+	var fix := FixFacts.better(ids, R, said(ids, R))
+	return fix if not fix.is_empty() or int(R.short) <= 0 else FixFacts.reason(ids, R)   # FIX1: nothing to do for the player, but why they went without is said
 
 
 static func said(ids: Array, R: Dictionary) -> Dictionary:
