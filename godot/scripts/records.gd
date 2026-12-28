@@ -252,21 +252,21 @@ static func _not_live(told: Dictionary, work: Dictionary) -> void:
 		if n > 0:
 			told.goods[good][reason] = int(told.goods[good].get(reason, 0)) + n
 	for d in work.get("doors", []):
-		if told.goods.has(str(d.good)) and not GoodsLive.has(GoodsLive.key_of(str(d.good))):   # (O11: these were bought crate by crate, at the door too)
+		if told.goods.has(str(d.good)):
 			add.call(str(d.good), "made", int(d.stock))
 			add.call(str(d.good), "bought", int(d.sold))
 			add.call(str(d.good), "spoiled", int(d.stock) - int(d.sold))
 	var trips := {}
 	for tr in work.get("trips", []):
-		trips["%s#%s" % [str(tr.id), GoodsLive.key_of(str(tr.good))]] = true
+		trips["%s#%s" % [str(tr.id), str(tr.good)]] = true
 	for m in work.get("makers", []):
-		var g := GoodsLive.key_of(str(m.good))
+		var g := str(m.good)
 		var key := "%s#%s" % [str(m.id), g]
 		if bool(m.get("stored", false)) or not told.goods.has(g) or trips.has(key) or (told.of as Dictionary).has(key) or (g == "fish" and (told.of as Dictionary).has(str(m.id))):
 			continue
 		var left := 0
 		for w in work.get("why", []):
-			if str(w.get("id", "")) == str(m.id) and GoodsLive.key_of(str(w.get("good", ""))) == g:
+			if str(w.get("id", "")) == str(m.id) and str(w.get("good", "")) == g:
 				left += int(w.get("left", 0))
 		add.call(g, "made", int(m.n) + left)
 		add.call(g, "eaten", int(m.n))

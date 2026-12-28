@@ -15,6 +15,7 @@ class_name SaveGame
 ## reload, the families' levels are kept in `pending`, and the scene is reloaded; plot_field.gd
 ## hands `pending` to its households once the town has been worked out (see take_pending()).
 
+const GapFills := preload("res://scripts/gap_fills.gd")
 const OwnStairs := preload("res://scripts/own_stairs.gd")
 const DIR := "user://saves"
 const FORMAT := 1
@@ -57,6 +58,8 @@ static func _clean(v: Variant) -> Variant:
 
 ## Everything the game needs to come back as it was. `field` is the PlotField.
 static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, only copied; _write drops what cannot be written)
+	if field.has_method("finish_rules"):                    # N5c: nor while the town has still to follow what was built last
+		field.finish_rules()
 	field.plots._save()
 	field._save_services()
 	var books := {}
@@ -82,6 +85,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"plot_draw": PlotDraw.to_save(),                        # plot drawing: the zones and their planned houses
 		"cottages": Cottages.to_save(),                         # v1.217
 		"terraces": Terraces.to_save(),                         # K7: the walls the player built on the hill
+		"gaps": GapFills.to_save(),                             # N14, N15: the gaps the player filled
 		"stairs": OwnStairs.to_save(),                          # N5: the stairs the player placed
 		"ramps": Ramps.to_save(),                               # R1: the steps the player made into ramps
 		"door_steps": DoorSteps.kept,                           # X1X2: which steps each approved house was given, and which way they go down
@@ -247,6 +251,7 @@ static func load_into_statics(slot: String) -> bool:
 	PlotDraw.from_save(d.get("plot_draw", null))              # plot drawing
 	Cottages.from_save(d.get("cottages", {}))                # v1.217 (a save from before has none)
 	Terraces.from_save(d.get("terraces", null))              # K7
+	GapFills.from_save(d.get("gaps", []))                    # N14, N15
 	OwnStairs.from_save(d.get("stairs", []))                 # N5
 	Ramps.from_save(d.get("ramps", []))                      # R1
 	DoorSteps.kept = d.get("door_steps", {})                 # X1X2

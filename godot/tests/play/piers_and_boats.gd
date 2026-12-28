@@ -55,16 +55,17 @@ func _gozzo_test() -> void:
 	game.field._fill_service_popup(well)
 	for fr in 3:
 		await game.get_tree().process_frame
-	await _in_press("RouteNew", game.field.picker)
-	var box := game.field.picker_box.find_child("NewRoute", true, false) as Control
-	var offers := []
-	for k in ["gozzo", "tartana", "leudo"]:
-		var bb := game.field.picker_box.find_child("RouteBoat_" + k, true, false) as Button
-		offers.append(bb != null and not bb.disabled)
-	var beach_lbl := game.field.picker_box.find_child("BeachDay", true, false)
-	var card_ok: bool = box != null and box.is_visible_in_tree() and offers == [true, false, false] and beach_lbl != null and game.field.game_ui.check(game.field.picker) == 0
+	var bp := game.field.picker_box.find_child("BoatsPart", true, false) as Control
+	var boat_btn := game.field.picker_box.find_child("RouteBoat", true, false) as Button
+	var beach_lbl := game.field.picker_box.find_child("RouteBeach", true, false) as Label
+	var card_ok := bp != null and bp.is_visible_in_tree() and boat_btn != null and boat_btn.text.contains("gozzo") and beach_lbl != null and game.field.game_ui.check(game.field.picker) == 0
+	if boat_btn != null:
+		boat_btn.pressed.emit()                               # the next boat: there is none but the gozzo
+		await game.get_tree().process_frame
+		boat_btn = game.field.picker_box.find_child("RouteBoat", true, false) as Button
+		card_ok = card_ok and boat_btn != null and boat_btn.text.contains("gozzo")
 	ok = ok and card_ok
-	notes.append("the town card of %s has a Boats tab offering only the gozzo: %s%s" % [str(names[b]), "yes" if card_ok else "NO %s" % str(offers), ""])
+	notes.append("the town card of %s has a Boats tab offering only the gozzo: %s%s" % [str(names[b]), "yes" if card_ok else "NO", (" ('%s')" % beach_lbl.text) if beach_lbl != null else ""])
 	for wa in OS.get_cmdline_user_args():
 		if wa.begins_with("--gozzoshot="):
 			await game.get_tree().process_frame
@@ -147,9 +148,21 @@ func _berth_open(dock: Dictionary, tab := "routes") -> bool:
 	return game.field.picker.visible
 
 
-## On the routes page, a new route to `to` by `boat`: "Start the route", or "Cannot: ..." with the reason.
+## On the routes page, press "boat" until it shows `boat`, with `to` as the receiving town; the words of the
+## set-up button ("Set up this route" or "Cannot: ...").
 func _berth_pick(boat: String, to: int) -> String:
-	return await _in_route(to, "", boat)
+	for k in 8:
+		if int(game.field.route_pick.get("to", -1)) == to:
+			break
+		await _in_press("RouteTo", game.field.picker)
+	for k in 5:
+		if str(game.field.route_pick.get("boat", "")) == boat:
+			break
+		await _in_press("RouteBoat", game.field.picker)
+	for fr in 3:
+		await game.get_tree().process_frame
+	var add := game.field.picker.find_child("RouteAdd", true, false) as Button
+	return add.text.strip_edges() if add != null else "(no set-up button)"
 
 
 func _berth_test() -> void:
@@ -183,7 +196,7 @@ func _berth_test() -> void:
 	var opened: bool = await _berth_open(da, "")
 	var words := _berth_words_of(game.field.picker) if opened else ""
 	var B0: Dictionary = game.field.berths_of(ta)
-	var p1: bool = opened and words.contains("%d |  / %d |" % [mini(int(B0.used), int(B0.total)), int(B0.total)])
+	var p1: bool = opened and words.contains("Berths: %d of %d in use" % [int(B0.used), int(B0.total)])
 	ok = ok and p1
 	out.append("a click on %s's dock: the panel %s" % [str(names[ta]), ("says '%s'" % game.field.berth_words(ta)) if p1 else "DOES NOT SAY ITS BERTHS"])
 	await _berth_shot("1-dock-panel")
@@ -195,7 +208,7 @@ func _berth_test() -> void:
 	if await _berth_open(da):
 		say1 = await _berth_pick("leudo", tb)
 	var shallow: bool = deep_a < need or deep_b < need
-	var p2: bool = say1.contains("Too shallow") if shallow else say1.contains("Start the route")
+	var p2: bool = say1.contains("does not reach deep enough water for a leudo") if shallow else say1.contains("Set up this route")
 	ok = ok and p2
 	out.append("routes page, boat leudo, to %s (deepest berths: %s %.1f m, %s %.1f m; a leudo needs %.1f): the button says '%s': %s" % [str(names[tb]), str(names[ta]), deep_a, str(names[tb]), deep_b, need, say1, "as it should" if p2 else "WRONG"])
 	await _berth_shot("2-leudo-refused")
@@ -270,7 +283,7 @@ func _berth_test() -> void:
 	var n_routes := Routes.list.size()
 	if await _berth_open(da):
 		say2 = await _berth_pick("leudo", tb)
-	var p5: bool = say2.contains("Start the route")
+	var p5: bool = say2.contains("Set up this route")
 	var added: bool = p5 and await _in_press("RouteAdd", game.field.picker) and Routes.list.size() == n_routes + 1 and str(Routes.list[-1].boat) == "leudo"
 	ok = ok and p5 and added
 	out.append("the same page again: the button says '%s'; a click on it: %s" % [say2, "a leudo route is set up" if added else "NO ROUTE"])
@@ -1173,6 +1186,9 @@ func _w1_test() -> void:
 	for bb in bands:
 		lines.append("%s: a fishing boat unloads in %.0f minutes, a trading boat's crane and hands load %.2f times as fast" % [str(bb), Calm.unload_h(str(bb)) * 60.0, Calm.speed(str(bb))])
 	_w1_log(" | ".join(lines))
+	var tally := {"crane": 0, "porter": 10.0, "mule": 0.0, "calm": Calm.speed(str(bands[2]))}
+	var tally0 := {"crane": 0, "porter": 10.0, "mule": 0.0}
+	_w1_log("a boat beached in calm water lands %d units a day, in open water %d" % [Haul.side(40, "fish", tally, false), Haul.side(40, "fish", tally0, false)])
 	game.field.refresh(false)
 	var card := ""
 	game.field._fill_service_popup(dock)
