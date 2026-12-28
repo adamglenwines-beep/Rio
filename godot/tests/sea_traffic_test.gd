@@ -110,6 +110,15 @@ func _init() -> void:
 	later["out"] = [0.13, 0.3]
 	later["waits"] = 0.03
 	ok(int(narrow.place([[soon, {}], [later, {}]]).which) == 1 and narrow._tracks[1].there[int(0.115 * narrow._n)] == 1, "where there is no room to the side it casts off a little later, and lies ready until then")
+	# 8. LD1: a day like one before: the answer of then, without looking for it again
+	var again := SeaTraffic.new([a.duplicate(true), b.duplicate(true)])
+	again.take(bytes_to_var(var_to_bytes(t.answer())))
+	ok(again.work(10000.0) and again.looks == 0, "a day like one before: nobody looks for his way again")
+	ok(again.answer() == t.answer() and ["a", "b"].all(func(k): return again.way_of(a if k == "a" else b, float(again.chosen[k].out[0])) == t.way_of(a if k == "a" else b, float(t.chosen[k].out[0]))), "the very same ways and hours")
+	ok(again._tracks[0].at == t._tracks[0].at and again._tracks[1].dir == t._tracks[1].dir, "and where each boat is through the day, for one that is sent off later")
+	var more := SeaTraffic.new([a, b, _boat("e", line, 0.5, 0.55)])
+	more.take(t.answer())
+	ok(more.work(10000.0) and more.chosen.e.out[0] == 4.0, "a boat that was not there then keeps to its usual side until its turn comes")
 	# 9. the numbers
 	for l in (SeaTraffic.cfg.late as Array) + (SeaTraffic.cfg.wait as Array):
 		ok(float(l) >= 0.0 and float(l) <= 0.1, "nobody waits longer than a tenth of a day")

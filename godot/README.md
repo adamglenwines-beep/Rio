@@ -1384,6 +1384,26 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - While a building with levels is in your hand, the keys 1 to 5 choose the level; otherwise they are the camera's views, as before.
 - Numbers: `godot/data/place_help.json`. Tests: `tests/place_rules_test.gd`, `tests/qa/place_help.gd` (real clicks).
 
+## v1.517 · Calmer piazza stones
+- **Calmer piazza stones (LOOK3).** The big slabs of the piazzas are a third smaller, and closer to each other in colour: fewer dark and reddish ones beside pale ones, and softer joints. The floor keeps its own colour, its worn tracks, its dirt and its weeds.
+- The paved ground beside placed buildings is the same stone, so it changes along.
+- **Not touched:** house walls (Gorgona's green stone too), lanes, stairs and quays.
+- **Switch:** Test tools, "Piazza stones: new / old", at once. `--oldstones` starts with the old ones.
+- **Cost:** the same shader, pictures and shapes with other numbers: no draw call and no triangle more.
+- Numbers: `calmer` in `data/piazza_look.json` (`tile_m` = the size, `vary` = how different the stones are). Code: `scripts/stone_wall.gd`. Checks: `tests/piazza_stones_test.gd`, `tests/qa/piazza_stones.gd` (pictures).
+- Picture: `docs/progress/adam-feedback-2026-12-28/look3-old-and-new.jpg`.
+
+## v1.518 · A loaded town is calm much sooner
+- **A loaded town is calm much sooner** (LD1). The ways people, carts and boats take are now saved with the game. Before, all of them were worked out anew after every load, although the town was just as it was saved.
+- **Big town (630 families, 246 boats):** the boats' ways are there 1.3 seconds after they are begun, not 75. The first long stop is 0.4 seconds, not 3.1. Slow pictures last about 10 seconds, not 40 to 60. Town of 270: boats 0.8 seconds, not 38; slow for about 10 seconds, not 20.
+- **The same ways come out.** Each kept way was compared with one worked out afresh, and three towns played two days from the same load, before and now: the same coin, goods, families and levels.
+- **Nothing old is ever used.** The save notes what the ways hang on (ground, lanes, buildings, berths, boats, and the rules for finding ways). If anything differs, they are worked out as before. Build something right after a load and the ways follow it.
+- **Boats' days come round again.** The last six kinds of day are remembered, so a morning like an earlier one needs no planning.
+- **The save** is 48 to 300 kB bigger (big town: 1.9 to 2.2 MB) and is put together in 1 to 10 ms more; the packing is done beside the game.
+- **The first load of a save made before this version is as slow as ever.** Save it once and the next load is quick.
+- Still slow: the first 5 seconds of a very big town (about 80 ms a picture).
+- To compare: start with `--nokept`. Code: `scripts/kept_ways.gd`, `boat_ways.gd`, `sea_traffic.gd`. Number: `ways_new_ms` in `data/live_view.json` (20, was 50). Test: `tests/kept_ways_test.gd`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
