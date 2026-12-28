@@ -98,7 +98,7 @@ static func strip(f: PlotField) -> void:
 	for s in f.sites:                                         # houses going up
 		(s.root as Node).queue_free()
 	f.sites = []
-	for n in ["works_node", "_found_hints", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
+	for n in ["works_node", "_ready_marks", "house_feet", "moored_node"]:   # scaffolding, words by a boat, marks, wall feet, moored boats
 		if f.get(n) != null:
 			(f.get(n) as Node).queue_free()
 			f.set(n, null)
