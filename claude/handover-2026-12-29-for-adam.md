@@ -2,6 +2,24 @@
 
 Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.508).
 
+## In the morning: one test on your PC (FPS1)
+It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
+
+The PC must stay on and awake, and nobody should use it meanwhile: a game window opens and closes by itself several times.
+
+1. Turn the PC on and wait a minute. Close Rio and Godot if they open. Leave the browser with videos closed (it uses the graphics card too).
+2. Press the **Windows key**, type **powershell**, press **Enter**. A blue or black window opens.
+3. Copy this line, click in that window, press **Ctrl + V**, then **Enter**:
+
+   `powershell -ExecutionPolicy Bypass -File C:\Adam\Games\Borgo-tests\mail\pc-tests\run.ps1`
+
+4. That is all. It fetches the new version (about 10 minutes, nothing to be seen but lines of writing), then it plays by itself. The lines in the window say what it is at.
+5. The order: **017** (his late town at High, about 13 minutes), **018** (the made town of 271 families, about 7), **019** and **020** (the new version against v1.496 in the two made towns, about 8 each). After each one its results are sent off at once, so he may stop after any of them.
+6. After 020 it goes on by itself with an older test that is still waiting (now 021). It can wait: close the window (and the game's window) as soon as it says "request 021".
+
+If a window from before with "waiting for the next request" is still open, do nothing: it finds the new tests by itself within 15 minutes.
+His own saved games and his own Graphics setting are not touched.
+
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
 - **v1.466, the house functions menu (O17) and quicker arrows (O10):** open the house functions tool; hover the squares.
@@ -336,4 +354,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.504 | Vegetables; wood, wicker, iron | [vegetables](../docs/progress/adam-feedback-2026-12-28/as1-vegetables.jpg), [in a plot](../docs/progress/adam-feedback-2026-12-28/as1-vegetables-in-town.jpg), [things](../docs/progress/adam-feedback-2026-12-28/as1-things.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/as1-things-in-town.jpg) | More red on the tomatoes; real fruit on the stalls |
 | v1.507 | The ground round placed buildings | [usual height](../docs/progress/adam-feedback-2026-12-28/fs1-ground-1.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/fs1-ground-2.jpg) | More of it on slopes, without small walls |
 | v1.508 | The house card | [beside the approved picture](../docs/progress/adam-feedback-2026-12-28/ui3-house-card-beside-mockup.jpg) | Hide the neighbours in the picture of the house |
+| v1.509 | The stone pine, round 1 | [usual height and 60 m](../docs/progress/adam-feedback-2026-12-28/tree1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/tree1-close.jpg), [far](../docs/progress/adam-feedback-2026-12-28/tree1-far.jpg) | Finer, smaller sprigs, so that it reads as needles at 60 m |
 <!-- looks rows end -->
