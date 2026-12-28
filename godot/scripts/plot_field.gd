@@ -113,6 +113,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
+	gaps().tidy()                                             # N14, N15: what has come to stand on a filled gap takes it away, before the ground is levelled
 	lanes_behind = replan or _planned.is_empty()              # R2 (try 3): until the lanes are laid anew below, the ramps are taken as they stood
 	sync_pads()
 	_fn = FreezeLog.fine("pads", _fn)
@@ -165,6 +166,11 @@ func refresh(replan := true, by_parts := false) -> void:
 		sync_pads()
 		_save_services()
 	Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
+	if not gaps().Fills.made.is_empty():                      # N14, N15: plots approved just now: a filled gap under them gives way
+		var gn: int = gaps().Fills.made.size()
+		gaps().tidy()
+		if gaps().Fills.made.size() != gn:
+			sync_pads()
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
@@ -329,6 +335,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
 				_f2_keys.erase("ground"), "lanes"],
 		[func(): stairs().draw(), "lanes", "own stairs"],                # N5
+		[func(): gaps().view.draw(), "lanes", "filled gaps"],            # N14, N15
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
@@ -1393,6 +1400,8 @@ func sync_pads() -> void:
 		if Stands.has(s):
 			Levelling.stands.append(Stands.pad(s))
 			_stands_at[s.at] = s
+	for m in gaps().Fills.made:                               # N14, N15: the floors of filled gaps
+		Levelling.stands.append_array(gaps().Fills.pads(m))
 	Levelling.pads_new()
 
 
@@ -2295,6 +2304,19 @@ func springs() -> Array:
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
 ## the way lose their approval. Without it nothing is placed where it would take one.
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
+	var near: Array = gaps().Fills.made.filter(func(m): return (m.at as Vector2).distance_to(at) < 16.0)
+	if near.is_empty():
+		return _place_service(kind, at, take_plots, dry)
+	gaps().lift(near)                                         # N14, N15: a filled gap gives way to a building: the ground is asked about as if it were not filled
+	gaps().held = near
+	var why := _place_service(kind, at, take_plots, dry)
+	gaps().held = []
+	if dry or why != "":
+		gaps().put_back(near)
+	return why
+
+
+func _place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
 	if not dry:
 		FreezeLog.cause("a building placed")
 	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
@@ -2601,6 +2623,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		Play.unapprove(h)
 	_take_warn = {}
 	services.append(placed)
+	gaps().stands_there(placed)                               # N14, N15
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
@@ -3477,6 +3500,7 @@ func _walk_look() -> void:
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
 	_walk_flights.append_array(stairs().walked())               # N5
+	_walk_flights.append_array(gaps().walked())                 # N14, N15
 	for at in _stands_at:                                      # N26
 		var fl := Stands.flight(_stands_at[at])
 		if not fl.is_empty():
@@ -4004,7 +4028,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_click_pos = e.position
 			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
-			elif e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
+			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
@@ -4021,7 +4045,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
-				if wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if gaps().closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -4061,7 +4085,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -4089,6 +4113,9 @@ func _click() -> void:
 			ramps().click()
 		elif stairs().on:                                        # N5
 			stairs().click()
+		return
+	if tool == "gaps":                                        # N14, N15
+		gaps().click()
 		return
 	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
 		terraces().click()
@@ -4124,6 +4151,8 @@ func _click() -> void:
 		_status()
 		return
 	if tool == "delete" and stairs().delete_click():           # N5
+		return
+	if tool == "delete" and gaps().delete_click():             # N14, N15
 		return
 	if tool == "delete" and ask_remove(_hover):
 		return
@@ -4655,6 +4684,7 @@ func drop_half_done() -> void:
 	drawing = []
 	quays().drop()                                            # Q1
 	terraces().drop()                                         # K7
+	gaps().closes()                                           # N14, N15
 	wall_pts = []
 	wall_tint = []
 	wall_why = ""
@@ -4691,6 +4721,9 @@ func set_tool(t: String) -> void:
 	tool = t
 	press_house = null                                        # O2
 	stairs().on = false                                       # N5
+	gaps().last = []                                          # N14, N15
+	if tool == "gaps":
+		gaps().ground.know_doors()
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
