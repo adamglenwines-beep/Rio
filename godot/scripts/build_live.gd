@@ -193,8 +193,15 @@ static func late(tid: int) -> Array:
 static func before(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 	if not on() or not StockLive._ready_for(T):
 		return
-	if bool(T.get("changed", false)):
-		_rehome(f, tid, T)
+	if bool(T.get("changed", false)) or T.has("sites_look"):    # (a new plan: something may have been taken down)
+		T["sites_look"] = true
+		if gone(f, tid):
+			_rehome(f, tid, T)
+			for key in (T.get("sites", {}) as Dictionary).keys():
+				if not orders.has(key) and LiveFish.held(T, key) == 0 and not T.loads.any(func(ld): return str(ld.to) == key):   # called off, and all of it is back
+					T.sites.erase(key)
+					T.places.erase(key)
+			T.erase("sites_look")
 	for key in orders:
 		var o: Dictionary = orders[key]
 		if int(o.town) == tid and not (o.fresh as Dictionary).is_empty():
@@ -272,21 +279,19 @@ static func after(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
 
 # ---------------------------------------------------------------- the plan
 
-## The plan of a town's day is made (field_daily.live_plan): the ways to every site and back from those called off.
+## The plan of a town's day is made (field_daily.live_plan): the ways to every site and back from those called off. It writes into P only: v1.487 makes a plan several times before one is kept (ways_missing).
 static func plan(f, tid: int, _w: Dictionary, P: Dictionary, _stores: Array, _way: Callable) -> void:
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	if not on() or T.is_empty():
 		return
-	gone(f, tid)
-	_rehome(f, tid, T)
 	for key in (T.get("sites", {}) as Dictionary).keys():
 		_lay(f, tid, T, P, key)
 
 
-## The house or the thing an order was for is no longer there.
-static func gone(f, tid: int) -> void:
+## The house or the thing an order was for is no longer there. False: it cannot be told now.
+static func gone(f, tid: int) -> bool:
 	if f.rules_due() or not SaveGame.pending.is_empty():       # (the houses are being worked out just now)
-		return
+		return false
 	var ids := {}
 	var keys := {}
 	for h in f.plots.houses:
@@ -302,6 +307,7 @@ static func gone(f, tid: int) -> void:
 		var o: Dictionary = orders[key]
 		if int(o.town) == tid and not (ids.has(o.id) if o.id != "" else keys.has(key)):
 			call_off(f, key)
+	return true
 
 
 ## The ways of one site in the plan P. Returns the links that are new in it.
@@ -311,8 +317,6 @@ static func _lay(f, tid: int, T: Dictionary, P: Dictionary, key: String) -> Arra
 	var o: Dictionary = orders.get(key, {})
 	var back := o.is_empty()
 	if back and LiveFish.held(T, key) == 0 and not T.loads.any(func(ld): return str(ld.to) == key):   # called off, and all of it is back
-		T.sites.erase(key)
-		T.places.erase(key)
 		return out
 	var add := func(from: String, to: String, a: Vector2, b: Vector2, store: String) -> void:
 		var spots: Dictionary = P.get_or_add("spots", {})

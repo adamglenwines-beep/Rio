@@ -72,7 +72,12 @@ func a_plan() -> Dictionary:
 		at_key[s[0]] = s[1]
 	var way := func(a, b): return (a as Vector2).distance_to(b) + 5.0
 	StockLive.plan(T, {}, P, book.stock, {}, at_key, stores, [], Vector2(100, 40), Vector2(40, 30), way, func(_h, _g): return "", func(n): return n)
+	var twice := P.duplicate(true)
+	var was := var_to_str([T.places, T.loads, T.get("sites"), T.count, T.get("plan"), BuildLive.to_save(), book])
+	BuildLive.plan(f, 0, {}, twice, stores, way)
 	BuildLive.plan(f, 0, {}, P, stores, way)
+	if var_to_str(P) != var_to_str(twice) or was != var_to_str([T.places, T.loads, T.get("sites"), T.count, T.get("plan"), BuildLive.to_save(), book]):
+		ok(false, "a plan made twice is the same plan, and making it changes nothing in the town")
 	return P
 
 
@@ -238,6 +243,7 @@ func _init() -> void:
 	ok(T.loads.size() > 0, "the family is on its way")
 	f.plots.houses.remove_at(1)
 	LiveFish.set_plan(T, a_plan())
+	go(11.06)                                                  # (at the next live moment; a plan only looks)
 	ok(f.called == ["h1"] and BuildLive.orders.is_empty(), "the house is gone: its work is called off")
 	through(2.0)
 	ok(int(book.stock.stone) == 20 and int(book.stock.wood) == 20, "all of it is back (the masons bring it when nobody else does): %s" % str(book.stock))
