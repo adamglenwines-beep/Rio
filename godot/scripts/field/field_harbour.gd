@@ -3884,6 +3884,10 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 			if dd <= bd:
 				bd = dd
 				parent = s
+	if parent != null and bd > 0.0 or parent != null and parent.has("lip"):   # BW1: a click on a breakwall means the wall, though a pier starts close by
+		var on_wall := breakwalls().at_spot(first, 2.0)
+		if not on_wall.is_empty() and (first - (parent.at as Vector2)).dot(parent.get("dir", Vector2.ZERO)) < float(parent.get("lip", 0.0)) + 0.2:
+			parent = null
 	var at := first
 	var dir := Vector2(1, 0)
 	var sea := Vector2.ZERO
@@ -3982,13 +3986,17 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		for e in boat_ends():
 			ways.append([e[0], e[1]])
 		for s in services:
-			if str(s.kind) == "dock" and not s.has("site"):
+			if (str(s.kind) == "dock" or s.has("lip")) and not s.has("site"):
 				var dl := Piers.line_of(s, dock_walk)
 				var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
-				ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+				ways.append([berth, _open_sea(s, berth, dl.dir)])
 		SeaRocks.ignore = true                                   # K1: a rock is never why a pier is refused
 		_pier_sig = "-"
 		_sync_pier_blocks()
+		if wall != null and not out.has("say"):                  # BW1: a bay with no way in: he is told, and may still have his pier
+			var mine_at: Vector2 = at + dir * (float(L.len) + 2.0)
+			if not SeaLanes.reaches(mine_at, _open_sea({"lip": lip}, mine_at, dir)):
+				out["say"] = str(Breakwall.cfg.piers.words.no_boats)
 		var open := []                                           # the ways that are open now: only those can be shut by this pier
 		for w in ways:
 			open.append(SeaLanes.reaches(w[0], w[1]))
@@ -4110,7 +4118,7 @@ func _sea_ways() -> Array:
 		if str(s.kind) in ["dock", "pier"]:
 			var dl := Piers.line_of(s, dock_length() - Piers.head())
 			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
-			ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+			ways.append([berth, _open_sea(s, berth, dl.dir)])
 		elif str(s.kind) == "quay" and s.has("poly"):          # Q3
 			var ql := Piers.line_of(s, 0.0)
 			var off: Vector2 = (ql.at as Vector2) + (ql.dir as Vector2) * (float(ql.len) + 6.0)
@@ -4383,6 +4391,19 @@ func wall_shuts(pts: Array) -> bool:
 	return sea_shut_by(Breakwall.shapes(pts, float(Breakwall.cfg.keep)))
 
 
+## BW1: where the open sea lies for a landing: straight on from it. A pier inside a breakwall looks at the shore: then to whichever side the water is deepest.
+func _open_sea(s: Dictionary, berth: Vector2, dir: Vector2) -> Vector2:
+	var far := float(Piers.cfg.get("open_sea", 150.0))
+	if not s.has("lip"):
+		return berth + dir * far
+	var best := berth + dir * far
+	for turn: float in [0.0, PI, PI * 0.5, -PI * 0.5]:
+		var q := berth + dir.rotated(turn) * far
+		if height(q.x, q.y) < height(best.x, best.y) - 1.0:
+			best = q
+	return best
+
+
 ## The same for any shapes put in the water (Q1: a quay).
 func sea_shut_by(shapes: Array) -> bool:
 	if not SeaLanes.is_set():
@@ -4397,7 +4418,7 @@ func sea_shut_by(shapes: Array) -> bool:
 		if str(s.kind) in ["dock", "pier"]:
 			var dl := Piers.line_of(s, dock_length() - Piers.head())
 			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
-			ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+			ways.append([berth, _open_sea(s, berth, dl.dir)])
 		elif str(s.kind) == "quay" and s.has("poly"):          # Q3
 			var ql := Piers.line_of(s, 0.0)
 			var off: Vector2 = (ql.at as Vector2) + (ql.dir as Vector2) * (float(ql.len) + 6.0)
@@ -4458,11 +4479,18 @@ func _wall_click() -> void:
 			wall_bent.append(quays().curved)
 			var line := wall_line()
 			wall_why = wall_check(line, wall_pts)
+			_wall_seen = _wall_key(line)
 			_wall_tint_make()
 			note = str(W.preview) % [Breakwall.length(line), int(Breakwall.cost(Breakwall.length(line)).stone), wall_why if wall_why != "" else (wall_short(line) if wall_short(line) != "" else str(W.next))]
 		wall_ms = Time.get_ticks_msec() - t0
 	_draw_preview()
 	_status()
+
+
+## BW1: what the last look at a wall was for (wall_check): the same corners in the same town need no second one when he finishes it.
+var _wall_seen := 0
+func _wall_key(line: Array) -> int:
+	return hash([line, services.size(), SeaRocks.sig(), plots.lines.size(), PlotField.hill])
 
 
 ## L4: Enter or a right-click: build the wall as drawn, if it may be built.
@@ -4474,8 +4502,10 @@ func wall_finish() -> bool:
 		wall_bent = []
 		_draw_preview()
 		return true
+	var _fn := FreezeLog.now()
 	var line := wall_line()
-	var why := wall_check(line, wall_pts)
+	var why := wall_why if _wall_seen == _wall_key(line) else wall_check(line, wall_pts)   # (looked at when the last corner was clicked)
+	_fn = FreezeLog.fine("wall: may it stand", _fn)
 	if why != "":
 		note = why
 		if game_ui:
@@ -4505,8 +4535,10 @@ func wall_finish() -> bool:
 	services.append(placed)
 	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
+	_fn = FreezeLog.fine("wall: put there", _fn)
 	_pier_sig = "-"
 	_sync_pier_blocks()
+	_fn = FreezeLog.fine("wall: the boats' map", _fn)
 	wall_pts = []
 	wall_bent = []
 	wall_tint = []
@@ -4514,6 +4546,7 @@ func wall_finish() -> bool:
 	for e in breakwalls().all():                              # G5: who can get on to it
 		if e[0] == placed:
 			note += " " + breakwalls().words(e[1])
+	FreezeLog.fine("wall: who gets on to it", _fn)
 	if game_ui:
 		game_ui.toast(note)
 	_built_out(placed)                                         # boats plan their courses round it

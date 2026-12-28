@@ -27,7 +27,7 @@ func quiet(most := 90.0) -> void:
 		n = n + 1 if f._steps.is_empty() and not f.town_behind() and f._live_sig == f._live_key() and f._plans_left.is_empty() and f._day_parts.is_empty() and not (f.movers != null and (f.movers.dirty or f.movers._building)) else 0
 		if n > 12:
 			return
-	print("Bay: NOT QUIET: steps %d, behind %s, plan %s, left %d, day %d" % [f._steps.size(), str(f.town_behind()), str(f._live_sig == f._live_key()), f._plans_left.size(), f._day_parts.size()])
+	print("Bay: NOT QUIET: steps %d, behind %s, plan %s, left %d, day %d" % [f._steps.size(), str(f.town_behind()), str(f._live_sig == f._live_key()), f._plans_left.size(), f._day_parts.size()] + (" movers dirty %s building %s" % [str(f.movers.dirty), str(f.movers._building)] if f.movers else ""))
 
 
 static func cpu() -> float:
@@ -40,6 +40,7 @@ func run(main) -> void:
 	f = m.field
 	m.get_viewport().disable_3d = true
 	PlotField.spread = not QA.has("onego")
+	MoversView.on = true
 	Play.ready()
 	Play.cfg["autosave"] = false
 	Engine.max_fps = 60
@@ -129,9 +130,9 @@ func _places() -> Array:
 			if str(s.kind) in ["dock", "pier", "quay"] and int(s.get("town", 0)) == int(tid):
 				c = s.at
 				break
-		for r in range(10, 130, 6):
-			for k in 40:
-				var q := c + Vector2.from_angle(TAU * k / 40.0) * r
+		for r in range(8, 220, 4):
+			for k in 90:
+				var q := c + Vector2.from_angle(TAU * k / 90.0) * r
 				if PlotField.height(q.x, q.y) > 0.4 or PlotField.height(q.x, q.y) < -0.6:
 					continue
 				var g := Vector2(PlotField.height(q.x - 6, q.y) - PlotField.height(q.x + 6, q.y), PlotField.height(q.x, q.y - 6) - PlotField.height(q.x, q.y + 6))
@@ -142,22 +143,46 @@ func _places() -> Array:
 
 func _build() -> bool:
 	var tried := 0
+	var lanes := 0
 	var no_ := {}
-	for P in _places():
+	var all := []
+	for by: float in [1.0, 0.8, 0.65]:
+		for P in _places():
+			all.append([P[0], P[1], by])
+	for P in all:
 		for hand: float in [1.0, -1.0]:
 			var d: Vector2 = P[1]
 			var s: Vector2 = d.orthogonal() * hand
-			var clicks := [P[0], P[0] + d * 13.0, P[0] + d * 21.0 + s * 9.0, P[0] + d * 23.0 + s * 23.0]
+			var clicks := [P[0], P[0] + d * 14.0 * P[2], P[0] + d * 23.0 * P[2] + s * 9.0 * P[2], P[0] + d * 25.0 * P[2] + s * 24.0 * P[2]]
 			var line := Breakwall.line(clicks, [true, true, true])
-			if clicks.slice(1).any(func(q): return PlotField.height(q.x, q.y) > -1.5) or Breakwall.why(line, func(q): return PlotField.height(q.x, q.y), [], true, clicks) != "":
-				no_["ground"] = int(no_.get("ground", 0)) + 1
+			var gw := "a click on land" if clicks.slice(1).any(func(q): return PlotField.height(q.x, q.y) > -1.0) else Breakwall.why(line, func(q): return PlotField.height(q.x, q.y), [], true, clicks)
+			if gw != "":
+				no_[gw] = int(no_.get(gw, 0)) + 1
 				continue
 			tried += 1
 			if tried > 900 or f.wall_start(P[0]) == null:
 				no_["start"] = int(no_.get("start", 0)) + 1
 				continue
 			var way: Dictionary = f.breakwalls().of(PackedVector2Array(line), f.breakwalls().all())
-			var why := "no way on to it" if way.is_empty() else ("no lane near" if not way.to else str(f.wall_check(line, clicks)))
+			var why := "no way on to it" if way.is_empty() else str(f.wall_check(line, clicks))
+			if why == "" and not way.to:                              # (a lane to its land end first, as the player would draw it)
+				var ns: Array = f.plots.nearest_sample(way.line[0])
+				if float(ns[2]) > 45.0 or lanes > 6:
+					why = "no lane near"
+				else:
+					lanes += 1
+					var to: Vector2 = f.plots.lines[ns[0]].pts[ns[1]]
+					f.plots.add_path([to, (to + way.line[0]) * 0.5, way.line[0] - d * 1.5], false)
+					f.refresh()
+					await quiet()
+					way = f.breakwalls().of(PackedVector2Array(line), f.breakwalls().all())
+					why = "not even with a lane" if way.is_empty() or not way.to else str(f.wall_check(line, clicks))
+			if why == str(Breakwall.cfg.words.crosses):
+				for o in f.services:
+					var sh: Array = Quay.parts(o.poly) if o.has("poly") else (Piers.shapes(Piers.line_of(o, PlotField.dock_length() - Piers.head()), 0.5) if str(o.kind) in ["dock", "pier"] else [PlotField.service_shape(o, 0.5)])
+					if Breakwall.shapes(line).any(func(a): return sh.any(func(b): return Plots._overlap(a, b))):
+						why = "crosses " + str(o.kind)
+						break
 			if why != "":
 				no_[why] = int(no_.get(why, 0)) + 1
 				continue
@@ -168,7 +193,7 @@ func _build() -> bool:
 			var fits := true
 			for k in 5:
 				for to: Vector2 in [right, -right]:
-					var q: Vector2 = p + to * (4.0 + k * 4.0)
+					var q: Vector2 = p + to * (4.0 + k * 2.4)
 					fits = fits and PlotField.height(q.x, q.y) < -1.0
 			if not fits:
 				no_["too shallow for piers"] = int(no_.get("too shallow for piers", 0)) + 1
@@ -180,8 +205,16 @@ func _build() -> bool:
 			check(f.services[-1].get("site") == null and f.town_behind() == PlotField.spread, "it stands, and the town follows after the click")
 			check(f.services_node.get_children().any(func(c): return c.get_meta("svc_at", Vector2.INF) == line[0] and not c.is_queued_for_deletion()), "it is drawn at once")
 			var end: Vector2 = line[-1]
+			if fits and [p + right * 12.5, p - right * 14.0].any(func(q):
+				var pl: Dictionary = f.pier_plan(p, q)
+				return str(pl.why) != "" or pl.has("say")) or str(f.pier_plan(end, end + (end - (line[-2] as Vector2)).normalized() * 14.0).why) != "":
+				no_["something in the way of a pier"] = int(no_.get("something in the way of a pier", 0)) + 1
+				await quiet()
+				check(f.remove_service(f.services[-1].at, f.services[-1]), "it can go again")
+				await quiet()
+				continue
 			var w := (end - (line[-2] as Vector2)).normalized()
-			for e: Array in [["in", p, p + right * 19.0], ["out", p, p - right * 15.0], ["end", end, end + w * 17.0]]:
+			for e: Array in [["in", p, p + right * 12.5], ["out", p, p - right * 14.0], ["end", end, end + w * 14.0]]:
 				var plan: Dictionary = f.pier_plan(e[1], e[2])
 				check(str(plan.why) == "" and str(plan.from) == "wall" and str(plan.get("how")) == e[0], "a pier from it, %s: %s" % [e[0], str(plan)])
 				var c := cpu()

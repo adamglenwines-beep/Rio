@@ -156,7 +156,7 @@ func shrine() -> String:
 			f.set_tool("select")
 			tried += 25
 			return ""
-	return "no place"
+	return "no place: " + str(no_pier)
 
 
 ## A building set down at a lane, where there is room for it (--only=church_rustic,store_house: FS1). It is paid for.
@@ -172,7 +172,7 @@ func put(kind: String) -> String:
 				if f.place_service(kind, q, false, true) == "":
 					spot = q
 					return ""
-	return "no place"
+	return "no place: " + str(no_pier)
 
 
 var spot := Vector2.INF
@@ -212,6 +212,7 @@ func road() -> String:
 ## BW1: a straight breakwall of 24 m out from the shore near a harbour, and a pier from the shore; both looked for beforehand. unpier: that pier deleted.
 var shores := []
 var at_shore := 0
+var no_pier := {}
 func shore(kind: String) -> String:
 	Breakwall.ready()
 	Piers.ready()
@@ -241,12 +242,14 @@ func shore(kind: String) -> String:
 				way_out = P[1]
 				at_shore += 12
 				return ""
-		elif str(f.pier_plan(P[0], P[0] + P[1] * 17.0).why) == "":
+		var pw := str(f.pier_plan(P[0], P[0] + P[1] * 17.0).why) if kind == "pier" else "-"
+		no_pier[pw] = int(no_pier.get(pw, 0)) + 1
+		if pw == "":
 			spot = P[0]
 			way_out = P[1]
 			at_shore += 12
 			return ""
-	return "no place"
+	return "no place: " + str(no_pier)
 
 
 var way_out := Vector2.ZERO

@@ -32,7 +32,8 @@
    "own": "It would run into the breakwall it starts from.",
    "wall": "It would run through a breakwall.",
    "stands": "Delete the pier that starts from it first.",
-   "goes_on": "A breakwall with a pier on it starts from here: delete that pier first."
+   "no_boats": "No boat gets in there: the water behind the wall is shut in.",
+			"goes_on": "A breakwall with a pier on it starts from here: delete that pier first."
   }
  },
  "land": {
