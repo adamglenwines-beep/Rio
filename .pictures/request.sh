@@ -1,5 +1,5 @@
-AT='/home/user/wt/gaps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps'
-LIMIT=3000
+AT='/home/user/wt/bigtown'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bigtown'
+LIMIT=6540
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/tn2.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/turns.sh' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '6500' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/times_a.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/ms_in.sh' 'late' 'town250' 'town387' '--' '--slow=60' '--days=2' '--qasave=late' '--qasave=town250' '--qasave=town387')
