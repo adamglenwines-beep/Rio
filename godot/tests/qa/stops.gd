@@ -153,30 +153,6 @@ func shrine() -> String:
 	return "no place"
 
 
-## A building set down at a lane, where there is room for it (--only=church_rustic,store_house: FS1). It is paid for.
-func put(kind: String) -> String:
-	for t in Towns.books:
-		Towns.book(int(t)).purse = 50000
-		for k in ["stone", "wood"]:
-			Towns.book(int(t)).stock[k] = 900
-	for L in f.plots.lines:
-		for i in range(1, L.pts.size() - 1, 3):
-			for sd: float in [-6.0, 6.0, -9.0, 9.0]:
-				var q: Vector2 = f.place_spot(kind, L.pts[i] + ((L.pts[i + 1] - L.pts[i - 1]) as Vector2).normalized().orthogonal() * sd)
-				if f.place_service(kind, q, false, true) == "":
-					spot = q
-					return ""
-	return "no place"
-
-
-var spot := Vector2.INF
-func set_down(kind: String) -> String:
-	f.set_tool("place")
-	var no: String = f.place_service(kind, spot)
-	f.set_tool("select")
-	return no
-
-
 var lanes := 0
 func road() -> String:
 	while lanes < f.plots.paths.size():
@@ -217,13 +193,6 @@ func run(m_) -> void:
 		tag = {"slow": "1x", "fast": "5x", "fastest": "10x"}.get(sp, sp)
 		for k in int(QA.arg("rounds", "2")):
 			for o in only:
-				if Households.cfg.services.has(o) and o != "shrine":      # (looked for beforehand: that is no part of the click)
-					var no := put(o)
-					if no != "":
-						print("Stop10: %s %s: %s" % [tag, o, no])
-						continue
-					await watch(o, set_down.bind(o))
-					continue
 				await watch(o, {"day": day, "use": use, "shrine": shrine, "road": road}[o])
 	for k in sum:
 		print("Stop10 sum: %-14s click %4.0f, longest after %4.0f" % [k, sum[k].map(func(p): return p[0]).max(), sum[k].map(func(p): return p[1]).max()])

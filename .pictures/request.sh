@@ -1,6 +1,5 @@
-AT='/home/user/wt/out12'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-out12'
-LIMIT=1740
+AT='/home/user/wt/out8'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-out8'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/out12/p2.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ground.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/out12/p2' '--qasave=late' '--each=1' '--cost')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/out8/far-who_map.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/who_map.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/out8/who_map')
