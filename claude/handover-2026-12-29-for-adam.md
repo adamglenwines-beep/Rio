@@ -75,6 +75,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
     - Makers: two days of what a workshop needs lies at its door. If nobody has brought it after 3 hours, the nearest family fetches it. Crates at workshop doors do not count for your limits. A boat is paid at once, and work on it goes on when its timber is there.
     - Building: works that have everything in store start at once, as today; only works begun short get carriers. Two masons fetch where no family needs the building. Called off: what lay in store comes back at once, the rest is carried back.
     - Boats and roads: the next load is brought to the quay from 13:00 or 15:00. No road trip starts after 14:00. A land route takes 2 loads. A founding boat waits until it is loaded. The dockhouse has 1 worker of its own, 2 at levels 4 and 5. Goods on the quay count for your limits.
+  - **Balance (28 Dec):** the family that keeps a stall fetches for it from the store house, and woodcutters do so for the wood store. Firewood is carried in the turn of building materials. No walking or cart speed changed. All in the data file, easy to turn back.
 - **A rule from you for all ways (28 Dec): everybody takes the shortest suitable trip.** No bonus for stairs. I had first told the helper to prefer your stairs; that was withdrawn the moment you corrected it. It stands in `DESIGN.md`, "Finding a way".
 - **O7, carrying to the salting house starts at 15:00,** and the stall's family helps, because porters are busy until evening. Carts do not go there.
 - **O7, the town keeps up to 100 salted fish** (was 40). Your own limit goes first.
@@ -120,7 +121,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
 - **O11 (28 Dec): steps 1 to 7 of 9 are built and joined, on a side branch, not in your game.** Every good is carried live there. Still to do: what you see (step 8), its speed, the balance, a fresh reviewer, then it goes out.
-  - **It does not hold together yet:** each step passed by itself, but with all of them joined the scripted town piled up about 1,300 timber, had almost no stone and too little firewood on day 122, and the game did not finish. A helper looks for the causes. No check is loosened, and walking and cart speeds are not touched: those are yours.
+  - **It holds together now; two aims are not met yet.** Cause of the pile-up: when the last porters became makers, nobody brought goods from the store houses to the stalls. Now a stall's own family fetches for it. The scripted game passes again, and coin no longer piles up too much.
+    - The town grows faster: 7 to 11% more families than in today's game (I aimed for 5% at most).
+    - A little more hunger and cold: hungry 15.6 to 17.9% of family-days (today 15.2 to 16.2%), cold 35.6 to 37.0% (today 32.6 to 36.6%). Worst before day 60: about 12% hungry, today 3.5%, because more families have come and no more fishers.
+    - A town with no porter, mule or cart no longer starves: 10 to 16 of about 104 families hungry, today 51 to 58.
   - **It is slower:** the boats and roads step made a day of carrying take about 75% longer to work out (cloud). A helper works on it.
 - **Placed stairs and the shortest trip (N5b):** at work. Who should take a flight because it is shorter, and does not?
 - **The stop after placing stairs or a ramp (N5c):** two trials side by side, as you asked: spreading the work over the next pictures, and finding ways in C++. You get one table. The C++ goes into no version before you say yes.
@@ -143,6 +147,8 @@ Leave the game running a minute with the sound on: the first piece begins after 
 
 ## 5. Questions for you
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
+- **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
+- **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
