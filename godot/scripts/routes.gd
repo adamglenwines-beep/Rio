@@ -48,32 +48,6 @@ static func from_town(tid: int) -> Array:
 	return list.filter(func(r): return int(r.from) == tid)
 
 
-## UI1: what makes two boats' routes one route to the player: the same towns and stores, the same good, the same boat.
-static func key_of(r: Dictionary) -> String:
-	return "%d>%d %s %s %s %s" % [int(r.from), int(r.to), str(r.good), "land" if is_land(r) else str(r.boat), str(r.get("from_store", "")), str(r.get("to_store", ""))]
-
-
-## UI1: how many routes a town sends, as the player counts them (a route with two boats is one).
-static func sent(tid: int) -> int:
-	var seen := {}
-	for r in from_town(tid):
-		seen[key_of(r)] = true
-	return seen.size()
-
-
-## UI1: a route the player has stopped for a while: its boat stays at home and costs nothing, and nobody brings it a load.
-static func paused(r: Dictionary) -> bool:
-	return bool(r.get("paused", false))
-
-
-static func pause(r: Dictionary, yes: bool) -> void:
-	if yes:
-		r["paused"] = true
-	else:
-		r.erase("paused")
-	LastActs.did("route %d %s" % [int(r.id), "paused" if yes else "goes on"])
-
-
 ## A3 (v1.185): is the gozzo rule on? (Only with boat loading not free: a beached boat is a C3 thing.)
 static func beach_rule() -> bool:
 	ready()
@@ -206,9 +180,7 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 			return no_depth_words(shallow, boat, opts.get("names", {})) + "."
 		if Haul.heavy(good) and not (docks.has(from) and docks.has(to)):   # X1: stone and timber need a quay at both ends
 			return "%s needs a dock at both ends (the %s town has none)." % [str(cfg.goods[good].name).capitalize(), "sending" if not docks.has(from) else "receiving"]
-	if bool(opts.get("more", false)):                         # UI1: one more boat on a route that is there already
-		return ""
-	if sent(from) >= int(cfg.most_routes):
+	if from_town(from).size() >= int(cfg.most_routes):
 		return "A town can send %d routes at most." % int(cfg.most_routes)
 	for r in list:
 		if int(r.from) == from and int(r.to) == to and str(r.good) == good and bool(r.get("land", false)) == bool(opts.get("land", false)) and str(r.get("from_store", "")) == str(opts.get("from_store", "")) and str(r.get("to_store", "")) == str(opts.get("to_store", "")):
@@ -301,7 +273,7 @@ static func change_every(r: Dictionary, by: int) -> void:
 ## What one route costs its town each day: the boat's upkeep for its own trip time, spread
 ## over the days between sailings (a boat that sails less often costs less), at least 1.
 static func route_upkeep(r: Dictionary) -> int:
-	if is_land(r) or paused(r):
+	if is_land(r):
 		return 0
 	var B: Dictionary = cfg.boats[r.boat]
 	return maxi(1, int(ceil(float(int(B.upkeep) * int(B.days)) / float(every(r)))))
@@ -357,15 +329,6 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var g := str(r.good)
 		r["no_dock"] = false
 		r["sails"] = false                                     # N34: does its boat sail today
-		if paused(r):                                          # UI1: it stays at home, and what lies on the quay for it stays there
-			r["short"] = 0
-			r["empty"] = false
-			r["no_depth"] = false
-			r["no_berth"] = false
-			if is_land(r):                                       # (what was still on the road yesterday)
-				r.last = int(r.get("came", 0))
-				r["came"] = 0
-			continue
 		if not is_land(r) and opts.has("docks") and no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks) >= 0:
 			r["no_dock"] = true                                  # A3: a bigger boat and a town with no dock: the route stops and says why
 			r["no_dock_town"] = no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks)
