@@ -208,13 +208,7 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		var room := maxi(n, LiveFish.load_of("person" if who == "shopper" else who, g))   # (O11: stone takes the room of two)
 		if who == "shopper":
 			room = n                                             # a shopper goes for one crate: 1 of 1
-		var each := {}                                          # O6: a mixed load, kind by kind: "4 fish, 4 lemons, 4 salted fish"
-		for b in ld.items:
-			each[LiveFish.food_of(b)] = int(each.get(LiveFish.food_of(b), 0)) + int(b[0])
-		if each.size() > 1:
-			out.append(str(W.mixed).replace("{goods}", ", ".join(each.keys().map(func(k): return "%d %s" % [int(each[k]), Records.name_of(k)]))))
-		else:
-			out.append(str(W.holding).replace("{n}", str(n)).replace("{room}", str(room)).replace("{good}", Records.name_of(g)))
+		out.append(str(W.holding).replace("{n}", str(n)).replace("{room}", str(room)).replace("{good}", Records.name_of(g)))
 	else:
 		out.append(str(W.empty_cart if who == "cart" else W.empty))
 	if who == "shopper" and n <= 0:
@@ -223,8 +217,6 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		out.append(str(W.back))
 	out.append(str(W.from).replace("{place}", _carry_place(str(ld.from), int(c.tid))))
 	out.append(str(W.to).replace("{place}", _carry_place(str(ld.to), int(c.tid))))
-	for p in ld.get("then", []):                               # O6: the further stops of his round
-		out.append(str(W.then).replace("{place}", _carry_place(str(p), int(c.tid))))
 	return out
 
 

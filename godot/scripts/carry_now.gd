@@ -46,13 +46,12 @@ static func carriers(T: Dictionary, mules := -1) -> Dictionary:
 
 
 ## Somebody sets out (LiveFish._send tells it): what each day's record needs: T.carried = {day: {"who": {kind: {"trips", "n", "hours"}}, "good": {good: {kind: crates}}, "late": {good: crates}, "in": {good: {store house: crates}}}}.
-static func went(T: Dictionary, id: String, items: Array, from: float, until: float, to: String, first := true) -> void:
+static func went(T: Dictionary, id: String, items: Array, from: float, until: float, to: String) -> void:
 	var D := _day(T, int(T.day))
 	var k := kind_of(id)
 	var W: Dictionary = D.who.get_or_add(k, {"trips": 0, "n": 0, "hours": 0.0})
-	if first:                                                 # (O6: the further stops of a round are the same trip)
-		W.trips = int(W.trips) + 1
-		W.hours = float(W.hours) + until - from
+	W.trips = int(W.trips) + 1
+	W.hours = float(W.hours) + until - from
 	for b in items:
 		W.n = int(W.n) + int(b[0])
 		var G: Dictionary = D.good.get_or_add(LiveFish.food_of(b), {})
@@ -167,15 +166,7 @@ static func lying(T: Dictionary, places: Array) -> Dictionary:
 		for b in T.get("places", {}).get(p, []):
 			if int(b[0]) > 0:
 				out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
-	for ld in T.get("loads", []):                              # (O6: whoever fetches it on his round is not here yet)
-		if ld.has("fetched") and places.has(str(ld.from)) and not _fetched(T, ld):
-			for b in ld.items:
-				out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
 	return out
-
-
-static func _fetched(T: Dictionary, ld: Dictionary) -> bool:
-	return not ld.has("fetched") or float(ld.set) + float(ld.fetched) <= float(T.hour) + 0.0001
 
 
 ## What is on its way there at this moment: {good: crates}.
@@ -191,7 +182,7 @@ static func leaving(T: Dictionary, places: Array) -> Dictionary:
 static func _road(T: Dictionary, places: Array, end: String) -> Dictionary:
 	var out := {}
 	for ld in T.get("loads", []):
-		if places.has(str(ld[end])) and str(ld.who) != "shopper" and _fetched(T, ld):
+		if places.has(str(ld[end])) and str(ld.who) != "shopper":
 			for b in ld.items:
 				if int(b[0]) > 0:
 					out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])

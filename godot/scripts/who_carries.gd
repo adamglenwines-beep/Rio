@@ -214,24 +214,13 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 	return {} if g == null else {"id": first_free(T, g, t), "kind": g.kind, "room": g.room, "help": g.help}
 
 
-## O6: what waits for this group: the goods themselves and what else one of it could take along on a round (more: Rounds.beside).
-static func _with(n: int, g: Crew, more: Array) -> int:
-	for m in more:
-		if (m[1] as Dictionary).has(g.pool):
-			n += int(m[3])
-	return n
-
-
 ## The same: the group whose first free one goes, null = wait. D: whether more is coming is only asked for (LiveDay.coming) when it matters: D, and the place and good.
-static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "", more := []) -> Crew:
+static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float, helped := true, D: LiveDay = null, place := "", good := "") -> Crew:
 	var busy: Dictionary = T.busy
 	var least := 1 << 30                                       # the least that somebody who is free takes in one go
 	var lightest := 1 << 30                                    # and that anybody here takes, free or not
-	var own := n
 	for g: Crew in groups:
 		var r := g.room
-		if not more.is_empty():
-			n = _with(own, g, more)
 		if r <= 0 or (not helped and g.help and (n < r or g.person)):
 			continue
 		if r < lightest:
@@ -246,8 +235,6 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 	var part := float(GoodsLive.cfg().get("part_full", 0.3333))
 	for g: Crew in groups:
 		var room := g.room
-		if not more.is_empty():
-			n = _with(own, g, more)
 		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
 			continue
 		var take := mini(room, n)

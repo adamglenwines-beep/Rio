@@ -23,7 +23,6 @@ class Land extends RefCounted:
 	var moved_key := ""                    # key|good, as T.moved has it
 	var no_way := false
 	var to_heap := false                   # it goes to the loose heap, which is small
-	var near: Variant = null               # O6: whose goods may be fetched along with these (Rounds.near_lands); null = not asked yet
 
 
 ## A way from a store house (or from what is set aside in it) to a stall, a works, a building site.
@@ -50,9 +49,6 @@ class Way extends RefCounted:
 	var moved_key := ""                    # from|good
 	var to_key := ""                       # to|good
 	var most := 0                          # how many crates the one takes who goes now (LiveFish._link_goes)
-	var base := ""                         # O6: where he sets out: `from`, or the store house in which it is set aside (Rounds.base_of)
-	var near: Variant = null               # the other ways that may join it on a round (Rounds.near_ways); null = not asked yet
-	var more: Array = []                   # and what could go along when it was last asked who goes (Rounds.beside)
 
 
 ## A family that buys its food at the market. The stalls it may go to and what they sell are numbers here (LiveDay.stalls, kinds).
@@ -119,12 +115,6 @@ var _fetch_goods := {}                 # the same: place -> [goods]
 var keeping := {}                      # the store houses some goods of which may leave only when there is more of it than the player keeps back: more in one of them lets another send
 var sated := {}                        # "place|good": enough lies there or is on its way (LiveFish._link_goes); forgotten whenever goods come or go anywhere by another hand
 var _landing_no := {}                  # place -> the numbers of its landings
-var by_base := {}                      # O6: place where one sets out -> the ways from there
-var lands_to := {}                     # place -> the landings whose goods go there
-var hops := {}                         # "a>b" -> [effort, a cart's] between two places (Rounds.plan)
-var _along := {}                       # place -> [the places whose goods may go along with what lies there]: something new there is a reason to look at them too
-var _shared := {}                      # the store houses for which that is still to be written down
-var rounds := false                    # may one trip have several stops
 var _links_from := {}                  # place -> {good: the ways that start there with it}
 var _links_to := {}                    # place -> the ways that end there
 var _lands_to := {}                    # "place|good" -> the landings whose goods go there
@@ -267,21 +257,6 @@ func build() -> void:
 	var caps: Dictionary = P.get("caps", {})
 	_links_from = {}
 	_links_to = {}
-	by_base = {}
-	lands_to = {}
-	rounds = Rounds.on()
-	hops = P.get("hops", {})
-	if rounds:
-		_along = {}
-		_shared = {}
-		for e in landings:
-			(lands_to.get_or_add(e.to, []) as Array).append(e)
-		for k: String in hops:
-			if k.begins_with("land:"):
-				var a := k.get_slice(">", 0)
-				var b := k.get_slice(">", 1)
-				(_along.get_or_add(a, []) as Array).append(b)
-				(_along.get_or_add(b, []) as Array).append(a)
 	for li in P.get("links", []):
 		_link(li, caps, had)
 	for H in Salting.houses(T):
@@ -397,30 +372,6 @@ func _crew(had: Dictionary, way: String, by: Array, of: Dictionary, landing: boo
 	return k[1]
 
 
-## O6: how far it is from one stop to another: [on foot, by cart]; [] = not near each other.
-func hop(a: String, b: String) -> Array:
-	return hops.get(a + ">" + b if a < b else b + ">" + a, [])
-
-
-## O6: these places and those whose goods may go along with theirs.
-func with_neighbours(places: Dictionary) -> Dictionary:
-	for base in _shared:
-		var froms := {}
-		for e: Way in by_base[base]:
-			froms[e.from] = true
-		for k in froms:
-			_along[k] = froms.keys()
-	_shared = {}
-	if _along.is_empty():
-		return places
-	var more := {}
-	for k in places:
-		for o in _along.get(k, []):
-			more[o] = true
-	places.merge(more)
-	return places
-
-
 ## One way from a store house (or from what is set aside in it, step 6) to where its goods are wanted.
 func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	var e := Way.new()
@@ -449,13 +400,6 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	for g in e.goods:
 		((_links_from.get_or_add(e.from, {}) as Dictionary).get_or_add(g, []) as Array).append(e)
 	(_links_to.get_or_add(e.to, []) as Array).append(e)
-	if rounds:
-		e.base = Rounds.base_of(li)
-		for o: Way in by_base.get_or_add(e.base, []):
-			o.near = null
-		by_base[e.base].append(e)
-		if e.base != e.from:                                     # (set aside in a store house: all that lies in it may go along)
-			_shared[e.base] = true
 	_from(e.from, e.groups)
 	return e
 

@@ -1,7 +1,5 @@
-AT='/home/user/wt/who-v2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-who'
-LIMIT=2820
+AT='/home/user/wt/review'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-review'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/who/fresh-s2.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/who/fresh-s2.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/review/fuzz4.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/review/fuzz.gd' '--days=5' '--seed=4' '--rich')

@@ -2063,14 +2063,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
 		Salting.plan(self, tid, w, plan, at_key, idx, eff)      # O7
-		var carts := int(C.get("carts", 0)) > 0
-		var spots: Dictionary = plan.get("spots", {})             # O6: how far it is from one stop of a round to the next
-		Rounds.plan(plan, _hops_of.get_or_add(tid, {}) as Dictionary, func(k: String) -> Variant: return at_key.get(k, spots.get(k)), func(a: Vector2, b: Vector2) -> float: return _way_eff(a, b, eff),
-			func(a: Vector2, b: Vector2) -> float: return _cart_eff(a, b) if carts and _cart_way(a, b) else INF)
 	return plan
-
-
-var _hops_of := {}                                            # O6: town -> which of its places are near each other (Rounds.plan)
 
 
 var _angling: Angling
