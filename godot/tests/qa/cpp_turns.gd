@@ -16,33 +16,19 @@ func run(m) -> void:
 	for i in 90: await tree.process_frame
 	while not f._steps.is_empty(): await tree.process_frame
 	Engine.max_fps = 30
-	FreezeLog.ready(); FreezeLog.on = true; FreezeLog.cfg.limit_ms = 1.0e9
+	FreezeLog.ready(); FreezeLog.on = true; FreezeLog.cfg.limit_ms = 1.0e9; FreezeLog.fine_on = true
 	print("TT library %s cheap %s" % [SeaNative.ready(), Cheap.on])
 	var days := int(QA.arg("days", "2")); var c := 0.0
 	if QA.has("turns"):
 		Growth.speed = "slow"
 		var t0 := Time.get_ticks_msec(); var k := 0
-		while Time.get_ticks_msec() - t0 < 80000:
+		while Time.get_ticks_msec() - t0 < float(QA.arg("settle", "80")) * 1000.0:
 			await tree.process_frame
 			k += 1
 			if k % 300 == 0: print("TT .")
-		var ways := [[false, false], [true, false], [false, true], [true, true]]; var names := ["today", "C++", "scripts mended", "both"]
-		var one := [[], [], [], []]; var parts := [{}, {}, {}, {}]
-		for r in int(QA.arg("rounds", "20")):
-			for j in 4:
-				var w := (j + r) % 4 if r % 2 == 0 else (3 - j + r) % 4
-				SeaNative.on = ways[w][0]; Cheap.on = ways[w][1]
-				await tree.process_frame; await tree.process_frame
-				var was := FreezeLog.usual.duplicate(); c = cpu()
-				for i in 38:
-					await tree.process_frame
-					var c2 := cpu(); one[w].append(c2 - c); c = c2
-				for q in FreezeLog.usual: parts[w][q] = int(parts[w].get(q, 0)) + int(FreezeLog.usual[q]) - int(was.get(q, 0))
-			if r % 3 == 0: print("TT .")
-		for w in 4:
-			say("1x " + names[w], one[w])
-			var ks: Array = parts[w].keys(); ks.sort_custom(func(a, b): return parts[w][a] > parts[w][b])
-			print("TT 1x ", names[w], " parts: ", ", ".join(ks.slice(0, 9).map(func(q): return "%s %.2f" % [q, parts[w][q] / 1000.0 / one[w].size()])))
+		await round_and_round("1x", int(QA.arg("rounds", "25")), 0)
+		Growth.speed = "fastest"
+		await round_and_round("10x", 100000, days)
 	else:
 		Growth.speed = "fastest"
 		var name: String = "10x " + {"truefalse": "C++", "falsefalse": "today", "falsetrue": "scripts mended", "truetrue": "both"}[str(SeaNative.on) + str(Cheap.on)]
@@ -55,3 +41,26 @@ func run(m) -> void:
 		var ks: Array = FreezeLog.usual.keys(); ks.sort_custom(func(a, b): return FreezeLog.usual[a] > FreezeLog.usual[b])
 		print("TT ", name, " parts: ", ", ".join(ks.slice(0, 12).map(func(q): return "%s %.2f" % [q, FreezeLog.usual[q] / 1000.0 / n])))
 	print("TT END"); tree.quit()
+
+## the four ways one after the other, a dozen pictures each, in an order that changes
+func round_and_round(speed: String, rounds: int, days: int) -> void:
+	var ways := [[false, false], [true, false], [false, true], [true, true]]; var names := ["today", "C++", "scripts mended", "both"]
+	var one := [[], [], [], []]; var parts := [{}, {}, {}, {}]; var last := int(Records.today) + days; var r := 0
+	var dice := RandomNumberGenerator.new(); dice.seed = 3
+	while r < rounds * 3 and (days == 0 or int(Records.today) < last):
+		var order := [0, 1, 2, 3]
+		for i in 3: var k := dice.randi_range(i, 3); var x = order[i]; order[i] = order[k]; order[k] = x
+		for w in order:
+			SeaNative.on = ways[w][0]; Cheap.on = ways[w][1]
+			await tree.process_frame
+			var was := FreezeLog.usual.duplicate(); var c := cpu()
+			for i in 11:
+				await tree.process_frame
+				var c2 := cpu(); one[w].append(c2 - c); c = c2
+			for q in FreezeLog.usual: parts[w][q] = int(parts[w].get(q, 0)) + int(FreezeLog.usual[q]) - int(was.get(q, 0))
+		r += 1
+		if r % 10 == 0: print("TT .")
+	for w in 4:
+		say(speed + " turns " + names[w], one[w])
+		var ks: Array = parts[w].keys(); ks.sort_custom(func(a, b): return parts[w][a] > parts[w][b])
+		print("TT ", speed, " turns ", names[w], " parts: ", ", ".join(ks.slice(0, 12).map(func(q): return "%s %.2f" % [q, parts[w][q] / 1000.0 / one[w].size()])))
