@@ -198,8 +198,6 @@ static func day(w: Dictionary, tid := -1) -> void:
 	var rid := int(Towns.book(tid).id)
 	var live: bool = w.has("live_stock")                     # O11 step 4: what the makers made is carried to the store houses by live carriers, and what a stall sells of the stock too (StockLive)
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
-		if live and StockLive.has(str(g)) and WorksLive.on():   # O11 step 5: it left the stock when it was carried to them
-			continue
 		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) and not live else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
 		Stock.take(tid, g, mini(int(w.used[g]), Stock.lying(tid, g)), "workshops")
 	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
@@ -390,12 +388,10 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 	# O11 step 4: town.live_stock = {"outside": {good: crates at the makers' doors and on the road, not in the stock yet}, "on_stalls": {good: portions on the stalls, no longer in the stock}}: the stock's goods
 	# are carried by live carriers; this sum only says who works, how much he can make, and what lies ready to be sold.
 	var live_stock: bool = town.has("live_stock")
-	var at_door := {}                                        # O11 step 5: {house: {good: n, "done"}}: what a workshop has at its own door or on its way there (WorksLive.doors)
 	var all_held: Dictionary = town.get("stock", {})         # what the player's limits count
 	if live_stock:
 		out["live_stock"] = true
 		all_held = all_held.duplicate()
-		at_door = town.live_stock.get("doors", {})
 		for g in town.live_stock.outside:
 			all_held[g] = int(all_held.get(g, 0)) + int(town.live_stock.outside[g])
 	# A1 (v1.183): town.caps = {good: the most this market may sell of it in a day} (market.gd). No entry =
@@ -678,7 +674,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				continue
 		var rest_n := 0 if direct else mini(int(rest.get(h.id, 0)), fishers)   # O8, O9: they rest: no press, nothing used up, made only for their own table
 		if rest_n > 0 and (T.has("press") and bool(cfg.get("press_on", true)) and PressYard.count(houses, str(T.press.kind), int(h.get("town", -1))) == 0
-				or T.has("uses") and Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) + int(at_door.get(h.id, {}).get(T.uses.good, 0)) < int(T.uses.each) and not at_door.get(h.id, {}).has("done")):
+				or T.has("uses") and Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) < int(T.uses.each)):
 			rest_n = 0                                           # (no press, or nothing to work with: that is why they stand idle, not that there is enough)
 		var held: Array = town.get("rest", {}).get(str(T.good), [0, 0, 0, 0])
 		var rest_pots := 0
@@ -709,17 +705,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
 			var want := int(T.uses.each)
 			var kept := int(town.get("reserves", {}).get(T.uses.good, 0))   # P4: the town's reserve of the input is left alone
-			var door: Dictionary = at_door.get(h.id, {})
-			var there := int(door.get(T.uses.good, 0))
-			var can_work := mini(fishers, (there + Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0)))) / maxi(1, want))
-			if live_stock:                                      # (step 5: so much is brought to him: WorksLive.plan)
-				var makes := [GoodsLive.key_of(str(T.good))]
-				if T.has("also"):
-					makes.append(str(T.also.good))
-				(out.get_or_add("wants", []) as Array).append({"id": h.id, "at": h.at, "good": str(T.uses.good), "each": want, "n": fishers, "makes": makes})
-			if door.has("done"):                                 # he has worked today: what lies at his door now is for tomorrow
-				can_work = mini(fishers, int(door.done))
-				there = can_work * want
+			var can_work := mini(fishers, Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) / maxi(1, want))
 			out.goods[T.good].makers += fishers - can_work     # idle families still count as makers in the panel
 			if can_work < fishers:
 				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_work
@@ -727,7 +713,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				out.why.append({"good": str(T.good), "reason": "no_input", "n": fishers - can_work, "at": h.at, "id": h.id, "input": str(T.uses.good),
 					"words": ("%d %s famil%s idle: the town keeps a reserve of %d %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", kept, str(T.uses.good)]) if held_by_reserve
 						else "%d %s famil%s idle: no %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", str(T.uses.good)]})
-			stock_left[T.uses.good] = int(stock_left.get(T.uses.good, 0)) - maxi(0, can_work * want - there)
+			stock_left[T.uses.good] = int(stock_left.get(T.uses.good, 0)) - can_work * want
 			out.used[T.uses.good] = int(out.used.get(T.uses.good, 0)) + can_work * want
 			if can_work > 0:                                    # P3: who uses what
 				out.users.append({"good": str(T.uses.good), "stored": true, "job": job, "id": h.id, "at": h.at, "n": can_work, "used": can_work * want})

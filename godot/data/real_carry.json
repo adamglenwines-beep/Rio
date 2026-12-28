@@ -91,13 +91,6 @@
   "slice_about": "So many thousandths of a second at most are spent in one picture on one moment of the carriers' day (at dawn every family sets out at once), and on finding the ways after a lane has changed; the rest follows in the next picture. The day is the same either way.",
   "slice_ms": 3.0
  },
- "works_live": {
-  "about": "O11 step 5 (28 Dec 2026): makers and works work from what lies at their own door, and carriers bring it from the store house: potters clay, clothing workshops fibre, bakers flour, kilns stone and timber, mills grain, salting houses salt, boatyards timber. days: so many days' needs lie there (only one day's as long as nothing is there, so that the first crates go round); a salting house has salt for one full night, a boatyard all the timber of its boats on order. fetch_after_h: when nobody has set out with some for so long (the night does not count), whoever needs it fetches it himself; at a kiln, a mill or a salting house the nearest house's family. class: what goes in the food's turn (1), because food is made of it; all others go in their good's own turn. words: a kiln's or mill's card, %s = the good. Claude's picks.",
-  "days": 2.0,
-  "fetch_after_h": 3.0,
-  "class": {"flour": 1, "grain": 1, "salt": 1},
-  "words": {"full": "the town held enough %s", "none": "no %s at its door"}
- },
  "card": {
   "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
   "click_px": 26,
@@ -115,8 +108,6 @@
   "holding": "Carrying {n} of {room} ({good})",
   "empty": "Empty hands",
   "empty_cart": "Empty",
-  "heap": "the heap by the well",
-  "workshop": "a workshop",
   "from": "From: {place}",
   "to": "To: {place}",
   "landing": "the boat",
