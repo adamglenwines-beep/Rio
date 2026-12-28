@@ -1792,6 +1792,39 @@ func pot_slots(at: Vector2) -> Dictionary:
 	return Dressing.clay_slots(clay_colour(owner_town(at)))
 
 
+## Is this placed thing a building by itself: no site, no piazza, nothing of the harbour?
+func stands_plain(s: Dictionary) -> bool:
+	return not (s.has("site") or s.has("house") or Towns.has_piazza(str(s.kind)) or Towns.is_second(str(s.kind)) or str(s.kind) in ["breakwall", "quay"] or Households.cfg.services[s.kind].has("harbour"))
+
+
+## A building placed just now stands there at once; the town, and all that is drawn, follows (refresh_soon). services_changed() takes this first look away again.
+func show_now(s: Dictionary) -> void:
+	var _fn := FreezeLog.now()
+	var own := MeshBuilder.new()
+	_breathe = Callable()
+	_draw_service.call(s, services.size() - 1, own)             # (in one go: only a piazza is drawn in parts)
+	var mi := MeshInstance3D.new()
+	mi.mesh = own.commit(_stonework_mats())
+	stonework_mi.add_child(mi)
+	FreezeLog.fine("click: shown at once", _fn)
+
+
+## What the buildings' bases, pads and footings are made of.
+func _stonework_mats() -> Dictionary:
+	var stone_mat: Material = mats.get("stone", flat_mat)
+	if not mats.has("hut_roof"):
+		var hr := StandardMaterial3D.new()
+		hr.vertex_color_use_as_albedo = true
+		hr.roughness = 0.9
+		hr.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if ResourceLoader.exists("res://textures/roof_tiles_c.jpg"):
+			hr.albedo_texture = load("res://textures/roof_tiles_c.jpg")
+		# R3: the spring hut's tiles in the tiled roofs' colour
+		hr.albedo_color = RoofTiles.model_tint(hr, Color.WHITE)
+		mats["hut_roof"] = hr
+	return {"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)}
+
+
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
@@ -1818,7 +1851,7 @@ func services_changed() -> void:
 	var fresh := []                                          # V3: the new ones wait out of sight until all are made
 	for si in services.size():
 		var s: Dictionary = services[si]
-		var plain: bool = not (s.has("site") or s.has("house") or Towns.has_piazza(str(s.kind)) or Towns.is_second(str(s.kind)) or str(s.kind) in ["breakwall", "quay"] or C.services[s.kind].has("harbour"))
+		var plain := stands_plain(s)
 		var key := ""
 		var begun := HarbourSite.is_one(s)                      # W1: one still being built is drawn again only when more of it stands
 		if begun:
@@ -1892,18 +1925,9 @@ func services_changed() -> void:
 			var d1 := Vector3(cos(a1), 0, sin(a1))
 			rings.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
 		rings.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
-	var stone_mat: Material = mats.get("stone", flat_mat)
-	if not mats.has("hut_roof"):
-		var hr := StandardMaterial3D.new()
-		hr.vertex_color_use_as_albedo = true
-		hr.roughness = 0.9
-		hr.cull_mode = BaseMaterial3D.CULL_DISABLED
-		if ResourceLoader.exists("res://textures/roof_tiles_c.jpg"):
-			hr.albedo_texture = load("res://textures/roof_tiles_c.jpg")
-		# R3: the spring hut's tiles in the tiled roofs' colour
-		hr.albedo_color = RoofTiles.model_tint(hr, Color.WHITE)
-		mats["hut_roof"] = hr
-	stonework_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
+	stonework_mi.mesh = mb.commit(_stonework_mats())
+	for c in stonework_mi.get_children():                     # (show_now)
+		c.queue_free()
 	springs_mi.mesh = rings.commit({"preview": preview_mat})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var _fn2 := FreezeLog.now()
@@ -4774,6 +4798,8 @@ func _draw_preview() -> void:
 	_depth_shade_show()                                       # H2
 	var mb := MeshBuilder.new()
 	var hw := plots.half_w
+	if _laid.size() > 1:                                      # (just finished: until the lane itself is drawn)
+		_ribbon(mb, Plots.smooth(_laid, false, 0.5), hw, 0.14, roads().ROAD)
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: the square as it will be, white if it may be built, red if not
 		_piazzetta_preview(mb)
 	if tool == "place" and place_kind == "breakwall":          # L4: the breakwall as it will be
