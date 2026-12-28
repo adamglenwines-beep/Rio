@@ -321,7 +321,7 @@ static func renumber(P: Dictionary, no: Callable) -> void:
 # ------------------------------------------------------------------ the field
 
 ## The town's salting houses in the day's plan (field_daily.live_plan): the way to each from every place where such fish can lie, if it is short enough for a mule, and to the nearest store house.
-static func plan(f, tid: int, w: Dictionary, out: Dictionary, at_key: Dictionary, idx: Array, eff: Callable) -> void:
+static func plan(f, tid: int, w: Dictionary, out: Dictionary, at_key: Dictionary, idx: Array, eff: Callable, breathe := Callable()) -> void:
 	if not RealCarry.on or rule().is_empty():
 		return
 	var mine := idx.filter(func(i): return str(f.services[i].kind) == "salting_house" and not f.services[i].has("site"))
@@ -354,6 +354,8 @@ static func plan(f, tid: int, w: Dictionary, out: Dictionary, at_key: Dictionary
 		var at: Vector2 = f.services[i].at
 		var H := {"key": MARK + str(i), "at": str(at), "ways": {}, "store": "", "eff": INF}
 		for k in from:
+			if breathe.is_valid() and await breathe.call():
+				return
 			if _in_time((from[k] as Vector2).distance_to(at), "mule", from_hour()):
 				var e: float = way.call(from[k], at)
 				if _in_time(e, "mule", from_hour()):

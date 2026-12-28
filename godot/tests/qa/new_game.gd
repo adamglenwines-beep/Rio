@@ -12,7 +12,6 @@ const KEPT := {
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"own_stairs cfg",    # (N5)
 		"kept_ways _rules",    # (LD1: what the rule files are known by)
-		"step_laying _shaders", "step_laying cfg",    # (ST1)
 		"suits cfg", "place_ground cfg", "place_ground off", "gap_fills looks", "gap_fills cfg", "gap_plants plants", "gap_plants _hay", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
 		"store_rules cfg", "place_rules cfg", "card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
 		"dock_found _crate_pic", "found_facts _mix", "found_facts _mix_for",    # (UI6: a picture; the boats that carry a load, kept under everything they come from)
@@ -51,7 +50,6 @@ const KEPT := {
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
 	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
-		"step_works version", "step_works _next",    # (ST1)
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
@@ -409,9 +407,6 @@ func _use_everything() -> void:
 	print("New game: tools used by hand: " + str(used))
 	full = used.towns > 1 and used["kinds of building"].size() > 25 and used["garden walls"] > 0 and int(used.shapes) > 0 \
 		and str(used.quay) == "" and str(used.pier) == "" and str(used.piazzetta) == "" and bool(used.breakwall) and int(used.cottages) > 0
-	used["stairs begun"] = 1 if QA.has("nostairs") else _stairs()                          # ST1: stairs half built
-	full = full and used["stairs begun"] == 1
-	print("New game: stairs half built: %d" % used["stairs begun"])
 	f.plots.remove_path(f.plots.paths.size() - 1)             # and a click the town has only half followed (28 Dec 2026)
 	PlotField.spread = true                                   # (as in play; off in a check: then nothing is left to follow)
 	f.refresh_soon(true)
@@ -419,26 +414,6 @@ func _use_everything() -> void:
 	PlotField.spread = false
 	print("New game: pressed while the town still follows a click: %s" % str(f.town_behind()))
 	full = full and f.town_behind()
-
-
-## ST1: stairs begun at the first edge of a road where there is room.
-func _stairs() -> int:
-	for t in Towns.books:
-		Towns.book(int(t)).stock["stone"] = 60
-	f.stairs().patience_ms = 1000.0
-	for L in f.plots.lines.slice(0, f.plots.lines.size() - 1):
-		for i in range(2, L.pts.size() - 2, 2):
-			for sd in [-1.0, 1.0]:
-				var q: Vector2 = L.pts[i] + L.nrm[i] * sd * (f.plots.half_w + 0.3)
-				f._hover = q
-				f._hover_ok = true
-				f._ray = [Vector3(q.x, PlotField.height(q.x, q.y) + 50.0, q.y), Vector3.DOWN]
-				var F: Dictionary = f.stairs().look()
-				if F.has("n") and not F.has("why") and not F.has("own"):
-					f.stairs().build(F)
-					f._ray = []
-					return preload("res://scripts/step_works.gd").list.size()
-	return 0
 
 
 func _kinds() -> Array:
