@@ -138,6 +138,8 @@ static func left(p: Vector2, rect: Vector4) -> float:
 ## Plain data only: runs on a thread.
 static func calm(S: Dictionary, segs: PackedVector2Array, W: Dictionary) -> Image:
 	var base: Image = S.img
+	if segs.is_empty():
+		return base
 	var out: Image = base.duplicate()
 	var far := float(W.reach)
 	var step := Calm.STEP

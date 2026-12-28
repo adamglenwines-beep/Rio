@@ -246,7 +246,12 @@ static func unload_h(b: String) -> float:
 
 static func words(b: String) -> String:
 	ready()
-	return str(cfg.words.get(b, "")).replace("{times}", times(b))
+	return str(cfg.words.get(b, "")).replace("{times}", times(b) if cfg.speed.has(b) else "{times}")
+
+
+## A breakwall's card: what the water behind it is.
+static func wall_words(b: String) -> String:
+	return words("wall_" + b).replace("{times}", times(b))
 
 
 ## "twice as fast as", "33% faster than": what this water gives, in words.

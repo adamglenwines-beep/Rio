@@ -323,6 +323,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func calm_at(q: Vector2) -> String
 @abstract func calm_share(q: Vector2, more := PackedVector2Array()) -> float
 @abstract func town_calm(tid: int) -> String
+@abstract func wall_calm(s: Dictionary) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void

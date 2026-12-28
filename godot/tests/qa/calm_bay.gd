@@ -136,6 +136,7 @@ func _calm() -> void:
 	await quiet()
 	var W := _wall()
 	check(f.calm_at(c) == "calm", "behind it the water is calm (%.2f)" % f.calm_share(c))
+	check(_card(W).contains("Calm water behind it: boats there unload twice as fast"), "the wall's card says so")
 	var off := 0
 	for e in tint:
 		off += 1 if f.calm_at(e[0]) != str(e[1]) and absf(f.calm_share(e[0]) - float(Calm.cfg.calm_below)) > 0.06 and absf(f.calm_share(e[0]) - float(Calm.cfg.half_below)) > 0.06 else 0
@@ -203,6 +204,7 @@ func _calm() -> void:
 				var q: Vector2 = from - to * u + side * h * d
 				if PlotField.height(q.x, q.y) < -0.5:
 					calm_ += 1 if f.calm_at(q) == "calm" else 0
+	check(f.wall_calm(f.services.back()) != "calm", "and its card does not say so: " + f.wall_calm(f.services.back()))
 	check(calm_ == 0, "the same wall along the waves: no calm water beside it (%d spots)" % calm_)
 	f.services.pop_back()
 	f._save_services()

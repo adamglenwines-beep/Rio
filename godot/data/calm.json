@@ -17,6 +17,9 @@
  "words": {
   "calm": "Calm water: boats here unload {times} in open water",
   "half": "Half sheltered water: boats here unload {times} in open water",
-  "open": "Open water: boats here unload slowest"
+  "open": "Open water: boats here unload slowest",
+  "wall_calm": "Calm water behind it: boats there unload {times} in open water",
+  "wall_half": "Half sheltered water behind it: boats there unload {times} in open water",
+  "wall_open": "No calm water behind it: it does not stand across the waves"
  }
 }

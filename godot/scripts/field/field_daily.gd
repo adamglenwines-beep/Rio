@@ -2716,6 +2716,20 @@ func calm_at(q: Vector2) -> String:
 	return str(_calm_cache[k])
 
 
+## The calmest water right beside a breakwall that lies in more than a hand of water, on either side.
+func wall_calm(s: Dictionary) -> String:
+	var rank := {"open": 0, "half": 1, "calm": 2}
+	var best := "open"
+	var line := Breakwall.plain(s.pts)
+	for i in line.size() - 1:
+		var out := (line[i + 1] - line[i]).normalized().orthogonal() * 9.0
+		for u: float in [0.25, 0.75]:
+			for q: Vector2 in [line[i].lerp(line[i + 1], u) + out, line[i].lerp(line[i + 1], u) - out]:
+				if height(q.x, q.y) < -1.0 and int(rank[calm_at(q)]) > int(rank[best]):
+					best = calm_at(q)
+	return best
+
+
 ## W1: a town's harbour water: how calm it is at the head of its first dock (open with no dock).
 func town_calm(tid: int) -> String:
 	var d = _dock_of(tid)
