@@ -9,7 +9,6 @@
  },
  "font": {"400": "alegreya-sans-latin-400-normal", "500": "alegreya-sans-latin-500-normal", "700": "alegreya-sans-latin-700-normal", "800": "alegreya-sans-latin-800-normal", "italic": "alegreya-sans-latin-500-italic"},
  "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post", "cart": "mules",
-  "osteria_house": "osteria", "fountain": "well", "second_well": "well", "cistern": "water", "church_rustic": "church", "pottery_stall": "pottery", "bread_stall": "bread", "oil_stall": "olives", "salted_fish_stall": "salted_fish", "cloth_stall": "fibre_gatherer", "luxury_stall": "trade_post", "boatyard": "slipway", "market_stall": "food", "salt_pans": "salt_worker", "small_mule_stable": "mules", "mule_stable": "mules", "olive oil": "olives", "clothes": "clothing_workshop", "cloth": "fibre_gatherer", "shop": "home", "workshop": "home",
   "potter": "pottery", "baker": "bread", "clay_digger": "clay", "olive_grower": "olives", "mill": "flour", "salting_house": "salted_fish", "lime_kiln": "lime"},
  "hover_s": 0.06,
  "dock": {"width": 1480, "height": 800, "list": 560, "map": [920, 626], "look_s": 0.25},
@@ -37,17 +36,6 @@
    "add": {"words": "Add %d %s famil%s", "sub": "One gives about %d"}
   }
  },
- "side": {
-  "about": "UI3 (28 Dec 2026): a narrow card at the left with a box beside it (scripts/cards/side_card.gd): the house card, later the store house card. left, top = where it stands (top = under the top bar), width, pad = its side margins, side = the box's width, gap = between the two, foot = the tools' height at the foot of the screen that the box keeps clear where it can. turn_s = so long one must point at another line before an open box changes to it, away_s = so long after the mouse has left both the box closes.",
-  "left": 16, "top": 54, "width": 400, "pad": 18, "side": 320, "gap": 10, "foot": 180, "turn_s": 0.12, "away_s": 0.45
- },
- "house": {
-  "about": "UI3 (28 Dec 2026): the house card (scripts/cards/home_card.gd, after docs/mockups/new-cards/house-*.png). picture = its height, small = the same when there are more than `many` lines of needs; row, fam = the height of a line of needs and of a family (and small_row, small_fam then); pick_side = the width of the list of works; look_s = seconds between two looks at what the families do while it is open. shot = the picture of the house: turn (degrees beside its front), down (degrees from above), lens, room (how much round it), times (points for each point of the card). need_pics: a need -> its picture; need_names: its name on the card, where data/ui.json has no short one. A need that is in neither list shows under its own name.",
-  "picture": 146, "small": 96, "many": 6, "row": 52, "small_row": 46, "fam": 50, "small_fam": 40, "pick_side": 430, "look_s": 0.5,
-  "shot": {"turn": 32, "down": 20, "lens": 24, "room": 0.74, "times": 2.0},
-  "need_pics": {"food2": "food", "food3": "food", "faith": "shrine", "cloth": "fibre_gatherer", "clothing": "clothing_workshop", "oil": "olives", "delicacy": "salted_fish", "piazza": "piazzetta", "luxury": "trade_post"},
-  "need_names": {"food": "Food", "food2": "Second food", "food3": "Third food", "fuel": "Firewood", "faith": "Shrine", "chapel": "Chapel", "church": "Church", "cloth": "Cloth", "clothing": "Clothing", "osteria": "Osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "Delicacy", "piazza": "Piazza", "luxury": "Luxury", "water": "Water"}
- },
  "chart": {"rect": [-492, -657, 1415, 963], "sail": 74, "round": 3},
  "words": {
   "production": {
@@ -61,17 +49,6 @@
    "limit": "Stop at", "reserve": "Keep back", "copy": "Copy to", "copy_island": "This island", "copied": "Copied to %d", "no_limit": "no limit",
    "tip": {"limit": "Makers stop when so much is in store", "reserve": "Workshops leave so much in store", "copy": "Give other towns these limits, for every good"},
    "hover": {"lasts": "Lasts", "days": "%d days", "day": "1 day", "days_plus": "%d+ days", "under_day": "Under a day", "unused": "Nobody uses it", "stopped": "A maker stands idle", "short": "%d families without", "want": "Want it", "got": "Got it", "a_week": "A day, on average", "span": "In %d days", "last": "Last day", "own": "By the makers", "porter": "By porters", "mule": "By mule", "cart": "By cart", "waited": "Still waiting", "road": "On the way", "stock": "In store now", "missed": "Missed", "taken": "Taken", "never": "Never spoils", "keeps": "Keeps %d days", "keeps_one": "Keeps one day", "auto": "Stops by itself at", "from": "From"}
-  },
-  "house": {
-   "level": "Level %d", "nobody": "No family yet", "market": "Market", "town": "Town", "next": "New needs at level %d", "up": "Upgrade to Level %d", "top": "Top level", "building": "Level %d: %d hours", "waits": "Level %d: waiting for goods",
-   "need": "Need", "have": "Have", "came": "Here", "families": "Families", "a_day": "%s a day", "a_week": "%s a week", "boatyard": "Boatyard", "berth": "Deep berth", "kinds": "Kinds of food", "boat": "Free %s",
-   "auto_level": "Every Level %d house by itself", "auto": "Every house by itself", "call_off": "Call it off", "no_look": "Not looked at yet",
-   "home": "At home", "today": "Eaten today", "own": "Own catch", "never": "Nothing yet", "metres": "%d m", "walk": "Walk %d, most %d", "no_way": "No way", "rain": "Rainwater", "build": "Build %s", "hungry": "Hungry", "last": "The last one",
-   "adults": "Adults", "children": "Children", "tax_day": "Tax a day", "tax_week": "Tax a week", "wealth": "Wealth", "larder": "Larder", "lacks": "Lacks", "people": "People", "piazza": "Piazza", "well": "Well", "works": "Works", "shops": "Shops",
-   "change": "Change work", "work": "Work", "deliver": "Deliver to", "nearest": "The nearest", "mules": "Mules here", "mules_free": "%d of %d free", "plain": "Plain home", "in_reach": "In reach", "none_market": "None in the market", "none_reach": "None in reach",
-   "wrong": "%s: %s",
-   "doing": {"sea": "At sea", "fishing": "Fishing", "rod_out": "To the shore", "rod": "Fishing ashore", "carries": "Carrying %s", "fetches": "Fetching", "back": "On the way home", "stall": "At the %s", "shopping": "Shopping", "shopped": "Home from the stall",
-    "rests": "Resting", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "at": "At %s", "house": "Working at home"}
   },
   "title": "%s %s", "beach": "beach",
   "spring": "Choose a spring",

@@ -1,7 +1,7 @@
 class_name HouseCard
 extends RefCounted
 ## The town card at the well and the market's limits (issue 17, v1.164), in the style of the first house card (overnight 9,
-## v1.163). The house card itself: cards/home_card.gd (UI3). Drawing only: it reads what the field already
+## v1.163), and what the house card (house_card_new.gd) shares with them. Drawing only: it reads what the field already
 ## knows and lays it out. Every colour, size and word is in data/ui.json "house_card".
 
 static func C() -> Dictionary:
@@ -62,6 +62,11 @@ static func fit(box: VBoxContainer, view_h: float) -> void:
 		return
 	var body := scroll.get_child(0) as Control
 	var want := body.get_combined_minimum_size().y
+	var head := box.find_child("CardHead", true, false) as Control
+	if head != null:                                         # v1.286: the house card's left column is as tall as the body may be, so
+		var room2 := view_h - float(GameUI.cfg.sizes.bar_height) - 8.0 - bottom_reserve() - head.get_combined_minimum_size().y - 36.0   # it is left out of the sum
+		scroll.custom_minimum_size.y = clampf(want, 60.0, maxf(60.0, room2))
+		return
 	var rest := box.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
 	var room := view_h - float(GameUI.cfg.sizes.bar_height) - 8.0 - bottom_reserve() - rest - 24.0
 	scroll.custom_minimum_size.y = clampf(want, 60.0, maxf(60.0, room))

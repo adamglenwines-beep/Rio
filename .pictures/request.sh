@@ -1,6 +1,5 @@
-AT='/home/user/wt/house'
-DATA=''
-LIMIT=3420
+AT='/home/user/wt/stops'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stops'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/house/far-old.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/house/old.sh')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/stops/a-late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/stops/turns2.sh' 'late' '2' '--qasave=late')
