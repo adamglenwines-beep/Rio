@@ -147,7 +147,15 @@
 		"two": {
 			"_about": "LOOK2b, the second round (switch 'Worn ground: tracks', data/stone_run.json use2). track = trodden ways from each placed building's door to the lane and to how_many of the look_at nearest other doors, piazzas (they end so many metres from the middle) and what `also` names, up to `longest` metres, not over ground steeper than `steep`, nor over worked terraces, and never farther than `beside` metres from every building, lane, piazza or dug yard (the open hill has none); full, none, much as above; out = the first metres straight out of the door; bend = how far even the straightest swings out, share of its length; bows = the bends tried in turn (pulled so many metres to one side after a third and after two thirds of the way) when something is in the way; reach = only what stands within so many metres of the straight way is looked at (half the widest bow and a little). paint = the shader's numbers: edge = between these two the grass turns into earth (closer together: crisper); ragged = how strongly clumps of grass break that edge; soft = how much wider and calmer that edge is along a track; warp = by how many metres the shapes are pushed about; dust = pale dry earth at the rim and on the tracks, core = the packed earth further in, both times the colour of trodden earth; mottle = how strongly core and dust are mixed in patches; grass = the colour of the grass among it, times its own, strongest beside the earth; stones = how many small stones (0 none), how much paler than the earth, how dark the gap round them.",
 			"track": {"longest": 20.0, "beside": 8.0, "look_at": 6, "how_many": 2, "out": 1.6, "steep": 0.75, "bend": 0.08, "reach": 13.0, "bows": [[0, 0], [5, 5], [-5, -5], [10, 10], [-10, -10], [16, 16], [-16, -16], [12, 0], [-12, 0], [0, 12], [0, -12], [14, -14], [-14, 14]], "piazza": 9.0, "full": 0.3, "none": 1.7, "much": 1.0, "also": {"fountain": 1.8, "cistern": 2.0, "shrine": 1.6, "wood_store": 2.6}},
-			"paint": {
+			"isles": {
+     "_about": "LOOK23C, the third round: islands of grass in a broad patch of worn earth, so that from high up it is not one even sheet. grain = how small they are (bigger = smaller islands); from, to = where in the noise one begins and is whole (higher = fewer); much = how strongly it holds against the wear (0 = none). Never on a track, before a door, or beside a lane: from keep[0] to keep[1] of the use or wear of a spot they fade away.",
+     "grain": 0.14, "from": 0.53, "to": 0.66, "much": 0.55, "keep": [0.62, 0.85]
+    },
+    "tufts": {
+     "_about": "LOOK23C: low grass tufts along the edge of worn earth. They are clumps of the open hill's grass (scripts/hill_grass.gd) that stand there anyway, made bigger, and drawn first in their square, so that they show from far off. share = share of the clumps there that become one (0 = none); earth = only where the ground is barer than this within about a metre; patch = they stand in groups (higher = fewer); size = times a usual clump (over 1.45: the shader knows them by it); lowest = none below this height (metres over the sea); free = metres they keep from lanes, houses and yards, times their size.",
+     "share": 0.6, "earth": 0.55, "patch": 0.44, "size": [1.5, 2.1], "lowest": 2.2, "free": 0.35
+    },
+    "paint": {
 				"edge": [0.4, 0.63],
 				"ragged": 0.6,
 				"soft": 0.14,

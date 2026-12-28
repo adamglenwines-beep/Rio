@@ -66,6 +66,8 @@ uniform float cloud = 0.1;             // how much lighter or darker one part of
 uniform float moss = 0.3;
 uniform vec3 grime : source_color = vec3(0.9, 0.8, 0.66);   // what a darkened floor is multiplied by, so that dirt is brown and not grey
 
+uniform vec3 lift = vec3(1.0);         // LOOK23C: the whole floor times this
+
 // Y3 (26 Dec 2026), sandy = 1: this paving ends at open ground (scripts/sand_edge.gd). UV = how near two edges this spot is: 0 = `reach` inside, 1 = on the
 // edge, sand_far = on the outer side of the strip beyond it. Sand lies in the joints first, then over the low stones, then over all but a few; beyond the edge
 // where the sand lies nothing is drawn, so it is the ground itself that shows between the last stones. COLOR.g = how high the paving stands over the ground here
@@ -280,7 +282,7 @@ void fragment() {
 		float band = wear > 0.5 ? smoothstep(-wide_m, 0.0, min(edge_uv.x, 0.0) + n1 * wide_m * 0.9) : 0.0;     // (the round floor under the well lies in the middle: no edge)
 		band *= 1.0 - 0.85 * walk;
 		float dirty = under * under_dark + band * wide_dark + (1.0 - walk) * (1.0 - band) * rest_dark - n1 * 2.0 * cloud;
-		col *= mix(vec3(1.0), grime, clamp(dirty * 2.5, 0.0, 1.0)) * (1.0 - max(dirty, -0.1)) * (1.0 + way_light * walk);
+		col *= mix(vec3(1.0), grime, clamp(dirty * 2.5, 0.0, 1.0)) * (1.0 - max(dirty, -0.1)) * (1.0 + way_light * walk) * lift;
 		// moss: on the south side, where what stands beside the piazza throws its shade on it; most in the joints
 		vec2 out_dir = track_n > 0 ? normalize(wpos.xz - tracks[0].zw + vec2(0.001)) : vec2(0.0);
 		float damp = band * smoothstep(0.0, 0.8, out_dir.y) * smoothstep(-0.08, 0.14, n1 + (b2 - 0.5) * 0.5) * (1.0 - walk);
