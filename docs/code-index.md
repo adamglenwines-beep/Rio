@@ -3427,12 +3427,12 @@ godot/scripts/growth.gd:10 static func ready() -> void
 ```
 
 ## godot/scripts/hand_carts.gd
-4.3 KB, 100 lines. HC1 (28 Dec 2026): the hand carts of the dockhouse's men, as they are seen: the kit's own hand cart (kit/props/street/handcart.glb), pushed ahead with both hands on its shafts, its wheels turning, and in it
+5.3 KB, 91 lines. HC2 (29 Dec 2026): what the dockhouse's workers push, as it is seen: a wooden sack truck (kit/props/street/sack_truck.glb), tipped back to the hands, its two small wheels turning, and on it a small stack that
 ```
-godot/scripts/hand_carts.gd:12 func push(where: Transform3D, grip: Vector3, metres: float, goods: Array, n: int, room: int) -> void
-godot/scripts/hand_carts.gd:32 func clear() -> void
-godot/scripts/hand_carts.gd:38 func done() -> void
-godot/scripts/hand_carts.gd:53 func _make_carts() -> void
+godot/scripts/hand_carts.gd:9 func push(where: Transform3D, slope: float, ahead: float, grip: Vector3, metres: float, goods: Array, n: int) -> void
+godot/scripts/hand_carts.gd:32 static func how_much(good: String, n: int) -> int
+godot/scripts/hand_carts.gd:38 static func stack(good: String, lev: int) -> Array
+godot/scripts/hand_carts.gd:78 func _put_all(key: String, where: Transform3D, what: Callable) -> void
 ```
 
 ## godot/scripts/hand_loads.gd
@@ -4409,7 +4409,7 @@ godot/scripts/live_fish.gd:1789 static func look_again() -> void
 ```
 
 ## godot/scripts/live_view.gd
-38.4 KB, 817 lines. Live goods plan L5 (v1.226): see the live fish happen. While fish is shown on the map (and live fish is on), every
+39.0 KB, 827 lines. Live goods plan L5 (v1.226): see the live fish happen. While fish is shown on the map (and live fish is on), every
 ```
 godot/scripts/live_view.gd:23 func _ready() -> void
 godot/scripts/live_view.gd:28 func forget() -> void
@@ -4417,27 +4417,28 @@ godot/scripts/live_view.gd:43 func spot_of(key: String, T: Dictionary)
 godot/scripts/live_view.gd:80 func where_load(ld: Dictionary, T: Dictionary, hour: float, can_wait := false) -> Dictionary
 godot/scripts/live_view.gd:87 func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary
 godot/scripts/live_view.gd:121 func _rides_at(R: Dictionary, hour: float) -> Dictionary
-godot/scripts/live_view.gd:158 func _as_seen(T: Dictionary, hour: float) -> Array
-godot/scripts/live_view.gd:184 func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary
-godot/scripts/live_view.gd:221 func _now_at(R: Dictionary, hour: float) -> Dictionary
-godot/scripts/live_view.gd:245 func _larder_marks(delta: float) -> void
-godot/scripts/live_view.gd:299 func _process(_delta: float) -> void
-godot/scripts/live_view.gd:305 func _follow(_delta: float) -> void
-godot/scripts/live_view.gd:508 func _make(who: String) -> Dictionary
-godot/scripts/live_view.gd:556 func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary
-godot/scripts/live_view.gd:580 func carrier_named(tid: int, who: String) -> Dictionary
-godot/scripts/live_view.gd:589 func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary
-godot/scripts/live_view.gd:615 func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary
-godot/scripts/live_view.gd:644 func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pushes := false) -> Dictionary
-godot/scripts/live_view.gd:658 func _guest(F: Dictionary, w: Dictionary) -> Dictionary
-godot/scripts/live_view.gd:678 func _at_a_deck(land: String) -> bool
-godot/scripts/live_view.gd:684 func _lies_at_a_deck(land: String) -> bool
-godot/scripts/live_view.gd:693 func _comes_ashore(g: Dictionary, it: Dictionary) -> void
-godot/scripts/live_view.gd:716 func _from_the_boat(g: Dictionary, starts: bool) -> void
-godot/scripts/live_view.gd:754 func _of_the_boat(kind: String, carrier: String, trip: Array) -> Dictionary
-godot/scripts/live_view.gd:776 func _draw_blocks(items: Array) -> void
-godot/scripts/live_view.gd:804 func _sprite(tex: Texture2D, px: float, off: Vector2, prio: int) -> Sprite3D
-godot/scripts/live_view.gd:816 func _col(a: Array) -> Color
+godot/scripts/live_view.gd:149 static func _high(W: Dictionary, s: float) -> float
+godot/scripts/live_view.gd:168 func _as_seen(T: Dictionary, hour: float) -> Array
+godot/scripts/live_view.gd:194 func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary
+godot/scripts/live_view.gd:231 func _now_at(R: Dictionary, hour: float) -> Dictionary
+godot/scripts/live_view.gd:255 func _larder_marks(delta: float) -> void
+godot/scripts/live_view.gd:309 func _process(_delta: float) -> void
+godot/scripts/live_view.gd:315 func _follow(_delta: float) -> void
+godot/scripts/live_view.gd:518 func _make(who: String) -> Dictionary
+godot/scripts/live_view.gd:566 func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary
+godot/scripts/live_view.gd:590 func carrier_named(tid: int, who: String) -> Dictionary
+godot/scripts/live_view.gd:599 func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary
+godot/scripts/live_view.gd:625 func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary
+godot/scripts/live_view.gd:654 func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pushes := false) -> Dictionary
+godot/scripts/live_view.gd:668 func _guest(F: Dictionary, w: Dictionary) -> Dictionary
+godot/scripts/live_view.gd:688 func _at_a_deck(land: String) -> bool
+godot/scripts/live_view.gd:694 func _lies_at_a_deck(land: String) -> bool
+godot/scripts/live_view.gd:703 func _comes_ashore(g: Dictionary, it: Dictionary) -> void
+godot/scripts/live_view.gd:726 func _from_the_boat(g: Dictionary, starts: bool) -> void
+godot/scripts/live_view.gd:764 func _of_the_boat(kind: String, carrier: String, trip: Array) -> Dictionary
+godot/scripts/live_view.gd:786 func _draw_blocks(items: Array) -> void
+godot/scripts/live_view.gd:814 func _sprite(tex: Texture2D, px: float, off: Vector2, prio: int) -> Sprite3D
+godot/scripts/live_view.gd:826 func _col(a: Array) -> Color
 ```
 
 ## godot/scripts/look.gd
@@ -4771,19 +4772,19 @@ godot/scripts/movers.gd:273 static func carries(t: Dictionary, w: Dictionary, no
 ```
 
 ## godot/scripts/movers_view.gd
-26.3 KB, 557 lines. Follow-on D (v1.154): draws the movers (Movers has the rules): people, mules and carts (made by tools/bake_people.gd), one
+26.3 KB, 558 lines. Follow-on D (v1.154): draws the movers (Movers has the rules): people, mules and carts (made by tools/bake_people.gd), one
 ```
 godot/scripts/movers_view.gd:24 func _ready() -> void
-godot/scripts/movers_view.gd:70 func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color, far: bool, seen := 1.0) -> void
-godot/scripts/movers_view.gd:85 func sway(at: Transform3D, f: int, on_: float) -> Transform3D
-godot/scripts/movers_view.gd:96 func _moment(kind: String, still: bool, steps: float) -> Array
-godot/scripts/movers_view.gd:104 func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D
-godot/scripts/movers_view.gd:126 func _build() -> void
-godot/scripts/movers_view.gd:310 func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array
-godot/scripts/movers_view.gd:356 func _process(_delta: float) -> void
-godot/scripts/movers_view.gd:362 func _walk_all(_delta: float) -> void
-godot/scripts/movers_view.gd:510 func _people_shots(dir: String) -> void
-godot/scripts/movers_view.gd:556 func counts() -> Dictionary
+godot/scripts/movers_view.gd:71 func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color, far: bool, seen := 1.0) -> void
+godot/scripts/movers_view.gd:86 func sway(at: Transform3D, f: int, on_: float) -> Transform3D
+godot/scripts/movers_view.gd:97 func _moment(kind: String, still: bool, steps: float) -> Array
+godot/scripts/movers_view.gd:105 func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D
+godot/scripts/movers_view.gd:127 func _build() -> void
+godot/scripts/movers_view.gd:311 func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array
+godot/scripts/movers_view.gd:357 func _process(_delta: float) -> void
+godot/scripts/movers_view.gd:363 func _walk_all(_delta: float) -> void
+godot/scripts/movers_view.gd:511 func _people_shots(dir: String) -> void
+godot/scripts/movers_view.gd:557 func counts() -> Dictionary
 ```
 
 ## godot/scripts/music.gd
