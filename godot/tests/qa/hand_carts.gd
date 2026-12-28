@@ -106,13 +106,13 @@ func _note(seen: Dictionary, sum: Dictionary) -> void:
 ## Until somebody of a dockhouse is on the road with a cart: [town, load], [] = nobody in three days.
 ## on_lane: one whose way goes over a lane.
 func _out(on_lane := false) -> Array:
-	Growth.speed = "slow"
-	var last := int(Records.today) + 3
+	Growth.speed = "fastest"
+	var day := int(Records.today)
+	var last := day + 3
 	while int(Records.today) < last:
-		if f.live_hour() > 17.5 or f.live_hour() < 6.0:
-			Growth.speed = "fastest"
-		else:
-			Growth.speed = "fast"
+		if int(Records.today) != day:
+			day = int(Records.today)
+			print("Hand: day %d: nobody yet" % day)
 		await m.get_tree().process_frame
 		for tid in LiveFish.towns:
 			for ld in LiveFish.towns[tid].loads:
