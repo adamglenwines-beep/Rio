@@ -271,7 +271,7 @@ func gone(from: String, to: String, arrives: float, id: String, until: float) ->
 				_at(WorksLive.fetch_hour(T, to, fetch[k][1]), "@" + to)
 	if from.begins_with("land:") and landing_of.has(from.substr(5)):
 		_help_at(from, str(landing_of[from.substr(5)].get("good", "fish")))
-	if not (groups_of.get(id, []) as Array).any(func(o): return WhoCarries.is_free(T, o, float(T.hour))):   # O11: the last of them has gone: somebody heavier may now leave with a part of his load
+	if id.begins_with("dock:") and WhoCarries.dock_done(T) or not (groups_of.get(id, []) as Array).any(func(o): return WhoCarries.is_free(T, o, float(T.hour))):   # O11: the last of them has gone: somebody heavier may now leave with a part of his load
 		look.merge(serves.get(id, {}))
 	look[from] = true                                         # (less waits there now, which may be enough for somebody heavier to go with a part)
 	if from.begins_with("land:") and landing_of.has(from.substr(5)):

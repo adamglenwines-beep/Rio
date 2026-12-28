@@ -23,6 +23,9 @@ class Field:
 	var services := []
 	var plots := SomePlots.new()
 	var trade_by := {}
+	var water := "open"
+	var porters := 5
+	var sailed := 0
 	var quay := {0: Vector2(100, 40), 1: Vector2(500, 40)}
 	var docks := {0: 1, 1: 0}
 	var note := ""
@@ -30,7 +33,8 @@ class Field:
 	var made := {}                                             # town -> {good: made a day}
 	func haul_spot(t: int) -> Vector2: return quay[t]
 	func docks_by_town() -> Dictionary: return docks
-	func town_calm(_t: int) -> String: return "open"
+	func town_calm(_t: int) -> String: return water
+	func founding_sails(_v: Dictionary) -> void: sailed += 1
 	func town_has_carts(_t: int) -> bool: return false
 	func _cart_way(_a: Vector2, _b: Vector2) -> bool: return false
 	func has_trade_post(t: int) -> bool: return t == 0
@@ -44,7 +48,7 @@ class Field:
 		Routes.land(r, Towns.books)
 	func live_plan(t: int) -> Dictionary:
 		var T: Dictionary = LiveFish.towns[t]
-		var P := {"landings": [], "links": [], "shoppers": [], "carriers": {"mule": 1, "cart": 0, "porter": 5}, "places": [], "fallback": {}, "buys": {}}
+		var P := {"landings": [], "links": [], "shoppers": [], "carriers": {"mule": 1 if porters > 0 else 0, "cart": 0, "porter": porters}, "places": [], "fallback": {}, "buys": {}}
 		var at_key := {}
 		var stores := []
 		for i in services.size():
@@ -177,6 +181,7 @@ func _init() -> void:
 	_forty_days()
 	_hungry()
 	_voyage()
+	_dockhouse()
 	print("boats_live_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -335,5 +340,37 @@ func _voyage() -> void:
 		hours(0, h)
 		Voyages.go(5.0)
 	ok(not v.has("loading") and h > 8.5, "carriers have brought its load by %.1f h; then it sails" % h)
+	ok(f.sailed == 1, "and the game says so once")
 	Voyages.go(5.0)
 	ok(float(v.gone) > 0.0 and int(Towns.book(0).stock.stone) == 0 and int(Towns.book(0).stock.wood) == 9, "no crate was paid twice")
+
+
+## The dockhouse's own men: so many units a day as haul.json says its crane lifts, more in calm water, and nothing beside the carriers' rules.
+func _dockhouse() -> void:
+	var lifts := []
+	for c in [[0, "open"], [1, "open"], [3, "open"], [5, "open"], [1, "calm"], [5, "half"]]:
+		setup()
+		f.porters = 0                                             # (nobody else carries in this town)
+		f.docks = {0: c[0], 1: 0}
+		f.water = c[1]
+		LiveFish.set_plan(LiveFish.towns[0], f.live_plan(0))
+		give(0, "wood", 200)
+		Routes.add(0, 1, "wood", "leudo", f.docks)
+		dawn(1)
+		day_on()
+		var r: Dictionary = Routes.list[0]
+		var key: String = LiveFish.towns[0].plan.boats[0].key
+		var one := int(r.last) + LiveFish.held(LiveFish.towns[0], key)
+		dawn(2)
+		day_on()
+		ok(all_of("wood") == 200, "level %d: nothing lost" % c[0])
+		lifts.append(one)
+		ok(int(LiveFish.towns[0].plan.get("dock", {}).get("men", 0)) == [0, 1, 1, 2, 1, 2][lifts.size() - 1], "level %d in %s water: %s" % [c[0], c[1], LiveFish.towns[0].plan.get("dock", {})])
+	ok(lifts[0] == 0 and lifts[1] >= 4 and lifts[1] <= 6 and lifts[2] >= 12 and lifts[2] <= 14 and lifts[3] >= 24 and lifts[3] <= 26, "a bare dock carries nothing by itself, a dockhouse of level 1, 3 and 5 about 4, 12 and 24 a day: %s" % [lifts])
+	ok(lifts[4] >= 8 and lifts[4] <= 10, "in calm water twice as much: %s" % [lifts])
+	setup()                                                      # with the town's people beside them: they go first
+	give(0, "wood", 200)
+	Routes.add(0, 1, "wood", "leudo", f.docks)
+	dawn(1)
+	day_on()
+	ok(int(LiveFish.towns[0].get("dock_used", 0)) >= 4, "the man of the dockhouse carries first, beside the town's own: %d" % int(LiveFish.towns[0].get("dock_used", 0)))

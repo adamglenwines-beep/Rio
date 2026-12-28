@@ -50,6 +50,10 @@ static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: 
 	P["quay_at"] = q
 	P["boats_sig"] = sig(tid)
 	P["boats"] = []
+	var docks: Dictionary = f.docks_by_town()
+	if docks.has(tid) and Haul.on and Haul.crane(int(docks[tid])) > 0:   # the dockhouse's own men: so much a day, more in calm water (as its crane did)
+		var most := int(floor(float(Haul.crane(int(docks[tid]))) * Calm.speed(f.town_calm(tid))))
+		P["dock"] = {"most": most, "men": Haul.dock_men(Haul.crane(int(docks[tid])))}
 	tidy(T, tid, q, P)
 	var idx := []                                              # (the day's sum counts the town's own services, the plan all of them)
 	for i in f.services.size():
@@ -71,6 +75,8 @@ static func _place(P: Dictionary, key: String, spot: Vector2) -> void:
 
 static func _link(f, P: Dictionary, from: String, a: Vector2, to: String, b: Vector2, good: String, way: Callable, more := {}) -> void:
 	var li := {"from": from, "to": to, "eff": way.call(a, b), "cart": f.town_has_carts(int(P.get("tid", 0))) and f._cart_way(a, b), "goods": [good]}
+	if P.has("dock") and not more.has("beasts") and (a == P.quay_at or b == P.quay_at):
+		li["dock"] = true
 	li.merge(more, true)
 	P.links.append(li)
 
@@ -601,6 +607,7 @@ static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 				for k in _asides(T, int(v.id), "") + [key]:
 					T.places.erase(k)
 				v.erase("loading")
+				f.founding_sails(v)
 
 
 ## A route's load is in the other town.
@@ -624,6 +631,11 @@ static func ashore(f, r: Dictionary) -> bool:
 	r.erase("aboard")
 	_there(f, r, n, r.get("stone_from", {}))
 	return true
+
+
+## The hours from the boat's arrival until its load lies on the quay: calm water behind a breakwall is quicker, as for the fishing boats.
+static func unload_h(f, r: Dictionary) -> float:
+	return Calm.unload_h(f.town_calm(int(r.to))) if on(int(r.to)) and not Routes.is_coin(str(r.good)) else 0.0
 
 
 ## A route is given up: what its boat has aboard is back on the quay of the town that sent it. (What waits there for it: tidy.)

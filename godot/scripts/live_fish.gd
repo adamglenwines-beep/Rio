@@ -1032,7 +1032,7 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 		_moved(T, from, food_of(b))
 	var h := _hours(eff, who, t)
 	var until := (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0
-	WhoCarries.goes(T, carrier, until)                         # busy until it is back
+	WhoCarries.goes(T, carrier, until, _sum(items))                         # busy until it is back
 	var D := LiveDay.kept(T)
 	if D != null:
 		D.gone(from, to, t + h, carrier, until)

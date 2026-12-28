@@ -456,10 +456,20 @@ func send_boat(site_at: Vector2) -> String:
 		BoatsLive.order(self, tid, v)                            # O11 step 7: its stone and timber are brought to the quay first
 	Boatyard.sail_away(boat_book(tid), str(boat_load.boat))    # S3: the boat leaves for good
 	boat_load = {}
-	note = "%s has sailed from %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name), SeaSpeed.there(Coin.clock, float(v.secs))]
+	if v.has("loading"):
+		note = "%s is loading at %s. It sails when all of it is on the quay." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name)]
+		if game_ui:
+			game_ui.toast(note)
+	else:
+		founding_sails(v)
+	return ""
+
+
+## The founding boat casts off: at once, or (O11 step 7) when carriers have brought its load.
+func founding_sails(v: Dictionary) -> void:
+	note = "%s has sailed from %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(Towns.book(int(v.from)).name), SeaSpeed.there(Coin.clock, float(v.secs))]
 	if game_ui:
 		game_ui.toast(note)
-	return ""
 
 
 ## X3: the island a spot is on, by name ("" = open sea or not the island map).
@@ -2947,7 +2957,8 @@ func _route_course(r: Dictionary) -> PackedVector2Array:
 ## The loads that have reached the other town by now (phase: how far through the day it is).
 func _routes_ashore(phase: float, parts := false) -> void:
 	for r in Routes.list:
-		if int(r.get("aboard", 0)) > 0 and phase >= float(r.get("go", {}).get("ashore", 1.0)) + float(r.get("go", {}).get("late", 0.0)):
+		var at := float(r.get("go", {}).get("ashore", 1.0)) + float(r.get("go", {}).get("late", 0.0))
+		if int(r.get("aboard", 0)) > 0 and phase >= at and (phase >= 1.0 or Coin.hour(phase) >= Coin.hour(at) + BoatsLive.unload_h(self, r)):   # (O11 step 7: rough water unloads slower)
 			_route_ashore(r, parts)
 
 
@@ -3228,7 +3239,7 @@ func town_boat_lines(tid: int) -> String:
 	var vs := Voyages.list.filter(func(v): return int(v.get("from", -1)) == tid)
 	t.append("Founding boats at sea: %d" % vs.size())
 	for v in vs:
-		t.append("  %s, there %s" % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))])
+		t.append("  %s, %s" % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), "loading" if v.has("loading") else "there " + SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))])
 	if not boat_load.is_empty():
 		t.append("A %s is loaded and waits for a site (New town page)." % str(Voyages.cfg.boats[boat_load.boat].name))
 	return "\n".join(t)
