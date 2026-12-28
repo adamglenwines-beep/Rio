@@ -52,12 +52,15 @@ func run(m_) -> void:
 	if "tool" in only and not large.is_empty():
 		var g: Dictionary = large[0]
 		var q := spot(g)
+		var by := QA.arg("tool_at", "").split_floats(",", false)       # (--tool_at=x,z: this gap instead)
+		if by.size() == 2:
+			q = Vector2(by[0], by[1])
 		m.sun_follows = false
-		m._set_time(15.0)
+		m._set_time(12.0)
 		var l: Dictionary = G.ground.look(q, 1.0e6)
 		G.ground.plan(l)
 		see(l, 38.0, 42.0)
-		await frames(20)
+		await frames(300)                                         # (the line "Loaded" is gone then)
 		f.finish_steps()
 		f._hover = q
 		f._hover_ok = true
