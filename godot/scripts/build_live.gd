@@ -256,9 +256,13 @@ static func _rehome(f, tid: int, T: Dictionary) -> void:
 static func after(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
 	if not on():
 		return
+	if orders.is_empty():
+		return
+	var D := LiveDay.kept(T)
+	var all := D == null or D.sites_all
 	for key in orders.keys():
 		var o: Dictionary = orders[key]
-		if int(o.town) != tid:
+		if int(o.town) != tid or o.kind == "up" and not all and not D.sites.has(key):   # (a house made bigger changes only when something comes; the others look at the day too)
 			continue
 		if o.kind == "found":                                   # a new town: laid down at its well as it comes
 			if LiveFish.held(T, key) > 0:
@@ -275,6 +279,9 @@ static func after(f, tid: int, T: Dictionary, _book: Dictionary) -> void:
 				BuildingWorks.version += 1
 		elif share(key) >= 1.0 and (bool(o.stands) or not f.stages_on() or int(o.day) < Records.today - 1):   # (a home whose going up is not seen; one that is, is finished by field_drawing._build_sites)
 			used(key)
+	if D != null:
+		D.sites_all = false
+		D.sites.clear()
 
 
 # ---------------------------------------------------------------- the plan

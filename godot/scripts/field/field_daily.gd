@@ -2781,9 +2781,23 @@ func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> b
 func works_tick(days: float) -> void:
 	if not BuildingWorks.on() or BuildingWorks.list.is_empty():
 		return
+	walk_facts()                                               # (forgets the ways found on another map. Asked once for all sites: to see that no lane has changed takes longer than all the rest)
+	_walk_held += 1
+	var from := {}                                             # town -> where its building goods lie
 	for id in BuildingWorks.list:                              # U2: the materials are carried there first (BuildLive)
 		var o: Dictionary = BuildLive.orders.get(str(BuildingWorks.list[id].get("key", "")), {})
-		BuildingWorks.list[id]["why"] = "" if o.is_empty() or is_finite(build_way(works_spot(int(o.town)), o.at, "up")) else str(BuildingWorks.cfg.words.no_way)
+		var there := true
+		if not o.is_empty():
+			var tid := int(o.town)
+			if not from.has(tid):
+				from[tid] = works_spot(tid)
+			var known: Array = _way_cache.get("up " + str(o.key), [])
+			if known.is_empty() or known[0] != from[tid] or known[1] != o.at:
+				known = [from[tid], o.at, is_finite(build_way(from[tid], o.at, "up"))]
+				_way_cache["up " + str(o.key)] = known
+			there = known[2]
+		BuildingWorks.list[id]["why"] = "" if there else str(BuildingWorks.cfg.words.no_way)
+	_walk_held -= 1
 	if not BuildingWorks.tick(days).is_empty():
 		FreezeLog.cause("a house made bigger")
 		refresh(false, _by_parts())                            # (V3: in parts)

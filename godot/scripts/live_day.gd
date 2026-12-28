@@ -118,6 +118,8 @@ var _links_from := {}                  # place -> {good: the ways that start the
 var _links_to := {}                    # place -> the ways that end there
 var _lands_to := {}                    # "place|good" -> the landings whose goods go there
 var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
+var sites := {}                        # O11 step 6: the building sites to which something has come since BuildLive.after looked last
+var sites_all := true                  # ... all of them (a town just loaded, or a LiveDay just made)
 var piles: BoatsLive.Piles = null      # O11 step 7: what the boats take, looked up once (BoatsLive.moment)
 var ways := []                         # O7: [effort, place, salting house], the nearest first
 var salts := {}                        # and the salting houses' own places
@@ -180,7 +182,9 @@ func _touched(place: String) -> void:
 	if not keeping.is_empty() and StockLive.is_store(place):
 		look.merge(keeping)
 	_fetch_at(place)
-	if place.begins_with("land:") and landing_of.has(place.substr(5)):
+	if place.begins_with("site:"):
+		sites[place] = true
+	elif place.begins_with("land:") and landing_of.has(place.substr(5)):
 		_help_at(place, str(landing_of[place.substr(5)].get("good", "fish")))
 
 
