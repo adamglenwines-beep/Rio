@@ -1961,7 +1961,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 					placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
 		return root
 	var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
-	var on_paving: bool = Towns.is_stall(str(s.kind))   # G9: a stall stands straight on the piazza's cobbles
+	var on_paving: bool = Towns.is_stall(str(s.kind)) or s.has("on_quay") and not S.has("pad_material")   # G9: a stall stands straight on the piazza's cobbles (KA9: and so does what stands on a quay)
 	if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
 		var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
 		mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
@@ -4869,7 +4869,7 @@ func _draw_preview() -> void:
 					var n0 := (wl[k + 1] - wl[maxi(k - 1, 0)]).normalized().orthogonal() * float(RampJoin.cfg().half)
 					var n1 := (wl[mini(k + 2, wl.size() - 1)] - wl[k]).normalized().orthogonal() * float(RampJoin.cfg().half)
 					two_ghost.call(_v3(wl[k] - n0, way.ys[k] + 0.2), _v3(wl[k] + n0, way.ys[k] + 0.2), _v3(wl[k + 1] + n1, way.ys[k + 1] + 0.2), _v3(wl[k + 1] - n1, way.ys[k + 1] + 0.2), col)
-		if can_turn(str(_ghost.kind)):                          # the front: a short white bar on the side it faces (turn 0 = towards +z)
+		if can_turn(str(_ghost.kind)) or _ghost.has("face"):    # the front: a short white bar on the side it faces (turn 0 = towards +z)
 			var fwd := Vector2(0, 1).rotated(-int(_ghost.turn) * PI * 0.5)
 			var reach := float(svc_half(str(_ghost.kind))[(int(_ghost.turn) + 1) % 2])
 			if _ghost.has("face"):                               # R8: the door's side, whichever way it was turned

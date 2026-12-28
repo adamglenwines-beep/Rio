@@ -3,8 +3,6 @@ extends "res://scripts/field/field_screens.gd"
 ## The field: the daily rules (F3). Families, needs, trade, carrying, building works, live goods, day by day.
 ## Part of PlotField: see field_base.gd.
 
-const OwnStairs := preload("res://scripts/own_stairs.gd")      # N5b
-
 var _works_done := {}                        # U1: houses whose work finished in this look at the families
 var level_log: Array = []                    # G8: each town level reached, in words (for the scripted game)
 var upgrades_today := {}                     # G7: town id -> families moved up since the last rent day
@@ -886,20 +884,6 @@ func way_effort(a: Vector2, b: Vector2) -> float:
 		had = [p, Track.effort_of(p, feet().heights(p))]
 		_efforts[key] = had
 	return had[1]
-
-
-## N5b: how far it is at the least, for who asks whether something is in reach: stairs he placed may make a way a little longer (OwnStairs.way_over), and nobody loses his shop by that.
-func way_least(a: Vector2, b: Vector2) -> float:
-	var e := way_effort(a, b)
-	if OwnStairs.ends.is_empty() or is_inf(e):
-		return e
-	var hh := walk_map()
-	return minf(e, Households.over(hh.tree_from(a, hh.y_of(a))[0], hh.own_hooks(hh.hooks(b, hh.y_of(b)), b)))
-
-
-## ... and how far they then really walk (`e` where he placed no stairs).
-func _walked(a: Vector2, b: Vector2, e: float) -> float:
-	return e if OwnStairs.ends.is_empty() else maxf(e, way_effort(a, b))
 
 
 func _way_key(a: Vector2, b: Vector2) -> String:
@@ -1900,7 +1884,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 			for k in fish_stalls:
 				if (at_key[k] as Vector2).distance_to(h.m) > reach * 1.5:
 					continue
-				var e: float = way_least(h.m, at_key[k])
+				var e: float = eff.call(h.m, at_key[k])
 				if e < be:
 					be = e
 					best = k
@@ -1908,7 +1892,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 			for f in int(h.get("families", 1)):                   # L6: a family the daily sum reaches with fish shops too, by the nearest stall,
 				var fk := "%s/%d" % [hid, f]                          # even where the lanes alone are longer than the reach (the piazza is open ground)
 				if best != "" and (be <= reach or fs.has(fk)):
-					plan.shoppers.append({"fam": fk, "stall": best, "eff": _walked(h.m, at_key[best], minf(be, reach)), "first": fs.has(fk)})
+					plan.shoppers.append({"fam": fk, "stall": best, "eff": minf(be, reach), "first": fs.has(fk)})
 		var firsts: Array = plan.shoppers.filter(func(x): return bool(x.first))   # L6: those the daily sum would feed fish set out first
 		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
 		plan.shoppers = firsts + rest
@@ -2070,7 +2054,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			var near: Array = (by_good[g] as Array).filter(func(k): return (at_key[k] as Vector2).distance_to(h.m) <= reach * 3.0)
 			near.sort_custom(func(a, b): return (at_key[a] as Vector2).distance_squared_to(h.m) < (at_key[b] as Vector2).distance_squared_to(h.m))
 			for k in near.slice(0, int(NewTime.cfg.get("ways_tried", 2))):   # T5: the ways to the nearest two stalls only
-				var e: float = way.call(h.m, at_key[k]) if OwnStairs.ends.is_empty() else way_least(h.m, at_key[k])
+				var e: float = way.call(h.m, at_key[k])
 				if e < be:
 					be = e
 					best = k
@@ -2078,7 +2062,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			for f0 in int(h.get("families", 1)):
 				summed = summed or (w.get("sum_had", {}).get(g, {}) as Dictionary).has("%s/%d" % [hid, f0])
 			if best != "" and (be <= reach or summed):
-				opts.append({"stall": best, "eff": _walked(h.m, at_key[best], minf(be, reach)), "good": g})
+				opts.append({"stall": best, "eff": minf(be, reach), "good": g})
 		if opts.is_empty():
 			continue
 		for f in int(h.get("families", 1)):
@@ -2523,7 +2507,7 @@ func _harbour_first() -> bool:
 
 
 func _live_key() -> String:
-	return "%d/%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths(), Ramps.version]   # (N5b: with the stairs and ramps he placed: everybody went on by the old ways until a lane was drawn)
+	return "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths()]
 
 
 ## Y2 (26 Dec 2026): where the fishing boats lie, as one number: a boat that gets another berth in the middle of a day lands its fish by that one. Worked out again only when a

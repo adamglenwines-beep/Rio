@@ -505,11 +505,6 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 - **Changed 10:39 am: all cards take the dark style of the new house card** (Adam: "I do love the current house card mock-up graphics style. Please apply that style to the other cards"). The layouts stay as approved; the cream colours do not. **The dark pictures are in** (28 Dec): `dock-routes.png` and `production.png` are the new ones. UI1 and UI2 may start in their turn.
 - **When:** after KA9 and before N14 with N15 (Claude's pick). They come out before S2 splits the big files.
 
-## Frame rate: the target (Adam, 28 Dec 2026, 12:12 pm: "whatever is industry standard is a good target to aim for")
-- **60 frames a second on an ordinary gaming PC of today**, in a full-grown town. Not testable on his PC or in the cloud: it needs someone with such a PC.
-- **On his own old PC (i7-3770, GTX 1050 Ti): a steady 30 is the floor to work towards**, and no standing still (Claude's pick; 30 is what the makers of Cities: Skylines II name as their target). Measured at 1x speed with the clock running, in one of his late towns.
-- This is a goal for speed jobs and for O15's report, not a new job. O15 says how far off each of the two is.
-
 ## Part S: from the talk on Foundation and Manor Lords (Adam, 28 Dec 2026, 10:39 am: "Love all your other points! Approved")
 - [ ] **FS1 · go · The ground round a placed building is filled with things that suit it** (his words: placed buildings, "unlike procedurally generated buildings that fill the space", always have space round them). With N14 and N15, which fill the gaps between houses: one tool and one set of rules if that is simplest.
   1. When placed, a building sits tight against its lane, quay or neighbour where it can, so that less ground is left over. It must still be free to stand elsewhere.
