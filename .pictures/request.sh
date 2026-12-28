@@ -1,6 +1,5 @@
-AT='/home/user/wt/livefast'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-livefast'
-LIMIT=3600
+AT='/home/user/wt/spread'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spread'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3600' '/tmp/claude-0/s/694582732614/scratchpad/livefast/far_rich.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/livefast/rich.sh')
-export QUIET='2000'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/mh0b.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spread' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stairs_stop.gd' '--qasave=late' '--middle' '--wholeclick')
