@@ -1,6 +1,6 @@
-AT='/home/user/wt/worn'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-worn'
-LIMIT=1740
+AT='/home/user/wt/lim'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lim'
+LIMIT=5040
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/worn/c1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/ground_use.gd' '--qasave=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/worn/c1' '--cost' '--spots=1')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5000' '/tmp/claude-0/s/694582732614/scratchpad/lim/days-late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/lim/both.sh' 'late')
+export QUIET='1800'
