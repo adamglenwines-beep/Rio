@@ -264,7 +264,7 @@ func _process(_delta: float) -> void:
 func _follow(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.goods().has(Track.good)))   # T5: every live food
-	var want := Track.on() and (live_good or Gather.has(Track.good))
+	var want := Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
 	var always := RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
 	if always:
 		live_good = true
@@ -321,7 +321,8 @@ func _follow(_delta: float) -> void:
 	var guests := []                                          # RC3: the walking figures
 	var items := []                                           # everybody on his way as {"id", "at", "n" (of the good shown), "who", "to"}: only for the numbers, and for whom there is no figure
 	var strolling := []                                       # (out shopping: never a number)
-	var listed := numbers or not RealCarry.on
+	var works: bool = BuildingWorks.loads.any(func(l): return str(l.good) == Track.good)
+	var listed := numbers or works or not RealCarry.on
 	for tid in LiveFish.towns:
 		var T: Dictionary = LiveFish.towns[tid]
 		for ld in (T.get("loads", []) if live_good else []):
@@ -378,6 +379,19 @@ func _follow(_delta: float) -> void:
 			if int(_rides[k].seen) < _turn - 2:
 				_rides.erase(k)
 	_fn = FreezeLog.fine("carriers: back", _fn)
+	for ld in (BuildingWorks.loads if works else []):         # U2: building goods on their way to a house being made bigger
+		if str(ld.good) != Track.good:
+			continue
+		var hb = spot_of("home:" + str(ld.house) + "/0", {})
+		if hb == null:
+			continue
+		var from: Vector2 = field.works_spot(int(ld.town))
+		var key := "%s>%s" % [str(from.round()), str((hb as Vector2).round())]
+		if not _paths.has(key):
+			_paths[key] = field.track_way(from, hb)
+		var p: PackedVector2Array = _paths[key]
+		var u := clampf((BuildingWorks.clock - float(ld.left)) / maxf(0.0001, float(ld.arrive) - float(ld.left)), 0.0, 1.0)
+		items.append({"id": "w:" + str(ld.id), "at": BuildingWorks.along_or(p, from, hb, u), "n": int(ld.n), "who": str(ld.who), "to": "home:" + str(ld.house), "figure": false})
 	var joined := []                                          # loads close together going the same way: one badge, the sum
 	var by_goal := {}                                         # (where to -> those going there)
 	for it in (items if listed else []):

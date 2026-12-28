@@ -50,6 +50,12 @@ static func crane(level: int) -> int:
 	return int(C[clampi(level, 0, C.size() - 1)])
 
 
+## O11 step 7: how many men a dockhouse has of its own that lifts `most` units a day.
+static func dock_men(most: int) -> int:
+	ready()
+	return ceili(float(most) / maxf(1.0, float(cfg.dockhouse.get("man_lifts", 12))))
+
+
 ## Is this a heavy good, which needs a dock at both ends of a boat route?
 static func heavy(good: String) -> bool:
 	ready()

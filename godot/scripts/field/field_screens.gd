@@ -195,10 +195,8 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 		key = "cart"
 	elif who == "mule":
 		key = "town_mule" if id.begins_with("mule:town") else ("store_mule" if id.begins_with("mule:") else "boat_mule")
-	elif id.begins_with("mason:"):                           # O11 step 6
-		key = "mason"
-	elif id.begins_with("p1:") and (str(ld.from).begins_with("aside:") or str(ld.to).begins_with("aside:")):
-		key = "family"
+	elif id.begins_with("dock:"):                            # O11 step 7
+		key = "docker"
 	elif id.begins_with("p1:"):
 		key = "fisher"
 	var out := PackedStringArray([str(W.who[key])])
@@ -550,10 +548,10 @@ func promised_places(tid: int) -> Array:
 		if int(house_town.get(id, 0)) == tid and at_of.has(id):
 			out.append({"at": at_of[id], "cost": Upgrades.waiting[id].cost})
 	for sv in site_list(tid):                                   # W1: a quay, pier or breakwall still being built (N17: a terrace)
-		out.append({"at": sv.at, "cost": HarbourSite.lacks(sv.site)})   # (O11 step 6: what is set aside for it is not owed any more)
+		out.append({"at": sv.at, "cost": HarbourSite.wants(sv.site)})
 	for sv in services:
 		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
-			out.append({"at": sv.at, "cost": {"stone": maxi(0, int(Founding.wants(sv.site).stone) - int(sv.site.get("coming", 0)))}})
+			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
 	return out
 
 
@@ -721,11 +719,10 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if str(ww.get("why", "")) != "":
 				F.idle.append({"at": at_of[str(wid)], "reason": str(ww.why), "n": 0, "soft": false})
 			else:
-				F.sites.append({"at": at_of[str(wid)], "n": int(BuildingWorks.came(str(wid)).get(key, 0))})
-			if not BuildLive.on():                                  # (O11 step 6: the live carriers' ways have arrows of their own)
-				F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
+				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
+			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
 		for sv in site_list(tid):                               # W1: ... and what came yesterday to a quay, pier or breakwall still being built
-			if not BuildLive.on() and int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
+			if int((sv.site.get("came", {}) as Dictionary).get(key, 0)) > 0:
 				F.hauls.append({"path": track_way(works_spot(tid), site_foot(sv)), "n": int(sv.site.came[key]), "kind": "site"})
 	if is_live_food(key) and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid, key)
@@ -1429,7 +1426,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			var onway := Voyages.list.filter(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5)
 			body.text += "\nIts goods come by boat from %s." % str(fbk.name)
 			for v in onway:
-				body.text += "\nOn its way: %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))]
+				body.text += "\n%s: %s. %s." % ["Loading" if v.has("loading") else "On its way", Voyages.words(str(v.boat), v.cargo, int(v.settlers)), "It sails when all of it is on the quay" if v.has("loading") else "There " + SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))]
 			var routed := Routes.list.filter(func(r): return int(r.to) == int(s.get("town", -1)))   # N37
 			for r in routed:
 				body.text += "\n" + route_lines(r, town_names())
@@ -1717,13 +1714,14 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var said := GameUI.style_label(Label.new(), "text")
 		said.text = "Level %d of %d." % [lv, LV.size()]
 		if Haul.docks_on:                                          # X1: what the level does
-			said.text += " Its crane loads and lands %d units a day at this town's dock without carriers%s." % [Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
+			var men := Haul.dock_men(Haul.crane(lv))
+			said.text += " %s %s up to %d units a day between the quay and the town%s." % ["Its own man" if men == 1 else "Its own %d men" % men, "carries" if men == 1 else "carry", Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
 			var st := int(LV[lv].stone)
 			var can := (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st)
-			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes: at level %d they load and land %d units a day without carriers." % [lv + 1, Haul.crane(lv + 1)] if Haul.docks_on else "A bigger dockhouse with more cranes. Only the look changes (Docks matter is off).", func():
+			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes: at level %d its own men carry %d units a day." % [lv + 1, Haul.crane(lv + 1)] if Haul.docks_on else "A bigger dockhouse with more cranes. Only the look changes (Docks matter is off).", func():
 				raise_dockhouse(s)
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
@@ -2524,9 +2522,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if BuildingWorks.has(id):
 		var w: Dictionary = BuildingWorks.list[id]
 		var rows := []
-		var there := BuildingWorks.came(id)
 		for g in w.get("need", {}):
-			rows.append({"name": str(g).replace("_", " "), "came": int(there.get(g, 0)), "need": int(w.need[g])})
+			rows.append({"name": str(g).replace("_", " "), "came": int(w.get("came", {}).get(g, 0)), "need": int(w.need[g])})
 		inp["works"] = {"rows": rows, "hours_left": BuildingWorks.hours_left(id), "words": BuildingWorks.words(id), "level": int(w.get("level", level + 1)), "supplied": BuildingWorks.supplied(id)}
 	return HouseFacts.build(inp)
 

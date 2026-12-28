@@ -332,7 +332,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			dock = sv.at
 		if str(sv.kind) == "trade_post" and post == null:
 			post = sv.at
-	if bool(H.get("sites", true)) and not BuildLive.on():     # (O11 step 6: live carriers bring it)
+	if bool(H.get("sites", true)):
 		for st in field.sites:
 			if int(field.house_town.get(st.id, 0)) != tid:
 				continue
@@ -340,7 +340,7 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 				if field.house_id(h) == str(st.id):
 					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site", "looks": "stone" if hash(str(st.id)) % 2 == 0 else "wood"})   # (looks: the rules do not say what it is, so no number is shown on the map)
 					break
-	if bool(H.get("boats", true)) and (dock != null or post != null):
+	if bool(H.get("boats", true)) and (dock != null or post != null) and not BoatsLive.on(tid):   # (O11 step 7: the real carriers are on the way)
 		var landed := {"dock": 0, "post": 0}
 		var loaded := {"dock": 0, "post": 0}
 		for g in Records.keys([tid]):
@@ -376,10 +376,10 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			if int(loaded[w]) > 0:
 				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
 	for sv in field.site_list(tid):                            # W1: what came yesterday to a quay, pier or breakwall still being built (N17: or a terrace)
-		if bool(H.get("sites", true)) and not BuildLive.on():
+		if bool(H.get("sites", true)):
 			for g in sv.site.get("came", {}):
 				out.append({"from": store, "to": field.site_foot(sv), "units": int(sv.site.came[g]), "why": "site", "good": str(g)})
-	if bool(H.get("founding", true)) and not BuildLive.on():
+	if bool(H.get("founding", true)):
 		for sv in field.services:
 			if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
 				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding", "looks": "stone"})
