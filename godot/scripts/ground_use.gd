@@ -41,6 +41,8 @@ func to_shader() -> void:
 	m.set_shader_parameter("use_edge", Vector2(C.edge[0], C.edge[1]))
 	m.set_shader_parameter("use_patch", Vector3(C.patch[0], C.patch[1], C.patch[2]))
 	m.set_shader_parameter("use_thin", Vector3(C.thin[0], C.thin[1], C.thin[2]))
+	m.set_shader_parameter("use_tone", Vector3(C.tone[0], C.tone[1], C.tone[2]))
+	m.set_shader_parameter("use_green", Vector3(C.green[0], C.green[1], C.green[2]))
 
 
 func work() -> void:

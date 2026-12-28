@@ -128,25 +128,32 @@ func places(n: int) -> Array:
 	all.sort_custom(func(a, b): return a[0] > b[0])
 	var out := []
 	for a in all:
-		if out.size() < n and not out.any(func(o): return (o as Vector2).distance_to(a[1]) < 34.0):
+		if out.size() < n and not out.any(func(o): return (o as Vector2).distance_to(a[1]) < 22.0):
 			out.append(a[1])
 	return out
 
 
-func see(p: Vector2, d: float, pitch: float) -> void:
+## Look at it from the side where most of what has changed is seen. How much that is.
+func see(p: Vector2, d: float, pitch: float) -> float:
 	var mid := Vector3(p.x, PlotField.height(p.x, p.y), p.y)
+	var spots := []
+	for i in 90:
+		var q := p + Vector2.from_angle(i * 2.4) * sqrt(i) * d * 0.04
+		if f.plots.lane_at(q) == 0 and not f.cut_at(q) and PlotField.height(q.x, q.y) > 1.8 and (cover.wear_at(q) < 0.98):
+			spots.append([Vector3(q.x, PlotField.height(q.x, q.y) + 0.2, q.y), 0.15 + absf(cover.use.bare_at(q) - smoothstep(0.38, 0.62, cover.wear_at(q) * 1.25))])
 	var best := [-1.0, 0.0]
 	for k in 24:
 		QA.look(m, mid, k * 15.0, pitch, d)
 		m.cam.force_update_transform()
+		var eye: Vector3 = m.cam.global_position
 		var seen := 0.0
-		for i in 60:
-			var q := p + Vector2.from_angle(i * 2.4) * sqrt(i) * d * 0.045
-			if f.plots.lane_at(q) == 0 and cover.wear_at(q) < 0.95 and not f.house_between(Vector3(q.x, PlotField.height(q.x, q.y) + 0.2, q.y)):
-				seen += 1.0
+		for q in spots:
+			if not f.house_between(q[0]) and not f.services.any(func(s): return PlotField.whole_building(str(s.kind)) and (s.at as Vector2).distance_to(p) < d and Geometry2D.segment_intersects_segment(Vector2(eye.x, eye.z), Vector2(q[0].x, q[0].z), PlotField.service_solid(s)[0], PlotField.service_solid(s)[2]) != null):
+				seen += q[1]
 		if seen > best[0]:
 			best = [seen, k * 15.0]
 	QA.look(m, mid, best[1], pitch, d)
+	return best[0]
 
 
 func pictures() -> void:
@@ -156,9 +163,11 @@ func pictures() -> void:
 		m.get_node("IslandMarks").visible = false
 	var shots := []
 	var n := 0
-	for p in places(int(QA.arg("spots", "4"))):
+	var by := places(14).map(func(p): return [see(p, 20.0, -36.0) + see(p, 55.0, -44.0), p])
+	by.sort_custom(func(a, b): return a[0] > b[0])
+	for p in by.slice(0, int(QA.arg("spots", "4"))).map(func(b): return b[1]):
 		n += 1
-		for v in [["far", 55.0, -44.0], ["near", 20.0, -34.0]]:
+		for v in [["far", 55.0, -44.0], ["near", 20.0, -36.0]]:
 			see(p, v[1], v[2])
 			shots.append([{"target": m.cam.target, "yaw": rad_to_deg(m.cam.yaw), "pitch": rad_to_deg(m.cam.pitch), "dist": m.cam.dist}, "%d-%s" % [n, v[0]]])
 	for turn in ["", "-was"]:
