@@ -1,0 +1,8 @@
+- **From v1.533 on, open the game with Godot 4.8** (you have it already). v1.532 is the last version for 4.7.2.
+- The first time, Godot prepares all pictures and models again. That takes some minutes, once. The first start may stutter a little, also once.
+- **What you will notice: hardly anything.** The same pictures to the eye, the same towns, the same rules. No script of the game was changed.
+- **A little faster:** the rules (families, goods, people) need about 7% less computing, measured on our machines. The graphics card has a step less to do for smooth edges: the makers measured 5% in a scene of their own. What it brings on your PC is not measured yet.
+- Your saved towns stay where they are.
+- **If something is wrong with it:** the way back to 4.7.2 is in [the report](../docs/reports/godot-4.8.md), with your steps one by one.
+- **Checked:** all rule tests, all stories, a whole game by script (the same result as before, day by day), the picture check, New game, and the late town in real frames. Three views of the late town [beside each other](../docs/progress/adam-feedback-2026-12-28/k6-godot-4.7.2-and-4.8.jpg).
+- **Not checked:** Windows and a real graphics card. One person reported that on Windows 11 a game started from Godot is shown as "not responding". If you see that, tell me.
