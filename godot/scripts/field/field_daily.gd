@@ -1620,7 +1620,9 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 	else:                                                     # rent day (v1.60): every town does its own sums (F1)
 		_day_parts = [_day_sums]
 		for tid in Towns.ids():
-			_day_parts.append(live_tick.bind(true, int(tid)))      # L2: a new day for the live fish
+			_day_parts.append(live_tick.bind(true, int(tid), true))   # L2: a new day for the live fish: first its plan ...
+			_day_parts.append(live_tick.bind(true, int(tid)))         # ... and in the next picture the day itself
+		_dawn_plans = {}
 		_day_parts.append_array([_day_saved, _day_routes, _day_boats, _day_told_all, func(): refresh(false, _by_parts()), _day_sites, _day_done.bind(seconds)])
 		_day_note = ""
 		return
@@ -2848,12 +2850,12 @@ func live_hour() -> float:
 
 ## L2: every rent day each town starts its live fish day; between, the hours move on; when the lanes or buildings
 ## change, the plan's ways are found again (loads on the road keep theirs).
-func live_tick(new_day: bool, only := -1) -> void:             # (`only`: V3, this town alone)
+func live_tick(new_day: bool, only := -1, plan_only := false) -> void:   # (`only`: V3, this town alone. `plan_only`: only the new day's plan is made, for the next call)
 	if not LiveFish.on():
 		return
 	var _lf := Time.get_ticks_usec()                          # L6: a named part of the freeze log
 	var _fn := FreezeLog.now()
-	_live_tick(new_day, only)
+	_live_tick(new_day, only, plan_only)
 	FreezeLog.fine("live fish", _fn)
 	FreezeLog.part("live fish", _lf)
 
@@ -2964,7 +2966,8 @@ func _fish_berths() -> int:
 	return _fish_berths_are
 
 
-func _live_tick(new_day: bool, only := -1) -> void:
+var _dawn_plans := {}                    # town -> the plan of the day that begins, until it does (in the next picture)
+func _live_tick(new_day: bool, only := -1, plan_only := false) -> void:
 	var sig := _live_key()
 	var wait_sig := false
 	for tid in Towns.ids():
@@ -2975,20 +2978,25 @@ func _live_tick(new_day: bool, only := -1) -> void:
 			new_day = true
 		var T: Dictionary = LiveFish.towns[tid]
 		if new_day:
-			var _lr := Time.get_ticks_usec()
-			_live_hours(int(tid), T, float(Coin.cfg.day.dawn_hour) + 24.0)
-			FreezeLog.part("live fish: the rest of the day", _lr)
-			if NewTime.on:                                    # T5: food taken by boat routes and the trade post leaves the live stores
-				var shp := shipped_today(tid)
-				for g in shp:
-					if NewTime.goods().has(str(g)) and int(shp[g]) > 0 and not StockLive.has(str(g)):   # (O11 step 4: those boats took it from the stock)
-						LiveFish.ship_food(T, str(g), int(shp[g]))
-			var _lp := Time.get_ticks_usec()
-			var _fn := FreezeLog.now()
-			BoatsLive.dawn(T)
-			var lp := live_plan(tid)
-			FreezeLog.fine("  live plan", _fn)
-			FreezeLog.part("live fish: the day's plan", _lp)
+			if not _dawn_plans.has(tid):
+				var _lr := Time.get_ticks_usec()
+				_live_hours(int(tid), T, float(Coin.cfg.day.dawn_hour) + 24.0)
+				FreezeLog.part("live fish: the rest of the day", _lr)
+				if NewTime.on:                                    # T5: food taken by boat routes and the trade post leaves the live stores
+					var shp := shipped_today(tid)
+					for g in shp:
+						if NewTime.goods().has(str(g)) and int(shp[g]) > 0 and not StockLive.has(str(g)):   # (O11 step 4: those boats took it from the stock)
+							LiveFish.ship_food(T, str(g), int(shp[g]))
+				var _lp := Time.get_ticks_usec()
+				var _fn := FreezeLog.now()
+				BoatsLive.dawn(T)
+				_dawn_plans[tid] = live_plan(tid)
+				FreezeLog.fine("  live plan", _fn)
+				FreezeLog.part("live fish: the day's plan", _lp)
+			if plan_only:
+				continue
+			var lp: Dictionary = _dawn_plans[tid]
+			_dawn_plans.erase(tid)
 			var _ln := Time.get_ticks_usec()
 			LiveFish.new_day(T, Records.today, lp)
 			FreezeLog.part("live fish: the new day", _ln)
@@ -3000,7 +3008,7 @@ func _live_tick(new_day: bool, only := -1) -> void:
 		var _la := Time.get_ticks_usec()
 		_live_hours(int(tid), T, live_hour())
 		FreezeLog.part("live fish: the hours", _la)
-	if not wait_sig:
+	if not wait_sig and not plan_only:
 		_live_sig = sig
 
 
