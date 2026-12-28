@@ -525,19 +525,16 @@ func _do(s: Dictionary) -> String:
 			if lv_stone > 0:
 				cargo["stone"] = int(cargo.get("stone", 0)) + lv_stone
 				_say("levelling the new piazza will take %d stone: the boat carries it too" % lv_stone)
-			field.boat_plan = {"boat": str(s.boat), "cargo": cargo, "settlers": int(s.settlers)}
-			var need := Voyages.coin_needed(cargo) + Coin.cost("fountain") + int(s.get("purse_left", 0))
+			var need := Voyages.coin_needed(cargo) + int(s.get("purse_left", 0))   # (UI6: a new town's well costs nothing)
 			if int(b.purse) < need:
-				return "waiting for %d coin in %s to load the boat and pay for the well (purse %d)" % [need, str(b.name), int(b.purse)]
+				return "waiting for %d coin in %s to load the boat (purse %d)" % [need, str(b.name), int(b.purse)]
 			_free_hands(tid, int(s.settlers), "settlers")
-			var why: String = field.load_boat(dock)
+			var why: String = field.boat_free_why(tid, str(s.boat))
 			if why != "":
-				field.boat_load = {}
 				return why
 			field.show_town(tid)
-			why = field.place_service("fountain", _v(s.well, str(s.island)))
+			why = FoundFleet.send(field, tid, _v(s.well, str(s.island)), cargo, int(s.settlers), {str(s.boat): 1}).why   # UI6: as the dock card's New town page does
 			if why != "":
-				field.boat_load = {}
 				return why
 			_site = field.services[-1]
 			towns.append(int(_site.town))
@@ -641,31 +638,6 @@ func _do(s: Dictionary) -> String:
 	return "the plan has a step the script does not know: %s" % str(s.do)
 
 
-var _store_full := {}                       # SH1: a town -> for how many days its makers have had to wait for room in its store houses
-
-## SH1: the player's reflex when a store house's card says that it is full: raise it a level; when all are at the top, one more beside it (data: reflex.store).
-func _store_room(tid: int, S: Dictionary) -> void:
-	if S.is_empty():
-		return
-	var n := 0
-	for w in CarryNow.waiting(LiveFish.towns.get(tid, {})):
-		if str(w.why) == "full" and str(w.good) in S.goods:
-			n += int(w.n)
-	_store_full[tid] = int(_store_full.get(tid, 0)) + 1 if n >= int(S.crates) else 0
-	if int(_store_full[tid]) < int(S.days):
-		return
-	var all := []
-	for sv in field.services:
-		if str(sv.kind) == "store_house" and int(sv.get("town", 0)) == tid and not sv.has("site"):
-			all.append(sv)
-	for sv in all:
-		if not field.store_cost(sv).is_empty():
-			if int(Towns.book(tid).purse) >= int(S.keep_coin) and field.raise_store(sv) == "":
-				_say("%s: %d crates waited for room %d days running: a store house is raised to level %d" % [str(Towns.book(tid).name), n, int(S.days), int(sv.level)])
-				_store_full[tid] = 0
-			return
-
-
 var _salt_idle := {}                        # a town -> for how many days its salting house has had nothing to salt
 
 
@@ -684,7 +656,6 @@ func _reflex() -> void:
 				break
 		var short: bool = not BuildLive.late(int(tid)).is_empty() or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))   # (O11 step 6: a building site for which nobody has come for a long time; step 9: so many crates waited at dusk)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
-		_store_room(int(tid), R.get("store", {}))
 		if short:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
 		var stables := 0

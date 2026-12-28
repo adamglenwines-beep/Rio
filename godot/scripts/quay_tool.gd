@@ -31,6 +31,10 @@ static func deck() -> float:
 
 ## (W1: not one that is still being built: nothing starts from it, lies at it or walks on it.)
 func standing() -> Array:
+	if _holding:                                               # O15: whoever holds the quays asks this for each of many spots
+		if _held_all.is_empty():
+			_held_all = [f.services.filter(func(s): return str(s.kind) == "quay" and s.has("poly") and not s.has("site"))]
+		return _held_all[0]
 	return f.services.filter(func(s): return str(s.kind) == "quay" and s.has("poly") and not s.has("site"))
 
 
@@ -1255,12 +1259,14 @@ func _clear(p: Vector2, out: Vector2, long: float, half: float, solid: Array) ->
 ## V3 (25 Dec 2026): whoever asks for the heights of many spots one after the other, with nothing changing in between, holds the quays' ways meanwhile:
 ## to look whether they are still right took longer than all the rest. Hands back whether they were held already (then the holder lets go of them).
 var _held := {}
+var _held_all := []
 var _holding := false
 func hold(on := true) -> bool:
 	var was := _holding
 	_holding = on
 	if not on or not was:
 		_held = {}
+		_held_all = []
 	return was
 
 

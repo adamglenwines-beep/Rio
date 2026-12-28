@@ -143,9 +143,10 @@ func _into_sight(b: Control) -> void:
 		(card.list.get_parent() as ScrollContainer).ensure_control_visible(b)
 
 
-static func _cut(l: Label) -> void:
+static func _cut(l: Label) -> Label:
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return l
 
 
 ## What more there is to know of a row, on pointing at it.
@@ -179,7 +180,7 @@ func details(box: VBoxContainer, r: Dictionary) -> void:
 					var l := CardKit.label(box, str(last.why), 18, "500", "bad")
 					l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 					l.custom_minimum_size.x = 280
-		"found", "load":
+		"found":
 			for g in r.voyage.cargo:
 				if int(r.voyage.cargo[g]) > 0:
 					CardKit.fact(box, str(g), str(Voyages.cfg.cargo[g].name).capitalize(), str(int(r.voyage.cargo[g])))
@@ -218,8 +219,11 @@ func _foot() -> void:
 		var b := CardKit.small(card.foot, "BoatExplore", CardKit.say("boat.explore"), func() -> void: _isle(str(_nearest(to))), "ink", not to.is_empty() and card.dock != null)
 		if to.is_empty() or card.dock == null:
 			CardKit.why(b, CardKit.say("boat.charted") if isles.is_empty() else CardKit.say("why.going") if card.dock != null else CardKit.say("why.no_dock") % str(f.town_names().get(card.tid, "?")))
-	elif r.job == "load":
-		CardKit.small(card.foot, "BoatNewTown", CardKit.say("boat.new_town"), card.go.bind("found"))
+	elif r.job == "found" and Voyages.waits(r.voyage):        # UI6: still at the quay
+		CardKit.tip(CardKit.small(card.foot, "BoatCallOff", CardKit.say("boat.call_off"), func() -> void:
+			FoundFleet.call_off(f, r.voyage)
+			f.refresh(false)
+			_changed(), "bad"), CardKit.say("boat.call_off_tip"))
 	CardKit.small(card.foot, "BoatShow", CardKit.say("boat.show"), func() -> void:
 		var at: Vector2 = one().at
 		f.close_picker()
