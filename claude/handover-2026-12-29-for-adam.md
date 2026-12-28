@@ -125,7 +125,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
-- **O11 (28 Dec): steps 1 to 7 of 9 are built and joined, on a side branch, not in your game.** Every good is carried live there. Still to do: what you see (step 8), its speed, the balance, a fresh reviewer, then it goes out.
+- **O11 (28 Dec): steps 1 to 8 of 9 are built and joined, on a side branch, not in your game.** Every good is carried live there, and the cards, arrows and top bar show the real crates. Still to do: a fresh reviewer, a timing on your PC, the last tuning, then it goes out.
+  - **Goods that lie somewhere are a number, not a heap you can see:** 12 stone and 24 timber wait on a quay, and it looks empty. A job of its own, if you want it.
   - **It holds together now; two aims are not met yet.** Cause of the pile-up: when the last porters became makers, nobody brought goods from the store houses to the stalls. Now a stall's own family fetches for it. The scripted game passes again, and coin no longer piles up too much.
     - The town grows faster: 7 to 11% more families than in today's game (I aimed for 5% at most).
     - A little more hunger and cold: hungry 15.6 to 17.9% of family-days (today 15.2 to 16.2%), cold 35.6 to 37.0% (today 32.6 to 36.6%). Worst before day 60: about 12% hungry, today 3.5%, because more families have come and no more fishers.
