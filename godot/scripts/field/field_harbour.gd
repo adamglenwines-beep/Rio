@@ -2546,7 +2546,7 @@ func sea_end_of(dock: Dictionary, extra: float) -> Vector2:
 ## H3: where a dockhouse clicked at `click` would stand: the nearest joint of a dock or pier within reach:
 ## {"ok", "why", "at", "dir", "town"}. Not ok with the reason when no deck is near or the nearest joint has
 ## no room.
-func dockhouse_spot(click: Vector2, level := 1) -> Dictionary:      # (PL1: level: the size it is to have)
+func dockhouse_spot(click: Vector2) -> Dictionary:
 	Piers.ready()
 	var Z: Dictionary = harbour_cfg().dockhouse
 	var best := {"ok": false, "why": str(Z.words.where)}
@@ -2565,7 +2565,7 @@ func dockhouse_spot(click: Vector2, level := 1) -> Dictionary:      # (PL1: leve
 			var dd: float = (c[0] as Vector2).distance_to(click)
 			if dd < bd:
 				bd = dd
-				var why := _dockhouse_why({"kind": "dockhouse", "at": c[0], "dir": c[1], "level": level})
+				var why := _dockhouse_why({"kind": "dockhouse", "at": c[0], "dir": c[1], "level": 1})
 				best = {"ok": why == "", "why": why, "at": c[0], "dir": c[1], "town": int(s.get("town", 0))}
 	for s in quays().standing():                              # Q3: against a quay's edge, out over the water, as against a pier's side
 		if not StoneRun.on("quay") or Quay.away(s.poly, click) > float(Z.snap) + 4.0 or bd < 4.0:
@@ -2574,11 +2574,11 @@ func dockhouse_spot(click: Vector2, level := 1) -> Dictionary:      # (PL1: leve
 		for h in quays().hosts(s):
 			var n := maxi(1, int(float(h.line.len) / float(Quay.cfg.berths.house_every)))
 			for k in n:
-				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(level)[0]))   # (D3: along a curve, where its front touches)
+				var by := Quay.beside(h.line, float(h.line.len) * (k + 0.5) / n, float(dockhouse_size(1)[0]))   # (D3: along a curve, where its front touches)
 				tries.append([(by[0] as Vector2).distance_to(click), by[0], by[2]])
 		tries.sort_custom(func(a, b): return a[0] < b[0])
 		for k in mini(3, tries.size()):                        # the nearest place, or the next if there is no room
-			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": level})
+			var why := _dockhouse_why({"kind": "dockhouse", "at": tries[k][1], "dir": tries[k][2], "level": 1})
 			if k == 0 or why == "":
 				bd = tries[0][0]
 				best = {"ok": why == "", "why": why, "at": tries[k][1], "dir": tries[k][2], "town": int(s.get("town", 0)), "on": "quay"}
@@ -2712,48 +2712,6 @@ func raise_dockhouse(s: Dictionary) -> String:
 	s["level"] = lv + 1
 	_save_services()
 	services_changed()
-	return ""
-
-
-## SH1: what a store house's next level costs and what the town has of it: [[good ("coin"), need, have], ...]; [] = it has no higher level.
-func store_cost(s: Dictionary) -> Array:
-	var out := []
-	var b := Towns.book(int(s.get("town", 0)))
-	var c := StoreRules.next_cost(str(s.kind), int(s.get("level", 1)))
-	if str(s.kind) == "dockhouse" and int(s.get("level", 1)) < (harbour_cfg().dockhouse.levels as Array).size():
-		var L: Dictionary = harbour_cfg().dockhouse.levels[int(s.get("level", 1))]
-		c = {"stone": int(L.stone), "coin": int(L.coin)}
-	for g in c:
-		out.append([str(g), int(c[g]), int(b.purse) if g == "coin" else int(b.stock.get(g, 0))])
-	return out
-
-
-## SH1: raise a store house one level, paid from its town's purse and stock. "" or why not.
-func raise_store(s: Dictionary) -> String:
-	var tid := int(s.get("town", 0))
-	if str(s.kind) == "dockhouse":
-		if Towns.active != tid:
-			call("show_town", tid)
-		var said := raise_dockhouse(s)
-		live_replan(tid)
-		return said
-	var C := store_cost(s)
-	if C.is_empty() or s.has("site"):
-		return "it is at its top level"
-	for q in C:
-		if int(q[2]) < int(q[1]):
-			return "it takes %d %s and the town has %d" % [int(q[1]), str(q[0]), int(q[2])]
-	var b := Towns.book(tid)
-	for q in C:
-		if q[0] == "coin":
-			b.purse = int(b.purse) - int(q[1])
-		else:
-			Stock.take(b, str(q[0]), int(q[1]), "building", true)
-		Records.note(tid, str(q[0]), "building", int(q[1]))
-	s["level"] = int(s.get("level", 1)) + 1
-	_save_services()
-	services_changed()
-	live_replan(tid)
 	return ""
 
 
