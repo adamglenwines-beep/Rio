@@ -1179,6 +1179,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.489 · The top bar's tip says how to stop tracking
+- **Right-click a good in the top bar** (food, firewood, stone, wood, lime, tiles) to show it on the map. Right-click it again to stop. The green line under it shows which one is on, as before.
+- This was in the game already, but its tip only ever told you how to switch it on. Now the tip says what the next right-click does: "Right-click: show on map", or "Right-click: stop showing". It changes at once while you look at it.
+- The left click is as it was: it opens the production graph.
+- Checked with real mouse clicks on a late town: every good on and off, with ten tools in hand (a lane, breakwall, pier, piazzetta or plot half drawn stays as it was), and paused. A right-click on anything else in the bar, coin too, does nothing.
+
+## v1.488 · F1 keeps a fault
+- **See a fault? Press F1.** The game stands still and a small box opens with one line for a few words. **Enter** keeps the report, **Esc** keeps nothing. The line may stay empty. A short sign says "Kept", and the game goes on at the speed it had.
+- It works at any moment: with a tool in hand, a card or a question open, the game paused, or while you type somewhere else. What you type in the box sets nothing off in the game.
+- **What is kept**, in a folder of its own for each report: the picture as it was before the box opened, a save of the town, and a text with your words, the version, the day and hour, the speed, the camera, the tool, what the mouse pointed at, the switches you changed, the last freezes, and what you did in the last ten minutes (tools, buttons, clicks on the map, built, deleted, functions, routes, speed, trade settings). It is a list to read, not a replay.
+- It takes none of your ten slots, leaves the autosave alone, and does not change where you saved last.
+- **Handing over:** Menu, "Fault reports: 3 new". That puts the new ones into one zip file and opens its folder. Put that file in a chat. Nothing is sent by itself, and nothing is deleted.
+- Pressing F1 stops the game for less time than a save by hand: in the cloud about 26 ms against 64 to 81 ms.
+- **For Code, to open a report:** `godot --path godot -- "--report=<the zip file>"` opens the newest report in it; `"--report=<the zip file>/<name of a report>"` a certain one (their names are printed); a report's folder works too. The town is loaded, the camera stands where his did and the clock is stopped (the space bar lets it go on at his speed). The report's text is printed. The autosave is off for that run. With `--qa=<script>` a check or picture script runs on that town. **Reports hold his towns: they go to `Rio-reference` only, never into this repo and never to GitHub's machines** (`.gitignore` leaves them out).
+- Files: `scripts/fault_report.gd`, `scripts/last_acts.gd` (the list: one line, `LastActs.did(...)`, where he does something), `data/fault_report.json` (the key, how many minutes, the words). Checks: `tests/fault_report_test.gd`, `tests/qa/fault_report.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg`.
+
 ## v1.487 · Fewer stops
 A measurement on Adam's own PC had shown more and longer stops than some versions ago. This version takes them away again. Nothing in the game's rules changes: the same
 town played on for three days by the old and the new version ends exactly alike.
