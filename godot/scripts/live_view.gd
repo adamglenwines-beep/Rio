@@ -151,6 +151,34 @@ var _sides := []                       # the sides of what the camera sees
 
 
 ## The same, kept while he is on this leg and nothing on his way has changed. {} = he cannot be placed in this picture.
+## O6: everybody on the road, each once: a round has a load for each of its stops, but one carrier (Rounds.seen). What was put together for him is kept until his next stop.
+var _rounds := {}                      # "town:round" -> [until when, how many loads it had, what is seen]
+func _as_seen(T: Dictionary, hour: float) -> Array:
+	var loads: Array = T.get("loads", [])
+	var out := []
+	var all := []
+	for i in loads.size() + 1:
+		var ld: Dictionary = loads[i] if i < loads.size() else {}
+		if not all.is_empty() and (ld.is_empty() or int(ld.get("round", -1)) != int(all[0].round)):   # (the loads of a round lie one after the other)
+			var k := "%d:%d" % [int(T.day), int(all[0].id)]
+			var had: Array = _rounds.get(k, [])
+			if had.is_empty() or hour >= float(had[0]) or int(had[1]) != all.size() + int(T.get("plan_no", 0)) * 100 or not is_same(had[3], all[0].items):
+				if _rounds.size() > 200:
+					_rounds = {}
+				var s := Rounds.seen(all, hour)
+				had = [float(s.arrive), all.size() + int(T.get("plan_no", 0)) * 100, s, all[0].items]
+				_rounds[k] = had
+			out.append(had[2])
+			all = []
+		if ld.is_empty():
+			break
+		if ld.has("round"):
+			all.append(ld)
+		else:
+			out.append(ld)
+	return out
+
+
 func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	var R: Dictionary = _rides.get(key, {})
 	if not R.is_empty() and R.arrive == ld.arrive and R.left == ld.left and R.to == ld.to and R.from == ld.from:
@@ -168,9 +196,13 @@ func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dic
 	R["ld"] = ld
 	var n := 0
 	var good := ""
+	var most := {}                                             # (O6: of a mixed load the good there is most of is seen)
 	for b in ld.get("items", []):                              # v1.339: all it carries, whatever the map shows: seen in the cart (E2: or in its hands)
 		n += int(b[0])
-		good = LiveFish.food_of(b)
+		var g := LiveFish.food_of(b)
+		most[g] = int(most.get(g, 0)) + int(b[0])
+		if good == "" or int(most[g]) > int(most[good]):
+			good = g
 	R["load_n"] = n
 	R["load"] = GoodsLive.sum_name(good)                       # (O11: firewood is drawn as wood)
 	if not R.late:
@@ -327,10 +359,10 @@ func _follow(_delta: float) -> void:
 	var listed := numbers or not RealCarry.on
 	for tid in LiveFish.towns:
 		var T: Dictionary = LiveFish.towns[tid]
-		for ld in (T.get("loads", []) if live_good else []):
+		for ld in (_as_seen(T, hour) if live_good else []):
 			if NewTime.on and not RealCarry.on and str(ld.get("good", "")) != Track.good and not ld.get("items", []).any(func(b): return LiveFish.food_of(b) == Track.good):
 				continue                                          # T5: only the crates of the food shown
-			var key := "%d:%d" % [tid, int(ld.id)]
+			var key := "%d:%s" % [tid, str(ld.id)]
 			var R := _ride_of(key, ld, T, true)
 			if R.is_empty():
 				continue
