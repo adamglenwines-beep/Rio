@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.500).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.501).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -41,6 +41,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.498, the dock's Boats page (UI5),** after your mock-up: every boat and its job, the map with each boat where it is, exploring, ordering. A town without a boatyard is grey.
 - **v1.499, the potted plants (AS1, part 1),** from your three cut-out sheets: every pot, window box, balcony box and urn. Lighter to draw than before.
 - **v1.500, the furniture maker (O16):** a new house function, violet. Nothing stands outside the house.
+- **v1.501, "Needed per day" (TB1):** point at food, at firewood, or at the new pot in the top bar.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -119,6 +120,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **The Boats page, decided for you:** exploring takes a free boat first, then a fishing one, never one from a route or a camp. When no boatwright is free, this card does not take an order; the boatyard's own card still does. Boats of one kind close together are one picture with ×n.
 - **Plants, decided for you:** each house keeps its own flower colours; pots are of worn clay; two lighter versions of each plant are used farther off.
 - **Furniture, decided for you:** families from level 3 want a piece every 4 days; without it 1 coin less rent, and no move up a level (4 to 5 too). 2 timber a piece, 3 pieces a day for each maker. A grown-up fetches it at the maker's door. Under 60 timber the makers work only for families that are due, none to keep or sell; the last 8 timber are never used. In a town without a maker they fetch what a boat brought.
+- **Needed per day, decided for you:** the goods without a place on the bar share one new picture, a pot; its number is how many of them some families went without on the last day. To take it off again: `goods` in `top_bar.left`, `data/ui.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -200,6 +202,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **The Boats page, what falls short:** the map gets crowded when many boats lie near the harbour.
 - **Plants, what falls short:** reds are stronger than before; not yet timed on your graphics card; vegetables, wood, wicker, iron, bench and table come next.
 - **Furniture, what falls short:** three makers can still use up a town's timber if few houses cut wood, or if a boat takes timber away every day. In one test 2 to 5 families went without a piece although some lay ready. The trading ship buying furniture was not tried in play.
+- **Needed per day, what falls short:** the line is often red at dawn, because what is made in a day is also used in a day. Luxuries have no picture yet.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -254,6 +257,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.498 | UI5 | Opus 5.6, high | 18 / 86 | 3.0 | 1 | **365,000** |
 | v1.499 | AS1 | Opus 5.6, high | 18 / 101 | 2.3 | 1 | **365,000** |
 | v1.500 | O16 | Opus 5.6, high | 19 / 79 | 2.7 | 1 | **365,000** |
+| v1.501 | TB1 | Opus 5.6, high | 19 / 79 | 2.7 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
