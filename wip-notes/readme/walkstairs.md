@@ -1,0 +1,4 @@
+- **People use new stairs at once.** The people who carry goods and those who shop kept to their old ways after you placed stairs or made a ramp, until a road was drawn or the next day began. Now they look for their ways anew straight after the click, a few in each picture.
+- **Everybody takes the shortest way that suits them** (Adam: "This is a rule for all pathfinding"). Checked for every walk of a whole day in the test town, with ten flights of stairs placed: all take the shortest way there is, and every trip that a flight makes shorter goes over it. A flight that shortens nobody's trip stays empty.
+- **Carts keep off steps.** A cart was only sent where a way without steps exists, but it was then seen on the shorter way of the people, up and down any steps on it. Now it goes its own way, and its time is that of its own way.
+- The check can be run again: `tests/qa/stairs_walkers.gd`.
