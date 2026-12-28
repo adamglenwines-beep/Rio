@@ -41,6 +41,8 @@ var marks_held := false                  # N6: Shift is down (plot_field.gd _pro
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
 var edit_mi: MeshInstance3D
+var _carry := {}        # K6: each town's carrying speed, kept for half a second
+var _carry_age := 0.0
 var floor_worn := {}                        # PL4: floor material key -> the piazza it belongs to (its worn tracks follow the lanes)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 var _pad_cells := {}
@@ -702,9 +704,19 @@ func _show_site(s: Dictionary) -> void:
 
 
 func _build_sites(delta: float) -> void:
+	_carry_age += delta
+	if _carry_age > 0.5:
+		_carry_age = 0.0
+		_carry.clear()
 	for i in range(sites.size() - 1, -1, -1):
 		var s: Dictionary = sites[i]
-		s.t = float(s.t) + delta * GameClock.times()
+		var tid := int(house_town.get(s.id, 0))                 # G7: families with no job carry the materials; fewer hands, slower building
+		if not _carry.has(tid):                                 # K6: counted once per town, twice a second, not per site per frame
+			_carry[tid] = 1.0
+			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
+				_carry[tid] = site_carry_speed(tid)
+		var carry := float(_carry[tid]) if not BuildLive.on() else 1.0
+		s.t = float(s.t) + delta * GameClock.times() * carry
 		var o := BuildLive.home(s.id)                           # O11 step 6: ground and frame at once, the walls rise with the stone and wood that has come
 		if not o.is_empty():
 			var B: Dictionary = Play.cfg.building
