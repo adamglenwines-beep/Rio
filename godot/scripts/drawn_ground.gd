@@ -166,8 +166,7 @@ static func at(p: Vector2) -> Vector4:
 	return on_grid(g, p.x - g.at.x + g.half, p.y - g.at.y + g.half)
 
 
-## How high the ground is drawn where it gives way nowhere. (x + z of at() is the same but for the last figure, and that one hangs on how far it has given way just then: a mesh made by it
-## was another one after the ground beside it was trodden, FS1.)
+## How high the ground would be drawn if it gave way nowhere: x + z of at(), without the rounding of taking away and adding again.
 static func whole(p: Vector2) -> float:
 	var g := isle(p)
 	return PlotField.height(p.x, p.y) if g == null else on_grid(g, p.x - g.at.x + g.half, p.y - g.at.y + g.half, false, true).x
