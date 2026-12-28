@@ -268,10 +268,10 @@ func _keep(n: int) -> void:
 func _shots() -> void:
 	Growth.speed = "slow"
 	var on := []
-	for i in 300:                                              # (he is drawn a picture or two after the load)
+	for i in 900:                                              # (he is drawn a picture or two after the load)
 		await m.get_tree().process_frame
 		on = f.movers.guests.filter(func(g): return g.has("cart"))
-		if not on.is_empty() and i > 8:
+		if not on.is_empty() and i > 8 and f.movers.guests.all(func(g): return g == on[0] or not g.has("w") or (g.w.at as Vector2).distance_to(on[0].w.at) > 3.5):   # (a mule that set off with him has gone ahead)
 			break
 	Growth.speed = "paused"
 	print("Hand: hour %.2f, %d with a cart of %d figures" % [f.live_hour(), on.size(), f.movers.guests.size()])
@@ -281,7 +281,7 @@ func _shots() -> void:
 		var yaw := rad_to_deg(atan2(w.dir.x, w.dir.y))
 		m.get_viewport().disable_3d = false
 		QA.prep(m, 13.0)
-		for v in [["usual", 60.0, -38.0, 60.0], ["near", 55.0, -26.0, 14.0], ["close", 70.0, -14.0, 6.0], ["behind", 205.0, -20.0, 7.0]]:
+		for v in [["usual", 60.0, -38.0, 60.0], ["near", 55.0, -30.0, 13.0], ["close", 60.0, -20.0, 5.5], ["other", -60.0, -22.0, 5.5]]:
 			QA.look(m, at, yaw + float(v[1]), float(v[2]), float(v[3]))
 			await QA.snap(m, "%s/%s-%s.png" % [QA.arg("out", "."), QA.arg("qasave", "hand"), v[0]])
 			print("Hand: picture ", v[0])
