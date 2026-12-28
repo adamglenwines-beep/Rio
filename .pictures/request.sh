@@ -1,5 +1,5 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/btv1494'
+AT='/home/user/wt/bigtown'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bigtown'
-LIMIT=3540
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3500' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/pcparts_high.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/bigtown/pc_test.gd' '--days=0' '--counts' '--rounds=1' '--shot=/tmp/claude-0/s/694582732614/scratchpad/bigtown/shots/pc_high.jpg' '--views=usual')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/pic_town1000.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=town1000' '--qa=/tmp/claude-0/s/694582732614/scratchpad/bigtown/pic.gd' '--to=/tmp/claude-0/s/694582732614/scratchpad/bigtown/shots/town1000' '--spots=porto=66,-72,95,-30,75;ceppo=55,60,70,-32,75;palmaria=504,-285,100,-32,175;giannutri=533,99,90,-34,170;gorgona=12,-530,100,-34,75;gorgona2=-30,-556,170,-42,75')
