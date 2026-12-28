@@ -23,7 +23,9 @@ static func cfg() -> Dictionary:
 
 ## The goods of the stock that lie somewhere ([] = none: the stock is only a number, as before O11).
 static func goods() -> Array:
-	return cfg().get("goods", []) if RealCarry.on and NewTime.on and LiveFish.on() else []
+	if not RealCarry.on or not NewTime.on or not LiveFish.on():
+		return []
+	return cfg().get("goods", [])
 
 
 static func has(good: String) -> bool:
@@ -191,11 +193,14 @@ static func follow(T: Dictionary, book: Dictionary, origin := Callable()) -> Dic
 		return {}
 	var there := in_stores(T)
 	var said := {}
+	var told: Dictionary = T.get("told", {})
+	var outs: Dictionary = T.get("stock_out", {})
+	var ins: Dictionary = T.get("stock_in", {})
 	for g in goods():
-		(T.get("told", {}) as Dictionary).erase(g)
+		told.erase(g)
 		var d := int(there.get(g, 0)) - Stock.lying(book, g)
-		var out: Dictionary = T.get("stock_out", {}).get(g, {})
-		if d != 0 or not out.is_empty() or T.get("stock_in", {}).has(g):
+		var out: Dictionary = outs.get(g, {})
+		if d != 0 or not out.is_empty() or ins.has(g):
 			said[g] = out.duplicate()
 			var came := d
 			for y in out:

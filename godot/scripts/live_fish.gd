@@ -438,6 +438,11 @@ static func _hours(eff: float, who: String, t := -1.0) -> float:
 	return eff / maxf(1.0, float(cfg.speed.get(who, 2400.0)))
 
 
+## Will anything happen in this town when its day moves on to `hour`?
+static func due(T: Dictionary, hour: float) -> bool:
+	return T.has("half") or T.get("changed", true) or T.get("next", INF) <= hour or not RealCarry.on
+
+
 ## Move the town's day on to `hour` (0 to 24), in fixed steps.
 static func advance(T: Dictionary, hour: float) -> void:
 	ready()

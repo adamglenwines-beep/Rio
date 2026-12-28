@@ -2736,12 +2736,13 @@ func _live_tick(new_day: bool, only := -1) -> void:
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	var b := Towns.book(tid)
-	WorksLive.before(self, tid, T, b)
 	BuildLive.before(self, tid, T, b)
 	BoatsLive.before(self, tid, T, b)
 	StockLive.settle(T, b)                                     # O11 step 4: whoever took from the stock or put into it since the last time did so by its number: the crates follow
-	Salting.tell(T, b)
-	GoodsLive.take_over(T, b, T.get("plan", {}))
+	if LiveFish.due(T, hour):                                  # (only what a moment asks for; in more than half of all steps there is none)
+		WorksLive.before(self, tid, T, b)
+		Salting.tell(T, b)
+		GoodsLive.take_over(T, b, T.get("plan", {}))
 	if spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty() and hour < float(Coin.cfg.day.dawn_hour) + 24.0:
 		LiveFish.slice_until = Time.get_ticks_usec() + int(float(GoodsLive.cfg().slice_ms) * 1000.0)   # O11: a long moment goes on in the next picture
 	LiveFish.advance(T, hour)
