@@ -473,7 +473,7 @@ His pictures and two saves: Rio-reference, branch `main`, `briefs/adam-feedback-
   - **Better food for richer houses** ("a level 4 house or a level 3 house, for example, might want shellfish, but a level 1 house [...] might just want fish"). Level 4 asks for a delicacy already (shellfish or salted fish).
 
 ## Part Q: the code itself, and tools for finding faults (Adam, 28 Dec 2026)
-- [ ] **FR1 · go · A fault report with one key** (Adam, 9:47 am: "Add fault", to: one key keeps a picture, a copy of his town, where the camera was and his last few minutes of clicks). After O11 and O12 with O6. He finds faults by playing and sends screenshots; with this,
+- [x] v1.488 **FR1 · go · A fault report with one key** (Adam, 9:47 am: "Add fault", to: one key keeps a picture, a copy of his town, where the camera was and his last few minutes of clicks). After O11 and O12 with O6. He finds faults by playing and sends screenshots; with this,
   Code opens his real town at the right spot.
   - **F1** (use another key if F1 is taken, and tell him). The picture is taken first, before anything opens over it. Then a small box with one line for a few words; Enter keeps it, and it may stay empty. The game stands still while the box is open and goes on
     at the speed it had. A short sign says that it is kept.

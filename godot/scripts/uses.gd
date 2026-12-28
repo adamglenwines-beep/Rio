@@ -115,4 +115,5 @@ static func choose(houses: Array, h: Dictionary, use: String) -> String:
 		if house_near(houses, choices[i].at) == h:
 			choices.remove_at(i)
 	choices.append({"at": h.m, "use": use})
+	LastActs.did("function: " + use, h.m)                          # FR1
 	return ""
