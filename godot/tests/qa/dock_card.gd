@@ -213,6 +213,25 @@ func _BEACH() -> void:
 	await _panel("beach_town_on")
 
 
+## The pictures for docs/progress: the town behind the card, by day (--look, the PC renderer).
+func _PICTURES() -> void:
+	var a: int = Towns.ids()[0]
+	for i in 2:
+		Boatyard.add(f.boat_book(a), "gozzo")
+	await _secs(float(Coin.cfg.rent.every_seconds) * 0.2)         # (into the morning: the boats are at sea)
+	await _dock_card(a)
+	await press("RouteMore")
+	await _frames(40)
+	await _panel("ui1-routes")
+	var r: Dictionary = Routes.from_town(a)[-1]
+	await press("Route_%d" % int(r.id))
+	await press("RouteDelete")
+	await press("RouteNew")
+	await point("RouteBoat_leudo")
+	await _frames(10)
+	await _panel("ui1-new-route")
+
+
 ## Saved and loaded with a paused route and a second boat.
 func _SAVE() -> void:
 	var a: int = Towns.ids()[0]

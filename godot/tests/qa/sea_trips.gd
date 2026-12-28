@@ -29,8 +29,8 @@ func run(main) -> void:
 	after = loading
 	loading = {}
 	var bad := int(after.get("bad", 0))
-	for part in parts():
-		if not want.is_empty() and not part in want or after.has("part") and part != str(after.part):
+	for part in parts() if want.is_empty() else Array(want):
+		if after.has("part") and part != str(after.part):
 			continue
 		fails = PackedStringArray(after.get("fails", []))
 		await call("_" + part)
