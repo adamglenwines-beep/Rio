@@ -291,11 +291,6 @@ His own saved games and his own Graphics setting are not touched.
 - **Advice, what falls short:** where the line goes away, the screen still says "Short by 6 families" and gives no reason. "A family is missing here" stays on goods that really lack a seller. **Not out yet:** families that make food can reach "2 or 3 kinds of food", but then coin piled up in the test game (1,000 where it was 340); the cause is being looked for.
 - **Stone pine, round 2:** tried and left out. From your usual height the crown came out darker and flatter than round 1, more like an oak. The work is kept on the branch `wt-pineb` in the hourly save, and what did not work is in `tools/kit/props/TREES.md`.
 
-- **A question for you, about coin (FOOD1, second half; built, not in the game).** Families that make food eat only their own, so they never reach "2 or 3 kinds of food". It is mended on the branch `wt-food`, but it makes the town richer, so I did not put it in without you. In the test game coin passes 300 from day 75, not day 105, and at the end 33 coin a day are left over, not 27. The cause is tax: families with 80% of their needs pay 2 coin, not 1. **Also without this mend, a finished town of about 115 families earns some 30 coin a day with nothing left to buy.**
-  - **A.** Put the mend in and leave the coin as it is. (My advice; then one day decide what a finished town can spend on.)
-  - **B.** The mend, and a town costs a little more to run (0.6 for 0.5 a family above 20): 14 coin a day left over.
-  - **C.** The mend, and full tax only from 85% of needs: hardly anything piles up, but the test player's plan takes 161 days, not 83.
-
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
@@ -304,6 +299,11 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
+
+- **A question for you, about coin (FOOD1, second half; built, not in the game).** Families that make food eat only their own, so they never reach "2 or 3 kinds of food". It is mended on the branch `wt-food`, but it makes the town richer, so I did not put it in without you. In the test game coin passes 300 from day 75, not day 105, and at the end 33 coin a day are left over, not 27. The cause is tax: families with 80% of their needs pay 2 coin, not 1. **Also without this mend, a finished town of about 115 families earns some 30 coin a day with nothing left to buy.**
+  - **A.** Put the mend in and leave the coin as it is. (My advice; then one day decide what a finished town can spend on.)
+  - **B.** The mend, and a town costs a little more to run (0.6 for 0.5 a family above 20): 14 coin a day left over.
+  - **C.** The mend, and full tax only from 85% of needs: hardly anything piles up, but the test player's plan takes 161 days, not 83.
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
