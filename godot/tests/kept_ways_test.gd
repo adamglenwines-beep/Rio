@@ -24,7 +24,8 @@ func _init() -> void:
 		KeptWays.from_save(wrong)
 		ok(KeptWays.land.is_empty() and KeptWays.boats.is_empty(), "nothing usable in the save (%s): nothing is kept, and nothing breaks" % str(wrong).left(12))
 	var a := {"key": "a", "home": Vector2(1, 2), "out": [0.1, 0.3], "bend": func() -> void: pass}
-	ok(KeptWays.number(a) == KeptWays.number({"out": [0.1, 0.3], "key": "a", "home": Vector2(1, 2.00001)}), "the same boat has the same number, however it is written down")
+	ok(KeptWays.number(a) == KeptWays.number({"out": [0.1, 0.3], "key": "a", "home": Vector2(1, 2)}), "the same boat has the same number, however it is written down")
+	ok(KeptWays.number({"home_yaw": -0.61086529}) == KeptWays.number({"home_yaw": -0.61086523}) and KeptWays.number({"home_yaw": 0.6}) != KeptWays.number({"home_yaw": 0.63}), "how it points: not to the last digit")
 	for k in [["out", [0.1, 0.301]], ["home", Vector2(1, 2.01)], ["key", "b"], ["more", 1]]:
 		var b := a.duplicate(true)
 		b[k[0]] = k[1]

@@ -92,27 +92,22 @@ static func give_land(f: PlotField) -> void:
 	land = {}
 
 
-## One number for a thing made of plain values, to a tenth of a millimetre (a place that went into the save and out again may differ in its last digit). What cannot be written down is left out.
+## One number for a thing made of plain values. How something points ("..yaw") counts to half a degree only: that comes out of a turned model and differs in its last digits from load to
+## load; places, courses and hours do not. What cannot be written down is left out.
 static func number(v: Variant) -> int:
 	return hash(_plain(v))
 
 
-static func _plain(v: Variant) -> Variant:
+static func _plain(v: Variant, named := "") -> Variant:
 	match typeof(v):
 		TYPE_FLOAT:
-			return roundi(v * 10000.0) if is_finite(v) else str(v)
-		TYPE_VECTOR2:
-			return Vector2i((v * 1000.0).round())
-		TYPE_VECTOR3:
-			return Vector3i((v * 1000.0).round())
-		TYPE_PACKED_VECTOR2_ARRAY:
-			return Array(v).map(_plain)
+			return roundi(v * (100.0 if named.ends_with("yaw") else 10000.0)) if is_finite(v) else str(v)
 		TYPE_ARRAY:
-			return v.map(_plain)
+			return v.map(func(x): return _plain(x))
 		TYPE_DICTIONARY:
 			var ks: Array = v.keys()
 			ks.sort_custom(func(a, b): return str(a) < str(b))
-			return ks.filter(func(k): return not typeof(v[k]) in [TYPE_CALLABLE, TYPE_OBJECT]).map(func(k): return [k, _plain(v[k])])
+			return ks.filter(func(k): return not typeof(v[k]) in [TYPE_CALLABLE, TYPE_OBJECT]).map(func(k): return [k, _plain(v[k], str(k))])
 		TYPE_CALLABLE, TYPE_OBJECT:
 			return null
 	return v
