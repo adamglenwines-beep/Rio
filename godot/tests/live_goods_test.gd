@@ -154,6 +154,13 @@ func _rules() -> void:
 	T["next"] = 13.1
 	LiveFish.advance(T, 13.2)
 	ok(GoodsLive.bought(T, "pottery", "a/0"), "and when a pot has come, the one who had none has it")
+	# O11 step 7: a maker who has enough at his door makes nothing: what lies there is in the plan all the same, so that a boat can fetch it
+	var T2 := LiveFish.blank(1)
+	LiveFish.towns[1] = T2
+	LiveFish._put(T2, "land:q#pottery", [[6, 1, "pottery"]])
+	var P2 := {"landings": [], "links": [], "places": ["land:q#pottery"]}
+	GoodsLive.plan(1, {"makers": [{"id": "q", "good": "pottery", "n": 1, "made": 0}]}, P2, {"q": Vector2(5, 5)}, {}, func(_a, _b): return "", func(_a, _b): return 1.0, func(_a, _b): return "")
+	ok(P2.landings.size() == 1 and str(P2.landings[0].house) == "q#pottery" and int(P2.landings[0].n) == 0 and str(P2.landings[0].to) == "" and int(P2.landings[0].keep) >= 1 << 30, "six pots at the door of a maker who makes none today: %s" % str(P2.landings))
 	# the needs: who bought it, the makers' own, and a family that came today
 	var w := {"makers": [{"id": "p", "good": "pottery", "n": 1}], "had": {"pottery": {"p/0": "own", "a/0": "x", "d/0": "x", "new/0": "x"}}, "supplied": {"pottery": {}}}
 	T["knows"] = {"a/0": true, "b/0": true, "c/0": true, "d/0": true}
