@@ -1,5 +1,5 @@
 AT='/home/user/wt/gaps'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps'
-LIMIT=1740
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/y1.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/gaps2/more.gd' '--qasave=fsnew' '--out=/tmp/claude-0/s/694582732614/scratchpad/gaps2/y1' '--spots=C:pots:75.4:-49.2' '--views=C:9.5:90/66/26:90/70/20:90/64/10:270/64/14')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/tn2.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/turns.sh' '--qasave=late')
