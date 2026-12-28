@@ -525,19 +525,16 @@ func _do(s: Dictionary) -> String:
 			if lv_stone > 0:
 				cargo["stone"] = int(cargo.get("stone", 0)) + lv_stone
 				_say("levelling the new piazza will take %d stone: the boat carries it too" % lv_stone)
-			field.boat_plan = {"boat": str(s.boat), "cargo": cargo, "settlers": int(s.settlers)}
-			var need := Voyages.coin_needed(cargo) + Coin.cost("fountain") + int(s.get("purse_left", 0))
+			var need := Voyages.coin_needed(cargo) + int(s.get("purse_left", 0))   # (UI6: a new town's well costs nothing)
 			if int(b.purse) < need:
-				return "waiting for %d coin in %s to load the boat and pay for the well (purse %d)" % [need, str(b.name), int(b.purse)]
+				return "waiting for %d coin in %s to load the boat (purse %d)" % [need, str(b.name), int(b.purse)]
 			_free_hands(tid, int(s.settlers), "settlers")
-			var why: String = field.load_boat(dock)
+			var why: String = field.boat_free_why(tid, str(s.boat))
 			if why != "":
-				field.boat_load = {}
 				return why
 			field.show_town(tid)
-			why = field.place_service("fountain", _v(s.well, str(s.island)))
+			why = FoundFleet.send(field, tid, _v(s.well, str(s.island)), cargo, int(s.settlers), {str(s.boat): 1}).why   # UI6: as the dock card's New town page does
 			if why != "":
-				field.boat_load = {}
 				return why
 			_site = field.services[-1]
 			towns.append(int(_site.town))
