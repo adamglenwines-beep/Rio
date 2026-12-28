@@ -1,5 +1,6 @@
-AT='/home/user/wt/house'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-house'
-LIMIT=3000
+AT='/home/user/wt/live'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/house/far-times.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/house/turns.sh' '4' 'house_times.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/live10/stoph2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/live10/stoph.sh')
+export QUIET='800'

@@ -79,7 +79,6 @@
    "olive_press": "olive_press"
   }
  },
- "big_card": {"about": "UI1: a card that takes most of the screen (the dock card): top = where it begins, under the top bar and the clock; toast = where a message ends while it is open.", "top": 88, "toast": 142},
  "sizes": {
   "text": 15,
   "quiet": 13,
@@ -146,16 +145,73 @@
   ]
  },
  "production": {
-  "about": "The size of the resource chain screen (width, height in screen points; the screen is laid out at 1600 x 900 and scaled; shift_down moves it below the top bar), and bar_goods = clicking that item of the top bar opens the production screen at that good. The production screen's own numbers, colours and words: cards.json (UI2).",
+  "about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel). v1.170 (Adam's mock-up): a good that families ask for is drawn as supply (delivered, in families) against demand (families who want it), with the shortage shaded in `shortage`; days_most = the most days of stock a badge counts ('20+ days'); words = every line of the screen (the list's badges, the two cards, the Why list, the chain button). O5: spoiled = the colour of the bars that show what spoiled each night (and the words' own under the graph); one = a good's name for a single piece.",
   "width": 1300,
   "height": 590,
   "shift_down": -22,
+  "list_width": 230,
+  "who_width": 330,
+  "chart_height": 230,
+  "second_height": 110,
+  "made": "#338ced",
+  "used": "#e76624",
   "bar_goods": {
    "coin": "coin",
    "stone": "stone",
    "wood": "wood",
    "food": "fish",
    "fuel": "fuel"
+  },
+  "shortage": "#8f3a36",
+  "spoiled": "#a9b23a",
+  "one": {
+   "lemons": "lemon",
+   "anchovies": "anchovy"
+  },
+  "days_most": 20,
+  "words": {
+   "sort_by": "Sort by",
+   "sort_level": "Level",
+   "sort_az": "A to Z",
+   "group_level": "Level %d needs",
+   "group_other": "Building and other",
+   "none_left": "None left",
+   "in_stock": "%d in stock",
+   "days_plus": "%d+ days",
+   "under_day": "Under a day",
+   "days": "%d day%s",
+   "short_today": "Short today",
+   "no_demand": "Not asked for yet",
+   "enough": "Enough",
+   "title": "%s · per day",
+   "supply": "Supply (delivered)",
+   "demand": "Demand",
+   "shortage": "Shortage",
+   "spoiled": "Spoiled",
+   "spoiled_night": "Spoiled last night: %d %s",
+   "spoiled_span": "%d in %d days",
+   "crates": "crates",
+   "crate": "crate",
+   "short_by": "SHORT BY",
+   "to_fix": "TO FIX IT",
+   "short_big": "%d famil%s a day",
+   "short_none": "Nothing short",
+   "short_sub": "%d families got %s. %d want it.",
+   "short_others": "%d of them got %s; the rest got another kind.",
+   "why": "Why",
+   "more_want": "%d.  %d more famil%s it than on day %d.",
+   "open_chain": "Open %s chain",
+   "fix_none": "Nothing to fix",
+   "fix_nobody": "Nobody here makes %s. Build a maker of it, or bring it in by boat.",
+   "fix_lost": "Enough is made. It does not reach the families.",
+   "fix_lost_sub": "%d spoiled last night. See Why, and the chain.",
+   "fix_kept_sub": "The town keeps %d. See Why, and the chain.",
+   "fix_idle": "Get the %d idle %s famil%s working",
+   "fix_idle_sub": "That alone covers the gap. See Why for what stops them.",
+   "fix_idle_more": "Get the %d idle %s famil%s working and add %d more",
+   "fix_idle_more_sub": "The idle ones alone leave you %d short.",
+   "fix_add": "Add %d more %s famil%s",
+   "fix_add_sub": "One family supplies about %d."
   }
  },
  "speed": {
@@ -820,7 +876,7 @@
   },
   "alpha": 0.985,
   "new": {
-   "about": "House card run (claude/house-card-plan.md, v1.285 on): the words of the house card's facts (its look and its short words: data/cards.json house, UI3). bottom_reserve = the foot of the screen the town card keeps clear. Every word the facts and the card use is in words; the facts are made by scripts/house_facts.gd. people: adults and children to a family (Adam, 20 Dec 2026). Walk words: pace maps the tracking arrows' bands (track.json pace) to the card's word.",
+   "about": "House card run (claude/house-card-plan.md, v1.285 on): the house card. Every word the facts and the card use is in words; the facts are made by scripts/house_facts.gd. people: adults and children to a family (Adam, 20 Dec 2026). Walk words: pace maps the tracking arrows' bands (track.json pace) to the card's word.",
    "work_names": {"ramp": "the slipway", "berth": "its berth", "shore": "the shore", "anchor": "its boat", "beach": "the beach"},
    "people": {
     "adults": 2,
@@ -929,7 +985,124 @@
      "reach_red": "%s is not met. %s"
     }
    },
-   "bottom_reserve": 162
+   "width": 760, "picture": 96, "col_need": 108, "col_today": 172, "next_w": 214,
+   "food_icons": {"fish": "fish", "lemons": "lemon_grower", "shellfish": "shellfish", "anchovies": "anchovy", "salted fish": "salted_fish", "tuna": "tuna", "bread": "bread"},
+   "left": 210,
+   "bottom_reserve": 162,
+   "body_h": 430,
+   "colours": {
+    "about": "Light panels, dark text (the approved mockup). Contrast of text on panel checked by tests/house_facts_test.gd (at least 4.5).",
+    "head": [
+     0.31,
+     0.24,
+     0.18
+    ],
+    "head_text": [
+     0.97,
+     0.94,
+     0.87
+    ],
+    "head_quiet": [
+     0.86,
+     0.8,
+     0.7
+    ],
+    "panel": [
+     0.94,
+     0.9,
+     0.81
+    ],
+    "box": [
+     0.97,
+     0.94,
+     0.87
+    ],
+    "box_alt": [
+     0.87,
+     0.81,
+     0.68
+    ],
+    "line": [
+     0.8,
+     0.74,
+     0.62
+    ],
+    "table_head": [
+     0.4,
+     0.32,
+     0.24
+    ],
+    "text": [
+     0.17,
+     0.13,
+     0.09
+    ],
+    "quiet": [
+     0.36,
+     0.3,
+     0.23
+    ],
+    "green": [
+     0.16,
+     0.42,
+     0.22
+    ],
+    "amber": [
+     0.55,
+     0.36,
+     0.02
+    ],
+    "red": [
+     0.62,
+     0.14,
+     0.12
+    ],
+    "tile_short": [
+     0.96,
+     0.84,
+     0.82
+    ],
+    "button": [
+     0.42,
+     0.34,
+     0.24
+    ],
+    "button_off": [
+     0.74,
+     0.68,
+     0.56
+    ],
+    "button_text": [
+     0.98,
+     0.95,
+     0.88
+    ],
+    "tab": [
+     0.42,
+     0.34,
+     0.26
+    ],
+    "close": [
+     0.6,
+     0.16,
+     0.14
+    ],
+    "larder_full": [
+     0.55,
+     0.36,
+     0.22
+    ],
+    "hover_bg": [
+     0.16,
+     0.13,
+     0.1
+    ],
+    "hover_text": [
+     0.95,
+     0.92,
+     0.85
+    ]
+   }
   },
   "well_words": {
    "about": "Issue 17 (v1.164): the words of the town card at the well.",
@@ -980,6 +1153,18 @@
   "none_in": "nothing today: no %s came into this store",
   "none": "nothing today",
   "waited": "; %d more waited for a carrier"
+ },
+ "carry_words": {
+  "about": "Issue 13 (v1.164): the production screen's carrying line for the chosen good (units carried on the last day).",
+  "head": "Carried on the last day, into the town's stock and to the stalls (each trip counted): %s.",
+  "own": "%d by the makers themselves",
+  "porter": "%d by porters (families with no work)",
+  "mule": "%d by mule",
+  "cart": "%d by cart",
+  "nothing": "nothing",
+  "waited": "%d waited for a carrier.",
+  "stock_now": " %d in stock",
+  "stock_road": ", %d to come in"
  },
  "chain": {
   "about": "v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points. v1.172: back to Adam's locked template (the inputs meet in the works on the right, the market at the end), with store houses on a day good's way to the market, time spans (the production records' spans; span = the one it opens on, 1 = Week) and, as he chose, the other places a good went as one quiet line: also = the words for each records reason (the order here is the order in the line).",
