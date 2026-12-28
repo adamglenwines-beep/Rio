@@ -300,7 +300,7 @@ func _init() -> void:
 		var dist = H.spread([[1, 0.0]], 0.2)[0]
 		ok("a cart %s it" % ("takes" if mark else "stops before"), is_inf(dist[4]) != mark, str(dist))
 		if mark:
-			ok("nobody steps on to a ramp from its side", Array(H.links()[3][0]).all(func(j): return j in [2, 4]), str(H.links()[3][0]))
+			ok("nobody steps on to a ramp from its side", Array(H._nb[3][0]).all(func(j): return j in [2, 4]), str(H._nb[3][0]))
 	# nobody goes from the quay straight up on to a ramp's head, three metres over it, or drops off it: they go by its foot
 	var H := Households.new()
 	H.set_lanes([{"pts": [Vector2(-9, -9), Vector2(-9, 5)], "ys": [4.2, 4.2], "closed": false, "cart": false},
