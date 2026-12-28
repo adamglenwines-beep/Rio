@@ -12,7 +12,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["SPRINGS", "FEW", "OFF", "FLEET", "THIRD"]
+	return ["HOME", "SPRINGS", "FEW", "OFF", "FLEET", "THIRD"]
 
 
 func new_page() -> DockFound:
@@ -237,6 +237,40 @@ func _FEW() -> void:
 	await pt._in_key(KEY_ESCAPE)
 
 
+## A boat freed from its route while it is at sea sails home first: it cannot be sent yet, and the page says when it can.
+func _HOME() -> void:
+	var a: int = Towns.ids()[0]
+	ready_town(a)
+	spare(a, 3)
+	var out_ := {}
+	for i in 200:
+		for r in DockFacts.boats(f, a):
+			if r.job == "route" and r.boats.any(func(b): return b.where != "home"):
+				out_ = r
+		if not out_.is_empty():
+			break
+		await _secs(3.0)
+	check(not out_.is_empty(), "a boat of a route is at sea: %s" % said(out_) if not out_.is_empty() else "a boat of a route is at sea")
+	await _secs(4.0)
+	await _to_page(a)
+	await set_take({"settlers": 1, "food": 6})
+	var use0 := int(new_page()._O.use.gozzo)
+	await press("FreeBusy")
+	await press("Free_" + str(out_.key).validate_node_name())
+	await _frames(4)
+	print("  use ", use0, " -> ", new_page()._O.use, " coming ", new_page()._O.coming, " '", _texts("Ways"), "'")
+	check(int(new_page()._O.use.gozzo) == use0 and _texts("Ways").contains("Home"), "freed at sea: not yet to be had, and when it is home")
+	await _panel("home")
+	for i in 200:
+		if int(new_page()._O.use.gozzo) > use0:
+			break
+		await _secs(3.0)
+		await _frames(20)
+	check(int(new_page()._O.use.gozzo) == use0 + 1 and at("Enough") != null, "once home it is free, and the page takes it")
+	await pt._in_key(KEY_ESCAPE)
+	f.fleet_plan = {}
+
+
 ## Called off at the quay, and a site that is pulled down: nothing is lost and nothing is doubled.
 func _OFF() -> void:
 	var a: int = Towns.ids()[0]
@@ -428,6 +462,7 @@ func _THIRD() -> void:
 ## The pictures for docs/progress (--look, the PC renderer).
 func _PICTURES() -> void:
 	var a: int = Towns.ids()[0]
+	m.get_viewport().disable_3d = true                          # (the clicks go fast; the world is drawn for each picture only)
 	ready_town(a)
 	Towns.book(a).stock["stone"] = 40
 	Towns.book(a).stock["wood"] = 14
@@ -438,16 +473,30 @@ func _PICTURES() -> void:
 	await press("DockTab_found")
 	await tap("Isle_gorgona")
 	m.cam.set_view({"target": m.cam.target, "yaw": 30.0, "pitch": -24.0, "dist": 75.0, "fov": 50.0})
-	await _frames(20)
-	await _panel("ui6-spring")
+	await _shot("ui6-spring")
 	for i in pick_().spots.size():
 		if str(pick_().spots[i].isle) == "gorgona":
-			await tap("Spring_%d" % i)
+			pick_().choose(pick_().spots[i])
 			break
+	await _dock_look(a)
 	await set_take({"settlers": 3, "food": 12, "wood": 8})
-	await _frames(20)
-	await _panel("ui6-few")
+	await _shot("ui6-few")
 	Boatyard.add(f.boat_book(a), "tartana")
+	await _frames(30)
 	await set_take({"settlers": 4, "food": 24, "wood": 14})
-	await _frames(20)
-	await _panel("ui6-ready")
+	await _shot("ui6-ready")
+
+
+## The town behind the card, seen from the side.
+func _dock_look(a: int) -> void:
+	var d: Vector2 = f._dock_of(a).at
+	m.cam.set_view({"target": Vector3(d.x, 2.0, d.y), "yaw": 30.0, "pitch": -28.0, "dist": 90.0, "fov": 50.0})
+	await _frames(3)
+
+
+func _shot(tag: String) -> void:
+	await pt._in_move(Vector2(30, 880))
+	m.get_viewport().disable_3d = false
+	await _frames(6)
+	await _panel(tag)
+	m.get_viewport().disable_3d = true
