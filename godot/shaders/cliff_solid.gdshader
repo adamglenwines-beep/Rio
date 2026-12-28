@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;         // rough stone: light reaches a little round a corner (by ROUGHNESS), nothing shines
+#include "res://shaders/first_pass.gdshaderinc"
 // D1 (plots, checks and cliffs run): the sea cliffs as solid rock (tools/cliffs/make_cliffs.py, scripts/cliffs.gd).
 // Two pictures of each island's own rock lie on its skin, a dot every 10 cm or so (UV): face_n = which way the true rock looks there, straight in
 // space, so that no triangle shows; face_m = light and dark in streaks, cream (over a half) and rust (under it), how much open air it sees. On them lie, finer, three
@@ -101,6 +102,8 @@ void fragment() {
 	vec3 g = normalize(wn);
 	float far = smoothstep(far_from, far_to, length(CAMERA_POSITION_WORLD - wp));
 	vec3 n = normalize(texture(face_n, UV).rgb * 2.0 - 1.0);
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the direction is enough
 	vec3 know = texture(face_m, UV).rgb;
 	// ---- the stone's pictures: from the front, from the side or from above, whichever the place looks to
 	vec3 p = wp - vec3(at.x, 0.0, at.y);
@@ -218,6 +221,7 @@ void fragment() {
 	EMISSION = c * own_light * mix(1.0 - form, 1.0 + form, side) * mix(0.6, 1.0, air) * (1.0 - gr);
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION += c * rock_fill_other;
+	}
 	}
 }
 
