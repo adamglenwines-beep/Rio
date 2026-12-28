@@ -1,0 +1,194 @@
+{
+ "about": "Buildings pack 4: the lime kiln, made like packs 1 to 3 (tools/kit/props/buildings4.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files). New flat colours: BldSoot, BldBrush; BldQuicklime is the white plaster texture made whiter.",
+ "textured_slots": [
+  "BldFieldstone",
+  "BldIron",
+  "BldPlinth",
+  "BldQuicklime",
+  "BldRope",
+  "BldRubble",
+  "BldStone",
+  "BldStoneDark",
+  "BldTimber",
+  "BldTimberDark",
+  "BldWicker"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldPlinth": "stone_wall",
+  "BldStone": "rock_face_03",
+  "BldFieldstone": "rock_face_03",
+  "BldStoneDark": "rock_face_03",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldIron": "Metal041B",
+  "BldRope": "Rope001",
+  "BldWicker": "Rope001",
+  "BldSoot": "flat colour (soot)",
+  "BldQuicklime": "Plaster003",
+  "BldBrush": "flat colour (dry brushwood)"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlinth": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldFieldstone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldStoneDark": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldRope": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldWicker": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldSoot": {},
+  "BldQuicklime": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldBrush": {}
+ },
+ "material_factors": {
+  "BldPlinth": [
+   0.74,
+   0.72,
+   0.7
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldFieldstone": [
+   0.66,
+   0.57,
+   0.45
+  ],
+  "BldStoneDark": [
+   0.3,
+   0.33,
+   0.35
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldWicker": [
+   0.92,
+   0.74,
+   0.46
+  ],
+  "BldSoot": [
+   0.035,
+   0.032,
+   0.03
+  ],
+  "BldQuicklime": [
+   0.98,
+   0.97,
+   0.93
+  ],
+  "BldBrush": [
+   0.3,
+   0.24,
+   0.15
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldPlinth": 2.4,
+  "BldStone": 1.5,
+  "BldFieldstone": 0.9,
+  "BldStoneDark": 1.5,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8,
+  "BldIron": 0.9,
+  "BldRope": 0.25,
+  "BldWicker": 0.22,
+  "BldQuicklime": 1.2
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings4": {
+   "lime_kiln": {
+    "file": "kit/props/buildings/lime_kiln.glb",
+    "description": "Lime kiln (calcinara) at the stand-in's size, 3.0 x 3.0 m and 4.6 m to the chimney cap: a squat round rubble-stone drum with a battered wall and two iron hoops, a dressed stone rim course, a low stone dome and a round chimney blackened at the top; a projecting rubble front with an arched stoking mouth (dressed jambs and voussoirs, soot licked up the face, ash inside), the iron fire door leant beside it, a flagged hearth; lumps of burnt lime and a white spill by the mouth; brushwood faggots stacked on the left; a ladder, a basket of broken stone and a shovel at the back.",
+    "pivot": "centre of the drum at ground level; the drum and front stay inside x, z = -1.5 .. 1.5 (Godot); the hearth apron and lime reach z = 1.95 at the front, the ladder foot z = -1.95 at the back",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.11,
+     "d": 4.22,
+     "h": 5.78,
+     "min_y": -1.2,
+     "max_y": 4.58,
+     "aabb_godot": {
+      "min": [
+       -1.61,
+       -1.2,
+       -2.01
+      ],
+      "max": [
+       1.5,
+       4.58,
+       2.2
+      ]
+     }
+    },
+    "tris": 4692,
+    "file_kb": 331,
+    "materials": [
+     "BldPlinth",
+     "BldRubble",
+     "BldStone",
+     "BldSoot",
+     "BldIron",
+     "BldStoneDark",
+     "BldTimberDark",
+     "BldQuicklime",
+     "BldBrush",
+     "BldRope",
+     "BldTimber",
+     "BldWicker",
+     "BldFieldstone"
+    ],
+    "notes": "Fronts face +Z. Not in the model, added by the game on days the kiln burns (scripts/kiln_smoke.gd): smoke from the chimney mouth at (0, 4.5, 0) and a glow in the stoking mouth at about (0, 0.45, 0.85).",
+    "plinth": "plain stone base from y = -1.2 to 0 under the 3 x 3 m footprint",
+    "node": "lime_kiln.001"
+   }
+  }
+ }
+}

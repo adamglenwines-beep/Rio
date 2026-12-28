@@ -355,7 +355,7 @@ static func sold(D: LiveDay, stall: String, good: String) -> void:
 
 ## The day's landings and links of these goods. stores: [[key, spot], ...] of the town; quay: where boats land; heap: where a town without a store house has its heap; stall_keys: [[key, good], ...] of the staffed
 ## stalls; way(a, b) = effort; deliver(house, good) = the player's own choice of store house, "" = none; door(n) = how many crates a maker who makes n a day lets lie.
-static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary, at_of: Dictionary, at_key: Dictionary, stores: Array, stall_keys: Array, quay: Vector2, heap: Vector2, way: Callable, deliver: Callable, door: Callable) -> void:
+static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary, at_of: Dictionary, at_key: Dictionary, stores: Array, stall_keys: Array, quay: Vector2, heap: Vector2, way: Callable, deliver: Callable, door: Callable, breathe := Callable()) -> void:
 	if goods().is_empty():
 		return
 	P["heap_at"] = heap
@@ -391,6 +391,8 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 			L.n = int(L.n) + int(m.made)
 			L.fams = maxi(int(L.fams), int(m.n))
 			L["door_most"] = int(L.get("door_most", 0)) + int(door.call(int(m.get("could", m.made))))
+			if breathe.is_valid() and await breathe.call():
+				return
 	for k in T.get("places", {}):                              # what lies at a maker's who makes nothing today is fetched all the same
 		var key := str(k)
 		if key.begins_with("land:") and has(key.get_slice("#", 1)) and not (T.places[k] as Array).is_empty() and at_of.has(key.substr(5).get_slice("#", 0)):
@@ -400,6 +402,8 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 	for g in cfg().get("sold", {}):
 		var stalls := stall_keys.filter(func(s): return str(s[1]) == g and at_key.has(s[0])).map(func(s): return str(s[0]))
 		for sk in stalls:
+			if breathe.is_valid() and await breathe.call():
+				return
 			if not P.links.any(func(li): return str(li.to) == sk and (li.goods as Array).has(g)):   # (no store house within its reach of this stall: the nearest one serves it, as the day's sum did)
 				var near := by_way(from, at_key[sk], way)
 				if P.has("book"):                                      # O12: not one he has switched off

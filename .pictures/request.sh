@@ -1,5 +1,6 @@
-AT='/home/user/wt/stonesb'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stonesb'
-LIMIT=1800
+AT='/home/user/wt/dayend'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dayend'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/t2.log' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/pics.sh' 't2' 'town270' '--towns=0,3,4' '--views=162:-40:110,72:-45:45' '--hours=12')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/dayend/x270.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/dayend/way_in.sh' 'town270' '--qasave=town270')
+export QUIET='900'

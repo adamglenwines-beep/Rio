@@ -57,7 +57,7 @@ static func pairs(from: Vector2, tos: Array, at: Dictionary) -> Array:
 
 
 ## Written into the plan: P.hops = {"a>b": [effort on foot, a cart's effort or INF]}, a before b by name. spot(place) = Vector2 or null; way(a, b), cart(a, b) = effort (INF = steps).
-static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable, cart: Callable) -> void:
+static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable, cart: Callable, breathe := Callable()) -> void:
 	if not on():
 		return
 	var groups := {}                                           # where the round begins (or, for makers, ends) -> [its spot, {the places}]
@@ -76,15 +76,20 @@ static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable,
 			add.call("to " + str(L.to), str(L.to), "land:" + str(L.house), L.at)
 	var sig := hash([groups, at, cfg()])
 	if kept.get("sig", 0) != sig:                              # (the same places as yesterday: the same pairs)
-		kept["sig"] = sig
 		var all := {}
 		for k in groups:
+			if breathe.is_valid() and await breathe.call():
+				return
 			if (groups[k][1] as Dictionary).size() > 1:
 				for p in pairs(groups[k][0], (groups[k][1] as Dictionary).keys(), at):
 					all[p] = true
 		kept["pairs"] = all.keys()
+		kept["sig"] = sig
 	var hops := {}
-	for p in kept.pairs:
+	var now: Array = kept.pairs                                # (this very list: another plan may be made while this one waits)
+	for p in now:
+		if breathe.is_valid() and await breathe.call():
+			return
 		var a: Vector2 = at[p[0]]
 		var b: Vector2 = at[p[1]]
 		hops["%s>%s" % p] = [0.0, 0.0] if a.distance_squared_to(b) < 0.25 else [way.call(a, b), cart.call(a, b)]

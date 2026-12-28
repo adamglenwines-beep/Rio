@@ -28,31 +28,23 @@ static func reset() -> void:
 
 
 static func to_save() -> Array:
-	return made.map(mark_out)
-
-
-## One of them as it is saved, and back again.
-static func mark_out(m: Dictionary) -> Dictionary:
-	var out := {}
-	for k in m:
-		out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else (m[k].map(func(p): return [p.x, p.y]) if m[k] is Array else m[k])
-	return out
+	return made.map(func(m):
+		var out := {}
+		for k in m:
+			out[k] = [m[k].x, m[k].y] if m[k] is Vector2 else (m[k].map(func(p): return [p.x, p.y]) if m[k] is Array else m[k])
+		return out)
 
 
 static func from_save(list) -> void:
 	reset()
 	for e in (list if list is Array else []):
-		made.append(mark_in(e))
-
-
-static func mark_in(e: Dictionary) -> Dictionary:
-	var m := {}
-	for k in e:
-		if e[k] is Array and str(k) in ["ends", "came_in"]:       # (R2: lists of spots)
-			m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
-		else:
-			m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
-	return m
+		var m := {}
+		for k in e:
+			if e[k] is Array and str(k) in ["ends", "came_in"]:       # (R2: lists of spots)
+				m[k] = e[k].map(func(p): return Vector2(float(p[0]), float(p[1])))
+			else:
+				m[k] = Vector2(float(e[k][0]), float(e[k][1])) if e[k] is Array else e[k]
+		made.append(m)
 
 
 static func add(m: Dictionary) -> void:

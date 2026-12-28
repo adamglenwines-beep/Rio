@@ -9,8 +9,6 @@ var shots := ""
 func run(m_) -> void:
 	m = m_
 	f = m.field
-	if not QA.has("works"):
-		preload("res://scripts/step_works.gd").at_once()         # (ST1: step_works_shots.gd takes them half built)
 	shots = QA.arg("stairshots")
 	await frames(12)
 	f.finish_steps()
