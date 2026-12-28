@@ -1,7 +1,7 @@
 extends RefCounted
 ## How long does the picture stand still after each thing the player does (28 Dec 2026)? A saved town, played as he plays it (the work after a change spread over the next pictures),
 ## at every speed of --speeds: the end of a day, a house's function changed, a shrine placed, a road finished, each --rounds= times. The picture of the island is not drawn: the scripts' share only.
-##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/stops.gd [--speeds=slow,fastest] [--rounds=2] [--only=day,use,shrine,pick,road] [--each=30]
+##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/stops.gd [--speeds=slow,fastest] [--rounds=2] [--only=day,use,shrine,pick,road,wall,pier,unpier] [--each=30]
 ## Lines begin with "Stop10". click = the picture of the click itself; longest = the longest one after it, in the game's own computing time, and what it was made of; done = until ways, plan and drawing
 ## have followed. --check: after each thing, are the ways kept from before (FootWays.led_round) the same as looked for afresh? --onego: all in one go (as a run with other switches does it). --each=N: every picture over N ms. Old against new: the same command, taking turns.
 const QA := preload("res://tests/qa/qa.gd")
@@ -156,7 +156,7 @@ func shrine() -> String:
 			f.set_tool("select")
 			tried += 25
 			return ""
-	return "no place"
+	return "no place: " + str(no_pier)
 
 
 ## A building set down at a lane, where there is room for it (--only=church_rustic,store_house: FS1). It is paid for.
@@ -172,7 +172,7 @@ func put(kind: String) -> String:
 				if f.place_service(kind, q, false, true) == "":
 					spot = q
 					return ""
-	return "no place"
+	return "no place: " + str(no_pier)
 
 
 var spot := Vector2.INF
@@ -209,6 +209,68 @@ func road() -> String:
 	return "no lane"
 
 
+## BW1: a straight breakwall of 24 m out from the shore near a harbour, and a pier from the shore; both looked for beforehand. unpier: that pier deleted.
+var shores := []
+var at_shore := 0
+var at_of := {"wall": 0, "pier": 0}                 # (each looks along the shore from the beginning)
+var no_pier := {}
+func shore(kind: String) -> String:
+	Breakwall.ready()
+	Piers.ready()
+	if shores.is_empty():
+		var c: Vector2 = Towns.book(int(Towns.ids()[0])).at
+		for s in f.services:
+			if str(s.kind) in ["dock", "pier", "quay"]:
+				c = s.at
+				break
+		for r in range(10, 200, 7):
+			for k in 48:
+				var q := c + Vector2.from_angle(TAU * k / 48.0) * r
+				if PlotField.height(q.x, q.y) < 0.3 and PlotField.height(q.x, q.y) > -0.5:
+					var g := Vector2(PlotField.height(q.x - 6, q.y) - PlotField.height(q.x + 6, q.y), PlotField.height(q.x, q.y - 6) - PlotField.height(q.x, q.y + 6))
+					if g.length() > 0.3:
+						shores.append([q, g.normalized()])
+	for t in Towns.books:
+		Towns.book(int(t)).purse = 50000
+		for k in ["stone", "wood"]:
+			Towns.book(int(t)).stock[k] = 900
+	at_shore = int(at_of[kind])
+	while at_shore < shores.size():
+		var P: Array = shores[at_shore]
+		at_shore += 1
+		if kind == "wall":
+			if f.wall_start(P[0]) != null and f.wall_check([P[0], P[0] + P[1] * 24.0]) == "":
+				spot = P[0]
+				way_out = P[1]
+				at_shore += 12; at_of[kind] = at_shore
+				return ""
+		var pw := str(f.pier_plan(P[0], P[0] + P[1] * 17.0).why) if kind == "pier" else "-"
+		no_pier[pw] = int(no_pier.get(pw, 0)) + 1
+		if pw == "":
+			spot = P[0]
+			way_out = P[1]
+			at_shore += 12; at_of[kind] = at_shore
+			return ""
+	return "no place: " + str(no_pier)
+
+
+var way_out := Vector2.ZERO
+var last_pier := Vector2.INF
+func put_out(kind: String) -> String:
+	if kind == "unpier":
+		return "" if f.remove_service(last_pier) else "no pier"
+	if kind == "pier":
+		var plan: Dictionary = f.pier_plan(spot, spot + way_out * 17.0)
+		last_pier = plan.at
+		return f.place_pier(plan)
+	f.place_kind = "breakwall"
+	f.set_tool("place")
+	f.wall_pts = [spot, spot + way_out * 24.0]
+	var ok: bool = f.wall_finish() and f.wall_pts.is_empty()
+	f.set_tool("select")
+	return "" if ok else str(f.note)
+
+
 func run(m_) -> void:
 	m = m_
 	f = m.field
@@ -231,6 +293,13 @@ func run(m_) -> void:
 		tag = {"slow": "1x", "fast": "5x", "fastest": "10x"}.get(sp, sp)
 		for k in int(QA.arg("rounds", "2")):
 			for o in only:
+				if o in ["wall", "pier", "unpier"]:
+					var none := shore(o) if o != "unpier" else ""
+					if none != "":
+						print("Stop10: %s %s: %s" % [tag, o, none])
+						continue
+					await watch(o, put_out.bind(o))
+					continue
 				if Households.cfg.services.has(o) and o != "shrine":      # (looked for beforehand: that is no part of the click)
 					var no := put(o)
 					if no != "":

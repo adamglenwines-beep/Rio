@@ -1,5 +1,4 @@
 shader_type spatial;
-#include "res://shaders/first_pass.gdshaderinc"
 // D2 (plots, checks and cliffs run): the steps up a terrace wall: as stone_wall.gdshader, but lit as the wall behind them. Under the
 // blue sky alone their shaded sides were blue beside the warm wall.
 uniform sampler2D col_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -22,7 +21,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	vec3 n = normalize(wn);
 	vec3 w = pow(abs(n), vec3(4.0));
 	w /= (w.x + w.y + w.z);
@@ -43,5 +41,4 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
-	}
 }

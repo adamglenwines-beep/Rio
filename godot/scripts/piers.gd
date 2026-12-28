@@ -6,7 +6,8 @@ extends RefCounted
 ## Numbers in data/harbour.json "pier".
 ##
 ## A pier is a placed thing {"kind": "pier", "at": where it starts, "dir": the way it runs, "n": how many
-## 2.4 m lengths of walkway, "from": "shore" or "pier" (a dock or pier it leaves from)}. Its head (4.8 m)
+## 2.4 m lengths of walkway, "from": "shore", "pier" (a dock or pier it leaves from) or "wall" (BW1: a breakwall;
+## "lip" = metres along it until it is off the wall: its first boards slope from there)}. Its head (4.8 m)
 ## comes after the walkway. A fixed dock is read the same way: its walkway is the chain in harbour.json.
 
 static var cfg := {}
@@ -91,7 +92,10 @@ static func line_of(s: Dictionary, dock_walk: float) -> Dictionary:
 			m += 0.1
 		return {"at": s.at as Vector2, "dir": d, "walk": m, "len": m}
 	var walk := dock_walk if str(s.kind) != "pier" else int(s.get("n", 1)) * unit()
-	return {"at": s.at as Vector2, "dir": d, "walk": walk, "len": walk + head()}
+	var L := {"at": s.at as Vector2, "dir": d, "walk": walk, "len": walk + head()}
+	if s.has("lip"):                                          # BW1: from a breakwall, which is higher than its planks
+		L["lip"] = float(s.lip)
+	return L
 
 
 ## The deck of such a line as two rectangles (walkway, head), each [4 Vector2], grown by `extra` and
