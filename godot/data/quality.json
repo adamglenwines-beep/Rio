@@ -12,96 +12,96 @@
   "high": {"word": "High", "tip": "The finest picture, for a strong graphics card.", "set": {"edges": "fine", "size": "full", "shadows": "fine", "soft": "very", "plants": "more", "small": "more"}},
   "now": {"word": "As now", "tip": "The game as it looks when it is first opened.", "set": {}}
  },
- "settings_about": "word = the row's name; tip = what it does; in each choice: word = its button, cost = what it costs the graphics card (heavy, medium, light; '' = nothing to say), do = the numbers. Measured on a GTX 1050 Ti on 19 Dec 2026 at 1920 x 1080: docs/progress/smooth/report.md. The costs in words come from there where it was timed; the others are guesses until the PC is timed (plan O15).",
+ "settings_about": "word = the row's name; tip = what it does; in each choice: word = its button, cost = what it costs the graphics card (heavy, medium, light; '' = nothing to say), do = the numbers. ms = what the choice costs the card in ms a picture over the first (lightest) choice of its row, in three standing views of a grown town: usual (60 m), close (22 m), high (120 m); one setting changed at a time from As now, sun and shadows standing still. Measured on Adam's GTX 1050 Ti on 28 Dec 2026, v1.494, 1920 x 1061 (O15). The word follows the dearest of the three: light under 2 ms, medium under 6, heavy from 6. Not measured: a view of mostly open sea or woods, and what they cost together (High costs 15 to 20 ms more than As now, somewhat more than its parts added up). As now takes 30, 19 and 27 ms in the three views.",
  "settings": {
   "edges": {
-   "about": "msaa: how many samples smooth each edge (0, 2 or 4; 4 to 2 saved 3 to 5 ms). after: 1 = edges smoothed afterwards in the finished picture (SMAA), which is lighter.",
+   "about": "msaa: how many samples smooth each edge (0, 2 or 4). after: 1 = edges smoothed afterwards in the finished picture (SMAA), which is lighter.",
    "word": "Smooth edges", "tip": "How smooth the edges of roofs and walls are.",
    "choices": {
-    "none": {"word": "None", "cost": "light", "do": {"msaa": 0, "after": 0}},
-    "quick": {"word": "Quick", "cost": "light", "do": {"msaa": 0, "after": 1}},
-    "now": {"word": "As now", "cost": "medium", "do": {"msaa": 2, "after": 0}},
-    "fine": {"word": "Fine", "cost": "heavy", "do": {"msaa": 4, "after": 0}}
+    "none": {"word": "None", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"msaa": 0, "after": 0}},
+    "quick": {"word": "Quick", "cost": "light", "ms": [0.8, 0.4, 0.9], "do": {"msaa": 0, "after": 1}},
+    "now": {"word": "As now", "cost": "medium", "ms": [4.9, 2.0, 3.4], "do": {"msaa": 2, "after": 0}},
+    "fine": {"word": "Fine", "cost": "heavy", "ms": [8.9, 3.5, 6.3], "do": {"msaa": 4, "after": 0}}
    }
   },
   "size": {
-   "about": "scale: the town is drawn at this share of the window's width and height and sharpened back up; panels and writing are always at full size. 1 to 0.77 saved 8 to 12 ms.",
+   "about": "scale: the town is drawn at this share of the window's width and height and sharpened back up; panels and writing are always at full size.",
    "word": "Drawing size", "tip": "The town is drawn this large and then stretched to the window. Panels and words stay sharp.",
    "choices": {
-    "half": {"word": "50 %", "cost": "light", "do": {"scale": 0.5}},
-    "two_thirds": {"word": "67 %", "cost": "light", "do": {"scale": 0.67}},
-    "now": {"word": "77 %", "cost": "medium", "do": {"scale": 0.77}},
-    "full": {"word": "100 %", "cost": "heavy", "do": {"scale": 1.0}}
+    "half": {"word": "50 %", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"scale": 0.5}},
+    "two_thirds": {"word": "67 %", "cost": "medium", "ms": [5.5, 3.2, 3.9], "do": {"scale": 0.67}},
+    "now": {"word": "77 %", "cost": "heavy", "ms": [8.9, 5.7, 6.5], "do": {"scale": 0.77}},
+    "full": {"word": "100 %", "cost": "heavy", "ms": [15.9, 10.7, 12.3], "do": {"scale": 1.0}}
    }
   },
   "shadows": {
-   "about": "map: how many dots wide the shadows' own picture is; 0 = no shadows of sun and moon. All shadows together cost 4 to 8 ms; 2048 for 4096 saved under 2 ms.",
+   "about": "map: how many dots wide the shadows' own picture is; 0 = no shadows of sun and moon.",
    "word": "Shadows", "tip": "How sharp the shadows of sun and moon are.",
    "choices": {
-    "off": {"word": "None", "cost": "light", "do": {"map": 0}},
-    "small": {"word": "Coarse", "cost": "medium", "do": {"map": 2048}},
-    "now": {"word": "As now", "cost": "medium", "do": {"map": 4096}},
-    "fine": {"word": "Fine", "cost": "heavy", "do": {"map": 8192}}
+    "off": {"word": "None", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"map": 0}},
+    "small": {"word": "Coarse", "cost": "medium", "ms": [4.1, 4.7, 2.7], "do": {"map": 2048}},
+    "now": {"word": "As now", "cost": "medium", "ms": [4.4, 5.8, 2.8], "do": {"map": 4096}},
+    "fine": {"word": "Fine", "cost": "heavy", "ms": [6.2, 10.8, 3.5], "do": {"map": 8192}}
    }
   },
   "soft": {
-   "about": "filter: how many times each dot looks at the shadows' picture (Godot's numbers: 0 hard, 3 medium, 5 the most). It saved under 2 ms.",
+   "about": "filter: how many times each dot looks at the shadows' picture (Godot's numbers: 0 hard, 3 medium, 5 the most).",
    "word": "Shadow edges", "tip": "How soft the edge of a shadow is.",
    "choices": {
-    "hard": {"word": "Hard", "cost": "light", "do": {"filter": 0}},
-    "now": {"word": "As now", "cost": "light", "do": {"filter": 3}},
-    "very": {"word": "Softest", "cost": "medium", "do": {"filter": 5}}
+    "hard": {"word": "Hard", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"filter": 0}},
+    "now": {"word": "As now", "cost": "light", "ms": [0.8, 0.7, 0.8], "do": {"filter": 3}},
+    "very": {"word": "Softest", "cost": "medium", "ms": [2.8, 2.2, 3.0], "do": {"filter": 5}}
    }
   },
   "corners": {
-   "about": "The soft dark in corners and under eaves (SSAO): 7 to 11 ms close by; from high up the game leaves it out by itself (data/less_painting.json).",
+   "about": "The soft dark in corners and under eaves (SSAO); from high up the game leaves it out by itself (data/less_painting.json).",
    "word": "Dark corners", "tip": "Soft shade in corners and under eaves. Only seen from close by.",
    "choices": {
-    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
-    "now": {"word": "On", "cost": "heavy", "do": {"on": true}}
+    "off": {"word": "Off", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"on": false}},
+    "now": {"word": "On", "cost": "heavy", "ms": [6.4, 3.2, 3.8], "do": {"on": true}}
    }
   },
   "glow": {
-   "about": "The light round lamps and bright things: about 1.5 ms.",
+   "about": "The light round lamps and bright things.",
    "word": "Glow", "tip": "The soft light round lamps and bright things.",
    "choices": {
-    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
-    "now": {"word": "On", "cost": "light", "do": {"on": true}}
+    "off": {"word": "Off", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"on": false}},
+    "now": {"word": "On", "cost": "light", "ms": [1.1, 1.1, 1.0], "do": {"on": true}}
    }
   },
   "clouds": {
    "about": "The drifting shadows of clouds (scripts/cloud_shadows.gd): one sheet over the whole picture, by day.",
    "word": "Cloud shadows", "tip": "Large soft shadows that drift over land and sea by day.",
    "choices": {
-    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
-    "now": {"word": "On", "cost": "light", "do": {"on": true}}
+    "off": {"word": "Off", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"on": false}},
+    "now": {"word": "On", "cost": "light", "ms": [0.5, 0.5, 0.6], "do": {"on": true}}
    }
   },
   "sea": {
    "about": "Numbers of shaders/water.gdshader that take the place of its own. y4_far below 0: no nets of light on the sea floor. peb_fade below 0: pebbles without depth. sea2_on 0: no beds of stones, only sand, rock and weed.",
    "word": "Sea", "tip": "What is seen on the sea floor: stones, pebbles and nets of light. The waves stay.",
    "choices": {
-    "plain": {"word": "Plain", "cost": "light", "do": {"y4_far": [-2.0, -1.0], "peb_fade": [-2.0, -1.0], "sea2_on": 0.0}},
-    "calm": {"word": "Simple", "cost": "medium", "do": {"y4_far": [-2.0, -1.0], "peb_fade": [-2.0, -1.0]}},
-    "now": {"word": "As now", "cost": "heavy", "do": {}}
+    "plain": {"word": "Plain", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"y4_far": [-2.0, -1.0], "peb_fade": [-2.0, -1.0], "sea2_on": 0.0}},
+    "calm": {"word": "Simple", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"y4_far": [-2.0, -1.0], "peb_fade": [-2.0, -1.0]}},
+    "now": {"word": "As now", "cost": "light", "ms": [0.1, 0.0, 0.0], "do": {}}
    }
   },
   "plants": {
    "about": "trees, plants: how far off they are drawn, times what their own data files say (trees 700 m, bushes 260 m, small plants 120 m). grass: [share of the clumps, share of the distance] of the grass close by.",
    "word": "Trees and plants", "tip": "How far off trees, bushes and grass are drawn, and how dense the grass is.",
    "choices": {
-    "less": {"word": "Nearer", "cost": "light", "do": {"trees": 0.7, "plants": 0.5, "grass": [0.35, 0.65]}},
-    "now": {"word": "As now", "cost": "medium", "do": {"trees": 1.0, "plants": 1.0, "grass": [0.7, 0.9]}},
-    "more": {"word": "Further", "cost": "heavy", "do": {"trees": 1.4, "plants": 1.5, "grass": [1.0, 1.0]}}
+    "less": {"word": "Nearer", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"trees": 0.7, "plants": 0.5, "grass": [0.35, 0.65]}},
+    "now": {"word": "As now", "cost": "light", "ms": [0.2, 0.1, 0.2], "do": {"trees": 1.0, "plants": 1.0, "grass": [0.7, 0.9]}},
+    "more": {"word": "Further", "cost": "light", "ms": [0.2, 0.1, 0.4], "do": {"trees": 1.4, "plants": 1.5, "grass": [1.0, 1.0]}}
    }
   },
   "small": {
    "about": "small: how far off flower pots and tufts at walls are drawn, times what their data files say. people: the same for the men in the boats. walkers: metres from the camera beyond which nobody on the lanes is drawn (0 = no end). props: loose things under a metre (jars, baskets) are not drawn once the camera is this many metres from the spot it looks at (0 = always). shapes: how many dots a shape may be off before a finer copy is used (Godot's own copies; 1 = as now).",
    "word": "Things and people", "tip": "How far off small things and people are drawn.",
    "choices": {
-    "less": {"word": "Nearer", "cost": "light", "do": {"small": 0.5, "people": 0.5, "walkers": 220.0, "props": 100.0, "shapes": 2.5}},
-    "now": {"word": "As now", "cost": "medium", "do": {"small": 1.0, "people": 1.0, "walkers": 0.0, "props": 0.0, "shapes": 1.0}},
-    "more": {"word": "Further", "cost": "heavy", "do": {"small": 1.6, "people": 1.5, "walkers": 0.0, "props": 0.0, "shapes": 0.5}}
+    "less": {"word": "Nearer", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"small": 0.5, "people": 0.5, "walkers": 220.0, "props": 100.0, "shapes": 2.5}},
+    "now": {"word": "As now", "cost": "medium", "ms": [3.4, 0.6, 4.1], "do": {"small": 1.0, "people": 1.0, "walkers": 0.0, "props": 0.0, "shapes": 1.0}},
+    "more": {"word": "Further", "cost": "heavy", "ms": [4.9, 0.7, 7.7], "do": {"small": 1.6, "people": 1.5, "walkers": 0.0, "props": 0.0, "shapes": 0.5}}
    }
   },
   "limit": {
