@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.531).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.532).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -91,6 +91,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.530, no stop when a day ends (DAYEND1):** in a town of 270 families the longest picture is 61 to 85 thousandths of a second (cloud), not up to 200. Goods, coin and families are the same.
 - **Godot 4.8, looked into (K6):** the game runs on it without a change and every check passes; the pictures look the same. A little less work for your card (the makers say 5%), rules about 7% faster (cloud). Report: `docs/reports/godot-4.8.md`. The move itself comes when the files are split, as a version of its own.
 - **v1.531, big files split, part 1 (S2):** nothing to see. Every line was moved, none changed; the scripted game ends with the same word.
+- **v1.532, big files split, part 2 (S2):** nothing to see. All six are split; speed and results are the same as in v1.530, measured in turns.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -200,6 +201,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Small faults, decided for you:** the box moves, not your view; a box you are pointing at stays where it is.
 - **Calm water, decided for you:** unloading speeds stay (calm twice, half sheltered a third faster than open water); a wall calms the water once it is finished; a boat goes by the water at its own berth, no longer by that at the town's first dock.
 - **The day's end, decided for you:** the clock waits at sunrise up to 0.3 s longer, while everything keeps moving. A click or a save finishes the day at once.
+
 
 
 ## 3. Not finished
@@ -318,6 +320,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Calm water, what falls short:** some harbours in coves change: calmer on the sheltered side, less calm where the cove faces the waves. A breakwall is still refused in deep water, so in some towns only a short one fits. Not timed on your PC (cloud: no slower).
 - **The day's end, what falls short:** in a town of 630 families the first day after loading still has one picture of about 0.13 s. Not timed on your PC.
 - **Files split, what falls short:** some notes inside the code still name the old file. At 10x the game may be 1% slower, about the size of the noise; it is timed again after the last file.
+- **Files split, part 2, what falls short:** some notes inside the code still name the old file; `docs/code-index.md` finds every function.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -412,6 +415,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | LOOK23C | Ground and piazza, round 3 (not in the game) | Opus 5.6, medium | 8 / 121 | 2.2 | 2 (piazza), 3 (ground) | **316,000** |
 | K6 report | Godot 4.8 looked into | Opus 5.6, medium | 7 / 53 | 0.9 | 1 | **287,000** |
 | v1.531 | S2 | Opus 5.6, medium | 6 / 71 | 0.9 | 1 | **259,000** |
+| v1.532 | S2 | Opus 5.6, medium | 2 / 33 | 0.6 | 1 | **293,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
