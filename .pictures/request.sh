@@ -1,5 +1,6 @@
-AT='/home/user/wt/hand'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-hand'
-LIMIT=2400
+AT='/home/user/wt/dayend'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dayend'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/hand/shot.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/hand_carts.gd' '--shots=2' '--out=/tmp/claude-0/s/694582732614/scratchpad/hand/shots')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/dayend/b270t.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/dayend/run_in.sh' 'town270' 'times' '4' '--qasave=town270')
+export QUIET='900'

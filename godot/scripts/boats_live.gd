@@ -56,7 +56,7 @@ static func _stock_good(g: String) -> bool:
 # ---------------------------------------------------------------- the plan
 
 ## The plan of a town's day is made (field_daily.live_plan): the piles, and the ways to and from them. stores: [[key, spot], ...]; way(a, b) = effort.
-static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: Callable) -> void:
+static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: Callable, breathe := Callable()) -> void:
 	if not bool(cfg().get("on", false)) or StockLive.goods().is_empty():
 		return
 	var T := _sketch(LiveFish.towns.get(tid, {"places": {}, "loads": []}))   # (a plan may be made several times before one is kept, and none may be kept: so it changes nothing)
@@ -78,8 +78,10 @@ static func plan(f, tid: int, w: Dictionary, P: Dictionary, stores: Array, way: 
 	for st in w.get("stalls", []):
 		if bool(st.get("staffed", false)) and int(st.service) < idx.size() and (P.places as Array).has("stall:%d" % int(idx[int(st.service)])):
 			stalls.append(["stall:%d" % int(idx[int(st.service)]), GoodsLive.key_of(str(st.good)), f.services[int(idx[int(st.service)])].at, str(st.get("seller", ""))])
-	_ways_from(f, tid, T, P, stores, stalls, q, way)
-	_ways_to(f, tid, T, w, P, stores, stalls, q, way)
+	await _ways_from(f, tid, T, P, stores, stalls, q, way, breathe)
+	if breathe.is_valid() and await breathe.call():
+		return
+	await _ways_to(f, tid, T, w, P, stores, stalls, q, way, breathe)
 
 
 ## The town as its quay will be when this plan is kept: enough of it to plan by, and nothing in it is the town's own.
@@ -108,39 +110,11 @@ static func _place(P: Dictionary, key: String, spot: Vector2) -> void:
 
 
 static func _link(f, P: Dictionary, from: String, a: Vector2, to: String, b: Vector2, good: String, way: Callable, more := {}) -> void:
-	var li := {"from": from, "to": to, "eff": way.call(a, b), "goods": [good]}
+	var li := {"from": from, "to": to, "eff": way.call(a, b), "cart": f.town_has_carts(int(P.get("tid", 0))) and f._cart_way(a, b), "goods": [good]}
 	if P.has("dock") and not more.has("beasts") and (a == P.quay_at or b == P.quay_at):
 		li["dock"] = true
-	cart_ways(f, P, li, a, b, not more.has("beasts"))
 	li.merge(more, true)
 	P.links.append(li)
-
-
-## Whether carts can go this way (li.eff is known), and how far it is for them: the town's own ("cart", "eff_cart"), and the hand carts of the dockhouse's men (HC1: "hand_cart"). Asked again when the way gets
-## another end (PlotField._lay_stores).
-static func cart_ways(f, P: Dictionary, li: Dictionary, a: Vector2, b: Vector2, on_foot := true) -> void:
-	li["cart"] = f.town_has_carts(int(P.get("tid", 0))) and f._cart_way(a, b)
-	li.erase("hand_cart")
-	li.erase("eff_cart")
-	if li.has("dock") and int(P.dock.men) > 0 and bool(RealCarry.cfg.handcart.on) and not is_inf(float(li.eff)) and f._cart_way(a, b):
-		li["hand_cart"] = f._cart_eff(a, b)
-	if (bool(li.cart) or li.has("hand_cart")) and on_foot:
-		li["eff_cart"] = li.hand_cart if li.has("hand_cart") else f._cart_eff(a, b)   # (N5b: a cart's own way)
-
-
-## HC1: the lanes have changed. Who is out with a hand cart where a cart can no longer go (stairs were built, a lane was taken away) leaves it standing and goes on by hand with all he has: nobody takes a cart up or
-## down steps, and nothing is lost. Next time he sets off as the new plan says.
-static func hand_carts(f, T: Dictionary) -> void:
-	for ld in T.loads + T.get("returns", []):
-		if str(ld.who) != "handcart":
-			continue
-		var stops: Array = ld.path.map(func(p): return str(p[0])) if ld.has("path") else [str(ld.from), str(ld.to)]
-		for i in range(1, stops.size()):
-			var a = f.live_spot(stops[i - 1], T)
-			var b = f.live_spot(stops[i], T)
-			if a != null and b != null and not (a as Vector2).is_equal_approx(b) and not f._cart_way(a, b):
-				ld["who"] = "person"
-				break
 
 
 ## What may be landed here: by the routes that come here, the trading ship and the outposts, and whatever lies there already.
@@ -178,7 +152,7 @@ static func _named(f, tid: int, store: String) -> String:
 
 
 ## From the quay: stone and the like to the store house nearest to it, food and the other day's goods to the stalls that sell them.
-static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array, stalls: Array, q: Vector2, way: Callable) -> void:
+static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array, stalls: Array, q: Vector2, way: Callable, breathe := Callable()) -> void:
 	P["tid"] = tid
 	P["quays"] = []
 	var by_quay := StockLive.by_way(stores, q, way)
@@ -189,6 +163,8 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 		P.quays.append(key)
 		var named := by_quay.filter(func(s): return t != "" and key_at(s[1]).trim_prefix(Q) == str(t))
 		for g in L[t]:
+			if breathe.is_valid() and await breathe.call():
+				return
 			var to: Array = named
 			if to.is_empty() and not _stock_good(g):
 				to = stalls.filter(func(s): return s[1] == GoodsLive.key_of(g)).map(func(s): return [s[0], s[2], s[3]])
@@ -209,6 +185,8 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 					home[f.house_id(h)] = h
 			var known := {}
 			for S in P.shoppers:
+				if breathe.is_valid() and await breathe.call():
+					return
 				known[str(S.fam)] = true
 				if home.has(str(S.fam).get_slice("/", 0)):
 					_shop_here(S, key, float(way.call(home[str(S.fam).get_slice("/", 0)].m, q)), foods)
@@ -234,7 +212,7 @@ static func _shop_here(S: Dictionary, key: String, eff: float, foods: Array) -> 
 
 
 ## To the quay: for each route, for the trading ship, for a founding boat.
-static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, stalls: Array, q: Vector2, way: Callable) -> void:
+static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, stalls: Array, q: Vector2, way: Callable, breathe := Callable()) -> void:
 	var from_all: Array = stores if not stores.is_empty() else [[StockLive.HEAP, P.heap_at]]
 	var left := {}                                             # what the day's sum leaves over of the day's goods: so much may be sent off
 	for g in w.get("goods", {}):
@@ -243,6 +221,8 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 	P["left_over"] = left
 	var docks: Dictionary = f.docks_by_town()
 	for r in Routes.from_town(tid):
+		if breathe.is_valid() and await breathe.call():
+			return
 		var g := str(r.good)
 		if Routes.is_coin(g):
 			continue

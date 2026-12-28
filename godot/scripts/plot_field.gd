@@ -347,16 +347,24 @@ func _re_settle(by_parts: bool) -> void:
 				_rest_ground()
 				plots.houses = houses_was, "the families' day"],
 			[_trades_ahead.bind(houses_new), "the families' day", "trades ahead"],      # O4
-			[func():
-				plots.houses = houses_new
-				_rest_day()
-				plots.houses = houses_was, "the families' day"],
+			# DAYEND1 (28 Dec 2026): and the families' look itself in three: the trades, the needs, what follows from them (all at once: 0.1 s in a town of 630 families)
+			[_with_houses.bind(houses_new, _rest_day_trades), "the families' day", "trades"],
+			[_with_houses.bind(houses_new, _households_needs), "the families' day", "needs"],
+			[_with_houses.bind(houses_new, _rest_day_after), "the families' day", "after the needs"],
 			[func():
 				plots.houses = houses_new
 				_rest_drawing(t0, t1), "the families' day"],
 		]
 		return
 	_refresh_rest(t0, t1)
+
+
+## One part of the families' day, with the new houses in their places only for as long as it lasts.
+func _with_houses(houses_new: Array, part: Callable) -> void:
+	var houses_was: Array = plots.houses
+	plots.houses = houses_new
+	part.call()
+	plots.houses = houses_was
 
 
 ## V3: what the rules still have to work out of the last rebuild is done at once (its drawing goes on over the next frames).
@@ -414,12 +422,25 @@ func _rest_ground() -> void:
 
 ## 2. The towns' trades and the families' needs.
 func _rest_day() -> void:
+	_rest_day_trades()
+	_households_needs()
+	_rest_day_after()
+
+
+var _levels_were := ""
+func _rest_day_trades() -> void:
 	var _fz := Time.get_ticks_usec()
-	var lv_before := str(households.house_levels) if households != null else ""
+	_levels_were = str(households.house_levels) if households != null else ""
 	if _sites_due:                                          # W1
 		_clicked_before()
-	_households_turn()
-	if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
+	_households_trades()
+	FreezeLog.part("the families' day", _fz)
+
+
+func _rest_day_after() -> void:
+	var _fz := Time.get_ticks_usec()
+	_households_after()
+	if households != null and str(households.house_levels) != _levels_were:   # U1: a house moved up in this look
 		_level_floors()
 		_floors()
 	if _sites_due:                                          # W1: the houses have had theirs
@@ -667,8 +688,13 @@ func walk_facts() -> Dictionary:
 			_cart_ways = {}
 			_way_cache = {}
 			_led_near = {}
+			_way_ends = {}
+			_way_unsure = {}
 		_forget_ways(feet().look_blocks())
+		var another: bool = _walk.is_empty() or key != int(_walk.walk_key)
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
+		if another or not KeptWays.land.is_empty():
+			KeptWays.give_land(self)                            # LD1: just loaded: the ways the save brought along
 	return _walk
 
 
