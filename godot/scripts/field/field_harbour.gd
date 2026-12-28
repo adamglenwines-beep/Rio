@@ -2715,6 +2715,48 @@ func raise_dockhouse(s: Dictionary) -> String:
 	return ""
 
 
+## SH1: what a store house's next level costs and what the town has of it: [[good ("coin"), need, have], ...]; [] = it has no higher level.
+func store_cost(s: Dictionary) -> Array:
+	var out := []
+	var b := Towns.book(int(s.get("town", 0)))
+	var c := StoreRules.next_cost(str(s.kind), int(s.get("level", 1)))
+	if str(s.kind) == "dockhouse" and int(s.get("level", 1)) < (harbour_cfg().dockhouse.levels as Array).size():
+		var L: Dictionary = harbour_cfg().dockhouse.levels[int(s.get("level", 1))]
+		c = {"stone": int(L.stone), "coin": int(L.coin)}
+	for g in c:
+		out.append([str(g), int(c[g]), int(b.purse) if g == "coin" else int(b.stock.get(g, 0))])
+	return out
+
+
+## SH1: raise a store house one level, paid from its town's purse and stock. "" or why not.
+func raise_store(s: Dictionary) -> String:
+	var tid := int(s.get("town", 0))
+	if str(s.kind) == "dockhouse":
+		if Towns.active != tid:
+			call("show_town", tid)
+		var said := raise_dockhouse(s)
+		live_replan(tid)
+		return said
+	var C := store_cost(s)
+	if C.is_empty() or s.has("site"):
+		return "it is at its top level"
+	for q in C:
+		if int(q[2]) < int(q[1]):
+			return "it takes %d %s and the town has %d" % [int(q[1]), str(q[0]), int(q[2])]
+	var b := Towns.book(tid)
+	for q in C:
+		if q[0] == "coin":
+			b.purse = int(b.purse) - int(q[1])
+		else:
+			Stock.take(b, str(q[0]), int(q[1]), "building", true)
+		Records.note(tid, str(q[0]), "building", int(q[1]))
+	s["level"] = int(s.get("level", 1)) + 1
+	_save_services()
+	services_changed()
+	live_replan(tid)
+	return ""
+
+
 ## The boatyard's free upgrade (Adam, 18 Dec 2026): the level 2 look (Z3). No cost, no way back, looks only.
 func raise_boatyard(s: Dictionary) -> String:
 	if int(s.get("level", 1)) >= 2:

@@ -106,7 +106,7 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 		var own := _carriers(near, 1)
 		var U := {"key": key_of(at), "spot": at, "kind": kind, "takes": r.takes, "makes": int(r.makes[good]), "good": good, "n": 1, "lands": [house], "hour": hour}
 		P.works.append(U)
-		most[good] = int(r.most) if not Limits.on else int(Limits.of(book).limits.get(good, r.most))
+		most[good] = int(r.most) if not Limits.on else int(book.get("limits", {}).get(good, r.most))
 		_bring(T, P, stores, U, r.takes, str(r["in"]), way, own, reserves)
 		var goals: Array = StockLive.by_way(stores, at, way) if not stores.is_empty() else [[StockLive.HEAP, P.heap_at]]
 		if P.has("book") and not stores.is_empty() and Choices.steers(P.book, "land:" + house.get_slice("#", 0)):   # O12: where the player lets it go

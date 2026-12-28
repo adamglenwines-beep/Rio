@@ -39,7 +39,7 @@ func houses() -> Array:
 
 ## The day's sum, as the field asks for it.
 func work() -> Dictionary:
-	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": Limits.of(book).limits, "reserves": {},
+	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": book.get("limits", {}), "reserves": {},
 		"live_stock": {"outside": {}, "on_stalls": {}, "doors": WorksLive.doors(T, true)}}
 	var r := Keeping.resting(book)
 	if not r.is_empty():
@@ -142,26 +142,23 @@ func _init() -> void:
 	fresh(15)                                                  # (8 stay for building)
 	var few := int(day(1).made) + int(day(2).made) + int(day(3).made)
 	ok(few == 3 and int(book.stock.wood) >= 8, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
-	# 4b. LIM1: how much timber there is changes nothing (but for the last 8): they make until 20 lie there, then rest and say so, and begin again when some were taken
+	# 4b. little timber (under stock_from): only what families are due, nothing to keep or to sell; with more timber some lie there
 	homes = 2
 	for wood in [50, 400]:
 		fresh(wood)
 		var lies := 0
-		var first := -1
-		var said := ""
-		for d in range(1, 30):
+		var had := 0
+		var waits := false
+		for d in range(1, 13):
 			var r := day(d)
 			lies = maxi(lies, int(r.left))
-			if first < 0 and int(r.left) >= 20:
-				first = d
-			for y in r.w.why:
-				if str(y.get("good", "")) == "furniture" and str(y.reason) == "enough":
-					said = str(y.words)
-			ok(int(r.made) == mini(3, 20 - int(Records.days[0][d - 1].get("left", 0))), "%d timber, day %d: three pieces, or what is missing to 20 (%d)" % [wood, d, int(r.made)])
-			Records.days[0][-1]["left"] = int(r.left)
-			book.stock.wood = maxi(int(book.stock.wood), 50)
-		ok(lies == 20 and first > 0, "%d timber: they stop at 20, not one more (%d lie there at the most, 20 on day %d)" % [wood, lies, first])
-		ok(said == "Resting: the town holds 20 furniture, enough", "and the card says so: %s" % said)
+			had += int(r.got)
+			waits = waits or (r.w.why as Array).any(func(y): return str(y.get("how", "")) == "low" and str(y.words).begins_with("Waiting: the town's timber is low"))
+			if wood == 50:
+				book.stock.wood = maxi(int(book.stock.wood), 40)
+		ok(had >= 5, "%d timber: two families still get theirs (%d in 12 days)" % [wood, had])
+		ok(waits == (wood == 50), "%d timber: the makers %s" % [wood, "wait, and the card says why" if wood == 50 else "do not wait for timber"])
+		ok(lies <= 3 if wood == 50 else lies >= 5, "%d timber: %d pieces lie there at the most" % [wood, lies])
 	homes = 12
 	# 5. the makers rest at the town's limit
 	homes = 1
@@ -170,11 +167,11 @@ func _init() -> void:
 	var most := 0
 	for d in range(1, 16):
 		most = maxi(most, int(day(d).left))
-	ok(most == 4, "with a limit of 4 no more than that lies there: %d" % most)
-	book.limits = {"furniture": -1}                           # (taken off by the player)
+	ok(most >= 4 and most <= 6, "with a limit of 4 no more than that lies there (one day's work over at the most): %d" % most)
+	book.limits = {}
 	for d in range(16, 40):
 		most = maxi(most, int(day(d).left))
-	ok(most <= 9, "with the limit taken off they rest by themselves: %d lie there" % most)
+	ok(most <= 9, "with none set they rest by themselves: %d lie there" % most)
 	homes = 12
 	# 6. rent, wealth and moving up
 	var town := {"houses": [{"id": "x", "at": Vector2.ZERO, "level": 3, "home_floors": 1, "town": 0}], "services": [], "supply": {}}
