@@ -160,7 +160,7 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 		var gaps := {}
 		var reach := float(cfg.roads.get("gap_most", 60.0))
 		for i in hh._p.size():
-			if (hh.links()[i][0] as PackedInt32Array).size() != 1:
+			if (hh._nb[i][0] as PackedInt32Array).size() != 1:
 				continue
 			var near := {}
 			for j in hh._p.size():
@@ -208,8 +208,8 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 				continue
 			if hk_b.has(i):
 				best = minf(best, d + float(hk_b[i]))
-			var nb: PackedInt32Array = hh.links()[i][0]
-			var ne: PackedFloat32Array = hh.links()[i][1]
+			var nb: PackedInt32Array = hh._nb[i][0]
+			var ne: PackedFloat32Array = hh._nb[i][1]
 			for k in nb.size():
 				var nd := d + ne[k]
 				if nd < float(dl.get(nb[k], INF)):

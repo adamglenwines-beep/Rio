@@ -124,7 +124,7 @@ func _cart(a: Vector2, b: Vector2) -> bool:
 	for k in H._p.size():
 		if H._pz[k] == -1 and (j < 0 or H._p[k].distance_to(b) < H._p[j].distance_to(b)):
 			j = k
-		if H._pz[k] >= 0 and not H.links()[k][0].is_empty() and (i < 0 or H._p[k].distance_to(a) < H._p[i].distance_to(a)):
+		if H._pz[k] >= 0 and not H._nb[k][0].is_empty() and (i < 0 or H._p[k].distance_to(a) < H._p[i].distance_to(a)):
 			i = k
 	return i >= 0 and j >= 0 and not is_inf(H.spread([[i, 0.0]], 0.2)[0][j])
 
