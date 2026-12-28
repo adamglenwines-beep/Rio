@@ -865,6 +865,8 @@ func _find_ways(list: Array) -> void:
 	var breathe := func() -> bool: return _ways_pace.over() and await _ways_pace.gone("ways", me)
 	while not list.is_empty():
 		await way_ahead(list[-1][0], list[-1][1], breathe)
+		if not _ways_pace.lost("ways", me, since) and _land_ways.has(_way_key(list[-1][0], list[-1][1])):
+			way_effort(list[-1][0], list[-1][1])                # N5c: and how much effort it is, which the plan asks next: all of them together took 0.12 s of the plan
 		if _ways_pace.lost("ways", me, since):      # (somebody else's list has begun)
 			return
 		list.pop_back()
@@ -1403,6 +1405,8 @@ func _play_tick(delta: float, played := false) -> void:
 	var frame := Engine.get_process_frames()
 	_tick_whole = (delta > 0.25 and not played) or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
 	_tick_frame = frame
+	if _tick_whole and town_behind():                         # N5c (in play the rules wait for the drawing: _rules_wait)
+		finish_rules()
 	GameClock.go(delta, _tick_whole)
 	if not _day_parts.is_empty():
 		GameClock.stand()
@@ -1511,9 +1515,19 @@ var _day_told := ""                         # what it has to say
 var _day_note := ""
 
 func _input(e: InputEvent) -> void:
+	if town_behind() and _is_act(e):                          # N5c: the player does the next thing: first the town follows the last one
+		finish_rules()
 	if _day_parts.is_empty() or not (e is InputEventKey or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE)):
 		return
 	finish_day()
+
+
+## N5c: may this key or button do something to the town? (Not: the pointer moves, the wheel, the view turned, moved or tilted, Shift or Control held.)
+const VIEW_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_TAB]
+func _is_act(e: InputEvent) -> bool:
+	if e is InputEventMouseButton:
+		return e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not e.alt_pressed or e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed
+	return e is InputEventKey and e.pressed and not e.echo and (e.ctrl_pressed or e.meta_pressed or not e.keycode in VIEW_KEYS) and not e.keycode in [KEY_CTRL, KEY_META, KEY_SHIFT, KEY_ALT]
 
 
 ## All that is left of the day's end, now.
