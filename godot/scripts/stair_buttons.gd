@@ -53,14 +53,17 @@ func _fill() -> void:
 				for k: String in S[1]:
 					var b := Button.new()
 					b.name = "Stairs_%s_%s" % [S[0], k]
-					b.icon = load("res://ui/stairs/%s.svg" % k)
-					b.expand_icon = true
-					b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					var pic_ := TextureRect.new()                         # (as large as the button lets it: a button's own picture keeps wide margins)
+					pic_.texture = load("res://ui/stairs/%s.svg" % k)
+					pic_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					pic_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+					pic_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					pic_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(px * 0.12))
+					b.add_child(pic_)
 					b.focus_mode = Control.FOCUS_NONE
 					b.custom_minimum_size = Vector2(px, px)
 					b.tooltip_text = str(W[k])
 					GameUI.style_button(b, str(plan.now.sh[S[0]]) == k)
-					b.add_theme_constant_override("icon_max_width", int(px * 0.72))
 					b.pressed.connect(func(): plan.choose(S[0], k))
 					buttons["%s %s" % [S[0], k]] = b
 					row.add_child(b)
