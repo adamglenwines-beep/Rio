@@ -481,6 +481,8 @@ the pictures back: 2 minutes. The result is the same picture. How: `tools/ci/pic
 The project smooths edges with 2 samples; the cloud's drawing program knows 1 or 4. At 2 it leaves out the corner shade (SSAO) and reads the picture of depths as empty,
 so everything that is laid over the finished picture by its depth (cloud shadows) falls in the wrong place or not at all. **For such pictures start with `--samples=4`**; they take longer, so ask for a few views only.
 A real card has 2 samples and does both. What rests on the depth picture has to be looked at once on Adam's PC.
+**Since Godot 4.8 (v1.533) the depths are read rightly here at 2 samples too**, so the cloud shadows lie where they should (measured 28 Dec 2026: the place each dot was taken for, painted in
+colours, was flat sea with 4.7.2 and the true island with 4.8). **Pictures of a 4.7.2 version beside a 4.8 one: take both at 4 samples**, or 10 to 30 % of the dots differ for this reason alone.
 
 ## A run in the cloud can hang as the game closes (seen 24 to 26 Dec 2026)
 With the software card (llvmpipe) a game that has made all its pictures sometimes does not end, or ends with an abort (rc 134; v1.339 always). The pictures are good. Give every run a time limit and judge it by its pictures and
@@ -515,3 +517,14 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - **Godot's simpler copies take whole leaf cards off a tree**, because a card is only two triangles. It showed from about 300 m at High, 150 m at As now and 60 m at Low. This is the one exception to "do not build hand-made far copies": leaves get a copy of our own (every other card, 1.41 times as large).
 - **A front and a back card can be stored once** and drawn from both sides (`cull_disabled` and `if (!FRONT_FACING) NORMAL = -NORMAL`): the same look for half the triangles.
 - A mesh rebuilt with `add_surface_from_arrays` leaves Godot's own copies behind, so no import setting is needed.
+
+## From Godot 4.7.2 to 4.8 (K6, measured 28 Dec 2026; the whole story: `docs/reports/godot-4.8.md`)
+- No script had to change. The scripted game gives the same word on both, so the rules come out the same to the last number.
+- **`.import` files:** the first import by 4.8 adds 1 to 3 lines to those of pictures and models (`compress/high_quality_mode`, `mipmaps/preserve_alpha_test_coverage`, `mipmaps/alpha_test_threshold`,
+  `mesh_library/create_categories_from_hierarchy`), all "as before". A new picture or model imported by 4.7.2 lacks them: import once with 4.8 and commit what it adds. No `.uid` file changes.
+- `project.godot` is not touched by `--import`. Opening the editor's window writes it anew, in its own order and without our comments; 4.7.2 does that as well. Throw such a change away.
+- **The way back works:** 4.7.2 opens a folder that 4.8 has imported, imports nothing again, plays, and loads a town saved by 4.8 (tried without a window).
+- Each engine draws the same view twice alike to the last dot (`--fixed-fps 60`, paused). Between the two, at 4 samples, 1 to 4 % of the dots differ by more than 8 of 255 and some 0.01 to 0.02 % by more than 24: the grain
+  of ground, rock, quay and roofs.
+- The rules take about 7 % less computing (3.34 to 3.09 ms a picture on the late save, five turns in the cloud). A picture drawn without a card takes as long as before.
+- **Which engine runs what:** `tools/run/godot_pick.sh` stands in for the command `godot` and looks at `config/features` in `project.godot`: "4.7" gets 4.7.2, all else 4.8. So old beside new needs nothing special.
