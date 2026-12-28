@@ -10,6 +10,7 @@ const Plants := preload("res://scripts/gap_plants.gd")
 var f: PlotField
 var _root: Node3D = null
 var _floors := {}                           # what one is made of -> its node
+var _known := {}                            # what its edges were found by -> its edges
 var _tiles := {}                            # the piece of ground -> [what stands there, its node]
 
 static var _pieces := {}                    # a thing in one colouring -> [[mesh with its materials, its place in the thing], ...]
@@ -25,6 +26,7 @@ func clear() -> void:
 		_root.queue_free()
 	_root = null
 	_floors = {}
+	_known = {}
 	_tiles = {}
 
 
@@ -41,8 +43,11 @@ func draw() -> void:
 	StoneWall.ready()
 	LaneStone.ready()
 	var keep := {}
+	var seen := {}
 	for m in Fills.made:
-		var edges := _edges(m)
+		var by := _by(m)
+		seen[by] = _known[by] if _known.has(by) else _edges(m)
+		var edges: Array = seen[by]
 		var key := hash([m.at, m.fill, m.floors, m.steps, m.rows, edges, StoneWall.style, LaneStone.plants.size()])
 		if _floors.has(key):
 			keep[key] = _floors[key]
@@ -52,7 +57,27 @@ func draw() -> void:
 	for key in _floors:
 		(_floors[key] as Node).queue_free()
 	_floors = keep
+	_known = seen
 	_things()
+
+
+## All that its edges are made by: when it is the same, they are not looked for again.
+func _by(m: Dictionary) -> int:
+	var box: Rect2 = Quay.box_of(m.floors[0].poly)
+	for F in m.floors:
+		box = box.merge(Quay.box_of(F.poly))
+	var near := box.grow(3.0)
+	var key := [m.at, m.fill, m.floors, m.steps, f._lane_ys_key, Terraces.version]
+	for h in f.plots.houses:
+		if near.grow(12.0).has_point(h.m) and near.intersects(Quay.box_of(PackedVector2Array(h.poly))):
+			key.append(h.poly)
+	for s in f.services:
+		if near.grow(20.0).has_point(s.at):
+			key.append([s.at, s.kind, s.get("pad_y", 0.0), s.get("yaw", 0.0)])
+	for p in Levelling.stands:
+		if near.grow(float(p.r)).has_point(p.at):
+			key.append([p.at, p.y])
+	return hash(key)
 
 
 ## The edges of its floors: [[a, b, the ground outside at a, at b, which floor, what: 0 nothing, 1 = a wall down, 2 = a low wall that holds what is higher], ...]

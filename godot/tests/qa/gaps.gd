@@ -285,15 +285,62 @@ func run(m_) -> void:
 	G.Fills.from_save(save)
 	f.refresh(false)
 	f.finish_steps()
-	say(JSON.stringify(G.Fills.to_save()) == was and G.Fills.made.size() == built.size(), "saved and loaded: the same (%.1f kB)" % (was.length() / 1024.0))
-	# a click's cost
+	var again: String = JSON.stringify(JSON.parse_string(JSON.stringify(G.Fills.to_save())))
+	for i in mini(was.length(), again.length()):
+		if was[i] != again[i]:
+			print("Gaps: differs: %s | %s" % [was.substr(maxi(0, i - 60), 100), again.substr(maxi(0, i - 60), 100)])
+			break
+	say(again == was and G.Fills.made.size() == built.size(), "saved and loaded: the same (%.1f kB)" % (was.length() / 1024.0))
+	# a click's cost, and what every click pays that changes the ground (a ramp's too): a new look at the town
+	var plain := []
+	var after := []
+	var own_ms := []
 	for q in large.slice(0, 6):
 		var t0 := Time.get_ticks_usec()
-		G.build("court", G.ground.look(spot(q), 1.0e6))
-		var t1 := Time.get_ticks_usec()
+		f.refresh(false)
+		plain.append((Time.get_ticks_usec() - t0) / 1000.0)
 		f.finish_steps()
-		times.append((t1 - t0) / 1000.0)
-	spread_of("a click that fills one (its own picture)", times)
+		await frames(2)
+		var g: Dictionary = G.ground.look(spot(q), 1.0e6)
+		if not g.has("poly"):
+			continue
+		G.ground.plan(g)
+		t0 = Time.get_ticks_usec()
+		G.furnish(G.Fills.cfg.fills.court, g, G.surroundings(g.at), 1)
+		own_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+		t0 = Time.get_ticks_usec()
+		if QA.has("fine"):
+			FreezeLog.fine_on = true
+			FreezeLog.fine_parts = {}
+		G.build("court", g)
+		times.append((Time.get_ticks_usec() - t0) / 1000.0)
+		if QA.has("fine"):
+			var parts_: Dictionary = FreezeLog.fine_parts
+			var names := parts_.keys()
+			names.sort_custom(func(a, b): return parts_[a] > parts_[b])
+			print("Gaps: ms of the click by part: ", names.slice(0, 14).map(func(n): return "%s %.0f" % [n, parts_[n] / 1000.0]))
+		for i in 60:
+			t0 = Time.get_ticks_usec()
+			await m.get_tree().process_frame
+			after.append((Time.get_ticks_usec() - t0) / 1000.0)
+	for again in 2:
+		var t0 := Time.get_ticks_usec()
+		G.view.draw()
+		print("Gaps: ms the drawing of %d filled gaps when nothing changed: %.1f" % [G.Fills.made.size(), (Time.get_ticks_usec() - t0) / 1000.0])
+	for m_ in G.Fills.made.slice(-3):
+		var t0 := Time.get_ticks_usec()
+		var e: Array = G.view._edges(m_)
+		var t1 := Time.get_ticks_usec()
+		G.view._floor(m_, e).free()
+		var t2 := Time.get_ticks_usec()
+		print("Gaps: ms one of %d m2: its edges %.1f, its stones and paving %.1f" % [m_.area, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0])
+	spread_of("a new look at the town, nothing changed", plain)
+	spread_of("choosing what stands there", own_ms)
+	spread_of("a click that fills one", times)
+	spread_of("the pictures after it", after)
+	if OS.get_cmdline_user_args().has("--clicks"):
+		m.get_tree().quit()
+		return
 	# the Delete tool, a building over one, a plot over one
 	f.set_tool("delete")
 	var n: int = G.Fills.made.size()

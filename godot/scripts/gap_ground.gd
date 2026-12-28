@@ -53,7 +53,7 @@ func look(p: Vector2, most_ms := 3.0) -> Dictionary:
 		var t0 := Time.get_ticks_usec()
 		_gather()
 		_w.stage += 1
-		if Time.get_ticks_usec() + (Time.get_ticks_usec() - t0) > until and int(_w.stage) < STAGES or most_ms < 100.0 and int(_w.stage) == STAGES:
+		if Time.get_ticks_usec() + (Time.get_ticks_usec() - t0) > until and int(_w.stage) < STAGES or most_ms < 100.0 and int(_w.stage) in [3, 4, STAGES]:
 			return {"wait": true}                                    # (each part takes about as long as the one before it)
 	if not _gap.is_empty() and _gap.has("poly") and Geometry2D.is_point_in_polygon(p, _gap.poly) and not _gap.has("part"):
 		_gap_for = p                                             # (still in the same gap)
