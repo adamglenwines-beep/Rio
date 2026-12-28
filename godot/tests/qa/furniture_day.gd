@@ -5,8 +5,6 @@ const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
 var fails := 0
-var _at_five := {}                           # how each family stood late in the afternoon that was still due
-var _asked := {}                             # the families in yesterday's plan of who goes for furniture
 
 
 func ok(yes: bool, what: String) -> void:
@@ -21,8 +19,6 @@ func run(main) -> void:
 		m.get_viewport().disable_3d = true
 	Play.ready()
 	Play.cfg["autosave"] = false
-	Trades.ready()
-	Trades.cfg.trades.furniture_maker.uses["stock_from"] = 0   # (28 Dec 2026: only the fetching is judged here; that no spare pieces are made while timber is low is a rule Adam takes away)
 	m.sun_follows = false
 	m._set_time(10.0)
 	await _frames(6)
@@ -70,26 +66,15 @@ func run(main) -> void:
 		await _frames(1)
 	var b := Towns.book(tid)
 	var days := int(QA.arg("days", "16"))
-	var since := {}                                            # a family that lacks one -> for how many sunrises running
-	var long := 0
 	for d in days:
 		_day()
 		_say(tid, d)
-		since = _still(tid, since)
-		if d >= 6:                                               # (the makers begin with nothing: a week to catch up)
-			for id in since:
-				if int(since[id]) > 1 and int(LiveFish.there(LiveFish.towns[tid]).get("furniture", 0)) > 0:
-					long += 0 if str(_at_five.get(id, "")).contains('"food"') else 1   # (its grown-up was out buying food until the evening: it goes the next day)
-					print("Furniture: (%s goes without for the %dth sunrise; at 17:00 it %s)" % [id, int(since[id]), str(_at_five.get(id, "was not in the plan"))])
 		await _frames(1)
-	# (28 Dec 2026: this asked for as many pieces a day as are wanted. A house that has just moved up asks at sunrise and has its piece by the evening, so one short is no fault; one that goes without while
-	# pieces lie ready is: families with no food for the day never went)
-	ok(long == 0, "nobody goes without for a second day while pieces lie ready (%d times)" % long)
 	var T: Dictionary = LiveFish.towns[tid]
 	var got := _sum(tid, "bought", days)
 	ok(got > 0 and _sum(tid, "made", days) >= got, "pieces are made (%d) and fetched (%d)" % [_sum(tid, "made", days), got])
 	var n: Dictionary = f.need_tally([tid], "furniture")
-	ok(int(n.got) >= mini(int(n.wanted) - ceili(since.size() / float(Furniture.lasts("furniture"))), 3 * _makers(tid)), "%d a day are wanted, %d got (%d families make 3 each)" % [int(n.wanted), int(n.got), _makers(tid)])
+	ok(int(n.got) >= mini(int(n.wanted), 3 * _makers(tid)), "%d a day are wanted, %d got (%d families make 3 each)" % [int(n.wanted), int(n.got), _makers(tid)])
 	ok(LiveFish.balance(T).ok, "every crate is somewhere")
 	var hm = f.plots.houses.filter(func(h): return h.kind != "annex" and f.house_id(h) == ids[0])[0] if not ids.is_empty() else null
 	if hm != null:
@@ -153,18 +138,8 @@ func run(main) -> void:
 
 
 func _day() -> void:
-	var was := 24.0
 	for i in 160:
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 160.0)
-		if was < 17.0 and f.live_hour() >= 17.0:                 # (after the last look at who goes: how each family stands that is still due)
-			var T: Dictionary = LiveFish.towns[int(Towns.active)]
-			_at_five = {}
-			for e in T.plan.get("fetch", {}).get("furniture", []):
-				if Furniture.due(T, "furniture", str(e[0])):
-					_at_five[str(e[0])] = "%s, crates in its larder %d, on the road %s; pieces at its doors %s" % ["has been shopping" if T.shopped.has(e[0]) else "has not been shopping", LiveFish._larder_n(T, str(e[0])),
-						str(T.loads.filter(func(ld): return str(ld.get("fam", "")) == str(e[0])).map(func(ld): return ["piece" if ld.has("piece") else "food", str(ld.leg), snappedf(float(ld.left), 0.1), snappedf(float(ld.arrive), 0.1)])),
-						str((e[1] as Array).map(func(o): return LiveFish.held_food(T, str(o[1]), "furniture")))]
-		was = f.live_hour()
 
 
 func _sum(tid: int, why: String, days: int) -> int:
@@ -205,23 +180,6 @@ func _lacking(tid: int) -> String:
 					if not can.keys().any(func(k): return str(k).begins_with(str(hid) + "/")):
 						far += 1
 	return "%d families lack one, %d of them out of reach" % [n, far]
-
-
-## Who lacks one now, and for how many sunrises running (of those whom the day's plan knows: a house that moves up at sunrise is in the next day's).
-func _still(tid: int, was: Dictionary) -> Dictionary:
-	var out := {}
-	var known := _asked
-	_asked = {}
-	for e in LiveFish.towns[tid].plan.get("fetch", {}).get("furniture", []):
-		_asked[str(e[0])] = true
-	for hid in f.fam_by_house:
-		if int(f.house_town.get(hid, -1)) == tid:
-			for i in f.fam_by_house[hid].size():
-				var fam: Dictionary = f.fam_by_house[hid][i]
-				if fam.needs.has("furniture") and not bool(fam.needs.furniture.met):
-					var id := "%s/%d" % [str(hid), i]
-					out[id] = int(was.get(id, 0)) + 1 if known.has(id) else 1
-	return out
 
 
 func _state(tid: int) -> Array:

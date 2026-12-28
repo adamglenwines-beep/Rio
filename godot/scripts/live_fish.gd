@@ -241,7 +241,6 @@ static func place_gone(i: int, instead := -1, other := {}) -> Array:
 					now[no.call(str(k))] = had[k]
 			T[what] = now
 		WhoCarries.renumber(T, no)
-		StoreRules.renumber(T, no)                                # SH1
 		var P: Dictionary = T.get("plan", {})                     # (the plan itself is made anew as soon as the day's sum has been; until then)
 		if P.is_empty():
 			continue
@@ -261,9 +260,6 @@ static func place_gone(i: int, instead := -1, other := {}) -> Array:
 				L["to"] = ""
 			if L.has("near"):                                       # (the stalls nearer than that, which get theirs first, have other numbers now too; so have the lists below)
 				L["near"] = (L.near as Array).map(func(q): return [q[0], no.call(str(q[1]))] + q.slice(2)).filter(func(q): return q[1] != "")
-			if L.has("others"):
-				L["others"] = (L.others as Array).map(func(q): return [no.call(str(q[0])), q[1]]).filter(func(q): return q[0] != "")
-				L["far"] = (L.far as Array).map(func(q): return [q[0], no.call(str(q[1])), q[2]]).filter(func(q): return q[1] != "")
 		for g in P.get("sellers", {}):
 			P.sellers[g] = (P.sellers[g] as Array).map(func(k): return no.call(str(k))).filter(func(k): return k != "")
 		var caps := {}
@@ -438,31 +434,6 @@ static func _take(list: Array, n: int, good := "") -> Array:
 		if int(b[0]) <= 0:
 			list.remove_at(i)
 	return out
-
-
-## The same, the freshest first and none landed before day `from`: seafood that is to be good still when its boat is there.
-static func _take_fresh(list: Array, n: int, good: String, from: int) -> Array:
-	var out := []
-	for i in range(list.size() - 1, -1, -1):
-		var b: Array = list[i]
-		if n <= 0 or food_of(b) != good or int(b[1]) < from:
-			continue
-		var t := mini(n, int(b[0]))
-		out.append([t, int(b[1])] if b.size() < 3 else [t, int(b[1]), str(b[2])])
-		b[0] = int(b[0]) - t
-		n -= t
-		if int(b[0]) <= 0:
-			list.remove_at(i)
-	return out
-
-
-## How many crates of a food lie here that were landed on day `from` or later.
-static func held_fresh(T: Dictionary, key: String, good: String, from: int) -> int:
-	var n := 0
-	for b in T.places.get(key, []):
-		if food_of(b) == good and int(b[1]) >= from:
-			n += int(b[0])
-	return n
 
 
 ## T5: the food of a crate (the old lists hold fish only).
@@ -790,25 +761,11 @@ static func _boat_leg(T: Dictionary, e: LiveDay.Land, D: LiveDay, t: float) -> v
 			rest += _to_the_near(T, e, s, n - rest, D, t)
 			n = D.have(e.key)[""] - e.keep
 	n -= rest
-	var must := 0
-	if e.limited and n > 0 and not WhoCarries.any_free(T, e.groups, t):   # (nobody could go anyway: he is asked again when somebody is free)
-		return
-	if e.limited and n > 0:                                    # SH1: what the store house takes, and only full loads
-		var stops := StoreRules.door_full(T, D, e)
-		var open := StoreRules.room(T, D, e.to, e.good, stops)
-		if open <= 0:
-			_elsewhere(T, e, n, D, t, stops)
-			return
-		rest = maxi(rest, D.have(e.key)[""] - e.keep - open)
-		n = mini(n, open)
-		must = _must(T, D, e.key, e.to, e.good, n, stops, t)
 	while n > 0 and WhoCarries.any_free(T, e.groups, t):
 		var helped: bool = t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001
 		var more := Rounds.beside_land(T, D, e) if D.rounds and Rounds.roomy(e.groups, n, T.busy, t) else []   # O6: a neighbour's goods may go along
-		var c := WhoCarries.choose(T, e.groups, n, not bool(L.get("landed", false)), t, helped, null, "", "", more, must)
+		var c := WhoCarries.choose(T, e.groups, n, not bool(L.get("landed", false)), t, helped, null, "", "", more)
 		if c == null:
-			if must > 0:
-				D.waits_for(e.to, e.good, e.key)
 			return
 		if not more.is_empty():
 			var got := Rounds.share_out(D, e, more, c, mini(n, c.room), n, Callable())
@@ -816,69 +773,11 @@ static func _boat_leg(T: Dictionary, e: LiveDay.Land, D: LiveDay, t: float) -> v
 				var by := got.map(func(q): return _take(T.places[q[0].key], int(q[1])))
 				Rounds.send(T, D, got, by, c.kind, WhoCarries.first_free(T, c, t), t)
 				n = D.have(e.key)[""] - e.keep
-				if e.limited:
-					for q in got:
-						StoreRules.sent(T, D, e.to, q[0].good)
-					n = mini(n, StoreRules.room(T, D, e.to, e.good, StoreRules.door_full(T, D, e)))
 				continue
 		_send(T, _take(T.places[e.key], mini(n, c.room)), e.key, e.to, float(L.eff if c.kind != "cart" else L.get("eff_cart", L.eff)), c.kind, WhoCarries.first_free(T, c, t), t, {"at": L.at})
 		n = D.have(e.key)[""] - e.keep - rest
-		if e.limited:
-			StoreRules.sent(T, D, e.to, e.good)
 		if e.to_heap:
 			n = mini(n, StockLive.room_at(T, e.to, e.good))
-
-
-## SH1: must the carrier who fills this store house be full (WhoCarries.choose: must)?
-static func _must(T: Dictionary, D: LiveDay, from: String, store: String, good: String, n: int, stops: bool, t: float) -> int:
-	return 0 if StoreRules.part(T, D, from, store, good, stops, t) else 2 if n >= load_of("person", good) else 1
-
-
-## SH1: the store house these n crates are meant for takes no more of them now: the next nearest that does, else the stalls that sell it, as much as their families still want. Else they wait: at the maker's door,
-## in the boat.
-static func _elsewhere(T: Dictionary, e: LiveDay.Land, n: int, D: LiveDay, t: float, stops: bool) -> void:
-	for o in e.others:
-		var open := StoreRules.room(T, D, o[0], e.good, stops)
-		if open > 0:
-			n = mini(n, open)
-			var must := _must(T, D, e.key, o[0], e.good, n, stops, t)
-			while n > 0 and WhoCarries.any_free(T, e.groups, t):
-				var c := WhoCarries.choose(T, e.groups.filter(func(g): return g.kind != "cart" and not WhoCarries.is_given(g)), n, not bool(e.L.get("landed", false)), t, t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001, null, "", "", [], must)
-				if c == null:
-					break
-				var k := mini(n, c.room)
-				_send(T, _take(T.places[e.key], k), e.key, o[0], float(o[1]), c.kind, WhoCarries.first_free(T, c, t), t, {"at": e.L.at})
-				StoreRules.sent(T, D, o[0], e.good)
-				n -= k
-			D.waits_for(o[0], e.good, e.key)
-			break
-		StoreRules.waits(T, D, o[0], e.good, e.key)
-	for s in e.far:
-		if n <= 0:
-			break
-		n -= maxi(0, _went_near(T, e, s, n, D, t))
-	while n > 0 and not e.far.is_empty() and WhoCarries.any_free(T, e.groups, t):   # what is left goes to the stall that has least of it, as the store houses send it on without a bound too
-		var best := []
-		for s in e.far:
-			var has: int = D.have(s[1]).get(e.good, 0) + D.on_road(s[1] + "|" + e.good)
-			if _cap_left(T, s[1], e.good, "sent") > 0 and (best.is_empty() or has < int(best[0])):
-				best = [has, s]
-		if best.is_empty():
-			break
-		var c := WhoCarries.choose(T, e.groups.filter(func(g): return g.kind != "cart" and not WhoCarries.is_given(g)), n, not bool(e.L.get("landed", false)), t, t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001)
-		if c == null:
-			break
-		var k := mini(mini(n, c.room), _cap_left(T, best[1][1], e.good, "sent"))
-		_cap_note(T, best[1][1], e.good, "sent", k)
-		_send(T, _take(T.places[e.key], k), e.key, best[1][1], float(best[1][0]), c.kind, WhoCarries.first_free(T, c, t), t, {"at": e.L.at})
-		n -= k
-	StoreRules.waits(T, D, e.to, e.good, e.key)
-
-
-static func _went_near(T: Dictionary, e: LiveDay.Land, s: Array, n: int, D: LiveDay, t: float) -> int:
-	var was: int = D.have(e.key)[""]
-	_to_the_near(T, e, s, n, D, t)
-	return was - D.have(e.key)[""]
 
 
 ## O11: up to n crates of a landing go to a stall that is nearer than the store house they are meant for, if it needs them: what its families still want today; and of goods that keep, a day's sale more, so
@@ -954,7 +853,7 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array[LiveDay
 			var n := 0
 			for g in e.goods:
 				if n < e.most:
-					items.append_array(_take(T.places[e.from], e.most - n, g) if e.fresh < 0 else _take_fresh(T.places[e.from], e.most - n, g, e.fresh))
+					items.append_array(_take(T.places[e.from], e.most - n, g))
 					n = _sum(items)
 			if items.is_empty():
 				continue
@@ -995,7 +894,7 @@ static func _goes_round(T: Dictionary, D: LiveDay, e: LiveDay.Way, c: WhoCarries
 	var items := []
 	for q in got:
 		var o: LiveDay.Way = q[0]
-		items.append(_take(T.places[o.from], int(q[1]), o.good) if o.fresh < 0 else _take_fresh(T.places[o.from], int(q[1]), o.good, o.fresh))
+		items.append(_take(T.places[o.from], int(q[1]), o.good))
 		_cap_note(T, o.to, o.good, "sent", int(q[1]))
 		StockLive.sent(T, o, items[-1])
 		if not o.cap.is_empty():                                 # (as in _store_legs)
@@ -1016,9 +915,9 @@ static func _link_goes(T: Dictionary, e: LiveDay.Way, D: LiveDay, t: float) -> W
 	var all: bool = e.supply and n < D.have(e.from).get(e.good, 0)   # (step 5: no more than that is wanted there, so nobody waits for more to come)
 	var helped: bool = (not e.own or t >= WorksLive.fetch_hour(T, e.wait, e.good) - 0.0001) and (not e.late or t >= BoatsLive.fetch_hour(T, e.from, e.good) - 0.0001)   # (step 7: late = it has lain on the quay for so long)
 	e.more = Rounds.beside(T, D, e, n) if D.rounds and Rounds.roomy(e.groups, n, T.busy, t) else []   # O6: what else he could take along
-	var c := WhoCarries.choose(T, e.groups, n, false, t, helped, null if all else D, e.from, e.good, e.more, _must(T, D, e.from, e.to, e.good, n, false, t) if e.limited else 0)
+	var c := WhoCarries.choose(T, e.groups, n, false, t, helped, null if all else D, e.from, e.good, e.more)
 	if c != null:
-		e.most = mini(c.room, _cap_free(T, e.cap, "sent") if e.fill < 0 and not e.limited else n)
+		e.most = mini(c.room, _cap_free(T, e.cap, "sent") if e.fill < 0 else n)
 	return c
 
 
@@ -1030,19 +929,12 @@ static func wanted(T: Dictionary, e: LiveDay.Way, D: LiveDay) -> int:
 		n += there.get(g, 0) - e.leave - (int(T.waiting.get(e.from + "|" + g, 0)) if e.fill >= 0 else 0)   # (step 7: what the neighbours or a shopper on the way have a claim to)
 	if n <= 0:
 		return 0
-	if e.limited:                                              # SH1: from a quay, the heap, a building site to a store house
-		n = mini(n, StoreRules.room(T, D, e.to, e.good, true))
-		if n <= 0:
-			StoreRules.waits(T, D, e.to, e.good, e.from)
-			return 0
 	if not e.cap.is_empty():
 		n = mini(n, _cap_free(T, e.cap, "sent"))                  # K3: no more than its market may sell in a day
 	if e.fill >= 0:                                            # O11 step 4: plain cloth, luxuries, salted fish: the stall is filled up to so many, the rest stays in the stock
 		n = mini(n, maxi(0, e.fill - D.have(e.to).get(e.good, 0) - D.on_road(e.to_key)))   # (StockLive.wanted)
 		if n <= 0:
 			D.sated[e.to_key] = true                               # (step 5: all that is wanted there lies there or is on its way: not asked again until something changes)
-		if n > 0 and e.fresh >= 0:
-			n = mini(n, held_fresh(T, e.from, e.good, e.fresh))
 		if n > 0 and e.keep_back > 0:                            # step 5: what the player keeps back stays
 			n = mini(n, StockLive.spare(T, e.good, e.keep_back))
 	return n
@@ -1608,13 +1500,6 @@ static func close_day(T: Dictionary) -> Dictionary:
 	for g in T.get("had", {}):
 		(goods.get_or_add(g, {}) as Dictionary)["kept_in"] = int(T.had[g])
 	var whole := T.has("had")
-	if whole:                                                 # (what the families buy of each food in a day: BoatsLive leaves them so much)
-		var sells: Dictionary = T.get_or_add("sells", {})
-		for g in RealCarry.cfg.fish.foods:
-			var last: Array = sells.get_or_add(g, [])
-			last.append(int((goods.get(g, {}) as Dictionary).get("bought", 0)))
-			if last.size() > int(BoatsLive.cfg().sells_days):
-				last.pop_front()
 	T["had"] = now
 	T["told"] = {}
 	var of: Dictionary = T.get("told_of", {})

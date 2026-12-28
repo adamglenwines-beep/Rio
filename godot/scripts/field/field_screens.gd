@@ -1205,7 +1205,7 @@ func close_picker() -> void:
 	terraces().picked = 0
 	if picker:
 		picker.visible = false
-		for nm in ["DockCard", "HomeCard", "StoreCard"]:                      # UI1, UI3, UI4: closed, nothing of the new cards is left to work anything out
+		for nm in ["DockCard", "HomeCard"]:                      # UI1, UI3: closed, nothing of the new cards is left to work anything out
 			var big := picker_box.get_node_or_null(nm)
 			if big != null:
 				picker_box.remove_child(big)
@@ -1229,8 +1229,6 @@ func _fill_picker() -> void:
 		if terraces().picked > 0 and not Terraces.wall(terraces().picked).is_empty():   # K7: a wall's card too
 			open_terrace(Terraces.wall(terraces().picked))
 			return
-		if picker_box.has_node("StoreCard"):                      # UI4
-			return
 		if picker_box.has_node("DockCard"):                       # UI1: so does the dock's; it looks for itself whether its dock still stands
 			return
 		if carrier_open.is_empty():                              # RC5: a carrier's card stays open when the town is worked out again
@@ -1246,10 +1244,9 @@ func _fill_picker() -> void:
 	picker.grow_horizontal = Control.GROW_DIRECTION_END
 	picker.grow_vertical = Control.GROW_DIRECTION_END
 	_card_for = house_id(h)
-	var first := not picker_box.has_node("HomeCard")
-	HomeCard.open(self, picker_box, h)
-	if first:                                                # (after it: the store's or the dock's card, closed by it, puts the frame back)
+	if not picker_box.has_node("HomeCard"):
 		picker.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	HomeCard.open(self, picker_box, h)
 	picker.visible = true
 	picker.reset_size()
 
@@ -1361,36 +1358,9 @@ func open_new_town(tid: int, dock = null) -> void:
 	open_dock_card(dock if dock != null and services.any(func(s): return is_same(s, dock)) else _dock_of(tid), tid)
 
 
-## UI4: the store house's own card (scripts/cards/store_card.gd); the dockhouse, a store too, has the same.
-func open_store_card(s: Dictionary) -> void:
-	picked = null                                            # (the house card, if it was open, is closed)
-	terraces().picked = 0
-	carrier_open = {}
-	_card_for = ""
-	for c in picker_box.get_children():
-		picker_box.remove_child(c)
-		c.queue_free()
-	picker_box.custom_minimum_size.x = 0
-	var plain := picker.get_theme_stylebox("panel")
-	picker.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	Households.ready()
-	if Towns.active != int(s.get("town", 0)):
-		show_town(int(s.get("town", 0)))
-	popup_at = Vector3(s.at.x, height(s.at.x, s.at.y) + 2.0, s.at.y)
-	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	picker.grow_horizontal = Control.GROW_DIRECTION_END
-	picker.grow_vertical = Control.GROW_DIRECTION_END
-	StoreCard.open(self, picker_box, s).tree_exiting.connect(func() -> void: picker.add_theme_stylebox_override("panel", plain))
-	picker.visible = true
-	picker.reset_size()
-
-
 ## The pop-up for a placed building (U1): what it is, whom it serves, and a button to delete it.
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
-		return
-	if StoreRules.on() and StoreRules.is_kind(str(s.kind)) and not s.has("site") and LiveFish.on() and LiveFish.towns.has(int(s.get("town", 0))):   # UI4
-		open_store_card(s)
 		return
 	if is_dock_card(s):                                        # UI1: a card of its own (scripts/cards/dock_card.gd)
 		open_dock_card(s, int(s.get("town", 0)))
@@ -2874,8 +2844,6 @@ func plots_of(tid: int) -> Array:
 ## The line that goes with the chosen tool, for the game's tool bar (U1).
 func tool_hint() -> String:
 	var t := ""
-	if deliver_view != null and not deliver_view.job.is_empty():   # UI4
-		return str(deliver_view.job.ask)
 	if deliver_view != null and deliver_view.is_open():       # O12
 		return DeliverView.W("ask").replace("{good}", Records.name_of(deliver_view.good).replace(" (placeholder)", "").to_lower())
 	if tool == "draw" and cart_mode and drawing.is_empty():   # carts plan D1
