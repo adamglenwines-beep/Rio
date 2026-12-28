@@ -1460,6 +1460,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Numbers: `data/ground.json`, `use`, `two`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`. Check: `tests/qa/ground_use.gd`.
 - Pictures, the oldest, the first round and now: `docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg` and `look2b-2-close-by.jpg`.
 
+## v1.524 · Trees keep their leaves from high up
+- From high up the trees keep their leaves. At As now, Medium and Low the cypresses had lost their foot, and the carobs, figs, olives and oleanders had gone thin or bare.
+- The reason: Godot makes simpler copies of every model for far away, and for trees it threw leaves out. Those copies are no longer used for leaves.
+- It costs your graphics card nothing: each leaf was stored twice, front and back. Now it is stored once and drawn from both sides, so the leaves of these trees need half the triangles.
+- Very far off every other leaf is left out and the others are drawn larger, so that the tree stays just as full. When this starts, and how much larger: `thin` in `godot/data/trees.json`.
+- Close by, and at High from your usual height, the trees look as before. They stand where they stood.
+- The stone pine, the lemon, the bushes and the flowers in pots did not have this fault and are as they were.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
