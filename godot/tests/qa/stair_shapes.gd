@@ -21,22 +21,8 @@ func calm() -> void:
 	await frames(3)
 
 
-func run(m_) -> void:
-	m = m_
-	f = m.field
-	P = m.play("play_test")
-	await frames(12)
-	m.get_viewport().disable_3d = true
-	f.finish_steps()
-	await frames(6)
-	for t in Towns.books:
-		Towns.book(int(t)).stock["stone"] = 80
-	var only := QA.arg("only", "walk,clicks,change,ramp,speed").split(",")
-	if not loading.is_empty():
-		await _loaded()
-		print("Shapes: %d wrong" % bad)
-		m.get_tree().quit(0 if bad == 0 else 1)
-		return
+## A quay where the town has none, and the tool.
+func quay_() -> void:
 	if f.quays().standing().is_empty():                          # (a town without a quay gets one)
 		for pts in [[Vector2(103, 4), Vector2(107, 14), Vector2(106, 25), Vector2(101, 35)], [Vector2(103, -38), Vector2(110.5, -37), Vector2(110.5, -23), Vector2(104, -22)]]:
 			if f.quays().build(f.quays().look(pts)) == "":
@@ -55,6 +41,25 @@ func run(m_) -> void:
 		f.quays_changed()
 		f.refresh(false)
 		await calm()
+
+
+func run(m_) -> void:
+	m = m_
+	f = m.field
+	P = m.play("play_test")
+	await frames(12)
+	m.get_viewport().disable_3d = true
+	f.finish_steps()
+	await frames(6)
+	for t in Towns.books:
+		Towns.book(int(t)).stock["stone"] = 80
+	var only := QA.arg("only", "walk,clicks,change,ramp,speed").split(",")
+	if not loading.is_empty():
+		await _loaded()
+		print("Shapes: %d wrong" % bad)
+		m.get_tree().quit(0 if bad == 0 else 1)
+		return
+	await quay_()
 	ok(await P._in_press("Logistics_stairs"), "the button Stairs is picked with the mouse")
 	f.stairs().patience_ms = 1000.0
 	for kind in QA.arg("kinds", "pad,quay,lane,terrace").split(","):

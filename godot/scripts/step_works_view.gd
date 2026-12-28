@@ -363,7 +363,7 @@ func _stones(w: Dictionary, N: Dictionary) -> void:
 	for c in (N.pegs as Node3D).get_children():                    # each peg is pulled out when the stones come to it
 		QuayLaying.at_turn(c, minf(lay.peg(c.get_meta("a")), lay.peg(c.get_meta("b"))), true)
 	N.things = QuayLaying.turned(N.pegs) + QuayLaying.turned(root)   # (ST2: and the pieces of an iron rail)
-	if w.has("own"):                                              # ST2: laid over the steps that stand and serve till then: a hair in front of those, so that the two never flicker
+	if w.what == "stairs" and w.has("own"):                      # ST2: laid over the steps that stand and serve till then: a hair in front of those, so that the two never flicker
 		root.position = Vector3(w.F.way.x, 1.0, w.F.way.y) * 0.006
 
 

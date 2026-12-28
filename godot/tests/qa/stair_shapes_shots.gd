@@ -19,14 +19,8 @@ func run(m_) -> void:
 	print("Shapes: the town stands")
 	for t in Towns.books:
 		Towns.book(int(t)).stock["stone"] = 60
-	if QA.has("high"):
-		for q in f.quays().standing():
-			q.y_deck = float(q.y_deck) + 1.5
-		f.quays_changed()
-		f.refresh(false)
-		await calm()
+	await quay_()
 	f.stairs().patience_ms = 1000.0
-	f.set_tool("logistics")
 	f.ramps().on = false
 	f.stairs().pick(true)
 	QA.prep(m, 15.0)
