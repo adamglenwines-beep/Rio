@@ -1085,6 +1085,11 @@ func _report(ms: int, plan_done: bool) -> bool:
 			if int(row.day) % int(C.print_every) == 0 or int(row.day) == 1:
 				line.append("d%d %d" % [int(row.day), p])
 	print("Fresh start: coin curve of %s (purse at the end of the day): %s" % [str(Towns.book(home).name), ", ".join(line)])
+	var by_day := []
+	for row in curve:
+		if row.towns.has(home) and int(row.day) % int(C.print_every) == 0:
+			by_day.append("d%d %d/%d/%d" % [int(row.day), int(row.towns[home].families), int(row.towns[home].rent), int(row.towns[home].wood)])
+	print("Fresh start: families/rent/timber: %s" % ", ".join(by_day))
 	# late income: the days after the plan is finished, nothing left to buy
 	var late := 0.0
 	var n_late := 0
