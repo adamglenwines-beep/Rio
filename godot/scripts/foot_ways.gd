@@ -352,21 +352,32 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 func led_round(way: PackedVector2Array, cart := false) -> PackedVector2Array:
 	var had: Dictionary = _done[int(cart)]
 	if not had.has(way):
-		var w := round_houses(round_pans(way if cart else round_terraces(way)))
-		if had.size() > 4000:
-			had.clear()
-		had[way] = [w, led]
+		_climbed = false
+		var w := way if cart else round_terraces(way)
+		var wide := _climbed
+		var p := round_pans(w)
+		_keep_done(way, cart, round_houses(p), wide or p != w)
 	led = had[way][1]
 	return had[way][0]
 
 
-var _done := [{}, {}]                                           # on foot, and for a cart: the way as the lanes gave it -> [as it is gone, `led`]
+## `wide`: it was led round a terrace or a salt pan, for which far more ground was looked at than it goes over: any change anywhere drops it.
+func _keep_done(way: PackedVector2Array, cart: bool, w: PackedVector2Array, wide: bool) -> void:
+	var had: Dictionary = _done[int(cart)]
+	if had.size() > 4000:
+		had.clear()
+	had[way] = [w, led, wide]
+
+
+var _climbed := false                                          # the last _round_them found a terrace's wall in its way
+var _done := [{}, {}]                                           # on foot, and for a cart: the way as the lanes gave it -> [as it is gone, `led`, wide]
 var _places := {}                                               # what those ways hang on: the hash of a lane, a building, levelled ground -> the box round it
+var _done_turn := 0                                             # goes up whenever some of them are dropped
 var _places_for := 0                                            # and what all of them hang on together
 
 ## What has come, gone or changed since the last time: the ways near it are not known any more.
 func _look_done() -> void:
-	var all := hash([Terraces.mark(), f.plots.half_w, f.stairs().gaps() if Terraces.some else [], _seen, solid_key, SaltPans.list, cfg])
+	var all := hash([Terraces.mark(), f.plots.half_w, f.stairs().gaps() if Terraces.some else [], _seen, SaltPans.list.map(func(s) -> Vector2: return s.at), cfg])
 	var now := {}
 	for i in f.plots.lines.size():
 		var pts := PackedVector2Array(f.plots.lines[i].pts)
@@ -374,10 +385,11 @@ func _look_done() -> void:
 			now[hash([pts, f.plots.paths[i].closed, f.lane_ys[i] if i < f.lane_ys.size() else null])] = _box(pts, 3.0)
 	for P in f.pads_still() + Levelling.stands:
 		now[hash(P)] = Rect2(P.at, Vector2.ZERO).grow(float(P.r) + 1.5)
-	for S in _blocks:
+	for S in _blocks + _solid:
 		now[hash(S)] = (S[0] as Rect2).grow(1.5)
 	if all != _places_for:
 		_done = [{}, {}]
+		_done_turn += 1
 	else:
 		var other := []
 		for k in now:
@@ -387,8 +399,12 @@ func _look_done() -> void:
 			if not now.has(k):
 				other.append(_places[k])
 		if not other.is_empty():
+			_done_turn += 1
 			for had: Dictionary in _done:
 				for way in had.keys():
+					if had[way][2]:
+						had.erase(way)
+						continue
 					var box := _box(way).merge(_box(had[way][0]))
 					if (had[way][1] as Rect2).has_area():
 						box = box.merge(had[way][1])
@@ -398,12 +414,26 @@ func _look_done() -> void:
 	_places_for = all
 
 
-## The same search a little at a time, for who has the time: afterwards round_terraces has it at once. `breathe` is asked now and then: it waits for the next picture
+## The same search a little at a time, for who has the time: afterwards led_round has it at once. `breathe` is asked now and then: it waits for the next picture
 ## when this one's time is up, and says true when the work is not wanted any more. (One long way round a grown town's terraces took 0.3 to 0.4 s in the cloud.)
-func round_terraces_ahead(way: PackedVector2Array, breathe: Callable) -> void:
-	if _done[0].has(way):
+func led_ahead(way: PackedVector2Array, cart: bool, breathe: Callable) -> void:
+	if (_done[int(cart)] as Dictionary).has(way):
 		return
-	await _round_houses(round_pans(await _round_them(way, breathe)), breathe)
+	var turn := _done_turn
+	var over := [false]
+	var wait := func() -> bool:
+		over[0] = over[0] or await breathe.call()
+		return over[0]
+	_climbed = false
+	var w: PackedVector2Array = way if cart else await _round_them(way, wait)
+	if over[0]:
+		return
+	var wide := _climbed
+	var p := round_pans(w)
+	wide = wide or p != w
+	w = await _round_houses(p, wait)
+	if not over[0] and turn == _done_turn:                     # (nothing has changed meanwhile that a way hangs on)
+		_keep_done(way, cart, w, wide)
 
 
 func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
@@ -416,11 +446,14 @@ func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Arr
 			from = i if from < 0 else from
 			to = i + 1
 	if from < 0:
+		_climbed = false
 		return way
+	_climbed = true
 	if from == 0 and to < way.size() - 1:                      # it begins on the terrace: the same the other way round
 		var back := way.duplicate()
 		back.reverse()
 		back = await _round_them(back, breathe)
+		_climbed = true
 		back.reverse()
 		return back
 	var ends := []                                             # where the way may be left: [spot, height, metres gone so far, the last point of the way before it]
@@ -442,6 +475,7 @@ func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Arr
 	var key := hash([way, Terraces.mark(), solid, f.plots.half_w])
 	if not _led.has(key):                                      # (a search takes a while: the same one again only when something in its way has changed)
 		var found: Dictionary = await _round_walls(way[to], ends, box, solid, breathe)
+		_climbed = true                                          # (another way may have been asked for while this one waited)
 		if found.has("given_up"):
 			return way
 		if _led.size() > 200:
@@ -482,15 +516,9 @@ func round_houses(way: PackedVector2Array) -> PackedVector2Array:
 	return _round_houses.call(way, Callable())
 
 
-## The same search a little at a time (round_terraces_ahead): afterwards round_houses has it nearly at once.
-func round_cart_ahead(way: PackedVector2Array, breathe: Callable) -> void:
-	if _done[1].has(way):
-		return
-	await _round_houses(round_pans(way), breathe)
-
-
 func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
 	led = Rect2()
+	var looked := Rect2()
 	if way.size() < 2:
 		return way
 	var H: Dictionary = cfg.houses
@@ -528,7 +556,7 @@ func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2A
 			var r: Dictionary = await _round_from(way[to], ends, breathe)
 			if r.has("given_up"):
 				return was
-			led = r.seen if led.size == Vector2.ZERO else led.merge(r.seen)
+			looked = r.seen if looked.size == Vector2.ZERO else looked.merge(r.seen)
 			if not r.has("pts"):
 				at = from                                          # (no way round: look further back)
 			else:
@@ -541,6 +569,7 @@ func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2A
 			if at < 1:
 				break
 		way.reverse()
+	led = looked                                               # (at the very end: another way may have been asked for while this one waited)
 	return way
 
 
@@ -947,7 +976,7 @@ func rise_of(a: Vector2, b: Vector2, enough := INF) -> float:
 ## The least effort from `a` to one of `goals` ([spot, height, metres gone before it, ...]) over open ground inside `box`, through no house (`walls`), up nothing that
 ## rises more than rise[1] metres in a metre, and what rises more than rise[0] only where every gentler way is much longer; not along the very edge of a terrace where
 ## there is room. {goal, pts} or {}. Squares of 1 m; at his terraces every step is looked at closely.
-## `breathe`: as in round_terraces_ahead; {given_up} = it said so.
+## `breathe`: as in led_ahead; {given_up} = it said so.
 func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: Callable) -> Dictionary:
 	if goals.is_empty():
 		return {}

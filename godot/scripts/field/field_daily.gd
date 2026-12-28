@@ -869,11 +869,16 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 		_fn = FreezeLog.fine("way: by the lanes", _fn)
 		w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 		_fn = FreezeLog.fine("way: shorter", _fn)
-		_land_ways[key] = feet().led_round(w)
-		if feet().led.has_area():
-			_led_near[key] = feet().led
+		_way_found(key, w)
 		FreezeLog.fine("way: round terraces", _fn)
 	return _land_ways[key]
+
+
+## The way `w` that the lanes give (track_way), led round what stands in it, is the one for this pair of ends.
+func _way_found(key: String, w: PackedVector2Array) -> void:
+	_land_ways[key] = feet().led_round(w)
+	if feet().led.has_area():
+		_led_near[key] = feet().led
 
 
 ## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? (With a third word where a cart is to go: "can" = _cart_way, "cart" = cart_way.) It is called with a straight line in the place of each of them, and what it
@@ -898,7 +903,7 @@ func ways_missing(who: Callable) -> Array:
 	return _ways_wanted
 
 
-## One such way found ahead, a little at a time (`breathe`: FootWays.round_terraces_ahead). If the lanes or the ground change meanwhile nothing is kept.
+## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
 func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
 	if _land_ways.has(_way_key(a, b)):
@@ -906,9 +911,9 @@ func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	var w := Movers.route(walk_map(), a, b)
 	w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
 	var seen := _walk_seen
-	await feet().round_terraces_ahead(w, _as_long_as(seen, breathe))
-	if _walk_marks() == seen:
-		track_way(a, b)
+	await feet().led_ahead(w, false, _as_long_as(seen, breathe))
+	if _walk_marks() == seen and seen == _walk_seen:
+		_way_found(_way_key(a, b), w)
 
 
 ## The same for a cart (cart_way).
@@ -921,7 +926,7 @@ func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	if w.size() < 2:                                           # (it goes as those on foot do)
 		await way_ahead(a, b, breathe)
 	else:
-		await feet().round_cart_ahead(w, _as_long_as(seen, breathe))
+		await feet().led_ahead(w, true, _as_long_as(seen, breathe))
 	if _walk_marks() == seen:
 		cart_way(a, b)
 
