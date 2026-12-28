@@ -675,6 +675,8 @@ func _kit_site(root: Node3D, poly: Array, mid: Vector2, y0: float, top: float, h
 	var front: Dictionary = by_len[0] if not by_len.is_empty() else {}
 	if not front.is_empty():                                  # what the builders left by the longest wall
 		var kinds := ["StoneStack", "MortarTub", "TimberStack", "SandHeap", "Wheelbarrow", "TilePile"]
+		if BuildLive.on():                                      # (O11: stone, timber and tiles only when they have come: SitePiles)
+			kinds = ["MortarTub", "Wheelbarrow", "SandHeap"]
 		var seed := int(absf((h.m as Vector2).x * 13.0 + (h.m as Vector2).y * 7.0))
 		for k in 2:
 			var along := 0.25 + 0.5 * k

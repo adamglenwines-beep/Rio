@@ -70,6 +70,10 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
+	var piles := SitePiles.new()                               # O11: what has come to a building site
+	piles.name = "SitePiles"
+	piles.field = self
+	add_child(piles)
 	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
 	anglers.name = "Anglers"
 	anglers.field = self
