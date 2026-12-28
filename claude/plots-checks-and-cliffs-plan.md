@@ -513,7 +513,8 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 
 ## Frame rate: the target (Adam, 28 Dec 2026, 12:12 pm: "whatever is industry standard is a good target to aim for")
 - **60 frames a second on an ordinary gaming PC of today**, in a full-grown town. Not testable on his PC or in the cloud: it needs someone with such a PC.
-- **On his own old PC (i7-3770, GTX 1050 Ti): a steady 30 is the floor to work towards**, and no standing still (Claude's pick; 30 is what the makers of Cities: Skylines II name as their target). Measured at 1x speed with the clock running, in one of his late towns.
+- **On his own old PC (i7-3770, GTX 1050 Ti): never under 30 in a late, full-grown town, and 40 is better** (Adam, 28 Dec, 1:27 pm: "sounds good. 40 is even better - and this comes from late game more so than early game"). No standing still. Measured at 1x speed with the clock running, in one of his late towns; an early town proves little.
+- **He updated his graphics driver on 28 Dec at about 1:27 pm.** Speed tests on his PC from before and after that do not compare fairly: run the old and the new version again on the new driver before saying one is faster.
 - This is a goal for speed jobs and for O15's report, not a new job. O15 says how far off each of the two is.
 
 ## Part S: from the talk on Foundation and Manor Lords (Adam, 28 Dec 2026, 10:39 am: "Love all your other points! Approved")
