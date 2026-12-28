@@ -68,7 +68,7 @@
  },
  "rounds": {
   "about": "O6 (28 Dec 2026, Adam: 'they could carry 4 fish, 4 lemons, 4 salted fish'): one trip to several places (scripts/rounds.gd). on: false = one place a trip, as before. stops: places at most on one round. near_m: so many metres apart at most, as the crow flies, or on_way_m: at most so many metres off the way to another. near_each: of each place only its nearest few are looked at (each pair is a way to be found). detour: how much of a trip of its own one more stop may cost, by who goes (0.5 = half; people only where it costs next to nothing).",
-  "on": false, "stops": 3, "near_m": 60.0, "on_way_m": 10.0, "near_each": 4,
+  "on": true, "stops": 3, "near_m": 60.0, "on_way_m": 10.0, "near_each": 4,
   "detour": {"child": 0.05, "person": 0.05, "mule": 0.5, "cart": 0.5}
  },
  "live_foods": {
