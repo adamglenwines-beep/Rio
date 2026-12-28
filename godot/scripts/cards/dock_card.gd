@@ -136,7 +136,16 @@ func _process(delta: float) -> void:
 		close()
 		return
 	_said_top()
-	page.look()
+	if page.look():                                           # UI5: made anew under a mouse that lies still: what it points at says its word again
+		_point_again.call_deferred()
+
+
+func _point_again() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame                            # (the new rows are laid out first)
+	if is_inside_tree() and is_visible_in_tree():
+		get_viewport().update_mouse_cursor_state()
 
 
 ## Free and owned boats of each kind, and the berths in use.

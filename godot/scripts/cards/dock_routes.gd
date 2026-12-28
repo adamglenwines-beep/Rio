@@ -40,12 +40,14 @@ func _state() -> String:
 	return str([bits, DockFacts.no_new(f, card.tid), Chart.version, f.town_sites().keys(), DockFacts.no_boat(f, card.tid, str(picked().get("boat", "gozzo")))])
 
 
-func look() -> void:
+## Whether the page was made anew.
+func look() -> bool:
 	rows = DockFacts.routes(f, card.tid)
 	if _state() != _said:
 		fill()
-		return
+		return true
 	_boats()
+	return false
 
 
 # ---- the list ----

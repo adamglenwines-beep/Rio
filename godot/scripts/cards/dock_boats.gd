@@ -70,12 +70,14 @@ func _state() -> String:
 	return str(bits)
 
 
-func look() -> void:
+## Whether the page was made anew.
+func look() -> bool:
 	_look_up()
 	if _state() != _said:
 		fill()
-		return
+		return true
 	_boats()
+	return false
 
 
 func _why_no_order() -> String:
@@ -134,8 +136,10 @@ func _list() -> void:
 
 
 func _into_sight(b: Control) -> void:
+	if not card.is_inside_tree():                              # (closed again at once)
+		return
 	await card.get_tree().process_frame                        # (the list is laid out first)
-	if is_instance_valid(b) and b.is_inside_tree():
+	if is_instance_valid(card) and is_instance_valid(b) and b.is_inside_tree():
 		(card.list.get_parent() as ScrollContainer).ensure_control_visible(b)
 
 

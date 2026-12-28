@@ -1402,7 +1402,8 @@ func open_dock_card(s, tid: int) -> void:
 	picker.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	Households.ready()
 	Routes.ready()
-	show_town(tid)                                             # the top bar shows the town of the thing clicked (F1)
+	if Towns.active != tid:
+		show_town(tid)                                         # the top bar shows the town of the thing clicked (F1); UI5: 12 ms, so only when it is another town
 	var at: Vector2 = s.at if s != null else Towns.book(tid).at
 	popup_at = Vector3(at.x, height(at.x, at.y) + 2.0, at.y)
 	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)

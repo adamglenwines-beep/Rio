@@ -322,11 +322,11 @@ func _EXPLORE() -> void:
 	await _panel("explore")
 	print("  ", foot())
 	isle = f.dock_isle
-	Towns.book(a).purse = 200
-	Engine.time_scale = 0.0                                     # (no rent comes in between)
+	Towns.book(a).purse = 8                                      # (too little for a house to be bettered with it in between)
 	await press("ExploreSend")
-	Engine.time_scale = 1.0
-	check(Chart.going(isle) and int(Towns.book(a).purse) == 194 and str(Chart.trips[-1].boat) == "tartana", "it sails, for 6 coin (%s)" % _toast())
+	var left_over := int(Towns.book(a).purse)
+	Towns.book(a).purse = 200
+	check(Chart.going(isle) and left_over == 2 and str(Chart.trips[-1].boat) == "tartana", "it sails, for 6 coin (%d left, %s)" % [left_over, _toast()])
 	check(page().picked().get("job", "") == "explore", "its row is picked: %s" % [rows("explore").map(said)])
 	await _panel("explore_sent")
 	for d in box().chart.dark:
@@ -500,3 +500,23 @@ func _PICTURES() -> void:
 	await point("OrderTown_%d" % b)
 	await _frames(10)
 	await _panel("ui5-order")
+
+
+## A page made anew under a mouse that lies still says its word again.
+func _STILL() -> void:
+	var a: int = Towns.ids()[0]
+	await _open(a)
+	Towns.book(a).purse = 200
+	var B: Dictionary = f.boat_book(a).boats
+	B.merge({"gozzo": int(f.boats_used(a).gozzo), "tartana": int(f.boats_used(a).get("tartana", 0)), "leudo": 0}, true)
+	await _frames(30)
+	page()._isle(str(box().chart.dark[0].isle))
+	await point("ExploreSend")
+	print("  first: ", hint())
+	for i in 12:
+		await _frames(4)
+		print("  ", i, " ", hint(), " made ", at("ExploreSend").get_instance_id(), " ", at("ExploreSend").is_hovered(), " ", _texts("ExploreSend"))
+	Towns.book(a).purse = 190
+	for i in 8:
+		await _frames(5)
+		print("  after ", i, " ", hint(), " made ", at("ExploreSend").get_instance_id(), " ", at("ExploreSend").is_hovered())
