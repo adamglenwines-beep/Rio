@@ -2,7 +2,7 @@ class_name StoreRules
 extends RefCounted
 ## SH1 (28 Dec 2026, Adam): what a store house takes in. Rules only, no drawing. Numbers: data/store_house.json.
 ##
-##   Space    a level 1 store has 100 spaces, level 2 200, shared by all goods (stone takes 2). More than that is never thrown away: the store only takes nothing more in.
+##   Space    a level 1 store has 100 spaces, level 2 200, shared by all goods (stone takes 2). More than that is never thrown away: a store that holds more (from an older game) only takes each good up to its first number, and only when its maker has no room left.
 ##   Range    for each good [fetch below, fill to]: below the first number it is fetched, up to the second; then nobody sets out for it until there is less than the first again.
 ##   Never    goods the player does not allow here are not brought. What is there stays until it is used.
 ##   Loads    who fills a store waits for a full load, unless the store has none, the food would spoil this night, or the maker has no room left (part()).
@@ -181,6 +181,8 @@ static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, the
 		return 0
 	var w := takes(good)
 	var free_ := int(S.most) - used
+	if free_ < 0 and urgent:                                  # (it holds more than its space, from before there was one: that does not keep the others out for good, each comes in up to its first number)
+		return maxi(0, int(R[0]) - there)
 	return maxi(0, mini(int(R[1]) - there, maxi(mini(int(R[0]) - there, floori(float(free_) / w)), floori(float(free_ - kept) / w))))
 
 
