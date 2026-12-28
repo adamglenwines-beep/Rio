@@ -326,8 +326,8 @@ func _beside(A: Dictionary) -> void:
 		var r: Dictionary = f._route_round([mid - s, mid + s])
 		var strip: PackedVector2Array = f.stairs().shapes(F)[0]
 		var pts: Array = r.get("pts", [])
-		var cross := bool(r.get("ok", true)) and range(maxi(0, pts.size() - 1)).any(func(i): return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([pts[i], pts[i + 1]]), strip).is_empty())
-		ok(not cross, "%s: a lane drawn across goes round it or is refused (%s)" % [kind, str(r.get("ok", "?"))])
+		var cross := (r.get("bad", []) as Array).is_empty() and range(maxi(0, pts.size() - 1)).any(func(i): return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([pts[i], pts[i + 1]]), strip).is_empty())
+		ok(not cross, "%s: a lane drawn across goes round it or is refused (%s)" % [kind, "goes round" if (r.get("bad", []) as Array).is_empty() else "refused"])
 		f.refresh(true)                                            # a house or a lane beside it meanwhile: the town is planned anew
 		await calm()
 		await frames(6)
