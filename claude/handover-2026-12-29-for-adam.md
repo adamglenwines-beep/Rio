@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.512).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.513).
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
@@ -71,6 +71,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.510, the store house (SH1, UI4):** click a store house. Room for 100, 200 at level 2; each good has "Fetch below" and "Fill to"; "Supplied by" and "Deliver to" with several places; porters, mules and carts only for this store.
 - **v1.511, light sliders (LOOK1):** Menu, Test tools, Look, "Light sliders". Move them at noon in your own town, F2 shows old and new, "Keep this" makes a zip file: put it in a chat and I make your numbers the game's own.
 - **v1.512, the ground shows use (LOOK2), round 1:** bare earth before doors, at crossings and between houses, plants in groups. Test tools, "Worn ground".
+- **v1.513, boats take the fish that would rot:** in the test town a fish boat sailed empty every time, now it takes its full 24; 79 fish rotted in 5 days instead of 241. Families fetch furniture even when they found no food that day. The 5% fewer families with mixed loads (O12) was chance: 8 games each way show no difference.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -162,6 +163,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Store house, decided for you:** level 2 costs 8 stone, 8 timber and 40 coin; 3 porter places, 5 at level 2; the dockhouse has the same card and rules (100/150/200/300); the first 3 crates of every good the works need always find room; a part load goes after 72 hours; what no store takes goes straight to the stalls; Delete is the small bin on the card.
 - **Light sliders, decided for you:** noon only for now; at another hour the sun is held at noon while the panel is open. They stay as you left them, for every town. The key is F2.
 - **Worn ground, decided for you:** it follows from what stands there, not from counting feet, so it changes when you build. At most about half the ground between houses is bare.
+- **Fish and furniture, decided for you:** the town keeps as much fish as its families bought on the best of the last 3 days, the boat gets the rest before the salting house does; a store house you picked for loading is never overruled; furniture is fetched from 15:00 if food was not found.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -259,6 +261,7 @@ His own saved games and his own Graphics setting are not touched.
 - **Store house, what falls short:** in a town of 271 families the stop at the end of a day is longer (cloud: about 0.24 s before, 0.40 s on day 2 after loading, 0.27 s by day 5). A house's own "Deliver to" still picks one place. One store cannot supply another by choice. The salting house does not mind the room.
 - **Light sliders, what falls short:** morning and evening have none yet.
 - **Worn ground, what falls short:** gentle from your usual height, clearer close by. Large bare patches are plain, and saw-tooth edges of shadows show more on smooth earth. Not timed on your PC.
+- **Fish boats, what falls short:** fish still rot on days when no boat sails, about 16 a day in the test town. A boat told to load at one store house sails empty when nothing lies there; the dock card says so now.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -325,6 +328,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.510 | SH1 | Opus 5.6, high | 34 / 170 | 5.4 | 2 | **365,000** |
 | v1.511 | LOOK1 | Opus 5.6, medium | 8 / 76 | 1.9 | 1 | **295,000** |
 | v1.512 | LOOK2 | Opus 5.6, medium | 8 / 77 | 1.0 | 1 | **297,000** |
+| v1.513 | REST1 | Opus 5.6, high | 10 / 48 | 1.4 | 1 | **322,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
