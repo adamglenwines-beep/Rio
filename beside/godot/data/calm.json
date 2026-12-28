@@ -1,0 +1,18 @@
+{
+ "about": "Live goods plan W1 (v1.225; rules in scripts/calm.gd): calm water behind breakwalls. From a berth or a boat's spot the game looks out in `rays` directions, `step_m` at a time, as far as `look_m`: a direction is open when it meets no land and no breakwall (piers on posts do not block it). share of open directions at or under calm_below = calm, at or under half_below = half sheltered, else open. speed = how much faster boats unload and load there than in open water: open water is the time the game had before, so a breakwall is a gain and no present town loses. unload_h = the hours a fishing boat takes to unload its catch in open water (with live fish on). A dock's crane and a beached boat load `speed` times as much in a day. Worked out only when a wall, dock or pier changes. tint = the colour of the water that would become calmer while a wall is drawn; tint_cell = its squares in metres, tint_m = how far from the wall it is looked at.",
+ "rays": 24,
+ "step_m": 3.0,
+ "look_m": 90.0,
+ "calm_below": 0.15,
+ "half_below": 0.45,
+ "speed": {"open": 1.0, "half": 1.33, "calm": 2.0},
+ "unload_h": 0.5,
+ "tint": [0.55, 0.95, 0.85, 0.35],
+ "tint_cell": 6.0,
+ "tint_m": 45.0,
+ "words": {
+  "calm": "Calm water: boats unload quickly",
+  "half": "Half sheltered water: boats unload a little quicker",
+  "open": "Open water: slow to unload"
+ }
+}

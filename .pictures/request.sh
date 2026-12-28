@@ -1,5 +1,5 @@
-AT='/home/user/wt/load'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-load'
-LIMIT=3000
+AT='/home/user/wt/lim'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lim'
+LIMIT=3540
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/load/first_town630.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/load/first_in.sh' 'town630' '--' '--qasave=town630')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3500' '/tmp/claude-0/s/694582732614/scratchpad/lim/days.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/lim/both.sh')

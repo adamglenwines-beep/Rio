@@ -320,9 +320,6 @@ static func _kept_back(town: Dictionary, T: Dictionary) -> Dictionary:
 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary:
 	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
 	var words := str(cfg.keeping.rest.words["little" if little else how])
-	if held.size() > 4 and how in ["rest", "all"]:           # O16: not enough timber to make some to keep
-		return {"good": good, "how": "low", "name": str(cfg.goods[good].get("name", good)), "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id,
-			"words": str(cfg.keeping.rest.words.low) % int(held[4]) if how == "all" else str(cfg.keeping.rest.words.low_some) % [n, of, int(held[4])]}
 	var gname := str(cfg.keeping.rest.get("names", {}).get(good, cfg.goods[good].get("name", good))).trim_suffix(" (placeholder)")
 	return {"good": good, "how": "little" if little else how, "name": gname, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
 
@@ -500,6 +497,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var direct_want := {}                                    # O8, O9: at the makers' doors nobody rests, but no more than is wanted goes to the stalls
 	for g in town.get("rest", {}):
 		direct_want[g] = int(town.rest[g][2])
+	var pieces_left := {}                                    # LIM1: what lasts (furniture): how many more until the town holds enough
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
 	var passes := []                                         # F2: a house is worked once for its trade, and once more for a second catch (the leudo crews' tuna)
 	for h0 in houses:
@@ -593,6 +591,12 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		elif rest_n > 0:
 			out.why.append(_rests("rest" if rest_n < fishers else "all", str(T.good), rest_n, fishers, held, h))
 		fishers -= rest_n
+		var pieces := -1                                         # LIM1: what lasts: the last maker makes only the pieces that are missing, from so much less timber
+		var piece_each := 1
+		if Furniture.lasts(str(T.good)) > 0 and town.get("rest", {}).has(T.good):
+			piece_each = supplies(fn, h.get("near", {})) + int(town.get("yields", {}).get(fn, 0))
+			pieces = mini(fishers * piece_each, int(pieces_left.get(T.good, held[2])))
+			pieces_left[T.good] = int(pieces_left.get(T.good, held[2])) - pieces
 		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a press in its town (O2: a house whose family presses); each press serves press.each families
 			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
 			if not press_room.has(pk):
@@ -612,6 +616,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				continue
 		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
 			var want := int(T.uses.each)
+			if pieces >= 0 and pieces < fishers * piece_each:
+				want = maxi(1, ceili(float(want * pieces) / float(piece_each * fishers)))
 			var kept := int(_kept_back(town, T).get(T.uses.good, 0))   # P4: the town's reserve of the input is left alone
 			var door: Dictionary = at_door.get(h.id, {})
 			var there := int(door.get(T.uses.good, 0))
@@ -670,7 +676,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 					out["boat_kinds"] = {}
 				out.boat_kinds[h.id] = kinds
 		if Furniture.lasts(str(T.good)) > 0:                    # O16: furniture: no share of its own, no stall: it lies at the door and is fetched there
-			Furniture.made(out, h, str(T.good), job, fishers, rest_n, each)
+			Furniture.made(out, h, str(T.good), job, fishers, rest_n, fishers * each if pieces < 0 else mini(fishers * each, pieces))
 			continue
 		# F1 (v1.211): a trade with own_quiet feeds its own families first, on top of what it makes: `each` is
 		# then what is left over for everyone else (a gozzo's 5 fish all go to the stall), and the family's own
