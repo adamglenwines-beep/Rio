@@ -116,7 +116,7 @@ func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 
 var walls_now := {}                    # W1: 8 m squares -> the outlines of what stands there, for the live carriers' ways too
 var _building := false
-const WAYS_US := 16000                 # N5c: how long in one picture its ways may be looked for
+const WAYS_US := 8000                  # N5c: how long in one picture its ways may be looked for
 var _waits := 0                        # pictures in which it could not begin
 ## Work the day's trips out. In play one town a frame (v1.278), the old trips walking on meanwhile.
 func _build() -> void:
@@ -200,6 +200,9 @@ func _build() -> void:
 					known[q[3]] = Movers.day_way(hh, q[0], q[1], q[2])
 				if asked.is_empty():
 					break
+			spent += Time.get_ticks_usec() - t0
+			await get_tree().process_frame
+			t0 = Time.get_ticks_usec()
 			_fn = FreezeLog.now()
 		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, by, 7 + tid, gs, known))
 		_fn = FreezeLog.fine("walks: trips", _fn)

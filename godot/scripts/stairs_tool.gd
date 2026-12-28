@@ -87,6 +87,17 @@ func for_quay(s: Dictionary) -> int:
 	return hash([Ramps.made, Own.made.filter(func(m): return (m.on in ["pad", "quay"] or m.has("ramp")) and (m.at as Vector2).distance_to(s.at) < far)])
 
 
+## The mark in the list as it is now that is the same as `m` (it may have been taken away and built again), or m itself.
+func living(m: Dictionary) -> Dictionary:
+	for o in Own.made:
+		if is_same(o, m):
+			return m
+	for o in Own.made:
+		if o == m:
+			return o
+	return m
+
+
 ## The quay's ways without those steps the game made where his stand.
 func quay_ways(s: Dictionary, ways: Array) -> Array:
 	var his := of_quay(s)
@@ -983,6 +994,15 @@ func draw_now(F := {}) -> void:
 		_new.name = "OwnStairsNew"
 		f.add_child(_new)
 		FlightStone.draw(_new, F, f.quays().land_y, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(F.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), true, {"at": F.top}))
+
+
+## ... and the same for a ramp (`r` as RampTool.offer gives it).
+func ramp_now(r: Dictionary) -> void:
+	seen_new()
+	_new = Node3D.new()
+	_new.name = "OwnStairsNew"
+	f.add_child(_new)
+	RampStone.draw(_new, r, f.ramps().land_at, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(r.o)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), false, {"at": r.o}))
 
 
 func seen_new() -> void:

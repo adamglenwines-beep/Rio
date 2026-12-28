@@ -107,7 +107,7 @@ func _ready() -> void:
 ## ways, records) is worked out ahead, a little in each picture; then refresh() finds all that ready. Until then everybody goes by the town as it was: old_town(). The player's next click or
 ## key, a save, or anybody else's refresh() has the rest done first (_input, SaveGame.collect).
 func refresh_soon() -> void:
-	if not (spread and _frames_up > 5) or Pace.old:
+	if not (spread and _frames_up > 5) or Pace.old or OS.get_cmdline_user_args().has("--wholeclick"):   # (--wholeclick: as before N5c, to compare the two)
 		refresh(false)
 		return
 	_drop_steps()
@@ -128,12 +128,18 @@ func town_behind() -> bool:
 ## Everything that refresh() will want to know, each asked for by itself, with a pause between where the picture's time is up. Nothing is changed here; each answer is kept where it always is.
 func _town_ahead() -> void:
 	var me := pace.begin("ahead")
-	var todo: Array[Callable] = [func(): stairs().on_ground(), func(): ramps().on_ground(), _lane_heights, ramp_joins]
+	var todo := [[func(): stairs().on_ground(), "his stairs"]]
+	for s in services:                                         # (a ramp made just now asks for the steps of every piazza near it)
+		if s.has("pad_y"):
+			todo.append([func(): pad_flights_all(s), "a piazza's steps"])
+	todo.append_array([[func(): ramps().on_ground(), "ramps"], [_lane_heights, "lane heights"], [ramp_joins, "ramps' ways"]])
 	for q in quays().standing():
-		todo.append(func(): quays().ways(q))
+		todo.append([func(): quays().ways(q), "a quay's ways"])
 	var breathe := func() -> bool: return pace.over() and await pace.gone("ahead", me)
 	for c in todo:
-		c.call()
+		var _fn := FreezeLog.now()
+		(c[0] as Callable).call()
+		FreezeLog.fine("ahead: " + c[1], _fn)
 		if await breathe.call():
 			return
 	await feet().lanes_ahead(_hh_lanes(false), breathe)
@@ -680,7 +686,7 @@ func ramp_joins() -> Dictionary:
 		_joins_quick = 0
 		_joins_kept = {}
 		return {}
-	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys), hash(Ramps.made)])   # (N5c: not Ramps.version: his stairs change none of these ways)
+	sig.append([plots.lines.size(), plots.lane_length(), hash(lane_ys), hash([Ramps.made, stairs().Own.made.filter(func(m): return m.has("ramp"))])])   # (N5c: not Ramps.version: his stairs change none of these ways, only his ramps)
 	var quick := hash([sig, _standing_no])
 	if quick == _joins_quick:
 		return _joins

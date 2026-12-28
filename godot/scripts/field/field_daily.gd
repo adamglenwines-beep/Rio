@@ -1395,6 +1395,8 @@ func _play_tick(delta: float, played := false) -> void:
 	var frame := Engine.get_process_frames()
 	_tick_whole = (delta > 0.25 and not played) or frame == _tick_frame       # a test that runs the clock on by itself: nothing is drawn in between, so nothing waits for it
 	_tick_frame = frame
+	if _tick_whole and town_behind():                         # N5c (in play the rules wait for the drawing: _rules_wait)
+		finish_rules()
 	GameClock.go(delta, _tick_whole)
 	if not _day_parts.is_empty():
 		GameClock.stand()

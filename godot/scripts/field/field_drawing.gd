@@ -1193,7 +1193,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> bo
 				ends.append([k, PadFronts.into(at, f, turns[k], 1.0), false])
 			elif absf(angle_difference(turns[k], float(f.a1))) < 0.001:
 				ends.append([k, PadFronts.into(at, f, turns[k], -1.0), true])
-	if await _breathe.call() or not await _pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs, ends, met.blocks(me) if me >= 0 else []) or await _breathe.call():
+	if await _breath() or not await _pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights, legs, ends, met.blocks(me) if me >= 0 else []) or await _breath():
 		return false
 	for r in ramps().on_ground(s):                              # R2: the flights the player made into ramps down to the ground
 		var node := Node3D.new()
@@ -1368,7 +1368,7 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 				li += 1
 				if absf(height_raw(p.x, p.y) - rim_g[k]) < 0.6:
 					sw.loose(Vector3(p.x, height_raw(p.x, p.y), p.y), size, tint, li)
-	if await _breathe.call():
+	if await _breath():
 		return false
 	for run in runs.call(func(kd: int) -> bool: return kd < 2):     # the kerb: cap stones wherever no wall stands up
 		var line := PackedVector2Array()
@@ -1402,7 +1402,7 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
 	for g in across:
 		sw.wall(g[0], PackedFloat32Array([y, y]), PackedFloat32Array([g[1], g[1]]), -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
-	if await _breathe.call():
+	if await _breath():
 		return false
 	# PL2: the flights: a row of block stones along each step's front edge, and stone sides
 	var rise := float(C.step_rise)
@@ -1414,7 +1414,7 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		FlightStone.stones(sw, ftop, fout, steps, y + 0.05, rise, tread, float(C.step_width) * 0.5, tint, fi * 100, land_, rim_pt)   # (N5: the same for those the player places on a road or a terrace)
 	if foot != null:
 		foot.commit(root, sw, tint, off)
-	if await _breathe.call():
+	if await _breath():
 		return false
 	sw.commit(root, off)
 	return true
@@ -1751,7 +1751,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> boo
 			pm.quad("piazza", q1[0], q2[0], q3[0], q4[0], Vector3.UP, Color.WHITE, [q1[1], q2[1], q3[1], q4[1]])
 	if skm > 0.0:
 		_edge_stones(s, root, r_out, skm)
-	if await _breathe.call():
+	if await _breath():
 		root.queue_free()
 		return false
 	if s.has("pad_y") and hill:
@@ -1869,6 +1869,7 @@ func services_changed() -> void:
 			return
 	for r in fresh:
 		r.visible = true
+	_breathe = Callable()
 	stairs().seen_new()                                       # N5c: the piazza or the quay has his new steps now
 	_svc_kept = now
 	for c in services_node.get_children():
@@ -1914,6 +1915,10 @@ func services_changed() -> void:
 
 
 ## One placed thing, drawn: its node, with its part of the shared stonework put in `mb`.
+func _breath() -> bool:
+	return _breathe.is_valid() and await _breathe.call()
+
+
 var _breathe := Callable()                  # N5c: a piazza is much to draw (0.07 s here): asked between its parts whether to wait for the next picture; true = give up
 func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 	var C: Dictionary = Households.cfg

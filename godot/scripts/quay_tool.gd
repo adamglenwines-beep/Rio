@@ -763,6 +763,9 @@ func ways(s: Dictionary) -> Array:
 		kept[key] = []
 		_ways[s.at] = [key, kept[key], quick, kept]              # (what follows may ask for the piazza's stairs, and they for this)
 		kept[key] = _find_ways(s)
+	for w in kept[key]:
+		if w.has("own"):                                          # N5c: built, taken back and built again: the same way, but another mark in the list (with the old one Delete found nothing to take away)
+			w.own = f.stairs().living(w.own)
 	_ways[s.at] = [key, kept[key], quick, kept]
 	return kept[key]
 

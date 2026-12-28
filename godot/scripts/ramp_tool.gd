@@ -1122,6 +1122,7 @@ func click() -> void:
 	var F := under()
 	FreezeLog.fine("click: which steps", _fn0)
 	var t := ""
+	var r := {}
 	if F.is_empty():
 		t = str(words().house) if f.house_under(f._click_pos) != null else str(words().none)
 	elif F.of == "own" and F.has("ramp"):                       # N5
@@ -1137,7 +1138,7 @@ func click() -> void:
 				Ramps.drop(m)
 		t = str(words()["undone_off" if off else "undone"]) if not marks.is_empty() else say(F)
 	else:
-		var r := offer(F)
+		r = offer(F)
 		if r.has("why"):
 			t = str(r.why)
 		elif F.of == "own":
@@ -1168,6 +1169,9 @@ func click() -> void:
 	if not F.is_empty() and t in [str(words().undone), str(words().undone_off), str(words().made), str(words().made_alone), str(words().made_lane)]:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
+		if r.has("o"):                                           # N5c: it is seen at once, with its price; the town follows
+			f.stairs().ramp_now(r)
+			FreezeLog.fine("click: seen at once", _fn0)
 		f.refresh_soon()
 	if f.game_ui:
 		f.game_ui.toast(t)
