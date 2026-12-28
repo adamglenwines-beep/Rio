@@ -31,7 +31,10 @@ func run(m_) -> void:
 	if QA.has("changes"):
 		await _changes()
 		return
-	if QA.arg("cartpics", "") != "":
+	if QA.arg("keep", "") != "":
+		await _keep(int(QA.arg("keep", "2")))
+		return
+	if QA.has("cartpics"):
 		await _shots()
 		return
 	if QA.arg("frames", "") != "":
@@ -247,42 +250,41 @@ func _loaded() -> void:
 	_end()
 
 
-## A few pictures of a man with his cart on the lane, in the PC renderer: from the usual height, from nearer, and from close by. --out=DIR
-func _shots() -> void:
-	RenderingServer.render_loop_enabled = false
-	m.get_viewport().disable_3d = false
-	var took := 0
-	var tries := 0
-	while took < int(QA.arg("cartpics", "2")) and tries < 12:
-		tries += 1
+## --keep=N: the town is saved N times with a man and his cart on the road, as hand1, hand2 ... (without a picture: the days go by quickly); then --qasave=hand1 --cartpics --out=DIR takes the pictures of him in the PC
+## renderer: from the usual height, from nearer, from close by and from behind.
+func _keep(n: int) -> void:
+	for i in n:
 		var o := await _out()
 		if o.is_empty():
 			break
-		var on := []
-		for i in 300:                                          # (he is drawn a picture or two later)
+		print("Hand: kept as hand%d: %d of %s, %s > %s, hour %.2f" % [i + 1, int(o[1].n), LiveFish.food_of(o[1].items[0]), str(o[1].from), str(o[1].to), f.live_hour()])
+		f.save_game("hand%d" % (i + 1))
+		Growth.speed = "slow"
+		while not _load(int(o[0]), int(o[1].id)).is_empty():
 			await m.get_tree().process_frame
-			on = f.movers.guests.filter(func(g): return g.has("cart"))
-			if not on.is_empty():
-				break
-		if on.is_empty():
-			print("Hand: he is not seen: hour %.2f, %d figures, %s" % [f.live_hour(), f.movers.guests.size(), str(o[1])])
-			continue
-		took += 1
+	m.get_tree().quit()
+
+
+func _shots() -> void:
+	Growth.speed = "slow"
+	var on := []
+	for i in 300:                                              # (he is drawn a picture or two after the load)
+		await m.get_tree().process_frame
+		on = f.movers.guests.filter(func(g): return g.has("cart"))
+		if not on.is_empty() and i > 8:
+			break
+	Growth.speed = "paused"
+	print("Hand: hour %.2f, %d with a cart of %d figures" % [f.live_hour(), on.size(), f.movers.guests.size()])
+	if not on.is_empty():
 		var w: Dictionary = on[0].w
 		var at := Vector3(w.at.x, float(w.y) + 0.8, w.at.y)
 		var yaw := rad_to_deg(atan2(w.dir.x, w.dir.y))
-		print("Hand: picture %d: %s, %d of %s" % [took, str(on[0].who), int(on[0].n), str(on[0].good)])
-		RenderingServer.render_loop_enabled = true
+		m.get_viewport().disable_3d = false
 		QA.prep(m, 13.0)
 		for v in [["usual", 60.0, -38.0, 60.0], ["near", 55.0, -26.0, 14.0], ["close", 70.0, -14.0, 6.0], ["behind", 205.0, -20.0, 7.0]]:
 			QA.look(m, at, yaw + float(v[1]), float(v[2]), float(v[3]))
-			await QA.snap(m, "%s/cart%d-%s.png" % [QA.arg("out", "."), took, v[0]])
-		RenderingServer.render_loop_enabled = false
-		var was := int(o[1].id)
-		Growth.speed = "slow"
-		while not _load(int(o[0]), was).is_empty():
-			await m.get_tree().process_frame
-	RenderingServer.render_loop_enabled = true
+			await QA.snap(m, "%s/%s-%s.png" % [QA.arg("out", "."), QA.arg("qasave", "hand"), v[0]])
+			print("Hand: picture ", v[0])
 	m.get_tree().quit()
 
 
