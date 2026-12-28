@@ -1179,6 +1179,63 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.500 · Furniture maker
+- A new house function in the menu of small pictures: **Furniture maker** (third group, violet front). Nothing stands outside the house: no planks, no bench, no chairs.
+- **Who wants it:** families from level 3 up. Each wants one piece every 4 sunrises (about once a month). Levels 1 and 2 do not ask for it.
+- **Without it** a family neither falls a level nor goes hungry. It pays 1 coin less rent a day, and it does not move up to the next level until it has a piece.
+- **What it takes:** 2 timber a piece, carried from the stock to the maker's door like all other goods. One family makes 3 pieces a sunrise, enough for 12 families.
+- **How it gets home:** from noon on, a grown-up of each family that is due walks to the maker's door and carries one home. There is no stall. In a town without a maker they fetch what a boat brought from the store house.
+- It keeps for ever. The makers rest at the town's limit, or when 3 days' use lies there if no limit is set.
+- **When timber is low** (under 60 in stock) they make only pieces that a family is due, none to keep or to sell. The card says "Waiting: the town's timber is low". The last 8 timber they never touch.
+- What is over goes by boat, or with the trading ship at 3 coins a piece.
+- In the production screen and its graph, on routes, limits, tracking, the house card and the house tips, like every other good.
+- The scripted game makes one too. Beside the same game without it: level 4 on day 50 in both; on day 90, 118 families instead of 115, 178 coin of rent instead of 170, 399 timber in stock instead of 1026.
+- In a first run the stock fell to 2. That was not the makers alone: a boat took 24 timber every day to the second town, where 700 lay unused. The scripted player now sends it every 4 days. A real player can make the same mistake.
+
+## v1.501 · Needed per day in the top bar
+- Pointing at **food** still shows each food with how much the town has. Under them it now says what a day takes: **"Needed per day: 104"**. (A day is one sunrise. The game says "week" for that in most of its words; this line keeps Adam's own word. `keep` in `godot/data/time.json` decides.)
+- Pointing at **firewood** says the same of firewood.
+- A new picture beside it (a pot) stands for **all other goods that families use up**: wine, clothing, pottery, oil, furniture, plain cloth, luxuries. Each has its picture, how much there is, and what a day needs. The small red number on the bar is of how many of them some families went without on the last day.
+- The line is red when less than a day's worth is there.
+- The number is the one the production screen calls wanted, from the same record, so the two cannot disagree.
+- Building goods show only what is there, as before.
+- To take the new picture off the bar: remove `goods` from `top_bar.left` in `godot/data/ui.json`.
+
+## v1.502 · Who delivers where, and mixed loads
+### Mixed loads (O6)
+- Mules and carts carry several goods on one trip: 4 fish to the fish stall, 4 lemons to the lemon stall, 4 salted fish to a third, and home. People do it only where it costs them next to nothing.
+- It works the other way too: on the way to a store house a town's mule or cart empties several makers' doors, or several boats.
+- At most three stops. A stop joins only if it costs at most a third of a trip of its own, and the stops are taken in the order that makes the whole round shortest.
+- Every stop first gets what it lacks at that moment; then what still fits is loaded.
+- Click the carrier: "Carrying 3 clay, 2 firewood, 3 plain cloth", where from, where to, and then where.
+- A stall that is taken away meanwhile: its crates ride on with the carrier and come home.
+- Numbers: `data/real_carry.json`, `rounds`.
+- A cart shows up to three of its goods lying in it.
+
+### Who carries, and where to (O12)
+- **"Deliver to"** on a house's card now opens on the map. The map goes grey; only the places this good can go keep their colour, each with its picture and a green, yellow or red mark for the trip.
+- One click on a place chooses it. "Nearest" at the house itself goes back to the shortest trip. Right click or Esc leaves without a change.
+- A stall you choose counts only for what it sells: a woodcutter sent to a wood store still brings his timber to the store house.
+- A place that cannot be chosen is faint, with the reason: "Too far", "No way", "Closed".
+- After the click only that house's arrow shows. Esc brings the rest back.
+- **The pills beside the arrows:** show a good on the map, go near or point at an arrow: porter, mule, cart. Click one: star = prefer; again: red line = forbid; again: normal. Right click = normal.
+- Hold Control: the click counts for every way of that good in the town.
+- The last who could go cannot be forbidden; the pill shakes. A grey cart with a stair: there are steps on that way.
+- From afar you see only the pills you have changed.
+- What waits because of your choice says "you forbade it": on the map, on the card, and in the list "Cannot go on".
+- The button that stepped through the names one by one is gone.
+- A small thing mended with it: a tall card's + under the small sea map in the corner did nothing; the map now steps aside.
+
+## v1.499 · Potted plants with real leaves and flowers
+- **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
+- **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
+- **Pots of worn clay,** with a lighter, chalky rim and a little damp low down. Each town's clay still gives them its colour.
+- **Each house still has its own flower colours.** Purple, white and yellow flowers and daisies keep theirs, as before.
+- **The cactus is mended:** every pad grows out of the one below it.
+- **Lighter to draw:** a third fewer triangles close up, and each piece is drawn in one go where it took 3 to 17. Farther off it changes to two lighter versions made for it. In streets full of flowers the whole picture has up to 9% fewer triangles; in one close view it had 1% more. Your card has not timed it yet.
+- Notes: `tools/kit/props/PLANTS.md`. Views and timings: `tests/qa/plants_views.gd`.
+- Still to come: the vegetables, and the wooden, wicker and iron things.
+
 ## v1.498 · The dock's Boats page
 - **The dock card's Boats page is new** (UI5, after `docs/mockups/new-cards/dock-boats.png` and `dock-boats-order.png`): every boat of the town and its job, each with its picture, what it carries and when it is there or home. Boats that do the same share a row ("×3").
 - **The map** shows each boat where it is now, with its hour. A click on a row or on a boat marks both. Several boats in one place are one picture with their number; another click picks the next of them.
