@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.532).
+Kept up to date after every job, so it is right whenever you come back. **From v1.533 on, open the game in Godot 4.8.** The last version for Godot 4.7.2 is v1.532 (commit `4bf7996e`); the way back is in `docs/reports/godot-4.8.md`.
 
 ## In the morning: one test on your PC (FPS1)
 It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
