@@ -11,10 +11,10 @@ func push(where: Transform3D, slope: float, ahead: float, grip: Vector3, metres:
 	var axle := Vector3(0, float(C.axle[0]), float(C.axle[1]))
 	var arm := Vector2(float(C.grip[1]), float(C.grip[0])) - Vector2(axle.z, axle.y)      # from the axle to the handles, as it stands: [z, y]
 	var up := axle.y * sqrt(1.0 + slope * slope)
-	var at := Vector2(grip.z + arm.length() * 0.6, 0)
-	for i in 3:                                               # the wheels stand on the ground as far before him as the handles in his hands allow
+	var at := Vector2(grip.z + arm.length() * 0.6, ahead + up)
+	for i in 4:                                               # the wheels stand on the ground as far before him as the handles in his hands allow (steep down hill he has them by their ends)
+		at.x = grip.z + sqrt(maxf(0.09, arm.length_squared() - pow(grip.y - at.y, 2.0)))
 		at.y = ahead + (at.x - float(C.ahead_m)) * slope + up
-		at.x = grip.z + sqrt(maxf(0.04, arm.length_squared() - pow(grip.y - at.y, 2.0)))
 	var tip := atan2(grip.z - at.x, grip.y - at.y) - atan2(arm.x, arm.y)
 	var foot := Transform3D(Basis.IDENTITY, -axle)
 	var it := where * Transform3D(Basis(Vector3.RIGHT, tip), Vector3(0, at.y, at.x)) * foot
