@@ -12,7 +12,7 @@
  "shore_m": 4.0,
  "join_m": 3.0,
  "curve_about": "BW1 (28 Dec 2026): a wall is drawn curved or straight, stretch by stretch, exactly as a quay is (quay.json curve has the curve's own numbers; the key V and the two buttons change it). few = metres the plainer copy of a curve may stray from it, for boats and walkers. least_bend = the tightest curve, as the radius of its middle line in metres: tighter ones are refused, because the inner side would fold up.",
- "few": 0.12,
+ "few": 0.2,
  "least_bend": 3.2,
  "piers": {
   "about": "BW1: piers from a breakwall (Adam: 'Pretty much anywhere from break walls, piers can come off, inside, outside, end'). reach = how far beside the wall's middle a click still means the wall, metres. end = a click this near its outer end, drawn on past it, leaves from the end. past = metres its paving goes on past its last point. clear = metres of wall that stay free beside the pier. turn_most = the most a pier may lean from straight out, degrees; square = leaning less than this it goes straight out. under = metres its first planks begin under the paving. gangway = metres of the sloping boards from the wall's top down to the pier's planks. least_units = the shortest pier from a wall, in lengths of 2.4 m. boulder_top = where a pier goes out over the boulders they lie at most this high over the sea.",
