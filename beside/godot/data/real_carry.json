@@ -1,0 +1,182 @@
+{
+ "about": "Real carrying run (claude/real-carrying-plan.md, Adam 21 Dec 2026). One switch: Test tools 'Real carrying', --norealcarry. ON by default. Off = exactly as v1.297. This file is the one place for the walking speed and the day: RealCarry.apply() puts them into coin.json's day, time.json's speeds (New time, switched on with it) and movers.json's drawn speeds, so what is seen and what is counted agree.",
+ "on": true,
+ "speed": {
+  "about": "RC1: metres a real second at the normal game speed (x1), by day and by night. Adults and children alike (Adam). Mule and cart keep their old ratio to a person (Claude's pick: 1.5 and 1.75).",
+  "person": 1.4,
+  "mule": 2.1,
+  "cart": 2.45
+ },
+ "day": {
+  "about": "RC1: the day on screen is 12 minutes at x1: 9 minutes of daylight (dawn 06:00 to dusk 18:00, 45 s an hour) and 3 of night (15 s an hour). Claude's pick: 24 even clock hours with the night running three times faster. The other way would be even hours with dawn 04:30 and dusk 22:30. RC6: the wait for the next family (play.json arrivals.seconds) grows with seconds, so that as many arrive for each sunrise whatever the day's length; the first families (first_families) come at the plain pace.",
+  "seconds": 720.0,
+  "dawn_hour": 6.0,
+  "dusk_hour": 18.0,
+  "night_from": 0.75
+ },
+ "seasons": {
+  "about": "RC1: a sunrise is a week; four sunrises a month, and a month is a season (Adam). The top bar names the season. Nothing else changes with it yet.",
+  "per_season": 4,
+  "names": [
+   "Spring",
+   "Summer",
+   "Autumn",
+   "Winter"
+  ],
+  "words": "%s, week %d"
+ },
+ "night_looks_only": {
+  "about": "RC1: on = work goes on round the clock and only the light changes (after Manor Lords). Off by default. Test tools 'Night: looks only'.",
+  "on": false
+ },
+ "fish": {
+  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_boats). All seafood (`foods`; O9, Adam, 28 Dec 2026: at one moment) spoils at spoil_hour, spoil_days after it was landed; it carries only the day it was landed, and each place is looked at once a day. Shoppers set out at dawn for yesterday's fish. others_from_hour: families the daily sum already feeds with another food leave the stall's fish to those with nothing else until this hour (Claude's pick; it was 18:00 in live_fish.json, which is dusk now).",
+  "spoil_hour": 22.0,
+  "spoil_days": 1,
+  "foods": ["fish", "anchovies", "tuna", "shellfish"],
+  "anchovy_boats": {
+   "about": "RC1: the anchovy boats' share of the day (trades.json night_boats) with Real carrying on: they leave halfway through the night (0.75 + 0.125) and are home a little after dawn; the lamp is lit while they are out.",
+   "from": 0.875,
+   "span": 0.16,
+   "lit_from": 0.88,
+   "lit_to": 0.02
+  },
+  "others_from_hour": 12.0
+ },
+ "loads": {
+  "about": "RC2 (Adam): what one trip carries. child 1, adult 3, mule 12, cart 36 (were 3, 8, 20 and no child). Stone takes 2 spaces (live_fish.json space), so a child can never carry stone.",
+  "child": 1,
+  "person": 3,
+  "mule": 12,
+  "cart": 36
+ },
+ "boats": {
+  "about": "RC2 (Adam): one table for every kind of boat trip: routes (routes.json), founding voyages (boats.json) and outposts (outposts.json). They were 8, 20, 40 (routes, founding) and 6, 12, 24 (outposts). Claude's reading: stone takes 2 spaces in boats too (not yet: see PROGRESS).",
+  "gozzo": 24,
+  "tartana": 72,
+  "leudo": 144
+ },
+ "carriers": {
+  "about": "RC2 (Adam): every family is 2 adults and 2 children. On the boat leg the fisher and one child carry (Claude's pick: his two-family example has one child each). ONE RULE for who goes, on every leg (family, porters, mules, carts; LiveFish._who): of the free carriers, the one who would leave fullest (its load over its room) goes first; equally full, the bigger load. A carrier leaves part full only when nothing more is coming and no lighter carrier of that leg could take it full. 'Coming' = fish waiting at a landing for this place, on the road to it, or on a boat due within coming_soon_h hours (Claude's pick, so yesterday's fish does not wait in the store for boats still at sea). Safety: from last_call_h hours before dusk anyone may leave part full, so nothing waits past dusk. A mule goes only on a leg it is given to (locked to the fishing house or the store house); with one there, the family or the porters do not carry that leg.",
+  "boat_leg": [
+   "person",
+   "child"
+  ],
+  "porters_about": "O11 (28 Dec 2026): from the store houses to the stalls go all the people of the town without a trade of their own (the porters of the daily sum), at least live_fish.json porters (2). There was a most of 12 until then.",
+  "coming_soon_h": 1.0,
+  "last_call_h": 0.75
+ },
+ "live_foods": {
+  "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones. no_work = foods whose carrying is not taken off the day's carrying work (carrying.json) of the people and mules who carry it; fish has been so since it went live, and the island's coin and wood are weighed with that.",
+  "no_work": ["fish"],
+  "foods": [
+   "fish",
+   "anchovies",
+   "tuna",
+   "shellfish",
+   "lemons",
+   "bread",
+   "salted_fish"
+  ]
+ },
+ "live_stock": {"about": "O11 step 4 (28 Dec 2026): the goods of a town's stock lie as crates in its store houses (or on its loose heap) and are carried there from their makers' doors by somebody. goods: the names of the stock (wood is timber here; firewood is fuel, in live_goods). sold: those of them a stall sells from the stock, and how many crates lie on it: days = enough for days_out days of the families that buy there, share = a part of what the town has (trades.json stall_share), the rest waits for the trading ship. Whatever a building, a workshop or a boat needs still leaves the stock at once. [] = the stock is only a number, as before.",
+    "goods": ["stone", "wood", "clay", "tiles", "lime", "fibre", "flour", "salt", "salted_fish", "luxuries", "grain"], "sold": {"fibre": "days", "luxuries": "days", "salted_fish": "share"}, "days_out": 2.0},
+  "live_build": {"about": "O11 step 6 (28 Dec 2026): what is built is supplied by the town's own carriers, crate by crate (rules in scripts/build_live.gd). A house made bigger, a new home, a quay, pier, breakwall or terrace begun before all its stone was there, a new town by land: what it costs is set aside in the store house at once, and carried there. on = false: the goods are there the moment they are paid for. When nobody has come for works_live fetch_after_h hours, those who need it fetch it by hand (3 pieces or 1 stone): an adult of every family of the house, and where there is no house so many masons (masons). late_h = a site for which no carrier has come for so many hours counts as waiting for a carrier (records, and the scripted player who then buys mules): 14 = since yesterday afternoon.",
+  "on": true, "masons": 2, "late_h": 14.0},
+  "live_boats": {
+  "about": "O11 step 7 (28 Dec 2026): what a boat takes is brought to the quay by carriers before it sails, and what it lands lies there until it is fetched. on = off: at once, by the day's sum, as before. stock_from_hour: from this hour of the day before it sails stone, timber and all else of the stock is brought to the quay (above what routes.json and trade_post.json keep back). left_from_hour: from this hour what the town leaves over of the day's goods (food, wine ...) is brought there. fetch_after_h: food that has lain on a quay so long without anybody coming for it is fetched by the families themselves, and what a stall sells by the family that keeps the stall. A route by land: road_until_hour = nobody sets out later than this, road_loads = so many loads of one route are on the road at once at most. A dockhouse has one or two men of its own who carry to and from the quay: haul.json dockhouse. What a boat lands is on the quay after the time a fishing boat takes to unload in that water (calm.json unload_h: half an hour in open water, a quarter where it is calm).",
+  "on": true, "stock_from_hour": 13.0, "left_from_hour": 15.0, "fetch_after_h": 3.0, "road_until_hour": 14.0, "road_loads": 2
+ },
+ "live_goods": {
+  "about": "O11 step 3 (28 Dec 2026): the goods sold but not eaten that are carried live, a crate at a time, like the foods, by the names the records use: fuel = firewood (never write wood here: that is timber). A family takes one crate of each on the walk for its food, or from noon on without a walk; only what lies on the stall (or, in the smallest towns, at the maker's) can be bought. noon_step_h: the hours between one of these goods and the next at noon, so that they do not all fall in one moment. help_after_h: when nobody has come for a maker's crates for so long, the town's free people, mules and carts fetch them too; a full mule or cart load they fetch at once. part_full: a mule or cart leaves with no less than this share of its load while the lighter carriers are out. waited_h: what has waited so long in a place moves up one class (food, building materials, the rest).",
+  "goods": ["fuel", "wine", "oil", "pottery", "clothing"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
+  "keepers_about": "O11 step 9: an adult of the family that keeps a stall fetches goods for it from the store house, besides the town's porters, mules and carts; for the wood store, which nobody keeps, one of each woodcutter family. So a town with no porter left still eats and is warm. false = only the town's carriers.", "keepers": true,
+    "class_about": "O11 step 9: goods whose turn is not that of their kind (1 food, 2 building materials, 3 the rest): firewood goes with the building materials, and what a stall is short of goes before what a store house gets.", "class": {"fuel": 2},
+    "noon_step_h": 0.1,
+  "help_after_h": 2.0,
+  "part_full": 0.3333,
+  "waited_h": 24.0,
+  "slice_about": "So many thousandths of a second at most are spent in one picture on one moment of the carriers' day (at dawn every family sets out at once), and on finding the ways after a lane has changed; the rest follows in the next picture. The day is the same either way.",
+  "slice_ms": 3.0
+ },
+ "works_live": {
+  "about": "O11 step 5 (28 Dec 2026): makers and works work from what lies at their own door, and carriers bring it from the store house: potters clay, clothing workshops fibre, bakers flour, kilns stone and timber, mills grain, salting houses salt, boatyards timber. days: so many days' needs lie there (only one day's as long as nothing is there, so that the first crates go round); a salting house has salt for one full night, a boatyard all the timber of its boats on order. fetch_after_h: when nobody has set out with some for so long (the night does not count), whoever needs it fetches it himself; at a kiln, a mill or a salting house the nearest house's family. class: what goes in the food's turn (1), because food is made of it; all others go in their good's own turn. words: a kiln's or mill's card, %s = the good. Claude's picks.",
+  "days": 2.0,
+  "fetch_after_h": 3.0,
+  "class": {"flour": 1, "grain": 1, "salt": 1},
+  "words": {"full": "the town held enough %s", "none": "no %s at its door"}
+ },
+ "waits": {
+  "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all who could are out; load = somebody waits for a full load; own = its own family fetches it first; night; no_way = no lane; full = no room where it is to go.",
+  "red_after_h": 3,
+  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "full": "%d wait: no room there"},
+  "rows": {"keeper": "Its family fetches too", "keeper_job": "%s families fetch too", "fetches": "Fetches for the %s", "here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
+  "short": {"about": "Too few carriers: so many crates still lay there at dusk, so many days running. It is said in the top bar's list of what cannot go on, in the tip of porters and mules, and on a stable's and a cart shed's card. The scripted player builds a stable at the same sign (fresh_start.json reflex.carry).", "crates": 12, "days": 2, "words": "Too few carriers for %d days: %d crates left over. Add mules."},
+  "refresh_s": 0.5
+ },
+ "card": {
+  "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
+  "click_px": 26,
+  "who": {
+   "job": "{A} {job}",
+   "job_child": "{A} {job}'s child",
+   "job_mule": "The {job}'s mule",
+   "neighbour": "A neighbour",
+   "neighbour_child": "A neighbour's child",
+   "store_mule": "A mule of the store house",
+   "porter": "A porter",
+   "seller": "From the stall's family",
+   "cart": "A town cart",
+   "shopper": "Out shopping",
+   "town_mule": "A mule of the town",
+   "mason": "A mason",
+   "family": "Of the family that lives there",
+   "docker": "Works at the dockhouse"
+  },
+  "holding": "Carrying {n} of {room} ({good})",
+  "empty": "Empty hands",
+  "empty_cart": "Empty",
+  "heap": "the heap by the well",
+  "site": "a building site",
+  "workshop": "a workshop",
+  "from": "From: {place}",
+  "to": "To: {place}",
+  "landing": "the boat",
+  "quay": "the quay",
+  "house_of": "the {job}'s house",
+  "home": "home",
+  "back": "On the way back",
+  "market": "To buy food for the family"
+ },
+ "others": {
+  "about": "RC1, RC3: the hours of everyone who is not a live fish carrier (movers.json has the old ones, set for a dusk at 18:12): water morning and afternoon, the sellers at their stalls from dawn (shoppers come early for yesterday's fish), the store runs of the goods still on the daily sum. home_by: each of these trips sets out early enough to be home by this hour, so the lanes are empty in the small hours; a way too long for the daylight is walked into the night at the same pace, never faster.",
+  "water_hours": [
+   [
+    6.4,
+    8.2
+   ],
+   [
+    14.8,
+    16.4
+   ]
+  ],
+  "seller_out": 6.1,
+  "seller_back": 17.5,
+  "home_by": 18.5
+ },
+ "others_night": {
+  "about": "'Night: looks only': the same for a town that works round the clock (hours past 24 are after midnight; the day runs 6 to 30).",
+  "water_hours": [
+   [
+    6.4,
+    14.0
+   ],
+   [
+    18.0,
+    27.0
+   ]
+  ],
+  "seller_out": 6.1,
+  "seller_back": 29.0
+ }
+}
