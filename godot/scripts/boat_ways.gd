@@ -18,6 +18,7 @@ var _solid_for := -1
 const WAITS := 60000                    # LD1: milliseconds it waits at most for the day's plan
 const DAYS := 6                         # how many days' answers are remembered
 var _had := {}                          # LD1: what a day is known by (_key_of) -> the ways the boats were given on it (SeaTraffic.answer)
+var _before := {}                       # the last of them that a save brought along
 var _doing_key := 0
 var plan_key := 0                       # ... and the day whose ways they have now
 var _since := 0                         # when the answer to the last change was put off first
@@ -81,7 +82,11 @@ func look(all := false) -> void:
 			sig = _sig
 	if sig != _sig:
 		_sig = sig
-		_alone.merge(KeptWays.boats.get("alone", {}))
+		if not KeptWays.boats.is_empty():                        # LD1: just loaded
+			_had = KeptWays.boats.days
+			_alone = KeptWays.boats.alone
+			_before = _had.values()[-1] if not _had.is_empty() else {}
+			KeptWays.boats = {}
 		var bs := _boats()
 		_fn = FreezeLog.fine(" ways: boats", _fn)
 		var ok := may()
@@ -91,14 +96,11 @@ func look(all := false) -> void:
 		_fn = FreezeLog.fine(" ways: known by", _fn)
 		if _had.has(_doing_key):                                 # LD1: a day just like one before
 			_doing.take(_had[_doing_key])
-		elif not KeptWays.boats.is_empty() and (plan == null or int(KeptWays.boats.key) == _doing_key):   # LD1: just loaded. (Not yet the day it was saved on: the ways of then all the same, until the day's plan is there)
-			_doing.take(KeptWays.boats.chosen)
-			KeptWays.said["boats"] = int(KeptWays.boats.key) == _doing_key
-			if int(KeptWays.boats.key) != _doing_key:
-				_sig = "for now"
-				_doing_key = 0
-			else:
-				KeptWays.boats = {}
+			KeptWays.said["boats"] = int(KeptWays.said.get("boats", 0)) + 1
+		elif plan == null and not _before.is_empty():            # LD1: just loaded, and the day's plan is not there yet: the ways of the last day until it is
+			_doing.take(_before)
+			_doing_key = 0
+			_sig = "for now"
 		for k in _trips:                                         # (the very ways they keep to, also when a new pier would shape them otherwise)
 			for leg in ["out", "back"]:
 				if _trips[k].has(leg):
@@ -121,9 +123,9 @@ func look(all := false) -> void:
 		if _doing_key != 0:                                      # LD1
 			_had.erase(_doing_key)
 			_had[_doing_key] = plan.answer()
-			plan_key = _doing_key
 			while _had.size() > DAYS:
 				_had.erase(_had.keys()[0])
+		plan_key = _doing_key
 	if not _wait.is_empty():
 		_hand_out(all)
 
@@ -143,10 +145,11 @@ func _key_of(bs: Array) -> int:
 
 ## LD1: what a save keeps of this (KeptWays), so that the boats need not look for their ways again after the load.
 func to_keep() -> Dictionary:
-	if not on() or plan == null or plan_key == 0 or not _had.has(plan_key):
+	if not on() or _had.is_empty():
 		return {}
-	var c: Dictionary = plan.answer()                          # (with the boats sent off since)
-	return {"key": plan_key, "chosen": c, "alone": _alone.duplicate()}
+	if plan_key != 0:
+		_had[plan_key] = plan.answer()                          # (with the boats sent off since)
+	return {"days": _had.duplicate(), "alone": _alone.duplicate()}   # (all the days: the morning after may be like one of them)
 
 
 ## Each boat takes its new way when it is not at sea on the old one, so that none ever jumps.

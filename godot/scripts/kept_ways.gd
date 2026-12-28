@@ -14,7 +14,7 @@ const BOAT_RULES := ["res://scripts/sea_traffic.gd", "res://scripts/boat_ways.gd
 	"res://data/sea_traffic.json", "res://data/comes_in.json", "res://data/sea_lanes.json"]
 
 static var land := {}                     # from the save, until the first walking map that fits: {"key", "ways", "near", "effort"}
-static var boats := {}                    # the same for the boats: {"key", "chosen", "alone"}
+static var boats := {}                    # the same for the boats: {"days": BoatWays._had, "alone"}
 static var said := {}                     # what became of them, for the tests: "land" / "boats" -> how many were taken
 static var _rules := {}                   # which files -> one number
 
@@ -57,8 +57,10 @@ static func from_save(v: Variant) -> void:
 	reset()
 	if typeof(v) != TYPE_STRING or v == "" or PlotField.flag("--nokept"):
 		return
-	var text := v as String
-	var raw := Marshalls.base64_to_raw(text.get_slice(":", 1)).decompress(text.get_slice(":", 0).to_int() if text.get_slice_count(":") == 2 and text.get_slice(":", 0).is_valid_int() else 0, FileAccess.COMPRESSION_ZSTD)
+	var long := (v as String).get_slice(":", 0).to_int()
+	if long <= 0:
+		return
+	var raw := Marshalls.base64_to_raw((v as String).get_slice(":", 1)).decompress(long, FileAccess.COMPRESSION_ZSTD)
 	var d: Variant = bytes_to_var(raw) if not raw.is_empty() else null
 	if typeof(d) == TYPE_DICTIONARY:
 		land = d.get("land", {})
