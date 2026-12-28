@@ -31,7 +31,7 @@
  "about_beside": "lane = room to a lane that runs over the quay or beside it, so that whoever comes on from there has a foot's room. beside = room to another placed thing.",
  "prop": 0.6,
  "about_prop": "Half the room for each loose thing that belongs to the building and stands beside it: it stands on the paving too.",
- "slide": 4.0, "slide_step": 0.4,
+ "slide": 6.0, "slide_step": 0.5,
  "about_slide": "Where the pointer is on a spot that will not do, the building goes to the nearest one that will, at most this far.",
  "catch": 2.0,
  "about_catch": "A pointer this far out over the water still means the quay.",

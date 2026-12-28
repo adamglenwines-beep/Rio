@@ -243,6 +243,24 @@ func _dock() -> void:
 
 
 func _all_kinds(shape: String, last: bool) -> void:
+	if shape in ["straight", "curved"]:                         # what does not fit is told before the click, and a click builds nothing
+		for kind in ["church", "mill"]:
+			var p: Vector2 = quay.at if kind == "church" else quay.at.move_toward(PackedVector2Array(quay.pts)[0], 60.0)
+			var many: int = f.services.size()
+			await play._in_look(p, 60.0, 0.0)
+			await play._in_build(kind)
+			await play._in_move(_at(p))
+			await _frames(2)
+			var no: Dictionary = f._ghost.duplicate()
+			if kind == "church":
+				check(str(no.why) != "" and str(f.note).contains(str(no.why)), "%s: the ghost of a church says why not: %s" % [shape, no.why])
+				if out != "":
+					await _ghost_picture(shape, "church", no)
+				await play._in_click(_at(p))
+				check(f.services.size() == many, "%s: and the click builds no church" % shape)
+			else:                                                  # (at the quay's end by the water: it goes to the nearest spot with room)
+				check(str(no.why) == "" and (no.at as Vector2).distance_to(p) > 0.5, "%s: a mill pointed at the edge moves in: %s %s" % [shape, no.why, no.at])
+			await play._in_key(KEY_ESCAPE)
 	var kinds := _kinds().filter(func(k): return shape == "cornered" or k.begins_with("church") == shape.begins_with("wide"))
 	var put := []
 	var rounds := []
