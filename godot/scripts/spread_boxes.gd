@@ -22,6 +22,30 @@ static func step(items: Array, fixed: Array, area: Rect2, gap: float, times := 1
 		for a in items:
 			var half: Vector2 = a.size * 0.5
 			a.c = (a.c as Vector2).clamp(area.position + half, (area.end - half).max(area.position + half))
+	for i in items.size():                                     # one that is held fast between others: the free spot nearest to where it would like to be
+		var others := fixed.duplicate()
+		for j in items.size():
+			if j != i:
+				others.append(Rect2(items[j].c - items[j].size * 0.5, items[j].size))
+		if _free(items[i].c, items[i].size, others, area, 0.0):
+			continue
+		for ring in range(1, 16):
+			var best := Vector2.INF
+			for k in ring * 8:
+				var c: Vector2 = (items[i].want as Vector2) + Vector2.from_angle(TAU * k / (ring * 8.0) - PI * 0.5) * ring * 26.0
+				if _free(c, items[i].size, others, area, gap * 0.5) and (best == Vector2.INF or c.distance_squared_to(items[i].c) < best.distance_squared_to(items[i].c)):
+					best = c
+			if best != Vector2.INF:
+				items[i].c = best
+				break
+
+
+static func _free(c: Vector2, size: Vector2, others: Array, area: Rect2, gap: float) -> bool:
+	var r := Rect2(c - size * 0.5, size)
+	if not area.grow(1.0).encloses(r):
+		return false
+	r = r.grow(gap - 1.0)
+	return not others.any(func(o): return r.intersects(o))
 
 
 ## How far a must move to stand clear of b, the shortest way (zero: it does already).

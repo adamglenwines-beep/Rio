@@ -11,6 +11,7 @@ var field
 var pills := {}                           # "good|way" -> Pill
 var _layer: CanvasLayer
 var _face: Face
+var _pics := []
 var _made := -1                           # for which drawing of the arrows (TrackView.builds)
 var _cam_was := Transform3D.IDENTITY
 var _settle := 0.0                        # so long after the last change the pills still make room for each other
@@ -28,6 +29,8 @@ func _init(field_ = null) -> void:
 
 func _ready() -> void:
 	DeliverView.ready()
+	for k in KINDS:                                            # (read now: a picture that is first read while it is being drawn comes out white)
+		_pics.append(GameUI.icon(str(DeliverView.cfg.pictures[k])))
 	_layer = CanvasLayer.new()
 	_layer.layer = 0                                           # under the bars and the cards
 	_face = Face.new()
@@ -189,7 +192,7 @@ func _place(cam: Camera3D, far: float) -> void:
 	for it in field.track_view.numbers_on_screen:
 		var up: float = field.track_view.number_up(str(it.id))
 		fixed.append(Rect2(float(it.x) - float(it.w) * 0.5, float(it.y) - up - float(it.h) * 0.5, float(it.w), float(it.h)))
-	var bar := float(GameUI.cfg.sizes.bar_height)
+	var bar: float = field.game_ui._under_track() + (40.0 if Growth.speed == "paused" else 0.0) if field.game_ui != null else 50.0   # (under the words at the top, and under "Paused")
 	SpreadBoxes.step(list, fixed, Rect2(6.0, bar + 6.0, see.x - 12.0, see.y - bar - 130.0), float(C.gap))
 	for q in list:
 		var P: Pill = q.P

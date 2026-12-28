@@ -2511,6 +2511,20 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 	for h in lands_soon(tid, key):                            # O11 step 8: and from the quay, what the boats on their way will land
 		if not keep.any(func(o): return str(o.get("key", "")).trim_suffix("#cart") == h.key):
 			keep.append(h)
+	var set_: Dictionary = Choices.of(Towns.book(tid)).get("who", {}).get(key, {})
+	if not set_.is_empty():                                   # O12: a way where he has set who carries keeps its arrow, also when nothing goes there today: or he could not put it back
+		var ways: Dictionary = CarryChoices.ways(self, tid).get(key, {})
+		for k in set_:
+			if ways.has(k) and not keep.any(func(o): return Choices.way_key(str(o.get("key", ""))) == k):
+				keep.append({"path": track_way(ways[k].a, ways[k].b), "n": 1, "now": 0, "still": true, "kind": str(k).get_slice(">", 1).get_slice(":", 0), "key": k})
+	var one: String = deliver_view.only_now() if deliver_view != null else ""
+	if one != "":                                             # O12: the way he has just chosen shows at once, also when nothing has gone it yet
+		var me := "land:" + one + ("" if key == "fish" else "#" + key)
+		if not keep.any(func(o): return str(o.get("key", "")).get_slice(">", 0) == me):
+			for L in LiveFish.towns.get(tid, {}).get("plan", {}).get("landings", []):
+				var to = live_spot(str(L.get("to", "")), T) if str(L.house) == me.trim_prefix("land:") else null
+				if to != null:
+					keep.append({"path": track_way(L.at, to), "n": 1, "now": 0, "still": true, "kind": str(L.to).get_slice(":", 0), "key": "%s>%s" % [me, CarryNow.by_spot(str(L.to), to)]})
 	F.hauls = keep
 	F.idle = F.idle.filter(func(q): return str(q.reason) != "nothing_to_sell" or not q.has("at") or not F.hauls.any(func(h): return (h.path[-1] as Vector2).distance_to(q.at) < 1.0))   # (the day's sum gave this stall nothing, but the carriers do bring it some: no red mark)
 

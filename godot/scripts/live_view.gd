@@ -206,6 +206,10 @@ func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dic
 			good = g
 	R["load_n"] = n
 	R["load"] = GoodsLive.sum_name(good)                       # (O11: firewood is drawn as wood)
+	if most.size() > 1:                                        # O6: each good of a mixed load, the most first, three at most
+		var all := most.keys()
+		all.sort_custom(func(p, q): return int(most[p]) > int(most[q]) or int(most[p]) == int(most[q]) and str(p) < str(q))
+		R["mix"] = all.slice(0, 3).map(func(g): return GoodsLive.sum_name(g))
 	if not R.late:
 		_rides[key] = R
 	return R
@@ -371,6 +375,8 @@ func _follow(_delta: float) -> void:
 			if not w.is_empty():
 				if not R.has("g"):
 					R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n)
+					if R.has("mix") and str(ld.who) == "cart":              # O6: a mixed load is seen in the cart
+						R.g.g["mix"] = R.mix
 					R["tid"] = tid
 				guests.append(_guest(R.g, w))
 				_out.append(R)

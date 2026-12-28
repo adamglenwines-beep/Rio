@@ -229,7 +229,7 @@ static func waiting(T: Dictionary) -> Array:
 		if n <= 0 or e.to == "" or not bool(e.L.get("landed", false)):
 			continue
 		var room := StockLive.room_at(T, e.to, e.good)
-		var why := "barred" if e.L.has("barred") else "no_way" if is_inf(float(e.L.eff)) else "full" if room <= 0 else "night" if night else _why(T, e.groups, t, t - LiveFish.since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h), e.L.get("may", {}))
+		var why := "barred" if e.L.has("barred") else "no_way" if is_inf(float(e.L.eff)) else "full" if room <= 0 else _by_night(night, _why(T, e.groups, t, t - LiveFish.since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h), e.L.get("may", {})))
 		_put(out, seen, T, e.key, e.good, mini(n, room) if room > 0 else n, e.to, why)
 	var left := {}                                             # a heap from which several ways start is counted once
 	for e in D.links:
@@ -248,9 +248,14 @@ static func waiting(T: Dictionary) -> Array:
 			if n <= 0:
 				continue
 			var helped: bool = (not e.own or t >= WorksLive.fetch_hour(T, e.wait, g)) and (not e.late or t >= BoatsLive.fetch_hour(T, e.from, g))
-			_put(out, seen, T, e.from, g, n, e.to, "no_way" if is_inf(e.eff) else "night" if night else _why(T, e.groups, t, helped, e.may))
+			_put(out, seen, T, e.from, g, n, e.to, "no_way" if is_inf(e.eff) else _by_night(night, _why(T, e.groups, t, helped, e.may)))
 			left[k] = int(left[k]) - n
 	return out
+
+
+## At night a heap waits for the morning; one that nobody may take waits for him, also at night (the list "Cannot go on" is written in the evening).
+static func _by_night(night: bool, why: String) -> String:
+	return "night" if night and why != "barred" else why
 
 
 static func _put(out: Array, seen: Dictionary, T: Dictionary, at: String, good: String, n: int, to: String, why: String) -> void:

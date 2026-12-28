@@ -66,8 +66,8 @@ func _rc4_test(arg: String) -> void:
 	for h in game.field.plots.houses:
 		if str(h.get("use", "")) != "fishing" or str(h.get("kind", "")) == "annex":
 			continue
-		for o in game.field.deliver_options(h):
-			var is_store := not str(o.name).contains("stall")
+		for o in CarryChoices.places(game.field, h).filter(func(p): return str(p.why) == ""):
+			var is_store := str(o.name_at).begins_with("store")
 			if (way == "store") == is_store:
 				Choices.only(Towns.book(int(h.town)), "to", "land:" + game.field.house_id(h), "", o.name_at)
 				n += 1
@@ -146,11 +146,11 @@ func _rc4_card() -> void:
 		print("RC4 CARD: no fishing house")
 		return
 	var hid := PlotField.house_id(h)
-	var opts: Array = game.field.deliver_options(h)
-	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %d m" % [str(o.name), int(o.d)]))])
-	game.field.picked = h.m
-	game.field._fill_picker()
-	for i in opts.size() + 1:
+	var opts: Array = CarryChoices.places(game.field, h).filter(func(p): return str(p.why) == "")
+	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %.0f" % [str(o.name_at), float(o.effort)]))])
+	for id in opts.map(func(o): return str(o.name_at)) + [""]:   # O12: the button opens the choosing on the map; each place in turn, then the nearest again
+		game.field.picked = h.m
+		game.field._fill_picker()
 		var b := game.field.picker_box.find_child("DeliverTo", true, false) as Button
 		if b == null:
 			ok = false
@@ -158,16 +158,14 @@ func _rc4_card() -> void:
 			break
 		b.pressed.emit()
 		await game.get_tree().process_frame
-		game.field.live_tick(false)
-		var want: String = game.field.deliver_key(hid)
-		var to := ""
-		for L in LiveFish.towns[int(h.town)].plan.get("landings", []):
-			if str(L.house) == hid:
-				to = str(L.to)
-		var good: bool = (want == "" and i == opts.size()) or (want != "" and to == want)
+		var opened: bool = game.field.deliver_view.is_open()
+		game.field.deliver_view.choose(id)
+		await game.get_tree().process_frame
+		var to := CarryChoices.goes_to(game.field, h)
+		var good: bool = opened and not game.field.deliver_view.is_open() and CarryChoices.chosen(game.field, h) == id and (id == "" and to != "" or to == id)
 		ok = ok and good
-		b = game.field.picker_box.find_child("DeliverTo", true, false) as Button
-		print("RC4 CARD: press %d: '%s'; the plan sends its catch to %s: %s" % [i + 1, b.text.strip_edges() if b else "?", to, "PASS" if good else "FAIL"])
+		print("RC4 CARD: chosen '%s'; the plan sends its catch to %s: %s" % [id, to, "PASS" if good else "FAIL"])
+	game.field.deliver_view.leave()
 	# a mule given to the boat leg by the card's "+": the live plan hears of it at once
 	await _rc_mules()
 	Towns.book(int(h.town)).erase("locks")

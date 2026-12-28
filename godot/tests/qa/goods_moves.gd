@@ -53,6 +53,11 @@ func _until(hour: float, day := -1) -> void:
 
 
 ## The ends of the drawn lines that come from this house's landing: [place key].
+## A place of the live rules by where it stands, as the arrows name it.
+func _spot(k: String, T: Dictionary) -> String:
+	return CarryNow.by_spot(k, f.live_spot(k, T))
+
+
 func _drawn(hid: String, g: String) -> Array:
 	var out := []
 	for ln in f.track_view.last.lines:
@@ -68,7 +73,7 @@ func _check() -> void:
 		var g := f.live_good_of(str(h.get("use", "home")))
 		if g == "" or str(h.get("kind", "")) == "annex" or not h.has("pid"):
 			continue
-		var opts: Array = f.deliver_options(h)
+		var opts: Array = CarryChoices.places(f, h).filter(func(p): return str(p.why) == "")
 		if opts.size() < 2:
 			continue
 		var hid := f.house_id(h)
@@ -76,14 +81,14 @@ func _check() -> void:
 		var was := ""
 		for L in T.plan.landings:
 			if str(L.house) == hid + ("" if g == "fish" else "#" + g):
-				was = str(L.to)
+				was = _spot(str(L.to), T)
 		if was == "":
 			continue
 		var to := ""
 		for o in opts:
 			_send_to(h, o.name_at)
-			if f.deliver_key(hid, g, int(h.get("town", 0))) != was and to == "":
-				to = f.deliver_key(hid, g, int(h.get("town", 0)))
+			if _spot(f.deliver_key(hid, g, int(h.get("town", 0))), T) != was and to == "":
+				to = _spot(f.deliver_key(hid, g, int(h.get("town", 0))), T)
 		_send_to(h, "")
 		if to == "":
 			continue
@@ -94,7 +99,7 @@ func _check() -> void:
 		var before := _drawn(hid, g)
 		for o in opts:
 			_send_to(h, o.name_at)
-			if f.deliver_key(hid, g, int(h.get("town", 0))) == to:
+			if _spot(f.deliver_key(hid, g, int(h.get("town", 0))), T) == to:
 				break
 		var t0 := Time.get_ticks_usec()
 		f.live_replan(int(h.get("town", 0)))
@@ -104,9 +109,12 @@ func _check() -> void:
 		var now := _drawn(hid, g)
 		var on_way := []                                            # what was under way keeps its arrow
 		for ld in T.loads:
-			if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and not on_way.has(str(ld.to)):
-				on_way.append(str(ld.to))
-		_ok(now.has(to) and now.all(func(k): return k == to or on_way.has(k)), "%s of %s: %s before, chosen %s, the arrows two pictures (%.0f ms) later %s, loads under way to %s" % [g, hid, str(before), to, ms, str(now), str(on_way)])
+			if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and not on_way.has(_spot(str(ld.to), T)):
+				on_way.append(_spot(str(ld.to), T))
+		if before.is_empty():                                        # (nothing of it moved that day: no arrow yet)
+			print("QA goods_moves: --    %s of %s: nothing under way today" % [g, hid])
+		else:
+			_ok(now.has(to) and now.all(func(k): return k == to or on_way.has(k)), "%s of %s: %s before, chosen %s, the arrows two pictures (%.0f ms) later %s, loads under way to %s" % [g, hid, str(before), to, ms, str(now), str(on_way)])
 		var day := int(Records.today)
 		var went := {}
 		var late := 0
@@ -116,8 +124,8 @@ func _check() -> void:
 		while Records.today < day + stop or f.live_hour() < 20.0:
 			await m.get_tree().process_frame
 			for ld in LiveFish.towns[int(h.get("town", 0))].loads:
-				if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and str(ld.who) != "shopper" and not (Records.today == day and on_way.has(str(ld.to))):
-					went[str(ld.to)] = true
+				if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and str(ld.who) != "shopper" and not (Records.today == day and on_way.has(_spot(str(ld.to), T))):
+					went[_spot(str(ld.to), T)] = true
 		Growth.speed = "paused"
 		for i in 40:
 			await m.get_tree().process_frame
@@ -261,7 +269,7 @@ func _shots() -> void:
 	print("QA goods_moves: before: arrows to %s" % str(_drawn(hid, g)))
 	for h in f.plots.houses:
 		if f.house_id(h) == hid and str(h.get("kind", "")) != "annex":
-			for o in f.deliver_options(h):
+			for o in CarryChoices.places(f, h).filter(func(p): return str(p.why) == ""):
 				print("QA goods_moves: could go to %s" % str(o))
 				_send_to(h, o.name_at)
 				if f.deliver_key(hid, g, int(h.get("town", 0))) == QA.arg("to", "stall:1"):

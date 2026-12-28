@@ -205,7 +205,8 @@ func _view() -> void:
 	if _ok(sp.x >= 0.0, "a building that can be clicked itself"):
 		await _click(sp)
 		_ok(CarryChoices.chosen(f, h) == str(far.name_at), "a click on the building chooses it")
-	Track.toggle("stone") if Track.good == "" else null
+	if Track.good == "":
+		Track.toggle("stone")
 	await _frames(6)
 	await _open(h)
 	await _click(_tile("").get_global_rect().get_center())
@@ -296,6 +297,16 @@ func _pills() -> void:
 			await _click(_at(q, 2))
 			_ok(q.may.is_empty() and q.shook.has("cart") and q._get_tooltip(q.middle(2)) != "", "a cart at steps cannot be clicked: %s" % q._get_tooltip(q.middle(2)))
 			break
+	# everybody forbidden (his mules may be gone since): the arrow stays, so that he can put it back
+	for q in S.pills.values().slice(0, 1):
+		for kind in ["porter", "mule", "cart"]:
+			Choices.set_may(Towns.book(tid), q.good, q.key, kind, -1)
+		var id := "%d|%s|%s" % [q.town, q.good, q.key]
+		f.live_replan(tid)
+		await _frames(90)
+		_ok(S.pills.has(id) and S.pills[id].may.size() == 3, "a way nobody may take keeps its arrow and its pill")
+		CarryChoices.back(f, tid, good, "", true)
+		await _frames(10)
 	# a town as he might leave it: near and far
 	var i := 0
 	for q in S.pills.values():
