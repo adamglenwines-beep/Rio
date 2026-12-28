@@ -346,7 +346,7 @@ Where it says "read", the cause was read in the code at v1.455 and in his saves;
   - Steps from the door's side down to the ground. When the fall in front is too much for them (the stable: about 2 m, straight over the lane), a level way in from the side, where the hill is as high as the floor. People, mules and carriers really go that way.
   - The terrace is ground like any other: the rules' height, walking, plants, cart roads (N20) and the ghost before he clicks all know it, and it needs its room free of lanes, houses and other buildings. On nearly level ground nothing changes. Placed buildings only: no houses, wells, piazzas or harbour pieces. The
     churches and the lime kiln have their own way of sitting on a slope: leave them, unless they look wrong beside the others. No extra price for now (Claude's pick, told to him).
-- [ ] **N14, N15 · One tool that fills the gaps between houses.** `item-14-small-pocket.jpg`, `item-15-larger-gap-from-the-lane.jpg`, `item-15-larger-gap-from-above.jpg`. After N26, which cuts and walls the ground in the same way. It also answers "The gaps left inside a ring of houses", further down.
+- [x] v1.495 **N14, N15 · One tool that fills the gaps between houses.** `item-14-small-pocket.jpg`, `item-15-larger-gap-from-the-lane.jpg`, `item-15-larger-gap-from-above.jpg`. After N26, which cuts and walls the ground in the same way. It also answers "The gaps left inside a ring of houses", further down.
   - He points at free ground that is shut in by houses, walls, lanes or a piazza; the gap is outlined; he clicks and chooses what fills it, each choice with its picture and price. The tool makes the small terraces, walls and steps by itself, and it can be deleted again.
   - **Small pocket** (up to about 15 m2): pots and a stone bench; fishing gear; a lemon tree and a bench. All three.
   - **Larger gap:** a cobbled court; a lemon garden; a vegetable plot. All three. **The vegetable plot is only for its looks for now** ("just visuals for now"): no new food, nobody works there, nothing is sold. The lemon garden and the court are for looks too (Claude's pick, told to him).
@@ -550,6 +550,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 ## Frame rate: the target (Adam, 28 Dec 2026, 12:12 pm: "whatever is industry standard is a good target to aim for")
 - **60 frames a second on an ordinary gaming PC of today**, in a full-grown town. Not testable on his PC or in the cloud: it needs someone with such a PC.
 - **On his own old PC (i7-3770, GTX 1050 Ti): never under 30 in a late, full-grown town, and 40 is better** (Adam, 28 Dec, 1:27 pm: "sounds good. 40 is even better - and this comes from late game more so than early game"). No standing still. Measured at 1x speed with the clock running, in one of his late towns; an early town proves little.
+- **He plays with the graphics at High** (Adam, 28 Dec, about 6:40 pm: "on my PC, play with graphics set to high, please, or the maximum graphics, because that's my preferred playstyle"). So his PC's tests run at High (v1.494 on), and the target above is judged at High, with "As now" beside it.
 - **He updated his graphics driver on 28 Dec at about 1:27 pm.** Speed tests on his PC from before and after that do not compare fairly: run the old and the new version again on the new driver before saying one is faster.
 - This is a goal for speed jobs and for O15's report, not a new job. O15 says how far off each of the two is.
 
@@ -569,7 +570,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 
 His words: "Can you improve the graphic capabilities of those 3D assets? But maybe it's time we added in settings to the game graphics. Please add this to the repo run, for this run. Thanks." Both are for this run (Claude's reading of "this").
 
-- [ ] **GS1 · go · Graphics settings in the Menu.** Beside the others at once: it touches the menu, the settings of the picture and little else. Claude's picks, list them in the handover:
+- [x] v1.494 **GS1 · go · Graphics settings in the Menu.** Beside the others at once: it touches the menu, the settings of the picture and little else. Claude's picks, list them in the handover:
   1. **Menu, "Graphics".** Ready-made levels (Low, Medium, High, and "As now", which is how the game looks today) and below them the single things: smoothness of edges, shadows (size, softness), size the picture is drawn at, effects of the picture (one by one, only those the game has), sea, how far off trees, plants, small things and people are drawn, most pictures a second, wait for the screen. Each works at once, with the picture in view, and says in a word what it costs ("heavy", "light").
   2. **"As now" stays the setting he starts with:** nothing he sees changes until he picks something. A level is advised for his card only after his PC has been measured (O15), and he decides.
   3. **A small counter** of pictures a second that he can switch on, so that he can see what a setting brings.
@@ -584,6 +585,9 @@ His words: "Can you improve the graphic capabilities of those 3D assets? But may
 - **When:** GS1 now, beside the others. AS1 after N14. Both before S2.
 
 ## The order
+- **Use up the usage that is left** (Adam, 28 Dec, about 6:35 pm: "I pretty much want you to be building continuously until usage runs out. I want to get every drop of value from my subscription"). His subscription ends on 31 Dec, he believes at midnight. So: as many
+  jobs side by side as the machine bears, no pause between jobs, and stop only when the usage is gone or he says so. Because it may end at any moment: every helper commits often, finished work goes out at once, the hourly save to the side branch goes on, and `running.md` and the handover are
+  always good enough for a new chat to go on from. The rules on waste stay. The next run sheet still needs his word before anything in it is built.
 - **The order from 28 Dec, 9:08 am (Adam: "Yes"). It goes above every other line about order.** Finish what is in hand (O11, N26, N5, O1 piece C). Then: **O11 to its end, O6 with O12**, then **FR1** (the fault report), then O15 (it only measures), O16, KA9, **UI1, UI2 and UI3, then UI5 and UI6, then SH1 with UI4 (Part R)**, N14 with N15 **and FS1 (Part S)** (looks), **GS1 beside these at any time, AS1 after N14 (Part T)**,
   then **S2**, and K6 last. His week's usage may run out about Thursday or Friday, so what matters for play has to be out first. Another job may run beside these where the rule "Do not leave a job waiting" allows it, but it must not take
   a helper or the machine from O11, O6 and O12. **S1b, the index, any time now:** it is tiny.
