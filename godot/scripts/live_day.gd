@@ -119,7 +119,6 @@ var _landing_no := {}                  # place -> the numbers of its landings
 var _links_from := {}                  # place -> {good: the ways that start there with it}
 var _links_to := {}                    # place -> the ways that end there
 var _lands_to := {}                    # "place|good" -> the landings whose goods go there
-var piece_hours := []                 # O16: the hours at which families go for furniture (Furniture.hours)
 var works_next := -INF                 # and the next hour at which a works or workshop uses up what lies at its door (WorksLive.moment)
 var sites := {}                        # O11 step 6: the building sites to which something has come since BuildLive.after looked last
 var sites_all := true                  # ... all of them (a town just loaded, or a LiveDay just made)
@@ -303,9 +302,6 @@ func build() -> void:
 	for h in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), Salting.from_hour(), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
 		_at(h, "")
 	for h in BoatsLive.hours(T):                               # O11 step 7
-		_at(h, "")
-	piece_hours = Furniture.hours(P)                           # O16
-	for h in piece_hours:
 		_at(h, "")
 	var noon := float(RealCarry.cfg.fish.others_from_hour)       # O11: from then on one buys without a walk, one good after the other
 	var i := 0

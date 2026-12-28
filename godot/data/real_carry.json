@@ -91,11 +91,11 @@
  },
  "live_goods": {
   "about": "O11 step 3 (28 Dec 2026): the goods sold but not eaten that are carried live, a crate at a time, like the foods, by the names the records use: fuel = firewood (never write wood here: that is timber). A family takes one crate of each on the walk for its food, or from noon on without a walk; only what lies on the stall (or, in the smallest towns, at the maker's) can be bought. noon_step_h: the hours between one of these goods and the next at noon, so that they do not all fall in one moment. help_after_h: when nobody has come for a maker's crates for so long, the town's free people, mules and carts fetch them too; a full mule or cart load they fetch at once. part_full: a mule or cart leaves with no less than this share of its load while the lighter carriers are out. waited_h: what has waited so long in a place moves up one class (food, building materials, the rest).",
-  "goods": ["fuel", "wine", "oil", "pottery", "clothing", "furniture"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
+  "goods": ["fuel", "wine", "oil", "pottery", "clothing"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
   "near_about": "O11 (29 Dec 2026, Adam: always the shortest suitable trip): what a maker or a boat has for a store house goes first to a stall that is nearer than it and needs it, as much as its families still want today, and of goods that keep a day's sale more. false = all of it to the store house first, and from there to the stalls, as before.", "near_first": true,
   "keepers_about": "O11 step 9: an adult of the family that keeps a stall fetches goods for it from the store house, besides the town's porters, mules and carts; for the wood store, which nobody keeps, one of each woodcutter family. So a town with no porter left still eats and is warm. false = only the town's carriers.", "keepers": true,
     "class_about": "O11 step 9: goods whose turn is not that of their kind (1 food, 2 building materials, 3 the rest): firewood goes with the building materials, and what a stall is short of goes before what a store house gets.", "class": {"fuel": 2},
-    "piece_step_about": "O16: from noon on, every so many hours, it is looked which families go to the furniture maker's door for a piece.", "piece_step_h": 1.5, "noon_step_h": 0.1,
+    "noon_step_h": 0.1,
   "help_after_h": 2.0,
   "part_full": 0.3333,
   "waited_h": 24.0,
