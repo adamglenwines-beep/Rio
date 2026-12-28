@@ -50,7 +50,7 @@ func bare_left() -> void:
 
 ## Another page, or the same one anew. UI6: New town with no place chosen yet goes to choose one at once.
 func go(to: String) -> void:
-	if to == "found" and tab != "found" and bool(Founding.cfg().on) and bool(Towns.book(tid).founded) and not FoundFacts.still_good(f, tid):
+	if to == "found" and bool(Founding.cfg().on) and bool(Towns.book(tid).founded) and not FoundFacts.still_good(f, tid):
 		f.dock_tab = to
 		SpringPick.begin(f, tid, dock)
 		return
