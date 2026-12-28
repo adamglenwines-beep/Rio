@@ -1,26 +1,20 @@
 class_name LightSliders
 extends CanvasLayer
-## LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
-## town while he moves them. Each works at once. Three buttons at the top: morning, noon, late afternoon, each with sliders of its own; a click holds
-## the sun at that hour, another click lets it go. F2: the old light or his, with the panel closed too. "Keep this": pictures and his numbers, packed like
-## a fault report (fault_report.gd). What the sliders do: light_set.gd; numbers and words: data/light.json.
-## The panel shows the set of the hour it is. Where that set does not count in full, moving a slider holds the sun at its hour until the panel closes;
-## the game's clock is not touched.
+## LOOK1 (28 Dec 2026): the panel with the six light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his town while he
+## moves them. Each works at once. F2: the old light or his, with the panel closed too. "Keep this": two pictures and his numbers, packed like a fault
+## report (fault_report.gd). What the sliders do: light_set.gd; numbers and words: data/light.json.
+## The sliders are for noon. If he moves one at another hour, the sun is held at noon until the panel closes; the game's clock is not touched.
 
 var main: Node3D
 var panel: PanelContainer
 var test_btn: Button
 var rows := {}                             # slider -> {"bar": HSlider, "n": Button}
 var _look: Button
-var hours := {}                            # set -> its button
-var shown := "noon"                        # the set the sliders show
-var _copy: Button
-var _before := {}                          # the sets before the copy, while it can be taken back
+var _noon: Button
 var _keep: Button
 var _new := false                          # something moved: the light is set once a picture, however often the mouse says so
 var _held := {}                            # the sun as it was before it was held at noon
-var _drag := false                         # he has a slider in hand: the hour may not change the set under it
-var _busy := false                         # the pictures are being taken
+var _busy := false                         # the two pictures are being taken
 
 
 static func start(m: Node3D, f: PlotField) -> void:
@@ -93,16 +87,18 @@ func _build() -> void:
 	panel.add_child(v)
 	var top := HBoxContainer.new()
 	v.add_child(top)
-	for k in C.sets:
-		var b := _button(top, "Hour_" + k, str(W.sets[k][0]), str(W.sets[k][1]), _hour.bind(k))
-		b.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.draw.connect(_hour_picture.bind(b, k))
-		hours[k] = b
-	_copy = _button(top, "Copy", " ", str(W.copy_tip), copy)
-	_copy.draw.connect(_copy_picture)
+	var title := GameUI.style_label(Label.new(), "heading")
+	title.text = str(W.title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	_noon = _button(top, "Noon", "☀ 12:00", str(W.noon_tip), func() -> void:
+		if _held.is_empty():
+			_hold()
+		else:
+			_let_go()
+		_show())
 	_button(top, "Back", "↺", str(W.back), func() -> void:
-		LightSet.at[shown] = LightSet.own()[shown]
+		LightSet.at = LightSet.own()
 		_done())
 	_button(top, "Close", "×", str(W.close_tip), close)
 	for k in C.order:
@@ -149,7 +145,7 @@ func _row(to: Control, k: String) -> void:
 	bar.min_value = -100
 	bar.max_value = 100
 	bar.step = 1
-	bar.value = LightSet.at[shown][k]
+	bar.value = LightSet.at[k]
 	bar.scrollable = false                                     # (the wheel is the camera's)
 	bar.focus_mode = Control.FOCUS_NONE
 	bar.tooltip_text = str(S.tip)
@@ -159,16 +155,13 @@ func _row(to: Control, k: String) -> void:
 	for part in ["grabber_area", "grabber_area_highlight"]:
 		bar.add_theme_stylebox_override(part, StyleBoxEmpty.new())
 	bar.draw.connect(func() -> void:                          # a small mark where it stands as delivered
-		var x := lerpf(8.0, bar.size.x - 8.0, (float(LightSet.cfg.own[shown][k]) + 100.0) / 200.0)
+		var x := lerpf(8.0, bar.size.x - 8.0, (float(LightSet.cfg.own[k]) + 100.0) / 200.0)
 		bar.draw_line(Vector2(x, 0), Vector2(x, 5), GameUI.col("quiet"), 2.0))
 	bar.value_changed.connect(_moved.bind(k))
-	bar.drag_started.connect(func() -> void: _drag = true)
-	bar.drag_ended.connect(func(_c: bool) -> void:
-		_drag = false
-		LightSet.write())
+	bar.drag_ended.connect(func(_c: bool) -> void: LightSet.write())
 	row.add_child(bar)
 	var n := _button(row, "Number", "", str(LightSet.cfg.words.one_back), func() -> void:
-		LightSet.put(k, float(LightSet.cfg.own[shown][k]), shown)
+		LightSet.put(k, float(LightSet.cfg.own[k]))
 		_done())
 	n.custom_minimum_size.x = 56
 	rows[k] = {"bar": bar, "n": n}
@@ -194,38 +187,6 @@ func _track(colours: Array) -> StyleBoxTexture:
 	return sb
 
 
-## The small picture in front of an hour's word: the sun over a hill in the morning, high at noon, low over the sea in the late afternoon.
-func _hour_picture(b: Button, k: String) -> void:
-	var o := Vector2(9, b.size.y * 0.5 - 9.0)
-	var gold := Color("ffd873") if k != "late" else Color("ff9b4a")
-	var m: Vector2 = o + {"morning": Vector2(6, 10), "noon": Vector2(10, 8), "late": Vector2(13, 11)}[k]
-	for i in 8:
-		var d := Vector2.from_angle(TAU * i / 8.0)
-		if k == "noon" or d.y < 0.1:
-			b.draw_line(m + d * 5.5, m + d * 8.0, gold, 1.5, true)
-	b.draw_circle(m, 4.0, gold, true, -1.0, true)
-	if k == "morning":
-		b.draw_colored_polygon(PackedVector2Array([o + Vector2(1, 18), o + Vector2(13, 6), o + Vector2(20, 18)]), Color("8f9a6a"))
-	elif k == "late":
-		b.draw_rect(Rect2(o + Vector2(1, 12), Vector2(19, 6)), Color("4f86a8"))
-		b.draw_line(o + Vector2(9, 15), o + Vector2(17, 15), gold, 1.5)
-	else:
-		b.draw_line(o + Vector2(2, 18), o + Vector2(18, 18), GameUI.col("quiet"), 1.5)
-
-
-## Two sheets, one over the other; an arrow back while the copy can be taken back.
-func _copy_picture() -> void:
-	var o := _copy.size * 0.5 - Vector2(8, 8)
-	var c := GameUI.col("quiet" if _copy.disabled else "text")
-	if not _before.is_empty():
-		_copy.draw_arc(o + Vector2(8, 9), 5.5, -PI * 0.8, PI * 0.6, 16, c, 2.0, true)
-		_copy.draw_colored_polygon(PackedVector2Array([o + Vector2(-0.5, 7.5), o + Vector2(3.5, 1), o + Vector2(7, 7.5)]), c)
-		return
-	_copy.draw_rect(Rect2(o + Vector2(1, 1), Vector2(9, 11)), c, false, 1.5)
-	_copy.draw_rect(Rect2(o + Vector2(5, 4), Vector2(10, 12)), GameUI.col("raised"))
-	_copy.draw_rect(Rect2(o + Vector2(6, 5), Vector2(9, 11)), c, false, 1.5)
-
-
 ## The small picture before each slider.
 func _picture(on: Control, k: String) -> void:
 	var m := Vector2(11, 11)
@@ -245,21 +206,6 @@ func _picture(on: Control, k: String) -> void:
 		"colour":
 			for i in 3:
 				on.draw_circle(m + Vector2.from_angle(-PI / 2.0 + TAU * i / 3.0) * 4.5, 5.0, [Color("d94a33"), Color("e8b01e"), Color("3f9a4a")][i])
-		"high":                                                 # a sun with an arrow up and down
-			on.draw_circle(Vector2(7, 11), 5.0, gold, true, -1.0, true)
-			on.draw_line(Vector2(17, 4), Vector2(17, 18), GameUI.col("text"), 1.5)
-			for y in [[2.0, 6.5], [20.0, 15.5]]:
-				on.draw_colored_polygon(PackedVector2Array([Vector2(17, y[0]), Vector2(13.5, y[1]), Vector2(20.5, y[1])]), GameUI.col("text"))
-		"corner":                                               # two walls and the ground, dark where they meet
-			for i in 9:
-				var dark := Color("e8e0cf").lerp(Color("14120f"), 1.0 - absf(i - 4) / 4.0)
-				on.draw_rect(Rect2(2.0 + i * 2.0, 2.0, 2.0, 18.0), dark)
-		"contrast":                                             # four greys, far apart
-			for i in 4:
-				on.draw_rect(Rect2(2.0 + (i % 2) * 9.0, 2.0 + (i / 2) * 9.0, 9.0, 9.0), Color("ffffff") if i in [0, 3] else Color("0c0b0a"))
-		"bright":                                               # from dark to bright, in steps
-			for i in 4:
-				on.draw_rect(Rect2(1.0 + i * 5.0, 15.0 - i * 4.0, 4.0, 5.0 + i * 4.0), Color("55524c").lerp(Color("fff8e2"), i / 3.0))
 		"haze":
 			for i in 3:
 				var line := PackedVector2Array()
@@ -271,45 +217,15 @@ func _picture(on: Control, k: String) -> void:
 # ---------------------------------------------------------------- what he does
 
 func _moved(v: float, k: String) -> void:
-	if LightSet.at[shown][k] == v:
+	if LightSet.at[k] == v:
 		return
-	LightSet.at[shown][k] = v
+	LightSet.at[k] = v
 	LightSet.old = false                                       # he moves it, so he sees it
-	_before = {}
 	_hold_if_low()
 	_new = true
 
 
-## One of the three hours: held, with its own sliders. The one that is held already: let go.
-func _hour(k: String) -> void:
-	if _busy:
-		return
-	if not _held.is_empty() and shown == k:
-		_let_go()
-	else:
-		_hold(k)
-	_show()
-
-
-## The set shown, for the other two as well. Once more, before anything else is moved: the other two as they were.
-func copy() -> void:
-	if _busy:
-		return
-	if not _before.is_empty():
-		LightSet.at = _before
-		_before = {}
-		_done(true)
-		return
-	var was: Dictionary = LightSet.at.duplicate(true)
-	for k in LightSet.cfg.sets:
-		LightSet.at[k] = (was[shown] as Dictionary).duplicate()
-	_before = was
-	_done(true)
-
-
-func _done(copied := false) -> void:
-	if not copied:
-		_before = {}
+func _done() -> void:
 	LightSet.old = false
 	LightSet.write()
 	_new = true
@@ -331,18 +247,16 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## The set shown counts in full only around its hour: at another hour the sun is held there.
+## At another hour than about noon the sliders do little or nothing: then the sun is held at noon.
 func _hold_if_low() -> void:
-	if _held.is_empty() and LightSet.weights(float(main.time_h))[shown] < 1.0:
-		_hold(shown)
+	if _held.is_empty() and LightSet.share(sin((float(main.time_h) - 6.0) / 12.0 * PI)) < 1.0:
+		_hold()
 
 
-func _hold(k: String) -> void:
-	shown = k
-	if _held.is_empty():
-		_held = {"follows": main.sun_follows, "at": main.time_h}
+func _hold() -> void:
+	_held = {"follows": main.sun_follows, "at": main.time_h}
 	main.sun_follows = false
-	main._set_time(float(LightSet.cfg.hours[k]))
+	main._set_time(float(LightSet.cfg.noon))
 
 
 func _let_go() -> void:
@@ -359,12 +273,6 @@ func _process(_d: float) -> void:
 		_new = false
 		main._apply_time()
 		_show()
-	if panel != null and panel.visible and not _busy:
-		if _held.is_empty() and not _drag and LightSet.set_of(float(main.time_h)) != shown:       # the day goes on: the sliders of the hour it is
-			_before = {}
-			_show()
-		var seen: bool = main.env.ssao_enabled                   # from high up, or with the dark corners off in Menu, Graphics, this slider does nothing
-		(rows.corner.bar as HSlider).modulate.a = 1.0 if seen else 0.35
 
 
 ## The panel says what is.
@@ -372,12 +280,10 @@ func _show() -> void:
 	if panel == null:
 		return
 	var W: Dictionary = LightSet.cfg.words
-	if _held.is_empty() and not _drag:
-		shown = LightSet.set_of(float(main.time_h))
 	for k in rows:
-		(rows[k].bar as HSlider).set_value_no_signal(LightSet.at[shown][k])
-		var off: bool = LightSet.at[shown][k] != float(LightSet.cfg.own[shown][k])
-		(rows[k].n as Button).text = "%+d" % roundi(LightSet.at[shown][k]) if LightSet.at[shown][k] != 0.0 else "0"
+		(rows[k].bar as HSlider).set_value_no_signal(LightSet.at[k])
+		var off: bool = LightSet.at[k] != float(LightSet.cfg.own[k])
+		(rows[k].n as Button).text = "%+d" % roundi(LightSet.at[k]) if LightSet.at[k] != 0.0 else "0"
 		(rows[k].n as Button).disabled = not off
 		((rows[k].bar as HSlider).get_parent() as Control).modulate.a = 0.5 if LightSet.old else 1.0
 	var seen_old := LightSet.old or not LightSet.moved()
@@ -385,60 +291,32 @@ func _show() -> void:
 	_look.disabled = not LightSet.moved()
 	_keep.disabled = not LightSet.moved()
 	GameUI.style_button(_look, not seen_old)
-	for k in hours:                                            # a frame: held at that hour. Bright: the set the sliders show
-		var b: Button = hours[k]
-		GameUI.style_button(b, not _held.is_empty() and k == shown)
-		b.add_theme_color_override("font_color", GameUI.col("text" if k == shown else "quiet"))
-	_copy.disabled = _before.is_empty() and LightSet.cfg.sets.all(func(k): return LightSet.at[k] == LightSet.at[shown])
-	_copy.tooltip_text = str(W.copy_tip if _before.is_empty() else W.uncopy_tip)
-	_copy.queue_redraw()
+	GameUI.style_button(_noon, not _held.is_empty())
 
 
-## "Keep this": the three hours, each in the old light and in his, from the same spot, without this panel; then the report. The game goes on meanwhile.
+## "Keep this": one picture in his light and one in the old, from the same spot, without this panel; then the report. The game goes on meanwhile.
 func keep() -> void:
 	if _busy:
 		return
 	_busy = true
 	panel.visible = false
-	var was := {"old": LightSet.old, "held": not _held.is_empty(), "shown": shown}
-	var more := {}
-	var pairs := []
-	for i in LightSet.cfg.sets.size():
-		var k: String = LightSet.cfg.sets[i]
-		_hold(k)
-		for o in [true, false]:
-			LightSet.old = o
-			main._apply_time()
-			for n in int(LightSet.cfg.keep_frames):                # the sky's light follows the hour over some frames
-				await get_tree().process_frame
-			var shot: Image = null
-			if DisplayServer.get_name() != "headless":
-				await RenderingServer.frame_post_draw
-				shot = get_viewport().get_texture().get_image()
-			more["%d-%s-%s.jpg" % [i + 1, k, "old" if o else "new"]] = shot
-			pairs.append(shot)
+	_hold_if_low()
+	var was := LightSet.old
+	var shots := []
+	for o in [false, true]:
+		LightSet.old = o
+		main._apply_time()
+		for i in 3:
+			await get_tree().process_frame
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			shots.append(get_viewport().get_texture().get_image())
+		else:
+			shots.append(null)
 	LightSet.old = false
 	LightSet.write()
-	(main.get_node("FaultReport") as FaultReport).keep_light(_sheet(pairs), more)
-	LightSet.old = was.old
-	if was.held:
-		_hold(was.shown)
-	else:
-		_let_go()
+	(main.get_node("FaultReport") as FaultReport).keep_light(shots[0], shots[1])
+	LightSet.old = was
 	_busy = false
 	panel.visible = true
 	_new = true
-
-
-## All six at half size on one picture: morning, noon, late from the top, the old light at the left.
-func _sheet(pairs: Array) -> Image:
-	if pairs[0] == null:
-		return null
-	var size: Vector2i = (pairs[0] as Image).get_size() / 2
-	var out := Image.create_empty(size.x * 2, size.y * 3, false, Image.FORMAT_RGB8)
-	for i in pairs.size():
-		var one: Image = (pairs[i] as Image).duplicate()
-		one.convert(Image.FORMAT_RGB8)
-		one.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
-		out.blit_rect(one, Rect2i(Vector2i.ZERO, size), Vector2i(i % 2, i / 2) * size)
-	return out

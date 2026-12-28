@@ -1,6 +1,5 @@
-AT='/home/user/wt/hours'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-hours'
-LIMIT=3420
+AT='/home/user/wt/shape'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shape'
+LIMIT=2040
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/hours/same.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/hours/same.sh')
-export QUIET='1300'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/change.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_shapes.gd' '--qasave=late' '--only=change' '--high')

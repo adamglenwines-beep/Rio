@@ -9,6 +9,7 @@ extends RefCounted
 ## One: {"no": its number, "what": "stairs" / "ramp", "t0": when it was begun,
 ##   "m": the mark it will be (own_stairs.gd; a ramp: ramps.gd, {} where it is one of the player's own stairs),
 ##   "F": the flight as StairsTool gives it, without what it belongs to (a ramp: which steps those are: "of", "at", "a", "b", "li", "from", "to"),
+##   stairs that get another shape (ST2): "own" = the mark of those that stand and serve until then, "paid" = what was paid or given back for it (StairsTool.change),
 ##   a ramp also: "r": its shape as Ramps.find gives it (may be {}), "run": {"line", "ys", "half"} a way or a lane that loses its steps, "own": the player's own stairs it is made of,
 ##   "how": what is kept of those as a ramp, "said": what the player is told in the end}.
 
@@ -89,6 +90,11 @@ static func to_save() -> Array:
 		var o := {"what": w.what, "t0": w.t0, "F": var_to_str(w.F)}
 		if w.what == "stairs":
 			o["m"] = Own.mark_out(w.m)
+			if w.has("own"):                                          # ST2
+				o["paid"] = w.paid
+				for i in Own.made.size():
+					if is_same(Own.made[i], w.own):
+						o["own"] = i
 			return o
 		o.merge({"m": Ramps.mark_out(w.m), "r": var_to_str(w.r), "run": var_to_str(w.run), "how": var_to_str(w.how), "said": w.said})
 		if w.has("own"):
@@ -105,6 +111,11 @@ static func from_save(old) -> void:
 		var w := {"what": str(o.what), "F": str_to_var(str(o.F))}
 		if w.what == "stairs":
 			w["m"] = Own.mark_in(o.m)
+			if o.has("own"):                                          # ST2
+				if int(o.own) >= Own.made.size():
+					continue
+				w["own"] = Own.made[int(o.own)]
+				w["paid"] = o.paid
 		else:
 			w.merge({"m": Ramps.mark_in(o.m), "r": str_to_var(str(o.r)), "run": str_to_var(str(o.run)), "how": str_to_var(str(o.how)), "said": str(o.said)})
 			if o.has("own"):
