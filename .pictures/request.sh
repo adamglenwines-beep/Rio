@@ -1,6 +1,6 @@
-AT='/home/user/wt/load'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/dayend'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dayend'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/load2-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/load2-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/dayend/a270.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/dayend/run_in.sh' 'town270' 'times,same' '5' '--qasave=town270')
+export QUIET='900'
