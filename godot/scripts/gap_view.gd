@@ -95,6 +95,11 @@ func _edges(m: Dictionary) -> Array:
 	for s in f.services:
 		if (s.at as Vector2).distance_to(m.at) < 40.0 and PlotField.whole_building(str(s.kind)):
 			walls.append(PackedVector2Array(PlotField.service_solid(s)))
+	var held := []                                               # (and the walls of the terraces beside it)
+	for w in Terraces.walls:
+		for i in range(0, w.line.size() - 1):
+			if box.grow(2.0).has_point(w.line[i]) or box.grow(2.0).has_point(w.line[i + 1]):
+				held.append([w.line[i], w.line[i + 1]])
 	for k in m.floors.size():
 		var P: PackedVector2Array = m.floors[k].poly
 		var y := float(m.floors[k].y)
@@ -122,6 +127,8 @@ func _edges(m: Dictionary) -> Array:
 					what = 1
 				elif (gp + gq) * 0.5 > y + float(Fills.cfg.ground.level) and not (m.floors as Array).any(func(F): return Geometry2D.is_point_in_polygon(mid + o * 0.15, F.poly)):
 					what = 2
+				if what == 2 and held.any(func(w): return Geometry2D.get_closest_point_to_segment(mid, w[0], w[1]).distance_to(mid) < 0.9):
+					what = 0
 				for s in m.steps:                                    # (its steps lie before the wall: they are in front of it)
 					if what == 2 and (s[0] as Vector2).distance_to(mid) < float(s[3]):
 						what = 0

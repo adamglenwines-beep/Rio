@@ -45,7 +45,7 @@
   "step": 0.6,
   "cut": 0.3,
   "behind": 0.3,
-  "worn": 0.4
+  "worn": 0.95
  },
  "about_ground": "one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back; more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
  "fills": {
@@ -454,7 +454,7 @@
    "trees": {
     "kind": "lemon",
     "apart": 2.7,
-    "clear": 0.95,
+    "clear": 0.7,
     "s": [
      0.42,
      0.56
