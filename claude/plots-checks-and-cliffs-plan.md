@@ -595,6 +595,17 @@ His words: "Can you improve the graphic capabilities of those 3D assets? But may
   4. The same pieces stand at houses, yards and stalls: look at those too. First version that works, publish, go on (looks rule). A sheet old beside new on white, and pictures in the town.
 - **When:** GS1 now, beside the others. AS1 after N14. Both before S2.
 
+## Part U: the stone pine (Adam, 28 Dec 2026, 10:35 pm)
+- [ ] **TREE1 · go · The stone pine with real needles. ONE ROUND ONLY** (his words: "rather than doing 2 or 3 rounds, just do 1 round and then move on"). Make it, publish it, go on with the next job. No second try before he has judged it.
+  1. **His needles:** private repo `Rio-reference`, branch `main`, `briefs/stone-pine-2026-12-28/` (read its `README.md`). He made the sheet for the game: the pieces cut out of it may go into this public repo, the whole sheet not.
+  2. **Keep today's shape and trunk.** Only the needles change, and the light and dark in the crown: dark hollows between the clumps, a few thin places, small differences in green. The remade pine of 22 Dec was turned down as a downgrade, because its crown was heavy and solid.
+  3. Cut out cleanly: the needle edges carry a slight purple tint from the background; make them green. The broad clumps of row 2 carry the crown, the tips of row 1 its edge; the brown sprig only here and there.
+  4. **Three versions of the tree,** so that a wood does not repeat. The number of trees and where they stand stay as they are. The olive, cypress, fig, carob and lemon are not touched.
+  5. Godot's own simplifying strips leaves off (see `tools/kit/props/TREES.md`): look at the tree from far off too, for bare or white crowns.
+  6. **Speed:** no more triangles than today's pine (10,127), time old against new in a view full of pines, and add it to the next test on his PC.
+  7. A Test tools switch, old and new. Pictures old beside new: his usual height, close by, far off. If the new one is plainly worse than today's, leave the switch on the old one and say so in the handover.
+  - **When:** beside the others when it is safe, but SH1 with UI4 and FPS1 have the first claim. Before S2.
+
 ## The order
 - **Use up the usage that is left** (Adam, 28 Dec, about 6:35 pm: "I pretty much want you to be building continuously until usage runs out. I want to get every drop of value from my subscription"). His subscription ends on 31 Dec, he believes at midnight. So: as many
   jobs side by side as the machine bears, no pause between jobs, and stop only when the usage is gone or he says so. Because it may end at any moment: every helper commits often, finished work goes out at once, the hourly save to the side branch goes on, and `running.md` and the handover are
