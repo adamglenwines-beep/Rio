@@ -180,6 +180,8 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 			add.call(str(W.carts) % c.carts)
 		if int(c.waiting) > 0:
 			add.call(str(W.carry_waiting) % int(c.waiting), "short")
+		if str(c.get("few", "")) != "":
+			add.call(str(c.few), "short")
 	elif id in cfg.boats or id == "boats":
 		var b: Dictionary = F.boats
 		if (b.list as Array).is_empty():
