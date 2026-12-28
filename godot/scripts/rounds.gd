@@ -180,6 +180,9 @@ static func beside_land(T: Dictionary, D: LiveDay, e: LiveDay.Land) -> Array:
 	for m in near_lands(D, e):
 		var o: LiveDay.Land = m[0]
 		var k: int = D.have(o.key)[""] - o.keep if T.places.has(o.key) else 0
+		for s in o.near:                                       # (O11: what a stall nearer to him still lacks is not taken past it)
+			if k > 0 and not (s[3] as Array).is_empty():
+				k -= LiveFish.near_want(T, o, s[1], D)
 		if k > 0:
 			out.append([o, m[1], k, k * space(o.good) / mine])
 	return out

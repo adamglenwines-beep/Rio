@@ -181,20 +181,25 @@ func _place(cam: Camera3D, far: float) -> void:
 		P.visible = P.p != Vector2.INF
 	mid /= maxf(1.0, on.size())
 	var list := []
+	var held := []
 	var fixed := []
 	for P: Pill in on:
 		var d: Vector2 = P.p - mid
 		P.want = P.p + (d.normalized() if d.length() > 6.0 else Vector2(0.8, -0.6)) * Vector2(1.0, 0.75) * (float(C.away) + _big.x * 0.2)
 		if P.c == Vector2.INF:
 			P.c = P.want
-		list.append({"want": P.want, "size": _big, "c": P.c, "P": P})
+		if P.inside:                             # (the one the mouse is on stays where it is: the next click must meet it)
+			held.append({"size": _big, "c": P.c, "P": P})
+			fixed.append(Rect2(P.c - _big * 0.5, _big))
+		else:
+			list.append({"want": P.want, "size": _big, "c": P.c, "P": P})
 		fixed.append(Rect2(P.p - Vector2(9, 9), Vector2(18, 18)))
 	for it in field.track_view.numbers_on_screen:
 		var up: float = field.track_view.number_up(str(it.id))
 		fixed.append(Rect2(float(it.x) - float(it.w) * 0.5, float(it.y) - up - float(it.h) * 0.5, float(it.w), float(it.h)))
 	var bar: float = field.game_ui._under_track() + (40.0 if Growth.speed == "paused" else 0.0) if field.game_ui != null else 50.0   # (under the words at the top, and under "Paused")
 	SpreadBoxes.step(list, fixed, Rect2(6.0, bar + 6.0, see.x - 12.0, see.y - bar - 130.0), float(C.gap))
-	for q in list:
+	for q in list + held:
 		var P: Pill = q.P
 		P.c = q.c
 		P.icon = icon

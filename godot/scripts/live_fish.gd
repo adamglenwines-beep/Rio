@@ -758,13 +758,8 @@ static func _boat_leg(T: Dictionary, e: LiveDay.Land, D: LiveDay, t: float) -> v
 ## that it need not come back from the store house in the morning (but not while another stall that sells it has too little for today). Returns how many it still needs of those n that nobody is free to bring.
 static func _to_the_near(T: Dictionary, e: LiveDay.Land, near: Array, n: int, D: LiveDay, t: float) -> int:
 	var stall: String = near[1]
-	var need: Array = D.needs(stall, e.good)
-	var there: int = D.have(stall).get(e.good, 0) + D.on_road(stall + "|" + e.good)
-	var want: int = need[0] - there
-	if want < int(need[1]) + int(need[0]) - there and _keeps(e.good) and not (T.plan.get("sellers", {}).get(e.good, []) as Array).any(func(o): return o != stall and D.have(o).get(e.good, 0) + D.on_road(o + "|" + e.good) < int(D.needs(o, e.good)[0])):
-		want = int(need[0]) + int(need[1]) - there
-	want = mini(want, _cap_left(T, stall, e.good, "sent"))
-	if want <= 0:
+	var want := near_want(T, e, stall, D)
+	if want <= 0 or (near[3] as Array).is_empty():             # (O12: he lets nobody go there: then nothing is kept back for it)
 		return 0
 	want = mini(n, maxi(want, load_of("person", e.good)))       # (nobody walks for one crate when he can carry three)
 	var crew: Array = near[3]
@@ -778,6 +773,17 @@ static func _to_the_near(T: Dictionary, e: LiveDay.Land, near: Array, n: int, D:
 		_send(T, _take(T.places[e.key], k), e.key, stall, float(near[0] if c.kind != "cart" else near[2]), c.kind, WhoCarries.first_free(T, c, t), t, {"at": e.L.at})
 		want -= k
 	return want
+
+
+## How many crates of what lies at a maker's door this nearer stall wants of it now (0 = none).
+static func near_want(T: Dictionary, e: LiveDay.Land, stall: String, D: LiveDay) -> int:
+	var need: Array = D.needs(stall, e.good)
+	var there: int = D.have(stall).get(e.good, 0) + D.on_road(stall + "|" + e.good)
+	var want: int = need[0] - there
+	if want < int(need[1]) + int(need[0]) - there and _keeps(e.good) and not (T.plan.get("sellers", {}).get(e.good, []) as Array).any(func(o): return o != stall and D.have(o).get(e.good, 0) + D.on_road(o + "|" + e.good) < int(D.needs(o, e.good)[0])):
+		want = int(need[0]) + int(need[1]) - there
+	want = mini(want, _cap_left(T, stall, e.good, "sent"))
+	return maxi(0, want)
 
 
 ## Does this good keep from one day to the next? (Seafood does not.)

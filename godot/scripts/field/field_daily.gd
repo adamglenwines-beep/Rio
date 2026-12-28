@@ -2557,10 +2557,10 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 		if not keep.any(func(o): return str(o.get("key", "")).trim_suffix("#cart") == h.key):
 			keep.append(h)
 	var set_: Dictionary = Choices.of(Towns.book(tid)).get("who", {}).get(key, {})
-	if not set_.is_empty():                                   # O12: a way where he has set who carries keeps its arrow, also when nothing goes there today: or he could not put it back
+	if not set_.is_empty():                                   # O12: a way where he has forbidden somebody keeps its arrow, also when nothing goes there today: or he could not put it back
 		var ways: Dictionary = CarryChoices.ways(self, tid).get(key, {})
 		for k in set_:
-			if ways.has(k) and not keep.any(func(o): return Choices.way_key(str(o.get("key", ""))) == k):
+			if ways.has(k) and (set_[k] as Dictionary).values().has(-1) and not keep.any(func(o): return Choices.way_key(str(o.get("key", ""))) == k):
 				keep.append({"path": track_way(ways[k].a, ways[k].b), "n": 1, "now": 0, "still": true, "kind": str(k).get_slice(">", 1).get_slice(":", 0), "key": k})
 	var one: String = deliver_view.only_now() if deliver_view != null else ""
 	if one != "":                                             # O12: the way he has just chosen shows at once, also when nothing has gone it yet
