@@ -7,7 +7,8 @@ extends Node3D
 ##   field_boats      the towns' boats: where they lie, the fishing boats' day, the boatyard's book
 ##   field_routes     boats to other places: outposts, founding, exploring, routes, the trading ship
 ##   field_screens    panels, cards, buttons and words
-##   field_daily      the rules of each day
+##   field_live       the live goods: the ways carriers go, the plan of a town's day and its hours
+##   field_daily      the rules of each day: families, needs, trade, building works, the day's end
 ##   field_ground     drawing: lanes, the paving before houses, the hill cut away, back yards, the bases of houses
 ##   field_piazzas    drawing: the piazzas
 ##   field_buildings  drawing: houses, building sites, placed buildings, yards
@@ -412,6 +413,13 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _moored_colours(model: String, e: Dictionary, nth: int) -> Dictionary
 @abstract func _show_cargo(boat: Node3D, model: String, cargo: Dictionary, fishes := false) -> void
 @abstract func _dock_of(tid: int)
+@abstract func _house_of(hid: String) -> String
+@abstract func carry_for(tid: int, svs: Array) -> Dictionary
+@abstract func _quarried(b: Dictionary, at: Vector2, n: int) -> Dictionary
+@abstract func day_hour() -> float
+@abstract func _by_parts() -> bool
+@abstract func _rules_wait() -> bool
+@abstract func _only_ground() -> bool
 
 
 ## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
