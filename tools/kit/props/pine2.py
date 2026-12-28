@@ -1,4 +1,4 @@
-"""TREE1, round 2 (29 Dec 2026): the stone pine's crown out of whole boughs (pine_tex2.py) in place of single sprigs. Trunk, the places of the 67 clumps and the three crowns
+"""TREE1, round 2 (28 Dec 2026): the stone pine's crown out of whole boughs (pine_tex2.py) in place of single sprigs. Trunk, the places of the 67 clumps and the three crowns
 (godot/data/pine_crowns.json) are those of round 1. A clump is a cushion: bulging boughs lie on it like tiles, a few stand upright in it, flat below; light on top, dark at its foot.
 From the repo root: python3 tools/kit/props/pine2.py godot/kit/props/trees_pine3   (first pine_tex2.py; no Blender needed). Notes: TREES.md."""
 import sys, math, types, numpy as np

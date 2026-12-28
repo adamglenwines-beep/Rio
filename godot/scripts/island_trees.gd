@@ -7,8 +7,8 @@ extends Node3D
 ## if it is taken away. Numbers: data/trees.json. Models: tools/kit/props/TREES.md.
 
 static var on := true                  # the panel's button; kept while the scene is reloaded
-const PINE_WORDS := [" Stone pines: old ", " Stone pines: round 1 ", " Stone pines: new "]
-static var pine_look := 2              # TREE1: the stone pine (Test tools, "Stone pines"). 2: boughs of fine needles, 1: Adam's needles as in v1.509, 0: the one of v1.230
+const PINE_WORDS := [" Stone pines: old ", " Stone pines: new ", " Stone pines: round 2 "]
+static var pine_look := 1              # TREE1: the stone pine (Test tools, "Stone pines"). 2: boughs of fine needles, 1: Adam's needles as in v1.509, 0: the one of v1.230
 static var _meshes := {}               # kind -> {trunk, leaves, far}
 static var _cfg := {}
 
@@ -594,7 +594,7 @@ func add_button(box: Control) -> void:
 		on = not on
 		visible = on
 		btn.text = " Trees: on " if on else " Trees: off ")
-	pine_btn = field._button(box, PINE_WORDS[pine_look], "TREE1: the pine trees with whole boughs of fine needles (new), with single sprigs (round 1), or the old ones. The same trees in the same places.", func():
+	pine_btn = field._button(box, PINE_WORDS[pine_look], "TREE1: the pine trees with Adam's needles in three crowns (new), a trial with whole boughs of small tufts (round 2), or the old ones. The same trees in the same places.", func():
 		set_pine((pine_look + 1) % 3)
 		pine_btn.text = PINE_WORDS[pine_look])
 

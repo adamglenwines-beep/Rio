@@ -1,4 +1,4 @@
-"""TREE1, round 2 (29 Dec 2026): whole boughs of the stone pine, each put together from many small tufts cut out of Adam's sheet. In round 1 a card was ONE sprig, 17 dots wide from 60 m, and
+"""TREE1, round 2 (28 Dec 2026): whole boughs of the stone pine, each put together from many small tufts cut out of Adam's sheet. In round 1 a card was ONE sprig, 17 dots wide from 60 m, and
 read as a broad leaf; here a card is some fifty tufts of needles 5 to 8 dots wide, light at their tips and dark between, so that it reads as fine needles, and its outline as a cushion.
 From the repo root: python3 tools/kit/props/pine_tex2.py SHEET.jpg godot/kit/props/trees_pine3      (the whole sheet is private; what is cut out of it may be public.) Notes: TREES.md."""
 import os, sys, json, numpy as np
