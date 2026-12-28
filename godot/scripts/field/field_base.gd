@@ -3,9 +3,12 @@ extends Node3D
 ## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
 ## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before, from this one up to plot_field.gd:
 ##   field_base       what they share (this file)
-##   field_harbour    boats and the harbour
+##   field_harbour    the harbour: docks, piers, ramps, breakwalls and quays, where they fit and how they are drawn
+##   field_boats      the towns' boats: where they lie, the fishing boats' day, the boatyard's book
+##   field_routes     boats to other places: outposts, founding, exploring, routes, the trading ship
 ##   field_screens    panels, cards, buttons and words
-##   field_daily      the rules of each day
+##   field_live       the live goods: the ways carriers go, the plan of a town's day and its hours
+##   field_daily      the rules of each day: families, needs, trade, building works, the day's end
 ##   field_ground     drawing: lanes, the paving before houses, the hill cut away, back yards, the bases of houses
 ##   field_piazzas    drawing: the piazzas
 ##   field_buildings  drawing: houses, building sites, placed buildings, yards
@@ -404,6 +407,19 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary
 @abstract func _drop_cottages(s: Dictionary) -> void
 @abstract func _ground_under(pos: Vector2) -> bool
+@abstract func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array
+@abstract func boat_ends() -> Array
+@abstract func charted_at(at: Vector2) -> bool
+@abstract func _moored_colours(model: String, e: Dictionary, nth: int) -> Dictionary
+@abstract func _show_cargo(boat: Node3D, model: String, cargo: Dictionary, fishes := false) -> void
+@abstract func _dock_of(tid: int)
+@abstract func _house_of(hid: String) -> String
+@abstract func carry_for(tid: int, svs: Array) -> Dictionary
+@abstract func _quarried(b: Dictionary, at: Vector2, n: int) -> Dictionary
+@abstract func day_hour() -> float
+@abstract func _by_parts() -> bool
+@abstract func _rules_wait() -> bool
+@abstract func _only_ground() -> bool
 
 
 ## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
