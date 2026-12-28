@@ -89,6 +89,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.528, small faults mended (FIX1):** a dockhouse is raised only where there is room; the box beside a house card keeps off the house; messages keep off the cards' heads; "Short by 6 families" has a reason; new small pictures for Fill a gap.
 - **v1.529, calm water behind a breakwall (BW1, part 2):** one rule for the look, the unloading and the coloured water while you draw. A wall across the waves makes a calm bay, a wall along them does not.
 - **v1.530, no stop when a day ends (DAYEND1):** in a town of 270 families the longest picture is 61 to 85 thousandths of a second (cloud), not up to 200. Goods, coin and families are the same.
+- **Godot 4.8, looked into (K6):** the game runs on it without a change and every check passes; the pictures look the same. A little less work for your card (the makers say 5%), rules about 7% faster (cloud). Report: `docs/reports/godot-4.8.md`. The move itself comes when the files are split, as a version of its own.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -406,6 +407,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.529 | BW1 | Opus 5.6, high | 13 / 105 | 2.0 | 1 | **364,000** |
 | v1.530 | DAYEND1 | Opus 5.6, high | 20 / 283 | 3.0 | 1 | **364,000** |
 | LOOK23C | Ground and piazza, round 3 (not in the game) | Opus 5.6, medium | 8 / 121 | 2.2 | 2 (piazza), 3 (ground) | **316,000** |
+| K6 report | Godot 4.8 looked into | Opus 5.6, medium | 7 / 53 | 0.9 | 1 | **287,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
