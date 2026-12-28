@@ -1179,6 +1179,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.493 · Stairs and ramps stand at once
+- **Stairs and ramps no longer stop the game.** A click used to work the whole town out again before the next picture. Now the click only builds: the stairs or the ramp stand there in the next pictures, with the sound and the message, and the town (who walks where, the day's plan, the drawing round it) follows over the next two seconds or so, a little in each picture. Longest single picture on one test machine, both versions in turns: 110 to 160 ms before, about 40 ms now.
+- **The very first click after a load** also shows its stairs at once. One picture of about 80 ms (it was about 100) is left some two seconds after it, when it is worked out who walks where.
+- **Nothing is lost in between.** Until the town has followed, everybody goes by the town as it was. Another click or key, Ctrl+Z, a save or a new day has the rest done first. The town ends exactly as before (25 cases compared: plan, trips and books the same).
+- **Less is drawn again:** his stairs no longer have the cart shed, far quays and the ways of boat ramps worked out and drawn again. The piazza they stand at is (its walls and steps change).
+- **Two faults mended:** Delete at a quay took nothing away when the same stairs had been built, taken back and built again. A click right after another could say "a building is in the way" where there was room.
+- For checking: `tests/qa/stairs_stop.gd` (times; `--middle`: the next thing comes while the town still follows; `--wholeclick`: as before, to compare). The picture check now places stairs and makes a ramp too.
+
 ## v1.492 · Everybody takes the shortest way
 - **People use new stairs at once.** The people who carry goods and those who shop kept to their old ways after you placed stairs or made a ramp, until a road was drawn or the next day began. Now they look for their ways anew straight after the click, a few in each picture.
 - **Everybody takes the shortest way that suits them** (Adam: "This is a rule for all pathfinding"). Checked for every walk of a whole day in the test town, with ten flights of stairs placed: apart from a few metres round the steps at a door or to a place of their own at the well, all take the shortest way there is, and every trip that a flight makes shorter goes over it. A flight that shortens nobody's trip stays empty.
