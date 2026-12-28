@@ -21,7 +21,7 @@ func frames(n: int) -> void:
 
 
 func parts() -> Array:
-	return ["RAMP_AND_WALL", "LANE_GONE", "FULL_BAR"]
+	return ["RAMP_AND_WALL", "LANE_GONE", "FULL_BAR", "ENOUGH_SAID"]
 
 
 func run(main) -> void:
@@ -128,3 +128,16 @@ func _FULL_BAR() -> void:
 		check(right <= ui.get_viewport().get_visible_rect().size.x and ui.town_btn.size.x >= float(TownBar.cfg.plate_least), "%s: Map ends at %d of %d, the name plate is %d wide" % [how, right, ui.get_viewport().get_visible_rect().size.x, ui.town_btn.size.x])
 	ui.update()
 	await frames(3)
+
+
+## New furniture makers: "Made 20, wanted 35, short by 15" and beside it "Enough is made". The makers were enough, what they had made was not.
+func _ENOUGH_SAID() -> void:
+	CardKit.ready()
+	var found := {}
+	for t in Towns.ids():
+		for key in ProdFacts.keys([t], "level"):
+			var more := FixFacts.reason([t], {"key": key, "short": 3.0, "made": 30.0, "want": 30.0})
+			if str(more.get("why", "")) == "enough":
+				found[key] = str(FixFacts.reason([t], {"key": key, "short": 3.0, "made": 20.0, "want": 35.0}).words)
+	print("Between: ", found)
+	check(not found.is_empty() and not "Enough is made" in found.values(), "less made than wanted: it does not say that enough is made")
