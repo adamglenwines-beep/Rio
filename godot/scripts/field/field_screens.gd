@@ -870,6 +870,28 @@ func answer_second(at: Vector2, choice: String) -> String:
 	return why
 
 
+## UI6: a new town's well on a spring that no lane reaches (across the sea, or behind a cliff): the dock card opens on its New town page with that spring chosen. False: not such a spot.
+func _over_sea(spot: Vector2) -> bool:
+	if not Founding.by_well(place_kind):
+		return false
+	var why := place_service(place_kind, spot, true, true)
+	if why != str(Founding.cfg().how.sea) and why != str(plots.cfg.lane.cliff.spring_words):
+		return false
+	var tid := Towns.active if bool(Towns.book(Towns.active).founded) else 0
+	var q := FoundFleet.spot(self, tid, Households.place_check(place_kind, spot, springs(), services).get("at", spot))
+	if q.is_empty():
+		return false
+	if _dock_of(tid) == null:
+		note = str(Founding.cfg().how.no_dock) % str(Towns.book(tid).name)
+		if game_ui:
+			game_ui.toast(note)
+		_status()
+		return true
+	FoundFleet.choose(self, tid, q)
+	open_new_town(tid)
+	return true
+
+
 func _ask_second(spot: Vector2) -> void:
 	var q := second_question(place_kind, spot)
 	if q.is_empty():
@@ -887,7 +909,7 @@ func _ask_second(spot: Vector2) -> void:
 	var at: Vector2 = q.at
 	var done := func(choice: String) -> void:
 		_close_second()
-		if choice == "":
+		if choice == "" or (choice == "town" and _over_sea(at)):   # UI6: boats bring a new town over the sea: the dock card's New town page
 			return
 		note = answer_second(at, choice)
 		_ghost = {}

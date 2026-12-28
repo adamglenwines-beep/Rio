@@ -4313,28 +4313,6 @@ func _click() -> void:
 				terraces().pull_down(tw)
 
 
-## UI6: a new town's well on a spring that no lane reaches (across the sea, or behind a cliff): the dock card opens on its New town page with that spring chosen. False: not such a spot.
-func _over_sea(spot: Vector2) -> bool:
-	if not Founding.by_well(place_kind):
-		return false
-	var why := place_service(place_kind, spot, true, true)
-	if why != str(Founding.cfg().how.sea) and why != str(plots.cfg.lane.cliff.spring_words):
-		return false
-	var tid := Towns.active if bool(Towns.book(Towns.active).founded) else 0
-	var q := FoundFleet.spot(self, tid, Households.place_check(place_kind, spot, springs(), services).get("at", spot))
-	if q.is_empty():
-		return false
-	if _dock_of(tid) == null:
-		note = str(Founding.cfg().how.no_dock) % str(Towns.book(tid).name)
-		if game_ui:
-			game_ui.toast(note)
-		_status()
-		return true
-	FoundFleet.choose(self, tid, q)
-	open_new_town(tid)
-	return true
-
-
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
