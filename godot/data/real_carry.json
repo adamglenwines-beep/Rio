@@ -66,6 +66,11 @@
   "coming_soon_h": 1.0,
   "last_call_h": 0.75
  },
+ "rounds": {
+  "about": "O6 (28 Dec 2026, Adam: 'they could carry 4 fish, 4 lemons, 4 salted fish'): one trip to several places (scripts/rounds.gd). on: false = one place a trip, as before. stops: places at most on one round. near_m: so many metres apart at most, as the crow flies, or on_way_m: at most so many metres off the way to another. near_each: of each place only its nearest few are looked at (each pair is a way to be found). detour: how much of a trip of its own one more stop may cost, by who goes (0.3 = a third; people only where it costs next to nothing).",
+  "on": true, "stops": 3, "near_m": 60.0, "on_way_m": 10.0, "near_each": 4,
+  "detour": {"child": 0.05, "person": 0.05, "mule": 0.3, "cart": 0.3}
+ },
  "live_foods": {
   "about": "The foods carried live, a crate at a time, by carriers you can see: every food since K3 (26 Dec 2026; fish alone from v1.304 to v1.441). A food taken off this list goes back to the daily sum: a family the sum fed that food is fed, and is not called hungry for want of the live ones. no_work = foods whose carrying is not taken off the day's carrying work (carrying.json) of the people and mules who carry it; fish has been so since it went live, and the island's coin and wood are weighed with that.",
   "no_work": ["fish"],
@@ -91,11 +96,11 @@
  },
  "live_goods": {
   "about": "O11 step 3 (28 Dec 2026): the goods sold but not eaten that are carried live, a crate at a time, like the foods, by the names the records use: fuel = firewood (never write wood here: that is timber). A family takes one crate of each on the walk for its food, or from noon on without a walk; only what lies on the stall (or, in the smallest towns, at the maker's) can be bought. noon_step_h: the hours between one of these goods and the next at noon, so that they do not all fall in one moment. help_after_h: when nobody has come for a maker's crates for so long, the town's free people, mules and carts fetch them too; a full mule or cart load they fetch at once. part_full: a mule or cart leaves with no less than this share of its load while the lighter carriers are out. waited_h: what has waited so long in a place moves up one class (food, building materials, the rest).",
-  "goods": ["fuel", "wine", "oil", "pottery", "clothing", "furniture"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
+  "goods": ["fuel", "wine", "oil", "pottery", "clothing"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
   "near_about": "O11 (29 Dec 2026, Adam: always the shortest suitable trip): what a maker or a boat has for a store house goes first to a stall that is nearer than it and needs it, as much as its families still want today, and of goods that keep a day's sale more. false = all of it to the store house first, and from there to the stalls, as before.", "near_first": true,
   "keepers_about": "O11 step 9: an adult of the family that keeps a stall fetches goods for it from the store house, besides the town's porters, mules and carts; for the wood store, which nobody keeps, one of each woodcutter family. So a town with no porter left still eats and is warm. false = only the town's carriers.", "keepers": true,
     "class_about": "O11 step 9: goods whose turn is not that of their kind (1 food, 2 building materials, 3 the rest): firewood goes with the building materials, and what a stall is short of goes before what a store house gets.", "class": {"fuel": 2},
-    "piece_step_about": "O16: from noon on, every so many hours, it is looked which families go to the furniture maker's door for a piece.", "piece_step_h": 1.5, "noon_step_h": 0.1,
+    "noon_step_h": 0.1,
   "help_after_h": 2.0,
   "part_full": 0.3333,
   "waited_h": 24.0,
@@ -112,7 +117,7 @@
  "waits": {
   "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all who could are out; load = somebody waits for a full load; own = its own family fetches it first; night; no_way = no lane; full = no room where it is to go.",
   "red_after_h": 3,
-  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "full": "%d wait: no room there"},
+  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "barred": "%d wait: you forbade it", "full": "%d wait: no room there"},
   "rows": {"keeper": "Its family fetches too", "keeper_job": "%s families fetch too", "fetches": "Fetches for the %s", "here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
   "short": {"about": "Too few carriers: so many crates still lay there at dusk, so many days running. It is said in the top bar's list of what cannot go on, in the tip of porters and mules, and on a stable's and a cart shed's card. The scripted player builds a stable at the same sign (fresh_start.json reflex.carry).", "crates": 12, "days": 2, "words": "Too few carriers for %d days: %d crates left over. Add mules."},
   "refresh_s": 0.5
@@ -144,6 +149,8 @@
    "docker": "Works at the dockhouse"
   },
   "holding": "Carrying {n} of {room} ({good})",
+  "mixed": "Carrying {goods}",
+  "then": "Then {place}",
   "empty": "Empty hands",
   "empty_cart": "Empty",
   "heap": "the heap by the well",

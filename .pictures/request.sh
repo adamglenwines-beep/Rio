@@ -1,7 +1,7 @@
-AT='/home/user/wt/wood'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wood'
-LIMIT=2820
+AT='/home/user/wt/who'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-whorv'
+LIMIT=2220
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodB-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodB-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2200' '/tmp/claude-0/s/694582732614/scratchpad/who/rv/piazza3.out' 'bash' 'tools/run/fresh_start.sh' '--b5test' '/tmp/claude-0/s/694582732614/scratchpad/who/rv/piazza3.log')
+export T='2000'
+export QUIET='1600'

@@ -66,7 +66,6 @@
   "route": "a boat route delivered",
   "outpost": "an outpost's boat brought produce home",
   "pottery": "pottery sold at a pottery stall",
-  "furniture": "furniture fetched at the furniture maker's door (O16)",
   "bread": "focaccia sold at a bread stall",
   "oil": "olive oil sold at an oil stall",
   "boat": "a boat built at a boatyard and launched",
@@ -732,16 +731,6 @@
    "say": "a house at level 3"
   },
   {
-   "do": "function",
-   "trade": "furniture_maker",
-   "near": [
-    80,
-    -56
-   ],
-   "keep_plain": 4,
-   "say": "O16: a furniture maker, now that there are houses at level 3: without furniture none of them moves up to level 4"
-  },
-  {
    "do": "lane",
    "free": 8,
    "town": 0,
@@ -979,8 +968,7 @@
     "oil",
     "bread",
     "stone",
-    "salted_fish",
-    "furniture"
+    "salted_fish"
    ],
    "say": "S4: salted fish goes to the trading ship too"
   },
@@ -1226,8 +1214,6 @@
  ],
  "reflex": {
   "about": "salt_days: a salting house that for so many nights had no fish left over to salt gets one more fishing family (O7, 28 Dec 2026: 1; it was 3 while the house took its share of the catch first). The player's reflex: when at least short_by families of a town go without a need, one plain home a day is given the first trade listed for it that some house can take (only if the town has that good's stall, except for food and fuel). keep_plain + keep_share x families plain homes are always left alone. blocked: when the plan's next step waits for stone, one more quarry family, at most one every blocked_every days. blocked_most = never more than this many such houses in the game.",
-  "timber_below": 0,
-  "timber_every": 4,
   "short_by": 3,
   "salt_days": 1,
   "keep_plain": 4,
