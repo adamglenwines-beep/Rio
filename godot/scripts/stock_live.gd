@@ -32,6 +32,16 @@ static func has(good: String) -> bool:
 	return goods().has(good)
 
 
+## Where a place of its own stands (OWN: "in", "site", "quay", "aside"): as today's plan has it, else by its name, which holds the spot. The one place to ask for that: a figure on the road,
+## an arrow, a number. (A plan names only what it needs now: who walks back from a site that is finished, or from what was set aside and is all gone, still comes from somewhere.)
+static func own_spot(key: String, T: Dictionary):
+	var at = T.get("plan", {}).get("spots", {}).get(key)
+	if at != null:
+		return at
+	var xz := key.get_slice(":", 1).get_slice("#", 0).trim_suffix("+").split(",")
+	return Vector2(float(xz[0]), float(xz[1])) if xz.size() == 2 and xz[0].is_valid_float() and xz[1].is_valid_float() else null
+
+
 ## Is this one of the places where the stock lies?
 static func is_store(key: String) -> bool:
 	return key == HEAP or key.begins_with("store:") and not key.ends_with(":gone")

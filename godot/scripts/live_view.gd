@@ -56,8 +56,8 @@ func spot_of(key: String, T: Dictionary):
 			return field.services[i].at
 		"heap":                                                  # O11 step 4: the loose heap of a town without a store house
 			return T.get("plan", {}).get("heap_at")
-		"in", "site", "quay":
-			return T.get("plan", {}).get("spots", {}).get(key)
+		"in", "site", "quay", "aside":                           # (aside: put by for a building site; step 6 left it out here, so nobody who supplied a site was seen)
+			return StockLive.own_spot(key, T)
 		"land":
 			if rest.contains(Angling.MARK):                       # N1
 				return Angling.stands(T, rest)

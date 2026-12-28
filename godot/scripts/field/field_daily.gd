@@ -111,7 +111,7 @@ func _carry_place(key: String, _tid: int) -> String:
 	if key.begins_with("aside:"):                             # (set aside for a site in this store house, else on the heap)
 		var at = live_spot(key, LiveFish.towns.get(_tid, {}))
 		for s in services:
-			if at != null and (s.at as Vector2).distance_squared_to(at) < 0.25 and Trades.cfg.stores.has(str(s.kind)):
+			if at != null and (s.at as Vector2).distance_squared_to(at) < 1.0 and Trades.cfg.stores.has(str(s.kind)):
 				return "the " + str(Households.cfg.services[str(s.kind)].name).to_lower()
 		return str(RealCarry.cfg.card.heap)
 	if key.begins_with("quay:") or key.begins_with("land:boat:"):
@@ -2463,7 +2463,7 @@ func live_spot(key: String, T: Dictionary):
 	if key == StockLive.HEAP:
 		return T.get("plan", {}).get("heap_at")
 	if key.get_slice(":", 0) in StockLive.OWN:
-		return T.get("plan", {}).get("spots", {}).get(key)
+		return StockLive.own_spot(key, T)
 	var kind := key.get_slice(":", 0)
 	var rest := key.substr(kind.length() + 1)
 	match kind:
