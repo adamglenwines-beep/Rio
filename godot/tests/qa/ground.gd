@@ -24,6 +24,10 @@ func frames(n: int) -> void:
 		await m.get_tree().process_frame
 
 
+func own(g: Dictionary) -> Dictionary:
+	return f.services.filter(func(s): return (s.at as Vector2).distance_to(g.at) < 0.05)[0]
+
+
 func shape(t: Dictionary) -> PackedVector2Array:
 	var big := Vector2(0.4, 0.4)
 	if str(t.p) == "hay":
@@ -34,6 +38,10 @@ func shape(t: Dictionary) -> PackedVector2Array:
 
 
 func look_over(words: String) -> void:
+	var up := 0
+	for g in G.Fills.around:
+		up += g.steps.size() + g.floors.filter(func(F): return not R._along(F.poly, [PackedVector2Array(PlotField.service_solid(own(g)))] + ([PackedVector2Array(own(g).own_stand.poly)] if Stands.has(own(g)) else []) + ([g.slab] if g.has("slab") else []))).size()
+	say(up == 0, "%s: %d floors that do not lie at their building, or flights of steps" % [words, up])
 	var n := 0
 	var wrong := {"on a house": 0, "in a building": 0, "in a lane": 0, "before a door": 0, "on a piazza": 0, "by the sea": 0, "at a furniture maker": 0, "off its ground": 0, "in another thing": 0}
 	var doors: Array = f.door_steps.doors().filter(func(D): return int(D.upf) == 0)
