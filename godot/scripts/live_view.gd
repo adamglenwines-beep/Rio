@@ -26,7 +26,6 @@ func _ready() -> void:
 
 ## A new game: the ways of the old town's carriers.
 func forget() -> void:
-	_rounds = {}                                               # O6
 	_paths = {}
 	_ways = {}
 	_paths_were = {}
@@ -57,8 +56,8 @@ func spot_of(key: String, T: Dictionary):
 			return field.services[i].at
 		"heap":                                                  # O11 step 4: the loose heap of a town without a store house
 			return T.get("plan", {}).get("heap_at")
-		"in", "site", "quay":
-			return T.get("plan", {}).get("spots", {}).get(key)
+		"in", "site", "quay", "aside":                           # (aside: put by for a building site; step 6 left it out here, so nobody who supplied a site was seen)
+			return StockLive.own_spot(key, T)
 		"land":
 			if rest.contains(Angling.MARK):                       # N1
 				return Angling.stands(T, rest)
@@ -152,34 +151,6 @@ var _sides := []                       # the sides of what the camera sees
 
 
 ## The same, kept while he is on this leg and nothing on his way has changed. {} = he cannot be placed in this picture.
-## O6: everybody on the road, each once: a round has a load for each of its stops, but one carrier (Rounds.seen). What was put together for him is kept until his next stop.
-var _rounds := {}                      # "town:round" -> [until when, how many loads it had, what is seen]
-func _as_seen(T: Dictionary, hour: float) -> Array:
-	var loads: Array = T.get("loads", [])
-	var out := []
-	var all := []
-	for i in loads.size() + 1:
-		var ld: Dictionary = loads[i] if i < loads.size() else {}
-		if not all.is_empty() and (ld.is_empty() or int(ld.get("round", -1)) != int(all[0].round)):   # (the loads of a round lie one after the other)
-			var k := "%d:%d" % [int(T.day), int(all[0].id)]
-			var had: Array = _rounds.get(k, [])
-			if had.is_empty() or hour >= float(had[0]) or int(had[1]) != all.size() + int(T.get("plan_no", 0)) * 100 or not is_same(had[3], all[0].items):
-				if _rounds.size() > 200:
-					_rounds = {}
-				var s := Rounds.seen(all, hour)
-				had = [float(s.arrive), all.size() + int(T.get("plan_no", 0)) * 100, s, all[0].items]
-				_rounds[k] = had
-			out.append(had[2])
-			all = []
-		if ld.is_empty():
-			break
-		if ld.has("round"):
-			all.append(ld)
-		else:
-			out.append(ld)
-	return out
-
-
 func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	var R: Dictionary = _rides.get(key, {})
 	if not R.is_empty() and R.arrive == ld.arrive and R.left == ld.left and R.to == ld.to and R.from == ld.from:
@@ -197,13 +168,9 @@ func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dic
 	R["ld"] = ld
 	var n := 0
 	var good := ""
-	var most := {}                                             # (O6: of a mixed load the good there is most of is seen)
 	for b in ld.get("items", []):                              # v1.339: all it carries, whatever the map shows: seen in the cart (E2: or in its hands)
 		n += int(b[0])
-		var g := LiveFish.food_of(b)
-		most[g] = int(most.get(g, 0)) + int(b[0])
-		if good == "" or int(most[g]) > int(most[good]):
-			good = g
+		good = LiveFish.food_of(b)
 	R["load_n"] = n
 	R["load"] = GoodsLive.sum_name(good)                       # (O11: firewood is drawn as wood)
 	if not R.late:
@@ -299,7 +266,7 @@ func _process(_delta: float) -> void:
 
 func _follow(_delta: float) -> void:
 	_larder_marks(_delta)
-	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.goods().has(Track.good)))   # T5: every live food
+	var live_good := CarryNow.is_live(Track.good)               # T5: every live food (O11: and every other good that is carried)
 	var want := Track.on() and (live_good or Gather.has(Track.good))
 	var always := RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
 	if always:
@@ -324,7 +291,7 @@ func _follow(_delta: float) -> void:
 		_rides = {}
 		if RealCarry.on:
 			_paths = {}
-	var numbers := Track.on() and (Track.shows("fish") or (NewTime.on and NewTime.goods().any(func(g): return Track.shows(str(g)))))
+	var numbers := Track.on() and Track.shown().any(func(g): return CarryNow.is_live(str(g)))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
@@ -360,10 +327,10 @@ func _follow(_delta: float) -> void:
 	var listed := numbers or not RealCarry.on
 	for tid in LiveFish.towns:
 		var T: Dictionary = LiveFish.towns[tid]
-		for ld in (_as_seen(T, hour) if live_good else []):
+		for ld in (T.get("loads", []) if live_good else []):
 			if NewTime.on and not RealCarry.on and str(ld.get("good", "")) != Track.good and not ld.get("items", []).any(func(b): return LiveFish.food_of(b) == Track.good):
 				continue                                          # T5: only the crates of the food shown
-			var key := "%d:%s" % [tid, str(ld.id)]
+			var key := "%d:%d" % [tid, int(ld.id)]
 			var R := _ride_of(key, ld, T, true)
 			if R.is_empty():
 				continue

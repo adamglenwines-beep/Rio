@@ -32,6 +32,16 @@ static func has(good: String) -> bool:
 	return goods().has(good)
 
 
+## Where a place of its own stands (OWN: "in", "site", "quay", "aside"): as today's plan has it, else by its name, which holds the spot. The one place to ask for that: a figure on the road,
+## an arrow, a number. (A plan names only what it needs now: who walks back from a site that is finished, or from what was set aside and is all gone, still comes from somewhere.)
+static func own_spot(key: String, T: Dictionary):
+	var at = T.get("plan", {}).get("spots", {}).get(key)
+	if at != null:
+		return at
+	var xz := key.get_slice(":", 1).get_slice("#", 0).trim_suffix("+").split(",")
+	return Vector2(float(xz[0]), float(xz[1])) if xz.size() == 2 and xz[0].is_valid_float() and xz[1].is_valid_float() else null
+
+
 ## Is this one of the places where the stock lies?
 static func is_store(key: String) -> bool:
 	return key == HEAP or key.begins_with("store:") and not key.ends_with(":gone")
@@ -391,12 +401,7 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 		var stalls := stall_keys.filter(func(s): return str(s[1]) == g and at_key.has(s[0])).map(func(s): return str(s[0]))
 		for sk in stalls:
 			if not P.links.any(func(li): return str(li.to) == sk and (li.goods as Array).has(g)):   # (no store house within its reach of this stall: the nearest one serves it, as the day's sum did)
-				var near := _near(from, at_key[sk])
-				if P.has("book"):                                      # O12: not one he has switched off
-					near = near.filter(func(o): return Choices.allows(P.book, g, Choices.name_at("store", o[1]) if is_store(str(o[0])) and str(o[0]) != HEAP else str(o[0]), Choices.name_at("stall", at_key[sk])))
-				if near.is_empty():
-					continue
-				var s: Array = near[0]
+				var s: Array = _near(from, at_key[sk])[0]
 				P.links.append({"from": str(s[0]), "to": sk, "eff": way.call(s[1], at_key[sk]), "cart": false, "goods": [g]})
 			var n := 0
 			for b in P.get("buys", {}).get(g, []):
@@ -424,10 +429,6 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 	if not (P.places as Array).has(key):
 		P.places.append(key)
 	var from := _near(stores if not stores.is_empty() else [[HEAP, P.heap_at]], spot)
-	if P.has("book"):                                            # O12: only from where the player lets it come
-		from = from.filter(func(s): return Choices.allows(P.book, good, Choices.name_at("store", s[1]) if str(s[0]) != HEAP else HEAP, key))
-		if from.is_empty():
-			((P.get_or_add("no_supplier", {}) as Dictionary).get_or_add(key, []) as Array).append(good)
 	var some := from.filter(func(s): return LiveFish.held_food(T, str(s[0]), good) > 0)
 	for s in (some if not some.is_empty() else from):
 		var li := {"from": str(s[0]), "to": key, "eff": way.call(s[1], spot), "cart": false, "goods": [good], "fill": n, "why": why}

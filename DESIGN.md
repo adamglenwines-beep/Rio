@@ -452,10 +452,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
 - **Who carries first (v1.193; live since O11).** When there are too few carriers they take food first, then building
   materials, then everything else; the player cannot change it. A family's own hands and locked mules are outside the order.
-- **Mixed loads (O6, Dec 2026).** One trip may serve several places: 4 fish for one stall, 4 lemons for the next, 4 salted
-  fish for a third. The place in most need leads; then each stop gets what it lacks, then what still fits. At most 3 stops,
-  in the order that makes the round shortest, and a stop joins only if it costs at most a third of a trip of its own (people:
-  next to nothing). The other way too: a town's mule empties several makers' doors or boats on its way to a store house.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.

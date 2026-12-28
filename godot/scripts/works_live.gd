@@ -109,11 +109,7 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 		_bring(T, P, stores, U, r.takes, str(r["in"]), way, own, reserves)
 		var to := StockLive.HEAP
 		var eff := INF
-		var goals := StockLive._near(stores, at)
-		if P.has("book") and Choices.steers(P.book, "land:" + house.get_slice("#", 0)):   # O12: where the player lets it go
-			goals = Choices.targets(P.book, good, "land:" + house, goals.map(func(s): return [Choices.name_at("store", s[1]), s])).map(func(o): return o[1])
-			goals = StockLive._near(stores, at) if goals.is_empty() else goals.slice(0, 1)
-		for s in (goals.slice(0, 2) if not stores.is_empty() else [[StockLive.HEAP, P.heap_at]]):
+		for s in (StockLive._near(stores, at).slice(0, 2) if not stores.is_empty() else [[StockLive.HEAP, P.heap_at]]):
 			var e: float = way.call(at, s[1])
 			if e < eff or eff == INF:
 				eff = e
