@@ -190,7 +190,7 @@
    "uses": {
     "good": "wood",
     "each": 6,
-    "leaves": 8,
+    "leaves": 60,
     "stock_from": 60,
     "stock_about": "O16: with less timber than this in the stock the makers work only for families that are due a piece; pieces to keep or to sell are made only from this much on. (28 Dec 2026; the number is Claude's pick.)",
     "leaves_about": "O16: so much timber stays in the stock for building: homes and bigger houses come before furniture (a home takes 2, a house going up to level 4 takes 6). The player's own reserve counts instead when it is higher. Claude's pick."
