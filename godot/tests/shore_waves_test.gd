@@ -32,7 +32,7 @@ func _init() -> void:
 	for key in L:
 		if not str(key).begins_with("_") and not L[key] is Dictionary and key != "uneven":
 			ok("live." + key + " is a setting of the sea's shader", part.contains(" live_" + key + " "))
-	ok("every settings block says what it is about", L.has("_about") and L.land.has("_about") and L.walls.has("_about"))
+	ok("every settings block says what it is about", L.has("_about") and L.land.has("_about"))
 
 	# N2: long foam fronts on these same waves
 	var sf: Dictionary = StoneRun.cfg.switches.get("sea_fronts", {})
@@ -106,39 +106,38 @@ func _init() -> void:
 		ok("%s: in under 2 m of water the waves face the land (%d of %d within 60 degrees)" % [name, turned, all], all > 20 and turned > all * 0.7)
 		ok("%s: calm corners and open coast (%.2f to %.2f)" % [name, low, high], low >= 0.2 and low < 0.5 and high > 0.95)
 
-	_walls(L.walls, way)
+	Calm.ready()
+	_walls(Calm.cfg.walls, way)
 	print("%d checks, %d failed" % [n, bad])
 	quit(0 if bad == 0 else 1)
 
 
 ## A bare open sea with one wall, or two, in it.
 func _walls(W: Dictionary, way: Vector2) -> void:
-	var side := 200
+	var side := 300
+	var o := 150.0
 	var base := Image.create(side, side, false, Image.FORMAT_RGH)
 	for y in side:
 		for x in side:
 			base.set_pixel(x, y, Color(0.2 * (way.x * x + way.y * y) + 40.0, 1.0, 0.0))
-	var rect := Vector4(-100.0, -100.0, 1.0 / side, 1.0 / side)
+	var S := {"img": base, "land": PackedByteArray(), "w": side, "h": side, "lo": Vector2(-o, -o), "to": way}
 	var over := way.orthogonal()
 	var wall := PackedVector2Array([-over * 30.0, over * 30.0])
 	var t0 := Time.get_ticks_msec()
-	var im := ShoreWaves.calm(base, rect, wall, W, way)
+	var im := ShoreWaves.calm(S, wall, W)
 	print("calm behind one wall of 60 m: ", Time.get_ticks_msec() - t0, " ms (on a thread in the game)")
-	var at := func(i: Image, p: Vector2) -> float: return i.get_pixel(int(p.x + 100.0), int(p.y + 100.0)).g
+	var at := func(i: Image, p: Vector2) -> float: return i.get_pixel(int(p.x + o), int(p.y + o)).g
 	var behind: float = at.call(im, way * 8.0)
-	ok("right behind a long wall it is calm (%.2f)" % behind, behind < 0.35)
-	ok("further behind less so (%.2f, %.2f)" % [at.call(im, way * 22.0), at.call(im, way * 40.0)], at.call(im, way * 22.0) > behind and at.call(im, way * 40.0) > at.call(im, way * 22.0))
+	ok("right behind a long wall it is calm (%.2f)" % behind, Calm.band(behind) == "calm")
+	ok("further behind less so (%.2f, %.2f)" % [at.call(im, way * 45.0), at.call(im, way * 70.0)], at.call(im, way * 45.0) > behind and at.call(im, way * 70.0) > at.call(im, way * 45.0))
 	ok("beyond its reach nothing is changed", at.call(im, way * (float(W.reach) + 10.0)) == 1.0)
 	ok("before it, where the waves come from, nothing is changed (%.2f)" % at.call(im, way * -6.0), at.call(im, way * -6.0) > 0.98)
 	ok("past its end the swell comes in (%.2f)" % at.call(im, way * 8.0 + over * 50.0), at.call(im, way * 8.0 + over * 50.0) > 0.75)
-	ok("when a wave arrives is not changed", absf(im.get_pixelv(Vector2i(108, 92)).r - base.get_pixelv(Vector2i(108, 92)).r) < 0.05)
+	ok("and a little round it: nearer the end less calm than in the middle", at.call(im, way * 15.0 + over * 26.0) > at.call(im, way * 15.0) + 0.1)
+	ok("when a wave arrives is not changed", absf(im.get_pixelv(Vector2i(158, 142)).r - base.get_pixelv(Vector2i(158, 142)).r) < 0.05)
 	ok("the picture as made is not touched", at.call(base, way * 8.0) == 1.0)
-	ok("no wall: exactly the picture as made", ShoreWaves.calm(base, rect, PackedVector2Array(), W, way).get_data() == base.get_data())
-	ok("the same wall twice gives the same picture", ShoreWaves.calm(base, rect, wall, W, way).get_data() == im.get_data())
+	ok("no wall: exactly the picture as made", ShoreWaves.calm(S, PackedVector2Array(), W).get_data() == base.get_data())
+	ok("the same wall twice gives the same picture", ShoreWaves.calm(S, wall, W).get_data() == im.get_data())
 	var twice := wall.duplicate()
 	twice.append_array(wall)
-	ok("two walls in one place do not calm twice", absf(at.call(ShoreWaves.calm(base, rect, twice, W, way), way * 8.0) - behind) < 0.01)
-	# a list as the game has it
-	var S := [{"kind": "breakwall", "pts": [Vector2(0, 0), Vector2(10, 0), Vector2(20, 5)]}, {"kind": "pier", "at": Vector2.ZERO}]
-	ok("a breakwall of two pieces is two pieces, a pier is none", ShoreWaves.segments(S, func(p: Vector2) -> Vector2: return p).size() == 4)
-	ok("a wall outside every island's picture is left out", ShoreWaves.segments(S, func(_p: Vector2) -> Vector2: return Vector2(INF, INF)).is_empty())
+	ok("two walls in one place do not calm twice", absf(at.call(ShoreWaves.calm(S, twice, W), way * 8.0) - behind) < 0.01)

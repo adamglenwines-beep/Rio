@@ -8,11 +8,22 @@ global uniform vec4 shore_waves_at;     // the picture's place: smallest x, smal
 global uniform vec4 shore_beat;         // the sea's clock (s), seconds between two waves, 1 = on, how unevenly one wave arrives along the shore (share of a beat)
 global uniform vec4 shore_run;          // the sheet on the sand: metres of height the biggest wave reaches on open coast, seconds up, seconds back, seconds until the sand is mostly dry
 global uniform vec4 shore_sheet;        // how much the sheet hides the sand, how dark wet sand is (what is left), how white the edge is, metres of white at the edge
+global uniform vec4 shore_calm;         // BW1 (data/calm.json): at or under x of the swell the water is calm, as the rule for unloading has it: no foam, no breaking waves; at x + y all of them are there; what is left of the moving swell where none gets in; metres from land beyond which the picture need not be looked up
 global uniform float shore_damp;       // what is left of the damp band that was painted there before, wide and still
 global uniform vec4 shore_sheet_col : source_color;    // the sheet's colour
 
 global uniform mat4 shore_isles;        // the other islands: middle x, z, and how far their squares are moved in the picture (x, z)
 global uniform vec4 shore_half;         // half the width of each island's square, the home one's first
+
+// BW1: foam and breaking waves here: 0 in calm water, 1 where they are all there. comes: the picture's green
+float shore_stir(float comes) {
+	return smoothstep(shore_calm.x, shore_calm.x + shore_calm.y, comes);
+}
+
+// BW1: what is left of the moving swell (scripts/shore_waves.gd left() says the same to the boats)
+float shore_left(float comes) {
+	return mix(shore_calm.z, 1.0, comes);
+}
 
 // where a spot of the world lies in the picture (0 to 1); z = 0: no picture there
 vec3 shore_spot(vec2 p) {
@@ -88,7 +99,7 @@ vec3 shore_on_rock(vec3 c, float y, vec2 te, vec3 a1, vec3 a2) {
 	vec4 up = shore_up(y, te, a1, a2, 1.9);
 	float dribble = up.x * (1.0 - smoothstep(0.02, 0.16, up.z)) * step(up.w, shore_run.y * 1.6);
 	c *= mix(vec3(1.0), shore_sheet.y * vec3(0.94, 1.0, 1.06), max(up.y, up.x));
-	return mix(c, vec3(0.80, 0.85, 0.85), dribble * smoothstep(0.35, 0.6, a2.g) * 0.75);
+	return mix(c, vec3(0.80, 0.85, 0.85), dribble * smoothstep(0.35, 0.6, a2.g) * 0.75 * shore_stir(te.y));
 }
 
 // ---- N2 (28 Dec 2026): long foam fronts, like Adam's pictures (docs/reference/beach-foam-2026-12-27). shore_beat.z = 2: on. ----
@@ -174,7 +185,7 @@ vec3 shore_on_sand_long(vec3 c, vec3 p, vec2 at, vec2 te, vec3 a1, vec3 a2, floa
 	// the line it leaves: it slides back a little and tears into threads
 	float xl = (now_ * (1.0 - 0.12 * back) - y) / slope_v - (1.0 - f.g) * shore_long.y * 0.6;
 	amt = max(amt, smoothstep(0.0, 0.05, xl) * (1.0 - smoothstep(0.12, 0.75, xl)) * smoothstep(1.1, 1.5, s) * (1.0 - smoothstep(2.6, 6.2, s)) * 0.92);
-	amt *= mix(0.62, 1.0, full);
+	amt *= mix(0.62, 1.0, full) * shore_stir(te.y);
 	float cover = shore_worn(f.r, amt, far);
 	float thick = body * cover;
 	c = mix(c, shore_foam_col(shore_foam_light(f.g, thick, smoothstep(wide * 0.35, wide * 1.1, x))), cover * mix(0.78, 0.96, thick));

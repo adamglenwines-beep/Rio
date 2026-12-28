@@ -26,6 +26,8 @@ var _walls := []
 ## W1: how calm the water is at a spot ("open", "half", "calm"), remembered until a wall, dock or pier changes.
 var _calm_cache := {}
 var _calm_sig := ""
+var _calm_segs := PackedVector2Array()    # BW1: what stands in the waves' way (Calm.segments), and what was worked out for it
+var _calm_spots := {}
 
 
 ## W2: the ids of the houses that draw from this cistern (as the household rules last found them).
@@ -2668,10 +2670,6 @@ func _live_caps(tid: int, w: Dictionary, idx: Array, key_of: Callable) -> Dictio
 	return out
 
 
-func calm_blocked(q: Vector2, extra := []) -> bool:
-	return height(q.x, q.y) > 0.0 or Mooring.within(_calm_walls(), q) or extra.any(func(poly): return Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)))
-
-
 func _calm_walls() -> Array:
 	var sig := ""
 	for s in services:
@@ -2686,8 +2684,19 @@ func _calm_walls() -> Array:
 	return _walls
 
 
-## (V3, 25 Dec 2026: looked at again only when a breakwall or a quay changes; docks and piers stand on posts and block no view.)
-func calm_at(q: Vector2) -> String:
+## BW1: how much of the swell gets to a spot (Calm.share: exactly what the sea is painted by), with the walls that stand. Looked at again only when a breakwall or a
+## quay changes. more = pieces of a wall that is only being drawn (Calm.pieces).
+func calm_share(q: Vector2, more := PackedVector2Array()) -> float:
+	_calm_now()
+	var at := Island.to_map(q, 1)
+	if more.is_empty():
+		return Calm.share(at, _calm_segs, _calm_spots)
+	var all := _calm_segs.duplicate()
+	all.append_array(more)
+	return 1.0 if is_inf(at.x) else Calm.bare(at) * (1.0 - Calm.kept_out(at, all, Calm.isles(), Calm.cfg.walls))
+
+
+func _calm_now() -> void:
 	var sig := ""
 	for s in services:
 		if str(s.kind) in ["breakwall", "quay"] and not s.has("site"):
@@ -2695,11 +2704,30 @@ func calm_at(q: Vector2) -> String:
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}
+		_calm_spots = {}
+		_calm_segs = Calm.segments(services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
+
+
+func calm_at(q: Vector2) -> String:
+	_calm_now()
 	var k := str(q.snapped(Vector2(2, 2)))
 	if not _calm_cache.has(k):
-		var walls := _calm_walls()
-		_calm_cache[k] = Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return height(p.x, p.y) > 0.0 or Mooring.within(walls, p)))
+		_calm_cache[k] = Calm.band(Calm.share(Island.to_map(q, 1), _calm_segs, _calm_spots))
 	return str(_calm_cache[k])
+
+
+## The calmest water right beside a breakwall that lies in more than a hand of water, on either side.
+func wall_calm(s: Dictionary) -> String:
+	var rank := {"open": 0, "half": 1, "calm": 2}
+	var best := "open"
+	var line := Breakwall.plain(s.pts)
+	for i in line.size() - 1:
+		var out := (line[i + 1] - line[i]).normalized().orthogonal() * 9.0
+		for u: float in [0.25, 0.75]:
+			for q: Vector2 in [line[i].lerp(line[i + 1], u) + out, line[i].lerp(line[i + 1], u) - out]:
+				if height(q.x, q.y) < -1.0 and int(rank[calm_at(q)]) > int(rank[best]):
+					best = calm_at(q)
+	return best
 
 
 ## W1: a town's harbour water: how calm it is at the head of its first dock (open with no dock).
