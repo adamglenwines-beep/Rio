@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.490).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.491).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -30,6 +30,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.488, a fault report with one key (FR1).** See a fault, press **F1**, type a few words, Enter. Later: Menu, "Fault reports: 2 new" makes one zip file and opens its folder. Put that file in the chat. [The box, the sign, the button](../docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg).
 - **v1.489, right-click a good in the top bar (TR1).** This worked already: food, firewood, stone, wood, lime and tiles. But the tip only said how to switch it on, never how to stop. Now it says both. [The bar and its tip](../docs/progress/adam-feedback-2026-12-28/bar-right-click-tracking.jpg). If you meant something else, tell me.
 - **v1.490, stairs you place yourself (N5).** Bottom bar, Logistics, the second button: Stairs. Point at the edge of a piazza, quay, road or terrace. Green shows the steps and the price, red says why not. [All four edges](../docs/progress/adam-feedback-2026-12-28/n5-stairs-you-place.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/n5-stairs-close-by.jpg) (the ramp in that picture was made with looser ground rules, to show how one looks).
+- **v1.491, buildings on a quay (KA9).** Build menu, pick a building, point at a quay. It goes to the nearest spot with room; red says why there is none. R and T turn it. [Six pictures](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg).
+  - **Not on a quay:** houses; wells (they stand on a spring); piazzettas, the boatyard, outposts and salt pans (they need their own ground); the olive press (a house does that work); docks, piers, breakwalls, boat ramps and dockhouses (they start from the shore or the quay's edge).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -71,6 +73,12 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
   - Whoever needs something fetches it themselves after 3 hours if nobody came, so building never stops for good.
   - Families buy other goods on their one shopping walk, so no extra figures on the lanes.
   - A boat leaves with what is on the quay. A building you place by hand is still paid from the store at once.
+  - **From steps 5 to 7** (may still change with the balance):
+    - Makers: two days of what a workshop needs lies at its door. If nobody has brought it after 3 hours, the nearest family fetches it. Crates at workshop doors do not count for your limits. A boat is paid at once, and work on it goes on when its timber is there.
+    - Building: works that have everything in store start at once, as today; only works begun short get carriers. Two masons fetch where no family needs the building. Called off: what lay in store comes back at once, the rest is carried back.
+    - Boats and roads: the next load is brought to the quay from 13:00 or 15:00. No road trip starts after 14:00. A land route takes 2 loads. A founding boat waits until it is loaded. The dockhouse has 1 worker of its own, 2 at levels 4 and 5. Goods on the quay count for your limits.
+  - **Balance (28 Dec):** the family that keeps a stall fetches for it from the store house, and woodcutters do so for the wood store. Firewood is carried in the turn of building materials. No walking or cart speed changed. All in the data file, easy to turn back.
+- **A rule from you for all ways (28 Dec): everybody takes the shortest suitable trip.** No bonus for stairs. I had first told the helper to prefer your stairs; that was withdrawn the moment you corrected it. It stands in `DESIGN.md`, "Finding a way".
 - **O7, carrying to the salting house starts at 15:00,** and the stall's family helps, because porters are busy until evening. Carts do not go there.
 - **O7, the town keeps up to 100 salted fish** (was 40). Your own limit goes first.
 - **O7, the test game's player now buys 15 salt from each ship** (was 5) and adds a fishing family sooner. Without that it no longer passed.
@@ -92,6 +100,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **FR1:** a click beside the box does nothing, so your words are not lost by accident; Enter keeps, Esc throws away. The key and the words: `godot/data/fault_report.json`.
 - **TR1:** coin still cannot be tracked, as before.
 - **N5, stairs:** 1 stone for each 4 steps; Ctrl+Z gives all of it back, taking them away later gives half. At most 26 steps. Built at once. Nothing can be built over them. If the ground under them goes, they go too. No four versions to choose from: your new rule "first version that works" came first. Numbers: `godot/data/stairs.json`.
+- **KA9, on a quay:** 2.2 m along the water stays free. A building goes at most 6 m from where you point. Its door faces the wider paving. Stalls and the osteria need no piazza there. Half on a quay is refused. A quay with a building on it cannot be deleted before the building is. Numbers: `godot/data/on_quay.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -114,9 +123,18 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **O1 (A), what falls short:** a few very small slits are left, and a dark gap at the ragged end of one upper flight. Drawing a piazza takes a little longer (about 60 thousandths of a second in the cloud); it is timed on your PC next.
 - **O13, what falls short:** two springs, Cala Martina on Gorgona and one on Giannutri, have no hill for terraces within 60 m. A town there needs its growers further off, or goods by boat.
 - **O1 (B), what falls short:** in those crowded or short places two flights are still seen.
-- **O11** is at step 3 of 9.
+- **O11 (28 Dec): steps 1 to 7 of 9 are built and joined, on a side branch, not in your game.** Every good is carried live there. Still to do: what you see (step 8), its speed, the balance, a fresh reviewer, then it goes out.
+  - **It holds together now; two aims are not met yet.** Cause of the pile-up: when the last porters became makers, nobody brought goods from the store houses to the stalls. Now a stall's own family fetches for it. The scripted game passes again, and coin no longer piles up too much.
+    - The town grows faster: 7 to 11% more families than in today's game (I aimed for 5% at most).
+    - A little more hunger and cold: hungry 15.6 to 17.9% of family-days (today 15.2 to 16.2%), cold 35.6 to 37.0% (today 32.6 to 36.6%). Worst before day 60: about 12% hungry, today 3.5%, because more families have come and no more fishers.
+    - A town with no porter, mule or cart no longer starves: 10 to 16 of about 104 families hungry, today 51 to 58.
+  - **It is slower:** the boats and roads step made a day of carrying take about 75% longer to work out (cloud). A helper works on it.
+- **Placed stairs and the shortest trip (N5b):** at work. Who should take a flight because it is shorter, and does not?
+- **The stop after placing stairs or a ramp (N5c):** two trials side by side, as you asked: spreading the work over the next pictures, and finding ways in C++. You get one table. The C++ goes into no version before you say yes.
+- **Your frame rate target (28 Dec):** 60 on an ordinary gaming PC, a steady 30 on yours, at 1x. Your PC has only been timed at 10x so far (about 21 a second in v1.487), so how far off it is at 1x is not known. O15 will say.
 - **O14, what falls short:** Giannutri has little flat shore: in the test only one pan fitted beside a town there. At a quite new place the outline takes up to a quarter of a second to appear.
 - **O1, what falls short:** small dark ledges at the outer edge of some earth banks are still there. Beside steps with a wall there is no earth, so nothing changed.
+- **Freezes, test 7 on your PC (28 Dec): v1.487 "Fewer stops" works.** Standing still for each minute played at 10x, two turns each: v1.476 0.73 and 1.04 s, v1.486 1.44 and 1.82 s, **v1.487 0.58 and 0.30 s**. The one stop of 1.3 s is gone; the longest left is just over half a second. In the turns where nothing else kept the graphics card busy, an ordinary picture took 74 ms (v1.476), 72 ms (v1.486) and **49 ms (v1.487)**. In three of the six turns the graphics card needed about twice as long as usual, so something else was probably using it: the numbers are rough, the direction is clear.
 - **Freezes, test 6 on your PC:** the extra ones came with v1.477 (what keeps and what spoils): about 1.0 s of standing still for each minute played, against 0.6 s in v1.476. v1.482 is still at 1.1 s, for another reason: one single stop of 1.2 s in "people and carts". An ordinary picture did get faster: 61 ms, it was 65. A helper is mending both.
 
 - **The salting house stays a plain placeholder** for now (you said so on 28 Dec). Nobody works on its looks until you ask.
@@ -125,13 +143,16 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Fewer stops, what is left:** about a quarter of a second once, soon after loading; drawing a fountain again about 170 ms. In one early test there was one stop of 0.9 s that did not come back; your PC's test will show whether it does.
 - **FR1, not seen yet:** that the folder really opens on Windows. If it does not: the zip lies in the game's data folder, in `fault_reports`. Please say so.
 - **TR1:** the open tip covers a part of the green line "Showing stone on the map".
-- **N5, what falls short:** a click stops the game for about half a second (a ramp up to 1 s). Stairs help only where people really walk: your arrows get shorter only a little, or not at all, depending on the place. "Steps into a ramp" at roads and terraces mostly says no, because the ground is too steep. They cannot lead up to the new building terraces yet.
+- **N5, what falls short:** a click stops the game for a moment: about 0.07 s for stairs and 0.09 s for a ramp on a quiet cloud machine in a late town (the half second named before came from a busy machine); longer on your PC in a big town. Stairs help only where people really walk: your arrows get shorter only a little, or not at all, depending on the place. "Steps into a ramp" at roads and terraces mostly says no, because the ground is too steep. They cannot lead up to the new building terraces yet.
+- **KA9, what falls short:** the two churches need a quay about 17 m deep, close to the deepest the game allows. A small quay is soon full. The pointed tip of a quay takes nothing. Not tried: a cart driving off a quay, work in a mill or salting house there, and changing a quay that has a building on it.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
+- **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
+- **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
@@ -167,6 +188,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.488 | FR1 | Opus 5.6, medium | 10 / 60 | 1.4 | 1 | **320,000** |
 | v1.489 | TR1 | Opus 5.6, low | 2 / 17 | 0.3 | 1 | 159,000 |
 | v1.490 | N5 | Opus 5.6, high | 29 / 157 | 3.4 | 1 | **366,000** |
+| v1.491 | KA9 | Opus 5.6, high | 18 / 97 | 2.3 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -196,4 +218,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.490 | Stairs you place yourself | [stairs](../docs/progress/adam-feedback-2026-12-28/n5-stairs-you-place.jpg) | Honey-coloured sides, worn earth at the foot, a rusty rail here and there |
 | v1.488 | The box of F1 and its button in the Menu | [F1](../docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg) | A bolder icon |
 | v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
+| v1.491 | Buildings on a quay | [quay](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg) | Worn stone or a low plinth where the walls meet the paving |
 <!-- looks rows end -->

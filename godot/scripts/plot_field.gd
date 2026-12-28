@@ -181,13 +181,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
-	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
-	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
-		for h in settled.houses:
-			var pid := Play.plot_id(h) if h.kind != "annex" else ""
-			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
-				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -2306,10 +2300,20 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
 		PressYard.ready()
 		return str(PressYard.cfg.words.no_house)
+	dry_quay = OnQuay.fit(self, kind, at, place_turn)         # KA9: on a quay it goes to the nearest spot with room, its door towards the paving
+	var on_quay := not dry_quay.is_empty()
+	if on_quay:
+		_quay_asked = at
+		at = dry_quay.at
+		dry_at = at
+		if str(dry_quay.why) != "":
+			return str(dry_quay.why)
 	var clicked := at
-	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
+	var turn := place_turn if can_turn(kind) or on_quay else 0            # issue 14: R / T turn a whole building a quarter at a time
 	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
 	var face := place_face if (faces_lane(kind) and not is_nan(place_face) and at.distance_to(_face_spot) < 0.01) else NAN
+	if on_quay:
+		face = float(dry_quay.face)
 	var as_placed := func(spot: Vector2, more: float) -> Array:
 		if is_nan(face):
 			return service_keep(kind, spot, more, turn)
@@ -2362,12 +2366,12 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 				continue
 			if str(s.kind) != "quay" and (s.at as Vector2).distance_to(at) < float(Households.cfg.services.gap):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
-	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad))
-	if town_why == "":
+	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad)) if not on_quay or Towns.wells(services).is_empty() else ""   # (KA9: a quay is as good as a piazza)
+	if town_why == "" and not on_quay:
 		town_why = Towns.front_check(kind, at, services)       # the osteria fronts a piazza (G3)
 	if town_why != "":
 		return town_why
-	if Towns.fronts(kind):                                    # and faces its well
+	if Towns.fronts(kind) and not on_quay:                    # and faces its well
 		var fw: Dictionary = services[Towns.front_town(at, services)]
 		extra = {"dir": ((fw.at as Vector2) - at).normalized()}
 	if bool(Households.cfg.services[kind].get("outpost", false)):   # J5: a camp at a resource across the sea
@@ -2395,6 +2399,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if best < 0:
 			return str(NK.why)
 		extra = {"dir": ((services[best].at as Vector2) - at).normalized()}
+	if on_quay and extra.has("dir"):                          # KA9: (a trade post) its door as on any quay
+		extra.dir = door_dir(kind, face + turn * PI * 0.5)
 	if at.distance_to(clicked) > 0.01:
 		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
 	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": 1})
@@ -2406,8 +2412,10 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		begun = site_busy(clicked) if site_busy(clicked) != "" else site_busy(at)
 	if begun != "":
 		return begun
+	if on_deck.is_empty() and not on_quay and OnQuay.half_on(self, kind, own) != "":   # KA9
+		return OnQuay.half_on(self, kind, own)
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
-		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
+		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind) or on_quay and str(s.kind) == "quay":   # B2: a stall stands on a piazzetta
 			continue
 		if on_deck.is_empty() and (whole_building(kind) or whole_building(str(s.kind))):
 			if service_shapes(s).any(func(q): return Plots._overlap(own, q)):
@@ -2460,13 +2468,15 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	var taken := approved_under(sq)        # F3: approved plots are never taken silently
 	if not taken.is_empty() and not take_plots:
 		if not dry:
-			_take_warn = {"kind": kind, "at": clicked}
+			_take_warn = {"kind": kind, "at": _quay_asked if on_quay else clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
 	if not on_deck.is_empty():
 		placed.y = 0.0
 	dry_stand = {}
-	if hill and on_deck.is_empty() and over_water.is_empty() and Stands.knows(placed):      # N26: halfway up the slope, on a terrace of its own
+	if on_quay:                                                # KA9: its floor is the quay's paving, with nothing cut or built up under it
+		placed.merge({"y": float(dry_quay.quay.y_deck), "on_quay": true, "own_stand": {}}, true)
+	elif hill and on_deck.is_empty() and over_water.is_empty() and Stands.knows(placed):      # N26: halfway up the slope, on a terrace of its own
 		placed["turn"] = turn
 		if not is_nan(face):
 			placed["face"] = face
@@ -2500,7 +2510,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	well_spot = true                                          # N37c: the ground is right; what may still stop it is only how to get there
 	var free_well := later_well                              # issue 21: a new town's well costs nothing; no town pays for another's
 	var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
-	if Towns.is_stall(kind) or Towns.fronts(kind):
+	if (Towns.is_stall(kind) or Towns.fronts(kind)) and not on_quay:
 		var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
 		if tw >= 0:
 			payer = int(services[tw].get("town", 0))
@@ -2594,8 +2604,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
-	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
-		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2631,9 +2639,14 @@ func _update_ghost() -> void:
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
 		_ghost["dir"] = dry_dir
 		_ghost["level"] = 1
-	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
+	if not dry_quay.is_empty():                              # KA9
+		_ghost["face"] = dry_quay.face
+		_ghost["deck_y"] = float(dry_quay.quay.y_deck)
+	elif faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
+	if why == "" and not dry_quay.is_empty() and OnQuay.warning(self, place_kind, dry_quay.quay) != "":
+		note = OnQuay.warning(self, place_kind, dry_quay.quay) + " " + note
 	if well_spot and second_town(dry_at).is_empty() and Founding.by_well(place_kind):   # N37c: what a new town wants at this very spot
 		var wants := Founding.price_words(level_cost(dry_at))
 		note = str(Founding.cfg().words.here) % wants if why == "" else why + " " + str(Founding.cfg().words.there) % wants
@@ -2657,6 +2670,8 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 	var P: Dictionary = Play.cfg.get("place", {})
 	place_face = NAN
 	var facing := faces_lane(kind)
+	if not OnQuay.under(self, kind, at).is_empty():           # KA9: place_service finds its spot on a quay
+		return at
 	if not (S.has("half") or facing) or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty():
 		return at
 	var n := plots.nearest(at)
@@ -2755,6 +2770,8 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = minf(d, Piers.dist(Piers.line_of(services[i], dock_length() - Piers.head()), at) + 1.0)
 		if str(services[i].kind) == "breakwall" and services[i].has("pts"):   # L4: anywhere on it
 			d = minf(d, Breakwall.dist(services[i].pts, at))
+		if services[i].has("on_quay") and Plots._inside(service_shape(services[i]), at):   # KA9: before the quay it stands on
+			d = minf(d, 1.0)
 		if str(services[i].kind) == "quay" and services[i].has("poly"):   # Q1: anywhere on it, but what stands on it first
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
 		if services[i].has("pools"):                             # O14: anywhere on them
@@ -2828,8 +2845,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
-	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
-		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -3076,6 +3091,8 @@ var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
 var well_spot := false                       # N37c: that run found the ground right for a well
+var dry_quay := {}                          # KA9: and how it would stand on a quay there (OnQuay.fit)
+var _quay_asked := Vector2.INF              # ... for a click at this spot
 var dry_stand := {}                         # N26: and what it would stand on there (Stands.plan)
 var _stands_at := {}                        # N26: the middle of each building on a terrace -> it, for who walks there
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
@@ -4034,7 +4051,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
-				if tool == "place" and can_turn(place_kind) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
+				if tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
 					if _hover_ok:
@@ -4248,10 +4265,6 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
-	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
-		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
-		for g in rest:
-			back[g] = int(back.get(g, 0)) + int(rest[g])
 	var words := Piers.price(back)
 	return words if words != "free" else "0 coin"
 
