@@ -50,6 +50,8 @@ func shown() -> Array:
 
 func town_words(books := true) -> String:                      # (not the books: what was paid and given back stands in them)
 	var o: Dictionary = Words.words(f)
+	for k in moves:
+		o.erase(k)
 	o.erase("preview_mi")                                      # (what lies under the pointer)
 	texts = [texts[-1] if not texts.is_empty() else {}, {"hh": var_to_str(f.hh), "trade": var_to_str(f.trade_by), "ys": var_to_str(f.lane_ys), "uses": var_to_str(f.use_counts), "all": str(o), "mine": var_to_str([Ramps.to_save(), f.stairs().Own.to_save()]), "books": var_to_str(Towns.books)}]
 	o["walks"] = int(f.walk_facts().walk_key)
@@ -61,6 +63,21 @@ func town_words(books := true) -> String:                      # (not the books:
 	o["plan"] = hash(var_to_str(plans))
 	texts[1]["plan"] = var_to_str(plans)
 	return str(o)
+
+
+## What changes in the drawn town while nothing at all is built: that says nothing here. Asked at the start, six times over, and written down.
+var moves := []
+func _what_moves() -> void:
+	var was := {}
+	for i in 6:
+		await wipe()
+		await frames(40)
+		var o: Dictionary = Words.words(f)
+		for k in o:
+			if was.has(k) and was[k] != o[k] and not k in moves:
+				moves.append(k)
+		was = o
+	print("Works: changes by itself, with nothing built: ", moves)
 
 
 ## Where the last two words of the town differ.
@@ -148,6 +165,7 @@ func run(m_) -> void:
 		if A[kind].is_empty():
 			print("Works: no place at %s" % KINDS[kind])
 	await wipe()
+	await _what_moves()
 	var only := QA.arg("only", "whole,stop,two,speed,beside,gone,ramp,own").split(",")
 	for part in ["whole", "stop", "two", "speed", "beside", "gone", "ramp", "own", "save", "new"]:
 		if part in only:
