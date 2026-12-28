@@ -2038,6 +2038,7 @@ func _live_plan_of(tid: int) -> Dictionary:
 					L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
 					if int(C.get("carts", 0)) > 0 and at_key.has(str(L.to)):
 						L["cart"] = _cart_way(L.at, at_key[str(L.to)])
+		GoodsLive.keepers(w, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), st]))   # step 9: who keeps a stall fetches for it too
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var of_ := str(li.of) if li.has("of") else str(li.from)   # (step 6: goods set aside in a store house are carried by its mules too)
 			var sv_i := int(of_.get_slice(":", 1)) if of_.begins_with("store:") else -1   # (step 4: the loose heap has no mules of its own)

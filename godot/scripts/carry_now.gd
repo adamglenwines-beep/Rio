@@ -88,6 +88,8 @@ static func evening(T: Dictionary) -> void:
 				at_store[w.good] = int(at_store.get(w.good, 0)) + int(w.n)
 			at.append({"at": w.at, "good": w.good, "n": w.n, "why": "none" if str(w.why) == "none" else "busy", "since": w.since})
 	D["late"] = late
+	var n := LiveFish._sum(late.values().map(func(x): return [x]))
+	T["short_days"] = int(T.get("short_days", 0)) + 1 if n >= int(RealCarry.cfg.waits.short.crates) else 0      # how many days running so much was left
 	D["late_store"] = at_store
 	D["late_at"] = at
 
@@ -99,6 +101,39 @@ static func last_day(T: Dictionary) -> Dictionary:
 		if (T.carried[d] as Dictionary).has("late"):
 			best = maxi(best, int(d))
 	return {} if best < 0 else T.carried[best]
+
+
+## Too few carriers for days (waits.short in real_carry.json): {"n": crates left at the last dusk, "days": days running}; {} = no.
+static func short_of(T: Dictionary) -> Dictionary:
+	var D := last_day(T)
+	if D.is_empty() or int(T.get("short_days", 0)) < int(RealCarry.cfg.waits.short.days):
+		return {}
+	return {"n": LiveFish._sum((D.late as Dictionary).values().map(func(x): return [x])), "days": int(T.short_days)}
+
+
+static func short_words(T: Dictionary) -> String:
+	var S := short_of(T)
+	return "" if S.is_empty() else str(RealCarry.cfg.waits.short.words) % [int(S.n), int(S.days)]
+
+
+## Who fetches for these stalls besides the town's carriers (step 9, GoodsLive.keepers): the names of the plan, "s1:<house>" its family, "p1:<house>" a maker's.
+static func keepers(T: Dictionary, places: Array) -> Array:
+	var out := []
+	for li in T.get("plan", {}).get("links", []):
+		if places.has(str(li.to)):
+			for id in li.get("keep", []):
+				if not out.has(id):
+					out.append(id)
+	return out
+
+
+## The stalls for which this house fetches: {place of the stall: what it sells}.
+static func fetches(T: Dictionary, hid: String) -> Dictionary:
+	var out := {}
+	for li in T.get("plan", {}).get("links", []):
+		if (li.get("keep", []) as Array).any(func(id): return str(id).get_slice(":", 1) == hid):
+			out[str(li.to)] = str((li.goods as Array)[0])
+	return out
 
 
 ## That day for the records: how many of the town's carriers it took (their hours out, in working days), what went by cart, what still waited at dusk (good by good).

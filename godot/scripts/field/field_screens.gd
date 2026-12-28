@@ -831,6 +831,10 @@ func bar_facts(tid: int) -> Dictionary:
 	out["materials"] = TownBar.materials(TownBar.cfg.materials, b.stock, promised)
 	# stuck
 	var entries := Records.latest_idle([tid])
+	var few := CarryNow.short_words(LT)                        # O11: too few carriers for days: said once, first, instead of heap by heap
+	if few != "":
+		entries = [{"words": few, "at": well}] + entries.filter(func(e): return not str(e.get("id", "")).begins_with("waits "))
+	out.carriers["few"] = few
 	if int(Play.waiting_by.get(tid, 0)) > 0 and int(Play.room_by.get(tid, 0)) <= 0:
 		entries.append({"words": str(TownBar.cfg.words.no_room) % int(Play.waiting_by.get(tid, 0)), "at": well})
 	if upgrade_short.has(tid):

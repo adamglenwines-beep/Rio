@@ -141,6 +141,16 @@ func _rules() -> void:
 	LiveFish._put(T, "store:1", [[3, 1, "pottery"], [3, 1, "lemons"]])
 	LiveFish.advance(T, 6.01)
 	ok(str(T.loads[0].items) == str([[3, 1, "lemons"]]), "one porter: food goes first: %s" % str(T.loads.map(func(l): return l.items)))
+	# step 9: a town without any carrier: the family that keeps the stall fetches for it, and for no other; the wood store, which nobody keeps, is filled by the woodcutters. Firewood goes before pots
+	var none := {"links": [{"from": "store:1", "to": "stall:2", "goods": ["pottery"], "eff": 60.0, "mules": 0}, {"from": "store:1", "to": "stall:3", "goods": ["fuel"], "eff": 60.0, "mules": 0}, {"from": "store:1", "to": "stall:4", "goods": ["oil"], "eff": 60.0, "mules": 0}], "landings": [], "places": ["store:1", "stall:2", "stall:3", "stall:4"]}
+	var W := {"makers": [{"id": "w", "good": "wood", "n": 2}, {"id": "w", "good": "wood", "n": 2, "stored": true}, {"id": "p", "good": "pottery", "n": 1}]}
+	GoodsLive.keepers(W, none, [["stall:2", {"good": "pottery", "seller": "k"}], ["stall:3", {"good": "wood", "seller": ""}], ["stall:4", {"good": "oil", "seller": ""}]])
+	ok(str(none.links[0].get("keep")) == str(["s1:k"]) and str(none.links[1].get("keep")) == str(["p1:w", "p1:w:1"]) and not none.links[2].has("keep"), "who fetches for each stall: %s" % str(none.links))
+	T = town.call({"n": 0, "to": ""}, none)
+	LiveFish._put(T, "store:1", [[20, 1, "pottery"], [20, 1, "fuel"], [20, 1, "oil"]])
+	LiveFish.advance(T, 17.9)
+	ok(LiveFish.held(T, "stall:2") >= 9 and LiveFish.held(T, "stall:3") == 20 and LiveFish.held(T, "stall:4") == 0, "no porter and no mule: pots and firewood reach their stalls all the same (%d, %d), oil that nobody keeps does not" % [LiveFish.held(T, "stall:2"), LiveFish.held(T, "stall:3")])
+	ok(GoodsLive.class_of("fuel") == 2 and GoodsLive.class_of("wine") == 3, "firewood in the turn of the building materials")
 	# 9. buying: on the walk for food; from noon without one; at the maker's own door
 	var buys := {"pottery": [[1.0, "a", 1, ["stall:2"]], [2.0, "b", 1, ["stall:2"]], [3.0, "c", 1, ["land:p#pottery", "stall:2"]]]}
 	T = town.call({"n": 2, "keep": 1, "hour": 7.0, "to": ""}, {"buys": buys, "shoppers": [{"fam": "b/0", "stall": "stall:3", "eff": 30.0, "options": [{"stall": "stall:3", "good": "lemons", "eff": 30.0}]}]})

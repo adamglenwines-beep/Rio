@@ -13,7 +13,7 @@ var _rows := 0
 
 ## The lines of one building: at = where it stands, i = its number among the placed things (-1 = a house), hid = the house. sells = what a stall sells: an empty stall says 0, not nothing.
 static func building(parent: Control, field, tid: int, at: Vector2, i := -1, hid := "", on_dark := false, sells := "") -> CarryRows:
-	return _new(parent, func() -> Array: return _building(tid, at, i, hid, sells), on_dark)
+	return _new(parent, func() -> Array: return _building(field, tid, at, i, hid, sells), on_dark)
 
 
 ## The lines of a town's carriers: who is free now, and what waits for them.
@@ -37,7 +37,7 @@ static func cfg() -> Dictionary:
 	return RealCarry.cfg.waits
 
 
-static func _building(tid: int, at: Vector2, i: int, hid: String, sells := "") -> Array:
+static func _building(field, tid: int, at: Vector2, i: int, hid: String, sells := "") -> Array:
 	var F := CarryNow.card(tid, at, i, hid)
 	var out := []
 	if F.is_empty():
@@ -49,6 +49,21 @@ static func _building(tid: int, at: Vector2, i: int, hid: String, sells := "") -
 		if not (F[k] as Dictionary).is_empty():
 			out.append({"head": str(W[k]), "tip": str(W["tip_" + k]), "goods": F[k]})
 	out.append_array(_waits(F.waits))
+	var T := CarryNow.town(tid)                                # step 9: who keeps a stall fetches for it, and woodcutters for the wood store
+	if hid != "":
+		var by := CarryNow.fetches(T, hid)
+		var said := []
+		for p in by:
+			var i_s := int(str(p).get_slice(":", 1))
+			var name := str(Households.cfg.services[field.services[i_s].kind].name) if i_s < field.services.size() and Households.cfg.services.has(field.services[i_s].kind) else ""
+			if name != "" and not said.has(name):
+				said.append(name)
+				out.append({"wait": str(W.fetches) % name, "good": by[p], "red": false})
+	elif sells != "":
+		var who := CarryNow.keepers(T, F.places)
+		if not who.is_empty():
+			var job: String = field.job_of(str(who[0]).get_slice(":", 1)) if str(who[0]).begins_with("p") else ""
+			out.append({"wait": str(W.keeper) if job == "" else str(W.keeper_job) % job.capitalize(), "good": sells, "red": false})
 	return out
 
 
@@ -70,7 +85,8 @@ static func _carriers(field, tid: int) -> Array:
 	var T := CarryNow.town(tid)
 	if T.is_empty():
 		return []
-	return [{"carriers": CarryNow.carriers(T, field.town_mules(tid))}] + _waits(CarryNow.waits_of(tid).filter(func(w): return str(w.why) in ["none", "busy", "no_way"]))
+	var few := CarryNow.short_words(T)
+	return [{"carriers": CarryNow.carriers(T, field.town_mules(tid))}] + ([] if few == "" else [{"wait": few, "good": "", "pic": "stuck", "red": true}]) + _waits(CarryNow.waits_of(tid).filter(func(w): return str(w.why) in ["none", "busy", "no_way"]))
 
 
 func _process(delta: float) -> void:
@@ -112,7 +128,10 @@ func _line(f: Dictionary) -> void:
 				_words(row, "%d/%d   " % [free, int(c[1])])
 		return
 	if f.has("wait"):
-		_pic(row, Track.icon_of(str(f.good)), Records.name_of(str(f.good)))
+		if f.has("pic"):
+			_pic(row, str(f.pic), "")
+		else:
+			_pic(row, Track.icon_of(str(f.good)), Records.name_of(str(f.good)))
 		_words(row, str(f.wait), "red" if bool(f.red) else "")
 		return
 	var h := _words(row, str(f.head), "quiet")

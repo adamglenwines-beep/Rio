@@ -176,7 +176,21 @@ func _init() -> void:
 		go(20.5)
 		CarryNow.evening(T)
 	ok((T.carried as Dictionary).size() <= 2, "two days are kept: %s" % str(T.carried.keys()))
-	# 5. the map's words are all there
+	# 5. too few carriers for days running (what the scripted player builds a stable for)
+	RealCarry.cfg.waits.short.crates = 1
+	T.short_days = 0
+	T.carried = {}
+	ok(CarryNow.short_words(T) == "", "nothing known of any day: nothing said")
+	for i in 2:
+		T.day = int(T.day) + 1
+		T.hour = 20.0
+		T.places["store:1"] = [[24, int(T.day), "stone"]]
+		CarryNow.evening(T)
+		ok(CarryNow.short_of(T).is_empty() == (i == 0), "day %d: %s, %s" % [i + 1, str(CarryNow.last_day(T).get("late")), CarryNow.short_words(T)])
+	# who keeps a stall fetches for it
+	T.plan.links.append({"from": "store:1", "to": "stall:7", "goods": ["fish"], "keep": ["s1:h9"]})
+	ok(CarryNow.keepers(T, ["stall:7"]) == ["s1:h9"] and CarryNow.fetches(T, "h9") == {"stall:7": "fish"} and CarryNow.fetches(T, "h8").is_empty(), "the stall's card and the family's card know of each other")
+	# 6. the map's words are all there
 	for w in ["none", "busy", "load", "own", "night", "no_way", "full"]:
 		ok(str(RealCarry.cfg.waits.words[w]).contains("%d"), "words for " + w)
 	print("carry_now_test: %d checks, %d failed" % [checks, fails])

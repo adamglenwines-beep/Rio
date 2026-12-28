@@ -90,7 +90,9 @@
  "live_goods": {
   "about": "O11 step 3 (28 Dec 2026): the goods sold but not eaten that are carried live, a crate at a time, like the foods, by the names the records use: fuel = firewood (never write wood here: that is timber). A family takes one crate of each on the walk for its food, or from noon on without a walk; only what lies on the stall (or, in the smallest towns, at the maker's) can be bought. noon_step_h: the hours between one of these goods and the next at noon, so that they do not all fall in one moment. help_after_h: when nobody has come for a maker's crates for so long, the town's free people, mules and carts fetch them too; a full mule or cart load they fetch at once. part_full: a mule or cart leaves with no less than this share of its load while the lighter carriers are out. waited_h: what has waited so long in a place moves up one class (food, building materials, the rest).",
   "goods": ["fuel", "wine", "oil", "pottery", "clothing"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
-  "noon_step_h": 0.1,
+  "keepers_about": "O11 step 9: an adult of the family that keeps a stall fetches goods for it from the store house, besides the town's porters, mules and carts; for the wood store, which nobody keeps, one of each woodcutter family. So a town with no porter left still eats and is warm. false = only the town's carriers.", "keepers": true,
+    "class_about": "O11 step 9: goods whose turn is not that of their kind (1 food, 2 building materials, 3 the rest): firewood goes with the building materials, and what a stall is short of goes before what a store house gets.", "class": {"fuel": 2},
+    "noon_step_h": 0.1,
   "help_after_h": 2.0,
   "part_full": 0.3333,
   "waited_h": 24.0,
@@ -108,7 +110,8 @@
   "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all who could are out; load = somebody waits for a full load; own = its own family fetches it first; night; no_way = no lane; full = no room where it is to go.",
   "red_after_h": 3,
   "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "full": "%d wait: no room there"},
-  "rows": {"here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
+  "rows": {"keeper": "Its family fetches too", "keeper_job": "%s families fetch too", "fetches": "Fetches for the %s", "here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
+  "short": {"about": "Too few carriers: so many crates still lay there at dusk, so many days running. It is said in the top bar's list of what cannot go on, in the tip of porters and mules, and on a stable's and a cart shed's card. The scripted player builds a stable at the same sign (fresh_start.json reflex.carry).", "crates": 12, "days": 2, "words": "Too few carriers: %d crates left at dusk, %d days running. Add mules."},
   "refresh_s": 0.5
  },
  "card": {
