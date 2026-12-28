@@ -114,6 +114,7 @@ static func strip(f: PlotField) -> void:
 	if f.is_inside_tree():
 		for wk in f.get_tree().root.find_children("Wakes", "Node3D", true, false):   # O11 step 9: the foam behind a boat that was under way: on pause it wears away no more
 			(wk as Wakes).clear()
+	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
