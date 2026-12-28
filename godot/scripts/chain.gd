@@ -128,25 +128,48 @@ static func source(ids: Array, key: String, days: int) -> Dictionary:
 
 # ---- what each day keeps for the chain screen (v1.172) ----
 
-## The store houses that each good went through on the last day in one town (O11: crate by crate): {key: {"n": store houses, "in": crates brought, "held": what waited there at dusk for a carrier,
-## "wasted": what waited at the makers' and never came in}}.
+## The store houses that took each day good today in one town: {key: {"n", "in", "held", "wasted"}}.
 static func stores_today(field, tid: int) -> Dictionary:
 	var out := {}
-	var D := {} if field == null else CarryNow.last_day(CarryNow.town(tid))
-	for g in D.get("in", {}):
-		if Records.is_stored(str(g)):
+	if field == null:
+		return out
+	var work: Dictionary = field.trade_by.get(tid, {})
+	for good in work.get("goods", {}):
+		var key := Records.day_key(str(good))
+		if Records.is_stored(key):
 			continue
-		var held := int(D.late_store.get(g, 0))
-		var e := {"n": (D["in"][g] as Dictionary).size(), "in": 0, "held": held, "wasted": int(D.late.get(g, 0)) - held}
-		for k in D["in"][g]:
-			e["in"] += int(D["in"][g][k])
-		out[g] = e
+		var e := {"n": 0, "in": 0, "held": 0, "wasted": int(work.goods[good].get("no_stall", 0))}
+		for st in work.get("stores", []):
+			var have := int((st.get("stock", {}) as Dictionary).get(good, 0))
+			if have <= 0:
+				continue
+			e.n += 1
+			e.in += have
+			e.held += int((st.get("held", {}) as Dictionary).get(good, 0)) if (st.get("passed", {}) as Dictionary).has(good) else have
+		if int(e.n) > 0 or int(e.wasted) > 0:
+			out[key] = e
 	return out
 
 
-## One town's carrying on the last day (O11: from the live carriers): {} when nothing is carried live, else who there was, how many were busy and what waited.
+## One town's carrying today: {} when carrying is free, else who there was, how many were busy and what waited.
 static func carry_today(field, tid: int) -> Dictionary:
-	return {} if field == null or CarryNow.town(tid).is_empty() else CarryNow.record(CarryNow.town(tid), field.town_mules(tid))
+	Carrying.ready()
+	if field == null or not Carrying.on:
+		return {}
+	var t: Dictionary = field.carry_tally(tid)
+	if t.is_empty():
+		return {}
+	var busy := func(all: int, left: float, each: float) -> int:
+		return clampi(int(ceil((float(all) * each - left) / maxf(1.0, each) - 0.001)), 0, all)
+	var waited := {}
+	for g in t.get("goods", {}):
+		if int(t.goods[g].get("waited", 0)) > 0:
+			waited[Records.day_key(str(g)) if not Records.is_stored(str(g)) else str(g)] = int(t.goods[g].waited)
+	return {"porters": int(t.get("porters", 0)), "mules": int(t.get("mules", 0)), "carts": int(t.get("carts", 0)),
+		"busy_porters": busy.call(int(t.get("porters", 0)), float(t.get("porter", 0.0)), float(Carrying.cfg.porter_work)),
+		"busy_mules": busy.call(int(t.get("mules", 0)), float(t.get("mule", 0.0)) + Carrying.locked_left(t), float(Carrying.cfg.mule_work)),   # locked mules count (mules plan C1)
+		"busy_carts": busy.call(int(t.get("carts", 0)), float(t.get("cart", 0.0)), float(Carrying.cfg.cart_work)),
+		"by_cart": int(t.get("by_cart", 0)), "cart_blocked": int(t.get("cart_blocked", 0)), "waiting": int(t.get("waiting", 0)), "waited": waited}
 
 
 ## The entries of the last `days` days of these towns that carry `what` ("stores" / "carry"): [[town, entry]].
@@ -193,7 +216,8 @@ static func store(field, ids: Array, key: String, days: int) -> Dictionary:
 
 ## The carrying over the span: who was busy on an average day, and what did not get carried.
 static func carriers(field, ids: Array, days: int) -> Dictionary:
-	if not LiveFish.on():
+	Carrying.ready()
+	if not Carrying.on:
 		return {}
 	var sum := {"busy_porters": 0.0, "busy_mules": 0.0, "busy_carts": 0.0, "by_cart": 0.0, "cart_blocked": 0.0, "waiting": 0.0}
 	var all := {}

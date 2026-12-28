@@ -56,7 +56,7 @@ func _init() -> void:
 	R.add(0, 1, "fish", "gozzo", docks)
 	R.add(0, 1, "lemons", "gozzo", docks)
 	var books := {0: {"purse": 50, "stock": {}}, 1: {"purse": 0, "stock": {}}}
-	var opts := {"docks": docks}
+	var opts := {"docks": docks, "carry": {}}
 	var t1: Array = R.day(books, {0: {"fish": 5, "lemons": 4}, 1: {}}, {}, opts)
 	ok(t1.size() == 1 and str(t1[0].good) == "fish", "one berth, two boats: the first sails")
 	ok(bool(R.list[1].get("no_berth", false)) and int(R.list[1].waiting) == 4, "the second waits for a berth; its 4 lemons stay on the quay, not lost")
