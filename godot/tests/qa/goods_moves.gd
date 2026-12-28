@@ -9,12 +9,6 @@ var bad := 0
 var good := 0
 
 
-
-## O12: this house's goods go there ("" = the nearest).
-func _send_to(h: Dictionary, name_at: String) -> void:
-	CarryChoices.choose(f, h, name_at)
-
-
 func run(m_) -> void:
 	m = m_
 	f = m.field
@@ -53,11 +47,6 @@ func _until(hour: float, day := -1) -> void:
 
 
 ## The ends of the drawn lines that come from this house's landing: [place key].
-## A place of the live rules by where it stands, as the arrows name it.
-func _spot(k: String, T: Dictionary) -> String:
-	return CarryNow.by_spot(k, f.live_spot(k, T))
-
-
 func _drawn(hid: String, g: String) -> Array:
 	var out := []
 	for ln in f.track_view.last.lines:
@@ -73,7 +62,7 @@ func _check() -> void:
 		var g := f.live_good_of(str(h.get("use", "home")))
 		if g == "" or str(h.get("kind", "")) == "annex" or not h.has("pid"):
 			continue
-		var opts: Array = CarryChoices.places(f, h).filter(func(p): return str(p.why) == "")
+		var opts: Array = f.deliver_options(h)
 		if opts.size() < 2:
 			continue
 		var hid := f.house_id(h)
@@ -81,15 +70,15 @@ func _check() -> void:
 		var was := ""
 		for L in T.plan.landings:
 			if str(L.house) == hid + ("" if g == "fish" else "#" + g):
-				was = _spot(str(L.to), T)
+				was = str(L.to)
 		if was == "":
 			continue
 		var to := ""
 		for o in opts:
-			_send_to(h, o.name_at)
-			if _spot(f.deliver_key(hid, g, int(h.get("town", 0))), T) != was and to == "":
-				to = _spot(f.deliver_key(hid, g, int(h.get("town", 0))), T)
-		_send_to(h, "")
+			LiveFish.deliver[hid] = o.at
+			if f.deliver_key(hid, g) != was and to == "":
+				to = f.deliver_key(hid, g)
+		LiveFish.deliver.erase(hid)
 		if to == "":
 			continue
 		Track.good = ""
@@ -98,8 +87,8 @@ func _check() -> void:
 			await m.get_tree().process_frame
 		var before := _drawn(hid, g)
 		for o in opts:
-			_send_to(h, o.name_at)
-			if _spot(f.deliver_key(hid, g, int(h.get("town", 0))), T) == to:
+			LiveFish.deliver[hid] = o.at
+			if f.deliver_key(hid, g) == to:
 				break
 		var t0 := Time.get_ticks_usec()
 		f.live_replan(int(h.get("town", 0)))
@@ -109,12 +98,9 @@ func _check() -> void:
 		var now := _drawn(hid, g)
 		var on_way := []                                            # what was under way keeps its arrow
 		for ld in T.loads:
-			if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and not on_way.has(_spot(str(ld.to), T)):
-				on_way.append(_spot(str(ld.to), T))
-		if before.is_empty():                                        # (nothing of it moved that day: no arrow yet)
-			print("QA goods_moves: --    %s of %s: nothing under way today" % [g, hid])
-		else:
-			_ok(now.has(to) and now.all(func(k): return k == to or on_way.has(k)), "%s of %s: %s before, chosen %s, the arrows two pictures (%.0f ms) later %s, loads under way to %s" % [g, hid, str(before), to, ms, str(now), str(on_way)])
+			if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and not on_way.has(str(ld.to)):
+				on_way.append(str(ld.to))
+		_ok(now.has(to) and now.all(func(k): return k == to or on_way.has(k)), "%s of %s: %s before, chosen %s, the arrows two pictures (%.0f ms) later %s, loads under way to %s" % [g, hid, str(before), to, ms, str(now), str(on_way)])
 		var day := int(Records.today)
 		var went := {}
 		var late := 0
@@ -124,15 +110,15 @@ func _check() -> void:
 		while Records.today < day + stop or f.live_hour() < 20.0:
 			await m.get_tree().process_frame
 			for ld in LiveFish.towns[int(h.get("town", 0))].loads:
-				if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and str(ld.who) != "shopper" and not (Records.today == day and on_way.has(_spot(str(ld.to), T))):
-					went[_spot(str(ld.to), T)] = true
+				if str(ld.from) == "land:" + hid + ("" if g == "fish" else "#" + g) and str(ld.who) != "shopper" and not (Records.today == day and on_way.has(str(ld.to))):
+					went[str(ld.to)] = true
 		Growth.speed = "paused"
 		for i in 40:
 			await m.get_tree().process_frame
 		m.get_viewport().disable_3d = false
 		_ok(went.keys() == [to], "%s of %s: until the next evening its loads went to %s" % [g, hid, str(went.keys())])
 		_ok(_drawn(hid, g) == [to], "%s of %s: and the arrows then: %s" % [g, hid, str(_drawn(hid, g))])
-		_send_to(h, "")
+		LiveFish.deliver.erase(hid)
 		f.live_replan(int(h.get("town", 0)))
 	# all the arrows of all the live foods against all loads of the next day
 	for key in NewTime.foods():
@@ -189,12 +175,12 @@ func _others() -> void:
 	var st := int(way.get_slice(">", 1).get_slice(":", 1))
 	print("QA goods_moves: lines %s" % str(keys.call()))
 	# (what the card of a store house does: field_screens, the switch beside each stall)
-	Choices.set_stop(Towns.book(0), Choices.name_at("store", f.services[si].at), Choices.name_at("stall", f.services[st].at), true)
+	f.services[si]["off"] = [f.services[st].at]
 	f.refresh(false)
 	f.live_replan(0)
 	await wait.call()
 	_ok(not keys.call().has(way) or LiveFish.towns[0].loads.any(func(l): return str(l.from) + ">" + str(l.to) == way), "store %d no longer serves stall %d: %s" % [si, st, str(keys.call())])
-	Choices.set_stop(Towns.book(0), Choices.name_at("store", f.services[si].at), Choices.name_at("stall", f.services[st].at), false)
+	f.services[si].erase("off")
 	f.refresh(false)
 	f.live_replan(0)
 	await wait.call()
@@ -216,10 +202,10 @@ func _others() -> void:
 		var to := str((_drawn(hid, "fish") + [""])[0])
 		if not to.begins_with("store:"):
 			break
-		Choices.only(Towns.book(0), "to", "land:" + hid, "", Choices.name_at("store", f.services[int(to.get_slice(":", 1))].at))
+		LiveFish.deliver[hid] = f.services[int(to.get_slice(":", 1))].at
 		f.live_replan(0)
 		await wait.call()
-		_ok(f.deliver_key(hid, "fish", 0) == to and _drawn(hid, "fish").has(to), "chosen by name: %s" % str(_drawn(hid, "fish")))
+		_ok(f.deliver_key(hid) == to and _drawn(hid, "fish").has(to), "chosen by name: %s" % str(_drawn(hid, "fish")))
 		print("QA goods_moves: loads under way %s" % str(LiveFish.towns[0].loads.filter(func(l): return str(l.who) != "shopper").map(func(l): return "%s>%s" % [l.from, l.to])))
 		var held := {}
 		for p in LiveFish.towns[0].places:
@@ -233,7 +219,7 @@ func _others() -> void:
 			if LiveFish.held(LiveFish.towns[0], p) > 0 and not str(p).begins_with("land"):
 				held[str(f.services[int(str(p).get_slice(":", 1))].kind)] = LiveFish.held(LiveFish.towns[0], p)
 		print("QA goods_moves: held %s, all counted %s; loads %s" % [str(held), str(LiveFish.balance(LiveFish.towns[0]).ok), str(LiveFish.towns[0].loads.filter(func(l): return str(l.who) != "shopper").map(func(l): return "%s>%s" % [l.from, l.to]))])
-		_ok(gone and f.deliver_key(hid, "fish", 0) == "" and _drawn(hid, "fish").size() == 1, "pulled down (%s): now to %s, a %s" % [str(gone), str(_drawn(hid, "fish")), str(f.services[int(str(_drawn(hid, "fish")[0]).get_slice(":", 1))].kind) if not _drawn(hid, "fish").is_empty() else "-"])
+		_ok(gone and f.deliver_key(hid) == "" and _drawn(hid, "fish").size() == 1, "pulled down (%s): now to %s, a %s" % [str(gone), str(_drawn(hid, "fish")), str(f.services[int(str(_drawn(hid, "fish")[0]).get_slice(":", 1))].kind) if not _drawn(hid, "fish").is_empty() else "-"])
 
 
 func _look(v: PackedStringArray) -> void:
@@ -269,10 +255,10 @@ func _shots() -> void:
 	print("QA goods_moves: before: arrows to %s" % str(_drawn(hid, g)))
 	for h in f.plots.houses:
 		if f.house_id(h) == hid and str(h.get("kind", "")) != "annex":
-			for o in CarryChoices.places(f, h).filter(func(p): return str(p.why) == ""):
+			for o in f.deliver_options(h):
 				print("QA goods_moves: could go to %s" % str(o))
-				_send_to(h, o.name_at)
-				if f.deliver_key(hid, g, int(h.get("town", 0))) == QA.arg("to", "stall:1"):
+				LiveFish.deliver[hid] = o.at
+				if f.deliver_key(hid, g) == QA.arg("to", "stall:1"):
 					break
 	f.live_replan(0)
 	for i in 6:
