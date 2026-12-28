@@ -11,3 +11,4 @@
 | PL1 (easier placing of buildings) | 12:20 | Opus 5.6 | high |
 | ST1 (stairs and ramps built stone by stone) | 13:10 | Opus 5.6 | high |
 | BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
+| LOOK3 (calmer piazza stones) | 13:00 | Opus 5.6 | medium |
