@@ -1042,7 +1042,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds())) + str(hash(stairs().ground(0.5)))]   # (O2: a mill in the open; R2: a ramp down to open ground)
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.

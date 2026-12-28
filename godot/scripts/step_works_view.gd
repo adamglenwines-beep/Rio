@@ -93,6 +93,7 @@ func _changed() -> void:
 	for no in _kept.keys():
 		if not Works.list.any(func(w): return w.no == no):
 			_let_go(no)
+	f.stairs().trees()                                             # ST2
 	f.plots._keep_rounds()
 
 

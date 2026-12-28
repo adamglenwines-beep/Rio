@@ -1299,6 +1299,7 @@ func ghost(mb: MeshBuilder, F: Dictionary, k: String) -> void:
 ## The stones of the flights that belong to neither a piazza nor a quay. Each is laid again only when it changed itself.
 var _each := {}                            # what one is -> its node
 func draw() -> void:
+	trees()
 	var now := {}
 	for r in ramps():
 		now[hash([r.top, r.e, r.long, r.y, r.low, r.wide, StoneWall.style])] = r
@@ -1324,6 +1325,19 @@ func draw() -> void:
 			_each[k] = n
 			_draw_one(n, now[k], now[k].has("o"))
 	works.seen("ground")                                           # ST1: those laid stone by stone have their place now
+
+
+## ST2: no tree and no bush stands in his stairs, nor in those being built: [[the box round it, its outline], ...]. After a change only the trees there are looked at.
+var no_trees := []
+func trees() -> void:
+	var is_ := ground(float(Own.cfg.foot), 0.3).map(func(q): return [Quay.box_of(q), PackedVector2Array(q)])
+	if is_ == no_trees:
+		return
+	var new := is_.filter(func(q): return not no_trees.has(q)) + no_trees.filter(func(q): return not is_.has(q))
+	no_trees = is_
+	if f.trees != null:
+		for q in new:
+			f.trees.on_new_ground(q[0])
 
 
 func _draw_one(to: Node3D, F: Dictionary, ramp: bool) -> void:
@@ -1367,6 +1381,7 @@ func seen_new() -> void:
 ## A new game: nothing of the old one stays.
 func clear() -> void:
 	plan.clear()
+	no_trees = []
 	seen_new()
 	works.clear()
 	_each = {}
