@@ -31,6 +31,9 @@ func run(m_) -> void:
 	if QA.has("changes"):
 		await _changes()
 		return
+	if QA.has("shots"):
+		await _shots()
+		return
 	if QA.has("frames"):
 		await _frames(int(QA.arg("frames", "1500")))
 		return
@@ -190,6 +193,43 @@ func _loaded() -> void:
 		await m.get_tree().process_frame
 	check(f.movers.guests.all(func(g): return not g.has("cart")) and not _stands(), "a new game: no cart is left standing")
 	_end()
+
+
+## A few pictures of a man with his cart on the lane, in the PC renderer: from the usual height, from nearer, and from close by. --out=DIR
+func _shots() -> void:
+	RenderingServer.render_loop_enabled = false
+	m.get_viewport().disable_3d = false
+	var took := 0
+	var tries := 0
+	while took < int(QA.arg("shots", "2")) and tries < 12:
+		tries += 1
+		var o := await _out()
+		if o.is_empty():
+			break
+		var on: Array = f.movers.guests.filter(func(g): return g.has("cart") and g.has("w") and not bool(g.w.get("still", false)))
+		if on.is_empty():
+			Growth.speed = "slow"
+			for i in 20:
+				await m.get_tree().process_frame
+			Growth.speed = "paused"
+			continue
+		took += 1
+		var w: Dictionary = on[0].w
+		var at := Vector3(w.at.x, float(w.y) + 0.8, w.at.y)
+		var yaw := rad_to_deg(atan2(w.dir.x, w.dir.y))
+		print("Hand: picture %d: %s, %d of %s" % [took, str(on[0].who), int(on[0].n), str(on[0].good)])
+		RenderingServer.render_loop_enabled = true
+		QA.prep(m, 13.0)
+		for v in [["usual", 60.0, -38.0, 60.0], ["near", 55.0, -26.0, 14.0], ["close", 70.0, -14.0, 6.0], ["behind", 205.0, -20.0, 7.0]]:
+			QA.look(m, at, yaw + float(v[1]), float(v[2]), float(v[3]))
+			await QA.snap(m, "%s/cart%d-%s.png" % [QA.arg("out", "."), took, v[0]])
+		RenderingServer.render_loop_enabled = false
+		var was := int(o[1].id)
+		Growth.speed = "slow"
+		while not _load(int(o[0]), was).is_empty():
+			await m.get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	m.get_tree().quit()
 
 
 func _stands() -> bool:                                     # (is the cart's MultiMesh still shown?)
