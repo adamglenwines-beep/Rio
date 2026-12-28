@@ -49,35 +49,38 @@ static func key_service(at: Vector2) -> String:
 	return "s:%d,%d" % [int(round(at.x * 10.0)), int(round(at.y * 10.0))]
 
 
-## How many mules are locked, by a town's book (book.mule_locks = {key: n}).
-static func locked_count(book: Dictionary) -> int:
+## How many carriers of a kind ("mule"; the same shape for "porter" and "cart" when they can be given to a building too) are locked, by a town's book (book.locks = {kind: {key: n}}).
+static func locked_count(book: Dictionary, kind := "mule") -> int:
 	var n := 0
-	for k in book.get("mule_locks", {}):
-		n += int(book.mule_locks[k])
+	for k in locks(book, kind):
+		n += int(locks(book, kind)[k])
 	return n
 
 
-## Lock one more mule to a building (steps +1) or free one (-1). `mules` = all the town has. Returns how
-## many are locked to it now. A mule is only locked while one roams free.
-static func lock(book: Dictionary, key: String, steps: int, mules: int) -> int:
+static func locks(book: Dictionary, kind := "mule") -> Dictionary:
+	return book.get("locks", {}).get(kind, {})
+
+
+## Lock one more of this kind to a building (steps +1) or free one (-1). `all` = all the town has of them. Returns how
+## many are locked to it now. One is only locked while one roams free.
+static func lock(book: Dictionary, kind: String, key: String, steps: int, all: int) -> int:
 	ready()
-	if not book.has("mule_locks"):
-		book["mule_locks"] = {}
-	var now := int(book.mule_locks.get(key, 0))
-	var free := mules - locked_count(book)
+	var L: Dictionary = (book.get_or_add("locks", {}) as Dictionary).get_or_add(kind, {})
+	var now := int(L.get(key, 0))
+	var free := all - locked_count(book, kind)
 	var next := clampi(now + steps, 0, now + maxi(0, free))
 	if next <= 0:
-		book.mule_locks.erase(key)
+		L.erase(key)
 	else:
-		book.mule_locks[key] = next
+		L[key] = next
 	return maxi(0, next)
 
 
 ## The locks that still hold: only for buildings that still stand (`keys` = {key: true}), and never more
-## than the town's mules (a stable taken away frees the last locked first). The others are dropped from the book.
-static func drop_locks(book: Dictionary, keys: Dictionary, mules: int) -> void:
-	var left := mules
-	var L: Dictionary = book.get("mule_locks", {})
+## than the town has (a stable taken away frees the last locked first). The others are dropped from the book.
+static func drop_locks(book: Dictionary, kind: String, keys: Dictionary, all: int) -> void:
+	var left := all
+	var L := locks(book, kind)
 	for k in L.keys():
 		var n := mini(int(L[k]), left) if keys.has(k) else 0
 		if n <= 0:

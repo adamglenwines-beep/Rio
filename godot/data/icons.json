@@ -153,8 +153,14 @@
       "file": "res://ui/icons/salt.png"
     },
     "cart": {
-      "file": "res://ui/icons/cart.svg",
-      "about": "O11 step 8: a town cart, drawn plainly for now (Claude's pick; not judged)."
+      "file": "res://ui/icons/cart.png",
+      "master": "godot/ui/icons/master/cart.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A hand cart with two wheels, three crates on it",
+      "from": "godot/kit/props/street/handcart.glb, drawn by tools/icons/make_cart_icon.py"
     },
     "mules": {
       "file": "res://ui/icons/mules.png",
@@ -265,16 +271,6 @@
       ],
       "shows": "An olive twig: narrow leaves, green olives and two ripe dark ones",
       "from": "new model: icon_models.olive_twig()"
-    },
-    "furniture": {
-      "file": "res://ui/icons/furniture.png",
-      "master": "godot/ui/icons/master/furniture.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A rush-seated ladder-back chair and a small table with a drawer",
-      "from": "godot/kit/props/furniture/furniture.glb"
     }
   },
   "build_cards": {

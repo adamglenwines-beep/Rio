@@ -14,7 +14,7 @@ func _watch(T: Dictionary, day: int) -> void:
 		var k := str(ld.carrier)
 		var from := day * 24.0 + float(ld.left)
 		var was: Array = seen.get(k, [-1, -1.0, -1.0])
-		if was[0] != ld.id:
+		if was[0] != ld.id and not (ld.has("round") and is_equal_approx(from, was[1])):   # (O6: the stops of one round are one job)
 			if from < was[2] - 0.01:
 				twice.append([k, was, from])
 			seen[k] = [ld.id, from, day * 24.0 + float(T.busy.get(k, 0.0))]
@@ -94,7 +94,7 @@ func _init() -> void:
 	RealCarry.on = true
 	NewTime.on = true
 	RealCarry.apply()
-	ok(GoodsLive.keys().size() == 8 and GoodsLive.has("fuel") and GoodsLive.has("fibre") and not GoodsLive.has("wood"), "six goods are live (O16: furniture too), firewood by its own name; and two that are sold from the stock (step 4: plain cloth, luxuries)")
+	ok(GoodsLive.keys().size() == 7 and GoodsLive.has("fuel") and GoodsLive.has("fibre") and not GoodsLive.has("wood"), "five goods are live, firewood by its own name; and two that are sold from the stock (step 4: plain cloth, luxuries)")
 	for s in 3:
 		var a := month("steps", s, s == 0)
 		if s == 0:

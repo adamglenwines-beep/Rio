@@ -1,6 +1,5 @@
-AT='/home/user/wt/wood'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wood'
-LIMIT=1500
+AT='/home/user/wt/who'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-whorv'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/wood-day2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wood/day2.sh' '12')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/who/rv/st-calm.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/who_stress.gd' '--calm' '--days=6')

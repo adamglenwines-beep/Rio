@@ -58,10 +58,6 @@
    "name": "pottery",
    "sell": 1.25
   },
-  "furniture": {
-   "name": "furniture",
-   "sell": 3
-  },
   "clay": {
    "name": "clay",
    "buy": 2,
