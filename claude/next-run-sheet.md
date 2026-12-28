@@ -10,6 +10,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SEA:** not talked over yet.
 - **HOME:** a discussion point only. "As iteration 1, it's not bad", but it needs work. A second version of the idea is below.
 - **MOVE:** a small trial he is happy to do. To talk over.
+- **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
@@ -25,6 +26,9 @@ something went wrong, and a late game with little left to do.
 - Adam's own report "Why people love management sims" (9 Nov 2026, written for Wattle Creek) says the same: players forgive almost anything except a game they cannot read.
 - Its graphics cannot be matched everywhere, because of how ours are made (no scans, no filmed movement, no artist looking all day), not because of his PC.
   Its feeling can be.
+- **Adam's aim for the looks (28 Dec, 1:02 pm): 90% of Manor Lords, with 80% as the floor.** The engine allows it: Claude's guess for Godot is about 90% for a town from his usual height, 80 to 90%
+  close by, 60 to 70% for wide views full of forest. Those are guesses about the engine, not about what our way of working has reached. He also points out that AI makes in minutes what took people days. True for the
+  making. Judging and matching still take the time (the net: 2.6 of 35.7 hours were thinking and writing).
 
 ## The short version
 
@@ -35,6 +39,7 @@ something went wrong, and a late game with little left to do.
 | - | **HOME** · One extra for each house | Discussion only: see "Second version of the idea" | Not known yet |
 | - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
 | - | **NUDGE** · Adam sets the light himself | A few sliders, and Code keeps his numbers | 1 to 2 rounds |
+| - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
@@ -319,6 +324,38 @@ Light was always near the top of his list, so Claude thinks this gains more than
 
 ---
 
+## To talk over: TREES · Trees that look real, then woods
+**Not a go to build.** Adam, 28 Dec, 1:02 pm: "We currently don't have large forests, but I also don't love our current tree models." He asked who has made large photorealistic forests, for inspiration.
+
+### Why ours look the way they do (looked at: `docs/progress/trees-new/contact-sheet.jpg` and the leaf pictures)
+1. **The leaves are drawn by a script** (`*_leaf.png`), not photographed. Every needle and leaf is a clean, even shape. This is the biggest cause.
+2. **There is one model for each kind,** turned and resized. In a wood the eye sees the same tree again and again.
+3. **The crown is even:** clumps of the same size and colour. Real crowns have deep dark hollows, thin places, dead twigs and new light shoots.
+- What is fine: shape, trunks, triangle counts (3,000 to 12,000), the number of trees (he said so on 17 Dec). The lemon is approved: leave it alone.
+- **Tried before:** the remade olive, stone pine and fig were turned down as a downgrade (22 Dec). Changing the shape again without better leaf pictures would likely end the same way.
+
+### Who has solved it
+- **Big forest in Godot 4.7:** KANA (@KanaWorks_AI), Nov 2026: a Japanese hill landscape with 103,453 trees, about 30 pictures a second at 1920x1080 on a Mac. Trees from Poly Haven (CC0). He wrote the method down for Claude Code:
+  https://x.com/KanaWorks_AI/status/2127178787620307256 (Claude cannot open X; Adam can, and paste it). About it: https://agihunt.info/en/p/1a229e44e1f79f345fefad81873
+- **Free code for far trees in Godot 4.8:** https://github.com/PelvisBass/Godot-Experiments (MIT; 12,000 trees; 3.0 to 4.7 ms on an RTX 5070, a far stronger card than his; needs Godot 4.8, so after K6).
+- **A talk on realistic plants in Godot,** Karl Bittner, GodotFest 2025, 45 minutes: https://media.ccc.de/v/godotfest2025-plants-polygons-and-pixels-large-scale-vegetation-rendering-in-godot (EZ-Tree, Blender, plants from photographs)
+- **The shared trick:** near trees are real models; far trees are pictures of the tree taken from many sides ("impostors"), two triangles each.
+- **Manor Lords:** bought and own scans of real things (Megascans and photogrammetry): https://insiders.intel.com/projects/manor-lords
+- **Free models:** Poly Haven has 13 trees, no olive, stone pine or cypress, and up to 17 million triangles each, so they need work. mint.gg has a CC0 stone pine, olive, cypress and fig at about 19,000 triangles;
+  how good they look was not judged. A Blender add-on, "Foliage Generator" (Superhive, US$9 to 18), grows trees from photographed leaves; no pine or olive preset is named, and its licence line should be read first.
+
+### What Claude recommends
+1. **One tree first: the stone pine.** It is 70% of the woods and gives the skyline its look.
+2. **Real leaf pictures.** Two ways, side by side: Adam photographs a few sprigs flat on white paper in shade; or Gemini makes photo-like sprigs on plain white, four to six different ones. AI helps most here.
+3. **Keep today's shape and trunk.** Change only the leaf pictures and the light and dark in the crown. Then it is clear what helped.
+4. **Three versions of that tree,** so that a wood does not repeat.
+5. **Judge it in the game,** old beside new, his usual height and close by. If he likes it: olive, then cypress, fig and carob the same way.
+6. **Far trees as pictures only when there are woods big enough to need them.** Today's few woods do not.
+
+**How far:** Claude's guess is 80% of Manor Lords from his usual height, less close up. **The risk:** his graphics card. Leaves are among the dearest things to draw. Time it on his PC before planting more.
+
+---
+
 ## To talk over: MOVE · Adam acts, a villager copies
 **A trial, not a go to build.** Adam, 28 Dec: "happy to do it or trial it. Could be fun!" He also thinks it is not the biggest gain for the looks. Claude agrees.
 
@@ -361,6 +398,11 @@ Light was always near the top of his list, so Claude thinks this gains more than
 9. (Answered: 1 minute at 1x.)
 10. Should "Steps into a ramp" be built the same way?
 
+**TREES**
+12. Is the stone pine the right one to start with?
+13. Photographs by Adam, pictures from Gemini, or both side by side?
+14. Does he want big woods at all, or only better single trees?
+
 **NUDGE**
 11. Are these six sliders the right ones to begin with?
 
@@ -370,3 +412,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 12:34 pm. Filming his own movements: "happy to do it or trial it. Could be fun!"
 - 28 Dec, 12:45 pm. STEPS: the green stairs staying for a short while are no issue; build them brick by brick or with the pegs. "All your other ideas are really good. Pop those into the next repo run and we'll discuss them before acting on any of them."
 - 28 Dec, 12:47 pm. STEPS: "Let's go with 1 minute at normal speed."
+- 28 Dec, 1:02 pm. Looks: "90% is a good aim, with 80% a target floor." TREES: "I also don't love our current tree models. Can you do some research and see who else has made large photorealistic forest models in game to inspire us?"
