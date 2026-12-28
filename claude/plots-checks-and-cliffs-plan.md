@@ -597,7 +597,7 @@ His words: "Can you improve the graphic capabilities of those 3D assets? But may
 - **When:** GS1 now, beside the others. AS1 after N14. Both before S2.
 
 ## Part U: the stone pine (Adam, 28 Dec 2026, 10:35 pm)
-- [x] v1.509 **TREE1 · go · The stone pine with real needles. ONE ROUND FIRST** (his words: "rather than doing 2 or 3 rounds, just do 1 round and then move on"). Make it, publish it, go on with the next job. **A second and third round only at the end of the list: see "Second and third rounds" in Part V.**
+- [ ] **TREE1 · go · The stone pine with real needles. ONE ROUND FIRST** (his words: "rather than doing 2 or 3 rounds, just do 1 round and then move on"). Make it, publish it, go on with the next job. **A second and third round only at the end of the list: see "Second and third rounds" in Part V.**
   1. **His needles:** private repo `Rio-reference`, branch `main`, `briefs/stone-pine-2026-12-28/` (read its `README.md`). He made the sheet for the game: the pieces cut out of it may go into this public repo, the whole sheet not.
   2. **Keep today's shape and trunk.** Only the needles change, and the light and dark in the crown: dark hollows between the clumps, a few thin places, small differences in green. The remade pine of 22 Dec was turned down as a downgrade, because its crown was heavy and solid.
   3. Cut out cleanly: the needle edges carry a slight purple tint from the background; make them green. The broad clumps of row 2 carry the crown, the tips of row 1 its edge; the brown sprig only here and there.
