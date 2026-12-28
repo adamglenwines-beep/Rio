@@ -221,6 +221,8 @@ func take_back() -> bool:
 			_say(say("holds") % Terraces.word(held))
 			built.clear()
 			return true
+		if works:
+			BuildLive.call_off(f, str((b.wall.get("site", {}) as Dictionary).get("key", "")))
 		Terraces.put_back(b.wall, b.were)
 		_ghost = null
 		var book := Towns.book(b.town)
@@ -369,8 +371,10 @@ func build(P: Dictionary) -> String:
 		left = int(f.site_spare(town).stone)
 		for o in f.site_list(town):                              # one begun before it is served first
 			if not is_same(o, w):
-				left -= int(HarbourSite.wants(o.site).get("stone", 0))
-	f._into_site(w, "stone", clampi(left, 0, n))
+				left -= int(HarbourSite.lacks(o.site).get("stone", 0))
+		f.ask_site(w, "stone", clampi(left, 0, n))               # (O11 step 6: carried there)
+	else:
+		f._into_site(w, "stone", n)
 	if not lacks:
 		all_in(w)
 	last["built"] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -382,7 +386,7 @@ func build(P: Dictionary) -> String:
 	_drawn = null
 	f._land_ways.clear()
 	ground_new(false)                                          # (no lane, plot or building may be planned there now)
-	_say(say("built") % [P.long, n] if not lacks else str(HarbourSite.cfg.words.begun) % [say("name"), HarbourSite.words({"stone": int(w.site.stone)}), HarbourSite.words(HarbourSite.wants(w.site)), _payer()])
+	_say(say("built") % [P.long, n] if not lacks else str(HarbourSite.cfg.words.begun) % [say("name"), HarbourSite.words({"stone": int(w.site.stone) + HarbourSite.on_way(w.site)}), HarbourSite.words(HarbourSite.lacks(w.site)), _payer()])
 	_redraw()
 	return ""
 
@@ -474,6 +478,7 @@ func pull_down(w: Dictionary) -> bool:
 		return false
 	var n := back(w)
 	var book := Towns.book(int(w.town))
+	BuildLive.call_off(f, str((w.get("site", {}) as Dictionary).get("key", "")))
 	Terraces.remove(w.id)
 	if n > 0:
 		Stock.put(book, "stone", n, "back")
@@ -510,11 +515,12 @@ func _changed(said_: String) -> void:
 	var again_ := false
 	var idle := {}                                             # trade -> families that have nowhere to work now
 	var small := {}                                            # trade -> there is one planted still, but nobody can work it
+	var all := PlotField.near_all()
 	for h in f.plots.houses:
 		if h.kind == "annex" or not h.has("near"):
 			continue
 		var was: Dictionary = h.near
-		var now := PlotField.near_dists(h.m)
+		var now := PlotField.near_dists(h.m, all)
 		h["near"] = now
 		var use := str(h.get("use", "home"))
 		if not Trades.planted(use) or float(was.get(Trades.cfg.trades[use].near, INF)) == float(now.get(Trades.cfg.trades[use].near, INF)) \

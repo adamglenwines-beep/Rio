@@ -207,11 +207,13 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 		r["every"] = 1
 	_next += 1
 	list.append(r)
+	LastActs.did("route: town %d to town %d, %s, by %s" % [from, to, good, boat])   # FR1
 	return {"why": "", "route": r}
 
 
 ## N34: `books` as for day(): what its boat had aboard goes back to the town that sent it.
 static func remove(id: int, books := {}) -> void:
+	LastActs.did("route %d ended" % id)
 	for r in list:
 		if int(r.id) == id and books.has(int(r.from)):
 			_ashore(r, int(r.from), books[int(r.from)], "back")
@@ -239,9 +241,6 @@ static func _ashore(r: Dictionary, tid: int, b: Dictionary, word: String) -> int
 	var g := str(r.good)
 	if is_coin(g):
 		b.purse = int(b.purse) + n
-	elif not stored(g):                                       # (O11 step 7: a day's good, landed in a town whose goods are not carried live)
-		(b.get_or_add("brought", {}) as Dictionary)[g] = int(b.get("brought", {}).get(g, 0)) + n
-		return n
 	else:
 		Stock.put(b, g, n, "route_in", r.get("stone_from", {}))   # M1: the stone keeps its origin across the sea
 	Records.note(tid, g if not is_coin(g) else "coin", word, n)
@@ -265,6 +264,7 @@ static func every(r: Dictionary) -> int:
 static func change_every(r: Dictionary, by: int) -> void:
 	r["every"] = clampi(every(r) + by, int(cfg.boats[r.boat].days), int(cfg.every_most))
 	r.days = mini(int(r.days), int(r.every) - 1)
+	LastActs.did("route %d: every %d days" % [int(r.id), int(r.every)])
 
 
 ## What one route costs its town each day: the boat's upkeep for its own trip time, spread
@@ -336,8 +336,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r.last = 0
 			r["empty"] = false
 			continue
-		var live: bool = (opts.get("live", {}) as Dictionary).has(int(r.from)) and not is_coin(g)   # O11 step 7: carriers bring its load to the quay; the boat takes what lies there when it casts off (BoatsLive)
-		if not live and not stored(g) and not is_coin(g):     # the day's unsold goods wait on the quay
+		if not stored(g) and not is_coin(g):                  # the day's unsold goods wait on the quay
 			var have := int(spare.get(int(r.from), {}).get(g, 0))
 			if k3 and r.has("from_store"):                              # only what that store has left
 				have = mini(have, int(sspare.get(int(r.from), {}).get(str(r.from_store), {}).get(g, 0)))
@@ -385,18 +384,6 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r["waited"] = 0
 		r.days = 0
 		r["sails"] = true
-		if live:
-			r["short"] = 0 if is_land(r) else int(r.get("short", 0))
-			if is_land(r):                                         # what got there yesterday
-				r.last = int(r.get("came", 0))
-				r["came"] = 0
-				r["by"] = {}
-				r["empty"] = int(r.last) == 0
-				if int(r.last) > 0:
-					trips.append({"id": int(r.id), "from": int(r.from), "to": int(r.to), "good": g, "units": int(r.last)})
-			else:
-				r["loading"] = true
-			continue
 		var at_sea := bool(opts.get("by_sea", false)) and not is_land(r) or (opts.get("sites", []) as Array).has(int(r.to))   # (N37: land() knows the site)
 		var a: Dictionary = books[int(r.from)]
 		var b: Dictionary = books[int(r.to)]
@@ -479,8 +466,7 @@ static func _level(docks: Dictionary, tid: int) -> int:
 
 ## A town's day has used what the boats brought (Trades.work put it on the stalls): clear it.
 static func used(book: Dictionary) -> void:
-	book["brought"] = book.get("landed", {})                  # (O11 step 7: what its boats landed since yesterday: the day's sum counts on as much again)
-	book.erase("landed")
+	book["brought"] = {}
 	book["brought_store"] = {}
 
 

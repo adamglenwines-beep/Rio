@@ -141,7 +141,7 @@ func boatyard_day(tid: int) -> void:
 	var b := boat_book(tid)
 	var staffed := boatwrights(tid).size()
 	b["yards_staffed"] = staffed
-	var out := Boatyard.day(b, staffed)
+	var out := Boatyard.day(b, staffed, func(o): return WorksLive.yard_has(LiveFish.towns[tid], o) if LiveFish.towns.has(tid) else true)
 	for k in out:
 		note = "%s: a new %s is launched from the boatyard." % [str(b.name), str(Boatyard.cfg.build[k].name)]
 		if game_ui:
@@ -153,7 +153,10 @@ func order_boat(tid: int, kind: String) -> String:
 	var B: Dictionary = Boatyard.cfg.build.get(kind, {})
 	var why := Boatyard.order(b, kind, town_boatyards(tid).size())
 	if why == "":
-		Records.note(tid, "wood", "boat_built", int(B.wood))
+		if not (Boatyard.orders(b)[-1] as Dictionary).has("wood"):   # (O11 step 5: else it is told when it leaves the store house)
+			Records.note(tid, "wood", "boat_built", int(B.wood))
+		else:
+			live_replan(tid)                                       # the first of it sets out now
 		Records.note(tid, "coin", "boat_built", int(B.coin))
 	return why
 
@@ -253,8 +256,7 @@ func camps_home() -> void:
 				o["last"] = {"made": 0, "workers": 0, "why": nwhy, "good": str(Outposts.cfg.kinds[o.kind].good)}
 				said.append("nothing from the %s (%s)" % [str(Outposts.cfg.kinds[o.kind].name), nwhy])
 				continue
-		var r := Outposts.day(o, Towns.book(home), outpost_metres(s), free,
-			func(g: String, n: int, parts: Dictionary): BoatsLive.land(self, home, g, n, "outpost", parts), int(StockLive.outside(LiveFish.towns[home]).get(str(Outposts.cfg.kinds[o.kind].good), 0))) if BoatsLive.on(home) else Outposts.day(o, Towns.book(home), outpost_metres(s), free)
+		var r := Outposts.day(o, Towns.book(home), outpost_metres(s), free)
 		used[home] = int(used.get(home, 0)) + int(r.workers)
 		if int(r.made) > 0:
 			said.append("%d %s from the %s" % [int(r.made), str(r.good), str(Outposts.cfg.kinds[o.kind].name)])
@@ -452,24 +454,12 @@ func send_boat(site_at: Vector2) -> String:
 		return str(r.why)
 	var v: Dictionary = r.voyage
 	_from_mooring(v, lay)
-	if BoatsLive.on(tid):
-		BoatsLive.order(self, tid, v)                            # O11 step 7: its stone and timber are brought to the quay first
 	Boatyard.sail_away(boat_book(tid), str(boat_load.boat))    # S3: the boat leaves for good
 	boat_load = {}
-	if v.has("loading"):
-		note = "%s is loading at %s. It sails when all of it is on the quay." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name)]
-		if game_ui:
-			game_ui.toast(note)
-	else:
-		founding_sails(v)
-	return ""
-
-
-## The founding boat casts off: at once, or (O11 step 7) when carriers have brought its load.
-func founding_sails(v: Dictionary) -> void:
-	note = "%s has sailed from %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(Towns.book(int(v.from)).name), SeaSpeed.there(Coin.clock, float(v.secs))]
+	note = "%s has sailed from %s. There %s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name), SeaSpeed.there(Coin.clock, float(v.secs))]
 	if game_ui:
 		game_ui.toast(note)
+	return ""
 
 
 ## X3: the island a spot is on, by name ("" = open sea or not the island map).
@@ -650,9 +640,6 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 		var fb := Towns.book(int(v.from))
 		if s == null:                                            # the site was taken away meanwhile: the boat brings its load home
 			for g in ["stone", "wood"]:
-				if BoatsLive.on(int(v.from)):
-					BoatsLive.land(self, int(v.from), g, int(v.cargo.get(g, 0)), "back", v.get("stone_from", {}) if g == "stone" else {})
-					continue
 				Stock.put(fb, g, int(v.cargo.get(g, 0)), "boat_back")
 				Records.note(int(fb.id), g, "back", int(v.cargo.get(g, 0)))
 			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
@@ -673,14 +660,7 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 				var w := Founding.wants(s.site)
 				said = "The boat landed %d stone and %d coin at the new town's site; it still wants %d stone and %d coin. Load another boat." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
 		else:                                                    # a later boat to a town already founded
-			var ashore: Dictionary = v                                        # O11 step 7: its stone and timber lie on the quay there
-			if BoatsLive.on(int(s.town)):
-				ashore = v.duplicate(true)
-				for g in ["stone", "wood"]:
-					BoatsLive.land(self, int(s.town), g, int(v.cargo.get(g, 0)), "founding_in", v.get("stone_from", {}) if g == "stone" else {})
-					ashore.cargo.erase(g)
-				ashore.erase("stone_from")
-			Voyages.unload(ashore, {}, {}, nb)
+			Voyages.unload(v, {}, {}, nb)
 			var more := mini(int(v.settlers), free)
 			nb.due = int(nb.due) + more
 			nb.food = int(nb.get("food", 0)) + int(v.cargo.get("food", 0))
@@ -717,13 +697,12 @@ func _sail_voyages() -> void:
 	Voyages.ready()
 	var phase := day_phase()
 	var whole := float(Coin.cfg.rent.every_seconds)
-	var since := _since_step()
+	var more := _since_step()
 	var live := {}
 	for e in Voyages.list.map(func(v): return [str(int(v.id)), v, false]) + Chart.trips.map(func(t): return ["x%d" % int(t.id), t, true]):
 		var id: String = e[0]
 		var v: Dictionary = e[1]
 		var key := "voyage:" + id
-		var more := 0.0 if v.has("loading") else since            # (O11 step 7: it lies there until it is loaded)
 		var course := PackedVector2Array([v.a, v.b])
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
 			course = boat_ways().way(key, "back" if e[2] and float(v.gone) + more >= float(v.secs) else "out", v.path)
@@ -917,15 +896,20 @@ func shore_dist(h: Dictionary) -> float:
 	return d
 
 
+## What near_dists looks through: the same for every spot, so who asks for many in one go asks for it once.
+static func near_all() -> Dictionary:
+	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else []}
+
+
 ## Metres from a spot to the edge of the nearest area of each island resource the trades ask
 ## for (A1): {"woods": m, "stone": m}; 0 inside the area. {} on grounds with no such areas.
-static func near_dists(at: Vector2) -> Dictionary:
+static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 	var out := {}
 	if land != "island":
 		return out
 	var soil := {}                                             # O13: crop -> how much of a full harvest grows where he works (Fertility.harvest)
 	var ranks := {}
-	for r in Terraces.grounds():                               # (K7: his planted terraces too)
+	for r in all.grounds:                                      # (K7: his planted terraces too)
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
 		if r.has("soil"):                                      # O13: green ground in reach before yellow
 			var o := Fertility.rank(str(r.kind), d, r.soil)
@@ -939,7 +923,7 @@ static func near_dists(at: Vector2) -> Dictionary:
 	if not soil.is_empty():
 		out["soil"] = soil
 	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
-		var lacks := Terraces.lacks(at)
+		var lacks := Terraces.lacks(at, all.idle)
 		if not lacks.is_empty():
 			out["lacks"] = lacks
 	return out
@@ -2873,11 +2857,7 @@ func routes_day() -> String:
 		for r in Routes.list:
 			if Routes.is_land(r) and books.has(int(r.from)) and books.has(int(r.to)):
 				ways[int(r.id)] = land_way_between(int(r.from), int(r.to), str(r.get("from_store", "")), str(r.get("to_store", "")))
-	var live := {}                                             # O11 step 7
-	for tid in Towns.ids():
-		if BoatsLive.on(int(tid)):
-			live[int(tid)] = true
-	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "ways": ways, "by_sea": true, "live": live, "sites": built.keys(), "nobody": nobody})
+	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "ways": ways, "by_sea": true, "sites": built.keys(), "nobody": nobody})
 	for r in Routes.list:                                      # (what goes by land is there at once)
 		if Routes.is_land(r) and built.has(int(r.to)) and int(r.get("aboard", 0)) > 0:
 			_route_ashore(r)
@@ -2895,7 +2875,6 @@ func routes_day() -> String:
 ## the other end, turns round where it is and sails home; until then it is not free for anything else (Chart.call_home).
 func end_route(r: Dictionary) -> void:
 	var node = _route_boats.get(int(r.id))
-	BoatsLive.turn_back(self, r)
 	Routes.remove(int(r.id), Towns.books)
 	if node == null or not is_instance_valid(node) or not node.has_meta(&"way_now") or land != "island":
 		return
@@ -2957,19 +2936,12 @@ func _route_course(r: Dictionary) -> PackedVector2Array:
 ## The loads that have reached the other town by now (phase: how far through the day it is).
 func _routes_ashore(phase: float, parts := false) -> void:
 	for r in Routes.list:
-		var at := float(r.get("go", {}).get("ashore", 1.0)) + float(r.get("go", {}).get("late", 0.0))
-		if int(r.get("aboard", 0)) > 0 and phase >= at and (phase >= 1.0 or Coin.hour(phase) >= Coin.hour(at) + BoatsLive.unload_h(self, r)):   # (O11 step 7: rough water unloads slower)
+		if int(r.get("aboard", 0)) > 0 and phase >= float(r.get("go", {}).get("ashore", 1.0)) + float(r.get("go", {}).get("late", 0.0)):
 			_route_ashore(r, parts)
 
 
 ## The load of this route is in the other town. N37: a town still being built takes what it wants of it; when that was the last, it is founded.
 func _route_ashore(r: Dictionary, parts := false) -> void:
-	if not BoatsLive.ashore(self, r):                         # O11 step 7: its load lies on the quay there
-		_route_landed_at_once(r, parts)
-
-
-## ... or it is the other town's at once: coin, a town still being built, and without live carriers.
-func _route_landed_at_once(r: Dictionary, parts := false) -> void:
 	var s = town_sites().get(int(r.to))
 	var n := Routes.land(r, Towns.books, s.site if s != null else {})
 	if s == null or n <= 0:
@@ -3239,7 +3211,7 @@ func town_boat_lines(tid: int) -> String:
 	var vs := Voyages.list.filter(func(v): return int(v.get("from", -1)) == tid)
 	t.append("Founding boats at sea: %d" % vs.size())
 	for v in vs:
-		t.append("  %s, %s" % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), "loading" if v.has("loading") else "there " + SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))])
+		t.append("  %s, there %s" % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), SeaSpeed.there(Coin.clock, float(v.secs) - float(v.gone))])
 	if not boat_load.is_empty():
 		t.append("A %s is loaded and waits for a site (New town page)." % str(Voyages.cfg.boats[boat_load.boat].name))
 	return "\n".join(t)
@@ -3260,12 +3232,6 @@ func trade_post_day(tid: int) -> String:
 	if not has_trade_post(tid):
 		return ""
 	var b := Towns.book(tid)
-	if BoatsLive.on(tid):                                     # O11 step 7: carriers have brought it to the quay, and the ship has bought there at its hour (BoatsLive.after)
-		var P := TradePost.of(b)
-		P["took"] = {}
-		P.days = 0 if P.has("called") else mini(int(P.days) + 1, int(TradePost.cfg.ship.every_days) - 1)
-		P.erase("called")
-		return ""
 	var left := {}
 	var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 	for g in goods:
@@ -3951,6 +3917,7 @@ func place_pier(plan: Dictionary) -> String:
 		Records.note(int(b.id), "coin", "building", int(c.coin))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_sync_pier_blocks()
 	refresh(false)                                             # fishing houses near it land their catch
@@ -4374,6 +4341,7 @@ func wall_finish() -> bool:
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	placed["paid"] = c.duplicate()
 	services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	_save_services()
 	_pier_sig = "-"
 	_sync_pier_blocks()
