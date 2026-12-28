@@ -2291,7 +2291,9 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		if pick[0] != str(li.to):
 			li.to = pick[0]
 			li.eff = _way_eff(from, pick[1], eff)
-			if carts and bool(li.get("cart", false)):
+			if str(li.from).begins_with("quay:"):                   # (HC1: how far it is for a cart is another thing too now)
+				BoatsLive.cart_ways(self, plan, li, from, pick[1], not li.has("beasts"))
+			elif carts and bool(li.get("cart", false)):
 				li["cart"] = _cart_way(from, pick[1])
 
 
