@@ -300,7 +300,7 @@ func _cartroad_test() -> void:
 		var hh2 = Households.new()
 		hh2.set_lanes(game.field.households_town().lanes)
 		var blocked := 0
-		for nb in hh2._nb:
+		for nb in hh2.links():
 			for g in nb[2]:
 				blocked += 1 if float(g) > float(Carrying.cfg.cart_grade) + 0.0001 else 0
 		var joined: bool = line[0].distance_to(pts[0]) < 3.0 and line[line.size() - 1].distance_to(pts[-1]) < 3.0

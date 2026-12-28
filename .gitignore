@@ -9,3 +9,5 @@ tools/paving/_download/
 fault_reports/
 fault_opened/
 fault-reports_*.zip
+# the trial library in C++ (native/ways/build.sh makes it)
+godot/bin/
