@@ -15,6 +15,17 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
 
+**What was found on Manor Lords (28 Dec; from reviews and review summaries, not a proper study)**
+- Loved: its looks (the most common praise); plots that bend, so every town is your own; watching each family work and build; houses that do more than house people;
+  a small, calm scale. It was sold with honest films of real play.
+- Disliked: unfinished; reasons hidden (one reviewer's approval stuck at 45% with no word why); a thin late game; slow in big towns.
+- For Borgo: no battles; clear systems before more systems; several towns that need each other, joined by boats, can be the late game Manor Lords lacks.
+- Sources: https://vaporlens.app/app/1363080/manor_lords · https://www.escapistmagazine.com/?p=202406 · https://pcgamer.com/games/city-builder/manor-lords-burgage-plot ·
+  https://www.pcgamer.com/uk/games/city-builder/best-city-builder-2024-manor-lords/ · https://www.pcgamesn.com/manor-lords/interview-hooded-horse-ceo
+- Adam's own report "Why people love management sims" (9 Nov 2026, written for Wattle Creek) says the same: players forgive almost anything except a game they cannot read.
+- Its graphics cannot be matched everywhere, because of how ours are made (no scans, no filmed movement, no artist looking all day), not because of his PC.
+  Its feeling can be.
+
 ## The short version
 
 | Order | Job | In one line | Size (a guess) |
@@ -266,8 +277,9 @@ construction zone with the pegs that we currently use." And: the green stairs st
 2. **The steps are laid stone by stone, from the foot up.** The stones are made once, out of sight, and shown one after another, as at the quay. So no
    stone makes the game work the town out again.
 3. **When the last stone lies, people may use the stairs.** Only then does the town work out its ways, once, spread over many pictures. Nobody is waiting for it.
-4. **Quick:** about 2 game hours for a short flight and 4 for the longest. That is 1.5 to 3 minutes at 1x, and 9 to 18 seconds at 10x. Stairs are small and should
-   not feel like a quay.
+4. **One minute at 1x, whatever the length** (Adam, 28 Dec, 12:47 pm: "Let's go with 1 minute at normal speed"). That is 12 seconds at 5x and 6 seconds at 10x.
+   It is enough: spread over pictures, the town's work took 20 to 41 of them, and his PC draws about 16 a second, so 1 to 3 seconds. Count the minute
+   in the game's time, so that it goes with the speed buttons and stands still when paused. Start the town's work a little before the last stone, if that helps.
 5. **Ctrl+Z while it is being built** gives all the stone back.
 
 **What it does not do:** building slowly does not remove the work, it only moves it. If the end is not spread, the same stop comes later, out of nowhere,
@@ -346,7 +358,7 @@ Light was always near the top of his list, so Claude thinks this gains more than
 8. Should fishing families have a speciality, or is that the salting house's job?
 
 **STEPS**
-9. Is 1.5 to 3 minutes at 1x right, or should stairs be quicker?
+9. (Answered: 1 minute at 1x.)
 10. Should "Steps into a ramp" be built the same way?
 
 **NUDGE**
@@ -357,3 +369,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
 - 28 Dec, 12:34 pm. Filming his own movements: "happy to do it or trial it. Could be fun!"
 - 28 Dec, 12:45 pm. STEPS: the green stairs staying for a short while are no issue; build them brick by brick or with the pegs. "All your other ideas are really good. Pop those into the next repo run and we'll discuss them before acting on any of them."
+- 28 Dec, 12:47 pm. STEPS: "Let's go with 1 minute at normal speed."
