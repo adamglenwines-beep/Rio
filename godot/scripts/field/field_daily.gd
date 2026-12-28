@@ -1400,6 +1400,9 @@ func _households_turn() -> void:
 					got[fk] = "%d kinds of food" % int(kinds[fk])
 		town["supply"]["food%d" % want] = got
 	town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
+	if NewTime.all_live() and LiveFish.on() and OwnFood.on:   # FOOD1: over its last sunrises, as "3 kinds of food" is: it eats one crate a sunrise, so with three kinds in turn it was unmet two days of three
+		for T: Dictionary in LiveFish.towns.values():
+			(town.supply.delicacy as Dictionary).merge(Households.delicacy_of(T.get("ate_log", {})))
 	if Towns.on:
 		town["town_levels"] = {}                             # H1: the piazza need looks at the town's level
 		for tid2 in Towns.ids():
@@ -2553,6 +2556,9 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		plan.landings.append(L)
 	# each family's choices: its fish stall (already there) and the nearest stall of every other food in reach
 	var reach := float(Households.cfg.needs.food.reach)
+	var asks := {}                                            # FOOD1: how many kinds of food each family asks for
+	for fam in fams_by.get(tid, []):
+		asks["%s/%d" % [fam.house, fam.floor]] = 3 if fam.needs.has("food3") else 2 if fam.needs.has("food2") else 1
 	var by_fam := {}
 	for S in plan.shoppers:
 		by_fam[str(S.fam)] = S
@@ -2583,7 +2589,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			var fk := "%s/%d" % [hid, f]
 			if by_fam.has(fk):
 				(by_fam[fk].options as Array).append_array(opts)
-			elif str(h.get("use", "home")) != "fishing":
+			elif str(h.get("use", "home")) != "fishing" or OwnFood.on and int(asks.get(fk, 1)) > 1:   # (FOOD1: and a fisher family that wants more than fish)
 				var o0: Dictionary = opts[0]
 				plan.shoppers.append({"fam": fk, "stall": str(o0.stall), "eff": float(o0.eff), "first": true, "options": opts.duplicate()})
 	if NewTime.all_live():                                    # K3: only who has a food the sum still gives (one nobody carries here: no stall for it) waits until noon for the others
@@ -2593,6 +2599,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		live.merge(LiveFish.there(LiveFish.towns.get(tid, {"places": {}, "loads": []})))   # O8: what lies there from earlier days
 		for S in plan.shoppers:
 			S["first"] = not w.get("sum_had", {}).keys().any(func(g): return not live.has(str(g)) and str(Trades.cfg.goods[g].get("need", "")) == "food" and (w.sum_had[g] as Dictionary).has(S.fam))
+	OwnFood.plan(plan, asks)
 
 
 ## K3 (26 Dec 2026): how many people of a town carry from its store houses: everybody without a trade of their own (the same porters the day's sum
