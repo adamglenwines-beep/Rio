@@ -1,5 +1,5 @@
 AT='/home/user/wt/livefast'
 DATA=''
-LIMIT=5400
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5400' '/tmp/claude-0/s/694582732614/scratchpad/livefast/far1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/livefast/both.sh' '3')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/livefast/play.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/livefast/play.sh' '4')
