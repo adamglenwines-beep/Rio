@@ -1,0 +1,6 @@
+// HI1 (28 Dec 2026): with the soft dark in corners on, Godot paints every solid thing twice: first only to find how far off each dot is and which way it faces, then in colour. A material that works out
+// much for its colour did all of that work both times. FIRST_PASS says which of the two is going on: 0 in this one dot = the first (scripts/first_pass.gd turns it), and only for the player's own camera.
+// In the first pass the plain direction of the shape is enough. Off (the dot stays white): everything as before.
+global uniform sampler2D first_pass_dot : repeat_disable, filter_nearest;
+global uniform vec4 first_pass_eye;
+#define FIRST_PASS (textureLod(first_pass_dot, vec2(0.5), 0.0).r < 0.5 && distance(CAMERA_POSITION_WORLD, first_pass_eye.xyz) < 0.02)

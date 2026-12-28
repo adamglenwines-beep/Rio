@@ -1772,12 +1772,15 @@ func _floor_light() -> void:
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam else Vector3.ZERO
 	var near := []
+	var planes := LessPainting.view_planes(cam)
 	for f in valley_sea.floats:
 		var nv = f.node
 		if not is_instance_valid(nv) or not (nv as Node3D).is_visible_in_tree():
 			continue
 		var nd: Node3D = nv
 		var p := nd.global_position
+		if not planes.is_empty() and LessPainting.outside(planes, p, 40.0):
+			continue                                          # HI1: its shadow on the sea floor cannot be in the picture
 		near.append([Vector2(p.x - eye.x, p.z - eye.z).length_squared(), nd, f])
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	var pos := []
@@ -2443,6 +2446,7 @@ func _environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	FirstPass.begin(we)                                  # HI1: the heavy materials are worked out once a picture, not twice
 
 	sun = DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.94, 0.82)
