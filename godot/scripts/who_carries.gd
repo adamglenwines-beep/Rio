@@ -80,7 +80,7 @@ static func of_link(T: Dictionary, li: Dictionary) -> Array:
 	var out := []
 	var good := str((li.get("goods", ["fish"]) as Array)[0])
 	var way := "%s>%s" % [str(li.from), str(li.to)]
-	_add(out, T, _many("mule:%s:%%d" % (str(li.of) if str(li.get("of", "")) != "" else str(li.from)), int(li.get("mules", 0))), "mule", good, way)   # (step 6: of = the store house in which it is set aside)
+	_add(out, T, _many("mule:%s:%%d" % str(li.from), int(li.get("mules", 0))), "mule", good, way)
 	if out.is_empty():
 		_town(out, T, good, way)
 	if bool(li.get("cart", false)):
@@ -167,7 +167,7 @@ static func pick(T: Dictionary, groups: Array, n: int, coming: bool, t: float, h
 			best = g
 			best_id = c[1]
 			fill = f
-	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room, "help": bool(best.get("help", false))}
+	return {} if best_id == "" else {"id": best_id, "kind": best.kind, "room": best.room}
 
 
 # ---------------------------------------------------------------- who is out
