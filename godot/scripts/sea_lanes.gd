@@ -97,6 +97,19 @@ static func reaches(a: Vector2, b: Vector2) -> bool:
 	return sa == sb or _water(sa) == _water(sb)
 
 
+## BW1: is one of these outlines between a spot and the sailable square a boat would come to it from? (A small pocket behind a wall has no square of its own: the nearest lies on the other side.)
+static func cut_off(p: Vector2, shapes: Array) -> bool:
+	if not is_set():
+		return false
+	if _ok.is_empty():
+		_build()
+	var c := _snap(p)
+	if c.x < 0:
+		return true
+	var way := PackedVector2Array([p, _mid(c.x, c.y)])
+	return shapes.any(func(s): return not Geometry2D.is_point_in_polygon(p, PackedVector2Array(s)) and not Geometry2D.intersect_polyline_with_polygon(way, PackedVector2Array(s)).is_empty())
+
+
 ## D3: which water a sailable square belongs to. Worked out for the whole sea once for each set of walls (some thousandths of a
 ## second), instead of looking for a course each time (a tenth or more; building a quay asked for some twenty and froze the game).
 static func _water(c: Vector2i) -> int:
