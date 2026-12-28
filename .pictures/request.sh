@@ -1,5 +1,7 @@
-AT='/home/user/wt/gaps'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps'
-LIMIT=1740
+AT='/home/user/wt/live'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/gaps/p1.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/gaps_shots.gd' '--qasave=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/gaps/p1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/livefull3-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/livefull3-stories-out.log'
+export T='1500'
