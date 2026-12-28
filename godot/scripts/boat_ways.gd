@@ -83,8 +83,8 @@ func look(all := false) -> void:
 	if sig != _sig:
 		_sig = sig
 		if not KeptWays.boats.is_empty():                        # LD1: just loaded
-			_had = KeptWays.boats.days
-			_alone = KeptWays.boats.alone
+			_had = KeptWays.boats.get("days", {})
+			_alone = KeptWays.boats.get("alone", {})
 			_before = _had.values()[-1] if not _had.is_empty() else {}
 			KeptWays.boats = {}
 		var bs := _boats()
