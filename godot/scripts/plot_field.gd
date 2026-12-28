@@ -2641,6 +2641,7 @@ func _update_ghost() -> void:
 		_ghost["level"] = 1
 	if not dry_quay.is_empty():                              # KA9
 		_ghost["face"] = dry_quay.face
+		_ghost["deck_y"] = float(dry_quay.quay.y_deck)
 	elif faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
