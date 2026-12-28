@@ -303,7 +303,10 @@ func _landroad_test() -> void:
 			await game.get_tree().process_frame
 		if not game.field.picker.visible:
 			return false
-		if dock == null:
+		if dock != null:
+			if not await _in_press("DockTab_routes", game.field.picker):
+				return false
+		else:
 			var names: Array = GameUI.cfg.house_card.well_words.get("tabs", [])
 			var ti := -1
 			for i in names.size():
@@ -311,10 +314,18 @@ func _landroad_test() -> void:
 					ti = i
 			if ti < 0 or not await _in_press("Tab%d" % ti, game.field.picker):
 				return false
-		await _in_route(t2, "stone", "gozzo")                      # stone, to the second town
+		for i in 12:                                             # stone, to the second town
+			if str(game.field.route_pick.good) != "stone":
+				await _in_press("RouteGood", game.field.picker)
+		for i in 6:
+			if int(game.field.route_pick.to) != t2:
+				await _in_press("RouteTo", game.field.picker)
 		return str(game.field.route_pick.good) == "stone" and int(game.field.route_pick.to) == t2
-	var line := func() -> String:                                # pointing at By land: what it takes that way
-		return str(_in_said.get("RouteByLand", ""))
+	var line := func() -> String:
+		for i in 6:
+			await game.get_tree().process_frame
+		var c := game.field.picker.find_child("RouteCompare", true, false) as Label
+		return c.text if c != null and c.is_visible_in_tree() else ""
 	var cost := func() -> Dictionary:
 		var w: Dictionary = game.field.land_way_between(t1, t2)
 		return Haul.by_land(int(Routes.cfg.boats[game.field.route_pick.boat].hold), "stone", float(w.effort), game.field.town_has_mules(t1), w, game.field.town_has_carts(t1))
@@ -323,7 +334,7 @@ func _landroad_test() -> void:
 		opened = await open_panel.call()
 	var l0: String = await line.call()
 	var c0: Dictionary = cost.call()
-	ok = ok and opened and l0.contains("Trips") and str(c0.get("who", "")).contains("mule")
+	ok = ok and opened and l0.contains("By land") and l0.contains("mule trip")
 	out.append("the route panel opened from %s's %s by clicks, stone to %s picked: %s" % [str(b1.name), "dock (Routes page)" if dock != null else "well (Boats tab)", str(b2.name), "yes" if opened else "NO"])
 	out.append("no road: '%s' (%.1f carrier-hours by land)" % [l0, float(c0.get("cost", -1.0))])
 	# the cart road, in three pieces
@@ -348,7 +359,7 @@ func _landroad_test() -> void:
 	opened = await open_panel.call()
 	var l1: String = await line.call()
 	var c1: Dictionary = cost.call()
-	ok = ok and opened and l1.contains("Trips") and str(c1.get("who", "")).contains("mule") and float(c1.cost) < float(c0.cost)
+	ok = ok and opened and l1.contains("mule trip") and float(c1.cost) < float(c0.cost)
 	out.append("a cart road of %d m with a gap of %d m in the middle: '%s' (%.1f carrier-hours)" % [roundi(road_m), roundi((pts[i1] as Vector2).distance_to(pts[i2])), l1, float(c1.cost)])
 	game.field.plots.add_path(pts.slice(i1, i2 + 1), false, true)
 	var mid: int = game.field.plots.paths.size() - 1
@@ -356,15 +367,19 @@ func _landroad_test() -> void:
 	opened = await open_panel.call()
 	var l2: String = await line.call()
 	var c2: Dictionary = cost.call()
-	var carted: bool = l2.contains("Trips") and str(c2.get("who", "")).contains("cart") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
+	var carted: bool = l2.contains("cart trip") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
 	ok = ok and opened and carted
 	out.append("the road whole: '%s' (%.1f carrier-hours): %s" % [l2, float(c2.cost), "cart trips, and fewer carrier-hours than before the road" if carted else "NOT BY CART OR NOT CHEAPER"])
 	# by land, set up by clicks
-	var by_text: String = await _in_route(t2, "stone", "land")
+	for i in 2:
+		if not bool(game.field.route_pick.land):
+			await _in_press("RouteBy", game.field.picker)
+	var by_btn := game.field.picker.find_child("RouteBy", true, false) as Button
+	var by_text := by_btn.text.strip_edges() if by_btn != null else ""
 	var n_routes: int = Routes.list.size()
 	var added: bool = bool(game.field.route_pick.land) and await _in_press("RouteAdd", game.field.picker) and Routes.list.size() == n_routes + 1 and Routes.is_land(Routes.list[-1])
-	ok = ok and added
-	out.append("By land picked: '%s'; a click on Start the route: %s" % [by_text, "a route by land is set up" if added else "NOT SET UP"])
+	ok = ok and added and by_text.contains("cart")
+	out.append("a click on Goes by: '%s'; a click on Set up this route: %s" % [by_text, "a route by land is set up" if added else "NOT SET UP"])
 	var faults: int = game.field.game_ui.check(game.field.picker)
 	ok = ok and faults == 0
 	out.append("the panel has %d layout faults" % faults)

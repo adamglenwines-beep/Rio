@@ -1,6 +1,5 @@
-AT='/home/user/wt/prod'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-prod'
-LIMIT=2640
+AT='/home/user/wt/bigtown'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bigtown'
+LIMIT=6540
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2600' '/tmp/claude-0/s/694582732614/scratchpad/prod/far-bar.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/bar_track.gd')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '6500' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/times_a.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/bigtown/ms_in.sh' 'late' 'town250' 'town387' '--' '--slow=60' '--days=2' '--qasave=late' '--qasave=town250' '--qasave=town387')
