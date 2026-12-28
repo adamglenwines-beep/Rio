@@ -2335,6 +2335,8 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 		if n <= 0:
 			continue
 		var at = land_of[k].at if land_of.has(k) else live_spot(str(k), T)
+		if at == null and str(k).begins_with("land:"):          # (a maker who brings nothing today: what is left lies at his house all the same)
+			at = live_spot("home:%s/0" % str(k).substr(5).get_slice("#", 0), T)
 		if at != null:
 			var of: Dictionary = stalls if str(k).begins_with("stall:") else heaps
 			of[at] = int(of.get(at, 0)) + n
