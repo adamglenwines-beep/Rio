@@ -380,8 +380,7 @@ func _solid_things() -> Array:
 				var L := Piers.line_of(s, PlotField.dock_length() - Piers.head())
 				for q in Piers.shapes(L, 0.05):
 					out.append(HarbourMaster.solid(q))
-				if not L.has("lip"):                                  # (BW1: behind one from a breakwall is the wall, and boats may lie on its other side)
-					out.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) - (L.dir as Vector2) * 7.0, L.at, 5.0, 0.0)))   # the way to it
+				out.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) - (L.dir as Vector2) * 7.0, L.at, 5.0, 0.0)))   # the way to it
 			"dockhouse":
 				out.append(HarbourMaster.solid(PlotField.dockhouse_rect(s, 0.4)))
 			"quay":
