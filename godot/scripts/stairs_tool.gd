@@ -81,12 +81,6 @@ func of_quay(s: Dictionary) -> Array:
 	return out
 
 
-## N5c: all the player placed or made that a quay's ways can hang on, as one number: ramps, his flights at a piazza or a quay near by, and his ramps. (Not his steps at a road or a terrace.)
-func for_quay(s: Dictionary) -> int:
-	var far := float(s.far) + 90.0
-	return hash([Ramps.made, Own.made.filter(func(m): return (m.on in ["pad", "quay"] or m.has("ramp")) and (m.at as Vector2).distance_to(s.at) < far)])
-
-
 ## The quay's ways without those steps the game made where his stand.
 func quay_ways(s: Dictionary, ways: Array) -> Array:
 	var his := of_quay(s)
@@ -103,8 +97,6 @@ func quay_ways(s: Dictionary, ways: Array) -> Array:
 func on_ground() -> Array:
 	if not Own.made.any(func(m): return m.on in ["lane", "terrace"] and not m.has("ramp")):
 		return []
-	if f.old_town():
-		return _ground
 	var key := hash([Ramps.version, f._lane_ys_key, Terraces.version, Levelling.pads, f.quays().standing().size()])
 	if key == _ground_for:
 		return _ground
@@ -133,7 +125,7 @@ var _making := false
 func ramps() -> Array:
 	if not Own.made.any(func(m): return m.has("ramp")):
 		return []
-	if _making or f.old_town() or f.lanes_behind and not _ramps.is_empty():     # (a lane was drawn and the town's lanes are not laid anew yet: as they stood)
+	if _making or f.lanes_behind and not _ramps.is_empty():     # (a lane was drawn and the town's lanes are not laid anew yet: as they stood)
 		return _ramps
 	var key := hash([f.ramps()._ground_key(), Terraces.version])
 	if key == _ramps_for:
@@ -825,11 +817,8 @@ func click() -> void:
 	else:
 		build(F)
 	_shown = "?"
-	var _fn := FreezeLog.now()
 	f._draw_preview()
-	_fn = FreezeLog.fine("click: under the pointer", _fn)
 	f._status()
-	FreezeLog.fine("click: words", _fn)
 
 
 static func _back_of(m: Dictionary) -> int:
@@ -846,7 +835,7 @@ func build(F: Dictionary) -> void:
 	Own.add(m)
 	last.append(m)
 	LastActs.did("built: stairs, " + str(F.on), m.at)                # FR1
-	_changed(Own.words("built") % int(F.stone), F)
+	_changed(Own.words("built") % int(F.stone))
 
 
 ## Taken away again: half its stone comes back (all = Ctrl+Z).
@@ -864,9 +853,7 @@ func remove(m: Dictionary, all := false) -> void:
 func take_back() -> bool:
 	if not on or last.is_empty():
 		return false
-	var _fn := FreezeLog.now()
 	remove(last[-1], true)
-	FreezeLog.fine("click: taken back", _fn)
 	return true
 
 
@@ -879,11 +866,10 @@ func _give_back(m: Dictionary, share: float) -> int:
 	return n
 
 
-func _changed(t: String, new := {}) -> void:
+func _changed(t: String) -> void:
 	_ghost_for = 0
 	FreezeLog.cause("steps and ramps")
-	draw_now(new)
-	f.refresh_soon()
+	f.refresh(false)
 	_say(t)
 
 
@@ -897,7 +883,7 @@ func _say(t: String) -> void:
 
 ## The flight under the pointer as it will be, step by step.
 func preview(mb: MeshBuilder) -> void:
-	if not on or f.old_town():                                    # (N5c: nothing under the pointer until the town knows what was built just now)
+	if not on:
 		return
 	var F := look()
 	var t := say(F)
@@ -972,28 +958,8 @@ func draw() -> void:
 		FlightStone.draw(_root, F, f.quays().land_y, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(F.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), true, {"at": F.top}))
 
 
-## N5c: what he has just built is in the picture at once, before the town is worked out for it. From a road or a terrace: as it stays. At a piazza or a quay: by itself, until the piazza or
-## the quay is drawn anew with it (seen_new()).
-var _new: Node3D = null
-func draw_now(F := {}) -> void:
-	seen_new()
-	draw()
-	if not F.is_empty() and F.on in ["pad", "quay"]:
-		_new = Node3D.new()
-		_new.name = "OwnStairsNew"
-		f.add_child(_new)
-		FlightStone.draw(_new, F, f.quays().land_y, StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(F.top)))), f._floor_mat(int(Quay.cfg.look.paving_level), true, str(LaneStone.cfg.paving), true, {"at": F.top}))
-
-
-func seen_new() -> void:
-	if _new != null and is_instance_valid(_new):
-		_new.queue_free()
-	_new = null
-
-
 ## A new game: nothing of the old one stays.
 func clear() -> void:
-	seen_new()
 	if _root != null and is_instance_valid(_root):
 		_root.queue_free()
 	_root = null

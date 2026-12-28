@@ -865,8 +865,6 @@ func _find_ways(list: Array) -> void:
 	var breathe := func() -> bool: return _ways_pace.over() and await _ways_pace.gone("ways", me)
 	while not list.is_empty():
 		await way_ahead(list[-1][0], list[-1][1], breathe)
-		if not _ways_pace.lost("ways", me, since) and _land_ways.has(_way_key(list[-1][0], list[-1][1])):
-			way_effort(list[-1][0], list[-1][1])                # N5c: and how much effort it is, which the plan asks next: all of them together took 0.12 s of the plan
 		if _ways_pace.lost("ways", me, since):      # (somebody else's list has begun)
 			return
 		list.pop_back()
@@ -886,6 +884,16 @@ func way_effort(a: Vector2, b: Vector2) -> float:
 		had = [p, Track.effort_of(p, feet().heights(p))]
 		_efforts[key] = had
 	return had[1]
+
+
+## N5b: the way a cart goes: the shortest without steps (it was seen on the way of those on foot, up and down any steps on it); track_way where there is none.
+func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	walk_facts()                                              # (F1: forgets the ways found on another map)
+	var key := "c" + _way_key(a, b)
+	if not _land_ways.has(key):
+		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
+		_land_ways[key] = feet().round_pans(w) if w.size() >= 2 else track_way(a, b)
+	return _land_ways[key]
 
 
 func _way_key(a: Vector2, b: Vector2) -> String:
@@ -1503,19 +1511,9 @@ var _day_told := ""                         # what it has to say
 var _day_note := ""
 
 func _input(e: InputEvent) -> void:
-	if town_behind() and _is_act(e):                          # N5c: the player does the next thing: first the town follows the last one
-		finish_rules()
 	if _day_parts.is_empty() or not (e is InputEventKey or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE)):
 		return
 	finish_day()
-
-
-## N5c: may this key or button do something to the town? (Not: the pointer moves, the wheel, the view turned, moved or tilted, Shift or Control held.)
-const VIEW_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_R, KEY_F, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_TAB]
-func _is_act(e: InputEvent) -> bool:
-	if e is InputEventMouseButton:
-		return e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not e.alt_pressed or e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed
-	return e is InputEventKey and e.pressed and not e.echo and (e.ctrl_pressed or e.meta_pressed or not e.keycode in VIEW_KEYS) and not e.keycode in [KEY_CTRL, KEY_META, KEY_SHIFT, KEY_ALT]
 
 
 ## All that is left of the day's end, now.
@@ -1940,6 +1938,9 @@ func _live_plan_of(tid: int) -> Dictionary:
 				if is_inf(e0):
 					e0 = eff.call(at_key[fk], at_key[tk])
 				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [str(stalls[ks].good)]})
+				if plan.links[-1].cart and int(C.get("carts", 0)) > 0:      # N5b: its own way may be longer
+					var p := cart_way(at_key[fk], at_key[tk])
+					plan.links[-1]["eff_cart"] = Track.effort_of(p, feet().heights(p))
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var sv_i := int(str(li.from).get_slice(":", 1))
 			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
