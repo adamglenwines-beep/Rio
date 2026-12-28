@@ -301,6 +301,8 @@ func _of_piazzas(s: Dictionary) -> Array:
 		_ground = []
 		_ground_for = 0
 		return []
+	if f.old_town():                                           # (N5c)
+		return _ground if s.is_empty() else _ground.filter(func(r): return (r.pad as Vector2).is_equal_approx(s.at))
 	if f.lanes_behind:                                         # (try 3)
 		var some := _as_they_stood()
 		return some if s.is_empty() else some.filter(func(r): return (r.pad as Vector2).is_equal_approx(s.at))
@@ -357,6 +359,12 @@ func _ground_key() -> int:
 		_homes_for = f._standing_no
 		_homes = hash(f._standing.map(func(h): return [h.get("poly"), h.get("m"), h.get("kind")]))
 	return hash([Ramps.version, f._lane_ys_key, _homes, f.services.size(), Levelling.pads])
+
+
+## N5c: all the player made ramps of, as one number: what is worked out from ramps, or drawn beside them, goes by this. (It went by Ramps.version, which goes up with his stairs, too:
+## then the ways of every boat ramp and quay were looked for again, and every building drawn again, for a flight of steps at the other end of the town.)
+func made_key() -> int:
+	return hash([Ramps.made, drawn_key()])
 
 
 ## What the drawing of anything beside them hangs on: a number that changes with the shape of any of them (0 = there is none).
@@ -439,7 +447,9 @@ func pins(s: Dictionary) -> Array:
 func of_pad(s: Dictionary, st: Array, how: Dictionary, others: Array) -> Dictionary:
 	var y := float(s.pad_y)
 	var t0 := Time.get_ticks_usec()
+	var _fn := FreezeLog.now()
 	var W := open_world(s, st, others)
+	_fn = FreezeLog.fine("ramp: what stands there", _fn)
 	var t1 := Time.get_ticks_usec()
 	var T := [st[2], st[3], y + 0.05]
 	var r := {}
@@ -455,6 +465,7 @@ func of_pad(s: Dictionary, st: Array, how: Dictionary, others: Array) -> Diction
 		f.lane_ys = ys
 		if r.has("o"):
 			r["anew"] = true
+	FreezeLog.fine("ramp: the ramp itself", _fn)
 	if RampGround.tell:
 		print("    the land looked at in %.1f ms, the ramp found in %.1f ms" % [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 	if not r.has("o"):
@@ -1107,8 +1118,11 @@ static func _alone(r: Dictionary) -> bool:
 
 
 func click() -> void:
+	var _fn0 := FreezeLog.now()
 	var F := under()
+	FreezeLog.fine("click: which steps", _fn0)
 	var t := ""
+	var r := {}
 	if F.is_empty():
 		t = str(words().house) if f.house_under(f._click_pos) != null else str(words().none)
 	elif F.of == "own" and F.has("ramp"):                       # N5
@@ -1124,7 +1138,7 @@ func click() -> void:
 				Ramps.drop(m)
 		t = str(words()["undone_off" if off else "undone"]) if not marks.is_empty() else say(F)
 	else:
-		var r := offer(F)
+		r = offer(F)
 		if r.has("why"):
 			t = str(r.why)
 		elif F.of == "own":
@@ -1151,14 +1165,20 @@ func click() -> void:
 					Ramps.made.erase(old)
 			Ramps.add(m)
 			t = str(words()["made_lane" if r.has("unmet") else ("made_alone" if _alone(r) else "made")])
+	FreezeLog.fine("click: before the town", _fn0)
 	if not F.is_empty() and t in [str(words().undone), str(words().undone_off), str(words().made), str(words().made_alone), str(words().made_lane)]:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
-		f.refresh(false)
+		if r.has("o"):                                           # N5c: it is seen at once, with its price; the town follows
+			f.stairs().ramp_now(r)
+			FreezeLog.fine("click: seen at once", _fn0)
+		f.refresh_soon()
 	if f.game_ui:
 		f.game_ui.toast(t)
 	_shown = "?"                                               # (the strip goes on saying what is under the pointer)
+	var _fn := FreezeLog.now()
 	f._draw_preview()
+	FreezeLog.fine("click: under the pointer", _fn)
 	f._status()
 
 
@@ -1177,7 +1197,7 @@ func _marks_of(F: Dictionary) -> Array:
 
 ## The flight under the pointer lit up, with the ramp it would become, or in the colour of "no".
 func preview(mb: MeshBuilder) -> void:
-	if not on:
+	if not on or f.old_town():                                 # (N5c)
 		return
 	var F := under() if f._hover_ok else {}
 	var t := say(F)

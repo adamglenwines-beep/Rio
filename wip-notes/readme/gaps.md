@@ -2,6 +2,10 @@
   the price under them.
 - **Small pockets (to 15 m²):** pots and a bench, fishing gear, or a lemon tree with a bench. **Larger gaps:** a cobbled court, a lemon garden, or a vegetable plot. The vegetables are only for their looks: no food,
   nobody works there.
+- **Nothing near the sea** (Adam saw the vegetable plot on the shore rocks: "Nothing should appear there, it's too close to the ocean"): ground within 6 m of the water, or on the shore and so low that the waves wet
+  it (1.6 m), is no part of a gap, for all six fillings, their walls, steps and pots. Point at it and the bar says "Too close to the sea." At a quay the water begins at the quay's edge. In the late test town 11 of 17
+  gaps are left.
+- **It stands there at once.** Filling, changing and deleting use v1.493's way: the click draws the filling, and the town (ways, lanes, plants) follows over the next pictures.
 - **What suits the place comes first:** fishing gear by the harbour, pots and a bench by a piazza or an osteria, the lemon tree among gardens. You can still take any of the three. The things follow it too.
 - **On a slope it makes the level floors, low walls and steps itself,** with the same stones as the terraces under buildings.
 - **Doors, stairs, ramps, kiln mouths and stalls stay free,** and people can walk in where the paving meets the lane.
