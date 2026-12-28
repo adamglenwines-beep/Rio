@@ -52,6 +52,7 @@ class Way extends RefCounted:
 	var most := 0                          # how many crates the one takes who goes now (LiveFish._link_goes)
 	var base := ""                         # O6: where he sets out: `from`, or the store house in which it is set aside (Rounds.base_of)
 	var near: Variant = null               # the other ways that may join it on a round (Rounds.near_ways); null = not asked yet
+	var may: Dictionary = {}               # O12: what the player has set for this way
 	var more: Array = []                   # and what could go along when it was last asked who goes (Rounds.beside)
 
 
@@ -255,7 +256,7 @@ func build() -> void:
 		e.L = L
 		e.key = "land:" + str(L.house)
 		e.to = str(L.get("to", ""))
-		e.groups = _crew(had, "%s>%s" % [e.key, e.to], [good, L.get("crew", ""), L.get("mules", 0), L.get("fams", 1), L.get("cart", false), L.get("fetch", [])], L, true)
+		e.groups = _crew(had, "%s>%s" % [e.key, e.to], [good, L.get("crew", ""), L.get("mules", 0), L.get("fams", 1), L.get("cart", false), L.get("fetch", []), L.get("may", {})], L, true)
 		e.good = good
 		e.cls = int(L.get("cls", GoodsLive.class_of(good)))
 		e.keep = int(L.get("keep", 0))
@@ -437,10 +438,11 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.own = li.has("own")
 	e.leave = int(li.get("leave", 0))
 	e.late = li.has("late")
+	e.may = li.get("may", {})
 	e.keep_back = int(li.get("keep_back", 0))
 	e.fill = int(li.get("fill", -1))
 	e.why = str(li.get("why", "bought"))
-	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("late", ""), li.get("beasts", false), li.get("keep", [])], li, false)
+	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("late", ""), li.get("beasts", false), li.get("keep", []), li.get("may", {})], li, false)
 	e.cls = int(li.get("cls", GoodsLive.class_of(e.good)))
 	e.no = links.size()
 	e.turn = int(li.get("turn", -1))                           # (step 6: turn = begun as the how many-th; wait = the place whose waiting counts for own)

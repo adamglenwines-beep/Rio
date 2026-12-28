@@ -350,7 +350,9 @@ static func _lay(f, tid: int, T: Dictionary, P: Dictionary, key: String) -> Arra
 				continue
 			var li := {"from": from, "to": to, "eff": f.build_way(a, b, str(o.get("kind", ""))), "cart": f._cart_way(a, b), "goods": [g], "cls": 2, "of": store if not back else "",
 				"turn": orders.values().filter(func(x): return int(x.town) == tid and int(x.no) < int(o.no)).size() if not back else 0, "own": _own(f, o, key), "wait": from,
-				"mules": int(Towns.book(tid).get("mule_locks", {}).get(Carrying.key_service(a), 0)) if store.begins_with("store:") and not back else 0}
+				"mules": int(Carrying.locks(Towns.book(tid)).get(Carrying.key_service(a), 0)) if store.begins_with("store:") and not back else 0}
+			if f.has_method("lay_who"):                              # O12
+				f.lay_who(tid, P, li, a, b)
 			P.links.append(li)
 			out.append(li)
 	(P.get_or_add("spots", {}) as Dictionary)[key] = S.at

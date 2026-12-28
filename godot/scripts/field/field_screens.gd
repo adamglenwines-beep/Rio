@@ -228,23 +228,28 @@ func carrier_lines(c: Dictionary) -> PackedStringArray:
 	return out
 
 
-## RC4: a fishing house's chosen drop-off ("Deliver to"), as a LiveFish place key ("store:12", "stall:7"), or "" for
-## the nearest (as before). Kept in LiveFish.deliver (house id -> the service's spot), saved with live fish.
-## K3: the same for every food carried live (`good`: a stall takes only its own; a store house takes all).
-func deliver_key(hid: String, good := "fish") -> String:
-	if not RealCarry.on:
+## O12 (RC4, K3): where the player lets this house's goods go, as a place of the live rules ("store:12", "stall:7"): the nearest of those he has picked; "" = nothing of his concerns it: the nearest that can.
+func deliver_key(hid: String, good: String, tid: int) -> String:
+	var b := Towns.book(tid)
+	var me := "land:" + hid
+	if not RealCarry.on or not Choices.steers(b, me):
 		return ""
-	for h in plots.houses:
-		if str(h.get("kind", "")) != "annex" and house_id(h) == hid and LiveFish.deliver.has(hid):
-			var at: Vector2 = LiveFish.deliver[hid]
-			for i in services.size():
-				if (services[i].at as Vector2).distance_to(at) < 0.5 and not services[i].has("site"):
-					var k := str(services[i].kind)
-					if Trades.cfg.get("stores", {}).has(k):
-						return "store:%d" % i
-					if Trades.sells(k) and _stall_takes(k, good):
-						return "stall:%d" % i
-	return ""
+	var at = live_spot("home:%s/0" % hid, {})
+	if at == null:
+		return ""
+	var all := []
+	for i in services.size():
+		var sv: Dictionary = services[i]
+		if int(sv.get("town", 0)) != tid or sv.has("site"):
+			continue
+		var kind: String = "store" if Trades.cfg.get("stores", {}).has(str(sv.kind)) else "stall" if _stall_takes(str(sv.kind), good) else ""
+		if kind != "":
+			all.append([Choices.name_at(kind, sv.at), "%s:%d" % [kind, i], (sv.at as Vector2).distance_squared_to(at)])
+	all.sort_custom(func(x, y): return [x[2], x[0]] < [y[2], y[0]])
+	var may := Choices.targets(b, good, me, all)
+	if may.is_empty() or (may.size() == all.size() and not all.any(func(o): return Choices.picked(b, "from", o[0], good).has(me))):
+		return ""                                              # (nothing is closed to it, and nobody asks for it by name)
+	return str(may[0][1])
 
 
 ## K3: does this kind of stall sell that good? (A fish stall sells tuna too.)
@@ -281,7 +286,7 @@ func deliver_options(h: Dictionary) -> Array:
 				ys.append(maxf(0.0, height(q.x, q.y)))
 			if Track.effort_of(way, ys) > float(Trades.cfg.trades[str(h.use)].get("carry_reach", 220.0)):
 				continue
-			out.append({"at": sv.at, "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
+			out.append({"at": sv.at, "name_at": Choices.name_at("store" if Trades.cfg.get("stores", {}).has(k) else "stall", sv.at), "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
 	out.sort_custom(func(a, b): return float(a.d) < float(b.d))
 	return out
 
@@ -292,17 +297,15 @@ func deliver_row(box: VBoxContainer, h: Dictionary) -> void:
 	var now := "the nearest (as the town chooses)"
 	var cur := -1
 	var hid := house_id(h)
-	if LiveFish.deliver.has(hid):
+	var mine := Choices.picked(Towns.book(int(h.get("town", 0))), "to", "land:" + hid)
+	if not mine.is_empty():
 		for i in opts.size():
-			if (opts[i].at as Vector2).distance_to(LiveFish.deliver[hid]) < 0.5:
+			if mine.has(opts[i].name_at):
 				cur = i
 				now = "%s, %d m away" % [str(opts[i].name), int(opts[i].d)]
 	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes what it brings: a store house or a stall of its town that sells it. Click for the next one; after the last comes 'the nearest' again.", func():
 		var nx := cur + 1
-		if nx >= opts.size():
-			LiveFish.deliver.erase(hid)
-		else:
-			LiveFish.deliver[hid] = opts[nx].at
+		Choices.only(Towns.book(int(h.get("town", 0))), "to", "land:" + hid, "", "" if nx >= opts.size() else str(opts[nx].name_at))
 		live_replan(int(h.get("town", 0)))
 		_fill_picker()))
 	b.name = "DeliverTo"
@@ -371,7 +374,7 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 	if all <= 0:
 		return
 	var b := Towns.book(tid)
-	var here := int(b.get("mule_locks", {}).get(key, 0))
+	var here := int(Carrying.locks(b).get(key, 0))
 	var free := all - Carrying.locked_count(b)
 	var row := HBoxContainer.new()
 	row.name = "MuleLock"
@@ -381,14 +384,14 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 	lb.name = "MuleLockText"
 	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var less: Button = GameUI.style_button(_button(row, " - ", "Free one mule: it roams to any job again.", func():
-		Carrying.lock(Towns.book(tid), key, -1, town_mules(tid))
+		Carrying.lock(Towns.book(tid), "mule", key, -1, town_mules(tid))
 		refresh(false)
 		live_replan(tid)                                       # RC4: the live carriers hear of it now, not at the next sunrise
 		again.call()))
 	less.name = "MuleLess"
 	less.disabled = here <= 0
 	var more: Button = GameUI.style_button(_button(row, " + ", "Lock one mule to this building: it carries only goods going into or out of here, even when it has nothing to do.", func():
-		Carrying.lock(Towns.book(tid), key, 1, town_mules(tid))
+		Carrying.lock(Towns.book(tid), "mule", key, 1, town_mules(tid))
 		refresh(false)
 		live_replan(tid)
 		again.call()))
@@ -400,7 +403,7 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 func mule_lock_lines(tid: int) -> String:
 	var b := Towns.book(tid)
 	var parts := PackedStringArray()
-	for k in b.get("mule_locks", {}):
+	for k in Carrying.locks(b):
 		var what := "a building"
 		for s in services:
 			if Carrying.key_service(s.at) == str(k):
@@ -409,7 +412,7 @@ func mule_lock_lines(tid: int) -> String:
 			if h.has("pid") and Carrying.key_house(house_id(h)) == str(k):
 				var fn := str(h.get("use", "home"))
 				what = "a %s's house" % (str(Trades.cfg.trades[fn].job).to_lower() if Trades.cfg.trades.has(fn) else "family")
-		parts.append("%d to %s" % [int(b.mule_locks[k]), what])
+		parts.append("%d to %s" % [int(Carrying.locks(b)[k]), what])
 	if parts.is_empty():
 		return "No mule is locked to a building: all roam. Lock one from the card of a store house, a stall or a maker's house."
 	return "Locked: " + ", ".join(parts) + ". The rest roam."
@@ -1617,13 +1620,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 	for l in store_links:                                      # one switch per stall in reach
 		var sv: Dictionary = services[trade.stalls[l.stall].service]
 		var lb := GameUI.style_button(_button(picker_box, "", "Press to switch this stall's supply from this store on or off.", func():
-			var off: Array = s.get("off", [])
-			if off.has(sv.at):
-				off.erase(sv.at)
-			else:
-				off.append(sv.at)
-			s["off"] = off
-			_save_services()
+			var sb := Towns.book(int(s.get("town", 0)))         # O12: his table, not the building's own
+			var me := Choices.name_at("store", s.at)
+			var other := Choices.name_at("stall", sv.at)
+			Choices.set_stop(sb, me, other, not Choices.stops(sb, me, other))
 			refresh(false)
 			live_replan(int(s.get("town", 0)))                   # RC4: at once
 			_fill_service_popup(s)), bool(l.on))
