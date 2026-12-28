@@ -3,7 +3,7 @@ extends RefCounted
 ## at every speed of --speeds: the end of a day, a house's function changed, a shrine placed, a road finished, each --rounds= times. The picture of the island is not drawn: the scripts' share only.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/stops.gd [--speeds=slow,fastest] [--rounds=2] [--only=day,use,shrine,road] [--each=30]
 ## Lines begin with "Stop10". click = the picture of the click itself; longest = the longest one after it, in the game's own computing time, and what it was made of; done = until ways, plan and drawing
-## have followed. --check: after each thing, are the ways kept from before (FootWays.led_round) the same as looked for afresh? --onego: all in one go (as a run with other switches does it). --each=N: every picture over N ms. --words: the town at the very end. Old against new: the same command, taking turns.
+## have followed. --check: after each thing, are the ways kept from before (FootWays.led_round) the same as looked for afresh? --onego: all in one go (as a run with other switches does it). --each=N: every picture over N ms. Old against new: the same command, taking turns.
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
@@ -41,7 +41,13 @@ func quiet(most := 1500) -> void:
 
 
 func watch(what: String, act: Callable) -> void:
-	await quiet()
+	if what == "day":                                          # (first up to a moment before its end: all hours jumped over come in one picture, which no player ever sees)
+		await quiet()
+		Coin.clock = float(Coin.cfg.rent.every_seconds) - 2.5 * GameClock.times()
+		for i in 60:
+			await m.get_tree().process_frame
+	else:
+		await quiet()
 	var day := int(Records.today)
 	FreezeLog.fine_parts = {}
 	var c := cpu()
@@ -62,7 +68,7 @@ func watch(what: String, act: Callable) -> void:
 		n = n + 1 if settled() else 0
 		if n == 0:
 			done = Time.get_ticks_msec() - t0
-		if n >= 25 and Time.get_ticks_msec() - t0 > 2500:
+		if n >= 25 and (what != "day" or int(Records.today) > day) and Time.get_ticks_msec() - t0 > 2500:
 			break
 	var most := 1
 	for i in range(1, pics.size()):
@@ -104,8 +110,8 @@ func check() -> void:
 	print("Stop10 check: %d ways, %d other than afresh; %d ms with what is kept, %d ms afresh" % [got[1].size(), bad + absi(got[0].size() - got[1].size()), t[1] - t[0], t[2] - t[1]])
 
 
-func day() -> void:
-	Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.5
+func day() -> void:                                          # (it ends by itself while watch() looks)
+	pass
 
 
 func use() -> String:

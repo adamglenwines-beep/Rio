@@ -339,7 +339,9 @@ func _play_times() -> void:
 	await _ft_watch("nothing happening")
 	var tid: int = int(Towns.ids()[0])
 	for d in 5:
-		Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.5
+		Coin.clock = float(Coin.cfg.rent.every_seconds) - 2.0   # (28 Dec 2026: first what lies between, or all hours jumped over come in the picture in which the day ends)
+		await game.get_tree().create_timer(1.2).timeout
+		FreezeLog.recent.clear()
 		await _ft_watch("end of day %d" % (d + 1))
 	for k in 2:
 		Play.waiting_by[tid] = int(Play.waiting_by.get(tid, 0))
