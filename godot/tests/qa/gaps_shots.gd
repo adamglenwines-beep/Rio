@@ -60,7 +60,11 @@ func run(m_) -> void:
 		var l: Dictionary = G.ground.look(q, 1.0e6)
 		G.ground.plan(l)
 		see(l, 38.0, 42.0)
-		await frames(300)                                         # (the line "Loaded" is gone then)
+		m.get_viewport().disable_3d = true
+		for i in 20:                                              # (the line "Loaded" is gone then)
+			await frames(20)
+			print("Gaps: waiting %d" % i)
+		m.get_viewport().disable_3d = false
 		f.finish_steps()
 		f._hover = q
 		f._hover_ok = true
