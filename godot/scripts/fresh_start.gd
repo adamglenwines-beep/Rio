@@ -659,6 +659,7 @@ func _reflex() -> void:
 				break
 		var tally: Dictionary = field.carry_tally(int(tid))
 		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0) or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))
+		_nothing_waits[tid] = 0 if short else int(_nothing_waits.get(tid, 0)) + 1
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
 		if short:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
@@ -729,7 +730,7 @@ func _reflex() -> void:
 			if not needs.has(need) or int(needs[need][1]) - int(needs[need][0]) < int(R.short_by):
 				continue
 			var plain := _plain(tid, Towns.book(tid).at)
-			if plain.size() <= int(R.keep_plain) + int(Play.families(tid) * float(R.keep_share)) + _staff_wanted(tid):
+			if plain.size() <= int(R.keep_plain) + mini(int(Play.families(tid) * float(R.keep_share)), _hands_kept(tid)) + _staff_wanted(tid):
 				break
 			var done := false
 			for tr in R.needs[need]:
@@ -751,6 +752,21 @@ func _reflex() -> void:
 			if done:
 				field.refresh(false)
 				break
+
+
+## O11 step 9: how many plain homes he leaves alone for selling and carrying: a share of the town as long as crates wait at dusk; when nothing has waited for some days (reflex.carry.days) only as many as keep a
+## stall: with 40 families hungry and every crate fetched, a player makes fishers of the others.
+func _hands_kept(tid: int) -> int:
+	if not (RealCarry.on and LiveFish.on()) or int(_nothing_waits.get(tid, 0)) < int(cfg.reflex.carry.days):
+		return 1 << 30
+	var sellers := {}
+	for st in field.trade_by.get(tid, {}).get("stalls", []):
+		if str(st.get("seller", "")) != "" and str(st.get("own", "")) == "":
+			sellers[str(st.seller)] = true
+	return sellers.size()
+
+
+var _nothing_waits := {}                    # a town -> for how many days running nothing much has waited at dusk
 
 
 # O11 step 9: what he sees of the live carriers, town by town: {"day", "late": {good: crates that still wait for a carrier at dusk, as nobody had time to come}, "busy": {who: [out, looks]}}.
