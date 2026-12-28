@@ -14,7 +14,7 @@ godot --headless --path godot --import
   copies of three flowers that take the colour of the house, bunches of them for far off, and clay, soil, bark, iron and cactus skin painted by the script.
   `plants_atlas.json` tells where each lies and the narrow outline of its card.
 - No coloured rim: the colour runs on under the edge. The edge is a slope (half see-through = the edge), and the shader lets thin parts keep their width in the small copies.
-- **One material** (`plants.tres`, `plants.gdshader`) and **one surface for each piece**: one draw call, where the old ones took 3 to 12. Cut out, not blended.
+- **One material** (`plants.tres`, `plants.gdshader`) and **one surface for each piece**: one draw call, where the old ones took 3 to 17. Cut out, not blended.
 - **Leaves and flowers** are cards of four triangles that bend a little, lit as if they lay on a round head of leaves, the same from both sides. In the middle of each plant is a small
   dark round body with leaves painted on it, so nobody looks through it and fewer cards do.
 - **Colours of the house:** the see-through value of the vertex colour (times 15) says what a part is: 0 own colour, 1 `FlowerRed`, 2 `FlowerPink`, 3 solid, 4 `Terracotta`, 5 `TerracottaAged`,
