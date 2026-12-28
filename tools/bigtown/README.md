@@ -15,4 +15,7 @@ as an ordinary saved game. `towns.json` says what stands where: lanes, buildings
 `pic.gd` takes pictures of a town in a window: `--qa=$PWD/tools/bigtown/pic.gd --qasave=town250 --to=/some/where/town250 "--spots=porto=66,-72,95,-30,75"` (x, z, distance, tilt, turn; more after a `;`).
 Do not call that argument `--shots`: that is the game's own and moves the camera.
 
+`table.py LOG...` puts the logs of `measure.gd` side by side. Compare only runs from one and the same machine.
+`cuts.gd` takes the same view at High and with one thing at a time taken down (`--to=`, `--only=high,edges`).
+
 No game rule reads anything here.
