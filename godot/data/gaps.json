@@ -2,7 +2,7 @@
  "about": "N14, N15 (28 Dec 2026): the tool that fills the gaps between houses (scripts/gap_tool.gd). Metres, coin, stone.",
  "find": {
   "cell": 0.5,
-  "half": 19.0,
+  "half": 24.0,
   "reach": 11.0,
   "sides": 6,
   "walls": 0.2,
@@ -28,9 +28,10 @@
  "ground": {
   "one": 0.45,
   "small_one": 1.1,
-  "rise": 0.6,
+  "rise": 0.9,
   "rise_most": 1.35,
-  "deep": 1.7,
+  "deep": 2.3,
+  "deep_least": 1.6,
   "least": 1.2,
   "level": 0.2,
   "shift": 0.6,
@@ -45,9 +46,9 @@
   "step": 0.6,
   "cut": 0.3,
   "behind": 0.3,
-  "worn": 0.4
+  "worn": 0.95
  },
- "about_ground": "one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back; more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
+ "about_ground": "one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back (deep_least where it is steep); more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
  "fills": {
   "pots": {
    "name": "Pots and a bench",
@@ -454,7 +455,7 @@
    "trees": {
     "kind": "lemon",
     "apart": 2.7,
-    "clear": 0.95,
+    "clear": 0.7,
     "s": [
      0.42,
      0.56

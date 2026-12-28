@@ -8,7 +8,7 @@ extends RefCounted
 ## A gap: {"at", "poly": its outline, "area", "why": "" or a word} and, once cut (plan()): "floors": [{"poly", "y"}], "steps": [[the head, the way down, how many, half its width,
 ## the height at the head], ...], "walls": what things may stand against, "keep": what stays free, "open": [[a, b, which floor]] where one comes in level.
 
-const STAGES := 12
+const STAGES := 20
 
 var f: PlotField
 var cfg := {}
@@ -97,7 +97,7 @@ func _gather() -> void:
 				_fill(map, n, c, _w.from, s[1], s[2])
 			_w["map"] = map
 		_:
-			_shut_in(int(_w.stage) - 4)                          # 4 to 11: one direction each
+			_shut_in(int(_w.stage) - 4)                          # 4 to 19: half a direction each
 
 
 func _add(poly, what: int) -> void:
@@ -244,7 +244,7 @@ static func _fill(map: PackedByteArray, n: int, c: float, from: Vector2, poly: P
 
 const WAYS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 1)]
 
-## In how many of the eight directions each square meets something within reach (one of them at a time).
+## In how many of the eight directions each square meets something within reach (half of one of them at a time).
 func _shut_in(part: int) -> void:
 	var n: int = _w.n
 	var map: PackedByteArray = _w.map
@@ -254,11 +254,12 @@ func _shut_in(part: int) -> void:
 	else:
 		hits = _w.hits
 	var c := float(cfg.find.cell)
-	for k in [part]:
+	for k in [part / 2]:
 		var d := WAYS[k]
 		var most := int(float(cfg.find.reach) / (c * (1.414 if d.x != 0 and d.y != 0 else 1.0)))
 		var step := d.y * n + d.x
-		for s in n * (2 if d.x != 0 and d.y != 0 else 1):            # one line of squares after the other, against the way one looks
+		var lines := n * (2 if d.x != 0 and d.y != 0 else 1)
+		for s in range((part % 2) * lines / 2, (part % 2 + 1) * lines / 2):            # one line of squares after the other, against the way one looks
 			var x := 0
 			var z := 0
 			if d.y == 0:
@@ -597,6 +598,8 @@ func _cut(g: Dictionary) -> void:
 	if fall > float(G.small_one if small else G.one):
 		n = clampi(ceili(fall / float(G.small_one if small else G.rise)), 2, maxi(1, floori((hi - lo) / float(G.deep))))
 		n = maxi(n, 1)
+		if fall / n > float(G.rise_most):                         # (a steep one: narrower floors, rather than none)
+			n = maxi(n, mini(ceili(fall / float(G.rise_most)), floori((hi - lo) / float(G.deep_least))))
 	if fall / n > float(G.rise_most):
 		g["why"] = "steep"
 		g["floors"] = []

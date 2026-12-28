@@ -322,23 +322,37 @@ func stands_there(s: Dictionary) -> void:
 
 ## At every new look at the town, before the ground is levelled: what has come to stand on a filled gap takes it away.
 var _tidy_for := 0
+var _lanes_known := {}                      # the lanes that were there already
 func tidy() -> void:
 	if Fills.made.is_empty():
+		_lanes_known = {}
 		return
+	if _lanes_known.is_empty():                                  # (the first gap filled, or a game loaded: these lanes and it were there together)
+		_know_lanes()
 	var key := hash([Fills.version, f.plots.paths, Play.fixed.keys(), Terraces.version, Ramps.version, f.services.map(func(s): return [s.kind, s.at, s.get("face", 0), s.get("piazza_r", 0), s.has("site")]), f.stairs().ground()])
 	if key == _tidy_for:
 		return
 	var gone := []
 	for m in Fills.made:
-		if _taken(m):
+		var by := _taken(m)
+		if by != "":
+			LastActs.did("gap gave way to " + by, m.at)
 			gone.append(m)
 	if not gone.is_empty():
 		gave_way(gone)
 		key = 0
 	_tidy_for = key
+	_know_lanes()
 
 
-func _taken(m: Dictionary) -> bool:
+func _know_lanes() -> void:
+	_lanes_known = {}
+	for L in f.plots.paths:
+		_lanes_known[hash(L.pts)] = true
+
+
+## What has come to stand on it, or "".
+func _taken(m: Dictionary) -> String:
 	var B := Rect2(m.at, Vector2.ZERO)
 	for F in m.floors:
 		B = B.merge(Quay.box_of(F.poly))
@@ -347,30 +361,32 @@ func _taken(m: Dictionary) -> bool:
 		return p.size() > 2 and B.intersects(Quay.box_of(p)) and Ground.over(m.floors, p, 0.25)
 	for h in Play.fixed.values():
 		if h.has("poly") and hit.call(h.poly):
-			return true
+			return "a plot"
 	for s in f.services:
 		if (s.at as Vector2).distance_to(m.at) > 60.0:
 			continue
 		if Towns.has_piazza(str(s.kind)):
 			if hit.call(Towns.piazza(s.at)):
-				return true
+				return "a piazza"
 		elif PlotField.service_shapes(s, 0.0).any(hit):
-			return true
+			return "a building"
 	for r in f.ramps().on_ground():
 		if hit.call(Ramps.shape(r)):
-			return true
+			return "a ramp"
 	for q in f.stairs().ground():
 		if hit.call(q):
-			return true
+			return "steps"
 	for q in f.terrace_works():
 		if hit.call(q):
-			return true
-	for L in f.plots.paths:                                      # (lanes: their middle line crosses it, or runs along inside)
+			return "works"
+	for L in f.plots.paths:                                      # (a lane drawn just now: its middle runs over it)
 		var pts: Array = L.pts
+		if _lanes_known.has(hash(pts)):
+			continue
 		for i in pts.size() - 1:
-			if B.grow(f.plots.half_w).intersects(Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1])) and hit.call(Ground._strip(pts[i], ((pts[i + 1] - pts[i]) as Vector2).normalized(), (pts[i] as Vector2).distance_to(pts[i + 1]), f.plots.half_w - 0.35)):
-				return true
-	return false
+			if B.grow(f.plots.half_w).intersects(Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1])) and hit.call(Ground._strip(pts[i], ((pts[i + 1] - pts[i]) as Vector2).normalized(), (pts[i] as Vector2).distance_to(pts[i + 1]), f.plots.half_w - 0.6)):
+				return "a lane"
+	return ""
 
 
 # ------------------------------------------------------------------ who walks there

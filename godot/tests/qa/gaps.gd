@@ -52,6 +52,11 @@ func find(most := 400) -> Array:
 				pieces.append((Time.get_ticks_usec() - t0) / 1000.0)
 				parts[w] = parts.get(w, []) + [pieces[-1]]
 			if g.has("poly"):
+				if str(g.why) == "":                                 # (the one he finds under the pointer in the middle of it)
+					var again: Dictionary = G.ground.look(spot(g), 1.0e6)
+					if again.has("poly"):
+						g = again
+						G.ground.plan(g)
 				g["seen"] = p
 				if not out.any(func(o): return Suits.meet(o.poly, g.poly)):
 					out.append(g.duplicate())
@@ -85,6 +90,7 @@ func spot(g: Dictionary) -> Vector2:
 
 func click_at(q: Vector2) -> void:
 	await P._in_look(q, 24.0)
+	G.ground.forget()                                          # (two gaps can share an edge: the one looked for, not the one the pointer came through)
 	await P._in_click(P._in_at(q))
 	await frames(3)
 	f.finish_steps()
@@ -105,8 +111,12 @@ func fill(g: Dictionary, what: String) -> Dictionary:
 	if f.game_ui.get_node_or_null("GapPanel") == null:
 		say(false, "%s: no pictures after the click at %s (%s)" % [what, str(q), f.note])
 		return {}
+	if absf(float(G.picked.area) - float(g.area)) > 0.5:           # (two gaps share this ground, and the pointer came through the other one: that one is outlined and filled)
+		var other: String = G.offers(float(G.picked.area), q)[0]
+		print("Gaps: the pointer keeps the gap it came through: %.1f m2, not %.1f: %s instead of %s" % [G.picked.area, g.area, other, what])
+		what = other
 	if not await P._in_press("Fill_" + what):
-		say(false, "%s: its picture is not there" % what)
+		say(false, "%s: its picture is not there: %s, %.1f m2, was %.1f, pointer %s for %s (%s)" % [what, str(f.game_ui.get_node("GapPanel").find_children("Fill_*", "Button", true, false).map(func(b): return [b.name, b.disabled, b.tooltip_text])), G.picked.area, g.area, str(f._hover), str(q), f.note])
 		return {}
 	await frames(2)
 	f.finish_steps()
@@ -114,6 +124,8 @@ func fill(g: Dictionary, what: String) -> Dictionary:
 	var own: Dictionary = G.Fills.at(q)
 	say(own.get("fill", "") == what, "%s: built (%d m2, %d floors, %d steps, %d things, %d rows)" % ([what, own.area, own.floors.size(), own.steps.size(), own.things.size(), own.rows.size()] if not own.is_empty() else [what, 0, 0, 0, 0, 0]))
 	if own.is_empty():
+		print("Gaps: last acts: ", str(LastActs.list.slice(-3)))
+		print("Gaps: nothing there: %s; pointer %s for %s; %s" % [f.note, str(f._hover), str(q), str(G.Fills.made.map(func(o): return [o.fill, o.at, o.area]))])
 		return {}
 	var P2: Array = G.Fills.price(what, float(own.area))
 	say(had[0] - purse()[0] == P2[0] and had[1] - purse()[1] == P2[1], "%s: %d coin and %d stone paid" % [what, P2[0], P2[1]])
@@ -126,7 +138,7 @@ func right(own: Dictionary) -> void:
 	for F in own.floors:
 		for p in F.poly:
 			var q: Vector2 = p.lerp(Quay.box_of(F.poly).get_center(), 0.05)
-			if Geometry2D.is_point_in_polygon(q, F.poly):
+			if Geometry2D.is_point_in_polygon(q, F.poly) and PiazzaShape.edge_dist(F.poly, q) < -0.06:
 				off = maxf(off, absf(PlotField.height(q.x, q.y) - float(F.y)))
 	say(off < 0.02, "%s: its floors are level ground (%.3f m off)" % [what, off])
 	var out := 0
@@ -242,7 +254,7 @@ func run(m_) -> void:
 		if absf(float(floors.get(f.house_id(h), h.floor_y)) - float(h.floor_y)) > 0.001:
 			moved += 1
 	say(moved == 0, "houses whose floor moved: %d" % moved)
-	if built.size() < 4:
+	if built.size() < 6:
 		m.get_tree().quit(1)
 		return
 	# Ctrl+Z

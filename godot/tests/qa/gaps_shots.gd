@@ -3,26 +3,29 @@ extends "res://tests/qa/gaps.gd"
 ## and the tool in use, with its small pictures beside the gap (tool.jpg).
 ##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool]
 
-## The side it is seen from: the one where the least stands between the eye and the gap.
-func side_of(at: Vector2, d: float, pitch: float) -> float:
-	var best := 0.0
-	var least := INF
-	for k in 24:
-		var yaw := k * 15.0
-		var hid := 0.0
-		var way := Vector2(sin(deg_to_rad(yaw)), cos(deg_to_rad(yaw)))
-		for i in range(1, 16):
-			var p := at + way * i * d / 16.0
-			var up := PlotField.height(at.x, at.y) + i * d / 16.0 * tan(deg_to_rad(pitch))
-			for h in f.plots.houses:
-				if Geometry2D.is_point_in_polygon(p, PackedVector2Array(h.poly)) and float(h.floor_y) + 6.5 > up:
-					hid += 1.0
-			if PlotField.height(p.x, p.y) > up:
-				hid += 1.0
-		if hid < least:
-			least = hid
-			best = yaw
-	return best
+## Look at it from the side where one sees most of its ground past the houses. d = metres away, pitch = degrees down (steeper where the houses stand close).
+func see(own: Dictionary, d: float, pitch: float) -> void:
+	var spots := []
+	for F in own.floors:
+		var tri := Geometry2D.triangulate_polygon(F.poly)
+		for i in range(0, tri.size(), 3):
+			spots.append(f._v3((F.poly[tri[i]] + F.poly[tri[i + 1]] + F.poly[tri[i + 2]]) / 3.0, float(F.y) + 0.2))
+	var mid := Vector3.ZERO
+	for q in spots:
+		mid += q / spots.size()
+	var best := [-1.0, 0.0, pitch]
+	for up: float in [pitch, pitch + 10.0, pitch + 20.0]:
+		for k in 24:
+			QA.look(m, mid, k * 15.0, -up, d)
+			m.cam.force_update_transform()
+			var seen := 0.0
+			for q in spots:
+				if not f.house_between(q):
+					seen += 1.0 / spots.size()
+			seen -= (up - pitch) * 0.012 + 0.001 * absf(k - 2.0)
+			if seen > best[0]:
+				best = [seen, k * 15.0, up]
+	QA.look(m, mid, best[1], -best[2], d)
 
 
 func run(m_) -> void:
@@ -51,7 +54,9 @@ func run(m_) -> void:
 		var q := spot(g)
 		m.sun_follows = false
 		m._set_time(15.0)
-		QA.look(m, f._v3(q, PlotField.height(q.x, q.y)), side_of(q, 34.0, 42.0), -42.0, 34.0)
+		var l: Dictionary = G.ground.look(q, 1.0e6)
+		G.ground.plan(l)
+		see(l, 38.0, 42.0)
 		await frames(20)
 		f.finish_steps()
 		f._hover = q
@@ -61,7 +66,8 @@ func run(m_) -> void:
 		await QA.snap(m, out + "/tool.jpg")
 		print("Gaps: a picture tool")
 		G.close()
-	QA.prep(m, 15.0)
+	QA.prep(m, 14.0)
+	m.get_node("IslandMarks").visible = false
 	var made := []
 	for what in want:
 		var from: Array = small if G.Fills.cfg.fills[what].size == "small" else large
@@ -76,12 +82,19 @@ func run(m_) -> void:
 	f._hover_ok = false
 	f._draw_preview()
 	for own in made:
-		var q := spot(own)
-		var at: Vector3 = f._v3(q, PlotField.height(q.x, q.y))
 		for shot in [["far", 42.0, 45.0], ["near", 38.0, 13.0 if float(own.area) <= 15.0 else 22.0], ["card", 48.0, 10.0 if float(own.area) <= 15.0 else 17.0]]:
 			if not shot[0] in only:
 				continue
-			QA.look(m, at, side_of(q, shot[2], shot[1]), -shot[1], shot[2])
+			see(own, shot[2], shot[1])
 			await QA.snap(m, "%s/%s-%s.jpg" % [out, own.fill, shot[0]])
 			print("Gaps: a picture %s %s" % [own.fill, shot[0]])
+	if "before" in only:                                            # the same places without them
+		for own in made.duplicate():
+			G.Fills.drop(own)
+		f.refresh(false)
+		f.finish_steps()
+		await frames(10)
+		for own in made:
+			see(own, 22.0 if float(own.area) > 15.0 else 13.0, 38.0)
+			await QA.snap(m, "%s/%s-before.jpg" % [out, own.fill])
 	m.get_tree().quit()
