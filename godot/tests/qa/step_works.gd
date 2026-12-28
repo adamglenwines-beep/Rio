@@ -59,6 +59,7 @@ func town_words(books := true) -> String:                      # (not the books:
 	for tid in LiveFish.towns:
 		plans.append(LiveFish.towns[tid].get("plan"))
 	o["plan"] = hash(var_to_str(plans))
+	texts[1]["plan"] = var_to_str(plans)
 	return str(o)
 
 
@@ -88,6 +89,7 @@ func build_at(e: Array) -> void:
 	await press_at(P._in_at(spot_of(e)))
 
 
+var books0 := {}
 func wipe() -> void:
 	for w in Step.list.duplicate():
 		f.stairs().works.stop(w)
@@ -97,6 +99,12 @@ func wipe() -> void:
 		Ramps.drop(x)
 	for t in Towns.books:
 		Towns.book(int(t)).stock["stone"] = 60
+	if books0.is_empty():
+		books0 = Towns.books.duplicate(true)
+	for t in books0:                                           # (every try begins with the very same stores)
+		var B: Dictionary = Towns.books[t]
+		B.clear()
+		B.merge(books0[t].duplicate(true))
 	f.refresh(false)
 	f.finish_steps()
 	await calm()
