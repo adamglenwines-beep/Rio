@@ -458,7 +458,7 @@ func _own(A: Dictionary) -> void:
 	var G: Dictionary = Ramps.cfg.open
 	var strict := G.duplicate()
 	G.merge({"tilt": 3.0, "uneven": 3.0, "before": 4.0, "buried": 6.0, "wall_most": 12.0, "wet": -9.0}, true)
-	for kind in ["quay", "lane", "terrace"]:
+	for kind in QA.arg("own", "quay,lane,terrace").split(","):
 		var e := []
 		await tool_of(true, false)
 		for x in places(kind, 60, 2.0):
@@ -501,7 +501,10 @@ func _own(A: Dictionary) -> void:
 		await act.call()
 		await frames(8)
 		ok(made == 1 and Step.list.size() == 1 and shown()[1] == 1 and not f.stairs().Own.made[0].has("ramp"), "his own at a %s: begun, the steps stay meanwhile (%s)" % [kind, str(f.note)])
+		await later(full * 0.3)
+		print("Works: on the way: %d in the making (%s)" % [Step.list.size(), str(f.note)])
 		await done()
+		print("Works: at the end: %s, %s" % [str(f.note), str(f.stairs().Own.made).left(300)])
 		await frames(20)
 		await calm()
 		var b := town_words()
