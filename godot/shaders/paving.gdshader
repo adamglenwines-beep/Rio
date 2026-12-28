@@ -49,6 +49,23 @@ uniform float track_light = 0.12;      // how much paler a worn track is
 uniform float track_smooth = 0.5;      // how far a track's stones are worn toward one even colour
 uniform float skirt_gap = 2.0;         // no ragged edge within this many metres of an entrance
 
+// LOOK3, second round (28 Dec 2026), life = 1: large soft differences on a piazza's floor, never between one stone and the next: paler where people walk (from stall to stall, to the
+// stairs and the lanes), dirtier under the stalls and in a broad uneven band along the edge, a little moss on the side that lies in shade. Numbers: data/piazza_look.json calmer.life.
+// UV.x is less than nothing further in than the edge band: metres from it (the piazza's own rings say it; field_drawing.gd _draw_well).
+uniform float life = 0.0;
+uniform vec4 ways[24];                 // from a stall (x, z) to where one walks on from it (x, z)
+uniform int way_n = 0;
+uniform float way_w = 1.7;             // half the width of a trodden way, metres
+uniform float way_light = 0.1;         // how much paler it is
+uniform float rest_dark = 0.08;        // how much darker the floor is where few walk
+uniform float under_r = 1.9;           // how far round a stall's middle it is dirty, metres
+uniform float under_dark = 0.2;
+uniform float wide_m = 3.5;            // how far in the broad band along the edge reaches
+uniform float wide_dark = 0.2;
+uniform float cloud = 0.1;             // how much lighter or darker one part of the floor is than another
+uniform float moss = 0.3;
+uniform vec3 grime : source_color = vec3(0.9, 0.8, 0.66);   // what a darkened floor is multiplied by, so that dirt is brown and not grey
+
 // Y3 (26 Dec 2026), sandy = 1: this paving ends at open ground (scripts/sand_edge.gd). UV = how near two edges this spot is: 0 = `reach` inside, 1 = on the
 // edge, sand_far = on the outer side of the strip beyond it. Sand lies in the joints first, then over the low stones, then over all but a few; beyond the edge
 // where the sand lies nothing is drawn, so it is the ground itself that shows between the last stones. COLOR.g = how high the paving stands over the ground here
@@ -240,6 +257,28 @@ void fragment() {
 	float b2 = texture(noise_tex, wpos.xz * 0.047 + vec2(0.37, 0.11)).g;
 	col *= mix(0.90, 1.08, b1 * 0.65 + b2 * 0.35);
 	col = mix(col, col * vec3(1.05, 1.0, 0.92), smoothstep(0.45, 0.8, b2) * 0.5);
+	if (life > 0.5) {
+		float n1 = texture(noise_tex, wpos.xz * 0.031 + vec2(0.55, 0.29)).g - 0.5;
+		vec2 q = wpos.xz + vec2(b1 - 0.5, n1) * 2.4;                                 // no way runs straight
+		float walk = 0.0;
+		float under = 0.0;
+		for (int i = 0; i < way_n; i++) {
+			vec2 a = ways[i].xy;
+			vec2 ab = ways[i].zw - a;
+			vec2 d = q - a - ab * clamp(dot(q - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+			walk = max(walk, 1.0 - smoothstep(way_w * 0.2, way_w * 1.3, length(d)));
+			under = max(under, 1.0 - smoothstep(under_r * 0.35, under_r, length(wpos.xz - a) + n1 * 1.2));
+		}
+		walk = max(walk, tr) * (1.0 - under);
+		float band = smoothstep(-wide_m, 0.0, min(edge_uv.x, 0.0) + n1 * wide_m * 0.9);
+		band *= 1.0 - 0.85 * walk;
+		float dirty = under * under_dark + band * wide_dark + (1.0 - walk) * (1.0 - band) * rest_dark - n1 * 2.0 * cloud;
+		col *= mix(vec3(1.0), grime, clamp(dirty * 2.5, 0.0, 1.0)) * (1.0 - max(dirty, -0.1)) * (1.0 + way_light * walk);
+		// moss: on the south side, where what stands beside the piazza throws its shade on it; most in the joints
+		vec2 out_dir = track_n > 0 ? normalize(wpos.xz - tracks[0].zw + vec2(0.001)) : vec2(0.0);
+		float damp = band * smoothstep(0.0, 0.8, out_dir.y) * smoothstep(-0.08, 0.14, n1 + (b2 - 0.5) * 0.5) * (1.0 - walk);
+		col = mix(col, weed_col * (0.75 + 0.5 * wn), damp * moss * mix(0.45, 1.0, m.b));
+	}
 	col *= mix(1.0, COLOR.r, vertex_shade);
 	col = mix(col, ground, sand);
 	ALBEDO = col;
