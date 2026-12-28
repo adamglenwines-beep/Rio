@@ -440,31 +440,6 @@ static func _take(list: Array, n: int, good := "") -> Array:
 	return out
 
 
-## The same, the freshest first and none landed before day `from`: seafood that is to be good still when its boat is there.
-static func _take_fresh(list: Array, n: int, good: String, from: int) -> Array:
-	var out := []
-	for i in range(list.size() - 1, -1, -1):
-		var b: Array = list[i]
-		if n <= 0 or food_of(b) != good or int(b[1]) < from:
-			continue
-		var t := mini(n, int(b[0]))
-		out.append([t, int(b[1])] if b.size() < 3 else [t, int(b[1]), str(b[2])])
-		b[0] = int(b[0]) - t
-		n -= t
-		if int(b[0]) <= 0:
-			list.remove_at(i)
-	return out
-
-
-## How many crates of a food lie here that were landed on day `from` or later.
-static func held_fresh(T: Dictionary, key: String, good: String, from: int) -> int:
-	var n := 0
-	for b in T.places.get(key, []):
-		if food_of(b) == good and int(b[1]) >= from:
-			n += int(b[0])
-	return n
-
-
 ## T5: the food of a crate (the old lists hold fish only).
 static func food_of(b: Array) -> String:
 	return str(b[2]) if b.size() >= 3 else "fish"
@@ -954,7 +929,7 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array[LiveDay
 			var n := 0
 			for g in e.goods:
 				if n < e.most:
-					items.append_array(_take(T.places[e.from], e.most - n, g) if e.fresh < 0 else _take_fresh(T.places[e.from], e.most - n, g, e.fresh))
+					items.append_array(_take(T.places[e.from], e.most - n, g))
 					n = _sum(items)
 			if items.is_empty():
 				continue
@@ -995,7 +970,7 @@ static func _goes_round(T: Dictionary, D: LiveDay, e: LiveDay.Way, c: WhoCarries
 	var items := []
 	for q in got:
 		var o: LiveDay.Way = q[0]
-		items.append(_take(T.places[o.from], int(q[1]), o.good) if o.fresh < 0 else _take_fresh(T.places[o.from], int(q[1]), o.good, o.fresh))
+		items.append(_take(T.places[o.from], int(q[1]), o.good))
 		_cap_note(T, o.to, o.good, "sent", int(q[1]))
 		StockLive.sent(T, o, items[-1])
 		if not o.cap.is_empty():                                 # (as in _store_legs)
@@ -1041,8 +1016,6 @@ static func wanted(T: Dictionary, e: LiveDay.Way, D: LiveDay) -> int:
 		n = mini(n, maxi(0, e.fill - D.have(e.to).get(e.good, 0) - D.on_road(e.to_key)))   # (StockLive.wanted)
 		if n <= 0:
 			D.sated[e.to_key] = true                               # (step 5: all that is wanted there lies there or is on its way: not asked again until something changes)
-		if n > 0 and e.fresh >= 0:
-			n = mini(n, held_fresh(T, e.from, e.good, e.fresh))
 		if n > 0 and e.keep_back > 0:                            # step 5: what the player keeps back stays
 			n = mini(n, StockLive.spare(T, e.good, e.keep_back))
 	return n
@@ -1608,13 +1581,6 @@ static func close_day(T: Dictionary) -> Dictionary:
 	for g in T.get("had", {}):
 		(goods.get_or_add(g, {}) as Dictionary)["kept_in"] = int(T.had[g])
 	var whole := T.has("had")
-	if whole:                                                 # (what the families buy of each food in a day: BoatsLive leaves them so much)
-		var sells: Dictionary = T.get_or_add("sells", {})
-		for g in RealCarry.cfg.fish.foods:
-			var last: Array = sells.get_or_add(g, [])
-			last.append(int((goods.get(g, {}) as Dictionary).get("bought", 0)))
-			if last.size() > int(BoatsLive.cfg().sells_days):
-				last.pop_front()
 	T["had"] = now
 	T["told"] = {}
 	var of: Dictionary = T.get("told_of", {})

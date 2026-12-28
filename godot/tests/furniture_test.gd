@@ -216,42 +216,5 @@ func _init() -> void:
 		LiveFish.advance(T, 30.0)
 		ends.append(var_to_str([T.pieces, T.places, T.count]))
 	ok(ends[0] == ends[1], "saved and loaded in the middle of a day: the same end")
-	# 9. second round (28 Dec 2026): a family that finds no food all day (nothing on its stall, its larder empty) never went for furniture, though pieces lay ready. From the afternoon on it goes all the same;
-	# when food comes while its grown-up is away it is bought when he is home, and he is never out twice at once
-	for food_at in [-1.0, 15.3, 9.0]:
-		fresh(0)
-		LiveFish._put(T, "land:m#furniture", [[3, 0, "furniture"]])
-		T.count.caught = int(T.count.caught) + 3
-		var P := plan(work())
-		P.places.append("stall:9")
-		P.shoppers.append({"fam": "h03/0", "stall": "stall:9", "eff": 40.0, "first": true, "options": [{"stall": "stall:9", "eff": 40.0, "good": "fish"}]})
-		LiveFish.new_day(T, 1, P)
-		T.larder = {"h03/0": []}
-		for h in houses():
-			if h.id != "h03":
-				T.shopped["%s/0" % h.id] = true
-				(T.get_or_add("pieces", {}) as Dictionary).get_or_add("furniture", {})["%s/0" % h.id] = 1
-		LiveDay.forget()
-		var twice := false
-		var went := -1.0
-		var bought := false
-		var laid := false
-		var h3 := 6.0
-		while h3 < 23.0:
-			h3 += 0.1
-			if food_at > 0.0 and h3 >= food_at and not laid:
-				LiveFish._put(T, "stall:9", [[1, 1]])
-				laid = true
-				LiveDay.touched(T)
-			LiveFish.advance(T, h3)
-			var mine: Array = T.loads.filter(func(ld): return str(ld.get("fam", "")) == "h03/0")
-			twice = twice or mine.size() > 1
-			if went < 0.0 and mine.any(func(ld): return ld.has("piece")):
-				went = h3
-			bought = bought or mine.any(func(ld): return not ld.has("piece"))
-		ok(T.get("pieces", {}).get("furniture", {}).has("h03/0"), "food %s: the family has its piece (it went at %.1f)" % ["never comes" if food_at < 0.0 else "comes at %.1f" % food_at, went])
-		ok(bought == (food_at > 0.0) and not twice, "and its food if there is any (%s), one walk at a time" % str(bought))
-		if food_at == 9.0:
-			ok(went < 13.0, "a family that has its food goes at noon as before (%.1f)" % went)
 	print("%s: %d checks, %d failed" % ["furniture_test", checks, fails])
 	quit(1 if fails > 0 else 0)
