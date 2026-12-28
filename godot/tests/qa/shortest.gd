@@ -60,7 +60,7 @@ func _look(tid: int, T: Dictionary, ld: Dictionary) -> int:
 	for x in T.plan.landings:
 		if "land:" + str(x.house) == from:
 			L = x
-	if L.is_empty() or f.deliver_key(hid, g) != "":
+	if L.is_empty() or f.deliver_key(hid, g, tid) != "":
 		return 0
 	S.n += 1
 	S.crates += int(ld.n)
