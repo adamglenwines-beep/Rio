@@ -104,6 +104,42 @@ class Build:
             ns.append(m if round_ is None else unit(p - round_) * soft + m * (1 - soft) + UP * 0.25)
         s.add(vs, ns, uv, [tint] * len(vs), [(0, 1, 3), (0, 3, 2)] + ([(2, 3, 5), (2, 5, 4)] if len(rows) == 3 else []), slot)
 
+    def leaf(s, cell, foot, yaw, lean, long, curl=1.0, cup=0.3, tint=1.0, dark=0.6, round_=None, soft=0.45, wide=1.0):
+        """A large leaf of its own (vegetables): it leaves its foot at the angle `lean` (from the level) towards `yaw` and turns over by `curl` up to its tip; cup: how far its edges stand up; dark: its foot."""
+        R = CELLS[cell]["rows"]; k = long / FREE; d = V(math.cos(yaw), math.sin(yaw), 0); x = V(-d[1], d[0], 0)
+        mid = [(R[1][q] + R[2][q]) / 2 for q in range(3)]; rows = [[R[0], R[1], mid, R[2]], [R[0], R[1], R[2]], [R[0], R[2]]][s.lod]
+        if s.lod == 2:
+            l, r = min(q[1] for q in R), max(q[2] for q in R); rows = [[R[0][0], l, r], [R[2][0], l, r]]
+        cols = [(0, 0.5, 1), (0, 1), (0, 1)][s.lod]; vs, ns, uv, cs, fs = [], [], [], [], []; p = np.array(foot, float); h0 = rows[0][0]; c = len(cols)
+        for h, l, r in rows:
+            u = (h - R[0][0]) / (R[2][0] - R[0][0]); a = lean - curl * u; step = (h - h0) * k; b = lean - curl * max(0, u - 0.5 * (h - h0) / (R[2][0] - R[0][0]))
+            p = p + (d * math.cos(b) + UP * math.sin(b)) * step; h0 = h; n = UP * math.cos(a) - d * math.sin(a); w = (r - l) * k * wide
+            for q in cols:
+                e = abs(q - 0.5) * 2; at = p + x * (l + (r - l) * q - 0.5) * k * wide + n * cup * w * 0.5 * e * e
+                m = unit(n - x * (q - 0.5) * 2 * cup); vs.append(at); ns.append(m if round_ is None else unit(unit(at - round_) * soft + m * (1 - soft) + UP * 0.15)); uv.append(s.uv(cell, l + (r - l) * q, h))
+                g = dark + (1 - dark) * min(1, u * 1.7); cs.append(tuple(min(1, g * t) for t in (tint if isinstance(tint, tuple) else (tint,) * 3)))
+        for j in range(len(rows) - 1):
+            for i in range(c - 1):
+                q = j * c + i; fs += [(q, q + 1, q + c + 1), (q, q + c + 1, q + c)]
+        s.add(vs, ns, uv, cs, fs, "")
+
+    def fruit(s, cell, at, r, segs, rings, tint=1.0, above=False, flat=1.0, turn=0.0):
+        """A round fruit with its picture laid on from the front and from behind (above: from above)."""
+        vs, ns, uv, cs, fs = [], [], [], [], []
+        for j in range(rings + 1):
+            a = math.pi * j / rings
+            for i in range(segs):
+                b = TAU * i / segs + turn; d = V(math.sin(a) * math.cos(b), math.sin(a) * math.sin(b), math.cos(a)); X = d[0] * math.cos(turn) + d[1] * math.sin(turn); Y = d[1] if above else d[2]
+                vs.append(at + V(d[0] * r, d[1] * r, d[2] * r * flat)); ns.append(d); uv.append(s.uv(cell, 0.5 + 0.40 * (d[0] if above else X), 0.45 + 0.40 * Y)); cs.append(tint * (0.7 + 0.3 * (d[2] * 0.5 + 0.5)))
+        for j in range(rings):
+            for i in range(segs):
+                q, w = j * segs + i, j * segs + (i + 1) % segs
+                if j > 0:
+                    fs.append((q, w + segs, w))
+                if j < rings - 1:
+                    fs.append((q, q + segs, w + segs))
+        s.add(vs, ns, uv, cs, fs, "solid")
+
     def ball(s, cell, at, r, segs, rings, tint=1.0, slot="solid", low=-1.0, turn=None, tile=1.0):
         """A round body (r = its three half-sizes), from the height `low` (-1 = its foot, 0 = its waist) up. turn: 3 directions."""
         X, Y, Z = turn or (V(1, 0, 0), V(0, 1, 0), UP)
@@ -818,6 +854,72 @@ def doorstep_pots():
     return {f"{w}_{k}": make(w, x0, k) for w, x0 in (("Narrow", 0.80), ("Wide", 1.02)) for k in ("Pair", "Bay", "Jumble")}
 
 
+# ---------------------------------------------------------------- the vegetable plot (scripts/gap_plants.gd takes these; feet at the bottom centre, sizes as before)
+def veg_cabbage(b, r, cell="cabbage", size=1.0):
+    b.fruit("cabbage_heart" if cell == "cabbage" else "lettuce", V(0, 0, 0.105 * size), 0.082 * size, [8, 6, 5][b.lod], [4, 3, 2][b.lod], tint=0.95 if cell == "cabbage" else 0.7, above=True, turn=r.uniform(0, TAU))
+    mid = V(0, 0, -0.12)
+    for ring, (n, sz, lean, curl, cup, k) in enumerate([(8, 0.31, 0.62, 0.95, 0.28, 0.80), (6, 0.25, 1.05, 0.75, 0.42, 0.93), (4, 0.185, 1.42, 0.35, 0.60, 1.0)]):
+        if b.lod == 2:
+            if ring == 2:
+                continue
+            n -= 2; sz *= 0.95
+        for i in range(n):
+            q = sz * size * r.uniform(0.88, 1.12)
+            pic = cell if cell == "lettuce" or ring < 2 else "cabbage_heart"
+            yaw = TAU * i / n + ring * 0.4 + r.uniform(-0.15, 0.15); o = [0.02, 0.035, 0.05][ring] * size
+            b.leaf(pic, V(math.cos(yaw) * o, math.sin(yaw) * o, 0.015 + ring * 0.012), yaw, lean + r.uniform(-0.12, 0.12), q, curl * r.uniform(0.7, 1.2), cup, tint=tone(r, k * r.uniform(0.9, 1.05) * (0.88 if cell == "lettuce" else 1)), dark=0.5, round_=mid, wide=1.12 if cell == "cabbage" else 1.25)
+
+
+def veg_lettuce(b, r):
+    veg_cabbage(b, r, "lettuce", 0.74)
+
+
+def veg_chard(b, r):
+    n = [15, 13, 9][b.lod]
+    for i in range(n):
+        q = (i + 0.5) / n; yaw = i * 2.39996 + r.uniform(-0.3, 0.3); o = 0.012 + 0.05 * q
+        b.leaf("chard", V(math.cos(yaw) * o, math.sin(yaw) * o, -0.01), yaw, 1.50 - 0.42 * q + r.uniform(-0.1, 0.1), r.uniform(0.35, 0.46) * (1.0 - 0.10 * q), 0.80 * r.uniform(0.6, 1.3), 0.30, tint=tone(r, r.uniform(0.68, 0.86)), dark=0.85, round_=V(0, 0, 0.05), soft=0.3, wide=1.35 if b.lod < 2 else 1.7)
+
+
+def veg_basil(b, r):
+    m = At(z=0.09); rx, h = 0.135, 0.20
+    head(b, m, rx * 0.8, h * 0.8, dark=0.8, low=-0.5)
+    leaves(b, r, m, rx, h, 34, "basil_sprig", 0.115, low=-0.35, droop=-0.2, face_up=0.8, bend=0.2, many="basil_sprig", dark=0.65, tint=0.86)
+    if b.lod == 0:
+        leaves(b, r, m, rx * 1.02, h, 30, "basil", 0.075, low=-0.4, dark=0.7, tint=0.86, face_up=0.7)
+
+
+def climber(b, r, foot, top, n, cell, long, wide, near=0.03):
+    """Leaves all the way up a cane."""
+    n = [n, int(n * 0.45), int(n * 0.24)][b.lod]; long *= [1, 1.4, 1.95][b.lod]
+    for i in range(n):
+        t = 0.05 + 0.95 * (i + r.random()) / n; yaw = i * 2.39996 + r.uniform(-0.5, 0.5); o = V(math.cos(yaw), math.sin(yaw), 0); at = foot + (top - foot) * t; q = long * r.uniform(0.75, 1.2) * (1.12 - 0.3 * t)
+        b.card(cell, at + o * near * r.uniform(0.3, 1.2), o * 0.9 - UP * r.uniform(0.1, 0.9), o * 0.55 + UP * 0.8 + jit(r, 0.35), q, tint=tone(r, r.uniform(0.66, 0.92)), bend=0.4, round_=at - UP * 0.1, soft=0.5, simple=b.lod > 0, wide=wide)
+
+
+def veg_tomato(b, r):
+    b.tube("bark", [V(0, 0, -0.02), V(0.006, 0, 1.17)], [0.015, 0.011], [5, 4, 3][b.lod], tint=1.0)
+    climber(b, r, V(0, 0, 0.13), V(0, 0, 1.12), 78, "tomato_leaf", 0.205, 1.15)
+    for i in range([10, 7, 5][b.lod]):
+        yaw = i * 2.1 + r.uniform(-0.4, 0.4); q = 0.040 * r.uniform(0.8, 1.15) * [1, 1.05, 1.3][b.lod]
+        b.fruit("tomato" if r.random() < 0.7 else "tomato_orange", V(math.cos(yaw) * 0.115, math.sin(yaw) * 0.115, r.uniform(0.22, 0.88)), q, [7, 5, 4][b.lod], [4, 3, 2][b.lod], flat=0.9, turn=yaw + math.pi / 2)
+
+
+def veg_beans(b, r):
+    top = V(0, 0, 1.72)
+    for a in range(3):
+        o = V(math.cos(TAU * a / 3), math.sin(TAU * a / 3), 0); foot = o * 0.24
+        b.tube("bark", [foot - UP * 0.02, top - o * 0.03 + UP * 0.06], [0.014, 0.010], [5, 4, 3][b.lod], tint=0.95)
+        climber(b, r, foot + (top - foot) * 0.06, top, 44, "bean_leaf", 0.155, 1.1, near=0.035)
+        for i in range([9, 5, 2][b.lod]):
+            t = r.uniform(0.15, 0.85); yaw = r.uniform(0, TAU); q = V(math.cos(yaw), math.sin(yaw), 0); at = foot + (top - foot) * t + q * 0.06
+            b.card("beans", at - UP * 0.13, UP, q + UP * 0.1, 0.14 * [1, 1.2, 1.5][b.lod], tint=r.uniform(0.9, 1.0), round_=at - q * 0.2, simple=b.lod > 0)
+
+
+def vegetables():
+    return {k + str(i): (lambda b, f=f, k=k, i=i: f(b, random.Random("%s%d" % (k, i)))) for k, f in (("chard", veg_chard), ("tomato", veg_tomato), ("cabbage", veg_cabbage), ("beans", veg_beans), ("lettuce", veg_lettuce), ("basil", veg_basil)) for i in range(3)}
+
+
 WALLED = {"pot_cluster", "wall_pot", "windowbox_flowers", "doorstep_pots", "balcony_pots", "balcony_rail_boxes"}          # nothing of these may stand in the wall behind them
 PIECES = [pot_geranium, pot_flowers, bowl_flowers, urn_flowers, pot_herbs, pot_succulents, pot_tree, pot_ivy, pot_painted, pot_cluster, step_pots, wall_pot, windowbox_flowers, sill_pots, balcony_rail_boxes, balcony_pots, doorstep_pots]
 
@@ -884,6 +986,10 @@ def main():
         inv = {k: n for n, k in SLOTS.items() if k not in (0, 3)}
         E["slots"] = sorted({inv[int(round(c[3] * 15))] for L in made.values() for c in L[0].c if int(round(c[3] * 15)) in inv}); E["tris"] = E["tris_unique"] = sum(len(L[0].f) for L in made.values())
         al = [size(L[0]) for L in made.values()]; E["size_m"] = {k: (min if k == "min_z" else max)(q[k] for q in al) for k in al[0]}
+    if not only or "vegetables" in only:                      # (no props of their own: not in the manifest)
+        made = {v: make("vegetables", q) for v, q in vegetables().items()}; write(os.path.join(DIR, "vegetables.glb"), made)
+        for v, L in made.items():
+            print("%-20s %-18s tris %5d %5d %5d   size %s" % ("vegetables", v, *[len(b.f) for b in L], list(size(L[0]).values())))
     json.dump(M, open(MANIFEST, "w"), indent=1)
 
 
