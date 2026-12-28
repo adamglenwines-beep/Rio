@@ -577,7 +577,7 @@ His words: "Can you improve the graphic capabilities of those 3D assets? But may
   4. Kept for the computer, not in the saved game. A bad setting can never lock him out: "Back to as now" is always there.
   5. What looks wrong or saves nothing is left out. Pictures of each level beside each other, from his usual height, for him to judge.
   - **Done when:** each setting really changes what the graphics card has to do (counted here; timed on his PC), works with real clicks, and is there again after a restart.
-- [ ] **AS1 · go · Better plants and objects.** After N14 with N15 is out (same files). His pictures: private repo, `briefs/better-assets-2026-12-28/` (Gemini's redrawing of our own 40 pieces: the look to aim for, not to be copied into the public repo).
+- [ ] v1.499 so far **AS1 · go · Better plants and objects.** After N14 with N15 is out (same files). His pictures: private repo, `briefs/better-assets-2026-12-28/` (Gemini's redrawing of our own 40 pieces: the look to aim for, not to be copied into the public repo).
   1. **Order:** potted flowers and vegetables, then the pots' clay, then wood, wicker and iron, then the green bench and the table with chairs (older shape). Those that look right already (stone bench, barrel, lemon basket, fish crate, rope, lemon tree) stay.
   2. **How:** leaves and petals as cut-out pictures on simple shapes, as the lemon tree has; surfaces painted here or from free (CC0) photos already in the project. Wood somewhat lighter and more bleached by the sun than in Gemini's pictures. The cactus of pot group C has pads that hang in the air: mend.
   3. **No heavier than today:** each piece at most as many triangles as now, few materials, timed old against new; then on his PC.
