@@ -3,8 +3,6 @@
  "on": true,
  "levels": [0.34, 0.67],
  "bed": {"half": 0.53, "front": -0.13, "back": -1.80, "floor": 0.848},
- "hand_about": "HC1: the hand cart of the dockhouse's men (scripts/hand_carts.gd), in the frame of its model (the shafts along +z), metres: half = half the width inside its bed, floor = its floor, mid = the middle of the bed along it; axle_y = the height of the axle (and the size of a wheel), wheel_x = what lies further out than this, within the rim, is a wheel; shaft_y, shaft_z = where the shafts are held. The goods are the ones above, made smaller by half over bed.half. level_room = how much more it holds than one trip, for how full it looks.",
- "hand": {"half": 0.34, "floor": 0.64, "mid": 0.085, "axle_y": 0.48, "wheel_x": 0.375, "shaft_y": 0.575, "shaft_z": 1.42, "level_room": 1.6},
  "default": {"parts": [{"prop": "crate", "variant": "Closed", "scale": 1.0}], "turn": 90, "grid": [2, 0.47, 0.68, 0.40], "n": [1, 3, 6], "lean": 3},
  "goods": {
   "stone": {"parts": [{"prop": "stone_block", "scale": 0.44, "colours": {"Stone": [0.50, 0.47, 0.42]}}], "turn": 0, "grid": [2, 0.51, 0.36, 0.25], "n": [2, 6, 13], "lean": 7},

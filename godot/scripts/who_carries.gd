@@ -3,10 +3,10 @@ extends RefCounted
 ## O11 step 1 (28 Dec 2026): the ONE place that decides who carries: for every way of every good. Rules only, no drawing. Nobody else writes T.busy (tests/who_carries_test.gd reads the scripts and
 ## fails on it). Numbers: data/real_carry.json carriers and loads.
 ##
-## The carriers of a way are GROUPS: [{"ids": [names], "kind": person / child / mule / cart / handcart, "room": how much of this good one of them takes, "may"}]. Everybody in a group is alike, so the first who is
+## The carriers of a way are GROUPS: [{"ids": [names], "kind": person / child / mule / cart, "room": how much of this good one of them takes, "may"}]. Everybody in a group is alike, so the first who is
 ## free goes. The order of the groups counts where two would leave equally full.
 ## A carrier's name: "p1:<house>", "c2:<house>" the family; "m1:<house>" a mule given to it; "porter:3", "mule:town:0", "cart:0" the town's; "mule:store:12:0" a mule given to a store house;
-## "s1:<house>" the family that keeps a stall; "dock:0" a man of the dockhouse (step 7): with his hand cart or by hand (HC1).
+## "s1:<house>" the family that keeps a stall; "dock:0" a man of the dockhouse (step 7).
 ##
 ## The rule (RC2; Adam): of the free carriers the one who would leave fullest goes; equally full, the bigger load. Part full only when nothing more is coming and nobody lighter who is free could take it full;
 ## O11: while the lighter ones are out, only from a third of a load on (live_goods part_full).
@@ -25,19 +25,6 @@ class Crew extends RefCounted:
 	var may := 0                             # O12: 1 = the player prefers this kind on this way, 0 = it may go like any other
 	var help := false
 	var person := false
-	var full := 0                            # from so many crates on he counts as fully laden: `room`, but with a hand cart (HC1) what he would carry by hand
-	var eff := 0.0                           # HC1: how far it is for him, and
-	var other := []                          # [room, eff] of the same men by hand (or with their carts), where both ways lead there; [] = there is no choice
-
-	## HC1: do these bring all n crates there sooner than the same men the other way (more a trip, or a shorter way)?
-	func sooner(n: int) -> bool:
-		var mine := _takes(n, room, eff)
-		var theirs := _takes(n, other[0], other[1])
-		var l := float(RealCarry.cfg.handcart.longer)
-		return mine <= theirs * l if kind == "handcart" else mine * l < theirs
-
-	func _takes(n: int, r: int, e: float) -> float:              # there and back for every trip but the last, which is over when it is there
-		return float(2 * ceili(ceilf(float(n) / maxf(1.0, r)) / ids.size()) - 1) * e
 
 
 ## The same carriers, whatever they carry and wherever: who of them is free is looked up once a moment, however many ways ask.
@@ -83,7 +70,6 @@ static func _add(out: Array, T: Dictionary, ids: Array, kind: String, good: Stri
 		pools[name] = g.pool
 	g.kind = kind
 	g.room = LiveFish.load_of(kind, good)
-	g.full = g.room if kind != "handcart" else mini(g.room, LiveFish.load_of("person", good))
 	g.help = help
 	g.person = kind == "person"
 	out.append(g)
@@ -203,17 +189,9 @@ static func _of_link(T: Dictionary, li: Dictionary, may: Dictionary, pools: Dict
 	_add(out, T, li.get("keep", []), "person", good, way, false, pools)   # O11 step 9: whoever keeps the stall fetches for it too, and nothing else
 	if bool(li.get("dock", false)):                            # step 7: to or from the quay: the dockhouse's own men, before the town's people
 		var men := []
-		var names := _many("dock:%d", int(T.plan.get("dock", {}).get("men", 0)))
-		if li.has("hand_cart"):                                # HC1: each has a hand cart, where one can go: li.hand_cart = how far it is that way
-			_add(men, T, names, "handcart", good, way, false, pools)
-		if men.is_empty() or float(li.eff) < float(li.hand_cart):   # (by hand only where that is any shorter)
-			_add(men, T, names, "person", good, way, false, pools)
+		_add(men, T, _many("dock:%d", int(T.plan.get("dock", {}).get("men", 0))), "person", good, way, false, pools)
 		for g: Crew in men:
 			g.pool.dock = T
-			g.eff = float(li.hand_cart) if g.kind == "handcart" else float(li.eff)
-		if men.size() == 2:
-			men[0].other = [men[1].room, men[1].eff]
-			men[1].other = [men[0].room, men[0].eff]
 		out = men + out
 	if str(li.get("late", "")) != "":                          # step 7: nobody comes to the quay: the family that is to sell it
 		_add(out, T, ["s1:" + str(li.late)], "person", good, way, true, pools)
@@ -302,11 +280,9 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 	var lightest := 1 << 30                                    # and that anybody here takes, free or not
 	var own := n
 	for g: Crew in groups:
-		var r := g.full
+		var r := g.room
 		if not more.is_empty():
 			n = _with(own, g, more)
-		if not g.other.is_empty() and not g.sooner(n):                  # HC1
-			continue
 		if r <= 0 or (not helped and g.help and (n < r or g.person)):
 			continue
 		if r < lightest:
@@ -320,11 +296,9 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 	var fill := 0.0
 	var part := float(GoodsLive.cfg().get("part_full", 0.3333))
 	for g: Crew in groups:
-		var room := g.full
+		var room := g.room
 		if not more.is_empty():
 			n = _with(own, g, more)
-		if not g.other.is_empty() and not g.sooner(n):
-			continue
 		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
 			continue
 		var take := mini(room, n)
@@ -339,23 +313,13 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 					continue
 				D = null
 		var f := float(take) / float(room)
-		if best == null or f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and g.room > best.room):
+		if best == null or f > fill + 0.0001 or (absf(f - fill) <= 0.0001 and room > best.room):
 			best = g
 			fill = f
 	return best
 
 
 # ---------------------------------------------------------------- who is out
-
-## HC1: does he go the way a cart goes, without steps?
-static func rolls(kind: String) -> bool:
-	return kind == "cart" or kind == "handcart"
-
-
-## HC1: how many of these crates count for the dockhouse's day: with a hand cart no more than he would have taken by hand, so that he goes as often as before and brings more.
-static func counts(kind: String, n: int, good: String) -> int:
-	return mini(n, maxi(1, LiveFish.load_of("person", good))) if kind == "handcart" else n
-
 
 ## He sets off with n crates and is back at `until`.
 static func goes(T: Dictionary, id: String, until: float, n := 0) -> void:
