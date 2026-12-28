@@ -1,5 +1,5 @@
 AT='/home/user/wt/tall'
 DATA=''
-LIMIT=2400
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/tall/turns.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/tall/turns.sh' '/tmp/claude-0/s/694582732614/scratchpad/tall/base_time.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/tall/f_new_game.log' 'timeout' '1500' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd' '--nopics')
