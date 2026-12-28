@@ -830,6 +830,21 @@ static func _elsewhere(T: Dictionary, e: LiveDay.Land, n: int, D: LiveDay, t: fl
 		if n <= 0:
 			break
 		n -= maxi(0, _went_near(T, e, s, n, D, t))
+	while n > 0 and not e.far.is_empty() and WhoCarries.any_free(T, e.groups, t):   # what is left goes to the stall that has least of it, as the store houses send it on without a bound too
+		var best := []
+		for s in e.far:
+			var has: int = D.have(s[1]).get(e.good, 0) + D.on_road(s[1] + "|" + e.good)
+			if _cap_left(T, s[1], e.good, "sent") > 0 and (best.is_empty() or has < int(best[0])):
+				best = [has, s]
+		if best.is_empty():
+			break
+		var c := WhoCarries.choose(T, e.groups.filter(func(g): return g.kind != "cart" and not WhoCarries.is_given(g)), n, not bool(e.L.get("landed", false)), t, t - since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h) - 0.0001)
+		if c == null:
+			break
+		var k := mini(mini(n, c.room), _cap_left(T, best[1][1], e.good, "sent"))
+		_cap_note(T, best[1][1], e.good, "sent", k)
+		_send(T, _take(T.places[e.key], k), e.key, best[1][1], float(best[1][0]), c.kind, WhoCarries.first_free(T, c, t), t, {"at": e.L.at})
+		n -= k
 	StoreRules.waits(T, D, e.to, e.good, e.key)
 
 

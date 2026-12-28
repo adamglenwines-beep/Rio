@@ -641,6 +641,31 @@ func _do(s: Dictionary) -> String:
 	return "the plan has a step the script does not know: %s" % str(s.do)
 
 
+var _store_full := {}                       # SH1: a town -> for how many days its makers have had to wait for room in its store houses
+
+## SH1: the player's reflex when a store house's card says that it is full: raise it a level; when all are at the top, one more beside it (data: reflex.store).
+func _more_room(tid: int, S: Dictionary) -> void:
+	if S.is_empty():
+		return
+	var n := 0
+	for w in CarryNow.waiting(LiveFish.towns.get(tid, {})):
+		if str(w.why) in ["full", "rest"] and str(w.good) in S.goods:
+			n += int(w.n)
+	_store_full[tid] = int(_store_full.get(tid, 0)) + 1 if n >= int(S.crates) else 0
+	if int(_store_full[tid]) < int(S.days):
+		return
+	var all := []
+	for sv in field.services:
+		if str(sv.kind) == "store_house" and int(sv.get("town", 0)) == tid and not sv.has("site"):
+			all.append(sv)
+	for sv in all:
+		if not field.store_cost(sv).is_empty():
+			if int(Towns.book(tid).purse) >= int(S.keep_coin) and field.raise_store(sv) == "":
+				_say("%s: %d crates waited for room %d days running: a store house is raised to level %d" % [str(Towns.book(tid).name), n, int(S.days), int(sv.level)])
+				_store_full[tid] = 0
+			return
+
+
 var _salt_idle := {}                        # a town -> for how many days its salting house has had nothing to salt
 
 
@@ -659,6 +684,7 @@ func _reflex() -> void:
 				break
 		var short: bool = not BuildLive.late(int(tid)).is_empty() or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))   # (O11 step 6: a building site for which nobody has come for a long time; step 9: so many crates waited at dusk)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
+		_more_room(int(tid), R.get("store", {}))
 		if short:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
 		var stables := 0

@@ -2823,6 +2823,7 @@ func _place_gone(i: int) -> void:
 	var went := LiveFish.place_gone(i, best, other)
 	for kk in ["store", "stall", "salt"]:                       # O12: and nothing he has decided names it any more
 		Choices.gone(Towns.book(int(services[i].get("town", 0))), Choices.name_at(kk, services[i].at))
+	StoreRules.gone(Towns.book(int(services[i].get("town", 0))), Choices.name_at("store", services[i].at))   # SH1
 	_say_gone(str(Households.cfg.services[kind].name) if Households.cfg.services.has(kind) else kind, went[0], went[1], str(other.get("*", "")) != "")
 
 
