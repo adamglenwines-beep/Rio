@@ -76,7 +76,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	T["changed"] = true
 	if NewTime.on:                                            # T1: a trip can run into the next day: whoever is still out stays out
 		for ld in T.loads:
-			if str(ld.get("who", "")) == "shopper":
+			if str(ld.get("who", "")) == "shopper" and not ld.has("piece"):   # (O16: who fetches furniture)
 				T.shopped[str(ld.fam)] = true
 	T.plan = {}                                               # a new day: every boat goes out again
 	for ld in T.loads:                                        # L6: the day's hours start again: what is under way keeps its time
@@ -115,7 +115,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	if NewTime.on:                                            # T2: no meal hour: every family eats at sunrise
 		var still := []
 		for ld in T.loads:                                    # a shopper still on the way home counts as home
-			if str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "home":
+			if str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "home" and not ld.has("piece"):
 				_larder_add(T, str(ld.fam), ld.items)
 			else:
 				still.append(ld)
@@ -534,6 +534,8 @@ static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
 		WorksLive.moment(T, t, D)                                  # O11 steps 5, 6, 7: what works, building sites and boats do at hours of their own
 	BuildLive.moment(T, t, D)
 	BoatsLive.moment(T, t, D)
+	if not D.piece_hours.is_empty():
+		Furniture.moment(T, t, D)                                # O16
 	# 1. boats land where they park; the family keeps its own share first
 	if t >= D.lands_next:
 		D.lands_next = INF
@@ -1190,6 +1192,8 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 	var P: Dictionary = T.plan
 	var to := str(ld.to)
+	if ld.has("piece"):                                       # O16
+		return Furniture.arrived(T, ld)
 	if str(ld.who) == "shopper":
 		if str(ld.leg) == "out":                                # at the stall: the fish set aside is picked up
 			T.waiting[to] = maxi(0, int(T.waiting.get(to, 0)) - 1)

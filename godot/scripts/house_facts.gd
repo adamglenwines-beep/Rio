@@ -66,7 +66,7 @@ static func build(inp_in: Dictionary) -> Dictionary:
 	# --- tax and people
 	var tax := 0
 	for fam in fams:
-		tax += int((inp.get("rent", {}) as Dictionary).get(str(fam.band), 0))
+		tax += Coin.of_family(fam)
 	out["tax"] = {"n": tax, "words": str(W.tax_week if bool(inp.get("new_time", false)) else W.tax_day) % tax}
 	var P: Dictionary = inp.get("people", {"adults": 2, "children": 2})
 	var nf := fams.size()
