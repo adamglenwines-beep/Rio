@@ -3059,6 +3059,8 @@ func tool_hint() -> String:
 		t = edit_hint()
 	elif tool == "logistics":                                 # R1
 		t = ramps().hint() if not stairs().on else stairs().hint()
+	elif tool == "gaps":                                      # N14, N15
+		t = gaps().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -3118,6 +3120,8 @@ func _status() -> void:
 			t += "\n" + note
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint() + ("\n" + note if note != "" else "")
+	elif tool == "gaps":                                      # N14, N15
+		t = gaps().hint() + ("\n" + note if note != "" else "")
 	elif tool == "logistics":                                 # R1
 		t = (ramps().hint() if not stairs().on else stairs().hint()) + ("\n" + note if note != "" else "")
 	else:
