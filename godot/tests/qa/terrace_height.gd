@@ -408,7 +408,9 @@ func _do_beside() -> void:
 			await _cam(spot + v[1][0], v[1][1], v[1][2], v[1][3])
 			await _shot("%s_%s" % [tag, v[0]])
 		_bare(false)
+	await _tool("select")                                      # (the wash of what grows where goes with the tool)
 	await views.call("old")
+	await _tool("terrace")
 	await _cam(spot, 60, -60, 70)
 	for i in [2, 0]:
 		await P._in_press("Terrace_Height") if not T().reshape else null
