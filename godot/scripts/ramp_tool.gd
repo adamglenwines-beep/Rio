@@ -1154,7 +1154,7 @@ func click() -> void:
 	if not F.is_empty() and t in [str(words().undone), str(words().undone_off), str(words().made), str(words().made_alone), str(words().made_lane)]:
 		_offers = {}
 		FreezeLog.cause("steps and ramps")
-		f.refresh(false)
+		f.refresh(false, true)
 	if f.game_ui:
 		f.game_ui.toast(t)
 	_shown = "?"                                               # (the strip goes on saying what is under the pointer)

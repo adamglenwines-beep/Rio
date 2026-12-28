@@ -500,15 +500,21 @@ func walk_facts() -> Dictionary:
 		return _walk
 	var marks := _walk_marks()
 	if marks != _walk_seen or _walk.is_empty():
+		var _fn := FreezeLog.now()
 		_walk_seen = marks
 		_point_uses_here()
 		feet().look()                                          # P1: what is dry, before anybody asks
 		_lane_heights()
+		_fn = FreezeLog.fine("map: dry, lane heights", _fn)
 		var lanes := _hh_lanes()
+		_fn = FreezeLog.fine("map: lanes", _fn)
 		var svs := _hh_services()
+		_fn = FreezeLog.fine("map: piazzas and quays", _fn)
 		var pz := Households.piazzas_of(svs)
 		feet().look_walls()                                    # P1: and which houses by the sea it goes round
+		_fn = FreezeLog.fine("map: walls", _fn)
 		var key := hash([Households.map_key(lanes, pz), feet().solid_key] + ([walls_walk] if walls_walk > 0 else []))
+		FreezeLog.fine("map: key", _fn)
 		if _walk.is_empty() or key != int(_walk.walk_key):     # another map: what was worked out on the last one goes
 			_own_maps = {}
 			_land_ways = {}
@@ -3176,7 +3182,9 @@ func outlines() -> Meets:
 	var key := Meets.key_of(self)
 	if _outlines == null or key != _outlines_key:
 		_outlines_key = key
+		var _fn := FreezeLog.now()
 		_outlines = Meets.new(self)
+		FreezeLog.fine("record of outlines", _fn)
 	return _outlines
 
 
@@ -3191,7 +3199,9 @@ func meets() -> Meets:
 	var key := hash([_outlines_key, _lane_ys_key, hash(lane_ys), Ramps.version, _lanes_open(), _standing_no])
 	if _meets == null or key != _meets_key:
 		_meets_key = key
+		var _fn := FreezeLog.now()
 		_meets = Meets.new(self)
+		FreezeLog.fine("record of meetings", _fn)
 		if edge_memo[0].size() > _meets.surf.size():                # (not at every record: a redraw makes two or three before all edges are asked for, and forgot them each time)
 			edge_memo = [{}, edge_memo[0]]
 	return _meets

@@ -817,8 +817,11 @@ func click() -> void:
 	else:
 		build(F)
 	_shown = "?"
+	var _fn := FreezeLog.now()
 	f._draw_preview()
+	_fn = FreezeLog.fine("click: under the pointer", _fn)
 	f._status()
+	FreezeLog.fine("click: words", _fn)
 
 
 static func _back_of(m: Dictionary) -> int:
@@ -869,7 +872,7 @@ func _give_back(m: Dictionary, share: float) -> int:
 func _changed(t: String) -> void:
 	_ghost_for = 0
 	FreezeLog.cause("steps and ramps")
-	f.refresh(false)
+	f.refresh(false, true)
 	_say(t)
 
 

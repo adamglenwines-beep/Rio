@@ -190,6 +190,7 @@ func run(m_) -> void:
 			A[kind] = places(kind)
 			if A[kind].is_empty():
 				print("Stop: no place at %s" % KINDS[kind])
+	f.stairs().patience_ms = float(f.stairs().Own.cfg.patience)
 	FreezeLog.fine_on = true
 	m.get_tree().process_frame.connect(tick)
 	Growth.speed = "paused" if QA.has("words") else "slow"
