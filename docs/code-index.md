@@ -1538,43 +1538,44 @@ godot/scripts/facade.gd:424 static func expand_bay(id: String, u: float, v: floa
 ```
 
 ## godot/scripts/fault_report.gd
-20.6 KB, 553 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
+22.3 KB, 584 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
 ```
-godot/scripts/fault_report.gd:39 static func ready() -> void
-godot/scripts/fault_report.gd:46 static func start(m: Node3D, f: PlotField) -> FaultReport
-godot/scripts/fault_report.gd:60 func _first() -> void
-godot/scripts/fault_report.gd:69 func _exit_tree() -> void
-godot/scripts/fault_report.gd:77 func _settle() -> void
-godot/scripts/fault_report.gd:85 func _input(e: InputEvent) -> void
-godot/scripts/fault_report.gd:105 func _shortcut_input(e: InputEvent) -> void
-godot/scripts/fault_report.gd:110 func _unhandled_input(e: InputEvent) -> void
-godot/scripts/fault_report.gd:116 func _clicked(e: InputEventMouseButton) -> void
-godot/scripts/fault_report.gd:131 func _ground(at: Vector2)
-godot/scripts/fault_report.gd:136 func _tool() -> String
-godot/scripts/fault_report.gd:140 static func _control_words(c: Control) -> String
-godot/scripts/fault_report.gd:147 func take() -> void
-godot/scripts/fault_report.gd:171 func _open() -> void
-godot/scripts/fault_report.gd:211 func _icon() -> TextureRect
-godot/scripts/fault_report.gd:223 func close(keep: bool) -> void
-godot/scripts/fault_report.gd:247 func _process(delta: float) -> void
-godot/scripts/fault_report.gd:263 func say(words: String) -> void
-godot/scripts/fault_report.gd:293 static func folder() -> String
-godot/scripts/fault_report.gd:298 func _new_folder() -> String
-godot/scripts/fault_report.gd:310 static func _write(to: String, words: String, taken: Dictionary) -> void
-godot/scripts/fault_report.gd:336 func _facts() -> Dictionary
-godot/scripts/fault_report.gd:367 func _pointed(at: Vector2) -> String
-godot/scripts/fault_report.gd:391 func _switches() -> Array
-godot/scripts/fault_report.gd:406 func _changed_switches() -> PackedStringArray
-godot/scripts/fault_report.gd:421 static func is_report(dir: String) -> bool
-godot/scripts/fault_report.gd:426 static func unpacked() -> Array
-godot/scripts/fault_report.gd:436 static func menu_tip() -> String
-godot/scripts/fault_report.gd:441 static func menu_words() -> String
-godot/scripts/fault_report.gd:446 func pack() -> String
-godot/scripts/fault_report.gd:462 func _zip(todo: Array) -> String
-godot/scripts/fault_report.gd:486 static func asked() -> String
-godot/scripts/fault_report.gd:494 static func find(what: String) -> String
-godot/scripts/fault_report.gd:526 static func fact(dir: String, key: String) -> String
-godot/scripts/fault_report.gd:534 static func open_from_start(m: Node3D, f: PlotField) -> bool
+godot/scripts/fault_report.gd:40 static func ready() -> void
+godot/scripts/fault_report.gd:47 static func start(m: Node3D, f: PlotField) -> FaultReport
+godot/scripts/fault_report.gd:61 func _first() -> void
+godot/scripts/fault_report.gd:70 func _exit_tree() -> void
+godot/scripts/fault_report.gd:78 func _settle() -> void
+godot/scripts/fault_report.gd:86 func _input(e: InputEvent) -> void
+godot/scripts/fault_report.gd:106 func _shortcut_input(e: InputEvent) -> void
+godot/scripts/fault_report.gd:111 func _unhandled_input(e: InputEvent) -> void
+godot/scripts/fault_report.gd:117 func _clicked(e: InputEventMouseButton) -> void
+godot/scripts/fault_report.gd:132 func _ground(at: Vector2)
+godot/scripts/fault_report.gd:137 func _tool() -> String
+godot/scripts/fault_report.gd:141 static func _control_words(c: Control) -> String
+godot/scripts/fault_report.gd:148 func take() -> void
+godot/scripts/fault_report.gd:172 func _open() -> void
+godot/scripts/fault_report.gd:212 func _icon() -> TextureRect
+godot/scripts/fault_report.gd:224 func close(keep: bool) -> void
+godot/scripts/fault_report.gd:250 func keep_light(shot: Image, before: Image) -> void
+godot/scripts/fault_report.gd:261 func _process(delta: float) -> void
+godot/scripts/fault_report.gd:281 func say(words: String) -> void
+godot/scripts/fault_report.gd:311 static func folder() -> String
+godot/scripts/fault_report.gd:316 func _new_folder() -> String
+godot/scripts/fault_report.gd:328 static func _write(to: String, words: String, taken: Dictionary) -> void
+godot/scripts/fault_report.gd:357 func _facts() -> Dictionary
+godot/scripts/fault_report.gd:389 func _pointed(at: Vector2) -> String
+godot/scripts/fault_report.gd:413 func _switches() -> Array
+godot/scripts/fault_report.gd:428 func _changed_switches() -> PackedStringArray
+godot/scripts/fault_report.gd:445 static func is_report(dir: String) -> bool
+godot/scripts/fault_report.gd:450 static func unpacked() -> Array
+godot/scripts/fault_report.gd:460 static func menu_tip() -> String
+godot/scripts/fault_report.gd:465 static func menu_words() -> String
+godot/scripts/fault_report.gd:471 func pack(only := [], name_ := "fault-reports") -> String
+godot/scripts/fault_report.gd:487 func _zip(todo: Array, name_ := "fault-reports") -> String
+godot/scripts/fault_report.gd:511 static func asked() -> String
+godot/scripts/fault_report.gd:519 static func find(what: String) -> String
+godot/scripts/fault_report.gd:551 static func fact(dir: String, key: String) -> String
+godot/scripts/fault_report.gd:559 static func open_from_start(m: Node3D, f: PlotField) -> bool
 ```
 
 ## godot/scripts/fertility.gd
@@ -3690,6 +3691,49 @@ godot/scripts/levelling.gd:142 static func wants_steps(drop: float) -> bool
 godot/scripts/levelling.gd:148 static func wants_wall(drop: float) -> bool
 ```
 
+## godot/scripts/light_set.gd
+4.4 KB, 123 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with six sliders. Here: where they stand and what they do to the light's numbers;
+```
+godot/scripts/light_set.gd:17 static func ready() -> void
+godot/scripts/light_set.gd:32 static func own() -> Dictionary
+godot/scripts/light_set.gd:37 static func sound(d: Variant) -> Dictionary
+godot/scripts/light_set.gd:45 static func put(which: String, v: float) -> void
+godot/scripts/light_set.gd:50 static func moved() -> bool
+godot/scripts/light_set.gd:55 static func now() -> Dictionary
+godot/scripts/light_set.gd:61 static func read() -> void
+godot/scripts/light_set.gd:70 static func write() -> void
+godot/scripts/light_set.gd:79 static func told(d := at) -> String
+godot/scripts/light_set.gd:91 static func share(hgt: float) -> float
+godot/scripts/light_set.gd:97 static func over(sh: Dictionary, hgt: float) -> Dictionary
+godot/scripts/light_set.gd:115 static func _tint(two: Array, v: float) -> Color
+godot/scripts/light_set.gd:121 static func haze(density: float, hgt: float) -> float
+```
+
+## godot/scripts/light_sliders.gd
+10.4 KB, 322 lines. LOOK1 (28 Dec 2026): the panel with the six light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his town while he
+```
+godot/scripts/light_sliders.gd:20 static func start(m: Node3D, f: PlotField) -> void
+godot/scripts/light_sliders.gd:32 func _exit_tree() -> void
+godot/scripts/light_sliders.gd:37 func _into_test_tools() -> void
+godot/scripts/light_sliders.gd:57 func open() -> void
+godot/scripts/light_sliders.gd:64 func close() -> void
+godot/scripts/light_sliders.gd:71 func _build() -> void
+godot/scripts/light_sliders.gd:115 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
+godot/scripts/light_sliders.gd:125 func _row(to: Control, k: String) -> void
+godot/scripts/light_sliders.gd:170 func _track(colours: Array) -> StyleBoxTexture
+godot/scripts/light_sliders.gd:191 func _picture(on: Control, k: String) -> void
+godot/scripts/light_sliders.gd:219 func _moved(v: float, k: String) -> void
+godot/scripts/light_sliders.gd:228 func _done() -> void
+godot/scripts/light_sliders.gd:235 func swap() -> void
+godot/scripts/light_sliders.gd:243 func _input(e: InputEvent) -> void
+godot/scripts/light_sliders.gd:251 func _hold_if_low() -> void
+godot/scripts/light_sliders.gd:256 func _hold() -> void
+godot/scripts/light_sliders.gd:262 func _let_go() -> void
+godot/scripts/light_sliders.gd:271 func _process(_d: float) -> void
+godot/scripts/light_sliders.gd:279 func _show() -> void
+godot/scripts/light_sliders.gd:298 func keep() -> void
+```
+
 ## godot/scripts/lime.gd
 2.7 KB, 75 lines. M4: lime (rules only, no drawing). A lime kiln burns stone with wood into lime, a stored
 ```
@@ -3929,78 +3973,78 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-150.5 KB, 3126 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+150.8 KB, 3129 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:125 func _ready() -> void
-godot/scripts/main.gd:267 func play(file: String) -> Object
-godot/scripts/main.gd:276 func _tex(name: String) -> Texture2D
-godot/scripts/main.gd:282 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
-godot/scripts/main.gd:311 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
-godot/scripts/main.gd:323 func _set_parallax(mode: int) -> void
-godot/scripts/main.gd:329 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
-godot/scripts/main.gd:345 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
-godot/scripts/main.gd:358 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
-godot/scripts/main.gd:422 func _plot_field(wall_shader: Shader) -> void
-godot/scripts/main.gd:692 func _valley_ground(mat: Material) -> void
-godot/scripts/main.gd:779 func _island_ground(mat: Material) -> void
-godot/scripts/main.gd:893 func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material, rock := PackedByteArray(), own := {}) -> ArrayMesh
-godot/scripts/main.gd:899 func island_tile_parts(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, rock: PackedByteArray, walled: Dictionary, own: Dictionary) -> Array
-godot/scripts/main.gd:951 func island_tile_mesh(made: Array, mat: Material, wall_mat: Material) -> ArrayMesh
-godot/scripts/main.gd:990 func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, cc: int, drop: float, mat: Material, rock := PackedByteArray()) -> ArrayMesh
-godot/scripts/main.gd:1028 func _other_island(i: int, mat: Material, wall_mat: Material) -> void
-godot/scripts/main.gd:1081 func _island_views() -> void
-godot/scripts/main.gd:1156 func _chart_look() -> void
-godot/scripts/main.gd:1206 func _far_islands() -> void
-godot/scripts/main.gd:1234 func _sea_rocks_draw() -> void
-godot/scripts/main.gd:1286 func _sea_rock_mat() -> StandardMaterial3D
-godot/scripts/main.gd:1300 func _island_boulders() -> void
-godot/scripts/main.gd:1347 func marks_on_new_ground(i: int, r: Rect2) -> void
-godot/scripts/main.gd:1366 func _island_marks() -> void
-godot/scripts/main.gd:1484 func _map_fade() -> void
-godot/scripts/main.gd:1505 static func map_disc(kind: String, col: Color) -> Texture2D
-godot/scripts/main.gd:1545 func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void
-godot/scripts/main.gd:1570 func terrace_icons() -> void
-godot/scripts/main.gd:1596 func map_icon_under(pos: Vector2) -> String
-godot/scripts/main.gd:1615 func _water_numbers(m: ShaderMaterial) -> void
-godot/scripts/main.gd:1694 func _shore_bake() -> void
-godot/scripts/main.gd:1759 func _floor_light() -> void
-godot/scripts/main.gd:1805 func _depth_bake(w: int, h: int) -> ImageTexture
-godot/scripts/main.gd:1839 func _hill_switched() -> void
-godot/scripts/main.gd:1850 func _stone_switched(what: String) -> void
-godot/scripts/main.gd:1927 func _shore_switch() -> void
-godot/scripts/main.gd:1959 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
-godot/scripts/main.gd:1997 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
-godot/scripts/main.gd:2076 func _hill_normal(g: Array, x: float, z: float) -> Vector3
-godot/scripts/main.gd:2091 func _clip_k(poly: Array, level: float, side: float) -> Array
-godot/scripts/main.gd:2108 func _vine_look() -> void
-godot/scripts/main.gd:2121 func _rock_look() -> void
-godot/scripts/main.gd:2171 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
-godot/scripts/main.gd:2273 func _crag_slope(p: Vector2) -> Vector3
-godot/scripts/main.gd:2284 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
-godot/scripts/main.gd:2300 func _valley_boulders() -> void
-godot/scripts/main.gd:2332 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
-godot/scripts/main.gd:2351 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
-godot/scripts/main.gd:2360 func _materials() -> void
-godot/scripts/main.gd:2420 func _environment() -> void
-godot/scripts/main.gd:2491 func _rock_fill(day: float) -> void
-godot/scripts/main.gd:2504 func _shadow_reach() -> void
-godot/scripts/main.gd:2522 func _apply_time() -> void
-godot/scripts/main.gd:2626 func _sky_paint() -> void
-godot/scripts/main.gd:2639 func _sky_seen() -> bool
-godot/scripts/main.gd:2646 func _corner_shade() -> void
-godot/scripts/main.gd:2659 func _rebuild() -> void
-godot/scripts/main.gd:2667 func _set_time(h: float) -> void
-godot/scripts/main.gd:2672 func _process(delta: float) -> void
-godot/scripts/main.gd:2716 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:2729 func _apply_lighting() -> void
-godot/scripts/main.gd:2758 func _say_switches() -> void
-godot/scripts/main.gd:2765 func _ui() -> void
-godot/scripts/main.gd:3018 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:3059 func _palette_env() -> void
-godot/scripts/main.gd:3080 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:3088 func _palette_sky() -> void
-godot/scripts/main.gd:3106 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:3120 func _exit_tree() -> void
+godot/scripts/main.gd:268 func play(file: String) -> Object
+godot/scripts/main.gd:277 func _tex(name: String) -> Texture2D
+godot/scripts/main.gd:283 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
+godot/scripts/main.gd:312 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
+godot/scripts/main.gd:324 func _set_parallax(mode: int) -> void
+godot/scripts/main.gd:330 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
+godot/scripts/main.gd:346 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
+godot/scripts/main.gd:359 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
+godot/scripts/main.gd:423 func _plot_field(wall_shader: Shader) -> void
+godot/scripts/main.gd:693 func _valley_ground(mat: Material) -> void
+godot/scripts/main.gd:780 func _island_ground(mat: Material) -> void
+godot/scripts/main.gd:894 func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material, rock := PackedByteArray(), own := {}) -> ArrayMesh
+godot/scripts/main.gd:900 func island_tile_parts(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, rock: PackedByteArray, walled: Dictionary, own: Dictionary) -> Array
+godot/scripts/main.gd:952 func island_tile_mesh(made: Array, mat: Material, wall_mat: Material) -> ArrayMesh
+godot/scripts/main.gd:991 func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, cc: int, drop: float, mat: Material, rock := PackedByteArray()) -> ArrayMesh
+godot/scripts/main.gd:1029 func _other_island(i: int, mat: Material, wall_mat: Material) -> void
+godot/scripts/main.gd:1082 func _island_views() -> void
+godot/scripts/main.gd:1157 func _chart_look() -> void
+godot/scripts/main.gd:1207 func _far_islands() -> void
+godot/scripts/main.gd:1235 func _sea_rocks_draw() -> void
+godot/scripts/main.gd:1287 func _sea_rock_mat() -> StandardMaterial3D
+godot/scripts/main.gd:1301 func _island_boulders() -> void
+godot/scripts/main.gd:1348 func marks_on_new_ground(i: int, r: Rect2) -> void
+godot/scripts/main.gd:1367 func _island_marks() -> void
+godot/scripts/main.gd:1485 func _map_fade() -> void
+godot/scripts/main.gd:1506 static func map_disc(kind: String, col: Color) -> Texture2D
+godot/scripts/main.gd:1546 func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void
+godot/scripts/main.gd:1571 func terrace_icons() -> void
+godot/scripts/main.gd:1597 func map_icon_under(pos: Vector2) -> String
+godot/scripts/main.gd:1616 func _water_numbers(m: ShaderMaterial) -> void
+godot/scripts/main.gd:1695 func _shore_bake() -> void
+godot/scripts/main.gd:1760 func _floor_light() -> void
+godot/scripts/main.gd:1806 func _depth_bake(w: int, h: int) -> ImageTexture
+godot/scripts/main.gd:1840 func _hill_switched() -> void
+godot/scripts/main.gd:1851 func _stone_switched(what: String) -> void
+godot/scripts/main.gd:1928 func _shore_switch() -> void
+godot/scripts/main.gd:1960 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
+godot/scripts/main.gd:1998 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
+godot/scripts/main.gd:2077 func _hill_normal(g: Array, x: float, z: float) -> Vector3
+godot/scripts/main.gd:2092 func _clip_k(poly: Array, level: float, side: float) -> Array
+godot/scripts/main.gd:2109 func _vine_look() -> void
+godot/scripts/main.gd:2122 func _rock_look() -> void
+godot/scripts/main.gd:2172 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
+godot/scripts/main.gd:2274 func _crag_slope(p: Vector2) -> Vector3
+godot/scripts/main.gd:2285 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
+godot/scripts/main.gd:2301 func _valley_boulders() -> void
+godot/scripts/main.gd:2333 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
+godot/scripts/main.gd:2352 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
+godot/scripts/main.gd:2361 func _materials() -> void
+godot/scripts/main.gd:2421 func _environment() -> void
+godot/scripts/main.gd:2492 func _rock_fill(day: float) -> void
+godot/scripts/main.gd:2505 func _shadow_reach() -> void
+godot/scripts/main.gd:2523 func _apply_time() -> void
+godot/scripts/main.gd:2629 func _sky_paint() -> void
+godot/scripts/main.gd:2642 func _sky_seen() -> bool
+godot/scripts/main.gd:2649 func _corner_shade() -> void
+godot/scripts/main.gd:2662 func _rebuild() -> void
+godot/scripts/main.gd:2670 func _set_time(h: float) -> void
+godot/scripts/main.gd:2675 func _process(delta: float) -> void
+godot/scripts/main.gd:2719 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:2732 func _apply_lighting() -> void
+godot/scripts/main.gd:2761 func _say_switches() -> void
+godot/scripts/main.gd:2768 func _ui() -> void
+godot/scripts/main.gd:3021 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:3062 func _palette_env() -> void
+godot/scripts/main.gd:3083 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:3091 func _palette_sky() -> void
+godot/scripts/main.gd:3109 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:3123 func _exit_tree() -> void
 ```
 
 ## godot/scripts/map_layers.gd
