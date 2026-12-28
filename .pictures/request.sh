@@ -1,5 +1,6 @@
 AT='/home/user/wt/hours'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-hours'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/hours-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/hours/last.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/hours/last.sh')
+export QUIET='1500'
