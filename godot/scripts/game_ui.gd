@@ -600,16 +600,19 @@ func _key_hint(keys: Array, word: String, action: Callable, row: HBoxContainer =
 	box.add_child(l)
 
 
-## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing.
+## D3: the row of the Quay tool: its next stretch straight or curved (the one in hand is lit), and the keys of drawing. (BW1: the Breakwall tool's too.)
 func _quay_row() -> void:
+	var wall: bool = field.wall_drawing()
+	if wall:
+		Breakwall.ready()
 	var T: Dictionary = Quay.cfg.words
 	for c: bool in [false, true]:
-		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str(T.curved if c else T.straight), func(): field.quays().bend(c))
+		var b := _button(strip_cards, str(T.curved_button if c else T.straight_button), str((Breakwall.cfg.words if wall else T)["curved" if c else "straight"]), func(): field.quays().bend(c))
 		b.name = "Quay_curved" if c else "Quay_straight"
 		style_button(b, field.quays().curved == c)
 	_key_hint(["V"], str(T.swap), func(): field.quays().bend(not field.quays().curved), strip_cards)
-	_key_hint(["Enter", "Right-click"], "Finish", field.quays().finish, strip_cards)
-	_key_hint(["Backspace"], "Undo point", field.quays().undo, strip_cards)
+	_key_hint(["Enter", "Right-click"], "Finish", field.wall_finish if wall else field.quays().finish, strip_cards)
+	_key_hint(["Backspace"], "Undo point", field.wall_undo if wall else field.quays().undo, strip_cards)
 	_key_hint(["Esc"], "Give up", field.quays().again, strip_cards)
 
 
@@ -1226,7 +1229,7 @@ func _fill_strip() -> void:
 							gap.custom_minimum_size = Vector2(float(cfg.bar.set_gap), 0)
 							strip_cards.add_child(gap)
 						_tall_card(k, s, take).name = "Card_" + k
-			if not cards_open and field.quays().drawing() and Quay.on():
+			if not cards_open and (field.quays().drawing() and Quay.on() or field.wall_drawing()):
 				_quay_row()
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
