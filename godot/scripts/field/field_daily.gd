@@ -789,7 +789,7 @@ func lime_day(tid: int) -> void:
 		return
 	var b := Towns.book(tid)
 	var kilns := (b.get("kept", []) as Array).count("lime_kiln")
-	var r := Lime.burn(b.stock, kilns, b.get("limits", {}), b.get("reserves", {}))
+	var r := Lime.burn(b.stock, kilns, Limits.of(b).limits, b.get("reserves", {}))
 	b["kiln_last"] = r
 	if int(r.made) > 0:
 		Records.note(tid, "lime", "kiln_made", int(r.made))
@@ -842,7 +842,7 @@ func works_day(tid: int) -> void:
 	var b := Towns.book(tid)
 	if WorksLive.on() and LiveFish.towns.has(tid):           # O11 step 5: as for the kilns
 		return
-	var r := Works.day(b.stock, b.get("kept", []), b.get("limits", {}), b.get("reserves", {}))
+	var r := Works.day(b.stock, b.get("kept", []), Limits.of(b).limits, b.get("reserves", {}))
 	for kind in Works.cfg.works:                             # O7: the salting houses work at night, on what was carried there (Salting.take): their last night stays
 		if Works.on and Works.cfg.works[kind].has("takes_live") and (b.get("kept", []) as Array).has(kind):
 			r[kind] = b.get("works_last", {}).get(kind, {"n": 0, "made": {}, "used": {}, "idle": 0, "why": ""})

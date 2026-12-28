@@ -1355,6 +1355,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Mixed loads do not cost families.** The 5% fewer families came from one game each. Eight games with mixed loads and eight without, each with everybody walking a hair faster or slower, gave 114.2 families against 113.2 on day 90, and 41% cold against 42%. So it was chance; nothing was changed there. The number swings by about 5 families either way from one game to the next: one game proves nothing.
 - Numbers: `data/real_carry.json` (`sells_days`, `piece_anyway_h`). Checks: `tests/qa/fish_boat.gd`, `tests/qa/furniture_day.gd`, `boats_live_test`, `furniture_test`.
 
+## v1.514 · Furniture stops at 20
+- **Furniture stops at 20.** A furniture maker works until 20 pieces lie in the town, and then rests until some are taken. The number is the same
+  "Stop at" that other goods have on the Production screen: change it with − and +, or go below 10 to take it off. Every town starts with 20, and
+  what you set is saved. When only one or two pieces are missing, the last maker makes just those, with less timber.
+- **No more hidden timber rules for furniture.** The makers no longer slow down when the town has less than 60 timber, and no longer leave the last
+  8 for building. If you want timber kept for houses, set "Keep back" on timber on the Production screen: only that holds the furniture makers back.
+- Taken off, the limit is what it was for other goods: about three days of what the town uses.
+- **Worth knowing:** with plenty of timber nothing changes for your houses. In a town that is almost out of timber and has several furniture makers,
+  they now take each crate as it comes, and houses then wait for it. "Keep back" on timber, or fewer makers, leaves some for the houses.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
