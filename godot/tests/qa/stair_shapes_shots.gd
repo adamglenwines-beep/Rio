@@ -23,7 +23,7 @@ func run(m_) -> void:
 	f.stairs().patience_ms = 1000.0
 	f.ramps().on = false
 	f.stairs().pick(true)
-	QA.prep(m, 15.0)
+	QA.prep(m, float(QA.arg("hour", "15")))
 	f.preview_mi.visible = true
 	Growth.speed = "paused"
 	for one_ in QA.arg("set", SET).split(","):
@@ -55,17 +55,19 @@ func picture(kind: String, sh: Dictionary) -> void:
 	if F.is_empty():
 		print("Shapes: no place to see: %s (%d fit)" % [tag, all.size()])
 		return
-	var ui: CanvasLayer = m.get_node_or_null("UI")
-	if ui:
-		ui.visible = true
 	see(F, 14.0)
 	f.stairs().plan.begin(F)
 	for i in 14:
 		f.stairs().plan.step()
 	await frames(6)
+	f.game_ui.visible = true                                      # (of the interface only the pictures beside the stairs)
+	var box: Control = f.game_ui.get_node_or_null("StairsPanel")
+	if box != null:
+		box.visible = true
+	else:
+		print("Shapes WRONG: no pictures beside the stairs")
 	await shot(tag, "plan")
-	if ui:
-		ui.visible = false
+	f.game_ui.visible = false
 	f.stairs().plan.close()
 	if QA.has("half"):
 		Step.cfg()["secs"] = 60.0

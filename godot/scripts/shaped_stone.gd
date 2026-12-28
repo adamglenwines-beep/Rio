@@ -74,6 +74,8 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 static func _side(sw: StoneWall, mb: MeshBuilder, s: Dictionary, kind: String, W: Dictionary, PS: Dictionary, land: Callable, tint: Color, back: Color, works: StepLaying) -> void:
 	var high: float = float(W.high) if kind == "wall" else float(PS.cheek_rise)
 	var thick: float = float(W.thick) if kind == "wall" else float(PS.cheek_cap_depth)
+	if works == null and kind == "wall":                          # (under a sloping cap wedges of it are seen, as wide as a hand: stone in the shade, not brown mortar)
+		back = tint * Color(0.62, 0.58, 0.53)
 	var pts: Array = s.pts
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i][0]
