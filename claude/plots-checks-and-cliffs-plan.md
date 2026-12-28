@@ -628,7 +628,7 @@ His words: "Add anything that has enough information onto the end of code's run 
 - [ ] **LEAF1 · added by the run · Trees keep their leaves from far off.** From high up, at As now and lower levels, Godot's simpler copies strip leaves: the cypresses lose their foot. The new stone pine's cure for the other trees.
 - [ ] **DAYEND1 · added by the run · The stop at the end of a day** is longer since the store house (v1.510): in a town of 271 families about 0.40 s on day 2 after loading where it was 0.24 (cloud). Back to what it was, or shorter.
 - [x] not in the game **TREE1b · second round of TREE1** (Adam: "a second or third round" at the end; nothing else is left to start).
-- [ ] **LOOK2b · second round of LOOK2** (the same).
+- [x] v1.523 **LOOK2b · second round of LOOK2** (the same).
 - [ ] **LOOK3b · second round of LOOK3** (the same rule as TREE1b and LOOK2b).
 - [ ] **HC1 · go · Hand carts for the dockworkers (HANDCART).** 5 crates a trip, not up stairs (his words). Picks: every dockhouse worker has one, free with the dockhouse; where only stairs lead, he goes by hand with the load he has now. Use the model and the carts' rule that are there. Play the scripted game old against new and say what changes.
 - [x] v1.519 **WHY1 · go, but only the part nobody sees (WHY) · The finder of the first cause.** One place in the code that follows the chain from an unmet need to its first cause, with the test towns that each have one fault put in on purpose. If it is not sure, it says only what it knows. **No new screen, no new words on a card, no camera jump:** how it looks is drawn with him first. The production screen's "To fix it" may take its cause from it only if its look stays the same.
