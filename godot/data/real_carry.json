@@ -62,8 +62,7 @@
    "person",
    "child"
   ],
-  "porters_about": "K3 (26 Dec 2026): from the store houses to the stalls go all the people of the town without a trade of their own (the porters of the daily sum), at least live_fish.json porters (2) and at most porters_most. With two, the store house of a late town could not empty itself of all its foods in a day.",
-  "porters_most": 12,
+  "porters_about": "O11 (28 Dec 2026): from the store houses to the stalls go all the people of the town without a trade of their own (the porters of the daily sum), at least live_fish.json porters (2). There was a most of 12 until then.",
   "coming_soon_h": 1.0,
   "last_call_h": 0.75
  },
@@ -80,26 +79,68 @@
    "salted_fish"
   ]
  },
+ "live_stock": {"about": "O11 step 4 (28 Dec 2026): the goods of a town's stock lie as crates in its store houses (or on its loose heap) and are carried there from their makers' doors by somebody. goods: the names of the stock (wood is timber here; firewood is fuel, in live_goods). sold: those of them a stall sells from the stock, and how many crates lie on it: days = enough for days_out days of the families that buy there, share = a part of what the town has (trades.json stall_share), the rest waits for the trading ship. Whatever a building, a workshop or a boat needs still leaves the stock at once. [] = the stock is only a number, as before.",
+    "goods": ["stone", "wood", "clay", "tiles", "lime", "fibre", "flour", "salt", "salted_fish", "luxuries", "grain"], "sold": {"fibre": "days", "luxuries": "days", "salted_fish": "share"}, "days_out": 2.0},
+  "live_build": {"about": "O11 step 6 (28 Dec 2026): what is built is supplied by the town's own carriers, crate by crate (rules in scripts/build_live.gd). A house made bigger, a new home, a quay, pier, breakwall or terrace begun before all its stone was there, a new town by land: what it costs is set aside in the store house at once, and carried there. on = false: the goods are there the moment they are paid for. When nobody has come for works_live fetch_after_h hours, those who need it fetch it by hand (3 pieces or 1 stone): an adult of every family of the house, and where there is no house so many masons (masons). late_h = a site for which no carrier has come for so many hours counts as waiting for a carrier (records, and the scripted player who then buys mules): 14 = since yesterday afternoon.",
+  "on": true, "masons": 2, "late_h": 14.0},
+  "live_boats": {
+  "about": "O11 step 7 (28 Dec 2026): what a boat takes is brought to the quay by carriers before it sails, and what it lands lies there until it is fetched. on = off: at once, by the day's sum, as before. stock_from_hour: from this hour of the day before it sails stone, timber and all else of the stock is brought to the quay (above what routes.json and trade_post.json keep back). left_from_hour: from this hour what the town leaves over of the day's goods (food, wine ...) is brought there. fetch_after_h: food that has lain on a quay so long without anybody coming for it is fetched by the families themselves, and what a stall sells by the family that keeps the stall. A route by land: road_until_hour = nobody sets out later than this, road_loads = so many loads of one route are on the road at once at most. A dockhouse has one or two men of its own who carry to and from the quay: haul.json dockhouse. What a boat lands is on the quay after the time a fishing boat takes to unload in that water (calm.json unload_h: half an hour in open water, a quarter where it is calm).",
+  "on": true, "stock_from_hour": 13.0, "left_from_hour": 15.0, "fetch_after_h": 3.0, "road_until_hour": 14.0, "road_loads": 2
+ },
+ "live_goods": {
+  "about": "O11 step 3 (28 Dec 2026): the goods sold but not eaten that are carried live, a crate at a time, like the foods, by the names the records use: fuel = firewood (never write wood here: that is timber). A family takes one crate of each on the walk for its food, or from noon on without a walk; only what lies on the stall (or, in the smallest towns, at the maker's) can be bought. noon_step_h: the hours between one of these goods and the next at noon, so that they do not all fall in one moment. help_after_h: when nobody has come for a maker's crates for so long, the town's free people, mules and carts fetch them too; a full mule or cart load they fetch at once. part_full: a mule or cart leaves with no less than this share of its load while the lighter carriers are out. waited_h: what has waited so long in a place moves up one class (food, building materials, the rest).",
+  "goods": ["fuel", "wine", "oil", "pottery", "clothing"], "from_stock_about": "O11 step 4: bought like the others, but they come out of the town's stock (live_stock).", "from_stock": ["fibre", "luxuries"],
+  "noon_step_h": 0.1,
+  "help_after_h": 2.0,
+  "part_full": 0.3333,
+  "waited_h": 24.0,
+  "slice_about": "So many thousandths of a second at most are spent in one picture on one moment of the carriers' day (at dawn every family sets out at once), and on finding the ways after a lane has changed; the rest follows in the next picture. The day is the same either way.",
+  "slice_ms": 3.0
+ },
+ "works_live": {
+  "about": "O11 step 5 (28 Dec 2026): makers and works work from what lies at their own door, and carriers bring it from the store house: potters clay, clothing workshops fibre, bakers flour, kilns stone and timber, mills grain, salting houses salt, boatyards timber. days: so many days' needs lie there (only one day's as long as nothing is there, so that the first crates go round); a salting house has salt for one full night, a boatyard all the timber of its boats on order. fetch_after_h: when nobody has set out with some for so long (the night does not count), whoever needs it fetches it himself; at a kiln, a mill or a salting house the nearest house's family. class: what goes in the food's turn (1), because food is made of it; all others go in their good's own turn. words: a kiln's or mill's card, %s = the good. Claude's picks.",
+  "days": 2.0,
+  "fetch_after_h": 3.0,
+  "class": {"flour": 1, "grain": 1, "salt": 1},
+  "words": {"full": "the town held enough %s", "none": "no %s at its door"}
+ },
+ "waits": {
+  "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all who could are out; load = somebody waits for a full load; night; no_way = no lane; full = no room where it is to go.",
+  "red_after_h": 3,
+  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "night": "%d wait for morning", "no_way": "%d wait: no lane", "full": "%d wait: no room there"},
+  "rows": {"here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
+  "refresh_s": 0.5
+ },
  "card": {
   "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
   "click_px": 26,
   "who": {
-   "fisher": "A fisher",
-   "child": "A child of the fishing family",
-   "boat_mule": "The fishing family's mule",
+   "job": "{A} {job}",
+   "job_child": "{A} {job}'s child",
+   "job_mule": "The {job}'s mule",
+   "neighbour": "A neighbour",
+   "neighbour_child": "A neighbour's child",
    "store_mule": "A mule of the store house",
    "porter": "A porter",
    "seller": "From the stall's family",
    "cart": "A town cart",
    "shopper": "Out shopping",
-   "town_mule": "A mule of the town"
+   "town_mule": "A mule of the town",
+   "mason": "A mason",
+   "family": "Of the family that lives there",
+   "docker": "Works at the dockhouse"
   },
   "holding": "Carrying {n} of {room} ({good})",
   "empty": "Empty hands",
   "empty_cart": "Empty",
+  "heap": "the heap by the well",
+  "site": "a building site",
+  "workshop": "a workshop",
   "from": "From: {place}",
   "to": "To: {place}",
   "landing": "the boat",
+  "quay": "the quay",
+  "house_of": "the {job}'s house",
   "home": "home",
   "back": "On the way back",
   "market": "To buy food for the family"

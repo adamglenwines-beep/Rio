@@ -88,6 +88,24 @@ static func wants(site: Dictionary) -> Dictionary:
 	return out
 
 
+## O11 step 6: how much of what it wants is set aside for it, on its way, or lies there and is built in at dawn: site.coming = {good: n}.
+static func on_way(site: Dictionary, good := "") -> int:
+	var n := 0
+	for g in GOODS:
+		n += int(site.get("coming", {}).get(g, 0)) if good == "" or good == g else 0
+	return n
+
+
+## What it still lacks: what it wants less what is on its way.
+static func lacks(site: Dictionary) -> Dictionary:
+	var out := {}
+	var want := wants(site)
+	for g in want:
+		if int(want[g]) > on_way(site, g):
+			out[g] = int(want[g]) - on_way(site, g)
+	return out
+
+
 static func done(site: Dictionary) -> bool:
 	return wants(site).is_empty()
 
@@ -209,13 +227,15 @@ static func day(sites: Array, stock: Dictionary, left: Dictionary, carry: Callab
 	var gone := {}                                             # a material somebody before has taken some of -> their names
 	for g in GOODS:
 		may[g] = int(cfg.a_day)
+		for site in sites:                                       # (O11 step 6: what was set aside before and is not built in yet counts)
+			may[g] = maxi(0, int(may[g]) - on_way(site, g))
 	for i in sites.size():
 		var site: Dictionary = sites[i]
 		site.days = int(site.get("days", 0)) + 1
 		site["came"] = {}
 		site["why"] = ""
 		site.erase("why_who")
-		var want := wants(site)
+		var want := lacks(site)
 		for g in want:
 			var n := mini(int(want[g]), mini(int(left[g]), int(may[g])))
 			var why := ""
@@ -296,11 +316,17 @@ static func card(site: Dictionary, name: String, town: String, rest := "") -> St
 			t.append(str(W["in"]) % [str(g).capitalize(), int(site.get(g, 0)), int(site.price[g]), int(want.get(g, 0))])
 	if int(site.price.get("coin", 0)) > 0:
 		t.append(str(W.coin) % int(site.price.coin))
+	if BuildLive.orders.has(str(site.get("key", ""))):         # O11 step 8: what is put by, on its way and lies there stands under this, crate by crate (CarryRows)
+		if rest != "":
+			t.append(rest)
+		return "\n".join(t)
+	if on_way(site) > 0:
+		t.append(str(W.on_way) % words(site.coming))
 	if int(site.get("days", 0)) <= 0:
 		t.append(str(W.today))
 	elif not (site.get("came", {}) as Dictionary).is_empty():
 		t.append(str(W.came) % words(site.came))
-	else:
+	elif why_words(site, town) != "":                          # (O11 step 6: no reason: today's has just been set aside)
 		t.append(str(W.none) % why_words(site, town))
 	t.append(str(W.rest) % int(cfg.a_day) if rest == "" else rest)
 	return "\n".join(t)
