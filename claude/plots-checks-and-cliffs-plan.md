@@ -569,7 +569,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
 
 His words: "Can you improve the graphic capabilities of those 3D assets? But maybe it's time we added in settings to the game graphics. Please add this to the repo run, for this run. Thanks." Both are for this run (Claude's reading of "this").
 
-- [ ] **GS1 · go · Graphics settings in the Menu.** Beside the others at once: it touches the menu, the settings of the picture and little else. Claude's picks, list them in the handover:
+- [x] v1.494 **GS1 · go · Graphics settings in the Menu.** Beside the others at once: it touches the menu, the settings of the picture and little else. Claude's picks, list them in the handover:
   1. **Menu, "Graphics".** Ready-made levels (Low, Medium, High, and "As now", which is how the game looks today) and below them the single things: smoothness of edges, shadows (size, softness), size the picture is drawn at, effects of the picture (one by one, only those the game has), sea, how far off trees, plants, small things and people are drawn, most pictures a second, wait for the screen. Each works at once, with the picture in view, and says in a word what it costs ("heavy", "light").
   2. **"As now" stays the setting he starts with:** nothing he sees changes until he picks something. A level is advised for his card only after his PC has been measured (O15), and he decides.
   3. **A small counter** of pictures a second that he can switch on, so that he can see what a setting brings.

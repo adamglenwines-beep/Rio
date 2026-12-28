@@ -48,7 +48,8 @@ var test_filter: LineEdit
 var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
-var picture_btn: Button              # v1.273
+var picture_btn: Button              # Menu, Graphics
+var graphics_page: GraphicsPage      # GS1
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
@@ -317,13 +318,13 @@ func _top_bar() -> void:
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
-	if Quality.can():                                       # v1.273: how finely the picture is drawn
-		picture_btn = _button(mb, "Picture: " + Quality.name(), "How finely the picture is drawn. Full: the finest, the slowest. Smooth: nearly the same, much quicker. Smoothest: a little softer, without the soft dark in corners. Remembered for next time.", func():
-			Quality.next()
-			picture_btn.text = "Picture: " + Quality.name()
-			if field.picture_changed.is_valid():
-				field.picture_changed.call())
-		picture_btn.name = "PictureButton"
+	if Quality.can():                                       # GS1: the graphics settings, on a page of their own
+		Quality.ready()
+		graphics_page = GraphicsPage.new()
+		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
+		picture_btn.name = "GraphicsButton"
+		add_child(graphics_page)
+		graphics_page.setup(self)
 	_music_row(mb)
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
