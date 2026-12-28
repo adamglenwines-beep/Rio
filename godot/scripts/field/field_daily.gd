@@ -586,11 +586,13 @@ func harbour_sites_day() -> void:
 				for g in came:
 					s.site[g] = int(s.site.get(g, 0)) + int(came[g])
 					s.site.coming[g] = int(s.site.coming.get(g, 0)) - int(came[g])
+				if not came.is_empty():
+					s.site["why"] = ""
+				elif HarbourSite.on_way(s.site) > 0:                 # (what was asked yesterday is still on its way)
+					s.site["why"] = "carry"
 				for g in loads[i]:
 					ask_site(s, g, int(loads[i][g]))
 				s.site["came"] = came
-				if came.is_empty() and HarbourSite.on_way(s.site) > 0:
-					s.site["why"] = "carry"
 			for g in (loads[i] if not live else {}):
 				_into_site(s, g, int(loads[i][g]))
 			grew = grew or (HarbourSite.step(s.site) != steps[i] if not HarbourSiteView.by_stones(s) else (HarbourSite.share(s.site) > 0.0) != had[i])   # (K-quay: a quay's bed is dug with the first stone)

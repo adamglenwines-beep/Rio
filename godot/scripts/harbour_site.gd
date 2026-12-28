@@ -322,7 +322,7 @@ static func card(site: Dictionary, name: String, town: String, rest := "") -> St
 		t.append(str(W.today))
 	elif not (site.get("came", {}) as Dictionary).is_empty():
 		t.append(str(W.came) % words(site.came))
-	else:
+	elif why_words(site, town) != "":                          # (O11 step 6: no reason: today's has just been set aside)
 		t.append(str(W.none) % why_words(site, town))
 	t.append(str(W.rest) % int(cfg.a_day) if rest == "" else rest)
 	return "\n".join(t)
