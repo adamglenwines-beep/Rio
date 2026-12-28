@@ -3713,7 +3713,7 @@ func _lanes_of(isle_no: int, me: int, by_lane: Dictionary, J: Dictionary, met: M
 				E2.kind.fill(2)
 				E2.face = w[3]
 				edges.append(E2)
-			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw)
+			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y), hw, gaps().by_line(pts, hw + 2.0))
 	for pi in M.lanes:
 		_lane_looks.erase(pi)
 	_lane_looks.merge(looks)

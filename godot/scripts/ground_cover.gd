@@ -335,6 +335,7 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var n := poly.size()
+	var whole := PackedVector2Array(poly)                     # (Plots._inside is only right for shapes without hollow corners: grass stood in filled gaps)
 	var m0 := PlotField.map_spot(poly[0])
 	if is_inf(m0.x):
 		return [at, by]
@@ -344,7 +345,7 @@ func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array
 			if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells_z:
 				continue
 			var p := Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh
-			if Plots._inside(poly, p):
+			if Geometry2D.is_point_in_polygon(p, whole):
 				at.append(iz * _cells + ix)
 				by.append(int(clampf(inner, 0.0, 1.0) * 255.0))
 				continue
