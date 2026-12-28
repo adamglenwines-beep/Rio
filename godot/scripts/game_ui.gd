@@ -1579,6 +1579,8 @@ func _track_key_show() -> void:
 ## Where the plate "Paused" hangs: under the top bar, or under the words and the key of a good shown on the map (it covered them).
 func _under_track() -> float:
 	var y := float(cfg.sizes.bar_height) + 8.0
+	if field != null and field.deliver_view != null and field.deliver_view.is_open():   # O12: its own key hangs there
+		return y + DeliverView.KEY_HIGH + 4.0
 	if track_banner != null and track_banner.visible:
 		y += track_banner.get_combined_minimum_size().y + 6.0
 		if track_key_plate != null and track_key_plate.visible:

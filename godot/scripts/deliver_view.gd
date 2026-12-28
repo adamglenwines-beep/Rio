@@ -5,6 +5,8 @@ extends Node
 ## "Nearest" stands at the house itself and is chosen as long as he has said nothing. Esc or right click: back, nothing changed.
 ## Drawing and clicks only: what can be chosen, and what a click does, is CarryChoices. While it is closed there is nothing in the picture and one comparison a frame. Numbers and words: data/who_look.json.
 
+const KEY_HIGH := 32.0                   # the key at the top
+
 static var cfg := {}
 
 var field
@@ -28,7 +30,11 @@ var _press := Vector2.INF
 var _press_button := 0
 var _look := 0.0
 var _from := Vector2.ZERO
+var _hiders := []                         # what may stand in front of the places and is not in the mask yet
 var ms := 0.0                             # how long the opening took (for timings)
+
+
+static var _pics := []                    # (the pictures, kept: one that is first read while it is being drawn comes out white)
 
 
 static func ready() -> void:
@@ -93,12 +99,22 @@ func open(h: Dictionary) -> void:
 		field.game_ui.slide_back()
 	_from = CarryChoices.start_of(field, h)
 	_make_items(h)
+	for k in items.map(func(it): return str(it.kind)) + ["store_house", Track.icon_of(good)]:
+		if not _pics.has(GameUI.icon(k)):
+			_pics.append(GameUI.icon(k))
 	_make_nodes()
 	_make_mask(h)
 	_on = 0.0
 	hot = "-"
-	field._status()
+	_words()
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## The line at the bottom and the plates at the top.
+func _words() -> void:
+	field._status()
+	if field.game_ui != null:
+		field.game_ui._track_show()
 
 
 func _make_items(h: Dictionary) -> void:
@@ -216,8 +232,7 @@ func _make_mask(h: Dictionary) -> void:
 			if d < float(C.hiders_m) and d > 0.5:
 				near.append([d, nd])
 	near.sort_custom(func(a, b): return a[0] < b[0])
-	for q in near.slice(0, int(C.hiders)):
-		_shape(q[1], [])
+	_hiders = near.slice(0, int(C.hiders)).map(func(q): return q[1])   # (a few a frame: all at once would be felt)
 
 
 func _shape(root: Node3D, code: Array) -> void:
@@ -267,6 +282,7 @@ func put_away(back := false) -> bool:
 	var was := is_open()
 	hid = ""
 	items = []
+	_hiders = []
 	for n in [_wash, _layer, _mask]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
@@ -278,7 +294,7 @@ func put_away(back := false) -> bool:
 	if was and back and _before != "" and Track.good == "":
 		Track.toggle(_before)
 	if was:
-		field._status()
+		_words()
 	return was
 
 
@@ -398,9 +414,13 @@ func _process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:                                          # (the town goes on meanwhile: the house or a place may be gone, or he has taken up something else)
 		_look = 0.3
-		if field.tool != "select" or field.picked != null or Track.good != "" or _house() == null or items.any(func(it): return it.root != null and not is_instance_valid(it.root)):
+		if field.tool != "select" or field.picked != null or Track.good != "" or _house() == null or items.any(func(it): return it.get("root") != null and not is_instance_valid(it.root)):
 			put_away()
 			return
+	for i in mini(4, _hiders.size()):
+		var nd = _hiders.pop_front()
+		if is_instance_valid(nd):
+			_shape(nd, [])
 	var cam: Camera3D = field.get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -513,8 +533,8 @@ class Face extends Control:
 				DeliverView.leader(self, it.c, it.p, c, float(C.pill.leader), float(C.pill.dot))
 		var font := get_theme_default_font()                      # the key, at the top
 		var x := size.x * 0.5 - 130.0
-		var y := float(GameUI.cfg.sizes.bar_height) + 24.0
-		draw_style_box(DeliverView.box(DeliverView.panel(), 7), Rect2(x, y - 16.0, 260.0, 32.0))
+		var y := float(GameUI.cfg.sizes.bar_height) + KEY_HIGH * 0.5 + 4.0
+		draw_style_box(DeliverView.box(DeliverView.panel(), 7), Rect2(x, y - KEY_HIGH * 0.5, 260.0, KEY_HIGH))
 		for p in ["easy", "long", "hard"]:
 			x += 14.0
 			var n := {"easy": 1, "long": 2, "hard": 3}[p] as int

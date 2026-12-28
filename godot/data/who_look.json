@@ -3,7 +3,7 @@
  "wash": {"colour": 0.2, "bright": 0.66, "veil": 0.12, "veil_colour": [0.42, 0.43, 0.45], "kept": 1.08, "line": 3.0, "dash": [7.0, 5.0], "fade_s": 0.12, "hiders_m": 30.0, "hiders": 40},
  "tile": {"size": [68, 74], "corner": 8, "border": 3.0, "picture": [52, 39], "big": 1.22, "away": 92.0, "gold": 3.0, "gap": 6.0, "font": 13, "word_font": 17, "mark": 16.0},
  "pill": {"near": [38, 6, 7], "far": [30, 4, 5], "near_m": 100.0, "blend_m": 30.0, "away": 100.0, "corner": 7, "stay_s": 0.4, "all_s": 2.0, "reach": 10.0, "most": 3,
-  "leader": 2.4, "dot": 4.5, "star": 19.0, "stair": 26.0, "line": 3.7, "ring": 3.0, "faint": [0.1, 0.74], "shake": [5.0, 3, 0.3], "jump": [1.25, 0.2], "gap": 6.0},
+  "leader": 2.4, "dot": 4.5, "star": 19.0, "stair": 21.0, "line": 3.7, "ring": 3.0, "faint": [0.1, 0.74], "shake": [5.0, 3, 0.3], "jump": [1.25, 0.2], "gap": 6.0},
  "gold": [1.0, 0.773, 0.227],
  "red": [1.0, 0.231, 0.169],
  "grey": [0.62, 0.6, 0.57],

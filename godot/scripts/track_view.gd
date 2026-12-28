@@ -1113,8 +1113,9 @@ func _look_who_moves(at_once := false) -> void:
 	if _rows.is_empty():
 		return
 	var ends := field.moving_ends()
+	var one: bool = field.deliver_view != null and field.deliver_view.only_now() != ""   # (O12: the way he has just chosen shows at its full strength)
 	for r in _rows:
-		r.to = 1.0 if (r.lines as Array).any(func(l): return field.moving_on(l, ends)) else 0.0
+		r.to = 1.0 if one or (r.lines as Array).any(func(l): return field.moving_on(l, ends)) else 0.0
 		if at_once:
 			r.is = r.to
 	if at_once:

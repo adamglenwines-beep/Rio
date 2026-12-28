@@ -68,7 +68,7 @@ func _check() -> void:
 		var g := f.live_good_of(str(h.get("use", "home")))
 		if g == "" or str(h.get("kind", "")) == "annex" or not h.has("pid"):
 			continue
-		var opts: Array = f.deliver_options(h)
+		var opts: Array = CarryChoices.places(f, h).filter(func(p): return str(p.why) == "")
 		if opts.size() < 2:
 			continue
 		var hid := f.house_id(h)
@@ -261,7 +261,7 @@ func _shots() -> void:
 	print("QA goods_moves: before: arrows to %s" % str(_drawn(hid, g)))
 	for h in f.plots.houses:
 		if f.house_id(h) == hid and str(h.get("kind", "")) != "annex":
-			for o in f.deliver_options(h):
+			for o in CarryChoices.places(f, h).filter(func(p): return str(p.why) == ""):
 				print("QA goods_moves: could go to %s" % str(o))
 				_send_to(h, o.name_at)
 				if f.deliver_key(hid, g, int(h.get("town", 0))) == QA.arg("to", "stall:1"):
