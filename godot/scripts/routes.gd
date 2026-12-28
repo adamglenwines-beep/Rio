@@ -298,11 +298,8 @@ static func upkeep(tid: int) -> int:
 ## store}}}. A route that names a sending store takes only from that store's leftovers; one
 ## that names a receiving store lands its goods in that store (book.brought_store), which
 ## passes them to the stalls it supplies.
-## C3: `opts` = {"carry": {town id: its carrying tally of the day}, "docks": {town id: true, or
-## (X1) the level of its dockhouse, 0 for a bare dock}}:
-## a load is carried to and from the boat by the towns' carriers (haul.gd); a land route moves
-## what the sending town's carriers can take over its distance.
-## N37: opts.nobody = {town id: true}: towns where no family lives yet. opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
+## C3: `opts` = {"docks": {town id: true, or (X1) the level of its dockhouse, 0 for a bare dock}}. opts.live = {town id: true}: its goods are carried crate by crate (BoatsLive); this only sends the boats.
+## N37: opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
 ## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
 	ready()
@@ -405,10 +402,6 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var b: Dictionary = books[int(r.to)]
 		var n := 0
 		var hold := 9999 if is_land(r) else RealCarry.hold_for(int(B.hold), str(g))   # RC2: stone takes 2 spaces
-		var ta: Dictionary = opts.get("carry", {}).get(int(r.from), {})
-		var tb: Dictionary = opts.get("carry", {}).get(int(r.to), {})
-		if (opts.get("nobody", {}) as Dictionary).has(int(r.to)):   # N37: nobody lives there yet: the boat's own people land it, as they did for its building
-			tb = {}
 		var has_docks: bool = opts.has("docks")
 		r["short"] = 0
 		if is_coin(g):
@@ -420,9 +413,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			n = clampi(int(a.stock.get(g, 0)) - int(cfg.keep.get(g, 0)), 0, hold)
 			var want := n
 			if is_land(r):
-				n = _overland(r, n, g, ta, opts)
+				n = _overland(r, n, opts)
 			elif has_docks:
-				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
+				n = Haul.through(n, g, opts.docks.has(int(r.from)), opts.docks.has(int(r.to)))
 				if Haul.heavy(g) and not (opts.docks.has(int(r.from)) and opts.docks.has(int(r.to))):   # X1 (the list of heavy goods is empty since A3)
 					r["no_dock"] = true
 					r["no_dock_town"] = int(r.from) if not opts.docks.has(int(r.from)) else int(r.to)
@@ -437,9 +430,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r.waiting = 0
 			var want2 := n
 			if is_land(r):
-				n = _overland(r, n, g, ta, opts)
+				n = _overland(r, n, opts)
 			elif has_docks:
-				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
+				n = Haul.through(n, g, opts.docks.has(int(r.from)), opts.docks.has(int(r.to)))
 			r["short"] = (want2 - n) if is_land(r) or has_docks else 0   # day goods left on the quay are lost
 			if n > 0 and k3 and r.has("to_store"):
 				if not b.has("brought_store"):
@@ -461,23 +454,12 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 
 
 ## Carts plan D3: a land route's load for the day, by the way found for it today (opts.ways = {route id: way};
-## none = over the effort fixed when it was set up). r.by = who carried it: {"cart", "mule", "porter"}.
-static func _overland(r: Dictionary, n: int, g: String, ta: Dictionary, opts: Dictionary) -> int:
+## none = over the effort fixed when it was set up), where no live carriers take it.
+static func _overland(r: Dictionary, n: int, opts: Dictionary) -> int:
 	var way: Dictionary = opts.get("ways", {}).get(int(r.id), {})
-	var was: Dictionary = (ta.get("goods", {}) as Dictionary).get(g, {}).duplicate()
-	var got := Haul.overland(n, g, ta, float(r.get("effort", INF)), way)
-	var now: Dictionary = (ta.get("goods", {}) as Dictionary).get(g, {})
 	r["by"] = {}
-	for k in ["cart", "mule", "porter"]:
-		r.by[k] = int(now.get(k, 0)) - int(was.get(k, 0))
 	r["via"] = str(way.get("at", ""))
-	return got
-
-
-## X1: the dockhouse level in a `docks` entry (true or 0 = a bare dock).
-static func _level(docks: Dictionary, tid: int) -> int:
-	var v = docks.get(tid, 0)
-	return int(v) if v is int else 0
+	return Haul.overland(n, float(r.get("effort", INF)), way)
 
 
 ## A town's day has used what the boats brought (Trades.work put it on the stalls): clear it.
