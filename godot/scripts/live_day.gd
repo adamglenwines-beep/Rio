@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## look: the places from which somebody may be able to set off now. A place is looked at when goods come to it or leave it, when more no longer comes to it, when somebody who carries from it is back,
 ## at last call and at dawn, and with every new plan. A look that sends nobody leaves nothing behind, so looking too often costs time only; not looking when one should would change the game.
-## A new kind of way (O11, steps 3 to 7) needs: its place in `origins`, its carriers in `serves` (both through _from), and look_at() wherever its goods change without _put or _send.
+## A new kind of way (O11, steps 3 to 7) needs: its place in `origins`, its carriers' pools (both through _from), and `touched` wherever its goods change without _put or _send; inside a moment, whoever takes crates tells it with `taken` or `wants`.
 
 const KEEP := 24                                             # so many towns and copies of towns at most (LiveFish.look_ahead plays on copies)
 static var _kept: Array[LiveDay] = []
