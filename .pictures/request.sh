@@ -1,6 +1,5 @@
-AT='/home/user/wt/surf'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-surf'
+AT='/home/user/wt/shape'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shape'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/surf/e-close.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/surfaces.gd' '--short' '--pictures' '--shot=/tmp/claude-0/s/694582732614/scratchpad/surf/shots/e-close.jpg' '--part=plain' '--views=close' '--only=nothing;one plain;roofs')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/shape/p3a.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_shapes_shots.gd' '--qasave=late' '--stairshots=/tmp/claude-0/s/694582732614/scratchpad/shape/p3a' '--hour=11' '--set=lane:right:normal:wall,pad:l_left:normal:rail')
