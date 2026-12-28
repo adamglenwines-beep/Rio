@@ -273,7 +273,7 @@ func planted() -> void:
 		if not Terraces.crop_of(str(w.crop)).has("tree"):
 			continue
 		there[w.id] = true
-		var mark := hash([w.isle, w.K, w.line, w.built, w.crop])
+		var mark := hash([w.isle, w.K, w.line, w.built, w.crop, Terraces.high_of(w)])
 		var rows := Terraces.rows(w)
 		if _own.has(w.id) and _own[w.id].mark == mark and is_same(_own[w.id].rows, rows):
 			continue
@@ -536,9 +536,6 @@ func taken(p: Vector2) -> bool:
 		if off_ground(p, b) < r:
 			return true
 	if field != null:
-		for q: Array in field.stairs().no_trees:                   # ST2: a bush stood in the middle of the player's stairs
-			if (q[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, q[1]):
-				return true
 		for s in field.services:
 			if s.has("pools"):                                     # O14: salt pans, all of them
 				if SaltPans.covers(s, p, r):
