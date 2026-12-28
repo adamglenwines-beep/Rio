@@ -2881,6 +2881,15 @@ func routes_day() -> String:
 			store_left[tid][str(st.get("key", ""))] = (st.get("left", {}) as Dictionary).duplicate()
 			for g in store_left[tid][str(st.get("key", ""))]:
 				store_left[tid][str(st.key)][g] = mini(int(store_left[tid][str(st.key)][g]), maxi(0, live_held(tid, str(g)) - _put_by(tid, str(g))))
+	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
+	for tid in Towns.ids():
+		tallies[tid] = carry_tally(tid)
+		if tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
+			tallies[tid]["calm"] = Calm.speed(town_calm(int(tid)))   # W1
+	var nobody := {}                                           # N37: a town just founded, before the first family is there
+	for tid in Towns.ids():
+		if Play.families(int(tid)) == 0:
+			nobody[int(tid)] = true
 	var ways := {}                                             # carts plan D3: today's way for each land route
 	if Haul.roads_on:
 		for r in Routes.list:
@@ -2890,7 +2899,7 @@ func routes_day() -> String:
 	for tid in Towns.ids():
 		if BoatsLive.on(int(tid)):
 			live[int(tid)] = true
-	var trips := Routes.day(books, left, store_left, {"docks": docks_by_town(), "ways": ways, "by_sea": true, "live": live, "sites": built.keys()})
+	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "ways": ways, "by_sea": true, "live": live, "sites": built.keys(), "nobody": nobody})
 	for r in Routes.list:                                      # (what goes by land is there at once)
 		if Routes.is_land(r) and built.has(int(r.to)) and int(r.get("aboard", 0)) > 0:
 			_route_ashore(r)
