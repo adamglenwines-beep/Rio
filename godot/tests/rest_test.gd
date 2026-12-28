@@ -168,6 +168,6 @@ func _live() -> void:
 	ok((T.places["stall:0"] as Array).size() <= 5, "and they are one heap of each, not one for each day: %d" % (T.places["stall:0"] as Array).size())
 	ok(LiveFish.balance(T).ok, "the count adds up")
 	ok(LiveFish.food_of(LiveFish._take(T.places["stall:0"], 1)[0]) == "fish", "what spoils is taken first")
-	var b := {"carry": {"lemons": [[1, 1]], "wine": [[5, 1]]}}
+	var b := {"carry": {"lemons": [[1, 1]], "wine": [[5, 1]], "flour": [[5, 1]]}}
 	Keeping.live(b, LiveFish.there(T))
-	ok(int(b.carry.lemons[0][0]) == 59 * 4 and int(b.carry.wine[0][0]) == 5, "the town's book takes what it holds of the live foods from the live count")
+	ok(int(b.carry.lemons[0][0]) == 59 * 4 and not b.carry.has("wine") and int(b.carry.flour[0][0]) == 5, "the town's book takes what it holds of the live goods from the live count (O11 step 3: wine too), and leaves the others alone")

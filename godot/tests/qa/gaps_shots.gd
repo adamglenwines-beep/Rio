@@ -1,7 +1,7 @@
 extends "res://tests/qa/gaps.gd"
 ## N14, N15: pictures of the filled gaps (PC renderer): each filling in a gap of its own, from Adam's usual height (-far), nearer (-near) and small for the button (-card);
 ## and the tool in use, with its small pictures beside the gap (tool.jpg).
-##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool]
+##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool,high,fade]
 
 ## Look at it from the side where one sees most of its ground past the houses. d = metres away, pitch = degrees down (steeper where the houses stand close).
 func see(own: Dictionary, d: float, pitch: float) -> void:
@@ -89,7 +89,7 @@ func run(m_) -> void:
 	f._hover_ok = false
 	f._draw_preview()
 	for own in made:
-		for shot in [["far", 42.0, 45.0], ["near", 38.0, 13.0 if float(own.area) <= 15.0 else 22.0], ["card", 48.0, 10.0 if float(own.area) <= 15.0 else 17.0]]:
+		for shot in [["fade", 42.0, float(G.Fills.cfg.show.props_m) - 0.5 * float(G.Fills.cfg.show.margin_m)], ["high", 42.0, 70.0], ["far", 42.0, 45.0], ["near", 38.0, 13.0 if float(own.area) <= 15.0 else 22.0], ["card", 48.0, 10.0 if float(own.area) <= 15.0 else 17.0]]:
 			if not shot[0] in only:
 				continue
 			see(own, shot[2], shot[1])

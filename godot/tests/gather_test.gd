@@ -41,7 +41,7 @@ func _init() -> void:
 	Households.ready()
 	var hh := Households.new()
 	hh.set_lanes([], [])
-	var trips := Movers.day(hh, [], [], [], {}, 3, [{"home": Vector2(0, 0), "spot": Vector2(60, 0), "good": "lemons", "n": 6, "id": "h1"}])
+	var trips := Movers.day(hh, [], [], 3, [{"home": Vector2(0, 0), "spot": Vector2(60, 0), "good": "lemons", "n": 6, "id": "h1"}])
 	ok(trips.size() == 1 and str(trips[0].why) == "gather" and int(trips[0].n) == 6, "one picker's trip: %d" % trips.size())
 	if trips.size() == 1:
 		var g: Dictionary = trips[0]
