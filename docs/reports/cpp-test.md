@@ -31,7 +31,7 @@ A usual picture / one in ten is over / the longest, in ms. "Mended" = the four m
 | town270, 10x | 11.2 / 25 / 282 | 9.1 / 21 / 280 | 10.8 / 21 / 194 | 9.2 / 19 / 186 |
 | town630, 10x | 23.7 / 53 / 673 | 21.8 / 52 / 671 | 23.0 / 40 / 497 | 20.9 / 38 / 496 |
 
-- The first two numbers: all on one machine, the four ways in turns of a dozen pictures. A second, slower machine showed the same order; there C++ saved about 4 ms in the big towns.
+- The first two numbers: all on one machine, the four ways in turns of a dozen pictures. On a second, slower machine both gained more: C++ about 4 ms in the big towns, the mends up to 10 in town630.
 - The longest at 10x: two whole days for each way by itself, twice, each town on a machine of its own. The longest at 1x is partly luck.
 - Whole days of town630 show the mends better, because a redraw begun one way also ends that way: a usual picture 42 to 43 ms today, 38 to 42 with C++, **31 to 32 mended**, 29 to 30 with both. Pictures over 100 ms: about 320, 290, **170**, 155.
 - The sums for the waves alone are 3 to 7 times faster in C++.
@@ -54,7 +54,7 @@ A correction to `big-towns.md`: the boats' ways in town630 (4 ms) are not checke
 
 ## What it costs him
 - **One compiled file for each kind of computer** (Windows 1.3 MB; Linux and Mac their own). He installs nothing. The Windows file is made but has never been started on a Windows PC. A virus scanner may object to it.
-- **Rules that are harder to change:** these 220 lines exist twice, in C++ and in the script, and must be changed in both and compared each time.
+- **Rules that are harder to change:** these 190 lines exist twice, in C++ and in the script, and must be changed in both and compared each time.
 - **One more step before publishing:** build the file again after each such change; without that, the old rule goes on in C++.
 
 ## Recommendation
