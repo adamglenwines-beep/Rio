@@ -19,12 +19,14 @@ const GREY := "vec3(0.42)"
 var tree: SceneTree
 var main
 var rid: RID
+var part := "plain"                    # which of the three tests (only its copies are made: each takes a second or two)
 var short := false                      # --short: hardly any time per step, for a machine without a graphics card: that it runs, and the pictures
 var group := {}                         # material -> its group
 var plain := {}                         # material -> [on, off]
 var far := {}                           # the same, "simple far off"
 var now := {}                           # material -> "plain" or "far", what is on
 var made := {}                          # shader -> {"plain": Shader, "far": Shader}
+var needed := []                        # the groups that the steps of this run change: only these get copies
 var figures := []                       # what draws people
 var beasts := []                        # and mules and carts
 var hidden := []
@@ -37,7 +39,7 @@ func run(m) -> void:
 	main = m
 	tree = m.get_tree()
 	short = QA.has("short")
-	var part := QA.arg("part", {-7: "plain", -8: "far", -9: "people"}.get(int(QA.arg("days", "-7")), "plain"))
+	part = QA.arg("part", {-7: "plain", -8: "far", -9: "people"}.get(int(QA.arg("days", "-7")), "plain"))
 	var vp: Viewport = m.get_viewport()
 	rid = vp.get_viewport_rid()
 	Play.cfg["autosave"] = false
@@ -70,7 +72,7 @@ func run(m) -> void:
 	for vn in QA.arg("views", "usual" if part == "people" else "usual,close,high,out").split(","):
 		c.set_view({"target": spot, "yaw": 75.0, "pitch": -36.0, "dist": views[vn], "fov": 45.0})
 		Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.42     # about ten in the morning
-		await _view(vn, part)
+		await _view(vn)
 	Growth.speed = "paused"
 	print("PC test: surf: %s" % ("after every step everything was back exactly" if wrong == 0 else "NOT EVERYTHING WAS BACK after %d steps: see the lines with NOT BACK" % wrong))
 	print("PC test: surf: done")
@@ -81,7 +83,7 @@ func run(m) -> void:
 # ---------------------------------------------------------------- one view
 
 ## The steps of a part: [name, what is on: {group: "plain" or "far"}, from how many metres off, what is not drawn]
-func _steps(vn: String, part: String) -> Array:
+func _steps(vn: String) -> Array:
 	var same := ["(nothing changed)", {}, 0.0, []]
 	var out := []
 	if part == "plain":
@@ -109,10 +111,12 @@ func _steps(vn: String, part: String) -> Array:
 	return out
 
 
-func _view(vn: String, part: String) -> void:
+func _view(vn: String) -> void:
 	Engine.time_scale = 1.0
 	Growth.speed = "slow"
 	var people := part == "people"
+	for s in _steps(vn):
+		for g in s[1]: needed.append_array(["ground", "paving", "field"] if g == "ground" else [g])
 	await _measure(0.0 if short else (45.0 if people else 5.0), 40 if not short else (60 if people else 3))            # (people come out, boats go, near roofs and grass are laid)
 	if people:
 		await _collect()
@@ -122,7 +126,7 @@ func _view(vn: String, part: String) -> void:
 	for i in (4 if short else 40): await tree.process_frame     # (the sea comes to rest)
 	Engine.time_scale = 0.0                                  # (and the leaves)
 	if not people: await _collect()
-	var steps := _steps(vn, part)
+	var steps := _steps(vn)
 	# every changed shader once beforehand: the card's own programs for them are made ready now and not while it is timed
 	for s in steps:
 		_step(s)
@@ -143,6 +147,8 @@ func _view(vn: String, part: String) -> void:
 		if r == 1: order.reverse()
 		var a := await _measure(secs)
 		for s in order:
+			if not short and Time.get_ticks_msec() > 38 * 60000:      # (run.ps1 stops a run after 45 minutes: rather end by itself)
+				print("PC test: surf: %s, round %d | %s | not done: no time left" % [vn, r + 1, s[0]]); continue
 			_step(s)
 			var b := await _measure(secs)
 			var how := {"mean": 0.0, "max": 0.0}
@@ -322,10 +328,13 @@ func _collect() -> void:
 			if g == "": continue
 			group[m] = g
 			new.append(m)
-	for m in new: _copies(m)
+	var t0 := Time.get_ticks_msec()
+	if part != "people":
+		for m in new:
+			if group[m] in needed: _copies(m)
 	var count := {}
 	for m in group: count[group[m]] = count.get(group[m], 0) + 1
-	if not new.is_empty(): print("PC test: surf: kinds of material: %s" % str(count))
+	if not new.is_empty(): print("PC test: surf: kinds of material: %s; their copies took %.0f s" % [str(count), (Time.get_ticks_msec() - t0) / 1000.0])
 
 
 func _copies(m: Material) -> void:
@@ -334,7 +343,7 @@ func _copies(m: Material) -> void:
 		if not made.has(own):
 			var w := _word(m)
 			var code := _whole(own.code, {})
-			made[own] = {"plain": _shader(_plain_code(code, w)), "far": _shader(_far_code(code, w))}
+			made[own] = {"plain": _shader(_plain_code(code, w)) if part == "plain" else null, "far": _shader(_far_code(code, w)) if part == "far" else null}
 		if made[own].plain: plain[m] = [func(): m.shader = made[own].plain, func(): m.shader = own]
 		if made[own].far: far[m] = [func(): m.shader = made[own].far, func(): m.shader = own]
 		return
