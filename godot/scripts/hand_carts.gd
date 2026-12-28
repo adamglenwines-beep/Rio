@@ -62,12 +62,16 @@ func _make_carts() -> void:
 			continue
 		var sit := hold.global_transform.affine_inverse() * mi.global_transform
 		for s in mi.mesh.get_surface_count():
-			var all := SurfaceTool.new()
-			all.append_from(mi.mesh, s, sit)
-			var a := all.commit_to_arrays()
+			var a: Array = mi.mesh.surface_get_arrays(s)
 			var P: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var N: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+			for i in P.size():
+				P[i] = sit * P[i]
+				N[i] = sit.basis * N[i]
+			a[Mesh.ARRAY_VERTEX] = P
+			a[Mesh.ARRAY_NORMAL] = N
 			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(P.size()))
-			var parts := [PackedInt32Array(), PackedInt32Array()]
+			var parts := [[], []]
 			for t in range(0, idx.size(), 3):
 				var turns := 1
 				for c in 3:                                          # (a wheel: what lies outside the bed and within its rim)
@@ -75,16 +79,16 @@ func _make_carts() -> void:
 					if absf(p.x) < float(cfg.hand.wheel_x) or Vector2(p.y, p.z).length() > float(cfg.hand.axle_y) + 0.01:
 						turns = 0
 				for c in 3:
-					(parts[turns] as PackedInt32Array).append(idx[t + c])
+					parts[turns].append(idx[t + c])
 			for turns in 2:
-				if (parts[turns] as PackedInt32Array).is_empty():
+				if parts[turns].is_empty():
 					continue
-				var mine := a.duplicate()
+				var mine: Array = a.duplicate()
 				if turns == 1:
 					for i in P.size():
 						P[i] -= axle
 					mine[Mesh.ARRAY_VERTEX] = P
-				mine[Mesh.ARRAY_INDEX] = parts[turns]
+				mine[Mesh.ARRAY_INDEX] = PackedInt32Array(parts[turns])
 				var into: ArrayMesh = wheels if turns == 1 else body
 				into.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mine)
 				into.surface_set_material(into.get_surface_count() - 1, mi.get_active_material(s))
