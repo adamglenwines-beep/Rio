@@ -47,7 +47,7 @@ nothing else uses them. Triangles near / from 25 m / from 60 m, and before: char
 
 ## Wood, wicker and iron (AS1, third part): `surfaces.py`, `surfaces_tex.py`, `godot/data/prop_surfaces.json`
 - `surfaces_tex.py` paints three pictures that repeat (`godot/kit/props/surfaces/`): wood, weave with a strip of plain cane, wrought iron. Green paint is `textures/PaintedWood009A` (CC0), which was there already.
-- `surfaces.py` lays them on 35 props that had one plain colour, plank by plank (grain along each plank, each in a shade of its own), and makes `bench_wood`, `cafe_set` and what lies in `vegetable_crate` and
+- `surfaces.py` lays them on 36 props that had one plain colour, plank by plank (grain along each plank, each in a shade of its own), and makes `bench_wood`, `cafe_set` and what lies in `vegetable_crate` and
   `grape_basket` anew. It starts from the plain models in the history (`BEFORE`), so it can be run again. **`market.py`, `goods.py`, `street.py`, `harbour.py` and `resources.py` would write the plain ones back: run it after them, with `--from` the commit that has their new models.**
 - The game gives the pictures to every prop named under `pieces` in `prop_surfaces.json` (`PropKit._surface`). Lighter, darker, duller: `tint`, `rough`, `bumps` there. No new run needed.
 - Godot makes the lighter versions of these itself. No prop has more triangles or parts than before.

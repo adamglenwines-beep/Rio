@@ -1,5 +1,7 @@
 AT='/home/user/wt/asset'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-asset'
-LIMIT=1740
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/asset/gc2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/asset/gc.sh' 'new')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/asset-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-asset'
+export J='4'
