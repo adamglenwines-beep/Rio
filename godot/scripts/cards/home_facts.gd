@@ -100,7 +100,8 @@ static func doing(f, h: Dictionary, fam: Dictionary, i: int) -> Dictionary:
 		var wp: Dictionary = f.work_place(h)
 		if use == "fishing" or wp.is_empty():
 			return {"say": say(W + ("home" if use == "fishing" else "house"))}
-		return {"say": say(W + "at") % str(wp.name)}
+		var where := plain(str(wp.name))
+		return {"say": say(W + "at") % (where if where.get_slice(" ", 0) in ["the", "a", "an", "its", "their"] else "the " + where)}
 	if i == 0 and Boatyard.on and f.boatwrights(tid).has(Play.plot_id(h)):
 		return {"say": say(W + "yard")}
 	return {"say": say(W + "home")}
