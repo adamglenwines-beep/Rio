@@ -1,7 +1,7 @@
 extends RefCounted
 ## How long does the picture stand still after each thing the player does (28 Dec 2026)? A saved town, played as he plays it (the work after a change spread over the next pictures),
 ## at every speed of --speeds: the end of a day, a house's function changed, a shrine placed, a road finished, each --rounds= times. The picture of the island is not drawn: the scripts' share only.
-##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/stops.gd [--speeds=slow,fastest] [--rounds=2] [--only=day,use,shrine,road] [--each=30]
+##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/stops.gd [--speeds=slow,fastest] [--rounds=2] [--only=day,use,shrine,pick,road] [--each=30]
 ## Lines begin with "Stop10". click = the picture of the click itself; longest = the longest one after it, in the game's own computing time, and what it was made of; done = until ways, plan and drawing
 ## have followed. --check: after each thing, are the ways kept from before (FootWays.led_round) the same as looked for afresh? --onego: all in one go (as a run with other switches does it). --each=N: every picture over N ms. Old against new: the same command, taking turns.
 const QA := preload("res://tests/qa/qa.gd")
@@ -20,6 +20,8 @@ func settled() -> bool:
 	if not f._steps.is_empty() or f._live_sig != f._live_key() or not f._plans_left.is_empty() or not f._day_parts.is_empty():
 		return false
 	if f.has_method("town_behind") and f.town_behind():
+		return false
+	if f.get("_marks_on") or f.get("_marks_late"):              # (the marks along the lanes, while the road tool is in hand)
 		return false
 	return f.movers == null or not (f.movers.dirty or f.movers._building)
 
@@ -55,7 +57,10 @@ func watch(what: String, act: Callable) -> void:
 	var day := int(Records.today)
 	FreezeLog.fine_parts = {}
 	var c := cpu()
+	begun = -1.0
 	var said = act.call()
+	if begun >= 0.0:
+		c = begun
 	if said is String and said != "":
 		print("Stop10: %s %s: %s" % [tag, what, said])
 		return
@@ -144,8 +149,9 @@ func shrine() -> String:
 		tried += 1
 		var q: Vector2 = f.place_spot("shrine", well + Vector2.from_angle(tried * 0.7) * (12.0 + tried * 0.8))
 		if f.place_service("shrine", q, false, true) == "":
-			print("Stop10:       %d places tried before one was free: %d ms of this click are the check's own" % [tried - from - 1, Time.get_ticks_msec() - t0])
+			print("Stop10:       %d places tried before one was free: looked for in %d ms, which is not counted" % [tried - from - 1, Time.get_ticks_msec() - t0])
 			f.set_tool("place")
+			begun = cpu()
 			f.place_service("shrine", q)
 			f.set_tool("select")
 			tried += 25
@@ -177,6 +183,14 @@ func set_down(kind: String) -> String:
 	return no
 
 
+var begun := -1.0                                            # when the click itself began: what the check does before it (looking for a place, taking the tool in hand) is not counted
+func pick() -> String:                                       # the road tool taken in hand
+	f.set_tool("select")
+	begun = cpu()
+	f.set_tool("draw")
+	return ""
+
+
 var lanes := 0
 func road() -> String:
 	while lanes < f.plots.paths.size():
@@ -185,12 +199,12 @@ func road() -> String:
 		var pts: Array = path.pts
 		if bool(path.closed) or pts.size() < 2 or path.has("own"):
 			continue
-		var had: int = hash(var_to_str(f.plots.paths))
 		f.set_tool("draw")
+		begun = cpu()
 		f.drawing = [pts[-1], (pts[-1] as Vector2) + ((pts[-1] as Vector2) - (pts[-2] as Vector2)).normalized() * 20.0]
 		f.finish_path()
 		f.set_tool("select")
-		if hash(var_to_str(f.plots.paths)) != had:
+		if f.drawing.is_empty():
 			return ""
 	return "no lane"
 
@@ -211,7 +225,7 @@ func run(m_) -> void:
 	tag = "load"
 	await watch("settling", func(): pass)
 	print("Stop10: %d houses, %d families, %d towns, day %d" % [f.plots.houses.size(), Play.homes.values().reduce(func(a, b): return a + int(b), 0), Towns.ids().size(), int(Records.today)])
-	var only := QA.arg("only", "day,use,shrine,road").split(",")
+	var only := QA.arg("only", "day,use,shrine,pick,road").split(",")
 	for sp in QA.arg("speeds", "slow,fastest").split(","):
 		Growth.speed = sp
 		tag = {"slow": "1x", "fast": "5x", "fastest": "10x"}.get(sp, sp)
@@ -224,7 +238,7 @@ func run(m_) -> void:
 						continue
 					await watch(o, set_down.bind(o))
 					continue
-				await watch(o, {"day": day, "use": use, "shrine": shrine, "road": road}[o])
+				await watch(o, {"day": day, "use": use, "shrine": shrine, "road": road, "pick": pick}[o])
 	for k in sum:
 		print("Stop10 sum: %-14s click %4.0f, longest after %4.0f" % [k, sum[k].map(func(p): return p[0]).max(), sum[k].map(func(p): return p[1]).max()])
 	await quiet()

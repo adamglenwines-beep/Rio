@@ -633,6 +633,7 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
+	field.place_help.on_card(b, k)                              # PL1: right-click: look at the town's
 	square_style(b, false, false)
 	if k == field.place_kind:
 		for state in ["normal", "hover", "pressed"]:
@@ -1032,7 +1033,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1228,6 +1229,8 @@ func _fill_strip() -> void:
 						_tall_card(k, s, take).name = "Card_" + k
 			if not cards_open and field.quays().drawing() and Quay.on():
 				_quay_row()
+			if not cards_open:                                       # PL1
+				field.place_help.level_row(strip_cards)
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
@@ -1338,6 +1341,19 @@ func _place_popup() -> void:
 	if field.picker_box.has_node("DockCard"):                # UI1: a big card stands in the middle, under the top bar
 		p.reset_size()
 		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
+		return
+	if field.picker_box.has_node("StoreCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
+		p.reset_size()
+		p.position = Vector2(view.x - p.size.x - 12.0, minf(under_clock() + 6.0, view.y - p.size.y - 4.0)).round()
+		var to_left: float = field.cam.unproject_position(field.popup_at).x - (p.position.x - 60.0)
+		if str(p.get_meta("slid_for", "")) != "store" and field.cam.get("target") != null:
+			p.set_meta("slid_for", "store")
+			if to_left > 0.0:
+				var r: Vector3 = field.cam.global_transform.basis.x
+				var per: float = absf(field.cam.unproject_position(field.popup_at + r).x - field.cam.unproject_position(field.popup_at).x)
+				var stood: Vector3 = field.cam.target
+				field.cam.target += Vector3(r.x, 0.0, r.z).normalized() * to_left / maxf(per, 0.5)
+				_slid = [stood, field.cam.target]
 		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
