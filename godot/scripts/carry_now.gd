@@ -231,6 +231,7 @@ static func on_road(T: Dictionary, to: String) -> Dictionary:
 ## Every heap that is to go somewhere and lies: [{"at" (place), "good", "n", "to", "since" (hours it has lain), "why"}], one entry a place and good. why (data/real_carry.json waits):
 ##   none = the town has nobody who could carry it    busy = all who could are out        load = somebody is free and waits until there is a full load for him    own = its own family comes for it first, others help a little later
 ##   night = nobody sets out in the dark              no_way = no lane leads there        full = there is no room where it is to go
+##   rest = SH1: the store houses have enough of it (up to their high number, or nothing is fetched yet)    fill = SH1: too little for a full load, and a store house is only filled with full loads
 ##   barred = O12: the player has forbidden everybody who could go this way (his mules are gone since, or steps were built)
 static func waiting(T: Dictionary) -> Array:
 	var out := []
@@ -244,8 +245,9 @@ static func waiting(T: Dictionary) -> Array:
 		var n: int = LiveFish.held(T, e.key) - e.keep
 		if n <= 0 or e.to == "" or not bool(e.L.get("landed", false)):
 			continue
-		var room := StockLive.room_at(T, e.to, e.good)
-		var why := "barred" if e.L.has("barred") else "no_way" if is_inf(float(e.L.eff)) else "full" if room <= 0 else _by_night(night, _why(T, e.groups, t, t - LiveFish.since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h), e.L.get("may", {})))
+		var room := StockLive.room_at(T, e.to, e.good) if not e.limited else n
+		var store := StoreRules.why_waits(T, D, e, n, t) if e.limited else ""   # SH1
+		var why := "barred" if e.L.has("barred") else "no_way" if is_inf(float(e.L.eff)) else store if store != "" else "full" if room <= 0 else _by_night(night, _why(T, e.groups, t, t - LiveFish.since(T, e.key, e.good) >= float(GoodsLive.cfg().help_after_h), e.L.get("may", {})))
 		_put(out, seen, T, e.key, e.good, mini(n, room) if room > 0 else n, e.to, why)
 	var left := {}                                             # a heap from which several ways start is counted once
 	for e in D.links:
@@ -261,6 +263,14 @@ static func waiting(T: Dictionary) -> Array:
 				n = mini(n, StockLive.wanted(T, e.to, g, e.fill))
 				if n > 0 and e.keep_back > 0:
 					n = mini(n, StockLive.spare(T, g, e.keep_back))
+			if n > 0 and e.limited:                               # SH1: from a quay or the heap into a store house
+				var open := StoreRules.room(T, D, e.to, g, true)
+				if open < n:
+					_put(out, seen, T, e.from, g, n - open, e.to, "full" if StoreRules.room_left(T, D, e.to) < StoreRules.takes(g) else "rest")
+				n = open
+				if n > 0 and n < LiveFish.load_of("person", g) and not StoreRules.part(T, D, e.from, e.to, g, false, t):
+					_put(out, seen, T, e.from, g, n, e.to, "fill")
+					n = 0
 			if n <= 0:
 				continue
 			var helped: bool = (not e.own or t >= WorksLive.fetch_hour(T, e.wait, g)) and (not e.late or t >= BoatsLive.fetch_hour(T, e.from, g))
