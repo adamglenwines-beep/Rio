@@ -1,5 +1,5 @@
-AT='/home/user/wt/live'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-live'
-LIMIT=1500
+AT='/home/user/wt/gaps'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/live9/mid1b.log' 'godot' '--headless' '--fixed-fps' '30' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stairs_stop.gd' '--qasave=late' '--middle')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/tn1.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-gaps' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gaps2/turns.sh' '--qasave=late')

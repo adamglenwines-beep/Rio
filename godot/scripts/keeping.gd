@@ -14,8 +14,6 @@ extends RefCounted
 ## "spoiled": units thrown away}} for the records.
 
 static func keeps(good: String) -> int:
-	if StockLive.has(good):                                    # O11 step 4: stone, timber and all else in the stock
-		return -1
 	Trades.ready()
 	if not Trades.cfg.goods.has(good):                         # a records key named after the need (wood's is "fuel")
 		for g in Trades.cfg.goods:
@@ -96,22 +94,17 @@ static func day(book: Dictionary, goods: Dictionary, shipped: Dictionary) -> Dic
 ## O8, O9 (28 Dec 2026): the foods that keep and are carried live: what the town holds of them is what lies there crate by crate (LiveFish.there), not the day's sum.
 ## Called after day().
 static func live(book: Dictionary, there: Dictionary) -> void:
-	for g in NewTime.goods():
+	for g in NewTime.foods():
 		if keeps(str(g)) >= 0:
 			continue
-		var s := GoodsLive.sum_name(str(g))                       # (O11: firewood is "wood" here)
-		(book.carry as Dictionary).erase(s)
-		if StockLive.has(str(g)):                                 # O11 step 4: it is in the stock, or on its stall (Trades: town.on_stalls)
-			continue
+		(book.carry as Dictionary).erase(g)
 		if int(there.get(g, 0)) > 0:
-			book.carry[s] = [[int(there[g]), 1]]
+			book.carry[g] = [[int(there[g]), 1]]
 
 
 ## O8, O9: do the makers of this good rest when the town holds enough?
 static func rests(good: String) -> bool:
 	Trades.ready()
-	if good == "wood" and not GoodsLive.has("fuel"):         # (firewood on the daily sum: as before O11)
-		return false
 	return (Trades.cfg.keeping.rest.goods as Array).has(good)
 
 
@@ -120,14 +113,14 @@ static func used(book: Dictionary, good: String) -> int:
 	var days: Array = Records.days.get(int(book.get("id", 0)), [])
 	var most := 0
 	for e in days.slice(-int(Trades.cfg.keeping.rest.use_days)):
-		var by: Dictionary = (e.goods.get(GoodsLive.key_of(good), {}) as Dictionary).get("by", {})
+		var by: Dictionary = (e.goods.get(good, {}) as Dictionary).get("by", {})
 		most = maxi(most, int(by.get("bought", 0)) + int(by.get("route_out", 0)))
 	return most
 
 
 ## O8, O9: what is enough of this good for the town: the player's limit, or some days of what it uses.
 static func enough(book: Dictionary, good: String) -> int:
-	var l := Limits.limit(book, good) if good != "wood" else -1   # (O11: the player's limit on wood is for timber; here it is firewood)
+	var l := Limits.limit(book, good)
 	var R: Dictionary = Trades.cfg.keeping.rest
 	return l if l >= 0 else maxi(int(R.least), int(R.days) * used(book, good))
 
@@ -141,8 +134,6 @@ static func resting(book: Dictionary) -> Dictionary:
 		return out
 	var holds := carried(book)
 	for g in R.goods:
-		if not rests(str(g)):
-			continue
 		var most := enough(book, str(g))
 		var have := int(holds.get(g, 0))
 		var uses := used(book, str(g))
