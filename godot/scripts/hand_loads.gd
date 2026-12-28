@@ -116,11 +116,6 @@ func _work_out_spots() -> void:
 			_spots[who][hold] = S
 
 
-## HC1: the number of the hold with both hands on the shafts of a hand cart, for the shader (as carry() gives it); 0 = there is none.
-func pushes() -> int:
-	return (holds.holds as PackedStringArray).find("push") + 1 if not _spots.is_empty() else 0
-
-
 func clear() -> void:
 	super.clear()
 	_boxes = []
