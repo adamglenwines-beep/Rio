@@ -153,7 +153,7 @@ static func _named(f, tid: int, store: String) -> String:
 static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array, stalls: Array, q: Vector2, way: Callable) -> void:
 	P["tid"] = tid
 	P["quays"] = []
-	var by_quay := StockLive._near(stores, q)
+	var by_quay := StockLive.by_way(stores, q, way)
 	var L := _lands(f, tid, T)
 	for t in L:
 		var key := key_at(q, "" if t == "" else "to" + str(t))
@@ -232,7 +232,7 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 		var from := from_all
 		if str(r.get("from_store", "")) != "":
 			from = stores.filter(func(s): return str(s[1]) == str(r.from_store))
-		_ways_of(f, T, P, key, at, g, StockLive._near(from, at), stalls if str(r.get("from_store", "")) == "" else [], way, "route_out", over)
+		_ways_of(f, T, P, key, at, g, from, stalls if str(r.get("from_store", "")) == "" else [], way, "route_out", over)
 		P.boats.append(_boat(f, T, r, key, docks))
 	if f.has_trade_post(tid):
 		TradePost.ready()
@@ -244,7 +244,7 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 			P.ship.day = int(P.ship.day) + 1
 		for g in TradePost.cfg.goods:
 			if post.export.has(g):
-				_ways_of(f, T, P, key, q, str(g), StockLive._near(from_all, q), stalls, way, "ship_out", {})
+				_ways_of(f, T, P, key, q, str(g), from_all, stalls, way, "ship_out", {})
 				P.ship.goods.append({"good": str(g), "keep": int(TradePost.cfg.keep.get(g, 0))})
 				if str(StockLive.cfg().get("sold", {}).get(g, "")) == "share" and stalls.any(func(s): return s[1] == str(g)):   # salted fish: so much of it is for the town's own stalls (trades.json stall_share)
 					P.ship.goods[-1]["stalls"] = float((Trades.cfg.goods[g] as Dictionary).get("stall_share", 1.0))

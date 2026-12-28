@@ -167,5 +167,17 @@ func _init() -> void:
 	StockLive.follow(T, book)
 	ok(LiveFish.held(T, "in:7,7") == 0 and int(book.stock.clay) == 24, "six used, and when the workshop is gone its last crates are the town's again: %s" % str(book.stock))
 	ok(int(told.get("workshops", 0)) == 10, "the records say what they were taken for: %s" % str(told))
+	# 5. the nearest store house is the one with the shortest way, not the one that is nearest in a straight line: a cliff lies between q1 and store:0
+	var round := func(a: Vector2, b: Vector2) -> float: return a.distance_to(b) + (200.0 if b == STORES[0][1] or a == STORES[0][1] else 0.0)
+	var asked := []
+	var P5 := {"landings": [], "links": [], "places": ["store:0", "store:5"], "buys": {}}
+	StockLive.plan(LiveFish.blank(0), {"makers": [{"good": "stone", "stored": true, "id": "q1", "n": 1, "made": 3, "could": 3}]}, P5, {}, AT.duplicate(), {"store:0": STORES[0][1], "store:5": STORES[1][1]}, STORES, [], Vector2(100, 40), Vector2(40, 30), round,
+		func(_h, _g): return "", func(n): return n)
+	ok(str(P5.landings[0].to) == "store:5" and is_equal_approx(float(P5.landings[0].eff), AT.q1.distance_to(STORES[1][1])), "the quarryman goes round no cliff: %s" % str(P5.landings[0]))
+	var four := [["s1", Vector2(1, 0), {"h": 90.0}], ["s2", Vector2(2, 0), {"h": 80.0}], ["s3", Vector2(3, 0), {"h": 12.0}], ["s4", Vector2(4, 0), {"h": 11.0}]]
+	var by := StockLive.by_way(four, Vector2.ZERO, func(_a: Vector2, b: Vector2) -> float:
+		asked.append(b.x)
+		return 10.0 + absf(b.x - 3.0), "h")
+	ok(str(by[0][0]) == "s3" and asked == [4.0, 3.0], "of four only the two that are known to be nearest are looked at, and the shorter way of these is taken: %s, %s" % [str(by[0][0]), str(asked)])
 	print("live_stock_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

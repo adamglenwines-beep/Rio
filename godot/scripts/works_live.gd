@@ -101,19 +101,15 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 		var at: Vector2 = p.at
 		var house := "works:%.1f,%.1f#%s" % [at.x, at.y, good]
 		var hour := LiveFish.ready_hour(house, good)
-		var near := _nearest(homes, at)
+		var near := _nearest(homes, at, way)
 		var own := _carriers(near, 1)
 		var U := {"key": key_of(at), "spot": at, "kind": kind, "takes": r.takes, "makes": int(r.makes[good]), "good": good, "n": 1, "lands": [house], "hour": hour}
 		P.works.append(U)
 		most[good] = int(r.most) if not Limits.on else int(book.get("limits", {}).get(good, r.most))
 		_bring(T, P, stores, U, r.takes, str(r["in"]), way, own, reserves)
-		var to := StockLive.HEAP
-		var eff := INF
-		for s in (StockLive._near(stores, at).slice(0, 2) if not stores.is_empty() else [[StockLive.HEAP, P.heap_at]]):
-			var e: float = way.call(at, s[1])
-			if e < eff or eff == INF:
-				eff = e
-				to = str(s[0])
+		var near_by: Array = StockLive.by_way(stores, at, way)[0] if not stores.is_empty() else [StockLive.HEAP, P.heap_at]
+		var to := str(near_by[0])
+		var eff: float = way.call(at, near_by[1])
 		P.landings.append({"house": house, "at": at, "n": U.makes, "own": [], "fams": 1, "to": to, "good": good, "park": "house", "row": 0.0, "eff": eff, "hour": hour, "ashore": hour, "keep": 0, "stock": true,
 			"crew": "works", "fetch": own, "made_why": str(r.out)})
 		if cfg().get("class", {}).has(good):                     # (flour goes in the food's turn here too)
@@ -126,7 +122,7 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 			if p.kind == "salting_house":
 				var U := {"key": key_of(p.at), "spot": p.at, "kind": p.kind, "takes": {}, "n": 1, "lands": [], "hour": INF}
 				P.works.append(U)
-				_bring(T, P, stores, U, {"salt": ceili(float(S.takes_live.most) / float(S.takes_live.each_salt))}, str(S.used_reason), way, _carriers(_nearest(homes, p.at), 1), reserves, 1.0)
+				_bring(T, P, stores, U, {"salt": ceili(float(S.takes_live.most) / float(S.takes_live.each_salt))}, str(S.used_reason), way, _carriers(_nearest(homes, p.at, way), 1), reserves, 1.0)
 	# 4. the boatyards: all the timber of the boats that are on order there and not begun
 	var yards := places.filter(func(p): return p.kind == "boatyard")
 	_share_out(book, yards)
@@ -138,7 +134,7 @@ static func lay(T: Dictionary, w: Dictionary, P: Dictionary, stores: Array, way:
 			if str(o.get("yard", "")) == U.key:
 				n += int(o.get("wood", 0))
 		var by := homes.filter(func(h): return wrights.has(h[2]))
-		_bring(T, P, stores, U, {"wood": n}, "boat_built", way, _carriers(_nearest(by if not by.is_empty() else homes, p.at), 1), {}, 1.0)
+		_bring(T, P, stores, U, {"wood": n}, "boat_built", way, _carriers(_nearest(by if not by.is_empty() else homes, p.at, way), 1), {}, 1.0)
 	for i in range(first, (P.links as Array).size()):
 		var c: int = cfg().get("class", {}).get(str(P.links[i].goods[0]), 0)
 		if c > 0:
@@ -162,15 +158,12 @@ static func _carriers(first: String, fams: int) -> Array:
 	return [] if first == "" else range(fams).map(func(i): return first if i == 0 else "%s:%d" % [first, i])
 
 
-static func _nearest(homes: Array, at: Vector2) -> String:
-	var best := ""
-	var bd := INF
-	for h in homes:
-		var d := (h[1] as Vector2).distance_squared_to(at)
-		if d < bd:
-			bd = d
-			best = "p1:" + str(h[0])
-	return best
+static func _nearest(homes: Array, at: Vector2, way: Callable) -> String:
+	if homes.is_empty():
+		return ""
+	var by := homes.map(func(h): return [(h[1] as Vector2).distance_squared_to(at), str(h[0]), h])
+	by.sort()
+	return "p1:" + str(StockLive.by_way(by.slice(0, 3).map(func(b): return b[2]), at, way)[0][0])   # (the nearest three in a straight line: the one with the shortest way)
 
 
 ## (The only thing that planning writes down anywhere. A plan may be made several times before one is kept: the second time nothing changes.)
