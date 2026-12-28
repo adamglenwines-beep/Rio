@@ -70,10 +70,6 @@ func _ready() -> void:
 	live_view.name = "LiveLoads"
 	live_view.field = self
 	add_child(live_view)
-	var piles := SitePiles.new()                               # O11: what has come to a building site
-	piles.name = "SitePiles"
-	piles.field = self
-	add_child(piles)
 	anglers = AnglerShow.new()                                  # N1: who fishes from the shore with a rod
 	anglers.name = "Anglers"
 	anglers.field = self
@@ -233,13 +229,7 @@ func refresh(replan := true, by_parts := false) -> void:
 	var was_arrive := _arrive_refresh
 	_move_settlers(usable)
 	T4["settlers"] = Time.get_ticks_usec() - _t4
-	var lived := Play.homes.duplicate() if not BuildLive.paid.is_empty() else {}
 	var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
-	if not BuildLive.paid.is_empty():                       # O11 step 6: where the families went whose homes were paid for: the goods are carried there
-		for h in settled.houses:
-			var pid := Play.plot_id(h) if h.kind != "annex" else ""
-			for k in (int(Play.homes.get(pid, 0)) - int(lived.get(pid, 0)) if pid != "" else 0):
-				BuildLive.housed(int(h.get("town", 0)), house_id(h), h.m, int(lived.get(pid, 0)) + k > 0)
 	T4["settle"] = Time.get_ticks_usec() - _t4
 	_arrivals = {}
 	if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
@@ -578,23 +568,8 @@ func walk_facts() -> Dictionary:
 			_land_ways = {}
 			_cart_ways = {}
 			_way_cache = {}
-			_led_near = {}
-		_forget_ways(feet().look_blocks())
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
 	return _walk
-
-
-## O11: these houses and buildings have come or gone: the ways that led round there, or go through one now, are looked for afresh.
-func _forget_ways(blocks: Array) -> void:
-	if blocks.is_empty() or _land_ways.is_empty():
-		return
-	for key in _land_ways.keys():
-		var near = _led_near.get(key)
-		var box := FootWays._box(_land_ways[key])
-		if blocks.any(func(S): return near != null and (near as Rect2).intersects(S[0]) or box.intersects(S[0]) and not Geometry2D.intersect_polyline_with_polygon(_land_ways[key], S[1]).is_empty()):
-			_land_ways.erase(key)
-			_led_near.erase(key)
-			_way_cache = {}
 
 
 func walk_map(on: Households = null) -> Households:
@@ -2366,7 +2341,6 @@ func _site_for(id: String):
 
 
 ## The building sites move on; a finished one gives way to its house (C1).
-var picture_changed := Callable()        # v1.273: set by main.gd: the Menu's Picture choice was changed
 
 
 ## The springs of this ground (data/households.json -> springs).
@@ -2694,8 +2668,6 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
-	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
-		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
 
 
@@ -2937,8 +2909,6 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	if str(gone.kind) == Cisterns.KIND:
 		_drop_cottages(gone)
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
-	if gone.has("site"):                                     # O11 step 6: what is set aside for it is free again, what is on its way or lies there comes back by carrier
-		BuildLive.call_off(self, str((gone.site as Dictionary).get("key", "")))
 	if HarbourSite.is_one(gone):                            # W1: the usual share of what was put in so far
 		var sb := Towns.book(gt)
 		var sback := HarbourSite.back(gone.site, float(Coin.cfg.refund_share))
@@ -4369,10 +4339,6 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
-	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
-		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
-		for g in rest:
-			back[g] = int(back.get(g, 0)) + int(rest[g])
 	var words := Piers.price(back)
 	return words if words != "free" else "0 coin"
 
