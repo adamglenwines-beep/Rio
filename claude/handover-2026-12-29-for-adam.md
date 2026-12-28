@@ -1,6 +1,24 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.508).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.510).
+
+## In the morning: one test on your PC (FPS1)
+It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
+
+The PC must stay on and awake, and nobody should use it meanwhile: a game window opens and closes by itself several times.
+
+1. Turn the PC on and wait a minute. Close Rio and Godot if they open. Leave the browser with videos closed (it uses the graphics card too).
+2. Press the **Windows key**, type **powershell**, press **Enter**. A blue or black window opens.
+3. Copy this line, click in that window, press **Ctrl + V**, then **Enter**:
+
+   `powershell -ExecutionPolicy Bypass -File C:\Adam\Games\Borgo-tests\mail\pc-tests\run.ps1`
+
+4. That is all. It fetches the new version (about 10 minutes, nothing to be seen but lines of writing), then it plays by itself. The lines in the window say what it is at.
+5. The order: **017** (his late town at High, about 13 minutes), **018** (the made town of 271 families, about 7), **019** and **020** (the new version against v1.496 in the two made towns, about 8 each). After each one its results are sent off at once, so he may stop after any of them.
+6. After 020 it goes on by itself with an older test that is still waiting (now 021). It can wait: close the window (and the game's window) as soon as it says "request 021".
+
+If a window from before with "waiting for the next request" is still open, do nothing: it finds the new tests by itself within 15 minutes.
+His own saved games and his own Graphics setting are not touched.
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -49,6 +67,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.506, big test towns and the C++ test (O15):** three towns of 271, 469 and 633 families for you to load; reports in `docs/reports/big-towns.md` and `docs/reports/cpp-test.md`. Four small mends found on the way are in this version.
 - **v1.507, the ground round placed buildings (FS1):** they stand closer to a lane or house, get things that suit them, and paving where the ground is level. A church's bare terrace is paved.
 - **v1.508, the house card (UI3):** as in the picture you approved. The three tabs are gone; everything they had is in the boxes beside the card.
+- **v1.509, the stone pine (TREE1), round 1:** the needles from your sheet, three crowns. Test tools, tab Look: "Stone pines: new / old".
+- **v1.510, the store house (SH1, UI4):** click a store house. Room for 100, 200 at level 2; each good has "Fetch below" and "Fill to"; "Supplied by" and "Deliver to" with several places; porters, mules and carts only for this store.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -136,6 +156,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **C++, for you to decide:** I would leave it out. It gives the same game, but only about 2 thousandths of a second a picture in big towns, and every such rule would have to be kept twice. The four mends in the scripts do more; I put them in without asking, as nothing you see or count changes.
 - **Placed buildings, decided for you:** no paving on slopes. The first version had it, and its small walls looked like ruins. Quays, the osteria, the trade post, stalls and kilns get nothing.
 - **House card, decided for you:** it always stands at the left and the view moves aside once; each family's surname belongs to its house; the two boxes to let houses move up by themselves are at the foot of the Upgrade box; the Osteria stands under Town.
+- **Stone pine, decided for you:** the new pine is on; colour kept close to the old one, a little greener; a few brown sprigs, seen only from close by.
+- **Store house, decided for you:** level 2 costs 8 stone, 8 timber and 40 coin; 3 porter places, 5 at level 2; the dockhouse has the same card and rules (100/150/200/300); the first 3 crates of every good the works need always find room; a part load goes after 72 hours; what no store takes goes straight to the stalls; Delete is the small bin on the card.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -229,6 +251,8 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Big towns, what falls short:** at High your graphics card is the limit, and nothing here helps that. The first 20 to 60 seconds after loading a big town are still slow.
 - **Placed buildings, what falls short:** on Borgo's slopes most of them change little: in one test town 5 of 20 got paving of their own. The store house in the picture looks as it did before.
 - **House card, what falls short:** in tight lanes the picture of a tall house shows mostly its neighbours; a long Upgrade box can cover the house in the town.
+- **Stone pine, what falls short:** better from your usual height, about equal close by, but at about 60 m the sprigs look like broad leaves. The crown is a little fuller. Not timed on your PC.
+- **Store house, what falls short:** in a town of 271 families the stop at the end of a day is longer (cloud: about 0.24 s before, 0.40 s on day 2 after loading, 0.27 s by day 5). A house's own "Deliver to" still picks one place. One store cannot supply another by choice. The salting house does not mind the room.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -291,6 +315,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.506 | O15 | Opus 5.6, high | 42 / 278 | 7.3 | 1 | **366,000** |
 | v1.507 | FS1 | Opus 5.6, medium | 19 / 158 | 3.6 | 2 | **366,000** |
 | v1.508 | UI3 | Opus 5.6, high | 22 / 165 | 2.9 | 1 | **365,000** |
+| v1.509 | TREE1 | Opus 5.6, high | 9 / 50 | 1.3 | 1 | **299,000** |
+| v1.510 | SH1 | Opus 5.6, high | 34 / 170 | 5.4 | 2 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -336,4 +362,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.504 | Vegetables; wood, wicker, iron | [vegetables](../docs/progress/adam-feedback-2026-12-28/as1-vegetables.jpg), [in a plot](../docs/progress/adam-feedback-2026-12-28/as1-vegetables-in-town.jpg), [things](../docs/progress/adam-feedback-2026-12-28/as1-things.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/as1-things-in-town.jpg) | More red on the tomatoes; real fruit on the stalls |
 | v1.507 | The ground round placed buildings | [usual height](../docs/progress/adam-feedback-2026-12-28/fs1-ground-1.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/fs1-ground-2.jpg) | More of it on slopes, without small walls |
 | v1.508 | The house card | [beside the approved picture](../docs/progress/adam-feedback-2026-12-28/ui3-house-card-beside-mockup.jpg) | Hide the neighbours in the picture of the house |
+| v1.509 | The stone pine, round 1 | [usual height and 60 m](../docs/progress/adam-feedback-2026-12-28/tree1-usual-height.jpg), [close by](../docs/progress/adam-feedback-2026-12-28/tree1-close.jpg), [far](../docs/progress/adam-feedback-2026-12-28/tree1-far.jpg) | Finer, smaller sprigs, so that it reads as needles at 60 m |
+| v1.510 | The store house card | [card](../docs/progress/adam-feedback-2026-12-28/sh1-card.jpg), [choosing on the map](../docs/progress/adam-feedback-2026-12-28/sh1-map.jpg), [workers, level 2](../docs/progress/adam-feedback-2026-12-28/sh1-workers-level2.jpg) | A real picture of the store's surroundings behind the bar |
 <!-- looks rows end -->

@@ -4,3 +4,5 @@
 - **No more hidden timber rules for furniture.** The makers no longer slow down when the town has less than 60 timber, and no longer leave the last
   8 for building. If you want timber kept for houses, set "Keep back" on timber on the Production screen: only that holds the furniture makers back.
 - Taken off, the limit is what it was for other goods: about three days of what the town uses.
+- **Worth knowing:** with plenty of timber nothing changes for your houses. In a town that is almost out of timber and has several furniture makers,
+  they now take each crate as it comes, and houses then wait for it. "Keep back" on timber, or fewer makers, leaves some for the houses.
