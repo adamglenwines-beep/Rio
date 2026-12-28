@@ -8,6 +8,9 @@ var T := {}
 var book := {}
 var hh: Households
 var homes := 12                                            # level 3 houses (one family each that asks for furniture)
+var behind := false                                        # the plan of a day is made from the sum of the day before, as in the game
+var last_sum := {}
+var makers := 1                                            # families of the maker's house
 var imported := false                                      # a town without a maker: a boat brings it, it lies in the store house
 const STORE := [["store:0", Vector2(20, 10)]]
 
@@ -29,7 +32,7 @@ func lane() -> Dictionary:
 
 
 func houses() -> Array:
-	var out := [{"id": "m", "at": Vector2.ZERO, "y": 0.0, "level": 1, "home_floors": 1, "function": "furniture_maker", "town": 0}, {"id": "low", "at": Vector2(8, 0), "y": 0.0, "level": 2, "home_floors": 2, "function": "home", "town": 0}]
+	var out := [{"id": "m", "at": Vector2.ZERO, "y": 0.0, "level": 1, "home_floors": makers, "function": "furniture_maker", "town": 0}, {"id": "low", "at": Vector2(8, 0), "y": 0.0, "level": 2, "home_floors": 2, "function": "home", "town": 0}]
 	if imported:
 		out.pop_front()
 	for i in homes:
@@ -39,7 +42,7 @@ func houses() -> Array:
 
 ## The day's sum, as the field asks for it.
 func work() -> Dictionary:
-	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": book.get("limits", {}), "reserves": {},
+	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": Limits.of(book).limits, "reserves": Limits.of(book).reserves,
 		"live_stock": {"outside": {}, "on_stalls": {}, "doors": WorksLive.doors(T, true)}}
 	var r := Keeping.resting(book)
 	if not r.is_empty():
@@ -55,14 +58,16 @@ func plan(w: Dictionary) -> Dictionary:
 	var eff := func(a: Vector2, b: Vector2) -> float: return a.distance_to(b) + 5.0
 	GoodsLive.plan(0, w, P, at, {"store:0": STORE[0][1]}, func(_k, i): return "store:%d" % i, eff, func(_h, _g): return "")
 	StockLive.plan(T, w, P, book.stock, at.duplicate(), {"store:0": STORE[0][1]}, STORE, [], STORE[0][1], STORE[0][1], eff, func(_h, _g): return "", func(n): return Carrying.queue_most(n))
-	WorksLive.lay(T, w, P, STORE, eff, [], at.keys().map(func(k): return [k, at[k], "plot " + k]), {}, book, {})
+	WorksLive.lay(T, w, P, STORE, eff, [], at.keys().map(func(k): return [k, at[k], "plot " + k]), {}, book, Limits.of(book).reserves)
 	return P
 
 
 ## One day: returns {"w", "got": pieces fetched}.
 func day(d: int, step := 0.25) -> Dictionary:
 	var w := work()
-	LiveFish.new_day(T, d, plan(w))
+	LiveFish.new_day(T, d, plan(w if not behind or last_sum.is_empty() else last_sum))
+	last_sum = w
+	WorksLive.before(null, 0, T, book)
 	T.larder = {}                                              # (their food is no matter here)
 	for h in houses():
 		for f in 3:
@@ -83,6 +88,7 @@ func day(d: int, step := 0.25) -> Dictionary:
 
 
 func fresh(wood: int) -> void:
+	last_sum = {}
 	LiveFish.reset()
 	LiveDay.forget()
 	T = LiveFish.blank(0)
@@ -139,26 +145,55 @@ func _init() -> void:
 	# 4. no timber: nothing is made, nobody has any; a little timber: only what it is enough for
 	fresh(0)
 	ok(int(day(1).made) == 0 and int(day(2).made) == 0, "no timber, no furniture")
-	fresh(15)                                                  # (8 stay for building)
+	fresh(15)
 	var few := int(day(1).made) + int(day(2).made) + int(day(3).made)
-	ok(few == 3 and int(book.stock.wood) >= 8, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
-	# 4b. little timber (under stock_from): only what families are due, nothing to keep or to sell; with more timber some lie there
+	ok(few == 6 and int(book.stock.wood) + LiveFish.there(T).get("wood", 0) == 3, "fifteen timber: six pieces; none is kept back for building (LIM1) (%d, %d)" % [few, int(book.stock.wood)])
+	fresh(15)
+	book["reserves"] = {"wood": 8}
+	few = int(day(1).made) + int(day(2).made) + int(day(3).made)
+	ok(few == 3 and int(book.stock.wood) >= 8, "with the player's own \"Keep back\" of 8: three pieces, and 8 timber stay (%d, %d)" % [few, int(book.stock.wood)])
+	# 4b. LIM1: how much timber there is changes nothing: they make until 20 lie there, then rest and say so, and begin again when some were taken
 	homes = 2
 	for wood in [50, 400]:
 		fresh(wood)
 		var lies := 0
-		var had := 0
-		var waits := false
-		for d in range(1, 13):
+		var first := -1
+		var said := ""
+		for d in range(1, 30):
 			var r := day(d)
 			lies = maxi(lies, int(r.left))
-			had += int(r.got)
-			waits = waits or (r.w.why as Array).any(func(y): return str(y.get("how", "")) == "low" and str(y.words).begins_with("Waiting: the town's timber is low"))
-			if wood == 50:
-				book.stock.wood = maxi(int(book.stock.wood), 40)
-		ok(had >= 5, "%d timber: two families still get theirs (%d in 12 days)" % [wood, had])
-		ok(waits == (wood == 50), "%d timber: the makers %s" % [wood, "wait, and the card says why" if wood == 50 else "do not wait for timber"])
-		ok(lies <= 3 if wood == 50 else lies >= 5, "%d timber: %d pieces lie there at the most" % [wood, lies])
+			if first < 0 and int(r.left) >= 20:
+				first = d
+			for y in r.w.why:
+				if str(y.get("good", "")) == "furniture" and str(y.reason) == "enough":
+					said = str(y.words)
+			ok(int(r.made) == mini(3, 20 - int(Records.days[0][d - 1].get("left", 0))), "%d timber, day %d: three pieces, or what is missing to 20 (%d)" % [wood, d, int(r.made)])
+			Records.days[0][-1]["left"] = int(r.left)
+			book.stock.wood = maxi(int(book.stock.wood), 50)
+		ok(lies == 20 and first > 0, "%d timber: they stop at 20, not one more (%d lie there at the most, 20 on day %d)" % [wood, lies, first])
+		ok(said == "Resting: the town holds 20 furniture, enough", "and the card says so: %s" % said)
+	# 4c. LIM1: in the game the sum is a day behind the crates, and a house can have several families: still never one more than 20, and no timber is lost
+	behind = true
+	makers = 5
+	fresh(400)
+	var all_made := 0
+	var most_there := 0
+	var bad := []
+	for d in range(1, 13):
+		var r := day(d)
+		all_made += int(r.made)
+		bad.append_array((r.w.why as Array).filter(func(y): return str(y.good) == "furniture" and str(y.words).contains("enough") and int(y.held) < 20))
+		most_there = maxi(most_there, int(r.left))
+	ok(most_there == 20, "five families in one house, the sum a day behind: 20 lie there at the most (%d)" % most_there)
+	ok(bad.is_empty(), "nobody says that there is enough while fewer than 20 lie there: %s" % str(bad))
+	var used := 400 - int(LiveFish.there(T).get("wood", 0))      # (in the store, at his door and on the way)
+	ok(used == all_made * 2, "%d timber for %d pieces, two each" % [used, all_made])
+	var before := int(LiveFish.there(T).get("furniture", 0))
+	book["limits"] = {"furniture": 30}
+	day(13)
+	ok(int(LiveFish.there(T).get("furniture", 0)) > maxi(20, before - 3), "+ : they go on the same day (%d, then %d)" % [before, int(LiveFish.there(T).get("furniture", 0))])
+	behind = false
+	makers = 1
 	homes = 12
 	# 5. the makers rest at the town's limit
 	homes = 1
@@ -167,11 +202,11 @@ func _init() -> void:
 	var most := 0
 	for d in range(1, 16):
 		most = maxi(most, int(day(d).left))
-	ok(most >= 4 and most <= 6, "with a limit of 4 no more than that lies there (one day's work over at the most): %d" % most)
-	book.limits = {}
+	ok(most == 4, "with a limit of 4 no more than that lies there: %d" % most)
+	book.limits = {"furniture": -1}                           # (taken off by the player)
 	for d in range(16, 40):
 		most = maxi(most, int(day(d).left))
-	ok(most <= 9, "with none set they rest by themselves: %d lie there" % most)
+	ok(most <= 9, "with the limit taken off they rest by themselves: %d lie there" % most)
 	homes = 12
 	# 6. rent, wealth and moving up
 	var town := {"houses": [{"id": "x", "at": Vector2.ZERO, "level": 3, "home_floors": 1, "town": 0}], "services": [], "supply": {}}
