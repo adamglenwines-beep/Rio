@@ -116,14 +116,20 @@ var carrier_open := {}                       # {"tid", "carrier"} while such a c
 var _cart_ways := {}
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
 var show_courses := false
-var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
+var fleet_plan := {}                    # UI6: the new town the dock card is planning: where, what to take, which boats (found_fleet.gd); nothing has left yet
+var sea_from := -1                      # UI6: only while found_fleet.gd asks or places a well: the town whose boats bring what it needs
+var spring_pick: SpringPick = null      # UI6: the bar and the signs while a spring is being chosen (tool "spring")
 static var harbour := {}                     # data/harbour.json (B1)
 var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
 var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
 static var _flags := {}
 var berths_on := true                          # H2: Test tools / --noberths
 var dock_pick := ""                                          # UI1: the line picked on the dock card's page (Routes.key_of, or a boat's)
-var dock_box := ""                                           # UI1: the box open over the dock card ("" / "new" a new route / "here" the dock itself)
+var dock_boat := ""                                          # UI5: the line picked on its Boats page
+var dock_one := ""                                           # UI5: which of that line's boats was clicked on the chart
+var dock_isle := ""                                          # UI5: the island picked to be explored
+var order_pick := {"town": -1, "kind": "gozzo", "n": 1}      # UI5: what the box "Order a boat" is about to order
+var dock_box := ""                                           # UI1: the box open over the dock card ("" / "new" a new route / "order" a boat / "here" the dock itself)
 var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
 ## saved); worked out again when its size changes. Ground before levelling (height_raw).

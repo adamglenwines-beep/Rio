@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.497 · New dock card and production screen"
+const VERSION := "v1.496 · Every good is carried"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -636,8 +636,6 @@ func _plot_field(wall_shader: Shader) -> void:
 	for a in OS.get_cmdline_user_args():
 		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
-	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtimes")):   # (28 Dec 2026: that check plays as the player does, whatever other switches it is given: with --plotdraw it timed a way of working that nobody plays with)
-		PlotField.spread = true
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)

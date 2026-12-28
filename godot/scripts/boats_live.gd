@@ -775,7 +775,7 @@ static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 			if n > 0:
 				waits[g.good] = n
 	for v in Voyages.list:
-		if int(v.from) == tid and v.has("loading"):
+		if int(v.from) == tid and v.has("loading"):              # (UI6: each boat of a fleet by itself; the fleet sails when none of them loads any more)
 			var key := key_at(T.plan.quay_at, "v%d" % int(v.id))
 			if _asides(T, int(v.id), key).all(func(k): return LiveFish.held(T, k) == 0) and _loads_to(T, key) == 0:
 				T.count.shipped = int(T.count.shipped) + LiveFish.held(T, key)
@@ -847,14 +847,22 @@ static func today(f) -> void:
 
 
 ## A founding boat is ordered: its stone and timber are put aside where they lie (its price is paid: Voyages.sail), are brought to the quay, and then it sails.
-static func order(f, tid: int, v: Dictionary) -> void:
-	var T: Dictionary = LiveFish.towns[tid]
+## UI6: or several that sail together: the day is planned anew once for all of them.
+static func order(f, tid: int, what) -> void:
+	var any := false
+	for v in what if what is Array else [what]:
+		any = _put_by(f, LiveFish.towns[tid], v) or any
+	if any:
+		_plan_anew(f, tid, LiveFish.towns[tid])
+
+
+static func _put_by(f, T: Dictionary, v: Dictionary) -> bool:
 	var want := {}
 	for g in ["stone", "wood"]:
 		if int(v.cargo.get(g, 0)) > 0:
 			want[g] = int(v.cargo[g])
 	if want.is_empty():
-		return
+		return false
 	v["loading"] = want
 	for g in want:
 		var n := int(want[g])
@@ -869,4 +877,11 @@ static func order(f, tid: int, v: Dictionary) -> void:
 		if n > 0:                                                # (some of it is on the road between two store houses: settle() takes it from there)
 			LiveFish._put(T, key_at(T.plan.heap_at, "v%d" % int(v.id)), [[n, int(T.day), g]])
 			T.count.start = int(T.count.start) + n
+	return true
+
+
+## UI6: a founding boat that was still loading is called off (it is out of Voyages.list already): with nobody left to take them its piles become landed goods of the quay (tidy), and are carried back.
+static func given_up(f, tid: int, stone: Dictionary) -> void:
+	var T: Dictionary = LiveFish.towns[tid]
+	Origins.pour(stone, T.get_or_add("quay_stone", {}))
 	_plan_anew(f, tid, T)

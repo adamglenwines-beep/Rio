@@ -54,16 +54,18 @@
   "food": 6
  },
  "default": {
-  "boat": "tartana",
-  "cargo": {
-   "stone": 8,
-   "wood": 0,
-   "coin": 50,
-   "food": 6
-  },
-  "settlers": 2
+  "about": "UI6: what the dock card's New town page puts aboard besides what the site needs: so many families that are free to go, and so many family-days of food.",
+  "settlers": 2,
+  "food": 6
  },
- "default_about": "What a dock's founding panel starts with: enough stone and coin for a new town's site (towns.json founding), a little food, two settler families.",
+ "fleet": {
+  "about": "UI6: a town founded with several boats (the dock card's New town page). first = what is taken aboard first when not all of it fits. gap = seconds of the game's clock between two boats that leave together (a day is 210). most = boats of one kind it reckons with. spring_near = a click so many metres from a spring picks it. ring = the ring drawn round it, in metres. sign_up = points on the screen between a spring and its sign, view = the camera is at least so many metres away while a spring is chosen.",
+  "first": ["stone", "coin", "settlers", "food", "wood"],
+  "gap": 5.0,
+  "most": 12,
+  "spring_near": 14.0,
+  "ring": 9.0, "sign_up": 74, "view": 110.0
+ },
  "landing": {
   "sea_below": -0.3,
   "off_shore": 8,
