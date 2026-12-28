@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back;
+#include "res://shaders/first_pass.gdshaderinc"
 // V10 (26 Dec 2026): the ground of a back yard cut into the hill: trodden earth with fine gravel, and pebbles that gather along the walls
 // (Adam's picture docs/mockups/house-foot). The pictures are made by tools/paving/make_yard.py; numbers: data/soft_foot.json yard.
 // UV.x = metres to the nearest wall round the yard.
@@ -26,6 +27,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	vec2 uv = wp.xz / tile;
 	float a = texture(noise_tex, wp.xz * 0.13 + vec2(0.31, 0.77)).r;
 	float b = texture(noise_tex, wp.xz * 0.6 + vec2(0.11, 0.42)).g;
@@ -60,6 +62,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(lean.x, 1.0, lean.y)), 0.0)).xyz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+	}
 }
 
 // The sun and the lamps are not lifted with it.
