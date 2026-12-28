@@ -64,12 +64,6 @@
   "settlers": 2
  },
  "default_about": "What a dock's founding panel starts with: enough stone and coin for a new town's site (towns.json founding), a little food, two settler families.",
- "fleet": {
-  "about": "UI6: a town founded with several boats (the dock card's New town page). first = what is taken aboard first when not all of it fits. gap = seconds of the game's clock between two boats that leave together (a day is 210). most = boats of one kind it reckons with.",
-  "first": ["stone", "coin", "settlers", "food", "wood"],
-  "gap": 5.0,
-  "most": 12
- },
  "landing": {
   "sea_below": -0.3,
   "off_shore": 8,

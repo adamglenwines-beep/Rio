@@ -72,9 +72,6 @@
   "pottery": {
    "name": "pottery"
   },
-  "furniture": {
-   "name": "furniture"
-  },
   "clay": {
    "name": "clay",
    "stored": true
