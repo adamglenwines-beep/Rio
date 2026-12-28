@@ -35,7 +35,6 @@
   "why_no_stock": "there is no %s in %s.",
   "why_houses": "%s keeps its %s for the houses first.",
   "why_keeps": "%s keeps %d %s in store, as you asked.",
-  "why_carry": "nobody had any time left to carry.",
   "why_first": "what there was went to the %s begun before it."
  }
 }

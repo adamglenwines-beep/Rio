@@ -657,8 +657,7 @@ func _reflex() -> void:
 			if str(wy.reason) == "no_hull":
 				_want_boat(int(tid), "gozzo")
 				break
-		var tally: Dictionary = field.carry_tally(int(tid))
-		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0) or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))
+		var short: bool = not BuildLive.late(int(tid)).is_empty() or _waited(int(tid)) >= int(RC.get("waits_least", 1 << 30))   # (O11 step 6: a building site for which nobody has come for a long time; step 9: so many crates waited at dusk)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
 		if short:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
@@ -1106,13 +1105,12 @@ func _report(ms: int, plan_done: bool) -> bool:
 	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
 	# K2: every boat course of the game keeps to the water
 	for tid in towns:                                          # C1
-		var tl: Dictionary = field.carry_tally(int(tid))
 		var st_n := 0
 		for sv in field.services:
 			if Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == int(tid):
 				st_n += 1
 		print("Fresh start: carrying in %s: goods waited for a carrier on %d days; first mule stable %s; %d stable(s) at the end; last day: %s" % [str(Towns.book(int(tid)).name), int(_carry_days.get(tid, 0)),
-			("on day %d" % int(_stable_day[tid])) if _stable_day.has(tid) else "never built", st_n, Carrying.words(tl).replace("\n", " ")])
+			("on day %d" % int(_stable_day[tid])) if _stable_day.has(tid) else "never built", st_n, str(Chain.carry_today(field, int(tid)))])
 		if _site_wait.has(tid):
 			print("Fresh start: building in %s: the longest a site had waited for its next crate, looked at each dusk: %d hours (day %d, %s)" % [str(Towns.book(int(tid)).name), roundi(float(_site_wait[tid][0])), int(_site_wait[tid][1]), str(_site_wait[tid][3])])
 	var over_land := 0

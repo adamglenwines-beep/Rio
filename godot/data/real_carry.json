@@ -106,13 +106,23 @@
   "class": {"flour": 1, "grain": 1, "salt": 1},
   "words": {"full": "the town held enough %s", "none": "no %s at its door"}
  },
+ "waits": {
+  "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all who could are out; load = somebody waits for a full load; own = its own family fetches it first; night; no_way = no lane; full = no room where it is to go.",
+  "red_after_h": 3,
+  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "full": "%d wait: no room there"},
+  "rows": {"keeper": "Its family fetches too", "keeper_job": "%s families fetch too", "fetches": "Fetches for the %s", "here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
+  "short": {"about": "Too few carriers: so many crates still lay there at dusk, so many days running. It is said in the top bar's list of what cannot go on, in the tip of porters and mules, and on a stable's and a cart shed's card. The scripted player builds a stable at the same sign (fresh_start.json reflex.carry).", "crates": 12, "days": 2, "words": "Too few carriers: %d crates left at dusk, %d days running. Add mules."},
+  "refresh_s": 0.5
+ },
  "card": {
   "about": "RC5 (Adam): click a carrier for a small card: who it is, 'carrying 1 of 1', from where and to where. {n} = what it holds, {room} = one trip's load, {good}. The number riding above a carrier stays a plain number. click_px: how near the figure (or its number) the click must be, in screen pixels.",
   "click_px": 26,
   "who": {
-   "fisher": "A fisher",
-   "child": "A child of the fishing family",
-   "boat_mule": "The fishing family's mule",
+   "job": "{A} {job}",
+   "job_child": "{A} {job}'s child",
+   "job_mule": "The {job}'s mule",
+   "neighbour": "A neighbour",
+   "neighbour_child": "A neighbour's child",
    "store_mule": "A mule of the store house",
    "porter": "A porter",
    "seller": "From the stall's family",
@@ -132,6 +142,8 @@
   "from": "From: {place}",
   "to": "To: {place}",
   "landing": "the boat",
+  "quay": "the quay",
+  "house_of": "the {job}'s house",
   "home": "home",
   "back": "On the way back",
   "market": "To buy food for the family"
@@ -150,10 +162,6 @@
   ],
   "seller_out": 6.1,
   "seller_back": 17.5,
-  "carry_hours": [
-   7.5,
-   15.0
-  ],
   "home_by": 18.5
  },
  "others_night": {
@@ -169,10 +177,6 @@
    ]
   ],
   "seller_out": 6.1,
-  "seller_back": 29.0,
-  "carry_hours": [
-   7.0,
-   28.0
-  ]
+  "seller_back": 29.0
  }
 }
