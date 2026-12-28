@@ -1,6 +1,6 @@
 extends RefCounted
 ## DAYEND1 (28 Dec 2026): the end of a day, which is worked out a little in each picture. A saved town, played day after day without a jump of the clock.
-##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=town270 --qa=res://tests/qa/day_end.gd [--what=times] [--days=5] [--at=slow] [--secs=25]
+##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=town270 --qa=res://tests/qa/day_end.gd [--what=times] [--days=5] [--at=slow] [--secs=25] [--least=3] [--hours=2]
 ## times: how long is the longest picture while the day ends, and in the hours round it (the game's own computing time, without drawing)? 10x until shortly before, then --at.
 ## same: one word a day over all that a saved game holds, right after each day's end. The same for old and new, for --onego (all in one picture), and with --do= in the middle of the work:
 ##   save (a save by hand, read back and compared), click (a key), speed (10x and back), new (New game, and two days of it; --plain: at a quiet moment). Start it with --fixed-fps 60. --noon: not at the day's end but at midday, when every town is told to plan anew. --into=folder: what the words are made of is kept there.
@@ -16,7 +16,8 @@ static func cpu() -> float:
 
 
 func made_of(parts: Dictionary) -> String:
-	var ks: Array = parts.keys().filter(func(k): return int(parts[k]) >= 3000)
+	var least := 1000 * int(QA.arg("least", "3"))
+	var ks: Array = parts.keys().filter(func(k): return int(parts[k]) >= least)
 	ks.sort_custom(func(a, b): return int(parts[a]) > int(parts[b]))
 	return ", ".join(ks.slice(0, 10).map(func(k): return "%s %.0f" % [str(k).strip_edges(), int(parts[k]) / 1000.0]))
 
@@ -73,12 +74,12 @@ func times() -> void:
 			if ending and f._day_parts.is_empty():
 				over = true
 				stood = Time.get_ticks_msec() - began
-			(ends if ending else hours).append([ms, made_of(FreezeLog.fine_parts)])
+			(ends if ending else hours).append([ms, "(second %.1f) " % Coin.clock + made_of(FreezeLog.fine_parts)])
 			FreezeLog.fine_parts = {}
 			c = cpu()
 		var line := "DayEnd: day %d" % (d + 1)
 		var told := []
-		for g in [["the end", ends, 3], ["the hours round it", hours, 2]]:
+		for g in [["the end", ends, 3], ["the hours round it", hours, int(QA.arg("hours", "2"))]]:
 			var by: Array = g[1]
 			by.sort_custom(func(a, b): return a[0] > b[0])
 			line += " | %s: longest %.0f, next %.0f %.0f %.0f, over 100 ms: %d of %d, middle %.0f" % [g[0], by[0][0], by[1][0], by[2][0], by[3][0], by.filter(func(p): return p[0] > 100.0).size(), by.size(), by[by.size() / 2][0]]
