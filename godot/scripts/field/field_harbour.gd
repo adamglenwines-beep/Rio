@@ -3993,10 +3993,6 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		SeaRocks.ignore = true                                   # K1: a rock is never why a pier is refused
 		_pier_sig = "-"
 		_sync_pier_blocks()
-		if wall != null and not out.has("say"):                  # BW1: a bay with no way in: he is told, and may still have his pier
-			var mine_at: Vector2 = at + dir * (float(L.len) + 2.0)
-			if not boats_get_in(mine_at, dir):
-				out["say"] = str(Breakwall.cfg.piers.words.no_boats)
 		var open := []                                           # the ways that are open now: only those can be shut by this pier
 		for w in ways:
 			open.append(SeaLanes.reaches(w[0], w[1]))
@@ -4005,6 +4001,10 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		polys.append_array(Piers.shapes(L, float(Z.course_keep)))
 		SeaLanes.set_blocks(polys)
 		var shut := bays.any(func(s): return not boats_get_in(pier_berth(s), s.dir))
+		if wall != null and not out.has("say"):                  # BW1: a bay with no way in, or one that this pier fills: he is told, and may still have his pier
+			var mine_at: Vector2 = at + dir * (float(L.len) + 2.0)
+			if not boats_get_in(mine_at, dir):
+				out["say"] = str(Breakwall.cfg.piers.words.no_boats)
 		for i in ways.size():
 			if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 				shut = true
