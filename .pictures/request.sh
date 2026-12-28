@@ -1,5 +1,7 @@
 AT='/home/user/wt/shape'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shape'
-LIMIT=2040
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/turns3.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/shape/turns.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/shape-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-shape'
+export J='4'
