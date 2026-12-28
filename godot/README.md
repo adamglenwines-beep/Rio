@@ -5,12 +5,12 @@
 
 A small, flat, hand-laid Ligurian scene to judge the look in a real engine before moving the
 game: a round piazza with a fountain, one lane, and six houses. No generator, terrain, sea,
-trees or gameplay. Built with Godot 4.7.2.
+trees or gameplay. Built with Godot 4.8 (since v1.533; v1.532 and older: Godot 4.7.2).
 
 ## See it
 - **Browser:** https://adamglenwines-beep.github.io/Rio/godot-web/ (uses Godot's simpler
   "Compatibility" renderer, so it is flatter than the PC version).
-- **On a PC (the view that counts):** download Godot 4.7 (free, no install) from
+- **On a PC (the view that counts):** download Godot 4.8 (free, no install) from
   https://godotengine.org/download, choose Import, pick `godot/project.godot`, then press F5.
   This uses the full Forward+ renderer. Since v1.6 the PC version has its own lighting set-up:
   real bounced light (SDFGI), contact shading (SSAO + SSIL), reflections on the water (SSR) and
@@ -1554,6 +1554,16 @@ Nothing changes in the game. The biggest script files are split by subject, so t
 - Every function was moved whole, with its comments. A new small check, `tools/run/split_check.py`, compares the old file with the new ones and finds anything lost, changed or doubled: 0 faults.
 - The scripted game ends exactly as before, day by day and house by house.
 - The check for a clean new game now looks at the shared values of these files too.
+
+## v1.532 · Big files split, part 2
+Nothing changes in the game. This is the second and last part of splitting the biggest script files by subject.
+- The harbour's file is now three: the harbour itself (docks, piers, ramps, breakwalls and quays), the towns' boats, and boats to other places (outposts, founding, exploring, routes, the trading ship).
+- The file of the daily rules is now two: the live goods with the ways that carriers go, and the rest of each day.
+- The file of the screens is now two: the cards, and the top bar with buttons, hints and questions.
+- The scene's file is now two: the land (islands, rocks, terraces, the signs on the map), and the rest (starting up, light and sky, the test switches).
+- Every function was moved whole, with its comments, and `tools/run/split_check.py` finds nothing lost, changed or doubled.
+- The largest file of the six was 276 KB; the largest of the new ones is 111 KB. The list of the town's files, in their order, stands at the top of `field_base.gd`.
+- The scripted game ends exactly as before, day by day and house by house.
 
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
