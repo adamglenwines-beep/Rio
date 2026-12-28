@@ -1,7 +1,16 @@
 @abstract
 extends Node3D
 ## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
-## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before: field_base, then field_harbour, field_screens, field_daily, field_drawing, then plot_field.gd.
+## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before, from this one up to plot_field.gd:
+##   field_base       what they share (this file)
+##   field_harbour    boats and the harbour
+##   field_screens    panels, cards, buttons and words
+##   field_daily      the rules of each day
+##   field_ground     drawing: lanes, the paving before houses, the hill cut away, back yards, the bases of houses
+##   field_piazzas    drawing: the piazzas
+##   field_buildings  drawing: houses, building sites, placed buildings, yards
+##   field_drawing    drawing: plans, previews, marks and views over the town, and what is drawn again after a change
+##   plot_field       the class itself: the town worked out anew, placing things, the mouse and the keys
 ## So any of them may call any other as before, and from outside there is only PlotField.
 
 static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
@@ -371,6 +380,20 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _zd_dots() -> Array
 @abstract func zd_plan_again() -> void
 @abstract func zd_switch(want_on: bool) -> void
+@abstract func house_bare(h: Dictionary) -> bool
+@abstract func look_stone(h: Dictionary) -> String
+@abstract func _draw_edit() -> void
+@abstract func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial
+@abstract func _floor_tracks(m: ShaderMaterial, s: Dictionary) -> void
+@abstract func floor_tracks_refresh() -> void
+@abstract func fronts_sig(finished := 1) -> int
+@abstract func apron_y(p: Vector2) -> float
+@abstract func _cut_pads(me: int) -> bool
+@abstract func pot_slots(at: Vector2) -> Dictionary
+@abstract func _breath() -> bool
+@abstract func _f2_skip(step: String, key: String) -> bool
+@abstract func _f2_key_uphill(all := true) -> String
+@abstract func _f2_key_buildings() -> String
 
 
 ## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
