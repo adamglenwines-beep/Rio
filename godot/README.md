@@ -1416,6 +1416,50 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - It runs only when something asks for it, so it costs nothing while you play.
 - For us: rules in `scripts/first_cause.gd`, causes and their order in `data/first_cause.json`, test towns in `tests/first_cause_test.gd`.
 
+## v1.520 · Less painted that nobody sees
+- With the soft dark in corners on, the game worked out the sea, the ground, the walls and the rock twice for every picture. Now it does so once. You should see no difference.
+- Nearer than 30 metres from the eye it is still done twice, because there the shade between paving stones would have changed a little.
+- The sea now only looks at boats that are in the picture.
+- How much quicker this is on your PC is not known yet. The test waiting for your PC tells us.
+- New, but switched off: what stands behind a house or a hill is not drawn at all. It helps most when you look from low down. It waits for the same test.
+- To put the new savings off for comparing: `first_pass`, `boats` and `hidden` in `godot/data/less_painting.json` (true or false). The start word `--allpainting` puts them all off, together with the older ones.
+- What else would make High quicker, with pictures to choose from: `docs/reports/late-town-frames.md`.
+
+## v1.521 · Stairs and ramps go up stone by stone
+- Click stairs, or **Steps into a ramp**: pegs with a rope and a small heap of stone stand there at once. Then it goes up stone by stone, from the foot to the head.
+- It takes one minute at 1x, whatever the length: 12 seconds at 5x, 6 seconds at 10x. When the game is paused it stands still.
+- People and carts use it when the last stone lies. Until then steps that become a ramp can still be used as steps.
+- The stone is paid at the click. **Ctrl+Z** while it is being built gives all of it back. A click on it, or the Delete tool, gives half back, as for finished stairs.
+- A second click on a ramp in the making stops it: the steps stay.
+- No house, plot or lane can be put on the ground it takes. Several can be built at the same time.
+- Saved and loaded half built, it goes on where it was.
+- The click no longer makes the town stop and think. That work comes after the last stone, spread over many pictures.
+- Turning a ramp back into steps, and taking stairs away, are still at once.
+- There is no sound yet: the game has none for laying stone.
+- How long it takes: `build.secs` in `godot/data/stairs.json` (0 = they stand at once, as before).
+
+## v1.522 · Better advice on the production screen
+- **"To fix it"** on the Production screen now looks further for the real cause.
+- It no longer says "Add a potter family" or "Build a salting house" where enough is made already.
+- Where nobody in the town makes a good, it says so: "Add a winemaker family", not "A family is missing here".
+- When nothing that the screen can name would help, "To fix it" stays away.
+- **"Keep back less …"** is only said when what you keep back is really the reason, not while hundreds lie in store.
+- "Add a olive grower family" is now "Add an olive grower family".
+- Same place, same kind of line, and the screen opens as fast as before.
+- Nothing in the towns themselves changes.
+- For us: rules in `scripts/cards/fix_facts.gd`; which line belongs to which cause is in `data/cards.json` (`mend_by`).
+
+## v1.523 · Trodden earth between the doors
+- **The worn ground shows better from high up** (second round of LOOK2). Bare earth is paler and dusty now, and the grass beside it darker. Before, the two were almost the same colour.
+- **Short trodden tracks** run between the buildings: from the door of a store house, stable, kiln and the like to the lane and to the nearest other doors, fountains, shrines and piazzas, up to about 20 m. They bend round houses and leave out steep ground, vines and the beach. None runs over the open hill: a track is never farther than 8 m from a building, lane, piazza or yard. Its edge fades into the grass.
+- **The edge is broken.** Clumps of grass reach into the earth and small patches of it stand alone. The earth itself is darker in the middle, paler at the rim, with small stones in places.
+- It is all paint on the ground: nothing solid, no walls, no steps. The bare hills are as they were. No rule of the game knows of it; nobody walks differently.
+- **Switch:** Test tools, "Worn ground: tracks" (on). Off gives the worn ground of v1.512; "Worn ground" off gives the oldest. To start without it: `--oldtracks`.
+- **Cost:** none that can be measured: at the usual height a picture took 1523.1 ms with it and 1522.8 with the first round, taking turns (6 turns each, measured without a graphics card). No new draw calls or triangles (4,606 and 5,022,394 against 4,671 and 5,089,439). Not yet timed on Adam's PC.
+- **After a click** tracks are looked for again only where something near them has changed, 3 to 4 ms in each picture as before. It takes 4 or 5 pictures where it took 3.
+- Numbers: `data/ground.json`, `use`, `two`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`. Check: `tests/qa/ground_use.gd`.
+- Pictures, the oldest, the first round and now: `docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg` and `look2b-2-close-by.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
