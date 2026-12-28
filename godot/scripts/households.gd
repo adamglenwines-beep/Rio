@@ -672,7 +672,9 @@ func hooks(at: Vector2, y: float) -> Array:
 func _hooks_work(at: Vector2, y: float) -> Array:
 	if _there != null:                                         # N5c
 		WaysNative.sync()
-		return _there.hooks(at, y)
+		var got: Array = _there.hooks(at, y)
+		WaysNative.told(_there)
+		return got
 	var most := float(cfg.effort.max_off_lane)
 	var off := float(cfg.effort.off_lane)
 	var mine := {}                                             # the piazzas this spot stands on

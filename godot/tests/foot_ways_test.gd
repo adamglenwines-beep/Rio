@@ -246,7 +246,7 @@ func _row() -> void:
 	for i in hh._p.size():
 		if hh._p[i].distance_to(foot) < 0.1:
 			was = i
-	var kept: PackedFloat32Array = hh._nb[was][2].duplicate()
+	var kept: PackedFloat32Array = hh.links()[was][2].duplicate()
 	var net: int = hh._net[was]
 	var with_cart: Array = hh._dry_hook(store, hh.y_of(store), [was, 1.0], net, 30.0, 2.0, {}, true)
 	for k in kept.size():
