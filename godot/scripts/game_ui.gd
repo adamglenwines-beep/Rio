@@ -1334,22 +1334,28 @@ func _place_popup() -> void:
 		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
+	if field.picker_box.has_node("HomeCard"):                # UI3: the house card stands at the left; the view moves aside once when it lies over the house
+		var SC: Dictionary = SideCard.S()
+		p.reset_size()
+		p.position = Vector2(float(SC.left), maxf(4.0, minf(float(SC.top), view.y - p.size.y - 4.0))).round()
+		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null:
+			p.set_meta("slid_for", field._card_for)
+			var e: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
+			var wide := maxf(absf(e.x - mid.x), 24.0)
+			var over := p.position.x + p.size.x + 24.0 - (mid.x - wide)
+			if over > 0.0:
+				var right: Vector3 = field.cam.global_transform.basis.x
+				field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / wide
+		return
 	var half := 60.0                                       # how wide the thing is on screen, roughly
 	var edge: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
 	half = maxf(absf(edge.x - mid.x), 24.0)
 	p.reset_size()
 	var top := float(cfg.sizes.bar_height) + 8.0
-	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0) - menu_extra()   # overnight 9: the house card stays clear of the toasts
+	var bottom := view.y - 150.0 - menu_extra()
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x
-	if x < 8.0 and field.picked != null:   # v1.285: the wide house card fits on neither side: it takes the roomier
-		x = 8.0 if mid.x > view.x * 0.5 else view.x - p.size.x - 8.0   # side, and the view slides across once so the house stands clear of it
-		var over := (x + p.size.x + 16.0) - (mid.x - half) if x <= 8.0 else (x - 16.0) - (mid.x + half)
-		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null and absf(over) > 0.0 and ((x <= 8.0) == (over > 0.0)):
-			p.set_meta("slid_for", field._card_for)
-			var right: Vector3 = field.cam.global_transform.basis.x
-			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
 	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
 		top = under_clock() + 6.0

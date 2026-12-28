@@ -193,6 +193,7 @@ static func build(inp_in: Dictionary) -> Dictionary:
 			if int(G.goods[k]) != 0:
 				parts.append(str(W.gives_good) % [int(G.goods[k]), str(k)])
 		up["gives"] = ", ".join(parts)
+		up["gain"] = G                                          # UI3: the same as numbers
 	out["upgrade"] = up
 	# --- an upgrade under way: what has arrived
 	var wk: Dictionary = inp.get("works", {})
