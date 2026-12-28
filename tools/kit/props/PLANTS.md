@@ -40,3 +40,14 @@ Fitted to the building kit (details under `placing` in the list):
 - `doorstep_pots`: `Narrow_*` / `Wide_*` in Pair, Bay, Jumble.
 
 Bougainvillea was left out on purpose (Adam). Notes on the first pack: `claude/plants-pack-2026-12-10.md`.
+
+## Vegetables (AS1, second part)
+`vegetables.glb` (made by the same script, `--only vegetables`): chard, tomato, cabbage, beans, lettuce, basil, three of each, for the vegetable plot that fills a gap (`scripts/gap_plants.gd`). Not in the list of props:
+nothing else uses them. Triangles near / from 25 m / from 60 m, and before: chard 180 / 52 / 18 (224), tomato 742 / 218 / 82 (1,292), cabbage and lettuce 264 / 96 / 30 (336), beans 666 / 168 / 90 (1,272), basil 301 / 49 / 26 (416).
+
+## Wood, wicker and iron (AS1, third part): `surfaces.py`, `surfaces_tex.py`, `godot/data/prop_surfaces.json`
+- `surfaces_tex.py` paints three pictures that repeat (`godot/kit/props/surfaces/`): wood, weave with a strip of plain cane, wrought iron. Green paint is `textures/PaintedWood009A` (CC0), which was there already.
+- `surfaces.py` lays them on 35 props that had one plain colour, plank by plank (grain along each plank, each in a shade of its own), and makes `bench_wood`, `cafe_set` and what lies in `vegetable_crate` and
+  `grape_basket` anew. It starts from the plain models in the history (`BEFORE`), so it can be run again. **`market.py`, `goods.py`, `street.py`, `harbour.py` and `resources.py` would write the plain ones back: run it after them, with `--from` the commit that has their new models.**
+- The game gives the pictures to every prop named under `pieces` in `prop_surfaces.json` (`PropKit._surface`). Lighter, darker, duller: `tint`, `rough`, `bumps` there. No new run needed.
+- Godot makes the lighter versions of these itself. No prop has more triangles or parts than before.
