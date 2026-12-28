@@ -143,7 +143,7 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **Fewer stops, what is left:** about a quarter of a second once, soon after loading; drawing a fountain again about 170 ms. In one early test there was one stop of 0.9 s that did not come back; your PC's test will show whether it does.
 - **FR1, not seen yet:** that the folder really opens on Windows. If it does not: the zip lies in the game's data folder, in `fault_reports`. Please say so.
 - **TR1:** the open tip covers a part of the green line "Showing stone on the map".
-- **N5, what falls short:** a click stops the game for about half a second (a ramp up to 1 s). Stairs help only where people really walk: your arrows get shorter only a little, or not at all, depending on the place. "Steps into a ramp" at roads and terraces mostly says no, because the ground is too steep. They cannot lead up to the new building terraces yet.
+- **N5, what falls short:** a click stops the game for a moment: about 0.07 s for stairs and 0.09 s for a ramp on a quiet cloud machine in a late town (the half second named before came from a busy machine); longer on your PC in a big town. Stairs help only where people really walk: your arrows get shorter only a little, or not at all, depending on the place. "Steps into a ramp" at roads and terraces mostly says no, because the ground is too steep. They cannot lead up to the new building terraces yet.
 - **KA9, what falls short:** the two churches need a quay about 17 m deep, close to the deepest the game allows. A small quay is soon full. The pointed tip of a quay takes nothing. Not tried: a cart driving off a quay, work in a mill or salting house there, and changing a quay that has a building on it.
 
 ## 4. Try this first
@@ -218,4 +218,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.490 | Stairs you place yourself | [stairs](../docs/progress/adam-feedback-2026-12-28/n5-stairs-you-place.jpg) | Honey-coloured sides, worn earth at the foot, a rusty rail here and there |
 | v1.488 | The box of F1 and its button in the Menu | [F1](../docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg) | A bolder icon |
 | v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
+| v1.491 | Buildings on a quay | [quay](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg) | Worn stone or a low plinth where the walls meet the paving |
 <!-- looks rows end -->
