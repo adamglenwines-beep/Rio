@@ -1,6 +1,5 @@
-AT='/home/user/wt/surf'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-surf'
-LIMIT=2400
+AT='/home/user/wt/night'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-night'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/surf/f1.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/surfaces.gd' '--short' '--pictures' '--shot=/tmp/claude-0/s/694582732614/scratchpad/surf/shots/f1.jpg' '--part=far' '--views=usual')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/night/clock.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/night/clock.sh' '/tmp/claude-0/s/694582732614/scratchpad/night' '--qasave=late' '--qasave=town270' '/tmp/claude-0/s/694582732614/scratchpad/night/clock.gd')
