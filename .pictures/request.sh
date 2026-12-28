@@ -2,4 +2,4 @@ AT='/home/user/wt/night'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-night'
 LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/night/meet-a.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/night/meet.gd' '--qasave=late' '--seed=11' '--acts=450' '--tell')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/night/meet-b.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/night/meet.gd' '--qasave=late' '--seed=12' '--acts=450' '--tell')
