@@ -1251,7 +1251,7 @@
   "blocked_most": 4,
   "carry": {
    "about": "C1: when a town has had goods (or houses going up) waiting for a carrier `days` days running, has at least families_least families per stable it would then have, and has the price and keep_coin over, it builds a mule stable `off` metres from its well (or near there). At most `most` per town.",
-   "days": 3, "about_waits": "O11 step 9: since every good is carried live, a town is short of carriers when at dusk so many crates still wait (a mule's load) that nobody had time to fetch: the player reads it on the cards and in the top bar.", "waits_least": 12,
+   "days": 3,
    "most": 2,
    "families_least": 10,
    "about_anyway": "O11 step 6: a town of so many families gets its first stable anyway, for the long ways. (Building has carriers of its own kind now and nothing waited three days running, so the scripted town never had a mule.)",

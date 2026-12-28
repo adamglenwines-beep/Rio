@@ -26,6 +26,7 @@ static func forget() -> void:
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
+	CarryNow.forget()                                         # O11 step 8: the waiting it last looked up
 	Suggest.reset()                                           # P1: a new game has asked for no plots yet
 	PlotDraw.reset()                                          # the drawn shapes, and the steps of Undo and Redo
 	DoorSteps.reset()                                         # X1X2: the steps each house was given
@@ -111,9 +112,6 @@ static func strip(f: PlotField) -> void:
 	f._beside_kept.clear()                                    # Y3: what lay beside its lanes
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
-	if f.is_inside_tree():
-		for wk in f.get_tree().root.find_children("Wakes", "Node3D", true, false):   # O11 step 9: the foam behind a boat that was under way: on pause it wears away no more
-			(wk as Wakes).clear()
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
