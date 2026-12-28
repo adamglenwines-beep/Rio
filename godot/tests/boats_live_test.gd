@@ -31,7 +31,6 @@ class Field:
 	var note := ""
 	var game_ui = null
 	var made := {}                                             # town -> {good: made a day}
-	func boat_book(t: int) -> Dictionary: return Towns.book(t)
 	func haul_spot(t: int) -> Vector2: return quay[t]
 	func docks_by_town() -> Dictionary: return docks
 	func town_calm(_t: int) -> String: return water
@@ -184,7 +183,6 @@ func _init() -> void:
 	_forty_days()
 	_hungry()
 	_voyage()
-	_fleet()
 	_dockhouse()
 	_twice()
 	_share()
@@ -349,59 +347,6 @@ func _voyage() -> void:
 	ok(f.sailed == 1, "and the game says so once")
 	Voyages.go(5.0)
 	ok(float(v.gone) > 0.0 and int(Towns.book(0).stock.stone) == 0 and int(Towns.book(0).stock.wood) == 9, "no crate was paid twice")
-
-
-## UI6: three boats that sail together: none before all have their load; one called off in the middle gives everything back once; saved and loaded in the middle nothing changes.
-func _fleet() -> void:
-	setup()
-	give(0, "stone", 40)
-	give(0, "wood", 20)
-	dawn(1)
-	day_on(8.0)
-	Towns.book(0).boats = {"gozzo": 0, "tartana": 0}
-	var S := Voyages.share_out({"tartana": 1, "gozzo": 2}, {"stone": 20, "coin": 60, "wood": 12, "food": 6}, 3)
-	ok(S.left.values().all(func(n): return int(n) == 0) and S.parts.size() == 3, "three boats carry it all: %s" % [S])
-	var fleet := []
-	for p in S.parts:
-		var r := Voyages.sail(0, Towns.book(0), p.boat, p.cargo, int(p.settlers), 9, Vector2(100, 40), Vector2(900, 0), Vector2(900, 50))
-		ok(str(r.why) == "", "ordered: " + str(r.why))
-		r.voyage["fleet"] = int(fleet[0].id) if not fleet.is_empty() else int(r.voyage.id)
-		fleet.append(r.voyage)
-	BoatsLive.order(f, 0, fleet)
-	ok(int(Towns.book(0).stock.stone) == 20 and int(Towns.book(0).stock.wood) == 8, "their stone and timber are put aside once")
-	ok(all_of("stone") == 40 and all_of("wood") == 20, "and are all there (%d, %d)" % [all_of("stone"), all_of("wood")])
-	var h := 8.0
-	var half := false
-	while h < 9.0:
-		h += 0.1
-		hours(0, h)
-		Voyages.go(1.0)
-		half = half or (fleet.any(func(v): return not v.has("loading")) and fleet.any(func(v): return v.has("loading")))
-		ok(all_of("stone") == 40 and all_of("wood") == 20, "%.1f h: nothing lost, nothing doubled (%d, %d)" % [h, all_of("stone"), all_of("wood")])
-	# saved and loaded, as the file does it
-	var kept := [str_to_var(var_to_str(Voyages.list)), str_to_var(var_to_str(LiveFish.towns)), str_to_var(var_to_str(Towns.books))]
-	Voyages.list = kept[0]
-	LiveFish.towns = kept[1]
-	Towns.books = kept[2]
-	hours(0, h + 0.1)
-	ok(all_of("stone") == 40 and all_of("wood") == 20, "loaded in the middle: the same (%d, %d)" % [all_of("stone"), all_of("wood")])
-	var v: Dictionary = Voyages.list[1]
-	ok(Voyages.waits(v), "they wait")
-	var purse := int(Towns.book(0).purse)
-	var why := FoundFleet.call_off(f, v)
-	ok(why == "" and Voyages.list.size() == 2 and int(Towns.book(0).boats[v.boat]) == 1 and int(Towns.book(0).purse) == purse + Voyages.coin_needed(v.cargo), "one is called off: its boat and coin are back " + why)
-	ok(all_of("stone") == 40 and all_of("wood") == 20, "and its crates (%d, %d)" % [all_of("stone"), all_of("wood")])
-	while Voyages.list.any(func(x): return x.has("loading")) and h < 18.0:
-		h += 0.5
-		hours(0, h)
-		Voyages.go(1.0)
-		ok(all_of("stone") == 40 and all_of("wood") == 20, "%.1f h: still all there (%d, %d)" % [h, all_of("stone"), all_of("wood")])
-	ok(h < 18.0 and f.sailed == 1, "the other two are loaded by %.1f h and sail, once (%d)" % [h, f.sailed])
-	print("  one ready before the others: ", half)
-	hours(0, 30.0)
-	dawn(2)
-	hours(0, 20.0)
-	ok(int(Towns.book(0).stock.stone) == 40 - Voyages.list.reduce(func(n, x): return n + int(x.cargo.get("stone", 0)), 0), "a day later the stone called off lies in the store houses again (%d)" % int(Towns.book(0).stock.stone))
 
 
 ## The dockhouse's own men: so many units a day as haul.json says its crane lifts, more in calm water, and nothing beside the carriers' rules.

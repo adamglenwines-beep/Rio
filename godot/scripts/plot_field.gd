@@ -165,7 +165,6 @@ func refresh(replan := true, by_parts := false) -> void:
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	var _fn := FreezeLog.now()                              # V3: the timing script's smaller pieces
-	gaps().tidy()                                             # N14, N15: what has come to stand on a filled gap takes it away, before the ground is levelled
 	lanes_behind = replan or _planned.is_empty()              # R2 (try 3): until the lanes are laid anew below, the ramps are taken as they stood
 	sync_pads()
 	_fn = FreezeLog.fine("pads", _fn)
@@ -218,11 +217,6 @@ func refresh(replan := true, by_parts := false) -> void:
 		sync_pads()
 		_save_services()
 	Play.fix_plots(_planned, plots.strips)                  # R1: every approved plot is stored from now on (an old save's, after its first plan)
-	if not gaps().Fills.made.is_empty():                      # N14, N15: plots approved just now: a filled gap under them gives way
-		var gn: int = gaps().Fills.made.size()
-		gaps().tidy()
-		if gaps().Fills.made.size() != gn:
-			sync_pads()
 	_empty = []
 	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
@@ -393,7 +387,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
 				_f2_keys.erase("ground"), "lanes"],
 		[func(): stairs().draw(), "lanes", "own stairs"],                # N5
-		[func(): gaps().view.draw(), "lanes", "filled gaps"],            # N14, N15
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
@@ -585,23 +578,8 @@ func walk_facts() -> Dictionary:
 			_land_ways = {}
 			_cart_ways = {}
 			_way_cache = {}
-			_led_near = {}
-		_forget_ways(feet().look_blocks())
 		_walk = {"lanes": lanes, "piazzas": pz, "services": svs, "walk_key": key}
 	return _walk
-
-
-## O11: these houses and buildings have come or gone: the ways that led round there, or go through one now, are looked for afresh.
-func _forget_ways(blocks: Array) -> void:
-	if blocks.is_empty() or _land_ways.is_empty():
-		return
-	for key in _land_ways.keys():
-		var near = _led_near.get(key)
-		var box := FootWays._box(_land_ways[key])
-		if blocks.any(func(S): return near != null and (near as Rect2).intersects(S[0]) or box.intersects(S[0]) and not Geometry2D.intersect_polyline_with_polygon(_land_ways[key], S[1]).is_empty()):
-			_land_ways.erase(key)
-			_led_near.erase(key)
-			_way_cache = {}
 
 
 func walk_map(on: Households = null) -> Households:
@@ -1490,8 +1468,6 @@ func sync_pads() -> void:
 		if Stands.has(s):
 			Levelling.stands.append(Stands.pad(s))
 			_stands_at[s.at] = s
-	for m in gaps().Fills.made:                               # N14, N15: the floors of filled gaps
-		Levelling.stands.append_array(gaps().Fills.pads(m))
 	Levelling.pads_new()
 
 
@@ -2375,6 +2351,7 @@ func _site_for(id: String):
 
 
 ## The building sites move on; a finished one gives way to its house (C1).
+var picture_changed := Callable()        # v1.273: set by main.gd: the Menu's Picture choice was changed
 
 
 ## The springs of this ground (data/households.json -> springs).
@@ -2393,19 +2370,6 @@ func springs() -> Array:
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
 ## the way lose their approval. Without it nothing is placed where it would take one.
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
-	var near: Array = gaps().Fills.made.filter(func(m): return (m.at as Vector2).distance_to(at) < 16.0)
-	if near.is_empty():
-		return _place_service(kind, at, take_plots, dry)
-	gaps().lift(near)                                         # N14, N15: a filled gap gives way to a building: the ground is asked about as if it were not filled
-	gaps().held = near
-	var why := _place_service(kind, at, take_plots, dry)
-	gaps().held = []
-	if dry or why != "":
-		gaps().put_back(near)
-	return why
-
-
-func _place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
 	if not dry:
 		FreezeLog.cause("a building placed")
 	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
@@ -2631,11 +2595,17 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 	if not bool(Towns.book(payer).founded):
 		payer = 0
-	var by_boat := later_well and bool(Founding.cfg().on) and sea_from >= 0   # J3, UI6: boats bring what it needs (found_fleet.gd)
+	var by_boat := later_well and bool(Founding.cfg().on) and not boat_load.is_empty()   # J3: a loaded boat waits at a dock
 	if by_boat:
-		payer = sea_from
+		payer = int(boat_load.from)
+		var bwhy := Voyages.cannot(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), Towns.book(payer), jobless_homes(payer).size())
+		if bwhy != "":
+			return bwhy
+		var well_coin := 0 if free_well else Coin.cost(kind)
+		if Voyages.coin_needed(boat_load.cargo) + well_coin > int(Towns.book(payer).purse):
+			return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), well_coin, Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
 	elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
-		return str(Founding.cfg().how.sea)
+		return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
 	elif later_well and bool(Founding.cfg().on) and second_of.is_empty() and no_land_way(Towns.book(payer).at, at):   # N2: a spring beyond a cliff is reached like one across the sea
 		return str(plots.cfg.lane.cliff.spring_words)
 	if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
@@ -2684,6 +2654,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			placed.site["from"] = payer
 			if by_boat:                                         # J3: its goods come by sea, not along a lane
 				placed.site["boat"] = true
+				send_boat(at)
 		elif not later_well:
 			show_town(0)
 	if dry:
@@ -2705,7 +2676,6 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		Play.unapprove(h)
 	_take_warn = {}
 	services.append(placed)
-	gaps().stands_there(placed)                               # N14, N15
 	LastActs.did("built: " + kind, placed.at)
 	_save_services()
 	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
@@ -3596,7 +3566,6 @@ func _walk_look() -> void:
 			for st in pad_stairs(s):
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
 	_walk_flights.append_array(stairs().walked())               # N5
-	_walk_flights.append_array(gaps().walked())                 # N14, N15
 	for at in _stands_at:                                      # N26
 		var fl := Stands.flight(_stands_at[at])
 		if not fl.is_empty():
@@ -3797,6 +3766,7 @@ func _process(delta: float) -> void:
 	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
+	_draw_found_hints()                                    # overnight 4
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
@@ -4123,7 +4093,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_click_pos = e.position
 			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
-			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or piazzetta_again() or pier_again()):
+			elif e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
@@ -4140,7 +4110,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
-				if gaps().closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -4161,9 +4131,6 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
-				if tool == "spring" and spring_pick != null:        # UI6: back to the card it was opened from
-					spring_pick.back()
-					return
 				if tool != "select":                    # issue 2: Esc always comes back to the neutral tool
 					set_tool("select")
 			KEY_SPACE:
@@ -4183,7 +4150,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing():                                 # D3: the quay's next stretch straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -4212,9 +4179,6 @@ func _click() -> void:
 		elif stairs().on:                                        # N5
 			stairs().click()
 		return
-	if tool == "gaps":                                        # N14, N15
-		gaps().click()
-		return
 	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
 		terraces().click()
 		return
@@ -4241,8 +4205,6 @@ func _click() -> void:
 		if not second_question(place_kind, spot).is_empty():    # B4: a spring near a town: a new town, or a second well for it?
 			_ask_second(spot)
 			return
-		if _over_sea(spot):                                    # UI6: boats bring what it needs: the dock card's New town page, with this spring
-			return
 		var again: bool = not _take_warn.is_empty() and str(_take_warn.kind) == place_kind and (_take_warn.at as Vector2).distance_to(_hover) <= float(Play.cfg.approve.take_again)
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
@@ -4250,13 +4212,7 @@ func _click() -> void:
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
 		return
-	if tool == "spring":                                       # UI6
-		if spring_pick != null and _hover_ok:
-			spring_pick.near(_hover)
-		return
 	if tool == "delete" and stairs().delete_click():           # N5
-		return
-	if tool == "delete" and gaps().delete_click():             # N14, N15
 		return
 	if tool == "delete" and ask_remove(_hover):
 		return
@@ -4313,28 +4269,6 @@ func _click() -> void:
 				terraces().pull_down(tw)
 
 
-## UI6: a new town's well on a spring that no lane reaches (across the sea, or behind a cliff): the dock card opens on its New town page with that spring chosen. False: not such a spot.
-func _over_sea(spot: Vector2) -> bool:
-	if not Founding.by_well(place_kind):
-		return false
-	var why := place_service(place_kind, spot, true, true)
-	if why != str(Founding.cfg().how.sea) and why != str(plots.cfg.lane.cliff.spring_words):
-		return false
-	var tid := Towns.active if bool(Towns.book(Towns.active).founded) else 0
-	var q := FoundFleet.spot(self, tid, Households.place_check(place_kind, spot, springs(), services).get("at", spot))
-	if q.is_empty():
-		return false
-	if _dock_of(tid) == null:
-		note = str(Founding.cfg().how.no_dock) % str(Towns.book(tid).name)
-		if game_ui:
-			game_ui.toast(note)
-		_status()
-		return true
-	FoundFleet.choose(self, tid, q)
-	open_new_town(tid)
-	return true
-
-
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
@@ -4361,7 +4295,7 @@ func _click_use() -> void:
 		var dk = _dock_of(int(mb.town))
 		if dk != null:
 			picked = null
-			dock_tab = "boats"
+			dock_tab = "found" if bool(mb.loaded) else "boats"
 			note = ""
 			_fill_service_popup(dk)
 			_status()
@@ -4814,7 +4748,6 @@ func drop_half_done() -> void:
 	drawing = []
 	quays().drop()                                            # Q1
 	terraces().drop()                                         # K7
-	gaps().closes()                                           # N14, N15
 	wall_pts = []
 	wall_tint = []
 	wall_why = ""
@@ -4847,16 +4780,10 @@ func set_tool(t: String) -> void:
 		zd_hover = {}
 		_zd_cursor(false)
 	drop_half_done()                                          # E1
-	if spring_pick != null:                                   # UI6: its bar and signs go with it
-		spring_pick.queue_free()
-		spring_pick = null
 	LastActs.did("tool: %s" % ("place, " + place_kind if t == "place" else t))   # FR1
 	tool = t
 	press_house = null                                        # O2
 	stairs().on = false                                       # N5
-	gaps().last = []                                          # N14, N15
-	if tool == "gaps":
-		gaps().ground.know_doors()
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
 	terraces().held(tool == "terrace")                        # K7: the height lines on the hill come and go with it
 	if zd_fill_mi != null or t == "zone":
