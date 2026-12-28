@@ -19,11 +19,8 @@ permissions:
   contents: read
 
 env:
-  # both engines are fetched, and each project is run by the one it was made for: tools/run/godot_pick.sh decides, by what project.godot says
-  GODOT_VERSION: 4.8-stable                 # the same as in tests.yml
-  GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
-  OLD_VERSION: 4.7.2-stable                 # for v1.532 and older
-  OLD_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  GODOT_VERSION: 4.7.2-stable               # the same as in tests.yml
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
 
 jobs:
   run:
@@ -52,28 +49,17 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/godot
-          key: godot-both-${{ env.GODOT_VERSION }}-${{ env.OLD_VERSION }}
+          key: godot-${{ env.GODOT_VERSION }}
 
       - name: Godot, fetched and checked
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
+          file=Godot_v${GODOT_VERSION}_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$file.zip"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c -
           mkdir -p ~/godot
-          fetch() {                           # version, sum
-            local file=Godot_v$1_linux.x86_64
-            curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$1/$file.zip"
-            echo "$2  $RUNNER_TEMP/godot.zip" | sha512sum -c -
-            unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
-          }
-          fetch "$GODOT_VERSION" "$GODOT_SHA512"
-          fetch "$OLD_VERSION" "$OLD_SHA512"
-
-      - name: Which Godot for which project
-        run: |
-          install -m 755 tools/run/godot_pick.sh ~/godot/godot
-          echo "GODOT_DIR=$HOME/godot" >> "$GITHUB_ENV"
-          export GODOT_DIR=$HOME/godot
-          echo "ENGINE=$(~/godot/godot --path godot --version)" | tee -a "$GITHUB_ENV"
-          if [ -e beside/godot/project.godot ]; then echo "ENGINE_BESIDE=$(~/godot/godot --path beside/godot --version)" | tee -a "$GITHUB_ENV"; fi
+          unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
+          mv ~/godot/"$file" ~/godot/godot
 
       - name: What draws without a card and without a screen
         run: |
@@ -88,8 +74,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: godot/.godot
-          key: pictures-import-${{ env.ENGINE }}-${{ hashFiles('godot/project.godot', 'godot/kit/**', 'godot/textures/**', 'godot/ui/**') }}
-          restore-keys: pictures-import-${{ env.ENGINE }}-
+          key: pictures-import-${{ env.GODOT_VERSION }}-${{ hashFiles('godot/project.godot', 'godot/kit/**', 'godot/textures/**', 'godot/ui/**') }}
+          restore-keys: pictures-import-${{ env.GODOT_VERSION }}-
 
       # what was packed for a graphics card is unpacked, or this machine would do that again for every dot it draws
       - name: Import
@@ -116,8 +102,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: beside/godot/.godot
-          key: pictures-beside-${{ env.ENGINE_BESIDE }}-${{ hashFiles('beside/godot/project.godot', 'beside/godot/kit/**', 'beside/godot/textures/**', 'beside/godot/ui/**') }}
-          restore-keys: pictures-beside-${{ env.ENGINE_BESIDE }}-
+          key: pictures-beside-${{ env.GODOT_VERSION }}-${{ hashFiles('beside/godot/project.godot', 'beside/godot/kit/**', 'beside/godot/textures/**', 'beside/godot/ui/**') }}
+          restore-keys: pictures-beside-${{ env.GODOT_VERSION }}-
 
       - name: Import of the copy beside it
         id: import2
