@@ -879,6 +879,9 @@ func _island_ground(mat: Material) -> void:
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
 	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
+	HiddenThings.hills(far)                                   # HI1: what stands behind a hill need not be drawn
+	for o in other_islands:
+		HiddenThings.hills(o.far)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
 		if Island.isles.size() > 1:
@@ -2447,6 +2450,7 @@ func _environment() -> void:
 	we.environment = env
 	add_child(we)
 	FirstPass.begin(we)                                  # HI1: the heavy materials are worked out once a picture, not twice
+	HiddenThings.use(get_viewport(), true)               # HI1: what stands behind a house or a hill is left out (off until timed)
 
 	sun = DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.94, 0.82)
