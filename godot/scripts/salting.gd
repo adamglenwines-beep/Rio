@@ -309,12 +309,6 @@ static func renumber(P: Dictionary, no: Callable) -> void:
 		if no.call(str(k)) != "":
 			sellers[no.call(str(k))] = P.salting.sellers[k]
 	P.salting["sellers"] = sellers
-	var may := {}                                              # (O12)
-	for k in P.salting.get("may", {}):
-		if no.call(str(k)) != "":
-			may[no.call(str(k))] = P.salting.may[k]
-	if P.salting.has("may"):
-		P.salting["may"] = may
 	P.salting.houses = (P.salting.houses as Array).filter(func(H): return str(H.key) != "")
 
 
