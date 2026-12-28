@@ -199,7 +199,10 @@ func refresh(replan := true, by_parts := false) -> void:
 		_fn = FreezeLog.fine("planning", _fn)
 		_planned = asked_only(plots.houses)
 		_plan_key_was = _plan_key()
-	if _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
+	var _lg := FreezeLog.now()
+	var _grown := _grow_cottages()
+	_lg = FreezeLog.fine("LAB grow", _lg)
+	if _grown > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
 		_replanned = true
 		plots.fixed = _plan_fixed()
 		_ask_lines()
@@ -208,11 +211,14 @@ func refresh(replan := true, by_parts := false) -> void:
 		_planned = asked_only(plots.houses)
 		_plan_key_was = _plan_key()
 		_fz = FreezeLog.part("planning plots", _fz)
+		_lg = FreezeLog.fine("LAB planned again", _lg)
 	if _replanned:
 		if not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
 			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
 			last_moved = Play.match_ids(old_at, _plot_spots(_planned), 3.0).size()   # (for the level test, also with matching off)
+			_lg = FreezeLog.fine("LAB match", _lg)
 			follow_plots(mv)
+			_lg = FreezeLog.fine("LAB follow", _lg)
 			if not SaveGame.pending.is_empty():
 				SaveGame.moved = mv
 	_fn = FreezeLog.fine("cottages, families follow plots", _fn)
@@ -2447,6 +2453,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			return str(on_deck.why)
 	else:
 		dry_dir = Vector2.ZERO
+	var _lp := FreezeLog.now()
 	var chk := Households.place_check(kind, at, springs(), services) if on_deck.is_empty() else {"ok": true, "at": on_deck.at, "why": ""}
 	if not chk.ok:
 		return chk.why
@@ -2708,14 +2715,18 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if Stands.has(placed):                                    # N26
 		Levelling.stands.append(Stands.pad(placed))
 		Levelling.pads_new()
+	FreezeLog.fine("LAB place checks", _lp)
 	for h in taken:                                           # the player agreed: these plots lose their approval
 		Play.unapprove(h)
 	_take_warn = {}
 	services.append(placed)
 	gaps().stands_there(placed)                               # N14, N15
 	LastActs.did("built: " + kind, placed.at)
+	_lp = FreezeLog.now()
 	_save_services()
-	refresh(false)                                             # the houses' looks follow; a plot under it stays empty
+	_lp = FreezeLog.fine("LAB save services", _lp)
+	refresh(false)
+	FreezeLog.fine("LAB refresh", _lp)
 	if BuildLive.on() and Founding.is_site(placed) and not bool(placed.site.get("boat", false)) and site_connected(placed):
 		found_ask(placed)                                        # O11 step 6: its first load leaves today, and is there in the evening
 	return ""
@@ -4064,7 +4075,9 @@ func _grow_cottages() -> int:
 				if Towns.has_piazza(str(o.kind)):
 					keep.append(Towns.piazza(o.at))
 		var isle := Island.which((s.at as Vector2).x, (s.at as Vector2).y) if land == "island" else 0
+		var _lh := FreezeLog.now()
 		var held := _water_held(_planned)
+		FreezeLog.fine("LAB held", _lh)
 		var wet := func(at: Array) -> Array:
 			var _f1 := FreezeLog.now()
 			var eff := water_efforts(at.map(func(q): return {"at": q, "y": lane_y_at(q), "town": tid}), held, true)
@@ -4602,7 +4615,9 @@ func finish_path() -> void:
 		return
 	if drawing.size() >= 2:
 		FreezeLog.cause("a lane drawn (finished)")
-		var r := route_round(drawing)                           # R2: round the houses and buildings in its way
+		var _l0 := FreezeLog.now()
+		var r := route_round(drawing)
+		_l0 = FreezeLog.fine("LAB route", _l0)   # R2: round the houses and buildings in its way
 		if not (r.bad as Array).is_empty():
 			note = _route_why(r)
 			_draw_preview()
@@ -4610,8 +4625,11 @@ func finish_path() -> void:
 			return
 		plots.add_path(r.pts, false, cart_mode)
 		plan_near = isle_at((r.pts as Array)[0])               # F4: plan again only on the island the road is on
+		_l0 = FreezeLog.fine("LAB add path", _l0)
 	drawing = []
+	var _l1 := FreezeLog.now()
 	refresh(true, true)
+	FreezeLog.fine("LAB refresh", _l1)
 
 
 ## R2 (v1.174): the lane as it will really run through the clicked points `pts`: round every approved or
@@ -4622,7 +4640,17 @@ var _route_obs = null                       # what a lane may not cross, worked 
 
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
-	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(_route_round(pts, closed), closed), closed), closed), closed), closed)
+	var _l := FreezeLog.now()
+	var out := _route_round(pts, closed)
+	_l = FreezeLog.fine("LAB r: round", _l)
+	out = _no_sea(out, closed)
+	_l = FreezeLog.fine("LAB r: sea", _l)
+	out = _no_paving(out, closed)
+	_l = FreezeLog.fine("LAB r: paving", _l)
+	out = _no_ramp(out, closed)
+	_l = FreezeLog.fine("LAB r: ramp", _l)
+	out = _cart_rule(_no_cliff(out, closed), closed)
+	_l = FreezeLog.fine("LAB r: cliff, cart", _l)
 	FreezeLog.part("lane route", _fr)
 	return out
 
