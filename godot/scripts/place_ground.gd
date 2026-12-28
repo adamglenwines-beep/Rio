@@ -221,6 +221,7 @@ func _make(s: Dictionary, me: int):
 	var m := {"fill": "round:" + str(s.kind), "round": true, "at": at, "floors": [], "steps": [], "open": [], "rows": [], "things": [], "seed": hash([snappedf(at.x, 0.1), snappedf(at.y, 0.1), s.kind])}
 	if slab:
 		m["slab"] = B
+		m["base"] = [{"poly": B, "y": top + 0.004}]               # (paved like the rest: it was a bare pale slab)
 	var walls := []
 	var free := keep.duplicate()
 	for b: PackedVector2Array in bits:
@@ -256,7 +257,7 @@ func _make(s: Dictionary, me: int):
 			walls.append([ring[k], ring[(k + 1) % 4], o, stands.size()])
 		stands.append({"poly": PackedVector2Array(s.own_stand.poly), "y": float(s.own_stand.y)})
 	if stands.is_empty():
-		return {}
+		return m if slab else {}
 	m.things = Suits.stand(stands, walls, free, K.things, Suits.round_about(f, at), int(m.seed))
 	if K.has("wall"):
 		_low_wall(m, free)

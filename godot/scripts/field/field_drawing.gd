@@ -5531,6 +5531,7 @@ func _f2_check() -> void:
 			var all := pace.whole(0)
 			_cut_out()
 			pace.whole(all)
+	var dbg_a := _dbg_parts(lanes_mi)
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	var till := pace.whole(0)                                 # (V3: all of it now, not in pieces)
 	_uphill()
@@ -5541,6 +5542,13 @@ func _f2_check() -> void:
 	if after_refresh.is_valid():
 		after_refresh.call()
 	var b := _f2_outputs()
+	var dbg_b := _dbg_parts(lanes_mi)
+	for k in dbg_a:
+		if not dbg_b.has(k):
+			print("Redraw check: DBG gone ", k, " ", dbg_a[k])
+	for k in dbg_b:
+		if not dbg_a.has(k):
+			print("Redraw check: DBG new ", k, " ", dbg_b[k])
 	_f2_checking = false
 	pace.whole(till)
 	for k in a:
@@ -5548,3 +5556,21 @@ func _f2_check() -> void:
 			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])
 			print("Redraw check: %s DIFFERS (rebuild %d, %s; skipped this time: %s)" % [k, FreezeLog._redraws, str(get_meta("f2_label", "")), str(_f2_this)])
 	_f2_keep_uphill()
+
+
+func _dbg_parts(n: Node) -> Dictionary:
+	var out := {}
+	for x in n.find_children("*", "", true, false):
+		if x.is_queued_for_deletion():
+			continue
+		var s := ""
+		var box := AABB()
+		if x is MeshInstance3D and x.mesh != null:
+			s = _f2_mesh(x.mesh)
+			box = x.mesh.get_aabb()
+		elif x is MultiMeshInstance3D and x.multimesh != null:
+			s = "%d/%d" % [x.multimesh.instance_count, hash(x.multimesh.buffer)]
+			box = x.multimesh.get_aabb()
+		if s != "":
+			out[s + str(x.transform)] = str(x.get_path()).right(90) + " " + str(box) + " " + str(x.global_position)
+	return out
