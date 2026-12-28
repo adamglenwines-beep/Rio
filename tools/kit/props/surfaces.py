@@ -106,20 +106,23 @@ def lay(G, kind, r):
             if s[k][np.argmax(abs(s[k]))] < 0:
                 s[k] = -s[k]
         fs = F[own[F[:, 0]] == u]; many = len(np.unique(np.round(N[at] @ s[1:].T, 1), axis=0)); ring = e[1] > 0.8 * e[0] and e[2] < 0.35 * e[0] and e[0] > 0.1 and len(fs) > 90
-        shade = r.uniform(0.80, 1.0); warm = r.uniform(-0.035, 0.035); shade = np.array((shade * (1 + warm), shade, shade * (1 - warm))); go = (r.random(), r.random()); y = np.array((0.0, 1.0, 0.0))
-        basket = kind == "wicker" and len(fs) > 200 and e[1] > 0.8 * e[0] and np.ptp(Q[:, 1]) > 0.08; ax = y if basket else s[2]; a1 = np.array((1.0, 0, 0)) if basket else s[0]; a2 = np.cross(ax, a1)
-        rod = not ring and not basket and many > 6 and e[0] > 1.5 * e[1] and e[1] < 0.12
-        if basket or ring:
+        shade = r.uniform(0.80, 1.0); warm = r.uniform(-0.035, 0.035); shade = np.array((shade * (1 + warm), shade, shade * (1 - warm))); go = (r.random(), r.random()); y = np.array((0.0, 1.0, 0.0)); w = np.ptp(Q, axis=0)
+        tub = kind == "wood" and many > 8 and len(fs) > 60 and w[0] > 0.2 and abs(w[0] - w[2]) < 0.1 * w[0] and w[1] > 0.12          # a round tub in one piece: its staves stand up
+        basket = kind == "wicker" and len(fs) > 200 and e[1] > 0.8 * e[0] and np.ptp(Q[:, 1]) > 0.08; ring = ring and not tub; ax = y if basket or tub else s[2]; a1 = np.array((1.0, 0, 0)) if basket or tub else s[0]; a2 = np.cross(ax, a1)
+        rod = not ring and not basket and not tub and many > 6 and e[0] > 1.5 * e[1] and e[1] < 0.12
+        if basket or ring or tub:
             D = P - mid; ang = np.arctan2(D @ a2, D @ a1) / TAU; far = np.hypot(D @ a1, D @ a2); wide = far[at].max()
         for f in fs:
             n = np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]); n = n / np.linalg.norm(n) if np.linalg.norm(n) > 1e-10 else N[f[0]]; uv = []        # (a triangle without any size: as its corner looks)
-            if basket or ring:
+            if basket or ring or tub:
                 g = [ang[i] for i in f]; g = [q + 1 if max(g) - q > 0.5 else q for q in g]
             if basket:
                 if abs(n[1]) > 0.88:                                 # its bottom: laid flat
                     uv = [((P[i] - mid)[0] / WEAVE[0], 1 - WEAVE[2] * (0.5 + (P[i] - mid)[2] / 2 / max(0.3, wide))) for i in f]; key = "b"
                 else:
                     k = max(1, round(TAU * wide * 0.9 / WEAVE[0])); high = max(WEAVE[1], np.ptp(Q[:, 1])); uv = [(q * k, 1 - WEAVE[2] * (0.02 + 0.96 * (P[i][1] - Q[:, 1].min()) / high)) for q, i in zip(g, f)]; key = "s"
+            elif tub and abs(n[1]) < 0.8:
+                k = max(1, round(TAU * wide / SIZE[kind][1])); uv = [(go[0] + P[i][1] / SIZE[kind][0], q * k) for q, i in zip(g, f)]; key = "v"
             elif ring:
                 k = max(1, round(TAU * wide / (WEAVE[0] if kind == "wicker" else SIZE[kind][0]))); width = SIZE[kind][1] if kind != "wicker" else 1
                 if kind == "wicker":
@@ -142,7 +145,7 @@ def lay(G, kind, r):
                     sx = sx * 0.35                                   # the sawn end: short grain, darker
                 uv = [(go[0] + 0.37 * k + float((P[i] - mid) @ a) / sx, go[1] + 0.29 * k + float((P[i] - mid) @ b) / sy) for i in f]; key = 0 if end else tuple(np.round(n, 1))
             dark = shade * (0.78 if key == 0 and kind == "wood" else 1.0)
-            out["F"].append([corner(i, (key, int(q[0] - ang[i] > 0.5) if basket or ring else 0) if key != 0 else 0, t, dark) for i, q, t in zip(f, [(v,) for v in g] if basket or ring else [(0,)] * 3, uv)])
+            out["F"].append([corner(i, (key, int(q[0] - ang[i] > 0.5) if basket or ring or tub else 0) if key != 0 else 0, t, dark) for i, q, t in zip(f, [(v,) for v in g] if basket or ring or tub else [(0,)] * 3, uv)])
     return {k: np.array(v, int if k == "F" else float) for k, v in out.items()}
 
 
@@ -293,10 +296,11 @@ def grapes(J, mesh, old, slot_mat, r):
     n = 122
     for i in range(n):
         q = math.sqrt((i + 0.4) / n); a = i * 2.39996 + r.uniform(-0.2, 0.2); rad = wide * q; lump = 0.5 + 0.5 * math.sin(rad * 40 + math.sin(a * 3) * 1.4); y = top - 0.028 - 0.055 * q * q - 0.020 * lump + r.uniform(-0.006, 0.006)
-        t = r.uniform(0.85, 1.0); tone = (t * r.uniform(0.9, 1.15), t, t * r.uniform(0.95, 1.25)); ball(np.array((math.cos(a) * rad, y, math.sin(a) * rad)), 0.0185 * r.uniform(0.92, 1.12), 1.35 - 0.35 * lump)
+        t = r.uniform(0.85, 1.0); tone = (t * r.uniform(0.9, 1.15), t, t * r.uniform(0.95, 1.25)); ball(np.array((math.cos(a) * rad, y, math.sin(a) * rad)), 0.0185 * r.uniform(0.92, 1.12), 1.15 - 0.40 * lump)
     b = len(P); P.append(np.array((0, top - 0.055, 0))); N.append(np.array((0, 1.0, 0))); C.append((0.30,) * 3 + (1,))                  # the dark between them
     for i in range(16):
         P.append(np.array((math.cos(TAU * i / 16) * 0.245, top - 0.105, math.sin(TAU * i / 16) * 0.245))); N.append(np.array((0, 1.0, 0))); C.append((0.30,) * 3 + (1,)); F.append((b, b + 1 + (i + 1) % 16, b + 1 + i))
+    F = [(a, c, b) if np.cross(P[b] - P[a], P[c] - P[a]) @ (N[a] + N[b] + N[c]) < 0 else (a, b, c) for a, b, c in F]
     G = {"P": np.array(P), "N": np.array(N), "C": np.clip(np.array(C), 0, 1), "F": np.array(F), "T": np.zeros((len(P), 2))}
 
     def leaves(b_):
