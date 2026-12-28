@@ -10,6 +10,7 @@ const Plants := preload("res://scripts/gap_plants.gd")
 var f: PlotField
 var _root: Node3D = null
 var _floors := {}                           # what one is made of -> its node
+var _known := {}                            # what its edges were found by -> its edges
 var _tiles := {}                            # the piece of ground -> [what stands there, its node]
 
 static var _pieces := {}                    # a thing in one colouring -> [[mesh with its materials, its place in the thing], ...]
@@ -25,6 +26,7 @@ func clear() -> void:
 		_root.queue_free()
 	_root = null
 	_floors = {}
+	_known = {}
 	_tiles = {}
 
 
@@ -41,8 +43,11 @@ func draw() -> void:
 	StoneWall.ready()
 	LaneStone.ready()
 	var keep := {}
+	var seen := {}
 	for m in Fills.made:
-		var edges := _edges(m)
+		var by := _by(m)
+		seen[by] = _known[by] if _known.has(by) else _edges(m)
+		var edges: Array = seen[by]
 		var key := hash([m.at, m.fill, m.floors, m.steps, m.rows, edges, StoneWall.style, LaneStone.plants.size()])
 		if _floors.has(key):
 			keep[key] = _floors[key]
@@ -52,7 +57,27 @@ func draw() -> void:
 	for key in _floors:
 		(_floors[key] as Node).queue_free()
 	_floors = keep
+	_known = seen
 	_things()
+
+
+## All that its edges are made by: when it is the same, they are not looked for again.
+func _by(m: Dictionary) -> int:
+	var box: Rect2 = Quay.box_of(m.floors[0].poly)
+	for F in m.floors:
+		box = box.merge(Quay.box_of(F.poly))
+	var near := box.grow(3.0)
+	var key := [m.at, m.fill, m.floors, m.steps, f._lane_ys_key, Terraces.version]
+	for h in f.plots.houses:
+		if near.grow(12.0).has_point(h.m) and near.intersects(Quay.box_of(PackedVector2Array(h.poly))):
+			key.append(h.poly)
+	for s in f.services:
+		if near.grow(20.0).has_point(s.at):
+			key.append([s.at, s.kind, s.get("pad_y", 0.0), s.get("yaw", 0.0)])
+	for p in Levelling.stands:
+		if near.grow(float(p.r)).has_point(p.at):
+			key.append([p.at, p.y])
+	return hash(key)
 
 
 ## The edges of its floors: [[a, b, the ground outside at a, at b, which floor, what: 0 nothing, 1 = a wall down, 2 = a low wall that holds what is higher], ...]
@@ -87,13 +112,16 @@ func _edges(m: Dictionary) -> Array:
 				var q := a.lerp(b, float(j + 1) / n)
 				var mid := (p + q) * 0.5
 				var what := 0
-				var gp := _ground(m, p + (q - p) * 0.1, o)
-				var gq := _ground(m, q - (q - p) * 0.1, o)
-				if not walls.any(func(w): return PiazzaShape.edge_dist(w, mid) < 0.12):
-					if minf(gp, gq) < y - 0.05:
-						what = 1
-					elif (gp + gq) * 0.5 > y + float(Fills.cfg.ground.level) and not (m.floors as Array).any(func(F): return Geometry2D.is_point_in_polygon(mid + o * 0.15, F.poly)):
-						what = 2
+				if walls.any(func(w): return PiazzaShape.edge_dist(w, mid) < 0.12):
+					out.append([p, q, y, y, k, 0, o])
+					continue
+				var lane := float(f.plots.nearest(mid).dist) < f.plots.half_w + float(Fills.cfg.find.off_lane) + 0.35
+				var gp := _ground(m, p + (q - p) * 0.1, o, lane)
+				var gq := _ground(m, q - (q - p) * 0.1, o, lane)
+				if minf(gp, gq) < y - 0.05:
+					what = 1
+				elif (gp + gq) * 0.5 > y + float(Fills.cfg.ground.level) and not (m.floors as Array).any(func(F): return Geometry2D.is_point_in_polygon(mid + o * 0.15, F.poly)):
+					what = 2
 				for s in m.steps:                                    # (its steps lie before the wall: they are in front of it)
 					if what == 2 and (s[0] as Vector2).distance_to(mid) < float(s[3]):
 						what = 0
@@ -101,13 +129,12 @@ func _edges(m: Dictionary) -> Array:
 	return out
 
 
-func _ground(m: Dictionary, p: Vector2, o: Vector2) -> float:
+func _ground(m: Dictionary, p: Vector2, o: Vector2, lane: bool) -> float:
 	var q := p + o * 0.22
 	for F in m.floors:
 		if Geometry2D.is_point_in_polygon(q, F.poly):
 			return float(F.y)
-	var ns := f.plots.nearest(p)
-	if float(ns.dist) < f.plots.half_w + float(Fills.cfg.find.off_lane) + 0.35:
+	if lane:
 		return f._pave_y(p + o * 0.5)
 	return PlotField.height(q.x, q.y)
 

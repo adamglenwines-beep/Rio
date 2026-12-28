@@ -576,7 +576,7 @@
   "hint": "Point at bare ground between houses, then click.",
   "none": "Not shut in here.",
   "steep": "Too steep.",
-  "can": "%d m². Click to choose.",
+  "can": "%d m²",
   "own": "%s. Click to change.",
   "built": "%s.",
   "gone": "%s taken away.",

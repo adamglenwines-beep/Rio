@@ -90,6 +90,9 @@ static func _back(m: Dictionary, share := -1.0) -> Array:
 
 ## The gap filled: its floors, what stands on them, paid for. was = the filled gap it takes the place of.
 func build(fill: String, g: Dictionary, was := {}) -> Dictionary:
+	ground.plan(g)
+	if str(g.get("why", "")) != "":
+		return {}
 	var F: Dictionary = Fills.cfg.fills[fill]
 	var at := Quay.box_of(g.poly).get_center() if g.has("poly") else g.at as Vector2
 	var why := short_of(fill, float(g.area), at, was)
@@ -260,10 +263,8 @@ func delete_click() -> bool:
 
 func _changed(t: String) -> void:
 	ground.forget()
-	Levelling.turn += 1
 	FreezeLog.cause("a gap filled")
-	f.sync_pads()
-	f.refresh(false)
+	f.refresh(false)                                           # (levels the ground first)
 	_say(t)
 
 
