@@ -886,6 +886,16 @@ func way_effort(a: Vector2, b: Vector2) -> float:
 	return had[1]
 
 
+## N5b: the way a cart goes: the shortest without steps (it was seen on the way of those on foot, up and down any steps on it); track_way where there is none.
+func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	walk_facts()                                              # (F1: forgets the ways found on another map)
+	var key := "c" + _way_key(a, b)
+	if not _land_ways.has(key):
+		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
+		_land_ways[key] = feet().round_pans(w) if w.size() >= 2 else track_way(a, b)
+	return _land_ways[key]
+
+
 func _way_key(a: Vector2, b: Vector2) -> String:
 	return "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 
@@ -1928,6 +1938,9 @@ func _live_plan_of(tid: int) -> Dictionary:
 				if is_inf(e0):
 					e0 = eff.call(at_key[fk], at_key[tk])
 				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [str(stalls[ks].good)]})
+				if plan.links[-1].cart and int(C.get("carts", 0)) > 0:      # N5b: its own way may be longer
+					var p := cart_way(at_key[fk], at_key[tk])
+					plan.links[-1]["eff_cart"] = Track.effort_of(p, feet().heights(p))
 		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
 			var sv_i := int(str(li.from).get_slice(":", 1))
 			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
