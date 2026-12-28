@@ -1,0 +1,93 @@
+extends RefCounted
+## WHY1 (29 Dec 2026): what the finder of the first cause (scripts/first_cause.gd) says of a saved town: for each town what holds back the most families, and with what the game knows beside it, so that it
+## can be judged by hand. And how long it takes.
+##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/first_cause.gd [--days=3: played on first] [--steps=240] [--hour=11: and on to this hour of the next day]
+##     [--one=osteria: some families without this need, one by one]
+const QA := preload("res://tests/qa/qa.gd")
+var f: PlotField
+
+
+func run(m) -> void:
+	f = m.field
+	Play.ready()
+	Play.cfg["autosave"] = false
+	for i in 6:
+		await m.get_tree().process_frame
+	var step := float(Coin.cfg.rent.every_seconds) / float(QA.arg("steps", "240"))
+	for d in int(QA.arg("days", "3")):
+		var d0 := Coin.rent_days
+		while Coin.rent_days == d0:
+			f._play_tick(step)
+	var guard := 0
+	while QA.arg("hour", "") != "" and f.day_hour() < float(QA.arg("hour", "11")) and guard < 2000:
+		guard += 1
+		f._play_tick(step)
+	f.refresh(false)
+	for tid in Towns.ids():
+		told(tid)
+	speed()
+	m.get_tree().quit()
+
+
+func told(tid: int) -> void:
+	var C := WhyFacts.of(f, tid)
+	for st in C.work.get("stalls", []):                       # (the day's sum numbers the town's things as WhyFacts does)
+		if str(C.services[int(st.service)].kind) != str(st.kind):
+			print("Why: WRONG: stall %d is a %s" % [int(st.service), str(C.services[int(st.service)].kind)])
+	var R := FirstCause.town(C)
+	print("Why: town %d (%s), hour %.1f: %d families, %d miss something, %d needs missed, %d of them without a sure cause, %d different answers" % [tid, "", float(C.T.get("hour", 0.0)), R.families, R.without, R.asked, R.unsure, (R.by as Array).size()])
+	for b in R.by:
+		var A: Dictionary = b.one
+		print("Why:   %3d × %s%s of %s for %s; chain %s, %d of %d, at %s; also %s" % [b.n, b.cause if b.cause != "" else "NOT KNOWN (%s)" % b.known, "" if b.sure else " (not sure)", b.good, str(b.needs), " < ".join(PackedStringArray(A.chain)), A.n, A.short, A.key,
+			str((A.also as Array).map(func(q): return "%s %s %d" % [q.cause, q.good, q.n]))] + (" have %s" % str(A.have) if A.has("have") else ""))
+	var goods := {}
+	for b in R.by:
+		for g in (b.one.chain as Array) + (b.one.get("have", []) as Array):
+			goods[g] = true
+	for g in goods:
+		if g in ["food", "delicacy"]:
+			continue
+		var E: Dictionary = C.day.get("goods", {}).get(g, {})
+		var S := FirstCause._supply(C, g)
+		print("Why:     %s: supply %s; yesterday %s; lies %s; waits %s; why %s; makers %s" % [g, str(S), str(E.get("by", {})), str(lies(C, g)), str(C.waits.filter(func(w): return w.good == g).map(func(w): return "%s>%s %d %s %.1fh" % [w.at, w.to, w.n, w.why, w.since])),
+			str(C.work.why.filter(func(y): return FirstCause._is(C, y, g)).map(func(y): return "%s %s %d" % [y.id, y.words, y.n])), str(C.work.makers.filter(func(y): return FirstCause._is(C, y, g)).map(func(y): return "%d/%d by %d" % [y.made, y.get("could", y.made), y.n]))])
+	var one := QA.arg("one", "")
+	var shown := 0
+	for fam in C.fams if one != "" else []:
+		var A := FirstCause.of(C, fam, one)
+		if not A.is_empty() and shown < 12:
+			shown += 1
+			print("Why:   %s/%d level %d: %s; need %s; ate %s larder %s bought %s" % [fam.house, fam.floor, fam.level, str(A), str(fam.needs[one]), str(C.T.get("ate_log", {}).get("%s/%d" % [fam.house, fam.floor])), str(C.T.larder.get("%s/%d" % [fam.house, fam.floor])), ""])
+
+
+func lies(C: Dictionary, g: String) -> Dictionary:
+	var out := {}
+	for k in C.T.get("places", {}):
+		var n := LiveFish.held_food(C.T, k, g)
+		if n > 0:
+			out[k.get_slice(":", 0)] = int(out.get(k.get_slice(":", 0), 0)) + n
+	return out
+
+
+func speed() -> void:
+	for tid in Towns.ids():
+		var a := []
+		var b := []
+		var c := []
+		for i in 12:
+			CarryNow.forget()
+			var t0 := Time.get_ticks_usec()
+			var C := WhyFacts.of(f, tid)
+			var t1 := Time.get_ticks_usec()
+			if not (C.fams as Array).is_empty():
+				var fam: Dictionary = C.fams[i * 7 % (C.fams as Array).size()]
+				for need in fam.needs:
+					FirstCause.of(C, fam, need)
+			var t2 := Time.get_ticks_usec()
+			FirstCause.town(C)
+			a.append(t1 - t0)
+			b.append(t2 - t1)
+			c.append(Time.get_ticks_usec() - t2)
+		for x in [a, b, c]:
+			x.sort()
+		print("Why time: town %d: gathering %.2f ms, one family %.2f ms, the whole town after it %.2f ms (middle of 12)" % [tid, a[6] / 1000.0, b[6] / 1000.0, c[6] / 1000.0])

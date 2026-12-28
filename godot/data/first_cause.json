@@ -45,6 +45,7 @@
   "spoiled": {"who": "town", "end": "way", "about": "It was made but spoiled at night before a family could buy it."},
   "just_started": {"who": "time", "end": "maker", "about": "Its makers have only just begun: the first of it has not reached the stall."},
   "few_foods": {"who": "town", "end": "town", "about": "Fewer kinds of food are sold within this family's reach than it asks for."},
+  "uneven_foods": {"who": "town", "end": "town", "about": "There is food, but too much of it is of one kind: too little of the others for every family to eat so many kinds in turn."},
   "ate_other": {"who": "time", "end": "house", "about": "It can buy it, but ate something else at the last sunrise: a family eats one crate a sunrise."}
  },
  "reasons": {

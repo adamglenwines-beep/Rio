@@ -214,7 +214,7 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 	for g in _foods(C):
 		var S := _supply(C, str(g))
 		var own := _makes(C, fam, str(g))
-		if own and not bool(S.none) or _door(C, fam, str(g)).is_empty() and int(S.lies) + float(S.could) > 0.0:
+		if not bool(S.none) and (own or _door(C, fam, str(g)).is_empty()):
 			have.append(str(g))
 		elif not bool(S.none) or not (S.faults as Array).all(func(q): return str(q.cause) in ["no_maker", "no_import"]):   # (some of it is about, or somebody is there to make it)
 			held.append(str(g))
@@ -230,17 +230,21 @@ static func _kinds(C: Dictionary, fam: Dictionary, want: int) -> Dictionary:
 		if have.size() + why.size() == want and why.size() == 1:   # (that one food would do, and there is no other)
 			return why[0].merged({"have": have}, true)
 		return _answer("few_foods", true, "food", _home(C, fam), "", {"have": have, "also": why})
-	# enough kinds within its reach, but it did not get them: there is too little of all but one
-	var worst := {}
-	for g in have:
-		if _makes(C, fam, g):
-			continue
-		var S := _supply(C, g)
-		if not (S.faults as Array).is_empty() and (worst.is_empty() or float(S.could) < float(worst.could)):
-			worst = S
-	if not worst.is_empty():
-		return _pick(worst.faults, _short(C, "food%d" % want), str(worst.good)).merged({"have": have}, true)
-	return _unsure("few_kinds", "food", {"have": have})
+	# enough kinds within its reach, but it did not get them. Every family eats one crate a sunrise, so of so many sunrises each food can feed a family only once: what there is more of one food than that helps nobody
+	var all := float((C.fams as Array).size())
+	var most := all / float(want)
+	var got := 0.0
+	var F := []
+	for g in _foods(C):
+		var S := _supply(C, str(g))
+		got += minf(most, float(S.gives))
+		if float(S.gives) < most and not bool(S.none):
+			F.append_array(S.faults)
+	var gap := all - got
+	if gap <= 0.5:                                             # (there is enough of each: it is chance, or the way it is shared out)
+		return _unsure("few_kinds", "food", {"have": have})
+	F.append({"cause": "uneven_foods", "n": gap, "good": "food", "chain": ["food"], "at": null, "key": ""})
+	return _pick(F, ceili(gap), "food").merged({"have": have, "short": _short(C, "food%d" % want)}, true)
 
 
 static func _makes(C: Dictionary, fam: Dictionary, g: String) -> bool:
@@ -349,11 +353,11 @@ static func _buyers(C: Dictionary, g: String) -> Dictionary:
 
 # ---------------------------------------------------------------- how much there is, and what keeps the rest away
 
-## {"good", "faults": [{"cause", "n" (families a day), "good", "chain", "at", "key"}], "none" (there is none of it and nobody brings any), "lies" (crates of it now), "could" (families a day its makers can supply)}
+## {"good", "faults": [{"cause", "n" (families a day), "good", "chain", "at", "key"}], "none" (there is none of it and nobody brings any), "lies" (crates of it now), "could" (families a day its makers can supply), "gives" (families a day it supplies now)}
 static func _supply(C: Dictionary, g: String, deep := 0) -> Dictionary:
 	var all: Dictionary = C.get_or_add("_supply", {})
 	if not all.has(g):
-		all[g] = {"good": g, "faults": [], "none": true, "lies": 0, "could": 0.0}   # (so that a ring of goods ends)
+		all[g] = {"good": g, "faults": [], "none": true, "lies": 0, "could": 0.0, "gives": 0.0}   # (so that a ring of goods ends)
 		all[g] = _supply_of(C, g, deep)
 	return all[g]
 
@@ -424,16 +428,21 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 				add.call(str(cfg.reasons.get(why, "")), n, y.get("at"), id)
 	# 2. what is made, but lies and is not fetched
 	var late := num("busy_h")
+	var E: Dictionary = (C.day.get("goods", {}) as Dictionary).get(g, {})
+	var by: Dictionary = E.get("by", {})
+	var all_sold: bool = not Routes.stored(sum) and float(by.get("bought", 0)) > 0.0 and int(by.get("kept_out", 0)) + int(by.get("spoiled", 0)) <= 0   # (then nothing was held back yesterday, however long a heap lay)
 	for w in C.waits:
 		if str(w.good) != g or str(w.at).begins_with("aside:"):
 			continue
 		var c := str(cfg.waits.get(str(w.why), ""))
-		if c == "few_carriers" and float(w.since) < late:
+		if c in ["few_carriers", "store_full", "store_range"] and (all_sold or float(w.since) < late):
 			continue
 		if c in ["few_carriers", "no_carrier"] and _stairs(C, str(w.at), str(w.to), g):
 			c = "stairs"
 		if c == "store_range":
 			c = _range_cause(C, w, g)
+		if c in ["store_full", "store_range"] and _in_stores(C, g) >= int(w.n):   # (there is plenty of it in the store houses: that is not why it is short)
+			continue
 		add.call(c, float(w.n) * serves, _spot(C, str(w.at)), str(w.at))
 	# 3. what comes by boat, over land or from a works
 	var brings := 0.0
@@ -445,8 +454,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			add.call("route_stopped", INF, null, "route %d" % int(r.id))
 		elif bool(r.get("empty", false)):
 			add.call("route_empty", INF, null, "route %d" % int(r.id))
-	var E: Dictionary = (C.day.get("goods", {}) as Dictionary).get(g, {})
-	brings = maxf(brings, float(E.get("in", 0)) - float((E.get("by", {}) as Dictionary).get("kept_in", 0)))
+	brings = maxf(brings, float(E.get("in", 0)) - float(by.get("kept_in", 0)))
 	for w in C.day.get("idle", []):                            # (yesterday: a works, an outpost, a boat that could not be paid for)
 		if str(w.get("key", w.get("good", ""))) == g and str(w.reason) == "no_coin":
 			add.call("no_coin", INF, w.get("at"), str(w.get("id", "")))
@@ -459,11 +467,13 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 		for q in W.faults:
 			add.call(str(q.cause), INF, q.at, str(q.key), [g] + (q.chain as Array).filter(func(x): return x != g), str(q.good))
 	# 4. what spoiled before anybody could buy it
-	var lost := float((E.get("by", {}) as Dictionary).get("spoiled", 0))
+	var lost := float(by.get("spoiled", 0))
 	if lost > 0.0:
 		add.call("spoiled", lost, null)
 	# 5. too few, or nobody
-	var lies := int(LiveFish.there(C.T).get(g, 0)) if not C.T.is_empty() else 0
+	if not C.has("_there"):
+		C["_there"] = LiveFish.there(C.T) if not C.T.is_empty() else {}
+	var lies := int(C._there.get(g, 0))
 	if Routes.stored(sum) and not C.T.is_empty():
 		lies = maxi(lies, int(C.book.get("stock", {}).get(sum, 0)))
 	var nobody := hands + idle == 0 and brings <= 0.0 and could <= 0.0
@@ -480,7 +490,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			add.call("few_makers" if hands + idle > 0 else "no_import", want - gives, null)
 		elif made > 0.0 and float(E.get("made", 0)) <= 0.0 and hands > 0 and F.is_empty():
 			add.call("just_started", INF, null)
-	return {"good": g, "faults": F, "none": lies == 0 and made <= 0.0 and brings <= 0.0, "lies": lies, "could": could, "made": made}
+	return {"good": g, "faults": F, "none": lies == 0 and made <= 0.0 and brings <= 0.0, "lies": lies, "could": could, "made": made, "gives": made + brings * serves}
 
 
 ## What a maker works with is not there: why? An answer as of().
@@ -588,6 +598,14 @@ static func _range_cause(C: Dictionary, w: Dictionary, g: String) -> String:
 		elif mine.has(k):
 			return "store_forbids"
 	return "store_range" if some or not S.values().any(func(q): return (q.get("never", {}) as Dictionary).has(g)) else "store_forbids"
+
+
+static func _in_stores(C: Dictionary, g: String) -> int:
+	var k := 0
+	for p in C.T.get("places", {}):
+		if str(p).begins_with("store:"):
+			k += LiveFish.held_food(C.T, str(p), g)
+	return k
 
 
 ## Do carts stand idle in this town because there are stairs on this way?
