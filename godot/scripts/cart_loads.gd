@@ -29,25 +29,27 @@ static func level(n: int, room: int, good := "") -> int:
 
 
 ## Where the pieces of a load stand in the cart: [[part, Transform3D], ...]. The same every time.
-static func plan(good: String, lev: int) -> Array:
+## O6: a mixed load: each good has its own stretch of the bed, one behind the other: this is stretch `part` of `parts`.
+static func plan(good: String, lev: int, part := 0, parts := 1) -> Array:
 	ready_()
 	var out := []
 	if lev <= 0:
 		return out
 	var G: Dictionary = cfg.goods.get(good, cfg.default)
 	var B: Dictionary = cfg.bed
-	var mid := (float(B.front) + float(B.back)) * 0.5
+	var long := (float(B.front) - float(B.back)) / parts
+	var mid := float(B.front) - long * (part + 0.5)
 	if G.has("heap"):                                        # loose in the cart: one heap, longer and higher
 		var s: Array = G.heap[lev - 1]
-		out.append([G.parts[0], Transform3D(Basis.from_scale(Vector3(float(s[0]), float(s[1]), float(s[2]))), Vector3(0, float(B.floor), mid))])
+		out.append([G.parts[0], Transform3D(Basis.from_scale(Vector3(float(s[0]), float(s[1]), float(s[2]) / parts)), Vector3(0, float(B.floor), mid))])
 		return out
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(good)
 	var wide := int(G.grid[0])
 	var along := float(G.grid[2])
-	var rows := maxi(1, int((float(B.front) - float(B.back) + 0.06) / along))
+	var rows := maxi(1, int((long + 0.06) / along))
 	var layer := wide * rows
-	var n := int(G.n[lev - 1])
+	var n := ceili(float(G.n[lev - 1]) / parts)
 	for i in n:
 		var up := i / layer
 		var k := i % layer
@@ -75,15 +77,25 @@ func clear() -> void:
 		_want[mm].clear()
 
 
+## O6: a cart with several goods: `mix` = their names, the most first. (What is longer than its stretch of the bed, long timber, is not mixed: then only the first is drawn.)
+func add_mix(where: Transform3D, mix: Array, lev: int) -> void:
+	var long := (float(cfg.bed.front) - float(cfg.bed.back)) / mix.size() + 0.2
+	if mix.any(func(g): return float((cfg.goods.get(g, cfg.default) as Dictionary).get("grid", [1, 1.0, 0.1])[2]) > long):
+		add(where, str(mix[0]), lev)
+		return
+	for i in mix.size():
+		add(where, str(mix[i]), lev, i, mix.size())
+
+
 ## A cart standing at `where` carries this.
-func add(where: Transform3D, good: String, lev: int) -> void:
+func add(where: Transform3D, good: String, lev: int, part := 0, parts := 1) -> void:
 	if lev <= 0 or not bool(cfg.on):
 		return
 	seen[good] = int(seen.get(good, 0)) + 1
-	var key := "%s %d" % [good, lev]
+	var key := "%s %d %d %d" % [good, lev, part, parts]
 	if not _plans.has(key):
 		var P := []
-		for q in plan(good, lev):
+		for q in plan(good, lev, part, parts):
 			var k := str(q[0].get("prop")) + str(q[0].get("variant", "")) + str(q[0].get("mesh", "")) + str(q[0].get("colours", {}))
 			if not _of.has(k):
 				_of[k] = _made(q[0])

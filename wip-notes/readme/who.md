@@ -20,3 +20,4 @@
 - From afar you see only the pills you have changed.
 - What waits because of your choice says "you forbade it": on the map, on the card, and in the list "Cannot go on".
 - The button that stepped through the names one by one is gone.
+- A small thing mended with it: a tall card's + under the small sea map in the corner did nothing; the map now steps aside.

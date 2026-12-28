@@ -1,12 +1,6 @@
-A measurement on Adam's own PC had shown more and longer stops than some versions ago. This version takes them away again. Nothing in the game's rules changes: the same
-town played on for three days by the old and the new version ends exactly alike.
-
-- **The one long stop soon after loading** came from the first look at who walks where: every way round the terrace walls was searched for at that one moment. These ways are now looked
-  up beforehand, a few in each picture, and a long search can pause and go on in the next picture.
-- **The plan of the day** is made the same way: first it is asked which ways it will need, those are found over several pictures, and only then is the plan made. The ways to houses
-  being built are found ahead too.
-- **"Houses" stopped more often** since the ground's goodness was brought in: for every house and every terrace wall all the fields were gathered anew. They are gathered once now.
-- Houses that are drawn again, and the scaffolding round them, are built out of sight over several pictures. The old ones stand until the new ones are ready.
-- A picture that has already had much to do is no longer given more: work that can wait goes into the next one, but it never waits longer than 20 pictures.
-- The numbers are in `data/play.json`, block `spread`: `ways_ms`, `crowded_ms`, `crowded_most`.
-- For testing: `tests/qa/frozen_minutes.gd` knows `--secs=` for a short look.
+- **After a shrine, a road or another change the town no longer stops a moment later.** One picture, about a second after the click, held up everything while it was looked for where the crews of boats at a buoy come ashore. In a town of 271 families that was 1.5 seconds each time. It is now worked out a little in each picture.
+- **This fault was older than v1.496.** The stop first reported (600 to 880 ms) was real only in a check that did not play as the player does: with certain switches the game works everything out in one go. That check now plays as you do.
+- **After a change the town follows sooner.** Every way was led round houses and terraces anew, also where nothing had changed. Those ways are kept now, until a lane, a building or the ground near them changes.
+- **Carts' ways are looked for a few in each picture too,** no longer all at once with the plan.
+- What people carry, buy and eat does not change.
+- For checking: `tests/qa/stops.gd` times a day's end, a changed house, a shrine and a road, at 1x and 10x (`--check`: are the kept ways the same as found afresh?). `--playtimes` now plays with the work spread, whatever other switches it gets, so its numbers cannot be held against those of v1.497 and before.

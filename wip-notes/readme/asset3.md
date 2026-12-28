@@ -1,0 +1,8 @@
+- **Wood looks like wood:** crates, barrels, casks, handcarts, planks, market stalls, tubs and posts have grain along each plank, knots and patches bleached by the sun. Each plank has a slightly different shade.
+- **Woven baskets:** grape, olive, chestnut and fruit baskets and the covers of the big bottles show their weave.
+- **Iron** is dark and a little rusty: hoops, wheels, the small anchor, scales, the wine press.
+- **The green bench** has cast iron ends with curled arms. **The table with chairs** is a round iron table with two folding chairs with green slats.
+- **The vegetable crate** holds cabbages with leaves and tomatoes, and **the grape basket** is full of grapes.
+- **No heavier:** no piece has more triangles or parts than before; the bench, table, crate and grape basket have fewer. Your card has not timed it yet.
+- Left as they were: the pieces that already looked right (single barrel, stone bench, lemon basket, fish crate, rope), what people carry, and the furniture.
+- Lighter, darker or duller: `data/prop_surfaces.json`.

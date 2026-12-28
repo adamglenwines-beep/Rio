@@ -1,0 +1,5 @@
+- **Three big test towns** for timing the game: 271, 469 and 633 families in three to six towns, built by a script through the game's own rules, the same every time. They are ordinary saved games, made with every good carried live (v1.496 or later). 1,000 families do not fit on the islands.
+- **What they show:** the processor's work grows nearly in step with the town: at 1x a settled town of 633 families costs about twice as much as one of 271. Slow are the first 20 to 60 seconds after loading, 10x speed in the bigger towns, and the graphics card at High.
+- **The Graphics page tells the truth now:** light, medium and heavy are measured on a GTX 1050 Ti, with the milliseconds in `data/quality.json`. Sea, trees and plants cost next to nothing in the views of the town that were timed and say light; drawing at 67 % says medium, at 77 % heavy.
+- Nothing in the game's rules or looks has changed.
+- For the next developer: `tools/bigtown/README.md` (build, time and picture them), report in `docs/reports/big-towns.md`. Time speed on the town of 271 families: the old test town `late` is too quiet.

@@ -1,6 +1,6 @@
 # Handover for Adam
 
-Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.498).
+Kept up to date after every job, so it is right whenever you come back. **Open the game in Godot 4.7.2** until this line says otherwise (last version for 4.7.2 so far: v1.502).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
@@ -39,6 +39,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **v1.496, every good is carried live (O11).** Stone, timber, tiles, wine, clothes and all the rest: each crate is somewhere, and somebody carries it. Sites are supplied before your eyes; boats load at the quay.
 - **v1.497, the dock card and the production screen (UI1, UI2),** after your mock-ups. Routes on a sea map with boats − and +, pause; made against wanted for every good, with what would mend a shortage.
 - **v1.498, the dock's Boats page (UI5),** after your mock-up: every boat and its job, the map with each boat where it is, exploring, ordering. A town without a boatyard is grey.
+- **v1.499, the potted plants (AS1, part 1),** from your three cut-out sheets: every pot, window box, balcony box and urn. Lighter to draw than before.
+- **v1.500, the furniture maker (O16):** a new house function, violet. Nothing stands outside the house.
+- **v1.501, "Needed per day" (TB1):** point at food, at firewood, or at the new pot in the top bar.
+- **v1.502, who delivers where (O12), with mixed loads (O6):** "Deliver to" opens on the map, one click on a place. Porter, mule and cart stand beside each arrow: click to prefer, again to forbid. Mules and carts carry several goods on one trip.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -115,6 +119,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **The dock card (UI1), decided for you:** minus and plus add or take a boat on a route, and several boats count as one route. Pause is new: the boat stays at home, takes nothing and costs nothing; a trip already begun is finished. The number in a row is what is aboard now, else the last trip. The tools and the small sea map hide while the card is open. The dock's own details and Delete open from the picture of the berths.
 - **The production screen, decided for you:** "wanted" is what was taken that week and what families went without, one count for every good. "Stop at", "Keep back" and "Copy to" were not in your picture; they stand under the good, so that nothing is lost.
 - **The Boats page, decided for you:** exploring takes a free boat first, then a fishing one, never one from a route or a camp. When no boatwright is free, this card does not take an order; the boatyard's own card still does. Boats of one kind close together are one picture with ×n.
+- **Plants, decided for you:** each house keeps its own flower colours; pots are of worn clay; two lighter versions of each plant are used farther off.
+- **Furniture, decided for you:** families from level 3 want a piece every 4 days; without it 1 coin less rent, and no move up a level (4 to 5 too). 2 timber a piece, 3 pieces a day for each maker. A grown-up fetches it at the maker's door. Under 60 timber the makers work only for families that are due, none to keep or sell; the last 8 timber are never used. In a town without a maker they fetch what a boat brought.
+- **Needed per day, decided for you:** the goods without a place on the bar share one new picture, a pot; its number is how many of them some families went without on the last day. To take it off again: `goods` in `top_bar.left`, `data/ui.json`.
+- **Who delivers where, decided for you:** your choice always wins. If you pick a stall where nobody works, or a place no lane reaches, the goods wait and the card says why; they do not go to the nearest place instead. A picked stall counts only for what it sells. The last way to carry something cannot be forbidden. Mixed loads: at most three stops, and a stop only when it costs at most a third of a trip of its own.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -194,6 +202,10 @@ Kept up to date after every job, so it is right whenever you come back. **Open t
 - **The dock card, what falls short:** a trip by land that is part cart, part mule shows only its main carrier; a boat in harbour covers the town's dot on the chart. How much the large open card costs your graphics card is not timed yet.
 - **The production screen, what falls short:** not timed against the old one (the old side gave no numbers); by itself it opens in about 13 thousandths of a second, 46 the first time.
 - **The Boats page, what falls short:** the map gets crowded when many boats lie near the harbour.
+- **Plants, what falls short:** reds are stronger than before; not yet timed on your graphics card; vegetables, wood, wicker, iron, bench and table come next.
+- **Furniture, what falls short:** three makers can still use up a town's timber if few houses cut wood, or if a boat takes timber away every day. In one test 2 to 5 families went without a piece although some lay ready. The trading ship buying furniture was not tried in play.
+- **Needed per day, what falls short:** the line is often red at dawn, because what is made in a day is also used in a day. Luxuries have no picture yet.
+- **Who delivers where, what falls short:** in the scripted game with mixed loads about 5% fewer families came by day 90, cause not found (one run each). Changing a lane stops a very big town for 1.5 to 3.6 s (cloud); that was so before. A cart serving two boats at one quay was not tried by itself.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -246,6 +258,10 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.496 | O11 | Opus 5.6, high | 194 / 761 | 26.0 | 1 | **366,000** |
 | v1.497 | UI1 | Opus 5.6, high | 33 / 150 | 4.5 | 1 | **360,000** |
 | v1.498 | UI5 | Opus 5.6, high | 18 / 86 | 3.0 | 1 | **365,000** |
+| v1.499 | AS1 | Opus 5.6, high | 18 / 101 | 2.3 | 1 | **365,000** |
+| v1.500 | O16 | Opus 5.6, high | 19 / 79 | 2.7 | 1 | **365,000** |
+| v1.501 | TB1 | Opus 5.6, high | 19 / 79 | in v1.500 | 1 | **365,000** |
+| v1.502 | O12 | Opus 5.6, high | 56 / 282 | 7.4 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -283,4 +299,8 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.496 | Every good is carried: stacks at a building site | [a site, and timber on the map](../docs/progress/adam-feedback-2026-12-28/o11-9-site.jpg) | Nothing planned |
 | v1.497 | Dock card, Routes page; production screen | [routes](../docs/progress/adam-feedback-2026-12-28/ui1-routes.jpg), [new route](../docs/progress/adam-feedback-2026-12-28/ui1-new-route.jpg), [production beside your picture](../docs/progress/adam-feedback-2026-12-28/ui2-production-beside-mockup.jpg) | A wider gap between title and tabs, a bigger "Short by" number |
 | v1.498 | Dock card, Boats page | [boats](../docs/progress/adam-feedback-2026-12-28/ui5-boats.jpg), [explore](../docs/progress/adam-feedback-2026-12-28/ui5-explore.jpg), [order](../docs/progress/adam-feedback-2026-12-28/ui5-order.jpg) | More room between boats that lie close together near the harbour |
+| v1.499 | Potted plants | [old and new](../docs/progress/adam-feedback-2026-12-28/plants-old-and-new.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/plants-in-town.jpg) | Softer reds |
+| v1.500 | Furniture maker | [house and menu](../docs/progress/adam-feedback-2026-12-28/o16-furniture-maker.jpg), [carried, on the boat](../docs/progress/adam-feedback-2026-12-28/o16-furniture-looks.jpg) | A softer violet for the house |
+| v1.501 | Needed per day | [the boxes](../docs/progress/adam-feedback-2026-12-28/tb1-needed-per-day.jpg) | A picture of its own for "goods" instead of the pot; a picture for luxuries |
+| v1.502 | Who delivers where; mixed loads | [the map, the marks, the carts](../docs/progress/adam-feedback-2026-12-28/o12-who-carries-and-where-to.jpg) | Smaller marks where many arrows meet |
 <!-- looks rows end -->
