@@ -110,7 +110,7 @@ func _held() -> void:
 				check(strays == 0, "%s %s, %s: only arms and shoulders are moved, no leg or skirt" % [who, level, names[h]])
 				var right := _middle(hands[-1])
 				var left := _middle(hands[1])
-				check(hands[-1].size() > 5 and (hands[1].size() > 5) == (names[h] == "front"), "%s %s, %s: %s" % [who, level, names[h], "both hands hold it" if names[h] == "front" else "the right hand holds it, the left one swings"])
+				check(hands[-1].size() > 5 and (hands[1].size() > 5) == (names[h] in ["front", "push"]), "%s %s, %s: %s" % [who, level, names[h], "both hands hold it" if names[h] in ["front", "push"] else "the right hand holds it, the left one swings"])
 				var worst := 0.0
 				var goods := (HandLoads.hand_cfg.goods as Dictionary).keys().filter(func(g): return HandLoads.way(g) == names[h])
 				var off := ""
@@ -126,7 +126,7 @@ func _held() -> void:
 								var a: Transform3D = one.chest[f]
 								var z: Transform3D = one.chest[(f + 1) % 16 if f < 16 else 16]
 								var to_load := H.spot(who, f, on_, names[h]).affine_inverse()
-								for p in [right] + ([left] if names[h] == "front" else []):
+								for p in [right] + ([left] if names[h] in ["front", "push"] else []):
 									var seen: Vector3 = to_load * ((a * (p as Vector3)).lerp(z * (p as Vector3), on_))
 									var d := _outside(box, seen)
 									if d > worst:
