@@ -1,0 +1,9 @@
+- **The worn ground shows better from high up** (second round of LOOK2). Bare earth is paler and dusty now, and the grass beside it darker. Before, the two were almost the same colour.
+- **Trodden tracks** run from the door of a store house, stable, church, kiln and the like to the lane and to the nearest other doors, fountains, shrines and piazzas. They bend round houses and leave out steep ground, yards and the beach. Where there is no easy way, there is no track.
+- **The edge is broken.** Clumps of grass reach into the earth and small patches of it stand alone. The earth itself is darker in the middle, paler at the rim, with small stones in places.
+- It is all paint on the ground: nothing solid, no walls, no steps. The bare hills are as they were. No rule of the game knows of it; nobody walks differently.
+- **Switch:** Test tools, "Worn ground: tracks" (on). Off gives the worn ground of v1.512; "Worn ground" off gives the oldest. To start without it: `--oldtracks`.
+- **Cost:** @@
+- **After a click** tracks are looked for again only where something near them has changed, in small shares as before.
+- Numbers: `data/ground.json`, `use`, `two`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`. Check: `tests/qa/ground_use.gd`.
+- Pictures, the oldest, the first round and now: `docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg` and `look2b-2-close-by.jpg`.

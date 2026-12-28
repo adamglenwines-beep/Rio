@@ -1,0 +1,6 @@
+- From high up the trees keep their leaves. At As now, Medium and Low the cypresses had lost their foot, and the carobs, figs, olives and oleanders had gone thin or bare.
+- The reason: Godot makes simpler copies of every model for far away, and for trees it threw leaves out. Those copies are no longer used for leaves.
+- It costs your graphics card nothing: each leaf was stored twice, front and back. Now it is stored once and drawn from both sides, so the leaves of these trees need half the triangles.
+- Very far off every other leaf is left out and the others are drawn larger, so that the tree stays just as full. When this starts, and how much larger: `thin` in `godot/data/trees.json`.
+- Close by, and at High from your usual height, the trees look as before. They stand where they stood.
+- The stone pine, the lemon, the bushes and the flowers in pots did not have this fault and are as they were.

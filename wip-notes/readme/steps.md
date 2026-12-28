@@ -1,4 +1,3 @@
-### Stairs and ramps go up stone by stone (ST1)
 
 - Click stairs, or **Steps into a ramp**: pegs with a rope and a small heap of stone stand there at once. Then it goes up stone by stone, from the foot to the head.
 - It takes one minute at 1x, whatever the length: 12 seconds at 5x, 6 seconds at 10x. When the game is paused it stands still.

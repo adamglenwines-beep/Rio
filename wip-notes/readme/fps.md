@@ -1,4 +1,3 @@
-### A quicker picture that looks the same (FPS1, HI1)
 
 - With the soft dark in corners on, the game worked out the sea, the ground, the walls and the rock twice for every picture. Now it does so once. You should see no difference.
 - Nearer than 30 metres from the eye it is still done twice, because there the shade between paving stones would have changed a little.
