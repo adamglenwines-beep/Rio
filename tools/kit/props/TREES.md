@@ -11,6 +11,21 @@ In the game through `godot/scripts/island_trees.gd`; numbers in `godot/data/tree
   `python3 tools/kit/props/trees.py godot/kit/props/trees`
 - Weak: the fig's leaves look flat and star-like; cards seen edge-on are thin streaks; the olive's hollows are small.
 
+## The stone pine's needles of 28 Dec 2026 (TREE1)
+
+Trunk, limbs and the places of the 67 clumps are still those of `trees.py`; only the needles are new, cut out of Adam's own sheet of sprigs (the whole sheet is private:
+`Rio-reference`, `briefs/stone-pine-2026-12-28/`). Files: `godot/kit/props/trees_pine2/`, `godot/data/pine_crowns.json`, numbers under `pine` in `godot/data/trees.json`.
+
+- Build, from the repo root (no Blender needed; the first one needs the sheet):
+  `python3 tools/kit/props/pine_tex.py SHEET.jpg godot/kit/props/trees_pine2` then
+  `python3 tools/kit/props/pine.py godot/kit/props/trees_pine2 godot/data/pine_crowns.json`
+- **Cutting out:** cover from how magenta a dot is; what is still pink takes the hue of the clean needles beside it. In the broad clumps the needles are thinner than a dot of the
+  screen from 15 m, and a card became a smooth leaf ("lettuce"): `strands()` cuts gaps along the needles, so that bundles stay visible.
+- **Three crowns, one mesh:** the vertex colour's see-through value is the number of the clump; the shader puts each clump where the crown of this tree has it (`INSTANCE_ID % 3`), with its
+  own turn, size and light, or leaves it out (a thin place). So three versions cost no more draw calls than one. Every crown can be changed in `pine_crowns.json` without a new model.
+- Cards are stored once and drawn from both sides (as the lemon's). `generate_lods` is off in `pine2.glb.import` and `lod_bias` stays 128: Godot's own versions would strip the needles.
+- Leaves 2,442 triangles (old 5,772), LeavesFar 1,056 (old 1,924), trunk as before.
+
 ## The lemon tree of 22 Dec 2026 (v1.332)
 
 Adam approved a new lemon on 22 Dec 2026: `docs/mockups/lemon-tree/lemon-before-after.jpg`. It is in `godot/kit/props/trees_lemon2/` (Trunk 724
