@@ -1,7 +1,7 @@
 extends RefCounted
 ## AS1 (28 Dec 2026): the potted plants in a town, from Adam's usual height (-far), nearer (-mid) and close up (-near), at the places where most of them stand; and what each view
 ## costs: triangles, draw calls, and with --time=<seconds> how long a picture takes. For comparing an older version, start that one with this very file.
-##   --play --plotdraw --askplots --qa=res://tests/qa/plants_views.gd --qasave=late --out=<dir> [--spots=2] [--time=20] [--only=far,mid,near]
+##   --play --plotdraw --askplots --qa=res://tests/qa/plants_views.gd --qasave=late --out=<dir> [--spots=2] [--time=20] [--only=far,mid,near,swap-a,swap-b,creep-a,creep-b,creep-c] [--spot=2] [--sunny]
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -38,7 +38,7 @@ static func seen(m, near: Array) -> float:
 
 ## From which side and at which hour one sees most of a place's plants with the sun on them: [yaw, degrees down, hour].
 static func best_view(m, P: Array, near: Array, dist: float, downs: Array) -> Array:
-	var best := [-9.0, 0.0, 20.0, 11.0]
+	var best := [-9.0, 0.0, 20.0, 11.0, 0.0]
 	var yaw := rad_to_deg(atan2(P[2].x, P[2].z))
 	var hours := {}
 	for hour: float in [9.0, 11.0, 13.0, 15.0, 16.5]:
@@ -52,7 +52,7 @@ static func best_view(m, P: Array, near: Array, dist: float, downs: Array) -> Ar
 			QA.look(m, P[1], yaw + off, -down, dist)
 			var s := seen(m, near) + float(hours[hour]) - absf(off) * 0.002
 			if s > best[0]:
-				best = [s, yaw + off, down, hour]
+				best = [s, yaw + off, down, hour, float(hours[hour])]
 	return best
 
 
@@ -101,12 +101,20 @@ func run(m) -> void:
 	for L in list.slice(0, int(QA.arg("spots", "2"))):
 		var P: Array = L[1]
 		k += 1
-		for v in [["far", 75.0, [42.0]], ["mid", 26.0, [22.0, 32.0]], ["near", 7.0, [8.0, 16.0]]]:
+		if QA.arg("spot") != "" and k != int(QA.arg("spot")):
+			continue
+		for v in [["far", 75.0, [42.0]], ["mid", 26.0, [22.0, 32.0]], ["near", 7.0, [8.0, 16.0]], ["swap-a", 23.0, [22.0]], ["swap-b", 28.0, [22.0]],
+				["creep-a", 40.0, [30.0]], ["creep-b", 40.05, [30.0]], ["creep-c", 40.1, [30.0]]]:
 			if not v[0] in QA.arg("only", "far,mid,near").split(","):
 				continue
 			var B := best_view(m, P, L[2], float(v[1]), v[2])
 			m._set_time(float(B[3]))
 			QA.look(m, P[1] + (P[2] as Vector3) * 0.3, B[1], -float(B[2]), float(v[1]), 42.0)
+			# --sunny: the sun put by hand in front of the wall, a little to the side and 38 degrees up (not a real hour), the same for every version.
+			if QA.has("sunny"):
+				var w: Vector3 = (P[2] as Vector3).rotated(Vector3.UP, deg_to_rad(-30.0))
+				var at := (w * cos(deg_to_rad(38.0)) + Vector3.UP * sin(deg_to_rad(38.0))).normalized()
+				m.sun.look_at_from_position(m.sun.global_position, m.sun.global_position - at)
 			if out != "":
 				await QA.snap(m, "%s/%d-%s.png" % [out, k, v[0]])
 			for i in 2:
@@ -114,6 +122,6 @@ func run(m) -> void:
 			var line := "Plants: %d-%s: %d triangles, %d draw calls" % [k, v[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 			if float(QA.arg("time", "0")) > 0.0:
 				line += ", " + await time(tree, vp, float(QA.arg("time")))
-			print(line)
+			print(line + ", sun %.2f, hour %.1f" % [B[4], B[3]])
 	print("Plants: views done")
 	tree.quit()
