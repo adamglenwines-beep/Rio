@@ -6,6 +6,8 @@ extends RefCounted
 ## throws its own. Off until it has been timed on Adam's PC (data/less_painting.json, "hidden"); the start word --hidethings puts it on.
 
 static var _on := -1                                           # -1 = not asked yet
+static var _houses: Array[OccluderInstance3D] = []            # the houses' blockers
+static var _eye := Vector3.INF
 
 
 static func on() -> bool:
@@ -13,6 +15,25 @@ static func on() -> bool:
 		LessPainting.ready()
 		_on = 1 if LessPainting.on and (bool(LessPainting.cfg.hidden.on) or "--hidethings" in OS.get_cmdline_user_args()) else 0
 	return _on == 1
+
+
+## Before every picture in which the eye has moved: a house it stands in, or right beside, hides nothing.
+static func _before() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var cam := tree.root.get_camera_3d() if tree != null else null
+	if cam == null or cam.global_position == _eye:
+		return
+	_eye = cam.global_position
+	var by := float(LessPainting.cfg.hidden.beside)
+	for i in range(_houses.size() - 1, -1, -1):
+		var o := _houses[i]
+		if not is_instance_valid(o):
+			_houses.remove_at(i)
+		elif o.is_inside_tree():
+			var box: AABB = o.get_meta("box")
+			var yes := not box.grow(by).has_point(o.global_transform.affine_inverse() * _eye)
+			if o.visible != yes:
+				o.visible = yes
 
 
 ## Leaving out put on or off for this picture; the blockers stay.
@@ -41,7 +62,15 @@ static func house(root: Node3D, pts: Array, high: float) -> void:
 		ix.append_array([i * 2, i * 2 + 1, j * 2 + 1, i * 2, j * 2 + 1, j * 2])
 	for t in Geometry2D.triangulate_polygon(p):                # (a lid, for looking down on it)
 		ix.append(t * 2 + 1)
-	_blocker(root, v, ix)
+	var o := _blocker(root, v, ix)
+	var box := AABB(v[0], Vector3.ZERO)
+	for q in v:
+		box = box.expand(q)
+	o.set_meta("box", box)
+	_houses.append(o)
+	_eye = Vector3.INF
+	if not RenderingServer.frame_pre_draw.is_connected(_before):
+		RenderingServer.frame_pre_draw.connect(_before)
 
 
 ## The hills: the far shape of an island's ground.
@@ -68,10 +97,11 @@ static func hills(island: Node3D) -> void:
 		_blocker(island.get_parent(), v, ix)
 
 
-static func _blocker(under: Node, v: PackedVector3Array, ix: PackedInt32Array) -> void:
+static func _blocker(under: Node, v: PackedVector3Array, ix: PackedInt32Array) -> OccluderInstance3D:
 	var s := ArrayOccluder3D.new()
 	s.set_arrays(v, ix)
 	var o := OccluderInstance3D.new()
 	o.name = "Hides"
 	o.occluder = s
 	under.add_child(o)
+	return o

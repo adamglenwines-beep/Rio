@@ -2,7 +2,8 @@
  "about": "V2 (25 Dec 2026): less painting where it cannot be seen. Nothing here may change the picture by more than about one level of 255. scripts/less_painting.gd; the start word --allpainting puts all of it off, for comparing; \"on\": false puts one of the three off for good, alone.",
  "first_pass": {
   "on": true,
-  "about": "HI1 (28 Dec 2026): with the soft dark in corners on, the heavy materials (sea, ground, walls, roofs) are worked out in full only once a picture, in the colours; in the first painting, which only finds distances and directions, they say which way their shape faces and stop (scripts/first_pass.gd). false = worked out twice, as before."
+  "near": 30.0,
+  "about": "near = nearer to the eye than so many metres everything is worked out twice as before, because there one could see that the shade in the joints of a paving follows its stones. HI1 (28 Dec 2026): with the soft dark in corners on, the heavy materials (sea, ground, walls, roofs) are worked out in full only once a picture, in the colours; in the first painting, which only finds distances and directions, they say which way their shape faces and stop (scripts/first_pass.gd). false = worked out twice, as before."
  },
  "boats": {
   "on": true,
@@ -10,7 +11,8 @@
  },
  "hidden": {
   "on": false,
-  "about": "HI1: what stands behind a house or a hill is not drawn (scripts/hidden_things.gd). Off until it has been timed on Adam's PC: it saves drawing and costs the processor. The start word --hidethings puts it on. inside = how far inside the real walls a house's blocker stands, under_eaves = how far below their top it ends, foot = how high above the floor it begins, hills_down = how far under the ground the hills' blocker lies (more than anybody digs away); all in metres.",
+  "about": "HI1: what stands behind a house or a hill is not drawn (scripts/hidden_things.gd). Off until it has been timed on Adam's PC: it saves drawing and costs the processor. The start word --hidethings puts it on. inside = how far inside the real walls a house's blocker stands, under_eaves = how far below their top it ends, foot = how high above the floor it begins, hills_down = how far under the ground the hills' blocker lies (more than anybody digs away), beside = a house hides nothing while the eye is inside it or nearer than this (one looks through its walls then); all in metres.",
+  "beside": 2.5,
   "inside": 0.35,
   "under_eaves": 0.3,
   "foot": 0.2,

@@ -64,7 +64,7 @@ static func _before() -> void:
 	var at := cam.global_position
 	if at != _eye:
 		_eye = at
-		RenderingServer.global_shader_parameter_set(&"first_pass_eye", Vector4(at.x, at.y, at.z, 0.0))
+		RenderingServer.global_shader_parameter_set(&"first_pass_eye", Vector4(at.x, at.y, at.z, float(LessPainting.cfg.first_pass.near)))
 	RenderingServer.call_on_render_thread(_paint.bind(Color.BLACK))
 
 
