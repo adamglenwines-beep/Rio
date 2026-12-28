@@ -86,8 +86,6 @@ func _ready() -> void:
 	add_child(deliver_view)
 	who_pills = WhoPills.new(self)
 	add_child(who_pills)
-	place_help = PlaceHelp.new(self)                          # PL1: the level beside the building in hand, and the arrows to the others of its kind
-	add_child(place_help)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -2544,9 +2542,6 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if PressYard.as_use(kind) != "":                          # O2: this one is a house's function
 		PressYard.ready()
 		return str(PressYard.cfg.words.no_house)
-	var level := PlaceRules.picked(kind)                      # PL1: the level he has picked for it (1 for a kind without levels)
-	dry_payer = -1
-	dry_footing = 0
 	dry_quay = OnQuay.fit(self, kind, at, place_turn)         # KA9: on a quay it goes to the nearest spot with room, its door towards the paving
 	var on_quay := not dry_quay.is_empty()
 	if on_quay:
@@ -2569,7 +2564,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var on_deck := {}
 	if kind == "dockhouse" and land == "island":   # H3: it stands on a dock or pier, not on the shore
-		on_deck = dockhouse_spot(clicked, level)
+		on_deck = dockhouse_spot(clicked)
 		dry_dir = on_deck.get("dir", Vector2.ZERO)
 		dry_at = on_deck.get("at", at)
 		if not bool(on_deck.ok):
@@ -2589,14 +2584,13 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		Towns.set_shape(at, PiazzaShape.make(at, PI * pow(float(Towns.cfg.piazza_radius), 2.0), func(x, z): return height_raw(x, z), Towns.cfg.natural_piazza))
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
-		extra = {"dir": on_deck.dir, "level": level, "on": str(on_deck.get("on", "pier"))}
+		extra = {"dir": on_deck.dir, "level": 1, "on": str(on_deck.get("on", "pier"))}
 	elif bool(Households.cfg.services[kind].get("shore", false)):      # a harbour piece goes to the water's edge (B1)
 		var snap := shore_snap(at)
 		if not snap.ok:
 			return "A %s stands at the water's edge: click on the shore." % str(Households.cfg.services[kind].name)
 		at = snap.at
-		extra = {"dir": snap.dir, "level": level}
-		dry_way = snap.dir
+		extra = {"dir": snap.dir, "level": 1}
 		if kind == "slipway":                                   # KA5: its top stands out over the water
 			at = ramp_spot(snap.at, snap.dir)
 			extra["out"] = at.distance_to(snap.at)
@@ -2651,7 +2645,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		extra.dir = door_dir(kind, face + turn * PI * 0.5)
 	if at.distance_to(clicked) > 0.01:
 		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
-	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": level})
+	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": 1})
 	if kind == "slipway" and extra.has("out"):                # KA5: with its flat part
 		own = service_shape({"kind": kind, "at": at, "dir": extra.dir, "out": extra.out})
 	dry_at = at
@@ -2768,8 +2762,6 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 	if not bool(Towns.book(payer).founded):
 		payer = 0
-	dry_payer = payer
-	dry_footing = int(over_water.get("stone", 0))
 	var by_boat := later_well and bool(Founding.cfg().on) and sea_from >= 0   # J3, UI6: boats bring what it needs (found_fleet.gd)
 	if by_boat:
 		payer = sea_from
@@ -2779,18 +2771,15 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		return str(plots.cfg.lane.cliff.spring_words)
 	if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
 		return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
-	var poor := "" if free_well else PlaceRules.short(kind, level, payer)   # PL1: all the steps up to the level he has picked
-	if poor == "" and not free_well:
-		poor = Coin.cannot_afford(kind, payer)                  # it costs coin (v1.60)
+	var poor := "" if free_well else Coin.cannot_afford(kind, payer)   # it costs coin (v1.60)
 	if poor != "":
 		return poor
-	if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < int(PlaceRules.price(kind, level).get("stone", 0)) + int(over_water.stone):   # X4
+	if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < Coin.cost_stone(kind) + int(over_water.stone):   # X4
 		return "Its footing in the water takes %d stone more (%.1f m deep); %s has %d stone in all." % [int(over_water.stone), float(over_water.depth), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 	if dry:                                                 # issue 14: the ghost asks "could it go here?" and changes nothing
 		return ""
 	if not free_well:
 		Coin.pay(kind, payer)
-		PlaceRules.pay_steps(kind, level, payer)
 	else:
 		Coin.last_stone = ""
 	if not over_water.is_empty():
@@ -2835,8 +2824,6 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
-	if level > 1:                                             # PL1
-		placed["level"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
 		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
@@ -2887,24 +2874,19 @@ func _update_ghost() -> void:
 	dry_at = spot
 	well_spot = false
 	dry_stand = {}
-	dry_way = Vector2.ZERO
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
 	if not dry_stand.is_empty():
 		_ghost["own_stand"] = dry_stand
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
 		_ghost["dir"] = dry_dir
-		_ghost["level"] = PlaceRules.picked(place_kind)
+		_ghost["level"] = 1
 	if not dry_quay.is_empty():                              # KA9
 		_ghost["face"] = dry_quay.face
 		_ghost["deck_y"] = float(dry_quay.quay.y_deck)
 	elif faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
-	_ghost["town"] = dry_payer                               # PL1
-	_ghost["footing"] = dry_footing
-	if PlaceRules.most(place_kind) > 1 and dry_way != Vector2.ZERO:
-		_ghost["way"] = dry_way
-	note = why if why != "" else "Click to build here: %s." % PlaceRules.price_words(place_kind, PlaceRules.picked(place_kind), dry_footing)   # overnight 4: the cost, where it can go
+	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
 	if why == "" and not dry_quay.is_empty() and OnQuay.warning(self, place_kind, dry_quay.quay) != "":
 		note = OnQuay.warning(self, place_kind, dry_quay.quay) + " " + note
 	if well_spot and second_town(dry_at).is_empty() and Founding.by_well(place_kind):   # N37c: what a new town wants at this very spot
@@ -4468,7 +4450,7 @@ func _click() -> void:
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
 		if note == "":
-			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
+			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
 		return
 	if tool == "spring":                                       # UI6
