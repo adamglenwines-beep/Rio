@@ -191,6 +191,8 @@
     "good": "wood",
     "each": 6,
     "leaves": 8,
+    "stock_from": 60,
+    "stock_about": "O16: with less timber than this in the stock the makers work only for families that are due a piece; pieces to keep or to sell are made only from this much on. (28 Dec 2026; the number is Claude's pick.)",
     "leaves_about": "O16: so much timber stays in the stock for building: homes and bigger houses come before furniture (a home takes 2, a house going up to level 4 takes 6). The player's own reserve counts instead when it is higher. Claude's pick."
    },
    "carry_reach": 260.0,
@@ -1017,6 +1019,8 @@
     "rest": "%d of %d rest: the town holds %d %s, enough",
     "little": "%d of %d rest: the town uses only %d %s a day",
     "all": "Resting: the town holds %d %s, enough",
+    "low": "Waiting: the town's timber is low (%d); no family is due",
+    "low_some": "%d of %d wait: the town's timber is low (%d)",
     "tiles": "Only roof tiles: the town holds %d %s, enough",
     "door": "Makes less: the town holds %d %s, enough",
     "at_door": "%d %s famil%s no %s or store house in carrying reach: what they make waits at their door for a boat", "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"

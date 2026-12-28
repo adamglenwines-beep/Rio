@@ -320,6 +320,9 @@ static func _kept_back(town: Dictionary, T: Dictionary) -> Dictionary:
 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary:
 	var little := how in ["rest", "all"] and int(held[0]) * 2 < int(held[1])   # (it does not hold much, but it uses less than they can make)
 	var words := str(cfg.keeping.rest.words["little" if little else how])
+	if held.size() > 4 and how in ["rest", "all"]:           # O16: not enough timber to make some to keep
+		return {"good": good, "how": "low", "name": str(cfg.goods[good].get("name", good)), "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id,
+			"words": str(cfg.keeping.rest.words.low) % int(held[4]) if how == "all" else str(cfg.keeping.rest.words.low_some) % [n, of, int(held[4])]}
 	var gname := str(cfg.keeping.rest.get("names", {}).get(good, cfg.goods[good].get("name", good))).trim_suffix(" (placeholder)")
 	return {"good": good, "how": "little" if little else how, "name": gname, "reason": "enough", "n": n, "of": of, "held": int(held[0]), "soft": true, "at": h.at, "id": h.id, "words": words % ([n, of, int(held[3]), gname] if little else ([n, of] if how == "rest" else []) + [int(held[0]), gname])}
 

@@ -125,6 +125,24 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, key_for: Callable)
 				L.keep = int(stays.get("land:" + str(L.house), 0))
 
 
+## So many families of this town are due a piece by tomorrow and can fetch one (from the plan of the day before; -1 = there is none yet).
+static func orders(tid: int, good: String) -> int:
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	if not T.get("plan", {}).has("fetch"):
+		return -1
+	return (T.plan.fetch.get(good, []) as Array).filter(func(e): return due(T, good, str(e[0]), 1)).size()
+
+
+## Is the town so short of what the makers of this good use that they make none to keep or to sell? How much of it there is, or -1 = no.
+static func low(book: Dictionary, good: String) -> int:
+	for id in Trades.cfg.trades:
+		var t = Trades.cfg.trades[id]
+		if t is Dictionary and str(t.get("good", "")) == good and t.get("uses", {}).has("stock_from"):
+			var n := int(book.get("stock", {}).get(t.uses.good, 0))
+			return n if n < int(t.uses.stock_from) else -1
+	return -1
+
+
 ## Does this family need a new piece today (or within `ahead` days)?
 static func due(T: Dictionary, good: String, fam: String, ahead := 0) -> bool:
 	return int(T.get("day", 0)) + ahead - int(T.get("pieces", {}).get(good, {}).get(fam, NEVER)) >= lasts(good)

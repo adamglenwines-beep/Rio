@@ -642,6 +642,7 @@ func _do(s: Dictionary) -> String:
 
 
 var _salt_idle := {}                        # a town -> for how many days its salting house has had nothing to salt
+var _timber_day := {}                                      # O16: town -> the day it last got a woodcutter for its timber
 
 
 ## What a player does without thinking: when several families go short of something a trade
@@ -719,6 +720,21 @@ func _reflex() -> void:
 			if field.choose_function("fishing") == "":
 				_say("the salting house of %s has too little fish: the house at %s becomes a fishing family" % [str(Towns.book(tid).name), h.m])
 				_salt_idle[tid] = 0
+				break
+		field.close_picker()
+		field.refresh(false)
+	for tid in Towns.ids():                                   # O16: a town with a furniture maker that runs low on timber gets one more woodcutter family, at most every so many days
+		if int(Towns.book(tid).stock.get("wood", 0)) >= int(R.timber_below) or day - int(_timber_day.get(tid, -100)) < int(R.timber_every) or (LiveFish.towns.get(tid, {}).get("pieces", {}) as Dictionary).is_empty():
+			continue
+		var some := _plain(tid, Towns.book(tid).at)
+		if some.size() <= int(R.keep_plain) + _staff_wanted(tid):
+			continue
+		some.reverse()
+		for h in some:
+			field.picked = h.m
+			if field.choose_function("woodcutter") == "":
+				_say("%s has only %d timber: the house at %s becomes a woodcutter family" % [str(Towns.book(tid).name), int(Towns.book(tid).stock.get("wood", 0)), h.m])
+				_timber_day[tid] = day
 				break
 		field.close_picker()
 		field.refresh(false)
@@ -1092,6 +1108,14 @@ func _report(ms: int, plan_done: bool) -> bool:
 		if row.towns.has(home) and int(row.day) % int(C.print_every) == 0:
 			by_day.append("d%d %d/%d/%d" % [int(row.day), int(row.towns[home].families), int(row.towns[home].rent), int(row.towns[home].wood)])
 	print("Fresh start: families/rent/timber: %s" % ", ".join(by_day))
+	for tid in Towns.ids():                                   # O16: where the timber came from and where it went, ten days at a time
+		var spans := {}
+		for e in Records.days.get(tid, []):
+			var W: Dictionary = (e.goods.get("wood", {}) as Dictionary).get("by", {})
+			var S: Dictionary = spans.get_or_add(int(e.day) / 10 * 10, {})
+			for k in W:
+				S[k] = int(S.get(k, 0)) + int(W[k])
+		print("Fresh start: timber in %s, ten days at a time: %s" % [str(Towns.book(tid).name), JSON.stringify(spans)])
 	# late income: the days after the plan is finished, nothing left to buy
 	var late := 0.0
 	var n_late := 0

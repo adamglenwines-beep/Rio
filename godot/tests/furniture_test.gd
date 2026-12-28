@@ -142,6 +142,24 @@ func _init() -> void:
 	fresh(15)                                                  # (8 stay for building)
 	var few := int(day(1).made) + int(day(2).made) + int(day(3).made)
 	ok(few == 3 and int(book.stock.wood) >= 8, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
+	# 4b. little timber (under stock_from): only what families are due, nothing to keep or to sell; with more timber some lie there
+	homes = 2
+	for wood in [50, 400]:
+		fresh(wood)
+		var lies := 0
+		var had := 0
+		var waits := false
+		for d in range(1, 13):
+			var r := day(d)
+			lies = maxi(lies, int(r.left))
+			had += int(r.got)
+			waits = waits or (r.w.why as Array).any(func(y): return str(y.get("how", "")) == "low" and str(y.words).begins_with("Waiting: the town's timber is low"))
+			if wood == 50:
+				book.stock.wood = maxi(int(book.stock.wood), 40)
+		ok(had >= 5, "%d timber: two families still get theirs (%d in 12 days)" % [wood, had])
+		ok(waits == (wood == 50), "%d timber: the makers %s" % [wood, "wait, and the card says why" if wood == 50 else "do not wait for timber"])
+		ok(lies <= 3 if wood == 50 else lies >= 5, "%d timber: %d pieces lie there at the most" % [wood, lies])
+	homes = 12
 	# 5. the makers rest at the town's limit
 	homes = 1
 	fresh(400)

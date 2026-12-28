@@ -152,6 +152,12 @@ static func resting(book: Dictionary) -> Dictionary:
 		var most := enough(book, str(g))
 		var have := int(holds.get(g, 0))
 		var uses := used(book, str(g))
+		if Furniture.lasts(str(g)) > 0:                            # O16: little timber: only what families are due, none to keep or to sell
+			var low := Furniture.low(book, str(g))
+			var due := Furniture.orders(int(book.get("id", 0)), str(g))
+			if low >= 0 and due >= 0 and have < most:
+				out[g] = [have, most, maxi(0, due - have), uses, low]
+				continue
 		if uses == 0 and have < most:                              # (nobody has bought any yet: a new good fills its stalls first)
 			continue
 		out[g] = [have, most, 0 if most <= 0 or have >= most and Furniture.lasts(str(g)) > 0 else maxi(0, roundi(uses + (most - have) * float(R.catch_up))), uses]

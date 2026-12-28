@@ -10,6 +10,7 @@ func run(main) -> void:
 	Play.cfg["autosave"] = false
 	m.sun_follows = false
 	m._set_time(12.5)
+	m.get_viewport().disable_3d = true                         # (the picture is only on while one is taken)
 	MoversView.on = true
 	await _frames(10)
 	var tid := int(Towns.active)
@@ -42,7 +43,6 @@ func run(main) -> void:
 	for h in f.plots.houses:
 		if h.kind == "annex" or int(h.get("town", 0)) != tid or int(h.get("level", 1)) != 3 or (T.pieces.get("furniture", {}) as Dictionary).keys().any(func(k): return str(k).begins_with(f.house_id(h) + "/")):
 			continue
-		m.get_viewport().disable_3d = false
 		QA.look(m, f._g3(h.m, 0.0), 200.0, -50.0, 45.0)
 		await _frames(6)
 		await _click(m.cam.unproject_position(f._g3(h.m, 6.0)))
@@ -57,9 +57,8 @@ func run(main) -> void:
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 1500.0)
 		if T.loads.any(func(ld): return ld.has("piece") and str(ld.leg) == "home"):
 			break
-	m.get_viewport().disable_3d = false
-	for i in 20:
-		await m.get_tree().process_frame
+	print("Furniture: on the way home with one: ", T.loads.filter(func(ld): return ld.has("piece") and str(ld.leg) == "home").size())
+	await _frames(20)
 	if m.get_node_or_null("UI"):
 		m.get_node("UI").visible = false
 	for y in [20.0, 110.0, 200.0, 290.0]:
@@ -72,6 +71,8 @@ func _keep(name: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("Furniture: would take ", name)
 		return
+	m.get_viewport().disable_3d = false
 	var im: Image = await QA.snap(m, "")
+	m.get_viewport().disable_3d = true
 	im.save_jpg("%s-%s.jpg" % [QA.arg("shot", "/tmp/furniture"), name], 0.9)
 	print("Furniture: picture ", name)
