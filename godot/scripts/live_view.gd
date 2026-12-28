@@ -90,6 +90,9 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 		return {}
 	var key := "%s>%s" % [str((a as Vector2).round()), str((b as Vector2).round())]
 	var foot := not str(ld.who) in ["mule", "cart"]
+	var cart := str(ld.who) == "cart"
+	if cart:                                                   # N5b: a cart's way is its own: no steps
+		key += "c"
 	var way := key if foot else key + "#"
 	var late := false                                          # (O4)
 	if RealCarry.on and not _paths_were.is_empty() and not (_paths.has(key) and _ways.has(way)):
@@ -98,7 +101,7 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 		return {}
 	var _t := Time.get_ticks_usec()
 	if not late and not _paths.has(key):
-		_paths[key] = field.seen_way(a, b)
+		_paths[key] = field.seen_way(a, b) if not cart else field.cart_way(a, b)
 	var p: PackedVector2Array = _paths_were[key] if late else _paths[key]
 	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child"}
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night

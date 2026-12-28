@@ -30,6 +30,7 @@ class Way extends RefCounted:
 	var from := ""
 	var to := ""
 	var eff := INF
+	var eff_cart := INF
 	var goods: Array
 	var good := ""                         # the first of them
 	var supply := false
@@ -379,6 +380,7 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.from = str(li.from)
 	e.to = str(li.to)
 	e.eff = float(li.eff)
+	e.eff_cart = float(li.get("eff_cart", li.eff))              # (N5b: a cart's own way, without steps)
 	e.to_key = e.to + "|" + e.good
 	e.moved_key = e.from + "|" + e.good
 	e.cap = caps.get(e.to_key, {})

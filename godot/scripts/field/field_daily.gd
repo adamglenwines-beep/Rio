@@ -988,6 +988,16 @@ func way_effort(a: Vector2, b: Vector2) -> float:
 	return had[1]
 
 
+## N5b: the way a cart goes: the shortest without steps (it was seen on the way of those on foot, up and down any steps on it); track_way where there is none.
+func cart_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	walk_facts()                                              # (F1: forgets the ways found on another map)
+	var key := "c" + _way_key(a, b)
+	if not _land_ways.has(key):
+		var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
+		_land_ways[key] = feet().round_pans(w) if w.size() >= 2 else track_way(a, b)
+	return _land_ways[key]
+
+
 func _way_key(a: Vector2, b: Vector2) -> String:
 	return "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 
@@ -2074,6 +2084,12 @@ func _live_plan_of(tid: int) -> Dictionary:
 			var of_ := str(li.of) if li.has("of") else str(li.from)   # (step 6: goods set aside in a store house are carried by its mules too)
 			var sv_i := int(of_.get_slice(":", 1)) if of_.begins_with("store:") else -1   # (step 4: the loose heap has no mules of its own)
 			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
+			if int(C.get("carts", 0)) > 0 and bool(li.get("cart", false)) and at_key.has(str(li.from)) and at_key.has(str(li.to)):
+				li["eff_cart"] = _cart_eff(at_key[str(li.from)], at_key[str(li.to)])   # N5b: its own way, without steps, may be longer
+		if int(C.get("carts", 0)) > 0:
+			for L in plan.landings:
+				if bool(L.get("cart", false)) and at_key.has(str(L.get("to", ""))):
+					L["eff_cart"] = _cart_eff(L.at, at_key[str(L.to)])
 		plan.carriers.porter = live_porters(w)
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
@@ -2094,6 +2110,15 @@ func _way_eff(a: Vector2, b: Vector2, eff: Callable) -> float:
 	var k := "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
 	if not _way_cache.has(k):
 		_way_cache[k] = eff.call(a, b)
+	return float(_way_cache[k])
+
+
+## N5b: how hard a cart's own way is.
+func _cart_eff(a: Vector2, b: Vector2) -> float:
+	var k := "c%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
+	if not _way_cache.has(k):
+		var p := cart_way(a, b)
+		_way_cache[k] = Track.effort_of(p, feet().heights(p))
 	return float(_way_cache[k])
 
 
@@ -2671,7 +2696,7 @@ func _harbour_first() -> bool:
 
 
 func _live_key() -> String:
-	return "%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths()]
+	return "%d/%d/%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash(), _fish_berths(), Ramps.version]   # (N5b: with the stairs and ramps he placed: carriers and shoppers went on by the old ways until a lane was drawn or the next day's sum came)
 
 
 ## Y2 (26 Dec 2026): where the fishing boats lie, as one number: a boat that gets another berth in the middle of a day lands its fish by that one. Worked out again only when a

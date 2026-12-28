@@ -729,7 +729,7 @@ static func _boat_leg(T: Dictionary, e: LiveDay.Land, D: LiveDay, t: float) -> v
 		var c := WhoCarries.choose(T, e.groups, n, not bool(L.get("landed", false)), t, helped)
 		if c == null:
 			return
-		_send(T, _take(T.places[e.key], mini(n, c.room)), e.key, e.to, float(L.eff), c.kind, WhoCarries.first_free(T, c, t), t, {"at": L.at})
+		_send(T, _take(T.places[e.key], mini(n, c.room)), e.key, e.to, float(L.eff if c.kind != "cart" else L.get("eff_cart", L.eff)), c.kind, WhoCarries.first_free(T, c, t), t, {"at": L.at})
 		n = D.have(e.key)[""] - e.keep
 		if e.to_heap:
 			n = mini(n, StockLive.room_at(T, e.to, e.good))
@@ -773,7 +773,7 @@ static func _store_legs(T: Dictionary, t: float, D: LiveDay, from: Array[LiveDay
 				continue
 			_cap_note(T, e.to, e.good, "sent", n)
 			StockLive.sent(T, e, items)
-			_send(T, items, e.from, e.to, e.eff, c.kind, WhoCarries.first_free(T, c, t), t, {"own": true} if e.own and c.help else {})
+			_send(T, items, e.from, e.to, e.eff if c.kind != "cart" else e.eff_cart, c.kind, WhoCarries.first_free(T, c, t), t, {"own": true} if e.own and c.help else {})
 			if not e.cap.is_empty():                                # (what one trip takes of a market's most for the day counts for the other store houses too)
 				for o in D.links:
 					if o.from != e.from and not o.cap.is_empty() and str(o.cap.market) == str(e.cap.market) and str(o.cap.good) == str(e.cap.good):
