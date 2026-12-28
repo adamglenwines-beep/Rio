@@ -51,7 +51,7 @@ const KEPT := {
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["cart_roads _maps", "CartShade: _pieces", "CartShade: _drawn",    # (N20: brought up to date the next time it is asked)
 		"drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
-		"households _asked", "plots _smoothed", "plot_field _heights"],
+		"households _asked", "plots _smoothed", "field_base _heights"],
 	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
 		"step_works version", "step_works _next",    # (ST1)
 		"levelling turn", "CartShade: last_ms",
@@ -62,7 +62,7 @@ const KEPT := {
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "GroundCover: use_ms", "GroundCover: use_ways", "GroundCover: use_squares",    # (LOOK2: the last two)
 		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
-	"what the command line says": ["plot_field _flags"],
+	"what the command line says": ["field_base _flags"],
 }
 
 var src := {}
@@ -141,7 +141,8 @@ func _settle() -> void:
 
 func _all() -> Dictionary:
 	var out := {}
-	for p in DirAccess.get_files_at("res://scripts/"):
+	var files: Array = Array(DirAccess.get_files_at("res://scripts/")) + Array(DirAccess.get_files_at("res://scripts/field/")).map(func(x): return "field/" + x)   # (S2: the field's files too)
+	for p: String in files:
 		if not p.ends_with(".gd"):
 			continue
 		var path := "res://scripts/" + p
@@ -153,7 +154,7 @@ func _all() -> Dictionary:
 			src[path] = names
 		var sc: GDScript = load(path)
 		for n in src[path]:
-			out["%s %s" % [p.get_basename(), n]] = _short(sc.get(n))
+			out["%s %s" % [p.get_file().get_basename(), n]] = _short(sc.get(n))
 	var who := {"plots": f.plots, "families": f.households, "lane stone": f.lane_stone, "quays": f.quays(), "game": m}
 	_with_script(m, who)                                      # the field, the screens, the trees, the carts and people, the ground cover ...
 	for w in who:
