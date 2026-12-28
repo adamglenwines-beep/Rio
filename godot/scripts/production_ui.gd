@@ -544,7 +544,7 @@ func _fill_state() -> void:
 		var v := CardKit.column(r, -2)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		CardKit.label(v, say("why" if bool(fix.get("tells", false)) else "fix"), 18, "700", "quiet")
+		CardKit.label(v, say("fix"), 18, "700", "quiet")
 		var w := CardKit.label(v, str(fix.words), 24 if str(fix.words).length() < 28 else 20, "800")
 		w.name = "FixWords"
 		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

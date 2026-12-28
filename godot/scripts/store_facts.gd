@@ -65,7 +65,6 @@ static func of(f, s: Dictionary) -> Dictionary:
 	out["warn"] = _warn(f, out)
 	out["crew"] = crew(f, s, T, b)
 	out["cost"] = f.store_cost(s)
-	out["no_room"] = "" if str(s.kind) != "dockhouse" or (out.cost as Array).is_empty() else str(f.dockhouse_bigger(s).hits)   # FIX1: what the bigger one would run into
 	return out
 
 
