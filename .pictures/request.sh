@@ -1,5 +1,7 @@
 AT='/home/user/wt/stops'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stops'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/stopsb/i-late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/stopsb/turnsday.sh' 'late' '2')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/stops5-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/stops5-stories-out.log'
+export T='1500'
