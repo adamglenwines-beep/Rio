@@ -250,4 +250,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.486 | Buildings on a slope, with their terraces | [slopes](../docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg) | Weeds and earth at the foot of the walls, lighter joints, a pot or bench by the chapel |
 | v1.491 | Buildings on a quay | [quay](../docs/progress/adam-feedback-2026-12-28/ka9-on-a-quay.jpg) | Worn stone or a low plinth where the walls meet the paving |
 | v1.492 | People on placed stairs (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5b-people-on-stairs.jpg) | - |
+| v1.493 | Stairs right after the click (nothing new to judge) | [stairs](../docs/progress/adam-feedback-2026-12-28/n5c-stairs-at-once.jpg) | - |
 <!-- looks rows end -->
