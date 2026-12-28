@@ -142,35 +142,7 @@
 			0.52
 		]
 	},
-	"use": {
-  "_about": "LOOK2 (28 Dec 2026): how much the open ground is used, so that it shows (scripts/ground_use.gd, shaders/field.gdshader); switch: Test tools, 'Worn ground' (data/stone_run.json use). Each thing: full = metres from it up to which it counts wholly, none = metres from which it no longer counts, much = how much, 0 to 1. house = round every house (these add up, never past broad_most: about 0.5 leaves about half the ground between houses bare, in patches); places = round placed things, in the same way; front = before the middle of a house's front, door = before a placed building's door (away = metres out from the wall), way = the straight way from that door to the lane, up to `longest` metres; fork = where lanes meet. rim = how much of the old strip of earth beside a lane is left where nobody goes and where many go. edge = between these two the grass turns into earth: closer together = a harder edge. patch = how strongly broad patches, very broad ones and fine grain break it up. thin = the colour of thin earth at the edge, times the colour of trodden earth; tone = the same for all of it (deeper and warmer than the pale dry grass, or it does not show from high up); green = the colour of the grass that is left among it, times its own. groups = the low plants there: bare = none where the ground is barer than this (first number for sure, second at most), company = share of those left that get smaller ones of their kind beside them, how_many of them, away = metres (nearest, furthest), size = times its own.",
-  "broad_most": 0.54,
-  "house": {"full": 6.0, "none": 17.0, "much": 0.4},
-  "places": {
-   "piazza": {"full": 12.0, "none": 30.0, "much": 0.45},
-   "store_house": {"full": 4.0, "none": 13.0, "much": 0.4},
-   "cart_shed": {"full": 5.0, "none": 14.0, "much": 0.45},
-   "mule_stable": {"full": 5.0, "none": 14.0, "much": 0.5},
-   "small_mule_stable": {"full": 4.0, "none": 12.0, "much": 0.5},
-   "church_rustic": {"full": 9.0, "none": 21.0, "much": 0.46},
-   "church": {"full": 9.0, "none": 21.0, "much": 0.46},
-   "chapel": {"full": 4.0, "none": 12.0, "much": 0.34},
-   "osteria": {"full": 4.0, "none": 13.0, "much": 0.45},
-   "cistern": {"full": 3.0, "none": 10.0, "much": 0.45}
-  },
-  "front": {"away": 1.2, "full": 0.8, "none": 3.6, "much": 0.95},
-  "door": {"away": 0.8, "full": 1.0, "none": 4.0, "much": 1.0},
-  "way": {"longest": 14.0, "full": 0.35, "none": 2.1, "much": 0.95},
-  "fork": {"full": 1.6, "none": 4.6, "much": 0.9},
-  "rim": [0.62, 1.05],
-  "edge": [0.4, 0.74],
-  "patch": [1.0, 0.5, 0.35],
-  "thin": [0.84, 0.79, 0.72],
-  "tone": [0.9, 0.86, 0.78],
-  "green": [0.76, 0.84, 0.66],
-  "groups": {"bare": [0.2, 0.5], "company": 0.6, "how_many": [1, 3], "away": [0.35, 0.95], "size": [0.6, 0.95]}
- },
- "plants": {
+	"plants": {
 		"_about": "Low plants only: dry grass tufts, leafy weeds, low scrub. per_m2: tries per square metre (about a third become plants). scrub: share of tries that become scrub (more in the valley's dark patches). on_terraces: share kept on worked terraces. extent/fade: metres from the town's middle where plants are full, then thin out. web_scale: share of plants in the browser build. range_pc/range_web: metres beyond which a square of plants is not drawn. size: [smallest, largest] scale per kind. max_steep: no plants on ground steeper than this (0 flat, 1 cliff). min_height: none below this height in the valley (shore).",
 		"on": true,
 		"per_m2": 1.4,

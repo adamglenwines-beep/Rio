@@ -1,7 +1,5 @@
-AT='/home/user/wt/pfive'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2820
+AT='/home/user/wt/wall'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wall'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/pfive-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/pfive-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/wall/t1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/wall/turns.sh' '2' '--qasave=late' '--qasave=town270')
