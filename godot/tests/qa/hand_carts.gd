@@ -197,6 +197,9 @@ func _loaded() -> void:
 						ld["from"] = str(x)
 						ld["to"] = str(y)
 		ld.arrive = float(ld.arrive) + 2.0
+		if ld.has("path"):                                     # (a round of several stops: only this one leg now)
+			print("Hand: he was on a round: %s" % [ld.path])
+			ld.erase("path")
 		print("Hand: sent from %s to %s instead" % [str(ld.from), str(ld.to)])
 	var a: Vector2 = f.live_spot(str(ld.from), T)
 	var b: Vector2 = f.live_spot(str(ld.to), T)
@@ -224,6 +227,7 @@ func _loaded() -> void:
 		if ld.is_empty() or str(ld.who) == "person":
 			break
 	Growth.speed = "paused"
+	print("Hand: hour %.2f, looked at %s, the lanes are %s" % [f.live_hour(), str(f._carts_for), str(f._walk_seen)])
 	print("Hand: %d lanes taken away; a cart can go there: %s; he goes as %s" % [n, str(f._cart_way(a, b)), str(ld.get("who", "(he has arrived)"))])
 	check(not f._cart_way(a, b) and str(ld.get("who", "")) == "person" and int(ld.n) == int(was.n), "no cart can go there any more: he goes on by hand, with all he had")
 	check(LiveFish.balance(T).ok, "and every crate is somewhere")
