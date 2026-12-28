@@ -1584,7 +1584,7 @@ func _play_tick(delta: float, played := false) -> void:
 				_part_waits += 1
 				break
 			_part_waits = 0
-			if until > 0 and _dawn_out.is_empty() and (_day_parts[0] as Callable).get_method() in [&"live_tick", &"_dawn_evening", &"_dawn_plan"] and _harbour_first():
+			if until > 0 and _dawn_out.is_empty() and (_day_parts[0] as Callable).get_method() in [&"_dawn_evening", &"_dawn_plan", &"_dawn_day"] and _harbour_first():
 				break
 			finish_rules()
 			_day_part()
@@ -1641,9 +1641,10 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 		for tid in Towns.ids():
 			_day_parts.append(_dawn_evening.bind(int(tid)))           # L2: a new day for the live fish: first the last hours of the old one ...
 			_day_parts.append(_dawn_plan.bind(int(tid)))              # ... then its plan (DAYEND1: a little in each picture) ...
-			_day_parts.append(live_tick.bind(true, int(tid)))         # ... and in the next picture the day itself
+			_day_parts.append(_dawn_day.bind(int(tid)))               # ... and in the next picture the day itself
 		_dawn_plans = {}
 		_dawn_out = {}
+		_dawn_half = {}
 		_day_parts.append_array([_day_saved, _day_routes, _day_boats, _day_told_all, func(): refresh(false, _by_parts()), _day_sites, _day_done.bind(seconds)])
 		_day_note = ""
 		return
@@ -3241,6 +3242,22 @@ func _dawn_plan(tid: int) -> void:
 	FreezeLog.part("live fish: the day's plan", _lp)
 
 
+## DAYEND1: the new day of a town begins. Its first moment, when everybody sets out at once, goes on in the next picture when it takes long, as such a moment does at any other hour (live_fish.slice_until). No
+## other part of the day's end comes in between.
+var _dawn_day_on := false
+func _dawn_day(tid: int) -> void:
+	_dawn_day_on = true
+	live_tick(not _dawn_half.has(tid), tid)
+	_dawn_day_on = false
+	_dawn_half = {}
+	if LiveFish.on() and (LiveFish.towns.get(tid, {}) as Dictionary).has("half"):
+		_dawn_half[tid] = true
+		_day_parts.push_front(_dawn_day.bind(tid))
+
+
+var _dawn_half := {}                     # the town whose first moment is not over yet
+
+
 ## What a plan hangs on besides the day's sum: the lanes and the ground (a drawing step may still be at them), the boats' berths.
 func _dawn_on() -> Array:
 	return [_live_key(), _walk_marks()]
@@ -3302,8 +3319,8 @@ func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 		WorksLive.before(self, tid, T, b)
 		Salting.tell(T, b)
 		GoodsLive.take_over(T, b, T.get("plan", {}))
-	if spread and _frames_up > 5 and not _tick_whole and not Pace.old and _day_parts.is_empty() and hour < float(Coin.cfg.day.dawn_hour) + 24.0:
-		LiveFish.slice_until = Time.get_ticks_usec() + int(float(GoodsLive.cfg().slice_ms) * 1000.0)   # O11: a long moment goes on in the next picture
+	if spread and _frames_up > 5 and not _tick_whole and not Pace.old and (_day_parts.is_empty() or _dawn_day_on) and hour < float(Coin.cfg.day.dawn_hour) + 24.0:
+		LiveFish.slice_until = Time.get_ticks_usec() + int(float(GoodsLive.cfg().slice_ms if not _dawn_day_on else Play.cfg.get("spread", {}).get("dawn_ms", 25.0)) * 1000.0)   # O11: a long moment goes on in the next picture
 	LiveFish.advance(T, hour)
 	LiveFish.slice_until = 0
 	CarryNow.evening(T)                                        # step 8: once a day, what still waited at dusk

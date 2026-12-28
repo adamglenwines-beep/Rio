@@ -93,7 +93,7 @@ func times() -> void:
 ## All a saved game holds, without the hour it was saved at.
 func state() -> String:
 	var d: Dictionary = SaveGame.collect(f, true)
-	for k in ["when", "_head", "version", "coin_clock", "clock_owed", "growth"]:
+	for k in ["when", "_head", "version", "coin_clock", "clock_owed", "growth", "ways"]:
 		d.erase(k)
 	return var_to_str(SaveGame._clean(d))
 
@@ -140,7 +140,7 @@ func _do(what: String, d: int) -> bool:
 			var ok := SaveGame.save(f, "dayend_mid")
 			var d1: Dictionary = str_to_var(FileAccess.get_file_as_string(SaveGame.path("dayend_mid")))
 			var now: Dictionary = str_to_var(var_to_str(SaveGame.collect(f)))
-			var other: Array = now.keys().filter(func(k): return not k in ["when", "_head"] and var_to_str(now[k]) != var_to_str(d1.get(k)))
+			var other: Array = now.keys().filter(func(k): return not k in ["when", "_head", "ways"] and var_to_str(now[k]) != var_to_str(d1.get(k)))
 			print("DayEnd: saved in the middle: %s, day's end over: %s, file and town differ in: %s" % [ok, f._day_parts.is_empty(), other])
 		"click":
 			var e := InputEventKey.new()
