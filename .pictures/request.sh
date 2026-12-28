@@ -1,7 +1,5 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/wood/base'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-wood'
-LIMIT=2820
+AT='/home/user/wt/found'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-found'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodbD-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/woodbD-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/found/w3.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/dock_found.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/found/w3' '--parts=FEW,OFF')

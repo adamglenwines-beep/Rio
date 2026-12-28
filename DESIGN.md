@@ -259,6 +259,8 @@ A **Manor Lords-style hybrid**:
 - **Yard walls stop at paving; narrow gaps by the sea are paved too** (Adam, 27 Dec 2026, N8 and N29). A house's back yard wall ends where a piazza, a quay or a lane begins. A gap beside a quay that is narrower than 1.2 m is paved even when its end is open to the sea; a wall closes that end.
   cut away there and a small bank of its own earth, 0.65 to 1.7 m wide, runs from the ends of the steps up to it, with gravel in the seam, a few loose stones and dry tufts. The ends of the steps are a little uneven. Narrower or none
   where a house, yard, wall or paving is near. It never lies on a tread, nothing grows on it, and a terrace wall cannot be built on it. Looks only (`scripts/steps_bank.gd`, `data/steps_bank.json`).
+- **Bare ground between houses is filled by the player** (N14, N15, Adam, 28 Dec 2026): a small pocket with pots and a bench, fishing gear or a lemon tree; a larger gap with a cobbled court, a lemon garden or a
+  vegetable plot. Nothing within 6 m of the sea or down at its height (Adam, 28 Dec). Only for the looks: nothing grows or is sold there. What stands round the gap decides what is offered first and which pieces are used. The game makes the level floors, low walls and steps.
 - **A placed building stands halfway up its slope** (N26, Adam, 27 Dec 2026: "Yes, add it"): its floor is halfway between the lowest and the highest ground under it, the hill behind is cut away and held by a low
   stone wall, and in front it stands on a walled stone terrace with steps or a level way in. Churches, the kiln, trade post and outpost keep their own ways. Ground he has planted is never paved over.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
@@ -362,6 +364,10 @@ the colour palette, and the vegetation.
 - **Openings have real depth**, never flat stickers: boat-store arches are recessed in a
   thick stone frame, mostly closed by weathered timber double doors, a few open onto a
   vaulted store with a boat or nets inside; lane archways are vaulted passages.
+
+- **Graphics settings (GS1, Adam 28 Dec 2026):** Menu, Graphics. Ready-made levels (Low, Medium, High) and "As now", which is the game's own look and what everybody
+  starts with; below them every single thing. Kept for the computer, not in the saved game. A new effect that costs the graphics card gets its own row there (`data/quality.json`).
+  A lighter setting may make the picture simpler, never the town's rules.
 
 **Style test (v0.7):** three candidate styles can be switched live in ⚙️ Settings —
 Clean low-poly, Soft stylised, Hand-painted — plus a Warmth control (cool / neutral /
@@ -773,6 +779,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - An island the camera is away from is drawn as one coarse piece made by the game from the same ground file.
 - **A town on another island is founded by boat** (v1.91): the player loads a boat at a dock with stone, coin,
   food and settler families, and builds the new well on a spring; the load founds the town when it lands.
+  **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
+  it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
+  missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,

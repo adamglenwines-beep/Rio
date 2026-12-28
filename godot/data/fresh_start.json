@@ -1031,8 +1031,7 @@
    "town": 0,
    "to": 1,
    "good": "wood",
-   "boat": "gozzo",
-   "every": 4
+   "boat": "gozzo"
   },
   {
    "do": "route",
