@@ -168,7 +168,7 @@ func _pictures(h: String) -> void:
 	for g in QA.arg("graph", "stone,fish").split(",", false):
 		f.game_ui.production.open(g)
 		await _snap("%s_graph_%s" % [h, g], 20)
-	f.game_ui.production.close()
+	f.game_ui.production.visible = false
 	m.get_viewport().disable_3d = false
 	print("CarryScreens: words of who carries: ", " | ".join(_lines(tid)))
 
