@@ -515,7 +515,7 @@ Pictures and icons first, few words, no long sentences (his rule of 28 Dec). Fun
   - The bar is **green when it can be upgraded**, dark when it cannot. Pointing at it opens the box beside the card: a green tick or red cross, the picture, and two columns, **Need** and **Have** (his layout; "5/4" confused him). Under a line, what is gained, in gold: families, and what the house makes more of a day. **The numbers in the pictures are examples (the +5 fish too): show the game's real ones, and leave a line out where nothing is gained.**
   - Pointing at a need opens the same box with where it comes from and how far it is, and an arc to that place in the town.
   - New: each family has a surname that it keeps (Ligurian ones, from a list in data), and its line says only what the game really knows it is doing.
-- [ ] **SH1 · go · The store house: new rules** (Adam, 28 Dec, 1:27, 1:41 and 2:59 pm). With UI4, which is no use without it. All numbers in data.
+- [x] v1.510 **SH1 · go · The store house: new rules** (Adam, 28 Dec, 1:27, 1:41 and 2:59 pm). With UI4, which is no use without it. All numbers in data.
   1. **Space.** Level 1 holds **100**, Level 2 **200**, shared by all goods; stone takes 2, everything else 1. So 100 of one good or any mixture. What an old or new game already holds above that is never thrown away: the store is over-full and takes nothing more in.
   2. **A range for each good:** below the low number it is fetched, and then up to the high one. Between the two nobody sets out for it only because it is not full.
   3. **Goods not allowed** here are not brought. What is there already stays until it is used.
