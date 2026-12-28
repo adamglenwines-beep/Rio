@@ -108,11 +108,39 @@ static func _place(P: Dictionary, key: String, spot: Vector2) -> void:
 
 
 static func _link(f, P: Dictionary, from: String, a: Vector2, to: String, b: Vector2, good: String, way: Callable, more := {}) -> void:
-	var li := {"from": from, "to": to, "eff": way.call(a, b), "cart": f.town_has_carts(int(P.get("tid", 0))) and f._cart_way(a, b), "goods": [good]}
+	var li := {"from": from, "to": to, "eff": way.call(a, b), "goods": [good]}
 	if P.has("dock") and not more.has("beasts") and (a == P.quay_at or b == P.quay_at):
 		li["dock"] = true
+	cart_ways(f, P, li, a, b, not more.has("beasts"))
 	li.merge(more, true)
 	P.links.append(li)
+
+
+## Whether carts can go this way (li.eff is known), and how far it is for them: the town's own ("cart", "eff_cart"), and the hand carts of the dockhouse's men (HC1: "hand_cart"). Asked again when the way gets
+## another end (PlotField._lay_stores).
+static func cart_ways(f, P: Dictionary, li: Dictionary, a: Vector2, b: Vector2, on_foot := true) -> void:
+	li["cart"] = f.town_has_carts(int(P.get("tid", 0))) and f._cart_way(a, b)
+	li.erase("hand_cart")
+	li.erase("eff_cart")
+	if li.has("dock") and int(P.dock.men) > 0 and bool(RealCarry.cfg.handcart.on) and not is_inf(float(li.eff)) and f._cart_way(a, b):
+		li["hand_cart"] = f._cart_eff(a, b)
+	if (bool(li.cart) or li.has("hand_cart")) and on_foot:
+		li["eff_cart"] = li.hand_cart if li.has("hand_cart") else f._cart_eff(a, b)   # (N5b: a cart's own way)
+
+
+## HC1: the lanes have changed. Who is out with a hand cart where a cart can no longer go (stairs were built, a lane was taken away) leaves it standing and goes on by hand with all he has: nobody takes a cart up or
+## down steps, and nothing is lost. Next time he sets off as the new plan says.
+static func hand_carts(f, T: Dictionary) -> void:
+	for ld in T.loads + T.get("returns", []):
+		if str(ld.who) != "handcart":
+			continue
+		var stops: Array = ld.path.map(func(p): return str(p[0])) if ld.has("path") else [str(ld.from), str(ld.to)]
+		for i in range(1, stops.size()):
+			var a = f.live_spot(stops[i - 1], T)
+			var b = f.live_spot(stops[i], T)
+			if a != null and b != null and not (a as Vector2).is_equal_approx(b) and not f._cart_way(a, b):
+				ld["who"] = "person"
+				break
 
 
 ## What may be landed here: by the routes that come here, the trading ship and the outposts, and whatever lies there already.
