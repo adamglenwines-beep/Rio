@@ -189,12 +189,6 @@
    "button": "Sea: long foam fronts",
    "tip": "N2: on open beaches a wave turns white first beside the rocks, then along its whole length; the white front is thick and lumpy, tears into long holes behind it and leaves a thin line on the sand; collars of foam and a web of threads round rocks. Coves and harbours stay calm. Off = the foam of v1.464 (also off with 'Sea: waves run up the shore' off)"
   },
-  "use": {
-   "on": true,
-   "off": "--oldground",
-   "button": "Worn ground",
-   "tip": "LOOK2: the ground shows use. Earth before doors, where lanes meet and on the short way from a building to the lane; grass worn through in patches among the houses; low plants in groups with bare ground between them. Out of town the grass comes up to the lane. Off = the ground of v1.508"
-  },
   "sea_open": {
    "on": true,
    "off": "--oldopen",

@@ -31,6 +31,7 @@ var ear := Ear.new()
 func run(main) -> void:
 	m = main
 	f = m.field
+	preload("res://scripts/step_works.gd").at_once()           # (ST1: they stand at once here, as before; step by step: step_works.gd)
 	m.get_viewport().disable_3d = true
 	OS.add_logger(ear)
 	await _frames(4)

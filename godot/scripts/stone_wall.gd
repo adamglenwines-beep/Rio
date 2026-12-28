@@ -38,7 +38,6 @@ var _rows_up := PackedFloat32Array()   # heights of the rows' upper edges from t
 var _rows_dn := PackedFloat32Array()
 
 
-static var calm := true                            # LOOK3 (28 Dec 2026): the slabs smaller and closer to each other in colour (piazza_look.json calmer)
 static var floor_kind := "slabs"                 # PL3: the piazza's floor, slabs or cobbles (piazza_look.json floors)
 
 
@@ -46,7 +45,7 @@ static var floor_kind := "slabs"                 # PL3: the piazza's floor, slab
 static func floor_material(lvl: int, kind := "", tread := false, town_stone := Color(0, 0, 0, 0), worn := true) -> ShaderMaterial:
 	ready()
 	var F: Dictionary = cfg.floors if not StoneRun.on("stone") else _over(cfg.floors, cfg.fit.floors)
-	var S: Dictionary = _slabs(F) if (kind if kind != "" else floor_kind) == "slabs" else F[kind if kind != "" else floor_kind]
+	var S: Dictionary = F[kind if kind != "" else floor_kind]
 	var L: Dictionary = F.levels[clampi(lvl, 1, F.levels.size()) - 1]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/paving.gdshader")
@@ -90,32 +89,12 @@ static func floor_material(lvl: int, kind := "", tread := false, town_stone := C
 	return m
 
 
-## LOOK3: the slabs' numbers in use, with `calmer` over them while its switch is on.
-static func _slabs(F: Dictionary) -> Dictionary:
-	return _over({"slabs": F.slabs}, {"slabs": cfg.calmer.slabs}).slabs if calm else F.slabs
-
-
-## LOOK3, the switch: the floors that lie there are told the other numbers; nothing is laid anew.
-static func set_calm(on: bool, mats: Dictionary) -> void:
-	ready()
-	calm = on
-	var S := _slabs(cfg.floors if not StoneRun.on("stone") else _over(cfg.floors, cfg.fit.floors))
-	var pic: Texture2D = load(S.c)
-	for k in mats:
-		if str(k).begins_with("floor_") and mats[k] is ShaderMaterial and (mats[k] as ShaderMaterial).get_shader_parameter("col_tex") == pic:
-			mats[k].set_shader_parameter("tex_scale", 1.0 / float(S.tile_m))
-			mats[k].set_shader_parameter("parallax_depth", float(S.depth))
-			for n in ["vary", "warm", "joint_dark", "hue_keep", "punch"]:
-				mats[k].set_shader_parameter(n, float(S[n]))
-
-
 static func ready() -> void:
 	if not cfg.is_empty():
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_look.json"))
 	style = str(cfg.wall.style)
 	floor_kind = str(cfg.get("floor", "slabs"))
-	calm = bool(cfg.calmer.on) and not "--oldstones" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--floor=") and cfg.floors.has(a.trim_prefix("--floor=")):
 			floor_kind = a.trim_prefix("--floor=")
