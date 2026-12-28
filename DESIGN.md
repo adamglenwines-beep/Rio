@@ -741,6 +741,10 @@ what is seen and what is counted are the same thing. Off = v1.297.
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
+## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
+- **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.
+- "Shortest" is by the effort the game counts: length and climb. "Suitable": carts and mules do not go over steps.
+
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
 Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); off = time as before. With it on:
 - One sunrise to sunrise on screen (still 210 s at normal speed) counts as **a week** in the rules; counts that ran by
