@@ -134,9 +134,6 @@ func look_walls() -> void:
 		var p := PackedVector2Array(b)
 		if Island.coast(p[0].x, p[0].y) < near and list.find(p) < 0:
 			list.append(p)
-	for p in f.gaps().solid():                                  # N14, N15: what stands on a filled gap
-		if Island.coast(p[0].x, p[0].y) < near:
-			list.append(p)
 	list = list.slice(skip)
 	for h in f.plots.houses:
 		if Island.coast(h.poly[0].x, h.poly[0].y) < near and _stands(h):
