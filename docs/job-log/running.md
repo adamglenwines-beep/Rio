@@ -9,3 +9,5 @@
 | LOOK1, then LOOK3 (light sliders; calmer piazza stones) | 11:50 | Opus 5.6 | medium |
 | LOOK2 (the ground shows use) | 11:50 | Opus 5.6 | medium |
 | PL1 (easier placing of buildings) | 12:20 | Opus 5.6 | high |
+| ST1 (stairs and ramps built stone by stone) | 13:10 | Opus 5.6 | high |
+| BW1 (better breakwalls: curves, piers, calm water) | 13:10 | Opus 5.6 | high |
