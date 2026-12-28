@@ -282,6 +282,18 @@ func _OTHERS_LEVELS() -> void:
 			print("  its space: ", StoreRules.space(kind, int(f.services[-1].level)), " ", L.get("most", ""))
 	await _hold("boatyard")
 	check(ui_("Level_2") != null and ui_("Level_3") == null, "the boatyard has two levels")
+	var y := _ground("boatyard")
+	if y != Vector2.INF:
+		await pt._in_press("Level_2")
+		await _point(y)
+		check(help().frame().size() == 2, "its frame stands where the shed will be, behind the water's edge")
+		await _panel("boatyard2", y)
+		var ny: int = f.services.size()
+		await pt._in_click(_on(y))
+		await _frames(3)
+		check(f.services.size() == ny + 1 and str(f.services[-1].kind) == "boatyard" and int(f.services[-1].get("level", 1)) == 2, "and it is built at level 2 (%s)" % f.note)
+	else:
+		print("  no shore for a boatyard here")
 	await _hold("shrine")
 	check(ui_("Level_1") == null and not help().choosing(), "a shrine has no levels: no buttons, nothing beside it")
 	var yaw0: float = m.cam.yaw
@@ -402,6 +414,7 @@ func _ARROWS() -> void:
 	far.sort()
 	check(help().list.all(func(o): return (o.at as Vector2).distance_to(here) <= float(far[want - 1]) + 0.01), "to the nearest ones")
 	check(help().list.all(func(o): return int(o.s.get("town", 0)) == tid), "of this town only")
+	print("  one drawing of it all: %.2f ms" % help().ms)
 	await _panel("arrows", w, 120.0)
 	await _point(w + Vector2(6, 6), 14.0)
 	await _frames(20)

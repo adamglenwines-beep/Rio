@@ -15,6 +15,7 @@ var arrows := []                          # as they were last drawn: [{"from", "
 var town := -1                            # whose they are
 var _for := []                            # what the list was made for
 var _look := 0.0
+var ms := 0.0                             # how long the last drawing took (for timings)
 var _show := 1.0                          # 1 = plain to see, less while the pointer moves fast
 var _was_at := Vector2.INF
 var _ghost_was := {}
@@ -353,6 +354,7 @@ class Face extends Control:
 		cam = get_viewport().get_camera_3d()
 		if cam == null:
 			return
+		var t0 := Time.get_ticks_usec()
 		var C := PlaceRules.cfg
 		if not help.glow.is_empty():
 			var t := 1.0 - float(help.glow.left) / float(C.visit.seconds)
@@ -360,6 +362,7 @@ class Face extends Control:
 			_glow(help.glow.polys, _col(C.visit.colour, beat * minf(1.0, (1.0 - t) * 4.0)), 2.0)
 		_arrows()
 		_tag()
+		help.ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 	func _glow(polys: Array, c: Color, big := 1.0) -> void:
 		for q in polys:
