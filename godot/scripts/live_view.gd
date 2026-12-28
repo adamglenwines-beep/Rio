@@ -138,19 +138,9 @@ func _rides_at(R: Dictionary, hour: float) -> Dictionary:
 		var w := Movers.where(W, u)
 		if W.has("room"):
 			w["room"] = W.room
-		if R.pushes and W.has("ys"):                             # HC2: how much higher the ground is under the wheels before him than at his feet
-			w["ahead"] = _high(W, float(w.walked) + float(CartLoads.cfg.truck.ahead_m)) - float(w.y)
 		return {"at": w.at, "w": w}
 	var p: PackedVector2Array = R.p
 	return {"at": BoatRoutes.along(p, u).at if p.size() >= 2 else (R.a as Vector2).lerp(R.b, u)}
-
-
-## How high a way (as Movers.where reads it) is after so many metres; past its end as at its end.
-static func _high(W: Dictionary, s: float) -> float:
-	var cum: PackedFloat32Array = W.cum
-	var ys: PackedFloat32Array = W.ys
-	var i := clampi(cum.bsearch(s), 1, cum.size() - 1)
-	return lerpf(ys[i - 1], ys[i], clampf((s - cum[i - 1]) / maxf(0.0001, cum[i] - cum[i - 1]), 0.0, 1.0))
 
 
 var _hour_for := -1.0

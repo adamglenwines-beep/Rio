@@ -397,7 +397,7 @@ func open_terrace(w: Dictionary) -> void:
 	terraces().picked = w.id
 	var C := terraces().card(w)
 	var mid := Terraces.at_length(w.line, Terraces.lengths(w.line), float(w.len) * 0.5)
-	popup_at = Vector3(mid.x, Terraces.top_of(w) + 1.0, mid.y)
+	popup_at = Vector3(mid.x, (w.K + 1) * Terraces.H + 1.0, mid.y)
 	popup_half = 4.0
 	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	picker.grow_horizontal = Control.GROW_DIRECTION_END
@@ -804,7 +804,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			var men := Haul.dock_men(Haul.crane(lv))
 			said.text += " %s of its own %s up to %d units a day between the quay and the town%s." % ["One worker" if men == 1 else "%d workers" % men, "carries" if men == 1 else "carry", Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
 			if RealCarry.on and bool(RealCarry.cfg.handcart.on):   # HC1
-				said.text += " With sack trucks %d a trip, up to %d a day; where only steps lead, %d by hand." % [LiveFish.load_of("handcart"), Haul.crane(lv) * LiveFish.load_of("handcart") / LiveFish.load_of("person"), LiveFish.load_of("person")]
+				said.text += " With hand carts %d a trip, up to %d a day; where only steps lead, %d by hand." % [LiveFish.load_of("handcart"), Haul.crane(lv) * LiveFish.load_of("handcart") / LiveFish.load_of("person"), LiveFish.load_of("person")]
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)

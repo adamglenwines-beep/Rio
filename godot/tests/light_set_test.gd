@@ -1,7 +1,6 @@
 extends SceneTree
-## LOOK1, LOOK4: the light sliders without a game. All at 0: the light is handed back untouched, at every hour. Moved: each does what its word says, by day
-## only, at its own hours. From set to set without a jump. They are kept on their own, and forgotten when the game's own light becomes another; a file
-## of LOOK1 (six numbers) becomes the noon set.
+## LOOK1: the light sliders without a game. All at 0: the light is handed back untouched, at every hour. Moved: each does what its word says, by day
+## only. They are kept on their own, and forgotten when the game's own light becomes another.
 ##   godot --headless --path godot -s tests/light_set_test.gd
 
 var checks := 0
@@ -16,30 +15,14 @@ func ok(cond: bool, what: String) -> void:
 
 
 func height(hour: float) -> float:
-	return LightSet.height(hour)
-
-
-## Where the clock puts the sun (main.gd _apply_time).
-func clock(hour: float) -> Vector3:
-	var a := (hour - 6.0) / 12.0 * PI
-	return Vector3(cos(a), sin(a) * cos(0.6747), sin(a) * sin(0.6747))
-
-
-func up(hour: float) -> float:
-	return rad_to_deg(asin(LightSet.sun_way(clock(hour), hour).y))
-
-
-## Every number the sliders have a hand in, at one hour, in steps that can be compared (1 = clearly another light).
-func all_at(hour: float) -> Array:
-	var h := LightSet.over(Look.shade_at(height(hour)), hour)
-	return [h.sun, h.sun_colour.r, h.sun_colour.b, h.ambient, h.fill, h.bounce, h.shade_colour.b, h.colour, h.strength / 4.0, h.get("contrast", 1.0), h.get("bright", 1.0), LightSet.haze(0.0002, hour) / 0.003, up(hour) / 20.0]
+	return sin((hour - 6.0) / 12.0 * PI)
 
 
 func light(which := "", v := 0.0, hour := 12.0) -> Dictionary:
 	LightSet.at = LightSet.own()
 	if which != "":
 		LightSet.put(which, v)
-	return LightSet.over(Look.shade_at(height(hour)), hour)
+	return LightSet.over(Look.shade_at(height(hour)), height(hour))
 
 
 func _init() -> void:
@@ -48,14 +31,13 @@ func _init() -> void:
 		DirAccess.remove_absolute(LightSet.FILE)                  # (the test's own save folder)
 	LightSet.ready()
 	for k in LightSet.cfg.order:                                # the rules are tried from 0, whatever the game's own light is
-		for s in LightSet.cfg.sets:
-			LightSet.cfg.own[s][k] = 0
+		LightSet.cfg.own[k] = 0
 	LightSet.at = LightSet.own()
-	ok(LightSet.cfg.order.size() == 10 and LightSet.cfg.sets.size() == 3 and not LightSet.moved() and LightSet.told() == "", "three sets of ten sliders, none moved")
+	ok(LightSet.cfg.order.size() == 6 and not LightSet.moved() and LightSet.told() == "", "six sliders, none moved")
 	for i in 97:
-		var h := i * 0.25
-		var sh := Look.shade_at(height(h))
-		ok(is_same(LightSet.over(sh, h), sh) and LightSet.haze(0.00012345, h) == 0.00012345 and LightSet.sun_way(clock(h), h) == clock(h), "all at 0: nothing is touched at %.2f" % (i * 0.25))
+		var h := height(i * 0.25)
+		var sh := Look.shade_at(h)
+		ok(is_same(LightSet.over(sh, h), sh) and LightSet.haze(0.00012345, h) == 0.00012345, "all at 0: nothing is touched at %.2f" % (i * 0.25))
 	var was := light()
 	ok(light("sun", 60).sun > was.sun and light("sun", -60).sun < was.sun, "sun: stronger, weaker")
 	var warm: Color = light("warm", 60).sun_colour
@@ -72,91 +54,32 @@ func _init() -> void:
 		ok(absf((pair[0] as Color).get_luminance() / (was.sun_colour as Color).get_luminance() - 1.0) < 0.08, "%s sun is about as bright as before (%.2f)" % [pair[1], pair[0].get_luminance() / was.sun_colour.get_luminance()])
 	ok(light("colour", 60).colour > was.colour and light("colour", -60).colour < was.colour, "colours: stronger, weaker")
 	light("haze", 100)
-	ok(LightSet.haze(0.0001, 12.0) > 0.002, "haze: more")
+	ok(LightSet.haze(0.0001, 1.0) > 0.002, "haze: more")
 	light("haze", -100)
-	ok(LightSet.haze(0.0001, 12.0) == 0.0, "haze: none")
-	ok(light("contrast", 60).contrast > 1.0 and light("contrast", -60).contrast < 1.0, "contrast: more, less")
-	ok(light("bright", 60).bright > 1.0 and light("bright", -60).bright < 1.0, "brightness: more, less")
-	ok(light("corner", 60).strength > was.strength and light("corner", -60).strength < was.strength and light("corner", -100).strength == 0.0, "corners: darker, lighter, none")
-	light("high", 60)
-	var high := up(12.0)
-	var way := LightSet.sun_way(clock(10.0), 10.0)
-	ok(absf(way.length() - 1.0) < 0.0001 and absf(Vector2(way.x, way.z).angle_to(Vector2(clock(10.0).x, clock(10.0).z))) < 0.0001, "sun height: the same way round")
-	light("high", -60)
-	ok(high > 55.0 and up(12.0) < 45.0, "sun height: higher (%.0f), lower (%.0f)" % [high, up(12.0)])
-	# each set at its own hour, none at night
-	for s in LightSet.cfg.sets:
-		var w := LightSet.weights(float(LightSet.cfg.hours[s]))
-		ok(w[s] == 1.0 and w.values().max() == 1.0 and w.values().reduce(func(a, b): return a + b) == 1.0 and LightSet.set_of(float(LightSet.cfg.hours[s])) == s, "%s: at its hour it counts alone" % s)
-	for hour: float in [0.0, 3.0, 6.0, 6.6, 17.4, 18.0, 21.0, 24.0]:
-		LightSet.at = LightSet.own()
-		for s in LightSet.cfg.sets:
-			for k in LightSet.cfg.order:
-				LightSet.put(k, 100.0, s)
-		var sh := Look.shade_at(height(hour))
-		ok(is_same(LightSet.over(sh, hour), sh) and LightSet.haze(0.0001, hour) == 0.0001 and LightSet.sun_way(clock(hour), hour) == clock(hour), "nothing of it at %.1f" % hour)
-	for hour in [9.5, 12.0, 14.5]:
-		ok(LightSet.weights(hour).noon == 1.0, "noon counts in full at %.1f, as in LOOK1" % hour)
-	# from set to set without a jump: the sliders at opposite ends, the day in steps as the game takes them
-	for turn in 2:
-		LightSet.at = LightSet.own()
-		for k in LightSet.cfg.order:
-			for i in 3:
-				LightSet.put(k, 100.0 if (i + turn) % 2 == 0 else -100.0, LightSet.cfg.sets[i])
-		var most := 0.0
-		var when := 0.0
-		var lowest := 90.0
-		var before := all_at(5.0)
-		for i in range(1, 951):
-			var hour := 5.0 + i * 0.015
-			var now := all_at(hour)
-			for j in now.size():
-				if absf(now[j] - before[j]) > most:
-					most = absf(now[j] - before[j])
-					when = hour
-			before = now
-			if hour > 7.0 and hour < 17.0:
-				lowest = minf(lowest, up(hour))
-		ok(most < 0.05, "no jump in the day (the largest step %.3f at %.2f)" % [most, when])
-		ok(lowest > 9.9, "the sun is never lower than 10 degrees between 7 and 17 (%.1f)" % lowest)
+	ok(LightSet.haze(0.0001, 1.0) == 0.0, "haze: none")
+	for hour: float in [0.0, 6.0, 7.2, 17.0, 21.0]:
+		ok(is_same(light("sun", 100, hour).sun, Look.shade_at(height(hour)).sun), "nothing of it at %.1f" % hour)
 	# old and new
 	light("sun", 50)
 	LightSet.old = true
-	ok(LightSet.now().noon.sun == 0.0 and LightSet.at.noon.sun == 50.0, "old: the light as delivered, and his sliders stay where they are")
+	ok(LightSet.now().sun == 0.0 and LightSet.at.sun == 50.0, "old: the light as delivered, and his sliders stay where they are")
 	# kept
-	LightSet.put("haze", -30.0, "late")
 	LightSet.write()
 	LightSet.old = false
 	LightSet.at = LightSet.own()
 	LightSet.read()
-	ok(LightSet.at.noon.sun == 50.0 and LightSet.at.late.haze == -30.0 and LightSet.at.morning.haze == 0.0 and LightSet.old, "kept for the next time")
-	LightSet.cfg.own.noon.sun = 20
+	ok(LightSet.at.sun == 50.0 and LightSet.old, "kept for the next time")
+	LightSet.cfg.own.sun = 20
 	LightSet.at = LightSet.own()
 	LightSet.old = false
 	LightSet.read()
-	ok(LightSet.at.noon.sun == 20.0 and not LightSet.moved() and not LightSet.old, "the game's own light is another now: his old sliders are not laid on top of it")
-	LightSet.cfg.own.noon.sun = 0
-	# what LOOK1 wrote, letter by letter
-	var six := {"sun": 12.0, "warm": -30.0, "shade": 45.0, "blue": 0.0, "colour": 8.0, "haze": -100.0}
-	FileAccess.open(LightSet.FILE, FileAccess.WRITE).store_string(JSON.stringify({"at": six, "own": {"sun": 0.0, "warm": 0.0, "shade": 0.0, "blue": 0.0, "colour": 0.0, "haze": 0.0}, "old": false}, " "))
-	LightSet.at = LightSet.own()
-	LightSet.read()
-	ok(six.keys().all(func(k): return LightSet.at.noon[k] == six[k]), "a file of LOOK1: his six numbers are the noon set (%s)" % LightSet.told())
-	ok(LightSet.at.noon.high == 0.0 and LightSet.at.noon.contrast == 0.0 and LightSet.at.morning == LightSet.own().morning and LightSet.at.late == LightSet.own().late, "and nothing else is moved")
-	LightSet.write()
-	LightSet.at = LightSet.own()
-	LightSet.read()
-	ok(six.keys().all(func(k): return LightSet.at.noon[k] == six[k]), "written in the new form and read again: still his")
-	ok(LightSet.sound(six) == LightSet.at, "a report of LOOK1 opens the same way")
-	LightSet.at = LightSet.own()
-	for one in ["sun:20", "late.haze:-40", "all.warm:30"]:
-		LightSet.say(one)
-	ok(LightSet.told() == "morning: warm +30; noon: sun +20, warm +30; late: warm +30, haze -40", "the start words: %s" % LightSet.told())
-	for broken in ["{\"at\": {\"noon\": 3, \"late\": [1]}, \"own\": {}}", "{\"at\": {\"sun\": ", "[1]", "{\"at\": {\"sun\": \"x\", \"warm\": 900}, \"own\": {}}"]:
+	ok(LightSet.at.sun == 20.0 and not LightSet.moved() and not LightSet.old, "the game's own light is another now: his old sliders are not laid on top of it")
+	LightSet.cfg.own.sun = 0
+	for broken in ["{\"at\": {\"sun\": ", "[1]", "{\"at\": {\"sun\": \"x\", \"warm\": 900}, \"own\": {}}"]:
 		FileAccess.open(LightSet.FILE, FileAccess.WRITE).store_string(broken)
 		LightSet.at = LightSet.own()
 		LightSet.read()
-		ok(LightSet.at.noon.sun == 0.0 and LightSet.at.noon.warm <= 100.0, "a broken file does no harm")
+		ok(LightSet.at.sun == 0.0 and LightSet.at.warm <= 100.0, "a broken file does no harm")
 	DirAccess.remove_absolute(LightSet.FILE)
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
