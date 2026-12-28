@@ -2216,6 +2216,16 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 				(sells.get_or_add(GoodsLive.key_of(str(st.good)), []) as Array).append(k)
 				name_[k] = Choices.name_at("stall", at_key[k])
 				known[k] = st.get("way_from", {})
+	var first := {}                                            # the goods whose first crates always find room in a store: what the works use, and what no stall sells
+	for li in plan.links:
+		if str(li.to).begins_with("in:"):
+			for g in li.goods:
+				first[str(g)] = true
+	for L in plan.landings:
+		if plan.stores.has(str(L.get("to", ""))) and not sells.has(str(L.get("good", "fish"))):
+			first[str(L.get("good", "fish"))] = true
+	for k in plan.stores:
+		plan.stores[k]["first"] = first
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var there := StoreRules.tally(T, plan.stores)
 	var far := func(L: Dictionary, k: String) -> float:       # (a door's way is known to the day's sum; only a boat's is looked for)

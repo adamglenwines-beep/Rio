@@ -112,6 +112,15 @@ func _space() -> void:
 	ok(has(T, "store:0", "clay") == 3, "and then it takes it, so that no works stands still for good")
 	lay(T, "store:0", {"clay": 2})
 	ok(StoreRules.room_at(T, "store:0", "clay") == 0 and StoreRules.room_at(T, "store:0", "wood") == 0, "up to its first number, and no more of what fills it")
+	# timber never takes the place of the first crates of what the works use, though they are brought to another store today
+	T = town({"wood": 60})
+	T.plan.landings[0].others = []
+	T.plan.stores["store:0"]["first"] = {"flour": true, "stone": true}
+	lay(T, "store:0", {"tiles": 80})
+	for d in 3:
+		LiveFish.advance(T, 10.0 + d * 3.0)
+	ok(LiveDay.of(T).used("store:0") == 91, "timber leaves 3 spaces for flour and 6 for stone (%d)" % LiveDay.of(T).used("store:0"))
+	ok(StoreRules.room_at(T, "store:0", "flour") >= 3 and StoreRules.room_at(T, "store:0", "stone") >= 3 and StoreRules.room_at(T, "store:0", "wood") == 0, "and they find it")
 	# both full: it waits at the maker's, and goes as soon as there is room
 	T = town({"clay": 4})
 	lay(T, "store:0", {"wood": 100})
