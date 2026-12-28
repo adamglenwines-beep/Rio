@@ -71,7 +71,7 @@ static func _building(field, tid: int, at: Vector2, i: int, hid: String, sells :
 static func _waits(list: Array) -> Array:
 	var by := {}
 	for w in list:
-		if str(w.why) in ["load", "own"]:
+		if str(w.why) in ["load", "own", "fill"]:
 			continue
 		var e: Dictionary = by.get_or_add("%s|%s" % [w.good, w.why], {"good": w.good, "why": w.why, "n": 0, "since": 0.0})
 		e.n = int(e.n) + int(w.n)
