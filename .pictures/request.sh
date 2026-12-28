@@ -1,6 +1,6 @@
 AT='/home/user/wt/livefast'
-DATA=''
-LIMIT=5400
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5400' '/tmp/claude-0/s/694582732614/scratchpad/livefast/far1.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/livefast/both.sh' '3')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/logs/livefast-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/livefast-fresh.log')
 export QUIET='1500'
