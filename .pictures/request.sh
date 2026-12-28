@@ -1,5 +1,5 @@
-AT='/home/user/wt/spread-old'
+AT='/home/user/wt/spread'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spread'
 LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/fo1.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spread' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stairs_stop.gd' '--qasave=late' '--rounds=3' '--each')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/spread/fn1.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spread' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stairs_stop.gd' '--qasave=late' '--rounds=3' '--each')
