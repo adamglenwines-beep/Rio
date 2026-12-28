@@ -1,7 +1,7 @@
 class_name OwnFood
 ## FOOD1 (29 Dec 2026): a family that makes food (fishers, gatherers, lemon growers, bakers) used to put a crate of its own in its larder every day. The larder was always full of that, so it never went to a
 ## stall and could never have "2 or 3 kinds of food". Now a family that asks for more than one kind keeps a crate of its own only on the days that kind is good for its variety, or when its larder is empty. On
-## the other days its crate goes to the town with the rest of the catch and it fetches one of another kind: one for one, so the town eats as much as before. Rules only, no drawing.
+## the other days its crate goes to the town with the rest of the catch (unless old crates of it still lie there: then it makes one less) and it fetches one of another kind: one for one, so the town eats as much as before. Rules only, no drawing.
 ##
 ## In the day's plan (LiveFish): a landing's "swap" = {family: how many kinds it asks for}, a shopper's "own" = {"kinds", "goods" (what it makes itself)}. Who is not named there lives as before.
 
@@ -69,7 +69,27 @@ static func share(T: Dictionary, L: Dictionary) -> void:
 		return
 	L["own"] = (L.own as Array).filter(func(f): return not gave.has(f))
 	L["gave"] = gave
-	L["n"] = int(L.n) + gave.size()
+	L["n"] = int(L.n) + mini(gave.size(), maxi(0, gave.size() - old_left(T, str(L.get("good", "fish")))))
+
+
+## What it wants most of the stalls: as any family (LiveFish.wanted_foods), but a kind that lies in its larder already comes last: a second crate of that would be eaten two days running.
+static func wants(T: Dictionary, S: Dictionary, want: Array) -> Array:
+	if not S.has("own"):
+		return want
+	var has := []
+	for b in T.larder.get(S.fam, []):
+		if int(b[0]) > 0:
+			has.append(LiveFish.food_of(b))
+	return want.filter(func(g): return not has.has(g)) + want.filter(func(g): return has.has(g))
+
+
+## So many crates of a food still lie about from an earlier day. With that much there the family makes that much less: it would only rot.
+static func old_left(T: Dictionary, good: String) -> int:
+	var n := 0
+	for k in T.places:
+		for b in T.places[k]:
+			n += int(b[0]) if LiveFish.food_of(b) == good and int(b[1]) < int(T.day) else 0
+	return n
 
 
 ## Does it stay at home because its own crate is still to come today, and that is the kind it needs? (Else it would fetch one, and there would be no place for its own.) n = what it has.

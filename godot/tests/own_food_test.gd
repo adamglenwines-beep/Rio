@@ -86,6 +86,20 @@ func _init() -> void:
 	var three := lived(plan(3))
 	print("  three kinds: ", three)
 	ok(three.three >= three.of * 0.8 and three.two >= three.of * 0.8, "asks for 3 kinds: it has them (%d and %d of %d)" % [three.three, three.two, three.of])
+	# the fishers bring tuna too, and only two other kinds are sold
+	var C := plan(3, 3, ["fish", "tuna", "shellfish", "lemons"])
+	for L in C.landings:
+		if L.good == "tuna":
+			L.own = ["fish/0", "fish/1"]
+	for S in C.shoppers:
+		if str(S.fam).begins_with("fish/"):
+			S.options = S.options.filter(func(o): return o.good != "tuna")
+			(S.own.goods as Array).append("tuna")
+	C.landings[1]["swap"] = {"fish/0": 3, "fish/1": 3}
+	C.shoppers = C.shoppers.filter(func(S): return not str(S.fam).begins_with("tuna/"))
+	var crew := lived(C)
+	print("  the tuna's crew: ", crew)
+	ok(crew.three >= crew.of * 0.85 and crew.hungry == 0, "a family that makes two foods has 3 kinds too (%d of %d)" % [crew.three, crew.of])
 	for R in [two, three]:
 		ok(R.hungry == 0 and R.eaten == was.eaten, "nobody goes hungry, as much is eaten as before (%d hungry, %d eaten, before %d)" % [R.hungry, R.eaten, was.eaten])
 		ok(R.bought <= R.gave + 8, "it buys no more than it sends on: %d bought, %d sent on" % [R.bought, R.gave])

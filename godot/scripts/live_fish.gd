@@ -1179,7 +1179,7 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 				one = j
 				continue
 			if want == null:
-				want = wanted_foods(T, s.fam)
+				want = OwnFood.wants(T, s.S, wanted_foods(T, s.fam))
 				best_rank = _rank_of(options[one], want)
 				best = one if best_rank < 1e18 else -1
 				best_rank = minf(best_rank, 1e18)

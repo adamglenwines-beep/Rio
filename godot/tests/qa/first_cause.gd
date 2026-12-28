@@ -111,7 +111,7 @@ func told(tid: int) -> void:
 		if M.is_empty() and was.is_empty() or r.key == "food":
 			continue
 		var S := FirstCause.supply(C, str(r.key))
-		print("Why screen: town %d %s: short %d; %s: %s (%s) -> %s (%s); the finder: %s" % [tid, r.key, int(r.short), "same" if str(was) == str(M) else "OTHER", was.get("words", "-"), was.get("why", ""), M.get("words", "-"), M.get("why", ""),
+		print("Why screen: town %d %s: short %d; %s: %s (%s) -> %s (%s); the finder: %s" % [tid, r.key, int(r.short), "same" if str(was) == str(M) else "OTHER", was.get("words", "-"), was.get("why", ""), M.get("words", "-"), "%s, could %d" % [M.get("why", ""), S.could],
 			str((S.faults as Array).map(func(q): return "%s %s %.0f" % [q.cause, q.good, q.n]))])
 	var one := QA.arg("one", "")
 	var shown := 0

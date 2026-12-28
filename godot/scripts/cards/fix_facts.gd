@@ -86,15 +86,17 @@ static func need_of(key: String) -> String:
 	return ""
 
 
-## Is there as much of it as all the families here take, so that more makers would not help? A food: last night as much food of any kind was left over as families went without.
+## Is there as much of it as all the families here take, so that more makers would not help? A food: on each of the last three nights as much food of any kind was left over as families went without.
 static func has_enough(C: Dictionary, tid: int, key: String, need: String, g: String) -> bool:
 	if need == "food":
-		var left := 0.0
 		var days: Array = Records.days.get(tid, [])
-		var last: Dictionary = days[-1] if not days.is_empty() else {}
-		for food in NewTime.foods():
-			left += float(last.get("goods", {}).get(food, {}).get("by", {}).get("kept_out", 0))
-		return left >= ProdFacts.without(last, key)
+		for day in days.slice(-3):
+			var left := 0.0
+			for food in NewTime.foods():
+				left += float(day.get("goods", {}).get(food, {}).get("by", {}).get("kept_out", 0))
+			if left < ProdFacts.without(days[-1], key):
+				return false
+		return not days.is_empty()
 	var S := FirstCause.supply(C, g)
 	return (S.faults as Array).is_empty() and not bool(S.none)
 
