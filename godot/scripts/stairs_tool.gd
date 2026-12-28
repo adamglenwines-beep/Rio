@@ -834,6 +834,7 @@ func build(F: Dictionary) -> void:
 		m["out"] = F.land.out
 	Own.add(m)
 	last.append(m)
+	LastActs.did("built: stairs, " + str(F.on), m.at)                # FR1
 	_changed(Own.words("built") % int(F.stone))
 
 
@@ -844,6 +845,7 @@ func remove(m: Dictionary, all := false) -> void:
 	for r in Ramps.made.filter(func(x): return str(x.of) in ["pad", "quay"] and (x.at as Vector2).distance_to(m.at) < float(Own.cfg.moved)):
 		Ramps.drop(r)                                              # (what he had made of it, or had back from it)
 	last = last.filter(func(o): return not is_same(o, m))
+	LastActs.did("stairs taken back" if all else "deleted: stairs", m.at)
 	_changed(Own.words("back" if all else "gone") % n)
 
 
