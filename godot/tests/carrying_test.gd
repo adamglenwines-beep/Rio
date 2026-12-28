@@ -41,12 +41,12 @@ func _initialize() -> void:
 	ok(Carrying.weight("stone") > Carrying.weight("fish") and Carrying.queue_most(4) == 4 * int(Carrying.cfg.queue_days), "stone weighs more than fish; so many days' making may lie at a maker's")
 	# mules given to one building (mules plan C1): only while a mule roams free
 	var book := {}
-	ok(Carrying.lock(book, "mule", "s:1", 1, 3) == 1 and Carrying.lock(book, "mule", "s:1", 1, 3) == 2 and Carrying.lock(book, "mule", "h:2", 1, 3) == 1, "lock two to one building and one to another")
-	ok(Carrying.lock(book, "mule", "h:2", 1, 3) == 1 and Carrying.locked_count(book) == 3, "with none left roaming, no more can be locked")
-	ok(Carrying.lock(book, "mule", "s:1", -1, 3) == 1 and Carrying.lock(book, "mule", "h:2", -1, 3) == 0 and not Carrying.locks(book).has("h:2") and Carrying.locks(book, "cart").is_empty(), "- frees one; at none the lock is gone")
-	book = {"locks": {"mule": {"s:1": 2, "s:gone": 1}}}
-	Carrying.drop_locks(book, "mule", {"s:1": true}, 1)
-	ok(Carrying.locks(book) == {"s:1": 1}, "a lock on a building taken away is dropped, and locks shrink with the stables: %s" % str(Carrying.locks(book)))
+	ok(Carrying.lock(book, "s:1", 1, 3) == 1 and Carrying.lock(book, "s:1", 1, 3) == 2 and Carrying.lock(book, "h:2", 1, 3) == 1, "lock two to one building and one to another")
+	ok(Carrying.lock(book, "h:2", 1, 3) == 1 and Carrying.locked_count(book) == 3, "with none left roaming, no more can be locked")
+	ok(Carrying.lock(book, "s:1", -1, 3) == 1 and Carrying.lock(book, "h:2", -1, 3) == 0 and not book.mule_locks.has("h:2"), "- frees one; at none the lock is gone")
+	book = {"mule_locks": {"s:1": 2, "s:gone": 1}}
+	Carrying.drop_locks(book, {"s:1": true}, 1)
+	ok(book.mule_locks == {"s:1": 1}, "a lock on a building taken away is dropped, and locks shrink with the stables: %s" % str(book.mule_locks))
 	# the day is a plan: what is made and sold is the same with many carriers and with none
 	var hs := [house("q", 20, "quarry", 3), house("f", 40, "fishing", 3), house("p1", 160), house("p2", 166), house("p3", 172)]
 	var town := {"lanes": [lane(0, 400)], "houses": hs, "services": [svc("store_house", 60), svc("fish_stall", 150)], "stock": {}}
