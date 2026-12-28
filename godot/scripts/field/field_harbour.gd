@@ -1960,6 +1960,14 @@ func terraces() -> TerraceTool:                                  # K7
 	return _terraces
 
 
+const GapTool := preload("res://scripts/gap_tool.gd")
+var _gaps: GapTool = null
+func gaps() -> GapTool:                                         # N14, N15: the gaps between houses the player filled
+	if _gaps == null:
+		_gaps = GapTool.new(self)
+	return _gaps
+
+
 const StairsTool := preload("res://scripts/stairs_tool.gd")
 var _stairs: StairsTool = null
 func stairs() -> StairsTool:                                    # N5: the stairs the player placed
