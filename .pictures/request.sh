@@ -1,5 +1,5 @@
-AT='/home/user/wt/stops'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stops'
-LIMIT=2700
+AT='/home/user/wt/cpp2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-cpp2'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/stopsb/c-town250.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/stopsb/turns2.sh' 'town250' '1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/cpp2/prof_a.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/cpp2/prof_in.sh' 'town270' '--' '--qasave=town270')

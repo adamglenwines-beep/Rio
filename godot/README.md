@@ -1179,6 +1179,30 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.499 · Potted plants with real leaves and flowers
+- **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
+- **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
+- **Pots of worn clay,** with a lighter, chalky rim and a little damp low down. Each town's clay still gives them its colour.
+- **Each house still has its own flower colours.** Purple, white and yellow flowers and daisies keep theirs, as before.
+- **The cactus is mended:** every pad grows out of the one below it.
+- **Lighter to draw:** a third fewer triangles close up, and each piece is drawn in one go where it took 3 to 17. Farther off it changes to two lighter versions made for it. In streets full of flowers the whole picture has up to 9% fewer triangles; in one close view it had 1% more. Your card has not timed it yet.
+- Notes: `tools/kit/props/PLANTS.md`. Views and timings: `tests/qa/plants_views.gd`.
+- Still to come: the vegetables, and the wooden, wicker and iron things.
+
+## v1.498 · The dock's Boats page
+- **The dock card's Boats page is new** (UI5, after `docs/mockups/new-cards/dock-boats.png` and `dock-boats-order.png`): every boat of the town and its job, each with its picture, what it carries and when it is there or home. Boats that do the same share a row ("×3").
+- **The map** shows each boat where it is now, with its hour. A click on a row or on a boat marks both. Several boats in one place are one picture with their number; another click picks the next of them.
+- **Under the map:** "Take off route", "Explore" for a free boat, and "Show me", which closes the card and moves the camera there.
+- **Exploring:** a click on an island with a "?" shows what the trip costs, what you have, when the boat is home, and what would grow there. One green button sends it. With no boat free a fishing one can go, as before; the button says so.
+- **Order a boat:** which town, which boat, how many (4 on order at most), with Need and Have, and in how many days the last of them is ready. Wood and coin come from the town you pick.
+- **A town without a boatyard is grey** and says "No boatyard" when you point at it. The same for "No free boatwright", "Boatyard still being built" and "4 orders: the most". If no town can build, the order button itself is grey with the reason.
+- Pointing at a row tells more: the coin a route costs, a camp's workers and what it last brought, what a founding boat carries, how many days of work are left.
+- **On the map a boat in harbour no longer covers the town's dot** (Routes page too). A land trip that goes part by cart, part by mule shows both.
+- **Gone:** the old lines of text. Nothing the old page could do is lost.
+- **A click is no longer lost** when the card happens to redraw between pressing and letting go (all pages of the dock card).
+- **Opening the dock card is faster:** the top bar is only worked out again when the town changes.
+- Decisions by Claude: exploring takes a free boat first, then a fishing one, never one from a route or a camp; without a free boatwright this card does not take an order (the boatyard's own card still does).
+
 ## v1.497 · New dock card and production screen
 - **The dock has a new card, after your mock-up:** dark, in the middle of the screen, with the pages Boats, Routes and New town. Click the dock as before. The tools at the foot of the screen step aside while it is open; Esc or the
   round cross closes it. A town without a dock has the same card: its town card's Boats tab opens it.
