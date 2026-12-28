@@ -7,6 +7,7 @@ var f
 var at := Vector2.ZERO
 var ends := []                          # [{"at", "side": "from" / "to", "why", "metres"}]
 var rows := []                          # [[good, requested, on the way], ...]
+var taken := 470.0                      # how much of the screen the card and the box beside it take at the right
 var _face: Control
 var _tag: PanelContainer
 var _said := ""
@@ -78,7 +79,7 @@ func _process(_d: float) -> void:
 		var see := _face.size
 		_tag.modulate.a = 0.0 if p == Vector2.INF else 1.0
 		if p != Vector2.INF:
-			_tag.position = Vector2(clampf(p.x - _tag.size.x * 0.5, 8.0, see.x - _tag.size.x - float(CardKit.cfg.store.width) - 70.0), clampf(p.y - _tag.size.y, 70.0, maxf(70.0, see.y - _tag.size.y - 8.0))).round()
+			_tag.position = Vector2(clampf(p.x - _tag.size.x * 0.5, 8.0, see.x - _tag.size.x - taken), clampf(p.y - _tag.size.y, 70.0, maxf(70.0, see.y - _tag.size.y - 8.0))).round()
 
 
 func _draw_all() -> void:

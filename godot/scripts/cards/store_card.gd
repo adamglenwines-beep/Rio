@@ -433,7 +433,7 @@ func _up(box: Control) -> void:
 	if (D.cost as Array).is_empty():
 		return
 	var can: bool = (D.cost as Array).all(func(q): return int(q[2]) >= int(q[1]))
-	var b := CardKit.bar(box, "Upgrade", CardKit.say("store.upgrade") % (int(D.level) + 1), "go" if can else "no", func() -> void:
+	var b := CardKit.bar(box, "Upgrade" if str(s.kind) != "dockhouse" else "RaiseLevel", CardKit.say("store.upgrade") % (int(D.level) + 1), "go" if can else "no", func() -> void:
 		var why: String = f.raise_store(s)
 		if why != "" and f.game_ui != null:
 			f.game_ui.toast(why)
@@ -465,6 +465,7 @@ func _beside() -> void:
 		"crew":
 			said += str(D.crew)
 	side.visible = not open_.is_empty()
+	arcs.taken = float(C().width) + 30.0 + (float(C().side) + 40.0 if side.visible else 0.0)
 	if _here != null and is_instance_valid(_here) and open_.get("what") == "good":
 		_here.text = CardKit.say("store.here") % int(good_(open_.good).n)
 	if said != _side_said and side.visible:

@@ -77,7 +77,8 @@ func _CARD() -> void:
 	var r := at("Range")                                       # the right handle is pulled to 80
 	var bar := r as StoreCard.RangeBar
 	var g0: Vector2 = r.get_global_rect().position
-	await pt._in_drag(g0 + Vector2(bar._x(now.high), 26), g0 + Vector2(bar._x(80), 26))
+	var px: Transform2D = m.get_viewport().get_final_transform()   # (the drag is given in the window's own pixels)
+	await pt._in_drag(px * (g0 + Vector2(bar._x(now.high), 26)), px * (g0 + Vector2(bar._x(80), 26)))
 	await _frames(3)
 	check(absi(int(_good("fish").high) - 80) <= 1, "a handle can be pulled (%d)" % int(_good("fish").high))
 	await press("Never")
