@@ -218,7 +218,7 @@ func _people_1x() -> void:
 ## The usual (middle) picture: [ms, card, the processor's drawing, things, calls, thousand triangles]
 func _measure(secs: float, least := 0) -> Array:
 	if least == 0: least = 1 if short else 10
-	for i in (1 if short else 5): await tree.process_frame
+	for i in (3 if short else 5): await tree.process_frame       # (the card's own time is told a picture or two later)
 	var t0 := Time.get_ticks_usec()
 	while not short and Time.get_ticks_usec() - t0 < 250000: await tree.process_frame
 	var all := []; var gpu := []; var cpu := []
