@@ -4,7 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ## LOOK2: the ground shows use. Lines begin with "Use".
 ##   --play --plotdraw --askplots --qa=res://tests/qa/ground_use.gd --qasave=late        (without a window; about a minute)
 ##   --out=<dir>  pictures as well (PC renderer), each place old (-was) and new: from Adam's usual height (-far) and close by (-near). --spots=4 --hour=14
-##   --cost       what a picture costs with it and without, taking turns: triangles, draw calls, time (--turns=6)
+##   --cost       how long a picture takes with it and without, taking turns (--turns=6, --height=usual: only that one)
 ## Checked: no plant stands on a lane, on a piazza, in a house, on a dug yard or on the beach; a change somewhere works out only the ground round it, and comes to the same map as all of it anew.
 var m
 var f
@@ -186,11 +186,16 @@ func cost() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var p: Vector2 = places(1)[0]
 	for v in [["his usual height", 55.0, -44.0], ["close by", 20.0, -34.0], ["the ground only", 9.0, -80.0]]:
+		if not str(v[0]).contains(QA.arg("height", "")):
+			continue
 		see(p, v[1], v[2])
 		var got := {true: [], false: []}
 		for t in int(QA.arg("turns", "6")):
 			set_to(t % 2 == 0)
-			await frames(5)
+			m.get_viewport().disable_3d = true                  # the grass is laid again meanwhile, without a picture
+			await frames(90)
+			m.get_viewport().disable_3d = false
+			await frames(3)
 			for i in 6:
 				await m.get_tree().process_frame
 				got[t % 2 == 0].append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
