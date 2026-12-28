@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bowyoa735d78s"
-path="res://.godot/imported/mid.svg-ab954510e65ae7a22da8be85a38e11c6.ctex"
+uid="uid://bfi3d517yqm16"
+path="res://.godot/imported/narrow.svg-873dfa736945cc457c4325ed330cfff8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/terrace/mid.svg"
-dest_files=["res://.godot/imported/mid.svg-ab954510e65ae7a22da8be85a38e11c6.ctex"]
+source_file="res://ui/stairs/narrow.svg"
+dest_files=["res://.godot/imported/narrow.svg-873dfa736945cc457c4325ed330cfff8.ctex"]
 
 [params]
 

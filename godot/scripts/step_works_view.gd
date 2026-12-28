@@ -11,6 +11,7 @@ const FlightStone := preload("res://scripts/flight_stone.gd")
 const RampStone := preload("res://scripts/ramp_stone.gd")
 const RampGround := preload("res://scripts/ramp_ground.gd")
 const Own := preload("res://scripts/own_stairs.gd")
+const Shape := preload("res://scripts/stair_shape.gd")
 
 var f: PlotField
 var but := {}                              # the one that is just asked about: it is not in its own way
@@ -26,8 +27,13 @@ func _init(field: PlotField) -> void:
 
 # ------------------------------------------------------------------ begun and given up
 
-func begin_stairs(F: Dictionary, m: Dictionary) -> void:
-	_begun(Works.begin({"what": "stairs", "m": m, "F": _plain(F)}))
+## own, paid (ST2): it is the new shape of stairs that stand.
+func begin_stairs(F: Dictionary, m: Dictionary, own := {}, paid := {}) -> void:
+	var w := {"what": "stairs", "m": m, "F": _plain(F)}
+	if not own.is_empty():
+		w["own"] = own
+		w["paid"] = paid
+	_begun(Works.begin(w))
 
 
 ## F = the steps as RampTool.under gives them, r = the ramp as RampTool.offer gives it, m = its mark ({} for the player's own stairs).
@@ -67,7 +73,7 @@ func _shape(w: Dictionary, F: Dictionary, r: Dictionary) -> void:
 static func _plain(F: Dictionary) -> Dictionary:
 	var out := {}
 	for k in F:
-		if not k in ["own", "of", "mark", "why", "met", "works", "way"] or k == "way" and F[k] is Vector2:
+		if not k in ["own", "of", "mark", "why", "met", "works", "way", "edge"] or k == "way" and F[k] is Vector2:
 			out[k] = F[k]
 	return out
 
@@ -194,8 +200,10 @@ func _finish(ws: Array) -> void:
 		Works.drop(w)
 		var by := "town"
 		if w.what == "stairs":
+			if w.has("own"):                                          # ST2: the old shape goes, now that the new one stands
+				Own.drop(w.own)
 			Own.add(w.m)
-			by = "ground" if w.m.on in ["lane", "terrace"] else "town"
+			by = "ground" if w.m.on in ["lane", "terrace"] or w.m.has("shape") else "town"
 			said = Works.words("done")
 		else:
 			if w.has("own"):
@@ -252,12 +260,17 @@ func _fits() -> void:
 		but = w
 		if w.what == "stairs":
 			var F: Dictionary = f.stairs().again(w.m)
+			if w.has("own") and not Own.made.any(func(o): return is_same(o, w.own)):      # (ST2: the old ones went with their ground, and their stone came back there)
+				F = {}
 			if F.is_empty() or F.has("why"):                          # its piazza, road or wall has gone
-				back += f.stairs()._give_back(w.m, float(Own.cfg.back))
-				f.stairs().last = f.stairs().last.filter(func(o): return not is_same(o, w.m))
+				if w.has("own"):
+					back += f.stairs()._unpay(w.paid)
+				else:
+					back += f.stairs()._give_back(w.m, float(Own.cfg.back))
+				f.stairs().last = f.stairs().last.filter(func(o): return not is_same(o, w.m) and not (o.has("new") and is_same(o.new, w.m)))
 				stop(w)
 				lost = Own.words("lost") % back
-			elif not _same(F, w.F, ["top", "way", "y", "low", "n"]):  # ... or has moved a little: it goes with it
+			elif not _same(F, w.F, ["top", "way", "y", "low", "n", "n1"]):  # ... or has moved a little: it goes with it
 				w.F = _plain(F)
 				_anew(w)
 		else:
@@ -349,7 +362,9 @@ func _stones(w: Dictionary, N: Dictionary) -> void:
 	N.lay = lay
 	for c in (N.pegs as Node3D).get_children():                    # each peg is pulled out when the stones come to it
 		QuayLaying.at_turn(c, minf(lay.peg(c.get_meta("a")), lay.peg(c.get_meta("b"))), true)
-	N.things = QuayLaying.turned(N.pegs)
+	N.things = QuayLaying.turned(N.pegs) + QuayLaying.turned(root)   # (ST2: and the pieces of an iron rail)
+	if w.has("own"):                                              # ST2: laid over the steps that stand and serve till then: a hair in front of those, so that the two never flicker
+		root.position = Vector3(w.F.way.x, 1.0, w.F.way.y) * 0.006
 
 
 ## The way the masons go: from the foot to the head.
@@ -358,6 +373,11 @@ func _order(w: Dictionary) -> StepLaying:
 	var B := Works.cfg()
 	if w.what == "stairs":
 		var F: Dictionary = w.F
+		if F.has("parts"):                                            # ST2
+			line = PackedVector2Array(F.pts.slice(1, -1))
+			line.reverse()
+			var p: Dictionary = F.parts[-1]
+			return StepLaying.new(line, float(F.low), float(F.y) + 0.05, float(F.half), float(p.long) / int(p.n), f.quays().land_y, B)
 		line = PackedVector2Array([F.top + (F.way as Vector2) * float(F.long), F.top])
 		if F.has("land"):
 			line.append((F.top as Vector2) - (F.way as Vector2) * float(F.half))
@@ -382,6 +402,13 @@ func _marks(w: Dictionary) -> Array:
 	var ground: Callable = f.quays().land_y
 	if w.what == "stairs":
 		var F: Dictionary = w.F
+		if F.has("parts"):                                            # ST2: round all its strips
+			var all: Array = [Shape.strip(F.parts[0], out)]
+			for p in F.parts.slice(1):
+				var one := Geometry2D.merge_polygons(all[0], Shape.strip(p, out))
+				one.sort_custom(func(a, b): return a.size() > b.size())
+				all = [one[0]]
+			return Array(all[0]).map(func(p: Vector2): return [p, maxf(ground.call(p), float(F.y) if (p - (F.top as Vector2)).dot(F.way) < 0.05 else -INF)])
 		var at: Vector2 = F.land.at if F.has("land") else F.top
 		var d: Vector2 = F.land.out if F.has("land") else F.way
 		y = float(F.y)

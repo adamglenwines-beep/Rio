@@ -765,7 +765,7 @@ func _story_12() -> void:
 		print("  waited %.1f s, after a pause %.1f s, 5 s later %.1f s" % [was, then, float(b.grow_t)])
 
 
-## K7: the Terraces tool with the mouse and the keys: Backspace, Esc, another tool in the middle; building with the hammer, a right-click and Enter; Ctrl+Z; a wall
+## K7: the Terraces tool with the mouse and the keys: Backspace, Esc, another tool in the middle; building with a second click, a right-click and Enter; Ctrl+Z; a wall
 ## made longer; too little stone; the card and its button; the tool that takes things away; and walls in a saved game.
 func _story_13() -> void:
 	place = Vector2(84, 20)
@@ -835,15 +835,12 @@ func _story_13() -> void:
 	check("m deep" in f.note and "lemon trees" in f.note, "the words of the preview: %s" % f.note)
 	await _snap13("a-preview")
 	await press.call(on.call(20.0))
-	check(Terraces.walls.is_empty() and f.terraces().plans.up and int(book.stock.stone) == stone, "TH1: the second click made no plan (%s)" % f.terraces().said)
-	await P._in_press("Terrace_build")
-	check(Terraces.walls.size() == 1 and not f.terraces().plans.up, "the hammer built no wall (%s)" % f.terraces().said)
+	check(Terraces.walls.size() == 1, "the second click built no wall (%s)" % f.terraces().said)
 	check(int(book.stock.stone) < stone and int(book.stock.stone) >= stone - 6, "it cost %d stone" % (stone - int(book.stock.stone)))
 	await _ctrl(KEY_Z)
 	check(Terraces.walls.is_empty() and int(book.stock.stone) == stone and PlotField.height(place.x, place.y) == y0, "Ctrl+Z: %d walls, %d of %d stone, the ground %.2f m, was %.2f" % [Terraces.walls.size(), int(book.stock.stone), stone, PlotField.height(place.x, place.y), y0])
 	await press.call(on.call(3.0))
 	await P._in_move(P._in_at(on.call(20.0)))
-	await P._in_key(KEY_ENTER)
 	await P._in_key(KEY_ENTER)
 	check(Terraces.walls.size() == 1, "Enter built no wall (%s)" % f.terraces().said)
 	check(Terraces.under_way(Terraces.walls[0]) and str(Terraces.walls[0].crop) == "", "N17: it stood at once ('%s')" % f.terraces().said)
@@ -857,7 +854,6 @@ func _story_13() -> void:
 	await press.call(on.call(20.0))
 	await P._in_move(P._in_at(on.call(33.0)))
 	await press.call(on.call(33.0), MOUSE_BUTTON_RIGHT)
-	await press.call(on.call(33.0), MOUSE_BUTTON_RIGHT)
 	check(Terraces.walls.size() == 2 and Terraces.walls[0].crop == "lemons" and Terraces.under_way(Terraces.walls[1]), "N17: the new piece is not built beside the old one (%d walls)" % Terraces.walls.size())
 	f.terraces().done_now()
 	check(Terraces.walls.size() == 1 and Terraces.walls[0].len > long + 8.0, "going on from its end: %d walls, the first %.1f m (it was %.1f)" % [Terraces.walls.size(), Terraces.walls[0].len, long])
@@ -868,7 +864,6 @@ func _story_13() -> void:
 	book.stock["stone"] = 1
 	await press.call(on.call(30.0))
 	await press.call(on.call(41.0))
-	await P._in_press("Terrace_build")
 	check(Terraces.walls.size() == 2 and "Marked out the terrace wall" in f.terraces().said and HarbourSite.is_one(Terraces.walls[-1]), "N17: with 1 stone it is not begun: %d walls, '%s'" % [Terraces.walls.size(), f.terraces().said])
 	f._play_tick(1.5)                                          # (O11 step 6: a carrier may be on the road with it: he turns round and brings it back)
 	await _ctrl(KEY_Z)
@@ -887,7 +882,6 @@ func _story_13() -> void:
 	var on2 := Terraces.run(above, true, 8.0)
 	await press.call(up[-1])
 	await press.call(on2[-1])
-	await P._in_press("Terrace_build")
 	f.terraces().done_now()
 	check(Terraces.walls.size() == 2, "no second wall above the first (%s)" % f.terraces().said)
 	while f.terrace_view.busy():
@@ -1035,6 +1029,9 @@ func _stairs_click(P, q: Vector2, wait := true) -> void:
 	await P._in_look(q, 30.0)
 	await P._in_click(P._in_at(q))
 	await _frames(3)
+	if f.stairs().plan.open():                                 # ST2: the green plan; the hammer builds it
+		await P._in_press("Stairs_build")
+		await _frames(2)
 	f.finish_steps()
 	await _frames(2)
 	for w in (_stairs_begun() if wait else []):                # (the minute goes by)
