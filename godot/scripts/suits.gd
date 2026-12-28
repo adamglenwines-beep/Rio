@@ -101,7 +101,7 @@ static func stand(floors: Array, walls: Array, keep: Array, wanted: Array, T: Di
 			var v: String = str(W.v[(k + rng.randi() % W.v.size()) % W.v.size()]) if W.get("v") is Array else str(W.get("v", ""))
 			var sc: float = rng.randf_range(float(W.s[0]), float(W.s[1])) if W.get("s") is Array else float(W.get("s", 1.0))
 			var tree := str(W.p).begins_with("tree:")
-			var big := Vector2.ONE * 0.5 if tree else (Vector2(W.size[0], W.size[1]) if W.has("size") else Vector2(PropKit.size(str(W.p), v).x, PropKit.size(str(W.p), v).z)) * sc      # (size: what is made here and is in no kit)
+			var big := Vector2.ONE * 0.5 if tree else Vector2(PropKit.size(str(W.p), v).x, PropKit.size(str(W.p), v).z) * sc
 			var got := _place(floors, walls, taken, W, big, area, share, rng)
 			if got.is_empty():
 				continue
@@ -114,7 +114,7 @@ static func _place(floors: Array, walls: Array, taken: Array, W: Dictionary, big
 	var gap := float(cfg.gap)
 	var turn := float(W.get("turn", 0.0))
 	var foot := Vector2(big.y, big.x) if absf(absf(turn) - 90.0) < 1.0 else big
-	for t in int(W.get("tries", cfg.tries)):
+	for t in int(cfg.tries):
 		var at := Vector2.ZERO
 		var face := Vector2.DOWN
 		var on := 0
