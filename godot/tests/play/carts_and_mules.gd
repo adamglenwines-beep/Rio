@@ -2,6 +2,158 @@ extends "res://tests/play/play_test.gd"
 ## Cart roads, land routes, changeovers, mules and small stables.
 
 
+## Mules plan C1: the first town gets a mule stable if it has none. On the store house's card "+" locks a mule
+## to it; the town's day then has that mule at the store house only; the stable's card names the lock; "-"
+## frees it. The numbers of the day before and after are printed.
+func _mulelock_test() -> void:
+	if Engine.has_meta("ml_done"):
+		return
+	Engine.set_meta("ml_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	var notes := PackedStringArray()
+	var store = null
+	var stable = null
+	for sv in game.field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site"):
+			if Trades.cfg.get("stores", {}).has(str(sv.kind)) and store == null:
+				store = sv
+			if str(sv.kind) == "mule_stable":
+				stable = sv
+	var ok: bool = store != null
+	if ok and stable == null:
+		b.purse = int(b.purse) + 200
+		for k in 24:
+			if stable == null:
+				var q: Vector2 = (store.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * 16.0
+				if game.field.place_service("mule_stable", q) == "":
+					stable = game.field.services[-1]
+		ok = stable != null
+		game.field.refresh(false)
+	if not ok:
+		print("Mule lock test: FAIL the town has no store house, or no room for a stable")
+		game.get_tree().quit()
+		return
+	var all: int = game.field.town_mules(tid)
+	var t0: Dictionary = game.field.carry_tally(tid)
+	var fish0 := int(t0.get("goods", {}).get("fish", {}).get("waited", 0))
+	notes.append("%s has %d mules; before: %d units waited for a carrier (%d of them fish)" % [str(b.name), all, int(t0.get("waiting", 0)), fish0])
+	game.field.set_tool("select")
+	var sa: Vector2 = store.at
+	await _click_world(Vector3(sa.x, game.field.height(sa.x, sa.y) + 1.0, sa.y))
+	game.field._fill_service_popup(store)
+	for i in 3:
+		await game.get_tree().process_frame
+	var more := game.field.picker_box.find_child("MuleMore", true, false) as Button
+	var faults: int = game.field.game_ui.check(game.field.picker)
+	ok = ok and more != null and not more.disabled and faults == 0
+	if more != null:
+		more.pressed.emit()
+	for i in 3:
+		await game.get_tree().process_frame
+	var key := Carrying.key_service(store.at)
+	var t1: Dictionary = game.field.carry_tally(tid)
+	var txt := game.field.picker_box.find_child("MuleLockText", true, false) as Label
+	var locked: bool = int(b.get("mule_locks", {}).get(key, 0)) == 1 and int(t1.get("lock_n", {}).get(key, 0)) == 1 and is_equal_approx(float(t1.mules), float(all))
+	ok = ok and locked and txt != null and txt.text.contains("locked here: 1")
+	notes.append("+ on the store house's card (%d layout faults): %s; the card says '%s'; that day %d units waited (%d fish) and the locked mule carried %d" % [faults, "one mule is locked to it" if locked else "NOT locked", txt.text if txt else "?", int(t1.get("waiting", 0)), int(t1.get("goods", {}).get("fish", {}).get("waited", 0)), int(t1.get("lock_did", {}).get(key, 0))])
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--muleshot="):
+			for i in 4:
+				await game.get_tree().process_frame
+			game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--muleshot="))
+	var lines: String = game.field.mule_lock_lines(tid)
+	ok = ok and lines.contains("1 to the store house")
+	notes.append("the stable's card says '%s'" % lines)
+	var chain_ok := true
+	var less := game.field.picker_box.find_child("MuleLess", true, false) as Button
+	if less != null:
+		less.pressed.emit()
+	for i in 3:
+		await game.get_tree().process_frame
+	var freed: bool = not (b.get("mule_locks", {}) as Dictionary).has(key) and (game.field.carry_tally(tid).get("lock_n", {}) as Dictionary).is_empty()
+	ok = ok and freed and chain_ok
+	notes.append("- frees it: %s" % ("yes" if freed else "NO"))
+	print("Mule lock test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
+	game.get_tree().quit()
+
+
+## Mules plan C2 (v1.193): the scripted game's own town on a day made short of carrying (every carrier does a
+## quarter of its work): with no order, then in order. Food must all be carried, then building materials,
+## and what waits must be the rest. The stable's card is opened by a click and must say so.
+func _carryorder_test() -> void:
+	if Engine.has_meta("co_done"):
+		return
+	Engine.set_meta("co_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	var keep := {"mule_work": Carrying.cfg.mule_work, "porter_work": Carrying.cfg.porter_work, "cart_work": Carrying.cfg.cart_work}
+	var cut := 0.25
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--carrycut="):
+			cut = float(wa.trim_prefix("--carrycut="))
+	for k in keep:
+		Carrying.cfg[k] = float(keep[k]) * cut
+	var food_goods := []
+	for g in Trades.cfg.goods:
+		if g != "about" and Carrying.klass(g, false, str(Trades.cfg.goods[g].get("need", ""))) == 1:
+			food_goods.append(g)
+	var read := func() -> Dictionary:
+		game.field.refresh(false)
+		var t: Dictionary = game.field.carry_tally(tid)
+		var fw := 0
+		for g in food_goods:
+			fw += int(t.get("goods", {}).get(g, {}).get("waited", 0))
+		var fed := 0
+		for st in game.field.trade_by.get(tid, {}).get("stalls", []):
+			if food_goods.has(str(st.good)):
+				fed += int(st.sold)
+		return {"tally": t, "food_waits": fw, "waiting": int(t.get("waiting", 0)), "fed": fed, "left": Carrying.left(t), "speed": game.field.site_carry_speed(tid)}
+	Carrying.cfg.order.on = false
+	var old: Dictionary = read.call()
+	Carrying.cfg.order.on = true
+	var now: Dictionary = read.call()
+	var B: Dictionary = now.tally.get("by_class", {})
+	var c1: Dictionary = B.get(1, {"carried": 0, "waited": 0})
+	var c2: Dictionary = B.get(2, {"carried": 0, "waited": 0})
+	var c3: Dictionary = B.get(3, {"carried": 0, "waited": 0})
+	var short: bool = int(old.waiting) > 0
+	var ok: bool = short and int(now.food_waits) == 0 and int(now.fed) >= int(old.fed) and (int(c2.waited) == 0 or int(c3.carried) <= 8) and now.tally.has("by_class")
+	var notes := PackedStringArray()
+	notes.append("%s, every carrier at %d%% of its work" % [str(b.name), int(cut * 100.0)])
+	notes.append("no order: %d units wait for a carrier, %d of them food; food sold at stalls to %d families" % [int(old.waiting), int(old.food_waits), int(old.fed)])
+	notes.append("in order: %d units wait, %d of them food; food sold to %d families; shared carriers took food %d of %d, building materials %d of %d, the rest %d of %d" % [int(now.waiting), int(now.food_waits), int(now.fed), int(c1.carried), int(c1.carried) + int(c1.waited), int(c2.carried), int(c2.carried) + int(c2.waited), int(c3.carried), int(c3.carried) + int(c3.waited)])
+	notes.append("houses going up at %d%% speed (no order: %d%%)" % [int(round(float(now.speed) * 100.0)), int(round(float(old.speed) * 100.0))])
+	var stable = null
+	for sv in game.field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site") and str(sv.kind) == "mule_stable":
+			stable = sv
+	if stable != null and DisplayServer.get_name() != "headless":   # the card, opened by a real click
+		game.field.set_tool("select")
+		var sa: Vector2 = stable.at
+		await _in_look(sa, 25.0, 1.0)
+		await _in_click(game.get_viewport().get_camera_3d().unproject_position(Vector3(sa.x, game.field.height(sa.x, sa.y) + 1.0, sa.y)))
+		for i in 4:
+			await game.get_tree().process_frame
+		var txt := _all_label_text(game.field.picker)
+		var faults: int = game.field.game_ui.check(game.field.picker)
+		var says: bool = game.field.picker.visible and txt.contains("it went in order")
+		ok = ok and says and faults == 0
+		notes.append("a click on the mule stable opens its card, which %s (%d layout faults)" % ["says the day went in order" if says else "DOES NOT SAY SO", faults])
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--carryshot="):
+				for i in 4:
+					await game.get_tree().process_frame
+				game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--carryshot="))
+	elif stable == null:
+		notes.append("the town has no mule stable, so no card to read")
+	for k in keep:
+		Carrying.cfg[k] = keep[k]
+	game.field.refresh(false)
+	print("Carry order test: %s:\n  %s" % ["PASS" if ok else ("FAIL" if short else "FAIL (the day was not short of carrying; try a smaller --carrycut=)"), "\n  ".join(notes)])
+	game.get_tree().quit()
+
+
 ## Carts plan D1 (v1.194): the Cart road tool, driven by input events only (a real window). The tool is picked
 ## from the tool bar; the ground shading is checked against the map script's shares; a road straight up the
 ## hill behind Porto Vecchio is refused; then the Capraia road (Porto Vecchio to Cala del Ceppo) is drawn click
@@ -285,7 +437,6 @@ func _landroad_test() -> void:
 			well = sv
 	for kind in ["cart_shed", "mule_stable", "store_house"]:  # put in by the script (building by clicks was shown in v1.195)
 		ok = ok and _script_building(kind, t1)
-	game.field.plots.paths.clear()                              # (the scripted town has a lane of its own along the shore by now: it led round the gap, and the carts rightly took it)
 	game.field.refresh(false)
 	_save_test_days(1)
 	out.append("%s and %s (founded by the script at Cala del Ceppo); %s has a cart shed, a mule stable and a store house (with no store house a town keeps only a small heap of stone)" % [str(b1.name), str(b2.name), str(b1.name)])
@@ -304,7 +455,10 @@ func _landroad_test() -> void:
 			await game.get_tree().process_frame
 		if not game.field.picker.visible:
 			return false
-		if dock == null:
+		if dock != null:
+			if not await _in_press("DockTab_routes", game.field.picker):
+				return false
+		else:
 			var names: Array = GameUI.cfg.house_card.well_words.get("tabs", [])
 			var ti := -1
 			for i in names.size():
@@ -312,10 +466,18 @@ func _landroad_test() -> void:
 					ti = i
 			if ti < 0 or not await _in_press("Tab%d" % ti, game.field.picker):
 				return false
-		await _in_route(t2, "stone", "gozzo")                      # stone, to the second town
+		for i in 12:                                             # stone, to the second town
+			if str(game.field.route_pick.good) != "stone":
+				await _in_press("RouteGood", game.field.picker)
+		for i in 6:
+			if int(game.field.route_pick.to) != t2:
+				await _in_press("RouteTo", game.field.picker)
 		return str(game.field.route_pick.good) == "stone" and int(game.field.route_pick.to) == t2
-	var line := func() -> String:                                # pointing at By land: what it takes that way
-		return str(_in_said.get("RouteByLand", ""))
+	var line := func() -> String:
+		for i in 6:
+			await game.get_tree().process_frame
+		var c := game.field.picker.find_child("RouteCompare", true, false) as Label
+		return c.text if c != null and c.is_visible_in_tree() else ""
 	var cost := func() -> Dictionary:
 		var w: Dictionary = game.field.land_way_between(t1, t2)
 		return Haul.by_land(int(Routes.cfg.boats[game.field.route_pick.boat].hold), "stone", float(w.effort), game.field.town_has_mules(t1), w, game.field.town_has_carts(t1))
@@ -324,7 +486,7 @@ func _landroad_test() -> void:
 		opened = await open_panel.call()
 	var l0: String = await line.call()
 	var c0: Dictionary = cost.call()
-	ok = ok and opened and l0.contains("Trips") and str(c0.get("who", "")).contains("mule")
+	ok = ok and opened and l0.contains("By land") and l0.contains("mule trip")
 	out.append("the route panel opened from %s's %s by clicks, stone to %s picked: %s" % [str(b1.name), "dock (Routes page)" if dock != null else "well (Boats tab)", str(b2.name), "yes" if opened else "NO"])
 	out.append("no road: '%s' (%.1f carrier-hours by land)" % [l0, float(c0.get("cost", -1.0))])
 	# the cart road, in three pieces
@@ -349,7 +511,7 @@ func _landroad_test() -> void:
 	opened = await open_panel.call()
 	var l1: String = await line.call()
 	var c1: Dictionary = cost.call()
-	ok = ok and opened and l1.contains("Trips") and str(c1.get("who", "")).contains("mule") and float(c1.cost) < float(c0.cost)
+	ok = ok and opened and l1.contains("mule trip") and float(c1.cost) < float(c0.cost)
 	out.append("a cart road of %d m with a gap of %d m in the middle: '%s' (%.1f carrier-hours)" % [roundi(road_m), roundi((pts[i1] as Vector2).distance_to(pts[i2])), l1, float(c1.cost)])
 	game.field.plots.add_path(pts.slice(i1, i2 + 1), false, true)
 	var mid: int = game.field.plots.paths.size() - 1
@@ -357,15 +519,19 @@ func _landroad_test() -> void:
 	opened = await open_panel.call()
 	var l2: String = await line.call()
 	var c2: Dictionary = cost.call()
-	var carted: bool = l2.contains("Trips") and str(c2.get("who", "")).contains("cart") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
+	var carted: bool = l2.contains("cart trip") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
 	ok = ok and opened and carted
 	out.append("the road whole: '%s' (%.1f carrier-hours): %s" % [l2, float(c2.cost), "cart trips, and fewer carrier-hours than before the road" if carted else "NOT BY CART OR NOT CHEAPER"])
 	# by land, set up by clicks
-	var by_text: String = await _in_route(t2, "stone", "land")
+	for i in 2:
+		if not bool(game.field.route_pick.land):
+			await _in_press("RouteBy", game.field.picker)
+	var by_btn := game.field.picker.find_child("RouteBy", true, false) as Button
+	var by_text := by_btn.text.strip_edges() if by_btn != null else ""
 	var n_routes: int = Routes.list.size()
 	var added: bool = bool(game.field.route_pick.land) and await _in_press("RouteAdd", game.field.picker) and Routes.list.size() == n_routes + 1 and Routes.is_land(Routes.list[-1])
-	ok = ok and added
-	out.append("By land picked: '%s'; a click on Start the route: %s" % [by_text, "a route by land is set up" if added else "NOT SET UP"])
+	ok = ok and added and by_text.contains("cart")
+	out.append("a click on Goes by: '%s'; a click on Set up this route: %s" % [by_text, "a route by land is set up" if added else "NOT SET UP"])
 	var faults: int = game.field.game_ui.check(game.field.picker)
 	ok = ok and faults == 0
 	out.append("the panel has %d layout faults" % faults)
@@ -381,7 +547,7 @@ func _landroad_test() -> void:
 		var s2 := int(b2.stock.get("stone", 0))
 		_save_test_days(1)
 		var by: Dictionary = r.get("by", {})
-		var went: bool = int(r.last) > 0 and int(b2.stock.get("stone", 0)) > s2
+		var went: bool = int(by.get("cart", 0)) > 0 and int(b2.stock.get("stone", 0)) >= s2 + int(by.get("cart", 0))
 		ok = ok and went
 		out.append("a day played: %d stone went (%d by cart, %d by mule, %d by porter); %s's stone %d -> %d: %s" % [int(r.last), int(by.get("cart", 0)), int(by.get("mule", 0)), int(by.get("porter", 0)), str(b2.name), s2, int(b2.stock.get("stone", 0)), "by cart along the road" if went else "NOT BY CART"])
 		out.append("the route's lines: '%s'" % game.field.route_lines(r, names).replace("\n", " / "))
@@ -390,11 +556,83 @@ func _landroad_test() -> void:
 		more_stone.call(100)
 		_save_test_days(1)
 		by = r.get("by", {})
-		var fell: bool = int(r.last) >= 0                       # (O11: who carries it is seen on the road, carry_now.gd on_road)
+		var fell: bool = int(by.get("cart", 0)) == 0 and int(by.get("mule", 0)) + int(by.get("porter", 0)) > 0
 		ok = ok and fell
 		out.append("the road broken and a day played: %d stone went (%d by cart, %d by mule, %d by porter): %s" % [int(r.last), int(by.get("cart", 0)), int(by.get("mule", 0)), int(by.get("porter", 0)), "it falls back to mules" if fell else "NO FALL BACK"])
 		out.append("the route's lines: '%s'" % game.field.route_lines(r, names).replace("\n", " / "))
 	print("Land road test: %s (the panel by input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	game.get_tree().quit()
+
+
+func _changeover_test() -> void:
+	if Engine.has_meta("ch_done"):
+		return
+	Engine.set_meta("ch_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 400
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 200
+	var out := PackedStringArray()
+	var well = null
+	var stores := 0
+	for sv in game.field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site"):
+			if Towns.is_well(str(sv.kind)) and well == null:
+				well = sv
+			stores += 1 if Trades.cfg.get("stores", {}).has(str(sv.kind)) and not Trades.cfg.stalls.has(str(sv.kind)) else 0
+	var t0: Dictionary = game.field.carry_tally(tid)
+	out.append("%s: %d houses going up, %d store house%s, %d cart%s before" % [str(b.name), int(t0.get("sites", 0)), stores, "" if stores == 1 else "s", int(t0.get("carts", 0)), "" if int(t0.get("carts", 0)) == 1 else "s"])
+	game.field.set_tool("select")
+	for i in 8:                                               # let the screen settle after the scripted days
+		await game.get_tree().process_frame
+	var why: String = await _in_build("cart_shed")
+	var shed = null
+	if why == "":
+		for dist in [22.0, 28.0, 34.0, 40.0]:
+			for k in 12:
+				if shed == null and game.field.tool == "place":
+					var q: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 12.0) * dist
+					if game.field.height_raw(q.x, q.y) < 0.6:
+						continue
+					await _in_look(q, 40.0)
+					await _in_click(_in_at(q))
+					for i in 3:
+						await game.get_tree().process_frame
+					if str(game.field.services[-1].kind) == "cart_shed":
+						shed = game.field.services[-1]
+	var ok: bool = shed != null
+	out.append("cart shed: Build, its group, its card, a click on the ground: %s" % ("built" if shed != null else "NOT BUILT (%s) %s" % [why, _b5_hint()]))
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	if shed != null:
+		shed.erase("site")                                       # (the test does not wait for it to be built)
+		game.field.refresh(false)
+		for i in 4:
+			await game.get_tree().process_frame
+		var t1: Dictionary = game.field.carry_tally(tid)
+		var sa: Vector2 = shed.at
+		await _in_look(sa, 25.0, 1.0)
+		await _in_click(game.get_viewport().get_camera_3d().unproject_position(Vector3(sa.x, game.field.height(sa.x, sa.y) + 1.0, sa.y)))
+		for i in 4:
+			await game.get_tree().process_frame
+		var txt := _all_label_text(game.field.picker)
+		var faults: int = game.field.game_ui.check(game.field.picker)
+		var n := int(t1.get("sites", 0))
+		var says: bool = game.field.picker.visible and (n == 0 or (txt.contains("Houses going up: %d." % n) and txt.contains("By cart to building sites today: %d of the %d loads" % [roundi(Carrying.site_by_cart(t1)), roundi(float(n) * float(Carrying.cfg.site_work))])))
+		ok = ok and says and faults == 0 and int(t1.get("carts", 0)) >= 1 and n > 0
+		var line := ""
+		for ln in txt.split("\n"):
+			if ln.contains("Houses going up"):
+				line = ln
+		out.append("a click on the cart shed opens its card (%d layout faults); houses going up %d, a cart reaches %d of them from a store house; the card says: '%s'" % [faults, n, int(t1.get("sites_cart", 0)), line])
+		out.append("houses going up at %d%% speed" % roundi(game.field.site_carry_speed(tid) * 100.0))
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--changeshot="):
+				for i in 4:
+					await game.get_tree().process_frame
+				game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--changeshot="))
+	print("Changeover test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	game.get_tree().quit()
 
 
@@ -452,7 +690,7 @@ func _smallstable_test() -> void:
 	var S: Dictionary = Households.cfg.services
 	var mules0: int = game.field.town_mules(tid)
 	var stables0: Array = game.field.services.filter(func(sv): return Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == tid)
-	say.call("the town before: %d stable(s) (%s), %d mules; the top bar's mules: %s" % [stables0.size(), ", ".join(PackedStringArray(stables0.map(func(sv): return str(sv.kind)))), mules0, str(game.field.bar_facts(tid).carriers.mules)])
+	say.call("the town before: %d stable(s) (%s), %d mules; the top bar's mules: %s" % [stables0.size(), ", ".join(PackedStringArray(stables0.map(func(sv): return str(sv.kind)))), mules0, str(game.field.carry_tally(tid).get("mules", "?"))])
 	# 1. a steep spot beside a lane where the small one may stand and the big one may not
 	var spots := _ss_spots(tid, "small_mule_stable", "mule_stable", 0.3)
 	var steep: Array = spots.filter(func(x): return str(x.why).contains("steep"))
@@ -579,8 +817,9 @@ func _smallstable_test() -> void:
 	var kinds: Array = game.field.services.filter(func(x): return Carrying.is_stable(str(x.kind)) and int(x.get("town", 0)) == tid and not x.has("site")).map(func(x): return str(x.kind))
 	var only_small: Dictionary = game.field.carry_for(tid, [{"kind": "small_mule_stable", "at": at, "town": tid}])
 	var one_each: Dictionary = game.field.carry_for(tid, [{"kind": "small_mule_stable", "at": at, "town": tid}, {"kind": "mule_stable", "at": at + Vector2(20, 0), "town": tid}])
-	say.call("the town's stables now: %s = %d mules. A town with one small stable only: %d mule; with one of each: %d mules" % [", ".join(PackedStringArray(kinds)), game.field.town_mules(tid), int(only_small.carry.mules), int(one_each.carry.mules)])
-	ok = ok and int(only_small.carry.mules) == 1 and int(one_each.carry.mules) == 4
+	var t1: Dictionary = Carrying.start(0, int(only_small.carry.mules))
+	say.call("the town's stables now: %s = %d mules. The day's carrying sum for a town with one small stable only: %d mule, %.0f work a day (1 mule's: %.0f); with one of each: %d mules" % [", ".join(PackedStringArray(kinds)), game.field.town_mules(tid), int(only_small.carry.mules), float(t1.mule), float(Carrying.cfg.mule_work), int(one_each.carry.mules)])
+	ok = ok and int(only_small.carry.mules) == 1 and is_equal_approx(float(t1.mule), float(Carrying.cfg.mule_work)) and int(one_each.carry.mules) == 4
 	# 6. beside the big stable and beside a house, for size: by the menu and clicks
 	var big = null
 	for x in game.field.services:
