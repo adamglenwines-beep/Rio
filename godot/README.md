@@ -1179,6 +1179,145 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.492 · Everybody takes the shortest way
+- **People use new stairs at once.** The people who carry goods and those who shop kept to their old ways after you placed stairs or made a ramp, until a road was drawn or the next day began. Now they look for their ways anew straight after the click, a few in each picture.
+- **Everybody takes the shortest way that suits them** (Adam: "This is a rule for all pathfinding"). Checked for every walk of a whole day in the test town, with ten flights of stairs placed: apart from a few metres round the steps at a door or to a place of their own at the well, all take the shortest way there is, and every trip that a flight makes shorter goes over it. A flight that shortens nobody's trip stays empty.
+- **Carts keep off steps.** A cart was only sent where a way without steps exists, but it was then drawn on the shorter way of the people, up and down any steps on it. Now it goes its own way, and its time is that of its own way.
+- The check can be run again: `tests/qa/stairs_walkers.gd`.
+
+## v1.491 · Buildings on a quay
+- 24 kinds of building from the Build menu can now stand on a quay (the few that cannot are listed below). It stands flat on the paving, wholly on it, with its door to the wider side.
+- Point anywhere on the quay: the building goes to the nearest spot with room, at most 6 m away. The ghost shows that spot, with a bar at the door. R and T turn it.
+- Kept free: 2.2 m along the water, steps, ramps, piers, the way to the lane, the spot where goods come and go, and the paving before every door. Where it does not fit, the ghost says why in a few words.
+- Stalls and the osteria need no piazza there. A trade post still wants a dock within 45 m.
+- People and carriers walk round what stands on the quay and stop at the door. Your own stairs and these buildings keep off each other, whichever comes first.
+- A quay with a building on it cannot be taken away: delete the building first. Nothing is lost.
+- **Not on a quay:** houses; wells (they stand on a spring); piazzettas, the boatyard, outposts and salt pans (they need their own ground); docks, piers, breakwalls, boat ramps and dockhouses (they start from the shore or the quay's edge).
+- The two churches need a quay about 17 m deep, and the ghost says so on a smaller one.
+- **Checks:** `on_quay_test`; `tests/qa/on_quay.gd` puts all of them on a straight, a curved and a cornered quay with real clicks, then saves and loads.
+
+## v1.490 · Stairs you place yourself
+- **Logistics in the bottom bar has a second button: Stairs.** Point at the edge of raised ground (a piazza, a quay, a road or a terrace) and the steps show before you click: green with the
+  number of steps and the price in stone, or red with the reason ("A building is in the way.", "The sea is below."). A click builds them at once.
+- **They cost 1 stone for each 4 steps.** Ctrl+Z gives all of it back; clicking them again, or the Delete tool, gives half.
+- **Everybody uses them at once:** families, carriers, and the goods arrows. In the test town a load of shellfish went from 60 to 56 metres of effort over the first ones tried.
+- **Where the hill falls away more steeply than steps can,** as below most terraces, you get a stone landing and the steps go down along the wall.
+- **Steps into a ramp works on them too,** at all four kinds of edge, with the same rules as before (1 in 5, never steeper than 1 in 4, and level enough at the foot). Below a road or a terrace on
+  a hillside it mostly says no: the ground is too steep.
+- When the road, terrace, quay or piazza under them goes, they go too, with half their stone back.
+- The game makes no steps of its own where yours stand, and yours are saved with the game.
+- **Nothing can be built over them** (plots, lanes, placed buildings), and they keep off the terraces under buildings (v1.486).
+- **They help only where they lie on a way that is really walked.** An arrow moves on to them when that is shorter for that load.
+- **Also mended:** land routes between towns could stop with a script error after a road or steps were taken away (`scripts/haul.gd`; an old fault, not from the stairs).
+- Numbers and words: `godot/data/stairs.json`. Rules: `scripts/own_stairs.gd`; the tool: `scripts/stairs_tool.gd`. Checks: `tests/own_stairs_test.gd`, story 14, `tests/qa/own_stairs.gd`
+  (also `--carry`, `--ramps`, `--speed`), pictures `tests/qa/own_stairs_shots.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/n5-stairs-you-place.jpg` (all four edges, before the click and built) and `n5-stairs-close-by.jpg` (red, a ramp, close by).
+
+## v1.489 · The top bar's tip says how to stop tracking
+- **Right-click a good in the top bar** (food, firewood, stone, wood, lime, tiles) to show it on the map. Right-click it again to stop. The green line under it shows which one is on, as before.
+- This was in the game already, but its tip only ever told you how to switch it on. Now the tip says what the next right-click does: "Right-click: show on map", or "Right-click: stop showing". It changes at once while you look at it.
+- The left click is as it was: it opens the production graph.
+- Checked with real mouse clicks on a late town: every good on and off, with ten tools in hand (a lane, breakwall, pier, piazzetta or plot half drawn stays as it was), and paused. A right-click on anything else in the bar, coin too, does nothing.
+
+## v1.488 · F1 keeps a fault
+- **See a fault? Press F1.** The game stands still and a small box opens with one line for a few words. **Enter** keeps the report, **Esc** keeps nothing. The line may stay empty. A short sign says "Kept", and the game goes on at the speed it had.
+- It works at any moment: with a tool in hand, a card or a question open, the game paused, or while you type somewhere else. What you type in the box sets nothing off in the game.
+- **What is kept**, in a folder of its own for each report: the picture as it was before the box opened, a save of the town, and a text with your words, the version, the day and hour, the speed, the camera, the tool, what the mouse pointed at, the switches you changed, the last freezes, and what you did in the last ten minutes (tools, buttons, clicks on the map, built, deleted, functions, routes, speed, trade settings). It is a list to read, not a replay.
+- It takes none of your ten slots, leaves the autosave alone, and does not change where you saved last.
+- **Handing over:** Menu, "Fault reports: 3 new". That puts the new ones into one zip file and opens its folder. Put that file in a chat. Nothing is sent by itself, and nothing is deleted.
+- Pressing F1 stops the game for less time than a save by hand: in the cloud about 26 ms against 64 to 81 ms.
+- **For Code, to open a report:** `godot --path godot -- "--report=<the zip file>"` opens the newest report in it; `"--report=<the zip file>/<name of a report>"` a certain one (their names are printed); a report's folder works too. The town is loaded, the camera stands where his did and the clock is stopped (the space bar lets it go on at his speed). The report's text is printed. The autosave is off for that run. With `--qa=<script>` a check or picture script runs on that town. **Reports hold his towns: they go to `Rio-reference` only, never into this repo and never to GitHub's machines** (`.gitignore` leaves them out).
+- Files: `scripts/fault_report.gd`, `scripts/last_acts.gd` (the list: one line, `LastActs.did(...)`, where he does something), `data/fault_report.json` (the key, how many minutes, the words). Checks: `tests/fault_report_test.gd`, `tests/qa/fault_report.gd`.
+- Picture: `docs/progress/adam-feedback-2026-12-28/fr1-fault-report.jpg`.
+
+## v1.487 · Fewer stops
+A measurement on Adam's own PC had shown more and longer stops than some versions ago. This version takes them away again. Nothing in the game's rules changes: the same
+town played on for three days by the old and the new version ends exactly alike.
+
+- **The one long stop soon after loading** came from the first look at who walks where: every way round the terrace walls was searched for at that one moment. These ways are now looked
+  up beforehand, a few in each picture, and a long search can pause and go on in the next picture.
+- **The plan of the day** is made the same way: first it is asked which ways it will need, those are found over several pictures, and only then is the plan made. The ways to houses
+  being built are found ahead too.
+- **"Houses" stopped more often** since the ground's goodness was brought in: for every house and every terrace wall all the fields were gathered anew. They are gathered once now.
+- Houses that are drawn again, and the scaffolding round them, are built out of sight over several pictures. The old ones stand until the new ones are ready.
+- A picture that has already had much to do is no longer given more: work that can wait goes into the next one, but it never waits longer than 20 pictures.
+- The numbers are in `data/play.json`, block `spread`: `ways_ms`, `crowded_ms`, `crowded_most`.
+- For testing: `tests/qa/frozen_minutes.gd` knows `--secs=` for a short look.
+
+## v1.486 · Buildings sit in their slope, on a stone terrace
+- **Placed buildings stand halfway up their slope** (N26). The floor lies halfway between the lowest and the highest ground under the building. Behind, the hill is cut away, with a low stone wall that holds it back. In front, the building stands on a walled terrace of stone. This goes for the chapel, store house, cistern, lighthouse, both mule stables and the cart shed. On nearly level ground (less than 30 cm of fall) nothing changes. No extra price.
+- **A way in.** Steps lead from the terrace down to the ground, or from a higher lane down on to it. Stables and the cart shed first look for a level way in from the side, where the hill is as high as the floor. People, mules and carriers go that way.
+- **You see it before you click:** the terrace, its walls, the edge of the cut and the steps.
+- **Beside a lane on a slope** the building goes a little further back by itself, so that the terrace has room before the door. Where there is no room the terrace is narrower, or the floor lies nearer to the ground before the door.
+- The terrace keeps off lanes, houses, other buildings, ramps and ground you have planted. Nothing grows on it.
+- Left as they are: churches, trade post, outpost, lime kiln, wood store, osteria. They have their own ways of sitting on a slope.
+- In the cloud, old and new in turns: a click that places a building takes about 10 to 30 ms more, the longest single picture is as long as before, and a redraw of the town takes the same time. Close to such buildings there is about a third more to draw.
+- The scripted game puts its first mule stable 4 m further (`carry.off` in `data/fresh_start.json`). How many days its purse lies over 300 coin hangs on a few metres there, in the older version too.
+- Numbers and colours: `data/stands.json`. Rules: `scripts/stands.gd`; drawing: `scripts/stand_view.gd`. Checks: `tests/stands_test.gd`, `tests/qa/stands.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/n26-buildings-on-slopes.jpg` (before and now), `n26-before-the-click.jpg`.
+
+## v1.485 · Tufts of grass and flat stones beside steps
+The last known fault of KA3's first try: the earth beside steps was too bare. It follows Adam's target picture now.
+- **Tufts of grass** stand in the seam beside the treads, sometimes two or three together and then none for a while, with larger groups at the foot of the hill. It is the hill's own straw-coloured grass (oats, mixed and green grass from the hill plants); the thin blades that stood there before are gone.
+- **Flat stones**, 10 to 50 cm across, lie sunk in the earth with small chips round them, and now and then a few stones lie in a heap. They have real rock on them, and so have the loose stones now, which were smooth as eggs.
+- None on a tread, on paving, in a house's place or on a way that people walk, and none in the air: `tests/qa/bank_things.gd` looks at every one.
+- **Distance:** the small chips are drawn up to 32 m from the eye, the rest up to 60 m.
+- **Numbers:** `data/steps_bank.json` (`slabs`, `heaps`, `grass`, `stones`).
+- **Pictures:** `docs/progress/adam-feedback-2026-12-28/o1c-earth-beside-steps.jpg` (before and now) and `o1-try-1-and-2.jpg` (all of O1: try 1, v1.464, beside try 2). Both are made-up towns.
+- **Not perfect:** from his usual height one sees little of it. Beside steps with a wall, nothing changed: there is no bank of earth there.
+- **Checked:** all rule tests, the 13 stories, the scripted game (the same days and houses as v1.481), the picture check on the late save, a clean new game, the late save in real frames. Drawing a lane, building a quay, raising a piazza: as long as before, within the run-to-run noise.
+
+## v1.484 · The cart shed can be seen again
+- The cart shed (90 coin) worked but could not be seen from v1.473 to v1.483: it used the old olive press's model, and that went out when the press became a house. It has its own entry again (`CART_SHED` in `scripts/main.gd`).
+- Turned by hand away from a lane, the building now turns too, not only its footing.
+- New rule test: `tests/named_buildings_test.gd`: every building that `data/households.json` places by name has a model.
+- Picture: `docs/progress/adam-feedback-2026-12-28/cart-shed-back.jpg`.
+
+## v1.483 · Salt pans, and imported salt costs more
+- **Salt pans** (O14): a new button behind the terrace icon, beside the crops. Click a place by the sea on **Palmaria or Giannutri**: the game finds the shape by itself, about 600 m² of low stepped pools along the shore, round rocks and whatever stands there. Its outline is under the pointer before the click: green, amber when coin or stone is short, red where there is no room (with the reason).
+- **Several side by side** go on in the same lines, with a path between them. They cost 60 coin and 20 stone each. Ctrl+Z takes the last one back.
+- **Two families work one.** Give houses near by the new function **Salt worker** (mint, a heap of salt with a rake). A family makes 10 salt a day in summer, 5 in spring and autumn, none in winter.
+- **The pools show the season:** full and still in winter and spring, white with salt in summer, with small heaps and wooden rakes, and a hut at the back.
+- **The salt** goes to the town's stock. From there it goes to a salting house, by boat to your other towns, or to the trading ship (1 coin).
+- **Imported salt now costs 3 coin** (it was 1). **Salted fish sells for 2** (it was 1).
+- Nobody walks through a pool, and nothing can be built on one.
+- Numbers, colours and words: `data/salt_pans.json`. Code: `scripts/salt_pans.gd` (where and what shape), `scripts/salt_tool.gd` (the pointer), `scripts/salt_look.gd` (what is seen). Checks: `tests/salt_pans_test.gd`, `tests/qa/salt_pans.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/salt-pans.jpg` (summer and winter), `salt-pans-tool.jpg` (the outline, the card, Giannutri).
+
+## v1.482 · The live carriers cost a third of what they did
+**O11, steps 1 and 2 of 9** (every good carried live; the plan is `claude/o11-plan.md`). Nothing in the game's rules changes: the scripted game and 60 made-up towns give exactly the same days as before.
+
+- **The live carriers cost a third of what they did.** The rules now look only where something has changed since the last moment (`live_day.gd`). On the test town, in the cloud: one day 226 ms before, 70 ms now; the longest single moment 7.0 ms before, 3.5 ms now. A picture with 53 carriers under way: 10 ms before, 2.4 ms now. Not yet timed on Adam's PC.
+- **One place decides who goes:** `who_carries.gd`. O12 (he decides who delivers where) will hang his choices there.
+- **One door to the town's stock:** `stock_place.gd`. Every change of a stock goes through it, and a test fails on any that does not.
+- **Mended:** since v1.478 whoever carried fish to a salting house was not drawn. They are seen now.
+- Carriers well outside the picture are moved on every 8th picture only (`off_every` in `data/live_view.json`).
+
+![The cost of a live day, before and now](../docs/progress/adam-feedback-2026-12-28/o11-1-faster-live-day.jpg)
+
+## v1.481 · A road comes down to a quay in one flight, and the hole in the wall is closed
+Two faults that KA3 left in the places where roads meet quays and piazzas.
+- **One flight at a quay.** A road that came in at a slant ended in two flights turned against each other: its own, and the quay's, which stands square to the edge. Now the road comes down by its own steps, in its own line, and is level before it reaches the paving (`lane_heights.gd`). The road tool says and shows it before the click ("Joins the quay, 5 steps down").
+- **The earth beside it** goes round the corner to the back of the quay's wall (`steps_bank.gd`); before, a stump of the hill would have stood there.
+- **The hole in the outer wall** of the road round the piazza at Cala dello Spalmatoio was the gap that is left for people who come up from a pier. Where the road lies higher than the ground there, the wall now goes on and a step or two of its stone lie before it (`field_drawing.gd`, `foot_ways.gd`).
+- **Numbers:** `data/meets.json` (`quay_flat`, `quay_moved`, `quay_room`), `data/foot_ways.json` (`step_half`, `step_deep`, `step_out`).
+- **Picture:** `docs/progress/adam-feedback-2026-12-28/o1b-quay-and-wall.jpg` (test towns made by a script, old beside new).
+- **Checked:** all 164 rule tests, the 13 stories, the scripted game (the same days and houses as v1.470), the picture check on the late save (28 changes, no fault), a clean new game, the late save in real frames. Looks from all sides find no new place where one sees in under the ground. Drawing a road or building a quay costs the same as before, within the run-to-run noise.
+- **Not perfect:** where another road crosses or joins within the last metres before the quay, or the road is too short to come down in, the quay's own steps stay as they were, and there one can still see two flights. At one corner a small ledge of earth is left beside the quay's wall. Roads for carts keep their old way down.
+
+## v1.480 · Fertility: each island has its own land for vines, lemons and olives
+- **Each island grows its own things now** (O13), the same in every game. Capraia: lemons and vines in some places, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, and salt. Giannutri: olives everywhere, some vines, and salt.
+- **Green gives a full harvest, yellow half, red cannot be planted.** A sign lies on the ground beside the colour: a full disc, a half disc, a cross. The ground never tires.
+- **Two ways to see it**, both behind the terrace button. Take Vines, Lemons or Olives there, and the land shows where that crop grows. Or click **Fertility** beside them: a layer that stays on with every tool and on every island. The small pictures at the left change the crop (salt too); the lit picture, the button or Esc puts it away.
+- **Beside the pointer** a small picture says what the ground under it gives.
+- **A terrace gives one answer:** green when at least half of what is planted stands on green. Red ground behind a wall stays bare. A grower goes to a green terrace before a yellow one.
+- **On a terrace's card** the crops carry the same small sign; what cannot grow there is dimmed.
+- **An island shows what grows on it before you found a town there:** small pictures over it, on the dock's Boats page (beside Explore) and where a new town can be founded. An island not yet charted shows only these.
+- **The first town has no olive oil of its own any more.** It comes by boat from another island. Homes ask for it from level 4 on; level 3 needs nothing from another island.
+- **Salt** only shows where salt pans may stand. The pans come later (O14).
+- Numbers, colours and words: `data/fertility.json`; the maps: "fertile" in `data/islands/*.json`. Code: `scripts/fertility.gd` (the rule), `scripts/fertility_view.gd` (what is seen). Checks: `tests/fertility_test.gd`, `tests/qa/fertility.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/fertility.jpg`, `fertility-islands.jpg`.
+
 ## v1.479 · A lane no longer lies over steps, and the slits in the hill are closed
 Adam's picture: a lane ended as a thin sheet of paving over the top of a flight of steps, with a dark gap under its edge.
 - Where two lanes end on each other and a third one goes down in steps from the same spot, the two knew only their nearest neighbour. Now every lane that ends there leaves the steps under it open: the whole flight shows from its top step, with a low wall beside it where one would step off the edge.

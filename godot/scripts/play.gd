@@ -315,22 +315,16 @@ static func can_pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
 
 
 ## Take a home's materials out of the stock. False (and nothing taken) if they are not there.
-static func pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
+static func pay_goods(cost: Dictionary, stock: Dictionary, why := "new_home", put_by := false) -> bool:
 	for g in cost:
 		if int(stock.get(g, 0)) < int(cost[g]):
 			return false
 	for g in cost:
-		stock[g] = int(stock[g]) - int(cost[g])
+		if put_by:
+			Stock.set_aside(stock, g, int(cost[g]), why)
+		else:
+			Stock.take(stock, g, int(cost[g]), why)
 	return true
-
-
-## How fast a house goes up, as a share of the plain speed (G7): the materials are carried to
-## the site by families with no job. With carriers_wanted of them it is the plain speed; with
-## fewer it is slower, never under no_carrier_speed (the family carries for itself).
-static func carry_speed(jobless: int) -> float:
-	ready()
-	var C: Dictionary = cfg.home_cost
-	return clampf(float(jobless) / maxf(1.0, float(C.carriers_wanted)), float(C.no_carrier_speed), 1.0)
 
 
 ## Take one plot's approval back (F3: a building placed on it with the player's say-so).

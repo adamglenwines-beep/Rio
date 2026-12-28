@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.479 · A lane no longer lies over steps, and the slits in the hill are closed"
+const VERSION := "v1.492 · Everybody takes the shortest way"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -16,6 +16,13 @@ const TEAL := Color(0.22, 0.48, 0.50)
 
 
 # Building types the game places by name (data/households.json): the two harbour houses and the olive press.
+## The cart shed: a low rubble-stone building with a cart arch. (It shared the old olive press's model, and stood there unseen when that one went: v1.473 to v1.483.)
+const CART_SHED := {
+	"name": "Press", "pos": Vector3.ZERO, "rot": 0.0, "w": 12.0, "d": 7.0, "floors": 1,
+	"stone_wall": "Bricks078", "trim": CREAM, "shutter": BROWN, "seed": 113, "pitch": 19.0, "flowerbox": 0.0,
+	"boat_door": Color(0.46, 0.33, 0.22), "tint": Color(1, 1, 1),
+	"sides": {"front": {"bays": 4, "gf": ["win", "boat", "win", "door"]}},
+}
 var EXTRA := [
 	{   # harbour-front tower house: boat stores below, four floors of rooms above
 		"name": "Harbour1", "pos": Vector3(53, 0, -9.5), "rot": 0.0, "w": 5.6, "d": 7.0, "floors": 5,
@@ -116,7 +123,7 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 
 func _ready() -> void:
-	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play")
+	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -246,6 +253,9 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
+	FaultReport.start(self, field)                             # FR1: the last child of all
+	if FaultReport.open_from_start(self, field):
+		return
 	if not OS.get_cmdline_user_args().is_empty():
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
@@ -516,7 +526,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.mats = mats
 	field.rebuild_hook = _rebuild                             # L3
 	field.building_hook = func(root: Node3D, which: String) -> void:   # B1: a piazza-scene building placed in the game
-		for spec in EXTRA:
+		for spec in EXTRA + [CART_SHED]:
 			if str(spec.name) == which:
 				root.add_child(_extra_one(spec, wall_shader, load("res://shaders/plaster_tex.gdshader")))
 	field.paving_hook = func(m: ShaderMaterial) -> void:
@@ -537,7 +547,6 @@ func _plot_field(wall_shader: Shader) -> void:
 	cover.planted = func(): hill_grass.town_changed()
 	hill_grass.ground_mat = fm
 	add_child(hill_grass)
-	PlotField.StepsBank.grass_mat = hill_grass.mat            # KA3: the dry tufts beside steps
 	_hill_switched()
 	field.after_refresh = cover.rebuild
 	# crags set into the cliffs (v1.50); --nocrags
@@ -625,7 +634,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func():
 		Quality.apply(get_viewport(), env)                     # v1.273
@@ -1582,6 +1591,9 @@ func terrace_icons() -> void:
 		var c: Array = Island.cfg.marks.colours[w.crop]
 		_map_icon(root, {"kind": w.crop}, Vector3(mid.x, PlotField.height(mid.x, mid.y) + float(Island.cfg.marks.height), mid.y), Color(c[0], c[1], c[2]), str(Island.isles[w.isle].name))
 		_own_icons.append(map_icons[-1])
+	for s in SaltPans.list:                                    # O14: and his salt pans
+		_map_icon(root, {"kind": "salt"}, Vector3(s.at.x, float(s.y) + float(Island.cfg.marks.height), s.at.y), Color(0.86, 0.9, 0.92), str(Island.isles[s.isle].name))
+		_own_icons.append(map_icons[-1])
 
 
 ## Overnight 5: the name of the map icon under the mouse, or "".
@@ -2373,7 +2385,7 @@ func _materials() -> void:
 	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
 	# M6: the scripted checks other than the fresh-start game were written for automatic upgrades
 	var ua := OS.get_cmdline_user_args()
-	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua):
+	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua) and FaultReport.asked() == "":
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false
@@ -2827,7 +2839,7 @@ func _ui() -> void:
 	rcarry_btn = rcarry
 	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
 	rcarry.name = "RealCarrySwitch"
-	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
+	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = the old short day, and nobody carries: goods are simply where they are wanted"
 	rcarry.focus_mode = Control.FOCUS_NONE
 	rcarry.pressed.connect(func():
 		RealCarry.turn(not RealCarry.on)

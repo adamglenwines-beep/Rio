@@ -24,7 +24,8 @@ A **cozy 3D city builder** inspired by the Cinque Terre, and Riomaggiore in part
 
 ### Era
 
-**Medieval to the 1960s. Nothing later.** No cars, no motor roads, no modern tech.
+**Vague on purpose: about 1860 to 1960** (Adam, 28 Dec 2026: "wibbly wobbly purposefully vague 1860 to 1960 ish"; before: medieval to the 1960s).
+Nothing in the game pins down a year. Nothing later. No cars, no motor roads, no modern tech.
 Whether the game progresses through eras within that span is **still undecided**.
 
 ### Control model (leaning)
@@ -258,6 +259,8 @@ A **Manor Lords-style hybrid**:
 - **Yard walls stop at paving; narrow gaps by the sea are paved too** (Adam, 27 Dec 2026, N8 and N29). A house's back yard wall ends where a piazza, a quay or a lane begins. A gap beside a quay that is narrower than 1.2 m is paved even when its end is open to the sea; a wall closes that end.
   cut away there and a small bank of its own earth, 0.65 to 1.7 m wide, runs from the ends of the steps up to it, with gravel in the seam, a few loose stones and dry tufts. The ends of the steps are a little uneven. Narrower or none
   where a house, yard, wall or paving is near. It never lies on a tread, nothing grows on it, and a terrace wall cannot be built on it. Looks only (`scripts/steps_bank.gd`, `data/steps_bank.json`).
+- **A placed building stands halfway up its slope** (N26, Adam, 27 Dec 2026: "Yes, add it"): its floor is halfway between the lowest and the highest ground under it, the hill behind is cut away and held by a low
+  stone wall, and in front it stands on a walled stone terrace with steps or a level way in. Churches, the kiln, trade post and outpost keep their own ways. Ground he has planted is never paved over.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
   further out; a road behind it is met, never covered. On a quay it starts at the quay's edge. Older ramps move out once when a town is loaded, their boat with them (`harbour.json` slipway.out).
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
@@ -436,8 +439,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   cart, and it may change carrier at a store house on the way. The sea stays the better choice for anything
   long or over rough ground.
 - **The store house is the changeover (v1.195).** Goods may come to a store house by mule or porter and go on
-  from it by cart, wherever a way with no steps joins the store house to where they are going: a stall, or a
-  house going up. A cart never carries for a building site it cannot reach from a store house.
+  from it by cart, wherever a way with no steps joins the two. Since O11 each crate really lies there in between.
 - **Cart roads (v1.194).** A second road tool draws a cart road: a lane that never gets steps. It may climb
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
@@ -448,9 +450,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   place) and stops at the door of where they go. Trips that share a lane are one line, two directions side by side; the line
   lies on the ground and shows faintly through roofs; a white line goes round a building in use; numbers never cover each
   other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
-- **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
-  the stalls first, then building materials and houses going up, then everything else. The player cannot
-  change it. A family's own hands and locked mules are outside the order.
+- **Who carries first (v1.193; live since O11).** When there are too few carriers they take food first, then building
+  materials, then everything else; the player cannot change it. A family's own hands and locked mules are outside the order.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.
@@ -704,7 +705,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 ## Real carrying (Adam 21 Dec 2026; built v1.298 to v1.304, on by default)
 One switch for the run (Test tools "Real carrying", `--norealcarry`; numbers in `data/real_carry.json`). It is not a second
 set of rules: it puts its numbers into the clock, the new time (which it switches on), live fish and the drawn people, so
-what is seen and what is counted are the same thing. Off = v1.297.
+what is seen and what is counted are the same thing. Off = the old short day, and nobody carries (goods are simply there).
 - **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
 - **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
   (the wait grew with the day), the first four at the old quick pace.
@@ -727,9 +728,10 @@ what is seen and what is counted are the same thing. Off = v1.297.
   fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
   starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
   family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
-  The work of carrying it is taken off what the same people and mules can carry of the other goods that day (fish excepted).
-  Wood, wine, clothes, pottery, oil, cloth, luxuries and the building materials stay on the daily sum, worked out once a
-  sunrise: they have no larder at home and no stock of their own in each store house, which a live good needs.
+- **Every good is carried live (O11, 28 Dec 2026).** Wood, stone, wine, pottery, building materials, boat loads and land routes go crate by crate too.
+  The day's sum (`trades.gd`) is a plan only: who works, how much is made, what is sold and at what price. It moves nothing. What a card, an arrow,
+  the graph or the top bar says about goods is asked of the live count (`carry_now.gd`), never worked out a second time. "Waiting" always comes with
+  how many crates and why; it turns red only when a carrier is missing for good or for three hours.
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   No place is ever full; a market's daily limit stops loads to its stalls.
@@ -737,6 +739,10 @@ what is seen and what is counted are the same thing. Off = v1.297.
   What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
+
+## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
+- **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.
+- "Shortest" is by the effort the game counts: length and climb. "Suitable": carts do not go over steps. Mules climb them, since v1.358 (corrected 28 Dec: this line first said mules do not).
 
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
 Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); off = time as before. With it on:
@@ -807,7 +813,16 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
   makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
   card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
-- **Not yet:** building by hand while stone is carried, stairs, fertility.
+- **What grows where** (O13, 28 Dec 2026, Adam: "pretty much same as Manor Lords"): each island has its own ground, the same in every game. Green gives a full harvest, yellow half, red cannot be planted.
+  Capraia: lemons and vines in some areas, no olives. Gorgona: vines everywhere, some olives. Palmaria: lemons everywhere, some olives, salt. Giannutri: olives everywhere, some vines, salt.
+  So the first town has no oil of its own: it comes by boat (homes of level 4 and 5 ask for it). It shows as a wash over the land while a crop is in the terrace tool, and as a layer of its own (the button Fertility there).
+  The ground never tires. Rules in `godot/scripts/fertility.gd`, drawing in `fertility_view.gd`, numbers in `godot/data/fertility.json`, the islands' maps under "fertile" in `godot/data/islands/`.
+- **Salt pans** (O14, 28 Dec 2026, Adam: "just place a salt pan area, and the game chooses how to fill it in that space"): behind the terrace button. One click by the sea, on Palmaria or Giannutri, where O13's
+  salt ground is; the game finds about 600 m2 of low stepped pools along the shore (450 at least; at least two pools wide everywhere; 2 m from lowest to highest at most), round rocks and all that stands. More
+  beside them go on in the same lines, with a path between. The ground is not changed: the pools stand on it. Two salt worker families work one: 10 salt a day each in summer, 5 in spring and autumn, none in
+  winter; the pools show the season (water, then white salt). The salt is a stored good like any maker's. Imported salt costs 3 coin (it was 1), salted fish sells for 2 (it was 1), salt of his own for 1.
+  Rules in `godot/scripts/salt_pans.gd`, the pointer in `salt_tool.gd`, drawing in `salt_look.gd`, numbers in `godot/data/salt_pans.json`.
+- **Not yet:** building by hand while stone is carried, stairs.
 - **Built stone by stone, and begun before the stone is there** (27 Dec 2026, Adam: "as quays are"): a wall is marked out with stakes and a rope and goes up from the end it was begun
   at, the ground filling up behind it. With too little stone the town gives what it can spare and carries the rest there day by day, within the same daily load as quays, piers and
   breakwalls, the first begun first. Until the last stone lies nothing is planted there, nobody works there, and no lane, plot or building may be planned on its ground. A longer piece is

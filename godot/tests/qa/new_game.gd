@@ -7,21 +7,26 @@ extends "res://tests/qa/stories.gd"
 ## drawn thing. Variables that may stay as they are, with the reason, are in KEPT.
 
 const KEPT := {
-	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
+	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
+		"own_stairs cfg",    # (N5)
+		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
-		"house_floor _cfg", "site_ground _mat",
+		"salt_pans cfg", "salt_pans _bounds", "salt_pans _land", "salt_look _mats", "salt_look _made", "salt_look _week",    # (O14: numbers, the lines the pools lie along, what the land says, materials, meshes of works seen)
+		"stands cfg", "on_quay cfg", "on_quay _offs", "house_floor _cfg", "site_ground _mat",
+		"fault_report cfg", "fault_report delivered", "last_acts list",    # (FR1: its numbers, the switches as delivered, and what he did in the last ten minutes, a new game too)
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"rope_toss cfg", "rope_toss _way", "toss_show parts", "toss_show _ways", "toss_show _coil", "toss_show _clip", "toss_show _sizes", "toss_show _corners",    # (T5: its numbers, the movement, the coil on the foredeck, which corners make a rope's triangles)
 		"berthing cfg",    # (Y2)
+		"who_carries _names", "new_time _kept",    # (O11: "porter:0", "porter:1" ... written out once)
 		"rod_pose cfg", "rod_pose clips", "rod_pose bones", "rod_pose rows", "rod_pose _rest", "rod_pose _fist", "angler_man _man", "angler_man _looks", "angler_man _cane", "angler_man _thread",
 		"angler_man _cork", "angler_man _fishy", "angler_man _stick",    # (N1: the numbers, his movements, his meshes and clothes, the rod, the line, the cork, the fish and the forked stick)
 		"terrace_laying _meshes", "terrace_laying _shader_",    # (N17: the walls' stones with their middles, and the shader that leaves out what is not laid)
 		"sea_speed cfg",
-		"meets cfg", "steps_bank cfg", "steps_bank grass_mat", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _tufts",
+		"meets cfg", "steps_bank cfg", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _slabs",
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
@@ -38,11 +43,13 @@ const KEPT := {
 		"drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "plot_field _heights"],
-	"counts up with every change, or measures time": ["levelling turn", "CartShade: last_ms",
+	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
+		"levelling turn", "CartShade: last_ms",
+		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
-		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "Field: _carry_age",
+		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms",
 		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
 	"says which tufts are to be laid again when the camera is near": ["HillGrass: _stale"],
 	"what the command line says": ["plot_field _flags"],
@@ -281,6 +288,18 @@ func _use_everything() -> void:
 		used["terrace walls"] += int(not (load("res://tests/qa/player_terraces.gd").build(f, at, 24.0) as Dictionary).is_empty())
 	m.terraces.all_now()
 	_say("%d terrace walls" % used["terrace walls"])
+	used["salt pans"] = 0                                     # O14: on another island, for the coin of this town
+	Chart.see("Palmaria")
+	f.set_tool("terrace")
+	f.terraces().choose("salt")
+	f._hover = (Island.isles[Island.index_of("palmaria")].at as Vector2) + Vector2(24, -46)
+	f._hover_ok = true
+	for i in 60:
+		f._draw_preview()
+	f.salts().click()
+	used["salt pans"] = SaltPans.list.size()
+	f.set_tool("select")
+	_say("%d salt pans: %s" % [used["salt pans"], f.salts().said])
 	# Change plots: ground cleared, two plots joined, one half picked
 	f.set_tool("edit")
 	var free: Array = f._empty.filter(func(h): return f.edit_can_pick(h))

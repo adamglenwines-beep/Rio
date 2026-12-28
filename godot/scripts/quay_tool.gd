@@ -124,6 +124,9 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 			add.call([(s.at as Vector2) - d * 1.0 - side, (s.at as Vector2) - d * 1.0 + side, (s.at as Vector2) + d * 9.0 + side, (s.at as Vector2) + d * 9.0 - side], name)
 			var r := f._ramp_run(s)                              # and its stone way in
 			add.call(Array(RampJoin.shape(r, float(f.harbour_cfg().slipway.join.half) + 0.1)), name)
+		elif s.has("pools"):                                      # O14: salt pans, piece by piece
+			for q in PlotField.service_shapes(s, keep):
+				add.call(q, name)
 		else:
 			add.call(PlotField.service_shape(s, keep), name)
 	var lanes := []
@@ -497,9 +500,7 @@ func build(P: Dictionary) -> String:
 		_say(f.begin_site(placed))
 		return ""
 	var b := Towns.book(tid)
-	if Origins.on:
-		Origins.spend(b, int(c.stone))
-	b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+	Stock.take(b, "stone", int(c.stone), "building", true)
 	b.purse = int(b.purse) - int(c.coin)
 	Records.note(int(b.id), "stone", "building", int(c.stone))
 	Records.note(int(b.id), "coin", "building", int(c.coin))
@@ -508,6 +509,7 @@ func build(P: Dictionary) -> String:
 		var shop := f.works_spot(tid)
 		placed["laying"] = HarbourSite.last_part(float(P.area), 0.0, (P.pts[-1] as Vector2).distance_to(shop) < (P.pts[0] as Vector2).distance_to(shop))
 	f.services.append(placed)
+	LastActs.did("built: " + str(placed.kind), placed.at)
 	f._save_services()
 	f.quays_changed()
 	drop()
@@ -743,7 +745,9 @@ func land_y(p: Vector2) -> float:
 ## How a quay joins what it touches: [{"kind": "steps" / "level" / "stairs" / "pier" / "ramp" / "quay" ..., "pts", "ys" (a short lane to walk),
 ## and for steps "top", "in" (the way down), "y", "low", "n" (steps), "long"}]
 func ways(s: Dictionary) -> Array:
-	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), StoneRun.on("walk"), StoneRun.on("stone"), Ramps.version]
+	if f.old_town() and _ways.has(s.at):
+		return _ways[s.at][1]
+	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), StoneRun.on("walk"), StoneRun.on("stone"), f.stairs().for_quay(s)]
 	for o in f.services:
 		if o != s and (o.at as Vector2).distance_to(s.at) < 90.0:
 			sig.append([o.at, o.kind, o.has("site"), o.get("pad_y", 0.0), o.get("dir", 0), o.get("n", 0), o.get("lane_entries", [])])
@@ -759,6 +763,9 @@ func ways(s: Dictionary) -> Array:
 		kept[key] = []
 		_ways[s.at] = [key, kept[key], quick, kept]              # (what follows may ask for the piazza's stairs, and they for this)
 		kept[key] = _find_ways(s)
+	for w in kept[key]:
+		if w.has("own"):                                          # N5c: built, taken back and built again: the same way, but another mark in the list (with the old one Delete found nothing to take away)
+			w.own = f.stairs().living(w.own)
 	_ways[s.at] = [key, kept[key], quick, kept]
 	return kept[key]
 
@@ -1024,7 +1031,7 @@ func _find_ways(s: Dictionary, joined_too := true) -> Array:
 			for w in _on_from(s, touch[k], solid, true):
 				w["touch"] = k
 				out.append(w)
-	out = _one_place(s, out, touch, solid)
+	out = f.stairs().quay_ways(s, _one_place(s, out, touch, solid))   # N5: with those the player placed
 	for o in standing():                                        # D3: another quay that it touches, beside it or in front of it: walked straight over
 		if (o.at as Vector2) == (s.at as Vector2) or (o.at as Vector2).distance_to(s.at) > float(o.get("far", 60.0)) + float(s.far) + 1.0:
 			continue
@@ -1306,10 +1313,18 @@ func ground(s: Dictionary) -> Dictionary:
 		if Array(Ramps.shape(r)).any(func(q): return Quay.away(s.poly, q) < 0.3):
 			blocks.append(Ramps.shape(r))
 	var spots := PackedVector2Array()
+	var doors_ := []                                            # KA9: whoever goes to a building here goes to its door
+	var by_gate := PackedVector2Array()
 	for o in f.services:
+		if o.has("on_quay") and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
+			by_gate.append(OnQuay.door(o)[1] if OnQuay.has_door(o) else o.at)
+		if OnQuay.has_door(o):
+			if Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
+				doors_.append(OnQuay.door(o))
+			continue
 		if o != s and not (str(o.kind) in ["dock", "pier", "breakwall", "slipway", "quay"]) and Geometry2D.is_point_in_polygon(o.at, PackedVector2Array(s.poly)):
 			spots.append(o.at)
-	return {"at": s.at, "y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks, "spots": spots, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
+	return {"at": s.at, "y": float(s.y_deck), "outline": Quay.outline(s.poly), "blocks": blocks, "spots": spots, "doors": doors_, "by_gate": by_gate, "stairs": [], "level": float(Quay.cfg.walk.level), "far": false}
 
 
 ## Bollards along the water and heaps of gear along the back: [{"props": [[id, version, spot, turn, height], ...], "at", "poly"}].

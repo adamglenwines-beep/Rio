@@ -54,19 +54,46 @@ func drawing() -> bool:
 
 ## What the tool's row shows, in a word (it is laid out again when this changes).
 func ui_key() -> String:
-	return "%s%d%s" % [draft != null, built.size(), crop] if in_hand() else ""
+	return "%s%d.%d%s%s" % [draft != null, built.size(), f.salts().built.size(), crop, f.fertility_view != null and f.fertility_view.layer] if in_hand() else ""
+
+
+# ---------------------------------------------------------------- O13: does it grow here?
+
+## What the ground at a spot gives of a crop, Fertility.NONE to FULL; -1 off the land.
+func soil_at(kind: String, p: Vector2) -> int:
+	return Fertility.level(kind, p) if Island.which(p.x, p.y) >= 0 and PlotField.height(p.x, p.y) > 0.6 else -1
+
+
+## The ground of a planned wall for what it would be planted with ({} = nothing is chosen, or it goes on from a wall that is planted already).
+## `S` = the wall as it would be (Terraces.shape), if that is known.
+func soil_of(P: Dictionary, S := {}) -> Dictionary:
+	if crop == "" or not P.get("ok", false) or not Terraces.joins(P).is_empty():
+		return {}
+	return Fertility.of_wall(Terraces.shape(P) if S.is_empty() else S, crop)
+
+
+func soil_no(what: String, kind: String) -> String:
+	return str(Fertility.cfg.say[what]) % Fertility.title(kind)
 
 
 ## The tool's row: what the next walls are planted with.
 func choose(kind: String) -> void:
+	if (kind == "salt") != (crop == "salt"):                   # O14: salt pans are placed, not drawn: no height lines
+		drop()
 	crop = kind
+	if f.terrace_view != null:
+		f.terrace_view.show_lines(in_hand() and on() and crop != "salt")
 	_flat = {}
+	if f.fertility_view != null:                               # O13: the land shows where it grows
+		f.fertility_view.planting(crop if in_hand() else "")
 	_redraw()
 
 
 func hint() -> String:
 	if not on():
 		return say("off")
+	if crop == "salt":                                         # O14
+		return SaltTool.say("tip")
 	return say("next") if draft != null else say("first") % metres(Terraces.H)
 
 
@@ -113,12 +140,17 @@ func not_here(p: Vector2) -> String:
 	var why := d.blocked(int(on_it.x), roundi(on_it.y))
 	if why == "" and not d.has_room(int(on_it.x), roundi(on_it.y)):      # (a line that is red for want of room: said at once, not after the first click)
 		why = "short"
+	if why == "" and crop != "" and soil_at(crop, p) == Fertility.NONE:      # O13: red ground cannot be planted
+		return soil_no("not_here", crop)
 	return say("not_here") % Terraces.word(why) if why != "" else ""
 
 
 # ---------------------------------------------------------------- clicks and keys
 
 func click() -> void:
+	if crop == "salt":                                         # O14
+		f.salts().click()
+		return
 	if draft != null:
 		finish()
 		return
@@ -175,6 +207,8 @@ func take_back() -> bool:
 		return false
 	if undo():
 		return true
+	if crop == "salt":                                         # O14
+		return f.salts().take_back()
 	while not built.is_empty():
 		var b: Dictionary = built.pop_back()
 		if not is_same(Terraces.wall(b.wall.id), b.wall):      # (pulled down since, or made longer)
@@ -187,11 +221,12 @@ func take_back() -> bool:
 			_say(say("holds") % Terraces.word(held))
 			built.clear()
 			return true
+		if works:
+			BuildLive.call_off(f, str((b.wall.get("site", {}) as Dictionary).get("key", "")))
 		Terraces.put_back(b.wall, b.were)
 		_ghost = null
 		var book := Towns.book(b.town)
-		Origins.gain_parts(book, parts)
-		book.stock["stone"] = int(book.stock.get("stone", 0)) + stone
+		Stock.put(book, "stone", stone, "back", parts)
 		Records.note(int(book.id), "stone", "back", stone)
 		_changed(say("back") % stone)
 		if works:
@@ -212,6 +247,7 @@ func _new_part_holds(b: Dictionary) -> String:
 
 ## Another tool, another game: nothing half drawn stays.
 func drop() -> void:
+	f.salts().drop()                                          # O14
 	draft = null
 	plan = {}
 	_near = null
@@ -232,8 +268,11 @@ func stands() -> void:
 func held(yes: bool) -> void:
 	if not yes:
 		built = []
+		f.salts().built = []
 	if f.terrace_view != null:
-		f.terrace_view.show_lines(yes and on())
+		f.terrace_view.show_lines(yes and on() and crop != "salt")
+	if f.fertility_view != null:                               # O13
+		f.fertility_view.planting(crop if yes else "")
 
 
 # ---------------------------------------------------------------- building, paying, pulling down
@@ -256,6 +295,8 @@ func check(P: Dictionary) -> String:
 		return say("not_here") % Terraces.word(P.why)
 	if int(P.stone) <= 0:
 		return say("there")
+	if P.has("soil") and not (P.soil as Dictionary).is_empty() and int(P.soil.level) == Fertility.NONE:      # O13
+		return soil_no("wall", crop)
 	return HarbourSite.short_words(price(P), Towns.book(town).stock, _payer()) if not HarbourSite.on() else ""      # (N17: too little stone is no reason: it is begun and the rest follows)
 
 
@@ -303,8 +344,10 @@ func words(P: Dictionary) -> String:
 	if grows != "":
 		if grows == crop:
 			t += say("planted") % Terraces.crop_of(grows).what
-		if with.is_empty() and _flat.has("area") and float(_flat.area) < float(Terraces.cfg.crops.least_area):
+		if with.is_empty() and _flat.has("area") and float(_flat.area) < float(Terraces.cfg.crops.least_area):      # (O13: of ground on which it grows)
 			t += say("small") % [Trades.cfg.trades[Terraces.crop_of(grows).trade].name.trim_suffix(" family"), roundi(_flat.area), int(Terraces.cfg.crops.least_area)]
+		elif int((P.get("soil", {}) as Dictionary).get("level", Fertility.FULL)) == Fertility.HALF:      # O13
+			t += str(Fertility.cfg.say.half_wall)
 	if short(P):
 		t += " " + HarbourSite.short_words(price(P), Towns.book(town).stock, _payer())
 	return t
@@ -314,6 +357,8 @@ func words(P: Dictionary) -> String:
 ## carried there day by day (field_daily.gd harbour_sites_day), as for a quay.
 func build(P: Dictionary) -> String:
 	var t0 := Time.get_ticks_usec()
+	if not P.is_empty():
+		P["soil"] = soil_of(P)                                 # O13
 	var why := check(P)
 	if why != "":
 		return why
@@ -326,8 +371,10 @@ func build(P: Dictionary) -> String:
 		left = int(f.site_spare(town).stone)
 		for o in f.site_list(town):                              # one begun before it is served first
 			if not is_same(o, w):
-				left -= int(HarbourSite.wants(o.site).get("stone", 0))
-	f._into_site(w, "stone", clampi(left, 0, n))
+				left -= int(HarbourSite.lacks(o.site).get("stone", 0))
+		f.ask_site(w, "stone", clampi(left, 0, n))               # (O11 step 6: carried there)
+	else:
+		f._into_site(w, "stone", n)
 	if not lacks:
 		all_in(w)
 	last["built"] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -339,7 +386,7 @@ func build(P: Dictionary) -> String:
 	_drawn = null
 	f._land_ways.clear()
 	ground_new(false)                                          # (no lane, plot or building may be planned there now)
-	_say(say("built") % [P.long, n] if not lacks else str(HarbourSite.cfg.words.begun) % [say("name"), HarbourSite.words({"stone": int(w.site.stone)}), HarbourSite.words(HarbourSite.wants(w.site)), _payer()])
+	_say(say("built") % [P.long, n] if not lacks else str(HarbourSite.cfg.words.begun) % [say("name"), HarbourSite.words({"stone": int(w.site.stone) + HarbourSite.on_way(w.site)}), HarbourSite.words(HarbourSite.lacks(w.site)), _payer()])
 	_redraw()
 	return ""
 
@@ -431,9 +478,10 @@ func pull_down(w: Dictionary) -> bool:
 		return false
 	var n := back(w)
 	var book := Towns.book(int(w.town))
+	BuildLive.call_off(f, str((w.get("site", {}) as Dictionary).get("key", "")))
 	Terraces.remove(w.id)
 	if n > 0:
-		book.stock["stone"] = int(book.stock.get("stone", 0)) + n
+		Stock.put(book, "stone", n, "back")
 		Origins.gain(book, str(book.get("stone_origin", "plain")), n)
 		Records.note(int(book.id), "stone", "back", n)
 	picked = 0
@@ -445,6 +493,9 @@ func pull_down(w: Dictionary) -> bool:
 
 ## Plant something else on a wall that stands (its card), or clear it ("").
 func plant(w: Dictionary, kind: String) -> void:
+	if not w.is_empty() and Terraces.is_crop(kind) and int(Fertility.of_wall(w, kind).level) == Fertility.NONE:      # O13
+		_say(soil_no("wall", kind))
+		return
 	if not w.is_empty() and Terraces.under_way(w):             # N17: it is planted when it is finished
 		if str(w.next_crop) != kind:
 			w["next_crop"] = kind
@@ -464,14 +515,16 @@ func _changed(said_: String) -> void:
 	var again_ := false
 	var idle := {}                                             # trade -> families that have nowhere to work now
 	var small := {}                                            # trade -> there is one planted still, but nobody can work it
+	var all := PlotField.near_all()
 	for h in f.plots.houses:
 		if h.kind == "annex" or not h.has("near"):
 			continue
 		var was: Dictionary = h.near
-		var now := PlotField.near_dists(h.m)
+		var now := PlotField.near_dists(h.m, all)
 		h["near"] = now
 		var use := str(h.get("use", "home"))
-		if not Trades.planted(use) or float(was.get(Trades.cfg.trades[use].near, INF)) == float(now.get(Trades.cfg.trades[use].near, INF)):
+		if not Trades.planted(use) or float(was.get(Trades.cfg.trades[use].near, INF)) == float(now.get(Trades.cfg.trades[use].near, INF)) \
+				and Fertility.harvest(Trades.cfg.trades[use].near, was) == Fertility.harvest(Trades.cfg.trades[use].near, now):      # (O13: or other ground)
 			continue
 		again_ = true
 		if Trades.no_ground(use, now) and not Trades.no_ground(use, was):
@@ -557,6 +610,8 @@ func workers(w: Dictionary) -> int:
 		var bd := INF
 		for r in all:
 			var d := maxf(0.0, (r.at as Vector2).distance_to(h.m) - float(r.radius))
+			if r.has("soil"):
+				d = Fertility.rank(str(r.kind), d, r.soil)      # O13: green ground before yellow
 			if d < bd:
 				bd = d
 				best = r
@@ -573,7 +628,13 @@ func crop_words(w: Dictionary) -> String:
 	var T_: Dictionary = Trades.cfg.trades[C.trade]
 	var who := str(T_.name).trim_suffix(" family")
 	var least := int(Terraces.cfg.crops.least_area)
-	var t := say("grows") % C.what + " "
+	var t := say("grows") % C.what
+	var S := Fertility.of_wall(w, str(w.crop))                  # O13
+	if int(S.level) == Fertility.HALF:
+		t += str(Fertility.cfg.say.half_wall)
+	if float(S.sown) < Terraces.area(w) - 0.5:
+		t += str(Fertility.cfg.say.part_wall) % roundi(S.sown)
+	t += " "
 	var lack := Terraces.lack(w)
 	if lack == "":
 		return t + say("serves") % [HouseFacts.cap(who), int(T_.near_within), workers(w)]
@@ -629,6 +690,9 @@ static func _col(k: String) -> Color:
 ## Before the first click: the height line under the pointer lit up, red where nothing may stand, and a post as high as a wall. After it: the wall as a
 ## band, the flat ground behind it as a pale sheet where it will be, and in words how long, how deep and what it costs.
 func preview(mb: MeshBuilder) -> void:
+	if crop == "salt" and on():                                # O14
+		f.salts().preview(mb)
+		return
 	if _ghost != null:
 		mb.merge(_ghost)
 	if not on() or not f._hover_ok:
@@ -677,6 +741,7 @@ func _look(mb: MeshBuilder) -> void:
 
 func _wall(mb: MeshBuilder) -> void:
 	var P := draft.to(f._hover)
+	P["soil"] = _flat.get("soil", {})                          # O13 (as of a moment ago, like the flat ground itself)
 	plan = P
 	f.note = words(P)
 	var E: float = draft.from.K * Terraces.H
@@ -719,7 +784,10 @@ func _wall(mb: MeshBuilder) -> void:
 	var pale := _col("flat") if ok else _col("bad")
 	if moved and Time.get_ticks_msec() - _flat_at >= int(T().look_every):
 		var S := Terraces.shape(P)
-		_flat = {"side": P.side, "long": float(P.long), "sheet": MeshBuilder.new(), "area": Terraces.area(S)}
+		_flat = {"side": P.side, "long": float(P.long), "sheet": MeshBuilder.new(), "area": Terraces.area(S), "soil": soil_of(P, S)}
+		if not (_flat.soil as Dictionary).is_empty():             # O13: only the ground on which it grows counts
+			_flat["area"] = _flat.soil.sown
+		P["soil"] = _flat.soil
 		f.note = words(P)
 		for t in flat_of(P, S):
 			var c := []

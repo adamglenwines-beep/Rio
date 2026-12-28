@@ -157,6 +157,21 @@
    "carry_reach": 260.0,
    "own": "its own workshop"
   },
+  "salt_worker": {
+   "about": "O14 (28 Dec 2026): works the salt pans (data/salt_pans.json): two families for each. yield = salt a family makes on a summer's day; the other seasons make a share of it (salt_pans.json seasons), the winter none. pans = it needs a place at one of its own town's salt pans; planted = the house keeps the trade when they are gone, and says so.",
+   "name": "salt worker family",
+   "job": "Salt worker",
+   "makes": "salt",
+   "yield": 10,
+   "pans": true,
+   "near": "salt",
+   "near_name": "the salt pans",
+   "near_within": 70.0,
+   "planted": true,
+   "none": "there are no salt pans yet: build them by the sea with the Terraces tool, on Palmaria or Giannutri",
+   "far": "the nearest salt pans are %d m away; they must be within 70 m of the house",
+   "idle": "no salt pans within 70 m of the house"
+  },
   "clay_digger": {
    "name": "clay digger family",
    "job": "Clay digger",
@@ -715,6 +730,10 @@
     ]
    ]
   },
+  "salt_worker": {
+   "about": "O14: mint, between the shellfish's sea green and the woodcutter's leaf green, where no other trade is (Claude's pick).",
+   "shades": [[0.42, 0.84, 0.64], [0.36, 0.78, 0.58], [0.48, 0.88, 0.70], [0.38, 0.80, 0.66], [0.44, 0.82, 0.58]]
+  },
   "clay_digger": {
    "shades": [
     [
@@ -906,6 +925,7 @@
    "along": 1.1,
    "out": 0.55
   },
+  "salt_worker": {"prop": "salt_tub", "variant": "Fill2", "along": 1.1, "out": 0.55},
   "clay_digger": {
    "prop": "clay_heap",
    "along": 1.3,
@@ -959,7 +979,9 @@
   "rest": {
    "about": "O8, O9 (28 Dec 2026): what keeps must not pile up without end, so its makers rest while the town holds enough. goods = the goods this is for. Enough = the town's own limit (Production screen, limits.json) or, with none set, `days` days of what the town uses: the most that was bought and sent away in one of its last `use_days` days, and never less than `least`. Each day just so many families work as make one day's use, and `catch_up` of what is missing from (or over) enough; the rest of them make only what they use at home. On the lowest town level, where families buy at the maker's door, nobody rests, but no more than that goes to the stalls. most_units = the most of one of these goods a town carries over in the day's sum. on = false: nobody rests. Claude's picks, but for the town's own limit.",
    "on": true,
-   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing"],
+   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing", "wood"],
+   "wood_about": "O11 (28 Dec 2026): wood here is the firewood; the woodcutters fell timber as before while they rest. Its crates are carried live now, so more than is burnt must not be made without end.",
+   "names": {"wood": "firewood"},
    "days": 3,
    "use_days": 4,
    "least": 12,
@@ -971,7 +993,7 @@
     "all": "Resting: the town holds %d %s, enough",
     "tiles": "Only roof tiles: the town holds %d %s, enough",
     "door": "Makes less: the town holds %d %s, enough",
-    "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
+    "at_door": "%d %s famil%s no %s or store house in carrying reach: what they make waits at their door for a boat", "nowhere": "%d %s famil%s make%s %s for %s only: no %s or store house in carrying reach"
    }
   },
   "most_units": 200

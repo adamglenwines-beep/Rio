@@ -52,31 +52,37 @@ static func crew(o: Dictionary, jobless: int) -> int:
 
 
 ## One day. Changes the home town's `book` (stock up, purse down by the boat's upkeep) and
+## O11 step 7: landed(good, n, parts of stone): what it brings is laid on the quay; more = what of the good is the town's, but not in its stock yet (the limit counts it).
 ## o.last. Returns {"workers", "made", "good", "why"}.
-static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) -> Dictionary:
+static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int, landed := Callable(), more := 0) -> Dictionary:
 	ready()
 	var K: Dictionary = cfg.kinds[o.kind]
 	var B: Dictionary = cfg.boats[o.boat]
 	var why := cannot(o, metres, jobless, int(book.purse))
 	var out := {"workers": 0, "made": 0, "good": str(K.good), "why": why}
 	var lim := Limits.limit(book, str(K.good))                # P4: the home town's limit on this good
-	if why == "" and lim >= 0 and int(book.get("stock", {}).get(K.good, 0)) >= lim:
+	if why == "" and lim >= 0 and int(book.get("stock", {}).get(K.good, 0)) + more >= lim:
 		why = "The home town's %s is at its limit (%d): the boat stays in." % [str(K.good), lim]
 		out.why = why
 	if why == "":
 		out.workers = crew(o, jobless)
 		out.made = mini(out.workers * int(K.per_worker), RealCarry.hold_for(int(B.hold), str(K.good)))   # RC2: stone takes 2 spaces
 		if lim >= 0:
-			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)))
+			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)) - more)
 		book.purse = int(book.purse) - int(B.upkeep)
+		var parts := {}
 		if str(K.good) == "stone" and Origins.on:               # M1: a camp's stone is of its own quarry (o.origin = the spot's kind, o.island = its island)
 			Origins.settle_book(book)
+			var heap: Dictionary = parts if landed.is_valid() else Origins.heap(book)
 			for i in int(out.made):
-				Origins.add(Origins.heap(book), Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
+				Origins.add(heap, Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
 				o["pieces"] = int(o.get("pieces", 0)) + 1
-		book.stock[K.good] = int(book.stock.get(K.good, 0)) + int(out.made)
+		if landed.is_valid():
+			landed.call(str(K.good), int(out.made), parts)
+		else:
+			Stock.put(book, str(K.good), int(out.made), "outpost")
+			Records.note(int(book.get("id", 0)), str(K.good), "outpost", int(out.made))
 		Records.note(int(book.get("id", 0)), "coin", "boats", int(B.upkeep))
-		Records.note(int(book.get("id", 0)), str(K.good), "outpost", int(out.made))
 	o.last = out
 	return out
 

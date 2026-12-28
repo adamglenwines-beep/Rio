@@ -105,6 +105,7 @@ var after_parts: Array = []               # after_refresh in pieces, set by main
 const Pace := preload("res://scripts/pace.gd")
 var pace := Pace.new()                    # V3: a step that takes long is cut up over several frames
 var _step_runs := false
+var _behind := false                        # N5c: something new stands in the picture already, and the town has still to be worked out for it (refresh_soon)
 var _step_on := []                        # V3: the step that has been begun and not finished ([] = none); it stays first in _steps until it is done
 var _frames_up := 0
 var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
@@ -130,6 +131,8 @@ var edit_drag := -1                      # the corner being dragged (-1 = none)
 var edit_ghost := []                     # the outline under the mouse while dragging
 var edit_ghost_why := ""                 # why it may not be so ("" = it may)
 var edit_last_ok := []                   # the last outline of this drag that may be kept
+var _walk_seen := 0                         # _walk_marks() when the walking map was made
+var _walk_held := 0                         # > 0: somebody asks for a whole list of ways, and nothing changes meanwhile: the marks are looked at once for all of them
 var _land_ways := {}                        # carts plan D3: the ways by land found on the walking map
 var pz_keep := false                           # B5: the note holds the last answer until the next click
 var pz_pts: Array = []                       # the corners clicked so far: none, the first corner, or one whole side
@@ -155,6 +158,7 @@ static var V := {}
 ## G5: and a breakwall, with its slope down to the land.
 ## `walk_steps` then says whether the spot last asked about is on steps.
 var walk_steps := false
+var _led_near := {}                          # O11: a way of _land_ways that was led round a house -> the ground that was looked at for it
 var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 var _live_sig := ""
@@ -201,6 +205,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func walk_facts() -> Dictionary
+@abstract func _walk_marks() -> int
 @abstract func walk_map(on: Households = null) -> Households
 @abstract func _lanes_open() -> int
 @abstract func ramp_joins() -> Dictionary
@@ -222,7 +227,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func _follow_camera() -> void
 @abstract func site_connected(s: Dictionary) -> bool
 @abstract func town_mules(tid: int) -> int
-@abstract func carry_tally(tid: int) -> Dictionary
+@abstract func job_of(hid: String) -> String
 @abstract func jobless_homes(tid: int) -> Array
 @abstract func breakwalls() -> BreakwallWay
 @abstract func wall_side(pts: PackedVector2Array) -> float
@@ -283,6 +288,7 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func services_changed() -> void
 @abstract func finish_rules() -> void
 @abstract func rules_due() -> bool
+@abstract func town_behind() -> bool
 @abstract func _draw_reach() -> void
 @abstract func _v3(p: Vector2, y := 0.0) -> Vector3
 @abstract func _g3(p: Vector2, dy := 0.0) -> Vector3
@@ -296,6 +302,9 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func town_calm(tid: int) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
+@abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
+@abstract func ways_missing(who: Callable) -> Array
+@abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2
@@ -424,8 +433,17 @@ static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
 
 ## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
 static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if Stands.has(s):                                         # N26: with the terrace it stands on
+		return Stands.shape(s, extra)
+	return service_solid(s, extra)
+
+
+## N26: the building alone, without the terrace it stands on: what one cannot walk through.
+static func service_solid(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "dockhouse" and s.has("dir"):           # H3: its own footprint, out from where it joins
 		return dockhouse_rect(s, extra)
+	if s.has("pools"):                                        # O14: salt pans (all of it: service_shapes)
+		return SaltPans.hull_of(s, extra)
 	if str(s.kind) == "quay":                                 # Q1: (its whole outline: service_shapes)
 		return service_square(s.pts[0], extra)
 	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
@@ -446,6 +464,8 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 	if str(s.kind) == "quay" and s.has("poly"):
 		return Quay.parts(s.poly, extra)
+	if s.has("pools"):                                        # O14
+		return SaltPans.shapes_of(s, extra)
 	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
 		return [service_shape(s, extra), s.land]
 	return [service_shape(s, extra)]
