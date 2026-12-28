@@ -125,6 +125,7 @@ func _view(vn: String) -> void:
 	Growth.speed = "paused"
 	for i in (4 if short else 40): await tree.process_frame     # (the sea comes to rest)
 	Engine.time_scale = 0.0                                  # (and the leaves)
+	await _at_rest()
 	if not people: await _collect()
 	var steps := _steps(vn)
 	# every changed shader once beforehand: the card's own programs for them are made ready now and not while it is timed
@@ -134,8 +135,7 @@ func _view(vn: String) -> void:
 	_step([])
 	await _ready_to_time()
 	if not short: await tree.create_timer(2.0, true, false, true).timeout
-	for i in 4: await tree.process_frame
-	first = await _photo()
+	first = await _at_rest()
 	var start := await _measure(1.0)
 	print("PC test: surf: %s view, High as it is: a picture %.1f ms, the card %.1f ms, the processor's drawing %.1f ms; %d things, %d calls, %dk triangles" % ([vn] + start.slice(0, 6)))
 	var secs := float(QA.arg("secs", "0" if short else "1.2"))
@@ -233,6 +233,25 @@ func _measure(secs: float, least := 0) -> Array:
 	all.sort(); gpu.sort(); cpu.sort()
 	return [all[all.size() / 2], gpu[gpu.size() / 2], cpu[cpu.size() / 2], int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) / 1000]
+
+
+## What the game still lays a little of at every picture (grass, people at the stalls, near roofs) goes on in a pause too: wait until two pictures some way apart are alike.
+func _at_rest() -> Image:
+	RoofTiles.pump(-1.0)
+	var was: Image
+	var vp: Viewport = main.get_viewport()
+	for i in 10:
+		vp.disable_3d = short                                # (without a card: these pictures are not drawn)
+		for k in 60 if short else 30: await tree.process_frame
+		vp.disable_3d = false
+		for k in 3: await tree.process_frame
+		var is_ := await _photo()
+		if was != null:
+			var how: Dictionary = was.compute_image_metrics(is_, false)
+			if how.max == 0.0: return is_
+			if i == 9: print("PC test: surf: something still moves in the pause: %.4f of 255, %d at most" % [how.mean, how.max])
+		was = is_
+	return was
 
 
 func _photo() -> Image:
