@@ -458,11 +458,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   other. The colour says how hard the carry is: green easy, yellow long, red hard. Drawing only; numbers `data/track.json`.
 - **Who carries first (v1.193; live since O11).** When there are too few carriers they take food first, then building
   materials, then everything else; the player cannot change it. A family's own hands and locked mules are outside the order.
-- **Mixed loads (O6, Dec 2026).** One trip may serve several places: 4 fish for one stall, 4 lemons for the next, 4 salted
-  fish for a third. The place in most need leads; then each stop gets what it lacks, then what still fits. At most 3 stops,
-  in the order that makes the round shortest, and a stop joins only if it costs at most a third of a trip of its own (people:
-  next to nothing). The other way too: a town's mule empties several makers' doors or boats on its way to a store house.
-  A cart shows up to three of its goods lying in it; a mule's packs look alike whatever is in them.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.
@@ -749,17 +744,6 @@ what is seen and what is counted are the same thing. Off = the old short day, an
 - **"Deliver to" is on the card of every house that makes a food.** The next load goes to the new place; a load already on its
   way finishes its trip. If the place is pulled down, loads on the way turn to the nearest other one and the choice falls away.
   No place is ever full; a market's daily limit stops loads to its stalls.
-- **"Deliver to" is chosen on the map (O12, Dec 2026).** The button on the card takes most of the map's colour away. Only
-  the places this good can go keep theirs, each with its picture and a green, yellow or red mark for the length of the
-  trip (the arrows' own marks and limits, `Track.pace_of`). A place that cannot be chosen is faint and says why in two words. One
-  click chooses; "Nearest" on the house itself is the default. Afterwards only that house's arrow shows, until Esc.
-- **Who carries is set on the arrow (O12).** With a good's arrows shown, each way has a pill with a porter, a mule and a cart:
-  click = prefer (star), forbid (red line), normal; right click = normal; Control = every way of that good in the town. The
-  last who can go cannot be forbidden: the pill shakes. A cart where there are steps is grey with a stair. From afar only
-  the pills he has changed show, and the way under the mouse. Rules in `choices.gd` (what is decided), `carry_choices.gd`
-  (what the map asks); drawing and mouse in `deliver_view.gd`, `who_pills.gd`; numbers and words in `data/who_look.json`.
-- **A choice of the player is always stronger than the town's own.** The town takes the shortest real way; a closed or
-  forbidden way is never used, and what waits because of it says "you forbade it".
 - **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
   What it carries is seen (E2): in both arms, on the shoulder, or hanging from the hand, as a cart's load lies in the cart. Empty
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
