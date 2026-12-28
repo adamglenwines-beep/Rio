@@ -412,10 +412,10 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			idle += int(y.get("n", 0))
 			if why != "out_of_reach":
 				could += n if not why in ["store_full"] else 0.0
-		elif why in ["poor_ground", "no_boat", "no_hull", "out_of_reach"]:   # they work, but bring less
+		elif why in ["poor_ground", "no_hull", "out_of_reach"]:   # they work, but bring less
 			var have := made / maxf(1.0, float(hands))
 			n = float(y.get("n", 0)) * maxf(0.0, each - have)
-			add.call("poor_place" if why in ["poor_ground", "out_of_reach"] else "no_boat" if why == "no_hull" else "no_dock", n, y.get("at"), id)
+			add.call("no_boat" if why == "no_hull" else "poor_place", n, y.get("at"), id)
 			continue
 		elif why == "enough":
 			could += n
@@ -429,7 +429,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			"out_of_reach":
 				add.call(_no_outlet(C, g, id), n, y.get("at"), id)
 			"enough":                                              # they rest: a fault only where the player's own number is what is "enough"
-				if Limits.on and (C.book.get("limits", {}) as Dictionary).has(sum):
+				if Limits.on and g != "fuel" and (C.book.get("limits", {}) as Dictionary).has(sum):   # (his number for wood is for timber)
 					add.call("stop_at", n, y.get("at"), id)
 			_:
 				add.call(str(cfg.reasons.get(why, "")), n, y.get("at"), id)
@@ -437,7 +437,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 	var late := num("busy_h")
 	var E: Dictionary = (C.day.get("goods", {}) as Dictionary).get(g, {})
 	var by: Dictionary = E.get("by", {})
-	var all_sold: bool = not Routes.stored(sum) and float(by.get("bought", 0)) > 0.0 and int(by.get("kept_out", 0)) + int(by.get("spoiled", 0)) <= 0   # (then nothing was held back yesterday, however long a heap lay)
+	var all_sold: bool = not Routes.stored(g) and float(by.get("bought", 0)) > 0.0 and int(by.get("kept_out", 0)) + int(by.get("spoiled", 0)) <= 0   # (then nothing was held back yesterday, however long a heap lay)
 	for w in C.waits:
 		if str(w.good) != g or str(w.at).begins_with("aside:"):
 			continue
@@ -478,10 +478,12 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 	if lost > 0.0:
 		add.call("spoiled", lost, null)
 	# 5. too few, or nobody
+	var quiet: bool = trade != "" and bool(Trades.cfg.trades[trade].get("own_quiet", false))   # (their own share is not in what the day's sum says they make)
+	var own := 0.0 if quiet or Routes.stored(g) and g != "fuel" else float(hands + idle)
 	if not C.has("_there"):
 		C["_there"] = LiveFish.there(C.T) if not C.T.is_empty() else {}
 	var lies := int(C._there.get(g, 0))
-	if Routes.stored(sum) and not C.T.is_empty():
+	if g != "fuel" and Routes.stored(sum) and not C.T.is_empty():   # (the stock's wood is timber, not firewood)
 		lies = maxi(lies, int(C.book.get("stock", {}).get(sum, 0)))
 	var nobody := hands + idle == 0 and brings <= 0.0 and could <= 0.0
 	if nobody and lies == 0 and F.is_empty():
@@ -490,7 +492,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 		var want := _want(C, str(Trades.cfg.goods[sum].need)) if Trades.cfg.goods.get(sum) is Dictionary and str(Trades.cfg.goods[sum].get("need", "")) != "food" else 0.0
 		if Furniture.lasts(sum) > 0:
 			want = float(Furniture.a_day(sum, int(want)))
-		var gives := could + brings * serves
+		var gives := could + brings * serves - own                 # (what the makers' own families take of it comes first)
 		if want > gives + 0.5 and gives > 0.0:
 			if made > 0.0 and float(E.get("made", 0)) <= 0.0 and lies == 0 and hands > 0 and brings <= 0.0:   # (yesterday's records know nothing of it: they have only begun)
 				add.call("just_started", want, null)
@@ -500,7 +502,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 	if made <= 0.0 and brings <= 0.0:                          # (none of it at all is made: whatever stands in the way of the first of it is the cause, however little he would make)
 		for q in F:
 			q["start"] = true
-	return {"good": g, "faults": F, "none": lies == 0 and made <= 0.0 and brings <= 0.0, "lies": lies, "could": could, "made": made, "gives": made + brings * serves}
+	return {"good": g, "faults": F, "none": lies == 0 and made <= 0.0 and brings <= 0.0, "lies": lies, "could": could, "made": made, "gives": made + brings * serves + (float(hands) if quiet else 0.0)}
 
 
 ## What a maker works with is not there: why? An answer as of().

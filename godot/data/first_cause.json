@@ -27,7 +27,6 @@
   "no_terrace": {"who": "town", "end": "maker", "about": "The maker has no planted terrace near that is big enough."},
   "no_pans": {"who": "town", "end": "maker", "about": "There are no salt pans near the salt worker, or too few."},
   "no_boat": {"who": "town", "end": "maker", "about": "Its makers have no boat."},
-  "no_dock": {"who": "town", "end": "maker", "about": "The maker's boat lies on the beach: with a slipway or a dock it would bring more."},
   "maker_no_way": {"who": "town", "end": "way", "about": "No lane leads from where it is made to a stall or store house."},
   "maker_far": {"who": "town", "end": "maker", "about": "No stall or store house is near enough to its maker to carry it there."},
   "store_far": {"who": "town", "end": "store", "about": "It lies in a store house from which no stall for it is in reach."},
@@ -40,8 +39,8 @@
   "route_empty": {"who": "town", "end": "town", "about": "The boat that should bring it finds nothing to load."},
   "no_coin": {"who": "town", "end": "town", "about": "The town cannot pay for it."},
   "works_idle": {"who": "town", "end": "maker", "about": "The mill or salting house stood still, and what it lacks is not known."},
-  "few_makers": {"who": "town", "end": "town", "about": "Everybody who makes it is at work, and it is still not enough."},
   "poor_place": {"who": "town", "end": "maker", "about": "Its makers bring in less than they could: yellow ground, or far from where they work."},
+  "few_makers": {"who": "town", "end": "town", "about": "Everybody who makes it is at work, and it is still not enough."},
   "spoiled": {"who": "town", "end": "way", "about": "It was made but spoiled at night before a family could buy it."},
   "just_started": {"who": "time", "end": "maker", "about": "Its makers have only just begun: the first of it has not reached the stall."},
   "few_foods": {"who": "town", "end": "town", "about": "Fewer kinds of food are sold within this family's reach than it asks for."},
@@ -49,9 +48,9 @@
   "ate_other": {"who": "time", "end": "house", "about": "It can buy it, but ate something else at the last sunrise: a family eats one crate a sunrise."}
  },
  "reasons": {
-  "about": "The words the day's sum gives for a maker, stall or store that stands idle (trades.gd out.why), and which cause each is. A word not named here is no first cause (enough = they rest because there is enough; nothing_to_sell = that is what is being asked).",
+  "about": "The words the day's sum gives for a maker, stall or store that stands idle (trades.gd out.why), and which cause each is. A word not named here is no first cause (enough = they rest because there is enough; nothing_to_sell = that is what is being asked; no_boat = a boat on the beach, which costs no catch any more since fish is carried live).",
   "no_workers": "no_worker", "no_pans": "no_pans", "winter": "winter", "store_full": "stop_at", "no_terrace": "no_terrace", "no_hull": "no_boat", "no_press": "no_press",
-  "no_boat": "no_dock", "poor_ground": "poor_place", "capped": "market_cap", "no_coin": "no_coin"
+  "poor_ground": "poor_place", "capped": "market_cap", "no_coin": "no_coin"
  },
  "waits": {
   "about": "Why crates lie and nobody takes them (carry_now.gd waiting), and which cause each is. Not named: load, own, night, fill = that is how it always goes, no fault.",
