@@ -18,6 +18,7 @@ var _lo := Vector2.ZERO
 var _tex: ImageTexture
 var _both := PackedByteArray()           # what the shader looks into: how much used, and how much of it is a track, square by square
 var _forks := []
+var _ways := {}                          # LOOK2b: [from, to] -> [what stood near it then, the way found (empty: none)]: looked for again only where that has changed
 var _forks_for := 0
 # (what the last time took, and how many squares were worked out: cover.use_ms, cover.use_squares)
 
@@ -208,7 +209,7 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 	var whole := Rect2i(Vector2i.ZERO, size)
 	var half: float = f.plots.half_w
 	var doors := []
-	var said := [0, 0, 0]                                     # (for the check: laid, too steep, something in the way)
+	var said := [0, 0]                                        # (for the check: laid, no way found)
 	var ends := []                                            # [where, how far out from it the way ends]
 	for s in f.services:
 		var kind := str(s.kind)
@@ -225,15 +226,33 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 		elif T.also.has(kind):
 			ends.append([s.at, float(T.also[kind])])
 	var longest := float(T.longest)
+	var solids := []                                          # [middle, outline]
+	for h in f.plots.houses:
+		solids.append([h.m, PackedVector2Array(h.poly)])
+	for s in f.services:
+		if PlotField.whole_building(str(s.kind)):
+			solids.append([s.at, PackedVector2Array(PlotField.service_solid(s))])
+	for s in solids:                                          # and how far it reaches
+		var box := Rect2(s[1][0], Vector2.ZERO)
+		for p: Vector2 in s[1]:
+			box = box.expand(p)
+		s.append(box)
 	var made := {}
+	var kept := {}
 	for D in doors:
-		var a: Vector2 = D[1]
-		_put(out, whole, 2, D[0], a, T)
 		if pace.over() and await pace.gone("use", me):
 			return false
+		var a: Vector2 = D[1]
+		_put(out, whole, 2, D[0], a, T)
+		var near := []
+		for s in solids:
+			if (s[0] as Vector2).distance_squared_to(a) < (longest + 10.0) * (longest + 10.0):
+				near.append(s)
 		var to: Dictionary = f.plots.nearest(a)
-		if float(to.dist) > half + 0.5 and float(to.dist) < longest and not _barred(f, a, to.point):
-			_track(out, whole, a, to.point, T)
+		if float(to.dist) > half + 0.5 and float(to.dist) < longest:
+			if pace.over() and await pace.gone("use", me):
+				return false
+			said[0] += 1 if _track(out, whole, a, to.point, T, near, kept) else 0
 		var by := []
 		for e in ends:
 			var d := (e[0] as Vector2).distance_to(a) - float(e[1])
@@ -246,44 +265,64 @@ func _tracks(out: Dictionary, size: Vector2i, pace, me: int) -> bool:
 				return false
 			var b: Vector2 = (x[1][0] as Vector2).move_toward(a, float(x[1][1]))
 			var key := [a, b] if a < b else [b, a]
-			if made.has(key):
+			if not made.has(key):
+				made[key] = _track(out, whole, key[0], key[1], T, near, kept)
+				said[0 if made[key] else 1] += 1
+			if made[key]:
 				n += 1
-			elif _steep(a, b, float(T.steep)):
-				said[1] += 1
-			elif _barred(f, a, b):
-				said[2] += 1
-			else:
-				said[0] += 1
-				made[key] = true
-				_track(out, whole, key[0], key[1], T)
-				n += 1
-			if n >= int(T.how_many):
-				break
+				if n >= int(T.how_many):
+					break
+	_ways = kept
 	cover.use_ways = said
 	return true
 
 
-func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionary) -> void:
+func _track(out: Dictionary, whole: Rect2i, a: Vector2, b: Vector2, T: Dictionary, near: Array, kept: Dictionary) -> bool:
+	var room := Rect2(a, Vector2.ZERO).expand(b).grow(float(T.reach))
+	var by := []
+	for s in near:
+		if room.intersects(s[2]):
+			by.append(s[1])
+	var stood := hash([by, Terraces.walls.size()])
+	var had: Array = _ways.get([a, b], [])
+	if had.is_empty() or had[0] != stood:
+		had = [stood, _find(a, b, T, by)]
+	kept[[a, b]] = had
+	var line: PackedVector2Array = had[1]
+	for i in line.size() - 1:
+		_put(out, whole, 2, line[i], line[i + 1], T)
+	return not line.is_empty()
+
+
+## One way: nearly straight if that goes, else in a bow round what is in between, the smallest that is clear of walls, yards, steep ground and the beach. Empty: none is.
+func _find(a: Vector2, b: Vector2, T: Dictionary, near: Array) -> PackedVector2Array:
+	var f = cover.field
 	var long := a.distance_to(b)
-	var side := (b - a).orthogonal().normalized() * minf(long * float(T.bend), 2.5) * (float(posmod(hash([a.round(), b.round()]), 200)) / 100.0 - 1.0)
-	var n := clampi(int(long / 4.0), 1, 6)
-	var was := a
-	for i in range(1, n + 1):
-		var t := float(i) / n
-		var p := a.lerp(b, t) + side * (sin(t * PI) + 0.45 * sin(t * TAU))
-		_put(out, whole, 2, was, b if i == n else p, T)
-		was = p
+	var luck := float(posmod(hash([a.round(), b.round()]), 200)) / 100.0 - 1.0
+	var across := (b - a).orthogonal().normalized()
+	var n := clampi(int(long / 2.5), 1, 12)
+	for bow in T.bows:
+		var off := float(bow) * (1.0 if luck > 0.0 else -1.0) + luck * float(T.bend) * long
+		if absf(off) > long * 0.8 + 1.0:
+			continue
+		var mid := (a + b) * 0.5 + across * off
+		var line := PackedVector2Array()
+		for i in n + 1:
+			var t := float(i) / n
+			line.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
+		if near.any(func(poly: PackedVector2Array) -> bool: return not Geometry2D.intersect_polyline_with_polygon(line, poly).is_empty()) or _hard_going(f, line, float(T.steep)):
+			continue
+		return line
+	return PackedVector2Array()
 
 
-## Does the ground between rise or fall too much to walk straight over it, or lie on the beach?
-static func _steep(a: Vector2, b: Vector2, most: float) -> bool:
-	var n := maxi(1, int(a.distance_to(b) / 2.0))
-	var was := PlotField.height(a.x, a.y)
-	var step := a.distance_to(b) / n
-	for i in range(1, n + 1):
-		var p := a.lerp(b, float(i) / n)
+## Does it rise or fall too much to walk there, lie on the beach or in a dug yard?
+static func _hard_going(f, line: PackedVector2Array, most: float) -> bool:
+	var was := NAN
+	for i in line.size():
+		var p := line[i]
 		var y := PlotField.height(p.x, p.y)
-		if absf(y - was) > most * step or y < 1.3:
+		if y < 1.3 or f.cut_at(p) or (i > 0 and absf(y - was) > most * p.distance_to(line[i - 1])):
 			return true
 		was = y
 	return false

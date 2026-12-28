@@ -69,7 +69,7 @@ func run(m_) -> void:
 		kinds[str(s.kind)] = int(kinds.get(str(s.kind), 0)) + 1
 	print("Use: what stands there: %s; %d houses" % [kinds, f.plots.houses.size()])
 	var way: Array = cover.use._have.keys().filter(func(s): return s[0] == 2)
-	print("Use: %d pieces of track, %.0f m in all; laid, too steep, barred: %s" % [way.size(), way.reduce(func(n, s): return n + (s[1] as Vector2).distance_to(s[2]), 0.0), cover.use_ways])
+	print("Use: %d pieces of track, %.0f m in all; laid, no way found: %s" % [way.size(), way.reduce(func(n, s): return n + (s[1] as Vector2).distance_to(s[2]), 0.0), cover.use_ways])
 	var now := plants()
 	for k in ["on a lane", "in a house", "on a piazza", "in a yard", "on the beach", "before a door"]:
 		say(now[k] == 0, "%d of %d plants %s" % [now[k], now.all, k])
