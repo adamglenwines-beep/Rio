@@ -49,15 +49,6 @@ static func secs(hour: float) -> float:
 ## The way from a to b along the lanes of `hh` (a Households whose lanes are set), door to door:
 ## the least-effort path over the lane points (Dijkstra). Empty if no lane joins them.
 static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> PackedVector2Array:
-	var Da := hh.door_at(a)                                   # KA9: to the door of a building on a quay, and out of it
-	var Db := hh.door_at(b)
-	if Da.size() + Db.size() > 0:
-		var w := route(hh, a if Da.is_empty() else Da[1], b if Db.is_empty() else Db[1], max_grade)
-		if w.size() > 1 and not Da.is_empty():
-			w.insert(0, Da[2])
-		if w.size() > 1 and not Db.is_empty():
-			w.append(Db[2])
-		return w
 	var ya := hh.y_of(a)                                     # W1: at the height they stand (0 before)
 	var As: Array = hh.hooks(a, ya)                          # R3: on to every lane network in reach, at both ends
 	var Bs: Array = hh.hooks(b, hh.y_of(b))
