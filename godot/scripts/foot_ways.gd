@@ -42,8 +42,6 @@ func forget() -> void:
 	_rounds = {}
 	_led = {}
 	_arounds = {}
-	_done = [{}, {}]
-	_places = {}
 	_squares = {}
 	_blocks = []
 	_bins = {}
@@ -347,62 +345,9 @@ func round_terraces(way: PackedVector2Array) -> PackedVector2Array:
 	return _round_them.call(way, Callable())                  # (nothing to wait for: found at once)
 
 
-## A way as the lanes give it (`cart`: a cart's), led round terraces, salt pans and houses. It is kept by what the lanes gave, until a lane, a building or the ground near it changes: after every change
-## all ways were looked at again, and more than half of that went into those where nothing had changed (28 Dec 2026: 0.7 of 1.3 s in the test town). `led` as after round_houses.
-func led_round(way: PackedVector2Array, cart := false) -> PackedVector2Array:
-	var had: Dictionary = _done[int(cart)]
-	if not had.has(way):
-		var w := round_houses(round_pans(way if cart else round_terraces(way)))
-		if had.size() > 4000:
-			had.clear()
-		had[way] = [w, led]
-	led = had[way][1]
-	return had[way][0]
-
-
-var _done := [{}, {}]                                           # on foot, and for a cart: the way as the lanes gave it -> [as it is gone, `led`]
-var _places := {}                                               # what those ways hang on: the hash of a lane, a building, levelled ground -> the box round it
-var _places_for := 0                                            # and what all of them hang on together
-
-## What has come, gone or changed since the last time: the ways near it are not known any more.
-func _look_done() -> void:
-	var all := hash([Terraces.mark(), f.plots.half_w, f.stairs().gaps() if Terraces.some else [], _seen, solid_key, SaltPans.list, cfg])
-	var now := {}
-	for i in f.plots.lines.size():
-		var pts := PackedVector2Array(f.plots.lines[i].pts)
-		if not pts.is_empty():
-			now[hash([pts, f.plots.paths[i].closed, f.lane_ys[i] if i < f.lane_ys.size() else null])] = _box(pts, 3.0)
-	for P in f.pads_still() + Levelling.stands:
-		now[hash(P)] = Rect2(P.at, Vector2.ZERO).grow(float(P.r) + 1.5)
-	for S in _blocks:
-		now[hash(S)] = (S[0] as Rect2).grow(1.5)
-	if all != _places_for:
-		_done = [{}, {}]
-	else:
-		var other := []
-		for k in now:
-			if not _places.has(k):
-				other.append(now[k])
-		for k in _places:
-			if not now.has(k):
-				other.append(_places[k])
-		if not other.is_empty():
-			for had: Dictionary in _done:
-				for way in had.keys():
-					var box := _box(way).merge(_box(had[way][0]))
-					if (had[way][1] as Rect2).has_area():
-						box = box.merge(had[way][1])
-					if other.any(func(b: Rect2) -> bool: return b.intersects(box)):
-						had.erase(way)
-	_places = now
-	_places_for = all
-
-
 ## The same search a little at a time, for who has the time: afterwards round_terraces has it at once. `breathe` is asked now and then: it waits for the next picture
 ## when this one's time is up, and says true when the work is not wanted any more. (One long way round a grown town's terraces took 0.3 to 0.4 s in the cloud.)
 func round_terraces_ahead(way: PackedVector2Array, breathe: Callable) -> void:
-	if _done[0].has(way):
-		return
 	await _round_houses(round_pans(await _round_them(way, breathe)), breathe)
 
 
@@ -480,13 +425,6 @@ func round_pans(way: PackedVector2Array) -> PackedVector2Array:
 ## row), it is led round, over open ground from its end to the place on the rest of the way that is least effort to get to. Where there is no such way it stays as it is: they get there all the same.
 func round_houses(way: PackedVector2Array) -> PackedVector2Array:
 	return _round_houses.call(way, Callable())
-
-
-## The same search a little at a time (round_terraces_ahead): afterwards round_houses has it nearly at once.
-func round_cart_ahead(way: PackedVector2Array, breathe: Callable) -> void:
-	if _done[1].has(way):
-		return
-	await _round_houses(round_pans(way), breathe)
 
 
 func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
@@ -816,13 +754,7 @@ func _stand_y(p: Vector2) -> float:
 ## Every house and building that stands, near the sea or not: [[its box, its outline], ...] (_solid has only those by the sea). A stall is none: one walks up to it.
 var _blocks := []
 var _blocks_key := 0
-func look_blocks() -> Array:
-	var other := _look_blocks()
-	_look_done()
-	return other
-
-
-func _look_blocks() -> Array:                                    # (called with the walking map; what has come and what has gone since: [[box, outline], ...])
+func look_blocks() -> Array:                                    # (called with the walking map; what has come and what has gone since: [[box, outline], ...])
 	var list := []
 	for s in f.services:
 		if s.has("site") or s.has("pools") or Towns.is_stall(str(s.kind)) or Towns.has_piazza(str(s.kind)) or (cfg.houses.free as Array).has(str(s.kind)):
@@ -1648,7 +1580,7 @@ func step_out(sp: Dictionary, b: Dictionary) -> Vector2:
 		"buoy":
 			var key := [sp.at, b.get("from", sp.at), drop]
 			if not _shore.has(key):
-				_shore[key] = _ashore.call(sp.at, b.get("from", sp.at), drop, Callable())
+				_shore[key] = _ashore(sp.at, b.get("from", sp.at), drop)
 			return _shore[key]
 		"deck":                                                 # HarbourMaster._land: a step in from the edge; but a long boat at the wide head may have its middle beside the narrow walkway
 			for L in _lines:
@@ -1696,34 +1628,13 @@ func past_bow(p: Vector2) -> PackedVector2Array:
 	return out
 
 
-## step_out() for a boat at a buoy found ahead, a little at a time (`breathe`: true = nobody wants it any more). False: broken off. If the ways or the beach change meanwhile nothing is kept.
-func ashore_ahead(sp: Dictionary, b: Dictionary, breathe: Callable) -> bool:
-	if str(sp.how) != "buoy":
-		return true
-	var home: Vector2 = b.get("from", sp.at)
-	var drop: Vector2 = b.get("drop", sp.at)
-	var key := [sp.at, home, drop]
-	if _shore.has(key):
-		return true
-	var seen := [_seen, solid_key, f._walk_marks()]
-	var at = await _ashore(sp.at, home, drop, breathe)
-	if at == null:
-		return false
-	if seen == [_seen, solid_key, f._walk_marks()]:
-		_shore[key] = at
-	return true
-
-
 ## The place on the beach for a boat at `at`: near where they go, and not too far to row; `home` if there is no such place near.
-## `breathe`: asked now and then; true = broken off (null).
-func _ashore(at: Vector2, home: Vector2, drop: Vector2, breathe: Callable):
+func _ashore(at: Vector2, home: Vector2, drop: Vector2) -> Vector2:
 	var A: Dictionary = cfg.ashore
 	var step := float(A.every)
 	var n := int(float(A.buoy) / step)
 	var found := []
 	for iz in range(-n, n + 1):
-		if breathe.is_valid() and await breathe.call():
-			return null
 		for ix in range(-n, n + 1):
 			var p := (at / step).round() * step + Vector2(ix, iz) * step
 			if p.distance_to(at) > float(A.buoy) or Island.coast(p.x, p.y) < -1.0 or Island.coast(p.x, p.y) > float(A.shore):
@@ -1740,8 +1651,6 @@ func _ashore(at: Vector2, home: Vector2, drop: Vector2, breathe: Callable):
 		if tried > 24:
 			break
 		tried += 1
-		if breathe.is_valid() and await breathe.call():
-			return null
 		if Movers.route(f.walk_map(), e[1], drop).size() >= 2 and f.households.hooks(e[1], f.households.y_of(e[1])).any(func(h): return dry(e[1], f.households._p[int(h[0])])):
 			return e[1]
 	return home
