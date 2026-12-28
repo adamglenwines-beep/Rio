@@ -174,7 +174,16 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **N5, v1.490:** Logistics has a second button, Stairs: point at the edge of a piazza, quay, road or terrace, see the steps, click. Everybody uses them at once.
 - **KA9, v1.491:** 24 kinds of building from the Build menu can stand on a quay. Point at the paving: the ghost shows the exact spot, or says why there is no room.
 - **N5b, v1.492:** After you place stairs or make a ramp, carriers and shoppers look for their shortest way at once. Carts go their own way, never over steps.
-- Where it is: v1.492 is out, N5b is done. At work (docs/job-log/running.md): O11 step 8 and O11's speed (steps 1 to 7 and the balance are joined on wt-live; claude/o11-plan.md), N5c (the stop after stairs: spread, and a C++ trial). Then the fresh reviewer and O11 step 9, O6 with O12, O15, O16, UI1 and UI2, N14 with N15 and FS1, S2, K6. Hourly check-in booked. Adam is away until he says stop: decisions go in claude/handover-2026-12-29-for-adam.md. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **N5c, v1.493:** Place stairs or make a ramp: they stand there at once and the picture hardly stops. The town follows over the next two seconds.
+- **GS1, v1.494:** Menu, Graphics: Low, Medium, High or As now, and thirteen single settings. The game looks as before until you pick something.
+- **N14, N15, v1.495:** Bottom bar, Fill a gap (key U): click a gap between houses and choose one of six fillings. Nothing is filled in beside the sea.
+- **O11, v1.496:** Stone, timber and every other good is carried through the town, crate by crate. Building sites are supplied before your eyes.
+- **UI1, v1.497:** Click the dock: a new card with your routes on a sea map. The production screen shows made against wanted for every good.
+- **UI5, v1.498:** Click the dock, Boats: every boat, where it is and what it does; explore and order from the same page.
+- **AS1, v1.499:** Look closely at any window box, balcony or potted plant: leaves and flowers cut from your own pictures.
+- **O16, v1.500:** A new house function: a furniture maker. Families from level 3 up want a piece about once a month.
+- **TB1, v1.501:** Point at food, firewood or the new pot in the top bar: what there is, and what a day needs.
+- Where it is: v1.501 is out, TB1 is done. Next O12 with O6 (wt-out7, reviewed). At work (docs/job-log/running.md): the stop after a road or building (wt-stops2), the C++ test (wt-cpp2), UI6 (wt-found), UI3 (wt-house), AS1 (wt-asset), FS1 (wt-ground). Then SH1 with UI4, S2, K6.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

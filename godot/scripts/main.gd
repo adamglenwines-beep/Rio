@@ -2,7 +2,7 @@ extends Node3D
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.492 · Everybody takes the shortest way"
+const VERSION := "v1.501 · Needed per day in the top bar"
 static var keep_view := {}
 var field: PlotField
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -634,14 +634,10 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
-	field.picture_changed = func():
-		Quality.apply(get_viewport(), env)                     # v1.273
-		if hill_grass:                                         # L1: less grass on the lighter picture settings
-			hill_grass.take_colours()
-			hill_grass.clear()
-			_hill_switched()
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtimes")):   # (28 Dec 2026: that check plays as the player does, whatever other switches it is given: with --plotdraw it timed a way of working that nobody plays with)
+		PlotField.spread = true
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
@@ -1909,7 +1905,9 @@ func _stone_switched(what: String) -> void:
 	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
 		if valley_water:
 			valley_water.shader = SeaMend.shader()
+			Quality.sea_back(valley_water)
 			SeaBeds.numbers(valley_water, wcfg)                # (the floor's pictures are others)
+			Quality.sea_look(valley_water)
 		for sheet in find_children("*", "MeshInstance3D", true, false):
 			if sheet is Sea and (sheet as Sea).mat:
 				(sheet as Sea).set_waves()                       # V13: lower waves, for the boats too
@@ -1929,6 +1927,7 @@ func _stone_switched(what: String) -> void:
 func _shore_switch() -> void:
 	if valley_water:
 		var m := valley_water
+		Quality.sea_back(m)                                  # GS1
 		m.set_shader_parameter("depth_on", 1.0 if depth_ready else 0.0)
 		m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_ready else 0.0)   # sea round one
 		m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
@@ -1945,6 +1944,7 @@ func _shore_switch() -> void:
 		m.set_shader_parameter("sea2_cut", cuts)
 		m.set_shader_parameter("soft_on", 1.0)
 		m.set_shader_parameter("polish_on", 1.0)
+		Quality.sea_look(m)
 	if field_mat:
 		var sw: Dictionary = wcfg.get("soft", {})
 		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", 0.0)))
@@ -2508,12 +2508,14 @@ func _shadow_reach() -> void:
 	if SunReach.on():
 		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
 	_reach = plan
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, plan.no_small, _sun_blur]
+	plan.no_props = Quality.no_props(cam.cur_dist)
+	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, plan.no_small, _sun_blur, plan.no_props]
 	if tell == _reach_told:
 		return
 	_reach_told = tell
 	SunReach.give(sun, plan, _sun_blur, 0.04 * plan.lift_sun)
 	SunReach.give(moon, plan, 2.0, 0.1 * plan.lift_moon)
+	(cam as Camera3D).set_cull_mask_value(5, not plan.no_props)   # GS1: SunReach.SMALL
 
 
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
@@ -2697,6 +2699,8 @@ func _process(delta: float) -> void:
 			sea_map_panel.offset_left += sea_map_shift - shift
 			sea_map_panel.offset_right += sea_map_shift - shift
 			sea_map_shift = shift
+	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
+		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
 	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = Chart.version
 		_chart_look()
@@ -2706,6 +2710,19 @@ func _process(delta: float) -> void:
 		var h: float = Coin.hour(field.day_phase())
 		if absf(h - time_h) > 0.015:
 			_set_time(h)
+
+
+## GS1: something was chosen in the Menu's Graphics (Quality calls everybody in the group "graphics").
+func graphics_changed(what: Array) -> void:
+	Quality.apply(get_viewport(), env, sun, moon, valley_water, what)
+	if "clouds" in what:
+		_apply_time()
+	if "small" in what:
+		_reach_told = []                                      # (_shadow_reach: the loose things the camera leaves out)
+	if "plants" in what and hill_grass:                       # L1: less grass on the lighter settings
+		hill_grass.take_colours()
+		hill_grass.clear()
+		_hill_switched()
 
 
 ## The light as it is before the hour of the day has its say (_apply_time).
@@ -2728,7 +2745,8 @@ func _apply_lighting() -> void:
 	sun.light_energy = 1.7
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14
-	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
+	add_to_group(&"graphics")
+	Quality.apply(get_viewport(), env, sun, moon)            # GS1: the Menu's graphics settings (the sea's: _shore_switch)
 	env.adjustment_color_correction = grade_tex
 	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
 		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}

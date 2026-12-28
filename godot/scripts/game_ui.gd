@@ -48,7 +48,8 @@ var test_filter: LineEdit
 var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
-var picture_btn: Button              # v1.273
+var picture_btn: Button              # Menu, Graphics
+var graphics_page: GraphicsPage      # GS1
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
@@ -318,13 +319,13 @@ func _top_bar() -> void:
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
-	if Quality.can():                                       # v1.273: how finely the picture is drawn
-		picture_btn = _button(mb, "Picture: " + Quality.name(), "How finely the picture is drawn. Full: the finest, the slowest. Smooth: nearly the same, much quicker. Smoothest: a little softer, without the soft dark in corners. Remembered for next time.", func():
-			Quality.next()
-			picture_btn.text = "Picture: " + Quality.name()
-			if field.picture_changed.is_valid():
-				field.picture_changed.call())
-		picture_btn.name = "PictureButton"
+	if Quality.can():                                       # GS1: the graphics settings, on a page of their own
+		Quality.ready()
+		graphics_page = GraphicsPage.new()
+		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
+		picture_btn.name = "GraphicsButton"
+		add_child(graphics_page)
+		graphics_page.setup(self)
 	_music_row(mb)
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
@@ -1031,7 +1032,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1084,6 +1085,12 @@ func _fill_strip() -> void:
 			ob.add_theme_constant_override("icon_max_width", 26)
 			ob.custom_minimum_size = Vector2(110, 0)
 			style_button(ob, field.stairs().on)
+			_key_hint(["Esc"], "Done", func():
+				field.set_tool("select")
+				update())
+		elif t == "gaps":                                      # N14, N15: the choosing is done beside the gap itself
+			if not field.gaps().last.is_empty():
+				_key_hint(["Ctrl+Z"], "Take the last one back", field.gaps().take_back)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -1334,33 +1341,39 @@ func _place_popup() -> void:
 		return
 	var at: Vector3 = field.popup_at
 	var mid: Vector2 = field.cam.unproject_position(at)
-	if field.picker_box.has_node("HomeCard"):                # UI3: the house card stands at the left; the view moves aside once when it lies over the house
-		var SC: Dictionary = SideCard.S()
-		p.reset_size()
-		p.position = Vector2(float(SC.left), maxf(4.0, minf(float(SC.top), view.y - p.size.y - 4.0))).round()
-		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null:
-			p.set_meta("slid_for", field._card_for)
-			var e: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
-			var wide := maxf(absf(e.x - mid.x), 24.0)
-			var over := p.position.x + p.size.x + 24.0 - (mid.x - wide)
-			if over > 0.0:
-				var right: Vector3 = field.cam.global_transform.basis.x
-				field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / wide
-		return
 	var half := 60.0                                       # how wide the thing is on screen, roughly
 	var edge: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
 	half = maxf(absf(edge.x - mid.x), 24.0)
 	p.reset_size()
 	var top := float(cfg.sizes.bar_height) + 8.0
-	var bottom := view.y - 150.0 - menu_extra()
+	var bottom := view.y - (HouseCard.bottom_reserve() if field.picked != null else 150.0) - menu_extra()   # overnight 9: the house card stays clear of the toasts
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x
+	if x < 8.0 and field.picked != null:   # v1.285: the wide house card fits on neither side: it takes the roomier
+		x = 8.0 if mid.x > view.x * 0.5 else view.x - p.size.x - 8.0   # side, and the view slides across once so the house stands clear of it
+		var over := (x + p.size.x + 16.0) - (mid.x - half) if x <= 8.0 else (x - 16.0) - (mid.x + half)
+		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null and absf(over) > 0.0 and ((x <= 8.0) == (over > 0.0)):
+			p.set_meta("slid_for", field._card_for)
+			var right: Vector3 = field.cam.global_transform.basis.x
+			var stood: Vector3 = field.cam.target
+			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
+			_slid = [stood, field.cam.target]
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
 	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
 		top = under_clock() + 6.0
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)
+
+
+## O12: the view slid across for a wide card that is closed now: back to where it stood, if he has not moved it since.
+func slide_back() -> void:
+	if not _slid.is_empty() and field.cam != null and (field.cam.target as Vector3).is_equal_approx(_slid[1]):
+		field.cam.target = _slid[0]
+	_slid = []
+
+
+var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
 ## Check the screen as it stands: is every visible part inside the window, and is any text cut
@@ -1595,6 +1608,8 @@ func _track_key_show() -> void:
 ## Where the plate "Paused" hangs: under the top bar, or under the words and the key of a good shown on the map (it covered them).
 func _under_track() -> float:
 	var y := float(cfg.sizes.bar_height) + 8.0
+	if field != null and field.deliver_view != null and field.deliver_view.is_open():   # O12: its own key hangs there
+		return y + DeliverView.KEY_HIGH + 4.0
 	if track_banner != null and track_banner.visible:
 		y += track_banner.get_combined_minimum_size().y + 6.0
 		if track_key_plate != null and track_key_plate.visible:
@@ -1833,6 +1848,10 @@ func _bar_update() -> void:
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
+		var used: Array = field.used_goods(Towns.active)
+		var few: int = used.filter(func(g): return bool(g.short)).size()
+		_bar_set("goods", str(few) if few > 0 else "", "", "short", "quiet", not used.is_empty())
 	var ch := int(F.coin.change)
 	_bar_set("coin", TownBar.short(int(F.coin.purse)), TownBar.signed(ch) if ch != 0 else "", "text", "good" if ch > 0 else "short")
 	for g in TownBar.cfg.materials:
@@ -1897,8 +1916,12 @@ func bar_lines(id: String) -> Array:
 		if track_key(id) != "":
 			fl.append({"text": track_tip(id), "kind": "quiet", "track": id})
 		return fl
+	if id == "goods":                                       # TB1: everything families use up that is neither food nor firewood
+		return [{"text": str(TownBar.cfg.words.goods_head), "kind": "heading"}, {"text": "", "kind": "foods", "foods": field.used_goods(Towns.active), "hint": str(TownBar.cfg.goods_pick)}]
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
+		if id == "fuel":                                      # TB1: how much firewood there is and how much a day takes
+			out.append({"text": "", "kind": "foods", "foods": field.used_goods(Towns.active, true), "hint": ""})
 		if cfg.production.bar_goods.has(id):
 			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
@@ -1930,7 +1953,7 @@ func _bar_fill_hover(id: String) -> void:
 		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover
 			var grid := GridContainer.new()
 			grid.name = "Foods"
-			grid.columns = int(TownBar.cfg.food_cols)
+			grid.columns = 1 if l.has("hint") else int(TownBar.cfg.food_cols)   # (TB1: a good with its own line beside it takes the whole width)
 			grid.add_theme_constant_override("h_separation", 18)
 			grid.add_theme_constant_override("v_separation", 6)
 			var isz := float(TownBar.cfg.food_icon)
@@ -1953,6 +1976,19 @@ func _bar_fill_hover(id: String) -> void:
 				num.mouse_filter = Control.MOUSE_FILTER_PASS
 				num.custom_minimum_size = Vector2(44, 0)
 				cell.add_child(num)
+				if g.has("line"):                                  # TB1: (a picture alone does not tell wine from oil, and luxuries have none yet)
+					var called := style_label(Label.new(), "text")
+					called.text = str(g.name)
+					called.mouse_filter = Control.MOUSE_FILTER_PASS
+					called.custom_minimum_size = Vector2(110, 0)
+					cell.add_child(called)
+				if g.has("line") and int(g.line.needed) > 0:
+					var per := style_label(Label.new(), "text")
+					per.name = "Needed"
+					per.text = str(g.line.text)
+					per.add_theme_color_override("font_color", col(str(g.line.kind)))
+					per.mouse_filter = Control.MOUSE_FILTER_PASS
+					cell.add_child(per)
 				var gk := str(g.key)                             # F1: a right-click shows this food on the map
 				if Track.can(gk):
 					cell.gui_input.connect(func(e: InputEvent):
@@ -1969,13 +2005,21 @@ func _bar_fill_hover(id: String) -> void:
 					cell.add_child(tm)
 				grid.add_child(cell)
 			hover_box.add_child(grid)
+			if l.has("under"):                                 # TB1: what a day takes of all of them
+				var under := style_label(Label.new(), "text")
+				under.name = "Needed"
+				under.text = str(l.under.text)
+				under.add_theme_color_override("font_color", col(str(l.under.kind)))
+				hover_box.add_child(under)
+			n += 1
+			if str(l.get("hint", "-")) == "":
+				continue
 			var hint := style_label(Label.new(), "quiet")      # F1: say so
 			hint.name = "FoodPickHint"
-			hint.text = str(TownBar.cfg.get("food_pick", "Right-click a food to show it on the map."))
+			hint.text = str(l.get("hint", TownBar.cfg.get("food_pick", "Right-click a food to show it on the map.")))
 			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			hint.custom_minimum_size = Vector2(w, 0)
 			hover_box.add_child(hint)
-			n += 1
 			continue
 		if l.has("at") or l.has("open"):
 			var b := Button.new()
@@ -2011,6 +2055,7 @@ func _bar_fill_hover(id: String) -> void:
 				lb.set_meta("track", str(l.track))
 			hover_box.add_child(lb)
 		n += 1
+	NewTime.weekly_tree(hover_box)                           # TB1: (a sunrise is a week: said at once, not half a second later)
 
 
 var _mouse := Vector2(-1, -1)             # where the mouse last was, from its own events

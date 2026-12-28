@@ -262,8 +262,9 @@ func _o1_test() -> void:
 			break
 	if far != null:
 		var fb := await _f4_function_button(far, "osteria_house")
-		print(tag, "a house away from the piazza, Function tab by clicks: the osteria button %s; the card says '%s'" % ["is held down" if fb != null and fb.disabled else "IS PRESSABLE", _f4_why(fb)])
-		ok = ok and fb != null and fb.disabled and _f4_why(fb).contains("must touch a piazza or piazzetta")
+		var wl := game.field.picker.find_child("Why_osteria_house", true, false) as Label
+		print(tag, "a house away from the piazza, Function tab by clicks: the osteria button %s; the card says '%s'" % ["is held down" if fb != null and fb.disabled else "IS PRESSABLE", wl.text if wl != null else "(nothing)"])
+		ok = ok and fb != null and fb.disabled and wl != null and wl.text.contains("must touch a piazza or piazzetta")
 		game.field.close_picker()
 	# 2. a house on the town's piazza, by clicks
 	var h1 = _o1_house_by(tid, well)
@@ -394,19 +395,24 @@ func _f4_shot(tag: String) -> void:
 			game.get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--f4shots=") + tag + ".png")
 
 
-## Why a work cannot be chosen: what the list says when it is pointed at.
-func _f4_why(b: Button) -> String:
-	return str(b.get_meta(&"why", "")) if b != null else ""
-
-
-## The card's list of works, opened by a click on its picture (UI3); the button for `use`, or null.
+## The card's Function tab, opened by clicks; the button for `use`, or null.
 func _f4_function_button(h: Dictionary, use: String) -> Button:
 	await _ct_card(h.m, float(h.floors) * 3.0, 40.0)
-	if game.field.picker.find_child("FunctionGrid", true, false) == null:
-		await _in_press("Work", game.field.picker)
+	await _in_press("Tab2", game.field.picker)
 	for i in 4:
 		await game.get_tree().process_frame
-	return game.field.picker.find_child("Fn_" + use, true, false) as Button
+	var grid := game.field.picker.find_child("FunctionGrid", true, false)
+	if grid == null:
+		return null
+	for b in grid.get_children():
+		if b is Button and (b as Button).tooltip_text.contains(str(Uses.cfg.uses[use].pick)):
+			var sc := game.field.picker.find_child("CardBody", true, false) as ScrollContainer
+			if sc != null:                                      # scrolled into view, as a player scrolls the card
+				sc.ensure_control_visible(b)
+				for i in 4:
+					await game.get_tree().process_frame
+			return b
+	return null
 
 
 func _f4_test() -> void:
@@ -590,14 +596,12 @@ func _f3_card(h: Dictionary) -> Dictionary:
 	var t := await _ct_card(h.m, float(h.floors) * 3.0, 40.0)
 	var ub := game.field.picker.find_child("UpgradeHouse", true, false) as Button
 	var lines := {}
-	var card := game.field.picker_box.get_node_or_null("HomeCard") as HomeCard
-	if ub != null and card != null:                            # UI3: what it takes stands in the box beside the card
-		card.open_side("up", true)
-		for k in ["free", "boatyard", "berth"]:
-			var l := card.find_child("Cost_" + ("boat" if k == "free" else k), true, false)
-			if l != null:
-				lines[k] = [("✓  " if bool(l.get_meta(&"ok")) else "✗  ") + " ".join(l.find_children("*", "Label", true, false).map(func(x): return x.text)), CardKit.col("good" if bool(l.get_meta(&"ok")) else "bad")]
-	return {"text": t, "button": ub, "disabled": ub == null or not bool(ub.get_meta(&"ready", false)), "lines": lines, "fleet": ""}
+	for k in ["free", "boatyard", "berth"]:
+		var l := game.field.picker.find_child("Need_" + k, true, false) as Label
+		if l != null:
+			lines[k] = [l.text, l.get_theme_color("font_color")]
+	var fl := game.field.picker.find_child("FleetLine", true, false) as Label
+	return {"text": t, "button": ub, "disabled": ub == null or ub.disabled, "lines": lines, "fleet": fl.text if fl != null else ""}
 
 
 func _f3_test() -> void:
@@ -817,8 +821,9 @@ func _f1_test() -> void:
 		var gap := float(src.made) - float(src.carried)
 		print(tag, "made less carried = %s%s" % [Chain.num(gap), "" if absf(gap) < 0.01 else " (this many did not reach a family: set aside, kept, or lost; before v1.211 the fishers' own %s were in this gap too)" % Chain.num(eaten_r)])
 		ok = ok and gap > -0.01 and (not bool(src.carried_ok) or absf(gap - aside_r) < 0.01)   # an arrow that is fine carries everything not set aside
-		var f5 := int(Trades.cfg.trades.fishing.feeds)
-		var fb := int(Trades.cfg.trades.fishing.feeds_no_dock)
+		var perk := int(Towns.yields(tid).get("fishing", 0))    # G8: what the town chose may bring each boat more
+		var f5 := int(Trades.cfg.trades.fishing.feeds) + perk
+		var fb := int(Trades.cfg.trades.fishing.feeds_no_dock) + perk
 		print(tag, "each of the %d boats leaves %s for the stall (a gozzo's catch is %d; %d when it is beached for want of a slipway or dock)" % [int(src.n), Chain.num(float(src.made) / maxf(1.0, float(src.n))), f5, fb])
 		ok = ok and (is_equal_approx(float(src.made), float(src.n) * f5) or is_equal_approx(float(src.made), float(src.n) * fb))
 		for wa in OS.get_cmdline_user_args():

@@ -407,7 +407,10 @@ func _walk_all(_delta: float) -> void:
 		f = mo[0]
 		look = Color(t.look, mo[1])
 		var spot := Vector3(at.x, float(w.y), at.y)
-		var far := spot.distance_squared_to(eye) > near_sq
+		var off := spot.distance_squared_to(eye)
+		if Quality.too_far(off):                              # GS1
+			continue
+		var far := off > near_sq
 		if t.kind == "people":                 # E2: what it has with it, and its arms round it
 			var has := Movers.carries(t, w, now)
 			if not has.is_empty():
@@ -437,7 +440,10 @@ func _walk_all(_delta: float) -> void:
 		f = mo[0]
 		look = Color(g.look, mo[1])
 		var spot := Vector3(at.x, float(w.y), at.y)
-		var far := spot.distance_squared_to(eye) > near_sq
+		var off := spot.distance_squared_to(eye)
+		if Quality.too_far(off):                              # GS1
+			continue
+		var far := off > near_sq
 		if g.has("by"):                                       # P2: the two who pulled their boat up: from there into their walk, and the child all the way as the child it was
 			var by: BeachHaulShow = g.by
 			var boy := str(g.kind) == "child"
@@ -455,7 +461,11 @@ func _walk_all(_delta: float) -> void:
 			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq, Vector3.ZERO, 1.0, seen)
 		_put(put, kind, f, Transform3D(basis, spot), look, far, seen)
 		if kind == "cart":
-			loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", ""))))
+			var full := CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", "")))
+			if g.has("mix"):                                     # O6: two or three goods at once
+				loads.add_mix(sway(Transform3D(basis, spot), f, look.a), g.mix, full)
+			else:
+				loads.add(sway(Transform3D(basis, spot), f, look.a), str(g.get("good", "")), full)
 	for q in _by.keys():
 		if _by[q] != Engine.get_process_frames():
 			(q[0] as BeachHaulShow).walked(q[1])
