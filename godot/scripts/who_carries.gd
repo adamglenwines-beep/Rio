@@ -27,17 +27,17 @@ class Crew extends RefCounted:
 	var person := false
 	var full := 0                            # from so many crates on he counts as fully laden: `room`, but with a hand cart (HC1) what he would carry by hand
 	var eff := 0.0                           # HC1: how far it is for him, and
-	var other: Crew = null                   # the same men by hand (or with their carts), where both ways lead there; null = there is no choice
+	var other := []                          # [room, eff] of the same men by hand (or with their carts), where both ways lead there; [] = there is no choice
 
 	## HC1: do these bring all n crates there sooner than the same men the other way (more a trip, or a shorter way)?
 	func sooner(n: int) -> bool:
-		var mine := _takes(n)
-		var theirs := other._takes(n)
+		var mine := _takes(n, room, eff)
+		var theirs := _takes(n, other[0], other[1])
 		var l := float(RealCarry.cfg.handcart.longer)
 		return mine <= theirs * l if kind == "handcart" else mine * l < theirs
 
-	func _takes(n: int) -> float:              # there and back for every trip but the last, which is over when it is there
-		return float(2 * ceili(ceilf(float(n) / maxf(1.0, room)) / ids.size()) - 1) * eff
+	func _takes(n: int, r: int, e: float) -> float:              # there and back for every trip but the last, which is over when it is there
+		return float(2 * ceili(ceilf(float(n) / maxf(1.0, r)) / ids.size()) - 1) * e
 
 
 ## The same carriers, whatever they carry and wherever: who of them is free is looked up once a moment, however many ways ask.
@@ -212,8 +212,8 @@ static func _of_link(T: Dictionary, li: Dictionary, may: Dictionary, pools: Dict
 			g.pool.dock = T
 			g.eff = float(li.hand_cart) if g.kind == "handcart" else float(li.eff)
 		if men.size() == 2:
-			men[0].other = men[1]
-			men[1].other = men[0]
+			men[0].other = [men[1].room, men[1].eff]
+			men[1].other = [men[0].room, men[0].eff]
 		out = men + out
 	if str(li.get("late", "")) != "":                          # step 7: nobody comes to the quay: the family that is to sell it
 		_add(out, T, ["s1:" + str(li.late)], "person", good, way, true, pools)
@@ -305,7 +305,7 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 		var r := g.full
 		if not more.is_empty():
 			n = _with(own, g, more)
-		if g.other != null and not g.sooner(n):                  # HC1
+		if not g.other.is_empty() and not g.sooner(n):                  # HC1
 			continue
 		if r <= 0 or (not helped and g.help and (n < r or g.person)):
 			continue
@@ -323,7 +323,7 @@ static func choose(T: Dictionary, groups: Array, n: int, coming: bool, t: float,
 		var room := g.full
 		if not more.is_empty():
 			n = _with(own, g, more)
-		if g.other != null and not g.sooner(n):
+		if not g.other.is_empty() and not g.sooner(n):
 			continue
 		if room <= 0 or (not helped and g.help and (n < room or g.person)) or g.pool.first(busy, t) < 0:
 			continue
