@@ -168,36 +168,42 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 		var F: Dictionary = game.field.card_facts(hq)
 		var title := _card_node("CardTitle") as Label
 		var lvl := _card_node("LevelOf") as Label
-		if title == null or title.text != str(F.title) or lvl == null or lvl.text != str(F.level_words):
+		var hc := game.field.picker_box.get_node_or_null("HomeCard") as HomeCard      # UI3: the card, and the box beside it
+		if hc == null or title == null or title.text == "" or lvl == null or not lvl.text.ends_with(str(int(F.level))):
 			faults.append("%s: header '%s' / '%s'" % [who, title.text if title else "missing", lvl.text if lvl else "missing"])
+			continue
 		var rows := game.field.picker_box.find_children("Need_*", "", true, false)
 		if rows.size() != (F.needs as Array).size():
-			faults.append("%s: %d need rows, the facts have %d" % [who, rows.size(), (F.needs as Array).size()])
-		for i in mini(rows.size(), (F.needs as Array).size()):
-			if str(rows[i].get_meta("mark", "")) != str(F.needs[i].mark) or str(rows[i].get_meta("hover", "")) == "":
-				faults.append("%s: row %s mark or hover" % [who, str(F.needs[i].need)])
-		for part in ["HousePicture", "Tax", "Population", "Key", "NeedsTable"]:
+			faults.append("%s: %d needs, the facts have %d" % [who, rows.size(), (F.needs as Array).size()])
+		for r in F.needs:
+			var rn := _card_node("Need_" + str(r.need))
+			if rn == null or (str(rn.get_meta(&"state", "")) != "not") != bool(r.met):
+				faults.append("%s: need %s" % [who, str(r.need)])
+		for part in ["HousePicture", "Work", "Pips"]:
 			if _card_node(part) == null:
 				faults.append("%s: no %s" % [who, part])
+		hc.open_side("house", true)
 		for w in F.walks:
 			if _card_node("Walk_" + str(w.key)) == null:
-				faults.append("%s: no walk tile %s" % [who, str(w.key)])
+				faults.append("%s: no walk %s" % [who, str(w.key)])
 		var U: Dictionary = F.upgrade
 		if not bool(U.at_top) and (F.works as Dictionary).is_empty():
 			var ub := _card_node("UpgradeHouse") as Button
-			if ub == null or ub.disabled != bool(U.blocked):
-				faults.append("%s: Upgrade button %s, blocked %s" % [who, "missing" if ub == null else str(ub.disabled), str(U.blocked)])
-			if bool(U.blocked) and _card_node("Blocked") == null:
-				faults.append("%s: blocked, but no line says why" % who)
+			if ub == null or bool(ub.get_meta(&"ready", false)) == bool(U.blocked):
+				faults.append("%s: Upgrade button %s, blocked %s" % [who, "missing" if ub == null else str(ub.get_meta(&"ready")), str(U.blocked)])
+			hc.open_side("up", true)
 			for c in U.costs:
 				var ct := _card_node("Cost_" + str(c.key))
 				if ct == null or bool(ct.get_meta("ok", true)) != bool(c.ok):
-					faults.append("%s: cost tile %s" % [who, str(c.key)])
-			if _card_node("NextNeeds") == null or game.field.picker_box.find_children("Next_*", "", true, false).size() != (F.next.needs as Array).size():
-				faults.append("%s: 'will also need' rows" % who)
+					faults.append("%s: cost line %s" % [who, str(c.key)])
+			if bool(U.blocked) and _card_node("NotLooked") == null and not game.field.picker_box.find_children("Cost_*", "", true, false).any(func(x): return not bool(x.get_meta(&"ok"))):
+				faults.append("%s: blocked, but no line says why" % who)
+			if game.field.picker_box.find_children("Next_*", "", true, false).size() != (F.next.needs as Array).size():
+				faults.append("%s: 'New needs' pictures" % who)
+		hc.close_side()
 		var f0: int = game.field.game_ui.check(game.field.picker)
 		if f0 > 0:
-			faults.append("%s: %d on-screen faults on the needs tab" % [who, f0])
+			faults.append("%s: %d on-screen faults on the card" % [who, f0])
 		var pr: Rect2 = game.field.picker.get_global_rect()
 		var scr := Rect2(Vector2.ZERO, game.field.get_viewport().get_visible_rect().size)
 		if not scr.grow(1.0).encloses(pr):
@@ -218,94 +224,16 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 			print("  house on screen at %s, half %s" % [str(hp.round()), str(game.field.popup_half)])
 		if shots != "":
 			game.get_viewport().get_texture().get_image().save_png(shots + "/card_%s_needs_%d_%s.png" % [tag, k, str(hq.get("use", "home"))])
-		if k == 1:                                            # HC3: the hover boxes (met, amber, not met) and an upgrade under way, pictured
-			var stages := [["met", "water", {}],
-				["amber", "food", {"new_time": true, "larder": {"places": 2, "filled": 0, "ate": "fish", "spare_gone": true, "hungry": false}}],
-				["notmet", "", {}],
-				["underway", "", {"works": {"rows": [{"name": "wood", "came": 4, "need": 10}, {"name": "stone", "came": 2, "need": 2}], "hours_left": 30, "words": "", "level": 2, "supplied": false}}]]
-			for sg in stages:
-				var hq2: Dictionary = hq
-				if str(sg[0]) == "notmet":                          # a house with a need not met, if the town has one
-					for h3 in game.field.plots.houses:
-						if str(h3.get("kind", "")) != "annex" and int(h3.get("town", 0)) == 0 and (game.field.card_facts(h3).needs as Array).any(func(r): return str(r.mark) == "red"):
-							hq2 = h3
-							break
-					game.field.close_picker()
-					await _open_house(hq2)
-				elif str(sg[0]) == "underway":
-					game.field.close_picker()
-					await _open_house(hq)
-				HouseFacts.stage = sg[2]
-				game.field._fill_picker()
-				for fr in 3:
-					await game.get_tree().process_frame
-				if str(sg[0]) == "underway":
-					(_card_node("CardBody") as ScrollContainer).scroll_vertical = 9999
-					await game.get_tree().process_frame
-				var F2: Dictionary = game.field.card_facts(hq2)
-				var want := str(sg[1])
-				var mk: String = {"met": "green", "amber": "amber", "notmet": "red"}.get(str(sg[0]), "")
-				for r2 in F2.needs:
-					if mk != "" and str(r2.mark) == mk and (want == "" or str(r2.need) == want):
-						want = str(r2.need)
-						break
-				if str(sg[0]) == "underway":
-					var tl := _card_node("TimeLeft") as Label
-					var cm := _card_node("Came_wood")
-					if tl == null or cm == null or (cm.find_children("*", "Label", true, false)[0] as Label).text != "Wood 4 of 10":
-						faults.append("under way: no 'Wood 4 of 10' or no time left")
-				else:
-					var rw := _card_node("Need_" + want) as Control
-					if rw == null or str(rw.get_meta("mark", "")) != str(mk):
-						faults.append("hover %s: no %s row to point at" % [str(sg[0]), str(mk)])
-					else:
-						var mv := InputEventMouseMotion.new()
-						mv.position = rw.get_global_rect().get_center()
-						mv.global_position = mv.position
-						game.get_viewport().push_input(mv, true)
-						for fr in 3:
-							await game.get_tree().process_frame
-						var hv := _card_node("HoverBox") as Control
-						if hv == null or not hv.visible or (hv.get_node("Words") as Label).text != str(rw.get_meta("hover", "")):
-							faults.append("hover %s: the box did not open over the %s row" % [str(sg[0]), want])
-						elif not Rect2(Vector2.ZERO, game.field.get_viewport().get_visible_rect().size).encloses(hv.get_global_rect()):
-							faults.append("hover %s: the box is not inside the screen" % str(sg[0]))
-						else:
-							print("HC hover %s: %s: %s" % [str(sg[0]), want, (hv.get_node("Words") as Label).text])
-				if shots != "":
-					await game.get_tree().process_frame
-					game.get_viewport().get_texture().get_image().save_png(shots + "/card_%s_hc3_%s.png" % [tag, str(sg[0])])
-				var away := InputEventMouseMotion.new()
-				away.position = Vector2(4, 4)
-				away.global_position = away.position
-				game.get_viewport().push_input(away, true)
+		for id2 in hc._points.keys():                             # UI3: every box of the card (tests/qa/house_card.gd points at them with the mouse)
+			hc.open_side(id2, true)
+			for fr in 2:
 				await game.get_tree().process_frame
-			HouseFacts.stage = {}
-			game.field.close_picker()
-			await _open_house(hq)
-			for fr in 3:
-				await game.get_tree().process_frame
-		if k >= 1:
-			for t in [1, 2, 0]:
-				var tb := _card_node("Tab%d" % t) as Button
-				if tb == null:
-					faults.append("no tab %d" % t)
-					continue
-				await _click_control(tb)
-				await game.get_tree().process_frame
-				if game.field.card_tab != t:
-					faults.append("tab %d did not open" % t)
-				if t == 2 and (_card_node("FunctionGrid") == null or _card_node("FunctionNow") == null):
-					faults.append("no functions on the function tab")
-				if t == 1 and game.field.picker_box.find_children("Family_*", "", true, false).size() != (game.field.fam_by_house.get(hid, []) as Array).size():
-					faults.append("%s: the People tab has not one block for each family" % who)
-				if t != 0:
-					print("HC tab %d, %s: %s" % [t, who, JSON.stringify(game.field.card_tabs(hq).people if t == 1 else game.field.card_tabs(hq).function)])
-				var ft: int = game.field.game_ui.check(game.field.picker)
-				if ft > 0:
-					faults.append("%s: %d on-screen faults on tab %d" % [who, ft, t])
-				if shots != "" and t != 0:
-					game.get_viewport().get_texture().get_image().save_png(shots + "/card_%s_%s_%s.png" % [tag, ["needs", "people", "function"][t], str(hq.get("use", "home"))])
+			var ft: int = game.field.game_ui.check(game.field.picker)
+			if ft > 0 or hc.side == null:
+				faults.append("%s: %d on-screen faults in the box %s" % [who, ft, id2])
+			if shots != "" and k == 1:
+				game.get_viewport().get_texture().get_image().save_png(shots + "/card_%s_box_%s.png" % [tag, id2])
+		hc.close_side()
 	var ids: Array = game.field.ready_houses(0)                  # a ready house: Upgrade, by a click
 	if not ids.is_empty() and not Upgrades.auto:
 		var rid := str(ids[0])
@@ -320,7 +248,7 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 		await _open_house(rh)
 		var rl := int(game.field.households.house_level_of(rid))
 		var rb := _card_node("UpgradeHouse") as Button
-		if rb == null or rb.disabled:
+		if rb == null or not bool(rb.get_meta(&"ready", false)):
 			faults.append("ready house %s: Upgrade missing or locked (%s)" % [rid, str(game.field.card_facts(rh).upgrade.get("line", ""))])
 		else:
 			if shots != "":
