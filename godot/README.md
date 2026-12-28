@@ -1449,6 +1449,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Nothing in the towns themselves changes.
 - For us: rules in `scripts/cards/fix_facts.gd`; which line belongs to which cause is in `data/cards.json` (`mend_by`).
 
+## v1.523 · Trodden earth between the doors
+- **The worn ground shows better from high up** (second round of LOOK2). Bare earth is paler and dusty now, and the grass beside it darker. Before, the two were almost the same colour.
+- **Short trodden tracks** run between the buildings: from the door of a store house, stable, kiln and the like to the lane and to the nearest other doors, fountains, shrines and piazzas, up to about 20 m. They bend round houses and leave out steep ground, vines and the beach. None runs over the open hill: a track is never farther than 8 m from a building, lane, piazza or yard. Its edge fades into the grass.
+- **The edge is broken.** Clumps of grass reach into the earth and small patches of it stand alone. The earth itself is darker in the middle, paler at the rim, with small stones in places.
+- It is all paint on the ground: nothing solid, no walls, no steps. The bare hills are as they were. No rule of the game knows of it; nobody walks differently.
+- **Switch:** Test tools, "Worn ground: tracks" (on). Off gives the worn ground of v1.512; "Worn ground" off gives the oldest. To start without it: `--oldtracks`.
+- **Cost:** none that can be measured: at the usual height a picture took 1523.1 ms with it and 1522.8 with the first round, taking turns (6 turns each, measured without a graphics card). No new draw calls or triangles (4,606 and 5,022,394 against 4,671 and 5,089,439). Not yet timed on Adam's PC.
+- **After a click** tracks are looked for again only where something near them has changed, 3 to 4 ms in each picture as before. It takes 4 or 5 pictures where it took 3.
+- Numbers: `data/ground.json`, `use`, `two`. Code: `scripts/ground_use.gd`, `shaders/field.gdshader`. Check: `tests/qa/ground_use.gd`.
+- Pictures, the oldest, the first round and now: `docs/progress/adam-feedback-2026-12-28/look2b-1-usual-height.jpg` and `look2b-2-close-by.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

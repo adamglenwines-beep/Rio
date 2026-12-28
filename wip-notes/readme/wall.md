@@ -1,3 +1,4 @@
+Better breakwalls, part 1 (BW1). Pictures: `docs/progress/adam-feedback-2026-12-28/bw1-curved-wall.jpg` and `bw1-piers.jpg`.
 - **Breakwalls can curve.** The Breakwall tool has the same two buttons as the quay: Curved and Straight (or press V while drawing). You can switch between corners, so one wall can have both. The stones follow the curve without gaps, and the big boulders stay on the sea side.
 - **Piers can start anywhere on a breakwall:** from the harbour side, from the open sea side, and from its end. Choose the Pier tool, click on the wall, then click out over the water. A pier that is nearly square to the wall snaps to square; it may lean up to 40 degrees.
 - A pier on a wall lies a little lower than the wall, so a short sloping boardwalk leads down to it. The boulders under it lie low.
