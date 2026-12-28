@@ -812,11 +812,11 @@ func have(place: String) -> Dictionary:
 ## SH1: the spaces taken in this store house, what is on its way there counted.
 func used(place: String) -> int:
 	on_road(place)
-	var n: int = _road_sp.get(place, 0)
+	StoreRules.ready()
 	var h := have(place)
-	for g: String in h:
-		if g != "":
-			n += h[g] * StoreRules.takes(g)
+	var n: int = _road_sp.get(place, 0) + int(h.get("", 0))    # (every crate one space, and the more for those that take more)
+	for g: String in StoreRules.cfg.space.takes:
+		n += int(h.get(g, 0)) * (StoreRules.takes(g) - 1)
 	return n
 
 

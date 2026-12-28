@@ -261,7 +261,10 @@ static func room(T: Dictionary, D: LiveDay, store: String, good: String, urgent 
 		rest.erase(key)
 	if there >= int(_range(S, good)[1]):
 		return 0
-	return fits(S, rest, store, good, there, D.used(store), _kept_now(S, D, store, good), urgent)
+	var used: int = D.used(store)
+	if used >= int(S.most) and (not urgent or used == int(S.most)):   # (full: nobody need count what is kept free)
+		return 0
+	return fits(S, rest, store, good, there, used, _kept_now(S, D, store, good) if used < int(S.most) else Vector2i.ZERO, urgent)
 
 
 ## The spaces that are free there, all goods together.
