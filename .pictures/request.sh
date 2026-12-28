@@ -1,5 +1,5 @@
-AT='/home/user/wt/wall'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/stonesb'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-stonesb'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/wall-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/o1.log' '/tmp/claude-0/s/694582732614/scratchpad/stonesb/pics.sh' 'o1' 'late' '--towns=0,1' '--views=162:-40:110,162:-40:40' '--hours=12,17')
