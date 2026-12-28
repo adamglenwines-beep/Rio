@@ -779,6 +779,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
 - An island the camera is away from is drawn as one coarse piece made by the game from the same ground file.
 - **A town on another island is founded by boat** (v1.91): the player loads a boat at a dock with stone, coin,
   food and settler families, and builds the new well on a spring; the load founds the town when it lands.
+  **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
+  it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
+  missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
