@@ -1,5 +1,4 @@
 shader_type spatial;
-#include "res://shaders/first_pass.gdshaderinc"
 // C2 (stone and quay run): the skin of broken rock (tools/bake_cliffs.gd, scripts/cliffs.gd). COLOR.r = how open this place is
 // (0 deep in a crack), COLOR.g = the block's own tone, COLOR.b = how much it is rock (0 at its edge, where it is under the ground).
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -31,7 +30,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	float far = smoothstep(far_from, far_to, length(CAMERA_POSITION_WORLD - wp));
 	vec3 flat_n = normalize((INV_VIEW_MATRIX * vec4(cross(dFdx(VERTEX), dFdy(VERTEX)), 0.0)).xyz);
 	vec3 n = normalize(wn);
@@ -61,6 +59,5 @@ void fragment() {
 	SPECULAR = 0.2;
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
 		EMISSION = c * rock_fill_other;
-	}
 	}
 }

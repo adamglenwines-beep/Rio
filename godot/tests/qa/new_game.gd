@@ -9,7 +9,6 @@ extends "res://tests/qa/stories.gd"
 const KEPT := {
 	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
-		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"own_stairs cfg",    # (N5)
 		"suits cfg", "place_ground cfg", "place_ground off", "gap_fills looks", "gap_fills cfg", "gap_plants plants", "gap_plants _hay", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
 		"card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
