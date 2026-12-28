@@ -510,11 +510,12 @@ func _changed(said_: String) -> void:
 	var again_ := false
 	var idle := {}                                             # trade -> families that have nowhere to work now
 	var small := {}                                            # trade -> there is one planted still, but nobody can work it
+	var all := PlotField.near_all()
 	for h in f.plots.houses:
 		if h.kind == "annex" or not h.has("near"):
 			continue
 		var was: Dictionary = h.near
-		var now := PlotField.near_dists(h.m)
+		var now := PlotField.near_dists(h.m, all)
 		h["near"] = now
 		var use := str(h.get("use", "home"))
 		if not Trades.planted(use) or float(was.get(Trades.cfg.trades[use].near, INF)) == float(now.get(Trades.cfg.trades[use].near, INF)) \
