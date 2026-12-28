@@ -109,7 +109,8 @@ def lay(G, kind, r):
         shade = r.uniform(0.80, 1.0); warm = r.uniform(-0.035, 0.035); shade = np.array((shade * (1 + warm), shade, shade * (1 - warm))); go = (r.random(), r.random()); y = np.array((0.0, 1.0, 0.0)); w = np.ptp(Q, axis=0)
         tub = kind == "wood" and many > 8 and len(fs) > 60 and w[0] > 0.2 and abs(w[0] - w[2]) < 0.1 * w[0] and w[1] > 0.12          # a round tub in one piece: its staves stand up
         basket = kind == "wicker" and len(fs) > 200 and e[1] > 0.8 * e[0] and np.ptp(Q[:, 1]) > 0.08; ring = ring and not tub; ax = y if basket or tub else s[2]; a1 = np.array((1.0, 0, 0)) if basket or tub else s[0]; a2 = np.cross(ax, a1)
-        rod = not ring and not basket and not tub and many > 6 and e[0] > 1.5 * e[1] and e[1] < 0.12
+        bent = np.mean([min(N[f[0]] @ N[f[1]], N[f[1]] @ N[f[2]], N[f[2]] @ N[f[0]]) < 0.995 for f in fs]) > 0.4       # (round, not a square post with worn edges)
+        rod = bent and not ring and not basket and not tub and many > 6 and e[0] > 1.5 * e[1] and e[1] < 0.2 and e[1] < 1.35 * e[2]
         if basket or ring or tub:
             D = P - mid; ang = np.arctan2(D @ a2, D @ a1) / TAU; far = np.hypot(D @ a1, D @ a2); wide = far[at].max()
         for f in fs:
@@ -125,17 +126,21 @@ def lay(G, kind, r):
                 k = max(1, round(TAU * wide / SIZE[kind][1])); uv = [(go[0] + P[i][1] / SIZE[kind][0], q * k) for q, i in zip(g, f)]; key = "v"
             elif ring:
                 k = max(1, round(TAU * wide / (WEAVE[0] if kind == "wicker" else SIZE[kind][0]))); width = SIZE[kind][1] if kind != "wicker" else 1
-                if kind == "wicker":
+                if kind == "wicker" and abs(n @ ax) > 0.9 and e[2] < 0.05 and max(far[i] for i in f) - min(far[i] for i in f) > 0.3 * wide:      # a woven floor
+                    uv = [((P[i] - mid) @ a1 / WEAVE[0], 1 - WEAVE[2] * (0.5 + (P[i] - mid) @ a2 / max(WEAVE[1], e[1]) * 0.96)) for i in f]; key = "f"
+                elif kind == "wicker":
                     uv = [(q * k + go[0], 0.095 + 0.07 * float(N[i] @ ax)) for q, i in zip(g, f)]; key = "r"
-                elif kind == "iron" and abs(n @ ax) > 0.7 and min(far[i] for i in f) < 0.5 * wide:
-                    uv = [(go[0] + float((P[i] - mid) @ a1) / width, go[1] + float((P[i] - mid) @ a2) / width) for i in f]; key = "d"
+                elif abs(n @ ax) > 0.7 and min(far[i] for i in f) < 0.5 * wide:
+                    uv = [(go[0] + float((P[i] - mid) @ a1) / SIZE[kind][0], go[1] + float((P[i] - mid) @ a2) / width) for i in f]; key = "d"
                 elif abs(n @ ax) > 0.7:
                     uv = [(q * k + go[0], go[1] + far[i] / width) for q, i in zip(g, f)]; key = "t"
                 else:
                     uv = [(q * k + go[0], go[1] + float((P[i] - mid) @ ax) / width) for q, i in zip(g, f)]; key = "r"
+            elif kind == "wicker" and e[1] > 0.2 and abs(n @ s[2]) > 0.9:      # a woven floor
+                uv = [((P[i] - mid) @ s[0] / WEAVE[0], 1 - WEAVE[2] * (0.5 + (P[i] - mid) @ s[1] / max(WEAVE[1], e[1]) * 0.96)) for i in f]; key = "f"
             elif kind == "wicker":
                 uv = [(go[0] + float((P[i] - mid) @ s[0]) / 0.65, 0.095 + 0.07 * float(N[i] @ s[1])) for i in f]; key = "c"
-            elif rod:                                                # a pole: the picture lies on it from two sides
+            elif rod and abs(n @ s[0]) < 0.75:                                                # a pole: the picture lies on it from two sides
                 uv = [(go[0] + float((P[i] - mid) @ s[0]) / SIZE[kind][0], go[1] + abs(math.atan2(N[i] @ s[2], N[i] @ s[1])) * e[1] / 2 / SIZE[kind][1]) for i in f]; key = "p"
             else:
                 end = abs(n @ s[0]) > 0.75; sx, sy = SIZE[kind]; k = 0 if end else 1 + int(abs(n @ s[2]) > abs(n @ s[1])); a = s[1] if end else s[0]; b = np.cross(n, a); b = b / np.linalg.norm(b) if np.linalg.norm(b) > 1e-6 else s[2]

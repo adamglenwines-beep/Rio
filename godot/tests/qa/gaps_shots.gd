@@ -1,7 +1,7 @@
 extends "res://tests/qa/gaps.gd"
 ## N14, N15: pictures of the filled gaps (PC renderer): each filling in a gap of its own, from Adam's usual height (-far), nearer (-near) and small for the button (-card);
 ## and the tool in use, with its small pictures beside the gap (tool.jpg).
-##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool,high,fade]
+##   --play --plotdraw --askplots --qa=res://tests/qa/gaps_shots.gd --qasave=late --out=<dir> [--fills=pots,court] [--only=far,near,card,tool,high,fade,close]
 
 ## Look at it from the side where one sees most of its ground past the houses. d = metres away, pitch = degrees down (steeper where the houses stand close).
 func see(own: Dictionary, d: float, pitch: float) -> void:
@@ -95,6 +95,30 @@ func run(m_) -> void:
 			see(own, shot[2], shot[1])
 			await QA.snap(m, "%s/%s-%s.jpg" % [out, own.fill, shot[0]])
 			print("Gaps: a picture %s %s: %d triangles, %d draw calls" % [own.fill, shot[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	if "close" in only:                                             # its crates, benches and tables from close by; the sun put by hand behind the one who looks, 40 degrees up (not a real hour)
+		var n := 0
+		for own in made:
+			for t in own.things:
+				if not str(t.p) in ["cafe_set", "bench_wood", "vegetable_crate", "crate_stack", "grape_basket", "handcart"]:
+					continue
+				var p := Vector3(t.at.x, float(t.y) + 0.35, t.at.y)
+				var best := [-1.0, 0.0]
+				for k in 24:
+					QA.look(m, p, k * 15.0, -32.0, 5.5)
+					m.cam.force_update_transform()
+					var free := 0.0 if f.house_between(p) else 1.0
+					free -= 0.004 * absf(wrapf(k * 15.0 - float(t.yaw) - 25.0, -180.0, 180.0))
+					if free > best[0]:
+						best = [free, k * 15.0]
+				QA.look(m, p, best[1], -32.0, 5.5)
+				m.cam.force_update_transform()
+				var w: Vector3 = m.cam.global_position - p
+				w = Vector3(w.x, 0, w.z).normalized().rotated(Vector3.UP, deg_to_rad(-35.0))
+				var at := (w * cos(deg_to_rad(40.0)) + Vector3.UP * sin(deg_to_rad(40.0))).normalized()
+				m.sun.look_at_from_position(m.sun.global_position, m.sun.global_position - at)
+				n += 1
+				await QA.snap(m, "%s/close-%d-%s.jpg" % [out, n, t.p])
+				print("Gaps: a picture close %s" % t.p)
 	if "shore" in only:                                             # the gap nearest to the sea, filled, with the shore before it
 		var by := all.duplicate()
 		var from_sea := func(g) -> float: return Array(g.poly).map(func(q): return Island.coast(q.x, q.y)).min()
