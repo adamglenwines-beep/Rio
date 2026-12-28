@@ -39,7 +39,7 @@ func houses() -> Array:
 
 ## The day's sum, as the field asks for it.
 func work() -> Dictionary:
-	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": Limits.of(book).limits, "reserves": {},
+	var town := {"houses": houses(), "services": [{"kind": "store_house", "at": STORE[0][1], "y": 0.0, "town": 0}] if imported else [], "lanes": [lane()], "stock": book.stock, "live": {"furniture": true}, "kept_in": Keeping.carried(book), "limits": Limits.of(book).limits, "reserves": Limits.of(book).reserves,
 		"live_stock": {"outside": {}, "on_stalls": {}, "doors": WorksLive.doors(T, true)}}
 	var r := Keeping.resting(book)
 	if not r.is_empty():
@@ -55,7 +55,7 @@ func plan(w: Dictionary) -> Dictionary:
 	var eff := func(a: Vector2, b: Vector2) -> float: return a.distance_to(b) + 5.0
 	GoodsLive.plan(0, w, P, at, {"store:0": STORE[0][1]}, func(_k, i): return "store:%d" % i, eff, func(_h, _g): return "")
 	StockLive.plan(T, w, P, book.stock, at.duplicate(), {"store:0": STORE[0][1]}, STORE, [], STORE[0][1], STORE[0][1], eff, func(_h, _g): return "", func(n): return Carrying.queue_most(n))
-	WorksLive.lay(T, w, P, STORE, eff, [], at.keys().map(func(k): return [k, at[k], "plot " + k]), {}, book, {})
+	WorksLive.lay(T, w, P, STORE, eff, [], at.keys().map(func(k): return [k, at[k], "plot " + k]), {}, book, Limits.of(book).reserves)
 	return P
 
 
@@ -139,10 +139,14 @@ func _init() -> void:
 	# 4. no timber: nothing is made, nobody has any; a little timber: only what it is enough for
 	fresh(0)
 	ok(int(day(1).made) == 0 and int(day(2).made) == 0, "no timber, no furniture")
-	fresh(15)                                                  # (8 stay for building)
+	fresh(15)
 	var few := int(day(1).made) + int(day(2).made) + int(day(3).made)
-	ok(few == 3 and int(book.stock.wood) >= 8, "fifteen timber: three pieces, and the rest stays for building (%d, %d)" % [few, int(book.stock.wood)])
-	# 4b. LIM1: how much timber there is changes nothing (but for the last 8): they make until 20 lie there, then rest and say so, and begin again when some were taken
+	ok(few == 6 and int(book.stock.wood) + LiveFish.there(T).get("wood", 0) == 3, "fifteen timber: six pieces; none is kept back for building (LIM1) (%d, %d)" % [few, int(book.stock.wood)])
+	fresh(15)
+	book["reserves"] = {"wood": 8}
+	few = int(day(1).made) + int(day(2).made) + int(day(3).made)
+	ok(few == 3 and int(book.stock.wood) >= 8, "with the player's own \"Keep back\" of 8: three pieces, and 8 timber stay (%d, %d)" % [few, int(book.stock.wood)])
+	# 4b. LIM1: how much timber there is changes nothing: they make until 20 lie there, then rest and say so, and begin again when some were taken
 	homes = 2
 	for wood in [50, 400]:
 		fresh(wood)
