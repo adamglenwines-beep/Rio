@@ -70,7 +70,8 @@ func run(m) -> void:
 	print("PC test: surf: %d houses, %d families; he can zoom out to %.0f m" % [m.field.plots.houses.size(), Towns.ids().reduce(func(a, t): return a + Play.families(int(t)), 0), c.dist_max])
 	var views := {"usual": 60.0, "close": 22.0, "high": 120.0, "out": float(c.dist_max)}
 	for vn in QA.arg("views", "usual" if part == "people" else "usual,close,high,out").split(","):
-		c.set_view({"target": spot, "yaw": 75.0, "pitch": -36.0, "dist": views[vn], "fov": 45.0})
+		var yaw := 75.0 if vn != "close" else _clear_side(spot, views[vn])
+		c.set_view({"target": spot, "yaw": yaw, "pitch": -36.0, "dist": views[vn], "fov": 45.0})
 		Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.42     # about ten in the morning
 		await _view(vn)
 	Growth.speed = "paused"
@@ -78,6 +79,26 @@ func run(m) -> void:
 	print("PC test: surf: done")
 	await tree.create_timer(1.0).timeout
 	OS.kill(OS.get_process_id())
+
+
+## Close by a roof between the eye and the well would fill half the picture: of eight sides, the one with the most room between that line and the nearest house.
+func _clear_side(spot: Vector3, dist: float) -> float:
+	var at := []
+	var todo := [main]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		if n is Node3D and (n.has_node("Wall0") or n.has_node("Roof")): at.append(Vector2(n.global_position.x, n.global_position.z))
+		else: todo.append_array(n.get_children())
+	var best := 75.0
+	var most := -1.0
+	for k in 8:
+		main.cam.set_view({"target": spot, "yaw": 75.0 + 45.0 * k, "pitch": -36.0, "dist": dist, "fov": 45.0})
+		var eye := Vector2(main.cam.global_position.x, main.cam.global_position.z)
+		var room := 1.0e6
+		for h in at: room = minf(room, h.distance_to(Geometry2D.get_closest_point_to_segment(h, eye, Vector2(spot.x, spot.z))))
+		if room > most + 0.01: most = room; best = 75.0 + 45.0 * k
+	print("PC test: surf: close by he looks from %.0f degrees: the nearest of %d houses is %.0f m from the line" % [best, at.size(), most])
+	return best
 
 
 # ---------------------------------------------------------------- one view
