@@ -283,4 +283,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.496 | Every good is carried: stacks at a building site | [a site, and timber on the map](../docs/progress/adam-feedback-2026-12-28/o11-9-site.jpg) | Nothing planned |
 | v1.497 | Dock card, Routes page; production screen | [routes](../docs/progress/adam-feedback-2026-12-28/ui1-routes.jpg), [new route](../docs/progress/adam-feedback-2026-12-28/ui1-new-route.jpg), [production beside your picture](../docs/progress/adam-feedback-2026-12-28/ui2-production-beside-mockup.jpg) | A wider gap between title and tabs, a bigger "Short by" number |
 | v1.498 | Dock card, Boats page | [boats](../docs/progress/adam-feedback-2026-12-28/ui5-boats.jpg), [explore](../docs/progress/adam-feedback-2026-12-28/ui5-explore.jpg), [order](../docs/progress/adam-feedback-2026-12-28/ui5-order.jpg) | More room between boats that lie close together near the harbour |
+| v1.499 | Potted plants | [old and new](../docs/progress/adam-feedback-2026-12-28/plants-old-and-new.jpg), [in town](../docs/progress/adam-feedback-2026-12-28/plants-in-town.jpg) | Softer reds |
 <!-- looks rows end -->
