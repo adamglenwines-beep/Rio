@@ -13,7 +13,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **CLOTHES:** pictures of old Ligurian clothing, saved for possible extra villagers. Added 1:50 pm. To talk over.
 - **TREES:** added after 1:02 pm. He does not love the tree models and asked who has solved this. Research only, to talk over.
 - **PLACE:** three ideas of Adam's for placing buildings, 1:49 pm. To talk over.
-- **NOW:** a "Deliver now" button, seen in Whiskerwood. Adam skipped it for this run, 3:12 pm. To talk over.
+- **NOW:** dropped. Adam said no to a "Deliver now" button, 28 Dec, 10:55 pm.
 - **BREAK:** breakwalls: calm water behind them, piers off them, and curves. Adam's four points, 3:35 pm, added at his word 3:44 pm. He wants them; the details are to talk over.
 - **LOOK:** closing the gap to Manor Lords and to Adam's new target picture. Four steps, two of them new (GROUND and PATTERNS). Added at his word, 4:36 pm. To talk over.
 - **HANDCART:** dockworkers get hand carts, 5 a trip, not up stairs. Adam's idea, 28 Dec, about 6 pm. To talk over.
@@ -48,7 +48,6 @@ something went wrong, and a late game with little left to do.
 | - | **STEPS** · Stairs and ramps are built, not dropped in | Pegs and rope first, then stone by stone | 1 to 2 rounds |
 | - | **PLACE** · Easier placing of buildings | Choose the level; right-click to visit; green arrows to the others | 1 to 2 rounds |
 | - | **BREAK** · Better breakwalls | Calm bay behind, piers off it, curved or straight | 2 to 4 rounds |
-| - | **NOW** · A "Deliver now" button | Send what is ready off early, by hand | Less than 1 round |
 | - | **HANDCART** · Hand carts for the dockworkers | 5 a trip, but not up stairs | About 1 round |
 | - | **WANTS** · Needs and wants | Needs move a family up; wants pay more tax and show as wealth | Not known yet |
 | - | **GROVES** · Olives two ways, and slow trees | Salted olives and oil; lemons 1 year, vines 3 | 1 to 2 rounds |
@@ -383,13 +382,8 @@ which would be worse. So point 3 is the heart of it.
 
 ---
 
-## To talk over: NOW · A "Deliver now" button
-**Not a go to build.** Adam, 28 Dec, 3:12 pm: "Skip deliver now for now anyway, add to next repo to discuss".
-
-1. **What it is:** in Whiskerwood every maker's card has a "Deliver now" button. It sends what is ready off at once and does not wait until the maker is full.
-2. **Why it may be useful here:** from SH1 on, carriers wait for a full load when they fill a store. Sometimes he may want the last few stones right now.
-3. **Why it may not be needed:** SH1 already lets them go early when the store has none left, when food would spoil that night, or when the maker has no room. Building sites are not made to wait.
-4. **Claude's pick:** play with SH1 first. Add the button only if he finds himself waiting for a load.
+## NOW · A "Deliver now" button: dropped
+**No** (Adam, 28 Dec, 10:55 pm: "No to the Deliver Now button"). Do not build it and do not ask again.
 
 ---
 
@@ -618,9 +612,6 @@ Light was always near the top of his list, so Claude thinks this gains more than
 19. (Answered: from anywhere, inside, outside and the end.)
 20. Do the waves always come from the same side, or may that change one day? Always the same is simpler, and he can plan for it.
 
-**NOW**
-18. After playing with full loads (SH1): did you ever want to send something off by hand?
-
 **CLOTHES**
 17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
 
@@ -644,3 +635,4 @@ Light was always near the top of his list, so Claude thinks this gains more than
 - 28 Dec, 10:36 pm. LOOK and NUDGE: "add to do the looks and just really make what decisions it can."
 - 28 Dec, 10:37 pm. LOOK and TREES: one round first; a second or third when the rest of the list is done and he has not said stop.
 - 28 Dec, 10:54 pm. PLACE, STEPS, BREAK, HANDCART and the unseen half of WHY: "Add anything that has enough information onto the end of code's run sheet for tonight." They are in Part W of the running list.
+- 28 Dec, 10:55 pm. NOW: "No to the Deliver Now button."
