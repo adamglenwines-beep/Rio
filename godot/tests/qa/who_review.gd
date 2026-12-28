@@ -1,7 +1,7 @@
 extends RefCounted
 ## O12, the fresh reviewer: what a player does in the middle of something else, with a real mouse and real keys on the late town: "Deliver to" open and then a tool, a card, a good, another town, a deleted house;
 ## the view dragged and zoomed with the mouse on a pill or a mark; everybody forbidden on the way to a nearer stall and allowed again; a cart shed that goes; cards of carriers with two boats at one quay.
-##   xvfb-run ... godot --path godot --rendering-driver opengl3 ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/who_review.gd [--only=goods,open,pills,near]
+##   xvfb-run ... godot --path godot --rendering-driver opengl3 ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/who_review.gd [--only=goods,open,pills,near,card]
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f: PlotField
@@ -38,7 +38,7 @@ func run(m_) -> void:
 		f.live_replan(t)
 	hand.tid = tid
 	f.show_town(tid)
-	for p in QA.arg("only", "goods,open,pills,near").split(","):
+	for p in QA.arg("only", "goods,open,pills,near,card").split(","):
 		await call("_" + p)
 	print("QA who_review: done, %d checks, %d faults" % [n, bad + hand.bad])
 	m.get_tree().quit(1 if bad + hand.bad > 0 else 0)
@@ -266,3 +266,31 @@ func _day(house: String, stall: String, good: String) -> Array:
 	for q in LiveFish.towns[tid].places.get("land:" + house, []):
 		out[2] += int(q[0])
 	return out
+
+
+## A tall card that reaches into the corner of the small sea map: its + still takes the click.
+func _card() -> void:
+	var store = null
+	for s in f.services:
+		if int(s.get("town", 0)) == tid and store == null and str(s.kind) == "store_house" and not s.has("site"):
+			store = s
+	var key := Carrying.key_service(store.at)
+	var was := int(Carrying.locks(Towns.book(tid)).get(key, 0))
+	await hand._look(store.at, 30.0)
+	await hand._frames(20)
+	f._ground_under(Vector2(800, 450))
+	await hand._click(m.get_viewport().get_camera_3d().unproject_position(Vector3(store.at.x, f.height(store.at.x, store.at.y) + 1.0, store.at.y)))
+	await hand._frames(5)
+	var plus = f.picker.find_child("MuleMore", true, false)
+	if not _ok(plus != null, "the store house's card has a + for mules"):
+		return
+	var sea: Rect2 = m.sea_map_panel.get_global_rect()
+	m.sea_map_panel.global_position += plus.get_global_rect().get_center() - sea.get_center()   # the worst case: the map right where the + is
+	await hand._frames(3)
+	await hand._click(plus.get_global_rect().get_center())
+	await hand._frames(5)
+	_ok(int(Carrying.locks(Towns.book(tid)).get(key, 0)) == was + 1, "a + under the small sea map takes the click")
+	f.close_picker()
+	await hand._frames(3)
+	_ok(m.sea_map_panel.is_visible_in_tree(), "and the small map is back when the card is closed")
+	m.sea_map_panel.global_position = sea.position

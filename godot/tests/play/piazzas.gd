@@ -608,6 +608,8 @@ func _b5_test() -> void:
 		if plus != null:
 			how += " (%d mules, %d locked elsewhere, the + %s at %s of %s)" % [game.field.town_mules(tid), Carrying.locked_count(b), "is off" if plus.disabled else "is on", str(plus.get_global_rect()), str(game.get_viewport().get_visible_rect().size)]
 		if game.field.picker.visible and await _in_press("MuleMore", game.field.picker):
+			var over := game.get_viewport().gui_get_hovered_control()
+			how += "; the pointer is over %s; the + is now %s" % [str(over.get_path()).right(90) if over != null else "nothing", str(plus.get_global_rect()) if is_instance_valid(plus) else "drawn again"]
 			c1 = int(Carrying.locks(b).get(Carrying.key_service(sa), 0)) == 1
 			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(Carrying.locks(b).get(Carrying.key_service(sa), 0))]
 		await _b5_shot("8-mule")
