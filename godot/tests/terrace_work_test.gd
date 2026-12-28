@@ -140,7 +140,7 @@ func _init() -> void:
 	# ---- a day of two sites
 	Terraces.reset()
 	w = Terraces.begin(P, {"town": 0, "site": HarbourSite.begin({"stone": 7})})
-	var came := HarbourSite.day([w.site], {"stone": 5}, {"stone": 5, "wood": 0}, func(_s, _g, n): return n, ["terrace wall"])
+	var came := HarbourSite.day([w.site], {"stone": 5}, {"stone": 5, "wood": 0}, ["terrace wall"])
 	ok("what the town can spare comes to it", int(came[0].stone) == 5)
 	ok("its card", HarbourSite.card(w.site, "terrace wall", "Cala", "rest").ends_with("rest"))
 	# ---- the drawing knows which stone is whose

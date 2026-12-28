@@ -327,15 +327,6 @@ static func pay_goods(cost: Dictionary, stock: Dictionary, why := "new_home", pu
 	return true
 
 
-## How fast a house goes up, as a share of the plain speed (G7): the materials are carried to
-## the site by families with no job. With carriers_wanted of them it is the plain speed; with
-## fewer it is slower, never under no_carrier_speed (the family carries for itself).
-static func carry_speed(jobless: int) -> float:
-	ready()
-	var C: Dictionary = cfg.home_cost
-	return clampf(float(jobless) / maxf(1.0, float(C.carriers_wanted)), float(C.no_carrier_speed), 1.0)
-
-
 ## Take one plot's approval back (F3: a building placed on it with the player's say-so).
 static func unapprove(h: Dictionary) -> void:
 	_take_back(h)
