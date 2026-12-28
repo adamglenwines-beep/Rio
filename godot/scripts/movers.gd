@@ -7,6 +7,8 @@ extends RefCounted
 ## v1.277: times are seconds since dawn at the slow speed (Coin.clock), not hours: the night's hours pass quickly, and
 ## nobody should run because of it. The hours in movers.json are turned into seconds by secs().
 
+const OwnStairs := preload("res://scripts/own_stairs.gd")
+
 static var cfg := {}
 static var pace := 1.0                 # v1.277: Menu, Movers: slower or faster than movers.json's speed
 
@@ -49,15 +51,6 @@ static func secs(hour: float) -> float:
 ## The way from a to b along the lanes of `hh` (a Households whose lanes are set), door to door:
 ## the least-effort path over the lane points (Dijkstra). Empty if no lane joins them.
 static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> PackedVector2Array:
-	var Da := hh.door_at(a)                                   # KA9: to the door of a building on a quay, and out of it
-	var Db := hh.door_at(b)
-	if Da.size() + Db.size() > 0:
-		var w := route(hh, a if Da.is_empty() else Da[1], b if Db.is_empty() else Db[1], max_grade)
-		if w.size() > 1 and not Da.is_empty():
-			w.insert(0, Da[2])
-		if w.size() > 1 and not Db.is_empty():
-			w.append(Db[2])
-		return w
 	var ya := hh.y_of(a)                                     # W1: at the height they stand (0 before)
 	var As: Array = hh.hooks(a, ya)                          # R3: on to every lane network in reach, at both ends
 	var Bs: Array = hh.hooks(b, hh.y_of(b))
@@ -76,9 +69,17 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 		return PackedVector2Array()
 	var rev := PackedVector2Array([b])
 	var j := int(B[0])
+	var over := PackedInt32Array()                              # N5b: over stairs he placed, where that is hardly further
+	if not OwnStairs.ends.is_empty() and max_grade < 0.0:
+		over = OwnStairs.way_over(hh, As, hh.own_hooks(Bs, b), be, a, b)
+	if not over.is_empty():
+		j = over[0]
 	rev.append_array(hh.between(b, j, Bs))                      # P1: round the water, where the straight way to the lane is not dry
 	var first := j
-	while j >= 0:
+	for i in over:
+		rev.append(hh._p[i])
+		first = i
+	while over.is_empty() and j >= 0:
 		rev.append(hh._p[j])
 		first = j
 		j = prev[j]

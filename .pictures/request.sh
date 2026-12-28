@@ -1,5 +1,5 @@
-AT='/home/user/wt/onquay'
-DATA=''
-LIMIT=3000
+AT='/home/user/wt/walkstairs'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/onquay/p-curved.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/on_quay.gd' '--shapes=curved' '--out=/tmp/claude-0/s/694582732614/scratchpad/onquay/pics')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/walkstairs/new1.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-walkstairs' 'godot' '--headless' '--path' 'godot' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stairs_walkers.gd' '--qasave=late')

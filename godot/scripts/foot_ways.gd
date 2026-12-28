@@ -297,6 +297,7 @@ func shorter(a: Vector2, b: Vector2, way: PackedVector2Array) -> PackedVector2Ar
 		return way
 	var hh := f.households
 	var by_lanes := maxf(Track.effort_of(way, heights(way)), Households.over(hh.tree_from(a, hh.y_of(a))[0], hh.own_hooks(hh.hooks(b, hh.y_of(b)), b)))   # (as they chose it: every metre off the lanes counts double there too)
+	by_lanes /= f.stairs().liked(way)                             # (N5b: stairs he placed are taken here too where they are hardly further)
 	if d * float(cfg.round.metre) >= by_lanes or _on_deck(a) and not _on_ramp(a):
 		return way
 	var walls := _walls_in(Rect2(a, Vector2.ZERO).expand(b).grow(float(cfg.round.beyond)), a, b)

@@ -651,8 +651,6 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 	for g: Array in W.flights:                                     # the steps, ramps, piers there are
 		if box.intersects(g[0]) and (wide if g[2] != "pier" else [stand]).any(func(q): return Own.meet(q, g[1])):
 			return g[2]
-	if F.on == "quay" and OnQuay.at_head(f, E.of, top, way, float(F.half)):   # KA9
-		return "building"
 	if F.on in ["pad", "quay"]:                                    # where a road or another floor comes in level nobody needs any
 		var side := way.orthogonal() * float(F.half)
 		for g in A.gates_of(A.number(E.of.at)):
@@ -759,8 +757,31 @@ func standing() -> Array:
 				if (st[2] as Vector2).distance_to(m.at) < float(Own.cfg.moved) and (st[3] as Vector2).dot(m["in"]) > 0.99:
 					var C: Dictionary = Levelling.cfg
 					var n := int(st[4])
-					out.append({"own": m, "top": st[2], "way": st[3], "half": float(C.step_width) * 0.5, "long": n * float(C.step_tread), "n": n, "y": float(s.pad_y), "low": float(s.pad_y) - n * float(C.step_rise)})
+					out.append({"own": m, "top": st[2], "way": st[3], "half": float(C.step_width) * 0.5, "long": n * float(C.step_tread), "n": n, "y": float(s.pad_y), "low": float(s.pad_y) - n * float(C.step_rise), "pts": [st[2], st[0]], "ys": [float(s.pad_y), float(st[1])]})
 	return out
+
+
+## N5b: where each begins and ends on the walking map, for who chooses a way (OwnStairs.way_over); the ramps he made of them too.
+func tell_ends() -> void:
+	Own.ends = []
+	if Own.made.is_empty():
+		return
+	for F in standing():
+		Own.ends.append([F.pts[0], float(F.ys[0]), F.pts[-1], float(F.ys[-1])])
+	for r in f.ramps().on_ground():
+		if r.has("own") or Own.made.any(func(m): return m.on == "pad" and (r.was.head as Vector2).distance_to(m.at) < float(Own.cfg.moved)):
+			Own.ends.append([r.pts[0], float(r.ys[0]), r.pts[-1], float(r.ys[-1])])
+
+
+## How much longer than another this way may be and still be the one they take: more than 1 where it goes over stairs of his.
+func liked(way: PackedVector2Array) -> float:
+	if Own.ends.is_empty():
+		return 1.0
+	for F in standing():
+		for i in way.size() - 1:
+			if Geometry2D.segment_intersects_segment(way[i], way[i + 1], F.top + F.way * float(F.long) * 0.5 - F.way.orthogonal() * float(F.half), F.top + F.way * float(F.long) * 0.5 + F.way.orthogonal() * float(F.half)) != null:
+				return 1.0 + float(Own.cfg.prefer.share)
+	return 1.0
 
 
 # ------------------------------------------------------------------ the tool

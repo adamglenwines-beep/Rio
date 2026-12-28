@@ -21,6 +21,7 @@ static func words(k: String) -> String:
 
 
 static func reset() -> void:
+	ends = []
 	if not made.is_empty():
 		made = []
 		Ramps.version += 1
@@ -63,6 +64,88 @@ static func from_save(list) -> void:
 
 static func stone_for(steps: int) -> int:
 	return maxi(1, ceili(steps * float(cfg.stone_per_step) - 0.01))
+
+
+# ------------------------------------------------------------------ N5b: people like to take them
+
+## The head and the foot of each on the walking map as it is now: [[spot, height, spot, height], ...]. PlotField.walk_facts writes it; empty = he has none, and nothing here costs anything.
+static var ends := []
+
+
+## Who may walk over one of them does, where that is hardly further ("prefer" in stairs.json: at most so much more effort than the shortest way, `least`): the points of that way, last one first as
+## Movers.route wants them, or [] = the shortest way it is. froms, tos: the ways on to the lanes at both ends (Households.hooks). Never down one and back up beside it: no spot comes twice.
+static func way_over(hh: Households, froms: Array, tos: Array, least: float, a: Vector2, b: Vector2) -> PackedInt32Array:
+	var most := minf(least * (1.0 + float(cfg.prefer.share)), least + float(cfg.prefer.most))
+	var some := []                                             # [effort, the tree from where he comes on to it, that from where he leaves it, there, there]
+	for F in _on_map(hh):
+		var way := (F[2] as Vector2).distance_to(F[3])
+		if minf(a.distance_to(F[2]) + b.distance_to(F[3]), a.distance_to(F[3]) + b.distance_to(F[2])) + way > most:   # (no way is shorter than the straight one)
+			continue
+		for up in 2:
+			var on: Array = F[4 + up]
+			var off: Array = F[5 - up]
+			var e := Households.over(on[0], froms) + float(on[0][F[1 - up]]) + Households.over(off[0], tos)
+			if e <= most:
+				some.append([e, on, off, F[up], F[1 - up]])
+	some.sort_custom(func(x, y): return x[0] < y[0])
+	for s in some:
+		if s[0] <= least + 0.01:                                   # (the shortest way goes over one as it is)
+			return PackedInt32Array()
+		var out := _back(s[2], tos)                                # from where he goes to the end of the steps ...
+		out.append_array(_chain(s[1][1], s[4]).slice(1))                    # ... over them ...
+		var first := _back(s[1], froms)                            # ... and back to where he comes from
+		first.reverse()
+		out.append_array(first.slice(1))
+		var was := {}
+		for i in out:
+			was[i] = true
+		if was.size() == out.size():
+			return out
+	return PackedInt32Array()
+
+
+## The points from the best of `hooks` back to where the tree began.
+static func _back(tree: Array, hooks: Array) -> PackedInt32Array:
+	var best := -1
+	var be := INF
+	for hk in hooks:
+		if float(tree[0][int(hk[0])]) + float(hk[1]) < be:
+			be = float(tree[0][int(hk[0])]) + float(hk[1])
+			best = int(hk[0])
+	return _chain(tree[1], best)
+
+
+static func _chain(prev: PackedInt32Array, i: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	while i >= 0:
+		out.append(i)
+		i = prev[i]
+	return out
+
+
+## Each on this map: [the point at its head, at its foot, where that is, where that is, all ways from its head, all from its foot] (Households.spread: two searches for each, kept with the map).
+static func _on_map(hh: Households) -> Array:
+	var key := "own %d" % ends.hash()
+	if not hh._kept.has(key):
+		var out := []
+		for e in ends:
+			var i := _point(hh, e[0], e[1])
+			var j := _point(hh, e[2], e[3])
+			if i >= 0 and j >= 0 and i != j and hh._net[i] == hh._net[j]:
+				out.append([i, j, hh._p[i], hh._p[j], hh.spread([[i, 0.0]]), hh.spread([[j, 0.0]])])
+		hh._kept[key] = out
+	return hh._kept[key]
+
+
+static func _point(hh: Households, at: Vector2, y: float) -> int:
+	var best := -1
+	var bd := 1.2
+	for i in hh._points_near(at, float(Households.cfg.effort.max_off_lane)):
+		var d := hh._p[i].distance_to(at) + absf(hh._y[i] - y)
+		if d < bd:
+			bd = d
+			best = i
+	return best
 
 
 ## The strip of ground a flight takes, wider and longer by `more`.
