@@ -385,7 +385,7 @@ static func head_two(parent: Node, title: String, beside: String, under: String,
 	var low := row(v, 10)
 	var u := label(low, under.to_upper(), 17, "700", "gold")
 	var whole := font("800", true).get_string_size(title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + font("italic").get_string_size(beside, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 10.0
-	var b := label(top if whole <= wide - 62.0 else low, beside, 18, "italic", "tab")
+	var b := label(top if whole <= wide - 80.0 else low, beside, 18, "italic", "tab")
 	b.name = "CardTown"
 	b.clip_text = true
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
