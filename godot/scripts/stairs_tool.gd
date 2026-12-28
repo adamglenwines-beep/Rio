@@ -651,8 +651,6 @@ func _why(F: Dictionary, E: Dictionary) -> String:
 	for g: Array in W.flights:                                     # the steps, ramps, piers there are
 		if box.intersects(g[0]) and (wide if g[2] != "pier" else [stand]).any(func(q): return Own.meet(q, g[1])):
 			return g[2]
-	if F.on == "quay" and OnQuay.at_head(f, E.of, top, way, float(F.half)):   # KA9
-		return "building"
 	if F.on in ["pad", "quay"]:                                    # where a road or another floor comes in level nobody needs any
 		var side := way.orthogonal() * float(F.half)
 		for g in A.gates_of(A.number(E.of.at)):

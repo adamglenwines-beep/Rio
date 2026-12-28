@@ -1179,17 +1179,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
-## v1.491 · Buildings on a quay
-- 24 kinds of building from the Build menu can now stand on a quay (the few that cannot are listed below). It stands flat on the paving, wholly on it, with its door to the wider side.
-- Point anywhere on the quay: the building goes to the nearest spot with room, at most 6 m away. The ghost shows that spot, with a bar at the door. R and T turn it.
-- Kept free: 2.2 m along the water, steps, ramps, piers, the way to the lane, the spot where goods come and go, and the paving before every door. Where it does not fit, the ghost says why in a few words.
-- Stalls and the osteria need no piazza there. A trade post still wants a dock within 45 m.
-- People and carriers walk round what stands on the quay and stop at the door. Your own stairs and these buildings keep off each other, whichever comes first.
-- A quay with a building on it cannot be taken away: delete the building first. Nothing is lost.
-- **Not on a quay:** houses; wells (they stand on a spring); piazzettas, the boatyard, outposts and salt pans (they need their own ground); docks, piers, breakwalls, boat ramps and dockhouses (they start from the shore or the quay's edge).
-- The two churches need a quay about 17 m deep, and the ghost says so on a smaller one.
-- **Checks:** `on_quay_test`; `tests/qa/on_quay.gd` puts all of them on a straight, a curved and a cornered quay with real clicks, then saves and loads.
-
 ## v1.490 · Stairs you place yourself
 - **Logistics in the bottom bar has a second button: Stairs.** Point at the edge of raised ground (a piazza, a quay, a road or a terrace) and the steps show before you click: green with the
   number of steps and the price in stone, or red with the reason ("A building is in the way.", "The sea is below."). A click builds them at once.
