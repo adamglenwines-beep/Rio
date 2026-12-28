@@ -1,5 +1,5 @@
 AT='/home/user/wt/house'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-house'
-LIMIT=1500
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/house/far-small.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/house_card.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/house/small')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/house/far-times.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/house/turns.sh' '4' 'house_times.gd')
