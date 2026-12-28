@@ -141,8 +141,7 @@ func _settle() -> void:
 
 func _all() -> Dictionary:
 	var out := {}
-	var files: Array = Array(DirAccess.get_files_at("res://scripts/")) + Array(DirAccess.get_files_at("res://scripts/field/")).map(func(x): return "field/" + x)   # (S2: the field's files too)
-	for p: String in files:
+	for p in DirAccess.get_files_at("res://scripts/"):
 		if not p.ends_with(".gd"):
 			continue
 		var path := "res://scripts/" + p
@@ -154,7 +153,7 @@ func _all() -> Dictionary:
 			src[path] = names
 		var sc: GDScript = load(path)
 		for n in src[path]:
-			out["%s %s" % [p.get_file().get_basename(), n]] = _short(sc.get(n))
+			out["%s %s" % [p.get_basename(), n]] = _short(sc.get(n))
 	var who := {"plots": f.plots, "families": f.households, "lane stone": f.lane_stone, "quays": f.quays(), "game": m}
 	_with_script(m, who)                                      # the field, the screens, the trees, the carts and people, the ground cover ...
 	for w in who:
