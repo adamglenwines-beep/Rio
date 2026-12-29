@@ -31,10 +31,14 @@ func _init() -> void:
 	var walked := func(p: float, q: float) -> float: return (q - p) * 40.0
 	var L := [_ld("child", "c2:zone:1:1", "land:zone:1:1"), _ld("person", "p1:zone:1:1", "land:zone:1:1"), _ld("person", "p1:zone:2:1", "home:zone:2:1"), _ld("mule", "mule:0:1", "land:zone:1:1")]
 	var P := Abreast.places([L, []], walked, N)
-	ok(P.size() == 1 and P[["c2:zone:1:1", 9.0]] == 2, "a man and his child: he as if alone, the child beside him, half a step behind")
+	ok(P[["p1:zone:1:1", 9.0]] == 0 and P[["p1:zone:2:1", 9.0]] == 0 and P[["c2:zone:1:1", 9.0]] == 2, "a man and his child: he as if alone, the child beside him, half a step behind")
 	L.reverse()
 	ok(Abreast.places([[], L], walked, N) == P, "the same places whatever the order of the list")
-	ok(Abreast.places([[_ld("person", "p1:a", "home:a", 9.0), _ld("person", "p1:a#wood", "home:a", 9.5)]], walked, N).is_empty(), "who sets out much later walks as if alone")
+	ok(Abreast.places([[_ld("person", "p1:a", "home:a", 9.0), _ld("person", "p1:a#wood", "home:a", 9.5)]], walked, N).values() == [0, 0], "who sets out much later walks as if alone")
+	var M := Abreast.places([[_ld("person", "p1:zone:1:4", "store:3"), _ld("child", "c2:zone:2:1", "store:3"), _ld("person", "p1:zone:2:1", "store:3"), _ld("person", "p1:zone:3:1", "store:3")]], walked, N)
+	var man := Abreast.spot(M[["p1:zone:2:1", 9.0]], 0.9, 0.65)
+	var his := Abreast.spot(M[["c2:zone:2:1", 9.0]], 0.9, 0.65)
+	ok(Vector2(man[0] - his[0], man[1] - his[1]).length() < 1.2, "men of other houses at the same door do not come between a man and his child: %s, %s" % [man, his])
 	# whoever leaves one door within a few steps of others, in any number, is clear of them all
 	for seed_ in 60:
 		var rng := RandomNumberGenerator.new()

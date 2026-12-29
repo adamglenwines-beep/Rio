@@ -7,7 +7,7 @@ extends RefCounted
 const FOLK := ["person", "child", "shopper"]
 
 
-## Who sets out together, of all these loads and ways back: [carrier, when he left] -> his place in the group (spot). The same places whatever the order of the lists; who is alone is not in it.
+## Who sets out together, of all these loads and ways back: [carrier, when he left] -> his place in the group (spot). The same places whatever the order of the lists.
 ## walked: (hour, hour) -> how many metres one walks between the two. N: data/live_view.json (child_behind_m, abreast).
 static func places(lists: Array, walked: Callable, N: Dictionary) -> Dictionary:
 	var behind := float(N.child_behind_m)
@@ -18,24 +18,21 @@ static func places(lists: Array, walked: Callable, N: Dictionary) -> Dictionary:
 		for ld: Dictionary in L:
 			if str(ld.get("who", "")) in FOLK:                    # (the families of one house, "home:zone:4:7/0" and "/1", come out of one door)
 				var id := str(ld.get("carrier", ld.get("id", "")))
-				(doors.get_or_add(str(ld.from).get_slice("#", 0).get_slice("/", 0), {}) as Dictionary)[[id, ld.left]] = [float(ld.left), str(ld.who) == "child", id]
+				(doors.get_or_add(str(ld.from).get_slice("#", 0).get_slice("/", 0), {}) as Dictionary)[[id, ld.left]] = [float(ld.left), id.get_slice("#", 0).substr(id.find(":") + 1), str(ld.who) == "child", id]
 	var out := {}
 	for door: String in doors:
 		var D: Dictionary = doors[door]
-		if D.size() < 2:
-			continue
 		var keys := D.keys()
-		keys.sort_custom(func(a, b): return D[a] < D[b])          # (the first to leave first; a grown-up before a child)
+		keys.sort_custom(func(a, b): return D[a] < D[b])          # (the first to leave first; then house by house, a grown-up before the child: so a child has its place beside its own)
 		var near: Array = []                                    # those just before him: [when, metres behind, to the side, key, his place]
 		for key: Array in keys:
 			var e: Array = D[key]
 			near = near.filter(func(q): return float(walked.call(q[0], e[0])) < float(N.abreast.near_m))
 			if near.is_empty():
-				near.append([e[0], behind if e[1] else 0.0, 0.0])   # (alone so far; a child on its own walks as it always did, a little behind)
-				if e[1]:
-					out[key] = 1
+				near.append([e[0], behind if e[2] else 0.0, 0.0])   # (alone so far; a child on its own walks as it always did, a little behind)
+				out[key] = 1 if e[2] else 0
 				continue
-			for p: int in ([2, 1] if e[1] else [0, 2, 1]) + range(3, 24):
+			for p: int in ([2, 1] if e[2] else [0, 2, 1]) + range(3, 24):
 				var s := spot(p, behind, side)
 				if near.all(func(q): return Vector2(float(walked.call(q[0], e[0])) + s[0] - q[1], s[1] - q[2]).length() >= clear):
 					near.append([e[0], s[0], s[1]])

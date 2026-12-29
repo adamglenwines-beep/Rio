@@ -712,7 +712,7 @@ func _camera(dt: float) -> void:
 						break
 					_lean = lean
 				var k := _clear_with(x, best, fast, _lean) if x != was else n
-				if k > n:
+				if k > (n * 1.3 if x * was < 0.0 else float(n)):   # (PAIR1: on its way up it does not turn round for a little)
 					n = k
 					_lift = x
 				if n >= all:

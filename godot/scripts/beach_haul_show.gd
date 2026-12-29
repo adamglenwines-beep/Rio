@@ -567,7 +567,13 @@ func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: f
 ## The walk of one of the two (y: the ground under him; steps = rounds of it) and his work at the crank, mixed: crank = 0 walks .. 1 turns; at_boat = 1 stands at the boat (as _figure left him) .. 0.
 func _walks(who: String, p: Vector2, looks: Vector2, steps: float, crank: float, at_boat: float, y: float) -> void:
 	var mi: MeshInstance3D = _who[who]
-	mi.set_instance_shader_parameter("walk", Vector3(row_of("stroll", fposmod(steps, 1.0)), row_of("crank", fposmod(turned_so_far(), 1.0)), crank))   # (only the man: the child does not turn the crank)
+	if who == "boy":                                           # PAIR1: the child has no bones (O3): without this he came down half in the ground, in a pose of the boat's, a metre from his place
+		var W: Dictionary = parts.boy.clips.stroll
+		var m := moment(W, fposmod(steps, 1.0) * float(W.seconds))
+		mi.set_instance_shader_parameter("rows2", m[0])
+		mi.set_instance_shader_parameter("part2", m[1])
+	else:                                                      # (the child does not turn the crank)
+		mi.set_instance_shader_parameter("walk", Vector3(row_of("stroll", fposmod(steps, 1.0)), row_of("crank", fposmod(turned_so_far(), 1.0)), crank))
 	mi.set_instance_shader_parameter("goes", Vector2(maxf(1.0 - at_boat, 0.001), y))
 	mi.transform = Transform3D(Basis(Vector3.UP, atan2(looks.x, looks.y)), Vector3(p.x, y, p.y))
 	mi.visible = true

@@ -129,7 +129,7 @@ var _group := []                       # [the picture, the town, Abreast.places]
 ## PAIR1: his place among those who set out from there in the same moment: [metres behind, metres to the side].
 func _in_group(T: Dictionary, carrier: String, left: float, child: bool) -> Array:
 	var now := Engine.get_process_frames()
-	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T):
+	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T) or not _group[2].has([carrier, left]):   # (not in it: the rules have sent him off since, in this very picture)
 		_group = [now, T, Abreast.places([T.get("loads", []), T.get("returns", [])], func(a: float, b: float) -> float: return (NewTime.real_at(b) - NewTime.real_at(a)) * Movers.speed_of("people"), cfg)]
 	return Abreast.spot(int(_group[2].get([carrier, left], 1 if child else 0)), float(cfg.child_behind_m), float(cfg.abreast.side_m))
 

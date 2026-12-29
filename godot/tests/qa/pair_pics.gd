@@ -34,9 +34,11 @@ func run(m) -> void:
 					if b.has_meta("haul") and BoatWays.key_of(b).contains(a[1].trim_prefix("boat:")) and (b.get_meta("haul") as BeachHaulShow)._who.has("man"):
 						at = (b.get_meta("haul") as BeachHaulShow)._who.man.position
 			else:
-				for c in f.live_view.carriers:
-					if str(c.carrier) == a[1]:
-						at = c.at
+				for t in f.live_view._rides:                       # (everybody on the way, whether the camera sees him or not)
+					for R in f.live_view._rides[t].values():
+						if R.has("ld") and str(R.ld.get("carrier", "")) == a[1] and f.live_hour() > float(R.left) and f.live_hour() < float(R.arrive):
+							var w: Dictionary = f.live_view._rides_at(R, f.live_hour())
+							at = Vector3(w.at.x, float(w.w.y) if w.has("w") else PlotField.height(w.at.x, w.at.y), w.at.y)
 			if at == null:
 				continue
 			seen += 1
