@@ -245,6 +245,7 @@ var _ways_wanted := []
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func refresh_soon(replan := false) -> void
+@abstract func _life_step() -> void
 @abstract func soon() -> bool
 @abstract func show_now(s: Dictionary) -> void
 @abstract func walk_facts() -> Dictionary
@@ -354,6 +355,7 @@ var _ways_wanted := []
 @abstract func click_ways(held := false) -> bool
 @abstract func looking_for_ways() -> bool
 @abstract func look_on() -> void
+@abstract func shade_ahead() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling
@@ -626,8 +628,6 @@ static func stone_spot_origin(at: Vector2) -> String:
 static func piazza_model(s: Dictionary) -> Dictionary:
 	if piazza_models.is_empty():
 		piazza_models = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_models.json"))
-		if Lands.other():
-			piazza_models["models"] = []                       # CT1: Cala's piazza is not in this land
 		var a := OS.get_cmdline_user_args()
 		if a.has("--piazzamodel"):
 			piazza_models.on = true
