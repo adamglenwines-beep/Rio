@@ -103,6 +103,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.541, an arch over your stairs (ST4):** Logistics, Stairs: the third row of small pictures. Try the arch with the lamp at night. It works on stairs that stand, too: click them.
 - **v1.542, a lighter sea (SEA5):** nothing to try; it should look the same and run faster, most of all from high up.
 - **v1.543, sea chart (CHART2):** open the game and zoom right out for the first time: it should come smoothly.
+- **v1.544, lighter ground (GROUND5):** nothing to try; about 2 ms less close by on your card, nothing from higher up.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -225,6 +226,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.541, stairs:** the arch costs 2 stone, the rest nothing; new stairs begin bare; stairs with an arch cannot become a ramp. Numbers: `data/stairs_dress.json`.
 - **v1.542, sea:** the land is painted before the sea (`data/less_painting.json`, `order`, `on`); the squares of the sea grow with the distance (`data/water.json`, `rolling`, `mesh`).
 - **v1.543:** the chart is drawn once, unseen, while the game opens (`data/sea_chart.json`, `try`).
+- **v1.544, ground:** from 10 m on the ground is worked out once (`data/less_painting.json`, `first_pass`, `ground_near`).
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -355,6 +357,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.542, sea:** shallow water close by gains least; an offer that thins the look at Cala's stones was not put in.
 
 
+
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
@@ -460,6 +463,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.541 | ST4 | Opus 5.6, high | 18 / 85 | 2.5 | 2 | **365,000** |
 | v1.542 | SEA5 | Opus 5.6, high | 16 / 108 | 2.1 | 1 | **365,000** |
 | v1.543 | CHART2 | Opus 5.6, high | 7 / 55 | 1.2 | 1 | **312,000** |
+| v1.544 | GROUND5 | Opus 5.6, high | 20 / 82 | 2.7 | 1 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

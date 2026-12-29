@@ -2312,7 +2312,7 @@ godot/scripts/field/field_live.gd:1803 func _live_hours(tid: int, T: Dictionary,
 ```
 
 ## godot/scripts/field/field_piazzas.gd
-52.5 KB, 1073 lines. The field: the piazzas, drawn (S2, out of field_drawing.gd). Their floors, gates and tracks, the kerb, walls and steps of a levelled one, and the hill cut away for it.
+52.3 KB, 1067 lines. The field: the piazzas, drawn (S2, out of field_drawing.gd). Their floors, gates and tracks, the kerb, walls and steps of a levelled one, and the hill cut away for it.
 ```
 godot/scripts/field/field_piazzas.gd:13 func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void
 godot/scripts/field/field_piazzas.gd:80 func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial
@@ -2320,25 +2320,25 @@ godot/scripts/field/field_piazzas.gd:103 func _floor_mat(lvl: int, apron: bool, 
 godot/scripts/field/field_piazzas.gd:128 func stone_floors_reset() -> void
 godot/scripts/field/field_piazzas.gd:145 func piazza_gates(s: Dictionary) -> Array
 godot/scripts/field/field_piazzas.gd:182 func _floor_tracks(m: ShaderMaterial, s: Dictionary) -> void
-godot/scripts/field/field_piazzas.gd:203 func floor_tracks_refresh() -> void
-godot/scripts/field/field_piazzas.gd:213 func _land_before(at: Vector2, R: float) -> Callable
-godot/scripts/field/field_piazzas.gd:229 func pad_fronts(s: Dictionary, finished := 1) -> Array
-godot/scripts/field/field_piazzas.gd:283 func fronts_changed() -> void
-godot/scripts/field/field_piazzas.gd:291 func fronts_sig(finished := 1) -> int
-godot/scripts/field/field_piazzas.gd:301 func apron_y(p: Vector2) -> float
-godot/scripts/field/field_piazzas.gd:329 func front_y(at: Vector2, y: float, f: Dictionary, p: Vector2) -> float
-godot/scripts/field/field_piazzas.gd:342 func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> bool
-godot/scripts/field/field_piazzas.gd:502 func _rim_kinds(met: Meets, me: int, at: Vector2, turns: PackedFloat32Array) -> Array
-godot/scripts/field/field_piazzas.gd:532 func _skirt(met: Meets, me: int, p: Vector2, out: Vector2) -> float
-godot/scripts/field/field_piazzas.gd:540 func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array
-godot/scripts/field/field_piazzas.gd:557 func _back_to(rim: PackedVector2Array, p: Vector2, out: Vector2) -> Vector2
-godot/scripts/field/field_piazzas.gd:572 func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := [], blocks := []) -> bool
-godot/scripts/field/field_piazzas.gd:718 func cut_check() -> Array
-godot/scripts/field/field_piazzas.gd:770 func _cut_lanes(me: int) -> bool
-godot/scripts/field/field_piazzas.gd:837 func _cut_pads(me: int) -> bool
-godot/scripts/field/field_piazzas.gd:952 func _edge_stones(s: Dictionary, root: Node3D, r_out: float, skm: float) -> void
-godot/scripts/field/field_piazzas.gd:978 func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> bool
-godot/scripts/field/field_piazzas.gd:1063 func _well_floor_mat(lvl: int, s: Dictionary) -> ShaderMaterial
+godot/scripts/field/field_piazzas.gd:197 func floor_tracks_refresh() -> void
+godot/scripts/field/field_piazzas.gd:207 func _land_before(at: Vector2, R: float) -> Callable
+godot/scripts/field/field_piazzas.gd:223 func pad_fronts(s: Dictionary, finished := 1) -> Array
+godot/scripts/field/field_piazzas.gd:277 func fronts_changed() -> void
+godot/scripts/field/field_piazzas.gd:285 func fronts_sig(finished := 1) -> int
+godot/scripts/field/field_piazzas.gd:295 func apron_y(p: Vector2) -> float
+godot/scripts/field/field_piazzas.gd:323 func front_y(at: Vector2, y: float, f: Dictionary, p: Vector2) -> float
+godot/scripts/field/field_piazzas.gd:336 func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> bool
+godot/scripts/field/field_piazzas.gd:496 func _rim_kinds(met: Meets, me: int, at: Vector2, turns: PackedFloat32Array) -> Array
+godot/scripts/field/field_piazzas.gd:526 func _skirt(met: Meets, me: int, p: Vector2, out: Vector2) -> float
+godot/scripts/field/field_piazzas.gd:534 func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array
+godot/scripts/field/field_piazzas.gd:551 func _back_to(rim: PackedVector2Array, p: Vector2, out: Vector2) -> Vector2
+godot/scripts/field/field_piazzas.gd:566 func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := [], blocks := []) -> bool
+godot/scripts/field/field_piazzas.gd:712 func cut_check() -> Array
+godot/scripts/field/field_piazzas.gd:764 func _cut_lanes(me: int) -> bool
+godot/scripts/field/field_piazzas.gd:831 func _cut_pads(me: int) -> bool
+godot/scripts/field/field_piazzas.gd:946 func _edge_stones(s: Dictionary, root: Node3D, r_out: float, skm: float) -> void
+godot/scripts/field/field_piazzas.gd:972 func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> bool
+godot/scripts/field/field_piazzas.gd:1057 func _well_floor_mat(lvl: int, s: Dictionary) -> ShaderMaterial
 ```
 
 ## godot/scripts/field/field_placing.gd
@@ -2744,14 +2744,14 @@ godot/scripts/first_cause.gd:743 static func _pick(faults: Array, short: int, g:
 ```
 
 ## godot/scripts/first_pass.gd
-3.1 KB, 77 lines. HI1 (28 Dec 2026): tells the materials which of its two paintings of the solid things Godot is at (shaders/first_pass.gdshaderinc). With the soft dark in corners on, the first one works out the
+3.2 KB, 78 lines. HI1 (28 Dec 2026): tells the materials which of its two paintings of the solid things Godot is at (shaders/first_pass.gdshaderinc). With the soft dark in corners on, the first one works out the
 ```
 godot/scripts/first_pass.gd:16 static func begin(we: WorldEnvironment) -> void
 godot/scripts/first_pass.gd:34 static func set_on(yes: bool) -> void
-godot/scripts/first_pass.gd:45 static func _make() -> void
-godot/scripts/first_pass.gd:57 static func _before() -> void
-godot/scripts/first_pass.gd:71 static func _paint(c: Color) -> void
-godot/scripts/first_pass.gd:75 func _render_callback(_type: int, _data: RenderData) -> void
+godot/scripts/first_pass.gd:46 static func _make() -> void
+godot/scripts/first_pass.gd:58 static func _before() -> void
+godot/scripts/first_pass.gd:72 static func _paint(c: Color) -> void
+godot/scripts/first_pass.gd:76 func _render_callback(_type: int, _data: RenderData) -> void
 ```
 
 ## godot/scripts/fish_trips.gd
@@ -4889,13 +4889,13 @@ godot/scripts/net_throw.gd:213 func _speed(left: float) -> float
 ```
 
 ## godot/scripts/new_game.gd
-12.0 KB, 172 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
+12.1 KB, 173 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
 ```
 godot/scripts/new_game.gd:16 static func forget() -> void
-godot/scripts/new_game.gd:92 static func strip(f: PlotField) -> void
-godot/scripts/new_game.gd:149 static func remember(f: PlotField) -> void
-godot/scripts/new_game.gd:155 static func start(f: PlotField) -> void
-godot/scripts/new_game.gd:171 static func _copy(v)
+godot/scripts/new_game.gd:93 static func strip(f: PlotField) -> void
+godot/scripts/new_game.gd:150 static func remember(f: PlotField) -> void
+godot/scripts/new_game.gd:156 static func start(f: PlotField) -> void
+godot/scripts/new_game.gd:172 static func _copy(v)
 ```
 
 ## godot/scripts/new_time.gd
@@ -8209,6 +8209,13 @@ godot/scripts/trades.gd:340 static func work(town: Dictionary, hh: Households) -
 godot/scripts/trades.gd:1032 static func colour(function: String, seed: int, avoid := -1) -> Dictionary
 godot/scripts/trades.gd:1059 static func soften(c: Color) -> Color
 godot/scripts/trades.gd:1067 static func key_colour(function: String) -> Color
+```
+
+## godot/scripts/trodden.gd
+3.5 KB, 69 lines. GROUND5 (29 Dec 2026): where people walk on a piazza (the ways from stall to stall, the dirt round the stalls, the worn tracks to the well) as one small picture from above, painted by the graphics card
+```
+godot/scripts/trodden.gd:15 static func give(root: Node, m: ShaderMaterial, at: Vector2, tracks: PackedVector4Array, ways: PackedVector4Array) -> void
+godot/scripts/trodden.gd:63 static func reset() -> void
 ```
 
 ## godot/scripts/upgrades.gd
