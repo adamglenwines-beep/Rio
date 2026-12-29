@@ -159,6 +159,10 @@ func points(pos: Vector2) -> void:
 	_cursor(f.tool == "select" and not under(pos).is_empty())
 
 
+func _exit_tree() -> void:
+	_cursor(false)
+
+
 func _cursor(hand: bool) -> void:
 	if hand != _hand_cursor:
 		_hand_cursor = hand
@@ -438,6 +442,8 @@ func _rests() -> void:
 # ---------------------------------------------------------------- the picture
 
 func _process(dt: float) -> void:
+	if _hand_cursor and f.tool != "select":
+		_cursor(false)
 	if who.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
