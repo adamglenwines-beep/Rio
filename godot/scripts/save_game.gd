@@ -392,6 +392,8 @@ static func load_into_statics(slot: String) -> bool:
 	Chart.trips = d.chart.trips
 	Chart._next = int(d.chart.next)
 	Chart.version += 1
+	LieOff.reset()                                             # LH1: who keeps the light is looked at again at the first step
+	Lighthouse.reset()
 	Records.days = d.records.days
 	Records.today = int(d.records.today)
 	Records._last = d.records.last

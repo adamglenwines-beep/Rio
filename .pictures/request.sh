@@ -1,5 +1,6 @@
-AT='/home/user/wt/gull1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gull1'
-LIMIT=1200
+AT='/home/user/wt/light-house'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light-house'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/gull1/check-town270.log' 'godot' '--headless' '--path' 'godot' '--fixed-fps' '30' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/gulls.gd' '--check')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/light-house/shots2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/lighthouse_shots.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/light-house/out/s2' '--qasave=late')
+export QUIET='1500'
