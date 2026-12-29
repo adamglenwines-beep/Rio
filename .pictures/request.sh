@@ -1,6 +1,5 @@
-AT='/home/user/wt/seafast'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-seafast'
-LIMIT=2400
+AT='/home/user/wt/seachart'
+DATA=''
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/seafast/z1.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/seafast/bench.gd' '--old=/tmp/claude-0/s/694582732614/scratchpad/seafast/old_water.txt' '--zoom=55.1,110.3,220.5,441,639' '--sets=old,new+ORDER' '--pix=/tmp/claude-0/s/694582732614/scratchpad/seafast/shots/z1')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/seachart/gp.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=late' '--qa=res://tests/qa/sea_chart.gd' '--parts=pics' '--out=/tmp/claude-0/s/694582732614/scratchpad/seachart/pics')
