@@ -2033,6 +2033,45 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - They stand towards you when you turn the chart, as the towns do.
 - To change them: `data/sea_chart.json`, part `beasts` (size, how near to the island, how strong the ink). The drawings: `tools/seachart/beasts.py`. After a change to an island's coast run `tools/seachart/draw_chart.py`: it also works out anew where the sea is free.
 
+## v1.570 · Decorations
+- The Build menu has a new tab, Decorations, with a picture for each piece: bunting, pale bunting, a string of lights, two lamp posts, two wall lamps, a lemon and a bay in a pot, and eight kinds of tree.
+- They are free, stand at once and change no number in the game. The piece stays in the hand for the next one. R turns it, or changes the colours of bunting and pots. Ctrl+Z takes it back; the bin at the end of the row (or the Delete tool) takes one away.
+- Bunting and lights are hung with two clicks: on a wall, on a lamp post, or on open ground, where a wooden post comes by itself. They hang in a curve, and higher by themselves where they would touch heads or carts.
+- Wall lamps look for a piece of plain wall near the pointer, clear of doors, windows and shutters. Pieces on the ground follow the slope and cannot stand on a lane, before a door, on steps, or where people, mules and carts walk today. Nothing goes into the sea.
+- When a house or a wall goes or is made bigger, or a lane is drawn, the pieces there move to the nearest place that fits, or go with it.
+- At dusk they light with the town's other lamps: glowing glass and bulbs and a soft pool on the ground. Only the ten lamps nearest to you are real lights.
+- Saved with the town; a new game starts without them.
+- Numbers and words: `godot/data/decorations.json`. Rules: `scripts/decor.gd`, the tool: `scripts/decor_tool.gd`, drawing: `scripts/decor_view.gd`, the row in the menu: `scripts/decor_bar.gd`.
+- Two asset sheets for Gemini, with the text to paste, in `docs/mockups/decorations/`. They are laid by `tools/run/decor_sheets.py` from pictures of `tests/qa/decor_sheet.gd`.
+- Checks: `tests/decor_test.gd` (rules), `tests/qa/decor.gd` (in a real town), pictures: `tests/qa/decor_shots.gd`.
+
+## v1.571 · Buy from the ship what the town cannot make
+**What a town cannot make yet, it can buy (TRADE1).**
+- The trading ship now also sells lemons (2 coin), wine (3), pottery (4), oil (5), clothing (5) and furniture (9): about three times what it pays you for them. It helps a town through until its own vines bear; making it yourself pays.
+- You choose at the trading post what the ship brings. Nothing is bought by itself.
+- The trading post has a new card in pictures and numbers: when the ship calls, how full its hold will be, what that costs of the purse, and a line for each good: how much lies here, the button that sells it, and - and + to ask for it.
+- A good is either sold or asked for, never both. Buying always costs more than selling brings, so no coin can be made by sending goods round in a circle.
+- The ship brings no more than is missing: what still lies unsold in the town is left out, and once you have makers of your own it brings only what they fall short by. So the buying fades by itself and never takes their work.
+- What is bought is carried like everything else: from the quay to a store house and from there to the stall. A stall nearer than the store gets what it needs first, and when no store has room it goes straight to the stall. Furniture is fetched by the families at the store house or, when there is none in their reach, at the quay.
+- While the ship brings a good, only the families that ask for it buy it. (Before, families who had not asked for wine drank two crates of every three.)
+- You can now ask for up to 40 of a good (30 before). The hold is 40 for all goods together and the ship calls every second day, so for 29 families that want wine it is enough every other day. A large town cannot live on the ship.
+- Clay, lime and flour had a price already but could not be asked for; now they can.
+- When a family goes without: "The ship brings too little wine", or "Buy wine from the ship" where nobody could make it; a click opens the trading post. The graph says it comes from the trading ship.
+- Checks: `tests/trade_test.gd`; the late town without winemakers on the ship's wine alone, saved with crates under way: `tests/qa/trade_buy.gd`; the card with real clicks: `tests/qa/trade_card.gd`.
+
+## v1.572 · The evening of lights: people who bend, turn and sit
+**The evening of lights on the water: the people live, and the lights drift like lights** (Claude's own idea, second go)
+
+- **Whoever sets a light goes to the water and bends down for it.** In a family with a child it is the child who does it.
+- **They look about.** Each follows a light with their head. Now and then two who stand beside each other turn to each other. A child may point at its light.
+- **Nobody stands like the next one.** Some hold their hands together. A few sit: on the beach with their arms round their knees, or on the quay with their legs over the edge. At most nine in a town.
+- **The lights gather and part** in a light breeze, another one each year. They go round boats, and none drifts on to the land.
+- **Some burn out early, and one burns longest,** alone on the dark water until just before dawn.
+- It is still the same quiet evening: no message, no reward, and no rule, price or number has changed.
+- **To see it tonight:** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the evening bell at 18:24.
+- On that evening the game works 0.6 to 0.7 thousandths of a second more for each picture (measured on a test machine, not on your graphics card). On other days nothing.
+- Not yet good: whoever is still at work can walk through the people who stand there, and in the dark ends of a harbour people are hardly seen.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
