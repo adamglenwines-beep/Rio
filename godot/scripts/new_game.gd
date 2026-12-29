@@ -173,6 +173,9 @@ static func start(f: PlotField) -> void:
 		f.set(n, _copy(f.at_start[n]))
 	if f.fertility_view != null:
 		f.fertility_view.put_away()       # (O13)
+	if f.well_view != null:                                    # COT2: the old town's ground goes
+		f.well_view.queue_free()
+		f.well_view = null
 	f.set_tool("select")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()

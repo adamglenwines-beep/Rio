@@ -399,7 +399,7 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 		var less := int((Coin.cfg.rent.get("without", {}) as Dictionary).get(need, 0))
 		if less > 0:
 			words(v, say("less_rent") % less, "quiet" if str(s.state) != "not" else "wait").name = "LessRent"
-		if int(F.level) < Households.top_level():
+		if int(F.level) < int(F.top):                             # (COT2: a cottage at its top has no next level)
 			words(v, say("stays") % (int(F.level) + 1), "quiet" if str(s.state) != "not" else "wait").name = "NeededFor"
 	if (L.get("go", {}) as Dictionary).is_empty():
 		_build_button(v, need)

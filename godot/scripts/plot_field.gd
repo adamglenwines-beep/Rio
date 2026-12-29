@@ -631,7 +631,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 
 
 ## The same for a loop over many spots: call walk_map() once before it.
-func town_on_map(at: Vector2, with_sites := false) -> int:
+func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (hks: its ways on to the lanes, if they are known already)
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -644,7 +644,7 @@ func town_on_map(at: Vector2, with_sites := false) -> int:
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
+	var a: Array = hks if hks != null else households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
 	if not a.is_empty():
@@ -1583,6 +1583,9 @@ func set_tool(t: String) -> void:
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
+	if well_view == null and well_shown() != "" and game_ui:   # COT2
+		well_view = WellGroundView.new()
+		well_view.setup(self)
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "

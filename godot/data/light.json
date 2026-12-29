@@ -3,20 +3,10 @@
   "sets": ["morning", "noon", "late"],
   "hours": {"morning": 7.33334, "noon": 12.0, "late": 16.66666},
   "own": {
-    "morning": {"sun": 47, "warm": 3, "high": 0, "shade": 40, "blue": -64, "corner": 0, "colour": -15, "contrast": -11, "bright": -15, "haze": 0},
-    "noon": {"sun": 10, "warm": 0, "high": 0, "shade": 0, "blue": -64, "corner": 0, "colour": -10, "contrast": 5, "bright": 0, "haze": 0},
-    "late": {"sun": 47, "warm": 3, "high": 0, "shade": -4, "blue": -64, "corner": 0, "colour": -12, "contrast": -11, "bright": 0, "haze": 0}
-  },
-  "first": {
     "morning": {"sun": 47, "warm": 3, "high": 0, "shade": 62, "blue": -64, "corner": 0, "colour": -25, "contrast": -11, "bright": -15, "haze": 0},
     "noon": {"sun": 10, "warm": 0, "high": 0, "shade": 0, "blue": -64, "corner": 0, "colour": -10, "contrast": 5, "bright": 0, "haze": 0},
     "late": {"sun": 47, "warm": 3, "high": 0, "shade": 10, "blue": -64, "corner": 0, "colour": -15, "contrast": -11, "bright": 0, "haze": 0}
   },
-  "touches": [
-    {"name": "day", "hours": [6.7, 7.33, 16.67, 17.3], "add": {"rose": 50, "sea": 8, "sea_blue": 40}},
-    {"name": "morning", "hours": [6.7, 7.33, 8.6, 9.6], "add": {"rose": 15, "sea": 12, "sea_bright": 15, "sea_blue": 60}},
-    {"name": "afternoon", "hours": [13.5, 15.0, 15.3, 16.6], "add": {"shade": -30, "contrast": -5}}
-  ],
   "before": {
     "morning": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0},
     "noon": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0},
@@ -38,11 +28,7 @@
     "high": {"up": 20.0, "down": 0.4, "least": 10.0},
     "contrast": 1.12,
     "bright": 1.3,
-    "corner": 1.8,
-    "rose": [[0.92, 1.03, 0.92], [1.08, 0.97, 1.08]],
-    "sea": 1.7,
-    "sea_bright": 1.3,
-    "sea_blue": [[1.0, 0.93, 1.3], [1.05, 1.03, 0.75]]
+    "corner": 1.8
   },
   "order": ["sun", "warm", "high", "shade", "blue", "corner", "colour", "contrast", "bright", "haze"],
   "sliders": {
@@ -64,8 +50,6 @@
     "button_tip": "Ten sliders for the light, in the morning, at noon and in the late afternoon. They work at once, on your own town. Nothing changes until you move one.",
     "before": "Light: before 30 December",
     "before_tip": "The light by day as it was until 30 December, without your sliders. Off: the new light. Moving a slider or the old and new key takes you back too.",
-    "first": "Light: v1.559",
-    "first_tip": "The light by day as it was from v1.559 to v1.563, the first new one, without your sliders. Off: today's light. Moving a slider or the old and new key takes you back too.",
     "sets": {
       "morning": ["Morning", "The light at 7:20. The sun is held there while you set it. Click again to let it go."],
       "noon": ["Noon", "The light at 12:00. The sun is held there while you set it. Click again to let it go."],

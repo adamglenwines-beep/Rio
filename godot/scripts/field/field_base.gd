@@ -262,6 +262,7 @@ var _ways_wanted := []
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array
 @abstract func house_capped(id: String, level: int) -> bool
+@abstract func capped_words(id: String) -> String
 @abstract func town_cobble(s: Dictionary) -> Material
 @abstract func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void
 @abstract func _carry_place(key: String, _tid: int) -> String
@@ -413,7 +414,7 @@ var _ways_wanted := []
 @abstract func _f2_key_buildings() -> String
 @abstract func old_town() -> bool
 @abstract func finish_steps() -> void
-@abstract func town_on_map(at: Vector2, with_sites := false) -> int
+@abstract func town_on_map(at: Vector2, with_sites := false, hks = null) -> int
 @abstract func _drop_plots(list: Array, gone: Dictionary, count: bool) -> Array
 @abstract func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary
 @abstract func _drop_cottages(s: Dictionary) -> void
