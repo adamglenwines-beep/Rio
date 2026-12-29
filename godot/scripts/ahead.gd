@@ -21,10 +21,12 @@ static func C() -> Dictionary:
 
 ## The town goes (the game closes): nothing may still be at work beside it.
 func _exit_tree() -> void:
+	Terraces.let_go = true                                    # (in the order in which they stand in line; the hill's height lines come before all of these)
+	f._shade.settle()
+	PiazzaShape.settle()
 	CartRoads.settle()
 	CartShade.settle()
-	PiazzaShape.settle()
-	f._shade.settle()
+	Terraces.let_go = false
 
 
 func _process(delta: float) -> void:
