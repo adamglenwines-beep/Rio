@@ -258,6 +258,6 @@ func _saves() -> void:
 	DirAccess.remove_absolute("user://pace_test.txt")
 	SaveGame.save_aside(f, "pace_test")
 	var p := SaveGame.path("pace_test")                        # (whoever asks for the file waits until it is written)
-	ok(SaveGame._jobs.is_empty() and FileAccess.file_exists(p) and str_to_var(FileAccess.get_file_as_string(p)) is Dictionary, "whoever asks for the file finds it whole")
+	ok(SaveGame._writing == -1 and FileAccess.file_exists(p) and str_to_var(FileAccess.get_file_as_string(p)) is Dictionary, "whoever asks for the file finds it whole")
 	DirAccess.remove_absolute(p)
 	f.free()
