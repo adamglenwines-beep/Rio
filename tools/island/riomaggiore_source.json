@@ -1,0 +1,231 @@
+{
+ "_about": "Riomaggiore (CT2, 30 Dec 2026), shrunk to 70% in all three directions (Adam: 'Shrink to 70% sounds great'), so its slopes are as steep as the real ones: what make_town_ground.py makes the land from. Adam's own outline was the guide; the cut lies a little outside it, so that the hills keep their tops and fall into the sea behind them. real: riomaggiore_5m.png, whole metres, 5 m a square, north up; Regione Liguria DTM ed. 2023, CC BY 4.0. scale: 1 / 0.7 real metres to a metre along the ground, 0.7 in height. rims: where a valley runs on inland in reality, a low rim closes it: round = where, high = metres over the sea, at = metres in from the cut, wide. back.ledge: the high faces of rock stand in steps of `every` metres of height; deep = how far a ledge lies down (0 none, 1 level), wander = metres they rise and fall along the coast. harbour.slips: a small beach with a way cut up through the edge of the rock to the street behind: line = its middle, from the water inland; wide = metres; it starts at `low` m, rises `rise` a metre over the first `beach` metres from the water (boats lie there), then `ramp` a metre; its banks rise `bank` a metre. The rest as in vernazza_source.json.",
+ "name": "riomaggiore",
+ "half": 192,
+ "cell": 1.0,
+ "sea_depth": 24.0,
+ "real": {
+  "heights": "riomaggiore/riomaggiore_5m.png",
+  "west": 1558695.0,
+  "north": 4883710.0,
+  "square": 5.0,
+  "middle": [
+   1559093,
+   4883310
+  ]
+ },
+ "scale": {
+  "ground": 1.42857,
+  "height": 0.7
+ },
+ "soften": 0.8,
+ "cut": [
+  [
+   -215,
+   60
+  ],
+  [
+   -186,
+   -10
+  ],
+  [
+   -186,
+   -120
+  ],
+  [
+   -170,
+   -160
+  ],
+  [
+   -135,
+   -184
+  ],
+  [
+   10,
+   -186
+  ],
+  [
+   52,
+   -172
+  ],
+  [
+   78,
+   -140
+  ],
+  [
+   86,
+   -92
+  ],
+  [
+   104,
+   -68
+  ],
+  [
+   165,
+   -58
+  ],
+  [
+   185,
+   -30
+  ],
+  [
+   186,
+   50
+  ],
+  [
+   180,
+   95
+  ],
+  [
+   160,
+   138
+  ],
+  [
+   128,
+   166
+  ],
+  [
+   80,
+   184
+  ],
+  [
+   -60,
+   187
+  ],
+  [
+   -215,
+   187
+  ]
+ ],
+ "back": {
+  "wander": 7.0,
+  "foot": 3.0,
+  "rise": 2.6,
+  "soft": 6.0,
+  "uneven": 5.0,
+  "ledge": {
+   "every": 34.0,
+   "deep": 0.85,
+   "wander": 9.0
+  }
+ },
+ "rims": [
+  {
+   "round": [
+    [
+     -160,
+     -215
+    ],
+    [
+     -50,
+     -215
+    ],
+    [
+     -52,
+     -100
+    ],
+    [
+     -140,
+     -100
+    ]
+   ],
+   "high": 42.0,
+   "at": 28.0,
+   "wide": 40.0
+  },
+  {
+   "round": [
+    [
+     115,
+     -40
+    ],
+    [
+     215,
+     -40
+    ],
+    [
+     215,
+     70
+    ],
+    [
+     115,
+     70
+    ]
+   ],
+   "high": 44.0,
+   "at": 28.0,
+   "wide": 40.0
+  }
+ ],
+ "harbour": {
+  "spots": [],
+  "beach_low": 0.35,
+  "beach_rise": 0.085,
+  "beach_wide": 10.0,
+  "slips": [
+   {
+    "line": [
+     [
+      -104,
+      3
+     ],
+     [
+      -94,
+      -8
+     ],
+     [
+      -93,
+      -20
+     ],
+     [
+      -96,
+      -46
+     ]
+    ],
+    "wide": 8.0,
+    "low": 0.35,
+    "rise": 0.11,
+    "beach": 9.5,
+    "ramp": 0.35,
+    "bank": 0.85
+   }
+  ]
+ },
+ "springs": [
+  [
+   -94,
+   -34
+  ],
+  [
+   -99,
+   -114
+  ],
+  [
+   54,
+   43
+  ]
+ ],
+ "spring_pad": 10.0,
+ "noise": {
+  "seed": 72
+ },
+ "sea_floor": {
+  "_about": "Ocean run W1 (tools/island/sea_floor.py): the sea floor, in metres. A shelf shelf_width wide (plus cove_shelf in the coves, less by the share cliff_narrow under the west cliffs) sloping to shelf_depth; then a drop over drop_width (plus cove_drop in coves) to a deep floor wandering between deep_min and deep_max; wander_size: how big the patches of that wandering are. Rocky lumps up to `lumps` high, about lump_size across, starting lump_from out and never above lump_top under the surface. From flat_from (over flat_width) the floor settles on sea_depth, the flat sea bed under the whole sea. margin: metres of sea round the grid the depth map covers (= data/sea.json shore_margin).",
+  "margin": 32,
+  "shelf_width": 6.0,
+  "cove_shelf": 16.0,
+  "cliff_narrow": 0.65,
+  "shelf_depth": 2.2,
+  "drop_width": 14.0,
+  "cove_drop": 14.0,
+  "deep_min": 15.0,
+  "deep_max": 30.0,
+  "wander_size": 14.0,
+  "lumps": 7.0,
+  "lump_size": 3.5,
+  "lump_from": 4.0,
+  "lump_top": 1.2,
+  "flat_from": 34.0,
+  "flat_width": 14.0
+ }
+}
