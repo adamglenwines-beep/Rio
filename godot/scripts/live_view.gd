@@ -34,6 +34,10 @@ func forget() -> void:
 	_rides = {}
 	_stands = {}
 	_out = []
+	_out_quick = []
+	_quicks.clear()
+	_slow.clear()
+	_known = []
 	_decks = {}
 	_pulled = {}
 
@@ -180,6 +184,7 @@ func _as_seen(T: Dictionary, hour: float) -> Array:
 				var s := Rounds.seen(all, hour)
 				had = [float(s.arrive), all.size() + int(T.get("plan_no", 0)) * 100, s, all[0].items]
 				_rounds[k] = had
+			_next_h = minf(_next_h, float(had[0]))
 			out.append(had[2])
 			all = []
 		if ld.is_empty():
@@ -191,15 +196,16 @@ func _as_seen(T: Dictionary, hour: float) -> Array:
 	return out
 
 
-func _ride_of(key: String, ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
-	var R: Dictionary = _rides.get(key, {})
+func _ride_of(key: Variant, ld: Dictionary, T: Dictionary, can_wait: bool, _rides: Dictionary) -> Dictionary:
+	var R: Dictionary = _rides.get(key, NOBODY)
 	if not R.is_empty() and R.arrive == ld.arrive and R.left == ld.left and R.to == ld.to and R.from == ld.from:
 		R.seen = _turn
-		if (R.no + _turn) % 8 != 0 and _plans == LiveFish.plans:   # (do both ends still stand where they stood? Asked every 8th picture, and with every new plan)
+		if (R.no + (_turn / 8 if R.has("quick") else _turn)) % 8 != 0 and _plans == LiveFish.plans:   # (do both ends still stand where they stood? Asked every 8th picture, and with every new plan)
 			return R
 		if spot_of(R.from, T) == R.a and spot_of(R.to, T) == R.b:
 			return R
 	R = _ride(ld, T, can_wait)
+	_some_late = _some_late or R.is_empty() or R.late
 	if R.is_empty():
 		_rides.erase(key)
 		return R
@@ -240,6 +246,154 @@ func _now_at(R: Dictionary, hour: float) -> Dictionary:
 		R["w"] = now.w
 		return now.w
 	return {}
+
+
+## Somebody who walks home with nothing, the long way round.
+func _empty_handed(R: Dictionary, r: Dictionary, tid: Variant, hour: float, guests: Array, items: Array) -> void:
+	var w := _now_at(R, hour)
+	if not w.is_empty():
+		if not R.has("g"):
+			R["g"] = _figure(str(r.who), str(r.carrier), [R.left, R.arrive, true], "", 0, R.pushes)
+			R["tid"] = tid
+		guests.append(_guest(R.g, w))
+		_out.append(R)
+	if w.is_empty():                                           # (empty-handed: no number to be shown)
+		items.append({"id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": R.at, "n": 0, "who": str(r.who), "to": R.to, "figure": false})
+
+
+## FPS2: must the whole list of who is under way be gone through again? It hangs on the towns' loads: so when the rules have worked out a moment of the day (LiveFish.moments), a load has come or gone or a
+## plan has changed, at the hours when the picture of a round changes (_next_h), and in every look_every-th picture. In between nobody comes and nobody goes.
+func _looked_over(hour: float) -> bool:
+	var now := [LiveFish.plans, LiveFish.moments]
+	for tid in LiveFish.towns:
+		var T: Dictionary = LiveFish.towns[tid]
+		var L: Array = T.get("loads", [])
+		var B: Array = T.get("returns", [])
+		now.append(L.size())
+		now.append(B.size())
+	if now == _known and hour < _next_h and hour >= _last_h and _turn % _look_every != 0 and not _some_late:
+		_last_h = hour
+		return false
+	_last_h = hour
+	_known = now
+	_next_h = INF
+	_some_late = false
+	return true
+
+
+var _look_every := 64                  # (each time takes as long as the rest of the picture together, so not oftener than is of use)
+var _some_late := false                # somebody is still on his old way, or waits for his new one (O4): asked again in the next picture
+var _known := []
+var _next_h := INF
+var _last_h := INF
+var _quicks: Array[Walker] = []        # who only walks along, in this list
+var _slow := []                        # the others: [town, its book, the load or the way back, _rides of that town, is it a way back]
+
+
+## A picture in which nobody has come or gone.
+func _walk_on(hour: float, guests: Array, items: Array) -> void:
+	if hour != _hour_for:
+		_hour_for = hour
+		_hour_real = NewTime.real_at(hour)
+	var M := field.movers
+	for i in range(_turn % _look_every, _out_quick.size(), _look_every):      # do both ends of his way still stand where they stood, is he still of the same boat? A few in each picture, everybody once in 64
+		var R: Dictionary = _out_quick[i]
+		var T: Dictionary = LiveFish.towns.get(R.tid, NOBODY)
+		if T.is_empty() or spot_of(R.from, T) != R.a or spot_of(R.to, T) != R.b or R.deck != "" and _at_a_deck(R.deck):
+			_some_late = true
+		elif _whose(R.g, _look_every):                           # (his boat has been changed: he looks otherwise)
+			R.erase("quick")
+			_some_late = true
+	for w in _quicks:
+		if hour >= w.end:                                        # (home already)
+			continue
+		if M.due(w):
+			var u := clampf((_hour_real - w.start) / w.walks, 0.0, 1.0)
+			w.goes_to((u if w.beat == 0.0 else maxf(0.0, u - w.beat)) * w.length, false, u >= 1.0 and w.beat == 0.0)
+			M.placed(w)
+		if not w.hidden:
+			M.guests_quick.append(w)
+	for q in _slow:
+		var R := _ride_of(q[2].carrier if q[4] else q[2].id, q[2], q[1], true, q[3])
+		if R.is_empty() or q[4] and float(q[2].arrive) <= hour:
+			continue
+		if q[4]:
+			_empty_handed(R, q[2], q[0], hour, guests, items)
+			continue
+		var w := _now_at(R, hour)
+		if not w.is_empty():
+			_figure_of(R, q[2], q[0])
+			guests.append(_guest(R.g, w))
+			_out.append(R)
+		else:
+			items.append({"id": "%d:%s" % [q[0], str(q[2].id)], "at": R.at, "n": 0, "who": str(q[2].who), "to": R.to, "figure": false})
+
+
+func _figure_of(R: Dictionary, ld: Dictionary, tid: Variant) -> void:
+	if R.has("g"):
+		return
+	R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n, R.pushes)
+	if R.has("mix") and WhoCarries.rolls(str(ld.who)):          # O6: a mixed load is seen in the cart
+		R.g.g["mix"] = R.mix
+	R["tid"] = tid
+
+
+const NOBODY := {}
+## FPS2: nearly everybody on the road only walks along: no boat's crew who step ashore, nobody with a hand cart. For him there is a Walker, which is told how far he is (the same sums as
+## _rides_at) and drawn as he stands (MoversView). False = he has to go the long way round, through _now_at and _guest.
+func _quick(R: Dictionary, hour: float, ends: float) -> bool:
+	if not R.has("quick"):
+		if R.has("slow"):
+			return false
+		if not R.has("W") or not NewTime.on or R.pushes or not R.has("g") or R.deck != "" and _at_a_deck(R.deck) or field.movers == null:
+			return false                                          # (the first time he goes the long way: that makes his figure)
+		if R.g.own.has("crew"):
+			R["slow"] = true
+			return false
+		_made_quick(R)
+	if R.deck != "" and _at_a_deck(R.deck):                    # (Y8: from a quay he sets off slowly)
+		R.erase("quick")
+		return false
+	if _whose(R.g, 8):                                        # (he is asked here in every eighth picture)
+		if R.g.own.has("crew"):
+			R.erase("quick")
+			R["slow"] = true
+			return false
+		_made_quick(R)
+	var w: Walker = R.quick
+	w.end = ends if ends > -INF else INF
+	_quicks.append(w)
+	if field.movers.due(w):
+		if hour != _hour_for:
+			_hour_for = hour
+			_hour_real = NewTime.real_at(hour)
+		var u := clampf((_hour_real - w.start) / w.walks, 0.0, 1.0)
+		w.goes_to((u if w.beat == 0.0 else maxf(0.0, u - w.beat)) * w.length, false, u >= 1.0 and w.beat == 0.0)
+		field.movers.placed(w)
+	if not w.hidden:
+		field.movers.guests_quick.append(w)
+	return true
+
+
+func _made_quick(R: Dictionary) -> void:
+	var g: Dictionary = R.g.g
+	var w := Walker.new()
+	w.folk = str(g.kind) in ["people", "child"]
+	w.kind = str(g.who) if w.folk else str(g.kind)
+	w.tall = float(g.tall) if w.folk else 1.0
+	w.takes(R.W)
+	w.aside = float(g.aside)
+	w.step = float(g.step)
+	w.look = g.look
+	w.good = str(g.good)
+	w.n = int(g.n)
+	w.mix = g.get("mix", [])
+	w.no = int(R.no)
+	w.start = float(R.sets_out)
+	w.walks = float(R.takes)
+	w.beat = float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, w.length) if R.child else 0.0   # a child walks a little behind its adult
+	field.movers.dress(w, true)
+	R["quick"] = w
 
 
 var _off_every := 1
@@ -320,8 +474,11 @@ func _follow(_delta: float) -> void:
 	if always:
 		live_good = true
 	want = want or always
-	if not always and field.movers != null and not field.movers.guests.is_empty():
-		field.movers.guests = []
+	if field.movers != null:
+		field.movers.guests_quick.clear()
+		field.movers.look_out()
+		if not always and not field.movers.guests.is_empty():
+			field.movers.guests = []
 	_late = 0
 	var rules := (1 if RealCarry.on else 0) + (2 if NewTime.on else 0) + (4 if RealCarry.night_looks_only else 0)
 	if _rules != rules:                                        # (a switch was pressed: other hours, another pace)
@@ -358,11 +515,11 @@ func _follow(_delta: float) -> void:
 		for k in _nodes:
 			_nodes[k].root.queue_free()
 		_nodes = {}
-	_out = []
 	_decks = {}
 	_pulled = {}
 	_turn += 1
 	_off_every = maxi(1, int(cfg.get("off_every", 8)))
+	_look_every = maxi(1, int(cfg.get("look_every", 64)))
 	_off_m = float(cfg.get("off_margin_m", 20.0))
 	var _fn := FreezeLog.now()
 	var hour := field.live_hour()
@@ -373,22 +530,32 @@ func _follow(_delta: float) -> void:
 	var items := []                                           # everybody on his way as {"id", "at", "n" (of the good shown), "who", "to"}: only for the numbers, and for whom there is no figure
 	var strolling := []                                       # (out shopping: never a number)
 	var listed := numbers or not RealCarry.on
-	for tid in LiveFish.towns:
+	var again := listed or not live_good or _looked_over(hour)   # FPS2: (false: the list of who is under way is the one of the last picture, and only those who walk are moved on)
+	_out = []
+	if again:
+		_out_quick = []
+		_quicks.clear()
+		_slow.clear()
+	else:
+		_walk_on(hour, guests, items)
+	for tid in (LiveFish.towns if again else NOBODY):
 		var T: Dictionary = LiveFish.towns[tid]
+		var rides: Dictionary = _rides.get_or_add(tid, {})      # (FPS2: each town its own, by the load's number or the carrier's name: no name is put together for it in every picture)
 		for ld in (_as_seen(T, hour) if live_good else []):
 			if NewTime.on and not RealCarry.on and str(ld.get("good", "")) != Track.good and not ld.get("items", []).any(func(b): return LiveFish.food_of(b) == Track.good):
 				continue                                          # T5: only the crates of the food shown
-			var key := "%d:%s" % [tid, str(ld.id)]
-			var R := _ride_of(key, ld, T, true)
+			var R := _ride_of(ld.id, ld, T, true, rides)
 			if R.is_empty():
 				continue
+			if not listed and _quick(R, hour, -INF):
+				_out_quick.append(R)
+				continue
+			R.erase("quick")
+			_slow.append([tid, T, ld, rides, false])
+			var key := "%d:%s" % [tid, str(ld.id)]
 			var w := _now_at(R, hour)
 			if not w.is_empty():
-				if not R.has("g"):
-					R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n, R.pushes)
-					if R.has("mix") and WhoCarries.rolls(str(ld.who)):              # O6: a mixed load is seen in the cart
-						R.g.g["mix"] = R.mix
-					R["tid"] = tid
+				_figure_of(R, ld, tid)
 				guests.append(_guest(R.g, w))
 				_out.append(R)
 			if listed and RealCarry.on and str(ld.who) == "shopper" and not w.is_empty():
@@ -401,25 +568,24 @@ func _follow(_delta: float) -> void:
 				items.append({"id": key, "at": R.at, "n": n, "who": str(ld.who), "to": R.to, "figure": not w.is_empty()})
 	_fn = FreezeLog.fine("carriers: out", _fn)
 	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
-		for tid in LiveFish.towns:
+		for tid in (LiveFish.towns if again else NOBODY):
 			var TR: Dictionary = LiveFish.towns[tid]
+			var rides: Dictionary = _rides.get_or_add(tid, {})
 			for r in TR.get("returns", []):
 				if float(r.left) > hour or float(r.arrive) <= hour:   # (H1: back already: the rules take it off their list only when something else happens)
+					if float(r.left) > hour:
+						_next_h = minf(_next_h, float(r.left))
 					continue
-				var R := _ride_of("%d:%s" % [tid, str(r.carrier)], r, TR, true)
+				var R := _ride_of(r.carrier, r, TR, true, rides)
 				if R.is_empty():
 					continue
-				var w := _now_at(R, hour)
-				if not w.is_empty():
-					if not R.has("g"):
-						R["g"] = _figure(str(r.who), str(r.carrier), [R.left, R.arrive, true], "", 0, R.pushes)
-						R["tid"] = tid
-					guests.append(_guest(R.g, w))
-					_out.append(R)
-				if w.is_empty():                                   # (empty-handed: no number to be shown)
-					items.append({"id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": R.at, "n": 0, "who": str(r.who), "to": R.to, "figure": false})
+				if not listed and _quick(R, hour, float(r.arrive)):
+					_out_quick.append(R)
+					continue
+				_slow.append([tid, TR, r, rides, true])
+				_empty_handed(R, r, tid, hour, guests, items)
 		for q in field.angling().walking(hour):                 # N1: who goes to the shore with a rod, and home again
-			var R := _ride_of("%s:%s" % [str(q[1].id), str(q[1].carrier)], q[1], q[0], false)
+			var R := _ride_of("%s:%s" % [str(q[1].id), str(q[1].carrier)], q[1], q[0], false, _rides.get_or_add("rods", {}))
 			var w := _now_at(R, hour) if not R.is_empty() else {}
 			if not w.is_empty():
 				if not R.has("g"):
@@ -427,9 +593,10 @@ func _follow(_delta: float) -> void:
 				guests.append(_guest(R.g, w))
 	_plans = LiveFish.plans
 	if _turn % 64 == 0:                                       # (whoever has arrived is forgotten now and then)
-		for k in _rides.keys():
-			if int(_rides[k].seen) < _turn - 2:
-				_rides.erase(k)
+		for rides: Dictionary in _rides.values():
+			for k in rides.keys():
+				if int(rides[k].seen) < _turn - 2 - _look_every:
+					rides.erase(k)
 	_fn = FreezeLog.fine("carriers: back", _fn)
 	var joined := []                                          # loads close together going the same way: one badge, the sum
 	var by_goal := {}                                         # (where to -> those going there)
@@ -552,12 +719,17 @@ func _make(who: String) -> Dictionary:
 
 
 var _seen_version := -1
+var _out_quick := []                   # (FPS2: those who only walk along, and below the others)
 var _out := []                         # O11 step 1: who was on his way when last drawn (as in _rides)
 ## RC5: the carriers out now, for a click: [{"tid", "carrier", "ld", "back", "at": Vector3}]. Put together when somebody asks (a click, an open card), not in every picture.
 var carriers: Array:
 	get:
 		var all := []
-		for R in _out:
+		for R in _out_quick + _out:
+			if R.has("quick"):                                      # FPS2: (where he is at this moment; in a picture he may not have been asked)
+				var w := _rides_at(R, field.live_hour())
+				R["at"] = w.at
+				R["w"] = w.w
 			all.append({"tid": R.tid, "carrier": R.g.carrier, "ld": R.ld, "back": R.g.trip[2], "at": Vector3(R.w.at.x, float(R.w.y), R.w.at.y)})
 		return all
 
@@ -664,15 +836,23 @@ func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pu
 	return {"g": g, "plain": g, "trip": trip, "carrier": carrier, "asked": 0, "own": {}, "kind": kind}
 
 
+## H1: whether the boat's own crew walks here, or another of the family: it hangs on the hours of their boat, which seldom change. True: another than before.
+func _whose(F: Dictionary, pictures := 1) -> bool:
+	F.asked -= pictures
+	if F.asked >= 0:
+		return false
+	F.asked = 20
+	var own := _of_the_boat(F.kind, F.carrier, F.trip)
+	if own == F.own:
+		return false
+	F.g = (F.plain as Dictionary).merged(own, true)
+	F.own = own
+	return true
+
+
 ## How he is drawn in this picture. w: where he is.
 func _guest(F: Dictionary, w: Dictionary) -> Dictionary:
-	F.asked -= 1
-	if F.asked < 0:                                          # H1: whether the boat's own crew walks here, or another of the family: it hangs on the hours of their boat, which seldom change
-		F.asked = 20
-		var own := _of_the_boat(F.kind, F.carrier, F.trip)
-		if own != F.own:
-			F.g = (F.plain as Dictionary).merged(own, true)
-			F.own = own
+	_whose(F)
 	if not F.own.has("crew"):
 		F.g["w"] = w
 		return F.g
