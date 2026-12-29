@@ -17,14 +17,21 @@ func run(m) -> void:
 	told("day 0")
 	var step := float(Coin.cfg.rent.every_seconds) / float(QA.arg("steps", "240"))
 	var sum := {}
+	var parts := {}
 	var ticks := PackedInt64Array()                             # (what the days cost the processor, a tick at a time)
 	var each := {}                                              # "town reason" -> [each day]
 	for d in int(QA.arg("days", "8")):
 		var d0 := Coin.rent_days
 		while Coin.rent_days == d0:
+			FreezeLog._parts.clear()
 			var t0 := Time.get_ticks_usec()
 			f._play_tick(step)
 			ticks.append(Time.get_ticks_usec() - t0)
+			for k in FreezeLog._parts:
+				parts[k] = int(parts.get(k, 0)) + int(FreezeLog._parts[k])
+			if QA.arg("heavy", "") != "" and ticks[-1] > 30000:    # --heavy=1: which ticks are the dear ones, and the parts of the game they went to
+				var P := FreezeLog._parts.keys().filter(func(k): return int(FreezeLog._parts[k]) > 8000).map(func(k): return "%s %d" % [k, int(FreezeLog._parts[k]) / 1000])
+				print("Food tick: day %d, %.0f ms: %s" % [d, ticks[-1] / 1000.0, ", ".join(PackedStringArray(P))])
 		for tid in Towns.ids():
 			var days: Array = Records.days.get(tid, [])
 			for g in (days[-1].goods if not days.is_empty() else {}):
@@ -40,6 +47,7 @@ func run(m) -> void:
 							b.resize(d + 1)
 							b[d] = int(days[-1].goods[g].by[k])
 		told("day %d" % (d + 1))
+	print("Food parts, ms in all: ", ", ".join(PackedStringArray(parts.keys().filter(func(k): return parts[k] > 20000).map(func(k): return "%s %d" % [k, parts[k] / 1000]))))
 	ticks.sort()
 	var ms := 0.0
 	for t in ticks:
