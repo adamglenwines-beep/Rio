@@ -1697,6 +1697,38 @@ The sea costs the graphics card less at High, and looks the same (SEA5).
 - The numbers are in `data/water.json`, `rolling`, `mesh`: `near_at`, `even_at`, `flat`.
 - Measured on Adam's PC at High in the made town `late` (tests 046 and 050), the whole picture, before and after: usual height 43.4 to 41.1 ms, close by 36.4 to 32.1, beside the water 37.7 to 36.0, from 120 m 50.2 to 44.4, over open water 46.1 to 39.4, zoomed right out without the sea chart 53.8 to 26.3.
 
+## v1.543 · The sea chart comes without a stop
+- The first time you zoomed out to the sea chart, one picture took about 190 ms on your PC. The graphics card had to prepare the chart's drawing at that very moment.
+- The chart is now drawn once, unseen, while the game opens or a save loads. The first zoom out is as smooth as the later ones.
+- Nothing looks different, and nothing flashes when the game opens.
+- The long picture on the first way back in was not the chart. It came at the hour when the first people set out with their loads, and it comes with the chart switched off too.
+- Measured on Adam's PC (tests 043 and 051): the longest picture of the first zoom out went from 192 ms to 73 ms, as long as a zoom without the chart.
+
+## v1.544 · Lighter ground close by
+The ground costs the graphics card less at High, and looks the same (GROUND5).
+
+- Paving, lanes and piazzas: the depth between the stones was looked for in 10 to 28 steps at every dot, though the shift is only one or two dots on the screen. Now it takes as many steps as the shift needs, mostly two to four.
+- The paving is laid twice, turned against itself, so that it does not repeat. Every dot read the pictures of both. Now only the one that shows is read.
+- Every dot of a piazza asked up to 24 walkways and 6 worn tracks how far away they are. Now they are painted once into a small picture from above, and painted again only when something on the piazza changes (`scripts/trodden.gd`).
+- Open ground: the bumps of grass and of dry earth are read only where that kind shows, and what lies under a trodden way is not read at all. It saves only about a tenth of the reading, so little is to be expected from 60 m up.
+- With the soft dark in corners on, every dot is painted twice. The ground is now worked out only once from 10 m on. Before, that was from 30 m on, so close by everything was done twice. The number is in `data/less_painting.json`, `first_pass`, `ground_near`.
+- Measured on Adam's PC at High in the made town `late` (tests 048 and 049), the whole picture: close by 36.4 to 34.4 ms. From 60 m and 120 m up it brings nothing (42.8 and 42.9; 49.8 and 50.0).
+- After loading a town, the game is slower for up to a minute. It works out the day's walks and the boats' ways. Since v1.538 most of that is kept in the save. A save made by an older version still needs it once.
+
+## v1.545 · Spiral stairs, steep or gentle
+Spiral stone stairs, and how steep any stairs are (ST3, and the steepness from ST4).
+
+- **Two more ways to go beside the green stairs: round a stone post, turning left or turning right.** A level landing at the edge, a post of round stones, and worn blocks from the post outwards. Sides open, a low stone wall or an iron rail, all bent to the curve.
+- **How far round follows from the height.** People need room for their heads under the upper turn, so low walls get part of a turn (0.7 to 2.5 m: a third to two thirds round) and from about 2.7 m it is a whole turn or more (4.7 m: about one and a half).
+- **Little ground.** The usual width takes 7 m², however high; straight stairs of 18 steps take 10. Under the buttons it says so: "Ground: 7 m² (straight: 10)". For a low wall the straight ones take less.
+- **People really walk round on the steps**, down and up, never through the post, and with the upper turn over their heads. It is slow: each metre counts double, for the way they choose, the time a trip takes and what you see: about a third more effort than straight stairs of the same height, so where both lead to the same place people take the straight ones. On foot only, and no ramp fits ("Stairs round a post: no ramp fits.").
+- **Steepness: steep, usual, gentle**: three more buttons, for all stairs. Steep takes less ground, gentle more. It changes looks and ground only: people walk by metres and height, not by slope, so gentle stairs are a slightly longer walk and never a quicker one.
+- Half built, change, Ctrl+Z, saving, New game and other terrace heights work as for the other shapes.
+- Paths from the piers no longer run through your stairs to reach their foot: they go round.
+- A click on an edge now tries every steepness before it says there is no room.
+- Numbers: `data/stairs.json`, `shape`, `round` and `steep`. Rules: `scripts/stair_round.gd`; stones: `scripts/round_stone.gd`.
+- With pots, a lamp, a shrine and an arch (v1.541): the arch fits over steep, usual and gentle steps, always with 2.3 m or more for people's heads; around a post none of the four has room, and their pictures say so.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

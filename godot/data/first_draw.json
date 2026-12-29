@@ -1,5 +1,0 @@
-{
- "about": "FIRST1: the kinds of things the graphics card gets ready just after the game opens, hidden, so that the picture does not stand still when one is seen for the first time (scripts/first_draw.gd). on: is it done at all. after: in which picture of the game it begins (the first ones are long anyway). ms: how long it may work in one picture. stay: for how many pictures the hidden samples stay. flat: panels, signs and lines too. kinds: 'material | form of the mesh | sort of surface', in the words tools/run/first_seen.sh prints for a new thing: copy them in here.",
- "on": true, "after": 4, "ms": 4.0, "stay": 8, "flat": true,
- "kinds": []
-}
