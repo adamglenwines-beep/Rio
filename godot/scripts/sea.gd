@@ -651,7 +651,7 @@ func _follow_camera() -> void:
 	var coarse := 1.0
 	if grid_less and dir.y < -0.02:
 		var near := (from.y - rest_y) / sin(minf(asin(-dir.y) + deg_to_rad(cam.fov) * 0.5, PI * 0.5))
-		even = maxf(zoom, near / float(M.get("even_at", 28.0)))
+		even = maxf(zoom, near / float(M.get("even_at", 40.0)))
 		coarse = maxf(pow(2.0, floor(log(maxf(near / float(M.get("near_at", 19.0)), 1.0)) / log(2.0))) / zoom, 1.0)
 		if even * float(M.get("cell", 1.0)) * 4.0 >= _longest:      # (no wave has any height left: see `fit` in the shader)
 			coarse = 0.0
