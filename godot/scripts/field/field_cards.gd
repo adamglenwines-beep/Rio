@@ -1234,9 +1234,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 				two = str(P.own_catch)
 			else:
 				two = str(P.no_stall)
-				if WhyGo.new_here(LT, fk) and services.any(func(s): return int(s.get("town", 0)) == tid and HomeFacts.kinds_for("food", "").has(str(s.kind))):   # WHY2: there is one: they came after the day's shopping was planned
-					WhyGo.ready()
-					two = str(WhyGo.cfg.words.new)
 			blk.lines.append({"who": str(P.shopper), "words": two, "walk": two_walk, "more": more})
 			var ate := str((LT.get("ate_food", {}) as Dictionary).get(fk, "")).replace("_", " ")
 			if ate == "" and (LT.get("fed", {}) as Dictionary).has(fk):
@@ -1287,28 +1284,12 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})
 	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
 		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough":   # O8, O9: the town holds enough: they rest
-			var lies := rest_words(y, tid)                         # WHY2: "14 firewood in town: enough" was not true while families froze for want of a wood store
-			if not lies.is_empty():
-				fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(lies.words), "go": lies.go})
-				break
 			fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
 			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
 			break
 	return {"people": people, "function": fn, "facts": house_facts(h)}
-
-
-## WHY2: a maker rests because the town holds enough of what he makes, but nothing in the town sells it, so it only lies here: {"words", "go"}; {} = it is as it says.
-func rest_words(y: Dictionary, tid: int) -> Dictionary:
-	var kinds := HomeFacts.kinds_for("", str(y.good))
-	if kinds.is_empty() or services.any(func(s): return int(s.get("town", 0)) == tid and kinds.has(str(s.kind)) and not s.has("site")):
-		return {}
-	WhyGo.ready()
-	var k := WhyGo.seller(self, "", str(y.good))
-	if k == "":
-		return {}
-	return {"words": str(WhyGo.cfg.rests.door) % [int(y.get("held", 0)), str(y.get("name", y.good)), WhyGo.place_name(k)], "go": {"do": "place", "kind": k, "at": null} if service_order().has(k) else {}}
 
 
 ## House card run HC1: the walking effort between two spots, along the lanes where they join them (as the tracking

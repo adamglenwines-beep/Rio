@@ -16,8 +16,6 @@
  "most_tries": 320,
  "face_weight": 0.5,
  "models_about": "yard: the level ground it needs, in the model's own metres [left, right, back, front] (front = towards +z). walls: the house walls, the same way (for the building site). floors: storeys at level 1 and level 2.",
- "storey_m": 2.55,
- "storey_about": "Metres from floor to floor in these models (a plot house has 3). How high the scaffolding round one goes (field_buildings.gd _works_top); nothing else reads it.",
  "models": {
   "leanto": {"yard": [-5.9, 4.9, -3.0, 3.9], "walls": [-3.4, 3.4, -2.3, 2.3], "tight": [-5.9, 3.7, -2.8, 3.1], "floors": [1, 2], "steps_at": -1.8},
   "porch": {"yard": [-6.7, 5.7, -3.2, 7.7], "walls": [-4.4, 4.4, -2.5, 2.5], "tight": [-6.0, 5.0, -3.0, 6.2], "floors": [1, 2], "steps_at": -2.0},
