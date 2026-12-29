@@ -383,18 +383,10 @@ func _routes(box: Control, k: String, R: Array) -> void:
 
 
 ## The + : he clicks the buildings in the town.
-## Tool stops: how far each of them is has to be known; where a way was never looked for, it is found in the next pictures, and then the map opens.
 func pick_on_map(k: String) -> void:
-	if is_inside_tree():
-		f.when_known("StoreCard pick", _pick_now.bind(k), pick_on_map.bind(k))
-
-
-func _pick_now(k: String) -> void:
 	var sv := s
 	var field = f
 	var O := StoreFacts.options(f, s, k)
-	if O.any(func(p: Dictionary) -> bool: return is_nan(float(p.effort))):
-		return
 	var items := []
 	var by := {}
 	var has := func(id: String) -> bool: return StoreFacts.picks(Towns.book(int(sv.get("town", 0))), k, StoreFacts.name_of(sv)).has(id)
