@@ -478,7 +478,7 @@ func changed_(kind: String, F: Dictionary, sh: Dictionary) -> void:
 	await click_on(f.stairs().standing()[0])
 	ok(plan().open() and plan().now.kind == "own" and same(plan().now.sh, was) and f.game_ui.find_child("Stairs_bin", true, false) != null and f.game_ui.find_child("Stairs_build", true, false) == null, "%s: a click on them opens the pictures, with a bin and no hammer yet" % tag)
 	if not plan().open():
-		print("Shapes: nothing opened: ", f.note, " under it ", f.stairs().under().keys(), " look ", f.stairs().look().get("why", "-"))
+		print("Shapes: nothing opened: ", f.note, " over it ", m.get_viewport().gui_get_hovered_control(), " tool ", f.tool, " ", f.stairs().on, " hover ok ", f._hover_ok, " under it ", f.stairs().under().keys(), " look ", f.stairs().look().get("why", "-"))
 		return
 	var says := f.game_ui.find_child("Stairs_ground", true, false) as Label
 	ok(says != null and says.text != "", "%s: their ground in numbers: %s" % [tag, says.text if says != null else "no line"])
