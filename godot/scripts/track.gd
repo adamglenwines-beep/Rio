@@ -401,7 +401,7 @@ static func effort_of(path: PackedVector2Array, ys: PackedFloat32Array) -> float
 	var climb := float(Households.cfg.effort.climb)
 	var e := 0.0
 	for i in path.size() - 1:
-		e += path[i].distance_to(path[i + 1]) * preload("res://scripts/stair_round.gd").metre(path[i], path[i + 1])      # (ST3: a spiral is slower)
+		e += path[i].distance_to(path[i + 1])
 		if i + 1 < ys.size():
 			e += absf(ys[i + 1] - ys[i]) * climb
 	return e

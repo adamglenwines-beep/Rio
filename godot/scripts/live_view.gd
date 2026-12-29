@@ -602,7 +602,7 @@ func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
 		var f := Movers._fine(p)
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, f.size()):
-			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]) * preload("res://scripts/stair_round.gd").metre(f[i], f[i - 1]))      # (ST3: slower on a spiral)
+			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]))
 		if field.movers != null and not field.door_steps.list.is_empty():   # X2: round the steps at the doors on the way, and up those at his own
 			var b: Dictionary = field.door_steps.walked(f, cum, 0.3 if foot else 0.75, foot)
 			if not b.is_empty():

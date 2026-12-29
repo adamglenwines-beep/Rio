@@ -11,7 +11,6 @@ const SETS := [
 	[["right", "grand", "open"], ["l_right", "grand", "wall"], ["straight", "grand", "open"]],
 	[["left", "normal", "open"], ["u_left", "normal", "wall"], ["u_right", "narrow", "open"]],
 	[["right", "normal", "wall"], ["u_left", "grand", "rail"], ["l_left", "narrow", "open"]],
-	[["spiral_left", "normal", "wall"], ["spiral_right", "narrow", "rail"], ["spiral_right", "grand", "open"]],      # (ST3)
 ]
 var K_ := 0
 var told := [0, 0]                                         # what the terrace's plan said of his stairs
@@ -130,11 +129,9 @@ func _held(marks: Array, when: String) -> void:
 			back = (F.land.at as Vector2) - (F.land.out as Vector2) * 0.6
 		var up: float = PlotField.height(back.x, back.y)
 		var end: Vector2 = (foot[0] as Vector2) + (foot[1] as Vector2) * 0.3
-		if F.has("round"):                                           # (ST3: one leaves the last step in the middle of it, not at the outer edge)
-			end = (parts[-1].top as Vector2) + (foot[1] as Vector2) * 0.5
 		var low: float = PlotField.height(end.x, end.y)
 		var gap := 0.0                                             # from one part to the next
-		for i in range(1, parts.size() if not F.has("round") else 1):
+		for i in range(1, parts.size()):
 			gap = maxf(gap, absf(float(parts[i].y) - float(parts[i - 1].low)))
 		var seen := false
 		for k in drawn:
@@ -159,7 +156,7 @@ func _look_of(marks: Array) -> Array:
 # ---- every shape: up, back, down, back, down and all the way up
 func _do_shapes() -> void:
 	var tried := 0
-	for set_ in (SETS if not QA.has("spirals") else [SETS[-1]]):      # (--spirals: only those round a post)
+	for set_ in SETS:
 		await _terrace_new()
 		var marks := []
 		for i in 3:
@@ -217,8 +214,8 @@ func _do_shapes() -> void:
 			check(S().plan.open() and S().plan.now.kind == "own", "%s: opened on the new height" % _name(mk))
 			await P._in_press("Stairs_bin")
 			check(not S().Own.made.any(func(o): return is_same(o, mk)), "%s: the bin takes them away" % _name(mk))
-	print("Tool: %d flights of %d had room" % [tried, 3 if QA.has("spirals") else SETS.size() * 3])
-	check(tried >= (2 if QA.has("spirals") else 11), "most shapes had room")
+	print("Tool: %d flights of 12 had room" % tried)
+	check(tried >= 9, "most shapes had room")
 
 
 # ---- stairs that are being built, and that are being changed, while the terrace grows and sinks
