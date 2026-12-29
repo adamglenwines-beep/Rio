@@ -1,5 +1,7 @@
-AT='/home/user/wt/deco'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-deco'
+AT='/home/user/wt/goalbox'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/deco/p7/log.txt' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/decor_shots.gd' '--qasave=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/deco/p7' '--most=80' '--only=close' '--kinds=bulbs,bunting,lamp_wall,lamp_wall_long')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/goalbox-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-goalbox'
+export J='4'
