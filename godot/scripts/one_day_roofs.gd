@@ -18,21 +18,32 @@ func _init(field) -> void:
 	look()
 
 
-## Has something been built, pulled down or made higher? Then the map is begun again.
-func look() -> void:
+## Has something been built, pulled down or made higher? Then the map is begun again (true). PAIR1: what has grown since the last look rises in the map at `roof_rises` metres a second, so that a camera that
+## stands above it is lifted and not thrown (its works have only just begun then).
+func look() -> bool:
 	_asked = Time.get_ticks_msec() * 0.001
 	var sum := [f.plots.houses.size(), f.services.size(), str(f._live_sig)]
 	for h in f.plots.houses:
 		sum.append(int(h.get("floors", 2)))
 	var now := hash(sum)
 	if now == _sig:
-		return
+		return false
+	var first := _sig == 0
 	_sig = now
+	_rising = []
 	_tops = {}
 	_near = {}
 	_parts = {}
 	for h in f.plots.houses:
-		_stands(PackedVector2Array(h.poly), float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + float(_c.roof))
+		var id: String = f.house_id(h)
+		var top := float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + float(_c.roof)
+		var T: Array = _high_now.get(id, [top if first else float(h.get("floor_y", 0.0)), top])
+		T[0] = minf(T[0], top)
+		T[1] = top
+		_high_now[id] = T
+		if T[0] < top:
+			_rising.append(T)
+		_stands(PackedVector2Array(h.poly), T)
 	var drawn := {}
 	for n in f.services_node.get_children():
 		if n is Node3D and n.has_meta("svc_at") and not n.is_queued_for_deletion():
@@ -41,11 +52,22 @@ func look() -> void:
 		var k := str(s.kind)
 		if s.has("site") or s.has("pools") or Towns.has_piazza(k) or k in ["quay", "pier", "breakwall", "slipway"] or not drawn.has(s.at):
 			continue
-		_stands(PackedVector2Array(f.service_solid(s)), INF, drawn[s.at])
+		_stands(PackedVector2Array(f.service_solid(s)), [INF, INF], drawn[s.at])
+	return true
+
+
+var _high_now := {}                    # a house -> [how high it counts now, how high it will]
+var _rising := []                      # those that are not there yet
+
+func rise(dt: float) -> void:
+	for T in _rising:
+		T[0] = minf(T[1], T[0] + dt * float(_c.roof_rises))
+	if not _rising.is_empty():
+		_rising = _rising.filter(func(T): return T[0] < T[1])
 
 
 ## `drawn`: how high it is there is asked of the building as it is drawn (a church has its open forecourt within its outline, a stable its yard).
-func _stands(poly: PackedVector2Array, top: float, drawn: Node3D = null) -> void:
+func _stands(poly: PackedVector2Array, top: Array, drawn: Node3D = null) -> void:
 	if poly.size() < 3:
 		return
 	for ring in Geometry2D.offset_polygon(poly, float(_c.eaves)):
@@ -65,11 +87,14 @@ func _at(x: float, z: float) -> Vector2:
 			_tops = {}
 		var p := Vector2(k) * _g
 		var top := -INF
+		var still := true
 		for e in _near.get(Vector2i(floori(p.x / 8.0), floori(p.y / 8.0)), []):
-			if e[1] > top and Geometry2D.is_point_in_polygon(p, e[0]):
-				top = maxf(top, e[1] if e[2] == null else _drawn_top(e[2], p))
+			if e[1][1] > top and Geometry2D.is_point_in_polygon(p, e[0]):
+				top = maxf(top, e[1][0] if e[2] == null else _drawn_top(e[2], p))
+				still = still and e[1][0] == e[1][1]
 		v = Vector2(f.cam.clear_h(p.x, p.y), top)
-		_tops[k] = v
+		if still:
+			_tops[k] = v
 	return v
 
 

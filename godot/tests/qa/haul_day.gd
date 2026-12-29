@@ -130,6 +130,11 @@ func _look(b: Node3D, now: float, dt: float) -> void:
 			here[who] = _seen(H, who)
 			var g = (H._who[who] as Node3D).get_instance_shader_parameter("goes")
 			var o := _own_v(H, here[who])
+			if g is Vector2 and g.x > 0.0 and who == "boy":        # PAIR1: he is drawn walking (his place alone does not show that)
+				var St: Dictionary = H.parts.boy.clips.stroll
+				var r = H._who.boy.get_instance_shader_parameter("rows2")
+				if not r is Vector4 or r.x < int(St.row) or r.w >= int(St.row) + int(St.count):
+					_bad(now, k, "boy is on his way in a pose that is no walk: %s, the walk is %d to %d" % [str(r), St.row, int(St.row) + int(St.count) - 1])
 			if g is Vector2 and g.x > 0.5 and absf(o.x) < 0.8 - 0.3 * maxf(0.0, absf(o.y) - 1.5) and absf(o.y) < 3.3 and d < 0.05:
 				_bad(now, k, "%s goes through his own boat at %s" % [who, o.snapped(Vector2.ONE * 0.1)])
 			if W.has("here_" + who):
