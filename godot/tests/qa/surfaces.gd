@@ -78,7 +78,7 @@ func run(m) -> void:
 		if part == "passes": await _passes(vn)
 		else: await _view(vn)
 	Growth.speed = "paused"
-	print("PC test: surf: %s" % ("after every step everything was back exactly" if wrong == 0 else "NOT EVERYTHING WAS BACK after %d steps: see the lines with NOT BACK" % wrong))
+	if part != "passes": print("PC test: surf: %s" % ("after every step everything was back exactly" if wrong == 0 else "NOT EVERYTHING WAS BACK after %d steps: see the lines with NOT BACK" % wrong))
 	print("PC test: surf: done")
 	Engine.time_scale = 1.0                                  # (it stood at 0 for the measuring: a timer would never ring)
 	tree.quit()                                              # (the usual way, not killed: so that the last lines reach the file run.ps1 reads)
