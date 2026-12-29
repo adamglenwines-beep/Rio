@@ -84,28 +84,32 @@ func inside(p: Vector3, by := 0.0) -> bool:
 	return p.y < t.x + by + 0.25 or p.y < t.y + by                # (the ground slopes within a square)
 
 
-## How far the camera can stand back from `aim` that way before something is in between.
+static func _dir(yaw: float, pitch: float) -> Vector3:
+	return Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, 1)
+
+
+## How far the camera can stand back from `aim` that way before something is in between: 0 = not at all. Somebody under eaves, in a passage or in a doorway: from where the way out is on.
 func arm(aim: Vector3, yaw: float, pitch: float, dist: float) -> float:
-	var d := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, 1)
+	var d := _dir(yaw, pitch)
 	var clear := float(_c.clear)
-	var r := 0.8
-	var free := false                                          # (before a door the first steps are under the eaves)
+	var r := 0.6
+	var free := -1.0
 	while r < dist + clear:
-		var p := aim + d * r
-		var hit := inside(p, 0.2)
-		if hit and (free or r > 2.6):
-			return clampf(r - clear, minf(dist, float(_c.arm_least)), dist)
-		free = free or not hit
-		r += 0.45
-	return dist
+		var hit := inside(aim + d * r, 0.2)
+		if hit and free >= 0.0:
+			return r - clear if r - clear >= maxf(free, minf(dist, float(_c.arm_least))) else 0.0
+		if not hit and free < 0.0:
+			free = r
+		r += 0.4
+	return dist if free >= 0.0 and free <= dist else 0.0
 
 
-## How steep the view on `aim` has to be, from `pitch` on, so that nothing is in between, and how far off it can be: (pitch, distance). Nothing steep enough: the one that can be furthest off.
+## How steep the view on `aim` has to be, from `pitch` on, so that nothing is in between, and how far off it can be: (pitch, distance). Nothing steep enough: the one that can be furthest off; and if there is none, from over the roofs.
 func steep(aim: Vector3, yaw: float, pitch: float, dist: float) -> Vector2:
 	var step := deg_to_rad(float(_c.step))
 	var last := minf(pitch, deg_to_rad(float(_c.steepest)))
 	var a := pitch
-	var best := Vector2(pitch, 0.0)
+	var best := Vector2(last, 0.0)
 	while true:
 		var r := arm(aim, yaw, a, dist)
 		if r >= dist * 0.92:
@@ -113,9 +117,24 @@ func steep(aim: Vector3, yaw: float, pitch: float, dist: float) -> Vector2:
 		if r > best.y + 0.5:
 			best = Vector2(a, r)
 		if a <= last:
-			return best
+			break
 		a = maxf(a - step, last)
+	if best.y == 0.0:
+		best.y = out(aim, yaw, last, dist)
 	return best
+
+
+## The nearest open spot to `arm` metres off, that way: nearer if there is one, else further.
+func out(aim: Vector3, yaw: float, pitch: float, far: float) -> float:
+	var d := _dir(yaw, pitch)
+	var least := float(_c.arm_least)
+	var r := 0.0
+	while r < 40.0:
+		for x in [far - r, far + r]:
+			if x >= least and not inside(aim + d * x, 0.2):
+				return x
+		r += 0.2
+	return far
 
 
 ## Does one see `p` from `eye`?

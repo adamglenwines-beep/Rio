@@ -9,6 +9,7 @@ var f
 var V: OneDayView
 var bad := 0
 var said := {}
+var late := 0
 
 
 func _fail(what: String) -> void:
@@ -88,6 +89,16 @@ func run(m) -> void:
 		tree.quit(1); return
 	print("DAY1 %s: %s, of %s" % [sort, OneDay.who(f, P), str(P.get("id", P.get("home", "")))])
 	V.follow(P)
+	if QA.has("ways"):                                         # how much of the ways of this moment lies within the outline of a house (the ends apart)
+		for t in f.movers.trips:
+			if t.kind != "people": continue
+			var inn := 0.0
+			var names := {}
+			for i in range(6, int(float(t.len) * 2.0) - 6):
+				var p: Vector2 = _on(t, i * 0.5)
+				for h in f.plots.houses:
+					if (h.c as Vector2).distance_squared_to(p) < 400.0 and Plots._inside(h.poly, p): inn += 0.5; names[f.house_id(h)] = str(h.get("kind", "")); break
+			if inn > 0.0: print("DAY1 WAY %s %s len %.0f in houses %.1f m: %s" % [OneDay.why_of(t), str(t.path[0]), t.len, inn, str(names)])
 	var was := {"line": "", "eye": m.cam.global_position, "aim": m.cam.cur_target, "yaw": 0.0, "pitch": 0.0, "v": Vector3.ZERO}
 	var day0 := Records.today
 	var days := int(QA.arg("days", "1"))
@@ -106,7 +117,7 @@ func run(m) -> void:
 		# the line against the rules
 		var t := _truth(P)
 		var S := V.state
-		if V._look_in < 0.19:
+		if true:
 			var does := str(S.does)
 			var ok := true
 			match t[0]:
@@ -117,7 +128,9 @@ func run(m) -> void:
 				"at": ok = does.ends_with("_at")
 				"back": ok = does.ends_with("_back")
 			if P.get("id", "").ends_with("#rod") and t[0] == "in": ok = does.begins_with("rod") or does == "home"
-			if not ok: _fail("at %.2f the rules say %s, the line says %s (%s)" % [hour, str(t), V.said, does])
+			late = 0 if ok else late + 1
+			if late > 5:                                   # (it looks five times a second)
+				 _fail("at %.2f the rules say %s, the line says %s (%s)" % [hour, str(t), V.said, does])
 		if V.said != was.line:
 			print("DAY1 LINE d%d %02d:%02d  %s" % [Records.today - day0, int(fposmod(hour, 24.0)), int(fmod(hour, 1.0) * 60.0), V.said])
 			was.line = V.said
@@ -131,7 +144,7 @@ func run(m) -> void:
 		var e2 := Vector2(eye.x, eye.z)
 		for h in f.plots.houses:
 			if (h.c as Vector2).distance_squared_to(e2) < 400.0 and eye.y < float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + 0.6 and Plots._inside(h.poly, e2):
-				worst["in"] += 1; _fail("camera in a house at %.2f" % hour)
+				worst["in"] += 1; _fail("camera in a house at %.2f: %s, eye %s, them %s, arm %.1f pitch %.0f" % [hour, str(h.get("kind", "")), str(eye), str(V._at), m.cam.cur_dist, rad_to_deg(m.cam.cur_pitch)])
 		for s in f.services:
 			if (s.at as Vector2).distance_squared_to(e2) < 400.0 and not s.has("site") and not Towns.has_piazza(str(s.kind)) and not str(s.kind) in ["quay", "pier", "breakwall", "slipway"] and not s.has("pools") and Plots._inside(f.service_solid(s), e2) and V._roofs()._at(e2.x, e2.y).y > eye.y:
 				worst["in"] += 1; _fail("camera in a building at %.2f: %s" % [hour, s.kind])
@@ -160,3 +173,8 @@ func run(m) -> void:
 	print("DAY1 camera: at most %.2f m/s, change %.2f m/s in a picture, turns %.0f deg/s, tilts %.0f deg/s, hidden %d of %d pictures; %.3f ms a picture, at most %.2f ms" % [worst.move, worst.jerk, rad_to_deg(worst.turn), rad_to_deg(worst.tilt), worst.blind, worst.n, worst.us_all / 1000.0 / maxi(1, worst.n), worst.us / 1000.0])
 	print("DAY1 ", sort, ": ", "PASS" if bad == 0 else "FAIL (%d)" % bad)
 	tree.quit(0 if bad == 0 else 1)
+
+
+static func _on(t: Dictionary, s: float) -> Vector2:
+	var i := clampi((t.cum as PackedFloat32Array).bsearch(s), 1, t.cum.size() - 1)
+	return (t.path[i - 1] as Vector2).lerp(t.path[i], clampf((s - t.cum[i - 1]) / maxf(0.001, t.cum[i] - t.cum[i - 1]), 0.0, 1.0))

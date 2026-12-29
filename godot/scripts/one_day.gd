@@ -237,8 +237,7 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 		out.does = "home" if P.hid != "" else "done"
 		out.at = "home:" + P.hid if P.hid != "" else null
 		return out
-	var last := last_leg(T, P, hour)
-	var at := str(P.get("last_at", "")) if last == "" else last
+	var at := str(P.get("last_at", ""))                       # (OneDayView: where the last walk it saw went to)
 	if P.hid != "" and (at == "" or _is_home(P, at, T, f)):
 		out.at = "home:" + P.hid
 		return out
@@ -261,22 +260,6 @@ static func _is_mine(f, P: Dictionary, ld: Dictionary, back: bool) -> bool:
 	var a := float(ld.left)
 	var b := float(ld.arrive)
 	return _crew(f, P.id, P, 2.0 * a - b if back else a, b if back else 2.0 * b - a) == P.crew
-
-
-## Where their last walk of today ended ("" = none known): the place they went back to, by the rules' own list.
-static func last_leg(T: Dictionary, P: Dictionary, hour: float) -> String:
-	var L: Dictionary = log_.get(P.tid, {})
-	if L.is_empty() or int(L.day) != int(T.day):
-		return ""
-	var all: Array = L.of.get(P.id, [])
-	if all.is_empty():
-		return ""
-	var ld: Dictionary = all[-1][1]
-	if str(ld.who) == "shopper":
-		return str(ld.to) if str(ld.leg) == "home" else ""
-	if ld.has("path"):                                         # a round: home from its last stop, to where it began
-		return str(ld.path[0][0])
-	return str(ld.from)
 
 
 ## Is this place their own house?
@@ -424,7 +407,7 @@ static func _loads_done(f, P: Dictionary, legs: Array, hour: float, all: Array) 
 	var rounds := {}
 	for e in legs:
 		var ld: Dictionary = e[1]
-		if float(ld.arrive) > hour or T.loads.any(func(o): return is_same(o, ld)):
+		if float(ld.arrive) > hour or str(ld.get("leg", "")) == "out" and str(ld.who) == "shopper":
 			continue                                              # (still under way with it)
 		if P.crew != "":
 			if e.size() < 3:                                        # who of the two it was: asked once, while the hours of their boat are the day's
