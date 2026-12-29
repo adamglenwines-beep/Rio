@@ -1,6 +1,6 @@
 extends RefCounted
 ## DAY1: real clicks in the running game: on people who walk (from several sides), just beside them, on houses and buildings; then what lets them go and what does not. And, with --out=<folder>, pictures.
-## -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/one_day_click.gd [--out=DIR] [--shots=lane,stairs,door,end] [--film=who,nth,from_hour,seconds]
+## -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/one_day_click.gd [--out=DIR] [--shots=lane,stairs,door,end] [--errand=who,nth,from_hour,seconds]
 const QA := preload("res://tests/qa/qa.gd")
 const Day := preload("res://tests/qa/one_day.gd")
 const Roofs := preload("res://scripts/one_day_roofs.gd")
@@ -102,8 +102,8 @@ func run(game) -> void:
 	while not f._steps.is_empty(): await tree.process_frame
 	f.set_tool("select")
 	vp.disable_3d = true
-	if QA.arg("film") != "":
-		await _film(QA.arg("film").split(","))
+	if QA.arg("errand") != "":
+		await _film(QA.arg("errand").split(","))
 		tree.quit(0); return
 	if not QA.has("noclicks"):
 		await _clicks()
@@ -317,7 +317,7 @@ func _next_morning() -> void:
 	Growth.speed = "slow"
 
 
-## One person from door to door, for a film, 12 pictures a second: --film=<x>,<z>,<hour>,<seconds>: the first walk for water from the house at x, z after that hour.
+## One person from door to door, for a film, 12 pictures a second: --errand=<x>,<z>,<hour>,<seconds>: the first walk for water from the house at x, z after that hour.
 func _film(a: PackedStringArray) -> void:
 	await _until(float(a[2]))
 	var P := {}
