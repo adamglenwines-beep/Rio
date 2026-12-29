@@ -9,3 +9,8 @@
 | LIGHT3: the light, two rounds (`wt-light3`) | 22:00 | Opus 5.6 | medium |
 | CT1: ground of a Cinque Terre town (`wt-cinque`) | 22:00 | Opus 5.6 | high |
 | DECO1: a Decorations button (`wt-deco`), round 1 and its asset sheet first | 22:25 | Opus 5.6 | high |
+| TRADE1: buying from the ship what the town cannot make (`wt-trade1`) | 23:00 | Opus 5.6 | high |
+| LH1: the lighthouse (`wt-light-house`) | 23:00 | Opus 5.6 | high |
+| CHART3: the sea chart, round two (`wt-chart3`) | 23:00 | Opus 5.6 | medium |
+| YARD1: built in the project chat on `chat/four-corners`: join it when its line in the plan says "ready to join" | | | |
+| Next, as soon as a helper is free: AHOY1, SAIL1 (after LH1, same boats), GULL1 | | | |
