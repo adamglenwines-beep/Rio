@@ -51,7 +51,8 @@ Measured on 29 Dec 2026 in the save `late`, with 64 people, 47 lights on the wat
 - **To work it out:** about 0.65 s for one town on the cloud's machine, cut into 450 pieces of at most 2.5 thousandths of a second a picture; a few single pieces
   (the first way to a new spot) took up to 30.
 - **The rules:** one day and night in `late` and in `town270` (all three towns) with the evening and without it give the same saved game, part by part, but for the time
-  it was saved. (In `town270` the kept ways come out in another order, and that they do between two runs without the evening as well.) The town's book is left
+  it was saved. (The kept ways are the same ones, 766 and 2,017 of them, but lie in
+  another order; between two runs without the evening they do too.) The town's book is left
   out of that: it has its line.
 
 ## What could be better

@@ -211,5 +211,11 @@ func _rules() -> void:
 			print("Rules: %s %s" % [k, str(D[k]).md5_text().left(10)])
 	for k in D.get("ways", {}):
 		print("Rules: ways/%s %s" % [k, str(D.ways[k]).md5_text().left(10)])
+	for k in D.get("ways", {}).get("land", {}):               # (the kept ways: in the order in which they were asked for, and that is another one in every run; so once more, sorted)
+		var V = D.ways.land[k]
+		if V is Dictionary:
+			var L := (V as Dictionary).keys().map(func(q): return "%s = %s" % [q, V[q]])
+			L.sort()
+			print("Rules: sorted ways/land/%s: %d %s" % [k, L.size(), str(L).md5_text().left(10)])
 	print("Rules: played from week %d to %d" % [day, Records.today])
 	m.get_tree().quit()
