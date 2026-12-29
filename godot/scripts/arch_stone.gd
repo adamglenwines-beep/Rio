@@ -260,6 +260,7 @@ static func block(sw: StoneWall, c: Vector2, x: Vector2, wide: float, deep: floa
 			sw._put(rng, o + x3 * (float(q[0]) + float(q[1])) * 0.5 + Vector3.UP * (y + h * 0.5), x3.rotated(Vector3.UP, rng.randf_range(-0.02, 0.02)), Vector3.UP, z3, Vector3(float(q[1]) - float(q[0]) - 0.012, h - 0.01, deep * rng.randf_range(0.95, 1.05)), Color(tint.r * v, tint.g * v, tint.b * v), 0.5)
 		y += h
 		n += 1
+	sw._put(rng, o + Vector3.UP * (y0 + y1 - 0.1) * 0.5, x3, Vector3.UP, z3, Vector3(wide - (0.16 if sloped else 0.06), y1 - y0 - 0.1, deep - 0.05), Color(tint.r * 0.6, tint.g * 0.57, tint.b * 0.52), 0.2)      # (behind the joints)
 	sw._put(rng, o + Vector3.UP * (y1 + 0.035), x3, Vector3.UP, z3, Vector3(wide + 0.1, 0.09, deep + 0.1), Color(tint.r * 1.1, tint.g * 1.1, tint.b * 1.1), 0.9)
 
 

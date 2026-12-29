@@ -19,9 +19,9 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, works
 	var sw := StoneWall.new(hash([(F.top as Vector2).snapped(Vector2(0.01, 0.01)), "extras"]))
 	sw.lay = works
 	sw.what = QuayLaying.CAP
-	var late := func(n: Node3D, more: float) -> void:
+	var late := func(n: Node3D, more: float, part := QuayLaying.CAP) -> void:
 		if works != null and n != null:
-			QuayLaying.at_turn(n, minf(0.988, works.turn(n.position, QuayLaying.CAP) + more))
+			QuayLaying.at_turn(n, minf(0.988, works.turn(n.position, part) + more))
 	if X.has(with_, "shrine"):
 		for q in X.places(F, "shrine", land):
 			var C: Dictionary = X.cfg.shrine
@@ -48,7 +48,7 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, works
 			Kit.add(n, "walllamp", "Lamp", Transform3D.IDENTITY, {"Iron": mats.get("kit_iron"), "Lamp": mats.get("lamp")} if mats.has("lamp") else {})
 			if works == null:                                            # (it burns once the stairs are finished)
 				DoorLamps.hang(n, Vector3.ZERO)
-			late.call(n, 0.08)
+			late.call(n, 0.08, StepLaying.ARCH if F.has("arch") else QuayLaying.CAP)
 	if X.has(with_, "pots"):
 		for q in X.places(F, "pots", land):
 			var n := PropKit.add(root, str(q.id), q.at, rad_to_deg(q.yaw), str(q.var), cols)
