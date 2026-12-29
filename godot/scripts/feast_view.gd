@@ -16,6 +16,7 @@ var frame_us := 0                      # the last picture's (for the report)
 var _seen := -1                        # the day last looked at
 var _today := false
 var _sig := 0                          # what the plans were made from
+var _asked := false                    # and has it been asked who comes?
 var _next := {}                        # town -> the plan being made
 var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out]
 var _boats: Array = []                 # [boat, foot, from which second, chance]
@@ -89,11 +90,11 @@ func _process(_delta: float) -> void:
 
 ## What the plan hangs on: the town as it stands. (A house more, a pier less: it is made again, and the old one goes on until the new one is ready.)
 func _mark() -> int:
-	return hash([_seen, field.services.size(), field.plots.houses.size(), int(field._walk.get("walk_key", 0)), Play.homes.size(), _after()])
+	return hash([_seen, field.services.size(), field.plots.houses.size(), int(field._walk.get("walk_key", 0)), Play.homes.size()])
 
 
-## Who is out can only be told shortly before the bell; the lanterns hang since the morning.
-func _after() -> bool:
+## Where they stand, the lanterns and the ways are worked out when the day begins; who comes only shortly before the bell, for only then it can be told who is out.
+func _soon() -> bool:
 	return Coin.clock > Feast.bell() - 9.0
 
 
@@ -101,17 +102,24 @@ func _plan() -> void:
 	if field._walk.is_empty() or field.live_view == null or field.movers == null or not field._steps.is_empty() or not field._plans_left.is_empty() or not SaveGame.pending.is_empty():
 		return                                                 # (the town itself is being worked out)
 	if jobs.is_empty():
-		if Engine.get_process_frames() % 32 != 0 and _sig != 0:
+		if Engine.get_process_frames() % 32 != 0 and _sig != 0 and (_asked or not _soon()):
 			return
 		var now := _mark()
-		if now == _sig:
-			return
-		_sig = now
-		_next = {}
-		for tid in Towns.ids():
-			if Feast.may(field, tid):
-				_begin(tid)
-		jobs.append(_ready_now)
+		if now != _sig:
+			_sig = now
+			_asked = _soon()
+			_next = {}
+			for tid in Towns.ids():
+				if Feast.may(field, tid):
+					_begin(tid)
+			jobs.append(_ready_now)
+		elif not _asked and _soon():
+			_asked = true
+			_next = {}
+			for tid in Feast.plans:
+				_next[tid] = (Feast.plans[tid] as Dictionary).duplicate()
+				jobs.append(_who.bind(tid, _next[tid]))
+			jobs.append(_ready_now)
 	var t0 := Time.get_ticks_usec()
 	var most := int(float(Feast.cfg.ms) * 1000.0)
 	while not jobs.is_empty():
@@ -128,17 +136,20 @@ func _plan() -> void:
 func _begin(tid: int) -> void:
 	var P := {"tid": tid, "groups": [], "lights": [], "lines": [], "ropes": []}
 	_next[tid] = P
-	var hh_ok := func() -> bool: return field._walk_marks() == field._walk_seen
 	jobs.append_array(Feast.front_jobs(field, tid, P))
 	jobs.append(func() -> void: Feast.lines(field, tid, P))
-	if _after():
-		jobs.append(func() -> void:
-			if hh_ok.call():
-				var more := Feast.way_jobs(field, tid, P)
-				more.append(func() -> void: _first(Feast.folk_jobs(field, tid, P)))
-				_first(more)
-			else:
-				_sig = 0)                                       # (the lanes have just changed: once more, when their map is there)
+	jobs.append(func() -> void:
+		if field._walk_marks() == field._walk_seen:
+			_first(Feast.way_jobs(field, tid, P))
+		else:
+			_sig = 0)                                           # (the lanes have just changed: once more, when their map is there)
+	if _asked:
+		jobs.append(_who.bind(tid, P))
+
+
+func _who(tid: int, P: Dictionary) -> void:
+	if P.has("ways"):
+		_first(Feast.folk_jobs(field, tid, P))
 
 
 func _first(more: Array) -> void:
@@ -149,6 +160,7 @@ func _first(more: Array) -> void:
 ## All plans are there: from now on they are what is drawn.
 func _ready_now() -> void:
 	if _sig == 0:
+		_next = {}
 		return
 	Feast.plans = _next
 	_next = {}

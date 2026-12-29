@@ -157,11 +157,16 @@ static func _beach(f, p: Vector2, things: Array, boats: Array) -> bool:
 			return false
 	if f.feet().deck_at(p) > -100.0 or FootWays._in_walls(p, things, float(C.keep_m)):
 		return false
+	return not _in_a_boat(p, boats)
+
+
+static func _in_a_boat(p: Vector2, boats: Array) -> bool:
+	var C: Dictionary = cfg.front
 	for b in boats:
 		var d: Vector2 = p - b[0]
 		if absf(d.dot((b[1] as Vector2).orthogonal())) < float(C.boat_m[0]) and absf(d.dot(b[1])) < float(C.boat_m[1]):
-			return false
-	return true
+			return true
+	return false
 
 
 ## The jobs that find where they stand, one after the other (each a few thousandths of a second at most); the last one leaves it in P.front.
@@ -198,6 +203,7 @@ static func front_jobs(f, tid: int, P: Dictionary) -> Array:
 
 
 static func _on_quay(f, s: Dictionary, F: Dictionary, had: Dictionary) -> void:
+	OnQuay.ready()
 	var K := OnQuay.keeps(f, s)
 	var blocks: Array = (K.blocks as Array).filter(func(b): return str(b[3]) != "water")
 	var poly := PackedVector2Array(s.poly)
@@ -381,6 +387,7 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	var fams := families(f, tid).filter(func(q): return P.ways.has(q.hid))
 	fams.sort_custom(func(a, b): return rnd([a.hid, a.fam]) < rnd([b.hid, b.fam]))
 	P["taken"] = PackedVector2Array()
+	P["boats"] = _boats(f, P.front.mid, float(cfg.front.reach_m) + 5.0)   # (they were out when the places were looked for in the morning)
 	var jobs := []
 	for q in fams:
 		jobs.append(_family.bind(f, P, q))
@@ -416,7 +423,7 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 	var could := []
 	for sp in F.spots:
 		var d := (sp.at as Vector2).distance_to(g)
-		if d <= float(cfg.front.own_m) and _free(P, sp.at):
+		if d <= float(cfg.front.own_m) and _free(P, sp.at) and not _in_a_boat(sp.at, P.boats):
 			could.append([d * 0.45 + float(sp.k), sp, d])
 	could.sort_custom(func(a, b): return a[0] < b[0])
 	var best := {}
@@ -437,7 +444,7 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 		var i := (G.folk as Array).size()
 		if i >= kinds.size():
 			break
-		if not _free(P, sp.at):
+		if not _free(P, sp.at) or _in_a_boat(sp.at, P.boats):
 			continue
 		P.taken.append(sp.at)
 		(G.folk as Array).append(_person(f, G, who, kinds, i, sp))
@@ -601,6 +608,7 @@ static func lines(f, tid: int, P: Dictionary) -> void:
 	var edge := []
 	for s in pieces(f, tid):
 		if str(s.kind) == "quay":
+			OnQuay.ready()
 			var K := OnQuay.keeps(f, s)
 			var u := float(L.edge_m) * 0.5
 			while u < Quay.length(s.pts):

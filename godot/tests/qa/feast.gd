@@ -99,6 +99,7 @@ func _look_at(tid: int, P: Dictionary) -> int:
 	var at := []
 	var n := 0
 	var things := Feast._things(f, P.front.mid, 60.0) if P.front.mid != Vector2.INF else []
+	var boats := Feast._boats(f, P.front.mid, 60.0) if P.front.mid != Vector2.INF else []
 	for G in P.groups:
 		ok(Play.homes.has(G.hid) and int(G.fam) < int(Play.homes[G.hid]), "a family that lives here")
 		for F in G.folk:
@@ -106,14 +107,19 @@ func _look_at(tid: int, P: Dictionary) -> int:
 			var p: Vector2 = F.at
 			ok(at.all(func(q): return (q as Vector2).distance_to(p) > 0.5), "nobody stands in anybody: %s" % p)
 			at.append(p)
+			ok(not Feast._in_a_boat(p, boats), "nobody stands in a boat: %s" % p)
 			ok(not FootWays._in_walls(p, things, 0.2), "nobody stands in a wall: %s" % p)
 			ok(not f.quays().at(p, 0.0).is_empty() if F.quay else f.height(p.x, p.y) > 0.05, "nobody stands in the water: %s %.2f" % [p, f.height(p.x, p.y)])
+			OnQuay.ready()
 			for q in f.quays().at(p, 0.0):
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
 	for q in P.lights:
 		for t: float in [0.0, 5.0, 20.0, 60.0, 100.0]:
 			var p: Vector2 = Feast.light_at(q, float(q.t) + t)[0]
 			ok(f.height(p.x, p.y) < -0.1 and f.feet().deck_at(p) < -100.0, "a light is on the water: %s %.2f" % [p, f.height(p.x, p.y)])
+	if Feast.pieces(f, tid).any(func(s): return str(s.kind) == "quay"):
+		ok(P.front.spots.any(func(s): return s.quay), "there is room to stand on the quay")
+	ok(P.front.mid == Vector2.INF or P.lines.any(func(q): return q.low) or Feast.pieces(f, tid).is_empty(), "lanterns along the quay, the dock or the pier")
 	if n > 0:
 		ok(not P.lights.is_empty(), "somebody sets a light on the water")
 		ok(Feast.bell_hour(tid) > 19.0, "and the bell rings once more")
@@ -201,5 +207,7 @@ func _rules() -> void:
 	for k in D:
 		if not str(k) in ["when", "camera", "book", "town_book"]:
 			print("Rules: %s %s" % [k, str(D[k]).md5_text().left(10)])
+	for k in D.get("ways", {}):
+		print("Rules: ways/%s %s" % [k, str(D.ways[k]).md5_text().left(10)])
 	print("Rules: played from week %d to %d" % [day, Records.today])
 	m.get_tree().quit()
