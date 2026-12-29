@@ -27,6 +27,7 @@ var short := false
 var blur := 1.0                         # times the light's own
 var own := {}                           # light -> [its own blur, what it was told]
 var map := 0
+var wider := 1.0                        # the game draws the edge this much wider itself (29 Dec 2026; taken out here, so that a step always means the same)
 
 
 func run(m) -> void:
@@ -46,6 +47,7 @@ func run(m) -> void:
 	Q.call("ready")
 	Q.call("set_level", "high", false)                      # (false: never kept)
 	map = int(Q.call("numbers", "shadows").map)
+	wider = float(Q.call("numbers", "soft").get("wider", 1.0))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	RenderingServer.viewport_set_measure_render_time(rid, true)
@@ -62,7 +64,7 @@ func run(m) -> void:
 	var spot := Vector3(well.x, maxf(0.0, c.ground_h(well.x, well.y)), well.y)
 	for vn in QA.arg("views", "usual,close,high").split(","):
 		c.set_view({"target": spot, "yaw": 75.0 if vn != "close" else 255.0, "pitch": -36.0, "dist": {"usual": 60.0, "close": 22.0, "high": 120.0}[vn], "fov": 45.0})
-		Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.42     # about ten in the morning
+		Coin.clock = float(Coin.cfg.rent.every_seconds) * float(QA.arg("at", "0.42"))     # about ten in the morning
 		await _view(vn)
 	print("PC test: edges: done")
 	Engine.time_scale = 1.0
@@ -129,7 +131,7 @@ func _step(s: Array) -> void:
 func _say_blur() -> void:
 	for l in [main.sun, main.moon]:
 		if not own.has(l) or l.shadow_blur != own[l][1]: own[l] = [l.shadow_blur, 0.0]
-		l.shadow_blur = own[l][0] * blur
+		l.shadow_blur = own[l][0] / wider * blur
 		own[l][1] = l.shadow_blur
 
 
