@@ -18,7 +18,6 @@ var _begun := false
 
 static var _bare := {}                  # [island, column, row] -> the squares of the bare hill, with nothing built on it: rows()
 static var _jobs := {}                  # island -> {"id": its task, "out": what it makes}
-static var _stop := false               # settle(): break it off
 static var _known := {}                 # islands whose bare hill is there
 
 
@@ -32,15 +31,6 @@ static func reset() -> void:
 	_jobs = {}
 	_bare = {}
 	_known = {}
-
-
-## The town goes: see CartRoads.settle.
-static func settle() -> void:
-	_stop = true
-	for i in _jobs:
-		WorkerThreadPool.wait_for_task_completion(_jobs[i].id)
-	_jobs = {}
-	_stop = false
 
 
 ## The squares of the bare hill of every island are worked out beside the game, once its map is there (CartRoads.ahead). False: nothing more to come.
@@ -65,8 +55,6 @@ static func ahead() -> bool:
 			_jobs[i] = {"out": out, "id": WorkerThreadPool.add_task(func() -> void:
 				for z in ceili(float(n) / size):
 					for x in ceili(float(n) / size):
-						if _stop:
-							return
 						var J := {}
 						rows(i, n, cls, Vector2i(x, z), size, [], true, J, 0)
 						out[[i, x, z]] = J, false, "cart shade")}
