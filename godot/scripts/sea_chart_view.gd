@@ -58,7 +58,7 @@ static func start(main_, field_) -> void:
 	Rules.ready()
 	if allowed < 0:
 		var args := OS.get_cmdline_user_args()
-		allowed = 1 if args.has("--seachart") or Array(args).all(func(a): return a == "--play" or a.begins_with("--report=") or Lands.mine(a)) else 0
+		allowed = 1 if args.has("--seachart") or Array(args).all(func(a): return a == "--play" or a.begins_with("--report=")) else 0
 	if allowed == 0 or field_ == null or field_.land != "island":
 		return
 	var v := SeaChartView.new()

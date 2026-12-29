@@ -408,6 +408,9 @@ func _view_labels() -> void:
 func repaint() -> void:
 	for key in house_nodes.keys():
 		house_nodes[key].queue_free()
+	for key in _houses_aside:
+		(_houses_aside[key][0] as Node).queue_free()
+	_houses_aside = {}
 	house_nodes.clear()
 	house_drawn.clear()
 	_sync_houses()
@@ -457,6 +460,7 @@ func _draw_preview() -> void:
 		ramps().preview(mb)
 		stairs().preview(mb)                                     # N5
 	gaps().preview(mb)                                        # N14, N15
+	decor().preview()                                         # DECO1
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -937,7 +941,7 @@ func _f2_begin() -> void:
 		var g := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [house_id(h), str(h.get("kind", "")), str(h.get("poly", [])), str(h.get("floor_y", 0.0)), str(h.get("faces", [])), str(h.get("local", [])), str(h.get("yaw", 0.0)), str(h.has("cottage")), str(h.get("floors", 0))]
 		geo.append(g)
 		shape = hash([shape, g.left(g.rfind("|"))])
-		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("key", ""))])
+		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("plain_key", h.get("key", "")))])
 	if OS.get_cmdline_user_args().has("--f2why"):
 		var cur := {}
 		for g in geo:
@@ -969,7 +973,8 @@ func _f2_begin() -> void:
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "shape": shape, "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
-		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
+		"land": "%s|%s|%s|%s" % [str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}   # (tool stops: what the hill, the lanes and the yards go by: they are the same whether the houses or the boxes are shown)
+	_f2_sig["look"] = "%s|%s|%s" % [str(show_houses), view, _f2_sig.land]
 
 
 ## FS1: the ground round placed buildings, worked out before anything is drawn (scripts/place_ground.gd); what is drawn from the places then knows of it.
@@ -1017,7 +1022,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 func _f2_key_uphill(all := true) -> String:
 	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
-	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.land + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
 
 
 func _f2_keep_uphill() -> void:
@@ -1043,7 +1048,7 @@ func _f2_key_lanes() -> String:
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
 		if not gaps().Fills.all().is_empty():                  # N14, N15: nothing grows at a lane's edge on the floor of a filled gap
 			fronts.append(gaps().Fills.all().map(func(g): return [g.floors, g.steps]))      # (FS1: all of them: what is strewn beside a flight of steps looks further than a lane's edge)
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.land, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
 
 
 ## KA3: all that lies beside the lanes' edges, as one number.
@@ -1058,8 +1063,16 @@ func _f2_key_yards() -> String:
 	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(false), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
+## The things in the yards. Tool stops: in the boxes view they wait unseen, as the houses do.
+func _life_step() -> void:
+	life_mi.visible = show_houses
+	life_props.visible = show_houses
+	if show_houses and not _f2_skip("life", _f2_key_life()):
+		await _draw_life()
+
+
 func _f2_key_life() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
 
 
 func _f2_key_buildings() -> String:
@@ -1078,7 +1091,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.
