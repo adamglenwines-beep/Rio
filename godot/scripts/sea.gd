@@ -20,6 +20,7 @@ extends MeshInstance3D
 
 const MAX_WAVES := 8
 static var cfg := {}                 # data/water.json -> rolling
+static var grid_less := true          # SEA5: off for comparing (tests/qa)
 static var _meshes := {}             # the grid, built once per set of mesh numbers
 static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
@@ -41,6 +42,9 @@ var map_spot := Callable()           # optional: (Vector2) -> the spot's place i
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
 var _zoom := 1.0
+var _even := 1.0                      # SEA5: how big the grid's squares count for the waves' shape: like _zoom, but it grows evenly with the distance
+var _longest := 44.0                  # metres: the longest wave there is
+var _coarse := 1.0                    # SEA5: which grid is on: squares this many times as big in the middle as the finest, over the same stretch of sea (0 = the flat one)
 static var bend_on := true            # sea round one: crests bend (the shader does the same sums); Test tools, Sea: new foam
 static var bend_m := 5.0             # metres (water.json rolling.bend)
 var set_on := false                  # W3: the long waves rise and fall in sets (the shader does the same sums)
@@ -161,6 +165,7 @@ func set_waves() -> void:
 		steep *= float(calmer().get("sharp", 1.0))
 	var speed := float(c.get("speed", 1.0))
 	waves.clear()
+	_longest = 0.0
 	var list: Array = c.get("waves", [])
 	var n: int = min(list.size(), MAX_WAVES)
 	var total := 0.0
@@ -177,6 +182,7 @@ func set_waves() -> void:
 		# what sharpens the crests. The sharpening is shared out by height (the big swell gets
 		# most of it), and adds up to `steep`, so the waves can never fold over one another.
 		var reach: float = steep / (k * total)
+		_longest = maxf(_longest, length)
 		waves.append([Vector2(sin(ang), -cos(ang)), k, height, reach, sqrt(9.81 * k) * speed, float(i) * 1.7, length])
 	var a: Array[Vector4] = []
 	var b: Array[Vector4] = []
@@ -526,7 +532,7 @@ func drawn_square(p: Vector2) -> float:
 	var lz := absf(p.y - position.z) / _zoom
 	var d := maxf(lx, lz)
 	var step := cell if d < inner else cell + (d - inner) * (grow - 1.0)
-	return step * _zoom
+	return step * _even
 
 
 var _cam_xz := Vector2.ZERO
@@ -636,25 +642,44 @@ func _follow_camera() -> void:
 		focus = from + dir * t
 		dist = t
 	# further away, the same grid is stretched: bigger squares, wider cover, in doublings
-	var zoom: float = pow(2.0, floor(log(maxf(dist / float(cfg.get("mesh", {}).get("zoom_at", 70.0)), 1.0)) / log(2.0)))
+	var M: Dictionary = cfg.get("mesh", {})
+	var zoom: float = pow(2.0, floor(log(maxf(dist / float(M.get("zoom_at", 70.0)), 1.0)) / log(2.0)))
 	zoom = minf(zoom, 8.0)
-	var snap := 8.0 * zoom
+	# SEA5: and the nearest water in the picture says how big the squares may be. Where triangles are only a few dots wide the graphics card works out every dot
+	# along their edges two or three times, so there are no more of them than the waves need; from high up, where the waves are not raised at all any more, hardly any.
+	var even := zoom
+	var coarse := 1.0
+	if grid_less and dir.y < -0.02:
+		var near := (from.y - rest_y) / sin(minf(asin(-dir.y) + deg_to_rad(cam.fov) * 0.5, PI * 0.5))
+		even = maxf(zoom, near / float(M.get("even_at", 40.0)))
+		coarse = maxf(pow(2.0, floor(log(maxf(near / float(M.get("near_at", 19.0)), 1.0)) / log(2.0))) / zoom, 1.0)
+		if even * float(M.get("cell", 1.0)) * 4.0 >= _longest:      # (no wave has any height left: see `fit` in the shader)
+			coarse = 0.0
+	if coarse != _coarse:
+		_coarse = coarse
+		mesh = _grid(M, coarse)
+	if even != _even:
+		_even = even
+		mat.set_shader_parameter("roll_even", even)
+	var wide := zoom * maxf(coarse, 1.0)
+	var snap := 8.0 * wide
 	position = Vector3(snappedf(focus.x, snap), rest_y, snappedf(focus.z, snap))
-	if zoom != _zoom:
-		_zoom = zoom
-		scale = Vector3(zoom, 1.0, zoom)
-		mat.set_shader_parameter("roll_zoom", zoom)
+	if wide != _zoom:
+		_zoom = wide
+		scale = Vector3(wide, 1.0, wide)
+		mat.set_shader_parameter("roll_zoom", wide)
 
 
 ## One grid: squares of `cell` metres out to `inner`, then each one `grow` times the last, out
 ## to `reach`. Every point carries the size of the squares round it (in UV.x), so the shader
 ## knows which waves the grid can hold there.
-static func _grid(m: Dictionary) -> ArrayMesh:
+## SEA5: coarse: this grid is drawn so many times as large as the plain one would be, and reaches just as far; 0 = for a sea without waves: a few big squares.
+static func _grid(m: Dictionary, coarse := 1.0) -> ArrayMesh:
 	var cell := float(m.get("cell", 1.0))
 	var inner := float(m.get("inner", 56.0))
 	var grow := float(m.get("grow", 1.07))
 	var reach := float(m.get("reach", 1500.0))
-	var key := "%s/%s/%s/%s" % [cell, inner, grow, reach]
+	var key := "%s/%s/%s/%s/%s" % [cell, inner, grow, reach, coarse]
 	if _meshes.has(key):
 		return _meshes[key]
 	var half := PackedFloat32Array([0.0])
@@ -665,6 +690,22 @@ static func _grid(m: Dictionary) -> ArrayMesh:
 			step *= grow
 		x += step
 		half.append(x)
+	if coarse != 1.0:                                         # SEA5: it ends where the plain one does
+		var end := x
+		half = PackedFloat32Array([0.0])
+		x = 0.0
+		step = cell if coarse > 0.0 else float(m.get("flat", 32.0))
+		if coarse == 0.0:
+			inner = end
+		else:
+			end /= coarse
+		while x + step < end:
+			if x >= inner:
+				step *= grow
+			x += step
+			half.append(minf(x, end))
+		if half[-1] < end:
+			half.append(end)
 	var axis := PackedFloat32Array()
 	for i in range(half.size() - 1, 0, -1):
 		axis.append(-half[i])

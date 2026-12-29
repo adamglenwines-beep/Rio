@@ -830,12 +830,6 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   `trade_post.json`.
 - **Outposts** (v1.94): a work camp at a stone or wood resource on another island, with no town; a boat
   ferries families with no job out each morning and brings the produce home each evening (`outposts.json`).
-- **Far out the picture is an old sea chart** (CHART1, Adam's idea, 28 Dec 2026). When a house is no more than a dot (about 850 m), the picture
-  fades in half a second into a hand-drawn chart: cream paper, inked coasts and hills, a compass rose. It is a map to use, not a picture:
-  each town is a small drawing that grows with its houses, each ship is where the boat really is, an island nobody has explored is a faint
-  coast with "Terra incognita". A click on a town flies there, a click on a boat tells its load and its way. It never comes while something
-  needs the ground (a tool in hand, a layer on the map). Under it the 3D picture is not drawn at all. Menu, Graphics switches it off.
-  Numbers: `sea_chart.json`; the islands' drawings are made from the ground files by `tools/seachart/draw_chart.py`: run it when a coast changes.
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.
