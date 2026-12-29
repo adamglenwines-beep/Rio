@@ -448,6 +448,11 @@ func led_ahead(way: PackedVector2Array, cart: bool, breathe: Callable) -> void:
 		_keep_done(way, cart, w, wide)
 
 
+## Is that search done?
+func is_led(way: PackedVector2Array, cart: bool) -> bool:
+	return (_done[int(cart)] as Dictionary).has(way)
+
+
 func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
 	if not Terraces.some or way.size() < 2:
 		return way
