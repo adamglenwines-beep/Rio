@@ -119,6 +119,7 @@ static func strip(f: PlotField) -> void:
 	f._ways = null                                              # E3: the ways its boats kept to
 	f._fishing = null                                           # H1: their hours at sea
 	f.quays().drop()
+	f.terraces().drop()                                       # TH1: a wall that is a plan, with its buttons
 	f.marks.forget()                                          # V3: what each island was last drawn from
 	f._beside_kept.clear()                                    # Y3: what lay beside its lanes
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor

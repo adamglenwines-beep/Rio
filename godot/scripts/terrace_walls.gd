@@ -206,7 +206,8 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 	if str(w.crop) != "vines":
 		vcfg = {}
 	if top.size() > 1:
-		_lay(top, float(cfg.piece_len), Terraces.H, 1.0 - Terraces.LEAN / Terraces.H, float(cfg.chunk_m), RandomNumberGenerator.new(), many, [], [], 0.0)
+		var high := Terraces.high_of(w)                         # TH1
+		_lay(top, float(cfg.piece_len), high, 1.0 - Terraces.LEAN / high, float(cfg.chunk_m), RandomNumberGenerator.new(), many, [], [], 0.0)
 	vcfg = was
 	_flights = []                                              # (stairs between the player's terraces come later)
 	_wall = {}
@@ -216,20 +217,47 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 
 ## N17: the stones of a wall that is being built, for scripts/terrace_laying.gd: {what and where -> its lists}. They are not among the walls' own batches.
 func works_lay(w: Dictionary) -> Dictionary:
+	var had = own.get(w.id)                                    # (TH1: of a wall that gives way to another one: what grows on it stays as it is)
+	own.erase(w.id)
 	own_lay(w, {})
 	var many: Dictionary = own[w.id].many
 	own.erase(w.id)
+	if had != null:
+		own[w.id] = had
 	return many
 
 
 ## What a wall was laid from: when it is something else, it has to be laid again.
 static func own_mark(w: Dictionary) -> int:
-	return hash([w.K, w.line, w.built, w.crop])
+	return hash([w.K, w.line, w.built, w.crop, Terraces.high_of(w)])
 
 
 func own_drop(id: int, keys: Dictionary) -> void:
 	_keys_of(id, keys)
 	own.erase(id)
+
+
+## TH1: a wall that is being made higher or lower: only what grows on it is still drawn here, its stones by scripts/terrace_laying.gd.
+func own_no_stones(id: int, keys := {}) -> void:
+	for key in own[id].many:
+		keys["many:" + key] = true
+	own[id].many = {}
+	own[id].rocks = PackedVector3Array()
+	own[id].mark = 0
+
+
+## ... and its vines stand on the ground as it is now.
+func own_vines_up(id: int, keys: Dictionary) -> void:
+	for key in own[id].vines:
+		var m: Dictionary = own[id].vines[key]
+		for i in m.xf.size():
+			var p: Vector2 = m.at[i]
+			var xf: Transform3D = m.xf[i]
+			var y := PlotField.height(p.x, p.y) - 0.03
+			if absf(xf.origin.y - y) > 0.005:
+				xf.origin.y = y
+				m.xf[i] = xf
+				keys["vines:" + key] = true
 
 
 func _keys_of(id: int, keys: Dictionary) -> void:
@@ -278,14 +306,14 @@ func own_show(keys: Dictionary) -> void:
 func _parts(p: Vector2) -> Vector3:
 	if _wall.is_empty():
 		return PlotField.valley_parts(p.x, p.y)
-	return Vector3(Terraces.hill(_wall.isle, p) - Terraces.LEAN, Terraces.spot(p).x, 1.0)
+	return Vector3(Terraces.hill(_wall.isle, p) - Terraces.LEAN - _wall.K * Terraces.H + Terraces.high_of(_wall), Terraces.spot(p).x, 1.0)      # (TH1: so that its top edge lies on a whole step whatever its height)
 
 
 ## The ground at the top edge of a wall, `p` on the terrace line.
 func _edge(p: Vector2) -> float:
 	if _wall.is_empty():
 		return PlotField.height(p.x, p.y)
-	return lerpf(Terraces.hill(_wall.isle, p), (_wall.K + 1) * Terraces.H, Terraces.spot(p).x)      # (the edge is a line: a hand's breadth beside it the ground is a wall's height lower)
+	return lerpf(Terraces.hill(_wall.isle, p), Terraces.top_of(_wall), Terraces.spot(p).x)      # (the edge is a line: a hand's breadth beside it the ground is a wall's height lower)
 
 
 ## The terrace lines of this island. D2: asked for twice, by the ground's tiles (walled, below) and by the walls, and worked out once.
@@ -572,7 +600,7 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 			_curl(js[i], -1, own, cell, many, tm)
 		var o: Vector2 = (js[i].way + js[i + 1].way).normalized()
 		var bow := clampf(((laid[i].mid as Vector2) - (laid[i].a + laid[i].b) * 0.5).dot(o), -0.4, 0.4)
-		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES), js[i], js[i + 1], bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
+		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES + (TerraceLook.SHAPES + 1 if tst > float(W.deepest) else 0)), js[i], js[i + 1], bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
 		count.runs += 1
 		count.caps += 1
 		if i == laid.size() - 1 or laid[i + 1].is_empty():
@@ -634,7 +662,7 @@ func _curl(j: Dictionary, side: int, col: Color, cell: float, many: Dictionary, 
 		var free := 0.0 if k < n - 1 else (1.0 if side < 0 else 2.0)
 		var a: Dictionary = js[k] if side > 0 else js[k + 1]
 		var b: Dictionary = js[k + 1] if side > 0 else js[k]
-		_stretch("Wall%d" % TerraceLook.SHAPES, a, b, bow, col, Vector2(a.top.x + b.top.x, a.top.z + b.top.z) * 0.5, free, cell, many)
+		_stretch("Wall%d" % (TerraceLook.SHAPES + (TerraceLook.SHAPES + 1 if maxf(a.high, b.high) > float(TerraceLook.cfg.wall.deepest) else 0)), a, b, bow, col, Vector2(a.top.x + b.top.x, a.top.z + b.top.z) * 0.5, free, cell, many)
 	_rocks(js[n - 1], js[n], cell, many)
 
 

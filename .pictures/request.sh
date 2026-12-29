@@ -1,6 +1,5 @@
-AT='/home/user/wt/surf'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-surf'
-LIMIT=2400
+AT='/home/user/wt/shape'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-shape'
+LIMIT=2040
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/surf/e-even.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1061' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/shadow_edges.gd' '--short' '--shot=/tmp/claude-0/s/694582732614/scratchpad/surf/shots/e-even.jpg' '--views=usual,high' '--at=0.74' '--only=as High is;A ')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/shape/q_ramp.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-shape' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_shapes.gd' '--qasave=late' '--only=ramp,change')
