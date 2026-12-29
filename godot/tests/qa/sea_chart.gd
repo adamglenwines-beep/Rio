@@ -155,6 +155,7 @@ func _play() -> void:
 	await secs(2.0)
 	await frames(50)
 	ok(c._vp != null and c._vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the sheet is ready before he zooms out, and not drawn")
+	ok(not c._trying and not c.visible and c.ships.is_empty() and c._pic.size.is_equal_approx(m.get_viewport().get_visible_rect().size) and c.towns.size() == Towns.ids().size(), "it was drawn once, unseen, and lies as if it had not been")
 	ok(c.share == 0.0 and not c.visible and not root.disable_3d, "400 m: the town, no chart")
 	var before := state()
 	# --- the wheel, a turn at a time
