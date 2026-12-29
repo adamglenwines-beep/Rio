@@ -33,7 +33,7 @@ func look_over(when: String) -> void:
 				note.call("stands badly: " + why, [q.k, q.at])
 		for e in [q] if q.has("p") else [q.a, q.b] if q.has("a") else []:
 			if e.has("o"):
-				if not T.flat(e.p, e.o, D.kind(q.k).half if q.has("p") else D.cfg.line.half, T._candidates(e.p, Vector3(e.o.x, 0, e.o.y), 1.0)):
+				if not T.flat(e.p, e.o, D.kind(q.k).half if q.has("p") else D.cfg.line.half):
 					note.call("not on a wall", [q.k, e.p])
 				if e.p.y - f.walk_y(Vector2(e.p.x, e.p.z) + e.o * 0.5) < 2.2:
 					note.call("too low on the wall", [q.k, e.p])

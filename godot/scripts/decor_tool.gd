@@ -257,35 +257,45 @@ static func _shapes(node: Node3D) -> Array:
 
 
 ## The nearest thing on this ray among the houses and buildings: {"p", "n", "d", "node"} or {}.
-func hit(from: Vector3, dir: Vector3, far := 700.0, only: Array = []) -> Dictionary:
+func hit(from: Vector3, dir: Vector3, far := 700.0, only: Array = [], narrowed := false) -> Dictionary:
 	var best := {}
 	var d := far
-	for node: Node3D in (only if not only.is_empty() else _candidates(from, dir, far)):
-		var xf := node.global_transform
-		var back := xf.affine_inverse()
+	for B in (only if narrowed else _bits(_candidates(from, dir, far))):
+		var xf: Transform3D = B[0]
+		var S: Array = B[2]
+		var back: Transform3D = B[3]
 		var a := back * from
 		var v := (back.basis * dir).normalized()
-		for S in _shapes(node):
-			var B: AABB = S[3]
-			if not B.has_point(a) and B.grow(0.01).intersects_ray(a, v) == null:
-				continue
-			if S[1] == null:
-				S[1] = (S[0] as Mesh).generate_triangle_mesh()
-			if S[1] == null:
-				continue
-			var in_: Transform3D = (S[2] as Transform3D).affine_inverse()
-			var ia := in_ * a
-			var iv := in_.basis * v
-			var h: Dictionary = (S[1] as TriangleMesh).intersect_ray(ia, iv.normalized())
-			if h.is_empty():
-				continue
-			var p: Vector3 = xf * ((S[2] as Transform3D) * (h.position as Vector3))
-			var away := from.distance_to(p)
-			if away < d:
-				d = away
-				var n := (xf.basis * ((S[2] as Transform3D).basis.inverse().transposed() * (h.normal as Vector3))).normalized()
-				best = {"p": p, "n": n if n.dot(dir) < 0.0 else -n, "d": away, "node": node}
+		var box: AABB = S[3]
+		if not box.has_point(a) and box.grow(0.01).intersects_ray(a, v) == null:
+			continue
+		if S[1] == null:
+			S[1] = (S[0] as Mesh).generate_triangle_mesh()
+		if S[1] == null:
+			continue
+		var in_: Transform3D = (S[2] as Transform3D).affine_inverse()
+		var h: Dictionary = (S[1] as TriangleMesh).intersect_ray(in_ * a, (in_.basis * v).normalized())
+		if h.is_empty():
+			continue
+		var p: Vector3 = xf * ((S[2] as Transform3D) * (h.position as Vector3))
+		var away := from.distance_to(p)
+		if away < d:
+			d = away
+			var n := (xf.basis * ((S[2] as Transform3D).basis.inverse().transposed() * (h.normal as Vector3))).normalized()
+			best = {"p": p, "n": n if n.dot(dir) < 0.0 else -n, "d": away, "node": B[1]}
 	return best
+
+
+## The single meshes of these houses, ready for many rays; with a spot only those within r of it: [[where the house stands, the house, its shape, the way back], ...]
+func _bits(nodes: Array, at := Vector3.INF, r := 0.0) -> Array:
+	var out := []
+	for node: Node3D in nodes:
+		var xf := node.global_transform
+		var back := xf.affine_inverse()
+		for S in _shapes(node):
+			if r == 0.0 or (S[3] as AABB).grow(r).has_point(back * at):
+				out.append([xf, node, S, back])
+	return out
 
 
 ## The houses and buildings near a ray.
@@ -305,14 +315,16 @@ func _candidates(from: Vector3, dir: Vector3, far: float) -> Array:
 
 
 ## Is the wall behind this spot clear and flat, half[0] to either side and half[1] up and down? p on the wall, o out of it.
-func flat(p: Vector3, o: Vector2, half: Array, nodes: Array) -> bool:
+func flat(p: Vector3, o: Vector2, half: Array, bits := []) -> bool:
 	var out := Vector3(o.x, 0, o.y)
+	if bits.is_empty():
+		bits = _bits(_candidates(p, out, 1.0), p, 1.5)
 	var side := out.cross(Vector3.UP)
 	var tol := float(Decor.cfg.wall.flat)
 	for u: float in [0.0, -1.0, 1.0, -0.5, 0.5]:                # (close enough together that no downpipe slips through)
 		for v: float in [0.0, -1.0, 1.0, -0.5, 0.5]:
 			var from := p + out * 0.55 + side * u * float(half[0]) + Vector3.UP * v * float(half[1])
-			var h := hit(from, -out, 0.55 + tol, nodes)
+			var h := hit(from, -out, 0.55 + tol, bits, true)
 			if h.is_empty() or absf(float(h.d) - 0.55) > tol or (h.n as Vector3).dot(out) < 0.8:
 				return false
 	return true
@@ -363,10 +375,10 @@ func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Arra
 	var out := Vector3(o.x, 0, o.y)
 	var side := out.cross(Vector3.UP)
 	var p: Vector3 = w.p
-	var nodes := _candidates(p, out, 1.0)                        # (the neighbour too: the wall may run behind its)
 	var foot := f.walk_y(Vector2(p.x, p.z) + o * 0.5)
 	if p.y < foot + least:
 		p.y = foot + high
+	var bits := _bits(_candidates(p, out, 1.0), p, 2.5 + float(seek[0]))     # (the neighbour too: the wall may run behind its)
 	var us := [0.0]
 	var du := 0.12
 	while du <= float(seek[0]) + 0.001:
@@ -386,8 +398,8 @@ func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Arra
 		var from: Vector3 = p + side * float(t[1]) + Vector3.UP * float(t[2]) + out * 0.6
 		if from.y < f.walk_y(Vector2(from.x, from.z)) + least:
 			continue
-		var h := hit(from, -out, 1.3, nodes)
-		if h.is_empty() or (h.n as Vector3).dot(out) < 0.85 or not flat(h.p, o, half, nodes):
+		var h := hit(from, -out, 1.3, bits, true)
+		if h.is_empty() or (h.n as Vector3).dot(out) < 0.85 or not flat(h.p, o, half, bits):
 			continue
 		if apart > 0.0 and Decor.made.any(func(m): return m.has("p") and not is_same(m, but) and (m.p as Vector3).distance_to(h.p) < apart):
 			continue
@@ -720,6 +732,7 @@ func after() -> void:
 		for h in f.plots.houses:
 			if there.has(h.key):
 				there[h.key] = Quay.box_of(PackedVector2Array(h.poly))
+		var all := _known.is_empty() or there["ramps, walls"] != _known["ramps, walls"]
 		if not Decor.made.is_empty() and not _known.is_empty():      # (just loaded: they stood well when it was saved)
 			var other := []
 			for k in there:
@@ -728,12 +741,11 @@ func after() -> void:
 			for k in _known:
 				if not there.has(k):
 					other.append(_known[k])
-			var all: bool = there["ramps, walls"] != _known["ramps, walls"]
 			for m in Decor.made:
 				if not _due.has(m) and (all or other.any(func(r: Rect2): return r.grow(2.5).intersects(_box(m)))):
 					_due.append(m)
 		_known = there
-		view.draw(true)                                               # (the ground under them may lie higher or lower)
+		view.draw(all)                                                # (the ground under them may lie higher or lower)
 	else:
 		view.draw()
 
@@ -761,7 +773,7 @@ func look_again(ms := 0.0) -> void:
 				last = last.filter(func(L): return not (L[1] as Array).any(func(o): return is_same(o, q)))
 		if ms > 0.0 and Time.get_ticks_usec() > until:
 			return
-	view.draw()
+	view.draw(true)
 	if _went > 0:
 		_say(Decor.words("gone") % _went if _went > 1 else Decor.words("gone1"))
 		_went = 0
@@ -808,12 +820,11 @@ func _hang_again(e: Dictionary, half: Array, high: float, least: float, seek: Ar
 	if _waits(e):
 		return true
 	var out := Vector3(e.o.x, 0, e.o.y)
-	var nodes := _candidates(e.p, out, 1.0)
-	if flat(e.p, e.o, half, nodes):
+	if flat(e.p, e.o, half):
 		return true
-	var h := hit((e.p as Vector3) + out * 1.0, -out, 2.2, nodes)
+	var h := hit((e.p as Vector3) + out * 1.0, -out, 2.2)
 	if h.is_empty():                                             # (this storey is gone, or the house: is there still a wall lower down?)
-		h = hit(Vector3(e.p.x, f.walk_y(Vector2(e.p.x, e.p.z) + e.o * 0.5) + high, e.p.z) + out * 1.0, -out, 2.2, nodes)
+		h = hit(Vector3(e.p.x, f.walk_y(Vector2(e.p.x, e.p.z) + e.o * 0.5) + high, e.p.z) + out * 1.0, -out, 2.2)
 	if h.is_empty() or absf(h.n.y) > 0.35 or (h.n as Vector3).dot(out) < 0.6:
 		return false
 	var s := wall_spot({"p": h.p, "o": Vector2(h.n.x, h.n.z).normalized(), "node": h.node}, half, high, least, seek, 0.3 if not but.is_empty() else 0.0, but)
