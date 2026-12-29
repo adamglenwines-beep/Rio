@@ -75,8 +75,6 @@ func _ready() -> void:
 	add_child(place_help)
 	one_day = OneDayView.new(self)                            # DAY1: the camera goes with somebody who is clicked
 	add_child(one_day)
-	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
-	add_child(feast)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)

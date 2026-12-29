@@ -120,7 +120,7 @@ static func note_first(tid: int, n: int, homes: Dictionary) -> void:
 static func _blank() -> Dictionary:
 	return {"entries": [], "read": 0, "done": {}, "used": {}, "homes": {}, "since": {}, "things": {}, "total": 0, "arrived": 0, "first": "", "one": false, "floors": 0,
 		"short": {}, "coin": {}, "empty": {}, "boat": {}, "stirred": 0, "quiet": -999, "began": 0, "late": false,
-		"thread": false, "seen": [], "first_name": "", "first_since": 0, "first_high": 0, "first_rise": [], "out": "", "new": [], "missed": [], "feast": -1}
+		"thread": false, "seen": [], "first_name": "", "first_since": 0, "first_high": 0, "first_rise": [], "out": "", "new": [], "missed": []}
 
 
 # ---- the calendar: the top bar's (RealCarry.season_words). day d is the number the bar goes by while the week passes.
@@ -211,7 +211,6 @@ static func look(tid: int, F: Dictionary) -> Array:
 	_goods(B, F, t, news)
 	_chest(B, F, t, news)
 	_away(B, F, news)
-	_feast(B, F, t, news)
 	if not news.is_empty():
 		B.stirred = t
 	_seasons_end(B, F, t, news)
@@ -574,14 +573,6 @@ static func _away(B: Dictionary, F: Dictionary, news: Array) -> void:
 
 
 ## A season in which nothing was written, and the end of a year.
-## FEAST1: lights were set on the water that evening (feast.gd saw them): told the first time, and seldom after that.
-static func _feast(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
-	var E: Dictionary = F.get("feast", {})
-	if E.is_empty() or (int(B.feast) >= 0 and t - int(B.feast) < int(cfg.feast_weeks)):
-		return
-	news.append(_n("feast", {}, null, ["rest"] if bool(E.rest) else [], "", "feast" if int(B.feast) < 0 else "feast_again"))
-
-
 static func _seasons_end(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 	if t < 1 or t % per_season() != 0:
 		return
@@ -743,8 +734,6 @@ static func _write(B: Dictionary, t: int, news: Array, F := {}) -> Array:
 		if N.has("high"):
 			B.first_high = int(N.high)
 			B.first_rise = []
-		if str(N.kind) == "feast":                             # (only once it stands in the book)
-			B.feast = t
 		if str(N.kind) == "short":
 			B.short[str(N.what).trim_prefix("needs:")].told = true
 		elif str(N.kind) == "coin":
