@@ -1,7 +1,6 @@
 class_name Music
 extends Node
 ## N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
-## MUS2: the first piece is a chance one, then down the list and round again: each has its turn before one comes back.
 ## Numbers and the list: data/music.json. Who plays: data/credits.json and godot/music/. It reads the clock only to know of a pause.
 
 const FILE := "user://sound.json"
@@ -20,14 +19,9 @@ func _init() -> void:
 	name = "Music"
 	on = bool(cfg.on)
 	volume = float(cfg.volume)
-	if FileAccess.file_exists(FILE):         # the player's choice, not the saved town's (as Quality does)
-		var kept = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-		if kept is Dictionary:
-			on = bool(kept.get("on", on))
-			volume = clampf(float(kept.get("volume", volume)), 0.0, 1.0)
-	if bool(cfg.chance_start):               # (real chance, not the seed's: another piece each time he plays)
-		_rng.randomize()
-		at = _rng.randi() % (cfg.pieces as Array).size()
+	var was := kept()                        # the player's choice, not the saved town's (as Quality does)
+	on = bool(was.get("on", on))
+	volume = clampf(float(was.get("volume", volume)), 0.0, 1.0)
 	_rng.seed = int(cfg.seed)
 	quiet = float(cfg.first_wait)
 	player = AudioStreamPlayer.new()
@@ -54,9 +48,21 @@ func set_volume(v: float) -> void:
 
 
 func _keep() -> void:
+	keep({"on": on, "volume": volume})
+
+
+## What the player chose for the music and (SOUND1) for the sound of the place: one file for both.
+static func kept() -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(FILE)) if FileAccess.file_exists(FILE) else null
+	return d if d is Dictionary else {}
+
+
+static func keep(what: Dictionary) -> void:
+	var all := kept()
+	all.merge(what, true)
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"on": on, "volume": volume}))
+		f.store_string(JSON.stringify(all))
 
 
 func _process(delta: float) -> void:

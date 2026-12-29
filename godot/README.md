@@ -1741,15 +1741,6 @@ Spiral stone stairs, and how steep any stairs are (ST3, and the steepness from S
 - At most two lines a week (the first two weeks of a game share one name, so three can stand under "Spring, week 1"). What does not fit is not written later.
 - In our test it cost about 2 thousandths of a second once a week, in a town of 270 families.
 
-## v1.547 · The town's book, second version
-- The town's book reads less like a list now. Only the very first thing a town makes for itself gets a line of its own.
-- Everything that was new later in the year is told together in the year's last entry: "New this year: oil, lemons and cloth."
-- What found no room in its week is told there too, one thing a year: "The osteria was finished in summer."
-- The family that came first now runs through the book like a thread. After five years, and then every ten, it says that they are still here. It tells when their house grows. If they leave one day, it says so, alone in its week.
-- This is told only as long as the game is certain that it is still the same family in the same house. If their house is taken down, the book says that and never names them again.
-- A book begun in the version before goes on, with the new year's ends. The first family's thread is only in towns started from this version on.
-- As before, the book only listens. It changes nothing in the game.
-
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
