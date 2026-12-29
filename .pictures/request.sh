@@ -1,5 +1,6 @@
-AT='/home/user/wt/deco'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-deco'
-LIMIT=900
+AT='/home/user/wt/feast2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast2'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/deco/i2/log.txt' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '600x560' '-s' 'tests/qa/decor_sheet.gd' '--' '--out=/tmp/claude-0/s/694582732614/scratchpad/deco/i2' '--clear')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast2/r2-late.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/feast2/shots.gd' '--set=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/feast2/r2' '--feastshots=/tmp/claude-0/s/694582732614/scratchpad/feast2/r2-late.txt')
+export QUIET='900'
