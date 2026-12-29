@@ -806,6 +806,19 @@ Each town has a small book that writes itself: the first family, the first boat,
 - At most two lines a week, the rarer thing first. The same wording never comes twice within a year. Words and numbers: `godot/data/town_book.json`.
 - The page is the sea chart's paper and ink, one year at a time. A click on a line about a place that still stands goes there.
 
+### Its drawings, and the copy to print (BOOK3, 29 Dec 2026)
+- A few lines of the book have an ink drawing: the well on the first day, the first house, boat, pier, piazza, terrace wall and stairs, a church, a new town, the town at 25, 50, 100 families. Each year ends with the whole town, seen from the same place every year.
+- **At most four a year and the year's end**; the fourth place is kept for something rare. Never drawn: hunger, a family that left, a house taken down, a quiet season.
+- **Nothing is staged and nothing is announced.** The drawing is made from the town as it stands, in daylight, at most two weeks after the thing happened. If it cannot be seen well from anywhere, there is no drawing.
+- A drawing is a list of pen strokes, not a picture put through a filter: the page and the print draw the same strokes, each as finely as it can.
+- The drawings lie beside the saved games (`user://saves/drawings`), the save holds only their names. A missing or broken one is simply not there.
+- "A copy to print" writes the book as a PDF (A5, the letters and drawings packed in) into `user://books`. An older copy is never written over. While the town lives, its last page says "The book goes on."
+- Files: `godot/scripts/book_art.gd` (what and when), `book_spot.gd` (from where), `book_eye.gd` (the small view), `book_pen.gd` (the pen), `book_pdf.gd` (the print). Words and numbers: `godot/data/town_book.json`, "drawing" and "printed".
+
+## The town's window (WINDOW1, 30 Dec 2026)
+The player chooses one view of a town, from the town's book, and the game takes that same picture once every season, at the same hour. Leafing through them, the frame stands still and only the town changes; below
+stand the season and the year, nothing else. It never announces itself, counts nothing and changes no rule. What it wants to be and how it is made: `claude/one-window.md`.
+
 ## One person's day (DAY1, 29 Dec 2026)
 
 Click somebody who is walking, and the camera goes with them until you let them go. Adam left it to Claude to shape.

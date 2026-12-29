@@ -12,6 +12,8 @@ var mat: ShaderMaterial
 var _meshes: Array[ArrayMesh] = []
 var _squares := {}                      # square -> {"node", "n", "key"} ("node" is null where nothing grows)
 var _last_cam := Vector3.INF
+static var also := Vector3.INF          # WINDOW1: grass is wanted round this eye too (a town's window, for a moment; INF = none)
+var _last_also := Vector3.INF
 var _todo: Array = []
 var _stale := {}                        # squares to look at again after the town changed
 var laid_ms := 0.0                      # the longest one frame has spent on it, for the timing notes
@@ -125,8 +127,9 @@ func _process(_dt: float) -> void:
 	if cam == null or not visible:
 		return
 	var at := cam.global_position
-	if at.distance_to(_last_cam) > 2.0:
+	if at.distance_to(_last_cam) > 2.0 or also != _last_also:
 		_last_cam = at
+		_last_also = also
 		_look_round(at)
 	if _todo.is_empty():
 		return
@@ -148,25 +151,37 @@ func _look_round(at: Vector3) -> void:
 	var want := []
 	var r := int(ceil(far / s))
 	var c0 := Vector2i(floori(at.x / s), floori(at.z / s))
+	var round_ := []
 	for iz in range(-r, r + 1):
 		for ix in range(-r, r + 1):
-			var k := c0 + Vector2i(ix, iz)
-			var mid := Vector2((k.x + 0.5) * s, (k.y + 0.5) * s)
-			var flat := Vector2(at.x, at.z).distance_to(mid)
+			round_.append(c0 + Vector2i(ix, iz))
+	if also.is_finite():                                      # WINDOW1: the squares round the other eye, each by whichever is nearer
+		var c1 := Vector2i(floori(also.x / s), floori(also.z / s))
+		for iz in range(-r, r + 1):
+			for ix in range(-r, r + 1):
+				var k := c1 + Vector2i(ix, iz)
+				if absi(k.x - c0.x) > r or absi(k.y - c0.y) > r:
+					round_.append(k)
+	var eyes := [at, also] if also.is_finite() else [at]
+	for k: Vector2i in round_:
+		var mid := Vector2((k.x + 0.5) * s, (k.y + 0.5) * s)
+		var have = _squares.get(k)
+		var d := INF
+		for e: Vector3 in eyes:
+			var flat := Vector2(e.x, e.z).distance_to(mid)
 			if flat > far:
 				continue
-			var have = _squares.get(k)
 			var y: float = have.y if have != null else PlotField.height(mid.x, mid.y)
-			var d := sqrt(flat * flat + (at.y - y) * (at.y - y))
-			if d > far:
-				continue
-			seen[k] = true
-			if have == null or _stale.has(k):
-				want.append([d, k])
-			if have != null and have.node != null:
-				var part := share * lerpf(1.0, 0.22, smoothstep(full, far, d))
-				(have.node as MultiMeshInstance3D).multimesh.visible_instance_count = int(have.n * part)
-				have.node.visible = true
+			d = minf(d, sqrt(flat * flat + (e.y - y) * (e.y - y)))
+		if d > far:
+			continue
+		seen[k] = true
+		if have == null or _stale.has(k):
+			want.append([d, k])
+		if have != null and have.node != null:
+			var part := share * lerpf(1.0, 0.22, smoothstep(full, far, d))
+			(have.node as MultiMeshInstance3D).multimesh.visible_instance_count = int(have.n * part)
+			have.node.visible = true
 	for k in _squares.keys():
 		if not seen.has(k):
 			if _squares[k].node != null:
