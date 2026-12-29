@@ -56,6 +56,7 @@ Tests 037 and 038, the same towns. Roofs, open ground and walls that further off
 - **Not worth building.** Never more than about 1 ms, and close by the same saving came with nothing made simple at all, so it is not the simple surfaces that bring it.
 - The surfaces leave out most of their fine work by distance already, and asking "how far is this dot?" costs about what is saved.
 - Two of the thirteen shortcuts for the open ground did not take on his PC (a fault of the test). The ground's figure may be a little low; that does not change the answer.
+
 ### Nobody drawn at all
 Tests 039 and 040, usual height, about ten in the morning. The most that any simpler person could ever save in drawing. They still walk and work; only drawing them stops.
 
@@ -78,8 +79,8 @@ The card's own clock inside one picture, the made town `late` at High, in ms:
 | From high up, Godot 4.8 | 7.6 | **39.5** | 3.5 | 50.7 to 50.8 |
 
 - **It is the softest shadow edges.** With hard edges, or edges as in "As now", both Godots are equally quick (tests 031 and 032). With the softest, 4.8 needs 4 to 6 ms more.
-- With the sun throwing no shadow at all, 4.8 is still 4 to 5 slower as long as the softest edges are switched on. So it is not the looking that costs, but that this long piece of work is part of every surface's program. Nothing in Godot's own code for it has changed; most likely the card's driver turns it into something slower. That last part is a guess.
-- **The same picture for less, from the version after v1.537:** "Softest" now looks 16 times instead of 32, and the edge is drawn as wide as before. On average a dot differs by 0.02 to 0.08 of 255, by 23 at the most. [Usual height](../progress/adam-feedback-2026-12-29/edges-usual.jpg) and [close by](../progress/adam-feedback-2026-12-29/edges-close.jpg), enlarged: the first two are before and now. What it saves on his card is not known yet; a test for it is laid down.
+- With the sun throwing no shadow at all, 4.8 is still 4 to 5 slower as long as the softest edges are switched on. So most likely it is not the looking that costs, but that this long piece of work is part of every surface's program. Nothing in Godot's own code for it has changed; the card's driver may turn it into something slower. That is a guess.
+- **The same picture for less, from the version after v1.538:** "Softest" now looks 16 times instead of 32, and the edge is drawn as wide as before. Looked at by day, late in the afternoon, at dusk and at night: on average a dot differs by at most 0.08 of 255, by 23 at the most. [Usual height](../progress/adam-feedback-2026-12-29/edges-usual.jpg) and [close by](../progress/adam-feedback-2026-12-29/edges-close.jpg), enlarged: the first two are before and now. What it saves on his card is not known yet; a test for it is laid down.
 - If 16 looks still turn out slow, 8 looks with an edge as wide ("B" in the pictures) come next: the edge gets a little grainy close to. That is his choice.
 
 ## Best first

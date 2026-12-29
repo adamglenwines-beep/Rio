@@ -1575,6 +1575,81 @@ Nothing changes in the game. This is the second and last part of splitting the b
 - **Checked:** all rule tests, all stories, a whole game by script (the same result as before, day by day), the picture check, New game, and the late town in real frames. Three views of the late town [beside each other](../docs/progress/adam-feedback-2026-12-28/k6-godot-4.7.2-and-4.8.jpg).
 - **Not checked:** Windows and a real graphics card. One person reported that on Windows 11 a game started from Godot is shown as "not responding". If you see that, tell me.
 
+## v1.534 · Four faults between the new things
+Nobody built anything new for this version. The new things of the last day (v1.505 to v1.532) were tried together, in a town that is played: about 2,500 acts in a chance order (building, deleting, stairs, piers, roads, trades, speeds, saving and loading in the middle, buttons and keys), in three towns: `late`, the town of day 270 and a new game. After every act the books were checked: no crate was lost or doubled, no load was on its way to nowhere.
+
+Four faults lay between the new things. All four are mended:
+
+- **A breakwall could be drawn through a boat ramp that was still being laid.** Now it is refused, as it is with a ramp that stands.
+- **After a road was deleted, people and carts on other roads could stand up to 4 m too high or too low** until the town had caught up, and in a big town that takes some seconds.
+- **"Map" at the top right was cut off** in a big town, when the bar at the top was full. The pictures now move closer together, and if that is not enough the plate with the town's name gets shorter.
+- **"Enough is made" stood beside "Made 20, wanted 35".** Now it says "There are enough makers": it only takes them some days.
+
+Measured again, v1.504 beside this one, on the same machine. In the town of day 270 a click that builds stopped the game for up to 2.1 s. Now it is 0.1 s for a shrine or a store house, 0.2 to 0.4 s for a road, and 0.6 s for deleting a store house or building a boatyard. In `late` it was up to 0.25 s and is 0.1 s, with a road 0.2 s as before. At 10x the game's clock still waits for the town after building, as it did before: in the town of day 270 often more than ten seconds. After a road in `late` it waits a little longer than in v1.504.
+
+New check: `tests/qa/between.gd`, with one part for each fault that was mended.
+
+## v1.535 · The dockworker's sack truck
+- **The dockworker's cart is now an old wooden sack truck** (HC2). It has two small wheels with iron rims, a tall back of two bent rails with slats across, an iron plate at the foot and two handles. It is about half a metre wide. The big hand cart looked too big for 5 crates.
+- He tips it back and walks behind it with both hands on the handles, with a load and empty. The wheels turn as he walks and stay on the ground, up and down hill and on piers.
+- **The load tells you what he has, not how many.** Closed crates stand at the bottom and the good lies in an open crate or a basket on top. A small load is one crate, 3 are two crates high, 4 and 5 are three high. The stack ends at about his belt.
+- What does not go in crates: one barrel of wine or one jar of oil by itself, one or two blocks of stone at the bottom, logs standing on end, sacks lying on each other with an open one on top, a table with a stool, tiles in layers. Most loads are tied with a rope.
+- With two or three goods at once, the one he has most of is seen. Click on him for the rest.
+- Only the look has changed: still 5 crates a trip (2 of stone), the same speed, and never over steps. The dockhouse's card now says "sack trucks".
+- The old hand cart still stands at store houses, sheds and shops.
+- To change it: `truck` in `data/cart_loads.json` (what stands on it for each good), `tools/kit/props/sack_truck.py` (the model), `push` in `tools/kit/people/new/holds.py` (his arms). Drawn by `scripts/hand_carts.gd`.
+- Tests: `tests/hand_cart_test.gd` (now also: each load stands on the plate, wheels on the ground, handles in his hands), `tests/qa/hand_carts.gd`.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/hc2-sack-truck.jpg` (old beside new in the town), `hc2-loads.jpg` (what is on it for each good).
+
+## v1.536 · Light: three hours, four more sliders
+- **Three hours of light (LOOK4).** The panel "Light sliders" (Test tools, tab Look) now has three buttons at the top: **Morning**, **Noon** and **Late**. Each has its own sliders. A click holds the sun at that hour (7:20, 12:00, 16:40). Another click lets it go.
+- As the day goes by, the light glides from one to the next, without a jump. The night stays as it is.
+- **Four new sliders, so ten in all.**
+  - **Sun height:** left is a lower sun with long shadows, right a higher sun with short ones. The clock does not change.
+  - **Contrast:** how far light and dark lie apart.
+  - **Brightness:** how bright the whole picture is.
+  - **Corners:** how dark it is under eaves and at the foot of walls. You see it from close by only. It turns pale when it can do nothing: from high up, or with "Dark corners" off in Menu, Graphics.
+- **Nothing has changed until you move one.**
+- **What you had set before is now your Noon light.** Morning and Late begin as delivered.
+- The button with two sheets copies the light you see to the other two hours. Click it again at once to take the copy back. The round arrow puts back the hour you see, not all three.
+- F2 still shows old and new. **"Keep this"** now packs all three hours: six pictures, old and new, one sheet with all of them, your numbers and your town.
+- Numbers: `data/light.json`. Rules: `scripts/light_set.gd`. Panel: `scripts/light_sliders.gd`. To make his numbers the game's own, copy the `light` line of his report into `own`.
+- Checks: `tests/light_set_test.gd`, `tests/qa/light_sliders.gd` (real clicks).
+- At rest it costs nothing. The lowest sun at noon draws more shadows: about 6% longer a picture on the cloud's machine, which is not your PC.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/look4-panel.jpg`, `look4-sliders.jpg` (each new slider at both ends), `look4-hours.jpg` (the three hours).
+
+## v1.537 · Terraces in three heights
+You choose how high a terrace is: 1.6, 2.4 or 3.2 metres. Draw the length as before. The wall then stays on the hill as a plan, and nothing is built or paid yet. Small round buttons stand over it: a cross, the three heights and the hammer from the plots. Click a height and the plan shows it, with its stone and its flat ground in numbers. You can turn the view meanwhile. The hammer (or Enter, or a right-click) builds it. The cross or Esc drops it. Backspace goes back to drawing its length.
+
+A height that does not fit is grey. Point at it and it says why, for example that it would reach the terrace above.
+
+A terrace that already stands can be changed too. In the terrace tool, click the new button Height, then the terrace. It becomes a plan again. The old wall stays and is worked until the new one is finished. The masons go along it once, taking the old stones away and laying the new ones. Higher costs only the extra stone. Lower gives back half the stone of the part that goes.
+
+Trees stay where they are if there is still ground for them. If some have to go, you are told before you build. A terrace with a house, a lane or a cart road on it cannot be changed.
+
+Height lines on the hill are now cream where any of the three heights fits, so there are more places for terraces, on gentle and on steep slopes.
+
+## v1.538 · Stairs you shape
+You can now choose the shape of stairs.
+
+- Pick Stairs in Logistics and click an edge. Green stairs stay there, with small pictures beside them.
+- Seven ways to go: straight, left, right, a landing and then left or right, or along the wall, a landing and back.
+- Three widths: narrow, normal, grand. Three kinds of sides: open, a low wall, an iron rail.
+- Click the hammer to build, or click the green stairs again. Esc drops the plan.
+- What you picked stays for the next stairs. Where it has no room, the game shows a shape that fits.
+- A picture that is grey has no room there. Point at it and it says why.
+- Click stairs that stand and the same pictures open. Pick another shape and press the hammer: the new stairs are built while people go on using the old ones.
+- The bin beside them takes them away. A single click no longer does.
+- Wider stairs cost more stone, narrow ones less. Walls and rails cost nothing extra. A change costs only the difference.
+- Stairs with a landing cannot be made into a ramp. Straight ones and those that turn at once can, where a ramp has room.
+- People walk on every shape and find the shortest way over it. Nobody goes through a low wall or an iron rail, and nobody climbs the bank beside stairs that come down from a road. Carts never use them.
+- Trees and bushes give way where stairs are built. Before, one could stand in the middle of the steps.
+- Under the road beside such steps the low wall stays. Before, there was a dark gap.
+- Stairs on a terrace go up and down with it when you change its height. Where a shape no longer reaches the ground, the stairs turn another way that fits, as wide and with the same sides. The terrace's plan tells you beforehand. When the height goes back, so does their shape.
+- Only one plan is open at a time: picking the terrace tool drops the green stairs, and the other way round.
+- Numbers: `data/stairs.json`, `shape`. Code: `scripts/stair_shape.gd`, `scripts/shaped_stone.gd`, `scripts/stair_plan.gd`, `scripts/stair_buttons.gd`. Checks: `tests/stair_shape_test.gd`, `tests/qa/stair_shapes.gd`, `tests/qa/stairs_terrace.gd` (with a terrace whose height changes).
+- Pictures: `docs/progress/adam-feedback-2026-12-28/st2-1-shapes.jpg`, `st2-2-usual-height.jpg` and `st2-3-with-a-terrace.jpg` (2.4 m, half way to 3.2 m, 3.2 m, 1.6 m).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
