@@ -1,4 +1,6 @@
 shader_type spatial;
+#include "res://shaders/first_pass.gdshaderinc"
+#include "res://shaders/stone_depth.gdshaderinc"
 // Town paving: warm stone setts that stay crisp near the camera and melt into a calm,
 // even stone tone further away, so the ground stops reading as noise towards the horizon.
 
@@ -23,46 +25,17 @@ void vertex() {
 }
 
 
-// Parallax: slide the texture by its height map so raised stones shift against the joints.
-// mode 1 = offset limiting (one lookup, capped slide); mode 2 = occlusion (steps along the view ray).
-vec2 parallax_uv(sampler2D ht, vec2 uv, vec3 vts, float depth_uv, int mode) {
-	if (mode == 1) {
-		float d = 1.0 - texture(ht, uv).r;
-		return uv - vts.xy * d * depth_uv;
-	}
-	vec2 gx = dFdx(uv);
-	vec2 gy = dFdy(uv);
-	float layers = mix(28.0, 10.0, clamp(vts.z, 0.0, 1.0));
-	float stp = 1.0 / layers;
-	vec2 duv = vts.xy / max(vts.z, 0.22) * depth_uv * stp;
-	vec2 p = uv;
-	float ray = 0.0;
-	float d = 1.0 - textureGrad(ht, p, gx, gy).r;
-	float prev_d = d;
-	for (int i = 0; i < 28; i++) {
-		if (ray >= d) {
-			break;
-		}
-		prev_d = d;
-		p -= duv;
-		ray += stp;
-		d = 1.0 - textureGrad(ht, p, gx, gy).r;
-	}
-	float after = d - ray;
-	float before = prev_d - (ray - stp);
-	float w = clamp(after / (after - before - 0.0001), 0.0, 1.0);
-	return p + duv * w;
-}
-
 void fragment() {
 	vec2 uv = wpos.xz * tex_scale;
+	float deep_lod = depth_lod(hgt_tex, uv, true);
+	if (!FIRST_PASS_GROUND) {                   // GROUND5: worked out once a picture, as paving.gdshader
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	float detail = 1.0 - smoothstep(calm_start, calm_end, dist);
 	float pfade = 1.0 - smoothstep(18.0, 45.0, dist);
 	float hshade = 1.0;
 	if (parallax_mode > 0 && pfade > 0.0) {
 		vec3 v = normalize(CAMERA_POSITION_WORLD - wpos);
-		uv = parallax_uv(hgt_tex, uv, vec3(v.x, v.z, v.y), parallax_depth * tex_scale * pfade, parallax_mode);
+		uv += depth_slide(hgt_tex, uv, deep_lod, vec3(v.x, v.z, v.y), parallax_depth * tex_scale * pfade, parallax_mode);
 		hshade = mix(1.0, mix(0.72, 1.04, texture(hgt_tex, uv).r), pfade);
 	}
 	vec3 tex = texture(col_tex, uv).rgb * tint * hshade;
@@ -79,4 +52,5 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.7 * detail;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.3;
+	}
 }
