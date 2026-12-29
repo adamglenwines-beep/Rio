@@ -2,4 +2,4 @@ AT='/home/user/wt/light1'
 DATA=''
 LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/lates.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'lates' 'lates' '--rendering-driver' 'vulkan')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/rocks.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'rocks' 'rocks' '--rendering-driver' 'vulkan')
