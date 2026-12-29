@@ -1,6 +1,6 @@
 AT='/home/user/wt/firstlook'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-firstlook'
-LIMIT=6600
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '6600' '/tmp/claude-0/s/694582732614/scratchpad/firstlook/e-slow.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '320x180' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=late' '--qa=res://tests/qa/first_seen.gd' '--scale=0.3' '--firstdraw' '--parts=play' '--speed=slow' '--every=3' '--days=2')
-export QUIET='1200'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/firstlook-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/firstlook-redraw-out.log'
