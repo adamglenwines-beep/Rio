@@ -344,6 +344,9 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func gatherers(tid: int) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
 @abstract func ways_missing(who: Callable) -> Array
+@abstract func when_known(id: String, who: Callable, then: Callable) -> void
+@abstract func late(a: Vector2, b: Vector2) -> bool
+@abstract func click_ways() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling

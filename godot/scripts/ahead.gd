@@ -18,6 +18,7 @@ static func C() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	f.click_ways()
 	if not f.soon() or f.land != "island":
 		return
 	_t += minf(delta, 0.1)
