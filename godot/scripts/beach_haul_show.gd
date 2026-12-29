@@ -295,17 +295,33 @@ func _came(who: String, t: float, crew: GozzoNew) -> bool:
 	var W: Dictionary = way_to.call(who == "boy")
 	if W.is_empty():
 		return false
-	var left := BeachHaul.comes(t, float(BeachHaul.cfg.times.hold), float(W.len), pace(), who == "boy")
+	var far := float(W.get("far", W.len))
+	var left := BeachHaul.comes(t, float(BeachHaul.cfg.times.hold), far, pace(), who == "boy")
 	if left == INF:
 		return false
-	var w := Movers.where(W, 1.0 - left / float(W.len))
+	var w := Movers.where(W, 1.0 - left / far)
 	var p: Vector2 = w.at
+	if left > float(BeachHaul.cfg.morning.parts[0]):          # PAIR1: side by side with the other, as far as the way is one
+		var Q: Dictionary = way_to.call(who != "boy")
+		var other := 0.0
+		if not Q.is_empty():
+			other = minf(BeachHaul.comes(t, float(BeachHaul.cfg.times.hold), float(Q.get("far", Q.len)), pace(), who != "boy"), float(Q.get("far", Q.len)))
+			other = (1.0 - other / float(Q.get("far", Q.len))) * float(Q.len)
+		var sd := 1.0 if who == "man" else -1.0
+		var room := [INF, INF]
+		if W.has("room"):
+			for i in 2:
+				room[i] = lerpf(W.room[i][int(w.i) - 1], W.room[i][int(w.i)], float(w.u))
+		var b := BeachHaul.beside(sd, left, float(w.walked), other, room[0 if sd > 0.0 else 1], room[1 if sd > 0.0 else 0])
+		if b[1] != 0.0:
+			w = Movers.where(W, clampf((float(w.walked) + b[1]) / float(W.len), 0.0, 1.0))
+		p = (w.at as Vector2) + Vector2(-w.dir.y, w.dir.x) * b[0]
 	var turns := float(BeachHaul.cfg.times.turns)
 	var near := 1.0 - smoothstep(0.0, turns, left)              # from his walk into how he stands with his hands on the boat
 	_figure(who, {"clip": "push", "t": 0.0, "d": 0.0, "back": 0.0, "aboard": 0.0}, crew)
 	_stood(_who[who], holds(who == "boy"), dir)
 	var on_beach := 1.0 - smoothstep(6.0, 9.0, p.distance_to(at))
-	_walks(who, p, (w.dir as Vector2).rotated((w.dir as Vector2).angle_to(dir) * near), (float(W.len) - left) / float(parts[who].stride), 0.0, near, lerpf(float(w.y), high(p), on_beach))
+	_walks(who, p, (w.dir as Vector2).rotated((w.dir as Vector2).angle_to(dir) * near), float(w.walked) / float(parts[who].stride), 0.0, near, lerpf(float(w.y), high(p), on_beach))
 	return true
 
 
@@ -315,7 +331,7 @@ func sets_out() -> float:
 	for boy in [false, true] if way_to.is_valid() else []:
 		var W: Dictionary = way_to.call(boy)
 		if not W.is_empty():
-			s = maxf(s, BeachHaul.sets_out(float(W.len), pace()))
+			s = maxf(s, BeachHaul.sets_out(float(W.get("far", W.len)), pace()))
 	return s
 
 
@@ -551,7 +567,13 @@ func _goes(c: Dictionary, b: Vector2, fb: Vector2, w: Vector2, fw: Vector2, t: f
 ## The walk of one of the two (y: the ground under him; steps = rounds of it) and his work at the crank, mixed: crank = 0 walks .. 1 turns; at_boat = 1 stands at the boat (as _figure left him) .. 0.
 func _walks(who: String, p: Vector2, looks: Vector2, steps: float, crank: float, at_boat: float, y: float) -> void:
 	var mi: MeshInstance3D = _who[who]
-	mi.set_instance_shader_parameter("walk", Vector3(row_of("stroll", fposmod(steps, 1.0)), row_of("crank", fposmod(turned_so_far(), 1.0)), crank))   # (only the man: the child does not turn the crank)
+	if who == "boy":                                           # PAIR1: the child has no bones (O3): without this he came down half in the ground, in a pose of the boat's, a metre from his place
+		var W: Dictionary = parts.boy.clips.stroll
+		var m := moment(W, fposmod(steps, 1.0) * float(W.seconds))
+		mi.set_instance_shader_parameter("rows2", m[0])
+		mi.set_instance_shader_parameter("part2", m[1])
+	else:                                                      # (the child does not turn the crank)
+		mi.set_instance_shader_parameter("walk", Vector3(row_of("stroll", fposmod(steps, 1.0)), row_of("crank", fposmod(turned_so_far(), 1.0)), crank))
 	mi.set_instance_shader_parameter("goes", Vector2(maxf(1.0 - at_boat, 0.001), y))
 	mi.transform = Transform3D(Basis(Vector3.UP, atan2(looks.x, looks.y)), Vector3(p.x, y, p.y))
 	mi.visible = true
