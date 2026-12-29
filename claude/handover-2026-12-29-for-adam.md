@@ -4,8 +4,6 @@ Kept up to date after every job, so it is right whenever you come back. **From v
 
 ## Waiting for you
 1. **High: offer A or B?** (HI1, FPS1). Pictures of both were sent on 29 December. My advice is A: faster, and only the soft shade in corners close by goes. Since then v1.539, v1.542 and v1.544 made High faster with the same picture, so leaving it as it is has become a fair choice too.
-2. **The food fix** (FOOD1, second half): yes or no? My advice: yes, with the coin left as it is.
-3. **The credits page:** Claude's line and yours, worded in the chat of 29 December. Nothing is changed until you say so.
 
 ## What your PC found (29 December)
 The PC chat runs the tests by itself; you need not do anything. All tables: `docs/reports/late-town-frames.md`.
@@ -107,6 +105,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **One person's day (DAY1):** at normal speed, click somebody who is walking. The camera goes with them, one line says what they are doing, and small rows above it say what they have done so far. When they go indoors you wait at the door. Esc, moving the map or a click elsewhere lets them go.
 - **No more long stops (FIRST1, part one):** in your late town press Map, then "all food": the numbers are there at once, the arrows follow, nearest first. Then the Cart road tool, and the card of a quarry house or a winemaker.
 - **Closing early (FIRST1):** open a town and close the game with the cross within the first 5 seconds. It should be gone within about 2 seconds.
+- **The credits (CRED1):** Menu, then the © beside the music: Adam first, then Claude, then its own ideas.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -387,10 +386,7 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
-- **A question for you, about coin (FOOD1, second half; built, not in the game).** Families that make food eat only their own, so they never reach "2 or 3 kinds of food". It is mended on the branch `wt-food`, but it makes the town richer, so I did not put it in without you. In the test game coin passes 300 from day 75, not day 105, and at the end 33 coin a day are left over, not 27. The cause is tax: families with 80% of their needs pay 2 coin, not 1. **Also without this mend, a finished town of about 115 families earns some 30 coin a day with nothing left to buy.**
-  - **A.** Put the mend in and leave the coin as it is. (My advice; then one day decide what a finished town can spend on.)
-  - **B.** The mend, and a town costs a little more to run (0.6 for 0.5 a family above 20): 14 coin a day left over.
-  - **C.** The mend, and full tax only from 85% of needs: hardly anything piles up, but the test player's plan takes 161 days, not 83.
+- **What should a finished town spend its coin on?** You chose "A, more money" (FOOD1): the coin stays, and what it can buy is a talk for later. Nothing is built for it.
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
@@ -493,6 +489,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.551 | DAY1 | Opus 5.6, high | 31 / 144 | 3.7 | 1 | **366,000** |
 | v1.552 | FIRST1 | Opus 5.6, high | 36 / 188 | 5.5 | 1 | **365,000** |
 | v1.553 | FIRST1 | Opus 5.6, high | 6 / 35 | 1.0 | 1 | **280,000** |
+| v1.554 | CRED1 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -568,4 +565,7 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.547 | The town's book, second version | [a middle year, a year's end](../docs/progress/adam-feedback-2026-12-28/booktwo-middle-year-and-years-end.jpg) | A page a little longer, so that a full year fits |
 | v1.551 | One person's day | [in a lane](../docs/progress/adam-feedback-2026-12-28/day1-lane.jpg), [on the stairs](../docs/progress/adam-feedback-2026-12-28/day1-stairs.jpg), [waiting at the door](../docs/progress/adam-feedback-2026-12-28/day1-door.jpg), [the evening, with the day's rows](../docs/progress/adam-feedback-2026-12-28/day1-end.jpg) | A calmer camera at tight corners |
 | v1.552 | The Map's "all food": numbers first, then the arrows | [first moment and a little later](../docs/progress/adam-feedback-2026-12-29/stops1-map.jpg) | Nothing |
+| v1.554 | The credits page | [the top of it](../docs/progress/adam-feedback-2026-12-30/credits.jpg) | Nothing |
+| v1.555 | People walk side by side | [before and now](../docs/progress/adam-feedback-2026-12-28/pair1-side-by-side.jpg) | A little less even, so that they look less drilled |
+| v1.557 | The Food row of a fishing house | [before and now](../docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg) | Nothing |
 <!-- looks rows end -->
