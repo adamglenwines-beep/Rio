@@ -117,7 +117,9 @@ func show_town(tid: int, jump := false) -> void:
 	if jump and jump_to.is_valid() and bool(Towns.book(tid).placed):
 		jump_to.call(Towns.book(tid).at)
 		_cam_town = tid
-	if game_ui:
+	if game_ui and soon():                                    # (tool stops: the bar follows in the next pictures, a part in each)
+		game_ui.update_soon()
+	elif game_ui:
 		game_ui.update()
 
 
@@ -588,7 +590,7 @@ func _frame_time(delta: float) -> void:
 ## The families' numbers changed: the top bar is told.
 func _households_panel() -> void:
 	if game_ui:
-		game_ui.update_soon()
+		game_ui.update.call_deferred()
 
 
 ## B4: must the game ask "a new town, or a second well"? Only for a well, in the game proper, on a free spring
@@ -1343,7 +1345,7 @@ func tool_hint() -> String:
 
 func _status() -> void:
 	if game_ui:
-		game_ui.update_soon()
+		game_ui.update.call_deferred()
 	var s := plots.summary()
 	var t := ""
 	if tool == "draw":
