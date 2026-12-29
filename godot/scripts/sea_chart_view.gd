@@ -46,6 +46,7 @@ var _courses := []                        # the lines of the routes, and those o
 var _ways := []
 var _beast_sig := ""
 var _beast_seen := ""
+var _beast_news := ""
 var _mats := []                           # those that turn with the view
 var _routes: MeshInstance3D
 var _lit: MeshInstance3D
@@ -575,79 +576,88 @@ func _plan_beasts() -> void:
 	if Chart.beasts == 0:                                      # a new game: its own number, kept in its save (a scripted game always has the same)
 		Chart.beasts = 1 if OS.get_cmdline_user_args().has("--seachart") else randi_range(1, 1 << 30)
 	var known := _isles.keys().filter(func(nm): return Chart.known(nm))
-	var sig := "%d %s %s %s" % [Chart.beasts, known, _routes_sig, get_meta(&"towns", "")]
+	var places := towns.map(func(t): return {"at": t.at.snapped(Vector2(20, 20)), "reach": t.half + 26.0 + _wide(t.label), "name": t.name})
+	var ends := _courses.map(func(w): return [w.size(), w[0].snapped(Vector2.ONE), w[-1].snapped(Vector2.ONE)])
+	var sig := "%d %s %s %s" % [Chart.beasts, known, ends, places]
 	if sig == _beast_sig:
+		_near_ways()
 		return
 	_beast_sig = sig
 	var isles := []
 	for nm in _isles:
 		isles.append({"name": nm, "at": _isles[nm].s.at, "reach": _isles[nm].reach, "known": Chart.known(nm)})
-	var list := Rules.beasts(Chart.beasts, isles, _courses, towns.map(func(t): return {"at": t.at, "reach": t.half + 6.0 + _wide(t.label)}))
+	var list := Rules.beasts(Chart.beasts, isles, _courses, places)
 	for id in beasts:
 		beasts[id].there = false
 	for b in list:
 		var o: Dictionary = beasts.get_or_add("%s %d %d" % [b.id, b.at.x, b.at.y], {"a": -1.0, "up": true})
 		o.b = b
 		o.there = true
-		o.ways = (_courses + _ways).filter(func(w): return Rules.near_way(b.at, w) < b.room + float(Rules.cfg.beasts.calm))
 	for i in _wave_at.size():                                  # no small wave under one
 		var free := list.all(func(b): return b.at.distance_to(_wave_at[i]) > b.room * 0.86 + 8.0)
 		_wave_mm.set_instance_custom_data(i, Color(_wave_pic[i], 1.0, 0.8 if free else 0.0, 0.0))
 	_yaw = INF
+	_near_ways()
+
+
+## Which courses come near which of them (single boats set out and arrive: only this is looked at anew).
+func _near_ways() -> void:
+	for id in beasts:
+		var b: Dictionary = beasts[id].b
+		beasts[id].ways = (_courses + _ways).filter(func(w): return Rules.near_way(b.at, w) < b.room + float(Rules.cfg.beasts.calm))
 	_beast_seen = ""
 
 
-## Is something over this one: a name, a town, a course or a ship? air: metres that have to stay free round it. Boxes are as he sees them.
-func _covered(b: Dictionary, ways: Array, air: float) -> bool:
-	var yaw: float = cam.cur_yaw
-	var k := _tall()
-	var r := Vector2(cos(yaw), -sin(yaw))
-	var d := Vector2(sin(yaw), cos(yaw))
-	var c := Vector2(b.at.dot(r), b.at.dot(d))
-	var box := Rules.beast_box(b.cell, b.mirrored, k)
-	box.position += c
-	box = box.grow(air)
+## The boxes of all that nothing may lie under: names, towns and ships; as he sees them, in metres.
+func _in_the_way(r: Vector2, d: Vector2, k: float) -> Array:
+	var out := []
 	for nm in _isles:
 		var o: Dictionary = _isles[nm]
 		for l in [o.label, o.dark, o.dark2]:
-			if l.visible and _over(l, box, r, d, k):
-				return true
+			if l.visible:
+				out.append(_name_box(l, r, d, k))
 	for t in towns:
 		var q := Vector2(t.at.dot(r), t.at.dot(d))
-		if _over(t.label, box, r, d, k) or Rect2(q.x - t.half, q.y - t.tall * k, t.half * 2.0, t.tall * k + 10.0).intersects(box):
-			return true
+		out.append(_name_box(t.label, r, d, k))
+		out.append(Rect2(q.x - t.half, q.y - t.tall * k, t.half * 2.0, t.tall * k + 10.0))
 	for id in ships:
 		var s: Dictionary = ships[id]
 		if s.there or s.a > 0.0:
 			var size := float((Rules.cfg.boats.kinds.get(str(s.b.kind), Rules.cfg.boats.kinds.gozzo) as Array)[1])
-			var q := Vector2(s.p.dot(r), s.p.dot(d))
-			if Rect2(q.x - size * 0.5, q.y - size * 0.76 * k, size, size * k).intersects(box):
-				return true
-	for w in ways:
-		for i in w.size() - 1:
-			if Rules.crosses(Vector2(w[i].dot(r), w[i].dot(d)), Vector2(w[i + 1].dot(r), w[i + 1].dot(d)), box):
-				return true
-	return false
+			out.append(Rect2(s.p.dot(r) - size * 0.5, s.p.dot(d) - size * 0.76 * k, size, size * k))
+	return out
 
 
-func _over(l: Label3D, box: Rect2, r: Vector2, d: Vector2, k: float) -> bool:
+func _name_box(l: Label3D, r: Vector2, d: Vector2, k: float) -> Rect2:
+	if not l.has_meta(&"wide"):
+		l.set_meta(&"wide", _wide(l))
 	var at := Vector2(l.position.x, l.position.z)
-	var size := Vector2(_wide(l), LETTERS * l.pixel_size * 1.1 * k)
-	return Rect2(Vector2(at.dot(r), at.dot(d)) - size * 0.5, size).intersects(box)
+	var size := Vector2(l.get_meta(&"wide"), LETTERS * l.pixel_size * 1.1 * k)
+	return Rect2(Vector2(at.dot(r), at.dot(d)) - size * 0.5, size)
 
 
 ## They come up and dive. Looked at when the view turns or the boats have moved, not in every picture.
 func _see_beasts(dt: float) -> void:
-	_plan_beasts()
+	var news := "%d %d %s %s" % [Chart.beasts, Chart.version, _routes_sig, get_meta(&"towns", "")]
+	if news != _beast_news or Chart.beasts == 0 or _beast_sig == "":
+		_beast_news = news
+		_plan_beasts()
 	if is_inf(_yaw):
 		_turn()                                                # (the names find their places first)
 	var B: Dictionary = Rules.cfg.beasts
-	var now := "%.3f %.3f %s" % [cam.cur_yaw, cam.cur_pitch, _look == float(Rules.cfg.boats.every)]
-	if now != _beast_seen:
+	var now := "%.3f %.3f" % [cam.cur_yaw, cam.cur_pitch]
+	if now != _beast_seen or _look == float(Rules.cfg.boats.every):
 		_beast_seen = now
+		var k := _tall()
+		var r := Rules.seen_from(cam.cur_yaw, 1.0, 0.0)
+		var d := Rules.seen_from(cam.cur_yaw, 0.0, 1.0)
+		var over_it := _in_the_way(r, d, k)
 		for id in beasts:
 			var o: Dictionary = beasts[id]
-			o.up = o.there and not _covered(o.b, o.ways, float(B.shy if o.up else B.calm))
+			var box := Rules.beast_box(o.b.cell, o.b.mirrored, k)
+			box.position += Vector2(o.b.at.dot(r), o.b.at.dot(d))
+			box = box.grow(float(B.shy if o.up else B.calm))
+			o.up = o.there and not over_it.any(func(q): return box.intersects(q)) and not o.ways.any(func(w): return Rules.way_crosses(w, r, d, box))
 	var i := 0
 	for id in beasts.keys():
 		var o: Dictionary = beasts[id]

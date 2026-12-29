@@ -253,3 +253,11 @@ static func crosses(a: Vector2, b: Vector2, box: Rect2) -> bool:
 		t0 = maxf(t0, minf(u, v))
 		t1 = minf(t1, maxf(u, v))
 	return t0 <= t1
+
+
+## Does a course go over a box? r and d: what is right and down for him who looks; the box is as he sees it.
+static func way_crosses(way: PackedVector2Array, r: Vector2, d: Vector2, box: Rect2) -> bool:
+	for i in way.size() - 1:
+		if crosses(Vector2(way[i].dot(r), way[i].dot(d)), Vector2(way[i + 1].dot(r), way[i + 1].dot(d)), box):
+			return true
+	return false

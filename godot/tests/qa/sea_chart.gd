@@ -419,8 +419,10 @@ func _beasts() -> void:
 	var there := 0
 	var worst := 0.0
 	var plan := 0.0
+	var all_ms := 0.0
 	for g in 24:
 		Chart.beasts = g + 1
+		Chart.version += 1
 		Chart.seen = [{"capraia": true}, was, {"capraia": true, "gorgona": true}, {"capraia": true, "palmaria": true}][g % 4].duplicate()
 		var t0 := Time.get_ticks_usec()
 		c._plan_beasts()
@@ -437,11 +439,13 @@ func _beasts() -> void:
 			c._beast_seen = ""
 			c._see_beasts(0.0)
 			worst = maxf(worst, (Time.get_ticks_usec() - t1) / 1000.0)
+			all_ms += (Time.get_ticks_usec() - t1) / 1000.0
 	ok(wrong.is_empty(), "nothing under a name, a coast, a course or a ship, %d looks (%s)" % [looks, wrong.keys().slice(0, 8)])
 	ok(up > there * 0.75, "and nearly all are to be seen (%d of %d)" % [up, there])
-	print("SC beasts: %d looks, %d of %d to be seen; planned in at most %.1f ms, looked at in at most %.2f ms; the sheet made in %.0f ms" % [looks, up, there, plan, worst, c.build_ms])
+	print("SC beasts: %d looks, %d of %d to be seen; planned in at most %.1f ms, looked at in %.2f ms (at most %.2f); the sheet made in %.0f ms" % [looks, up, there, plan, all_ms / looks, worst, c.build_ms])
 	# one is charted while he looks
 	Chart.beasts = number
+	Chart.version += 1
 	Chart.seen = {"capraia": true}
 	QA.look(m, Vector3(225, 0, -190), 0.0, -75.0, 1150.0)
 	await secs(1.5)
@@ -598,6 +602,7 @@ func _pics() -> void:
 	m._set_time(11.0)
 	var was: Dictionary = Chart.seen.duplicate()
 	Chart.seen = {"capraia": true}
+	Chart.version += 1
 	await secs(0.4)
 	await _snap("chart_unknown")
 	Chart.seen = was
