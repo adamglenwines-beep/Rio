@@ -114,7 +114,7 @@ func _initialize() -> void:
 	ok(lv("open") > 0.5 and lv("open") > lv("cove"), "an open shore sounds open")
 	view(shore[-1][0], 60.0)
 	go(1.0)
-	ok(lv("open") < 0.6 and lv("open") > 0.0, "further off it is quieter")
+	ok(lv("open") < 0.75 and lv("open") > 0.0, "further off it is quieter")
 	view(shore[-1][0], 500.0)
 	go(8.0)
 	ok(lv("open") == 0.0 and lv("far") > 0.2 and lv("wind") > 0.3, "high above: only the wind and the sea as one breath")

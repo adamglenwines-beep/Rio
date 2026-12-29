@@ -36,21 +36,38 @@ func run(main) -> void:
 		f.services.append({"kind": "chapel", "at": S.chapel, "y": m.cam.ground_h(S.chapel.x, S.chapel.y), "town": 0, "yaw": 0.0})
 	# name, hour, seconds, where, distance, tilt
 	var tour := [
-		["harbour", 7.05, 16.0, S.harbour, 24.0, -0.35],         # harbour at dawn (the bell rings at 7:24)
-		["open", 8.6, 12.0, S.open, 26.0, -0.4],
-		["landing", 9.6, 16.0, S.landing, 30.0, -0.4],
-		["market", 10.6, 16.0, S.market, 24.0, -0.5],
-		["works", 11.2, 16.0, S.works, 22.0, -0.5],
-		["noon", 11.9, 14.0, S.chapel, 60.0, -0.6],
-		["trees", 13.5, 12.0, S.trees, 26.0, -0.5],
-		["high", 14.5, 14.0, S.market, 420.0, -0.9],
-		["zoom", 15.4, 16.0, S.harbour, 420.0, -0.9],
-		["night", 21.6, 14.0, S.night, 24.0, -0.4],
-		["music", 9.0, 26.0, S.harbour, 24.0, -0.35]]
+		["harbour", 7.05, 16.0, S.harbour, 24.0, -22.0],         # harbour at dawn (the bell rings at 7:24)
+		["open", 8.6, 12.0, S.open, 26.0, -25.0],
+		["landing", 9.6, 16.0, S.landing, 30.0, -25.0],
+		["market", 10.6, 16.0, S.market, 24.0, -32.0],
+		["works", 11.2, 16.0, S.works, 22.0, -32.0],
+		["noon", 11.9, 14.0, S.chapel, 60.0, -38.0],
+		["trees", 13.5, 12.0, S.trees, 26.0, -32.0],
+		["high", 14.5, 14.0, S.market, 420.0, -52.0],
+		["zoom", 15.4, 16.0, S.harbour, 420.0, -52.0],
+		["night", 21.6, 14.0, S.night, 24.0, -25.0],
+		["music", 9.0, 26.0, S.harbour, 24.0, -22.0]]
 	var only := QA.arg("only")
 	if QA.has("cost"):
 		for t in tour:
 			await cost(t)
+		m.get_tree().quit()
+		return
+	if QA.has("heights"):                                      # how loud each thing is from how far away
+		for w in ["harbour", "open", "market"]:
+			for d in [15, 24, 40, 60, 90, 130, 200, 300, 420, 700]:
+				Coin.clock = NewTime.real_at(11.0)
+				QA.look(m, Vector3(S[w].x, m.cam.ground_h(S[w].x, S[w].y), S[w].y), _yaw(S[w]), -38.0, d)
+				for i in 3:
+					await m.get_tree().process_frame
+				P.rules.look_round(m.cam.cur_target, m.cam.global_position)
+				var line := ""
+				for k in ["cove", "open", "far", "wind", "people", "cicadas"]:
+					if float(P.rules.level.get(k, 0.0)) > 0.004:
+						line += "  %s %.2f = %.0f" % [k, P.rules.level[k], linear_to_db(P.rules.level[k] * P.volume * P.volume) + float(P.cfg.db) + float(P.cfg.mix[k].db) - 23.0]
+				for s in P.rules.spots:
+					line += "  (%s %.2f)" % [s.kind, s.near]
+				print("Sound: %-8s from %3d m, ear %3d up:%s" % [w, d, int(P.rules.ear.y), line])
 		m.get_tree().quit()
 		return
 	for t in tour:
@@ -78,7 +95,7 @@ func one(t: Array) -> void:
 	for i in n:
 		if t[0] == "zoom":                                     # four seconds high up, eight down to the harbour, four there
 			var u := smoothstep(4.0, 12.0, i / 30.0)
-			QA.look(m, Vector3(at.x, m.cam.ground_h(at.x, at.y), at.y), _yaw(at), lerpf(float(t[5]), -0.35, u), exp(lerpf(log(float(t[4])), log(24.0), u)))
+			QA.look(m, Vector3(at.x, m.cam.ground_h(at.x, at.y), at.y), _yaw(at), lerpf(float(t[5]), -22.0, u), exp(lerpf(log(float(t[4])), log(24.0), u)))
 		await m.get_tree().process_frame
 		for k in P.rules.level:
 			if not str(k).begins_with("_people"):
@@ -126,7 +143,7 @@ func cost(t: Array) -> void:
 
 func _yaw(at: Vector2) -> float:                                # looking out to sea
 	var d := Island.seaward(at.x, at.y)
-	return atan2(-d.x, -d.y)
+	return rad_to_deg(atan2(-d.x, -d.y))
 
 
 ## A house near the middle is made bigger; it has all it needs.

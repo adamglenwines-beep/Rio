@@ -174,13 +174,15 @@ func _ring(all: float, delta: float) -> void:
 		if ringing.is_empty() and all > 0.0 and float(b.near) > 0.0:
 			var p := _at_a_place()
 			p.stream = _file(str(b.file), false)
-			ringing = {"p": p, "g": 1.0, "near": b.near, "first": b.first}
+			ringing = {"p": p, "g": 1.0, "near": b.near, "first": b.first, "at": b.at}
 			p.volume_db = -80.0
 			add_child(p)
 			p.global_position = b.at
 			p.play()
 	if ringing.is_empty():
 		return
+	if rules != null and not ringing.first:                    # (who turns away from it while it rings hears it from further off)
+		ringing.near = move_toward(float(ringing.near), PlaceSound.near(rules.ear.distance_to(ringing.at), cfg.bell), delta / float(cfg.mix.people.s))
 	ringing.g = move_toward(float(ringing.g), 1.0 if all > 0.0 else 0.0, delta / float(cfg.mix.bell.s))
 	var loud: float = float(ringing.near) * float(ringing.g) * all * db_to_linear(float(cfg.mix.bell.db) + (float(cfg.bell.first_db) if ringing.first else 0.0))
 	ringing.p.volume_db = linear_to_db(maxf(loud, 0.0001))
