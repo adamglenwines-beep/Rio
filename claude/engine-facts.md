@@ -50,6 +50,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
+- `gl_compatibility` shows black strips at the foot of houses on a slope; the PC renderer does not (29 Dec 2026, FAULTS4).
 - **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
   card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
   numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
