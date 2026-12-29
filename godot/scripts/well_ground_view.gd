@@ -135,6 +135,8 @@ func _make_legend() -> void:
 		row.add_child(l)
 		v.add_child(row)
 		_rows[k] = row
+	for n in _legend.find_children("*", "Control", true, false):   # (only to be looked at: a click goes through it to the ground)
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 static func _patch(p: Control, k: String) -> void:
