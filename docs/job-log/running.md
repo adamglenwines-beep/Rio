@@ -2,7 +2,7 @@
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
 | LIGHT2, step 2: the map of light for real, behind a switch (`wt-light2`). His PC, 30 Dec (tests 071, 072): with the map and without the dark corners High is 2.4 to 3.5 ms a picture faster, in both views of both towns: go | 23:15 | Opus 5.6 | high |
-| Waits for his PC: is the taking of a picture felt (v1.563, requests 073 and 074 in Rio-reference) | 20:00 | | |
+| Taking a picture is not felt on his PC (073, 074). But at 1x one picture stood still for 1.1 s in `late`, one for 0.45 s in town270, with nothing being taken: requests 077 and 078 look for what it is (suspect: the boats' ways) | 22:50 | | |
 | GOAL1: the goal box, the wood of newcomers (`wt-goalbox`) | 22:00 | Opus 5.6 | high |
 | COT2: cottages stop at 2, two views of the water (`wt-waterview`) | 22:00 | Opus 5.6 | high |
 | FEAST2: the feast, up to 4 rounds (`wt-feast2`) | 22:00 | Opus 5.6 | high |
