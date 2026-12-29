@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.551 · One person's day"
+const VERSION := "v1.553 · The game closes again when you close it early"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -1455,6 +1455,9 @@ static var _qa_now = null              # A4: the running check script (--qa). No
 
 func _exit_tree() -> void:
 	FreezeLog.flush()
+	# Nothing may still stand in line for another processor when the game closes, or Godot 4.8 waits for ever (29 Dec 2026: v1.552 hung when it was closed soon after a town had opened; the reason: claude/engine-facts.md).
+	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "the last in the line"))
 	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
 
 

@@ -723,6 +723,9 @@ static func may_map(lines := []) -> Dictionary:           # (lines: may_lines of
 	return {"from": box.position, "w": wide, "h": high, "cell": 1, "bytes": out}
 
 
+static var let_go := false                # the town goes while the lines are worked out beside the game (TerraceView): break them off, nobody will ask for them
+
+
 ## Every height line of an island a wall may have its foot on, a spot for each half metre and whether a wall can run there: [[spots, yes or no], ...].
 static func may_lines(i: int, every_height := true) -> Array:      # (false: only for a wall of the normal height)
 	var s: Dictionary = Island.isles[i]
@@ -734,6 +737,8 @@ static func may_lines(i: int, every_height := true) -> Array:      # (false: onl
 	var need := ceili(float(cfg.limits.least_long) + 2.0 * TAPER) + 1      # (a metre more than it takes: the click counts its metres from another spot)
 	var foot := float(cfg.limits.foot)
 	for z in range(1, n - 2):
+		if let_go:
+			return out
 		for x in range(1, n - 2):
 			var k := z * n + x
 			var top := maxf(maxf(h[k], h[k + 1]), maxf(h[k + n], h[k + n + 1]))

@@ -1799,6 +1799,38 @@ Also mended: a man with a rod now wears the same clothes on his way as at the sh
 Rather than climbing right over somebody's head, the camera now goes to the side sooner.
 Also mended: the man and child of a fishing boat walk through the town in the clothes they wear aboard, and while their boat is out another of the family is seen carrying. Until now this never showed for houses on drawn plots. Families also keep to different sides of the lane again.
 
+## v1.552 · No more long stops when you open a tool, a card or the Map
+- **Cart road.** The first press of the Cart road tool stood still for more than 2 seconds on Adam's PC. The steepness of the hills is now worked out beside the game in the first seconds after a town opens, and the green and red ground is laid a little in each picture, from the middle of the screen outwards.
+- **House cards.** A card is there at once. It used to wait for a walk that nobody had looked for yet (half a second for the first quarry or winemaker). Now that one number is left out and comes a moment later.
+- **The store house's card** does the same with its distances.
+- **The Map's "all food"** was the longest stop of all: 13 seconds in a big made town and 5 in a late one on Adam's PC. The numbers over the places are there almost at once; the arrows follow a little later, the nearest first. When something changes while the arrows are shown, the old ones stay until the new ones are ready.
+- The small pills beside the arrows (porter, mule, cart) come the same way.
+- In a pause the carriers' new plan is worked out a little in each picture too.
+- A card is not made again while the mouse button is down, so a click on it is not lost.
+- What is shown in the end is the same as before. Compared in two test towns: every house card, every store card, and the Map's numbers, arrows and pills for all food, fish and wood.
+- In a big town the last arrows of "all food" come a few seconds after the press. The numbers come first.
+- Not mended yet: the first press of the pier tool, the house boxes (function tool), the dock card and its New town page, the trade post's and the fountain's card, saving.
+- Numbers: data/play.json "ahead", data/cart_roads.json "shade" picture_ms, data/track.json picture_ms.
+- Checks: tests/qa/tool_stops.gd opens every tool, card and screen and times it; tests/qa/map_lines.gd compares the arrows.
+
+Longest picture at the first press, on Adam's PC at High (a usual picture takes 45 ms), v1.550 and now:
+
+| | late town | made town of 271 families |
+|---|---|---|
+| Map, "all food" | 5318 → 128 ms | 13167 → 143 ms |
+| Cart road tool | 2309 → 99 | 3098 → 113 |
+| Quarry card | 586 → 113 | 493 → 84 |
+| Winemaker / lemon grower card | 513 → 123 | 764 → 162 |
+
+A little slower than before: the second press of the Cart road tool in the big made town (97 → 161 ms).
+
+## v1.553 · The game closes again when you close it early
+- **The game closes again.** In v1.552 the game could stand still for ever when it was closed in the first seconds after a town had opened, and had to be ended by hand. It now closes within about 2 seconds at any moment.
+- The reason: v1.552 works out the hills for the Cart road tool beside the game. If one of those jobs was still waiting for its turn, Godot 4.8 waited for ever while closing.
+- Now those jobs are broken off when the town goes, and the game makes sure that nothing is left waiting in line. That covers other work too, such as files that are read ahead.
+- Saves were never harmed: what was being saved is written down before the point where the game stood still.
+- Check: tools/run/quit_check.sh late town270 closes the game in every way at six moments, and looks from outside how long it still lives.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
