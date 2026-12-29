@@ -5,13 +5,12 @@ extends PanelContainer
 const Shape := preload("res://scripts/stair_shape.gd")
 const Own := preload("res://scripts/own_stairs.gd")
 const Works := preload("res://scripts/step_works.gd")
-const ROWS := [[["go", Shape.GO]], [["wide", Shape.WIDE], ["steep", Shape.STEEP], ["sides", Shape.SIDES]]]
+const ROWS := [[["go", Shape.GO]], [["wide", Shape.WIDE], ["sides", Shape.SIDES]]]
 
 var plan
 var buttons := {}                          # "go left" ... -> Button
 var hammer: Button = null
 var _cost: Label = null
-var _ground: Label = null
 var _seen := 0
 
 
@@ -68,11 +67,6 @@ func _fill() -> void:
 					b.pressed.connect(func(): plan.choose(S[0], k))
 					buttons["%s %s" % [S[0], k]] = b
 					row.add_child(b)
-		_ground = GameUI.style_label(Label.new(), "text")            # ST3
-		_ground.name = "Stairs_ground"
-		_ground.text = plan.ground_words()
-		_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(_ground)
 		if plan.unused():
 			var l := GameUI.style_label(Label.new(), "short")
 			l.name = "Unused"
@@ -146,8 +140,6 @@ func _process(_dt: float) -> void:
 	var key: int = plan.fits.hash()
 	if key != _seen:
 		_seen = key
-		if _ground != null:
-			_ground.text = plan.ground_words()
 		for id in buttons:
 			var why := str(plan.fits.get(id, ""))
 			var b: Button = buttons[id]
