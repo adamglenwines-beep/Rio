@@ -12,12 +12,12 @@ godot/scripts/abreast.gd:65 static func spot(p: int, behind: float, side: float)
 ```
 
 ## godot/scripts/ahead.gd
-1.6 KB, 47 lines. Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
+1.8 KB, 48 lines. Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
 ```
 godot/scripts/ahead.gd:11 func _init(field: PlotField) -> void
 godot/scripts/ahead.gd:16 static func C() -> Dictionary
 godot/scripts/ahead.gd:21 func _exit_tree() -> void
-godot/scripts/ahead.gd:28 func _process(delta: float) -> void
+godot/scripts/ahead.gd:29 func _process(delta: float) -> void
 ```
 
 ## godot/scripts/angler_man.gd
@@ -1144,6 +1144,16 @@ godot/scripts/carrying.gd:81 static func drop_locks(book: Dictionary, kind: Stri
 godot/scripts/carrying.gd:94 static func queue_most(a_day: int) -> int
 ```
 
+## godot/scripts/cart_hills.gd
+3.2 KB, 60 lines. BAKE1 (29 Dec 2026): the smoothed ground, the steepness and the class of every island's bare hill come with the game: data/islands/<name>_hill.bin. The hills never change, so no
+```
+godot/scripts/cart_hills.gd:14 static func path(i: int) -> String
+godot/scripts/cart_hills.gd:18 static func _md5(b: PackedByteArray) -> PackedByteArray
+godot/scripts/cart_hills.gd:26 static func mark(i: int) -> PackedByteArray
+godot/scripts/cart_hills.gd:33 static func pack(i: int, M: Dictionary) -> PackedByteArray
+godot/scripts/cart_hills.gd:39 static func read(i: int, M: Dictionary) -> bool
+```
+
 ## godot/scripts/cart_loads.gd
 9.7 KB, 233 lines. v1.339: the load in each mule cart, as the props the boats and stalls use: what it is, and roughly how much (empty,
 ```
@@ -1160,36 +1170,37 @@ godot/scripts/cart_loads.gd:162 static func open_sack(fill: Color) -> ArrayMesh
 ```
 
 ## godot/scripts/cart_roads.gd
-21.9 KB, 616 lines. Carts plan D1 (v1.194): where a cart road may run. Rules only: nothing here draws.
+22.3 KB, 621 lines. Carts plan D1 (v1.194): where a cart road may run. Rules only: nothing here draws.
 ```
 godot/scripts/cart_roads.gd:25 static func ready() -> void
 godot/scripts/cart_roads.gd:31 static func reset() -> void
 godot/scripts/cart_roads.gd:40 static func ahead() -> void
-godot/scripts/cart_roads.gd:53 static func settle() -> void
-godot/scripts/cart_roads.gd:62 static func there(i: int) -> bool
-godot/scripts/cart_roads.gd:69 static func hill(i: int) -> PackedByteArray
-godot/scripts/cart_roads.gd:73 static func _take(i: int) -> void
-godot/scripts/cart_roads.gd:79 static func _bare(i: int) -> Dictionary
-godot/scripts/cart_roads.gd:89 static func catch_up(i: int, until: int) -> bool
-godot/scripts/cart_roads.gd:122 static func _town() -> Vector3i
-godot/scripts/cart_roads.gd:128 static func map(i: int) -> Dictionary
-godot/scripts/cart_roads.gd:175 static func _built(i: int) -> Dictionary
-godot/scripts/cart_roads.gd:192 static func _shown(i: int, M: Dictionary, r: Rect2i) -> void
-godot/scripts/cart_roads.gd:213 static func _raised(i: int, M: Dictionary, r: Rect2i) -> Dictionary
-godot/scripts/cart_roads.gd:229 static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) -> void
-godot/scripts/cart_roads.gd:314 static func shares(i: int) -> Array
-godot/scripts/cart_roads.gd:319 static func _cell(i: int, p: Vector2) -> Vector2
-godot/scripts/cart_roads.gd:326 static func spot(i: int, row: int, c: int) -> Vector2
-godot/scripts/cart_roads.gd:332 static func _lerp_of(a: PackedFloat32Array, m: int, f: Vector2) -> float
-godot/scripts/cart_roads.gd:342 static func klass(p: Vector2) -> int
-godot/scripts/cart_roads.gd:353 static func ground(p: Vector2) -> Vector2
-godot/scripts/cart_roads.gd:365 static func check(a: Vector2, b: Vector2) -> Dictionary
-godot/scripts/cart_roads.gd:418 static func _by_wall(p: Vector2) -> bool
-godot/scripts/cart_roads.gd:433 static func check_line(pts: Array) -> Dictionary
-godot/scripts/cart_roads.gd:447 static func words(c: Dictionary) -> String
-godot/scripts/cart_roads.gd:467 static func route(i: int, from: Vector2, to: Vector2, as_script := false) -> Dictionary
-godot/scripts/cart_roads.gd:581 static func _snap(i: int, p: Vector2) -> int
-godot/scripts/cart_roads.gd:602 static func thin(pts: Array, longest := 40.0) -> Array
+godot/scripts/cart_roads.gd:51 static func _fill(i: int, M: Dictionary) -> void
+godot/scripts/cart_roads.gd:59 static func settle() -> void
+godot/scripts/cart_roads.gd:68 static func there(i: int) -> bool
+godot/scripts/cart_roads.gd:75 static func hill(i: int) -> PackedByteArray
+godot/scripts/cart_roads.gd:79 static func _take(i: int) -> void
+godot/scripts/cart_roads.gd:85 static func _bare(i: int) -> Dictionary
+godot/scripts/cart_roads.gd:95 static func catch_up(i: int, until: int) -> bool
+godot/scripts/cart_roads.gd:128 static func _town() -> Vector3i
+godot/scripts/cart_roads.gd:134 static func map(i: int) -> Dictionary
+godot/scripts/cart_roads.gd:179 static func _built(i: int) -> Dictionary
+godot/scripts/cart_roads.gd:197 static func _shown(i: int, M: Dictionary, r: Rect2i) -> void
+godot/scripts/cart_roads.gd:218 static func _raised(i: int, M: Dictionary, r: Rect2i) -> Dictionary
+godot/scripts/cart_roads.gd:234 static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) -> void
+godot/scripts/cart_roads.gd:319 static func shares(i: int) -> Array
+godot/scripts/cart_roads.gd:324 static func _cell(i: int, p: Vector2) -> Vector2
+godot/scripts/cart_roads.gd:331 static func spot(i: int, row: int, c: int) -> Vector2
+godot/scripts/cart_roads.gd:337 static func _lerp_of(a: PackedFloat32Array, m: int, f: Vector2) -> float
+godot/scripts/cart_roads.gd:347 static func klass(p: Vector2) -> int
+godot/scripts/cart_roads.gd:358 static func ground(p: Vector2) -> Vector2
+godot/scripts/cart_roads.gd:370 static func check(a: Vector2, b: Vector2) -> Dictionary
+godot/scripts/cart_roads.gd:423 static func _by_wall(p: Vector2) -> bool
+godot/scripts/cart_roads.gd:438 static func check_line(pts: Array) -> Dictionary
+godot/scripts/cart_roads.gd:452 static func words(c: Dictionary) -> String
+godot/scripts/cart_roads.gd:472 static func route(i: int, from: Vector2, to: Vector2, as_script := false) -> Dictionary
+godot/scripts/cart_roads.gd:586 static func _snap(i: int, p: Vector2) -> int
+godot/scripts/cart_roads.gd:607 static func thin(pts: Array, longest := 40.0) -> Array
 ```
 
 ## godot/scripts/cart_shade.gd
