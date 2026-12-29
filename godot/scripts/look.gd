@@ -143,16 +143,9 @@ static func level1_house(seed: int) -> Dictionary:
 	return {"r": r, "which": which, "k": 1.0 + (fposmod(r * 7.0, 1.0) * 2.0 - 1.0) * float(level1.house_varies)}
 
 
-static var _dressed := {}
-
-
 ## H2: worked stone: the wall's own colour, `pale` of the way to pale stone. course: the height of one corner stone (0 = plain trim).
 static func level1_dressed(tint: Color, pale: float, vary: float, warm: float, grime: float, course := 0.0, r := 0.5) -> ShaderMaterial:
-	var key := [tint, pale, vary, warm, grime, course, r]
-	if _dressed.has(key):                                      # FPS2: alike on two houses: one material, drawn in one go
-		return _dressed[key]
 	var m := ShaderMaterial.new()
-	_dressed[key] = m
 	m.shader = load("res://shaders/dressed_stone.gdshader")
 	var L := level1
 	var c := Color(float(L.mean[0]) * tint.r, float(L.mean[1]) * tint.g, float(L.mean[2]) * tint.b)
@@ -251,7 +244,7 @@ static func level1_base(km: Dictionary, origin: String, which: int, stairs := fa
 	out["Stone"] = level1_dressed(t, float(L.trims.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle))
 	out["Rubble@Quoin"] = level1_dressed(t, float(L.corners.pale.middle), float(L.corners.vary), float(L.corners.warm), float(L.trims.grime.middle), 0.34)
 	if stairs:                                                    # (the pieces carry the grey of v1.24 in their corners' own colours: made up for here)
-		var top: ShaderMaterial = level1_dressed(t, float(L.stairs.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle)).duplicate()      # (its colour is changed below)
+		var top := level1_dressed(t, float(L.stairs.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle))
 		out["Stone"] = top
 		var c: Color = top.get_shader_parameter("col")
 		var was: Array = L.stairs.was

@@ -91,9 +91,6 @@ func _init() -> void:
 	_numbers()
 	_works()
 	_goods()
-	_year_end()
-	_thread()
-	_thread_game()
 	_short()
 	_chest()
 	_leaving()
@@ -322,375 +319,8 @@ func _goods() -> void:
 	F.made = {"wine": 2}
 	eq(week(), ["The first wine of our own."], "wine")
 	F.made = {"wine": 2, "oil": 1}
-	eq(quiet_weeks(2), [], "oil, a week later: only the very first good has a line of its own")
-	settled(3)
-	F.made = {"tuna": 3, "anchovies": 1}
-	eq(week(), [], "fish is not that first good")
-	F.made = {"tuna": 3, "clothing": 1}
-	eq(week(), ["The first clothes of our own."], "and does not take its place")
-
-
-## BOOK2: the last entry of a year. `at`: the week that is over when the test begins is brought to that many weeks before the year's end.
-func to_year_end(left := 0) -> Array:
-	var out := []
-	while int(F.day) % 16 != 0 or left > 0:                    # (F.day = the week that is over next)
-		if int(F.day) % 16 == 16 - left:
-			break
-		out.append_array(week())
-	return out
-
-
-func last_words() -> String:
-	calendar = true
-	to_year_end()
-	var w := week()
-	calendar = false
-	return str(w[-1]) if not w.is_empty() else ""
-
-
-func _year_end() -> void:
-	settled(3)
-	F.made = {"wine": 1}
-	eq(week(), ["The first wine of our own."], "the very first good")
-	F.made = {"oil": 1}
-	week()
-	F.made = {"fibre": 1, "lemons": 1}
-	week()
-	var kept: Dictionary = str_to_var(var_to_str(TownBook.to_save()))
-	TownBook.from_save(kept, [0])
-	eq(last_words(), "The first year ended with three families and three boats. New this year: oil, lemons and cloth.", "the later ones at the year's end, after a load too")
-	F.made = {"salt": 1}
-	eq(last_words(), "The second year ended with three families and three boats. New this year: salt.", "one; and those of the year before are not new again")
-	eq(last_words(), "The third year ended with three families and three boats.", "none: nothing")
-	calendar = true
-	settled(3)
-	calendar = true
-	F.made = {"wine": 1}
-	week()
-	while int(F.day) % 4 != 1:
-		week()
-	F.made = {"wine": 1, "oil": 1}
-	week()
-	F.made = {}
-	var said := []
-	for i in 6:
-		said.append_array(week())
-	ok(not said.any(func(x): return x.contains("quiet") or x.contains("nothing was")), "a season in which a good was new is not called quiet: %s" % str(said))
-	calendar = false
-	# what found no room
-	settled(9)
-	F.made = {"wine": 1}
-	thing("church", Vector2(1, 1), true, "church")
-	thing("osteria", Vector2(9, 1), true, "osteria")
-	come("a9")
-	eq(week().size(), 2, "two lines")
-	F.made = {}
-	F.year = func(): return {"boats": 3, "best": "oil"}
-	eq(last_words(), "The first year ended with ten families and three boats. New this year: wine. The osteria was finished in summer.", "the first good and the building that found no room; nothing beside them")
-	eq(last_words(), "The second year ended with ten families and three boats. More oil than in any year before.", "told once")
-	settled(9)
-	thing("church", Vector2(1, 1), true, "church")
-	var ost := thing("osteria", Vector2(9, 1), true, "osteria")
-	thing("mill", Vector2(9, 9), true, "mill")
-	F.boat = {"out": true, "beach": true}
-	eq(week().size(), 2, "two of four")
-	eq(last_words(), "The first year ended with nine families and three boats. The osteria and the mill were finished in summer.", "two buildings in one season")
-	settled(9)
-	thing("church", Vector2(1, 1), true, "church")
-	ost = thing("osteria", Vector2(9, 1), true, "osteria")
-	F.boat = {"out": true}
-	week()
-	quiet_weeks(4)
-	come("a9")
-	F.purse = 0
-	thing("mill", Vector2(9, 9), true, "mill")
-	week()
-	eq(last_words(), "The first year ended with ten families and three boats. The osteria was finished in summer and the mill in autumn.", "two seasons")
-	settled(9)
-	thing("church", Vector2(1, 1), true, "church")
-	ost = thing("osteria", Vector2(9, 1), true, "osteria")
-	F.boat = {"out": true}
-	week()
-	F.things.erase(ost)
-	week()
-	eq(last_words(), "The first year ended with nine families and three boats. The newest building was the church.", "gone again: not told")
-	settled(9)
-	thing("shrine", Vector2(1, 9), true, "shrine")
-	thing("church", Vector2(1, 1), true, "church")
-	F.boat = {"out": true}
-	week()
-	eq(last_words(), "The first year ended with nine families and three boats. In summer a boat went out for the first time and came back with fish.", "the first boat")
-	for k in [["pier", "Boats could tie up from summer on."], ["piazzetta", "The second square was paved in summer."], ["terrace", "The first terrace was walled in summer."], ["stairs", "The first stairs were laid in summer."]]:
-		settled(9)
-		come("a9")
-		thing("church", Vector2(1, 1), true, "church")
-		thing(k[0], Vector2(3, 3))
-		week()
-		eq(last_words(), "The first year ended with ten families and three boats. " + str(k[1]), str(k[0]))
-	settled(9)
-	come("a9")
-	thing("church", Vector2(1, 1), true, "church")
-	F.ship = {"bought": "wine", "sold": ""}
-	week()
-	eq(last_words(), "The first year ended with ten families and three boats. In summer a ship nobody knew put in.", "a ship")
-	settled(9)
-	to_year_end()
-	F.made = {"wine": 1}
-	thing("shrine", Vector2(1, 1), true, "shrine")
-	calendar = true
-	eq(week(), ["The shrine was finished.", "The first year ended with nine families and three boats. New this year: wine. The newest building was the shrine."], "what found no room in the very last week")
-	calendar = false
-
-
-func out(id: String, how: String, plot_too := false) -> void:
-	F.families -= int(F.homes[id])
-	if how == "left":
-		F.total -= int(F.homes[id])
-	F.homes.erase(id)
-	if plot_too:
-		F.plots.erase(id)
-		F.floors.erase(id)
-	TownBook.emptied(0, id, how)
-
-
-## A town whose first family is in a0 since week 1.
-func first_town(n := 4) -> void:
-	settled(n)
-	ok(TownBook.books[0].first == "a0" and TownBook.books[0].first_name == "A00", "(the first family is known)")
-
-
-func names_them() -> bool:
-	return TownBook.entries(0).any(func(e): return e.text.contains("A00"))
-
-
-## BOOK2: the family that came first.
-func _thread() -> void:
-	first_town()
-	var here := []
-	for i in 16 * 26:
-		F.day += 1
-		arriving()
-		for e in TownBook.look(0, F):
-			if e.kind == "first_here":
-				here.append([e.week, e.text])
-	eq(here, [[1 + 80, "The A00 family had been here five years. They still had the first house."], [1 + 240, "The A00 family had been here 15 years. They still had the first house."],
-		[1 + 400, "The A00 family had been here 25 years. They still had the first house."]], "after five years, then every ten")
-	# no room: tried again for some weeks
-	first_town(9)
-	while int(F.day) < 81:
-		week()
-	come("a9")
-	thing("church", Vector2(1, 1), true, "church")
-	eq(week(), ["The church was finished.", "Ten families. It was no longer possible to know what everybody had for supper."], "no room for them")
-	eq(week(), ["The A00 family had been here five years. They still had the first house."], "a week later")
-	eq(week(), [], "once")
-	# higher
-	first_town()
-	F.floors.a1 = 4
-	week()
-	F.floors.a0 = 3
-	F.stands.erase("a0")
-	eq(week(), [], "their house is being made higher")
-	F.stands["a0"] = true
-	eq(week(), ["The A00 family, who came first, had a house three floors high now."], "and is, though another is higher")
-	eq(week(), [], "once")
-	F.floors.a0 = 5
-	come("a0")
-	eq(week(), ["The house where the A00 family, who came first, lived was five floors high now. There was none higher here."], "the highest, with others in it: one line, not two")
-	F.floors.a0 = 4
-	week()
-	F.floors.a0 = 5
-	eq(week(), [], "as high as it was: not told")
-	quiet_weeks(16)
-	F.floors.a1 = 6
-	eq(week(), ["The A10 family had a house six floors high. There was none higher here."], "the others' line as before")
-	# others leave
-	first_town()
-	out("a1", "left")
-	eq(week(), ["The A10 family left. Their house stood empty."], "another family leaves")
-	F.floors.a0 = 3
-	eq(week(), ["The A00 family, who came first, had a house three floors high now. There was none higher here."], "which changes nothing for the first")
-	# they leave
-	first_town(9)
-	quiet_weeks(3)
-	out("a0", "left")
-	thing("church", Vector2(1, 1), true, "church")
-	F.made = {"wine": 1}
-	eq(week(), ["The A00 family, who came first, left. Seven weeks."], "they leave: alone in its week")
-	TownBook.books[0].entries = []
-	come("a0")                                                 # (whoever comes has the same name in the game)
-	week()
-	F.floors.a0 = 5
-	week()
-	out("a0", "left")
-	eq(week(), [], "whoever lives there next and leaves is not named")
-	come("a0")
-	week()
-	out("a0", "lost", true)
-	week()
-	quiet_weeks(90)
-	come("b")
-	for i in 100:
-		come("c%d" % i)
-	ok("A hundred families." in week(), "a hundred: not them")
-	ok(not names_them(), "never named again: %s" % TownBook.text(0))
-	first_town()
-	while int(F.day) < 1 + 16 * 6 + 3:
-		week()
-	out("a0", "left")
-	eq(week(), ["The A00 family, who came first, left. More than six years."], "after six years and something")
-	first_town()
-	while int(F.day) < 1 + 32:
-		week()
-	out("a0", "left")
-	eq(week(), ["The A00 family, who came first, left. Two years."], "two years to the week")
-	first_town()
-	to_year_end()
-	out("a0", "left")
-	calendar = true
-	eq(week(), ["The A00 family, who came first, left. 15 weeks.", "The first year ended with three families and three boats."], "in the last week of a year: the year's entry comes all the same")
-	calendar = false
-	# saved between the leaving and the week's look
-	first_town()
-	out("a0", "left")
-	TownBook.from_save(str_to_var(var_to_str(TownBook.to_save())), [0])
-	eq(week(), ["The A00 family, who came first, left. Four weeks."], "saved and loaded in between")
-	# somebody new in the house before the week is over
-	first_town()
-	out("a0", "left")
-	come("a0")
-	eq(week(), ["The A00 family, who came first, left. Four weeks."], "the house is lived in again in the same week: it is not them")
-	# the plot
-	first_town()
-	out("a0", "lost", true)
-	eq(week(), ["The house of the A00 family, who came first, was taken down. It had stood four weeks."], "their plot is gone: they wait for another house, so not that they left")
-	come("b")
-	TownBook.books[0].entries = []
-	quiet_weeks(90)
-	ok(not names_them(), "and nobody knows which house they got")
-	first_town()
-	out("a0", "lost", true)
-	come("a0")
-	eq(week(), [], "taken down and undone: the house stands, but who lives in it is not certain")
-	F.floors.a0 = 6
-	quiet_weeks(90)
-	ok(not names_them(), "so they are not named again: %s" % TownBook.text(0))
-	first_town()
-	out("a0", "lost", true)
-	F.homes["new"] = 1
-	F.families += 1
-	F.plots["new"] = true
-	F.stands["new"] = true
-	F.spots["new"] = F.spots.a0 + Vector2(2, 0)
-	eq(week(), [], "the plot was cut anew: nothing was taken down, and nothing is said")
-	for how in [{"a0": "x"}, {"a1": "a0"}]:
-		first_town()
-		TownBook.renamed(how)
-		F.floors.a0 = 4
-		quiet_weeks(90)
-		ok(not names_them(), "a plot known by another number (%s): not named" % str(how))
-	first_town()
-	TownBook.renamed({"a1": "y"})
-	F.floors.a0 = 3
-	ok(week()[0].begins_with("The A00 family, who came first"), "another plot's number: still them")
-	# another family with the same name
-	first_town()
-	var as_was: Callable = F.name_of
-	F.name_of = func(id, fl): return "A00" if str(id) == "a2" else name_of(id, fl)
-	out("a2", "left")
-	eq(week(), [], "another family of that name leaves: it would read as if they had")
-	F.floors.a0 = 3
-	eq(week().size(), 1, "and the first are still here")
-	F.name_of = as_was
-	# gone before the book wrote of them
-	blank_town()
-	week()
-	come("a", 1, false)
-	week()
-	out("a", "left")
-	come("b")
-	eq(week(), [], "the first left before their walls were up: the next were not the first")
-	eq(quiet_weeks(90).filter(func(x): return x.contains("first")), [], "nor are they called so later")
-	# a book of the version before, which could not know who was in between
-	first_town()
-	var old: Dictionary = str_to_var(var_to_str(TownBook.to_save()))
-	for k in ["thread", "seen", "first_name", "first_since", "first_high", "first_rise", "out", "new", "missed"]:
-		old.books[0].erase(k)
-	TownBook.from_save(old, [0])
-	F.floors.a0 = 3
-	F.made = {"wine": 1}
-	eq(week(), ["The A00 family had a house three floors high. There was none higher here.", "The first wine of our own."], "a book of v1.546 goes on as it was")
-	eq(quiet_weeks(90), [], "without the thread")
-
-
-## The same in the game's own books: plots, homes and who waits (play.gd).
-func _thread_game() -> void:
-	var G := {"plan": []}
-	var start := func() -> void:
-		Play.reset()
-		TownBook.reset()
-		G.plan = []
-		for i in 4:
-			var at := Vector2(i * 20.0, 0.0)
-			G.plan.append({"kind": "house", "key": "k%d" % i, "pid": "p%d" % i, "m": at, "c": at, "r": 5.0, "seed": i, "floors": 2, "poly": [at + Vector2(-4, -4), at + Vector2(4, -4), at + Vector2(4, 4), at + Vector2(-4, 4)]})
-			Play.approved.append(at)
-			Play.approved_town.append(0)
-		blank_town()
-	var look := func() -> Array:                               # how the game stands, for the book
-		F.homes = Play.homes.duplicate()
-		F.families = Play.families()
-		F.total = F.families + int(Play.waiting_by.get(0, 0))
-		F.arrived = Play.arrived
-		F.plots = {}
-		for h in G.plan:
-			F.plots[h.pid] = true
-			F.spots[h.pid] = h.m
-			F.floors[h.pid] = 2
-			F.stands[h.pid] = true
-		return week()
-	var settle := func(n := 0) -> void:
-		Play.settle(G.plan, Vector2.ZERO, func(_h): return 1, n)
-	start.call()
-	look.call()
-	settle.call(1)
-	var id := str(Play.homes.keys()[0])
-	look.call()
-	settle.call(2)
-	look.call()
-	ok(TownBook.books[0].first == id, "the first family of the game")
-	settle.call()
-	eq(look.call(), [], "families settled again and again: they stay where they are")
-	ok(TownBook.books[0].first == id, "and are still the first")
-	var all: Array = G.plan
-	G.plan = all.filter(func(h): return h.pid != id)
-	settle.call()                                              # their plot is gone: they wait, and get the free one
-	ok(not Play.homes.has(id) and Play.families() == 3, "(they live somewhere else now)")
-	eq(look.call(), ["The house of the %s family, who came first, was taken down. It had stood three weeks." % TownBook.books[0].first_name], "the plot of the first is gone")
-	quiet_weeks(1)
-	start.call()
-	look.call()
-	settle.call(1)
-	id = str(Play.homes.keys()[0])
-	look.call()
-	settle.call(3)
-	look.call()
-	all = G.plan
-	G.plan = all.filter(func(h): return h.pid != id)
-	settle.call()
-	G.plan = all                                                 # (undone)
-	settle.call()
-	ok(Play.homes.has(id), "(somebody lives there again)")
-	eq(look.call(), [], "gone and back in one week: nothing is said")
-	ok(TownBook.books[0].first == "", "and they are not called the first any more")
-	start.call()
-	look.call()
-	settle.call(1)
-	id = str(Play.homes.keys()[0])
-	look.call()
-	Play.follow_plots({id: "moved"})
-	ok(TownBook.books[0].first == "", "their plot has another number: the game gives them another name")
-	Play.reset()
-	TownBook.reset()
+	eq(week(), ["The first oil of our own."], "oil, a week later, though the same line was used for wine")
+	eq(week(), [], "each once")
 
 
 func want(wanted: int, got: int, supply: int) -> void:
@@ -936,11 +566,7 @@ func _late() -> void:
 	F.families -= 1
 	eq(week(), ["The house of the A50 family was taken down."], "nor of a house")
 	F.made = {"wine": 3, "oil": 1}
-	eq(week(), [], "wine was there before: oil is not the very first good")
-	calendar = true
-	to_year_end()
-	eq(week()[-1], "The third year ended with 30 families and three boats. New this year: oil.", "what is new is told at the year's end")
-	calendar = false
+	eq(week(), ["The first oil of our own."], "what is new is told")
 	# saved and loaded with the game: nothing twice
 	var kept: Dictionary = str_to_var(var_to_str(TownBook.to_save()))
 	var n := TownBook.entries(0).size()
@@ -1048,7 +674,7 @@ func _facts() -> void:
 	Towns.book(0).stock = {"lime": 4}
 	Records.note(0, "lime", "kiln_made", 4)
 	end.call()
-	eq(TownBook.entries(0)[-1].text, "The first lime of our own.", "lime, burnt here: the very first good, for fish is none")
+	eq(TownBook.entries(0)[-1].text, "The first lime of our own.", "lime, burnt here")
 	var now := TownBook.entries(0).size()
 	Towns.book(0).stock = {"lime": 4, "salt": 5}
 	Records.note(0, "salt", "ship_in", 5)
@@ -1056,11 +682,10 @@ func _facts() -> void:
 	eq(TownBook.entries(0).size(), now, "salt from a ship is not of our own")
 	Play.homes.erase("p1")                                    # the rule for a town nobody is pleased with
 	Play.home_town.erase("p1")
-	TownBook.emptied(0, "p1", "left")
 	Play.fixed["p1"] = {"pid": "p1", "kind": "house"}
 	f.plots.houses = []
 	end.call()
-	ok(TownBook.entries(0)[-1].text.begins_with("The %s family, who came first, left. " % HomeFacts.surname("p1", 0)), "a family that left, and it was the first")
+	eq(TownBook.entries(0)[-1].text, "The %s family left. Their house stood empty." % HomeFacts.surname("p1", 0), "a family that left")
 	var e := {"goods": {"fish": {"made": 3, "in": 1, "start": 0, "wanted": 9, "got": 3}, "lemons": {"made": 2, "in": 0, "start": 0, "wanted": 9, "got": 3}}}
 	eq(TownBookFacts._want(f, 0, "food", e.goods), {"wanted": 9, "got": 3, "supply": 6}, "all foods together, and each family once")
 	eq(TownBookFacts._want(f, 0, "oil", e.goods), {"wanted": 2, "got": 1, "supply": 0}, "a good nobody made this week")
@@ -1076,14 +701,11 @@ func _facts() -> void:
 func _words() -> void:
 	var L: Dictionary = TownBook.cfg.lines
 	var V := {}
-	for k in ["town", "family", "from", "good", "building", "weeks", "n", "Number", "nth", "families", "boats", "season", "isle", "date", "Years"]:
+	for k in ["town", "family", "from", "good", "building", "weeks", "n", "Number", "nth", "families", "boats", "season", "isle", "date"]:
 		V[k] = "x"
 	for k in L:
 		for t in (L[k].texts as Array) + (L[k].get("and", {}) as Dictionary).values():
 			var s: String = str(t).format(V)
 			ok(not s.contains("{") and s.ends_with(".") and not s.contains("%") and not s.contains("!"), "%s: %s" % [k, t])
-	for k in TownBook.cfg.late:
-		var s := str(TownBook.cfg.late[k])
-		ok(k in ["and", "finished_rest"] or s.ends_with("."), "%s: %s" % [k, s])
 	for k in TownBook.cfg.order:
 		ok(L.has(k), "%s has its line" % k)

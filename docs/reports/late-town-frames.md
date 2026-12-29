@@ -131,19 +131,6 @@ At High, at 1x, ms; "a usual picture" and the card's share of it, 20 to 45 s aft
 
 In the late town the card is still what holds it back at High, but the processor alone already needs about 29. In the town of 271 families the processor holds it back at every setting. So the next saving is the processor's work in each picture (FPS2).
 
-## The processor, first part: v1.550 (tests 059 and 060, his PC, 29 December 2026)
-Usual picture at 1x, ms; three stretches after loading.
-
-| | v1.549 | **v1.550** |
-|---|---|---|
-| made town, 271 families, High | 89.2 / 88.1 / 98.4 | **61.9 / 62.7 / 47.2** |
-| the same at Low | 66.2 | **28.5** |
-| his late-town size, High | 47.8 / 42.1 / 42.2 | **43.7 / 42.5 / 42.3** |
-| the same, 1 picture in 100 slower than | 95.8 / 63.7 / 69.5 | **74.0 / 45.8 / 53.6** |
-| the same at Low | 23.8 | **17.4** |
-
-In the late town at High only the card is left to mend.
-
 ## Best first
 
 | | Step | Brings | What he would see | How sure |
