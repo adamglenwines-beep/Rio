@@ -132,13 +132,17 @@ func cost(t: Array) -> void:
 		R.look(m.cam.cur_target, m.cam.global_position)
 		by[part] = float(by.get(part, 0.0)) + R.us / 20.0
 		sum += R.us
-	var t0 := Time.get_ticks_usec()
+	var plays := 0.0
+	var top := 0
 	for i in 100:
+		var t0 := Time.get_ticks_usec()
 		P.step(0.0001, 1.0)
-	var plays := (Time.get_ticks_usec() - t0) / 100.0
+		var d := Time.get_ticks_usec() - t0
+		plays += d / 100.0
+		top = maxi(top, d)
 	for k in by:
 		by[k] = int(by[k])
-	print("Sound: cost %-8s %.0f us a picture (looking %.0f, playing %.0f): %s" % [t[0], sum / (PlaceSound.PARTS.size() * 20.0) / int(P.cfg.every) + plays, sum / (PlaceSound.PARTS.size() * 20.0) / int(P.cfg.every), plays, by])
+	print("Sound: cost %-8s %.0f us a picture (looking %.0f, playing %.0f, the longest %d): %s" % [t[0], sum / (PlaceSound.PARTS.size() * 20.0) / int(P.cfg.every) + plays, sum / (PlaceSound.PARTS.size() * 20.0) / int(P.cfg.every), plays, top, by])
 
 
 func _yaw(at: Vector2) -> float:                                # looking out to sea

@@ -41,6 +41,12 @@ func _init() -> void:
 func setup(f, m: Music) -> void:
 	rules = PlaceSound.new(f)
 	music = m
+	for k in cfg.mix:                                          # all files now, while the game starts (46 ms in all): fetched when first heard, one costs up to 12 ms in the middle of a picture
+		if cfg.mix[k] is Dictionary:
+			for n in cfg.mix[k].files:
+				_file(str(n), k in LOOPS)
+	for k in cfg.bell.kinds:
+		_file(str(cfg.bell.kinds[k]), false)
 
 
 func _exit_tree() -> void:                  # (or what still plays is counted as left in use when the game closes)
