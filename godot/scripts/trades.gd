@@ -885,9 +885,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var buys := []
 	# TRADE1: town.asked_only = {good: true}: what the town has the trading ship bring is dear: only the families that ask for it buy it (the rest took two thirds of it, and those who asked went without).
 	# They are the upper ones of a house (Households.rung), so the first so many of its floors.
-	var asked_only: Dictionary = town.get("asked_only", {})
-	if not asked_only.is_empty():
-		out["asked_only"] = asked_only
+	var asked_only: Dictionary = town.get("asked_only", {}).duplicate()
 	var buyers := func(h: Dictionary, good: String) -> int:
 		var n := int(h.get("home_floors", 1))
 		if not asked_only.has(good):
@@ -896,6 +894,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		while k < n and (Households.cfg.levels[str(Households.rung(int(h.get("level", 1)), k))].needs as Array).has(str(cfg.goods[good].need)):
 			k += 1
 		return k
+	for good in asked_only.keys():                             # once the town's own makers can make enough for those who ask, everybody buys again
+		var can := 0
+		for mk in out.makers:
+			can += int(mk.get("can", 0)) if str(mk.good) == good else 0
+		if can > 0 and can >= houses.reduce(func(n, h): return n + buyers.call(h, good), 0):
+			asked_only.erase(good)
+	if not asked_only.is_empty():
+		out["asked_only"] = asked_only
 	for k in stalls.size():
 		if not stalls[k].staffed:
 			continue
