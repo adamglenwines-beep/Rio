@@ -89,7 +89,7 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	rev.reverse()
 	if not hh._grounds.is_empty():                            # W1: straight across where nothing stands between, no sharp corners, and not into the stall
 		for G: OpenGround in hh._grounds:
-			if G.outline.size() > 2 and G.away(a) <= float(OpenGround.cfg.reach) and G.away(b) <= float(OpenGround.cfg.reach) and hh.steps_on(a, G) and hh.steps_on(b, G) and G.sees(G.from(a), G.from(b), G.inside(G.from(a)), G.inside(G.from(b))):
+			if G.outline.size() > 2 and G.away(a) <= float(OpenGround.cfg.reach) and G.away(b) <= float(OpenGround.cfg.reach) and hh.steps_on(a, G) and hh.steps_on(b, G) and (hh._ramped.is_empty() or not hh.through_ramp(a, b)) and G.sees(G.from(a), G.from(b), G.inside(G.from(a)), G.inside(G.from(b))):
 				rev = PackedVector2Array([a, G.from(a), G.from(b), b])
 				break
 		return OpenGround.smooth(rev, hh._grounds)
@@ -144,7 +144,7 @@ static var across := Callable()
 static func _trip(kind: String, path: PackedVector2Array, start: float, stay: float, short := 0.0) -> Dictionary:
 	var cum := PackedFloat32Array([0.0])
 	for i in range(1, path.size()):
-		cum.append(cum[i - 1] + path[i].distance_to(path[i - 1]))
+		cum.append(cum[i - 1] + path[i].distance_to(path[i - 1]) * preload("res://scripts/stair_round.gd").metre(path[i], path[i - 1]))      # (ST3: slower on a spiral)
 	var speed := speed_of(kind)
 	var far := maxf(0.5, cum[cum.size() - 1] - short)         # v1.278: they stop a step or two before the well or the stall, not in it
 	var t0 := secs(start)
