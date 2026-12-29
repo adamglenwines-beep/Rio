@@ -626,6 +626,8 @@ static func stone_spot_origin(at: Vector2) -> String:
 static func piazza_model(s: Dictionary) -> Dictionary:
 	if piazza_models.is_empty():
 		piazza_models = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_models.json"))
+		if Lands.other():
+			piazza_models["models"] = []                       # CT1: Cala's piazza is not in this land
 		var a := OS.get_cmdline_user_args()
 		if a.has("--piazzamodel"):
 			piazza_models.on = true

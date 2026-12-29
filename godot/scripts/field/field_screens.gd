@@ -220,7 +220,7 @@ func food_panel_lines(tid: int) -> Array:
 		if n > 0:
 			Records.foods_seen[str(g)] = true
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
-	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen, food_at_home(tid))
+	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen)
 	var feeds := 0
 	for d in foods:                                            # TB1: for how many families it is enough
 		feeds += int(d.n) * StockLive.serves(str(d.key))
@@ -228,29 +228,6 @@ func food_panel_lines(tid: int) -> Array:
 	if wanted > 0:
 		L[-1]["under"] = TownBar.needed_line(wanted, feeds)
 	return L
-
-
-## GOAL1 (30 Dec 2026): the food number at the top in a town's first days. A family counts as fed from the sunrise at which it eats; in the smallest towns also from the moment its fish is promised at a fisher's door, hours
-## before any is caught. So the number stood at 67% with no fish in town, and fell to 0% when the town grew and nobody bought at a door any more, although fish lay in every larder. [families that have food at home and are
-## not counted yet, families that are counted and have nothing at home yet, how many of the first lack no other food]: shown with the number, and nothing else is changed by it.
-func food_at_home(tid: int) -> Array:
-	var out := [0, 0, 0]
-	var T: Dictionary = LiveFish.towns.get(tid, {})
-	if T.is_empty():
-		return out
-	var larder: Dictionary = T.get("larder", {})
-	var fed := LiveFish.fed(T)
-	for fam in fams_by.get(tid, []):
-		if not (fam.needs as Dictionary).has("food"):
-			continue
-		var fk := "%s/%d" % [fam.house, fam.floor]
-		var home := not (larder.get(fk, []) as Array).is_empty()
-		if bool(fam.needs.food.met):
-			out[1] += 0 if home or fed.has(fk) else 1
-		elif home:
-			out[0] += 1
-			out[2] += 0 if GameUI.cfg.need_groups.food.any(func(k): return str(k) != "food" and fam.needs.has(k) and not bool(fam.needs[k].met)) else 1
-	return out
 
 
 ## TB1: did some families that wanted this good go without on the day last written down (the production screen's "wanted" and "got")?
@@ -1295,13 +1272,24 @@ func _ui() -> void:
 	add_child(game_ui)
 
 
-## The next thing to do in the game: what the goal box says (GOAL1: goal_box.gd, goal_rows.gd).
+## The next thing to do in the game, in a line or two.
 func how_to_play() -> String:
-	return game_ui.goal_rows.words() if game_ui and game_ui.goal_rows else ""
-
-
-## K7, step 4: the hills start bare; what grows needs a terrace he builds. What comes next there, "" = somebody works on one.
-func terraces_next() -> String:
+	var approved := 0
+	for h in _usable:
+		if h.kind != "annex" and Play.is_approved(h):
+			approved += 1
+	if Towns.on and Towns.wells(services).is_empty() and plots.paths.is_empty():
+		return "To start: choose Build and put the well on the blue ring by the cove (a spring). It founds your town. Then choose Roads and click a few points to draw a lane from the piazza along the shore; press Enter to finish."
+	if plots.paths.is_empty():
+		return "To start: with Roads chosen, click a few points on the ground near the shore, then press Enter. Plots appear beside the lane as outlines."
+	if approved == 0:
+		return "Next: choose Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
+	if Towns.on and Towns.wells(services).is_empty():
+		return "Next: choose Build and put the well on the blue ring (a spring). The well founds your town: it brings water, and the piazza round it is the market place."
+	if services.size() < 2:
+		return "Next: Build a shrine and a wood store near the houses, and a fish stall on the piazza round the well. Each costs coin; rent comes in on rent day."
+	if (trade.get("boats", {}) as Dictionary).is_empty():
+		return "Next, food: choose Functions, click a house near the shore and make it a fishing family. Then Build a fish stall; a plain home in reach of it gives the seller."
 	if land == "island" and not Island.old_terraces():       # K7, step 4: the hills start bare; what grows needs a terrace he builds
 		var planted := Terraces.walls.filter(func(w) -> bool: return Terraces.is_crop(str(w.crop)))
 		if planted.is_empty():
@@ -1315,13 +1303,8 @@ func terraces_next() -> String:
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
-	return ""
-
-
-## N42: how full the active town's plots are, for the goal box when nothing is missing.
-func plots_line() -> String:
 	var mine := plots_of(Towns.active)
-	return "%d plot%s approved, %d with a house." % [mine[0], "" if mine[0] == 1 else "s", mine[1]]
+	return "%d plot%s approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [mine[0], "" if mine[0] == 1 else "s", mine[1]]
 
 
 ## N42: [plots approved, those with a family in them] of one town: the goal card names one town and counts that one.
@@ -1364,9 +1347,6 @@ func tool_hint() -> String:
 		t = zd_hint()
 	elif tool == "approve":
 		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
-		if brush_add and PlotDraw.on() and GoalBox._planned(-1) == 0 and not _usable.any(func(h): return str(h.kind) != "annex" and not Play.is_approved(h)):   # GOAL1: four newcomers dragged over bare ground, and nothing was said
-			GoalBox.ready()
-			t = str(GoalBox.cfg.none_drawn)
 	elif tool == "place":
 		if Towns.is_piazzetta(place_kind):                      # B5: three clicks, said in words
 			t = "A piazzetta is drawn with three clicks: one corner, the other end of that side, then how deep. Right-click or Esc starts again."

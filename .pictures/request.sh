@@ -1,6 +1,5 @@
-AT='/home/user/wt/goalbox'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+AT='/home/user/wt/cinque'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-cinque'
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/goalbox-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/goalbox-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/cinque/h/cost.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/cinque/cost.sh')
