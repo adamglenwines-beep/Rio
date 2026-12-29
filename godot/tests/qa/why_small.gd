@@ -107,8 +107,11 @@ func run(m) -> void:
 	f.refresh(false)
 	# the first-time player's town grew into a Hamlet at this moment: then nobody buys at the maker's door any more (trades.json direct), and food fell from 60% to 0% though there was fish
 	var before := without("food").size()
+	f.game_ui.update()
 	Towns.book(0).level = 2
 	f.refresh(false)
+	f.game_ui.update()
+	ok(f.game_ui.toast_label.text.begins_with("Food ") and f.game_ui.toast_label.text.contains("% to "), "food falls, and it says so at that moment, with the cause: %s" % f.game_ui.toast_label.text)
 	say("a hamlet")
 	ok(without("food").size() > before, "a town that grows to level 2: %d without food before, %d after" % [before, without("food").size()])
 	var told := without("food").map(func(q): return str(lines(card(str(q.house))).Food.text) if lines(card(str(q.house))).has("Food") else "nothing")
@@ -147,6 +150,26 @@ func run(m) -> void:
 	ok(said("No new homes: 1 stone missing") or said("No new homes: 1 stone and"), "the list says at once: %s" % str(stuck().map(func(s): return s.words)))
 	ok(texts("room").contains("No new homes") and texts("families").contains("No new homes"), "so do the numbers of families and of free plots: %s" % texts("room"))
 	ok(texts("approval").contains("Nobody comes: 1 stone"), "and the approval, with a button: %s" % texts("approval").right(120))
+	# the third first-time player (30 Dec 2026), who does not point at things: a sign over the free plots
+	f.close_picker()
+	f.set_tool("select")
+	QA.look(m, f._g3(Vector2(84, -52), 0.0), 215.0, -34.0, 95.0)
+	f.game_ui.update()
+	await m.get_tree().process_frame
+	f.game_ui.update()
+	await m.get_tree().process_frame
+	var sign: WhySign = f.game_ui.why_sign
+	ok(sign.visible and sign.F.need.get("stone", 0) == 1 and not sign.F.waits, "a sign stands over a free plot: %s at %s" % [str(sign.F.need), str(sign.position)])
+	ok(sign.find_children("*", "Label", true, false).any(func(l): return l.text == "No new homes"), "it says so in three words, with pictures")
+	f.set_tool("place")
+	await m.get_tree().process_frame
+	ok(not sign.visible, "it is not in the way while a building is placed")
+	f.set_tool("select")
+	sign.pressed.emit()
+	ok(f.tool == "use" and f.game_ui.function_menu.asked == "quarry", "a click on it opens a home with the quarry square marked: %s, %s" % [f.tool, f.game_ui.function_menu.asked])
+	f.game_ui.function_menu.asked = ""
+	f.close_picker()
+	f.set_tool("select")
 	var go: Dictionary = f.bar_facts(0).homes.go
 	ok(go.get("do", "") == "work" and go.get("use", "") == "quarry", "nobody cuts stone: a click chooses a quarry family: %s" % str(go))
 	WhyGo.go(f, go)
@@ -154,6 +177,12 @@ func run(m) -> void:
 	f.choose_function("quarry")
 	ok(f.bar_facts(0).homes.go.get("do", "") == "at", "now a click goes to the quarry family: %s" % str(f.bar_facts(0).homes.go))
 	# find 2: firewood
+	f.game_ui.update()
+	ok(f.game_ui.why_sign.F.is_empty() or f.game_ui.why_sign.F.waits, "once somebody cuts it, the sign only says that the next home waits: %s" % str(f.game_ui.why_sign.F))
+	var room_was: int = Play.room_by[0]
+	Play.room_by[0] = 0
+	ok(texts("approval").contains("every approved plot has its house") and texts("approval").contains("Draw more plots") and not texts("approval").contains("brush"), "no plot free: it says so, and opens the tool that draws them: %s" % texts("approval").right(110))
+	Play.room_by[0] = room_was
 	# another first-time player's town (30 Dec 2026): three answers for one hunger of families who had only just come
 	f.refresh(false)
 	var fresh := without("food").filter(func(q): return WhyGo.new_here(LiveFish.towns[0], "%s/%d" % [q.house, q.floor]))
@@ -219,6 +248,15 @@ func run(m) -> void:
 	Towns.book(0).stock = {"stone": 50, "wood": 50}
 	ok(not Upgrades.ready.is_empty() and f.ready_words().contains("but lime is missing"), "%d ready and no lime: %s" % [Upgrades.ready.size(), f.ready_words()])
 	if not Upgrades.ready.is_empty():
+		f.game_ui.toast("nothing")
+		f._ready_seen = 0
+		f._ready_told = ""
+		f._draw_ready_marks()
+		ok(f.game_ui.toast_label.text.contains("lime is missing"), "said once: %s" % f.game_ui.toast_label.text)
+		f.game_ui.toast("nothing")
+		f._ready_seen = 0
+		f._draw_ready_marks()
+		ok(f.game_ui.toast_label.text == "nothing", "and not again for the next house, while the same is missing")
 		c = card(str(Upgrades.ready.keys()[0]))
 		ok(c.find_child("Missing", true, false) != null, "the dark bar shows what is missing")
 		c.open_side("up", true)

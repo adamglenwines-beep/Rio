@@ -227,6 +227,9 @@ static func go(f, G: Dictionary) -> void:
 			_jump(f, at)
 			f.close_picker()
 			f.set_tool("draw")
+		"plots":
+			f.close_picker()
+			f.set_tool("zone")
 		"place":
 			f.close_picker()
 			f.place_kind = str(G.kind)

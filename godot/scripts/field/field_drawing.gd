@@ -18,6 +18,8 @@ var palette_changed := Callable()           # supplied by main.gd: the palette w
 ## M6: a small marker over each ready house.
 var _ready_marks: Node3D = null
 var _ready_seen := 0
+var _ready_lack := ""                   # WHY2: what is missing for every one of them (ready_words)
+var _ready_told := ""                   # and what it said was missing the last time
 var marks_held := false                  # N6: Shift is down (plot_field.gd _process reads the key)
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
@@ -52,6 +54,7 @@ func _draw_ready_marks() -> void:
 		_ready_marks = null
 	if Upgrades.ready.is_empty():                             # (a house that moves up by itself is never on this list)
 		_ready_seen = 0
+		_ready_told = ""
 		return
 	var M: Dictionary = Upgrades.cfg.mark
 	_ready_marks = Node3D.new()
@@ -84,7 +87,11 @@ func _draw_ready_marks() -> void:
 			l.add_child(sp)
 	var n := Upgrades.ready.size()
 	if n > _ready_seen and game_ui:
-		game_ui.toast(ready_words())
+		var said := ready_words()                               # WHY2: that something is missing is said once, not for every house (players learnt to ignore it)
+		var none := str(_ready_lack)
+		if none == "" or none != _ready_told:
+			game_ui.toast(said)
+		_ready_told = none
 	_ready_seen = n
 
 
@@ -109,6 +116,7 @@ func ready_words() -> String:
 				left[tid][1][g] = int(left[tid][1].get(g, 0)) - int(P.cost[g])
 		elif not goods.is_empty() and (least.is_empty() or goods.size() < least.size()):
 			least = goods
+	_ready_lack = ",".join(least) if can == 0 else ""
 	if can >= n or can == 0 and least.is_empty():
 		return str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"]
 	if can == 0:

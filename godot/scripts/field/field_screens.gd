@@ -495,7 +495,15 @@ func bar_facts(tid: int) -> Dictionary:
 	out["homes"] = {}
 	if not lack.is_empty():
 		var goods: Array = lack.goods
-		out.homes = {"words": str(WhyGo.cfg.materials.homes) % WhyGo.names(goods, lack.cost, b.stock), "at": well, "go": WhyGo.material(self, tid, str(goods[0]))}
+		out.homes = {"words": str(WhyGo.cfg.materials.homes) % WhyGo.names(goods, lack.cost, b.stock), "at": well, "need": {}, "waits": true}
+		for g in goods:
+			out.homes.need[g] = int(lack.cost[g]) - int(b.stock.get(g, 0))
+			var to := WhyGo.material(self, tid, str(g))
+			if str(to.get("do", "")) in ["work", "place"] and out.homes.waits:   # (first what nobody makes yet)
+				out.homes.waits = false
+				out.homes["go"] = to
+			elif not out.homes.has("go"):
+				out.homes["go"] = to
 		entries.push_front(out.homes)
 	var few := CarryNow.short_words(LT)                        # O11: too few carriers for days: said once, first, instead of heap by heap
 	if few != "":
@@ -876,12 +884,13 @@ func arrivals_line() -> String:
 	var wealth := float(shown().get("wealth", 0.0))
 	var wait := Approval.arrival_seconds(n, float(shown_approval().score), "slow") * Towns.effect("arrival_wait_factor")   # seconds of the game
 	var t := ""
+	WhyGo.ready()
 	if shown_waiting() > 0:
 		t = "%d famil%s waiting for a plot: approve more." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are"]
 	elif plots.paths.is_empty():
 		t = "Nobody comes yet: draw a lane first."
 	elif shown_room() <= 0:
-		t = "Nobody comes: no approved plot is free.\nApprove more plots with the brush."
+		t = str(WhyGo.cfg.words.no_plot)
 	elif not home_lack(Towns.active if Towns.on else 0).is_empty():
 		var lack := home_lack(Towns.active if Towns.on else 0)
 		t = str(WhyGo.cfg.materials.nobody_comes) % WhyGo.names(lack.goods, lack.cost, Towns.book().stock)
