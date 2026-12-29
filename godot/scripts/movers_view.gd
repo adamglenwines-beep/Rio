@@ -452,6 +452,7 @@ func _build() -> void:
 			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
 				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
+	var twins := {}                                           # PAIR1
 	var bent := {}                                            # X2: the ways that pass a door with steps, led round them, or begin or end at one, made to go up them
 	for t in fresh:
 		var home: Vector2 = t.path[0]
@@ -485,13 +486,19 @@ func _build() -> void:
 				await get_tree().process_frame
 				t0 = Time.get_ticks_usec()
 		t["room"] = room_of.get(rkey, [])
-		rng.seed = hash([home, snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
+		var twin := [home, snappedf(float(t.start), 0.1)]
+		var nth := int(twins.get(twin, 0)) if t.kind == "people" else 0                         # PAIR1: two of one house who set out in one moment (each family's seller): two people, side by side
+		if t.kind == "people":
+			twins[twin] = nth + 1
+		rng.seed = hash(twin) if nth == 0 else hash(twin + [nth])  # v1.278: who it is, the same every day
 		t["look"] = Color(rng.randf(), rng.randf(), rng.randf(), 0.0)
 		t["who"] = "woman" if rng.randf() < (0.65 if str(t.get("why", "")) == "water" else 0.35) else "man"
 		if fishers.has(home):                                # H1: from a fishing house: the man may be at sea in its boat
 			t["who"] = "woman"
 		t["tall"] = rng.randf_range(0.94, 1.04) * (0.95 if t.who == "woman" else 1.0)
 		t["aside"] = rng.randf_range(0.2, 0.75) if t.kind != "cart" else 0.0
+		if nth > 0:
+			t["aside"] = float(t.aside) - float(Movers.cfg.beside_m) * nth
 		t["step"] = rng.randf()
 	trips = fresh
 	spent += Time.get_ticks_usec() - t0
