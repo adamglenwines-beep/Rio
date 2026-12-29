@@ -1218,6 +1218,19 @@ func trade_post_day(tid: int) -> String:
 	return ("%s: " % str(b.name) if Towns.ids().size() > 1 and str(b.name) != "" else "") + said
 
 
+## FPS2: that ship's way, asked again when something has been built or the harbour has changed, and every thirtieth picture; in between it is the same way.
+func _ship_way(tid: int) -> Dictionary:
+	var now := [services.size(), moorings().version, _boats_sig]
+	var had: Array = _ship_ways.get(tid, [])
+	if had.is_empty() or had[0] != now or Engine.get_process_frames() - int(had[1]) >= 30:
+		had = [now, Engine.get_process_frames() - tid % 5, trade_ship_way(tid)]
+		_ship_ways[tid] = had
+	return had[2]
+
+
+var _ship_ways := {}
+
+
 ## J6: the trading ship of each town with a trade post, on the day it calls: it sails in from
 ## the open sea to the end of the dock, lies there, and sails away (TradePost.ship_at has the rule).
 func _sail_trade_ships() -> void:
@@ -1233,7 +1246,7 @@ func _sail_trade_ships() -> void:
 		var w := TradePost.ship_at(phase)
 		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away":
 			continue
-		var W := trade_ship_way(tid)
+		var W := _ship_way(tid)
 		if W.is_empty():
 			continue
 		var out: Vector2 = W.out
