@@ -385,7 +385,7 @@ func pad_flights_all(s: Dictionary) -> Array:
 		return []
 	var lines: Array = ramps().ramp_lines()
 	var pins: Array = ramps().pins(s)                          # R2: flights the player made into ramps stay in their place, whatever lanes come beside them
-	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines, stairs().tops(s)])
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at), pins, lines, stairs().tops(s), stairs().shaped_tops(s)])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
 	var at: Vector2 = s.at
@@ -449,7 +449,7 @@ func _flight_tops(s: Dictionary, pins: Array, edge := PackedVector2Array()) -> A
 		if worst >= 0 and Levelling.wants_steps(least):
 			var am := TAU * (worst + 0.5) / 48.0
 			tops.append([at + Vector2.from_angle(am) * (Towns.rim(at, am) + margin), Vector2.from_angle(am)])
-	return stairs().without(tops, his) + his
+	return stairs().without(tops, his + stairs().shaped_tops(s)) + his
 
 
 ## A flight of steps from a piazza's edge at `top` down to the land, as pad_stairs gives them.
@@ -918,6 +918,43 @@ func _lane_heights() -> void:
 	lane_tilt = H.tilt
 	lane_slid = H.slid
 	lane_ys = _led_to_ramps(H.ys, feet_, lane_tilt)
+
+
+## REV1 (28 Dec 2026): a lane was taken away or put in, and the town follows a little later (refresh_soon): until the heights are found anew every lane keeps its own. They go by number, so after a lane
+## that was deleted each had the next one's: for some pictures people on it stood too high or too low, or (where the next one is shorter) at the level of the sea.
+## were: the lanes that lane_ys was found for. A new lane at the end has none yet, as before: who walks there goes by the ground.
+func lanes_moved_up(were: Array) -> void:
+	if not hill or were.size() != lane_ys.size():
+		return
+	var no := {}
+	for i in were.size():
+		no[hash(were[i].pts)] = i
+	var ys := []
+	var own := []
+	var tilt := {}
+	var slid := {}
+	for L in plots.lines:
+		var i: int = no.get(hash(L.pts), -1)
+		if i < 0:                                              # (bent anew: the ground)
+			var g := PackedFloat32Array()
+			for p: Vector2 in L.pts:
+				g.append(height(p.x, p.y))
+			ys.append(g)
+			own.append(g)
+			continue
+		if lane_tilt.has(i):
+			tilt[ys.size()] = lane_tilt[i]
+		if lane_slid.has(i):
+			slid[ys.size()] = lane_slid[i]
+		ys.append(lane_ys[i])
+		own.append(lane_ys_own[i] if i < lane_ys_own.size() else lane_ys[i])
+	while not ys.is_empty() and not no.has(hash(plots.lines[ys.size() - 1].pts)):
+		ys.pop_back()
+		own.pop_back()
+	lane_ys = ys
+	lane_ys_own = own
+	lane_tilt = tilt
+	lane_slid = slid
 
 
 ## KA3: what lies where, for the lanes' heights: the first half of meets(), which needs none.

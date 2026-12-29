@@ -790,6 +790,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
+- **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
 - **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.
 - "Shortest" is by the effort the game counts: length and climb. "Suitable": carts do not go over steps. Mules climb them, since v1.358 (corrected 28 Dec: this line first said mules do not).
 
@@ -854,13 +855,19 @@ The plan and its rules are in `claude/island-run-plan.md`.
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just
 flat. It could be for vines, lemons, olives. The player could potentially even use it for houses, because really they'll decide where they put the terraces."
 - **One rule for the ground.** The bare hill never changes. The town keeps a list of walls; the ground is the hill with those walls, worked out afresh each time. A wall
-  runs along a height line of the bare hill, always at a whole number of wall heights (2.4 m), and everything uphill of it that is less than one height above its foot is filled
+  runs along a height line of the bare hill, as a rule at a whole number of normal wall heights (2.4 m), and everything uphill of it that is less than its own height above its foot is filled
   up level. Nothing is dug away. So walls stack like stairs in whatever order they are built, and a wall pulled down leaves the hill exactly as it was.
 - **The tool** (Terraces, key I): height lines show on the hill, one for each height a wall can stand at, cream where a wall can be begun (by the very rule a click is asked by, with room for the shortest wall) and red where not. Two clicks: where it begins
-  and where it ends. Between them it is shown as it will be, with its length, how deep the flat is, what it costs, what it is deep enough for, and what it stops at. It never moves anything that stands.
+  and where it ends, and then its height. Between them it is shown as it will be, with its length, how deep the flat is, what it costs, what it is deep enough for, and what it stops at. It never moves anything that stands.
   A wall that ends beside another on the same line becomes one with it. Ctrl+Z takes the last one back; a click on a wall opens its card, with Pull down (half the stone back).
+- **Its height is his to choose** (TH1, 29 Dec 2026, Adam: "draw the length and then click on a couple of different height options to see what they would look like, and then when you're happy, click to
+  build"): 1.6, 2.4 (the normal one) or 3.2 m, a value of each wall. The second click makes the wall a plan: it stays on the hill with its own stones and its flat while he turns the view, with small round buttons
+  over it (its cross, the three heights, the hammer of the plots) and its price and flat ground in numbers. Nothing is built or paid before the hammer. A height that does not fit is grey and says why. The button
+  Height makes a terrace that stands a plan again: it stays and is worked until the masons are through, who take the old stones away and lay the new ones in one go. Higher costs only the stone more; lower gives
+  half the stone of the part that goes. Trees that still have ground stay where they are; how many would go is said before he builds. Not with anything built on it. The height lines stay 2.4 m apart; a wall may
+  also stand right where the flat of one below it ends.
 - **Ends:** where a wall ends, its flat runs out into the hill softly over 4 m, behind a bend too: never a step or a pit. It keeps 3 m and more from lanes, houses and quays, so that its end boulder stands whole.
-- **Cost:** 1 stone for 4 m, no coin. Built at once; with too little stone it is refused.
+- **Cost:** 1 stone for 4 m of a wall of the normal height, more or less with its height, no coin. Built at once; with too little stone it is refused.
 - **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
 - **What grows there** is chosen before drawing or on the wall's card: bare, vines, lemons or olives; planting is free. A lemon grower, winemaker or olive grower lives of any
   planted terrace of 40 m2 or more within 70 m; when it is cleared or pulled down the family keeps its trade and stands idle, and its card says why.

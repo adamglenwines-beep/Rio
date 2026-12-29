@@ -1385,22 +1385,25 @@ func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
 ## K7: one square metre of ground with the player's terraces in it: cut along each wall's foot, its top edge and where its flat ends, so that walls and flats
 ## are true whatever the grid. The hill between them is left as it is. What is drawn is what Terraces.ground says.
 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void:
-	var H := Terraces.H
 	var lean := Terraces.LEAN
 	var P := []
 	var cov := []                                               # how much bare earth there is before the cliffs
 	for kk in [k, k + 1, k + n + 1, k + n]:
 		P.append(Vector3(-half + (kk % n) + at.x, -half + (kk / n) + at.y, parts[kk].x))
 		cov.append(rock[kk] / 255.0 if not rock.is_empty() else 0.0)
-	var strips := []                                            # [from, to, what: 0 hill, 1 a wall's face, 2 its flat, the band]
+	var strips := []                                            # [from, to, what: 0 hill, 1 a wall's face, 2 its flat, the band, other bands over the same heights]
 	var low := -1e9
+	var over := false
 	for b in bands:
+		over = over or b[0] < low - 1e-4
 		if b[0] - low > 1e-4:
-			strips.append([low, b[0], 0, null])
-		strips.append([b[0], b[0] + lean, 1, b])
-		strips.append([b[0] + lean, b[0] + H, 2, b])
-		low = b[0] + H
-	strips.append([low, 1e9, 0, null])
+			strips.append([low, b[0], 0, null, []])
+		strips.append([b[0], b[0] + lean, 1, b, []])
+		strips.append([b[0] + lean, b[3], 2, b, []])
+		low = maxf(low, b[3])
+	strips.append([low, 1e9, 0, null, []])
+	if over:                                                    # TH1: a wall that is being made higher or lower: the old one and the new one lie over each other
+		strips = _over_strips(bands, lean)
 	for tri in [[0, 1, 2], [0, 2, 3]]:
 		var lo := minf(minf(P[tri[0]].z, P[tri[1]].z), P[tri[2]].z)
 		var hi := maxf(maxf(P[tri[0]].z, P[tri[1]].z), P[tri[2]].z)
@@ -1409,6 +1412,7 @@ func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedB
 				continue
 			var what: int = S[2]
 			var E: float = S[3][0] if what > 0 else 0.0
+			var H: float = S[3][3] - E if what > 0 else 0.0         # (TH1: how high that wall is)
 			var q: Vector4 = S[3][1] if what > 0 else Vector4.ZERO
 			var poly := []
 			for i in tri:
@@ -1423,7 +1427,10 @@ func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedB
 				var c0: Vector4 = poly[i]
 				var c1: Vector4 = poly[(i + 1) % poly.size()]
 				fine.append(c0)
-				if what > 0 and absf((c1.w - c0.w) * (c1.z - c0.z)) * (H / lean if what == 1 else 1.0) > 0.04:
+				var bent := absf((c1.w - c0.w) * (c1.z - c0.z)) * (H / lean if what == 1 else 1.0) if what > 0 else 0.0
+				for b in S[4]:
+					bent = maxf(bent, absf((Terraces.full(b[1], c1.x - P[0].x, c1.y - P[0].y) - Terraces.full(b[1], c0.x - P[0].x, c0.y - P[0].y)) * (c1.z - c0.z)) * ((b[3] - b[0]) / lean if what == 1 else 1.0))
+				if bent > 0.04:
 					fine.append((c0 + c1) * 0.5)
 			if fine.size() > poly.size():
 				var mid := Vector4.ZERO
@@ -1431,6 +1438,8 @@ func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedB
 					mid += c / fine.size()
 				poly = [mid] + fine + [fine[0]]
 			var pts := []
+			var till := PackedFloat32Array()
+			var filled := PackedFloat32Array()
 			var tw := 0.0
 			for c in poly:
 				var y: float = c.z
@@ -1438,8 +1447,17 @@ func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedB
 					y = lerpf(c.z, E + H * clampf((c.z - E) / lean, 0.0, 1.0), c.w)
 				elif what == 2:
 					y = lerpf(c.z, E + H, c.w)
-				pts.append(Vector3(c.x, y, c.y))
 				tw += c.w / poly.size()
+				var tilled: float = c.w * float(S[3][2]) if what > 0 else 0.0
+				for b in S[4]:
+					var wb := Terraces.full(b[1], c.x - P[0].x, c.y - P[0].y)
+					y += Terraces.lift(c.z, b[0], wb, b[3]) - c.z
+					tilled += wb * float(b[2])
+					tw += wb / poly.size()
+					c.w += wb
+				filled.append(c.w)
+				pts.append(Vector3(c.x, y, c.y))
+				till.append(tilled)
 			var nrm := Vector3.ZERO
 			for i in range(1, pts.size() - 1):
 				nrm += (pts[i + 1] - pts[0]).cross(pts[i] - pts[0])
@@ -1454,12 +1472,29 @@ func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedB
 						out.wn.append(nrm)
 						continue
 					out.tv.append(pts[t])
-					var fade := 1.0 if what != 2 else 1.0 - smoothstep(0.35, 0.8, poly[t].w)      # (as in _terrace_tri: where the flat runs out the light goes over into the hill's)
+					var fade := 1.0 if what != 2 else 1.0 - smoothstep(0.35, 0.8, filled[t])      # (as in _terrace_tri: where the flat runs out the light goes over into the hill's)
 					out.tn.append(nrm if fade <= 0.0 else nrm.lerp(_hill_normal(out.hill, poly[t].x, poly[t].y), fade).normalized())
 					var u: float = poly[t].x - P[0].x
 					var v: float = poly[t].y - P[0].y
 					var g := Terraces.full(Vector4(cov[0], cov[1], cov[2], cov[3]), u, v)
-					out.tc.append(Color(poly[t].w * float(S[3][2]) / maxf(1.0 - g, 0.2) if what == 2 else 0.0, g, 0.0))
+					out.tc.append(Color(till[t] / maxf(1.0 - g, 0.2) if what == 2 else 0.0, g, 0.0))
+
+
+## TH1: the same strips where bands lie over each other: cut at every height where one of them begins or ends, each with all that lie there.
+static func _over_strips(bands: Array, lean: float) -> Array:
+	var cuts := []
+	for b in bands:
+		cuts.append_array([b[0], b[0] + lean, b[3]])
+	cuts.sort()
+	var out := [[-1e9, cuts[0], 0, null, []]]
+	for i in range(1, cuts.size()):
+		if cuts[i] - cuts[i - 1] < 1e-4:
+			continue
+		var mid: float = (cuts[i] + cuts[i - 1]) * 0.5
+		var here := bands.filter(func(b): return mid > b[0] and mid < b[3])
+		out.append([cuts[i - 1], cuts[i], 0 if here.is_empty() else (1 if here.any(func(b): return mid < b[0] + lean) else 2), null if here.is_empty() else here[0], here.slice(1)])
+	out.append([cuts[-1], 1e9, 0, null, []])
+	return out
 
 
 ## D2: which way the hill would face at (x, z) if it had no terraces, from its 1 m grid: [parts, n, half, at].
