@@ -35,9 +35,11 @@ static func _c(a: Array) -> Color:
 	return Color(float(a[0]), float(a[1]), float(a[2]))
 
 
-static func _material(K: Dictionary) -> ShaderMaterial:
-	if _mat:
-		return _mat
+static var _shader_: Shader
+
+static func _shader() -> Shader:
+	if _shader_ != null:
+		return _shader_
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -103,6 +105,15 @@ void light() {
 	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * b * tint / 3.14159;
 }
 """
+	sh.set_meta("made_by", ["kiln_smoke", "_shader"])           # (FIRST1: how the list of data/first_draw.json gets one)
+	_shader_ = sh
+	return sh
+
+
+static func _material(K: Dictionary) -> ShaderMaterial:
+	if _mat:
+		return _mat
+	var sh := _shader()
 	_mat = ShaderMaterial.new()
 	_mat.shader = sh
 	_mat.set_shader_parameter("young", _c(K.young))
