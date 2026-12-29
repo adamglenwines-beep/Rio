@@ -32,6 +32,7 @@ func _process(delta: float) -> void:
 	if _t < float(C().get("after_s", 3.0)) or not f._steps.is_empty():
 		return
 	f.shade_ahead()
+	PiazzaShape.ahead(f.springs())
 	if CartRoads.on:
 		if _shade:
 			CartRoads.ahead()

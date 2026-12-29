@@ -18,6 +18,7 @@ static func forget() -> void:
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
 	Upgrades.reset()
+	SaveGame.settle()                                         # (tool stops: a save still being written is the old game's)
 	SaveGame.mine = ""                                        # N32: the slot this game was last saved to
 	Trades.reset()
 	Records.reset()
