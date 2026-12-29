@@ -86,6 +86,12 @@ static func _planned(zid: int) -> int:
 ## The planned homes the hammer can approve: {shape: how many a lane or a piazza reaches}, and where the first of the others stands ("off"). The hammer skips a home that nobody can walk to: without this the box said
 ## "the red hammer" for ever. Looked at anew when a shape or a lane has changed, and once a second.
 static var _seen := {}
+
+
+static func forget() -> void:                               # (a new game)
+	_seen = {}
+
+
 static func _reached(f) -> Dictionary:
 	var out := {"n": {}, "all": 0, "off": null}
 	if f == null:                                              # (the rule tests: no lanes there)
