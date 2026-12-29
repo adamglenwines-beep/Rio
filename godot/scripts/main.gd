@@ -80,8 +80,6 @@ var _roof_now := false              # R1: build every near roof at once (picture
 
 
 func _ready() -> void:
-	if OS.has_feature("template"):
-		get_window().title = "Borgo"                          # EXE1: the project keeps its old name (Borgo Godot Test), because the folder of the saves is called after it
 	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
@@ -217,7 +215,7 @@ func _ready() -> void:
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
 		return
-	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
+	if not OS.get_cmdline_user_args().is_empty():
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
 
