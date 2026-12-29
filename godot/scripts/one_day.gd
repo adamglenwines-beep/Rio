@@ -95,6 +95,11 @@ static func _crew(f, id: String, o: Dictionary, a: float, b: float) -> String:
 	return f.fishing_day().who_walks(_boat_house(o), FishingDay.seconds(a), FishingDay.seconds(b))
 
 
+## Whose hour is it in a house with a boat ("" = no boat)?
+static func crew_at(f, P: Dictionary, hour: float) -> String:
+	return _crew(f, P.id, P, hour, hour + 0.01)
+
+
 static func by_walk(f, t: Dictionary) -> Dictionary:
 	var h := _house_at(f, t.path[0])
 	return {"by": "walk", "tid": int(h.get("town", 0)), "hid": f.house_id(h) if not h.is_empty() else "", "fam": 0 if str(t.get("why", "")) == "" else -1, "sort": "family",
@@ -232,7 +237,7 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 			out.over = false
 			var home := _is_home(P, str(r.to), T, f)
 			out.does = "empty_home" if home else "empty"
-			out.words = {"{place}": place(f, str(r.to), P.tid)}
+			out.words = {"{place}": place(f, str(r.to), P.tid, P)}
 			return out
 	if rod:
 		for L in T.get("plan", {}).get("landings", []):
@@ -258,8 +263,8 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 		out.at = "home:" + P.hid
 		return out
 	out.at = at if at != "" else null
-	out.does = "wait_boat" if place(f, at, P.tid) == str(RealCarry.cfg.card.landing) else "wait"
-	out.words = {"{place}": place(f, at, P.tid)} if at != "" else {}
+	out.does = "wait_boat" if at.begins_with("land:") and P.crew != "others" and place(f, at, P.tid, P) == str(RealCarry.cfg.card.landing) else "wait_land" if at.begins_with("land:") and P.crew == "others" else "wait"
+	out.words = {"{place}": place(f, at, P.tid, P)} if at != "" else {}
 	if at == "":
 		out.does = "done"
 	return out
@@ -296,7 +301,7 @@ static func _with_load(f, P: Dictionary, ld: Dictionary, out: Dictionary) -> Dic
 	var T: Dictionary = LiveFish.towns[P.tid]
 	out.leg = ld
 	out.over = false
-	var W := {"{goods}": goods(ld.get("items", [])), "{good}": good_name(str(ld.get("good", ""))), "{place}": place(f, str(ld.to), P.tid)}
+	var W := {"{goods}": goods(ld.get("items", [])), "{good}": good_name(str(ld.get("good", ""))), "{place}": place(f, str(ld.to), P.tid, P)}
 	if str(ld.who) == "shopper":
 		if str(ld.leg) == "out":
 			out.does = "shop_out" if str(ld.get("good", "")) == "" else "shop_out_good"
@@ -340,7 +345,9 @@ static func _boat(f, P: Dictionary) -> Dictionary:
 
 
 ## What a place of the live rules is called ("(placeholder)" and the like are for whoever builds the game).
-static func place(f, key: String, tid: int) -> String:
+static func place(f, key: String, tid: int, P := {}) -> String:
+	if key.begins_with("land:") and str(P.get("crew", "")) == "others":   # (their boat is at sea: it is not "the boat" they go to)
+		return str(cfg.landing)
 	return str(f._carry_place(key, tid)).get_slice(" (", 0)
 
 
@@ -441,14 +448,14 @@ static func _loads_done(f, P: Dictionary, legs: Array, hour: float, all: Array) 
 				R.row = [float(ld.set), ""]
 				all.append(R.row)
 			R.items += ld.items
-			var pl: String = place(f, str(ld.to), P.tid)
+			var pl: String = place(f, str(ld.to), P.tid, P)
 			if not R.to.has(pl):
 				R.to.append(pl)
 			R.row[1] = _say(str(D.carry), {"{goods}": goods(R.items), "{place}": _list(R.to)})
 			continue
 		var got := goods(ld.get("items", []))
 		if str(ld.who) == "shopper":
-			var W := {"{goods}": got, "{good}": good_name(str(ld.get("good", ""))), "{place}": place(f, str(ld.from), P.tid)}
+			var W := {"{goods}": got, "{good}": good_name(str(ld.get("good", ""))), "{place}": place(f, str(ld.from), P.tid, P)}
 			all.append([e[0], _say(str(D.shop if got != "" else D.shop_none if str(ld.get("good", "")) != "" else D.went), W)])
 		elif got != "":
-			all.append([e[0], _say(str(D.carry_home if _is_home(P, str(ld.to), T, f) else D.carry), {"{goods}": got, "{place}": place(f, str(ld.to), P.tid)})])
+			all.append([e[0], _say(str(D.carry_home if _is_home(P, str(ld.to), T, f) else D.carry), {"{goods}": got, "{place}": place(f, str(ld.to), P.tid, P)})])

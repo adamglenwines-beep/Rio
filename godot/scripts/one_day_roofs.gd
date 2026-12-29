@@ -30,6 +30,7 @@ func look() -> void:
 	_sig = now
 	_tops = {}
 	_near = {}
+	_parts = {}
 	for h in f.plots.houses:
 		_stands(PackedVector2Array(h.poly), float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + float(_c.roof))
 	var drawn := {}
@@ -40,12 +41,11 @@ func look() -> void:
 		var k := str(s.kind)
 		if s.has("site") or s.has("pools") or Towns.has_piazza(k) or k in ["quay", "pier", "breakwall", "slipway"] or not drawn.has(s.at):
 			continue
-		var b: AABB = f._drawn_box(drawn[s.at])
-		if b.size.y > 1.0:
-			_stands(PackedVector2Array(f.service_solid(s)), b.end.y + 0.1)
+		_stands(PackedVector2Array(f.service_solid(s)), INF, drawn[s.at])
 
 
-func _stands(poly: PackedVector2Array, top: float) -> void:
+## `drawn`: how high it is there is asked of the building as it is drawn (a church has its open forecourt within its outline, a stable its yard).
+func _stands(poly: PackedVector2Array, top: float, drawn: Node3D = null) -> void:
 	if poly.size() < 3:
 		return
 	for ring in Geometry2D.offset_polygon(poly, float(_c.eaves)):
@@ -54,7 +54,7 @@ func _stands(poly: PackedVector2Array, top: float) -> void:
 			box = box.expand(p)
 		for x in range(floori(box.position.x / 8.0), floori(box.end.x / 8.0) + 1):
 			for z in range(floori(box.position.y / 8.0), floori(box.end.y / 8.0) + 1):
-				(_near.get_or_add(Vector2i(x, z), []) as Array).append([ring, top])
+				(_near.get_or_add(Vector2i(x, z), []) as Array).append([ring, top, drawn])
 
 
 func _at(x: float, z: float) -> Vector2:
@@ -67,10 +67,39 @@ func _at(x: float, z: float) -> Vector2:
 		var top := -INF
 		for e in _near.get(Vector2i(floori(p.x / 8.0), floori(p.y / 8.0)), []):
 			if e[1] > top and Geometry2D.is_point_in_polygon(p, e[0]):
-				top = e[1]
+				top = maxf(top, e[1] if e[2] == null else _drawn_top(e[2], p))
 		v = Vector2(f.cam.clear_h(p.x, p.y), top)
 		_tops[k] = v
 	return v
+
+
+static var _faces := {}                 # a building's mesh -> its faces, for the ray from above (made when first asked)
+var _parts := {}                       # a drawn building -> [[faces, from the world to it, back], ..]
+
+## How high a drawn building is at `p` (or within a hand's breadth of it): -INF where one can walk.
+func _drawn_top(n, p: Vector2) -> float:
+	if not is_instance_valid(n):
+		return -INF
+	if not _parts.has(n):
+		var L := []
+		var todo: Array = [n]
+		while not todo.is_empty():
+			var c: Node = todo.pop_back()
+			todo.append_array(c.get_children())
+			if c is MeshInstance3D and c.mesh != null and c.is_visible_in_tree():
+				if not _faces.has(c.mesh):
+					_faces[c.mesh] = (c.mesh as Mesh).generate_triangle_mesh()
+				if _faces[c.mesh] != null:
+					L.append([_faces[c.mesh], c.global_transform.affine_inverse(), c.global_transform])
+		_parts[n] = L
+	var top := -INF
+	var by := float(_c.eaves)
+	for q in [p, p + Vector2(by, 0), p - Vector2(by, 0), p + Vector2(0, by), p - Vector2(0, by)]:
+		for e in _parts[n]:
+			var hit: Dictionary = (e[0] as TriangleMesh).intersect_ray(e[1] * Vector3(q.x, 90.0, q.y), (e[1] as Transform3D).basis * Vector3(0, -1, 0))
+			if not hit.is_empty():
+				top = maxf(top, (e[2] * (hit.position as Vector3)).y)
+	return top + 0.1 if top > PlotField.height(p.x, p.y) + 1.6 else -INF
 
 
 ## Is this spot within a house or a building (or under its eaves)?
