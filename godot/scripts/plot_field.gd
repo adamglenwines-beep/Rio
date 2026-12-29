@@ -50,7 +50,6 @@ func _ready() -> void:
 	movers.field = self
 	movers.process_priority = 3                                # T3-hoist: after the sea and HoistShow.Late, so that a man on deck is drawn where the deck is now
 	add_child(movers)
-	add_child(Ahead.new(self))                                 # tool stops: what a click will ask for, before the click
 	live_view = LiveView.new()                                 # L5: live fish loads on the move
 	live_view.name = "LiveLoads"
 	live_view.field = self
@@ -788,19 +787,7 @@ func set_view(v: String) -> void:
 	view = v
 	show_houses = view == "houses"
 	_view_labels()
-	if soon():                                                # (tool stops: the town itself does not hang on how it is shown: only its picture is made, a little at a time)
-		show_again()
-	else:
-		refresh()
-
-
-## Nothing in the town has changed, only how it is shown. Where something has, which was not worked out yet, that is done as after any click.
-func show_again() -> void:
-	if town_behind() or not _steps.is_empty() or _owed or plan_stale() or households == null:
-		refresh_soon(plan_stale())
-		return
-	_replanned = false
-	_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
+	refresh()
 
 
 func _ground_under(pos: Vector2) -> bool:

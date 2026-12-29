@@ -96,7 +96,7 @@ func _uphill() -> void:
 	var kept := {}
 	var new_isles := []
 	for isle in marks.by:                                     # V3: island by island, and only where something changed
-		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.land])
+		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.look])
 		if _uphill_of.has(isle) and marks.same("uphill", isle, key):
 			kept[isle] = _uphill_of[isle]
 			continue
@@ -1102,7 +1102,7 @@ func _draw_lanes() -> void:
 		if pace.over() and await pace.gone("lanes", me):
 			return
 		var M: Dictionary = marks.by[isle_no]
-		var key := hash([M.ways, M.places, _f2_sig.land, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
+		var key := hash([M.ways, M.places, _f2_sig.look, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
 			_lanes_joins, stone, ramps().made_key(), SoftFoot.on(), M.lanes.map(func(li: int) -> int: return met.edge_key(met.number(li))) if met != null else 0])
 		if marks.same("lanes", isle_no, key):
 			continue
@@ -1867,7 +1867,7 @@ func _draw_yards() -> void:
 			return
 		var M: Dictionary = marks.by[isle]
 		var mine: Array = yards_of.get(isle, [])
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.land, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
 		if marks.same("yards", isle, key):
 			continue
 		var _fn := FreezeLog.now()
