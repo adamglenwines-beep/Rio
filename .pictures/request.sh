@@ -1,6 +1,5 @@
-AT='/home/user/wt/light1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light1'
-LIMIT=2700
+AT='/home/user/wt/book3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-book3'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/last.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'last' 'last' '/tmp/claude-0/s/694582732614/scratchpad/light1/views.gd' '/tmp/claude-0/s/694582732614/scratchpad/light1/last.json' '--qasave=late' '--rendering-driver' 'vulkan')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/book3/seq5.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/book3/seq.sh' '--rendering-driver' 'vulkan')
