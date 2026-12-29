@@ -37,8 +37,9 @@ func _init() -> void:
 	ok(lit >= 20, "%d kinds" % lit)
 	for w: String in ["foot_shade", "cloud_shadow", "arrows"]:
 		ok(ShadeMap._copy((load("res://shaders/%s.gdshader" % w) as Shader).code) == null, "%s has no light from outside: left alone" % w)
+	var trees := {"leaf_cards": "trees", "lemon_leaves": "trees_lemon2", "pine_needles": "trees_pine2"}
 	for w: String in C.leave + C.not_seen + C.built:
-		ok(ResourceLoader.exists("res://shaders/%s.gdshader" % w), "there is a %s" % w)
+		ok(ResourceLoader.exists("res://%s/%s.gdshader" % ["kit/props/" + trees[w] if trees.has(w) else "shaders", w]), "there is a %s" % w)
 	# brackets in notes, and notes over more than one line
 	var odd := ShadeMap._copy("shader_type spatial;\n/* { \n { */\nvoid fragment() {\n\tif (true) { ALBEDO = vec3(1.0); } // }\n}\nvoid light() { }\n")
 	ok(odd != null and odd.code.find("IRRADIANCE") < odd.code.find("void light()") and odd.code.find("IRRADIANCE") > odd.code.find("vec3(1.0)"), "a bracket in a note does not count")

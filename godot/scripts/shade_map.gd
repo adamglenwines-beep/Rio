@@ -347,7 +347,7 @@ func _node(n: GeometryInstance3D, new: bool) -> bool:
 			if w in cfg.leave:
 				_lay(n, n.layers | LIT)
 				continue
-			if w in cfg.not_seen and n.layers == 1:
+			if (w in cfg.not_seen or m is BaseMaterial3D and m.backlight_enabled) and n.layers == 1:     # (sun comes through: the crown of a tree; as a solid block it made the ground under it black)
 				_lay(n, HID)
 			made = _give(m) or made
 			if m.next_pass != null:
