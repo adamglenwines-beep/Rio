@@ -1,5 +1,6 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/eachpicture/trial'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
+AT='/home/user/wt/toolstops'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/walls2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/walls.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/w-found-new.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/dock_found.gd')
+export QUIET='1200'

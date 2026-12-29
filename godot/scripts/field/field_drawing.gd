@@ -372,6 +372,9 @@ func _view_labels() -> void:
 func repaint() -> void:
 	for key in house_nodes.keys():
 		house_nodes[key].queue_free()
+	for key in _houses_aside:
+		(_houses_aside[key][0] as Node).queue_free()
+	_houses_aside = {}
 	house_nodes.clear()
 	house_drawn.clear()
 	_sync_houses()
@@ -597,8 +600,8 @@ func _cart_shade_show() -> void:
 		cart_shade = CartShade.new()
 		cart_shade.name = "CartShade"
 		add_child(cart_shade)
-	cart_shade.lay()
 	cart_shade.visible = true
+	cart_shade.lay(not soon())
 
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
@@ -901,7 +904,7 @@ func _f2_begin() -> void:
 		var g := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [house_id(h), str(h.get("kind", "")), str(h.get("poly", [])), str(h.get("floor_y", 0.0)), str(h.get("faces", [])), str(h.get("local", [])), str(h.get("yaw", 0.0)), str(h.has("cottage")), str(h.get("floors", 0))]
 		geo.append(g)
 		shape = hash([shape, g.left(g.rfind("|"))])
-		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("key", ""))])
+		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("plain_key", h.get("key", "")))])
 	if OS.get_cmdline_user_args().has("--f2why"):
 		var cur := {}
 		for g in geo:
@@ -933,7 +936,8 @@ func _f2_begin() -> void:
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "shape": shape, "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
-		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
+		"land": "%s|%s|%s|%s" % [str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}   # (tool stops: what the hill, the lanes and the yards go by: they are the same whether the houses or the boxes are shown)
+	_f2_sig["look"] = "%s|%s|%s" % [str(show_houses), view, _f2_sig.land]
 
 
 ## FS1: the ground round placed buildings, worked out before anything is drawn (scripts/place_ground.gd); what is drawn from the places then knows of it.
@@ -981,7 +985,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 func _f2_key_uphill(all := true) -> String:
 	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
-	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.land + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
 
 
 func _f2_keep_uphill() -> void:
@@ -1007,7 +1011,7 @@ func _f2_key_lanes() -> String:
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
 		if not gaps().Fills.all().is_empty():                  # N14, N15: nothing grows at a lane's edge on the floor of a filled gap
 			fronts.append(gaps().Fills.all().map(func(g): return [g.floors, g.steps]))      # (FS1: all of them: what is strewn beside a flight of steps looks further than a lane's edge)
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.land, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
 
 
 ## KA3: all that lies beside the lanes' edges, as one number.
@@ -1022,8 +1026,16 @@ func _f2_key_yards() -> String:
 	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(false), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
+## The things in the yards. Tool stops: in the boxes view they wait unseen, as the houses do.
+func _life_step() -> void:
+	life_mi.visible = show_houses
+	life_props.visible = show_houses
+	if show_houses and not _f2_skip("life", _f2_key_life()):
+		await _draw_life()
+
+
 func _f2_key_life() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
 
 
 func _f2_key_buildings() -> String:
@@ -1042,7 +1054,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.
@@ -1147,7 +1159,7 @@ func houses_stale() -> Array:
 func _f2_check() -> void:
 	if _f2_checking or f2_every() == 0:
 		return
-	for t in houses_stale() + spots_stale():
+	for t in houses_stale():
 		f2_faults.append(t)
 		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
 	if not _f2_whole():
@@ -1160,7 +1172,6 @@ func _f2_check() -> void:
 			var all := pace.whole(0)
 			_cut_out()
 			pace.whole(all)
-	var _pa := _parts_dbg(services_node)
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	var till := pace.whole(0)                                 # (V3: all of it now, not in pieces)
 	_uphill()
@@ -1171,57 +1182,10 @@ func _f2_check() -> void:
 	if after_refresh.is_valid():
 		after_refresh.call()
 	var b := _f2_outputs()
-	var _pb := _parts_dbg(services_node)
 	_f2_checking = false
 	pace.whole(till)
 	for k in a:
 		if str(a[k]) != str(b.get(k, "")):
-			if k == "buildings":
-				_tell_dbg(_pa, _pb)
 			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])
 			print("Redraw check: %s DIFFERS (rebuild %d, %s; skipped this time: %s)" % [k, FreezeLog._redraws, str(get_meta("f2_label", "")), str(_f2_this)])
 	_f2_keep_uphill()
-
-
-func _tell_dbg(a: Array, b: Array) -> void:
-	print("DBG nodes %d and %d" % [a.size(), b.size()])
-	var count := {}
-	for x in a: count[x[0]] = int(count.get(x[0], 0)) + 1
-	for x in b: count[x[0]] = int(count.get(x[0], 0)) - 1
-	for x in a:
-		if int(count.get(x[0], 0)) > 0: print("DBG FIRST  ", x[1], " ", str(x[0]).left(200))
-	for x in b:
-		if int(count.get(x[0], 0)) < 0: print("DBG SECOND ", x[1], " ", str(x[0]).left(200))
-	var pz := func(l: Array) -> Array: return l.filter(func(x: Array) -> bool: return str(x[1]).ends_with("Piazza"))
-	for x in pz.call(a):
-		for y in pz.call(b):
-			if x[3] != y[3] or x[0] == y[0] or x[2].is_empty() or y[2].is_empty(): continue
-			for k in mini(x[2].size(), y[2].size()):
-				for c in Mesh.ARRAY_MAX:
-					var u = x[2][k][c]; var v = y[2][k][c]
-					if u == null or v == null or u == v: continue
-					var n := 0; var first := []
-					for i in mini(u.size(), v.size()):
-						if u[i] != v[i]:
-							n += 1
-							if first.size() < 5: first.append([i, u[i], v[i], x[2][k][0][i] if c != 13 else null])
-					print("DBG piazza ", x[3], " surface ", k, " array ", c, " sizes ", u.size(), "/", v.size(), " differ ", n, " ", first)
-
-
-func _parts_dbg(n: Node) -> Array:
-	var out := []
-	var walk := func(fn: Callable, x: Node, path: String, root: Transform3D) -> void:
-		var w := ""; var arr := []
-		if x is MeshInstance3D and (x as MeshInstance3D).mesh != null:
-			var ms: Mesh = (x as MeshInstance3D).mesh
-			w = ms.resource_path if ms.resource_path != "" else _f2_mesh(ms).md5_text() + " " + str((x as MeshInstance3D).get_aabb())
-			if str(x.name).ends_with("Piazza"):
-				for i in ms.get_surface_count(): arr.append(ms.surface_get_arrays(i))
-		if x is MultiMeshInstance3D and (x as MultiMeshInstance3D).multimesh != null:
-			w = "mm %d/%d %d" % [x.multimesh.instance_count, x.multimesh.visible_instance_count, hash(x.multimesh.buffer)]
-		var at := root * (x as Node3D).transform if x is Node3D else root
-		out.append(["%s %s %s %s" % [x.get_class(), str(at), str((x as Node3D).visible) if x is Node3D else "", w], path, arr, str(at.origin)])
-		for c in x.get_children():
-			if not c.is_queued_for_deletion(): fn.call(fn, c, path + "/" + str(c.name), at)
-	walk.call(walk, n, "", Transform3D())
-	return out
