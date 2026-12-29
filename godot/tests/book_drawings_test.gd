@@ -41,6 +41,7 @@ func _init() -> void:
 	kept()
 	swept()
 	drawn()
+	looked_at()
 	printed()
 	print("Book drawings: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -200,6 +201,9 @@ func drawn() -> void:
 	var b := a_view(480, 320)
 	b[1].points = [[Vector3(0, 1, -8), 1.0]]
 	ok(Pen.judge(b[0], b[1], Art.C())[0].contains("seen"), "it stands behind something")
+	var o := a_view(480, 320)
+	o[1].points = [[Vector3(-9, 14, -30), 1.0], [Vector3(9, 14, -30), 1.0]]
+	ok(Pen.judge(o[0], o[1], Art.C())[0].contains("nothing there"), "where it should stand is only sky")
 	var a := Pen.draw(v[0], v[1])
 	ok(a.ends.size() > 60 and a.ends.size() < 3000, "a box is drawn with some strokes: %d" % a.ends.size())
 	eq(Pen.pack(Pen.draw(v[0], v[1])), Pen.pack(a), "the same view, the same drawing")
@@ -210,6 +214,33 @@ func drawn() -> void:
 	eq(Pen.draw(v[0], v[1], [true]), {}, "broken off")
 	var s := Pen.shape(a, Color.BLACK, 2.0)
 	ok(s[0].size() == s[1].size() and s[0].size() == a.p.size() * 4 and s[2].size() == (a.p.size() - a.ends.size()) * 18, "as a shape for the page")
+
+
+## What is looked at, and from where: an empty marker does not stretch a building's box, a wall is seen from below.
+func looked_at() -> void:
+	var Spot := preload("res://scripts/book_spot.gd")
+	var n := Node3D.new()
+	for i in 2:
+		var m := MeshInstance3D.new()
+		m.mesh = BoxMesh.new() if i == 0 else ArrayMesh.new()
+		m.position = Vector3(90, 1, -80) if i == 0 else Vector3.ZERO
+		n.add_child(m)
+	root.add_child(n)
+	eq(Spot.box_of(n).size, Vector3.ONE, "the box round a building with an empty marker in it")
+	n.queue_free()
+	var slope := PackedVector2Array()
+	var best := 0.0
+	for x in range(20, 120, 4):                                # (some steep place of the island's ground)
+		for z in range(-60, 60, 4):
+			var d := PlotField.height(x + 3.0, z) - PlotField.height(x - 3.0, z)
+			if absf(d) > best and PlotField.height(x, z) > 2.0:
+				best = absf(d)
+				slope = PackedVector2Array([Vector2(x, z - 4.0), Vector2(x, z), Vector2(x, z + 4.0)])
+	ok(best > 0.5, "a slope to try it on: %.1f m" % best)
+	var S: Dictionary = Spot._line(null, slope, 2.4)
+	var f: Vector2 = S.front
+	ok(PlotField.height(slope[1].x + f.x * 2.5, slope[1].y + f.y * 2.5) < PlotField.height(slope[1].x - f.x * 2.5, slope[1].y - f.y * 2.5) and S.get("only_front", false), "a wall is seen from below")
+	ok(S.points.all(func(p): return (Vector2(p[0].x, p[0].z) - slope[1]).dot(f) > 0.5), ".. its face, not its edge")
 
 
 func the_book(years: int, art) -> Dictionary:
