@@ -877,7 +877,9 @@ func on_new_ground(r: Rect2) -> void:
 					if not _f2_skip("yards", _f2_key_yards()):
 						await _draw_yards(), "yards"],
 				[func(): await _draw_house_feet(), "houses", "grass at the walls"],
-				[func(): await _life_step(), "town life", "yard things"]]
+				[func():
+					if not _f2_skip("life", _f2_key_life()):
+						await _draw_life(), "town life", "yard things"]]
 			if placed:
 				todo.append([func():
 					if not _f2_skip("buildings", _f2_key_buildings()):
@@ -1293,23 +1295,8 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 			walk_steps = true
 			return up
 		return y
-	if hill and (Engine.get_process_frames() != _walk_frame or services.size() != _walk_n):
-		_walk_look()
-	# FPS2: most ways share their lanes with others, and most of the time went into asking the same spots again: what a spot answered is kept for as long as nothing there has changed (_spots_now)
-	var keep: bool = Movers.cfg.get("keep_spots", true) and not (not _walk_rounds.is_empty() and _walk_rounds.any(func(R): return path_box(path).intersects(R[0])))      # (on a spiral it hangs on where he comes from)
-	var kept := _spots_now() if keep else {}
-	var ask := func(q: Vector2) -> float:
-		var was = kept.get(q)
-		if was != null:
-			walk_steps = (was as Vector2).y > 0.0
-			return (was as Vector2).x
-		var y: float = step.call(q)
-		kept[q] = Vector2(y, 1.0 if walk_steps else 0.0)
-		return y
-	if not keep:
-		ask = step
 	for q in path:
-		ys.append(ask.call(q))
+		ys.append(step.call(q))
 		on.append(1 if walk_steps else 0)
 		any = any or walk_steps
 	var out := {"ys": _strides(ys), "treads": []}
@@ -1326,66 +1313,10 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 			var n := ceili((cum[i + 1] - cum[i]) / every)
 			for k in range(1, n):
 				at.append(lerpf(cum[i], cum[i + 1], float(k) / n))
-				hs.append(ask.call(path[i].lerp(path[i + 1], float(k) / n)))
+				hs.append(step.call(path[i].lerp(path[i + 1], float(k) / n)))
 	out.treads = [at, _strides(hs)]
 	quays().hold(held)
 	return out
-
-
-var _spots := {}                           # FPS2: a spot on somebody's way -> (its height with the steps there, is he on steps there?)
-var _spots_for := 0
-var _spots_frame := -1
-var _spots_no := -1
-var _spots_n := -1
-var _spots_lanes := []
-
-
-## The spots asked for already, or none, when the lanes, the ground, the steps at the doors or anything else he can stand on is another one than it was. Looked at once in a picture, and again when the town is worked out anew in the middle of one.
-func _spots_now() -> Dictionary:
-	if _spots_frame != Engine.get_process_frames() or _spots_no != _f2_no or not is_same(_spots_lanes, lane_ys) or _spots_n != services.size():
-		_spots_frame = Engine.get_process_frames()
-		_spots_no = _f2_no
-		_spots_lanes = lane_ys
-		_spots_n = services.size()
-		var now := hash([_walk_marks(), lane_ys, lane_tilt, _walk_flights, _walk_docks.size(), _walk_ramps, door_steps.list, gaps().round.stands(), quays().standing().size()])
-		if now != _spots_for or _spots.size() > 60000:
-			_spots_for = now
-			_spots = {}
-	return _spots
-
-
-## For the picture check (_f2_check): is a spot kept from before the last change that would be answered otherwise now? Then new ways are asked, so that there is something to look at after the next change.
-func spots_stale() -> Array:
-	var out := []
-	_spots_frame = -1
-	var had := _spots
-	if is_same(_spots_now(), had):
-		var held := quays().hold()
-		Movers.cfg["keep_spots"] = false
-		for q: Vector2 in had:
-			var now: float = walk_heights(PackedVector2Array([q]), PackedFloat32Array([0.0])).ys[0]
-			if absf(now - had[q].x) > 0.0001:
-				out.append("the height of a way at %d, %d is kept, but was %.3f and is %.3f" % [roundi(q.x), roundi(q.y), had[q].x, now])
-		Movers.cfg.erase("keep_spots")
-		quays().hold(held)
-	spots_looked += had.size()
-	for li in plots.lines.size():
-		var pts: PackedVector2Array = plots.lines[li].pts
-		var cum := PackedFloat32Array([0.0])
-		for i in range(1, pts.size()):
-			cum.append(cum[i - 1] + pts[i].distance_to(pts[i - 1]))
-		walk_heights(pts, cum)
-	return out
-
-
-var spots_looked := 0
-
-
-static func path_box(path: PackedVector2Array) -> Rect2:
-	var r := Rect2(path[0], Vector2.ZERO) if not path.is_empty() else Rect2()
-	for q in path:
-		r = r.expand(q)
-	return r
 
 
 static func _strides(ys: PackedFloat32Array) -> PackedFloat32Array:
