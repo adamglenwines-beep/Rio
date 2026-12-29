@@ -112,6 +112,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Borgo as a program (EXE1):** open <https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777> while signed in to GitHub, go down to "Artifacts" and click **program** (there until 29 March). Right-click the download, "Extract All...", do the same with the zip inside it, open the folder `Borgo`, double-click `Borgo`. The first time Windows asks: "More info", "Run anyway". Your towns are the same ones. GitHub started it on a real Windows without a window: no errors, right folder for the saves. Not yet seen on your screen.
 - **Your guide (GUIDE1):** [docs/guide/README.md](../docs/guide/README.md): playing, copying your towns, 15 numbers to turn, going back a version, what to do when something breaks, starting a new helper. Tried with the test game; not tried on a real Windows or in the real GitHub Desktop.
 - **The new light (LIGHT1):** look at your town at 8:00, 12:00 and 16:00. The old light is one click away: Test tools, Look, "Light: before 30 December". Moving a slider or pressing F2 brings the new one back.
+- **"Say why" (WHY2):** open the card of a house that lacks something and click the orange line. In a town without stone or wood look at the free plots: a small sign says "No new homes". Point at the numbers at the top: the boxes say why.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -247,6 +248,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FOOD1:** Adam chose A: no higher upkeep, no change to tax. In the test game about 27 coin a day are left over from day 80, three weeks earlier than before; the coin check passes just inside its old limits.
 - **EXE1:** to make the program again from any version: first, once, Settings, General, Default branch: `main` (it is an old side branch now, and GitHub hides the button until then). Then Actions, Program, "Run workflow": it lands under Releases. Or without all that: double-click `make-borgo.cmd` in the Rio folder. The project keeps its name "Borgo Godot Test", because the folder of the saves is called after it. This session may not push tags, so it made no release itself.
 - **LIGHT1:** morning and noon are the numbers of the plan. Late was not tried there: the morning's, but with lighter shade (10, not 62), because the hill shades most towns by then. **If you kept slider numbers of your own, the game has forgotten them:** they belonged on top of the old light.
+- **WHY2:** when the game is not sure of a cause, it says nothing. A click never builds or chooses by itself. The sign hides while you place a building, draw a lane or work on terraces.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -389,6 +391,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **PAIR1:** in 2 of 34 test days the following camera still jumps (0.2 and 0.6 m). People of different houses can still overlap for a moment. Walks for water, to a stall or to pick something can still cut through the corner of a house: going round is possible and changes only which way these people are seen to walk. Offered, not built.
 - **FOOD1:** in the town of 271 families two days cost about 13 per cent more computing, mostly redrawing houses that grow sooner. Not yet timed on his PC.
 - **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at from 8:00 to 16:40: at 15:00 its shade is a little darker than before, at the other hours it is not. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
+- **WHY2:** the card of a house with several families gives the causes of the first family only, and with four families it is 845 points high, nearly the whole of a small screen. Opening the card of a house that lacks much takes 3 to 5 ms longer (measured in the cloud). The sign was not looked at in a late town.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -513,6 +516,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.559 | LIGHT1 | Opus 5.6, high | 8 / 108 | 2.3 | 1 | **337,000** |
 | not out yet | LIGHT2, step 1: the timing test | Opus 5.6, high | 8 / 81 | 1.0 | 1 | **257,000** |
 | no version | NEW1, four newcomers | Opus 5.6, medium | 31 / 197 | 7.6 | 1 | 241,000 |
+| v1.560 | WHY2 | Opus 5.6, high | 20 / 93 | 3.3 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
