@@ -50,7 +50,6 @@ func _ready() -> void:
 	movers.field = self
 	movers.process_priority = 3                                # T3-hoist: after the sea and HoistShow.Late, so that a man on deck is drawn where the deck is now
 	add_child(movers)
-	add_child(Ahead.new(self))                                 # tool stops: what a click will ask for, before the click
 	live_view = LiveView.new()                                 # L5: live fish loads on the move
 	live_view.name = "LiveLoads"
 	live_view.field = self
