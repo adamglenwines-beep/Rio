@@ -915,6 +915,8 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
+- **A second home ground: Vernazza** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, at its real size, in Capraia's place;
+  the other three islands stay round it. It is chosen in the Menu ("New game: Vernazza"); a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just

@@ -200,7 +200,10 @@ def spots():
     c = json.load(open(os.path.join(ROOT, "data", "sea_chart.json")))
     r = c["sheet"]["rect"]
     pts = []
-    for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]:
+    isles = json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]
+    lands = json.load(open(os.path.join(ROOT, "data", "lands.json")))
+    home = next(e["at"] for e in isles if e["name"] == lands["usual"])
+    for e in isles + [{"name": n, "at": home} for n in lands["other"]]:      # (the other lands lie in the usual one's place: a spot is free of them all)
         i, _, sd = island(e["name"])
         z, x = np.nonzero((sd > 0) & (sd < 8))
         pts.append(np.stack([x, z], 1) * i["cell"] - i["half"] + np.array(e["at"]))
@@ -226,10 +229,12 @@ def spots():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    want = sys.argv[1:] or ["islands", "rose", "towns", "ships", "marks", "beasts", "winds", "spots"]
+    want = [a for a in sys.argv[1:] if not a.startswith("--")] or ["islands", "rose", "towns", "ships", "marks", "beasts", "winds", "spots"]
     if "islands" in want:
-        for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]:
-            draw_island(e["name"], np.random.default_rng(zlib.crc32(e["name"].encode())))
+        only = [a[7:] for a in sys.argv if a.startswith("--only=")]          # CT1: --only=<name>: that one alone; the other lands (data/lands.json) are drawn too
+        for name in [e["name"] for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]] + list(json.load(open(os.path.join(ROOT, "data", "lands.json")))["other"]):
+            if not only or name in only:
+                draw_island(name, np.random.default_rng(zlib.crc32(name.encode())))
     if "spots" in want:
         spots()
     if set(want) - {"islands", "spots"}:
