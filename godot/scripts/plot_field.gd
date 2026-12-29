@@ -50,7 +50,6 @@ func _ready() -> void:
 	movers.field = self
 	movers.process_priority = 3                                # T3-hoist: after the sea and HoistShow.Late, so that a man on deck is drawn where the deck is now
 	add_child(movers)
-	add_child(Ahead.new(self))                                 # tool stops: what a click will ask for, before the click
 	live_view = LiveView.new()                                 # L5: live fish loads on the move
 	live_view.name = "LiveLoads"
 	live_view.field = self
@@ -487,16 +486,12 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
 		[func():
-			if hill and (_bases_sig != _bases_key() or base_kit.visible != show_houses):     # V3: a step of its own, so that it can wait too (H2)
+			if hill and show_houses and _bases_sig != _bases_key():     # V3: a step of its own, so that it can wait too (H2)
 				await _draw_bases(), "houses", "bases"],
 		[func():
 			var _fh := FreezeLog.now()
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
-			var me := pace.begin("slabs")
-			if not show_houses and pace.over() and await pace.gone("slabs", me):     # (tool stops: the boxes stand; the houses go in the next picture)
-				return
-			_fh = FreezeLog.now()
 			await _sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
@@ -792,19 +787,7 @@ func set_view(v: String) -> void:
 	view = v
 	show_houses = view == "houses"
 	_view_labels()
-	if soon():                                                # (tool stops: the town itself does not hang on how it is shown: only its picture is made, a little at a time)
-		show_again()
-	else:
-		refresh()
-
-
-## Nothing in the town has changed, only how it is shown. Where something has, which was not worked out yet, that is done as after any click.
-func show_again() -> void:
-	if town_behind() or not _steps.is_empty() or _owed or plan_stale() or households == null:
-		refresh_soon(plan_stale())
-		return
-	_replanned = false
-	_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
+	refresh()
 
 
 func _ground_under(pos: Vector2) -> bool:

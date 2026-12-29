@@ -171,7 +171,7 @@ static func marks(F: Dictionary) -> Dictionary:
 			add.call(s.at, "site", _say("site", int(s.n)), false, 0 if bool(s.get("owed", false)) else int(s.n))
 	var lines := []
 	for h in F.get("hauls", []):
-		if int(h.n) > 0 and (h.path as PackedVector2Array).size() >= 2 and not h.has("late"):
+		if int(h.n) > 0 and (h.path as PackedVector2Array).size() >= 2:
 			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false)), "kind": str(h.get("kind", ""))})
 			if h.has("home"):                                      # X4: fish starts at the boat; this is the house it belongs to
 				lines[-1]["home"] = h.home
@@ -600,133 +600,114 @@ static func even_points(path: PackedVector2Array, step: float) -> PackedVector2A
 ## trips: [{"path", "n", "effort"}]. C = track.json clear.net. The way that carries most, furthest, is laid first and the others join it.
 ## Returns {"at": the points, "ways": [{"i": the points of one trip in order, "trip": which one}], "links": {Vector2i(from, to): {"n", "k", "effort"}}}.
 static func net(trips: Array, C: Dictionary) -> Dictionary:
-	var S := net_begin(trips, C)
-	for t in S.order:
-		net_lay(S, t)
-	return net_end(S)
-
-
-## The same one trip at a time (tool stops, 29 Dec 2026): net_begin, net_lay for each of S.order, net_end.
-static func net_begin(trips: Array, C: Dictionary) -> Dictionary:
-	var order := range(trips.size())
-	var weight := trips.map(func(t): return float(t.n) * length_of(t.path))
-	order.sort_custom(func(a, b): return weight[a] > weight[b] or (weight[a] == weight[b] and a < b))
-	return {"trips": trips, "C": C, "order": order, "at": PackedVector2Array(), "way_dir": PackedVector2Array(), "nb": [], "cells": {}, "ways": [], "links": {}, "same": {}}
-
-
-static func net_lay(S: Dictionary, t: int) -> void:
-	var trips: Array = S.trips
-	var C: Dictionary = S.C
 	var near := float(C.near)
 	var step := float(C.step)
 	var along := float(C.along)
-	var at: PackedVector2Array = S.at
-	var way_dir: PackedVector2Array = S.way_dir               # which way the line runs at each point
-	var nb: Array = S.nb                                      # the points each point is joined to
-	var cells: Dictionary = S.cells
-	var ways: Array = S.ways
-	var links: Dictionary = S.links
-	var same: Dictionary = S.same                             # (several goods may take exactly the same way)
-	if length_of(trips[t].path) < float(C.least):
-		return
-	if same.has(trips[t].path):
-		var W0: Dictionary = ways[same[trips[t].path]]
-		_carry(links, W0.i, trips[t])
-		ways.append({"i": W0.i, "trip": t})
-		return
-	var pts := even_points(trips[t].path, step)
-	var last := pts.size() - 1
-	var had := at.size()
-	# 1. for each point, the nearest point of the lines laid so far that runs along it
-	var hit := PackedInt32Array()
-	var dirs := PackedVector2Array()
-	var was := -1
-	for i in pts.size():
-		var q := pts[i]
-		var d := (pts[mini(i + 1, last)] - pts[maxi(i - 1, 0)]).normalized()
-		dirs.append(d)
-		if had == 0:                                           # (nothing lies there yet)
-			hit.append(-1)
+	var at := PackedVector2Array()
+	var way_dir := PackedVector2Array()                       # which way the line runs at each point
+	var nb := []                                              # the points each point is joined to
+	var cells := {}
+	var ways := []
+	var links := {}
+	var same := {}                                            # (several goods may take exactly the same way)
+	var order := range(trips.size())
+	var weight := trips.map(func(t): return float(t.n) * length_of(t.path))
+	order.sort_custom(func(a, b): return weight[a] > weight[b] or (weight[a] == weight[b] and a < b))
+	for t in order:
+		if length_of(trips[t].path) < float(C.least):
 			continue
-		var best := -1
-		var bd := near
-		var cx := floori(q.x / near)
-		var cy := floori(q.y / near)
-		for dx in [-1, 0, 1]:
-			for dy in [-1, 0, 1]:
-				var cell = cells.get(Vector2i(cx + dx, cy + dy))
-				if cell == null:
-					continue
-				for j: int in cell:
-					var e := at[j].distance_to(q)
-					if e < near and absf(way_dir[j].dot(d)) >= along:
-						if j != was and not (was >= 0 and j in nb[was]):
-							e += float(C.stay)               # (rather on along the line it is on than over to another)
-						if e < bd:
-							bd = e
-							best = j
-		hit.append(best)
-		was = best
-	_no_short_runs(hit, maxi(2, ceili(float(C.together) / step)), maxi(1, ceili(float(C.apart) / step)))
-	# 2. its own points where it goes alone, bent towards the line it leaves or joins
-	var turn := maxi(1, ceili(float(C.merge) / step))
-	var moved := pts.duplicate()
-	for i in pts.size():
-		if hit[i] >= 0:
+		if same.has(trips[t].path):
+			var W0: Dictionary = ways[same[trips[t].path]]
+			_carry(links, W0.i, trips[t])
+			ways.append({"i": W0.i, "trip": t})
 			continue
-		var a := -1
-		var b := -1
-		for k in range(1, turn + 1):
-			if a < 0 and i - k >= 0 and hit[i - k] >= 0:
-				a = i - k
-			if b < 0 and i + k <= last and hit[i + k] >= 0:
-				b = i + k
-		for o in [a, b]:
-			if o >= 0:
-				var u := 1.0 - float(absi(i - o)) / float(turn + 1)
-				moved[i] += (at[hit[o]] - pts[o]) * u * u * (3.0 - 2.0 * u)
-	# 3. the trip as a row of points
-	var row := PackedInt32Array()
-	for i in pts.size():
-		var j := hit[i]
-		if j < 0:
-			j = at.size()
-			at.append(moved[i])
-			way_dir.append(dirs[i])
-			nb.append([])
-		if row.is_empty():
-			row.append(j)
+		var pts := even_points(trips[t].path, step)
+		var last := pts.size() - 1
+		var had := at.size()
+		# 1. for each point, the nearest point of the lines laid so far that runs along it
+		var hit := PackedInt32Array()
+		var dirs := PackedVector2Array()
+		var was := -1
+		for i in pts.size():
+			var q := pts[i]
+			var d := (pts[mini(i + 1, last)] - pts[maxi(i - 1, 0)]).normalized()
+			dirs.append(d)
+			if had == 0:                                           # (nothing lies there yet)
+				hit.append(-1)
+				continue
+			var best := -1
+			var bd := near
+			var cx := floori(q.x / near)
+			var cy := floori(q.y / near)
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					var cell = cells.get(Vector2i(cx + dx, cy + dy))
+					if cell == null:
+						continue
+					for j: int in cell:
+						var e := at[j].distance_to(q)
+						if e < near and absf(way_dir[j].dot(d)) >= along:
+							if j != was and not (was >= 0 and j in nb[was]):
+								e += float(C.stay)               # (rather on along the line it is on than over to another)
+							if e < bd:
+								bd = e
+								best = j
+			hit.append(best)
+			was = best
+		_no_short_runs(hit, maxi(2, ceili(float(C.together) / step)), maxi(1, ceili(float(C.apart) / step)))
+		# 2. its own points where it goes alone, bent towards the line it leaves or joins
+		var turn := maxi(1, ceili(float(C.merge) / step))
+		var moved := pts.duplicate()
+		for i in pts.size():
+			if hit[i] >= 0:
+				continue
+			var a := -1
+			var b := -1
+			for k in range(1, turn + 1):
+				if a < 0 and i - k >= 0 and hit[i - k] >= 0:
+					a = i - k
+				if b < 0 and i + k <= last and hit[i + k] >= 0:
+					b = i + k
+			for o in [a, b]:
+				if o >= 0:
+					var u := 1.0 - float(absi(i - o)) / float(turn + 1)
+					moved[i] += (at[hit[o]] - pts[o]) * u * u * (3.0 - 2.0 * u)
+		# 3. the trip as a row of points
+		var row := PackedInt32Array()
+		for i in pts.size():
+			var j := hit[i]
+			if j < 0:
+				j = at.size()
+				at.append(moved[i])
+				way_dir.append(dirs[i])
+				nb.append([])
+			if row.is_empty():
+				row.append(j)
+				continue
+			var from := row[row.size() - 1]
+			if from == j:
+				continue
+			if j < had and from < had and not (j in nb[from]):       # both on lines there already: along them, not beside them
+				for k in _between(from, j, at, nb, at[from].distance_to(at[j]) * 1.5 + step * 2.0):
+					row.append(k)
+			if row.size() >= 2 and row[row.size() - 2] == j:          # not a step back and forth
+				row.resize(row.size() - 1)
+			else:
+				row.append(j)
+		if row.size() < 2:
 			continue
-		var from := row[row.size() - 1]
-		if from == j:
-			continue
-		if j < had and from < had and not (j in nb[from]):       # both on lines there already: along them, not beside them
-			for k in _between(from, j, at, nb, at[from].distance_to(at[j]) * 1.5 + step * 2.0):
-				row.append(k)
-		if row.size() >= 2 and row[row.size() - 2] == j:          # not a step back and forth
-			row.resize(row.size() - 1)
-		else:
-			row.append(j)
-	if row.size() < 2:
-		return
-	for j in range(had, at.size()):
-		(cells.get_or_add(Vector2i(floori(at[j].x / near), floori(at[j].y / near)), []) as Array).append(j)
-	for i in row.size() - 1:
-		if not (row[i + 1] in nb[row[i]]):
-			(nb[row[i]] as Array).append(row[i + 1])
-			(nb[row[i + 1]] as Array).append(row[i])
-	_carry(links, row, trips[t])
-	same[trips[t].path] = ways.size()
-	ways.append({"i": row, "trip": t})
-	S.at = at
-	S.way_dir = way_dir
-
-
-static func net_end(S: Dictionary) -> Dictionary:
-	var links: Dictionary = S.links
+		for j in range(had, at.size()):
+			(cells.get_or_add(Vector2i(floori(at[j].x / near), floori(at[j].y / near)), []) as Array).append(j)
+		for i in row.size() - 1:
+			if not (row[i + 1] in nb[row[i]]):
+				(nb[row[i]] as Array).append(row[i + 1])
+				(nb[row[i + 1]] as Array).append(row[i])
+		_carry(links, row, trips[t])
+		same[trips[t].path] = ways.size()
+		ways.append({"i": row, "trip": t})
 	for k in links:                                           # a stretch that several share: the average of its trips, by how much each carries
 		links[k]["effort"] = float(links[k].ew) / float(links[k].w)
-	return {"at": _eased(S.at, S.ways, S.trips, S.C), "ways": S.ways, "links": links}
+	return {"at": _eased(at, ways, trips, C), "ways": ways, "links": links}
 
 
 ## One trip's goods along its row of points.
