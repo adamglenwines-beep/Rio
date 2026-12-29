@@ -365,6 +365,11 @@ func _quick(R: Dictionary, hour: float, ends: float) -> bool:
 		_made_quick(R)
 	var w: Walker = R.quick
 	w.end = ends if ends > -INF else INF
+	_moves_on(w, hour)
+	return true
+
+
+func _moves_on(w: Walker, hour: float) -> void:
 	_quicks.append(w)
 	if field.movers.due(w):
 		if hour != _hour_for:
@@ -375,6 +380,17 @@ func _quick(R: Dictionary, hour: float, ends: float) -> bool:
 		field.movers.placed(w)
 	if not w.hidden:
 		field.movers.guests_quick.append(w)
+
+
+## FPS2: somebody else has come or gone, and the list is made again. He only walks along and is on the same leg as before: then he is put in the list as he is. True: that is done.
+## (Everybody is looked at in full in every eighth of these pictures, and in all of them when there is a new plan.)
+func _as_he_was(R: Dictionary, ld: Dictionary, hour: float, ends: float) -> bool:
+	if not R.has("quick") or R.deck != "" or (R.no + _turn) % 8 == 0 or R.arrive != ld.arrive or R.left != ld.left or R.to != ld.to or R.from != ld.from:
+		return false
+	R.seen = _turn
+	(R.quick as Walker).end = ends
+	_moves_on(R.quick, hour)
+	_out_quick.append(R)
 	return true
 
 
@@ -534,6 +550,7 @@ func _follow(_delta: float) -> void:
 	var strolling := []                                       # (out shopping: never a number)
 	var listed := numbers or not RealCarry.on
 	var again := listed or not live_good or _looked_over(hour)   # FPS2: (false: the list of who is under way is the one of the last picture, and only those who walk are moved on)
+	var same := not listed and live_good and NewTime.on and _plans == LiveFish.plans    # (somebody has come or gone; the others go on as they were)
 	_out = []
 	if again:
 		_out_quick = []
@@ -547,6 +564,8 @@ func _follow(_delta: float) -> void:
 		for ld in (_as_seen(T, hour) if live_good else []):
 			if NewTime.on and not RealCarry.on and str(ld.get("good", "")) != Track.good and not ld.get("items", []).any(func(b): return LiveFish.food_of(b) == Track.good):
 				continue                                          # T5: only the crates of the food shown
+			if same and _as_he_was(rides.get(ld.id, NOBODY), ld, hour, INF):
+				continue
 			var R := _ride_of(ld.id, ld, T, true, rides)
 			if R.is_empty():
 				continue
@@ -578,6 +597,8 @@ func _follow(_delta: float) -> void:
 				if float(r.left) > hour or float(r.arrive) <= hour:   # (H1: back already: the rules take it off their list only when something else happens)
 					if float(r.left) > hour:
 						_next_h = minf(_next_h, float(r.left))
+					continue
+				if same and _as_he_was(rides.get(r.carrier, NOBODY), r, hour, float(r.arrive)):
 					continue
 				var R := _ride_of(r.carrier, r, TR, true, rides)
 				if R.is_empty():
