@@ -1,0 +1,305 @@
+{
+ "_about": "CT2 (30 Dec 2026): the ground of Riomaggiore, one of the five towns of the Cinque Terre, shrunk to 70% each way (its slopes stay as steep), as a land to begin a game on in Capraia's place (data/lands.json, scripts/lands.gd). The heights are real: Regione Liguria, DTM - Modello Digitale del Terreno - Liguria ed. 2023, CC BY 4.0, changed for the game; see tools/island/VERNAZZA.md. The fixed file riomaggiore.bin is made by tools/island/make_town_ground.py from tools/island/riomaggiore_source.json. Same keys as giannutri.json. Springs, resources and what grows where are Claude's picks.",
+ "name": "Riomaggiore",
+ "file": "riomaggiore.bin",
+ "half": 192,
+ "cell": 1.0,
+ "sea_depth": 24.0,
+ "mesh_floor": 6.0,
+ "sea_depth_about": "W1 (ocean run): metres to the flat sea bed far out (the island's file drops to it; tools/island/sea_floor.py). The ground tiles stop where the floor is deeper than mesh_floor: the water is solid, and the water shader paints the floor below from the depth map.",
+ "start_view": [
+  -94,
+  8,
+  -14,
+  318,
+  -30,
+  125,
+  44
+ ],
+ "camera_far": 620,
+ "ground": {
+  "tile": 48,
+  "coarse_cell": 4.0,
+  "coarse_beyond": 560.0,
+  "coarse_drop": 0.35
+ },
+ "crags": {
+  "tries": 26000
+ },
+ "boulders": {
+  "tries": 5200,
+  "above_height": 6.0
+ },
+ "sites": {
+  "riomaggiore": {
+   "at": [
+    -103,
+    1
+   ],
+   "label": "Riomaggiore",
+   "town_name": "Riomaggiore"
+  }
+ },
+ "resources": [
+  {
+   "kind": "stone",
+   "name": "Quarry rock",
+   "at": [
+    -120,
+    -60
+   ],
+   "radius": 9
+  },
+  {
+   "kind": "stone",
+   "name": "Quarry rock",
+   "at": [
+    36,
+    96
+   ],
+   "radius": 9
+  },
+  {
+   "kind": "woods",
+   "name": "Woods",
+   "at": [
+    -80,
+    -72
+   ],
+   "radius": 15
+  },
+  {
+   "kind": "woods",
+   "name": "Woods",
+   "at": [
+    74,
+    4
+   ],
+   "radius": 17
+  },
+  {
+   "kind": "woods",
+   "name": "Woods",
+   "at": [
+    -126,
+    -104
+   ],
+   "radius": 14
+  },
+  {
+   "kind": "fishing",
+   "name": "Fishing ground",
+   "at": [
+    -140,
+    46
+   ],
+   "radius": 22,
+   "catch": [
+    "fish"
+   ]
+  },
+  {
+   "kind": "fishing",
+   "name": "Fishing ground",
+   "at": [
+    -132,
+    104
+   ],
+   "radius": 20,
+   "catch": [
+    "fish"
+   ]
+  },
+  {
+   "kind": "fishing",
+   "name": "Fishing ground",
+   "at": [
+    -72,
+    166
+   ],
+   "radius": 16,
+   "catch": [
+    "fish"
+   ]
+  },
+  {
+   "kind": "shellfish",
+   "name": "Shellfish beds",
+   "at": [
+    -112,
+    14
+   ],
+   "radius": 8
+  },
+  {
+   "kind": "clay",
+   "name": "Red clay bank",
+   "at": [
+    -88,
+    -100
+   ],
+   "radius": 8,
+   "colour": [
+    0.72,
+    0.36,
+    0.24
+   ]
+  },
+  {
+   "kind": "anchovies",
+   "name": "Anchovy ground",
+   "at": [
+    -168,
+    82
+   ],
+   "radius": 14
+  },
+  {
+   "kind": "fibre",
+   "name": "Fibre field (placeholder)",
+   "at": [
+    -97,
+    -88
+   ],
+   "radius": 7,
+   "placeholder": true
+  }
+ ],
+ "springs": [
+  [
+   -97,
+   -60
+  ],
+  [
+   -99,
+   -116
+  ],
+  [
+   54,
+   43
+  ]
+ ],
+ "marks": {
+  "height": 7.0,
+  "size": 5.0,
+  "show_within": 320.0,
+  "colours": {
+   "stone": [
+    0.62,
+    0.6,
+    0.56
+   ],
+   "woods": [
+    0.25,
+    0.45,
+    0.22
+   ],
+   "fishing": [
+    0.2,
+    0.45,
+    0.7
+   ],
+   "vines": [
+    0.5,
+    0.3,
+    0.55
+   ],
+   "spring": [
+    0.2,
+    0.6,
+    0.9
+   ],
+   "shellfish": [
+    0.2,
+    0.6,
+    0.62
+   ],
+   "lemons": [
+    0.85,
+    0.75,
+    0.2
+   ],
+   "fibre": [
+    0.62,
+    0.7,
+    0.82
+   ],
+   "clay": [
+    0.72,
+    0.45,
+    0.3
+   ],
+   "olives": [
+    0.5,
+    0.58,
+    0.4
+   ],
+   "anchovies": [
+    0.8,
+    0.26,
+    0.58
+   ]
+  },
+  "letters": {
+   "stone": "Stone",
+   "woods": "Woods",
+   "fishing": "Fish",
+   "vines": "Vines",
+   "spring": "Spring",
+   "shellfish": "Shellfish",
+   "lemons": "Lemons",
+   "fibre": "Fibre (placeholder)",
+   "clay": "Clay",
+   "olives": "Olives",
+   "anchovies": "Anchovies"
+  },
+  "woods_tint": [
+   0.14,
+   0.28,
+   0.1,
+   0.5
+  ],
+  "font": 20
+ },
+ "fertile": {
+  "about": "O13 (28 Dec 2026): what grows on this island (scripts/fertility.gd). For each of olives, vines, lemons and salt: no entry = it grows nowhere here. half_above = it grows everywhere, a full harvest up to about so many metres above the sea and half of one higher up. patches = it grows only here: [x, z, metres from the middle to where the full harvest ends]; round each lies a ring of half a harvest (fertility.json ring). salt = level ground by the sea, where salt pans may go (its numbers are in fertility.json salt). CT2: Claude's picks: vines on the ridge between the two valleys and on the hills beside them, lemons down in the valleys.",
+  "vines": {
+   "patches": [
+    [
+     -26,
+     30,
+     24
+    ],
+    [
+     -160,
+     -66,
+     18
+    ],
+    [
+     116,
+     74,
+     24
+    ]
+   ]
+  },
+  "lemons": {
+   "patches": [
+    [
+     -99,
+     -84,
+     20
+    ],
+    [
+     92,
+     26,
+     20
+    ],
+    [
+     62,
+     132,
+     18
+    ]
+   ]
+  }
+ }
+}

@@ -23,6 +23,13 @@ Textures, models and other assets are listed in `ASSETS.md`.
   source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
   not need either.
 
+## The ground of Vernazza (godot/data/islands/vernazza*.bin)
+- Made from **Regione Liguria, "DTM - Modello Digitale del Terreno - Liguria ed. 2023"** (r_liguri:D.2056, heights every 5 m).
+  https://geoportal.regione.liguria.it Licence: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ .
+  It allows use in a game that is sold; it asks that the source and the licence are named and that changes are said.
+- Changed: a piece of about 380 m cut out, the 5 m squares smoothed, the shore of the harbour and the springs levelled a little, the back of the land and
+  the sea floor invented. How: `tools/island/VERNAZZA.md`.
+
 ## Letters (godot/ui/seachart/font/)
 - The old letters of the sea chart and of the town's book: **Igino Marini**, "IM FELL DW Pica" (upright and italic), after the types Dr John Fell left to
   Oxford. https://iginomarini.com/fell/ Licence: SIL Open Font License 1.1, `godot/licences/im-fell-dw-pica-OFL.txt`. It allows the letters to be packed into a
@@ -85,7 +92,6 @@ seconds of it are used: `godot/sounds/licences.txt`. Cut and joined by `tools/so
 - A herring gull: **Canardo55**, "Herring Gull 2.wav", October 5th, 2020. https://freesound.org/people/Canardo55/sounds/538015/ (gulls_3)
 - The bell of a small chapel: **unxpctd**, "Chapel bells Pistoia Italy", July 12th, 2025. https://freesound.org/people/unxpctd/sounds/815855/ (bell_chapel)
 - The bell of a church at noon: **unxpctd**, "Noon on the Piazza del Popolo, Montalcino, Italy", July 14th, 2025. https://freesound.org/people/unxpctd/sounds/816058/ (bell_church)
-- A ship's bell, two strokes (AHOY1): **craigsmith**, "S29-12 Ship's time bells.wav", February 15th, 2023. https://freesound.org/people/craigsmith/sounds/675694/ (bell_ship)
 
 ## Models
 
