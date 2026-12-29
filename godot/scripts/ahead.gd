@@ -26,9 +26,12 @@ func _process(delta: float) -> void:
 		FreezeLog.fine("in a pause: the new plan", _fn)
 	if not f.soon() or f.land != "island":
 		return
+	if f.tool == "place":
+		f.shade_ahead()
 	_t += minf(delta, 0.1)
 	if _t < float(C().get("after_s", 3.0)) or not f._steps.is_empty():
 		return
+	f.shade_ahead()
 	if CartRoads.on:
 		if _shade:
 			CartRoads.ahead()

@@ -352,6 +352,7 @@ var _ways_wanted := []
 @abstract func click_ways(held := false) -> bool
 @abstract func looking_for_ways() -> bool
 @abstract func look_on() -> void
+@abstract func shade_ahead() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling
