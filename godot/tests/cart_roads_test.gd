@@ -126,6 +126,7 @@ func _as_shown() -> void:
 		if not near.has_point(Vector2i(k % n, k / n)) and (M.cls[k] != was[2][k] or M.slope[k] != was[1][k]):
 			off += 1
 	ok(off == 0, "further off nothing has changed: %d" % off)
+	_a_little_at_a_time(w)
 	Terraces.set_built(w.id, 0.4)
 	ok(not bool(CartRoads.check_line(Array(line)).ok), "half of it built: the line is refused where nothing stands yet")
 	Terraces.remove(w.id)
@@ -161,3 +162,46 @@ func _far(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
 	for k in a.size():
 		d = maxf(d, absf(a[k] - b[k]))
 	return d
+
+
+## Tool stops (29 Dec 2026): the bare hill worked out beside the game, what is built worked in a square at a time, and the shading a few rows at a time, give what doing it all at once gives.
+func _a_little_at_a_time(w: Dictionary) -> void:
+	CartRoads.reset()
+	CartShade.reset()
+	var whole: Dictionary = CartRoads.map(0)
+	CartRoads.reset()
+	CartRoads.ahead()
+	while not CartRoads.there(0):
+		OS.delay_msec(5)
+	ok(CartRoads.map(0).cls == whole.cls and _far(CartRoads.map(0).hs, whole.hs) < 0.0001, "asked before all of it is worked in: the same answer")
+	CartRoads.reset()
+	CartRoads.ahead()
+	while not CartRoads.there(0):
+		OS.delay_msec(5)
+	var hill := CartRoads.hill(0).duplicate()
+	var turns := 1
+	while CartRoads.catch_up(0, 1):
+		turns += 1
+	var M: Dictionary = CartRoads.map(0)
+	ok(turns > 1 and M.cls == whole.cls and _far(M.hs, whole.hs) < 0.0001 and _far(M.slope, whole.slope) < 0.0001 and str(M.shares) == str(whole.shares), "worked in in %d parts: the same map" % turns)
+	while CartShade.ahead():
+		OS.delay_msec(5)
+	var size := int(CartRoads.cfg.shade.piece)
+	var n: int = M.n
+	var other := 0
+	var at := Vector2i((w.box as Rect2i).get_center() / size)
+	for z in ceili(float(n) / size):
+		for x in ceili(float(n) / size):
+			var J := {}
+			CartShade.rows(0, n, hill, Vector2i(x, z), size, [], false, J, 0)
+			if Vector2i(x, z) != at and (x + z) % 3 == 0 and not (w.box as Rect2i).grow(8).intersects(Rect2i(Vector2i(x, z) * size, Vector2i(size, size))):
+				other += int(J.verts != CartShade._bare[[0, x, z]].verts or J.colours != CartShade._bare[[0, x, z]].colours)
+	ok(other == 0, "the squares of the bare hill made beside the game are those made here")
+	var A := {}
+	var B := {}
+	var near := [(w.box as Rect2i).grow(1)]
+	CartShade.rows(0, n, M.cls, at, size, near, false, A, 0)
+	turns = 1
+	while not CartShade.rows(0, n, M.cls, at, size, near, false, B, 1):
+		turns += 1
+	ok(turns > 3 and A.verts == B.verts and A.colours == B.colours and A.count == B.count, "a piece by the terrace, a row at a time (%d): the same squares" % turns)
