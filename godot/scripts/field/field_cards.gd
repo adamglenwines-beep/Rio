@@ -1294,7 +1294,10 @@ func card_tabs(h: Dictionary) -> Dictionary:
 
 ## House card run HC1: the walking effort between two spots, along the lanes where they join them (as the tracking
 ## arrows measure it): metres plus climb.
+## NAN: that way is not found yet; the card asks again when it is (when_known).
 func walk_effort(a: Vector2, b: Vector2) -> float:
+	if late(a, b):
+		return NAN
 	var p := track_way(a, b)
 	return Track.effort_of(p, feet().heights(p))              # (P1: over a deck at the height of its planks)
 
@@ -1439,7 +1442,11 @@ func card_facts(h: Dictionary) -> Dictionary:
 				var best := INF
 				for s in services:
 					if (N.get("from", []) as Array).has(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
-						best = minf(best, walk_effort(h.m, s.at))
+						var e := walk_effort(h.m, s.at)
+						if is_nan(e):
+							state = "late"
+						else:
+							best = minf(best, e)
 				if best <= float(N.get("reach", 0.0)) and (not N.has("town_level") or int(c.get("town_level", 1)) >= int(N.town_level)):
 					state = "in_reach"
 			nn.append({"need": need, "name": str(need_words([need])[0]), "state": state})
