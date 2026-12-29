@@ -4,8 +4,6 @@ Kept up to date after every job, so it is right whenever you come back. **From v
 
 ## Waiting for you
 1. **High: offer A or B?** (HI1, FPS1). Pictures of both were sent on 29 December. My advice is A: faster, and only the soft shade in corners close by goes. Since then v1.539, v1.542 and v1.544 made High faster with the same picture, so leaving it as it is has become a fair choice too.
-2. **The food fix** (FOOD1, second half): yes or no? My advice: yes, with the coin left as it is.
-3. **The credits page:** Claude's line and yours, worded in the chat of 29 December. Nothing is changed until you say so.
 
 ## What your PC found (29 December)
 The PC chat runs the tests by itself; you need not do anything. All tables: `docs/reports/late-town-frames.md`.
@@ -107,6 +105,15 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **One person's day (DAY1):** at normal speed, click somebody who is walking. The camera goes with them, one line says what they are doing, and small rows above it say what they have done so far. When they go indoors you wait at the door. Esc, moving the map or a click elsewhere lets them go.
 - **No more long stops (FIRST1, part one):** in your late town press Map, then "all food": the numbers are there at once, the arrows follow, nearest first. Then the Cart road tool, and the card of a quarry house or a winemaker.
 - **Closing early (FIRST1):** open a town and close the game with the cross within the first 5 seconds. It should be gone within about 2 seconds.
+- **The credits (CRED1):** Menu, then the © beside the music: Adam first, then Claude, then its own ideas.
+- **Side by side (PAIR1):** early in the morning, look at a fisherman and his child on the way down to their boat; at 7 to 9 in a lane near the stalls.
+- **The hills come ready-made (BAKE1):** open a town and take the Cart road tool at once: the colours should be there without a wait.
+- **More kinds of food (FOOD1):** open the card of a fishing house: two or three kinds in the row Food. In a rich old town it can take up to two weeks, because the full larders are eaten first.
+- **Borgo as a program (EXE1):** open <https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777> while signed in to GitHub, go down to "Artifacts" and click **program** (there until 29 March). Right-click the download, "Extract All...", do the same with the zip inside it, open the folder `Borgo`, double-click `Borgo`. The first time Windows asks: "More info", "Run anyway". Your towns are the same ones. GitHub started it on a real Windows without a window: no errors, right folder for the saves. Not yet seen on your screen.
+- **Your guide (GUIDE1):** [docs/guide/README.md](../docs/guide/README.md): playing, copying your towns, 15 numbers to turn, going back a version, what to do when something breaks, starting a new helper. Tried with the test game; not tried on a real Windows or in the real GitHub Desktop.
+- **The new light (LIGHT1):** look at your town at 8:00, 12:00 and 16:00. The old light is one click away: Test tools, Look, "Light: before 30 December". Moving a slider or pressing F2 brings the new one back.
+- **"Say why" (WHY2):** open the card of a house that lacks something and click the orange line. In a town without stone or wood look at the free plots: a small sign says "No new homes". Point at the numbers at the top: the boxes say why.
+- **Lights on the water (FEAST1):** one evening in the third week of summer (week 7, 23, 39 ...), in a town with a church or chapel. **To see it today:** Test tools, Look, "Lights on the water: this evening", before six in the evening. The bell at about 18:24, the first light on the water at about 20:10, the walk home around midnight.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -238,6 +245,12 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.550, FPS2:** people farther off than about 80 m take their small steps a little less often (never more than about a dot from their true place); boats far off ride a simpler sea (at most 6 cm). Numbers: `data/movers.json`, `data/live_view.json`.
 - **DAY1:** carriers, shoppers, porters and fishermen are followed the whole day. A walk for water, to pick something or to sell belongs to a house, so only that errand is followed. No first names, moods or thoughts: the game does not know them. Numbers: `data/one_day.json`. With it a plain fault was mended: a fishing boat's man and child walk through the town in the clothes they wear aboard.
 - **FIRST1:** a number that is not known yet is an empty place for a moment, not a dash. On the Map the old arrows stay until the new ones are ready. How much is worked out in each picture: `picture_ms` in `data/track.json` and `data/cart_roads.json`.
+- **BAKE1:** after a change to the ground of an island, or to smooth, land, grade or cross in `data/cart_roads.json`: run `tools/bake_hills.gd` once, or a test fails. If a file does not fit, the game works the hill out itself.
+- **FOOD1:** Adam chose A: no higher upkeep, no change to tax. In the test game about 27 coin a day are left over from day 80, three weeks earlier than before; the coin check passes just inside its old limits.
+- **EXE1:** to make the program again from any version: first, once, Settings, General, Default branch: `main` (it is an old side branch now, and GitHub hides the button until then). Then Actions, Program, "Run workflow": it lands under Releases. Or without all that: double-click `make-borgo.cmd` in the Rio folder. The project keeps its name "Borgo Godot Test", because the folder of the saves is called after it. This session may not push tags, so it made no release itself.
+- **LIGHT1:** morning and noon are the numbers of the plan. Late was not tried there: the morning's, but with lighter shade (10, not 62), because the hill shades most towns by then. **If you kept slider numbers of your own, the game has forgotten them:** they belonged on top of the old light.
+- **WHY2:** when the game is not sure of a cause, it says nothing. A click never builds or chooses by itself. The sign hides while you place a building, draw a lane or work on terraces.
+- **FEAST1:** what it wants to be, and each decision: `claude/the-feast.md`. Only people who are at home that evening come. Boats stay at their moorings. `--everyfeast` makes every evening that evening, `--nofeast` switches it off.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -377,20 +390,24 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **DAY1:** at tight corners the camera can jump up to 0.7 m (4 of 13 walks tried); in the narrowest lanes it looks down steeply. Mules, carts and boats cannot be followed. Its cost was only measured in the cloud (0.14 to 0.37 thousandths of a second a picture). Older, not mended: a boat's man and child stand in one another at the boat for about 4 seconds.
 - **FIRST1:** still a stop on Adam's PC the first time: the Pier tool about 1 second, the boxes 0.2 to 0.5, saving 0.2 to 0.4. The second press of the Cart road tool in the biggest made town got a little slower (97 to 161 thousandths of a second). The last arrows of "all food" take about 4 seconds in the biggest town.
 - **FIRST1:** the mend went out before his PC tried it, because it is a plain fault and his PC was off. The way of closing on Windows itself is not tested.
+- **PAIR1:** in 2 of 34 test days the following camera still jumps (0.2 and 0.6 m). People of different houses can still overlap for a moment. Walks for water, to a stall or to pick something can still cut through the corner of a house: going round is possible and changes only which way these people are seen to walk. Offered, not built.
+- **FOOD1:** in the town of 271 families two days cost about 13 per cent more computing, mostly redrawing houses that grow sooner. Not yet timed on his PC.
+- **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at from 8:00 to 16:40: at 15:00 its shade is a little darker than before, at the other hours it is not. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
+- **WHY2:** the card of a house with several families gives the causes of the first family only, and with four families it is 845 points high, nearly the whole of a small screen. Opening the card of a house that lacks much takes 3 to 5 ms longer (measured in the cloud). The sign was not looked at in a late town.
+- **FEAST1:** people stand still once they are by the water; on narrow stairs some walk through one another; only two spots in a harbour have a real light. On that one evening it costs about 1 ms more of the processor (measured in the cloud). Not timed on his PC; the extra bell has not been heard by anyone.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
+- **Found by the newcomers, about rules, not mended:** the first day's food number is an estimate and can jump to 0% until the first sunrise. When a town reaches level 2, selling at the maker's door stops at once, so food and firewood can fall just then. The price of a home is not told when plots are approved.
+- **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). All four got stuck at the very first step, because the goal box names the wrong tool. **May I mend that, and let the goal box speak of what the town lacks instead of lemons?** Nothing is built for it.
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 - **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
-- **A question for you, about coin (FOOD1, second half; built, not in the game).** Families that make food eat only their own, so they never reach "2 or 3 kinds of food". It is mended on the branch `wt-food`, but it makes the town richer, so I did not put it in without you. In the test game coin passes 300 from day 75, not day 105, and at the end 33 coin a day are left over, not 27. The cause is tax: families with 80% of their needs pay 2 coin, not 1. **Also without this mend, a finished town of about 115 families earns some 30 coin a day with nothing left to buy.**
-  - **A.** Put the mend in and leave the coin as it is. (My advice; then one day decide what a finished town can spend on.)
-  - **B.** The mend, and a town costs a little more to run (0.6 for 0.5 a family above 20): 14 coin a day left over.
-  - **C.** The mend, and full tax only from 85% of needs: hardly anything piles up, but the test player's plan takes 161 days, not 83.
+- **What should a finished town spend its coin on?** (To tame it now: `crowd_extra` in `coin.json`, 0.6 or 0.8 for 0.5; measured with the new food rule: about 18 or 6 coin a day left over, not 27. See your guide.) You chose "A, more money" (FOOD1): the coin stays, and what it can buy is a talk for later. Nothing is built for it.
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
@@ -493,6 +510,17 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.551 | DAY1 | Opus 5.6, high | 31 / 144 | 3.7 | 1 | **366,000** |
 | v1.552 | FIRST1 | Opus 5.6, high | 36 / 188 | 5.5 | 1 | **365,000** |
 | v1.553 | FIRST1 | Opus 5.6, high | 6 / 35 | 1.0 | 1 | **280,000** |
+| v1.554 | CRED1 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
+| v1.555 | PAIR1 | Opus 5.6, medium | 20 / 165 | 3.0 | 1 | **366,000** |
+| v1.556 | BAKE1 | Opus 5.6, medium | 6 / 54 | 1.0 | 1 | 249,000 |
+| v1.557 | FOOD1 | Opus 5.6, medium | 8 / 67 | 1.2 | 1 | **274,000** |
+| v1.558 | EXE1 | Opus 5.6, medium | 10 / 84 | 1.4 | 1 | **278,000** |
+| no version | GUIDE1 | Opus 5.6, medium | 6 / 71 | 1.0 | 1 | **295,000** |
+| v1.559 | LIGHT1 | Opus 5.6, high | 8 / 108 | 2.3 | 1 | **337,000** |
+| not out yet | LIGHT2, step 1: the timing test | Opus 5.6, high | 8 / 81 | 1.0 | 1 | **257,000** |
+| no version | NEW1, four newcomers | Opus 5.6, medium | 31 / 197 | 7.6 | 1 | 241,000 |
+| v1.560 | WHY2 | Opus 5.6, high | 20 / 93 | 3.3 | 1 | **365,000** |
+| v1.561 | FEAST1 | Opus 5.6, high | 23 / 155 | 2.9 | 1 | **357,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -568,4 +596,11 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.547 | The town's book, second version | [a middle year, a year's end](../docs/progress/adam-feedback-2026-12-28/booktwo-middle-year-and-years-end.jpg) | A page a little longer, so that a full year fits |
 | v1.551 | One person's day | [in a lane](../docs/progress/adam-feedback-2026-12-28/day1-lane.jpg), [on the stairs](../docs/progress/adam-feedback-2026-12-28/day1-stairs.jpg), [waiting at the door](../docs/progress/adam-feedback-2026-12-28/day1-door.jpg), [the evening, with the day's rows](../docs/progress/adam-feedback-2026-12-28/day1-end.jpg) | A calmer camera at tight corners |
 | v1.552 | The Map's "all food": numbers first, then the arrows | [first moment and a little later](../docs/progress/adam-feedback-2026-12-29/stops1-map.jpg) | Nothing |
+| v1.554 | The credits page | [the top of it](../docs/progress/adam-feedback-2026-12-30/credits.jpg) | Nothing |
+| v1.555 | People walk side by side | [before and now](../docs/progress/adam-feedback-2026-12-28/pair1-side-by-side.jpg) | A little less even, so that they look less drilled |
+| v1.557 | The Food row of a fishing house | [before and now](../docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg) | Nothing |
+| v1.558 | The program's picture (icon): the game's own house | [the picture](../godot/ui/borgo.png) | Another house, or the harbour |
+| v1.559 | The light by day | [the whole day](../docs/progress/adam-feedback-2026-12-30/light1-the-day.jpg), [morning](../docs/progress/adam-feedback-2026-12-30/light1-morning-8.jpg), [noon](../docs/progress/adam-feedback-2026-12-30/light1-noon.jpg), [late](../docs/progress/adam-feedback-2026-12-30/light1-late-1640.jpg) | A little more colour in the morning, for the sea |
+| v1.560 | "Say why": the sign over free plots, the lines on the card | [sign](../docs/progress/adam-feedback-2026-12-30/why-homes.jpg), [card](../docs/progress/adam-feedback-2026-12-30/why-card.jpg), [click](../docs/progress/adam-feedback-2026-12-30/why-click.jpg), [upgrade](../docs/progress/adam-feedback-2026-12-30/why-ready.jpg) | The calm sign ("Next home 0/1") may come and go too often in a town short of stone |
+| v1.561 | Lights on the water | [on the water](../docs/progress/adam-feedback-2026-12-30/feast-5-on-the-water.jpg), [the bay](../docs/progress/adam-feedback-2026-12-30/feast-3-the-bay-from-above.jpg), [the quay](../docs/progress/adam-feedback-2026-12-30/feast-4-on-the-quay.jpg), [the walk home](../docs/progress/adam-feedback-2026-12-30/feast-6-the-walk-home.jpg) | People who move a little while they stand; a hand that sets the light down |
 <!-- looks rows end -->

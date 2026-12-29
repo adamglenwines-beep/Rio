@@ -88,7 +88,7 @@ const FIELD := [
 	# what the drawings were last made from: empty, so all of it is drawn afresh
 	"_spots", "_spots_for", "_spots_frame", "_spots_no", "_spots_n", "_spots_lanes",   # (FPS2: the heights kept for the ways)
 	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
-	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
+	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_ready_lack", "_ready_told", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
 ]
 
@@ -114,6 +114,8 @@ static func strip(f: PlotField) -> void:
 		f.deliver_view.forget()
 	if f.one_day != null:                                     # DAY1
 		f.one_day.forget()
+	if f.feast != null:                                       # FEAST1
+		f.feast.forget()
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
