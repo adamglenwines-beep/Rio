@@ -1,6 +1,7 @@
 class_name Music
 extends Node
 ## N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
+## MUS2: the first piece is a chance one, then down the list and round again: each has its turn before one comes back.
 ## Numbers and the list: data/music.json. Who plays: data/credits.json and godot/music/. It reads the clock only to know of a pause.
 
 const FILE := "user://sound.json"
@@ -24,6 +25,9 @@ func _init() -> void:
 		if kept is Dictionary:
 			on = bool(kept.get("on", on))
 			volume = clampf(float(kept.get("volume", volume)), 0.0, 1.0)
+	if bool(cfg.chance_start):               # (real chance, not the seed's: another piece each time he plays)
+		_rng.randomize()
+		at = _rng.randi() % (cfg.pieces as Array).size()
 	_rng.seed = int(cfg.seed)
 	quiet = float(cfg.first_wait)
 	player = AudioStreamPlayer.new()

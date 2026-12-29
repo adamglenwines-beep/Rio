@@ -18,6 +18,7 @@ extends RefCounted
 static var cfg := {}
 static var off := false                # --nolivefish
 static var towns := {}                 # town id -> T
+static var moments := 0                # FPS2: goes up with each moment of a live day that is worked out: whoever is under way can only have changed then
 static var plans := 0                  # H1: goes up when any town's plan changes (the boats read their landings again)
 
 
@@ -567,6 +568,7 @@ static func _go_on(T: Dictionary, t: float, D: LiveDay = null) -> bool:
 
 ## RC3: one moment of the day with Real carrying. O11 step 1: only where something has changed since the last one (D, LiveDay).
 static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
+	moments += 1
 	var P: Dictionary = T.plan
 	var day := int(T.day)
 	D.new_moment()
@@ -1209,7 +1211,6 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 		var there := t + _hours(float(pick.eff), "person", t)
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
 			"left": t, "arrive": there, "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
-		OneDay.note(T, T.loads[-1])
 		D.sent(there)
 		D.family_changed(f)
 		gone += 1
@@ -1371,7 +1372,6 @@ static func set_off(T: Dictionary, items: Array, from: String, to: String, eff: 
 	var ld := {"id": _id(T), "who": who, "carrier": carrier, "n": _sum(items), "items": items, "from": from, "to": to, "left": t, "arrive": arrive, "eff": eff}
 	ld.merge(more)
 	T.loads.append(ld)
-	OneDay.note(T, ld)                                         # (DAY1: for somebody's day so far; no rule reads it)
 
 
 ## A load has come to where it was going. Returns whether it goes on: a family on its way home from the stall, or somebody whose store house is gone.
