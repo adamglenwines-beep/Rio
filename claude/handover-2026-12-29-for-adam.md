@@ -115,6 +115,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **"Say why" (WHY2):** open the card of a house that lacks something and click the orange line. In a town without stone or wood look at the free plots: a small sign says "No new homes". Point at the numbers at the top: the boxes say why.
 - **Lights on the water (FEAST1):** one evening in the third week of summer (week 7, 23, 39 ...), in a town with a church or chapel. **To see it today:** Test tools, Look, "Lights on the water: this evening", before six in the evening. The bell at about 18:24, the first light on the water at about 20:10, the walk home around midnight.
 - **Scaffolding (FAULTS4):** save while a house is being made bigger, load again: the scaffolding is as high as the house. Round a cottage it ends just above the eaves.
+- **The window (WINDOW1):** open the town's book, click the small shuttered window at the top left of the page, move the map, click "This is my window". One picture a season from then on. **The book (BOOK3):** drawings appear by themselves; "A copy to print" at the foot of the page writes a PDF.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -252,6 +253,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT1:** morning and noon are the numbers of the plan. Late was not tried there: the morning's, but with lighter shade (10, not 62), because the hill shades most towns by then. **If you kept slider numbers of your own, the game has forgotten them:** they belonged on top of the old light.
 - **WHY2:** when the game is not sure of a cause, it says nothing. A click never builds or chooses by itself. The sign hides while you place a building, draw a lane or work on terraces.
 - **FEAST1:** what it wants to be, and each decision: `claude/the-feast.md`. Only people who are at home that evening come. Boats stay at their moorings. `--everyfeast` makes every evening that evening, `--nofeast` switches it off.
+- **BOOK3 and WINDOW1 went out together** (v1.563), because one is built on the other. At most four drawings a year and one at its end; hunger, a family that left and a house taken down are never drawn. The window's pictures are in colour, without drifting cloud shadows, and nothing is announced.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -396,6 +398,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at from 8:00 to 16:40: at 15:00 its shade is a little darker than before, at the other hours it is not. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
 - **WHY2:** the card of a house with several families gives the causes of the first family only, and with four families it is 845 points high, nearly the whole of a small screen. Opening the card of a house that lacks much takes 3 to 5 ms longer (measured in the cloud). The sign was not looked at in a late town.
 - **FEAST1:** people stand still once they are by the water; on narrow stairs some walk through one another; only two spots in a harbour have a real light. On that one evening it costs about 1 ms more of the processor (measured in the cloud). Not timed on his PC; the extra bell has not been heard by anyone.
+- **v1.563:** neither the drawing nor the taking of the window's picture was timed on his PC: a short stutter once a season would come from there. A town on a far island can be drawn without its terrace walls (the mend is half made, on `wt-book3`). The seasons look alike in the window, since the hills do not change with them.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -524,6 +527,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.560 | WHY2 | Opus 5.6, high | 20 / 93 | 3.3 | 1 | **365,000** |
 | v1.561 | FEAST1 | Opus 5.6, high | 23 / 155 | 2.9 | 1 | **357,000** |
 | v1.562 | FAULTS4 | Opus 5.6, medium | 7 / 76 | 1.2 | 1 | **298,000** |
+| v1.563 | WINDOW1 | Opus 5.6, high | 53 / 243 | 7.0 | 1 | **369,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
