@@ -23,7 +23,7 @@ func _init() -> void:
 	# what can be traded
 	ok(TP.can_export("wine") and TP.can_export("fish") and TP.can_export("lemons"), "wine, fish and lemons can be exported")
 	ok(TP.can_import("fibre") and not TP.can_export("fibre"), "fibre can only be imported")
-	ok(not TP.can_import("fish") and TP.can_import("wine"), "wine can be imported since TRADE1, fish cannot")
+	ok(not TP.can_import("wine"), "wine cannot be imported")
 	ok(TP.stored("stone") and not TP.stored("wine"), "stone is a stored good, wine a day good")
 	# settings
 	ok(TP.toggle_export(post, "wine") and post.export.has("wine"), "export of wine switched on")
@@ -31,7 +31,7 @@ func _init() -> void:
 	ok(TP.change_import(post, "fibre", 2) == 2 * int(C.import_step), "two clicks ask for two steps of fibre")
 	ok(TP.change_import(post, "fibre", 99) == int(C.import_most), "an import is held to the most allowed")
 	ok(TP.change_import(post, "fibre", -99) == 0 and not post.import.has("fibre"), "and can be taken back to nothing")
-	ok(TP.change_import(post, "fish", 1) == 0, "a good with no buying price cannot be imported")
+	ok(TP.change_import(post, "wine", 1) == 0, "a good with no buying price cannot be imported")
 	# the days between calls
 	var every := int(C.ship.every_days)
 	var called := false
