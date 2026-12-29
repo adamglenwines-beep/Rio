@@ -14,7 +14,9 @@
   "red": [0.82, 0.24, 0.18, 0.40],
   "cell": 2,
   "piece": 64,
-  "lift": 0.35
+  "lift": 0.35,
+  "picture_ms": 15.0,
+  "picture_about": "Tool stops (29 Dec 2026): how many ms of each picture may go into laying the shading, when the tool is picked or something was built. What is nearest to the middle of the picture comes first."
  },
  "words": {
   "climb": "Too steep for a cart: this stretch climbs 1 m in %.1f m (the red part). A cart road may climb 1 m in 5 m at most. Go across the slope instead of up it.",
