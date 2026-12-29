@@ -1,12 +1,8 @@
-extends RefCounted
+extends "res://tests/qa/why_town.gd"
 ## WHY2 (30 Dec 2026): a new small town with the troubles a first-time player met (28 to 29 Dec 2026): food that "did not reach" although it was bought, no wood store, no stone for the next home, houses that want
 ## to move up without lime. Prints what the game knows and what it says of it. No window needed.
 ##   godot --headless --path godot -- --play --qa=res://tests/qa/why_small.gd
 const QA := preload("res://tests/qa/qa.gd")
-const STEPS := [{"do": "place", "kind": "fountain", "at": [66, -66]}, {"do": "lane", "pts": [[72, -58], [86, -58], [93, -46], [95, -28], [92, -8], [92, 12]]},
-	{"do": "brush", "free": 6, "pts": [[74.0, -51.5], [74.0, -64.5], [78.0, -51.5], [78.0, -64.5], [82.0, -51.5]]}]
-var f: PlotField
-var fs: FreshStart
 var fails := 0
 
 
@@ -58,33 +54,6 @@ func said(part: String) -> bool:
 
 func make(use: String, near: Array) -> String:
 	return await fs._do({"do": "function", "trade": use, "near": near, "keep_plain": 0})
-
-
-func without(need: String) -> Array:
-	return (f.fams_by.get(0, []) as Array).filter(func(fam): return fam.needs.has(need) and not bool(fam.needs[need].met))
-
-
-static func start(m) -> FreshStart:
-	var f: PlotField = m.field
-	Play.ready()
-	Play.cfg["autosave"] = false
-	PlotDraw.mode = "off"                                     # (plots are suggested and approved with the brush here: no clicks)
-	Suggest.mode = "every"
-	f.refresh()
-	Growth.speed = "slow"
-	var fs := FreshStart.new()
-	FreshStart.ready()
-	Play.ready()
-	fs.field = f
-	fs.quiet = true
-	f.new_game()
-	return fs
-
-
-func hours(n: float) -> void:
-	var step := float(Coin.cfg.rent.every_seconds) / 480.0
-	for i in int(n * 20.0):
-		f._play_tick(step)
 
 
 func say(what: String) -> void:
