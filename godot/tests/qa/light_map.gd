@@ -64,6 +64,10 @@ func run(m) -> void:
 	tree = m.get_tree()
 	began = Time.get_ticks_msec()
 	short = QA.has("short")                                  # (a machine without a graphics card: only that it runs)
+	if not short:                                            # (should anything get stuck: his PC is not kept busy for the 45 minutes that run.ps1 would wait)
+		tree.create_timer(QA.arg("most", "720").to_float(), true, false, true).timeout.connect(func():
+			print("PC test: light: STOPPED: it took too long; what is printed so far may still be read")
+			tree.quit())
 	var vp: Viewport = m.get_viewport()
 	rid = vp.get_viewport_rid()
 	Play.cfg["autosave"] = false
@@ -93,6 +97,7 @@ func run(m) -> void:
 	var spot := Vector3(well.x, maxf(0.0, m.cam.ground_h(well.x, well.y)), well.y)
 	var shot := QA.arg("shot")
 	var tables := []
+	var rounds := int(QA.arg("rounds", "1" if short else "4"))
 	for v in QA.arg("views", "usual,close").split(","):
 		var dist: float = {"usual": 60.0, "close": 22.0, "high": 120.0}[v]
 		m.cam.set_view({"target": spot, "yaw": 75.0 if v != "close" else _clear_side(spot, dist), "pitch": -36.0, "dist": dist, "fov": 45.0})
@@ -110,12 +115,14 @@ func run(m) -> void:
 		_find()
 		await _warm(["A", "B", "C", "D", "E"], v)
 		await _proof(v, shot)
-		tables += await _turns(v, "a pause", ["A", "B", "C", "D", "E"], 1 if short else 4, 0.0 if short else 1.5)
+		tables += await _turns(v, "a pause", ["A", "B", "C", "D", "E"], rounds, 0.0 if short else 1.5)
 		Engine.time_scale = 1.0
 		Growth.speed = "slow"
-		tables += await _turns(v, "played at 1x", ["A", "B", "C"], 1 if short else 4, 0.0 if short else 3.0)
+		tables += await _turns(v, "played at 1x", ["A", "B", "C"], rounds, 0.0 if short else 3.0)
 		Growth.speed = "paused"
+	print("PC test: light: lit or not, these do not read the map (kinds of material): %s" % str(others))      # (stalls, service buildings, boats, people, plants, the sea)
 	for l in tables: print(l)
+	if tables.is_empty(): _fault("nothing was measured")
 	print("PC test: light: %s" % ("everything was as expected: the numbers count" if faults == 0 else "%d THINGS WERE NOT AS EXPECTED (see above): THE NUMBERS DO NOT COUNT" % faults))
 	print("PC test: light: done after %d s" % ((Time.get_ticks_msec() - began) / 1000))
 	Engine.time_scale = 1.0
@@ -321,18 +328,21 @@ func _proof(v: String, shot: String) -> void:
 	var b2 := await _photo("B")
 	RenderingServer.global_shader_parameter_set(&"lm_tex", maps[0])
 	var b3 := await _photo("B")
+	RenderingServer.global_shader_parameter_set(&"lm_sky", Vector4(6, 0, 6, 0))      # (a strong pink sky: whatever turns pink reads the map)
+	var pink := await _photo("B")
+	RenderingServer.global_shader_parameter_set(&"lm_sky", sky_light)
 	var c := await _photo("C")
 	var d := await _photo("D")
 	var a2 := await _photo("A")
-	print("PC test: light: PROOF %s | other numbers in the map: %.0f %% of the picture changes%s | the map put back: %.2f %% | map against no map (no corners): %.0f %% | dark corners alone, with the map: %.0f %%, without: %.0f %% | as it was, again: %.2f %%" % [
-		v, _other(b, b2), "" if _other(b, b2) > 20.0 else " THE MAP IS NOT READ: THROW THIS TEST AWAY", _other(b, b3), _other(b, c), _other(b, d), _other(a, c), _other(a, a2)])
+	var reads := _other(b, pink)
+	if reads < 10.0 or _other(b, b2) < 5.0: _fault("the map is hardly read")
+	print("PC test: light: PROOF %s | a pink sky in the map: %.0f %% of the picture turns pink, so it reads the map | other numbers in the map: %.0f %% changes | the map put back: %.2f %% | map against no map (no corners): %.0f %% | dark corners alone, with the map: %.0f %%, without: %.0f %% | as it was, again: %.2f %%" % [
+		v, reads, _other(b, b2), _other(b, b3), _other(b, c), _other(b, d), _other(a, c), _other(a, a2)])
 	if shot != "":
 		a.save_jpg(shot.replace(".jpg", "-%s-A.jpg" % v), 0.88)
 		b.save_jpg(shot.replace(".jpg", "-%s-B.jpg" % v), 0.88)
-		if QA.has("proof"):                                    # (what reads the map: strong pink)
-			RenderingServer.global_shader_parameter_set(&"lm_sky", Vector4(6, 0, 6, 0))
-			(await _photo("B")).save_jpg(shot.replace(".jpg", "-%s-pink.jpg" % v), 0.88)
-			RenderingServer.global_shader_parameter_set(&"lm_sky", sky_light)
+		pink.save_jpg(shot.replace(".jpg", "-%s-pink.jpg" % v), 0.88)
+		if QA.has("proof"):
 			c.save_jpg(shot.replace(".jpg", "-%s-C.jpg" % v), 0.88)
 			a2.save_png(shot.replace(".jpg", "-%s-A2.png" % v))
 			a.save_png(shot.replace(".jpg", "-%s-A.png" % v))
@@ -368,7 +378,7 @@ func _turns(v: String, how: String, ways: Array, rounds: int, secs: float) -> Ar
 	var noise := 0.0
 	var done := 0
 	for r in rounds:
-		if not short and Time.get_ticks_msec() - began > 390000:     # (a town must be done in about 7 minutes, loading and all)
+		if not short and Time.get_ticks_msec() - began > 480000:     # (a town takes about 7 minutes, loading and all; it takes longer only while the card's programs are made for the first time)
 			print("PC test: light: %s, %s: round %d left out: no time left" % [v, how, r + 1]); break
 		var order: Array = ways.slice(1)
 		if r % 2 == 1: order.reverse()
