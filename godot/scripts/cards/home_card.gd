@@ -469,17 +469,18 @@ func _upgrade() -> void:
 		point(b, "up", _up_box, 0.0, not ready)
 
 
-## WHY2: on the dark bar, at its right: the pictures of what is missing.
+## WHY2: on the dark bar, at its right: the pictures of the goods that are missing (the needs that are not met stand above, each with its cause).
 func _missing(b: Button) -> void:
-	var row := CardKit.row(b, 4)
+	var row := CardKit.row(b, 2)
 	row.name = "Missing"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE, 10)
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	row.alignment = BoxContainer.ALIGNMENT_END
+	var goods: Array = (F.upgrade.get("costs", []) as Array).map(func(c): return str(c.key))
 	for r in HomeFacts.price(f, h, F, fams):
-		if int(r.have) < int(r.need) and row.get_child_count() < 4:
-			CardKit.picture(row, str(r.pic), 30)
+		if int(r.have) < int(r.need) and goods.has(str(r.key)) and row.get_child_count() < 4:
+			CardKit.picture(row, str(r.pic), 26)
 	if row.get_child_count() > 0:
 		CardKit.picture(row, CardKit.mark("cross", "bad", 18), 18)
 		row.move_child(row.get_child(-1), 0)

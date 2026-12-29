@@ -126,6 +126,17 @@ func _small() -> void:
 	ui._bar_click("stuck")                                   # one click on the sign: where does it take him?
 	await _frames(6)
 	await _snap("6-clicked")
+	f.close_picker()
+	var new_: Array = T.without("food")
+	await _card("10-newcomer", str(new_[-1].house), "need_food")
+	var D := Records.today
+	while Records.today == D:                                 # (the week with the newcomers is written down)
+		T.hours(0.5)
+	f.set_tool("select")
+	f.game_ui.production.open("fish")
+	await _frames(6)
+	await _snap("11-production")
+	f.game_ui.production.close()
 	await fs._do({"do": "function", "trade": "quarry", "near": [78, -56], "keep_plain": 0})
 	f.refresh(false)
 	Towns.book(0).stock = {"stone": 20, "wood": 40}
