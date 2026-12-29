@@ -57,6 +57,13 @@ func _process(_delta: float) -> void:
 	if _after < int(cfg.after):                                # (the first pictures wait for programs of their own: these come behind them)
 		return
 	if not _left.is_empty():
+		if _nodes.is_empty():                                    # (from the first lamp on, every thing needs one program more, for the shadows of lamps: so a lamp comes first. It is dark, 1 cm wide and under the sea)
+			var l := OmniLight3D.new()
+			l.light_energy = 0.0
+			l.omni_range = 0.01
+			l.position = Vector3(0.0, -900.0, 0.0)
+			_nodes.append(l)
+			add_child(l)
 		var t0 := Time.get_ticks_usec()
 		var until := t0 + int(float(cfg.ms) * 1000.0)
 		while not _left.is_empty() and Time.get_ticks_usec() < until:
