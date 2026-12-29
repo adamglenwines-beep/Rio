@@ -47,6 +47,16 @@ func _init() -> void:
 					for sides: String in Shape.SIDES:
 						_one(n, go, wide, sides, big)
 	print("what fits, of those tried: ", counts)
+	S.half = 0.9
+	for case_: Array in [[0.5, "", "house"], [0.0, "", "own"], [-0.3, "window", ""]]:      # a house beside the stairs: 0.5 m off with a blank wall, none, with a window 0.3 m off
+		var F := Shape.make(Vector2(3, 4), Vector2(0, 1), 10 * float(S.rise), "straight", S, down, func(_p): return 0.0)
+		F["shape"] = {"go": "straight", "wide": "normal", "sides": "wall"}
+		var around := {"clash": func(_q, _e) -> String: return "", "house": func(_from, out: Vector2, _t, _top) -> float: return float(case_[0]) if out.x > 0.5 else 0.0}
+		var no := X.settle(F, "arch", land.bind(F), around)
+		ok("a house at %.1f: %s" % [case_[0], case_[1]], no.arch == case_[1], str(no))
+		if case_[1] == "":
+			var e: Dictionary = F.arch.ends.filter(func(q): return (F.arch.x as Vector2).x * float(q.sd) > 0.0)[0]
+			ok("... its side there", e.kind == case_[2] and (e.kind != "house" or absf(float(e.x1) - float(e.edge) - 0.5) < 0.01), str(e))
 	Own.reset()
 	Own.add({"on": "terrace", "at": Vector2(1.5, 2), "in": Vector2(0, 1), "stone": 3, "parts": {"0": 3}, "town": 0, "shape": {"go": "left", "wide": "normal", "sides": "wall", "with": "pots,arch", "arch_at": "1:1.38:0.00:0.41"}})
 	Own.add({"on": "pad", "at": Vector2(9, 2), "in": Vector2(0, 1), "stone": 3, "parts": {}, "town": 0, "shape": {"go": "l_left", "wide": "normal", "sides": "wall", "n1": 3}})

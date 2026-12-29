@@ -282,3 +282,47 @@ func _new() -> void:
 	f.new_game() if f.has_method("new_game") else m.new_game()
 	await frames(20)
 	ok(f.stairs().Own.made.is_empty() and Step.list.is_empty() and f.stairs().plan.auto() and f.stairs().plan.want == "" and f.find_children("ArchMass", "", true, false).is_empty(), "a new game has none, and nothing stays picked")
+
+
+func _ramp() -> void:                                            # with pots and a lamp: a ramp, and steps again with both; with an arch: never
+	with_ = "pots,lamp"
+	await super()
+	Step.at_once()
+	with_ = "arch"
+	for kind in spots:
+		var all := fitting(kind, shape("straight", "grand", "wall")).filter(func(F): return F.has("arch"))
+		if all.is_empty():
+			continue
+		f.stairs().build(all[0])
+		await calm()
+		var R := f.ramps().flights().filter(func(x): return x.of == "own") as Array
+		var o: Dictionary = f.ramps().offer(R[0]) if not R.is_empty() else {}
+		ok(str(o.get("why", "")) == str(Shape.cfg().words.ramp_arch), "%s: with an arch no ramp: %s" % [kind, o.get("why", "it offers one")])
+		await wipe()
+
+
+## The wall of a house beside the stairs: found where it is blank, refused at a window or a door. Every wall of the town is asked, half a metre before it, at each of its bays and between them.
+func _houses() -> void:
+	var t: float = X.cfg.arch.thick if not X.cfg.is_empty() else 0.9
+	var n := {"blank": 0, "open": 0, "wrong": 0}
+	for h in f.plots.houses:
+		var node: Node = f.house_nodes.get(h.key)
+		if node == null or not node.has_meta("info"):
+			continue
+		var walls: Array = node.get_meta("info").walls
+		for i in mini(walls.size(), (h.local as Array).size()):
+			var w: Dictionary = f._wall(h, i)
+			var u := t
+			while u < float(w.len) - t:
+				var p: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.5
+				if not f.plots.houses.any(func(o): return not is_same(o, h) and (o.c as Vector2).distance_to(p) < 9.0):       # (else that one's wall may be nearer)
+					var g: float = f.stairs()._house_beside(p, -(w.out as Vector2), t, 4.0)
+					var near := INF
+					for bay in walls[i].bays:
+						if str(bay.ground) != "plain" or (bay.get("upper", []) as Array).any(func(k): return str(k) != "plain"):
+							near = minf(near, absf(float(bay.u) - u))
+					n["blank" if g > 0.0 else "open"] += 1
+					if g == 0.0 or g > 0.0 and near < t * 0.5 + float(X.cfg.arch.window) * 0.5 + 0.3 or g < 0.0 and near > 2.2:
+						n.wrong += 1
+				u += 0.5
+	ok(n.wrong == 0 and n.blank > 0 and n.open > 0, "the walls of houses by themselves: %s" % n)
