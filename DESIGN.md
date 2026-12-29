@@ -825,6 +825,7 @@ When something is wrong, the game names the real cause where the player looks, a
 - **One short line, and no new box.** In the house card it stands under the name of the need that is not met. In the boxes under the numbers at the top it is one line more. In the list "Cannot go on" it is the line itself.
 - **Only what is certain.** The finder of the first cause (`scripts/first_cause.gd`) works it out; when it is not sure, nothing is said.
 - **The list tells of now.** It was yesterday's record: it came a day late, and stayed a day after the fault was mended. Only boats and outposts, which are counted once a day, still come from yesterday.
+- **One answer to one question.** Two places that speak of the same thing say the same: the stock in the Production screen is the stock in the top bar, a house that is paid for "waits for its goods" everywhere, and families who moved in today are not counted as a shortage of fishers.
 - **A click goes to the cure.** The building is put in hand, or the camera goes to the place, or a free home opens with the square of the missing work marked. It never builds or chooses anything by itself.
 - **It counts nothing and changes nothing.** The cause is worked out when a card or a box opens, never while nobody looks.
 - Words and clicks `godot/data/why.json`, rules `godot/scripts/cards/why_go.gd`.
