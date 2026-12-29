@@ -36,12 +36,9 @@ static func _ground() -> Dictionary:
 	return _gr
 
 
-static func ready(name := "") -> bool:
+static func ready(name := "capraia") -> bool:
 	if n > 0:
 		return true
-	if name == "":                                            # CT1: the land this game stands on (scripts/lands.gd): Capraia, or another in its place
-		Lands.ready()
-		name = Lands.home
 	var home := _load(name, {})
 	if home.is_empty():
 		return false
@@ -60,14 +57,13 @@ static func ready(name := "") -> bool:
 		sea = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if bool(sea.get("on", true)) and not only_home:
 			for e in sea.get("islands", []):
-				if str(e.name) == name or str(e.name) == str(sea.home):   # (CT1: another land lies where Capraia lies)
+				if str(e.name) == name:
 					continue
 				var s := _load(str(e.name), e.get("stand_in", {}))
 				if s.is_empty():
 					continue
 				s["at"] = Vector2(e.at[0], e.at[1])
 				isles.append(s)
-		sea["home"] = name
 	for i in isles.size():
 		isles[i]["shift"] = [_shift(i, 0), _shift(i, 1)]
 	return true

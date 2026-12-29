@@ -76,9 +76,6 @@ var _courses := []                # K2: courses of boats that have landed (the f
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/fresh_start.json"))
-		var other := "res://data/fresh_start_%s.json" % Lands.home  # CT1: another land has its own plan
-		if Lands.other() and FileAccess.file_exists(other):
-			cfg.merge(JSON.parse_string(FileAccess.get_file_as_string(other)), true)
 
 
 ## C1: a flag of a list that is among the game's flags ("" = none; "--shots" is also "--shots=<folder>").
