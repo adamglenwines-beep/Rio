@@ -280,7 +280,7 @@ func _whys() -> Dictionary:
 		return out
 	var facts := WhyFacts.of(f, tid)
 	for need in fams[0].needs:
-		var L := WhyGo.line(f, tid, FirstCause.of(facts, fams[0], str(need)), str(need))
+		var L := WhyGo.line(f, tid, WhyGo.cause(facts, fams[0], str(need)), str(need))
 		if not L.is_empty():
 			out[str(need)] = L
 	return out
@@ -488,7 +488,7 @@ func _missing(b: Button) -> void:
 func _approve() -> void:
 	var why: String = f.approve_upgrade(id)
 	if f.game_ui:
-		f.game_ui.toast(str(Upgrades.cfg.words.started if BuildingWorks.has(id) else Upgrades.cfg.words.moved) if why == "" else why)
+		f.game_ui.toast(Upgrades.said(id) if why == "" else why)
 	f._fill_picker()
 
 

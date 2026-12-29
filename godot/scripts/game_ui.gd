@@ -180,6 +180,7 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
+	ProdFacts.held = _held_now                             # WHY2
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -2439,5 +2440,10 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 
 
 ## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
+func _held_now(tid: int, key: String) -> int:
+	var b: Dictionary = Towns.book(tid) if Towns.on else {"stock": Trades.stock, "purse": Coin.purse}
+	return int(b.purse) if key == "coin" else int(b.stock.get(key, 0))
+
+
 func _fix_facts(tid: int) -> Dictionary:
 	return WhyFacts.of(field, tid) if is_instance_valid(field) else {}

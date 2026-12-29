@@ -1234,6 +1234,9 @@ func card_tabs(h: Dictionary) -> Dictionary:
 				two = str(P.own_catch)
 			else:
 				two = str(P.no_stall)
+				if WhyGo.new_here(LT, fk) and services.any(func(s): return int(s.get("town", 0)) == tid and HomeFacts.kinds_for("food", "").has(str(s.kind))):   # WHY2: there is one: they came after the day's shopping was planned
+					WhyGo.ready()
+					two = str(WhyGo.cfg.words.new)
 			blk.lines.append({"who": str(P.shopper), "words": two, "walk": two_walk, "more": more})
 			var ate := str((LT.get("ate_food", {}) as Dictionary).get(fk, "")).replace("_", " ")
 			if ate == "" and (LT.get("fed", {}) as Dictionary).has(fk):

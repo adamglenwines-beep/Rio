@@ -51,7 +51,7 @@
   "ate_other": {"words": "They ate something else lately"}
  },
  "food": {
-  "served": "Bought: eaten at sunrise", "no_maker": "Nobody brings in food yet", "few_makers": "Too little food for everybody"
+  "served": "Bought: eaten at sunrise", "new": "Moved in today: eats tomorrow", "no_maker": "Nobody brings in food yet", "few_makers": "Too little food for everybody"
  },
  "food_trades": ["fishing", "anchovy", "shellfish", "lemon_grower"],
  "buttons": {"place": "Build %s", "work": "Choose a %s family", "at": "Go there", "lane": "Draw a lane", "good": "Open production"},
@@ -61,5 +61,5 @@
  },
  "rests": {"door": "%d %s lie here: no %s yet"},
  "families": "%d families: %s", "family": "1 family: %s",
- "words": {"choose": "Click the %s square to give this house that work.", "no_house": "No free home can be a %s family yet.", "tip": "Click to go there."}
+ "words": {"choose": "Click the %s square to give this house that work.", "no_house": "No free home can be a %s family yet.", "tip": "Click to go there.", "new": "Moved in today, shops from tomorrow"}
 }

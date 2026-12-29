@@ -154,6 +154,26 @@ func run(m) -> void:
 	f.choose_function("quarry")
 	ok(f.bar_facts(0).homes.go.get("do", "") == "at", "now a click goes to the quarry family: %s" % str(f.bar_facts(0).homes.go))
 	# find 2: firewood
+	# another first-time player's town (30 Dec 2026): three answers for one hunger of families who had only just come
+	f.refresh(false)
+	var fresh := without("food").filter(func(q): return WhyGo.new_here(LiveFish.towns[0], "%s/%d" % [q.house, q.floor]))
+	ok(not fresh.is_empty() and fresh.size() == without("food").size(), "%d families came today and have no food yet" % fresh.size())
+	if not fresh.is_empty():
+		ok(lines(card(str(fresh[0].house))).Food.text == "Moved in today: eats tomorrow", "the card says so: %s" % str(lines(card(str(fresh[0].house))).Food.text))
+		var said := []
+		var hh: Array = f.plots.houses.filter(func(h): return f.house_id(h) == str(fresh[0].house))
+		var tabs: Dictionary = f.card_tabs(hh[0])
+		for k in tabs:
+			for blk in tabs[k] if tabs[k] is Array else []:
+				for one in blk.get("lines", []) if blk is Dictionary else []:
+					said.append(str(one.words))
+		ok(said.has("Moved in today, shops from tomorrow") and not said.any(func(w): return w.contains("No food stall")), "so does the family's box, and not 'No food stall to shop at': %s" % str(said))
+		for key in ["fish", "food"]:
+			var R := {"key": key, "short": fresh.size(), "made": 14.0, "want": 9.0, "stopped": false, "store": 8.0}
+			ok(str(ProdFacts.mend([0], R).get("words", "")) == "They moved in today", "the Production screen, %s: no more fishers for that: %s" % [key, str(ProdFacts.mend([0], R))])
+	var row: Dictionary = ProdFacts.rows([0], ["wood", "coin"])[0]
+	var shown: Dictionary = ProdFacts.rows([0], ["wood", "coin"])[1]
+	ok(int(row.store) == int(Towns.book(0).stock.get("wood", 0)) and int(shown.store) == int(Towns.book(0).purse), "in store: the same as the bar at the top: wood %d, coin %d" % [row.store, shown.store])
 	Towns.book(0).stock = {"stone": 20, "wood": 40}
 	i = 0
 	while without("fuel").is_empty() and i < 200:                # (the woodcutter warms so many at his own door; then more families come)
@@ -202,5 +222,12 @@ func run(m) -> void:
 			ok(f.tool == "place" and f.place_kind == "lime_kiln", "which has the lime kiln in hand")
 		Towns.book(0).stock["lime"] = 50
 		ok(f.ready_words().contains("ready to upgrade"), "with lime: %s" % f.ready_words())
+		var up := str(Upgrades.ready.keys()[0]) if not Upgrades.ready.is_empty() else ""
+		if up != "" and BuildingWorks.on():
+			Towns.book(0).purse = 500
+			var why: String = f.approve_upgrade(up)
+			ok(why == "" and BuildingWorks.has(up) and not BuildingWorks.supplied(up) and Upgrades.said(up) == "Paid. The goods are on their way to the house.", "paid, and its goods are still to be carried: %s %s" % [why, Upgrades.said(up)])
+			c = card(up)
+			ok((c.find_child("BeingBuilt", true, false) as Button).text == "Level 2: goods on the way", "the card says the same")
 	print("Why small: %s" % ("PASS" if fails == 0 else "%d WRONG" % fails))
 	m.get_tree().quit(0 if fails == 0 else 1)

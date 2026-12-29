@@ -17,6 +17,8 @@ static func ready() -> void:
 static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 	ready()
 	var cause := str(A.get("cause", ""))
+	if cause == "new":
+		return {"cause": cause, "words": str(cfg.food.new), "go": {}}
 	if A.is_empty() or not bool(A.sure) or not cfg.causes.has(cause):
 		return {}
 	var W: Dictionary = cfg.causes[cause]
@@ -45,11 +47,21 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 
 
 ## Of all the families of this town that go without this need: the cause that holds back the most, its line, and "n" of them. {} = nobody goes without, or it is not known.
+## The first cause, and where the finder is not sure: is it a family that came after this morning, with nothing in its larder yet? At the next sunrise it is given a full one (LiveFish.new_day), if it can get to a stall.
+static func cause(C: Dictionary, fam: Dictionary, what: String) -> Dictionary:
+	var A := FirstCause.of(C, fam, what)
+	return A if A.is_empty() or bool(A.sure) or what != "food" or not new_here(C.T, FirstCause._name(fam)) else {"cause": "new", "sure": true, "good": "", "chain": [], "at": null}
+
+
+static func new_here(T: Dictionary, f: String) -> bool:
+	return T.has("larder") and not (T.larder as Dictionary).has(f) and not (T.get("shopped", {}) as Dictionary).has(f)
+
+
 static func need(f, tid: int, what: String) -> Dictionary:
 	var C := WhyFacts.of(f, tid)
 	var by := {}
 	for fam in C.fams:
-		var A := FirstCause.of(C, fam, what)
+		var A := cause(C, fam, what)
 		if A.is_empty():
 			continue
 		var k := "%s|%s|%s" % [A.cause, A.good, A.sure]
