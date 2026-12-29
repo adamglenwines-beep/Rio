@@ -17,8 +17,6 @@ var _said := ""
 var _next := 0.0
 var _shot: SubViewport = null
 var _shot_of := ""
-var _photo: TextureRect = null          # where it hangs
-var _not_yet := false                   # it is taken in a moment
 
 
 static func C() -> Dictionary:
@@ -145,8 +143,6 @@ func _picture(many: bool) -> void:
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(t)
 	t.texture = _take_shot(high)
-	t.visible = not _not_yet
-	_photo = t
 	var shade := TextureRect.new()                              # darker at the foot, where the diamonds are
 	var g := Gradient.new()
 	g.colors = PackedColorArray([Color(CardKit.col("glass"), 0.0), Color(CardKit.col("glass"), 0.88)])
@@ -222,21 +218,7 @@ func _take_shot(high: float) -> Texture2D:
 	cam.far = dist + 260.0
 	cam.look_at_from_position(look_at + dir * dist, look_at)
 	cam.current = true
-	if f.soon():                                                # (tool stops: the town drawn once more takes as long as the card itself: it has a picture of its own, just after)
-		_shoot(_shot)
 	return _shot.get_texture()
-
-
-func _shoot(shot: SubViewport) -> void:
-	shot.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_not_yet = true
-	for i in 2:
-		await get_tree().process_frame
-	if is_instance_valid(shot) and shot == _shot and is_inside_tree():
-		shot.render_target_update_mode = SubViewport.UPDATE_ONCE
-		_not_yet = false
-		if is_instance_valid(_photo):
-			_photo.visible = true
 
 
 # ---- the families ----
