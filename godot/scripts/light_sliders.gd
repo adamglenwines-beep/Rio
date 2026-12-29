@@ -21,6 +21,7 @@ var _keep: Button
 var _new := false                          # something moved: the light is set once a picture, however often the mouse says so
 var _held := {}                            # the sun as it was before it was held at noon
 var _drag := false                         # he has a slider in hand: the hour may not change the set under it
+var _aside := false                        # out of the way of the open Test tools
 var _busy := false                         # the pictures are being taken
 
 
@@ -65,6 +66,7 @@ func _into_test_tools() -> void:
 	page.add_child(before_btn)
 	page.move_child(before_btn, 1)
 	_to_before(LightSet.before)
+	u.test_window.visibility_changed.connect(_one_of_two)
 	if main.field.feast != null:                               # FEAST1
 		main.field.feast.put_button(page, 2)
 
@@ -93,6 +95,23 @@ func close() -> void:
 		panel.visible = false
 		_let_go()
 		LightSet.write()
+
+
+## The Test tools open: where there is no room for both, the panel would lie over their buttons (Dusk). It steps aside until they are closed; a sun it holds stays held.
+func _one_of_two() -> void:
+	var w: Control = main.field.game_ui.test_window
+	if panel == null or _busy:
+		return
+	if not w.visible:
+		if _aside:
+			_aside = false
+			panel.visible = true
+			_show()
+		return
+	await get_tree().process_frame                             # (it has its size then)
+	if w.visible and panel.visible and panel.get_global_rect().intersects(w.get_global_rect()):
+		_aside = true
+		panel.visible = false
 
 
 func _build() -> void:
@@ -458,6 +477,7 @@ func keep() -> void:
 	_busy = false
 	panel.visible = true
 	_new = true
+	_one_of_two()                                              # (opened while the pictures were being taken)
 
 
 ## All six at half size on one picture: morning, noon, late from the top, the old light at the left.

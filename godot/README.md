@@ -1927,6 +1927,19 @@ Once a year, in high summer, a town with a church or a chapel sets small lights 
 - The town needs at least 4 families, and people need room to stand by the water.
 - **To see it tonight in your own town:** Menu, Test tools, tab Look, "Lights on the water: this evening". Click it before the evening bell at 18:24, then wait for the evening at normal speed. After the bell it counts from the next evening. If your town has no church or chapel, too few families or no room by the water, the button says so. Click again to switch it off. The town's book does not write about these evenings.
 
+## v1.562 · Scaffolding fits its house
+Plain faults that were met while testing.
+
+- **Scaffolding after a load.** A house that is being made bigger stood in scaffolding two floors high after a load, even when the house had four floors. It stayed so until something else was built. Now the scaffolding is as high as the house at once.
+- **Test tools, "New stonework".** Pressing it could give a script error in a town without drawn plots, and part of the piazza was then not drawn. Mended.
+- **Test tools and the light sliders.** The open panel of the light sliders lay over the button "Dusk". Now the panel steps aside while the Test tools are open, and is back when they close. Where the screen has room for both, both stay.
+- **Production screen, "Plant a terrace nearby".** The game was right: in the saved town of the checks the olive grower really has no olive terrace. The check was wrong, and is mended.
+- **Black strips under houses** in two test pictures: they are not in the game as you play it. Only the simple renderer that the cloud uses for quick pictures draws them. Nothing was changed.
+- New checks: `tests/stone_switch_test.gd` (the stonework switch) and `tests/qa/works_load.gd` (scaffolding after a load).
+- Picture: `docs/progress/adam-feedback-2026-12-30/faults4-scaffolding.jpg`.
+- **Scaffolding round a cottage.** A low cottage that was being made bigger had scaffolding four floors high, far over its roof. Now it ends just above the eaves.
+- Its height comes from the cottage's own storeys (`storey_m` in `data/cottages.json`). Picture: `docs/progress/adam-feedback-2026-12-30/faults4-cottage.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -243,7 +243,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **LIGHT1, v1.559:** The light by day comes from Adam's target picture; the shade is no longer violet.
 - **WHY2, v1.560:** The real cause in one short line, on the card, over the free plots and in the list; one click goes to the cure.
 - **FEAST1, v1.561:** One evening each summer a town with a church sets lights on the water. Nothing announces it.
-- Where it is: At work: docs/job-log/running.md (WHY2, BOOK3, FAULTS4). Waiting for his PC: FPS2 part two, FIRST1 part two, LIGHT2's timing. High's look (offer A or B) and the goal box wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **FAULTS4, v1.562:** Plain old faults mended: scaffolding after a load and round cottages, and two in Test tools.
+- Where it is: At work: docs/job-log/running.md (BOOK3, WINDOW1). Waiting for his PC: FPS2 part two, FIRST1 part two, LIGHT2's timing. High's look (offer A or B) and the goal box wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
