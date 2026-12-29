@@ -688,6 +688,7 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
 - [x] v1.547 **BOOK2 · The town's book, what Claude would change in it.** Adam, 29 Dec: "If YOU want to make changes to it, please go ahead." Two things: the middle years read like a list ("The first wine of our own ..."), and the first family should be a thread through the book. Words: `BOOK2` in the readme of its version.
 - [ ] **DAY1 · One person's day: follow somebody.** Adam, 29 Dec: "I love this idea ... Please go ahead and build it ... Please, once again, decide any inclusions that you want to do. This is a passion project of yours." What Claude wants it to be is in `claude/one-persons-day.md`.
 - [ ] **SOUND1 · The sound of the place.** Adam, 29 Dec: "please work on the sound of the place. I'd love to see what you come up with." Claude's own project; what it wants to be is in `claude/sound-of-the-place.md`.
+- [ ] **MUS2 · More music by Italian composers.** Adam, 29 Dec: "add more music into the game. Before we selected some pieces from Italian composers. I think that's a great avenue and would like more of those, please." About eight to ten more, quiet and mostly slow, free to use also in a game that is sold; each easy to take out. Music only: it does not touch SOUND1.
 
 ## The order
 - **Use up the usage that is left** (Adam, 28 Dec, about 6:35 pm: "I pretty much want you to be building continuously until usage runs out. I want to get every drop of value from my subscription"). His subscription ends on 31 Dec, he believes at midnight. So: as many
