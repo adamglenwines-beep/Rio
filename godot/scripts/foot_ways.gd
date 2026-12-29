@@ -46,6 +46,8 @@ func forget() -> void:
 	_done = [{}, {}]
 	_bits = {}
 	_heights = {}
+	_heights_for = 0
+	_hit_bits = PackedInt32Array()
 	_stand_ys = {}
 	_places = {}
 	_places_for = 0

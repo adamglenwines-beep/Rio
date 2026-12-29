@@ -86,6 +86,7 @@ const FIELD := [
 	"water_hh", "water_stopped", "water_gone", "water_marks", "water_marks_for", "water_by", "_watered_key", "_watered_eff", "_watered_by",
 	"_marks_late", "_marks_on", "_marks_hang", "_behind", "lanes_behind", "_re", "_laid", "_cot_ahead", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
+	"_spots", "_spots_for", "_spots_frame", "_spots_no", "_spots_n", "_spots_lanes",   # (FPS2: the heights kept for the ways)
 	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
 	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
@@ -137,7 +138,6 @@ static func strip(f: PlotField) -> void:
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
-	f._spots = {}                                             # FPS2: the heights kept for the ways
 	f._ship_ways = {}                                         # FPS2: the trading ships' ways
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
