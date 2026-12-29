@@ -77,7 +77,6 @@ func _ready() -> void:
 	add_child(one_day)
 	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
 	add_child(feast)
-	add_child(LighthouseView.new(self))                       # LH1: the lighthouses' light, and the lamps of the boats that wait outside
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -798,6 +797,10 @@ func load_game(slot: String) -> void:
 	LastActs.did("loaded: " + slot.get_file())
 	FreezeLog.loaded()
 	close_picker()
+	var home := SaveGame.home_of(slot)
+	if home != "" and home != Lands.home:                    # CT1: that town stands on another land: the game opens again there, with this save
+		Lands.go(get_tree(), home, slot)
+		return
 	if not SaveGame.load_into_statics(slot):
 		note = SaveGame.last_note
 		if game_ui:

@@ -118,7 +118,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The window (WINDOW1):** open the town's book, click the small shuttered window at the top left of the page, move the map, click "This is my window". One picture a season from then on. **The book (BOOK3):** drawings appear by themselves; "A copy to print" at the foot of the page writes a PDF.
 - **Fewer stops (v1.564):** take the Pier tool, show the house boxes, save, pick a place for a store: the picture should no longer stand still. Measured on your PC: 21 of 56 things stopped it for over 0.1 s, now 1 does.
 - **The book's far islands (v1.565):** a drawing of a town on another island has its terrace walls now. The printed book is finished; [four printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg).
-- **After loading (v1.566):** load your biggest town: the clock should start at once and the town should be at its usual speed sooner. Once it runs, it is as fast as before: there the graphics card sets the pace.
+- **After loading (v1.566):** the first time you load a town after a new version, it should be at its usual speed sooner. A town you saved with the same version was quick already. Once it runs, it is as fast as before: there the graphics card sets the pace.
+- **The light (v1.567):** look at a town in the hill's shade at 8:00 and at 15:00, and at the open sea in the morning. The light before it is one click away: Test tools, Look, "Light: v1.559". **If you had kept slider numbers of your own, the game has forgotten them again:** they belonged on top of the old light.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -257,6 +258,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **WHY2:** when the game is not sure of a cause, it says nothing. A click never builds or chooses by itself. The sign hides while you place a building, draw a lane or work on terraces.
 - **FEAST1:** what it wants to be, and each decision: `claude/the-feast.md`. Only people who are at home that evening come. Boats stay at their moorings. `--everyfeast` makes every evening that evening, `--nofeast` switches it off.
 - **BOOK3 and WINDOW1 went out together** (v1.563), because one is built on the other. At most four drawings a year and one at its end; hunger, a family that left and a house taken down are never drawn. The window's pictures are in colour, without drifting cloud shadows, and nothing is announced.
+- **LIGHT3:** the plum is taken out all day (all of it would have been closer to your picture, but turned stone and white walls olive); the morning's shade 40 in place of 62; a stop at 15:00 with lighter shade; the sea has numbers of its own. All in `godot/data/light.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -402,6 +404,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **WHY2:** the card of a house with several families gives the causes of the first family only, and with four families it is 845 points high, nearly the whole of a small screen. Opening the card of a house that lacks much takes 3 to 5 ms longer (measured in the cloud). The sign was not looked at in a late town.
 - **FEAST1:** people stand still once they are by the water; on narrow stairs some walk through one another; only two spots in a harbour have a real light. On that one evening it costs about 1 ms more of the processor (measured in the cloud). Not timed on his PC; the extra bell has not been heard by anyone.
 - **v1.563:** neither the drawing nor the taking of the window's picture was timed on his PC: a short stutter once a season would come from there. A town on a far island can be drawn without its terrace walls (the mend is half made, on `wt-book3`). The seasons look alike in the window, since the hills do not change with them.
+- **LIGHT3:** pale plaster in the morning shade leans very slightly to olive; a town in the hill's shade at 8:00 is still a little darker than before v1.559. Two picture runs of this job on GitHub's machines carried two camera angles taken from my private list for your town; the map points they looked at were already in the public lists. Nothing else of yours went along, and they are out of the scripts now.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -534,6 +537,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.564 | FIRST1 | Opus 5.6, high | 22 / 102 | 3.3 | 1 | **368,000** |
 | v1.565 | BOOK3 | Opus 5.6, high | 4 / 48 | 1.1 | 1 | **365,000** |
 | v1.566 | FPS2 | Opus 5.6, high | 31 / 210 | 6.6 | 1 | **366,000** |
+| v1.567 | LIGHT3 | Opus 5.6, medium | 6 / 55 | 1.3 | 2 | **302,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -620,4 +624,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.563 | Ink drawings in the town's book | [eight drawings](../docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg) | Fewer loose strokes in leaves far away |
 | v1.563 | One window, all the years | [six years](../docs/progress/adam-feedback-2026-12-30/window-row.jpg), [choosing](../docs/progress/adam-feedback-2026-12-30/window-choose.jpg), [leafing](../docs/progress/adam-feedback-2026-12-30/window-leaf-3.jpg) | Seasons that can be seen, once the hills have them |
 | v1.565 | The book: a wall on a far island | [before and now](../docs/progress/adam-feedback-2026-12-29/book3-wall.jpg), [printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg) | Loose strokes in trees far away; some year's-end pages are half empty |
+| v1.567 | The light by day | [the whole day](../docs/progress/adam-feedback-2026-12-30/light3-the-day.jpg), [8:00](../docs/progress/adam-feedback-2026-12-30/light3-morning-8.jpg), [late](../docs/progress/adam-feedback-2026-12-30/light3-late.jpg), [islands](../docs/progress/adam-feedback-2026-12-30/light3-islands-high-cloud.jpg) | A touch less green in pale plaster in the morning's shade |
+| v1.568 | Vernazza | [real and in the game](../docs/progress/adam-feedback-2026-12-30/vernazza-1-real-and-game.jpg), [the town](../docs/progress/adam-feedback-2026-12-30/vernazza-2-town.jpg) | The rocks in the bay; a trade post without a bare grey slab |
 <!-- looks rows end -->

@@ -29,6 +29,25 @@
   "about": "from: a town with so many houses gets the first, second ... of the nine drawings. size: metres a drawing's square is wide on the sheet. name: letters' height in metres. dim: how strong a town still being built is drawn.",
   "from": [0, 2, 4, 7, 12, 18, 26, 36, 50], "size": 118, "name": 25, "dim": 0.5, "foot": 0.682, "hit": 34
  },
+ "beasts": {
+  "about": "CHART3: the monsters and pictures of the open sea (tools/seachart/beasts.py). Beside each island that nobody has been to lies a monster, gone once it is charted; `friends` pictures more are always there. Which ones, where and which way they look hangs on the game's own number, so a game always has the same ones. size: metres a drawing's room is wide and high. near: how far from the island's coast its monster may lie at most, beyond its own size. gap: metres of open sea between two of them, if there is room. shy: a monster dives when a name, a course or a ship comes this near (metres), and comes up again when it is `calm` metres off. dive: how much of it goes or comes in a second. strong: how strong the ink is. avoid: how much a name would rather stand elsewhere than on a drawing (land counts up to 14).",
+  "size": [184, 138], "near": 75, "gap": 90, "shy": 5, "calm": 14, "dive": 1.8, "strong": 0.94, "avoid": 7.0,
+  "tall": 1.7,
+  "tall_about": "The most the drawings are stretched where the chart is seen from a flat angle: the room round each is kept free for that.",
+  "monsters": 6, "friends": 2,
+  "boxes_about": "The part of its room that each drawing fills: left, top, right, bottom (0 to 1), in the order of the picture. The first `monsters` are monsters, the rest friends.",
+  "boxes": [
+   ["serpent", 0.048, 0.095, 0.966, 0.800],
+   ["whale", 0.061, 0.129, 0.996, 0.819],
+   ["seahorse", 0.132, 0.033, 0.938, 0.814],
+   ["polyp", 0.057, 0.110, 0.939, 0.800],
+   ["lobster", 0.025, 0.148, 0.963, 0.929],
+   ["seahog", 0.071, 0.224, 0.993, 0.824],
+   ["dolphins", 0.075, 0.126, 0.857, 0.848],
+   ["siren", 0.173, 0.071, 0.843, 0.795]
+  ]
+ },
+ "winds": {"about": "CHART3: the heads that blow in two corners: the middle of each, and how large its square is (metres).", "at": [[-688, -716], [1138, 356]], "size": 152},
  "isles": {
   "about": "The islands' names: how high the letters are (metres); where they stand is worked out. unknown: the words on an island nobody has been to.",
   "name": 30,

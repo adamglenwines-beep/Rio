@@ -7,7 +7,6 @@ extends CanvasLayer
 static var cfg := {}
 var field: PlotField
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
-var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
@@ -291,6 +290,10 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		ask_new_game()).name = "NewGame"
+	for L in Lands.others():                                 # CT1: the same on another land
+		_button(mb, str(L[1]), str(L[2]), func():
+			menu.visible = false
+			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -2054,12 +2057,6 @@ func _bar_goods() -> void:
 		add_child(why_sign)
 		move_child(why_sign, 0)
 	why_sign.tell(F.get("homes", {}))
-	if light_sign == null:                                    # LH1: the sign over a lighthouse nobody keeps
-		light_sign = LightSign.new()
-		light_sign.ui = self
-		add_child(light_sign)
-		move_child(light_sign, 0)
-	light_sign.look()
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
 	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
