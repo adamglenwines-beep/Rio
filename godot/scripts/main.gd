@@ -313,14 +313,22 @@ func _stone_mat(spec: Dictionary, solid: Callable) -> Material:
 	return mats[key]
 
 
+var _alike := {}                         # what a material is made from -> the material (_kit_mats)
+
+
 ## Materials for the kit's named slots (the .glb's own colours are only previews). Each piece
 ## carries a grey shade in its vertex colours, which every slot material multiplies in.
 ## Slots that are the same on every house are made once and shared.
 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
+	# FPS2: what is painted exactly alike on two houses is one material: the engine then draws the shutters, trims and flowers of both in one go
 	var solid := func(c: Color, rough: float, metal := 0.0) -> StandardMaterial3D:
+		var key := ["solid", c, rough, metal]
+		if _alike.has(key):
+			return _alike[key]
 		var m := _mat(true, rough, metal)
 		m.vertex_color_is_srgb = false
 		m.albedo_color = c
+		_alike[key] = m
 		return m
 	if not mats.has("kit_glass"):
 		mats["kit_glass"] = WindowRooms.material()               # V11: rooms behind the glass, lit and dark at their own times
@@ -332,7 +340,7 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		mats["kit_terracotta"] = solid.call(Color(0.74, 0.40, 0.26), 0.85)
 		mats["kit_plant"] = solid.call(Color(0.30, 0.47, 0.22), 0.9)
 		mats["kit_wood"] = solid.call(Color(0.42, 0.31, 0.22), 0.9)
-		mats["kit_cloth"] = solid.call(Color(0.93, 0.91, 0.87), 0.9)
+		mats["kit_cloth"] = (solid.call(Color(0.93, 0.91, 0.87), 0.9) as Material).duplicate()      # (its own: seen from both sides)
 		mats["kit_cloth"].cull_mode = BaseMaterial3D.CULL_DISABLED
 		mats["kit_copper"] = solid.call(Color(0.33, 0.25, 0.19), 0.55, 0.4)
 	var trim: Color = spec.get("trim", CREAM)
@@ -343,11 +351,17 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 	# shutters and doors: painted timber that fades and wears with the household's wealth
 	# (kit.json -> rules.paint; shader: shaders/painted_wood.gdshader)
 	var wood := func(c: Color) -> ShaderMaterial:
+		var worn := float(spec.get("paint_wear", paint.get("wear", 0.2)))
+		var pale := float(spec.get("paint_fade", paint.get("fade", 0.1)))
+		var key := ["wood", c, worn, pale]
+		if _alike.has(key):
+			return _alike[key]
 		var m := ShaderMaterial.new()
+		_alike[key] = m
 		m.shader = load("res://shaders/painted_wood.gdshader")
 		m.set_shader_parameter("paint", c)
-		m.set_shader_parameter("wear", float(spec.get("paint_wear", paint.get("wear", 0.2))))
-		m.set_shader_parameter("fade", float(spec.get("paint_fade", paint.get("fade", 0.1))))
+		m.set_shader_parameter("wear", worn)
+		m.set_shader_parameter("fade", pale)
 		m.set_shader_parameter("paint_tex", load("res://textures/PaintedWood009A_c.jpg"))
 		m.set_shader_parameter("bare_tex", load("res://textures/Planks012_c.jpg"))
 		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
