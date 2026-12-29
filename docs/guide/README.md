@@ -56,17 +56,25 @@ Change one thing at a time and play a few days. The word `about` in a file start
 
 ### Coin first: a finished town gets rich
 
-You chose the mend that feeds families better. They then pay more tax, so coin piles up. To tame it, try these in this order:
+You chose the mend that feeds families better. They then pay more tax, so coin piles up. To tame it, try the first one first:
 
 | What | File | Find this | Up or down | Sensible |
 |---|---|---|---|---|
-| **What a big town costs to run.** For each family above 20, coin a day | `coin.json` | `"crowd_extra": 0.5,` | Up: a big town keeps less. At 0.6 a town of 115 families pays about 10 coin a day more. A small town feels nothing | 0.5 to 0.7 |
-| **When a family pays full tax.** The share of its needs it must have | `households.json` | `"prosperous": 0.8` | Up: fewer families pay 2 coin. Their houses also look less rich | 0.75 to 0.9 |
-| **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less | 2 to 4 |
+| **What a big town costs to run.** For each family above 20, coin a day | `coin.json` | `"crowd_extra": 0.5,` | Up: a big town keeps less. At 0.6 a town of 115 families pays about 10 coin a day more. A town under 20 families feels nothing | 0.5 to 0.8 |
+| **When a family pays full tax.** The share of its needs it must have | `households.json` | `"prosperous": 0.8` | Up: fewer families pay 2 coin. Their houses also look less rich | 0.8 to 0.85 |
 | **The price of a building,** here the osteria. All prices stand in that list | `coin.json` | `"osteria": 90,` | Up: dearer; you get half back when you delete it | half to double |
 | **Coin at the start** of a new game | `coin.json` | `"start": 70,` | Up: an easier beginning | 50 to 200 |
 
-Tried in the scripted test game, which plays a whole town by itself (before the mend went in; the test player is not you, so take it as a hint): with 0.6 it still finished, later than before, and coin still piled up slowly. With 0.8 it took more than twice as many days and nothing was left over. **So begin with 0.6 and stop at 0.7.**
+Tried on v1.558 with the test game, in which a script plays a whole town by itself. Late in that game this much coin was left over each day:
+
+| `crowd_extra` | Left over a day | Days until its plan was done |
+|---|---|---|
+| 0.5 (now) | about 27 | 90 |
+| 0.6 | about 18 | 103 |
+| 0.8 | about 6 | 109 |
+
+**So begin with 0.6, and take 0.8 if coin still piles up.** The other way, full tax only from 0.85, is hard: that town ended a little in the red and took 158 days. Do not use both at once. You do not play like the script, so take the figures as a hint.
+
 **Leave the tax itself alone** (`"prosperous": 2,` in `coin.json`). At 1 the test town ran out of coin and never founded a second town.
 
 ### Other things
@@ -76,6 +84,7 @@ Tried in the scripted test game, which plays a whole town by itself (before the 
 | **How long a day lasts,** in seconds at 1x | `real_carry.json` | `"seconds": 720.0,` | Up: a longer day, more time to carry things; families arrive more slowly to match | 600 to 1200 |
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
+| **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
 | **How long a house takes to be made bigger,** in days | `building_works.json` | `"days": 1.0,` | Up: scaffolding stands longer | 0.5 to 3 |
@@ -86,11 +95,17 @@ Tried in the scripted test game, which plays a whole town by itself (before the 
 
 **The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the old one. The loudness of music and sounds is in the **Menu** too.
 
-**Two traps.** The length of the day is also written in `coin.json` and `time.json`, and walking speed in `time.json`. Those do nothing now: `real_carry.json` wins.
+**Two traps.** The length of the day is also written in `coin.json`, and walking speed in `time.json`. Those two do nothing now: `real_carry.json` wins.
 
-### "But a test fails now"
+### A red cross on GitHub after your change
 
-RULETESTS
+When you push, GitHub runs 208 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+
+- No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
+- One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.
+- Three to seven complain: length of the day, walking speed, mule loads, weeks in a season.
+
+It is **not** fine when the game itself shows red messages, or when far more than these fail.
 
 ### Undo
 
