@@ -1,6 +1,5 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/toolstops/v552'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
-LIMIT=2400
+AT='/tmp/claude-0/s/694582732614/scratchpad/toolstops/old'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/q-552-late.log' 'env' 'J=2' 'WAYS=cross new load found save' 'ATS=0.5 3 8 hills squares line' 'bash' 'tools/run/quit_check.sh' 'late')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/toolstops-q-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
