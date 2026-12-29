@@ -1026,6 +1026,8 @@ func _draw_life() -> void:
 	if show_houses:
 		var stretches := []
 		for h in plots.houses:
+			if pace.over() and await pace.gone("life", me):
+				return
 			if h.has("cottage"):                                  # v1.217: its yard has its own things
 				continue
 			for i in (h.faces as Array).size():
@@ -1041,7 +1043,12 @@ func _draw_life() -> void:
 		if hill:
 			level_ok = func(p: Vector2) -> bool: return cut_at(p) and not gaps().covers(p)      # (N14, N15: a filled gap has its own things)
 		var _fn := FreezeLog.now()
-		var things := YardLife.plan(plots, stretches, level_ok)
+		var lost := [false]                                       # FPS2
+		var things: Array = await YardLife.plan(plots, stretches, level_ok, func() -> bool:
+			lost[0] = lost[0] or pace.over() and await pace.gone("life", me)
+			return lost[0])
+		if lost[0]:
+			return
 		_fn = FreezeLog.fine("  yard things planned", _fn)
 		life_count = things.size()
 		for t in things:
@@ -1118,28 +1125,35 @@ func _draw_life() -> void:
 func _sync_houses() -> void:
 	var me := pace.begin("houses")
 	var want := {}
-	for h in plots.houses:
+	var words := PackedStringArray()                           # FPS2: a few houses in each picture; they get their words all in the same moment, at the end
+	var all: Array = plots.houses
+	for h in all:
+		if pace.over() and await pace.gone("houses", me):
+			return
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
-			h.key = "%s l%d y%.2f" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y)]
-			want[h.key] = h
+			words.append("%s l%d y%.2f" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y)])
 			continue
+		var key: String = h.key
 		if hill:
-			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
-			h.key += " %s" % str(h.use)                          # A2 (v1.341): whole words here and below: by its first letter, woodcutter to
-		h.key += " w:%s" % str(h.wealth)                       # winemaker looked like no change, and the house kept its old colour
-		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
+			key = "%s@%.2f%s%s%s" % [key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
+			key += " %s" % str(h.use)                          # A2 (v1.341): whole words here and below: by its first letter, woodcutter to
+		key += " w:%s" % str(h.wealth)                       # winemaker looked like no change, and the house kept its old colour
+		key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
 		var hang := no_wide_door(h)                              # KA6: drawn again when the ground under its wide door has become another
 		if not hang.is_empty():
-			h.key += " g%s" % str(hang)
+			key += " g%s" % str(hang)
 		if look_stone(h) != "" and _on_a_base(h):                # D7: drawn again when so much of its base comes to show that its foot goes
-			h.key += "B"
-		h.key += " t:%s" % str(h.use)
+			key += "B"
+		key += " t:%s" % str(h.use)
 		if Origins.on:                                    # M2: rebuilt when its stone or roof shows differently
-			h.key += " m:%s %s%s" % [look_stone(h), house_roof(h), " b" if house_bare(h) else ""]
+			key += " m:%s %s%s" % [look_stone(h), house_roof(h), " b" if house_bare(h) else ""]
 		var ps := pot_slots(h.m)                              # V2: rebuilt when its pots change colour
 		if not ps.is_empty():
-			h.key += "p" + (ps.Terracotta as Color).to_html(false)
-		want[h.key] = h
+			key += "p" + (ps.Terracotta as Color).to_html(false)
+		words.append(key)
+	for i in all.size():
+		all[i].key = words[i]
+		want[words[i]] = all[i]
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
 	var fresh := {}                                            # key -> [the house, its spec, avoid]: built unseen, a few in each picture; what stood there stands until all are ready
