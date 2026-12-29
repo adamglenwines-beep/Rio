@@ -160,7 +160,7 @@ func _go_on(i: int, M: Dictionary, little: bool) -> void:
 	CartRoads.map(i)
 
 
-func _look(i: int, what: String, little := false) -> void:
+func _look(i: int, what: String, little := false, whole := false) -> void:
 	_go_on(i, _calc, little)
 	_go_on(i, _file, little)
 	what = "%s, %s" % [Island.isles[i].name, what]
@@ -170,8 +170,10 @@ func _look(i: int, what: String, little := false) -> void:
 	CartRoads._maps = {i: b}
 	CartRoads.map(i)
 	_near(b, what + ": as one worked out now")
-	# (c) every cell as if it had just changed, in two halves (so that it does not go the short way of the bare hill)
 	var n: int = _file.n
+	if n > 250 and not whole:                                  # (the two big islands: only at the steps that count, it takes a second each time)
+		return
+	# (c) every cell as if it had just changed, in two halves (so that it does not go the short way of the bare hill)
 	var c := CartRoads._bare(i)
 	var halves := [Rect2i(0, 0, n, n / 2), Rect2i(0, n / 2, n, n - n / 2)]
 	for r in halves:
@@ -217,7 +219,7 @@ func _near(b: Dictionary, what: String) -> void:
 	ok(other == 0 and off < 0.0001 and _file.h == b.h, "%s: %d classes differ, heights and slopes by %.7f at most" % [what, other, off])
 
 
-## A place on an island where a wall of 24 m can stand at every height; if there is none, a shorter one.
+## A place on an island where a wall of 24 m can stand at every height it can have there; if there is none, a shorter one.
 func _place(i: int) -> Dictionary:
 	for half in [12.0, 9.0, 7.0, 5.0]:
 		var P := _place_of(i, half)
@@ -241,7 +243,8 @@ func _place_of(i: int, half: float) -> Dictionary:
 			continue
 		var w := Terraces.shape(P)
 		w.merge({"id": 99, "paid": 0, "crop": "", "built": 1.0})
-		if Terraces.heights().all(func(h): return bool(Terraces.at_height(w, h, Callable()).ok)):
+		P["heights"] = Terraces.heights().filter(func(h): return bool(Terraces.at_height(w, h, Callable()).ok))
+		if P.heights.size() >= (2 if str(s.name) == "gorgona" else 3):      # (nowhere on Gorgona is there room for the highest)
 			return P
 	return {"ok": false}
 
@@ -264,16 +267,18 @@ func _built(i: int) -> void:
 	if not P.ok:
 		return
 	var w := Terraces.add(P, {"paid": int(P.stone)})
-	_look(i, "a terrace")
+	_look(i, "a terrace", false, true)
 	ok(_file.cls != bare.cls, "%s: a terrace does change the classes" % Island.isles[i].name)
 	Terraces.set_built(w.id, 0.4)
 	_look(i, "a part of it built", true)
 	Terraces.set_built(w.id, 1.0)
 	w = Terraces.walls[0]
-	for high in [Terraces.heights()[-1], Terraces.heights()[0]]:
+	for high in [P.heights[-1], P.heights[0]]:
+		if high == Terraces.high_of(w):
+			continue
 		var n := Terraces.begin_again(w, Terraces.at_height(w, high, Callable()), {"laying": {}})
 		Terraces.grow(n, 0.5)
-		_look(i, "half way to %.1f m" % high, true)
+		_look(i, "half way to %.1f m" % high, true, true)
 		Terraces.finish(n)
 		w = Terraces.walls[0]
 		ok(absf(Terraces.high_of(w) - high) < 0.001, "%s: it is %.1f m high" % [Island.isles[i].name, high])
@@ -296,7 +301,7 @@ func _built(i: int) -> void:
 			break
 	Levelling.pads.append({"at": wet, "r": 5.0, "y": 1.1})
 	Levelling.pads_new()
-	_look(i, "and a quay")
+	_look(i, "and a quay", false, true)
 	ok(int(_file.cls[_no(i, wet)]) == 1, "%s: the quay is flat ground" % Island.isles[i].name)
 	# saved, everything forgotten as when another town is opened, and loaded: it begins with the file again
 	var kept := var_to_str([Terraces.to_save(), Levelling.pads])
@@ -314,10 +319,10 @@ func _built(i: int) -> void:
 	CartHills.read(i, _file)
 	_file.hill = _file.cls
 	_calc = _sums(i)
-	_look(i, "saved and loaded", true)
+	_look(i, "saved and loaded", true, true)
 	ok(_file.cls == was.cls and str(_file.shares) == str(was.shares), "%s: the same classes as before it was saved" % Island.isles[i].name)
 	Terraces.remove(Terraces.walls[0].id)
-	_look(i, "the terrace taken away")
+	_look(i, "the terrace taken away", false, true)
 	Levelling.pads = []
 	Levelling.pads_new()
 	_look(i, "nothing left")

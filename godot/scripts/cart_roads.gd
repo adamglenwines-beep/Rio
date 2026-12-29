@@ -44,7 +44,7 @@ static func ahead() -> void:
 			continue
 		var M := _bare(i)
 		_jobs[i] = {"M": M, "id": WorkerThreadPool.add_task(func() -> void:
-			_fill(i, M), false, "cart roads")}
+			_fill(i, M), true, "cart roads")}                     # (true: reading takes a few ms, so it does not stand in line behind the long sums of others)
 
 
 ## BAKE1 (29 Dec 2026): the bare hill comes with the game (cart_hills.gd); it is worked out only where its file is missing or does not fit.
