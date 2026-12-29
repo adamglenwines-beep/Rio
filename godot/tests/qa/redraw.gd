@@ -68,6 +68,7 @@ func run(main) -> void:
 	var worst := 0
 	for r in rows:
 		worst = maxi(worst, r[1])
+	print("(and %d heights kept for the ways)" % f.spots_looked)
 	print("Redraw check: %d changes, %d houses looked at in all, %d fault%s, %.0f s: %s" % [rows.size(), f.f2_houses, f.f2_faults.size(),
 		"" if f.f2_faults.size() == 1 else "s", (Time.get_ticks_msec() - t0) / 1000.0, "PASS" if f.f2_faults.is_empty() and f.f2_houses > 0 else "FAIL"])
 	m.get_tree().quit(0 if f.f2_faults.is_empty() and f.f2_houses > 0 else 1)
