@@ -1650,28 +1650,6 @@ You can now choose the shape of stairs.
 - Numbers: `data/stairs.json`, `shape`. Code: `scripts/stair_shape.gd`, `scripts/shaped_stone.gd`, `scripts/stair_plan.gd`, `scripts/stair_buttons.gd`. Checks: `tests/stair_shape_test.gd`, `tests/qa/stair_shapes.gd`, `tests/qa/stairs_terrace.gd` (with a terrace whose height changes).
 - Pictures: `docs/progress/adam-feedback-2026-12-28/st2-1-shapes.jpg`, `st2-2-usual-height.jpg` and `st2-3-with-a-terrace.jpg` (2.4 m, half way to 3.2 m, 3.2 m, 1.6 m).
 
-## v1.539 · Soft shadows for less
-The softest shadow edges now ask less of the graphics card, and look the same.
-
-- At High ("Shadow edges: Softest") each dot now looks at the shadows 16 times instead of 32. The edge is drawn just as wide as before.
-- Reason: on Adam's card Godot 4.8 needs 4 to 6 ms a picture more than Godot 4.7.2 for the old 32 looks. With fewer looks both Godots were equally quick.
-- Measured on his PC in the made town `late` (tests 041 and 042): at the usual height the card needs 37 ms instead of 44, close by 36 instead of 40, from high up 43 instead of 51. Godot 4.7.2 needed 38.5, 37.4 and 44.6 with the old looks, so 4.8 is no longer the slower one.
-- Compared before and after, by day, late in the afternoon, at dusk and at night: on average a dot differs by less than 0.1 of 255, by 23 at the most. Pictures: `docs/progress/adam-feedback-2026-12-29/edges-usual.jpg` and `edges-close.jpg` (the first two of each).
-- To go back: in `godot/data/quality.json`, "soft", "very": filter 5, wider 1.0.
-
-## v1.540 · The old sea chart
-- **Far out, the picture becomes an old sea chart** (your idea). From about 850 m it fades in within half a second: cream paper, inked coasts, hills in pen lines, a compass rose, thin wind lines, a title.
-- It fades back at about 740 m, a little lower than it came, so it never flickers at the border.
-- Each town is a small ink drawing. It grows in nine steps with its number of houses.
-- Boats are small ink ships where they really are. Trade routes are dotted lines.
-- An island nobody has explored is a faint dashed coast with "Terra incognita".
-- Click a town: you fly there. Click a boat: a slip of paper tells its load, its way and when it arrives. Esc closes it.
-- You can still turn, tilt and move. Names and towns turn towards you. By night it is dimmed as by lamplight.
-- The chart stays away while you need the ground: with a tool in hand, a layer on the map, or the light sliders open.
-- Under the chart the 3D town and sea are not drawn at all: 158 draw calls in place of 3,914 (measured in the cloud).
-- Menu, Graphics, "Sea chart far out" turns it off.
-- The heights and all other numbers are in `data/sea_chart.json`. After a change to an island's coast, run `tools/seachart/draw_chart.py`.
-
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

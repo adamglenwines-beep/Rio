@@ -308,6 +308,7 @@ func _build() -> void:
 
 ## v1.278: how far from the middle of the way somebody `half` wide can keep at each point without brushing a house:
 ## [on one side, on the other]. Below 0: the way itself is too near a wall, and they walk that far out from it.
+const StairRound := preload("res://scripts/stair_round.gd")
 func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 	var out := [PackedFloat32Array(), PackedFloat32Array()]
 	for i in path.size():
@@ -343,6 +344,12 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 		for i in range(o.size() - 2, -1, -1):
 			o[i] = minf(o[i], o[i + 1] + 0.2)
 		out[side] = o
+	for R in field._walk_rounds:                               # ST3: on a spiral neither into the post nor over the edge
+		for i in path.size():
+			if (R[0] as Rect2).has_point(path[i]):
+				var most := StairRound.aside(R[1], path[i])
+				for side in 2:
+					out[side][i] = out[side][i] if is_nan(most) else minf(out[side][i], most)
 	field.feet().narrow(path, out)                             # P1: and on the planks
 	return out
 
