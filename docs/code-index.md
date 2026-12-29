@@ -1970,7 +1970,7 @@ godot/scripts/field/field_boats.gd:1274 func boats_catch(good: String) -> Array
 ```
 
 ## godot/scripts/field/field_buildings.gd
-71.0 KB, 1438 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
+71.7 KB, 1449 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
 ```
 godot/scripts/field/field_buildings.gd:21 func _draw_water() -> void
 godot/scripts/field/field_buildings.gd:42 func town_cobble(s: Dictionary) -> Material
@@ -2007,18 +2007,19 @@ godot/scripts/field/field_buildings.gd:822 func _draw_dressing() -> void
 godot/scripts/field/field_buildings.gd:884 func _draw_empty() -> void
 godot/scripts/field/field_buildings.gd:913 func _draw_trade_props() -> void
 godot/scripts/field/field_buildings.gd:950 func _before_a_door(h: Dictionary, p: Vector2) -> bool
-godot/scripts/field/field_buildings.gd:959 func _draw_works() -> void
-godot/scripts/field/field_buildings.gd:1019 func _draw_life() -> void
-godot/scripts/field/field_buildings.gd:1118 func _sync_houses() -> void
-godot/scripts/field/field_buildings.gd:1192 func window_facts(h: Dictionary, key: String) -> void
-godot/scripts/field/field_buildings.gd:1198 func window_facts_all() -> void
-godot/scripts/field/field_buildings.gd:1205 func _drop_sites() -> void
-godot/scripts/field/field_buildings.gd:1218 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int
-godot/scripts/field/field_buildings.gd:1231 func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary
-godot/scripts/field/field_buildings.gd:1304 func door_ground(p: Vector2) -> float
-godot/scripts/field/field_buildings.gd:1321 func no_wide_door(h: Dictionary) -> Array
-godot/scripts/field/field_buildings.gd:1349 func _house_stage(h: Dictionary, key: String) -> void
-godot/scripts/field/field_buildings.gd:1369 func _cottage_node(h: Dictionary) -> Node3D
+godot/scripts/field/field_buildings.gd:959 func _works_top(h: Dictionary) -> float
+godot/scripts/field/field_buildings.gd:966 func _draw_works() -> void
+godot/scripts/field/field_buildings.gd:1030 func _draw_life() -> void
+godot/scripts/field/field_buildings.gd:1129 func _sync_houses() -> void
+godot/scripts/field/field_buildings.gd:1203 func window_facts(h: Dictionary, key: String) -> void
+godot/scripts/field/field_buildings.gd:1209 func window_facts_all() -> void
+godot/scripts/field/field_buildings.gd:1216 func _drop_sites() -> void
+godot/scripts/field/field_buildings.gd:1229 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int
+godot/scripts/field/field_buildings.gd:1242 func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary
+godot/scripts/field/field_buildings.gd:1315 func door_ground(p: Vector2) -> float
+godot/scripts/field/field_buildings.gd:1332 func no_wide_door(h: Dictionary) -> Array
+godot/scripts/field/field_buildings.gd:1360 func _house_stage(h: Dictionary, key: String) -> void
+godot/scripts/field/field_buildings.gd:1380 func _cottage_node(h: Dictionary) -> Node3D
 ```
 
 ## godot/scripts/field/field_cards.gd
@@ -4324,21 +4325,21 @@ godot/scripts/lane_route.gd:348 static func _area(poly: PackedVector2Array) -> f
 ```
 
 ## godot/scripts/lane_stone.gd
-17.3 KB, 400 lines. S2 (stone and quay run, 23 Dec 2026): a lane's edges in separate stones: a wall with caps where the ground falls away, a row
+17.4 KB, 401 lines. S2 (stone and quay run, 23 Dec 2026): a lane's edges in separate stones: a wall with caps where the ground falls away, a row
 ```
 godot/scripts/lane_stone.gd:20 static func ready() -> void
 godot/scripts/lane_stone.gd:26 func reset() -> void
-godot/scripts/lane_stone.gd:35 func keep_only(n: int) -> void
-godot/scripts/lane_stone.gd:48 func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable, half := 1.4, kept := []) -> void
-godot/scripts/lane_stone.gd:93 func only_yards(isles: Dictionary) -> void
-godot/scripts/lane_stone.gd:101 func yards(isle: String, works: Array, tint: Color, datum: float, cap_depth: float) -> void
-godot/scripts/lane_stone.gd:120 func _run(sw: StoneWall, foot: Foot, S: Dictionary, i: int, j: int, kd: int, tint: Color) -> void
-godot/scripts/lane_stone.gd:149 static func foot_material() -> ShaderMaterial
-godot/scripts/lane_stone.gd:173 func _init(ground_: Callable) -> void
-godot/scripts/lane_stone.gd:179 func along(line: PackedVector2Array, face: float, given := []) -> void
-godot/scripts/lane_stone.gd:300 func _along_given(line: PackedVector2Array, given: Array, rng: RandomNumberGenerator) -> void
-godot/scripts/lane_stone.gd:352 func keep_off(floors: Array) -> void
-godot/scripts/lane_stone.gd:360 func commit(parent: Node3D, sw: StoneWall, tint: Color, off := Vector3.ZERO) -> void
+godot/scripts/lane_stone.gd:36 func keep_only(n: int) -> void
+godot/scripts/lane_stone.gd:49 func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable, half := 1.4, kept := []) -> void
+godot/scripts/lane_stone.gd:94 func only_yards(isles: Dictionary) -> void
+godot/scripts/lane_stone.gd:102 func yards(isle: String, works: Array, tint: Color, datum: float, cap_depth: float) -> void
+godot/scripts/lane_stone.gd:121 func _run(sw: StoneWall, foot: Foot, S: Dictionary, i: int, j: int, kd: int, tint: Color) -> void
+godot/scripts/lane_stone.gd:150 static func foot_material() -> ShaderMaterial
+godot/scripts/lane_stone.gd:174 func _init(ground_: Callable) -> void
+godot/scripts/lane_stone.gd:180 func along(line: PackedVector2Array, face: float, given := []) -> void
+godot/scripts/lane_stone.gd:301 func _along_given(line: PackedVector2Array, given: Array, rng: RandomNumberGenerator) -> void
+godot/scripts/lane_stone.gd:353 func keep_off(floors: Array) -> void
+godot/scripts/lane_stone.gd:361 func commit(parent: Node3D, sw: StoneWall, tint: Color, off := Vector3.ZERO) -> void
 ```
 
 ## godot/scripts/lane_surface.gd
@@ -4428,34 +4429,35 @@ godot/scripts/light_set.gd:196 static func haze(density: float, hour: float) -> 
 ```
 
 ## godot/scripts/light_sliders.gd
-17.7 KB, 474 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
+18.5 KB, 494 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
 ```
-godot/scripts/light_sliders.gd:27 static func start(m: Node3D, f: PlotField) -> void
-godot/scripts/light_sliders.gd:39 func _exit_tree() -> void
-godot/scripts/light_sliders.gd:44 func _into_test_tools() -> void
-godot/scripts/light_sliders.gd:73 func _to_before(on: bool) -> void
-godot/scripts/light_sliders.gd:84 func open() -> void
-godot/scripts/light_sliders.gd:91 func close() -> void
-godot/scripts/light_sliders.gd:98 func _build() -> void
-godot/scripts/light_sliders.gd:140 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
-godot/scripts/light_sliders.gd:150 func _row(to: Control, k: String) -> void
-godot/scripts/light_sliders.gd:198 func _track(colours: Array) -> StyleBoxTexture
-godot/scripts/light_sliders.gd:219 func _hour_picture(b: Button, k: String) -> void
-godot/scripts/light_sliders.gd:238 func _copy_picture() -> void
-godot/scripts/light_sliders.gd:251 func _picture(on: Control, k: String) -> void
-godot/scripts/light_sliders.gd:294 func _moved(v: float, k: String) -> void
-godot/scripts/light_sliders.gd:306 func _hour(k: String) -> void
-godot/scripts/light_sliders.gd:317 func copy() -> void
-godot/scripts/light_sliders.gd:332 func _done(copied := false) -> void
-godot/scripts/light_sliders.gd:342 func swap() -> void
-godot/scripts/light_sliders.gd:353 func _input(e: InputEvent) -> void
-godot/scripts/light_sliders.gd:361 func _hold_if_low() -> void
-godot/scripts/light_sliders.gd:366 func _hold(k: String) -> void
-godot/scripts/light_sliders.gd:374 func _let_go() -> void
-godot/scripts/light_sliders.gd:383 func _process(_d: float) -> void
-godot/scripts/light_sliders.gd:397 func _show() -> void
-godot/scripts/light_sliders.gd:427 func keep() -> void
-godot/scripts/light_sliders.gd:464 func _sheet(pairs: Array) -> Image
+godot/scripts/light_sliders.gd:28 static func start(m: Node3D, f: PlotField) -> void
+godot/scripts/light_sliders.gd:40 func _exit_tree() -> void
+godot/scripts/light_sliders.gd:45 func _into_test_tools() -> void
+godot/scripts/light_sliders.gd:75 func _to_before(on: bool) -> void
+godot/scripts/light_sliders.gd:86 func open() -> void
+godot/scripts/light_sliders.gd:93 func close() -> void
+godot/scripts/light_sliders.gd:101 func _one_of_two() -> void
+godot/scripts/light_sliders.gd:117 func _build() -> void
+godot/scripts/light_sliders.gd:159 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
+godot/scripts/light_sliders.gd:169 func _row(to: Control, k: String) -> void
+godot/scripts/light_sliders.gd:217 func _track(colours: Array) -> StyleBoxTexture
+godot/scripts/light_sliders.gd:238 func _hour_picture(b: Button, k: String) -> void
+godot/scripts/light_sliders.gd:257 func _copy_picture() -> void
+godot/scripts/light_sliders.gd:270 func _picture(on: Control, k: String) -> void
+godot/scripts/light_sliders.gd:313 func _moved(v: float, k: String) -> void
+godot/scripts/light_sliders.gd:325 func _hour(k: String) -> void
+godot/scripts/light_sliders.gd:336 func copy() -> void
+godot/scripts/light_sliders.gd:351 func _done(copied := false) -> void
+godot/scripts/light_sliders.gd:361 func swap() -> void
+godot/scripts/light_sliders.gd:372 func _input(e: InputEvent) -> void
+godot/scripts/light_sliders.gd:380 func _hold_if_low() -> void
+godot/scripts/light_sliders.gd:385 func _hold(k: String) -> void
+godot/scripts/light_sliders.gd:393 func _let_go() -> void
+godot/scripts/light_sliders.gd:402 func _process(_d: float) -> void
+godot/scripts/light_sliders.gd:416 func _show() -> void
+godot/scripts/light_sliders.gd:446 func keep() -> void
+godot/scripts/light_sliders.gd:484 func _sheet(pairs: Array) -> Image
 ```
 
 ## godot/scripts/lime.gd

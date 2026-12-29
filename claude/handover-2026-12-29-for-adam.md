@@ -114,6 +114,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The new light (LIGHT1):** look at your town at 8:00, 12:00 and 16:00. The old light is one click away: Test tools, Look, "Light: before 30 December". Moving a slider or pressing F2 brings the new one back.
 - **"Say why" (WHY2):** open the card of a house that lacks something and click the orange line. In a town without stone or wood look at the free plots: a small sign says "No new homes". Point at the numbers at the top: the boxes say why.
 - **Lights on the water (FEAST1):** one evening in the third week of summer (week 7, 23, 39 ...), in a town with a church or chapel. **To see it today:** Test tools, Look, "Lights on the water: this evening", before six in the evening. The bell at about 18:24, the first light on the water at about 20:10, the walk home around midnight.
+- **Scaffolding (FAULTS4):** save while a house is being made bigger, load again: the scaffolding is as high as the house. Round a cottage it ends just above the eaves.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -522,6 +523,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | no version | NEW1, four newcomers | Opus 5.6, medium | 31 / 197 | 7.6 | 1 | 241,000 |
 | v1.560 | WHY2 | Opus 5.6, high | 20 / 93 | 3.3 | 1 | **365,000** |
 | v1.561 | FEAST1 | Opus 5.6, high | 23 / 155 | 2.9 | 1 | **357,000** |
+| v1.562 | FAULTS4 | Opus 5.6, medium | 7 / 76 | 1.2 | 1 | **298,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
