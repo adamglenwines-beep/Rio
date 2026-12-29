@@ -1,7 +1,7 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| LIGHT2, step 1: the test is ready (branch `wt-light2` 4b69567d, requests 071 and 072 in Rio-reference); waits for his PC. Go on only if B beats A in a pause, both views, both towns | 17:20 | Opus 5.6 | high |
+| LIGHT2, step 2: the map of light for real, behind a switch (`wt-light2`). His PC, 30 Dec (tests 071, 072): with the map and without the dark corners High is 2.4 to 3.5 ms a picture faster, in both views of both towns: go | 23:15 | Opus 5.6 | high |
 | Waits for his PC: is the taking of a picture felt (v1.563, requests 073 and 074 in Rio-reference) | 20:00 | | |
 | GOAL1: the goal box, the wood of newcomers (`wt-goalbox`) | 22:00 | Opus 5.6 | high |
 | COT2: cottages stop at 2, two views of the water (`wt-waterview`) | 22:00 | Opus 5.6 | high |
