@@ -42,6 +42,14 @@ func there(mid: Vector2, wait := false) -> bool:
 	return true
 
 
+## The town goes (Ahead): what is still being worked out is broken off.
+func settle() -> void:
+	if not _job.is_empty():
+		_job.B["stop"] = true
+		WorkerThreadPool.wait_for_task_completion(_job.id)
+		_job = {}
+
+
 static func _colours() -> Array:
 	return ["gozzo", "tartana", "any"].map(func(k: String) -> Color: return Color(Z()[k][0], Z()[k][1], Z()[k][2], Z()[k][3]))
 
@@ -62,6 +70,8 @@ static func _work_out(B: Dictionary) -> void:
 	bands.fill(255)
 	if B.hill:
 		for j in nn:
+			if B.has("stop"):
+				return
 			for i in nn:
 				var q := _spot(B, i, j)
 				bands[j * nn + i] = _band(B, -PlotField.bare_height(q.x, q.y))

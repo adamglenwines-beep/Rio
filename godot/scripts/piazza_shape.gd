@@ -107,9 +107,20 @@ static func ahead(springs: Array) -> bool:
 	var J := {"keys": keys, "out": []}
 	J["id"] = WorkerThreadPool.add_task(func() -> void:
 		for k in keys:
+			if J.has("stop"):
+				return
 			J.out.append(make(k[0], area, func(x: float, z: float) -> float: return PlotField.bare_height(x, z), C)), false, "piazzas round the springs")
 	_job = J
 	return false
+
+
+## The town goes (Ahead): what is still being worked out is broken off; it begins anew with the next town.
+static func settle() -> void:
+	if not _job.is_empty():
+		_job["stop"] = true
+		WorkerThreadPool.wait_for_task_completion(_job.id)
+		_job = {}
+		_asked_ahead = false
 
 
 static func _take() -> void:

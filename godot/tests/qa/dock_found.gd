@@ -222,7 +222,7 @@ func _FEW() -> void:
 	await press("SendFits")
 	check(Voyages.list.size() == 1 and int(Voyages.list[0].cargo.stone) == mini(need, 12) and int(Voyages.list[0].settlers) == 1, "one gozzo goes: %s" % [Voyages.list.map(func(v): return [v.boat, v.cargo, v.settlers])])
 	print("  paid: stone %d -> %d, coin %d -> %d; meanwhile the town: %s" % [stock0, int(Towns.book(a).stock.stone), purse0, int(Towns.book(a).purse), _since(noted0, _noted(a))])
-	check(int(Towns.book(a).stock.stone) == stock0 - int(Voyages.list[0].cargo.stone) and int(Towns.book(a).purse) == purse0 - Voyages.coin_needed(Voyages.list[0].cargo), "and it is paid for once")
+	check(int(Towns.book(a).stock.stone) == stock0 - int(Voyages.list[0].cargo.stone) - _used(_since(noted0, _noted(a))) and int(Towns.book(a).purse) == purse0 - Voyages.coin_needed(Voyages.list[0].cargo), "and it is paid for once")
 	check(new_page() != null and int(f.fleet_plan.settlers) == 2 and int(f.fleet_plan.take.coin) == 0, "the rest stays in the plan: %s %d" % [f.fleet_plan.get("take", {}), int(f.fleet_plan.get("settlers", 0))])
 	print("  ", says())
 	await _panel("few_rest")
@@ -297,7 +297,7 @@ func _OFF() -> void:
 	check(int(Towns.book(a).purse) == purse + Voyages.coin_needed(v.cargo), "its coin is back")
 	check(LiveFish.balance(T).ok, "every crate is somewhere: %s" % [LiveFish.balance(T)])
 	print("  stone before %d, in the boat's load %d, after %d; meanwhile the town: %s" % [was, int(v.cargo.stone), int(stone.call()), _since(noted0, _noted(a))])
-	check(int(stone.call()) == was, "and its stone lies in the town, once (what waited on the quay counted as the town's before too)")
+	check(int(stone.call()) == was - _used(_since(noted0, _noted(a))), "and its stone lies in the town, once (what waited on the quay counted as the town's before too)")
 	await _secs(30.0)
 	check(LiveFish.balance(T).ok, "later too: %s" % [LiveFish.balance(T)])
 	await pt._in_key(KEY_ESCAPE)
@@ -521,3 +521,8 @@ func _since(was: Dictionary, now: Dictionary) -> Dictionary:
 		if int(now[k]) != int(was.get(k, 0)):
 			out[k] = int(now[k]) - int(was.get(k, 0))
 	return out
+
+
+## Stone that the town itself took meanwhile (a house being made bigger takes one when its turn comes).
+func _used(since: Dictionary) -> int:
+	return int(since.get("stone/homes", 0)) + int(since.get("stone/building", 0)) + int(since.get("stone/kiln", 0))

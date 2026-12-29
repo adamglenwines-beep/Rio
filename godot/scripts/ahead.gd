@@ -23,6 +23,8 @@ static func C() -> Dictionary:
 func _exit_tree() -> void:
 	CartRoads.settle()
 	CartShade.settle()
+	PiazzaShape.settle()
+	f._shade.settle()
 
 
 func _process(delta: float) -> void:
