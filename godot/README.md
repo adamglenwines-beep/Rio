@@ -1835,6 +1835,16 @@ A little slower than before: the second press of the Cart road tool in the big m
 - The credits page (Menu, the © beside the music) opens with "Borgo, a game by Adam", then "Built with Claude" in the words Adam agreed to, then Claude's own ideas: the town's book, one person's day and the sound of the place.
 - Everything else on the page is as it was.
 
+## v1.555 · People walk side by side
+- People who set out together no longer walk inside one another. Families out shopping, porters, a father and his child, and the sellers of one house each have their own place in the group: two side by side, the next ones a step behind.
+- The fisherman and his child walk side by side down to their boat in the morning. Before, both were drawn in the same place for up to 37 seconds.
+- The child on that walk is drawn walking again. Since v1.471 the child had come down half sunk in the ground, in a wrong pose.
+- Nobody sets out sooner or later than before, and no number in the game has changed. Only where people are drawn has.
+- The camera that goes along with one person now sees a wall or roof sooner and glides past it. In 34 test days it jumped in 9 before and in 2 now. It also looks straight down on people less often.
+- When a house grows a floor while you follow somebody, the camera now notices and rises with it.
+- Still to see: people of different houses who happen to walk the same way can overlap for a moment, and some people on their way to the well or a stall still cut through the corner of a house.
+- Numbers to turn: `data/live_view.json` "abreast" (how far apart), `data/movers.json` "beside_m", `data/beach_haul.json` "morning", `data/one_day.json` "camera".
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
