@@ -67,6 +67,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		books[id] = Towns.books[id]
 	var d := {
 		"_head": {},                                           # N28: the few lines the menu reads (head); filled in below
+		"_pens": preload("res://scripts/book_art.gd").names(TownBook.books),   # BOOK3: which of the drawings beside the saved games are this one's
 		"format": FORMAT,
 		"version": PlotField.version_text,
 		"when": Time.get_datetime_string_from_system(false, true),

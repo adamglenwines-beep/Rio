@@ -13,6 +13,8 @@ const Eye := preload("res://scripts/book_eye.gd")
 const Pen := preload("res://scripts/book_pen.gd")
 const DIR := "user://saves/drawings"
 
+static var _tidied := false                # (once each time the game is opened)
+
 var f
 var state := ""                            # "" nothing to do, "find" a place, "wait" for good light, "take" a look, "draw"
 var pace := 0.0                            # the longest part of its work that a picture of the game had to carry, in ms (tests)
@@ -45,6 +47,9 @@ func setup(field) -> void:
 	f = field
 	name = "BookArt"
 	set_process(false)
+	if not _tidied:
+		_tidied = true
+		tidy("user://saves", Time.get_unix_time_from_system() - 3600.0)
 	if not bool(C().on) or not Eye.can():
 		return
 	_beat.wait_time = 0.5
@@ -336,7 +341,7 @@ func _done(r) -> void:
 	log_.append("%s: %s, %s" % [_e.kind, r[0], r[1]])
 	state = ""
 	set_process(false)
-	TownBook.version += 1                                      # (an open page shows it)
+	drawn.emit(_e)                                             # (an open page shows it)
 
 
 func _none(why: String) -> void:
@@ -398,18 +403,56 @@ static func tidy(saves: String, before: float) -> int:
 		var r := FileAccess.open(saves + "/" + n, FileAccess.READ)
 		if r == null:
 			return 0
-		var t := r.get_buffer(200000).get_string_from_utf8()     # (what a save speaks of stands before everything big)
-		var a := t.find("\n\"_pens\": [")
-		if a < 0:
-			continue
-		var b := t.find("]", a)
-		if b < 0:
-			return 0
-		for q in t.substr(a + 11, b - a - 11).split(","):
-			used[q.strip_edges().trim_prefix("\"").trim_suffix("\"")] = true
+		for i in 400:                                          # (it stands before everything big)
+			if r.eof_reached():
+				break
+			var l := r.get_line()
+			if l.begins_with("\"_pens\": ["):
+				for q in l.get_slice("[", 1).get_slice("]", 0).split(",", false):
+					used[q.strip_edges().trim_prefix("\"").trim_suffix("\"")] = true
+				break
 	var gone := 0
 	for n in DirAccess.get_files_at(dir):
 		var at := dir + "/" + n
 		if not used.has(n.get_basename()) and FileAccess.get_modified_time(at) < before:
 			gone += int(DirAccess.remove_absolute(at) == OK)
 	return gone
+
+
+# ---------------------------------------------------------------- shown on the page
+
+signal shaped(id: String)
+signal drawn(e: Dictionary)
+
+var shapes := {}                           # drawing -> its ink as a mesh (null: it is being made, or there is none), a few at a time
+
+
+## The ink of a drawing for a page where one dot of the screen is `dot` of its measures: null until it is there (then `shaped` is sent). Made beside the game.
+func shape(id: String, ink: Color, dot: float) -> ArrayMesh:
+	var key := "%s %.2f" % [id, dot]
+	if shapes.has(key):
+		return shapes[key]
+	if shapes.size() > 24:
+		shapes.clear()
+	shapes[key] = null
+	WorkerThreadPool.add_task(_shape_aside.bind(id, key, ink, dot, get_instance_id()), false, "a drawing of the town's book")
+	return null
+
+
+static func _shape_aside(id: String, key: String, ink: Color, dot: float, me: int) -> void:
+	var a := fetch(id)
+	if a.is_empty():
+		return
+	var s := Pen.shape(a, ink, dot)
+	(func() -> void:
+		var o = instance_from_id(me)
+		if o != null and not s[2].is_empty():
+			var A := []
+			A.resize(Mesh.ARRAY_MAX)
+			A[Mesh.ARRAY_VERTEX] = s[0]
+			A[Mesh.ARRAY_COLOR] = s[1]
+			A[Mesh.ARRAY_INDEX] = s[2]
+			var m := ArrayMesh.new()
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+			o.shapes[key] = m
+			o.shaped.emit(id)).call_deferred()
