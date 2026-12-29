@@ -13,6 +13,15 @@ func ok(cond: bool, what: String) -> void:
 		print("FAIL: ", what)
 
 
+## The places of everybody, door by door.
+static func _all(lists: Array, far: Callable, N: Dictionary) -> Dictionary:
+	var out := {}
+	var D := Abreast.doors(lists)
+	for door in D:
+		out.merge(Abreast.places(D[door], far, N))
+	return out
+
+
 func _ld(who: String, id: String, from: String, left := 9.0) -> Dictionary:
 	return {"who": who, "carrier": id, "from": from, "left": left}
 
@@ -28,14 +37,14 @@ func _init() -> void:
 	ok(Abreast.spot(0, 0.9, 0.65) == [0.0, 0.0], "the first walks as he would alone")
 	# who is in a group
 	var N: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/live_view.json"))
-	var walked := func(p: float, q: float) -> float: return (q - p) * 40.0
+	var far := func(hour: float) -> float: return hour * 40.0
 	var L := [_ld("child", "c2:zone:1:1", "land:zone:1:1"), _ld("person", "p1:zone:1:1", "land:zone:1:1"), _ld("person", "p1:zone:2:1", "home:zone:2:1"), _ld("mule", "mule:0:1", "land:zone:1:1")]
-	var P := Abreast.places([L, []], walked, N)
+	var P := _all([L, []], far, N)
 	ok(P[["p1:zone:1:1", 9.0]] == 0 and P[["p1:zone:2:1", 9.0]] == 0 and P[["c2:zone:1:1", 9.0]] == 2, "a man and his child: he as if alone, the child beside him, half a step behind")
 	L.reverse()
-	ok(Abreast.places([[], L], walked, N) == P, "the same places whatever the order of the list")
-	ok(Abreast.places([[_ld("person", "p1:a", "home:a", 9.0), _ld("person", "p1:a#wood", "home:a", 9.5)]], walked, N).values() == [0, 0], "who sets out much later walks as if alone")
-	var M := Abreast.places([[_ld("person", "p1:zone:1:4", "store:3"), _ld("child", "c2:zone:2:1", "store:3"), _ld("person", "p1:zone:2:1", "store:3"), _ld("person", "p1:zone:3:1", "store:3")]], walked, N)
+	ok(_all([[], L], far, N) == P, "the same places whatever the order of the list")
+	ok(_all([[_ld("person", "p1:a", "home:a", 9.0), _ld("person", "p1:a#wood", "home:a", 9.5)]], far, N).values() == [0, 0], "who sets out much later walks as if alone")
+	var M := _all([[_ld("person", "p1:zone:1:4", "store:3"), _ld("child", "c2:zone:2:1", "store:3"), _ld("person", "p1:zone:2:1", "store:3"), _ld("person", "p1:zone:3:1", "store:3")]], far, N)
 	var him := Abreast.spot(M[["p1:zone:2:1", 9.0]], 0.9, 0.65)
 	var his := Abreast.spot(M[["c2:zone:2:1", 9.0]], 0.9, 0.65)
 	ok(Vector2(him[0] - his[0], him[1] - his[1]).length() < 1.2, "men of other houses at the same door do not come between a man and his child: %s, %s" % [him, his])
@@ -47,13 +56,13 @@ func _init() -> void:
 		for i in rng.randi_range(2, 8):
 			var child := rng.randf() < 0.4
 			all.append(_ld("child" if child else "person", "%s:a:%d" % ["c2" if child else "p1", i], "home:a/%d" % (i % 3), 9.0 + rng.randi_range(0, 4) * 0.0194))
-		var Q := Abreast.places([all], walked, N)
+		var Q := _all([all], far, N)
 		for i in all.size():
 			for j in i:
 				var at := []
 				for e in [all[i], all[j]]:
 					var s := Abreast.spot(int(Q.get([e.carrier, e.left], 0)), 0.9, 0.65)
-					at.append(Vector2(walked.call(9.0, e.left) + s[0], s[1]))
+					at.append(Vector2((e.left - 9.0) * 40.0 + s[0], s[1]))
 				ok((at[0] as Vector2).distance_to(at[1]) >= 0.59, "a crowd from one door (%d): %s and %s are %.2f m apart" % [seed_, all[i].carrier, all[j].carrier, (at[0] as Vector2).distance_to(at[1])])
 	# the boat's two on their way down to it
 	BeachHaul.ready()

@@ -111,7 +111,7 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	var p: PackedVector2Array = _paths_were[key] if late else _paths[key]
 	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child", "pushes": pushes, "behind": 0.0, "by": 0.0}
 	if foot and str(ld.who) in Abreast.FOLK:                  # PAIR1: those who set out together, each in his own place; a child on its own a little behind its adult
-		var A := _in_group(T, str(ld.get("carrier", ld.get("id", ""))), ld.left, R.child)
+		var A := _in_group(T, str(ld.get("carrier", ld.get("id", ""))), R.from, ld.left, R.child)
 		R.behind = A[0]
 		R.by = A[1]
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
@@ -125,13 +125,22 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	return R
 
 
-var _group := []                       # [the picture, the town, Abreast.places]: who sets out together, looked up when somebody's ride is made
+var _group := []                       # [the picture, the town, Abreast.doors, {door: Abreast.places}]: who sets out together, looked up when somebody's ride is made
 ## PAIR1: his place among those who set out from there in the same moment: [metres behind, metres to the side].
-func _in_group(T: Dictionary, carrier: String, left: float, child: bool) -> Array:
+func _in_group(T: Dictionary, carrier: String, from: String, left: float, child: bool) -> Array:
 	var now := Engine.get_process_frames()
-	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T) or not _group[2].has([carrier, left]):   # (not in it: the rules have sent him off since, in this very picture)
-		_group = [now, T, Abreast.places([T.get("loads", []), T.get("returns", [])], func(a: float, b: float) -> float: return (NewTime.real_at(b) - NewTime.real_at(a)) * Movers.speed_of("people"), cfg)]
-	return Abreast.spot(int(_group[2].get([carrier, left], 1 if child else 0)), float(cfg.child_behind_m), float(cfg.abreast.side_m))
+	var door := Abreast.door_of(from)
+	var key := [carrier, left]
+	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T) or not (_group[2].get(door, {}) as Dictionary).has(key):   # (not in it: the rules have sent him off since, in this very picture)
+		_group = [now, T, Abreast.doors([T.get("loads", []), T.get("returns", [])]), {}]
+	var D: Dictionary = _group[2].get(door, {})
+	if not D.has(key):
+		return Abreast.spot(1 if child else 0, float(cfg.child_behind_m), float(cfg.abreast.side_m))
+	if not _group[3].has(door):
+		var day := NewTime._day()
+		var pace := Movers.speed_of("people")
+		_group[3][door] = Abreast.places(D, func(hour: float) -> float: return NewTime.real_at(hour, day) * pace, cfg)
+	return Abreast.spot(int(_group[3][door][key]), float(cfg.child_behind_m), float(cfg.abreast.side_m))
 
 
 ## Where he is at that hour: {"at", "w"}. RC3: where on the way, which way he faces and how far he has walked, for the figure.

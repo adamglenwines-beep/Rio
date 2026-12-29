@@ -7,37 +7,57 @@ extends RefCounted
 const FOLK := ["person", "child", "shopper"]
 
 
-## Who sets out together, of all these loads and ways back: [carrier, when he left] -> his place in the group (spot). The same places whatever the order of the lists.
-## walked: (hour, hour) -> how many metres one walks between the two. N: data/live_view.json (child_behind_m, abreast).
-static func places(lists: Array, walked: Callable, N: Dictionary) -> Dictionary:
+## Everybody who sets out, of all these loads and ways back, by the door he comes out of: door -> {[carrier, when he left]: [when, his house, is he a child, carrier]}.
+static func doors(lists: Array) -> Dictionary:
+	var all := {}
+	for L: Array in lists:
+		for ld: Dictionary in L:
+			if str(ld.get("who", "")) in FOLK:
+				var id := str(ld.get("carrier", ld.get("id", "")))
+				(all.get_or_add(door_of(str(ld.from)), {}) as Dictionary)[[id, ld.left]] = [float(ld.left), id.get_slice("#", 0).substr(id.find(":") + 1), str(ld.who) == "child", id]
+	return all
+
+
+## The families of one house ("home:zone:4:7/0" and "/1") come out of one door.
+static func door_of(from: String) -> String:
+	return from.get_slice("#", 0).get_slice("/", 0)
+
+
+## The places of all who come out of one door (one of `doors`): {[carrier, when he left]: his place in the group (spot)}. The same places whatever the order of the lists.
+## far: (hour) -> how many metres one has walked by then since some fixed moment. N: data/live_view.json (child_behind_m, abreast).
+static func places(D: Dictionary, far: Callable, N: Dictionary) -> Dictionary:
 	var behind := float(N.child_behind_m)
 	var side := float(N.abreast.side_m)
 	var clear := float(N.abreast.clear_m)
-	var doors := {}
-	for L: Array in lists:
-		for ld: Dictionary in L:
-			if str(ld.get("who", "")) in FOLK:                    # (the families of one house, "home:zone:4:7/0" and "/1", come out of one door)
-				var id := str(ld.get("carrier", ld.get("id", "")))
-				(doors.get_or_add(str(ld.from).get_slice("#", 0).get_slice("/", 0), {}) as Dictionary)[[id, ld.left]] = [float(ld.left), id.get_slice("#", 0).substr(id.find(":") + 1), str(ld.who) == "child", id]
+	var reach := float(N.abreast.near_m)
 	var out := {}
-	for door: String in doors:
-		var D: Dictionary = doors[door]
-		var keys := D.keys()
-		keys.sort_custom(func(a, b): return D[a] < D[b])          # (the first to leave first; then house by house, a grown-up before the child: so a child has its place beside its own)
-		var near: Array = []                                    # those just before him: [when, metres behind, to the side, key, his place]
-		for key: Array in keys:
-			var e: Array = D[key]
-			near = near.filter(func(q): return float(walked.call(q[0], e[0])) < float(N.abreast.near_m))
-			if near.is_empty():
-				near.append([e[0], behind if e[2] else 0.0, 0.0])   # (alone so far; a child on its own walks as it always did, a little behind)
-				out[key] = 1 if e[2] else 0
-				continue
-			for p: int in ([2, 1] if e[2] else [0, 2, 1]) + range(3, 24):
-				var s := spot(p, behind, side)
-				if near.all(func(q): return Vector2(float(walked.call(q[0], e[0])) + s[0] - q[1], s[1] - q[2]).length() >= clear):
-					near.append([e[0], s[0], s[1]])
-					out[key] = p
+	if D.size() == 1:                                          # (alone: a child on its own walks as it always did, a little behind)
+		for key: Array in D:
+			out[key] = 1 if D[key][2] else 0
+		return out
+	var keys := D.keys()
+	keys.sort_custom(func(a, b): return D[a] < D[b])            # (the first to leave first; then house by house, a grown-up before the child: so a child has its place beside its own)
+	var near: Array = []                                        # those just before him: [metres walked when he left, metres behind, to the side]
+	for key: Array in keys:
+		var e: Array = D[key]
+		var at := float(far.call(e[0]))
+		while not near.is_empty() and at - float(near[0][0]) >= reach:
+			near.pop_front()
+		var p := 1 if e[2] else 0
+		if not near.is_empty():
+			for q: int in ([2, 1] if e[2] else [0, 2, 1]) + range(3, 24):
+				var s := spot(q, behind, side)
+				var free := true
+				for o: Array in near:
+					if Vector2(at - float(o[0]) + float(s[0]) - float(o[1]), float(s[1]) - float(o[2])).length() < clear:
+						free = false
+						break
+				if free:
+					p = q
 					break
+		var s := spot(p, behind, side)
+		near.append([at, s[0], s[1]])
+		out[key] = p
 	return out
 
 
