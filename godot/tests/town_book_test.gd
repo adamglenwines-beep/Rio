@@ -159,7 +159,16 @@ func _families() -> void:
 	quiet_weeks(2)
 	come("a")
 	come("b")
-	eq(week(), ["The A0 family came by sea and moved into the first house."], "two at once: the first was not alone, and which was the second is not certain")
+	eq(week(), [], "two at once: whose house was the first is not certain")
+	blank_town()
+	F.from = "Porto"
+	F.name = "Cala"
+	quiet_weeks(2)
+	F.moved = 3
+	come("a", 2)
+	come("b")
+	eq(week(), ["Three families came over from Porto."], "several move to a new town at once: how many, and no names")
+	eq(week(), [], "once")
 	blank_town()
 	arriving()
 	come("a")
@@ -192,6 +201,11 @@ func _families() -> void:
 	come("b")
 	come("c")
 	eq(week(), [], "two at once: which was the second is not certain, so nothing is said")
+	blank_town()
+	F.moved = 1
+	week()
+	come("a")
+	eq(week(), [], "from a town without a name: they did not come by sea, so nothing is said")
 	blank_town()
 	F.from = "Porto"
 	F.moved = 1

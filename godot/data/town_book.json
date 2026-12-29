@@ -14,6 +14,7 @@
   "founded": {"texts": ["A well was dug and the place was called {town}."], "and": {"nobody": "There was nobody in it yet."}},
   "founded_unnamed": {"texts": ["A well was dug."], "and": {"nobody": "There was nobody there yet."}},
   "first_family": {"texts": ["The {family} family came by sea and moved into the first house."], "and": {"only": "They were the only ones."}},
+  "families_over": {"texts": ["{Number} families came over from {from}."]},
   "first_family_over": {"texts": ["The {family} family came over from {from} and moved into the first house."], "and": {"only": "They were the only ones."}},
   "second_family": {"texts": ["The {family} family came. There were neighbours now."]},
   "first_boat": {"texts": ["A boat went out for the first time and came back with fish."]},
@@ -76,11 +77,10 @@
  },
  "coin": {"about": "gap: weeks between the end of one empty chest and the next line about it.", "gap": 4},
  "page": {
-  "about": "The page. Colours and letters are the sea chart's (data/sea_chart.json, ui/seachart/font); the entries are in a plain readable face. Sizes in dots at 1080 high.",
+  "about": "The page. Colours and letters are the sea chart's (data/sea_chart.json, ui/seachart/font); the entries are in a plain readable face. Sizes are the screen's own, which is 900 high: on a 1080 screen all is a fifth larger (text 17 = 20 dots). foot: room left free for the tools at the foot of the screen.",
   "font": "Georgia, Liberation Serif, Noto Serif, DejaVu Serif, serif",
-  "width": 720, "height": 860, "title": 46, "year": 28, "date": 17, "text": 20, "margin": [64, 44, 64, 34], "gap": 13,
+  "width": 620, "height": 740, "foot": 104, "title": 42, "year": 25, "date": 16, "text": 17, "margin": [56, 30, 50, 20], "gap": 9,
   "wash": 0.10, "empty": "Nothing has been written yet.",
-  "tip": "The town's book", "tip_new": "The town's book: something was written", "close": "Close (Esc)", "older": "The year before", "newer": "The year after", "town": "The book of {town}", "go": "Show this place",
-  "jump_leaves": true
+  "tip": "The town's book", "tip_new": "The town's book: something was written", "close": "Close (Esc)", "older": "The year before", "newer": "The year after", "town": "The book of {town}", "go": "Show this place"
  }
 }

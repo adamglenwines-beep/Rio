@@ -40,6 +40,7 @@ func run(main) -> void:
 	f.set_speed("paused")
 	var t0: Vector2 = Towns.book(int(Towns.ids()[0])).at
 	QA.look(m, Vector3(t0.x, f.height(t0.x, t0.y), t0.y), 80.0, -38.0, 120.0)
+	m.get_viewport().disable_3d = true                         # (whole pictures only where one is taken)
 	await _frames(20)
 	for p in QA.arg("parts", "open").split(","):
 		await call("_" + p)
@@ -89,13 +90,7 @@ func _clicks() -> void:
 	var d0: float = m.cam.dist
 	var at: Vector2 = book._scroll.get_global_rect().get_center()
 	for b in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_DOWN]:
-		var e := InputEventMouseButton.new()
-		e.button_index = b
-		e.pressed = true
-		e.position = at
-		e.global_position = at
-		m.get_viewport().push_input(e)
-		await _frames(2)
+		await hand._in_click(at, b)
 	_check(is_equal_approx(m.cam.dist, d0), "the wheel over the page does not move the camera")
 	if Y.size() > 1:
 		await _click(book._older)
@@ -134,8 +129,11 @@ func _clicks() -> void:
 
 func _shot(name: String) -> void:
 	await _frames(12)
+	m.get_viewport().disable_3d = false
+	await _frames(2)
 	await RenderingServer.frame_post_draw
 	m.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name])
+	m.get_viewport().disable_3d = true
 
 
 func _pics() -> void:

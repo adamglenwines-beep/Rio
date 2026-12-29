@@ -257,14 +257,20 @@ static func _people(B: Dictionary, F: Dictionary, news: Array) -> void:
 	if n == 1 or K.has("first"):
 		B.one = true
 	var one = K.first if F.homes.has(K.get("first")) else (ids[0] if n > 0 else null)
-	if not D.has("first_family") and n > 0 and F.stands.has(one):
+	var alone: bool = n == 1 or K.has("first")
+	if not D.has("first_family") and n > 0 and not alone:       # several at once: whose house was the first is not certain
+		D["first_family"] = true
+		D["second_family"] = true
+		if int(F.moved) > 1 and str(F.from) != "":
+			news.append(_n("first_family", {"Number": big(num(int(F.moved))), "from": str(F.from)}, null, [], "", "families_over"))
+	elif not D.has("first_family") and int(F.moved) > 0 and str(F.from) == "":
+		D["first_family"] = true                                # (they came from another town, but it has no name)
+	elif not D.has("first_family") and n > 0 and F.stands.has(one):
 		D["first_family"] = true
 		B.first = one
 		var over := int(F.moved) > 0 and str(F.from) != ""
-		news.append(_n("first_family", {"family": F.name_of.call(one, 0), "from": str(F.from)}, F.spots.get(one), ["only"] if n == 1 or K.has("first") and one == K.first else [], "house:" + str(one),
+		news.append(_n("first_family", {"family": F.name_of.call(one, 0), "from": str(F.from)}, F.spots.get(one), ["only"] if n == 1 or one == K.get("first") else [], "house:" + str(one),
 			"first_family_over" if over else "first_family"))
-	elif not D.has("first_family") and n > 0 and int(F.moved) > 0 and str(F.from) == "":
-		D["first_family"] = true                                # (from where nobody can say)
 	if D.has("first_family") and not D.has("second_family") and n >= 2:
 		D["second_family"] = true
 		if K.has("second") and F.homes.has(K.second[0]):        # without that it is not certain which was the second
@@ -332,8 +338,8 @@ static func _houses(B: Dictionary, F: Dictionary, news: Array) -> void:
 	if hid != null:
 		B.floors = most
 		if most >= int(cfg.high_from):
-			var alone := int(F.homes[hid]) == 1
-			news.append(_n("high_house", {"family": F.name_of.call(hid, 0), "n": num(most)}, F.spots.get(hid), [], "house:" + str(hid), "high_house" if alone else "high_house_shared"))
+			var single := int(F.homes[hid]) == 1
+			news.append(_n("high_house", {"family": F.name_of.call(hid, 0), "n": num(most)}, F.spots.get(hid), [], "house:" + str(hid), "high_house" if single else "high_house_shared"))
 
 
 ## A house that is gone, and one with families that was not there before right beside its place: the plot was worked out again, nothing was taken down.

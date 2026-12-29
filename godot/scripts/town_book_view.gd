@@ -196,6 +196,9 @@ func _build() -> void:
 	_page = Control.new()
 	_page.name = "Page"
 	_page.mouse_filter = Control.MOUSE_FILTER_STOP              # (the wheel and clicks on the page are the page's)
+	_page.gui_input.connect(func(e: InputEvent):                # (a wheel the lines have no use for goes no further: else the camera would take it)
+		if e is InputEventMouseButton and e.button_index >= MOUSE_BUTTON_WHEEL_UP and e.button_index <= MOUSE_BUTTON_WHEEL_RIGHT:
+			_page.accept_event())
 	add_child(_page)
 	var shade := Panel.new()
 	var sh := StyleBoxFlat.new()
@@ -295,7 +298,7 @@ func _build() -> void:
 func _place() -> void:
 	var s := get_viewport_rect().size
 	var top := float(GameUI.cfg.sizes.bar_height) + 16.0
-	_page.size = Vector2(minf(float(P().width), s.x - 32.0), minf(float(P().height), s.y - top - 16.0))
+	_page.size = Vector2(minf(float(P().width), s.x - 32.0), minf(float(P().height), s.y - top - float(P().foot)))
 	_page.position = Vector2(16.0, top)
 
 
