@@ -117,7 +117,8 @@ static func give_land(f: PlotField) -> void:
 		return
 	var now := land_parts(f, int(f._walk.walk_key))
 	if hash(now.values()) != int(land.key):
-		tell("land", "none of %d ways on foot and by cart taken from the save: another now: %s" % [land.ways.size(), ", ".join(PackedStringArray(others(land.get("of", {}), now)))])
+		if f._frames_up > 5:                                    # (before that the town is not whole yet, and what it says would be wrong)
+			tell("land", "none of %d ways on foot and by cart taken from the save: another now: %s" % [land.ways.size(), ", ".join(PackedStringArray(others(land.get("of", {}), now)))])
 		return
 	for k in land.ways:
 		if not f._land_ways.has(k):
