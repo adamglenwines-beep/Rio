@@ -26,6 +26,8 @@ static func forget() -> void:
 	TownWindow.reset()                                        # WINDOW1
 	Routes.reset()
 	Voyages.reset()
+	LieOff.reset()                                            # LH1
+	Lighthouse.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
