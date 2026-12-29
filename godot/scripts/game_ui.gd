@@ -36,7 +36,7 @@ var cards_open := false                 # F3: its cards are showing (they close 
 var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
-var goal_next: Label
+var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -534,10 +534,9 @@ func _goal_card() -> void:
 	box.add_child(goal_head)
 	goal_body = style_label(Label.new(), "text")
 	box.add_child(goal_body)
-	goal_next = style_label(Label.new(), "quiet")
-	goal_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goal_next.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
-	box.add_child(goal_next)
+	goal_rows = GoalRows.new()
+	goal_rows.ui = self
+	box.add_child(goal_rows)
 	for l in [goal_head, goal_body]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
@@ -841,6 +840,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
+	goal_rows.asked = {}
 	production.close()
 	chain.visible = false
 	book.forget()
@@ -1077,7 +1077,7 @@ func _fill_goal() -> void:
 		if int(g.get("reward", 0)) > 0:
 			t += "\nReward: %d coin" % int(g.reward)
 		goal_body.text = t
-	goal_next.text = field.how_to_play()
+	goal_rows.tell()
 
 
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
@@ -1984,8 +1984,13 @@ func _bar_needs() -> void:
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
+		var soon := false
+		if str(need) == "food" and share >= 0.0:                   # GOAL1: what lies in the larders counts too; "~" = a part of it is only promised, before the first catch
+			var home: Array = field.food_at_home(Towns.active)
+			share += float(home[0]) / float(_need_count("food")[1])
+			soon = int(home[1]) > 0
 		var pct := int(round(share * 100.0))
-		var have := int(_need_count(str(need))[0])   # (families that have it: a newcomer without it is no fall)
+		var have := int(round(share * float(_need_count(str(need))[1])))   # (families that have it: a newcomer without it is no fall)
 		if share >= 0.0 and int(_shares.get(need, 0)) - pct >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
 			var L := WhyGo.need(field, Towns.active, str(need))
 			if not L.is_empty() and not told:                      # (one line at a time: the first of the needs that fell)
@@ -1993,7 +1998,7 @@ func _bar_needs() -> void:
 				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), pct, str(L.words)])
 		_shares[need] = pct
 		_shares[str(need) + " n"] = have
-		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+		_bar_set(str(need), "–" if share < 0.0 else "%s%d%%" % ["~" if soon else "", pct], "", "short" if share >= 0.0 and share < float(cfg.low_need) else ("quiet" if soon else "text"))
 
 
 func _bar_goods() -> void:
@@ -2391,6 +2396,11 @@ func zone_buttons_place() -> void:
 	else:
 		for nm in _zone_group:
 			(_zone_group[nm][0] as Button).visible = false
+	if goal_rows != null and goal_rows.by_hammer != null:      # GOAL1: what the homes take, over the hammer (under it lie the strip and the messages)
+		var pill := goal_rows.by_hammer
+		pill.visible = spot.has("at") and str(spot.what) == "zone"
+		if pill.visible:
+			pill.position = ((spot.at as Vector2) + Vector2(-pill.size.x * 0.5 - 30.0, -float(GoalBox.cfg.pill_up) - pill.size.y * 0.5)).round()
 	for e in _zone_each:
 		var w: Dictionary = field.zd_house_spot(str(e.pid))
 		var show: bool = not w.is_empty()

@@ -1,0 +1,32 @@
+{
+ "about": "GOAL1 (30 Dec 2026): the lines under the goal at the top left (scripts/goal_box.gd picks them, scripts/cards/goal_rows.gd draws them). First the steps of a new town, one at a time; then what the town lacks NOW, from the same finder as the house cards (first_cause.gd, why.json), so there is never a second answer; only when nothing basic is missing the hill (terraces). A click on a line takes the tool in hand or goes there. steps = a step -> words (hand = the words while its tool is in hand already), pic = the picture beside it (icons.json names, or a file under res://ui/). lacks = the order when several things are missing; what can be done now, with the coin there is, comes before what cannot. rows = how many lines at most. again_s = seconds between two looks at why something is missing, when nothing else has changed; again_each_s = so much more for each family, and past `small` families also when something has changed (the looking takes some milliseconds there). text, pic, price_text, price_pic = sizes in pixels. near_woods = metres (a part of the woodcutter's own limit) within which the click looks for a stretch of lane. No price, stock or rule is in here.",
+ "rows": 2,
+ "again_s": 3.0, "again_each_s": 0.1, "small": 30,
+ "text": 16, "pic": 30, "price_text": 16, "price_pic": 26, "pill_up": 72,
+ "near_woods": 0.9,
+ "lacks": ["water", "food", "homes", "plots", "fuel", "faith"],
+ "steps": {
+  "well": {"words": "Begin with a well by the sea", "hand": "Click the blue ring by the sea", "pic": "well"},
+  "road": {"words": "Draw a road from the piazza", "hand": "Click along the shore, then Enter", "pic": "res://ui/tools/roads.svg"},
+  "plots": {"words": "Draw plots beside the road", "hand": "Click the corners of a plot by the road", "pic": "res://ui/tools/plots.svg"},
+  "tick": {"words": "Plots drawn? Click the tick", "pic": "res://ui/plot_draw/tick.svg"},
+  "hammer": {"words": "Approve the homes: the red hammer", "pic": "res://ui/plot_draw/hammer.svg"},
+  "brush": {"words": "Approve plots: drag over them", "pic": "res://ui/tools/approve.svg"},
+  "more": {"words": "Draw room for %d more", "pic": "res://ui/tools/plots.svg"},
+  "come": {"words": "The first family is on its way", "pic": "families"},
+  "woods": {"words": "No home near the woods: nobody can cut wood", "pic": "wood"},
+  "no_woods": {"words": "The woods are too far from every home", "pic": "wood"},
+  "waiting": {"words": "%d waiting for a home: draw plots", "pic": "families"},
+  "full": {"words": "Every home is taken: draw more plots", "pic": "res://ui/tools/plots.svg"},
+  "terrace": {"words": "All well. Next, a terrace on the hill", "pic": "res://ui/tools/terraces.svg"},
+  "well_off": {"words": "Nothing is missing", "pic": "approval"}
+ },
+ "tips": {
+  "no_woods": "A woodcutter must live within %d m of the woods, and every home here is farther away. The six free homes of a second town can stand near the woods: put its well on another spring.",
+  "woods": "A woodcutter must live within %d m of the woods. Later homes cost wood, so one of the first ones should stand there."
+ },
+ "needs": {"food": "food", "water": "water", "fuel": "fuel", "faith": "faith"},
+ "short": "%s: %d of %d families",
+ "none_drawn": "Nothing to approve yet: draw plots first, with the Plots tool.",
+ "price": {"free": "%d free", "told": "%d must wait for %s."}
+}
