@@ -72,6 +72,7 @@ func _through(m) -> void:
 	print("Program: window called \"%s\", picture %s" % [m.get_window().title, RenderingServer.get_video_adapter_name()])
 	m.get_viewport().disable_3d = true
 	print("Program: diary of freezes %s, there: %s" % [FreezeLog.file_path(), FileAccess.file_exists(FreezeLog.file_path())])
+	var had := FaultReport.unpacked().size()
 	for down in [true, false]:
 		for key in [KEY_F1]:
 			var ev := InputEventKey.new()
@@ -93,6 +94,6 @@ func _through(m) -> void:
 		Input.parse_input_event(ev)
 		await m.get_tree().process_frame
 	t0 = Time.get_ticks_msec()
-	while FaultReport.unpacked().is_empty() and Time.get_ticks_msec() - t0 < 60000:
+	while FaultReport.unpacked().size() == had and Time.get_ticks_msec() - t0 < 60000:
 		await m.get_tree().process_frame
-	print("Program: fault reports now: %s" % str(FaultReport.unpacked()))
+	print("Program: fault reports: %d before, now %s" % [had, str(FaultReport.unpacked())])
