@@ -345,7 +345,7 @@ func ground_words() -> String:
 	if not now.has("F") or not now.F.has("n"):
 		return ""
 	var m2 := roundi(Shape.area(now.F))
-	var S: Dictionary = t.sizes(str(now.F.on), now.sh)
+	var S: Dictionary = t.sizes(str(now.F.own.on if now.F.has("own") else now.F.on), now.sh)
 	var straight := int(now.F.n) * float(S.tread) * float(S.half) * 2.0      # (straight ones with as many steps)
 	return str(W.ground) % m2 if str(now.sh.go) == "straight" else str(W.ground_two) % [m2, roundi(straight)]
 
