@@ -25,6 +25,7 @@ static func ready() -> void:
 ## The switch was thrown, or the numbers were read again.
 func reset() -> void:
 	cfg = {}
+	ready()                                                    # (at once: the piazzas are drawn again before the lanes, and ask for them)
 	_foot_mat = null
 	for k in _kept:
 		_kept[k][1].queue_free()
