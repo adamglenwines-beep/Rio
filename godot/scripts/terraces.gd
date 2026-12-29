@@ -95,22 +95,6 @@ static func ground(x: float, z: float) -> float:
 	return y + up if any else NAN
 
 
-## Has a wall of the player's raised the ground anywhere in the square `r` round this spot? (Rather once too often than once too few.)
-static func built_near(at: Vector2, r: float) -> bool:
-	if not some or not _box.grow(r).has_point(at):
-		return false
-	for i: int in cells:
-		var s: Dictionary = Island.isles[i]
-		var c: Vector2 = at - (s.at as Vector2) + Vector2(float(s.half), float(s.half))
-		var n: int = s.n
-		var grid: Dictionary = cells[i]
-		for z in range(maxi(0, int(c.y - r)), mini(n - 1, int(c.y + r)) + 1):
-			for x in range(maxi(0, int(c.x - r)), mini(n - 1, int(c.x + r)) + 1):
-				if grid.has(z * n + x):
-					return true
-	return false
-
-
 ## The rule itself. h = the hill, E = the wall's foot, w = how full the flat is there (0 to 1), top = how high its flat lies. The first LEAN metres of the hill are the
 ## wall's face. (Where the bands of two walls lie over each other, as while one is made higher, what each adds is added up: their shares are never over 1 together.)
 static func lift(h: float, E: float, w: float, top := NAN) -> float:
