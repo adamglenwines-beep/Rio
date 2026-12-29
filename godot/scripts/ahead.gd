@@ -22,7 +22,6 @@ func _exit_tree() -> void:
 	Terraces.let_go = true                                    # (the hill's height lines stand in the same line, before these)
 	CartRoads.settle()
 	CartShade.settle()
-	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "the line so far"))      # (BAKE1: whoever stands in line behind the height lines waits here, while they are broken off)
 	Terraces.let_go = false
 
 
