@@ -1377,8 +1377,6 @@ func tool_hint() -> String:
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
-	elif well_view != null and well_shown() == "plots":        # COT2
-		t += "\n" + well_view.words()
 	if note != "":
 		t += "\n" + note
 	return t

@@ -15,7 +15,7 @@ var _grid := 0.0
 var _legend: PanelContainer
 var _rows := {}
 var _at := Vector2(INF, INF)
-var _said := ""
+var _here: Label                          # the walk to the well from under the pointer
 
 
 func setup(f: PlotField) -> void:
@@ -63,12 +63,13 @@ func _process(dt: float) -> void:
 			_grid = g + d * 100.0
 			_mat.set_shader_parameter("well_line", Vector3(float(G.line[0]) * g, float(G.line[1]) * g, float(G.line[2])))
 			_mat.set_shader_parameter("well_sign", Vector3(float(G.sign[0]) * d, float(G.sign[1]) * d, float(G.sign[2])))
-	if want == "plots" and field._hover_ok and field.game_ui and field._hover.distance_to(_at) > 1.0:   # the words under the tools follow the pointer, a metre at a time
-		_at = field._hover
-		_said = _say(_at)
-		var t := field.tool_hint()
-		if field.game_ui.strip_hint.text != t:
-			field.game_ui.strip_hint.text = t
+	if want == "plots" and _legend.visible:                    # the walk from where the pointer rests, a metre at a time. (Not among the words under the tools: that panel would grow and shrink under the pointer.)
+		if not field._hover_ok:
+			_here.text = ""
+			_at = Vector2(INF, INF)
+		elif field._hover.distance_to(_at) > 1.0:
+			_at = field._hover
+			_here.text = _say(_at)
 
 
 ## From further off everything stands twice, four, eight times as far apart, and is as much bigger.
@@ -98,16 +99,13 @@ func _exit_tree() -> void:
 		_mat.set_shader_parameter("well_on", 0.0)
 
 
-## The line under the tools: what the spot under the pointer says, or else what the grey means.
-func words() -> String:
-	return _said if _said != "" and field._hover_ok else str(WaterLine.cfg.words.legend_ground)
-
-
+## How far it is to the well from a spot, in the legend.
 func _say(at: Vector2) -> String:
 	if PlotField.height(at.x, at.y) < float(WellGround.C().sea):
 		return ""
 	var S := ground.spot(at)
-	return WaterLine.say(float(S.well)) if bool(S.wells) else ""
+	var W: Dictionary = WellGround.C().words
+	return "" if not bool(S.wells) else str(W.no_lane) if is_inf(float(S.well)) else str(W.here) % [roundi(float(S.well)), roundi(WaterLine.reach())]
 
 
 # ---------------------------------------------------------------- the legend: a patch of each look, with its words
@@ -135,6 +133,9 @@ func _make_legend() -> void:
 		row.add_child(l)
 		v.add_child(row)
 		_rows[k] = row
+	_here = GameUI.style_label(Label.new(), "quiet")
+	_here.custom_minimum_size = Vector2(170, 0)
+	v.add_child(_here)
 	for n in _legend.find_children("*", "Control", true, false):   # (only to be looked at: a click goes through it to the ground)
 		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -162,6 +163,7 @@ func _show_legend(what: String) -> void:
 	if what == "":
 		return
 	_rows.dry.visible = what == "plots"
+	_here.visible = what == "plots"
 	_rows.good.visible = what == "cistern"
 	_rows.far.visible = what == "cistern"
 	_legend.reset_size()
