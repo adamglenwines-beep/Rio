@@ -7,7 +7,6 @@ const MeetStone := preload("res://scripts/meet_stone.gd")
 const StepLaying := preload("res://scripts/step_laying.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 const Meets := preload("res://scripts/meets.gd")
-const Extras := preload("res://scripts/stair_extras_view.gd")
 
 
 static func _v(p: Vector2, y: float) -> Vector3:
@@ -16,6 +15,9 @@ static func _v(p: Vector2, y: float) -> Vector3:
 
 ## works (ST1): it is still being built: the very same stones, each with its turn.
 static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material, works: StepLaying = null) -> void:
+	if F.has("round"):                                             # ST3
+		load("res://scripts/round_stone.gd").draw(root, F, land, tint, tread_mat, works)
+		return
 	StoneWall.ready()
 	var PS: Dictionary = StoneWall.cfg.steps
 	var mb := MeshBuilder.new()
@@ -69,7 +71,6 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	mi.mesh = mb.commit({"tread": tread_mat, "core": core} if works == null else {"tread": works.material(tread_mat), "core": works.material(core)})
 	root.add_child(mi)
 	sw.commit(root)
-	Extras.draw(root, F, land, tint, works)                       # ST4
 
 
 ## One side: a wall from the ground up to just over the steps, or up to where a hand lies, with a block at its corners and its foot.
@@ -138,9 +139,7 @@ static func _face(a: Vector2, b: Vector2, o: Vector2) -> float:
 ## The iron rail: an upper and a lower bar, thin uprights, a thicker post at its ends and corners, standing in the cap stones. In pieces while it is being built, so that it comes a piece at a time.
 static func _rail(root: Node3D, s: Dictionary, works: StepLaying, over: float) -> void:
 	DoorSteps.ready()
-	var R: Dictionary = DoorSteps.cfg.rail
 	var C: Dictionary = Shape.cfg().rail
-	var up := Vector3.UP
 	var line := []
 	var pts: Array = s.pts
 	for i in pts.size():
@@ -148,6 +147,20 @@ static func _rail(root: Node3D, s: Dictionary, works: StepLaying, over: float) -
 		var b: Vector2 = s.os[mini(i, s.os.size() - 1)]
 		var in_ := a if a.dot(b) > 0.5 else a + b
 		line.append(_v((pts[i][0] as Vector2) - in_ * float(C["in"]), float(pts[i][1]) + 0.05 + over))
+	_bars(root, line, works)
+
+
+## ST3: the same rail round a spiral. L = [[spot, height of the floor there, the way out], ...].
+static func round_rail(root: Node3D, L: Array, works: StepLaying) -> void:
+	DoorSteps.ready()
+	_bars(root, L.map(func(e): return _v((e[0] as Vector2) - (e[2] as Vector2) * 0.07, float(e[1]) + 0.05)), works, true)
+
+
+## soft: a rail that bends all the way, with a thick post only at its two ends and, on the landing, at the corner.
+static func _bars(root: Node3D, line: Array, works: StepLaying, soft := false) -> void:
+	var up := Vector3.UP
+	var R: Dictionary = DoorSteps.cfg.rail
+	var C: Dictionary = Shape.cfg().rail
 	var bars := []
 	var bar := func(a: Vector3, b: Vector3, thick: float) -> void:
 		var way := b - a
@@ -181,7 +194,7 @@ static func _rail(root: Node3D, s: Dictionary, works: StepLaying, over: float) -
 		var a: Vector3 = line[i]
 		var b: Vector3 = line[i + 1]
 		var cut := maxi(1, roundi(a.distance_to(b) / float(C.piece))) if works != null else 1
-		var n := maxi(2, int(a.distance_to(b) / float(R.bar_every)))
+		var n := maxi(1 if soft else 2, int(a.distance_to(b) / float(R.bar_every)))
 		for c in cut:
 			var a1 := a.lerp(b, float(c) / cut)
 			var b1 := a.lerp(b, float(c + 1) / cut)
@@ -191,7 +204,7 @@ static func _rail(root: Node3D, s: Dictionary, works: StepLaying, over: float) -
 				if j == 0 and i > 0 or not (float(j) / n >= float(c) / cut and (float(j) / n < float(c + 1) / cut or c == cut - 1)):
 					continue
 				var q := a.lerp(b, float(j) / n)
-				bar.call(q - up * 0.05, q + up * float(R.top), float(R.post_thick) if j == 0 or j == n else float(R.bar_thick))
+				bar.call(q - up * 0.05, q + up * float(R.top), float(R.post_thick) if (j == 0 or j == n) and (not soft or line.size() == 3 or i == 0 and j == 0 or i == line.size() - 2 and j == n) else float(R.bar_thick))
 			if works != null:
 				hang.call(a1.lerp(b1, 0.5))
 	if works == null:
@@ -200,6 +213,9 @@ static func _rail(root: Node3D, s: Dictionary, works: StepLaying, over: float) -
 
 ## ... and as the green (or red) plan of it: every step, the landings, the sides as they will be.
 static func ghost(mb: MeshBuilder, F: Dictionary, c: Color, dark: Color, rim: Color, up: float, f: PlotField) -> void:
+	if F.has("round"):                                             # ST3
+		load("res://scripts/round_stone.gd").ghost(mb, F, c, dark, rim, up, f)
+		return
 	for p: Dictionary in F.parts:
 		var way: Vector2 = p.way
 		var side := way.orthogonal() * float(p.half)
@@ -245,4 +261,3 @@ static func ghost(mb: MeshBuilder, F: Dictionary, c: Color, dark: Color, rim: Co
 	var foot := Shape.foot(F)
 	var sd := (foot[1] as Vector2).orthogonal() * float(F.half)
 	f.ramps()._line_marks(mb, [foot[0] + sd, foot[0] - sd], [F.low, F.low], rim)
-	Extras.ghost(mb, F, c, dark, f.quays().land_y)                # ST4

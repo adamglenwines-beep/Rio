@@ -10,13 +10,11 @@ const Own := preload("res://scripts/own_stairs.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 const Works := preload("res://scripts/step_works.gd")
 const Buttons := preload("res://scripts/stair_buttons.gd")
-const Extras := preload("res://scripts/stair_extras.gd")
 const PANEL := "StairsPanel"
 
 var t                                      # the tool (StairsTool)
-var pick := {"go": "", "wide": "normal", "sides": "open", "with": ""}      # what he picked last; go "" = none yet
+var pick := {"go": "", "wide": "normal", "sides": "open", "steep": "usual"}      # what he picked last; go "" = none yet
 var now := {}                              # what is open: {"kind": "new" / "own" / "works", "E": the edge, "F": the flight as it is seen, "sh": its shape, "m": the mark (own, works), "w"}
-var want := ""                             # ST4: what he wants on the open stairs, also what has no room in the shape they have now
 var skip := []                             # the heads of the flight that is being changed: it is not in its own way
 var fits := {}                             # "go left", "wide grand" ... -> "" (it fits) or the word why not; for what is open now
 var _fits_for := 0
@@ -52,7 +50,6 @@ func wants() -> Array:
 static func shape_at(F: Dictionary) -> Dictionary:
 	var sh: Dictionary = F.get("shape", F.get("look", Shape.usual())).duplicate()
 	sh.erase("n1")
-	sh.erase("arch_at")
 	return Shape.full(sh)
 
 
@@ -106,7 +103,6 @@ func _other(F: Dictionary) -> Dictionary:
 func begin(F: Dictionary) -> void:
 	skip = []
 	now = {"kind": "new", "E": F.edge, "F": F, "sh": shape_at(F), "m": {}}
-	want = str(pick["with"])
 	t.f.note = ""
 	_show()
 
@@ -115,7 +111,6 @@ func begin_own(F: Dictionary) -> void:
 	skip = []
 	now = {"kind": "works" if F.has("works") else "own", "E": {}, "F": F, "sh": t.shape_of(F.own), "m": F.own, "w": F.get("works", {})}
 	if now.kind == "own":
-		want = str(now.sh.get("with", ""))
 		now.w = Works.of_mark(F.own)                                 # (being changed, or made into a ramp: it can only be taken away, or that be stopped)
 		if not now.w.is_empty():
 			now.kind = "works"
@@ -131,32 +126,18 @@ func begin_own(F: Dictionary) -> void:
 	_show()
 
 
-## Is this picture the one that is picked?
-func picked(what: String, k: String) -> bool:
-	return Extras.has(str(now.sh.get("with", "")), k) if what == "with" else str(now.sh[what]) == k
-
-
-## Another shape, width or side, or (ST4) something on them, put there or taken away.
+## Another shape, width or side.
 func choose(what: String, k: String) -> void:
 	if not open() or now.kind == "works":
 		return
 	var sh: Dictionary = now.sh.duplicate()
 	sh.erase("n1")
-	sh.erase("arch_at")
-	if what == "with":                                             # ST4: on or off; what he wants stays wanted while a shape has no room for it
-		want = Extras.put(want, k, not Extras.has(str(sh.get("with", "")), k))
-		k = want
-	else:
-		sh["with"] = want
 	sh[what] = k
 	var F := _fit(sh)
 	if F.is_empty() or str(F.get("why", "stone")) != "stone":
 		t._say(Own.words(str(F.get("why", "deep"))) if str(F.get("why", "")) != "stone" else t.say(F))
 		return
 	pick[what] = k
-	if what == "sides" or what == "wide":                          # (the way they go is his only once he picked that)
-		pick[what] = k
-	sh["with"] = str((F.get("shape", {}) as Dictionary).get("with", ""))      # (what has room)
 	now.sh = sh
 	now.F = F if now.kind != "own" or not same(sh) else _standing()
 	_show()
@@ -249,8 +230,7 @@ func close() -> void:
 
 func clear() -> void:
 	close()
-	pick = {"go": "", "wide": "normal", "sides": "open", "with": ""}
-	want = ""
+	pick = {"go": "", "wide": "normal", "sides": "open", "steep": "usual"}
 
 
 func _after() -> void:
@@ -286,7 +266,7 @@ func _fit(sh: Dictionary) -> Dictionary:
 	t.patience_ms = was
 	_done()
 	if F.has("n"):
-		F["stone"] = Own.stone_for(int(F.n), float(Shape.cfg().wide[sh.wide])) + Extras.stone(F.get("shape", {}))
+		F["stone"] = Own.stone_for(int(F.n), float(Shape.cfg().wide[sh.wide]))
 	if now.kind == "own" and str(F.get("why", "")) == "stone":
 		F.erase("why")
 	return F
@@ -302,15 +282,8 @@ func step() -> bool:
 		fits = {}
 		if _ground_moved():
 			return true
-	if not fits.has("with arch"):                                  # ST4: all four at once
-		var _fn := FreezeLog.now()
-		_look()
-		fits.merge(t.extras_for(now.E, now.sh), true)
-		_done()
-		FreezeLog.fine("stairs: does a shape fit", _fn)
-		return false
-	for what: String in ["go", "wide"]:
-		for k: String in (Shape.GO if what == "go" else Shape.WIDE):
+	for what: String in ["go", "wide", "steep"]:
+		for k: String in {"go": Shape.GO, "wide": Shape.WIDE, "steep": Shape.STEEP}[what]:
 			var id := what + " " + k
 			if fits.has(id):
 				continue
@@ -319,7 +292,6 @@ func step() -> bool:
 				continue
 			var sh: Dictionary = now.sh.duplicate()
 			sh.erase("n1")
-			sh["with"] = ""                                               # (ST4: what stands on them never keeps a shape from fitting)
 			sh[what] = k
 			var _fn := FreezeLog.now()
 			_look()
@@ -365,6 +337,17 @@ func _ground_moved() -> bool:
 
 
 # ------------------------------------------------------------------ what is seen
+
+## The ground they take, in words, and beside it that of straight ones (ST3).
+func ground_words() -> String:
+	var W: Dictionary = Shape.cfg().words
+	if not now.has("F") or not now.F.has("n"):
+		return ""
+	var m2 := roundi(Shape.area(now.F))
+	var S: Dictionary = t.sizes(str(now.F.on), now.sh)
+	var straight := int(now.F.n) * float(S.tread) * float(S.half) * 2.0      # (straight ones with as many steps)
+	return str(W.ground) % m2 if str(now.sh.go) == "straight" else str(W.ground_two) % [m2, roundi(straight)]
+
 
 func shown() -> Dictionary:
 	return now.F
