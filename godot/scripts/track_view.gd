@@ -28,142 +28,56 @@ func sync(delta: float) -> void:
 	_plan_look -= delta
 	if food and _plan_look <= 0.0:
 		_plan_look = float(Track.cfg.clear.move.look_s)
-		var _fl := FreezeLog.now()
 		field.live_look()                                       # (in a pause: was something built or taken away?)
-		FreezeLog.fine("map: anything new", _fl)
-	var _fa := FreezeLog.now()
-	var ahead := food and LiveFish.look_ahead(float(Track.cfg.clear.move.ahead_ms))
-	FreezeLog.fine("map: the carriers' day ahead", _fa)
-	if ahead:   # K3: the carriers' day ahead is ready: the lines may show all of it
-		_ways_came()
-	if _making:
-		if _now or _made_for != _what() or not field.soon():     # (something else is wanted now)
-			_stop()
-		else:
-			_go_on()
-			return
-	_look_again -= delta
-	if sig == _sig and not (_missing and _look_again <= 0.0):
+	if food and LiveFish.look_ahead(float(Track.cfg.clear.move.ahead_ms)):   # K3: the carriers' day ahead is ready: the lines may show all of it
+		look_now()
+	if sig == _sig:
 		return
 	if Track.good != "" and _wait > 0.0 and _sig.begins_with(Track.good + "|%d|" % Track.version):
 		return                                                # the town changed a moment ago: not again yet
 	_sig = sig
-	_now = false
-	if field.soon() and clearer():
-		_go_on(_make)
-	else:
-		build()
+	build()
 
 
 ## K3: the player has just changed where goods go: look again in the next frame, however short a while ago the last time was.
 func look_now() -> void:
 	_sig = ""
 	_wait = 0.0
-	_now = true
 
 
-# Tool stops (29 Dec 2026): on Adam's PC the Map stood still for 4 to 13 s when he first pressed "all food" in a big town, and for 0.2 to 0.7 s each time something changed after that. Now the marks and the lines are made a little in
-# each picture (track.json picture_ms) and put in place when they are ready; what was there stays till then. A way that nobody has walked yet is looked for by the field in quiet moments, the nearest to the middle of the
-# picture first: its line comes when it is found; its places have their marks at once. In a test everything is made in one go, as before (build).
-
-var _bits: RefCounted = preload("res://scripts/pace.gd").new()
-var _making := false
-var _made_for := ""                    # which good, and which press of its button, that is
-var _shown_for := "|0"                 # and what is on show
-var _now := false                      # look_now
-var _side := []                        # the marks and white outlines being made, not to be seen yet
-var _missing := false                  # some lines are not there yet: their ways are being looked for
-var _look_again := 0.0
-var _new_rows := []                    # _rows and _kept_last of the lines being made
-var _new_last := {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": 0, "flows": [], "routes": []}
-
-
-func _what() -> String:
-	return "%s|%d" % [Track.good, Track.version]
-
-
-## A little of the making, in this picture.
-func _go_on(start := Callable()) -> void:
-	var again: bool = _shown_for == _what() and not (last.lines as Array).is_empty() or field.looking_for_ways()
-	_bits.share(Time.get_ticks_usec() + int(float(Track.cfg.picture_ms[int(again)]) * 1000.0), start)
-
-
-func _stop() -> void:
-	_making = false
-	_bits.drop()
-	for n in _side:
-		if is_instance_valid(n):
-			n.queue_free()
-	_side = []
-
-
-## All of it in one go.
 func build() -> void:
-	_stop()
-	_bits.share(0, _make)
-
-
-func _make() -> void:
 	var t0 := Time.get_ticks_usec()
-	_making = true
-	_made_for = _what()
-	var me: int = _bits.begin("map")
-	var breathe := func() -> bool: return _bits.over() and await _bits.gone("map", me)
 	_clear_outline()                                          # L1c
 	var clear := clearer() and Track.good != "" and Track.on()
-	var in_one_go: bool = int(_bits._until) == 0
-	if not clear or in_one_go or _shown_for != _made_for:
-		for c in get_children():
-			if not (clear and c in _kept):                          # X4: the lines stay while the trips do
-				c.queue_free()
-			elif _shown_for != _made_for:                           # (another good's: gone from the picture; a building's white line may be wanted again)
-				c.visible = false
-		_badges = []
-		last = {"marks": [], "lines": []}
-		_kept_for = 0 if _shown_for != _made_for else _kept_for
-		if not in_one_go:
-			_rows = []
+	for c in get_children():
+		if not (clear and c in _kept):                          # X4: the lines stay while the trips do
+			c.queue_free()
+	_badges = []
+	last = {"marks": [], "lines": []}
 	if not clear:
 		_kept = []
 		_kept_for = 0
-	_shown_for = _made_for
-	_missing = false
 	if Track.good == "" or not Track.on():
-		field.ask_ways("Map", [], Callable())
-		_making = false
 		return
 	var C: Dictionary = Track.cfg
 	_wait = float(C.redraw_s)
-	var new := {"marks": [], "lines": []}
-	var ways := []
 	for tid in Towns.ids():
-		var res := {}
-		for g in Track.shown():
-			var facts := func() -> void: res[g] = Track.marks(field.track_facts(tid, str(g)))
-			if in_one_go:
-				facts.call()
-				continue
-			var _fn := FreezeLog.now()
-			ways.append_array(field.ways_missing(facts))
-			FreezeLog.fine("map: facts", _fn)
-			if await breathe.call():
-				return
-		var R: Dictionary = Track.together(Track.shown().map(func(g): return {"name": Records.name_of(str(g)), "res": res[g]})) if Track.good == "food" else res[Track.good]      # RC5: every food together
-		for m in R.marks:
+		var res: Dictionary
+		if Track.good == "food":                               # RC5: every food together
+			res = Track.together(Track.shown().map(func(g): return {"name": Records.name_of(str(g)), "res": Track.marks(field.track_facts(tid, str(g)))}))
+		else:
+			res = Track.marks(field.track_facts(tid, Track.good))
+		for m in res.marks:
 			m["town"] = tid
-		for l in R.lines:                                       # (O12: the pill beside it knows its town)
+		for l in res.lines:                                     # (O12: the pill beside it knows its town)
 			l["town"] = tid
-		new.marks.append_array(R.marks)
-		new.lines.append_array(R.lines)
-	_missing = not ways.is_empty()
-	if not in_one_go:
-		field.ask_ways("Map", ways, _ways_came)
-	_only_one(new)
-	var badges := []
+		last.marks.append_array(res.marks)
+		last.lines.append_array(res.lines)
+	_only_one()
 	var pic := GameUI.icon(Track.icon_of(Track.good))
 	var unit := float(C.unit)
 	var B: Dictionary = C.badge
-	for m in new.marks:                                       # L1b: the good's picture on a pale tile and one number, how many are there now
+	for m in last.marks:                                      # L1b: the good's picture on a pale tile and one number, how many are there now
 		if RealCarry.on and int(m.n) == 0 and not bool(m.red):   # RC5: a place with nothing to report shows no mark (a red 0 stays)
 			continue
 		var at: Vector2 = m.at
@@ -179,10 +93,8 @@ func _make() -> void:
 		if clear:                                               # X4: a number moves as a whole, so that it can make room for another
 			holder = Node3D.new()
 			holder.position = pos
-			holder.visible = false
-			_side.append(holder)
 			add_child(holder)
-			badges.append({"id": "%s %s" % [str(at.round()), Track.good], "node": holder, "at": pos, "wide": wide, "high": tile, "beside": 0.0})
+			_badges.append({"id": "%s %s" % [str(at.round()), Track.good], "node": holder, "at": pos, "wide": wide, "high": tile, "beside": 0.0})
 			pos = Vector3.ZERO
 		var num_col := _col(C.colours.red_number) if bool(m.red) else (_col(C.colours.site) if m.roles == ["site"] else _col(C.colours.number))
 		_sprite(_rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), pos, unit, Vector2(tile_x, 0), 6, holder)
@@ -206,32 +118,12 @@ func _make() -> void:
 		lb.offset = Vector2(box_x, 0)
 		lb.position = pos
 		holder.add_child(lb)
-		if clear and await breathe.call():
-			return
-	last.marks = new.marks                                    # the marks are ready: the new ones for the old ones
-	for b in _badges:
-		b.node.queue_free()
-	for b in badges:
-		b.node.visible = true
-	_badges = badges
-	_side = []
 	if clear:
-		if await _clear_lines(C, new, breathe):
-			return
-	else:
-		last.lines = new.lines
-		if not (last.lines as Array).is_empty():
-			_lines(C)
+		_clear_lines(C)
+	elif not (last.lines as Array).is_empty():
+		_lines(C)
 	build_ms = int((Time.get_ticks_usec() - t0) / 1000)
 	builds += 1
-	_look_again = maxf(float(C.redraw_s) * 2.0, build_ms / 1000.0 * 2.0)
-	_making = false
-
-
-## All the ways that were missing are there.
-func _ways_came() -> void:
-	_sig = ""
-	_wait = 0.0
 
 
 static var _tex := {}
@@ -606,15 +498,15 @@ static func clearer() -> bool:
 
 
 ## O12: he has just chosen where one house's goods go: only its own arrow, and the numbers at both ends of it.
-func _only_one(new: Dictionary) -> void:
+func _only_one() -> void:
 	var one: String = field.deliver_view.only_now() if field.deliver_view != null else ""
 	if one == "":
 		return
-	new.lines = new.lines.filter(func(l):
+	last.lines = last.lines.filter(func(l):
 		var from := str(l.get("key", "")).get_slice(">", 0)
 		return from == "land:" + one or from.begins_with("land:%s#" % one))
 	var near := float(Track.cfg.merge_m) * 0.5
-	new.marks = new.marks.filter(func(m): return new.lines.any(func(l): return (l.path[0] as Vector2).distance_to(m.at) < near or (l.path[-1] as Vector2).distance_to(m.at) < near))
+	last.marks = last.marks.filter(func(m): return last.lines.any(func(l): return (l.path[0] as Vector2).distance_to(m.at) < near or (l.path[-1] as Vector2).distance_to(m.at) < near))
 
 
 ## O12: for the pill beside an arrow: the middle of the longest stretch that only this way uses (or that the fewest share), and the whole way for the mouse.
@@ -653,70 +545,17 @@ func _routes(N: Dictionary, trips: Array, mids: PackedVector3Array, looks: Dicti
 				break
 			half -= s
 			at = pts[q + 1]
-		_new_last.routes.append({"town": int(ln.get("town", 0)), "good": str(ln.get("good", Track.good)), "key": str(ln.key), "at": at, "pts": pts, "pace": Track.pace_of(float(ln.get("effort", 0.0)))})
+		_kept_last.routes.append({"town": int(ln.get("town", 0)), "good": str(ln.get("good", Track.good)), "key": str(ln.key), "at": at, "pts": pts, "pace": Track.pace_of(float(ln.get("effort", 0.0)))})
 
 
-## True: it was not wanted any more, and nothing is changed.
-func _clear_lines(C: Dictionary, new: Dictionary, breathe: Callable) -> bool:
-	for ln in new.lines:                                      # how hard each trip is: as before
+func _clear_lines(C: Dictionary) -> void:
+	for ln in last.lines:                                     # how hard each trip is: as before
 		_effort(ln)
-		if await breathe.call():
-			return true
-	var _fn := FreezeLog.now()
-	var ends := _in_use_roots(new.lines)
-	var key := hash([new.lines.map(func(l): return [l.path, l.n, l.sea, l.kind, l.get("good", ""), l.get("key", ""), l.get("route", -1)]), field.track_tick, ends.map(func(r): return r.get_instance_id())])
+	var ends := _in_use_roots()
+	var key := hash([last.lines.map(func(l): return [l.path, l.n, l.sea, l.kind, l.get("good", ""), l.get("key", ""), l.get("route", -1)]), field.track_tick, ends.map(func(r): return r.get_instance_id())])
 	if key == _kept_for and _kept.all(func(n): return is_instance_valid(n)):
-		new.merge(_kept_last)
-		last = new
-		return false
-	FreezeLog.fine("map: buildings in use", _fn)
-	_new_rows = []
-	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
-	_new_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": [], "routes": []}
-	for sea in [false, true]:
-		var trips := []
-		for ln in new.lines:
-			if bool(ln.get("sea", false)) == sea:
-				var p := _seen_part(ln, C)
-				if p.size() >= 2:
-					trips.append({"path": p, "n": int(ln.n), "effort": float(ln.get("effort", 0.0)), "line": ln})
-				if await breathe.call():
-					return true
-		if trips.is_empty():
-			continue
-		var N := Track.net_begin(trips, C.clear.sea if sea else C.clear.net)
-		for t in N.order:
-			Track.net_lay(N, t)
-			if await breathe.call():
-				return true
-		_fn = FreezeLog.now()
-		var net := Track.net_end(N)
-		FreezeLog.fine("map: net", _fn)
-		if await breathe.call() or await _draw_net(net, trips, sea, C.clear, C.colours, G, breathe):
-			return true
-	_fn = FreezeLog.now()
-	var mesh := ArrayMesh.new()
-	for what in ["behind", "marks", "solid"]:
-		(G[what] as _Paint).add_to(mesh, _arrow_mat(what))
-	FreezeLog.fine("map: mesh", _fn)
-	var there := {}
-	for n in _kept:
-		if is_instance_valid(n) and n.has_meta("round"):
-			there[n.get_meta("round")] = true
-	var white := {}
-	for r in ends:                                            # the white lines of the buildings that have none yet
-		if await breathe.call():
-			return true
-		if is_instance_valid(r) and not there.has(r.get_instance_id()):
-			_fn = FreezeLog.now()
-			white[r.get_instance_id()] = _white_line(r)
-			FreezeLog.fine("map: white line", _fn)
-			for n in white[r.get_instance_id()]:
-				n.visible = false
-				_side.append(n)
-	if await breathe.call():
-		return true
-	# everything is ready: the new lines for the old ones
+		last.merge(_kept_last, true)
+		return
 	for n in _kept:
 		if is_instance_valid(n) and not n.has_meta("round"):
 			n.queue_free()
@@ -726,15 +565,24 @@ func _clear_lines(C: Dictionary, new: Dictionary, breathe: Callable) -> bool:
 			(had.get_or_add(n.get_meta("round"), []) as Array).append(n)
 	_kept = []
 	_kept_for = key
-	_rows = _new_rows
-	_kept_last = _new_last
+	_rows = []
 	lines_made += 1
-	new.merge(_kept_last)
-	last = new
-	_side = []
-	_fn = FreezeLog.now()
+	var G := {"solid": _Paint.new(), "behind": _Paint.new(), "marks": _Paint.new()}
+	_kept_last = {"links": {}, "heads": [], "dots": [], "chevrons": [], "outlined": ends.size(), "flows": [], "routes": []}
+	for sea in [false, true]:
+		var trips := []
+		for ln in last.lines:
+			if bool(ln.get("sea", false)) == sea:
+				var p := _seen_part(ln, C)
+				if p.size() >= 2:
+					trips.append({"path": p, "n": int(ln.n), "effort": float(ln.get("effort", 0.0)), "line": ln})
+		if not trips.is_empty():
+			_draw_net(Track.net(trips, C.clear.sea if sea else C.clear.net), trips, sea, C.clear, C.colours, G)
+	last.merge(_kept_last, true)
 	_look_who_moves(true)
-	FreezeLog.fine("map: who moves", _fn)
+	var mesh := ArrayMesh.new()
+	for what in ["behind", "marks", "solid"]:
+		(G[what] as _Paint).add_to(mesh, _arrow_mat(what))
 	if mesh.get_surface_count() > 0:
 		var mi := MeshInstance3D.new()
 		mi.name = "Lines"
@@ -744,18 +592,12 @@ func _clear_lines(C: Dictionary, new: Dictionary, breathe: Callable) -> bool:
 		add_child(mi)
 		_kept.append(mi)
 	for r in ends:
-		if not is_instance_valid(r):
-			continue
 		var id: int = r.get_instance_id()
-		var L: Array = had[id] if had.has(id) else white[id] if white.has(id) else _white_line(r)
-		for n in L:
-			n.visible = true
-		_kept.append_array(L)
+		_kept.append_array(had[id] if had.has(id) else _white_line(r))
 		had.erase(id)
 	for id in had:
 		for n in had[id]:
 			n.queue_free()
-	return false
 
 
 var _kept_last := {}
@@ -932,10 +774,9 @@ const EDGES := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 
 
 ## One net of ways: its lines, small marks, heads and dots.
-## (True: not wanted any more.)
-func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary, breathe := func() -> bool: return false) -> bool:
+func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: Dictionary, G: Dictionary) -> void:
 	if (N.ways as Array).is_empty():
-		return false
+		return
 	var at: PackedVector2Array = N.at
 	var links: Dictionary = N.links
 	var W: Dictionary = X.width
@@ -944,8 +785,7 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 	y.resize(at.size())
 	y.fill(float(Track.cfg.sea_y) if sea else NAN)
 	if not sea:
-		if await _heights(y, at, N.ways, breathe):
-			return true
+		_heights(y, at, N.ways)
 	var mids := PackedVector3Array()
 	var up := y.duplicate()
 	if not sea:
@@ -964,15 +804,9 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 					if hh < up[tip] + float(X.edge_up):
 						h = maxf(h, hh)
 				more[tip] = h - up[tip]
-				if await breathe.call():
-					return true
 		for i: int in more:
 			up[i] += float(more[i])
-		var _fn := FreezeLog.now()
 		_soft_rise(up, at, links, float(X.steep), int(X.soft_times))
-		FreezeLog.fine("map: soft rise", _fn)
-		if await breathe.call():
-			return true
 	var lift := float(X.lift)
 	for i in at.size():
 		mids.append(Vector3(at[i].x, up[i] + lift, at[i].y))
@@ -983,10 +817,8 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 		var w := Track.line_width(int(L.n))
 		var pace := Track.pace_of(float(L.effort), sea)
 		looks[k] = [w, float(side[k]) * (w * 0.5 + float(W.gap)), cols[pace]]
-		_new_last.flows.append({"a": at[k.x], "b": at[k.y], "n": int(L.n), "k": int(L.k), "effort": float(L.effort), "sea": sea, "pace": pace})
+		_kept_last.flows.append({"a": at[k.x], "b": at[k.y], "n": int(L.n), "k": int(L.k), "effort": float(L.effort), "sea": sea, "pace": pace})
 	var rim := _col(X.rim)
-	if await breathe.call():
-		return true
 	var solid: _Paint = G.solid
 	var behind: _Paint = G.behind
 	var marks: _Paint = G.marks
@@ -1007,8 +839,6 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 		p += Vector2(on.y, -on.x) * float(looks[Vector2i(last[-2], last[-1])][1])
 		tips.append([p, p - on * float(X.dot.clear)])
 	for way in N.ways:
-		if await breathe.call():
-			return true
 		var row: PackedInt32Array = way.i
 		var n := row.size()
 		var i := 0
@@ -1029,7 +859,7 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 		var hd := (tip - at[back]).normalized()
 		if not heads.any(func(q): return (q[0] as Vector2).distance_to(tip) < float(H.heads_near) and (q[1] as Vector2).dot(hd) > float(H.same_way)):
 			heads.append([tip, hd])
-			_new_last.heads.append({"tip": tip, "dir": hd, "at": tip, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[n - 2], row[n - 1])].effort), sea)})
+			_kept_last.heads.append({"tip": tip, "dir": hd, "at": tip, "sea": sea, "pace": Track.pace_of(float(links[Vector2i(row[n - 2], row[n - 1])].effort), sea)})
 			top.row = float(row_of[Vector2i(row[n - 2], row[n - 1])])
 			marks.row = top.row
 			var rise := clampf((mids[row[n - 1]].y - mids[back].y) / maxf(0.3, tip.distance_to(at[back])), -0.8, 0.8)
@@ -1039,7 +869,7 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 		var spot := at[row[0]] + Vector2(sd.y, -sd.x) * float(first[1])
 		if not dots.has(row[0]) and not tips.any(func(q): return spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, q[0], q[1])) < float(X.dot.beside)):
 			dots[row[0]] = true
-			_new_last.dots.append({"at": at[row[0]], "sea": sea})
+			_kept_last.dots.append({"at": at[row[0]], "sea": sea})
 			var D: Dictionary = X.dot
 			top.row = float(row_of[Vector2i(row[0], row[1])])
 			marks.row = top.row
@@ -1048,22 +878,19 @@ func _draw_net(N: Dictionary, trips: Array, sea: bool, X: Dictionary, colours: D
 			_dot(top, mids[row[0]], so, float(D.radius), first[2])
 			_dot(marks, mids[row[0]], so, float(D.radius), Color(first[2], float(X.behind_heads)))
 	for q in marked:
-		_new_last.chevrons.append({"at": q[0], "dir": q[1], "sea": sea})
+		_kept_last.chevrons.append({"at": q[0], "dir": q[1], "sea": sea})
 	behind.add(B)                                               # (how faint: the shader knows)
 	solid.add(B)
 	solid.add(top)
-	_new_last["links"].merge(links)
+	_kept_last["links"].merge(links)
 	if not sea:
 		_routes(N, trips, mids, looks)
-	return await breathe.call()
 
 
 ## How high people walk at each point. Asking is most of the work, so first only every fourth point is asked, and of those between only the ones
 ## where the ground does not go on evenly, level or up or down.
-func _heights(y: PackedFloat32Array, at: PackedVector2Array, ways: Array, breathe: Callable) -> bool:
+func _heights(y: PackedFloat32Array, at: PackedVector2Array, ways: Array) -> void:
 	for w in ways:
-		if await breathe.call():
-			return true
 		var row: PackedInt32Array = w.i
 		var n := row.size()
 		var apart := 4
@@ -1092,9 +919,6 @@ func _heights(y: PackedFloat32Array, at: PackedVector2Array, ways: Array, breath
 				var on := preload("res://scripts/stair_round.gd").height(R[1], at[i], last, func(p): return field._pave_y(p)) if (R[0] as Rect2).has_point(at[i]) else NAN
 				y[i] = on if not is_nan(on) else y[i]
 				last = y[i]
-		if await breathe.call():
-			return true
-	return false
 
 
 ## Is a quay, a piazza or a pier so near that its edge could be here? (A quick look; elsewhere nobody needs to feel round for one.)
@@ -1275,8 +1099,8 @@ func _rows_of(N: Dictionary, trips: Array, sea: bool) -> Dictionary:
 	for k in by:
 		var name := str(by[k])
 		if not had.has(name):
-			had[name] = _new_rows.size()
-			_new_rows.append({"lines": (by[k] as Array).map(func(t): return trips[t].line), "sea": sea, "to": 0.0, "is": 0.0})
+			had[name] = _rows.size()
+			_rows.append({"lines": (by[k] as Array).map(func(t): return trips[t].line), "sea": sea, "to": 0.0, "is": 0.0})
 		out[k] = had[name]
 	return out
 
@@ -1357,10 +1181,10 @@ func _head(P: _Paint, at: Vector3, d: Vector2, rise: float, o: float, H: Diction
 
 
 ## The drawn buildings in use: each store house, stall and workshop a line goes to or leaves (as L1's _in_use).
-func _in_use_roots(lines: Array = last.lines) -> Array:
+func _in_use_roots() -> Array:
 	var out := []
 	var spots := {}
-	for ln in lines:
+	for ln in last.lines:
 		if bool(ln.get("sea", false)):
 			continue
 		var p: PackedVector2Array = ln.path
@@ -1374,7 +1198,7 @@ func _in_use_roots(lines: Array = last.lines) -> Array:
 				for nd in roots:
 					if (nd.get_meta("svc_at") as Vector2).distance_to(s.at) < 0.5 and not nd in out:
 						out.append(nd)
-	for ln in lines:                                     # a workshop: the house a line arrives at
+	for ln in last.lines:                                     # a workshop: the house a line arrives at
 		if bool(ln.get("sea", false)) or str(ln.get("kind", "")) != "user":
 			continue
 		var p: PackedVector2Array = ln.path

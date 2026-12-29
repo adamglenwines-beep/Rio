@@ -235,8 +235,6 @@ var walls_near := 0                      # K7: goes up when a terrace wall comes
 var _f2_checking := false
 var f2_faults := []                      # the redraw check's differences
 var _f2_no := 0                          # rebuilds so far
-var _ways_open := false                 # ways_missing: track_way only writes down what it is asked for
-var _ways_wanted := []
 
 
 # ---------------------------------------------------------------- what a lower file asks of a higher one (each has its body there)
@@ -244,7 +242,6 @@ var _ways_wanted := []
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func refresh_soon(replan := false) -> void
-@abstract func _life_step() -> void
 @abstract func soon() -> bool
 @abstract func show_now(s: Dictionary) -> void
 @abstract func walk_facts() -> Dictionary
@@ -348,13 +345,6 @@ var _ways_wanted := []
 @abstract func gatherers(tid: int) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
 @abstract func ways_missing(who: Callable) -> Array
-@abstract func when_known(id: String, who: Callable, then: Callable) -> void
-@abstract func ask_ways(id: String, ways: Array, then: Callable) -> void
-@abstract func late(a: Vector2, b: Vector2) -> bool
-@abstract func click_ways(held := false) -> bool
-@abstract func looking_for_ways() -> bool
-@abstract func look_on() -> void
-@abstract func shade_ahead() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling

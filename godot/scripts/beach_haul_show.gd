@@ -295,17 +295,33 @@ func _came(who: String, t: float, crew: GozzoNew) -> bool:
 	var W: Dictionary = way_to.call(who == "boy")
 	if W.is_empty():
 		return false
-	var left := BeachHaul.comes(t, float(BeachHaul.cfg.times.hold), float(W.len), pace(), who == "boy")
+	var far := float(W.get("far", W.len))
+	var left := BeachHaul.comes(t, float(BeachHaul.cfg.times.hold), far, pace(), who == "boy")
 	if left == INF:
 		return false
-	var w := Movers.where(W, 1.0 - left / float(W.len))
+	var w := Movers.where(W, 1.0 - left / far)
 	var p: Vector2 = w.at
+	if left > float(BeachHaul.cfg.morning.parts[0]):          # PAIR1: side by side with the other, as far as the way is one
+		var Q: Dictionary = way_to.call(who != "boy")
+		var other := 0.0
+		if not Q.is_empty():
+			other = minf(BeachHaul.comes(t, float(BeachHaul.cfg.times.hold), float(Q.get("far", Q.len)), pace(), who != "boy"), float(Q.get("far", Q.len)))
+			other = (1.0 - other / float(Q.get("far", Q.len))) * float(Q.len)
+		var sd := 1.0 if who == "man" else -1.0
+		var room := [INF, INF]
+		if W.has("room"):
+			for i in 2:
+				room[i] = lerpf(W.room[i][int(w.i) - 1], W.room[i][int(w.i)], float(w.u))
+		var b := BeachHaul.beside(sd, left, float(w.walked), other, room[0 if sd > 0.0 else 1], room[1 if sd > 0.0 else 0])
+		if b[1] != 0.0:
+			w = Movers.where(W, clampf((float(w.walked) + b[1]) / float(W.len), 0.0, 1.0))
+		p = (w.at as Vector2) + Vector2(-w.dir.y, w.dir.x) * b[0]
 	var turns := float(BeachHaul.cfg.times.turns)
 	var near := 1.0 - smoothstep(0.0, turns, left)              # from his walk into how he stands with his hands on the boat
 	_figure(who, {"clip": "push", "t": 0.0, "d": 0.0, "back": 0.0, "aboard": 0.0}, crew)
 	_stood(_who[who], holds(who == "boy"), dir)
 	var on_beach := 1.0 - smoothstep(6.0, 9.0, p.distance_to(at))
-	_walks(who, p, (w.dir as Vector2).rotated((w.dir as Vector2).angle_to(dir) * near), (float(W.len) - left) / float(parts[who].stride), 0.0, near, lerpf(float(w.y), high(p), on_beach))
+	_walks(who, p, (w.dir as Vector2).rotated((w.dir as Vector2).angle_to(dir) * near), float(w.walked) / float(parts[who].stride), 0.0, near, lerpf(float(w.y), high(p), on_beach))
 	return true
 
 
@@ -315,7 +331,7 @@ func sets_out() -> float:
 	for boy in [false, true] if way_to.is_valid() else []:
 		var W: Dictionary = way_to.call(boy)
 		if not W.is_empty():
-			s = maxf(s, BeachHaul.sets_out(float(W.len), pace()))
+			s = maxf(s, BeachHaul.sets_out(float(W.get("far", W.len)), pace()))
 	return s
 
 

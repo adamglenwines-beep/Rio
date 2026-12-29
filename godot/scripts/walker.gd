@@ -116,6 +116,9 @@ func goes_to(s: float, back_: bool, still_: bool) -> void:
 	var room := room_back if back_ else room_out
 	if not room.is_empty():
 		by = minf(by, lerpf(room[i - 1], room[i], u))
+		if by < 0.0:                                           # (PAIR1: who walks on the other side of the middle, beside somebody)
+			var other := room_out if back_ else room_back
+			by = maxf(by, -lerpf(other[i - 1], other[i], u))
 	var e := dir if dir != Vector2.ZERO else Vector2(0, 1)
 	var b: Basis
 	if folk:
