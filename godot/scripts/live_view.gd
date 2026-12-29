@@ -831,7 +831,7 @@ func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pu
 	var rc := absf(float(hash(carrier) % 1000)) / 1000.0
 	var g := {"kind": kind, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
 		"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
-		"good": good, "n": n, "id": carrier}
+		"good": good, "n": n}
 	if pushes:                                                # HC1: with his hand cart, far enough aside for a mule to pass
 		g["cart"] = true
 		g["aside"] = 0.5

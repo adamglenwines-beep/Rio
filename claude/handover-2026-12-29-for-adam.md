@@ -105,6 +105,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The sound of the place (SOUND1):** at normal speed, go close to the harbour at dawn, then zoom out slowly. Then a piazza in the morning, a house being built, and noon in a town with a church or chapel. Own slider and switch in the Menu, under the music.
 - **v1.550, big towns (FPS2, first part):** a town of 271 families at 1x: 16 to 21 pictures a second at High instead of 10 to 11. In your late town only the slow moments are shorter.
 - **One person's day (DAY1):** at normal speed, click somebody who is walking. The camera goes with them, one line says what they are doing, and small rows above it say what they have done so far. When they go indoors you wait at the door. Esc, moving the map or a click elsewhere lets them go.
+- **No more long stops (FIRST1, part one):** in your late town press Map, then "all food": the numbers are there at once, the arrows follow, nearest first. Then the Cart road tool, and the card of a quarry house or a winemaker.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -235,6 +236,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **SOUND1:** the bell rings at 7:24, 12:00 and 18:24; work is heard from 7:12 to 18:12; at 5x, 10x and in a pause only sea and wind; no insects or gulls in winter. Numbers: `data/place_sound.json`.
 - **v1.550, FPS2:** people farther off than about 80 m take their small steps a little less often (never more than about a dot from their true place); boats far off ride a simpler sea (at most 6 cm). Numbers: `data/movers.json`, `data/live_view.json`.
 - **DAY1:** carriers, shoppers, porters and fishermen are followed the whole day. A walk for water, to pick something or to sell belongs to a house, so only that errand is followed. No first names, moods or thoughts: the game does not know them. Numbers: `data/one_day.json`. With it a plain fault was mended: a fishing boat's man and child walk through the town in the clothes they wear aboard.
+- **FIRST1:** a number that is not known yet is an empty place for a moment, not a dash. On the Map the old arrows stay until the new ones are ready. How much is worked out in each picture: `picture_ms` in `data/track.json` and `data/cart_roads.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -372,6 +374,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **SOUND1:** nobody has listened to it. The hooves are horses, not mules; one of the two cove recordings has a soft steady tone nobody can explain; starting a sound can cost 4 thousandths of a second once.
 - **v1.550, FPS2:** still uneven in a big town (1 picture in 10 over 73 ms in the first minute); after loading it takes about two seconds longer until all people are in the lanes.
 - **DAY1:** at tight corners the camera can jump up to 0.7 m (4 of 13 walks tried); in the narrowest lanes it looks down steeply. Mules, carts and boats cannot be followed. Its cost was only measured in the cloud (0.14 to 0.37 thousandths of a second a picture). Older, not mended: a boat's man and child stand in one another at the boat for about 4 seconds.
+- **FIRST1:** still a stop on Adam's PC the first time: the Pier tool about 1 second, the boxes 0.2 to 0.5, saving 0.2 to 0.4. The second press of the Cart road tool in the biggest made town got a little slower (97 to 161 thousandths of a second). The last arrows of "all food" take about 4 seconds in the biggest town.
+- **v1.552, fault found after it went out (12:30 UTC):** closing the game in the first seconds after a town has opened can hang; it must then be ended by hand (Task Manager). Wait about 15 seconds after a town opens before closing. The mend is the next version.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -486,6 +490,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.549 | SOUND1 | Opus 5.6, high | 16 / 57 | 2.0 | 1 | **365,000** |
 | v1.550 | FPS2 | Opus 5.6, high | 39 / 113 | 5.1 | 1 | **366,000** |
 | v1.551 | DAY1 | Opus 5.6, high | 31 / 144 | 3.7 | 1 | **366,000** |
+| v1.552 | FIRST1 | Opus 5.6, high | 36 / 188 | 5.5 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -560,4 +565,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.546 | The town's book | [a page](../docs/progress/adam-feedback-2026-12-28/townbook-page-1080.jpg), [two entries, the button](../docs/progress/adam-feedback-2026-12-28/townbook-two-newest-button.jpg) | A small ink drawing at the head of each year |
 | v1.547 | The town's book, second version | [a middle year, a year's end](../docs/progress/adam-feedback-2026-12-28/booktwo-middle-year-and-years-end.jpg) | A page a little longer, so that a full year fits |
 | v1.551 | One person's day | [in a lane](../docs/progress/adam-feedback-2026-12-28/day1-lane.jpg), [on the stairs](../docs/progress/adam-feedback-2026-12-28/day1-stairs.jpg), [waiting at the door](../docs/progress/adam-feedback-2026-12-28/day1-door.jpg), [the evening, with the day's rows](../docs/progress/adam-feedback-2026-12-28/day1-end.jpg) | A calmer camera at tight corners |
+| v1.552 | The Map's "all food": numbers first, then the arrows | [first moment and a little later](../docs/progress/adam-feedback-2026-12-29/stops1-map.jpg) | Nothing |
 <!-- looks rows end -->

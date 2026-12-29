@@ -22,6 +22,8 @@ static func cap(s: String) -> String:
 ## A walk's band from its effort, by the tracking arrows' own limits (data/track.json pace): "quick", "slow",
 ## "very_slow", and "too_far" when a limit is given and the walk is over it.
 static func walk_band(effort: float, limit := -1.0) -> String:
+	if is_nan(effort):                                       # (not known yet: PlotField.when_known)
+		return "late"
 	if is_inf(effort):
 		return "none"
 	if limit > 0.0 and effort > limit:
@@ -79,7 +81,7 @@ static func build(inp_in: Dictionary) -> Dictionary:
 		var band := walk_band(e, float(w.get("limit", -1.0))) if not bool(w.get("idle", false)) else "too_far"      # (K7: nowhere to work)
 		walks.append({"key": str(w.key), "label": str(W.walk_to.get(str(w.key), w.key)), "name": str(w.get("name", "")), "effort": e,
 			"limit": float(w.get("limit", -1.0)), "band": band,
-			"words": str(W.walk_idle) if bool(w.get("idle", false)) else str(W.walk_none) if band == "none" else "%d · %s" % [roundi(e), str(W.pace.get(band, band))]})
+			"words": str(W.walk_idle) if bool(w.get("idle", false)) else str(W.walk_none) if band == "none" else "" if band == "late" else "%d · %s" % [roundi(e), str(W.pace.get(band, band))]})
 	out["walks"] = walks
 	# --- the needs of the family the card shows in full (the lowest floor's), then the others in short
 	var rows := []
