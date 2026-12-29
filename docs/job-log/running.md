@@ -6,7 +6,6 @@
 | GOAL1: the goal box, the wood of newcomers (`wt-goalbox`) | 22:00 | Opus 5.6 | high |
 | COT2: cottages stop at 2, two views of the water (`wt-waterview`) | 22:00 | Opus 5.6 | high |
 | FEAST2: the feast, up to 4 rounds (`wt-feast2`) | 22:00 | Opus 5.6 | high |
-| LIGHT3: the light, two rounds (`wt-light3`) | 22:00 | Opus 5.6 | medium |
 | CT1: Vernazza is finished (`wt-cinque`); its last whole check runs, then it goes out as v1.568 | 22:00 | Opus 5.6 | high |
 | DECO1: a Decorations button (`wt-deco`), round 1 and its asset sheet first | 22:25 | Opus 5.6 | high |
 | TRADE1: buying from the ship what the town cannot make (`wt-trade1`) | 23:00 | Opus 5.6 | high |
@@ -16,3 +15,6 @@
 | AHOY1: "Land ahoy!" (`wt-ahoy1`) | 23:15 | Opus 5.6 | medium |
 | GULL1: gulls behind the fishing boats (`wt-gull1`) | 23:15 | Opus 5.6 | medium |
 | Next: SAIL1, when LH1 is out (the same boats) | | | |
+| BOAT1: the boats' courses after a load, in pieces (`wt-boat1`) | 23:20 | Opus 5.6 | medium |
+| CT2: Riomaggiore and Manarola (`wt-twotowns`) | 23:20 | Opus 5.6 | high |
+| FOG1: unknown islands in fog (`wt-fog1`) | 23:20 | Opus 5.6 | high |
