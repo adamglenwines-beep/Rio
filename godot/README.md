@@ -1729,6 +1729,18 @@ Spiral stone stairs, and how steep any stairs are (ST3, and the steepness from S
 - Numbers: `data/stairs.json`, `shape`, `round` and `steep`. Rules: `scripts/stair_round.gd`; stones: `scripts/round_stone.gd`.
 - With pots, a lamp, a shrine and an arch (v1.541): the arch fits over steep, usual and gentle steps, always with 2.3 m or more for people's heads; around a post none of the four has room, and their pictures say so.
 
+## v1.546 · The town's book
+- Each town now has a small book that writes itself. The first family, the first boat home with fish, a hungry week, the year's end: a line or two when something happens, and nothing when nothing does.
+- Everything in it is true. Each line comes from something that really happened in your game. What the game cannot know for certain is left out.
+- To read it: the small book beside the date, at the top right. When something new was written, a red ribbon hangs from the book. There is no message and no sound.
+- One page for each year, the newest first. At the foot of the page you leaf to the year before or after. With more than one town, their names stand at the top of the page.
+- A line with a small pin is about a place that still stands. Click it and the camera goes there.
+- Esc, the cross or the same button close the book.
+- It is saved with your game, and New game empties it. A game saved before this version gets a book that begins on the day you load it, and says so.
+- It changes nothing in the game: there is nothing to manage and nothing to win.
+- At most two lines a week (the first two weeks of a game share one name, so three can stand under "Spring, week 1"). What does not fit is not written later.
+- In our test it cost about 2 thousandths of a second once a week, in a town of 270 families.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

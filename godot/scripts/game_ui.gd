@@ -64,6 +64,7 @@ var _tick := 0.0
 var _big := false                       # UI1: a big card (the dock's) is open
 var production: ProductionUI            # P2: the production screen
 var chain: ChainUI                      # v1.170: the resource chain screen
+var book := TownBookView.new()          # BOOK1: the town's book, and its button beside the date
 
 
 static var icon_list := {}
@@ -190,6 +191,8 @@ func _ready() -> void:
 		fv.setup(field)
 		add_child(fv)
 		move_child(fv, 0)
+	book.setup(self)                                        # BOOK1
+	add_child(book)
 	update()
 
 
@@ -817,6 +820,7 @@ func toast(text: String) -> void:
 func new_town() -> void:
 	production.close()
 	chain.visible = false
+	book.forget()
 	build_group = ""
 	cards_open = false
 	toast_panel.visible = false
@@ -1778,6 +1782,7 @@ func _clock_plate() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	clock_plate.add_child(row)
+	book.make_button(row)                                    # BOOK1: what happened, beside the day it is
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
