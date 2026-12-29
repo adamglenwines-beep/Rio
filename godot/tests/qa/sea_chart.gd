@@ -153,7 +153,8 @@ func _play() -> void:
 	still(true)
 	await look(400.0)
 	await secs(2.0)
-	c._warm = 1000
+	await frames(50)
+	ok(c._vp != null and c._vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the sheet is ready before he zooms out, and not drawn")
 	ok(c.share == 0.0 and not c.visible and not root.disable_3d, "400 m: the town, no chart")
 	var before := state()
 	# --- the wheel, a turn at a time
@@ -184,7 +185,7 @@ func _play() -> void:
 			if other < 12:
 				print("SC other: %s: %s -> %s" % [m.get_path_to(instance_from_id(k)), before[k], after[k]])
 	ok(other == 0, "%d of %d things of the game are not as before" % [other, before.size()])
-	print("SC: came at %d m, went at %d m; %d things compared, the boats looked at in %.1f ms" % [came, went, before.size(), c.ms])
+	print("SC: came at %d m, went at %d m; %d things compared, the boats looked at in %.1f ms, the sheet made in %.0f ms" % [came, went, before.size(), c.ms, c.build_ms])
 	# --- quick turns to and fro
 	await look(800.0)
 	var least := 0.0
@@ -392,6 +393,8 @@ func _loaded() -> void:
 # ---------------------------------------------------------------- pictures and counts (a window)
 
 func _snap(name: String) -> void:
+	while c.process_mode != Node.PROCESS_MODE_DISABLED and c.share != (1.0 if c.is_on else 0.0):    # (a slow computer: the change takes its time)
+		await frames(1)
 	_whole(true)
 	await frames(2)
 	await RenderingServer.frame_post_draw

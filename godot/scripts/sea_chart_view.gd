@@ -17,6 +17,7 @@ var main
 var f
 var cam: Camera3D
 var share := 0.0                          # how far it has come: 0 = the game's picture, 1 = the chart
+var build_ms := 0.0                         # how long the making of the sheet took, once a game
 var is_on := false                        # it is wanted
 var why := ""                             # why it is not, while the camera is far enough off
 var full := false                         # the game's own picture is not drawn now
@@ -114,6 +115,9 @@ func _process(_delta: float) -> void:
 	is_on = Rules.wanted(cam.cur_dist, is_on, why == "")
 	if _warm < int(Rules.cfg.warm) and not full:
 		_warm += 1
+		if _warm == int(Rules.cfg.warm) and _vp == null and switched:
+			_build()                                           # now, while the game has just opened: later it would be a hitch in his first zoom out
+			_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if not is_on and share == 0.0:
 		return
 	if _warm <= 1 and is_on:
@@ -226,6 +230,7 @@ func _flat(w: float, h: float) -> PlaneMesh:
 
 
 func _build() -> void:
+	var t0 := Time.get_ticks_usec()
 	_noise = load("res://textures/noise.png")
 	_vp = SubViewport.new()
 	_vp.name = "Paper"
@@ -273,6 +278,7 @@ func _build() -> void:
 	_town_mm = _signs("towns", Vector2(3, 3), Vector2(0.5, float(T.foot)), 7)
 	_ship_mm = _signs("ships", Vector2(4, 2), Vector2(0.5, 0.76), 9)
 	_build_slip()
+	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
 
 
 func _dots() -> Dictionary:
