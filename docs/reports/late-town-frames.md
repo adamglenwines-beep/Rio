@@ -119,6 +119,18 @@ The card's time for a picture at High in the made town `late`, in ms: v1.538 aga
 
 Close by most of it comes from working the ground out once instead of twice from 10 m on (1.4). Two offers were timed too and are not worth it: plainer far copies of the open ground 0.6 at the usual height and nothing elsewhere; bump pictures packed smaller 0.1. The cloud had promised half of the ground's work close by; his card gave 4.8 to 2.9.
 
+## All together: v1.544 (tests 052 and 053, his PC, 29 December 2026)
+At High, at 1x, ms; "a usual picture" and the card's share of it, 20 to 45 s after loading.
+
+| | v1.532 (4.7.2) | v1.533 (4.8) | **v1.544** | v1.544 at Low |
+|---|---|---|---|---|
+| his late town: a usual picture | 50.9 | 56.8 | **45.2** (22 a second) | 28.9 |
+| the card | 49.8 | 56.0 | **44.3** | 15.8 |
+| made town, 271 families: a usual picture | 94.5 | 89.3 | **87.1** (11 a second) | 66.2 |
+| the card | 52.5 | 59.3 | **44.8** | 17.4 |
+
+In the late town the card is still what holds it back at High, but the processor alone already needs about 29. In the town of 271 families the processor holds it back at every setting. So the next saving is the processor's work in each picture (FPS2).
+
 ## Best first
 
 | | Step | Brings | What he would see | How sure |
