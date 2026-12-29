@@ -43,8 +43,10 @@ static func steps(f) -> Array:
 	var planned := _planned(-1)
 	if f.tool == "zone" and has + room > 0 and PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):   # (a later shape is under the hand: the tick comes next there too)
 		out.append(_step("tick", {}, true))
+	elif planned > 0 and int(_reached(f).all) > 0:
+		out.append(_step("hammer", {"do": "plots", "zone": _zone(f)}, false))
 	elif planned > 0:
-		out.append(_step("hammer", {"do": "plots", "zone": _zone()}, false))
+		out.append(_step("off", {"do": "lane", "at": _reached(f).off}, f.tool == "draw"))
 	elif has + room == 0:
 		if PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):
 			out.append(_step("tick", {}, f.tool == "zone"))
@@ -81,13 +83,40 @@ static func _planned(zid: int) -> int:
 	return n
 
 
-## The shape whose big hammer is to be shown: the one picked now, else the newest with homes in it.
-static func _zone() -> int:
-	if PlotDraw.picked >= 0 and _planned(PlotDraw.picked) > 0:
+## The planned homes the hammer can approve: {shape: how many a lane or a piazza reaches}, and where the first of the others stands ("off"). The hammer skips a home that nobody can walk to: without this the box said
+## "the red hammer" for ever. Looked at anew when a shape or a lane has changed, and once a second.
+static var _seen := {}
+static func _reached(f) -> Dictionary:
+	var out := {"n": {}, "all": 0, "off": null}
+	if f == null:                                              # (the rule tests: no lanes there)
+		for z in PlotDraw.zones:
+			out.n[z] = _planned(int(z))
+			out.all += int(out.n[z])
+		return out
+	var key := [PlotDraw.version, f.plots.paths.size(), f.plots.fronts.size(), Time.get_ticks_msec() / 1000]
+	if _seen.get("key") == key:
+		return _seen.out
+	for z in PlotDraw.zones:
+		var n := 0
+		for h in (PlotDraw.zones[z].houses as Dictionary).values():
+			if f.zd_reached(h):
+				n += 1
+			elif out.off == null:
+				out.off = h.c
+		out.n[z] = n
+		out.all += n
+	_seen = {"key": key, "out": out}
+	return out
+
+
+## The shape whose big hammer is to be shown: the one picked now, else the newest with homes it can approve.
+static func _zone(f) -> int:
+	var n: Dictionary = _reached(f).n
+	if int(n.get(PlotDraw.picked, 0)) > 0:
 		return PlotDraw.picked
 	var best := -1
-	for z in PlotDraw.zones:
-		if not (PlotDraw.zones[z].houses as Dictionary).is_empty():
+	for z in n:
+		if int(n[z]) > 0:
 			best = maxi(best, int(z))
 	return best
 
@@ -230,7 +259,7 @@ static func _why(f, tid: int, need: String, n: Array, asked: Dictionary) -> Dict
 	if not was.is_empty():
 		var old := now - int(was.ms)
 		var wait := 1000.0 * (float(cfg.again_s) + float(cfg.again_each_s) * fams)
-		if not f._steps.is_empty() and old < 3.0 * wait:       # (something has just been put down and the lanes are not worked out anew: for a moment "No lane to the fish stall" would stand here)
+		if not f._steps.is_empty() and old < 1000.0 * float(cfg.settle_s):       # (something has just been put down and the lanes are not worked out anew: for a moment "No lane to the fish stall" would stand here)
 			return was.L
 		if old < wait and (was["as"] == as_ or fams > int(cfg.small)) or fams > int(cfg.small) and now - int(asked.get("last", -9999)) < 400:
 			return was.L
@@ -259,26 +288,26 @@ static func _after(f) -> Dictionary:
 
 ## What homes will take, in the order they come: the town's first few are free, the others take goods from the stock. Of those drawn and not approved yet; are there none, of the approved ones that wait; waits none,
 ## of the next one. approved: only of the approved ones. {} = no towns.
-static func price(_f, approved := false) -> Dictionary:
+static func price(f, approved := false) -> Dictionary:
 	ready()
 	if not Towns.on:
 		return {}
 	var tid: int = Towns.active
 	var has := Play.families(tid) + int(Play.waiting_by.get(tid, 0))
 	var room := int(Play.room_by.get(tid, 0))
-	var drawn := 0 if approved else _planned(-1)
-	var stock: Dictionary = (Towns.book(tid).stock as Dictionary).duplicate()
-	var out := _price_of(tid, has, room, stock)
+	var drawn := 0 if approved else int(_reached(f).all)
+	var there: Dictionary = (Towns.book(tid).stock as Dictionary).duplicate()   # (a copy: nothing is taken here)
+	var out := _price_of(tid, has, room, there)
 	if drawn > 0 or out.wait == 0 and not approved:            # (every approved one is paid or free: so of those drawn now, or of the next one; what the approved ones take is gone from the stock)
 		for g in out.need:
-			stock[g] = maxi(0, int(stock.get(g, 0)) - int(out.need[g][1]))
-		out = _price_of(tid, has + room, drawn, stock)
+			there[g] = maxi(0, int(there.get(g, 0)) - int(out.need[g][1]))
+		out = _price_of(tid, has + room, drawn, there)
 	out["left"] = maxi(0, int(Play.cfg.home_cost.free_families) - has - room - drawn)
 	return out
 
 
 ## n homes, beginning with the town's home number `from`; of none: what the next one takes.
-static func _price_of(tid: int, from: int, n: int, stock: Dictionary) -> Dictionary:
+static func _price_of(tid: int, from: int, n: int, there: Dictionary) -> Dictionary:
 	var out := {"homes": n, "free": 0, "wait": 0, "need": {}}
 	for i in maxi(n, 1):
 		var cost: Dictionary = Towns.trim(Play.home_cost(from + i), tid)
@@ -288,7 +317,7 @@ static func _price_of(tid: int, from: int, n: int, stock: Dictionary) -> Diction
 		var short := false
 		for g in cost:
 			if not out.need.has(g):
-				out.need[g] = [int(stock.get(g, 0)), 0]
+				out.need[g] = [int(there.get(g, 0)), 0]
 			out.need[g][1] += int(cost[g])
 			short = short or int(out.need[g][1]) > int(out.need[g][0])
 		out.wait += 1 if short else 0

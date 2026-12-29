@@ -169,7 +169,9 @@ func run(m_) -> void:
 			await P._in_key(KEY_ESCAPE)
 	tell("the end")
 	if new:
-		ok(Play.families(0) >= 8, "whoever only follows the box has %d families after %s days" % [Play.families(0), QA.arg("days", "6")])
+		ok(Play.families(0) >= mini(8, 4 + 2 * QA.arg("days", "6").to_int()), "whoever only follows the box has %d families after %s days" % [Play.families(0), QA.arg("days", "6")])
+	if new:
+		await far_plots()
 	print("Goal box: done, %d wrong" % fails)
 	m.get_tree().quit(0)
 
@@ -230,7 +232,11 @@ func follow(R: Dictionary) -> void:
 		return
 	match str(go.do):
 		"plots":
-			await shape(3, false)
+			if R.id == "hammer":
+				await P._in_press("Zone_hammer_all")
+				ok(GoalBox.steps(f).all(func(r): return r.id != "hammer"), "the hammer that the line shows does it: %s" % said())
+			else:
+				await shape(3, false)
 		"work", "use":
 			ok(ui.function_menu.asked == str(go.use) or f.tool == "paint", "the square of '%s' is marked" % str(go.use))
 			await snap("work")
@@ -249,6 +255,18 @@ func follow(R: Dictionary) -> void:
 					break
 		"tool":
 			pass
+		"lane":
+			ok(f.tool == "draw", "the road tool in hand")
+			if go.get("at") is Vector2:                           # (from the nearest road to that place)
+				var from := Vector2.INF
+				for pa in f.plots.paths:
+					for q in pa.pts:
+						if (q as Vector2).distance_to(go.at) < from.distance_to(go.at):
+							from = q
+				await look(go.at, 60.0)
+				await P._in_click(P._in_at(from))
+				await P._in_click(P._in_at(from.move_toward(go.at, from.distance_to(go.at) - 5.0)))
+				await P._in_key(KEY_ENTER)
 	await frames(2)
 	await P._in_key(KEY_ESCAPE)
 	await P._in_key(KEY_ESCAPE)
@@ -256,3 +274,29 @@ func follow(R: Dictionary) -> void:
 	await frames(2)
 	f.refresh(false)
 	tell("did '%s'" % before)
+
+
+## Plots that no road reaches: the hammer passes over them, so the box asks for a road, and with the road it comes back to the hammer.
+func far_plots() -> void:
+	await P._wl_tool("zone")
+	for i in 40:
+		var c := Vector2(66 + (i % 8) * 8.0, -44 + (i / 8) * 9.0)
+		if f.plots.lane_dist(c) < 16.0:
+			continue
+		await look(c, 60.0)
+		for q in [Vector2(-7, -5), Vector2(7, -5), Vector2(7, 5), Vector2(-7, 5)]:
+			await P._in_click(P._in_at(c + q))
+		await P._in_press("Zone_tick")
+		ui.update()
+		if GoalBox._planned(-1) > 0:
+			break
+		await P._in_key(KEY_ESCAPE)
+	ok(GoalBox._planned(-1) > 0 and rows()[0].id == "off", "plots without a road: %s" % said())
+	await snap("no-road")
+	for k in 3:
+		if rows()[0].id == "off":
+			await follow(rows()[0])
+			ui.update()
+	ok(rows()[0].id == "hammer", "with the road the hammer is next: %s" % said())
+	await P._in_key(KEY_ESCAPE)
+	await follow(rows()[0])
