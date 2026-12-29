@@ -122,6 +122,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The light (v1.567):** look at a town in the hill's shade at 8:00 and at 15:00, and at the open sea in the morning. The light before it is one click away: Test tools, Look, "Light: v1.559". **If you had kept slider numbers of your own, the game has forgotten them again:** they belonged on top of the old light.
 - **Vernazza (v1.568):** Menu, "New game: Vernazza". The game closes and opens again by itself: please look whether that goes well on Windows, it could only be tried on Linux. "New game: Capraia" brings you back.
 - **The sea chart's monsters:** press M in a game where some islands are not charted yet, then send a boat to one and watch its monster go.
+- **Decorations (v1.570):** Build menu, the last tab. Hang a string of lights over a lane and wait for dusk. The two sheets for Gemini are in `docs/mockups/decorations/`.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -263,6 +264,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT3:** the plum is taken out all day (all of it would have been closer to your picture, but turned stone and white walls olive); the morning's shade 40 in place of 62; a stop at 15:00 with lighter shade; the sea has numbers of its own. All in `godot/data/light.json`.
 - **CT1:** Vernazza and not Riomaggiore (a real harbour, flat ground behind it); its real size; the back is made up (a wall of rock into the sea, a low ridge that closes the valley); it lies in Capraia's place with the three other islands round it; the springs, woods, quarries, clay, fishing grounds and what grows where are my picks (`tools/island/VERNAZZA.md`).
 - **CHART3:** which six monsters; about 150 m wide on the sheet; a thin wash of colour; a boat over a monster makes it dive; with everything charted only the dolphins, the siren and the wind heads are left. Numbers: `godot/data/sea_chart.json`, part `beasts`.
+- **DECO1:** the pale bunting and a wall lamp on an arm as second versions; lemon, olive, stone pine, cypress, oleander, palm, fig and carob as trees; a wooden post comes by itself on open ground; people do not walk round decorations, instead none can stand on a way in use today; at most ten real lights.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -411,6 +413,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT3:** pale plaster in the morning shade leans very slightly to olive; a town in the hill's shade at 8:00 is still a little darker than before v1.559. Two picture runs of this job on GitHub's machines carried two camera angles taken from my private list for your town; the map points they looked at were already in the public lists. Nothing else of yours went along, and they are out of the scripts now.
 - **CT1:** Vernazza is 10 to 20% dearer to draw than Capraia in the cloud (twice as much land), not timed on your PC; a trade post by the harbour stands on a bare grey slab; no long game has been played on it yet (46 days).
 - **CHART3:** with M the lowest drawings can be half hidden by the tool bar; a monster between two islands does not show plainly whose it is.
+- **DECO1:** not timed on your PC yet; if people take a new way later, a piece already there stays; Ctrl+Z works only with the tool in hand; the bunting is a little clean and bright.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -546,6 +549,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.567 | LIGHT3 | Opus 5.6, medium | 6 / 55 | 1.3 | 2 | **302,000** |
 | v1.568 | CT1 | Opus 5.6, high | 16 / 52 | 2.3 | 1 | **366,000** |
 | v1.569 | CHART3 | Opus 5.6, medium | 12 / 30 | 1.1 | 1 | **306,000** |
+| v1.570 | DECO1 | Opus 5.6, high | 20 / 72 | 2.4 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
