@@ -765,7 +765,11 @@ func look_again(ms := 0.0) -> void:
 	var until := Time.get_ticks_usec() + int(ms * 1000.0)
 	while not _due.is_empty():
 		var m: Dictionary = _due.pop_back()
-		if Decor.made.has(m) and not stays(m):
+		if not Decor.made.any(func(o): return is_same(o, m)):
+			continue
+		if stays(m):
+			view.again(m)
+		else:
 			LastActs.did("decoration gave way, " + str(m.k), _where(m))
 			for q in [m] + Decor.tied(int(m.id)):
 				Decor.drop(q)
@@ -847,6 +851,9 @@ func _waits(e: Dictionary) -> bool:
 
 
 func forget() -> void:
+	kind = ""
+	turn = 0
+	look = 0
 	first = {}
 	last = []
 	now = {}

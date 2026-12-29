@@ -382,6 +382,21 @@ static func _chance(of: Variant) -> float:
 
 # ------------------------------------------------------------------ all of them
 
+var _of := {}                                # what each piece adds, by its number: [the piece's hash, groups, ropes, flames, shines]
+
+func _one(m: Dictionary) -> Array:
+	var one := [hash(m), {}, [], [], []]
+	_gather(m, one[1], one[2], one[3], one[4])
+	return one
+
+
+## The ground under this piece, or what is round it, may be another now: its places and its pools of light are worked out again. (Shown with the next draw.)
+func again(m: Dictionary) -> void:
+	_of[m.id] = _one(m)
+	for q in _of[m.id][3]:
+		_pool_of[_pool_key(q)] = _pool(q)
+
+
 func draw(afresh := false) -> void:
 	if _seen == Decor.version and not afresh:
 		return
@@ -390,8 +405,21 @@ func draw(afresh := false) -> void:
 	var ropes := []
 	lamps = []
 	var glows := []
+	var of := {}
 	for m in Decor.made:
-		_gather(m, G, ropes, lamps, glows)
+		var one: Array = _of.get(m.id, [])
+		if one.is_empty() or int(one[0]) != hash(m):
+			one = _one(m)
+		of[m.id] = one
+		for key in one[1]:
+			if G.has(key):
+				(G[key] as Array).append_array(one[1][key])
+			else:
+				G[key] = (one[1][key] as Array).duplicate()
+		ropes.append_array(one[2])
+		lamps.append_array(one[3])
+		glows.append_array(one[4])
+	_of = of
 	for key in _groups.keys():
 		if not G.has(key):
 			for n in _groups[key][0]:
@@ -479,50 +507,71 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 static func rope_mesh(ropes: Array) -> ArrayMesh:
 	if ropes.is_empty():
 		return null
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
 	for R in ropes:
 		var c := Color(0.09, 0.08, 0.07) if R[2] else Color(0.46, 0.38, 0.26)
 		var w := 0.007 if R[2] else 0.0085
 		var pts := Decor.curve(R[0], R[1])
 		var side := Vector3(R[1].x - R[0].x, 0, R[1].z - R[0].z).normalized().cross(Vector3.UP)
-		var ring := [side * w, Vector3.UP * w, -side * w, Vector3.DOWN * w]
-		for i in pts.size() - 1:
-			for k in 4:
-				var u: Vector3 = ring[k]
-				var v: Vector3 = ring[(k + 1) % 4]
-				var Q := [[pts[i] + u, u], [pts[i + 1] + u, u], [pts[i + 1] + v, v], [pts[i] + v, v]]
-				for j in [0, 1, 2, 0, 2, 3]:
-					st.set_normal((Q[j][1] as Vector3).normalized())
-					st.set_color(c)
-					st.add_vertex(Q[j][0])
-	return st.commit()
+		for i in pts.size():
+			var o := V.size()
+			for u: Vector3 in [side, Vector3.UP, -side, Vector3.DOWN]:
+				V.append(pts[i] + u * w)
+				N.append(u)
+				C.append(c)
+			if i > 0:
+				for k in 4:
+					var n := (k + 1) % 4
+					I.append_array([o - 4 + k, o + k, o + n, o - 4 + k, o + n, o - 4 + n])
+	var A := []
+	A.resize(Mesh.ARRAY_MAX)
+	A[Mesh.ARRAY_VERTEX] = V
+	A[Mesh.ARRAY_NORMAL] = N
+	A[Mesh.ARRAY_COLOR] = C
+	A[Mesh.ARRAY_INDEX] = I
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+	return out
 
 
 # ------------------------------------------------------------------ the light
 
-## The soft pools on the ground under the lamps: they lie on the ground as it is, over steps and slopes; one mesh for all.
+const RINGS := 4
+const TURNS := 14
+
+static func _pool_key(q: Array) -> String:
+	return str((q[0] as Vector3).snapped(Vector3.ONE * 0.02))
+
+
+## The ground under one lamp, as it is, over steps and slopes.
+func _pool(q: Array) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	var at := Vector2(q[0].x, q[0].z)
+	var y0 := f.walk_y(at)
+	pts.append(Vector3(at.x, y0, at.y))
+	for r in RINGS:
+		for k in TURNS:
+			var p := at + Vector2.from_angle(TAU * k / TURNS) * float(Decor.cfg.light.pool) * (r + 1) / RINGS
+			var y := f.walk_y(p)
+			pts.append(Vector3(p.x, y if absf(y - y0) < 1.3 else NAN, p.y))
+	return pts
+
+
+## The soft pools on the ground under the lamps; one mesh for all.
 func _draw_pools() -> void:
-	var L: Dictionary = Decor.cfg.light
 	var kept := {}
 	var V := PackedVector3Array()
 	var C := PackedColorArray()
 	var U := PackedVector2Array()
 	var I := PackedInt32Array()
-	const RINGS := 4
-	const TURNS := 14
 	for q in lamps:
-		var key := str((q[0] as Vector3).snapped(Vector3.ONE * 0.02))
+		var key := _pool_key(q)
 		var pts: PackedVector3Array = _pool_of.get(key, PackedVector3Array())
 		if pts.is_empty():
-			var at := Vector2(q[0].x, q[0].z)
-			var y0 := f.walk_y(at)
-			pts.append(Vector3(at.x, y0, at.y))
-			for r in RINGS:
-				for k in TURNS:
-					var p := at + Vector2.from_angle(TAU * k / TURNS) * float(L.pool) * (r + 1) / RINGS
-					var y := f.walk_y(p)
-					pts.append(Vector3(p.x, y if absf(y - y0) < 1.3 else NAN, p.y))
+			pts = _pool(q)
 		kept[key] = pts
 		var from := V.size()
 		var high := clampf((q[0].y - pts[0].y) / 3.0, 0.6, 2.0)
@@ -674,5 +723,10 @@ static func red() -> Material:
 func forget() -> void:
 	show_ghost({}, true)
 	_pool_of = {}
+	_of = {}
 	_held = {}
+	for l in _reals:
+		l.queue_free()
+	_reals = []
+	_lit = -1.0
 	draw(true)

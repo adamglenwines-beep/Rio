@@ -66,6 +66,16 @@ func run(main) -> void:
 	Growth.speed = "paused"
 	print("Decor: ", f.plots.houses.size(), " houses, ", f.house_nodes.size(), " drawn, trips ", f.movers.trips.size() if f.movers else -1)
 	var well: Vector2 = f.services.filter(func(s): return Towns.has_piazza(str(s.kind)))[0].at
+	if QA.arg("step", "") == "save":                              # a town dressed and saved; --step=load --qasave=<that slot> in a second run looks at it
+		(Dress.new(f) as RefCounted).dress(well, 100)
+		print("Decor: saved ", SaveGame.save(f, "decorset"), ", ", D.made.size(), " pieces, ", JSON.stringify(D.to_save()).md5_text())
+		m.get_tree().quit()
+		return
+	if QA.arg("step", "") == "load":
+		print("Decor: loaded, ", D.made.size(), " pieces, ", JSON.stringify(D.to_save()).md5_text(), ", still due: ", T._due.size())
+		look_over("loaded")
+		m.get_tree().quit()
+		return
 	# 1. what the pointer costs
 	f.set_tool("decor")
 	var R: RefCounted = Dress.new(f)
@@ -95,6 +105,11 @@ func run(main) -> void:
 	var t1 := Time.get_ticks_usec()
 	T.view.draw(true)
 	print("Decor: all drawn afresh in %.1f ms, %d groups, %d flames" % [(Time.get_ticks_usec() - t1) / 1000.0, T.view._groups.size(), T.view.lamps.size()])
+	var one := D.add({"k": "pot_bay", "at": well + Vector2(3, 3), "yaw": 0.0, "look": 0}) as Dictionary
+	t1 = Time.get_ticks_usec()
+	T.view.draw()
+	print("Decor: drawn with one more in %.1f ms" % ((Time.get_ticks_usec() - t1) / 1000.0))
+	D.drop(one)
 	T.view._real_lights(1.0)
 	say(T.view._reals.filter(func(l): return l.visible).size() <= int(D.cfg.light.real), "real lights: %d" % T.view._reals.filter(func(l): return l.visible).size())
 	# 3. a click, Ctrl+Z, taking away
