@@ -9,6 +9,7 @@ var f
 var V: OneDayView
 var bad := 0
 var said := {}
+var late := 0
 
 
 func _fail(what: String) -> void:
@@ -53,7 +54,7 @@ func _truth(P: Dictionary) -> Array:
 		return ["out" if Coin.clock <= float(t.start) + go else "back" if Coin.clock > float(t.end) - go else "at"]
 	var T: Dictionary = LiveFish.towns[P.tid]
 	for ld in T.loads:
-		if str(ld.carrier) == P.id and float(ld.arrive) > hour and float(ld.left) <= hour:
+		if str(ld.carrier) == P.id and float(ld.left) <= hour:
 			return ["load", str(ld.from), str(ld.to), int(ld.n)]
 	for r in T.get("returns", []):
 		if str(r.carrier) == P.id and float(r.left) <= hour and float(r.arrive) > hour:
@@ -88,10 +89,20 @@ func run(m) -> void:
 		tree.quit(1); return
 	print("DAY1 %s: %s, of %s" % [sort, OneDay.who(f, P), str(P.get("id", P.get("home", "")))])
 	V.follow(P)
+	if QA.has("ways"):                                         # how much of the ways of this moment lies within the outline of a house (the ends apart)
+		for t in f.movers.trips:
+			if t.kind != "people": continue
+			var inn := 0.0
+			var names := {}
+			for i in range(6, int(float(t.len) * 2.0) - 6):
+				var p: Vector2 = _on(t, i * 0.5)
+				for h in f.plots.houses:
+					if (h.c as Vector2).distance_squared_to(p) < 400.0 and Plots._inside(h.poly, p): inn += 0.5; names[f.house_id(h)] = str(h.get("kind", "")); break
+			if inn > 0.0: print("DAY1 WAY %s %s len %.0f in houses %.1f m: %s" % [OneDay.why_of(t), str(t.path[0]), t.len, inn, str(names)])
 	var was := {"line": "", "eye": m.cam.global_position, "aim": m.cam.cur_target, "yaw": 0.0, "pitch": 0.0, "v": Vector3.ZERO}
 	var day0 := Records.today
 	var days := int(QA.arg("days", "1"))
-	var worst := {"move": 0.0, "turn": 0.0, "tilt": 0.0, "jerk": 0.0, "us": 0, "us_all": 0, "n": 0, "in": 0, "blind": 0}
+	var worst := {"move": 0.0, "turn": 0.0, "tilt": 0.0, "jerk": 0.0, "us": 0, "us_all": 0, "n": 0, "in": 0, "blind": 0, "up": 0, "over": 0}
 	var legs := {}
 	var dt: float = 1.0 / float(Engine.max_fps if Engine.max_fps > 0 else 30)
 	var rows_were := []
@@ -106,7 +117,7 @@ func run(m) -> void:
 		# the line against the rules
 		var t := _truth(P)
 		var S := V.state
-		if V._look_in < 0.19:
+		if true:
 			var does := str(S.does)
 			var ok := true
 			match t[0]:
@@ -117,7 +128,9 @@ func run(m) -> void:
 				"at": ok = does.ends_with("_at")
 				"back": ok = does.ends_with("_back")
 			if P.get("id", "").ends_with("#rod") and t[0] == "in": ok = does.begins_with("rod") or does == "home"
-			if not ok: _fail("at %.2f the rules say %s, the line says %s (%s)" % [hour, str(t), V.said, does])
+			late = 0 if ok else late + 1
+			if late > 5:                                   # (it looks five times a second)
+				_fail("at %.2f the rules say %s, the line says %s (%s)" % [hour, str(t), V.said, does])
 		if V.said != was.line:
 			print("DAY1 LINE d%d %02d:%02d  %s" % [Records.today - day0, int(fposmod(hour, 24.0)), int(fmod(hour, 1.0) * 60.0), V.said])
 			was.line = V.said
@@ -131,7 +144,7 @@ func run(m) -> void:
 		var e2 := Vector2(eye.x, eye.z)
 		for h in f.plots.houses:
 			if (h.c as Vector2).distance_squared_to(e2) < 400.0 and eye.y < float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + 0.6 and Plots._inside(h.poly, e2):
-				worst["in"] += 1; _fail("camera in a house at %.2f" % hour)
+				worst["in"] += 1; _fail("camera in a house at %.2f: %s, eye %s, them %s, arm %.1f pitch %.0f" % [hour, str(h.get("kind", "")), str(eye), str(V._at), m.cam.cur_dist, rad_to_deg(m.cam.cur_pitch)])
 		for s in f.services:
 			if (s.at as Vector2).distance_squared_to(e2) < 400.0 and not s.has("site") and not Towns.has_piazza(str(s.kind)) and not str(s.kind) in ["quay", "pier", "breakwall", "slipway"] and not s.has("pools") and Plots._inside(f.service_solid(s), e2) and V._roofs()._at(e2.x, e2.y).y > eye.y:
 				worst["in"] += 1; _fail("camera in a building at %.2f: %s" % [hour, s.kind])
@@ -143,20 +156,28 @@ func run(m) -> void:
 			var fast := maxf(1.0, GameClock.times())
 			var mv: float = (eye - was.eye).length()
 			worst.jerk = maxf(worst.jerk, (v - was.v).length() / fast)
-			if (v - was.v).length() / fast > 6.0: _fail("jump at %.2f: %.2f m in a picture, %.1f m/s other than before" % [hour, mv, (v - was.v).length()] + " s %.1f of %.1f yaw %.0f want %.0f pitch %.0f arm %.1f put %.1f goal %s" % [V._s, V._way.get("to", 0.0), rad_to_deg(V._yaw), rad_to_deg(V._want_yaw), rad_to_deg(V._pitch), V._arm, m.cam.cur_dist, str(V._last_goal) + str(V._turning)])
+			if (v - was.v).length() / fast > 6.0: _fail("jump at %.2f: %.2f m in a picture, %.1f m/s other than before" % [hour, mv, (v - was.v).length()] + " s %.1f of %.1f yaw %.0f want %.0f pitch %.0f arm %.1f put %.1f goal %s" % [V._s, V._way.get("to", 0.0), rad_to_deg(V._yaw), rad_to_deg(V._want_yaw), rad_to_deg(V._pitch), V._arm, m.cam.cur_dist, str(V._goal_at(V._s) if not V._way.is_empty() else []) + " lift %.2f" % V._lift])
 			worst.move = maxf(worst.move, v.length() / fast)
 			worst.turn = maxf(worst.turn, absf(wrapf(m.cam.cur_yaw - was.yaw, -PI, PI)) / dt / fast)
 			worst.tilt = maxf(worst.tilt, absf(m.cam.cur_pitch - was.pitch) / dt / fast)
 			was.v = v
 		else:
 			was.v = (eye - was.eye) / maxf(dt, 0.001)
+		if not V.state.get("over", true):
+			worst.over += 1
+			if m.cam.cur_pitch < deg_to_rad(-64.0): worst.up += 1
 		was.eye = eye; was.yaw = m.cam.cur_yaw; was.pitch = m.cam.cur_pitch
 		worst.us = maxi(worst.us, V.us); worst.us_all += V.us; worst.n += 1
 		if Records.today - day0 >= days or n > int(QA.arg("frames", "60000")): break
 		if QA.arg("until") != "" and hour >= float(QA.arg("until")): break
-	print("DAY1 the day so far:")
+	print("DAY1 the day so far:", OneDay.log_.keys(), " ", OneDay.log_.get(P.tid, {}).get("day"), " ", LiveFish.towns.get(P.tid, {}).get("day"), " ", (OneDay.log_.get(P.tid, {}).get("of", {}) as Dictionary).size())
 	for r in rows_were: print("DAY1 ROW %02d:%02d  %s" % [int(fposmod(r[0], 24.0)), int(fmod(r[0], 1.0) * 60.0), r[1]])
 	for id in legs: print("DAY1 RULES %.2f %s > %s %s" % [float(legs[id][0].left), legs[id][0].from, legs[id][0].to, str(legs[id][0].items)])
-	print("DAY1 camera: at most %.2f m/s, change %.2f m/s in a picture, turns %.0f deg/s, tilts %.0f deg/s, hidden %d of %d pictures; %.3f ms a picture, at most %.2f ms" % [worst.move, worst.jerk, rad_to_deg(worst.turn), rad_to_deg(worst.tilt), worst.blind, worst.n, worst.us_all / 1000.0 / maxi(1, worst.n), worst.us / 1000.0])
+	print("DAY1 camera: at most %.2f m/s, change %.2f m/s in a picture, turns %.0f deg/s, tilts %.0f deg/s, hidden %d of %d pictures, from right above %d of %d under way; %.3f ms a picture, at most %.2f ms" % [worst.move, worst.jerk, rad_to_deg(worst.turn), rad_to_deg(worst.tilt), worst.blind, worst.n, worst.up, worst.over, worst.us_all / 1000.0 / maxi(1, worst.n), worst.us / 1000.0])
 	print("DAY1 ", sort, ": ", "PASS" if bad == 0 else "FAIL (%d)" % bad)
 	tree.quit(0 if bad == 0 else 1)
+
+
+static func _on(t: Dictionary, s: float) -> Vector2:
+	var i := clampi((t.cum as PackedFloat32Array).bsearch(s), 1, t.cum.size() - 1)
+	return (t.path[i - 1] as Vector2).lerp(t.path[i], clampf((s - t.cum[i - 1]) / maxf(0.001, t.cum[i] - t.cum[i - 1]), 0.0, 1.0))

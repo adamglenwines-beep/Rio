@@ -22,6 +22,7 @@ var _at := Vector3.ZERO                   # their feet (at a door: before it)
 var _look_in := 0.0
 var _rows_for := []
 var _first := true
+var _rows_in := 0.0
 var _door := {}                           # place -> where one stands before its door
 
 # the camera: where it is, and how fast each goes
@@ -40,7 +41,6 @@ var _want_dist := 11.0
 var _hand := false                        # the player has turned it: it stays as he has it
 var _plan := {}                           # metre of the way -> [which way, how steep, how far off] it is best looked at from there (_planned): worked out a few metres ahead of them, so that the camera is up before the roof comes
 var _plan_for := []
-var _swing := 0
 var _glide := {}                          # on its way to them: {"aim", "yaw", "pitch", "dist", "t", "s"}
 var _put := []                            # what was last written into the camera: another hand on it lets them go
 
@@ -232,6 +232,10 @@ func _go_to_them() -> void:
 	_aim_v = Vector3.ZERO
 	_dist = _want_dist
 	_plan = {}
+	_goals = {}
+	_plan_for = []
+	_lift = 0.0
+	_had_s = _s
 	var to := _goal(true)
 	_yaw = to[0]
 	_yaw_v = 0.0
@@ -299,7 +303,7 @@ func _look() -> void:
 	var was := state
 	state = OneDay.now(f, who, hour)
 	if state.get("leg", {}) != {}:
-		who["last_at"] = str(state.leg.from) if str(state.leg.get("who", "")) != "shopper" else ""
+		who["last_at"] = str(state.leg.to)
 		if _ride.is_empty() or _ride.from != str(state.leg.from) or _ride.to != str(state.leg.to) or _ride.left != float(state.leg.left) or _ride.get("sig") != str(f._live_sig):
 			_ride = f.live_view._ride(state.leg, LiveFish.towns[who.tid], false)
 			_ride["sig"] = str(f._live_sig)
@@ -394,6 +398,8 @@ func _where() -> void:
 			_look_in = 0.0
 			return
 		_s = float(w.walked)
+		if not str(state.does).ends_with("_back" if bool(w.back) else "_at" if bool(w.still) else "_out"):   # (arrived, or turned round: a new line)
+			_look_in = 0.0
 		if bool(w.back):
 			_s = 2.0 * float(_way.len) - _s
 			_to = -1.0
@@ -467,91 +473,148 @@ func _planned(m: int) -> Array:
 		var yaw := _want_yaw if _hand else _heads(s)
 		if is_nan(yaw):                                        # (the last steps to the door: as before)
 			var back: Array = _plan.get(m - int(_to), [])
-			yaw = _want_yaw if back.is_empty() else back[0]
-		var v := _roofs().steep(_spot(s) + Vector3(0, float(C().up), 0), yaw, _want_pitch, _dist)
-		_plan[m] = [yaw, v.x, v.y]
+			yaw = _want_yaw if back.is_empty() else float(back[0]) - float(back[3])
+		var b: Array = _plan.get(m - int(_to), [])
+		var v := _roofs().best(_spot(s) + Vector3(0, float(C().up), 0), yaw, _want_pitch, _dist, b[3] if b.size() > 3 and not _hand else 0.0, not _hand)
+		_plan[m] = [v[1], v[2], v[3], wrapf(float(v[1]) - yaw, -PI, PI)]
 	return _plan[m]
 
 
-## Where the camera wants to be for them now: [which way, how steep, how far off].
+## Where the camera wants to be when they are at metre `s`: [which way, how steep, how far off]; the metres around it count too, so that it is up before the roof comes. `most` = so many new metres may be worked out.
+func _goal_at(s: float, most := 99) -> Array:
+	var c := C()
+	var m0 := clampi(roundi(s), int(_way.from), ceili(float(_way.to)))
+	if _goals.has(m0):
+		return _goals[m0]
+	var steep := _want_pitch
+	var far := _dist
+	var whole := true
+	for i in range(int(c.plan_ahead) + int(c.plan_behind) + 1):
+		var m := m0 + (i if i <= int(c.plan_ahead) else int(c.plan_ahead) - i) * int(_to)
+		if m < int(_way.from) or m > ceili(float(_way.to)):
+			continue
+		if not _plan.has(m):
+			if most <= 0:
+				whole = false
+				continue
+			most -= 1
+		var v := _planned(m)
+		steep = minf(steep, v[1])
+		far = minf(far, v[2])
+	if not _plan.has(m0):
+		return []
+	var g := [_plan[m0][0], steep, far]
+	if whole:
+		_goals[m0] = g
+	return g
+
+
+## Where it wants to be now.
 func _goal(now := false) -> Array:
 	var c := C()
-	var walks: bool = not _way.is_empty() and not state.get("over", true)
-	if walks:
+	if not _way.is_empty() and not state.get("over", true):
 		var key := [_way.of, _to, _hand, snappedf(_want_yaw, 0.02) if _hand else 0.0, snappedf(_dist, 0.4), snappedf(_want_pitch, 0.02)]
 		if _plan_for.is_empty() or not is_same(_plan_for[0], key[0]) or _plan_for.slice(1) != key.slice(1):
 			_plan_for = key
 			_plan = {}
-		var most := 2 if not now else 99                       # (so many new metres a picture)
-		var steep := _want_pitch
-		var far := _dist
-		var m0 := roundi(_s)
-		var got := false
-		for i in range(-int(c.plan_behind), int(c.plan_ahead) + 1):
-			var m := m0 + i * int(_to)
-			if m < int(_way.from) or m > ceili(float(_way.to)):
-				continue
-			if not _plan.has(m):
-				if most == 0:
-					continue
-				most -= 1
-			var v := _planned(m)
-			steep = minf(steep, v[1])
-			far = minf(far, v[2])
-			got = true
-		if not _hand and _plan.has(m0):
-			_want_yaw = _plan[m0][0]
-		if got:
-			_last_goal = [steep, far]
-	elif now:
-		if not _hand and state.get("at") != null and _door.has(str(state.at)):   # (before a door nobody was seen going in by: towards it)
-			var d: Vector2 = (_door[str(state.at)][1] as Vector2) - Vector2(_at.x, _at.z)
-			if d.length() > 0.5:
-				_want_yaw = atan2(-d.x, -d.y)
-		_last_goal = [_want_pitch, _dist]
-	var yaw := _want_yaw
-	# and as it turns: how it is seen from here, and from halfway
-	var off := wrapf(_want_yaw - _yaw, -PI, PI)
-	_swing = (_swing + 1) % 3
-	var v2 := _roofs().steep(_at + Vector3(0, float(c.up), 0), _want_yaw if now else _yaw + off * 0.4 * _swing, _want_pitch, _dist)
-	if now:
-		_turning = [v2, v2, v2]
-	_turning[_swing] = v2
-	var steep2: float = _want_pitch
-	var far2: float = _dist
-	for v in _turning:
-		steep2 = minf(steep2, v.x)
-		far2 = minf(far2, v.y)
-	if walks and absf(off) < 0.1 and not _hand:
-		return [yaw, minf(_last_goal[0], _turning[0].x), minf(_last_goal[1], _turning[0].y)]
-	return [yaw, minf(steep2, _last_goal[0]) if walks else steep2, minf(far2, _last_goal[1]) if walks else far2]
+			_goals = {}
+		var g := _goal_at(_s, 99 if now else 1)
+		if g.is_empty():
+			g = [_want_yaw, _want_pitch, _dist]
+		if not _hand:
+			_want_yaw = g[0]
+		return g
+	if now and not _hand and state.get("at") != null and _door.has(str(state.at)):   # (before a door nobody was seen going in by: towards it)
+		var d: Vector2 = (_door[str(state.at)][1] as Vector2) - Vector2(_at.x, _at.z)
+		if d.length() > 0.5:
+			_want_yaw = atan2(-d.x, -d.y)
+	var b := _roofs().best(_at + Vector3(0, float(c.up), 0), _want_yaw, _want_pitch, _dist, 0.0, now and not _hand)
+	if now and not _hand:
+		_want_yaw = b[1]
+	return [_want_yaw, b[2], b[3]]
 
 
-var _last_goal := [0.0, 11.0]
-var _turning := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+## One step of the camera `cam` = [aim, its speed, which way, .., how steep, .., how far off, ..] towards `aim` and `to`; `lift` (0 to 1) = so far up over the roofs instead.
+func _moves(K: Array, aim: Vector3, to: Array, lift: float, fast: float, dt: float) -> void:
+	var c := C()
+	var q := _damp3(K[0], aim, K[1], float(c.aim_s) / fast, dt)
+	K[0] = q[0]
+	K[1] = q[1]
+	q = _damp(K[2], K[2] + wrapf(float(to[0]) - K[2], -PI, PI), K[3], float(c.yaw_s) / fast, dt, deg_to_rad(float(c.yaw_most)) * fast)
+	K[2] = q[0]
+	K[3] = q[1]
+	var steep := lerpf(to[1], minf(to[1], deg_to_rad(float(c.steepest))), lift)
+	q = _damp(K[4], steep, K[5], (float(c.flat_s) if steep > K[4] else float(c.steep_s) * (1.0 - 0.5 * lift)) / fast, dt)
+	K[4] = q[0]
+	K[5] = q[1]
+	var far := lerpf(to[2], maxf(to[2], _high), lift)
+	q = _damp(K[6], far, K[7], float(c.arm_in_s if far < K[6] else c.arm_out_s) / fast, dt)
+	K[6] = q[0]
+	K[7] = q[1]
+
+
+static func _eye(K: Array) -> Vector3:
+	return K[0] + Roofs._dir(K[2], K[4]) * float(K[6])
+
+
+## If the camera goes on like this with so much `lift`: does it come into a wall within the next moments? It is tried beforehand, step by step, along the way they will walk.
+func _clear_with(lift: float, best: Array, fast: float) -> bool:
+	var c := C()
+	var K := _k.duplicate()
+	var dt := float(c.tries_s) / int(c.tries) / fast
+	var walks: bool = not _way.is_empty() and not state.get("over", true)
+	for i in int(c.tries):
+		var aim := _at
+		var to := best
+		if walks:
+			var s := clampf(_s + _to * _pace * dt * (i + 1), float(_way.from), float(_way.to))
+			aim = _spot(s)
+			var g := _goal_at(s, 0)
+			to = best if g.is_empty() else g
+		_moves(K, aim + Vector3(0, float(c.up), 0), to, lift, fast, dt)
+		if roofs.inside(_eye(K), 0.25):
+			return false
+	return true
+
+
+var _k := []                              # the camera: [aim, its speed, which way, its speed, how steep, .., how far off, ..]
+var _goals := {}
+var _lift := 0.0
+var _high := 12.0                         # so far off one is over every roof around them
+var _pace := 0.7                          # metres a second they walk
+var _had_s := 0.0
+var _try := 0
 
 
 func _camera(dt: float) -> void:
 	var c := C()
 	var R := _roofs()
 	var fast := clampf(GameClock.times(), 1.0, float(c.fast))
-	var goal := _at + Vector3(0, float(c.up), 0)
-	var q := _damp3(_aim, goal, _aim_v, float(c.aim_s) / fast, dt)
-	_aim = q[0]
-	_aim_v = q[1]
 	_dist = lerpf(_dist, _want_dist, 1.0 - exp(-6.0 * dt))
 	var best := _goal()
-	var y := _damp(_yaw, _yaw + wrapf(_want_yaw - _yaw, -PI, PI), _yaw_v, float(c.yaw_s) / fast, dt, deg_to_rad(float(c.yaw_most)) * fast)
-	_yaw = y[0]
-	_yaw_v = y[1]
-	var to: float = best[1]
-	var p := _damp(_pitch, to, _pitch_v, float(c.steep_s if to < _pitch else c.flat_s) / fast, dt)
-	_pitch = p[0]
-	_pitch_v = p[1]
-	var far := minf(best[2], R.arm(_aim, _yaw, _pitch, _arm + 0.6))   # (and what is behind it at this moment)
-	var a := _damp(_arm, far, _arm_v, float(c.arm_in_s if far < _arm else c.arm_out_s) / fast, dt)
-	_arm = a[0]
-	_arm_v = a[1]
+	_pace = lerpf(_pace, clampf(absf(_s - _had_s) / dt, 0.0, 20.0), 1.0 - exp(-5.0 * dt))
+	_had_s = _s
+	_k = [_aim, _aim_v, _yaw, _yaw_v, _pitch, _pitch_v, _arm, _arm_v]
+	_try += 1
+	if _lift == 0.0 and _try % 2 == 0:
+		pass                                                   # (every second picture is often enough)
+	elif not _clear_with(_lift, best, fast):
+		_high = R.over(_at, float(c.up)) / sin(-deg_to_rad(float(c.steepest)))
+		while _lift < 1.0:
+			_lift = minf(1.0, _lift + 0.25)
+			if _clear_with(_lift, best, fast):
+				break
+	elif _lift > 0.0 and _try % 8 == 0 and _clear_with(maxf(0.0, _lift - 0.25), best, fast):
+		_lift = maxf(0.0, _lift - 0.25)
+	_moves(_k, _at + Vector3(0, float(c.up), 0), best, _lift, fast, dt)
+	_aim = _k[0]
+	_aim_v = _k[1]
+	_yaw = _k[2]
+	_yaw_v = _k[3]
+	_pitch = _k[4]
+	_pitch_v = _k[5]
+	_arm = _k[6]
+	_arm_v = _k[7]
 	var aim := _aim
 	var yaw := _yaw
 	var pitch := _pitch
@@ -567,10 +630,14 @@ func _camera(dt: float) -> void:
 			_glide = {}
 	var eye := aim + Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, arm)
 	if R.inside(eye, 0.1):                                    # the last word: never in a wall, a roof or a hill
-		arm = R.arm(aim, yaw, pitch, arm)
+		var e := R.open_by(aim, yaw, pitch, arm, 0.12)
+		pitch = e[0]
+		arm = e[1]
 		if _glide.is_empty():
+			_arm_v = 0.0 if absf(_arm - arm) > 0.01 else _arm_v
+			_pitch_v = 0.0 if absf(_pitch - pitch) > 0.001 else _pitch_v
 			_arm = arm
-			_arm_v = 0.0
+			_pitch = pitch
 	_cam.cur_target = aim
 	_cam.cur_yaw = yaw
 	_cam.cur_pitch = pitch
@@ -605,11 +672,19 @@ static func _damp3(x: Vector3, goal: Vector3, v: Vector3, secs: float, dt: float
 
 func _tell(was: Dictionary) -> void:
 	var key := [state.does, state.words, int(LiveFish.towns.get(who.tid, {}).get("day", Records.today))]
+	_rows_in -= 0.2
 	if key == _rows_for:
+		if _rows_in <= 0.0:                                     # (now and then: something of theirs may have ended since)
+			_rows_in = 1.0
+			var r := OneDay.so_far(f, who, f.live_hour())
+			if r != rows:
+				rows = r
+				_draw_words()
 		return
 	if was.get("over", false) and not state.over and was.does == "home":   # out of the door again: who it was
 		_first = true
 	_rows_for = key
+	_rows_in = 0.0
 	var text := OneDay.line(f, who, state, _first)
 	_first = false
 	rows = OneDay.so_far(f, who, f.live_hour())

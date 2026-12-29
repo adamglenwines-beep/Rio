@@ -29,12 +29,26 @@ static func note(T: Dictionary, ld: Dictionary) -> void:
 		return
 	for tid in LiveFish.towns:
 		if is_same(LiveFish.towns[tid], T):
-			var L: Dictionary = log_.get(tid, {})
-			if L.is_empty() or int(L.day) != int(T.day):
-				L = {"day": int(T.day), "of": {}}
-				log_[tid] = L
-			(L.of.get_or_add(str(ld.carrier), []) as Array).append([float(ld.left), ld])
+			(_of(tid, str(ld.carrier)) as Array).append([float(ld.left), ld])
 			return
+
+
+static func _of(tid: int, id: String) -> Array:
+	var day := int(LiveFish.towns[tid].day)
+	var L: Dictionary = log_.get(tid, {})
+	if L.is_empty() or int(L.day) != day:
+		L = {"day": day, "of": {}}
+		log_[tid] = L
+	return L.of.get_or_add(id, [])
+
+
+## Somebody followed who was under way before anything was written down (before this morning, or before the game was loaded).
+static func note_late(P: Dictionary, ld: Dictionary) -> void:
+	if not ld.has("items") or not ld.has("n"):                 # (a way back)
+		return
+	var all := _of(P.tid, P.id)
+	if not all.any(func(e): return is_same(e[1], ld) or e[1].get("id", -1) == ld.get("id", -2)):
+		all.append([float(ld.left), ld])
 
 
 # ---------------------------------------------------------------- who
@@ -187,7 +201,7 @@ static func _stall_at(f, p: Vector2) -> String:
 		var s: Dictionary = f.services[i]
 		if Trades.sells(str(s.kind)) and (s.at as Vector2).distance_squared_to(p) < bd:
 			bd = (s.at as Vector2).distance_squared_to(p)
-			best = f._carry_place("stall:%d" % i, 0)
+			best = place(f, "stall:%d" % i, 0)
 	return best
 
 
@@ -208,6 +222,8 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 		if str(ld.carrier) == P.id and _is_mine(f, P, ld, false):
 			mine.append(ld)
 	if not mine.is_empty():
+		for l in mine:
+			note_late(P, l)
 		var ld: Dictionary = Rounds.seen(mine, hour) if mine[0].has("round") else mine[0]
 		return _with_load(f, P, ld, out)
 	for r in T.get("returns", []):
@@ -216,7 +232,7 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 			out.over = false
 			var home := _is_home(P, str(r.to), T, f)
 			out.does = "empty_home" if home else "empty"
-			out.words = {"{place}": f._carry_place(str(r.to), P.tid)}
+			out.words = {"{place}": place(f, str(r.to), P.tid)}
 			return out
 	if rod:
 		for L in T.get("plan", {}).get("landings", []):
@@ -237,14 +253,13 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 		out.does = "home" if P.hid != "" else "done"
 		out.at = "home:" + P.hid if P.hid != "" else null
 		return out
-	var last := last_leg(T, P, hour)
-	var at := str(P.get("last_at", "")) if last == "" else last
+	var at := str(P.get("last_at", ""))                       # (OneDayView: where the last walk it saw went to)
 	if P.hid != "" and (at == "" or _is_home(P, at, T, f)):
 		out.at = "home:" + P.hid
 		return out
 	out.at = at if at != "" else null
-	out.does = "wait_boat" if f._carry_place(at, P.tid) == str(RealCarry.cfg.card.landing) else "wait"
-	out.words = {"{place}": f._carry_place(at, P.tid)} if at != "" else {}
+	out.does = "wait_boat" if place(f, at, P.tid) == str(RealCarry.cfg.card.landing) else "wait"
+	out.words = {"{place}": place(f, at, P.tid)} if at != "" else {}
 	if at == "":
 		out.does = "done"
 	return out
@@ -261,22 +276,6 @@ static func _is_mine(f, P: Dictionary, ld: Dictionary, back: bool) -> bool:
 	var a := float(ld.left)
 	var b := float(ld.arrive)
 	return _crew(f, P.id, P, 2.0 * a - b if back else a, b if back else 2.0 * b - a) == P.crew
-
-
-## Where their last walk of today ended ("" = none known): the place they went back to, by the rules' own list.
-static func last_leg(T: Dictionary, P: Dictionary, hour: float) -> String:
-	var L: Dictionary = log_.get(P.tid, {})
-	if L.is_empty() or int(L.day) != int(T.day):
-		return ""
-	var all: Array = L.of.get(P.id, [])
-	if all.is_empty():
-		return ""
-	var ld: Dictionary = all[-1][1]
-	if str(ld.who) == "shopper":
-		return str(ld.to) if str(ld.leg) == "home" else ""
-	if ld.has("path"):                                         # a round: home from its last stop, to where it began
-		return str(ld.path[0][0])
-	return str(ld.from)
 
 
 ## Is this place their own house?
@@ -297,7 +296,7 @@ static func _with_load(f, P: Dictionary, ld: Dictionary, out: Dictionary) -> Dic
 	var T: Dictionary = LiveFish.towns[P.tid]
 	out.leg = ld
 	out.over = false
-	var W := {"{goods}": goods(ld.get("items", [])), "{good}": good_name(str(ld.get("good", ""))), "{place}": f._carry_place(str(ld.to), P.tid)}
+	var W := {"{goods}": goods(ld.get("items", [])), "{good}": good_name(str(ld.get("good", ""))), "{place}": place(f, str(ld.to), P.tid)}
 	if str(ld.who) == "shopper":
 		if str(ld.leg) == "out":
 			out.does = "shop_out" if str(ld.get("good", "")) == "" else "shop_out_good"
@@ -338,6 +337,11 @@ static func _boat(f, P: Dictionary) -> Dictionary:
 	elif is_instance_valid(b) and b.has_meta("home"):
 		out.at = b.get_meta("home")
 	return out
+
+
+## What a place of the live rules is called ("(placeholder)" and the like are for whoever builds the game).
+static func place(f, key: String, tid: int) -> String:
+	return str(f._carry_place(key, tid)).get_slice(" (", 0)
 
 
 static func good_name(g: String) -> String:
@@ -424,7 +428,7 @@ static func _loads_done(f, P: Dictionary, legs: Array, hour: float, all: Array) 
 	var rounds := {}
 	for e in legs:
 		var ld: Dictionary = e[1]
-		if float(ld.arrive) > hour or T.loads.any(func(o): return is_same(o, ld)):
+		if float(ld.arrive) > hour or str(ld.get("leg", "")) == "out" and str(ld.who) == "shopper":
 			continue                                              # (still under way with it)
 		if P.crew != "":
 			if e.size() < 3:                                        # who of the two it was: asked once, while the hours of their boat are the day's
@@ -437,14 +441,14 @@ static func _loads_done(f, P: Dictionary, legs: Array, hour: float, all: Array) 
 				R.row = [float(ld.set), ""]
 				all.append(R.row)
 			R.items += ld.items
-			var pl: String = f._carry_place(str(ld.to), P.tid)
+			var pl: String = place(f, str(ld.to), P.tid)
 			if not R.to.has(pl):
 				R.to.append(pl)
 			R.row[1] = _say(str(D.carry), {"{goods}": goods(R.items), "{place}": _list(R.to)})
 			continue
 		var got := goods(ld.get("items", []))
 		if str(ld.who) == "shopper":
-			var W := {"{goods}": got, "{good}": good_name(str(ld.get("good", ""))), "{place}": f._carry_place(str(ld.from), P.tid)}
+			var W := {"{goods}": got, "{good}": good_name(str(ld.get("good", ""))), "{place}": place(f, str(ld.from), P.tid)}
 			all.append([e[0], _say(str(D.shop if got != "" else D.shop_none if str(ld.get("good", "")) != "" else D.went), W)])
 		elif got != "":
-			all.append([e[0], _say(str(D.carry_home if _is_home(P, str(ld.to), T, f) else D.carry), {"{goods}": got, "{place}": f._carry_place(str(ld.to), P.tid)})])
+			all.append([e[0], _say(str(D.carry_home if _is_home(P, str(ld.to), T, f) else D.carry), {"{goods}": got, "{place}": place(f, str(ld.to), P.tid)})])

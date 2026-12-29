@@ -84,38 +84,84 @@ func inside(p: Vector3, by := 0.0) -> bool:
 	return p.y < t.x + by + 0.25 or p.y < t.y + by                # (the ground slopes within a square)
 
 
-## How far the camera can stand back from `aim` that way before something is in between.
+static func _dir(yaw: float, pitch: float) -> Vector3:
+	return Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, 1)
+
+
+## How far the camera can stand back from `aim` that way before something is in between: 0 = not at all. Somebody under eaves, in a passage or in a doorway: from where the way out is on.
 func arm(aim: Vector3, yaw: float, pitch: float, dist: float) -> float:
-	var d := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, 1)
+	var d := _dir(yaw, pitch)
 	var clear := float(_c.clear)
-	var r := 0.8
-	var free := false                                          # (before a door the first steps are under the eaves)
+	var r := 0.6
+	var free := -1.0
 	while r < dist + clear:
-		var p := aim + d * r
-		var hit := inside(p, 0.2)
-		if hit and (free or r > 2.6):
-			return clampf(r - clear, minf(dist, float(_c.arm_least)), dist)
-		free = free or not hit
-		r += 0.45
-	return dist
+		var hit := inside(aim + d * r, 0.2)
+		if hit and free >= 0.0:
+			return r - clear if r - clear >= maxf(free, minf(dist, float(_c.arm_least))) else 0.0
+		if not hit and free < 0.0:
+			free = r
+		r += 0.4
+	return dist if free >= 0.0 and free <= dist else 0.0
 
 
-## How steep the view on `aim` has to be, from `pitch` on, so that nothing is in between, and how far off it can be: (pitch, distance). Nothing steep enough: the one that can be furthest off.
-func steep(aim: Vector3, yaw: float, pitch: float, dist: float) -> Vector2:
+## The best view on `aim` from behind (`yaw`): [how good, which way, how steep, how far off]. As the player has it (`pitch`, `dist`) if nothing is in between; else steeper, up to where one looks over the roofs; or nearer, in the lane itself;
+## or a little from the side. Straight down is the last thing to want: one sees a hat. `side` = how far to the side the view is already, so that it does not go to and fro.
+func best(aim: Vector3, yaw: float, pitch: float, dist: float, side := 0.0, sides := true) -> Array:
 	var step := deg_to_rad(float(_c.step))
 	var last := minf(pitch, deg_to_rad(float(_c.steepest)))
-	var a := pitch
-	var best := Vector2(pitch, 0.0)
-	while true:
-		var r := arm(aim, yaw, a, dist)
-		if r >= dist * 0.92:
-			return Vector2(a, dist)
-		if r > best.y + 0.5:
-			best = Vector2(a, r)
-		if a <= last:
-			return best
-		a = maxf(a - step, last)
-	return best
+	var out_ := [-INF, yaw, last, 0.0]
+	for off in ([side, 0.0] + (_c.sides as Array).map(func(d): return deg_to_rad(float(d))) if sides else [0.0]):
+		if out_[0] >= float(_c.good) - 0.2 * float(off != side) - absf(off) * 0.25:
+			continue
+		var a := pitch
+		while true:
+			var r := arm(aim, yaw + off, a, dist)
+			var good := minf(1.0, r / (dist * 0.92)) - maxf(0.0, -a - deg_to_rad(50.0)) * 1.3 - absf(off) * 0.25 - (0.2 if off != side and sides else 0.0)
+			if r > 0.0 and good > out_[0]:
+				out_ = [good, yaw + off, a, minf(r, dist)]
+			if a <= last or out_[0] > good + 0.05 and r >= dist * 0.92 or r >= dist * 0.92 and a > deg_to_rad(-50.0):
+				break
+			a = maxf(a - step, last)
+	if out_[3] == 0.0:
+		out_[3] = out(aim, yaw, last, dist)
+	return out_
+
+
+## How high over somebody at `p` the camera is over every roof within a few metres.
+func over(p: Vector3, up: float) -> float:
+	var top := p.y
+	for x in range(-3, 4):
+		for z in range(-3, 4):
+			var t := _at(p.x + x, p.z + z)
+			top = maxf(top, maxf(t.x, t.y))
+	return maxf(6.0, top - p.y - up + 1.2)
+
+
+## The nearest open spot to `arm` metres off, that way: nearer if there is one, else further.
+func out(aim: Vector3, yaw: float, pitch: float, far: float) -> float:
+	var d := _dir(yaw, pitch)
+	var least := float(_c.arm_least)
+	var r := 0.0
+	while r < 40.0:
+		for x in [far - r, far + r]:
+			if x >= least and not inside(aim + d * x, 0.2):
+				return x
+		r += 0.2
+	return far
+
+
+## The view nearest to this one whose camera stands in the open: [how steep, how far off]: steeper, nearer or further, whichever is the shortest way.
+func open_by(aim: Vector3, yaw: float, pitch: float, far: float, by := 0.2) -> Array:
+	var x := 0.0
+	while x < 30.0:
+		if not inside(aim + _dir(yaw, maxf(pitch - x / far, -1.55)) * far, by):
+			return [maxf(pitch - x / far, -1.55), far]
+		if far - x >= float(_c.arm_least) and not inside(aim + _dir(yaw, pitch) * (far - x), by):
+			return [pitch, far - x]
+		if not inside(aim + _dir(yaw, pitch) * (far + x), by):
+			return [pitch, far + x]
+		x += 0.15
+	return [pitch, far]
 
 
 ## Does one see `p` from `eye`?
