@@ -448,6 +448,11 @@ func led_ahead(way: PackedVector2Array, cart: bool, breathe: Callable) -> void:
 		_keep_done(way, cart, w, wide)
 
 
+## Is that search done?
+func is_led(way: PackedVector2Array, cart: bool) -> bool:
+	return (_done[int(cart)] as Dictionary).has(way)
+
+
 func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Array:
 	if not Terraces.some or way.size() < 2:
 		return way
@@ -476,6 +481,9 @@ func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Arr
 			var p := way[i - 1].lerp(way[i], float(k) / n) if i > 0 else way[0]
 			ends.append([p, maxf(f.lane_y_at(p), _ground(p)) if f.plots.lane_dist(p) < 1.0 else _ground(p), gone + (way[i - 1].distance_to(p) if i > 0 else 0.0), i - 1])
 		gone += way[i - 1].distance_to(way[i]) if i > 0 else 0.0
+		if breathe.is_valid() and await breathe.call():         # (tool stops: getting ready takes a while too)
+			return way
+	_climbed = true
 	var T: Dictionary = cfg.terraces
 	var box := _walls_round(Rect2(way[to], Vector2.ZERO).expand(way[from])).grow(float(T.beyond))
 	ends = ends.filter(func(e): return box.has_point(e[0]))
@@ -799,6 +807,8 @@ func _round_from(a: Vector2, goals: Array, breathe: Callable) -> Dictionary:
 			return {"given_up": true}
 		var known := A.row * 0.5
 		for g in goals.size():
+			if breathe.is_valid() and await breathe.call():
+				return {"given_up": true}
 			var q: Vector2 = goals[g][0]
 			var gone := float(goals[g][2])
 			if not homes[g].is_empty() and int(goals[g][3]) >= 0:    # (a lane leads through a building there: nobody steps on to it inside)
@@ -1015,6 +1025,8 @@ func _round_walls(a: Vector2, goals: Array, box: Rect2, walls: Array, breathe: C
 			for y in range(r0.y, r1.y + 1):
 				if not on.has(Vector2i(x, y)) and _in_walls(a + Vector2(x, y) * cell, [S], keep):
 					on[Vector2i(x, y)] = 3
+		if breathe.is_valid() and await breathe.call():
+			return {"given_up": true}
 	var hilly := Terraces.some
 	var look := func(c: Vector2i) -> int:
 		if not on.has(c):

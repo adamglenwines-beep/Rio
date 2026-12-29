@@ -233,7 +233,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **SOUND1, v1.549:** You hear the place you look at: the sea, the wind, work, the piazza, the bell.
 - **FPS2, v1.550:** Much less work for the processor in each picture; nothing seen or counted has changed.
 - **DAY1, v1.551:** Click somebody who is walking and go with them through their day.
-- Where it is: At work (docs/job-log/running.md): FPS2 (the processor), FIRST1 second part (stops when a tool or card opens). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **FIRST1, v1.552:** The Map's all food, the cart-road tool and the house cards open at once.
+- Where it is: At work (docs/job-log/running.md): FIRST1 second part (pier, boxes, saving), FPS2 (the processor; the slow half minute after a load), PAIR1 (two people in one place). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
