@@ -94,26 +94,6 @@
   "goods": {"food": "food", "fuel": "firewood", "wine": "wine", "oil": "oil", "clothing": "clothes", "pottery": "pottery"}
  },
  "coin": {"about": "gap: weeks between the end of one empty chest and the next line about it.", "gap": 4},
- "drawing": {
-  "about": "BOOK3 (29 Dec 2026): the ink drawings of the book (scripts/book_spot.gd finds the place to draw from, book_pen.gd draws, book_art.gd says when and keeps them).",
-  "near_about": "A thing. lens: how much one sees from top to bottom (degrees). far: tried distances, 1 = it just fits. round: how many sides. up: how high the eye (degrees over the thing). tilt: least and most degrees one looks down. The rest: how much each counts.",
-  "near": {"lens": 34, "far": [1.05, 1.35, 1.7], "round": 24, "up": [6, 13, 22, 32], "tilt": [1, 38], "tilt_best": 14, "tilt_costs": 0.012, "far_best": 1.15, "far_costs": 0.45, "seen": 0.55, "free": 0.8, "behind": 0.35, "front": 0.8, "size": [960, 640]},
-  "town_about": "The whole town. up: how high the eye over the ground or the boat (metres). far: metres from the edge of its middle. lens: least and most. fills, fills_up: how much of the page the houses take. seen: the part of the houses that must be seen; again: next year from the same place, as long as so many are. least, most: half of what counts as the town (metres). fine: how much finer the pen is.",
-  "town": {"lens": [13, 46], "far": [35, 60, 90, 130, 180, 240], "round": 30, "up": [1.7, 7.0, 14.0], "tilt": [1, 30], "tilt_best": 11, "tilt_costs": 0.018, "far_best": 110, "far_costs": 0.25, "seen": 0.42, "again": 0.25, "free": 0.7, "behind": 0.2, "sea": 0.6, "least": 20, "most": 130, "fills": 0.76, "fills_up": 0.5, "size": [1200, 800], "fine": 1.35},
-  "when_about": "kinds: the lines that get a drawing, the rarest first, and what it shows. Never hunger, a family that left, a house taken down or a quiet season. a_year: at most so many a year, the year's end not counted; common: these leave left_for_rare of them free. weeks: a line older than that gets none. hours: good daylight. tries: so many sides. ms: the time it may take of one picture of the game. before, covered: too much stands before the thing (nearer than this part of the way, over this part of the middle). as_told: of what the sums promised, so much must really be seen. boat_near: the first boat is looked for so near the well (metres). bold: how much broader the pen is on the screen than in print.",
-  "on": true,
-  "kinds": {"founded": "well", "year": "town", "new_town": "new_town", "first_family": "thing", "church": "thing", "first_boat": "boat", "number": "town", "pier": "thing", "square": "thing", "terrace": "thing", "stairs": "thing"},
-  "numbers": ["25", "50", "100", "150", "200", "300", "500"],
-  "a_year": 4, "common": ["pier", "square", "terrace", "stairs"], "left_for_rare": 1,
-  "weeks": 2, "hours": [8, 17], "tries": 3, "ms": 2.0, "before": 0.42, "covered": 0.16, "as_told": 0.55, "boat_near": 170, "bold": 1.45
- },
- "printed_about": "BOOK3: the book as a file to print (scripts/book_pdf.gd). page and margin in millimetres, letters and steps in points (1/72 inch). title_at: how high the town's name stands (part of the page). art_gap: between a line and its drawing. art_wide: how wide a drawing is, of the lines' width (so two may stand on a page). number_at: millimetres from the foot. words: button, busy, saved, failed: what the open book says; name: of the file.",
- "printed": {
-  "page": [148, 210], "margin": {"side": 21, "top": 19, "foot": 23}, "title_at": 0.62, "title": 31, "title_years": 13,
-  "head": 18, "head_room": 46, "week": 10.5, "week_step": 14.5, "text": 11.8, "step": 16, "gap": 14, "art_gap": 7, "art_wide": 0.84, "number": 9.5, "number_at": 12, "last": 8.5,
-  "words": {"years": "The {from} to the {to} year", "one_year": "The {from} year", "goes_on": "The book goes on.", "last": "Everything in this book happened. Nothing was added.",
-   "button": "A copy to print", "tip": "Writes the whole book as a file to print, with its drawings, and puts it in your documents.", "busy": "It is being written ...", "saved": "It lies in {where}", "failed": "It could not be written: {where}", "show": "Show the folder", "folder": "Borgo", "name": "The book of {town}", "name_unnamed": "The book of the town"}
- },
  "page": {
   "about": "The page. Colours and letters are the sea chart's (data/sea_chart.json, ui/seachart/font); the entries are in a plain readable face. Sizes are the screen's own, which is 900 high: on a 1080 screen all is a fifth larger (text 17 = 20 dots). foot: room left free for the tools at the foot of the screen.",
   "font": "Georgia, Liberation Serif, Noto Serif, DejaVu Serif, serif",

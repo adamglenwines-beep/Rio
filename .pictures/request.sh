@@ -1,5 +1,5 @@
-AT='/home/user/wt/book3'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-book3'
+AT='/home/user/wt/guide1'
+DATA=''
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/book3/ngf.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/book3/ng.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/guide1/t1.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/guide1/vary.sh' 'tests' 'base' 'rent' 'rentup')
