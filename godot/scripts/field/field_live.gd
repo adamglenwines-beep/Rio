@@ -109,8 +109,6 @@ func _way_found(key: String, w: PackedVector2Array, a: Vector2, b: Vector2) -> v
 ## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? (With a third word where a cart is to go: "can" = _cart_way, "cart" = cart_way.) It is called with a straight line in the place of each of them, and what it
 ## makes of that is thrown away; with none missing its answer stands. So the ways a whole town asks for at once (1 to 2 s after a load, 0.1 s after a lane) can be
 ## found a few in each picture before they are wanted, whoever wants them.
-var _ways_open := false                    # track_way only writes down what it is asked for
-var _ways_wanted := []
 
 
 func ways_missing(who: Callable) -> Array:
@@ -153,10 +151,36 @@ func when_known(id: String, who: Callable, then: Callable) -> void:
 		_asked_again.erase(id)
 		return
 	_asked_again[id] = [hash(ways), int(again[1]) + 1 if again[0] == hash(ways) else 1]
+	_asked.erase(id)                                           # (who asked last comes first)
 	_asked[id] = {"ways": ways, "then": then}
-	_click_ways = []
-	for k in _asked:
-		_click_ways.append_array(_asked[k].ways)
+
+
+## The Map's lines (TrackView) wait for these ways ([[from, to] or [from, to, "cart"], ...]): the same, but there can be a hundred of them, so they are found only while nobody else wants any: no card and not the plan of the day.
+## Those nearest to the middle of the picture come first. An empty list: nothing is wanted any more.
+func ask_ways(id: String, ways: Array, then: Callable) -> void:
+	if ways.is_empty():
+		_asked.erase(id)
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var mid: Vector3 = cam.get("target") if cam != null and cam.get("target") is Vector3 else Vector3.ZERO
+	var had := {}
+	var list := []
+	for q in ways:
+		if not had.has(q):
+			had[q] = true
+			list.append([((q[0] as Vector2) + (q[1] as Vector2)).distance_squared_to(Vector2(mid.x, mid.z) * 2.0), q])
+	list.sort_custom(func(a, b): return a[0] > b[0])
+	var was: Array = _asked[id].ways if _asked.has(id) else []
+	var now := list.map(func(e): return e[1])
+	if not was.is_empty() and now.has(was[-1]):               # (the one that is being looked for now goes on)
+		now.erase(was[-1])
+		now.append(was[-1])
+		was.assign(now)
+	else:
+		was = now
+	var all := {id: {"ways": was, "then": then, "patient": true}}
+	all.merge(_asked)
+	_asked = all
 
 
 ## Is the way between these two still to be found, and is it a card that asks, which can wait for it?
@@ -170,23 +194,25 @@ func late(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
-## The ways that cards wait for, a little in each picture (Ahead).
+## The ways that cards wait for, a little in each picture (Ahead): first those of whoever asked last.
 func click_ways() -> void:
-	if _asked.is_empty():
-		return
-	for id in _asked.keys():
-		if not (_asked[id].then as Callable).is_valid():         # (its card was closed)
+	while not _asked.is_empty():
+		var id: String = _asked.keys()[-1]
+		var one: Dictionary = _asked[id]
+		if not (one.then as Callable).is_valid():               # (its card was closed)
 			_asked.erase(id)
-			_click_ways = []
-			for k in _asked:
-				_click_ways.append_array(_asked[k].ways)
-	if _ways_go(_click_ways):
+			continue
+		var patient := one.has("patient")
+		_click_ways = [] if patient else one.ways
+		if patient and _ways_at + 2 >= Engine.get_process_frames():      # (the plan of the day looks for ways of its own)
+			return
+		if _ways_go(one.ways, patient):
+			return
+		_asked.erase(id)
+		_click_ways = []
+		one.then.call()
 		return
-	var all := _asked
-	_asked = {}
-	for id in all:
-		if (all[id].then as Callable).is_valid():
-			all[id].then.call()
+	_click_ways = []
 
 
 ## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
@@ -236,9 +262,14 @@ var _ways_on := []                         # the list that is being worked on no
 var _ways_busy := false
 
 
-func _ways_go(list: Array) -> bool:
+var _ways_at := -9                         # the picture in which somebody who cannot wait has asked for the last time
+
+
+func _ways_go(list: Array, patient := false) -> bool:
 	if list.is_empty():
 		return false
+	if not patient:
+		_ways_at = Engine.get_process_frames()
 	if not _click_ways.is_empty() and not is_same(list, _click_ways):      # (somebody has clicked: that comes first)
 		return true
 	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
