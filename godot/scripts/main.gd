@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.564 · More tools and cards without a stop"
+const VERSION := "v1.563 · The town's book draws, and a town has a window"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -881,6 +881,7 @@ func _apply_time() -> void:
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
 	var sh := LightSet.over(Look.shade_at(hgt), time_h)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
+	sea_due = LightSet.sea(time_h)                          # LIGHT3
 	fill.light_color = Color(0.62, 0.66, 0.95) * (sh.get("fill_tint", Color.WHITE) as Color)
 	sun.light_energy *= lerpf(1.0, sh.sun, day)
 	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
