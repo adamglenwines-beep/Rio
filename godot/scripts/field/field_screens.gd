@@ -65,18 +65,9 @@ var suggest_btn: Button                     # P1: the Test tools setting
 var live_btn: Button                        # L2: the live fish switch
 
 
-## The marking along the lanes is shown while the Roads tool is picked. (COT2: with the plots in hand the ground itself is shown, well_shown.)
+## The marking is shown while the Roads or the Approve plots tool is picked.
 func water_shown() -> bool:
-	return WaterLine.on() and tool == "draw"
-
-
-## COT2: what the ground shows (WellGroundView): "plots" = where no well reaches, "cistern" = where one goes; "" = nothing.
-func well_shown() -> String:
-	if not WaterLine.on() or not Towns.on or land != "island":
-		return ""
-	if tool == "zone" or tool == "approve":
-		return "plots"
-	return "cistern" if tool == "place" and place_kind == Cisterns.KIND and Cisterns.on() else ""
+	return WaterLine.on() and (tool == "draw" or tool == "approve")
 
 
 ## The hover line: what the nearest marked lane stretch says ("" = the mouse is not near a lane).
@@ -1377,8 +1368,6 @@ func tool_hint() -> String:
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
-	elif well_view != null and well_shown() == "plots":        # COT2
-		t += "\n" + well_view.words()
 	if note != "":
 		t += "\n" + note
 	return t

@@ -11,35 +11,12 @@
   "edge": [0.95, 0.72, 0.2, 0.85],
   "out": [0.9, 0.3, 0.25, 0.85]
  },
- "ground": {
-  "about": "COT2 (30 Dec 2026, Adam: a way to see the areas outside the well's reach, maybe grey or with lines through them; and for cisterns green areas, and where it is too far from the market). The ground itself, shown while a tool is in hand. Plots (drawn or approved): grey with thin lines = no well in reach, so no plots. Cistern: green with a full disc = a cistern can stand there and its homes can walk to the food stalls; yellow with a half disc = it can stand, but the stalls are too far (households.json needs.food.reach); no colour = a well reaches it, no lane is near, no home has room there, or something is in the way. home_apart = how far apart two homes stand at least, and a home from its cistern (metres; only for this picture, the cottages themselves have data/cottages.json). The same walks as the rules' (scripts/well_ground.gd); drawn by scripts/well_ground_view.gd and shaders/field.gdshader. cell = metres between two spots that are asked. sea = below this height nothing is asked. at_once = spots worked out side by side in one go; ms = how much of a picture's time it may take.",
-  "cell": 4.0,
-  "sea": 0.3,
-  "home_apart": 8.0,
-  "at_once": 8,
-  "ms": 5.0,
-  "fade": 0.25,
-  "look_about": "dry = the grey: colour, how much of it, and how much of the ground's own light is left. line = its lines: metres from one to the next, metres wide, how strong. sign = the discs on the green and yellow: metres apart, metres from middle to rim, how strong. from_far = up to so many metres of camera distance lines and discs stand that close, further off twice and four times as far apart. good and far = green and yellow, with how much of each.",
-  "dry": [0.46, 0.47, 0.50, 0.62],
-  "dry_dim": 0.72,
-  "line": [3.2, 0.32, 0.55],
-  "sign": [13.0, 1.4, 0.75],
-  "from_far": 90.0,
-  "good": [0.20, 0.62, 0.16, 0.5],
-  "far": [0.95, 0.72, 0.08, 0.5],
-  "words": {
-   "dry": "No well in reach",
-   "good": "Homes can come here",
-   "far": "Too far from the market"
-  }
- },
  "words": {
   "out": "No plots here: the well is {n} effort away by the lanes, and a family fetches water up to {lim}.",
   "cut": "No plots here: no lane joins this stretch to a well.",
   "edge": "Plots may come here, but only just: the well is {n} effort away (limit {lim}).",
   "in": "In reach of water: the well is {n} effort away (limit {lim}).",
   "legend": "Blue: in reach of a well, or of a cistern with room. Amber: near the limit. Red: too far for water, so no plots; a cistern (Build, Town and water) would open it.",
-  "legend_ground": "Grey with lines: no well in reach, so no plots. A cistern (Build, Town and water) brings cottages there.",
   "stopped": "{n} beyond the water line"
  }
 }

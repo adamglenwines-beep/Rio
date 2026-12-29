@@ -1374,7 +1374,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 	var top_words := ""
 	if house_capped(id, level):
 		top = level
-		top_words = capped_words(id)
+		top_words = Cisterns.say("capped", {"n": Cisterns.level_most()})
+		top_words = top_words.left(1).to_upper() + top_words.substr(1) + "."
 	var trade_top: int = Trades.level_most(use)
 	if trade_top > 0 and top > trade_top:
 		top = trade_top
@@ -1538,7 +1539,7 @@ func house_lines(h: Dictionary) -> String:
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
 	if house_capped(id, top_level):                            # W2
-		t += "\n" + capped_words(id)
+		t += "\nR" + Cisterns.say("capped", {"n": Cisterns.level_most()}).substr(1) + "."
 	elif Households.trade_capped(str(h.get("use", "home")), top_level):   # F2
 		t += "\n" + str(Trades.cfg.trades[str(h.get("use", "home"))].fleet.words.top) % top_level
 	elif top_level < Households.top_level():
