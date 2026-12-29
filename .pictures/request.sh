@@ -1,5 +1,6 @@
-AT='/home/user/wt/pair'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pair'
-LIMIT=2700
+AT='/home/user/wt/toolstops'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/pair/fc-p-town270-9.log' 'env' 'GAME=godot' 'X=--qasave=town270' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pair/cams.sh' 'p' 'town270' '4' 'p1:1' 'p2:1' 'c2:1' 'porter:1' 'water:1' 'gather:1' 'p2:2' 'water:2' 'rod:1')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/ng3.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=late' '--qa=res://tests/qa/new_game.gd')
+export QUIET='1200'
