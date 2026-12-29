@@ -83,19 +83,46 @@ func _init(list: Array, may := Callable(), day_seconds := 210.0) -> void:
 
 
 ## LD1: these boats have had their ways before, on a day just like this (the save, or an earlier day): was[key][leg] = [side, late, met]. Nobody looks again; only where each boat
-## is through the day is written down, for one that is sent off later (place).
-func take(was: Dictionary) -> void:
+## is through the day is written down, for one that is sent off later (place). apart (BOAT1): a boat nobody knows anything of takes a side that no boat before it takes on the same water at the same
+## time (_first_side); otherwise the first it may try.
+func take(was: Dictionary, apart := false) -> void:
 	for e in _all:
 		var b: Dictionary = boats[e[0]]
 		var c: Array = (was.get(b.key, {}) as Dictionary).get(e[1], [])
 		if c.is_empty():
-			c = [_sides(b, e[1])[0], (b.get("lates_" + str(e[1]), b.get("lates", [0.0])) as Array)[0], 0.0]
+			c = [_first_side(e[0], e[1]) if apart else _sides(b, e[1])[0], (b.get("lates_" + str(e[1]), b.get("lates", [0.0])) as Array)[0], 0.0]
 		(chosen.get_or_add(b.key, {}) as Dictionary)[e[1]] = [float(c[0]), float(c[1]), float(c[2]), {}]
 		if not _lay.has(e[0]):
 			_lay.append(e[0])
 	_finished = true
 	_jobs = []
 	_job = 0
+
+
+## BOAT1: a side for boat i on this leg without any sums: three trading boats on one course would else sail in one another until their real ways are known. Only for those that keep to the right anyway
+## (routes, outposts, ships), and only against those before it in the list.
+func _first_side(i: int, leg: String) -> float:
+	var b: Dictionary = boats[i]
+	var sides := _sides(b, leg)
+	if float(sides[0]) == 0.0:
+		return 0.0
+	var cum := lengths(b.way)
+	var taken := []
+	for k in i:
+		var o: Dictionary = boats[k]
+		var c: Array = (chosen.get(o.key, {}) as Dictionary).get(leg, [])
+		if c.is_empty() or float(b[leg][0]) >= float(o[leg][1]) or float(o[leg][0]) >= float(b[leg][1]):
+			continue
+		for at in [0.25, 0.5, 0.75]:
+			var p := spot(b.way, cum, cum[-1] * at)
+			var w: PackedVector2Array = o.way
+			if range(w.size() - 1).any(func(q: int) -> bool: return Geometry2D.get_closest_point_to_segment(p, w[q], w[q + 1]).distance_squared_to(p) < 16.0):
+				taken.append(float(c[0]))
+				break
+	for s in sides:
+		if not taken.has(float(s)):
+			return float(s)
+	return float(sides[0])
 
 
 ## The same, to keep: without whom each met.

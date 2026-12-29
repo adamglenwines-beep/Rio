@@ -69,8 +69,8 @@ func late(key: String, leg: String, usual: float) -> float:
 
 
 ## Once a frame, before the boats are moved. `all` = to the end now (for the checks). BOAT1 (30 Dec 2026): in play nothing is worked out in one go, not even after a load: that was a stop of two seconds on
-## Adam's PC, for a plan that was thrown away as soon as the plan of the day was there. In the first picture every boat gets the way it had when the town was saved, or else the first it would try, to the
-## right of the middle, without asking whom it meets; the real ones follow in slices, and nobody at sea jumps (_hand_out).
+## Adam's PC, for a plan that was thrown away as soon as the plan of the day was there. In the first picture every boat gets the way it had when the town was saved, or else one to the right
+## of the middle that no other boat has on the same water, without counting whom it meets; the real ones follow in slices, and nobody at sea jumps (_hand_out).
 func look(all := false) -> void:
 	if not on():
 		return
@@ -116,7 +116,7 @@ func look(all := false) -> void:
 				KeptWays.tell("boats", "the boats' ways of a day taken from the save")
 				_parts_were = {}
 		elif first and not (all and _before.is_empty()):         # LD1: just loaded, and the day's plan is not there yet: the ways of the last day until it is
-			_doing.take(_before)
+			_doing.take(_before, not all)
 			_doing_key = 0
 			_sig = "for now"
 		elif not _parts_were.is_empty():                         # FPS2
