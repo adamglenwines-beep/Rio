@@ -1,4 +1,3 @@
-### Families that make food eat other food too (FOOD1, second half)
 - A family that fishes, gathers, bakes or grows lemons ate only its own food. It could never have "2 or 3 kinds of food". Now it goes to the stalls for other kinds, as other families do.
 - **You will notice first:** open the card of a fishing house. Its food row now shows two or three kinds, not only its own. In a small town that takes two days. In an old, rich save it can take up to two weeks: the larders are still full of their own food and are eaten empty first.
 - For each crate it fetches, it leaves one crate of its own to the town. When old crates of its food still lie about, it makes one less.

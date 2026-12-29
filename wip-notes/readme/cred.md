@@ -1,0 +1,2 @@
+- The credits page (Menu, the © beside the music) opens with "Borgo, a game by Adam", then "Built with Claude" in the words Adam agreed to, then Claude's own ideas: the town's book, one person's day and the sound of the place.
+- Everything else on the page is as it was.
