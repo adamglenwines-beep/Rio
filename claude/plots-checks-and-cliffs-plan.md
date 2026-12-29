@@ -679,6 +679,8 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
   - **Use:** a click on a town flies there; a click on a boat tells its load and route.
   - **Speed:** under the chart the town and the sea are not drawn at all. Timed on his PC: zoomed right out the sea alone took 31 of 54 ms.
   - A switch in the settings, on at first. One version, then he judges.
+- [ ] **EDGE1 · added by the run, part of HI1 · The softest shadow edges for less, with the same picture.** His PC showed that Godot 4.8 loses 4 to 6 ms a picture there. 16 looks a dot in place of 32, the edge as wide as before.
+- [ ] **GROUND5 · added by the run, part of HI1 · The ground for less, with the same picture.** After the sea it is the dearest surface: 4 ms at the usual height, 7.5 to 8.4 close by (SURF1). And: after a big town is loaded, something keeps the processor busy for a while (65 ms a picture in the made town of 271 families, later 47): find it.
 
 ## The order
 - **Use up the usage that is left** (Adam, 28 Dec, about 6:35 pm: "I pretty much want you to be building continuously until usage runs out. I want to get every drop of value from my subscription"). His subscription ends on 31 Dec, he believes at midnight. So: as many
