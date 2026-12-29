@@ -11,6 +11,7 @@ const FORM := 0xffffffff & ~Mesh.ARRAY_FORMAT_INDEX       # what of a mesh's for
 static var cfg := {}
 static var kept := []                      # the samples' materials: as long as they are there, so are their programs
 static var done := false                   # all are there (also over a load or a new game: the programs stay)
+static var took := [0.0, 0.0]               # ms of the game's own time it took in all, and in the longest picture (for the timing scripts)
 static var _plain := {}                    # class of a material -> one as it comes, to compare with
 static var _sigs := {}
 
@@ -56,7 +57,8 @@ func _process(_delta: float) -> void:
 	if _after < int(cfg.after):                                # (the first pictures wait for programs of their own: these come behind them)
 		return
 	if not _left.is_empty():
-		var until := Time.get_ticks_usec() + int(float(cfg.ms) * 1000.0)
+		var t0 := Time.get_ticks_usec()
+		var until := t0 + int(float(cfg.ms) * 1000.0)
 		while not _left.is_empty() and Time.get_ticks_usec() < until:
 			var s := sample(str(_left.pop_front()))
 			if s != null:
@@ -65,6 +67,8 @@ func _process(_delta: float) -> void:
 		if _left.is_empty():
 			_after = int(cfg.after)
 			_flat_ones()
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		took = [took[0] + ms, maxf(took[1], ms)]
 		return
 	if _after == int(cfg.after) + 1:
 		_other_edges(true)
