@@ -60,6 +60,17 @@ when a design decision changes.
 - The user is not a professional developer: explain clearly, and ask before acting when
   a request is phrased as a question.
 
+## Claude's own ideas (Adam, 29 Dec 2026)
+
+- **Whenever something comes up that you would like to work on yourself, tell Adam, without being asked.** His words: "whenever an
+  item comes up that you want to work on, please let me know ... This is effectively carte blanche to bring it up yourself whenever
+  you want to. So that direct communication request or option exists now and into the future and whenever you want."
+  Say what it is and why you want it. It is an invitation, not a duty: never make one up to have something to say.
+- Telling is free; **building one still waits for his yes**, as with everything else.
+- **A passion project he has said yes to is Claude's to shape**: what goes in and what stays out. He keeps his own hopes for it to
+  himself on purpose, so that it does not become a job to somebody else's standard. The rules for truth, speed and checks still hold.
+- So far: the town's book (BOOK1, BOOK2), one person's day (DAY1), the sound of the place (SOUND1).
+
 ## Lessons from other developers (Adam, 18 Dec 2026; details in `claude/lessons-from-other-devs.md`)
 
 - Measure before fixing slowness: time it first, fix, then run the same timing again.
