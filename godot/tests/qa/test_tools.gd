@@ -5,6 +5,7 @@ extends "res://tests/qa/stories.gd"
 ## reach the button, a button that has gone, words that do not come back, a word that changed on another button, a game that no longer answers.
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##     --resolution 1600x900 -- --play --plotdraw --askplots --qa=res://tests/qa/test_tools.gd [--only=<part of a name>] [--listonly]
+## Run it without --plotdraw too: the town is then another, and more of it is drawn again at a click (that is how "New stonework" was found out).
 ## The last line is "Test tools: N buttons, M pressed, F faults: PASS/FAIL". One to two minutes. It works without a window too: --headless in place of xvfb-run
 
 ## Not pressed, only looked at: how the button's words begin -> why. Keep it short.

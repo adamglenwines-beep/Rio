@@ -65,6 +65,7 @@ func _into_test_tools() -> void:
 	page.add_child(before_btn)
 	page.move_child(before_btn, 1)
 	_to_before(LightSet.before)
+	u.test_window.visibility_changed.connect(_one_of_two)
 
 
 ## LIGHT1: the light of before 30 December, or today's. Whatever he does with the sliders takes him back to today's.
@@ -91,6 +92,16 @@ func close() -> void:
 		panel.visible = false
 		_let_go()
 		LightSet.write()
+
+
+## The Test tools opened beside the panel: where there is no room for both it would lie over their buttons (Dusk), so it closes, as they close for it.
+func _one_of_two() -> void:
+	var w: Control = main.field.game_ui.test_window
+	if not w.visible or panel == null or not panel.visible:
+		return
+	await get_tree().process_frame                             # (it has its size then)
+	if w.visible and panel.visible and panel.get_global_rect().intersects(w.get_global_rect()):
+		close()
 
 
 func _build() -> void:
@@ -456,6 +467,7 @@ func keep() -> void:
 	_busy = false
 	panel.visible = true
 	_new = true
+	_one_of_two()                                              # (opened while the pictures were being taken)
 
 
 ## All six at half size on one picture: morning, noon, late from the top, the old light at the left.
