@@ -12,6 +12,8 @@ const KEPT := {
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
+		"sea_chart_rules cfg", "sea_chart_rules spots", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
+		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"own_stairs cfg",    # (N5)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
