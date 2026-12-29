@@ -513,9 +513,7 @@ uniform vec2 lace_front = vec2(0.34, 0.9);    // the white line at the front of 
 #endif
 
 varying vec3 wpos;
-#ifndef DEAR_BOATS
 varying flat uint boats_near;         // SEA5: which of the boats can touch this triangle (a bit for each): almost everywhere none, so no dot need ask them
-#endif
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
 // sea round one: where the waves think a spot is (scripts/sea.gd bend() does the same sums)
@@ -597,7 +595,6 @@ void vertex() {
 		off.y += amp * (roll_b[i].w >= set_from ? env : 1.0) * sin(f);
 	}
 	w += off;
-#ifndef DEAR_BOATS
 	boats_near = 0u;
 	float about = UV.x * roll_zoom * 1.6;           // (as far as the other two corners of a triangle can be; the finest of the eye is what counts, so rather too many than one too few)
 	for (int i = 0; i < boat_count; i++) {
@@ -605,7 +602,6 @@ void vertex() {
 		float hl = hull_reach[clamp(int(boat_tilt[i].x + 0.5), 0, 7)] + 1.5 + about;
 		boats_near |= dot(dv, dv) < hl * hl ? 1u << uint(i) : 0u;
 	}
-#endif
 	VERTEX += vec3(off.x / roll_zoom, off.y, off.z / roll_zoom);
 	wpos = w;
 }
@@ -616,11 +612,8 @@ void vertex() {
 // (Reading along the slant, filter_..._anisotropic, looked the same and made the open sea a quarter dearer.)
 #define NOISE(p) texture(noise_tex, p, slant)
 
-#ifndef DEAR_CAPS
+// SEA5: the white caps read the noise four times smaller: they are so broad that it gives the same (a hundredth apart), and far out the graphics card need not fetch the big one
 #define CAP_COPY 2.0
-#else
-#define CAP_COPY 0.0
-#endif
 
 void fragment() {
 	vec2 slant_x = dFdx(wpos.xz);
@@ -629,12 +622,8 @@ void fragment() {
 	if (rest.y < clip_z) {
 		discard;
 	}
-#ifndef DEAR_BOATS
 	for (uint left = boats_near; left != 0u; left &= left - 1u) {
 		int i = int(findLSB(left));
-#else
-	for (int i = 0; i < boat_count; i++) {
-#endif
 		vec2 dv = wpos.xz - boats[i].xy;
 		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 7);
 		float hl = hull_reach[kind] + 1.0;
@@ -658,11 +647,7 @@ void fragment() {
 			discard;
 		}
 	}
-#ifndef DEAR_FIRST
 	if (FIRST_PASS_NEAR_TOO) {                // HI1: only how far off and which way it lies is asked for (SEA5: close by too)
-#else
-	if (FIRST_PASS) {                         // HI1: only how far off and which way it lies is asked for
-#endif
 		ROUGHNESS = 0.7;
 	} else {
 	vec2 uv = wpos.xz;
@@ -712,11 +697,7 @@ void fragment() {
 	sdep_now = sdep;
 #endif
 	vec3 body3 = mix(sea3_shallow, sea3_deep, smoothstep(sea3_body.x, sea3_body.y, sdep));
-#ifndef DEAR_DEEP
 	float gone_ = floor_gone * 0.75;                  // SEA5: from here down less than a third of a hundredth of the floor's light is left (see trans below)
-#else
-	float gone_ = floor_gone;
-#endif
 	bool deep_here = dep >= gone_;
 	if (deep_here && spot.z > 0.5) {
 		// and along the line of sight too (a steep shore can rise into it)
@@ -761,19 +742,11 @@ void fragment() {
 		float prev_g = dep;
 		float hit = reach;
 		float hit_d = -1.0;
-#ifndef DEAR_FLOOR
 		// SEA5: no more steps than the floor's map has squares on that way (they are a metre), and never more than before; the map's square is known already
 		int steps_ = clamp(int(ceil(reach * length(per_m) / max(1.0, 1.5 * max(length(dFdx(uv)), length(dFdy(uv)))))) + 1, 2, floor_steps);
-#else
-		int steps_ = floor_steps;
-#endif
 		for (int i = 1; i <= steps_; i++) {
 			float r = reach * float(i) / float(steps_);          // the ray's depth at this step
-#ifndef DEAR_FLOOR
 			float g = max(-textureLod(depth_tex, suv + per_m * r * shore_rect.zw, 0.0).r, 0.0);
-#else
-			float g = floor_depth(uv + per_m * r);
-#endif
 			if (g <= r) {
 				float a = (prev_g - prev_r) / max((prev_g - prev_r) - (g - r), 0.001);
 				hit = mix(prev_r, r, clamp(a, 0.0, 1.0));
@@ -1050,12 +1023,10 @@ void fragment() {
 		float soft = 0.12 + fdep * shadow_soft;
 		for (int i = 0; i < shadow_count; i++) {
 			vec2 dv = sp - shadow_boats[i].xy;
-#ifndef DEAR_SHADE
 			vec2 big_ = shadow_size[i] + soft;
 			if (dot(dv, dv) > dot(big_, big_)) {
 				continue;                             // SEA5: nowhere near its shadow
 			}
-#endif
 			float lz = dot(dv, shadow_boats[i].zw);
 			float lx = dv.x * shadow_boats[i].w - dv.y * shadow_boats[i].z;
 			vec2 sz = shadow_size[i];
@@ -1167,11 +1138,7 @@ void fragment() {
 	}
 
 	// the waves: their true slope for the light, their height for colour
-#ifndef DEAR_ROLL
 	float rc = sd > roll_calm_to + 6.0 ? 1.0 : roll_calm(rest);      // (SEA5: the waves carry the water 3 m at most, so out there it is 1 anyway)
-#else
-	float rc = roll_calm(rest);
-#endif
 #ifndef OLD_SHORE
 	rc *= shore_left(swell_in);
 #endif
@@ -1182,11 +1149,9 @@ void fragment() {
 	float env = roll_set(rest);
 	vec2 rb = bend(rest);
 	for (int i = 0; i < roll_count; i++) {
-#ifndef DEAR_ROLL
 		if (roll_b[i].w <= 2.5 * px || rc == 0.0) {
 			continue;                                 // SEA5: too short for the dots of the screen from here: nothing of it is left below
 		}
-#endif
 		float f = roll_a[i].z * dot(roll_a[i].xy, rb) - roll_b[i].y * roll_time + roll_b[i].z;
 		float amp = roll_a[i].w * rc * smoothstep(2.5 * px, 7.0 * px, roll_b[i].w);
 		float e = roll_b[i].w >= set_from ? env : 1.0;
