@@ -57,17 +57,23 @@ func _process(dt: float) -> void:
 	if _on != was:
 		_mat.set_shader_parameter("well_on", _on)
 	if field.cam != null and "cur_dist" in field.cam:
-		var g := pow(2.0, clampf(ceilf(log(maxf(1.0, float(field.cam.cur_dist) / float(G.from_far))) / log(2.0) - 0.001), 0.0, 3.0))
-		if g != _grid:
-			_grid = g
+		var g := _apart(float(G.from_far[0]))
+		var d := _apart(float(G.from_far[1]))
+		if g + d * 100.0 != _grid:
+			_grid = g + d * 100.0
 			_mat.set_shader_parameter("well_line", Vector3(float(G.line[0]) * g, float(G.line[1]) * g, float(G.line[2])))
-			_mat.set_shader_parameter("well_sign", Vector3(float(G.sign[0]) * g, float(G.sign[1]) * g, float(G.sign[2])))
+			_mat.set_shader_parameter("well_sign", Vector3(float(G.sign[0]) * d, float(G.sign[1]) * d, float(G.sign[2])))
 	if want == "plots" and field._hover_ok and field.game_ui and field._hover.distance_to(_at) > 1.0:   # the words under the tools follow the pointer, a metre at a time
 		_at = field._hover
 		_said = _say(_at)
 		var t := field.tool_hint()
 		if field.game_ui.strip_hint.text != t:
 			field.game_ui.strip_hint.text = t
+
+
+## From further off everything stands twice, four, eight times as far apart, and is as much bigger.
+func _apart(from: float) -> float:
+	return pow(2.0, clampf(ceilf(log(maxf(1.0, float(field.cam.cur_dist) / from)) / log(2.0) - 0.001), 0.0, 3.0))
 
 
 ## The graphics card gets the picture when there is a new one.
@@ -98,6 +104,8 @@ func words() -> String:
 
 
 func _say(at: Vector2) -> String:
+	if PlotField.height(at.x, at.y) < float(WellGround.C().sea):
+		return ""
 	var S := ground.spot(at)
 	return WaterLine.say(float(S.well)) if bool(S.wells) else ""
 
