@@ -28,13 +28,13 @@ func _go() -> void:
 	env.background_color = Color(0.80, 0.80, 0.80)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.99, 0.97)
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.62
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.ssao_enabled = true
 	var we := WorldEnvironment.new()
 	we.environment = env
 	root.add_child(we)
-	for L in [[Vector3(-42, 38, 0), 1.0], [Vector3(-25, -70, 0), 0.4]]:
+	for L in [[Vector3(-42, 38, 0), 0.9], [Vector3(-25, -70, 0), 0.32]]:
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = L[0]
 		sun.light_energy = L[1]
@@ -51,8 +51,6 @@ func _go() -> void:
 	root.add_child(view)
 	for w in ["bulb", "glow", "pool"]:
 		(View.mat(w) as ShaderMaterial).set_shader_parameter("lit", lit)
-	for g in PropKit.lamp_glow:
-		g.emission_energy_multiplier = lerpf(1.5, 7.0, lit)
 	for k: String in (Decor.cfg.order as Array) + ["pole", "tab"]:
 		if only != "" and not k in only.split(","):
 			continue
@@ -96,13 +94,15 @@ func _go() -> void:
 					box = b if box.size == Vector3.ZERO else box.merge(b)
 			if K.has("tree"):                                       # (its leaves for far away stand in the same place)
 				view.ghost.get_child(2).visible = false
-		await _shot(cam, box, k)
+		await _shot(cam, box, k, -18.0 if str(K.get("how", "")) == "line" else -32.0)
 	quit()
 
 
 ## The whole of it in the middle, from the front, a little to the left and from above.
-func _shot(cam: Camera3D, box: AABB, k: String) -> void:
-	var dir := Basis(Vector3.UP, deg_to_rad(-32.0)) * Basis(Vector3.RIGHT, deg_to_rad(-14.0)) * Vector3(0, 0, 1)
+func _shot(cam: Camera3D, box: AABB, k: String, yaw := -32.0) -> void:
+	for g in PropKit.lamp_glow + [View.glass()]:                     # (by day only a warm glass)
+		g.emission_energy_multiplier = lerpf(0.45, 6.0, 1.0 if _arg("lit") != "" else 0.0)
+	var dir := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, deg_to_rad(-14.0)) * Vector3(0, 0, 1)
 	cam.look_at_from_position(box.get_center() + dir, box.get_center())
 	var inv := cam.global_transform.affine_inverse()
 	var t := tan(deg_to_rad(cam.fov * 0.5)) * 0.92

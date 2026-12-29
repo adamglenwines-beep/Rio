@@ -3,7 +3,7 @@
   python3 tools/run/decor_sheets.py sheets DIR            -> docs/mockups/decorations/sheet-N-<name>.png
   python3 tools/run/decor_sheets.py menu DIR              -> godot/ui/decor/<kind>.png (DIR made with --clear)"""
 import json, os, sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 KINDS = json.load(open(os.path.join(ROOT, "godot/data/decorations.json")))["kinds"]
@@ -25,7 +25,10 @@ def sheets(src):
             n += 1
             x, y = edge + (i % 3) * w, edge + (i // 3) * (h + foot)
             p = Image.open(f"{src}/{k}.png").convert("RGB")
-            p.thumbnail((w - 60, h - 20), Image.LANCZOS)
+            box = ImageChops.difference(p, Image.new("RGB", p.size, p.getpixel((3, 3)))).convert("L").point(lambda a: 255 if a > 6 else 0).getbbox()
+            p = p.crop(box)
+            k2 = min((w - 90) / p.width, (h - 50) / p.height)
+            p = p.resize((round(p.width * k2), round(p.height * k2)), Image.LANCZOS)
             im.paste(p, (x + (w - p.width) // 2, y + (h - p.height) // 2))
             t = f"{n}  {NAMES.get(k) or KINDS[k]['name']}"
             d.text((x + w / 2, y + h + foot / 2 - 8), t, font=font, fill=(45, 45, 45), anchor="mm")
