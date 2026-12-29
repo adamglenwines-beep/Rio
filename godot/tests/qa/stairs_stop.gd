@@ -148,8 +148,6 @@ func press_at(sp: Vector2) -> void:                           # a click like the
 		ev.pressed = down
 		Input.parse_input_event(ev)
 		await m.get_tree().process_frame
-		if not down:
-			Yes.yes(f)
 		await m.get_tree().process_frame
 
 
