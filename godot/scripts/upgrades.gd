@@ -117,6 +117,11 @@ static func may(house: String, level: int) -> bool:
 	return false
 
 
+## What to say of a house that has just been paid for (WHY2: not "The builders have started" while its card says that they wait for the goods).
+static func said(house: String) -> String:
+	return str(cfg.words.moved if not BuildingWorks.has(house) else cfg.words.started if BuildingWorks.supplied(house) else cfg.words.carried)
+
+
 static func approve(house: String) -> void:
 	approved[house] = true
 
