@@ -80,8 +80,11 @@ func _through(m) -> void:
 			ev.pressed = down
 			Input.parse_input_event(ev)
 			await m.get_tree().process_frame
-	for i in 10:
+	var r = m.get_tree().root.find_children("*", "", true, false).filter(func(n): return n is FaultReport)[0]
+	var t0 := Time.get_ticks_msec()
+	while r._box == null and Time.get_ticks_msec() - t0 < 60000:    # (the line for the words comes once the picture is taken)
 		await m.get_tree().process_frame
+	print("Program: F1 asks what is wrong: %s, after %d ms" % [r._box != null, Time.get_ticks_msec() - t0])
 	for down in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = KEY_ENTER
@@ -89,5 +92,7 @@ func _through(m) -> void:
 		ev.pressed = down
 		Input.parse_input_event(ev)
 		await m.get_tree().process_frame
-	await m.get_tree().create_timer(4.0).timeout
+	t0 = Time.get_ticks_msec()
+	while FaultReport.unpacked().is_empty() and Time.get_ticks_msec() - t0 < 60000:
+		await m.get_tree().process_frame
 	print("Program: fault reports now: %s" % str(FaultReport.unpacked()))
