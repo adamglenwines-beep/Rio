@@ -3,12 +3,12 @@
 
   python3 -I tools/sound/measure_tour.py FOLDER OUT.mp3 OUT.jpg          (writes OUT.txt beside the mp3: which place from when to when)
 
-A table: loudness (LUFS), its quietest and loudest three seconds, the peak, clicks (a jump of 2 ms in the highs, 25 dB over what is round it, where no hammer, hoof or bell is meant to be).
+A table: loudness (LUFS), its quietest and loudest three seconds, the peak, and the sharpest edge (see clicks()).
 The tour is raised by one and the same amount throughout (RAISE), the music's part too, so what is louder there is louder in the game."""
 import os, subprocess, sys
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, sosfilt, stft
+from scipy.signal import stft
 import pyloudnorm as pyln
 import matplotlib
 matplotlib.use("Agg")
@@ -19,6 +19,16 @@ TOUR = [("harbour", 13, "harbour,\ndawn, bell"), ("open", 11, "open\ncliff"), ("
         ("trees", 9, "trees,\nsummer"), ("high", 11, "high\nabove"), ("zoom", 16, "from high\nto harbour"), ("night", 10, "night"), ("music", 22, "music\nbegins")]
 
 
+def clicks(x):
+    """How sharply the curve bends from one sample to the next, against the 20 ms round it, in each 2 ms. Hooves and hammers give up to about 25. A gap or a jump of the usual loudness gives 30 and more where it is quiet (tried: high above); in the surf it drowns and is not found."""
+    d = np.abs(np.diff(x, 2, axis=0)).max(1)
+    b = 88
+    d = d[:len(d) // b * b].reshape(-1, b)
+    r = np.sqrt((d ** 2).mean(1))
+    near = np.array([np.median(r[max(0, i - 5):i + 6]) for i in range(len(r))])
+    return d.max(1) / (near + 1e-6)
+
+
 def main(folder, mp3, jpg):
     parts, rows, R = [], [], 0
     for name, secs, label in TOUR:
@@ -27,12 +37,9 @@ def main(folder, mp3, jpg):
         M = pyln.Meter(R)
         st = np.array([M.integrated_loudness(np.maximum(np.abs(x[i:i + 3 * R]), 1e-9) * np.sign(x[i:i + 3 * R] + 1e-12)) for i in range(0, len(x) - 3 * R, R)])
         st[~np.isfinite(st)] = -90
-        h = sosfilt(butter(4, 9000, "high", fs=R, output="sos"), x.mean(1)); b = R // 500
-        e = np.sqrt((h[:len(h) // b * b].reshape(-1, b) ** 2).mean(1)) + 3e-6
-        med = np.array([np.median(e[max(0, i - 50):i + 50]) for i in range(len(e))])
-        jump = 20 * np.log10(e / med)
-        rows.append((name, M.integrated_loudness(x), st.min(), st.max(), 20 * np.log10(np.abs(x).max() + 1e-9), int((jump[25:] > 25).sum())))
-        print("%-8s LUFS %6.1f  quietest 3 s %6.1f  loudest 3 s %6.1f  peak %6.1f dB  clicks %d" % rows[-1])
+        jump = clicks(x)
+        rows.append((name, M.integrated_loudness(x), st.min(), st.max(), 20 * np.log10(np.abs(x).max() + 1e-9), jump.max()))
+        print("%-8s LUFS %6.1f  quietest 3 s %6.1f  loudest 3 s %6.1f  peak %6.1f dB  sharpest edge %.0f (a cut: over 30)" % rows[-1])
         a = len(x) - secs * R if name in ("market", "works", "night") else 0
         parts.append(x[a:a + secs * R].copy())
     f = R // 2
@@ -58,7 +65,7 @@ def main(folder, mp3, jpg):
     s = int(0.4 * R); L = np.array([M.integrated_loudness(out[i:i + s + 10]) for i in range(0, len(out) - s - 10, s // 2)]); L[~np.isfinite(L)] = -75
     B.plot(np.arange(len(L)) * 0.2 + 0.2, L, color="#2a5d8f", lw=1.2)
     B.axhspan(-39, -29, color="#c99a3b", alpha=0.18, lw=0)
-    B.text(len(out) / R * 0.995, -31.3, "the music, from its quiet to its loud passages", ha="right", fontsize=9, color="#7a5a16")
+    B.text(len(out) / R * 0.69, -27.6, "shaded: the music, from its quiet to its loud passages", ha="center", fontsize=9, color="#7a5a16")
     B.set_ylim(-75, -24); B.set_ylabel("loudness (LUFS)"); B.set_xlabel("seconds"); B.grid(alpha=0.25)
     for (n, sec, label), a in zip(TOUR, times):
         A.text(a + 0.5, 14000, label, color="white", fontsize=9, va="top")
