@@ -6,6 +6,8 @@ extends CanvasLayer
 
 static var cfg := {}
 var field: PlotField
+var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
+var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
 var test_tools := Callable()            # supplied by main.gd: (on) shows or hides its test switches
@@ -848,6 +850,9 @@ func new_town() -> void:
 	_toast_t = 0.0
 	_bar_cycle = {}
 	bar_facts = {}
+	_shares = {}
+	if why_sign != null:
+		why_sign.tell({})
 
 
 ## Show or hide the test switches: the old right-hand panel and main.gd's rows of buttons.
@@ -1971,10 +1976,23 @@ func _bar_people() -> void:
 
 func _bar_needs() -> void:
 	Approval.ready()
+	WhyGo.ready()
+	if int(_shares.get("town", -1)) != Towns.active:
+		_shares = {"town": Towns.active}
+	var told := false
 	var ap := int(field.shown_approval().score)
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
+		var pct := int(round(share * 100.0))
+		var have := int(_need_count(str(need))[0])   # (families that have it: a newcomer without it is no fall)
+		if share >= 0.0 and int(_shares.get(need, 0)) - pct >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
+			var L := WhyGo.need(field, Towns.active, str(need))
+			if not L.is_empty() and not told:                      # (one line at a time: the first of the needs that fell)
+				told = true
+				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), pct, str(L.words)])
+		_shares[need] = pct
+		_shares[str(need) + " n"] = have
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
 
 
@@ -1991,6 +2009,12 @@ func _bar_goods() -> void:
 	for g in TownBar.cfg.materials:
 		var m: Dictionary = F.materials[g]
 		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
+	if why_sign == null:                                      # WHY2: the sign over the free plots
+		why_sign = WhySign.new()
+		why_sign.ui = self
+		add_child(why_sign)
+		move_child(why_sign, 0)
+	why_sign.tell(F.get("homes", {}))
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
 	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
@@ -2106,6 +2130,8 @@ func bar_lines(id: String) -> Array:
 			var no: Dictionary = bar_facts.get("homes", {})
 			if not (no.get("go", {}) as Dictionary).is_empty():
 				out.append({"text": WhyGo.button(no.go), "kind": "short", "go": no.go})
+			elif field.shown_room() <= 0 and field.shown_waiting() <= 0 and not field.plots.paths.is_empty() and PlotDraw.on():
+				out.append({"text": str(WhyGo.cfg.words.draw_plots), "kind": "short", "go": {"do": "plots"}})
 		else:
 			out.append_array(why_lines(id))
 		if id == "fuel":                                      # TB1: how much firewood there is and how much a day takes
