@@ -171,6 +171,13 @@ func run(m) -> void:
 		for key in ["fish", "food"]:
 			var R := {"key": key, "short": fresh.size(), "made": 14.0, "want": 9.0, "stopped": false, "store": 8.0}
 			ok(str(ProdFacts.mend([0], R).get("words", "")) == "They moved in today", "the Production screen, %s: no more fishers for that: %s" % [key, str(ProdFacts.mend([0], R))])
+		d = Records.today
+		while Records.today == d:
+			hours(0.5)
+		f.refresh(false)
+		var last: Dictionary = ProdFacts.rows([0], ["fish"])[0]
+		var after := ProdFacts.mend([0], last)
+		ok(without("food").is_empty() and int(last.short) > 0 and after.get("words", "") == "They have it by now", "the next morning they have food, and it does not say 'Other food was left over' of the fish itself: %s" % str(after))
 	var row: Dictionary = ProdFacts.rows([0], ["wood", "coin"])[0]
 	var shown: Dictionary = ProdFacts.rows([0], ["wood", "coin"])[1]
 	ok(int(row.store) == int(Towns.book(0).stock.get("wood", 0)) and int(shown.store) == int(Towns.book(0).purse), "in store: the same as the bar at the top: wood %d, coin %d" % [row.store, shown.store])

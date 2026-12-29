@@ -11,7 +11,7 @@ static func better(ids: Array, R: Dictionary, old: Dictionary) -> Dictionary:
 	var key := str(R.key)
 	if not facts.is_valid() or int(R.short) <= 0:
 		return old
-	if (key == "food" or need_of(key) == "food") and new_ones(ids):   # WHY2: "Add 1 fisher family" while more fish was caught than all can eat: they came after this morning's shopping
+	if (key == "food" or need_of(key) == "food") and new_ones(ids, float(R.short)):   # WHY2: "Add 1 fisher family" while more fish was caught than all can eat: they came after this morning's shopping
 		return {}
 	if key == "food":
 		return old
@@ -51,17 +51,27 @@ static func better(ids: Array, R: Dictionary, old: Dictionary) -> Dictionary:
 	return old
 
 
-## Of the families without food now, did more than half move in today?
-static func new_ones(ids: Array) -> bool:
+## Of the families without food now, did more than half move in today? Or does nobody go without now, and last night more was left over than was missing?
+static func new_ones(ids: Array, short: float) -> bool:
 	var n := 0
 	var came := 0
+	var left := 0.0
 	for tid in ids:
 		var C: Dictionary = facts.call(int(tid))
 		for fam in C.get("fams", []):
 			var one := WhyGo.cause(C, fam, "food")
 			n += 0 if one.is_empty() else 1
 			came += 1 if str(one.get("cause", "")) == "new" else 0
-	return came * 2 > n
+		left += _left(int(tid), NewTime.foods())
+	return came * 2 > n or n == 0 and left >= short
+
+
+## Crates of these foods that lay over last night.
+static func _left(tid: int, foods: Array) -> float:
+	var n := 0.0
+	for good in foods:
+		n += float((Records.days.get(tid, [{}]) as Array)[-1].get("goods", {}).get(good, {}).get("by", {}).get("kept_out", 0))
+	return n
 
 
 ## The line for a sure cause: {} = the screen has none for it.
@@ -110,6 +120,7 @@ static func reason(ids: Array, R: Dictionary) -> Dictionary:
 	var could := 0.0
 	var fams := 0
 	var left := 0.0
+	var own := 0.0                                                # WHY2: of it, this very food
 	var enough := true
 	for tid in ids:
 		var C: Dictionary = facts.call(int(tid))
@@ -128,18 +139,18 @@ static func reason(ids: Array, R: Dictionary) -> Dictionary:
 				stalls = true
 				lies = lies or LiveFish.held_food(C.T, st.key, food) > 0
 		if need == "food":
-			for good in NewTime.foods():
-				left += float((Records.days.get(int(tid), [{}]) as Array)[-1].get("goods", {}).get(good, {}).get("by", {}).get("kept_out", 0))
+			left += _left(int(tid), NewTime.foods())
+			own += _left(int(tid), [g]) if key != "food" else 0.0
 		else:
 			enough = enough and has_enough(C, int(tid), key, need, g)
 	var say := func(what: String, sub := "") -> Dictionary: return {"words": str(W[what]), "pic": key, "sub": sub, "at": null, "n": 0, "why": what, "tells": true}
-	if without > 0 and served * 2 > without:                     # (bought since the day was written down)
+	if without > 0 and served * 2 > without or without == 0 and fams > 0 and need == "food":                     # (bought since the day was written down)
 		return say.call("served")
 	if without > 0 and came * 2 > without:
 		return say.call("new")
 	if need == "food":
 		if left >= float(R.short) and left > 0.0:
-			return say.call("other_food" if key != "food" else "food_left", str(W.crates) % int(left))
+			return say.call("other_food" if key != "food" and own < left else "food_left", str(W.crates) % int(left))
 		if could < fams:
 			return say.call("little_food", str(W.enough_for) % [int(could), fams])
 	elif ProdFacts.trade_of(key) == "" and float(R.made) > 0.0:
