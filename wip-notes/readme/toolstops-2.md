@@ -1,0 +1,10 @@
+- **More tools and cards without a stop.** The Pier tool, the house boxes, the production screen, the cards of the town, the dock, the trade post and the store house, the New town page and saving no longer make the picture stand still.
+- **Pier.** How deep the water is round the town is worked out beside the game before the tool is taken.
+- **Boxes.** The houses wait unseen while the boxes are shown, so they are back at once. Before, all of them were built again.
+- **Saving** is written down beside the game. "Saved" appears when it has really been written. A save that is broken off halfway never takes the place of a good one: it is written under another name first.
+- Leaving for a new game or another save waits until the save is written, and stays in the town if it could not be written.
+- **Production screen**: the list is there at once, the side of the chosen good one picture later. **House card**: the photo of the house comes two pictures after the card.
+- **Picking places for a store on the map**: the map turns grey when the shapes of all places are ready, a few pictures after the click.
+- What is shown in the end is the same as before (14 pictures of cards, boxes, town and pier compared with v1.550: only the version number and what moves by itself differ).
+- Still longer than wished: the boxes, when the snap setting of the zone tool was changed just before. The plots are then planned again in one go.
+- Checks: tests/save_safe_test.gd ends the game by force in the middle of saving; tests/qa/boxes_same.gd and tests/qa/depth_same.gd compare what is drawn.

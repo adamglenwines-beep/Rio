@@ -1,0 +1,8 @@
+- In a big harbour town the game was slow because of the processor, not the graphics card. This version takes a large part of that work away. Nothing looks different and every number of the game is the same.
+- The sea under the boats is worked out for all of them at once. Boats far away and boats out of view get a simpler sum. Close boats ride as before.
+- Which boats have to give way to each other is worked out on a second core, beside the picture.
+- People, carts and the carriers with their fish and food are looked up quickly: the game notes where each of them is going and only asks again when something changes.
+- People far away take their small steps a little less often. Such a step is about a dot and a half on the screen, so nobody can see it.
+- The bars and panels are only drawn again when a word or number in them has changed.
+- The load on a boat's deck is only laid out again when it changes.
+- The time meter no longer looks for a Linux file on a Windows PC in every picture.

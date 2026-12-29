@@ -1,0 +1,5 @@
+- **The game closes again.** In v1.552 the game could stand still for ever when it was closed in the first seconds after a town had opened, and had to be ended by hand. It now closes within about 2 seconds at any moment.
+- The reason: v1.552 works out the hills for the Cart road tool beside the game. If one of those jobs was still waiting for its turn, Godot 4.8 waited for ever while closing.
+- Now those jobs are broken off when the town goes, and the game makes sure that nothing is left waiting in line. That covers other work too, such as files that are read ahead.
+- Saves were never harmed: what was being saved is written down before the point where the game stood still.
+- Check: tools/run/quit_check.sh late town270 closes the game in every way at six moments, and looks from outside how long it still lives.
