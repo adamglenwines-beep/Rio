@@ -3,7 +3,8 @@ extends Node
 ## FIRST1 (29 Dec 2026): no small stops the first time something is seen. When a thing of a new kind is drawn for the first time, the graphics card has to prepare a
 ## drawing program for it, and the picture stands still for that long. So one small sample of every kind is put into the scene, hidden, just after the game opens:
 ## the engine then prepares its program beside the game, and nobody waits for it (measured: claude/engine-facts.md). Nothing of it is ever drawn in the picture.
-## The one list of kinds: data/first_draw.json. A kind is what decides the program: "material | form of the mesh | sort of surface", as kind_of() writes it.
+## The one list of kinds: data/first_draw.json. A kind is what decides the program: "material | form of the mesh | sort of surface (| form of the twin that
+## throws its shadow)", as kinds_of() writes it.
 ## Something new prepares programs in play? tools/run/first_seen.sh says so, with the words to put on the list.
 
 const FORM := 0xffffffff & ~Mesh.ARRAY_FORMAT_INDEX       # what of a mesh's form counts (not whether its corners are numbered)
@@ -119,9 +120,12 @@ static func kinds_of(x: GeometryInstance3D) -> Array:
 			bits = int(S.get("format", 0x17)) & FORM
 			sort = int(S.get("primitive", sort))
 		var form := str(bits)
+		var shade := ""
+		if mesh is ArrayMesh and mesh.shadow_mesh != null and i < mesh.shadow_mesh.get_surface_count():      # (a model from a file has a simpler twin that throws its shadow: a program of its own)
+			shade = " | %d" % (mesh.shadow_mesh.surface_get_format(i) & FORM)
 		for m in [mat, x.material_overlay]:
 			while m != null or (m == mat and mat == null):
-				var k := "%s | %s | %d" % [sig(m), form, sort]
+				var k := "%s | %s | %d%s" % [sig(m), form, sort, shade]
 				if not k in out: out.append(k)
 				if m == null: break
 				m = m.next_pass
@@ -170,13 +174,13 @@ static func sample(kind: String) -> GeometryInstance3D:
 		l.visible = false
 		return l
 	var p := kind.split(" | ")
-	if p.size() != 3:
+	if p.size() < 3:
 		return null
 	var mat := material(p[0])
 	if mat == null and p[0] != "none":
 		return null
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh(int(p[1]), int(p[2]))
+	mi.mesh = mesh(int(p[1]), int(p[2]), int(p[3]) if p.size() > 3 else 0)
 	mi.material_override = mat
 	mi.visible = false
 	if mat != null and not mat in kept:
@@ -217,8 +221,8 @@ static func material(s: String) -> Material:
 static var _meshes := {}
 
 ## One triangle in the form of `format` (the bits of Mesh.ArrayFormat).
-static func mesh(format: int, sort: int) -> ArrayMesh:
-	var key := [format, sort]
+static func mesh(format: int, sort: int, shade := 0) -> ArrayMesh:
+	var key := [format, sort, shade]
 	if _meshes.has(key):
 		return _meshes[key]
 	var a := []
@@ -255,6 +259,8 @@ static func mesh(format: int, sort: int) -> ArrayMesh:
 	flags |= format & (((1 << (4 * Mesh.ARRAY_FORMAT_CUSTOM_BITS)) - 1) << Mesh.ARRAY_FORMAT_CUSTOM_BASE)
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(sort, a, [], {}, flags)
+	if shade != 0:
+		m.shadow_mesh = mesh(shade, sort)
 	_meshes[key] = m
 	return m
 
