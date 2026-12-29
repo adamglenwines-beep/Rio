@@ -744,7 +744,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
 - **The player chooses** where each maker of a food delivers (store house, dockhouse, a stall that sells it), which stalls a store house
   supplies, and which leg a mule works (by locking it to that house).
 - **All food is carried live (K3, 26 Dec 2026; fish alone before):** fish, tuna, anchovies, shellfish, lemons, bread and salted
-  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
+  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share (one that asks for 2 or 3 kinds of food keeps it only when it needs that kind or has nothing at home, and fetches other foods on the other days: `own_food.gd`, FOOD1), a boat's catch
   starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
   family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
 - **Every good is carried live (O11, 28 Dec 2026).** Wood, stone, wine, pottery, building materials, boat loads and land routes go crate by crate too.
