@@ -1,7 +1,6 @@
-AT='/home/user/wt/oneday'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2820
+AT='/home/user/wt/toolstops'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/oneday-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/oneday-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/cards270.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=town270' '--qa=/tmp/claude-0/s/694582732614/scratchpad/toolstops/cards_far.gd')
+export QUIET='1200'

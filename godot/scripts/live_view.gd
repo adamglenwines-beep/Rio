@@ -573,8 +573,6 @@ func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary:
 		var feet := cam.unproject_position(p)
 		var head := cam.unproject_position(p + Vector3(0, 1.8, 0))
 		var d := Geometry2D.get_closest_point_to_segment(pos, feet, head).distance_to(pos)
-		if not str(c.ld.who) in ["mule", "cart"]:              # DAY1: a click on a person goes with them; the card opens by the number over them
-			d = INF
 		if d < bd and field.house_between(p + Vector3(0, 0.9, 0)):   # hidden behind a house: only its number, which shows over the roof, can be clicked
 			d = INF
 		if Track.good != "":

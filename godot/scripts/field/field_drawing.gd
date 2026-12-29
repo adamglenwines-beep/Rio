@@ -597,8 +597,8 @@ func _cart_shade_show() -> void:
 		cart_shade = CartShade.new()
 		cart_shade.name = "CartShade"
 		add_child(cart_shade)
-	cart_shade.lay()
 	cart_shade.visible = true
+	cart_shade.lay(not soon())
 
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:

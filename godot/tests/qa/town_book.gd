@@ -3,6 +3,7 @@ extends RefCounted
 ##   open     the page without a mouse (works headless): it opens at the newest year, leafs, shuts; prints the book of every town
 ##   clicks   the button, leafing, an entry that moves the camera, the wheel over the page, Esc and the button again, with the real mouse and keys
 ##   pics     pictures: the button (quiet and with its ribbon), the page full, a page with two entries, a second town's book. --out=<dir>
+##   thread   BOOK2: the first family in the real game: the town is planned again (still them), then families leave until it is their turn (changes the game: put it last)
 ##   cost     how long the week's look takes, and the page
 
 const QA := preload("res://tests/qa/qa.gd")
@@ -166,6 +167,9 @@ func _pics() -> void:
 		if t != tid and TownBook.books.has(t):
 			book.show_year(t, 0)
 			await _shot("page_other")
+	for y in TownBook.years(tid).slice(1):                       # BOOK2: every later year of the first town
+		book.show_year(tid, int(y))
+		await _shot("page_year%d" % int(y))
 	var all: Array = B.entries                                 # (as it was when its second line was written)
 	B.entries = all.slice(0, 2)
 	book.show_year(tid, 0)
@@ -206,3 +210,29 @@ func _cost() -> void:
 		book._look()
 	print("BOOK cost: the look twice a second %.4f ms" % ((Time.get_ticks_usec() - t0) / 1e6))
 	book.close()
+
+
+func _thread() -> void:
+	var tid := 0
+	var B: Dictionary = TownBook.books[tid]
+	var name := str(B.first_name)
+	var id := str(B.first)
+	_check(id != "" and int(Play.homes.get(id, 0)) > 0 and HomeFacts.surname(id, 0) == name, "the first family is known after the load: %s" % name)
+	f.refresh(true)
+	await _frames(30)
+	TownBookFacts.day(f)
+	_check(str(B.first) == id and str(B.out) == "", "planned and settled again: still them")
+	var n0 := Play.families(tid)
+	while str(B.out) == "" and f.family_leaves(tid):
+		pass
+	_check(str(B.out) == "left" and not Play.homes.has(id), "it was their turn after %d families" % (n0 - Play.families(tid)))
+	Records.today += 1
+	var had: int = B.entries.size()
+	TownBookFacts.day(f)
+	var new: Array = (B.entries as Array).slice(had)
+	print("BOOK thread: %s" % str(new.map(func(e): return e.text)))
+	_check(new.size() == 1 and str(new[0].text).begins_with("The %s family, who came first, left. " % name), "their line, alone")
+	Records.today += 1
+	had = B.entries.size()
+	TownBookFacts.day(f)
+	_check(not (B.entries as Array).slice(had).any(func(e): return str(e.text).contains(name)), "and no more of them")

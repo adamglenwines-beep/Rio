@@ -169,7 +169,6 @@ var press_house = null                     # O2: the house under the pointer whi
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var courses_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
-var one_day: OneDayView                      # DAY1: the camera that goes with somebody, and the line that says what they do
 var place_help: PlaceHelp                    # PL1: levels, arrows and visits while placing
 var dry_payer := -1                          # PL1: the town that would pay for the building in hand (-1: it did not come to that)
 var dry_footing := 0                         # PL1: the stone more it would take for a footing in the water
@@ -345,6 +344,9 @@ var _f2_no := 0                          # rebuilds so far
 @abstract func gatherers(tid: int) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
 @abstract func ways_missing(who: Callable) -> Array
+@abstract func when_known(id: String, who: Callable, then: Callable) -> void
+@abstract func late(a: Vector2, b: Vector2) -> bool
+@abstract func click_ways() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling

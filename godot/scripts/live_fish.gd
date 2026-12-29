@@ -1209,7 +1209,6 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 		var there := t + _hours(float(pick.eff), "person", t)
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
 			"left": t, "arrive": there, "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
-		OneDay.note(T, T.loads[-1])
 		D.sent(there)
 		D.family_changed(f)
 		gone += 1
@@ -1371,7 +1370,6 @@ static func set_off(T: Dictionary, items: Array, from: String, to: String, eff: 
 	var ld := {"id": _id(T), "who": who, "carrier": carrier, "n": _sum(items), "items": items, "from": from, "to": to, "left": t, "arrive": arrive, "eff": eff}
 	ld.merge(more)
 	T.loads.append(ld)
-	OneDay.note(T, ld)                                         # (DAY1: for somebody's day so far; no rule reads it)
 
 
 ## A load has come to where it was going. Returns whether it goes on: a family on its way home from the stall, or somebody whose store house is gone.
