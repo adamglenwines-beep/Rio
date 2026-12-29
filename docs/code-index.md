@@ -6591,59 +6591,61 @@ godot/scripts/sea_chart_rules.gd:136 static func winds(from: Vector2, rect: Rect
 ```
 
 ## godot/scripts/sea_chart_view.gd
-34.5 KB, 933 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
+35.9 KB, 966 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
 ```
-godot/scripts/sea_chart_view.gd:56 static func start(main_, field_) -> void
-godot/scripts/sea_chart_view.gd:70 static func can(yes: bool) -> void
-godot/scripts/sea_chart_view.gd:74 func _init() -> void
-godot/scripts/sea_chart_view.gd:80 func _ready() -> void
-godot/scripts/sea_chart_view.gd:86 func _exit_tree() -> void
-godot/scripts/sea_chart_view.gd:92 func graphics_changed(_what: Array) -> void
-godot/scripts/sea_chart_view.gd:97 func _bare(yes: bool) -> void
-godot/scripts/sea_chart_view.gd:106 func _process(_delta: float) -> void
-godot/scripts/sea_chart_view.gd:160 func _night() -> float
-godot/scripts/sea_chart_view.gd:164 func _shut() -> void
-godot/scripts/sea_chart_view.gd:170 func _cursor(hand: bool) -> void
-godot/scripts/sea_chart_view.gd:178 static func _c(a: Array) -> Color
-godot/scripts/sea_chart_view.gd:182 static func _v(a: Array) -> Vector3
-godot/scripts/sea_chart_view.gd:186 func _rect() -> Rect2
-godot/scripts/sea_chart_view.gd:191 func _font(which: String, spaced := 0) -> Font
-godot/scripts/sea_chart_view.gd:201 func _mat(shader: String, over_: int, more := {}) -> ShaderMaterial
-godot/scripts/sea_chart_view.gd:216 func _put(mesh: Mesh, mat: Material, at := Vector2.ZERO) -> MeshInstance3D
-godot/scripts/sea_chart_view.gd:226 func _flat(w: float, h: float) -> PlaneMesh
-godot/scripts/sea_chart_view.gd:232 func _build() -> void
-godot/scripts/sea_chart_view.gd:284 func _dots() -> Dictionary
-godot/scripts/sea_chart_view.gd:290 func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int) -> MultiMesh
-godot/scripts/sea_chart_view.gd:306 static func lines_mesh(list: Array) -> ArrayMesh
-godot/scripts/sea_chart_view.gd:340 func _winds() -> void
-godot/scripts/sea_chart_view.gd:357 func _isle(i: int) -> void
-godot/scripts/sea_chart_view.gd:380 func _label(text: String, font: String, high: float, over_: int, spaced := 0) -> Label3D
-godot/scripts/sea_chart_view.gd:400 func _waves() -> void
-godot/scripts/sea_chart_view.gd:427 static func _at(p: Vector2, size: Vector2) -> Transform3D
-godot/scripts/sea_chart_view.gd:432 func _ornaments() -> void
-godot/scripts/sea_chart_view.gd:471 func _lay(l: Label3D, at: Vector2, yaw: float, tall: float) -> void
-godot/scripts/sea_chart_view.gd:476 func _tall() -> float
-godot/scripts/sea_chart_view.gd:480 func _turn() -> void
-godot/scripts/sea_chart_view.gd:510 func _wide(l: Label3D) -> float
-godot/scripts/sea_chart_view.gd:515 func _place_names() -> void
-godot/scripts/sea_chart_view.gd:557 func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d: Vector2) -> Vector2
-godot/scripts/sea_chart_view.gd:581 func _see_towns() -> void
-godot/scripts/sea_chart_view.gd:626 func _paint_towns() -> void
-godot/scripts/sea_chart_view.gd:636 func _see_boats() -> void
-godot/scripts/sea_chart_view.gd:670 func _ship(id: String, b: Dictionary, at: Vector2, sea: bool) -> void
-godot/scripts/sea_chart_view.gd:684 func _off_quay(p: Vector2) -> Array
-godot/scripts/sea_chart_view.gd:694 func _sail(dt: float) -> void
-godot/scripts/sea_chart_view.gd:717 func _see_routes() -> void
-godot/scripts/sea_chart_view.gd:748 static func soft_line(way: PackedVector2Array) -> PackedVector2Array
-godot/scripts/sea_chart_view.gd:767 func _build_slip() -> void
-godot/scripts/sea_chart_view.gd:788 func _slip_line(to: Control, text: String, size: int, font := "Iit") -> void
-godot/scripts/sea_chart_view.gd:799 func _slip_place() -> void
-godot/scripts/sea_chart_view.gd:841 func _spot(pos: Vector2) -> Vector2
-godot/scripts/sea_chart_view.gd:851 func at_mouse(pos: Vector2) -> String
-godot/scripts/sea_chart_view.gd:882 func _unhandled_input(e: InputEvent) -> void
-godot/scripts/sea_chart_view.gd:901 func click(what: String) -> void
-godot/scripts/sea_chart_view.gd:911 func fly_to(at: Vector2) -> void
-godot/scripts/sea_chart_view.gd:917 func _fly(dt: float) -> void
+godot/scripts/sea_chart_view.gd:57 static func start(main_, field_) -> void
+godot/scripts/sea_chart_view.gd:71 static func can(yes: bool) -> void
+godot/scripts/sea_chart_view.gd:75 func _init() -> void
+godot/scripts/sea_chart_view.gd:81 func _ready() -> void
+godot/scripts/sea_chart_view.gd:87 func _exit_tree() -> void
+godot/scripts/sea_chart_view.gd:93 func graphics_changed(_what: Array) -> void
+godot/scripts/sea_chart_view.gd:98 func _bare(yes: bool) -> void
+godot/scripts/sea_chart_view.gd:107 func _process(_delta: float) -> void
+godot/scripts/sea_chart_view.gd:166 func _try() -> void
+godot/scripts/sea_chart_view.gd:183 func _try_over() -> void
+godot/scripts/sea_chart_view.gd:193 func _night() -> float
+godot/scripts/sea_chart_view.gd:197 func _shut() -> void
+godot/scripts/sea_chart_view.gd:203 func _cursor(hand: bool) -> void
+godot/scripts/sea_chart_view.gd:211 static func _c(a: Array) -> Color
+godot/scripts/sea_chart_view.gd:215 static func _v(a: Array) -> Vector3
+godot/scripts/sea_chart_view.gd:219 func _rect() -> Rect2
+godot/scripts/sea_chart_view.gd:224 func _font(which: String, spaced := 0) -> Font
+godot/scripts/sea_chart_view.gd:234 func _mat(shader: String, over_: int, more := {}) -> ShaderMaterial
+godot/scripts/sea_chart_view.gd:249 func _put(mesh: Mesh, mat: Material, at := Vector2.ZERO) -> MeshInstance3D
+godot/scripts/sea_chart_view.gd:259 func _flat(w: float, h: float) -> PlaneMesh
+godot/scripts/sea_chart_view.gd:265 func _build() -> void
+godot/scripts/sea_chart_view.gd:317 func _dots() -> Dictionary
+godot/scripts/sea_chart_view.gd:323 func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int) -> MultiMesh
+godot/scripts/sea_chart_view.gd:339 static func lines_mesh(list: Array) -> ArrayMesh
+godot/scripts/sea_chart_view.gd:373 func _winds() -> void
+godot/scripts/sea_chart_view.gd:390 func _isle(i: int) -> void
+godot/scripts/sea_chart_view.gd:413 func _label(text: String, font: String, high: float, over_: int, spaced := 0) -> Label3D
+godot/scripts/sea_chart_view.gd:433 func _waves() -> void
+godot/scripts/sea_chart_view.gd:460 static func _at(p: Vector2, size: Vector2) -> Transform3D
+godot/scripts/sea_chart_view.gd:465 func _ornaments() -> void
+godot/scripts/sea_chart_view.gd:504 func _lay(l: Label3D, at: Vector2, yaw: float, tall: float) -> void
+godot/scripts/sea_chart_view.gd:509 func _tall() -> float
+godot/scripts/sea_chart_view.gd:513 func _turn() -> void
+godot/scripts/sea_chart_view.gd:543 func _wide(l: Label3D) -> float
+godot/scripts/sea_chart_view.gd:548 func _place_names() -> void
+godot/scripts/sea_chart_view.gd:590 func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d: Vector2) -> Vector2
+godot/scripts/sea_chart_view.gd:614 func _see_towns() -> void
+godot/scripts/sea_chart_view.gd:659 func _paint_towns() -> void
+godot/scripts/sea_chart_view.gd:669 func _see_boats() -> void
+godot/scripts/sea_chart_view.gd:703 func _ship(id: String, b: Dictionary, at: Vector2, sea: bool) -> void
+godot/scripts/sea_chart_view.gd:717 func _off_quay(p: Vector2) -> Array
+godot/scripts/sea_chart_view.gd:727 func _sail(dt: float) -> void
+godot/scripts/sea_chart_view.gd:750 func _see_routes() -> void
+godot/scripts/sea_chart_view.gd:781 static func soft_line(way: PackedVector2Array) -> PackedVector2Array
+godot/scripts/sea_chart_view.gd:800 func _build_slip() -> void
+godot/scripts/sea_chart_view.gd:821 func _slip_line(to: Control, text: String, size: int, font := "Iit") -> void
+godot/scripts/sea_chart_view.gd:832 func _slip_place() -> void
+godot/scripts/sea_chart_view.gd:874 func _spot(pos: Vector2) -> Vector2
+godot/scripts/sea_chart_view.gd:884 func at_mouse(pos: Vector2) -> String
+godot/scripts/sea_chart_view.gd:915 func _unhandled_input(e: InputEvent) -> void
+godot/scripts/sea_chart_view.gd:934 func click(what: String) -> void
+godot/scripts/sea_chart_view.gd:944 func fly_to(at: Vector2) -> void
+godot/scripts/sea_chart_view.gd:950 func _fly(dt: float) -> void
 ```
 
 ## godot/scripts/sea_lanes.gd
