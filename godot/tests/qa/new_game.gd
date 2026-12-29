@@ -43,6 +43,8 @@ const KEPT := {
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
 		"Wakes: _look", "Field: _catch_t", "SitePiles: _wait",    # (the same: 0 to 0.5 s until they look again, 28 Dec)
+		"place_sound cfg", "PlaceSounds: cfg", "PlaceSounds: rules", "PlaceSounds: held", "PlaceSounds: back", "PlaceSounds: still", "PlaceSounds: hands", "PlaceSounds: loops", "PlaceSounds: spots", "PlaceSounds: ringing",
+		"PlaceSounds: us", "PlaceSounds: _pic", "PlaceSounds: _files",    # (SOUND1: its numbers and files; what is heard follows where one looks, by the real clock)
 		"Music: quiet", "Music: at", "Music: sounding", "Music: held",    # (N12: the music runs by the real clock and is the player's, not the town's: a new game leaves it playing)
 		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show him", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
 		"sea_beds cfg", "sea_beds _nets", "window_lights cfg", "window_rooms mat", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, what kind of opening each kit piece is; V12b: the sea floor's numbers and the net of light)

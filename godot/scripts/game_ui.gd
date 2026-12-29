@@ -336,43 +336,60 @@ func _top_bar() -> void:
 	mb.add_child(help)
 
 
-## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
-func _music_row(mb: Control) -> void:
-	var music := Music.new()
-	add_child(music)
+## A row of the Menu for something that is heard: its picture, the volume, on or off. `what` has volume, on, set_volume and set_on. Named MusicRow, MusicVolume, MusicOn (and PlaceRow ...).
+func _sound_row(mb: Control, id: String, words: String, picture: Callable, what: Node) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.name = "MusicRow"
+	row.name = id + "Row"
 	mb.add_child(row)
 	var note := Control.new()
 	note.custom_minimum_size = Vector2(24, 24)
 	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	note.tooltip_text = "Music"
-	note.draw.connect(func() -> void:                      # two joined notes, drawn: not every font has the sign
+	note.tooltip_text = words
+	note.draw.connect(picture.bind(note))
+	row.add_child(note)
+	var vol := HSlider.new()
+	vol.name = id + "Volume"
+	vol.max_value = 1.0
+	vol.step = 0.05
+	vol.value = what.volume
+	vol.custom_minimum_size.x = 260
+	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.tooltip_text = words + " volume"
+	vol.value_changed.connect(what.set_volume)
+	row.add_child(vol)
+	var sw := CheckButton.new()
+	sw.name = id + "On"
+	sw.button_pressed = what.on
+	sw.focus_mode = Control.FOCUS_NONE
+	sw.tooltip_text = words + " on or off"
+	sw.toggled.connect(what.set_on)
+	row.add_child(sw)
+	return row
+
+
+## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
+func _music_row(mb: Control) -> void:
+	var music := Music.new()
+	add_child(music)
+	var row := _sound_row(mb, "Music", "Music", func(note: Control) -> void:      # two joined notes, drawn: not every font has the sign
 		var c := col("heading")
 		note.draw_circle(Vector2(6, 19), 4.0, c)
 		note.draw_circle(Vector2(18, 17), 4.0, c)
 		note.draw_line(Vector2(9, 19), Vector2(9, 5), c, 2.0)
 		note.draw_line(Vector2(21, 17), Vector2(21, 3), c, 2.0)
-		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0))
-	row.add_child(note)
-	var vol := HSlider.new()
-	vol.name = "MusicVolume"
-	vol.max_value = 1.0
-	vol.step = 0.05
-	vol.value = music.volume
-	vol.custom_minimum_size.x = 260
-	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vol.focus_mode = Control.FOCUS_NONE
-	vol.tooltip_text = "Music volume"
-	vol.value_changed.connect(music.set_volume)
-	row.add_child(vol)
-	var sw := CheckButton.new()
-	sw.name = "MusicOn"
-	sw.button_pressed = music.on
-	sw.focus_mode = Control.FOCUS_NONE
-	sw.tooltip_text = "Music on or off"
-	sw.toggled.connect(music.set_on)
-	row.add_child(sw)
+		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0), music)
+	place_sounds = PlacePlayer.new()                         # SOUND1
+	place_sounds.setup(field, music)
+	add_child(place_sounds)
+	_sound_row(mb, "Place", "Sound of the place", func(note: Control) -> void:    # a wave running up, and one behind it
+		var c := col("heading")
+		for k in 3:
+			var y := 7.0 + k * 6.0
+			var pts := PackedVector2Array()
+			for i in 13:
+				pts.append(Vector2(1.0 + i * 1.85, y - sin(i / 12.0 * TAU * 1.5) * 2.6))
+			note.draw_polyline(pts, c, 2.0, true), place_sounds)
 	var panel := _credits_panel()
 	_button(row, "©", "Credits: whose music, pictures and code.", func():
 		panel.visible = not panel.visible
@@ -382,6 +399,9 @@ func _music_row(mb: Control) -> void:
 	menu.visibility_changed.connect(func() -> void:
 		if not menu.visible:
 			panel.visible = false)
+
+
+const HEARD := {"music": 2, "sound": 1}      # these first
 
 
 ## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
@@ -404,7 +424,7 @@ func _credits_panel() -> PanelContainer:
 	list.add_theme_constant_override("separation", 10)
 	scroll.add_child(list)
 	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/credits.json")).entries
-	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.kind) == "music" and str(b.kind) != "music")
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(HEARD.get(str(a.kind), 0)) > int(HEARD.get(str(b.kind), 0)))
 	for e in all:
 		if not bool(e.in_game):
 			continue
@@ -2237,6 +2257,7 @@ var _zone_for := ""
 var _zone_group := {}                    # name -> [Button, offset from the group's spot]
 var _zone_each := []                     # [{"pid", "hammer": Button, "bin": Button}]
 var _zone_icons := {}
+var place_sounds: PlacePlayer = null      # SOUND1
 
 
 func _zone_icon(n: String) -> Texture2D:

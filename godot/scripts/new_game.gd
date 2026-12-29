@@ -27,6 +27,7 @@ static func forget() -> void:
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
+	PlaceSound.forget()                                       # SOUND1: which bells have rung
 	CarryNow.forget()                                         # O11 step 8: the waiting it last looked up
 	Suggest.reset()                                           # P1: a new game has asked for no plots yet
 	PlotDraw.reset()                                          # the drawn shapes, and the steps of Undo and Redo
