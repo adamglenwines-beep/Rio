@@ -227,7 +227,7 @@ static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: fl
 		light.directional_shadow_split_2 = p.rings[1]
 		light.directional_shadow_split_3 = p.rings[2]
 	light.shadow_caster_mask = casters(p)
-	light.shadow_blur = blur * float(p.soft)
+	light.shadow_blur = blur * float(p.soft) * float(p.get("wider", 1.0))      # wider: data/quality.json "soft"
 	light.shadow_bias = lift
 
 

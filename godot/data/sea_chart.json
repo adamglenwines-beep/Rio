@@ -1,0 +1,45 @@
+{
+ "about": "CHART1 (29 Dec 2026): zoomed far out, the picture becomes an old sea chart (scripts/sea_chart_view.gd draws it, scripts/sea_chart_rules.gd decides). Metres are the sea's own (x east, z south). The pictures in ui/seachart are drawn by tools/seachart/draw_chart.py from the islands' files: run it again when an island changes. The switch is in Menu, Graphics (data/quality.json, chart).",
+ "comes": 850,
+ "goes": 740,
+ "comes_about": "Metres between the camera and the spot it looks at: the chart comes from `comes` on and goes again below `goes` (lower, so that it never flickers at the border). A house is 9 dots wide there on a 1920 x 1080 screen. The whole home island fits the screen at about 500, so that view stays as it is.",
+ "fade": 0.5,
+ "fade_about": "Seconds the change takes. warm: pictures of the town that are still drawn behind the full chart after a start or a load, so that the first look back is ready.",
+ "warm": 40,
+ "sheet": {
+  "about": "rect: the drawn part of the sheet (x, z, width, height), inside its frame. frame: width of the frame with its light and dark bars. bar: length of a bar. margin: bare paper round the frame. far: how large the table is.",
+  "rect": [-770, -800, 1990, 1240],
+  "frame": 13, "bar": 50, "margin": 70, "far": 9000,
+  "paper": [0.914, 0.859, 0.729], "ink": [0.212, 0.133, 0.078], "table": [0.105, 0.066, 0.042],
+  "wash": {"capraia": [0.80, 0.55, 0.36], "giannutri": [0.62, 0.66, 0.40], "palmaria": [0.80, 0.58, 0.52], "gorgona": [0.78, 0.68, 0.34], "other": [0.80, 0.62, 0.40]},
+  "wash_much": 0.5
+ },
+ "night": {"about": "By night the chart lies in the light of a lamp: the colour it is dimmed to.", "lamp": [0.79, 0.67, 0.51]},
+ "rose": {"at": [-450, -190], "size": 300},
+ "scroll": {"at": [800, -535], "size": [430, 255]},
+ "scale": {"about": "The bar that shows how long 200 passi are (a passo: 1.7 m, as the depths).", "at": [800, -372], "passi": 200, "parts": 4, "metres": 1.7},
+ "lines": {
+  "about": "The lines of the winds: from the rose and from the points of a hidden ring round it, as on the charts of the old masters. ring: its radius, points: how many of its 16 points send lines of their own. colours: whole, half and quarter winds.",
+  "ring": 760, "wide": 0.75, "strong": 0.34,
+  "colours": [[0.22, 0.14, 0.09], [0.24, 0.40, 0.26], [0.62, 0.20, 0.13]]
+ },
+ "waves": {"about": "Small strokes of waves on the open sea: how many are tried, how far apart, how far from a coast, their width.", "tries": 420, "apart": 88, "off": 62, "size": 34, "seed": 7},
+ "towns": {
+  "about": "from: a town with so many houses gets the first, second ... of the nine drawings. size: metres a drawing's square is wide on the sheet. name: letters' height in metres. dim: how strong a town still being built is drawn.",
+  "from": [0, 2, 4, 7, 12, 18, 26, 36, 50], "size": 118, "name": 25, "dim": 0.5, "foot": 0.682, "hit": 34
+ },
+ "isles": {
+  "about": "The islands' names: how high the letters are (metres); where they stand is worked out. unknown: the words on an island nobody has been to.",
+  "name": 30,
+  "unknown": ["Terra incognita", "unknown land"], "unknown_size": [21, 14]
+ },
+ "boats": {
+  "about": "size: metres a ship's square is wide, for each kind of boat. apart: ships closer than this to one already drawn are left out (a fleet is one ship). every: seconds between two looks at where they are; they glide in between. route: the dotted line of a boat's course, width and gaps in metres. hit: how near a click must be, in dots of a 900-high screen.",
+  "kinds": {"gozzo": [0, 30], "leudo": [1, 42], "tartana": [2, 46], "trader": [3, 54]},
+  "apart": 21, "every": 0.25, "hit": 26, "lift": 0.25,
+  "harbour": {"about": "Boats lying in harbour: one small ship of each kind, side by side off the town's quay.", "size": 0.62, "first": 30, "step": 19},
+  "route": {"wide": 1.5, "dash": 3.2, "gap": 6.4, "strong": 0.75}
+ },
+ "card": {"about": "The slip of paper beside a boat that was clicked.", "empty": "empty", "font": 19, "small": 16, "off": [26, -30]},
+ "fly": {"about": "A click on a town flies there: seconds, and how far from the ground it ends (metres).", "seconds": 1.5, "dist": 130, "pitch": -36}
+}
