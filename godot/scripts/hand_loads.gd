@@ -121,11 +121,6 @@ func pushes() -> int:
 	return (holds.holds as PackedStringArray).find("push") + 1 if not _spots.is_empty() else 0
 
 
-## FEAST1: the number of the hold with something hanging from the right hand.
-func hangs() -> int:
-	return (holds.holds as PackedStringArray).find("hang") + 1 if not _spots.is_empty() else 0
-
-
 func clear() -> void:
 	super.clear()
 	_boxes = []

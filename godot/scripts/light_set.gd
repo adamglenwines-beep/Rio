@@ -7,13 +7,11 @@ extends RefCounted
 ## How much each set counts follows the hour (weights()), never the height the sun was moved to. Between two sets the sliders themselves glide.
 ## Where the sliders stand is the player's, not the town's: user://light.json, never in a saved game. Start words, for that run only:
 ## --sliders=sun:20,late.haze:-100,all.warm:30 (a slider without a set: noon)   and --sliders=none (as delivered).
-## LIGHT1 (30 Dec 2026): the game's own light is no longer all 0. The one before it: before (Test tools "Light: before 30 December"; --oldlight).
 
 const FILE := "user://light.json"
 static var cfg := {}
 static var at := {}                       # set -> slider -> -100 to 100
 static var old := false                   # he looks at the light as delivered
-static var before := false                # he looks at the light of before 30 December, whatever the sliders say; not kept for the next time
 static var keeps := true                  # false: a run with --sliders, nothing is written
 
 
@@ -22,7 +20,6 @@ static func ready() -> void:
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/light.json"))
 	at = own()
-	before = "--oldlight" in OS.get_cmdline_user_args()
 	read()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--sliders="):
@@ -75,8 +72,6 @@ static func moved() -> bool:
 ## The sliders the picture is drawn with now.
 static func now() -> Dictionary:
 	ready()
-	if before:
-		return sound(cfg.before)
 	return own() if old else at
 
 

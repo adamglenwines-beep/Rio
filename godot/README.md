@@ -1879,17 +1879,6 @@ A little slower than before: the second press of the Cart road tool in the big m
 - A little quicker than from the editor, measured on a GitHub machine without a picture: an empty island is up in 9.5 seconds instead of 14, and playing two days of the late town took about 13% less computing. Not yet timed on your PC, where the graphics card decides most.
 - For whoever works on it: `tools/program/make_program.sh` (Linux, GitHub), `make_program.ps1` (Windows), `check_pack.py` (is every file the game reads in the pack?), `.github/workflows/program.yml`. The project's name `Borgo Godot Test` must stay: the folder of the saves is called after it.
 
-## v1.559 · New light by day, without the violet veil
-- **The light by day is new.** It comes from your target picture of Porto Vecchio: a program compared the game's colours with it, and those numbers are now the morning's.
-- **The violet veil in the shade is gone**, all day. White walls in shade are now stone-coloured, not lilac.
-- **Morning:** stronger sun, darker shade. **Noon:** as bright as before; only the veil is gone. **Late afternoon:** stronger sun, but a lighter shade than in the morning, because the hill shades most towns by then.
-- It glides from one to the next. From half past five in the evening until about half past six in the morning nothing changes: lamps and night are as they were.
-- **The old light is one click away:** Test tools, Look, "Light: before 30 December". Moving a slider or pressing F2 brings the new light back.
-- The sliders now start at the new numbers. F2 compares yours with the new light.
-- **If you had kept slider numbers of your own, the game has forgotten them.** They were set on top of the old light and would be wrong on the new one.
-- It costs the graphics card nothing: only numbers changed.
-- What is less good: the open sea is a little greyer in the morning, and a town that lies in the hill's shade early in the day is darker than before. Tell me if either bothers you; each is one slider.
-
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
