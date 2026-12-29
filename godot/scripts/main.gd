@@ -1455,6 +1455,9 @@ static var _qa_now = null              # A4: the running check script (--qa). No
 
 func _exit_tree() -> void:
 	FreezeLog.flush()
+	# Nothing may still stand in line for another processor when the game closes, or Godot 4.8 waits for ever (29 Dec 2026: v1.552 hung when it was closed soon after a town had opened; the reason: claude/engine-facts.md).
+	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "the last in the line"))
 	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
 
 
