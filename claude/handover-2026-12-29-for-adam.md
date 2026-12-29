@@ -615,4 +615,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.562 | Scaffolding round a cottage | [before and now](../docs/progress/adam-feedback-2026-12-30/faults4-cottage.jpg) | Close to the walls, not round the whole yard |
 | v1.563 | Ink drawings in the town's book | [eight drawings](../docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg) | Fewer loose strokes in leaves far away |
 | v1.563 | One window, all the years | [six years](../docs/progress/adam-feedback-2026-12-30/window-row.jpg), [choosing](../docs/progress/adam-feedback-2026-12-30/window-choose.jpg), [leafing](../docs/progress/adam-feedback-2026-12-30/window-leaf-3.jpg) | Seasons that can be seen, once the hills have them |
+| v1.565 | The book: a wall on a far island | [before and now](../docs/progress/adam-feedback-2026-12-29/book3-wall.jpg), [printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg) | Loose strokes in trees far away; some year's-end pages are half empty |
 <!-- looks rows end -->
