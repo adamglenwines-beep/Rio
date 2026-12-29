@@ -5,7 +5,7 @@ extends RefCounted
 ##   time     what each picture of the game costs while bands are taken, beside those before and after
 ##   ask      choosing and leafing with the real mouse and keys (any renderer)
 ##   keep     saving, loading, New game, a lost picture
-##   show     pictures of the album with real ones in it (--from=<folder of dNNN.jpg>)
+##   show     pictures of the album with real ones in it (--from=<folder of dNNN.jpg>; --flat=1: without the town behind)
 ##   newgame  New game while a picture is taken
 ##   play     the town plays at 10x until there are --k=3 pictures: one a season, each at its hour
 ##   closing  the game is closed while a picture is taken (--when=take|write; put it last)
@@ -46,7 +46,7 @@ func run(main) -> void:
 	v = m.get_node("TownWindow")
 	out = QA.arg("out")
 	f.set_speed("paused")
-	m.get_viewport().disable_3d = QA.arg("parts", "ask,keep").split(",")[0] in ["ask", "keep"]
+	m.get_viewport().disable_3d = QA.arg("parts", "ask,keep").split(",")[0] in ["ask", "keep"] or QA.arg("flat") != ""
 	await _frames(30)
 	for p in QA.arg("parts", "ask,keep").split(","):
 		await call("_" + p)
@@ -396,7 +396,7 @@ func _show() -> void:
 			await _until(func(): return v._over.modulate.a > 0.35 and v._over.modulate.a < 0.75, 20000)
 			await RenderingServer.frame_post_draw
 			m.get_viewport().get_texture().get_image().save_jpg(out + "/between.jpg", 0.92)
-		_check(await _until(func(): return v._shown == str(R.pics[to].f) and v._over.modulate.a == 1.0, 60000), "shown: %d" % to)
+		_check(await _until(func(): return v._shown == str(R.pics[to].f) and v._over.modulate.a == (0.0 if i == 0 else 1.0), 60000), "shown: %d" % to)    # (the first one simply lies there)
 		i += 1
 		await _shot("leaf%d" % i)
 
