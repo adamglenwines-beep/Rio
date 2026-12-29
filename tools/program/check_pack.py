@@ -20,12 +20,28 @@ def pack_files(path):
         ver = struct.unpack("<5I", f.read(20))[0]
         f.read(8)
         f.seek(struct.unpack("<Q", f.read(8))[0]) if ver >= 3 else f.read(64)
-        out = set()
+        out = {}
         for _ in range(struct.unpack("<I", f.read(4))[0]):
             name = f.read(struct.unpack("<I", f.read(4))[0]).rstrip(b"\0").decode()
-            f.read(36)
-            out.add(name.removeprefix("res://"))
+            at = struct.unpack("<Q", f.read(8))[0]
+            f.read(28)
+            out[name.removeprefix("res://")] = at
         return out
+
+
+def unpacked_pictures(path, have):
+    """Pictures for the graphics card that were not made small when Godot imported them: they would take four times the room on the card."""
+    bad = []
+    with open(path, "rb") as f:
+        f.seek(24)
+        base = struct.unpack("<Q", f.read(8))[0]
+        for q, at in have.items():
+            if q.endswith((".bptc.ctex", ".s3tc.ctex")):
+                f.seek(base + at)
+                head = f.read(52)
+                if head[:4] != b"GST2" or struct.unpack("<I", head[48:52])[0] < 8:      # (Image.FORMAT_...: 0 to 7 = plain 8 bit and small ones)
+                    bad.append(q)
+    return bad
 
 
 def left_out(q):
@@ -51,7 +67,10 @@ def main():
     print("The pack: %d files; %d of the game's files looked for, %d missing" % (len(have), looked, len(missing)))
     for q in missing[:40]:
         print("  MISSING", q)
-    sys.exit(1 if missing or looked < 500 else 0)
+    big = unpacked_pictures(sys.argv[1], have)
+    for q in big[:40]:
+        print("  NOT MADE SMALL", q)
+    sys.exit(1 if missing or big or looked < 500 else 0)
 
 
 main()
