@@ -407,18 +407,6 @@ func seen_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return all
 
 
-## BOAT1: which way does seen_way (or for a cart cart_way) ask for between these two that nobody has found yet? [from, to], or [] when it is there.
-func way_wanted(a: Vector2, b: Vector2, cart: bool) -> Array:
-	walk_facts()
-	if cart:
-		return [] if _way_known("c" + _way_key(a, b), a, b) else [a, b]
-	var pa := feet().past_bow(feet().seen_to_land(a))
-	var pb := feet().past_bow(feet().seen_to_land(b))
-	var a1: Vector2 = pa[-1] if not pa.is_empty() else a
-	var b1: Vector2 = pb[-1] if not pb.is_empty() else b
-	return [] if _way_known(_way_key(a1, b1), a1, b1) else [a1, b1]
-
-
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
