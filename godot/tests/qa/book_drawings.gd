@@ -170,6 +170,7 @@ func _keep() -> void:
 	E[0]["art"] = Art.keep(a)
 	var mine: String = E[0].art
 	_check(SaveGame.save(f, "9"), "saved")
+	_check(SaveGame.inside("9").begins_with("day %d, " % Records.today), "the menu reads what is in the slot: " + SaveGame.inside("9"))
 	E[0]["art"] = ""
 	_check(SaveGame.save(f, "10"), "and another slot, without it")
 	var before := Time.get_unix_time_from_system() + 100.0
