@@ -32,7 +32,7 @@ func up(hour: float) -> float:
 ## Every number the sliders have a hand in, at one hour, in steps that can be compared (1 = clearly another light).
 func all_at(hour: float) -> Array:
 	var h := LightSet.over(Look.shade_at(height(hour)), hour)
-	return [h.sun, h.sun_colour.r, h.sun_colour.b, h.ambient, h.fill, h.bounce, h.shade_colour.b, h.colour, h.strength / 4.0, h.get("contrast", 1.0), h.get("bright", 1.0), LightSet.haze(0.0002, hour) / 0.003, up(hour) / 20.0, h.shade_colour.g, LightSet.sea(hour).x, LightSet.sea(hour).y, LightSet.sea(hour).z]
+	return [h.sun, h.sun_colour.r, h.sun_colour.b, h.ambient, h.fill, h.bounce, h.shade_colour.b, h.colour, h.strength / 4.0, h.get("contrast", 1.0), h.get("bright", 1.0), LightSet.haze(0.0002, hour) / 0.003, up(hour) / 20.0, h.shade_colour.g, LightSet.sea(hour).x, LightSet.sea(hour).y, LightSet.sea(hour).z * 0.3]        # (blue at its full: a third more)
 
 
 func light(which := "", v := 0.0, hour := 12.0) -> Dictionary:
