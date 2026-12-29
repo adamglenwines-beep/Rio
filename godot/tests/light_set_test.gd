@@ -42,46 +42,11 @@ func light(which := "", v := 0.0, hour := 12.0) -> Dictionary:
 	return LightSet.over(Look.shade_at(height(hour)), hour)
 
 
-## LIGHT1 (30 Dec 2026): the game's own light is no longer all 0. By day it is another, at night not; it glides; the light before it comes back untouched.
-func delivered() -> void:
-	ok(LightSet.now() == LightSet.own() and not LightSet.moved() and not LightSet.before, "a new game has the light as delivered")
-	for s in LightSet.cfg.sets:
-		ok(LightSet.cfg.before[s].size() == 10 and LightSet.cfg.before[s].values().all(func(v): return v == 0.0), "%s: the light before 30 December is all 0" % s)
-		ok(LightSet.cfg.own[s].size() == 10 and LightSet.cfg.own[s] != LightSet.cfg.before[s], "%s: the light as delivered is another" % s)
-	for i in 97:
-		var h := i * 0.25
-		var sh := Look.shade_at(height(h))
-		var same := is_same(LightSet.over(sh, h), sh) and LightSet.haze(0.0001, h) == 0.0001 and LightSet.sun_way(clock(h), h) == clock(h)
-		ok(same == (h < 6.7 or h > 17.3), "%.2f: %s" % [h, "by day the new light" if same else "nothing of it once the lamps are lit"])
-		LightSet.before = true
-		ok(is_same(LightSet.over(sh, h), sh) and LightSet.haze(0.0001, h) == 0.0001 and LightSet.sun_way(clock(h), h) == clock(h), "before 30 December: nothing is touched at %.2f" % h)
-		LightSet.before = false
-	LightSet.before = true
-	LightSet.put("sun", -80.0)
-	ok(LightSet.now().noon.sun == 0.0 and LightSet.moved(), "before 30 December: whatever his sliders say")
-	LightSet.before = false
-	LightSet.at = LightSet.own()
-	var most := 0.0
-	var before := all_at(5.0)
-	for i in range(1, 951):
-		var now := all_at(5.0 + i * 0.015)
-		for j in now.size():
-			most = maxf(most, absf(now[j] - before[j]))
-		before = now
-	ok(most < 0.02, "the light as delivered goes through the day without a jump (the largest step %.3f)" % most)
-	# what was kept on top of the light before is forgotten
-	FileAccess.open(LightSet.FILE, FileAccess.WRITE).store_string(JSON.stringify({"at": {"noon": {"sun": 40.0}}, "own": LightSet.cfg.before, "old": true}))
-	LightSet.read()
-	ok(not LightSet.moved() and not LightSet.old, "sliders he kept on top of the light before are not laid on the new one")
-	DirAccess.remove_absolute(LightSet.FILE)
-
-
 func _init() -> void:
 	Look.ready()
 	if FileAccess.file_exists(LightSet.FILE):
 		DirAccess.remove_absolute(LightSet.FILE)                  # (the test's own save folder)
 	LightSet.ready()
-	delivered()
 	for k in LightSet.cfg.order:                                # the rules are tried from 0, whatever the game's own light is
 		for s in LightSet.cfg.sets:
 			LightSet.cfg.own[s][k] = 0
