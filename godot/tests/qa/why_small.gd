@@ -145,7 +145,13 @@ func run(m) -> void:
 	f.choose_function("quarry")
 	ok(f.bar_facts(0).homes.go.get("do", "") == "at", "now a click goes to the quarry family: %s" % str(f.bar_facts(0).homes.go))
 	# find 2: firewood
+	Towns.book(0).stock = {"stone": 20, "wood": 40}
+	i = 0
+	while without("fuel").is_empty() and i < 200:                # (the woodcutter warms so many at his own door; then more families come)
+		hours(0.5)
+		i += 1
 	f.refresh(false)
+	say("nine families")
 	var cold := without("fuel")
 	ok(not cold.is_empty(), "%d families are cold and there is no wood store" % cold.size())
 	c = card(str(cold[0].house))
@@ -153,7 +159,8 @@ func run(m) -> void:
 	ok(L.has("Firewood") and str(L.Firewood.text).begins_with("No wood store yet"), "their card: %s" % (L.Firewood.text if L.has("Firewood") else "nothing"))
 	ok(said("no wood store or store house"), "the list calls it what the Build menu calls it: %s" % str(stuck().map(func(s): return s.words)))
 	var idle: Dictionary = f.bar_facts(0).stuck.filter(func(s): return str(s.words).contains("no wood store"))[0]
-	ok(idle.go.get("do", "") == "place" and idle.go.get("kind", "") == "wood_store", "and its click has one in hand: %s" % str(idle.go))
+	var there := WhyGo.entry(f, 0, idle.of)
+	ok(there.get("do", "") == "place" and there.get("kind", "") == "wood_store", "and its click has one in hand: %s" % str(there))
 	var y := {"good": "wood", "name": "firewood", "held": 14, "how": "all", "reason": "enough"}
 	ok(str(f.rest_words(y, 0).get("words", "")) == "14 firewood lie here: no wood store yet", "a woodcutter who rests: %s" % str(f.rest_words(y, 0)))
 	Towns.book(0).purse = 100

@@ -51,6 +51,7 @@ func _init() -> void:
 	ok(open.is_empty(), "no line is left with a gap in it: %s" % str(open))
 	ok(say(f, "no_stall", "fuel", "fuel").words == "No wood store yet" and say(f, "no_stall", "fuel", "fuel").go == {"do": "place", "kind": "wood_store", "at": null}, "no wood store: %s" % str(say(f, "no_stall", "fuel", "fuel")))
 	ok(say(f, "no_maker", "fuel", "fuel").words == "No woodcutter family yet" and say(f, "no_maker", "fuel", "fuel").go.use == "woodcutter", "nobody cuts wood: %s" % str(say(f, "no_maker", "fuel", "fuel")))
+	ok(say(f, "no_maker", "fish", "food").words == "No fishing family yet" and WhyGo.button({"do": "work", "use": "quarry"}) == "Choose a quarry family", "families go by the names of the Functions menu")
 	ok(say(f, "served", "", "food").words == "Bought: eaten at sunrise" and (say(f, "served", "", "food").go as Dictionary).is_empty(), "bought and not eaten yet: nothing to click")
 	ok(say(f, "no_maker", "flour", "food").words == "No mill yet" and say(f, "no_maker", "flour", "food").go.kind == "mill", "the baker has no flour, and nobody mills: %s" % str(say(f, "no_maker", "flour", "food")))
 	f.services = [{"kind": "fish_stall", "at": Vector2(5, 5), "town": 0}]

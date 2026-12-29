@@ -486,7 +486,11 @@ func bar_facts(tid: int) -> Dictionary:
 	# stuck
 	# WHY2: whoever stands idle now, as the town's sum has it at this moment (the list written at the day's end said for a day what was mended long ago, and said nothing yet of what went wrong since); from the
 	# day's end only what is found then: boats, routes, camps, heaps that waited at dusk
-	var entries: Array = (trade_by.get(tid, {}) as Dictionary).get("why", []) + Records.latest_idle([tid]).filter(func(e): return str(e.get("id", "")).get_slice(" ", 0) in ["outpost", "route", "waits"] or str(e.get("id", "")) == "sites" and not BuildLive.late(tid).is_empty())
+	var entries: Array = (trade_by.get(tid, {}) as Dictionary).get("why", []).duplicate()
+	for e in days[-1].get("idle", []) if not days.is_empty() else []:
+		var id := str(e.get("id", ""))
+		if id == "outpost" or id.begins_with("route ") or id.begins_with("waits ") or id == "sites" and not BuildLive.late(tid).is_empty():
+			entries.append(e)
 	var lack := home_lack(tid)
 	out["homes"] = {}
 	if not lack.is_empty():
@@ -505,10 +509,6 @@ func bar_facts(tid: int) -> Dictionary:
 		if bool(r.get("no_berth", false)) or bool(r.get("no_depth", false)):
 			entries.append({"words": route_lines(r, names).split("\n")[-1].strip_edges(), "at": (dock.at as Vector2) if dock != null else well})
 	out["stuck"] = TownBar.stuck(entries)
-	for s in out.stuck:
-		if not s.has("go") and s.has("of"):
-			s["go"] = WhyGo.entry(self, tid, s.of)
-			s.erase("of")
 	# the town
 	var lv := int(b.get("level", 1))
 	var n_levels: int = (Towns.cfg.town_levels.levels as Array).size()

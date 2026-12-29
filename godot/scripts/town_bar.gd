@@ -242,6 +242,8 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 		add.call(str(W.stuck) % (F.stuck as Array).size(), "heading")
 		for s in F.stuck:
 			var more := {"at": s.at} if s.has("at") else {}
+			if s.has("of"):
+				more["of"] = s.of
 			if not (s.get("go", {}) as Dictionary).is_empty():
 				more["go"] = s.go
 			add.call(str(s.words), "short", more)

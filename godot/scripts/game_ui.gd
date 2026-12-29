@@ -2039,9 +2039,10 @@ func _bar_click(id: String) -> void:
 				if s.has("at"):
 					if n == k:
 						words = str(s.words)
-						if not (s.get("go", {}) as Dictionary).is_empty():   # WHY2
+						var to: Dictionary = s.get("go", WhyGo.entry(field, Towns.active, s.of) if s.has("of") else {})   # WHY2
+						if not to.is_empty():
 							_bar_cycle[id] = k + 1
-							_why_go(s.go, words)
+							_why_go(to, words)
 							return
 					n += 1
 	elif id in TownBar.cfg.materials or id == "coin" or cfg.production.bar_goods.has(id):
@@ -2134,6 +2135,10 @@ func _bar_fill_hover(id: String) -> void:
 	var w := float(TownBar.cfg.hover_width)
 	var n := 0
 	for l in bar_lines(id):
+		if l.has("of"):                                        # WHY2: only now, as the box opens
+			var to_ := WhyGo.entry(field, Towns.active, l.of)
+			if not to_.is_empty():
+				l["go"] = to_
 		var kind := str(l.get("kind", "text"))
 		var colour := col(kind if kind in ["good", "short", "quiet", "heading"] else "text")
 		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover

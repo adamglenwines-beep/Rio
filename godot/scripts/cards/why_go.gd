@@ -34,13 +34,13 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 		return {}
 	var food := need in ["food", "food2", "food3"]
 	var words := str(cfg.food[cause]) if need == "food" and cfg.food.has(cause) and g in ["", "food"] or food and cause == "served" else str(W.get("works", W.words)) if maker != "" and not Trades.cfg.trades.has(maker) else str(W.words)
-	if words.contains("{maker}") and maker == "":
+	if (words.contains("{maker}") or words.contains("{family}")) and maker == "":
 		if not cause in ["no_maker", "few_makers"]:
 			return {}
 		words = str(cfg.materials.none)
 	if words.contains("{good}") and g == "":
 		return {}
-	words = words.replace("{place}", place_name(kind)).replace("{good}", Records.name_of(g)).replace("{maker}", maker_name(maker))
+	words = words.replace("{place}", place_name(kind)).replace("{good}", Records.name_of(g)).replace("{maker}", maker_name(maker)).replace("{family}", family_name(maker))
 	return {"cause": cause, "words": HouseFacts.cap(words), "go": _go_of(f, tid, str(W.get("go", "")), A, kind, maker, g)}
 
 
@@ -89,7 +89,7 @@ static func button(G: Dictionary) -> String:
 		"place":
 			return str(B.place) % place_name(str(G.kind))
 		"work":
-			return str(B.work) % maker_name(str(G.use))
+			return str(B.work) % family_name(str(G.use))
 	return str(B.get(str(G.do), B.at))
 
 
@@ -129,6 +129,11 @@ static func maker_of(g: String) -> String:
 
 static func maker_name(maker: String) -> String:
 	return ProdFacts.job_of(maker) if Trades.cfg.trades.has(maker) else maker.replace("_", " ")
+
+
+## As the Functions menu calls it: "woodcutter", "fishing", "quarry" (family).
+static func family_name(trade: String) -> String:
+	return HomeFacts.plain(str(Trades.cfg.trades[trade].name)).trim_suffix(" family") if Trades.cfg.trades.has(trade) else trade.replace("_", " ")
 
 
 static func place_name(kind: String) -> String:
@@ -227,12 +232,12 @@ static func go(f, G: Dictionary) -> void:
 				f.brush_use = str(G.use)
 				f.set_tool("paint")
 				if ui:
-					ui.toast(str(cfg.words.no_house) % maker_name(str(G.use)))
+					ui.toast(str(cfg.words.no_house) % family_name(str(G.use)))
 				return
 			f.set_tool("use")
 			_jump(f, h.m)
 			_open(f, h.m)
-			f.note = str(cfg.words.choose) % maker_name(str(G.use))
+			f.note = str(cfg.words.choose) % family_name(str(G.use))
 			if ui:
 				ui.function_menu.asked = str(G.use)
 		"good":
