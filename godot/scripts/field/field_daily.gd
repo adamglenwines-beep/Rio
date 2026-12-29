@@ -1032,6 +1032,9 @@ func _households_trades() -> void:
 					got[fk] = "%d kinds of food" % int(kinds[fk])
 		town["supply"]["food%d" % want] = got
 	town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
+	if NewTime.all_live() and LiveFish.on() and OwnFood.on:   # FOOD1: over its last sunrises, as "3 kinds of food" is: it eats one crate a sunrise, so with three kinds in turn it was unmet two days of three
+		for T: Dictionary in LiveFish.towns.values():
+			(town.supply.delicacy as Dictionary).merge(Households.delicacy_of(T.get("ate_log", {})))
 	if Towns.on:
 		town["town_levels"] = {}                             # H1: the piazza need looks at the town's level
 		for tid2 in Towns.ids():
