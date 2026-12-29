@@ -1147,7 +1147,7 @@ func houses_stale() -> Array:
 func _f2_check() -> void:
 	if _f2_checking or f2_every() == 0:
 		return
-	for t in houses_stale():
+	for t in houses_stale() + spots_stale():
 		f2_faults.append(t)
 		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
 	if not _f2_whole():

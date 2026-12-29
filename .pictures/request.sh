@@ -1,6 +1,5 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/toolstops/old'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
-LIMIT=900
+AT='/home/user/wt/eachpicture'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
+LIMIT=5400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/wf-old3.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/dock_found.gd')
-export QUIET='1200'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5400' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/days2.log' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/days2.sh')

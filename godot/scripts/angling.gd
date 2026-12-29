@@ -246,5 +246,5 @@ static func looks(carrier: String) -> Dictionary:
 	if not is_rod(carrier):
 		return {}
 	var n := int(carrier.get_slice(":", 0).trim_prefix("p"))
-	var c := clothes(carrier.get_slice(":", 1), 0 if n == 1 else n - 10)
+	var c := clothes(carrier.substr(carrier.find(":") + 1), 0 if n == 1 else n - 10)      # (the whole name of the house: "zone:4:2" has colons of its own; DAY1)
 	return {"look": Color(c.x, c.y, c.z, 0.0), "who": "man", "tall": 1.0}
