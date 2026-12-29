@@ -63,7 +63,11 @@ func _basket() -> void:
 	give(0, "wine", 6)
 	var works := {"makers": [{"good": "wine", "stored": false, "n": 1, "made": 2, "can": 7}]}
 	ok(int(BoatsLive.not_needed(0, {}).wine) == 6, "what lies in the town is not bought again")
-	ok(int(BoatsLive.not_needed(0, works).wine) >= 6 + 7 * int(TradePost.cfg.ship.every_days), "nor what its own makers can make until the next call, also when they rest today: %s" % str(BoatsLive.not_needed(0, works)))
+	works["buys"] = {"wine": [[20.0, 1, "a", 9], [25.0, 2, "a", 9], [20.0, 1, "b", 3]]}
+	ok(20 - int(BoatsLive.not_needed(0, works).wine) == (12 - 7) * int(TradePost.cfg.ship.every_days) - 6, "twelve want it, the makers here can make seven: the ship brings only what they fall short by, less the six that lie here: %s" % str(BoatsLive.not_needed(0, works)))
+	works.makers[0].can = 12
+	works.makers[0].made = 0
+	ok(int(BoatsLive.not_needed(0, works).wine) == 20, "they can make enough, also when they rest today: the ship brings none")
 	BoatsLive.land(f, 0, "grain", 4, "ship_in")
 	ok(int(BoatsLive.not_needed(0, {}).grain) == 4, "grain that still lies on the quay is not brought again")
 

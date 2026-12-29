@@ -282,8 +282,8 @@ static func _fetch_here(f, tid: int, P: Dictionary, key: String, q: Vector2, goo
 			(e[1] as Array).append([by[id], key])
 
 
-## TRADE1: so much of what he asked the trading ship for is not needed this time: {good: units} (TradePost.basket less). Of the goods the families buy: what lies unsold in the town, and what its own makers can make until the
-## next call; once it has makers the ship also fills no higher than where they would rest, so that the bought never takes the work from them. Of the others: what the last call left on the quay as no store house takes it.
+## TRADE1: so much of what he asked the trading ship for is not needed this time: {good: units} (TradePost.basket less). Of the goods the families buy: what lies unsold in the town; once the town has makers of its own the
+## ship brings only what they fall short by until its next call, so that the bought never takes the work from them. Of the others: what the last call left on the quay as no store house takes it.
 static func not_needed(tid: int, work: Dictionary) -> Dictionary:
 	var out := {}
 	var T: Dictionary = LiveFish.towns.get(tid, {})
@@ -303,11 +303,32 @@ static func not_needed(tid: int, work: Dictionary) -> Dictionary:
 		for m in work.get("makers", []):
 			if str(m.good) == str(g) and not bool(m.get("stored", false)):
 				makes += float(m.get("can", 0))
-		var n := int(there.get(GoodsLive.key_of(g), 0)) + int(floor(makes * float(TradePost.cfg.ship.every_days)))
-		if makes > 0.0 and Keeping.rests(g):
-			n += maxi(0, int(TradePost.of(book).import[g]) - Keeping.enough(book, g))
+		var lies := int(there.get(GoodsLive.key_of(g), 0))
+		var n := lies
+		if makes > 0.0:
+			var asked := int(TradePost.of(book).import[g])
+			var short := maxi(0, ceili((_want(T, work, g) - makes) * float(TradePost.cfg.ship.every_days)) - lies)
+			if Keeping.rests(g):
+				short = mini(short, maxi(0, Keeping.enough(book, g) - lies))
+			n = maxi(n, asked - short)
 		out[g] = n
 	return out
+
+
+## How many of a good the families would take in a day: who can buy it (the day's sum), who shops for food, whose furniture is due.
+static func _want(T: Dictionary, work: Dictionary, good: String) -> float:
+	var P: Dictionary = T.get("plan", {})
+	if Furniture.lasts(good) > 0:
+		var fams := {}
+		for e in (P.get("fetch", {}) as Dictionary).get(good, []):
+			fams[str(e[0])] = true
+		return float(Furniture.a_day(good, fams.size()))
+	if NewTime.foods().has(good):
+		return float((P.get("shoppers", []) as Array).size())
+	var by := {}
+	for b in (work.get("buys", {}) as Dictionary).get(good, []):
+		by[b[2]] = int(b[3])
+	return float(by.values().reduce(func(a, x): return a + x, 0))
 
 
 static func _shop_here(S: Dictionary, key: String, eff: float, foods: Array) -> void:

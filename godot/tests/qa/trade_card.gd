@@ -33,6 +33,7 @@ func _CARD() -> void:
 		await _frames(3)
 	await _secs(1.0)
 	if QA.has("old"):
+		m.get_viewport().disable_3d = false                    # (the clicks go without the town behind them, the picture with it)
 		await QA.snap(m, QA.arg("out", ".").path_join("trade-old.png"))
 		return
 	check(box() != null, "a click on the trading post opens its card")
@@ -61,4 +62,5 @@ func _CARD() -> void:
 	print("  one look of the open card: %.2f ms" % ((Time.get_ticks_usec() - t0) / 20000.0))
 	await _secs(1.0)
 	if QA.has("out"):
+		m.get_viewport().disable_3d = false                    # (the clicks go without the town behind them, the picture with it)
 		await QA.snap(m, QA.arg("out", ".").path_join("trade-new.png"))

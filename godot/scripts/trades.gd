@@ -894,11 +894,11 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		while k < n and (Households.cfg.levels[str(Households.rung(int(h.get("level", 1)), k))].needs as Array).has(str(cfg.goods[good].need)):
 			k += 1
 		return k
-	for good in asked_only.keys():                             # once the town's own makers can make enough for those who ask, everybody buys again
+	for good in asked_only.keys():                             # once the town's own makers can make enough for all, everybody buys again
 		var can := 0
 		for mk in out.makers:
 			can += int(mk.get("can", 0)) if str(mk.good) == good else 0
-		if can > 0 and can >= houses.reduce(func(n, h): return n + buyers.call(h, good), 0):
+		if can > 0 and can >= houses.reduce(func(n, h): return n + int(h.get("home_floors", 1)), 0):
 			asked_only.erase(good)
 	if not asked_only.is_empty():
 		out["asked_only"] = asked_only
