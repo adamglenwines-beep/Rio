@@ -2,23 +2,17 @@
 
 Kept up to date after every job, so it is right whenever you come back. **From v1.533 on, open the game in Godot 4.8.** The last version for Godot 4.7.2 is v1.532 (commit `4bf7996e`); the way back is in `docs/reports/godot-4.8.md`.
 
-## In the morning: one test on your PC (FPS1)
-It times, at High, how much each saving brings in your late town. About 45 minutes; the part that matters most is done after about 25.
+## Waiting for you
+1. **High: offer A or B?** (HI1, FPS1). Pictures of both were sent on 29 December. My advice is A: faster, and only the soft shade in corners close by goes. Since then v1.539, v1.542 and v1.544 made High faster with the same picture, so leaving it as it is has become a fair choice too.
+2. **The food fix** (FOOD1, second half): yes or no? My advice: yes, with the coin left as it is.
+3. **The credits page:** Claude's line and yours, worded in the chat of 29 December. Nothing is changed until you say so.
 
-The PC must stay on and awake, and nobody should use it meanwhile: a game window opens and closes by itself several times.
-
-1. Turn the PC on and wait a minute. Close Rio and Godot if they open. Leave the browser with videos closed (it uses the graphics card too).
-2. Press the **Windows key**, type **powershell**, press **Enter**. A blue or black window opens.
-3. Copy this line, click in that window, press **Ctrl + V**, then **Enter**:
-
-   `powershell -ExecutionPolicy Bypass -File C:\Adam\Games\Borgo-tests\mail\pc-tests\run.ps1`
-
-4. That is all. It fetches the new version (about 10 minutes, nothing to be seen but lines of writing), then it plays by itself. The lines in the window say what it is at.
-5. The order: **017** (his late town at High, about 13 minutes), **018** (the made town of 271 families, about 7), **019** and **020** (the new version against v1.496 in the two made towns, about 8 each). After each one its results are sent off at once, so he may stop after any of them.
-6. After 020 it goes on by itself with two longer tests (021, older plants; 022, the new looks of 28 December). They can wait: close the window (and the game's window) as soon as it says "request 021".
-
-If a window from before with "waiting for the next request" is still open, do nothing: it finds the new tests by itself within 15 minutes.
-His own saved games and his own Graphics setting are not touched.
+## What your PC found (29 December)
+The PC chat runs the tests by itself; you need not do anything. All tables: `docs/reports/late-town-frames.md`.
+- Godot 4.8 was about a tenth slower at first; the soft shadow edges were the cause. Mended in v1.539, now a little faster than 4.7.2.
+- The sea was the dearest thing: 2 to 7 ms less a picture since v1.542. The ground: 2 ms less close by since v1.544.
+- The sea chart: 1.2 ms for the card in place of 46.
+- Not worth simplifying: people (0.6 ms), walls and roofs far away (1 ms at most).
 
 ## 1. Finished
 - **v1.465, music (N12):** Vivaldi and Braga play now and then. Menu: the row with the note. © beside it lists who plays.
