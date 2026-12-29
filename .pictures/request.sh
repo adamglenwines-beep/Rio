@@ -1,5 +1,5 @@
-AT='/home/user/wt/eachpicture'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
+AT='/home/user/wt/pair'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pair'
 LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/redraw2.log' 'env' 'LOG=/tmp/claude-0/s/694582732614/scratchpad/eachpicture/redraw270.txt' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/redraw270.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/pair/fc-n-town270-9.log' 'env' 'GAME=godot' 'X=--qasave=town270' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pair/cams.sh' 'n' 'town270' '4' 'p1:1' 'p2:1' 'c2:1' 'porter:1' 'water:1' 'gather:1' 'p2:2' 'water:2' 'rod:1')
