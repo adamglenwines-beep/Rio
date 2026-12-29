@@ -88,7 +88,6 @@ func _ready() -> void:
 		refresh(false)                                         # so it is worked out with the restored levels before the redraw
 		if game_ui:
 			game_ui.toast.call_deferred(SaveGame.last_note)
-	TownBookFacts.begin_late(self)                            # BOOK1: a save from before the town's book: the book begins here
 
 
 # ---------------------------------------------------------------- drawing what plots.gd worked out
