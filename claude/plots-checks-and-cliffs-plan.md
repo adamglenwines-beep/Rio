@@ -761,7 +761,7 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
 - [ ] **SAIL1 · go · Slow until the sail is up.** "Change sailing: ships are slow until sail unfurled." Today the sail is set in about 10 seconds once a boat is 9 m clear, while it gathers way over 12, so one hardly sees that the one brings the other.
   - Pushed off or under oars she makes about a quarter of her speed (pick); as the sail opens she gathers way; near the harbour the sail comes in and she slows.
   - **The whole trip takes as long as it does now** (`sea_speeds.json`): no route, hour or price changes. Every kind that has a sail, the trading ship too.
-- [ ] **CHART3 · go · The old sea chart, round two: monsters and pictures.** "Be informed and inspired by old sea charting maps, with illustrations and sea monsters. Inspired". Round one (CHART1) has coasts, a rose, towns and ships, but no monsters.
+- [x] v1.569 **CHART3 · go · The old sea chart, round two: monsters and pictures.** "Be informed and inspired by old sea charting maps, with illustrations and sea monsters. Inspired". Round one (CHART1) has coasts, a rose, towns and ships, but no monsters.
   - Our own drawings, in the same pen (`tools/seachart`): a serpent in coils, a whale with two spouts, a fish with tusks, a head that blows the wind, one great ship.
   - **The monsters keep to waters nobody has been to:** one lies beside each island that is not charted yet and is gone once it is (pick). The rest stand in empty corners. Nothing under a name, a coast, a route or a ship.
 - [ ] **GULL1 · go · Gulls behind the fishing boats.** "Sea gulls following fishing ship". Only the gulls of V8; its chimney smoke stays parked.

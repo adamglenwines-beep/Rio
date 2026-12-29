@@ -893,6 +893,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   coast with "Terra incognita". A click on a town flies there, a click on a boat tells its load and its way. It never comes while something
   needs the ground (a tool in hand, a layer on the map). Under it the 3D picture is not drawn at all. Menu, Graphics switches it off.
   Numbers: `sea_chart.json`; the islands' drawings are made from the ground files by `tools/seachart/draw_chart.py`: run it when a coast changes.
+- **Monsters on the sea chart** (CHART3, Adam: "be informed and inspired by old sea charting maps, with illustrations and sea monsters"). Beside
+  each island nobody has been to lies a sea monster, and it goes when the island is charted. Two dolphins, a siren and two heads that blow the winds are
+  always there. Few and well placed; nothing lies under a name, a coast, a course or a ship. A game always has the same ones.
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.
