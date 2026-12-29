@@ -104,6 +104,15 @@ func run(m) -> void:
 			break
 		hours(0.5)
 	hours(2.0)
+	f.refresh(false)
+	# the first-time player's town grew into a Hamlet at this moment: then nobody buys at the maker's door any more (trades.json direct), and food fell from 60% to 0% though there was fish
+	var before := without("food").size()
+	Towns.book(0).level = 2
+	f.refresh(false)
+	say("a hamlet")
+	ok(without("food").size() > before, "a town that grows to level 2: %d without food before, %d after" % [before, without("food").size()])
+	var told := without("food").map(func(q): return str(lines(card(str(q.house))).Food.text) if lines(card(str(q.house))).has("Food") else "nothing")
+	ok(told.all(func(t): return t in ["Bought: eaten at sunrise", "The first fish is on its way"]), "each card tells the truth of it: %s" % str(told))
 	await make("fishing", [88, -64])
 	f.refresh()
 	say("the seller fishes")
@@ -153,7 +162,7 @@ func run(m) -> void:
 	f.refresh(false)
 	say("nine families")
 	var cold := without("fuel")
-	ok(not cold.is_empty(), "%d families are cold and there is no wood store" % cold.size())
+	ok(not cold.is_empty(), "%d without firewood, and there is no wood store" % cold.size())
 	c = card(str(cold[0].house))
 	L = lines(c)
 	ok(L.has("Firewood") and str(L.Firewood.text).begins_with("No wood store yet"), "their card: %s" % (L.Firewood.text if L.has("Firewood") else "nothing"))

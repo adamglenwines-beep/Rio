@@ -101,6 +101,7 @@ func _small() -> void:
 			break
 		T.hours(0.5)
 	T.hours(2.0)
+	Towns.book(0).level = 2                                   # (the first-time player's town grew at this moment)
 	await fs._do({"do": "function", "trade": "fishing", "near": [88, -64], "keep_plain": 0})
 	f.refresh()
 	T.hours(2.0)
