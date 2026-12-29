@@ -582,6 +582,8 @@ func _far_islands() -> void:
 	if "cur_target" in cam:
 		spots.append(Vector2(cam.cur_target.x, cam.cur_target.z))
 	for o in other_islands:
+		if o.has("window"):                                    # WINDOW1: seen from a town's window just now
+			continue
 		var d := INF
 		for p in spots:
 			var q: Vector2 = (p - o.at).abs() - Vector2(o.half, o.half)

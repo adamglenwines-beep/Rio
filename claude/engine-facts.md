@@ -50,6 +50,7 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   hold a sliver 740 m wide and 224 m high: not usable.
 
 ## Other measured facts
+- `gl_compatibility` shows black strips at the foot of houses on a slope; the PC renderer does not (29 Dec 2026, FAULTS4).
 - **How pictures are made ready is in one list now: `godot/data/pictures.json`** (V1, 24 Dec 2026). The old rule here (every picture lossy, never packed for the
   card) was for the browser's download, which is gone. Each picture seen in 3D has smaller copies (mipmaps) and is packed for the card, unless it holds
   numbers instead of looks. After adding a picture: open the project once, run `python3 tools/textures/set_imports.py`, import again;
@@ -533,6 +534,8 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - Closing the game while a low-priority `WorkerThreadPool` job (the default of `add_task`, and of `load_threaded_request`) still waits in line makes Godot 4.8 wait for ever. `exit_languages_threads` wakes
   each worker once; a worker counts as idle only if both lines are empty at that moment, and only about a third of the workers may take low-priority jobs, so the others go back to sleep uncounted.
 - Before closing, add one last empty job and wait for it (`main.gd`). `tools/run/quit_check.sh late town270` closes the game in every way at six moments: v1.552 hung 9 times in 60, since then 0.
+- **A camera with its middle set to one side (`set_frustum`): the sun's shadows seem to be laid out as if it looked straight ahead** (29 Dec 2026, WINDOW1, Forward+). A picture taken in strips had a dark triangle in the outer ones. Mended by making each strip's view as wide as the whole picture's diagonal.
+- **Two games in the PC renderer without a graphics card do not fit in 16 GB** (29 Dec 2026): about 7 GB each with a late town. One after the other.
 
 ## What a picture costs the processor (FPS2, 29 Dec 2026; the whole story: `docs/reports/processor.md`)
 - **Fewer things is not always quicker.** The engine already draws equal pieces (same mesh and same material) in one go. Many small wall pieces of houses packed into fewer, bigger things: half as many things, but draw calls went
