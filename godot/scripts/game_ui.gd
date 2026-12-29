@@ -1985,18 +1985,21 @@ func _bar_needs() -> void:
 	for need in cfg.needs:
 		var share := _need_share(need)
 		var soon := false
+		var sure := share                                          # (what the note about a fall goes by: a promise that ends is no fall)
 		if str(need) == "food" and share >= 0.0:                   # GOAL1: what lies in the larders counts too; "~" = a part of it is only promised, before the first catch
 			var home: Array = field.food_at_home(Towns.active)
 			share += float(home[0]) / float(_need_count("food")[1])
 			soon = int(home[1]) > 0
+			sure = share - float(home[1]) / float(_need_count("food")[1])
 		var pct := int(round(share * 100.0))
-		var have := int(round(share * float(_need_count(str(need))[1])))   # (families that have it: a newcomer without it is no fall)
-		if share >= 0.0 and int(_shares.get(need, 0)) - pct >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
+		var firm := int(round(sure * 100.0))
+		var have := int(round(sure * float(_need_count(str(need))[1])))   # (families that have it: a newcomer without it is no fall)
+		if share >= 0.0 and int(_shares.get(need, 0)) - firm >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
 			var L := WhyGo.need(field, Towns.active, str(need))
 			if not L.is_empty() and not told:                      # (one line at a time: the first of the needs that fell)
 				told = true
-				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), pct, str(L.words)])
-		_shares[need] = pct
+				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), firm, str(L.words)])
+		_shares[need] = firm
 		_shares[str(need) + " n"] = have
 		_bar_set(str(need), "–" if share < 0.0 else "%s%d%%" % ["~" if soon else "", pct], "", "short" if share >= 0.0 and share < float(cfg.low_need) else ("quiet" if soon else "text"))
 
