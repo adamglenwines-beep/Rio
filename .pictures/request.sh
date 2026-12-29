@@ -1,6 +1,7 @@
 AT='/home/user/wt/window1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-window1'
-LIMIT=3000
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/window1/rowc5.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/window1/row.sh' 'row' '66,-66,120,-14,130,2.23' '10' '81' '85' '89' '--rendering-driver' 'vulkan')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/window1-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/window1-fresh.log')
+export T='2600'
+export QUIET='1500'
