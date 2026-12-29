@@ -1659,6 +1659,19 @@ The softest shadow edges now ask less of the graphics card, and look the same.
 - Compared before and after, by day, late in the afternoon, at dusk and at night: on average a dot differs by less than 0.1 of 255, by 23 at the most. Pictures: `docs/progress/adam-feedback-2026-12-29/edges-usual.jpg` and `edges-close.jpg` (the first two of each).
 - To go back: in `godot/data/quality.json`, "soft", "very": filter 5, wider 1.0.
 
+## v1.540 · The old sea chart
+- **Far out, the picture becomes an old sea chart** (your idea). From about 850 m it fades in within half a second: cream paper, inked coasts, hills in pen lines, a compass rose, thin wind lines, a title.
+- It fades back at about 740 m, a little lower than it came, so it never flickers at the border.
+- Each town is a small ink drawing. It grows in nine steps with its number of houses.
+- Boats are small ink ships where they really are. Trade routes are dotted lines.
+- An island nobody has explored is a faint dashed coast with "Terra incognita".
+- Click a town: you fly there. Click a boat: a slip of paper tells its load, its way and when it arrives. Esc closes it.
+- You can still turn, tilt and move. Names and towns turn towards you. By night it is dimmed as by lamplight.
+- The chart stays away while you need the ground: with a tool in hand, a layer on the map, or the light sliders open.
+- Under the chart the 3D town and sea are not drawn at all: 158 draw calls in place of 3,914 (measured in the cloud).
+- Menu, Graphics, "Sea chart far out" turns it off.
+- The heights and all other numbers are in `data/sea_chart.json`. After a change to an island's coast, run `tools/seachart/draw_chart.py`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
