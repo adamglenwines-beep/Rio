@@ -30,6 +30,11 @@ func _init(field: PlotField, wall: Dictionary, walls: TerraceWalls) -> void:
 	var laid := {}
 	Terraces.as_finished(w, func() -> void: laid.merge(walls.works_lay(w)))
 	_stones(walls, laid)
+	var before := Terraces.old_of(w)                           # TH1: the wall whose place it takes: its stones go where the masons come to
+	if not before.is_empty():
+		var there := {}
+		Terraces.as_finished(w, func() -> void: there.merge(walls.works_lay(before)), true)
+		_stones(walls, there, true)
 	_stakes()
 	_heap_and_mark()
 	_turns.sort_custom(func(a, b) -> bool: return a[0] < b[0])
@@ -42,11 +47,12 @@ func along(p: Vector2) -> float:
 	return float(w.len) - t if w.far else t
 
 
-func _stones(walls: TerraceWalls, many: Dictionary) -> void:
+## `goes`: these are taken away when the masons come to them (TH1), instead of laid.
+func _stones(walls: TerraceWalls, many: Dictionary, goes := false) -> void:
 	var B := TerraceWork.cfg()
 	var old := []                                              # the walls it goes on from: their own stones are there
 	for o in Terraces.walls:
-		if o.isle == w.isle and o.K == w.K and not Terraces.under_way(o):
+		if not w.has("instead") and o.isle == w.isle and o.K == w.K and not Terraces.under_way(o):
 			old.append([o.line, Terraces.lengths(o.line)])
 	for key: String in many:
 		var m: Dictionary = many[key]
@@ -71,8 +77,9 @@ func _stones(walls: TerraceWalls, many: Dictionary) -> void:
 		add_child(mmi)
 		if not key.begins_with("Wall"):                          # the shade at its foot, the boulders at its ends
 			for i in mm.instance_count:
-				_turns.append([along(now.at[i]) + 0.8, true, [mm, i, now.xf[i]]])
-				mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), (now.xf[i] as Transform3D).origin))
+				var none := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), (now.xf[i] as Transform3D).origin)
+				_turns.append([along(now.at[i]) + 0.8, true, [mm, i, none if goes else now.xf[i]]])
+				mm.set_instance_transform(i, now.xf[i] if goes else none)
 			continue
 		mm.mesh = _mesh(int(key.get_slice("/", 0).trim_prefix("Wall")))
 		var at := PackedVector2Array()                           # for each stretch: the metres to its middle, and whether its own left to right goes with the work (1) or against it (-1)
@@ -89,6 +96,7 @@ func _stones(walls: TerraceWalls, many: Dictionary) -> void:
 		mat.set_shader_parameter("lay_lead", float(B.lead))
 		mat.set_shader_parameter("lay_top", float(B.top_lead))
 		mat.set_shader_parameter("lay_drop", float(B.drop))
+		mat.set_shader_parameter("lay_goes", goes)
 		mmi.material_override = mat
 		_mats.append(mat)
 
@@ -121,9 +129,9 @@ static func _shader() -> Shader:
 		return _shader_
 	var code := (load("res://shaders/terrace_wall.gdshader") as Shader).code
 	var put := {}
-	put["varying flat vec3 tone;"] = "uniform vec2 lay_at[64];\nuniform float lay_front = 0.0;\nuniform float lay_was = 0.0;\nuniform float lay_upto = 0.0;\nuniform float lay_fall = 0.1;\nuniform float lay_lead = 1.2;\nuniform float lay_top = 0.5;\nuniform float lay_drop = 0.3;\nvarying float v_lay;\nvarying flat float v_sheet;\n"
-	put["	p = mix(vec3(0.0, -60.0, 0.0), p, w.drawn);"] = "	vec2 lay_here = lay_at[INSTANCE_ID];\n	float lay_up = max(0.0, UV2.x >= 0.75 ? 0.0 : w.high + CUSTOM0.y);\n	v_lay = lay_here.x + lay_here.y * CUSTOM0.x * length(MODEL_MATRIX[0].xyz) + lay_lead * lay_up + (top_row ? lay_top : 0.0);\n	v_sheet = CUSTOM0.z;\n	if (CUSTOM0.z > 0.5) {\n		float lay_come = v_lay <= lay_was ? 1.0 : clamp((lay_front - v_lay) / lay_fall, 0.0, 1.0) * step(v_lay, lay_upto);\n		p.y += lay_drop * (1.0 - lay_come) * (1.0 - lay_come);\n		w.drawn *= step(0.0001, lay_come);\n	}\n"
-	put["	float l = dot(texture(col_tex, v_uv).rgb"] = "	if (v_sheet < 0.5 && v_lay + 0.25 > lay_front) {\n		discard;\n	}\n"
+	put["varying flat vec3 tone;"] = "uniform vec2 lay_at[64];\nuniform float lay_front = 0.0;\nuniform float lay_was = 0.0;\nuniform float lay_upto = 0.0;\nuniform float lay_fall = 0.1;\nuniform float lay_lead = 1.2;\nuniform float lay_top = 0.5;\nuniform float lay_drop = 0.3;\nuniform bool lay_goes = false;\nvarying float v_lay;\nvarying flat float v_sheet;\n"
+	put["	p = mix(vec3(0.0, -60.0, 0.0), p, w.drawn);"] = "	vec2 lay_here = lay_at[INSTANCE_ID];\n	float lay_up = max(0.0, UV2.x >= 0.75 ? 0.0 : w.high + CUSTOM0.y);\n	v_lay = lay_here.x + lay_here.y * CUSTOM0.x * length(MODEL_MATRIX[0].xyz) + lay_lead * lay_up + (top_row ? lay_top : 0.0);\n	v_sheet = CUSTOM0.z;\n	if (CUSTOM0.z > 0.5) {\n		float lay_come = v_lay <= lay_was ? 1.0 : clamp((lay_front - v_lay) / lay_fall, 0.0, 1.0) * step(v_lay, lay_upto);\n		lay_come = lay_goes ? 1.0 - step(0.0001, lay_come) : lay_come;\n		p.y += lay_goes ? 0.0 : lay_drop * (1.0 - lay_come) * (1.0 - lay_come);\n		w.drawn *= step(0.0001, lay_come);\n	}\n"
+	put["	float l = dot(texture(col_tex, v_uv).rgb"] = "	if (v_sheet < 0.5 && (v_lay + 0.25 > lay_front) != lay_goes) {\n		discard;\n	}\n"
 	for before: String in put:                                 # (each before the line that begins so)
 		assert(code.contains(before))
 		code = code.replace(before, put[before] + before)
@@ -188,7 +196,7 @@ func _heap_and_mark() -> void:
 	_mark.outline_size = 9
 	_mark.modulate = Color(Upgrades.cfg.mark.colour[0], Upgrades.cfg.mark.colour[1], Upgrades.cfg.mark.colour[2])
 	var mid := Terraces.at_length(w.line, Terraces.lengths(w.line), float(w.len) * 0.5)
-	_mark.position = Vector3(mid.x, float(w.K) * Terraces.H + float(L.mark_up), mid.y)
+	_mark.position = Vector3(mid.x, Terraces.top_of(w) - Terraces.H + float(L.mark_up), mid.y)
 	add_child(_mark)
 
 

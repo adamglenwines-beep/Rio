@@ -1,0 +1,15 @@
+- **Three hours of light (LOOK4).** The panel "Light sliders" (Test tools, tab Look) now has three buttons at the top: **Morning**, **Noon** and **Late**. Each has its own sliders. A click holds the sun at that hour (7:20, 12:00, 16:40). Another click lets it go.
+- As the day goes by, the light glides from one to the next, without a jump. The night stays as it is.
+- **Four new sliders, so ten in all.**
+  - **Sun height:** left is a lower sun with long shadows, right a higher sun with short ones. The clock does not change.
+  - **Contrast:** how far light and dark lie apart.
+  - **Brightness:** how bright the whole picture is.
+  - **Corners:** how dark it is under eaves and at the foot of walls. You see it from close by only. It turns pale when it can do nothing: from high up, or with "Dark corners" off in Menu, Graphics.
+- **Nothing has changed until you move one.**
+- **What you had set before is now your Noon light.** Morning and Late begin as delivered.
+- The button with two sheets copies the light you see to the other two hours. Click it again at once to take the copy back. The round arrow puts back the hour you see, not all three.
+- F2 still shows old and new. **"Keep this"** now packs all three hours: six pictures, old and new, one sheet with all of them, your numbers and your town.
+- Numbers: `data/light.json`. Rules: `scripts/light_set.gd`. Panel: `scripts/light_sliders.gd`. To make his numbers the game's own, copy the `light` line of his report into `own`.
+- Checks: `tests/light_set_test.gd`, `tests/qa/light_sliders.gd` (real clicks).
+- At rest it costs nothing. The lowest sun at noon draws more shadows: about 6% longer a picture on the cloud's machine, which is not your PC.
+- Pictures: `docs/progress/adam-feedback-2026-12-28/look4-panel.jpg`, `look4-sliders.jpg` (each new slider at both ends), `look4-hours.jpg` (the three hours).

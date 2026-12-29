@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.532 · Big files split, part 2"
+const VERSION := "v1.537 · Terraces in three heights"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -849,7 +849,7 @@ func _apply_time() -> void:
 
 	sun.visible = hgt > -0.03
 	if sun.visible:
-		sun.look_at_from_position(dir * 40.0, Vector3.ZERO)
+		sun.look_at_from_position(LightSet.sun_way(dir, time_h) * 40.0, Vector3.ZERO)      # LOOK4: higher or lower, only where it stands; all below goes by the clock
 	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.85, 0.66), smoothstep(0.0, 0.45, hgt)).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.55, 0.95, hgt))
 	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
 	if cloud_shadows != null:
@@ -860,7 +860,7 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	var sh := LightSet.over(Look.shade_at(hgt), hgt)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
+	var sh := LightSet.over(Look.shade_at(hgt), time_h)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
 	fill.light_color = Color(0.62, 0.66, 0.95) * (sh.get("fill_tint", Color.WHITE) as Color)
 	sun.light_energy *= lerpf(1.0, sh.sun, day)
 	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
@@ -871,6 +871,7 @@ func _apply_time() -> void:
 	env.ssao_radius = lerpf(1.2, sh.reach, day)
 	env.ssao_power = lerpf(1.5, sh.power, day)
 	env.adjustment_saturation = lerpf(1.22, sh.colour, day)
+	env.adjustment_contrast = 1.04 * float(sh.get("contrast", 1.0))                     # LOOK4
 	env.ssao_light_affect = float(sh.in_sun) * day
 	_corner_shade()
 
@@ -896,7 +897,7 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
-	env.fog_density = LightSet.haze(env.fog_density, hgt)                              # LOOK1
+	env.fog_density = LightSet.haze(env.fog_density, time_h)                              # LOOK1
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
 	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
@@ -912,7 +913,7 @@ func _apply_time() -> void:
 			Look.ground(hill_grass.mat, day)
 	env.ambient_light_energy *= lerpf(1.0, sh.ambient, day)                            # S1
 	env.glow_intensity = base.glow + 0.55 * lamps
-	env.tonemap_exposure = lerpf(1.25, 1.0, day)
+	env.tonemap_exposure = lerpf(1.25, 1.0, day) * float(sh.get("bright", 1.0))         # LOOK4
 
 	var lamp_mat: StandardMaterial3D = mats["lamp"]
 	lamp_mat.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
@@ -1060,7 +1061,6 @@ func _apply_lighting() -> void:
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
 	env.adjustment_saturation = 1.22
-	env.adjustment_contrast = 1.04
 	sun.light_energy = 1.7
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14

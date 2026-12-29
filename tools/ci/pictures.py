@@ -130,6 +130,7 @@ def send(root, cmd, a):
         git('read-tree', '--prefix=beside/godot/', other + ':godot', env=env)
     for src, dst in ((tmp + '/request.sh', '.pictures/request.sh'), (tmp + '/files.tar', '.pictures/files.tar'),
                      (os.path.join(HERE, 'pictures.yml') if os.path.exists(os.path.join(HERE, 'pictures.yml')) else os.path.join(HERE, '../../.github/workflows/pictures.yml'), '.github/workflows/pictures.yml'),
+                     (next(p for p in (os.path.join(HERE, 'godot_pick.sh'), os.path.join(HERE, '../run/godot_pick.sh')) if os.path.exists(p)), 'tools/run/godot_pick.sh'),
                      (os.path.join(HERE, 'pictures_there.sh'), 'tools/ci/pictures_there.sh')):
         git('update-index', '--add', '--cacheinfo', '100644,%s,%s' % (git('hash-object', '-w', src), dst), env=env)
     tree = git('write-tree', env=env); url = 'origin'

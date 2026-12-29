@@ -214,7 +214,12 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **DAYEND1, v1.530:** The game stood still for 0.1 to 0.3 seconds each evening in a big town. Now under a tenth of a second, and nothing you count has changed.
 - **S2, v1.531:** Nothing changes in the game. The two biggest files of code are now eight, one subject each, so that jobs beside each other clash less.
 - **S2, v1.532:** Nothing changes in the game. The six biggest files of code are split by subject now. This is the last version for Godot 4.7.2.
-- Where it is: v1.532 is out, the last for Godot 4.7.2; FOOD1 (second half) waits for Adam, PC tests 017 to 022 for his PC. At work: K6, the move to Godot 4.8 (side branch wt-engine, report docs/reports/godot-4.8.md).. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **K6, v1.533:** Open the game with Godot 4.8 from now on. It looks and plays the same. The first start prepares all pictures again: some minutes, once.
+- **REV1, v1.534:** A fresh helper played the 28 versions of 28 December together. Four plain faults are mended.
+- **HC2, v1.535:** Dockworkers push an upright wooden sack truck in place of the big hand cart. Still 5 a trip, still no steps.
+- **LOOK4, v1.536:** The light panel has morning, noon and late, each with ten sliders. Nothing changes until you move one.
+- **TH1, v1.537:** You choose how high a terrace is, see it on the hill first, and can change one that stands.
+- Where it is: At work (docs/job-log/running.md): ST2 (stairs he shapes, then ST3 and ST4), SURF1. FOOD1 (second half) waits for Adam. PC tests 017 to 026 are back in Rio-reference and are being worked out.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
