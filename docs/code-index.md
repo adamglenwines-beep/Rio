@@ -6524,40 +6524,40 @@ godot/scripts/save_game.gd:336 static func take_pending(field: Node) -> bool
 ```
 
 ## godot/scripts/sea.gd
-31.0 KB, 713 lines. The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
+33.1 KB, 754 lines. The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
 ```
-godot/scripts/sea.gd:54 static func numbers() -> Dictionary
-godot/scripts/sea.gd:63 static func calmer() -> Dictionary
-godot/scripts/sea.gd:69 static func bend(p: Vector2) -> Vector2
-godot/scripts/sea.gd:79 static func now() -> float
-godot/scripts/sea.gd:84 static func still() -> bool
-godot/scripts/sea.gd:89 static func pace(was: float, stop: bool, delta: float, eases: float) -> float
-godot/scripts/sea.gd:94 static func going() -> float
-godot/scripts/sea.gd:98 static func step() -> float
-godot/scripts/sea.gd:103 static func beat(delta: float) -> void
-godot/scripts/sea.gd:110 static func tick(delta: float) -> void
-godot/scripts/sea.gd:118 func setup(m: ShaderMaterial, y: float) -> void
-godot/scripts/sea.gd:152 func set_waves() -> void
-godot/scripts/sea.gd:230 func set_shore(img: Image, rect: Vector4) -> void
-godot/scripts/sea.gd:236 func add_float(node: Node3D, half_len: float, half_wid: float) -> void
-godot/scripts/sea.gd:250 static func hull_kind(node: Node3D) -> int
-godot/scripts/sea.gd:277 static func hull_shape(boat: Node3D) -> Dictionary
-godot/scripts/sea.gd:349 static func lies(b: Basis) -> Vector2
-godot/scripts/sea.gd:354 func _feed_hulls() -> void
-godot/scripts/sea.gd:395 func set_float_base(node: Node3D, base: Transform3D) -> void
-godot/scripts/sea.gd:404 static func tied(node: Node3D) -> bool
-godot/scripts/sea.gd:412 func set_float_sway(node: Node3D, sway: Vector2) -> void
-godot/scripts/sea.gd:420 func set_float_dry(node: Node3D, dry: float) -> void
-godot/scripts/sea.gd:428 func set_float_lean(node: Node3D, lean: float) -> void
-godot/scripts/sea.gd:436 func calm_at(p: Vector2) -> float
-godot/scripts/sea.gd:451 func highest_at(p: Vector2) -> float
-godot/scripts/sea.gd:464 func height_at(p: Vector2, t := -1.0, drawn := true) -> float
-godot/scripts/sea.gd:505 func _numbers_now() -> void
-godot/scripts/sea.gd:520 func drawn_square(p: Vector2) -> float
-godot/scripts/sea.gd:536 func _process(_delta: float) -> void
-godot/scripts/sea.gd:542 func _all_afloat(_delta: float) -> void
-godot/scripts/sea.gd:626 func _follow_camera() -> void
-godot/scripts/sea.gd:652 static func _grid(m: Dictionary) -> ArrayMesh
+godot/scripts/sea.gd:58 static func numbers() -> Dictionary
+godot/scripts/sea.gd:67 static func calmer() -> Dictionary
+godot/scripts/sea.gd:73 static func bend(p: Vector2) -> Vector2
+godot/scripts/sea.gd:83 static func now() -> float
+godot/scripts/sea.gd:88 static func still() -> bool
+godot/scripts/sea.gd:93 static func pace(was: float, stop: bool, delta: float, eases: float) -> float
+godot/scripts/sea.gd:98 static func going() -> float
+godot/scripts/sea.gd:102 static func step() -> float
+godot/scripts/sea.gd:107 static func beat(delta: float) -> void
+godot/scripts/sea.gd:114 static func tick(delta: float) -> void
+godot/scripts/sea.gd:122 func setup(m: ShaderMaterial, y: float) -> void
+godot/scripts/sea.gd:156 func set_waves() -> void
+godot/scripts/sea.gd:236 func set_shore(img: Image, rect: Vector4) -> void
+godot/scripts/sea.gd:242 func add_float(node: Node3D, half_len: float, half_wid: float) -> void
+godot/scripts/sea.gd:256 static func hull_kind(node: Node3D) -> int
+godot/scripts/sea.gd:283 static func hull_shape(boat: Node3D) -> Dictionary
+godot/scripts/sea.gd:355 static func lies(b: Basis) -> Vector2
+godot/scripts/sea.gd:360 func _feed_hulls() -> void
+godot/scripts/sea.gd:401 func set_float_base(node: Node3D, base: Transform3D) -> void
+godot/scripts/sea.gd:410 static func tied(node: Node3D) -> bool
+godot/scripts/sea.gd:418 func set_float_sway(node: Node3D, sway: Vector2) -> void
+godot/scripts/sea.gd:426 func set_float_dry(node: Node3D, dry: float) -> void
+godot/scripts/sea.gd:434 func set_float_lean(node: Node3D, lean: float) -> void
+godot/scripts/sea.gd:442 func calm_at(p: Vector2) -> float
+godot/scripts/sea.gd:457 func highest_at(p: Vector2) -> float
+godot/scripts/sea.gd:470 func height_at(p: Vector2, t := -1.0, drawn := true) -> float
+godot/scripts/sea.gd:511 func _numbers_now() -> void
+godot/scripts/sea.gd:526 func drawn_square(p: Vector2) -> float
+godot/scripts/sea.gd:542 func _process(_delta: float) -> void
+godot/scripts/sea.gd:548 func _all_afloat(_delta: float) -> void
+godot/scripts/sea.gd:632 func _follow_camera() -> void
+godot/scripts/sea.gd:677 static func _grid(m: Dictionary, coarse := 1.0) -> ArrayMesh
 ```
 
 ## godot/scripts/sea_beds.gd
@@ -8261,7 +8261,7 @@ godot/scripts/voyages.gd:249 static func words(boat: String, cargo: Dictionary, 
 ```
 
 ## godot/scripts/wakes.gd
-11.7 KB, 274 lines. T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
+11.9 KB, 277 lines. T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
 ```
 godot/scripts/wakes.gd:26 func _init(of: Sea) -> void
 godot/scripts/wakes.gd:33 static func on() -> bool
@@ -8276,8 +8276,8 @@ godot/scripts/wakes.gd:129 func _find() -> void
 godot/scripts/wakes.gd:150 func _follow(w: Dictionary, dt: float) -> void
 godot/scripts/wakes.gd:178 func _gap(w: Dictionary) -> float
 godot/scripts/wakes.gd:182 func _draw(w: Dictionary, seen: bool, fresh: bool) -> void
-godot/scripts/wakes.gd:230 func _look_numbers(w: Dictionary) -> void
-godot/scripts/wakes.gd:247 static func _strip() -> ArrayMesh
+godot/scripts/wakes.gd:233 func _look_numbers(w: Dictionary) -> void
+godot/scripts/wakes.gd:250 static func _strip() -> ArrayMesh
 ```
 
 ## godot/scripts/water_build.gd

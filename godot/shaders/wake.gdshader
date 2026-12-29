@@ -41,6 +41,7 @@ uniform float hull_inset = 0.015;
 
 // where the sea's grid lies: its middle (x, z), how far it is stretched, the height of still water
 uniform vec4 grid = vec4(0.0, 0.0, 1.0, 0.0);
+uniform float grid_even = 1.0;                 // SEA5: Sea._even
 uniform vec3 grid_cells = vec3(1.0, 56.0, 1.07);          // water.json rolling.mesh: cell, inner, grow
 
 // the boat, every frame
@@ -102,7 +103,7 @@ vec3 water_at(vec2 p, vec2 eye) {
 	float far = polish_on > 0.5 ? 1.0 - smoothstep(wave_far_from, wave_far_to, length(p - eye)) : 1.0;
 	vec2 g = abs(p - grid.xy) / grid.z;
 	float gd = max(g.x, g.y);
-	float sp = (gd < grid_cells.y ? grid_cells.x : grid_cells.x + (gd - grid_cells.y) * (grid_cells.z - 1.0)) * grid.z;
+	float sp = (gd < grid_cells.y ? grid_cells.x : grid_cells.x + (gd - grid_cells.y) * (grid_cells.z - 1.0)) * grid_even;
 	vec3 r = vec3(0.0);
 	for (int s = 0; s < 5; s++) {
 		float calm = mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, shore(q))) * far * left(q);

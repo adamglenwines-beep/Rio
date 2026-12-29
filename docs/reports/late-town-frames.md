@@ -94,6 +94,20 @@ The card's time for a picture at High in the made town `late`, in ms.
 
 So Godot 4.8 is no longer the slower one. A shadow picture half as fine would save about 1.6 more at the usual height and 2.6 close by, but shows (a choice for Adam, not in the game).
 
+## The lighter sea (SEA5, tests 046 and 050, his PC, 29 December 2026)
+The card's time for a picture at High in the made town `late`, in ms: v1.537 against the same with the lighter sea.
+
+| | before | after |
+|---|---|---|
+| usual height, 60 m | 43.4 | **41.1** |
+| close by, 22 m | 36.4 | **32.1** |
+| beside the water, 22 m | 37.7 | **36.0** |
+| from high up, 120 m | 50.2 | **44.4** |
+| over open water, 120 m | 46.1 | **39.4** |
+| right out, 1500 m, no sea chart | 53.8 | **26.3** |
+
+Most of it comes from bigger triangles far off (3.2 at 120 m, 10 right out) and from painting the sea last (2.4 close by). The softer shadows of v1.539 come on top of this.
+
 ## Best first
 
 | | Step | Brings | What he would see | How sure |

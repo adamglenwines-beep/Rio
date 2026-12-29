@@ -223,7 +223,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **EDGE1, v1.539:** High's softest shadow edges ask less of the graphics card and look the same.
 - **CHART1, v1.540:** Zoomed far out, the picture becomes an old sea chart with your towns and boats on it.
 - **ST4, v1.541:** Stairs can have an arch, a lamp, a small shrine and flower pots, each on or off by itself.
-- Where it is: At work (docs/job-log/running.md): ST3 (spiral stairs and steepness, being joined), SEA5 and GROUND5 (being timed on his PC), CHART2, BOOK1 (the town's book). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **SEA5, v1.542:** The sea costs the graphics card less from every height and looks the same.
+- Where it is: At work (docs/job-log/running.md): ST3 (spiral stairs and steepness, being joined), GROUND5 (being timed on his PC), CHART2 (in its checks), BOOK1 (the town's book). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
