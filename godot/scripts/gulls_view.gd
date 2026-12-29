@@ -31,6 +31,8 @@ var _perches_t := 0.0
 var _seats := []                          # which places are to be looked at next: [key, Callable]
 var _watch := 0
 var _pic := 0
+var _solid := 0
+var _sit_t := 0.0
 static var _tips := {}                    # a mesh -> its highest spots
 
 
@@ -121,6 +123,8 @@ func _all(delta: float) -> void:
 		if _seen or not rules.birds.is_empty():
 			clear()
 		return
+	if rules.birds.is_empty() and not Gulls.by_day(f.live_hour()):
+		return
 	var jumped := _eye.distance_to(eye) > 60.0
 	_eye = eye
 	if jumped:
@@ -200,20 +204,19 @@ func _boats(mid: Vector3) -> void:
 	# what else floats near by
 	_near_boats = []
 	if sea != null and not (_flock.is_empty() and rules.birds.is_empty()):
+		var few: Array = rules.perches.values().map(func(P): return Vector2(P.at.x, P.at.z))
 		var mids: Array = _flock.values().map(func(e): return e.at if e.has("at") else Vector2(e.node.position.x, e.node.position.z))
-		for k in rules.perches:
-			mids.append(Vector2(rules.perches[k].at.x, rules.perches[k].at.z))
 		for q in sea.floats:
 			if not is_instance_valid(q.node) or float(q.half_len) < 1.5 or not q.node.is_visible_in_tree():
 				continue
 			var at := Vector2(q.base.origin.x, q.base.origin.z)
-			for w in mids:
-				if at.distance_squared_to(w) < 2000.0:
-					var kind := BigBoats.kind_of(q.node)
-					if kind.contains("gozzo"):
-						kind = "gozzo" if f.boats_node.is_ancestor_of(q.node) else "gozzo_sail"
-					_near_boats.append([q, kind if Gulls.cfg.keep.has(kind) else "other", at])
-					break
+			if mids.any(func(w): return at.distance_squared_to(w) < 2000.0) or few.any(func(w): return at.distance_squared_to(w) < 260.0):
+				var kind := BigBoats.kind_of(q.node)
+				if kind.contains("gozzo"):
+					kind = "gozzo" if f.boats_node.is_ancestor_of(q.node) else "gozzo_sail"
+				_near_boats.append([q, {"at": at, "was": at, "bow": Vector2(q.base.basis.z.x, q.base.basis.z.z).normalized(), "kind": kind if Gulls.cfg.keep.has(kind) else "other", "free": 2.0, "moved": false}])
+	rules.solids = _near_boats.map(func(q): return q[1])
+	_solid = 0
 
 
 ## Every picture: where those boats are now, and how fast they go.
@@ -245,13 +248,18 @@ func _tell(dt: float, _delta: float) -> void:
 			O.at = at
 		O["F"] = {"at": at, "vel": O.vel, "bow": Vector2(t.basis.z.x, t.basis.z.z).normalized(), "kind": e.kind, "n": e.n, "side": _free_side(e.node)}
 		rules.flocks[key] = O.F
-	rules.solids = []
-	for q in _near_boats:
+	# the boats near by: a third of them each picture (none goes more than a hand's breadth meanwhile)
+	_solid = (_solid + 1) % 3
+	for i in range(_solid, _near_boats.size(), 3):
+		var q: Array = _near_boats[i]
 		if is_instance_valid(q[0].node):
 			var t: Transform3D = q[0].base
-			var at := Vector2(t.origin.x, t.origin.z)
+			var S: Dictionary = q[1]
+			S.at = Vector2(t.origin.x, t.origin.z)
+			S.bow = Vector2(t.basis.z.x, t.basis.z.z).normalized()
+			S.moved = S.at.distance_squared_to(S.was) > 0.05
 			var side := _free_side(q[0].node)
-			rules.solids.append({"at": at, "bow": Vector2(t.basis.z.x, t.basis.z.z).normalized(), "kind": q[1], "free": side if side != 0.0 else 2.0, "moved": at.distance_to(q[2]) > 0.3})
+			S.free = side if side != 0.0 else 2.0
 	if _own.size() > 60:
 		_own = {}
 
@@ -338,12 +346,20 @@ func _perches(mid: Vector3, delta: float) -> void:
 	if _todo.is_empty() and not _seats.is_empty():
 		var s: Array = _seats.pop_front()
 		_asked[s[0]] = (s[1] as Callable).call()
-	var hour: float = f.live_hour()
-	rules.perches = {}
-	for k in _asked:
-		for P in _asked[k]:
-			if rules.perches.size() < int(Gulls.cfg.sit.most) and Gulls.about(hour, float(P.own)) and (not P.has("house") or _stands_yet(P)):
-				rules.perches[P.key] = P
+	_sit_t -= delta
+	if _sit_t <= 0.0:
+		_sit_t = 0.5
+		var hour: float = f.live_hour()
+		rules.perches = {}
+		for k in _asked:
+			for P in _asked[k]:
+				if rules.perches.size() < int(Gulls.cfg.sit.most) and Gulls.about(hour, float(P.own)):
+					rules.perches[P.key] = P
+					if P.has("roof") and _stands_yet(P):
+						_on_tiles(P)
+	for k in rules.perches.keys():
+		if rules.perches[k].has("house") and not _stands_yet(rules.perches[k]):
+			rules.perches.erase(k)
 	# somebody comes by, or a boat: one of those that sit is asked, every fourth picture
 	_pic = (_pic + 1) % 4
 	if rules.birds.size() > 0 and _pic == 0:
@@ -471,20 +487,27 @@ func _on_roof(h: Dictionary, n: Node3D) -> Array:
 	var at := a.lerp(b, u if rng.randf() < 0.5 else 1.0 - u)
 	if a.distance_to(b) < 2.0:
 		at = a
-	var tiles: MeshInstance3D = n.find_child("RoofTilesNear", true, false)
 	var pot: MeshInstance3D = n.find_child("Chimney", true, false)
 	if pot != null and Vector2(pot.position.x, pot.position.z).distance_to(Vector2(at.x, at.z)) < 0.9:
 		at = a if a.distance_to(pot.position) > b.distance_to(pot.position) else b
-	var top := at.y
-	if tiles != null and tiles.mesh != null:                       # on the ridge tiles as they are drawn
-		var T := tiles.mesh.generate_triangle_mesh()
-		var hit: Dictionary = T.intersect_ray(Vector3(at.x, at.y + 3.0, at.z), Vector3.DOWN) if T != null else {}
-		if not hit.is_empty() and absf(hit.position.y - at.y) < 0.5:
-			top = hit.position.y
-	var P := _pick([far.global_transform * Vector3(at.x, top, at.z)], 1, h.m, h.m)
+	var P := _pick([far.global_transform * (at + Vector3(0, 0.13, 0))], 1, h.m, h.m)
 	for e in P:
 		e["house"] = n
+		e["roof"] = far.global_transform * at
 	return P
+
+
+## On the ridge tiles as they are drawn: those are made only when the camera comes near (roof_tiles.gd), so this is asked again until they are there.
+func _on_tiles(P: Dictionary) -> void:
+	var tiles: MeshInstance3D = P.house.find_child("RoofTilesNear", true, false)
+	if tiles == null or tiles.mesh == null:
+		return
+	var at: Vector3 = tiles.global_transform.affine_inverse() * (P.roof as Vector3)
+	P.erase("roof")
+	var T := tiles.mesh.generate_triangle_mesh()
+	var hit: Dictionary = T.intersect_ray(at + Vector3(0, 3, 0), Vector3.DOWN) if T != null else {}
+	if not hit.is_empty() and absf(hit.position.y - at.y) < 0.5:
+		P.at.y = (tiles.global_transform * (hit.position as Vector3)).y
 
 
 ## The highest spots of a mesh (its corners within 2 cm of the top, those within 30 cm of each other as one).

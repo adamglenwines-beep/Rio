@@ -65,7 +65,9 @@ func _follow(kind: String, speed: float, times: float) -> void:
 	for i in 30 * 120:
 		at += Vector2(0, speed) * dt
 		R.flocks = {"b": _flock(at, Vector2(0, speed), 6, kind)}
-		R.solids = [{"at": at, "bow": Vector2(0, 1), "kind": kind, "free": 1.0}]
+		if R.solids.is_empty():
+			R.solids = [{"at": at, "bow": Vector2(0, 1), "kind": kind, "free": 1.0}]
+		R.solids[0].at = at                                     # (always the same one, as gulls_view.gd has it)
 		R.step(dt)
 		for b in R.birds:
 			if b.fade <= 0.0:

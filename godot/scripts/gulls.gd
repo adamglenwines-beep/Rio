@@ -10,7 +10,7 @@ extends RefCounted
 ## Told from outside:
 ##   flocks   key -> {"at": Vector2, "vel": Vector2 (metres a real second), "bow": Vector2, "kind": as in data keep, "n": how many it should have, "side": where the sail is not (1 port, -1 starboard)}
 ##   perches  key -> {"at": Vector3 (where the feet stand), "from": Vector3 (a free spot in the air to come from), "yaw"}
-##   solids   [{"at": Vector2, "bow": Vector2, "kind"}]: boats near by
+##   solids   [{"at": Vector2, "bow": Vector2, "kind", "free": the side of the mast without a sail (1 port, -1 starboard, 2: no sail is set)}]: boats near by, each the same dictionary from picture to picture
 ##   top      Callable(cell: Vector2i) -> float: how high the highest thing in that square of CELL metres is (-INF: open water); asked once for each square, until new_ground()
 ##   water    Callable(Vector2) -> float: how high the water is there just now
 
@@ -57,6 +57,7 @@ class Bird:
 	var long := 1.0
 	var shade := 0.5
 	var turn := 0
+	var near := []                      # the boats it has to look out for
 
 
 var birds: Array[Bird] = []
@@ -181,38 +182,41 @@ func _corner(c: Vector2i) -> float:
 	return h
 
 
-## Is this spot in a hull, a sail or a mast? The shortest way out of it, to the side or up (zero = it is in none). by: metres of room more.
-func _held(p: Vector3, by := 0.0) -> Vector3:
-	for s in solids:
+## Is this spot in a hull, a sail or a mast? The shortest way out of it, to the side or up (zero = it is in none). by: metres of room more; those: the boats that count (all of them if not given).
+func _held(p: Vector3, by := 0.0, those := solids) -> Vector3:
+	for s in those:
 		var d := Vector2(p.x, p.z) - (s.at as Vector2)
 		if absf(d.x) > 13.0 or absf(d.y) > 13.0:
 			continue
 		var K: Dictionary = cfg.keep.get(s.kind, cfg.keep.other)
 		var bow: Vector2 = s.bow
 		var port := Vector2(bow.y, -bow.x)
+		var along := d.dot(bow)
+		var across := d.dot(port)
 		var r := float(K.sail[0]) + by
 		if p.y < float(K.sail[1]) + by and float(K.sail[0]) > 0.0:
-			var m := d - bow * float(K.mast)
-			var far := m.length()
-			if far < r:
-				var up := float(K.sail[1]) + by - p.y
-				var out := r - far
-				var way := (m / far if far > 0.01 else port) * out
-				var free := float(s.get("free", 0.0))                # beside the mast on the side where the sail is not there is room, from 5.5 metres up (2: no sail is set, both sides)
-				if free != 0.0:
-					var beside := m.dot(port)
-					if free == 2.0:
-						free = 1.0 if beside >= 0.0 else -1.0
-					var free_way := port * free * maxf(0.0, 1.7 + by * 0.3 - beside * free)
-					var there := Vector3(free_way.x, maxf(0.0, 5.5 - p.y), free_way.y)      # (into that room, by the shortest way)
-					if there == Vector3.ZERO:
-						continue
-					if there.length() < minf(up, out):
-						return there
-				return Vector3(0, up, 0) if up < out else Vector3(way.x, 0, way.y)
+			var up := float(K.sail[1]) + by - p.y
+			var free := float(s.get("free", 0.0))
+			if free == 2.0:                                         # no sail is set: the yard lies over the boat's middle line
+				var c := 1.5 + by * 0.4 - absf(across)
+				if c > 0.0 and absf(along) < r + 1.0:
+					var way := port * c * (1.0 if across >= 0.0 else -1.0)
+					return Vector3(0, up, 0) if up < c else Vector3(way.x, 0, way.y)
+			else:
+				var m := d - bow * float(K.mast)
+				var far := m.length()
+				if far < r:
+					var out := r - far
+					var way := (m / far if far > 0.01 else port) * out
+					if free != 0.0:                                     # beside the mast on the side where the sail is not there is room, from 5.5 metres up
+						var free_way := port * free * maxf(0.0, 1.7 + by * 0.3 - m.dot(port) * free)
+						var there := Vector3(free_way.x, maxf(0.0, 5.5 - p.y), free_way.y)      # (into that room, by the shortest way)
+						if there == Vector3.ZERO:
+							continue
+						if there.length() < minf(up, out):
+							return there
+					return Vector3(0, up, 0) if up < out else Vector3(way.x, 0, way.y)
 		if p.y < float(K.hull[2]) + by:
-			var along := d.dot(bow)
-			var across := d.dot(port)
 			var a := float(K.hull[0]) + by - absf(along)
 			var c := float(K.hull[1]) + by - absf(across)
 			if a > 0.0 and c > 0.0:
@@ -291,6 +295,7 @@ func _new(key: String, no: int) -> Bird:
 	b.phase = b.rng.randf()
 	b.shade = b.rng.randf()
 	b.turn = no
+	b.near = solids
 	b.glide = b.rng.randf_range(0.5, cfg.fly.rest[1])
 	return b
 
@@ -474,7 +479,7 @@ func _point(b: Bird, F: Dictionary) -> void:
 		var q := mid + Vector2.from_angle(a) * lerpf(G.round[0], G.round[1], pow(b.rng.randf(), 1.3))
 		var y := lerpf(G.high[0], G.high[1], pow(b.rng.randf(), 1.4))
 		var h := low(F.at + q)
-		var worse := maxf(0.0, h + 1.0 - y)
+		var worse := maxf(0.0, h + 1.0 - y) + (3.0 if _held(Vector3(F.at.x + q.x, y, F.at.y + q.y), 0.5) != Vector3.ZERO else 0.0)
 		if worse < least:
 			least = worse
 			best = Vector3(q.x, maxf(y, h + 1.0), q.y)
@@ -594,6 +599,8 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 		b.lean = b.sense * 0.6
 		b.want_y = b.pos.y
 	var dir := Vector2(sin(b.yaw), cos(b.yaw))
+	if b.turn % 5 == 0:                                        # (the boats it could come to in the next seconds)
+		b.near = solids.filter(func(s): return absf(s.at.x - at.x) < 30.0 and absf(s.at.y - at.y) < 30.0)
 	if b.mode == "touch":
 		return
 	for s: float in [0.45, 1.0, 1.7]:
@@ -602,7 +609,7 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 		if b.mode != "dip":
 			var h := low(p) + 0.8
 			b.want_y = maxf(b.want_y, h)
-		var out := _held(Vector3(p.x, y, p.y), 1.4)
+		var out := _held(Vector3(p.x, y, p.y), 1.4, b.near)
 		if out != Vector3.ZERO:
 			if out.y > 0.0:                                         # (over it is the shorter way)
 				b.want_y = maxf(b.want_y, y + out.y + 0.6)
@@ -615,7 +622,9 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 
 ## Never in a hull, a sail or a mast, whatever it wanted.
 func _hold_off(b: Bird, dt: float) -> void:
-	var out := _held(b.pos)
+	if b.near.is_empty():
+		return
+	var out := _held(b.pos, 0.0, b.near)
 	if out != Vector3.ZERO:
 		pushed += 1
 		b.pos += out.limit_length(maxf(5.0, out.length() * 14.0) * dt)
@@ -670,6 +679,8 @@ func _sit(b: Bird, dt: float) -> void:
 		b.head_t = b.rng.randf_range(cfg.sit.head[0], cfg.sit.head[1])
 		b.head_to = b.rng.randf_range(-1.3, 1.3) if b.rng.randf() < 0.75 else 0.0
 	b.head = move_toward(b.head, b.head_to, dt * 5.0)
+	if perches.has(b.home):                                     # (its ridge has got its real tiles: it stands on those)
+		b.pos.y = move_toward(b.pos.y, perches[b.home].at.y + foot(), dt * 2.0)
 	b.t -= dt
 	if b.t <= 0.0:
 		_rises(b)

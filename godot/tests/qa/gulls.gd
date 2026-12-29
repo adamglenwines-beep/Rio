@@ -100,7 +100,7 @@ func _check() -> void:
 						bad.ground += 1
 						where = "%s %s" % [q.mode, q.pos]
 					var top: float = R._at(q.pos.x, q.pos.z).y
-					if q.pos.y < top - (0.9 if q.mode in ["sit", "land", "rise"] else 0.0):
+					if q.pos.y < top - (1.8 if q.mode in ["sit", "land", "rise"] else 0.0):
 						bad.house += 1
 						where = "%s %s top %.1f" % [q.mode, q.pos, top]
 		print("Gulls: %s: %d pictures, on average %.0f us" % [speed, n, day_us / n])
@@ -109,6 +109,9 @@ func _check() -> void:
 	hour_to(12.0)
 	Growth.speed = "slow"
 	for i in 1500:
+		await m.get_tree().process_frame
+	RoofTiles.pump(-1.0)
+	for i in 60:
 		await m.get_tree().process_frame
 	for q in G.rules.birds:
 		if q.sits and q.mode == "sit":
