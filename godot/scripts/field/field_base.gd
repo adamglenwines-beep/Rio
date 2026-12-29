@@ -258,7 +258,6 @@ var _ways_wanted := []
 @abstract func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary
 @abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
-@abstract func spots_stale() -> Array
 @abstract func pad_stairs(s: Dictionary) -> Array
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array

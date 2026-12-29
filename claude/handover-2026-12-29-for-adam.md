@@ -404,9 +404,9 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
-- **Found by the newcomers, about rules, not mended:** the first day's food number is an estimate and can jump to 0% until the first sunrise. When a town reaches level 2, selling at the maker's door stops at once, so food and firewood can fall just then. The price of a home is not told when plots are approved.
-- **Cottages above level 2 (seen, not changed):** the rules say that cottages stop at level 2, but that seems to count only while they get their water from a cistern. In a test town one goes from 3 to 4: the town pays, and the cottage looks no different. Should they always stop at 2?
-- **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). All four got stuck at the very first step, because the goal box names the wrong tool. **May I mend that, and let the goal box speak of what the town lacks instead of lemons?** Nothing is built for it.
+- **Found by the newcomers, about rules:** the first day's food number is being mended (GOAL1). When a town reaches level 2, selling at the maker's door stops at once: **only the town's own card says so** ("From the next town level they buy at market: build ... first"), no message and no goal does. The price of a home is told when GOAL1 is out.
+- **Cottages above level 2:** you said they always stop at 2: job COT2, with the two views of how far water reaches.
+- **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). **You said yes to the goal box, the wood and the first day's food number (30 Dec, morning): job GOAL1.**
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 - **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
