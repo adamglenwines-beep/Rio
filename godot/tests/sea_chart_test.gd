@@ -111,5 +111,86 @@ func _initialize() -> void:
 				land += int(d > 0.0)
 				wrong += int((p.b > 0.5) != (d > 0.0))
 		ok(wrong == 0 and land > 50, "%s: the drawn coast is the game's coast (%d of its spots are wrong: run tools/seachart/draw_chart.py)" % [s.name, wrong])
+	_beasts(r)
 	print("sea chart test: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)
+
+
+## CHART3: the monsters and pictures of the open sea.
+func _beasts(sheet: Rect2) -> void:
+	var B: Dictionary = Rules.cfg.beasts
+	var isles := []
+	var coast := []                                            # points of every coast of the sea
+	for s in Island.isles:
+		var reach := 0.0
+		for z in range(0, int(s.n), 6):
+			for x in range(0, int(s.n), 6):
+				var d := float(s.sd[z * int(s.n) + x])
+				if d > 0.0 and d < 12.0:
+					var p := Vector2(x, z) * float(s.cell) - Vector2.ONE * float(s.half)
+					reach = maxf(reach, p.length())
+					coast.append(p + s.at)
+		isles.append({"name": str(s.name), "at": s.at, "reach": reach, "known": str(s.name) == "capraia"})
+	# the free spots are free
+	var wrong := 0
+	for q in Rules.spots:
+		var p := Vector2(q[0], q[1])
+		wrong += int(coast.any(func(c): return c.distance_to(p) < float(q[2]) - 9.0) or not sheet.grow(1.0 - float(q[2])).has_point(p))
+	ok(Rules.spots.size() > 200 and wrong == 0, "%d of %d free spots are not free: run tools/seachart/draw_chart.py spots" % [wrong, Rules.spots.size()])
+	# each drawing fills the part of its room that the numbers say
+	var im: Image = (load("res://ui/seachart/beasts.png") as Texture2D).get_image()
+	if im.is_compressed():
+		im.decompress()
+	var w := im.get_width() / 4
+	var h := im.get_height() / 2
+	ok(B.boxes.size() == int(B.monsters) + int(B.friends) and B.boxes.size() <= 8, "a box for every drawing")
+	for i in B.boxes.size():
+		var u := im.get_region(Rect2i(w * (i % 4), h * (i / 4), w, h)).get_used_rect()
+		var b: Array = B.boxes[i]
+		ok(absf(u.position.x - b[1] * w) < 3 and absf(u.position.y - b[2] * h) < 3 and absf(u.end.x - b[3] * w) < 3 and absf(u.end.y - b[4] * h) < 3, "%s fills %s of its room" % [b[0], u])
+	var m := Rules.beast_box(0, true, 1.0)
+	var o := Rules.beast_box(0, false, 1.0)
+	ok(is_equal_approx(m.position.x, -o.end.x) and is_equal_approx(m.size.x, o.size.x), "looked at in a mirror")
+	# many games, with towns and routes anywhere
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var kinds := {}
+	var few := 0
+	var bad := 0
+	var games := 60
+	for g in games:
+		var towns := []
+		for k in rng.randi_range(0, 6):
+			towns.append({"at": coast[rng.randi() % coast.size()], "reach": rng.randf_range(120.0, 260.0)})
+		var ways := []
+		for k in towns.size() - 1:
+			ways.append(PackedVector2Array([towns[k].at, (towns[k].at + towns[k + 1].at) * 0.5 + Vector2(rng.randf_range(-60, 60), rng.randf_range(-60, 60)), towns[k + 1].at]))
+		var list := Rules.beasts(g + 1, isles, ways, towns)
+		few += int(list.filter(func(b): return str(b.id).begins_with("monster")).size() < isles.size() - 1)
+		for b in list:
+			kinds[b.cell] = true
+			bad += int(coast.any(func(c): return c.distance_to(b.at) < b.room - 6.0))
+			bad += int(ways.any(func(q): return Rules.near_way(b.at, q) < b.room))
+			bad += int(list.any(func(q): return q.id != b.id and q.at.distance_to(b.at) < q.room + b.room))
+	ok(bad == 0, "nothing lies on a coast, a route or another (%d)" % bad)
+	ok(few <= games / 20, "beside every island nobody has been to there is a monster (%d of %d games lack one)" % [few, games])
+	ok(kinds.size() == B.boxes.size(), "all drawings are used: %s" % [kinds.keys()])
+	# the same game, the same ones; charting one island changes nothing for the others
+	var a := Rules.beasts(77, isles, [], [])
+	ok(str(a) == str(Rules.beasts(77, isles, [], [])) and str(a) != str(Rules.beasts(78, isles, [], [])), "a game always has the same, another game others")
+	var less := isles.duplicate(true)
+	less[1].known = true
+	var c := Rules.beasts(77, less, [], [])
+	ok(c.size() == a.size() - 1 and not c.any(func(b): return b.id == "monster " + str(less[1].name)), "charted: its monster is gone")
+	ok(c.filter(func(b): return str(b.id).begins_with("friend")).map(func(b): return b.at) == a.filter(func(b): return str(b.id).begins_with("friend")).map(func(b): return b.at), "and the friends stay where they are")
+	ok(c.all(func(b): return a.any(func(q): return q.id == b.id and q.cell == b.cell)), "and the others are who they were")
+	for s in less:
+		s.known = true
+	ok(Rules.beasts(77, less, [], []).size() == int(B.friends), "everything charted: only the friends")
+	# lines and boxes
+	var box := Rect2(0, 0, 10, 10)
+	ok(Rules.crosses(Vector2(-5, 5), Vector2(15, 6), box) and Rules.crosses(Vector2(2, 2), Vector2(3, 3), box) and not Rules.crosses(Vector2(-5, 5), Vector2(-1, 5), box) and not Rules.crosses(Vector2(-5, 12), Vector2(12, 11), box) and not Rules.crosses(Vector2(8, -5), Vector2(15, 4), box), "a line over a box")
+	# its number is in the save's part of the game
+	Chart.beasts = 9
+	Chart.reset("capraia")
+	ok(Chart.beasts == 0, "a new game gets a new number")
