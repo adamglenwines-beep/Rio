@@ -39,7 +39,7 @@
   },
   "mend_why": {
    "about": "FIX1 (28 Dec 2026): families go without, but there is nothing to build or add for it: the reason that stands beside 'Short by' then. served = they have bought it since the day was written down; the lines with a number are small ones under it. enough / makers (REV1): the makers there are can make what the families use up; makers = but on the last day less was made than they wanted (a new workshop, or everybody wants one at once).",
-   "served": "They have it by now", "new": "They moved in today", "other_food": "Other food was left over", "food_left": "Food was left over", "crates": "%d crates last night", "little_food": "Too little food is made", "enough_for": "Enough for %d of %d families",
+   "served": "They have it by now", "other_food": "Other food was left over", "food_left": "Food was left over", "crates": "%d crates last night", "little_food": "Too little food is made", "enough_for": "Enough for %d of %d families",
    "enough": "Enough is made", "makers": "There are enough makers", "came": "Too little came in", "on_stalls": "It lies on the stalls", "none_left": "None left on the stalls"
   },
   "mend_by": {
@@ -79,7 +79,7 @@
    "hover": {"lasts": "Lasts", "days": "%d days", "day": "1 day", "days_plus": "%d+ days", "under_day": "Under a day", "unused": "Nobody uses it", "stopped": "A maker stands idle", "short": "%d families without", "want": "Want it", "got": "Got it", "a_week": "A day, on average", "span": "In %d days", "last": "Last day", "own": "By the makers", "porter": "By porters", "mule": "By mule", "cart": "By cart", "waited": "Still waiting", "road": "On the way", "stock": "In store now", "missed": "Missed", "taken": "Taken", "never": "Never spoils", "keeps": "Keeps %d days", "keeps_one": "Keeps one day", "auto": "Stops by itself at", "from": "From"}
   },
   "house": {
-   "level": "Level %d", "less_rent": "Without it %d coin less rent", "stays": "Needed for Level %d", "nobody": "No family yet", "market": "Market", "town": "Town", "next": "New needs at level %d", "up": "Upgrade to Level %d", "top": "Top level", "building": "Level %d: %d hours", "waits": "Level %d: goods on the way",
+   "level": "Level %d", "less_rent": "Without it %d coin less rent", "stays": "Needed for Level %d", "nobody": "No family yet", "market": "Market", "town": "Town", "next": "New needs at level %d", "up": "Upgrade to Level %d", "top": "Top level", "building": "Level %d: %d hours", "waits": "Level %d: waiting for goods",
    "need": "Need", "have": "Have", "came": "Here", "families": "Families", "a_day": "%s a day", "a_week": "%s a week", "boatyard": "Boatyard", "berth": "Deep berth", "kinds": "Kinds of food", "boat": "Free %s",
    "auto_level": "Every Level %d house by itself", "auto": "Every house by itself", "call_off": "Call it off", "no_look": "Not looked at yet",
    "home": "At home", "today": "Eaten today", "own": "Own catch", "never": "Nothing yet", "metres": "%d m", "walk": "Walk %d, most %d", "no_way": "No way", "rain": "Rainwater", "build": "Build %s", "hungry": "Hungry", "last": "The last one",

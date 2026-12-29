@@ -571,8 +571,9 @@ func _fill_state() -> void:
 	CardKit.label(r, words, 27, "800", c if asked or gone else "ink").name = "Words"
 
 
-## Does what is stored grow or fall ("grows", "falls", "even")? On average over so many weeks. WHY2: 1 = the week whose numbers stand in the list beside it ("The stock falls" stood beside "made 9, used 5", for a building bought two weeks before).
-func verdict(ids: Array, days := 1) -> String:
+## Over the weeks shown: does what is stored grow or fall? ("grows", "falls", "even")
+func verdict(ids: Array) -> String:
+	var days := int(Records.cfg.spans[span].days)
 	var up := ProdFacts.a_day(ids, good, "made", days)
 	var down := ProdFacts.a_day(ids, good, "taken", days)
 	return "grows" if up > down * 1.08 + 0.3 else ("falls" if down > up * 1.08 + 0.3 else "even")
@@ -592,7 +593,7 @@ func _said_good(v: VBoxContainer, ids: Array, O: Dictionary) -> void:
 			sum += x
 		CardKit.fact(v, "", say(k), LineChart._num(sum / maxf(1.0, float(O.n))))
 	if Records.is_stored(good):
-		CardKit.label(v, say(verdict(ids, int(Records.cfg.spans[span].days))), 20, "700")
+		CardKit.label(v, say(verdict(ids)), 20, "700")
 	if float(R.asked) > 0.0:
 		CardKit.rule(v)
 		_said_need(v)
