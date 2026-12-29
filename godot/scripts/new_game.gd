@@ -22,6 +22,7 @@ static func forget() -> void:
 	Trades.reset()
 	Records.reset()
 	TownBook.reset()                                          # BOOK1
+	TownWindow.reset()                                        # WINDOW1
 	Routes.reset()
 	Voyages.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted

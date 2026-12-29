@@ -40,7 +40,8 @@ They are only on your PC, not on GitHub.
 3. Copy the folder **saves** to a USB stick or a cloud drive. Put the date in the copy's name.
 
 `1.save` to `10.save` are your ten slots; `auto.save` is the autosave, written over at every sunrise.
-To put a town back: close the game and copy its file into `saves` again.
+To put a town back: close the game and copy its file into `saves` again. Copy the folder `drawings` (it is inside `saves`)
+back too: the drawings of the town's book lie there. So with the folder `windows` beside it: the pictures from your towns' windows. They are plain .jpg files; open or copy them as you like.
 
 ## 2. Changing the game yourself
 
@@ -174,4 +175,4 @@ The rules that matter most (all are in `CLAUDE.md`):
 | `claude` | plans and handovers |
 | `docs/art-guide` | how things should look, in pictures |
 | `src`, `index.html` | the old browser game; leave it |
-| `%APPDATA%\Godot\app_userdata\Borgo Godot Test` | **on your PC only:** `saves`, `fault_reports`, `freeze_logs` |
+| `%APPDATA%\Godot\app_userdata\Borgo Godot Test` | **on your PC only:** `saves`, `books` (the town's book, to print), `fault_reports`, `freeze_logs` |
