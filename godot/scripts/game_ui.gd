@@ -36,7 +36,7 @@ var cards_open := false                 # F3: its cards are showing (they close 
 var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
-var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
+var goal_next: Label
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -81,7 +81,7 @@ static func icon(name: String) -> Texture2D:
 				icon_list[k] = str(d[set_name][k].file)
 	if not icon_list.has(name) or not ResourceLoader.exists(icon_list[name]):
 		return null
-	return load(icon_list[name])
+	return preload("res://scripts/pictures_ahead.gd").have(icon_list[name])
 
 
 ## Put a picture on a button: beside the text (top = false) or above it (a card).
@@ -133,13 +133,16 @@ static func panel_style(border := false) -> StyleBoxFlat:
 
 static func style_label(l: Label, kind := "text") -> Label:
 	ready()
+	l.begin_bulk_theme_override()                              # (tool stops: one change of looks, not one after the other: each has the words set again)
 	l.add_theme_color_override("font_color", col(kind if kind != "big" else "heading"))
 	l.add_theme_font_size_override("font_size", int(cfg.sizes[kind if cfg.sizes.has(kind) else "text"]))
+	l.end_bulk_theme_override()
 	return l
 
 
 static func style_button(b: Button, chosen := false) -> Button:
 	ready()
+	b.begin_bulk_theme_override()
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = col("raised_hover" if state == "hover" or state == "pressed" else "raised")
@@ -157,6 +160,7 @@ static func style_button(b: Button, chosen := false) -> Button:
 	b.add_theme_color_override("font_pressed_color", col("heading"))
 	b.add_theme_color_override("font_disabled_color", col("quiet"))
 	b.add_theme_font_size_override("font_size", int(cfg.sizes.text))
+	b.end_bulk_theme_override()
 	b.focus_mode = Control.FOCUS_NONE
 	return b
 
@@ -172,6 +176,7 @@ func _button(parent: Control, text: String, tip: String, action: Callable) -> Bu
 
 func _ready() -> void:
 	ready()
+	preload("res://scripts/sign_font.gd").ready()
 	name = "GameUI"
 	layer = 2
 	_top_bar()
@@ -516,6 +521,10 @@ func _ask_leave(title: String, then: String, slot: String, go: Callable) -> void
 			n += 1
 		if n == 0:
 			field.save_game(to)
+			SaveGame.settle()                                     # (this town is about to go: only when it is written down)
+			if SaveGame.failed:
+				field._save_said(SaveGame.done())
+				return
 		if n <= 1:
 			go.call())
 
@@ -534,9 +543,10 @@ func _goal_card() -> void:
 	box.add_child(goal_head)
 	goal_body = style_label(Label.new(), "text")
 	box.add_child(goal_body)
-	goal_rows = GoalRows.new()
-	goal_rows.ui = self
-	box.add_child(goal_rows)
+	goal_next = style_label(Label.new(), "quiet")
+	goal_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	goal_next.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
+	box.add_child(goal_next)
 	for l in [goal_head, goal_body]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
@@ -840,7 +850,6 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
-	goal_rows.asked = {}
 	production.close()
 	chain.visible = false
 	book.forget()
@@ -1022,6 +1031,32 @@ func _update() -> void:
 	_words_update()
 
 
+## FPS2: the same, when nobody is waiting for it (the rules have gone on, something has been drawn again): a part in each picture, as twice a second. With a tool in the hand or a window
+## open it is all done at once, as before.
+func update_soon() -> void:
+	if not _calm() or not visible or hidden or not field.soon():
+		update.call_deferred()
+		return
+	_more_parts = not _parts_left.is_empty()
+	if not _more_parts:
+		_parts_left = _all_parts()
+
+
+func _calm() -> bool:
+	return not (tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select")
+
+
+func _all_parts() -> Array:
+	_more_parts = false
+	_tick = 0.0
+	return [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+
+
+## The same without asking whether something is open: a tool has just been taken in hand (tool stops).
+func update_parts() -> void:
+	_parts_left = _all_parts()
+
+
 ## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
 func _words_update() -> void:
 	_words_clock()
@@ -1077,7 +1112,7 @@ func _fill_goal() -> void:
 		if int(g.get("reward", 0)) > 0:
 			t += "\nReward: %d coin" % int(g.reward)
 		goal_body.text = t
-	goal_rows.tell()
+	goal_next.text = field.how_to_play()
 
 
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
@@ -1349,14 +1384,16 @@ func _each_picture(delta: float) -> void:
 	_tick += delta
 	if not _parts_left.is_empty():
 		(_parts_left.pop_front() as Callable).call()
+		if _parts_left.is_empty() and _more_parts:              # (asked for once more while it was being done)
+			_parts_left = _all_parts()
 	if _tick > 0.5:
 		_tick = 0.0
-		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+		if not _calm():
 			_parts_left = []
 			update()
 		else:
 			visible = not hidden
-			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+			_parts_left = _all_parts()
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1482,6 +1519,7 @@ func slide_back() -> void:
 	_slid = []
 
 
+var _more_parts := false
 var _parts_left := []                      # FPS2: the parts of the bar and the words that are still to be brought up to date, one in each picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
@@ -1984,24 +2022,16 @@ func _bar_needs() -> void:
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
-		var soon := false
-		var sure := share                                          # (what the note about a fall goes by: a promise that ends is no fall)
-		if str(need) == "food" and share >= 0.0:                   # GOAL1: what lies in the larders counts too; "~" = a part of it is only promised, before the first catch
-			var home: Array = field.food_at_home(Towns.active)
-			share += float(home[0]) / float(_need_count("food")[1])
-			soon = int(home[1]) > 0
-			sure = share - float(home[1]) / float(_need_count("food")[1])
 		var pct := int(round(share * 100.0))
-		var firm := int(round(sure * 100.0))
-		var have := int(round(sure * float(_need_count(str(need))[1])))   # (families that have it: a newcomer without it is no fall)
-		if share >= 0.0 and int(_shares.get(need, 0)) - firm >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
+		var have := int(_need_count(str(need))[0])   # (families that have it: a newcomer without it is no fall)
+		if share >= 0.0 and int(_shares.get(need, 0)) - pct >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
 			var L := WhyGo.need(field, Towns.active, str(need))
 			if not L.is_empty() and not told:                      # (one line at a time: the first of the needs that fell)
 				told = true
-				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), firm, str(L.words)])
-		_shares[need] = firm
+				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), pct, str(L.words)])
+		_shares[need] = pct
 		_shares[str(need) + " n"] = have
-		_bar_set(str(need), "–" if share < 0.0 else "%s%d%%" % ["~" if soon else "", pct], "", "short" if share >= 0.0 and share < float(cfg.low_need) else ("quiet" if soon else "text"))
+		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
 
 
 func _bar_goods() -> void:
@@ -2399,11 +2429,6 @@ func zone_buttons_place() -> void:
 	else:
 		for nm in _zone_group:
 			(_zone_group[nm][0] as Button).visible = false
-	if goal_rows != null and goal_rows.by_hammer != null:      # GOAL1: what the homes take, over the hammer (under it lie the strip and the messages)
-		var pill := goal_rows.by_hammer
-		pill.visible = spot.has("at") and str(spot.what) == "zone"
-		if pill.visible:
-			pill.position = ((spot.at as Vector2) + Vector2(-pill.size.x * 0.5 - 30.0, -float(GoalBox.cfg.pill_up) - pill.size.y * 0.5)).round()
 	for e in _zone_each:
 		var w: Dictionary = field.zd_house_spot(str(e.pid))
 		var show: bool = not w.is_empty()

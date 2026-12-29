@@ -717,8 +717,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   fish stall, which needs a seller from a plain home in reach and feeds only families in
   reach of it.
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
-- **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
-  lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
+- **A short ladder of goals** gives something to aim at and pays a reward.
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
@@ -894,6 +893,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   coast with "Terra incognita". A click on a town flies there, a click on a boat tells its load and its way. It never comes while something
   needs the ground (a tool in hand, a layer on the map). Under it the 3D picture is not drawn at all. Menu, Graphics switches it off.
   Numbers: `sea_chart.json`; the islands' drawings are made from the ground files by `tools/seachart/draw_chart.py`: run it when a coast changes.
+- **Monsters on the sea chart** (CHART3, Adam: "be informed and inspired by old sea charting maps, with illustrations and sea monsters"). Beside
+  each island nobody has been to lies a sea monster, and it goes when the island is charted. Two dolphins, a siren and two heads that blow the winds are
+  always there. Few and well placed; nothing lies under a name, a coast, a course or a ship. A game always has the same ones.
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.
