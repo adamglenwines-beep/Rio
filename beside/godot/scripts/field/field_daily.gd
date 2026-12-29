@@ -1842,4 +1842,5 @@ func family_leaves(tid: int) -> bool:
 	if int(Play.homes[id]) <= 0:
 		Play.homes.erase(id)
 		Play.home_town.erase(id)
+		TownBook.emptied(tid, id, "left")                      # BOOK2
 	return true
