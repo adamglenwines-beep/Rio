@@ -1077,6 +1077,16 @@ func gaps() -> GapTool:                                         # N14, N15: the 
 	return _gaps
 
 
+const DecorTool := preload("res://scripts/decor_tool.gd")
+var _decor: DecorTool = null
+
+
+func decor() -> DecorTool:                                      # DECO1: the decorations round the town
+	if _decor == null:
+		_decor = DecorTool.new(self)
+	return _decor
+
+
 const StairsTool := preload("res://scripts/stairs_tool.gd")
 var _stairs: StairsTool = null
 

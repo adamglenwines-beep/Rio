@@ -63,13 +63,10 @@ func run(main) -> void:
 
 func _until(done: Callable, ms := 90000) -> bool:
 	var t0 := Time.get_ticks_msec()
-	var k := 0
 	while Time.get_ticks_msec() - t0 < ms:
 		if done.call():
 			return true
 		await m.get_tree().process_frame
-		k += 1
-	print("DRAWINGS: waited %d pictures for nothing: he is at '%s', all stands %s, good now %s (view %s, tool %s)" % [k, art.state, Art.all_up(f), Art.good_now(f), f.view, f.tool])
 	return false
 
 
