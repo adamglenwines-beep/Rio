@@ -110,6 +110,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The hills come ready-made (BAKE1):** open a town and take the Cart road tool at once: the colours should be there without a wait.
 - **More kinds of food (FOOD1):** open the card of a fishing house: two or three kinds in the row Food. In a rich old town it can take up to two weeks, because the full larders are eaten first.
 - **Borgo as a program (EXE1):** open <https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777> while signed in to GitHub, go down to "Artifacts" and click **program** (there until 29 March). Right-click the download, "Extract All...", do the same with the zip inside it, open the folder `Borgo`, double-click `Borgo`. The first time Windows asks: "More info", "Run anyway". Your towns are the same ones. GitHub started it on a real Windows without a window: no errors, right folder for the saves. Not yet seen on your screen.
+- **Your guide (GUIDE1):** [docs/guide/README.md](../docs/guide/README.md): playing, copying your towns, 15 numbers to turn, going back a version, what to do when something breaks, starting a new helper. Tried with the test game; not tried on a real Windows or in the real GitHub Desktop.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -395,7 +396,7 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
-- **What should a finished town spend its coin on?** You chose "A, more money" (FOOD1): the coin stays, and what it can buy is a talk for later. Nothing is built for it.
+- **What should a finished town spend its coin on?** (To tame it now: `crowd_extra` in `coin.json`, 0.6 or 0.8 for 0.5; measured with the new food rule: about 18 or 6 coin a day left over, not 27. See your guide.) You chose "A, more money" (FOOD1): the coin stays, and what it can buy is a talk for later. Nothing is built for it.
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
@@ -503,6 +504,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.556 | BAKE1 | Opus 5.6, medium | 6 / 54 | 1.0 | 1 | 249,000 |
 | v1.557 | FOOD1 | Opus 5.6, medium | 8 / 67 | 1.2 | 1 | **274,000** |
 | v1.558 | EXE1 | Opus 5.6, medium | 10 / 84 | 1.4 | 1 | **278,000** |
+| no version | GUIDE1 | Opus 5.6, medium | 6 / 71 | 1.0 | 1 | **295,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
