@@ -392,13 +392,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if da != null and db != null:
 				var off := 5.0 + 3.0 * (int(r.id) % 3)
 				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": maxi(1, int(r.last)), "sea": true, "route": int(r.id)})
-	var late := {}                                            # (tool stops: ways that nobody has found yet, ways_missing: their lines come when they are there)
-	if _ways_open:
-		for q in _ways_wanted:
-			late[[q[0], q[1]]] = true
 	for h in F.hauls:                                         # K3
-		if not late.is_empty() and (h.path as PackedVector2Array).size() == 2 and late.has([h.path[0], h.path[1]]):
-			h["late"] = true
 		h["good"] = key
 		h["town"] = tid
 		if not h.has("key"):                                   # O11 step 8: every line has a name that holds when buildings come and go

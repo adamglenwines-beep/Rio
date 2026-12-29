@@ -597,8 +597,8 @@ func _cart_shade_show() -> void:
 		cart_shade = CartShade.new()
 		cart_shade.name = "CartShade"
 		add_child(cart_shade)
+	cart_shade.lay()
 	cart_shade.visible = true
-	cart_shade.lay(not soon())
 
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
@@ -1147,7 +1147,7 @@ func houses_stale() -> Array:
 func _f2_check() -> void:
 	if _f2_checking or f2_every() == 0:
 		return
-	for t in houses_stale():
+	for t in houses_stale() + spots_stale():
 		f2_faults.append(t)
 		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
 	if not _f2_whole():
