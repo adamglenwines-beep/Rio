@@ -210,7 +210,6 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
-	FirstDraw.start(self)                                      # FIRST1: a hidden sample of every kind of thing, so that nothing holds the picture up when it is seen for the first time
 	SeaChartView.start(self, field)                            # CHART1: the old sea chart far out (before the two below, which hear the keys first)
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	FaultReport.start(self, field)                             # FR1: the last child of all

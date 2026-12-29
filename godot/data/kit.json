@@ -2090,6 +2090,8 @@
    "ground": 0.0
   },
   "house": {
+   "pack_about": "FPS2 (29 Dec 2026): true = the alike parts of a house (its windows, shutters, corners ...) are drawn together in one go, which saves the processor work in every picture and cannot be seen (house_pack.gd). false = each by itself, as before.",
+   "pack": true,
    "about": "Decided once per house so every wall agrees.",
    "quoins": {
     "poor": 0.0,
