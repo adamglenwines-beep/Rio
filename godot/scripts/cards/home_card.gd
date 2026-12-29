@@ -304,7 +304,7 @@ func _why_line(parent: Control, L: Dictionary) -> void:
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.y = 20
-	b.add_theme_font_override("font", CardKit.font("600"))
+	b.add_theme_font_override("font", CardKit.font("500"))
 	b.add_theme_font_size_override("font_size", int(WhyGo.cfg.size))
 	for k in ["font_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
 		b.add_theme_color_override(k, CardKit.col("wait" if not to.is_empty() else "quiet"))
