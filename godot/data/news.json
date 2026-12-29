@@ -9,7 +9,7 @@
  "heading": 20,
  "line": 14,
  "edge": 14,
- "gap": 8,
+ "gap": 16,
  "room": 6,
  "heights": [0.40, 0.30, 0.50, 0.22, 0.60, 0.70],
  "heights_about": "edge: dots from the edge of the screen; gap: between two buttons; room: how far it keeps from boxes, signs and cards. heights: where the first button stands, as a part of the screen's height: the first place that is free, down the right edge, then down the left. Is none free, it waits until one is.",
