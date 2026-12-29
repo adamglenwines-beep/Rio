@@ -5,6 +5,9 @@ extends RefCounted
 ##   time     what each picture of the game costs while bands are taken, beside those before and after
 ##   ask      choosing and leafing with the real mouse and keys (any renderer)
 ##   keep     saving, loading, New game, a lost picture
+##   show     pictures of the album with real ones in it (--from=<folder of dNNN.jpg>)
+##   newgame  New game while a picture is taken
+##   play     the town plays at 10x until there are --k=3 pictures: one a season, each at its hour
 ##   closing  the game is closed while a picture is taken (--when=take|write; put it last)
 
 const QA := preload("res://tests/qa/qa.gd")
@@ -362,6 +365,81 @@ func _middle() -> void:
 		await _frames(2)
 		_check(v.eye._isles.is_empty() and v.eye._vp == null, "nothing is left of it")
 	DirAccess.remove_absolute(SaveGame.path("9"))
+
+
+func _show() -> void:
+	var tid := int(Towns.ids()[0])
+	var book = f.game_ui.book
+	m.sun_follows = true
+	_hour(10.0)
+	_look()
+	TownWindow.reset()
+	await QA.snap(m, "")
+	await _click(book.button)
+	await _shot("book")
+	await _click(v._way_in)
+	await _shot("choose")
+	TownWindow.choose(tid, v.view_now(), f.live_hour(), 1)
+	var R := TownWindow.now(tid)
+	var from := QA.arg("from")
+	for x in DirAccess.get_files_at(from):
+		var day := int(x.substr(1, 3))
+		TownWindow.add(R, day, v.Eye.Art.keep(FileAccess.get_file_as_bytes(from + "/" + x), ProjectSettings.globalize_path(v.Eye.DIR), ".jpg", TownWindow.file_words(tid, day) + " "))
+	await _key(KEY_ESCAPE)
+	v.open(tid)
+	await _until(func(): return v._shown != "", 20000)
+	var i := 0
+	for to in [R.pics.size() - 1, R.pics.size() / 2, 0]:
+		while v.at > to:
+			await _key(KEY_LEFT)
+		if i == 1:                                              # (half way through the change)
+			await _until(func(): return v._over.modulate.a > 0.35 and v._over.modulate.a < 0.75, 20000)
+			await RenderingServer.frame_post_draw
+			m.get_viewport().get_texture().get_image().save_jpg(out + "/between.jpg", 0.92)
+		_check(await _until(func(): return v._shown == str(R.pics[to].f) and v._over.modulate.a == 1.0, 60000), "shown: %d" % to)
+		i += 1
+		await _shot("leaf%d" % i)
+
+
+func _play() -> void:
+	var tid := int(Towns.ids()[0])
+	m.sun_follows = true
+	TownWindow.reset()
+	_look()
+	await _frames(5)
+	TownWindow.choose(tid, v.view_now(), float(QA.arg("hour", "10")), Records.today)
+	var R := TownWindow.now(tid)
+	m.get_viewport().disable_3d = true
+	f.set_speed("10")
+	var days := []
+	var hours := []
+	await _until(func():
+		if v.eye.state == "take" and days.size() == R.pics.size():
+			days.append(Records.today)
+			hours.append(snappedf(f.live_hour(), 0.01))
+		return R.pics.size() >= int(QA.arg("k", "3")), 1500000)
+	print("WINDOW: played to day %d: pictures %s, begun on the days %s at the hours %s, seasons %s" % [Records.today, R.pics, days, hours, R.pics.map(func(x): return TownWindow.season_no(int(x.d)))])
+	_check(R.pics.size() >= int(QA.arg("k", "3")), "a picture in every season")
+	m.get_viewport().disable_3d = false
+	f.set_speed("paused")
+
+
+func _newgame() -> void:
+	m.sun_follows = true
+	_hour(10.0)
+	await _frames(5)
+	TownWindow.reset()
+	await _frames(2)
+	TownWindow.choose(int(Towns.ids()[0]), v.view_now(), f.live_hour(), Records.today)
+	_check(await _until(func(): return v.eye.state == "take"), "a picture is being taken")
+	var log_: int = v.eye.log_.size()
+	NewGame.forget()
+	_check(TownWindow.of.is_empty(), "New game: no window is left")
+	for i in 40:
+		await m.get_tree().process_frame
+	_check(v.eye.state == "" and v.eye._vp == null and v.eye._sea == null, "the picture is dropped, the sea is the game's own again")
+	_check(m.valley_sea == null or m.valley_sea.layers == 1, "the sea is seen by everybody again")
+	_check(v.eye.log_.size() == log_ and TownWindow.of.is_empty(), "and nothing comes in afterwards")
 
 
 func _closing() -> void:
