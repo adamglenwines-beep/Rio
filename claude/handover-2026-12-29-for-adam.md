@@ -394,6 +394,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
+- **Found by the newcomers, about rules, not mended:** the first day's food number is an estimate and can jump to 0% until the first sunrise. When a town reaches level 2, selling at the maker's door stops at once, so food and firewood can fall just then. The price of a home is not told when plots are approved.
 - **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). All four got stuck at the very first step, because the goal box names the wrong tool. **May I mend that, and let the goal box speak of what the town lacks instead of lemons?** Nothing is built for it.
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 - **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
@@ -592,4 +593,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.557 | The Food row of a fishing house | [before and now](../docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg) | Nothing |
 | v1.558 | The program's picture (icon): the game's own house | [the picture](../godot/ui/borgo.png) | Another house, or the harbour |
 | v1.559 | The light by day | [the whole day](../docs/progress/adam-feedback-2026-12-30/light1-the-day.jpg), [morning](../docs/progress/adam-feedback-2026-12-30/light1-morning-8.jpg), [noon](../docs/progress/adam-feedback-2026-12-30/light1-noon.jpg), [late](../docs/progress/adam-feedback-2026-12-30/light1-late-1640.jpg) | A little more colour in the morning, for the sea |
+| v1.560 | "Say why": the sign over free plots, the lines on the card | [sign](../docs/progress/adam-feedback-2026-12-30/why-homes.jpg), [card](../docs/progress/adam-feedback-2026-12-30/why-card.jpg), [click](../docs/progress/adam-feedback-2026-12-30/why-click.jpg), [upgrade](../docs/progress/adam-feedback-2026-12-30/why-ready.jpg) | The calm sign ("Next home 0/1") may come and go too often in a town short of stone |
+| v1.561 | Lights on the water | [on the water](../docs/progress/adam-feedback-2026-12-30/feast-5-on-the-water.jpg), [the bay](../docs/progress/adam-feedback-2026-12-30/feast-3-the-bay-from-above.jpg), [the quay](../docs/progress/adam-feedback-2026-12-30/feast-4-on-the-quay.jpg), [the walk home](../docs/progress/adam-feedback-2026-12-30/feast-6-the-walk-home.jpg) | People who move a little while they stand; a hand that sets the light down |
 <!-- looks rows end -->
