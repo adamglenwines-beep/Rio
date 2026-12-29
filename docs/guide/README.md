@@ -19,7 +19,7 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
 
-1. Sign in to GitHub in your browser and open [this page](https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777). At the bottom, under **Artifacts**, click **program**. That is v1.558. **GitHub deletes it on 29 March 2027, so download it before then** and keep the zip.
+1. Sign in to GitHub in your browser and open [this page](https://github.com/adamglenwines-beep/Rio/actions/runs/52598217610). At the bottom, under **Artifacts**, click **program**. That is v1.563. **GitHub deletes it on 29 March 2027, so download it before then** and keep the zip.
 2. Right-click the zip, **Extract All**. Do the same with the zip inside it.
 3. Open the folder `Borgo` and double-click **Borgo**. If Windows says it protected your PC: **More info**, **Run anyway**.
 
