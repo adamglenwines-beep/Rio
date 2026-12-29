@@ -5,14 +5,14 @@
  "reasons_about": "why a boat may have to wait outside; it waits until every one of them is over. Each is a function of the same name in lie_off.gd. (Rough water would be a second one here.)",
  "spot": {
   "about": "Where it lies: beside its own course, before the harbour. from, to = metres of its course before its berth; best = the distance it likes best; step = metres between two places looked at; aside = metres to the side of its course, the nearest first; water = metres of water each kind of boat needs there; swing = metres of free, deep water all round it, on top of half its length; ways = metres it keeps from every other boat's course, on top of half its length (less = the same where there is no room for that); apart = metres of water between two boats that lie there.",
-  "from": 34.0, "to": 150.0, "best": 62.0, "step": 7.0,
+  "from": 28.0, "to": 150.0, "best": 46.0, "step": 7.0,
   "aside": [16.0, 21.0, 27.0, 34.0, 43.0, 54.0],
   "water": {"gozzo": 1.6, "tartana": 3.0, "leudo": 4.2},
   "swing": 3.5, "ways": 7.0, "less": 3.0, "apart": 6.0
  },
  "last": 0.985,
  "last_about": "the part of the day by which a route's boat is at that place, however far it has to go",
- "turn_round": 26.0,
+ "turn_round": 12.0,
  "turn_round_about": "seconds a route's boat that comes in at first light lies at its berth at least before it can sail again",
  "late": [0.0, 0.008, 0.016],
  "late_about": "how much later than first light it may come in, as a part of the day, so that no two meet in the harbour mouth (as sea_traffic.json late)",
