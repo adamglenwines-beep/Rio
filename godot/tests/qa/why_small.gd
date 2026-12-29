@@ -180,11 +180,13 @@ func run(m) -> void:
 	# find 4: ready, but nothing to build with
 	Towns.book(0).purse = 100
 	await fs._do({"do": "place", "kind": "shrine", "at": [62, -54]})
+	await make("woodcutter", [92, -40])                         # (one cuts too little for nine)
 	i = 0
 	while Upgrades.ready.is_empty() and i < 200:
 		hours(1.0)
 		i += 1
 	say("ready")
+	print("Small: levels %s, needs not met %s" % [str(f.fams_by[0].map(func(q): return int(q.get("level", 1)))), str(f.fams_by[0].map(func(q): return (q.needs as Dictionary).keys().filter(func(n): return not bool(q.needs[n].met))))])
 	Towns.book(0).purse = 500
 	Towns.book(0).stock = {"stone": 50, "wood": 50}
 	ok(not Upgrades.ready.is_empty() and f.ready_words().contains("but lime is missing"), "%d ready and no lime: %s" % [Upgrades.ready.size(), f.ready_words()])

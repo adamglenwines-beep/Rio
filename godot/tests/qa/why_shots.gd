@@ -140,6 +140,7 @@ func _small() -> void:
 	await fs._do({"do": "place", "kind": "wood_store", "at": [56, -62]})
 	await _top("8-list-after-store", "stuck")
 	await fs._do({"do": "place", "kind": "shrine", "at": [62, -54]})
+	await fs._do({"do": "function", "trade": "woodcutter", "near": [92, -40], "keep_plain": 0})
 	i = 0
 	while Upgrades.ready.is_empty() and i < 200:
 		T.hours(1.0)
