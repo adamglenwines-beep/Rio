@@ -537,8 +537,13 @@ static func _light(f, P: Dictionary, k: int) -> void:
 		if far >= want:
 			break
 	far = clampf(far - 1.0, 0.0, want)
-	P.lights.append({"t": t, "who": [q.g, q.i], "from": from, "dir": dir, "far": far, "slows": pick(W.slows, rnd([who, 3])), "sway": float(W.sway) * (rnd([who, 4]) * 2.0 - 1.0) * smoothstep(0.0, 6.0, far),
-		"phase": rnd([who, 5]) * TAU, "out": bell() + pick(T.burnt, rnd([who, 6])), "seed": rnd([who, 7])})
+	var L := {"t": t, "who": [q.g, q.i], "from": from, "dir": dir, "far": far, "slows": pick(W.slows, rnd([who, 3])), "sway": float(W.sway) * (rnd([who, 4]) * 2.0 - 1.0) * smoothstep(0.0, 6.0, far),
+		"phase": rnd([who, 5]) * TAU, "out": bell() + pick(T.burnt, rnd([who, 6])), "seed": rnd([who, 7])}
+	for i in range(1, 11):                                      # (where it swings, too, there must be water)
+		if not open_water(f, P.front, _drifted(L, far * i / 10.0)):
+			L.sway = 0.0
+			break
+	P.lights.append(L)
 
 
 # ---------------------------------------------------------------- the lanterns of the harbour
@@ -611,9 +616,10 @@ static func lines(f, tid: int, P: Dictionary) -> void:
 			var u := 1.6
 			while u < float(A.len) - 0.2:
 				for k: float in [1.0, -1.0]:
-					var half := float(A.get("walk_w", Piers.cfg.walk_width)) if u < float(A.walk) else float(A.get("head_w", Piers.cfg.head_width))
-					var p: Vector2 = A.at + d * (u + (0.0 if k > 0.0 else float(L.edge_m) * 0.5)) + side * k * (half * 0.5 + 0.12)
-					if f.feet().deck_at(p) < -100.0 and float(f.height(p.x, p.y)) < 0.1 and f.quays().at(p, 0.2).is_empty():
+					var o := u + (0.0 if k > 0.0 else float(L.edge_m) * 0.5)
+					var half := float(Piers.cfg.walk_width) if o < float(A.walk) else float(Piers.cfg.head_width)
+					var p: Vector2 = A.at + d * o + side * k * (half * 0.5 + 0.12)
+					if o < float(A.len) and f.feet().deck_at(p) < -100.0 and float(f.height(p.x, p.y)) < 0.1 and f.quays().at(p, 0.2).is_empty():
 						edge.append(Vector3(p.x, f.feet().deck_at(p - side * k * 0.3) - float(L.edge_drop), p.y))
 				u += float(L.edge_m)
 	edge = edge.filter(func(e): return e.y > -10.0)
@@ -654,8 +660,13 @@ static func light_at(q: Dictionary, t: float) -> Array:
 	var down := clampf(e / float(W.lower_s), 0.0, 1.0)
 	var on := maxf(0.0, e - float(W.lower_s))
 	var s := float(q.far) * (1.0 - exp(-on / float(q.slows)))
+	return [_drifted(q, s), down, (1.0 - smoothstep(float(q.out) - 5.0, float(q.out), t)) if e >= 0.0 else 0.0]
+
+
+## Where it is after `s` metres.
+static func _drifted(q: Dictionary, s: float) -> Vector2:
 	var side: float = float(q.sway) * (sin(s * 0.45 + float(q.phase)) - sin(float(q.phase)))
-	return [(q.from as Vector2) + (q.dir as Vector2) * s + (q.dir as Vector2).orthogonal() * side, down, (1.0 - smoothstep(float(q.out) - 5.0, float(q.out), t)) if e >= 0.0 else 0.0]
+	return (q.from as Vector2) + (q.dir as Vector2) * s + (q.dir as Vector2).orthogonal() * side
 
 
 ## How bright a lantern of the harbour is at second t.
