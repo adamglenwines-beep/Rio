@@ -262,6 +262,8 @@ func _take() -> void:
 	var s: Dictionary = _spots[_tries]
 	var size: Array = C().town.size if _S.kind == "town" else C().near.size
 	_open_eye(Vector2i(size[0], size[1]), s.eye, s.aim, s.lens)
+	if f.terrace_view != null:                                 # (an island far from the player is drawn coarsely, without its walls: in this one picture it is not)
+		f.terrace_view.main._far_islands([Vector2(s.eye.x, s.eye.z), Vector2(s.aim.x, s.aim.z)])
 	_since = Engine.get_process_frames()
 	state = "take"
 	set_process(true)
