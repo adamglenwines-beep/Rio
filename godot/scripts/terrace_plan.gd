@@ -204,6 +204,7 @@ func _of_old(h: float) -> Dictionary:
 	out["ground"] = S
 	S.merge({"crop": old.crop, "root": old.get("root", old.line[0]), "keep": Terraces.keep_of(old)})
 	out.area = Terraces.area(S)
+	out["stairs"] = f.stairs().if_as(P, old)      # ST2
 	if Terraces.is_crop(str(old.crop)):
 		if Terraces.crop_of(str(old.crop)).has("tree"):
 			out.trees = maxi(0, Terraces.rows(old).filter(Terraces.stands).size() - Terraces.rows(S).size())
@@ -233,6 +234,9 @@ func words() -> String:
 		s += t.say("goes") % [L.trees, K.what]
 	elif L.vines:
 		s += t.say("goes_vines")
+	for i in 2:                                                    # ST2: his stairs there
+		if int((L.stairs as Array)[i]) > 0:
+			s += t.say(["stairs_turn", "stairs_go"][i]) % int(L.stairs[i])
 	if L.small:
 		s += t.say("too_small") % [str(Trades.cfg.trades[K.trade].name).trim_suffix(" family"), int(Terraces.cfg.crops.least_area)]
 	if t.short(L.plan):
