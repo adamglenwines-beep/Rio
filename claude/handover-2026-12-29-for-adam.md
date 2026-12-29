@@ -106,6 +106,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.550, big towns (FPS2, first part):** a town of 271 families at 1x: 16 to 21 pictures a second at High instead of 10 to 11. In your late town only the slow moments are shorter.
 - **One person's day (DAY1):** at normal speed, click somebody who is walking. The camera goes with them, one line says what they are doing, and small rows above it say what they have done so far. When they go indoors you wait at the door. Esc, moving the map or a click elsewhere lets them go.
 - **No more long stops (FIRST1, part one):** in your late town press Map, then "all food": the numbers are there at once, the arrows follow, nearest first. Then the Cart road tool, and the card of a quarry house or a winemaker.
+- **Closing early (FIRST1):** open a town and close the game with the cross within the first 5 seconds. It should be gone within about 2 seconds.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -375,7 +376,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.550, FPS2:** still uneven in a big town (1 picture in 10 over 73 ms in the first minute); after loading it takes about two seconds longer until all people are in the lanes.
 - **DAY1:** at tight corners the camera can jump up to 0.7 m (4 of 13 walks tried); in the narrowest lanes it looks down steeply. Mules, carts and boats cannot be followed. Its cost was only measured in the cloud (0.14 to 0.37 thousandths of a second a picture). Older, not mended: a boat's man and child stand in one another at the boat for about 4 seconds.
 - **FIRST1:** still a stop on Adam's PC the first time: the Pier tool about 1 second, the boxes 0.2 to 0.5, saving 0.2 to 0.4. The second press of the Cart road tool in the biggest made town got a little slower (97 to 161 thousandths of a second). The last arrows of "all food" take about 4 seconds in the biggest town.
-- **v1.552, fault found after it went out (12:30 UTC):** closing the game in the first seconds after a town has opened can hang; it must then be ended by hand (Task Manager). Wait about 15 seconds after a town opens before closing. The mend is the next version.
+- **FIRST1:** the mend went out before his PC tried it, because it is a plain fault and his PC was off. The way of closing on Windows itself is not tested.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -491,6 +492,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.550 | FPS2 | Opus 5.6, high | 39 / 113 | 5.1 | 1 | **366,000** |
 | v1.551 | DAY1 | Opus 5.6, high | 31 / 144 | 3.7 | 1 | **366,000** |
 | v1.552 | FIRST1 | Opus 5.6, high | 36 / 188 | 5.5 | 1 | **365,000** |
+| v1.553 | FIRST1 | Opus 5.6, high | 6 / 35 | 1.0 | 1 | **280,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
