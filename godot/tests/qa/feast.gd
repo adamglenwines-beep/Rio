@@ -49,7 +49,10 @@ func run(main) -> void:
 		(Engine.get_main_loop() as SceneTree).root.close_requested.emit()
 		return
 	if QA.arg("way") == "button":
-		await (_button() if stage == 0 else _button_after_load())
+		if stage == 0:
+			await _button()
+		else:
+			await _button_after_load()
 		return
 	if stage == 0:
 		await _evening()
@@ -228,12 +231,13 @@ func _rules() -> void:
 # ---------------------------------------------------------------- the button
 
 func _click(c: Control) -> void:
-	var at := c.get_global_rect().get_center()
+	var at: Vector2 = m.get_viewport().get_screen_transform() * c.get_global_rect().get_center()
 	for down in [null, true, false]:
 		var ev: InputEventMouse = InputEventMouseMotion.new() if down == null else InputEventMouseButton.new()
 		if down != null:
 			(ev as InputEventMouseButton).button_index = MOUSE_BUTTON_LEFT
 			(ev as InputEventMouseButton).pressed = down
+			ev.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 		ev.position = at
 		ev.global_position = at
 		Input.parse_input_event(ev)
@@ -244,13 +248,14 @@ func _open_look() -> Button:
 	var u: GameUI = f.game_ui
 	u.set_test(true)
 	u.test_tabs.current_tab = u.test_tabs.get_node("Look").get_index()
+	(f.feast.btn.get_parent().get_parent() as ScrollContainer).ensure_control_visible(f.feast.btn)
 	await _frames(6)
 	return f.feast.btn
 
 
 func _button() -> void:
 	if DisplayServer.get_name() == "headless":
-		m.get_window().size = Vector2i(1280, 720)
+		m.get_window().size = Vector2i(1600, 900)
 	Growth.speed = "fastest"
 	while Feast.is_week(Records.today) or Coin.clock > 400.0:   # (`late` stands at the year's own evening: the day after it)
 		await _frames(1)
@@ -263,7 +268,7 @@ func _button() -> void:
 	ok(b.get_index() == b.get_parent().get_node("LightBeforeButton").get_index() + 1 and b.text.ends_with(": off "), "it stands below the light's: %s" % b.text)
 	f.feast.longest_us = 0
 	await _click(b)
-	ok(Feast.is_day(day) and b.text.ends_with(": on "), "a click in the afternoon: %s" % b.text)
+	ok(Feast.is_day(day) and b.text.ends_with(": on "), "a click in the afternoon: %s (under the mouse: %s, the button at %s in %s)" % [b.text, m.get_viewport().gui_get_hovered_control(), b.get_global_rect(), m.get_viewport().get_visible_rect()])
 	var n := 0
 	while (Feast.plans.is_empty() or not f.feast.jobs.is_empty()) and n < 3000:
 		n += 1
@@ -273,7 +278,7 @@ func _button() -> void:
 	if QA.arg("out") != "":
 		m.get_viewport().disable_3d = false
 		var img: Image = await QA.snap(m, QA.arg("out") + "/button-whole.jpg", 2)
-		var rect := b.get_global_rect().grow_individual(60.0, 130.0, 260.0, 130.0)
+		var rect: Rect2 = (m.get_viewport().get_screen_transform() * b.get_global_rect()).grow_individual(320.0, 75.0, 170.0, 110.0)
 		img = img.get_region(Rect2i(rect).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
 		img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_CUBIC)
 		img.save_jpg(QA.arg("out") + "/button.jpg", 0.92)

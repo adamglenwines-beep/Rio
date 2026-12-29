@@ -34,7 +34,10 @@ who is not looking misses it, and that is all right.
 - **The bell** rings with the game's own bell, once more, at about eight in the evening, at 1x like every bell.
 - **The town's book** writes "In the evening lights were set on the water." the first time, and then not before three years have gone by. "Nobody
   worked." is added only when it was so: from the first light until midnight nobody of that town carried a load. In a big busy town it is mostly not so.
-- **To look at it without waiting:** start the game with `--everyfeast` after the `--` (every evening is that evening), or set `every_evening` in
+- **To look at it in his own town:** Test tools, Look, "Lights on the water: this evening". On: every evening is that evening until it is switched off;
+  after the bell it counts from the next day. It is not saved; a new game or a load leaves it as it is. If there will be nothing to see in the town he
+  looks at, the button says why (no church or chapel, fewer than 4 families, no room by the water, nobody lives near it).
+- **The same from outside:** start the game with `--everyfeast` after the `--` (every evening is that evening), or set `every_evening` in
   `data/feast.json`. The book does not write of those. `--nofeast` or `on: false` switches it off.
 - **Clicking somebody there** does not take the camera along (One person's day): the people of the evening are only drawn, that tool asks the rules.
 
