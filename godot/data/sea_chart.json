@@ -6,7 +6,6 @@
  "fade": 0.5,
  "fade_about": "Seconds the change takes. warm: pictures of the town that are still drawn behind the full chart after a start or a load, so that the first look back is ready.",
  "warm": 40,
- "try": {"about": "While the game opens, the chart is drawn once, unseen, so that the first zoom out has no hitch: from where (metres), and how strong the one dot of it is that goes on the screen (under 0.007 the engine leaves it out). after: in which picture of the town.", "after": 2, "at": [225, 1600, -180], "strong": 0.01},
  "sheet": {
   "about": "rect: the drawn part of the sheet (x, z, width, height), inside its frame. frame: width of the frame with its light and dark bars. bar: length of a bar. margin: bare paper round the frame. far: how large the table is.",
   "rect": [-770, -800, 1990, 1240],

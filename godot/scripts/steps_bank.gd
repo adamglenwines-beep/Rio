@@ -496,8 +496,9 @@ func _cells(run: Array, li: int, out: Dictionary) -> void:
 				d += 0.12
 
 
+const StairRound := preload("res://scripts/stair_round.gd")
 func _flight_key(F: Dictionary) -> int:
-	return hash([F.top, F.way, F.half, F.long, F.y, F.y1, PlotField.maps_rect(), f.walls_near] + f.gaps().beside(F.top, float(F.long) + 3.0))
+	return hash([F.top, F.way, F.half, F.long, F.y, F.y1, F.round.hash() if F.has("round") else 0, PlotField.maps_rect(), f.walls_near] + f.gaps().beside(F.top, float(F.long) + 3.0))
 
 
 ## The hill is not drawn over the steps of piazzas and quays either (their walls stand beside them).
@@ -523,6 +524,8 @@ func _over_flights(map: PackedByteArray, M, faces = null) -> void:
 				var o := -float(F.half)
 				while o <= float(F.half):
 					var p: Vector2 = F.top + F.way * d + n * o
+					if F.has("round"):                                      # (ST3)
+						y = StairRound.under(F.round, p)
 					if _h(p) > y - 0.08:
 						var iz := int((p.y + sh.y) / PlotField.CUT_CELL)
 						var c := iz * _wide + int((p.x + sh.x) / PlotField.CUT_CELL)
@@ -538,7 +541,7 @@ func _over_flights(map: PackedByteArray, M, faces = null) -> void:
 			var at_ := PackedFloat32Array()
 			for c in kept[key]:
 				var mid := Vector2((c % _wide + 0.5) * PlotField.CUT_CELL, (c / _wide + 0.5) * PlotField.CUT_CELL) - sh - (F.top as Vector2)
-				at_.append(lerpf(F.y, F.y1, clampf(mid.dot(F.way) / maxf(F.long, 0.01), 0.0, 1.0)) - 0.1)
+				at_.append(StairRound.under(F.round, mid + (F.top as Vector2)) - 0.1 if F.has("round") else lerpf(F.y, F.y1, clampf(mid.dot(F.way) / maxf(F.long, 0.01), 0.0, 1.0)) - 0.1)
 			faces.say(key, kept[key], at_, _wide)
 		for c in kept[key]:
 			map[c] = 255

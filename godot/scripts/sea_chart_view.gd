@@ -48,7 +48,6 @@ var _then := 0                            # the real clock at the last picture (
 var _look := 0.0
 var _look_towns := 0.0
 var _warm := 0
-var _trying := false                      # it is being drawn unseen, in this one picture
 var _yaw := INF                           # how the names were last laid out: turned so far, and so tall
 var _tall_was := 1.0
 var _hand := false
@@ -114,15 +113,11 @@ func _process(_delta: float) -> void:
 	if why == "" and sliders != null and sliders.panel != null and sliders.panel.visible:
 		why = "light"                                          # F2: he is setting the light: it has to be seen
 	is_on = Rules.wanted(cam.cur_dist, is_on, why == "")
-	if _trying:
-		_try_over()
 	if _warm < int(Rules.cfg.warm) and not full:
 		_warm += 1
-	if _vp == null and switched and _warm >= int(Rules.cfg.try.after):
-		_build()                                               # with the first pictures of the town, which are long ones anyway (or as he switches it on): later it would be a hitch in his first zoom out
-		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		if not is_on and share == 0.0:
-			_try()
+		if _warm == int(Rules.cfg.warm) and _vp == null and switched:
+			_build()                                           # now, while the game has just opened: later it would be a hitch in his first zoom out
+			_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if not is_on and share == 0.0:
 		return
 	if _warm <= 1 and is_on:
@@ -159,34 +154,6 @@ func _process(_delta: float) -> void:
 		_see_boats()
 	_sail(dt)
 	_slip_place()
-
-
-## CHARTFIRST: the sheet is drawn once, unseen, so that the card has its programs, pictures and letters before he zooms out (on his PC the first zoom out
-## had one picture of 192 ms, for that). It is seen from where the whole of it fits; on the screen it is one dot in the corner, a hundredth strong.
-func _try() -> void:
-	_trying = true
-	var T: Dictionary = Rules.cfg.try
-	_eye.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(T.at[0], T.at[1], T.at[2]))
-	_eye.fov = cam.fov
-	_pic.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_pic.size = Vector2.ONE
-	_pic.modulate = Color(1, 1, 1, float(T.strong))
-	_see_towns()
-	_turn()
-	_see_boats()
-	_sail(1.0)
-	visible = true
-	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-
-
-## The picture after: everything as if it had never been drawn.
-func _try_over() -> void:
-	_trying = false
-	visible = false
-	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ships.clear()                                              # (they are put where they are when the chart comes)
-	_yaw = INF
 
 
 ## How dark it is outside (0 by day, 1 at night), as the lamps have it.
