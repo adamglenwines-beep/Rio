@@ -125,14 +125,14 @@ static func feet(A: Dictionary, more := 0.0) -> Array:
 	return out
 
 
-## ... and that part of it which lies beside the stairs.
-static func beside(A: Dictionary) -> Array:
+## ... and that part of it which lies beside the stairs. (more = so much wider all round, but not towards the stairs: for those who walk past.)
+static func beside(A: Dictionary, more := 0.0) -> Array:
 	var out := []
 	for e in A.ends:
 		if e.kind in ["own", "house"]:
 			var a := (A.c as Vector2) + (A.x as Vector2) * float(e.sd) * (float(e.edge) + 0.02)
-			var b := (A.c as Vector2) + (A.x as Vector2) * float(e.sd) * float(e.x1)
-			var w := (A.way as Vector2) * float(A.t) * 0.5
+			var b := (A.c as Vector2) + (A.x as Vector2) * float(e.sd) * (float(e.x1) + more)
+			var w := (A.way as Vector2) * (float(A.t) * 0.5 + more)
 			out.append([PackedVector2Array([a - w, b - w, b + w, a + w]), e])
 	return out
 

@@ -720,7 +720,7 @@ func lanes() -> Array:
 		if F.has("parts"):                                            # ST2: nobody goes through them from the side ...
 			L["walls"] = (F.parts as Array).map(func(p): return Own.strip((p.top as Vector2) + (p.way as Vector2) * 0.05, p.way, float(p.long) - 0.1, float(p.half) - 0.05))
 			if F.has("arch"):                                             # ST4: nor through what the arch stands on
-				L["walls"] += Extras.Arch.beside(F.arch).map(func(q): return q[0])
+				L["walls"] += Extras.Arch.beside(F.arch, 0.2).map(func(q): return q[0])
 		if F.own.on == "lane":                                        # ... nor down the bank beside them
 			var head: Vector2 = F.land.at if F.has("land") else F.top
 			var foot: Vector2 = Shape.foot(F)[0]

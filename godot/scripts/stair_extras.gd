@@ -222,7 +222,7 @@ static func _pots(F: Dictionary, rng: RandomNumberGenerator, land: Callable) -> 
 	for s in F.sides:                                              # on the blocks
 		if not s.free or kind == "rail":
 			continue
-		for i in s.pts.size():
+		for i in s.pts.size() - (1 if kind == "open" else 0):        # (not on the low block at the foot of open ones: people step round it there)
 			var B := block(F, s, i)
 			if not B.is_empty() and off_way(F, B[0]) >= minf(free, 0.3):
 				add.call(B[0], B[1], 0.17, true)

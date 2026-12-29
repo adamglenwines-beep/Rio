@@ -69,7 +69,7 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 	var things := []
 	for k in ["shrine", "pots"]:
 		if X.has(G.shape["with"], k):
-			things.append_array(X.places(G, k, f.quays().land_y))
+			things.append_array(X.places(G, k, f.quays().land_y).filter(func(t): return k != "pots" or not G.sides.any(func(s): return str(G.shape.sides) == "wall" and range(s.pts.size()).any(func(i): var B := X.block(G, s, i); return not B.is_empty() and (B[0] as Vector2).distance_to(t.p) < 0.01))))      # (one on top of a wall is in nobody's way: the wall is there)
 	var hit := 0
 	var close := INF
 	var foot := Shape.foot(G)
@@ -238,7 +238,7 @@ func _save() -> void:
 	for w in Step.list:
 		w.t0 -= 24.0
 	await frames(4)
-	loading = {"it": str(told_())}
+	loading = {"it": JSON.stringify(told_(), "", true)}
 	f.save_game("dress")
 	await frames(6)
 	f.load_game("dress")
@@ -251,7 +251,7 @@ func told_() -> Array:
 
 
 func _loaded() -> void:
-	ok(str(told_()) == loading.it, "saved and loaded half built: %s and %s" % [told_(), loading.it])
+	ok(JSON.stringify(told_(), "", true) == loading.it, "saved and loaded half built: %s and %s" % [told_(), loading.it])
 	await frames(20)
 	await ready_all()
 	ok(Step.list.is_empty() and f.stairs().standing().size() == 2 and f.stairs().standing().all(func(F): return F.has("arch")), "and finished after it")

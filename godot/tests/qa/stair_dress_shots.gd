@@ -13,7 +13,7 @@ func shape(go: String, wide := "normal", sides := "open") -> Dictionary:
 ## Only those that have all that was asked for; an arch that is built against a house first.
 func fitting(kind: String, sh: Dictionary, why := {}) -> Array:
 	var all := super(kind, sh, why)
-	var out := all.filter(func(F): return with_.split(",", false).all(func(k): return f.stairs().Extras.has(str(F.shape["with"]), k)))
+	var out := all.filter(func(F): return Array(with_.split(",", false)).all(func(k): return f.stairs().Extras.has(str(F.shape["with"]), k)))
 	print("Shapes: %s %s with %s: %d of %d" % [kind, sh.go, with_, out.size(), all.size()])
 	for F in out:
 		F["best"] = 0 if not F.has("arch") else F.arch.ends.map(func(e): return {"house": 2, "wall": 1}.get(str(e.kind), 0)).reduce(func(a, b): return a + b)
