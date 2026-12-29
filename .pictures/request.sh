@@ -1,6 +1,6 @@
-AT='/home/user/wt/light3'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light3'
-LIMIT=2700
+AT='/home/user/wt/feast2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast2'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light3/clicks.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light3/clicks.sh' '--qasave=late' '--rendering-driver' 'vulkan')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast2/rulesA-late.log' 'godot' '--headless' '--fixed-fps' '10' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/feast.gd' '--set=late' '--way=rules')
 export QUIET='900'
