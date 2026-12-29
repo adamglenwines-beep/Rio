@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.559 · New light by day, without the violet veil"
+const VERSION := "v1.562 · Scaffolding fits its house"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -143,6 +143,7 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
+		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
 		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)

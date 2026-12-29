@@ -1890,6 +1890,56 @@ A little slower than before: the second press of the Cart road tool in the big m
 - It costs the graphics card nothing: only numbers changed.
 - What is less good: the open sea is a little greyer in the morning, and a town that lies in the hill's shade early in the day is darker than before. Tell me if either bothers you; each is one slider.
 
+## v1.560 · The game says why, where you look
+When something is wrong, the game now says the real cause in one short line, where you look. One click goes to what mends it.
+
+- **The card of a house.** Under a need that is not met stands its cause: "Nobody brings in food yet", "No wood store yet", "No shrine yet". Click the line:
+  - the missing building is in your hand, or
+  - the camera goes to the place, or
+  - a free home opens with the missing work marked.
+- **A sign over the free plots.** When the next home cannot be built, a small sign stands there: "No new homes", with a picture of stone or wood and "0/1". You see it without pointing at anything. Click it: a free home opens with the missing work marked. Once somebody makes the goods, the sign turns calm: "Next home 0/1".
+  - The number of free places at the top turns orange, and the list "Cannot go on" says it in the same moment. Before, only the approval's box said so, and the list came a day later.
+- **When food, firewood, water or shrine suddenly falls,** the game says why, once: "Food 67% to 0%. The first fish is on its way."
+- **"Approve more plots with the brush"** is gone from the approval's box. It now says "every approved plot has its house", with a button for the Plots tool.
+- **The list tells of now.** It was yesterday's list. It said there was no wood store when one had just been built.
+- **"14 firewood in town: enough" was not true.** The wood lay at the woodcutter's door, and nobody could buy it. Now it says "14 firewood lie here: no wood store yet", with a button.
+- **Food that is bought but not eaten yet.** The card says so: "Bought: eaten at sunrise". The box beside it no longer says that they ate fish and also got nothing.
+- **Families who came today.** They have no food until the next sunrise. The card now says "Moved in today: eats tomorrow". Before, one box said "No food stall to shop at" and the Production screen asked for another fisher family, while fish lay on the stall.
+- **"14 houses are ready to upgrade."** It now says what is missing: "9 houses could move up, but lime is missing." It says so once, not again for every house. The dark Upgrade bar shows a small picture of each missing thing.
+- **The boxes under the numbers at the top** say for how many families, and why. Lines with an arrow can be clicked.
+- **The Production screen** shows what is in store now, the same as the bar at the top. "The stock falls" now speaks of the same week as the numbers beside it.
+- **After paying for a bigger house** the game says "Paid. The goods are on their way to the house." The card says the same. Before, one said the builders had started and the other that it waited for goods.
+- When the game is not sure of the cause, it says nothing.
+- No rule, price or number has changed.
+
+## v1.561 · Lights on the water
+**The evening of lights on the water** (Claude's own idea)
+
+Once a year, in high summer, a town with a church or a chapel sets small lights on the water.
+
+- **When.** On one evening in the third week of summer. That is every 16th day of playing: week 7, 23, 39 and so on.
+- **What happens.** In the morning paper lanterns are hung on lines along the houses at the harbour. They are lit one by one before the evening bell. After the bell people come down by their own lanes, some with a child, some with a lantern. They stand on the beach, at the stairs and on the quay.
+- When the first light is on the water, the bell rings once more. The lights drift out and burn down. Boats that lie in the bay have a lantern too.
+- Around midnight people go home. In the morning nothing is left.
+- **The game does not announce it.** There is no message and no reward. The town's book writes one line the first time. After that it writes one again only after three years.
+- **No rule, price or number has changed.** Only people who are at home that evening come. Whoever still works goes on working. The fishing boats go out at midnight as always.
+- At 5x and 10x it goes by faster. The bell rings only at normal speed, as always.
+- The town needs at least 4 families, and people need room to stand by the water.
+- **To see it tonight in your own town:** Menu, Test tools, tab Look, "Lights on the water: this evening". Click it before the evening bell at 18:24, then wait for the evening at normal speed. After the bell it counts from the next evening. If your town has no church or chapel, too few families or no room by the water, the button says so. Click again to switch it off. The town's book does not write about these evenings.
+
+## v1.562 · Scaffolding fits its house
+Plain faults that were met while testing.
+
+- **Scaffolding after a load.** A house that is being made bigger stood in scaffolding two floors high after a load, even when the house had four floors. It stayed so until something else was built. Now the scaffolding is as high as the house at once.
+- **Test tools, "New stonework".** Pressing it could give a script error in a town without drawn plots, and part of the piazza was then not drawn. Mended.
+- **Test tools and the light sliders.** The open panel of the light sliders lay over the button "Dusk". Now the panel steps aside while the Test tools are open, and is back when they close. Where the screen has room for both, both stay.
+- **Production screen, "Plant a terrace nearby".** The game was right: in the saved town of the checks the olive grower really has no olive terrace. The check was wrong, and is mended.
+- **Black strips under houses** in two test pictures: they are not in the game as you play it. Only the simple renderer that the cloud uses for quick pictures draws them. Nothing was changed.
+- New checks: `tests/stone_switch_test.gd` (the stonework switch) and `tests/qa/works_load.gd` (scaffolding after a load).
+- Picture: `docs/progress/adam-feedback-2026-12-30/faults4-scaffolding.jpg`.
+- **Scaffolding round a cottage.** A low cottage that was being made bigger had scaffolding four floors high, far over its roof. Now it ends just above the eaves.
+- Its height comes from the cottage's own storeys (`storey_m` in `data/cottages.json`). Picture: `docs/progress/adam-feedback-2026-12-30/faults4-cottage.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
