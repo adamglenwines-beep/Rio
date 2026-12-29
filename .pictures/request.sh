@@ -1,6 +1,6 @@
-AT='/home/user/wt/feast1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast1'
-LIMIT=1740
+AT='/home/user/wt/light1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light1'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast1/p0-late.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/feast1/first.gd' '--set=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/feast1/p0')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/rocks.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'rocks' 'rocks' '/tmp/claude-0/s/694582732614/scratchpad/light1/views.gd' '/tmp/claude-0/s/694582732614/scratchpad/light1/rocks.json' '--qasave=late' '--rendering-driver' 'vulkan')
 export QUIET='900'

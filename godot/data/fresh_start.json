@@ -79,7 +79,6 @@
   "over_water": "a building put up partly over the water (X4)"
  },
  "coin": {
-  "pile_about": "FOOD1 (29 Dec 2026): since families that make food eat other foods too, the town pays more tax: Adam accepted that (choice A: no higher upkeep, tax as it was). The limits below stayed as they were and the game still keeps them, but with little to spare: over pile_above on 10 days (before: 1), most coin 462 (339), gain at the end 26.6 a day (4.8), so the dearest building is saved for in 14 days (76; dear_days_least 8). A plan that takes some three days longer can say 'coin piles up' for this cause alone: look at the lines 'purse peaked' and 'late in the game' and at the end day before changing a limit.",
   "pile_above": 300,
   "pile_days_most": 12,
   "days_after": 8,
@@ -834,7 +833,6 @@
    },
    "settlers": 2,
    "purse_left": 10,
-   "keep": {"wood": 10},
    "say": " (L1: less food aboard, to make room for the stone that levels the new piazza)"
   },
   {
