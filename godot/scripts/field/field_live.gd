@@ -253,11 +253,15 @@ func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	var seen := _walk_seen
 	if w.size() < 2:                                           # (it goes as those on foot do)
 		await way_ahead(a, b, breathe)
+		if not _way_known(_way_key(a, b), a, b):                 # (given up: or all of it would be done here in one go)
+			return
 	else:
 		var go := _as_long_as(seen, breathe)
 		if await go.call():
 			return
 		await feet().led_ahead(w, true, go)
+		if not feet().is_led(w, true):
+			return
 	if _walk_marks() == seen:
 		var _fn := FreezeLog.now()
 		cart_way(a, b)
