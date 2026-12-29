@@ -15,8 +15,20 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-<!-- EXE1, PLACE FOR ITS LINES: the Windows program with a double click. Put them here under the heading "### Without Godot: the program" and delete this comment.
-To say: where the zip is, unpack it first, the Windows warning, that it uses the same saves, and that a number changed in part 2 only counts there after the program is made again. -->
+### Without Godot: the program
+
+Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
+
+1. Sign in to GitHub in your browser and open [this page](https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777). At the bottom, under **Artifacts**, click **program**. That is v1.558. **GitHub deletes it on 29 March 2027, so download it before then** and keep the zip.
+2. Right-click the zip, **Extract All**. Do the same with the zip inside it.
+3. Open the folder `Borgo` and double-click **Borgo**. If Windows says it protected your PC: **More info**, **Run anyway**.
+
+The program does not change when you pull or change a number. For a new one there are two ways:
+
+- **On your PC:** double-click `make-borgo.cmd` in the Rio folder. It puts a link **Borgo** on the desktop. Nobody has tried this on a real Windows yet.
+- **On GitHub:** once only, set **Settings**, **General**, **Default branch** to `main`. Then **Actions**, **Program**, **Run workflow**, and choose the branch `godot-v1`: that is where your own pushed changes are. It should land on the **Releases** page.
+
+Play in one of them at a time, never in both at once.
 
 ### Copy your towns somewhere safe
 
@@ -138,6 +150,7 @@ The rules that matter most (all are in `CLAUDE.md`):
 |---|---|
 | `godot/project.godot` | what you open in Godot |
 | `godot/data` | the numbers and most of the words |
+| `make-borgo.cmd` | makes the Windows program |
 | `godot/scripts` | the rules and the drawing (for a helper) |
 | `godot/tests` | the rule tests (for a helper) |
 | `godot/README.md` | what each version brought (search for its number) |
