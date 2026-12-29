@@ -2045,6 +2045,20 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - Two asset sheets for Gemini, with the text to paste, in `docs/mockups/decorations/`. They are laid by `tools/run/decor_sheets.py` from pictures of `tests/qa/decor_sheet.gd`.
 - Checks: `tests/decor_test.gd` (rules), `tests/qa/decor.gd` (in a real town), pictures: `tests/qa/decor_shots.gd`.
 
+## v1.571 · Buy from the ship what the town cannot make
+**What a town cannot make yet, it can buy (TRADE1).**
+- The trading ship now also sells lemons (2 coin), wine (3), pottery (4), oil (5), clothing (5) and furniture (9): about three times what it pays you for them. It helps a town through until its own vines bear; making it yourself pays.
+- You choose at the trading post what the ship brings. Nothing is bought by itself.
+- The trading post has a new card in pictures and numbers: when the ship calls, how full its hold will be, what that costs of the purse, and a line for each good: how much lies here, the button that sells it, and - and + to ask for it.
+- A good is either sold or asked for, never both. Buying always costs more than selling brings, so no coin can be made by sending goods round in a circle.
+- The ship brings no more than is missing: what still lies unsold in the town is left out, and once you have makers of your own it brings only what they fall short by. So the buying fades by itself and never takes their work.
+- What is bought is carried like everything else: from the quay to a store house and from there to the stall. A stall nearer than the store gets what it needs first, and when no store has room it goes straight to the stall. Furniture is fetched by the families at the store house or, when there is none in their reach, at the quay.
+- While the ship brings a good, only the families that ask for it buy it. (Before, families who had not asked for wine drank two crates of every three.)
+- You can now ask for up to 40 of a good (30 before). The hold is 40 for all goods together and the ship calls every second day, so for 29 families that want wine it is enough every other day. A large town cannot live on the ship.
+- Clay, lime and flour had a price already but could not be asked for; now they can.
+- When a family goes without: "The ship brings too little wine", or "Buy wine from the ship" where nobody could make it; a click opens the trading post. The graph says it comes from the trading ship.
+- Checks: `tests/trade_test.gd`; the late town without winemakers on the ship's wine alone, saved with crates under way: `tests/qa/trade_buy.gd`; the card with real clicks: `tests/qa/trade_card.gd`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
