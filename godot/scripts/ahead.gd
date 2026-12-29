@@ -3,8 +3,10 @@ extends Node
 ## Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
 ## It decides nothing and changes nothing in the town: whoever asks before it is ready gets the same answer, only later in that picture.
 
+const PicturesAhead := preload("res://scripts/pictures_ahead.gd")
 var f: PlotField
 var _t := 0.0
+var _pictures := false                  # the cards' pictures are read
 var _shade := true                      # the bare hill for the Cart road tool is still being worked out
 
 
@@ -26,9 +28,15 @@ func _process(delta: float) -> void:
 		FreezeLog.fine("in a pause: the new plan", _fn)
 	if not f.soon() or f.land != "island":
 		return
+	if f.tool == "place":
+		f.shade_ahead()
 	_t += minf(delta, 0.1)
 	if _t < float(C().get("after_s", 3.0)) or not f._steps.is_empty():
 		return
+	f.shade_ahead()
+	PiazzaShape.ahead(f.springs())
+	if not _pictures:
+		_pictures = PicturesAhead.step()
 	if CartRoads.on:
 		if _shade:
 			CartRoads.ahead()
