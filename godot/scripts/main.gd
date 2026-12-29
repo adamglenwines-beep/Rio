@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.563 · The town's book draws, and a town has a window"
+const VERSION := "v1.566 · Loading a big town: up to speed sooner"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -214,6 +214,7 @@ func _ready() -> void:
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
 	SeaChartView.start(self, field)                            # CHART1: the old sea chart far out (before the two below, which hear the keys first)
+	ShadeMap.start(self)                                       # LIGHT2: the map of light (off as delivered)
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
 	FaultReport.start(self, field)                             # FR1: the last child of all
@@ -992,6 +993,7 @@ func _corner_shade() -> void:
 	var at: Vector3 = cam.global_position
 	var above := minf(at.y - cam.cur_target.y, at.y - cam.ground_h(at.x, at.z))    # over a hill it is nearer than over the spot looked at
 	var share := LessPainting.corner_share(cam.cur_dist, LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
+	share *= ShadeMap.corners_left()                         # LIGHT2: none where the map of light takes their place (1 while it is off)
 	env.ssao_intensity = corner_full * share
 	env.ssao_enabled = share > 0.0 and Quality.corners()
 
