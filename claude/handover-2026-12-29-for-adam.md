@@ -104,6 +104,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.548, more music (MUS2):** listen to the sampler in the chat (20 seconds of each) and tell Claude which to take out. Each has one line in `godot/data/music.json`.
 - **The sound of the place (SOUND1):** at normal speed, go close to the harbour at dawn, then zoom out slowly. Then a piazza in the morning, a house being built, and noon in a town with a church or chapel. Own slider and switch in the Menu, under the music.
 - **v1.550, big towns (FPS2, first part):** a town of 271 families at 1x: 16 to 21 pictures a second at High instead of 10 to 11. In your late town only the slow moments are shorter.
+- **One person's day (DAY1):** at normal speed, click somebody who is walking. The camera goes with them, one line says what they are doing, and small rows above it say what they have done so far. When they go indoors you wait at the door. Esc, moving the map or a click elsewhere lets them go.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -233,6 +234,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.548, music:** a game begins at a chance place in the list, then goes round in order; no singing; only recordings that may be in a game that is sold.
 - **SOUND1:** the bell rings at 7:24, 12:00 and 18:24; work is heard from 7:12 to 18:12; at 5x, 10x and in a pause only sea and wind; no insects or gulls in winter. Numbers: `data/place_sound.json`.
 - **v1.550, FPS2:** people farther off than about 80 m take their small steps a little less often (never more than about a dot from their true place); boats far off ride a simpler sea (at most 6 cm). Numbers: `data/movers.json`, `data/live_view.json`.
+- **DAY1:** carriers, shoppers, porters and fishermen are followed the whole day. A walk for water, to pick something or to sell belongs to a house, so only that errand is followed. No first names, moods or thoughts: the game does not know them. Numbers: `data/one_day.json`. With it a plain fault was mended: a fishing boat's man and child walk through the town in the clothes they wear aboard.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -369,6 +371,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.548, music:** nobody has listened to it; six of ten are old records that crackle; no harpsichord or solo piano yet (Scarlatti: the site refused the download).
 - **SOUND1:** nobody has listened to it. The hooves are horses, not mules; one of the two cove recordings has a soft steady tone nobody can explain; starting a sound can cost 4 thousandths of a second once.
 - **v1.550, FPS2:** still uneven in a big town (1 picture in 10 over 73 ms in the first minute); after loading it takes about two seconds longer until all people are in the lanes.
+- **DAY1:** at tight corners the camera can jump up to 0.7 m (4 of 13 walks tried); in the narrowest lanes it looks down steeply. Mules, carts and boats cannot be followed. Its cost was only measured in the cloud (0.14 to 0.37 thousandths of a second a picture). Older, not mended: a boat's man and child stand in one another at the boat for about 4 seconds.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -482,6 +485,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.548 | MUS2 | Opus 5.6, medium | 10 / 44 | 1.4 | 1 | **365,000** |
 | v1.549 | SOUND1 | Opus 5.6, high | 16 / 57 | 2.0 | 1 | **365,000** |
 | v1.550 | FPS2 | Opus 5.6, high | 39 / 113 | 5.1 | 1 | **366,000** |
+| v1.551 | DAY1 | Opus 5.6, high | 31 / 144 | 3.7 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
