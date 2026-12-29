@@ -69,7 +69,7 @@ when a design decision changes.
 - Telling is free; **building one still waits for his yes**, as with everything else.
 - **A passion project he has said yes to is Claude's to shape**: what goes in and what stays out. He keeps his own hopes for it to
   himself on purpose, so that it does not become a job to somebody else's standard. The rules for truth, speed and checks still hold.
-- So far: the town's book (BOOK1, BOOK2), one person's day (DAY1), the sound of the place (SOUND1).
+- So far: the town's book (BOOK1, BOOK2), one person's day (DAY1). Named, not yet asked for: the sound of the place.
 
 ## Lessons from other developers (Adam, 18 Dec 2026; details in `claude/lessons-from-other-devs.md`)
 

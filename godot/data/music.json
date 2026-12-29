@@ -1,5 +1,5 @@
 {
- "_about": "N12: the music (scripts/music.gd). pieces are played in this order, one at a time, round and round; no two of the same kind stand next to each other (nor the last and the first). chance_start: true = a game begins with a chance piece of the list, false = with the first. kind: what one hears, only for keeping that order. gain_db turns a piece down or up while it plays so that they sound about as loud as each other (measured: all at about -27.5 LUFS). first_wait: seconds before the first piece. quiet_minutes: the quiet after a piece, a chance number of minutes between the two (the same chances each time, from seed). back_wait: seconds after the music is switched on again. fade_in, fade_out: seconds of soft beginning and end. hush: seconds to go silent at a pause or when switched off, and to come back. volume: where the slider stands in a new installation (0 to 1); on: whether it starts on. The slider and switch are kept for the next time (user://sound.json). seed: the chances. All times are real seconds, not the town's.",
+ "_about": "N12: the music (scripts/music.gd). pieces are played in this order, one at a time. gain_db turns a piece down or up while it plays so that they sound about as loud as each other (the file itself is not changed). first_wait: seconds before the first piece. quiet_minutes: the quiet after a piece, a chance number of minutes between the two (the same chances each time). back_wait: seconds after the music is switched on again. fade_in, fade_out: seconds of soft beginning and end. hush: seconds to go silent at a pause or when switched off, and to come back. volume: where the slider stands in a new installation (0 to 1); on: whether it starts on. The slider and switch are kept for the next time (user://sound.json). seed: the chances. All times are real seconds, not the town's.",
  "volume": 0.7,
  "on": true,
  "first_wait": 20,
@@ -9,17 +9,8 @@
  "fade_out": 7.0,
  "hush": 0.6,
  "seed": 1905,
- "chance_start": true,
  "pieces": [
-  {"file": "res://music/vivaldi_winter_largo.mp3", "kind": "violin and strings", "gain_db": 0.0},
-  {"file": "res://music/de_curtis_torna_a_surriento_1917.mp3", "kind": "flute, violin and harp", "gain_db": 2.0},
-  {"file": "res://music/paganini_dans_les_bois_1914.mp3", "kind": "violin and piano", "gain_db": -0.1},
-  {"file": "res://music/albinoni_two_oboes_adagio.mp3", "kind": "two oboes and strings", "gain_db": -10.4},
-  {"file": "res://music/braga_angels_serenade_1905.mp3", "kind": "mandolin and orchestra", "gain_db": -8.0},
-  {"file": "res://music/pergolesi_nina_1920.mp3", "kind": "cello and orchestra", "gain_db": -0.5},
-  {"file": "res://music/carulli_divertissement_op317.mp3", "kind": "guitar", "gain_db": -8.3},
-  {"file": "res://music/drigo_serenade_1914.mp3", "kind": "flute, violin, cello and harp", "gain_db": -5.2},
-  {"file": "res://music/corelli_concerto_op6_no4.mp3", "kind": "strings", "gain_db": -8.8},
-  {"file": "res://music/morelli_speranze_perdute_1919.mp3", "kind": "mandolins and guitar", "gain_db": -2.8}
+  {"file": "res://music/vivaldi_winter_largo.mp3", "gain_db": 0.0},
+  {"file": "res://music/braga_angels_serenade_1905.mp3", "gain_db": -8.0}
  ]
 }
