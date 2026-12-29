@@ -50,6 +50,7 @@ func _ready() -> void:
 	movers.field = self
 	movers.process_priority = 3                                # T3-hoist: after the sea and HoistShow.Late, so that a man on deck is drawn where the deck is now
 	add_child(movers)
+	add_child(Ahead.new(self))                                 # tool stops: what a click will ask for, before the click
 	live_view = LiveView.new()                                 # L5: live fish loads on the move
 	live_view.name = "LiveLoads"
 	live_view.field = self
@@ -72,8 +73,6 @@ func _ready() -> void:
 	add_child(who_pills)
 	place_help = PlaceHelp.new(self)                          # PL1: the level beside the building in hand, and the arrows to the others of its kind
 	add_child(place_help)
-	one_day = OneDayView.new(self)                            # DAY1: the camera goes with somebody who is clicked
-	add_child(one_day)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -488,12 +487,16 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
 		[func():
-			if hill and show_houses and _bases_sig != _bases_key():     # V3: a step of its own, so that it can wait too (H2)
+			if hill and (_bases_sig != _bases_key() or base_kit.visible != show_houses):     # V3: a step of its own, so that it can wait too (H2)
 				await _draw_bases(), "houses", "bases"],
 		[func():
 			var _fh := FreezeLog.now()
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
+			var me := pace.begin("slabs")
+			if not show_houses and pace.over() and await pace.gone("slabs", me):     # (tool stops: the boxes stand; the houses go in the next picture)
+				return
+			_fh = FreezeLog.now()
 			await _sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
@@ -789,7 +792,19 @@ func set_view(v: String) -> void:
 	view = v
 	show_houses = view == "houses"
 	_view_labels()
-	refresh()
+	if soon():                                                # (tool stops: the town itself does not hang on how it is shown: only its picture is made, a little at a time)
+		show_again()
+	else:
+		refresh()
+
+
+## Nothing in the town has changed, only how it is shown. Where something has, which was not worked out yet, that is done as after any click.
+func show_again() -> void:
+	if town_behind() or not _steps.is_empty() or _owed or plan_stale() or households == null:
+		refresh_soon(plan_stale())
+		return
+	_replanned = false
+	_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
 
 
 func _ground_under(pos: Vector2) -> bool:
@@ -823,8 +838,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			_ground_under(e.position)
 			if tool == "place" and _hover_ok:                     # issue 14: the ghost follows the mouse
 				_update_ghost()
-			elif tool == "select":
-				one_day.points(e.position)                           # DAY1
 			_draw_preview()
 		elif tool == "approve" and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and not e.alt_pressed:
 			_paint_dragging = true                            # F1
@@ -885,8 +898,6 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
-				if one_day.let_go():                                  # DAY1: the camera stays, they go their way
-					return
 				if gaps().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
@@ -1080,12 +1091,6 @@ func _click_use() -> void:
 				game_ui.toast(note)
 			_status()
 			return
-	if tool == "select" and one_day.click(_click_pos):         # DAY1: somebody who walks: the camera goes with them
-		close_picker()
-		picked = null
-		note = ""
-		_status()
-		return
 	if RealCarry.on and live_view != null:         # RC5: a carrier on the lane: its small card
 		var cr: Dictionary = live_view.carrier_under(_click_pos, cam)
 		if not cr.is_empty():

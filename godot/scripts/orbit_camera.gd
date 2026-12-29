@@ -41,7 +41,6 @@ var cur_yaw := 0.0
 var cur_pitch := -0.5
 var cur_dist := 42.0
 var _preset_view := true          # a preset is shown exactly as written until the player moves
-var led = null                    # DAY1: OneDayView while it goes with somebody: it places the camera; turning and zooming are passed on to it, moving the map lets them go
 
 
 func _ready() -> void:
@@ -68,8 +67,6 @@ func clear_h(x: float, z: float) -> float:
 
 ## Jump straight to a view (no easing): the numbered buttons and the screenshot mode.
 func set_view(v: Dictionary) -> void:
-	if led != null:
-		led.let_go()
 	target = v.target
 	yaw = deg_to_rad(v.yaw)
 	pitch = deg_to_rad(v.pitch)
@@ -174,8 +171,6 @@ func _zoom(factor: float, at) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if led != null and led.steers(e):
-		return
 	if e is InputEventMouseMotion:
 		var turning: bool = (e.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0 or ((e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and e.alt_pressed)
 		if turning:
@@ -243,12 +238,6 @@ func _process(dt: float) -> void:
 			tilt -= 1
 		if Input.is_key_pressed(KEY_F):
 			tilt += 1
-	if led != null:                                            # DAY1
-		if mv == Vector3.ZERO:
-			if turn != 0.0 or tilt != 0.0:
-				led.turn(turn * dt * 1.5, tilt * dt * 0.9)
-			return
-		led.let_go()
 	if mv != Vector3.ZERO or turn != 0.0 or tilt != 0.0:
 		_take_over()
 		target += Basis(Vector3.UP, yaw) * mv.normalized() * dt * dist * 0.75

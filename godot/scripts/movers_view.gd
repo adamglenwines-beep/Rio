@@ -217,8 +217,6 @@ func look_out() -> void:
 
 ## Must this one be asked where it is, in this picture? (False: it is out of sight and stays so for some pictures yet, or it is so far off that its last place will do.) w.no: so that not all are asked at once.
 func due(w: Walker) -> bool:
-	if w.led:
-		return true
 	if w.had < _pic - 8 or w.had < 0:
 		return true
 	if w.hidden:
@@ -239,10 +237,10 @@ func placed(w: Walker) -> void:
 	var since := _pic - w.had
 	w.had = _pic
 	if w.hidden or _turned or (_pic + w.no) % 8 == 0:
-		w.hidden = _outside(w) and not w.led
+		w.hidden = _outside(w)
 	w.off2 = w.where.origin.distance_squared_to(_cam_was.origin)
 	w.every = 1
-	if w.off2 > 2500.0 and not w.led and w.left > _pace * 4.0:             # (close by, and just before it turns back: in every picture)
+	if w.off2 > 2500.0 and w.left > _pace * 4.0:             # (close by, and just before it turns back: in every picture)
 		var moves := _pace * 1.4
 		if since > 0 and since <= 8:                             # (as far as it has just moved, if that was more)
 			moves = maxf(moves, w.where.origin.distance_to(w.was_at) / since)
@@ -253,7 +251,7 @@ func placed(w: Walker) -> void:
 var _dots := 0.0012
 ## A walker who only walks along, as it stands: with what it carries.
 func _draw_walker(w: Walker, n: int, good: String, near_sq: float, cart_n: int) -> void:
-	if Quality.too_far(w.off2) and not w.led:                              # GS1
+	if Quality.too_far(w.off2):                              # GS1
 		return
 	var a := w.on_
 	if n > 0 and w.folk:                                      # E2: what it has with it, and its arms round it
@@ -452,7 +450,6 @@ func _build() -> void:
 			if int((field.trade_by.get(int(h.get("town", 0)), {}).get("boats", {}) as Dictionary).get(field.house_id(h), 0)) > 0:
 				fishers[h.m] = true
 	var ys_of := {}                                           # one height list per way (trips share ways)
-	var twins := {}                                           # PAIR1
 	var bent := {}                                            # X2: the ways that pass a door with steps, led round them, or begin or end at one, made to go up them
 	for t in fresh:
 		var home: Vector2 = t.path[0]
@@ -486,19 +483,13 @@ func _build() -> void:
 				await get_tree().process_frame
 				t0 = Time.get_ticks_usec()
 		t["room"] = room_of.get(rkey, [])
-		var twin := [home, snappedf(float(t.start), 0.1)]
-		var nth := int(twins.get(twin, 0)) if t.kind == "people" else 0                         # PAIR1: two of one house who set out in one moment (each family's seller): two people, side by side
-		if t.kind == "people":
-			twins[twin] = nth + 1
-		rng.seed = hash(twin) if nth == 0 else hash(twin + [nth])  # v1.278: who it is, the same every day
+		rng.seed = hash([home, snappedf(float(t.start), 0.1)])     # v1.278: who it is, the same every day
 		t["look"] = Color(rng.randf(), rng.randf(), rng.randf(), 0.0)
 		t["who"] = "woman" if rng.randf() < (0.65 if str(t.get("why", "")) == "water" else 0.35) else "man"
 		if fishers.has(home):                                # H1: from a fishing house: the man may be at sea in its boat
 			t["who"] = "woman"
 		t["tall"] = rng.randf_range(0.94, 1.04) * (0.95 if t.who == "woman" else 1.0)
 		t["aside"] = rng.randf_range(0.2, 0.75) if t.kind != "cart" else 0.0
-		if nth > 0:
-			t["aside"] = float(t.aside) - float(Movers.cfg.beside_m) * nth
 		t["step"] = rng.randf()
 	trips = fresh
 	spent += Time.get_ticks_usec() - t0
@@ -622,9 +613,6 @@ func _walk_all(_delta: float) -> void:
 		if w.has("room"):                                     # W1: off the stalls and walls, as everybody else
 			var room: PackedFloat32Array = w.room[1 if bool(w.back) else 0]
 			out_by = minf(out_by, lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
-			if out_by < 0.0:                                    # (PAIR1)
-				room = w.room[0 if bool(w.back) else 1]
-				out_by = maxf(out_by, -lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var f := 0
 		var look: Color = g.look

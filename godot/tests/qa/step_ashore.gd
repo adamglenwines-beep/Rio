@@ -58,7 +58,7 @@ func _kind(b: Node3D) -> String:
 func aboard(b: Node3D) -> Array:
 	var out := []
 	for c in b.find_children("*", "MeshInstance3D", true, false):
-		if str(c.name) in ["Him", "Child", "TossMan", "NetMan", "Helmsman", "RopeMan", "Child0", "Child1"] and c.is_visible_in_tree():
+		if str(c.name) in ["Man", "Child", "TossMan", "NetMan", "Helmsman", "RopeMan", "Child0", "Child1"] and c.is_visible_in_tree():
 			var s = c.get_instance_shader_parameter("seen")
 			out.append([str(c.name), 1.0 if s == null else float(s), (c.global_position + c.global_basis * c.mesh.get_aabb().get_center()).snapped(Vector3.ONE * 0.01)])
 	return out
