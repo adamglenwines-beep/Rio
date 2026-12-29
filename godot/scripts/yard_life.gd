@@ -20,7 +20,7 @@ static func ready() -> void:
 ## len (Vector2s and metres), use, seed}. `level_ok`: (Vector2) -> bool, is the ground there
 ## fit to stand things on (empty = everywhere). Returns a list of things: {kind, at, dir, out,
 ## prop, variant, turn, seed} and for washing also {to, pole}.
-static func plan(plots: Plots, stretches: Array, level_ok: Callable, breathe := Callable()) -> Array:
+static func plan(plots: Plots, stretches: Array, level_ok: Callable) -> Array:
 	ready()
 	var out := []
 	if plots._nx == 0:
@@ -33,8 +33,6 @@ static func plan(plots: Plots, stretches: Array, level_ok: Callable, breathe := 
 	var occ := PackedByteArray()
 	occ.resize(nx * nz)
 	for h in plots.houses:
-		if breathe.is_valid() and await breathe.call():          # (FPS2: a few in each picture; true: not wanted any more)
-			return []
 		var hs: Vector2 = plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2)
 		var lo := Vector2(1e9, 1e9)
 		var hi := Vector2(-1e9, -1e9)
@@ -55,8 +53,6 @@ static func plan(plots: Plots, stretches: Array, level_ok: Callable, breathe := 
 	var rng := RandomNumberGenerator.new()
 	var T: Dictionary = cfg.things
 	for s in stretches:
-		if breathe.is_valid() and await breathe.call():
-			return []
 		rng.seed = int(s.seed)
 		var u: float = float(cfg.from_corner) + rng.randf() * 1.5
 		var end: float = float(s.len) - float(cfg.from_corner)

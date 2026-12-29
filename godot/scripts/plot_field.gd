@@ -75,8 +75,6 @@ func _ready() -> void:
 	add_child(place_help)
 	one_day = OneDayView.new(self)                            # DAY1: the camera goes with somebody who is clicked
 	add_child(one_day)
-	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
-	add_child(feast)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -461,7 +459,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 		_rest_in = Engine.get_process_frames()
 	_steps = [
 		[func(): await _place_ground(), "buildings", "ground round buildings"],     # FS1
-		[_edges_ahead, "the uphill map", "the lanes' edges"],     # FPS2
 		[func():
 			_replanned = _owed
 			if not _f2_skip("uphill", _f2_key_uphill()):
@@ -607,19 +604,6 @@ func _some_steps() -> void:
 		_one_step(until)
 		if Time.get_ticks_usec() >= until:
 			return
-
-
-## FPS2: what lies along each lane's edges (Meets.edge_key): asked for by all that is drawn next, and then it was worked out for the whole town in one go. Here a few lanes in each picture;
-## the record keeps what it has worked out.
-func _edges_ahead() -> void:
-	if not hill or old_town() or Pace.old:
-		return
-	var me := pace.begin("edges")
-	var met: Meets = meets()
-	for li in plots.lines.size():
-		if pace.over() and await pace.gone("edges", me):
-			return
-		met.edge_key(met.number(li))
 
 
 ## The trodden ground, the plants, rocks and trees: each its own step (after_parts), or all in one (after_refresh).
@@ -1092,7 +1076,7 @@ func _click_use() -> void:
 		var rid := ready_at(_click_pos)
 		if rid != "":
 			var why := approve_upgrade(rid)
-			note = why if why != "" else Upgrades.said(rid)
+			note = why if why != "" else str(Upgrades.cfg.words.started if BuildingWorks.has(rid) else Upgrades.cfg.words.moved)
 			if game_ui:
 				game_ui.toast(note)
 			_status()
