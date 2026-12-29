@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) and the stone pine (TREE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1) and NEWCOMER (NEW1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -22,7 +22,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **WANTS:** needs and wants: needs to upgrade, wants for extra tax and a richer look. Adam's idea, 28 Dec, about 6 pm. To talk over.
 - **GROVES:** olives with salt beside olive oil, and trees and vines that need years to grow. Adam, 28 Dec, about 6:10 pm. Details to talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
-- **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added at his word, 30 Dec, 12:01 am. To talk over.
+- **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -589,8 +589,8 @@ Light was always near the top of his list, so Claude thinks this gains more than
 
 ---
 
-## To talk over: NEWCOMER · Agents play as a first-time player
-**Not a go to build or to run.** Adam, 29 Dec, 11:32 pm: "Is there any merit to asking agents to play the game as if they're a person playing the game for the first time, not knowing how to play it,
+## NEWCOMER · Agents play as a first-time player
+**Go (Adam, 30 Dec, 12:16 am): NEW1 on the running list.** Where the two differ, the running list counts. Adam, 29 Dec, 11:32 pm: "Is there any merit to asking agents to play the game as if they're a person playing the game for the first time, not knowing how to play it,
 and seeing how intuitive it is and how much it helps the player work out what to do without explicitly telling them what to do? I was thinking it might help us to identify current gaps."
 
 Everything below is Claude's view. Nothing has been tried.
@@ -675,7 +675,7 @@ Everything below is Claude's view. Nothing has been tried.
 17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
 
 **NEWCOMER**
-24. When: before WHY shows on the screen (only the unseen half is in, v1.519), to see what is missing, or after it, to test it?
+24. (Answered by his go: now, before WHY shows on the screen.)
 25. Is there someone who has never seen Borgo who could try it while he watches?
 
 ## Adam's answers
@@ -701,3 +701,4 @@ Everything below is Claude's view. Nothing has been tried.
 - 28 Dec, 10:55 pm. NOW: "No to the Deliver Now button."
 - 28 Dec, 10:56 pm. WEATHER: "Add to the next repo weather and rain and to discuss." ORCHARDS: his idea, word for word in that part.
 - 30 Dec, 12:01 am. NEWCOMER: "Yes please", when asked whether to put it on this sheet as something to talk over.
+- 30 Dec, 12:16 am. NEWCOMER: "Move NEWCOMER to approved list". It is NEW1 on the running list.

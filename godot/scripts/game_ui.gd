@@ -401,7 +401,7 @@ func _music_row(mb: Control) -> void:
 			panel.visible = false)
 
 
-const HEARD := {"music": 2, "sound": 1}      # these first
+const HEARD := {"game": 4, "built": 3, "music": 2, "sound": 1}      # these first
 
 
 ## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
@@ -428,8 +428,8 @@ func _credits_panel() -> PanelContainer:
 	for e in all:
 		if not bool(e.in_game):
 			continue
-		var lines := PackedStringArray([str(e.what), str(e.who)])
-		for k in ["work", "licence", "notice", "url", "note"]:
+		var lines := PackedStringArray([str(e.what)])
+		for k in ["who", "work", "licence", "notice", "url", "note"]:
 			if e.has(k):
 				lines.append(str(e[k]))
 		var l := style_label(Label.new(), "quiet")
