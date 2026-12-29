@@ -577,7 +577,6 @@ static func open_from_start(m: Node3D, f: PlotField) -> bool:
 		LightSet.keeps = false
 		LightSet.at = LightSet.sound(sets)
 		LightSet.old = false
-		LightSet.before = false
 	opened = {"dir": dir, "speed": fact(dir, "speed")}
 	Growth.speed = "paused"
 	Play.cfg["autosave"] = false

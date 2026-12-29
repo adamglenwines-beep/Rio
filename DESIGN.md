@@ -744,7 +744,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
 - **The player chooses** where each maker of a food delivers (store house, dockhouse, a stall that sells it), which stalls a store house
   supplies, and which leg a mule works (by locking it to that house).
 - **All food is carried live (K3, 26 Dec 2026; fish alone before):** fish, tuna, anchovies, shellfish, lemons, bread and salted
-  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
+  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share (one that asks for 2 or 3 kinds of food keeps it only when it needs that kind or has nothing at home, and fetches other foods on the other days: `own_food.gd`, FOOD1), a boat's catch
   starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
   family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
 - **Every good is carried live (O11, 28 Dec 2026).** Wood, stone, wine, pottery, building materials, boat loads and land routes go crate by crate too.
@@ -805,6 +805,15 @@ Each town has a small book that writes itself: the first family, the first boat,
 - (BOOK2) The family that came first is the thread: how long they have been here, their house growing, the day they leave. Only as long as the game is certain that it is still them in the same house without a break; after that the book never names them again.
 - At most two lines a week, the rarer thing first. The same wording never comes twice within a year. Words and numbers: `godot/data/town_book.json`.
 - The page is the sea chart's paper and ink, one year at a time. A click on a line about a place that still stands goes there.
+
+### Its drawings, and the copy to print (BOOK3, 29 Dec 2026)
+- A few lines of the book have an ink drawing: the well on the first day, the first house, boat, pier, piazza, terrace wall and stairs, a church, a new town, the town at 25, 50, 100 families. Each year ends with the whole town, seen from the same place every year.
+- **At most four a year and the year's end**; the fourth place is kept for something rare. Never drawn: hunger, a family that left, a house taken down, a quiet season.
+- **Nothing is staged and nothing is announced.** The drawing is made from the town as it stands, in daylight, at most two weeks after the thing happened. If it cannot be seen well from anywhere, there is no drawing.
+- A drawing is a list of pen strokes, not a picture put through a filter: the page and the print draw the same strokes, each as finely as it can.
+- The drawings lie beside the saved games (`user://saves/drawings`), the save holds only their names. A missing or broken one is simply not there.
+- "A copy to print" writes the book as a PDF (A5, the letters and drawings packed in) into `user://books`. An older copy is never written over. While the town lives, its last page says "The book goes on."
+- Files: `godot/scripts/book_art.gd` (what and when), `book_spot.gd` (from where), `book_eye.gd` (the small view), `book_pen.gd` (the pen), `book_pdf.gd` (the print). Words and numbers: `godot/data/town_book.json`, "drawing" and "printed".
 
 ## One person's day (DAY1, 29 Dec 2026)
 

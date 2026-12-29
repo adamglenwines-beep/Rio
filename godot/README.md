@@ -1831,6 +1831,43 @@ A little slower than before: the second press of the Cart road tool in the big m
 - Saves were never harmed: what was being saved is written down before the point where the game stood still.
 - Check: tools/run/quit_check.sh late town270 closes the game in every way at six moments, and looks from outside how long it still lives.
 
+## v1.554 · The credits page names Adam first
+- The credits page (Menu, the © beside the music) opens with "Borgo, a game by Adam", then "Built with Claude" in the words Adam agreed to, then Claude's own ideas: the town's book, one person's day and the sound of the place.
+- Everything else on the page is as it was.
+
+## v1.555 · People walk side by side
+- People who set out together no longer walk inside one another. Families out shopping, porters, a father and his child, and the sellers of one house each have their own place in the group: two side by side, the next ones a step behind.
+- The fisherman and his child walk side by side down to their boat in the morning. Before, both were drawn in the same place for up to 37 seconds.
+- The child on that walk is drawn walking again. Since v1.471 the child had come down half sunk in the ground, in a wrong pose.
+- Nobody sets out sooner or later than before, and no number in the game has changed. Only where people are drawn has.
+- The camera that goes along with one person now sees a wall or roof sooner and glides past it. In 34 test days it jumped in 9 before and in 2 now. It also looks straight down on people less often.
+- When a house grows a floor while you follow somebody, the camera now notices and rises with it.
+- Still to see: people of different houses who happen to walk the same way can overlap for a moment, and some people on their way to the well or a stall still cut through the corner of a house.
+- Numbers to turn: `data/live_view.json` "abreast" (how far apart), `data/movers.json` "beside_m", `data/beach_haul.json` "morning", `data/one_day.json` "camera".
+
+## v1.556 · The hills for the cart roads come with the game
+- **The bare hills for the Cart road tool come with the game** (BAKE1, Adam's idea). How steep each spot of the four islands is was worked out on your PC each time a town opened. The hills never change, so this is now stored in four files (2.8 MB together) and only read. The answers are the same to the last bit.
+- **It is there sooner.** Measured here, without your PC: the sums took about 220 to 280 ms, reading takes about 3 ms (5 to 7 from the disk), plus 8 ms to check that the files are right. In the late test town the hills were ready 6 to 9 seconds after the work began, because it stood in line behind other sums. Now it takes under 0.2 seconds. If you used the Cart road tool in that moment, the picture stood still for 4 to 7 seconds; now for 0.2 to 0.5.
+- **What you build is still worked in on your PC**, over the stored hills and only round it: terraces, levelled piazzas, quays.
+- **Your question, a terrace changes the ground, is now a test.** On each island a terrace is built, half built, made higher and lower, and taken away; a piazza is levelled, a quay laid, the town saved and loaded. After each step the colours, the slopes and what a cart road may do are held against the whole island worked out afresh.
+- **The test found an old fault, now mended.** While a terrace was being made lower, a spot at the back of the old, wider flat could keep its old colour until the work was done.
+- **Closing the game early stays quick:** with and without the files, 120 closings in the late and the big test town, none hung or took over 3 seconds.
+- **Never a wrong answer:** each file carries a mark of the ground and the numbers it was made from. If the mark does not fit, or a file is missing or damaged, the game works the hill out as before and says so in the log. The marks do not depend on how Windows ends its lines, and `.gitattributes` tells git to leave the files alone.
+- **After a change to an island's ground**, or to `smooth`, `land`, `grade` or `cross` in `data/cart_roads.json`: run `godot --headless --path godot -s res://tools/bake_hills.gd` and commit the files. `tests/cart_hills_test.gd` fails until that is done.
+- Code: `scripts/cart_hills.gd`, `scripts/cart_roads.gd`. Files: `data/islands/<name>_hill.bin`. Check in a real town: `tests/qa/cart_hills.gd`. To start with the sums instead: `--nohills`.
+
+## v1.557 · Families that make food eat other food too
+- A family that fishes, gathers, bakes or grows lemons ate only its own food. It could never have "2 or 3 kinds of food". Now it goes to the stalls for other kinds, as other families do.
+- **You will notice first:** open the card of a fishing house. Its food row now shows two or three kinds, not only its own. In a small town that takes two days. In an old, rich save it can take up to two weeks: the larders are still full of their own food and are eaten empty first.
+- For each crate it fetches, it leaves one crate of its own to the town. When old crates of its food still lie about, it makes one less.
+- It keeps its own crate when its larder is empty, so nobody goes hungry through this. A level 1 family lives as before: it asks for one kind only.
+- Fishing houses now reach level 3 much sooner. Each then builds a tartana. That takes wood and brings tuna.
+- Well-fed families pay more tax, so coin piles up sooner. This is what you chose (A). In the test game about 27 coin a day are left over from day 80 on; before, that came about three weeks later.
+- **Delicacy** now counts when the family ate shellfish or salted fish at one of its last three sunrises. It used to be only the last one, so it came and went.
+- For us: rules in `scripts/own_food.gd`. The scripted game also says how many families have 2 and 3 kinds of food, and where the coin comes from and goes. `--freshfoodold` plays the old food rule, `--freshon=30` plays 30 days longer, `--freshkeep` keeps wood back for its boat, `--freshtry=coin/upkeep/crowd_extra=0.6` tries one other number.
+- **New check words of the scripted game:** `58293a1f5401488f25c62d0f34666ff2`, houses `ebd3939e641f066a46a5d52aa3f941d3`. With `--freshfoodold` they are still the old ones.
+- Picture: `docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
