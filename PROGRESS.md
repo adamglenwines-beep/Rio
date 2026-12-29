@@ -219,7 +219,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **HC2, v1.535:** Dockworkers push an upright wooden sack truck in place of the big hand cart. Still 5 a trip, still no steps.
 - **LOOK4, v1.536:** The light panel has morning, noon and late, each with ten sliders. Nothing changes until you move one.
 - **TH1, v1.537:** You choose how high a terrace is, see it on the hill first, and can change one that stands.
-- Where it is: At work (docs/job-log/running.md): ST2 (stairs he shapes, then ST3 and ST4), SURF1. FOOD1 (second half) waits for Adam. PC tests 017 to 026 are back in Rio-reference and are being worked out.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **ST2, v1.538:** Stairs get picture buttons: seven ways to go, three widths, open, walled or railed sides. Stairs that stand can be changed.
+- Where it is: At work (docs/job-log/running.md): ST3 (spiral stairs, then ST4), SURF1 with the soft shadows, SEA5, CHART1 (sea chart). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
