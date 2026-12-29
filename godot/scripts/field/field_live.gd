@@ -204,8 +204,10 @@ func click_ways(held := false) -> bool:
 	while not _asked.is_empty():
 		var id: String = _asked.keys()[-1]
 		var one: Dictionary = _asked[id]
-		if not (one.then as Callable).is_valid():               # (its card was closed)
+		var who: Object = (one.then as Callable).get_object() if (one.then as Callable).is_valid() else null
+		if who == null or (who is Node and (not who.is_inside_tree() or who.is_queued_for_deletion())):      # (its card was closed)
 			_asked.erase(id)
+			_asked_again.erase(id)
 			continue
 		var patient := one.has("patient")
 		_click_ways = [] if patient else one.ways
@@ -238,6 +240,8 @@ func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	if await go.call():
 		return
 	await feet().led_ahead(w, false, go)
+	if not feet().is_led(w, false):                            # (given up, because somebody else wants a way first: or the whole search would be done here in one go, 0.15 s and more)
+		return
 	if _walk_marks() == seen and seen == _walk_seen:
 		_way_found(_way_key(a, b), w, a, b)
 
