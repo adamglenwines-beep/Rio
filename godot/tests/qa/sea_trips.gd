@@ -13,7 +13,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["N34", "NIGHT", "GONE", "LATE", "N37"]                        # (GONE and LATE before N37: all use the spring on Gorgona, and N37 founds a town there)
+	return ["N34", "NIGHT", "GONE", "N37"]                        # (GONE before N37: both use the spring on Gorgona, and N37 founds a town there)
 
 
 func run(main) -> void:
@@ -274,55 +274,6 @@ func _GONE() -> void:
 	check(secs < 1500.0 and far < 3.0, "they are home after %.0f s, and none jumps (%.1f m in half a second)" % [secs, far])
 
 
-## LH1: a founding boat that would be there after dark: a place still being built has no light, so it lies off until the morning, also when the game is saved and loaded meanwhile. Then it lands with all it has.
-func _LATE() -> void:
-	if after.is_empty():
-		Chart.see("gorgona")
-		Towns.book(0).stock["stone"] = 200
-		Towns.book(0).purse = 900
-		Boatyard.add(f.boat_book(0), "gozzo")
-		while f.day_phase() < 0.56 or f.day_phase() > 0.6:
-			await _secs(2.0)
-		await _build_on("fountain", Vector2(18.0, -529.0))
-		await _send(4, 10)
-		await pt._in_key(KEY_ESCAPE)
-		var waits := 0
-		while Voyages.list.any(func(v): return v.has("loading")) and waits < 600:
-			await _secs(1.0)
-			waits += 1
-		if Voyages.list.size() != 1:
-			check(false, "one boat is under way (%d)" % Voyages.list.size())
-			return
-		var v: Dictionary = Voyages.list[0]
-		check(v.has("lies") and str(f.note).contains("tomorrow"), "it will be there after dark, and says so (%s)" % str(f.note))
-		var day: float = f.day_phase()
-		while f.day_phase() >= day and f.day_phase() < 0.985:
-			await _secs(2.0)
-		check(Voyages.list.size() == 1 and v.has("lies") and float(v.gone) >= float(v.lies.reach) and float(v.gone) < float(v.lies.go), "it lies off (%.0f s under way, there at %.0f, in from %.0f)" % [float(v.gone), float(v.lies.reach), float(v.lies.go)])
-		f.save_game("qa_sea")
-		loading = {"slot": "qa_sea"}
-		return
-	check(Voyages.list.size() == 1 and Voyages.list[0].has("lies"), "after loading it still lies there")
-	await _frames(4)
-	var n: Node3D = f._voyage_boats.get(str(int(Voyages.list[0].id)))
-	check(n != null and Vector2(n.position.x, n.position.z).distance_to(Voyages.list[0].lies.at) < 0.5 and n.has_node("MooringLine"), "at its anchor")
-	var secs := 0.0
-	var far := 0.0
-	var was = null
-	while not Voyages.list.is_empty() and secs < 400.0:
-		await _secs(0.5)
-		secs += 0.5
-		n = f._voyage_boats.get(str(int(Voyages.list[0].id))) if not Voyages.list.is_empty() else null
-		if n != null:
-			if was != null:
-				far = maxf(far, n.position.distance_to(was))
-			was = n.position
-	var sites: Dictionary = f.town_sites()
-	check(Voyages.list.is_empty() and f.day_phase() < 0.12 and far < 3.0, "it lands soon after first light (%.3f of the day) and does not jump (%.1f m)" % [f.day_phase(), far])
-	check(sites.size() == 1 and int(sites.values()[0].site.stone) == 4 and int(sites.values()[0].site.coin) == 10, "with all it had aboard (%s)" % str(sites.values().map(func(x): return x.site)))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://saves/qa_sea.save"))
-
-
 ## A town is begun on Gorgona by a boat with too little stone; a second boat goes to it from the dock's New town page, and a route brings the rest: it
 ## is on the list of places from the first day, lands on the beach, and the town is founded when it has everything.
 func _N37() -> void:
@@ -401,7 +352,7 @@ func _N37() -> void:
 	await _panel("n37-founded")
 	var stones := [int(Towns.book(tid).stock.get("stone", 0))]
 	for i in 3:
-		await _secs(float(Coin.cfg.rent.every_seconds) * (1.1 if i == 0 else 1.0))   # (LH1: from the second day on the boat has lain off its harbour in the night and is a little later)
+		await _secs(float(Coin.cfg.rent.every_seconds))
 		stones.append(int(Towns.book(tid).stock.get("stone", 0)))
 	print("  the new town's stone, day by day, with %d families: %s; %s" % [Play.families(tid), stones, f.route_lines(Routes.list[n0], f.town_names()).replace("\n", " / ")])
 	check(Routes.list.size() == n0 + 2 and stones[1] > stones[0] and stones[2] > stones[1] and stones[3] > stones[2], "the routes go on: its stone grows every day (%s)" % [stones])

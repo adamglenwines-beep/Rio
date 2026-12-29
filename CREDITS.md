@@ -85,6 +85,7 @@ seconds of it are used: `godot/sounds/licences.txt`. Cut and joined by `tools/so
 - A herring gull: **Canardo55**, "Herring Gull 2.wav", October 5th, 2020. https://freesound.org/people/Canardo55/sounds/538015/ (gulls_3)
 - The bell of a small chapel: **unxpctd**, "Chapel bells Pistoia Italy", July 12th, 2025. https://freesound.org/people/unxpctd/sounds/815855/ (bell_chapel)
 - The bell of a church at noon: **unxpctd**, "Noon on the Piazza del Popolo, Montalcino, Italy", July 14th, 2025. https://freesound.org/people/unxpctd/sounds/816058/ (bell_church)
+- A ship's bell, two strokes (AHOY1): **craigsmith**, "S29-12 Ship's time bells.wav", February 15th, 2023. https://freesound.org/people/craigsmith/sounds/675694/ (bell_ship)
 
 ## Models
 
