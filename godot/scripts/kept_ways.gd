@@ -33,7 +33,7 @@ static func to_save(f: PlotField) -> Dictionary:
 	var out := {}
 	f.walk_facts()
 	if not f._land_ways.is_empty():
-		out["land"] = {"key": land_key(f, int(f._walk.walk_key)), "ways": f._land_ways.duplicate(), "near": f._led_near.duplicate(), "ends": f._way_ends.duplicate(), "effort": f._efforts.duplicate()}
+		out["land"] = {"key": land_key(f, int(f._walk.walk_key)), "of": land_parts(f, int(f._walk.walk_key)), "ways": f._land_ways.duplicate(), "near": f._led_near.duplicate(), "ends": f._way_ends.duplicate(), "effort": f._efforts.duplicate()}
 	var b := f.boat_ways().to_keep()
 	if not b.is_empty():
 		out["boats"] = b
@@ -79,18 +79,45 @@ static func from_save(v: Variant) -> void:
 static func rules(files: Array) -> int:
 	var k := hash(files)
 	if not _rules.has(k):
-		_rules[k] = hash(files.map(func(p): return FileAccess.get_md5(p)))
+		_rules[k] = hash(files.map(func(p): return words_mark(FileAccess.get_file_as_string(p))))
 	return _rules[k]
 
 
+## FPS2 (29 Dec 2026): a file is known by its words, not by how its lines end: Git on Windows ends them otherwise than on Linux, and a save from the one was then refused by the very same version on the other.
+static func words_mark(text: String) -> String:
+	return text.replace("\r", "").md5_text()
+
+
 static func land_key(f: PlotField, walk_key: int) -> int:
-	return hash([rules(LAND_RULES), PlotField.land, PlotField.hill, walk_key, f.feet().blocks_key(), f.feet()._seen, Levelling.pads, Levelling.stands, Terraces.mark(), f.plots.half_w,
-		f.stairs().gaps() if Terraces.some else [], SaltPans.list.map(func(s): return s.at)])
+	return hash(land_parts(f, walk_key).values())
+
+
+## What the ways hang on, each part as one number, by name: so that the log can say which of them was another one after a load.
+static func land_parts(f: PlotField, walk_key: int) -> Dictionary:
+	return {"the rules' files": rules(LAND_RULES), "the island": hash([PlotField.land, PlotField.hill]), "the walking map": walk_key, "what stands": hash(f.feet().blocks_key()), "the ground walked on": hash(f.feet()._seen),
+		"the levelled ground": hash([Levelling.pads, Levelling.stands]), "the terraces": hash(Terraces.mark()), "how wide a lane is": hash(f.plots.half_w), "the stairs": hash(f.stairs().gaps() if Terraces.some else []),
+		"the salt pans": hash(SaltPans.list.map(func(s): return s.at))}
+
+
+## Which parts are not what they were when it was saved? (An older save says only that something is.)
+static func others(was: Dictionary, now: Dictionary) -> Array:
+	return now.keys().filter(func(k): return was.get(k) != now[k]) if not was.is_empty() else ["something (this save does not say what)"]
+
+
+## Into the log, once for each answer: were the save's ways taken over, and if not, why?
+static func tell(what: String, words: String) -> void:
+	if said.get(what + "_why", "") != words:
+		said[what + "_why"] = words
+		print("Kept ways: ", words)
 
 
 ## The walking map has just been made: are these its ways?
 static func give_land(f: PlotField) -> void:
-	if land.is_empty() or land_key(f, int(f._walk.walk_key)) != int(land.key):
+	if land.is_empty():
+		return
+	var now := land_parts(f, int(f._walk.walk_key))
+	if hash(now.values()) != int(land.key):
+		tell("land", "none of %d ways on foot and by cart taken from the save: another now: %s" % [land.ways.size(), ", ".join(PackedStringArray(others(land.get("of", {}), now)))])
 		return
 	for k in land.ways:
 		if not f._land_ways.has(k):
@@ -101,6 +128,7 @@ static func give_land(f: PlotField) -> void:
 				f._led_near[k] = land.near[k]
 	f.efforts_known(land.effort, land.ways)
 	said["land"] = land.ways.size()
+	tell("land", "%d ways on foot and by cart taken from the save" % land.ways.size())
 	land = {}
 
 
