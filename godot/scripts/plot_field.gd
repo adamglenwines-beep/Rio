@@ -75,6 +75,8 @@ func _ready() -> void:
 	add_child(place_help)
 	one_day = OneDayView.new(self)                            # DAY1: the camera goes with somebody who is clicked
 	add_child(one_day)
+	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
+	add_child(feast)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -489,21 +491,23 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
 		[func():
-			if hill and show_houses and _bases_sig != _bases_key():     # V3: a step of its own, so that it can wait too (H2)
+			if hill and (_bases_sig != _bases_key() or base_kit.visible != show_houses):     # V3: a step of its own, so that it can wait too (H2)
 				await _draw_bases(), "houses", "bases"],
 		[func():
 			var _fh := FreezeLog.now()
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
+			var me := pace.begin("slabs")
+			if not show_houses and pace.over() and await pace.gone("slabs", me):     # (tool stops: the boxes stand; the houses go in the next picture)
+				return
+			_fh = FreezeLog.now()
 			await _sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
 		[func(): await _draw_house_feet(), "houses", "grass at the walls"],
 		[func(): _draw_dressing(), "houses", "shop fronts"],
-		[func():
-			if not _f2_skip("life", _f2_key_life()):
-				await _draw_life(), "town life", "yard things"],
+		[func(): await _life_step(), "town life", "yard things"],
 		[func(): await _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
@@ -697,6 +701,9 @@ func crowded(waited := 0) -> bool:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_picture_from = Time.get_ticks_usec()
+	var said := SaveGame.done()
+	if said != "":
+		_save_said(said)
 	if _steps.is_empty() and gaps().round.due:                # FS1: a house came to stand, whose door or stairs lie where a building's ground is
 		gaps().round.due = false
 		_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
@@ -755,11 +762,18 @@ func _process(delta: float) -> void:
 func save_game(slot: String) -> void:
 	FreezeLog.cause("a save")
 	LastActs.did("saved: " + slot)
+	if soon() and not slot.contains("/"):                     # (tool stops: written beside the game; what became of it is said when it is known)
+		SaveGame.save_aside(self, slot, true)
+		return
 	SaveGame.save(self, slot)
-	note = SaveGame.last_note
-	print(SaveGame.last_note)
+	_save_said(SaveGame.last_note)
+
+
+func _save_said(what: String) -> void:
+	note = what
+	print(what)
 	if game_ui:
-		game_ui.toast(SaveGame.last_note)
+		game_ui.toast(what)
 		game_ui.update()
 
 
@@ -790,7 +804,19 @@ func set_view(v: String) -> void:
 	view = v
 	show_houses = view == "houses"
 	_view_labels()
-	refresh()
+	if soon():                                                # (tool stops: the town itself does not hang on how it is shown: only its picture is made, a little at a time)
+		show_again()
+	else:
+		refresh()
+
+
+## Nothing in the town has changed, only how it is shown. Where something has, which was not worked out yet, that is done as after any click.
+func show_again() -> void:
+	if town_behind() or not _steps.is_empty() or _owed or plan_stale() or households == null:
+		refresh_soon(plan_stale())
+		return
+	_replanned = false
+	_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
 
 
 func _ground_under(pos: Vector2) -> bool:
@@ -1076,7 +1102,7 @@ func _click_use() -> void:
 		var rid := ready_at(_click_pos)
 		if rid != "":
 			var why := approve_upgrade(rid)
-			note = why if why != "" else str(Upgrades.cfg.words.started if BuildingWorks.has(rid) else Upgrades.cfg.words.moved)
+			note = why if why != "" else Upgrades.said(rid)
 			if game_ui:
 				game_ui.toast(note)
 			_status()

@@ -61,15 +61,12 @@ func run(main) -> void:
 	m.get_tree().quit(0 if bad == 0 else 1)
 
 
-func _until(done: Callable, ms := 240000) -> bool:
+func _until(done: Callable, ms := 90000) -> bool:
 	var t0 := Time.get_ticks_msec()
-	var k := 0
 	while Time.get_ticks_msec() - t0 < ms:
 		if done.call():
 			return true
 		await m.get_tree().process_frame
-		k += 1
-	print("DRAWINGS: waited %d pictures for nothing: he is at '%s', all stands %s (%d steps left, walls %s), good now %s (view %s, tool %s)" % [k, art.state, Art.all_up(f), f._steps.size(), f.terrace_view != null and f.terrace_view.busy(), Art.good_now(f), f.view, f.tool])
 	return false
 
 
@@ -102,10 +99,6 @@ func _draw() -> void:
 			first = false
 		_check(await _until(func(): return e.has("art") and art.state == ""), k + ": it comes to an end")
 		_check(str(e.get("art", "")) != "", "%s is drawn: %s" % [k, art.log_])
-		if str(e.get("art", "")) == "":
-			e["art"] = ""
-			art.forget()
-			continue
 		_check(not Art.fetch(str(e.art)).is_empty(), ".. and lies beside the saved games")
 		_check(f.cam.global_transform == eye and f.view == "houses", ".. and the player's own view is as it was")
 		_check(art._vp == null and art._thread == null, ".. and nothing of it is left")

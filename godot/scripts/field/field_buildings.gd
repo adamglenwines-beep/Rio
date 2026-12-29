@@ -955,9 +955,20 @@ func _before_a_door(h: Dictionary, p: Vector2) -> bool:
 	return (house_nodes[h.key].get_meta("info").walls[0].bays as Array).any(func(b): return b.ground in ["door", "archdoor"] and absf(float(b.u) - u) < 1.0)
 
 
+## How high the walls are that the scaffolding goes round. A cottage is a fixed model of one to three low storeys, whatever its level: by its level it got four floors, far over its roof.
+func _works_top(h: Dictionary) -> float:
+	if h.has("cottage"):
+		return float(Cottages.cfg.models[str(h.cottage)].floors[clampi(int(h.get("level", 1)), 1, 2) - 1]) * float(Cottages.cfg.storey_m)
+	return float(h.floors) * float(BuildingWorks.cfg.storey_m)
+
+
 ## U1: scaffolding round each house being made bigger, on its walls open to the air (not a wall it shares).
 func _draw_works() -> void:
 	var sig := str(BuildingWorks.version) + "/" + str(BuildingWorks.list.keys()) + "/" + str(show_houses)
+	if not BuildingWorks.list.is_empty():                       # and the houses as they stand: right after a load they do not have their floors yet
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and BuildingWorks.has(house_id(h)):
+				sig += "/%d" % hash([h.poly, h.get("faces", []), h.floors, h.get("floor_y", 0.0)])
 	if sig == _works_sig:
 		return
 	_works_sig = sig
@@ -985,7 +996,7 @@ func _draw_works() -> void:
 		var poly: Array = h.poly
 		var faces: Array = h.get("faces", [])
 		var y0 := float(h.get("floor_y", height((h.m as Vector2).x, (h.m as Vector2).y)))
-		var top := float(h.floors) * float(W.storey_m)
+		var top := _works_top(h)
 		var c: Vector2 = h.c
 		for e in poly.size():
 			if e < faces.size() and str(faces[e]) == "party":
@@ -1052,7 +1063,7 @@ func _draw_life() -> void:
 		if pace.over() and await pace.gone("life", me):
 			return
 		var M: Dictionary = marks.by[isle]                       # (what is planned is asked itself: which of two equally good spots gets the well can hang on another island's yards)
-		var key := hash([of_isle[isle], M.places, _f2_sig.look, (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
+		var key := hash([of_isle[isle], M.places, _f2_sig.land, (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
 		if marks.same("life", isle, key):
 			continue
 		var mb := MeshBuilder.new()
@@ -1115,10 +1126,14 @@ func _draw_life() -> void:
 	marks.sweep("life", life_props)
 
 
+var _houses_aside := {}                          # tool stops: key -> [the house, what it was built from]: the houses while the boxes are shown. To take 80 of them away and build them again was a stop at every press
+
+
 func _sync_houses() -> void:
 	var me := pace.begin("houses")
 	var want := {}
 	for h in plots.houses:
+		h.key = h.get_or_add("plain_key", h.key)                # (tool stops: the same houses drawn a second time: the label begins anew, or all of them would be built again)
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
 			h.key = "%s l%d y%.2f" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y)]
 			want[h.key] = h
@@ -1142,6 +1157,22 @@ func _sync_houses() -> void:
 		want[h.key] = h
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
+	if not show_houses and pace.over() and await pace.gone("houses", me):
+		return
+	if show_houses and not _houses_aside.is_empty():                  # tool stops: back from the boxes: the houses that are as they were stand again at once
+		for key in _houses_aside:
+			if house_nodes.has(key):
+				(_houses_aside[key][0] as Node).queue_free()
+				continue
+			house_nodes[key] = _houses_aside[key][0]
+			(house_nodes[key] as Node3D).visible = true
+			if _houses_aside[key][1] != null:
+				house_drawn[key] = _houses_aside[key][1]
+			if want.has(key):
+				if not want[key].has("cottage"):
+					window_facts(want[key], key)
+				_house_stage(want[key], key)
+		_houses_aside = {}
 	var fresh := {}                                            # key -> [the house, its spec, avoid]: built unseen, a few in each picture; what stood there stands until all are ready
 	for key in want if show_houses else {}:
 		if house_nodes.has(key):
@@ -1166,7 +1197,11 @@ func _sync_houses() -> void:
 		(fresh[key][0] as Node3D).visible = false
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
-			house_nodes[key].queue_free()
+			if want.has(key) and not Pace.old and not _houses_aside.has(key):      # (only the boxes are shown: it waits unseen)
+				_houses_aside[key] = [house_nodes[key], house_drawn.get(key)]
+				(house_nodes[key] as Node3D).visible = false
+			else:
+				house_nodes[key].queue_free()
 			house_nodes.erase(key)
 			house_drawn.erase(key)
 	_drop_sites()

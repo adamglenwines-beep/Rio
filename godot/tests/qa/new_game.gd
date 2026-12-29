@@ -12,6 +12,7 @@ const KEPT := {
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"own_stairs cfg",    # (N5)
+		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
 		"Sea: _w_dir", "Sea: _w_off", "Sea: _w_high", "Sea: _w_long", "Sea: _w_pace", "Sea: _w_from", "Sea: _w_sets", "Sea: _w_of", "Sea: _waves_told", "Sea: _calm_now",    # (FPS2: the waves of data/water.json written out for quick sums)
 		"Movers: _holds", "Movers: _room_cart", "game: _alike", "look _dressed",    # (FPS2: how many figures there is room for; filled anew in every picture; the paints of the houses, by what they are made from)
@@ -21,7 +22,7 @@ const KEPT := {
 		"stair_extras cfg", "stair_extras_view mats",    # (ST4: the numbers; the materials of the town, which stay)
 		"breakwall _few", "field_harbour _planks", "Field: _planks",    # (BW1: a line in fewer pieces, kept under the line itself; the material of the planks)
 		"suits cfg", "place_ground cfg", "place_ground off", "gap_fills looks", "gap_fills cfg", "gap_plants plants", "gap_plants _hay", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
-		"store_rules cfg", "place_rules cfg", "card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
+		"store_rules cfg", "place_rules cfg", "card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "pictures_ahead kept", "pictures_ahead _left", "pictures_ahead _now", "sign_font _done", "piazza_shape _springs", "piazza_shape _job", "piazza_shape _asked_ahead", "PiazzaShape: _springs", "PiazzaShape: _job", "PiazzaShape: _asked_ahead", "Ahead: _pictures", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
 		"dock_found _crate_pic", "found_facts _mix", "found_facts _mix_for",    # (UI6: a picture; the boats that carry a load, kept under everything they come from)
 		"fertility cfg", "fertility picture", "fertility _salt", "fertility_view _rows", "Fertility: _mat", "Fertility: _set",    # (O13: the islands never change)
 		"terraces cfg", "terraces turn", "terraces new_ground", "terraces _keep", "terraces _rocks", "terraces cells", "terraces may", "GroundCover: _isle_turn", "PlayerTerraces: _lines_set", "main_land _discs", "terrace_look _walls", "terrace_look _wall_mat", "terrace_look _vines", "terrace_look _shade", "terrace_look _leaf_mat", "terrace_look _shade_mat", "PlayerTerraces: last", "PlayerTerraces: _pace", 
@@ -64,6 +65,7 @@ const KEPT := {
 		"who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
 		"step_works version", "step_works _next",    # (ST1)
 		"town_book cfg", "town_book version", "town_book_facts ms",    # (BOOK1)
+		"town_window cfg", "town_window version", "town_window epoch",    # (WINDOW1)
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",

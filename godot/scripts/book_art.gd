@@ -262,8 +262,6 @@ func _take() -> void:
 	var s: Dictionary = _spots[_tries]
 	var size: Array = C().town.size if _S.kind == "town" else C().near.size
 	_open_eye(Vector2i(size[0], size[1]), s.eye, s.aim, s.lens)
-	if f.terrace_view != null:                                 # (an island far from the player is drawn coarsely, without its walls: in this one picture it is not)
-		f.terrace_view.main._far_islands([Vector2(s.eye.x, s.eye.z), Vector2(s.aim.x, s.aim.z)])
 	_since = Engine.get_process_frames()
 	state = "take"
 	set_process(true)
@@ -385,13 +383,14 @@ func _none(why: String) -> void:
 # ---------------------------------------------------------------- kept beside the saved games
 
 ## Written beside first and then put in its place, so that there is never half a drawing. Its name ("" = it could not be written).
-static func keep(d: PackedByteArray, dir := DIR) -> String:
+## (WINDOW1 keeps its pictures the same way: `ext`, and `first`, what the name begins with.)
+static func keep(d: PackedByteArray, dir := DIR, ext := ".pen", first := "") -> String:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var h := HashingContext.new()
 	h.start(HashingContext.HASH_MD5)
 	h.update(d)
-	var id := h.finish().hex_encode().left(16)
-	var to := "%s/%s.pen" % [dir, id]
+	var id := first + h.finish().hex_encode().left(16 if first == "" else 8)
+	var to := "%s/%s%s" % [dir, id, ext]
 	if FileAccess.file_exists(to) and FileAccess.get_file_as_bytes(to) == d:
 		return id
 	var w := FileAccess.open(to + ".part", FileAccess.WRITE)
@@ -430,8 +429,8 @@ static func names(books: Dictionary) -> Array:
 
 
 ## When the game is opened: drawings no saved game speaks of go. Only older ones than `before` (a moment in unix time), and none at all when a saved game cannot be read. Answers how many went.
-static func tidy(saves: String, before: float) -> int:
-	var dir := saves + "/drawings"
+static func tidy(saves: String, before: float, sub := "drawings", key := "_pens") -> int:      # (sub, key: WINDOW1's pictures)
+	var dir := saves + "/" + sub
 	if not DirAccess.dir_exists_absolute(dir):
 		return 0
 	var used := {}
@@ -445,7 +444,7 @@ static func tidy(saves: String, before: float) -> int:
 			if r.eof_reached():
 				break
 			var l := r.get_line()
-			if l.begins_with("\"_pens\": ["):
+			if l.begins_with("\"%s\": [" % key):
 				for q in l.get_slice("[", 1).get_slice("]", 0).split(",", false):
 					used[q.strip_edges().trim_prefix("\"").trim_suffix("\"")] = true
 				break

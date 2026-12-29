@@ -29,6 +29,7 @@ var _head: HBoxContainer
 var _head_said := ""
 var _sig := ""
 var _active := -1                   # the town of the top bar when it was last looked at
+var _half := false                  # the right side comes in the next picture
 var _turn := {}                     # which of a line's places the next click goes to
 
 
@@ -139,7 +140,10 @@ static func _isle(tid: int) -> int:
 
 
 ## Open it, at a good or where it was. `same` = with the town it had (back from the chain).
+## Tool stops (29 Dec 2026): in the game its parts are made in one picture, the head and the list are filled in the next, the right side in the one after that; a test that opens it gets all of it at once.
 func open(with_good := "", same := false) -> void:
+	var bit := field != null and field.soon() and is_inside_tree()
+	var first := list == null
 	build()
 	if with_good != "":
 		good = with_good
@@ -150,7 +154,11 @@ func open(with_good := "", same := false) -> void:
 	box = ""
 	visible = true
 	_sig = ""
-	refresh()
+	if bit and first and not _half:
+		_half = true
+		await get_tree().process_frame
+		_half = false
+	refresh(bit)
 
 
 func close() -> void:
@@ -181,26 +189,43 @@ func jump(at: Vector2, words: String) -> void:
 
 
 ## Bring the screen up to date (called twice a second while it is open; it only works anything out when the week, the town or a choice has changed).
-func refresh() -> void:
-	if not visible or list == null:
+func refresh(bit := false) -> void:
+	if not visible or list == null or _half:
 		return
 	if Towns.active != _active:                                   # the top bar went to another town
 		_active = Towns.active
 		if scope == "town":
 			town = _active
 	var ids := towns()
-	var sig := "%d|%s|%s|%d|%s|%s|%s|%s|%s" % [Records.today, str(ids), good, span, scope, sort, view, Track.good, str(Records.on)]
+	var sig := _now_sig(ids)
 	if sig == _sig:
 		return
 	_sig = sig
 	var keys := ProdFacts.keys(ids, sort)
 	if good == "" or not keys.has(good):
 		good = "fish" if keys.has("fish") else (str(keys[0]) if not keys.is_empty() else "")
-		_sig = ""                                                   # (counted as looked at the next time)
+		_sig = _now_sig(ids)
 	_fill_head(ids)
 	_fill_list(ProdFacts.rows(ids, keys))
+	if bit:                                                     # (nothing of the good before it is seen or pressed meanwhile)
+		_half = true
+		right.visible = false
+		await get_tree().process_frame
+		_half = false
+		right.visible = true
+		if not visible:                                           # (closed again: all of it anew when it is opened)
+			_sig = ""
+			return
+		if _now_sig(towns()) != _sig:   # something else was chosen, or a week went by, in between
+			_sig = ""
+			refresh()
+			return
 	_fill_right(ids)
 	show_box(box)
+
+
+func _now_sig(ids: Array) -> String:
+	return "%d|%s|%s|%d|%s|%s|%s|%s|%s" % [Records.today, str(ids), good, span, scope, sort, view, Track.good, str(Records.on)]
 
 
 # ---- the head ----
@@ -571,9 +596,8 @@ func _fill_state() -> void:
 	CardKit.label(r, words, 27, "800", c if asked or gone else "ink").name = "Words"
 
 
-## Over the weeks shown: does what is stored grow or fall? ("grows", "falls", "even")
-func verdict(ids: Array) -> String:
-	var days := int(Records.cfg.spans[span].days)
+## Does what is stored grow or fall ("grows", "falls", "even")? On average over so many weeks. WHY2: 1 = the week whose numbers stand in the list beside it ("The stock falls" stood beside "made 9, used 5", for a building bought two weeks before).
+func verdict(ids: Array, days := 1) -> String:
 	var up := ProdFacts.a_day(ids, good, "made", days)
 	var down := ProdFacts.a_day(ids, good, "taken", days)
 	return "grows" if up > down * 1.08 + 0.3 else ("falls" if down > up * 1.08 + 0.3 else "even")
@@ -593,7 +617,7 @@ func _said_good(v: VBoxContainer, ids: Array, O: Dictionary) -> void:
 			sum += x
 		CardKit.fact(v, "", say(k), LineChart._num(sum / maxf(1.0, float(O.n))))
 	if Records.is_stored(good):
-		CardKit.label(v, say(verdict(ids)), 20, "700")
+		CardKit.label(v, say(verdict(ids, int(Records.cfg.spans[span].days))), 20, "700")
 	if float(R.asked) > 0.0:
 		CardKit.rule(v)
 		_said_need(v)

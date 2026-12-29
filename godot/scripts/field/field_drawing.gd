@@ -18,6 +18,8 @@ var palette_changed := Callable()           # supplied by main.gd: the palette w
 ## M6: a small marker over each ready house.
 var _ready_marks: Node3D = null
 var _ready_seen := 0
+var _ready_lack := ""                   # WHY2: what is missing for every one of them (ready_words)
+var _ready_told := ""                   # and what it said was missing the last time
 var marks_held := false                  # N6: Shift is down (plot_field.gd _process reads the key)
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
@@ -52,6 +54,7 @@ func _draw_ready_marks() -> void:
 		_ready_marks = null
 	if Upgrades.ready.is_empty():                             # (a house that moves up by itself is never on this list)
 		_ready_seen = 0
+		_ready_told = ""
 		return
 	var M: Dictionary = Upgrades.cfg.mark
 	_ready_marks = Node3D.new()
@@ -84,8 +87,41 @@ func _draw_ready_marks() -> void:
 			l.add_child(sp)
 	var n := Upgrades.ready.size()
 	if n > _ready_seen and game_ui:
-		game_ui.toast(str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"])
+		var said := ready_words()                               # WHY2: that something is missing is said once, not for every house (players learnt to ignore it)
+		var none := str(_ready_lack)
+		if none == "" or none != _ready_told:
+			game_ui.toast(said)
+		_ready_told = none
 	_ready_seen = n
+
+
+## WHY2: "ready" says that the families have what their level asks for. Whether the town can pay for it is another matter: how many of them it can, or what is missing for even one.
+func ready_words() -> String:
+	WhyGo.ready()
+	var W: Dictionary = WhyGo.cfg.materials
+	var n := Upgrades.ready.size()
+	var left := {}                                             # town -> [purse, stock], less what the ones before it take
+	var can := 0
+	var least := []
+	for id in Upgrades.ready:
+		var P := upgrade_price(str(id), int(Upgrades.ready[id].level))
+		var tid := int(house_town.get(id, 0))
+		if not left.has(tid):
+			left[tid] = [int(Towns.book(tid).purse), (Towns.book(tid).stock as Dictionary).duplicate()]
+		var goods := WhyGo.lacking(P.cost, left[tid][1], int(P.coin), int(left[tid][0]))
+		if goods.is_empty() and (str(P.short) == "" or can > 0):
+			can += 1
+			left[tid][0] -= int(P.coin)
+			for g in P.cost:
+				left[tid][1][g] = int(left[tid][1].get(g, 0)) - int(P.cost[g])
+		elif not goods.is_empty() and (least.is_empty() or goods.size() < least.size()):
+			least = goods
+	_ready_lack = ",".join(least) if can == 0 else ""
+	if can >= n or can == 0 and least.is_empty():
+		return str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"]
+	if can == 0:
+		return str(W.ready) % [n, "" if n == 1 else "s", WhyGo.names(least), "is" if least.size() == 1 else "are"]
+	return str(W.ready_some) % [n, "" if n == 1 else "s", can]
 
 
 ## N6: do the marks show now? With the Menu's switch on, or while Shift is held and no tool is in hand (with the approve brush Shift means "take back").
@@ -372,6 +408,9 @@ func _view_labels() -> void:
 func repaint() -> void:
 	for key in house_nodes.keys():
 		house_nodes[key].queue_free()
+	for key in _houses_aside:
+		(_houses_aside[key][0] as Node).queue_free()
+	_houses_aside = {}
 	house_nodes.clear()
 	house_drawn.clear()
 	_sync_houses()
@@ -901,7 +940,7 @@ func _f2_begin() -> void:
 		var g := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [house_id(h), str(h.get("kind", "")), str(h.get("poly", [])), str(h.get("floor_y", 0.0)), str(h.get("faces", [])), str(h.get("local", [])), str(h.get("yaw", 0.0)), str(h.has("cottage")), str(h.get("floors", 0))]
 		geo.append(g)
 		shape = hash([shape, g.left(g.rfind("|"))])
-		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("key", ""))])
+		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("plain_key", h.get("key", "")))])
 	if OS.get_cmdline_user_args().has("--f2why"):
 		var cur := {}
 		for g in geo:
@@ -933,7 +972,8 @@ func _f2_begin() -> void:
 	marks.gather(geo, life, places)                           # V3: the same for each island by itself
 	_f2_sig = {"geo": "\n".join(geo).md5_text(), "shape": shape, "life": "\n".join(life).md5_text(), "places": str(hash(places)),
 		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services_still())) + str(services.filter(HarbourSite.is_one).map(harbour_sites().key)),
-		"look": "%s|%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}
+		"land": "%s|%s|%s|%s" % [str(hill), str(maps_rect()), str(Palette.idx), str(StoneRun.on("hill")) + str(walls_near)]}   # (tool stops: what the hill, the lanes and the yards go by: they are the same whether the houses or the boxes are shown)
+	_f2_sig["look"] = "%s|%s|%s" % [str(show_houses), view, _f2_sig.land]
 
 
 ## FS1: the ground round placed buildings, worked out before anything is drawn (scripts/place_ground.gd); what is drawn from the places then knows of it.
@@ -981,7 +1021,7 @@ func _f2_skip(step: String, key: String) -> bool:
 
 func _f2_key_uphill(all := true) -> String:
 	var laid := hash(Levelling.pads.filter(func(q): return q.has("begun"))) if all else 0   # W1: the hill is not drawn under what is laid of a quay
-	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
+	return "%s|%s|%s|%s|%d" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.land + str(ramps().made_key()) + "/" + str(_lane_edges_key()), laid]
 
 
 func _f2_keep_uphill() -> void:
@@ -1007,7 +1047,7 @@ func _f2_key_lanes() -> String:
 		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
 		if not gaps().Fills.all().is_empty():                  # N14, N15: nothing grows at a lane's edge on the floor of a filled gap
 			fronts.append(gaps().Fills.all().map(func(g): return [g.floors, g.steps]))      # (FS1: all of them: what is strewn beside a flight of steps looks further than a lane's edge)
-	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.look, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
+	return "%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(pads_still())), _f2_sig.land, str(hash(Play.cfg.get("lane_surface", {}))) + str(ramps().made_key()) + "/" + str(_lane_edges_key())]
 
 
 ## KA3: all that lies beside the lanes' edges, as one number.
@@ -1022,8 +1062,16 @@ func _f2_key_yards() -> String:
 	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(false), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
+## The things in the yards. Tool stops: in the boxes view they wait unseen, as the houses do.
+func _life_step() -> void:
+	life_mi.visible = show_houses
+	life_props.visible = show_houses
+	if show_houses and not _f2_skip("life", _f2_key_life()):
+		await _draw_life()
+
+
 func _f2_key_life() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
 
 
 func _f2_key_buildings() -> String:
@@ -1042,7 +1090,7 @@ func _f2_key_ground() -> String:
 	var shapes := []
 	for h in plots.houses:
 		shapes.append([str(h.kind), h.poly])
-	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
+	return "%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(_cut_still if _cut_still != 0 else hash(cut)), str(hash(yards)) + str(ramps().drawn_key()) + str(hash(presses().rounds()))]   # (O2: a mill in the open; R2: a ramp down to open ground)
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.

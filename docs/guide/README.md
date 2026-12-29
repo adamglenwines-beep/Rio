@@ -19,7 +19,7 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
 
-1. Sign in to GitHub in your browser and open [this page](https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777). At the bottom, under **Artifacts**, click **program**. That is v1.558. **GitHub deletes it on 29 March 2027, so download it before then** and keep the zip.
+1. Sign in to GitHub in your browser and open [this page](https://github.com/adamglenwines-beep/Rio/actions/runs/52598217610). At the bottom, under **Artifacts**, click **program**. That is v1.563. **GitHub deletes it on 29 March 2027, so download it before then** and keep the zip.
 2. Right-click the zip, **Extract All**. Do the same with the zip inside it.
 3. Open the folder `Borgo` and double-click **Borgo**. If Windows says it protected your PC: **More info**, **Run anyway**.
 
@@ -41,7 +41,7 @@ They are only on your PC, not on GitHub.
 
 `1.save` to `10.save` are your ten slots; `auto.save` is the autosave, written over at every sunrise.
 To put a town back: close the game and copy its file into `saves` again. Copy the folder `drawings` (it is inside `saves`)
-back too: the drawings of the town's book lie there.
+back too: the drawings of the town's book lie there. So with the folder `windows` beside it: the pictures from your towns' windows. They are plain .jpg files; open or copy them as you like.
 
 ## 2. Changing the game yourself
 
