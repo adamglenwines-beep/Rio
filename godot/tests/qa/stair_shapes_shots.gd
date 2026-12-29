@@ -82,7 +82,7 @@ func picture(kind: String, sh: Dictionary) -> void:
 	if QA.has("half"):
 		await frames(20)
 		for w in Step.list:
-			w.t0 = HarbourSite.now() - 48.0
+			w.t0 = HarbourSite.now() - 33.0
 		await frames(10)
 		see(F, 9.0)
 		await shot(tag, "half")
