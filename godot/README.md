@@ -1983,6 +1983,20 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - Checks: tests/save_safe_test.gd ends the game by force in the middle of saving; tests/qa/boxes_same.gd and tests/qa/depth_same.gd compare what is drawn.
 - **On Adam's PC** (his timing test, late town, High): the Pier tool 1.0 s before, 0.08 s now; picking a place for a store 0.48 and 0.08; boxes 0.22 and 0.05; saving 0.22 and 0.05. Of 56 things tried, 21 stopped the picture for more than 0.1 s, now 1.
 
+## v1.565 · The far island's walls in the book
+- A drawing in the town's book of a town on another island shows its terrace walls too, wherever you are when it is made. Before, they were missing while you were far away.
+- The drawing now borrows the way of the town's window (WINDOW1): the far island is shown whole for one picture, on a layer that your own view does not see. Both use the same few lines, and never at the same moment.
+- Not timed on a real graphics card yet. The estimate for a GTX 1050 Ti is 8 to 15 thousandths of a second, once for each drawing.
+- Checks: tests/book_drawings_test.gd, tests/town_window_test.gd, tests/town_book_test.gd; tests/qa/book_drawings.gd in a real town (45 checks).
+
+## v1.566 · Loading a big town: up to speed sooner
+- After you load a big town the game should run at its usual speed at once. Until now it could be slow for more than a minute, with the clock standing still. The likely cause was found: the game threw away all the ways of the people that were saved with the town, because Git on Windows changes the line ends of our files. It now looks only at the words in a file. On your PC a save made there now keeps all its ways (2,092 of 2,092).
+- After a new version the ways do have to be found again, once. That takes about half as long now.
+- After a load the people are back on the lanes sooner.
+- Fewer small stutters in big towns. The top bar, the list of who is on the road and the drawing after a change in town now do their work in small parts, spread over several pictures.
+- Nothing looks different and every number of the game is the same.
+- **On Adam's PC** (271 families, High, 1x, against v1.550): in the first 20 seconds after loading 62 and 60 ms a picture, in the next 25 seconds 61 and **48**, after that 47 and 47: there his graphics card sets the pace. The late town is the same as before. A town that was saved on his own PC should gain more; that test is still running.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

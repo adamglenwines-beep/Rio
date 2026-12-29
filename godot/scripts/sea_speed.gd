@@ -35,17 +35,17 @@ static func gather(secs: float) -> float:
 
 
 ## A route boat's day over a way of so many metres, in parts of a day of `day_s` seconds; late = how much later than the first boat it casts off, which
-## is not in the numbers. {"out_from", "out_to", "back_from", "back_to", "gather", "ashore": from when its load is the other town's}
-static func route_day(boat: String, metres: float, day_s: float, late := 0.0) -> Dictionary:
+## is not in the numbers. first: the part of the day before which it cannot sail (LH1: it has lain off the harbour and is only just in). {"out_from", "out_to", "back_from", "back_to", "gather", "ashore": from when its load is the other town's}
+static func route_day(boat: String, metres: float, day_s: float, late := 0.0, first := 0.0) -> Dictionary:
 	ready()
 	var R: Dictionary = cfg.route
 	var way := seconds(boat, metres) / day_s
-	var from := float(R.leave)
+	var from := maxf(float(R.leave), first)
 	var home := float(R.home)
 	var last := float(R.home_last) - late
 	var short := 2.0 * way + float(R.lie) / day_s - (home - from)
 	if short > 0.0:                                            # a long way: it leaves earlier, then it is home later
-		var early := minf(short, from - float(R.leave_first))
+		var early := minf(short, from - maxf(float(R.leave_first), first))
 		from -= early
 		home = minf(home + short - early, maxf(home, last))
 	var lie := home - from - 2.0 * way
