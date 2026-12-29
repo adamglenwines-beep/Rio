@@ -27,10 +27,6 @@ uniform sampler2D dry_tex : source_color, repeat_enable, filter_linear_mipmap_an
 uniform sampler2D dry_nh : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D soil_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D soil_nh : repeat_enable, filter_linear_mipmap_anisotropic;
-#ifdef TRY_EVEN
-uniform sampler2D scrub_far : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D dry_far : source_color, repeat_enable, filter_linear_mipmap;
-#endif
 uniform float tex_amount = 1.0;
 uniform float tile_near = 4.0;       // metres one copy of a texture covers, close up
 uniform float tile_far = 23.0;       // and from far off, turned, so repeats do not line up
@@ -39,13 +35,6 @@ uniform float far_to = 90.0;
 uniform float own_hue = 0.45;        // how much of the texture's own colour shows
 uniform float contrast = 1.0;        // strength of the stones and grit
 uniform float bump = 0.7;            // strength of the surface relief in the light
-#ifdef TRY_EVEN
-#define DRY_FAR dry_far
-#define SCRUB_FAR scrub_far
-#else
-#define DRY_FAR dry_tex
-#define SCRUB_FAR scrub_tex
-#endif
 #define NOISE_AT(K, PLUS) textureLod(noise_tex, wp.xz * K + PLUS, max(noise_lod + log2(K), 0.0))      // (the noise is 512 dots wide)
 // Height blending: where two kinds of ground meet, the one that stands higher at that spot
 // wins, so stones stay proud of the earth that washes round them instead of fading out.
@@ -288,11 +277,11 @@ void fragment() {
 	vec3 t_scrub = vec3(1.0);
 	vec3 t_dry = vec3(1.0);
 	vec3 t_soil = vec3(1.0);
-	vec3 dry_f = far > 0.0 && (worn > 0.0 || (w_dry > 0.0 && w_soil < 1.0)) ? texture(DRY_FAR, uv_f).rgb : vec3(0.0);
+	vec3 dry_f = far > 0.0 && (worn > 0.0 || (w_dry > 0.0 && w_soil < 1.0)) ? texture(dry_tex, uv_f).rgb : vec3(0.0);
 	if (w_dry < 1.0 && w_soil < 1.0 && open_here) {
 		t_scrub = texture(scrub_tex, uv_n).rgb;
 		if (far > 0.0) {
-			t_scrub = mix(t_scrub, texture(SCRUB_FAR, uv_f).rgb, far * 0.75);
+			t_scrub = mix(t_scrub, texture(scrub_tex, uv_f).rgb, far * 0.75);
 		}
 		t_scrub /= scrub_mean;
 	}
