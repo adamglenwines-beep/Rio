@@ -904,7 +904,7 @@ func _f2_begin() -> void:
 		var g := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [house_id(h), str(h.get("kind", "")), str(h.get("poly", [])), str(h.get("floor_y", 0.0)), str(h.get("faces", [])), str(h.get("local", [])), str(h.get("yaw", 0.0)), str(h.has("cottage")), str(h.get("floors", 0))]
 		geo.append(g)
 		shape = hash([shape, g.left(g.rfind("|"))])
-		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("key", ""))])
+		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("plain_key", h.get("key", "")))])
 	if OS.get_cmdline_user_args().has("--f2why"):
 		var cur := {}
 		for g in geo:

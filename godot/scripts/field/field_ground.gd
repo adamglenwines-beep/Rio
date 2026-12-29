@@ -550,15 +550,19 @@ func _foot_y(at: Vector2, face: String, fy: float) -> float:
 
 
 func _draw_bases() -> void:
+	base_kit.visible = show_houses                            # (tool stops: they wait unseen while the boxes are shown)
+	if not show_houses:
+		_bases_sig = 0                                         # (looked at again when the houses are back)
+		return
 	var me := pace.begin("bases")
 	var sig := _bases_key()
 	for isle in marks.by:                                     # V3: island by island, and only where something changed
 		var M: Dictionary = marks.by[isle]
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.land, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
 		if marks.same("bases", isle, key):
 			continue
 		var piece := Node3D.new()
-		if hill and show_houses and not await _kit_bases(piece, M.houses, me):
+		if hill and not await _kit_bases(piece, M.houses, me):
 			piece.free()
 			return
 		TownMarks.hang(base_kit, isle, piece)

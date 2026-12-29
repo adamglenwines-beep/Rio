@@ -1146,6 +1146,8 @@ func _sync_houses() -> void:
 		want[h.key] = h
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
+	if not show_houses and pace.over() and await pace.gone("houses", me):
+		return
 	if show_houses and not _houses_aside.is_empty():                  # tool stops: back from the boxes: the houses that are as they were stand again at once
 		for key in _houses_aside:
 			if house_nodes.has(key):
