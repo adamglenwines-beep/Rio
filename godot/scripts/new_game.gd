@@ -27,7 +27,6 @@ static func forget() -> void:
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
-	PlaceSound.forget()                                       # SOUND1: which bells have rung
 	CarryNow.forget()                                         # O11 step 8: the waiting it last looked up
 	Suggest.reset()                                           # P1: a new game has asked for no plots yet
 	PlotDraw.reset()                                          # the drawn shapes, and the steps of Undo and Redo
@@ -111,6 +110,8 @@ static func strip(f: PlotField) -> void:
 			f.set(n, null)
 	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
 		f.deliver_view.forget()
+	if f.one_day != null:                                     # DAY1
+		f.one_day.forget()
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
@@ -135,7 +136,6 @@ static func strip(f: PlotField) -> void:
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
-	f._ship_ways = {}                                         # FPS2: the trading ships' ways
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
 	f.door_steps.forget()
