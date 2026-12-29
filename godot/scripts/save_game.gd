@@ -95,7 +95,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"terraces": Terraces.to_save(),                         # K7: the walls the player built on the hill
 		"gaps": GapFills.to_save(),                             # N14, N15: the gaps the player filled
 		"stairs": OwnStairs.to_save(),                          # N5: the stairs the player placed
-		"decor": preload("res://scripts/decor.gd").to_save(),   # DECO1: the decorations round the town
 		"step_works": preload("res://scripts/step_works.gd").to_save(),    # ST1: stairs and ramps half built
 		"ramps": Ramps.to_save(),                               # R1: the steps the player made into ramps
 		"door_steps": DoorSteps.kept,                           # X1X2: which steps each approved house was given, and which way they go down
@@ -365,7 +364,6 @@ static func load_into_statics(slot: String) -> bool:
 	Terraces.from_save(d.get("terraces", null))              # K7
 	GapFills.from_save(d.get("gaps", []))                    # N14, N15
 	OwnStairs.from_save(d.get("stairs", []))                 # N5
-	preload("res://scripts/decor.gd").from_save(d.get("decor", []))      # DECO1
 	Ramps.from_save(d.get("ramps", []))                      # R1
 	preload("res://scripts/step_works.gd").from_save(d.get("step_works", []))   # ST1 (after the stairs)
 	DoorSteps.kept = d.get("door_steps", {})                 # X1X2
@@ -394,6 +392,8 @@ static func load_into_statics(slot: String) -> bool:
 	Chart.trips = d.chart.trips
 	Chart._next = int(d.chart.next)
 	Chart.version += 1
+	LieOff.reset()                                             # LH1: who keeps the light is looked at again at the first step
+	Lighthouse.reset()
 	Records.days = d.records.days
 	Records.today = int(d.records.today)
 	Records._last = d.records.last

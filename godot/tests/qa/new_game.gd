@@ -11,8 +11,8 @@ const KEPT := {
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
-		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
+		"lie_off cfg", "lie_off asked", "lie_off spent", "lie_off no_room", "lighthouse _next", "lighthouse _for", "lighthouse_view cfg", "lighthouse_view _halo",    # (LH1: numbers from their files, the soft shine's picture; when who keeps a light was last looked at)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
 		"Sea: _w_dir", "Sea: _w_off", "Sea: _w_high", "Sea: _w_long", "Sea: _w_pace", "Sea: _w_from", "Sea: _w_sets", "Sea: _w_of", "Sea: _waves_told", "Sea: _calm_now",    # (FPS2: the waves of data/water.json written out for quick sums)
@@ -387,8 +387,6 @@ func _use_everything() -> void:
 			used["pier"] = f.place_pier(pl)
 			break
 	_say("a pier")
-	used["decorations"] = (load("res://tests/qa/decor_dress.gd") as GDScript).new(f).dress(f.services[0].at, 30)      # DECO1
-	_say("decorations")
 	used["piazza raised"] = f.nudge_piazza(f.services[0], true)
 	_say("the piazza raised")
 	used["piazzetta"] = "no place"
