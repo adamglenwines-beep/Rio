@@ -33,7 +33,7 @@ static func ready() -> void:
 	if cfg == null:
 		cfg = {}
 	var ua := OS.get_cmdline_user_args()
-	on = bool(cfg.get("on", false))
+	on = bool(cfg.get("on", false)) and not Lands.other()     # (CT1: their spots are on Capraia's coast)
 	if "--nosearocks" in ua:
 		on = false
 

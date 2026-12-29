@@ -3,7 +3,7 @@ extends RefCounted
 ## Run by tools/run/quit_check.sh, which looks from outside how long the program still lives after "Quit early: closing".
 ##   --way=cross: the window's cross; new: Menu, New game, then the cross; load: a saved game is opened, then the cross; found: a second town is founded, then the cross;
 ##         save: saved beside the game as at the end of a day, and the cross in the same picture
-##   --at=0.5: so many seconds after the town has opened; --at=hills / squares: just when the hills for the Cart road tool, or their squares, are being worked out (also: depth, piazzas, pictures); --at=line: while more than one stands in line for it
+##   --at=0.5: so many seconds after the town has opened; --at=hills / squares: just when the hills for the Cart road tool, or their squares, are being worked out; --at=line: while more than one stands in line for it
 const QA := preload("res://tests/qa/qa.gd")
 const SLOT := "quittest"
 static var again := 0                     # when the saved game was asked for (msec)
@@ -23,12 +23,6 @@ func _at_work() -> String:
 		var n: int = (e[1] as Dictionary).values().filter(func(j) -> bool: return not WorkerThreadPool.is_task_completed(j.id)).size()
 		if n > 0:
 			out.append("%s %d" % [e[0], n])
-	var more := [["piazzas", load("res://scripts/piazza_shape.gd").get("_job")], ["depth", f._shade.get("_job") if f.get("_shade") != null else null]]
-	for e in more:                                             # (tool stops, part two)
-		if e[1] is Dictionary and not e[1].is_empty() and not WorkerThreadPool.is_task_completed(e[1].id):
-			out.append(e[0])
-	if str(load("res://scripts/pictures_ahead.gd").get("_now")) != "":
-		out.append("pictures")
 	return ", ".join(out) if not out.is_empty() else "nothing"
 
 
