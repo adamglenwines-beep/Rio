@@ -243,12 +243,19 @@ func _where() -> Dictionary:
 
 func _to(phase: float) -> void:
 	Growth.speed = "fastest"
-	if f.day_phase() > phase:
-		while f.day_phase() > phase:
-			await m.get_tree().process_frame
+	var said := Time.get_ticks_msec()
+	while f.day_phase() > phase:
+		await m.get_tree().process_frame
+		if Time.get_ticks_msec() - said > 60000:
+			said = Time.get_ticks_msec()
+			print("  %.2f of the day" % f.day_phase())
+	var told := Time.get_ticks_msec()
 	while f.day_phase() < phase:
 		var was := f.day_phase()
 		await m.get_tree().process_frame
+		if Time.get_ticks_msec() - told > 60000:               # (a run that says nothing for long is taken for a stuck one)
+			told = Time.get_ticks_msec()
+			print("  %.2f of the day" % f.day_phase())
 		if f.day_phase() < was:
 			break
 	Growth.speed = "paused"
@@ -259,6 +266,7 @@ func _to(phase: float) -> void:
 ## Until that part of the day (1 = dawn), frame by frame: no two boats within each other, no jump, and (dark) nobody ties up.
 func _watch(until: float, dark_: bool) -> void:
 	Growth.speed = "slow"
+	var told := Time.get_ticks_msec()
 	var worst := 0.0
 	var hits := {}
 	var ties := []
@@ -269,6 +277,9 @@ func _watch(until: float, dark_: bool) -> void:
 	_was = {}
 	while true:
 		await m.get_tree().process_frame
+		if Time.get_ticks_msec() - told > 60000:
+			told = Time.get_ticks_msec()
+			print("  %.2f of the day" % f.day_phase())
 		var p := f.day_phase()
 		if p < was_p and was_p > 0.0 or p >= until:
 			break
