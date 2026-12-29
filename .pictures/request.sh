@@ -2,4 +2,4 @@ AT='/home/user/wt/boat1'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-boat1'
 LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/boat1/turns-town270.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/turns.sh' '3' 'After load' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--nokept' '--qasave=town270' '--qa=/tmp/claude-0/s/694582732614/scratchpad/boat1/far/after_load.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/boat1/turns-late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/turns.sh' '3' 'After load' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--nokept' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/boat1/far/after_load.gd')
