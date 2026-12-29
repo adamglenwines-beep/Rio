@@ -2059,6 +2059,19 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - When a family goes without: "The ship brings too little wine", or "Buy wine from the ship" where nobody could make it; a click opens the trading post. The graph says it comes from the trading ship.
 - Checks: `tests/trade_test.gd`; the late town without winemakers on the ship's wine alone, saved with crates under way: `tests/qa/trade_buy.gd`; the card with real clicks: `tests/qa/trade_card.gd`.
 
+## v1.572 · The evening of lights: people who bend, turn and sit
+**The evening of lights on the water: the people live, and the lights drift like lights** (Claude's own idea, second go)
+
+- **Whoever sets a light goes to the water and bends down for it.** In a family with a child it is the child who does it.
+- **They look about.** Each follows a light with their head. Now and then two who stand beside each other turn to each other. A child may point at its light.
+- **Nobody stands like the next one.** Some hold their hands together. A few sit: on the beach with their arms round their knees, or on the quay with their legs over the edge. At most nine in a town.
+- **The lights gather and part** in a light breeze, another one each year. They go round boats, and none drifts on to the land.
+- **Some burn out early, and one burns longest,** alone on the dark water until just before dawn.
+- It is still the same quiet evening: no message, no reward, and no rule, price or number has changed.
+- **To see it tonight:** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the evening bell at 18:24.
+- On that evening the game works 0.6 to 0.7 thousandths of a second more for each picture (measured on a test machine, not on your graphics card). On other days nothing.
+- Not yet good: whoever is still at work can walk through the people who stand there, and in the dark ends of a harbour people are hardly seen.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
