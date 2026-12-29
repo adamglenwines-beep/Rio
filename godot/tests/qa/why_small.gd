@@ -145,7 +145,13 @@ func run(m) -> void:
 	f.choose_function("quarry")
 	ok(f.bar_facts(0).homes.go.get("do", "") == "at", "now a click goes to the quarry family: %s" % str(f.bar_facts(0).homes.go))
 	# find 2: firewood
+	Towns.book(0).stock = {"stone": 20, "wood": 40}
+	i = 0
+	while without("fuel").is_empty() and i < 200:                # (the woodcutter warms so many at his own door; then more families come)
+		hours(0.5)
+		i += 1
 	f.refresh(false)
+	say("nine families")
 	var cold := without("fuel")
 	ok(not cold.is_empty(), "%d families are cold and there is no wood store" % cold.size())
 	c = card(str(cold[0].house))

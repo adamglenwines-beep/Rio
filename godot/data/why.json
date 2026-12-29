@@ -1,5 +1,5 @@
 {
- "about": "WHY2 (30 Dec 2026): how the first cause (data/first_cause.json, scripts/first_cause.gd) is said on the screen, and what a click on it does (scripts/cards/why_go.gd). causes = a cause -> words: one plain line, about six words; {good} = the good that is stuck, {place} = the building or stall that is missing or named, {maker} = the family that makes it, {works} = the works that makes it. go = the click: place = the Build tool with that building in hand; work = the Functions tool at the free house that can best do that work, with its square marked; at = the camera goes to the place that is stuck and its card opens; good = the Production screen at that good; lane = the Roads tool at the house or maker that no lane joins; well = the card of the well; market = its Market page; dock = the dock's boats; nothing = there is nothing to do but wait. A cause that is not here, or that the finder is not sure of, keeps the words the game had before. need = other words where the need is not a good: water, shrine, piazza. materials = what a new home or a bigger house waits for. short = the small line on the house card, in points: its size.",
+ "about": "WHY2 (30 Dec 2026): how the first cause (data/first_cause.json, scripts/first_cause.gd) is said on the screen, and what a click on it does (scripts/cards/why_go.gd). causes = a cause -> words: one plain line, about six words; {good} = the good that is stuck, {place} = the building or stall that is missing or named, {maker} = who makes it (a woodcutter, a mill), {family} = the same as the Functions menu calls it (woodcutter, fishing). go = the click: place = the Build tool with that building in hand; work = the Functions tool at the free house that can best do that work, with its square marked; at = the camera goes to the place that is stuck and its card opens; good = the Production screen at that good; lane = the Roads tool at the house or maker that no lane joins; well = the card of the well; market = its Market page; dock = the dock's boats; nothing = there is nothing to do but wait. A cause that is not here, or that the finder is not sure of, keeps the words the game had before. need = other words where the need is not a good: water, shrine, piazza. materials = what a new home or a bigger house waits for. short = the small line on the house card, in points: its size.",
  "size": 16,
  "arrow": " ›",
  "causes": {
@@ -23,7 +23,7 @@
   "store_forbids": {"words": "The store house may not take {good}", "go": "at"},
   "store_range": {"words": "The store house takes no more {good}", "go": "at"},
   "winter": {"words": "No {good} in winter"},
-  "no_maker": {"words": "No {maker} family yet", "works": "No {maker} yet", "go": "work"},
+  "no_maker": {"words": "No {family} family yet", "works": "No {maker} yet", "go": "work"},
   "no_worker": {"words": "The {maker}'s house stands empty", "go": "at"},
   "no_press": {"words": "Too few olive presses", "go": "place", "place": "olive_press"},
   "no_terrace": {"words": "The {maker} has no terrace near", "go": "at"},
@@ -42,7 +42,7 @@
   "no_coin": {"words": "No coin to buy {good}", "go": "coin"},
   "works_idle": {"words": "The {maker} stood still", "go": "at"},
   "poor_place": {"words": "The {maker} works in a poor place", "go": "at"},
-  "few_makers": {"words": "Too few {maker} families", "works": "One {maker} is too few", "go": "work"},
+  "few_makers": {"words": "Too few {family} families", "works": "One {maker} is too few", "go": "work"},
   "spoiled": {"words": "The {good} spoiled before it was sold", "go": "at"},
   "just_started": {"words": "The first {good} is on its way"},
   "few_foods": {"words": "Too few kinds of food near", "go": "food"},

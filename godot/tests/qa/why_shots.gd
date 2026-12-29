@@ -122,6 +122,11 @@ func _small() -> void:
 	await _snap("6-clicked")
 	await fs._do({"do": "function", "trade": "quarry", "near": [78, -56], "keep_plain": 0})
 	f.refresh(false)
+	Towns.book(0).stock = {"stone": 20, "wood": 40}
+	i = 0
+	while T.without("fuel").is_empty() and i < 200:
+		T.hours(0.5)
+		i += 1
 	var cold: Array = T.without("fuel")
 	if not cold.is_empty():
 		await _card("7-cold", str(cold[0].house), "need_fuel")
