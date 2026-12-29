@@ -5,6 +5,7 @@ extends VBoxContainer
 
 var ui                                                         # GameUI
 var rows := []
+var asked := {}                                                # GoalBox: what the finder said last of each need
 var _key := ""
 var _drawn := ""
 var _price_was := ""
@@ -35,7 +36,7 @@ func tell() -> void:
 	if now != _key or Time.get_ticks_msec() - _ms >= int(float(GoalBox.cfg.again_s) * 1000.0):
 		_key = now
 		_ms = Time.get_ticks_msec()
-		rows = GoalBox.rows(f, homes)
+		rows = GoalBox.rows(f, homes, asked)
 		var as_ := str(rows)
 		if as_ != _drawn:
 			_drawn = as_
