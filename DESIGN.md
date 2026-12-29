@@ -789,6 +789,16 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   hands mean that the rules give it nothing to carry. Only the arms move for it: the people themselves stay as they are.
   No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
+## The town's book (BOOK1, 29 Dec 2026)
+
+Each town has a small book that writes itself: the first family, the first boat, a hungry week, the year's end. Adam left it to Claude ("Again, only if you want").
+
+- **Always true.** A line is written only for something that happened in this very game. What the game cannot know for certain (a reason, a feeling, a name that is not sure) is left out.
+- **It is not a tool.** No statistics, no goals, no rewards, and no notice when a line is written: only a small ribbon on its button, beside the date.
+- It only listens, once a week. It never changes anything in the game. Saved with the game; New game empties it; each town has its own.
+- At most two lines a week, the rarer thing first. The same wording never comes twice within a year. Words and numbers: `godot/data/town_book.json`.
+- The page is the sea chart's paper and ink, one year at a time. A click on a line about a place that still stands goes there.
+
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
 - **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
 - **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.

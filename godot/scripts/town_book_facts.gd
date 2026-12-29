@@ -12,11 +12,11 @@ static func day(f) -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	_gone()
-	var every := _everybody()
+	var all := _all(f)
 	for tid in Towns.ids():
 		if bool(Towns.book(tid).placed):
 			var ev: Dictionary = TownBook.evening.get(tid, {})
-			TownBook.look(tid, of(f, tid, every, ev))
+			TownBook.look(tid, of(f, tid, all, ev))
 	TownBook.evening = {}
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
 
@@ -26,12 +26,12 @@ static func begin_late(f) -> void:
 	if not TownBook.on() or TownBook.late.is_empty():
 		return
 	_gone()
-	var every := _everybody()
+	var all := _all(f)
 	for tid in TownBook.late.keys():
 		if not Towns.books.has(tid) or not bool(Towns.book(tid).placed) or not bool(Towns.book(tid).founded):
 			TownBook.late.erase(tid)                             # (no town yet: its book begins with its well)
 			continue
-		var F := of(f, tid, every, {})
+		var F := of(f, tid, all, {})
 		F["week_over"] = false
 		TownBook.begin_late(tid, F)
 
@@ -62,43 +62,51 @@ static func _gone() -> void:
 			TownBook.drop(tid)
 
 
-static func _everybody() -> int:
-	var n := 0
+## The homes and houses of all towns, looked through once: {"total", "plots", "towns": {town id: {"homes", "families", "stands", "spots", "floors"}}}.
+static func _all(f) -> Dictionary:
+	var A := {"total": 0, "plots": {}, "towns": {}}
+	var going_up := {}
+	for k in BuildLive.orders:
+		var o: Dictionary = BuildLive.orders[k]
+		if o.kind == "home" and not bool(o.get("stands", false)):
+			going_up[o.id] = true
 	for id in Play.homes:
-		n += int(Play.homes[id])
+		var tid := int(Play.home_town.get(id, 0))
+		if not A.towns.has(tid):
+			A.towns[tid] = {"homes": {}, "families": 0, "stands": {}, "spots": {}, "floors": {}}
+		var n := int(Play.homes[id])
+		A.towns[tid].homes[id] = n
+		A.towns[tid].families += n
+		A.total += n
 	for t in Play.waiting_by:
-		n += int(Play.waiting_by[t])
-	return n
-
-
-static func of(f, tid: int, every: int, ev: Dictionary) -> Dictionary:
-	TownBook.ready()
-	var b := Towns.book(tid)
-	var C := TownBook.cfg
-	Households.ready()
-	var F := {"day": Records.today, "name": str(b.name), "at": b.at, "homes": {}, "plots": {}, "stands": {}, "spots": {}, "floors": {}, "name_of": HomeFacts.surname,
-		"total": every, "arrived": Play.arrived, "from": "", "moved": int(b.get("moved", 0)), "things": [], "made": {}, "want": {}, "purse": int(b.purse), "boat": ev, "ship": {},
-		"towns": [], "isle": f.isle_name_at(b.at), "year": _year.bind(f, tid), "goods_known": {}}
-	if int(b.get("from", -1)) >= 0 and Towns.books.has(int(b.from)):
-		F.from = str(Towns.book(int(b.from)).name)
-	var n := 0
-	for id in Play.homes:
-		if int(Play.home_town.get(id, 0)) == tid:
-			F.homes[id] = int(Play.homes[id])
-			n += int(Play.homes[id])
-	F["families"] = n
-	for h in Play.fixed_list():                                # every approved plot, lived in or not
-		F.plots[Play.plot_id(h)] = true
+		A.total += int(Play.waiting_by[t])
+	for id in Play.fixed:                                      # every approved plot, lived in or not
+		A.plots[id] = true
 	for h in f.plots.houses:
 		if h.kind == "annex":
 			continue
 		var id: String = f.house_id(h)
-		F.plots[id] = true
-		if F.homes.has(id):
-			F.spots[id] = h.m
-			F.floors[id] = int(h.floors)
-			if f._site_for(id) == null and BuildLive.home(id).is_empty():
-				F.stands[id] = true
+		A.plots[id] = true
+		if Play.homes.has(id):
+			var T: Dictionary = A.towns[int(Play.home_town.get(id, 0))]
+			T.spots[id] = h.m
+			T.floors[id] = int(h.floors)
+			if not going_up.has(id) and f._site_for(id) == null:
+				T.stands[id] = true
+	return A
+
+
+static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
+	TownBook.ready()
+	var b := Towns.book(tid)
+	var C := TownBook.cfg
+	Households.ready()
+	var F := {"day": Records.today, "name": str(b.name), "at": b.at, "homes": {}, "families": 0, "plots": all.plots, "stands": {}, "spots": {}, "floors": {}, "name_of": HomeFacts.surname,
+		"total": int(all.total), "arrived": Play.arrived, "from": "", "moved": int(b.get("moved", 0)), "things": [], "made": {}, "want": {}, "purse": int(b.purse), "boat": ev, "ship": {},
+		"towns": [], "isle": f.isle_name_at(b.at), "year": _year.bind(f, tid), "goods_known": {}}
+	if int(b.get("from", -1)) >= 0 and Towns.books.has(int(b.from)):
+		F.from = str(Towns.book(int(b.from)).name)
+	F.merge(all.towns.get(tid, {}), true)
 	for s in f.services:
 		if int(s.get("town", 0)) == tid:
 			F.things.append({"kind": str(s.kind), "at": s.at, "up": not s.has("site") and not HarbourSite.still_laid(s), "name": str(Households.cfg.services.get(str(s.kind), {}).get("name", ""))})
@@ -198,3 +206,24 @@ static func best_good(list: Array, t: int) -> String:
 			most = float(by[now][g]) / was
 			best = str(g)
 	return str(TownBook.cfg.goods.get(best, Records.name_of(best))) if best != "" else ""
+
+
+## Does the place an entry is about still stand? (Then a click on it goes there.)
+static func still(f, e: Dictionary) -> bool:
+	if typeof(e.get("at")) != TYPE_VECTOR2:
+		return false
+	var w := str(e.what)
+	var id := w.substr(w.find(":") + 1)
+	match w.get_slice(":", 0):
+		"town":
+			return Towns.books.has(int(id)) if ":" in w else true
+		"house":
+			return int(Play.homes.get(id, 0)) > 0
+		"plot":
+			return Play.fixed.has(id) or f.plots.houses.any(func(h): return h.kind != "annex" and f.house_id(h) == id)
+		"thing":
+			if id == "terrace":
+				return not Terraces.wall_at(e.at).is_empty() or Terraces.walls.any(func(t): return (t.line as PackedVector2Array).has(e.at))
+			var list: Array = preload("res://scripts/own_stairs.gd").made if id == "stairs" else f.services.filter(func(s): return str(s.kind) == id)
+			return list.any(func(s): return (s.at as Vector2).distance_to(e.at) < 1.0)
+	return false
