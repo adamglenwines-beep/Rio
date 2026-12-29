@@ -8,3 +8,5 @@ Everything it says comes from the game's own rules. The game knows its carriers,
 Mules, carts and boats cannot be followed yet. A click on them, or on the number over somebody who carries, opens the small card as before.
 The game itself is not changed by it: the scripted game gives the same words as before.
 Also mended: a man with a rod now wears the same clothes on his way as at the shore.
+Rather than climbing right over somebody's head, the camera now goes to the side sooner.
+Also mended: the man and child of a fishing boat walk through the town in the clothes they wear aboard, and while their boat is out another of the family is seen carrying. Until now this never showed for houses on drawn plots. Families also keep to different sides of the lane again.
