@@ -215,14 +215,12 @@ func _FEW() -> void:
 	await _frames(40)
 	var stock0 := int(Towns.book(a).stock.stone)
 	var purse0 := int(Towns.book(a).purse)
-	var noted0 := _noted(a)
 	var need: int = f.fleet_plan.need.stone
 	print("  what fits: ", _texts("SendFits"))
 	check(_texts("SendFits").contains("1 family") and _texts("SendFits").contains("50 coin"), "Send what fits says what goes")
 	await press("SendFits")
 	check(Voyages.list.size() == 1 and int(Voyages.list[0].cargo.stone) == mini(need, 12) and int(Voyages.list[0].settlers) == 1, "one gozzo goes: %s" % [Voyages.list.map(func(v): return [v.boat, v.cargo, v.settlers])])
-	print("  paid: stone %d -> %d, coin %d -> %d; meanwhile the town: %s" % [stock0, int(Towns.book(a).stock.stone), purse0, int(Towns.book(a).purse), _since(noted0, _noted(a))])
-	check(int(Towns.book(a).stock.stone) == stock0 - int(Voyages.list[0].cargo.stone) - _used(_since(noted0, _noted(a))) and int(Towns.book(a).purse) == purse0 - Voyages.coin_needed(Voyages.list[0].cargo), "and it is paid for once")
+	check(int(Towns.book(a).stock.stone) == stock0 - int(Voyages.list[0].cargo.stone) and int(Towns.book(a).purse) == purse0 - Voyages.coin_needed(Voyages.list[0].cargo), "and it is paid for once")
 	check(new_page() != null and int(f.fleet_plan.settlers) == 2 and int(f.fleet_plan.take.coin) == 0, "the rest stays in the plan: %s %d" % [f.fleet_plan.get("take", {}), int(f.fleet_plan.get("settlers", 0))])
 	print("  ", says())
 	await _panel("few_rest")
@@ -287,7 +285,6 @@ func _OFF() -> void:
 	var T: Dictionary = LiveFish.towns[a]
 	var stone := func() -> int: return _has(a, "stone")
 	var was := int(stone.call())
-	var noted0 := _noted(a)
 	var purse := int(Towns.book(a).purse)
 	var own := int(f.boat_book(a).boats.gozzo)
 	await press(row(rows("found")[0]))
@@ -296,8 +293,8 @@ func _OFF() -> void:
 	check(Voyages.list.is_empty() and int(f.boat_book(a).boats.gozzo) == own + 1, "Call off: the boat is the town's again")
 	check(int(Towns.book(a).purse) == purse + Voyages.coin_needed(v.cargo), "its coin is back")
 	check(LiveFish.balance(T).ok, "every crate is somewhere: %s" % [LiveFish.balance(T)])
-	print("  stone before %d, in the boat's load %d, after %d; meanwhile the town: %s" % [was, int(v.cargo.stone), int(stone.call()), _since(noted0, _noted(a))])
-	check(int(stone.call()) == was - _used(_since(noted0, _noted(a))), "and its stone lies in the town, once (what waited on the quay counted as the town's before too)")
+	print("  stone before %d, in the boat's load %d, after %d" % [was, int(v.cargo.stone), int(stone.call())])
+	check(int(stone.call()) == was, "and its stone lies in the town, once (what waited on the quay counted as the town's before too)")
 	await _secs(30.0)
 	check(LiveFish.balance(T).ok, "later too: %s" % [LiveFish.balance(T)])
 	await pt._in_key(KEY_ESCAPE)
@@ -503,26 +500,3 @@ func _shot(tag: String) -> void:
 	await _frames(6)
 	await _panel(tag)
 	m.get_viewport().disable_3d = true
-
-
-## What the town's own day book says of its stone and coin so far: {"stone/kiln": n}.
-func _noted(tid: int) -> Dictionary:
-	var out := {}
-	for g in ["stone", "coin"]:
-		var L: Dictionary = (Records._open.get(tid, {}) as Dictionary).get(g, {})
-		for k in L:
-			out[g + "/" + str(k)] = int(L[k])
-	return out
-
-
-func _since(was: Dictionary, now: Dictionary) -> Dictionary:
-	var out := {}
-	for k in now:
-		if int(now[k]) != int(was.get(k, 0)):
-			out[k] = int(now[k]) - int(was.get(k, 0))
-	return out
-
-
-## Stone that the town itself took meanwhile (a house being made bigger takes one when its turn comes).
-func _used(since: Dictionary) -> int:
-	return int(since.get("stone/homes", 0)) + int(since.get("stone/building", 0)) + int(since.get("stone/kiln", 0))

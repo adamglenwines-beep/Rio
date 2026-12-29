@@ -31,7 +31,6 @@ var _press := Vector2.INF
 var _press_button := 0
 var _look := 0.0
 var _from := Vector2.ZERO
-var _places := []                         # the places' own shapes that are not in the mask yet: [the building, its code]
 var _hiders := []                         # what may stand in front of the places and is not in the mask yet
 var ms := 0.0                             # how long the opening took (for timings)
 
@@ -265,12 +264,8 @@ func _make_mask(h: Dictionary) -> void:
 				it.root = nd
 				if str(it.why) == "":
 					roots[nd] = [{"easy": 1, "long": 2, "hard": 3}.get(it.pace, 1), n]
-	_places = []                                               # (tool stops: a few in each picture; the map turns grey when they are all there)
 	for nd in roots:
-		if field.soon():
-			_places.append([nd, roots[nd]])
-		else:
-			_shape(nd, roots[nd])
+		_shape(nd, roots[nd])
 	var near := []                                             # what may stand in front of them
 	var C: Dictionary = cfg.wash
 	for hh in field.plots.houses:
@@ -352,7 +347,6 @@ func put_away(back := false) -> bool:
 	job = {}
 	items = []
 	_hiders = []
-	_places = []
 	for n in [_wash, _layer, _mask]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
@@ -500,22 +494,14 @@ func _process(delta: float) -> void:
 		if field.tool != "select" or field.picked != null or Track.good != "" or _house() == null or items.any(func(it): return it.get("root") != null and not is_instance_valid(it.root)):
 			put_away()
 			return
-	var until := Time.get_ticks_usec() + int(float(cfg.wash.shape_ms) * 1000.0)
-	while not _places.is_empty() and Time.get_ticks_usec() < until:
-		var q: Array = _places.pop_front()
-		if is_instance_valid(q[0]):
-			_shape(q[0], q[1])
-	for i in mini(4, _hiders.size() if _places.is_empty() else 0):
-		if i > 0 and field.soon() and Time.get_ticks_usec() > until:
-			break
+	for i in mini(4, _hiders.size()):
 		var nd = _hiders.pop_front()
 		if is_instance_valid(nd):
 			_shape(nd, [])
 	var cam: Camera3D = field.get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	if _places.is_empty():
-		_on = minf(1.0, _on + delta / maxf(0.01, float(cfg.wash.fade_s)))
+	_on = minf(1.0, _on + delta / maxf(0.01, float(cfg.wash.fade_s)))
 	var root: Viewport = field.get_viewport()
 	var see := root.get_visible_rect().size
 	var px := Vector2i((see * root.get_final_transform().get_scale()).round())
