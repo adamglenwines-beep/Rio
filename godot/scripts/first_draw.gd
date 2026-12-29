@@ -62,6 +62,10 @@ func _process(_delta: float) -> void:
 			_after = int(cfg.after)
 			_flat_ones()
 		return
+	if _after == int(cfg.after) + 1:
+		_other_edges(true)
+	elif _after == int(cfg.after) + 2:
+		_other_edges(false)
 	if _after < int(cfg.after) + int(cfg.stay):
 		return
 	for n in _nodes:
@@ -72,6 +76,15 @@ func _process(_delta: float) -> void:
 		_flat = null
 	done = true
 	set_process(false)
+
+
+## The little picture of the house on its card has smoother edges than the game's own picture (home_card.gd), and that takes other programs: 83 of them at the first
+## click on a house. The engine makes ready for the smoothing that stands in the project's settings: so for one picture that one stands there, and it makes ready
+## everything there is once more, on the side. (For this session only; the picture itself keeps its own: Quality.)
+func _other_edges(yes: bool) -> void:
+	var own := int(get_viewport().msaa_3d)
+	if own != int(cfg.card_edges):
+		ProjectSettings.set_setting(Quality.SAMPLES, int(cfg.card_edges) if yes else own)
 
 
 # ---------------------------------------------------------------- what kind a thing is
