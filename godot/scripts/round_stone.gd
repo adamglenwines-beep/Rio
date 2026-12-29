@@ -148,9 +148,9 @@ static func _wedge(R: Dictionary, hand: float, kind: int) -> ArrayMesh:
 	for i in ring.size() - 1:
 		var A: Array = [spot.call(ring[i].x, ring[i].y, SOFT), spot.call(ring[i + 1].x, ring[i + 1].y, SOFT)]
 		var B: Array = [spot.call(ring[i].x, ring[i].y, 0.0), spot.call(ring[i + 1].x, ring[i + 1].y, 0.0)]
-		var o := ((B[1] as Vector3) - B[0]).cross(Vector3.UP)
+		var o: Vector3 = ((B[1] as Vector3) - B[0]).cross(Vector3.UP)
 		o.y = 0.0
-		var mid := ((B[0] as Vector3) + B[1]) * 0.5
+		var mid: Vector3 = ((B[0] as Vector3) + B[1]) * 0.5
 		var heart: Vector3 = spot.call(0.55, 0.5, 0.0)
 		o = (o if o.dot(Vector3(mid.x - heart.x, 0, mid.z - heart.z)) > 0.0 else -o).normalized()
 		var dn := func(p: Vector3, y: float) -> Vector3: return Vector3(p.x, p.y - y, p.z)
