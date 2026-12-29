@@ -54,10 +54,6 @@ func run(m_) -> void:
 				Voyages.landed()
 			if Chart.go(step if i > 0 else 0.0):
 				Chart.news()
-			if i == 0:                                         # LH1: who lay off the harbour comes in at first light
-				LieOff.dawn(f)
-				f.plan_routes()
-			LieOff.look(f, Coin.clock)
 			for e in _sends:
 				if absf(i * step / length - float(e[0])) < step / length * 0.51 and not Chart.going(e[1]):
 					Chart.seen.erase(e[1])
