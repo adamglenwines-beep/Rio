@@ -1,11 +1,12 @@
 - The first time something new comes into the picture, the graphics card has to prepare a drawing program for it. Until now the picture stood still for that moment.
-- I measured where this happens: a late town and a new game, every tool, every kind of card, the sea chart, day and night, near and far, and two days of play.
-- The biggest stop was the first click on a house. The small picture of the house on its card needed 83 programs at once, and the next few cards 94 more.
-- The second biggest was the first house of a new game: about 190 programs in one picture.
+- I measured where this happens: a late town and a new game, every tool, every kind of card, the sea chart, day and night, near and far, and days of play.
+- One large stop was the first click on a house. The small picture of the house on its card needed 83 programs at once, and the next few cards 94 more.
+- The other was the first house of a new game: about 140 programs in one picture.
 - Smaller ones: the first big boat, the first wake behind a boat, the first cart road, the first hand loads, the first osteria, the production screen.
 - Now the game prepares all of these by itself just after it opens, beside the game. Nothing waits for it and nothing of it can be seen.
-- There is one list for it, with 133 kinds of things. It is a data file: `godot/data/first_draw.json`.
-- After this change no program was left that a picture had to wait for, in the tools, the cards, the chart, and by day and night.
-- The very first picture after opening is as long as before. How it feels on your graphics card is measured by a test on your PC.
+- There is one list for it, with 137 kinds of things. It is a data file: `godot/data/first_draw.json`.
+- After this change no picture of the late town had to wait for a program any more: not for the tools, the cards, the chart, or by day and night.
+- In a new game played for 45 days, 2 programs were left of about 250.
+- I counted programs on a machine without a graphics card. How many milliseconds it saves on your PC, and whether opening takes longer there, is still to be measured by a test on your PC.
 - A new check, `tools/run/first_seen.sh`, plays a late town and says when a new thing is not on the list yet.
 - Looks and rules are unchanged.
