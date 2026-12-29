@@ -295,17 +295,22 @@ func chart() -> void:
 
 func play() -> void:
 	Growth.speed = QA.arg("speed", "fastest")
-	var to: float = Coin.clock + float(QA.arg("days", "2")) * float(Coin.cfg.rent.every_seconds)
+	var day0: int = Records.today
+	var at0: float = Coin.clock
+	var said := -1
 	var P := places()
 	var i := 0
 	var hold := 60 if flat else 8                              # pictures at each place
 	var every := int(QA.arg("every", "1"))
-	while Coin.clock < to:
+	while Records.today - day0 + (Coin.clock - at0) / float(Coin.cfg.rent.every_seconds) < float(QA.arg("days", "2")):
+		if int(f.day_hour()) / 3 != said:
+			said = int(f.day_hour()) / 3
+			print("First seen: ... day %d, %d h, picture %d" % [Records.today - day0, f.day_hour(), nr])
 		var p: Array = P[(i / hold) % P.size()]
 		if i % hold == 0: view(p[0], p[1], float(i % 360), p[2])
 		root.disable_3d = i % every != every - 1                # (without a graphics card a whole picture takes seconds: one of so many is drawn)
 		i += 1
-		doing = "play: %s, day %d, %.1f h, %.0f m" % [Growth.speed, int(Coin.clock / float(Coin.cfg.rent.every_seconds)), f.day_hour(), p[1]]
+		doing = "play: %s, day %d, %.1f h, %.0f m" % [Growth.speed, Records.today - day0, f.day_hour(), p[1]]
 		_scanned = doing
 		await tree.process_frame
 	root.disable_3d = false

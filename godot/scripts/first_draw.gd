@@ -26,8 +26,11 @@ static func ready() -> void:
 
 static func start(main: Node) -> void:
 	ready()
-	if done or not bool(cfg.on) or OS.get_cmdline_user_args().has("--nofirstdraw") or str(RenderingServer.get_current_rendering_method()) != "forward_plus":
+	var args := OS.get_cmdline_user_args()
+	if done or not bool(cfg.on) or DisplayServer.get_name() == "headless" or args.has("--nofirstdraw") or str(RenderingServer.get_current_rendering_method()) != "forward_plus":
 		return
+	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU and not args.has("--firstdraw"):
+		return                                                   # (no graphics card, as in the cloud: there the processor paints, and these programs would only take room: 4 GB)
 	var n := FirstDraw.new()
 	n.name = "FirstDraw"
 	main.add_child(n)
