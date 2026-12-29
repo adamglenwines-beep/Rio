@@ -15,7 +15,6 @@ var doing := "opening"
 var nr := 0
 var was := []
 var known := {}                                                # every kind of thing seen so far
-var sigs := {}                                                 # material -> what makes its program
 var pre := 0; var last := 0
 var usual := 0.0                                               # a usual picture, in ms
 var sums := {}                                                 # what was being done -> [pictures, canvas, mesh, surface, draw, special]
@@ -99,62 +98,15 @@ func look_round() -> Array:
 		todo.append_array(x.get_children())
 		var here := []
 		if x is GeometryInstance3D:
-			here = kinds_of(x)
+			here = FirstDraw.kinds_of(x)
 		elif x is CanvasItem and x.is_visible_in_tree():
-			here = ["2D " + (sig(x.material) if x.material else "plain")]
+			here = ["2D " + (FirstDraw.sig(x.material) if x.material else "plain")]
 		for k in here:
 			if not known.has(k):
 				known[k] = true
+				if not k.begins_with("2D"): print("First seen: kind %s" % k)
 				out.append("%s%s <%s>" % [String(m.get_path_to(x)).right(70) if is_instance_valid(m) else x.name, "" if not x is Node3D or x.is_visible_in_tree() else " (hidden)", k])
 	return out
-
-
-func kinds_of(x: GeometryInstance3D) -> Array:
-	var over: Material = x.material_override
-	var tail := "" if x.material_overlay == null else " +" + sig(x.material_overlay)
-	if x.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: tail += " shade only"
-	var mesh: Mesh
-	if x is MeshInstance3D: mesh = x.mesh
-	elif x is MultiMeshInstance3D and x.multimesh:
-		mesh = x.multimesh.mesh
-		tail += " many%d%d" % [int(x.multimesh.use_colors), int(x.multimesh.use_custom_data)]
-	elif x is CPUParticles3D or x is GPUParticles3D:
-		mesh = x.mesh if x is CPUParticles3D else x.draw_pass_1
-		tail += " " + x.get_class()
-	elif x is SpriteBase3D: return ["%s %d%d%d%d" % [x.get_class(), x.billboard, int(x.no_depth_test), int(x.shaded), x.alpha_cut]]
-	elif x is Label3D: return ["Label3D %d%d%d%d" % [x.billboard, int(x.no_depth_test), int(x.shaded), x.alpha_cut]]
-	if mesh == null: return []
-	var out := []
-	for i in mesh.get_surface_count():
-		var mat: Material = over
-		if mat == null and x is MeshInstance3D: mat = x.get_surface_override_material(i)
-		if mat == null: mat = mesh.surface_get_material(i)
-		var form := mesh.get_class() if not mesh is ArrayMesh else "%x/%d" % [mesh.surface_get_format(i) & 0xffffffff, mesh.surface_get_primitive_type(i)]
-		var k := "%s %s%s" % [sig(mat), form, tail]
-		if not k in out: out.append(k)
-	return out
-
-
-func sig(mat: Material) -> String:
-	if mat == null: return "none"
-	var id := mat.get_instance_id()
-	if sigs.has(id): return sigs[id]
-	var s := ""
-	if mat is ShaderMaterial:
-		s = "?" if mat.shader == null else (mat.shader.resource_path.get_file() if mat.shader.resource_path != "" else "code%d" % mat.shader.code.hash())
-	else:
-		var usual_one := {}
-		if not _plain.has(mat.get_class()): _plain[mat.get_class()] = ClassDB.instantiate(mat.get_class())
-		var p: Material = _plain[mat.get_class()]
-		s = "Std"
-		for q in mat.get_property_list():
-			if q.type in [TYPE_BOOL, TYPE_INT, TYPE_OBJECT] and q.usage & PROPERTY_USAGE_STORAGE and q.name != "render_priority":
-				var a = mat.get(q.name)
-				if a != p.get(q.name): s += " " + q.name + ("" if a is Object else "=" + str(int(a)))
-	if mat.next_pass: s += " > " + sig(mat.next_pass)
-	sigs[id] = s
-	return s
-static var _plain := {}
 
 
 # ---------------------------------------------------------------- what is done
