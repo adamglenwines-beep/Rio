@@ -73,9 +73,6 @@ static func picture(use: String) -> Texture2D:
 	return GameUI.icon(str(GameUI.cfg.icons.jobs.get(use, "")))
 
 
-var asked := ""                         # WHY2: the work that would mend what the player clicked on: its square is marked until a house or a square is clicked
-
-
 func setup(ui_: GameUI) -> void:
 	ui = ui_
 	field = ui.field
@@ -187,7 +184,6 @@ func _hovers(b: Button, id: String) -> void:
 
 ## A square is clicked: the chosen house becomes it; with no house chosen it is the brush, and once more puts the brush down.
 func press(use: String) -> void:
-	asked = ""
 	if field.tool == "use" and field.picked_house() != null:
 		field.choose_function(use)
 	elif field.tool == "paint" and field.brush_use == use:
@@ -209,8 +205,6 @@ func hint() -> String:
 ## Every look of the screen (twice a second and after each click): which is lit, which are dimmed, how many houses.
 func refresh() -> void:
 	visible = field.tool == "use" or field.tool == "paint"
-	if not visible or field.picked_house() == null:
-		asked = ""
 	if not visible:
 		_over = ""
 		_show_card()
@@ -229,9 +223,7 @@ func refresh() -> void:
 
 
 func _look(b: Button, use: String, lit: bool, no: bool) -> void:
-	var here := use != "" and use == asked
-	var key := "%s|%s|%s" % [lit, no, here]
-	lit = lit or here
+	var key := "%s|%s" % [lit, no]
 	if str(b.get_meta("look", "")) == key:
 		return
 	b.set_meta("look", key)
