@@ -217,8 +217,6 @@ func look_out() -> void:
 
 ## Must this one be asked where it is, in this picture? (False: it is out of sight and stays so for some pictures yet, or it is so far off that its last place will do.) w.no: so that not all are asked at once.
 func due(w: Walker) -> bool:
-	if w.led:
-		return true
 	if w.had < _pic - 8 or w.had < 0:
 		return true
 	if w.hidden:
@@ -239,10 +237,10 @@ func placed(w: Walker) -> void:
 	var since := _pic - w.had
 	w.had = _pic
 	if w.hidden or _turned or (_pic + w.no) % 8 == 0:
-		w.hidden = _outside(w) and not w.led
+		w.hidden = _outside(w)
 	w.off2 = w.where.origin.distance_squared_to(_cam_was.origin)
 	w.every = 1
-	if w.off2 > 2500.0 and not w.led and w.left > _pace * 4.0:             # (close by, and just before it turns back: in every picture)
+	if w.off2 > 2500.0 and w.left > _pace * 4.0:             # (close by, and just before it turns back: in every picture)
 		var moves := _pace * 1.4
 		if since > 0 and since <= 8:                             # (as far as it has just moved, if that was more)
 			moves = maxf(moves, w.where.origin.distance_to(w.was_at) / since)
@@ -253,7 +251,7 @@ func placed(w: Walker) -> void:
 var _dots := 0.0012
 ## A walker who only walks along, as it stands: with what it carries.
 func _draw_walker(w: Walker, n: int, good: String, near_sq: float, cart_n: int) -> void:
-	if Quality.too_far(w.off2) and not w.led:                              # GS1
+	if Quality.too_far(w.off2):                              # GS1
 		return
 	var a := w.on_
 	if n > 0 and w.folk:                                      # E2: what it has with it, and its arms round it
