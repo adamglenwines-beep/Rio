@@ -64,6 +64,7 @@ var _tick := 0.0
 var _big := false                       # UI1: a big card (the dock's) is open
 var production: ProductionUI            # P2: the production screen
 var chain: ChainUI                      # v1.170: the resource chain screen
+var book := TownBookView.new()          # BOOK1: the town's book, and its button beside the date
 
 
 static var icon_list := {}
@@ -190,6 +191,8 @@ func _ready() -> void:
 		fv.setup(field)
 		add_child(fv)
 		move_child(fv, 0)
+	book.setup(self)                                        # BOOK1
+	add_child(book)
 	update()
 
 
@@ -817,6 +820,7 @@ func toast(text: String) -> void:
 func new_town() -> void:
 	production.close()
 	chain.visible = false
+	book.forget()
 	build_group = ""
 	cards_open = false
 	toast_panel.visible = false
@@ -989,6 +993,12 @@ func _update() -> void:
 		movers_row.visible = MoversView.on
 		movers_lbl.text = "people %.1f m a second" % Movers.speed_of("people")
 	_bar_update()
+	_words_update()
+
+
+## FPS2: twice a second the bar is brought up to date in one picture and the rest in the next, so that neither gets long.
+func _words_update() -> void:
+	_half = false
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
@@ -1008,7 +1018,10 @@ func _update() -> void:
 
 func _tool_style(id: String) -> void:
 	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
-	square_style(tool_buttons[id], chosen, true)
+	var as_ := [chosen, col("accent"), col("raised"), col("text")]
+	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
+		tool_buttons[id].set_meta(&"styled", as_)
+		square_style(tool_buttons[id], chosen, true)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 	if id == "terrace":                                    # K7
@@ -1301,9 +1314,16 @@ func _each_picture(delta: float) -> void:
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
 		zone_buttons_place()
 	_tick += delta
+	if _half:
+		_words_update()
 	if _tick > 0.5:
 		_tick = 0.0
-		update()
+		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+			update()
+		else:
+			_half = true
+			visible = not hidden
+			_bar_update()
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1429,6 +1449,7 @@ func slide_back() -> void:
 	_slid = []
 
 
+var _half := false                        # FPS2: the bar is up to date, the other words follow in the next picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
@@ -1778,6 +1799,7 @@ func _clock_plate() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	clock_plate.add_child(row)
+	book.make_button(row)                                    # BOOK1: what happened, beside the day it is
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
@@ -1863,6 +1885,11 @@ func speed_show(afresh := false) -> void:
 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void:
 	var P: Dictionary = bar_parts[id]
 	var btn: Button = bar_items[id]
+	var now := [a, b, col(a_col), col(b_col), shown]          # FPS2: (written only when something in it is new: each colour given anew makes the whole bar measure itself again)
+	if P.get("was") == now:
+		return
+	P["was"] = now
+	_bar_new = true
 	btn.visible = shown
 	(P.a as Label).text = a
 	(P.a as Label).add_theme_color_override("font_color", col(a_col))
@@ -1872,6 +1899,8 @@ func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", 
 	btn.custom_minimum_size = Vector2((P.box as HBoxContainer).get_combined_minimum_size().x + 2.0 * float(TownBar.cfg.pad), 0)
 
 
+var _bar_new := true                       # something in the bar has changed since it was last fitted
+var _bar_for := []
 func _bar_update() -> void:
 	var tb := Towns.book()
 	var many := Towns.ids().size() > 1
@@ -1915,7 +1944,11 @@ func _bar_update() -> void:
 		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
-	_bar_fit()
+	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
+	if _bar_new or as_ != _bar_for:
+		_bar_for = as_
+		_bar_new = false
+		_bar_fit()
 
 
 ## REV1 (28 Dec 2026): a big town with boats of every kind and thousands in store has more in its bar than the screen is wide, and Map was cut off at the edge: the pictures move closer

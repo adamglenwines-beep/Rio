@@ -224,7 +224,11 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **CHART1, v1.540:** Zoomed far out, the picture becomes an old sea chart with your towns and boats on it.
 - **ST4, v1.541:** Stairs can have an arch, a lamp, a small shrine and flower pots, each on or off by itself.
 - **SEA5, v1.542:** The sea costs the graphics card less from every height and looks the same.
-- Where it is: At work (docs/job-log/running.md): ST3 (spiral stairs and steepness, being joined), GROUND5 (being timed on his PC), CHART2 (in its checks), BOOK1 (the town's book). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **CHART2, v1.543:** The first time you zoom out to the sea chart, the picture no longer stands still for a moment.
+- **GROUND5, v1.544:** Close to the ground the game asks a little less of the graphics card and looks the same.
+- **ST3, v1.545:** Stairs can wind round a stone post, and every stair can be steep, usual or gentle.
+- **BOOK1, v1.546:** Each town has a small book that writes itself, and everything in it is true.
+- Where it is: At work (docs/job-log/running.md): FIRST1 (no stops at first sight). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

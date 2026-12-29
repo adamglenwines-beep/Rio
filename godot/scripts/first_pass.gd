@@ -38,6 +38,7 @@ static func set_on(yes: bool) -> void:
 			return
 	on = yes
 	RenderingServer.global_shader_parameter_set(&"first_pass_dot", _pic if on else _white)
+	RenderingServer.global_shader_parameter_set(&"first_pass_ground", float(LessPainting.cfg.first_pass.ground_near))
 	if not RenderingServer.frame_pre_draw.is_connected(_before):
 		RenderingServer.frame_pre_draw.connect(_before)
 

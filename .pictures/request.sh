@@ -1,7 +1,5 @@
-AT='/home/user/wt/firstlook'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=2820
+AT='/home/user/wt/eachpicture'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/firstlook-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/firstlook-fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/tab-town630.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/table.sh' 'town630' '--hours=8,13,19,23' '--speeds=slow' '--views=own,22,60,120,chart' '--n=100')
