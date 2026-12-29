@@ -114,6 +114,7 @@ static func rekey(d: Dictionary, moved: Dictionary, floors := false) -> Dictiona
 static func follow_plots(moved: Dictionary) -> void:
 	if moved.is_empty():
 		return
+	TownBook.renamed(moved)                                   # BOOK2
 	homes = rekey(homes, moved)
 	home_town = rekey(home_town, moved)
 	roof_of = rekey(roof_of, moved)
@@ -383,6 +384,7 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 			waiting_by[t0] = int(waiting_by.get(t0, 0)) + int(homes[id])
 			homes.erase(id)
 			home_town.erase(id)
+			TownBook.emptied(t0, str(id), "lost")                # BOOK2
 	var slots := {}                                          # town id -> [[cost, plot]]
 	var rng := RandomNumberGenerator.new()
 	for i in planned.size():
