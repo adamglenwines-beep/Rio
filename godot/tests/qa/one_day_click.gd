@@ -237,6 +237,11 @@ func _clicks() -> void:
 			_is("beside somebody: not followed", not V.on())
 			f.close_picker()
 	print("DAY1C beside: %d" % beside)
+	m.cam.set_view({"target": Vector3(80, 4, -50), "yaw": 35.0, "pitch": -40.0, "dist": 90.0, "fov": 45.0})
+	await _frames(3)
+	var t0 := Time.get_ticks_usec()
+	for i in 100: V.under(Vector2(300 + (i % 10) * 100, 200 + (i / 10) * 45))
+	print("DAY1C a look at who is under the pointer: %.3f ms (at most ten a second, only while it moves)" % ((Time.get_ticks_usec() - t0) / 100000.0))
 
 
 func _follow(sort: String, nth := 0, tries := 4000) -> bool:
