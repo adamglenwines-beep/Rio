@@ -388,7 +388,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FIRST1:** the mend went out before his PC tried it, because it is a plain fault and his PC was off. The way of closing on Windows itself is not tested.
 - **PAIR1:** in 2 of 34 test days the following camera still jumps (0.2 and 0.6 m). People of different houses can still overlap for a moment. Walks for water, to a stall or to pick something can still cut through the corner of a house: going round is possible and changes only which way these people are seen to walk. Offered, not built.
 - **FOOD1:** in the town of 271 families two days cost about 13 per cent more computing, mostly redrawing houses that grow sooner. Not yet timed on his PC.
-- **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at from 8:00 to 16:40: at 15:00 its shade is a little darker than before, at the other hours it is not. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
+- **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at only at 8:00 and 12:15. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
