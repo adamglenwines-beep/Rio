@@ -1,6 +1,5 @@
-AT='/home/user/wt/light-house'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light-house'
-LIMIT=3000
+AT='/home/user/wt/trade1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-trade1'
+LIMIT=1200
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/light-house/shots.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/lighthouse_shots.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/light-house/out/s1' '--qasave=late' '--cost')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1200' '/tmp/claude-0/s/694582732614/scratchpad/trade1/pics.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/trade1/pics.sh' 'vulkan')

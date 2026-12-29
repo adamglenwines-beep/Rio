@@ -7,7 +7,6 @@ extends CanvasLayer
 static var cfg := {}
 var field: PlotField
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
-var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
@@ -1467,7 +1466,7 @@ func _place_popup() -> void:
 		p.reset_size()
 		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
 		return
-	if field.picker_box.has_node("StoreCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
+	if field.picker_box.has_node("StoreCard") or field.picker_box.has_node("TradeCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
 		p.reset_size()
 		p.position = Vector2(view.x - p.size.x - 12.0, minf(under_clock() + 6.0, view.y - p.size.y - 4.0)).round()
 		var to_left: float = field.cam.unproject_position(field.popup_at).x - (p.position.x - 60.0)
@@ -2054,12 +2053,6 @@ func _bar_goods() -> void:
 		add_child(why_sign)
 		move_child(why_sign, 0)
 	why_sign.tell(F.get("homes", {}))
-	if light_sign == null:                                    # LH1: the sign over a lighthouse nobody keeps
-		light_sign = LightSign.new()
-		light_sign.ui = self
-		add_child(light_sign)
-		move_child(light_sign, 0)
-	light_sign.look()
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
 	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
