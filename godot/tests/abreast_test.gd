@@ -36,9 +36,9 @@ func _init() -> void:
 	ok(Abreast.places([[], L], walked, N) == P, "the same places whatever the order of the list")
 	ok(Abreast.places([[_ld("person", "p1:a", "home:a", 9.0), _ld("person", "p1:a#wood", "home:a", 9.5)]], walked, N).values() == [0, 0], "who sets out much later walks as if alone")
 	var M := Abreast.places([[_ld("person", "p1:zone:1:4", "store:3"), _ld("child", "c2:zone:2:1", "store:3"), _ld("person", "p1:zone:2:1", "store:3"), _ld("person", "p1:zone:3:1", "store:3")]], walked, N)
-	var man := Abreast.spot(M[["p1:zone:2:1", 9.0]], 0.9, 0.65)
+	var him := Abreast.spot(M[["p1:zone:2:1", 9.0]], 0.9, 0.65)
 	var his := Abreast.spot(M[["c2:zone:2:1", 9.0]], 0.9, 0.65)
-	ok(Vector2(man[0] - his[0], man[1] - his[1]).length() < 1.2, "men of other houses at the same door do not come between a man and his child: %s, %s" % [man, his])
+	ok(Vector2(him[0] - his[0], him[1] - his[1]).length() < 1.2, "men of other houses at the same door do not come between a man and his child: %s, %s" % [him, his])
 	# whoever leaves one door within a few steps of others, in any number, is clear of them all
 	for seed_ in 60:
 		var rng := RandomNumberGenerator.new()
