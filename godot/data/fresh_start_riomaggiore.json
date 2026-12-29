@@ -14,58 +14,40 @@
    "do": "place",
    "kind": "fountain",
    "at": [
-    -94,
-    -34
+    -97,
+    -60
    ],
-   "say": "the well on the spring where the valley opens to the harbour"
+   "say": "the well on the spring in the valley over the harbour"
   },
   {
    "do": "lane",
    "pts": [
+    [
+     -97,
+     -51
+    ],
+    [
+     -97,
+     -42
+    ],
+    [
+     -95,
+     -31
+    ],
     [
      -94,
-     -25
+     -21
     ],
     [
-     -93.5,
-     -16
-    ],
-    [
-     -97,
-     -7
-    ],
-    [
-     -101,
-     -3
-    ]
-   ],
-   "say": "the way down to the slip in the cleft"
-  },
-  {
-   "do": "lane",
-   "pts": [
-    [
-     -95.5,
-     -44
-    ],
-    [
-     -97,
-     -58
+     -94,
+     -12
     ],
     [
      -98,
-     -74
-    ],
-    [
-     -99,
-     -90
-    ],
-    [
-     -99,
-     -104
+     -4
     ]
    ],
-   "say": "the main street, up the floor of the valley"
+   "say": "the street down to the slip in the cleft"
   },
   {
    "do": "brush",
@@ -74,11 +56,33 @@
    "say": "the first plots"
   },
   {
+   "do": "lane",
+   "pts": [
+    [
+     -98,
+     -69
+    ],
+    [
+     -98,
+     -80
+    ],
+    [
+     -99,
+     -92
+    ],
+    [
+     -99,
+     -106
+    ]
+   ],
+   "say": "the street on, up the floor of the valley"
+  },
+  {
    "do": "function",
    "trade": "fishing",
    "near": [
-    -90,
-    -24
+    -94,
+    -30
    ],
    "keep_plain": 0,
    "say": "the first house becomes a fishing house"
@@ -87,8 +91,8 @@
    "do": "place",
    "kind": "fish_stall",
    "at": [
-    -101,
-    -38
+    -104,
+    -64
    ]
   },
   {
@@ -102,7 +106,7 @@
    "trade": "woodcutter",
    "near": [
     -94,
-    -60
+    -80
    ],
    "keep_plain": 1
   },
@@ -110,8 +114,8 @@
    "do": "function",
    "trade": "quarry",
    "near": [
-    -102,
-    -56
+    -104,
+    -70
    ],
    "keep_plain": 1
   },
@@ -119,8 +123,8 @@
    "do": "place",
    "kind": "wood_store",
    "at": [
-    -88,
-    -42
+    -90,
+    -66
    ]
   },
   {
@@ -137,8 +141,8 @@
    "do": "function",
    "trade": "fishing",
    "near": [
-    -90,
-    -24
+    -94,
+    -30
    ],
    "keep_plain": 1,
    "families": 6
@@ -147,16 +151,16 @@
    "do": "place",
    "kind": "shrine",
    "at": [
-    -86,
-    -30
+    -90,
+    -56
    ]
   },
   {
    "do": "function",
    "trade": "fishing",
    "near": [
-    -94,
-    -44
+    -96,
+    -38
    ],
    "families": 11,
    "keep_plain": 2
@@ -180,8 +184,8 @@
    "do": "function",
    "trade": "shellfish",
    "near": [
-    -92,
-    -46
+    -96,
+    -42
    ],
    "keep_plain": 2
   },
@@ -189,16 +193,16 @@
    "do": "place",
    "kind": "shellfish_stall",
    "at": [
-    -103,
-    -30
+    -104,
+    -56
    ]
   },
   {
    "do": "place",
    "kind": "lime_kiln",
    "at": [
-    -107,
-    -34
+    -108,
+    -60
    ],
    "step": 2.0,
    "rings": 20,
@@ -222,7 +226,7 @@
    "trade": "woodcutter",
    "near": [
     -94,
-    -60
+    -80
    ],
    "keep_plain": 3
   },
@@ -230,8 +234,8 @@
    "do": "function",
    "trade": "fibre_gatherer",
    "near": [
-    -96,
-    -96
+    -98,
+    -80
    ],
    "keep_plain": 3
   },
@@ -239,8 +243,8 @@
    "do": "place",
    "kind": "cloth_stall",
    "at": [
-    -104,
-    -44
+    -100,
+    -70
    ],
    "step": 1.5,
    "rings": 16
@@ -255,8 +259,8 @@
    "do": "place",
    "kind": "store_house",
    "at": [
-    -90,
-    -52
+    -92,
+    -74
    ],
    "step": 2.0,
    "rings": 20
@@ -277,7 +281,7 @@
    "kind": "trade_post",
    "at": [
     -104,
-    -22
+    -18
    ],
    "step": 2.5,
    "rings": 24
@@ -286,8 +290,8 @@
    "do": "function",
    "trade": "quarry",
    "near": [
-    -102,
-    -56
+    -104,
+    -70
    ],
    "keep_plain": 3
   },
@@ -307,8 +311,8 @@
    "do": "place",
    "kind": "osteria",
    "at": [
-    -88,
-    -24
+    -92,
+    -50
    ],
    "step": 1.5,
    "rings": 20

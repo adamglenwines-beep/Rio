@@ -45,8 +45,8 @@
    "kind": "stone",
    "name": "Quarry rock",
    "at": [
-    -119,
-    -52
+    -120,
+    -60
    ],
    "radius": 9
   },
@@ -158,21 +158,21 @@
    "kind": "fibre",
    "name": "Fibre field (placeholder)",
    "at": [
-    14,
-    84
+    -97,
+    -88
    ],
-   "radius": 8,
+   "radius": 7,
    "placeholder": true
   }
  ],
  "springs": [
   [
-   -94,
-   -34
+   -97,
+   -60
   ],
   [
    -99,
-   -114
+   -116
   ],
   [
    54,
@@ -301,5 +301,9 @@
     ]
    ]
   }
- }
+ },
+ "steep_well": [
+  65,
+  3.5
+ ]
 }

@@ -135,8 +135,8 @@
    "kind": "clay",
    "name": "Red clay bank",
    "at": [
-    62,
-    88
+    100,
+    52
    ],
    "radius": 8,
    "colour": [
@@ -158,8 +158,8 @@
    "kind": "fibre",
    "name": "Fibre field (placeholder)",
    "at": [
-    116,
-    8
+    58,
+    86
    ],
    "radius": 8,
    "placeholder": true
@@ -301,5 +301,9 @@
     ]
    ]
   }
- }
+ },
+ "steep_well": [
+  65,
+  3.5
+ ]
 }
