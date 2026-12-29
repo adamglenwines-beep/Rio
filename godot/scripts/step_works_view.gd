@@ -11,7 +11,6 @@ const FlightStone := preload("res://scripts/flight_stone.gd")
 const RampStone := preload("res://scripts/ramp_stone.gd")
 const RampGround := preload("res://scripts/ramp_ground.gd")
 const Own := preload("res://scripts/own_stairs.gd")
-const RoundStone := preload("res://scripts/round_stone.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 
 var f: PlotField
@@ -380,8 +379,6 @@ func _order(w: Dictionary) -> StepLaying:
 		if F.has("parts"):                                            # ST2
 			line = PackedVector2Array(F.pts.slice(1, -1))
 			line.reverse()
-			if F.has("round"):                                              # ST3
-				return RoundStone.Laying.new(F, line, f.quays().land_y, B)
 			var p: Dictionary = F.parts[-1]
 			return StepLaying.new(line, float(F.low), float(F.y) + 0.05, float(F.half), float(p.long) / int(p.n), f.quays().land_y, B)
 		line = PackedVector2Array([F.top + (F.way as Vector2) * float(F.long), F.top])

@@ -32,7 +32,7 @@ func run(m_) -> void:
 			var all := places(w[0], 60, 2.0).map(func(e): return e[2])
 			print("Shapes: looked round for ", w[0])
 			spots[w[0]] = (all + reds).filter(func(L): return L.has("edge"))
-		await picture(w[0], shape(w[1], w[2], w[3], w[4] if w.size() > 4 else "usual"))
+		await picture(w[0], shape(w[1], w[2], w[3]))
 	print("Shapes: pictures done")
 	m.get_tree().quit()
 
@@ -51,7 +51,7 @@ func picture(kind: String, sh: Dictionary) -> void:
 		if see(G, 9.0):
 			F = G
 			break
-	var tag := "%s-%s-%s-%s-%s" % [kind, sh.go, sh.wide, sh.sides, sh.steep]
+	var tag := "%s-%s-%s-%s" % [kind, sh.go, sh.wide, sh.sides]
 	if F.is_empty():
 		print("Shapes: no place to see: %s (%d fit)" % [tag, all.size()])
 		return

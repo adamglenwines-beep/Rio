@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbvq87mqlrlav"
-path="res://.godot/imported/steep.svg-ef413af791b9b93f5bb4b4d9257d6b86.ctex"
+uid="uid://bl7flkv3cv8ef"
+path="res://.godot/imported/lamp.svg-325b31f9aece356dfc09f64ac523a55d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/stairs/steep.svg"
-dest_files=["res://.godot/imported/steep.svg-ef413af791b9b93f5bb4b4d9257d6b86.ctex"]
+source_file="res://ui/stairs/lamp.svg"
+dest_files=["res://.godot/imported/lamp.svg-325b31f9aece356dfc09f64ac523a55d.ctex"]
 
 [params]
 

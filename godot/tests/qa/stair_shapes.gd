@@ -87,8 +87,8 @@ func wipe() -> void:
 	await calm()
 
 
-func shape(go: String, wide := "normal", sides := "open", steep := "usual") -> Dictionary:
-	return {"go": go, "wide": wide, "sides": sides, "steep": steep}
+func shape(go: String, wide := "normal", sides := "open") -> Dictionary:
+	return {"go": go, "wide": wide, "sides": sides}
 
 
 ## Flights of this shape at this kind of edge that fit, the ones with the most steps first.
@@ -113,17 +113,16 @@ func _walk() -> void:
 	Step.at_once()
 	for kind in spots:
 		for go in (Shape.GO if QA.arg("go") == "" else [QA.arg("go")]):
-			for wide in (Shape.WIDE if go in ["straight", "l_left", "spiral_left"] or QA.has("all") else ["normal"]):
-				var steep: String = Shape.STEEP[(Shape.GO.find(go) + Shape.WIDE.find(wide)) % 3] if QA.arg("steep") == "" else QA.arg("steep")
+			for wide in (Shape.WIDE if go in ["straight", "l_left"] or QA.has("all") else ["normal"]):
 				var sides: String = Shape.SIDES[(Shape.GO.find(go) + Shape.WIDE.find(wide)) % 3]
 				var why := {}
-				var all := fitting(kind, shape(go, wide, sides, steep), why)
-				print("Shapes: %s, %s, %s: %s" % [kind, go, wide + " " + steep, why])
+				var all := fitting(kind, shape(go, wide, sides), why)
+				print("Shapes: %s, %s, %s: %s" % [kind, go, wide, why])
 				if all.is_empty():
 					continue
-				await walked(kind, all[0], "%s %s %s %s %s" % [kind, go, wide, sides, steep])
+				await walked(kind, all[0], "%s %s %s %s" % [kind, go, wide, sides])
 				if all.size() > 3:
-					await walked(kind, all[all.size() / 2], "%s %s %s %s %s, another" % [kind, go, wide, sides, steep])
+					await walked(kind, all[all.size() / 2], "%s %s %s %s, another" % [kind, go, wide, sides])
 	Step.cfg()["secs"] = 60.0
 
 
@@ -157,10 +156,6 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 		b += (G.way as Vector2) * 0.6
 	f.walk_map()
 	var p: PackedVector2Array = f.track_way(a, b)
-	if G.has("round"):
-		await round_walked(kind, G, name_, p, a, b)
-		await wipe()
-		return
 	var cum := PackedFloat32Array([0.0])
 	for i in range(1, p.size()):
 		cum.append(cum[-1] + p[i].distance_to(p[i - 1]))
@@ -219,65 +214,6 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 	await wipe()
 
 
-## ST3: round a post: everybody goes round on the treads, down and up again, at their height, never through the post; and it is slower than its metres.
-func round_walked(kind: String, G: Dictionary, name_: String, p: PackedVector2Array, a: Vector2, b: Vector2) -> void:
-	var R: Dictionary = G.round
-	var Round = Shape.Round
-	var on := range(p.size()).filter(func(i): return p[i].distance_to(R.c) < float(R.r1))
-	if on.is_empty() and p.size() > 1 and _soft(p, Shape.parts(G)):
-		print("Shapes: %s: %d steps: they go another way, easier than these" % [name_, G.n])
-		return
-	for up in [false, true]:
-		var way := Movers._fine(p)
-		if up:
-			way.reverse()
-		var t := Movers._trip("people", way, 9.0, 0.1)
-		var H: Dictionary = f.walk_heights(t.path, t.cum)
-		t.merge(H)
-		var off := 0.0
-		var post := INF
-		var turned := 0.0
-		var was := NAN
-		var jump := 0.0
-		var y0 := NAN
-		var go := float(t.len) / float(t.speed)
-		var slow := 0.0
-		var secs := 0
-		for q in 401:
-			var w := Movers.where(t, float(t.start) + go * q / 400.0)
-			var d: Vector2 = (w.at as Vector2) - (R.c as Vector2)
-			if d.length() > float(R.r1) - 0.02 or Round.on_landing(R, w.at) and absf(float(w.y) - float(R.y)) < 0.12:
-				was = NAN
-				y0 = NAN
-				continue
-			post = minf(post, d.length())
-			secs += 1
-			var ang := atan2(d.dot(R.al), d.dot(R.u))
-			if not is_nan(was):
-				turned += wrapf(ang - was, -PI, PI)
-			was = ang
-			var near := INF
-			for y in Round.levels(R, w.at):
-				near = minf(near, absf(y - float(w.y)))
-			if q > 0 and near < 90.0 and float(w.y) > float(R.low if R.has("low") else G.low) + float(R.rise) * 1.5:
-				off = maxf(off, near)
-			if not is_nan(y0):
-				jump = maxf(jump, absf(float(w.y) - y0))
-			y0 = float(w.y)
-		var want := float(Round.turns(R)) * TAU
-		ok(absf(absf(turned) - want) < 1.35 and post > float(R.r0) + 0.12 and off < 0.2 and jump < 0.35 and Movers.speed_of("people") > 0.0, "%s, %s: %d steps, %.1f times round: walked %.1f times round, %.2f from the middle of the post, off the treads by %.2f, highest jump %.2f; %d m² of ground (straight %d); effort %.0f (%.1f m)" % [name_, "up" if up else "down", G.n, want / TAU, absf(turned) / TAU, post, off, jump, roundi(Shape.area(G)), roundi(int(G.n) * f.stairs().sizes(str(G.edge.on) if G.has("edge") else kind, G.shape).tread * f.stairs().sizes(kind, G.shape).half * 2.0), Track.effort_of(p, f.feet().heights(p)), float(t.len)])
-	var hh: Array = f._hh_lanes().filter(func(l): return l.has("steps") and l.has("only_ends"))
-	ok(not hh.is_empty() and not hh.any(func(l): return bool(l.cart)), "%s: a way for people, for no cart" % name_)
-	# nobody goes through it from the side
-	var through := 0
-	var m_: Households = f.walk_map()
-	for i in 12:
-		var d := Vector2.from_angle(TAU * i / 12.0) * (float(R.r1) + 0.3)
-		if not m_.through_ramp((R.c as Vector2) + d, (R.c as Vector2) - d):
-			through += 1
-	ok(through == 0, "%s: no way leads across it (%d)" % [name_, through])
-
-
 # ------------------------------------------------------------------ with the mouse
 
 func plan():
@@ -293,7 +229,6 @@ func click_edge(F: Dictionary) -> void:
 
 ## ... and on the middle of one of its strips.
 func click_on(F: Dictionary, part := -1) -> void:
-	part = 0 if F.has("round") else part                          # (ST3: on its landing)
 	var p: Dictionary = Shape.parts(F)[part]
 	var q: Vector2 = (p.top as Vector2) + (p.way as Vector2) * float(p.long) * 0.5
 	await P._in_look(q, 26.0)
@@ -324,7 +259,7 @@ func stone_() -> int:
 
 
 func same(a: Dictionary, b: Dictionary) -> bool:
-	return Shape.alike(a, b)
+	return str(a.go) == str(b.go) and str(a.wide) == str(b.wide) and str(a.sides) == str(b.sides)
 
 
 func _clicks() -> void:
@@ -333,8 +268,7 @@ func _clicks() -> void:
 		for go: String in Shape.GO:
 			var wide: String = Shape.WIDE[Shape.GO.find(go) % 3]
 			var sides: String = Shape.SIDES[(Shape.GO.find(go) + 1) % 3]
-			var steep: String = Shape.STEEP[(Shape.GO.find(go) + (0 if kind in ["pad", "lane"] else 1)) % 3]
-			var sh := shape(go, wide, sides, steep)
+			var sh := shape(go, wide, sides)
 			var all := fitting(kind, sh)
 			if all.is_empty():
 				print("Shapes: %s: no place for %s" % [kind, sh])
@@ -349,7 +283,7 @@ func _clicks() -> void:
 			if F.is_empty():
 				print("Shapes: %s: no place to click for %s" % [kind, sh])
 				continue
-			var tag := "%s %s %s %s %s" % [kind, go, wide, sides, steep]
+			var tag := "%s %s %s %s" % [kind, go, wide, sides]
 			await click_edge(F)
 			if not plan().open():
 				ok(false, "%s: a click at the edge opens nothing: %s" % [tag, f.note])
@@ -359,7 +293,7 @@ func _clicks() -> void:
 			town = int(plan().now.F.get("town", 0))
 			var had := stone_()
 			var pressed := true
-			for q in [["go", go], ["wide", wide], ["sides", sides], ["steep", steep]]:
+			for q in [["go", go], ["wide", wide], ["sides", sides]]:
 				pressed = await press("Stairs_%s_%s" % q) and pressed
 				await known()
 			ok(pressed and same(plan().now.sh, sh), "%s: picked with the pictures: %s" % [tag, plan().now.sh])
@@ -397,13 +331,13 @@ func _change() -> void:
 	for kind in spots:
 		var from := {}
 		var pairs := []
-		for a: Array in [[shape("straight"), shape("straight", "grand", "wall")], [shape("straight", "normal", "rail"), shape("l_left")], [shape("left"), shape("u_left", "narrow", "rail")], [shape("right", "normal", "wall"), shape("right", "normal", "open")], [shape("l_right"), shape("straight")], [shape("straight"), shape("spiral_right", "normal", "rail", "gentle")], [shape("spiral_left", "normal", "wall"), shape("right", "normal", "open", "steep")]]:
+		for a: Array in [[shape("straight"), shape("straight", "grand", "wall")], [shape("straight", "normal", "rail"), shape("l_left")], [shape("left"), shape("u_left", "narrow", "rail")], [shape("right", "normal", "wall"), shape("right", "normal", "open")], [shape("l_right"), shape("straight")]]:
 			var B := fitting(kind, a[1])
 			for F in fitting(kind, a[0]):
 				if B.any(func(G): return (G.top as Vector2).distance_to(F.top) < 0.05):
 					pairs.append([F, a[1]])
 					break
-		for q in pairs.slice(0, 3) + pairs.slice(maxi(3, pairs.size() - 2)):
+		for q in pairs.slice(0, 3):
 			await changed_(kind, q[0], q[1])
 			await wipe()
 
@@ -424,7 +358,7 @@ func changed_(kind: String, F: Dictionary, sh: Dictionary) -> void:
 	ok(plan().open() and plan().now.kind == "own" and same(plan().now.sh, was) and f.game_ui.find_child("Stairs_bin", true, false) != null and f.game_ui.find_child("Stairs_build", true, false) == null, "%s: a click on them opens the pictures, with a bin and no hammer yet" % tag)
 	if not plan().open():
 		return
-	for k in ["go", "wide", "sides", "steep"]:
+	for k in ["go", "wide", "sides"]:
 		await known()
 		if str(plan().now.sh[k]) != str(sh[k]):
 			await press("Stairs_%s_%s" % [k, sh[k]])
@@ -443,7 +377,7 @@ func changed_(kind: String, F: Dictionary, sh: Dictionary) -> void:
 	await press("Stairs_bin")
 	ok(Step.list.is_empty() and made.size() == 1 and stone_() == had, "%s: stopped: the old ones stay, the stone is back (%d of %d)" % [tag, stone_(), had])
 	await click_on(f.stairs().standing()[0])
-	for k in ["go", "wide", "sides", "steep"]:
+	for k in ["go", "wide", "sides"]:
 		await known()
 		if str(plan().now.sh[k]) != str(sh[k]):
 			await press("Stairs_%s_%s" % [k, sh[k]])
@@ -468,7 +402,7 @@ func plan_price(mk: Dictionary) -> int:
 func _ramp() -> void:
 	Step.at_once()
 	for kind in spots:
-		for sh in [shape("straight", "grand", "wall"), shape("right", "normal", "rail"), shape("l_left"), shape("u_right"), shape("spiral_right"), shape("straight", "normal", "open", "gentle")]:
+		for sh in [shape("straight", "grand", "wall"), shape("right", "normal", "rail"), shape("l_left"), shape("u_right")]:
 			var said := {}
 			var turned := false
 			for F in fitting(kind, sh).slice(0, 12):
@@ -496,8 +430,6 @@ func _ramp() -> void:
 				await wipe()
 			if Shape.turns(sh.go):
 				ok(said.keys().all(func(k): return k == str(Shape.cfg().words.ramp)), "%s %s into a ramp: %s" % [kind, sh.go, said])
-			elif Shape.Round.is_one(sh.go):
-				ok(not said.is_empty() and said.keys().all(func(k): return k == str(Shape.cfg().words.ramp_round)), "%s %s into a ramp: %s" % [kind, sh.go, said])
 			else:
 				print("Shapes: %s %s into a ramp: %s" % [kind, sh.go, said])
 	Step.cfg()["secs"] = 60.0
@@ -549,7 +481,7 @@ func _speed() -> void:
 func _save() -> void:
 	Step.cfg()["secs"] = 60.0
 	var a := fitting("pad", shape("l_left", "normal", "wall"))
-	var b := fitting("terrace", shape("spiral_right", "normal", "rail", "steep"))
+	var b := fitting("terrace", shape("right", "normal", "rail"))
 	f.stairs().build(a[0])
 	await ready_all()
 	f.stairs().build(b[0])
@@ -557,8 +489,6 @@ func _save() -> void:
 	f.stairs().plan.begin_own(f.stairs().standing()[0])
 	await known()
 	f.stairs().plan.choose("sides", "rail")
-	await known()
-	f.stairs().plan.choose("go", "spiral_left")
 	f.stairs().plan.build()
 	ok(Step.list.size() == 2 and f.stairs().Own.made.size() == 1, "one is begun and one is being changed")
 	for w in Step.list:
@@ -582,22 +512,12 @@ func _loaded() -> void:
 
 func _new() -> void:
 	Step.cfg()["secs"] = 60.0
-	var sp := fitting("pad", shape("spiral_left", "normal", "wall"))
-	f.stairs().build(sp[-1])
-	await ready_all()
-	f.walk_map()
-	ok(not Shape.Round.standing.is_empty(), "a spiral stands")
-	await wipe()
-	f.stairs().build(sp[-1])
-	await ready_all()
-	f.walk_map()
 	f.stairs().build(fitting("pad", shape("l_left", "normal", "wall"))[0])
 	await ready_all()
-	f.stairs().build(fitting("terrace", shape("right", "normal", "rail"))[-1])
+	f.stairs().build(fitting("terrace", shape("right", "normal", "rail"))[0])
 	f.stairs().plan.begin_own(f.stairs().standing()[0])
 	f.new_game() if f.has_method("new_game") else m.new_game()
 	await frames(20)
-	ok(Shape.Round.standing.is_empty(), "and no spiral is slow to walk any more")
 	ok(f.stairs().Own.made.is_empty() and Step.list.is_empty() and not f.stairs().plan.open() and f.stairs().plan.auto() and f.game_ui.get_node_or_null("StairsPanel") == null, "a new game has none, and nothing stays picked")
 
 
