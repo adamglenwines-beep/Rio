@@ -528,3 +528,12 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
   of ground, rock, quay and roofs.
 - The rules take about 7 % less computing (3.34 to 3.09 ms a picture on the late save, five turns in the cloud). A picture drawn without a card takes as long as before.
 - **Which engine runs what:** `tools/run/godot_pick.sh` stands in for the command `godot` and looks at `config/features` in `project.godot`: "4.7" gets 4.7.2, all else 4.8. So old beside new needs nothing special.
+
+## Programs of the graphics card: made on the side for hidden things, and what forces them into a picture (FIRST1, 29 Dec 2026; counted, Godot 4.8)
+- A thing that comes into the scene HIDDEN (visible = false, even a MultiMesh with nothing in it) gets its programs made on other threads, and no picture waits (small scene, no graphics card: 87 ms against 3173 ms for the same thing shown at once). They stay as long as a material with that shader lives; the thing itself may be freed after some pictures.
+- What decides a program: the shader (or the switches of a StandardMaterial3D, not its colours, numbers or pictures), the form of the mesh (which channels, packed or not), the sort of surface, and the form of the model's shadow twin (ArrayMesh.shadow_mesh). Not: MultiMesh or single, how many corners.
+- A SubViewport with another edge smoothing than the project setting makes all its programs anew in the middle of its first picture (the house card: 83). Putting its smoothing into the project setting for ONE picture has them made on the side, for everything in the scene.
+- Panels and lines (canvas): only made as they are drawn; a SubViewport of 8 x 8 dots, drawn once and never shown, is enough.
+- The counter MESH goes up for a model file's own materials as it is loaded; nothing waits for these.
+- On llvmpipe (no graphics card) 600 more programs take about 4 GB of memory: so scripts/first_draw.gd is off there (--firstdraw switches it on).
+- With the first lamp (OmniLight3D) in the scene, even a dark one, every thing needs one program more, for the shadows of lamps: put a dark lamp in before the hidden samples.
