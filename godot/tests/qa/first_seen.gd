@@ -7,8 +7,8 @@ extends RefCounted
 ##   --parts=watch                         only looks on, beside another script (--freshstart --freshlook)
 ## Without a graphics card (--headless, or --kinds in a window): it looks at every new thing instead and says which are of a kind that is neither there at the opening nor on the list of
 ## data/first_draw.json: those would hold the picture up (tools/run/first_seen.sh, the check for a release).
-## Of the five numbers the first four hold the picture up: canvas (panels and signs), mesh, surface (made as a thing comes into the scene), draw (made in the
-## middle of the drawing). The fifth, special, is made on other threads and holds nothing up.
+## Of the five numbers three hold the picture up: canvas (panels and signs), surface (made as a thing comes into the scene, waited for if it is seen at once), draw (made in the
+## middle of the drawing). mesh (as a model file is read) and special (a quicker twin) are made on other threads and hold nothing up.
 const QA := preload("res://tests/qa/qa.gd")
 const KINDS := [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
 static var kept                                                # (so that it goes on when the scene is built again)
