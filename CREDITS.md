@@ -28,13 +28,29 @@ Textures, models and other assets are listed in `ASSETS.md`.
   picture are painted by that script.
 
 ## Music (godot/music/, each file with its licence beside it)
-The files are as published: in the game they are only played, turned up or down and faded in and out.
+The game only plays them, turned up or down and faded in and out. Where a file was made smaller or cleaned, it says so here and in the text beside the file.
 - Antonio Vivaldi, "Winter", Largo. **John Harrison with the Wichita State University Chamber Players.** Creative Commons
   Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/); the recording stays under that licence.
   https://archive.org/details/The_Four_Seasons_Vivaldi-10361
 - Gaetano Braga, "Angel's Serenade", a record of 1905. **Valentine Abt**, mandolin, with orchestra. Public Domain Mark.
   https://commons.wikimedia.org/wiki/File:Valentine_Abt_-_AngelsSerenade1905.ogg (file from the source named there,
   https://archive.org/details/AngelsSerenadeByValentineAbt1905).
+- Ernesto De Curtis (1875-1937), "Torna a Surriento", published by 1905. **the Neapolitan Trio: Clement Barone, flute; Howard Rattay, violin; Francis J. Lapitino, harp. Victor record B-19625, 7 June 1917.** Public Domain Mark. https://archive.org/details/loc-jukebox-23023-torna-a-surriento
+  Changed: nothing, the file is as published.
+- Niccolo Paganini (1782-1840), Caprice No. 9, as "Dans les bois" for violin and piano by Max Vogrich (1852-1916), published 1912. **Mischa Elman, violin; Percy B. Kahn, piano. Recorded 8 April 1914 (Victor matrix C-14685; this copy: His Master's Voice).** Public domain (record of 1914). https://archive.org/details/78_dans-le-bois_mischa-elman-paganini-vogrich_gbia7004596a
+  Changed: A gentle clean-up: the pops bridged, the hiss above the music and the rumble below it taken off, then made an mp3 (128 kbit/s) from the lossless file published there.
+- Tomaso Albinoni (1671-1751), Concerto in F for two oboes, Op. 9 No. 3, second movement (Adagio). Not the "Albinoni Adagio" of 1958, which is by Giazotto. **the Advent Chamber Orchestra; Humbert Lucarelli and Edino Biaggi, oboes; Roxanna Pavel Goldstein, musical director. Concert of November 2006.** CC BY-SA 3.0 US. https://archive.org/details/Selections_from_the_November_2006_Concert-12521
+  Changed: only made smaller (mp3, 160 kbit/s, from the mp3 published there). Not cut, not mixed, nothing else.
+- "Nina" ("Tre giorni son che Nina"), an Italian song of about 1749, on the label by G. B. Pergolesi (1710-1736); others give it to Vincenzo Ciampi (1719-1762). **Hans Kindler, cello, with orchestra; Josef Pasternack, conductor. Recorded 30 December 1920, Victor 64932.** Public domain (record of 1920). https://archive.org/details/78_nina_hans-kindler-g-b-pergolesi_gbia0055100a
+  Changed: A gentle clean-up: the pops bridged, the hiss above the music and the rumble below it taken off, then made an mp3 (128 kbit/s) from the lossless file published there.
+- Ferdinando Carulli (1770-1841), Divertissement, Op. 317 No. 1. **Aitua, guitar. From the album "Carnaval des Animaux", 2017.** CC BY-SA 4.0. https://freemusicarchive.org/music/Aitua/Carnaval_des_Animaux/Aitua_-_02_Ferdinando_Carulli_-_Op_317_Divertissement_no_1/
+  Changed: only made smaller (mp3, 128 kbit/s, from the mp3 published there). Not cut, not mixed, nothing else.
+- Riccardo Drigo (1846-1930), Serenade from the ballet "Les millions d'Arlequin", 1900. **the Florentine Quartet of the Victor company: Clement Barone, flute; Howard Rattay, violin; Rosario Bourdon and Alfred Lennartz, cello (which of them on this take is not known); Francis J. Lapitino, harp. Victor record B-14513, 25 February 1914.** Public Domain Mark. https://archive.org/details/loc-jukebox-134659-serenade
+  Changed: nothing, the file is as published.
+- Arcangelo Corelli (1653-1713), Concerto grosso in D, Op. 6 No. 4, first movement (Adagio, Allegro). **the Advent Chamber Orchestra; Roxanna Pavel Goldstein, musical director. Season 2005-2006.** CC BY-SA 3.0 US. https://archive.org/details/Selections_from_the_2005-2006_Season-12519
+  Changed: only made smaller (mp3, 160 kbit/s, from the mp3 published there). Not cut, not mixed, nothing else.
+- Alessandro Morelli (1875-1918), "Speranze perdute", waltz. **Cibelli's Neapolitan Orchestra ("Orchestrina Napoletana"), a small group: Alfredo Cibelli, S. Lucatorto (mandolins), S. Cibelli (violin), J. Caldarelli (guitar), J. F. Fonzo; the instruments as noted for the group's other record of that day. Victor record, 17 April 1919.** Public Domain Mark. https://archive.org/details/loc-jukebox-30685-speranze-perdute
+  Changed: only made smaller and one-channel (mp3, 128 kbit/s, 5 dB softer so that nothing is cut off; the file published there has 256 kbit/s). Not cut.
 
 ## Models
 

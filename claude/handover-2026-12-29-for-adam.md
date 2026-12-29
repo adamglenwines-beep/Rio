@@ -100,6 +100,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.544, lighter ground (GROUND5):** nothing to try; about 2 ms less close by on your card, nothing from higher up.
 - **v1.545, spiral stairs (ST3) and steepness (ST4):** Logistics, Stairs: the last two pictures in the first row wind round a post. Watch people walk round. The three middle pictures of the second row: steep, usual, gentle.
 - **v1.546, the town's book (BOOK1):** the small book beside the date. A game saved before gets a book that begins on the day you load it; a new game has it from the first well.
+- **v1.547, the book, second version (BOOK2):** best seen in a new game: the first family is a thread through the book only in towns started from this version on. Running towns get the new year ends.
+- **v1.548, more music (MUS2):** listen to the sampler in the chat (20 seconds of each) and tell Claude which to take out. Each has one line in `godot/data/music.json`.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -225,6 +227,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.544, ground:** from 10 m on the ground is worked out once (`data/less_painting.json`, `first_pass`, `ground_near`).
 - **v1.545, stairs:** a metre on a spiral counts double for people, so they take straight stairs that lead to the same place. Steepness changes looks and ground, not speed. Numbers: `data/stairs.json`, `shape`.
 - **v1.546, the town's book:** at most two lines a week, the rarer first; no message and no sound, only a red ribbon on the button. Words and numbers: `data/town_book.json`.
+- **v1.547, the book:** new goods are told together at the end of the year; the first family after 5, 15 and 25 years, when their house grows, and when they leave. Words: `data/town_book.json`.
+- **v1.548, music:** a game begins at a chance place in the list, then goes round in order; no singing; only recordings that may be in a game that is sold.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -357,6 +361,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 
 - **v1.545, spirals:** the lowest is 0.72 m; at a quay one seldom has room; without a wall under it the landing sticks out as a plain block; two people who meet on it pass close through each other; no arch, lamp, shrine or pots round a post.
 - **v1.546, the book:** what does not fit in a week is never written; "The first ... of our own" makes up much of the middle years; churches stand at once in the game, so the book cannot say how long one took. The hard-times lines other than food are proven by the rule test only.
+- **v1.547, the book:** a town that several families began together has no first family in its book; only one thing a year that found no room is told late; a full year is longer than the page (turn the wheel).
+- **v1.548, music:** nobody has listened to it; six of ten are old records that crackle; no harpsichord or solo piano yet (Scarlatti: the site refused the download).
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -466,6 +472,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.544 | GROUND5 | Opus 5.6, high | 20 / 82 | 2.7 | 1 | **364,000** |
 | v1.545 | ST3 | Opus 5.6, high | 29 / 123 | 4.4 | 1 | **366,000** |
 | v1.546 | BOOK1 | Opus 5.6, high | 16 / 45 | 1.7 | 2 | **360,000** |
+| v1.547 | BOOK2 | Opus 5.6, high | 7 / 18 | 1.0 | 1 | 246,000 |
+| v1.548 | MUS2 | Opus 5.6, medium | 10 / 44 | 1.4 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -538,4 +546,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.544 | The lighter ground (should look the same) | [close by, before and after](../docs/progress/adam-feedback-2026-12-29/ground5_close_before_after.jpg) | Nothing |
 | v1.545 | Spiral stairs; steepness | [spirals](../docs/progress/adam-feedback-2026-12-28/st3-spiral.jpg), [people on them](../docs/progress/adam-feedback-2026-12-28/st3-walk.jpg), [with the arch](../docs/progress/adam-feedback-2026-12-28/st3-st4-together.jpg) | A stone bracket under the landing where no wall carries it |
 | v1.546 | The town's book | [a page](../docs/progress/adam-feedback-2026-12-28/townbook-page-1080.jpg), [two entries, the button](../docs/progress/adam-feedback-2026-12-28/townbook-two-newest-button.jpg) | A small ink drawing at the head of each year |
+| v1.547 | The town's book, second version | [a middle year, a year's end](../docs/progress/adam-feedback-2026-12-28/booktwo-middle-year-and-years-end.jpg) | A page a little longer, so that a full year fits |
 <!-- looks rows end -->
