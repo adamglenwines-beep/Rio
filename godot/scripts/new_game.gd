@@ -111,8 +111,6 @@ static func strip(f: PlotField) -> void:
 			f.set(n, null)
 	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
 		f.deliver_view.forget()
-	if f.one_day != null:                                     # DAY1
-		f.one_day.forget()
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
@@ -137,6 +135,7 @@ static func strip(f: PlotField) -> void:
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
 	f._ramps = null                                           # R1
+	f._spots = {}                                             # FPS2: the heights kept for the ways
 	f._ship_ways = {}                                         # FPS2: the trading ships' ways
 	RampWinch.clear()                                         # P2
 	f.door_steps.clear()                                       # X1, X2: the steps at the old doors, and what stood in their way
