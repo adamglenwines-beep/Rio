@@ -33,8 +33,6 @@ uniform bool rooms_on = true;
 instance uniform vec4 evening = vec4(99.0, 100.0, 99.0, 100.0);     // lit at, out at; in the morning lit at, out at
 instance uniform vec4 inside = vec4(0.0, 0.0, 0.5, 0.9);            // which picture (2 * room + version), which curtain, its own number from 0 to 1, how bright its lamps are
 
-instance uniform float one_glass = 0.0;      // FPS2: 1 = all panes of a house in one mesh (scripts/house_pack.gd): what each window knows stands in its corners
-varying flat vec4 inside_;       // "inside" of this pane, wherever it came from
 varying vec2 at;                 // place on the pane, metres
 varying vec3 look;               // from the eye to the pane, in the wall's own directions (z: into the room)
 varying flat float light;        // how far it is lit now
@@ -57,23 +55,11 @@ void vertex() {
 	vec3 bx = MODEL_MATRIX[0].xyz;
 	float sx = length(bx);
 	at = vec2(VERTEX.x * sx, VERTEX.y);
-	vec3 along = bx / sx;
-	vec3 up = normalize(MODEL_MATRIX[1].xyz);
-	vec3 out_ = normalize(MODEL_MATRIX[2].xyz);
-	vec4 evening_ = evening;
-	inside_ = inside;
-	if (one_glass > 0.5) {
-		at = UV;
-		evening_ = CUSTOM0;
-		inside_ = CUSTOM1;
-		along = normalize(mat3(MODEL_MATRIX) * CUSTOM2.xyz);
-		out_ = cross(along, up) * CUSTOM2.w;
-	}
 	vec3 v = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD;
-	look = vec3(dot(v, along), dot(v, up), -dot(v, out_));
+	look = vec3(dot(v, bx / sx), dot(v, normalize(MODEL_MATRIX[1].xyz)), -dot(v, normalize(MODEL_MATRIX[2].xyz)));
 	float h = hour < 12.0 ? hour + 24.0 : hour;
-	float eve = smoothstep(evening_.x, evening_.x + soft, h) * (1.0 - smoothstep(evening_.y, evening_.y + soft, h));
-	float morn = smoothstep(evening_.z, evening_.z + soft, hour) * (1.0 - smoothstep(evening_.w, evening_.w + soft, hour));
+	float eve = smoothstep(evening.x, evening.x + soft, h) * (1.0 - smoothstep(evening.y, evening.y + soft, h));
+	float morn = smoothstep(evening.z, evening.z + soft, hour) * (1.0 - smoothstep(evening.w, evening.w + soft, hour));
 	light = max(eve, morn);
 }
 
@@ -94,8 +80,8 @@ void fragment() {
 	ROUGHNESS = 0.08;
 	SPECULAR = 0.8;
 	float far = length(look);
-	int k = int(inside_.x + 0.5);
-	float seed = inside_.z;
+	int k = int(inside.x + 0.5);
+	float seed = inside.z;
 	if (!rooms_on) {
 		EMISSION = vec3(1.0, 0.448, 0.107) * lamps;             // v1.404: (1.0, 0.70, 0.36) as paint
 	} else if (light > 0.002 || (far < day_m && day_hint * day > 0.001)) {
@@ -103,8 +89,8 @@ void fragment() {
 		float s3 = fract(seed * 3.77);
 		// lamps differ a little: some redder and dimmer, some paler
 		vec3 tone = mix(vec3(1.0, 0.84, 0.62), vec3(1.0, 1.12, 1.30), 0.5 + (s2 - 0.5) * 2.0 * warm);
-		float power = inside_.w * (1.0 + (s3 - 0.5) * 2.0 * spread) * light;
-		int cur = int(inside_.y + 0.5);
+		float power = inside.w * (1.0 + (s3 - 0.5) * 2.0 * spread) * light;
+		int cur = int(inside.y + 0.5);
 		vec3 flat_c = far_col[k] * (cur == 3 ? 0.6 : (cur == 0 ? 1.0 : 0.9)) * far_strength;
 		vec3 room_c = flat_c;
 		float nearby = 1.0 - smoothstep(room_m, flat_m, far);
@@ -146,7 +132,7 @@ void fragment() {
 				uv = vec2(rd.x < 0.0 ? h.z / D : 1.0 - h.z / D, 1.0 - h.y / H);
 				e = vec2(min(h.y, H - h.y), D - h.z);
 			}
-			vec3 c = bright(pic(r, uv, inside_.x, max(0.0, lod + log2(far + t) - 0.5 * log2(max(gz, 0.15)))).rgb);
+			vec3 c = bright(pic(r, uv, inside.x, max(0.0, lod + log2(far + t) - 0.5 * log2(max(gz, 0.15)))).rgb);
 			c *= 0.72 + 0.28 * smoothstep(0.0, 0.5, min(e.x, e.y));                          // the corners of a room are darker
 			// furniture: the far standing layer, the near one, and the table seen from above, whichever comes first last
 			float ta = abt[k].x * iv.z;
@@ -165,7 +151,7 @@ void fragment() {
 				if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) {
 					continue;
 				}
-				vec4 s = pic(n == 0 ? NEAR_L : (n == 1 ? FAR_L : TOP), u, inside_.x, max(0.0, lod + log2(far + q)));
+				vec4 s = pic(n == 0 ? NEAR_L : (n == 1 ? FAR_L : TOP), u, inside.x, max(0.0, lod + log2(far + q)));
 				c = mix(c, bright(s.rgb), smoothstep(0.12, 0.75, s.a));
 			}
 			// curtains hang just inside the glass

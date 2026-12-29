@@ -157,7 +157,6 @@ static func dress(house: Node3D, facts: Dictionary) -> void:
 			for x: float in (walls[panes[i][1]].node as Node3D).get_meta("door_lamps", []):
 				near = minf(near, absf(x - mi.position.x))
 			_hang(mi, panes[i][3], panes[i][2], p, near)
-	HousePack.glass(house)                                    # FPS2: (its panes are one mesh once it is packed)
 
 
 ## The window of the room they live in, which is lit in every home: the first on the ground floor that is not behind closed shutters, else the first

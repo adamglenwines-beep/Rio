@@ -375,7 +375,6 @@ func _at_dist(p: PackedVector2Array, dist: float) -> Dictionary:
 ## store house a line leaves), so the places in use stand out. L1c (v1.229): round the building's own shape, as seen
 ## on screen (an outline shell on its model); a building with no model found keeps the outline on the ground.
 var _outlined := []
-var _apart := []                           # FPS2: houses drawn piece by piece while they have their outline (house_pack.gd)
 var _outline_mat: StandardMaterial3D
 
 
@@ -384,10 +383,6 @@ func _clear_outline() -> void:
 		if is_instance_valid(n):
 			(n as GeometryInstance3D).material_overlay = null
 	_outlined = []
-	for r in _apart:
-		if is_instance_valid(r):
-			HousePack.apart(r, false)
-	_apart = []
 
 
 func _outline_node(root: Node) -> int:
@@ -401,12 +396,9 @@ func _outline_node(root: Node) -> int:
 		_outline_mat.grow_amount = float(Track.cfg.outline_grow)
 		_outline_mat.render_priority = 3
 	var n := 0
-	if root.has_meta("packed"):
-		HousePack.apart(root, true)
-		_apart.append(root)
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		if mi.visible and mi.name != "Panes" and mi.layers != SunReach.SHEET and not str(mi.name).begins_with("PLACEHOLDER"):
+		if mi.visible and mi.layers != SunReach.SHEET and not str(mi.name).begins_with("PLACEHOLDER"):
 			mi.material_overlay = _outline_mat
 			_outlined.append(mi)
 			n += 1

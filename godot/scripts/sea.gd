@@ -584,6 +584,7 @@ func _all_afloat(_delta: float) -> void:
 	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
 		if not is_instance_valid(floats[i].node):
 			floats.remove_at(i)
+			_entry.clear()                                     # (FPS2: found again when next asked for)
 	_ride_turn += 1
 	_ride_begin()
 	var eye3 := cam3.global_position if cam3 else Vector3.ZERO
