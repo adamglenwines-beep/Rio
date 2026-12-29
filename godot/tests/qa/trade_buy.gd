@@ -61,7 +61,7 @@ func run(main) -> void:
 	print("Trade: soon on the map: %s" % str(f.lands_soon(tid, good).map(func(x): return [x.n, x.kind])))
 	print("Trade: why: %s" % str(WhyGo.need(f, tid, need)))
 	print("Trade: last call: %s" % TradePost.words(b.post.last))
-	if QA.has("save"):
+	if QA.arg("save") != "":
 		ok(SaveGame.save(f, QA.arg("save", "trade_mid")), "saved: %d on the quay, %d loads under way" % [_quay(), T.loads.size()])
 	print("Trade: %s" % ("PASS" if fails == 0 else "%d WRONG" % fails))
 	m.get_tree().quit(0 if fails == 0 else 1)
@@ -89,7 +89,7 @@ func _day(d: int) -> void:
 					if LiveFish.food_of(it) == good:
 						var k := "%s>%s" % [str(ld.from).get_slice(":", 0), str(ld.to).get_slice(":", 0)]
 						_ways[k] = int(_ways.get(k, 0)) + int(it[0])
-		if QA.has("save") and d == int(QA.arg("days", "14")) - 1 and _quay() > 0 and T.loads.any(func(ld): return str(ld.from).begins_with("quay:")):
+		if QA.arg("save") != "" and d == int(QA.arg("days", "14")) - 1 and _quay() > 0 and T.loads.any(func(ld): return str(ld.from).begins_with("quay:")):
 			return
 	var N: Dictionary = f.need_tally([tid], str(Trades.cfg.goods[GoodsLive.sum_name(good)].need))
 	_best = maxi(_best, int(N.got))
