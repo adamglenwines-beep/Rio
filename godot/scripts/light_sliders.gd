@@ -66,9 +66,6 @@ func _into_test_tools() -> void:
 	page.add_child(before_btn)
 	page.move_child(before_btn, 1)
 	_to_before(LightSet.before)
-	var map: ShadeMap = main.get_node_or_null("ShadeMap")      # LIGHT2
-	if map != null:
-		map.put_button(page, 2)
 	u.test_window.visibility_changed.connect(_one_of_two)
 	if main.field.feast != null:                               # FEAST1
 		main.field.feast.put_button(page, 2)
