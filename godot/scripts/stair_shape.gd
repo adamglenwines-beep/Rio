@@ -2,21 +2,18 @@ extends RefCounted
 ## ST2 (29 Dec 2026, Adam: "have them either go straight out or turn to the left or turn to the right ... these would remain stairs", "more so for looks, so once again people can really
 ## change the appearance of their town"): the shape of stairs the player places. Rules only, nothing is drawn (scripts/shaped_stone.gd). Numbers: data/stairs.json `shape`.
 ##
-## A shape as it is kept with a mark (own_stairs.gd "shape"): {"go": one of GO, "wide": one of WIDE, "sides": one of SIDES, "steep": one of STEEP, "n1": steps before the landing, where it has one
-## (a spiral: tenths of a degree that one step turns, and a thousand for each gap)}. A mark
+## A shape as it is kept with a mark (own_stairs.gd "shape"): {"go": one of GO, "wide": one of WIDE, "sides": one of SIDES, "n1": steps before the landing, where it has one}. A mark
 ## without it is of the plain kind the game had before (StairsTool.plain).
 ## ST4: "with" = what stands on them (scripts/stair_extras.gd), "arch_at" = where the arch is.
 ## What it is on the ground is the flight F as StairsTool gives it, with three lists that everything goes by:
 ##   "parts": strips, in the order one walks down them: {"top", "way", "long", "half", "y", "low", "n" (how many steps; 0 = a level landing)}
 ##   "sides": the lines along its sides: {"pts": [[spot, height of the floor there], ...], "os": the way out from each piece, "free": is there a drop beside it, so that a wall or a rail makes sense}
 ##   "pts", "ys": the way people walk, from the raised ground to the foot.
-## A spiral has "round" beside them (ST3, scripts/stair_round.gd). More shapes later: one more name in GO and one more branch in make(), or one more number in the sizes S.
+## More shapes later (ST3: spiral, ST4: steepness, an arch): one more name in GO and one more branch in make(), or one more number in the sizes S.
 
-const Round := preload("res://scripts/stair_round.gd")
-const GO := ["straight", "left", "right", "l_left", "l_right", "u_left", "u_right", "spiral_left", "spiral_right"]
+const GO := ["straight", "left", "right", "l_left", "l_right", "u_left", "u_right"]
 const WIDE := ["narrow", "normal", "grand"]
 const SIDES := ["open", "wall", "rail"]
-const STEEP := ["steep", "usual", "gentle"]                        # (ST3)
 
 
 static func cfg() -> Dictionary:
@@ -26,7 +23,7 @@ static func cfg() -> Dictionary:
 
 
 static func usual() -> Dictionary:
-	return {"go": "straight", "wide": "normal", "sides": "open", "steep": "usual", "with": ""}
+	return {"go": "straight", "wide": "normal", "sides": "open", "with": ""}
 
 
 ## A shape as it is kept, with what older marks did not say yet. Every key is a word but n1.
@@ -41,16 +38,6 @@ static func full(sh: Dictionary) -> Dictionary:
 static func alike(a: Dictionary, b: Dictionary) -> bool:
 	var u := usual()
 	return u.keys().all(func(k): return str(a.get(k, u[k])) == str(b.get(k, u[k])))
-
-
-## Square metres of ground a flight takes.
-static func area(F: Dictionary) -> float:
-	if F.has("round"):
-		return Round.area(F.round)
-	var out := 0.0
-	for p in parts(F):
-		out += float(p.long) * float(p.half) * 2.0
-	return out
 
 
 ## +1 = to the left of somebody who goes down, -1 = to the right (as Vector2.orthogonal() turns).
@@ -98,8 +85,6 @@ static func _steps(top: Vector2, way: Vector2, n: int, half: float, y: float, S:
 ## The flight from `top` on an edge, `out` = the way out there, y = the height of the edge. S = {"rise", "tread", "half"}. down = Callable(top, way, y) -> as StairsTool._down;
 ## land = Callable(spot) -> the ground. hint = steps before the landing as they were before. {"why"} where it does not fit.
 static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary, down: Callable, land: Callable, hint := 0) -> Dictionary:
-	if Round.is_one(go):                                           # ST3
-		return Round.make(top, out, y, go, S, land, hint)
 	var h := float(S.half)
 	var al := out.orthogonal() * hand(go)                          # along the edge, to the side it turns to
 	var P := []
@@ -248,3 +233,8 @@ static func _sides(P: Array, top: Vector2, out: Vector2, al: Vector2, go: String
 	return [side.call(true, [[top - al * h, y], [top - al * h + o2, y], [a + out * h, y], [e2 + out * h, y2]], [-al, out, out]),
 		side.call(false, [[a - out * h, y], [e2 - out * h, y2], [e2 - out * h + al * h * 2.0, y2]], [-out, -out]),
 		side.call(true, [[e2 - out * h + al * h * 2.0, y2], [b + out * h + al * h * 2.0, y2], [b + out * h, y2], [foot_ + out * h, low]], [al, out, out])]
+
+
+## Do they lie the same way, so that only the width or the sides differ?
+static func same_way(a: Dictionary, b: Dictionary) -> bool:
+	return str(a.get("go", "straight")) == str(b.get("go", "straight")) and str(a.get("wide", "normal")) == str(b.get("wide", "normal"))

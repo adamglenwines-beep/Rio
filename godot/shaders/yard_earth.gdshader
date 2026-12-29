@@ -27,7 +27,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FIRST_PASS) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
+	if (!FIRST_PASS_GROUND) {                        // HI1: in the first of the two paintings the plain direction of the shape is enough
 	vec2 uv = wp.xz / tile;
 	float a = texture(noise_tex, wp.xz * 0.13 + vec2(0.31, 0.77)).r;
 	float b = texture(noise_tex, wp.xz * 0.6 + vec2(0.11, 0.42)).g;

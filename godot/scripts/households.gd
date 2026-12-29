@@ -73,7 +73,6 @@ static var level_at := Callable()     # W1: (Vector2) -> the height somebody the
 # P1: nobody wades through deep water, over the side of a deck or through a dockhouse (scripts/foot_ways.gd). Set by the game, unset in most tests.
 static var dry := Callable()          # (Vector2, Vector2) -> can one go straight from here to there?
 static var deck_at := Callable()      # (Vector2) -> the height of the planks under it, -INF where there are none
-const StairRound := preload("res://scripts/stair_round.gd")      # (ST3)
 static var round_it := Callable()     # (spot, its height, spot, its height) -> [the way round: PackedVector2Array, its effort] or []
 static var clear := Callable()        # (Vector2, Vector2) -> does the straight way go through no house or building?
 static var beside := Callable()       # (Vector2) -> the nearest dry spot to somebody who stands in the water; else the spot itself
@@ -510,7 +509,7 @@ func _join_lanes(lanes: Array) -> void:
 				g = 0.0 if L.ramp[i - 1] == 1 else minf(g, absf(_y[first + i] - _y[first + i - 1]) / maxf(cum[i] - cum[i - 1], 0.01))
 			if L.has("cut") and (L.cut[i - 1] == 1 or L.cut[i] == 1):      # R2: that piece of it lies under a ramp
 				continue
-			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g, StairRound.metre(pts[i - 1], pts[i]) if L.has("steps") else 1.0)   # carts plan D1: a cart road has no steps anywhere
+			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
 		if L.has("cut"):
 			for i in pts.size():
 				if L.cut[i] == 1:
@@ -640,8 +639,8 @@ func _lane_y(first: int, cum: PackedFloat32Array, s: float) -> float:
 	return lerpf(_y[first + i - 1], _y[first + i], t)
 
 
-func _link(a: int, b: int, slope: float, metre := 1.0) -> void:
-	var e := effort(_p[a], _y[a], _p[b], _y[b], metre)
+func _link(a: int, b: int, slope: float) -> void:
+	var e := effort(_p[a], _y[a], _p[b], _y[b])
 	_nb[a][0].append(b)
 	_nb[a][1].append(e)
 	_nb[a][2].append(slope)
