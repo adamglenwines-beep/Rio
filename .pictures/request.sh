@@ -1,6 +1,6 @@
-AT='/home/user/wt/firstlook'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-firstlook'
-LIMIT=5400
+AT='/home/user/wt/townbook'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-townbook'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5400' '/tmp/claude-0/s/694582732614/scratchpad/firstlook/b-fast.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=late' '--qa=res://tests/qa/first_seen.gd' '--scale=0.3' '--parts=play' '--speed=fastest' '--every=4')
-export QUIET='1200'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/townbook/both.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/townbook/both.sh')
+export QUIET='1500'

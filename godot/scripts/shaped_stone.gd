@@ -7,7 +7,6 @@ const MeetStone := preload("res://scripts/meet_stone.gd")
 const StepLaying := preload("res://scripts/step_laying.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 const Meets := preload("res://scripts/meets.gd")
-const Extras := preload("res://scripts/stair_extras_view.gd")
 
 
 static func _v(p: Vector2, y: float) -> Vector3:
@@ -57,7 +56,7 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	var sides := str(F.shape.sides)
 	var W: Dictionary = Shape.cfg().wall
 	for s: Dictionary in F.sides:
-		_side(sw, mb, s, "open" if not s.free else sides, W, PS, land, tint, back, works, F.has("arch") and Extras.X.Arch.feet(F.arch, 0.15).any(func(q): return Geometry2D.is_point_in_polygon(s.pts[0][0], q)))
+		_side(sw, mb, s, "open" if not s.free else sides, W, PS, land, tint, back, works)
 		if sides == "rail" and s.free:
 			_rail(root, s, works, float(PS.cheek_rise))
 	var core := StandardMaterial3D.new()
@@ -69,11 +68,10 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	mi.mesh = mb.commit({"tread": tread_mat, "core": core} if works == null else {"tread": works.material(tread_mat), "core": works.material(core)})
 	root.add_child(mi)
 	sw.commit(root)
-	Extras.draw(root, F, land, tint, works)                       # ST4
 
 
 ## One side: a wall from the ground up to just over the steps, or up to where a hand lies, with a block at its corners and its foot.
-static func _side(sw: StoneWall, mb: MeshBuilder, s: Dictionary, kind: String, W: Dictionary, PS: Dictionary, land: Callable, tint: Color, back: Color, works: StepLaying, no_head := false) -> void:       # (no_head, ST4: its first block would stand in a side of the arch)
+static func _side(sw: StoneWall, mb: MeshBuilder, s: Dictionary, kind: String, W: Dictionary, PS: Dictionary, land: Callable, tint: Color, back: Color, works: StepLaying) -> void:
 	var high: float = float(W.high) if kind == "wall" else float(PS.cheek_rise)
 	var thick: float = float(W.thick) if kind == "wall" else float(PS.cheek_cap_depth)
 	if works == null and kind == "wall":                          # (under a sloping cap wedges of it are seen, as wide as a hand: stone in the shade, not brown mortar)
@@ -119,7 +117,7 @@ static func _side(sw: StoneWall, mb: MeshBuilder, s: Dictionary, kind: String, W
 			_post(sw, p - (s.os[-1] as Vector2) * thick * 0.5, (pts[i][0] - pts[i - 1][0] as Vector2).normalized(), land.call(p), y + post, tint)
 		elif i > 0 and absf((s.os[i - 1] as Vector2).dot(s.os[i])) < 0.5:
 			_post(sw, p - ((s.os[i - 1] as Vector2) + (s.os[i] as Vector2)) * thick * 0.5, s.os[i], land.call(p), y + post, tint)
-		elif i == 0 and kind == "wall" and not no_head:
+		elif i == 0 and kind == "wall":
 			_post(sw, p - (s.os[0] as Vector2) * thick * 0.5 + (pts[1][0] - p as Vector2).normalized() * 0.2, (pts[1][0] - p as Vector2).normalized(), minf(land.call(p), y), y + post, tint)
 
 
@@ -245,4 +243,3 @@ static func ghost(mb: MeshBuilder, F: Dictionary, c: Color, dark: Color, rim: Co
 	var foot := Shape.foot(F)
 	var sd := (foot[1] as Vector2).orthogonal() * float(F.half)
 	f.ramps()._line_marks(mb, [foot[0] + sd, foot[0] - sd], [F.low, F.low], rim)
-	Extras.ghost(mb, F, c, dark, f.quays().land_y)                # ST4

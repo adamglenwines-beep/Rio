@@ -219,9 +219,6 @@ func _draw(w: Dictionary, seen: bool, fresh: bool) -> void:
 	if g != w.grid:                                           # (only while the camera moves)
 		w.grid = g
 		m.set_shader_parameter(&"grid", g)
-	if sea._even != w.get("even", 0.0):                       # SEA5
-		w["even"] = sea._even
-		m.set_shader_parameter(&"grid_even", sea._even)
 	if w.laid:                                                # T2, 25 Dec: the trail and what goes with it only when it was laid anew, one frame in three
 		w.laid = false
 		m.set_shader_parameter(&"strong", w.strong)

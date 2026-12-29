@@ -5,7 +5,7 @@ extends PanelContainer
 const Shape := preload("res://scripts/stair_shape.gd")
 const Own := preload("res://scripts/own_stairs.gd")
 const Works := preload("res://scripts/step_works.gd")
-const ROWS := [[["go", Shape.GO]], [["wide", Shape.WIDE], ["sides", Shape.SIDES]], [["with", preload("res://scripts/stair_extras.gd").KINDS]]]      # (the last row, ST4: on or off, each by itself)
+const ROWS := [[["go", Shape.GO]], [["wide", Shape.WIDE], ["sides", Shape.SIDES]]]
 
 var plan
 var buttons := {}                          # "go left" ... -> Button
@@ -63,7 +63,7 @@ func _fill() -> void:
 					b.focus_mode = Control.FOCUS_NONE
 					b.custom_minimum_size = Vector2(px, px)
 					b.tooltip_text = str(W[k])
-					GameUI.style_button(b, plan.picked(S[0], k))
+					GameUI.style_button(b, str(plan.now.sh[S[0]]) == k)
 					b.pressed.connect(func(): plan.choose(S[0], k))
 					buttons["%s %s" % [S[0], k]] = b
 					row.add_child(b)

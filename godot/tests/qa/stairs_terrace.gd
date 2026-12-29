@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_height.gd"
 ## ST2 and TH1 together (29 Dec 2026): the player's own stairs, in every shape, at a terrace whose height is changed: half way through the masons' work, finished, taken back with Ctrl+Z,
 ## saved and loaded; stairs that are being built or changed just then; and that only one of the two plans is ever open.
-##   --play --plotdraw --askplots --qa=res://tests/qa/stairs_terrace.gd [--with=pots,lamp,shrine,arch] [--do=shapes,works,plans,ramp,save] or --do=pics --out=DIR [--nopics]      (save goes last: it loads a game)
+##   --play --plotdraw --askplots --qa=res://tests/qa/stairs_terrace.gd [--do=shapes,works,plans,ramp,save] or --do=pics --out=DIR [--nopics]      (save goes last: it loads a game)
 ## Lines begin with "Tool"; the last says how many were not right.
 const Shape := preload("res://scripts/stair_shape.gd")
 const Works := preload("res://scripts/step_works.gd")
@@ -48,9 +48,6 @@ func _put_at(s: float, sh: Array, stand: bool) -> Dictionary:
 		return {}
 	for w in [["go", sh[0]], ["wide", sh[1]], ["sides", sh[2]], ["go", sh[0]]]:
 		S().plan.choose(w[0], w[1])
-	for k in QA.arg("with", "").split(",", false):                 # (ST4: --with=pots,lamp,shrine,arch: these on them too)
-		if not S().plan.picked("with", k):
-			S().plan.choose("with", k)
 	var now: Dictionary = S().plan.now.sh
 	if [now.go, now.wide, now.sides] != sh:
 		print("Tool: no room for %s at %s: %s (%s)" % [sh, s, now, f.note])
@@ -135,16 +132,11 @@ func _held(marks: Array, when: String) -> void:
 			gap = maxf(gap, absf(float(parts[i].y) - float(parts[i - 1].low)))
 		var seen := false
 		for k in drawn:
-			seen = seen or k == hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), F.get("shape"), F.get("arch"), StoneWall.style])
+			seen = seen or k == hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), F.get("shape"), StoneWall.style])
 		var steps := 0
 		for p in parts:
 			steps += int(p.n) if int(p.n) > 1 else 0
 		check(absf(up - float(F.y)) < 0.16 and absf(low - float(F.low)) < 0.36 and gap < 0.21 and seen, "%s: %s: %d steps from %.2f down to %.2f; ground behind %.2f, before the foot %.2f, between parts %.2f%s" % [when, _name(mk), F.n, F.y, F.low, up, low, gap, "" if seen else ", NOT DRAWN SO"])
-		if QA.arg("with", "") != "":                                # ST4: what stands on them goes with them
-			var with_ := str((F.get("shape", {}) as Dictionary).get("with", ""))
-			var A: Dictionary = F.get("arch", {})
-			var fine: bool = A.is_empty() or absf(float(A.up) - float(F.y) - 0.05) < 0.01 and A.ends.all(func(e): return e.kind == "wall" and float(F.y) + 0.05 >= float(A.ys) or float(e.bot) < float(A.y0) - 0.3)
-			check(fine, "%s: %s: on them %s%s" % [when, _name(mk), with_, "" if A.is_empty() else ", the arch from %.2f to %.2f, sides %s" % [A.y0, A.yt, A.ends.map(func(e): return e.kind)]])
 
 
 func _look_of(marks: Array) -> Array:

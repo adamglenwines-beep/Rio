@@ -4,7 +4,6 @@ extends RefCounted
 ##
 ## A shape as it is kept with a mark (own_stairs.gd "shape"): {"go": one of GO, "wide": one of WIDE, "sides": one of SIDES, "n1": steps before the landing, where it has one}. A mark
 ## without it is of the plain kind the game had before (StairsTool.plain).
-## ST4: "with" = what stands on them (scripts/stair_extras.gd), "arch_at" = where the arch is.
 ## What it is on the ground is the flight F as StairsTool gives it, with three lists that everything goes by:
 ##   "parts": strips, in the order one walks down them: {"top", "way", "long", "half", "y", "low", "n" (how many steps; 0 = a level landing)}
 ##   "sides": the lines along its sides: {"pts": [[spot, height of the floor there], ...], "os": the way out from each piece, "free": is there a drop beside it, so that a wall or a rail makes sense}
@@ -23,21 +22,7 @@ static func cfg() -> Dictionary:
 
 
 static func usual() -> Dictionary:
-	return {"go": "straight", "wide": "normal", "sides": "open", "with": ""}
-
-
-## A shape as it is kept, with what older marks did not say yet. Every key is a word but n1.
-static func full(sh: Dictionary) -> Dictionary:
-	var out := usual()
-	for k in sh:
-		out[str(k)] = int(sh[k]) if str(k) == "n1" else str(sh[k])
-	return out
-
-
-## The same but for what follows from the ground (n1, arch_at).
-static func alike(a: Dictionary, b: Dictionary) -> bool:
-	var u := usual()
-	return u.keys().all(func(k): return str(a.get(k, u[k])) == str(b.get(k, u[k])))
+	return {"go": "straight", "wide": "normal", "sides": "open"}
 
 
 ## +1 = to the left of somebody who goes down, -1 = to the right (as Vector2.orthogonal() turns).
