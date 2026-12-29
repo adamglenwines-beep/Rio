@@ -46,6 +46,8 @@ def menu(src):
         p = p.crop(p.getchannel("A").point(lambda a: 255 if a > 12 else 0).getbbox())
         if f in ("lamp_post.png", "lamp_arm.png"):            # (the whole post would be a thread at this size: its head)
             p = p.crop((0, 0, p.width, int(p.width * (1.9 if f == "lamp_arm.png" else 2.2))))
+        if f == "bulbs.png":                                # (the two bulbs, not the whole wire)
+            p = p.crop((int(p.width * 0.22), 0, int(p.width * 0.86), p.height))
         s = max(p.size)
         q = Image.new("RGBA", (s, s), (0, 0, 0, 0))
         q.paste(p, ((s - p.width) // 2, (s - p.height) // 2))

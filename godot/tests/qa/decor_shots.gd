@@ -54,7 +54,7 @@ func run(main) -> void:
 	for d in [16.0, 26.0]:
 		var v := best_look(D.made, [], d, mid)
 		shots.append(["town%d" % int(d)] + v)
-	for k in ["bunting", "bunting_pale", "bulbs", "lamp_post", "lamp_arm", "lamp_wall", "lamp_wall_long", "pot_lemon", "tree_lemon", "tree_cypress"]:
+	for k in QA.arg("kinds", "bunting,bunting_pale,bulbs,lamp_post,lamp_arm,lamp_wall,lamp_wall_long,pot_lemon,tree_lemon,tree_cypress").split(","):
 		var v := best_look(D.made.filter(func(q): return q.k == k), [k], 0.0, mid)
 		if not v.is_empty():
 			shots.append([k] + v)
@@ -71,6 +71,10 @@ func run(main) -> void:
 				QA.look(m, q[1], q[2], q[3], q[4])
 				T.view._t = 0.0
 				await QA.snap(m, "%s/%s-%s.png" % [out, part[0], q[0]], 4)
+				if q[0] in ["town16", "town26", "bulbs"]:            # (the same look without them)
+					T.view.visible = false
+					await QA.snap(m, "%s/bare-%s-%s.png" % [out, part[0], q[0]], 4)
+					T.view.visible = true
 	print("Decor: pictures done")
 	m.get_tree().quit()
 
