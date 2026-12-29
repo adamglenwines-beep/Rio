@@ -699,6 +699,9 @@ func crowded(waited := 0) -> bool:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_picture_from = Time.get_ticks_usec()
+	var said := SaveGame.done()
+	if said != "":
+		_save_said(said)
 	if _steps.is_empty() and gaps().round.due:                # FS1: a house came to stand, whose door or stairs lie where a building's ground is
 		gaps().round.due = false
 		_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
@@ -757,11 +760,18 @@ func _process(delta: float) -> void:
 func save_game(slot: String) -> void:
 	FreezeLog.cause("a save")
 	LastActs.did("saved: " + slot)
+	if soon() and not slot.contains("/"):                     # (tool stops: written beside the game; what became of it is said when it is known)
+		SaveGame.save_aside(self, slot, true)
+		return
 	SaveGame.save(self, slot)
-	note = SaveGame.last_note
-	print(SaveGame.last_note)
+	_save_said(SaveGame.last_note)
+
+
+func _save_said(what: String) -> void:
+	note = what
+	print(what)
 	if game_ui:
-		game_ui.toast(SaveGame.last_note)
+		game_ui.toast(what)
 		game_ui.update()
 
 
