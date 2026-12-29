@@ -94,6 +94,13 @@
   "goods": {"food": "food", "fuel": "firewood", "wine": "wine", "oil": "oil", "clothing": "clothes", "pottery": "pottery"}
  },
  "coin": {"about": "gap: weeks between the end of one empty chest and the next line about it.", "gap": 4},
+ "drawing": {
+  "about": "BOOK3 (29 Dec 2026): the ink drawings of the book (scripts/book_spot.gd finds the place to draw from, book_pen.gd draws, book_art.gd says when and keeps them).",
+  "near_about": "A thing. lens: how much one sees from top to bottom (degrees). far: tried distances, 1 = it just fits. round: how many sides. up: how high the eye (degrees over the thing). tilt: least and most degrees one looks down. The rest: how much each counts.",
+  "near": {"lens": 34, "far": [1.05, 1.35, 1.7], "round": 24, "up": [6, 13, 22, 32], "tilt": [1, 38], "tilt_best": 14, "tilt_costs": 0.012, "far_best": 1.15, "far_costs": 0.45, "seen": 0.55, "free": 0.8, "behind": 0.35, "front": 0.35, "sea": 0.0},
+  "town_about": "The whole town. up: how high the eye over the ground or the boat (metres). least, most: half of what has to be in the picture (metres).",
+  "town": {"lens": 30, "far": [0.9, 1.1, 1.35, 1.7], "round": 36, "up": [1.7, 5.0], "tilt": [1, 32], "tilt_best": 13, "tilt_costs": 0.018, "far_best": 1.1, "far_costs": 0.3, "seen": 0.4, "free": 0.7, "behind": 0.2, "front": 0.0, "sea": 0.6, "least": 38, "most": 130}
+ },
  "page": {
   "about": "The page. Colours and letters are the sea chart's (data/sea_chart.json, ui/seachart/font); the entries are in a plain readable face. Sizes are the screen's own, which is 900 high: on a 1080 screen all is a fifth larger (text 17 = 20 dots). foot: room left free for the tools at the foot of the screen.",
   "font": "Georgia, Liberation Serif, Noto Serif, DejaVu Serif, serif",
