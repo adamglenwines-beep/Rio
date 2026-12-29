@@ -301,8 +301,12 @@ func _point_again() -> void:                                   # (made anew unde
 		get_viewport().push_input(e, true)
 
 
-## The arcs and the tag over the store.
+## The arcs and the tag over the store. (Tool stops: how far it is comes a moment later where nobody has gone that way yet.)
 func _town() -> void:
+	f.when_known("StoreCard", _town_now, _town)
+
+
+func _town_now() -> void:
 	var E := []
 	var add := func(p: Dictionary, k: String) -> void:
 		if not p.get("stop", false):
@@ -482,10 +486,15 @@ func _beside() -> void:
 		match str(open_.what):
 			"good": _side_good(v)
 			"warn": _side_warn(v)
-			"route": _side_route(v)
+			"route": f.when_known("StoreCard side", _side_route.bind(v), _beside_again)
 			"crew": _side_crew(v)
 		side.reset_size()
 	_place_side.call_deferred()
+
+
+func _beside_again() -> void:
+	_side_said = ""
+	_beside()
 
 
 func _place_side() -> void:
@@ -557,6 +566,11 @@ func _side_warn(v: Control) -> void:
 		CardKit.fact(v, w.pic, w.name, w.words, "bad")
 
 
+func _far(p: Dictionary) -> String:
+	var n: int = arcs.metres(p)
+	return CardKit.say("store.metres") % n if n >= 0 else ""
+
+
 func _side_route(v: Control) -> void:
 	var k: String = open_.side
 	var L: Array = D[k].filter(func(p): return open_.key == "*" or _group_key(p) == open_.key)
@@ -574,7 +588,7 @@ func _side_route(v: Control) -> void:
 		h.custom_minimum_size.y = 44
 		for g in (p.goods as Array).slice(0, 3):
 			CardKit.picture(h, str(g), 36)
-		CardKit.label(h, CardKit.say("store.never_goes") if p.get("stop", false) else CardKit.say("store.why." + str(p.why)) if str(p.why) != "" else CardKit.say("store.metres") % arcs.metres(p), 20, "700", "bad" if str(p.why) != "" or p.get("stop", false) else "ink")
+		CardKit.label(h, CardKit.say("store.never_goes") if p.get("stop", false) else CardKit.say("store.why." + str(p.why)) if str(p.why) != "" else _far(p), 20, "700", "bad" if str(p.why) != "" or p.get("stop", false) else "ink")
 		CardKit.spacer(h)
 		if str(p.name).begins_with("quay:") or str(p.name).begins_with("salt:"):
 			continue                                              # (the quay is served whatever is picked)

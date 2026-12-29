@@ -1,5 +1,7 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/eachpicture/old'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
-LIMIT=2700
+AT='/home/user/wt/stops1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/redraw4.log' 'env' 'LOG=/tmp/claude-0/s/694582732614/scratchpad/eachpicture/redraw270-v1546.txt' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/redraw270.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/stops1-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-stops1'
+export J='4'
