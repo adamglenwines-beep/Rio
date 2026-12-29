@@ -47,3 +47,7 @@ To make Riomaggiore instead: another source file with another middle and cut; it
 
 `godot/data/lands.json` lists the lands, `godot/scripts/lands.gd` does the rest. Menu, "New game: Vernazza" (or start flag `--land=vernazza`). The game closes and opens again, because very much is
 worked out from the ground once. Capraia lies elsewhere then and is not in the sea; Giannutri, Palmaria and Gorgona are where they always are. A saved town knows its land: loading it from the other one opens the game again there.
+
+Played: `bash tools/run/fresh_start.sh <log> --land=vernazza` (plan: `godot/data/fresh_start_vernazza.json`): 46 days, 26 houses, 52 families, dock, trading ship, a boat to Palmaria.
+From land to land and back through the Menu and the saves: `godot/tests/qa/lands_menu.gd`. Pictures: `godot/tests/qa/vernazza_look.gd`.
+The bare ground costs more to draw than Capraia's (there is 2.2 times as much of it): about 10% a frame from the usual height, 20% with the whole land in view (`godot/tests/qa/land_cost.gd`, software renderer).
