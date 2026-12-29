@@ -1,6 +1,7 @@
 AT='/home/user/wt/toolstops'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/a3-town270.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=town270' '--qa=res://tests/qa/tool_stops.gd' '--parts' '--least=25')
-export QUIET='1200'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/toolstops-b-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/toolstops-b-fresh.log')
+export T='2600'
+export QUIET='1500'
