@@ -189,6 +189,8 @@ func _other_way(E: Dictionary, m: Dictionary, heads: Array, being: Dictionary) -
 	var his := shape_of(m)
 	var side := "right" if str(his.go).ends_with("right") else "left"
 	var gos: Array = Shape.GO.filter(func(g): return str(g).ends_with(side)) + Shape.GO.filter(func(g): return not str(g).ends_with(side))
+	var round_: Callable = func(g): return Shape.Round.is_one(g)      # (ST3: round a post only where his went round one, or nothing else fits)
+	gos = gos.filter(round_) + gos.filter(func(g): return not round_.call(g)) if round_.call(str(his.go)) else gos.filter(func(g): return not round_.call(g)) + gos.filter(round_)
 	var kept := [plan.skip, works.but, _rec_kept]
 	plan.skip = plan.skip + heads
 	works.but = being

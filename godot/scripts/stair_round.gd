@@ -172,10 +172,10 @@ static func _one(R: Dictionary, S: Dictionary, land: Callable) -> Dictionary:
 	var foot := at(R, a, R.rw)
 	var way := on(R, a)
 	var long := sqrt(maxf(0.0, pow(float(R.r1), 2.0) - pow(float(R.rw), 2.0))) + 0.12
-	for d: float in [long * 0.5, long, long + float(K.free)]:
+	for d: float in [0.3, long * 0.5, long, long + float(K.free)]:
 		for sd: float in [-0.3, 0.0, 0.3]:
 			var g: float = land.call(foot + way * d + dir(R, a) * sd)
-			if g > low + 0.35 + d * 0.45 or g < low - 0.35 - d * 0.45:
+			if absf(g - low) > 0.2 + d * 0.33:
 				return {"why": "hill" if g > low else "deep"}
 	if (way.dot(R.u)) > 0.15 and (foot + way * (long + float(K.free)) - (R.land[0] as Vector2)).dot(-(R.u as Vector2)) < 0.3 + 0.8 * way.dot(R.u):      # (its last step looks at the wall)
 		return {"why": "bend"}

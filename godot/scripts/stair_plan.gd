@@ -16,7 +16,6 @@ var t                                      # the tool (StairsTool)
 var pick := {"go": "", "wide": "normal", "sides": "open", "steep": "usual"}      # what he picked last; go "" = none yet
 var now := {}                              # what is open: {"kind": "new" / "own" / "works", "E": the edge, "F": the flight as it is seen, "sh": its shape, "m": the mark (own, works), "w"}
 var skip := []                             # the heads of the flight that is being changed: it is not in its own way
-var straight := 0.0                         # square metres a straight flight would take here; 0 = not known, or it does not fit
 var fits := {}                             # "go left", "wide grand" ... -> "" (it fits) or the word why not; for what is open now
 var _fits_for := 0
 
@@ -221,7 +220,6 @@ func closes() -> bool:
 func close() -> void:
 	now = {}
 	skip = []
-	straight = 0.0
 	fits = {}
 	if t.f.game_ui:
 		var old: Node = t.f.game_ui.get_node_or_null(PANEL)
@@ -303,8 +301,6 @@ func step() -> bool:
 			FreezeLog.fine("stairs: does a shape fit", _fn)
 			var why := str(F.get("why", "deep" if F.is_empty() else ""))
 			fits[id] = "" if why == "stone" else why
-			if id == "go straight" and fits[id] == "":                     # (ST3: what a straight one would take, beside what this one takes)
-				straight = Shape.area(F)
 			return false
 	return true
 
@@ -348,7 +344,9 @@ func ground_words() -> String:
 	if not now.has("F") or not now.F.has("n"):
 		return ""
 	var m2 := roundi(Shape.area(now.F))
-	return str(W.ground) % m2 if str(now.sh.go) == "straight" or straight <= 0.0 else str(W.ground_two) % [m2, roundi(straight)]
+	var S: Dictionary = t.sizes(str(now.F.on), now.sh)
+	var straight := int(now.F.n) * float(S.tread) * float(S.half) * 2.0      # (straight ones with as many steps)
+	return str(W.ground) % m2 if str(now.sh.go) == "straight" else str(W.ground_two) % [m2, roundi(straight)]
 
 
 func shown() -> Dictionary:

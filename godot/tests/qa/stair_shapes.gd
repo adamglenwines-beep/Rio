@@ -106,6 +106,8 @@ func fitting(kind: String, sh: Dictionary, why := {}) -> Array:
 		if w == "ok" and not out.any(func(G): return (G.top as Vector2).distance_to(F.top) < 1.0):
 			out.append(F)
 	out.sort_custom(func(a, b): return int(a.n) > int(b.n))
+	if QA.has("least"):                                            # (only those with so many steps)
+		out = out.filter(func(F): return int(F.n) >= int(QA.arg("least")))
 	return out
 
 
@@ -138,6 +140,9 @@ func _soft(p: PackedVector2Array, parts: Array) -> bool:
 
 ## Built, and walked from its head to its foot.
 func walked(kind: String, F: Dictionary, name_: String) -> void:
+	var pads := []
+	if QA.has("why") and kind == "pad":
+		pads = f.pad_stairs(F.edge.of)
 	f.stairs().build(F)
 	await calm()
 	var all: Array = f.stairs().standing()
@@ -146,6 +151,8 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 		await wipe()
 		return
 	var G: Dictionary = all[0]
+	if QA.has("why") and kind == "pad":
+		print("Shapes: the piazza's own steps before: ", pads, " and now: ", f.pad_stairs(F.edge.of), " entries ", F.edge.of.get("lane_entries", []), " his ", F.top)
 	if f.trees != null and bushes() > 0:
 		ok(false, "%s: %d trees or bushes stand in them" % [name_, bushes()])
 	var parts := Shape.parts(G)
@@ -223,10 +230,18 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 func round_walked(kind: String, G: Dictionary, name_: String, p: PackedVector2Array, a: Vector2, b: Vector2) -> void:
 	var R: Dictionary = G.round
 	var Round = Shape.Round
-	var on := range(p.size()).filter(func(i): return p[i].distance_to(R.c) < float(R.r1))
-	if on.is_empty() and p.size() > 1 and _soft(p, Shape.parts(G)):
+	var on := Array(Movers._fine(p, 0.2)).filter(func(q): return q.distance_to(R.c) < float(R.r1) and not Round.on_landing(R, q) and f.walk_y(q) < float(R.y) - 0.05)      # (over the landing's edge goes many a way along a quay)
+	if on.is_empty() and p.size() > 1 and _soft(p, []):
 		print("Shapes: %s: %d steps: they go another way, easier than these" % [name_, G.n])
 		return
+	if QA.has("why"):
+		for i in range(1, p.size()):
+			print("Shapes: ground from ", p[i - 1], " to ", p[i], ": ", range(6).map(func(k): return p[i - 1].lerp(p[i], k / 5.0)).map(func(q): return [snappedf(PlotField.valley_height(q.x, q.y), 0.01), snappedf(PlotField.height(q.x, q.y), 0.01), snappedf(f.walk_y(q), 0.01)]))
+		var h_: Households = f.walk_map()
+		for i in h_._p.size():
+			if h_._p[i].distance_to(R.c) < 3.0 and not G.pts.any(func(q): return (q as Vector2).distance_to(h_._p[i]) < 0.01):
+				print("Shapes: near it: ", i, " ", h_._p[i], " ", h_._y[i], " joined to ", Array(h_._nb[i][0]).map(func(j): return [j, h_._p[j]]), " ground ", h_._grounds.map(func(g): return [g.first, g.spot_first, g.corners, g.gates]), " lanes ", f._hh_lanes().filter(func(l): return Array(l.pts).any(func(q): return (q as Vector2).distance_to(h_._p[i]) < 0.02)).map(func(l): return l.duplicate().keys()))
+		print("Shapes: the way ", p, " by the lanes ", Movers.route(h_, a, b), " its line ", G.pts, " ", G.ys, " middle ", R.c, " outer ", R.r1, " coast ", Island.coast(a.x, a.y), " hooks ", h_.hooks(b, h_.y_of(b)).map(func(k): return [h_._p[int(k[0])], h_._y[int(k[0])], h_._net[int(k[0])], k[1]]), " y of the foot ", h_.y_of(b), " heights ", f.walk_heights(p, PackedFloat32Array(range(p.size()))).ys)
 	for up in [false, true]:
 		var way := Movers._fine(p)
 		if up:

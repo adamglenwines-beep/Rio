@@ -1,7 +1,7 @@
 extends "res://tests/qa/stair_shapes.gd"
 ## ST2: pictures of stairs in their shapes: the green plan with its pictures beside it, built from near by, and from the height he plays at.
 ##   --play --plotdraw --askplots --qa=res://tests/qa/stair_shapes_shots.gd --qasave=late --stairshots=<dir> [--set=pad:straight:grand:wall,lane:l_left:normal:rail,...] [--high] [--far=48]
-##   [--half]: one half built.    (PC renderer)
+##   [--film=8]: people walking down and up on it, as a row of so many pictures. [--steps=18]: one with about so many steps. [--half]: one half built.    (PC renderer)
 
 const SET := "pad:straight:grand:wall,pad:l_left:normal:rail,pad:u_right:normal:wall,pad:right:normal:rail,quay:straight:narrow:rail,quay:l_right:normal:wall,lane:right:normal:wall,lane:u_right:normal:rail,lane:l_left:grand:open,terrace:l_right:normal:wall,terrace:u_left:normal:rail,terrace:right:narrow:wall,terrace:l_left:grand:open"
 var shots := ""
@@ -47,6 +47,9 @@ func shot(tag: String, what: String) -> void:
 func picture(kind: String, sh: Dictionary) -> void:
 	var F := {}
 	var all := fitting(kind, sh)
+	if QA.has("steps"):
+		var want := int(QA.arg("steps"))
+		all.sort_custom(func(a, b): return absi(int(a.n) - want) < absi(int(b.n) - want))
 	for G in all:
 		if see(G, 9.0):
 			F = G
@@ -89,6 +92,11 @@ func picture(kind: String, sh: Dictionary) -> void:
 		Step.at_once()
 	await calm()
 	await frames(8)
+	if QA.has("film"):
+		await film(F, tag, int(QA.arg("film")))
+		f._hover_ok = true
+		await wipe()
+		return
 	see(F, 9.0)
 	await shot(tag, "near")
 	see(F, 5.5, 48.0, 40.0)
@@ -97,6 +105,38 @@ func picture(kind: String, sh: Dictionary) -> void:
 	await shot(tag, "far")
 	f._hover_ok = true
 	await wipe()
+
+
+## ST3: three people go down and one comes up, as the game itself lets them walk: every so many seconds a picture.
+func film(F: Dictionary, tag: String, n: int) -> void:
+	var G: Dictionary = f.stairs().standing()[0]
+	var foot := Shape.foot(G)
+	var way := Movers._fine(f.track_way((G.top as Vector2) - (G.way as Vector2) * 0.8, (foot[0] as Vector2) + (foot[1] as Vector2) * 1.2))
+	var back := way.duplicate()
+	back.reverse()
+	var M = f.movers
+	M.trips = []
+	var t0: float = Coin.clock
+	var room := M._room(way, 0.32, M.walls_now) as Array
+	for i in 4:
+		var t := Movers._trip("people", way if i < 3 else back, 9.0, 0.1)
+		t.merge(f.walk_heights(t.path, t.cum))
+		t.merge({"room": room if i < 3 else M._room(back, 0.32, M.walls_now), "look": Color(0.2 + i * 0.23, 0.6 - i * 0.1, 0.4, 0.0), "who": "woman" if i % 2 == 0 else "man", "tall": 1.0, "step": i * 0.3, "aside": 0.25, "stay": 900.0}, true)
+		t.start = t0 - i * 3.0 if i < 3 else t0
+		t.end = t.start + 9000.0
+		M.trips.append(t)
+	M.on = true
+	M.dirty = false
+	var go: float = float(M.trips[0].len) / float(M.trips[0].speed)
+	print("Shapes: the way takes %.1f seconds for %.1f m; the straight way down so many steps %.1f m" % [go, float(M.trips[0].len), int(G.n) * 0.32])
+	see(F, 7.5, 0.0, 30.0)
+	for q in n:
+		Coin.clock = t0 + go * (q + 0.5) / n
+		M.dirty = false
+		await frames(3)
+		await shot(tag, "walk%02d" % q)
+	Coin.clock = t0
+	M.trips = []
 
 
 ## The camera before it, turned until no house stands between.

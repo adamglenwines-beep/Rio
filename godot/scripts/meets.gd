@@ -388,7 +388,7 @@ func _find_flights() -> void:
 				_flight("own steps", p.top, p.top, p.way, p.half, p.long, p.y, p.low)
 				_flights[-1]["ends"] = [i == 0, i == F.parts.size() - 1]
 				_flights[-1]["shaped"] = [i == 0, i == F.parts.size() - 1 or int(p.n) == 0]      # (does nothing of theirs lie before its beginning, and past its end?)
-				if F.has("round") and i > 0 and i < F.parts.size() - 1:      # ST3: how high it lies where: Round.under
+				if F.has("round") and i > 0:      # ST3: how high it lies where: Round.under
 					_flights[-1]["round"] = F.round
 			continue
 		_flight("own steps", F.top, F.top, F.way, F.half, F.long, F.y, F.low)

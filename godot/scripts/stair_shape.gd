@@ -247,8 +247,3 @@ static func _sides(P: Array, top: Vector2, out: Vector2, al: Vector2, go: String
 	return [side.call(true, [[top - al * h, y], [top - al * h + o2, y], [a + out * h, y], [e2 + out * h, y2]], [-al, out, out]),
 		side.call(false, [[a - out * h, y], [e2 - out * h, y2], [e2 - out * h + al * h * 2.0, y2]], [-out, -out]),
 		side.call(true, [[e2 - out * h + al * h * 2.0, y2], [b + out * h + al * h * 2.0, y2], [b + out * h, y2], [foot_ + out * h, low]], [al, out, out])]
-
-
-## Do they lie the same way, so that only the width or the sides differ?
-static func same_way(a: Dictionary, b: Dictionary) -> bool:
-	return str(a.get("go", "straight")) == str(b.get("go", "straight")) and str(a.get("wide", "normal")) == str(b.get("wide", "normal"))
