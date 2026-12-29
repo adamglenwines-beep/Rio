@@ -1,6 +1,6 @@
-AT='/tmp/claude-0/s/694582732614/scratchpad/eachpicture/trial'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/toolstops'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/eachpicture-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/eachpicture-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/q-p2-town270.log' 'env' 'J=2' 'WAYS=cross new load found save' 'ATS=0.5 3 8 line squares depth piazzas' 'bash' 'tools/run/quit_check.sh' 'town270')
+export QUIET='600'

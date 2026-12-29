@@ -96,7 +96,7 @@ func _uphill() -> void:
 	var kept := {}
 	var new_isles := []
 	for isle in marks.by:                                     # V3: island by island, and only where something changed
-		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.look])
+		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.land])
 		if _uphill_of.has(isle) and marks.same("uphill", isle, key):
 			kept[isle] = _uphill_of[isle]
 			continue
@@ -390,7 +390,7 @@ func cut_at(p: Vector2) -> bool:
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
 ## the back and both ends, standing a little above the hill it holds.
 ## S2: the walls round the yards cut into the hill, in the same separate stones and flat caps as the lanes' walls.
-func _stone_yards(H: Dictionary, mine: Array, me: int) -> bool:
+func _stone_yards(H: Dictionary, mine: Array) -> void:
 	var standing := {}
 	for yd in yards:
 		standing[isle_name(yd.poly[0])] = true
@@ -399,8 +399,6 @@ func _stone_yards(H: Dictionary, mine: Array, me: int) -> bool:
 	for nm in isles:
 		var works := []                                        # [line, bottoms, tops, face, with caps]
 		for yd in isles[nm]:
-			if pace.over() and await pace.gone("yards", me):       # FPS2: a few yards in each picture (false: not wanted any more)
-				return false
 			var q: Array = yd.poly
 			var y: float = yd.y
 			var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
@@ -440,7 +438,6 @@ func _stone_yards(H: Dictionary, mine: Array, me: int) -> bool:
 					ot = PackedFloat32Array()
 					ob = PackedFloat32Array()
 		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(isles[nm][0].poly[0]), float(H.wall_thick) + 0.12)
-	return true
 
 
 ## KA7, N8: a yard's wall as the pieces of it that stand outside every house and off all paving: one that runs into a neighbour stops at his wall (it came out in his doors
@@ -476,16 +473,15 @@ func _clear_of_houses(line: PackedVector2Array, bot: PackedFloat32Array, top: Pa
 	return out
 
 
-func _draw_backyards(mb: MeshBuilder, mine: Array, me: int) -> bool:
+func _draw_backyards(mb: MeshBuilder, mine: Array) -> void:
 	if not hill or mine.is_empty():
-		return true
+		return
 	var H: Dictionary = plots.cfg.hill
 	var thick: float = H.wall_thick
 	var cap := Color(0.74, 0.71, 0.65)
 	var stone: bool = StoneRun.on("stone")
 	if stone:
-		if not await _stone_yards(H, mine, me):
-			return false
+		_stone_yards(H, mine)
 	for yd in mine:
 		var q: Array = yd.poly
 		var y: float = yd.y
@@ -524,7 +520,6 @@ func _draw_backyards(mb: MeshBuilder, mine: Array, me: int) -> bool:
 				var oe := pe + nn * thick
 				var along := (a - b).normalized() * float(end[1])
 				mb.quad("rubble", _v3(pe, y - 0.2), _v3(oe, y - 0.2), _v3(oe, te), _v3(pe, te), Vector3(along.x, 0, along.y))
-	return true
 
 
 ## A house wall in the world: its two ends, its direction, the way it faces and what it looks onto.
@@ -555,15 +550,19 @@ func _foot_y(at: Vector2, face: String, fy: float) -> float:
 
 
 func _draw_bases() -> void:
+	base_kit.visible = show_houses                            # (tool stops: they wait unseen while the boxes are shown)
+	if not show_houses:
+		_bases_sig = 0                                         # (looked at again when the houses are back)
+		return
 	var me := pace.begin("bases")
 	var sig := _bases_key()
 	for isle in marks.by:                                     # V3: island by island, and only where something changed
 		var M: Dictionary = marks.by[isle]
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.land, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
 		if marks.same("bases", isle, key):
 			continue
 		var piece := Node3D.new()
-		if hill and show_houses and not await _kit_bases(piece, M.houses, me):
+		if hill and not await _kit_bases(piece, M.houses, me):
 			piece.free()
 			return
 		TownMarks.hang(base_kit, isle, piece)
@@ -1107,7 +1106,7 @@ func _draw_lanes() -> void:
 		if pace.over() and await pace.gone("lanes", me):
 			return
 		var M: Dictionary = marks.by[isle_no]
-		var key := hash([M.ways, M.places, _f2_sig.look, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
+		var key := hash([M.ways, M.places, _f2_sig.land, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
 			_lanes_joins, stone, ramps().made_key(), SoftFoot.on(), M.lanes.map(func(li: int) -> int: return met.edge_key(met.number(li))) if met != null else 0])
 		if marks.same("lanes", isle_no, key):
 			continue
@@ -1872,7 +1871,7 @@ func _draw_yards() -> void:
 			return
 		var M: Dictionary = marks.by[isle]
 		var mine: Array = yards_of.get(isle, [])
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.land, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
 		if marks.same("yards", isle, key):
 			continue
 		var _fn := FreezeLog.now()
@@ -1929,8 +1928,7 @@ func _draw_yards() -> void:
 			if four:
 				mb.tri(wm, c0, c2, c3, Vector3.UP)
 		_fn = FreezeLog.fine("  paving", _fn)
-		if not await _draw_backyards(mb, mine, me):
-			return
+		_draw_backyards(mb, mine)
 		_fn = FreezeLog.fine("  back yards", _fn)
 		var ym := mats.duplicate()
 		for k in _lane_mats:
