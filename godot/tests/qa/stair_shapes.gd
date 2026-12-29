@@ -425,6 +425,7 @@ func _again() -> void:
 	var missed := 0
 	var n := 0
 	for round_ in int(QA.arg("rounds", "4")):
+		print("Shapes: again, round %d: %d clicks, %d opened nothing" % [round_, n, missed])
 		for kind in spots:
 			for sh in [shape("straight"), shape("spiral_left", "normal", "wall"), shape("l_left", "normal", "rail"), shape("right", "normal", "wall")]:
 				var all := fitting(kind, sh)
