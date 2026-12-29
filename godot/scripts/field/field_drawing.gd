@@ -18,6 +18,8 @@ var palette_changed := Callable()           # supplied by main.gd: the palette w
 ## M6: a small marker over each ready house.
 var _ready_marks: Node3D = null
 var _ready_seen := 0
+var _ready_lack := ""                   # WHY2: what is missing for every one of them (ready_words)
+var _ready_told := ""                   # and what it said was missing the last time
 var marks_held := false                  # N6: Shift is down (plot_field.gd _process reads the key)
 ## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
 ## tool's input, its drawing, and the cheap re-plan after each change.
@@ -52,6 +54,7 @@ func _draw_ready_marks() -> void:
 		_ready_marks = null
 	if Upgrades.ready.is_empty():                             # (a house that moves up by itself is never on this list)
 		_ready_seen = 0
+		_ready_told = ""
 		return
 	var M: Dictionary = Upgrades.cfg.mark
 	_ready_marks = Node3D.new()
@@ -84,8 +87,41 @@ func _draw_ready_marks() -> void:
 			l.add_child(sp)
 	var n := Upgrades.ready.size()
 	if n > _ready_seen and game_ui:
-		game_ui.toast(str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"])
+		var said := ready_words()                               # WHY2: that something is missing is said once, not for every house (players learnt to ignore it)
+		var none := str(_ready_lack)
+		if none == "" or none != _ready_told:
+			game_ui.toast(said)
+		_ready_told = none
 	_ready_seen = n
+
+
+## WHY2: "ready" says that the families have what their level asks for. Whether the town can pay for it is another matter: how many of them it can, or what is missing for even one.
+func ready_words() -> String:
+	WhyGo.ready()
+	var W: Dictionary = WhyGo.cfg.materials
+	var n := Upgrades.ready.size()
+	var left := {}                                             # town -> [purse, stock], less what the ones before it take
+	var can := 0
+	var least := []
+	for id in Upgrades.ready:
+		var P := upgrade_price(str(id), int(Upgrades.ready[id].level))
+		var tid := int(house_town.get(id, 0))
+		if not left.has(tid):
+			left[tid] = [int(Towns.book(tid).purse), (Towns.book(tid).stock as Dictionary).duplicate()]
+		var goods := WhyGo.lacking(P.cost, left[tid][1], int(P.coin), int(left[tid][0]))
+		if goods.is_empty() and (str(P.short) == "" or can > 0):
+			can += 1
+			left[tid][0] -= int(P.coin)
+			for g in P.cost:
+				left[tid][1][g] = int(left[tid][1].get(g, 0)) - int(P.cost[g])
+		elif not goods.is_empty() and (least.is_empty() or goods.size() < least.size()):
+			least = goods
+	_ready_lack = ",".join(least) if can == 0 else ""
+	if can >= n or can == 0 and least.is_empty():
+		return str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"]
+	if can == 0:
+		return str(W.ready) % [n, "" if n == 1 else "s", WhyGo.names(least), "is" if least.size() == 1 else "are"]
+	return str(W.ready_some) % [n, "" if n == 1 else "s", can]
 
 
 ## N6: do the marks show now? With the Menu's switch on, or while Shift is held and no tool is in hand (with the approve brush Shift means "take back").
@@ -1147,7 +1183,7 @@ func houses_stale() -> Array:
 func _f2_check() -> void:
 	if _f2_checking or f2_every() == 0:
 		return
-	for t in houses_stale():
+	for t in houses_stale() + spots_stale():
 		f2_faults.append(t)
 		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
 	if not _f2_whole():

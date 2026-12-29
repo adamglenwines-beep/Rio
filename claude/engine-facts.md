@@ -533,3 +533,13 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - Closing the game while a low-priority `WorkerThreadPool` job (the default of `add_task`, and of `load_threaded_request`) still waits in line makes Godot 4.8 wait for ever. `exit_languages_threads` wakes
   each worker once; a worker counts as idle only if both lines are empty at that moment, and only about a third of the workers may take low-priority jobs, so the others go back to sleep uncounted.
 - Before closing, add one last empty job and wait for it (`main.gd`). `tools/run/quit_check.sh late town270` closes the game in every way at six moments: v1.552 hung 9 times in 60, since then 0.
+
+## What a picture costs the processor (FPS2, 29 Dec 2026; the whole story: `docs/reports/processor.md`)
+- **Fewer things is not always quicker.** The engine already draws equal pieces (same mesh and same material) in one go. Many small wall pieces of houses packed into fewer, bigger things: half as many things, but draw calls went
+  up from 3,281 to 4,281 and a far view took 7.3 ms in place of 6.1 (cloud). One mesh of all 12,899 wall pieces would take 300 to 500 MB of the card's memory.
+- **Never read a `MultiMesh.buffer` back while the town is running.** Godot stops and waits for the card. Keep your own copy of the numbers.
+- **Git on Windows changes the line ends of text files** (LF becomes CR LF). A mark worked out from a file's raw bytes (`FileAccess.get_md5`) is then another one on Adam's PC than in the cloud. Take the "\r" out first, as `kept_ways.gd` does (`words_mark`).
+- **More cores do not help work that builds many small arrays and dictionaries in GDScript.** Finding ways on 2, 3, 4 or 6 cores at once went 0.8, 0.6, 0.9 and 0.9 times as fast (cloud, 4 cores). Pure sums over packed arrays do gain from a second core
+  (`SeaTraffic._meets_all`).
+- **Ask less often before computing faster.** The ways of 271 families asked about 101,603 bits of way, of which 7,185 were different.
+- `FreezeLog.now()` reads the kernel's own count on Linux. On some rented machines that goes in steps of 4 ms: set `FreezeLog._linux = false` for finer numbers.

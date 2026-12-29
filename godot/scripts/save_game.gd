@@ -67,8 +67,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		books[id] = Towns.books[id]
 	var d := {
 		"_head": {},                                           # N28: the few lines the menu reads (head); filled in below
-		"_pens": preload("res://scripts/book_art.gd").names(TownBook.books),   # BOOK3: which of the drawings beside the saved games are this one's
-		"_panes": TownWindow.names(),                          # WINDOW1: and which pictures of the towns' windows
 		"format": FORMAT,
 		"version": PlotField.version_text,
 		"when": Time.get_datetime_string_from_system(false, true),
@@ -99,7 +97,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next},
 		"suggest": Suggest.to_save(),
 		"town_book": TownBook.to_save(),                        # BOOK1
-		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
@@ -293,7 +290,6 @@ static func load_into_statics(slot: String) -> bool:
 	Towns.active = int(d.towns.active)
 	Towns._next = int(d.towns.next)
 	Towns.well_r = d.towns.well_r
-	TownWindow.from_save(d.get("town_window"))                 # WINDOW1 (one from before has none)
 	TownBook.from_save(d.get("town_book"), Towns.books.keys())   # BOOK1 (a save from before has none: it is begun when the town stands)
 	Coin.clock = float(d.coin_clock)
 	GameClock.from_save(float(d.get("clock_owed", 0.0)))      # U1

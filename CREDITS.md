@@ -23,11 +23,6 @@ Textures, models and other assets are listed in `ASSETS.md`.
   source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
   not need either.
 
-## Letters (godot/ui/seachart/font/)
-- The old letters of the sea chart and of the town's book: **Igino Marini**, "IM FELL DW Pica" (upright and italic), after the types Dr John Fell left to
-  Oxford. https://iginomarini.com/fell/ Licence: SIL Open Font License 1.1, `godot/licences/im-fell-dw-pica-OFL.txt`. It allows the letters to be packed into a
-  document; the book the game writes to print (BOOK3) does so. The font files themselves are unchanged.
-
 ## Leaf, flower and vegetable pictures (godot/kit/props/plants/plants_atlas.png)
 - The 36 leaves, flowers and vegetables were made with Gemini by Adam (28 Dec 2026) and cut out by `tools/kit/props/plants_tex.py`. The clay, soil, bark, iron and cactus skin in the same
   picture are painted by that script.

@@ -806,15 +806,6 @@ Each town has a small book that writes itself: the first family, the first boat,
 - At most two lines a week, the rarer thing first. The same wording never comes twice within a year. Words and numbers: `godot/data/town_book.json`.
 - The page is the sea chart's paper and ink, one year at a time. A click on a line about a place that still stands goes there.
 
-### Its drawings, and the copy to print (BOOK3, 29 Dec 2026)
-- A few lines of the book have an ink drawing: the well on the first day, the first house, boat, pier, piazza, terrace wall and stairs, a church, a new town, the town at 25, 50, 100 families. Each year ends with the whole town, seen from the same place every year.
-- **At most four a year and the year's end**; the fourth place is kept for something rare. Never drawn: hunger, a family that left, a house taken down, a quiet season.
-- **Nothing is staged and nothing is announced.** The drawing is made from the town as it stands, in daylight, at most two weeks after the thing happened. If it cannot be seen well from anywhere, there is no drawing.
-- A drawing is a list of pen strokes, not a picture put through a filter: the page and the print draw the same strokes, each as finely as it can.
-- The drawings lie beside the saved games (`user://saves/drawings`), the save holds only their names. A missing or broken one is simply not there.
-- "A copy to print" writes the book as a PDF (A5, the letters and drawings packed in) into `user://books`. An older copy is never written over. While the town lives, its last page says "The book goes on."
-- Files: `godot/scripts/book_art.gd` (what and when), `book_spot.gd` (from where), `book_eye.gd` (the small view), `book_pen.gd` (the pen), `book_pdf.gd` (the print). Words and numbers: `godot/data/town_book.json`, "drawing" and "printed".
-
 ## One person's day (DAY1, 29 Dec 2026)
 
 Click somebody who is walking, and the camera goes with them until you let them go. Adam left it to Claude to shape.
@@ -826,6 +817,20 @@ Click somebody who is walking, and the camera goes with them until you let them 
 - **The camera is calm and never inside anything.** Behind and above, as the lane allows, and rather from the side than from right above; it tries its own way a few seconds ahead and goes up over the roofs in time. The player may turn and zoom; moving the map lets go.
 - **When they go indoors, you wait outside.** It does not look for somebody more interesting.
 - Not in the first version: mules, carts, boats. Rules `godot/scripts/one_day.gd`, camera and words on the screen `one_day_view.gd`, how high everything stands `one_day_roofs.gd`, words and numbers `godot/data/one_day.json`.
+
+## Saying why (WHY2, 30 Dec 2026)
+
+When something is wrong, the game names the real cause where the player looks, and one click goes to what mends it.
+
+- **What stops the town is seen without pointing.** Three first-time players out of three waited for families that could not come, for want of stone and wood. So one small sign stands over the free plots, with pictures and "0/1". It is calm once somebody makes the goods, and gone when they are there.
+- **A message that is not true every time is not read.** "Ready to upgrade" is said only when the town can pay; what is missing is said once, not for every house.
+- **One short line, and no new box.** In the house card it stands under the name of the need that is not met. In the boxes under the numbers at the top it is one line more. In the list "Cannot go on" it is the line itself.
+- **Only what is certain.** The finder of the first cause (`scripts/first_cause.gd`) works it out; when it is not sure, nothing is said.
+- **The list tells of now.** It was yesterday's record: it came a day late, and stayed a day after the fault was mended. Only boats and outposts, which are counted once a day, still come from yesterday.
+- **One answer to one question.** Two places that speak of the same thing say the same: the stock in the Production screen is the stock in the top bar, a house that is paid for "waits for its goods" everywhere, and families who moved in today are not counted as a shortage of fishers.
+- **A click goes to the cure.** The building is put in hand, or the camera goes to the place, or a free home opens with the square of the missing work marked. It never builds or chooses anything by itself.
+- **It counts nothing and changes nothing.** The cause is worked out when a card or a box opens, never while nobody looks.
+- Words and clicks `godot/data/why.json`, rules `godot/scripts/cards/why_go.gd`.
 
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
 - **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
