@@ -210,14 +210,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			return
 		var idx: int = e.keycode - KEY_1
 		if idx >= 0 and idx < presets.size() and idx < 9:
-			to_preset(idx)
-
-
-## A preset view; not one of an island nobody has been to (FOG1).
-func to_preset(i: int) -> void:
-	var isle := int(presets[i].get("isle", -1))
-	if isle < 0 or not isle_open.is_valid() or isle_open.call(isle):
-		set_view(presets[i])
+			set_view(presets[idx])
 
 
 ## N33: the next island on the round (`by` 1 or -1) that is open to look at; the same one if there is no other.
