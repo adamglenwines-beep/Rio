@@ -2048,7 +2048,7 @@ godot/scripts/fault_report.gd:559 static func open_from_start(m: Node3D, f: Plot
 ```
 
 ## godot/scripts/feast.gd
-32.5 KB, 757 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): the one evening a year on which a town with a church or a chapel sets lights on the water. Rules of it only: which evening, who comes, where they
+36.1 KB, 826 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): the one evening a year on which a town with a church or a chapel sets lights on the water. Rules of it only: which evening, who comes, where they
 ```
 godot/scripts/feast.gd:19 static func ready() -> void
 godot/scripts/feast.gd:29 static func forget() -> void
@@ -2072,61 +2072,104 @@ godot/scripts/feast.gd:185 static func _beach(f, p: Vector2, things: Array, boat
 godot/scripts/feast.gd:198 static func _in_a_boat(p: Vector2, boats: Array) -> bool
 godot/scripts/feast.gd:208 static func front_jobs(f, tid: int, P: Dictionary) -> Array
 godot/scripts/feast.gd:240 static func _on_quay(f, s: Dictionary, F: Dictionary, had: Dictionary) -> void
-godot/scripts/feast.gd:264 static func _row(f, F: Dictionary, had: Dictionary, row: int, n: int, cell: float) -> void
-godot/scripts/feast.gd:287 static func _gathers(f, F: Dictionary) -> void
-godot/scripts/feast.gd:304 static func _straight(f, a: Vector2, b: Vector2) -> bool
-godot/scripts/feast.gd:321 static func away(f, tid: int) -> Dictionary
-godot/scripts/feast.gd:343 static func families(f, tid: int) -> Array
-godot/scripts/feast.gd:360 static func way(f, home: Vector2, spot: Vector2) -> PackedVector2Array
-godot/scripts/feast.gd:373 static func way_jobs(f, tid: int, P: Dictionary) -> Array
-godot/scripts/feast.gd:398 static func _find_way(f, m: Vector2, spots: Array) -> Array
-godot/scripts/feast.gd:406 static func _keep_way(f, P: Dictionary, hid: String, got: Array) -> void
-godot/scripts/feast.gd:417 static func folk_jobs(f, tid: int, P: Dictionary) -> Array
-godot/scripts/feast.gd:435 static func _free(P: Dictionary, p: Vector2) -> bool
-godot/scripts/feast.gd:442 static func _family(f, P: Dictionary, q: Dictionary) -> void
-godot/scripts/feast.gd:489 static func _person(f, G: Dictionary, who: Array, kinds: Array, i: int, sp: Dictionary) -> Dictionary
-godot/scripts/feast.gd:506 static func _set_by(P: Dictionary) -> Array
-godot/scripts/feast.gd:524 static func open_water(f, F: Dictionary, p: Vector2) -> bool
-godot/scripts/feast.gd:529 static func _stops(f, F: Dictionary, r: float) -> void
-godot/scripts/feast.gd:542 static func free_way(f, F: Dictionary, from: Vector2, d: Vector2, most: float) -> float
-godot/scripts/feast.gd:550 static func _light(f, P: Dictionary, k: int) -> void
-godot/scripts/feast.gd:594 static func lines(f, tid: int, P: Dictionary) -> void
-godot/scripts/feast.gd:682 static func _hang(P: Dictionary, a: Vector3, b: Vector3, L: Dictionary) -> int
-godot/scripts/feast.gd:700 static func light_at(q: Dictionary, t: float) -> Array
-godot/scripts/feast.gd:710 static func _drifted(q: Dictionary, s: float) -> Vector2
-godot/scripts/feast.gd:716 static func lit(q: Dictionary, t: float) -> float
-godot/scripts/feast.gd:721 static func where(G: Dictionary, F: Dictionary, t: float, speed: float) -> Dictionary
-godot/scripts/feast.gd:739 static func watch(tid: int, hour: float) -> void
-godot/scripts/feast.gd:752 static func for_book(tid: int, week: int) -> Dictionary
+godot/scripts/feast.gd:265 static func _row(f, F: Dictionary, had: Dictionary, row: int, n: int, cell: float) -> void
+godot/scripts/feast.gd:288 static func _gathers(f, F: Dictionary) -> void
+godot/scripts/feast.gd:305 static func _straight(f, a: Vector2, b: Vector2) -> bool
+godot/scripts/feast.gd:322 static func away(f, tid: int) -> Dictionary
+godot/scripts/feast.gd:344 static func families(f, tid: int) -> Array
+godot/scripts/feast.gd:361 static func way(f, home: Vector2, spot: Vector2) -> PackedVector2Array
+godot/scripts/feast.gd:374 static func way_jobs(f, tid: int, P: Dictionary) -> Array
+godot/scripts/feast.gd:399 static func _find_way(f, m: Vector2, spots: Array) -> Array
+godot/scripts/feast.gd:407 static func _keep_way(f, P: Dictionary, hid: String, got: Array) -> void
+godot/scripts/feast.gd:418 static func folk_jobs(f, tid: int, P: Dictionary) -> Array
+godot/scripts/feast.gd:441 static func _free(P: Dictionary, p: Vector2) -> bool
+godot/scripts/feast.gd:448 static func _family(f, P: Dictionary, q: Dictionary) -> void
+godot/scripts/feast.gd:495 static func _person(f, G: Dictionary, who: Array, kinds: Array, i: int, sp: Dictionary) -> Dictionary
+godot/scripts/feast.gd:512 static func _set_by(P: Dictionary) -> Array
+godot/scripts/feast.gd:531 static func open_water(f, F: Dictionary, p: Vector2) -> bool
+godot/scripts/feast.gd:536 static func _in_a_hull(hulls: Array, p: Vector2, keep: float) -> bool
+godot/scripts/feast.gd:545 static func hulls(sea: Sea, p: Vector2, r: float) -> Array
+godot/scripts/feast.gd:558 static func _stops(f, F: Dictionary, r: float) -> void
+godot/scripts/feast.gd:571 static func free_way(f, F: Dictionary, from: Vector2, d: Vector2, most: float) -> float
+godot/scripts/feast.gd:579 static func _light(f, P: Dictionary, k: int) -> void
+godot/scripts/feast.gd:636 static func _last_one(P: Dictionary) -> void
+godot/scripts/feast.gd:648 static func lines(f, tid: int, P: Dictionary) -> void
+godot/scripts/feast.gd:736 static func _hang(P: Dictionary, a: Vector3, b: Vector3, L: Dictionary) -> int
+godot/scripts/feast.gd:754 static func light_at(q: Dictionary, t: float) -> Array
+godot/scripts/feast.gd:772 static func breeze(p: Vector2, t: float, wind: float) -> Vector2
+godot/scripts/feast.gd:779 static func _drifted(q: Dictionary, s: float) -> Vector2
+godot/scripts/feast.gd:785 static func lit(q: Dictionary, t: float) -> float
+godot/scripts/feast.gd:790 static func where(G: Dictionary, F: Dictionary, t: float, speed: float) -> Dictionary
+godot/scripts/feast.gd:808 static func watch(tid: int, hour: float) -> void
+godot/scripts/feast.gd:821 static func for_book(tid: int, week: int) -> Dictionary
+```
+
+## godot/scripts/feast_folk.gd
+3.7 KB, 92 lines. FEAST2 (30 Dec 2026; claude/the-feast.md): the people of the evening of lights on the water while they stand at the water: they look about, bend down to set a light, sit on the quay's edge. Feast says what each of
+```
+godot/scripts/feast_folk.gd:15 static func soon() -> void
+godot/scripts/feast_folk.gd:20 func made(M: MoversView, many: int) -> bool
+godot/scripts/feast_folk.gd:32 func _make(M: MoversView, r: Resource) -> void
+godot/scripts/feast_folk.gd:66 func begin() -> void
+godot/scripts/feast_folk.gd:71 func put(kind: String, where: Transform3D, look: Color, from: int, to: int, on: float, far: bool) -> void
+godot/scripts/feast_folk.gd:84 func done() -> void
+godot/scripts/feast_folk.gd:91 func hand(kind: String, from: int, to: int, on: float) -> Vector3
+```
+
+## godot/scripts/feast_life.gd
+13.4 KB, 308 lines. FEAST2 (30 Dec 2026; claude/the-feast.md): what the people of the evening of lights on the water do while they stand there. Rules only, like Feast: seeded chance and the game's clock, nothing kept, nothing saved.
+```
+godot/scripts/feast_life.gd:21 static func num(k: String) -> float
+godot/scripts/feast_life.gd:26 static func ahead(f, P: Dictionary, F: Dictionary) -> float
+godot/scripts/feast_life.gd:45 static func before(step: float) -> float
+godot/scripts/feast_life.gd:49 static func _ready_() -> void
+godot/scripts/feast_life.gd:57 static func done_at(q: Dictionary) -> float
+godot/scripts/feast_life.gd:62 static func plan(f, P: Dictionary) -> void
+godot/scripts/feast_life.gd:110 static func seat(F: Dictionary) -> bool
+godot/scripts/feast_life.gd:115 static func _sitters(f, P: Dictionary, all: Array) -> void
+godot/scripts/feast_life.gd:145 static func _points(P: Dictionary, all: Array) -> void
+godot/scripts/feast_life.gd:165 static func _talks(all: Array) -> void
+godot/scripts/feast_life.gd:189 static func _free(busy: Array, a: float, b: float) -> bool
+godot/scripts/feast_life.gd:193 static func _does(who: Array, act: Dictionary) -> void
+godot/scripts/feast_life.gd:199 static func _looks(who: Array, at: Dictionary, a: float, b: float) -> void
+godot/scripts/feast_life.gd:211 static func _turn(from: Vector2, to: Vector2) -> float
+godot/scripts/feast_life.gd:215 static func _soft(a: float, b: float, t: float) -> float
+godot/scripts/feast_life.gd:221 static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary
+godot/scripts/feast_life.gd:292 static func _goes(r: Dictionary, F: Dictionary, q: Dictionary, step: float, a: float, back: float, t: float) -> void
+godot/scripts/feast_life.gd:302 static func _chain(r: Dictionary, base: String, what: String, n: int, k: float) -> Dictionary
 ```
 
 ## godot/scripts/feast_view.gd
-20.6 KB, 579 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): draws the evening on which lights are set on the water (Feast has the rules). On every other day of the year this node does one comparison a picture
+26.3 KB, 721 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): draws the evening on which lights are set on the water (Feast has the rules). On every other day of the year this node does one comparison a picture
 ```
-godot/scripts/feast_view.gd:36 func _init(f: PlotField) -> void
-godot/scripts/feast_view.gd:42 func forget() -> void
-godot/scripts/feast_view.gd:52 func _clear() -> void
-godot/scripts/feast_view.gd:71 func _process(_delta: float) -> void
-godot/scripts/feast_view.gd:94 func put_button(page: Node, at: int) -> void
-godot/scripts/feast_view.gd:107 func _pressed() -> void
-godot/scripts/feast_view.gd:114 func say() -> void
-godot/scripts/feast_view.gd:122 func _mark() -> int
-godot/scripts/feast_view.gd:127 func _soon() -> bool
-godot/scripts/feast_view.gd:131 func _plan() -> void
-godot/scripts/feast_view.gd:166 func _begin(tid: int) -> void
-godot/scripts/feast_view.gd:180 func _who(tid: int, P: Dictionary) -> void
-godot/scripts/feast_view.gd:185 func _first(more: Array) -> void
-godot/scripts/feast_view.gd:191 func _ready_now() -> void
-godot/scripts/feast_view.gd:223 func _walker(G: Dictionary, F: Dictionary, no: int) -> Walker
-godot/scripts/feast_view.gd:238 func _walk(M: MoversView, near_sq: float) -> int
-godot/scripts/feast_view.gd:290 static func _lantern() -> ArrayMesh
-godot/scripts/feast_view.gd:310 static func _quad() -> ArrayMesh
-godot/scripts/feast_view.gd:320 func _many(what: String, mesh: Mesh, shader: String, n: int, after: int) -> MultiMeshInstance3D
-godot/scripts/feast_view.gd:348 func _rope(ropes: Array) -> MeshInstance3D
-godot/scripts/feast_view.gd:374 func _look_boats(t: float) -> void
-godot/scripts/feast_view.gd:395 func _draw() -> void
-godot/scripts/feast_view.gd:528 static func _paper_of(k: float) -> Color
-godot/scripts/feast_view.gd:535 func _real_lights(t: float, glow: float) -> void
+godot/scripts/feast_view.gd:41 func _init(f: PlotField) -> void
+godot/scripts/feast_view.gd:47 func forget() -> void
+godot/scripts/feast_view.gd:57 func _clear() -> void
+godot/scripts/feast_view.gd:81 func _process(_delta: float) -> void
+godot/scripts/feast_view.gd:106 func put_button(page: Node, at: int) -> void
+godot/scripts/feast_view.gd:119 func _pressed() -> void
+godot/scripts/feast_view.gd:126 func say() -> void
+godot/scripts/feast_view.gd:134 func _mark() -> int
+godot/scripts/feast_view.gd:139 func _soon() -> bool
+godot/scripts/feast_view.gd:143 func _plan() -> void
+godot/scripts/feast_view.gd:178 func _begin(tid: int) -> void
+godot/scripts/feast_view.gd:192 func _who(tid: int, P: Dictionary) -> void
+godot/scripts/feast_view.gd:197 func _first(more: Array) -> void
+godot/scripts/feast_view.gd:203 func _ready_now() -> void
+godot/scripts/feast_view.gd:238 func _walker(G: Dictionary, F: Dictionary, no: int) -> Walker
+godot/scripts/feast_view.gd:253 func _walk(M: MoversView, near_sq: float) -> int
+godot/scripts/feast_view.gd:318 func _stands(w: Walker, e: Array, F: Dictionary, t: float) -> void
+godot/scripts/feast_view.gd:345 func _float(t: float) -> void
+godot/scripts/feast_view.gd:382 func _round_boats(t: float) -> void
+godot/scripts/feast_view.gd:419 static func _lantern() -> ArrayMesh
+godot/scripts/feast_view.gd:439 static func _quad() -> ArrayMesh
+godot/scripts/feast_view.gd:449 func _many(what: String, mesh: Mesh, shader: String, n: int, after: int) -> MultiMeshInstance3D
+godot/scripts/feast_view.gd:477 func _rope(ropes: Array) -> MeshInstance3D
+godot/scripts/feast_view.gd:503 func _look_boats(t: float) -> void
+godot/scripts/feast_view.gd:524 func _draw() -> void
+godot/scripts/feast_view.gd:659 func _let_go(e: Array) -> Vector3
+godot/scripts/feast_view.gd:668 static func _paper_of(k: float) -> Color
+godot/scripts/feast_view.gd:675 func _real_lights(t: float, glow: float) -> void
 ```
 
 ## godot/scripts/fertility.gd
