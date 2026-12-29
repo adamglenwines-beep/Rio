@@ -47,6 +47,7 @@ func run(main) -> void:
 	out = QA.arg("out")
 	Play.cfg["autosave"] = false
 	ok(B != null, "the buttons are there")
+	_whole(DisplayServer.get_name() == "headless")
 	await frames(20)
 	if Engine.has_meta("la_loaded"):
 		await _loaded()
@@ -258,10 +259,17 @@ func _cards() -> Array:
 
 # ---------------------------------------------------------------- pictures (a window)
 
+## In the cloud a whole picture of the sea takes many seconds: while it waits the 3D picture is a small one.
+func _whole(yes: bool) -> void:
+	m.get_viewport().scaling_3d_scale = 1.0 if yes else 0.1
+
+
 func _snap(name: String) -> void:
+	_whole(true)
 	await frames(3)
 	await RenderingServer.frame_post_draw
 	m.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, name], 0.92)
+	_whole(false)
 	print("LA picture: ", name)
 
 
