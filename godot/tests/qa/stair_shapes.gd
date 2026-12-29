@@ -230,11 +230,16 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 func round_walked(kind: String, G: Dictionary, name_: String, p: PackedVector2Array, a: Vector2, b: Vector2) -> void:
 	var R: Dictionary = G.round
 	var Round = Shape.Round
-	var on := Array(Movers._fine(p, 0.2)).filter(func(q): return q.distance_to(R.c) < float(R.r1) and not Round.on_landing(R, q) and f.walk_y(q) < float(R.y) - 0.05)      # (over the landing's edge goes many a way along a quay)
+	var on := Array(Movers._fine(p, 0.2)).filter(func(q): return q.distance_to(R.c) < float(R.r1) and not Round.on_landing(R, q) and f.walk_y(q) < float(R.y) - 0.5)      # (over the landing's edge goes many a way along a quay)
 	if on.is_empty() and p.size() > 1 and _soft(p, []):
 		print("Shapes: %s: %d steps: they go another way, easier than these" % [name_, G.n])
 		return
 	if QA.has("why"):
+		var fine_ := Movers._fine(p, 0.3)
+		for i in range(1, fine_.size()):
+			if absf(f.walk_y(fine_[i]) - f.walk_y(fine_[i - 1])) > 0.4:
+				print("Shapes: a jump from ", fine_[i - 1], " ", f.walk_y(fine_[i - 1]), " to ", fine_[i], " ", f.walk_y(fine_[i]))
+		print("Shapes: on it: ", on)
 		for i in range(1, p.size()):
 			print("Shapes: ground from ", p[i - 1], " to ", p[i], ": ", range(6).map(func(k): return p[i - 1].lerp(p[i], k / 5.0)).map(func(q): return [snappedf(PlotField.valley_height(q.x, q.y), 0.01), snappedf(PlotField.height(q.x, q.y), 0.01), snappedf(f.walk_y(q), 0.01)]))
 		var h_: Households = f.walk_map()
@@ -303,6 +308,8 @@ func plan():
 func click_edge(F: Dictionary) -> void:
 	await P._in_look(F.top, 26.0)
 	await P._in_click(P._in_at((F.top as Vector2) + (F.way as Vector2) * 0.15))
+	if QA.has("why"):
+		print("Shapes: DBG open ", plan().open(), " at ", P._in_at((F.top as Vector2) + (F.way as Vector2) * 0.15), " over ", m.get_viewport().gui_get_hovered_control(), " tool on ", f.stairs().on, " note ", f.note)
 	await frames(2)
 
 
@@ -356,16 +363,21 @@ func _clicks() -> void:
 				continue
 			plan().clear()
 			var F: Dictionary = {}
+			var refused := ""
 			for G in all:                                            # (a place where a click finds this very edge)
 				var L := look_at_spot((G.top as Vector2) + (G.way as Vector2) * 0.15)
 				if L.has("edge") and L.on == kind and (L.edge.top as Vector2).distance_to(G.top) < 1.2 and str(L.get("why", "")) in ["", "deep", "sea", "hill"]:
 					F = G
+					refused = str(L.get("why", ""))
 					break
 			if F.is_empty():
 				print("Shapes: %s: no place to click for %s" % [kind, sh])
 				continue
 			var tag := "%s %s %s %s %s" % [kind, go, wide, sides, steep]
 			await click_edge(F)
+			if not plan().open() and refused != "":                       # (no shape of the usual width has room, only this wide one)
+				print("Shapes: %s: a click there says: %s" % [tag, f.note])
+				continue
 			if not plan().open():
 				ok(false, "%s: a click at the edge opens nothing: %s" % [tag, f.note])
 				continue

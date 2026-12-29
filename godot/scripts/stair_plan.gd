@@ -91,11 +91,12 @@ func _other(F: Dictionary) -> Dictionary:
 	if not F.has("edge") or not str(F.why) in ["deep", "sea", "hill", "building", "plot", "road", "steps", "door", "bend"]:
 		return {}
 	_look()
-	for go: String in Shape.GO:
-		var G: Dictionary = t._flight(F.edge, 0.0, 0, Shape.full(pick.merged({"go": go, "wide": "normal"}, true)))
-		if not G.is_empty() and str(G.get("why", "stone")) == "stone":
-			_done()
-			return G
+	for steep: String in [str(pick.steep)] + Shape.STEEP.filter(func(k): return k != str(pick.steep)):      # (ST4: steeper or gentler ones only where none so steep as his last fit)
+		for go: String in Shape.GO:
+			var G: Dictionary = t._flight(F.edge, 0.0, 0, Shape.full(pick.merged({"go": go, "wide": "normal", "steep": steep}, true)))
+			if not G.is_empty() and str(G.get("why", "stone")) == "stone":
+				_done()
+				return G
 	_done()
 	return {}
 
@@ -319,7 +320,7 @@ func _ground_moved() -> bool:
 	if E.is_empty():
 		closes()
 		return true
-	if absf(float(E.y) - float(now.E.y)) < 0.01 and (E.top as Vector2).distance_to(now.E.top) < 0.01:
+	if absf(float(E.y) - float(now.E.y)) < 0.01 and (E.top as Vector2).distance_to(now.E.top) < (0.25 if now.kind == "new" else 0.01):      # (ST3: looked up again, a spot on a bent wall comes out a hand beside: the plan was shut the moment it opened)
 		return false
 	if now.E.has("n"):
 		E["n"] = now.E.n
