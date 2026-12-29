@@ -50,7 +50,7 @@
   "person": 3,
   "handcart_about": "HC1 (Adam, 28 Dec 2026: 'can carry 5 per trip, but not up stairs'): the hand cart of a man of the dockhouse; see handcart below. He walks as fast with it as without.",
   "handcart": 5,
-  "mule": 12,
+  "mule": 16,
   "cart": 36
  },
  "boats": {
