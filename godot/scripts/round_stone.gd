@@ -411,7 +411,9 @@ class Laying extends "res://scripts/step_laying.gd":
 		if d.length() < float(_R.r0) * 1.2:
 			var u := clampf((at.y - low) / maxf(0.1, y - low), 0.0, 1.0)
 			return [u * 0.95, at.y]
-		if d.length() > float(_R.r1) + 0.12 and Around.on_landing(_R, p) or Around.on_landing(_R, p) and at.y > y - 0.5:
+		var e := p - (_R.land[0] as Vector2)
+		var o_ := -e.dot(_R.u)
+		if o_ > -0.6 and o_ < float(_R.land[2]) + 0.2 and absf(e.dot(_R.al)) < float(_R.land[1]) + 0.2 and (at.y > y - 0.5 or d.length() > float(_R.r1) + 0.12):      # (the walls beside the landing too)
 			return [0.97, y]
 		var a := fposmod(atan2(d.dot(_R.al), d.dot(_R.u)), TAU)
 		var best := [0.97, y]
