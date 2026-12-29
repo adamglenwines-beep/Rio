@@ -1,0 +1,124 @@
+The sounds of the place (SOUND1). Every recording was given to everybody by its maker: Creative Commons Zero 1.0,
+https://creativecommons.org/publicdomain/zero/1.0/ (looked up on each sound's own page on 29 Dec 2026). No credit is asked for; the makers are
+named all the same. Cut, filtered, brought to one loudness and, where they go round, joined end to beginning by
+tools/sound/make_place_sounds.py, from the high quality previews on those pages.
+
+cove_1.ogg (121.0 to 186.5 s)
+  Adriatic Sea, Split, Croatia
+  by Iman.Media, April 8th, 2026. CC0 1.0. https://freesound.org/people/Iman.Media/sounds/849876/
+  The maker says: Audio recording of the Adriatic Sea in Split, Croatia during Spring of April. I went in the morning to the sea and used a Studio Zoom H5 field recording stereo mic and also the rode video mic pro plus together. This is how Croatia sounds right before the tourist season. Soon it will be crowded and very noisy. Croatia is a completely different experience during the off season. It's very peaceful and quiet, and then ...
+
+cove_2.ogg (121.0 to 177.0 s)
+  Sea shore Porto Koufo Greece 22min.aif
+  by eneahead, August 24th, 2019. CC0 1.0. https://freesound.org/people/eneahead/sounds/482052/
+  The maker says: XW8G+63 Porto Koufo, Toroni, Greece 22 minutes sound of waves on the gravel recorded in 2017 the Port of Koufo beach, Sithonia, Halkidiki, Chalkidiki. Having no other recording device, I used my camera, a Lumix DMC FZ62 that has good microphones and can record decent stereo wav files, without compression
+
+open_1.ogg (5.0 to 77.0 s)
+  Sea Waves Against Rocks
+  by emainta, September 3rd, 2022. CC0 1.0. https://freesound.org/people/emainta/sounds/648860/
+  The maker says: Waves of the Mediterranean sea against rocks. Cliff. Summer sea. Registered in August 2022. Light sea breeze.
+
+open_2.ogg (4.0 to 62.5 s), far_1.ogg (6.0 to 66.0 s)
+  Ambience Stereo_Mediterranean Sea_Intense Waves
+  by JORDI77RS, December 23rd, 2025. CC0 1.0. https://freesound.org/people/JORDI77RS/sounds/839941/
+  The maker says: Ambience of Mediterranean sea with intense waves in winter. Recorded in Platja Portitxol on December 2025 at 10 pm with a Zoom H5. 48khz - 24 bit.
+
+wind_1.ogg (4.0 to 78.0 s)
+  GAVDOS_Another_Dry_Wind_Pine_Trees
+  by nicotep, February 2nd, 2026. CC0 1.0. https://freesound.org/people/nicotep/sounds/843926/
+  The maker says: A moderate dry wind is blowing in a pine trees forest, making their needles tinkle. Recorded in the Gavdos island, Crete, Greece, 03/2024. Schoeps ORTF MSTC64 + SD633
+
+wind_2.ogg (20.0 to 82.0 s)
+  GAVDOS_Dry_Wind_Pine_Trees_ORTF
+  by nicotep, February 2nd, 2026. CC0 1.0. https://freesound.org/people/nicotep/sounds/843928/
+  The maker says: A moderate to strong dry wind is blowing in a pine trees forest, making their needles crackle and tinkle. Occasional bursts. Recorded in the Gavdos island, Crete, Greece, 03/2024. SchoepsORTF MSTC64 + SD633 The same recording with DPA4060 AB stereo can be found here :
+
+cicadas_1.ogg (3.5 to 35.5 s)
+  CICADAS - 8
+  by SamuelGremaud, November 11th, 2020. CC0 1.0. https://freesound.org/people/SamuelGremaud/sounds/543958/
+  The maker says: Sound of cicadas during a summer day in a village in South of France. Sound recorded with a ZOOM H4N Pro and a Rycote Mini Wind Screen. Son de cigales lors d'une journée d'été dans un village du sud de la France. Son enregistré avec un ZOOM H4N Pro et une bonnette Rycote Mini Wind Screen.
+
+cicadas_2.ogg (8.0 to 50.0 s)
+  Cicale Bolano 08-08-21.WAV
+  by nicolo.ciuffi, August 20th, 2021. CC0 1.0. https://freesound.org/people/nicolo.ciuffi/sounds/584218/
+  The maker says: Sounds of wonderful cicadas recorded in Bolano (La Spezia, Italy) in August 2021. You can hear different species of cicadas, sound of wind and sound of the small town in the distance. Recorded with a Zoom H1n (96khz /24bit). Recorded in a sunny, calm-windy afternoon. The sound was no post-processed.
+
+crickets_1.ogg (4.0 to 52.0 s)
+  night on the hills of Bologna in August
+  by roberto_passuti, August 13th, 2025. CC0 1.0. https://freesound.org/people/roberto_passuti/sounds/819558/
+  The maker says: 48KHz/32to24Bit; microphone Ambisonic NT SF1; recorder Zoom F8N Pro; field recording on August 13, 2025, at 3:00AM, in Bogna's Hills, 24Km from the city at an altitude of 690mt.
+
+crickets_2.ogg (12.0 to 46.0 s)
+  cricket.wav
+  by nicola_ariutti, August 22nd, 2023. CC0 1.0. https://freesound.org/people/nicola_ariutti/sounds/700046/
+  The maker says: 2023/08/18 at 22:21 A cricket was locked inside the barn of my country house (in the Copparo-Berra area, Ferrara, Italy). I quickly pulled out my Zoom H1n microphone, placing it about 50cm from the insect, directing the XY capsules toward it. You can clearly hear the cricket chirping and, after about 3:41 seconds, how the cricket changes its position by placing itself on axis with the microphone (the sound becomes ...
+
+people_1.ogg (1.0 to 39.0 s)
+  People Chatting in the Square of Scorrano, Puglia, Italy
+  by bassimat, July 7th, 2026. CC0 1.0. https://freesound.org/people/bassimat/sounds/861594/
+  The maker says: Field recording of people chatting and socializing in a lively Italian town square. Conversations, kids, laughs, footsteps, and the natural ambience of public life blend together to capture the authentic atmosphere of an Italian piazza. Recorded with a Zoom H1essential.
+
+people_2.ogg (6.0 to 57.0 s)
+  Medium Crowd Ambience Outdoor Talking Background Spanish STR_Zoom_H4nPro
+  by KikeVilaplana, April 7th, 2021. CC0 1.0. https://freesound.org/people/KikeVilaplana/sounds/566891/
+  The maker says: People talking in Spanish. Medium crowd size.
+
+stone_1.ogg (2.45 to 10.4 s), stone_2.ogg (13.1 to 21.2 s)
+  Stone construction work
+  by mondofred, September 8th, 2015. CC0 1.0. https://freesound.org/people/mondofred/sounds/321571/
+  The maker says: Construction work by 2 stonemasons in Matosinhos, Portugal. Stone picking in quiet urban environment. Occasional conversation between the two workers, in portuguese. Recording with 2 microphones. Left channel is an Omni and right channel is an hyper. Surrounding buildings very reflective. Recording without windmuff. 30-Second edit.
+
+stone_3.ogg (0.0 to 9.7 s), stone_4.ogg (12.1 to 16.4 s)
+  chisel in the quarry
+  by Artiom_Constantinov, January 5th, 2026. CC0 1.0. https://freesound.org/people/Artiom_Constantinov/sounds/841053/
+  The maker says: recorded in a quarry
+
+stone_5.ogg (33.6 to 37.0 s)
+  Stonemason
+  by achats57, June 14th, 2025. CC0 1.0. https://freesound.org/people/achats57/sounds/812116/
+  The maker says: Someone shaping stone in a rural area of Wales
+
+wood_1.ogg (11.4 to 19.6 s), wood_2.ogg (25.7 to 34.1 s)
+  hammer on wood - Martelo em madeira
+  by rodrigocswm, November 27th, 2018. CC0 1.0. https://freesound.org/people/rodrigocswm/sounds/449427/
+  The maker says: metal hammer beating on piece of wood. martelo de metal batendo em pedaço de madeira.
+
+wood_3.ogg (0.0 to 5.0 s)
+  Hammering on Wood_1-2.aif
+  by lucaslara, May 3rd, 2012. CC0 1.0. https://freesound.org/people/lucaslara/sounds/154465/
+  The maker says: A steel hammer going against an wooden pillar
+
+saw_1.ogg (0.3 to 7.0 s), saw_2.ogg (14.6 to 21.6 s)
+  Hand saw
+  by SoundsLikeYukon, October 20th, 2024. CC0 1.0. https://freesound.org/people/SoundsLikeYukon/sounds/760611/
+  The maker says: A hand-saw is used to cut through a small-diameter log lying on the ground. Recorded in Whitehorse, Yukon with a handheld Zoom H2n.
+
+hooves_1.ogg (5.4 to 14.2 s)
+  Horse Clip Clopping Downhill (stereo)
+  by swiftoid, March 30th, 2013. CC0 1.0. https://freesound.org/people/swiftoid/sounds/182504/
+  The maker says: A 24bit 29khz stereo recording of a horse passing from left to right as it clip-clops downhill.
+
+hooves_2.ogg (0.08 to 8.9 s)
+  Horse steps on concrete
+  by Luisa_Sanchez, June 26th, 2025. CC0 1.0. https://freesound.org/people/Luisa_Sanchez/sounds/813382/
+  The maker says: Sound of Horse steps on concrete Surfaces superficies
+
+gulls_1.ogg (6.2 to 14.2 s), gulls_2.ogg (62.4 to 71.4 s)
+  Gulls on The isles of Scilly
+  by plantmonkey, January 19th, 2017. CC0 1.0. https://freesound.org/people/plantmonkey/sounds/377107/
+  The maker says: Recording of gulls on the small island of Gue, Isles of Scilly. Uk. Species not noted. Some background noise from the atlantic ocean. Edirol R-09hr
+
+gulls_3.ogg (11.2 to 18.6 s)
+  Herring Gull 2.wav
+  by Canardo55, October 5th, 2020. CC0 1.0. https://freesound.org/people/Canardo55/sounds/538015/
+  The maker says: This sound was recorded in Scheveningen, The Netherlands. It is my tame male gull (really tame, it will sit on my lap (  ). It is answering to the calls of his mate at our roof top where they nest. The gulls visit us for at least since 2005.
+
+bell_chapel.ogg (19.72 to 28.1 s)
+  Chapel bells Pistoia Italy
+  by unxpctd, July 12th, 2025. CC0 1.0. https://freesound.org/people/unxpctd/sounds/815855/
+  The maker says: Bells of a small chapel outside of Pistoia, Italy. Recorded on Zoom H1.
+
+bell_church.ogg (54.85 to 67.0 s)
+  Noon on the Piazza del Popolo, Montalcino, Italy
+  by unxpctd, July 14th, 2025. CC0 1.0. https://freesound.org/people/unxpctd/sounds/816058/
+  The maker says: Noon at the Piazza del Popolo in Montalcino, Italy: indistinct conversations and bird sounds; the bells strike noon (12 times); then bells ring for about two minutes. Recorded with Zoom H1.
