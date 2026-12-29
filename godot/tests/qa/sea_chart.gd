@@ -140,6 +140,8 @@ func state() -> Dictionary:
 		if x == c:
 			continue
 		todo.append_array(x.get_children())
+		if x.name.begins_with("Movers_"):
+			continue                                           # (one for each step of the people's walk, shown while somebody is in that step: it changes by itself)
 		if x is Node3D:
 			var g := x as GeometryInstance3D
 			d[x.get_instance_id()] = [x.visible, g.layers if g else 0, g.cast_shadow if g else 0, g.material_override.get_instance_id() if g and g.material_override else 0, g.transparency if g else 0.0, x.process_mode]
@@ -155,6 +157,7 @@ func _play() -> void:
 	await secs(2.0)
 	await frames(50)
 	ok(c._vp != null and c._vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the sheet is ready before he zooms out, and not drawn")
+	ok(not c._trying and not c.visible and c.ships.is_empty() and c._pic.size.is_equal_approx(m.get_viewport().get_visible_rect().size) and c.towns.size() == Towns.ids().size(), "it was drawn once, unseen, and lies as if it had not been")
 	ok(c.share == 0.0 and not c.visible and not root.disable_3d, "400 m: the town, no chart")
 	var before := state()
 	# --- the wheel, a turn at a time
