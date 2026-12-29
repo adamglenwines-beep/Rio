@@ -28,7 +28,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = wpos.xz * tex_scale;
 	float deep_lod = depth_lod(hgt_tex, uv, true);
-	if (!FIRST_PASS) {                   // GROUND5: worked out once a picture, as paving.gdshader
+	if (!FIRST_PASS_GROUND) {                   // GROUND5: worked out once a picture, as paving.gdshader
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	float detail = 1.0 - smoothstep(calm_start, calm_end, dist);
 	float pfade = 1.0 - smoothstep(18.0, 45.0, dist);

@@ -47,7 +47,6 @@ uniform float bump = 0.7;            // strength of the surface relief in the li
 #define SCRUB_FAR scrub_tex
 #endif
 #define NOISE_AT(K, PLUS) textureLod(noise_tex, wp.xz * K + PLUS, max(noise_lod + log2(K), 0.0))      // (the noise is 512 dots wide)
-uniform float first_near = 8.0;      // GROUND5: nearer than so many metres the first painting (first_pass.gdshaderinc) works out the small bumps too
 // Height blending: where two kinds of ground meet, the one that stands higher at that spot
 // wins, so stones stay proud of the earth that washes round them instead of fading out.
 uniform float blend_height = 0.6;    // how much the height maps decide (0 = the old even fade)
@@ -208,11 +207,7 @@ void fragment() {
 	if (on_bank.y < 0.5 && spot.z > 0.5 && texture(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw).r > 0.5) {
 		discard;
 	}
-#ifdef DEAR_FIRST
-	if (!FIRST_PASS) {
-#else
-	if (!(FIRST_PAINTING && -VERTEX.z > first_near)) {       // HI1: in the first of the two paintings the plain direction of the shape is enough
-#endif
+	if (!FIRST_PASS_GROUND) {       // HI1: in the first of the two paintings the plain direction of the shape is enough
 	// (which copy of the noise is read where the reading stands inside an if: asked here, where every dot comes by. K = times the spot)
 	vec2 ndx = dFdx(wp.xz);
 	vec2 ndy = dFdy(wp.xz);
@@ -284,11 +279,7 @@ void fragment() {
 	vec3 lies = cross(dFdx(wp), dFdy(wp));                    // (as the triangle itself lies: wn is smoothed over a short steep face)
 	gravel *= smoothstep(0.42, 0.66, abs(lies.y) / max(length(lies), 1e-9));      // (none on a steep bank: it would be drawn out into streaks there, and loose stones roll down)
 	worn = max(worn, smoothstep(0.2, 0.55, gravel * 1.2 + (n2 - 0.5) * 0.6));
-#ifdef DEAR_COVER
-	bool open_here = true;
-#else
 	bool open_here = worn < 1.0;       // GROUND5: packed earth lies over 92 % of what is below: there the ground's own pictures count as even
-#endif
 	// each set's average colour (V1: picture_means.gdshaderinc), so the textures only add
 	// their variation and the ground keeps the overall brightness it had
 	vec3 scrub_mean = MEAN_SCRUB;

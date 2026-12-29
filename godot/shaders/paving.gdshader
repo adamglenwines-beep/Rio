@@ -92,7 +92,7 @@ void vertex() {
 
 
 void fragment() {
-	bool first = FIRST_PASS;                                     // HI1: in the first of the two paintings only the holes and the direction are asked for
+	bool first = FIRST_PASS_GROUND;                                     // HI1: in the first of the two paintings only the holes and the direction are asked for
 	// GROUND5: where there can be no hole, the first painting is done here already
 	bool holes = seam > 0.5 || (sandy > 0.5 && max(edge_uv.x, edge_uv.y) + 1.15 * sand_rise.w > 0.85) || (wear > 0.5 && edge_uv.y > 0.001);
 	vec2 uv = wpos.xz * tex_scale;
