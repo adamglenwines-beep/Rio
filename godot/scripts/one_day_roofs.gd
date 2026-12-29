@@ -1,0 +1,151 @@
+extends RefCounted
+## DAY1 (29 Dec 2026): how high everything is around somebody the camera goes with: houses to their ridge, buildings to their top, the ground and the sea. Only sums, no drawing: a map of small squares, each worked
+## out when it is first asked for. one_day_view.gd keeps the camera out of all of it.
+
+var f
+var _c := {}
+var _g := 0.5
+var _tops := {}                        # square -> [how high the ground (or the sea's crest) is, how high what stands there]
+var _near := {}                        # 8 m squares -> [[outline, top], ..]
+var _sig := 0
+var _asked := 0.0
+
+
+func _init(field) -> void:
+	f = field
+	_c = OneDay.cfg.camera
+	_g = float(_c.grid)
+	look()
+
+
+## Has something been built, pulled down or made higher? Then the map is begun again.
+func look() -> void:
+	_asked = Time.get_ticks_msec() * 0.001
+	var sum := [f.plots.houses.size(), f.services.size(), str(f._live_sig)]
+	for h in f.plots.houses:
+		sum.append(int(h.get("floors", 2)))
+	var now := hash(sum)
+	if now == _sig:
+		return
+	_sig = now
+	_tops = {}
+	_near = {}
+	for h in f.plots.houses:
+		_stands(PackedVector2Array(h.poly), float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + float(_c.roof))
+	var drawn := {}
+	for n in f.services_node.get_children():
+		if n is Node3D and n.has_meta("svc_at") and not n.is_queued_for_deletion():
+			drawn[n.get_meta("svc_at")] = n
+	for s in f.services:
+		var k := str(s.kind)
+		if s.has("site") or s.has("pools") or Towns.has_piazza(k) or k in ["quay", "pier", "breakwall", "slipway"] or not drawn.has(s.at):
+			continue
+		var b: AABB = f._drawn_box(drawn[s.at])
+		if b.size.y > 1.0:
+			_stands(PackedVector2Array(f.service_solid(s)), b.end.y + 0.1)
+
+
+func _stands(poly: PackedVector2Array, top: float) -> void:
+	if poly.size() < 3:
+		return
+	for ring in Geometry2D.offset_polygon(poly, float(_c.eaves)):
+		var box := Rect2(ring[0], Vector2.ZERO)
+		for p in ring:
+			box = box.expand(p)
+		for x in range(floori(box.position.x / 8.0), floori(box.end.x / 8.0) + 1):
+			for z in range(floori(box.position.y / 8.0), floori(box.end.y / 8.0) + 1):
+				(_near.get_or_add(Vector2i(x, z), []) as Array).append([ring, top])
+
+
+func _at(x: float, z: float) -> Vector2:
+	var k := Vector2i(roundi(x / _g), roundi(z / _g))
+	var v = _tops.get(k)
+	if v == null:
+		if _tops.size() > 60000:
+			_tops = {}
+		var p := Vector2(k) * _g
+		var top := -INF
+		for e in _near.get(Vector2i(floori(p.x / 8.0), floori(p.y / 8.0)), []):
+			if e[1] > top and Geometry2D.is_point_in_polygon(p, e[0]):
+				top = e[1]
+		v = Vector2(f.cam.clear_h(p.x, p.y), top)
+		_tops[k] = v
+	return v
+
+
+## Is this spot within a house or a building (or under its eaves)?
+func covered(p: Vector3) -> bool:
+	return _at(p.x, p.z).y > p.y
+
+
+## Is this point in a wall, a roof, a hill or the sea, or nearer to one than `by` metres?
+func inside(p: Vector3, by := 0.0) -> bool:
+	var t := _at(p.x, p.z)
+	return p.y < t.x + by + 0.25 or p.y < t.y + by                # (the ground slopes within a square)
+
+
+## How far the camera can stand back from `aim` that way before something is in between.
+func arm(aim: Vector3, yaw: float, pitch: float, dist: float) -> float:
+	var d := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, 1)
+	var clear := float(_c.clear)
+	var r := 0.8
+	var free := false                                          # (before a door the first steps are under the eaves)
+	while r < dist + clear:
+		var p := aim + d * r
+		var hit := inside(p, 0.2)
+		if hit and (free or r > 2.6):
+			return clampf(r - clear, minf(dist, float(_c.arm_least)), dist)
+		free = free or not hit
+		r += 0.45
+	return dist
+
+
+## How steep the view on `aim` has to be, from `pitch` on, so that nothing is in between, and how far off it can be: (pitch, distance). Nothing steep enough: the one that can be furthest off.
+func steep(aim: Vector3, yaw: float, pitch: float, dist: float) -> Vector2:
+	var step := deg_to_rad(float(_c.step))
+	var last := minf(pitch, deg_to_rad(float(_c.steepest)))
+	var a := pitch
+	var best := Vector2(pitch, 0.0)
+	while true:
+		var r := arm(aim, yaw, a, dist)
+		if r >= dist * 0.92:
+			return Vector2(a, dist)
+		if r > best.y + 0.5:
+			best = Vector2(a, r)
+		if a <= last:
+			return best
+		a = maxf(a - step, last)
+	return best
+
+
+## Does one see `p` from `eye`?
+func sees(eye: Vector3, p: Vector3) -> bool:
+	var far := eye.distance_to(p)
+	var d := (eye - p) / maxf(0.01, far)
+	var r := 1.2
+	while r < far:
+		var q := p + d * r
+		var t := _at(q.x, q.z)
+		if q.y < t.x - 0.2 or q.y < t.y - 2.2 and r > 1.5:         # (a roof is lower at its edge than at its ridge)
+			return false
+		if q.y > 60.0:
+			break
+		r += 0.5 if r < 40.0 else 2.0
+	return true
+
+
+## Before the door of the house or building at `p`: the nearest open spot, on the side where the lane is.
+func before(p: Vector2, field) -> Vector3:
+	var best := p
+	var bd := INF
+	for i in 16:
+		var d := Vector2.from_angle(TAU * i / 16.0)
+		var r := 0.0
+		while r < 14.0 and _at(p.x + d.x * r, p.y + d.y * r).y > -INF:
+			r += 0.5
+		var q := p + d * (r + 0.4)
+		var far: float = field.plots.lane_dist(q) + r * 0.3
+		if far < bd:
+			bd = far
+			best = q
+	return Vector3(best.x, maxf(0.0, PlotField.height(best.x, best.y)), best.y)
