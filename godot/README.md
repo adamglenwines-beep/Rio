@@ -1831,6 +1831,10 @@ A little slower than before: the second press of the Cart road tool in the big m
 - Saves were never harmed: what was being saved is written down before the point where the game stood still.
 - Check: tools/run/quit_check.sh late town270 closes the game in every way at six moments, and looks from outside how long it still lives.
 
+## v1.554 · The credits page names Adam first
+- The credits page (Menu, the © beside the music) opens with "Borgo, a game by Adam", then "Built with Claude" in the words Adam agreed to, then Claude's own ideas: the town's book, one person's day and the sound of the place.
+- Everything else on the page is as it was.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
