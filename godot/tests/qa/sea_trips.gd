@@ -295,7 +295,7 @@ func _LATE() -> void:
 			return
 		var v: Dictionary = Voyages.list[0]
 		check(v.has("lies") and str(f.note).contains("tomorrow"), "it will be there after dark, and says so (%s)" % str(f.note))
-		var day := f.day_phase()
+		var day: float = f.day_phase()
 		while f.day_phase() >= day and f.day_phase() < 0.985:
 			await _secs(2.0)
 		check(Voyages.list.size() == 1 and v.has("lies") and float(v.gone) >= float(v.lies.reach) and float(v.gone) < float(v.lies.go), "it lies off (%.0f s under way, there at %.0f, in from %.0f)" % [float(v.gone), float(v.lies.reach), float(v.lies.go)])
