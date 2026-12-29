@@ -1,6 +1,5 @@
-AT='/home/user/wt/feast1'
-DATA=''
-LIMIT=1500
+AT='/home/user/wt/faults4'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-faults4'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/feast1/tt0.log' 'godot' '--headless' '--path' 'beside/godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/test_tools.gd')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/faults4/clicks.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/faults4/clicks.sh' '--qasave=late')
