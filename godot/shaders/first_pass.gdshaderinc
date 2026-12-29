@@ -3,4 +3,5 @@
 // In the first pass the plain direction of the shape is enough. Off (the dot stays white): everything as before.
 global uniform sampler2D first_pass_dot : repeat_disable, filter_nearest;
 global uniform vec4 first_pass_eye;                          // w: nearer than so many metres everything is worked out twice after all: there the shade in the joints of a paving follows its stones
-#define FIRST_PASS (textureLod(first_pass_dot, vec2(0.5), 0.0).r < 0.5 && distance(CAMERA_POSITION_WORLD, first_pass_eye.xyz) < 0.02 && -VERTEX.z > first_pass_eye.w)
+#define FIRST_PAINTING (textureLod(first_pass_dot, vec2(0.5), 0.0).r < 0.5 && distance(CAMERA_POSITION_WORLD, first_pass_eye.xyz) < 0.02)
+#define FIRST_PASS (FIRST_PAINTING && -VERTEX.z > first_pass_eye.w)

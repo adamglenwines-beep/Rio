@@ -96,7 +96,8 @@ void fragment() {
 	// GROUND5: where there can be no hole, the first painting is done here already
 	bool holes = seam > 0.5 || (sandy > 0.5 && max(edge_uv.x, edge_uv.y) + 1.15 * sand_rise.w > 0.85) || (wear > 0.5 && edge_uv.y > 0.001);
 	vec2 uv = wpos.xz * tex_scale;
-	float map_lod = depth_lod(map_tex, uv);
+	float map_lod = depth_lod(map_tex, uv, true);
+	float noise_lod = depth_lod(noise_tex, wpos.xz, false);           // (for what is read inside an if: which copy of the noise, for the spot times 1)
 	if (!first || holes) {
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	float detail = 1.0 - smoothstep(calm_start, calm_end, dist);
@@ -208,7 +209,7 @@ void fragment() {
 	tex = mix(tex, tint * (1.0 + track_light), tr * track_smooth);                  // feet wear the stones pale and even
 	tex *= 1.0 - dirt * ed;                                                         // dirt gathers at the edge
 	if (e > 0.0 && earth_here >= 0.001) {
-		tex = mix(tex, earth_col * (0.85 + 0.3 * texture(noise_tex, wpos.xz * 0.9).r), e);
+		tex = mix(tex, earth_col * (0.85 + 0.3 * textureLod(noise_tex, wpos.xz * 0.9, max(noise_lod + log2(0.9), 0.0)).r), e);
 	}
 	vec3 ground = vec3(0.0);                                // Y3
 	if (sand > 0.0) {
@@ -216,7 +217,7 @@ void fragment() {
 	}
 	e = max(e, sand);
 	if (ed * weeds > 0.0) {
-		float grow = ed * weeds * smoothstep(0.3, 0.6, texture(noise_tex, wpos.xz * 0.37 + vec2(0.3, 0.8)).r) * max(max(m.b, e), strip * 0.6);
+		float grow = ed * weeds * smoothstep(0.3, 0.6, textureLod(noise_tex, wpos.xz * 0.37 + vec2(0.3, 0.8), max(noise_lod + log2(0.37), 0.0)).r) * max(max(m.b, e), strip * 0.6);
 		tex = mix(tex, weed_col * (0.7 + 0.6 * wn), clamp(grow, 0.0, 1.0));
 	}
 	vec3 col = mix(calm_col, tex, clamp(contrast * mix(keep_far, 1.0, detail), 0.0, 1.0));

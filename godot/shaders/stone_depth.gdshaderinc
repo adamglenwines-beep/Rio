@@ -2,11 +2,12 @@
 // As before, but looked up where it can be seen: the ray used to go down in 10 to 28 steps at every dot, each with a slow kind of look-up (textureGrad), though from 20 m the whole slide is one or two
 // dots of the picture. Now it takes two steps for each dot of the picture's copy that is in use here, and that copy is worked out once. ht's red = height.
 // Which copy of the picture a look here would use. Ask outside of every if.
-float depth_lod(sampler2D ht, vec2 uv) {
+float depth_lod(sampler2D ht, vec2 uv, bool held) {
 	vec2 dots = uv * vec2(textureSize(ht, 0));
 	vec2 dx = dFdx(dots);
 	vec2 dy = dFdy(dots);
-	return max(0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-8)), 0.0);
+	float lod = 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-8));
+	return held ? max(lod, 0.0) : lod;
 }
 
 // to_eye: x and y along the picture, z out of it. mode 1 = one look, capped; mode 2 = down the ray.
