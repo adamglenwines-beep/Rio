@@ -21,7 +21,6 @@ static func forget() -> void:
 	SaveGame.mine = ""                                        # N32: the slot this game was last saved to
 	Trades.reset()
 	Records.reset()
-	TownBook.reset()                                          # BOOK1
 	Routes.reset()
 	Voyages.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted

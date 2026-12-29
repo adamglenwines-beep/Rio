@@ -1655,7 +1655,6 @@ func _dawn_evening(tid: int) -> void:
 			if NewTime.goods().has(str(g)) and int(shp[g]) > 0 and not StockLive.has(str(g)):   # (O11 step 4: those boats took it from the stock)
 				LiveFish.ship_food(T, str(g), int(shp[g]))
 	BoatsLive.dawn(T)
-	TownBookFacts.evening(tid, T)                             # BOOK1: did a boat bring fish today?
 	FreezeLog.fine("dawn: the rest of the day", _fr)
 	FreezeLog.part("live fish: the rest of the day", _lr)
 

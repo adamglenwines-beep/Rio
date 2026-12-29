@@ -1,7 +1,7 @@
-AT='/home/user/wt/townbook'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-townbook'
-LIMIT=2820
+AT='/home/user/wt/dress'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/townbook/fresh.out' 'bash' 'tools/run/fresh_start.sh' '--pdsave=booktown' '/tmp/claude-0/s/694582732614/scratchpad/townbook/fresh.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/dress-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-dress'
+export J='4'
