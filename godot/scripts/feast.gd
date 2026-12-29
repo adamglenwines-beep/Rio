@@ -428,6 +428,7 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	for q in fams:
 		jobs.append(_family.bind(f, P, q))
 	jobs.append(func() -> void:
+		FeastLife._ready_()
 		P["set_by"] = _set_by(P)
 		P.front["hulls"] = hulls(f.feast.sea, P.front.mid, float(cfg.front.reach_m) + float(cfg.water.far[1]) + 8.0))
 	for k in int(cfg.water.most):
@@ -515,7 +516,7 @@ static func _set_by(P: Dictionary) -> Array:
 	for gi in (P.groups as Array).size():
 		var G: Dictionary = P.groups[gi]
 		var by := range((G.folk as Array).size())
-		var wants := func(F: Dictionary) -> float: return float(F.edge) - (float(cfg.life.child_first) if F.child else 0.0) + (3.0 if F.lamp else 0.0)
+		var wants := func(F: Dictionary) -> float: return float(F.edge) - (float(cfg.life.child_first) if F.child else 0.0) + (3.0 if F.lamp else 0.0) + (2.5 if FeastLife.seat(F) else 0.0)
 		by.sort_custom(func(a, b): return wants.call(G.folk[a]) < wants.call(G.folk[b]))
 		var n := int(float(W.per_family) + rnd([G.hid, G.fam, "n"]))
 		for k in mini(n, by.size()):

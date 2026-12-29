@@ -19,7 +19,7 @@ var _today := false
 var _sig := 0                          # what the plans were made from
 var _asked := false                    # and has it been asked who comes?
 var _next := {}                        # town -> the plan being made
-var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, the light they follow: its number in _lights]
+var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, the light they follow: its number in _lights, does it move quickly just now]
 var _boats: Array = []                 # [boat, foot, from which second, chance]
 var _boats_at := -1.0
 var _paper: MultiMeshInstance3D = null
@@ -216,7 +216,7 @@ func _ready_now() -> void:
 			var G: Dictionary = P.groups[gi]
 			for i in (G.folk as Array).size():
 				of[[gi, i]] = _folk.size()
-				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1])
+				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1, true])
 		var by := {}                                            # (the real lights go where most people stand)
 		for G in P.groups:
 			by[G.g] = int(by.get(G.g, 0)) + (G.folk as Array).size()
@@ -277,6 +277,7 @@ func _walk(M: MoversView, near_sq: float) -> int:
 				_stands(w, e, F, t)
 			else:
 				e[5] = -1
+				e[9] = true
 				if float(st.k) > 0.0:
 					var o := w.where.origin
 					var y := lerpf(o.y, float(F.y), float(st.k))
@@ -286,7 +287,10 @@ func _walk(M: MoversView, near_sq: float) -> int:
 						a = lerp_angle(a, atan2(F.face.x, F.face.y), float(st.turn))
 					w.where = Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * w.tall), Vector3(p.x, y, p.y))
 			M.placed(w)
-			w.every = 1 if float(st.k) > 0.0 and not stands else mini(w.every, 2)
+			if stands and not e[9]:                                # (who only looks about does it slowly: every second picture is enough, and farther off every third)
+				w.every = 2 if w.off2 < near_sq else 3
+			elif float(st.k) > 0.0:
+				w.every = 1
 			if e[5] >= 0:
 				e[3] = w.where * folk.hand(w.kind, e[5], e[6], e[7])
 			elif F.lamp:
@@ -309,6 +313,7 @@ func _walk(M: MoversView, near_sq: float) -> int:
 	return n
 
 
+const SLOW := {"stand": 1, "left": 1, "right": 1, "clasp": 1, "clasp_left": 1, "clasp_right": 1, "lamp": 1, "lamp_left": 1, "lamp_right": 1, "sit": 1, "sit_left": 1, "sit_right": 1, "sit_low": 1, "rest": 1, "rest_left": 1, "rest_right": 1}
 ## One of them at their place: what they do just now (FeastLife), and where that puts them.
 func _stands(w: Walker, e: Array, F: Dictionary, t: float) -> void:
 	var eyes := Vector2.INF
@@ -323,10 +328,12 @@ func _stands(w: Walker, e: Array, F: Dictionary, t: float) -> void:
 	w.where = Transform3D(Basis(Vector3.UP, atan2(face.x, face.y) + float(h.yaw)).scaled(Vector3.ONE * w.tall), Vector3(p.x, h.y, p.y))
 	if h.step:                                                # (those few steps: the townspeople's own walk, backwards on the way back)
 		e[5] = -1
+		e[9] = true
 		var m := fposmod(float(h.ahead) / w.stride + w.step, 1.0) * w.frames
 		w.f = int(m) % w.frames
 		w.on_ = m - floorf(m)
 		return
+	e[9] = not (h.from in SLOW and h.to in SLOW)
 	e[5] = folk.at[h.from]
 	e[6] = folk.at[h.to]
 	e[7] = h.on

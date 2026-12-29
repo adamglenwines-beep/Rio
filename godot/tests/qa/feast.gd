@@ -123,7 +123,9 @@ func _look_at(tid: int, P: Dictionary) -> int:
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
 	_lives(P)
 	for q in P.lights:
-		for t: float in [0.0, 5.0, 20.0, 60.0, 100.0]:
+		for t: float in [0.0, 5.0, 11.0, 20.0, 33.0, 47.0, 60.0, 80.0, 100.0]:
+			if float(q.t) + t > float(q.out):                      # (burnt down)
+				break
 			var p: Vector2 = Feast.light_at(q, float(q.t) + t)[0]
 			ok(f.height(p.x, p.y) < -0.1 and f.feet().deck_at(p) < -100.0, "a light is on the water: %s %.2f" % [p, f.height(p.x, p.y)])
 	if Feast.pieces(f, tid).any(func(s): return str(s.kind) == "quay"):

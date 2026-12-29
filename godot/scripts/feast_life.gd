@@ -12,6 +12,12 @@ extends RefCounted
 const HEAD := 49.0                     # degrees the head and chest turn in the postures "left" and "right" (tools/kit/people/new/evening.py)
 
 
+static var _bend := 0.0                # (read once: how() is asked for everybody who stands there in every second picture)
+static var _hold := 0.0
+static var _pace := 1.0
+static var _sit := 0.0
+
+
 static func num(k: String) -> float:
 	return float(Feast.cfg.life[k])
 
@@ -40,13 +46,21 @@ static func before(step: float) -> float:
 	return num("bend_s") + (step / num("step_ms") + 0.2 if step > 0.0 else 0.0)
 
 
+static func _ready_() -> void:
+	_bend = num("bend_s")
+	_hold = num("hold_s")
+	_pace = num("step_ms")
+	_sit = num("sit_s")
+
+
 ## The second at which they stand at their place again after they have set a light, and look about.
 static func done_at(q: Dictionary) -> float:
-	return float(q.t) + num("hold_s") + num("bend_s") + float(q.ahead) / num("step_ms") + 1.0
+	return float(q.t) + _hold + _bend + float(q.ahead) / _pace + 1.0
 
 
 ## Who does what, once it is known who stands where and who sets which light.
 static func plan(f, P: Dictionary) -> void:
+	_ready_()
 	var speed := Movers.speed_of("people")
 	var all := []                                              # [F, there, goes, busy, group]
 	for gi in (P.groups as Array).size():
@@ -92,24 +106,29 @@ static func plan(f, P: Dictionary) -> void:
 		(F.acts as Array).sort_custom(func(a, b): return a.a < b.a)
 
 
+## Would this one like to sit on the quay's edge? (Who stands right at it. They leave the lights to the others of the family, or they would hardly come to sit.)
+static func seat(F: Dictionary) -> bool:
+	return F.quay and float(F.gap) <= 0.95 and not F.lamp and Feast.rnd([F.at, "sit"]) < num("sit_quay")
+
+
 ## Some sit: on the quay's edge with their legs over it, or on the beach.
 static func _sitters(f, P: Dictionary, all: Array) -> void:
 	var n := 0
 	var by := range(all.size())
-	by.sort_custom(func(a, b): return Feast.rnd([all[a][0].at, "sits"]) < Feast.rnd([all[b][0].at, "sits"]))
+	by.sort_custom(func(a, b): return Feast.rnd([all[a][0].at, "sits"]) - float(seat(all[a][0])) < Feast.rnd([all[b][0].at, "sits"]) - float(seat(all[b][0])))
 	for i in by:
 		var F: Dictionary = all[i][0]
 		var a: float = all[i][1] + 1.0 + 6.0 * Feast.rnd([F.at, "from"])
 		if F.has("sets"):                                        # (first the light, then they sit down and look after it)
 			a = done_at(F.sets) + before(0.4) + 0.5 + 5.0 * Feast.rnd([F.at, "from"])
 		var b: float = all[i][2] - 1.5
-		if n >= int(num("sit_most")) or F.lamp or b - a < 14.0 or Feast.rnd([F.at, "sit"]) > num("sit_child" if F.child else "sit_adult"):
+		if n >= int(num("sit_most")) or F.lamp or b - a < 12.0 or not seat(F) and Feast.rnd([F.at, "sit"]) > num("sit_child" if F.child else "sit_adult"):
 			continue
 		var q := {"a": a, "b": b, "what": "rest", "ahead": 0.0, "y": F.y}
 		if F.quay:
 			var step: float = float(F.gap) - num("sit_edge") * float(F.tall)
 			var p: Vector2 = F.at + (F.out as Vector2) * step
-			if step < 0.0 or float(F.gap) > 0.95 or (P.lines as Array).any(func(l): return l.low and Vector2(l.at.x, l.at.z).distance_to(F.at + F.out * F.gap) < 0.6):
+			if step < 0.0 or float(F.gap) > 0.95 or (P.lines as Array).any(func(l): return l.low and Vector2(l.at.x, l.at.z).distance_to(F.at + F.out * F.gap) < 0.42):
 				continue
 			if all.any(func(o): return not is_same(o[0], F) and ((o[0].at as Vector2).distance_to(p) < 0.5 or o[0].has("sits") and (o[0].at as Vector2).distance_to(F.at) < 0.55)):
 				continue
@@ -205,10 +224,10 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 	var calm := 1.0                                            # (before they bend down or sit they look ahead)
 	if F.has("sets") and t < done_at(F.sets):
 		var q: Dictionary = F.sets
-		var down := num("bend_s")
-		var step := float(q.ahead) / num("step_ms")
+		var down := _bend
+		var step := float(q.ahead) / _pace
 		var a: float = float(q.t) - down - (step + 0.2 if step > 0.0 else 0.0)
-		var up: float = float(q.t) + num("hold_s")
+		var up: float = float(q.t) + _hold
 		if t > a - 0.8:
 			r.out = _soft(a - 0.8, a, t) * (1.0 - _soft(up + down + step + 0.2, up + down + step + 1.0, t))
 			calm = 1.0 - r.out
@@ -218,8 +237,8 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 				return _chain(r, base, "stoop", 2, k)
 	elif F.has("sits"):
 		var q: Dictionary = F.sits
-		var long := num("sit_s")
-		var step := float(q.ahead) / num("step_ms")
+		var long := _sit
+		var step := float(q.ahead) / _pace
 		if t > float(q.a) - step - 1.0 and t < float(q.b) + step + 1.0:
 			r.out = 1.0 if t > float(q.a) - step - 0.2 and t < float(q.b) + step + 0.2 else _soft(float(q.a) - step - 1.0, float(q.a) - step - 0.2, t) - _soft(float(q.b) + step + 0.2, float(q.b) + step + 1.0, t)
 			_goes(r, F, q, step, float(q.a) - step - 0.2, float(q.b) + 0.2, t)
