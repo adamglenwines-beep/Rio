@@ -14,6 +14,11 @@ func _forget() -> void:
 	f.feet()._led = {}
 
 
+func _sorted(L: Array) -> Array:
+	L.sort()
+	return L
+
+
 func _said() -> Dictionary:
 	var out := {}
 	for k in V.last:
@@ -26,6 +31,7 @@ func _said() -> Dictionary:
 		if not mi.has_meta("round") and mi.visible:
 			for q in mi.mesh.get_surface_count():
 				out["mesh %d" % q] = hash(mi.mesh.surface_get_arrays(q))
+	out["pills"] = str(m.get_tree().root.find_children("WhoPills", "", true, false).map(func(w): return _sorted(w.pills.keys()).map(func(k): return [k, w.pills[k].at, w.pills[k].way.can, w.pills[k].colour])))
 	out["stray"] = str(V.get_children().filter(func(n): return n is Node3D and not n.visible and not n.is_queued_for_deletion()).size())
 	return out
 
@@ -41,22 +47,25 @@ func run(main) -> void:
 	for g in QA.arg("goods", "food,fish,wood").split(","):
 		if Track.good != "": Track.stop()
 		await m.get_tree().process_frame
-		Track.toggle(g)
-		for i in 150: await m.get_tree().process_frame           # (the carriers' day ahead is worked out while a food is on show)
-		Track.stop()
 		PlotField.spread = false
+		f._live_sig = ""
+		Track.toggle(g)
+		for i in 200: await m.get_tree().process_frame           # (the carriers' day ahead is worked out while a food is on show)
+		Track.stop()
 		await m.get_tree().process_frame
 		_forget()
 		var t := Time.get_ticks_usec()
+		f._live_sig = ""                                      # (as when something was built in the pause: the carriers' plan is made again too)
 		Track.toggle(g)
 		await m.get_tree().process_frame
 		var once := (Time.get_ticks_usec() - t) / 1000.0
-		await m.get_tree().process_frame
+		for i in 200: await m.get_tree().process_frame
 		var A := _said()
 		Track.stop()
 		await m.get_tree().process_frame
 		_forget()
 		PlotField.spread = true
+		f._live_sig = ""
 		Track.toggle(g)
 		var most := 0.0
 		var made := []
@@ -74,7 +83,7 @@ func run(main) -> void:
 			n += 1
 			if at[0] < 0 and not V._badges.is_empty(): at[0] = n
 			if at[1] < 0 and not V.last.lines.is_empty(): at[1] = n
-			if n > 20 and not V._making and not V._missing and f._asked.is_empty(): break
+			if n > 20 and not V._making and not V._missing and f._asked.is_empty() and not f._looking and n > 200: break
 		at[2] = n
 		await m.get_tree().process_frame
 		var B := _said()
@@ -84,7 +93,7 @@ func run(main) -> void:
 		for k in B:
 			if not A.has(k): other.append(k)
 		bad += other.size()
-		print("Map lines: %s: %d marks, %d lines: %s | in one go %.0f ms; now the longest picture %.0f ms, the numbers after %d pictures, the first lines after %d, all after %d" % [g, V.last.marks.size(), V.last.lines.size(), "the same" if other.is_empty() else "OTHER: " + str(other), once, most, at[0], at[1], at[2]])
+		print("Map lines: %s: %d marks, %d lines, " % [g, V.last.marks.size(), V.last.lines.size()] + str(A.pills.count("porter")) + " pills: %s | in one go %.0f ms; now the longest picture %.0f ms, the numbers after %d pictures, the first lines after %d, all after %d" % ["the same" if other.is_empty() else "OTHER: " + str(other), once, most, at[0], at[1], at[2]])
 		print("Map lines: the longest was picture %d: %s" % made)
 		FreezeLog.fine_on = false
 		if not other.is_empty():

@@ -349,7 +349,9 @@ var _ways_wanted := []
 @abstract func when_known(id: String, who: Callable, then: Callable) -> void
 @abstract func ask_ways(id: String, ways: Array, then: Callable) -> void
 @abstract func late(a: Vector2, b: Vector2) -> bool
-@abstract func click_ways() -> void
+@abstract func click_ways() -> bool
+@abstract func looking_for_ways() -> bool
+@abstract func look_on() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling

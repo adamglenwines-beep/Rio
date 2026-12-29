@@ -57,10 +57,22 @@ func _make() -> void:
 	_made = field.track_view.builds
 	var now := {}
 	var ways := {}
-	for r in field.track_view.last.get("routes", []):
+	var routes: Array = field.track_view.last.get("routes", [])
+	var _fn := FreezeLog.now()
+	var look := func() -> void:
+		for r in routes:
+			if not ways.has(int(r.town)):
+				ways[int(r.town)] = CarryChoices.ways(field, int(r.town))
+	if field.soon():                                          # (tool stops: whether a cart can go each of a town's ways was looked for in one picture: up to 0.3 s on Adam's PC. Now they are looked for first, a few in each picture)
+		var missing: Array = field.ways_missing(look)
+		field.ask_ways("Pills", missing, _look_again)
+		if not missing.is_empty():
+			return
+	else:
+		look.call()
+	_fn = FreezeLog.fine("pills: ways", _fn)
+	for r in routes:
 		var tid := int(r.town)
-		if not ways.has(tid):
-			ways[tid] = CarryChoices.ways(field, tid)
 		var key := Choices.way_key(str(r.key))
 		var w = (ways[tid].get(r.good, {}) as Dictionary).get(key)
 		var id := "%d|%s|%s" % [tid, r.good, key]
@@ -89,7 +101,12 @@ func _make() -> void:
 			pills.erase(id)
 	_layer.visible = not pills.is_empty()
 	_settle = 0.8
+	FreezeLog.fine("pills: made", _fn)
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+func _look_again() -> void:
+	_made = -1
 
 
 func _process(delta: float) -> void:

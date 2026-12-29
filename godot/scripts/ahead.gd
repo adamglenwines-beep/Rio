@@ -18,7 +18,12 @@ static func C() -> Dictionary:
 
 
 func _process(delta: float) -> void:
-	f.click_ways()
+	var _fn := FreezeLog.now()
+	var busy := f.click_ways()
+	_fn = FreezeLog.fine("clicks: ways", _fn)
+	if not busy:
+		f.look_on()
+		FreezeLog.fine("in a pause: the new plan", _fn)
 	if not f.soon() or f.land != "island":
 		return
 	_t += minf(delta, 0.1)

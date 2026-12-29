@@ -28,8 +28,13 @@ func sync(delta: float) -> void:
 	_plan_look -= delta
 	if food and _plan_look <= 0.0:
 		_plan_look = float(Track.cfg.clear.move.look_s)
+		var _fl := FreezeLog.now()
 		field.live_look()                                       # (in a pause: was something built or taken away?)
-	if food and LiveFish.look_ahead(float(Track.cfg.clear.move.ahead_ms)):   # K3: the carriers' day ahead is ready: the lines may show all of it
+		FreezeLog.fine("map: anything new", _fl)
+	var _fa := FreezeLog.now()
+	var ahead := food and LiveFish.look_ahead(float(Track.cfg.clear.move.ahead_ms))
+	FreezeLog.fine("map: the carriers' day ahead", _fa)
+	if ahead:   # K3: the carriers' day ahead is ready: the lines may show all of it
 		_ways_came()
 	if _making:
 		if _now or _made_for != _what() or not field.soon():     # (something else is wanted now)
@@ -79,8 +84,8 @@ func _what() -> String:
 
 ## A little of the making, in this picture.
 func _go_on(start := Callable()) -> void:
-	var ms: Array = Track.cfg.picture_ms
-	_bits.share(Time.get_ticks_usec() + int(float(ms[1 if _shown_for == _what() and not (last.lines as Array).is_empty() else 0]) * 1000.0), start)
+	var again: bool = _shown_for == _what() and not (last.lines as Array).is_empty() or field.looking_for_ways()
+	_bits.share(Time.get_ticks_usec() + int(float(Track.cfg.picture_ms[int(again)]) * 1000.0), start)
 
 
 func _stop() -> void:
@@ -727,7 +732,9 @@ func _clear_lines(C: Dictionary, new: Dictionary, breathe: Callable) -> bool:
 	new.merge(_kept_last)
 	last = new
 	_side = []
+	_fn = FreezeLog.now()
 	_look_who_moves(true)
+	FreezeLog.fine("map: who moves", _fn)
 	if mesh.get_surface_count() > 0:
 		var mi := MeshInstance3D.new()
 		mi.name = "Lines"
