@@ -254,8 +254,5 @@ if __name__ == '__main__':
         if LOOK:
             two = np.tile(np.clip(col, 0, 1) ** (1 / 1.8), (2, 2, 1))       # (four side by side: is there a seam?)
             Image.fromarray((two * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(LOOK + '/stones.png')
-    only = [a[7:] for a in sys.argv if a.startswith('--only=')]                       # CT1: the other lands (data/lands.json) come after the four; --only=<name>: that one alone
-    names = [one['name'] for one in SEA['islands']] + list(json.load(open(G + 'data/lands.json'))['other'])
-    for number, name in enumerate(names):
-        if not only or name in only:
-            plan(name, number)
+    for number, one in enumerate(SEA['islands']):
+        plan(one['name'], number)
