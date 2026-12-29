@@ -887,8 +887,8 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   `trade_post.json`.
 - **What a town cannot make yet, it can buy (TRADE1, 29 Dec 2026).** The trading ship also sells lemons, wine, oil, pottery, clothing and
   furniture, at about three times what it pays for them, in whole coin: it helps a town through, and making it yourself pays. Nothing is bought
-  by itself. A good is sold or asked for, never both. The ship brings what was asked for less what still lies unsold in the town and what its own
-  makers can make until the next call, so bought goods never take their work. From the quay they go to the store house and from there to the stalls,
+  by itself. A good is sold or asked for, never both. The ship brings what was asked for less what still lies unsold in the town; once
+  the town has makers of its own, only what they fall short by, so bought goods never take their work. From the quay they go to the store house and from there to the stalls,
   as the town's own do; while the ship brings a good, only the families that ask for it buy it.
 - **Outposts** (v1.94): a work camp at a stone or wood resource on another island, with no town; a boat
   ferries families with no job out each morning and brings the produce home each evening (`outposts.json`).
