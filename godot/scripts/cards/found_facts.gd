@@ -141,7 +141,7 @@ static func page(f, tid: int, way: Dictionary, rows: Array) -> Dictionary:
 
 
 ## "There today, about 15:10"; with stone or timber to be carried to the quay first nobody knows when they cast off: how long they are at sea.
-static func when(_f, tid: int, P: Dictionary, way: Dictionary) -> String:
+static func when(f, tid: int, P: Dictionary, way: Dictionary) -> String:
 	if way.is_empty() or Voyages.in_order(P.boats).is_empty():
 		return ""
 	var secs := 0.0
@@ -150,6 +150,7 @@ static func when(_f, tid: int, P: Dictionary, way: Dictionary) -> String:
 	if BoatsLive.on(tid) and int(P.take.stone) + int(P.take.wood) > 0:
 		var m := maxi(10, roundi(secs / float(Coin.cfg.rent.every_seconds) * 144.0) * 10)
 		return _say("found.after") % ("%d:%02d h" % [m / 60, m % 60])
+	secs += LieOff.adds(f, -1, Coin.clock, secs)               # LH1: a place still being built has no light: a boat that is there after dusk waits for daylight
 	return "%s %s" % [_say("found.there"), SeaSpeed.there(Coin.clock, secs)]
 
 
