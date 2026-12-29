@@ -9,6 +9,7 @@ var f
 var V: OneDayView
 var bad := 0
 var good := 0
+var _beat := 0
 var day
 
 
@@ -94,6 +95,8 @@ func run(game) -> void:
 	MoversView.on = true
 	var vp: Viewport = m.get_viewport()
 	vp.scaling_3d_scale = 0.25
+	vp.disable_3d = true
+	_beats()
 	Growth.speed = "paused"
 	await _frames(60)
 	while not f._steps.is_empty(): await tree.process_frame
@@ -110,6 +113,15 @@ func run(game) -> void:
 			await _shot(s)
 	print("DAY1C clicks: %d right, %d wrong: %s" % [good, bad, "PASS" if bad == 0 else "FAIL"])
 	tree.quit(0 if bad == 0 else 1)
+
+
+## A sign of life for whoever watches the run.
+func _beats() -> void:
+	while true:
+		await m.get_tree().process_frame
+		if Time.get_ticks_msec() < _beat + 20000: continue
+		_beat = Time.get_ticks_msec()
+		print("DAY1B %.2f %d" % [f.live_hour(), Engine.get_process_frames()])
 
 
 func _until(hour: float) -> void:
@@ -242,7 +254,7 @@ func _follow(sort: String, nth := 0, tries := 4000) -> bool:
 func _pic(name: String) -> void:
 	await QA.snap(m, QA.arg("out") + "/" + name + ".jpg", 14)
 	m.get_viewport().disable_3d = true
-	print("DAY1C picture %s: %s | s %.1f pitch %.0f arm %.1f lift %.2f" % [name, V.said, V._s, rad_to_deg(V._pitch), V._arm, V._lift])
+	print("DAY1C picture %s: %s at %.2f | s %.1f pitch %.0f arm %.1f lift %.2f" % [name, V.said, f.live_hour(), V._s, rad_to_deg(V._pitch), V._arm, V._lift])
 
 
 func _shot(what: String) -> void:

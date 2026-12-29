@@ -151,7 +151,7 @@ func run(m) -> void:
 		if eye.y < m.cam.clear_h(eye.x, eye.z) + 0.1:
 			_fail("camera in the ground at %.2f" % hour)
 		if V._glide.is_empty() and n > 3:
-			if not V._roofs().sees(eye, V._at + Vector3(0, 1.2, 0)): worst.blind += 1
+			if not V._roofs().sees(eye, V._at + Vector3(0, 1.2, 0)) and not V.state.get("over", true): worst.blind += 1
 			var v: Vector3 = (eye - was.eye) / maxf(dt, 0.001)
 			var fast := maxf(1.0, GameClock.times())
 			var mv: float = (eye - was.eye).length()

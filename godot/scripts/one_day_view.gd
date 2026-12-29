@@ -236,6 +236,7 @@ func _go_to_them() -> void:
 	_goals = {}
 	_plan_for = []
 	_lift = 0.0
+	_push = Vector2.ZERO
 	_had_s = _s
 	var to := _goal(true)
 	_yaw = to[0]
@@ -585,6 +586,7 @@ var _high := 12.0                         # so far off one is over every roof ar
 var _pace := 0.7                          # metres a second they walk
 var _had_s := 0.0
 var _try := 0
+var _push := Vector2.ZERO
 
 
 func _camera(dt: float) -> void:
@@ -597,17 +599,24 @@ func _camera(dt: float) -> void:
 	_had_s = _s
 	_k = [_aim, _aim_v, _yaw, _yaw_v, _pitch, _pitch_v, _arm, _arm_v]
 	_try += 1
-	if _lift == 0.0 and _try % 2 == 0:
-		pass                                                   # (every second picture is often enough)
+	if _try % (3 if _lift == 0.0 else 2) != 0:
+		pass                                                   # (every second or third picture is often enough)
 	elif not _clear_with(_lift, best, fast):
 		_high = R.over(_at, float(c.up)) / sin(-deg_to_rad(float(c.steepest)))
 		while _lift < 1.0:
 			_lift = minf(1.0, _lift + 0.25)
 			if _clear_with(_lift, best, fast):
 				break
-	elif _lift > 0.0 and _try % 8 == 0 and _clear_with(maxf(0.0, _lift - 0.25), best, fast):
+	elif _lift > 0.0 and _try % 12 == 0 and _clear_with(maxf(0.0, _lift - 0.25), best, fast):
 		_lift = maxf(0.0, _lift - 0.25)
 	_moves(_k, _at + Vector3(0, float(c.up), 0), best, _lift, fast, dt)
+	var off := Vector2.ZERO                                    # near a wall already: gently away from it
+	if R.tight(_eye(_k), 0.3, float(c.wall)):
+		var e := R.open_by(_k[0], _k[2], _k[4], _k[6], 0.35, float(c.wall) + 0.1)
+		off = Vector2(clampf(e[0] - _k[4], -0.3, 0.0), clampf(e[1] - _k[6], -2.0, 2.0))
+	_push = _push.lerp(off, 1.0 - exp(-dt * fast / float(c.wall_s)))
+	_k[4] += _push.x * dt * fast / float(c.wall_s)
+	_k[6] += _push.y * dt * fast / float(c.wall_s)
 	_aim = _k[0]
 	_aim_v = _k[1]
 	_yaw = _k[2]
