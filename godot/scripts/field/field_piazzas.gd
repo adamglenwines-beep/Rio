@@ -185,12 +185,18 @@ func _floor_tracks(m: ShaderMaterial, s: Dictionary) -> void:
 	var gates := piazza_gates(s)
 	for g in gates:
 		arr.append(Vector4(g.x, g.y, at.x, at.y))
+	m.set_shader_parameter("track_n", arr.size())
+	while arr.size() < 6:
+		arr.append(Vector4.ZERO)
+	m.set_shader_parameter("tracks", arr)
 	var stalls := []                                            # LOOK3: people walk from stall to stall
 	for o in services:
 		if Towns.is_stall(str(o.kind)) and Towns.on_piazza(at, o.at):
 			stalls.append(o.at)
 	var ways := StoneWall.trodden(stalls, gates + [at])
-	Trodden.give(self, m, at, arr, ways)                        # GROUND5: painted once into a small picture
+	m.set_shader_parameter("way_n", ways.size())
+	ways.resize(StoneWall.WAYS_MOST)
+	m.set_shader_parameter("ways", ways)
 
 
 ## PL4: lanes changed: every piazza's worn tracks follow them.
