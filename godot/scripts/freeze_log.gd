@@ -104,8 +104,6 @@ static var _spans := []            # this frame's parts so far, as [when it bega
 ## V3 (25 Dec 2026), for the timing script tests/qa/freezes.gd only: smaller pieces than the parts above, in the game's own computing time, so
 ## that other programs on the same machine do not count. Off in play, where now() and fine() do next to nothing.
 static var fine_on := false
-static var _apart := int(ProjectSettings.get_setting("rendering/driver/threads/thread_model", 1)) == 2
-static var _linux := OS.get_name() == "Linux"
 static var fine_parts := {}
 static var usual := {}             # O4: part -> microseconds in all pictures under the limit, and how many those were
 static var usual_n := 0
@@ -113,7 +111,7 @@ static var usual_n := 0
 static func now() -> int:
 	if not fine_on:
 		return 0
-	var f := FileAccess.open("/proc/self/schedstat", FileAccess.READ) if _linux else null     # (FPS2: elsewhere there is no such file, and asking for it thirty times a picture was measured along) (Linux: how long the game's main thread has really been computing, in ns)
+	var f := FileAccess.open("/proc/self/schedstat", FileAccess.READ)     # (Linux: how long the game's main thread has really been computing, in ns)
 	return int(f.get_line().get_slice(" ", 0)) / 1000 if f != null else Time.get_ticks_usec()
 
 
@@ -161,7 +159,7 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 	_worst_ms = maxf(_worst_ms, ms)
 	_script_ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	var card_ms := 0.0                                        # the graphics card's own time (it works alongside, so it is not added to the sum)
-	if viewport.is_valid() and not _apart:                     # (FPS2: with the engine drawing on a thread of its own this question would make the two wait for each other)
+	if viewport.is_valid():
 		card_ms = RenderingServer.viewport_get_measured_render_time_gpu(viewport)
 	if ms > float(cfg.limit_ms):
 		var plist := PackedStringArray()

@@ -138,6 +138,7 @@ static func _shader() -> Shader:
 	code = code.replace("skip_vertex_transform,", "skip_vertex_transform, cull_disabled,")      # (from above one sees behind the courses that are not filled up yet)
 	_shader_ = Shader.new()
 	_shader_.code = code
+	_shader_.set_meta("made_by", ["terrace_laying", "_shader"])      # (FIRST1: how the list of data/first_draw.json gets one)
 	return _shader_
 
 

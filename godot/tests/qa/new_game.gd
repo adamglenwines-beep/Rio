@@ -11,6 +11,7 @@ const KEPT := {
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
+		"first_draw cfg", "first_draw kept", "first_draw done", "first_draw took", "first_draw _plain", "first_draw _sigs", "first_draw _mats", "first_draw _meshes", "kiln_smoke _shader_",    # (FIRST1: the programs of the graphics card stay over a new game)
 		"own_stairs cfg",    # (N5)
 		"HandCarts: _of", "HandCarts: _want", "HandCarts: _plans",    # (HC2: the drawn sack truck and its loads, made for the first one that is seen; filled anew in every picture)
 		"kept_ways _rules",    # (LD1: what the rule files are known by)

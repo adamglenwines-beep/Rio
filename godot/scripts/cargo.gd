@@ -84,16 +84,7 @@ static func pieces(model: String, cargo: Dictionary) -> Array:
 
 ## A short text that changes when what is shown must change (so the drawing rebuilds only then).
 static func signature(model: String, cargo: Dictionary) -> String:
-	var key := [model, cargo.hash()]                          # FPS2: (each boat with a load is asked in every picture; the same load is the same text)
-	if _signs.has(key):
-		return _signs[key]
 	var t := model
 	for p in pieces(model, cargo):
 		t += "|" + str(p.good)
-	if _signs.size() > 400:
-		_signs.clear()
-	_signs[key] = t
 	return t
-
-
-static var _signs := {}
