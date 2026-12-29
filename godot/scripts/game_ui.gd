@@ -1110,7 +1110,7 @@ func _fill_strip() -> void:
 				cb.expand_icon = true
 				cb.add_theme_constant_override("icon_max_width", 26)
 				cb.custom_minimum_size = Vector2(112, 0)
-				style_button(cb, field.terraces().crop == str(kind))
+				style_button(cb, field.terraces().crop == str(kind) and not field.terraces().reshape)
 			var sb := _button(strip_box, SaltTool.say("button"), wrap_tip("%s\n%s" % [SaltTool.say("tip"), Coin.price(SaltPans.KIND)]), func():      # O14
 				field.terraces().choose("salt")
 				update())
@@ -1129,8 +1129,22 @@ func _fill_strip() -> void:
 				fb.add_theme_constant_override("icon_max_width", 26)
 				fb.custom_minimum_size = Vector2(124, 0)
 				style_button(fb, field.fertility_view.layer)
-			if field.terraces().drawing():
+			var hb := _button(strip_box, TerraceTool.say("height"), wrap_tip(TerraceTool.say("height_tip")), func():      # TH1
+				field.terraces().reshape_now(not field.terraces().reshape)
+				update())
+			hb.name = "Terrace_Height"
+			hb.icon = load("res://ui/tools/height.svg")
+			hb.expand_icon = true
+			hb.add_theme_constant_override("icon_max_width", 26)
+			hb.custom_minimum_size = Vector2(112, 0)
+			style_button(hb, field.terraces().reshape)
+			if field.terraces().plans.up:                       # TH1: the round buttons are over the wall itself
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
+				if field.terraces().plans.old.is_empty():
+					_key_hint(["Backspace"], "Change its length", field.terraces().undo)
+				_key_hint(["Esc"], "Drop it", field.terraces().again)
+			elif field.terraces().drawing():
+				_key_hint(["Enter", "Right-click"], "Choose its height", field.terraces().finish)
 				_key_hint(["Backspace"], "Take the start back", field.terraces().undo)
 				_key_hint(["Esc"], "Give up", field.terraces().again)
 			else:
