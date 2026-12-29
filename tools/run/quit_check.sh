@@ -1,14 +1,14 @@
 #!/bin/bash
 # 29 Dec 2026: does the game close when it is closed early, while other processors are still at work for it? Every way out (the window's cross at once, after New game, after opening a saved game, after founding
 # a town, in the picture of a save) at several moments after the town has opened. Each has to be gone within MOST seconds (3); one that is not gone after 25 s is stopped and counts as hanging.
-#   tools/run/quit_check.sh SLOT ...      (from the repo root; WAYS="cross new load found save", ATS="0.5 3 8 hills squares line", J=2 at a time)
+#   tools/run/quit_check.sh SLOT ...      (from the repo root; WAYS="cross new load found save", ATS="0.5 3 8 hills squares line", J=2 at a time, MORE=--nohills: with the bare hills worked out instead of read)
 WAYS=${WAYS:-cross new load found save}; ATS=${ATS:-0.5 3 8 hills squares line}; MOST=${MOST:-3}; J=${J:-2}
-D=$(mktemp -d); export D MOST
+D=$(mktemp -d); export D MOST MORE
 one() {
   slot=$1; way=$2; at=$3; L=$D/$slot-$way-$at.log; H=$D/home-$slot-$way-$at
   mkdir -p "$H"; base="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Borgo Godot Test"      # (a data folder of its own: several run beside each other)
   mkdir -p "$H/godot/app_userdata/Borgo Godot Test/saves"; cp "$base/saves/$slot.save" "$H/godot/app_userdata/Borgo Godot Test/saves/" 2>/dev/null
-  XDG_DATA_HOME=$H setsid ${GODOT:-godot} --headless --path godot -- --play --plotdraw --askplots --seachart --qasave=$slot --qa=res://tests/qa/quit_early.gd --way=$way --at=$at > $L 2>&1 &
+  XDG_DATA_HOME=$H setsid ${GODOT:-godot} --headless --path godot -- --play --plotdraw --askplots --seachart --qasave=$slot --qa=res://tests/qa/quit_early.gd --way=$way --at=$at $MORE > $L 2>&1 &
   P=$!; t0=$(date +%s%3N); said=0
   while kill -0 $P 2>/dev/null; do
     sleep 0.05; now=$(date +%s%3N)
