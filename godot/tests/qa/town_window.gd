@@ -184,3 +184,190 @@ func _time() -> void:
 			await log.call("band")
 		await _until(func(): return v.eye.state == "")
 		print("WINDOWTIME plain %s band %s" % [T.plain.map(func(x): return roundi(x)), T.band.map(func(x): return roundi(x))])
+
+
+# ---- with the mouse and the keys
+
+func _shot(name: String) -> void:
+	if out == "" or DisplayServer.get_name() == "headless":
+		return
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	m.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, name], 0.92)
+
+
+func _click(c: Control) -> void:
+	await m.play("play_test")._in_click(c.get_global_rect().get_center())
+	await _frames(4)
+
+
+func _key(k: int) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(2)
+
+
+## Pictures as if taken (this renderer may not be able to): each its own colour.
+func _made(row: Dictionary, k: int) -> void:
+	for i in k:
+		var im := Image.create_empty(1440, 960, false, Image.FORMAT_RGB8)
+		im.fill(Color.from_hsv(i / 12.0, 0.5, 0.8))
+		TownWindow.add(row, Records.today + i * TownBook.per_season(), v.Eye.Art.keep(im.save_jpg_to_buffer(0.9), ProjectSettings.globalize_path(v.Eye.DIR), ".jpg", TownWindow.file_words(int(Towns.ids()[0]), Records.today + i * TownBook.per_season()) + " "))
+
+
+func _ask() -> void:
+	var tid := int(Towns.ids()[0])
+	var book = f.game_ui.book
+	TownWindow.reset()
+	await _frames(3)
+	m.get_viewport().disable_3d = out == ""
+	await _click(book.button)
+	var b: Button = v._way_in
+	_check(b != null and b.is_visible_in_tree(), "the way in is on the page of the book")
+	await _shot("book")
+	await _click(b)
+	_check(v.choosing and not book.visible and not f.game_ui.visible, "a town without a window: the opening, and nothing else")
+	var was: Transform3D = f.cam.global_transform
+	var mid: Vector2 = v.opening().get_center()
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_WHEEL_UP
+	e.pressed = true
+	e.position = mid
+	e.global_position = mid
+	Input.parse_input_event(e)
+	await _frames(20)
+	_check(f.cam.global_transform != was, "the camera goes as always in the opening")
+	await _shot("choose")
+	await _key(KEY_ESCAPE)
+	_check(not v.choosing and f.game_ui.visible and TownWindow.now(tid).is_empty(), "Esc: nothing chosen, all is back")
+	v.open(tid)
+	await _frames(8)
+	await _click(v._frame.find_child("No", true, false))
+	_check(not v.choosing and TownWindow.now(tid).is_empty(), "Not now")
+	v.open(tid)
+	await _frames(8)
+	await _click(v._frame.find_child("Yes", true, false))
+	var R := TownWindow.now(tid)
+	_check(not R.is_empty() and not v.choosing and f.game_ui.visible, "This is my window")
+	if R.is_empty():
+		return
+	_check(R.view.eye.distance_to(f.cam.global_position) < 0.05 and R.view.lens < f.cam.fov, "from where he stands, as wide as the opening")
+	await _frames(30)
+	_check(m.get_node("UI").visible == false or f.game_ui.test_open, "the test switches did not come out")
+	if not v.eye.is_processing():
+		_made(R, 7)
+	else:
+		await _until(func(): return not R.pics.is_empty())
+		_made(R, 6)
+	await _click(book.button)
+	await _click(v._way_in)
+	_check(v._album != null and v._album.visible and v.at == 6, "now it opens at the newest picture")
+	await _until(func(): return v._shown != "")
+	var rect: Rect2 = v._under.get_global_rect()
+	_check(rect == v._over.get_global_rect(), "one lies exactly on the other")
+	var cam_at: Transform3D = f.cam.global_transform
+	await _click(v._older)
+	_check(v.at == 5, "back with the arrow")
+	await _frames(4)
+	await _shot("between")
+	await _key(KEY_LEFT)
+	await _key(KEY_LEFT)
+	_check(v.at == 3 and f.cam.global_transform.is_equal_approx(cam_at), "and with the keys, and the map behind does not move")
+	_check(await _until(func(): return v._shown == str(R.pics[3].f) and v._over.modulate.a == 1.0, 5000), "it comes")
+	_check(v._under.get_global_rect() == rect and v._over.get_global_rect() == rect, "the frame stands still")
+	_check(v._date.text == TownWindow.date(int(R.pics[3].d)), "the season and the year: " + v._date.text)
+	await _shot("leaf")
+	await _key(KEY_END)
+	_check(v.at == 6 and not v._newer.visible, "the last")
+	await _key(KEY_HOME)
+	_check(v.at == 0 and not v._older.visible, "the first")
+	# a lost one: an empty sheet
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s.jpg" % [v.Eye.DIR, R.pics[2].f]))
+	v._ready_ = {}
+	await _key(KEY_RIGHT)
+	await _key(KEY_RIGHT)
+	_check(await _until(func(): return v._shown == str(R.pics[2].f), 5000), "a lost one")
+	_check(v._over.texture == v._blank, ".. is an empty sheet")
+	await _frames(20)
+	await _shot("lost")
+	# moved
+	await _click(v._move)
+	_check(v.choosing and not v._album.visible, "another window")
+	await _click(v._frame.find_child("Yes", true, false))
+	_check(TownWindow.rows(tid).size() == 2, "a new row")
+	v.open(tid)
+	await _frames(4)
+	if TownWindow.now(tid).pics.is_empty():
+		_check(v.row == 0, "it has nothing yet: the old row is shown")
+		_made(TownWindow.now(tid), 2)
+		v.open(tid)
+		await _frames(4)
+	_check(v.row == 1 and v._rows.get_child_count() == 2, "both rows are named")
+	await _click(v._rows.get_child(0))
+	_check(v.row == 0 and v.at == 6, "the old one is still there")
+	await _shot("rows")
+	await _key(KEY_ESCAPE)
+	_check(not v._album.visible and f.cam.is_processing(), "Esc closes it, and the map moves again")
+	m.get_viewport().disable_3d = false
+
+
+func _keep() -> void:
+	var tid := int(Towns.ids()[0])
+	TownWindow.reset()
+	await _frames(2)
+	TownWindow.choose(tid, v.view_now(), 9.0, Records.today)
+	_made(TownWindow.now(tid), 2)
+	var files := TownWindow.names()
+	_check(SaveGame.save(f, "9"), "saved")
+	_check(SaveGame.inside("9").begins_with("day %d, " % Records.today), "the menu reads what is in the slot: " + SaveGame.inside("9"))
+	TownWindow.reset()
+	_check(SaveGame.save(f, "10"), "and another town in another slot")
+	var before := Time.get_unix_time_from_system() + 100.0
+	v.Eye.Art.tidy("user://saves", before, "windows", "_panes")
+	var there := func(): return files.filter(func(x): return FileAccess.file_exists("%s/%s.jpg" % [v.Eye.DIR, x])).size()
+	_check(there.call() == 2, "the pictures one slot speaks of stay")
+	_check(SaveGame.load_into_statics("9") and TownWindow.names() == files, "loaded: the town has them again")
+	SaveGame.load_into_statics("10")
+	_check(TownWindow.of.is_empty(), "the other has none")
+	DirAccess.remove_absolute(SaveGame.path("9"))
+	v.Eye.Art.tidy("user://saves", before, "windows", "_panes")
+	_check(there.call() == 0, "nobody speaks of them any more: they are gone")
+	DirAccess.remove_absolute(SaveGame.path("10"))
+
+
+## Another game in the middle of a picture (PC renderer): nothing of it goes into the new one, and the lights are as they were.
+func _middle() -> void:
+	var tid := int(Towns.ids()[0])
+	m.sun_follows = true
+	_hour(10.0)
+	await _frames(5)
+	for w in ["take", "wait", "write"]:
+		TownWindow.reset()
+		await _frames(2)
+		TownWindow.choose(tid, v.view_now(), f.live_hour(), Records.today)
+		var R := TownWindow.now(tid)
+		_check(await _until(func(): return v.eye.state == w), "a picture is being taken: " + w)
+		_check(SaveGame.save(f, "9"), "saved in the middle")
+		_check(R.pics.is_empty(), ".. it has no picture yet")
+		SaveGame.load_into_statics("9")
+		await _frames(3)
+		_check(v.eye._vp == null and v.eye.state in ["", "take"], "loaded in the middle: the old picture is dropped")
+		_check(R.pics.is_empty(), ".. and in nobody's row")
+		_check(await _until(func(): return TownWindow.now(tid).pics.size() == 1), "the loaded town takes its own")
+		await _frames(2)
+		_check(v.eye._isles.is_empty() and v.eye._vp == null, "nothing is left of it")
+	DirAccess.remove_absolute(SaveGame.path("9"))
+
+
+func _closing() -> void:
+	TownWindow.reset()
+	m.sun_follows = true
+	_hour(10.0)
+	await _frames(5)
+	TownWindow.choose(int(Towns.ids()[0]), v.view_now(), f.live_hour(), Records.today)
+	var w := QA.arg("when", "take")
+	_check(await _until(func(): return v.eye.state == w), "a picture is being taken")
+	print("WINDOW: closed at %d ms while: %s" % [Time.get_ticks_msec(), v.eye.state])

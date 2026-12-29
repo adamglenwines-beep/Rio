@@ -100,7 +100,7 @@ func _look() -> void:
 	var hour: float = f.live_hour()
 	var T := TownWindow.of.keys().filter(func(t): return Towns.books.has(t) and _gone.get(t) != day)
 	var t := TownWindow.due(T, day, hour)
-	if t >= 0 and free() and m.sun_follows and absf(fposmod(m.time_h - hour + 12.0, 24.0) - 12.0) < 0.1:
+	if t >= 0 and at_rest() and m.sun_follows and absf(fposmod(m.time_h - hour + 12.0, 24.0) - 12.0) < 0.1:
 		_begin(t)
 		return
 	var s := t if t >= 0 else TownWindow.due(T, day, hour, float(C().early))
@@ -108,7 +108,7 @@ func _look() -> void:
 
 
 ## Is the town shown as it is, does everything stand, and holds nobody a tool over it?
-func free() -> bool:
+func at_rest() -> bool:
 	return Rules.needs_ground(f) in ["", "no sea"] and f.tool == "select" and f.view == "houses" and Art.all_up(f)
 
 
