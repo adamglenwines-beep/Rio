@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.567 · The light by day, two rounds further"
+const VERSION := "v1.569 · Sea monsters on the old chart"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -82,7 +82,7 @@ var _roof_now := false              # R1: build every near roof at once (picture
 func _ready() -> void:
 	if OS.has_feature("template"):
 		get_window().title = "Borgo"                          # EXE1: the project keeps its old name (Borgo Godot Test), because the folder of the saves is called after it
-	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
+	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report=") and not Lands.mine(a))   # (FR1: a report opens as he plays)
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -191,12 +191,14 @@ func _ready() -> void:
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
 	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
-	sea1_look = Island.sea_shelf()                       # SEA1: the look follows the floor at start
+	sea1_look = Island.sea_shelf() and not Lands.other()                       # SEA1: the look follows the floor at start
 	if not Engine.has_meta("sea2_set"):
 		Engine.set_meta("sea2_set", true)
 		var w2 = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 		sea2_floor = bool(w2.get("sea2", {}).get("on", false)) if w2 is Dictionary else false
 		if "--nosea2" in OS.get_cmdline_user_args():
+			sea2_floor = false
+		if Lands.other():                                    # CT1: that floor is painted for Cala
 			sea2_floor = false
 	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
@@ -218,6 +220,9 @@ func _ready() -> void:
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
+		return
+	if opening and Lands.to_open() != "" and FaultReport.asked() == "":   # CT1: a town of another land was asked for, and the game opened again for it
+		field.load_game(Lands.to_open())
 		return
 	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
@@ -613,7 +618,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or Lands.mine(a) or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtimes")):   # (28 Dec 2026: that check plays as the player does, whatever other switches it is given: with --plotdraw it timed a way of working that nobody plays with)
 		PlotField.spread = true
@@ -720,7 +725,7 @@ func _materials() -> void:
 	Origins.ready()                                      # M2: the slate roof of a town that has slate
 	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
 	# M6: the scripted checks other than the fresh-start game were written for automatic upgrades
-	var ua := OS.get_cmdline_user_args()
+	var ua := PackedStringArray(Array(OS.get_cmdline_user_args()).filter(func(a): return not Lands.mine(a)))
 	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua) and FaultReport.asked() == "":
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring

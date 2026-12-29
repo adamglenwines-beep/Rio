@@ -46,6 +46,7 @@ static func forget() -> void:
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
+	preload("res://scripts/decor.gd").reset()                  # DECO1
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
@@ -118,6 +119,7 @@ static func strip(f: PlotField) -> void:
 		f.one_day.forget()
 	if f.feast != null:                                       # FEAST1
 		f.feast.forget()
+	f.decor().forget()                                        # DECO1
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
@@ -138,8 +140,6 @@ static func strip(f: PlotField) -> void:
 	if f.is_inside_tree():
 		for wk in f.get_tree().root.find_children("Wakes", "Node3D", true, false):   # O11 step 9: the foam behind a boat that was under way: on pause it wears away no more
 			(wk as Wakes).clear()
-		for g in f.get_tree().root.find_children("Gulls", "Node3D", true, false):   # GULL1: they were behind the old town's boats
-			(g as GullsView).clear()
 	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5

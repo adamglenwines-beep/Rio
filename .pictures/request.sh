@@ -1,5 +1,7 @@
-AT='/home/user/wt/gull1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gull1'
-LIMIT=3000
+AT='/home/user/wt/feast2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/gull1/cost.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/gull1/turns.sh' '/tmp/claude-0/s/694582732614/scratchpad/gull1/cost.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/three-569-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/three-569-stories-out.log'
+export T='1500'
