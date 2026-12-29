@@ -117,9 +117,7 @@ func show_town(tid: int, jump := false) -> void:
 	if jump and jump_to.is_valid() and bool(Towns.book(tid).placed):
 		jump_to.call(Towns.book(tid).at)
 		_cam_town = tid
-	if game_ui and soon():                                    # (tool stops: the bar follows in the next pictures, a part in each)
-		game_ui.update_soon()
-	elif game_ui:
+	if game_ui:
 		game_ui.update()
 
 
