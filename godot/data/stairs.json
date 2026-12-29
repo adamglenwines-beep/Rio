@@ -58,6 +58,7 @@
    "stopped": "The old stairs stay as they are.",
    "plan": "Pick a shape beside them, then the hammer. Esc drops it.",
    "ramp": "These stairs turn on a landing: no ramp fits.",
+   "ramp_arch": "A cart does not fit under the arch: take that away first.", "pots": "Flower pots.", "lamp": "A lamp, lit at night.", "shrine": "A small shrine.", "arch": "An arch over them: 2 stone.",
    "unused": "Nothing lies below: nobody will use them."
   }},
  "show_about": "The flight under the pointer: ok = it can be built, no = it cannot, own = one that stands: red, green, blue, how solid. lift = metres over the stones.",
@@ -89,6 +90,7 @@
   "road": "The road below is in the way.",
   "steep": "The road is too steep here.",
   "works": "Still being built.",
-  "under": "Your stairs are in the way."
+  "under": "Your stairs are in the way.",
+  "no_room": "No room for it on these stairs.", "no_wall": "It needs a landing with a wall behind it.", "window": "A window or a door is in the way."
  }
 }
