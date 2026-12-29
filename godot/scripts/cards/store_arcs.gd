@@ -33,10 +33,12 @@ func _init(field, at_: Vector2) -> void:
 	add_child(_tag)
 
 
-## How far it is by the lanes, in metres.
+## How far it is by the lanes, in metres. -1: that way is not found yet, the card asks again when it is (when_known).
 func metres(p: Dictionary) -> int:
 	var k := str(p.name)
 	if not _far.has(k):
+		if f.late(p.at, at):
+			return -1
 		var w: PackedVector2Array = f.track_way(p.at, at)
 		var d := 0.0
 		for i in range(1, w.size()):
@@ -101,6 +103,8 @@ func _draw_all() -> void:
 		_face.draw_polyline(pts, Color(CardKit.col("glass"), 0.4), 9.0, true)
 		_face.draw_polyline(pts, c, 4.0, true)
 		_ring(b, c, 1.0)
+		if int(e.metres) < 0:
+			continue
 		var words := CardKit.say("store.why." + str(e.why)) if str(e.why) != "" else CardKit.say("store.metres") % int(e.metres)
 		var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		var r := Rect2(b + Vector2(-w * 0.5 - 10.0, -58.0), Vector2(w + 20.0, 28.0))
