@@ -1180,24 +1180,11 @@ func _sync_houses() -> void:
 			house_drawn[key] = {"spec": fresh[key][1], "avoid": fresh[key][2]}   # A5: what this house was built from
 			window_facts(h, key)
 		_house_stage(h, key)
-		_to_pack.append(house_nodes[key])
 	_stage_new = false
 	_stood = {}                                                # O4 (pad_fronts)
 	for h in plots.houses:
 		if house_nodes.has(h.key):
 			_stood[_uphill_id(h)] = hash([h.poly, h.floor_y])
-
-
-## FPS2: the houses whose alike parts are still to be drawn together (house_pack.gd): in each picture as many as go into 3 ms.
-var _to_pack := []
-
-
-func _pack_houses() -> void:
-	var till := Time.get_ticks_usec() + 3000
-	while not _to_pack.is_empty() and Time.get_ticks_usec() < till:
-		var house = _to_pack.pop_back()
-		if is_instance_valid(house) and not (house as Node).is_queued_for_deletion():
-			HousePack.pack(house)
 
 
 ## V11 (26 Dec 2026): tell a house's windows who lives behind them: the room, the lamps' hours, or nobody (then they stay dark). Costs nothing when

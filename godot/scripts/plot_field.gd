@@ -699,8 +699,6 @@ func _process(delta: float) -> void:
 		_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
 	_frame_time(delta)
 	_some_steps()
-	if not _to_pack.is_empty() and _steps.is_empty():
-		_pack_houses()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
 	marks_held = Input.is_key_pressed(KEY_SHIFT) and not FaultReport.asking   # N6 (FR1: not while he types a capital)
