@@ -119,6 +119,7 @@ static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary
 	var best := 360.0 / ceilf(over / rise)                             # (so many steps in one turn that there is room for a head under the upper ones)
 	var bad := {"why": "flat"}
 	var tries := []                                                    # [gap, degrees]
+	var seen := {}                                                     # gap -> the ground round about, as far as it was looked at
 	if hint > 0:                                                       # (as it was before)
 		tries.append([hint / 1000, (hint % 1000) * 0.1])
 	for g in K.gaps.size():
@@ -131,7 +132,9 @@ static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary
 			"land": [top, wide * 0.5, gap + wide], "hang": 0}
 		if float(R.rw) * float(R.da) < float(K.tread):      # (too little of each step to stand on)
 			continue
-		var F := _one(R, S, land)
+		var F := _one(R, S, land, seen.get_or_add(T[0], {}))          # (first by the ground as the other tries found it, for a shape without room asks thousands of times; then exactly)
+		if not F.has("why"):
+			F = _one(R, S, land)
 		if not F.has("why"):
 			F["n1"] = int(T[0]) * 1000 + roundi(deg * 10.0)
 			return F
@@ -140,7 +143,21 @@ static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary
 	return bad
 
 
-static func _one(R: Dictionary, S: Dictionary, land: Callable) -> Dictionary:
+## The ground so far round, at one of three distances from the middle: between two spots 10 degrees apart that are kept in `seen`.
+static func _near(R: Dictionary, a: float, i: int, land: Callable, seen: Dictionary) -> float:
+	const BY := TAU / 36.0
+	var k := floorf(a / BY)
+	var g := [0.0, 0.0]
+	for j in 2:
+		var id := posmod(int(k) + j, 36) * 3 + i
+		if not seen.has(id):
+			seen[id] = float(land.call(at(R, (k + j) * BY, [float(R.r0), float(R.rw), float(R.r1)][i])))
+		g[j] = seen[id]
+	return lerpf(g[0], g[1], a / BY - k)
+
+
+## One try. seen = {}: by the ground nearly as it is (_near); without it, exactly.
+static func _one(R: Dictionary, S: Dictionary, land: Callable, seen = null) -> Dictionary:
 	var K := C()
 	var y := float(R.y)
 	var rise := float(R.rise)
@@ -148,7 +165,7 @@ static func _one(R: Dictionary, S: Dictionary, land: Callable) -> Dictionary:
 	var n := 0
 	var low := 0.0
 	for k in range(1, int(S.most) + 1):                               # down until it stands on the ground
-		low = land.call(at(R, k * da, R.rw))
+		low = land.call(at(R, k * da, R.rw)) if seen == null else _near(R, k * da, 1, land, seen)
 		if low >= y - k * rise - 0.02:
 			n = k
 			break
@@ -158,27 +175,30 @@ static func _one(R: Dictionary, S: Dictionary, land: Callable) -> Dictionary:
 		return {"why": "flat"}
 	R.n = n
 	for k in range(1, n):                                              # does the hill stand in it, or lie too deep under it?
-		for r: float in [float(R.r0), float(R.rw), float(R.r1)]:
-			var g: float = land.call(at(R, (k - 0.5) * da, r))
+		for i in 3:
+			var g: float = land.call(at(R, (k - 0.5) * da, [float(R.r0), float(R.rw), float(R.r1)][i])) if seen == null else _near(R, (k - 0.5) * da, i, land, seen)
 			if g > y - k * rise + float(K.into):
 				return {"why": "hill"}
 			if g < y - k * rise - float(K.over):
 				return {"why": "deep"}
-	for q: Vector2 in [Vector2(-0.8, 0.3), Vector2(0.8, 0.3), Vector2(-0.8, 0.95), Vector2(0.4, 0.95)]:
-		if float(land.call((R.land[0] as Vector2) + (R.al as Vector2) * float(R.land[1]) * q.x - (R.u as Vector2) * float(R.land[2]) * q.y)) > y + 0.3:
-			return {"why": "hill"}
+	if seen == null or not seen.has("land"):                             # (the landing is the same in every try)
+		for q: Vector2 in [Vector2(-0.8, 0.3), Vector2(0.8, 0.3), Vector2(-0.8, 0.95), Vector2(0.4, 0.95)]:
+			if float(land.call((R.land[0] as Vector2) + (R.al as Vector2) * float(R.land[1]) * q.x - (R.u as Vector2) * float(R.land[2]) * q.y)) > y + 0.3:
+				return {"why": "hill"}
+		if seen != null:
+			seen["land"] = true
 	# where one steps off: out from under it on the level, and not into the wall
 	var a := n * da
 	var foot := at(R, a, R.rw)
 	var way := on(R, a)
 	var long := sqrt(maxf(0.0, pow(float(R.r1), 2.0) - pow(float(R.rw), 2.0))) + 0.12
+	if (way.dot(R.u)) > 0.15 and (foot + way * (long + float(K.free)) - (R.land[0] as Vector2)).dot(-(R.u as Vector2)) < 0.3 + 0.8 * way.dot(R.u):      # (its last step looks at the wall)
+		return {"why": "bend"}
 	for d: float in [0.3, long * 0.5, long, long + float(K.free)]:
 		for sd: float in [-0.3, 0.0, 0.3]:
 			var g: float = land.call(foot + way * d + dir(R, a) * sd)
 			if absf(g - low) > 0.2 + d * 0.33:
 				return {"why": "hill" if g > low else "deep"}
-	if (way.dot(R.u)) > 0.15 and (foot + way * (long + float(K.free)) - (R.land[0] as Vector2)).dot(-(R.u as Vector2)) < 0.3 + 0.8 * way.dot(R.u):      # (its last step looks at the wall)
-		return {"why": "bend"}
 	# room for a head, on the steps and on the way out
 	for k in range(1, n + 1):
 		for b: float in [(k - 1) * da + 0.02, k * da - 0.02]:
