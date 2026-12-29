@@ -1,0 +1,11 @@
+### Families that make food eat other food too (FOOD1, second half)
+- A family that fishes, gathers, bakes or grows lemons ate only its own food. It could never have "2 or 3 kinds of food". Now it goes to the stalls for other kinds, as other families do.
+- **You will notice first:** open the card of a fishing house. Its food row now shows two or three kinds, not only its own. In a small town that takes two days. In an old, rich save it can take up to two weeks: the larders are still full of their own food and are eaten empty first.
+- For each crate it fetches, it leaves one crate of its own to the town. When old crates of its food still lie about, it makes one less.
+- It keeps its own crate when its larder is empty, so nobody goes hungry through this. A level 1 family lives as before: it asks for one kind only.
+- Fishing houses now reach level 3 much sooner. Each then builds a tartana. That takes wood and brings tuna.
+- Well-fed families pay more tax, so coin piles up sooner. This is what you chose (A). In the test game about 27 coin a day are left over from day 80 on; before, that came about three weeks later.
+- **Delicacy** now counts when the family ate shellfish or salted fish at one of its last three sunrises. It used to be only the last one, so it came and went.
+- For us: rules in `scripts/own_food.gd`. The scripted game also says how many families have 2 and 3 kinds of food, and where the coin comes from and goes. `--freshfoodold` plays the old food rule, `--freshon=30` plays 30 days longer, `--freshkeep` keeps wood back for its boat, `--freshtry=coin/upkeep/crowd_extra=0.6` tries one other number.
+- **New check words of the scripted game:** `58293a1f5401488f25c62d0f34666ff2`, houses `ebd3939e641f066a46a5d52aa3f941d3`. With `--freshfoodold` they are still the old ones.
+- Picture: `docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg`.
