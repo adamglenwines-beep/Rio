@@ -25,7 +25,7 @@ who is not looking misses it, and that is all right.
 - **Who comes:** only families of whom nobody is out at the bell and who have no boat that fishes that night. Whoever still carries something goes on
   carrying, as on any evening. That is the honest way: the people of the evening are not taken away from any work. Porters who belong to no house
   cannot be told; they are few, and carry on too.
-- **At most 64 people a town**, and nobody who would walk longer than about a minute: they would not be home before dawn. In a big town that means
+- **About 64 people a town**, and nobody who would walk longer than about a minute: they would not be home before dawn. In a big town that means
   the houses near the harbour come and those far up the hill do not.
 - **Boats stay at their moorings.** Making them sail would touch what the rules know of them. They lie there with a lantern on the foredeck. The boats
   that fish at night go out at midnight as always, without one.
@@ -38,10 +38,28 @@ who is not looking misses it, and that is all right.
   `data/feast.json`. The book does not write of those. `--nofeast` or `on: false` switches it off.
 - **Clicking somebody there** does not take the camera along (One person's day): the people of the evening are only drawn, that tool asks the rules.
 
+- **Checks:** `tests/feast_test.gd`, a few lines in `tests/place_sound_test.gd` (the bell), and in a real town `tests/qa/feast.gd` (who stands where, a load and a new game
+  in the middle, the morning after; `--way=rules` with and without `--nofeast` for the rules; `--way=close` for closing in the middle).
+
 ## What it costs
 
-COSTS
+Measured on 29 Dec 2026 in the save `late`, with 64 people, 47 lights on the water and 53 lanterns:
+
+- **On every other day:** one comparison, 0.15 millionths of a second a picture; no mesh, no light, no walker.
+- **On the evening:** about 1 thousandth of a second a picture for the processor (lanterns 0.6, people 0.4), 8 or 9 things more to draw (of 2,167), 160,000 to
+  420,000 triangles more (the people, of 3 to 4 million). Three real lights, no shadow. Not measured on Adam's GTX 1050 Ti.
+- **To work it out:** about 0.65 s for one town on the cloud's machine, cut into 450 pieces of at most 2.5 thousandths of a second a picture; a few single pieces
+  (the first way to a new spot) took up to 30.
+- **The rules:** one day and night in `late` and in `town270` (all three towns) with the evening and without it give the same saved game, part by part, but for the time
+  it was saved. (In `town270` the kept ways come out in another order, and that they do between two runs without the evening as well.) The town's book is left
+  out of that: it has its line.
 
 ## What could be better
 
-WEAK
+- Porters and whoever still works walk past the people who stand there, as if it were any evening.
+- They stand still once they are there. Nobody sits, nobody turns to talk, nobody bends down: a light goes from the hand to the water by itself.
+- Up to 66 people come down a few lanes within a minute; near a narrow door or stair some walk close to each other or through each other.
+- Lights drift straight out, all at much the same pace; they do not push each other, nor turn with the wind, nor go round a boat that comes in at night.
+- People in the dark part of a harbour are hardly seen: only two places have a real light.
+- A lantern on a boat is only a picture on its foredeck; nobody is aboard.
+- Clicking somebody (One person's day) does not work for the people of this evening.
