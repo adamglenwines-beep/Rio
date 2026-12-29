@@ -50,6 +50,8 @@ static func mark_out(m: Dictionary) -> Dictionary:
 		o["out"] = [m.out.x, m.out.y]
 	if m.has("shape"):                                             # ST2
 		o["shape"] = m.shape
+	if m.has("now"):                                               # (TH1: the way they go while his own shape does not fit)
+		o["now"] = m.now
 	if m.has("ramp"):
 		o["ramp"] = m.ramp.merged({"at": [m.ramp.at.x, m.ramp.at.y]}, true)
 	return o
@@ -66,10 +68,11 @@ static func mark_in(e: Dictionary) -> Dictionary:
 	for k in ["at", "in", "out"]:
 		if e.has(k):
 			m[k] = Vector2(float(e[k][0]), float(e[k][1]))
-	if e.has("shape"):                                             # ST2
-		m["shape"] = {"go": str(e.shape.go), "wide": str(e.shape.wide), "sides": str(e.shape.sides)}
-		if e.shape.has("n1"):
-			m.shape["n1"] = int(e.shape.n1)
+	for k in ["shape", "now"]:                                      # ST2, TH1
+		if e.has(k):
+			m[k] = {"go": str(e[k].go), "wide": str(e[k].wide), "sides": str(e[k].sides)}
+			if e[k].has("n1"):
+				m[k]["n1"] = int(e[k].n1)
 	if e.has("ramp"):
 		m["ramp"] = (e.ramp as Dictionary).merged({"at": Vector2(float(e.ramp.at[0]), float(e.ramp.at[1]))}, true)
 	return m

@@ -282,6 +282,8 @@ func step() -> bool:
 	if key != _fits_for:
 		_fits_for = key
 		fits = {}
+		if _ground_moved():
+			return true
 	for what: String in ["go", "wide"]:
 		for k: String in (Shape.GO if what == "go" else Shape.WIDE):
 			var id := what + " " + k
@@ -303,6 +305,37 @@ func step() -> bool:
 			fits[id] = "" if why == "stone" else why
 			return false
 	return true
+
+
+## The ground under the open stairs may have changed by itself: the masons raised the terrace they lean on (TH1), or it went, and his stairs with it. They are shown where the edge is now;
+## true = there is nothing left to choose for, and it is closed.
+func _ground_moved() -> bool:
+	var E := {}
+	if now.kind == "own":
+		if Own.made.any(func(o): return is_same(o, now.m)):
+			E = t.edge_of(now.m)
+	elif now.E.on in ["lane", "terrace"]:
+		E = t._resolve({"on": now.E.on, "at": now.E.top, "in": now.E.way})
+	else:
+		return false
+	if E.is_empty():
+		closes()
+		return true
+	if absf(float(E.y) - float(now.E.y)) < 0.01 and (E.top as Vector2).distance_to(now.E.top) < 0.01:
+		return false
+	if now.E.has("n"):
+		E["n"] = now.E.n
+	now.E = E
+	var F := _standing() if now.kind == "own" and same(now.sh) else _fit(now.sh)
+	if F.is_empty() or str(F.get("why", "stone")) != "stone":
+		if now.kind == "new":
+			closes()
+			return true
+		now.sh = t.shape_of(now.m)
+		F = _standing()
+	now.F = F
+	(func(): if open(): _show()).call_deferred()                    # (its pictures too: another number of steps is another price)
+	return false
 
 
 # ------------------------------------------------------------------ what is seen

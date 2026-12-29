@@ -1517,6 +1517,7 @@ func drop_half_done() -> void:
 	quays().drop()                                            # Q1
 	terraces().drop()                                         # K7
 	gaps().closes()                                           # N14, N15
+	stairs().plan.close()                                     # ST2: (one plan at a time: a terrace's and that of his stairs are never open together)
 	wall_pts = []
 	wall_bent = []
 	wall_tint = []

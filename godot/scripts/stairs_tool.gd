@@ -108,12 +108,130 @@ func _at_quay(s: Dictionary, m: Dictionary) -> Dictionary:
 
 
 func _on_land(m: Dictionary) -> Dictionary:
-	var E := edge_of(m) if shaped(m) else _resolve(m)
+	return _land_from(edge_of(m) if shaped(m) else _resolve(m), m)
+
+
+## His flight as it is from this edge.
+func _land_from(E: Dictionary, m: Dictionary) -> Dictionary:
 	if E.is_empty():
 		return {}
+	if m.has("now"):
+		var out: Vector2 = m.get("out", m["in"])
+		return _shape_at(E, out, m.now) if not plain(E.on, m.now) else _turned(E.top, out, out.orthogonal() * Shape.hand(str(m.now.go)), E.y, f.quays().land_y)
 	if shaped(m):
 		return _shape_at(E, m.out, m.shape)
 	return _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y)
+
+
+# ------------------------------------------------------------------ the terrace they lean on is made higher or lower (TH1)
+# They go up and down with it, step by step as the masons pass. Where his shape no longer reaches the ground they go another way, as wide and with the same sides (mark "now"), and back to
+# his own as soon as that fits again. Only where no way is left do they go, with half their stone; the terrace's plan says both beforehand (terrace_plan.gd words()).
+
+var _edges_were := {}                      # the head of one of his at a terrace -> [the edge's height, its spot]
+var _grew_for := -1
+
+## In every picture (terrace_view.gd): has the ground of a terrace moved since the last one?
+func grew() -> void:
+	if _grew_for == Terraces.version:
+		return
+	_grew_for = Terraces.version
+	var being: Array = Works.list.filter(func(w): return w.what == "stairs").map(func(w): return w.m)
+	var were := _edges_were
+	_edges_were = {}
+	var moved := false
+	var gone := false                                              # (the terrace was pulled down, or taken back)
+	for m in Own.made + being:
+		if m.on != "terrace":
+			continue
+		var E := edge_of(m)
+		var is_ := [snappedf(E.y, 0.01), E.top] if not E.is_empty() else []
+		_edges_were[m.at] = is_
+		if were.get(m.at, is_) == is_ and not is_.is_empty():
+			continue
+		moved = true
+		gone = gone or is_.is_empty()
+		if m.has("ramp"):
+			_stands(m)                                                  # (a ramp that no longer fits is steps again)
+		refit(m)
+	if gone:
+		tidy()
+	if moved:
+		draw()
+		works.tidy()
+
+
+## Does one of his at a terrace need another way to go, or can it have its own again? True = something changed.
+func refit(m: Dictionary) -> bool:
+	if m.on != "terrace" or m.has("ramp"):
+		return false
+	var was: Dictionary = m.get("now", {})
+	var heads := []
+	for F in _ground:
+		if F.own.at == m.at:
+			heads.append_array(Shape.parts(F).map(func(p): return p.top))
+	m.erase("now")
+	var E := edge_of(m)
+	if not E.is_empty() and _land_from(E, m).has("why"):
+		var to := _other_way(E, m, heads, Works.of_mark(m))
+		if not to.is_empty():
+			m["now"] = to
+	if was.hash() == (m.get("now", {}) as Dictionary).hash():
+		return false
+	Ramps.version += 1
+	return true
+
+
+## A shape for this flight of his at an edge where his own does not reach the ground: {} = there is none.
+func _other_way(E: Dictionary, m: Dictionary, heads: Array, being: Dictionary) -> Dictionary:
+	var e := E.duplicate()
+	e["way"] = m.get("out", m["in"])
+	e["of"] = {}                                                   # (the masons are still at this very wall)
+	var his := shape_of(m)
+	var side := "right" if str(his.go).ends_with("right") else "left"
+	var gos: Array = Shape.GO.filter(func(g): return str(g).ends_with(side)) + Shape.GO.filter(func(g): return not str(g).ends_with(side))
+	var kept := [plan.skip, works.but, _rec_kept]
+	plan.skip = plan.skip + heads
+	works.but = being
+	_near_for = 0                                                  # (what was gathered before counts that one as in the way)
+	_rec_kept = f.meets()
+	_about = e.top
+	var out := {}
+	for wide in ([his.wide, "normal", "narrow"] if his.wide == "grand" else [his.wide, "narrow"]):
+		for go: String in gos:
+			var F := _flight(e, 0.0, 0, {"go": go, "wide": wide, "sides": his.sides}) if out.is_empty() else {}
+			if not F.is_empty() and str(F.get("why", "stone")) == "stone":
+				out = (F.get("shape", F.get("look")) as Dictionary).duplicate()
+	plan.skip = kept[0]
+	works.but = kept[1]
+	_near_for = 0
+	_rec_kept = kept[2]
+	return out
+
+
+## If the terrace `old` were as this plan of its height says: [how many of his flights there would go another way, how many could not stay].
+func if_as(plan_: Dictionary, old: Dictionary) -> Array:
+	var out := [0, 0]
+	var mine := []
+	for m in Own.made:
+		if m.on == "terrace" and not m.has("ramp"):
+			var E := edge_of(m)
+			if not E.is_empty() and is_same(E.of, old):
+				mine.append([m, on_ground().filter(func(F): return is_same(F.own, m))])
+	if mine.is_empty():
+		return out
+	f.meets()                                                      # (asked before the ground is another one for a moment)
+	Terraces.as_if(plan_, old, func(w: Dictionary) -> void:
+		w["instead"] = old.id                                         # (its edge, not the old one's)
+		for q in mine:
+			var bare: Dictionary = q[0].duplicate()
+			bare.erase("now")
+			var E := edge_of(bare)
+			if E.is_empty() or _land_from(E, bare).has("why"):
+				var heads := []
+				for F in q[1]:
+					heads.append_array(Shape.parts(F).map(func(p): return p.top))
+				out[1 if E.is_empty() or _other_way(E, bare, heads, Works.of_mark(q[0])).is_empty() else 0] += 1)
+	return out
 
 
 ## ST2: the edge a flight of his stands at, as it is now, as _edges() gives one: {"on", "top", "way" (out), "y", "of", "far", ("n")}, or {}.
@@ -163,6 +281,8 @@ static func plain(on_: String, sh: Dictionary) -> bool:
 
 ## The shape of one of his that stands.
 func shape_of(m: Dictionary) -> Dictionary:
+	if m.has("now"):
+		return m.now
 	if shaped(m):
 		return m.shape
 	var sh := Shape.usual()
@@ -286,7 +406,7 @@ func ramps() -> Array:
 
 ## The ramp a flight of his becomes, or is (how = its numbers), or {"why"}: what the player is told.
 func _ramp_of(m: Dictionary, how: Dictionary, others: Array) -> Dictionary:
-	if shaped(m) and Shape.turns(str(m.shape.go)):                  # ST2
+	if Shape.turns(str(shape_of(m).go)):                            # ST2
 		return {"why": Shape.cfg().words.ramp}
 	var E := _quay_edge(m) if m.on == "quay" else edge_of(m)
 	if E.is_empty():
@@ -573,7 +693,7 @@ func tidy() -> void:
 		return
 	var back := 0
 	for m in Own.made.duplicate():
-		if not _stands(m):
+		if not _stands(m) and not (refit(m) and _stands(m)):
 			back += _give_back(m, float(Own.cfg.back))
 			Own.drop(m)
 			last = last.filter(func(o): return not is_same(o, m))
@@ -1387,6 +1507,7 @@ func seen_new() -> void:
 ## A new game: nothing of the old one stays.
 func clear() -> void:
 	plan.clear()
+	_edges_were = {}
 	no_trees = []
 	seen_new()
 	works.clear()

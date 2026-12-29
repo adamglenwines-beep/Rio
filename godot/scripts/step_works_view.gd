@@ -260,6 +260,8 @@ func _fits() -> void:
 	for w in Works.list.duplicate():
 		but = w
 		if w.what == "stairs":
+			f.stairs().refit(w.m)                                         # (TH1)
+			but = w
 			var F: Dictionary = f.stairs().again(w.m)
 			if w.has("own") and not Own.made.any(func(o): return is_same(o, w.own)):      # (ST2: the old ones went with their ground, and their stone came back there)
 				F = {}

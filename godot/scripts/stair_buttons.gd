@@ -135,6 +135,8 @@ func _process(_dt: float) -> void:
 	for i in int(Shape.cfg().panel.steps):
 		if plan.step():
 			break
+	if not plan.open():                                            # (what they leant on has gone)
+		return
 	var key: int = plan.fits.hash()
 	if key != _seen:
 		_seen = key
