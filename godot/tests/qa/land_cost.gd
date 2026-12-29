@@ -1,7 +1,7 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## CT1: what the bare home ground costs to draw, the same three heights over the harbour: run it on two lands, taking turns, and compare.
-##   ... -- --play --plotdraw --askplots [--land=vernazza] --qasave=fresh --qa=res://tests/qa/land_cost.gd
+##   ... -- --play --plotdraw --askplots [--land=vernazza] --qa=res://tests/qa/land_cost.gd
 
 func run(m) -> void:
 	QA.prep(m, 10.5)
