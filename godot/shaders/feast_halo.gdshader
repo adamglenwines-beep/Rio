@@ -11,9 +11,11 @@ void vertex() {
 	vec3 at = (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0)).xyz;
 	float away = length(at);
 	float s = max(size * 0.5, away * far);
-	at += normalize(-at) * 0.16;                 // in front of the paper it belongs to
 	VERTEX = at + vec3(UV * 2.0 - 1.0, 0.0) * s;
 	NORMAL = vec3(0.0, 0.0, 1.0);
+	vec4 c = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
+	vec4 n = PROJECTION_MATRIX * vec4(VERTEX + normalize(-at) * min(s * 1.6, 0.8), 1.0);
+	POSITION = vec4(c.xy, n.z / n.w * c.w, c.w);  // in front of the paper it belongs to, and not cut off by the water it lies on
 	how = INSTANCE_CUSTOM.r * (0.93 + 0.07 * sin(now * 7.3 + INSTANCE_CUSTOM.g * 40.0)) * (1.0 + 0.8 * smoothstep(60.0, 220.0, away));
 }
 

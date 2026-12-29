@@ -95,7 +95,7 @@ func _mark() -> int:
 
 ## Where they stand, the lanterns and the ways are worked out when the day begins; who comes only shortly before the bell, for only then it can be told who is out.
 func _soon() -> bool:
-	return Coin.clock > Feast.bell() - 9.0
+	return Coin.clock > Feast.bell() + float(Feast.cfg.times.asked)
 
 
 func _plan() -> void:
@@ -174,6 +174,11 @@ func _ready_now() -> void:
 			for i in (G.folk as Array).size():
 				of[[gi, i]] = _folk.size()
 				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false])
+		var by := {}                                            # (the real lights go where most people stand)
+		for G in P.groups:
+			by[G.g] = int(by.get(G.g, 0)) + (G.folk as Array).size()
+		P["bright"] = by.keys()
+		(P.bright as Array).sort_custom(func(a, b): return by[a] > by[b])
 		for q in P.lights:
 			_lights.append([q, _folk[of[q.who]], 0.0, 0.0])
 		for q in P.lines:
@@ -521,7 +526,7 @@ func _real_lights(t: float, glow: float) -> void:
 		var how := 0.0
 		var at := Vector3.ZERO
 		if i < _lamps.size() - 1:
-			var g: Array = best.front.gathers
+			var g: Array = best.get("bright", [])
 			if i < g.size():
 				var p: Vector2 = g[i]
 				at = Vector3(p.x, maxf(0.0, field.height(p.x, p.y)) + float(L.lamp_high), p.y)

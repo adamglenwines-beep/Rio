@@ -111,7 +111,8 @@ func _look_at(tid: int, P: Dictionary) -> int:
 			ok(not FootWays._in_walls(p, things, 0.2), "nobody stands in a wall: %s" % p)
 			ok(not f.quays().at(p, 0.0).is_empty() if F.quay else f.height(p.x, p.y) > 0.05, "nobody stands in the water: %s %.2f" % [p, f.height(p.x, p.y)])
 			OnQuay.ready()
-			for q in f.quays().at(p, 0.0):
+			var q: Dictionary = f.quays().at(p, 0.0)
+			if not q.is_empty():
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
 	for q in P.lights:
 		for t: float in [0.0, 5.0, 20.0, 60.0, 100.0]:
@@ -120,6 +121,7 @@ func _look_at(tid: int, P: Dictionary) -> int:
 	if Feast.pieces(f, tid).any(func(s): return str(s.kind) == "quay"):
 		ok(P.front.spots.any(func(s): return s.quay), "there is room to stand on the quay")
 	ok(P.front.mid == Vector2.INF or P.lines.any(func(q): return q.low) or Feast.pieces(f, tid).is_empty(), "lanterns along the quay, the dock or the pier")
+	ok(P.lines.all(func(q): return q.has("up") and q.has("t")), "every lantern knows when it is hung up and when it is lit")
 	if n > 0:
 		ok(not P.lights.is_empty(), "somebody sets a light on the water")
 		ok(Feast.bell_hour(tid) > 19.0, "and the bell rings once more")
