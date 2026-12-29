@@ -71,5 +71,5 @@
  "camera": {"dist": 11.0, "nearest": 6.0, "farthest": 45.0, "pitch": -26.0, "up": 1.15, "ahead_m": 6.0, "behind_m": 1.0, "aim_s": 0.35, "yaw_s": 1.2, "yaw_most": 38.0, "steep_s": 1.4, "flat_s": 2.6, "arm_in_s": 0.6, "arm_out_s": 1.2,
   "arm_least": 2.2, "step": 6.0, "steepest": -80.0, "sides": [25, -25, 50, -50], "good": 0.75, "tries_s": 7.0, "tries": 22, "lifts": [0.0, 0.25, 0.5, 1.0, 0.75, -0.5], "wall": 0.7, "wall_s": 0.35, "plan_ahead": 5, "plan_behind": 2, "grid": 0.3, "eaves": 0.2, "roof": 2.6, "clear": 0.5, "glide": [1.8, 4.0, 22.0], "fast": 4.0, "gone_far": 12.0},
  "line_about": "The line at the foot of the picture and the rows over it: sizes of the letters, how far over the lower edge, how dark the ground behind the words (0 to 1), seconds in which one line gives way to the next.",
- "line": {"font": "Georgia, Liberation Serif, Noto Serif, DejaVu Serif, serif", "text": 21, "row": 14, "over": 138, "dark": 0.5, "changes_s": 0.35}
+ "line": {"font": "Georgia, Liberation Serif, Noto Serif, DejaVu Serif, serif", "text": 21, "row": 14, "over": 138, "dark": 0.68, "changes_s": 0.35}
 }

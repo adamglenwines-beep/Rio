@@ -737,7 +737,7 @@ func _draw_words() -> void:
 	var most := int(OneDay.cfg.rows_most)
 	for r in rows.slice(maxi(0, rows.size() - most)):
 		var h := fposmod(float(r[0]) + 0.0001, 24.0)
-		var l := _label("%02d:%02d   %s" % [int(h), int(fmod(h, 1.0) * 60.0), r[1]], int(OneDay.cfg.line.row), GameUI.col("quiet"))
+		var l := _label("%02d:%02d   %s" % [int(h), int(fmod(h, 1.0) * 60.0), r[1]], int(OneDay.cfg.line.row), GameUI.col("text").darkened(0.12))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT        # (the hours under each other)
 		_list.add_child(l)
 	_list.visible = not rows.is_empty()
