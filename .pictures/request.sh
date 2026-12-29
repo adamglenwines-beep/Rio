@@ -1,6 +1,6 @@
-AT='/home/user/wt/exe'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-exe'
-LIMIT=2400
+AT='/home/user/wt/book3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-book3'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/exe-far2/out.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/exe-far2/run.sh' '/tmp/claude-0/s/694582732614/scratchpad/exe-far2/sizes.py' '--qasave=late')
-export QUIET='1000'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/book3/c-cold.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '20' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/book3/shots.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/book3/shotc' '--only=well,town')
+export QUIET='900'
