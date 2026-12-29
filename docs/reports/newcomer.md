@@ -27,6 +27,7 @@ Also: "14 firewood: enough" while families are cold; "Wood 0" at the top and "th
 | Help texts lie over other text; messages cover buttons | 4 |
 | "Effort", "(placeholder)", "Test tools", "12 of 10 prosperous", a "week" that is one day, the "?" and "Cap" box | 2 to 4 |
 | On a slope the plot's corner lands higher than the click | 2 |
+| Dark black strips under the houses on the lower side | 1 said so; also in another's pictures |
 | A click on a card misses, the next one buys something else (30 coin lost) | 1, the impatient one |
 
 ## What they loved
@@ -34,7 +35,7 @@ The windows at night, the sea, houses going up, drawing plots ("as easy as in Ma
 
 ## How far to trust this
 - Agents know how such games work. Where they got stuck, people will too. Where they did not, that proves little.
-- They saw still pictures from a simpler renderer: nothing here says anything about sound, smoothness or fun. Missed clicks may come from the test set-up. (Black strips under houses, which one of them saw, do: they are not there in the real game.)
+- They saw still pictures from a simpler renderer: nothing here says anything about sound, smoothness or fun. Missed clicks and the black strips may come from the test set-up.
 - One more run ended after 36 seconds, because the machine here ran out of memory. It met number 1 as well, and is not counted.
 - **Still better: one real person who has never seen Borgo, and you watching for 20 minutes without a word.**
 

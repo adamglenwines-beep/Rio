@@ -865,8 +865,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 				TradePost.change_import(post, g, 1)
 				_fill_service_popup(s))
 			more.name = "ImportMore_" + str(g)
-	var other_tab: bool = soon() and picker_box.find_child("WellCard", true, false) != null      # (tool stops: what is on a tab that is not open is not made: a press on its tab fills the card anew)
-	if Towns.is_well(str(s.kind)) and not s.has("site") and not (other_tab and well_tab != 1):   # G8: spend a development point
+	if Towns.is_well(str(s.kind)) and not s.has("site"):   # G8: spend a development point
 		var tb := Towns.book(int(s.get("town", 0)))
 		for pk in Towns.cfg.perks.list:
 			var held: bool = (tb.get("perks", []) as Array).has(pk.id)
@@ -973,17 +972,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 				picker_box.remove_child(c)
 				part.add_child(c)
 		var parts := [wc.get_node("TownPart")]                     # the tabs, in the order of well_words.tabs; a part that is not there has null
-		var has_part := part.get_child_count() > 0 or other_tab and well_tab != 1 and (Towns.cfg.perks.list as Array).any(func(pk) -> bool: return (Towns.book(int(s.get("town", 0))).get("perks", []) as Array).has(pk.id) or int(Towns.book(int(s.get("town", 0))).get("points", 0)) >= 1)
-		parts.append(part if has_part else null)
+		parts.append(part if part.get_child_count() > 0 else null)
 		var mpart: VBoxContainer = null
 		if Market.on and not s.has("site"):            # A1: the Market tab: the most each good may sell in a day
 			mpart = VBoxContainer.new()
 			mpart.name = "MarketPart"
 			mpart.add_theme_constant_override("separation", 6)
-			if not other_tab or well_tab == 2:
-				HouseCard.market(self, int(s.get("town", 0)), mpart, func():
-					refresh(false)                                      # the town's day is worked out again with the new cap
-					_fill_service_popup(s))
+			HouseCard.market(self, int(s.get("town", 0)), mpart, func():
+				refresh(false)                                      # the town's day is worked out again with the new cap
+				_fill_service_popup(s))
 			wc.add_child(mpart)
 		parts.append(mpart)
 		var bpart: VBoxContainer = null
@@ -993,8 +990,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		parts.append(bpart)
 		if parts[well_tab if well_tab < parts.size() else 0] == null:
 			well_tab = 0
-		if has_part or mpart != null or bpart != null:
-			if has_part:
+		if part.get_child_count() > 0 or mpart != null or bpart != null:
+			if part.get_child_count() > 0:
 				wc.add_child(part)
 			var tabs := HBoxContainer.new()
 			tabs.name = "Tabs"
@@ -1237,9 +1234,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 				two = str(P.own_catch)
 			else:
 				two = str(P.no_stall)
-				if WhyGo.new_here(LT, fk) and services.any(func(s): return int(s.get("town", 0)) == tid and HomeFacts.kinds_for("food", "").has(str(s.kind))):   # WHY2: there is one: they came after the day's shopping was planned
-					WhyGo.ready()
-					two = str(WhyGo.cfg.words.new)
 			blk.lines.append({"who": str(P.shopper), "words": two, "walk": two_walk, "more": more})
 			var ate := str((LT.get("ate_food", {}) as Dictionary).get(fk, "")).replace("_", " ")
 			if ate == "" and (LT.get("fed", {}) as Dictionary).has(fk):
@@ -1290,28 +1284,12 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})
 	for y in trade_by.get(tid, trade).get("why", []):          # K7: why he stands idle, if he does
 		if str(y.get("id", "")) == id and str(y.get("reason", "")) == "enough":   # O8, O9: the town holds enough: they rest
-			var lies := rest_words(y, tid)                         # WHY2: "14 firewood in town: enough" was not true while families froze for want of a wood store
-			if not lies.is_empty():
-				fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(lies.words), "go": lies.go})
-				break
 			fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
 			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
 			break
 	return {"people": people, "function": fn, "facts": house_facts(h)}
-
-
-## WHY2: a maker rests because the town holds enough of what he makes, but nothing in the town sells it, so it only lies here: {"words", "go"}; {} = it is as it says.
-func rest_words(y: Dictionary, tid: int) -> Dictionary:
-	var kinds := HomeFacts.kinds_for("", str(y.good))
-	if kinds.is_empty() or services.any(func(s): return int(s.get("town", 0)) == tid and kinds.has(str(s.kind)) and not s.has("site")):
-		return {}
-	WhyGo.ready()
-	var k := WhyGo.seller(self, "", str(y.good))
-	if k == "":
-		return {}
-	return {"words": str(WhyGo.cfg.rests.door) % [int(y.get("held", 0)), str(y.get("name", y.good)), WhyGo.place_name(k)], "go": {"do": "place", "kind": k, "at": null} if service_order().has(k) else {}}
 
 
 ## House card run HC1: the walking effort between two spots, along the lanes where they join them (as the tracking
