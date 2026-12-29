@@ -912,13 +912,6 @@ func _heights(y: PackedFloat32Array, at: PackedVector2Array, ways: Array) -> voi
 					even = absf((a - before) - (b - a)) < 0.06 * half and absf((after - b) - (b - a)) < 0.06 * half and (absf(a - b) > 0.04 or absf(before - after) < 0.12)
 				y[row[i]] = (a + b) * 0.5 if even else maxf(0.0, field.walk_y(at[row[i]]))
 			apart = half
-	for R in field._walk_rounds:                                 # ST3: round a spiral on the turn it is on, not on the highest
-		for w in ways:
-			var last := NAN
-			for i: int in w.i:
-				var on := preload("res://scripts/stair_round.gd").height(R[1], at[i], last, func(p): return field._pave_y(p)) if (R[0] as Rect2).has_point(at[i]) else NAN
-				y[i] = on if not is_nan(on) else y[i]
-				last = y[i]
 
 
 ## Is a quay, a piazza or a pier so near that its edge could be here? (A quick look; elsewhere nobody needs to feel round for one.)
