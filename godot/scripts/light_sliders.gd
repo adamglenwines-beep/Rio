@@ -21,6 +21,7 @@ var _keep: Button
 var _new := false                          # something moved: the light is set once a picture, however often the mouse says so
 var _held := {}                            # the sun as it was before it was held at noon
 var _drag := false                         # he has a slider in hand: the hour may not change the set under it
+var _aside := false                        # out of the way of the open Test tools
 var _busy := false                         # the pictures are being taken
 
 
@@ -94,14 +95,21 @@ func close() -> void:
 		LightSet.write()
 
 
-## The Test tools opened beside the panel: where there is no room for both it would lie over their buttons (Dusk), so it closes, as they close for it.
+## The Test tools open: where there is no room for both, the panel would lie over their buttons (Dusk). It steps aside until they are closed; a sun it holds stays held.
 func _one_of_two() -> void:
 	var w: Control = main.field.game_ui.test_window
-	if not w.visible or panel == null or not panel.visible:
+	if panel == null or _busy:
+		return
+	if not w.visible:
+		if _aside:
+			_aside = false
+			panel.visible = true
+			_show()
 		return
 	await get_tree().process_frame                             # (it has its size then)
 	if w.visible and panel.visible and panel.get_global_rect().intersects(w.get_global_rect()):
-		close()
+		_aside = true
+		panel.visible = false
 
 
 func _build() -> void:
