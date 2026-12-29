@@ -202,6 +202,10 @@ func _boats(mid: Vector3) -> void:
 			e["n"] = Gulls.many(e.fish, e.key)
 		_flock[e.key] = e
 	# what else floats near by
+	var were := {}
+	for q in _near_boats:
+		if is_instance_valid(q[0].node):
+			were[q[0].node] = q[1]
 	_near_boats = []
 	if sea != null and not (_flock.is_empty() and rules.birds.is_empty()):
 		var few: Array = rules.perches.values().map(func(P): return Vector2(P.at.x, P.at.z))
@@ -214,7 +218,9 @@ func _boats(mid: Vector3) -> void:
 				var kind := BigBoats.kind_of(q.node)
 				if kind.contains("gozzo"):
 					kind = "gozzo" if f.boats_node.is_ancestor_of(q.node) else "gozzo_sail"
-				_near_boats.append([q, {"at": at, "was": at, "bow": Vector2(q.base.basis.z.x, q.base.basis.z.z).normalized(), "kind": kind if Gulls.cfg.keep.has(kind) else "other", "free": 2.0, "moved": false}])
+				var S: Dictionary = were.get(q.node, {"kind": kind if Gulls.cfg.keep.has(kind) else "other", "free": 2.0})      # (the same dictionary as long as the boat is near: the gulls keep it)
+				S.merge({"at": at, "was": at, "bow": Vector2(q.base.basis.z.x, q.base.basis.z.z).normalized(), "moved": false}, true)
+				_near_boats.append([q, S])
 	rules.solids = _near_boats.map(func(q): return q[1])
 	_solid = 0
 

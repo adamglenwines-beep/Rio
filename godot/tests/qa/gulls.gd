@@ -1,14 +1,15 @@
 extends RefCounted
 ## GULL1: the gulls in a saved town. Every number is looked at in the town as it is drawn.
 ##   --check    without a window (--headless --fixed-fps 30): through the day, at 1x, 5x, 10x and in a pause: who has gulls and does it have fish aboard, is any gull in a house, a hill, a boat, how well those that sit stand
-##   --cost     what they cost a picture at each place, drawn and not (for BESIDE and turns: lines "GullCost")
-##   --film=DIR pictures: a boat with its gulls from far and near, the pier, the wall, the ridge, then a film sheet's pictures
+##   --cost     what they cost a picture at each place, drawn and not (without and with taking turns: lines "GullCost")
+##   --gullpics=DIR pictures: a boat with its gulls from far and near, the pier, the wall, the ridge, then a film sheet's pictures
 ##   godot ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/gulls.gd --check
 const QA := preload("res://tests/qa/qa.gd")
 const Roofs := preload("res://scripts/one_day_roofs.gd")
 var m
 var f
 var G
+var _on := ""
 
 
 func run(main) -> void:
@@ -54,6 +55,8 @@ func _check() -> void:
 	var most := 0
 	var said := -1
 	var where := ""
+	var in_boat := {}
+	var in_house := {}
 	var went := ""
 	for speed in ["slow", "fast", "fastest"]:
 		if speed == "slow":
@@ -93,21 +96,32 @@ func _check() -> void:
 					bad.jump += 1
 					went = "%s %s -> %s %s" % [q.mode, was[q], q.pos, speed]
 				was[q] = q.pos
-				if G.rules._held(q.pos, -0.2) != Vector3.ZERO and not q.mode in ["sit", "land", "rise"]:
+				var h: Vector3 = G.rules._held(q.pos, -0.2)
+				if h != Vector3.ZERO and not q.mode in ["sit", "land", "rise"]:
 					bad.boat += 1
+					var who := "%s sits %s " % [q.mode, q.sits]
+					for so in G.rules.solids:
+						if G.rules._held(q.pos, -0.2, [so]) != Vector3.ZERO:
+							who += "%s free %.0f" % [so.kind, so.free]
+					in_boat[who] = [int((in_boat.get(who, [0, 0.0]) as Array)[0]) + 1, maxf(float((in_boat.get(who, [0, 0.0]) as Array)[1]), h.length())]
 				if n % 5 == 0:
 					if q.pos.y < PlotField.height(q.pos.x, q.pos.z) + 0.15 * float(Gulls.cfg.size):
 						bad.ground += 1
 						where = "%s %s" % [q.mode, q.pos]
 					var top: float = R._at(q.pos.x, q.pos.z).y
-					if q.pos.y < top - (1.8 if q.mode in ["sit", "land", "rise"] else 0.0):
+					if is_finite(top) and q.pos.y < top - (1.8 if q.mode in ["sit", "land", "rise"] else 0.0):
 						bad.house += 1
+						var who := "%s sits %s at %d %d" % [q.mode, q.sits, roundi(q.pos.x / 8.0) * 8, roundi(q.pos.z / 8.0) * 8]
+						in_house[who] = [int((in_house.get(who, [0, 0.0]) as Array)[0]) + 1, maxf(float((in_house.get(who, [0, 0.0]) as Array)[1]), top - q.pos.y)]
 						where = "%s %s top %.1f" % [q.mode, q.pos, top]
 		print("Gulls: %s: %d pictures, on average %.0f us" % [speed, n, day_us / n])
 	print("Gulls: looked at %d, at most %d at once, wrong: %s %s %s" % [looked, most, bad, where, went])
+	print("Gulls: in boats (how often, how deep): ", in_boat)
+	print("Gulls: in houses (how often, how deep): ", in_house)
 	# those that sit: is there something right under their feet?
 	hour_to(12.0)
 	Growth.speed = "slow"
+	QA.look(m, Vector3(80, 0, -85), 20.0, -40.0, 60.0)
 	for i in 1500:
 		await m.get_tree().process_frame
 	RoofTiles.pump(-1.0)
@@ -115,7 +129,7 @@ func _check() -> void:
 		await m.get_tree().process_frame
 	for q in G.rules.birds:
 		if q.sits and q.mode == "sit":
-			print("Gulls: sits ", q.home, " at ", q.pos, " mode ", q.mode, " over what is drawn there: %.3f" % _under(q.pos - Vector3(0, Gulls.foot(), 0)))
+			print("Gulls: sits ", q.home, " at ", q.pos, " mode ", q.mode, " over what is drawn there: %.3f (%s)" % [_under(q.pos - Vector3(0, Gulls.foot(), 0)), _on])
 	Growth.speed = "paused"
 	for i in 40:
 		await m.get_tree().process_frame
@@ -156,25 +170,46 @@ func _under(p: Vector3) -> float:
 			var inv: Transform3D = n.global_transform.affine_inverse()
 			var hit: Dictionary = T.intersect_ray(inv * (p + Vector3(d.x, 0.3, d.y)), (inv.basis * Vector3.DOWN).normalized())
 			if not hit.is_empty():
-				best = minf(best, p.y - (n.global_transform * (hit.position as Vector3)).y)
+				var d2: float = p.y - (n.global_transform * (hit.position as Vector3)).y
+				if d2 < best:
+					best = d2
+					_on = "%s of %s" % [n.name, n.get_parent().name]
 	return best
 
 
 func _cost() -> void:
 	var W: Window = m.get_window()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	for v in [["harbour", 9.0, Vector3(80, 0, -85), 70.0], ["high", 9.0, Vector3(80, 0, -85), 160.0]]:
-		hour_to(v[1])
-		QA.look(m, v[2], 20.0, -40.0, v[3])
-		for i in 60:
+	RenderingServer.viewport_set_measure_render_time(W.get_viewport_rid(), true)
+	for v in [["harbour", Vector3(80, 0, -85), 70.0], ["high", Vector3(80, 0, -85), 160.0]]:
+		hour_to(9.0)
+		QA.look(m, v[1], 20.0, -40.0, v[2])
+		await _wait(200)
+		for i in 10:
 			await m.get_tree().process_frame
-		RenderingServer.viewport_set_measure_render_time(W.get_viewport_rid(), true)
-		var t := Time.get_ticks_usec()
-		var gpu := 0.0
-		for i in 40:
+		var sums := {false: [], true: []}
+		for turn in 12:                                            # without and with them, taking turns in the same view
+			var with := turn % 2 == 1
+			Gulls.cfg["on"] = with
+			if not with:
+				G.clear()
+			hour_to(9.0)
+			var first := Time.get_ticks_usec()
 			await m.get_tree().process_frame
-			gpu += RenderingServer.viewport_get_measured_render_time_gpu(W.get_viewport_rid())
-		print("GullCost %s %.2f ms a picture, card %.2f ms, gulls %d, own %.0f us" % [v[0], (Time.get_ticks_usec() - t) / 40000.0, gpu / 40.0, G.rules.birds.size() if G != null else 0, G.us if G != null else 0.0])
+			first = Time.get_ticks_usec() - first
+			for i in 3:
+				await m.get_tree().process_frame
+			var t := Time.get_ticks_usec()
+			var gpu := 0.0
+			for i in 15:
+				await m.get_tree().process_frame
+				gpu += RenderingServer.viewport_get_measured_render_time_gpu(W.get_viewport_rid())
+			var ms := (Time.get_ticks_usec() - t) / 15000.0
+			sums[with].append(ms)
+			print("GullCost %s %s: %.2f ms a picture, card %.2f ms, gulls %d, own %.0f us, the first picture %.1f ms, draw calls %d" % [v[0], "with" if with else "without", ms, gpu / 15.0, G.rules.birds.size(), G.us, first / 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		for w in sums:
+			sums[w].sort()
+		print("GullCost %s: the middle one of six: without %.2f, with %.2f ms" % [v[0], sums[false][3], sums[true][3]])
 
 
 func _wait(n: int) -> void:
@@ -203,12 +238,12 @@ func _snap(name: String) -> void:
 	for i in 2:
 		await m.get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	m.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [QA.arg("film"), name], 0.93)
+	m.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [QA.arg("gullpics"), name], 0.93)
 	print("Gulls: picture ", name)
 
 
 func _pictures() -> void:
-	DirAccess.make_dir_recursive_absolute(QA.arg("film"))
+	DirAccess.make_dir_recursive_absolute(QA.arg("gullpics"))
 	QA.prep(m, 10.0)
 	QA.look(m, Vector3(78, 1, -86), 25.0, -38.0, 100.0)
 	hour_to(9.0)
@@ -230,7 +265,7 @@ func _pictures() -> void:
 	# his usual height
 	QA.look(m, Vector3(78, 1, -86), 25.0, -38.0, 100.0)
 	await _wait(120)
-	await QA.snap(m, "%s/town.jpg" % QA.arg("film"))
+	await QA.snap(m, "%s/town.jpg" % QA.arg("gullpics"))
 	b = boat()
 	if b != null:
 		var at: Vector3 = b.position

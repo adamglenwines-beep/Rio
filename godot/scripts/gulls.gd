@@ -58,6 +58,7 @@ class Bird:
 	var shade := 0.5
 	var turn := 0
 	var near := []                      # the boats it has to look out for
+	var asks := 0                       # pictures until it looks for them again
 
 
 var birds: Array[Bird] = []
@@ -564,7 +565,7 @@ func _fly(b: Bird, dt: float) -> void:
 	b.pos += Vector3(sin(b.yaw) * b.v + b.carry.x, b.vy, cos(b.yaw) * b.v + b.carry.y) * dt
 	at = Vector2(b.pos.x, b.pos.z)
 	var room := low(at)
-	b.pos.y = maxf(b.pos.y, maxf(sea, room - 1.0 + smoothstep(1.0, 3.0, room)))
+	b.pos.y = maxf(b.pos.y, maxf(sea, minf(room - 1.0 + smoothstep(1.0, 3.0, room), b.pos.y + 8.0 * dt)))      # (quickly up, but never with a jump: a house may have come under it)
 	_hold_off(b, dt)
 	# its wings
 	b.beats -= dt
@@ -599,8 +600,6 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 		b.lean = b.sense * 0.6
 		b.want_y = b.pos.y
 	var dir := Vector2(sin(b.yaw), cos(b.yaw))
-	if b.turn % 5 == 0:                                        # (the boats it could come to in the next seconds)
-		b.near = solids.filter(func(s): return absf(s.at.x - at.x) < 30.0 and absf(s.at.y - at.y) < 30.0)
 	if b.mode == "touch":
 		return
 	for s: float in [0.45, 1.0, 1.7]:
@@ -622,6 +621,10 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 
 ## Never in a hull, a sail or a mast, whatever it wanted.
 func _hold_off(b: Bird, dt: float) -> void:
+	b.asks -= 1
+	if b.asks <= 0:                                            # (the boats it could come to in the next seconds)
+		b.asks = 12
+		b.near = solids.filter(func(s): return absf(s.at.x - b.pos.x) < 30.0 and absf(s.at.y - b.pos.z) < 30.0)
 	if b.near.is_empty():
 		return
 	var out := _held(b.pos, 0.0, b.near)
