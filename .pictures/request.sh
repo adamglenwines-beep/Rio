@@ -2,4 +2,4 @@ AT='/home/user/wt/light1'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light1'
 LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/glide.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'glide' 'glide' '/tmp/claude-0/s/694582732614/scratchpad/light1/views.gd' '/tmp/claude-0/s/694582732614/scratchpad/light1/glide.json' '--qasave=late' '--rendering-driver' 'vulkan')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/rocks.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'rocks' 'rocks' '/tmp/claude-0/s/694582732614/scratchpad/light1/views.gd' '/tmp/claude-0/s/694582732614/scratchpad/light1/rocks.json' '--qasave=late' '--rendering-driver' 'vulkan')
