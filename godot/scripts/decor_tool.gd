@@ -732,7 +732,7 @@ func after() -> void:
 		for h in f.plots.houses:
 			if there.has(h.key):
 				there[h.key] = Quay.box_of(PackedVector2Array(h.poly))
-		var all := _known.is_empty() or there["ramps, walls"] != _known["ramps, walls"]
+		var all: bool = _known.is_empty() or there["ramps, walls"] != _known["ramps, walls"]
 		if not Decor.made.is_empty() and not _known.is_empty():      # (just loaded: they stood well when it was saved)
 			var other := []
 			for k in there:
