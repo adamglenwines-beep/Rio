@@ -42,7 +42,7 @@
   "house_down": {"texts": ["The house of the {family} family was taken down.", "The {family} family's house was taken down."], "and": {"stood": "It had stood {weeks}."}},
   "houses_down": {"texts": ["{Number} houses were taken down.", "{Number} of our houses came down."]},
   "year": {"texts": ["The {nth} year ended with {families} and {boats}."], "and": {"best": "More {good} than in any year before.", "newest": "The newest building was the {building}."}},
-  "quiet": {"texts": ["A quiet {season}. Nothing to write down, which is also something."]}
+  "quiet": {"texts": ["A quiet {season}. Nothing to write down, which is also something.", "The {season} went by and nothing was written down.", "The {season} was quiet."]}
  },
  "together_about": "A line and its further sentence that make one sentence: `one` of `number` (Fifty families, where there had been one.).",
  "one_line": "{Number} families, where there had been one.",

@@ -16,9 +16,26 @@ static func day(f) -> void:
 	for tid in Towns.ids():
 		if bool(Towns.book(tid).placed):
 			var ev: Dictionary = TownBook.evening.get(tid, {})
+			var A: Dictionary = all.towns.get(tid, {})
+			TownBook.note_first(tid, int(A.get("families", 0)), A.get("homes", {}))
 			TownBook.look(tid, of(f, tid, all, ev))
 	TownBook.evening = {}
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## Families are about to arrive (field_daily.arrive): who has been here first, alone, and who came next? Costs nothing once a town has more than two.
+static func arriving(coming: Dictionary) -> void:
+	if not TownBook.on():
+		return
+	for tid in coming:
+		var n := Play.families(int(tid))
+		if n > 2 or not Towns.books.has(int(tid)) or not bool(Towns.book(int(tid)).placed):
+			continue
+		var homes := {}
+		for id in Play.homes:
+			if int(Play.home_town.get(id, 0)) == int(tid):
+				homes[id] = int(Play.homes[id])
+		TownBook.note_first(int(tid), n, homes)
 
 
 ## A game was loaded that had no book yet: it is begun at once.
@@ -91,8 +108,10 @@ static func _all(f) -> Dictionary:
 			var T: Dictionary = A.towns[int(Play.home_town.get(id, 0))]
 			T.spots[id] = h.m
 			T.floors[id] = int(h.floors)
-			if not going_up.has(id) and f._site_for(id) == null:
-				T.stands[id] = true
+			if not going_up.has(id):                               # (a town's first houses cost nothing, so nothing is carried there: they go up in less than a week)
+				var B: Dictionary = TownBook.books.get(int(Play.home_town.get(id, 0)), {})
+				if f._site_for(id) == null or not B.is_empty() and int((B.since.get(id, [Records.today]) as Array)[0]) < Records.today - 1:
+					T.stands[id] = true
 	return A
 
 
@@ -103,9 +122,10 @@ static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
 	Households.ready()
 	var F := {"day": Records.today, "name": str(b.name), "at": b.at, "homes": {}, "families": 0, "plots": all.plots, "stands": {}, "spots": {}, "floors": {}, "name_of": HomeFacts.surname,
 		"total": int(all.total), "arrived": Play.arrived, "from": "", "moved": int(b.get("moved", 0)), "things": [], "made": {}, "want": {}, "purse": int(b.purse), "boat": ev, "ship": {},
-		"towns": [], "isle": f.isle_name_at(b.at), "year": _year.bind(f, tid), "goods_known": {}}
+		"towns": [], "isle": f.isle_name_at(b.at).capitalize(), "year": _year.bind(f, tid), "goods_known": {}}
 	if int(b.get("from", -1)) >= 0 and Towns.books.has(int(b.from)):
 		F.from = str(Towns.book(int(b.from)).name)
+	F["came"] = TownBook.came.get(tid, {})
 	F.merge(all.towns.get(tid, {}), true)
 	for s in f.services:
 		if int(s.get("town", 0)) == tid:
@@ -119,7 +139,7 @@ static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
 	for o in Towns.ids():
 		var ob := Towns.book(o)
 		if o != tid and int(ob.get("from", -1)) == tid:
-			F.towns.append({"id": o, "name": str(ob.name), "isle": f.isle_name_at(ob.at), "at": ob.at, "moved": int(ob.get("moved", 0))})
+			F.towns.append({"id": o, "name": str(ob.name), "isle": f.isle_name_at(ob.at).capitalize(), "at": ob.at, "moved": int(ob.get("moved", 0))})
 	var last: Dictionary = (b.get("post", {}) as Dictionary).get("last", {}) if b.get("post") is Dictionary else {}
 	if not last.is_empty():
 		F.ship = {"bought": _most(last.get("sold", {})), "sold": _most(last.get("bought", {}))}     # (the post's words are the town's: what it sold, the ship bought)
@@ -182,12 +202,14 @@ static func _year(f, tid: int) -> Dictionary:
 
 
 ## The good made more of in the year that ends with week t than in any year before: the one that grew most, as the book calls it; "" if there is none. Only when the
-## records go back to the town's first week, and only with a year before.
+## records go back to the town's first week, and only when the year before was a whole one.
 static func best_good(list: Array, t: int) -> String:
 	Records.ready()
 	if list.is_empty() or list.size() >= int(Records.cfg.keep_days):
 		return ""
 	var by := {}                                              # year -> {good: made}
+	if list.size() < 2 * TownBook.per_year():
+		return ""
 	for e in list:
 		var y := int(TownBook.date(int(e.day) - 1).year)
 		var Y: Dictionary = by.get_or_add(y, {})

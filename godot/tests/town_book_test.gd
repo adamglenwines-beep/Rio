@@ -43,10 +43,17 @@ func come(id: String, n := 1, up := true, waits := false) -> void:
 	F.arrived += n
 
 
+## What the game notes before each arrival, and before the week's look.
+func arriving(tid := 0) -> void:
+	TownBook.note_first(tid, F.families, F.homes)
+	F.came = TownBook.came.get(tid, {})
+
+
 ## A week passes: the lines it gave (the end of a year and a quiet season only where they are asked for).
 var calendar := false
 func week(tid := 0) -> Array:
 	F.day += 1
+	arriving(tid)
 	return TownBook.look(tid, F).filter(func(e): return calendar or not e.kind in ["year", "quiet"]).map(func(e): return e.text)
 
 
@@ -152,7 +159,32 @@ func _families() -> void:
 	quiet_weeks(2)
 	come("a")
 	come("b")
-	eq(week(), ["The A0 family came by sea and moved into the first house.", "The B0 family came. There were neighbours now."], "both in one week: the first was not the only one")
+	eq(week(), ["The A0 family came by sea and moved into the first house."], "two at once: the first was not alone, and which was the second is not certain")
+	blank_town()
+	arriving()
+	come("a")
+	arriving()
+	come("b")
+	arriving()
+	come("c")
+	F.stands.erase("a")
+	eq(week(), ["A well was dug and the place was called Porto. There was nobody in it yet."], "three came one after the other in the first week, and nobody was there when the well was dug")
+	F.stands["a"] = true
+	var kept: Dictionary = str_to_var(var_to_str(TownBook.to_save()))
+	eq(week(), ["The A0 family came by sea and moved into the first house. They were the only ones.", "The B0 family came. There were neighbours now."], "the first was alone until the next came")
+	TownBook.from_save(kept, [0])                             # (loaded: the week once more)
+	F.day -= 1
+	eq(week(), ["The A0 family came by sea and moved into the first house. They were the only ones.", "The B0 family came. There were neighbours now."], "the same after loading")
+	blank_town()
+	quiet_weeks(1)
+	arriving()
+	come("a")
+	arriving()
+	come("a")
+	arriving()
+	come("c")
+	eq(week(), ["The A0 family came by sea and moved into the first house. They were the only ones.", "The A1 family came. There were neighbours now."], "the first two of three, both by name")
+	eq(week(), [], "once")
 	blank_town()
 	week()
 	come("a")
@@ -456,9 +488,10 @@ func _years() -> void:
 		list.append({"day": d, "goods": {"coin": {"made": d * 9}, "wine": {"made": 1 if d < 18 else 3}, "oil": {"made": 5}}})
 	eq(TownBookFacts.best_good(list, 32), "wine", "more wine than the year before")
 	eq(TownBookFacts.best_good(list.slice(0, 17), 16), "", "the first year has none before it")
+	eq(TownBookFacts.best_good(list.slice(12), 32), "", "nor when the year before was only the end of one")
 	for e in list:
 		e.goods.wine.made = 2
-	eq(TownBookFacts.best_good(list.slice(1), 32), "", "as much as before is not more")
+	eq(TownBookFacts.best_good(list, 32), "", "as much as before is not more")
 
 
 func _limits() -> void:
@@ -483,6 +516,7 @@ func _limits() -> void:
 		else:
 			want(10, 10, 10)
 		F.day += 1
+		arriving()
 		for e in TownBook.look(0, F):
 			var t: String = RegEx.create_from_string("(been|after) [a-z0-9]+ week").sub(e.text, "")
 			if last.has(t) and int(e.week) - int(last[t]) < 16:

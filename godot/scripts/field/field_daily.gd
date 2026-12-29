@@ -1519,6 +1519,7 @@ func arrival_wait(tid: int) -> float:
 ## Families arrive now: {town id: how many} (the clock, or a scripted game).
 func arrive(coming: Dictionary) -> void:
 	FreezeLog.cause("a family arriving")
+	TownBookFacts.arriving(coming)                            # BOOK1
 	if Towns.on:                                              # G7: each new home costs the town stone and wood
 		var can := {}
 		for tid in coming:
