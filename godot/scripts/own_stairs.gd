@@ -70,9 +70,7 @@ static func mark_in(e: Dictionary) -> Dictionary:
 			m[k] = Vector2(float(e[k][0]), float(e[k][1]))
 	for k in ["shape", "now"]:                                      # ST2, TH1
 		if e.has(k):
-			m[k] = {"go": str(e[k].go), "wide": str(e[k].wide), "sides": str(e[k].sides)}
-			if e[k].has("n1"):
-				m[k]["n1"] = int(e[k].n1)
+			m[k] = preload("res://scripts/stair_shape.gd").full(e[k])
 	if e.has("ramp"):
 		m["ramp"] = (e.ramp as Dictionary).merged({"at": Vector2(float(e.ramp.at[0]), float(e.ramp.at[1]))}, true)
 	return m
