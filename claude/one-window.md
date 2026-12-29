@@ -39,7 +39,9 @@ them: first a bare hill, then three houses, then a quay. The frame never moves. 
 
 ## Cost and size
 - **On disk:** 0.2 to 0.33 MB a picture. Twenty years are 80 pictures: about 25 MB for one town. Moving the window does not add to that. Pictures no save knows any more are cleared away with the book's drawings' own rule.
-- **Time:** COST
+- **Time:** the whole picture costs about three times what one picture of the game costs. Spread over ten, each of the ten takes about a third longer, the heaviest half as long again (save `booktown`, 1920 x 1080,
+  measured four times over on a machine without a graphics card; it says how the work is shared out, not how many milliseconds it takes on Adam's card. **Not yet timed on his PC.**)
+  The game's own part of it (outside the painting) is 2 ms at most. The first time in a session the sheet of sea may have to be made: up to 14 ms once, as when one zooms.
 
 ## Where things are
 `data/town_window.json` numbers and words; `scripts/town_window.gd` the rules (when, which row, what is kept in a save); `window_eye.gd` and `window_glance.gd` the taking; `window_view.gd` choosing and leafing.
