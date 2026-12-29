@@ -41,6 +41,7 @@ static func _all() -> Array:
 	for file in ResourceLoader.list_directory("res://ui/cards/pics"):
 		if file.ends_with(".png"):
 			out.append("res://ui/cards/pics/" + file)
+	out.append("res://kit/outlines.res")                       # (the simple shapes of the buildings: InUseShape)
 	GameUI.icon("")
 	out.append_array(GameUI.icon_list.values())
 	return out

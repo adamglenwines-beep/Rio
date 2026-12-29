@@ -1,6 +1,6 @@
 AT='/home/user/wt/toolstops'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
-LIMIT=1740
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/p3-town270.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=town270' '--qa=res://tests/qa/tool_stops.gd' '--least=20' '--parts')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/w-store_card.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/store_card.gd')
 export QUIET='1200'
