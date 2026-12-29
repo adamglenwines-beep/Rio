@@ -13,9 +13,10 @@ const Buttons := preload("res://scripts/stair_buttons.gd")
 const PANEL := "StairsPanel"
 
 var t                                      # the tool (StairsTool)
-var pick := {"go": "", "wide": "normal", "sides": "open"}      # what he picked last; go "" = none yet
+var pick := {"go": "", "wide": "normal", "sides": "open", "steep": "usual"}      # what he picked last; go "" = none yet
 var now := {}                              # what is open: {"kind": "new" / "own" / "works", "E": the edge, "F": the flight as it is seen, "sh": its shape, "m": the mark (own, works), "w"}
 var skip := []                             # the heads of the flight that is being changed: it is not in its own way
+var straight := 0.0                         # square metres a straight flight would take here; 0 = not known, or it does not fit
 var fits := {}                             # "go left", "wide grand" ... -> "" (it fits) or the word why not; for what is open now
 var _fits_for := 0
 
@@ -30,7 +31,7 @@ func open() -> bool:
 
 ## Has he picked nothing yet that the game would not pick by itself?
 func auto() -> bool:
-	return pick.go == "" and pick.wide == "normal" and pick.sides == "open"
+	return pick.go == "" and Shape.alike(pick.merged({"go": "straight"}, true), Shape.usual())
 
 
 ## The shapes tried at an edge, the best first.
@@ -41,7 +42,7 @@ func wants() -> Array:
 		gos.push_front(pick.go)
 	for wide in ([pick.wide, "normal"] if pick.wide != "normal" else ["normal"]):
 		for go in gos:
-			var sh := {"go": go, "wide": wide, "sides": pick.sides}
+			var sh: Dictionary = Shape.full(pick.merged({"go": go, "wide": wide}, true))
 			if not out.has(sh):
 				out.append(sh)
 	return out
@@ -50,7 +51,7 @@ func wants() -> Array:
 static func shape_at(F: Dictionary) -> Dictionary:
 	var sh: Dictionary = F.get("shape", F.get("look", Shape.usual())).duplicate()
 	sh.erase("n1")
-	return sh
+	return Shape.full(sh)
 
 
 # ------------------------------------------------------------------ clicks
@@ -92,7 +93,7 @@ func _other(F: Dictionary) -> Dictionary:
 		return {}
 	_look()
 	for go: String in Shape.GO:
-		var G: Dictionary = t._flight(F.edge, 0.0, 0, {"go": go, "wide": "normal", "sides": pick.sides})
+		var G: Dictionary = t._flight(F.edge, 0.0, 0, Shape.full(pick.merged({"go": go, "wide": "normal"}, true)))
 		if not G.is_empty() and str(G.get("why", "stone")) == "stone":
 			_done()
 			return G
@@ -138,8 +139,6 @@ func choose(what: String, k: String) -> void:
 		t._say(Own.words(str(F.get("why", "deep"))) if str(F.get("why", "")) != "stone" else t.say(F))
 		return
 	pick[what] = k
-	if what == "sides" or what == "wide":                          # (the way they go is his only once he picked that)
-		pick[what] = k
 	now.sh = sh
 	now.F = F if now.kind != "own" or not same(sh) else _standing()
 	_show()
@@ -155,7 +154,7 @@ func _standing() -> Dictionary:
 ## Is this the shape the open stairs have already?
 func same(sh: Dictionary) -> bool:
 	var was: Dictionary = t.shape_of(now.m)
-	return Shape.GO.has(sh.go) and str(sh.go) == str(was.go) and str(sh.wide) == str(was.wide) and str(sh.sides) == str(was.sides)
+	return Shape.alike(sh, was)
 
 
 func changed() -> bool:
@@ -222,6 +221,7 @@ func closes() -> bool:
 func close() -> void:
 	now = {}
 	skip = []
+	straight = 0.0
 	fits = {}
 	if t.f.game_ui:
 		var old: Node = t.f.game_ui.get_node_or_null(PANEL)
@@ -232,7 +232,7 @@ func close() -> void:
 
 func clear() -> void:
 	close()
-	pick = {"go": "", "wide": "normal", "sides": "open"}
+	pick = {"go": "", "wide": "normal", "sides": "open", "steep": "usual"}
 
 
 func _after() -> void:
@@ -284,8 +284,8 @@ func step() -> bool:
 		fits = {}
 		if _ground_moved():
 			return true
-	for what: String in ["go", "wide"]:
-		for k: String in (Shape.GO if what == "go" else Shape.WIDE):
+	for what: String in ["go", "wide", "steep"]:
+		for k: String in {"go": Shape.GO, "wide": Shape.WIDE, "steep": Shape.STEEP}[what]:
 			var id := what + " " + k
 			if fits.has(id):
 				continue
@@ -303,6 +303,8 @@ func step() -> bool:
 			FreezeLog.fine("stairs: does a shape fit", _fn)
 			var why := str(F.get("why", "deep" if F.is_empty() else ""))
 			fits[id] = "" if why == "stone" else why
+			if id == "go straight" and fits[id] == "":                     # (ST3: what a straight one would take, beside what this one takes)
+				straight = Shape.area(F)
 			return false
 	return true
 
@@ -339,6 +341,15 @@ func _ground_moved() -> bool:
 
 
 # ------------------------------------------------------------------ what is seen
+
+## The ground they take, in words, and beside it that of straight ones (ST3).
+func ground_words() -> String:
+	var W: Dictionary = Shape.cfg().words
+	if not now.has("F") or not now.F.has("n"):
+		return ""
+	var m2 := roundi(Shape.area(now.F))
+	return str(W.ground) % m2 if str(now.sh.go) == "straight" or straight <= 0.0 else str(W.ground_two) % [m2, roundi(straight)]
+
 
 func shown() -> Dictionary:
 	return now.F
