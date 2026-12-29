@@ -39,6 +39,7 @@ func forget() -> void:
 	_slow.clear()
 	_known = []
 	_decks = {}
+	_group = []
 	_pulled = {}
 
 
