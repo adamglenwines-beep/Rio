@@ -1,5 +1,6 @@
-AT='/home/user/wt/spiral'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral'
-LIMIT=2040
+AT='/home/user/wt/firstlook'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-firstlook'
+LIMIT=7020
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/spiral/k_save.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_shapes.gd' '--qasave=late' '--only=save')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '7000' '/tmp/claude-0/s/694582732614/scratchpad/firstlook/b-new2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/first_seen.gd' '--scale=0.1' '--parts=watch' '--freshstart' '--freshlook' '--freshdays=45')
+export QUIET='1200'
