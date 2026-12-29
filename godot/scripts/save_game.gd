@@ -76,7 +76,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"town_names": Towns.ids().map(func(t): return str(Towns.book(t).name)),
 		"families": Play.arrived,
 		"land": PlotField.land,
-		"home": Lands.home,                                    # CT1: Capraia, or another land in its place
 		"hill": PlotField.hill,
 		"paths": Plots.saved,
 		"plot_spots": field._plot_spots(field._planned),
@@ -111,7 +110,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "fleet_plan": field.fleet_plan,
 			"well_looks": field.well_looks},
 	}
-	for k in ["when", "day", "town_names", "families", "home"]:
+	for k in ["when", "day", "town_names", "families"]:
 		d._head[k] = d[k]
 	var out: Dictionary = d.duplicate(true) if copy else _clean(d)
 	out["ways"] = KeptWays.to_save(field)                     # LD1: packed when it is written (_text)
@@ -203,7 +202,7 @@ static func head(slot: String) -> Dictionary:
 	var v: Variant = str_to_var(t.substr(begin.length(), end + 2 - begin.length())) if t.begins_with(begin) and end > 0 else read(slot)
 	var d: Dictionary = v if typeof(v) == TYPE_DICTIONARY else {}
 	var out := {}
-	for k in ["when", "day", "town_names", "families", "home"]:
+	for k in ["when", "day", "town_names", "families"]:
 		if d.has(k):
 			out[k] = d[k]
 	_heads[slot] = [at, out]
@@ -243,14 +242,6 @@ static func spare(loading := "") -> String:
 	return ""
 
 
-## CT1: the land the town in a slot stands on ("" = there is no save, or it says a land this game does not know).
-static func home_of(slot: String) -> String:
-	Lands.ready()
-	var d := head(slot)
-	var h := str(d.get("home", Lands.cfg.usual)) if not d.is_empty() else ""
-	return h if h == str(Lands.cfg.usual) or (Lands.cfg.other as Dictionary).has(h) else ""
-
-
 static var mine := ""                # the slot the player saved this game to last ("" = he has not, or another game was loaded or begun since)
 
 
@@ -272,10 +263,6 @@ static func load_into_statics(slot: String) -> bool:
 		last_note = "%s is empty or from an older game version." % slot_name(slot)
 		return false
 	mine = ""
-	Lands.ready()
-	if str(d.get("home", Lands.cfg.usual)) != Lands.home:      # (load_game opens the game again for such a town; this is for whoever comes another way)
-		last_note = "%s stands on another land." % slot_name(slot)
-		return false
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
 	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds

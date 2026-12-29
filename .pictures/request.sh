@@ -1,5 +1,6 @@
-AT='/home/user/wt/cinque'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-cinque'
-LIMIT=1500
+AT='/home/user/wt/light3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light3'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/cinque/play/a.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/cinque/play/a.log' '--land=vernazza' '--freshsay' '--pdsave=vern')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light3/r2c.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light3/pics.sh' 'late' 'r2c' 'r2c' '/tmp/claude-0/s/694582732614/scratchpad/light3/views.gd' '/tmp/claude-0/s/694582732614/scratchpad/light3/r2c.json' '--qasave=late' '--rendering-driver' 'vulkan')
+export QUIET='900'
