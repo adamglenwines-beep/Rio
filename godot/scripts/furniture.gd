@@ -178,6 +178,7 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 				var there := t + LiveFish._hours(float(w[0]), "person", t)
 				T.loads.append({"id": LiveFish._id(T), "who": "shopper", "carrier": "p2:" + fam, "n": 0, "items": [], "from": "home:" + fam, "to": w[1], "left": t, "arrive": there, "eff": float(w[0]), "fam": fam,
 					"leg": "out", "good": good, "piece": true})
+				OneDay.note(T, T.loads[-1])                              # (DAY1)
 				D.sent(there)
 				if not fed:
 					(T.get_or_add("at_maker", {}) as Dictionary)[fam] = true   # (it buys no food until he is home again: LiveDay._look_at)

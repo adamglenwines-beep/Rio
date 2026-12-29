@@ -806,6 +806,18 @@ Each town has a small book that writes itself: the first family, the first boat,
 - At most two lines a week, the rarer thing first. The same wording never comes twice within a year. Words and numbers: `godot/data/town_book.json`.
 - The page is the sea chart's paper and ink, one year at a time. A click on a line about a place that still stands goes there.
 
+## One person's day (DAY1, 29 Dec 2026)
+
+Click somebody who is walking, and the camera goes with them until you let them go. Adam left it to Claude to shape.
+
+- **No tool, no button, no notice.** A hand over somebody who walks is the only hint. It only watches: nothing in the game changes because somebody is followed.
+- **Always true, as the book is.** One line says who it is and what they do, and the day so far stands above it. No first name, no age, no mood, no thought, no numbers.
+- **Who somebody is.** Carriers, shoppers, porters and men with a rod have a name in the rules (`p2:<house>/<floor>`): the same name is the same person, all day. A walk for water, to a stall or to pick
+  belongs to a house: it is one errand, and the next one that day is said to be nobody's in particular (it is not followed). In a house with a boat, the one of the boat and whoever carries while it is out are two people.
+- **The camera is calm and never inside anything.** Behind and above, as the lane allows, and rather from the side than from right above; it tries its own way a few seconds ahead and goes up over the roofs in time. The player may turn and zoom; moving the map lets go.
+- **When they go indoors, you wait outside.** It does not look for somebody more interesting.
+- Not in the first version: mules, carts, boats. Rules `godot/scripts/one_day.gd`, camera and words on the screen `one_day_view.gd`, how high everything stands `one_day_roofs.gd`, words and numbers `godot/data/one_day.json`.
+
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
 - **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
 - **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.

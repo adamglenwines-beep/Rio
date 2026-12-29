@@ -165,7 +165,7 @@ func _show(id: String) -> void:
 	add_child(side)
 	var v := CardKit.column(side, 2)
 	v.name = "Lines"
-	f.when_known("side", (P.fill as Callable).bind(v), again)      # (tool stops)
+	(P.fill as Callable).call(v)
 	if v.get_child_count() == 0:
 		close_side()
 		return
