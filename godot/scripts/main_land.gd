@@ -247,7 +247,6 @@ func _island_ground(mat: Material) -> void:
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
 	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
-	add_child(GullsView.new(self, sea))                       # GULL1: gulls behind the boats that have fish aboard
 	HiddenThings.hills(far)                                   # HI1: what stands behind a hill need not be drawn
 	for o in other_islands:
 		HiddenThings.hills(o.far)
