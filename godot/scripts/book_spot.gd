@@ -11,9 +11,14 @@ var _tops := {}                          # square metre -> [the ground (or the s
 var _near := {}                          # 8 m squares -> [[outline, top], ..]
 var _todo := []                          # houses and buildings still to be put into _near, then eyes still to be tried
 var _eyes := []
+var _again = null
+var _half_tried := false
+var _half := {}                          # a place for the whole town that is still being judged
 
 
-func _init(field, subject: Dictionary) -> void:
+## before: where he stood the last time (a whole town): from there again, as long as enough of it is seen.
+func _init(field, subject: Dictionary, before = null) -> void:
+	_again = before
 	f = field
 	S = subject
 	C = TownBook.cfg.drawing
@@ -25,13 +30,23 @@ func _init(field, subject: Dictionary) -> void:
 
 
 ## A little of the work, for so many milliseconds. True: done.
-func step(ms: float, look := true) -> bool:                    # (look = false: only what stands around)
+func step(ms: float) -> bool:
 	var t0 := Time.get_ticks_usec()
 	while not done and Time.get_ticks_usec() - t0 < ms * 1000.0:
 		if not _todo.is_empty():
 			_stands(_todo.pop_back())
-		elif not look:
-			return true
+		elif not _half.is_empty():
+			if _judge(_half):
+				var K: Dictionary = C.town
+				var again: bool = _again != null and _half.eye == _again
+				if _half.seen >= float(K.again if again else K.seen):
+					found.append(_half)
+					if again:
+						_eyes = []
+				_half = {}
+		elif S.kind == "town" and _again != null and not _half_tried:
+			_half_tried = true
+			_half = stand(_again)
 		elif not _eyes.is_empty():
 			_try(_eyes.pop_back())
 		else:
@@ -143,11 +158,8 @@ func _places() -> Array:
 
 func _try(e: Array) -> void:
 	if S.kind == "town":
-		var K_: Dictionary = C.town
 		var at: Vector2 = Vector2(S.aim.x, S.aim.z) + Vector2.from_angle(e[0]) * (e[1] + float(S.wide) * 0.5)
-		var T := stand(Vector3(at.x, maxf(f.cam.clear_h(at.x, at.y), 0.6) + e[2], at.y))      # he stands on the ground, or in a boat
-		if not T.is_empty() and T.seen >= float(K_.seen):
-			found.append(T)
+		_half = stand(Vector3(at.x, maxf(f.cam.clear_h(at.x, at.y), 0.6) + e[2], at.y))      # he stands on the ground, or in a boat
 		return
 	var K: Dictionary = C.near
 	var out := Vector2.from_angle(e[0])
@@ -184,22 +196,25 @@ func _try(e: Array) -> void:
 	found.append({"eye": eye, "aim": aim, "lens": lens, "good": good, "seen": seen, "free": free, "tilt": tilt, "points": S.points})
 
 
-## What lies before him, to the left and right too, and is it open behind? [0 to 1, 0 to 1]
-func _before(eye: Vector3, aim: Vector3, lens: float) -> Array:
+const LOOKS: Array[Vector2] = [Vector2(-0.55, -0.18), Vector2(-0.28, -0.18), Vector2(0, -0.18), Vector2(0.28, -0.18), Vector2(0.55, -0.18), Vector2(-0.55, 0.05), Vector2(-0.28, 0.05), Vector2(0, 0.05),
+	Vector2(0.28, 0.05), Vector2(0.55, 0.05), Vector2(-0.55, 0.22), Vector2(-0.28, 0.22), Vector2(0, 0.22), Vector2(0.28, 0.22), Vector2(0.55, 0.22)]
+
+
+## What lies before him, to the left and right too, and is it open behind? [0 to 1, 0 to 1]. (`i`: only this one of LOOKS, as its part of the whole.)
+func _before(eye: Vector3, aim: Vector3, lens: float, i := -1) -> Array:
 	var free := 0.0
 	var behind := 0.0
 	var b := Basis.looking_at(aim - eye, Vector3.UP)
 	var far := eye.distance_to(aim)
-	for x in [-0.55, -0.28, 0.0, 0.28, 0.55]:
-		for y in [-0.18, 0.05, 0.22]:
-			var d: Vector3 = b * Vector3(x * 1.3 * lens / 38.0, y * lens / 38.0, -1.0).normalized()
-			free += minf(1.0, reach(eye, eye + d * far * 0.6, 0.0) * 0.6 / 0.45) / 15.0
-			if y > 0.0:
-				behind += (reach(eye, eye + d * far * 2.5, 0.0) - 0.4) / 0.6 / 10.0
-	return [free, maxf(0.0, behind)]
+	for l in LOOKS if i < 0 else [LOOKS[i]]:
+		var d: Vector3 = b * Vector3(l.x * 1.3 * lens / 38.0, l.y * lens / 38.0, -1.0).normalized()
+		free += minf(1.0, reach(eye, eye + d * far * 0.6, 0.0) * 0.6 / 0.45) / 15.0
+		if l.y > 0.0:
+			behind += maxf(0.0, (reach(eye, eye + d * far * 2.5, 0.0) - 0.4) / 0.6 / 10.0)
+	return [free, behind]
 
 
-## The whole town from `eye`: where he looks and how much he takes in, so that it fills his page; and how good that is. {} = not from here.
+## The whole town from `eye`: where he looks and how much he takes in, so that it fills his page; still to be judged. {} = not from here.
 func stand(eye: Vector3) -> Dictionary:
 	var K: Dictionary = C.town
 	var mid: Vector3 = S.aim
@@ -233,21 +248,31 @@ func stand(eye: Vector3) -> Dictionary:
 	var tilt := rad_to_deg(asin(clampf((eye.y - aim.y) / eye.distance_to(aim), -1.0, 1.0)))
 	if tilt < float(K.tilt[0]) or tilt > float(K.tilt[1]):
 		return {}
-	var seen := 0.0
-	for p in S.points:
-		seen += 1.0 if reach(eye, p[0], 3.0) >= 1.0 else 0.0
-	seen /= n
-	if seen < float(K.seen):
-		return {"seen": seen}
-	var B := _before(eye, aim, lens)
-	var good: float = seen + B[0] * float(K.free) + B[1] * float(K.behind) - absf(tilt - float(K.tilt_best)) * float(K.tilt_costs) - maxf(0.0, far - float(K.far_best)) / 100.0 * float(K.far_costs)
+	return {"eye": eye, "aim": aim, "lens": lens, "good": 0.0, "seen": 0.0, "free": 0.0, "behind": 0.0, "tilt": tilt, "points": S.points, "no": 0}
+
+
+## One more look at a place for the whole town: is this house seen, what lies there? True: judged.
+func _judge(T: Dictionary) -> bool:
+	var n: int = S.points.size()
+	var K: Dictionary = C.town
+	var i: int = T.no
+	T.no = i + 1
+	if i < n:
+		T.seen += 1.0 / n if reach(T.eye, S.points[i][0], 3.0) >= 1.0 else 0.0
+		return T.seen + float(n - 1 - i) / n < minf(float(K.seen), float(K.again))      # (it can not become enough any more)
+	if i < n + LOOKS.size():
+		var B := _before(T.eye, T.aim, T.lens, i - n)
+		T.free += B[0]
+		T.behind += B[1]
+		return false
+	T.good = T.seen + T.free * float(K.free) + T.behind * float(K.behind) - absf(T.tilt - float(K.tilt_best)) * float(K.tilt_costs) - maxf(0.0, (T.eye as Vector3).distance_to(T.aim) - float(K.far_best)) / 100.0 * float(K.far_costs)
 	var sea := 0
-	var w := b.inverse()
+	var w := Basis.looking_at(T.aim - T.eye, Vector3.UP).inverse()
 	for q in S.sea:                                           # the sea in the picture
-		var to: Vector3 = w * (q - eye)
-		sea += 1 if to.z < 0.0 and absf(to.x / to.z) < tan(deg_to_rad(lens) * 0.5) * 1.4 else 0
-	good += float(K.sea) * sea / maxf(1.0, (S.sea as Array).size())
-	return {"eye": eye, "aim": aim, "lens": lens, "good": good, "seen": seen, "free": B[0], "tilt": tilt, "points": S.points}
+		var to: Vector3 = w * (q - T.eye)
+		sea += 1 if to.z < 0.0 and absf(to.x / to.z) < tan(deg_to_rad(T.lens) * 0.5) * 1.4 else 0
+	T.good += float(K.sea) * sea / maxf(1.0, (S.sea as Array).size())
+	return true
 
 
 # ---------------------------------------------------------------- what is to be drawn
@@ -313,7 +338,9 @@ static func _box(b: AABB) -> Dictionary:
 static func boat(b: Node3D) -> Dictionary:
 	var S := _box(box_of(b))
 	S["wide"] = maxf(S.wide + 1.5, 6.0)
-	S["points"] = [[b.global_position + Vector3(0, 1.0, 0), 1.0]]
+	var long := box_of(b)
+	var ends: Vector3 = b.global_basis.z.normalized() * maxf(long.size.x, long.size.z) * 0.32
+	S["points"] = [[b.global_position + Vector3(0, 1.2, 0), 1.0], [b.global_position + ends + Vector3(0, 1.0, 0), 1.0], [b.global_position - ends + Vector3(0, 1.0, 0), 1.0]]
 	return S
 
 

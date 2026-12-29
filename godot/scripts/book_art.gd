@@ -56,6 +56,24 @@ func setup(field) -> void:
 	_beat.autostart = true
 	_beat.timeout.connect(_look)
 	add_child(_beat)
+	_warm.call_deferred()
+
+
+## Once while a town opens: a very small look, thrown away. The first look of this kind makes the card get its programs ready, which would be felt in the middle of a game.
+func _warm() -> void:
+	for i in 3:
+		await get_tree().process_frame
+	if OS.get_environment("BOOK_COLD") != "1" and state == "":
+		_S = {"kind": ""}
+		var at: Transform3D = f.cam.global_transform
+		_open_eye(Vector2i(96, 64), at.origin, at.origin - at.basis.z, float(f.cam.fov))
+	var t := Time.get_ticks_usec()
+	for i in 8:
+		await get_tree().process_frame
+		log_.append(snappedf((Time.get_ticks_usec() - t) / 1000.0, 0.1))
+		t = Time.get_ticks_usec()
+	if state == "":
+		_shut_eye()
 
 
 func _exit_tree() -> void:
@@ -156,15 +174,6 @@ func _begin(W: Dictionary) -> bool:
 	match how:
 		"town":
 			_S = Spot.town(f, _tid)
-			if not _S.is_empty() and typeof(_B.get("stand")) == TYPE_VECTOR3:       # where he stood last year
-				var sp = Spot.new(f, _S)
-				sp.step(1.0e6, false)
-				var T: Dictionary = sp.stand(_B.stand)
-				if float(T.get("seen", 0.0)) >= float(C().town.again):
-					if T.has("eye"):
-						_spots = [T]
-						state = "wait"
-						return true
 		"new_town":
 			_S = Spot.town(f, int(str(_e.what).get_slice(":", 1)))
 		"well":
@@ -175,7 +184,7 @@ func _begin(W: Dictionary) -> bool:
 			_S = Spot.subject(f, _tid, str(_e.what), _e.at)
 	if _S.is_empty():
 		return how == "boat" and _wait_for_boat()
-	_spot = Spot.new(f, _S)
+	_spot = Spot.new(f, _S, _B.get("stand") if how == "town" else null)      # (from where he stood last year)
 	state = "find"
 	set_process(true)
 	return true
@@ -257,18 +266,26 @@ static func _apart(found: Array) -> Array:
 
 func _take() -> void:
 	var s: Dictionary = _spots[_tries]
-	var town: bool = _S.kind == "town"
+	var size: Array = C().town.size if _S.kind == "town" else C().near.size
+	_open_eye(Vector2i(size[0], size[1]), s.eye, s.aim, s.lens)
+	_since = Engine.get_process_frames()
+	state = "take"
+	set_process(true)
+
+
+## A small view of its own, for one picture: no light, no shadow, no sky.
+func _open_eye(size: Vector2i, eye: Vector3, aim: Vector3, lens: float) -> void:
+	_shut_eye()
 	_vp = SubViewport.new()
 	_vp.name = "BookEye"
-	var size: Array = C().town.size if town else C().near.size
-	_vp.size = Vector2i(size[0], size[1])
+	_vp.size = size
 	_vp.debug_draw = Viewport.DEBUG_DRAW_UNSHADED
 	_vp.positional_shadow_atlas_size = 0
 	_vp.msaa_3d = f.get_viewport().msaa_3d                      # (as the game's own picture, so that the card has all its programs ready)
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var cam := Camera3D.new()
 	cam.cull_mask = f.cam.cull_mask
-	cam.fov = s.lens
+	cam.fov = lens
 	cam.near = 0.5
 	cam.far = 1500.0
 	var env := Environment.new()                               # no sky, no haze, no glow
@@ -281,11 +298,8 @@ func _take() -> void:
 	cam.compositor = c
 	_vp.add_child(cam)
 	add_child(_vp)
-	cam.look_at_from_position(s.eye, s.aim)
+	cam.look_at_from_position(eye, aim)
 	cam.current = true
-	_since = Engine.get_process_frames()
-	state = "take"
-	set_process(true)
 
 
 func _shut_eye() -> void:
