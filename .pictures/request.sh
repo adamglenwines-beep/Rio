@@ -1,5 +1,6 @@
-AT='/home/user/wt/faults4'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-faults4'
-LIMIT=1920
+AT='/home/user/wt/feast1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast1'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1900' '/tmp/claude-0/s/694582732614/scratchpad/faults4/shotsb.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/faults4/shots.sh' '--qasave=town270' '/tmp/claude-0/s/694582732614/scratchpad/faults4/t/shot.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast1/button-late.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/feast.gd' '--set=late' '--way=button')
+export QUIET='900'
