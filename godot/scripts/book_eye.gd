@@ -31,6 +31,11 @@ static func _make(rd: RenderingDevice) -> bool:
 	return _pipe.is_valid()
 
 
+## While a town opens: its own small program is made, so that the first look has not to wait for it. (All others the card has already: 0 are made in a look, counted 29 Dec 2026.)
+static func prepare() -> void:
+	RenderingServer.call_on_render_thread(func() -> void: _make(RenderingServer.get_rendering_device()))
+
+
 func _render_callback(_type: int, data: RenderData) -> void:
 	if not want:
 		return

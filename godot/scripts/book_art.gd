@@ -19,7 +19,6 @@ var f
 var state := ""                            # "" nothing to do, "find" a place, "wait" for good light, "take" a look, "draw"
 var pace := 0.0                            # the longest part of its work that a picture of the game had to carry, in ms (tests)
 var log_ := []                             # what became of each (tests)
-var opening := []                          # how long the first pictures of a town took, in ms (tests)
 var _raws := []                            # what was seen from the places tried so far, when the best of them is to be chosen
 var _beat := Timer.new()
 var _tid := -1
@@ -58,27 +57,7 @@ func setup(field) -> void:
 	_beat.autostart = true
 	_beat.timeout.connect(_look)
 	add_child(_beat)
-	_warm.call_deferred()
-
-
-## Once while a town opens: a very small look, thrown away. The first look of this kind makes the card get its programs ready, which would be felt in the middle of a game.
-func _warm() -> void:
-	for i in 3:
-		if not is_inside_tree():
-			return
-		await get_tree().process_frame
-	if OS.get_environment("BOOK_COLD") != "1" and state == "" and is_inside_tree():
-		var at: Transform3D = f.cam.global_transform
-		_open_eye(Vector2i(96, 64), at.origin, at.origin - at.basis.z, float(f.cam.fov))
-	var t := Time.get_ticks_usec()
-	for i in 8:
-		if not is_inside_tree():
-			return
-		await get_tree().process_frame
-		opening.append(snappedf((Time.get_ticks_usec() - t) / 1000.0, 0.1))
-		t = Time.get_ticks_usec()
-	if state == "":
-		_shut_eye()
+	Eye.prepare()
 
 
 func _exit_tree() -> void:
