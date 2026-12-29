@@ -45,7 +45,5 @@ def island(name, look):
 
 
 if __name__ == '__main__':
-    only = [a[7:] for a in sys.argv if a.startswith('--only=')]                       # CT1: as in shore_waves.py
-    for i in json.load(open(os.path.join(D, 'sea.json')))['islands'] + [{'name': k} for k in json.load(open(os.path.join(D, 'lands.json')))['other']]:
-        if only and i['name'] not in only: continue
+    for i in json.load(open(os.path.join(D, 'sea.json')))['islands']:
         island(i['name'], sys.argv[sys.argv.index('--look') + 1] if '--look' in sys.argv else None)
