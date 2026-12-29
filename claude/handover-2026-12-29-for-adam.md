@@ -97,6 +97,9 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.535, the sack truck (HC2):** build a dockhouse and watch a dockworker unload a trader's boat.
 - **v1.536, light sliders (LOOK4):** Test tools, tab Look, "Light sliders". Click Morning, Noon or Late and move the sliders; then "Keep this".
 - **v1.537, terraces in three heights (TH1):** terrace tool, draw a wall, click a height, then the hammer. To change one: the button Height, then the terrace.
+- **v1.538, stairs you shape (ST2):** Logistics, Stairs, click an edge, pick from the pictures, then the hammer. Click stairs that stand to change them; the bin takes them away.
+- **v1.539, soft shadows for less (EDGE1):** nothing to try; High needs about 7 ms less a picture at the usual height on your card (44 to 37).
+- **v1.540, the old sea chart (CHART1):** zoom out with the wheel, or press M. Click a town to fly there, a boat to see its load. Off: Menu, Graphics, "Sea chart far out".
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -213,6 +216,9 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.535, sack truck:** he pushes it when empty too; with several goods only the one he has most of is seen; the dockhouse card says "sack trucks".
 - **v1.536, light:** the hours held are 7:20, 12:00 and 16:40; the new sliders stop where the picture would go black or white.
 - **v1.537, terraces:** stone goes with the height (24 m costs 4, 6 or 8). Making one lower gives back half the stone of the part that goes. A plan is not kept in a save.
+- **v1.538, stairs:** one click no longer builds or removes; the hammer and the bin do. Walls and rails cost nothing extra, width does. A shape that no longer fits after a terrace changes turns another way.
+- **v1.539:** the softest shadow edges take 16 looks a dot in place of 32. To go back: `data/quality.json`, soft, very: filter 5, wider 1.0.
+- **v1.540, sea chart:** it comes at 850 m and goes at 740 m; it stays away while a tool, a layer or the light sliders are open. Boats close together are one ship; fishing boats have no line.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -336,6 +342,9 @@ His own saved games and his own Graphics setting are not touched.
 
 - **v1.536, light:** at 16:40 a hill in front of the sun can shade a whole town, as it does without the sliders. In the cloud the lowest sun at noon took 6% longer a picture.
 - **v1.537, terraces:** a lower height is shown as a line and red parts on the old wall. Stairs that grow with a raised terrace cost nothing more.
+- **v1.538, stairs:** close by, brown mortar shows under the sloping stones on low walls.
+
+- **v1.540, sea chart:** the panels and the small map keep their dark style over the paper. The time on your card is not measured yet.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -436,6 +445,9 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.535 | HC2 | Opus 5.6, medium | 9 / 47 | 1.1 | 2 | **315,000** |
 | v1.536 | LOOK4 | Opus 5.6, medium | 9 / 73 | 1.5 | 1 | **276,000** |
 | v1.537 | TH1 | Opus 5.6, high | 23 / 67 | 2.9 | 1 | **366,000** |
+| v1.538 | ST2 | Opus 5.6, high | 31 / 155 | 5.3 | 1 | **362,000** |
+| v1.539 | EDGE1 | Opus 5.6, high | 34 / 225 | 6.0 | 1 | **366,000** |
+| v1.540 | CHART1 | Opus 5.6, high | 18 / 48 | 1.9 | 1 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -501,4 +513,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.535 | The dockworker's sack truck | [old beside new](../docs/progress/adam-feedback-2026-12-28/hc2-sack-truck.jpg), [every load](../docs/progress/adam-feedback-2026-12-28/hc2-loads.jpg) | Close his fists round the handles |
 | v1.536 | Light sliders: four more, three hours | [the panel](../docs/progress/adam-feedback-2026-12-28/look4-panel.jpg), [each slider at both ends](../docs/progress/adam-feedback-2026-12-28/look4-sliders.jpg), [the hours](../docs/progress/adam-feedback-2026-12-28/look4-hours.jpg) | The held hour for Late: perhaps 16:00 |
 | v1.537 | The height of a terrace | [three heights](../docs/progress/adam-feedback-2026-12-28/terrace-heights.jpg), [made higher and lower](../docs/progress/adam-feedback-2026-12-28/terrace-made-higher.jpg) | When lowering: show the lower wall itself, not red parts on the old one |
+| v1.538 | Stairs he shapes | [every shape](../docs/progress/adam-feedback-2026-12-28/st2-1-shapes.jpg), [usual height and the buttons](../docs/progress/adam-feedback-2026-12-28/st2-2-usual-height.jpg), [with a terrace](../docs/progress/adam-feedback-2026-12-28/st2-3-with-a-terrace.jpg) | Cut the top stones of the low walls to the slope |
+| v1.540 | The old sea chart, round one | [before and after](../docs/progress/adam-feedback-2026-12-28/CHART1-sea-chart.jpg), [the change, a boat, unexplored, night](../docs/progress/adam-feedback-2026-12-28/CHART1-sea-chart-2.jpg) | The small map in the same paper; each town's church on its drawing |
 <!-- looks rows end -->
