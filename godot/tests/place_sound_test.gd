@@ -275,6 +275,14 @@ func _initialize() -> void:
 	ok(ring.call(float(C.bell.hours[2])) and not P.ringing.first, "in the evening it rings, no longer new")
 	go(2.0, 0.0)
 	ok(P.ringing.is_empty(), "a pause: it fades away")
+	var once_more: float = Coin.hour(Feast.first_light() / float(Coin.cfg.rent.every_seconds))   # FEAST1: with the first light on the water
+	ok(not ring.call(once_more), "at eight in the evening it is silent on every other day")
+	Feast.plans = {1: {"lights": [{}]}}
+	ok(not ring.call(once_more), "and when it is another town's evening")
+	Feast.plans = {0: {"lights": [{}]}}
+	ok(ring.call(once_more), "on the evening of the lights it rings once more")
+	go(2.0, 0.0)
+	Feast.forget()
 	T.services.pop_back()
 	ok(not ring.call(12.0), "the chapel is taken down: no bell")
 	T.services.append({"kind": "church", "at": inland + Vector2(15, 0), "y": 5.0, "town": 0})

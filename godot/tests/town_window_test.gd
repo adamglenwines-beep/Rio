@@ -157,6 +157,12 @@ func banded() -> void:
 		var c := im2.get_pixel(30, i * 16 + 8)
 		ok(absf(c.g - i / 3.0) < 0.05 and c.r < 0.05, "band %d in its place: %s" % [i, c])
 	DirAccess.remove_absolute("%s/%s.jpg" % [dir, out[0]])
+	# taken wider than the picture (for the shadows at the corners): the middle is kept
+	ok(Eye._wide([1200, 800]) >= 1443 and Eye._wide([1200, 800]) % 2 == 0, "as wide as from corner to corner")
+	Eye._work(B, Vector2i(40, 64), 3, 1.0, "x ", dir, [false], out)
+	im2 = Image.load_from_file("%s/%s.jpg" % [dir, out[0]])
+	ok(im2 != null and im2.get_size() == Vector2i(40, 64) and absf(im2.get_pixel(20, 56).g - 1.0) < 0.05, "too much at the sides is cut away")
+	DirAccess.remove_absolute("%s/%s.jpg" % [dir, out[0]])
 	Eye._work(B, Vector2i(64, 64), 3, 1.0, "x ", dir, [true], out)
 	eq(out[0], "", "the game is closed meanwhile")
 	B[2] = B[2].slice(0, 100)

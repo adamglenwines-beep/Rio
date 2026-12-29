@@ -25,4 +25,28 @@ them: first a bare hill, then three houses, then a quay. The frame never moves. 
   loading. Else the next day of that season. A season without such a moment has no picture and leaves no hole.
 - **A lost or broken picture is an empty sheet** with its season and year under it.
 - **The picture is a plain one in colour,** not a pen drawing as in the printed book. The drawings leave things out, and here everything that changed is to be seen.
-- 1440 x 960 dots, as wide to its height as a painting; the opening is a little narrower than the screen.
+- **1200 x 800 dots.** 1440 x 960 was tried first; it cost more in each picture of the game and larger files, and in the album it is shown at about 1000 x 680 on his screen anyway.
+
+## How it is taken (scripts/window_eye.gd)
+- In **ten level bands**, one in each picture of the game, by a second eye that sees only that band (`Camera3D.set_frustum`). They are laid together and written down on another processor.
+- Level bands and not upright ones: how fine the models are drawn goes by the width of what the eye sees, so all bands show the same models.
+- Each band is a little higher than what is kept (the soft dark in corners looks that far), and as wide as the whole picture is from corner to corner: the engine lays the sun's shadows round an eye that looks
+  straight ahead, and the outer bands had a dark triangle on the sea without it.
+- The reach of the shadows belongs to the lights, not to the eye. The lights get the window's reach just before the band is painted and their own back before the player's picture is painted, in the same picture of the game.
+- The sea is drawn for the window by a sheet of its own (`Sea.other`), else the horizon stands a dot or two higher or lower, depending on where the player is.
+- The grass near the window grows a little before its hour (`HillGrass.also`); a far island shows its near shape to the window only.
+- Signs, plot outlines and cloud shadows are on a layer that the window does not see (`MARK`).
+
+## Cost and size
+- **On disk:** 0.2 to 0.33 MB a picture. Twenty years are 80 pictures: about 25 MB for one town. Moving the window does not add to that. Pictures no save knows any more are cleared away with the book's drawings' own rule.
+- **Time:** COST
+
+## Where things are
+`data/town_window.json` numbers and words; `scripts/town_window.gd` the rules (when, which row, what is kept in a save); `window_eye.gd` and `window_glance.gd` the taking; `window_view.gd` choosing and leafing.
+Pictures: `user://saves/windows/<town> year NN S season xxxxxxxx.jpg`. Tests: `tests/town_window_test.gd`; `tests/qa/town_window.gd` plays it.
+
+## Known to be weak
+- The PC renderer only; nothing is taken in the old one or without a window.
+- Seasons look alike, because the game's hills do not change with the season. What changes is the town.
+- While the player is elsewhere the shadow of a moored boat on the sea floor can be missing, and walkers near the window may be fewer.
+- A small texture that is not let go when the program ends is noted in the log; the game had that before.
