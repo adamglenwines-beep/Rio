@@ -245,9 +245,9 @@ func close(keep: bool) -> void:
 	_taken = {}
 
 
-## LOOK1: "Keep this" of the light sliders: a report like the others (picture, town, words), with more pictures beside it (file name -> picture). When it
-## is written it is packed by itself, and its folder opens.
-func keep_light(shot: Image, more: Dictionary) -> void:
+## LOOK1: "Keep this" of the light sliders: a report like the others (picture, town, words), with the picture in the old light beside it. When it is
+## written it is packed by itself, and its folder opens.
+func keep_light(shot: Image, before: Image) -> void:
 	if field == null or asking or not SaveGame.pending.is_empty():
 		return
 	_settle()
@@ -255,7 +255,7 @@ func keep_light(shot: Image, more: Dictionary) -> void:
 	last = _new_folder()
 	_light = last
 	var words := "the light he likes: " + (LightSet.told() if LightSet.moved() else "as delivered")
-	_task = WorkerThreadPool.add_task(_write.bind(last, words, {"shot": shot, "more": more, "town": SaveGame.collect(field, true), "facts": _facts(), "did": LastActs.lines()}))
+	_task = WorkerThreadPool.add_task(_write.bind(last, words, {"shot": shot, "more": {"picture-old-light.jpg": before}, "town": SaveGame.collect(field, true), "facts": _facts(), "did": LastActs.lines()}))
 
 
 func _process(delta: float) -> void:
@@ -379,7 +379,7 @@ func _facts() -> Dictionary:
 		"the game last said": field.note,
 		"machine": "%s, %s, window %s, %d pictures a second" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), str(DisplayServer.window_get_size()), Engine.get_frames_per_second()],
 		"started with": " ".join(OS.get_cmdline_user_args()),
-		"light": JSON.stringify(LightSet.now()),                 # LOOK1: these go into data/light.json, own, to be the game's own light
+		"light": JSON.stringify(LightSet.now()),                 # LOOK1: these six go into data/light.json, own, to be the game's own light
 		"switches not as delivered": _changed_switches(),
 		"last freezes": FreezeLog.recent.slice(maxi(0, FreezeLog.recent.size() - int(cfg.freezes))),
 	}
@@ -571,11 +571,11 @@ static func open_from_start(m: Node3D, f: PlotField) -> bool:
 	var v = JSON.parse_string(fact(dir, "camera"))
 	if v is Dictionary:
 		m.cam.set_view({"target": Vector3(v.x, v.y, v.z), "yaw": v.yaw, "pitch": v.pitch, "dist": v.dist, "fov": v.fov})
-	var sets = JSON.parse_string(fact(dir, "light")) if fact(dir, "light") != "" else null
-	if sets is Dictionary:                                         # LOOK1: and the light he had, for this run only
+	var six = JSON.parse_string(fact(dir, "light")) if fact(dir, "light") != "" else null
+	if six is Dictionary:                                         # LOOK1: and the light he had, for this run only
 		LightSet.ready()
 		LightSet.keeps = false
-		LightSet.at = LightSet.sound(sets)
+		LightSet.at = LightSet.sound(six)
 		LightSet.old = false
 	opened = {"dir": dir, "speed": fact(dir, "speed")}
 	Growth.speed = "paused"

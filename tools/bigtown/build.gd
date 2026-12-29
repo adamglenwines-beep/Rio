@@ -197,7 +197,6 @@ func terrace(w: Array) -> void:                              # [crop, x, z, x2, 
 					f.set_tool("terrace"); tool.choose(str(w[0]))
 					for q in [on_it.at, plan.at]:
 						f._hover = q; tool.click()
-					tool.finish()                                 # (TH1: the second click makes it a plan)
 					f.set_tool("select")
 					if Terraces.walls.size() > n: return
 	p("NO terrace %s" % [w]); bad += 1

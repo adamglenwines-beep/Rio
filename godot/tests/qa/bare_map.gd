@@ -72,7 +72,6 @@ func _do_words() -> void:
 	await P._in_click(P._in_at(d.along(0, 0.5).get("at", on_it.at)))
 	await P._in_move(P._in_at(d.along(0, 18.0).get("at", on_it.at)))
 	await P._in_click(P._in_at(d.along(0, 18.0).get("at", on_it.at)))
-	await P._in_press("Terrace_build")
 	check(Terraces.walls.size() == 1, "a shorter one is built (%s)" % f.terraces().said)
 	check(f.how_to_play().contains("is being built"), "N17: the goal card says that it is being built (%s)" % f.how_to_play())
 	f.terraces().done_now()
