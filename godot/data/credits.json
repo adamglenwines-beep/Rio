@@ -49,14 +49,6 @@
    "licence": "CC0"
   },
   {"kind": "music", "in_game": true, "what": "Vivaldi, \"Winter\", Largo", "who": "John Harrison with the Wichita State University Chamber Players", "url": "https://archive.org/details/The_Four_Seasons_Vivaldi-10361", "licence": "CC BY-SA 3.0"},
-  {"kind": "music", "in_game": true, "what": "Braga, \"Angel's Serenade\" (1905)", "who": "Valentine Abt, mandolin, with orchestra", "url": "https://commons.wikimedia.org/wiki/File:Valentine_Abt_-_AngelsSerenade1905.ogg", "licence": "Public Domain Mark"},
-  {"kind": "music", "in_game": true, "what": "De Curtis, \"Torna a Surriento\" (1917)", "who": "Neapolitan Trio: flute, violin, harp", "url": "https://archive.org/details/loc-jukebox-23023-torna-a-surriento", "licence": "Public Domain Mark"},
-  {"kind": "music", "in_game": true, "what": "Paganini, \"Dans les bois\" (1914)", "who": "Mischa Elman, violin; Percy B. Kahn, piano", "url": "https://archive.org/details/78_dans-le-bois_mischa-elman-paganini-vogrich_gbia7004596a", "licence": "Public domain (record of 1914)"},
-  {"kind": "music", "in_game": true, "what": "Albinoni, Concerto for two oboes, Op. 9 No. 3, Adagio", "who": "Advent Chamber Orchestra; Humbert Lucarelli, Edino Biaggi, oboes; Roxanna Pavel Goldstein, director", "url": "https://archive.org/details/Selections_from_the_November_2006_Concert-12521", "licence": "CC BY-SA 3.0 US"},
-  {"kind": "music", "in_game": true, "what": "\"Nina\", long given to Pergolesi (1920)", "who": "Hans Kindler, cello, with orchestra; Josef Pasternack, conductor", "url": "https://archive.org/details/78_nina_hans-kindler-g-b-pergolesi_gbia0055100a", "licence": "Public domain (record of 1920)"},
-  {"kind": "music", "in_game": true, "what": "Carulli, Divertissement, Op. 317 No. 1", "who": "Aitua, guitar", "url": "https://freemusicarchive.org/music/Aitua/Carnaval_des_Animaux/Aitua_-_02_Ferdinando_Carulli_-_Op_317_Divertissement_no_1/", "licence": "CC BY-SA 4.0"},
-  {"kind": "music", "in_game": true, "what": "Drigo, Serenade (1914)", "who": "Florentine Quartet: flute, violin, cello, harp", "url": "https://archive.org/details/loc-jukebox-134659-serenade", "licence": "Public Domain Mark"},
-  {"kind": "music", "in_game": true, "what": "Corelli, Concerto grosso, Op. 6 No. 4, Adagio and Allegro", "who": "Advent Chamber Orchestra; Roxanna Pavel Goldstein, director", "url": "https://archive.org/details/Selections_from_the_2005-2006_Season-12519", "licence": "CC BY-SA 3.0 US"},
-  {"kind": "music", "in_game": true, "what": "Morelli, \"Speranze perdute\" (1919)", "who": "Cibelli's Neapolitan Orchestra: mandolins, violin, guitar", "url": "https://archive.org/details/loc-jukebox-30685-speranze-perdute", "licence": "Public Domain Mark"}
+  {"kind": "music", "in_game": true, "what": "Braga, \"Angel's Serenade\" (1905)", "who": "Valentine Abt, mandolin, with orchestra", "url": "https://commons.wikimedia.org/wiki/File:Valentine_Abt_-_AngelsSerenade1905.ogg", "licence": "Public Domain Mark"}
  ]
 }

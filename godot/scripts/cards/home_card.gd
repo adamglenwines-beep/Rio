@@ -50,12 +50,7 @@ static func open(field, parent: Control, house: Dictionary) -> HomeCard:
 	return c
 
 
-## Tool stops: the card is there at once; a walk whose way nobody has found yet, and the mark of a next need that hangs on it, come a moment later.
 func fill() -> void:
-	f.when_known("HomeCard", _fill, fill)
-
-
-func _fill() -> void:
 	tid = int(h.get("town", 0))
 	F = f.card_facts(h)
 	fams = HomeFacts.families(f, id)
@@ -78,7 +73,7 @@ func _fill() -> void:
 	filled()
 	if many and not _tight and card.size.y > get_viewport().get_visible_rect().size.y - float(S().top) - 8.0:
 		_tight = true
-		_fill()
+		fill()
 
 
 ## A size of data/cards.json house; where the card would be too high, the smaller one.
@@ -510,12 +505,9 @@ func _next_needs() -> void:
 		if i > 0:
 			CardKit.spacer(r)
 		var n: Dictionary = L[i]
-		var b := CardKit.round_pic(r, "Next_" + str(n.need), HomeFacts.need_pic(str(n.need)), "met" if bool(n.ok) else "plain" if str(n.state) == "late" else "not", Callable(), "", 54)
+		var b := CardKit.round_pic(r, "Next_" + str(n.need), HomeFacts.need_pic(str(n.need)), "met" if bool(n.ok) else "not", Callable(), "", 54)
 		point(b, "next_" + str(n.need), func(v: VBoxContainer) -> void:
 			title(v, HomeFacts.need_name(str(n.need)), "ink" if bool(n.ok) else "bad")
-			if str(n.state) == "late":
-				_build_button(v, str(n.need))
-				return
 			words(v, str({"in_reach": say("in_reach"), "none_market": say("none_market"), "none_reach": say("none_reach")}.get(str(n.state), n.words)), "good" if bool(n.ok) else "bad")
 			var P := HomeFacts.place(f, h, str(n.need)) if not str(n.need) in ["food2", "food3"] else {}
 			if not P.is_empty():
@@ -544,7 +536,7 @@ static func _line(v: VBoxContainer, pic, head: String, text: String, walk := {},
 	var t := words(l, text, colour, 19)
 	t.custom_minimum_size.x = 60
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not walk.is_empty() and str(walk.band) != "late":
+	if not walk.is_empty():
 		var band := str(walk.band)
 		CardKit.label(l, "%d · %s" % [roundi(float(walk.effort)), str((GameUI.cfg.house_card.new.words.pace as Dictionary).get(band, band))], 18, "800", str(BAND.get(band, "quiet"))).name = "Walk"
 	return l

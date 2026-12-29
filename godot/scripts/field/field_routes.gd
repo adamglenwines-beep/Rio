@@ -698,7 +698,6 @@ func _move_settlers(usable: Array) -> void:
 				Play.home_town[slots[k][1]] = new_id
 				if not Play.homes.has(from[k]):
 					Play.home_town.erase(from[k])
-					TownBook.emptied(int(nb.from), str(from[k]), "left")   # BOOK2
 				note = "A family moved from %s to %s (%d moved, %d still to come)." % [str(Towns.book(int(nb.from)).name), str(nb.name), int(nb.moved), int(nb.due)]
 				_arrive_refresh = true                              # their new house goes up in stages
 			k += 1

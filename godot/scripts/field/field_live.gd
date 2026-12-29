@@ -129,66 +129,6 @@ func ways_missing(who: Callable) -> Array:
 	return _ways_wanted
 
 
-## Tool stops (29 Dec 2026): a card that has to know how far somebody walks, and nobody has walked there yet: the first look for such a way took up to 0.55 s on Adam's PC, more than all the rest of the card.
-## `who` makes the card with what is known; where it meets a way nobody has found yet (late) it leaves the number out, and that way is looked for in the next pictures. When all of them are there, `then` makes
-## the card again. `id`: what is asked for; a newer question under the same id takes the older one's place. In a test that works everything out in one go nothing is ever late.
-var _late_on := false
-var _late_ways := []                            # [from, to] of what the card just asked for in vain
-var _asked := {}                           # id -> {"ways", "then"}: cards that wait for ways
-var _click_ways := []                      # those ways, for _ways_go: they come before the plans'
-var _asked_again := {}                     # id -> [the same ways, how often it had to ask for them]
-
-
-func when_known(id: String, who: Callable, then: Callable) -> void:
-	var was := [_late_on, _late_ways]
-	var again: Array = _asked_again.get(id, [0, 0])
-	_late_on = soon() and int(again[1]) < 6                    # (six times the same in vain, whatever the reason: then in one go)
-	_late_ways = []
-	who.call()
-	var ways := _late_ways
-	_late_on = was[0]
-	_late_ways = was[1]
-	if ways.is_empty():
-		_asked.erase(id)
-		_asked_again.erase(id)
-		return
-	_asked_again[id] = [hash(ways), int(again[1]) + 1 if again[0] == hash(ways) else 1]
-	_asked[id] = {"ways": ways, "then": then}
-	_click_ways = []
-	for k in _asked:
-		_click_ways.append_array(_asked[k].ways)
-
-
-## Is the way between these two still to be found, and is it a card that asks, which can wait for it?
-func late(a: Vector2, b: Vector2) -> bool:
-	if not _late_on:
-		return false
-	walk_facts()
-	if _way_known(_way_key(a, b), a, b):
-		return false
-	_late_ways.append([a, b])
-	return true
-
-
-## The ways that cards wait for, a little in each picture (Ahead).
-func click_ways() -> void:
-	if _asked.is_empty():
-		return
-	for id in _asked.keys():
-		if not (_asked[id].then as Callable).is_valid():         # (its card was closed)
-			_asked.erase(id)
-			_click_ways = []
-			for k in _asked:
-				_click_ways.append_array(_asked[k].ways)
-	if _ways_go(_click_ways):
-		return
-	var all := _asked
-	_asked = {}
-	for id in all:
-		if (all[id].then as Callable).is_valid():
-			all[id].then.call()
-
-
 ## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
 func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
@@ -239,8 +179,6 @@ var _ways_busy := false
 func _ways_go(list: Array) -> bool:
 	if list.is_empty():
 		return false
-	if not _click_ways.is_empty() and not is_same(list, _click_ways):      # (somebody has clicked: that comes first)
-		return true
 	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
 	if _ways_busy and is_same(_ways_on, list):
 		_ways_pace.share(until)
