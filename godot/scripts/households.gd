@@ -94,6 +94,8 @@ func y_of(at: Vector2) -> float:
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
+		if Lands.other():
+			cfg.springs["island"] = []                        # CT1: those are Capraia's; another land's stand in its own file (Island.springs)
 
 
 ## Effort of walking between two spots: metres along, plus extra for every metre climbed or
