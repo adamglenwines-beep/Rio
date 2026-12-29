@@ -1052,7 +1052,7 @@ func _draw_life() -> void:
 		if pace.over() and await pace.gone("life", me):
 			return
 		var M: Dictionary = marks.by[isle]                       # (what is planned is asked itself: which of two equally good spots gets the well can hang on another island's yards)
-		var key := hash([of_isle[isle], M.places, _f2_sig.look, (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
+		var key := hash([of_isle[isle], M.places, _f2_sig.land, (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
 		if marks.same("life", isle, key):
 			continue
 		var mb := MeshBuilder.new()

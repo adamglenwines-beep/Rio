@@ -1026,8 +1026,16 @@ func _f2_key_yards() -> String:
 	return "%s|%s|%s|%s|%s" % [_f2_key_uphill(false), str(hash(yards)), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life]
 
 
+## The things in the yards. Tool stops: in the boxes view they wait unseen, as the houses do.
+func _life_step() -> void:
+	life_mi.visible = show_houses
+	life_props.visible = show_houses
+	if show_houses and not _f2_skip("life", _f2_key_life()):
+		await _draw_life()
+
+
 func _f2_key_life() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.land, str(hash(yards)), str(_cut_still if _cut_still != 0 else hash(cut))]
 
 
 func _f2_key_buildings() -> String:

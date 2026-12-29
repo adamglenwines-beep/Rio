@@ -243,6 +243,7 @@ var _ways_wanted := []
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func refresh_soon(replan := false) -> void
+@abstract func _life_step() -> void
 @abstract func soon() -> bool
 @abstract func show_now(s: Dictionary) -> void
 @abstract func walk_facts() -> Dictionary
