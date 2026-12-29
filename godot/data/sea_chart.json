@@ -29,8 +29,8 @@
   "from": [0, 2, 4, 7, 12, 18, 26, 36, 50], "size": 118, "name": 25, "dim": 0.5, "foot": 0.682, "hit": 34
  },
  "isles": {
-  "about": "The islands' names: where they stand (from the middle of the island's square, metres) and how high the letters are. unknown: the words on an island nobody has been to.",
-  "name": 30, "at": {"capraia": [-20, -205], "giannutri": [0, 122], "palmaria": [10, -112], "gorgona": [0, -122]},
+  "about": "The islands' names: how high the letters are (metres); where they stand is worked out. unknown: the words on an island nobody has been to.",
+  "name": 30,
   "unknown": ["Terra incognita", "unknown land"], "unknown_size": [21, 14]
  },
  "boats": {
