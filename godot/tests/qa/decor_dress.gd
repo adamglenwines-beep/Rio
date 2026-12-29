@@ -113,6 +113,8 @@ func dress(mid: Vector2, most: int, seed_ := 1) -> int:
 			spots.append(pts[i] + w * (1.5 if (i / 5) % 2 == 0 else -1.5))
 	for k in 24:
 		spots.append(mid + Vector2.from_angle(TAU * k / 24.0) * rng.randf_range(5.0, 12.0))
+	for i in range(0, houses.size(), 2):                          # (behind and beside the houses, for the trees)
+		spots.append((houses[i].m as Vector2) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(7.0, 11.0))
 	spots.sort_custom(func(a, b): return (a as Vector2).distance_squared_to(mid) < (b as Vector2).distance_squared_to(mid))
 	var g := 0
 	var w := 0
@@ -141,4 +143,5 @@ func dress(mid: Vector2, most: int, seed_ := 1) -> int:
 	T.kind = "bunting"
 	T.last = []
 	T.view.draw()
+	T.after()
 	return Decor.made.size() - was

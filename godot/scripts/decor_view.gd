@@ -113,7 +113,7 @@ static func parts(k: String, mats := {}) -> Array:
 		for i in m.get_surface_count():
 			var slot := m.surface_get_material(i).resource_name
 			if slot == "Lamp":
-				m.surface_set_material(i, mats.get("lamp", _glow_glass()))
+				m.surface_set_material(i, mats.get("lamp", glass()))
 			elif slot == "Iron":
 				m.surface_set_material(i, mats.get("kit_iron", mat("iron")))
 		out.append({"mesh": m, "at": Transform3D(Basis.from_scale(Vector3.ONE * float(K.get("scale", 1.0))), Vector3.ZERO)})
@@ -122,8 +122,12 @@ static func parts(k: String, mats := {}) -> Array:
 	return out
 
 
-static func _glow_glass() -> Material:
+## The glass of a wall lamp where there is no town whose lamps it burns with (the pictures of the menu).
+static func glass() -> StandardMaterial3D:
+	if _mats.has("glass"):
+		return _mats.glass
 	var m := StandardMaterial3D.new()
+	_mats["glass"] = m
 	m.albedo_color = Color(1.0, 0.86, 0.6)
 	m.emission_enabled = true
 	m.emission = Color(1.0, 0.75, 0.4)
@@ -140,24 +144,28 @@ static func _arm(mi: MeshInstance3D) -> ArrayMesh:
 		var A := mi.mesh.surface_get_arrays(s)
 		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
 		var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]
-		var B := []
-		B.resize(Mesh.ARRAY_MAX)
-		B[Mesh.ARRAY_VERTEX] = PackedVector3Array()
-		B[Mesh.ARRAY_NORMAL] = PackedVector3Array()
-		B[Mesh.ARRAY_COLOR] = PackedColorArray()
-		B[Mesh.ARRAY_TEX_UV] = PackedVector2Array()
+		var P := PackedVector3Array()
+		var N := PackedVector3Array()
+		var C := PackedColorArray()
+		var U := PackedVector2Array()
 		for t in range(0, I.size(), 3):
 			var box := AABB(V[I[t]], Vector3.ZERO).expand(V[I[t + 1]]).expand(V[I[t + 2]])
 			if box.position.y < 2.6 or not (box.position.z > 0.4 or maxf(absf(box.position.x), absf(box.end.x)) < 0.03 and (box.end.z > 0.075 or box.end.y < 3.3)):
 				continue
 			for k in 3:
 				var i := I[t + k]
-				(B[Mesh.ARRAY_VERTEX] as PackedVector3Array).append(V[i] - Vector3(0, UP, BACK))
-				(B[Mesh.ARRAY_NORMAL] as PackedVector3Array).append(A[Mesh.ARRAY_NORMAL][i])
-				(B[Mesh.ARRAY_COLOR] as PackedColorArray).append(A[Mesh.ARRAY_COLOR][i] if A[Mesh.ARRAY_COLOR] != null else Color.WHITE)
-				(B[Mesh.ARRAY_TEX_UV] as PackedVector2Array).append(A[Mesh.ARRAY_TEX_UV][i] if A[Mesh.ARRAY_TEX_UV] != null else Vector2.ZERO)
-		if (B[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+				P.append(V[i] - Vector3(0, UP, BACK))
+				N.append(A[Mesh.ARRAY_NORMAL][i])
+				C.append(A[Mesh.ARRAY_COLOR][i] if A[Mesh.ARRAY_COLOR] != null else Color.WHITE)
+				U.append(A[Mesh.ARRAY_TEX_UV][i] if A[Mesh.ARRAY_TEX_UV] != null else Vector2.ZERO)
+		if P.is_empty():
 			continue
+		var B := []
+		B.resize(Mesh.ARRAY_MAX)
+		B[Mesh.ARRAY_VERTEX] = P
+		B[Mesh.ARRAY_NORMAL] = N
+		B[Mesh.ARRAY_COLOR] = C
+		B[Mesh.ARRAY_TEX_UV] = U
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
 		out.surface_set_material(out.get_surface_count() - 1, mi.get_surface_override_material(s))
 	# the strip it is forged to, with its rivets
@@ -556,6 +564,7 @@ func _now() -> float:
 func _process(delta: float) -> void:
 	if f == null or Decor.made.is_empty() and ghost.get_child_count() == 0:
 		return
+	f.decor().look_again(float(Decor.cfg.draw.again_ms))
 	(mat("flag") as ShaderMaterial).set_shader_parameter("now", Sea.now())
 	var lit := _now()
 	if lit != _lit:

@@ -9,7 +9,7 @@
  "bulbs": {"name": "String of lights", "how": "line", "every": 0.52, "light": 0.55},
  "lamp_post": {"name": "Lamp post", "how": "ground", "model": "lamp_post", "r": 0.22, "house": 0.12, "lane": -0.42, "slope": 0.45, "turn": 45, "lamp": [0, 3.55, 0], "light": 1.0, "hold": 3.2},
  "lamp_arm": {"name": "Lamp on an arm", "how": "ground", "model": "lamp_post_arm", "r": 0.22, "house": 0.12, "lane": -0.42, "slope": 0.45, "turn": 45, "faces": true, "lamp": [0, 3.0, 0.64], "light": 1.0, "hold": 3.1},
- "lamp_wall": {"name": "Wall lamp", "how": "wall", "kit": "walllamp", "node": "Lamp", "scale": 1.35, "high": 2.75, "least": 2.3, "half": [0.16, 0.24], "lamp": [0, -0.06, 0.46], "light": 0.8},
+ "lamp_wall": {"name": "Wall lamp", "how": "wall", "kit": "walllamp", "node": "Lamp", "scale": 1.35, "high": 2.75, "least": 2.5, "half": [0.16, 0.24], "lamp": [0, -0.06, 0.46], "light": 0.8},
  "lamp_wall_long": {"name": "Wall lamp on an arm", "how": "wall", "part": "arm", "high": 3.2, "least": 2.8, "half": [0.12, 0.42], "lamp": [0, -0.115, 0.59], "light": 1.0},
  "pot_lemon": {"name": "Lemon in a pot", "how": "ground", "model": "pot_tree", "var": "Lemon", "r": 0.36, "house": 0.1, "lane": -0.12, "slope": 0.4, "turn": 45, "looks": 3, "size": [0.98, 1.15]},
  "pot_bay": {"name": "Bay in a pot", "how": "ground", "model": "pot_tree", "var": "Bay", "r": 0.28, "house": 0.1, "lane": -0.12, "slope": 0.4, "turn": 45, "looks": 3, "size": [0.98, 1.15]},
@@ -39,7 +39,7 @@
  "flame": [1.0, 0.66, 0.32], "real": 10, "reach": 8.0, "energy": 1.1, "soft": 0.3, "attenuation": 1.2, "far_m": 120.0,
  "pool": 3.6, "pool_strength": 0.17, "glow": 0.75, "glow_strength": 0.5, "bulb_glow": 0.3, "bulb_glow_strength": 0.3, "glow_far": 0.004, "bulb": 5.0
 },
-"draw": {"about": "cell: pieces of one kind within so many metres are drawn as one. range: metres from which small pieces are not drawn. move: how far a line and its flags swing in the wind, 1 = as drawn first.", "cell": 48.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "post": 420.0}, "move": 1.0},
+"draw": {"about": "again_ms: so many ms of a picture may go on looking whether decorations near a changed house or lane still fit. cell: pieces of one kind within so many metres are drawn as one. range: metres from which small pieces are not drawn.", "again_ms": 2.5, "cell": 48.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "post": 420.0}},
 "words": {
  "tab": "Decorations", "tab_tip": "Lamps, lights, bunting, trees and pots. Free.",
  "hint": "", "second": "Now the other end.",
