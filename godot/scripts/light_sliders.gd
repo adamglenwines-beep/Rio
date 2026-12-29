@@ -94,9 +94,13 @@ func close() -> void:
 		LightSet.write()
 
 
-## The panel would lie over the buttons of the Time tab (Dusk, Night), and a sun it holds would undo them: the Test tools opened, it closes, as they close for it.
+## The Test tools opened beside the panel: where there is no room for both it would lie over their buttons (Dusk), so it closes, as they close for it.
 func _one_of_two() -> void:
-	if (main.field.game_ui.test_window as Control).visible:
+	var w: Control = main.field.game_ui.test_window
+	if not w.visible or panel == null or not panel.visible:
+		return
+	await get_tree().process_frame                             # (it has its size then)
+	if w.visible and panel.visible and panel.get_global_rect().intersects(w.get_global_rect()):
 		close()
 
 
