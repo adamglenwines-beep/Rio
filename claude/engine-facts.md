@@ -534,3 +534,5 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - Closing the game while a low-priority `WorkerThreadPool` job (the default of `add_task`, and of `load_threaded_request`) still waits in line makes Godot 4.8 wait for ever. `exit_languages_threads` wakes
   each worker once; a worker counts as idle only if both lines are empty at that moment, and only about a third of the workers may take low-priority jobs, so the others go back to sleep uncounted.
 - Before closing, add one last empty job and wait for it (`main.gd`). `tools/run/quit_check.sh late town270` closes the game in every way at six moments: v1.552 hung 9 times in 60, since then 0.
+- **A camera with its middle set to one side (`set_frustum`): the sun's shadows seem to be laid out as if it looked straight ahead** (29 Dec 2026, WINDOW1, Forward+). A picture taken in strips had a dark triangle in the outer ones. Mended by making each strip's view as wide as the whole picture's diagonal.
+- **Two games in the PC renderer without a graphics card do not fit in 16 GB** (29 Dec 2026): about 7 GB each with a late town. One after the other.
