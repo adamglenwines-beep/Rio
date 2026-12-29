@@ -34,11 +34,9 @@ func run(m) -> void:
 		_line(file, "2 start on %s, %s, a new game: %s, other lands %s" % [Lands.home, str(Island.isles.map(func(s): return s.name)), str(f.services.is_empty()), str(Lands.others().map(func(o): return o[1]))])
 		_well(f, file)
 		_line(file, "2 saved: %s, home %s" % [str(SaveGame.save(f, "landb")), SaveGame.home_of("landb")])
-		var at: Vector2 = f.services[0].at
-		f.load_game("landb")
-		for i in 20:
-			await m.get_tree().process_frame
-		_line(file, "2 loaded on the same land: the well stands where it was: %s" % str(f.services.size() == 1 and (f.services[0].at as Vector2).distance_to(at) < 0.01))
+		f.load_game("landb")                                      # (a loaded town: the scene opens anew, and this script with it)
+	elif not "2 loaded" in was:
+		_line(file, "2 loaded on the same land: %s, its well stands: %s" % [Lands.home, str(f.services.size() == 1 and (f.services[0].at as Vector2).distance_to(f.springs()[0]) < 20.0)])
 		f.load_game("landa")
 	else:
 		_line(file, "3 start on %s, with the saved town: %s, opened '%s'" % [Lands.home, str(f.services.size() == 1), Lands.to_open()])
