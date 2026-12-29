@@ -43,7 +43,7 @@ static func settle(F: Dictionary, want: String, land: Callable, around := {}) ->
 	F.shape.erase("arch_at") if not around.is_empty() else null
 	var got := ""
 	if not F.has("parts") or F.has("round"):                       # (a spiral)
-		for k in want.split(",", false):
+		for k in KINDS:
 			no[k] = "no_room"
 	else:
 		if has(want, "arch"):

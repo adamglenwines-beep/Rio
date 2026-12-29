@@ -125,12 +125,7 @@ static func walled() -> bool:
 
 ## What is left of the moving swell at a spot (packed map), as roll_left in the water shader: a boat in a calm bay lies as still as the water round it.
 static func left(p: Vector2, rect: Vector4) -> float:
-	return left_there(p, rect) if on() else 1.0
-
-
-## The same for who has asked on() already (FPS2: the sea, once a picture for all boats).
-static func left_there(p: Vector2, rect: Vector4) -> float:
-	if _now == null:
+	if _now == null or not on():
 		return 1.0
 	var x := int((p.x - rect.x) * rect.z * _now.get_width())
 	var y := int((p.y - rect.y) * rect.w * _now.get_height())

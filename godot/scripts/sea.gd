@@ -165,7 +165,6 @@ func set_waves() -> void:
 		steep *= float(calmer().get("sharp", 1.0))
 	var speed := float(c.get("speed", 1.0))
 	waves.clear()
-	_waves_told = true
 	_longest = 0.0
 	var list: Array = c.get("waves", [])
 	var n: int = min(list.size(), MAX_WAVES)
@@ -236,8 +235,6 @@ func set_waves() -> void:
 ## Hand over the shore map, so height_at can calm the waves near land as the shader does.
 func set_shore(img: Image, rect: Vector4) -> void:
 	shore_img = img
-	_shore_w = float(img.get_width() - 1) if img != null else 0.0
-	_shore_h = float(img.get_height() - 1) if img != null else 0.0
 	shore_rect = rect
 
 
@@ -400,24 +397,12 @@ func _feed_hulls() -> void:
 	mat.set_shader_parameter("hull_inset", float(H.get("inset", 0.015)))
 
 
-## FPS2: which entry of `floats` is this thing's? Remembered, because every boat that sails is asked for several times in every picture.
-var _entry := {}                        # instance id -> its entry
-func _float_of(node: Node3D) -> Dictionary:
-	var f = _entry.get(node.get_instance_id())
-	if f != null and is_same(f.node, node):
-		return f
-	for g in floats:
-		if is_same(g.node, node):
-			_entry[node.get_instance_id()] = g
-			return g
-	return {}
-
-
 ## Move a floating thing: it rides the sea at its new place from the next frame (C1).
 func set_float_base(node: Node3D, base: Transform3D) -> void:
-	var f := _float_of(node)
-	if not f.is_empty():
-		f.base = base
+	for f in floats:
+		if f.node == node:
+			f.base = base
+			return
 
 
 ## Y1 (26 Dec 2026, Adam: "what jumped out was how much the boat was rocking"): is this boat tied up? A boat has its mooring rope on show exactly while it lies at
@@ -431,23 +416,26 @@ static func tied(node: Node3D) -> bool:
 
 ## H2: how much a floating thing leans besides what the waves do: a man's weight in it (radians: x sideways as roll, y lengthways as pitch).
 func set_float_sway(node: Node3D, sway: Vector2) -> void:
-	var f := _float_of(node)
-	if not f.is_empty():
-		f["sway"] = sway
+	for f in floats:
+		if f.node == node:
+			f["sway"] = sway
+			return
 
 
 ## R9: how far out of the water a floating thing is: 1 = on a boat ramp (the sea leaves it be), 0 = afloat.
 func set_float_dry(node: Node3D, dry: float) -> void:
-	var f := _float_of(node)
-	if not f.is_empty():
-		f["dry"] = dry
+	for f in floats:
+		if f.node == node:
+			f["dry"] = dry
+			return
 
 
 ## T2: how far a floating thing leans by itself, in radians, on top of riding the waves (a boat under sail; + = its port side goes up).
 func set_float_lean(node: Node3D, lean: float) -> void:
-	var f := _float_of(node)
-	if not f.is_empty():
-		f["lean"] = lean
+	for f in floats:
+		if f.node == node:
+			f["lean"] = lean
+			return
 
 
 ## How much of the waves is left at p (x, z): 1 in open water, shore_min at the land's edge.
@@ -584,12 +572,6 @@ func _all_afloat(_delta: float) -> void:
 	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
 		if not is_instance_valid(floats[i].node):
 			floats.remove_at(i)
-	_ride_turn += 1
-	_ride_begin()
-	var eye3 := cam3.global_position if cam3 else Vector3.ZERO
-	var mid_sq := pow(float(bob.get("mid_m", INF)), 2.0) if cam3 else INF
-	var far_sq := pow(float(bob.get("far_m", INF)), 2.0) if cam3 else INF
-	var nth := 0
 	for f in floats:
 		var node: Node3D = f.node
 		if not is_instance_valid(node):
@@ -612,24 +594,24 @@ func _all_afloat(_delta: float) -> void:
 			node.transform = base if f.roll == 0.0 else Transform3D(base.basis * Basis(Vector3.BACK, f.roll), base.origin)
 			f.pitch = 0.0
 			continue
+		var c := Vector2(base.origin.x, base.origin.z)
+		var fw: Vector2 = Vector2(base.basis.z.x, base.basis.z.z).normalized() * float(f.half_len)
+		var sd: Vector2 = Vector2(base.basis.x.x, base.basis.x.z).normalized() * float(f.half_wid)
 		var calm := smoothstep(0.0, 1.0, float(f.rest))        # Y1: 0 = free on the sea, 1 = tied up
-		# FPS2: far from the eye the water under a boat is asked for every second or third picture only; what it does to the boat stays until then (the boat itself sails on in each)
-		var every := 1
-		var off2 := base.origin.distance_squared_to(eye3)
-		if off2 > far_sq:
-			every = 3 if calm > 0.5 else 2                      # (one that is free on the sea rocks far more)
-		elif off2 > mid_sq and calm > 0.5:
-			every = 2
-		var had: PackedFloat64Array = f.get("had", NOTHING)      # [the picture it was worked out in, the picture it was last seen in, lift, up, over]
-		nth += 1
-		if every == 1 or had.is_empty() or had[1] != _ride_turn - 1 or (_ride_turn + nth) % every == 0:
-			var big := calm > 0.0 and node.has_meta(&"big_boat")
-			had = _ride_on(f, base, calm, float(G.get("follow", quiet_lift)) if big else quiet_lift, float(G.get("tip", quiet_tip)) if big else quiet_tip, slow, had, every)
-		had[1] = _ride_turn
-		f["had"] = had
-		var lift := had[2] * follow * wet
-		var up := had[3] * tip * (1.0 - calm) + had[5]
-		var over := had[4] * tip * (1.0 - calm) + had[6]
+		var big := calm > 0.0 and node.has_meta(&"big_boat")
+		var lifts := float(G.get("follow", quiet_lift)) if big else quiet_lift
+		var tips := float(G.get("tip", quiet_tip)) if big else quiet_tip
+		var h_bow := height_at(c + fw)
+		var h_stern := height_at(c - fw)
+		var h_right := height_at(c + sd)
+		var h_left := height_at(c - sd)
+		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet * lerpf(1.0, lifts, calm)
+		var up := atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip * (1.0 - calm)
+		var over := atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip * (1.0 - calm)
+		if calm > 0.0:                                         # its ropes hold it: a small share of the lean, on a slower sea
+			var late := now() * slow
+			up += atan2(height_at(c + fw, late) - height_at(c - fw, late), 2.0 * float(f.half_len)) * tips * calm
+			over += atan2(height_at(c + sd, late) - height_at(c - sd, late), 2.0 * float(f.half_wid)) * tips * calm
 		var pitch := clampf(up, -most, most) * wet
 		var roll := clampf(over, -most, most) * wet + float(f.get("lean", 0.0)) * wet   # T2: the hole in the sea leans with it (_feed_hulls)
 		var sway: Vector2 = f.get("sway", Vector2.ZERO)        # H2
@@ -644,133 +626,6 @@ func _all_afloat(_delta: float) -> void:
 	_feed_hulls()
 	if after.is_valid():
 		after.call()
-
-
-# ---------------------------------------------------------------- FPS2: many boats at once
-# The same sums as height_at(), for the four spots under a boat together: what is the same for all boats is worked out once a picture, what is the same for the four spots once a boat.
-# The waves carry the water to and fro, so height_at() looks for the water that has been carried to a spot in three steps. A boat seen in the last picture begins where that one ended: one step.
-const NOTHING: PackedFloat64Array = []
-var _ride_turn := 0
-var _w_dir := PackedVector2Array()      # each wave: which way it runs, times how close its crests are
-var _w_off := PackedVector2Array()      # ... and times how far it carries the water
-var _w_high := PackedFloat64Array()
-var _w_long := PackedFloat64Array()
-var _w_pace := PackedFloat64Array()
-var _w_from := PackedFloat64Array()
-var _w_sets := PackedByteArray()
-var _w_of: Array = []
-var _calm_now := false                  # does the calm behind walls count just now? (ShoreWaves.on, once a picture)
-var _waves_told := false                # set_waves() made them anew
-var _shore_w := 0.0                     # the shore's picture: its last column and row
-var _shore_h := 0.0
-
-
-func _ride_begin() -> void:
-	_numbers_now()
-	if not is_same(_w_of, waves) or _w_high.size() != waves.size() or _waves_told:
-		_waves_told = false
-		_w_of = waves
-		_w_dir.clear(); _w_off.clear(); _w_high.clear(); _w_long.clear(); _w_pace.clear(); _w_from.clear(); _w_sets.clear()
-		for w in waves:
-			_w_dir.append((w[0] as Vector2) * float(w[1]))
-			_w_off.append((w[0] as Vector2) * float(w[3]))
-			_w_high.append(float(w[2]))
-			_w_long.append(float(w[6]))
-			_w_pace.append(float(w[4]))
-			_w_from.append(float(w[5]))
-			_w_sets.append(1 if float(w[6]) >= set_from else 0)
-	_calm_now = map_spot.is_valid() and ShoreWaves.on()
-
-
-## [picture, picture, lift, up, over (as they follow from the open water), up, over (what the ropes leave of it)] for a boat at `base`.
-func _ride_on(f: Dictionary, base: Transform3D, calm: float, lifts: float, tips: float, slow: float, had: PackedFloat64Array, every: int) -> PackedFloat64Array:
-	var hl := float(f.half_len)
-	var hw := float(f.half_wid)
-	var c := Vector2(base.origin.x, base.origin.z)
-	var fw := Vector2(base.basis.z.x, base.basis.z.z).normalized() * hl
-	var sd := Vector2(base.basis.x.x, base.basis.x.z).normalized() * hw
-	var warm := had.size() == 7 and _ride_turn - int(had[0]) <= every + 1 and f.has("offs") and c.distance_squared_to(f.was_at) < 1.0
-	var offs: PackedVector2Array = f.offs if warm else PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-	var far := 1.0
-	if _n_polish and _cam_seen:
-		far = 1.0 - smoothstep(_n_far_from, _n_far_to, c.distance_to(_cam_xz))
-	var out := PackedFloat64Array([_ride_turn, _ride_turn, 0.0, 0.0, 0.0, 0.0, 0.0])
-	f["was_at"] = c
-	if far <= 0.0:                                          # the drawn sea is still there
-		return out
-	var sp := drawn_square(c)
-	var shift := Vector2.ZERO                               # (its island's place in the packed map; INF = no island near)
-	if map_spot.is_valid():
-		shift = map_spot.call(c) - c
-	var steps := 1 if warm else 3
-	var t := now()
-	var h := _four(c, fw, sd, sp, far, shift, t, offs, 0, steps)
-	out[2] = (h.x + h.y + h.z + h.w) * 0.25 * lerpf(1.0, lifts, calm)
-	if calm < 1.0:
-		out[3] = atan2(h.x - h.y, 2.0 * hl)
-		out[4] = atan2(h.z - h.w, 2.0 * hw)
-	if calm > 0.0:                                         # its ropes hold it: a small share of the lean, on a slower sea
-		var h2 := _four(c, fw, sd, sp, far, shift, t * slow, offs, 4, steps)
-		out[5] = atan2(h2.x - h2.y, 2.0 * hl) * tips * calm
-		out[6] = atan2(h2.z - h2.w, 2.0 * hw) * tips * calm
-	f["offs"] = offs
-	return out
-
-
-## How high the drawn water stands over its rest at c + fw, c - fw, c + sd and c - sd. offs: how far the water there has been carried, from k0 on; the new answer goes back into it.
-func _four(c: Vector2, fw: Vector2, sd: Vector2, sp: float, far: float, shift: Vector2, t: float, offs: PackedVector2Array, k0: int, steps: int) -> Vector4:
-	var out := Vector4.ZERO
-	var sets: bool = set_amount > 0.0 and _n_polish
-	var bends := bend_on and bend_m > 0.0
-	var open := is_inf(shift.x)
-	var n := _w_high.size()
-	var high := PackedFloat64Array()
-	var phase := PackedFloat64Array()
-	var which := PackedInt32Array()
-	for i in n:
-		var a := _w_high[i] * far
-		if sp * 8.0 > _w_long[i]:
-			a *= smoothstep(4.0 * sp, 8.0 * sp, _w_long[i])
-		if a > 0.0:
-			which.append(i)
-			high.append(a)
-			phase.append(_w_from[i] - _w_pace[i] * t)
-	var m := which.size()
-	for p in 4:
-		var at := c + (fw if p == 0 else -fw if p == 1 else sd if p == 2 else -sd)
-		var off := offs[k0 + p]
-		var h := 0.0
-		for step in steps:
-			var q := at - off
-			var calm := 1.0
-			if shore_img != null and not open:
-				calm = _calm(q + shift)
-			off = Vector2.ZERO
-			h = 0.0
-			if calm > 0.0:
-				var env := 1.0
-				if sets:   # W3: sets, as the shader
-					env = 1.0 + set_amount * sin(set_k * set_dir.dot(q) - set_w * t + 0.4)
-				var qb := q
-				if bends:
-					qb = q + bend_m * Vector2(sin(q.y * 0.023 + 1.1) + 0.5 * sin(q.y * 0.061 + q.x * 0.013), sin(q.x * 0.019 + 0.4) + 0.5 * sin(q.x * 0.053 - q.y * 0.017))
-				for i in m:
-					var w := which[i]
-					var a := high[i] * calm
-					var x := _w_dir[w].dot(qb) + phase[i]
-					off += _w_off[w] * (a * cos(x))
-					h += (a * env if _w_sets[w] == 1 else a) * sin(x)
-		offs[k0 + p] = off
-		out[p] = h
-	return out
-
-
-## calm_at() for a spot of the packed map.
-func _calm(p: Vector2) -> float:
-	var u := clampf((p.x - shore_rect.x) * shore_rect.z, 0.0, 1.0) * _shore_w
-	var v := clampf((p.y - shore_rect.y) * shore_rect.w, 0.0, 1.0) * _shore_h
-	var k := lerpf(shore_min, 1.0, smoothstep(calm_from, calm_to, shore_img.get_pixel(int(u), int(v)).r))
-	return k * ShoreWaves.left_there(p, shore_rect) if _calm_now else k
 
 
 ## Keep the fine middle of the grid under what the camera is looking at.
