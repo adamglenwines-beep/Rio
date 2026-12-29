@@ -1,0 +1,30 @@
+extends RefCounted
+const QA := preload("res://tests/qa/qa.gd")
+const D := "/home/claude/light/loop/"
+func run(m) -> void:
+	var f = m.field; var vp: Viewport = m.get_viewport()
+	var P := Vector2(66, -66)
+	var at := Vector3(P.x, f.height(P.x, P.y) + 1.0, P.y)
+	m._set_time(8.0); QA.look(m, at, 140.0, -24.0, 52.0)
+	vp.scaling_3d_scale = 0.3
+	for i in 12: await m.get_tree().process_frame
+	var n := 0; var idle := 0
+	while not FileAccess.file_exists(D + "stop") and idle < 1500:
+		var p := D + "q%d.json" % n
+		if not FileAccess.file_exists(p + ".ok"):
+			OS.delay_msec(20); idle += 1
+			vp.disable_3d = true; await m.get_tree().process_frame; vp.disable_3d = false
+			continue
+		idle = 0
+		var v: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(p))
+		LightSet.at = LightSet.own()
+		for k in v:
+			for s in LightSet.cfg.sets: LightSet.put(k, float(v[k]), s)
+		m._set_time(8.0)
+		for i in 2: await m.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img: Image = vp.get_texture().get_image(); img.resize(320, 180, Image.INTERPOLATE_BILINEAR)
+		img.save_png(D + "a%d.png" % n); var o := FileAccess.open(D + "a%d.ok" % n, FileAccess.WRITE); o.store_string("1"); o.close()
+		n += 1
+	vp.scaling_3d_scale = 1.0
+	print("LOOPEND ", n)
