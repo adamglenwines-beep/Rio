@@ -1078,7 +1078,7 @@ func _click_use() -> void:
 		var rid := ready_at(_click_pos)
 		if rid != "":
 			var why := approve_upgrade(rid)
-			note = why if why != "" else str(Upgrades.cfg.words.started if BuildingWorks.has(rid) else Upgrades.cfg.words.moved)
+			note = why if why != "" else Upgrades.said(rid)
 			if game_ui:
 				game_ui.toast(note)
 			_status()
