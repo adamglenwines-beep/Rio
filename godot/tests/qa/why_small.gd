@@ -180,6 +180,7 @@ func run(m) -> void:
 	# find 4: ready, but nothing to build with
 	Towns.book(0).purse = 100
 	await fs._do({"do": "place", "kind": "shrine", "at": [62, -54]})
+	Upgrades.auto = false                                    # (the player's clicks move the houses up, as in a new game)
 	await make("woodcutter", [92, -40])                         # (one cuts too little for nine)
 	i = 0
 	while Upgrades.ready.is_empty() and i < 200:
