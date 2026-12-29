@@ -1824,6 +1824,13 @@ Longest picture at the first press, on Adam's PC at High (a usual picture takes 
 
 A little slower than before: the second press of the Cart road tool in the big made town (97 → 161 ms).
 
+## v1.553 · The game closes again when you close it early
+- **The game closes again.** In v1.552 the game could stand still for ever when it was closed in the first seconds after a town had opened, and had to be ended by hand. It now closes within about 2 seconds at any moment.
+- The reason: v1.552 works out the hills for the Cart road tool beside the game. If one of those jobs was still waiting for its turn, Godot 4.8 waited for ever while closing.
+- Now those jobs are broken off when the town goes, and the game makes sure that nothing is left waiting in line. That covers other work too, such as files that are read ahead.
+- Saves were never harmed: what was being saved is written down before the point where the game stood still.
+- Check: tools/run/quit_check.sh late town270 closes the game in every way at six moments, and looks from outside how long it still lives.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

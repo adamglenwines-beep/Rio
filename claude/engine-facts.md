@@ -529,6 +529,11 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - The rules take about 7 % less computing (3.34 to 3.09 ms a picture on the late save, five turns in the cloud). A picture drawn without a card takes as long as before.
 - **Which engine runs what:** `tools/run/godot_pick.sh` stands in for the command `godot` and looks at `config/features` in `project.godot`: "4.7" gets 4.7.2, all else 4.8. So old beside new needs nothing special.
 
+## Closing the game while a job waits in line (29 Dec 2026, v1.553)
+- Closing the game while a low-priority `WorkerThreadPool` job (the default of `add_task`, and of `load_threaded_request`) still waits in line makes Godot 4.8 wait for ever. `exit_languages_threads` wakes
+  each worker once; a worker counts as idle only if both lines are empty at that moment, and only about a third of the workers may take low-priority jobs, so the others go back to sleep uncounted.
+- Before closing, add one last empty job and wait for it (`main.gd`). `tools/run/quit_check.sh late town270` closes the game in every way at six moments: v1.552 hung 9 times in 60, since then 0.
+
 ## What a picture costs the processor (FPS2, 29 Dec 2026; the whole story: `docs/reports/processor.md`)
 - **Fewer things is not always quicker.** The engine already draws equal pieces (same mesh and same material) in one go. Many small wall pieces of houses packed into fewer, bigger things: half as many things, but draw calls went
   up from 3,281 to 4,281 and a far view took 7.3 ms in place of 6.1 (cloud). One mesh of all 12,899 wall pieces would take 300 to 500 MB of the card's memory.
