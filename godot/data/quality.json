@@ -45,12 +45,12 @@
    }
   },
   "soft": {
-   "about": "filter: how many times each dot looks at the shadows' picture (Godot's numbers: 0 hard, 3 medium, 5 the most).",
+   "about": "filter: how many times each dot looks at the shadows' picture (Godot's numbers: 0 = 1 look, 3 = 8 looks, 4 = 16, 5 = 32). wider: the edge is drawn this much wider than Godot would. Level 5 makes an edge 4 dots wide, level 4 one of 3, so level 4 times 4/3 is the same edge from half the looks; Godot 4.8 is slow with level 5 on Adam's card.",
    "word": "Shadow edges", "tip": "How soft the edge of a shadow is.",
    "choices": {
-    "hard": {"word": "Hard", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"filter": 0}},
-    "now": {"word": "As now", "cost": "light", "ms": [0.8, 0.7, 0.8], "do": {"filter": 3}},
-    "very": {"word": "Softest", "cost": "medium", "ms": [2.8, 2.2, 3.0], "do": {"filter": 5}}
+    "hard": {"word": "Hard", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"filter": 0, "wider": 1.0}},
+    "now": {"word": "As now", "cost": "light", "ms": [0.8, 0.7, 0.8], "do": {"filter": 3, "wider": 1.0}},
+    "very": {"word": "Softest", "cost": "medium", "ms": [2.8, 2.2, 3.0], "do": {"filter": 4, "wider": 1.3333}}
    }
   },
   "corners": {

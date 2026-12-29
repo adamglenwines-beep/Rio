@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.537 · Terraces in three heights"
+const VERSION := "v1.539 · Soft shadows for less"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -827,7 +827,8 @@ func _shadow_reach() -> void:
 		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
 	_reach = plan
 	plan.no_props = Quality.no_props(cam.cur_dist)
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, plan.no_small, _sun_blur, plan.no_props]
+	plan.wider = float(Quality.numbers("soft").get("wider", 1.0))
+	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.wider, plan.no_thin, plan.sheets, plan.no_small, _sun_blur, plan.no_props]
 	if tell == _reach_told:
 		return
 	_reach_told = tell
