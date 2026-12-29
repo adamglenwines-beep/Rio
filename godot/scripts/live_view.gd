@@ -236,7 +236,7 @@ func _ride_of(key: Variant, ld: Dictionary, T: Dictionary, can_wait: bool, _ride
 ## Where he is in this picture, as Movers.where tells it, or {} when there is no way to walk on (then R.at). O11 step 1: somebody the camera does not see (off_margin_m past the edge of the picture and
 ## more) is looked at again only every off_every-th picture.
 func _now_at(R: Dictionary, hour: float) -> Dictionary:
-	if R.has("w") and (R.no + _turn) % _off_every != 0:
+	if R.has("w") and (R.no + _turn) % _off_every != 0 and not R.has("led"):   # (led: DAY1, the one the camera goes with)
 		var p := Vector3(R.w.at.x, R.w.y, R.w.at.y)
 		for side: Plane in _sides:
 			if side.distance_to(p) > _off_m:
@@ -748,6 +748,8 @@ func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary:
 		var feet := cam.unproject_position(p)
 		var head := cam.unproject_position(p + Vector3(0, 1.8, 0))
 		var d := Geometry2D.get_closest_point_to_segment(pos, feet, head).distance_to(pos)
+		if not str(c.ld.who) in ["mule", "cart"]:              # DAY1: a click on a person goes with them; the card opens by the number over them
+			d = INF
 		if d < bd and field.house_between(p + Vector3(0, 0.9, 0)):   # hidden behind a house: only its number, which shows over the roof, can be clicked
 			d = INF
 		if Track.good != "":
@@ -828,7 +830,7 @@ func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary:
 ## adult's side of the lane, a step behind; who a carrier is stays the same from day to day. This is what does not change on his way (trip: [when it began, when it ends, is it the walk back]).
 func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pushes := false) -> Dictionary:
 	var kind := who if who in ["mule", "cart", "child"] else "people"
-	var rf := absf(float(hash(carrier.get_slice(":", 1)) % 1000)) / 1000.0   # the family: which side of the lane
+	var rf := absf(float(hash(carrier.substr(carrier.find(":") + 1).get_slice("#", 0)) % 1000)) / 1000.0   # the family: which side of the lane
 	var rc := absf(float(hash(carrier) % 1000)) / 1000.0
 	var g := {"kind": kind, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
 		"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
@@ -907,13 +909,10 @@ var _pulled := {}
 ## P2 (26 Dec 2026): the two who pulled their boat up set off from where they stood beside it, and come to the middle of their way within a few steps.
 ## by, goes: they are drawn there still (BeachHaulShow.walk), so far on from how they stood into their walk; the child, who has its own cap and shirt, all the way.
 func _from_the_boat(g: Dictionary, starts: bool) -> void:
-	if _pulled.is_empty():                                    # (the boats that are pulled up, by house: looked for once a picture)
-		_pulled["-"] = null
-		for b in field.boats_node.get_children():
-			if b.has_meta("haul") and not b.is_queued_for_deletion() and not _pulled.has(str(b.get_meta("house", ""))):
-				_pulled[str(b.get_meta("house", ""))] = b
-	for b in [_pulled.get(str(g.crew))]:
-		if b == null:
+	if not _pulled.has(g.crew):                               # (their own boat, looked for once a picture)
+		_pulled[g.crew] = field.fishing_day().crew(str(g.crew)).get("boat")
+	for b in [_pulled[g.crew]]:
+		if not is_instance_valid(b) or not b.has_meta("haul") or b.is_queued_for_deletion():
 			return
 		var H: BeachHaulShow = b.get_meta("haul")
 		g["by"] = H
@@ -950,16 +949,18 @@ func _of_the_boat(kind: String, carrier: String, trip: Array) -> Dictionary:
 	if trip.is_empty() or not kind in ["people", "child"] or not FishingDay.on():
 		return {}
 	var fd := field.fishing_day()
-	var c := fd.crew(carrier.get_slice(":", 1))
+	var o := OneDay.owner(field, carrier)
+	var house := OneDay.boat_house(o)                        # ("zone:4:2", the second family's boat "zone:4:2/1": a house's name has colons of its own)
+	var c := fd.crew(house) if str(o.hid) != "" else {}
 	if c.is_empty():
 		return {}
-	if not carrier.begins_with("p2:"):                         # (the other adult of each family does the shopping)
+	if OneDay.may_be_crew(carrier):                           # (the other adult of each family does the shopping; and who fetches wood or stands at the stall is another as well)
 		var a := FishingDay.seconds(float(trip[0]))
 		var b := FishingDay.seconds(float(trip[1]))
 		var whole := [2.0 * a - b, b] if trip[2] else [a, 2.0 * b - a]   # there and back, so that nobody changes on the way
-		if fd.who_walks(carrier.get_slice(":", 1), whole[0], whole[1]) == "crew":
+		if fd.who_walks(house, whole[0], whole[1]) == "crew":
 			var p: Vector3 = c.child if kind == "child" else c.man
-			return {"look": Color(p.x, p.y, p.z, 0.0), "who": "man", "tall": float(FishTrips.cfg().child_tall) if kind == "child" else 1.0, "crew": carrier.get_slice(":", 1)}
+			return {"look": Color(p.x, p.y, p.z, 0.0), "who": "man", "tall": float(FishTrips.cfg().child_tall) if kind == "child" else 1.0, "crew": house}
 	return {"who": "woman"} if kind == "people" and bool(FishTrips.cfg().others) else {}
 
 

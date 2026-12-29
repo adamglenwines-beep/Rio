@@ -13,6 +13,8 @@ var _layer: CanvasLayer
 var _face: Face
 var _pics := []
 var _made := -1                           # for which drawing of the arrows (TrackView.builds)
+var _ways := {}                           # town -> its ways (CarryChoices.ways), for the drawing _ways_for
+var _ways_for := -1
 var _cam_was := Transform3D.IDENTITY
 var _settle := 0.0                        # so long after the last change the pills still make room for each other
 var _mouse := Vector2.INF
@@ -56,11 +58,30 @@ func _make() -> void:
 	var t0 := Time.get_ticks_usec()
 	_made = field.track_view.builds
 	var now := {}
-	var ways := {}
-	for r in field.track_view.last.get("routes", []):
+	var routes: Array = field.track_view.last.get("routes", [])
+	var _fn := FreezeLog.now()
+	if _ways_for != _made:
+		_ways_for = _made
+		_ways = {}
+	for r in routes:
 		var tid := int(r.town)
-		if not ways.has(tid):
-			ways[tid] = CarryChoices.ways(field, tid)
+		if _ways.has(tid):
+			continue
+		if not field.soon():
+			_ways[tid] = CarryChoices.ways(field, tid)
+			continue
+		var got := []                                            # (tool stops: whether a cart can go each of a town's ways was looked for in one picture: up to 0.3 s on Adam's PC. Now they are looked for first, a few in each picture, and one town in each)
+		var missing: Array = field.ways_missing(func() -> void: got.append(CarryChoices.ways(field, tid)))
+		if missing.is_empty():
+			_ways[tid] = got[0]
+			_look_again()
+		field.ask_ways("Pills", missing, _look_again)
+		FreezeLog.fine("pills: ways", _fn)
+		return
+	var ways := _ways
+	_ways_for = -1
+	for r in routes:
+		var tid := int(r.town)
 		var key := Choices.way_key(str(r.key))
 		var w = (ways[tid].get(r.good, {}) as Dictionary).get(key)
 		var id := "%d|%s|%s" % [tid, r.good, key]
@@ -89,7 +110,12 @@ func _make() -> void:
 			pills.erase(id)
 	_layer.visible = not pills.is_empty()
 	_settle = 0.8
+	FreezeLog.fine("pills: made", _fn)
 	ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+func _look_again() -> void:
+	_made = -1
 
 
 func _process(delta: float) -> void:
