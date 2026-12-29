@@ -731,6 +731,7 @@ func _draw_words() -> void:
 	for r in rows.slice(maxi(0, rows.size() - most)):
 		var h := fposmod(float(r[0]) + 0.0001, 24.0)
 		var l := _label("%02d:%02d   %s" % [int(h), int(fmod(h, 1.0) * 60.0), r[1]], int(OneDay.cfg.line.row), GameUI.col("quiet"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT        # (the hours under each other)
 		_list.add_child(l)
 	_list.visible = not rows.is_empty()
 	_box.visible = true
@@ -782,6 +783,7 @@ func _make() -> void:
 	_list = VBoxContainer.new()
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_list.add_theme_constant_override("separation", 1)
+	_list.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(_list)
 	_line = _label("", int(L.text), GameUI.col("text"))
 	_line.name = "Line"

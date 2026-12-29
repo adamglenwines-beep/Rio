@@ -257,6 +257,7 @@ func _follow(sort: String, nth := 0, tries := 4000) -> bool:
 
 
 func _pic(name: String) -> void:
+	m.get_viewport().disable_3d = false
 	await QA.snap(m, QA.arg("out") + "/" + name + ".jpg", 14)
 	m.get_viewport().disable_3d = true
 	print("DAY1C picture %s: %s at %.2f | s %.1f pitch %.0f arm %.1f lift %.2f" % [name, V.said, f.live_hour(), V._s, rad_to_deg(V._pitch), V._arm, V._lift])
