@@ -1741,6 +1741,50 @@ Spiral stone stairs, and how steep any stairs are (ST3, and the steepness from S
 - At most two lines a week (the first two weeks of a game share one name, so three can stand under "Spring, week 1"). What does not fit is not written later.
 - In our test it cost about 2 thousandths of a second once a week, in a town of 270 families.
 
+## v1.547 · The town's book, second version
+- The town's book reads less like a list now. Only the very first thing a town makes for itself gets a line of its own.
+- Everything that was new later in the year is told together in the year's last entry: "New this year: oil, lemons and cloth."
+- What found no room in its week is told there too, one thing a year: "The osteria was finished in summer."
+- The family that came first now runs through the book like a thread. After five years, and then every ten, it says that they are still here. It tells when their house grows. If they leave one day, it says so, alone in its week.
+- This is told only as long as the game is certain that it is still the same family in the same house. If their house is taken down, the book says that and never names them again.
+- A book begun in the version before goes on, with the new year's ends. The first family's thread is only in towns started from this version on.
+- As before, the book only listens. It changes nothing in the game.
+
+## v1.548 · More music by Italian composers
+- Eight more pieces by Italian composers, ten in all now, about 32 minutes of music. New are a guitar piece by Carulli, a slow piece for two oboes by Albinoni, strings by Corelli, and five old records: Paganini on the violin (1914), "Torna a Surriento" for flute, violin and harp (1917), a serenade by Drigo (1914), "Nina" on the cello (1920) and the mandolin waltz "Speranze perdute" (1919).
+- Each game now begins with a different piece, picked by chance. After that they go round in order, so none comes back before the others have had their turn. The 3 to 6 minutes of quiet between them stay.
+- No two pieces of the same kind follow each other. All sound about equally loud, and none has singing.
+- The five records crackle a little, as the Braga does. On two of them (Paganini and "Nina") the worst pops and the hiss were taken out.
+- Every piece may be used in a game that is sold one day. Composer, players and licence are in the credits (© in the Menu), and in full beside each file in `godot/music/`.
+- The Paganini sonata of the first plan is still not in: its site asks "are you human". The Paganini that is in is another piece, his Caprice No. 9 with piano.
+- To take a piece out: delete its line in `godot/data/music.json`; the game then never plays it. (Its file and its credit can go too.)
+
+## v1.549 · The sound of the place
+- You now hear where you are. Until now there was music and nothing else. Each sound belongs to something that is really there, at that place, at that moment.
+- **The sea:** small waves on stones in a sheltered cove, slower and heavier at an open cliff. The game looks how open each bit of coast is. The nearer you are, the clearer it gets.
+- **From high up** there is only wind, and the sea far below as one soft breath. Zoom in and the town comes up to meet you.
+- **Work:** hammer on stone, hammer on wood, a saw, only where a house, stairs or a quay is being built just then. A site that waits for its stone is silent. At night nobody works.
+- **People:** a low murmur when many are on a piazza. No words. A mule's steps when one passes close by. A few gulls when a boat lands its fish.
+- **The bell:** a chapel or church rings at dawn, noon and evening. A town without one has no bell. The first time a new one rings, you hear it wherever you look.
+- **The seasons:** cicadas in summer where there are trees, crickets on warm nights. Winter has neither, and no gulls.
+- In a pause and at 5x and 10x only the sea and the wind go on.
+- It is soft: quieter than the music. When a piece of music begins, it steps back a little.
+- **Menu:** a new row under the music, with a small picture of waves: how loud, and on or off.
+- All recordings are free to use (CC0). Who made them is under © in the Menu and in `CREDITS.md`.
+- Look first at: the harbour at dawn from close by, then zoom out slowly. Then a house being built.
+
+## v1.550 · Big towns run almost twice as fast
+- In a big harbour town the game was slow because of the processor, not the graphics card. This version takes a large part of that work away. Nothing looks different and every number of the game is the same.
+- The sea under the boats is worked out for all of them at once. Boats far away and boats out of view get a simpler sum. Close boats ride as before.
+- Which boats have to give way to each other is worked out on a second core, beside the picture.
+- People, carts and the carriers with their fish and food are looked up quickly: the game notes where each of them is going and only asks again when something changes.
+- People far away take their small steps a little less often. Such a step is about a dot and a half on the screen, so nobody can see it.
+- The bars and panels are only drawn again when a word or number in them has changed.
+- The load on a boat's deck is only laid out again when it changes.
+- The time meter no longer looks for a Linux file on a Windows PC in every picture.
+- On Adam's PC, at High and 1x: a town of 271 families went from 88 to 98 thousandths of a second a picture down to 47 to 63. His late town is as fast as before, because there the graphics card sets the pace, but its slowest pictures are shorter.
+- After loading, the people in the lanes take about two seconds longer until all of them are there.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

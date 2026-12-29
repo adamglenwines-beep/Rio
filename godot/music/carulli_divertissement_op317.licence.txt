@@ -1,0 +1,13 @@
+File: carulli_divertissement_op317.mp3
+Work: Ferdinando Carulli (1770-1841), Divertissement, Op. 317 No. 1
+Players: Aitua, guitar. From the album "Carnaval des Animaux", 2017
+Licence: Creative Commons Attribution-ShareAlike 4.0
+         https://creativecommons.org/licenses/by-sa/4.0/
+         The recording, and this smaller copy of it, stay under this licence.
+Licence read on (29 December 2026): https://freemusicarchive.org/music/Aitua/Carnaval_des_Animaux/Aitua_-_02_Ferdinando_Carulli_-_Op_317_Divertissement_no_1/
+File from the Internet Archive copy of that album: https://archive.org/details/Carnaval_des_Animaux-22329
+Changed: only made smaller (mp3, 128 kbit/s, from the mp3 published there). Not cut, not mixed, nothing else.
+Original file: Aitua_-_02_-_Ferdinando_Carulli_-_Op_317_Divertissement_no_1.mp3
+SHA-1 of the original: eaaff86bc394067d9e86bd5790ea92fc2081dec3
+SHA-1 of this file: 32ef232b62d94bdd74a209283e96109d590db69e
+In the game it is only played: faded in and out and turned down or up.

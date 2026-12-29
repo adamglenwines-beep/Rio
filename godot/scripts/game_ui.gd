@@ -336,43 +336,60 @@ func _top_bar() -> void:
 	mb.add_child(help)
 
 
-## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
-func _music_row(mb: Control) -> void:
-	var music := Music.new()
-	add_child(music)
+## A row of the Menu for something that is heard: its picture, the volume, on or off. `what` has volume, on, set_volume and set_on. Named MusicRow, MusicVolume, MusicOn (and PlaceRow ...).
+func _sound_row(mb: Control, id: String, words: String, picture: Callable, what: Node) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.name = "MusicRow"
+	row.name = id + "Row"
 	mb.add_child(row)
 	var note := Control.new()
 	note.custom_minimum_size = Vector2(24, 24)
 	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	note.tooltip_text = "Music"
-	note.draw.connect(func() -> void:                      # two joined notes, drawn: not every font has the sign
+	note.tooltip_text = words
+	note.draw.connect(picture.bind(note))
+	row.add_child(note)
+	var vol := HSlider.new()
+	vol.name = id + "Volume"
+	vol.max_value = 1.0
+	vol.step = 0.05
+	vol.value = what.volume
+	vol.custom_minimum_size.x = 260
+	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.tooltip_text = words + " volume"
+	vol.value_changed.connect(what.set_volume)
+	row.add_child(vol)
+	var sw := CheckButton.new()
+	sw.name = id + "On"
+	sw.button_pressed = what.on
+	sw.focus_mode = Control.FOCUS_NONE
+	sw.tooltip_text = words + " on or off"
+	sw.toggled.connect(what.set_on)
+	row.add_child(sw)
+	return row
+
+
+## N12: the Menu's music row, in pictures: a note, the volume, on or off, and © for who plays what.
+func _music_row(mb: Control) -> void:
+	var music := Music.new()
+	add_child(music)
+	var row := _sound_row(mb, "Music", "Music", func(note: Control) -> void:      # two joined notes, drawn: not every font has the sign
 		var c := col("heading")
 		note.draw_circle(Vector2(6, 19), 4.0, c)
 		note.draw_circle(Vector2(18, 17), 4.0, c)
 		note.draw_line(Vector2(9, 19), Vector2(9, 5), c, 2.0)
 		note.draw_line(Vector2(21, 17), Vector2(21, 3), c, 2.0)
-		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0))
-	row.add_child(note)
-	var vol := HSlider.new()
-	vol.name = "MusicVolume"
-	vol.max_value = 1.0
-	vol.step = 0.05
-	vol.value = music.volume
-	vol.custom_minimum_size.x = 260
-	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vol.focus_mode = Control.FOCUS_NONE
-	vol.tooltip_text = "Music volume"
-	vol.value_changed.connect(music.set_volume)
-	row.add_child(vol)
-	var sw := CheckButton.new()
-	sw.name = "MusicOn"
-	sw.button_pressed = music.on
-	sw.focus_mode = Control.FOCUS_NONE
-	sw.tooltip_text = "Music on or off"
-	sw.toggled.connect(music.set_on)
-	row.add_child(sw)
+		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0), music)
+	place_sounds = PlacePlayer.new()                         # SOUND1
+	place_sounds.setup(field, music)
+	add_child(place_sounds)
+	_sound_row(mb, "Place", "Sound of the place", func(note: Control) -> void:    # a wave running up, and one behind it
+		var c := col("heading")
+		for k in 3:
+			var y := 7.0 + k * 6.0
+			var pts := PackedVector2Array()
+			for i in 13:
+				pts.append(Vector2(1.0 + i * 1.85, y - sin(i / 12.0 * TAU * 1.5) * 2.6))
+			note.draw_polyline(pts, c, 2.0, true), place_sounds)
 	var panel := _credits_panel()
 	_button(row, "©", "Credits: whose music, pictures and code.", func():
 		panel.visible = not panel.visible
@@ -382,6 +399,9 @@ func _music_row(mb: Control) -> void:
 	menu.visibility_changed.connect(func() -> void:
 		if not menu.visible:
 			panel.visible = false)
+
+
+const HEARD := {"music": 2, "sound": 1}      # these first
 
 
 ## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
@@ -404,7 +424,7 @@ func _credits_panel() -> PanelContainer:
 	list.add_theme_constant_override("separation", 10)
 	scroll.add_child(list)
 	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/credits.json")).entries
-	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.kind) == "music" and str(b.kind) != "music")
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(HEARD.get(str(a.kind), 0)) > int(HEARD.get(str(b.kind), 0)))
 	for e in all:
 		if not bool(e.in_game):
 			continue
@@ -993,6 +1013,17 @@ func _update() -> void:
 		movers_row.visible = MoversView.on
 		movers_lbl.text = "people %.1f m a second" % Movers.speed_of("people")
 	_bar_update()
+	_words_update()
+
+
+## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
+func _words_update() -> void:
+	_words_clock()
+	_words_tools()
+	_fill_goal()
+
+
+func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
@@ -1001,18 +1032,23 @@ func _update() -> void:
 	if chain != null and chain.visible:
 		chain.refresh()
 	speed_show()
+
+
+func _words_tools() -> void:
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
 		_tool_style(id)
 	if tool_buttons.has("zone"):                              # plot drawing: the plot button with the switch on
 		(tool_buttons.zone as Control).visible = PlotDraw.on()
 	_fill_strip()
-	_fill_goal()
 
 
 func _tool_style(id: String) -> void:
 	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
-	square_style(tool_buttons[id], chosen, true)
+	var as_ := [chosen, col("accent"), col("raised"), col("text")]
+	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
+		tool_buttons[id].set_meta(&"styled", as_)
+		square_style(tool_buttons[id], chosen, true)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 	if id == "terrace":                                    # K7
@@ -1305,9 +1341,16 @@ func _each_picture(delta: float) -> void:
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
 		zone_buttons_place()
 	_tick += delta
+	if not _parts_left.is_empty():
+		(_parts_left.pop_front() as Callable).call()
 	if _tick > 0.5:
 		_tick = 0.0
-		update()
+		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+			_parts_left = []
+			update()
+		else:
+			visible = not hidden
+			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1433,6 +1476,7 @@ func slide_back() -> void:
 	_slid = []
 
 
+var _parts_left := []                      # FPS2: the parts of the bar and the words that are still to be brought up to date, one in each picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
@@ -1868,6 +1912,11 @@ func speed_show(afresh := false) -> void:
 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void:
 	var P: Dictionary = bar_parts[id]
 	var btn: Button = bar_items[id]
+	var now := [a, b, col(a_col), col(b_col), shown]          # FPS2: (written only when something in it is new: each colour given anew makes the whole bar measure itself again)
+	if P.get("was") == now:
+		return
+	P["was"] = now
+	_bar_new = true
 	btn.visible = shown
 	(P.a as Label).text = a
 	(P.a as Label).add_theme_color_override("font_color", col(a_col))
@@ -1877,11 +1926,25 @@ func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", 
 	btn.custom_minimum_size = Vector2((P.box as HBoxContainer).get_combined_minimum_size().x + 2.0 * float(TownBar.cfg.pad), 0)
 
 
+var _bar_new := true                       # something in the bar has changed since it was last fitted
+var _bar_for := []
 func _bar_update() -> void:
+	_bar_ask()
+	_bar_people()
+	_bar_needs()
+	_bar_goods()
+
+
+func _bar_ask() -> void:
+	bar_facts = field.bar_facts(Towns.active)
+
+
+func _bar_people() -> void:
+	var F := bar_facts
+	if F.is_empty():                                           # (another town was chosen in between: it is asked anew)
+		return
 	var tb := Towns.book()
 	var many := Towns.ids().size() > 1
-	var F: Dictionary = field.bar_facts(Towns.active)
-	bar_facts = F
 	town_btn.visible = bool(tb.placed)
 	town_btn.text = "%s  ·  %d%s" % [str(tb.name) if str(tb.name) != "" else "The town", int(F.level.level), "  ›" if many else ""]
 	if int(F.level.points) > 0:
@@ -1903,12 +1966,21 @@ func _bar_update() -> void:
 			_bar_set(str(kind), str(int(have[kind].free)), "/%d" % int(have[kind].total), "good" if int(have[kind].free) > 0 else "quiet", "quiet")
 		else:
 			_bar_set(str(kind), "", "", "text", "quiet", false)
+
+
+func _bar_needs() -> void:
 	Approval.ready()
 	var ap := int(field.shown_approval().score)
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+
+
+func _bar_goods() -> void:
+	var F := bar_facts
+	if F.is_empty():
+		return
 	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
 		var used: Array = field.used_goods(Towns.active)
 		var few: int = used.filter(func(g): return bool(g.short)).size()
@@ -1920,7 +1992,11 @@ func _bar_update() -> void:
 		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
-	_bar_fit()
+	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
+	if _bar_new or as_ != _bar_for:
+		_bar_for = as_
+		_bar_new = false
+		_bar_fit()
 
 
 ## REV1 (28 Dec 2026): a big town with boats of every kind and thousands in store has more in its bar than the screen is wide, and Map was cut off at the edge: the pictures move closer
@@ -2181,6 +2257,7 @@ var _zone_for := ""
 var _zone_group := {}                    # name -> [Button, offset from the group's spot]
 var _zone_each := []                     # [{"pid", "hammer": Button, "bin": Button}]
 var _zone_icons := {}
+var place_sounds: PlacePlayer = null      # SOUND1
 
 
 func _zone_icon(n: String) -> Texture2D:

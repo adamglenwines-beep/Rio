@@ -140,12 +140,13 @@ func best(aim: Vector3, yaw: float, pitch: float, dist: float, side := 0.0, side
 	var last := minf(pitch, deg_to_rad(float(_c.steepest)))
 	var out_ := [-INF, yaw, last, 0.0]
 	for off in ([side, 0.0] + (_c.sides as Array).map(func(d): return deg_to_rad(float(d))) if sides else [0.0]):
-		if out_[0] >= float(_c.good) - 0.2 * float(off != side) - absf(off) * 0.25:
+		var costs := absf(off) * float(_c.side_costs) + (float(_c.turn_costs) if off != side and sides else 0.0)
+		if out_[0] >= 1.0 - costs:                                # (no view from there can be better)
 			continue
 		var a := pitch
 		while true:
 			var r := arm(aim, yaw + off, a, dist)
-			var good := minf(1.0, r / (dist * 0.92)) - maxf(0.0, -a - deg_to_rad(50.0)) * 1.3 - absf(off) * 0.25 - (0.2 if off != side and sides else 0.0)
+			var good := minf(1.0, r / (dist * 0.92)) - maxf(0.0, -a - deg_to_rad(float(_c.steep_from))) * float(_c.steep_costs) - costs
 			if r > 0.0 and good > out_[0]:
 				out_ = [good, yaw + off, a, minf(r, dist)]
 			if a <= last or out_[0] > good + 0.05 and r >= dist * 0.92 or r >= dist * 0.92 and a > deg_to_rad(-50.0):

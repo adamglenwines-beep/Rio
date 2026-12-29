@@ -85,14 +85,19 @@ static func by_name(f, tid: int, id: String, a: float, b: float) -> Dictionary:
 	return {"by": "name", "tid": tid, "id": id, "hid": o.hid, "fam": o.fam, "sort": o.sort, "floor": o.has("floor"), "crew": _crew(f, id, o, a, b)}
 
 
-static func _boat_house(o: Dictionary) -> String:
+static func boat_house(o: Dictionary) -> String:
 	return str(o.hid) + ("/%d" % int(o.fam) if int(o.fam) > 0 else "")
 
 
+## The names that the one (and the child) of a house's boat go by, and others of the house while it is out.
+static func may_be_crew(id: String) -> bool:
+	return id.get_slice(":", 0) in ["p1", "c2"] and not id.contains("#")
+
+
 static func _crew(f, id: String, o: Dictionary, a: float, b: float) -> String:
-	if str(o.hid) == "" or not id.get_slice(":", 0) in ["p1", "c2"] or id.contains("#") or not FishingDay.on():
+	if str(o.hid) == "" or not may_be_crew(id) or not FishingDay.on():
 		return ""
-	return f.fishing_day().who_walks(_boat_house(o), FishingDay.seconds(a), FishingDay.seconds(b))
+	return f.fishing_day().who_walks(boat_house(o), FishingDay.seconds(a), FishingDay.seconds(b))
 
 
 ## Whose hour is it in a house with a boat ("" = no boat)?
@@ -318,7 +323,7 @@ static func _with_load(f, P: Dictionary, ld: Dictionary, out: Dictionary) -> Dic
 
 ## The one of the boat, while it is out: on the way down to it, or aboard. {} = the boat lies at home.
 static func _boat(f, P: Dictionary) -> Dictionary:
-	var c: Dictionary = f.fishing_day().crew(_boat_house(P))
+	var c: Dictionary = f.fishing_day().crew(boat_house(P))
 	if c.is_empty():
 		return {}
 	var full := FishingDay.day_s()
@@ -410,7 +415,7 @@ static func so_far(f, P: Dictionary, hour: float) -> Array:
 		if not L.is_empty() and int(L.day) == int(T.get("day", -1)):
 			_loads_done(f, P, L.of.get(P.id, []), hour, all)
 		if P.crew == "crew":
-			var c: Dictionary = f.fishing_day().crew(_boat_house(P))
+			var c: Dictionary = f.fishing_day().crew(boat_house(P))
 			for e in [["leave", "boat"], ["home", "land"]]:
 				var at: float = fposmod(float(c.get(e[0], INF)), FishingDay.day_s()) if not c.is_empty() else INF
 				if at <= Coin.clock:

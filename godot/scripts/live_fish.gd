@@ -18,6 +18,7 @@ extends RefCounted
 static var cfg := {}
 static var off := false                # --nolivefish
 static var towns := {}                 # town id -> T
+static var moments := 0                # FPS2: goes up with each moment of a live day that is worked out: whoever is under way can only have changed then
 static var plans := 0                  # H1: goes up when any town's plan changes (the boats read their landings again)
 
 
@@ -567,6 +568,7 @@ static func _go_on(T: Dictionary, t: float, D: LiveDay = null) -> bool:
 
 ## RC3: one moment of the day with Real carrying. O11 step 1: only where something has changed since the last one (D, LiveDay).
 static func _moment(T: Dictionary, t: float, D: LiveDay) -> bool:
+	moments += 1
 	var P: Dictionary = T.plan
 	var day := int(T.day)
 	D.new_moment()

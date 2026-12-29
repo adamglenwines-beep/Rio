@@ -216,6 +216,12 @@ func let_go() -> bool:
 	_way = {}
 	_ride = {}
 	_glide = {}
+	if _led != null:
+		_led.led = false
+	_led = null
+	_led_ride.erase("led")
+	_led_ride = {}
+	_led_no = -1
 	if _box != null:
 		_box.visible = false
 	if _cam != null and is_instance_valid(_cam):
@@ -462,10 +468,46 @@ func _step(dt: float) -> void:
 		if not on():
 			return
 	_where()
+	_in_full()
 	_camera(dt)
 	if _fade < 1.0 and _line != null:
 		_fade = minf(1.0, _fade + dt / float(OneDay.cfg.line.changes_s))
 		_line.modulate.a = _fade
+
+
+var _led: Walker = null
+var _led_ride := {}
+## FPS2 lets who is far off or out of sight rest for some pictures. Not the one the camera goes with: drawn in full steps, also when the camera has just been elsewhere.
+func _in_full() -> void:
+	var w: Walker = null
+	var R := {}
+	if who.by == "name":
+		var leg: Dictionary = state.get("leg", {})
+		if not leg.is_empty():                                  # (LiveView keeps a load by its number, a way back by the carrier's name, and those with a rod by both)
+			var rod := str(leg.get("id", "")).begins_with("rod")
+			var all: Dictionary = f.live_view._rides.get("rods" if rod else who.tid, {})
+			R = all.get("%s:%s" % [leg.id, leg.carrier] if rod else leg.id if leg.has("items") else who.id, {})
+			w = R.get("quick")
+	elif is_same(f.movers._trips_of, f.movers.trips) and f.movers._on_trips.size() == f.movers.trips.size():
+		var T: Array = f.movers.trips
+		if _led_no < 0 or _led_no >= T.size() or not is_same(T[_led_no], who.trip):
+			_led_no = T.find_custom(func(t): return is_same(t, who.trip))
+		if _led_no >= 0:
+			w = f.movers._on_trips[_led_no]
+	if w != _led:
+		if _led != null:
+			_led.led = false
+		if w != null:
+			w.led = true
+		_led = w
+	if not is_same(R, _led_ride):
+		_led_ride.erase("led")
+		if not R.is_empty():
+			R["led"] = true
+		_led_ride = R
+
+
+var _led_no := -1                      # the place of their walk in the list of today
 
 
 ## Which way they are walking at metre `s` of their way, looked at over a few metres, so that a bend is a slow turn. NAN: not to say.
