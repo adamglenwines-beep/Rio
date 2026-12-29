@@ -45,8 +45,8 @@
   "just_started": {"who": "time", "end": "maker", "about": "Its makers have only just begun: the first of it has not reached the stall."},
   "few_foods": {"who": "town", "end": "town", "about": "Fewer kinds of food are sold within this family's reach than it asks for."},
   "uneven_foods": {"who": "town", "end": "town", "about": "There is food, but too much of it is of one kind: too little of the others for every family to eat so many kinds in turn."},
-  "own_food": {"who": "time", "end": "house", "about": "This family makes a food itself and has eaten nothing else for days. FOOD1: from level 2 on it fetches other foods too (own_food.gd), so this is now seldom the cause."},
-  "ate_other": {"who": "time", "end": "house", "about": "It can buy it, but ate something else at its last sunrises (a delicacy counts over the last three): a family eats one crate a sunrise."}
+  "own_food": {"who": "time", "end": "house", "about": "This family makes a food itself: its larder is always full of that, and it has eaten nothing else for days. It eats first what spoils first."},
+  "ate_other": {"who": "time", "end": "house", "about": "It can buy it, but ate something else at the last sunrise: a family eats one crate a sunrise."}
  },
  "reasons": {
   "about": "The words the day's sum gives for a maker, stall or store that stands idle (trades.gd out.why), and which cause each is. A word not named here is no first cause (enough = they rest because there is enough; nothing_to_sell = that is what is being asked; no_boat = a boat on the beach, which costs no catch any more since fish is carried live).",
