@@ -1868,7 +1868,7 @@ godot/scripts/facade.gd:424 static func expand_bay(id: String, u: float, v: floa
 ```
 
 ## godot/scripts/fault_report.gd
-22.5 KB, 586 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
+22.4 KB, 585 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
 ```
 godot/scripts/fault_report.gd:40 static func ready() -> void
 godot/scripts/fault_report.gd:47 static func start(m: Node3D, f: PlotField) -> FaultReport
@@ -4587,61 +4587,58 @@ godot/scripts/levelling.gd:148 static func wants_wall(drop: float) -> bool
 ```
 
 ## godot/scripts/light_set.gd
-9.7 KB, 235 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with sliders. LOOK4 (29 Dec): ten of them, and three sets: morning, noon, late
+7.7 KB, 198 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with sliders. LOOK4 (29 Dec): ten of them, and three sets: morning, noon, late
 ```
-godot/scripts/light_set.gd:23 static func ready() -> void
-godot/scripts/light_set.gd:41 static func say(one: String) -> void
-godot/scripts/light_set.gd:51 static func own() -> Dictionary
-godot/scripts/light_set.gd:56 static func sound(d: Variant) -> Dictionary
-godot/scripts/light_set.gd:70 static func put(which: String, v: float, s := "noon") -> void
-godot/scripts/light_set.gd:75 static func moved() -> bool
-godot/scripts/light_set.gd:80 static func now() -> Dictionary
-godot/scripts/light_set.gd:90 static func read() -> void
-godot/scripts/light_set.gd:99 static func write() -> void
-godot/scripts/light_set.gd:108 static func told(d := at) -> String
-godot/scripts/light_set.gd:124 static func height(hour: float) -> float
-godot/scripts/light_set.gd:130 static func weights(hour: float) -> Dictionary
-godot/scripts/light_set.gd:140 static func set_of(hour: float) -> String
-godot/scripts/light_set.gd:147 static func touch_weight(t: Dictionary, hour: float) -> float
-godot/scripts/light_set.gd:153 static func mix(hour: float) -> Dictionary
-godot/scripts/light_set.gd:175 static func sun_way(dir: Vector3, hour: float) -> Vector3
-godot/scripts/light_set.gd:189 static func over(sh: Dictionary, hour: float) -> Dictionary
-godot/scripts/light_set.gd:212 static func sea(hour: float) -> Vector3
-godot/scripts/light_set.gd:217 static func sea_colour(c: Color, by: Vector3, deep := false) -> Color
-godot/scripts/light_set.gd:227 static func _tint(two: Array, v: float) -> Color
-godot/scripts/light_set.gd:233 static func haze(density: float, hour: float) -> float
+godot/scripts/light_set.gd:20 static func ready() -> void
+godot/scripts/light_set.gd:37 static func say(one: String) -> void
+godot/scripts/light_set.gd:47 static func own() -> Dictionary
+godot/scripts/light_set.gd:52 static func sound(d: Variant) -> Dictionary
+godot/scripts/light_set.gd:66 static func put(which: String, v: float, s := "noon") -> void
+godot/scripts/light_set.gd:71 static func moved() -> bool
+godot/scripts/light_set.gd:76 static func now() -> Dictionary
+godot/scripts/light_set.gd:84 static func read() -> void
+godot/scripts/light_set.gd:93 static func write() -> void
+godot/scripts/light_set.gd:102 static func told(d := at) -> String
+godot/scripts/light_set.gd:118 static func height(hour: float) -> float
+godot/scripts/light_set.gd:124 static func weights(hour: float) -> Dictionary
+godot/scripts/light_set.gd:134 static func set_of(hour: float) -> String
+godot/scripts/light_set.gd:141 static func mix(hour: float) -> Dictionary
+godot/scripts/light_set.gd:156 static func sun_way(dir: Vector3, hour: float) -> Vector3
+godot/scripts/light_set.gd:170 static func over(sh: Dictionary, hour: float) -> Dictionary
+godot/scripts/light_set.gd:190 static func _tint(two: Array, v: float) -> Color
+godot/scripts/light_set.gd:196 static func haze(density: float, hour: float) -> float
 ```
 
 ## godot/scripts/light_sliders.gd
-19.2 KB, 504 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
+18.5 KB, 494 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
 ```
-godot/scripts/light_sliders.gd:29 static func start(m: Node3D, f: PlotField) -> void
-godot/scripts/light_sliders.gd:41 func _exit_tree() -> void
-godot/scripts/light_sliders.gd:46 func _into_test_tools() -> void
-godot/scripts/light_sliders.gd:83 func _to_before(on: bool, first := false) -> void
-godot/scripts/light_sliders.gd:96 func open() -> void
-godot/scripts/light_sliders.gd:103 func close() -> void
-godot/scripts/light_sliders.gd:111 func _one_of_two() -> void
-godot/scripts/light_sliders.gd:127 func _build() -> void
-godot/scripts/light_sliders.gd:169 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
-godot/scripts/light_sliders.gd:179 func _row(to: Control, k: String) -> void
-godot/scripts/light_sliders.gd:227 func _track(colours: Array) -> StyleBoxTexture
-godot/scripts/light_sliders.gd:248 func _hour_picture(b: Button, k: String) -> void
-godot/scripts/light_sliders.gd:267 func _copy_picture() -> void
-godot/scripts/light_sliders.gd:280 func _picture(on: Control, k: String) -> void
-godot/scripts/light_sliders.gd:323 func _moved(v: float, k: String) -> void
-godot/scripts/light_sliders.gd:335 func _hour(k: String) -> void
-godot/scripts/light_sliders.gd:346 func copy() -> void
-godot/scripts/light_sliders.gd:361 func _done(copied := false) -> void
-godot/scripts/light_sliders.gd:371 func swap() -> void
-godot/scripts/light_sliders.gd:382 func _input(e: InputEvent) -> void
-godot/scripts/light_sliders.gd:390 func _hold_if_low() -> void
-godot/scripts/light_sliders.gd:395 func _hold(k: String) -> void
-godot/scripts/light_sliders.gd:403 func _let_go() -> void
-godot/scripts/light_sliders.gd:412 func _process(_d: float) -> void
-godot/scripts/light_sliders.gd:426 func _show() -> void
-godot/scripts/light_sliders.gd:456 func keep() -> void
-godot/scripts/light_sliders.gd:494 func _sheet(pairs: Array) -> Image
+godot/scripts/light_sliders.gd:28 static func start(m: Node3D, f: PlotField) -> void
+godot/scripts/light_sliders.gd:40 func _exit_tree() -> void
+godot/scripts/light_sliders.gd:45 func _into_test_tools() -> void
+godot/scripts/light_sliders.gd:75 func _to_before(on: bool) -> void
+godot/scripts/light_sliders.gd:86 func open() -> void
+godot/scripts/light_sliders.gd:93 func close() -> void
+godot/scripts/light_sliders.gd:101 func _one_of_two() -> void
+godot/scripts/light_sliders.gd:117 func _build() -> void
+godot/scripts/light_sliders.gd:159 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
+godot/scripts/light_sliders.gd:169 func _row(to: Control, k: String) -> void
+godot/scripts/light_sliders.gd:217 func _track(colours: Array) -> StyleBoxTexture
+godot/scripts/light_sliders.gd:238 func _hour_picture(b: Button, k: String) -> void
+godot/scripts/light_sliders.gd:257 func _copy_picture() -> void
+godot/scripts/light_sliders.gd:270 func _picture(on: Control, k: String) -> void
+godot/scripts/light_sliders.gd:313 func _moved(v: float, k: String) -> void
+godot/scripts/light_sliders.gd:325 func _hour(k: String) -> void
+godot/scripts/light_sliders.gd:336 func copy() -> void
+godot/scripts/light_sliders.gd:351 func _done(copied := false) -> void
+godot/scripts/light_sliders.gd:361 func swap() -> void
+godot/scripts/light_sliders.gd:372 func _input(e: InputEvent) -> void
+godot/scripts/light_sliders.gd:380 func _hold_if_low() -> void
+godot/scripts/light_sliders.gd:385 func _hold(k: String) -> void
+godot/scripts/light_sliders.gd:393 func _let_go() -> void
+godot/scripts/light_sliders.gd:402 func _process(_d: float) -> void
+godot/scripts/light_sliders.gd:416 func _show() -> void
+godot/scripts/light_sliders.gd:446 func keep() -> void
+godot/scripts/light_sliders.gd:484 func _sheet(pairs: Array) -> Image
 ```
 
 ## godot/scripts/lime.gd
@@ -4897,7 +4894,7 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-72.3 KB, 1470 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+72.2 KB, 1469 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:232 func play(file: String) -> Object
@@ -4916,26 +4913,26 @@ godot/scripts/main.gd:756 func _environment() -> void
 godot/scripts/main.gd:825 func _rock_fill(day: float) -> void
 godot/scripts/main.gd:840 func _shadow_reach() -> void
 godot/scripts/main.gd:859 func _apply_time() -> void
-godot/scripts/main.gd:965 func _sky_paint() -> void
-godot/scripts/main.gd:978 func _sky_seen() -> bool
-godot/scripts/main.gd:987 func _corner_shade() -> void
-godot/scripts/main.gd:1000 func _rebuild() -> void
-godot/scripts/main.gd:1008 func _set_time(h: float) -> void
-godot/scripts/main.gd:1013 func _process(delta: float) -> void
-godot/scripts/main.gd:1057 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:1070 func _apply_lighting() -> void
-godot/scripts/main.gd:1098 func _say_switches() -> void
-godot/scripts/main.gd:1105 func _ui() -> void
-godot/scripts/main.gd:1358 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:1399 func _palette_env() -> void
-godot/scripts/main.gd:1420 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:1428 func _palette_sky() -> void
-godot/scripts/main.gd:1446 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1461 func _exit_tree() -> void
+godot/scripts/main.gd:964 func _sky_paint() -> void
+godot/scripts/main.gd:977 func _sky_seen() -> bool
+godot/scripts/main.gd:986 func _corner_shade() -> void
+godot/scripts/main.gd:999 func _rebuild() -> void
+godot/scripts/main.gd:1007 func _set_time(h: float) -> void
+godot/scripts/main.gd:1012 func _process(delta: float) -> void
+godot/scripts/main.gd:1056 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:1069 func _apply_lighting() -> void
+godot/scripts/main.gd:1097 func _say_switches() -> void
+godot/scripts/main.gd:1104 func _ui() -> void
+godot/scripts/main.gd:1357 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:1398 func _palette_env() -> void
+godot/scripts/main.gd:1419 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:1427 func _palette_sky() -> void
+godot/scripts/main.gd:1445 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:1460 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
-84.5 KB, 1784 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
+83.7 KB, 1767 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
 ```
 godot/scripts/main_land.gd:60 func _valley_ground(mat: Material) -> void
 godot/scripts/main_land.gd:147 func _island_ground(mat: Material) -> void
@@ -4959,23 +4956,22 @@ godot/scripts/main_land.gd:954 func terrace_icons() -> void
 godot/scripts/main_land.gd:980 func map_icon_under(pos: Vector2) -> String
 godot/scripts/main_land.gd:999 func _water_numbers(m: ShaderMaterial) -> void
 godot/scripts/main_land.gd:1078 func _shore_bake() -> void
-godot/scripts/main_land.gd:1144 func _sea_light() -> void
-godot/scripts/main_land.gd:1159 func _floor_light() -> void
-godot/scripts/main_land.gd:1209 func _depth_bake(w: int, h: int) -> ImageTexture
-godot/scripts/main_land.gd:1245 func _hill_switched() -> void
-godot/scripts/main_land.gd:1256 func _stone_switched(what: String) -> void
-godot/scripts/main_land.gd:1336 func _shore_switch() -> void
-godot/scripts/main_land.gd:1368 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
-godot/scripts/main_land.gd:1406 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
-godot/scripts/main_land.gd:1503 static func _over_strips(bands: Array, lean: float) -> Array
-godot/scripts/main_land.gd:1520 func _hill_normal(g: Array, x: float, z: float) -> Vector3
-godot/scripts/main_land.gd:1535 func _clip_k(poly: Array, level: float, side: float) -> Array
-godot/scripts/main_land.gd:1552 func _vine_look() -> void
-godot/scripts/main_land.gd:1565 func _rock_look() -> void
-godot/scripts/main_land.gd:1615 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
-godot/scripts/main_land.gd:1717 func _crag_slope(p: Vector2) -> Vector3
-godot/scripts/main_land.gd:1728 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
-godot/scripts/main_land.gd:1744 func _valley_boulders() -> void
+godot/scripts/main_land.gd:1143 func _floor_light() -> void
+godot/scripts/main_land.gd:1192 func _depth_bake(w: int, h: int) -> ImageTexture
+godot/scripts/main_land.gd:1228 func _hill_switched() -> void
+godot/scripts/main_land.gd:1239 func _stone_switched(what: String) -> void
+godot/scripts/main_land.gd:1319 func _shore_switch() -> void
+godot/scripts/main_land.gd:1351 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
+godot/scripts/main_land.gd:1389 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
+godot/scripts/main_land.gd:1486 static func _over_strips(bands: Array, lean: float) -> Array
+godot/scripts/main_land.gd:1503 func _hill_normal(g: Array, x: float, z: float) -> Vector3
+godot/scripts/main_land.gd:1518 func _clip_k(poly: Array, level: float, side: float) -> Array
+godot/scripts/main_land.gd:1535 func _vine_look() -> void
+godot/scripts/main_land.gd:1548 func _rock_look() -> void
+godot/scripts/main_land.gd:1598 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
+godot/scripts/main_land.gd:1700 func _crag_slope(p: Vector2) -> Vector3
+godot/scripts/main_land.gd:1711 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
+godot/scripts/main_land.gd:1727 func _valley_boulders() -> void
 ```
 
 ## godot/scripts/map_layers.gd

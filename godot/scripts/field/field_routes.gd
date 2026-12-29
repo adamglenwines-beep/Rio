@@ -296,7 +296,7 @@ func isle_name_at(at: Vector2) -> String:
 ## X3: is the island under this spot charted (always true off the island map or with the chart off)?
 func charted_at(at: Vector2) -> bool:
 	var nm := isle_name_at(at)
-	return (nm == "" or Chart.known(nm)) and UnknownSea.sailed(at)      # FOG1: and nobody can tell the open sea in the fog from an island there
+	return nm == "" or Chart.known(nm)
 
 
 ## X3: the islands not yet charted, by name, in the order of the sea's file.
@@ -426,10 +426,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, W.a, W.b, W.way)
 	_from_mooring(trip, lay)
-	if UnknownSea.on():
-		note = str(UnknownSea.cfg.quarters.sails) % [boat, str(bk.name), UnknownSea.called(isle), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
-	else:
-		note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
+	note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
 	if game_ui:
 		game_ui.toast(note)
 	return ""

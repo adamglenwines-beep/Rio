@@ -1,6 +1,6 @@
-AT='/home/user/wt/fog1'
-DATA=''
-LIMIT=1740
+AT='/home/user/wt/light2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light2'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/fog1/a2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/fog_look.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/fog1/pics' '--qasave=late' '--fresh' '--parts=views,boat,chart' '--tag=new_' '--seachart')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/light2/qland.log' 'xvfb-run' '-a' '-s' '-screen 0 320x180x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '320x180' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/shade_map_ways.gd' '--shot=/tmp/claude-0/s/694582732614/scratchpad/light2/qland/x.jpg' '--close=land')
+export QUIET='1500'

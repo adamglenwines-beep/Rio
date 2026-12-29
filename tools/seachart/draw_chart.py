@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """CHART1 (29 Dec 2026): draws the pictures of the old sea chart that the game shows far out, from the game's own islands.
 
-    python3 tools/seachart/draw_chart.py [islands] [rose] [towns] [ships] [marks] [beasts] [winds] [spots]     (nothing named: all of them)
+    python3 tools/seachart/draw_chart.py [islands] [rose] [towns] [ships] [marks]     (nothing named: all of them)
 
-Out: godot/ui/seachart/*.png and godot/data/sea_chart_spots.json. Run it again when an island's file has changed. Every number of the drawing is in NUMBERS below;
+Out: godot/ui/seachart/*.png. Run it again when an island's file has changed. Every number of the drawing is in NUMBERS below;
 what the game does with the pictures: godot/data/sea_chart.json and godot/scripts/sea_chart_view.gd.
 
 An island's picture holds three drawings, one in each colour:
@@ -12,7 +12,6 @@ An island's picture holds three drawings, one in each colour:
   blue   how far inside the coast a spot lies, for the thin wash of colour along it (0.5 = the coast, 1 = 32 m inland)
 """
 import json
-import math
 import os
 import sys
 import zlib
@@ -195,56 +194,17 @@ def depths(ink, name, h, sd, cell, rng):
         d.text((x * k, y * k), str(n), font=f, fill=205, anchor="mm")
 
 
-def spots():
-    """CHART3: where on the open sea a picture may stand: spots 40 m apart, and how many metres round each are free of coasts, frame, rose, scroll, scale and winds."""
-    c = json.load(open(os.path.join(ROOT, "data", "sea_chart.json")))
-    r = c["sheet"]["rect"]
-    pts, own = [], []
-    isles = json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]
-    lands = json.load(open(os.path.join(ROOT, "data", "lands.json")))
-    home = next(e["at"] for e in isles if e["name"] == lands["usual"])
-    for e in isles + [{"name": n, "at": home} for n in lands["other"]]:      # (the other lands lie in the usual one's place: a spot is free of them all)
-        i, _, sd = island(e["name"])
-        z, x = np.nonzero((sd > 0) & (sd < 8))
-        pts.append(np.stack([x, z], 1) * i["cell"] - i["half"] + np.array(e["at"]))
-        if e["at"] == home:
-            own.append(pts[-1])
-    pts, own = np.concatenate(pts), np.concatenate(own)
-    k = c["scale"]
-    boxes = [(c["rose"]["at"], [c["rose"]["size"]] * 2), (c["scroll"]["at"], c["scroll"]["size"]), (k["at"], [k["passi"] * k["metres"] + 30, 60])]
-    boxes += [(a, [c["winds"]["size"] * 0.9] * 2) for a in c["winds"]["at"]]
-    rows = []
-    for z in np.arange(r[1] + 60, r[1] + r[3] - 50, 40):
-        row = []
-        for x in np.arange(r[0] + 60, r[0] + r[2] - 50, 40):
-            d = min(x - r[0], r[0] + r[2] - x, z - r[1], r[1] + r[3] - z, float(np.hypot(own[:, 0] - x, own[:, 1] - z).min()))
-            for a, s in boxes:
-                d = min(d, math.hypot(max(abs(x - a[0]) - s[0] / 2, 0), max(abs(z - a[1]) - s[1] / 2, 0)))
-            if d >= 80:
-                row.append([int(x), int(z), int(min(d, float(np.hypot(pts[:, 0] - x, pts[:, 1] - z).min()))), int(d)])
-        if row:
-            rows.append(json.dumps(row))
-    about = "Made by tools/seachart/draw_chart.py spots; do not write in it. CHART3: free spots on the chart's sea for its monsters and pictures: x, z, and the metres round it without coast, frame, rose, scroll, scale or wind; FOG1: and the same without heeding the islands other than the home one, whose places the chart may not give away."
-    open(os.path.join(ROOT, "data", "sea_chart_spots.json"), "w").write('{\n "about": %s,\n "spots": [\n  %s\n ]\n}\n' % (json.dumps(about), ",\n  ".join(q[1:-1] for q in rows)))
-    print("spots:", sum(q.count("[") - 1 for q in rows))
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
-    want = [a for a in sys.argv[1:] if not a.startswith("--")] or ["islands", "rose", "towns", "ships", "marks", "beasts", "winds", "spots"]
+    want = sys.argv[1:] or ["islands", "rose", "towns", "ships", "marks"]
     if "islands" in want:
-        only = [a[7:] for a in sys.argv if a.startswith("--only=")]          # CT1: --only=<name>: that one alone; the other lands (data/lands.json) are drawn too
-        for name in [e["name"] for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]] + list(json.load(open(os.path.join(ROOT, "data", "lands.json")))["other"]):
-            if not only or name in only:
-                draw_island(name, np.random.default_rng(zlib.crc32(name.encode())))
-    if "spots" in want:
-        spots()
-    if set(want) - {"islands", "spots"}:
-        import beasts
+        for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]:
+            draw_island(e["name"], np.random.default_rng(zlib.crc32(e["name"].encode())))
+    if set(want) & {"rose", "towns", "ships", "marks"}:
         import signs
         for w in want:
-            if w not in ("islands", "spots"):
-                getattr(beasts if w in ("beasts", "winds") else signs, w)(OUT)
+            if w != "islands":
+                getattr(signs, w)(OUT)
 
 
 if __name__ == "__main__":

@@ -290,10 +290,6 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		ask_new_game()).name = "NewGame"
-	for L in Lands.others():                                 # CT1: the same on another land
-		_button(mb, str(L[1]), str(L[2]), func():
-			menu.visible = false
-			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false

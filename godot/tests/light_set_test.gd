@@ -32,7 +32,7 @@ func up(hour: float) -> float:
 ## Every number the sliders have a hand in, at one hour, in steps that can be compared (1 = clearly another light).
 func all_at(hour: float) -> Array:
 	var h := LightSet.over(Look.shade_at(height(hour)), hour)
-	return [h.sun, h.sun_colour.r, h.sun_colour.b, h.ambient, h.fill, h.bounce, h.shade_colour.b, h.colour, h.strength / 4.0, h.get("contrast", 1.0), h.get("bright", 1.0), LightSet.haze(0.0002, hour) / 0.003, up(hour) / 20.0, h.shade_colour.g, LightSet.sea(hour).x, LightSet.sea(hour).y, LightSet.sea(hour).z * 0.3]        # (blue at its full: a third more)
+	return [h.sun, h.sun_colour.r, h.sun_colour.b, h.ambient, h.fill, h.bounce, h.shade_colour.b, h.colour, h.strength / 4.0, h.get("contrast", 1.0), h.get("bright", 1.0), LightSet.haze(0.0002, hour) / 0.003, up(hour) / 20.0]
 
 
 func light(which := "", v := 0.0, hour := 12.0) -> Dictionary:
@@ -61,7 +61,6 @@ func delivered() -> void:
 	ok(LightSet.now().noon.sun == 0.0 and LightSet.moved(), "before 30 December: whatever his sliders say")
 	LightSet.before = false
 	LightSet.at = LightSet.own()
-	touches()
 	var most := 0.0
 	var before := all_at(5.0)
 	for i in range(1, 951):
@@ -77,43 +76,12 @@ func delivered() -> void:
 	DirAccess.remove_absolute(LightSet.FILE)
 
 
-## LIGHT3: what the game adds at hours of its own; the light of v1.559 has nothing of it and is kept to the last digit; the sea's own colours.
-func touches() -> void:
-	var words: Array = LightSet.cfg.order + ["rose", "sea", "sea_bright", "sea_blue"]
-	for t: Dictionary in LightSet.cfg.touches:
-		var H: Array = t.hours
-		ok(H.size() == 4 and H[0] >= 6.7 and H[0] < H[1] and H[1] <= H[2] and H[2] < H[3] and H[3] <= 17.3, "%s: only by day, before and after the lamps nothing (%s)" % [t.name, H])
-		ok((t.add as Dictionary).keys().all(func(k): return k in words and absf(float(t.add[k])) <= 100.0), "%s: moves only what there is" % t.name)
-		ok(LightSet.touch_weight(t, H[0]) == 0.0 and LightSet.touch_weight(t, H[1]) == 1.0 and LightSet.touch_weight(t, H[2]) == 1.0 and LightSet.touch_weight(t, H[3]) == 0.0, "%s: comes and goes at its hours" % t.name)
-	for hour in [8.0, 10.0, 12.0, 15.0, 16.66666]:
-		var sh := Look.shade_at(height(hour))
-		LightSet.first = true
-		var was := LightSet.over(sh, hour)
-		ok(LightSet.sea(hour) == LightSet.SEA, "v1.559: the sea has its own colours at %.1f" % hour)
-		LightSet.first = false
-		ok(was != LightSet.over(sh, hour), "today's light is another than that of v1.559 at %.1f" % hour)
-	LightSet.first = true
-	var own := LightSet.at
-	for one in [["morning", 7.5, 47], ["noon", 12.0, 10], ["late", 16.66666, 47]]:
-		ok(absf(LightSet.mix(one[1]).sun - one[2] / 100.0) < 0.01 and not LightSet.mix(one[1]).has("rose"), "v1.559 at %.1f: the sun of then" % one[1])
-	ok(LightSet.at == own and not LightSet.moved(), "looking at it moves no slider")
-	LightSet.first = false
-	var c := Color(0.09, 0.25, 0.37)
-	ok(LightSet.sea_colour(c, LightSet.SEA) == c, "the sea: untouched")
-	var rich := LightSet.sea_colour(c, Vector3(1.3, 1.0, 0.0))
-	ok(rich.s > c.s and absf(rich.srgb_to_linear().get_luminance() / c.srgb_to_linear().get_luminance() - 1.0) < 0.03, "the sea: stronger, as bright")
-	ok(LightSet.sea_colour(c, Vector3(1.0, 1.2, 0.0)).v > c.v, "the sea: brighter")
-	var blue := LightSet.sea_colour(c, Vector3(1.0, 1.0, 1.0), true)
-	ok(blue.b / blue.g > c.b / c.g and LightSet.sea_colour(c, Vector3(1.0, 1.0, 1.0)).is_equal_approx(c), "the sea: its deep bluer, its shallows not")
-
-
 func _init() -> void:
 	Look.ready()
 	if FileAccess.file_exists(LightSet.FILE):
 		DirAccess.remove_absolute(LightSet.FILE)                  # (the test's own save folder)
 	LightSet.ready()
 	delivered()
-	LightSet.cfg.touches = []
 	for k in LightSet.cfg.order:                                # the rules are tried from 0, whatever the game's own light is
 		for s in LightSet.cfg.sets:
 			LightSet.cfg.own[s][k] = 0
