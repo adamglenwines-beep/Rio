@@ -105,6 +105,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **One person's day (DAY1):** at normal speed, click somebody who is walking. The camera goes with them, one line says what they are doing, and small rows above it say what they have done so far. When they go indoors you wait at the door. Esc, moving the map or a click elsewhere lets them go.
 - **No more long stops (FIRST1, part one):** in your late town press Map, then "all food": the numbers are there at once, the arrows follow, nearest first. Then the Cart road tool, and the card of a quarry house or a winemaker.
 - **Closing early (FIRST1):** open a town and close the game with the cross within the first 5 seconds. It should be gone within about 2 seconds.
+- **The credits (CRED1):** Menu, then the © beside the music: Adam first, then Claude, then its own ideas.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -488,6 +489,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.551 | DAY1 | Opus 5.6, high | 31 / 144 | 3.7 | 1 | **366,000** |
 | v1.552 | FIRST1 | Opus 5.6, high | 36 / 188 | 5.5 | 1 | **365,000** |
 | v1.553 | FIRST1 | Opus 5.6, high | 6 / 35 | 1.0 | 1 | **280,000** |
+| v1.554 | CRED1 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
