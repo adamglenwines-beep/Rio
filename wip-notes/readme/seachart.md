@@ -1,0 +1,11 @@
+- **Far out, the picture becomes an old sea chart** (your idea). From about 850 m it fades in within half a second: cream paper, inked coasts, hills in pen lines, a compass rose, thin wind lines, a title.
+- It fades back at about 740 m, a little lower than it came, so it never flickers at the border.
+- Each town is a small ink drawing. It grows in nine steps with its number of houses.
+- Boats are small ink ships where they really are. Trade routes are dotted lines.
+- An island nobody has explored is a faint dashed coast with "Terra incognita".
+- Click a town: you fly there. Click a boat: a slip of paper tells its load, its way and when it arrives. Esc closes it.
+- You can still turn, tilt and move. Names and towns turn towards you. By night it is dimmed as by lamplight.
+- The chart stays away while you need the ground: with a tool in hand, a layer on the map, or the light sliders open.
+- Under the chart the 3D town and sea are not drawn at all: 158 draw calls in place of 3,914 (measured in the cloud).
+- Menu, Graphics, "Sea chart far out" turns it off.
+- The heights and all other numbers are in `data/sea_chart.json`. After a change to an island's coast, run `tools/seachart/draw_chart.py`.
