@@ -1,7 +1,7 @@
 extends "res://tests/qa/stair_shapes.gd"
 ## ST2: pictures of stairs in their shapes: the green plan with its pictures beside it, built from near by, and from the height he plays at.
 ##   --play --plotdraw --askplots --qa=res://tests/qa/stair_shapes_shots.gd --qasave=late --stairshots=<dir> [--set=pad:straight:grand:wall,lane:l_left:normal:rail,...] [--high] [--far=48]
-##   [--film=8]: people walking down and up on it, as a row of so many pictures. [--steps=18]: one with about so many steps. [--half]: one half built.    (PC renderer)
+##   [--row=8]: people walking down and up on it, as a row of so many pictures. [--about=18]: one with about so many steps. [--half]: one half built.    (PC renderer)
 
 const SET := "pad:straight:grand:wall,pad:l_left:normal:rail,pad:u_right:normal:wall,pad:right:normal:rail,quay:straight:narrow:rail,quay:l_right:normal:wall,lane:right:normal:wall,lane:u_right:normal:rail,lane:l_left:grand:open,terrace:l_right:normal:wall,terrace:u_left:normal:rail,terrace:right:narrow:wall,terrace:l_left:grand:open"
 var shots := ""
@@ -47,8 +47,8 @@ func shot(tag: String, what: String) -> void:
 func picture(kind: String, sh: Dictionary) -> void:
 	var F := {}
 	var all := fitting(kind, sh)
-	if QA.has("steps"):
-		var want := int(QA.arg("steps"))
+	if QA.arg("about") != "":
+		var want := int(QA.arg("about"))
 		all.sort_custom(func(a, b): return absi(int(a.n) - want) < absi(int(b.n) - want))
 	for G in all:
 		if see(G, 9.0):
@@ -92,8 +92,8 @@ func picture(kind: String, sh: Dictionary) -> void:
 		Step.at_once()
 	await calm()
 	await frames(8)
-	if QA.has("film"):
-		await film(F, tag, int(QA.arg("film")))
+	if QA.arg("row") != "":
+		await film(F, tag, int(QA.arg("row")))
 		f._hover_ok = true
 		await wipe()
 		return

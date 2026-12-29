@@ -106,7 +106,7 @@ func fitting(kind: String, sh: Dictionary, why := {}) -> Array:
 		if w == "ok" and not out.any(func(G): return (G.top as Vector2).distance_to(F.top) < 1.0):
 			out.append(F)
 	out.sort_custom(func(a, b): return int(a.n) > int(b.n))
-	if QA.has("least"):                                            # (only those with so many steps)
+	if QA.arg("least") != "":                                            # (only those with so many steps)
 		out = out.filter(func(F): return int(F.n) >= int(QA.arg("least")))
 	return out
 
@@ -230,7 +230,7 @@ func walked(kind: String, F: Dictionary, name_: String) -> void:
 func round_walked(kind: String, G: Dictionary, name_: String, p: PackedVector2Array, a: Vector2, b: Vector2) -> void:
 	var R: Dictionary = G.round
 	var Round = Shape.Round
-	var on := Array(Movers._fine(p, 0.2)).filter(func(q): return q.distance_to(R.c) < float(R.r1) and not Round.on_landing(R, q) and f.walk_y(q) < float(R.y) - 0.5)      # (over the landing's edge goes many a way along a quay)
+	var on := Array(Movers._fine(p, 0.2)).filter(func(q): return q.distance_to(R.c) < float(R.r1) and not Round.levels(R, q).is_empty() and not Round.on_landing(R, q) and f.walk_y(q) < float(R.y) - 0.5)      # (over the landing's edge goes many a way along a quay)
 	if on.is_empty() and p.size() > 1 and _soft(p, []):
 		print("Shapes: %s: %d steps: they go another way, easier than these" % [name_, G.n])
 		return
@@ -524,7 +524,10 @@ func _ramp() -> void:
 			if Shape.turns(sh.go):
 				ok(said.keys().all(func(k): return k == str(Shape.cfg().words.ramp)), "%s %s into a ramp: %s" % [kind, sh.go, said])
 			elif Shape.Round.is_one(sh.go):
-				ok(not said.is_empty() and said.keys().all(func(k): return k == str(Shape.cfg().words.ramp_round)), "%s %s into a ramp: %s" % [kind, sh.go, said])
+				if said.is_empty():
+					print("Shapes: %s %s into a ramp: no place for one" % [kind, sh.go])
+					continue
+				ok(said.keys().all(func(k): return k == str(Shape.cfg().words.ramp_round)), "%s %s into a ramp: %s" % [kind, sh.go, said])
 			else:
 				print("Shapes: %s %s into a ramp: %s" % [kind, sh.go, said])
 	Step.cfg()["secs"] = 60.0

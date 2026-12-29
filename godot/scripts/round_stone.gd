@@ -170,7 +170,7 @@ static func _wedge(R: Dictionary, hand: float, kind: int) -> ArrayMesh:
 ## What is solid behind the stones of a wall.
 static func _sheet(mb: MeshBuilder, works: StepLaying, a: Vector2, b: Vector2, a0: float, b0: float, a1: float, b1: float, col: Color, what: int) -> void:
 	if works != null:
-		mb.num = works.key(_v(b, b1), what)
+		mb.num = works.key(_v(a.lerp(b, 0.5), maxf(a1, b1)), what)      # (its middle: a corner of the landing counts as beside it, and its back stood in the air before a stone was laid)
 	var o := (b - a).orthogonal().normalized()
 	mb.quad("core", _v(a, a0), _v(b, b0), _v(b, b1), _v(a, a1), _v(o, 0.0), col)
 
