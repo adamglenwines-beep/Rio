@@ -29,6 +29,12 @@ static var moved := {}               # and what that first plan moved: {old id: 
 
 static func path(slot: String) -> String:
 	settle()
+	var to := _file(slot)
+	_adopt(to)
+	return to
+
+
+static func _file(slot: String) -> String:
 	if slot.contains("/"):                                    # FR1: a fault report's town, wherever it lies
 		return slot
 	return "%s/%s.save" % [DIR, slot]
@@ -144,52 +150,133 @@ static func save(field: Node, slot: String) -> bool:
 	if field.has_method("finish_day"):                      # V3: never in the middle of a day's end
 		field.finish_day()
 	DirAccess.make_dir_recursive_absolute(DIR)
-	var f := FileAccess.open(path(slot), FileAccess.WRITE)
-	if f == null:
-		last_note = "Could not save (error %d)." % FileAccess.get_open_error()
-		return false
-	f.store_string(_text(collect(field), true))
-	f.close()
-	last_note = "Saved to %s." % slot_name(slot)
-	if SLOTS.has(slot) and slot != "auto":
+	settle()
+	var why := _store(_file(slot), _text(collect(field), true))
+	last_note = _said(slot, why)
+	failed = why != ""
+	if why == "" and SLOTS.has(slot) and slot != "auto":
 		mine = slot
-	return true
+	return why == ""
+
+
+static func _said(slot: String, why: String) -> String:
+	return "Saved to %s." % slot_name(slot) if why == "" else "Could not save (%s)." % why
+
+
+## Tool stops (29 Dec 2026): a save that is broken off halfway (the power goes, the game is closed by force, the disk is full) never takes the place of a good one. The text goes into a file beside it (.part); only when all of
+## it is there it is called .new, and then it takes the old one's place. "" = done, or what went wrong; the old save is as it was then.
+static func _store(to: String, text: String) -> String:
+	var part := to + ".part"
+	var f := FileAccess.open(part, FileAccess.WRITE)
+	if f == null:
+		return "error %d" % FileAccess.get_open_error()
+	var raw := text.to_utf8_buffer()
+	var went := f.store_buffer(raw)
+	f.flush()
+	went = went and f.get_error() == OK
+	f.close()
+	if not went or _length(part) != raw.size():
+		DirAccess.remove_absolute(part)
+		return "the disk did not take it"
+	if DirAccess.rename_absolute(part, to + ".new") != OK or not _adopt(to):
+		return "the file could not be put in its place"
+	return ""
+
+
+static func _length(at: String) -> int:
+	var f := FileAccess.open(at, FileAccess.READ)
+	return f.get_length() if f != null else -1
+
+
+## A whole new save that waits beside the old one takes its place. (It still waits there when the game was broken off at that very moment.)
+static func _adopt(to: String) -> bool:
+	if not FileAccess.file_exists(to + ".new"):
+		return true
+	for i in 5:                                                # (a virus scanner may have a hand on it for a moment)
+		if DirAccess.rename_absolute(to + ".new", to) == OK:
+			return true
+		OS.delay_msec(40)
+	return false
 
 
 ## V3 (25 Dec 2026): the same without a stop: what is to be saved is put together at once, and written down beside the game (most of the time goes into
 ## turning it into text). Whoever asks for a saved game waits until it is written.
-static func save_aside(field: Node, slot: String) -> void:
+## `aloud` (tool stops): the player's own save: done() says it when it is written. Until then the menu shows what is being written.
+static func save_aside(field: Node, slot: String, aloud := false) -> void:
+	if aloud and field.has_method("finish_day"):
+		field.finish_day()
 	DirAccess.make_dir_recursive_absolute(DIR)
-	var to := path(slot)
-	_writing = WorkerThreadPool.add_task(_write.bind(to, collect(field, true)))
-	last_note = "Saved to %s." % slot_name(slot)
+	var d := collect(field, true)
+	_coming[slot] = (d._head as Dictionary).duplicate(true)
+	_jobs = _jobs.filter(func(j: Dictionary) -> bool: return j.slot != slot or j.id >= 0)      # (one that has not begun yet is out of date)
+	_jobs.append({"slot": slot, "d": d, "aloud": aloud, "id": -1, "why": ""})
+	_next()
+	if not aloud:
+		last_note = "Saved to %s." % slot_name(slot)
 
 
-static var _writing := -1                 # the worker's job (-1: none)
+static var _jobs: Array = []             # saves still to be written, one after the other: {"slot", "d", "aloud", "id" (the worker's job, -1: not begun), "why" (what went wrong)}
+static var _coming := {}                 # slot -> what the menu says of it, while it is being written
 
-static func _write(to: String, d: Dictionary) -> void:
-	var f := FileAccess.open(to, FileAccess.WRITE)
-	if f != null:
-		f.store_string(_text(d))
-		f.close()
+
+static func _next() -> void:
+	if not _jobs.is_empty() and _jobs[0].id < 0:
+		var j: Dictionary = _jobs[0]
+		j.id = WorkerThreadPool.add_task(func() -> void: j.why = _write(_file(j.slot), j.d))
+
+
+static func _write(to: String, d: Dictionary) -> String:
+	return _store(to, _text(d))
+
+
+## In each picture: what is to be said about the player's saves that have been written since ("" = nothing).
+static func done() -> String:
+	if not _jobs.is_empty() and WorkerThreadPool.is_task_completed(_jobs[0].id):
+		_end()
+	var say := _unsaid
+	_unsaid = ""
+	return say
+
+
+static var _unsaid := ""
+static var failed := false             # did the last save of the player go wrong?
+
+
+static func _end() -> void:
+	var j: Dictionary = _jobs.pop_front()
+	WorkerThreadPool.wait_for_task_completion(j.id)
+	if not _jobs.any(func(o: Dictionary) -> bool: return o.slot == j.slot):
+		_coming.erase(j.slot)
+	_heads.erase(j.slot)
+	_next()
+	if not j.aloud:
+		return
+	last_note = _said(j.slot, j.why)
+	_unsaid = last_note
+	failed = j.why != ""
+	if j.why == "" and SLOTS.has(j.slot) and j.slot != "auto":
+		mine = j.slot
 
 
 static func settle() -> void:
-	if _writing >= 0:
-		WorkerThreadPool.wait_for_task_completion(_writing)
-		_writing = -1
+	while not _jobs.is_empty():
+		_end()
 
 
 ## What the menu says about a save: {"when", "day", "town_names", "families"}, {} if the slot is empty. N28: with ten slots the menu cannot read ten
 ## whole towns each time it opens. A save begins with these few lines (the keys of a save are written in order of the alphabet, "_" first), and only its
 ## beginning is read; an older save is read whole, once.
 static func head(slot: String) -> Dictionary:
-	if not FileAccess.file_exists(path(slot)):
+	if _coming.has(slot):                                     # (tool stops: it is being written: the menu need not wait for it)
+		return _coming[slot]
+	var file := _file(slot)
+	_adopt(file)
+	if not FileAccess.file_exists(file):
 		return {}
-	var at := FileAccess.get_modified_time(path(slot))
+	var at := FileAccess.get_modified_time(file)
 	if _heads.has(slot) and int(_heads[slot][0]) == at and Time.get_unix_time_from_system() - at > 2.0:
 		return _heads[slot][1]
-	var f := FileAccess.open(path(slot), FileAccess.READ)
+	var f := FileAccess.open(file, FileAccess.READ)
 	if f == null:
 		return {}
 	var t := f.get_buffer(8192).get_string_from_utf8()
