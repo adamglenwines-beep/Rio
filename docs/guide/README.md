@@ -41,7 +41,7 @@ They are only on your PC, not on GitHub.
 
 `1.save` to `10.save` are your ten slots; `auto.save` is the autosave, written over at every sunrise.
 To put a town back: close the game and copy its file into `saves` again. Copy the folder `drawings` (it is inside `saves`)
-back too: the drawings of the town's book lie there.
+back too: the drawings of the town's book lie there. So with the folder `windows` beside it: the pictures from your towns' windows. They are plain .jpg files; open or copy them as you like.
 
 ## 2. Changing the game yourself
 

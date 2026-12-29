@@ -43,6 +43,7 @@ func run(main) -> void:
 	v = m.get_node("TownWindow")
 	out = QA.arg("out")
 	f.set_speed("paused")
+	m.get_viewport().disable_3d = QA.arg("parts", "ask,keep").split(",")[0] in ["ask", "keep"]
 	await _frames(30)
 	for p in QA.arg("parts", "ask,keep").split(","):
 		await call("_" + p)
@@ -224,6 +225,7 @@ func _ask() -> void:
 	TownWindow.reset()
 	await _frames(3)
 	m.get_viewport().disable_3d = out == ""
+	await _frames(4)
 	await _click(book.button)
 	var b: Button = v._way_in
 	_check(b != null and b.is_visible_in_tree(), "the way in is on the page of the book")
@@ -311,7 +313,7 @@ func _ask() -> void:
 	await _shot("rows")
 	await _key(KEY_ESCAPE)
 	_check(not v._album.visible and f.cam.is_processing(), "Esc closes it, and the map moves again")
-	m.get_viewport().disable_3d = false
+	m.get_viewport().disable_3d = true
 
 
 func _keep() -> void:

@@ -3,7 +3,7 @@
  "entries": [
   {"kind": "game", "in_game": true, "what": "Borgo, a game by Adam"},
   {"kind": "built", "in_game": true, "what": "Built with Claude", "who": "an AI made by Anthropic, which wrote the code to Adam's design and direction, and the words of the town's book"},
-  {"kind": "built", "in_game": true, "what": "The town's book, the printed book, one person's day and the sound of the place", "who": "Claude's own ideas"},
+  {"kind": "built", "in_game": true, "what": "The town's book, the printed book, the town's window, one person's day and the sound of the place", "who": "Claude's own ideas"},
   {
    "kind": "code",
    "in_game": false,
