@@ -4819,19 +4819,19 @@ godot/scripts/movers_view.gd:564 func counts() -> Dictionary
 ```
 
 ## godot/scripts/music.gd
-3.4 KB, 109 lines. N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
+3.7 KB, 113 lines. N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
 ```
-godot/scripts/music.gd:18 func _init() -> void
-godot/scripts/music.gd:34 func _exit_tree() -> void
-godot/scripts/music.gd:39 func set_on(v: bool) -> void
-godot/scripts/music.gd:46 func set_volume(v: float) -> void
-godot/scripts/music.gd:52 func _keep() -> void
-godot/scripts/music.gd:58 func _process(delta: float) -> void
-godot/scripts/music.gd:63 func step(delta: float, paused: bool) -> void
-godot/scripts/music.gd:82 func _start() -> void
-godot/scripts/music.gd:93 func over() -> void
-godot/scripts/music.gd:100 func gain(pos: float, length: float) -> float
-godot/scripts/music.gd:105 func _loudness() -> void
+godot/scripts/music.gd:19 func _init() -> void
+godot/scripts/music.gd:38 func _exit_tree() -> void
+godot/scripts/music.gd:43 func set_on(v: bool) -> void
+godot/scripts/music.gd:50 func set_volume(v: float) -> void
+godot/scripts/music.gd:56 func _keep() -> void
+godot/scripts/music.gd:62 func _process(delta: float) -> void
+godot/scripts/music.gd:67 func step(delta: float, paused: bool) -> void
+godot/scripts/music.gd:86 func _start() -> void
+godot/scripts/music.gd:97 func over() -> void
+godot/scripts/music.gd:104 func gain(pos: float, length: float) -> float
+godot/scripts/music.gd:109 func _loudness() -> void
 ```
 
 ## godot/scripts/net_show.gd
