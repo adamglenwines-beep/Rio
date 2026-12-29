@@ -25,11 +25,13 @@ func _init(field, subject: Dictionary) -> void:
 
 
 ## A little of the work, for so many milliseconds. True: done.
-func step(ms: float) -> bool:
+func step(ms: float, look := true) -> bool:                    # (look = false: only what stands around)
 	var t0 := Time.get_ticks_usec()
 	while not done and Time.get_ticks_usec() - t0 < ms * 1000.0:
 		if not _todo.is_empty():
 			_stands(_todo.pop_back())
+		elif not look:
+			return true
 		elif not _eyes.is_empty():
 			_try(_eyes.pop_back())
 		else:
@@ -140,8 +142,14 @@ func _places() -> Array:
 
 
 func _try(e: Array) -> void:
-	var town: bool = S.kind == "town"
-	var K: Dictionary = C.town if town else C.near
+	if S.kind == "town":
+		var K_: Dictionary = C.town
+		var at: Vector2 = Vector2(S.aim.x, S.aim.z) + Vector2.from_angle(e[0]) * (e[1] + float(S.wide) * 0.5)
+		var T := stand(Vector3(at.x, maxf(f.cam.clear_h(at.x, at.y), 0.6) + e[2], at.y))      # he stands on the ground, or in a boat
+		if not T.is_empty() and T.seen >= float(K_.seen):
+			found.append(T)
+		return
+	var K: Dictionary = C.near
 	var out := Vector2.from_angle(e[0])
 	var aim: Vector3 = S.aim
 	var lens := float(K.lens)
@@ -149,11 +157,7 @@ func _try(e: Array) -> void:
 	var fits := maxf(wide / 1.5, float(S.tall) * 0.62) / tan(deg_to_rad(lens) * 0.5)
 	var dist: float = fits * e[1]
 	var eye := Vector3(aim.x + out.x * dist, 0.0, aim.z + out.y * dist)
-	if town:                                                   # he stands on the ground, or in a boat
-		var g: float = f.cam.clear_h(eye.x, eye.z)
-		eye.y = maxf(g, 0.6) + e[2]
-	else:
-		eye.y = maxf(aim.y + dist * tan(deg_to_rad(e[2])), float(f.cam.clear_h(eye.x, eye.z)) + 1.7)
+	eye.y = maxf(aim.y + dist * tan(deg_to_rad(e[2])), float(f.cam.clear_h(eye.x, eye.z)) + 1.7)
 	if not open_at(eye, 1.5):
 		return
 	var tilt := rad_to_deg(asin(clampf((eye.y - aim.y) / eye.distance_to(aim), -1.0, 1.0)))
@@ -163,36 +167,87 @@ func _try(e: Array) -> void:
 	var all := 0.0
 	for p in S.points:
 		all += p[1]
-		if reach(eye, p[0], 0.8 if not town else 2.5) >= 1.0:
+		if reach(eye, p[0], 0.8) >= 1.0:
 			seen += p[1]
 	seen /= maxf(all, 0.01)
 	if seen < float(K.seen):
 		return
-	# what lies before him, to the left and right too; and is it open behind?
-	var free := 0.0
-	var behind := 0.0
-	var b := Basis.looking_at(aim - eye, Vector3.UP)
-	for x in [-0.55, -0.28, 0.0, 0.28, 0.55]:
-		for y in [-0.18, 0.05, 0.22]:
-			var d: Vector3 = b * Vector3(x * 1.3 * lens / 38.0, y * lens / 38.0, -1.0).normalized()
-			var far: float = eye.distance_to(aim)
-			var got := reach(eye, eye + d * far * 0.6, 0.0) * 0.6
-			free += minf(1.0, got / 0.45) / 15.0
-			if y > 0.0:
-				behind += (reach(eye, eye + d * far * 2.5, 0.0) - 0.4) / 0.6 / 10.0
+	var B := _before(eye, aim, lens)
+	var free: float = B[0]
+	var behind: float = B[1]
 	var good := seen * 1.0 + free * float(K.free) + maxf(0.0, behind) * float(K.behind)
 	good -= absf(tilt - float(K.tilt_best)) * float(K.tilt_costs)
 	good -= absf(e[1] - float(K.far_best)) * float(K.far_costs)
 	if S.front != Vector2.ZERO:                                # a little from the side is better than straight from the front
 		var off := absf(out.angle_to(S.front))
 		good += float(K.front) * (1.0 - clampf(absf(off - deg_to_rad(32.0)) / deg_to_rad(70.0), 0.0, 1.0))
-	if town:
-		var sea := 0
-		for q in S.sea:                                       # the sea in the picture
-			var to: Vector3 = b.inverse() * (q - eye)
-			sea += 1 if to.z < 0.0 and absf(to.x / to.z) < tan(deg_to_rad(lens) * 0.5) * 1.4 else 0
-		good += float(K.sea) * sea / maxf(1.0, (S.sea as Array).size())
-	found.append({"eye": eye, "aim": aim, "lens": lens, "good": good, "seen": seen, "free": free, "tilt": tilt, "wide": wide})
+	found.append({"eye": eye, "aim": aim, "lens": lens, "good": good, "seen": seen, "free": free, "tilt": tilt, "points": S.points})
+
+
+## What lies before him, to the left and right too, and is it open behind? [0 to 1, 0 to 1]
+func _before(eye: Vector3, aim: Vector3, lens: float) -> Array:
+	var free := 0.0
+	var behind := 0.0
+	var b := Basis.looking_at(aim - eye, Vector3.UP)
+	var far := eye.distance_to(aim)
+	for x in [-0.55, -0.28, 0.0, 0.28, 0.55]:
+		for y in [-0.18, 0.05, 0.22]:
+			var d: Vector3 = b * Vector3(x * 1.3 * lens / 38.0, y * lens / 38.0, -1.0).normalized()
+			free += minf(1.0, reach(eye, eye + d * far * 0.6, 0.0) * 0.6 / 0.45) / 15.0
+			if y > 0.0:
+				behind += (reach(eye, eye + d * far * 2.5, 0.0) - 0.4) / 0.6 / 10.0
+	return [free, maxf(0.0, behind)]
+
+
+## The whole town from `eye`: where he looks and how much he takes in, so that it fills his page; and how good that is. {} = not from here.
+func stand(eye: Vector3) -> Dictionary:
+	var K: Dictionary = C.town
+	var mid: Vector3 = S.aim
+	if not open_at(eye, 2.0):
+		return {}
+	var b := Basis.looking_at(mid - eye, Vector3.UP)
+	var X := []
+	var Y := []
+	var Z := []
+	for p in S.points:
+		var q: Vector3 = b.inverse() * (p[0] - eye)
+		if q.z > -12.0:
+			return {}                                              # (in the middle of it)
+		X.append(q.x / -q.z)
+		Y.append(q.y / -q.z)
+		Z.append(-q.z)
+	for a in [X, Y, Z]:
+		a.sort()
+	var n := X.size()
+	var few := int(n * 0.06)
+	var far: float = Z[n / 2]
+	var x0: float = X[few] - 5.0 / far
+	var x1: float = X[n - 1 - few] + 5.0 / far
+	var y0: float = Y[few] - 9.0 / far
+	var y1: float = Y[n - 1 - few] + 1.0 / far
+	var lens := rad_to_deg(atan(maxf((x1 - x0) / 2.0 / 1.5 / float(K.fills), (y1 - y0) / 2.0 / float(K.fills_up)))) * 2.0
+	if lens > float(K.lens[1]):
+		return {}
+	lens = maxf(lens, float(K.lens[0]))
+	var aim := eye + b * Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.10 * tan(deg_to_rad(lens) * 0.5), -1.0) * far
+	var tilt := rad_to_deg(asin(clampf((eye.y - aim.y) / eye.distance_to(aim), -1.0, 1.0)))
+	if tilt < float(K.tilt[0]) or tilt > float(K.tilt[1]):
+		return {}
+	var seen := 0.0
+	for p in S.points:
+		seen += 1.0 if reach(eye, p[0], 3.0) >= 1.0 else 0.0
+	seen /= n
+	if seen < float(K.seen):
+		return {"seen": seen}
+	var B := _before(eye, aim, lens)
+	var good: float = seen + B[0] * float(K.free) + B[1] * float(K.behind) - absf(tilt - float(K.tilt_best)) * float(K.tilt_costs) - maxf(0.0, far - float(K.far_best)) / 100.0 * float(K.far_costs)
+	var sea := 0
+	var w := b.inverse()
+	for q in S.sea:                                           # the sea in the picture
+		var to: Vector3 = w * (q - eye)
+		sea += 1 if to.z < 0.0 and absf(to.x / to.z) < tan(deg_to_rad(lens) * 0.5) * 1.4 else 0
+	good += float(K.sea) * sea / maxf(1.0, (S.sea as Array).size())
+	return {"eye": eye, "aim": aim, "lens": lens, "good": good, "seen": seen, "free": B[0], "tilt": tilt, "points": S.points}
 
 
 # ---------------------------------------------------------------- what is to be drawn
@@ -255,6 +310,13 @@ static func _box(b: AABB) -> Dictionary:
 	return {"kind": "thing", "aim": Vector3(c.x, b.position.y + b.size.y * 0.42, c.z), "wide": maxf(b.size.x, b.size.z) * 0.5 + 2.0, "tall": b.size.y, "points": pts, "front": Vector2.ZERO, "sea": []}
 
 
+static func boat(b: Node3D) -> Dictionary:
+	var S := _box(box_of(b))
+	S["wide"] = maxf(S.wide + 1.5, 6.0)
+	S["points"] = [[b.global_position + Vector3(0, 1.0, 0), 1.0]]
+	return S
+
+
 static func _spot(field, at: Vector2, r: float, high: float) -> Dictionary:
 	var y := maxf(0.0, PlotField.height(at.x, at.y))
 	var pts := [[Vector3(at.x, y + 1.0, at.y), 2.0]]
@@ -283,7 +345,7 @@ static func town(field, tid: int) -> Dictionary:
 	for h in field.plots.houses:
 		if h.kind != "annex" and int(Play.home_town.get(field.house_id(h), -1)) == tid:
 			var m: Vector2 = h.get("c", h.m)
-			pts.append([Vector3(m.x, field.lane_y_at(h.m) + float(h.get("floors", 2)) * 3.0 + 1.6, m.y), 1.0])
+			pts.append([Vector3(m.x, field.lane_y_at(h.m) + float(h.get("floors", 2)) * 3.0 + 2.4, m.y), 1.0])
 			mid += m
 	if pts.is_empty():
 		return {}

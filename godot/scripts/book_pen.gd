@@ -52,6 +52,38 @@ static func draw(raw: PackedByteArray, V: Dictionary, stop_ := [false]) -> Dicti
 	return me._ink()
 
 
+## Before anything is drawn: is the thing seen as well as the sums said? "" = yes, else why not. points: [place, how much it counts]; seen: how much of them there should be.
+static func hidden(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> String:
+	var w := int(V.w)
+	var h := int(V.h)
+	var from := w * h * 4
+	var a := (float(V.far) - float(V.near)) / (float(V.near) * float(V.far))
+	var off: float = (V.aim as Vector3).distance_to(V.eye)
+	var near := 0
+	var all := 0
+	for y in range(int(h * 0.22), int(h * 0.8), 8):            # does something else stand before it?
+		for x in range(int(w * 0.2), int(w * 0.8), 8):
+			var d := raw.decode_float(from + (y * w + x) * 4)
+			all += 1
+			if 1.0 / (1.0 / float(V.far) + d * a) < off * float(C.before):
+				near += 1
+	if near > all * float(C.covered):
+		return "%d%% is covered" % (near * 100 / all)
+	var b := Basis.looking_at(V.aim - V.eye, Vector3.UP).inverse()
+	var k := h * 0.5 / tan(deg_to_rad(float(V.lens)) * 0.5)
+	var seen := 0.0
+	var sum := 0.0
+	for p in V.points:
+		sum += p[1]
+		var q: Vector3 = b * (p[0] - V.eye)
+		var x := int(w * 0.5 + q.x / -q.z * k)
+		var y := int(h * 0.5 - q.y / -q.z * k)
+		if q.z < -0.5 and x >= 0 and y >= 0 and x < w and y < h:
+			if 1.0 / (1.0 / float(V.far) + raw.decode_float(from + (y * w + x) * 4) * a) > -q.z - (6.0 if V.town else 2.5):
+				seen += p[1]
+	return "" if seen >= sum * float(V.seen) * float(C.as_told) else "only %d%% of it is seen, not %d%%" % [seen * 100.0 / maxf(sum, 0.01), V.seen * 100.0]
+
+
 # ---------------------------------------------------------------- what is there
 
 func _soft(img: Image, times: int) -> Image:
@@ -211,12 +243,15 @@ func _lines() -> void:
 					maxi(absi(rgb[c - w6] - rgb[c + w6]), maxi(absi(rgb[c + 1 - w6] - rgb[c + 1 + w6]), absi(rgb[c + 2 - w6] - rgb[c + 2 + w6]))))
 			i += 1
 	rough = _soften_mask(rough, 3)
+	var sx := _soften(nx, 3)                                   # leaves face every way; a green shutter faces one
+	var sy := _soften(ny, 3)
+	var sz := _soften(nz, 3)
 	green = _soften_mask(green, 2)
 	red = _soften_mask(red, 2)
 	var leaf := PackedByteArray()
 	leaf.resize(n)
 	for i in n:
-		if green[i] > 127 and rough[i] > 56:
+		if green[i] > 127 and rough[i] > 56 and sx[i] * sx[i] + sy[i] * sy[i] + sz[i] * sz[i] < 0.72:
 			leaf[i] = 255
 	leaf = _soften_mask(leaf, 2)
 	for i in n:

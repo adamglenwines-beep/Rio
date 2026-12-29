@@ -14,18 +14,23 @@ var arts := []                             # the drawings, each a small picture 
 var _now := PackedStringArray()
 var _y := 0.0
 var _no := 0
+var stop := [false]
 var _objects: Array[PackedByteArray] = []
 
 
 ## fonts: {"rm": FontFile, "it": FontFile} (loaded by whoever calls: not here, beside the game).
-static func make(book: Dictionary, fonts: Dictionary, cfg: Dictionary) -> PackedByteArray:
+## stop[0] = true breaks it off (then it is empty).
+static func make(book: Dictionary, fonts: Dictionary, cfg: Dictionary, stop := [false]) -> PackedByteArray:
 	var me := new()
 	me.C = cfg
 	for k in fonts:
 		me.letters[k] = me._letter(fonts[k])
 	me._title(book)
+	me.stop = stop
 	for y in book.years:
 		me._year(y)
+		if stop[0]:
+			return PackedByteArray()
 	me._ends(book)
 	return me._file(book)
 
@@ -188,11 +193,11 @@ func _year(Y: Dictionary) -> void:
 	var B := []                                                # the blocks
 	var said := ""
 	for e in Y.entries:
-		var b := {"week": str(e.week) if str(e.week) != said else "", "lines": _lines("rm", size, str(e.text), wide), "art": e.get("art"), "high": 0.0, "art_high": 0.0}
+		var b := {"week": str(e.week), "again": str(e.week) == said, "shown": true, "lines": _lines("rm", size, str(e.text), wide), "art": e.get("art"), "high": 0.0, "art_high": 0.0}
 		said = str(e.week)
-		b.high = (float(C.week_step) if b.week != "" else 0.0) + b.lines.size() * float(C.step)
+		b.high = (float(C.week_step) if not b.again else 0.0) + b.lines.size() * float(C.step)
 		if b.art != null:
-			b.art_high = wide * float(b.art.h) / float(b.art.w)
+			b.art_high = wide * float(C.art_wide) * float(b.art.h) / float(b.art.w)
 			b.high += b.art_high + float(C.art_gap)
 		B.append(b)
 	var gap := float(C.gap)
@@ -206,7 +211,7 @@ func _year(Y: Dictionary) -> void:
 	next.resize(n + 1)
 	next.fill(n)
 	for i in range(n - 1, -1, -1):
-		var h := -gap + (head if i == 0 else 0.0)
+		var h := -gap + (head if i == 0 else 0.0) + (float(C.week_step) if B[i].again else 0.0)      # (the week is said again at the top of a page)
 		for k in range(i, n):
 			h += gap + float(B[k].high)
 			if h > room and k > i:
@@ -224,6 +229,7 @@ func _year(Y: Dictionary) -> void:
 			_write("it", float(C.head), str(Y.head), _page_wide() * 0.5, _y - float(C.head), true)
 			_y -= head
 		for k in range(i, next[i]):
+			B[k].shown = k == i or not B[k].again
 			_block(B[k], side, wide)
 			_y -= gap
 		_write("rm", float(C.number), str(_no), _page_wide() * 0.5, float(C.number_at) * PT, true)
@@ -232,7 +238,7 @@ func _year(Y: Dictionary) -> void:
 
 
 func _block(b: Dictionary, side: float, wide: float) -> void:
-	if b.week != "":
+	if b.shown:
 		_write("it", float(C.week), b.week, side, _y - float(C.week))
 		_y -= float(C.week_step)
 	for l in b.lines:
@@ -241,8 +247,8 @@ func _block(b: Dictionary, side: float, wide: float) -> void:
 	if b.art != null:
 		_y -= float(C.art_gap) + float(b.art_high)
 		arts.append(b.art)
-		var k := wide / float(b.art.w)
-		_now.append("q %s 0 0 %s %s %s cm /Art%d Do Q" % [String.num(k, 5), String.num(k, 5), _n(side), _n(_y), arts.size() - 1])
+		var k := wide * float(C.art_wide) / float(b.art.w)
+		_now.append("q %s 0 0 %s %s %s cm /Art%d Do Q" % [String.num(k, 5), String.num(k, 5), _n(side + wide * (1.0 - float(C.art_wide)) * 0.5), _n(_y), arts.size() - 1])
 
 
 func _ends(book: Dictionary) -> void:
@@ -281,7 +287,7 @@ func _font(k: String) -> int:
 	var L: Dictionary = letters[k]
 	var glyphs: Array = L.used.keys()
 	glyphs.sort()
-	var name := "BorgoBook" + ("-Italic" if k == "it" else "")
+	var name := "IMFellDWPica" + ("-Italic" if k == "it" else "-Roman")
 	var file := _object("/Length1 %d" % L.data.size(), L.data)
 	var about := _object("<< /Type /FontDescriptor /FontName /%s /Flags %d /FontBBox [%s] /ItalicAngle %d /Ascent %d /Descent %d /CapHeight 680 /StemV 80 /FontFile2 %d 0 R >>" % [name, 70 if k == "it" else 6,
 		" ".join(L.box.map(func(v): return str(roundi(v)))), -14 if k == "it" else 0, roundi(L.up), roundi(L.down), file])
@@ -307,6 +313,8 @@ func _file(book: Dictionary) -> PackedByteArray:
 		F[k] = _font(k)
 	var A := PackedStringArray()
 	for i in arts.size():
+		if stop[0]:
+			return PackedByteArray()
 		var a: Dictionary = arts[i]
 		A.append("/Art%d %d 0 R" % [i, _object("/Type /XObject /Subtype /Form /BBox [0 0 %d %d]" % [a.w, a.h], Pen.pdf(a).to_ascii_buffer())])
 	var all := _object("<< /Font << %s >> /XObject << %s >> >>" % [" ".join(F.keys().map(func(k): return "/%s %d 0 R" % [k, F[k]])), " ".join(A)])
@@ -333,3 +341,53 @@ func _file(book: Dictionary) -> PackedByteArray:
 	x += "trailer\n<< /Size %d /Root %d 0 R /Info %d 0 R >>\nstartxref\n%d\n%%%%EOF\n" % [_objects.size() + 1, root, info, at]
 	out.append_array(x.to_ascii_buffer())
 	return out
+
+
+# ---------------------------------------------------------------- where it goes
+
+## A name that every system takes as a file's.
+static func safe(name: String) -> String:
+	var o := ""
+	for c in name:
+		o += "-" if c in "<>:\"/\\|?*" else ("" if c.unicode_at(0) < 32 or c.unicode_at(0) == 127 else c)
+	o = " ".join(o.split(" ", false)).left(80)
+	while o.ends_with(".") or o.ends_with(" "):
+		o = o.left(-1)
+	while o.begins_with("."):
+		o = o.substr(1)
+	return o.strip_edges()
+
+
+## Written into the folder under a name of its own: never over another file; the very same book again is not written twice. Where it lies ("" = it could not be written).
+static func put(d: PackedByteArray, dir: String, name: String) -> String:
+	if d.is_empty() or DirAccess.make_dir_recursive_absolute(dir) != OK:
+		return ""
+	for i in range(1, 1000):
+		var to := "%s/%s%s.pdf" % [dir, name, "" if i == 1 else " %d" % i]
+		if FileAccess.file_exists(to):
+			if FileAccess.get_file_as_bytes(to) == d:
+				return to
+			continue
+		var w := FileAccess.open(to + ".part", FileAccess.WRITE)
+		if w == null:
+			return ""
+		w.store_buffer(d)
+		var whole := w.get_error() == OK
+		w.close()
+		return to if whole and DirAccess.rename_absolute(to + ".part", to) == OK else ""
+	return ""
+
+
+## The whole of it, beside the game: the drawings are fetched, the book is set and written. book: as above, but "art" is a drawing's name ("" = none). dirs: tried one after the other. out[0]: where it lies.
+static func work(book: Dictionary, fonts: Dictionary, cfg: Dictionary, dirs: Array, name: String, drawings: String, stop: Array, out: Array) -> void:
+	for y in book.years:
+		for e in y.entries:
+			var a: Dictionary = preload("res://scripts/book_art.gd").fetch(str(e.art), drawings)
+			e.art = a if not a.is_empty() else null
+			if stop[0]:
+				return
+	var d := make(book, fonts, cfg, stop)
+	for dir in dirs:
+		if stop[0] or out[0] != "":
+			return
+		out[0] = put(d, dir, name)
