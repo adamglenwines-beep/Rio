@@ -1,5 +1,6 @@
-AT='/home/user/wt/why2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-why2'
-LIMIT=1800
+AT='/home/user/wt/feast1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast1'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/why2/mut.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/why2/mut.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast1/rulesA-town270.log' 'godot' '--headless' '--fixed-fps' '10' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/feast.gd' '--set=town270' '--way=rules' '--everyfeast')
+export QUIET='900'
