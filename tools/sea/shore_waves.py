@@ -121,9 +121,7 @@ def island(name, at, half, margin):
 
 if __name__ == '__main__':
     mg = sea['shore_margin']; show = sys.argv[sys.argv.index('--look') + 1] if '--look' in sys.argv else None
-    only = [a[7:] for a in sys.argv if a.startswith('--only=')]                       # CT1: --only=<name>: that one alone; the other lands (data/lands.json) lie in Capraia's place
-    for i in sea['islands'] + [{'name': k, 'at': [0, 0]} for k in json.load(open(os.path.join(D, 'lands.json')))['other']]:
-        if only and i['name'] not in only: continue
+    for i in sea['islands']:
         half = json.load(open(os.path.join(D, 'islands', i['name'] + '.json')))['half'] if 'half' not in i else i['half']
         T, E, hgt, beat = island(i['name'], i.get('at', [0, 0]), half, mg)
         if show:

@@ -117,7 +117,9 @@ func show_town(tid: int, jump := false) -> void:
 	if jump and jump_to.is_valid() and bool(Towns.book(tid).placed):
 		jump_to.call(Towns.book(tid).at)
 		_cam_town = tid
-	if game_ui:
+	if game_ui and soon():                                    # (tool stops: the bar follows in the next pictures, a part in each)
+		game_ui.update_soon()
+	elif game_ui:
 		game_ui.update()
 
 
@@ -1341,6 +1343,8 @@ func tool_hint() -> String:
 		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "gaps":                                      # N14, N15
 		t = gaps().hint()
+	elif tool == "decor":                                     # DECO1
+		t = decor().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -1402,6 +1406,8 @@ func _status() -> void:
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "gaps":                                      # N14, N15
 		t = gaps().hint() + ("\n" + note if note != "" else "")
+	elif tool == "decor":                                     # DECO1
+		t = decor().hint()
 	elif tool == "spring":                                    # UI6
 		t = str(Founding.cfg().how.pick)
 	elif tool == "logistics":                                 # R1

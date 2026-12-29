@@ -865,7 +865,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				TradePost.change_import(post, g, 1)
 				_fill_service_popup(s))
 			more.name = "ImportMore_" + str(g)
-	if Towns.is_well(str(s.kind)) and not s.has("site"):   # G8: spend a development point
+	var other_tab: bool = soon() and picker_box.find_child("WellCard", true, false) != null      # (tool stops: what is on a tab that is not open is not made: a press on its tab fills the card anew)
+	if Towns.is_well(str(s.kind)) and not s.has("site") and not (other_tab and well_tab != 1):   # G8: spend a development point
 		var tb := Towns.book(int(s.get("town", 0)))
 		for pk in Towns.cfg.perks.list:
 			var held: bool = (tb.get("perks", []) as Array).has(pk.id)
@@ -972,15 +973,17 @@ func _fill_service_popup(s: Dictionary) -> void:
 				picker_box.remove_child(c)
 				part.add_child(c)
 		var parts := [wc.get_node("TownPart")]                     # the tabs, in the order of well_words.tabs; a part that is not there has null
-		parts.append(part if part.get_child_count() > 0 else null)
+		var has_part := part.get_child_count() > 0 or other_tab and well_tab != 1 and (Towns.cfg.perks.list as Array).any(func(pk) -> bool: return (Towns.book(int(s.get("town", 0))).get("perks", []) as Array).has(pk.id) or int(Towns.book(int(s.get("town", 0))).get("points", 0)) >= 1)
+		parts.append(part if has_part else null)
 		var mpart: VBoxContainer = null
 		if Market.on and not s.has("site"):            # A1: the Market tab: the most each good may sell in a day
 			mpart = VBoxContainer.new()
 			mpart.name = "MarketPart"
 			mpart.add_theme_constant_override("separation", 6)
-			HouseCard.market(self, int(s.get("town", 0)), mpart, func():
-				refresh(false)                                      # the town's day is worked out again with the new cap
-				_fill_service_popup(s))
+			if not other_tab or well_tab == 2:
+				HouseCard.market(self, int(s.get("town", 0)), mpart, func():
+					refresh(false)                                      # the town's day is worked out again with the new cap
+					_fill_service_popup(s))
 			wc.add_child(mpart)
 		parts.append(mpart)
 		var bpart: VBoxContainer = null
@@ -990,8 +993,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		parts.append(bpart)
 		if parts[well_tab if well_tab < parts.size() else 0] == null:
 			well_tab = 0
-		if part.get_child_count() > 0 or mpart != null or bpart != null:
-			if part.get_child_count() > 0:
+		if has_part or mpart != null or bpart != null:
+			if has_part:
 				wc.add_child(part)
 			var tabs := HBoxContainer.new()
 			tabs.name = "Tabs"
