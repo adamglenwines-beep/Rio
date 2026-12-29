@@ -21,4 +21,4 @@ Claude's passion project; Adam said yes on 30 Dec 2026 ("All 6 approved"). What 
 - Each year begins on a new page. A drawing never stands apart from its words.
 - If the town still lives, the last page is empty but for one line: "The book goes on."
 - At the very end, small: "Everything in this book happened. Nothing was added."
-- One button in the open book saves it in the player's documents and shows where. An older town gets drawings from now on; its earlier pages stay words.
+- One button in the open book saves it as a PDF in the game's own folder, `books` (beside the saves), and opens that folder. An older town gets drawings from now on; its earlier pages stay words.
