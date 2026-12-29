@@ -46,7 +46,7 @@ func run(main) -> void:
 	m.get_viewport().disable_3d = true                         # (as when the old sea chart covers everything: drawings are made all the same)
 	art.forget()
 	var C := {}
-	if QA.has("pens"):
+	if QA.arg("pens") != "":
 		C = str_to_var(FileAccess.get_file_as_string(QA.arg("pens") + "/carry.txt"))
 	for t in TownBook.books:
 		for e in TownBook.entries(t):
@@ -152,7 +152,7 @@ func _print() -> void:
 	await _click(book._print)
 	await _until(func(): return book._writer == null, 60000)
 	_check(book._folder == at, "the very same book is not written twice")
-	TownBook.entries(tid)[0].text += " "
+	TownBook.entries(tid)[0].text += " Again."
 	await _click(book._print)
 	await _until(func(): return book._writer == null, 60000)
 	_check(book._folder != at and FileAccess.file_exists(at), "another one goes beside it: " + book._folder)

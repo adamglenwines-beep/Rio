@@ -286,19 +286,22 @@ func _build() -> void:
 	foot.custom_minimum_size.y = 40
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(foot)
-	_older = _flat(foot, "", "it", int(C.date) + 4, func(): _leaf(-1))
+	var sides := []                                            # (two halves alike, so that what is between them stands in the middle)
+	for i in 2:
+		var h := HBoxContainer.new()
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.alignment = BoxContainer.ALIGNMENT_BEGIN if i == 0 else BoxContainer.ALIGNMENT_END
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sides.append(h)
+	foot.add_child(sides[0])
+	_older = _flat(sides[0], "", "it", int(C.date) + 4, func(): _leaf(-1))
 	_older.name = "Older"
 	_older.tooltip_text = str(C.older)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_child(gap)
 	_print = _flat(foot, str(TownBook.cfg.printed.words.button), "it", int(C.date) + 2, _write_book)
 	_print.name = "Print"
 	_print.tooltip_text = str(TownBook.cfg.printed.words.tip)
-	var gap2 := gap.duplicate()
-	foot.add_child(gap2)
-	_newer = _flat(foot, "", "it", int(C.date) + 4, func(): _leaf(1))
+	foot.add_child(sides[1])
+	_newer = _flat(sides[1], "", "it", int(C.date) + 4, func(): _leaf(1))
 	_newer.name = "Newer"
 	_newer.tooltip_text = str(C.newer)
 	_told = _flat(v, "", "it", int(C.date), _show_folder)
