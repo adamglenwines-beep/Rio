@@ -697,7 +697,7 @@ void fragment() {
 	sdep_now = sdep;
 #endif
 	vec3 body3 = mix(sea3_shallow, sea3_deep, smoothstep(sea3_body.x, sea3_body.y, sdep));
-	float gone_ = floor_gone * 0.75;                  // SEA5: from here down less than a third of a hundredth of the floor's light is left (see trans below)
+	float gone_ = floor_gone * 0.85;                  // SEA5: from here down nothing of the floor is let through (see trans below), so it need not be worked out
 	bool deep_here = dep >= gone_;
 	if (deep_here && spot.z > 0.5) {
 		// and along the line of sight too (a steep shore can rise into it)
