@@ -334,7 +334,7 @@ func _proof(v: String, shot: String) -> void:
 	var c := await _photo("C")
 	var d := await _photo("D")
 	var a2 := await _photo("A")
-	var reads := _other(b, pink)
+	var reads := _other(b, pink, 30)                          # (more than the glow of the pink can do to its neighbours)
 	if reads < 10.0 or _other(b, b2) < 5.0: _fault("the map is hardly read")
 	print("PC test: light: PROOF %s | a pink sky in the map: %.0f %% of the picture turns pink, so it reads the map | other numbers in the map: %.0f %% changes | the map put back: %.2f %% | map against no map (no corners): %.0f %% | dark corners alone, with the map: %.0f %%, without: %.0f %% | as it was, again: %.2f %%" % [
 		v, reads, _other(b, b2), _other(b, b3), _other(b, c), _other(b, d), _other(a, c), _other(a, a2)])
@@ -357,15 +357,15 @@ func _photo(way: String) -> Image:
 	return im
 
 
-## How many dots in a hundred differ by more than 2 of 255 (every seventh is asked).
-static func _other(a: Image, b: Image) -> float:
+## How many dots in a hundred differ by more than `least` of 255 (every seventh is asked).
+static func _other(a: Image, b: Image, least := 2) -> float:
 	var x := a.get_data()
 	var y := b.get_data()
 	var n := 0
 	var all := 0
 	for i in range(0, x.size() - 2, 21):
 		all += 1
-		if absi(x[i] - y[i]) > 2 or absi(x[i + 1] - y[i + 1]) > 2 or absi(x[i + 2] - y[i + 2]) > 2: n += 1
+		if absi(x[i] - y[i]) > least or absi(x[i + 1] - y[i + 1]) > least or absi(x[i + 2] - y[i + 2]) > least: n += 1
 	return 100.0 * n / maxi(1, all)
 
 
