@@ -159,7 +159,7 @@ func run(m) -> void:
 	f.game_ui.update()
 	await m.get_tree().process_frame
 	var sign: WhySign = f.game_ui.why_sign
-	ok(sign.visible and sign.F.need.get("stone", 0) == 1 and not sign.F.waits, "a sign stands over a free plot: %s at %s" % [str(sign.F.need), str(sign.position)])
+	ok(sign.visible and sign.F.need.get("stone", []) == [0, 1] and not sign.F.waits, "a sign stands over a free plot: %s at %s" % [str(sign.F.need), str(sign.position)])
 	ok(sign.find_children("*", "Label", true, false).any(func(l): return l.text == "No new homes"), "it says so in three words, with pictures")
 	f.set_tool("place")
 	await m.get_tree().process_frame

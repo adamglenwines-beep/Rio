@@ -497,7 +497,7 @@ func bar_facts(tid: int) -> Dictionary:
 		var goods: Array = lack.goods
 		out.homes = {"words": str(WhyGo.cfg.materials.homes) % WhyGo.names(goods, lack.cost, b.stock), "at": well, "need": {}, "waits": true}
 		for g in goods:
-			out.homes.need[g] = int(lack.cost[g]) - int(b.stock.get(g, 0))
+			out.homes.need[g] = [int(b.stock.get(g, 0)), int(lack.cost[g])]
 			var to := WhyGo.material(self, tid, str(g))
 			if str(to.get("do", "")) in ["work", "place"] and out.homes.waits:   # (first what nobody makes yet)
 				out.homes.waits = false

@@ -822,6 +822,8 @@ Click somebody who is walking, and the camera goes with them until you let them 
 
 When something is wrong, the game names the real cause where the player looks, and one click goes to what mends it.
 
+- **What stops the town is seen without pointing.** Three first-time players out of three waited for families that could not come, for want of stone and wood. So one small sign stands over the free plots, with pictures and "0/1". It is calm once somebody makes the goods, and gone when they are there.
+- **A message that is not true every time is not read.** "Ready to upgrade" is said only when the town can pay; what is missing is said once, not for every house.
 - **One short line, and no new box.** In the house card it stands under the name of the need that is not met. In the boxes under the numbers at the top it is one line more. In the list "Cannot go on" it is the line itself.
 - **Only what is certain.** The finder of the first cause (`scripts/first_cause.gd`) works it out; when it is not sure, nothing is said.
 - **The list tells of now.** It was yesterday's record: it came a day late, and stayed a day after the fault was mended. Only boats and outposts, which are counted once a day, still come from yesterday.

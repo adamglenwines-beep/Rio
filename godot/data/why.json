@@ -61,7 +61,7 @@
  },
  "sign": {
   "about": "The small sign over the free plots when the next home cannot be built (scripts/cards/why_sign.gd): none = nobody makes what is missing yet; waits = somebody does, it only takes time. text and pic in pixels, above = metres over the plot, tail = the point under it, far = metres from the camera beyond which it is not shown, not_with = the tools with which something else hangs on the mouse there.",
-  "none": "No new homes", "waits": "Next home needs", "text": 18, "pic": 32, "above": 4.0, "tail": 9, "far": 700, "not_with": ["place", "terrace", "draw", "cart", "edit", "gaps", "logistics", "delete"]
+  "none": "No new homes", "waits": "Next home", "text": 18, "pic": 32, "above": 4.0, "tail": 9, "far": 700, "not_with": ["place", "terrace", "draw", "cart", "edit", "gaps", "logistics", "delete"]
  },
  "fell_by": 25,
  "rests": {"door": "%d %s lie here: no %s yet"},

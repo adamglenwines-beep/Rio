@@ -5,7 +5,7 @@ extends Button
 ## It stands over one free plot at a time, one that can be seen, and only while something is missing. Words, sizes and colours: why.json "sign". It reads TownBar's facts (field_screens.bar_facts "homes") and changes nothing.
 
 var ui                                                         # GameUI
-var F := {}                                                    # {"words", "go", "need": {good: how many are missing}, "waits": bool}; {} = no sign
+var F := {}                                                    # {"words", "go", "need": {good that is missing: [how many there are, how many it takes]}, "waits": bool}; {} = no sign
 var at = null                                                  # the plot it stands over (map metres)
 var _was := ""
 
@@ -88,7 +88,7 @@ func _fill() -> void:
 	CardKit.label(r, str(S.waits if calm else S.none), int(S.text), "500" if calm else "800", "ink" if calm else "wait")
 	for g in F.need:
 		CardKit.picture(r, str(g), int(S.pic))
-		CardKit.label(r, str(int(F.need[g])), int(S.text) + 2, "800", "ink" if calm else "wait")
+		CardKit.label(r, "%d/%d" % [int(F.need[g][0]), int(F.need[g][1])], int(S.text) + 2, "800", "ink" if calm else "wait")
 	for c in r.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
