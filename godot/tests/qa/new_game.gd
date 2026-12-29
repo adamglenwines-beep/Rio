@@ -388,6 +388,8 @@ func _use_everything() -> void:
 			used["pier"] = f.place_pier(pl)
 			break
 	_say("a pier")
+	used["decorations"] = (load("res://tests/qa/decor_dress.gd") as GDScript).new(f).dress(f.services[0].at, 30)      # DECO1
+	_say("decorations")
 	used["piazza raised"] = f.nudge_piazza(f.services[0], true)
 	_say("the piazza raised")
 	used["piazzetta"] = "no place"
