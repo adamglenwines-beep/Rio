@@ -220,7 +220,7 @@ func food_panel_lines(tid: int) -> Array:
 		if n > 0:
 			Records.foods_seen[str(g)] = true
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
-	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen)
+	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen, food_at_home(tid))
 	var feeds := 0
 	for d in foods:                                            # TB1: for how many families it is enough
 		feeds += int(d.n) * StockLive.serves(str(d.key))
@@ -228,6 +228,29 @@ func food_panel_lines(tid: int) -> Array:
 	if wanted > 0:
 		L[-1]["under"] = TownBar.needed_line(wanted, feeds)
 	return L
+
+
+## GOAL1 (30 Dec 2026): the food number at the top in a town's first days. A family counts as fed from the sunrise at which it eats; in the smallest towns also from the moment its fish is promised at a fisher's door, hours
+## before any is caught. So the number stood at 67% with no fish in town, and fell to 0% when the town grew and nobody bought at a door any more, although fish lay in every larder. [families that have food at home and are
+## not counted yet, families that are counted and have nothing at home yet, how many of the first lack no other food]: shown with the number, and nothing else is changed by it.
+func food_at_home(tid: int) -> Array:
+	var out := [0, 0, 0]
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	if T.is_empty():
+		return out
+	var larder: Dictionary = T.get("larder", {})
+	var fed := LiveFish.fed(T)
+	for fam in fams_by.get(tid, []):
+		if not (fam.needs as Dictionary).has("food"):
+			continue
+		var fk := "%s/%d" % [fam.house, fam.floor]
+		var home := not (larder.get(fk, []) as Array).is_empty()
+		if bool(fam.needs.food.met):
+			out[1] += 0 if home or fed.has(fk) else 1
+		elif home:
+			out[0] += 1
+			out[2] += 0 if GameUI.cfg.need_groups.food.any(func(k): return str(k) != "food" and fam.needs.has(k) and not bool(fam.needs[k].met)) else 1
+	return out
 
 
 ## TB1: did some families that wanted this good go without on the day last written down (the production screen's "wanted" and "got")?

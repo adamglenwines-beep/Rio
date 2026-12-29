@@ -190,6 +190,8 @@ static func _plots(tid: int) -> Dictionary:
 ## What holds back this need for the most families, said and clicked as everywhere else (WHY2).
 static func _need(f, tid: int, need: String) -> Dictionary:
 	var n: Array = f.game_ui._need_count(need)
+	if need == "food":                                         # (what lies in their larders is eaten at the next sunrise)
+		n[0] += int(f.food_at_home(tid)[0])
 	if int(n[1]) <= 0 or int(n[0]) >= int(n[1]):
 		return {}
 	var L := {}

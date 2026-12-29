@@ -5,6 +5,7 @@ extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 const Hand := preload("res://scripts/fresh_plots.gd")
 const LANE := [[72, -58], [86, -58], [93, -46], [95, -28]]
+const LANE2 := [[95, -28], [92, -8], [92, 12]]
 var m
 var f: PlotField
 var ui: GameUI
@@ -147,7 +148,7 @@ func run(m_) -> void:
 	var end := Records.today + int(QA.arg("days", "6"))
 	var snaps := {}
 	for turn in 24 * int(QA.arg("days", "6")) + 40:
-		if Records.today >= end:
+		if Records.today >= end or Play.families(0) >= 13:
 			break
 		await hours(1.0)
 		var R := rows()
@@ -174,10 +175,18 @@ func run(m_) -> void:
 
 
 ## A shape by the lane, with real clicks: the corners, the tick, the big hammer.
-func shape(n: int, pics: bool) -> void:
+func shape(n: int, pics: bool, tries := 0) -> void:
 	var part: Dictionary = hand.next_part(0, n)
 	if part.is_empty():
-		print("Goal box: no ground left beside the lane")
+		print("Goal box: no ground left beside the lanes%s" % (": a second road" if f.plots.paths.size() < 2 else ""))
+		if f.plots.paths.size() < 2:
+			await P._wl_tool("draw")
+			await look(Vector2(92, -10))
+			for q in LANE2:
+				await P._in_click(P._in_at(Vector2(q[0], q[1])))
+			await P._in_key(KEY_ENTER)
+			await P._in_key(KEY_ESCAPE)
+			await shape(n, pics, tries + 1)
 		return
 	if f.tool != "zone":
 		await P._wl_tool("zone")
@@ -193,6 +202,12 @@ func shape(n: int, pics: bool) -> void:
 		await snap("tick")
 	await P._in_press("Zone_tick")
 	ui.update()
+	if PlotDraw.zones.values().all(func(z): return (z.houses as Dictionary).is_empty()):
+		print("Goal box: nothing fits there: %s" % str(ui.toast_label.text))
+		hand._tried.append(PackedVector2Array(part.spots))       # (he tries another piece of ground)
+		if tries < 8:
+			await shape(n, false, tries + 1)
+		return
 	tell("the shape is ticked")
 	await snap("hammer")
 	if new:
