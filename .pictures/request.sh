@@ -1,5 +1,6 @@
 AT='/home/user/wt/bake'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bake'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/bakeb-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/bake/quit2-town270.log' 'env' 'MORE=' 'J=2' 'bash' 'tools/run/quit_check.sh' 'town270')
+export QUIET='1500'
