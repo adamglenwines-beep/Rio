@@ -109,7 +109,9 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Side by side (PAIR1):** early in the morning, look at a fisherman and his child on the way down to their boat; at 7 to 9 in a lane near the stalls.
 - **The hills come ready-made (BAKE1):** open a town and take the Cart road tool at once: the colours should be there without a wait.
 - **More kinds of food (FOOD1):** open the card of a fishing house: two or three kinds in the row Food. In a rich old town it can take up to two weeks, because the full larders are eaten first.
-- **Borgo as a program (EXE1):** download the zip from <https://github.com/adamglenwines-beep/Rio/releases/latest>, right-click it, "Extract All...", open the folder `Borgo`, double-click `Borgo`. The first time Windows asks: "More info", "Run anyway". Your towns are the same ones.
+- **Borgo as a program (EXE1):** open <https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777> while signed in to GitHub, go down to "Artifacts" and click **program** (there until 29 March). Right-click the download, "Extract All...", do the same with the zip inside it, open the folder `Borgo`, double-click `Borgo`. The first time Windows asks: "More info", "Run anyway". Your towns are the same ones. GitHub started it on a real Windows without a window: no errors, right folder for the saves. Not yet seen on your screen.
+- **Your guide (GUIDE1):** [docs/guide/README.md](../docs/guide/README.md): playing, copying your towns, 15 numbers to turn, going back a version, what to do when something breaks, starting a new helper. Tried with the test game; not tried on a real Windows or in the real GitHub Desktop.
+- **The new light (LIGHT1):** look at your town at 8:00, 12:00 and 16:00. The old light is one click away: Test tools, Look, "Light: before 30 December". Moving a slider or pressing F2 brings the new one back.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -243,7 +245,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FIRST1:** a number that is not known yet is an empty place for a moment, not a dash. On the Map the old arrows stay until the new ones are ready. How much is worked out in each picture: `picture_ms` in `data/track.json` and `data/cart_roads.json`.
 - **BAKE1:** after a change to the ground of an island, or to smooth, land, grade or cross in `data/cart_roads.json`: run `tools/bake_hills.gd` once, or a test fails. If a file does not fit, the game works the hill out itself.
 - **FOOD1:** Adam chose A: no higher upkeep, no change to tax. In the test game about 27 coin a day are left over from day 80, three weeks earlier than before; the coin check passes just inside its old limits.
-- **EXE1:** to make the program again from any version: on GitHub, Actions, Program, "Run workflow"; or double-click `make-borgo.cmd` in the Rio folder. The project keeps its name "Borgo Godot Test", because the folder of the saves is called after it.
+- **EXE1:** to make the program again from any version: first, once, Settings, General, Default branch: `main` (it is an old side branch now, and GitHub hides the button until then). Then Actions, Program, "Run workflow": it lands under Releases. Or without all that: double-click `make-borgo.cmd` in the Rio folder. The project keeps its name "Borgo Godot Test", because the folder of the saves is called after it. This session may not push tags, so it made no release itself.
+- **LIGHT1:** morning and noon are the numbers of the plan. Late was not tried there: the morning's, but with lighter shade (10, not 62), because the hill shades most towns by then. **If you kept slider numbers of your own, the game has forgotten them:** they belonged on top of the old light.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -385,6 +388,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FIRST1:** the mend went out before his PC tried it, because it is a plain fault and his PC was off. The way of closing on Windows itself is not tested.
 - **PAIR1:** in 2 of 34 test days the following camera still jumps (0.2 and 0.6 m). People of different houses can still overlap for a moment. Walks for water, to a stall or to pick something can still cut through the corner of a house: going round is possible and changes only which way these people are seen to walk. Offered, not built.
 - **FOOD1:** in the town of 271 families two days cost about 13 per cent more computing, mostly redrawing houses that grow sooner. Not yet timed on his PC.
+- **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at only at 8:00 and 12:15. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -395,7 +399,7 @@ Leave the game running a minute with the sound on: the first piece begins after 
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
 - **Coin late in the game** piles up in today's game too. Should there be more to spend it on?
 
-- **What should a finished town spend its coin on?** You chose "A, more money" (FOOD1): the coin stays, and what it can buy is a talk for later. Nothing is built for it.
+- **What should a finished town spend its coin on?** (To tame it now: `crowd_extra` in `coin.json`, 0.6 or 0.8 for 0.5; measured with the new food rule: about 18 or 6 coin a day left over, not 27. See your guide.) You chose "A, more money" (FOOD1): the coin stays, and what it can buy is a talk for later. Nothing is built for it.
 
 ## 6. Usage
 One unit is what it costs to read a million new tokens. Working is thinking and writing; waiting is time its commands were running. The last column is how long one helper's conversation grew; **bold** is over 250,000, your checkpoint.
@@ -503,6 +507,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.556 | BAKE1 | Opus 5.6, medium | 6 / 54 | 1.0 | 1 | 249,000 |
 | v1.557 | FOOD1 | Opus 5.6, medium | 8 / 67 | 1.2 | 1 | **274,000** |
 | v1.558 | EXE1 | Opus 5.6, medium | 10 / 84 | 1.4 | 1 | **278,000** |
+| no version | GUIDE1 | Opus 5.6, medium | 6 / 71 | 1.0 | 1 | **295,000** |
+| v1.559 | LIGHT1 | Opus 5.6, high | 8 / 108 | 2.3 | 1 | **337,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -582,4 +588,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.555 | People walk side by side | [before and now](../docs/progress/adam-feedback-2026-12-28/pair1-side-by-side.jpg) | A little less even, so that they look less drilled |
 | v1.557 | The Food row of a fishing house | [before and now](../docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg) | Nothing |
 | v1.558 | The program's picture (icon): the game's own house | [the picture](../godot/ui/borgo.png) | Another house, or the harbour |
+| v1.559 | The light by day | [the whole day](../docs/progress/adam-feedback-2026-12-30/light1-the-day.jpg), [morning](../docs/progress/adam-feedback-2026-12-30/light1-morning-8.jpg), [noon](../docs/progress/adam-feedback-2026-12-30/light1-noon.jpg), [late](../docs/progress/adam-feedback-2026-12-30/light1-late-1640.jpg) | A little more colour in the morning, for the sea |
 <!-- looks rows end -->

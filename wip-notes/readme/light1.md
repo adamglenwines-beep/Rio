@@ -1,0 +1,9 @@
+- **The light by day is new.** It comes from your target picture of Porto Vecchio: a program compared the game's colours with it, and those numbers are now the morning's.
+- **The violet veil in the shade is gone**, all day. White walls in shade are now stone-coloured, not lilac.
+- **Morning:** stronger sun, darker shade. **Noon:** as bright as before; only the veil is gone. **Late afternoon:** stronger sun, but a lighter shade than in the morning, because the hill shades most towns by then.
+- It glides from one to the next. From half past five in the evening until about half past six in the morning nothing changes: lamps and night are as they were.
+- **The old light is one click away:** Test tools, Look, "Light: before 30 December". Moving a slider or pressing F2 brings the new light back.
+- The sliders now start at the new numbers. F2 compares yours with the new light.
+- **If you had kept slider numbers of your own, the game has forgotten them.** They were set on top of the old light and would be wrong on the new one.
+- It costs the graphics card nothing: only numbers changed.
+- What is less good: the open sea is a little greyer in the morning, and a town that lies in the hill's shade early in the day is darker than before. Tell me if either bothers you; each is one slider.
