@@ -7,8 +7,6 @@ extends Control
 ##   boats: [{"id", "at", "pic", "text", "lit", "dim": bool, "n": how many it stands for, "beside": Vector2 (UI5: it lies in harbour there: small, beside that town's ring and never on it)}]
 ##   dark: [{"isle", "at", "half", "name", "lit"}] islands nobody has been to
 
-const PicturesAhead := preload("res://scripts/pictures_ahead.gd")
-
 signal town_picked(id: int)
 signal boat_picked(id: String)
 signal isle_picked(isle: String)
@@ -37,8 +35,8 @@ static func rect_of_sea() -> Rect2:
 
 func _init() -> void:
 	name = "SeaChart"
-	_chart = PicturesAhead.have("res://ui/cards/chart.png")
-	_land = PicturesAhead.have("res://ui/cards/land.png")
+	_chart = load("res://ui/cards/chart.png")
+	_land = load("res://ui/cards/land.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

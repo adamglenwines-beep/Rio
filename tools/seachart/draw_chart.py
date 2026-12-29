@@ -196,10 +196,12 @@ def depths(ink, name, h, sd, cell, rng):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    want = sys.argv[1:] or ["islands", "rose", "towns", "ships", "marks"]
+    want = [a for a in sys.argv[1:] if not a.startswith("--")] or ["islands", "rose", "towns", "ships", "marks"]
     if "islands" in want:
-        for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]:
-            draw_island(e["name"], np.random.default_rng(zlib.crc32(e["name"].encode())))
+        only = [a[7:] for a in sys.argv if a.startswith("--only=")]          # CT1: --only=<name>: that one alone; the other lands (data/lands.json) are drawn too
+        for name in [e["name"] for e in json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]] + list(json.load(open(os.path.join(ROOT, "data", "lands.json")))["other"]):
+            if not only or name in only:
+                draw_island(name, np.random.default_rng(zlib.crc32(name.encode())))
     if set(want) & {"rose", "towns", "ships", "marks"}:
         import signs
         for w in want:
