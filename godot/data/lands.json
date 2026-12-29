@@ -8,6 +8,14 @@
   "vernazza": {
    "name": "Vernazza",
    "tip": "Start again on the real ground of Vernazza, one of the Cinque Terre. The game closes and opens again."
+  },
+  "manarola": {
+   "name": "Manarola",
+   "tip": "Start again on the real ground of Manarola, one of the Cinque Terre. The game closes and opens again."
+  },
+  "riomaggiore": {
+   "name": "Riomaggiore",
+   "tip": "Start again on the ground of Riomaggiore, one of the Cinque Terre: the real lie of the land, a little smaller. The game closes and opens again."
   }
  }
 }
