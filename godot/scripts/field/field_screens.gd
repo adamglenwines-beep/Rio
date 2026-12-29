@@ -1364,6 +1364,9 @@ func tool_hint() -> String:
 		t = zd_hint()
 	elif tool == "approve":
 		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
+		if brush_add and PlotDraw.on() and GoalBox._planned(-1) == 0 and not _usable.any(func(h): return str(h.kind) != "annex" and not Play.is_approved(h)):   # GOAL1: four newcomers dragged over bare ground, and nothing was said
+			GoalBox.ready()
+			t = str(GoalBox.cfg.none_drawn)
 	elif tool == "place":
 		if Towns.is_piazzetta(place_kind):                      # B5: three clicks, said in words
 			t = "A piazzetta is drawn with three clicks: one corner, the other end of that side, then how deep. Right-click or Esc starts again."

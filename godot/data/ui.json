@@ -338,7 +338,7 @@
    "key": "L",
    "icon": "res://ui/tools/roads.svg",
    "name": "Roads",
-   "tip": "Draw paths: click points on the ground, Enter to finish. Plots appear beside the lane."
+   "tip": "Draw paths: click points on the ground, Enter to finish. Then draw plots beside it with Plots."
   },
   {
    "id": "cart",

@@ -14,13 +14,14 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/goal_box.json"))
 
 
-static func rows(f, homes := {}) -> Array:
+## asked: what the finder said of each need, and when (GoalRows keeps it; without it everything is asked anew). In a town of hundreds one such question takes some milliseconds: so one at a time, and not again at once.
+static func rows(f, homes := {}, asked := {}) -> Array:
 	ready()
 	WhyGo.ready()
 	var first := steps(f)
 	if not first.is_empty() and bool(first[0].get("alone", false)):
 		return first.slice(0, int(cfg.rows))
-	var out := first + lacks(f, homes)
+	var out := first + lacks(f, homes, asked)
 	if out.is_empty():
 		out.append(_after(f))
 	return out.slice(0, int(cfg.rows))
@@ -134,7 +135,7 @@ static func _to_woods(f, tid: int) -> Dictionary:
 
 # ---------------------------------------------------------------- what the town lacks now
 
-static func lacks(f, homes: Dictionary) -> Array:
+static func lacks(f, homes: Dictionary, asked := {}) -> Array:
 	var tid: int = Towns.active
 	if Play.families(tid) <= 0:
 		return []
@@ -148,7 +149,7 @@ static func lacks(f, homes: Dictionary) -> Array:
 			"plots":
 				r = _plots(tid)
 			_:
-				r = _need(f, tid, str(id))
+				r = _need(f, tid, str(id), asked)
 		if r.is_empty():
 			continue
 		r["rank"] = out.size() + (0 if not (r.go as Dictionary).is_empty() and not bool(r.get("waits", false)) and not _poor(r.need, purse) else 100)
@@ -188,17 +189,21 @@ static func _plots(tid: int) -> Dictionary:
 
 
 ## What holds back this need for the most families, said and clicked as everywhere else (WHY2).
-static func _need(f, tid: int, need: String) -> Dictionary:
+static func _need(f, tid: int, need: String, asked := {}) -> Dictionary:
 	var n: Array = f.game_ui._need_count(need)
 	if need == "food":                                         # (what lies in their larders is eaten at the next sunrise)
 		n[0] += int(f.food_at_home(tid)[0])
 	if int(n[1]) <= 0 or int(n[0]) >= int(n[1]):
 		return {}
-	var L := {}
-	for k in GameUI.cfg.need_groups.get(need, [need]):
-		if L.is_empty():
-			L = WhyGo.need(f, tid, str(k))
-	var out := {"id": need, "words": str(cfg.short) % [HomeFacts.need_name(need), int(n[0]), int(n[1])], "pic": str(cfg.needs[need]), "go": {}, "need": {}, "hand": false, "tip": "", "waits": true}
+	var L := _why(f, tid, need, n, asked)
+	var many := [need, n[0], n[1]]
+	for k in GameUI.cfg.need_groups.get(need, [need]):           # (of a number that stands for several needs: the first of them that somebody goes without)
+		var one: Array = f.shown().get("needs", {}).get(k, [0, 0])
+		var have := int(one[0]) + (int(f.food_at_home(tid)[0]) if str(k) == "food" else 0)
+		if have < int(one[1]):
+			many = [str(k), have, int(one[1])]
+			break
+	var out := {"id": need, "words": str(cfg.short) % [HomeFacts.need_name(many[0]), many[1], many[2]], "pic": str(cfg.needs[need]), "go": {}, "need": {}, "hand": false, "tip": "", "waits": true}
 	if L.is_empty():                                           # (the finder is not sure: only how many)
 		return out
 	out.words = str(L.words)
@@ -212,6 +217,26 @@ static func _need(f, tid: int, need: String) -> Dictionary:
 		if Coin.cost_stone(k) > int(Towns.book(tid).stock.get("stone", 0)):
 			out.need["stone"] = [int(Towns.book(tid).stock.get("stone", 0)), Coin.cost_stone(k)]
 	return out
+
+
+static func _why(f, tid: int, need: String, n: Array, asked: Dictionary) -> Dictionary:
+	var key := "%d|%s" % [tid, need]
+	var was: Dictionary = asked.get(key, {})
+	var now := Time.get_ticks_msec()
+	var fams := Play.families(tid)
+	var as_ := [n, f.services.size()]
+	if not was.is_empty():
+		var old := now - int(was.ms)
+		var wait := 1000.0 * (float(cfg.again_s) + float(cfg.again_each_s) * fams)
+		if old < wait and (was["as"] == as_ or fams > int(cfg.small)) or fams > int(cfg.small) and now - int(asked.get("last", -9999)) < 400:
+			return was.L
+	var L := {}
+	for k in GameUI.cfg.need_groups.get(need, [need]):
+		if L.is_empty():
+			L = WhyGo.need(f, tid, str(k))
+	asked[key] = {"L": L, "ms": now, "as": as_}
+	asked["last"] = now
+	return L
 
 
 ## Nothing is missing: the hill, with the words the terraces have for it.

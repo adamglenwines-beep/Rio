@@ -840,6 +840,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
+	goal_rows.asked = {}
 	production.close()
 	chain.visible = false
 	book.forget()
