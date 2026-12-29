@@ -1,0 +1,10 @@
+- Each town now has a small book that writes itself. The first family, the first boat home with fish, a hungry week, the year's end: a line or two when something happens, and nothing when nothing does.
+- Everything in it is true. Each line comes from something that really happened in your game. What the game cannot know for certain is left out.
+- To read it: the small book beside the date, at the top right. When something new was written, a red ribbon hangs from the book. There is no message and no sound.
+- One page for each year, the newest first. At the foot of the page you leaf to the year before or after. With more than one town, their names stand at the top of the page.
+- A line with a small pin is about a place that still stands. Click it and the camera goes there.
+- Esc, the cross or the same button close the book.
+- It is saved with your game, and New game empties it. A game saved before this version gets a book that begins on the day you load it, and says so.
+- It changes nothing in the game: there is nothing to manage and nothing to win.
+- At most two lines a week, and the same words never come back within a year.
+- It costs about 2 thousandths of a second once a week, in a town of 270 families.
