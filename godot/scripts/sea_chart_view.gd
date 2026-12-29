@@ -589,6 +589,8 @@ func _see_towns() -> void:
 		if not Towns.ids().has(int(t)) and not sites.has(int(t)):
 			continue
 		var k := int(n.get(int(t), 0))
+		if k == 0 and not sites.has(int(t)) and not bool(Towns.book(int(t)).placed):
+			continue                                           # a new game: no well yet, so no town
 		var place: Vector2 = at[int(t)] / k if k > 0 else (sites[int(t)].at if sites.has(int(t)) else Towns.book(int(t)).at)
 		if place == Vector2.INF or not is_finite(place.x):
 			continue

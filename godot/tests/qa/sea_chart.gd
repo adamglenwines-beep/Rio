@@ -17,6 +17,7 @@ var cam
 var bad := 0
 var n := 0
 var out := ""
+var _said := 0
 
 
 func ok(yes: bool, what: String) -> void:
@@ -35,6 +36,9 @@ func frames(k: int) -> void:
 func secs(s: float) -> void:
 	var t := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < s * 1000.0:
+		if Time.get_ticks_msec() - _said > 60000:
+			_said = Time.get_ticks_msec()
+			print("SC: still at it, ", _said / 1000, " s")
 		await m.get_tree().process_frame
 
 
@@ -51,6 +55,8 @@ func run(main) -> void:
 	if c == null:
 		m.get_tree().quit(1)
 		return
+	if DisplayServer.get_name() != "headless":
+		_whole(false)
 	await frames(10)
 	if Engine.has_meta("sc_loaded"):
 		await _loaded()
@@ -146,7 +152,7 @@ func _play() -> void:
 	var root: Window = m.get_tree().root
 	still(true)
 	await look(400.0)
-	await secs(0.5)
+	await secs(2.0)
 	c._warm = 1000
 	ok(c.share == 0.0 and not c.visible and not root.disable_3d, "400 m: the town, no chart")
 	var before := state()
@@ -168,7 +174,7 @@ func _play() -> void:
 		if not c.is_on and went == 0.0:
 			went = cam.dist
 	ok(went < float(Rules.cfg.goes) and went > float(Rules.cfg.goes) * 0.85, "on the way in it went at %d m" % int(went))
-	await secs(0.7)
+	await secs(2.0)
 	ok(c.share == 0.0 and not c.visible and not root.disable_3d and c._vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the town is back, the chart costs nothing")
 	var after := state()
 	var other := 0
@@ -386,14 +392,22 @@ func _loaded() -> void:
 # ---------------------------------------------------------------- pictures and counts (a window)
 
 func _snap(name: String) -> void:
-	await frames(3)
+	_whole(true)
+	await frames(2)
 	await RenderingServer.frame_post_draw
 	m.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name])
+	_whole(false)
 	print("SC picture: ", name)
+
+
+## In the cloud a whole picture of the sea takes many seconds: while it waits the 3D picture is a small one.
+func _whole(yes: bool) -> void:
+	m.get_viewport().scaling_3d_scale = 1.0 if yes else 0.1
 
 
 func _count() -> void:
 	still(true)
+	_whole(false)
 	var vp: RID = m.get_viewport().get_viewport_rid()
 	for q in [["as now, 1500 m", 1500.0, false], ["chart, 1500 m", 1500.0, true], ["as now, 860 m", 860.0, false], ["chart, 860 m", 860.0, true], ["400 m, chart on", 400.0, true], ["400 m, chart off", 400.0, false]]:
 		Quality.set_one("chart", "now" if q[2] else "off", false)
@@ -401,8 +415,10 @@ func _count() -> void:
 		c._warm = 1000
 		await secs(1.5)
 		await frames(6)
+		_whole(true)
+		await frames(3)
 		var ts := []
-		for i in 7:
+		for i in 5:
 			var t := Time.get_ticks_usec()
 			await RenderingServer.frame_post_draw
 			await m.get_tree().process_frame
@@ -410,12 +426,14 @@ func _count() -> void:
 		ts.sort()
 		var R := RenderingServer
 		print("SC count: %s: draw calls %d, things %d, triangles %d, a picture %.0f ms (cloud: a processor stands in for the card)" % [q[0], R.get_rendering_info(R.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-			R.get_rendering_info(R.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), R.get_rendering_info(R.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), ts[3]])
+			R.get_rendering_info(R.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), R.get_rendering_info(R.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), ts[2]])
+		_whole(false)
 	Quality.set_one("chart", "now", false)
 
 
 func _pics() -> void:
 	still(true)
+	_whole(false)
 	DirAccess.make_dir_recursive_absolute(out)
 	c._warm = 1000
 	# the change in five steps, where it comes when he zooms out from the town
