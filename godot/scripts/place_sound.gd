@@ -371,12 +371,12 @@ func _look_bell() -> void:
 				e = minf(e, float(C.first_near))               # the first time of a new one: heard from anywhere
 			if e < d:
 				d = e
-				best = {"file": str(C.kinds[str(s.kind)]), "at": q, "near": near(e, C), "first": not known.has(key), "key": key, "town": int(s.get("town", 0))}
+				best = {"file": str(C.kinds[str(s.kind)]), "at": q, "near": near(e, C), "first": not known.has(key), "key": key}
 	if fresh and not field.services.is_empty():
 		fresh = false
 	if best.is_empty() or was < 0.0 or GameClock.times() <= 0.0 or GameClock.times() > 1.0:
 		return                                                 # (faster than normal nothing is rung; the first time waits for it)
-	for x in (C.hours as Array) + ([Feast.bell_hour(int(best.town))] if not Feast.plans.is_empty() else []):   # (FEAST1: once more when the first light is on the water)
+	for x in C.hours:
 		if was < float(x) and h >= float(x) and h - was < 1.5:
 			bell = best
 			known[best.key] = true
