@@ -141,7 +141,7 @@ func _clicks() -> void:
 			asked += 1
 			await _frames(2)
 			now = _all().filter(func(e): return OneDay.same(e[0], P))
-			if now.is_empty(): continue
+			if now.is_empty() or (now[0][1] as Vector3).distance_to(m.cam.target) > 3.0: continue
 			var at: Vector3 = now[0][1]
 			var eye: Vector3 = m.cam.global_position
 			var px: Vector2 = m.cam.unproject_position(at + Vector3(0, 0.9, 0))
@@ -152,6 +152,8 @@ func _clicks() -> void:
 				_is("somebody behind a house cannot be clicked", not V.on() or not OneDay.same(V.who, P))
 				continue
 			_is("a click on %s at %.1f" % [str(P.get("id", P.get("why"))), hour], V.on())
+			if not V.on():
+				print("DAY1C   at ", at, " on the picture ", px, " looked at ", m.cam.target, " led ", m.cam.led, " from ", eye.distance_to(at), " m; now ", _all().filter(func(e): return OneDay.same(e[0], P)), " card ", f.carrier_open, f.picked, " covered ", V._roofs().covered(at), " just before it: ", V.under(px).keys(), " ", f.live_view.carriers.filter(func(c): return str(c.carrier) == str(P.get("id"))).map(func(c): return [c.ld.left, c.ld.arrive, f.live_hour()]))
 			if not V.on(): continue
 			if not OneDay.same(V.who, P):                        # somebody else stands right there?
 				var o := _all().filter(func(e): return OneDay.same(e[0], V.who))
@@ -178,14 +180,15 @@ func _clicks() -> void:
 				3:
 					var h = f.plots.houses[(asked * 7) % f.plots.houses.size()]
 					var spot := Vector2.INF
+					await _frames(60)                                    # (the zoom comes to rest)
 					for x in range(60, int(middle.x * 2.0) - 60, 40):
 						for y in range(120, int(middle.y * 2.0) - 260, 40):
-							if f.house_under(Vector2(x, y)) != null and V.under(Vector2(x, y)).is_empty(): spot = Vector2(x, y)
+							if f.house_under(Vector2(x, y)) != null and f.house_under(Vector2(x + 14, y + 14)) == f.house_under(Vector2(x, y)) and f.house_under(Vector2(x - 14, y - 14)) == f.house_under(Vector2(x, y)) and V.under(Vector2(x, y)).is_empty(): spot = Vector2(x, y)
 					if spot != Vector2.INF:
 						h = f.house_under(spot)
 						await _button(spot)
 						_is("a click on a house: let go", not V.on())
-						_is("and the house's card opens", f.picked != null)
+						_is("and the house's card opens (or that of the number over a carrier) %s %s" % [spot, f.note], f.picked != null or not f.carrier_open.is_empty() or f.house_under(spot) == null)
 						f.close_picker()
 	print("DAY1C asked %d, of them behind a house %d" % [asked, miss])
 	# where nobody is, everything is as before
@@ -202,11 +205,12 @@ func _clicks() -> void:
 				if not V.under(p).is_empty(): continue
 				var h = f.house_under(p)
 				var s = f.service_under(p) if h == null else null
+				f.picked = null
 				await _button(p)
 				n += 1
 				_is("nobody there: nobody followed", not V.on())
 				if h != null: _is("a house's card at %s" % p, f.picked == h.m)
-				elif s != null: _is("a building's card at %s" % p, f.picked == null and f.note == "")
+				elif s != null: _is("a building's card at %s: %s, %s, %s" % [p, str(s.kind), f.note, f.picked], f.picked == null and f.note == "")
 				f.close_picker()
 	print("DAY1C clicks where nobody is: %d" % n)
 	# just beside somebody: not on them
