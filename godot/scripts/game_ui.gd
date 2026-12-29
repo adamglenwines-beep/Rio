@@ -79,7 +79,7 @@ static func icon(name: String) -> Texture2D:
 				icon_list[k] = str(d[set_name][k].file)
 	if not icon_list.has(name) or not ResourceLoader.exists(icon_list[name]):
 		return null
-	return preload("res://scripts/pictures_ahead.gd").have(icon_list[name])
+	return load(icon_list[name])
 
 
 ## Put a picture on a button: beside the text (top = false) or above it (a card).
@@ -131,16 +131,13 @@ static func panel_style(border := false) -> StyleBoxFlat:
 
 static func style_label(l: Label, kind := "text") -> Label:
 	ready()
-	l.begin_bulk_theme_override()                              # (tool stops: one change of looks, not one after the other: each has the words set again)
 	l.add_theme_color_override("font_color", col(kind if kind != "big" else "heading"))
 	l.add_theme_font_size_override("font_size", int(cfg.sizes[kind if cfg.sizes.has(kind) else "text"]))
-	l.end_bulk_theme_override()
 	return l
 
 
 static func style_button(b: Button, chosen := false) -> Button:
 	ready()
-	b.begin_bulk_theme_override()
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = col("raised_hover" if state == "hover" or state == "pressed" else "raised")
@@ -158,7 +155,6 @@ static func style_button(b: Button, chosen := false) -> Button:
 	b.add_theme_color_override("font_pressed_color", col("heading"))
 	b.add_theme_color_override("font_disabled_color", col("quiet"))
 	b.add_theme_font_size_override("font_size", int(cfg.sizes.text))
-	b.end_bulk_theme_override()
 	b.focus_mode = Control.FOCUS_NONE
 	return b
 
@@ -174,7 +170,6 @@ func _button(parent: Control, text: String, tip: String, action: Callable) -> Bu
 
 func _ready() -> void:
 	ready()
-	preload("res://scripts/sign_font.gd").ready()
 	name = "GameUI"
 	layer = 2
 	_top_bar()
@@ -518,10 +513,6 @@ func _ask_leave(title: String, then: String, slot: String, go: Callable) -> void
 			n += 1
 		if n == 0:
 			field.save_game(to)
-			SaveGame.settle()                                     # (this town is about to go: only when it is written down)
-			if SaveGame.failed:
-				field._save_said(SaveGame.done())
-				return
 		if n <= 1:
 			go.call())
 
@@ -1025,10 +1016,6 @@ func _update() -> void:
 	_words_update()
 
 
-func update_soon() -> void:
-	_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
-
-
 ## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
 func _words_update() -> void:
 	_words_clock()
@@ -1363,7 +1350,7 @@ func _each_picture(delta: float) -> void:
 			update()
 		else:
 			visible = not hidden
-			update_soon()
+			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()

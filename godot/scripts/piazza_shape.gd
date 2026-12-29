@@ -71,56 +71,6 @@ static func make(at: Vector2, area: float, height: Callable, C: Dictionary) -> P
 	return out
 
 
-## Tool stops (29 Dec 2026): the outline a new piazza round this spring gets, remembered: it is asked again and again (the Well tool, New town: twice for each free spring) and is
-## the same as long as the hill is. The hill never changes but where the player builds terraces; there it is made anew after each change.
-static func at_spring(at: Vector2) -> PackedVector2Array:
-	var C: Dictionary = Towns.cfg.natural_piazza
-	var area := PI * pow(float(Towns.cfg.piazza_radius), 2.0)
-	var raw := func(x: float, z: float) -> float: return PlotField.height_raw(x, z)
-	if PlotField.land != "island" or not PlotField.hill:
-		return make(at, area, raw, C)
-	_take()
-	var walled := Terraces.some and Terraces.built_near(at, sqrt(area / PI) * float(C.get("reach", 2.2)) + 5.0)
-	var key := [at, area, hash(C), Terraces.turn if walled else -1]
-	if not _springs.has(key):
-		_springs[key] = make(at, area, raw, C)
-	return (_springs[key] as PackedVector2Array).duplicate()
-
-
-static var _springs := {}                # [spring, area, the rules, the terraces' turn (-1: none near)] -> outline
-static var _job := {}                    # those another processor is making: "id", "keys", "out"
-static var _asked_ahead := false
-
-
-## In a quiet moment: the outlines of all these springs, on another processor. true = they are there.
-static func ahead(springs: Array) -> bool:
-	_take()
-	if _asked_ahead:
-		return _job.is_empty()
-	_asked_ahead = true
-	var C: Dictionary = Towns.cfg.natural_piazza.duplicate(true)
-	var area := PI * pow(float(Towns.cfg.piazza_radius), 2.0)
-	var keys := springs.map(func(q: Vector2) -> Array: return [q, area, hash(C), -1]).filter(func(k: Array) -> bool: return not _springs.has(k))
-	if keys.is_empty():
-		return true
-	PlotField.bare_height(keys[0][0].x, keys[0][0].y)          # (what it reads from files is read before)
-	var J := {"keys": keys, "out": []}
-	J["id"] = WorkerThreadPool.add_task(func() -> void:
-		for k in keys:
-			J.out.append(make(k[0], area, func(x: float, z: float) -> float: return PlotField.bare_height(x, z), C)), false, "piazzas round the springs")
-	_job = J
-	return false
-
-
-static func _take() -> void:
-	if _job.is_empty() or not WorkerThreadPool.is_task_completed(_job.id):
-		return
-	WorkerThreadPool.wait_for_task_completion(_job.id)
-	for i in _job.keys.size():
-		_springs[_job.keys[i]] = _job.out[i]
-	_job = {}
-
-
 static func circle(at: Vector2, r: float, n := 24) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for k in n:
