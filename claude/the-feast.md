@@ -71,7 +71,15 @@ was not what could be added but what was missing. What it must not become is in 
 
 ## What it costs
 
-Measured on 29 Dec 2026 in the save `late`, with 64 people, 47 lights on the water and 53 lanterns:
+**After FEAST2** (30 Dec 2026, `late`, 64 people, old and new taking turns twice on one of GitHub's machines):
+
+- **On the evening** the processor needs 1.4 to 1.5 thousandths of a second a picture instead of 0.8 to 0.9: the people 1.0 to 1.1 (before 0.3), the lights and lanterns 0.4 to 0.5
+  (before 0.55 to 0.6). So 0.6 to 0.7 more. Who only looks about is worked out in every second picture, farther off in every third.
+- **For the graphics card** at most 17 calls more of 1,300 to 5,200, and about as many triangles as before (mostly within 1 in 100, once 4 in 100 more). Its time on Adam's GTX 1050 Ti is not measured.
+- **On other days:** `evening.res` (3.6 MB) is not even read in.
+- **The rules:** a day and night in `late` and in `town270` with and without the evening, compared again: the same, part by part.
+
+**The first go**, measured on 29 Dec 2026 in the save `late`, with 64 people, 47 lights on the water and 53 lanterns:
 
 - **On every other day:** one comparison, 0.15 millionths of a second a picture; no mesh, no light, no walker.
 - **On the evening:** about 1 thousandth of a second a picture for the processor (lanterns 0.6, people 0.4), 8 or 9 things more to draw (of 2,167), 160,000 to
@@ -85,10 +93,12 @@ Measured on 29 Dec 2026 in the save `late`, with 64 people, 47 lights on the wat
 
 ## What could be better
 
-- Porters and whoever still works walk past the people who stand there, as if it were any evening.
-- They stand still once they are there. Nobody sits, nobody turns to talk, nobody bends down: a light goes from the hand to the water by itself.
+- **Whoever still works walks past, and now and then through, the people who stand there,** as if it were any evening. A next round could lead them round, in the drawing alone.
+- **People in the dark part of a harbour are hardly seen:** only two places have a real light. A next round could give those ends a little light of their own; it must stay dark.
+- Sitting down and getting up is a straight change from one posture to the next: seen from close by, a man bends down very low on the way. On a quay two who sit down side by side are close.
+- Sitting on a quay is rare: only who stands right at a free edge can, two or three in `town270` and nobody in `late`, where they stand on the beach. The forearms on the knees are rarer still, and no picture shows them yet.
 - Up to 66 people come down a few lanes within a minute; near a narrow door or stair some walk close to each other or through each other.
-- Lights drift straight out, all at much the same pace; they do not push each other, nor turn with the wind, nor go round a boat that comes in at night.
-- People in the dark part of a harbour are hardly seen: only two places have a real light.
 - A lantern on a boat is only a picture on its foredeck; nobody is aboard.
 - Clicking somebody (One person's day) does not work for the people of this evening.
+
+Pictures of the second go: `docs/progress/adam-feedback-2026-12-30/feast2-*.jpg`.
