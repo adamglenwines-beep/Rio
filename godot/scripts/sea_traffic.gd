@@ -119,7 +119,8 @@ func work(ms: float) -> bool:
 		if _job >= _jobs.size():
 			if not _next_round():
 				return true
-		_one()
+		if not _one(ms < 1000.0 and bool(cfg.get("aside", true))):
+			return false
 		if Time.get_ticks_usec() - t0 > ms * 1000.0:
 			return _job >= _jobs.size() and not _next_round()
 	return true
@@ -220,14 +221,57 @@ func _side_for(i: int, b: Dictionary, next: Dictionary, leg: String, c: Dictiona
 	return best
 
 
-## Try one way of one boat's leg.
-func _one() -> void:
+var _ask := {}                          # FPS2: the question that is out: whom does this boat meet on this way? {"i", "leg", "side", "late", "task": its number, "out": [for how many looks, whom]}
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and int(_ask.get("task", -1)) >= 0:
+		WorkerThreadPool.wait_for_task_completion(_ask.task)
+
+
+## Try one way of one boat's leg. FPS2: aside: whom it meets is counted on a second thread meanwhile (plain sums over what is written down already: nothing in the game is asked);
+## false = it is not known yet: ask again in the next picture. The questions, their order and the answers are the same either way.
+func _one(aside := false) -> bool:
+	if _ask.is_empty():
+		_begin_one(aside)
+	var id := int(_ask.task)
+	if id >= 0:
+		if aside and not WorkerThreadPool.is_task_completed(id):
+			return false
+		WorkerThreadPool.wait_for_task_completion(id)
+	var i: int = _ask.i
+	var leg: String = _ask.leg
+	var c: float = _ask.out[0]
+	var met_: Dictionary = _ask.out[1]
+	var side: float = _ask.side
+	var late: float = _ask.late
+	var asked: bool = _ask.asked
+	_ask = {}
+	var b: Dictionary = boats[i]
+	if asked:
+		met = met_
+	if _counting:
+		chosen[b.key][leg] = [chosen[b.key][leg][0], chosen[b.key][leg][1], c, met]
+		_job += 1
+		return true
+	if asked and (_best.is_empty() or c < float(_best[2]) - 0.01):
+		_best = [side, late, c, met]
+	if c > ENOUGH and _try < _tries.size():
+		return true
+	if not chosen.has(b.key):
+		chosen[b.key] = {}
+	chosen[b.key][leg] = _best
+	_tracks[i] = _track(b, chosen[b.key])
+	_job += 1
+	_try = -1
+	return true
+
+
+func _begin_one(aside: bool) -> void:
 	var i: int = _jobs[_job][0]
 	var leg: String = _jobs[_job][1]
 	var b: Dictionary = boats[i]
 	if _counting:
-		chosen[b.key][leg] = [chosen[b.key][leg][0], chosen[b.key][leg][1], _meets(i, leg, _tracks[i]), met]
-		_job += 1
+		_send(i, leg, _tracks[i], INF, 0.0, 0.0, aside)
 		return
 	if _try < 0:
 		_best = []
@@ -242,26 +286,26 @@ func _one() -> void:
 	var late: float = _tries[_try][1]
 	_try += 1
 	looks += 1
-	var c := INF
 	var way := way_of(b, side)
 	var middle := _tries.size() > 1 and way == (b.way as PackedVector2Array)          # (no water to that side is the same as the middle: looked at once for each hour)
-	if not (middle and _middles.has(late)):
-		if middle:
-			_middles[late] = true
-			side = 0.0
-		var c2: Dictionary = (chosen.get(b.key, {}) as Dictionary).duplicate()
-		c2[leg] = [side, late]
-		c = _meets(i, leg, _track(b, c2), INF if _best.is_empty() else float(_best[2]))
-		if _best.is_empty() or c < float(_best[2]) - 0.01:
-			_best = [side, late, c, met]
-	if c > ENOUGH and _try < _tries.size():
+	if middle and _middles.has(late):
+		_ask = {"i": i, "leg": leg, "side": side, "late": late, "asked": false, "task": -1, "out": [INF, {}]}
 		return
-	if not chosen.has(b.key):
-		chosen[b.key] = {}
-	chosen[b.key][leg] = _best
-	_tracks[i] = _track(b, chosen[b.key])
-	_job += 1
-	_try = -1
+	if middle:
+		_middles[late] = true
+		side = 0.0
+	var c2: Dictionary = (chosen.get(b.key, {}) as Dictionary).duplicate()
+	c2[leg] = [side, late]
+	_send(i, leg, _track(b, c2), INF if _best.is_empty() else float(_best[2]), side, late, aside)
+
+
+func _send(i: int, leg: String, mine: Dictionary, most: float, side: float, late: float, aside: bool) -> void:
+	_ask = {"i": i, "leg": leg, "side": side, "late": late, "asked": true, "task": -1, "out": [0.0, {}]}
+	var ask := _meets_all.bind(boats, _tracks, i, _half(boats[i], leg), mine, most, _n, float(cfg.room), _ask.out)
+	if aside:
+		_ask.task = WorkerThreadPool.add_task(ask, false, "boats that meet")
+	else:
+		ask.call()
 
 
 ## The course `side` metres to the right of a boat's own, as it goes out (coming home its right is the other side: ask with a minus).
@@ -524,23 +568,29 @@ func _half(b: Dictionary, leg: String) -> Vector2i:
 ## For how many looks a boat with this day would meet the boats already placed, in the part of the day that hangs on this leg (0 = it
 ## meets nobody). Two boats that both lie still are not asked about: that is the harbour master's work.
 func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
-	var b: Dictionary = boats[me]
-	var r := _half(b, leg)
+	var out := [0.0, {}]
+	_meets_all(boats, _tracks, me, _half(boats[me], leg), mine, most, _n, float(cfg.room), out)
+	met = out[1]
+	return out[0]
+
+
+## The sums themselves, with everything they need handed to them: they may run on a second thread. out: [for how many looks, whom].
+static func _meets_all(boats_: Array, tracks: Array, me: int, r: Vector2i, mine: Dictionary, most: float, n_: int, room: float, out: Array) -> void:
+	var b: Dictionary = boats_[me]
 	var ats: PackedVector2Array = mine.at
 	var dirs: PackedVector2Array = mine.dir
 	var here: PackedByteArray = mine.there
 	var mp: Array[Rect2] = mine.parts
 	var sum := 0.0
-	var room := float(cfg.room)
-	met = {}
-	for o in boats.size():
-		if o == me or _tracks[o] == null:
+	var met_ := {}
+	for o in boats_.size():
+		if o == me or tracks[o] == null:
 			continue
-		var T: Dictionary = _tracks[o]
-		var far := (float(b.ln) + float(boats[o].ln)) * 0.5 + room
+		var T: Dictionary = tracks[o]
+		var far := (float(b.ln) + float(boats_[o].ln)) * 0.5 + room
 		if not (mine.box as Rect2).grow(far).intersects(T.box, true):
 			continue
-		var near := (float(b.bm) + float(boats[o].bm)) * 0.5 + room
+		var near := (float(b.bm) + float(boats_[o].bm)) * 0.5 + room
 		var far2 := far * far
 		var oa: PackedVector2Array = T.at
 		var od: PackedVector2Array = T.dir
@@ -549,13 +599,13 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 		var i := r.x - 1
 		while i < r.y - 1:
 			i += 1
-			var j := posmod(i, _n)
+			var j := posmod(i, n_)
 			if j % BLOCK == 0 or i == r.x:
 				var k := j / BLOCK
 				if not mp[k].grow(far).intersects(tp[k], true):   # nowhere near each other in these looks
-					i += mini(BLOCK - j % BLOCK, _n - j) - 1
+					i += mini(BLOCK - j % BLOCK, n_ - j) - 1
 					continue
-			var j2 := (j + 1) % _n
+			var j2 := (j + 1) % n_
 			var p0 := ats[j] - oa[j]
 			var p1 := ats[j2] - oa[j2]
 			if absf(p0.x) > 60.0 or absf(p0.y) > 60.0 or Geometry2D.get_closest_point_to_segment(Vector2.ZERO, p0, p1).length_squared() > far2:
@@ -574,14 +624,17 @@ func _meets(me: int, leg: String, mine: Dictionary, most := INF) -> float:
 				if gap < near:                                     # close: do the hulls themselves touch?
 					var x := 0.001
 					var wa := float(b.wander) if here[j] == 2 else 0.0      # H1: it drifts about while it fishes
-					var wo := float(boats[o].wander) if th[j] == 2 else 0.0
-					if gap < near - room + maxf(wa, wo) and not Geometry2D.intersect_polygons(_hull(pp, da, b, wa), _hull(Vector2.ZERO, db, boats[o], wo)).is_empty():
+					var wo := float(boats_[o].wander) if th[j] == 2 else 0.0
+					if gap < near - room + maxf(wa, wo) and not Geometry2D.intersect_polygons(_hull(pp, da, b, wa), _hull(Vector2.ZERO, db, boats_[o], wo)).is_empty():
 						x = 0.25
 					sum += x
 					if sum > most:                                # another way is better already
-						return sum
-					met[boats[o].key] = float(met.get(boats[o].key, 0.0)) + x
-	return sum
+						out[0] = sum
+						out[1] = met_
+						return
+					met_[boats_[o].key] = float(met_.get(boats_[o].key, 0.0)) + x
+	out[0] = sum
+	out[1] = met_
 
 
 ## A hull from above, pointed at both ends: `d` = the way it points.
