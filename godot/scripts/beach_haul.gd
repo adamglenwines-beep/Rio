@@ -169,6 +169,21 @@ static func comes(t: float, hold: float, far: float, v: float, boy: bool) -> flo
 	return left if left <= far else INF
 
 
+## PAIR1: the two walk down together, never in one another: [metres to the side of the way (+ = as Movers counts it, its right), metres farther on along it] for one of them, `left` metres before the end of his way.
+## to_boat: +1 the man, -1 the child: the side of the boat he will stand on. here, other: how far each has walked by now; room: how much room there is on his side of the way, and on the other's.
+static func beside(to_boat: float, left: float, here: float, other: float, room: float, room_other: float) -> Array:
+	var M: Dictionary = cfg.morning
+	var k := smoothstep(float(M.parts[0]), float(M.parts[1]), left)
+	var side := minf(float(M.beside), maxf(0.0, room))
+	var apart := side + minf(float(M.beside), maxf(0.0, room_other))
+	var on_ := 0.0
+	if to_boat < 0.0 and apart < float(M.clear):                # (too narrow: the child walks before or behind him, whichever it is already)
+		var is_ := here - other
+		var want := sqrt(pow(float(M.clear), 2.0) - apart * apart)
+		on_ = maxf(0.0, want - absf(is_)) * (1.0 if is_ > 0.0 else -1.0)
+	return [to_boat * side * k, on_ * k]
+
+
 ## Seconds before the morning's time on land begins at which the first of them sets out.
 static func sets_out(far: float, v: float) -> float:
 	var T: Dictionary = cfg.times

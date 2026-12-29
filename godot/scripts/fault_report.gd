@@ -378,7 +378,7 @@ func _facts() -> Dictionary:
 		"card open for": "the house at %s" % str(field.picked) if field.picked != null else ("the place at %s" % str(field.popup_at) if field.popup_at != null else "none"),
 		"the game last said": field.note,
 		"machine": "%s, %s, window %s, %d pictures a second" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), str(DisplayServer.window_get_size()), Engine.get_frames_per_second()],
-		"started with": " ".join(OS.get_cmdline_user_args()),
+		"started with": ("the program of its own " if OS.has_feature("template") else "") + " ".join(OS.get_cmdline_user_args()),   # EXE1
 		"light": JSON.stringify(LightSet.now()),                 # LOOK1: these go into data/light.json, own, to be the game's own light
 		"switches not as delivered": _changed_switches(),
 		"last freezes": FreezeLog.recent.slice(maxi(0, FreezeLog.recent.size() - int(cfg.freezes))),

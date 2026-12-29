@@ -340,10 +340,10 @@ static func _boat(f, P: Dictionary) -> Dictionary:
 	if t < leave and H != null:
 		var boy: bool = P.sort == "child"
 		var W: Dictionary = H.way_to.call(boy)
-		var left := BeachHaul.comes(t - leave, float(BeachHaul.cfg.times.hold), float(W.len), BeachHaulShow.pace(), boy) if not W.is_empty() else INF
+		var left := BeachHaul.comes(t - leave, float(BeachHaul.cfg.times.hold), float(W.get("far", W.len)), BeachHaulShow.pace(), boy) if not W.is_empty() else INF
 		if left == INF:
 			return {"does": "home", "words": {}, "leg": {}, "walk": {}, "at": "home:" + P.hid, "over": true}
-		return {"does": "boat_out", "words": {}, "leg": {}, "walk": {"way": W, "s": float(W.len) - left}, "at": null, "over": false}
+		return {"does": "boat_out", "words": {}, "leg": {}, "walk": {"way": W, "s": float(W.len) * (1.0 - left / float(W.get("far", W.len)))}, "at": null, "over": false}
 	if H != null:
 		out.at = H.at
 	elif is_instance_valid(b) and b.has_meta("home"):
