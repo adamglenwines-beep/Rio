@@ -117,6 +117,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Scaffolding (FAULTS4):** save while a house is being made bigger, load again: the scaffolding is as high as the house. Round a cottage it ends just above the eaves.
 - **The window (WINDOW1):** open the town's book, click the small shuttered window at the top left of the page, move the map, click "This is my window". One picture a season from then on. **The book (BOOK3):** drawings appear by themselves; "A copy to print" at the foot of the page writes a PDF.
 - **Fewer stops (v1.564):** take the Pier tool, show the house boxes, save, pick a place for a store: the picture should no longer stand still. Measured on your PC: 21 of 56 things stopped it for over 0.1 s, now 1 does.
+- **The book's far islands (v1.565):** a drawing of a town on another island has its terrace walls now. The printed book is finished; [four printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -530,6 +531,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.562 | FAULTS4 | Opus 5.6, medium | 7 / 76 | 1.2 | 1 | **298,000** |
 | v1.563 | WINDOW1 | Opus 5.6, high | 53 / 243 | 7.0 | 1 | **369,000** |
 | v1.564 | FIRST1 | Opus 5.6, high | 22 / 102 | 3.3 | 1 | **368,000** |
+| v1.565 | BOOK3 | Opus 5.6, high | 4 / 48 | 1.1 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

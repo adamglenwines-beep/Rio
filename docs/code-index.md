@@ -435,39 +435,43 @@ godot/scripts/boatyard.gd:134 static func words(book: Dictionary, used: Dictiona
 ```
 
 ## godot/scripts/book_art.gd
-16.8 KB, 495 lines. BOOK3 (29 Dec 2026): when the town's book gets a drawing, and where the drawings are kept. The town's rare moments, at most a few a year (data/town_book.json, drawing); each year's end the whole town, always
+19.1 KB, 550 lines. BOOK3 (29 Dec 2026): when the town's book gets a drawing, and where the drawings are kept. The town's rare moments, at most a few a year (data/town_book.json, drawing); each year's end the whole town, always
 ```
-godot/scripts/book_art.gd:42 static func C() -> Dictionary
-godot/scripts/book_art.gd:47 func setup(field) -> void
-godot/scripts/book_art.gd:63 func _exit_tree() -> void
-godot/scripts/book_art.gd:69 func forget() -> void
-godot/scripts/book_art.gd:84 func _look() -> void
-godot/scripts/book_art.gd:100 static func next_one(today: int, but := {}) -> Dictionary
-godot/scripts/book_art.gd:121 static func shows(e: Dictionary) -> String
-godot/scripts/book_art.gd:131 static func _rank(e: Dictionary) -> int
-godot/scripts/book_art.gd:136 static func has_room(E: Array, e: Dictionary) -> bool
-godot/scripts/book_art.gd:148 static func all_up(f) -> bool
-godot/scripts/book_art.gd:153 static func good_now(f) -> bool
-godot/scripts/book_art.gd:158 func _begin(W: Dictionary) -> bool
-godot/scripts/book_art.gd:186 func _find_boat() -> Dictionary
-godot/scripts/book_art.gd:206 func _still_there() -> bool
-godot/scripts/book_art.gd:210 func _wait_for_boat() -> bool
-godot/scripts/book_art.gd:218 func _process(_d: float) -> void
-godot/scripts/book_art.gd:248 static func _apart(found: Array, not_from = null) -> Array
-godot/scripts/book_art.gd:261 func _take() -> void
-godot/scripts/book_art.gd:271 func _open_eye(size: Vector2i, eye: Vector3, aim: Vector3, lens: float) -> void
-godot/scripts/book_art.gd:299 func _shut_eye() -> void
-godot/scripts/book_art.gd:309 func _draw() -> void
-godot/scripts/book_art.gd:330 static func _work(raws: Array, stop: Array, out: Array, dir: String) -> void
-godot/scripts/book_art.gd:352 func _done(r) -> void
-godot/scripts/book_art.gd:376 func _none(why: String) -> void
-godot/scripts/book_art.gd:387 static func keep(d: PackedByteArray, dir := DIR, ext := ".pen", first := "") -> String
-godot/scripts/book_art.gd:407 static func fetch(id: String, dir := DIR) -> Dictionary
-godot/scripts/book_art.gd:415 static func size_of(id: String) -> Vector2
-godot/scripts/book_art.gd:422 static func names(books: Dictionary) -> Array
-godot/scripts/book_art.gd:432 static func tidy(saves: String, before: float, sub := "drawings", key := "_pens") -> int
-godot/scripts/book_art.gd:468 func shape(id: String, ink: Color, dot: float) -> ArrayMesh
-godot/scripts/book_art.gd:479 static func _shape_aside(id: String, key: String, ink: Color, dot: float, me: int) -> void
+godot/scripts/book_art.gd:45 static func C() -> Dictionary
+godot/scripts/book_art.gd:50 func setup(field) -> void
+godot/scripts/book_art.gd:66 func _exit_tree() -> void
+godot/scripts/book_art.gd:72 func forget() -> void
+godot/scripts/book_art.gd:87 func _look() -> void
+godot/scripts/book_art.gd:103 static func next_one(today: int, but := {}) -> Dictionary
+godot/scripts/book_art.gd:124 static func shows(e: Dictionary) -> String
+godot/scripts/book_art.gd:134 static func _rank(e: Dictionary) -> int
+godot/scripts/book_art.gd:139 static func has_room(E: Array, e: Dictionary) -> bool
+godot/scripts/book_art.gd:151 static func all_up(f) -> bool
+godot/scripts/book_art.gd:156 static func good_now(f) -> bool
+godot/scripts/book_art.gd:161 func _begin(W: Dictionary) -> bool
+godot/scripts/book_art.gd:189 func _find_boat() -> Dictionary
+godot/scripts/book_art.gd:209 func _still_there() -> bool
+godot/scripts/book_art.gd:213 func _wait_for_boat() -> bool
+godot/scripts/book_art.gd:221 func _process(_d: float) -> void
+godot/scripts/book_art.gd:252 static func _apart(found: Array, not_from = null) -> Array
+godot/scripts/book_art.gd:265 func _take() -> void
+godot/scripts/book_art.gd:277 func _open_eye(size: Vector2i, eye: Vector3, aim: Vector3, lens: float) -> void
+godot/scripts/book_art.gd:307 static func isles_near(m, cam: Camera3D, eye: Vector3, aim: Vector3) -> Array
+godot/scripts/book_art.gd:333 static func isles_back(changed: Array) -> void
+godot/scripts/book_art.gd:344 static func isles_free(m) -> bool
+godot/scripts/book_art.gd:348 func _put_isles_back() -> void
+godot/scripts/book_art.gd:353 func _shut_eye() -> void
+godot/scripts/book_art.gd:364 func _draw() -> void
+godot/scripts/book_art.gd:385 static func _work(raws: Array, stop: Array, out: Array, dir: String) -> void
+godot/scripts/book_art.gd:407 func _done(r) -> void
+godot/scripts/book_art.gd:431 func _none(why: String) -> void
+godot/scripts/book_art.gd:442 static func keep(d: PackedByteArray, dir := DIR, ext := ".pen", first := "") -> String
+godot/scripts/book_art.gd:462 static func fetch(id: String, dir := DIR) -> Dictionary
+godot/scripts/book_art.gd:470 static func size_of(id: String) -> Vector2
+godot/scripts/book_art.gd:477 static func names(books: Dictionary) -> Array
+godot/scripts/book_art.gd:487 static func tidy(saves: String, before: float, sub := "drawings", key := "_pens") -> int
+godot/scripts/book_art.gd:523 func shape(id: String, ink: Color, dot: float) -> ArrayMesh
+godot/scripts/book_art.gd:534 static func _shape_aside(id: String, key: String, ink: Color, dot: float, me: int) -> void
 ```
 
 ## godot/scripts/book_eye.gd
@@ -9211,7 +9215,7 @@ godot/scripts/wind.gd:38 static func gust(at: Vector2, clock: float) -> float
 ```
 
 ## godot/scripts/window_eye.gd
-15.1 KB, 394 lines. WINDOW1 (30 Dec 2026): takes the picture from a town's window (town_window.gd says when), so that nobody feels it. Taken the way BOOK3 takes its looks (book_eye.gd, book_art.gd): a small view of its own that is
+14.1 KB, 367 lines. WINDOW1 (30 Dec 2026): takes the picture from a town's window (town_window.gd says when), so that nobody feels it. Taken the way BOOK3 takes its looks (book_eye.gd, book_art.gd): a small view of its own that is
 ```
 godot/scripts/window_eye.gd:47 static func C() -> Dictionary
 godot/scripts/window_eye.gd:52 func setup(main, field) -> void
@@ -9234,7 +9238,7 @@ godot/scripts/window_eye.gd:314 func _none(why: String) -> void
 godot/scripts/window_eye.gd:320 func _shut() -> void
 godot/scripts/window_eye.gd:338 func _marks() -> bool
 godot/scripts/window_eye.gd:355 func _far_isles(V: Dictionary) -> void
-godot/scripts/window_eye.gd:380 func _isles_back() -> void
+godot/scripts/window_eye.gd:359 func _isles_back() -> void
 ```
 
 ## godot/scripts/window_glance.gd
