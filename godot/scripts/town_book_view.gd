@@ -5,9 +5,6 @@ extends Control
 ## it looks twice a second whether a line has come (a number, TownBook.version).
 
 const Rules := preload("res://scripts/sea_chart_rules.gd")
-const Art := preload("res://scripts/book_art.gd")
-const Pdf := preload("res://scripts/book_pdf.gd")
-const BOOKS := "user://books"              # where the copies to print go
 
 var ui                                   # GameUI
 var f                                    # the field
@@ -25,13 +22,6 @@ var _older: Button
 var _newer: Button
 var _fonts := {}
 var _beat: Timer
-var _print: Button                       # BOOK3: a copy to print ..
-var _told: Button                        # .. and where it lies
-var _writer: Thread
-var _halt := [false]
-var _where := [""]
-var _folder := ""
-var art = Art.new()                      # BOOK3: who draws for the book
 
 
 static func P() -> Dictionary:
@@ -69,8 +59,6 @@ func setup(game_ui) -> void:
 	_beat.autostart = true
 	_beat.timeout.connect(_look)
 	ui.add_child(_beat)
-	art.setup(f)
-	ui.add_child(art)
 
 
 # ---- the button on the clock's plate
@@ -121,8 +109,6 @@ func _ids() -> Array:
 func _look() -> void:
 	if button == null:
 		return
-	if _writer != null and not _writer.is_alive():
-		_written()
 	var on := TownBook.on()
 	if button.visible != on:
 		button.visible = on
@@ -157,8 +143,6 @@ func close() -> void:
 ## A new game or another one loaded.
 func forget() -> void:
 	_seen = -1
-	art.forget()
-	_break_off()
 	close()
 
 
@@ -287,30 +271,16 @@ func _build() -> void:
 	foot.custom_minimum_size.y = 40
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(foot)
-	var sides := []                                            # (two halves alike, so that what is between them stands in the middle)
-	for i in 2:
-		var h := HBoxContainer.new()
-		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.alignment = BoxContainer.ALIGNMENT_BEGIN if i == 0 else BoxContainer.ALIGNMENT_END
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sides.append(h)
-	foot.add_child(sides[0])
-	_older = _flat(sides[0], "", "it", int(C.date) + 4, func(): _leaf(-1))
+	_older = _flat(foot, "", "it", int(C.date) + 4, func(): _leaf(-1))
 	_older.name = "Older"
 	_older.tooltip_text = str(C.older)
-	_print = _flat(foot, str(TownBook.cfg.printed.words.button), "it", int(C.date) + 2, _write_book)
-	_print.name = "Print"
-	_print.tooltip_text = str(TownBook.cfg.printed.words.tip)
-	foot.add_child(sides[1])
-	_newer = _flat(sides[1], "", "it", int(C.date) + 4, func(): _leaf(1))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.add_child(gap)
+	_newer = _flat(foot, "", "it", int(C.date) + 4, func(): _leaf(1))
 	_newer.name = "Newer"
 	_newer.tooltip_text = str(C.newer)
-	_told = _flat(v, "", "it", int(C.date), _show_folder)
-	_told.name = "Told"
-	_told.visible = false
-	_told.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	art.shaped.connect(func(_id: String): _redraw_art())
-	art.drawn.connect(_drawn)
 	var x := _flat(_page, "", "", 20, close)
 	x.name = "CloseBook"
 	x.tooltip_text = str(C.close)
@@ -377,7 +347,6 @@ func show_year(tid: int, y: int) -> void:
 			said = maxi(1, int(e.week))
 	if _list.get_child_count() == 0:
 		_label(_list, "", int(C.text), 0.7).text = str(C.empty)
-	_print.visible = not Y.is_empty()
 	TownBook.read(tid)
 	_seen = TownBook.version
 	button.tooltip_text = str(P().tip_new if _new() else P().tip)
@@ -444,8 +413,6 @@ func _entry(e: Dictionary, dated: bool) -> void:
 	pin.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(pin)
-	if str(e.get("art", "")) != "":
-		_picture(v, str(e.art))
 	if not TownBookFacts.still(f, e):
 		return
 	pin.draw.connect(func():
@@ -463,112 +430,3 @@ func _entry(e: Dictionary, dated: bool) -> void:
 			box.accept_event()
 			if TownBookFacts.still(f, e) and f.jump_to.is_valid():
 				f.jump_to.call(e.at))
-
-
-# ---- BOOK3: the drawings, and the copy to print
-
-## The drawing of a line, under its words: as wide as they are. Its room is there at once, the ink a moment later (made beside the game).
-func _picture(v: VBoxContainer, id: String) -> void:
-	var size_ := Art.size_of(id)
-	if size_.x < 1.0:                                          # (it is not there: the line stands alone)
-		return
-	var c := Control.new()
-	c.name = "Drawing"
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.set_meta(&"art", id)
-	c.resized.connect(func():
-		c.custom_minimum_size.y = roundf((c.size.x - 28.0) * size_.y / size_.x) + 12.0
-		c.queue_redraw())
-	c.draw.connect(func():
-		var wide := c.size.x - 28.0
-		var dot := Art.Pen.WIDE / (wide * get_viewport().get_screen_transform().get_scale().x)
-		if wide < 60.0:
-			return
-		var m: ArrayMesh = art.shape(id, ink(0.92), snappedf(dot, 0.05))
-		if m != null:
-			c.draw_mesh(m, null, Transform2D(0.0, Vector2.ONE * wide / Art.Pen.WIDE, 0.0, Vector2(0, 6))))
-	v.add_child(c)
-
-
-func _redraw_art() -> void:
-	for c in _list.find_children("Drawing*", "Control", true, false):
-		c.queue_redraw()
-
-
-## A drawing is finished: if its line is on the open page, it goes there; nothing else moves.
-func _drawn(e: Dictionary) -> void:
-	if not visible:
-		return
-	for b in _list.get_children():
-		if b.has_meta(&"entry") and is_same(b.get_meta(&"entry"), e):
-			_picture(b.get_child(0), str(e.art))
-
-
-## The whole book of the town that is open, as book_pdf.gd wants it.
-static func to_print(tid: int) -> Dictionary:
-	var W: Dictionary = TownBook.cfg.printed.words
-	var Y := TownBook.years(tid)
-	var nm := str(Towns.book(tid).name) if Towns.books.has(tid) else ""
-	var B := {"town": nm if nm != "" else str(TownBook.cfg.words.no_name), "from": TownBook.nth(int(Y[0])) if not Y.is_empty() else "", "to": TownBook.nth(int(Y[-1])) if not Y.is_empty() else "", "years": [],
-		"goes_on": Play.families(tid) > 0, "file": Pdf.safe(str(W.name).format({"town": nm})) if Pdf.safe(nm) != "" else str(W.name_unnamed)}
-	for y in Y:
-		var E := []
-		for e in TownBook.entries(tid):
-			if TownBook.year_of(e) == y:
-				E.append({"week": TownBook.date_words(int(e.week), false), "text": str(e.text), "art": str(e.get("art", ""))})
-		B.years.append({"head": _year_words(y), "entries": E})
-	return B
-
-
-## A copy to print: written on another processor, into the game's own folder (user://books: the game writes nowhere else). The page says where it lies, and a click there opens the folder.
-func _write_book() -> void:
-	if _writer != null:
-		return
-	var W: Dictionary = TownBook.cfg.printed.words
-	var B := to_print(town)
-	var dirs := [ProjectSettings.globalize_path(BOOKS)]
-	_halt = [false]
-	_where = [""]
-	_folder = ""
-	_writer = Thread.new()
-	_writer.start(Pdf.work.bind(B, {"rm": _font("rm"), "it": _font("it")}, TownBook.cfg.printed, dirs, B.file, ProjectSettings.globalize_path(Art.DIR), _halt, _where), Thread.PRIORITY_LOW)
-	_say(str(W.busy), "")
-
-
-func _written() -> void:
-	_writer.wait_to_finish()
-	_writer = null
-	var W: Dictionary = TownBook.cfg.printed.words
-	if _halt[0]:
-		return
-	var at: String = _where[0]
-	if at == "":
-		_say(str(W.failed).format({"where": ProjectSettings.globalize_path(BOOKS)}), "")
-		return
-	_folder = at
-	_say(str(W.saved).format({"where": "%s  ›  %s  ›  %s" % [at.get_base_dir().get_base_dir().get_file(), at.get_base_dir().get_file(), at.get_file()]}), at + "\n" + str(W.show))
-
-
-func _say(t: String, tip: String) -> void:
-	_told.text = t
-	_told.tooltip_text = tip
-	_told.visible = t != ""
-
-
-func _show_folder() -> void:
-	if _folder != "":
-		OS.shell_show_in_file_manager(_folder)
-
-
-func _break_off() -> void:
-	_halt[0] = true
-	if _writer != null:
-		_writer.wait_to_finish()
-		_writer = null
-	_folder = ""
-	if _told != null:
-		_say("", "")
-
-
-func _exit_tree() -> void:
-	_break_off()

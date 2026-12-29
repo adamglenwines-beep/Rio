@@ -1,8 +1,13 @@
 {
-  "about": "LOOK1 (28 Dec 2026) and LOOK4 (29 Dec): the light sliders, so that Adam sets the light himself (scripts/light_set.gd: what they do; scripts/light_sliders.gd: the panel, Test tools, Look). Three sets, each with ten sliders from -100 to 100. own = where the sliders stand in the game as it is delivered. ADAM'S KEPT NUMBERS GO THERE: copy the 'light' line of his report (report.txt), and that is the game's own light. All 0 = the light of v1.508. key = old and new. from, to = how much the noon set counts: nothing while the sun is lower than 'from', all of it above 'to' (the sine of the sun's height by the clock: 0 at 6 am and 6 pm, 1 at noon; the same two numbers as the shade by day in look.json, so his sets change when the game's own light does; all of it from about 9:15 to 14:45). night: before and after that the morning and the late set count: all of them above 'to' (7:20, 16:40), nothing below 'from' (6:37, 17:23: there the lamps begin), so the night stays as it is. keep_frames = 'Keep this' waits this many frames before each of its six pictures. hours = the hour the sun is held at while he sets each one.",
+  "about": "LOOK1 (28 Dec 2026) and LOOK4 (29 Dec): the light sliders, so that Adam sets the light himself (scripts/light_set.gd: what they do; scripts/light_sliders.gd: the panel, Test tools, Look). Three sets, each with ten sliders from -100 to 100. own = where the sliders stand in the game as it is delivered. ADAM'S KEPT NUMBERS GO THERE: copy the 'light' line of his report (report.txt), and that is the game's own light. All 0 = the light before 30 December (v1.508 to v1.553); it is kept in before, for the button in Test tools (start word --oldlight). LIGHT1 (30 Dec 2026): own is no longer 0. The morning was found by a program that compared the game with Adam's target picture (docs/mockups/light-map/README.md); noon only takes the violet out of the shade; late is the morning's, looked at in towns that have sun at 16:40. key = old and new. from, to = how much the noon set counts: nothing while the sun is lower than 'from', all of it above 'to' (the sine of the sun's height by the clock: 0 at 6 am and 6 pm, 1 at noon; the same two numbers as the shade by day in look.json, so his sets change when the game's own light does; all of it from about 9:15 to 14:45). night: before and after that the morning and the late set count: all of them above 'to' (7:20, 16:40), nothing below 'from' (6:37, 17:23: there the lamps begin), so the night stays as it is. keep_frames = 'Keep this' waits this many frames before each of its six pictures. hours = the hour the sun is held at while he sets each one.",
   "sets": ["morning", "noon", "late"],
   "hours": {"morning": 7.33334, "noon": 12.0, "late": 16.66666},
   "own": {
+    "morning": {"sun": 47, "warm": 3, "high": 0, "shade": 62, "blue": -64, "corner": 0, "colour": -25, "contrast": -11, "bright": -15, "haze": 0},
+    "noon": {"sun": 10, "warm": 0, "high": 0, "shade": 0, "blue": -64, "corner": 0, "colour": -10, "contrast": 5, "bright": 0, "haze": 0},
+    "late": {"sun": 47, "warm": 3, "high": 0, "shade": 62, "blue": -64, "corner": 0, "colour": -25, "contrast": -11, "bright": -15, "haze": 0}
+  },
+  "before": {
     "morning": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0},
     "noon": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0},
     "late": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0}
@@ -43,6 +48,8 @@
   "words": {
     "button": "Light sliders",
     "button_tip": "Ten sliders for the light, in the morning, at noon and in the late afternoon. They work at once, on your own town. Nothing changes until you move one.",
+    "before": "Light: before 30 December",
+    "before_tip": "The light by day as it was until 30 December, without your sliders. Off: the new light. Moving a slider or the old and new key takes you back too.",
     "sets": {
       "morning": ["Morning", "The light at 7:20. The sun is held there while you set it. Click again to let it go."],
       "noon": ["Noon", "The light at 12:00. The sun is held there while you set it. Click again to let it go."],
