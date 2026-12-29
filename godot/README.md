@@ -1997,6 +1997,18 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - Nothing looks different and every number of the game is the same.
 - **On Adam's PC** (271 families, High, 1x, against v1.550): in the first 20 seconds after loading 62 and 60 ms a picture, in the next 25 seconds 61 and **48**, after that 47 and 47: there his graphics card sets the pace. The late town is the same as before. A town saved on his own PC gains nothing more: it was quick already.
 
+## v1.567 · The light by day, two rounds further
+- **The light by day, two rounds further.** Your target picture is still the aim, and the first new light (v1.559) is the start.
+- **No rose in the shade any more.** After the violet was gone, shade still leaned to plum. Now it is a plain warm brown-grey, all day, on plaster, stone and grass.
+- **The sea has its blue back in the morning.** Its own colours are set apart from the rest of the picture now, so the town can be softer without the sea turning grey.
+- **A town in the hill's shade early in the day is lighter:** about halfway back to how light it was before v1.559, and colours are a little stronger again.
+- **From about 14:00 to 16:30 the shade is lighter.** At 15:00 the hill already covers whole towns while the light was still set for noon. That was too dark; it now glides over.
+- **Late afternoon:** the shade a little lighter once more, colours a little stronger; sunny walls as before.
+- **Noon** keeps its brightness. From half past five in the evening to about half past six in the morning nothing changes.
+- **Both older lights are one click away:** Test tools, Look: "Light: before 30 December" and "Light: v1.559". F2 or moving a slider brings today's light back.
+- **If you had kept slider numbers of your own, the game has forgotten them once more**, because they were set on top of the light before.
+- It costs the graphics card nothing: only numbers changed.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
