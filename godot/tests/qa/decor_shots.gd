@@ -71,6 +71,7 @@ func run(main) -> void:
 				QA.look(m, q[1], q[2], q[3], q[4])
 				T.view._t = 0.0
 				await QA.snap(m, "%s/%s-%s.png" % [out, part[0], q[0]], 4)
+				print("Decor: picture ", part[0], " ", q[0])
 				if q[0] in ["town16", "town26", "bulbs"]:            # (the same look without them)
 					T.view.visible = false
 					await QA.snap(m, "%s/bare-%s-%s.png" % [out, part[0], q[0]], 4)
@@ -95,10 +96,9 @@ func best_look(of: Array, one: Array, d: float, mid: Vector3) -> Array:
 	var best := []
 	var most := -INF
 	var at_: Array = of.map(func(q): return spots(q))
+	var looks := []                                              # [how much would be in the picture, the piece, its middle, turn, pitch, distance]
 	for i in of.size():
 		var q: Dictionary = of[i]
-		if d > 0.0 and i % 2 == 1:
-			continue
 		var c := Vector3.ZERO
 		for p in at_[i]:
 			c += p / at_[i].size()
@@ -109,24 +109,37 @@ func best_look(of: Array, one: Array, d: float, mid: Vector3) -> Array:
 				c.y -= 1.4
 		for k in 16:
 			for up in ([6.0, 18.0] if not one.is_empty() else [10.0, 22.0, 34.0]):
-				var B := Basis(Vector3.UP, k * TAU / 16.0) * Basis(Vector3.RIGHT, deg_to_rad(-up))
-				var eye := c + B * Vector3(0, 0, far)
-				if eye.y < f.walk_y(Vector2(eye.x, eye.z)) + 1.2 or T.inside(eye):
-					continue
 				var sum := -(c - mid).length() * 0.02
-				if not T.hit(eye, (c - eye).normalized(), far * 0.6).is_empty():
+				if one.is_empty():
+					var B := Basis(Vector3.UP, k * TAU / 16.0) * Basis(Vector3.RIGHT, deg_to_rad(-up))
+					for j in of.size():
+						sum += float(_shown(at_[j][0], c + B * Vector3(0, 0, far), B))
+				looks.append([sum, i, c, k, up, far])
+	looks.sort_custom(func(a, b): return a[0] > b[0])
+	for L in looks.slice(0, 60 if one.is_empty() else 160):     # (only the promising ones are looked at with rays)
+		var c: Vector3 = L[2]
+		var B := Basis(Vector3.UP, L[3] * TAU / 16.0) * Basis(Vector3.RIGHT, deg_to_rad(-L[4]))
+		var eye := c + B * Vector3(0, 0, L[5])
+		if eye.y < f.walk_y(Vector2(eye.x, eye.z)) + 1.2 or T.inside(eye) or not T.hit(eye, (c - eye).normalized(), L[5] * 0.6).is_empty():
+			continue
+		var sum := -(c - mid).length() * 0.02
+		for j in (of.size() if one.is_empty() else 1):
+			var J: Array = at_[j] if one.is_empty() else at_[L[1]]
+			for p in J:
+				if not _shown(p, eye, B):
 					continue
-				for j in (of.size() if one.is_empty() else 1):
-					var J: Array = at_[j] if one.is_empty() else at_[i]
-					for p in J:
-						var L: Vector3 = B.inverse() * ((p as Vector3) - eye)
-						if L.z > -2.0 or L.z < -45.0 or absf(L.x / L.z) > 0.62 or absf(L.y / L.z) > 0.34:
-							continue
-						if T.hit(eye, ((p as Vector3) - eye).normalized(), (p as Vector3).distance_to(eye) - 0.25).is_empty():
-							sum += 1.0 / J.size() * (1.0 if not of[j].has("a") else 2.0)
-						elif not one.is_empty():
-							sum -= 1.0
-				if sum > most:
-					most = sum
-					best = [c, rad_to_deg(k * TAU / 16.0), -up, far]
+				if T.hit(eye, ((p as Vector3) - eye).normalized(), (p as Vector3).distance_to(eye) - 0.25).is_empty():
+					sum += 1.0 / J.size() * (1.0 if not of[j].has("a") else 2.0)
+				elif not one.is_empty():
+					sum -= 1.0
+		if sum > most:
+			most = sum
+			best = [c, rad_to_deg(L[3] * TAU / 16.0), -L[4], L[5]]
+	print("Decor: a look found: ", one, " ", most)
 	return best
+
+
+## Would this spot be in the picture, were nothing before it?
+static func _shown(p: Vector3, eye: Vector3, B: Basis) -> bool:
+	var L := B.inverse() * (p - eye)
+	return L.z < -2.0 and L.z > -45.0 and absf(L.x / L.z) < 0.62 and absf(L.y / L.z) < 0.34
