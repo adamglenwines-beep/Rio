@@ -13,7 +13,6 @@ extends RefCounted
 static var cfg := {}
 static var plans := {}                 # town -> its plan, on that day only
 static var known := {}                 # town -> {"day", "rest": was nobody seen carrying anything that evening, "from": the second from which it was looked at}: for the town's book
-static var _bell := -1.0
 
 
 static func ready() -> void:
@@ -50,10 +49,8 @@ static func is_day(day: int) -> bool:
 
 ## The second of the day at which the evening bell rings.
 static func bell() -> float:
-	if _bell < 0.0:
-		PlaceSound.ready()
-		_bell = Movers.secs(float((PlaceSound.cfg.bell.hours as Array)[-1]))
-	return _bell
+	PlaceSound.ready()
+	return Movers.secs(float((PlaceSound.cfg.bell.hours as Array)[-1]))
 
 
 static func first_light() -> float:
