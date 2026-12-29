@@ -1,6 +1,6 @@
 AT='/home/user/wt/toolstops'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-toolstops'
-LIMIT=2400
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/q2-p2-late.log' 'env' 'J=2' 'WAYS=cross new load found save' 'ATS=0.5 3 8 line squares depth piazzas' 'bash' 'tools/run/quit_check.sh' 'late')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/toolstops/p5-late.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=late' '--qa=res://tests/qa/tool_stops.gd' '--least=20' '--parts')
+export QUIET='1200'
