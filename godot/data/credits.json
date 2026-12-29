@@ -1,9 +1,9 @@
 {
- "_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game. picture = a photo-scanned surface under a licence that asks for no credit (CC0); listed all the same. music = a recording the game plays (godot/music/). sound = a recording of the place (godot/sounds/), under a licence that asks for no credit (CC0); listed all the same.",
+ "_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game. picture = a photo-scanned surface under a licence that asks for no credit (CC0); listed all the same. music = a recording the game plays (godot/music/). sound = a recording of the place (godot/sounds/), under a licence that asks for no credit (CC0); listed all the same. letter = a typeface.",
  "entries": [
   {"kind": "game", "in_game": true, "what": "Borgo, a game by Adam"},
   {"kind": "built", "in_game": true, "what": "Built with Claude", "who": "an AI made by Anthropic, which wrote the code to Adam's design and direction, and the words of the town's book"},
-  {"kind": "built", "in_game": true, "what": "The town's book, one person's day and the sound of the place", "who": "Claude's own ideas"},
+  {"kind": "built", "in_game": true, "what": "The town's book, the printed book, one person's day and the sound of the place", "who": "Claude's own ideas"},
   {
    "kind": "code",
    "in_game": false,
@@ -21,6 +21,16 @@
    "what": "The rolling sea",
    "who": "Emil Jerkovic (tutorials) and Antz (Endless Ocean demo)",
    "note": "Methods learned from; no code copied."
+  },
+  {
+   "kind": "letter",
+   "in_game": true,
+   "what": "The old letters of the sea chart and the town's book (they are packed into the copy to print too)",
+   "who": "Igino Marini",
+   "work": "IM FELL DW Pica, upright and italic",
+   "url": "https://iginomarini.com/fell/",
+   "licence": "SIL Open Font License 1.1",
+   "licence_file": "res://licences/im-fell-dw-pica-OFL.txt"
   },
   {
    "kind": "picture",
