@@ -721,6 +721,9 @@ func _camera(dt: float) -> void:
 	if R.tight(_eye(_k), 0.3, float(c.wall)):
 		var e := R.open_by(_k[0], _k[2], _k[4], _k[6], 0.35, float(c.wall) + 0.1)
 		off = Vector2(clampf(e[0] - _k[4], -0.3, 0.0), clampf(e[1] - _k[6], -2.0, 2.0))
+		var goes: float = best[2] + _lean.y - _k[6]              # (PAIR1: not outwards while it is on its way in, or the other way about: it went so far off its plan that it met the next roof)
+		if _lift <= 0.0 and absf(goes) > 0.5 and off.y * goes < 0.0:
+			off.y = 0.0
 	_push = _push.lerp(off, 1.0 - exp(-dt * fast / float(c.wall_s)))
 	_k[4] += _push.x * dt * fast / float(c.wall_s)
 	_k[6] += _push.y * dt * fast / float(c.wall_s)
