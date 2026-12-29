@@ -62,6 +62,7 @@ func _process(delta: float) -> void:
 	_loudness()
 	if News.list.is_empty() and rows.is_empty():
 		visible = false
+		_look = 0.0
 		return
 	News.tidy()
 	var changed := false
