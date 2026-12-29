@@ -96,7 +96,7 @@ func _uphill() -> void:
 	var kept := {}
 	var new_isles := []
 	for isle in marks.by:                                     # V3: island by island, and only where something changed
-		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.look])
+		var key := hash([marks.by[isle].geo, marks.by[isle].ways, marks.by[isle].places, _f2_sig.land])
 		if _uphill_of.has(isle) and marks.same("uphill", isle, key):
 			kept[isle] = _uphill_of[isle]
 			continue
@@ -555,15 +555,19 @@ func _foot_y(at: Vector2, face: String, fy: float) -> float:
 
 
 func _draw_bases() -> void:
+	base_kit.visible = show_houses                            # (tool stops: they wait unseen while the boxes are shown)
+	if not show_houses:
+		_bases_sig = 0                                         # (looked at again when the houses are back)
+		return
 	var me := pace.begin("bases")
 	var sig := _bases_key()
 	for isle in marks.by:                                     # V3: island by island, and only where something changed
 		var M: Dictionary = marks.by[isle]
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.land, M.houses.map(func(h: Dictionary) -> Array: return [look_stone(h), int(h.get("seed", 0))]), (_uphill_of.get(isle, {}) as Dictionary).get("yards", [])])
 		if marks.same("bases", isle, key):
 			continue
 		var piece := Node3D.new()
-		if hill and show_houses and not await _kit_bases(piece, M.houses, me):
+		if hill and not await _kit_bases(piece, M.houses, me):
 			piece.free()
 			return
 		TownMarks.hang(base_kit, isle, piece)
@@ -1107,7 +1111,7 @@ func _draw_lanes() -> void:
 		if pace.over() and await pace.gone("lanes", me):
 			return
 		var M: Dictionary = marks.by[isle_no]
-		var key := hash([M.ways, M.places, _f2_sig.look, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
+		var key := hash([M.ways, M.places, _f2_sig.land, LS, M.lanes.map(func(li: int) -> Array: return by_lane.get(li, [])), M.wedges, M.houses.map(func(h: Dictionary) -> Array: return h.poly),
 			_lanes_joins, stone, ramps().made_key(), SoftFoot.on(), M.lanes.map(func(li: int) -> int: return met.edge_key(met.number(li))) if met != null else 0])
 		if marks.same("lanes", isle_no, key):
 			continue
@@ -1872,7 +1876,7 @@ func _draw_yards() -> void:
 			return
 		var M: Dictionary = marks.by[isle]
 		var mine: Array = yards_of.get(isle, [])
-		var key := hash([M.geo, M.ways, M.places, _f2_sig.look, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
+		var key := hash([M.geo, M.ways, M.places, _f2_sig.land, mine, M.wedges, M.lanes.map(func(li: int) -> Array: return [li, _lane_looks.get(li, [])]), StoneRun.on("stone"), SoftFoot.on()])
 		if marks.same("yards", isle, key):
 			continue
 		var _fn := FreezeLog.now()

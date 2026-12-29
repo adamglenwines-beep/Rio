@@ -116,6 +116,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Lights on the water (FEAST1):** one evening in the third week of summer (week 7, 23, 39 ...), in a town with a church or chapel. **To see it today:** Test tools, Look, "Lights on the water: this evening", before six in the evening. The bell at about 18:24, the first light on the water at about 20:10, the walk home around midnight.
 - **Scaffolding (FAULTS4):** save while a house is being made bigger, load again: the scaffolding is as high as the house. Round a cottage it ends just above the eaves.
 - **The window (WINDOW1):** open the town's book, click the small shuttered window at the top left of the page, move the map, click "This is my window". One picture a season from then on. **The book (BOOK3):** drawings appear by themselves; "A copy to print" at the foot of the page writes a PDF.
+- **Fewer stops (v1.564):** take the Pier tool, show the house boxes, save, pick a place for a store: the picture should no longer stand still. Measured on your PC: 21 of 56 things stopped it for over 0.1 s, now 1 does.
+- **The book's far islands (v1.565):** a drawing of a town on another island has its terrace walls now. The printed book is finished; [four printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -404,9 +406,9 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
-- **Found by the newcomers, about rules, not mended:** the first day's food number is an estimate and can jump to 0% until the first sunrise. When a town reaches level 2, selling at the maker's door stops at once, so food and firewood can fall just then. The price of a home is not told when plots are approved.
-- **Cottages above level 2 (seen, not changed):** the rules say that cottages stop at level 2, but that seems to count only while they get their water from a cistern. In a test town one goes from 3 to 4: the town pays, and the cottage looks no different. Should they always stop at 2?
-- **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). All four got stuck at the very first step, because the goal box names the wrong tool. **May I mend that, and let the goal box speak of what the town lacks instead of lemons?** Nothing is built for it.
+- **Found by the newcomers, about rules:** the first day's food number is being mended (GOAL1). When a town reaches level 2, selling at the maker's door stops at once: **only the town's own card says so** ("From the next town level they buy at market: build ... first"), no message and no goal does. The price of a home is told when GOAL1 is out.
+- **Cottages above level 2:** you said they always stop at 2: job COT2, with the two views of how far water reaches.
+- **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). **You said yes to the goal box, the wood and the first day's food number (30 Dec, morning): job GOAL1.**
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 - **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
@@ -528,6 +530,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.561 | FEAST1 | Opus 5.6, high | 23 / 155 | 2.9 | 1 | **357,000** |
 | v1.562 | FAULTS4 | Opus 5.6, medium | 7 / 76 | 1.2 | 1 | **298,000** |
 | v1.563 | WINDOW1 | Opus 5.6, high | 53 / 243 | 7.0 | 1 | **369,000** |
+| v1.564 | FIRST1 | Opus 5.6, high | 22 / 102 | 3.3 | 1 | **368,000** |
+| v1.565 | BOOK3 | Opus 5.6, high | 4 / 48 | 1.1 | 1 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -613,4 +617,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.562 | Scaffolding round a cottage | [before and now](../docs/progress/adam-feedback-2026-12-30/faults4-cottage.jpg) | Close to the walls, not round the whole yard |
 | v1.563 | Ink drawings in the town's book | [eight drawings](../docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg) | Fewer loose strokes in leaves far away |
 | v1.563 | One window, all the years | [six years](../docs/progress/adam-feedback-2026-12-30/window-row.jpg), [choosing](../docs/progress/adam-feedback-2026-12-30/window-choose.jpg), [leafing](../docs/progress/adam-feedback-2026-12-30/window-leaf-3.jpg) | Seasons that can be seen, once the hills have them |
+| v1.565 | The book: a wall on a far island | [before and now](../docs/progress/adam-feedback-2026-12-29/book3-wall.jpg), [printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg) | Loose strokes in trees far away; some year's-end pages are half empty |
 <!-- looks rows end -->
