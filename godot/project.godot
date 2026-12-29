@@ -6,7 +6,6 @@ config_version=5
 config/name="Borgo Godot Test"
 config/description="Small hand-built Ligurian test scene: piazza, lane and six houses."
 run/main_scene="res://main.tscn"
-config/icon="res://ui/borgo.png"
 config/features=PackedStringArray("4.8")
 
 [debug]

@@ -9,5 +9,3 @@ tools/paving/_download/
 fault_reports/
 fault_opened/
 fault-reports_*.zip
-# the game as a program of its own (tools/program/make_program.sh): built, never kept here
-/program/
