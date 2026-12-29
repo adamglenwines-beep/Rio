@@ -111,7 +111,7 @@ static func height(R: Dictionary, p: Vector2, last: float, ground: Callable) -> 
 ## The flight from `top` on an edge; out = the way out there, y = the height of the edge, S as StairsTool.sizes gives it. {"why"} where it does not fit.
 static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary, land: Callable, hint := 0) -> Dictionary:
 	var K := C()
-	var wide := float(K.wide) * float(S.by)
+	var wide := float(K.wide[S.wide])
 	var r0 := float(K.post) * (1.0 if float(S.by) < 1.5 else 1.3)
 	var rise := float(S.rise)
 	var al := out.orthogonal() * (1.0 if go.ends_with("right") else -1.0)      # (who sets off to his left and then goes away from the wall turns to the right)

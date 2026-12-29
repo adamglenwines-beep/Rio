@@ -272,8 +272,8 @@ func sizes(on_: String, sh: Dictionary) -> Dictionary:
 	var st: Array = Shape.cfg().steep[str(sh.get("steep", "usual"))]      # ST3
 	var most := ceili(int(Own.cfg.most) / float(st[0]) - 0.01)            # (as high as the usual ones, in more or fewer steps)
 	if on_ == "pad":
-		return {"rise": float(C.step_rise) * float(st[0]), "tread": float(C.step_tread) * float(st[1]), "half": float(C.step_width) * 0.5 * by, "by": by, "most": most}
-	return {"rise": float(Own.cfg.rise) * float(st[0]), "tread": float(Own.cfg.tread) * float(st[1]), "half": float(Own.cfg.half) * by, "by": by, "most": most}
+		return {"rise": float(C.step_rise) * float(st[0]), "tread": float(C.step_tread) * float(st[1]), "half": float(C.step_width) * 0.5 * by, "by": by, "wide": str(sh.get("wide", "normal")), "most": most}
+	return {"rise": float(Own.cfg.rise) * float(st[0]), "tread": float(Own.cfg.tread) * float(st[1]), "half": float(Own.cfg.half) * by, "by": by, "wide": str(sh.get("wide", "normal")), "most": most}
 
 
 ## Is this shape at this kind of edge one the game had before ST2? Then it stays what it was.

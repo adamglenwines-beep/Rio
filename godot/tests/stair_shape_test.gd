@@ -100,7 +100,7 @@ func _spirals() -> void:
 		var st: Array = Shape.cfg().steep[steep]
 		for wide: String in Shape.WIDE:
 			var by := float(Shape.cfg().wide[wide])
-			var T := {"rise": 0.18 * float(st[0]), "tread": 0.32 * float(st[1]), "half": 0.9 * by, "by": by, "most": ceili(26 / float(st[0]) - 0.01)}
+			var T := {"rise": 0.18 * float(st[0]), "tread": 0.32 * float(st[1]), "half": 0.9 * by, "by": by, "wide": wide, "most": ceili(26 / float(st[0]) - 0.01)}
 			var line := ""
 			for n in range(3, int(T.most) + 1):
 				for go: String in ["spiral_left", "spiral_right"]:
