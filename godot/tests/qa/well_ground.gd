@@ -34,11 +34,34 @@ func run(m_) -> void:
 		most = maxi(most, Time.get_ticks_usec() - t)
 		frames += 1
 		await m.get_tree().process_frame
+	var kinds := {}
+	for c in G._vals:
+		var kind := str(G._vals[c].get("worth", "-")) + (" fits" if bool(G._vals[c].get("fits", false)) else "")
+		kinds[kind] = int(kinds.get(kind, 0)) + 1
+	print("Wells: squares by what a cistern is worth there (- = a well reaches it, or no lane): %s; %d homes" % [str(kinds), G._homes.size()])
 	print("Wells: %d squares, %d ms in all, in %d pictures, the dearest %.1f ms" % [G._cells.size(), G.ms, frames, most / 1000.0])
+	print("Wells: the longest piece of each, ms: %s" % str(G.dearest))
 	var v := G.version
 	for i in 30:
 		await m.get_tree().process_frame
 	ok(G.version == v and not G.busy(), "nothing is worked out again while nothing changes")
+	if OS.get_cmdline_user_args().has("--dear"):                 # which squares take long, and what of it
+		for what in ["hooks", "fits", "homes"]:
+			var L := []
+			for c: Vector2i in G._cells:
+				if not G._vals.has(c) or what != "hooks" and not G._vals[c].has("worth"):
+					continue
+				var t := Time.get_ticks_usec()
+				var at := Vector2(c) * float(WellGround.C().cell)
+				if what == "hooks":
+					f.households._hooks_work(at, f.lane_y_at(at))
+				elif what == "fits":
+					G.fits(at)
+				else:
+					G._homes_of(c, int(G._vals[c].town))
+				L.append([(Time.get_ticks_usec() - t) / 1000.0, c])
+			L.sort_custom(func(x, y): return x[0] > y[0])
+			print("Wells: dear %s: %s, in the middle %s" % [what, str(L.slice(0, 5)), str(L[L.size() / 2][0])])
 	# 1. the picture and the rule for plots
 	var cell := float(WellGround.C().cell)
 	var tried := 0
@@ -95,6 +118,15 @@ func run(m_) -> void:
 		if OS.get_cmdline_user_args().has("--why") and L.is_empty() != (kind == "room"):
 			var ds := G._homes.map(func(H): return at.distance_to(H[0]))
 			ds.sort()
+			var wf := []
+			if not A.is_empty():
+				var full := func(ps: Array) -> Array:
+					var r: Array = A.wet.call(ps)
+					if ps.size() == 1:
+						wf.append([ps[0].round(), r[0], str(f.water_by[0])])
+					return r
+				Cottages.plan(at, A.room, A.pts, f.plots.half_w, f.height, A.keep, full)
+			print("Wells: at the door %s" % str(wf.slice(0, 6)))
 			print("Wells: why %s: %s, homes near %s, asked %s, %s" % [str(at), kind, str(ds.slice(0, 4)), "nothing" if A.is_empty() else str(A.room), str(Cottages.why)])
 		for c in L:
 			var S := G.spot(Cottages.door_of(c))

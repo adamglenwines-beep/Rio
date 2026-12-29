@@ -16,7 +16,7 @@
   "cell": 4.0,
   "sea": 0.3,
   "home_apart": 8.0,
-  "at_once": 16,
+  "at_once": 8,
   "ms": 5.0,
   "fade": 0.25,
   "look_about": "dry = the grey: colour, how much of it, and how much of the ground's own light is left. line = its lines: metres from one to the next, metres wide, how strong. sign = the discs on the green and yellow: metres apart, metres from middle to rim, how strong. from_far = up to so many metres of camera distance lines and discs stand that close, further off twice and four times as far apart. good and far = green and yellow, with how much of each.",

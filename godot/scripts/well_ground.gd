@@ -14,6 +14,7 @@ var f: PlotField
 var picture := {}                         # what the view paints from: {"box": Rect2, "w", "h", "bytes"}
 var version := 0                          # goes up with each new picture
 var ms := 0.0                             # what the last one cost, all its pieces together
+var dearest := {}                         # the longest piece of each sort of work, ms
 var _for := 0                             # what the picture was worked out from
 var _hooks_for := 0                       # and what the ways on to the lanes were
 var _hooks := {}                          # cell -> [as a house there asks, as the towns are told apart]
@@ -92,10 +93,17 @@ func look(until: int) -> void:
 			_begin(now)
 	while not _do.is_empty() and Time.get_ticks_usec() < until:
 		var t := Time.get_ticks_usec()
+		var _fn := FreezeLog.now()
+		var what := str((_do[0] as Callable).get_method())
 		if (_do[0] as Callable).call():
 			_do.pop_front()
 			_i = 0
-		ms += (Time.get_ticks_usec() - t) / 1000.0
+		FreezeLog.fine("the wells' ground: " + what, _fn)
+		var took := (Time.get_ticks_usec() - t) / 1000.0
+		ms += took
+		dearest[what] = maxf(took, float(dearest.get(what, 0.0)))
+		if OS.get_cmdline_user_args().has("--dear") and took > 8.0:
+			print("Wells: %s at %d of %d took %.1f" % [what, _i, _cells.size(), took])
 
 
 func busy() -> bool:
@@ -118,6 +126,7 @@ func _begin(now: int) -> void:
 	_want = now
 	_i = 0
 	ms = 0.0
+	dearest = {}
 	var key: int = f.walk_facts().walk_key
 	if key != _hooks_for:
 		_hooks_for = key
@@ -161,7 +170,8 @@ func _find_hooks() -> bool:
 	f.walk_map()
 	var cell := float(C().cell)
 	var some := []
-	while some.size() < int(C().at_once) and _i < _cells.size():
+	var to := mini(_cells.size(), _i + 24)
+	while some.size() < mini(int(C().at_once), OS.get_processor_count()) and _i < to:
 		var c: Vector2i = _cells[_i]
 		_i += 1
 		if _hooks.has(c):
@@ -171,14 +181,18 @@ func _find_hooks() -> bool:
 		if y < float(C().sea):
 			_hooks[c] = []
 			continue
-		some.append([c, at, f.lane_y_at(at), y])
+		var there := f.lane_y_at(at)
+		_hooks[c] = [[], []]
+		some.append([c, at, there, 0])
+		if there != y:
+			some.append([c, at, y, 1])
 	var hh := f.households
-	hh._side_by_side(some, func(i: int) -> void:
-		var J: Array = hh._jobs[i]
-		var a: Array = hh._hooks_work(J[1], J[2])
-		hh._done[i] = [a, a if J[2] == J[3] else hh._hooks_work(J[1], J[3])])
+	hh._side_by_side(some, func(i: int) -> void: hh._done[i] = hh._hooks_work(hh._jobs[i][1], hh._jobs[i][2]))
 	for i in some.size():
-		_hooks[some[i][0]] = hh._done[i]
+		_hooks[some[i][0]][some[i][3]] = hh._done[i]
+		if i + 1 == some.size() or int(some[i + 1][3]) == 0:
+			if int(some[i][3]) == 0:                             # (the lane is as high as the ground: one answer for both)
+				_hooks[some[i][0]][1] = hh._done[i]
 	hh._jobs = []
 	hh._done = []
 	return _i >= _cells.size()
@@ -338,19 +352,19 @@ func _find_places() -> bool:
 	var cell := float(C().cell)
 	var face := f.place_face                                   # (_place_spot leaves its facing there; the building in hand keeps its own)
 	var face_at := f._face_spot
-	var done := false
-	for k in 8:
-		if _i >= _cells.size():
-			done = true
-			break
+	var done := _i >= _cells.size()
+	while not done:                                            # (one at a time: on a slope a cistern looks for room for a terrace, up to 0.02 s)
 		var c: Vector2i = _cells[_i]
 		_i += 1
 		var V: Dictionary = _vals.get(c, {})
+		done = _i >= _cells.size()
 		if V.is_empty() or WaterLine.in_reach(float(V.well)) or is_inf(float(V.well)) and is_inf(float(V.food)):
 			continue
 		var H := _homes_of(c, int(V.town))
-		V["worth"] = "room" if int(H[0]) == 0 else "food" if int(H[1]) * 2 < int(H[0]) else ""
-		V["fits"] = int(H[0]) > 0 and fits(Vector2(c) * cell)
+		var far := int(H[1]) * 2 < int(H[0]) if int(H[0]) > 0 else float(V.food) > food_reach()
+		V["worth"] = "food" if far else "room" if int(H[0]) == 0 else ""
+		V["fits"] = str(V.worth) != "room" and fits(Vector2(c) * cell)
+		break
 	f.place_face = face
 	f._face_spot = face_at
 	return done
