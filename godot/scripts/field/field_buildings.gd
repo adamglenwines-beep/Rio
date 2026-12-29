@@ -955,9 +955,20 @@ func _before_a_door(h: Dictionary, p: Vector2) -> bool:
 	return (house_nodes[h.key].get_meta("info").walls[0].bays as Array).any(func(b): return b.ground in ["door", "archdoor"] and absf(float(b.u) - u) < 1.0)
 
 
+## How high the walls are that the scaffolding goes round. A cottage is a fixed model of one to three low storeys, whatever its level: by its level it got four floors, far over its roof.
+func _works_top(h: Dictionary) -> float:
+	if h.has("cottage"):
+		return float(Cottages.cfg.models[str(h.cottage)].floors[clampi(int(h.get("level", 1)), 1, 2) - 1]) * float(Cottages.cfg.storey_m)
+	return float(h.floors) * float(BuildingWorks.cfg.storey_m)
+
+
 ## U1: scaffolding round each house being made bigger, on its walls open to the air (not a wall it shares).
 func _draw_works() -> void:
 	var sig := str(BuildingWorks.version) + "/" + str(BuildingWorks.list.keys()) + "/" + str(show_houses)
+	if not BuildingWorks.list.is_empty():                       # and the houses as they stand: right after a load they do not have their floors yet
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and BuildingWorks.has(house_id(h)):
+				sig += "/%d" % hash([h.poly, h.get("faces", []), h.floors, h.get("floor_y", 0.0)])
 	if sig == _works_sig:
 		return
 	_works_sig = sig
@@ -985,7 +996,7 @@ func _draw_works() -> void:
 		var poly: Array = h.poly
 		var faces: Array = h.get("faces", [])
 		var y0 := float(h.get("floor_y", height((h.m as Vector2).x, (h.m as Vector2).y)))
-		var top := float(h.floors) * float(W.storey_m)
+		var top := _works_top(h)
 		var c: Vector2 = h.c
 		for e in poly.size():
 			if e < faces.size() and str(faces[e]) == "party":

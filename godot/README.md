@@ -1871,7 +1871,7 @@ A little slower than before: the second press of the Cart road tool in the big m
 ## v1.558 · Borgo as a program of its own
 - Borgo can now be started with a double click, without Godot: a folder `Borgo` with `Borgo.exe` in it, for Windows 10 and 11. About 480 MB as a zip, 700 MB unpacked.
 - **Your towns are the same ones.** The program reads and writes the very folder the game uses today, so you can go back and forth between it and Godot.
-- **Where it comes from:** v1.558 is on <https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777>, under "Artifacts", until 29 March 2027. Later ones land on the Releases page, once the button is pressed. Extract the zip and the zip inside it, open the folder `Borgo`, double-click `Borgo`.
+- **Where it comes from:** v1.563 is on <https://github.com/adamglenwines-beep/Rio/actions/runs/52598217610>, under "Artifacts", until 29 March 2027. Later ones land on the Releases page, once the button is pressed. Extract the zip and the zip inside it, open the folder `Borgo`, double-click `Borgo`.
 - The first time, Windows says "Windows protected your PC", because the maker is not registered with Microsoft: click "More info", then "Run anyway".
 - **To make it again from any version:** on GitHub press Actions, Program, "Run workflow" (the button shows once the default branch is `main`: Settings, General). Or without that: double-click `make-borgo.cmd` in the Rio folder. It uses the Godot on the PC (or fetches it) and puts a link "Borgo" on the desktop.
 - The window is called Borgo and has the game's own house as its picture. F1, the diary of freezes, the music and the settings work as before; reports and diary say when they come from the program.
@@ -1926,6 +1926,49 @@ Once a year, in high summer, a town with a church or a chapel sets small lights 
 - At 5x and 10x it goes by faster. The bell rings only at normal speed, as always.
 - The town needs at least 4 families, and people need room to stand by the water.
 - **To see it tonight in your own town:** Menu, Test tools, tab Look, "Lights on the water: this evening". Click it before the evening bell at 18:24, then wait for the evening at normal speed. After the bell it counts from the next evening. If your town has no church or chapel, too few families or no room by the water, the button says so. Click again to switch it off. The town's book does not write about these evenings.
+
+## v1.562 · Scaffolding fits its house
+Plain faults that were met while testing.
+
+- **Scaffolding after a load.** A house that is being made bigger stood in scaffolding two floors high after a load, even when the house had four floors. It stayed so until something else was built. Now the scaffolding is as high as the house at once.
+- **Test tools, "New stonework".** Pressing it could give a script error in a town without drawn plots, and part of the piazza was then not drawn. Mended.
+- **Test tools and the light sliders.** The open panel of the light sliders lay over the button "Dusk". Now the panel steps aside while the Test tools are open, and is back when they close. Where the screen has room for both, both stay.
+- **Production screen, "Plant a terrace nearby".** The game was right: in the saved town of the checks the olive grower really has no olive terrace. The check was wrong, and is mended.
+- **Black strips under houses** in two test pictures: they are not in the game as you play it. Only the simple renderer that the cloud uses for quick pictures draws them. Nothing was changed.
+- New checks: `tests/stone_switch_test.gd` (the stonework switch) and `tests/qa/works_load.gd` (scaffolding after a load).
+- Picture: `docs/progress/adam-feedback-2026-12-30/faults4-scaffolding.jpg`.
+- **Scaffolding round a cottage.** A low cottage that was being made bigger had scaffolding four floors high, far over its roof. Now it ends just above the eaves.
+- Its height comes from the cottage's own storeys (`storey_m` in `data/cottages.json`). Picture: `docs/progress/adam-feedback-2026-12-30/faults4-cottage.jpg`.
+
+## v1.563 · The town's book draws, and a town has a window
+Two things in the town's book, both Claude's own ideas: it draws and can be printed, and a town can have a window.
+
+**The book as a real book (BOOK3)**
+
+- The town's book has drawings now, in ink. The well on the first day, the first house, the first boat, the first pier, piazza, terrace wall and stairs, each church or chapel, a new town, and the town at 25, 50, 100 families and on.
+- Every year ends with a drawing of the whole town, always from the same place, so you can leaf through and watch it grow.
+- At most four drawings a year, and the one at the year's end. The last place is kept for something rare. Hunger, a family that left, a house taken down and a quiet season are never drawn.
+- You notice nothing of it: no sound, no message, no flash. It is drawn in daylight; what happened late in the day is drawn the next morning. If nothing can be seen well from any side, there is no drawing.
+- In the open book there is a new button, "A copy to print". It writes the whole book as a PDF for small pages (A5), with its drawings, in the game's own folder "books". The book then says where it lies, and a click on that opens the folder. An older copy is never written over.
+- The first page has the town's name and its first and last year. Each year begins on a new page. While the town lives, the last page says "The book goes on."
+- A town you started before this version gets drawings from now on. What happened earlier stays without one.
+- The drawings lie in small files beside your saved games. If one is missing or broken there is just no drawing, and nothing else happens.
+- No number in the game has changed, and the words of the book are the same.
+- Numbers to turn: `data/town_book.json`, "drawing" (what is drawn, how many a year, from where) and "printed" (the page, the letters, the words).
+- Known: a town on an island far from where you look can be drawn without its terrace walls.
+
+**One window, all the years (WINDOW1)**
+
+- A town can have a window now. Open the town's book: at the top left of its page is a small window with shutters. Click it, move the map until you like what you see in the frame, and click "This is my window".
+- From then on the game takes that same picture once every season, at the same hour of the day. No buttons, signs or outlines are in it.
+- Later the small window opens the pictures. Leaf with the arrows, the arrow keys or the wheel. The frame stands still and the next picture comes softly over the last, so you see only what has changed. Below it stand the season and the year, nothing else.
+- "Another window" chooses a new view. A new row begins, and the old one is kept.
+- Nothing is announced: no sound, no message. The town starts with a picture on the day you choose the view. Earlier years have none.
+- Each picture is taken in ten strips, one in each picture of the game, so that you should not feel it. If the hour is missed, it is taken on a later day of the same season.
+- The pictures are plain .jpg files in the folder "windows" beside your saved games, about 0.3 MB each: about 25 MB for twenty years of one town. If one is lost there is an empty sheet in its place, and nothing else happens.
+- No rule and no number of the game has changed.
+- Numbers to turn: `data/town_window.json` (size of the picture, strips, how softly one follows the other, the words).
+- Picture of the drawings: `docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg`; six years in one window: `docs/progress/adam-feedback-2026-12-30/window-row.jpg`.
 
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
