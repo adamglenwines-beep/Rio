@@ -293,8 +293,10 @@ static func _is_home(P: Dictionary, place: String, T: Dictionary, f) -> bool:
 		return false
 	if place.substr(5).get_slice("#", 0) != P.hid and not place.substr(5).get_slice("#", 0).begins_with(P.hid + ":"):
 		return false
-	var L: Dictionary = LiveDay.of(T).landing_of.get(place.substr(5), {})
-	return str(L.get("park", "anchor")) == "house"
+	for L in T.get("plan", {}).get("landings", []):            # (the crates of wine or clay lie at the door of the house that makes them)
+		if str(L.house) == place.substr(5):
+			return str(L.get("park", "anchor")) == "house"
+	return false
 
 
 static func _with_load(f, P: Dictionary, ld: Dictionary, out: Dictionary) -> Dictionary:
