@@ -12,7 +12,6 @@ const KEPT := {
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"own_stairs cfg",    # (N5)
-		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
 		"Sea: _w_dir", "Sea: _w_off", "Sea: _w_high", "Sea: _w_long", "Sea: _w_pace", "Sea: _w_from", "Sea: _w_sets", "Sea: _w_of", "Sea: _waves_told", "Sea: _calm_now",    # (FPS2: the waves of data/water.json written out for quick sums)
 		"Movers: _holds", "Movers: _room_cart", "game: _alike", "look _dressed",    # (FPS2: how many figures there is room for; filled anew in every picture; the paints of the houses, by what they are made from)
 		"HandCarts: _of", "HandCarts: _want", "HandCarts: _plans",    # (HC2: the drawn sack truck and its loads, made for the first one that is seen; filled anew in every picture)
@@ -56,7 +55,7 @@ const KEPT := {
 		"door_steps cfg", "press_yard cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
 		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held", "hoist cfg", "hoist_man data", "hoist_man stuff", "hoist_show _files", "Field: _late", "hoist_show _held", "hoist_show _parts"],              # (T2: the wind and the crew, read when the first big boat is there; T4, 25 Dec: the sailing gozzo's numbers and its three parts, read when the first one is drawn; D2: the garden walls' materials; the terraces used to ask for them at the start)
 	"kept by what it looks like, so the old town's is never taken for the new one's": ["cargo _signs",    # (FPS2: the name of a deck's load, by what is on it)
-		"cart_roads _maps", "CartShade: _pieces", "CartShade: _drawn",    # (N20: brought up to date the next time it is asked)
+		"cart_roads _maps", "cart_roads _jobs", "cart_shade _bare", "cart_shade _known", "cart_shade _jobs", "CartShade: _begun", "CartShade: _left", "CartShade: _doing", "Ahead: _t", "Ahead: _shade", "CartShade: _pieces", "CartShade: _drawn",    # (N20: brought up to date the next time it is asked)
 		"drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "field_base _heights"],
