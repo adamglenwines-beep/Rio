@@ -1868,6 +1868,17 @@ A little slower than before: the second press of the Cart road tool in the big m
 - **New check words of the scripted game:** `58293a1f5401488f25c62d0f34666ff2`, houses `ebd3939e641f066a46a5d52aa3f941d3`. With `--freshfoodold` they are still the old ones.
 - Picture: `docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg`.
 
+## v1.558 · Borgo as a program of its own
+- Borgo can now be started with a double click, without Godot: a folder `Borgo` with `Borgo.exe` in it, for Windows 10 and 11. About 480 MB as a zip, 700 MB unpacked.
+- **Your towns are the same ones.** The program reads and writes the very folder the game uses today, so you can go back and forth between it and Godot.
+- **Where it comes from:** v1.558 is on <https://github.com/adamglenwines-beep/Rio/actions/runs/52550874777>, under "Artifacts", until 29 March 2027. Later ones land on the Releases page, once the button is pressed. Extract the zip and the zip inside it, open the folder `Borgo`, double-click `Borgo`.
+- The first time, Windows says "Windows protected your PC", because the maker is not registered with Microsoft: click "More info", then "Run anyway".
+- **To make it again from any version:** on GitHub press Actions, Program, "Run workflow" (the button shows once the default branch is `main`: Settings, General). Or without that: double-click `make-borgo.cmd` in the Rio folder. It uses the Godot on the PC (or fetches it) and puts a link "Borgo" on the desktop.
+- The window is called Borgo and has the game's own house as its picture. F1, the diary of freezes, the music and the settings work as before; reports and diary say when they come from the program.
+- Nothing in the game itself changes: the scripted game played inside the exported program ends with exactly the same coin, goods, families and houses.
+- A little quicker than from the editor, measured on a GitHub machine without a picture: an empty island is up in 9.5 seconds instead of 14, and playing two days of the late town took about 13% less computing. Not yet timed on your PC, where the graphics card decides most.
+- For whoever works on it: `tools/program/make_program.sh` (Linux, GitHub), `make_program.ps1` (Windows), `check_pack.py` (is every file the game reads in the pack?), `.github/workflows/program.yml`. The project's name `Borgo Godot Test` must stay: the folder of the saves is called after it.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
