@@ -562,7 +562,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		if second_of.is_empty():
 			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
 	if (Towns.is_well(kind) or Towns.is_second(kind)) and hill:       # follow-on B: its outline from the ground, before anything is measured against it
-		Towns.set_shape(at, PiazzaShape.make(at, PI * pow(float(Towns.cfg.piazza_radius), 2.0), func(x, z): return height_raw(x, z), Towns.cfg.natural_piazza))
+		Towns.set_shape(at, PiazzaShape.at_spring(at))
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
 		extra = {"dir": on_deck.dir, "level": level, "on": str(on_deck.get("on", "pier"))}
