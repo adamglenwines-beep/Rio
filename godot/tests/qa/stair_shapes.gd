@@ -419,6 +419,33 @@ func _clicks() -> void:
 
 # ------------------------------------------------------------------ stairs that stand
 
+## A click on stairs that stand, time after time (29 Dec: twice in some forty runs such a click opened nothing). Every other time at once, without the usual frames between.
+func _again() -> void:
+	Step.cfg()["secs"] = 60.0
+	var missed := 0
+	var n := 0
+	for round_ in int(QA.arg("rounds", "4")):
+		for kind in spots:
+			for sh in [shape("straight"), shape("spiral_left", "normal", "wall"), shape("l_left", "normal", "rail"), shape("right", "normal", "wall")]:
+				var all := fitting(kind, sh)
+				if all.is_empty():
+					continue
+				f.stairs().build(all[(round_ * 3) % all.size()])
+				await ready_all()
+				if f.stairs().Own.made.size() != 1:
+					await wipe()
+					continue
+				var F: Dictionary = f.stairs().standing()[0]
+				n += 1
+				await click_on(F)
+				if not plan().open():
+					missed += 1
+					var over: Control = m.get_viewport().gui_get_hovered_control()
+					print("Shapes: MISSED ", kind, " ", sh.go, " round ", round_, " note ", f.note, " under it ", f.stairs().under().keys(), " look ", f.stairs().look().get("why", "-"), " hover ok ", f._hover_ok, " at ", f._hover, " head ", F.top, " tool ", f.tool, " ", f.stairs().on, " over ", over, " mouse ", f._mouse_at, " clicked ", f._click_pos)
+				await wipe()
+	ok(missed == 0, "clicks on stairs that stand: %d of %d opened nothing" % [missed, n])
+
+
 func _change() -> void:
 	Step.cfg()["secs"] = 60.0
 	for kind in spots:
@@ -597,7 +624,7 @@ func _save() -> void:
 	for w in Step.list:
 		w.t0 -= 24.0
 	await frames(4)
-	loading = {"list": str(Step.list.map(func(w): return [w.m.shape, snappedf(Step.share(w), 0.1), w.has("own")])), "made": str(f.stairs().Own.made.map(func(x): return x.shape))}
+	loading = {"list": str(Step.list.map(func(w): return [Shape.full(w.m.shape), snappedf(Step.share(w), 0.1), w.has("own")])), "made": str(f.stairs().Own.made.map(func(x): return Shape.full(x.shape)))}
 	f.save_game("shapes")
 	await frames(6)
 	f.load_game("shapes")
@@ -606,11 +633,11 @@ func _save() -> void:
 
 
 func _loaded() -> void:
-	var is_ := {"list": str(Step.list.map(func(w): return [w.m.shape, snappedf(Step.share(w), 0.1), w.has("own")])), "made": str(f.stairs().Own.made.map(func(x): return x.shape))}
+	var is_ := {"list": str(Step.list.map(func(w): return [Shape.full(w.m.shape), snappedf(Step.share(w), 0.1), w.has("own")])), "made": str(f.stairs().Own.made.map(func(x): return Shape.full(x.shape)))}
 	ok(is_ == {"list": loading.list, "made": loading.made}, "saved and loaded half built: %s and %s" % [is_, loading])
 	await frames(20)
 	await ready_all()
-	ok(Step.list.is_empty() and f.stairs().Own.made.size() == 2 and f.stairs().Own.made.all(func(x): return x.shape.sides == "rail") and f.stairs().standing().size() == 2, "and finished after it: %s" % str(f.stairs().Own.made.map(func(x): return x.shape)))
+	ok(Step.list.is_empty() and f.stairs().Own.made.size() == 2 and f.stairs().Own.made.all(func(x): return x.shape.sides == "rail") and f.stairs().standing().size() == 2, "and finished after it: %s" % str(f.stairs().Own.made.map(func(x): return Shape.full(x.shape))))
 
 
 func _new() -> void:

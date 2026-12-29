@@ -1515,7 +1515,9 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 	var his := []                                               # ST3: nor through the player's stairs, but to their foot
 	for S in f.stairs().on_ground():
 		if S.has("parts") and (S.top as Vector2).distance_to(at) < reach + 20.0:
-			his.append_array(f.stairs().shapes(S, -0.1).slice(0, -1))
+			var on: Array = f.stairs().shapes(S, -0.1)
+			on.remove_at((S.parts as Array).size() - 1)            # (one steps onto the last flight; what comes after it in the list are the sides of an arch, ST4)
+			his.append_array(on)
 	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen, f.ramps().drawn_key(), his])
 	if _kept.has(at) and int(_kept[at][0]) == key:
 		return _kept[at][1]

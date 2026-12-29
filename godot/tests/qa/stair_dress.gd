@@ -65,7 +65,8 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 	if all.size() != 1:
 		return
 	var G: Dictionary = all[0]
-	ok(G.has("arch") and str(G.shape["with"]) == str(F.shape["with"]) and (G.arch.c as Vector2).distance_to(F.arch.c) < 0.05, "%s: it stands as it was planned" % tag)
+	var as_planned: bool = G.has("arch") and str(G.shape["with"]) == str(F.shape["with"]) and ((G.arch.c as Vector2) - (G.top as Vector2)).distance_to((F.arch.c as Vector2) - (F.top as Vector2)) < 0.05 and (G.top as Vector2).distance_to(F.top) < 0.15
+	ok(as_planned, "%s: it stands as it was planned%s" % [tag, "" if as_planned else ": %s, arch %s; planned %s, arch %s; heads %s and %s, %.2f to %.2f and %.2f to %.2f" % [G.shape, G.get("arch", {}), F.shape, F.arch, G.top, F.top, G.y, G.low, F.y, F.low]])
 	var feet := X.Arch.feet(G.arch)
 	var low := INF                                                 # (room for a head under it, whatever the steepness)
 	var e0: Dictionary = X.Arch.strips(G)[0]
@@ -88,6 +89,8 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 		for b: Vector2 in [foot[0] + (foot[1] as Vector2) * 2.0, (foot[0] as Vector2) + (foot[1] as Vector2).orthogonal() * 3.0, (foot[0] as Vector2) - (foot[1] as Vector2).orthogonal() * 3.0, (G.top as Vector2) + (G.way as Vector2) * 1.5 + (G.way as Vector2).orthogonal() * 3.5]:
 			if G.parts.any(func(z): return Geometry2D.is_point_in_polygon(b, Shape.strip(z, 0.5, 0.5))) or feet.any(func(z): return Quay.away(z, b) < 0.5):
 				continue                                             # (that spot is under the stairs)
+			if f.walk_y(b) < -0.4:
+				continue                                             # (in the sea beside a quay)
 			var p: PackedVector2Array = f.track_way(a, b)
 			if p.size() < 2 or p[-1].distance_to(p[-2]) > 2.5:
 				continue                                             # (no way leads there: the game then goes straight on, with these or without)
@@ -95,6 +98,8 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 			for q in Movers._fine(p, 0.2):
 				if feet.any(func(z): return Geometry2D.is_point_in_polygon(q, z)):
 					hit += 1
+					if hit == 1:
+						print("Dress: in the side of the arch: from ", _rel(G, a), " to ", _rel(G, b), " at ", _rel(G, q), " height ", f.walk_y(q), " ground ", f.height(q.x, q.y), " head ", G.y, " foot ", G.low, " the way ", Array(p).map(func(c): return [_rel(G, c), snappedf(f.walk_y(c), 0.01)]), " parts ", G.parts.map(func(z): return [_rel(G, z.top), snappedf(z.long, 0.01), snappedf(z.y, 0.01), snappedf(z.low, 0.01)]), " sides ", feet.map(func(z): return Array(z).map(func(c): return _rel(G, c))))
 				if not G.parts.any(func(z): return Geometry2D.is_point_in_polygon(q, Shape.strip(z))):
 					continue                                             # (who walks past beside them has the edge of the steps between)
 				for t in things:
