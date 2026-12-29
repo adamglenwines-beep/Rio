@@ -22,7 +22,6 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **WANTS:** needs and wants: needs to upgrade, wants for extra tax and a richer look. Adam's idea, 28 Dec, about 6 pm. To talk over.
 - **GROVES:** olives with salt beside olive oil, and trees and vines that need years to grow. Adam, 28 Dec, about 6:10 pm. Details to talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
-- **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. Not a go; what was clear enough is on the running list.
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
@@ -618,48 +617,6 @@ Everything below is Claude's view. Nothing has been tried.
 
 ---
 
-## IDEAS · Adam's notes of 28 and 29 December
-**NOT A GO.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
-
-1. **Which ship calls at which town.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods [...] Eg if its a tiny town, a large leudo with furniture and salt and wine isn't going to stop there".
-   - Count **families**, not the town's level: his stone island with a level 2 town and a crowd of quarry workers (14 Dec) then still gets the big ship.
-   - Every town: a small trading gozzo with grain, salt, stone and wood, so that nobody is ever stuck. From 12 families, and with a berth deep enough for it: a tartana, which also has clay, lime, fibre, wine, oil, lemons and pottery. From 40 families, with a berth for a leudo: also furniture, clothing, glass, lace and spices. (12 and 40 are what a Village and a Borgo ask for.)
-   - What no ship brings yet is grey, with the ship that would bring it and the families it wants.
-2. **Trees that need years** (GROVES): lemons 1 year, vines 3, olives 2 (Claude's). Young vines give a third in the second year, two thirds in the third. After TRADE1, so that wine can be bought meanwhile.
-3. **Harbour works that take long.** "I want it to take a long time to build the harbour and breakwall etc"; "add in temporary placed building which is just roped pegs. Maybe. Thinking about delivery logistics".
-   - Today: a breakwall takes 2 stone for each 2.4 m (100 m: 84). A quay whose stone is all in store goes up in 1 to 2.5 minutes; when stone is short, at most 20 pieces a day come.
-   - Suggested: three to four times as much stone for a breakwall, and masons who lay a fixed amount a sunrise. A short pier: 1 sunrise. A quay of 40 m: a season (4 sunrises). A breakwall of 100 m: about a year (16 sunrises, 56 minutes at 1x, under 6 at 10x). A finished stretch works at once: the calm water grows with the wall.
-   - The roped yard: yes. It appears by itself beside the work, boats and carts unload there, the masons fetch from it, and it goes when the work is done.
-4. **Rough seas.** "Breakwall: add in rough seas, maybe connected to weather. If no breakwall, ship would then need to wait until seas more calm"; "Stackable penalty then if no lighthouse and no breakwall [...] Benefit then if have both".
-   - One rough sunrise in autumn, one in winter, now and then one in spring, none in summer. A red flag in the harbour the day before.
-   - Without a breakwall nothing comes in, goes out or unloads that day. With one, ships unload in the calm and may sail. Fishing boats stay ashore either way, so salted fish and a full store count for something.
-   - In the normal game ships only wait. Nothing is lost.
-   - Belongs with WEATHER: first how the sea and sky look, then this rule.
-5. **Hard mode** (30 Dec, 9:18 am: "Add in hard mode, where ships can sink").
-   - Chosen when a new game begins: **Calm** (no rough seas), **Normal** (ships wait), **Hard** (ships can sink). His "no threats for now" stays true for Calm and Normal.
-   - Only a ship at sea on a rough sunrise is in danger: sent out in spite of the red flag, or caught on a long way. Chance: gozzo 1 in 5, tartana 1 in 10, leudo 1 in 20; half of that when it can run for a harbour with a breakwall and a lit lighthouse.
-   - Boat and cargo are lost. The crew always comes home, a day later. The wreck stays where she struck: his "shipwrecks for decoration" with a story.
-   - After rough seas (4) and LH1. Hard may take in more later (hunger, cold).
-6. **Upkeep in stone and wood.** "Stone wood upkeep of piers harboursv quays etc, keep stonemasons relevant".
-   - Today quays, piers and breakwalls cost nothing to keep; a dock 1 coin, a boat ramp 1, a dockhouse 2 each rent day.
-   - Suggested: once a year, after winter, a twentieth of the stone that is in them, and a tenth of the wood. A new trade, the stonemason, fetches it and mends: one family for about 200 stone built.
-   - Not mended: gaps and weeds, and unloading a quarter slower. Nothing ever falls down, and mending puts it right.
-7. **Statue maker.** After the stonemason: a trade for a level 3 house. 4 stone, or 1 piece of Portoro, for a statue each season; it stands on a piazza or goes to the leudo for about 12 coin.
-8. **Glassmaker.** "Maybe add in glassmaker, ala murano glass". Bought from the leudo first (the "luxuries" of today stand for glass, lace and spices). A furnace later, for a town of 40 families: hungry for firewood, dear to sell. Liguria's own glass town is Altare.
-9. **Cheese.** "CHEESE!!!" A goat pen on a plot of four corners (YARD1's fourth): poor steep ground that nothing else wants, more goats on a bigger plot. Goat cheese keeps through the winter and is one more kind of food.
-10. **Vegetables and basil** (30 Dec: "Oh where did we get up to with vege plots and herb gardens. Basil surely is an essential ingredient").
-    - Today: the vegetable plot of "Fill a gap" has a row of basil among its six plants, and basil stands in pots. All of it is for looks (27 Dec: "just visuals for now"). Nobody eats any of it.
-    - Suggested: the kitchen garden of the cottage on a plot (YARD1) is the first that feeds people. One new food, "vegetables", more of it from a bigger garden. The family eats first and sells the rest.
-    - Basil is no meal by itself. Basil, olive oil, goat cheese and pine nuts from the stone pines make **pesto**: the treat of level 3 homes and of the osteria. So vegetables first, then cheese, then pesto.
-11. **Sailing round an island himself.** "Explore islands by moving ship yourself only see small part of island (and blocked by high mountains) until whole mountain has been circumnavigated"; "Shift click to set up waypoints, clicking on mini map too".
-    - Suggested: not steering by hand, but on the old sea chart: click the boat, Shift-click its way. The coast is inked in where she has passed, up to the ridge; the far side stays blank until she has been round.
-    - There are only three islands to find, so it wants more to find: eight to ten small things along the coasts (a wreck with some crates, a rich fishing ground, a spring in a cove).
-    - About 4 rounds. After trade and rough seas.
-12. **Day length by season.** "MAYBE change day length based on seasons". Only the light: dark about an hour and a half earlier in winter and later in summer. Working hours stay as they are, or winter would punish twice. With LH1 it makes the lighthouse count more in winter.
-13. **A building that takes the drawn shape itself.** "Place 4 corners like manor lords and it puts a building that matches the footprint formed". YARD1 fits the ground to the building. The building itself can only follow the shape where it is made like a house (osteria, store house, workshop). After he has judged YARD1.
-
----
-
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -745,4 +702,3 @@ Everything below is Claude's view. Nothing has been tried.
 - 28 Dec, 10:56 pm. WEATHER: "Add to the next repo weather and rain and to discuss." ORCHARDS: his idea, word for word in that part.
 - 30 Dec, 12:01 am. NEWCOMER: "Yes please", when asked whether to put it on this sheet as something to talk over.
 - 30 Dec, 12:16 am. NEWCOMER: "Move NEWCOMER to approved list". It is NEW1 on the running list.
-- 30 Dec, 9:18 am. IDEAS: "Add in hard mode, where ships can sink". "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". "Things you have enough info for can start now".

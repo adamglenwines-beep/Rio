@@ -116,9 +116,6 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Lights on the water (FEAST1):** one evening in the third week of summer (week 7, 23, 39 ...), in a town with a church or chapel. **To see it today:** Test tools, Look, "Lights on the water: this evening", before six in the evening. The bell at about 18:24, the first light on the water at about 20:10, the walk home around midnight.
 - **Scaffolding (FAULTS4):** save while a house is being made bigger, load again: the scaffolding is as high as the house. Round a cottage it ends just above the eaves.
 - **The window (WINDOW1):** open the town's book, click the small shuttered window at the top left of the page, move the map, click "This is my window". One picture a season from then on. **The book (BOOK3):** drawings appear by themselves; "A copy to print" at the foot of the page writes a PDF.
-- **Fewer stops (v1.564):** take the Pier tool, show the house boxes, save, pick a place for a store: the picture should no longer stand still. Measured on your PC: 21 of 56 things stopped it for over 0.1 s, now 1 does.
-- **The book's far islands (v1.565):** a drawing of a town on another island has its terrace walls now. The printed book is finished; [four printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg).
-- **After loading (v1.566):** load your biggest town: the clock should start at once and the town should be at its usual speed sooner. Once it runs, it is as fast as before: there the graphics card sets the pace.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -531,9 +528,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.561 | FEAST1 | Opus 5.6, high | 23 / 155 | 2.9 | 1 | **357,000** |
 | v1.562 | FAULTS4 | Opus 5.6, medium | 7 / 76 | 1.2 | 1 | **298,000** |
 | v1.563 | WINDOW1 | Opus 5.6, high | 53 / 243 | 7.0 | 1 | **369,000** |
-| v1.564 | FIRST1 | Opus 5.6, high | 22 / 102 | 3.3 | 1 | **368,000** |
-| v1.565 | BOOK3 | Opus 5.6, high | 4 / 48 | 1.1 | 1 | **365,000** |
-| v1.566 | FPS2 | Opus 5.6, high | 31 / 210 | 6.6 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -619,5 +613,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.562 | Scaffolding round a cottage | [before and now](../docs/progress/adam-feedback-2026-12-30/faults4-cottage.jpg) | Close to the walls, not round the whole yard |
 | v1.563 | Ink drawings in the town's book | [eight drawings](../docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg) | Fewer loose strokes in leaves far away |
 | v1.563 | One window, all the years | [six years](../docs/progress/adam-feedback-2026-12-30/window-row.jpg), [choosing](../docs/progress/adam-feedback-2026-12-30/window-choose.jpg), [leafing](../docs/progress/adam-feedback-2026-12-30/window-leaf-3.jpg) | Seasons that can be seen, once the hills have them |
-| v1.565 | The book: a wall on a far island | [before and now](../docs/progress/adam-feedback-2026-12-29/book3-wall.jpg), [printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg) | Loose strokes in trees far away; some year's-end pages are half empty |
 <!-- looks rows end -->

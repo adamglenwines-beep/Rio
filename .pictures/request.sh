@@ -1,5 +1,5 @@
-AT='/home/user/wt/light-house'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light-house'
-LIMIT=2400
+AT='/home/user/wt/waterview'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-waterview'
+LIMIT=3540
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/light-house/shots.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/lighthouse_shots.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/light-house/out/s1' '--qasave=late' '--cost')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3500' '/tmp/claude-0/s/694582732614/scratchpad/waterview/play2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/waterview/run/play2.sh')
