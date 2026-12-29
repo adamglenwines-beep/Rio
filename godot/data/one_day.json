@@ -18,6 +18,7 @@
   "done": "done for the day",
   "wait": "at {place}",
   "wait_boat": "by the boat",
+  "wait_land": "at the landing",
   "water_out": "on the way to the well",
   "water_at": "at the well",
   "water_back": "going home with water",
@@ -42,6 +43,7 @@
   "rod_at": "fishing from the shore",
   "rod_back": "going home with the rod"
  },
+ "landing": "the landing",
  "did_about": "The day so far: one row for each thing they did, once it is over. The same thing several times running is one row (times).",
  "did": {
   "water": "Fetched water from the well",
@@ -64,9 +66,9 @@
  "rows_most": 8,
  "click_about": "px = how many pixels beside somebody still count as on them; least_px = somebody drawn smaller than this cannot be clicked; wide = metres from the middle of a person to the side; tall = metres; look_s = seconds between two looks at who is under a pointer that moves.",
  "click": {"px": 5.0, "least_px": 11.0, "wide": 0.24, "tall": 1.72, "tall_child": 1.15, "look_s": 0.1},
- "camera_about": "dist, pitch = how far off and how steep the camera goes along at first (metres, degrees); a player who was nearer stays as near (nearest). up = what it looks at, metres over their feet. ahead_m, behind_m = the stretch of the way that says which way they are walking. *_s = seconds in which it follows: aim (their place), yaw (the way they walk), steep (up, over a roof in the way), flat (down again), arm_in and arm_out (closer, where a wall is behind it; out again). yaw_most = degrees a second at most. step = degrees between two tries of a steeper view, steepest = the last of them. plan_ahead, plan_behind = metres of their way before and behind them that count for how steep the view is. sides = degrees to the side from which it may look instead, when the view from behind is less than good (0 to 1). tries_s, tries = it tries its own way beforehand, so many seconds in so many steps; if that ends in a wall it goes up over the roofs in time. wall, wall_s = nearer than so many metres to a wall it moves away from it, in so many seconds. grid = metres of a square of the map of roofs; eaves = metres around a wall that count as wall; roof = metres from the last ceiling to the ridge; clear = metres the camera keeps from everything. glide = [seconds at least, at most, metres a second] when it first comes, or has to go to another place. fast = at 5x and 10x everything goes so many times quicker at most.",
+ "camera_about": "dist, pitch = how far off and how steep the camera goes along at first (metres, degrees); a player who was nearer stays as near (nearest). up = what it looks at, metres over their feet. ahead_m, behind_m = the stretch of the way that says which way they are walking. *_s = seconds in which it follows: aim (their place), yaw (the way they walk), steep (up, over a roof in the way), flat (down again), arm_in and arm_out (closer, where a wall is behind it; out again). yaw_most = degrees a second at most. step = degrees between two tries of a steeper view, steepest = the last of them. plan_ahead, plan_behind = metres of their way before and behind them that count for how steep the view is. sides = degrees to the side from which it may look instead, when the view from behind is less than good (0 to 1). tries_s, tries = it tries its own way beforehand, so many seconds in so many steps; if that ends in a wall it goes up over the roofs in time (lifts: by so much, below 0 = nearer instead; in the order in which they are tried). wall, wall_s = nearer than so many metres to a wall it moves away from it, in so many seconds. grid = metres of a square of the map of roofs; eaves = metres around a wall that count as wall; roof = metres from the last ceiling to the ridge; clear = metres the camera keeps from everything. glide = [seconds at least, at most, metres a second] when it first comes, or has to go to another place. fast = at 5x and 10x everything goes so many times quicker at most.",
  "camera": {"dist": 11.0, "nearest": 6.0, "farthest": 45.0, "pitch": -26.0, "up": 1.15, "ahead_m": 6.0, "behind_m": 1.0, "aim_s": 0.35, "yaw_s": 1.2, "yaw_most": 38.0, "steep_s": 1.4, "flat_s": 2.6, "arm_in_s": 0.6, "arm_out_s": 1.2,
-  "arm_least": 2.2, "step": 6.0, "steepest": -80.0, "sides": [25, -25, 50, -50], "good": 0.75, "tries_s": 7.0, "tries": 22, "wall": 0.7, "wall_s": 0.35, "plan_ahead": 5, "plan_behind": 2, "grid": 0.3, "eaves": 0.2, "roof": 2.6, "clear": 0.5, "glide": [1.4, 3.5, 25.0], "fast": 4.0, "gone_far": 12.0},
+  "arm_least": 2.2, "step": 6.0, "steepest": -80.0, "sides": [25, -25, 50, -50], "good": 0.75, "tries_s": 7.0, "tries": 22, "lifts": [0.0, 0.25, 0.5, 1.0, 0.75, -0.5], "wall": 0.7, "wall_s": 0.35, "plan_ahead": 5, "plan_behind": 2, "grid": 0.3, "eaves": 0.2, "roof": 2.6, "clear": 0.5, "glide": [1.4, 3.5, 25.0], "fast": 4.0, "gone_far": 12.0},
  "line_about": "The line at the foot of the picture and the rows over it: sizes of the letters, how far over the lower edge, how dark the ground behind the words (0 to 1), seconds in which one line gives way to the next.",
  "line": {"font": "Georgia, Liberation Serif, Noto Serif, DejaVu Serif, serif", "text": 21, "row": 14, "over": 138, "dark": 0.5, "changes_s": 0.35}
 }

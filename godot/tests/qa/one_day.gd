@@ -10,6 +10,7 @@ var V: OneDayView
 var bad := 0
 var said := {}
 var late := 0
+var why := {}
 
 
 func _fail(what: String) -> void:
@@ -151,7 +152,11 @@ func run(m) -> void:
 		if eye.y < m.cam.clear_h(eye.x, eye.z) + 0.1:
 			_fail("camera in the ground at %.2f" % hour)
 		if V._glide.is_empty() and n > 3:
-			if not V._roofs().sees(eye, V._at + Vector3(0, 1.2, 0)) and not V.state.get("over", true): worst.blind += 1
+			if not V._roofs().sees(eye, V._at + Vector3(0, 1.2, 0)) and not V.state.get("over", true):
+				worst.blind += 1
+				var q := "covered" if V._roofs().covered(V._at) else "open"
+				why[q] = int(why.get(q, 0)) + 1
+				if QA.has("hidden") and worst.blind % 60 == 1: print("DAY1 HID ", q, " s %.1f them %s eye %s yaw %.0f pitch %.0f arm %.1f lift %.2f goal %s" % [V._s, V._at, eye, rad_to_deg(V._yaw), rad_to_deg(V._pitch), V._arm, V._lift, str(V._goal_at(V._s))])
 			var v: Vector3 = (eye - was.eye) / maxf(dt, 0.001)
 			var fast := maxf(1.0, GameClock.times())
 			var mv: float = (eye - was.eye).length()
@@ -174,6 +179,7 @@ func run(m) -> void:
 	for r in rows_were: print("DAY1 ROW %02d:%02d  %s" % [int(fposmod(r[0], 24.0)), int(fmod(r[0], 1.0) * 60.0), r[1]])
 	for id in legs: print("DAY1 RULES %.2f %s > %s %s" % [float(legs[id][0].left), legs[id][0].from, legs[id][0].to, str(legs[id][0].items)])
 	print("DAY1 camera: at most %.2f m/s, change %.2f m/s in a picture, turns %.0f deg/s, tilts %.0f deg/s, hidden %d of %d pictures, from right above %d of %d under way; %.3f ms a picture, at most %.2f ms" % [worst.move, worst.jerk, rad_to_deg(worst.turn), rad_to_deg(worst.tilt), worst.blind, worst.n, worst.up, worst.over, worst.us_all / 1000.0 / maxi(1, worst.n), worst.us / 1000.0])
+	print("DAY1 hidden: ", why)
 	print("DAY1 ", sort, ": ", "PASS" if bad == 0 else "FAIL (%d)" % bad)
 	tree.quit(0 if bad == 0 else 1)
 

@@ -304,6 +304,9 @@ func _look() -> void:
 	var hour: float = f.live_hour()
 	var was := state
 	state = OneDay.now(f, who, hour)
+	if state.over and str(who.get("crew", "")) == "others" and OneDay.crew_at(f, who, hour) != "others":   # (their boat is back: from now on that name is another's, and nobody knows where this one went)
+		let_go()
+		return
 	if state.get("leg", {}) != {}:
 		who["last_at"] = str(state.leg.to)
 		if _ride.is_empty() or _ride.from != str(state.leg.from) or _ride.to != str(state.leg.to) or _ride.left != float(state.leg.left) or _ride.get("sig") != str(f._live_sig):
@@ -536,7 +539,7 @@ func _goal(now := false) -> Array:
 	return [_want_yaw, b[2], b[3]]
 
 
-## One step of the camera `cam` = [aim, its speed, which way, .., how steep, .., how far off, ..] towards `aim` and `to`; `lift` (0 to 1) = so far up over the roofs instead.
+## One step of the camera `cam` = [aim, its speed, which way, .., how steep, .., how far off, ..] towards `aim` and `to`; `lift` (0 to 1) = so far up over the roofs instead, (0 to -1) = so much nearer.
 func _moves(K: Array, aim: Vector3, to: Array, lift: float, fast: float, dt: float) -> void:
 	var c := C()
 	var q := _damp3(K[0], aim, K[1], float(c.aim_s) / fast, dt)
@@ -545,11 +548,12 @@ func _moves(K: Array, aim: Vector3, to: Array, lift: float, fast: float, dt: flo
 	q = _damp(K[2], K[2] + wrapf(float(to[0]) - K[2], -PI, PI), K[3], float(c.yaw_s) / fast, dt, deg_to_rad(float(c.yaw_most)) * fast)
 	K[2] = q[0]
 	K[3] = q[1]
-	var steep := lerpf(to[1], minf(to[1], deg_to_rad(float(c.steepest))), lift)
-	q = _damp(K[4], steep, K[5], (float(c.flat_s) if steep > K[4] else float(c.steep_s) * (1.0 - 0.5 * lift)) / fast, dt)
+	var up := maxf(lift, 0.0)
+	var steep := lerpf(to[1], minf(to[1], deg_to_rad(float(c.steepest))), up)
+	q = _damp(K[4], steep, K[5], (float(c.flat_s) if steep > K[4] else float(c.steep_s) * (1.0 - 0.5 * up)) / fast, dt)
 	K[4] = q[0]
 	K[5] = q[1]
-	var far := lerpf(to[2], maxf(to[2], _high), lift)
+	var far := lerpf(to[2], maxf(to[2], _high), up) if lift >= 0.0 else lerpf(to[2], minf(to[2], float(c.arm_least) + 1.0), -lift)
 	q = _damp(K[6], far, K[7], float(c.arm_in_s if far < K[6] else c.arm_out_s) / fast, dt)
 	K[6] = q[0]
 	K[7] = q[1]
@@ -559,8 +563,8 @@ static func _eye(K: Array) -> Vector3:
 	return K[0] + Roofs._dir(K[2], K[4]) * float(K[6])
 
 
-## If the camera goes on like this with so much `lift`: does it come into a wall within the next moments? It is tried beforehand, step by step, along the way they will walk.
-func _clear_with(lift: float, best: Array, fast: float) -> bool:
+## If the camera goes on like this with so much `lift`: how many steps are clear before it comes into a wall (tries = all)? It is tried beforehand, step by step, along the way they will walk.
+func _clear_with(lift: float, best: Array, fast: float) -> int:
 	var c := C()
 	var K := _k.duplicate()
 	var dt := float(c.tries_s) / int(c.tries) / fast
@@ -575,8 +579,8 @@ func _clear_with(lift: float, best: Array, fast: float) -> bool:
 			to = best if g.is_empty() else g
 		_moves(K, aim + Vector3(0, float(c.up), 0), to, lift, fast, dt)
 		if roofs.inside(_eye(K), 0.25):
-			return false
-	return true
+			return i
+	return int(c.tries)
 
 
 var _k := []                              # the camera: [aim, its speed, which way, its speed, how steep, .., how far off, ..]
@@ -601,14 +605,23 @@ func _camera(dt: float) -> void:
 	_try += 1
 	if _try % (3 if _lift == 0.0 else 2) != 0:
 		pass                                                   # (every second or third picture is often enough)
-	elif not _clear_with(_lift, best, fast):
-		_high = R.over(_at, float(c.up)) / sin(-deg_to_rad(float(c.steepest)))
-		while _lift < 1.0:
-			_lift = minf(1.0, _lift + 0.25)
-			if _clear_with(_lift, best, fast):
-				break
-	elif _lift > 0.0 and _try % 12 == 0 and _clear_with(maxf(0.0, _lift - 0.25), best, fast):
-		_lift = maxf(0.0, _lift - 0.25)
+	else:
+		var all := int(c.tries)
+		var n := _clear_with(_lift, best, fast)
+		if n < all:                                             # the way that is clear for longest: as planned, up over the roofs by so much, or nearer (below 0)
+			_high = R.over(_at, float(c.up)) / sin(-deg_to_rad(float(c.steepest)))
+			var was := _lift
+			for x in c.lifts:
+				var k := _clear_with(x, best, fast) if x != was else n
+				if k > n:
+					n = k
+					_lift = x
+				if n >= all:
+					break
+		elif _lift != 0.0 and _try % 12 == 0:
+			var less := move_toward(_lift, 0.0, 0.25)
+			if _clear_with(less, best, fast) >= all:
+				_lift = less
 	_moves(_k, _at + Vector3(0, float(c.up), 0), best, _lift, fast, dt)
 	var off := Vector2.ZERO                                    # near a wall already: gently away from it
 	if R.tight(_eye(_k), 0.3, float(c.wall)):
