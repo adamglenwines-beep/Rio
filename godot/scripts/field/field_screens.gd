@@ -588,7 +588,7 @@ func _frame_time(delta: float) -> void:
 ## The families' numbers changed: the top bar is told.
 func _households_panel() -> void:
 	if game_ui:
-		game_ui.update_soon()
+		game_ui.update.call_deferred()
 
 
 ## B4: must the game ask "a new town, or a second well"? Only for a well, in the game proper, on a free spring
@@ -1343,7 +1343,7 @@ func tool_hint() -> String:
 
 func _status() -> void:
 	if game_ui:
-		game_ui.update_soon()
+		game_ui.update.call_deferred()
 	var s := plots.summary()
 	var t := ""
 	if tool == "draw":
