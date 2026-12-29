@@ -9,5 +9,3 @@
 | NEW1 (a stage on which a newcomer can play; branch `wt-newcomer`) | 13:30 | Opus 5.6 | medium |
 | EXE1 (Borgo as its own program; branch `wt-exe`) | 13:40 | Opus 5.6 | medium |
 | BOOK3 (the book with pictures, as a PDF; branch `wt-book3`) | 13:40 | Opus 5.6 | high |
-| GUIDE1 (a guide for Adam; a cloud machine of its own; branch `claude/guide1`) | 13:50 | Opus 5.6 | medium |
-| FEAST1 (the feast of the patron saint; a cloud machine of its own; branch `claude/feast1`) | 13:50 | Opus 5.6 | high |
