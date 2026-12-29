@@ -22,6 +22,7 @@ var _at := Vector3.ZERO                   # their feet (at a door: before it)
 var _look_in := 0.0
 var _rows_for := []
 var _first := true
+var _rows_in := 0.0
 var _door := {}                           # place -> where one stands before its door
 
 # the camera: where it is, and how fast each goes
@@ -299,7 +300,7 @@ func _look() -> void:
 	var was := state
 	state = OneDay.now(f, who, hour)
 	if state.get("leg", {}) != {}:
-		who["last_at"] = str(state.leg.from) if str(state.leg.get("who", "")) != "shopper" else ""
+		who["last_at"] = str(state.leg.to)
 		if _ride.is_empty() or _ride.from != str(state.leg.from) or _ride.to != str(state.leg.to) or _ride.left != float(state.leg.left) or _ride.get("sig") != str(f._live_sig):
 			_ride = f.live_view._ride(state.leg, LiveFish.towns[who.tid], false)
 			_ride["sig"] = str(f._live_sig)
@@ -394,6 +395,8 @@ func _where() -> void:
 			_look_in = 0.0
 			return
 		_s = float(w.walked)
+		if not str(state.does).ends_with("_back" if bool(w.back) else "_at" if bool(w.still) else "_out"):   # (arrived, or turned round: a new line)
+			_look_in = 0.0
 		if bool(w.back):
 			_s = 2.0 * float(_way.len) - _s
 			_to = -1.0
@@ -548,7 +551,10 @@ func _camera(dt: float) -> void:
 	var p := _damp(_pitch, to, _pitch_v, float(c.steep_s if to < _pitch else c.flat_s) / fast, dt)
 	_pitch = p[0]
 	_pitch_v = p[1]
-	var far := minf(best[2], R.arm(_aim, _yaw, _pitch, _arm + 0.6))   # (and what is behind it at this moment)
+	var far: float = best[2]
+	var free := R.arm(_aim, _yaw, _pitch, _arm + 0.6)          # (and what is behind it at this moment)
+	if free > 0.0:
+		far = minf(far, free)
 	var a := _damp(_arm, far, _arm_v, float(c.arm_in_s if far < _arm else c.arm_out_s) / fast, dt)
 	_arm = a[0]
 	_arm_v = a[1]
@@ -567,7 +573,7 @@ func _camera(dt: float) -> void:
 			_glide = {}
 	var eye := aim + Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3(0, 0, arm)
 	if R.inside(eye, 0.1):                                    # the last word: never in a wall, a roof or a hill
-		arm = R.arm(aim, yaw, pitch, arm)
+		arm = R.out(aim, yaw, pitch, arm)
 		if _glide.is_empty():
 			_arm = arm
 			_arm_v = 0.0
@@ -605,11 +611,19 @@ static func _damp3(x: Vector3, goal: Vector3, v: Vector3, secs: float, dt: float
 
 func _tell(was: Dictionary) -> void:
 	var key := [state.does, state.words, int(LiveFish.towns.get(who.tid, {}).get("day", Records.today))]
+	_rows_in -= 0.2
 	if key == _rows_for:
+		if _rows_in <= 0.0:                                     # (now and then: something of theirs may have ended since)
+			_rows_in = 1.0
+			var r := OneDay.so_far(f, who, f.live_hour())
+			if r != rows:
+				rows = r
+				_draw_words()
 		return
 	if was.get("over", false) and not state.over and was.does == "home":   # out of the door again: who it was
 		_first = true
 	_rows_for = key
+	_rows_in = 0.0
 	var text := OneDay.line(f, who, state, _first)
 	_first = false
 	rows = OneDay.so_far(f, who, f.live_hour())
