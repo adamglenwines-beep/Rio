@@ -560,4 +560,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.546 | The town's book | [a page](../docs/progress/adam-feedback-2026-12-28/townbook-page-1080.jpg), [two entries, the button](../docs/progress/adam-feedback-2026-12-28/townbook-two-newest-button.jpg) | A small ink drawing at the head of each year |
 | v1.547 | The town's book, second version | [a middle year, a year's end](../docs/progress/adam-feedback-2026-12-28/booktwo-middle-year-and-years-end.jpg) | A page a little longer, so that a full year fits |
 | v1.551 | One person's day | [in a lane](../docs/progress/adam-feedback-2026-12-28/day1-lane.jpg), [on the stairs](../docs/progress/adam-feedback-2026-12-28/day1-stairs.jpg), [waiting at the door](../docs/progress/adam-feedback-2026-12-28/day1-door.jpg), [the evening, with the day's rows](../docs/progress/adam-feedback-2026-12-28/day1-end.jpg) | A calmer camera at tight corners |
+| v1.552 | The Map's "all food": numbers first, then the arrows | [first moment and a little later](../docs/progress/adam-feedback-2026-12-29/stops1-map.jpg) | Nothing |
 <!-- looks rows end -->
