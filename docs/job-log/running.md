@@ -5,5 +5,3 @@
 | SURF1 (what surfaces cost on his card: the test only; branch `wt-surf`) | 21:35 | Opus 5.6 | high |
 | SEA5 (the sea for less; branch `wt-seafast`) | 03:20 | Opus 5.6 | high |
 | CHART1 (an old sea chart when zoomed far out; branch `wt-seachart`) | 03:40 | Opus 5.6 | high |
-| ST3 (spiral stone stairs; branch `wt-spiral`) | 04:00 | Opus 5.6 | high |
-| ST4 (stairs: dressing and the arch; branch `wt-dress`) | 04:00 | Opus 5.6 | high |

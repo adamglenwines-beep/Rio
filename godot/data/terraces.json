@@ -58,7 +58,6 @@
     "high_no": {"deep": "the flat would be more than 14 m deep", "steep": "the flat would be too narrow", "wall": "it would reach the terrace above", "wall_works": "it would reach a terrace that is being built", "short": "there would be no room"},
     "same": "It is %s m high now. Choose another height.", "again": "%s m instead of %s m: %d m² of flat ground instead of %d m². %s.", "more": "%d stone more", "less": "%d stone comes back", "nothing": "No stone needed",
     "goes": " Lost: %d of its %s.", "goes_vines": " Lost: some of its vines.", "too_small": " Then it is too small for a %s family: it needs %d m².",
-    "stairs_turn": " %d of your stairs will turn to fit.", "stairs_go": " Lost: %d of your stairs.",
     "higher": "The masons are making the terrace wall %s m high.", "lower": "The masons are taking the terrace wall down to %s m.", "done_high": "The terrace wall is %s m high now.", "as_was": "The terrace stays as it was.",
     "works_high": "From %s m to %s m high.", "works_done": "%d%% is done. It is worked as before until then.",
     "off": "Terraces can be built on the island only.",
