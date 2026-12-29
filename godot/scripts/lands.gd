@@ -62,11 +62,10 @@ static func start_words(land: String, slot := "") -> PackedStringArray:
 	var out := PackedStringArray()
 	if not OS.has_feature("template"):
 		out.append_array(["--path", ProjectSettings.globalize_path("res://")])
-	var had := OS.get_cmdline_args()
-	for k in ["--rendering-method", "--rendering-driver", "--resolution"]:   # (as this run was started)
-		var i := had.find(k)
-		if i >= 0 and i + 1 < had.size():
-			out.append_array([k, had[i + 1]])
+	if DisplayServer.get_name() == "headless":                               # (as this run was started)
+		out.append("--headless")
+	else:
+		out.append_array(["--rendering-method", RenderingServer.get_current_rendering_method(), "--rendering-driver", RenderingServer.get_current_rendering_driver_name()])
 	out.append("--")
 	for a in OS.get_cmdline_user_args():
 		if not mine(a):
