@@ -15,6 +15,7 @@ const KEPT := {
 		"HandCarts: _of", "HandCarts: _want", "HandCarts: _plans",    # (HC2: the drawn sack truck and its loads, made for the first one that is seen; filled anew in every picture)
 		"kept_ways _rules",    # (LD1: what the rule files are known by)
 		"step_laying _shaders", "step_laying cfg",    # (ST1)
+		"stair_extras cfg", "stair_extras_view mats",    # (ST4: the numbers; the materials of the town, which stay)
 		"breakwall _few", "field_harbour _planks", "Field: _planks",    # (BW1: a line in fewer pieces, kept under the line itself; the material of the planks)
 		"suits cfg", "place_ground cfg", "place_ground off", "gap_fills looks", "gap_fills cfg", "gap_plants plants", "gap_plants _hay", "gap_view _pieces", "gap_view _soil",    # (N14, N15: the numbers, the vegetables' meshes, the things' meshes and the soil)
 		"store_rules cfg", "place_rules cfg", "card_kit cfg", "card_kit _fonts", "card_kit _pics", "card_kit _marks", "home_facts _names",    # (UI1, UI3: words and colours, fonts, pictures)
@@ -55,7 +56,6 @@ const KEPT := {
 		"households _asked", "plots _smoothed", "field_base _heights"],
 	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
 		"step_works version", "step_works _next",    # (ST1)
-		"town_book cfg", "town_book version", "town_book_facts ms",    # (BOOK1)
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
