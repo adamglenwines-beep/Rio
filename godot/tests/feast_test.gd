@@ -26,6 +26,7 @@ func _init() -> void:
 	the_night()
 	walking()
 	lights()
+	life()
 	lanterns()
 	book()
 	print("feast: %d checks, %d failed" % [checks, fails])
@@ -143,7 +144,7 @@ func walking() -> void:
 
 func lights() -> void:
 	var q := {"t": 570.0, "from": Vector2(10, 5), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.8, "phase": 1.0, "out": 690.0}
-	ok(float(Feast.light_at(q, 569.9)[2]) == 0.0, "not there before it is set")
+	ok(float(Feast.light_at(q, 570.0 - float(Feast.cfg.water.hand_s))[2]) < 0.001 and float(Feast.light_at(q, 569.9)[2]) > 0.9 and float(Feast.light_at(q, 569.9)[1]) == 0.0, "lit in the hand, just before it is set")
 	ok((Feast.light_at(q, 570.0)[0] as Vector2).distance_to(q.from) < 0.01, "put down where they stand")
 	var was: Vector2 = q.from
 	var fast := 0.0
@@ -159,6 +160,51 @@ func lights() -> void:
 	ok(float(Feast.light_at(q, 691.0)[2]) == 0.0 and float(Feast.light_at(q, 640.0)[2]) == 1.0, "it burns until it is burnt down")
 	var a := Feast.light_at(q, 612.3)
 	ok(a == Feast.light_at(q.duplicate(true), 612.3), "where it is hangs on the clock alone: after a load it is there again")
+
+
+## What they do while they stand there (FEAST2): four beside each other at a quay's edge, one of them a child that sets a light.
+func life() -> void:
+	var folk := []
+	for i in 4:
+		folk.append({"at": Vector2(i * 0.8, 0.0), "y": 1.0, "out": Vector2(0, 1), "edge": 0.6, "gap": 0.6, "quay": true, "face": Vector2(0, 1), "kind": "man", "child": i == 1, "tall": 0.7 if i == 1 else 1.0, "behind": 0.0, "lamp": i == 3})
+	var bell := Feast.bell()
+	var q := {"t": bell + 40.0, "who": [0, 1], "from": Vector2(0.8, 1.0), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.0, "phase": 0.0, "out": bell + 150.0, "seed": 0.5}
+	folk[1]["sets"] = {"t": q.t, "ahead": 0.2, "y": 1.0}
+	var P := {"groups": [{"folk": folk, "t0": bell, "t1": bell + 95.0, "way": {"len": 14.0}}], "lights": [q], "lines": [], "taken": PackedVector2Array(folk.map(func(F): return F.at))}
+	FeastLife.plan(FakeQuay.new(), P)
+	ok(folk.all(func(F): return F.has("acts") and int(F.eyes) == 0), "everybody has something to look at")
+	var h := FeastLife.how(folk[1], float(q.t), Vector2.INF)
+	ok(h.to == "stoop" and h.on == 1.0 and absf(h.ahead - 0.2) < 0.001, "the hand lets go when they are down at the water: %s" % h)
+	h = FeastLife.how(folk[1], float(q.t) - 5.0, Vector2.INF)
+	ok(h.from == "stand" and h.ahead == 0.0 and absf(h.on) < 0.95, "before that they stand at their place: %s" % h)
+	for F in folk:
+		var last := -INF
+		for a in F.acts:
+			ok(float(a.a) >= last and float(a.b) > float(a.a), "one thing after the other: %s" % [F.acts])
+			last = a.b
+			ok(not F.has("sets") or float(a.b) < float(q.t) - FeastLife.before(0.2) or float(a.a) > FeastLife.done_at(folk[1].sets), "nobody is spoken to while they set a light")
+	h = FeastLife.how({"at": Vector2.ZERO, "y": 0.0, "out": Vector2(0, 1), "face": Vector2(0, 1), "lamp": false, "acts": []}, bell, Vector2(20, 20))
+	ok(h.to == "left" and h.on > 0.8, "a light out to the left: the head turns left: %s" % h)   # (+x is the left of somebody who looks along +z)
+	h = FeastLife.how({"at": Vector2.ZERO, "y": 0.0, "out": Vector2(0, 1), "face": Vector2(0, 1), "lamp": true, "acts": []}, bell, Vector2(-5, 20))
+	ok(h.to == "lamp_right" and h.on < 0.5, "to the right, a little, with the lantern in the hand: %s" % h)
+	var E: Dictionary = (load(FeastFolk.RES) as Resource).get_meta("evening")
+	for k in ["stand", "left", "right", "down", "point", "stoop_1", "stoop_2", "stoop", "sit_1", "sit_2", "sit_3", "sit", "sit_left", "sit_right", "sit_low", "rest_1", "rest_2", "rest_3", "rest", "rest_left", "rest_right", "clasp", "clasp_left", "clasp_right", "lamp", "lamp_left", "lamp_right"]:
+		ok((E["keys"] as PackedStringArray).has(k), "there is a posture for it: " + k)
+	var W: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
+	for kind in ["man", "woman"]:                              # (the postures belong to these very figures: whoever makes people.res anew makes evening.res anew)
+		for level in ["frames", "far"]:
+			var v: PackedVector3Array = ((W[kind][level] as Array)[-1] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var img: Image = E[kind][level][0]
+			var off := 0.0
+			for i in range(0, v.size(), 37):
+				var c := img.get_pixel(i % 128, i / 128)
+				off = maxf(off, Vector3(c.r, c.g, c.b).distance_to(v[i]))
+			ok(off < 0.003 and img.get_height() == int(E[kind][level][2]) * (E["keys"] as PackedStringArray).size(), "%s %s: standing is standing as in people.res: %.4f" % [kind, level, off])
+
+
+class FakeQuay:
+	func walk_y(_p) -> float:
+		return 1.0
 
 
 func lanterns() -> void:
