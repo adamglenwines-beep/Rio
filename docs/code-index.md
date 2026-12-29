@@ -2312,7 +2312,7 @@ godot/scripts/field/field_live.gd:1803 func _live_hours(tid: int, T: Dictionary,
 ```
 
 ## godot/scripts/field/field_piazzas.gd
-52.5 KB, 1073 lines. The field: the piazzas, drawn (S2, out of field_drawing.gd). Their floors, gates and tracks, the kerb, walls and steps of a levelled one, and the hill cut away for it.
+52.3 KB, 1067 lines. The field: the piazzas, drawn (S2, out of field_drawing.gd). Their floors, gates and tracks, the kerb, walls and steps of a levelled one, and the hill cut away for it.
 ```
 godot/scripts/field/field_piazzas.gd:13 func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void
 godot/scripts/field/field_piazzas.gd:80 func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial
@@ -2320,25 +2320,25 @@ godot/scripts/field/field_piazzas.gd:103 func _floor_mat(lvl: int, apron: bool, 
 godot/scripts/field/field_piazzas.gd:128 func stone_floors_reset() -> void
 godot/scripts/field/field_piazzas.gd:145 func piazza_gates(s: Dictionary) -> Array
 godot/scripts/field/field_piazzas.gd:182 func _floor_tracks(m: ShaderMaterial, s: Dictionary) -> void
-godot/scripts/field/field_piazzas.gd:203 func floor_tracks_refresh() -> void
-godot/scripts/field/field_piazzas.gd:213 func _land_before(at: Vector2, R: float) -> Callable
-godot/scripts/field/field_piazzas.gd:229 func pad_fronts(s: Dictionary, finished := 1) -> Array
-godot/scripts/field/field_piazzas.gd:283 func fronts_changed() -> void
-godot/scripts/field/field_piazzas.gd:291 func fronts_sig(finished := 1) -> int
-godot/scripts/field/field_piazzas.gd:301 func apron_y(p: Vector2) -> float
-godot/scripts/field/field_piazzas.gd:329 func front_y(at: Vector2, y: float, f: Dictionary, p: Vector2) -> float
-godot/scripts/field/field_piazzas.gd:342 func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> bool
-godot/scripts/field/field_piazzas.gd:502 func _rim_kinds(met: Meets, me: int, at: Vector2, turns: PackedFloat32Array) -> Array
-godot/scripts/field/field_piazzas.gd:532 func _skirt(met: Meets, me: int, p: Vector2, out: Vector2) -> float
-godot/scripts/field/field_piazzas.gd:540 func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array
-godot/scripts/field/field_piazzas.gd:557 func _back_to(rim: PackedVector2Array, p: Vector2, out: Vector2) -> Vector2
-godot/scripts/field/field_piazzas.gd:572 func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := [], blocks := []) -> bool
-godot/scripts/field/field_piazzas.gd:718 func cut_check() -> Array
-godot/scripts/field/field_piazzas.gd:770 func _cut_lanes(me: int) -> bool
-godot/scripts/field/field_piazzas.gd:837 func _cut_pads(me: int) -> bool
-godot/scripts/field/field_piazzas.gd:952 func _edge_stones(s: Dictionary, root: Node3D, r_out: float, skm: float) -> void
-godot/scripts/field/field_piazzas.gd:978 func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> bool
-godot/scripts/field/field_piazzas.gd:1063 func _well_floor_mat(lvl: int, s: Dictionary) -> ShaderMaterial
+godot/scripts/field/field_piazzas.gd:197 func floor_tracks_refresh() -> void
+godot/scripts/field/field_piazzas.gd:207 func _land_before(at: Vector2, R: float) -> Callable
+godot/scripts/field/field_piazzas.gd:223 func pad_fronts(s: Dictionary, finished := 1) -> Array
+godot/scripts/field/field_piazzas.gd:277 func fronts_changed() -> void
+godot/scripts/field/field_piazzas.gd:285 func fronts_sig(finished := 1) -> int
+godot/scripts/field/field_piazzas.gd:295 func apron_y(p: Vector2) -> float
+godot/scripts/field/field_piazzas.gd:323 func front_y(at: Vector2, y: float, f: Dictionary, p: Vector2) -> float
+godot/scripts/field/field_piazzas.gd:336 func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D) -> bool
+godot/scripts/field/field_piazzas.gd:496 func _rim_kinds(met: Meets, me: int, at: Vector2, turns: PackedFloat32Array) -> Array
+godot/scripts/field/field_piazzas.gd:526 func _skirt(met: Meets, me: int, p: Vector2, out: Vector2) -> float
+godot/scripts/field/field_piazzas.gd:534 func pad_turns(segs: int, fronts: Array) -> PackedFloat32Array
+godot/scripts/field/field_piazzas.gd:551 func _back_to(rim: PackedVector2Array, p: Vector2, out: Vector2) -> Vector2
+godot/scripts/field/field_piazzas.gd:566 func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array, legs := {}, ends := [], blocks := []) -> bool
+godot/scripts/field/field_piazzas.gd:712 func cut_check() -> Array
+godot/scripts/field/field_piazzas.gd:764 func _cut_lanes(me: int) -> bool
+godot/scripts/field/field_piazzas.gd:831 func _cut_pads(me: int) -> bool
+godot/scripts/field/field_piazzas.gd:946 func _edge_stones(s: Dictionary, root: Node3D, r_out: float, skm: float) -> void
+godot/scripts/field/field_piazzas.gd:972 func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> bool
+godot/scripts/field/field_piazzas.gd:1057 func _well_floor_mat(lvl: int, s: Dictionary) -> ShaderMaterial
 ```
 
 ## godot/scripts/field/field_placing.gd
@@ -2744,14 +2744,14 @@ godot/scripts/first_cause.gd:743 static func _pick(faults: Array, short: int, g:
 ```
 
 ## godot/scripts/first_pass.gd
-3.1 KB, 77 lines. HI1 (28 Dec 2026): tells the materials which of its two paintings of the solid things Godot is at (shaders/first_pass.gdshaderinc). With the soft dark in corners on, the first one works out the
+3.2 KB, 78 lines. HI1 (28 Dec 2026): tells the materials which of its two paintings of the solid things Godot is at (shaders/first_pass.gdshaderinc). With the soft dark in corners on, the first one works out the
 ```
 godot/scripts/first_pass.gd:16 static func begin(we: WorldEnvironment) -> void
 godot/scripts/first_pass.gd:34 static func set_on(yes: bool) -> void
-godot/scripts/first_pass.gd:45 static func _make() -> void
-godot/scripts/first_pass.gd:57 static func _before() -> void
-godot/scripts/first_pass.gd:71 static func _paint(c: Color) -> void
-godot/scripts/first_pass.gd:75 func _render_callback(_type: int, _data: RenderData) -> void
+godot/scripts/first_pass.gd:46 static func _make() -> void
+godot/scripts/first_pass.gd:58 static func _before() -> void
+godot/scripts/first_pass.gd:72 static func _paint(c: Color) -> void
+godot/scripts/first_pass.gd:76 func _render_callback(_type: int, _data: RenderData) -> void
 ```
 
 ## godot/scripts/fish_trips.gd
@@ -4889,13 +4889,13 @@ godot/scripts/net_throw.gd:213 func _speed(left: float) -> float
 ```
 
 ## godot/scripts/new_game.gd
-12.0 KB, 172 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
+12.1 KB, 173 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
 ```
 godot/scripts/new_game.gd:16 static func forget() -> void
-godot/scripts/new_game.gd:92 static func strip(f: PlotField) -> void
-godot/scripts/new_game.gd:149 static func remember(f: PlotField) -> void
-godot/scripts/new_game.gd:155 static func start(f: PlotField) -> void
-godot/scripts/new_game.gd:171 static func _copy(v)
+godot/scripts/new_game.gd:93 static func strip(f: PlotField) -> void
+godot/scripts/new_game.gd:150 static func remember(f: PlotField) -> void
+godot/scripts/new_game.gd:156 static func start(f: PlotField) -> void
+godot/scripts/new_game.gd:172 static func _copy(v)
 ```
 
 ## godot/scripts/new_time.gd
@@ -6524,40 +6524,40 @@ godot/scripts/save_game.gd:336 static func take_pending(field: Node) -> bool
 ```
 
 ## godot/scripts/sea.gd
-31.0 KB, 713 lines. The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
+33.1 KB, 754 lines. The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
 ```
-godot/scripts/sea.gd:54 static func numbers() -> Dictionary
-godot/scripts/sea.gd:63 static func calmer() -> Dictionary
-godot/scripts/sea.gd:69 static func bend(p: Vector2) -> Vector2
-godot/scripts/sea.gd:79 static func now() -> float
-godot/scripts/sea.gd:84 static func still() -> bool
-godot/scripts/sea.gd:89 static func pace(was: float, stop: bool, delta: float, eases: float) -> float
-godot/scripts/sea.gd:94 static func going() -> float
-godot/scripts/sea.gd:98 static func step() -> float
-godot/scripts/sea.gd:103 static func beat(delta: float) -> void
-godot/scripts/sea.gd:110 static func tick(delta: float) -> void
-godot/scripts/sea.gd:118 func setup(m: ShaderMaterial, y: float) -> void
-godot/scripts/sea.gd:152 func set_waves() -> void
-godot/scripts/sea.gd:230 func set_shore(img: Image, rect: Vector4) -> void
-godot/scripts/sea.gd:236 func add_float(node: Node3D, half_len: float, half_wid: float) -> void
-godot/scripts/sea.gd:250 static func hull_kind(node: Node3D) -> int
-godot/scripts/sea.gd:277 static func hull_shape(boat: Node3D) -> Dictionary
-godot/scripts/sea.gd:349 static func lies(b: Basis) -> Vector2
-godot/scripts/sea.gd:354 func _feed_hulls() -> void
-godot/scripts/sea.gd:395 func set_float_base(node: Node3D, base: Transform3D) -> void
-godot/scripts/sea.gd:404 static func tied(node: Node3D) -> bool
-godot/scripts/sea.gd:412 func set_float_sway(node: Node3D, sway: Vector2) -> void
-godot/scripts/sea.gd:420 func set_float_dry(node: Node3D, dry: float) -> void
-godot/scripts/sea.gd:428 func set_float_lean(node: Node3D, lean: float) -> void
-godot/scripts/sea.gd:436 func calm_at(p: Vector2) -> float
-godot/scripts/sea.gd:451 func highest_at(p: Vector2) -> float
-godot/scripts/sea.gd:464 func height_at(p: Vector2, t := -1.0, drawn := true) -> float
-godot/scripts/sea.gd:505 func _numbers_now() -> void
-godot/scripts/sea.gd:520 func drawn_square(p: Vector2) -> float
-godot/scripts/sea.gd:536 func _process(_delta: float) -> void
-godot/scripts/sea.gd:542 func _all_afloat(_delta: float) -> void
-godot/scripts/sea.gd:626 func _follow_camera() -> void
-godot/scripts/sea.gd:652 static func _grid(m: Dictionary) -> ArrayMesh
+godot/scripts/sea.gd:58 static func numbers() -> Dictionary
+godot/scripts/sea.gd:67 static func calmer() -> Dictionary
+godot/scripts/sea.gd:73 static func bend(p: Vector2) -> Vector2
+godot/scripts/sea.gd:83 static func now() -> float
+godot/scripts/sea.gd:88 static func still() -> bool
+godot/scripts/sea.gd:93 static func pace(was: float, stop: bool, delta: float, eases: float) -> float
+godot/scripts/sea.gd:98 static func going() -> float
+godot/scripts/sea.gd:102 static func step() -> float
+godot/scripts/sea.gd:107 static func beat(delta: float) -> void
+godot/scripts/sea.gd:114 static func tick(delta: float) -> void
+godot/scripts/sea.gd:122 func setup(m: ShaderMaterial, y: float) -> void
+godot/scripts/sea.gd:156 func set_waves() -> void
+godot/scripts/sea.gd:236 func set_shore(img: Image, rect: Vector4) -> void
+godot/scripts/sea.gd:242 func add_float(node: Node3D, half_len: float, half_wid: float) -> void
+godot/scripts/sea.gd:256 static func hull_kind(node: Node3D) -> int
+godot/scripts/sea.gd:283 static func hull_shape(boat: Node3D) -> Dictionary
+godot/scripts/sea.gd:355 static func lies(b: Basis) -> Vector2
+godot/scripts/sea.gd:360 func _feed_hulls() -> void
+godot/scripts/sea.gd:401 func set_float_base(node: Node3D, base: Transform3D) -> void
+godot/scripts/sea.gd:410 static func tied(node: Node3D) -> bool
+godot/scripts/sea.gd:418 func set_float_sway(node: Node3D, sway: Vector2) -> void
+godot/scripts/sea.gd:426 func set_float_dry(node: Node3D, dry: float) -> void
+godot/scripts/sea.gd:434 func set_float_lean(node: Node3D, lean: float) -> void
+godot/scripts/sea.gd:442 func calm_at(p: Vector2) -> float
+godot/scripts/sea.gd:457 func highest_at(p: Vector2) -> float
+godot/scripts/sea.gd:470 func height_at(p: Vector2, t := -1.0, drawn := true) -> float
+godot/scripts/sea.gd:511 func _numbers_now() -> void
+godot/scripts/sea.gd:526 func drawn_square(p: Vector2) -> float
+godot/scripts/sea.gd:542 func _process(_delta: float) -> void
+godot/scripts/sea.gd:548 func _all_afloat(_delta: float) -> void
+godot/scripts/sea.gd:632 func _follow_camera() -> void
+godot/scripts/sea.gd:677 static func _grid(m: Dictionary, coarse := 1.0) -> ArrayMesh
 ```
 
 ## godot/scripts/sea_beds.gd
@@ -6591,59 +6591,61 @@ godot/scripts/sea_chart_rules.gd:136 static func winds(from: Vector2, rect: Rect
 ```
 
 ## godot/scripts/sea_chart_view.gd
-34.5 KB, 933 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
+35.9 KB, 966 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
 ```
-godot/scripts/sea_chart_view.gd:56 static func start(main_, field_) -> void
-godot/scripts/sea_chart_view.gd:70 static func can(yes: bool) -> void
-godot/scripts/sea_chart_view.gd:74 func _init() -> void
-godot/scripts/sea_chart_view.gd:80 func _ready() -> void
-godot/scripts/sea_chart_view.gd:86 func _exit_tree() -> void
-godot/scripts/sea_chart_view.gd:92 func graphics_changed(_what: Array) -> void
-godot/scripts/sea_chart_view.gd:97 func _bare(yes: bool) -> void
-godot/scripts/sea_chart_view.gd:106 func _process(_delta: float) -> void
-godot/scripts/sea_chart_view.gd:160 func _night() -> float
-godot/scripts/sea_chart_view.gd:164 func _shut() -> void
-godot/scripts/sea_chart_view.gd:170 func _cursor(hand: bool) -> void
-godot/scripts/sea_chart_view.gd:178 static func _c(a: Array) -> Color
-godot/scripts/sea_chart_view.gd:182 static func _v(a: Array) -> Vector3
-godot/scripts/sea_chart_view.gd:186 func _rect() -> Rect2
-godot/scripts/sea_chart_view.gd:191 func _font(which: String, spaced := 0) -> Font
-godot/scripts/sea_chart_view.gd:201 func _mat(shader: String, over_: int, more := {}) -> ShaderMaterial
-godot/scripts/sea_chart_view.gd:216 func _put(mesh: Mesh, mat: Material, at := Vector2.ZERO) -> MeshInstance3D
-godot/scripts/sea_chart_view.gd:226 func _flat(w: float, h: float) -> PlaneMesh
-godot/scripts/sea_chart_view.gd:232 func _build() -> void
-godot/scripts/sea_chart_view.gd:284 func _dots() -> Dictionary
-godot/scripts/sea_chart_view.gd:290 func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int) -> MultiMesh
-godot/scripts/sea_chart_view.gd:306 static func lines_mesh(list: Array) -> ArrayMesh
-godot/scripts/sea_chart_view.gd:340 func _winds() -> void
-godot/scripts/sea_chart_view.gd:357 func _isle(i: int) -> void
-godot/scripts/sea_chart_view.gd:380 func _label(text: String, font: String, high: float, over_: int, spaced := 0) -> Label3D
-godot/scripts/sea_chart_view.gd:400 func _waves() -> void
-godot/scripts/sea_chart_view.gd:427 static func _at(p: Vector2, size: Vector2) -> Transform3D
-godot/scripts/sea_chart_view.gd:432 func _ornaments() -> void
-godot/scripts/sea_chart_view.gd:471 func _lay(l: Label3D, at: Vector2, yaw: float, tall: float) -> void
-godot/scripts/sea_chart_view.gd:476 func _tall() -> float
-godot/scripts/sea_chart_view.gd:480 func _turn() -> void
-godot/scripts/sea_chart_view.gd:510 func _wide(l: Label3D) -> float
-godot/scripts/sea_chart_view.gd:515 func _place_names() -> void
-godot/scripts/sea_chart_view.gd:557 func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d: Vector2) -> Vector2
-godot/scripts/sea_chart_view.gd:581 func _see_towns() -> void
-godot/scripts/sea_chart_view.gd:626 func _paint_towns() -> void
-godot/scripts/sea_chart_view.gd:636 func _see_boats() -> void
-godot/scripts/sea_chart_view.gd:670 func _ship(id: String, b: Dictionary, at: Vector2, sea: bool) -> void
-godot/scripts/sea_chart_view.gd:684 func _off_quay(p: Vector2) -> Array
-godot/scripts/sea_chart_view.gd:694 func _sail(dt: float) -> void
-godot/scripts/sea_chart_view.gd:717 func _see_routes() -> void
-godot/scripts/sea_chart_view.gd:748 static func soft_line(way: PackedVector2Array) -> PackedVector2Array
-godot/scripts/sea_chart_view.gd:767 func _build_slip() -> void
-godot/scripts/sea_chart_view.gd:788 func _slip_line(to: Control, text: String, size: int, font := "Iit") -> void
-godot/scripts/sea_chart_view.gd:799 func _slip_place() -> void
-godot/scripts/sea_chart_view.gd:841 func _spot(pos: Vector2) -> Vector2
-godot/scripts/sea_chart_view.gd:851 func at_mouse(pos: Vector2) -> String
-godot/scripts/sea_chart_view.gd:882 func _unhandled_input(e: InputEvent) -> void
-godot/scripts/sea_chart_view.gd:901 func click(what: String) -> void
-godot/scripts/sea_chart_view.gd:911 func fly_to(at: Vector2) -> void
-godot/scripts/sea_chart_view.gd:917 func _fly(dt: float) -> void
+godot/scripts/sea_chart_view.gd:57 static func start(main_, field_) -> void
+godot/scripts/sea_chart_view.gd:71 static func can(yes: bool) -> void
+godot/scripts/sea_chart_view.gd:75 func _init() -> void
+godot/scripts/sea_chart_view.gd:81 func _ready() -> void
+godot/scripts/sea_chart_view.gd:87 func _exit_tree() -> void
+godot/scripts/sea_chart_view.gd:93 func graphics_changed(_what: Array) -> void
+godot/scripts/sea_chart_view.gd:98 func _bare(yes: bool) -> void
+godot/scripts/sea_chart_view.gd:107 func _process(_delta: float) -> void
+godot/scripts/sea_chart_view.gd:166 func _try() -> void
+godot/scripts/sea_chart_view.gd:183 func _try_over() -> void
+godot/scripts/sea_chart_view.gd:193 func _night() -> float
+godot/scripts/sea_chart_view.gd:197 func _shut() -> void
+godot/scripts/sea_chart_view.gd:203 func _cursor(hand: bool) -> void
+godot/scripts/sea_chart_view.gd:211 static func _c(a: Array) -> Color
+godot/scripts/sea_chart_view.gd:215 static func _v(a: Array) -> Vector3
+godot/scripts/sea_chart_view.gd:219 func _rect() -> Rect2
+godot/scripts/sea_chart_view.gd:224 func _font(which: String, spaced := 0) -> Font
+godot/scripts/sea_chart_view.gd:234 func _mat(shader: String, over_: int, more := {}) -> ShaderMaterial
+godot/scripts/sea_chart_view.gd:249 func _put(mesh: Mesh, mat: Material, at := Vector2.ZERO) -> MeshInstance3D
+godot/scripts/sea_chart_view.gd:259 func _flat(w: float, h: float) -> PlaneMesh
+godot/scripts/sea_chart_view.gd:265 func _build() -> void
+godot/scripts/sea_chart_view.gd:317 func _dots() -> Dictionary
+godot/scripts/sea_chart_view.gd:323 func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int) -> MultiMesh
+godot/scripts/sea_chart_view.gd:339 static func lines_mesh(list: Array) -> ArrayMesh
+godot/scripts/sea_chart_view.gd:373 func _winds() -> void
+godot/scripts/sea_chart_view.gd:390 func _isle(i: int) -> void
+godot/scripts/sea_chart_view.gd:413 func _label(text: String, font: String, high: float, over_: int, spaced := 0) -> Label3D
+godot/scripts/sea_chart_view.gd:433 func _waves() -> void
+godot/scripts/sea_chart_view.gd:460 static func _at(p: Vector2, size: Vector2) -> Transform3D
+godot/scripts/sea_chart_view.gd:465 func _ornaments() -> void
+godot/scripts/sea_chart_view.gd:504 func _lay(l: Label3D, at: Vector2, yaw: float, tall: float) -> void
+godot/scripts/sea_chart_view.gd:509 func _tall() -> float
+godot/scripts/sea_chart_view.gd:513 func _turn() -> void
+godot/scripts/sea_chart_view.gd:543 func _wide(l: Label3D) -> float
+godot/scripts/sea_chart_view.gd:548 func _place_names() -> void
+godot/scripts/sea_chart_view.gd:590 func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d: Vector2) -> Vector2
+godot/scripts/sea_chart_view.gd:614 func _see_towns() -> void
+godot/scripts/sea_chart_view.gd:659 func _paint_towns() -> void
+godot/scripts/sea_chart_view.gd:669 func _see_boats() -> void
+godot/scripts/sea_chart_view.gd:703 func _ship(id: String, b: Dictionary, at: Vector2, sea: bool) -> void
+godot/scripts/sea_chart_view.gd:717 func _off_quay(p: Vector2) -> Array
+godot/scripts/sea_chart_view.gd:727 func _sail(dt: float) -> void
+godot/scripts/sea_chart_view.gd:750 func _see_routes() -> void
+godot/scripts/sea_chart_view.gd:781 static func soft_line(way: PackedVector2Array) -> PackedVector2Array
+godot/scripts/sea_chart_view.gd:800 func _build_slip() -> void
+godot/scripts/sea_chart_view.gd:821 func _slip_line(to: Control, text: String, size: int, font := "Iit") -> void
+godot/scripts/sea_chart_view.gd:832 func _slip_place() -> void
+godot/scripts/sea_chart_view.gd:874 func _spot(pos: Vector2) -> Vector2
+godot/scripts/sea_chart_view.gd:884 func at_mouse(pos: Vector2) -> String
+godot/scripts/sea_chart_view.gd:915 func _unhandled_input(e: InputEvent) -> void
+godot/scripts/sea_chart_view.gd:934 func click(what: String) -> void
+godot/scripts/sea_chart_view.gd:944 func fly_to(at: Vector2) -> void
+godot/scripts/sea_chart_view.gd:950 func _fly(dt: float) -> void
 ```
 
 ## godot/scripts/sea_lanes.gd
@@ -8209,6 +8211,13 @@ godot/scripts/trades.gd:1059 static func soften(c: Color) -> Color
 godot/scripts/trades.gd:1067 static func key_colour(function: String) -> Color
 ```
 
+## godot/scripts/trodden.gd
+3.5 KB, 69 lines. GROUND5 (29 Dec 2026): where people walk on a piazza (the ways from stall to stall, the dirt round the stalls, the worn tracks to the well) as one small picture from above, painted by the graphics card
+```
+godot/scripts/trodden.gd:15 static func give(root: Node, m: ShaderMaterial, at: Vector2, tracks: PackedVector4Array, ways: PackedVector4Array) -> void
+godot/scripts/trodden.gd:63 static func reset() -> void
+```
+
 ## godot/scripts/upgrades.gd
 4.9 KB, 130 lines. M6: houses move up a level only when the player says so (rules only, no drawing).
 ```
@@ -8261,7 +8270,7 @@ godot/scripts/voyages.gd:249 static func words(boat: String, cargo: Dictionary, 
 ```
 
 ## godot/scripts/wakes.gd
-11.7 KB, 274 lines. T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
+11.9 KB, 277 lines. T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
 ```
 godot/scripts/wakes.gd:26 func _init(of: Sea) -> void
 godot/scripts/wakes.gd:33 static func on() -> bool
@@ -8276,8 +8285,8 @@ godot/scripts/wakes.gd:129 func _find() -> void
 godot/scripts/wakes.gd:150 func _follow(w: Dictionary, dt: float) -> void
 godot/scripts/wakes.gd:178 func _gap(w: Dictionary) -> float
 godot/scripts/wakes.gd:182 func _draw(w: Dictionary, seen: bool, fresh: bool) -> void
-godot/scripts/wakes.gd:230 func _look_numbers(w: Dictionary) -> void
-godot/scripts/wakes.gd:247 static func _strip() -> ArrayMesh
+godot/scripts/wakes.gd:233 func _look_numbers(w: Dictionary) -> void
+godot/scripts/wakes.gd:250 static func _strip() -> ArrayMesh
 ```
 
 ## godot/scripts/water_build.gd

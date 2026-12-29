@@ -1685,6 +1685,36 @@ What has no room is grey, and its tip says why. It never stops you from building
 Everything is built stone by stone with the stairs. A timber frame holds the arch until it is closed.
 Stairs with an arch cannot become a ramp: take the arch away first. Pots, lamp and shrine go while it is a ramp and come back with the steps.
 
+## v1.542 · A lighter sea
+The sea costs the graphics card less at High, and looks the same (SEA5).
+
+- The surface of the sea was made of very small triangles, down to a few dots wide on the screen. A graphics card works out every dot along their edges two or three times. From about 55 m up the triangles now grow with the distance, as fast as the waves allow, and from about 640 m, where no wave is raised any more, the sea is a few big flat squares.
+- Every dot of the sea asked up to 32 boats whether it lies under one of them. Now each triangle knows which boats are near, and that is almost always none.
+- The land is painted before the sea, so the water under the island is hidden and not worked out. This was built on 25 December and measured on Adam's PC, but had been left switched off (`data/less_painting.json`, `order`).
+- Close to the camera the sea is also worked out only once now, not twice.
+- Waves too short to be seen from where the camera is are skipped, white caps read a smaller copy of their picture, the look down to the sea floor takes only as many steps as the floor's map has squares, and the floor is worked out down to 17 m of water, where the last of it fades out, not to 20.
+- Pulling the camera back used to give the sea a small jolt at about 220 m. That is gone.
+- The numbers are in `data/water.json`, `rolling`, `mesh`: `near_at`, `even_at`, `flat`.
+- Measured on Adam's PC at High in the made town `late` (tests 046 and 050), the whole picture, before and after: usual height 43.4 to 41.1 ms, close by 36.4 to 32.1, beside the water 37.7 to 36.0, from 120 m 50.2 to 44.4, over open water 46.1 to 39.4, zoomed right out without the sea chart 53.8 to 26.3.
+
+## v1.543 · The sea chart comes without a stop
+- The first time you zoomed out to the sea chart, one picture took about 190 ms on your PC. The graphics card had to prepare the chart's drawing at that very moment.
+- The chart is now drawn once, unseen, while the game opens or a save loads. The first zoom out is as smooth as the later ones.
+- Nothing looks different, and nothing flashes when the game opens.
+- The long picture on the first way back in was not the chart. It came at the hour when the first people set out with their loads, and it comes with the chart switched off too.
+- Measured on Adam's PC (tests 043 and 051): the longest picture of the first zoom out went from 192 ms to 73 ms, as long as a zoom without the chart.
+
+## v1.544 · Lighter ground close by
+The ground costs the graphics card less at High, and looks the same (GROUND5).
+
+- Paving, lanes and piazzas: the depth between the stones was looked for in 10 to 28 steps at every dot, though the shift is only one or two dots on the screen. Now it takes as many steps as the shift needs, mostly two to four.
+- The paving is laid twice, turned against itself, so that it does not repeat. Every dot read the pictures of both. Now only the one that shows is read.
+- Every dot of a piazza asked up to 24 walkways and 6 worn tracks how far away they are. Now they are painted once into a small picture from above, and painted again only when something on the piazza changes (`scripts/trodden.gd`).
+- Open ground: the bumps of grass and of dry earth are read only where that kind shows, and what lies under a trodden way is not read at all. It saves only about a tenth of the reading, so little is to be expected from 60 m up.
+- With the soft dark in corners on, every dot is painted twice. The ground is now worked out only once from 10 m on. Before, that was from 30 m on, so close by everything was done twice. The number is in `data/less_painting.json`, `first_pass`, `ground_near`.
+- Measured on Adam's PC at High in the made town `late` (tests 048 and 049), the whole picture: close by 36.4 to 34.4 ms. From 60 m and 120 m up it brings nothing (42.8 and 42.9; 49.8 and 50.0).
+- After loading a town, the game is slower for up to a minute. It works out the day's walks and the boats' ways. Since v1.538 most of that is kept in the save. A save made by an older version still needs it once.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -9,3 +9,4 @@ Spiral stone stairs, and how steep any stairs are (ST3, and the steepness from S
 - Paths from the piers no longer run through your stairs to reach their foot: they go round.
 - A click on an edge now tries every steepness before it says there is no room.
 - Numbers: `data/stairs.json`, `shape`, `round` and `steep`. Rules: `scripts/stair_round.gd`; stones: `scripts/round_stone.gd`.
+- With pots, a lamp, a shrine and an arch (v1.541): the arch fits over steep, usual and gentle steps, always with 2.3 m or more for people's heads; around a post none of the four has room, and their pictures say so.

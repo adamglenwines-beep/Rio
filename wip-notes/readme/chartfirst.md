@@ -2,3 +2,4 @@
 - The chart is now drawn once, unseen, while the game opens or a save loads. The first zoom out is as smooth as the later ones.
 - Nothing looks different, and nothing flashes when the game opens.
 - The long picture on the first way back in was not the chart. It came at the hour when the first people set out with their loads, and it comes with the chart switched off too.
+- Measured on Adam's PC (tests 043 and 051): the longest picture of the first zoom out went from 192 ms to 73 ms, as long as a zoom without the chart.
