@@ -30,7 +30,7 @@ func run(m_) -> void:
 	var start := Records.today
 	var frames := 0
 	var most := 0
-	while frames < 60000 and (Records.today <= start or Records.today == start + 1 and Coin.clock < day * float(QA.arg("to", "0.86"))):
+	while frames < int(QA.arg("frames", "60000")) and (Records.today <= start or Records.today == start + 1 and Coin.clock < day * float(QA.arg("to", "0.86"))):
 		await m.get_tree().process_frame
 		frames += 1
 		var all := _drawn()
@@ -117,6 +117,7 @@ func _drawn() -> Array:
 
 func _look(all: Array, now: float) -> void:
 	var grid := {}
+	all = all.filter(func(e): return not _indoors(e[1]))      # (at the start of their way they stand in the middle of their own house: nobody sees them there)
 	for e in all:
 		(grid.get_or_add(Vector2i((e[1] as Vector2).floor()), []) as Array).append(e)
 	for e in all:
@@ -139,6 +140,20 @@ func _look(all: Array, now: float) -> void:
 		if now - float(pairs[k][3]) > 0.5 or now < float(pairs[k][3]):
 			_over(k)
 			pairs.erase(k)
+
+
+var _houses := {}                      # 8 m squares -> outlines
+func _indoors(p: Vector2) -> bool:
+	if _houses.is_empty():
+		for h in f.plots.houses:
+			var poly := PackedVector2Array(h.poly)
+			var box := Rect2(poly[0], Vector2.ZERO)
+			for q in poly:
+				box = box.expand(q)
+			for x in range(floori(box.position.x / 8.0), floori(box.end.x / 8.0) + 1):
+				for z in range(floori(box.position.y / 8.0), floori(box.end.y / 8.0) + 1):
+					(_houses.get_or_add(Vector2i(x, z), []) as Array).append(poly)
+	return (_houses.get(Vector2i((p / 8.0).floor()), []) as Array).any(func(poly): return Geometry2D.is_point_in_polygon(p, poly))
 
 
 func _over(k: String) -> void:

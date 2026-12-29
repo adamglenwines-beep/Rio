@@ -130,9 +130,8 @@ var _group := []                       # [the picture, the town, Abreast.places]
 func _in_group(T: Dictionary, carrier: String, left: float, child: bool) -> Array:
 	var now := Engine.get_process_frames()
 	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T):
-		_group = [now, T, Abreast.places([T.get("loads", []), T.get("returns", [])])]
-	var C: Dictionary = cfg.get("abreast", {})
-	return Abreast.spot(int(_group[2].get([carrier, left], 1 if child else 0)), float(cfg.get("child_behind_m", 0.9)), float(C.get("side_m", 0.65)))
+		_group = [now, T, Abreast.places([T.get("loads", []), T.get("returns", [])], func(a: float, b: float) -> float: return (NewTime.real_at(b) - NewTime.real_at(a)) * Movers.speed_of("people"), cfg)]
+	return Abreast.spot(int(_group[2].get([carrier, left], 1 if child else 0)), float(cfg.child_behind_m), float(cfg.abreast.side_m))
 
 
 ## Where he is at that hour: {"at", "w"}. RC3: where on the way, which way he faces and how far he has walked, for the figure.
