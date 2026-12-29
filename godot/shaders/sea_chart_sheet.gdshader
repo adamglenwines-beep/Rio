@@ -24,7 +24,7 @@ void fragment() {
 	float d = min(m.x, m.y);                       // metres inside the frame's inner line
 	float px = max(length(dFdx(at)), length(dFdy(at))) * 0.75;
 	// the edge of the paper, a little uneven
-	float torn = (nz(at * 0.011) - 0.5) * 7.0 + (nz(at * 0.05) - 0.5) * 2.5;
+	float torn = (nz(at * 0.0021) - 0.5) * 9.0 + (nz(at * 0.013) - 0.5) * 2.2;
 	float on = smoothstep(-px, px, d + margin + torn);
 	vec3 wood = table * (0.75 + 0.5 * nz(vec2(at.x * 0.0011, at.y * 0.013)));
 	wood *= 1.0 - 0.6 * exp(-max(-(d + margin), 0.0) * 0.035) * step(d + margin, 0.0);     // the paper's shadow on it

@@ -105,6 +105,9 @@ static func card(b: Dictionary, names: Dictionary) -> Dictionary:
 	var r: Dictionary = b.row
 	var from := str(names.get(int(b.town), "?"))
 	var out := {"title": str(b.kind).capitalize(), "way": "", "good": str(r.good), "n": str(r.n), "when": str(r.sub)}
+	if out.n == "0":                                           # on its way to fetch it
+		out.good = ""
+		out.n = str(cfg.card.empty)
 	match str(r.job):
 		"route":
 			out.way = "%s → %s" % [from, str(r.title)]

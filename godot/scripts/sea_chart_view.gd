@@ -47,7 +47,8 @@ var _then := 0                            # the real clock at the last picture (
 var _look := 0.0
 var _look_towns := 0.0
 var _warm := 0
-var _yaw := INF
+var _yaw := INF                           # how the names were last laid out: turned so far, and so tall
+var _tall_was := 1.0
 var _hand := false
 
 
@@ -280,7 +281,7 @@ func _dots() -> Dictionary:
 
 
 ## Many small drawings from one picture (shaders/sea_chart_sign.gdshader).
-func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int, turns := true) -> MultiMesh:
+func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -291,8 +292,7 @@ func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int, turns :=
 	mi.material_override = _mat("sign", over_, {"pic": load(DIR + picture + ".png"), "cells": cells, "foot": foot})
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_vp.add_child(mi)
-	if turns:
-		_mats.append(mi.material_override)
+	_mats.append(mi.material_override)
 	return mm
 
 
@@ -409,7 +409,7 @@ func _waves() -> void:
 			return Island.which(q.x, q.y) >= 0 and Island.coast(q.x, q.y) > -20.0):
 			continue
 		put.append(p)
-	var mm := _signs("waves", Vector2(4, 2), Vector2(0.5, 0.5), 2, false)
+	var mm := _signs("waves", Vector2(4, 2), Vector2(0.5, 0.5), 2)
 	mm.instance_count = put.size()
 	for i in put.size():
 		var s := float(W.size) * rng.randf_range(0.85, 1.2)
@@ -488,8 +488,9 @@ func _turn() -> void:
 		o.label.visible = known > 0.5
 		o.dark.visible = known < 0.5
 		o.dark2.visible = known < 0.5
-	if absf(angle_difference(_yaw, yaw)) > 0.12 or is_inf(_yaw):
+	if is_inf(_yaw) or absf(angle_difference(_yaw, yaw)) > 0.12 or absf(_tall_was - tall) > 0.08:
 		_yaw = yaw
+		_tall_was = tall
 		_place_names()
 	for nm in _isles:
 		var o: Dictionary = _isles[nm]
@@ -497,7 +498,7 @@ func _turn() -> void:
 		_lay(o.dark, o.s.at, yaw, tall)
 		_lay(o.dark2, o.s.at + Rules.seen_from(yaw, 0.0, 19.0 * tall), yaw, tall)
 	for t in towns:
-		_lay(t.label, t.at + Rules.seen_from(yaw, t.place.x, t.place.y * tall), yaw, tall)
+		_lay(t.label, t.at + Rules.seen_from(yaw, t.place.x, t.place.y), yaw, tall)
 
 
 func _wide(l: Label3D) -> float:
@@ -507,18 +508,25 @@ func _wide(l: Label3D) -> float:
 ## Each name finds its place beside its island or town: where it covers no land, no drawing and no other name. Boxes are as he sees them, in metres.
 func _place_names() -> void:
 	var yaw := _yaw
+	var k := _tall_was
 	var r := Vector2(cos(yaw), -sin(yaw))
 	var d := Vector2(sin(yaw), cos(yaw))
 	var seen := func(p: Vector2) -> Vector2: return Vector2(p.dot(r), p.dot(d))
 	var taken: Array = []
 	for t in towns:
 		var c: Vector2 = seen.call(t.at)
-		taken.append(Rect2(c.x - t.half, c.y - t.tall, t.half * 2.0, t.tall + 10.0))
+		taken.append(Rect2(c.x - t.half, c.y - t.tall * k, t.half * 2.0, t.tall * k + 10.0))
+	for nm in _isles:
+		if _isles[nm].known < 0.5:
+			var c: Vector2 = seen.call(_isles[nm].s.at)
+			var w := _wide(_isles[nm].dark)
+			taken.append(Rect2(c.x - w * 0.5, c.y - 14.0 * k, w, 42.0 * k))
 	for t in towns:
 		var w := _wide(t.label)
-		var h := float(Rules.cfg.towns.name)
+		var h := float(Rules.cfg.towns.name) * k
+		var up: float = t.tall * k
 		var c: Vector2 = seen.call(t.at)
-		t["place"] = _best(c, [Vector2(t.half + 6.0 + w * 0.5, -t.tall * 0.32), Vector2(-t.half - 6.0 - w * 0.5, -t.tall * 0.32), Vector2(0.0, 14.0 + h * 0.5), Vector2(0.0, -t.tall - h * 0.6),
+		t["place"] = _best(c, [Vector2(t.half + 6.0 + w * 0.5, -up * 0.32), Vector2(-t.half - 6.0 - w * 0.5, -up * 0.32), Vector2(0.0, 14.0 + h * 0.5), Vector2(0.0, -up - h * 0.6),
 			Vector2(t.half * 0.7 + w * 0.5, 12.0 + h * 0.4), Vector2(-t.half * 0.7 - w * 0.5, 12.0 + h * 0.4)], Vector2(w, h * 0.9), taken, r, d) - c
 	for nm in _isles:
 		var o: Dictionary = _isles[nm]
@@ -533,9 +541,10 @@ func _place_names() -> void:
 			hi = Vector2.ONE * 60.0
 		var c: Vector2 = seen.call(o.s.at)
 		var w := _wide(o.label)
-		var h := float(Rules.cfg.isles.name)
+		var h := float(Rules.cfg.isles.name) * k
 		var m := (lo + hi) * 0.5
-		var to := _best(c, [Vector2(m.x, hi.y + h * 1.15), Vector2(m.x, lo.y - h * 1.0), Vector2(hi.x + w * 0.5 + 22.0, m.y), Vector2(lo.x - w * 0.5 - 22.0, m.y), Vector2(hi.x + w * 0.4, hi.y), Vector2(lo.x - w * 0.4, hi.y)], Vector2(w, h * 0.9), taken, r, d)
+		var to := _best(c, [Vector2(m.x, hi.y + h), Vector2(m.x, lo.y - h * 0.9), Vector2(hi.x + w * 0.5 + 22.0, m.y), Vector2(lo.x - w * 0.5 - 22.0, m.y), Vector2(hi.x, hi.y + h * 0.6), Vector2(lo.x, hi.y + h * 0.6),
+			Vector2(hi.x, lo.y - h * 0.4), Vector2(lo.x, lo.y - h * 0.4), Vector2(m.x, hi.y + h * 2.1)], Vector2(w, h * 0.9), taken, r, d)
 		o["place"] = r * to.x + d * to.y
 
 
@@ -553,7 +562,7 @@ func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d:
 			bad += 1.0 if Island.which(p.x, p.y) >= 0 and Island.coast(p.x, p.y) > -3.0 else 0.0
 			bad += 0.0 if sheet.has_point(p) else 2.0
 		for t in taken:
-			bad += 9.0 if (t as Rect2).grow(3.0).intersects(box) else 0.0
+			bad += 30.0 if (t as Rect2).grow(3.0).intersects(box) else 0.0
 		if bad < least:
 			least = bad
 			best = m
@@ -569,10 +578,11 @@ func _see_towns() -> void:
 	var at := {}
 	var n := {}
 	for h in f.plots.houses:
-		if not Play.homes.is_empty() and int(Play.homes.get(Play.plot_id(h), 0)) <= 0:
-			continue
-		var t := int(h.get("town", 0))
-		at[t] = at.get(t, Vector2.ZERO) + (h.at as Vector2)
+		var pid := Play.plot_id(h)
+		if h.kind == "annex" or int(Play.homes.get(pid, 0)) <= 0:
+			continue                                           # nobody lives there: no house yet
+		var t := int(Play.home_town.get(pid, 0))
+		at[t] = at.get(t, Vector2.ZERO) + (h.m as Vector2)
 		n[t] = int(n.get(t, 0)) + 1
 	var list := []
 	for t in names:
@@ -852,10 +862,11 @@ func at_mouse(pos: Vector2) -> String:
 	var dn := Rules.seen_from(cam.cur_yaw, 0.0, 1.0)
 	for t in towns:
 		var q: Vector2 = p - t.at
-		var u := Vector2(q.dot(r), q.dot(dn) / _tall())
+		var u := Vector2(q.dot(r), q.dot(dn))
 		var w := _wide(t.label)
-		var h := float(Rules.cfg.towns.name)
-		if Rect2(-t.half, -t.tall, t.half * 2.0, t.tall + 8.0).grow(6.0).has_point(u) or Rect2(t.place - Vector2(w, h) * 0.5, Vector2(w, h)).has_point(u):
+		var h := float(Rules.cfg.towns.name) * _tall()
+		var up: float = t.tall * _tall()
+		if Rect2(-t.half, -up, t.half * 2.0, up + 8.0).grow(6.0).has_point(u) or Rect2(t.place - Vector2(w, h) * 0.5, Vector2(w, h)).has_point(u):
 			return "town %d" % int(t.id)
 	return ""
 

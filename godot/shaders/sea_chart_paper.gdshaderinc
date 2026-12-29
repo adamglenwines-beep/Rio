@@ -13,8 +13,8 @@ vec3 paper_at(vec2 p) {
 	float grain = nz(vec2(p.x * 0.023 + p.y * 0.004, p.y * 0.0051)) * 0.4 + nz(p.yx * 0.0137 + 0.21) * 0.6;      // (turned and at odd sizes: no repeat is seen)
 	vec3 c = paper * (0.975 + 0.07 * (cloud - 0.5) + 0.035 * (grain - 0.5));
 	// brown spots of age, here and there
-	float spot = smoothstep(0.62, 1.0, nz(p * 0.0023 + 0.37)) * smoothstep(0.35, 0.8, nz(p.yx * 0.00093 + 0.71));
-	c = mix(c, c * vec3(0.92, 0.83, 0.68), spot * 0.42);
+	float spot = smoothstep(0.40, 1.15, nz(p * 0.0017 + 0.37)) * smoothstep(0.35, 0.8, nz(p.yx * 0.00093 + 0.71));
+	c = mix(c, c * vec3(0.92, 0.83, 0.68), spot * 0.5);
 	// it was folded: three folds across, one along
 	vec2 q = (p - rect.xy) / rect.zw;
 	vec2 f = abs(fract(vec2(q.x * 4.0, q.y * 2.0) + 0.5) - 0.5) * rect.zw / vec2(4.0, 2.0);
