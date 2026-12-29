@@ -151,6 +151,13 @@ func _run() -> void:
 	_done(ld)
 	eq([_rows(other, 8.0), _rows(crew, 8.0)], [["Carried fish to the fish stall."], []], "each has their own day")
 	f.boats.out = {}
+	# a man with a rod: his fish lies at the shore, not at a boat
+	P = OneDay.by_name(f, 0, "p1:b:2#rod", 9.0, 9.5)
+	ld = _ld("p1:b:2#rod", "land:b:2#rod", "stall:0", 9.0, 9.5, [[1, 6, "fish"]])
+	_done(ld)
+	T.returns = [{"who": "person", "carrier": "p1:b:2#rod", "from": "stall:0", "to": "land:b:2#rod", "left": 9.5, "arrive": 10.0, "n": 0}]
+	eq(_says(P, 9.7), "Going back to the shore with empty hands.", "back to where he fishes")
+	T.returns = []
 	# the walks of a house
 	f.plots.houses = [{"id": "c:3", "m": Vector2(5, 5), "town": 0}, {"id": "b:2", "m": Vector2(50, 5), "town": 0}]
 	f.services = [{"kind": "fish_stall", "at": Vector2(30, 5)}]

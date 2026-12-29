@@ -638,13 +638,20 @@ func _camera(dt: float) -> void:
 	_pitch_v = _k[5]
 	_arm = _k[6]
 	_arm_v = _k[7]
+	if not _glide.is_empty() and R.inside(_eye([_aim, 0, _yaw, 0, _pitch, 0, _arm]), 0.12):   # (on its way there: the place it goes to is in the open as well)
+		var e := R.open_by(_aim, _yaw, _pitch, _arm, 0.15)
+		_pitch = e[0]
+		_arm = e[1]
+		_pitch_v = 0.0
+		_arm_v = 0.0
 	var aim := _aim
 	var yaw := _yaw
 	var pitch := _pitch
 	var arm := _arm
 	if not _glide.is_empty():
 		_glide.t += dt
-		var u := smoothstep(0.0, 1.0, float(_glide.t) / float(_glide.s))
+		var u := clampf(float(_glide.t) / float(_glide.s), 0.0, 1.0)
+		u = u * u * u * (u * (u * 6.0 - 15.0) + 10.0)            # (it comes to rest softly)
 		aim = (_glide.aim as Vector3).lerp(aim, u)
 		yaw = float(_glide.yaw) + wrapf(yaw - float(_glide.yaw), -PI, PI) * u
 		pitch = maxf(deg_to_rad(-85.0), lerpf(float(_glide.pitch), pitch, u) - sin(u * PI) * deg_to_rad(35.0) * float(_glide.lift))

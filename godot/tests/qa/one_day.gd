@@ -140,6 +140,8 @@ func run(m) -> void:
 		if P.by == "name":
 			for ld in LiveFish.towns[P.tid].loads:
 				if str(ld.carrier) == P.id: legs[ld.id] = [ld, Records.today]
+		if QA.arg("frames_at") != "" and absf(hour - float(QA.arg("frames_at"))) < 0.012:
+			print("DAY1 F %.4f eye %s at %s aim %s yaw %.1f pitch %.1f arm %.2f | shown %.1f %.1f %.2f glide %s" % [hour, m.cam.global_position, V._at, V._aim, rad_to_deg(V._yaw), rad_to_deg(V._pitch), V._arm, rad_to_deg(m.cam.cur_yaw), rad_to_deg(m.cam.cur_pitch), m.cam.cur_dist, str(V._glide.get("t", "-"))])
 		# the camera
 		var eye: Vector3 = m.cam.global_position
 		var e2 := Vector2(eye.x, eye.z)

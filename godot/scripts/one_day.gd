@@ -263,7 +263,7 @@ static func _named(f, P: Dictionary, hour: float) -> Dictionary:
 		out.at = "home:" + P.hid
 		return out
 	out.at = at if at != "" else null
-	out.does = "wait_boat" if at.begins_with("land:") and P.crew != "others" and place(f, at, P.tid, P) == str(RealCarry.cfg.card.landing) else "wait_land" if at.begins_with("land:") and P.crew == "others" else "wait"
+	out.does = "wait_boat" if at.begins_with("land:") and P.crew != "others" and not at.ends_with("#rod") and place(f, at, P.tid, P) == str(RealCarry.cfg.card.landing) else "wait_land" if at.begins_with("land:") and P.crew == "others" else "wait"
 	out.words = {"{place}": place(f, at, P.tid, P)} if at != "" else {}
 	if at == "":
 		out.does = "done"
@@ -346,6 +346,8 @@ static func _boat(f, P: Dictionary) -> Dictionary:
 
 ## What a place of the live rules is called ("(placeholder)" and the like are for whoever builds the game).
 static func place(f, key: String, tid: int, P := {}) -> String:
+	if key.begins_with("land:") and key.ends_with("#rod"):     # (his fish lies where he stands)
+		return str(cfg.shore)
 	if key.begins_with("land:") and str(P.get("crew", "")) == "others":   # (their boat is at sea: it is not "the boat" they go to)
 		return str(cfg.landing)
 	return str(f._carry_place(key, tid)).get_slice(" (", 0)
