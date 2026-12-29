@@ -146,6 +146,7 @@ func _print() -> void:
 	_check(book._told.visible, "it says that it is being written")
 	_check(await _until(func(): return book._writer == null, 60000), "it is written")
 	var at: String = book._folder
+	_check(at.begins_with(ProjectSettings.globalize_path("user://books")), "it lies in the game's own folder")
 	_check(at != "" and FileAccess.file_exists(at), "there it lies: " + at)
 	_check(at.get_file().begins_with("The book of") and at.get_file().ends_with(".pdf"), "its name")
 	await _shot("told")

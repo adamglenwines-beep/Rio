@@ -7,6 +7,7 @@ extends Control
 const Rules := preload("res://scripts/sea_chart_rules.gd")
 const Art := preload("res://scripts/book_art.gd")
 const Pdf := preload("res://scripts/book_pdf.gd")
+const BOOKS := "user://books"              # where the copies to print go
 
 var ui                                   # GameUI
 var f                                    # the field
@@ -519,17 +520,13 @@ static func to_print(tid: int) -> Dictionary:
 	return B
 
 
-## A copy to print: written beside the game, into the player's documents.
+## A copy to print: written on another processor, into the game's own folder (user://books: the game writes nowhere else). The page says where it lies, and a click there opens the folder.
 func _write_book() -> void:
 	if _writer != null:
 		return
 	var W: Dictionary = TownBook.cfg.printed.words
 	var B := to_print(town)
-	var dirs := []
-	var docs := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
-	if docs != "":
-		dirs.append(docs.path_join(str(W.folder)))
-	dirs.append(ProjectSettings.globalize_path("user://books"))
+	var dirs := [ProjectSettings.globalize_path(BOOKS)]
 	_halt = [false]
 	_where = [""]
 	_folder = ""
@@ -546,7 +543,7 @@ func _written() -> void:
 		return
 	var at: String = _where[0]
 	if at == "":
-		_say(str(W.failed).format({"where": OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)}), "")
+		_say(str(W.failed).format({"where": ProjectSettings.globalize_path(BOOKS)}), "")
 		return
 	_folder = at
 	_say(str(W.saved).format({"where": "%s  ›  %s  ›  %s" % [at.get_base_dir().get_base_dir().get_file(), at.get_base_dir().get_file(), at.get_file()]}), at + "\n" + str(W.show))

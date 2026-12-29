@@ -99,6 +99,8 @@ static func box_of(n: Node3D) -> AABB:
 		var c: Node = todo.pop_back()
 		todo.append_array(c.get_children())
 		if c is MeshInstance3D and c.mesh != null and c.visible:
+			if c.mesh.get_aabb().size.length() < 0.01:             # (a mesh with nothing in it)
+				continue
 			var b: AABB = c.global_transform * c.mesh.get_aabb()
 			out = b if first else out.merge(b)
 			first = false
@@ -308,8 +310,9 @@ static func subject(field, tid: int, what: String, at) -> Dictionary:
 				var S := _box(b)
 				if Towns.has_piazza(id):
 					S = _spot(field, at, 9.0, 4.0)
-				elif not ways.is_empty() and id != "pier" and id != "dock" and id != "quay" and ways.has("face"):
-					S["front"] = ((ways.face as Vector2) - at).normalized() if ways.face is Vector2 else Vector2.ZERO
+				elif TownBook.cfg.churches.has(id):            # (its door's side)
+					var yaw := PlotField.svc_yaw(ways)
+					S["front"] = PlotField.door_dir(id, yaw if not is_nan(yaw) else int(ways.get("turn", 0)) * PI * 0.5)
 				return S
 		return {}
 	return {}

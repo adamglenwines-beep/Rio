@@ -76,17 +76,23 @@ static func judge(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> Array:
 	var k := h * 0.5 / tan(deg_to_rad(float(V.lens)) * 0.5)
 	var seen := 0.0
 	var sum := 0.0
+	var there := 0.0
 	for p in V.points:
 		sum += p[1]
 		var q: Vector3 = b * (p[0] - V.eye)
 		var x := int(w * 0.5 + q.x / -q.z * k)
 		var y := int(h * 0.5 - q.y / -q.z * k)
 		if q.z < -0.5 and x >= 0 and y >= 0 and x < w and y < h:
-			if 1.0 / (1.0 / float(V.far) + raw.decode_float(from + (y * w + x) * 4) * a) > -q.z - (6.0 if V.town else 2.5):
+			var z := 1.0 / (1.0 / float(V.far) + raw.decode_float(from + (y * w + x) * 4) * a)
+			if z > -q.z - (6.0 if V.town else 2.5):
 				seen += p[1]
+				if z < -q.z + maxf(8.0, off * 0.5):
+					there += p[1]
 	seen /= maxf(sum, 0.01)
 	if seen < float(V.seen) * float(C.as_told):
 		return ["only %d%% of it is seen, not %d%%" % [seen * 100.0, V.seen * 100.0], 0.0]
+	if there < sum * float(C.there):
+		return ["there is nothing there", 0.0]
 	return ["", 1.0 + seen - 0.9 * some / all]
 
 
