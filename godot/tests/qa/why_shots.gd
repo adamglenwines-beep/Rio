@@ -63,14 +63,20 @@ func _top(name: String, id: String) -> void:
 
 
 func _frames(n: int) -> void:
+	var was := Growth.speed
+	Growth.speed = "paused"                                  # (the hours go by between the pictures, never while one is made)
 	for i in n:
 		await m.get_tree().process_frame
+	Growth.speed = was
 
 
 func _snap(name: String) -> void:
+	var was := Growth.speed
+	Growth.speed = "paused"
 	m.get_viewport().disable_3d = false
 	await QA.snap(m, "%s/%s.png" % [out, name], 6)
 	m.get_viewport().disable_3d = true
+	Growth.speed = was
 	print("Why shots: %s" % name)
 
 
@@ -78,7 +84,6 @@ func _small() -> void:
 	var T = SMALL.new()
 	T.f = f
 	T.fs = SMALL.start(m)
-	Growth.speed = "paused"
 	m.sun_follows = false
 	m._set_time(10.0)
 	var fs = T.fs
