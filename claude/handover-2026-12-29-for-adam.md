@@ -109,6 +109,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Side by side (PAIR1):** early in the morning, look at a fisherman and his child on the way down to their boat; at 7 to 9 in a lane near the stalls.
 - **The hills come ready-made (BAKE1):** open a town and take the Cart road tool at once: the colours should be there without a wait.
 - **More kinds of food (FOOD1):** open the card of a fishing house: two or three kinds in the row Food. In a rich old town it can take up to two weeks, because the full larders are eaten first.
+- **Borgo as a program (EXE1):** download the zip from <https://github.com/adamglenwines-beep/Rio/releases/latest>, right-click it, "Extract All...", open the folder `Borgo`, double-click `Borgo`. The first time Windows asks: "More info", "Run anyway". Your towns are the same ones.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -242,6 +243,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FIRST1:** a number that is not known yet is an empty place for a moment, not a dash. On the Map the old arrows stay until the new ones are ready. How much is worked out in each picture: `picture_ms` in `data/track.json` and `data/cart_roads.json`.
 - **BAKE1:** after a change to the ground of an island, or to smooth, land, grade or cross in `data/cart_roads.json`: run `tools/bake_hills.gd` once, or a test fails. If a file does not fit, the game works the hill out itself.
 - **FOOD1:** Adam chose A: no higher upkeep, no change to tax. In the test game about 27 coin a day are left over from day 80, three weeks earlier than before; the coin check passes just inside its old limits.
+- **EXE1:** to make the program again from any version: on GitHub, Actions, Program, "Run workflow"; or double-click `make-borgo.cmd` in the Rio folder. The project keeps its name "Borgo Godot Test", because the folder of the saves is called after it.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -500,6 +502,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.555 | PAIR1 | Opus 5.6, medium | 20 / 165 | 3.0 | 1 | **366,000** |
 | v1.556 | BAKE1 | Opus 5.6, medium | 6 / 54 | 1.0 | 1 | 249,000 |
 | v1.557 | FOOD1 | Opus 5.6, medium | 8 / 67 | 1.2 | 1 | **274,000** |
+| v1.558 | EXE1 | Opus 5.6, medium | 10 / 84 | 1.4 | 1 | **278,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
