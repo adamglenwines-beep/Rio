@@ -492,6 +492,11 @@ func marks() -> Array:
 	return Fills.around.map(func(m): return ["round", m.at, m.floors, m.steps, m.fill])
 
 
+## FPS2: all that y_at looks at, to see whether it is another one.
+func stands() -> Array:
+	return [_flat, _steps]
+
+
 ## How high somebody stands here who would stand at y without it.
 func y_at(p: Vector2, y: float) -> float:
 	for F in _flat:

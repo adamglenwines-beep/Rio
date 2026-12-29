@@ -1,5 +1,5 @@
-AT='/home/user/wt/waterview'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-waterview'
-LIMIT=3540
+AT='/home/user/wt/light-house'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light-house'
+LIMIT=900
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3500' '/tmp/claude-0/s/694582732614/scratchpad/waterview/play2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/waterview/run/play2.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '900' '/tmp/claude-0/s/694582732614/scratchpad/light-house/dumpold.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light-house/dumpold.sh' '/tmp/claude-0/s/694582732614/scratchpad/light-house/out')
