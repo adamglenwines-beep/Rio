@@ -93,9 +93,16 @@ static func kinds_of(x: GeometryInstance3D) -> Array:
 		var mat: Material = x.material_override
 		if mat == null and x is MeshInstance3D: mat = x.get_surface_override_material(i)
 		if mat == null: mat = mesh.surface_get_material(i)
-		var own := not mesh is ArrayMesh
-		var form := str(mesh.surface_get_format(i) & FORM if not own else 0x17)     # (a box, a ball, a sheet of the engine's own)
-		var sort: int = Mesh.PRIMITIVE_TRIANGLES if own else mesh.surface_get_primitive_type(i)
+		var bits := 0x17                                          # (a box, a ball, a sheet of the engine's own)
+		var sort: int = Mesh.PRIMITIVE_TRIANGLES
+		if mesh is ArrayMesh:
+			bits = mesh.surface_get_format(i) & FORM
+			sort = mesh.surface_get_primitive_type(i)
+		elif mesh is ImmediateMesh:
+			var S := RenderingServer.mesh_get_surface(mesh.get_rid(), i)
+			bits = int(S.get("format", 0x17)) & FORM
+			sort = int(S.get("primitive", sort))
+		var form := str(bits)
 		for m in [mat, x.material_overlay]:
 			while m != null or (m == mat and mat == null):
 				var k := "%s | %s | %d" % [sig(m), form, sort]

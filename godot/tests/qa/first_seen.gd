@@ -5,6 +5,8 @@ extends RefCounted
 ##   --every=4                             "play" draws only every fourth picture (a computer without a graphics card)
 ##   --parts=tools,cards,tour,chart,play   what is done, in this order (all)     --days=2 --speed=fastest   for the part "play"
 ##   --parts=watch                         only looks on, beside another script (--freshstart --freshlook)
+## Without a graphics card (--headless, or --kinds in a window): it looks at every new thing instead and says which are of a kind that is neither there at the opening nor on the list of
+## data/first_draw.json: those would hold the picture up (tools/run/first_seen.sh, the check for a release).
 ## Of the five numbers the first four hold the picture up: canvas (panels and signs), mesh, surface (made as a thing comes into the scene), draw (made in the
 ## middle of the drawing). The fifth, special, is made on other threads and holds nothing up.
 const QA := preload("res://tests/qa/qa.gd")
@@ -28,14 +30,18 @@ func run(main) -> void:
 	FreezeLog.ready(); FreezeLog.on = true
 	if QA.arg("scale") != "":
 		root.scaling_3d_scale = float(QA.arg("scale"))
+	flat = DisplayServer.get_name() == "headless" or QA.has("kinds")
+	if flat:
+		_start_flat()
 	was = count()
 	print("First seen: before the first picture: %s, %d ms since the start" % [was, Time.get_ticks_msec()])
 	last = Time.get_ticks_usec()
 	RenderingServer.frame_pre_draw.connect(func(): pre = Time.get_ticks_usec())
-	RenderingServer.frame_post_draw.connect(picture)
+	if not flat: RenderingServer.frame_post_draw.connect(picture)
 	var parts := QA.arg("parts", "tools,cards,tour,chart,play").split(",")
 	if "watch" in parts:
 		doing = "play"
+		if flat: tree.root.tree_exiting.connect(report)
 		return
 	PlotField.spread = true
 	MoversView.on = true
@@ -83,7 +89,51 @@ func picture() -> void:
 var _scanned := ""
 
 
+# ---------------------------------------------------------------- without a graphics card: only the kinds
+
+var flat := false
+var _new := []                                                 # [when it came, the thing]
+var _looks := 0
+var listed := {}
+var missing := {}
+
+
+func _start_flat() -> void:
+	FirstDraw.ready()
+	for k in FirstDraw.cfg.kinds: listed[k] = true
+	tree.node_added.connect(func(x: Node):
+		if x is GeometryInstance3D: _new.append([_looks, x]))
+	tree.process_frame.connect(_look_flat)
+
+
+func _look_flat() -> void:
+	_looks += 1
+	var some := []
+	while not _new.is_empty() and _new[0][0] < _looks - 1:
+		some.append(_new.pop_front()[1])
+	if _looks % 200 == 5:                                      # (and all of them now and then: a material can change)
+		var todo: Array = [root]
+		while not todo.is_empty():
+			var x: Node = todo.pop_back()
+			todo.append_array(x.get_children())
+			if x is GeometryInstance3D: some.append(x)
+	for x in some:
+		if not is_instance_valid(x) or not x.is_inside_tree(): continue
+		for k in FirstDraw.kinds_of(x):
+			if known.has(k): continue
+			known[k] = true
+			print("First seen: kind %s" % k)
+			if _looks > 5 and not listed.has(k):
+				missing[k] = true
+				print("First seen: NOT ON THE LIST [%s, %.0f s]: %s | %s" % [doing, Coin.clock, k, String(x.get_path()).right(90)])
+
+
 func report() -> void:
+	if flat:
+		var gone: Array = FirstDraw.cfg.kinds.filter(func(k): return FirstDraw.sample(k) == null)
+		for k in gone: print("First seen: on the list, but no longer in the game: %s" % k)
+		print("First seen: %s: %d kinds seen, %d on the list, %d would hold the picture up" % ["PASS" if missing.is_empty() and gone.is_empty() else "FAIL", known.size(), listed.size(), missing.size()])
+		return
 	print("First seen: in all: pictures, canvas, mesh, surface, draw, special")
 	for k in sums:
 		print("First seen: sum %-12s %s" % [k, sums[k]])
@@ -162,7 +212,7 @@ func tools() -> void:
 		await pics(2)
 	for id in gu.bar_items:
 		doing = "tools: bar " + str(id)
-		var b: Control = gu.bar_items[id].button
+		var b: Control = gu.bar_items[id] if gu.bar_items[id] is Control else gu.bar_items[id].button
 		await mouse(b.get_global_rect().get_center())
 		await tree.create_timer(0.6).timeout
 		await pics(3)
