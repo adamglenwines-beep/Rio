@@ -118,8 +118,8 @@ func _process(_delta: float) -> void:
 		_try_over()
 	if _warm < int(Rules.cfg.warm) and not full:
 		_warm += 1
-	if _vp == null and switched and _warm >= int(Rules.cfg.warm):
-		_build()                                               # now, while the game has just opened (or as he switches it on): later it would be a hitch in his first zoom out
+	if _vp == null and switched and _warm >= int(Rules.cfg.try.after):
+		_build()                                               # with the first pictures of the town, which are long ones anyway (or as he switches it on): later it would be a hitch in his first zoom out
 		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		if not is_on and share == 0.0:
 			_try()
