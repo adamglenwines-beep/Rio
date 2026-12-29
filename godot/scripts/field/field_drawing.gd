@@ -460,6 +460,7 @@ func _draw_preview() -> void:
 		ramps().preview(mb)
 		stairs().preview(mb)                                     # N5
 	gaps().preview(mb)                                        # N14, N15
+	decor().preview()                                         # DECO1
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
