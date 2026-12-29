@@ -150,18 +150,22 @@ func out(aim: Vector3, yaw: float, pitch: float, far: float) -> float:
 	return far
 
 
-## The view nearest to this one whose camera stands in the open: [how steep, how far off]: steeper, nearer or further, whichever is the shortest way.
-func open_by(aim: Vector3, yaw: float, pitch: float, far: float, by := 0.2) -> Array:
+## The view nearest to this one whose camera stands in the open: [how steep, how far off]: steeper, nearer or further, whichever is the shortest way. `wide` = so far from every wall.
+func open_by(aim: Vector3, yaw: float, pitch: float, far: float, by := 0.2, wide := 0.0) -> Array:
 	var x := 0.0
 	while x < 30.0:
-		if not inside(aim + _dir(yaw, maxf(pitch - x / far, -1.55)) * far, by):
+		if not tight(aim + _dir(yaw, maxf(pitch - x / far, -1.55)) * far, by, wide):
 			return [maxf(pitch - x / far, -1.55), far]
-		if far - x >= float(_c.arm_least) and not inside(aim + _dir(yaw, pitch) * (far - x), by):
+		if far - x >= float(_c.arm_least) and not tight(aim + _dir(yaw, pitch) * (far - x), by, wide):
 			return [pitch, far - x]
-		if not inside(aim + _dir(yaw, pitch) * (far + x), by):
+		if not tight(aim + _dir(yaw, pitch) * (far + x), by, wide):
 			return [pitch, far + x]
 		x += 0.15
 	return [pitch, far]
+
+
+func tight(p: Vector3, by: float, wide: float) -> bool:
+	return inside(p, by) or wide > 0.0 and (inside(p + Vector3(wide, 0, 0), by) or inside(p - Vector3(wide, 0, 0), by) or inside(p + Vector3(0, 0, wide), by) or inside(p - Vector3(0, 0, wide), by))
 
 
 ## Does one see `p` from `eye`?

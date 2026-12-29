@@ -608,6 +608,11 @@ func _camera(dt: float) -> void:
 	elif _lift > 0.0 and _try % 8 == 0 and _clear_with(maxf(0.0, _lift - 0.25), best, fast):
 		_lift = maxf(0.0, _lift - 0.25)
 	_moves(_k, _at + Vector3(0, float(c.up), 0), best, _lift, fast, dt)
+	if R.tight(_eye(_k), 0.3, float(c.wall)):                  # near a wall already: gently away from it
+		var e := R.open_by(_k[0], _k[2], _k[4], _k[6], 0.35, float(c.wall) + 0.1)
+		var k := 1.0 - exp(-dt * fast / float(c.wall_s))
+		_k[4] = lerpf(_k[4], e[0], k)
+		_k[6] = lerpf(_k[6], e[1], k)
 	_aim = _k[0]
 	_aim_v = _k[1]
 	_yaw = _k[2]
