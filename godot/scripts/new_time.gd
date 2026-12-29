@@ -136,6 +136,9 @@ static func weekly_tree(root: Node) -> void:
 			var cur: String = n.text
 			var orig: String = n.get_meta("t4_orig", "")
 			var made: String = n.get_meta("t4_made", "")
+			if cur == made and int(n.get_meta("t4_on", -1)) == int(on):   # FPS2: (the same words as last time, and changed already)
+				continue
+			n.set_meta("t4_on", int(on))
 			if cur != made:                                    # the game wrote a new text: that is the original now
 				orig = cur
 				n.set_meta("t4_orig", orig)

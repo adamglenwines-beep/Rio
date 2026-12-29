@@ -64,7 +64,9 @@ func press(what: String, root: Node, names: Array, most := 99) -> void:
 			return
 		var nm := str(b.name)
 		seen[nm] = true
-		await step(what + " " + nm, func() -> void: (b.pressed as Signal).emit())
+		await step(what + " " + nm, func() -> void:
+			b = root.find_child(nm, true, false) as BaseButton if is_instance_valid(root) else null      # (the card may have been made again meanwhile)
+			if b != null: b.pressed.emit())
 
 
 func all() -> void:

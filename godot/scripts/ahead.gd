@@ -19,7 +19,7 @@ static func C() -> Dictionary:
 
 func _process(delta: float) -> void:
 	var _fn := FreezeLog.now()
-	var busy := f.click_ways()
+	var busy := f.click_ways(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 	_fn = FreezeLog.fine("clicks: ways", _fn)
 	if not busy:
 		f.look_on()
