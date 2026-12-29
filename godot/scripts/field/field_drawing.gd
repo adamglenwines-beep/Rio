@@ -84,36 +84,8 @@ func _draw_ready_marks() -> void:
 			l.add_child(sp)
 	var n := Upgrades.ready.size()
 	if n > _ready_seen and game_ui:
-		game_ui.toast(ready_words())
+		game_ui.toast(str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"])
 	_ready_seen = n
-
-
-## WHY2: "ready" says that the families have what their level asks for. Whether the town can pay for it is another matter: how many of them it can, or what is missing for even one.
-func ready_words() -> String:
-	WhyGo.ready()
-	var W: Dictionary = WhyGo.cfg.materials
-	var n := Upgrades.ready.size()
-	var left := {}                                             # town -> [purse, stock], less what the ones before it take
-	var can := 0
-	var least := []
-	for id in Upgrades.ready:
-		var P := upgrade_price(str(id), int(Upgrades.ready[id].level))
-		var tid := int(house_town.get(id, 0))
-		if not left.has(tid):
-			left[tid] = [int(Towns.book(tid).purse), (Towns.book(tid).stock as Dictionary).duplicate()]
-		var goods := WhyGo.lacking(P.cost, left[tid][1], int(P.coin), int(left[tid][0]))
-		if goods.is_empty() and (str(P.short) == "" or can > 0):
-			can += 1
-			left[tid][0] -= int(P.coin)
-			for g in P.cost:
-				left[tid][1][g] = int(left[tid][1].get(g, 0)) - int(P.cost[g])
-		elif not goods.is_empty() and (least.is_empty() or goods.size() < least.size()):
-			least = goods
-	if can >= n or can == 0 and least.is_empty():
-		return str(Upgrades.cfg.words.ready) % [n, " is" if n == 1 else "s are"]
-	if can == 0:
-		return str(W.ready) % [n, "" if n == 1 else "s", WhyGo.names(least), "is" if least.size() == 1 else "are"]
-	return str(W.ready_some) % [n, "" if n == 1 else "s", can]
 
 
 ## N6: do the marks show now? With the Menu's switch on, or while Shift is held and no tool is in hand (with the approve brush Shift means "take back").
