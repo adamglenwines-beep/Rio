@@ -102,7 +102,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"coin_clock": Coin.clock, "clock_owed": GameClock.to_save(),   # U1
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
-		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next},
+		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next, "beasts": Chart.beasts},
 		"suggest": Suggest.to_save(),
 		"town_book": TownBook.to_save(),                        # BOOK1
 		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
@@ -391,6 +391,7 @@ static func load_into_statics(slot: String) -> bool:
 	Chart.seen = d.chart.seen
 	Chart.trips = d.chart.trips
 	Chart._next = int(d.chart.next)
+	Chart.beasts = int(d.chart.get("beasts", 1))
 	Chart.version += 1
 	Records.days = d.records.days
 	Records.today = int(d.records.today)
