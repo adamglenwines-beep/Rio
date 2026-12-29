@@ -797,6 +797,10 @@ func load_game(slot: String) -> void:
 	LastActs.did("loaded: " + slot.get_file())
 	FreezeLog.loaded()
 	close_picker()
+	var home := SaveGame.home_of(slot)
+	if home != "" and home != Lands.home:                    # CT1: that town stands on another land: the game opens again there, with this save
+		Lands.go(get_tree(), home, slot)
+		return
 	if not SaveGame.load_into_statics(slot):
 		note = SaveGame.last_note
 		if game_ui:
@@ -847,7 +851,7 @@ func _ground_under(pos: Vector2) -> bool:
 		if rd.y < -0.01:
 			p = ro + rd * (ro.y / -rd.y)
 	_hover = Vector2(p.x, p.z)
-	_hover_ok = (absf(p.x) < 380.0 and absf(p.z) < 380.0) or (land == "island" and Island.which(p.x, p.z) >= 0)   # Adam's bug: Palmaria and Giannutri lie beyond 380 m
+	_hover_ok = (absf(p.x) < 380.0 and absf(p.z) < 380.0) or (land == "island" and Island.which(p.x, p.z) >= 0 and not UnknownSea.hides(_hover))   # Adam's bug: Palmaria and Giannutri lie beyond 380 m
 	return _hover_ok
 
 
@@ -1159,8 +1163,8 @@ func _click_use() -> void:
 			_fill_service_popup(near)
 			_status()
 			return
-		if _hover_ok and land == "island" and not charted_at(_hover):   # overnight 4: the old chart of an island no boat has reached
-			note = str(Founding.cfg().get("how", {}).get("uncharted", "Not charted: send a boat from a dock (Boats page)."))
+		if cam.call("ground_under", _click_pos) != null and land == "island" and not charted_at(_hover):   # (FOG1: anywhere in the fog) overnight 4: the old chart of an island no boat has reached
+			note = str(UnknownSea.cfg.quarters.note) if UnknownSea.on() else str(Founding.cfg().get("how", {}).get("uncharted", "Not charted: send a boat from a dock (Boats page)."))
 			var dk2 = _dock_of(Towns.active)
 			if dk2 != null:                                    # and the dock's Boats page, where the explorers are sent from
 				dock_tab = "boats"

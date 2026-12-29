@@ -27,6 +27,7 @@ var picked := ""                          # the boat whose slip is open
 var over := ""                            # what the mouse is on: "town 2", "boat ..."
 var ships := {}                           # id -> {"b": facts, "p", "to", "a": how strong, "right", "sea"}
 var towns := []                           # [{"id", "at", "name", "stage", "dim", "half", "tall", "label", "place"}]
+var beasts := {}                          # CHART3: id and place -> {"b": facts (sea_chart_rules.gd, beasts), "a": how strong, "there": it belongs on the chart, "up": nothing is over it, "ways": courses near it}
 var ms := 0.0                             # how long the last look at the boats took
 
 var _vp: SubViewport
@@ -37,6 +38,17 @@ var _slip_for := ""
 var _isles := {}                          # name -> {"mat", "label", "low", "known", "s", "coast"}
 var _town_mm: MultiMesh
 var _ship_mm: MultiMesh
+var _beast_mm: MultiMesh
+var _wave_mm: MultiMesh
+var _terra := []                          # FOG1: "Terra incognita" on water nobody has sailed: [{"label", "at", "on"}]
+var _wave_isle := PackedInt32Array()      # FOG1: the island a small wave would lie on (-1: none)
+var _wave_at := PackedVector2Array()
+var _wave_pic := PackedInt32Array()
+var _courses := []                        # the lines of the routes, and those of single boats on their way
+var _ways := []
+var _beast_sig := ""
+var _beast_seen := ""
+var _beast_news := ""
 var _mats := []                           # those that turn with the view
 var _routes: MeshInstance3D
 var _lit: MeshInstance3D
@@ -58,7 +70,7 @@ static func start(main_, field_) -> void:
 	Rules.ready()
 	if allowed < 0:
 		var args := OS.get_cmdline_user_args()
-		allowed = 1 if args.has("--seachart") or Array(args).all(func(a): return a == "--play" or a.begins_with("--report=")) else 0
+		allowed = 1 if args.has("--seachart") or Array(args).all(func(a): return a == "--play" or a.begins_with("--report=") or Lands.mine(a)) else 0
 	if allowed == 0 or field_ == null or field_.land != "island":
 		return
 	var v := SeaChartView.new()
@@ -158,6 +170,7 @@ func _process(_delta: float) -> void:
 		_look = float(Rules.cfg.boats.every)
 		_see_boats()
 	_sail(dt)
+	_see_beasts(dt)
 	_slip_place()
 
 
@@ -175,6 +188,7 @@ func _try() -> void:
 	_turn()
 	_see_boats()
 	_sail(1.0)
+	_see_beasts(1000.0)
 	visible = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
@@ -186,6 +200,8 @@ func _try_over() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ships.clear()                                              # (they are put where they are when the chart comes)
+	beasts.clear()
+	_beast_sig = ""
 	_yaw = INF
 
 
@@ -195,6 +211,8 @@ func _night() -> float:
 
 
 func _shut() -> void:
+	beasts.clear()                                             # (when the chart comes again they are simply there)
+	_beast_sig = ""
 	picked = ""
 	over = ""
 	_cursor(false)
@@ -300,6 +318,15 @@ func _build() -> void:
 	for i in Island.isles.size():
 		_isle(i)
 	_waves()
+	UnknownSea.ready()
+	for q in UnknownSea.cfg.words.at:
+		var l := _label(str(Rules.cfg.isles.unknown[0]), "Iit", float(UnknownSea.cfg.words.size), 4, int(UnknownSea.cfg.words.spaced))
+		l.modulate.a = 0.72
+		l.visible = false
+		_terra.append({"label": l, "at": Vector2(q[0], q[1]), "on": false})
+	_beast_mm = _signs("beasts", Vector2(4, 2), Vector2(0.5, 0.5), 2)
+	_beast_mm.instance_count = 16
+	_beast_mm.visible_instance_count = 0
 	_ornaments()
 	_routes = _put(null, _mat("line", 5, _dots()))
 	var red := _dots()
@@ -392,15 +419,16 @@ func _isle(i: int) -> void:
 	var nm := str(s.name)
 	var path := DIR + "isle_%s.png" % nm
 	var S: Dictionary = Rules.cfg.sheet
-	var o := {"s": s, "known": 1.0 if Chart.known(nm) else 0.0, "coast": []}
+	var o := {"s": s, "known": 1.0 if Chart.known(nm) else 0.0, "coast": [], "reach": 0.0}
 	if ResourceLoader.exists(path):
 		o["mat"] = _mat("isle", 3, {"pic": load(path), "wash": _v(S.wash.get(nm, S.wash.other)), "wash_much": float(S.wash_much), "known": o.known})
-		_put(_flat(s.half * 2.0, s.half * 2.0), o.mat, s.at)
+		o["sheet"] = _put(_flat(s.half * 2.0, s.half * 2.0), o.mat, s.at)
 	var k := maxi(int(6.0 / float(s.cell)), 1)
 	for z in range(0, int(s.n), k):
 		for x in range(0, int(s.n), k):
 			if float(s.sd[z * int(s.n) + x]) > 0.0 and float(s.sd[z * int(s.n) + x]) < 14.0:
 				o.coast.append(Vector2(x, z) * float(s.cell) - Vector2.ONE * float(s.half))
+				o.reach = maxf(o.reach, o.coast[-1].length())
 	var words := str(s.cfg.get("name", nm)).get_slice(" (", 0)
 	o["label"] = _label(words.to_upper(), "Irm", float(Rules.cfg.isles.name), 4, 12)
 	var U: Array = Rules.cfg.isles.unknown
@@ -438,6 +466,8 @@ func _waves() -> void:
 	var R: Dictionary = Rules.cfg.rose
 	var C: Dictionary = Rules.cfg.scroll
 	var clear := [Rect2(R.at[0] - R.size * 0.55, R.at[1] - R.size * 0.55, R.size * 1.1, R.size * 1.1), Rect2(C.at[0] - C.size[0] * 0.55, C.at[1] - C.size[1] * 0.55, C.size[0] * 1.1, C.size[1] * 1.4)]
+	for w in Rules.cfg.winds.at:
+		clear.append(Rect2(w[0], w[1], 0, 0).grow(float(Rules.cfg.winds.size) * 0.5))
 	var put := []
 	for i in int(W.tries):
 		var p := Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
@@ -445,15 +475,24 @@ func _waves() -> void:
 			continue
 		if range(16).any(func(k): 
 			var q := p + Vector2.from_angle(TAU * k / 16.0) * float(W.off)
-			return Island.which(q.x, q.y) >= 0 and Island.coast(q.x, q.y) > -20.0):
+			return Island.which(q.x, q.y) == 0 and Island.coast(q.x, q.y) > -20.0):
 			continue
 		put.append(p)
+		var on_ := -1
+		for k in 16:                                          # (FOG1: a wave where another island lies is there until that is known)
+			var q := p + Vector2.from_angle(TAU * k / 16.0) * float(W.off)
+			if Island.which(q.x, q.y) > 0 and Island.coast(q.x, q.y) > -20.0:
+				on_ = Island.which(q.x, q.y)
+		_wave_isle.append(on_)
 	var mm := _signs("waves", Vector2(4, 2), Vector2(0.5, 0.5), 2)
+	_wave_mm = mm
+	_wave_at = PackedVector2Array(put)
 	mm.instance_count = put.size()
 	for i in put.size():
 		var s := float(W.size) * rng.randf_range(0.85, 1.2)
 		mm.set_instance_transform(i, _at(put[i], Vector2(s, s * 0.5)))
-		mm.set_instance_custom_data(i, Color(rng.randi() % 8, 1.0, 0.8, 0.0))
+		_wave_pic.append(rng.randi() % 8)
+		mm.set_instance_custom_data(i, Color(_wave_pic[i], 1.0, 0.8, 0.0))
 
 
 ## (the sign's shader lays the drawing out round its foot: only its size and place are here)
@@ -465,12 +504,16 @@ static func _at(p: Vector2, size: Vector2) -> Transform3D:
 func _ornaments() -> void:
 	var R: Dictionary = Rules.cfg.rose
 	var C: Dictionary = Rules.cfg.scroll
-	for o in [["rose", R.at, [R.size, R.size]], ["scroll", C.at, C.size]]:
+	var W: Dictionary = Rules.cfg.winds
+	for o in [["rose", R.at, [R.size, R.size]], ["scroll", C.at, C.size], ["winds", W.at[0], [W.size, W.size], 0], ["winds", W.at[1], [W.size, W.size], 1]]:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.albedo_texture = load(DIR + str(o[0]) + ".png")
 		m.albedo_color = Color(1, 1, 1, 0.92)
+		if o.size() > 3:                                       # (the two heads share a picture)
+			m.uv1_scale = Vector3(0.5, 1, 1)
+			m.uv1_offset = Vector3(0.5 * o[3], 0, 0)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		m.no_depth_test = true
 		m.disable_fog = true
@@ -525,8 +568,10 @@ func _turn() -> void:
 				o.mat.set_shader_parameter("known", known)
 			_yaw = INF
 		o.label.visible = known > 0.5
-		o.dark.visible = known < 0.5
-		o.dark2.visible = known < 0.5
+		o.dark.visible = known < 0.5 and not UnknownSea.on()
+		o.dark2.visible = known < 0.5 and not UnknownSea.on()
+		if o.has("sheet"):                                    # FOG1: what nobody has seen is not drawn
+			o.sheet.visible = known > 0.5 or not UnknownSea.on()
 	if is_inf(_yaw) or absf(angle_difference(_yaw, yaw)) > 0.12 or absf(_tall_was - tall) > 0.08:
 		_yaw = yaw
 		_tall_was = tall
@@ -538,6 +583,124 @@ func _turn() -> void:
 		_lay(o.dark2, o.s.at + Rules.seen_from(yaw, 0.0, 19.0 * tall), yaw, tall)
 	for t in towns:
 		_lay(t.label, t.at + Rules.seen_from(yaw, t.place.x, t.place.y), yaw, tall)
+	for q in _terra:
+		q.label.visible = UnknownSea.on() and q.on
+		_lay(q.label, q.at, yaw, tall)
+
+
+# ---------------------------------------------------------------- CHART3: the monsters and pictures
+
+## Which there are and where, worked out again when an island is charted, a town or a route comes or goes, or another game begins.
+func _plan_beasts() -> void:
+	if Chart.beasts == 0:                                      # a new game: its own number, kept in its save (a scripted game always has the same)
+		Chart.beasts = 1 if OS.get_cmdline_user_args().has("--seachart") else randi_range(1, 1 << 30)
+	var known := _isles.keys().filter(func(nm): return Chart.known(nm))
+	known.append(UnknownSea.on())
+	var places := towns.map(func(t): return {"at": t.at.snapped(Vector2(20, 20)), "reach": t.half + 26.0 + _wide(t.label), "name": t.name})
+	var ends := _courses.map(func(w): return [w.size(), w[0].snapped(Vector2.ONE), w[-1].snapped(Vector2.ONE)])
+	var sig := "%d %s %s %s" % [Chart.beasts, known, ends, places]
+	if sig == _beast_sig:
+		_near_ways()
+		return
+	_beast_sig = sig
+	var isles := []
+	for nm in _isles:
+		isles.append({"name": nm, "at": _isles[nm].s.at, "reach": _isles[nm].reach, "known": Chart.known(nm)})
+	var dark := UnknownSea.on()
+	var list := Rules.beasts(Chart.beasts, isles, _courses, places, UnknownSea.dark_round if dark else Callable(), int(UnknownSea.cfg.words.monsters) if dark else 0)
+	for q in _terra:
+		q.on = dark and UnknownSea.dark_round(q.at, 70.0)
+	for id in beasts:
+		beasts[id].there = false
+	for b in list:
+		var o: Dictionary = beasts.get_or_add("%s %d %d" % [b.id, b.at.x, b.at.y], {"a": -1.0, "up": true})
+		o.b = b
+		o.there = true
+	for i in _wave_at.size():                                  # no small wave under one
+		var free := list.all(func(b): return b.at.distance_to(_wave_at[i]) > b.room * 0.86 + 8.0)
+		if _wave_isle[i] > 0 and (not dark or Chart.known(str(Island.isles[_wave_isle[i]].name))):
+			free = false
+		if dark and not UnknownSea.seen_at(_wave_at[i]):       # FOG1: bare paper where nobody has sailed
+			free = false
+		_wave_mm.set_instance_custom_data(i, Color(_wave_pic[i], 1.0, 0.8 if free else 0.0, 0.0))
+	_yaw = INF
+	_near_ways()
+
+
+## Which courses come near which of them (single boats set out and arrive: only this is looked at anew).
+func _near_ways() -> void:
+	for id in beasts:
+		var b: Dictionary = beasts[id].b
+		beasts[id].ways = (_courses + _ways).filter(func(w): return Rules.near_way(b.at, w) < b.room + float(Rules.cfg.beasts.calm))
+	_beast_seen = ""
+
+
+## The boxes of all that nothing may lie under: names, towns and ships; as he sees them, in metres.
+func _in_the_way(r: Vector2, d: Vector2, k: float) -> Array:
+	var out := []
+	for nm in _isles:
+		var o: Dictionary = _isles[nm]
+		for l in [o.label, o.dark, o.dark2]:
+			if l.visible:
+				out.append(_name_box(l, r, d, k))
+	for q in _terra:
+		if q.label.visible:
+			out.append(_name_box(q.label, r, d, k))
+	for t in towns:
+		var q := Vector2(t.at.dot(r), t.at.dot(d))
+		out.append(_name_box(t.label, r, d, k))
+		out.append(Rect2(q.x - t.half, q.y - t.tall * k, t.half * 2.0, t.tall * k + 10.0))
+	for id in ships:
+		var s: Dictionary = ships[id]
+		if s.there or s.a > 0.0:
+			var size := float((Rules.cfg.boats.kinds.get(str(s.b.kind), Rules.cfg.boats.kinds.gozzo) as Array)[1])
+			out.append(Rect2(s.p.dot(r) - size * 0.5, s.p.dot(d) - size * 0.76 * k, size, size * k))
+	return out
+
+
+func _name_box(l: Label3D, r: Vector2, d: Vector2, k: float) -> Rect2:
+	if not l.has_meta(&"wide"):
+		l.set_meta(&"wide", _wide(l))
+	var at := Vector2(l.position.x, l.position.z)
+	var size := Vector2(l.get_meta(&"wide"), LETTERS * l.pixel_size * 1.1 * k)
+	return Rect2(Vector2(at.dot(r), at.dot(d)) - size * 0.5, size)
+
+
+## They come up and dive. Looked at when the view turns or the boats have moved, not in every picture.
+func _see_beasts(dt: float) -> void:
+	var news := "%d %d %s %s" % [Chart.beasts, Chart.version, _routes_sig, get_meta(&"towns", "")]
+	if news != _beast_news or Chart.beasts == 0 or _beast_sig == "":
+		_beast_news = news
+		_plan_beasts()
+	if is_inf(_yaw):
+		_turn()                                                # (the names find their places first)
+	var B: Dictionary = Rules.cfg.beasts
+	var now := "%.3f %.3f" % [cam.cur_yaw, cam.cur_pitch]
+	if now != _beast_seen or _look == float(Rules.cfg.boats.every):
+		_beast_seen = now
+		var k := _tall()
+		var r := Rules.seen_from(cam.cur_yaw, 1.0, 0.0)
+		var d := Rules.seen_from(cam.cur_yaw, 0.0, 1.0)
+		var over_it := _in_the_way(r, d, k)
+		for id in beasts:
+			var o: Dictionary = beasts[id]
+			var box := Rules.beast_box(o.b.cell, o.b.mirrored, k)
+			box.position += Vector2(o.b.at.dot(r), o.b.at.dot(d))
+			box = box.grow(float(B.shy if o.up else B.calm))
+			o.up = o.there and not over_it.any(func(q): return box.intersects(q)) and not o.ways.any(func(w): return Rules.way_crosses(w, r, d, box))
+	var i := 0
+	for id in beasts.keys():
+		var o: Dictionary = beasts[id]
+		o.a = float(o.up) if o.a < 0.0 and share < 1.0 else move_toward(maxf(o.a, 0.0), float(o.up), dt * float(B.dive))
+		if o.a <= 0.0:
+			if not o.there:
+				beasts.erase(id)
+			continue
+		if i < _beast_mm.instance_count:
+			_beast_mm.set_instance_transform(i, _at(o.b.at, Vector2(B.size[0], B.size[1])))
+			_beast_mm.set_instance_custom_data(i, Color(o.b.cell, -1.0 if o.b.mirrored else 1.0, o.a * float(B.strong), 0.0))
+			i += 1
+	_beast_mm.visible_instance_count = i
 
 
 func _wide(l: Label3D) -> float:
@@ -556,7 +719,7 @@ func _place_names() -> void:
 		var c: Vector2 = seen.call(t.at)
 		taken.append(Rect2(c.x - t.half, c.y - t.tall * k, t.half * 2.0, t.tall * k + 10.0))
 	for nm in _isles:
-		if _isles[nm].known < 0.5:
+		if _isles[nm].known < 0.5 and not UnknownSea.on():
 			var c: Vector2 = seen.call(_isles[nm].s.at)
 			var w := _wide(_isles[nm].dark)
 			taken.append(Rect2(c.x - w * 0.5, c.y - 14.0 * k, w, 42.0 * k))
@@ -567,8 +730,16 @@ func _place_names() -> void:
 		var c: Vector2 = seen.call(t.at)
 		t["place"] = _best(c, [Vector2(t.half + 6.0 + w * 0.5, -up * 0.32), Vector2(-t.half - 6.0 - w * 0.5, -up * 0.32), Vector2(0.0, 14.0 + h * 0.5), Vector2(0.0, -up - h * 0.6),
 			Vector2(t.half * 0.7 + w * 0.5, 12.0 + h * 0.4), Vector2(-t.half * 0.7 - w * 0.5, 12.0 + h * 0.4)], Vector2(w, h * 0.9), taken, r, d) - c
+	for q in _terra:
+		if UnknownSea.on() and q.on:
+			var c: Vector2 = seen.call(q.at)
+			var w := _wide(q.label)
+			taken.append(Rect2(c.x - w * 0.5, c.y - 18.0 * k, w, 36.0 * k))
 	for nm in _isles:
 		var o: Dictionary = _isles[nm]
+		if o.known < 0.5 and UnknownSea.on():                 # (its name takes no room before it is known)
+			o["place"] = o.s.at
+			continue
 		var lo := Vector2.INF
 		var hi := -Vector2.INF
 		for p in o.coast:
@@ -598,8 +769,14 @@ func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d:
 		for k in 14:
 			var q := m + Vector2(size.x * ((k % 7) / 6.0 - 0.5), size.y * (0.5 if k > 6 else -0.5))
 			var p := r * q.x + d * q.y
-			bad += 1.0 if Island.which(p.x, p.y) >= 0 and Island.coast(p.x, p.y) > -3.0 else 0.0
+			bad += 1.0 if Island.which(p.x, p.y) >= 0 and not UnknownSea.hides(p) and Island.coast(p.x, p.y) > -3.0 else 0.0
 			bad += 0.0 if sheet.has_point(p) else 2.0
+		for id in beasts:
+			if beasts[id].there:
+				var b: Dictionary = beasts[id].b
+				var own := Rules.beast_box(b.cell, b.mirrored, _tall_was)
+				own.position += Vector2(b.at.dot(r), b.at.dot(d))
+				bad += float(Rules.cfg.beasts.avoid) if own.grow(8.0).intersects(box) else 0.0
 		for t in taken:
 			bad += 30.0 if (t as Rect2).grow(3.0).intersects(box) else 0.0
 		if bad < least:
@@ -757,6 +934,7 @@ func _see_routes() -> void:
 		if w.size() > 1:
 			said["%d %d" % [mini(r.from, r.to), maxi(r.from, r.to)]] = true
 			list.append([soft_line(w), Color.WHITE])
+	var fixed := list.size()
 	for id in ships:
 		if ships[id].sea and (ships[id].b.row as Dictionary).has("way") and (ships[id].b.row.way as PackedVector2Array).size() > 1:
 			list.append([soft_line(ships[id].b.row.way), Color.WHITE])
@@ -764,6 +942,9 @@ func _see_routes() -> void:
 	if sig != _routes_sig:
 		_routes_sig = sig
 		_routes.mesh = lines_mesh(list)
+		var lines := list.map(func(l): return l[0])
+		_courses = lines.slice(0, fixed)
+		_ways = lines.slice(fixed)
 	var lit := PackedVector2Array()
 	if ships.has(picked):
 		var row: Dictionary = ships[picked].b.row

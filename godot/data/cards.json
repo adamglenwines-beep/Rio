@@ -5,7 +5,7 @@
   "glass": "#1a1712f2", "box": "#1a1712fa", "list": "#312c26fa", "foot": "#23201b", "head": "#3b4d5b", "head_line": "#ffffff17", "tab": "#c9d2d8",
   "edge": "#8d7d5b", "edge_dim": "#5b5140", "off": "#8f8674", "well": "#00000059", "picked": "#fff0cd24", "over": "#fff0cd12",
   "go": "#2f7d46", "go_over": "#38924f", "go_edge": "#86d39a", "white": "#ffffff", "band": "#78623a8c", "rule": "#b7a271",
-  "sea": "#78999e", "plate": "#1a1712d6", "ring": "#f3e7ca", "ring_edge": "#33281b", "full": "#b98a2c", "full_over": "#a8452e", "spring": "#7fc4de", "line_under": "#2b201673", "halo": "#ffd87361", "veil": "#3e5a5fc8", "no_ring": "#e0785e"
+  "sea": "#78999e", "plate": "#1a1712d6", "ring": "#f3e7ca", "ring_edge": "#33281b", "full": "#b98a2c", "full_over": "#a8452e", "spring": "#7fc4de", "line_under": "#2b201673", "halo": "#ffd87361", "veil": "#3e5a5fc8", "fog": "#bcc6c3", "no_ring": "#e0785e"
  },
  "font": {"400": "alegreya-sans-latin-400-normal", "500": "alegreya-sans-latin-500-normal", "700": "alegreya-sans-latin-700-normal", "800": "alegreya-sans-latin-800-normal", "italic": "alegreya-sans-latin-500-italic"},
  "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post",
