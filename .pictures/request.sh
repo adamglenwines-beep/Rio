@@ -1,6 +1,7 @@
-AT='/home/user/wt/light2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light2'
-LIMIT=3000
+AT='/home/user/wt/light1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/light2/t2.log' 'xvfb-run' '-a' '-s' '-screen 0 960x540x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/light_map.gd' '--shot=/tmp/claude-0/s/694582732614/scratchpad/light2/t2/x.jpg' '--short' '--proof')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/light1-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-light1'
+export J='4'
