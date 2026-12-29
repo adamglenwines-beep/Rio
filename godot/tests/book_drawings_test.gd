@@ -243,7 +243,7 @@ func looked_at() -> void:
 	ok(best > 0.5, "a slope to try it on: %.1f m" % best)
 	var S: Dictionary = Spot._line(null, slope, 2.4)
 	var f: Vector2 = S.front
-	ok(PlotField.height(slope[1].x + f.x * 2.5, slope[1].y + f.y * 2.5) < PlotField.height(slope[1].x - f.x * 2.5, slope[1].y - f.y * 2.5) and S.get("only_front", false), "a wall is seen from below")
+	ok(PlotField.height(slope[1].x + f.x * 2.5, slope[1].y + f.y * 2.5) < PlotField.height(slope[1].x - f.x * 2.5, slope[1].y - f.y * 2.5) and S.get("only_front", -2.0) > 0.0, "a wall is seen from below")
 	ok(S.points.all(func(p): return (Vector2(p[0].x, p[0].z) - slope[1]).dot(f) > 0.5), ".. its face, not its edge")
 
 

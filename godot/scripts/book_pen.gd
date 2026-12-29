@@ -86,8 +86,8 @@ static func judge(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> Array:
 			var z := 1.0 / (1.0 / float(V.far) + raw.decode_float(from + (y * w + x) * 4) * a)
 			if z > -q.z - (6.0 if V.town else 2.5):
 				seen += p[1]
-				if z < -q.z + maxf(8.0, off * 0.5):
-					there += p[1]
+			if z < -q.z + maxf(8.0, off * 0.5):
+				there += p[1]
 	seen /= maxf(sum, 0.01)
 	if seen < float(V.seen) * float(C.as_told):
 		return ["only %d%% of it is seen, not %d%%" % [seen * 100.0, V.seen * 100.0], 0.0]

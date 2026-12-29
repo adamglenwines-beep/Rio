@@ -103,14 +103,14 @@ func forget() -> void:
 
 ## Half a second has passed.
 func _look() -> void:
-	if state == "":
+	if state == "" and all_up(f):
 		var W := next_one(Records.today, _not_now)
 		_not_now = {}
 		if W.is_empty():
 			return
 		if not _begin(W):
 			_none("it is not there")
-	elif state == "wait" and good_now(f):
+	elif state == "wait" and good_now(f) and all_up(f):
 		if shows(_e) == "boat" and not _still_there():
 			_wait_for_boat()
 		else:
@@ -163,6 +163,11 @@ static func has_room(E: Array, e: Dictionary) -> bool:
 		if str(o.get("art", "")) != "" and str(o.kind) != "year" and TownBook.year_of(o) == y:
 			n += 1
 	return n < int(C().a_year) - (int(C().left_for_rare) if str(e.kind) in C().common else 0)
+
+
+## Does everything stand as it is to be? (After a town is opened, and after a change, the walls, the roofs and the gardens are put up a little in each picture.)
+static func all_up(f) -> bool:
+	return f._steps.is_empty() and (f.terrace_view == null or not f.terrace_view.busy())
 
 
 ## Would somebody draw now? In daylight, while the town is shown as it is and nobody holds a tool over it.

@@ -165,7 +165,7 @@ func _try(e: Array) -> void:
 		return
 	var K: Dictionary = C.near
 	var out := Vector2.from_angle(e[0])
-	if S.get("only_front", false) and out.dot(S.front) < 0.35:
+	if out.dot(S.front) < float(S.get("only_front", -2.0)):
 		return
 	var aim: Vector3 = S.aim
 	var lens := float(K.lens)
@@ -315,6 +315,7 @@ static func subject(field, tid: int, what: String, at) -> Dictionary:
 				elif TownBook.cfg.churches.has(id):            # (its door's side)
 					var yaw := PlotField.svc_yaw(ways)
 					S["front"] = PlotField.door_dir(id, yaw if not is_nan(yaw) else int(ways.get("turn", 0)) * PI * 0.5)
+					S["only_front"] = 0.0                      # (never from behind)
 				return S
 		return {}
 	return {}
@@ -371,7 +372,7 @@ static func _line(field, line: PackedVector2Array, high: float) -> Dictionary:
 		pts.append([Vector3(q.x, PlotField.height(line[i].x, line[i].y) + high * 0.55, q.y), 1.0])
 	var c := line[m].lerp(box.get_center(), 0.5)
 	return {"kind": "thing", "aim": Vector3(c.x, PlotField.height(line[m].x, line[m].y) + high * 0.5, c.y), "wide": clampf(box.size.length() * 0.45, 6.0, 26.0), "tall": high + 2.0, "points": pts, "front": front,
-		"only_front": true, "sea": []}
+		"only_front": 0.35, "sea": []}
 
 
 ## The whole town: its houses' heads, and where the sea lies.
