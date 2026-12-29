@@ -18,6 +18,7 @@ static func forget() -> void:
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
 	Upgrades.reset()
+	SaveGame.settle()                                         # (tool stops: a save still being written is the old game's)
 	SaveGame.mine = ""                                        # N32: the slot this game was last saved to
 	Trades.reset()
 	Records.reset()
@@ -88,7 +89,7 @@ const FIELD := [
 	"_marks_late", "_marks_on", "_marks_hang", "_behind", "lanes_behind", "_re", "_laid", "_cot_ahead", "pad_flights", "pad_walls", "_pad_cells", "_lane_cells", "_fronts", "_fronts_for", "_cut_fronts", "_cut_done", "_cutting", "_stood", "_fronts_memo", "_aprons", "_aprons_known", "_hang_kept", "_lane_looks", "_f2_uphill_keep", "_uphill_of", "_lane_mats_of", "_day_parts", "_day_told", "_day_note",
 	# what the drawings were last made from: empty, so all of it is drawn afresh
 	"_f2_keys", "_f2_sig", "_f2_this", "_feet_sig", "_works_sig", "_courses_sig", "_boats_sig", "_moored_sig", "_angling",
-	"_pier_sig", "_depth_shade_for", "_layers_v", "_ready_seen", "_ready_lack", "_ready_told", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
+	"_pier_sig", "_layers_v", "_ready_seen", "_ready_lack", "_ready_told", "_zd_rings_key", "_zd_rings_c", "_zd_obst_c",
 	"_zd_cam_key", "_zd_fill_ver", "_zd_prev_key", "_zd_prev_pieces", "zd_ms",
 ]
 

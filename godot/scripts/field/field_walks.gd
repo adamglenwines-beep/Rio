@@ -877,9 +877,7 @@ func on_new_ground(r: Rect2) -> void:
 					if not _f2_skip("yards", _f2_key_yards()):
 						await _draw_yards(), "yards"],
 				[func(): await _draw_house_feet(), "houses", "grass at the walls"],
-				[func():
-					if not _f2_skip("life", _f2_key_life()):
-						await _draw_life(), "town life", "yard things"]]
+				[func(): await _life_step(), "town life", "yard things"]]
 			if placed:
 				todo.append([func():
 					if not _f2_skip("buildings", _f2_key_buildings()):

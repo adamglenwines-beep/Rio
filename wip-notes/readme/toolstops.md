@@ -1,12 +1,11 @@
-- **Cart road.** The first press of the Cart road tool stood still for more than 2 seconds on Adam's PC. The steepness of the hills is now worked out beside the game in the first seconds after a town opens, and the green and red ground is laid a little in each picture, from the middle of the screen outwards.
-- **House cards.** A card is there at once. It used to wait for a walk that nobody had looked for yet (half a second for the first quarry or winemaker). Now that one number is left out and comes a moment later.
-- **The store house's card** does the same with its distances.
-- **The Map's "all food"** was the longest stop of all: up to 4 seconds in a big town on the test machine (not yet timed on Adam's PC). The numbers over the places are there almost at once; the arrows follow a little later, the nearest first. When something changes while the arrows are shown, the old ones stay until the new ones are ready.
-- The small pills beside the arrows (porter, mule, cart) come the same way.
-- In a pause the carriers' new plan is worked out a little in each picture too.
-- A card is not made again while the mouse button is down, so a click on it is not lost.
-- What is shown in the end is the same as before. Compared in two test towns: every house card, every store card, and the Map's numbers, arrows and pills for all food, fish and wood.
-- In a big town the last arrows of "all food" come a few seconds after the press. The numbers come first.
-- Not mended yet: the first press of the pier tool, the house boxes (function tool), the dock card and its New town page, the trade post's and the fountain's card, saving.
-- Numbers: data/play.json "ahead", data/cart_roads.json "shade" picture_ms, data/track.json picture_ms.
-- Checks: tests/qa/tool_stops.gd opens every tool, card and screen and times it; tests/qa/map_lines.gd compares the arrows.
+- **More tools and cards without a stop.** The Pier tool, the house boxes, the production screen, the cards of the town, the dock, the trade post and the store house, the New town page and saving no longer make the picture stand still.
+- **Pier.** How deep the water is round the town is worked out beside the game before the tool is taken.
+- **Boxes.** The houses wait unseen while the boxes are shown, so they are back at once. Before, all of them were built again.
+- **Saving** is written down beside the game. "Saved" appears when it has really been written. A save that is broken off halfway never takes the place of a good one: it is written under another name first.
+- Leaving for a new game or another save waits until the save is written, and stays in the town if it could not be written.
+- **Production screen**: the list is there at once, the side of the chosen good one picture later. **House card**: the photo of the house comes two pictures after the card.
+- **Picking places for a store on the map**: the map turns grey when the shapes of all places are ready, a few pictures after the click.
+- What is shown in the end is the same as before (14 pictures of cards, boxes, town and pier compared with v1.550: only the version number and what moves by itself differ).
+- Still longer than wished: the boxes, when the snap setting of the zone tool was changed just before. The plots are then planned again in one go.
+- Checks: tests/save_safe_test.gd ends the game by force in the middle of saving; tests/qa/boxes_same.gd and tests/qa/depth_same.gd compare what is drawn.
+- **On Adam's PC** (his timing test, late town, High): the Pier tool 1.0 s before, 0.08 s now; picking a place for a store 0.48 and 0.08; boxes 0.22 and 0.05; saving 0.22 and 0.05. Of 56 things tried, 21 stopped the picture for more than 0.1 s, now 1.
