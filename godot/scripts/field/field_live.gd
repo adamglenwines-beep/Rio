@@ -240,6 +240,8 @@ func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	if await go.call():
 		return
 	await feet().led_ahead(w, false, go)
+	if not feet().is_led(w, false):                            # (given up, because somebody else wants a way first: or the whole search would be done here in one go, 0.15 s and more)
+		return
 	if _walk_marks() == seen and seen == _walk_seen:
 		_way_found(_way_key(a, b), w, a, b)
 

@@ -95,7 +95,7 @@ func run(main) -> void:
 			if at[1] < 0 and not V.last.lines.is_empty(): at[1] = n
 			if n > 20 and not V._making and not V._missing and f._asked.is_empty() and not f._looking and _is_ahead(): break
 		at[2] = n
-		await m.get_tree().process_frame
+		for i in 20: await m.get_tree().process_frame
 		var B := _said()
 		var other := []
 		for k in A:
