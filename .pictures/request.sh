@@ -2,4 +2,4 @@ AT='/home/user/wt/pair'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pair'
 LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/pair/fc-a-late.log' 'env' 'X=--qasave=late' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pair/cams.sh' 'a' 'late' '4' 'p1' 'p2' 'c2' 'porter' 'boat' 'water' 'gather' 'rod')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/pair/fc-a-town270.log' 'env' 'X=--qasave=town270' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pair/cams.sh' 'a' 'town270' '4' 'p1' 'p2' 'c2' 'porter' 'boat' 'water' 'gather' 'rod')
