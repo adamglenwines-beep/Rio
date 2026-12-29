@@ -118,7 +118,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The window (WINDOW1):** open the town's book, click the small shuttered window at the top left of the page, move the map, click "This is my window". One picture a season from then on. **The book (BOOK3):** drawings appear by themselves; "A copy to print" at the foot of the page writes a PDF.
 - **Fewer stops (v1.564):** take the Pier tool, show the house boxes, save, pick a place for a store: the picture should no longer stand still. Measured on your PC: 21 of 56 things stopped it for over 0.1 s, now 1 does.
 - **The book's far islands (v1.565):** a drawing of a town on another island has its terrace walls now. The printed book is finished; [four printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg).
-- **After loading (v1.566):** load your biggest town: the clock should start at once and the town should be at its usual speed sooner. Once it runs, it is as fast as before: there the graphics card sets the pace.
+- **After loading (v1.566):** the first time you load a town after a new version, it should be at its usual speed sooner. A town you saved with the same version was quick already. Once it runs, it is as fast as before: there the graphics card sets the pace.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -620,4 +620,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.563 | Ink drawings in the town's book | [eight drawings](../docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg) | Fewer loose strokes in leaves far away |
 | v1.563 | One window, all the years | [six years](../docs/progress/adam-feedback-2026-12-30/window-row.jpg), [choosing](../docs/progress/adam-feedback-2026-12-30/window-choose.jpg), [leafing](../docs/progress/adam-feedback-2026-12-30/window-leaf-3.jpg) | Seasons that can be seen, once the hills have them |
 | v1.565 | The book: a wall on a far island | [before and now](../docs/progress/adam-feedback-2026-12-29/book3-wall.jpg), [printed pages](../docs/progress/adam-feedback-2026-12-29/book3-pages.jpg) | Loose strokes in trees far away; some year's-end pages are half empty |
+| v1.567 | The light by day | [the whole day](../docs/progress/adam-feedback-2026-12-30/light3-the-day.jpg), [8:00](../docs/progress/adam-feedback-2026-12-30/light3-morning-8.jpg), [late](../docs/progress/adam-feedback-2026-12-30/light3-late.jpg), [islands](../docs/progress/adam-feedback-2026-12-30/light3-islands-high-cloud.jpg) | A touch less green in pale plaster in the morning's shade |
+| v1.568 | Vernazza | [real and in the game](../docs/progress/adam-feedback-2026-12-30/vernazza-1-real-and-game.jpg), [the town](../docs/progress/adam-feedback-2026-12-30/vernazza-2-town.jpg) | The rocks in the bay; a trade post without a bare grey slab |
 <!-- looks rows end -->
