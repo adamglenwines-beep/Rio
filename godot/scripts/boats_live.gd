@@ -283,7 +283,7 @@ static func _fetch_here(f, tid: int, P: Dictionary, key: String, q: Vector2, goo
 
 
 ## TRADE1: so much of what he asked the trading ship for is not needed this time: {good: units} (TradePost.basket less). Of the goods the families buy: what lies unsold in the town; once the town has makers of its own the
-## ship brings only what they fall short by until its next call, so that the bought never takes the work from them. Of the others: what the last call left on the quay as no store house takes it.
+## ship brings only what they fall short by until its next call, so that the bought never takes the work from them. The others (grain, salt, stone) come as asked, as they always did.
 static func not_needed(tid: int, work: Dictionary) -> Dictionary:
 	var out := {}
 	var T: Dictionary = LiveFish.towns.get(tid, {})
@@ -293,11 +293,6 @@ static func not_needed(tid: int, work: Dictionary) -> Dictionary:
 	var there := LiveFish.there(T)
 	for g in TradePost.of(book).import:
 		if _stock_good(g):
-			var n := 0
-			for k in T.places:
-				if is_landed(str(k)):
-					n += LiveFish.held_food(T, str(k), g)
-			out[g] = n
 			continue
 		var makes := 0.0
 		for m in work.get("makers", []):

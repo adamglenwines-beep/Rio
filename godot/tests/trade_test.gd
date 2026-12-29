@@ -59,7 +59,7 @@ func _basket() -> void:
 	setup()
 	var P := TradePost.of(Towns.book(0))
 	P.import = {"wine": 20, "grain": 10}
-	ok(BoatsLive.not_needed(0, {}) == {"wine": 0, "grain": 0}, "an empty town needs all of it")
+	ok(BoatsLive.not_needed(0, {}) == {"wine": 0}, "an empty town needs all of it")
 	give(0, "wine", 6)
 	var works := {"makers": [{"good": "wine", "stored": false, "n": 1, "made": 2, "can": 7}]}
 	ok(int(BoatsLive.not_needed(0, {}).wine) == 6, "what lies in the town is not bought again")
@@ -69,7 +69,7 @@ func _basket() -> void:
 	works.makers[0].made = 0
 	ok(int(BoatsLive.not_needed(0, works).wine) == 20, "they can make enough, also when they rest today: the ship brings none")
 	BoatsLive.land(f, 0, "grain", 4, "ship_in")
-	ok(int(BoatsLive.not_needed(0, {}).grain) == 4, "grain that still lies on the quay is not brought again")
+	ok(int(BoatsLive.not_needed(0, {}).get("grain", 0)) == 0, "grain, salt and stone come as asked, as before")
 
 
 ## The osteria stands further from the quay than the store house (or nearer), with four families that ask for wine. Two calls of the ship.
