@@ -98,6 +98,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.536, light sliders (LOOK4):** Test tools, tab Look, "Light sliders". Click Morning, Noon or Late and move the sliders; then "Keep this".
 - **v1.537, terraces in three heights (TH1):** terrace tool, draw a wall, click a height, then the hammer. To change one: the button Height, then the terrace.
 - **v1.538, stairs you shape (ST2):** Logistics, Stairs, click an edge, pick from the pictures, then the hammer. Click stairs that stand to change them; the bin takes them away.
+- **v1.539, soft shadows for less (EDGE1):** nothing to try; High needs about 7 ms less a picture at the usual height on your card (44 to 37).
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -215,6 +216,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.536, light:** the hours held are 7:20, 12:00 and 16:40; the new sliders stop where the picture would go black or white.
 - **v1.537, terraces:** stone goes with the height (24 m costs 4, 6 or 8). Making one lower gives back half the stone of the part that goes. A plan is not kept in a save.
 - **v1.538, stairs:** one click no longer builds or removes; the hammer and the bin do. Walls and rails cost nothing extra, width does. A shape that no longer fits after a terrace changes turns another way.
+- **v1.539:** the softest shadow edges take 16 looks a dot in place of 32. To go back: `data/quality.json`, soft, very: filter 5, wider 1.0.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -340,6 +342,7 @@ His own saved games and his own Graphics setting are not touched.
 - **v1.537, terraces:** a lower height is shown as a line and red parts on the old wall. Stairs that grow with a raised terrace cost nothing more.
 - **v1.538, stairs:** close by, brown mortar shows under the sloping stones on low walls.
 
+
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
@@ -440,6 +443,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.536 | LOOK4 | Opus 5.6, medium | 9 / 73 | 1.5 | 1 | **276,000** |
 | v1.537 | TH1 | Opus 5.6, high | 23 / 67 | 2.9 | 1 | **366,000** |
 | v1.538 | ST2 | Opus 5.6, high | 31 / 155 | 5.3 | 1 | **362,000** |
+| v1.539 | EDGE1 | Opus 5.6, high | 34 / 225 | 6.0 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

@@ -4475,7 +4475,7 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-70.4 KB, 1446 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+70.5 KB, 1447 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:227 func play(file: String) -> Object
@@ -4493,23 +4493,23 @@ godot/scripts/main.gd:677 func _materials() -> void
 godot/scripts/main.gd:737 func _environment() -> void
 godot/scripts/main.gd:806 func _rock_fill(day: float) -> void
 godot/scripts/main.gd:821 func _shadow_reach() -> void
-godot/scripts/main.gd:839 func _apply_time() -> void
-godot/scripts/main.gd:944 func _sky_paint() -> void
-godot/scripts/main.gd:957 func _sky_seen() -> bool
-godot/scripts/main.gd:966 func _corner_shade() -> void
-godot/scripts/main.gd:979 func _rebuild() -> void
-godot/scripts/main.gd:987 func _set_time(h: float) -> void
-godot/scripts/main.gd:992 func _process(delta: float) -> void
-godot/scripts/main.gd:1036 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:1049 func _apply_lighting() -> void
-godot/scripts/main.gd:1077 func _say_switches() -> void
-godot/scripts/main.gd:1084 func _ui() -> void
-godot/scripts/main.gd:1337 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:1378 func _palette_env() -> void
-godot/scripts/main.gd:1399 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:1407 func _palette_sky() -> void
-godot/scripts/main.gd:1425 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1440 func _exit_tree() -> void
+godot/scripts/main.gd:840 func _apply_time() -> void
+godot/scripts/main.gd:945 func _sky_paint() -> void
+godot/scripts/main.gd:958 func _sky_seen() -> bool
+godot/scripts/main.gd:967 func _corner_shade() -> void
+godot/scripts/main.gd:980 func _rebuild() -> void
+godot/scripts/main.gd:988 func _set_time(h: float) -> void
+godot/scripts/main.gd:993 func _process(delta: float) -> void
+godot/scripts/main.gd:1037 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:1050 func _apply_lighting() -> void
+godot/scripts/main.gd:1078 func _say_switches() -> void
+godot/scripts/main.gd:1085 func _ui() -> void
+godot/scripts/main.gd:1338 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:1379 func _palette_env() -> void
+godot/scripts/main.gd:1400 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:1408 func _palette_sky() -> void
+godot/scripts/main.gd:1426 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:1441 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
@@ -7329,7 +7329,7 @@ godot/scripts/suits.gd:188 static func size_of(poly: PackedVector2Array) -> floa
 ```
 
 ## godot/scripts/sun_reach.gd
-12.0 KB, 237 lines. V4 (25 Dec 2026): how far the shadows of the sun and the moon reach, by how far the camera is up and how it looks down. Sums only, nothing is
+12.1 KB, 237 lines. V4 (25 Dec 2026): how far the shadows of the sun and the moon reach, by how far the camera is up and how it looks down. Sums only, nothing is
 ```
 godot/scripts/sun_reach.gd:9 static func ready() -> void
 godot/scripts/sun_reach.gd:14 static func on() -> bool
