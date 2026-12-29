@@ -1,6 +1,6 @@
-AT='/home/user/wt/faults4'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-faults4'
-LIMIT=1920
+AT='/home/user/wt/window1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-window1'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1900' '/tmp/claude-0/s/694582732614/scratchpad/faults4/shotsc.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/faults4/shots.sh' '--qasave=town270' '/tmp/claude-0/s/694582732614/scratchpad/faults4/t/shot.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/window1/v270.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--fixed-fps' '20' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/town_window.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/window1/v270' '--parts=views')
 export QUIET='900'
