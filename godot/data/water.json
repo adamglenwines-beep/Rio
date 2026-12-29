@@ -231,9 +231,6 @@
    "follow": 1.0,
    "tip": 1.6,
    "max_tip_deg": 9.0,
-   "_far_about": "FPS2 (29 Dec 2026): from mid_m metres to the eye the water under a boat that is tied up is asked for every second picture, from far_m on every third (under a boat at sea every second from far_m on). Its lift and lean stay until then; it sails on in every picture all the same.",
-   "mid_m": 40.0,
-   "far_m": 80.0,
    "berth": {
     "_about": "Y1 (26 Dec 2026): how a boat lies that is tied up at a quay, pier, dock or buoy. follow = how much of the water's rise and fall it takes part in (1 = all of it); tip = how much of the water's slope it leans by, lengthways and sideways (at sea that is 'tip' above); slow = the pace of that lean against the sea's own (1 = as fast, 0.5 = half as fast); settles = seconds in which it goes over from the open sea's rocking into this, and back when it casts off.",
     "follow": 0.75,

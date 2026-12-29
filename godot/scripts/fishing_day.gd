@@ -9,7 +9,6 @@ var version := 0                       # goes up when any boat's hours change (B
 var _lands := {}                       # house -> the second of the day its boat arrives (Y2: its fish is ashore when it has berthed: Berthing)
 var _lands_for := -1
 var _looked := []
-var _since := 0
 var _waiting := false                  # a boat at sea keeps its old hours until it is home
 var _crews := {}                       # house -> [one for each family that sails, in the order of its boats: {"man", "child": their clothes, "leave", "home"}, ..]
 
@@ -29,10 +28,8 @@ func look() -> void:
 		return
 	var n := f.boats_node.get_child_count()                      # only when the boats were drawn again, the day has a new plan, or a boat at sea waits for its new hours
 	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, NetThrow.on(), n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
-	if when == _looked:
-		_since += 1
-		if not _waiting or _since % 6 != 0:                      # FPS2: (whether that boat is home by now is asked every third picture, not twice in each)
-			return
+	if when == _looked and not _waiting:
+		return
 	_looked = when
 	_waiting = false
 	var today := hash([LiveFish.plans, LiveFish.on(), day_s()])

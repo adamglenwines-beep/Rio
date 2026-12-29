@@ -397,9 +397,7 @@ static func _lates(u: float, list: Array, least := 0.0, most := 1.0) -> Array:
 
 ## The name of a fishing family's boat: its place in the harbour, or its ramp's.
 static func key_of(boat: Node3D) -> String:
-	if boat.has_meta(&"place"):                                # (FPS2: asked over a hundred times a picture)
-		return str(boat.get_meta(&"place"))
-	return "ramp:%s:%s" % [str(boat.get_meta("house", "")), str(boat.get_meta("home", ""))]
+	return str(boat.get_meta("place", "ramp:%s:%s" % [str(boat.get_meta("house", "")), str(boat.get_meta("home", ""))]))
 
 
 ## May a boat keep this far to the side? Deep enough with room to both sides, clear of piers and walls (the sea lanes' own map), and
