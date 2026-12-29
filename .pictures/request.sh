@@ -1,5 +1,6 @@
 AT='/home/user/wt/pair'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-pair'
-LIMIT=2700
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/pair/fc-z-late-16.log' 'env' 'GAME=godot' 'X=--qasave=late' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/pair/cams.sh' 'z' 'late' '4' 'p1' 'p2' 'c2' 'porter' 'boat' 'water' 'gather' 'dock' 'p1:1' 'p2:1' 'c2:1' 'porter:1' 'water:1' 'gather:1' 'p2:2' 'water:2')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/pair/pics-new.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--fixed-fps' '20' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/pair_pics.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/pair/pics/new' '--set=late')
+export QUIET='900'
