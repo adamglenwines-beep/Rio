@@ -1085,7 +1085,7 @@ func _sail_route_boats() -> void:
 		var later := 0.0                    # (T3-hoist: how much later than the first boat, as a part of the day)
 		if land == "island":               # M1: one after the other, not on top of each other
 			later = boat_ways().late("route:%d" % int(r.id), leg, float(S.get("late", 0.0)))
-			phase = maxf(0.0, day_phase() - later)   # E3: or later, if the way is clear then
+			phase = maxf(float(S.out_to) + 0.0001 if leg == "back" else 0.0, day_phase() - later)   # E3: or later, if the way is clear then (LH1: but once it is there it does not arrive again)
 		var late_in := boat_ways().late("route:%d:in" % int(r.id), "back", 0.0) if land == "island" else 0.0
 		var off_ := LieOff.doing(S, day_phase(), late_in) if land == "island" else ""   # LH1: "off": it sails to a place off its harbour and lies there until first light; "in": it comes in from there
 		var LO := LieOff.place(S, day_phase(), late_in) if off_ != "" else {}

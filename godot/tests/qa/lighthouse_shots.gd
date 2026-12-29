@@ -30,9 +30,9 @@ func run(m_) -> void:
 	_routes()
 	print("light_shots: %.2f of the day" % f.day_phase())
 	await _to(0.93)
-	m.get_viewport().disable_3d = false
 	for i in 4:
 		await m.get_tree().process_frame
+	m.get_viewport().disable_3d = false
 	var mid := Vector2.ZERO
 	var n := 0
 	var one := Vector2.INF

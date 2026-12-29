@@ -352,7 +352,7 @@ func _N37() -> void:
 	await _panel("n37-founded")
 	var stones := [int(Towns.book(tid).stock.get("stone", 0))]
 	for i in 3:
-		await _secs(float(Coin.cfg.rent.every_seconds))
+		await _secs(float(Coin.cfg.rent.every_seconds) * (1.1 if i == 0 else 1.0))   # (LH1: from the second day on the boat has lain off its harbour in the night and is a little later)
 		stones.append(int(Towns.book(tid).stock.get("stone", 0)))
 	print("  the new town's stone, day by day, with %d families: %s; %s" % [Play.families(tid), stones, f.route_lines(Routes.list[n0], f.town_names()).replace("\n", " / ")])
 	check(Routes.list.size() == n0 + 2 and stones[1] > stones[0] and stones[2] > stones[1] and stones[3] > stones[2], "the routes go on: its stone grows every day (%s)" % [stones])
