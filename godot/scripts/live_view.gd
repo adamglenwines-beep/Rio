@@ -38,7 +38,6 @@ func forget() -> void:
 	_quicks.clear()
 	_slow.clear()
 	_known = []
-	_all_in = false
 	_decks = {}
 	_pulled = {}
 
@@ -104,7 +103,7 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	var late := false                                          # (O4)
 	if RealCarry.on and not _paths_were.is_empty() and not (_paths.has(key) and _ways.has(way)):
 		late = _late > int(float(cfg.ways_ms) * 1000.0) and _paths_were.has(key) and _ways_were.has(way)
-	if can_wait and not late and _late > int(float(cfg.ways_new_ms if _all_in else cfg.get("ways_load_ms", 20.0)) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(way))):
+	if can_wait and not late and _late > int(float(cfg.ways_new_ms) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(way))):
 		return {}
 	var _t := Time.get_ticks_usec()
 	if not late and not _paths.has(key):
@@ -275,7 +274,6 @@ func _looked_over(hour: float) -> bool:
 	if now == _known and hour < _next_h and hour >= _last_h and _turn % _look_every != 0 and not _some_late:
 		_last_h = hour
 		return false
-	_all_in = _all_in or not _some_late and not _known.is_empty()      # (the last time through nobody was missing)
 	_last_h = hour
 	_known = now
 	_next_h = INF
@@ -286,7 +284,6 @@ func _looked_over(hour: float) -> bool:
 var _look_every := 64                  # (each time takes as long as the rest of the picture together, so not oftener than is of use)
 var _some_late := false                # somebody is still on his old way, or waits for his new one (O4): asked again in the next picture
 var _known := []
-var _all_in := false                  # just after a load: has everybody been found his way once? Until then more is done in a picture, so that the town is soon full again
 var _next_h := INF
 var _last_h := INF
 var _quicks: Array[Walker] = []        # who only walks along, in this list
