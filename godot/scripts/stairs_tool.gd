@@ -19,6 +19,7 @@ const WorksView := preload("res://scripts/step_works_view.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 const ShapedStone := preload("res://scripts/shaped_stone.gd")
 const Plan := preload("res://scripts/stair_plan.gd")
+const Extras := preload("res://scripts/stair_extras.gd")
 
 var f: PlotField
 var on := false                             # the tool is picked (in the Logistics row)
@@ -38,6 +39,7 @@ func _init(field: PlotField) -> void:
 	Own.ready()
 	works = WorksView.new(field)
 	plan = Plan.new(self)
+	preload("res://scripts/stair_extras_view.gd").mats = field.mats
 	patience_ms = float(Own.cfg.patience)
 
 
@@ -198,7 +200,7 @@ func _other_way(E: Dictionary, m: Dictionary, heads: Array, being: Dictionary) -
 	var out := {}
 	for wide in ([his.wide, "normal", "narrow"] if his.wide == "grand" else [his.wide, "narrow"]):
 		for go: String in gos:
-			var F := _flight(e, 0.0, 0, {"go": go, "wide": wide, "sides": his.sides}) if out.is_empty() else {}
+			var F := _flight(e, 0.0, 0, Shape.full({"go": go, "wide": wide, "sides": his.sides, "with": his.get("with", "")})) if out.is_empty() else {}
 			if not F.is_empty() and str(F.get("why", "stone")) == "stone":
 				out = (F.get("shape", F.get("look")) as Dictionary).duplicate()
 	plan.skip = kept[0]
@@ -262,7 +264,81 @@ func _shape_at(E: Dictionary, out: Vector2, sh: Dictionary) -> Dictionary:
 	F["shape"] = sh.duplicate()
 	if F.has("n1"):
 		F.shape["n1"] = F.n1
+	if str(sh.get("with", "")) != "" and not F.has("why"):          # ST4
+		Extras.settle(F, str(sh["with"]), land)
 	return F
+
+
+## ST4: what stands about a flight that an arch over it must keep clear of, or can be built against (StairArch.settle).
+func _around(F: Dictionary, E: Dictionary) -> Dictionary:
+	var W := _world(_about if (_about as Vector2).distance_to(F.top) < 4.0 else F.top)
+	var host := int(E.of) if E.on == "lane" else -1
+	var pad: PackedVector2Array = _rec().surf[E.n].poly if E.has("n") else PackedVector2Array()
+	var clash := func(q: PackedVector2Array, end: Dictionary) -> String:
+		var box := Quay.box_of(q)
+		for g: Array in W.flights:
+			if not plan.skip.any(func(t): return (t as Vector2).distance_to(g[3]) < 0.15) and box.intersects(g[0]) and Own.meet(q, g[1]):
+				return g[2]
+		var short := q
+		if end.kind == "house":                                       # (built against a house: that wall was looked at already)
+			short = PackedVector2Array([q[0], q[1].move_toward(q[0], 0.15), q[2].move_toward(q[3], 0.15), q[3]])
+		for g: Array in W.solid:
+			if box.intersects(g[0]) and Own.meet(short, g[1]):
+				return g[2]
+		for d: Vector2 in W.doors:
+			if Quay.away(q, d) < float(Own.cfg.door):
+				return "door"
+		for L: Array in W.lanes:
+			var keep := float(f.plots.half_w) - (0.15 if int(L[0]) == host else 0.0)
+			if box.grow(keep).intersects(L[3]) and Array(q).any(func(p): return Geometry2D.get_closest_point_to_segment(p, L[1], L[2]).distance_to(p) < keep):
+				return "road"
+		if not pad.is_empty() and Own.meet(q, pad):
+			return "bend"
+		return ""
+	return {"clash": clash, "house": _house_beside}
+
+
+## ... a house's wall that stands along the stairs, seen from their edge `from` to `out`: metres to it where it is blank for the arch's thickness, less than 0 where a window or a door is
+## in the way there; 0 = none near.
+func _house_beside(from: Vector2, out: Vector2, thick: float, _top: float) -> float:
+	var A: Dictionary = Extras.Arch.C()
+	var far := float(A.house)
+	for h in f.plots.houses:
+		if (h.c as Vector2).distance_to(from) > float(h.get("r", 8.0)) + far + 6.0:
+			continue
+		for i in (h.local as Array).size():
+			var w: Dictionary = f._wall(h, i)
+			var d := (from - (w.p as Vector2)).dot(w.out)
+			var u := (from - (w.p as Vector2)).dot(w.dir)
+			if (w.out as Vector2).dot(-out) < 0.96 or d < 0.0 or d > far or u < -thick or u > float(w.len) + thick:
+				continue
+			var node: Node = f.house_nodes.get(h.key)
+			if u < thick * 0.5 + 0.1 or u > float(w.len) - thick * 0.5 - 0.1 or node == null or not node.has_meta("info") or i >= (node.get_meta("info").walls as Array).size():
+				return -maxf(d, 0.01)
+			for bay in node.get_meta("info").walls[i].bays:
+				var open_: bool = str(bay.ground) != "plain" or (bay.get("upper", []) as Array).any(func(k): return str(k) != "plain")
+				if open_ and absf(float(bay.u) - u) < DoorStepsView.half_of(bay) * 2.0 + thick * 0.5 + float(A.window) * 0.5:
+					return -maxf(d, 0.01)
+			return d + 0.06
+	return 0.0
+
+
+## ST4: what these stairs could have beside their shape: "with pots" ... -> "" or the word why not. (The pictures beside the plan.)
+func extras_for(E: Dictionary, sh: Dictionary) -> Dictionary:
+	var want: Dictionary = sh.duplicate()
+	want["with"] = ""
+	want.erase("n1")
+	var F := _shape_at(E, E.way, want)
+	var out := {}
+	if not F.has("parts"):
+		for k in Extras.KINDS:
+			out["with " + k] = "no_room"
+		return out
+	_about = F.top
+	var no := Extras.settle(F, Extras.ALL, f.quays().land_y, _around(F, E))
+	for k in no:
+		out["with " + k] = no[k]
+	return out
 
 
 ## How high and deep a step is there, and half how wide.
@@ -276,7 +352,7 @@ func sizes(on_: String, sh: Dictionary) -> Dictionary:
 
 ## Is this shape at this kind of edge one the game had before ST2? Then it stays what it was.
 static func plain(on_: String, sh: Dictionary) -> bool:
-	return str(sh.wide) == "normal" and str(sh.sides) == "open" and (str(sh.go) == "straight" or str(sh.go) in ["left", "right"] and on_ in ["lane", "terrace"])
+	return str(sh.wide) == "normal" and str(sh.sides) == "open" and str(sh.get("with", "")) == "" and (str(sh.go) == "straight" or str(sh.go) in ["left", "right"] and on_ in ["lane", "terrace"])
 
 
 ## The shape of one of his that stands.
@@ -408,6 +484,8 @@ func ramps() -> Array:
 func _ramp_of(m: Dictionary, how: Dictionary, others: Array) -> Dictionary:
 	if Shape.turns(str(shape_of(m).go)):                            # ST2
 		return {"why": Shape.cfg().words.ramp}
+	if Extras.has(str(shape_of(m).get("with", "")), "arch"):         # ST4 (a cart does not fit under it)
+		return {"why": Shape.cfg().words.ramp_arch}
 	var E := _quay_edge(m) if m.on == "quay" else edge_of(m)
 	if E.is_empty():
 		return {"why": str(f.ramps().words().no)}
@@ -594,7 +672,7 @@ func _turned(top: Vector2, out: Vector2, way: Vector2, y: float, land: Callable)
 static func shapes(F: Dictionary, more := 0.0, long := 0.0) -> Array:
 	if F.has("parts"):                                             # ST2
 		var last: Dictionary = F.parts[-1]
-		return F.parts.map(func(p): return Shape.strip(p, more, long if is_same(p, last) else 0.0))
+		return F.parts.map(func(p): return Shape.strip(p, more, long if is_same(p, last) else 0.0)) + (Extras.Arch.feet(F.arch, more) if F.has("arch") else [])      # (ST4: and what its arch stands on)
 	var half := float(F.half)
 	var out := [Own.strip(F.top, F.way, float(F.long) + long, half, more)]
 	if F.has("land"):
@@ -641,6 +719,8 @@ func lanes() -> Array:
 		var L := {"pts": F.pts, "ys": F.ys, "closed": false, "cart": false, "steps": true, "only_ends": true, "ground": true, "both_ends": F.own.on == "terrace"}
 		if F.has("parts"):                                            # ST2: nobody goes through them from the side ...
 			L["walls"] = (F.parts as Array).map(func(p): return Own.strip((p.top as Vector2) + (p.way as Vector2) * 0.05, p.way, float(p.long) - 0.1, float(p.half) - 0.05))
+			if F.has("arch"):                                             # ST4: nor through what the arch stands on
+				L["walls"] += Extras.Arch.beside(F.arch).map(func(q): return q[0])
 		if F.own.on == "lane":                                        # ... nor down the bank beside them
 			var head: Vector2 = F.land.at if F.has("land") else F.top
 			var foot: Vector2 = Shape.foot(F)[0]
@@ -929,7 +1009,7 @@ func _flight(E: Dictionary, by: float, turn := 0, sh := {}) -> Dictionary:
 	var pad: bool = E.on == "pad"
 	var F := {}
 	if sh.is_empty():
-		sh = {"go": ["straight", "left", "right"][turn], "wide": "normal", "sides": "open"}
+		sh = Shape.full({"go": ["straight", "left", "right"][turn]})
 	elif plain(E.on, sh):
 		turn = {"straight": 0, "left": 1, "right": -1}[sh.go]
 	var by_wide := 1.0
@@ -951,10 +1031,14 @@ func _flight(E: Dictionary, by: float, turn := 0, sh := {}) -> Dictionary:
 		var why := _why(F, e)
 		if why != "":
 			F["why"] = why
+		elif F.has("shape") and str(sh.get("with", "")) != "":        # ST4: what of it has room; if nothing has, and the rest is as the game had it before, it is one of those
+			Extras.settle(F, str(sh["with"]), f.quays().land_y, _around(F, e))
+			if F.shape["with"] == "" and plain(E.on, F.shape):
+				return _flight(E, by, 0, F.shape)
 	else:
 		F.merge({"top": e.top, "way": e.way, "y": e.y})
 	if F.has("n"):
-		F["stone"] = Own.stone_for(F.n, by_wide)
+		F["stone"] = Own.stone_for(F.n, by_wide) + Extras.stone(F.get("shape", {}))
 		F["town"] = f.owner_town(F.top, true)
 		if not F.has("why") and int(Towns.book(F.town).stock.get("stone", 0)) < int(F.stone):
 			F["why"] = "stone"
@@ -1065,6 +1149,9 @@ func _world(p: Vector2) -> Dictionary:
 			to.append([b, poly, word, top])
 	for G in A.flights_of():
 		put.call(W.flights, Own.strip(G.top, G.way, float(G.long), float(G.half)) if G.has("li") else PackedVector2Array(A.surf[G.n].poly), "ramp" if G.kind == "ramp" else "steps", G.top)
+	for F in on_ground():                                          # ST4: what an arch over his others stands on
+		for q in (Extras.Arch.beside(F.arch) if F.has("arch") else []):
+			put.call(W.flights, q[0], "steps", F.top)
 	for q in works.solids():                                       # ST1: and those being built
 		put.call(W.flights, q[0], "steps" if q[1] == "steps" else "ramp")
 	for s in A.surf:
@@ -1430,7 +1517,7 @@ func draw() -> void:
 	for r in ramps():
 		now[hash([r.top, r.e, r.long, r.y, r.low, r.wide, StoneWall.style])] = r
 	for F in on_ground():
-		now[hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), F.get("shape"), StoneWall.style])] = F
+		now[hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), F.get("shape"), F.get("arch"), StoneWall.style])] = F
 	if _root == null or not is_instance_valid(_root):
 		_each = {}
 		if now.is_empty():

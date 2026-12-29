@@ -7,6 +7,7 @@ const MeetStone := preload("res://scripts/meet_stone.gd")
 const StepLaying := preload("res://scripts/step_laying.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 const Meets := preload("res://scripts/meets.gd")
+const Extras := preload("res://scripts/stair_extras_view.gd")
 
 
 static func _v(p: Vector2, y: float) -> Vector3:
@@ -68,6 +69,7 @@ static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread
 	mi.mesh = mb.commit({"tread": tread_mat, "core": core} if works == null else {"tread": works.material(tread_mat), "core": works.material(core)})
 	root.add_child(mi)
 	sw.commit(root)
+	Extras.draw(root, F, land, tint, works)                       # ST4
 
 
 ## One side: a wall from the ground up to just over the steps, or up to where a hand lies, with a block at its corners and its foot.
@@ -243,3 +245,4 @@ static func ghost(mb: MeshBuilder, F: Dictionary, c: Color, dark: Color, rim: Co
 	var foot := Shape.foot(F)
 	var sd := (foot[1] as Vector2).orthogonal() * float(F.half)
 	f.ramps()._line_marks(mb, [foot[0] + sd, foot[0] - sd], [F.low, F.low], rim)
+	Extras.ghost(mb, F, c, dark, f.quays().land_y)                # ST4
