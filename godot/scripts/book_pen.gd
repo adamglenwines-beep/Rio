@@ -52,23 +52,26 @@ static func draw(raw: PackedByteArray, V: Dictionary, stop_ := [false]) -> Dicti
 	return me._ink()
 
 
-## Before anything is drawn: is the thing seen as well as the sums said? "" = yes, else why not. points: [place, how much it counts]; seen: how much of them there should be.
-static func hidden(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> String:
+## Before anything is drawn: is the thing seen as well as the sums said? [why not ("" = it is), how good a view it is]. points: [place, how much it counts]; seen: how much of them there should be.
+static func judge(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> Array:
 	var w := int(V.w)
 	var h := int(V.h)
 	var from := w * h * 4
 	var a := (float(V.far) - float(V.near)) / (float(V.near) * float(V.far))
 	var off: float = (V.aim as Vector3).distance_to(V.eye)
 	var near := 0
+	var some := 0
 	var all := 0
 	for y in range(int(h * 0.22), int(h * 0.8), 8):            # does something else stand before it?
 		for x in range(int(w * 0.2), int(w * 0.8), 8):
-			var d := raw.decode_float(from + (y * w + x) * 4)
+			var z := 1.0 / (1.0 / float(V.far) + raw.decode_float(from + (y * w + x) * 4) * a)
 			all += 1
-			if 1.0 / (1.0 / float(V.far) + d * a) < off * float(C.before):
+			if z < off * float(C.before):
 				near += 1
+			if z < off * 0.72:
+				some += 1
 	if near > all * float(C.covered):
-		return "%d%% is covered" % (near * 100 / all)
+		return ["%d%% is covered" % (near * 100 / all), 0.0]
 	var b := Basis.looking_at(V.aim - V.eye, Vector3.UP).inverse()
 	var k := h * 0.5 / tan(deg_to_rad(float(V.lens)) * 0.5)
 	var seen := 0.0
@@ -81,7 +84,10 @@ static func hidden(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> String
 		if q.z < -0.5 and x >= 0 and y >= 0 and x < w and y < h:
 			if 1.0 / (1.0 / float(V.far) + raw.decode_float(from + (y * w + x) * 4) * a) > -q.z - (6.0 if V.town else 2.5):
 				seen += p[1]
-	return "" if seen >= sum * float(V.seen) * float(C.as_told) else "only %d%% of it is seen, not %d%%" % [seen * 100.0 / maxf(sum, 0.01), V.seen * 100.0]
+	seen /= maxf(sum, 0.01)
+	if seen < float(V.seen) * float(C.as_told):
+		return ["only %d%% of it is seen, not %d%%" % [seen * 100.0, V.seen * 100.0], 0.0]
+	return ["", 1.0 + seen - 0.9 * some / all]
 
 
 # ---------------------------------------------------------------- what is there
@@ -720,7 +726,36 @@ func _ink() -> Dictionary:
 			var far := pow(clampf(1.0 / (f[c] * off), 1.0, 8.0), -0.35)
 			run.append([v * k, float(s[1]) * U * k * press * far * (0.45 + 0.55 * fade)])
 		_put(run, P, T, E)
-	return {"w": int(WIDE), "h": roundi(H * k), "ends": E, "p": P, "t": T}
+	return _trimmed({"w": int(WIDE), "h": roundi(H * k), "ends": E, "p": P, "t": T})
+
+
+## Empty paper over and under it is cut away (a stray stroke far from all the others too).
+static func _trimmed(art: Dictionary) -> Dictionary:
+	if art.p.is_empty():
+		return art
+	var Y := PackedFloat32Array()
+	for p: Vector2 in art.p:
+		Y.append(p.y)
+	Y.sort()
+	var top := maxf(0.0, Y[int(Y.size() * 0.004)] - 14.0)
+	var foot := minf(art.h, Y[int((Y.size() - 1) * 0.996)] + 14.0)
+	if foot - top < 420.0:
+		return art
+	var P := PackedVector2Array()
+	var T := PackedFloat32Array()
+	var E := PackedInt32Array()
+	var from := 0
+	for e: int in art.ends:
+		var inside := true
+		for i in range(from, e):
+			inside = inside and art.p[i].y >= top - 4.0 and art.p[i].y <= foot + 4.0
+		if inside:
+			for i in range(from, e):
+				P.append(art.p[i] - Vector2(0, top))
+				T.append(art.t[i])
+			E.append(P.size())
+		from = e
+	return {"w": art.w, "h": roundi(foot - top), "ends": E, "p": P, "t": T}
 
 
 static func _put(run: Array, P: PackedVector2Array, T: PackedFloat32Array, E: PackedInt32Array) -> void:
@@ -734,7 +769,7 @@ static func _put(run: Array, P: PackedVector2Array, T: PackedFloat32Array, E: Pa
 
 # ---------------------------------------------------------------- kept as a file
 
-const MARK := 0x334E4550                    # "PEN3"
+const MARK := 0x344E4550                    # "PEN4"
 
 ## Small: places in sixteenths, thickness in thirty-seconds, packed. A drawing takes 25 to 60 kB.
 static func pack(art: Dictionary) -> PackedByteArray:
@@ -758,19 +793,28 @@ static func pack(art: Dictionary) -> PackedByteArray:
 		at += 2
 	var small := b.compress(FileAccess.COMPRESSION_ZSTD)
 	var out := PackedByteArray()
-	out.resize(12)
+	out.resize(16)
 	out.encode_u32(0, MARK)
 	out.encode_u32(4, b.size())
 	out.encode_u32(8, hash(small))
+	out.encode_u16(12, art.w)
+	out.encode_u16(14, art.h)
 	out.append_array(small)
 	return out
+
+
+## How wide and high it is, from its file's first words (0, 0: it is no drawing).
+static func size_of(first: PackedByteArray) -> Vector2:
+	if first.size() < 16 or first.decode_u32(0) != MARK:
+		return Vector2.ZERO
+	return Vector2(first.decode_u16(12), first.decode_u16(14))
 
 
 ## {} = it is not a whole drawing.
 static func unpack(d: PackedByteArray) -> Dictionary:
 	if d.size() < 20 or d.decode_u32(0) != MARK:
 		return {}
-	var small := d.slice(12)
+	var small := d.slice(16)
 	var size := d.decode_u32(4)
 	if hash(small) != d.decode_u32(8) or size > 20000000:
 		return {}
@@ -810,8 +854,15 @@ static func _sides(art: Dictionary, from: int, to: int, more := 0.0) -> Array:
 	return [l, r]
 
 
-## As triangles for the page: the ink, and half a dot of softness on both sides (dot: how many of the drawing's own measures one dot of the screen is). [points, colours, indices]
-static func shape(art: Dictionary, ink: Color, dot: float) -> Array:
+## As triangles for the page: the ink, and half a dot of softness on both sides (dot: how many of the drawing's own measures one dot of the screen is; bold: a screen is coarser than print, so the pen is
+## a little broader there). [points, colours, indices]
+static func shape(art: Dictionary, ink: Color, dot: float, bold := 1.0) -> Array:
+	if bold != 1.0:
+		art = art.duplicate()
+		var broad: PackedFloat32Array = art.t.duplicate()
+		for i in broad.size():
+			broad[i] *= bold
+		art.t = broad
 	var V := PackedVector2Array()
 	var C := PackedColorArray()
 	var I := PackedInt32Array()

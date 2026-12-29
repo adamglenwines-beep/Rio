@@ -19,6 +19,8 @@ var f
 var state := ""                            # "" nothing to do, "find" a place, "wait" for good light, "take" a look, "draw"
 var pace := 0.0                            # the longest part of its work that a picture of the game had to carry, in ms (tests)
 var log_ := []                             # what became of each (tests)
+var opening := []                          # how long the first pictures of a town took, in ms (tests)
+var _raws := []                            # what was seen from the places tried so far, when the best of them is to be chosen
 var _beat := Timer.new()
 var _tid := -1
 var _B: Dictionary
@@ -62,15 +64,18 @@ func setup(field) -> void:
 ## Once while a town opens: a very small look, thrown away. The first look of this kind makes the card get its programs ready, which would be felt in the middle of a game.
 func _warm() -> void:
 	for i in 3:
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
-	if OS.get_environment("BOOK_COLD") != "1" and state == "":
-		_S = {"kind": ""}
+	if OS.get_environment("BOOK_COLD") != "1" and state == "" and is_inside_tree():
 		var at: Transform3D = f.cam.global_transform
 		_open_eye(Vector2i(96, 64), at.origin, at.origin - at.basis.z, float(f.cam.fov))
 	var t := Time.get_ticks_usec()
 	for i in 8:
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
-		log_.append(snappedf((Time.get_ticks_usec() - t) / 1000.0, 0.1))
+		opening.append(snappedf((Time.get_ticks_usec() - t) / 1000.0, 0.1))
 		t = Time.get_ticks_usec()
 	if state == "":
 		_shut_eye()
@@ -78,6 +83,7 @@ func _warm() -> void:
 
 func _exit_tree() -> void:
 	forget()
+	Eye.clear()
 
 
 ## Another game, or none: whatever was being drawn is dropped.
@@ -87,6 +93,7 @@ func forget() -> void:
 		_thread.wait_to_finish()                               # (it looks at _stop often: some thousandths of a second)
 		_thread = null
 	_shut_eye()
+	_raws = []
 	_spot = null
 	state = ""
 	set_process(false)
@@ -169,6 +176,7 @@ func _begin(W: Dictionary) -> bool:
 	_B = TownBook.books[_tid]
 	_e = W.e
 	_spots = []
+	_raws = []
 	_tries = 0
 	var how := shows(_e)
 	match how:
@@ -184,7 +192,7 @@ func _begin(W: Dictionary) -> bool:
 			_S = Spot.subject(f, _tid, str(_e.what), _e.at)
 	if _S.is_empty():
 		return how == "boat" and _wait_for_boat()
-	_spot = Spot.new(f, _S, _B.get("stand") if how == "town" else null)      # (from where he stood last year)
+	_spot = Spot.new(f, _S, _B.get("stand") if str(_e.kind) == "year" else null)      # (from where he stood last year)
 	state = "find"
 	set_process(true)
 	return true
@@ -231,7 +239,7 @@ func _process(_d: float) -> void:
 	match state:
 		"find":
 			if _spot.step(float(C().ms)):
-				_spots = _apart(_spot.found)
+				_spots = _apart(_spot.found, _B.get("stand") if str(_e.kind) == "number" else null)
 				_spot = null
 				if _spots.is_empty():
 					_none("no place to see it from")
@@ -252,11 +260,13 @@ func _process(_d: float) -> void:
 	pace = maxf(pace, (Time.get_ticks_usec() - t0) / 1000.0)
 
 
-## The best places, each from another side than those before it.
-static func _apart(found: Array) -> Array:
+## The best places, each from another side than those before it (and than `not_from`: the year's end has that one).
+static func _apart(found: Array, not_from = null) -> Array:
 	var out := []
 	for s in found:
 		var d: Vector3 = (s.eye - s.aim).normalized()
+		if not_from != null and ((not_from - s.aim) as Vector3).normalized().dot(d) > 0.86:
+			continue
 		if out.all(func(o): return (o.eye - o.aim).normalized().dot(d) < 0.86):
 			out.append(s)
 			if out.size() >= int(C().tries):
@@ -318,29 +328,50 @@ func _draw() -> void:
 	var V := {"eye": s.eye, "aim": s.aim, "lens": s.lens, "near": 0.5, "far": 1500.0, "w": _vp.size.x, "h": _vp.size.y, "fine": float(C().town.fine) if _S.kind == "town" else 1.0,
 		"points": s.points, "seen": s.seen, "town": _S.kind == "town"}
 	_shut_eye()
+	_raws.append([raw, V])
+	if str(_e.kind) == "year" and _tries + 1 < _spots.size():    # (he will come back to this place every year: he looks from each before he chooses)
+		_tries += 1
+		state = "wait"
+		set_process(false)
+		return
 	_stop = [false]
 	_result = [null]
 	_thread = Thread.new()
-	_thread.start(_work.bind(raw, V, _stop, _result, ProjectSettings.globalize_path(DIR)), Thread.PRIORITY_LOW)
+	_thread.start(_work.bind(_raws, _stop, _result, ProjectSettings.globalize_path(DIR)), Thread.PRIORITY_LOW)
+	_raws = []
 	state = "draw"
 
 
-## On another processor: is it seen well? Then it is drawn and written down. out[0]: the drawing's name, or "" and out[1] why not.
-static func _work(raw: PackedByteArray, V: Dictionary, stop: Array, out: Array, dir: String) -> void:
-	var why := Pen.hidden(raw, V, C())
-	if why != "":
-		out[0] = ["", why]
+## On another processor: is it seen well (the best of what was seen, if there are several)? Then it is drawn and written down. out[0]: [the drawing's name, what is to be said of it, the view]; no name: why not.
+static func _work(raws: Array, stop: Array, out: Array, dir: String) -> void:
+	var best := []
+	var good := 0.0
+	var why := ""
+	for r in raws:
+		var J := Pen.judge(r[0], r[1], C())
+		if J[1] > good:
+			good = J[1]
+			best = r
+		elif J[0] != "":
+			why = J[0]
+	if best.is_empty():
+		out[0] = ["", why, {}]
 		return
 	var t0 := Time.get_ticks_msec()
-	var art := Pen.draw(raw, V, stop)
+	var art := Pen.draw(best[0], best[1], stop)
 	if art.is_empty() or art.p.is_empty():
-		out[0] = ["", "broken off"]
+		out[0] = ["", "broken off", {}]
 		return
-	out[0] = [keep(Pen.pack(art), dir), "%d strokes in %d ms" % [art.ends.size(), Time.get_ticks_msec() - t0]]
+	out[0] = [keep(Pen.pack(art), dir), "%d strokes in %d ms%s" % [art.ends.size(), Time.get_ticks_msec() - t0, ", the best of %d" % raws.size() if raws.size() > 1 else ""], best[1]]
 
 
 func _done(r) -> void:
 	if r == null or r[0] == "":
+		if str(_e.kind) == "year" and _B.has("stand"):         # (from where he stood last year it is not seen any more: he looks for a new place)
+			_B.erase("stand")
+			if not _begin({"tid": _tid, "e": _e}):
+				_none("it is not there")
+			return
 		_tries += 1
 		log_.append("%s: from place %d: %s" % [_e.kind, _tries, "" if r == null else r[1]])
 		if _tries < _spots.size():
@@ -349,8 +380,8 @@ func _done(r) -> void:
 			return
 		_none("seen well from nowhere")
 		return
-	if shows(_e) == "town" and _S.kind == "town":
-		_B["stand"] = _spots[_tries].eye
+	if str(_e.kind) == "year":
+		_B["stand"] = r[2].eye
 	_e["art"] = r[0]
 	log_.append("%s: %s, %s" % [_e.kind, r[0], r[1]])
 	state = ""
@@ -393,6 +424,13 @@ static func fetch(id: String, dir := DIR) -> Dictionary:
 		return {}
 	var at := "%s/%s.pen" % [dir, id]
 	return Pen.unpack(FileAccess.get_file_as_bytes(at)) if FileAccess.file_exists(at) else {}
+
+
+## How wide and high a drawing is (0, 0: there is none).
+static func size_of(id: String) -> Vector2:
+	var at := "%s/%s.pen" % [DIR, id]
+	var r := FileAccess.open(at, FileAccess.READ) if id.is_valid_filename() and FileAccess.file_exists(at) else null
+	return Pen.size_of(r.get_buffer(16)) if r != null else Vector2.ZERO
 
 
 ## The drawings all towns' books speak of (a saved game has them near its beginning: save_game.gd, "_pens").
@@ -457,7 +495,7 @@ static func _shape_aside(id: String, key: String, ink: Color, dot: float, me: in
 	var a := fetch(id)
 	if a.is_empty():
 		return
-	var s := Pen.shape(a, ink, dot)
+	var s := Pen.shape(a, ink, dot, float(C().bold))
 	(func() -> void:
 		var o = instance_from_id(me)
 		if o != null and not s[2].is_empty():

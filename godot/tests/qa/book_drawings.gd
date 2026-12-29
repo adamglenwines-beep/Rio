@@ -46,7 +46,7 @@ func run(main) -> void:
 	m.get_viewport().disable_3d = true                         # (as when the old sea chart covers everything: drawings are made all the same)
 	art.forget()
 	var C := {}
-	if QA.has("pens"):
+	if QA.arg("pens") != "":
 		C = str_to_var(FileAccess.get_file_as_string(QA.arg("pens") + "/carry.txt"))
 	for t in TownBook.books:
 		for e in TownBook.entries(t):
@@ -122,12 +122,12 @@ func _page() -> void:
 	for y in TownBook.years(tid):
 		book.show_year(tid, int(y))
 		await _frames(4)
-		var want := TownBook.entries(tid).filter(func(e): return TownBook.year_of(e) == int(y) and str(e.get("art", "")) != "").size()
+		var want := TownBook.entries(tid).filter(func(e): return TownBook.year_of(e) == int(y) and Art.size_of(str(e.get("art", ""))).x > 0.0).size()
 		var D: Array = book._list.find_children("Drawing*", "Control", true, false)
 		_check(D.size() == want, "year %d: %d drawings on the page, not %d" % [y, want, D.size()])
 		_check(await _until(func(): return art.shapes.values().filter(func(s): return s != null).size() >= mini(want, 1), 20000), ".. their ink comes")
 		for d in D:
-			_check(absf(d.size.y - (d.size.x - 28.0) * 2.0 / 3.0) < 12.0 and d.size.x > 300.0, ".. as wide as the lines")
+			_check(d.size.y > d.size.x * 0.3 and d.size.y < d.size.x * 0.8 and d.size.x > 300.0, ".. as wide as the lines")
 		await _frames(30)
 		book._scroll.scroll_vertical = 0
 		await _shot("page-%d" % y)
@@ -152,7 +152,7 @@ func _print() -> void:
 	await _click(book._print)
 	await _until(func(): return book._writer == null, 60000)
 	_check(book._folder == at, "the very same book is not written twice")
-	TownBook.entries(tid)[0].text += " "
+	TownBook.entries(tid)[0].text += " Again."
 	await _click(book._print)
 	await _until(func(): return book._writer == null, 60000)
 	_check(book._folder != at and FileAccess.file_exists(at), "another one goes beside it: " + book._folder)

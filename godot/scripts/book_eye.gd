@@ -76,3 +76,16 @@ func let_go() -> void:
 		var b := _buf
 		_buf = RID()
 		RenderingServer.call_on_render_thread(func() -> void: RenderingServer.get_rendering_device().free_rid(b))
+
+
+## The game closes, or another town opens: nothing of it stays on the card.
+static func clear() -> void:
+	if _shader.is_valid():
+		var all := [_pipe, _shader, _soft]
+		_pipe = RID()
+		_shader = RID()
+		_soft = RID()
+		RenderingServer.call_on_render_thread(func() -> void:
+			for r: RID in all:
+				if r.is_valid():
+					RenderingServer.get_rendering_device().free_rid(r))

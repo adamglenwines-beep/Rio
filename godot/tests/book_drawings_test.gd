@@ -194,12 +194,12 @@ func a_view(w: int, h: int, near_wall := false) -> Array:
 
 func drawn() -> void:
 	var v := a_view(480, 320)
-	eq(Pen.hidden(v[0], v[1], Art.C()), "", "nothing stands before it")
+	eq(Pen.judge(v[0], v[1], Art.C())[0], "", "nothing stands before it")
 	var n := a_view(480, 320, true)
-	ok(Pen.hidden(n[0], n[1], Art.C()).contains("covered"), "something stands before it")
+	ok(Pen.judge(n[0], n[1], Art.C())[0].contains("covered"), "something stands before it")
 	var b := a_view(480, 320)
 	b[1].points = [[Vector3(0, 1, -8), 1.0]]
-	ok(Pen.hidden(b[0], b[1], Art.C()).contains("seen"), "it stands behind something")
+	ok(Pen.judge(b[0], b[1], Art.C())[0].contains("seen"), "it stands behind something")
 	var a := Pen.draw(v[0], v[1])
 	ok(a.ends.size() > 60 and a.ends.size() < 3000, "a box is drawn with some strokes: %d" % a.ends.size())
 	eq(Pen.pack(Pen.draw(v[0], v[1])), Pen.pack(a), "the same view, the same drawing")

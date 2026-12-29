@@ -286,19 +286,22 @@ func _build() -> void:
 	foot.custom_minimum_size.y = 40
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(foot)
-	_older = _flat(foot, "", "it", int(C.date) + 4, func(): _leaf(-1))
+	var sides := []                                            # (two halves alike, so that what is between them stands in the middle)
+	for i in 2:
+		var h := HBoxContainer.new()
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.alignment = BoxContainer.ALIGNMENT_BEGIN if i == 0 else BoxContainer.ALIGNMENT_END
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sides.append(h)
+	foot.add_child(sides[0])
+	_older = _flat(sides[0], "", "it", int(C.date) + 4, func(): _leaf(-1))
 	_older.name = "Older"
 	_older.tooltip_text = str(C.older)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_child(gap)
 	_print = _flat(foot, str(TownBook.cfg.printed.words.button), "it", int(C.date) + 2, _write_book)
 	_print.name = "Print"
 	_print.tooltip_text = str(TownBook.cfg.printed.words.tip)
-	var gap2 := gap.duplicate()
-	foot.add_child(gap2)
-	_newer = _flat(foot, "", "it", int(C.date) + 4, func(): _leaf(1))
+	foot.add_child(sides[1])
+	_newer = _flat(sides[1], "", "it", int(C.date) + 4, func(): _leaf(1))
 	_newer.name = "Newer"
 	_newer.tooltip_text = str(C.newer)
 	_told = _flat(v, "", "it", int(C.date), _show_folder)
@@ -465,12 +468,15 @@ func _entry(e: Dictionary, dated: bool) -> void:
 
 ## The drawing of a line, under its words: as wide as they are. Its room is there at once, the ink a moment later (made beside the game).
 func _picture(v: VBoxContainer, id: String) -> void:
+	var size_ := Art.size_of(id)
+	if size_.x < 1.0:                                          # (it is not there: the line stands alone)
+		return
 	var c := Control.new()
 	c.name = "Drawing"
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.set_meta(&"art", id)
 	c.resized.connect(func():
-		c.custom_minimum_size.y = roundf((c.size.x - 28.0) * 2.0 / 3.0) + 8.0
+		c.custom_minimum_size.y = roundf((c.size.x - 28.0) * size_.y / size_.x) + 12.0
 		c.queue_redraw())
 	c.draw.connect(func():
 		var wide := c.size.x - 28.0

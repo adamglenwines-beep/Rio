@@ -361,7 +361,10 @@ static func _line(field, line: PackedVector2Array, high: float) -> Dictionary:
 	for i in range(0, line.size(), maxi(1, line.size() / 8)):
 		pts.append([Vector3(line[i].x, PlotField.height(line[i].x, line[i].y) + 0.8, line[i].y), 1.0])
 	var c := box.get_center()
-	return {"kind": "thing", "aim": Vector3(c.x, PlotField.height(c.x, c.y) + 0.8, c.y), "wide": clampf(box.size.length() * 0.45, 6.0, 26.0), "tall": high + 2.0, "points": pts, "front": Vector2.ZERO, "sea": []}
+	var m := line.size() / 2                                   # (a wall is seen from below)
+	var over := (line[mini(m + 1, line.size() - 1)] - line[maxi(m - 1, 0)]).normalized().orthogonal()
+	var front := over if PlotField.height(line[m].x + over.x * 4.0, line[m].y + over.y * 4.0) < PlotField.height(line[m].x - over.x * 4.0, line[m].y - over.y * 4.0) else -over
+	return {"kind": "thing", "aim": Vector3(c.x, PlotField.height(c.x, c.y) + 0.8, c.y), "wide": clampf(box.size.length() * 0.45, 6.0, 26.0), "tall": high + 2.0, "points": pts, "front": front, "sea": []}
 
 
 ## The whole town: its houses' heads, and where the sea lies.
