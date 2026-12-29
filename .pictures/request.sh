@@ -1,6 +1,5 @@
-AT='/home/user/wt/light1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light1'
-LIMIT=2700
+AT='/home/user/wt/guide1'
+DATA=''
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/light1/proof.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/light1/pics.sh' 'late' 'proof' 'proof' '/tmp/claude-0/s/694582732614/scratchpad/light1/views.gd' '/tmp/claude-0/s/694582732614/scratchpad/light1/proof.json' '--qasave=late' '--rendering-driver' 'vulkan')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/guide1/z1.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/guide1/varyf.sh' 'base' 'crowd')

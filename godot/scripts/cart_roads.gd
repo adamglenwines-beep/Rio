@@ -44,8 +44,14 @@ static func ahead() -> void:
 			continue
 		var M := _bare(i)
 		_jobs[i] = {"M": M, "id": WorkerThreadPool.add_task(func() -> void:
-			_work_out(i, M, Rect2i(0, 0, M.n, M.n), {})
-			M.hill = M.cls, false, "cart roads")}
+			_fill(i, M), true, "cart roads")}                     # (true: reading takes a few ms, so it does not stand in line behind the long sums of others)
+
+
+## BAKE1 (29 Dec 2026): the bare hill comes with the game (cart_hills.gd); it is worked out only where its file is missing or does not fit.
+static func _fill(i: int, M: Dictionary) -> void:
+	if not CartHills.read(i, M):
+		_work_out(i, M, Rect2i(0, 0, M.n, M.n), {})
+	M.hill = M.cls
 
 
 ## The town goes (the game closes, a saved game is opened): what another processor is still working out is broken off and forgotten; it begins anew when it is wanted. At most a row more is worked out.
@@ -134,13 +140,11 @@ static func map(i: int) -> Dictionary:
 		return _maps[i]
 	if i < 0 or i >= Island.isles.size():
 		return {}
-	var n: int = Island.isles[i].n
 	var M: Dictionary = _maps.get(i, {})
 	if M.is_empty():
 		M = _bare(i)
 		_maps[i] = M
-		_work_out(i, M, Rect2i(0, 0, n, n), {})
-		M.hill = M.cls
+		_fill(i, M)
 	M.seen = seen
 	var now := _built(i)                                       # [what it is] -> the cells it reaches
 	var boxes: Array = M.half                                 # (what catch_up had begun)
@@ -178,7 +182,8 @@ static func _built(i: int) -> Dictionary:
 	var whole := Rect2i(0, 0, n, n)
 	for w in Terraces.walls:
 		if w.isle == i and (w.box as Rect2i).size != Vector2i.ZERO:
-			out[hash([w.K, w.line, w.built, Terraces.high_of(w)])] = Rect2i(w.box.position, w.box.size + Vector2i.ONE).intersection(whole)      # (a box of squares: their far corners too)
+			var box: Rect2i = (w.box as Rect2i).merge(Terraces.old_of(w).get("box", w.box))      # (BAKE1: being made lower, it lets go of ground beyond its own)
+			out[hash([w.K, w.line, w.built, Terraces.high_of(w)])] = Rect2i(box.position, box.size + Vector2i.ONE).intersection(whole)      # (a box of squares: their far corners too)
 	for P in Levelling.pads + Levelling.stands:
 		var a := _cell(i, (P.at as Vector2) - Vector2(P.r, P.r)).floor()
 		var b := _cell(i, (P.at as Vector2) + Vector2(P.r, P.r)).ceil()

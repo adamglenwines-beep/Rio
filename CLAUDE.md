@@ -2,6 +2,8 @@
 
 **Read `DESIGN.md` first**: it is the shared vision for this game. Keep it up to date
 when a design decision changes.
+**`docs/guide/README.md`** is Adam's own guide (playing, changing numbers, going back, starting a new helper): when a file, number or button it names
+changes, change it there in the same commit.
 
 ## Which game the work is on (since 8 Dec 2026)
 - **All current work is the Godot version in `godot/`**, on branch `godot-v1`. Read
