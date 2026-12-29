@@ -513,6 +513,10 @@ func _ask_leave(title: String, then: String, slot: String, go: Callable) -> void
 			n += 1
 		if n == 0:
 			field.save_game(to)
+			SaveGame.settle()                                     # (this town is about to go: only when it is written down)
+			if SaveGame.failed:
+				field._save_said(SaveGame.done())
+				return
 		if n <= 1:
 			go.call())
 
