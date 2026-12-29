@@ -2,7 +2,7 @@ extends "res://tests/qa/stair_shapes_shots.gd"
 ## ST4: pictures of stairs with pots, a lamp, a shrine and an arch.
 ##   --play --plotdraw --askplots --qa=res://tests/qa/stair_dress_shots.gd --qasave=late --stairshots=<dir> [--set=pad:straight:normal:wall:arch+pots,...] [--far=48] [--half] [--night]     (PC renderer)
 
-const DSET := "pad:straight:normal:wall:arch+pots,pad:l_left:normal:wall:arch+pots+lamp+shrine,lane:right:normal:wall:arch+lamp,lane:straight:grand:open:arch+pots,terrace:left:normal:wall:arch+pots+lamp,terrace:u_left:normal:wall:arch+shrine+pots+lamp,terrace:straight:narrow:rail:pots+lamp,terrace:right:normal:open:arch"
+const DSET := "pad:straight:normal:wall:arch+pots,pad:l_left:normal:wall:arch+pots+lamp+shrine,lane:right:normal:wall:arch+lamp,lane:straight:grand:open:arch+pots,terrace:left:normal:wall:arch+pots+lamp,terrace:u_left:normal:wall:arch+shrine+pots+lamp,lane:right:normal:open:pots+lamp"
 var with_ := ""
 
 
@@ -19,6 +19,22 @@ func fitting(kind: String, sh: Dictionary, why := {}) -> Array:
 		F["best"] = 0 if not F.has("arch") else F.arch.ends.map(func(e): return {"house": 2, "wall": 1}.get(str(e.kind), 0)).reduce(func(a, b): return a + b)
 	out.sort_custom(func(a, b): return a.best > b.best or a.best == b.best and int(a.n) > int(b.n))
 	return out
+
+
+## ... and two more: from the foot, as somebody sees it who is about to go up; and before the shrine.
+func shot(tag: String, what: String) -> void:
+	await super(tag, what)
+	if what != "side":
+		return
+	for F in f.stairs().standing():
+		if F.has("arch"):
+			var A: Dictionary = F.arch
+			QA.look(m, Vector3(A.c.x, float(A.ys) + 0.1, A.c.y), rad_to_deg(atan2(A.way.x, A.way.y)) + 14.0, -4.0, 5.6)
+			await super(tag, "eye")
+		if f.stairs().Extras.has(str(F.shape["with"]), "shrine"):
+			var q: Dictionary = f.stairs().Extras.places(F, "shrine", f.quays().land_y)[0]
+			QA.look(m, q.at + Vector3(0, 0.2, 0), rad_to_deg(q.yaw) + 18.0, -24.0, 3.6)
+			await super(tag, "shrine")
 
 
 func run(m_) -> void:

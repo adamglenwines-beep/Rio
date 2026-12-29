@@ -80,6 +80,8 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 			if G.parts.any(func(z): return Geometry2D.is_point_in_polygon(b, Shape.strip(z, 0.5, 0.5))) or feet.any(func(z): return Quay.away(z, b) < 0.5):
 				continue                                             # (that spot is under the stairs)
 			var p: PackedVector2Array = f.track_way(a, b)
+			if p.size() < 2 or p[-1].distance_to(p[-2]) > 2.5:
+				continue                                             # (no way leads there: the game then goes straight on, with these or without)
 			tries += 1
 			for q in Movers._fine(p, 0.2):
 				if feet.any(func(z): return Geometry2D.is_point_in_polygon(q, z)):
@@ -92,19 +94,6 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 						if d < close:
 							close = d
 							which = "from %s to %s: %s %s, from the head %s, the line at %s, foot %s" % [_rel(G, a), _rel(G, b), t.id, "on a step" if G.parts.any(func(z): return z.n != 0 and Geometry2D.is_point_in_polygon(t.p, Shape.strip(z))) else "on a landing or a block", _rel(G, t.p), _rel(G, q), _rel(G, foot[0])]
-	if QA.has("lines") and not (hit == 0 and close > 0.2):
-		var a: Vector2 = (G.top as Vector2) - (G.way as Vector2) * 2.0
-		for b: Vector2 in [(G.top as Vector2) + (G.way as Vector2) * 1.5 + (G.way as Vector2).orthogonal() * 3.5]:
-			print("Dress: line with: ", Array(f.track_way(a, b)).map(func(q): return _rel(G, q)))
-			for t: String in ["", "none"]:
-				await wipe()
-				var B: Dictionary = F.duplicate(true)
-				if t == "":
-					B.shape["with"] = ""
-					B.erase("arch")
-					f.stairs().build(B)
-					await calm()
-				print("Dress: line bare '%s': " % t, Array(f.track_way(a, b)).map(func(q): return _rel(G, q)))
 	ok(hit == 0 and close > 0.2, "%s: %d ways over and round them: %d looks inside a side of the arch, the nearest thing %.2f m from the line they walk%s" % [tag, tries, hit, close, "" if close > 0.2 else " (" + which + ")"])
 	var node: Node = f.get_node_or_null("OwnStairs")
 	var lamps := node.find_children("StairLamp", "Node3D", true, false) if node else []
