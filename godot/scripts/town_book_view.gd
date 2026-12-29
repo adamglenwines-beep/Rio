@@ -5,6 +5,7 @@ extends Control
 ## it looks twice a second whether a line has come (a number, TownBook.version).
 
 const Rules := preload("res://scripts/sea_chart_rules.gd")
+const Art := preload("res://scripts/book_art.gd")
 
 var ui                                   # GameUI
 var f                                    # the field
@@ -22,6 +23,7 @@ var _older: Button
 var _newer: Button
 var _fonts := {}
 var _beat: Timer
+var art = Art.new()                      # BOOK3: who draws for the book
 
 
 static func P() -> Dictionary:
@@ -59,6 +61,8 @@ func setup(game_ui) -> void:
 	_beat.autostart = true
 	_beat.timeout.connect(_look)
 	ui.add_child(_beat)
+	art.setup(f)
+	ui.add_child(art)
 
 
 # ---- the button on the clock's plate
@@ -143,6 +147,7 @@ func close() -> void:
 ## A new game or another one loaded.
 func forget() -> void:
 	_seen = -1
+	art.forget()
 	close()
 
 

@@ -1,0 +1,415 @@
+extends Node
+## BOOK3 (29 Dec 2026): when the town's book gets a drawing, and where the drawings are kept. The town's rare moments, at most a few a year (data/town_book.json, drawing); each year's end the whole town, always
+## from the same place. Drawn in good daylight; what happens at night is drawn the next morning, under its own day. Hunger, a family that left, a house taken down: never.
+## How: a place is looked for (book_spot.gd, a little in each picture of the game), a small view of its own looks from there once (book_eye.gd), and another processor draws (book_pen.gd). Where nothing is seen well
+## another side is tried; if none is good there is no drawing. The game waits for nothing of it.
+##
+## Kept: each drawing is a small file of its own beside the saved games, user://saves/drawings/<name>.pen, named after what is in it, never changed. The book's line says which one is its own (entry.art; "" = it was
+## tried and there is none), so a saved game holds only names, and any number of slots may share a drawing. A file no saved game speaks of any more goes when the game is next opened (tidy). One that is missing or
+## broken: there is no drawing, and nothing else.
+
+const Spot := preload("res://scripts/book_spot.gd")
+const Eye := preload("res://scripts/book_eye.gd")
+const Pen := preload("res://scripts/book_pen.gd")
+const DIR := "user://saves/drawings"
+
+var f
+var state := ""                            # "" nothing to do, "find" a place, "wait" for good light, "take" a look, "draw"
+var pace := 0.0                            # the longest part of its work that a picture of the game had to carry, in ms (tests)
+var log_ := []                             # what became of each (tests)
+var _beat := Timer.new()
+var _tid := -1
+var _B: Dictionary
+var _e: Dictionary
+var _S: Dictionary
+var _spot
+var _spots := []
+var _tries := 0
+var _vp: SubViewport
+var _eye
+var _since := 0
+var _thread: Thread
+var _stop := [false]
+var _result := [null]
+var _not_now := {}                         # (this one waits a beat, others go before it)
+var _boat = null
+var _boat_at := Vector3.INF
+
+
+static func C() -> Dictionary:
+	TownBook.ready()
+	return TownBook.cfg.drawing
+
+
+func setup(field) -> void:
+	f = field
+	name = "BookArt"
+	set_process(false)
+	if not bool(C().on) or not Eye.can():
+		return
+	_beat.wait_time = 0.5
+	_beat.autostart = true
+	_beat.timeout.connect(_look)
+	add_child(_beat)
+
+
+func _exit_tree() -> void:
+	forget()
+
+
+## Another game, or none: whatever was being drawn is dropped.
+func forget() -> void:
+	_stop[0] = true
+	if _thread != null:
+		_thread.wait_to_finish()                               # (it looks at _stop often: some thousandths of a second)
+		_thread = null
+	_shut_eye()
+	_spot = null
+	state = ""
+	set_process(false)
+
+
+# ---------------------------------------------------------------- what is to be drawn
+
+## Half a second has passed.
+func _look() -> void:
+	if state == "":
+		var W := next_one(Records.today, _not_now)
+		_not_now = {}
+		if W.is_empty():
+			return
+		if not _begin(W):
+			_none("it is not there")
+	elif state == "wait" and good_now(f):
+		if shows(_e) == "boat" and not _still_there():
+			_wait_for_boat()
+		else:
+			_take()
+
+
+## The next line of a book that is to have a drawing: {"tid", "e"}, {} = none. Of the lines of the last weeks the rarest first.
+static func next_one(today: int, but := {}) -> Dictionary:
+	if not TownBook.on():
+		return {}
+	var best := {}
+	var rank := 999
+	for tid in TownBook.books:
+		var E := TownBook.entries(tid)
+		var i := E.size() - 1
+		while i >= 0 and int(E[i].week) >= today - int(C().weeks):
+			var e: Dictionary = E[i]
+			i -= 1
+			if e.has("art") or is_same(e, but):
+				continue
+			var r := _rank(e)
+			if r < rank and has_room(E, e):
+				rank = r
+				best = {"tid": int(tid), "e": e}
+	return best
+
+
+## What a line would show ("" = it gets no drawing).
+static func shows(e: Dictionary) -> String:
+	var how := str(C().kinds.get(str(e.kind), ""))
+	if str(e.kind) == "number":                                # (which number: the line says it in words)
+		for n in C().numbers:
+			if str(e.text).begins_with(str(TownBook.cfg.numbers[n])):
+				return "town"
+		return ""
+	return how
+
+
+static func _rank(e: Dictionary) -> int:
+	return (C().kinds as Dictionary).keys().find(str(e.kind)) if shows(e) != "" else 999
+
+
+## Is there still room for it in its year? The year's end always has its drawing; the common things leave the last places to the rare ones.
+static func has_room(E: Array, e: Dictionary) -> bool:
+	if str(e.kind) == "year":
+		return true
+	var y := TownBook.year_of(e)
+	var n := 0
+	for o in E:
+		if str(o.get("art", "")) != "" and str(o.kind) != "year" and TownBook.year_of(o) == y:
+			n += 1
+	return n < int(C().a_year) - (int(C().left_for_rare) if str(e.kind) in C().common else 0)
+
+
+## Would somebody draw now? In daylight, while the town is shown as it is and nobody holds a tool over it.
+static func good_now(f) -> bool:
+	var h: float = f.live_hour()
+	return h >= float(C().hours[0]) and h <= float(C().hours[1]) and f.view == "houses" and not str(f.tool) in ["place", "draw", "delete", "zone"] or bool(C().get("any_time", false))
+
+
+func _begin(W: Dictionary) -> bool:
+	_tid = W.tid
+	_B = TownBook.books[_tid]
+	_e = W.e
+	_spots = []
+	_tries = 0
+	var how := shows(_e)
+	match how:
+		"town":
+			_S = Spot.town(f, _tid)
+			if not _S.is_empty() and typeof(_B.get("stand")) == TYPE_VECTOR3:       # where he stood last year
+				var sp = Spot.new(f, _S)
+				sp.step(1.0e6, false)
+				var T: Dictionary = sp.stand(_B.stand)
+				if float(T.get("seen", 0.0)) >= float(C().town.again):
+					if T.has("eye"):
+						_spots = [T]
+						state = "wait"
+						return true
+		"new_town":
+			_S = Spot.town(f, int(str(_e.what).get_slice(":", 1)))
+		"well":
+			_S = Spot.subject(f, _tid, "well", _e.at)
+		"boat":
+			_S = _find_boat()
+		_:
+			_S = Spot.subject(f, _tid, str(_e.what), _e.at)
+	if _S.is_empty():
+		return how == "boat" and _wait_for_boat()
+	_spot = Spot.new(f, _S)
+	state = "find"
+	set_process(true)
+	return true
+
+
+## A boat of the town that lies still, near its houses. (Looked at twice.)
+func _find_boat() -> Dictionary:
+	var well: Vector2 = Towns.book(_tid).at
+	var best: Node3D = null
+	var near := float(C().boat_near)
+	for from in [f.boats_node, f.moored_node]:
+		if from == null:
+			continue
+		for b in from.get_children():
+			if b is Node3D and b.is_visible_in_tree() and not b.is_queued_for_deletion():
+				var d := Vector2(b.global_position.x, b.global_position.z).distance_to(well)
+				if d < near and Spot.box_of(b).size.y > 0.8:
+					near = d
+					best = b
+	if best == null or _boat_at.distance_to(best.global_position) > 0.6:
+		_boat_at = best.global_position if best != null else Vector3.INF
+		return {}
+	_boat = best
+	return Spot.boat(best)
+
+
+func _still_there() -> bool:
+	return is_instance_valid(_boat) and _boat.is_inside_tree() and _boat.global_position.distance_to(_boat_at) < 1.0
+
+
+func _wait_for_boat() -> bool:                                # (it is looked for again at the next beat)
+	_not_now = _e
+	state = ""
+	return true
+
+
+# ---------------------------------------------------------------- from where, and the look
+
+func _process(_d: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	if not is_same(TownBook.books.get(_tid), _B):               # (that town is no more)
+		forget()
+		return
+	match state:
+		"find":
+			if _spot.step(float(C().ms)):
+				_spots = _apart(_spot.found)
+				_spot = null
+				if _spots.is_empty():
+					_none("no place to see it from")
+				else:
+					state = "wait"
+					set_process(false)
+		"take":
+			if _eye.got.size() > 0:
+				_draw()
+			elif _eye.went_wrong or Engine.get_process_frames() - _since > 400:
+				_shut_eye()
+				_none("nothing seen")
+		"draw":
+			if not _thread.is_alive():
+				_thread.wait_to_finish()
+				_thread = null
+				_done(_result[0])
+	pace = maxf(pace, (Time.get_ticks_usec() - t0) / 1000.0)
+
+
+## The best places, each from another side than those before it.
+static func _apart(found: Array) -> Array:
+	var out := []
+	for s in found:
+		var d: Vector3 = (s.eye - s.aim).normalized()
+		if out.all(func(o): return (o.eye - o.aim).normalized().dot(d) < 0.86):
+			out.append(s)
+			if out.size() >= int(C().tries):
+				break
+	return out
+
+
+func _take() -> void:
+	var s: Dictionary = _spots[_tries]
+	var town: bool = _S.kind == "town"
+	_vp = SubViewport.new()
+	_vp.name = "BookEye"
+	var size: Array = C().town.size if town else C().near.size
+	_vp.size = Vector2i(size[0], size[1])
+	_vp.debug_draw = Viewport.DEBUG_DRAW_UNSHADED
+	_vp.positional_shadow_atlas_size = 0
+	_vp.msaa_3d = f.get_viewport().msaa_3d                      # (as the game's own picture, so that the card has all its programs ready)
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var cam := Camera3D.new()
+	cam.cull_mask = f.cam.cull_mask
+	cam.fov = s.lens
+	cam.near = 0.5
+	cam.far = 1500.0
+	var env := Environment.new()                               # no sky, no haze, no glow
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	cam.environment = env
+	var c := Compositor.new()
+	_eye = Eye.new()
+	c.compositor_effects = [_eye]
+	cam.compositor = c
+	_vp.add_child(cam)
+	add_child(_vp)
+	cam.look_at_from_position(s.eye, s.aim)
+	cam.current = true
+	_since = Engine.get_process_frames()
+	state = "take"
+	set_process(true)
+
+
+func _shut_eye() -> void:
+	if _eye != null:
+		_eye.want = false
+		_eye.let_go()
+		_eye = null
+	if _vp != null:
+		_vp.queue_free()
+		_vp = null
+
+
+func _draw() -> void:
+	var raw: PackedByteArray = _eye.got
+	var s: Dictionary = _spots[_tries]
+	var V := {"eye": s.eye, "aim": s.aim, "lens": s.lens, "near": 0.5, "far": 1500.0, "w": _vp.size.x, "h": _vp.size.y, "fine": float(C().town.fine) if _S.kind == "town" else 1.0,
+		"points": s.points, "seen": s.seen, "town": _S.kind == "town"}
+	_shut_eye()
+	_stop = [false]
+	_result = [null]
+	_thread = Thread.new()
+	_thread.start(_work.bind(raw, V, _stop, _result, ProjectSettings.globalize_path(DIR)), Thread.PRIORITY_LOW)
+	state = "draw"
+
+
+## On another processor: is it seen well? Then it is drawn and written down. out[0]: the drawing's name, or "" and out[1] why not.
+static func _work(raw: PackedByteArray, V: Dictionary, stop: Array, out: Array, dir: String) -> void:
+	var why := Pen.hidden(raw, V, C())
+	if why != "":
+		out[0] = ["", why]
+		return
+	var t0 := Time.get_ticks_msec()
+	var art := Pen.draw(raw, V, stop)
+	if art.is_empty() or art.p.is_empty():
+		out[0] = ["", "broken off"]
+		return
+	out[0] = [keep(Pen.pack(art), dir), "%d strokes in %d ms" % [art.ends.size(), Time.get_ticks_msec() - t0]]
+
+
+func _done(r) -> void:
+	if r == null or r[0] == "":
+		_tries += 1
+		log_.append("%s: from place %d: %s" % [_e.kind, _tries, "" if r == null else r[1]])
+		if _tries < _spots.size():
+			state = "wait"
+			set_process(false)
+			return
+		_none("seen well from nowhere")
+		return
+	if shows(_e) == "town" and _S.kind == "town":
+		_B["stand"] = _spots[_tries].eye
+	_e["art"] = r[0]
+	log_.append("%s: %s, %s" % [_e.kind, r[0], r[1]])
+	state = ""
+	set_process(false)
+	TownBook.version += 1                                      # (an open page shows it)
+
+
+func _none(why: String) -> void:
+	_e["art"] = ""
+	log_.append("%s: none, %s" % [_e.kind, why])
+	state = ""
+	set_process(false)
+
+
+# ---------------------------------------------------------------- kept beside the saved games
+
+## Written beside first and then put in its place, so that there is never half a drawing. Its name ("" = it could not be written).
+static func keep(d: PackedByteArray, dir := DIR) -> String:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_MD5)
+	h.update(d)
+	var id := h.finish().hex_encode().left(16)
+	var to := "%s/%s.pen" % [dir, id]
+	if FileAccess.file_exists(to) and FileAccess.get_file_as_bytes(to) == d:
+		return id
+	var w := FileAccess.open(to + ".part", FileAccess.WRITE)
+	if w == null:
+		return ""
+	w.store_buffer(d)
+	w.close()
+	if w.get_error() != OK and w.get_error() != ERR_FILE_EOF or DirAccess.rename_absolute(to + ".part", to) != OK:
+		return ""
+	return id
+
+
+## {} = there is none (missing, or not whole).
+static func fetch(id: String, dir := DIR) -> Dictionary:
+	if id == "" or not id.is_valid_filename():
+		return {}
+	var at := "%s/%s.pen" % [dir, id]
+	return Pen.unpack(FileAccess.get_file_as_bytes(at)) if FileAccess.file_exists(at) else {}
+
+
+## The drawings all towns' books speak of (a saved game has them near its beginning: save_game.gd, "_pens").
+static func names(books: Dictionary) -> Array:
+	var out := []
+	for tid in books:
+		for e in books[tid].entries:
+			if str(e.get("art", "")) != "" and not out.has(str(e.art)):
+				out.append(str(e.art))
+	return out
+
+
+## When the game is opened: drawings no saved game speaks of go. Only older ones than `before` (a moment in unix time), and none at all when a saved game cannot be read. Answers how many went.
+static func tidy(saves: String, before: float) -> int:
+	var dir := saves + "/drawings"
+	if not DirAccess.dir_exists_absolute(dir):
+		return 0
+	var used := {}
+	for n in DirAccess.get_files_at(saves):
+		if not ".save" in n:
+			continue
+		var r := FileAccess.open(saves + "/" + n, FileAccess.READ)
+		if r == null:
+			return 0
+		var t := r.get_buffer(200000).get_string_from_utf8()     # (what a save speaks of stands before everything big)
+		var a := t.find("\n\"_pens\": [")
+		if a < 0:
+			continue
+		var b := t.find("]", a)
+		if b < 0:
+			return 0
+		for q in t.substr(a + 11, b - a - 11).split(","):
+			used[q.strip_edges().trim_prefix("\"").trim_suffix("\"")] = true
+	var gone := 0
+	for n in DirAccess.get_files_at(dir):
+		var at := dir + "/" + n
+		if not used.has(n.get_basename()) and FileAccess.get_modified_time(at) < before:
+			gone += int(DirAccess.remove_absolute(at) == OK)
+	return gone
