@@ -44,8 +44,6 @@ func forget() -> void:
 	led = Rect2()
 	_arounds = {}
 	_done = [{}, {}]
-	_bits = {}
-	_decks_y = {}
 	_places = {}
 	_places_for = 0
 	_climbed = false
@@ -98,7 +96,6 @@ func look() -> void:
 	if key == _seen:
 		return
 	_seen = key
-	_decks_y = {}
 	_shore = {}
 	_rounds = {}
 	_decks = []
@@ -405,7 +402,6 @@ func _look_done() -> void:
 		now[hash(S)] = (S[0] as Rect2).grow(1.5)
 	if all != _places_for:
 		_done = [{}, {}]
-		_bits = {}
 	else:
 		var other := []
 		for k in now:
@@ -415,7 +411,6 @@ func _look_done() -> void:
 			if not now.has(k):
 				other.append(_places[k])
 		if not other.is_empty():
-			_bits = {}
 			_done = [_done[0].duplicate(), _done[1].duplicate()]
 			for had: Dictionary in _done:
 				for way in had.keys():
@@ -459,7 +454,7 @@ func _round_them(way: PackedVector2Array, breathe: Callable) -> PackedVector2Arr
 	var from := -1                                             # the last point before the first wall, the first after the last one
 	var to := -1
 	for i in way.size() - 1:
-		if _bit(way[i], way[i + 1])[0]:
+		if climbs(way[i], way[i + 1]):
 			from = i if from < 0 else from
 			to = i + 1
 	if from < 0:
@@ -550,7 +545,7 @@ func _round_houses(way: PackedVector2Array, breathe: Callable) -> PackedVector2A
 			var to := -1                                         # the last piece that goes through one, and the last point before that and those next to it
 			var from := -1
 			for i in range(at - 1, -1, -1) if not hit.is_empty() else []:
-				if not _bit(way[i], way[i + 1])[1].is_empty() and _through(hit, way[i], way[i + 1]):
+				if _through(hit, way[i], way[i + 1]):
 					to = i + 1 if to < 0 else to
 					from = i
 				elif to >= 0 and way[i].distance_to(way[from]) > float(H.next):
@@ -850,34 +845,8 @@ func _round_from(a: Vector2, goals: Array, breathe: Callable) -> Dictionary:
 
 ## The houses and buildings a way goes through, but for those it comes out of or ends at.
 func _hit(way: PackedVector2Array) -> Array:
-	var near := {}                                               # (FPS2: only those that a bit of it comes near; before, all that lie somewhere in the box round the whole way)
-	for i in way.size() - 1:
-		for k: int in _bit(way[i], way[i + 1])[1]:
-			near[k] = true
-	var ks := near.keys()
-	ks.sort()
-	return ks.map(func(k: int) -> Array: return _blocks[k]).filter(func(S): return not Geometry2D.intersect_polyline_with_polygon(way, S[1]).is_empty() and not _comes_out(S[1], way[0]) and not _comes_out(S[1], way[-1]))
-
-
-## FPS2 (29 Dec 2026): what is asked about each bit of a way, from one of its points to the next: [does it climb a wall of his terraces, which houses and buildings (places in _blocks) are near it].
-## The ways of a town run over the same lanes: 1,426 of them on foot in a town of 270 families are 101,603 bits, but only 7,185 different ones, and each was looked at 14 times. Kept as long
-## as the ways themselves (_done): forgotten as soon as anything they hang on has changed (_look_done).
-var _bits := {}
-
-func _bit(p: Vector2, q: Vector2) -> Array:
-	var key := Vector4(p.x, p.y, q.x, q.y)
-	var had = _bits.get(key)
-	if had == null:
-		var box := Rect2(p, Vector2.ZERO).expand(q)
-		var near := PackedInt32Array()
-		for k in _blocks.size():
-			if (_blocks[k][0] as Rect2).intersects(box):
-				near.append(k)
-		had = [Terraces.some and climbs(p, q), near]
-		if _bits.size() > 60000:
-			_bits = {}
-		_bits[key] = had
-	return had
+	var box := _box(way)
+	return _blocks.filter(func(S): return (S[0] as Rect2).intersects(box) and not Geometry2D.intersect_polyline_with_polygon(way, S[1]).is_empty() and not _comes_out(S[1], way[0]) and not _comes_out(S[1], way[-1]))
 
 
 ## How high somebody stands on a way: on the lane, or on the ground beside it.
@@ -912,7 +881,6 @@ func _look_blocks() -> Array:                                    # (called with 
 	if key == _blocks_key:
 		return []
 	_blocks_key = key
-	_bits = {}                                                   # (they hold places in this list)
 	var was := {}
 	for S in _blocks:
 		was[S[1]] = S
@@ -1143,7 +1111,7 @@ func _pulled_round(p: PackedVector2Array, walls: Array, rise: float, breathe: Ca
 		var to := i + 1
 		for j in range(mini(p.size() - 1, i + 14), i + 1, -1):
 			var side := (p[j] - p[i]).normalized().orthogonal() * 0.4
-			var free := true
+			var free := dry(p[i], p[j]) and not climbs(p[i], p[j], rise) and not climbs(p[i] + side, p[j] + side, rise) and not climbs(p[i] - side, p[j] - side, rise)
 			var n := ceili(p[i].distance_to(p[j]))
 			var was := _ground(p[i])
 			for k in range(1, n + 1):
@@ -1153,8 +1121,7 @@ func _pulled_round(p: PackedVector2Array, walls: Array, rise: float, breathe: Ca
 				was = y
 				if not free:
 					break
-			# (FPS2: this last: it takes longest, and mostly a wall is in the way already)
-			if free and dry(p[i], p[j]) and not climbs(p[i], p[j], rise) and not climbs(p[i] + side, p[j] + side, rise) and not climbs(p[i] - side, p[j] - side, rise):
+			if free:
 				to = j
 				break
 		out.append(p[to])
@@ -1668,17 +1635,12 @@ func heights(p: PackedVector2Array) -> PackedFloat32Array:
 		look()
 	var ys := PackedFloat32Array()
 	for q in p:
-		var deck = _decks_y.get(q)                               # (FPS2: how high the planks are there is asked once for each spot)
-		if deck == null:
-			deck = deck_at(q)
-			if _decks_y.size() > 60000:
-				_decks_y = {}
-			_decks_y[q] = deck
-		ys.append(maxf(maxf(0.0, PlotField.height(q.x, q.y)), deck))
+		var y := maxf(maxf(0.0, PlotField.height(q.x, q.y)), _on_wall(q))
+		for L in _lines:
+			if (L.at as Vector2).distance_squared_to(q) < pow(float(L.len) + 4.0, 2.0):
+				y = maxf(y, deck_y(L, q))
+		ys.append(y)
 	return ys
-
-
-var _decks_y := {}                                              # spot -> the height of the planks there, or -INF, for what was gathered last (look)
 
 
 ## Nobody walks beside the planks, nor in deeper water beside a way along the shore: how far to each side of a way somebody may keep, from

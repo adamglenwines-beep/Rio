@@ -1147,7 +1147,7 @@ func houses_stale() -> Array:
 func _f2_check() -> void:
 	if _f2_checking or f2_every() == 0:
 		return
-	for t in houses_stale() + spots_stale():
+	for t in houses_stale():
 		f2_faults.append(t)
 		print("Redraw check: %s (rebuild %d, %s)" % [t, FreezeLog._redraws, str(get_meta("f2_label", ""))])
 	if not _f2_whole():
@@ -1160,7 +1160,6 @@ func _f2_check() -> void:
 			var all := pace.whole(0)
 			_cut_out()
 			pace.whole(all)
-	var _pa := _parts_dbg(services_node)
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	var till := pace.whole(0)                                 # (V3: all of it now, not in pieces)
 	_uphill()
@@ -1171,33 +1170,10 @@ func _f2_check() -> void:
 	if after_refresh.is_valid():
 		after_refresh.call()
 	var b := _f2_outputs()
-	var _pb := _parts_dbg(services_node)
 	_f2_checking = false
 	pace.whole(till)
 	for k in a:
 		if str(a[k]) != str(b.get(k, "")):
-			if k == "buildings":
-				for x in _pa:
-					if not _pb.has(x): print("DBG only before: ", str(x).left(400))
-				for x in _pb:
-					if not _pa.has(x): print("DBG only after:  ", str(x).left(400))
 			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])
 			print("Redraw check: %s DIFFERS (rebuild %d, %s; skipped this time: %s)" % [k, FreezeLog._redraws, str(get_meta("f2_label", "")), str(_f2_this)])
 	_f2_keep_uphill()
-
-
-func _parts_dbg(n: Node) -> Dictionary:
-	var out := {}
-	var walk := func(self_fn: Callable, x: Node, path: String) -> void:
-		var w := ""
-		if x is MeshInstance3D and (x as MeshInstance3D).mesh != null:
-			var ms: Mesh = (x as MeshInstance3D).mesh
-			w = ms.resource_path if ms.resource_path != "" else _f2_mesh(ms).md5_text() + " " + str((x as MeshInstance3D).get_aabb())
-		if x is MultiMeshInstance3D and (x as MultiMeshInstance3D).multimesh != null:
-			w = "mm %d/%d %d %s" % [x.multimesh.instance_count, x.multimesh.visible_instance_count, hash(x.multimesh.buffer), str(x.multimesh.buffer.slice(0, 12))]
-		out[path + " " + x.get_class() + " " + (str((x as Node3D).transform) + str((x as Node3D).visible) if x is Node3D else "") + " " + w] = 1
-		for c in x.get_children():
-			if not c.is_queued_for_deletion():
-				self_fn.call(self_fn, c, path + "/" + str(c.name).rstrip("0123456789@"))
-	walk.call(walk, n, "")
-	return out
