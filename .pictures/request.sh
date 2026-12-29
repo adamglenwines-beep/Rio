@@ -1,5 +1,5 @@
-AT='/home/user/wt/food1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-food1'
-LIMIT=2640
+AT='/home/user/wt/eachpicture'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2600' '/tmp/claude-0/s/694582732614/scratchpad/food1/pic.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/food1/pic.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/rd3.log' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/rd3.sh')

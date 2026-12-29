@@ -85,6 +85,7 @@ func look(all := false) -> void:
 		if not KeptWays.boats.is_empty():                        # LD1: just loaded
 			_had = KeptWays.boats.get("days", {})
 			_alone = KeptWays.boats.get("alone", {})
+			_parts_were = KeptWays.boats.get("of", {})
 			_before = _had.values()[-1] if not _had.is_empty() else {}
 			KeptWays.boats = {}
 		var bs := _boats()
@@ -97,10 +98,16 @@ func look(all := false) -> void:
 		if _had.has(_doing_key):                                 # LD1: a day just like one before
 			_doing.take(_had[_doing_key])
 			KeptWays.said["boats"] = int(KeptWays.said.get("boats", 0)) + 1
+			if not _parts_were.is_empty():
+				KeptWays.tell("boats", "the boats' ways of a day taken from the save")
+				_parts_were = {}
 		elif plan == null and not _before.is_empty():            # LD1: just loaded, and the day's plan is not there yet: the ways of the last day until it is
 			_doing.take(_before)
 			_doing_key = 0
 			_sig = "for now"
+		elif not _parts_were.is_empty():                         # FPS2
+			KeptWays.tell("boats", "the boats' ways are looked for afresh: another now than when it was saved: %s" % ", ".join(PackedStringArray(KeptWays.others(_parts_were, _parts))))
+			_parts_were = {}
 		for k in _trips:                                         # (the very ways they keep to, also when a new pier would shape them otherwise)
 			for leg in ["out", "back"]:
 				if _trips[k].has(leg):
@@ -126,6 +133,7 @@ func look(all := false) -> void:
 			while _had.size() > DAYS:
 				_had.erase(_had.keys()[0])
 		plan_key = _doing_key
+		_parts_plan = _parts
 	if not _wait.is_empty():
 		_hand_out(all)
 
@@ -133,6 +141,16 @@ func look(all := false) -> void:
 ## LD1: one number for all that the ways of the day are made of: every boat with its course, its hours and its place, and what stands in the water. (Not those that found a way clear of
 ## everybody when they were sent: they change nothing for the others.)
 func _key_of(bs: Array) -> int:
+	_parts = _parts_of(bs)
+	return hash(_parts.values())
+
+
+var _parts := {}                            # FPS2: what the last such number was made of, by name (the log says after a load which of them is another one)
+var _parts_plan := {}                       # of the plan that holds now
+var _parts_were := {}                       # and what it was made of when the game was saved
+
+
+func _parts_of(bs: Array) -> Dictionary:
 	var hm := f.moorings()
 	var all := []
 	for b in bs:
@@ -141,7 +159,8 @@ func _key_of(bs: Array) -> int:
 	all.sort()                                                 # (whichever of them is asked first)
 	var lie := hm.spots.keys().map(func(k): var o: Dictionary = hm.spots[k]; return KeptWays.number([k, o.at, {"yaw": o.yaw}, o.kind, str(o.get("how", ""))]))
 	lie.sort()                                                 # (the towns' books list their berths in another order after a load)
-	return hash([all, KeptWays.rules(KeptWays.BOAT_RULES), lie, f.feet()._seen, SeaLanes._blocked.size(), float(Coin.cfg.rent.every_seconds)])
+	return {"the boats, their courses and hours": hash(all), "the rules' files": KeptWays.rules(KeptWays.BOAT_RULES), "their berths": hash(lie), "the ground": hash(f.feet()._seen), "what stands in the water": SeaLanes._blocked.size(),
+		"how long a day is": hash(float(Coin.cfg.rent.every_seconds))}
 
 
 ## LD1: what a save keeps of this (KeptWays), so that the boats need not look for their ways again after the load.
@@ -150,7 +169,7 @@ func to_keep() -> Dictionary:
 		return {}
 	if plan_key != 0:
 		_had[plan_key] = plan.answer()                          # (with the boats sent off since)
-	return {"days": _had.duplicate(), "alone": _alone.duplicate()}   # (all the days: the morning after may be like one of them)
+	return {"days": _had.duplicate(), "alone": _alone.duplicate(), "of": _parts_plan.duplicate()}   # (all the days: the morning after may be like one of them)
 
 
 ## Each boat takes its new way when it is not at sea on the old one, so that none ever jumps.

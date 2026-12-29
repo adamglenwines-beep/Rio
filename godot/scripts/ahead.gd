@@ -17,14 +17,6 @@ static func C() -> Dictionary:
 	return Play.cfg.get("ahead", {})
 
 
-## The town goes (the game closes): nothing may still be at work beside it.
-func _exit_tree() -> void:
-	Terraces.let_go = true                                    # (the hill's height lines stand in the same line, before these)
-	CartRoads.settle()
-	CartShade.settle()
-	Terraces.let_go = false
-
-
 func _process(delta: float) -> void:
 	var _fn := FreezeLog.now()
 	var busy := f.click_ways(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
