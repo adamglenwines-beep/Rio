@@ -153,7 +153,8 @@ func choose(what: String, k: String) -> void:
 	if F.is_empty() or str(F.get("why", "stone")) != "stone":
 		t._say(Own.words(str(F.get("why", "deep"))) if str(F.get("why", "")) != "stone" else t.say(F))
 		return
-	pick[what] = k
+	if what != "with":                                             # (ST4: the next stairs begin bare again)
+		pick[what] = k
 	if what == "sides" or what == "wide":                          # (the way they go is his only once he picked that)
 		pick[what] = k
 	sh["with"] = str((F.get("shape", {}) as Dictionary).get("with", ""))      # (what has room)
