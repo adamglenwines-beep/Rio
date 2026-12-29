@@ -38,9 +38,9 @@
    "add": {"words": "Add %d %s famil%s", "sub": "One gives about %d"}
   },
   "mend_why": {
-   "about": "FIX1 (28 Dec 2026): families go without, but there is nothing to build or add for it: the reason that stands beside 'Short by' then. served = they have bought it since the day was written down; the lines with a number are small ones under it. enough / makers (REV1): the makers there are can make what the families use up; makers = but on the last day less was made than they wanted (a new workshop, or everybody wants one at once).",
+   "about": "FIX1 (28 Dec 2026): families go without, but there is nothing to build or add for it: the reason that stands beside 'Short by' then. served = they have bought it since the day was written down; the lines with a number are small ones under it.",
    "served": "They have it by now", "other_food": "Other food was left over", "food_left": "Food was left over", "crates": "%d crates last night", "little_food": "Too little food is made", "enough_for": "Enough for %d of %d families",
-   "enough": "Enough is made", "makers": "There are enough makers", "came": "Too little came in", "on_stalls": "It lies on the stalls", "none_left": "None left on the stalls"
+   "enough": "Enough is made", "came": "Too little came in", "on_stalls": "It lies on the stalls", "none_left": "None left on the stalls"
   },
   "mend_by": {
    "about": "FOOD1 (28 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",

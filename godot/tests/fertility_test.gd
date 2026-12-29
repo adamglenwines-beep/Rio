@@ -73,7 +73,7 @@ func _init() -> void:
 			for sp in springs:
 				walls.append(0.0)
 				any.append(0.0)
-			for piece in Terraces.may_lines(i, false):
+			for piece in Terraces.may_lines(i):
 				for q in piece[0].size():
 					if piece[1][q]:
 						for a in springs.size():

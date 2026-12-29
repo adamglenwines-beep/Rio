@@ -19,7 +19,68 @@ What the graphics card needs for a picture at High, paused, in ms. Two equal run
 - **Played at 1x,** his own view in the made town of 271 families: 16 pictures a second without savings, 20 with the unseen ones, 24 with offer A.
 - **30 a second is not reached everywhere.** With offer A the card alone would allow about 29 at the usual height, 26 in his own view and over 40 close by. In the big made towns the processor is then the slower one.
 - **v1.496 against the newest version at that time,** at 1x and High: 10 to 12 pictures a second instead of 9 to 10 in the town of 271 families, 8 to 9 instead of 7 to 8 in that of 633.
-- **Godot 4.8 (v1.533) costs his card more than 4.7.2 (v1.532):** 56 against 50 ms in the late town (two runs each), 59 against 52.5 in the town of 271 families. The processor's part is about the same or a little shorter. Which part of the picture it is: tests 031 and 032.
+- **Godot 4.8 (v1.533) costs his card more than 4.7.2 (v1.532):** 56 against 50 ms in the late town (two runs each), 59 against 52.5 in the town of 271 families. The processor's part is about the same or a little shorter. It is nearly all in the softest shadow edges: see "What Godot 4.8 does slower" below.
+
+## What the surfaces cost, at each height (SURF1, his PC, 29 December 2026, tests 033 to 040)
+Two made towns at High, paused, v1.533 on Godot 4.8. In ms of the graphics card: how much a picture gets quicker when one kind of surface is painted plain grey, with the same shapes and shadows. So this is all that its paint costs, and the most that a simpler surface could ever save. First number `late` (123 families), second town270 (271). Two equal runs differ by up to 0.4 (close by in `late` 0.9).
+
+| Painted plain grey | close by (22 m) | usual height (60 m) | from high up (120 m) | zoomed right out |
+|---|---|---|---|---|
+| *High as it is* | *39.6 / 41.5* | *44.4 / 45.2* | *51.3 / 61.4* | *54.4 / 63.7* |
+| **Everything** | 13.6 / 13.8 | 13.6 / 13.4 | 19.8 / 23.5 | 31.7 / 35.2 |
+| **The sea** | 2.2 / 2.6 | 3.9 / 3.7 | 10.3 / 13.1 | **31.0 / 34.8** |
+| **Ground, paving, terraces** | **8.4 / 7.5** | 3.9 / 3.7 | 5.1 / 4.3 | 0 |
+| Roofs | 0 | 3.4 / 2.1 | 0.9 / 0.7 | 0 |
+| Walls, windows, shutters | 1.8 / 1.4 | 1.5 / 2.3 | 1.6 / 1.8 | 0 |
+| Goods, boats, people | 1.1 / 1.4 | 0.4 / 1.2 | 0.5 / 1.2 | 0.7 / 0.6 |
+| Rocks and cliffs | 0 | 0.5 / 0.5 | 0.8 / 0.9 | 0 |
+| Leaves and plants | 0 / 0.4 | 0.5 / 0.4 | 0 / 0 | 0 / 0 |
+
+- **About a third of a picture is paint** close by and at the usual height; the rest is shapes, shadows, dark corners and smooth edges. Zoomed right out it is over half, and nearly all of that is the sea.
+- **Worth work: the sea from far off** (job SEA5) and **the ground close by**. Walls and roofs together never cost more than about 5.
+- The processor's time does not change with the paint.
+- Pictures: [the usual height, one kind grey at a time](../progress/adam-feedback-2026-12-29/surf1-plain-usual.jpg) and [the sea from further off](../progress/adam-feedback-2026-12-29/surf1-sea-far.jpg).
+
+### Simple surfaces far off: hardly anything to gain
+Tests 037 and 038, the same towns. Roofs, open ground and walls that further off leave out their bumps and fine second pictures but keep their colours, streaks and fallen plaster. In ms saved (first `late`, then town270; a minus = it got slower):
+
+| Simple from | close by | usual height | from high up | zoomed right out |
+|---|---|---|---|---|
+| roofs and open ground 30 m, walls 60 m | 1.0 / 0.8 | 0.2 / 0.4 | 0.6 / 0.4 | 0.2 / 0.5 |
+| the same, all from 60 m (from high up and right out: 120 m) | 1.1 / 0.9 | -0.6 / -0.1 | -0.1 / -0.4 | 0.1 / 0.5 |
+| only open ground, from 30 m | | 0.6 / 0.5 | 0.1 / 0.1 | |
+| only roofs, from 30 m | | 0 / -0.3 | 0.2 / 0.2 | |
+| only walls, from 60 m | | 0 / -0.1 | 0.3 / 0.1 | |
+| nothing simple, only asked for each dot | 0.6 / 0.9 | -0.7 / -0.2 | | |
+
+- **Not worth building.** Never more than about 1 ms, and close by the same saving came with nothing made simple at all, so it is not the simple surfaces that bring it.
+- The surfaces leave out most of their fine work by distance already, and asking "how far is this dot?" costs about what is saved.
+- Two of the thirteen shortcuts for the open ground did not take on his PC (a fault of the test). The ground's figure may be a little low; that does not change the answer.
+### Nobody drawn at all
+Tests 039 and 040, usual height, about ten in the morning. The most that any simpler person could ever save in drawing. They still walk and work; only drawing them stops.
+
+| | people | card, paused | whole picture at 1x |
+|---|---|---|---|
+| `late` | 113 | 0.6 ms of 43.5 | 0.5 to 0.9 of 44.9 |
+| town270 | 279 | 0.6 ms of 45.3 | 0.7 of 46.2 (second turn; in the first the game was still settling) |
+
+- **Simpler people are not worth making.** Leaving out mules and carts as well brings nothing more that can be seen.
+- What people cost the processor by walking and working is another matter: see `big-towns.md`.
+
+### What Godot 4.8 does slower
+The card's own clock inside one picture, the made town `late` at High, in ms:
+
+| | first painting (shapes, depth) | shadows, dark corners and colours | sky, glass, the rest | together |
+|---|---|---|---|---|
+| Usual height, Godot 4.7.2 | 6.4 | 28.5 to 29.0 | 3.4 | 38.6 to 38.9 |
+| Usual height, Godot 4.8 | 6.6 | **34.0 to 34.6** | 3.0 | 43.7 to 44.4 |
+| From high up, Godot 4.7.2 | 7.5 | 32.9 to 33.3 | 3.6 | 43.9 to 44.6 |
+| From high up, Godot 4.8 | 7.6 | **39.5** | 3.5 | 50.7 to 50.8 |
+
+- **It is the softest shadow edges.** With hard edges, or edges as in "As now", both Godots are equally quick (tests 031 and 032). With the softest, 4.8 needs 4 to 6 ms more.
+- With the sun throwing no shadow at all, 4.8 is still 4 to 5 slower as long as the softest edges are switched on. So it is not the looking that costs, but that this long piece of work is part of every surface's program. Nothing in Godot's own code for it has changed; most likely the card's driver turns it into something slower. That last part is a guess.
+- **The same picture for less, from the version after v1.537:** "Softest" now looks 16 times instead of 32, and the edge is drawn as wide as before. On average a dot differs by 0.02 to 0.08 of 255, by 23 at the most. [Usual height](../progress/adam-feedback-2026-12-29/edges-usual.jpg) and [close by](../progress/adam-feedback-2026-12-29/edges-close.jpg), enlarged: the first two are before and now. What it saves on his card is not known yet; a test for it is laid down.
+- If 16 looks still turn out slow, 8 looks with an edge as wide ("B" in the pictures) come next: the edge gets a little grainy close to. That is his choice.
 
 ## Best first
 
