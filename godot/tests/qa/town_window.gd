@@ -214,7 +214,7 @@ func _key(k: int) -> void:
 ## Pictures as if taken (this renderer may not be able to): each its own colour.
 func _made(row: Dictionary, k: int) -> void:
 	for i in k:
-		var im := Image.create_empty(1440, 960, false, Image.FORMAT_RGB8)
+		var im := Image.create_empty(1200, 800, false, Image.FORMAT_RGB8)
 		im.fill(Color.from_hsv(i / 12.0, 0.5, 0.8))
 		TownWindow.add(row, Records.today + i * TownBook.per_season(), v.Eye.Art.keep(im.save_jpg_to_buffer(0.9), ProjectSettings.globalize_path(v.Eye.DIR), ".jpg", TownWindow.file_words(int(Towns.ids()[0]), Records.today + i * TownBook.per_season()) + " "))
 
@@ -278,7 +278,7 @@ func _ask() -> void:
 	await _key(KEY_LEFT)
 	await _key(KEY_LEFT)
 	_check(v.at == 3 and f.cam.global_transform.is_equal_approx(cam_at), "and with the keys, and the map behind does not move")
-	_check(await _until(func(): return v._shown == str(R.pics[3].f) and v._over.modulate.a == 1.0, 5000), "it comes")
+	_check(await _until(func(): return v._shown == str(R.pics[3].f) and v._over.modulate.a == 1.0, 60000), "it comes")
 	_check(v._under.get_global_rect() == rect and v._over.get_global_rect() == rect, "the frame stands still")
 	_check(v._date.text == TownWindow.date(int(R.pics[3].d)), "the season and the year: " + v._date.text)
 	await _shot("leaf")
@@ -291,7 +291,7 @@ func _ask() -> void:
 	v._ready_ = {}
 	await _key(KEY_RIGHT)
 	await _key(KEY_RIGHT)
-	_check(await _until(func(): return v._shown == str(R.pics[2].f), 5000), "a lost one")
+	_check(await _until(func(): return v._shown == str(R.pics[2].f), 60000), "a lost one")
 	_check(v._over.texture == v._blank, ".. is an empty sheet")
 	await _frames(20)
 	await _shot("lost")

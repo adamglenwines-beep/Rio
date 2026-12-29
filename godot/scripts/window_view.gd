@@ -383,7 +383,7 @@ func _build_album() -> void:
 	_album.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_album)
 	var dim := ColorRect.new()
-	dim.color = Color(0.05, 0.035, 0.02, 0.55)
+	dim.color = Color(0.05, 0.035, 0.02, 0.66)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

@@ -788,8 +788,22 @@ func _follow_camera() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var from := cam.global_position
-	var dir := -cam.global_transform.basis.z
+	var L := _lie(cam.global_position, -cam.global_transform.basis.z, cam.fov)
+	if L.coarse != _coarse:
+		_coarse = L.coarse
+		mesh = _grid(cfg.get("mesh", {}), _coarse)
+	if L.even != _even:
+		_even = L.even
+		mat.set_shader_parameter("roll_even", _even)
+	position = L.at
+	if L.wide != _zoom:
+		_zoom = L.wide
+		scale = Vector3(_zoom, 1.0, _zoom)
+		mat.set_shader_parameter("roll_zoom", _zoom)
+
+
+## Where the grid lies and how large its squares are for an eye at `from` that looks along `dir`: {"coarse", "even", "wide", "at"}.
+func _lie(from: Vector3, dir: Vector3, fov: float) -> Dictionary:
 	var focus := Vector3(from.x, rest_y, from.z)
 	var dist := absf(from.y - rest_y)
 	if dir.y < -0.02 and from.y > rest_y:
@@ -805,24 +819,36 @@ func _follow_camera() -> void:
 	var even := zoom
 	var coarse := 1.0
 	if grid_less and dir.y < -0.02:
-		var near := (from.y - rest_y) / sin(minf(asin(-dir.y) + deg_to_rad(cam.fov) * 0.5, PI * 0.5))
+		var near := (from.y - rest_y) / sin(minf(asin(-dir.y) + deg_to_rad(fov) * 0.5, PI * 0.5))
 		even = maxf(zoom, near / float(M.get("even_at", 40.0)))
 		coarse = maxf(pow(2.0, floor(log(maxf(near / float(M.get("near_at", 19.0)), 1.0)) / log(2.0))) / zoom, 1.0)
 		if even * float(M.get("cell", 1.0)) * 4.0 >= _longest:      # (no wave has any height left: see `fit` in the shader)
 			coarse = 0.0
-	if coarse != _coarse:
-		_coarse = coarse
-		mesh = _grid(M, coarse)
-	if even != _even:
-		_even = even
-		mat.set_shader_parameter("roll_even", even)
 	var wide := zoom * maxf(coarse, 1.0)
 	var snap := 8.0 * wide
-	position = Vector3(snappedf(focus.x, snap), rest_y, snappedf(focus.z, snap))
-	if wide != _zoom:
-		_zoom = wide
-		scale = Vector3(wide, 1.0, wide)
-		mat.set_shader_parameter("roll_zoom", wide)
+	return {"coarse": coarse, "even": even, "wide": wide, "at": Vector3(snappedf(focus.x, snap), rest_y, snappedf(focus.z, snap))}
+
+
+## WINDOW1: the same sea as it lies for another eye, as a thing of its own (the town's window, for a moment: wherever the player is, the horizon stands at the same height in its picture).
+## again(): what goes on in the sea from picture to picture is handed on to it.
+func other(eye: Vector3, dir: Vector3, fov: float) -> MeshInstance3D:
+	var L := _lie(eye, dir, fov)
+	var o := MeshInstance3D.new()
+	o.mesh = _grid(cfg.get("mesh", {}), L.coarse)
+	var om: ShaderMaterial = mat.duplicate()
+	om.set_shader_parameter("roll_even", L.even)
+	om.set_shader_parameter("roll_zoom", L.wide)
+	o.material_override = om
+	o.extra_cull_margin = extra_cull_margin
+	o.cast_shadow = cast_shadow
+	o.position = L.at
+	o.scale = Vector3(L.wide, 1.0, L.wide)
+	return o
+
+
+func again(o: MeshInstance3D) -> void:
+	for k in [&"roll_time", &"boats", &"boat_tilt", &"boat_count"]:
+		(o.material_override as ShaderMaterial).set_shader_parameter(k, mat.get_shader_parameter(k))
 
 
 ## One grid: squares of `cell` metres out to `inner`, then each one `grow` times the last, out

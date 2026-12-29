@@ -38,6 +38,8 @@ var _result := [null]
 var _gone := {}                             # town -> the day it did not work: not again on that day
 var _plan := {}
 var _isles := []
+var _sea: MeshInstance3D                    # the sea as it lies for the window
+var _sea_was := 1
 var _todo := []                             # where signs are still to be looked for
 var _of := [0, 0, 0]                        # which pictures are still wanted (a number that goes up with each)
 
@@ -161,6 +163,13 @@ func _begin(tid: int) -> void:
 	_cam.compositor = c
 	_vp.add_child(_cam)
 	add_child(_vp)
+	if m.valley_sea != null:                                    # (a sheet of its own: where the sea ends goes by the eye, and the horizon must not move from one picture to the next)
+		_sea = m.valley_sea.other(V.eye, -(Basis(Vector3.UP, V.yaw) * Basis(Vector3.RIGHT, V.pitch)).z, V.lens)
+		_sea.layers = NEAR
+		_sea_was = m.valley_sea.layers
+		(f.cam as Camera3D).cull_mask &= ~NEAR
+		m.valley_sea.get_parent().add_child(_sea)
+		m.valley_sea.layers = MARK
 	_cam.global_transform = Transform3D(Basis(Vector3.UP, V.yaw) * Basis(Vector3.RIGHT, V.pitch), V.eye)
 	_cam.current = true
 	_since = Engine.get_process_frames()
@@ -189,6 +198,8 @@ func _next_band() -> void:
 	var near: float = f.cam.near
 	var up := 2.0 * near * tan(deg_to_rad(V.lens) * 0.5) / float(W[1])      # one dot, at the near edge
 	var mid := (float(W[1]) * 0.5 - (_k + 0.5) * high) * up
+	if _sea != null:
+		m.valley_sea.again(_sea)
 	_cam.set_frustum((high + 2.0 * int(C().over)) * up, Vector2(0.0, mid), near, f.cam.far)
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_bands.append(null)
@@ -358,6 +369,12 @@ func _far_isles(V: Dictionary) -> void:
 
 
 func _isles_back() -> void:
+	if _sea != null:
+		if is_instance_valid(_sea):
+			_sea.queue_free()
+		_sea = null
+		if is_instance_valid(m.valley_sea):
+			m.valley_sea.layers = _sea_was
 	for e in _isles:
 		e[0].erase("window")
 		if is_instance_valid(e[0].near):
