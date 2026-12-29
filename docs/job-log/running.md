@@ -8,3 +8,6 @@
 | ST3 (spiral stone stairs; branch `wt-spiral`) | 04:00 | Opus 5.6 | high |
 | ST4 (stairs: dressing and the arch; branch `wt-dress`) | 04:00 | Opus 5.6 | high |
 | GROUND5 (the ground for less; branch `wt-groundfast`) | 04:55 | Opus 5.6 | high |
+| CHART2 (the chart's first appearance; branch `wt-chartfirst`) | 05:19 | Opus 5.6 | high |
+| BOOK1 (the town's book; branch `wt-townbook`) | 05:35 | Opus 5.6 | high |
+| FIRST1 (no stops at first sight; branch `wt-firstlook`) | 06:12 | Opus 5.6 | medium |

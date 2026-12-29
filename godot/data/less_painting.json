@@ -27,8 +27,8 @@
   "roofs": 10.0
  },
  "order": {
-  "on": false,
-  "about": "OFF since 25 Dec 2026: there was less to paint, but in the cloud a picture without edge smoothing took 5 to 8 % longer, and nobody knows why; a gain on a real graphics card was never measured. In which order things are painted: 0 first, then 1, 2, 3 (never below 0: Godot takes that as the very last). Whatever is painted first hides what lies behind it, and what is hidden is not worked out. Houses, plants and boats are 0; the ground they stand on, then the sea (it lies under the whole island), then the flat sea bed far out. The picture is the same in any order.",
+  "on": true,
+  "about": "In which order things are painted: 0 first, then 1, 2, 3 (never below 0: Godot takes that as the very last). Whatever is painted first hides what lies behind it, and what is hidden is not worked out. Houses, plants and boats are 0; the ground they stand on, then the sea (it lies under the whole island), then the flat sea bed far out. The picture is the same in any order. ON since SEA5 (29 Dec 2026): on Adam's graphics card (GTX 1050 Ti, test 017) the land and the sea in this order saved 4 to 6.5 ms before the heavy materials were worked out only once, and in the close view, with no sea in the picture at all, the sea still took 2.2 ms (test 033). It was off since 25 Dec because the cloud's drawing program, which has no graphics card, took 5 to 8 % longer.",
   "ground": 1,
   "sea": 2,
   "sea_bed": 3

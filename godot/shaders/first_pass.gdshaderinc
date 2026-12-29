@@ -7,3 +7,5 @@ global uniform vec4 first_pass_eye;                          // w: nearer than s
 global uniform float first_pass_ground;                      // GROUND5: that limit for the ground, which can be much nearer
 #define FIRST_PASS_GROUND (FIRST_PAINTING && -VERTEX.z > first_pass_ground)
 #define FIRST_PASS (FIRST_PAINTING && -VERTEX.z > first_pass_eye.w)
+// SEA5: the same however near: for the sea, whose dots all but none need the fine direction there
+#define FIRST_PASS_NEAR_TOO FIRST_PAINTING
