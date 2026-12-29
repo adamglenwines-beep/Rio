@@ -6,5 +6,5 @@
 - Esc, the cross or the same button close the book.
 - It is saved with your game, and New game empties it. A game saved before this version gets a book that begins on the day you load it, and says so.
 - It changes nothing in the game: there is nothing to manage and nothing to win.
-- At most two lines a week, and the same words never come back within a year.
-- It costs about 2 thousandths of a second once a week, in a town of 270 families.
+- At most two lines a week (the first two weeks of a game share one name, so three can stand under "Spring, week 1"). What does not fit is not written later.
+- In our test it cost about 2 thousandths of a second once a week, in a town of 270 families.

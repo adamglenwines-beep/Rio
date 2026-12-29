@@ -1715,6 +1715,32 @@ The ground costs the graphics card less at High, and looks the same (GROUND5).
 - Measured on Adam's PC at High in the made town `late` (tests 048 and 049), the whole picture: close by 36.4 to 34.4 ms. From 60 m and 120 m up it brings nothing (42.8 and 42.9; 49.8 and 50.0).
 - After loading a town, the game is slower for up to a minute. It works out the day's walks and the boats' ways. Since v1.538 most of that is kept in the save. A save made by an older version still needs it once.
 
+## v1.545 · Spiral stairs, steep or gentle
+Spiral stone stairs, and how steep any stairs are (ST3, and the steepness from ST4).
+
+- **Two more ways to go beside the green stairs: round a stone post, turning left or turning right.** A level landing at the edge, a post of round stones, and worn blocks from the post outwards. Sides open, a low stone wall or an iron rail, all bent to the curve.
+- **How far round follows from the height.** People need room for their heads under the upper turn, so low walls get part of a turn (0.7 to 2.5 m: a third to two thirds round) and from about 2.7 m it is a whole turn or more (4.7 m: about one and a half).
+- **Little ground.** The usual width takes 7 m², however high; straight stairs of 18 steps take 10. Under the buttons it says so: "Ground: 7 m² (straight: 10)". For a low wall the straight ones take less.
+- **People really walk round on the steps**, down and up, never through the post, and with the upper turn over their heads. It is slow: each metre counts double, for the way they choose, the time a trip takes and what you see: about a third more effort than straight stairs of the same height, so where both lead to the same place people take the straight ones. On foot only, and no ramp fits ("Stairs round a post: no ramp fits.").
+- **Steepness: steep, usual, gentle**: three more buttons, for all stairs. Steep takes less ground, gentle more. It changes looks and ground only: people walk by metres and height, not by slope, so gentle stairs are a slightly longer walk and never a quicker one.
+- Half built, change, Ctrl+Z, saving, New game and other terrace heights work as for the other shapes.
+- Paths from the piers no longer run through your stairs to reach their foot: they go round.
+- A click on an edge now tries every steepness before it says there is no room.
+- Numbers: `data/stairs.json`, `shape`, `round` and `steep`. Rules: `scripts/stair_round.gd`; stones: `scripts/round_stone.gd`.
+- With pots, a lamp, a shrine and an arch (v1.541): the arch fits over steep, usual and gentle steps, always with 2.3 m or more for people's heads; around a post none of the four has room, and their pictures say so.
+
+## v1.546 · The town's book
+- Each town now has a small book that writes itself. The first family, the first boat home with fish, a hungry week, the year's end: a line or two when something happens, and nothing when nothing does.
+- Everything in it is true. Each line comes from something that really happened in your game. What the game cannot know for certain is left out.
+- To read it: the small book beside the date, at the top right. When something new was written, a red ribbon hangs from the book. There is no message and no sound.
+- One page for each year, the newest first. At the foot of the page you leaf to the year before or after. With more than one town, their names stand at the top of the page.
+- A line with a small pin is about a place that still stands. Click it and the camera goes there.
+- Esc, the cross or the same button close the book.
+- It is saved with your game, and New game empties it. A game saved before this version gets a book that begins on the day you load it, and says so.
+- It changes nothing in the game: there is nothing to manage and nothing to win.
+- At most two lines a week (the first two weeks of a game share one name, so three can stand under "Spring, week 1"). What does not fit is not written later.
+- In our test it cost about 2 thousandths of a second once a week, in a town of 270 families.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

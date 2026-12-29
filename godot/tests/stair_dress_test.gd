@@ -8,7 +8,7 @@ const X := preload("res://scripts/stair_extras.gd")
 const Arch := preload("res://scripts/stair_arch.gd")
 var checks := 0
 var failed := 0
-var S := {"rise": 0.18, "tread": 0.32, "half": 0.9}
+var S := {"rise": 0.18, "tread": 0.32, "half": 0.9, "wide": "normal", "by": 1.0, "most": 26}
 var counts := {}
 
 
@@ -42,10 +42,17 @@ func _init() -> void:
 	for wide: String in Shape.WIDE:
 		for big: float in [0.9, 1.2]:
 			S.half = big * float(Shape.cfg().wide[wide])
+			S.wide = wide
+			S.by = float(Shape.cfg().wide[wide])
 			for n in [4, 7, 10, 13, 18]:
 				for go: String in Shape.GO:
 					for sides: String in Shape.SIDES:
-						_one(n, go, wide, sides, big)
+						for steep: String in (Shape.STEEP if big < 1.0 else ["usual"]):      # (ST3: over steep and gentle steps too)
+							S.rise = 0.18 * float(Shape.cfg().steep[steep][0])
+							S.tread = 0.32 * float(Shape.cfg().steep[steep][1])
+							_one(n, go, wide, sides, big, steep)
+			S.rise = 0.18
+			S.tread = 0.32
 	print("what fits, of those tried: ", counts)
 	S.half = 0.9
 	for case_: Array in [[0.5, "", "house"], [0.0, "", "own"], [-0.3, "window", ""]]:      # a house beside the stairs: 0.5 m off with a blank wall, none, with a window 0.3 m off
@@ -68,15 +75,17 @@ func _init() -> void:
 	quit(1 if failed > 0 else 0)
 
 
-func _one(n: int, go: String, wide: String, sides: String, big: float) -> void:
+func _one(n: int, go: String, wide: String, sides: String, big: float, steep := "usual") -> void:
 	var y := n * float(S.rise)
 	var F := Shape.make(Vector2(3, 4), Vector2(0, 1), y, go, S, down, func(_p): return 0.0)
 	if F.has("why"):
 		return
-	var tag := "%s %s %s, %d steps, %.1f" % [go, wide, sides, n, big]
-	F["shape"] = {"go": go, "wide": wide, "sides": sides}
+	var tag := "%s %s %s %s, %d steps, %.1f" % [go, wide, sides, steep, n, big]
+	F["shape"] = {"go": go, "wide": wide, "sides": sides, "steep": steep}
 	var L := land.bind(F)
 	var no := X.settle(F, X.ALL, L)
+	if Shape.Round.is_one(go):
+		ok(tag + ": nothing stands on a spiral", X.KINDS.all(func(k): return no[k] == "no_room") and str(F.shape["with"]) == "")
 	for k in X.KINDS:
 		var c: Array = counts.get(k, [0, 0])
 		counts[k] = [c[0] + (1 if no[k] == "" else 0), c[1] + 1]
