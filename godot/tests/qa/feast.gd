@@ -4,6 +4,7 @@ extends RefCounted
 ## (Save `late` stands at dawn of such a day; with another save every evening is made one.)
 ##   --way=rules: only plays the day and night at a fixed picture time and prints what the game's rules made of it, one word a part: run it once like this and once with --nofeast, both with
 ##                 --fixed-fps 10 before the "--": the words have to be the same.
+##   --way=close --at=537.2: closed by the window's cross at that second of the day (then the ways are being worked out; 606 = the lights are on the water). It says when it closes and when it is gone.
 const QA := preload("res://tests/qa/qa.gd")
 const SLOT := "feasttest"
 static var stage := 0
@@ -41,6 +42,11 @@ func run(main) -> void:
 		await _rules()
 		return
 	Feast.ready()
+	if QA.arg("way") == "close":
+		await _until(float(QA.arg("at", "606")))
+		print("Feast: closing at %.1f, %d jobs left, %d people out" % [Coin.clock, f.feast.jobs.size(), f.feast._folk.filter(func(e): return e[4]).size()])
+		(Engine.get_main_loop() as SceneTree).root.close_requested.emit()
+		return
 	if stage == 0:
 		await _evening()
 	elif stage == 1:

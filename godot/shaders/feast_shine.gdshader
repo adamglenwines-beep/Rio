@@ -21,7 +21,7 @@ void vertex() {
 	float under = away * h / (h + high);         // where the mirror picture lies
 	float flat_ = clamp(away / high, 0.55, 4.0);
 	span = (0.30 + 0.75 * h) * flat_ + away * 0.004;
-	float wide = 0.13 + 0.07 * h + away * 0.0022;
+	float wide = 0.17 + 0.08 * h + away * 0.0022;
 	vec2 q = UV * 2.0 - 1.0;
 	float along = q.y * span + 0.35 * span;
 	vec2 p = lamp.xz + d * (under + along) + vec2(-d.y, d.x) * q.x * wide;
@@ -40,7 +40,7 @@ void vertex() {
 void fragment() {
 	float v = on.y;
 	float u = on.x + 0.45 * sin(v * 7.0 - now * 1.9 + seed) + 0.25 * sin(v * 17.0 + now * 2.7 + seed * 1.7);
-	float body = exp(-u * u * 3.2);
+	float body = exp(-u * u * 3.2) * (1.0 - smoothstep(0.55, 1.0, abs(on.x)));   // (nothing at the picture's own edge)
 	float ends = max(0.0, 1.0 - pow(abs(v) / span, 2.0));
 	float broken = 0.30 + 0.70 * smoothstep(-0.25, 0.75, sin(v * 13.0 + now * 2.2 + seed) + 0.6 * sin(v * 29.0 - now * 3.1 + seed * 2.3));
 	ALBEDO = flame * how * body * ends * ends * broken;
