@@ -3,7 +3,7 @@ extends RefCounted
 ## Numbers and words: data/stairs.json. What they are in the town, and the tool: scripts/stairs_tool.gd. Used by preload, without a class_name.
 ##
 ## One: {"on": what its edge belongs to ("pad" = a piazza, "quay", "lane", "terrace"), "at": the head of the steps, "in": the way down, "out" (only where they go down along
-## the wall from a landing: the way out from the edge), "ramp" (made into a ramp: its numbers, as RampGround.keep gives them; not on a piazza, whose ramps are in Ramps.made), "stone": what was
+## the wall from a landing: the way out from the edge), "ramp" (made into a ramp: its numbers, as RampGround.keep gives them; not on a piazza, whose ramps are in Ramps.made), "shape" (ST2: where it is not of the plain kind: scripts/stair_shape.gd), "stone": what was
 ## paid, "parts": from which island that came, "town"}. Everything that hangs on steps and ramps already asks for Ramps.version, so a change goes up there.
 
 static var cfg := {}
@@ -48,6 +48,10 @@ static func mark_out(m: Dictionary) -> Dictionary:
 	var o := {"on": m.on, "at": [m.at.x, m.at.y], "in": [m["in"].x, m["in"].y], "stone": m.stone, "parts": m.parts, "town": m.town}
 	if m.has("out"):
 		o["out"] = [m.out.x, m.out.y]
+	if m.has("shape"):                                             # ST2
+		o["shape"] = m.shape
+	if m.has("now"):                                               # (TH1: the way they go while his own shape does not fit)
+		o["now"] = m.now
 	if m.has("ramp"):
 		o["ramp"] = m.ramp.merged({"at": [m.ramp.at.x, m.ramp.at.y]}, true)
 	return o
@@ -64,13 +68,19 @@ static func mark_in(e: Dictionary) -> Dictionary:
 	for k in ["at", "in", "out"]:
 		if e.has(k):
 			m[k] = Vector2(float(e[k][0]), float(e[k][1]))
+	for k in ["shape", "now"]:                                      # ST2, TH1
+		if e.has(k):
+			m[k] = {"go": str(e[k].go), "wide": str(e[k].wide), "sides": str(e[k].sides)}
+			if e[k].has("n1"):
+				m[k]["n1"] = int(e[k].n1)
 	if e.has("ramp"):
 		m["ramp"] = (e.ramp as Dictionary).merged({"at": Vector2(float(e.ramp.at[0]), float(e.ramp.at[1]))}, true)
 	return m
 
 
-static func stone_for(steps: int) -> int:
-	return maxi(1, ceili(steps * float(cfg.stone_per_step) - 0.01))
+## wide = how wide they are, as a share of the usual width there (ST2: a step half as wide again takes half as much stone again).
+static func stone_for(steps: int, wide := 1.0) -> int:
+	return maxi(1, ceili(steps * wide * float(cfg.stone_per_step) - 0.01))
 
 
 ## The strip of ground a flight takes, wider and longer by `more`.
