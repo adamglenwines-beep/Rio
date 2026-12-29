@@ -815,6 +815,10 @@ Each town has a small book that writes itself: the first family, the first boat,
 - "A copy to print" writes the book as a PDF (A5, the letters and drawings packed in) into `user://books`. An older copy is never written over. While the town lives, its last page says "The book goes on."
 - Files: `godot/scripts/book_art.gd` (what and when), `book_spot.gd` (from where), `book_eye.gd` (the small view), `book_pen.gd` (the pen), `book_pdf.gd` (the print). Words and numbers: `godot/data/town_book.json`, "drawing" and "printed".
 
+## The town's window (WINDOW1, 30 Dec 2026)
+The player chooses one view of a town, from the town's book, and the game takes that same picture once every season, at the same hour. Leafing through them, the frame stands still and only the town changes; below
+stand the season and the year, nothing else. It never announces itself, counts nothing and changes no rule. What it wants to be and how it is made: `claude/one-window.md`.
+
 ## One person's day (DAY1, 29 Dec 2026)
 
 Click somebody who is walking, and the camera goes with them until you let them go. Adam left it to Claude to shape.
