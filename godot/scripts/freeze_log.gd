@@ -74,7 +74,7 @@ static func start(version: String) -> void:
 		DirAccess.remove_absolute(folder + "/" + str(names.pop_front()))
 	var t := Time.get_datetime_dict_from_system()
 	_file = folder + "/freeze-%04d%02d%02d-%02d%02d%02d.log" % [t.year, t.month, t.day, t.hour, t.minute, t.second]
-	_lines.append("Freeze log of %s, started %s. A line for every frame over %d ms, and one every %d s. Times in ms." % [version + (", the program of its own" if OS.has_feature("template") else ""), Time.get_datetime_string_from_system(), int(cfg.limit_ms), int(cfg.every_s)])
+	_lines.append("Freeze log of %s, started %s. A line for every frame over %d ms, and one every %d s. Times in ms." % [version, Time.get_datetime_string_from_system(), int(cfg.limit_ms), int(cfg.every_s)])
 	_since = Time.get_ticks_usec()
 	_last = _since
 

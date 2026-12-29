@@ -65,10 +65,6 @@ static func stuck(entries: Array) -> Array:
 		var line := {"words": w}
 		if e.get("at") is Vector2:
 			line["at"] = e.at
-		if e.has("go"):                                         # WHY2: what a click on it does
-			line["go"] = e.go
-		elif e.has("reason"):
-			line["of"] = e
 		out.append(line)
 	return out
 
@@ -181,9 +177,6 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 		add.call(str(W.room) % int(r.room) if int(r.room) > 0 else str(W.room_none), "text" if int(r.room) > 0 else "short")
 		if int(r.waiting) > 0:
 			add.call(str(W.waiting) % int(r.waiting), "short")
-		var no: Dictionary = F.get("homes", {})                    # WHY2: plots are free, but nothing to build a home of
-		if not no.is_empty():
-			add.call(str(no.words), "short", {"go": no.go} if not (no.go as Dictionary).is_empty() else {})
 	elif id == "porters" or id == "mules":
 		var c: Dictionary = F.carriers
 		if not bool(c.on):
@@ -241,9 +234,6 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 	elif id == "stuck":
 		add.call(str(W.stuck) % (F.stuck as Array).size(), "heading")
 		for s in F.stuck:
-			var more := {"at": s.at} if s.has("at") else {}
-			if not (s.get("go", {}) as Dictionary).is_empty():
-				more["go"] = s.go
-			add.call(str(s.words), "short", more)
+			add.call(str(s.words), "short", {"at": s.at} if s.has("at") else {})
 		add.call(str(W.click), "quiet")
 	return out
