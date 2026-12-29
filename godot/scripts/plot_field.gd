@@ -72,6 +72,8 @@ func _ready() -> void:
 	add_child(who_pills)
 	place_help = PlaceHelp.new(self)                          # PL1: the level beside the building in hand, and the arrows to the others of its kind
 	add_child(place_help)
+	one_day = OneDayView.new(self)                            # DAY1: the camera goes with somebody who is clicked
+	add_child(one_day)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -821,6 +823,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			_ground_under(e.position)
 			if tool == "place" and _hover_ok:                     # issue 14: the ghost follows the mouse
 				_update_ghost()
+			elif tool == "select":
+				one_day.points(e.position)                           # DAY1
 			_draw_preview()
 		elif tool == "approve" and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and not e.alt_pressed:
 			_paint_dragging = true                            # F1
@@ -881,6 +885,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
+				if one_day.let_go():                                  # DAY1: the camera stays, they go their way
+					return
 				if gaps().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
@@ -1074,6 +1080,12 @@ func _click_use() -> void:
 				game_ui.toast(note)
 			_status()
 			return
+	if tool == "select" and one_day.click(_click_pos):         # DAY1: somebody who walks: the camera goes with them
+		close_picker()
+		picked = null
+		note = ""
+		_status()
+		return
 	if RealCarry.on and live_view != null:         # RC5: a carrier on the lane: its small card
 		var cr: Dictionary = live_view.carrier_under(_click_pos, cam)
 		if not cr.is_empty():
