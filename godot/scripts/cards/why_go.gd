@@ -38,6 +38,8 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 		if not cause in ["no_maker", "few_makers"]:
 			return {}
 		words = str(cfg.materials.none)
+	if words.contains("{good}") and g == "":
+		return {}
 	words = words.replace("{place}", place_name(kind)).replace("{good}", Records.name_of(g)).replace("{maker}", maker_name(maker))
 	return {"cause": cause, "words": HouseFacts.cap(words), "go": _go_of(f, tid, str(W.get("go", "")), A, kind, maker, g)}
 
