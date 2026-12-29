@@ -25,7 +25,7 @@ var _ramps: RampTool = null                 # R1
 var _blocks_for := ""
 var _blocks := []
 var depth_shade: MeshInstance3D = null        # H2: the water shaded by depth band while the Pier tool is picked
-var _depth_shade_for := ""
+var _shade := preload("res://scripts/depth_shade.gd").new()
 var _layers_v := -1
 var wall_ms := 0
 var wall_tint_ms := 0
@@ -1077,6 +1077,16 @@ func gaps() -> GapTool:                                         # N14, N15: the 
 	return _gaps
 
 
+const DecorTool := preload("res://scripts/decor_tool.gd")
+var _decor: DecorTool = null
+
+
+func decor() -> DecorTool:                                      # DECO1: the decorations round the town
+	if _decor == null:
+		_decor = DecorTool.new(self)
+	return _decor
+
+
 const StairsTool := preload("res://scripts/stairs_tool.gd")
 var _stairs: StairsTool = null
 
@@ -1787,44 +1797,9 @@ func _depth_shade_show() -> void:
 		if depth_shade:
 			depth_shade.visible = false
 		return
-	Routes.ready()
-	var Z: Dictionary = harbour_cfg().berths.shade
-	var mid: Vector2 = Towns.book(Towns.active).at if Towns.books.has(Towns.active) and bool(Towns.book(Towns.active).placed) else _hover
-	var key := "%s|%s" % [str(mid.snapped(Vector2(8, 8))), str(Z)]
-	if depth_shade == null or _depth_shade_for != key:
-		if depth_shade:
-			depth_shade.queue_free()
-		_depth_shade_for = key
-		var t_need := Routes.depth_need("tartana")
-		var l_need := Routes.depth_need("leudo")
-		var cols := [Color(Z.gozzo[0], Z.gozzo[1], Z.gozzo[2], Z.gozzo[3]), Color(Z.tartana[0], Z.tartana[1], Z.tartana[2], Z.tartana[3]), Color(Z.any[0], Z.any[1], Z.any[2], Z.any[3])]
-		var cell := float(Z.cell)
-		var half := float(Z.get("around", 280.0))
-		var lift := float(Z.lift)
-		var verts := PackedVector3Array()
-		var colours := PackedColorArray()
-		var drawn := [0, 0, 0]
-		var nn := int(half * 2.0 / cell)
-		for j in nn:
-			for i in nn:
-				var q := mid + Vector2((i + 0.5) * cell - half, (j + 0.5) * cell - half)
-				var deep := -height(q.x, q.y)
-				if deep < float(harbour_cfg().berths.least_depth) or deep > float(Z.out_to):
-					continue
-				var band := 0 if deep < t_need else (1 if deep < l_need else 2)
-				drawn[band] += 1
-				var hc := cell * 0.5
-				var v := [Vector3(q.x - hc, lift, q.y - hc), Vector3(q.x + hc, lift, q.y - hc), Vector3(q.x + hc, lift, q.y + hc), Vector3(q.x - hc, lift, q.y + hc)]
-				for t in [0, 1, 2, 0, 2, 3]:
-					verts.append(v[t])
-					colours.append(cols[band])
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = verts
-		arr[Mesh.ARRAY_COLOR] = colours
-		var mesh := ArrayMesh.new()
-		if not verts.is_empty():
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if not _shade.there(_shade_mid(), not soon()):            # (tool stops: it comes in a moment, Ahead looks for it; until then what was shaded last stays: the water there is as deep as it was)
+		return
+	if depth_shade == null:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.vertex_color_use_as_albedo = true
@@ -1832,12 +1807,30 @@ func _depth_shade_show() -> void:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		depth_shade = MeshInstance3D.new()
 		depth_shade.name = "DepthShade"
-		depth_shade.mesh = mesh
 		depth_shade.material_override = mat
 		depth_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		depth_shade.set_meta("drawn", drawn)
 		add_child(depth_shade)
+		_shade.forget()
+	var made := _shade.mesh()
+	if made != null:
+		depth_shade.mesh = made
+		depth_shade.set_meta("drawn", made.get_meta("drawn"))
 	depth_shade.visible = true
+
+
+## Round which spot: the town in hand, or the pointer while it has no place yet.
+func _shade_mid() -> Vector2:
+	return Towns.book(Towns.active).at if Towns.books.has(Towns.active) and bool(Towns.book(Towns.active).placed) else _hover
+
+
+## Tool stops: in each picture (Ahead): the shading that was not ready when the tool was taken is shown as soon as it is there; and with another tool in hand it is worked out before it is wanted.
+func shade_ahead() -> void:
+	if land != "island" or not Piers.on or not berths_on:
+		return
+	if tool == "place" and place_kind == "pier":
+		_depth_shade_show()
+	elif Towns.books.has(Towns.active) and bool(Towns.book(Towns.active).placed):
+		_shade.there(_shade_mid())
 
 
 ## Give up the first click and start the pier again. False when none was begun.
