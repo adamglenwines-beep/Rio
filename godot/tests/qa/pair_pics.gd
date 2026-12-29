@@ -1,7 +1,10 @@
 extends RefCounted
 ## PAIR1: pictures of people who set out together, in a saved town. In a window (PC renderer):
-##   ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/pair_pics.gd --out=DIR --shots=name;who;clock;yaw;pitch;dist;hour,..
-## who: a carrier's name ("p2:zone:4:7/1"), "boat:<a part of the boat's key>" (its man on foot) or "at:x:z". clock: seconds of the day. yaw counts from the way he walks (0 = from behind). hour: the sun's.
+##   ... -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/pair_pics.gd --out=DIR --set=late
+## A shot: name;who;clock;yaw;pitch;dist;hour. who: a carrier's name ("p2:zone:4:7/1"), "boat:<a part of the boat's key>" (its man on foot) or "at:x:z". clock: seconds of the day. yaw counts from the way he walks (0 = from behind). hour: the sun's.
+const SETS := {"late": [
+	"morning;boat:1:5:0;700;20;-22;7;10", "morning2;boat:1:5:0;690;150;-22;7;10", "evening;p1:zone:2:1;534;0;-26;8;11",
+	"shoppers;p2:zone:4:7/1;240;25;-22;8;11", "porters;porter:8;150;25;-22;8;11", "corner;at:72:-56;300;40;-30;14;11"]}
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -12,9 +15,8 @@ func run(m) -> void:
 		await tree.process_frame
 	Play.ready(); Play.cfg["autosave"] = false
 	DirAccess.make_dir_recursive_absolute(QA.arg("out"))
-	var fog := false
-	for shot in QA.arg("shots").split(","):
-		var a := shot.split(";")
+	for shot in SETS[QA.arg("set", "late")]:
+		var a: PackedStringArray = shot.split(";")
 		QA.prep(m, float(a[6]))
 		m.get_viewport().disable_3d = true
 		MoversView.on = true

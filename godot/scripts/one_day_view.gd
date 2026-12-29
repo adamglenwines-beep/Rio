@@ -672,12 +672,19 @@ var _pace := 0.7                          # metres a second they walk
 var _had_s := 0.0
 var _try := 0
 var _push := Vector2.ZERO
+var _looks_in := 1.0
 
 
 func _camera(dt: float) -> void:
 	var c := C()
 	var R := _roofs()
 	var fast := clampf(GameClock.times(), 1.0, float(c.fast))
+	_looks_in -= dt
+	if _looks_in <= 0.0:                                       # PAIR1: a house that has grown while they are followed
+		_looks_in = 1.0
+		if R.look():
+			_plan_for = []
+	R.rise(dt * fast)
 	_dist = lerpf(_dist, _want_dist, 1.0 - exp(-6.0 * dt))
 	var best := _goal()
 	_pace = lerpf(_pace, clampf(absf(_s - _had_s) / dt, 0.0, 20.0), 1.0 - exp(-5.0 * dt))
