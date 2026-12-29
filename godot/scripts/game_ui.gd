@@ -36,7 +36,7 @@ var cards_open := false                 # F3: its cards are showing (they close 
 var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
-var goal_next: Label
+var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -534,10 +534,9 @@ func _goal_card() -> void:
 	box.add_child(goal_head)
 	goal_body = style_label(Label.new(), "text")
 	box.add_child(goal_body)
-	goal_next = style_label(Label.new(), "quiet")
-	goal_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goal_next.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
-	box.add_child(goal_next)
+	goal_rows = GoalRows.new()
+	goal_rows.ui = self
+	box.add_child(goal_rows)
 	for l in [goal_head, goal_body]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
@@ -1077,7 +1076,7 @@ func _fill_goal() -> void:
 		if int(g.get("reward", 0)) > 0:
 			t += "\nReward: %d coin" % int(g.reward)
 		goal_body.text = t
-	goal_next.text = field.how_to_play()
+	goal_rows.tell()
 
 
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
@@ -2391,6 +2390,11 @@ func zone_buttons_place() -> void:
 	else:
 		for nm in _zone_group:
 			(_zone_group[nm][0] as Button).visible = false
+	if goal_rows != null and goal_rows.by_hammer != null:      # GOAL1: what the homes take, under the hammer
+		var pill := goal_rows.by_hammer
+		pill.visible = spot.has("at") and str(spot.what) == "zone"
+		if pill.visible:
+			pill.position = ((spot.at as Vector2) + Vector2(-pill.size.x * 0.5 - 30.0, float(GoalBox.cfg.pill_down) - pill.size.y * 0.5)).round()
 	for e in _zone_each:
 		var w: Dictionary = field.zd_house_spot(str(e.pid))
 		var show: bool = not w.is_empty()

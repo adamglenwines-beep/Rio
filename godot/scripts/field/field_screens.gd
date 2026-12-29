@@ -1272,24 +1272,13 @@ func _ui() -> void:
 	add_child(game_ui)
 
 
-## The next thing to do in the game, in a line or two.
+## The next thing to do in the game: what the goal box says (GOAL1: goal_box.gd, goal_rows.gd).
 func how_to_play() -> String:
-	var approved := 0
-	for h in _usable:
-		if h.kind != "annex" and Play.is_approved(h):
-			approved += 1
-	if Towns.on and Towns.wells(services).is_empty() and plots.paths.is_empty():
-		return "To start: choose Build and put the well on the blue ring by the cove (a spring). It founds your town. Then choose Roads and click a few points to draw a lane from the piazza along the shore; press Enter to finish."
-	if plots.paths.is_empty():
-		return "To start: with Roads chosen, click a few points on the ground near the shore, then press Enter. Plots appear beside the lane as outlines."
-	if approved == 0:
-		return "Next: choose Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
-	if Towns.on and Towns.wells(services).is_empty():
-		return "Next: choose Build and put the well on the blue ring (a spring). The well founds your town: it brings water, and the piazza round it is the market place."
-	if services.size() < 2:
-		return "Next: Build a shrine and a wood store near the houses, and a fish stall on the piazza round the well. Each costs coin; rent comes in on rent day."
-	if (trade.get("boats", {}) as Dictionary).is_empty():
-		return "Next, food: choose Functions, click a house near the shore and make it a fishing family. Then Build a fish stall; a plain home in reach of it gives the seller."
+	return game_ui.goal_rows.words() if game_ui and game_ui.goal_rows else ""
+
+
+## K7, step 4: the hills start bare; what grows needs a terrace he builds. What comes next there, "" = somebody works on one.
+func terraces_next() -> String:
 	if land == "island" and not Island.old_terraces():       # K7, step 4: the hills start bare; what grows needs a terrace he builds
 		var planted := Terraces.walls.filter(func(w) -> bool: return Terraces.is_crop(str(w.crop)))
 		if planted.is_empty():
@@ -1303,8 +1292,13 @@ func how_to_play() -> String:
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
+	return ""
+
+
+## N42: how full the active town's plots are, for the goal box when nothing is missing.
+func plots_line() -> String:
 	var mine := plots_of(Towns.active)
-	return "%d plot%s approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [mine[0], "" if mine[0] == 1 else "s", mine[1]]
+	return "%d plot%s approved, %d with a house." % [mine[0], "" if mine[0] == 1 else "s", mine[1]]
 
 
 ## N42: [plots approved, those with a family in them] of one town: the goal card names one town and counts that one.
