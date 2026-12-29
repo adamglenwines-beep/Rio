@@ -57,6 +57,7 @@ const KEPT := {
 		"households _asked", "plots _smoothed", "field_base _heights"],
 	"counts up with every change, or measures time": ["who_carries went", "LiveLoads: _turn", "LiveLoads: _plans", "LiveLoads: _hour_for", "LiveLoads: _hour_real",    # (O11: pictures, plans, the hour of the last picture)
 		"step_works version", "step_works _next",    # (ST1)
+		"town_book cfg", "town_book version", "town_book_facts ms",    # (BOOK1)
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
