@@ -509,6 +509,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.558 | EXE1 | Opus 5.6, medium | 10 / 84 | 1.4 | 1 | **278,000** |
 | no version | GUIDE1 | Opus 5.6, medium | 6 / 71 | 1.0 | 1 | **295,000** |
 | v1.559 | LIGHT1 | Opus 5.6, high | 8 / 108 | 2.3 | 1 | **337,000** |
+| not out yet | LIGHT2, step 1: the timing test | Opus 5.6, high | 8 / 81 | 1.0 | 1 | **257,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
