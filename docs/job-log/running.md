@@ -8,3 +8,4 @@
 | HC2 (an upright sack truck; branch `wt-truck`) | 21:15 | Opus 5.6 | medium |
 | SURF1 (what surfaces cost on his card: the test only; branch `wt-surf`) | 21:35 | Opus 5.6 | high |
 | LOOK4 (four more light sliders, three hours of light; branch `wt-hours`) | 21:35 | Opus 5.6 | medium |
+| SEA5 (the sea for less; branch `wt-seafast`) | 03:20 | Opus 5.6 | high |
