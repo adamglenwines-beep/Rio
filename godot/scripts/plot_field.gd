@@ -491,21 +491,23 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if not _f2_skip("yards", _f2_key_yards()):
 				await _draw_yards(), "yards"],
 		[func():
-			if hill and show_houses and _bases_sig != _bases_key():     # V3: a step of its own, so that it can wait too (H2)
+			if hill and (_bases_sig != _bases_key() or base_kit.visible != show_houses):     # V3: a step of its own, so that it can wait too (H2)
 				await _draw_bases(), "houses", "bases"],
 		[func():
 			var _fh := FreezeLog.now()
 			_draw_plots()
 			_fh = FreezeLog.fine("  slabs", _fh)
+			var me := pace.begin("slabs")
+			if not show_houses and pace.over() and await pace.gone("slabs", me):     # (tool stops: the boxes stand; the houses go in the next picture)
+				return
+			_fh = FreezeLog.now()
 			await _sync_houses()
 			FreezeLog.fine("  houses", _fh), "houses"],
 		[fit_fronts, "the uphill map", "houses at a piazza"],            # KA7
 		[func(): _draw_steps(), "houses", "door steps"],
 		[func(): await _draw_house_feet(), "houses", "grass at the walls"],
 		[func(): _draw_dressing(), "houses", "shop fronts"],
-		[func():
-			if not _f2_skip("life", _f2_key_life()):
-				await _draw_life(), "town life", "yard things"],
+		[func(): await _life_step(), "town life", "yard things"],
 		[func(): await _draw_works(), "buildings", "works"],                  # U1
 		[func():
 			if not _f2_skip("buildings", _f2_key_buildings()):
@@ -522,6 +524,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_fill_picker()
 			_status(), "houses", "status"],
 		[func(): gaps().round.after(), "buildings", "doors at the ground round buildings"],     # FS1
+		[func(): decor().after(), "buildings", "decorations"],            # DECO1: last: the walls they hang on stand
 	]
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
@@ -699,6 +702,9 @@ func crowded(waited := 0) -> bool:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_picture_from = Time.get_ticks_usec()
+	var said := SaveGame.done()
+	if said != "":
+		_save_said(said)
 	if _steps.is_empty() and gaps().round.due:                # FS1: a house came to stand, whose door or stairs lie where a building's ground is
 		gaps().round.due = false
 		_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
@@ -757,11 +763,18 @@ func _process(delta: float) -> void:
 func save_game(slot: String) -> void:
 	FreezeLog.cause("a save")
 	LastActs.did("saved: " + slot)
+	if soon() and not slot.contains("/"):                     # (tool stops: written beside the game; what became of it is said when it is known)
+		SaveGame.save_aside(self, slot, true)
+		return
 	SaveGame.save(self, slot)
-	note = SaveGame.last_note
-	print(SaveGame.last_note)
+	_save_said(SaveGame.last_note)
+
+
+func _save_said(what: String) -> void:
+	note = what
+	print(what)
 	if game_ui:
-		game_ui.toast(SaveGame.last_note)
+		game_ui.toast(what)
 		game_ui.update()
 
 
@@ -771,10 +784,6 @@ func load_game(slot: String) -> void:
 	LastActs.did("loaded: " + slot.get_file())
 	FreezeLog.loaded()
 	close_picker()
-	var home := SaveGame.home_of(slot)
-	if home != "" and home != Lands.home:                    # CT1: that town stands on another land: the game opens again there, with this save
-		Lands.go(get_tree(), home, slot)
-		return
 	if not SaveGame.load_into_statics(slot):
 		note = SaveGame.last_note
 		if game_ui:
@@ -796,7 +805,19 @@ func set_view(v: String) -> void:
 	view = v
 	show_houses = view == "houses"
 	_view_labels()
-	refresh()
+	if soon():                                                # (tool stops: the town itself does not hang on how it is shown: only its picture is made, a little at a time)
+		show_again()
+	else:
+		refresh()
+
+
+## Nothing in the town has changed, only how it is shown. Where something has, which was not worked out yet, that is done as after any click.
+func show_again() -> void:
+	if town_behind() or not _steps.is_empty() or _owed or plan_stale() or households == null:
+		refresh_soon(plan_stale())
+		return
+	_replanned = false
+	_rest_drawing(Time.get_ticks_msec(), Time.get_ticks_msec())
 
 
 func _ground_under(pos: Vector2) -> bool:
@@ -875,7 +896,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_click_pos = e.position
 			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
-			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or piazzetta_again() or pier_again()):
+			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or decor().closes() or piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
@@ -894,7 +915,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_ESCAPE:
 				if one_day.let_go():                                  # DAY1: the camera stays, they go their way
 					return
-				if gaps().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if gaps().closes() or decor().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -929,6 +950,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
+				if not (e.ctrl_pressed or e.meta_pressed) and decor().turned(1 if e.keycode == KEY_R else -1):      # DECO1
+					return
 				if tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
@@ -939,7 +962,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing() or wall_drawing():               # D3, BW1: the next stretch of the quay or the breakwall straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back() and not decor().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -970,6 +993,9 @@ func _click() -> void:
 		return
 	if tool == "gaps":                                        # N14, N15
 		gaps().click()
+		return
+	if tool == "decor":                                       # DECO1
+		decor().click()
 		return
 	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
 		terraces().click()
@@ -1013,6 +1039,8 @@ func _click() -> void:
 	if tool == "delete" and stairs().delete_click():           # N5
 		return
 	if tool == "delete" and gaps().delete_click():             # N14, N15
+		return
+	if tool == "delete" and decor().delete_click():            # DECO1
 		return
 	if tool == "delete" and ask_remove(_hover):
 		return
@@ -1579,6 +1607,7 @@ func set_tool(t: String) -> void:
 	press_house = null                                        # O2
 	stairs().on = false                                       # N5
 	gaps().last = []                                          # N14, N15
+	decor().picked(t)                                         # DECO1
 	if tool == "gaps":
 		gaps().ground.know_doors()
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
