@@ -1,3 +1,2 @@
-*.cmd text eol=crlf
 # The islands' ground and what is made from it: numbers, not text. Git must never change a byte of them (on Windows it may turn line ends round in text files).
 godot/data/islands/*.bin binary
