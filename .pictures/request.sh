@@ -1,5 +1,6 @@
-AT='/home/user/wt/food1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-food1'
-LIMIT=2640
+AT='/home/user/wt/book3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-book3'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2600' '/tmp/claude-0/s/694582732614/scratchpad/food1/pic2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/food1/pic2.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/book3/d-late.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--fixed-fps' '20' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/book3/dump.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/book3/dump' '--lit')
+export QUIET='900'
