@@ -110,15 +110,15 @@ func _draw_strip() -> void:
 	var x := z.y + 14.0
 	var when := CardKit.say("trade.today") if int(D.days) <= 0 else CardKit.say("trade.day") if int(D.days) == 1 else CardKit.say("trade.days") % int(D.days)
 	_strip.draw_string(CardKit.font("700"), Vector2(x, 28), when, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CardKit.col("ink"))
-	var r := Rect2(x, 40.0, z.x - x - 14.0, 24.0)
+	var r := Rect2(x, 46.0, z.x - x - 14.0, 24.0)
 	_strip.draw_rect(r, CardKit.col("glass"))
 	_strip.draw_rect(Rect2(r.position, Vector2(r.size.x * minf(1.0, float(D.n) / float(D.hold)), r.size.y)), CardKit.col("store_bar"))
 	_strip.draw_rect(r, CardKit.col("gold"), false, 2.0)
 	var t := "%d / %d" % [int(D.n), int(D.hold)]
 	_strip.draw_string_outline(CardKit.font("800"), r.position + Vector2(0, 18), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 6, Color(0, 0, 0, 0.7))
 	_strip.draw_string(CardKit.font("800"), r.position + Vector2(0, 18), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, CardKit.col("ink"))
-	_strip.draw_texture_rect(CardKit.pic("coin"), Rect2(x - 2.0, 68.0, 24, 24), false)
-	_strip.draw_string(CardKit.font("800"), Vector2(x + 28.0, 87.0), "%d / %d" % [int(D.cost), int(D.purse)], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, CardKit.col("bad" if short_of_coin() else "ink"))
+	_strip.draw_texture_rect(CardKit.pic("coin"), Rect2(x - 2.0, 72.0, 24, 24), false)
+	_strip.draw_string(CardKit.font("800"), Vector2(x + 28.0, 90.0), "%d / %d" % [int(D.cost), int(D.purse)], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, CardKit.col("bad" if short_of_coin() else "ink"))
 
 
 ## Does the purse reach for less than was asked for and is needed?
@@ -183,7 +183,7 @@ func _price(on: Control, t: String, at: Vector2, lit: bool) -> void:
 	var p := CardKit.picture(on, "coin", 24, 1.0 if lit else 0.6)
 	p.position = at
 	var l := CardKit.label(on, t, 19, "700", "ink" if lit else "quiet")
-	l.position = at + Vector2(29, -2)
+	l.position = at + Vector2(29, 1)
 
 
 func changed() -> void:
