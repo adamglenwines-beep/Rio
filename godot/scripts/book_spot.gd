@@ -165,6 +165,8 @@ func _try(e: Array) -> void:
 		return
 	var K: Dictionary = C.near
 	var out := Vector2.from_angle(e[0])
+	if S.get("only_front", false) and out.dot(S.front) < 0.35:
+		return
 	var aim: Vector3 = S.aim
 	var lens := float(K.lens)
 	var wide := float(S.wide)                                  # half of what has to be in the picture
@@ -358,16 +360,18 @@ static func _spot(field, at: Vector2, r: float, high: float) -> Dictionary:
 
 static func _line(field, line: PackedVector2Array, high: float) -> Dictionary:
 	var box := Rect2(line[0], Vector2.ZERO)
-	var pts := []
 	for p in line:
 		box = box.expand(p)
-	for i in range(0, line.size(), maxi(1, line.size() / 8)):
-		pts.append([Vector3(line[i].x, PlotField.height(line[i].x, line[i].y) + 0.8, line[i].y), 1.0])
-	var c := box.get_center()
-	var m := line.size() / 2                                   # (a wall is seen from below)
+	var m := line.size() / 2                                   # (a wall is seen from below: its line is its foot, the ground behind it lies as high as its top)
 	var over := (line[mini(m + 1, line.size() - 1)] - line[maxi(m - 1, 0)]).normalized().orthogonal()
-	var front := over if PlotField.height(line[m].x + over.x * 4.0, line[m].y + over.y * 4.0) < PlotField.height(line[m].x - over.x * 4.0, line[m].y - over.y * 4.0) else -over
-	return {"kind": "thing", "aim": Vector3(c.x, PlotField.height(c.x, c.y) + 0.8, c.y), "wide": clampf(box.size.length() * 0.45, 6.0, 26.0), "tall": high + 2.0, "points": pts, "front": front, "sea": []}
+	var front := over if PlotField.height(line[m].x + over.x * 2.5, line[m].y + over.y * 2.5) < PlotField.height(line[m].x - over.x * 2.5, line[m].y - over.y * 2.5) else -over
+	var pts := []
+	for i in range(0, line.size(), maxi(1, line.size() / 8)):
+		var q := line[i] + front * 0.7
+		pts.append([Vector3(q.x, PlotField.height(line[i].x, line[i].y) + high * 0.55, q.y), 1.0])
+	var c := line[m].lerp(box.get_center(), 0.5)
+	return {"kind": "thing", "aim": Vector3(c.x, PlotField.height(line[m].x, line[m].y) + high * 0.5, c.y), "wide": clampf(box.size.length() * 0.45, 6.0, 26.0), "tall": high + 2.0, "points": pts, "front": front,
+		"only_front": true, "sea": []}
 
 
 ## The whole town: its houses' heads, and where the sea lies.
