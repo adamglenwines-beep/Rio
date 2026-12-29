@@ -1,5 +1,5 @@
-AT='/home/user/wt/light-house'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light-house'
-LIMIT=1500
+AT='/home/user/wt/chart3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-chart3'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/light-house/n2.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/light_house.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/chart3/both2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/chart3/both.sh' 'vulkan')
