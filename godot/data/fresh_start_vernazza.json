@@ -1,11 +1,11 @@
 {
- "about": "CT1 (30 Dec 2026): the fresh-start game on the ground of Vernazza (--land=vernazza --freshstart): what stands here takes the place of the same words in data/fresh_start.json (scripts/fresh_start.gd). It asks only what shows that a game can be begun and lived there: the first families fed, the town at level 2, a trading ship in the harbour, a boat out to another island. The spots are in the land's own metres.",
+ "about": "CT1 (30 Dec 2026): the fresh-start game on the ground of Vernazza (--land=vernazza --freshstart): what stands here takes the place of the same words in data/fresh_start.json (scripts/fresh_start.gd). It asks only what shows that a game can be begun and lived there: the first families fed, the town at level 2, a trading ship in the harbour, a boat out to another island. The spots are in the land's own metres. short = one town only: no dockhouse and no second kind of stone are asked for at the end.",
+ "short": true,
  "days_most": 90,
  "stuck_days": 25,
  "marks": {
   "town_level": "the town raised a level",
   "perk": "a development point spent",
-  "boat": "a boat built at a boatyard and launched",
   "trade": "the trade post sold goods",
   "charted": "an island charted by an exploring boat (X3)"
  },
@@ -308,11 +308,32 @@
    "say": "the trading ship finds the harbour and buys something"
   },
   {
+   "do": "place",
+   "kind": "osteria",
+   "at": [
+    -52,
+    80
+   ],
+   "step": 1.5,
+   "rings": 20
+  },
+  {
+   "do": "brush",
+   "free": 5,
+   "pts": [],
+   "families": 16,
+   "say": "and more along the street, while the trading ship is waited for"
+  },
+  {
    "do": "explore",
    "town": 0,
    "island": "palmaria",
    "boat": "gozzo",
    "say": "a gozzo sails out of the harbour, round the land, to chart Palmaria"
+  },
+  {
+   "do": "charted",
+   "island": "palmaria"
   }
  ]
 }

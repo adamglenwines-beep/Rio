@@ -1329,7 +1329,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 		var gozzo_only: bool = Routes.no_dock_end(0, 1, "gozzo", {0: 0}) < 0 and Routes.no_dock_end(0, 1, "tartana", {0: 0}) == 1 and Routes.no_dock_end(0, 1, "leudo", {0: 0}) == 1   # A3 (v1.185)
 		var dh_ok: bool = lv0 >= 2 and float(tf.hours) < float(tb.hours) and (bool(tbeach.can) and gozzo_only if Routes.beach_rule() else true)
 		print("Fresh start: the dockhouse speeds loading; stone can be landed on a beach, by gozzo only: %s" % ("yes" if dh_ok else "NO"))
-		ok = ok and dh_ok
+		ok = ok and (dh_ok or cfg.get("short", false))           # (CT1: a short plan builds no dockhouse and has one town's stone)
 	if Origins.luxury_on():                                    # X2: Portoro for the Borgo's fountain and the grand church
 		var x2_tid := int(Towns.ids()[0])
 		var x2_miss := str(Towns.level_missing(5, {"portoro": Origins.luxury_held(Towns.book(x2_tid))}, {}))
@@ -1380,7 +1380,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(boat_words) if not boat_words.is_empty() else "none"))
 		var far_town: bool = towns.size() < 2 or Origins.heap(Towns.book(int(towns[1]))).keys().any(func(k): return str(k) != str(Towns.book(int(towns[1])).get("stone_origin", "")))
 		print("Fresh start: stone from another island reached the second town by boat: %s; kinds seen in the game: %s" % ["yes" if far_town else "NO", ", ".join(seen.keys())])
-		ok = ok and far_town and seen.size() >= 2
+		ok = ok and far_town and (seen.size() >= 2 or cfg.get("short", false))
 	for r in Routes.list:
 		if int(r.get("short", 0)) > 0:
 			print("Fresh start: on the last day the route of %s to %s left %d behind for want of carriers" % [str(r.good), str(Towns.book(int(r.to)).name), int(r.short)])

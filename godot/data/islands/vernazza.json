@@ -149,10 +149,10 @@
    "kind": "fibre",
    "name": "Fibre field (placeholder)",
    "at": [
-    62,
-    92
+    14,
+    94
    ],
-   "radius": 10,
+   "radius": 8,
    "placeholder": true
   }
  ],
