@@ -204,7 +204,12 @@ A **Manor Lords-style hybrid**:
   share of them), as before.
 - **The zone overlay shows only while a zoning or path tool is in hand.** It used to tint
   the ground around the town green all the time.
-- **No ambient sound yet.**
+- **The sound of the place** (SOUND1, 29 Dec 2026; what it wants to be: `claude/sound-of-the-place.md`): you hear where you are. Every
+  sound belongs to something that is really there now: the nearest shore (small in a cove, heavier where it is open), wind from high up,
+  blows only where a house, stairs or a quay is being built at that moment, a murmur where many people stand on a piazza, a mule's
+  steps close by, gulls when a boat lands fish, the bell of a chapel or church at dawn, noon and evening, cicadas and crickets in
+  summer. In a pause and at 5x and 10x only sea and wind go on. It stays under the music's quiet passages and steps back while music
+  plays. No sounds for buttons or messages. The rules (`place_sound.gd`) are apart from the playing (`place_player.gd`).
 
 ## Resources and industry
 
@@ -796,6 +801,8 @@ Each town has a small book that writes itself: the first family, the first boat,
 - **Always true.** A line is written only for something that happened in this very game. What the game cannot know for certain (a reason, a feeling, a name that is not sure) is left out.
 - **It is not a tool.** No statistics, no goals, no rewards, and no notice when a line is written: only a small ribbon on its button, beside the date.
 - It only listens, once a week. It never changes anything in the game. Saved with the game; New game empties it; each town has its own.
+- (BOOK2) Only the very first good has a line of its own. The later ones are told together at the year's end ("New this year: oil and cloth."), with the rarest thing that found no room in its week.
+- (BOOK2) The family that came first is the thread: how long they have been here, their house growing, the day they leave. Only as long as the game is certain that it is still them in the same house without a break; after that the book never names them again.
 - At most two lines a week, the rarer thing first. The same wording never comes twice within a year. Words and numbers: `godot/data/town_book.json`.
 - The page is the sea chart's paper and ink, one year at a time. A click on a line about a place that still stands goes there.
 

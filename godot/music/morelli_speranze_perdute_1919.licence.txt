@@ -1,0 +1,12 @@
+File: morelli_speranze_perdute_1919.mp3
+Work: Alessandro Morelli (1875-1918), "Speranze perdute", waltz
+Players: Cibelli's Neapolitan Orchestra ("Orchestrina Napoletana"), a small group: Alfredo Cibelli, S. Lucatorto (mandolins), S. Cibelli (violin), J. Caldarelli (guitar), J. F. Fonzo; the instruments as noted for the group's other record of that day. Victor record, 17 April 1919
+Licence: Public Domain Mark 1.0 (no known copyright)
+         https://creativecommons.org/publicdomain/mark/1.0/
+Licence read on (29 December 2026): https://archive.org/details/loc-jukebox-30685-speranze-perdute
+The page is the copy in the Internet Archive of the Library of Congress National Jukebox: https://www.loc.gov/item/jukebox-30685/
+Changed: only made smaller and one-channel (mp3, 128 kbit/s, 5 dB softer so that nothing is cut off; the file published there has 256 kbit/s). Not cut.
+Original file: jukebox-30685_speranze-perdute.mp3
+SHA-1 of the original: ee186a75e546dbe995428148db3414adbf0a1b39
+SHA-1 of this file: 2c1defdc3b77b1c4ec13970bf2af7cc2c487dbae
+In the game it is only played: faded in and out and turned down or up.

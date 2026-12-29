@@ -12,7 +12,6 @@ const KEPT := {
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"own_stairs cfg",    # (N5)
-		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
 		"HandCarts: _of", "HandCarts: _want", "HandCarts: _plans",    # (HC2: the drawn sack truck and its loads, made for the first one that is seen; filled anew in every picture)
 		"kept_ways _rules",    # (LD1: what the rule files are known by)
 		"step_laying _shaders", "step_laying cfg",    # (ST1)
@@ -42,6 +41,8 @@ const KEPT := {
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
 		"Wakes: _look", "Field: _catch_t", "SitePiles: _wait",    # (the same: 0 to 0.5 s until they look again, 28 Dec)
+		"place_sound cfg", "PlaceSounds: cfg", "PlaceSounds: rules", "PlaceSounds: held", "PlaceSounds: back", "PlaceSounds: still", "PlaceSounds: hands", "PlaceSounds: loops", "PlaceSounds: spots", "PlaceSounds: ringing",
+		"PlaceSounds: us", "PlaceSounds: _pic", "PlaceSounds: _files",    # (SOUND1: its numbers and files; what is heard follows where one looks, by the real clock)
 		"Music: quiet", "Music: at", "Music: sounding", "Music: held",    # (N12: the music runs by the real clock and is the player's, not the town's: a new game leaves it playing)
 		"beach_haul cfg", "ramp_winch _still", "ramp_winch _turns", "ramp_winch _slip", "beach_haul_show parts", "beach_haul_show him", "beach_haul_show _logs", "beach_haul_show _cord",    # (P2)
 		"sea_beds cfg", "sea_beds _nets", "window_lights cfg", "window_rooms mat", "window_rooms _kinds", "window_rooms _proto",    # (V11: the numbers, the one glass material, what kind of opening each kit piece is; V12b: the sea floor's numbers and the net of light)
@@ -51,7 +52,7 @@ const KEPT := {
 		"HandLoads: _of", "HandLoads: _want", "CartLoads: _of", "CartLoads: _want", "CartLoads: _plans", "DeliverView: cfg", "DeliverView: _pics", "DeliverView: _faint", "GameUI: _zone_icons", "GameUI: _zone_for",
 		"door_steps cfg", "press_yard cfg", "door_steps flight_cfg", "door_steps_view _side", "door_steps_view _bar", "door_steps_view _iron", "stone_wall _mortar", "stone_wall _capm",
 		"wind cfg", "wind _way", "wind _for", "sailing_boat _files", "sailing_boat _held", "hoist cfg", "hoist_man data", "hoist_man stuff", "hoist_show _files", "Field: _late", "hoist_show _held", "hoist_show _parts"],              # (T2: the wind and the crew, read when the first big boat is there; T4, 25 Dec: the sailing gozzo's numbers and its three parts, read when the first one is drawn; D2: the garden walls' materials; the terraces used to ask for them at the start)
-	"kept by what it looks like, so the old town's is never taken for the new one's": ["cart_roads _maps", "CartShade: _pieces", "CartShade: _drawn",    # (N20: brought up to date the next time it is asked)
+	"kept by what it looks like, so the old town's is never taken for the new one's": ["cart_roads _maps", "cart_roads _jobs", "cart_shade _bare", "cart_shade _known", "cart_shade _jobs", "CartShade: _begun", "CartShade: _left", "CartShade: _doing", "Ahead: _t", "Ahead: _shade", "CartShade: _pieces", "CartShade: _drawn",    # (N20: brought up to date the next time it is asked)
 		"drawn_ground _busy", "drawn_ground _isles",    # (D4: and _ground_wrong below looks whether that is so)
 		"households _graphs", "households _graph_order",
 		"households _asked", "plots _smoothed", "field_base _heights"],

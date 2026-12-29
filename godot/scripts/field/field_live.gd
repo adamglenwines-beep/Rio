@@ -109,8 +109,6 @@ func _way_found(key: String, w: PackedVector2Array, a: Vector2, b: Vector2) -> v
 ## Which ways will `who` ask track_way for that nobody has found yet: [[from, to], ...]? (With a third word where a cart is to go: "can" = _cart_way, "cart" = cart_way.) It is called with a straight line in the place of each of them, and what it
 ## makes of that is thrown away; with none missing its answer stands. So the ways a whole town asks for at once (1 to 2 s after a load, 0.1 s after a lane) can be
 ## found a few in each picture before they are wanted, whoever wants them.
-var _ways_open := false                    # track_way only writes down what it is asked for
-var _ways_wanted := []
 
 
 func ways_missing(who: Callable) -> Array:
@@ -129,15 +127,114 @@ func ways_missing(who: Callable) -> Array:
 	return _ways_wanted
 
 
+## Tool stops (29 Dec 2026): a card that has to know how far somebody walks, and nobody has walked there yet: the first look for such a way took up to 0.55 s on Adam's PC, more than all the rest of the card.
+## `who` makes the card with what is known; where it meets a way nobody has found yet (late) it leaves the number out, and that way is looked for in the next pictures. When all of them are there, `then` makes
+## the card again. `id`: what is asked for; a newer question under the same id takes the older one's place. In a test that works everything out in one go nothing is ever late.
+var _late_on := false
+var _late_ways := []                            # [from, to] of what the card just asked for in vain
+var _asked := {}                           # id -> {"ways", "then"}: cards that wait for ways
+var _click_ways := []                      # those ways, for _ways_go: they come before the plans'
+var _asked_again := {}                     # id -> [the same ways, how often it had to ask for them]
+
+
+func when_known(id: String, who: Callable, then: Callable) -> void:
+	var was := [_late_on, _late_ways]
+	var again: Array = _asked_again.get(id, [0, 0])
+	_late_on = soon() and int(again[1]) < 6                    # (six times the same in vain, whatever the reason: then in one go)
+	_late_ways = []
+	who.call()
+	var ways := _late_ways
+	_late_on = was[0]
+	_late_ways = was[1]
+	if ways.is_empty():
+		_asked.erase(id)
+		_asked_again.erase(id)
+		return
+	_asked_again[id] = [hash(ways), int(again[1]) + 1 if again[0] == hash(ways) else 1]
+	_asked.erase(id)                                           # (who asked last comes first)
+	_asked[id] = {"ways": ways, "then": then}
+
+
+## The Map's lines (TrackView) wait for these ways ([[from, to] or [from, to, "cart"], ...]): the same, but there can be a hundred of them, so they are found only while nobody else wants any: no card and not the plan of the day.
+## Those nearest to the middle of the picture come first. An empty list: nothing is wanted any more.
+func ask_ways(id: String, ways: Array, then: Callable) -> void:
+	if ways.is_empty():
+		_asked.erase(id)
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var mid: Vector3 = cam.get("target") if cam != null and cam.get("target") is Vector3 else Vector3.ZERO
+	var had := {}
+	var list := []
+	for q in ways:
+		if not had.has(q):
+			had[q] = true
+			list.append([((q[0] as Vector2) + (q[1] as Vector2)).distance_squared_to(Vector2(mid.x, mid.z) * 2.0), q])
+	list.sort_custom(func(a, b): return a[0] > b[0])
+	var was: Array = _asked[id].ways if _asked.has(id) else []
+	var now := list.map(func(e): return e[1])
+	if not was.is_empty() and now.has(was[-1]):               # (the one that is being looked for now goes on)
+		now.erase(was[-1])
+		now.append(was[-1])
+		was.assign(now)
+	else:
+		was = now
+	var all := {id: {"ways": was, "then": then, "patient": true}}
+	all.merge(_asked)
+	_asked = all
+
+
+## Is the way between these two still to be found, and is it a card that asks, which can wait for it?
+func late(a: Vector2, b: Vector2) -> bool:
+	if not _late_on:
+		return false
+	walk_facts()
+	if _way_known(_way_key(a, b), a, b):
+		return false
+	_late_ways.append([a, b])
+	return true
+
+
+func looking_for_ways() -> bool:
+	return not _asked.is_empty() or not _plans_left.is_empty()
+
+
+## The ways that cards wait for, a little in each picture (Ahead): first those of whoever asked last. True: something was done in this picture.
+func click_ways() -> bool:
+	while not _asked.is_empty():
+		var id: String = _asked.keys()[-1]
+		var one: Dictionary = _asked[id]
+		if not (one.then as Callable).is_valid():               # (its card was closed)
+			_asked.erase(id)
+			continue
+		var patient := one.has("patient")
+		_click_ways = [] if patient else one.ways
+		if patient and (not _plans_left.is_empty() or _looking or _ways_at + 2 >= Engine.get_process_frames()):      # (a plan is being made, or looks for ways of its own)
+			return false
+		if _ways_go(one.ways, patient):
+			return true
+		_asked.erase(id)
+		_click_ways = []
+		one.then.call()
+		return true
+	_click_ways = []
+	return false
+
+
 ## One such way found ahead, a little at a time (`breathe`: FootWays.led_ahead). If the lanes or the ground change meanwhile nothing is kept.
 func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
 	if _way_known(_way_key(a, b), a, b):
 		return
+	var _fn := FreezeLog.now()
 	var w := Movers.route(walk_map(), a, b)
+	_fn = FreezeLog.fine("way ahead: by the lanes", _fn)
 	w = feet().shorter(a, b, w) if w.size() >= 2 else feet().across(a, b)
+	FreezeLog.fine("way ahead: shorter", _fn)
 	var seen := _walk_seen
-	await feet().led_ahead(w, false, _as_long_as(seen, breathe))
+	var go := _as_long_as(seen, breathe)
+	if await go.call():
+		return
+	await feet().led_ahead(w, false, go)
 	if _walk_marks() == seen and seen == _walk_seen:
 		_way_found(_way_key(a, b), w, a, b)
 
@@ -147,14 +244,21 @@ func cart_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void:
 	walk_facts()
 	if _way_known("c" + _way_key(a, b), a, b):
 		return
+	var _fc := FreezeLog.now()
 	var w := Movers.route(walk_map(), a, b, float(Carrying.cfg.get("cart_grade", 0.2)))
+	FreezeLog.fine("cart ahead: by the lanes", _fc)
 	var seen := _walk_seen
 	if w.size() < 2:                                           # (it goes as those on foot do)
 		await way_ahead(a, b, breathe)
 	else:
-		await feet().led_ahead(w, true, _as_long_as(seen, breathe))
+		var go := _as_long_as(seen, breathe)
+		if await go.call():
+			return
+		await feet().led_ahead(w, true, go)
 	if _walk_marks() == seen:
+		var _fn := FreezeLog.now()
 		cart_way(a, b)
+		FreezeLog.fine("cart ahead: kept", _fn)
 
 
 ## `breathe`, which also says true (not wanted any more) when the lanes or the ground have changed since `seen` (looked at once in each picture).
@@ -176,9 +280,16 @@ var _ways_on := []                         # the list that is being worked on no
 var _ways_busy := false
 
 
-func _ways_go(list: Array) -> bool:
+var _ways_at := -9                         # the picture in which somebody who cannot wait has asked for the last time
+
+
+func _ways_go(list: Array, patient := false) -> bool:
 	if list.is_empty():
 		return false
+	if not patient:
+		_ways_at = Engine.get_process_frames()
+	if not _click_ways.is_empty() and not is_same(list, _click_ways):      # (somebody has clicked: that comes first)
+		return true
 	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
 	if _ways_busy and is_same(_ways_on, list):
 		_ways_pace.share(until)
@@ -197,7 +308,9 @@ func _find_ways(list: Array) -> void:
 	while not list.is_empty():
 		var q: Array = list[-1]
 		if q.size() > 2 and q[2] == "can":
+			var _fn := FreezeLog.now()
 			_cart_way(q[0], q[1])
+			FreezeLog.fine("way ahead: can a cart", _fn)
 		elif q.size() > 2:
 			await cart_ahead(q[0], q[1], breathe)
 			if not _ways_pace.lost("ways", me, since) and _land_ways.has("c" + _way_key(q[0], q[1])):
@@ -1387,6 +1500,23 @@ func gatherers(tid: int) -> Array:
 ## carriers' plan follows at once (with the game going on, live_tick sees to it).
 func live_look() -> void:
 	if LiveFish.on() and GameClock.paused() and not _rules_wait() and _live_sig != _live_key():
+		if soon():
+			_looking = true
+		else:
+			_live_tick(false)
+
+
+## Tool stops (29 Dec 2026): that plan too a little in each picture, as while the game goes on (up to 13 s in one picture on Adam's PC, when "all food" was pressed in a pause in a town of 270 families).
+var _looking := false
+
+
+func look_on() -> void:
+	if not _looking or _rules_wait():
+		return
+	if GameClock.paused() and _live_sig != _live_key() and _live_plans_ahead(true):
+		return
+	_looking = false
+	if GameClock.paused():                                    # (what is left: the hours of the day by the new plan)
 		_live_tick(false)
 
 
@@ -1537,7 +1667,7 @@ var _plan_ways := []                     # the ways the next one will ask for th
 var _plan_looks := 0                     # how often it has been looked which (with the real ways another stall can be the nearest one, and it asks for others)
 
 
-func _live_plans_ahead() -> bool:
+func _live_plans_ahead(in_a_pause := false) -> bool:
 	if not plans_ahead() or not LiveFish.on():
 		return false
 	var _fk := FreezeLog.now()
@@ -1556,7 +1686,7 @@ func _live_plans_ahead() -> bool:
 		_plan_ways = []
 		_plan_looks = 0
 		_plans_left = Towns.ids().filter(func(tid): return LiveFish.towns.has(tid))
-	var at := GameClock.due()
+	var at := GameClock.due() if not in_a_pause else Coin.clock
 	if _plans_left.is_empty() or at < 0.0:
 		return false
 	if crowded(_plan_waits):
