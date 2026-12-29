@@ -344,7 +344,6 @@ func _SAVE() -> void:
 	await opened()
 	await pick("stone")
 	await press("LimitMore")
-	P.refresh()                                                # (WHY2: in store is what lies there at this moment)
 	loading = {"slot": "prodcard", "made": int(P.R.made), "store": int(P.R.store), "limit": Limits.limit(Towns.book(P.towns()[0]), "stone")}
 	P.close()
 	f.save_game("prodcard")
