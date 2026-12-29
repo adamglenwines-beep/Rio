@@ -11,8 +11,8 @@ const Art := preload("res://scripts/book_art.gd")
 const Rules := preload("res://scripts/sea_chart_rules.gd")
 const Glance := preload("res://scripts/window_glance.gd")
 const DIR := "user://saves/windows"
-const MARK := 1 << 18                       # seen by the player's camera only
-const NEAR := 1 << 19                       # seen by the window only
+const MARK := Art.MARK                       # seen by the player's camera only
+const NEAR := Art.NEAR                       # seen by the window only
 
 signal taken(tid: int)                      # a new picture is in its row
 
@@ -118,7 +118,7 @@ func _look() -> void:
 
 ## Is the town shown as it is, does everything stand, and holds nobody a tool over it?
 func at_rest() -> bool:
-	return Rules.needs_ground(f) in ["", "no sea"] and f.tool == "select" and f.view == "houses" and Art.all_up(f)
+	return Rules.needs_ground(f) in ["", "no sea"] and f.tool == "select" and f.view == "houses" and Art.all_up(f) and Art.isles_free(m)
 
 
 # ---------------------------------------------------------------- how
@@ -353,28 +353,7 @@ func _marks() -> bool:
 
 ## An island far from the player is drawn as one rough piece (main_land.gd, _far_islands). For the window it has its full shape, on a layer the player's camera does not see.
 func _far_isles(V: Dictionary) -> void:
-	_isles = []
-	for o in m.other_islands:
-		if o.is_near:
-			continue
-		var d := INF
-		for p: Vector3 in [V.eye, V.aim]:
-			var q: Vector2 = (Vector2(p.x, p.z) - o.at).abs() - Vector2(o.half, o.half)
-			d = minf(d, Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length())
-		if d >= float(Island.sea.far.near_within):
-			continue
-		var L := []
-		for g: VisualInstance3D in o.near.find_children("*", "VisualInstance3D", true, false):
-			L.append([g, g.layers])
-			g.layers = NEAR
-		for g: VisualInstance3D in ([o.far] if o.far is VisualInstance3D else []) + o.far.find_children("*", "VisualInstance3D", true, false):
-			L.append([g, g.layers])
-			g.layers = MARK
-		o["window"] = true                                      # (_far_islands leaves it alone)
-		o.near.visible = true
-		_isles.append([o, L])
-	if not _isles.is_empty():
-		(f.cam as Camera3D).cull_mask &= ~NEAR
+	_isles = Art.isles_near(m, f.cam, V.eye, V.aim)
 
 
 func _isles_back() -> void:
@@ -384,11 +363,5 @@ func _isles_back() -> void:
 		_sea = null
 		if is_instance_valid(m.valley_sea):
 			m.valley_sea.layers = _sea_was
-	for e in _isles:
-		e[0].erase("window")
-		if is_instance_valid(e[0].near):
-			e[0].near.visible = e[0].is_near
-		for q in e[1]:
-			if is_instance_valid(q[0]):
-				q[0].layers = q[1]
+	Art.isles_back(_isles)
 	_isles = []

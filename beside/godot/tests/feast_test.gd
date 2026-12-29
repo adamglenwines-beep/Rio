@@ -1,0 +1,220 @@
+extends SceneTree
+## Tests for the evening of lights on the water (scripts/feast.gd; FEAST1). Run from the repo root:
+##   godot --headless --path godot -s tests/feast_test.gd
+## Which evening it is, that everybody goes out after the bell and is home before dawn, that nobody and no light jumps, that a light stays where there is water, and what the town's book says of it.
+## The whole evening in a real town: tests/qa/feast.gd.
+
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+func _init() -> void:
+	Feast.ready()
+	Households.ready()
+	RealCarry.ready()                                          # (as the game sets it up: a day of twelve minutes)
+	RealCarry.on = true
+	RealCarry.apply()
+	when()
+	button()
+	the_night()
+	walking()
+	lights()
+	lanterns()
+	book()
+	print("feast: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func when() -> void:
+	var on := range(1, 161).filter(func(d): return Feast.is_day(d))
+	ok(on == [7, 23, 39, 55, 71, 87, 103, 119, 135, 151], "once a year, in the third week of summer: %s" % [on])
+	Feast.cfg.on = false
+	ok(not range(1, 40).any(func(d): return Feast.is_day(d)), "switched off, there is none")
+	Feast.cfg.on = true
+	Feast.cfg.every_evening = true
+	ok(range(1, 20).all(func(d): return Feast.is_day(d)), "to look at it: every evening")
+	Feast.cfg.every_evening = false
+
+
+## The button in Test tools.
+func button() -> void:
+	var f := FakeTown.new()
+	Records.today = 20
+	Coin.clock = 100.0
+	ok(not Feast.is_day(20) and Feast.button_words(f, 0).ends_with(": off"), "off, and week 20 is not its week")
+	Feast.by_button(true)
+	ok(Feast.is_day(20) and Feast.is_day(21), "switched on in the morning: this evening, and the next")
+	ok(Feast.button_words(f, 0).ends_with("on, but no church or chapel here"), Feast.button_words(f, 0))
+	f.services = [{"kind": "chapel", "at": Vector2.ZERO, "town": 0, "site": {}}]
+	ok(Feast.why_not(f, 0) == "no_church" and not Feast.may(f, 0), "one still being built is none")
+	f.services = [{"kind": "chapel", "at": Vector2.ZERO, "town": 0}, {"kind": "dock", "at": Vector2(9, 0), "town": 0}]
+	Play.homes = {"a": 3}
+	Play.home_town = {"a": 0}
+	ok(Feast.button_words(f, 0).ends_with("on, but fewer than 4 families here") and not Feast.may(f, 0), Feast.button_words(f, 0))
+	Play.homes = {"a": 4}
+	ok(Feast.button_words(f, 0).ends_with(": on") and Feast.may(f, 0), Feast.button_words(f, 0))
+	Feast.plans = {0: {"front": {"spots": []}}}
+	ok(Feast.button_words(f, 0).ends_with("on, but no room by the water here"), Feast.button_words(f, 0))
+	Feast.plans = {0: {"front": {"spots": range(20)}, "ways": {}}}
+	ok(Feast.button_words(f, 0).ends_with("on, but nobody lives near the water here"), Feast.button_words(f, 0))
+	Feast.plans = {}
+	Feast.by_button(false)
+	ok(not Feast.is_day(20) and Feast.is_day(23), "off again: only the one of the year")
+	Coin.clock = Feast.bell() + 1.0
+	Feast.by_button(true)
+	ok(not Feast.is_day(20) and Feast.is_day(21) and Feast.button_words(f, 0).ends_with(": on, from tomorrow"), "after the bell: from tomorrow: " + Feast.button_words(f, 0))
+	Records.today = 21
+	ok(Feast.button_words(f, 0).ends_with(": on"), "and the next day it is simply on")
+	Records.today = 23
+	Feast.by_button(false)
+	Feast.by_button(true)
+	ok(Feast.is_day(23) and Feast.button_words(f, 0).ends_with(": on"), "the evening of the year is not lost by it")
+	Records.today = 20
+	Feast.by_button(false)
+	Feast.by_button(true)
+	Feast.forget()
+	ok(Feast.cfg.every_evening and Feast.is_day(20), "a new game or a load leaves it on")
+	Feast.known = {0: {"day": 20, "from": 0.0, "rest": true}, 1: {"day": 23, "from": 0.0, "rest": true}}
+	ok(Feast.for_book(0, 20).is_empty() and not Feast.for_book(1, 23).is_empty(), "the book writes of the evening of the year only")
+	Feast.forget()
+	Feast.by_button(false)
+	Play.homes = {}
+	Play.home_town = {}
+	Coin.clock = 0.0
+
+
+class FakeTown:
+	var services := []
+
+
+func the_night() -> void:
+	var T: Dictionary = Feast.cfg.times
+	var dawn := float(Coin.cfg.rent.every_seconds)
+	ok(absf(Coin.hour(Feast.bell() / dawn) - 18.4) < 0.01, "it begins with the evening bell: %.2f" % Coin.hour(Feast.bell() / dawn))
+	ok(Feast.bell() + float(T.home[1]) + float(Feast.cfg.folk.far_s) + 4.0 < dawn, "whoever goes home last and has the farthest to go is there before dawn")
+	ok(Feast.first_light() + float(T.lights) + float(Feast.cfg.water.lower_s) < Feast.bell() + float(T.home[0]), "the last light is on the water before the first go home")
+	ok(Feast.bell() + float(T.burnt[1]) < dawn and Feast.bell() + float(T.out[1]) < dawn, "all lights are out before dawn")
+	ok(float(T.up[0]) > 6.0 and float(T.up[1]) < 12.0 and float(T.down[1]) < 30.0, "the lines are hung up that morning and gone the next")
+	ok(Feast.bell_hour(0) == -1.0, "no feast, no bell")
+	Feast.plans = {3: {"lights": []}, 4: {"lights": [{}]}}
+	ok(Feast.bell_hour(3) == -1.0, "no light on the water, no bell")
+	ok(absf(Feast.bell_hour(4) - Coin.hour(Feast.first_light() / dawn)) < 0.01 and Feast.bell_hour(4) > 19.0, "it rings once more with the first light")
+	Feast.forget()
+	ok(Feast.plans.is_empty() and Feast.known.is_empty(), "a new game knows nothing of it")
+
+
+func walking() -> void:
+	var speed := Movers.speed_of("people")
+	var bell := Feast.bell()
+	for far: float in [5.0, 40.0, float(Feast.cfg.folk.far_s) * speed]:
+		var G := {"way": {"len": far}, "t0": bell + 3.0, "t1": bell + float(Feast.cfg.times.home[1])}
+		for behind: float in [0.0, 1.1, 2.4]:
+			var F := {"behind": behind}
+			var was := {}
+			var jump := 0.0
+			var turn := 0.0
+			var stood := 0
+			var t := bell - 5.0
+			while t < 719.0:
+				var w := Feast.where(G, F, t, speed)
+				ok(t > bell or w.is_empty(), "nobody is out before the bell") if not w.is_empty() and t <= bell else null
+				if not w.is_empty() and not was.is_empty():
+					jump = maxf(jump, absf(float(w.s) - float(was.s)))
+					turn = maxf(turn, absf(float(w.k) - float(was.k)))
+				elif not w.is_empty():
+					jump = maxf(jump, float(w.s))                  # (they come out of their door)
+				elif not was.is_empty():
+					jump = maxf(jump, float(was.s))                # (and go in by it)
+				stood += int(not w.is_empty() and bool(w.still))
+				was = w
+				t += 0.1
+			ok(was.is_empty(), "home before dawn: %.0f m" % far)
+			ok(jump < speed * 0.1 * 1.6, "nobody jumps along the way: %.2f m in a tenth of a second" % jump)
+			ok(turn < 0.12, "nor from the way to their own place: %.2f" % turn)
+			ok(stood > 100, "and they stand a while: %d" % stood)
+
+
+func lights() -> void:
+	var q := {"t": 570.0, "from": Vector2(10, 5), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.8, "phase": 1.0, "out": 690.0}
+	ok(float(Feast.light_at(q, 569.9)[2]) == 0.0, "not there before it is set")
+	ok((Feast.light_at(q, 570.0)[0] as Vector2).distance_to(q.from) < 0.01, "put down where they stand")
+	var was: Vector2 = q.from
+	var fast := 0.0
+	var gone := 0.0
+	for i in 150:
+		var p: Vector2 = Feast.light_at(q, 570.0 + i)[0]
+		fast = maxf(fast, p.distance_to(was))
+		gone = p.distance_to(q.from)
+		ok(p.y - 5.0 < 20.01, "never farther than there is water: %s" % p) if p.y - 5.0 >= 20.01 else null
+		was = p
+	ok(fast < 0.9 and fast > 0.1, "it drifts, it does not sail: %.2f m a second at most" % fast)
+	ok(gone > 15.0, "and gets out into the bay: %.1f m" % gone)
+	ok(float(Feast.light_at(q, 691.0)[2]) == 0.0 and float(Feast.light_at(q, 640.0)[2]) == 1.0, "it burns until it is burnt down")
+	var a := Feast.light_at(q, 612.3)
+	ok(a == Feast.light_at(q.duplicate(true), 612.3), "where it is hangs on the clock alone: after a load it is there again")
+
+
+func lanterns() -> void:
+	var P := {"lines": [], "ropes": []}
+	var n := Feast._hang(P, Vector3(0, 5, 0), Vector3(7, 5.5, 0), Feast.cfg.lines)
+	ok(n == int(7.0 / float(Feast.cfg.lines.every_m)) and P.lines.size() == n and P.ropes.size() == 1, "a line with its lanterns: %d" % n)
+	ok(P.lines.all(func(q): return q.at.y < 5.6 and q.at.y > 4.5 and q.at.x > 0.0 and q.at.x < 7.0), "they hang on it")
+	var q := {"t": 530.0, "out": 655.0}
+	ok(Feast.lit(q, 529.0) == 0.0 and Feast.lit(q, 540.0) == 1.0 and Feast.lit(q, 657.0) == 0.0, "lit in the evening, put out at night")
+
+
+func _facts(day: int, feast: Dictionary) -> Dictionary:
+	return {"day": day, "name": "Porto", "at": Vector2(5, 5), "families": 9, "homes": {"a": 9}, "plots": {"a": true}, "stands": {"a": true}, "spots": {"a": Vector2.ZERO}, "floors": {"a": 2},
+		"name_of": func(_i, _f): return "Rossi", "total": 9, "arrived": 9, "from": "", "moved": 0, "things": [], "made": {}, "want": {}, "purse": 50, "boat": {}, "ship": {}, "towns": [], "isle": "Capraia",
+		"goods_known": {}, "came": {}, "year": func(): return {"boats": 3, "best": ""}, "feast": feast}
+
+
+func book() -> void:
+	# what the game saw of that evening
+	Feast.known = {2: {"day": 23, "from": Feast.first_light(), "rest": true}}
+	ok(Feast.for_book(2, 23) == {"rest": true}, "the evening was, and nobody worked")
+	ok(Feast.for_book(2, 24).is_empty() and Feast.for_book(1, 23).is_empty(), "not in another week, nor in another town")
+	Feast.known[2].rest = false
+	ok(Feast.for_book(2, 23) == {"rest": false}, "somebody was still carrying")
+	Feast.known[2] = {"day": 23, "from": Feast.first_light() + 40.0, "rest": true}
+	ok(Feast.for_book(2, 23) == {"rest": false}, "looked at only from later on: that is not certain")
+	Feast.known[2].day = 24
+	ok(Feast.for_book(2, 24).is_empty(), "an evening to look at it is not written down")
+	Feast.forget()
+	# somebody of the town carries something at nine in the evening
+	LiveFish.towns = {0: {"loads": [{"arrive": 21.0}]}}
+	Records.today = 23
+	Feast.watch(0, 20.0)
+	ok(not Feast.known[0].rest, "whoever still carries something is seen")
+	LiveFish.towns = {0: {"loads": [{"arrive": 19.0}]}}
+	Feast.forget()
+	Feast.watch(0, 20.0)
+	ok(Feast.known[0].rest, "and a load that is there already is none")
+	Feast.forget()
+	LiveFish.towns = {}
+	# and what the book makes of it
+	TownBook.reset()
+	var said := {}
+	for day in range(1, 16 * 9):
+		var E := {"rest": day != 7} if Feast.is_week(day) else {}
+		for e in TownBook.look(0, _facts(day + 1, E)):
+			if str(e.kind) == "feast":
+				said[day] = str(e.text)
+	ok(said.get(7, "") == "In the evening lights were set on the water.", "the first time, in plain words; that nobody worked is not said, for it was not so: %s" % [said])
+	ok(said.keys() == [7, 55, 103], "and not again before three years are over: %s" % [said.keys()])
+	ok(str(said.get(55, "")).ends_with("Nobody worked.") and str(said.get(55, "")) != str(said.get(103, "")), "that nobody worked is said when it is so: %s" % [said])
+	TownBook.reset()
+	var none := []
+	for day in range(1, 40):
+		none.append_array(TownBook.look(0, _facts(day + 1, {})).filter(func(e): return str(e.kind) == "feast"))
+	ok(none.is_empty(), "no evening, no line")
+	TownBook.from_save({"books": {0: {"entries": []}}, "came": {}}, [0])
+	ok(int(TownBook.books[0].feast) == -1, "a book of before knows of none")
+	TownBook.reset()

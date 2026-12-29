@@ -279,6 +279,10 @@ func landing_for(site: Vector2, from: Vector2) -> Vector2:
 func founding_sails(v: Dictionary) -> void:
 	if Voyages.waits(v):
 		return
+	for o in Voyages.list:                                     # LH1: will it be dark when they are there?
+		if is_same(o, v) or v.has("fleet") and int(o.get("fleet", 0)) == int(v.fleet):
+			o["asked"] = true
+			LieOff.plan_trip(self, o, Coin.clock)
 	var n := Voyages.list.filter(func(o): return v.has("fleet") and int(o.get("fleet", 0)) == int(v.fleet)).size()
 	note = "%s sailed from %s. There %s." % ["%d boats have" % n if n > 1 else Voyages.words(str(v.boat), v.cargo, int(v.settlers)) + " has", str(Towns.book(int(v.from)).name), SeaSpeed.there(Coin.clock, float(v.secs))]
 	if game_ui:
@@ -426,6 +430,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, W.a, W.b, W.way)
 	_from_mooring(trip, lay)
+	LieOff.plan_trip(self, trip, Coin.clock)                   # LH1: if it is home after dark it waits for first light
 	note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
 	if game_ui:
 		game_ui.toast(note)
@@ -545,13 +550,30 @@ func _sail_voyages() -> void:
 		var more := 0.0 if not e[2] and Voyages.waits(v) else since   # (O11 step 7: it lies there until it is loaded; UI6: and until its fleet is)
 		var course := PackedVector2Array([v.a, v.b])
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
-			course = boat_ways().way(key, "back" if e[2] and float(v.gone) + more >= float(v.secs) else "out", v.path)
+			var home := bool(e[2]) and float(v.gone) + more >= float(v.secs)
+			course = boat_ways().way(key, "back" if home else "out", v.lies.way if home and v.has("lies") else v.path)
 		var waits := boat_ways().waits(key)
-		var B := _bend_to(course, true, v.berth, str(v.boat), [str(v.berth.key)]) if v.has("berth") and bool(e[2]) else {}   # N35
-		var w := Chart.at(v, more, course, waits, B) if e[2] else Voyages.at(v, more, course, waits)
+		var B := _bend_to(course, true, v.berth, str(v.boat), [str(v.berth.key)]) if v.has("berth") and bool(e[2]) and not v.has("lies") else {}   # N35
+		var way_in := PackedVector2Array()                      # LH1: from the place where it lies off the harbour
+		var B_in := {}
+		if v.has("lies"):
+			way_in = boat_ways().way(key + ":in", "back", v.lies.way_in)
+			B_in = _bend_to(way_in, true, v.berth, str(v.boat), [str(v.berth.key)]) if v.has("berth") and bool(e[2]) else {}
+		var w := Chart.at(v, more, course, waits, B, way_in, B_in) if e[2] else Voyages.at(v, more, course, waits, way_in)
+		var off_ := str(w.get("off", ""))
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
-		if v.has("berth") and course.size() >= 2:                # N35: out of the place it lay at, and home into it
+		if off_ == "in" and not B_in.is_empty():
+			var p := _on_bend(B_in, way_in, float(w.t), true, at, head)
+			at = p[0]
+			head = p[1]
+		elif off_ == "in" and v.has("berth") and bool(e[2]):
+			head = moorings().heading(way_in, at, head, "back", v.berth, {})
+		elif off_ == "" and v.has("lies") and (not bool(e[2]) or bool(w.get("back", false))):
+			head = LieOff.turned(head, v.lies, at)
+			if not bool(e[2]) and v.has("berth"):
+				head = moorings().heading(course, at, head, "out", v.berth, {})
+		elif off_ == "" and v.has("berth") and course.size() >= 2:   # N35: out of the place it lay at, and home into it
 			var home_: bool = e[2] and bool(w.get("back", false))
 			if not home_ or B.is_empty():
 				head = moorings().heading(course, at, head, "back" if home_ else "out", v.berth, {})
@@ -571,21 +593,42 @@ func _sail_voyages() -> void:
 				float_boat.call(boat)
 		var node: Node3D = _voyage_boats[id]
 		node.set_meta(&"crew_key", key)
+		_anchored(node, v, off_)
 		_show_cargo(node, model, v.get("cargo", {}))            # K4
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
 		else:
 			node.transform = t
-		if _sails(node, t, false):                              # T2 (an exploring boat keeps its sail up while it goes round: the leg is out and home in one)
+		if not _sails(node, t, off_ == "lies"):
+			pass
+		elif off_ != "":                                        # LH1
+			var now_ := phase - (float(v.gone) + more) / whole
+			_under_sail(node, key, t, "back" if off_ == "in" else "", phase, now_ + float(v.lies.go) / whole, now_ + (float(v.lies.go) + float(v.lies.takes)) / whole, way_in, SeaSpeed.gather(float(v.lies.takes)), 0.0, 0.0)
+		else:                                                   # T2 (an exploring boat keeps its sail up while it goes round: the leg is out and home in one)
 			var from := phase - (float(v.gone) + more) / whole
-			_under_sail(node, key, t, "out", phase, from + waits / whole, from + (Chart.whole(v) if e[2] else float(v.secs)) / whole, course, SeaSpeed.gather(float(v.secs)), 0.0, 0.0)
+			_under_sail(node, key, t, "out", phase, from + waits / whole, from + (float(v.lies.reach) if v.has("lies") else Chart.whole(v) if e[2] else float(v.secs)) / whole, course, SeaSpeed.gather(float(v.secs)), 0.0, 0.0)
 		_berthed(node, key, t)                                  # T3-hoist
 	for id in _voyage_boats.keys():
 		if not live.has(id):
 			if is_instance_valid(_voyage_boats[id]):
 				_voyage_boats[id].queue_free()
 			_voyage_boats.erase(id)
+
+
+## LH1: while it lies off a harbour an anchor rope goes down from its bow. (Its lamp: lighthouse_view.gd.)
+func _anchored(node: Node3D, v: Dictionary, off_: String) -> void:
+	if off_ != "":
+		node.set_meta(&"lies_off", off_)
+		node.set_meta(&"lies_kind", str(v.boat))
+	elif node.has_meta(&"lies_off"):
+		node.remove_meta(&"lies_off")
+	var line := node.get_node_or_null("MooringLine")
+	if off_ == "lies" and line == null:
+		moorings().tie(node, LieOff.berth(v.lies))
+	elif off_ != "lies" and line != null:
+		node.remove_child(line)
+		line.queue_free()
 
 
 ## T4: the colours of a sailing gozzo, by whose it is and which of them (SailGozzo.colours): the same under sail, at both its berths and after a load.
@@ -790,11 +833,17 @@ func end_route(r: Dictionary) -> void:
 	if node == null or not is_instance_valid(node) or not node.has_meta(&"way_now") or land != "island":
 		return
 	var W: Array = node.get_meta(&"way_now")                    # [its course, how far along it is, what it does]
+	var go: Dictionary = r.get("go", {})
+	var off := LieOff.doing(go, day_phase()) if node.has_meta(&"lies_off") else ""   # LH1: it lies off the harbour, or is on its way there or in from there
 	var way := _first_of(W[0], float(W[1]))
-	if str(W[2]) == "moored" or way.size() < 2 or SeaLanes.length(way) < 3.0:
+	if off == "off":                                           # (that course begins at the place where it lies off)
+		way = (go.lies.way_in as PackedVector2Array).duplicate()
+		way.append_array(_first_of(W[0], float(W[1])).slice(1))
+	if str(W[2]) == "moored" and off != "off" or way.size() < 2 or SeaLanes.length(way) < 3.0:
 		return
 	var t := Chart.call_home(int(r.from), str(r.boat), way, str(W[2]) == "out", int(r.id))
-	if str(W[2]) != "fishing":                                 # (the same boat, under sail; one that lies tied up is made anew)
+	LieOff.called_home(self, t, go if off != "" else {}, W[0], float(W[1]), Coin.clock)
+	if str(W[2]) != "fishing" or off != "":                    # (the same boat, under sail; one that lies tied up is made anew)
 		_route_boats.erase(int(r.id))
 		_voyage_boats["x%d" % int(t.id)] = node
 
@@ -811,14 +860,17 @@ func route_now(r: Dictionary) -> Dictionary:
 		return {}
 	var late := float(S.get("late", 0.0))
 	var day_s := float(Coin.cfg.rent.every_seconds)
-	var out := {"there": (float(S.ashore) + late) * day_s - Coin.clock, "home": (float(S.back_to) + late) * day_s - Coin.clock}
+	var out := {"there": (float(S.ashore) + late) * day_s - Coin.clock, "home": LieOff.home_at(S, day_phase()) * day_s - Coin.clock}
 	var node = _route_boats.get(int(r.id))
 	if node != null and is_instance_valid(node) and node.has_meta(&"way_now"):
-		out["st"] = str(node.get_meta(&"way_now")[2])
+		out["st"] = "lies" if node.has_meta(&"lies_off") and LieOff.lies(S, day_phase()) else "back" if node.has_meta(&"lies_off") else str(node.get_meta(&"way_now")[2])   # (LH1)
 		out["at"] = Vector2(node.position.x, node.position.z)
 		return out
 	var phase := day_phase() - late                            # (a town without a dock: its boat is not drawn at sea, but its hours are known)
-	out["st"] = BoatRoutes.state(phase, S) if bool(r.get("sails", true)) else "moored"
+	out["st"] = "lies" if LieOff.lies(S, day_phase()) else BoatRoutes.state(phase, S) if bool(r.get("sails", true)) else "moored"
+	if str(out.st) == "lies":
+		out["at"] = LieOff.place(S, day_phase()).at
+		return out
 	var c := _route_course(r)
 	if c.size() < 2:
 		out["at"] = haul_spot(int(r.from))
@@ -890,8 +942,12 @@ func plan_routes(only := {}) -> void:                          # (only: this one
 		if c.size() < 2:
 			continue
 		var late := _route_late(nth)
-		r["go"] = SeaSpeed.route_day(str(r.boat), BoatRoutes.length(c), float(Coin.cfg.rent.every_seconds), late)
+		var was: Dictionary = r.get("go", {})
+		r["go"] = SeaSpeed.route_day(str(r.boat), BoatRoutes.length(c), float(Coin.cfg.rent.every_seconds), late, LieOff.ready_from(was))
 		r.go["late"] = late
+		if was.has("in"):                                      # LH1: it lay off the harbour tonight and is only coming in now
+			r.go["in"] = was["in"]
+		LieOff.plan_route(self, r, c)                          # LH1: and will it be dark when it is home?
 		if bool(r.get("sails", true)):
 			nth += 1
 
@@ -1030,7 +1086,14 @@ func _sail_route_boats() -> void:
 		if land == "island":               # M1: one after the other, not on top of each other
 			later = boat_ways().late("route:%d" % int(r.id), leg, float(S.get("late", 0.0)))
 			phase = maxf(0.0, day_phase() - later)   # E3: or later, if the way is clear then
-		var st := BoatRoutes.state(phase, S) if bool(r.get("sails", true)) else "moored"   # N34: on the days between two sailings it stays at home
+		var late_in := boat_ways().late("route:%d:in" % int(r.id), "back", 0.0) if land == "island" else 0.0
+		var off_ := LieOff.doing(S, day_phase(), late_in) if land == "island" else ""   # LH1: "off": it sails to a place off its harbour and lies there until first light; "in": it comes in from there
+		var LO := LieOff.place(S, day_phase(), late_in) if off_ != "" else {}
+		if off_ == "in":                                        # (as a trip whose other end is that place: until its hour it lies there)
+			S = S.duplicate()
+			S.merge({"out_from": -1.0, "out_to": -1.0, "back_from": float(LO["in"][0]), "back_to": float(LO["in"][1]), "gather": SeaSpeed.gather(float(LO.takes))}, true)
+			phase = maxf(0.0, day_phase() - late_in)
+		var st := BoatRoutes.state(phase, S) if bool(r.get("sails", true)) or off_ != "" else "moored"   # N34: on the days between two sailings it stays at home
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
 		var way: Array[Vector2] = [a, a + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b + bdir * off, b]
 		var pa := {}
@@ -1045,7 +1108,17 @@ func _sail_route_boats() -> void:
 			b = course[course.size() - 1]
 		else:
 			course = sea_path(a, b)                                 # K2: the boat's course round the land
-		course = boat_ways().way("route:%d" % int(r.id), leg, course)   # E3: to the right of its middle
+		if off_ == "":
+			course = boat_ways().way("route:%d" % int(r.id), leg, course)   # E3: to the right of its middle
+		elif off_ == "off":
+			course = boat_ways().way("route:%d" % int(r.id), "back", LO.way)
+			pa = LieOff.berth(LO)
+		else:
+			course = boat_ways().way("route:%d:in" % int(r.id), "back", LO.way_in)
+			pb = LieOff.berth(LO)
+		if off_ != "":
+			a = course[0]
+			b = course[-1]
 		var steered := course.size() > 2 or SeaLanes.is_set()
 		if steered:
 			off = 1.0
@@ -1054,7 +1127,7 @@ func _sail_route_boats() -> void:
 		var head: Vector2 = (way[1] - a).normalized() if off > 0.0 else (b - a).normalized()
 		var along := -1.0
 		var berths := not pa.is_empty() and not pb.is_empty()
-		var B := _bend_to(course, st == "back", pa if st == "back" else pb, str(r.boat), ["route:%d" % int(r.id), "visit:%d" % int(r.id)]) if berths and (st == "out" or st == "back") else {}   # N35
+		var B := _bend_to(course, st == "back", pa if st == "back" else pb, str(r.boat), ["route:%d" % int(r.id), "visit:%d" % int(r.id)]) if berths and (st == "out" or st == "back") and off_ != "off" else {}   # N35
 		if st == "out":
 			along = ComesIn.behind(B, (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from)), float(S.gather), (float(S.out_to) - float(S.out_from)) * float(Coin.cfg.rent.every_seconds), BoatRoutes.length(course), str(r.boat))   # N35
 		elif st == "fishing":
@@ -1084,7 +1157,9 @@ func _sail_route_boats() -> void:
 		var lies := ""
 		var lies_known := not pa.is_empty() and not pb.is_empty()
 		if not pa.is_empty() and not pb.is_empty():               # it backs off its berth and noses into the other one
-			head = moorings().heading(course, at, head, st, pa if B.is_empty() or st == "out" else {}, pb if B.is_empty() or st == "back" else {})
+			head = moorings().heading(course, at, head, st, pa if (B.is_empty() or st == "out") and not (off_ == "off" and st == "back") else {}, pb if (B.is_empty() or st == "back") and not (off_ == "in" and st == "back") else {})
+			if off_ != "" and st == "back":
+				head = LieOff.turned(head, LO, at)
 			if along >= 0.0:                                       # N35: on a wide bend into the one it comes to
 				var p := _on_bend(B, course, along, st == "back", at, head)
 				at = p[0]
@@ -1125,7 +1200,12 @@ func _sail_route_boats() -> void:
 			rload[str(r.good)] = maxi(int(r.last), int(r.waiting))
 		node.set_meta(&"crew_key", "route:%d" % int(r.id))
 		var hoists: bool = lies_known and str(Routes.cfg.boats[r.boat].get("model", r.boat)) == "leudo" and Hoist.on() and BigBoats.is_new(node)   # T3-hoist
-		var dawn: bool = hoists and st == "moored" and day_phase() >= float(Hoist.cfg.dawn)
+		if off_ != "":                                          # (its lamp: lighthouse_view.gd)
+			node.set_meta(&"lies_off", off_)
+			node.set_meta(&"lies_kind", str(r.boat))
+		elif node.has_meta(&"lies_off"):
+			node.remove_meta(&"lies_off")
+		var dawn: bool = hoists and st == "moored" and off_ != "off" and day_phase() >= float(Hoist.cfg.dawn)
 		if dawn:                                                  # tomorrow's load stands ready on the pier while it is still dark
 			rload[str(r.good)] = maxi(int(r.last), int(r.waiting))
 		if hoists and st == "fishing" and pb.how == "deck":       # it is not empty at once: what it brought comes off a lift at a time
@@ -1135,7 +1215,7 @@ func _sail_route_boats() -> void:
 				HoistShow.of(node, "route:%d" % int(r.id)).stow("off", {})
 			_show_cargo(node, str(Routes.cfg.boats[r.boat].get("model", r.boat)), rload)
 		var tf := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
-		if lies_known and steered:                                # N35: it touches, and rocks
+		if lies_known and steered and off_ != "off":              # N35: it touches, and rocks
 			tf = _touches(node, tf, ((phase - float(S.out_to)) if st == "fishing" else (phase - float(S.back_to))) * float(Coin.cfg.rent.every_seconds) if st == "fishing" or st == "moored" else -1.0)
 		if move_boat.is_valid():
 			move_boat.call(node, tf)
@@ -1144,7 +1224,7 @@ func _sail_route_boats() -> void:
 		if not _sails(node, tf, st != "back" and st != "out"):    # T2
 			pass
 		elif st == "back":
-			_under_sail(node, "route:%d" % int(r.id), tf, st, phase, S.back_from, S.back_to, course, S.gather, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
+			_under_sail(node, "route:%d" % int(r.id), tf, st, phase, S.back_from, S.back_to, course, S.gather, _lane(course) if lies_known and off_ != "off" else 0.0, _lane(course, true) if lies_known and off_ != "in" else 0.0)
 		else:
 			_under_sail(node, "route:%d" % int(r.id), tf, st if st == "out" else "", phase, S.out_from, S.out_to, course, S.gather, _lane(course) if lies_known else 0.0, _lane(course, true) if lies_known else 0.0)
 		var rday := float(Coin.cfg.rent.every_seconds)             # T3-hoist: the crew, and the hoist at either pier
