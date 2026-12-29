@@ -11,10 +11,7 @@ extends RefCounted
 ## not smoothed into what lies on the other: the flat is flat up to its edge, and the edge itself is red.
 
 static var cfg := {}
-static var _maps := {}                    # island's place in Island.isles -> {"n", "h" (the ground as shown), "hs", "slope", "cls", "shares", "hill": the classes of the bare hill, "built": what is built on it, "half": boxes of it not worked in yet, "seen": as what stood it was last looked at, "new": where it changed since the shading was drawn}
-
-static var _jobs := {}                    # tool stops: island's place -> {"id": its task, "M": what it is working out}: the bare hill, beside the game
-static var _stop := false                 # settle(): break it off
+static var _maps := {}                    # island's place in Island.isles -> {"n", "h" (the ground as shown), "hs", "slope", "cls", "shares", "built": what is built on it, "seen": as what stood it was last looked at, "new": where it changed since the shading was drawn}
 
 static var on: bool:
 	get:
@@ -29,122 +26,30 @@ static func ready() -> void:
 
 ## Forget the worked-out maps (a test that changes the numbers, or another set of islands).
 static func reset() -> void:
-	for i in _jobs:
-		WorkerThreadPool.wait_for_task_completion(_jobs[i].id)
-	_jobs = {}
 	_maps = {}
-
-
-## Tool stops (29 Dec 2026): the bare hill of every island is worked out beside the game, on another processor, soon after the town has opened (0.35 s here, about 1 s on Adam's PC, which was all in
-## the picture in which the tool was picked). Whoever wants to know something before it is there waits for that island's.
-static func ahead() -> void:
-	ready()
-	for i in Island.isles.size():
-		if _maps.has(i) or _jobs.has(i):
-			continue
-		var M := _bare(i)
-		_jobs[i] = {"M": M, "id": WorkerThreadPool.add_task(func() -> void:
-			_work_out(i, M, Rect2i(0, 0, M.n, M.n), {})
-			M.hill = M.cls, false, "cart roads")}
-
-
-## The town goes (the game closes, a saved game is opened): what another processor is still working out is broken off and forgotten; it begins anew when it is wanted. At most a row more is worked out.
-## (29 Dec 2026: v1.552 left it running, and then never ended when it was closed; see main.gd _exit_tree.)
-static func settle() -> void:
-	_stop = true
-	for i in _jobs:
-		WorkerThreadPool.wait_for_task_completion(_jobs[i].id)
-	_jobs = {}
-	_stop = false
-
-
-## Is the bare hill of this island there, so that map() need not wait for it?
-static func there(i: int) -> bool:
-	if _jobs.has(i) and WorkerThreadPool.is_task_completed(_jobs[i].id):
-		_take(i)
-	return _maps.has(i)
-
-
-## The classes of the bare hill, with nothing built on it.
-static func hill(i: int) -> PackedByteArray:
-	return _maps[i].hill if _maps.has(i) else map(i).hill
-
-
-static func _take(i: int) -> void:
-	WorkerThreadPool.wait_for_task_completion(_jobs[i].id)
-	_maps[i] = _jobs[i].M
-	_jobs.erase(i)
-
-
-static func _bare(i: int) -> Dictionary:
-	var s: Dictionary = Island.isles[i]
-	var n: int = s.n
-	var M := {"n": n, "h": (s.h as PackedFloat32Array).duplicate(), "hs": PackedFloat32Array(), "slope": PackedFloat32Array(), "cls": PackedByteArray(), "count": [0, 0, 0, 0], "built": {}, "new": [], "seen": null, "look": null, "half": [], "hill": PackedByteArray()}
-	for k in ["hs", "slope", "cls"]:
-		M[k].resize(n * n)
-	return M
-
-
-## What has been built is worked in a little in each picture, a square of `part` cells at least, then on until `until`. False: nothing left to do.
-static func catch_up(i: int, until: int) -> bool:
-	if not there(i):
-		return false
-	var M: Dictionary = _maps[i]
-	if M.seen == _town() and M.half.is_empty():
-		return false
-	if M.look != _town():                                      # (what has come and gone since the last picture)
-		M.look = _town()
-		var now := _built(i)
-		for k in now:
-			if not M.built.has(k):
-				M.built[k] = now[k]
-				M.half.append(now[k])
-		for k in M.built.keys():
-			if not now.has(k):
-				M.half.append(M.built[k])
-				M.built.erase(k)
-	var size := int(cfg.part)
-	while not M.half.is_empty():
-		var all: Rect2i = M.half.pop_back()
-		var r := Rect2i(all.position, all.size.min(Vector2i(size, size)))
-		if all.size.y > size:                                    # (the rest of it: below, and beside)
-			M.half.append(Rect2i(all.position + Vector2i(0, size), all.size - Vector2i(0, size)))
-		if all.size.x > size:
-			M.half.append(Rect2i(all.position + Vector2i(size, 0), Vector2i(all.size.x - size, r.size.y)))
-		_shown(i, M, r)
-		_work_out(i, M, r, _raised(i, M, r))
-		if Time.get_ticks_usec() >= until and not M.half.is_empty():
-			return true
-	map(i)                                                     # (nothing is left for it but to say so)
-	return false
-
-
-static func _town() -> Vector3i:
-	return Vector3i(Terraces.turn, Levelling.turn, Levelling.pads.size() + Levelling.stands.size())
 
 
 ## An island's smoothed ground, hillside steepness and class, each one value a cell, row by row
 ## (north to south), worked out when first asked for and kept; what has been built since is worked in first.
 static func map(i: int) -> Dictionary:
 	ready()
-	var seen := _town()
-	if _jobs.has(i):
-		_take(i)
-	if _maps.has(i) and _maps[i].seen == seen and _maps[i].half.is_empty():
+	var seen := Vector3i(Terraces.turn, Levelling.turn, Levelling.pads.size() + Levelling.stands.size())
+	if _maps.has(i) and _maps[i].seen == seen:
 		return _maps[i]
 	if i < 0 or i >= Island.isles.size():
 		return {}
-	var n: int = Island.isles[i].n
+	var s: Dictionary = Island.isles[i]
+	var n: int = s.n
 	var M: Dictionary = _maps.get(i, {})
 	if M.is_empty():
-		M = _bare(i)
+		M = {"n": n, "h": (s.h as PackedFloat32Array).duplicate(), "hs": PackedFloat32Array(), "slope": PackedFloat32Array(), "cls": PackedByteArray(), "count": [0, 0, 0, 0], "built": {}, "new": []}
+		for k in ["hs", "slope", "cls"]:
+			M[k].resize(n * n)
 		_maps[i] = M
 		_work_out(i, M, Rect2i(0, 0, n, n), {})
-		M.hill = M.cls
 	M.seen = seen
 	var now := _built(i)                                       # [what it is] -> the cells it reaches
-	var boxes: Array = M.half                                 # (what catch_up had begun)
-	M.half = []
+	var boxes := []
 	for k in now:
 		if not M.built.has(k):
 			boxes.append(now[k])
@@ -240,8 +145,6 @@ static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) ->
 		var tmp := PackedFloat32Array()
 		tmp.resize(m * m)
 		for row in m:                                             # the box, along the rows ...
-			if _stop:
-				return
 			var base := row * m
 			for c in m:
 				var sum := 0.0
@@ -249,8 +152,6 @@ static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) ->
 					sum += h[base + clampi(c + d, 0, m - 1)]
 				tmp[base + c] = sum / k
 		for row in m:                                             # ... then down the columns (the edge is repeated outwards)
-			if _stop:
-				return
 			for c in m:
 				var sum := 0.0
 				for d in range(-r, r + 1):
@@ -286,8 +187,6 @@ static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) ->
 	var count: Array = M.count
 	var b := box.grow(r + 1).intersection(whole)
 	for row in range(b.position.y, b.end.y):
-		if _stop:
-			return
 		var r0 := maxi(row - 1, 0)
 		var r1 := mini(row + 1, m - 1)
 		for c in range(b.position.x, b.end.x):
