@@ -139,12 +139,11 @@ func _look_at(tid: int, P: Dictionary) -> int:
 ## What it costs in things to draw: one of each kind for all towns, one rope mesh a town, at most three real lights, no shadow from any.
 func _drawn() -> void:
 	var lamps: Array = f.feast.find_children("*", "OmniLight3D", true, false)
-	var many: Array = f.feast.get_children().filter(func(n): return n is MultiMeshInstance3D)
+	var many: Array = f.feast.find_children("*", "MultiMeshInstance3D", true, false)
 	var ropes: Array = f.feast.find_children("*", "MeshInstance3D", true, false)
 	ok(many.size() == 3 and ropes.size() <= Feast.plans.size(), "three kinds of picture and the ropes: %d, %d" % [many.size(), ropes.size()])
 	ok(lamps.size() <= 3 and not lamps.any(func(l): return l.shadow_enabled), "at most three real lights, without shadow: %d" % lamps.size())
-	ok(f.feast.folk.get_child_count() == 6, "and the people who stand there: men and women, near, their shadow, far: %d" % f.feast.folk.get_child_count())
-	ok((many + ropes).all(func(g): return g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "nothing of the lanterns throws a shadow")
+	ok((many + ropes).all(func(g): return g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "nothing of it throws a shadow")
 
 
 func _loaded() -> void:

@@ -19,14 +19,8 @@
  "reach_m": 34.0, "town_m": 48.0, "quay": [0.6, 1.2, 1.85], "beach": [0.7, 5.2], "high": [0.12, 1.7], "rise": 0.3, "cell": 0.55, "keep_m": 0.45, "boat_m": [1.25, 3.3], "gathers": 6, "gather_m": 8.0, "own_m": 9.0, "least": 8
 },
 "water": {
- "about": "The lights on the water: per_family of those who came, most in one town. They are put down at the edge and drift out: far = metres they get, slower and slower (slows = seconds in which it has gone two thirds); sway = metres they swing to the side; depth = they stay where the water is at least so deep; lower_s = seconds from the hand to the water; hand_s = seconds before that in which it is lit in the hand; bob = how many of them are asked for the height of the water in each picture.",
- "per_family": 2.1, "most": 48, "far": [5.0, 24.0], "slows": [26.0, 60.0], "sway": 0.8, "depth": 0.25, "lower_s": 2.0, "hand_s": 1.4, "bob": 5, "size": 0.62
-},
-"life": {
- "about": "FEAST2 (30 Dec 2026): what they do while they stand there (scripts/feast_life.gd; the postures: tools/kit/people/new/evening.py). Setting a light: they go at most ahead_m to the water at step_ms metres a second, not nearer than keep_m, bend down in bend_s, stay down hold_s. child_first = a child sets the family's light even when a grown-up stands so many metres nearer. points = how often such a child points at it afterwards. Sitting: at most sit_most in one town, sit_child / sit_adult = how often one who could sits down; sit_edge = metres from the quay's edge at which a grown figure stands before it sits; sit_s = seconds for it. clasp = the part of the grown-ups who stand with their hands together before them. Talking: whoever stands within near_m of somebody turns to them for `talk` seconds, about every talk_every.",
- "keep_m": 0.32, "ahead_m": 2.2, "step_ms": 0.8, "bend_s": 1.7, "hold_s": 0.9, "child_first": 1.6, "points": 0.6,
- "sit_most": 9, "sit_child": 0.6, "sit_adult": 0.22, "sit_edge": 0.44, "sit_s": 2.6, "clasp": 0.45,
- "near_m": 1.7, "talk": [3.0, 6.5], "talk_every": 17.0
+ "about": "The lights on the water: per_family of those who came, most in one town. They are put down at the edge and drift out: far = metres they get, slower and slower (slows = seconds in which it has gone two thirds); sway = metres they swing to the side; depth = they stay where the water is at least so deep; lower_s = seconds from the hand to the water; bob = how many of them are asked for the height of the water in each picture.",
+ "per_family": 2.1, "most": 48, "far": [5.0, 24.0], "slows": [26.0, 60.0], "sway": 0.8, "depth": 0.25, "lower_s": 3.0, "bob": 5, "size": 0.62
 },
 "lines": {
  "about": "Lanterns on lines: along the fronts of the houses that look on the harbour, from house to house (gap_m at most between two), high metres up, off_m from the wall, one lantern each every_m, hanging sag_m lower in the middle; and at the side of piers and along a quay's edge, outside the deck so that nothing stands in the way, one each edge_m, left and right by turns. houses, edge: the most of each in one town. near_m: a front counts when it is so near the harbour's middle.",
