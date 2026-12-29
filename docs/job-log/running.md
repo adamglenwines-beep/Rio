@@ -1,10 +1,16 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| Finished, waiting for his PC to time them: FPS2 part two (`wt-eachpicture` 88b93ae2), FIRST1 part two (`wt-toolstops` c914ce13) | 14:55 | | |
-| NEW1 (players 2 and 3 of 4: one who knows city builders, one who is impatient) | 15:45 | Opus 5.6 | medium |
-| LIGHT2, step 1: only the timing test (branch `wt-light2`) | 15:50 | Opus 5.6 | high |
-| WHY2 (branch `wt-why2`) | 15:50 | Opus 5.6 | high |
-| LIGHT1 (branch `wt-light1`) | 15:00 | Opus 5.6 | high |
-| FEAST1 (branch `wt-feast1`) | 15:00 | Opus 5.6 | high |
-| BOOK3 (the book with pictures, as a PDF; branch `wt-book3`) | 13:40 | Opus 5.6 | high |
+| LIGHT2, step 1: the test is ready (branch `wt-light2` 4b69567d, requests 071 and 072 in Rio-reference); waits for his PC. Go on only if B beats A in a pause, both views, both towns | 17:20 | Opus 5.6 | high |
+| Waits for his PC: is the taking of a picture felt (v1.563, requests 073 and 074 in Rio-reference) | 20:00 | | |
+| GOAL1: the goal box, the wood of newcomers (`wt-goalbox`) | 22:00 | Opus 5.6 | high |
+| COT2: cottages stop at 2, two views of the water (`wt-waterview`) | 22:00 | Opus 5.6 | high |
+| FEAST2: the feast, up to 4 rounds (`wt-feast2`) | 22:00 | Opus 5.6 | high |
+| LIGHT3: the light, two rounds (`wt-light3`) | 22:00 | Opus 5.6 | medium |
+| CT1: ground of a Cinque Terre town (`wt-cinque`) | 22:00 | Opus 5.6 | high |
+| DECO1: a Decorations button (`wt-deco`), round 1 and its asset sheet first | 22:25 | Opus 5.6 | high |
+| TRADE1: buying from the ship what the town cannot make (`wt-trade1`) | 23:00 | Opus 5.6 | high |
+| LH1: the lighthouse (`wt-light-house`) | 23:00 | Opus 5.6 | high |
+| CHART3: the sea chart, round two (`wt-chart3`) | 23:00 | Opus 5.6 | medium |
+| YARD1: built in the project chat on `chat/four-corners`: join it when its line in the plan says "ready to join" | | | |
+| Next, as soon as a helper is free: AHOY1, SAIL1 (after LH1, same boats), GULL1 | | | |

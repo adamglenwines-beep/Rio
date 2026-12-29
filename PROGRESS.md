@@ -240,7 +240,15 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **BAKE1, v1.556:** What never changes is no longer worked out on your PC.
 - **FOOD1, v1.557:** A fishing family now buys bread and lemons too, and leaves as much fish to the town.
 - **EXE1, v1.558:** Borgo can be made into a Windows program that starts with a double click, without Godot.
-- Where it is: At work: docs/job-log/running.md (LIGHT1, GUIDE1, BOOK3, FEAST1, the newcomer). Waiting for his PC: FPS2 part two, FIRST1 part two. High's look (offer A or B) waits for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **LIGHT1, v1.559:** The light by day comes from Adam's target picture; the shade is no longer violet.
+- **WHY2, v1.560:** The real cause in one short line, on the card, over the free plots and in the list; one click goes to the cure.
+- **FEAST1, v1.561:** One evening each summer a town with a church sets lights on the water. Nothing announces it.
+- **FAULTS4, v1.562:** Plain old faults mended: scaffolding after a load and round cottages, and two in Test tools.
+- **WINDOW1, v1.563:** The town's book draws in ink and can be printed; one view of the town is kept once every season.
+- **FIRST1, v1.564:** The Pier tool, the house boxes, saving, the production screen and most cards open without the picture standing still. On Adam's PC: 21 of 56 stops over 0.1 s before, 1 now.
+- **BOOK3, v1.565:** The book's drawings of a town on another island show its terrace walls too. That was the last piece of the printed book.
+- **FPS2, v1.566:** After a load the people's ways that were saved with the town are kept, also on Windows, so a big town is up to speed sooner. Fewer small stutters in big towns.
+- Where it is: At work: docs/job-log/running.md (GOAL1, COT2, FEAST2, LIGHT3, CT1, DECO1). Waiting for his PC: 071 to 076 (LIGHT2's timing, the taking of a picture, loading once more). High's look (offer A or B) waits for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 
