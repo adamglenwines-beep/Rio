@@ -528,3 +528,8 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
   of ground, rock, quay and roofs.
 - The rules take about 7 % less computing (3.34 to 3.09 ms a picture on the late save, five turns in the cloud). A picture drawn without a card takes as long as before.
 - **Which engine runs what:** `tools/run/godot_pick.sh` stands in for the command `godot` and looks at `config/features` in `project.godot`: "4.7" gets 4.7.2, all else 4.8. So old beside new needs nothing special.
+
+## Closing the game while a job waits in line (29 Dec 2026, v1.553)
+- Closing the game while a low-priority `WorkerThreadPool` job (the default of `add_task`, and of `load_threaded_request`) still waits in line makes Godot 4.8 wait for ever. `exit_languages_threads` wakes
+  each worker once; a worker counts as idle only if both lines are empty at that moment, and only about a third of the workers may take low-priority jobs, so the others go back to sleep uncounted.
+- Before closing, add one last empty job and wait for it (`main.gd`). `tools/run/quit_check.sh late town270` closes the game in every way at six moments: v1.552 hung 9 times in 60, since then 0.

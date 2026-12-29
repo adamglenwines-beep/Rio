@@ -140,19 +140,6 @@ func has(p: Vector2) -> bool:
 	return Geometry2D.is_point_in_polygon(p, outline)
 
 
-## The same, kept: for the points of the lanes, which every way of the town asks about again (FPS2). A ground is made anew with each walking map, so nothing here is ever out of date.
-var _had := {}
-
-func has_kept(p: Vector2) -> bool:
-	var on = _had.get(p)
-	if on == null:
-		on = has(p)
-		if _had.size() > 20000:
-			_had = {}
-		_had[p] = on
-	return on
-
-
 ## How far p is from the paving (0 on it).
 func away(p: Vector2) -> float:
 	return 0.0 if has(p) else onto(p, 0.0).distance_to(p)
@@ -301,15 +288,12 @@ static func smooth(path: PackedVector2Array, grounds: Array) -> PackedVector2Arr
 	for i in range(1, p.size() - 1):
 		var on := false
 		for G: OpenGround in grounds:
-			if G.has_kept(p[i]):
+			if G.has(p[i]):
 				on = true
 				break
-		if not on:
-			out.append(p[i])
-			continue
 		var u := p[i - 1] - p[i]
 		var v := p[i + 1] - p[i]
-		if u.normalized().dot(v.normalized()) < -0.995:
+		if not on or u.normalized().dot(v.normalized()) < -0.995:
 			out.append(p[i])
 			continue
 		var s := minf(float(cfg.round), minf(u.length(), v.length()) * 0.5)

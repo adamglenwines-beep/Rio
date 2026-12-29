@@ -390,7 +390,7 @@ func cut_at(p: Vector2) -> bool:
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
 ## the back and both ends, standing a little above the hill it holds.
 ## S2: the walls round the yards cut into the hill, in the same separate stones and flat caps as the lanes' walls.
-func _stone_yards(H: Dictionary, mine: Array, me: int) -> bool:
+func _stone_yards(H: Dictionary, mine: Array) -> void:
 	var standing := {}
 	for yd in yards:
 		standing[isle_name(yd.poly[0])] = true
@@ -399,8 +399,6 @@ func _stone_yards(H: Dictionary, mine: Array, me: int) -> bool:
 	for nm in isles:
 		var works := []                                        # [line, bottoms, tops, face, with caps]
 		for yd in isles[nm]:
-			if pace.over() and await pace.gone("yards", me):       # FPS2: a few yards in each picture (false: not wanted any more)
-				return false
 			var q: Array = yd.poly
 			var y: float = yd.y
 			var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
@@ -440,7 +438,6 @@ func _stone_yards(H: Dictionary, mine: Array, me: int) -> bool:
 					ot = PackedFloat32Array()
 					ob = PackedFloat32Array()
 		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(isles[nm][0].poly[0]), float(H.wall_thick) + 0.12)
-	return true
 
 
 ## KA7, N8: a yard's wall as the pieces of it that stand outside every house and off all paving: one that runs into a neighbour stops at his wall (it came out in his doors
@@ -476,16 +473,15 @@ func _clear_of_houses(line: PackedVector2Array, bot: PackedFloat32Array, top: Pa
 	return out
 
 
-func _draw_backyards(mb: MeshBuilder, mine: Array, me: int) -> bool:
+func _draw_backyards(mb: MeshBuilder, mine: Array) -> void:
 	if not hill or mine.is_empty():
-		return true
+		return
 	var H: Dictionary = plots.cfg.hill
 	var thick: float = H.wall_thick
 	var cap := Color(0.74, 0.71, 0.65)
 	var stone: bool = StoneRun.on("stone")
 	if stone:
-		if not await _stone_yards(H, mine, me):
-			return false
+		_stone_yards(H, mine)
 	for yd in mine:
 		var q: Array = yd.poly
 		var y: float = yd.y
@@ -524,7 +520,6 @@ func _draw_backyards(mb: MeshBuilder, mine: Array, me: int) -> bool:
 				var oe := pe + nn * thick
 				var along := (a - b).normalized() * float(end[1])
 				mb.quad("rubble", _v3(pe, y - 0.2), _v3(oe, y - 0.2), _v3(oe, te), _v3(pe, te), Vector3(along.x, 0, along.y))
-	return true
 
 
 ## A house wall in the world: its two ends, its direction, the way it faces and what it looks onto.
@@ -1929,8 +1924,7 @@ func _draw_yards() -> void:
 			if four:
 				mb.tri(wm, c0, c2, c3, Vector3.UP)
 		_fn = FreezeLog.fine("  paving", _fn)
-		if not await _draw_backyards(mb, mine, me):
-			return
+		_draw_backyards(mb, mine)
 		_fn = FreezeLog.fine("  back yards", _fn)
 		var ym := mats.duplicate()
 		for k in _lane_mats:

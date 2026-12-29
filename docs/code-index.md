@@ -3,11 +3,12 @@
 This page lists every script under `godot/scripts`, with its size, its description and the line of each function. Search it with grep and do not read it whole; it is made by `tools/run/code_index.py`, so do not edit it by hand.
 
 ## godot/scripts/ahead.gd
-1.3 KB, 39 lines. Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
+1.6 KB, 47 lines. Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
 ```
 godot/scripts/ahead.gd:11 func _init(field: PlotField) -> void
 godot/scripts/ahead.gd:16 static func C() -> Dictionary
-godot/scripts/ahead.gd:20 func _process(delta: float) -> void
+godot/scripts/ahead.gd:21 func _exit_tree() -> void
+godot/scripts/ahead.gd:28 func _process(delta: float) -> void
 ```
 
 ## godot/scripts/angler_man.gd
@@ -1149,49 +1150,51 @@ godot/scripts/cart_loads.gd:162 static func open_sack(fill: Color) -> ArrayMesh
 ```
 
 ## godot/scripts/cart_roads.gd
-21.3 KB, 599 lines. Carts plan D1 (v1.194): where a cart road may run. Rules only: nothing here draws.
+21.9 KB, 616 lines. Carts plan D1 (v1.194): where a cart road may run. Rules only: nothing here draws.
 ```
-godot/scripts/cart_roads.gd:24 static func ready() -> void
-godot/scripts/cart_roads.gd:30 static func reset() -> void
-godot/scripts/cart_roads.gd:39 static func ahead() -> void
-godot/scripts/cart_roads.gd:51 static func there(i: int) -> bool
-godot/scripts/cart_roads.gd:58 static func hill(i: int) -> PackedByteArray
-godot/scripts/cart_roads.gd:62 static func _take(i: int) -> void
-godot/scripts/cart_roads.gd:68 static func _bare(i: int) -> Dictionary
-godot/scripts/cart_roads.gd:78 static func catch_up(i: int, until: int) -> bool
-godot/scripts/cart_roads.gd:111 static func _town() -> Vector3i
-godot/scripts/cart_roads.gd:117 static func map(i: int) -> Dictionary
-godot/scripts/cart_roads.gd:164 static func _built(i: int) -> Dictionary
-godot/scripts/cart_roads.gd:181 static func _shown(i: int, M: Dictionary, r: Rect2i) -> void
-godot/scripts/cart_roads.gd:202 static func _raised(i: int, M: Dictionary, r: Rect2i) -> Dictionary
-godot/scripts/cart_roads.gd:218 static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) -> void
-godot/scripts/cart_roads.gd:297 static func shares(i: int) -> Array
-godot/scripts/cart_roads.gd:302 static func _cell(i: int, p: Vector2) -> Vector2
-godot/scripts/cart_roads.gd:309 static func spot(i: int, row: int, c: int) -> Vector2
-godot/scripts/cart_roads.gd:315 static func _lerp_of(a: PackedFloat32Array, m: int, f: Vector2) -> float
-godot/scripts/cart_roads.gd:325 static func klass(p: Vector2) -> int
-godot/scripts/cart_roads.gd:336 static func ground(p: Vector2) -> Vector2
-godot/scripts/cart_roads.gd:348 static func check(a: Vector2, b: Vector2) -> Dictionary
-godot/scripts/cart_roads.gd:401 static func _by_wall(p: Vector2) -> bool
-godot/scripts/cart_roads.gd:416 static func check_line(pts: Array) -> Dictionary
-godot/scripts/cart_roads.gd:430 static func words(c: Dictionary) -> String
-godot/scripts/cart_roads.gd:450 static func route(i: int, from: Vector2, to: Vector2, as_script := false) -> Dictionary
-godot/scripts/cart_roads.gd:564 static func _snap(i: int, p: Vector2) -> int
-godot/scripts/cart_roads.gd:585 static func thin(pts: Array, longest := 40.0) -> Array
+godot/scripts/cart_roads.gd:25 static func ready() -> void
+godot/scripts/cart_roads.gd:31 static func reset() -> void
+godot/scripts/cart_roads.gd:40 static func ahead() -> void
+godot/scripts/cart_roads.gd:53 static func settle() -> void
+godot/scripts/cart_roads.gd:62 static func there(i: int) -> bool
+godot/scripts/cart_roads.gd:69 static func hill(i: int) -> PackedByteArray
+godot/scripts/cart_roads.gd:73 static func _take(i: int) -> void
+godot/scripts/cart_roads.gd:79 static func _bare(i: int) -> Dictionary
+godot/scripts/cart_roads.gd:89 static func catch_up(i: int, until: int) -> bool
+godot/scripts/cart_roads.gd:122 static func _town() -> Vector3i
+godot/scripts/cart_roads.gd:128 static func map(i: int) -> Dictionary
+godot/scripts/cart_roads.gd:175 static func _built(i: int) -> Dictionary
+godot/scripts/cart_roads.gd:192 static func _shown(i: int, M: Dictionary, r: Rect2i) -> void
+godot/scripts/cart_roads.gd:213 static func _raised(i: int, M: Dictionary, r: Rect2i) -> Dictionary
+godot/scripts/cart_roads.gd:229 static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) -> void
+godot/scripts/cart_roads.gd:314 static func shares(i: int) -> Array
+godot/scripts/cart_roads.gd:319 static func _cell(i: int, p: Vector2) -> Vector2
+godot/scripts/cart_roads.gd:326 static func spot(i: int, row: int, c: int) -> Vector2
+godot/scripts/cart_roads.gd:332 static func _lerp_of(a: PackedFloat32Array, m: int, f: Vector2) -> float
+godot/scripts/cart_roads.gd:342 static func klass(p: Vector2) -> int
+godot/scripts/cart_roads.gd:353 static func ground(p: Vector2) -> Vector2
+godot/scripts/cart_roads.gd:365 static func check(a: Vector2, b: Vector2) -> Dictionary
+godot/scripts/cart_roads.gd:418 static func _by_wall(p: Vector2) -> bool
+godot/scripts/cart_roads.gd:433 static func check_line(pts: Array) -> Dictionary
+godot/scripts/cart_roads.gd:447 static func words(c: Dictionary) -> String
+godot/scripts/cart_roads.gd:467 static func route(i: int, from: Vector2, to: Vector2, as_script := false) -> Dictionary
+godot/scripts/cart_roads.gd:581 static func _snap(i: int, p: Vector2) -> int
+godot/scripts/cart_roads.gd:602 static func thin(pts: Array, longest := 40.0) -> Array
 ```
 
 ## godot/scripts/cart_shade.gd
-10.0 KB, 235 lines. D1 (v1.194): the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road may run any way, amber where only across
+10.3 KB, 247 lines. D1 (v1.194): the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road may run any way, amber where only across
 ```
-godot/scripts/cart_shade.gd:24 func _init() -> void
-godot/scripts/cart_shade.gd:28 static func reset() -> void
-godot/scripts/cart_shade.gd:37 static func ahead() -> bool
-godot/scripts/cart_shade.gd:65 func lay(whole := false) -> void
-godot/scripts/cart_shade.gd:82 func _note(_i: int, M: Dictionary, n: int, size: int) -> void
-godot/scripts/cart_shade.gd:92 func _process(_delta: float) -> void
-godot/scripts/cart_shade.gd:100 func _go_on(until: int) -> void
-godot/scripts/cart_shade.gd:150 func _piece(key: Array, size: int, J: Dictionary, until: int) -> bool
-godot/scripts/cart_shade.gd:194 static func rows(i: int, n: int, cls: PackedByteArray, q: Vector2i, size: int, near: Array, bare: bool, J: Dictionary, until: int) -> bool
+godot/scripts/cart_shade.gd:25 func _init() -> void
+godot/scripts/cart_shade.gd:29 static func reset() -> void
+godot/scripts/cart_shade.gd:38 static func settle() -> void
+godot/scripts/cart_shade.gd:47 static func ahead() -> bool
+godot/scripts/cart_shade.gd:77 func lay(whole := false) -> void
+godot/scripts/cart_shade.gd:94 func _note(_i: int, M: Dictionary, n: int, size: int) -> void
+godot/scripts/cart_shade.gd:104 func _process(_delta: float) -> void
+godot/scripts/cart_shade.gd:112 func _go_on(until: int) -> void
+godot/scripts/cart_shade.gd:162 func _piece(key: Array, size: int, J: Dictionary, until: int) -> bool
+godot/scripts/cart_shade.gd:206 static func rows(i: int, n: int, cls: PackedByteArray, q: Vector2i, size: int, near: Array, bare: bool, J: Dictionary, until: int) -> bool
 ```
 
 ## godot/scripts/chain.gd
@@ -4542,7 +4545,7 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-71.2 KB, 1462 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+71.7 KB, 1465 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:228 func play(file: String) -> Object
@@ -7999,7 +8002,7 @@ godot/scripts/terrace_tool.gd:1034 func _post(mb: MeshBuilder, p: Vector2, E: fl
 ```
 
 ## godot/scripts/terrace_view.gd
-16.4 KB, 387 lines. no description
+16.5 KB, 389 lines. no description
 ```
 godot/scripts/terrace_view.gd:29 func know(i: int, G: Dictionary) -> PackedFloat32Array
 godot/scripts/terrace_view.gd:39 static func lift_corners(now: PackedFloat32Array, h: PackedFloat32Array, n: int, grid: Dictionary, squares) -> void
@@ -8011,17 +8014,17 @@ godot/scripts/terrace_view.gd:101 func _some_walls(_dt: float) -> void
 godot/scripts/terrace_view.gd:127 func _works() -> void
 godot/scripts/terrace_view.gd:142 func _works_gone() -> void
 godot/scripts/terrace_view.gd:150 func _exit_tree() -> void
-godot/scripts/terrace_view.gd:158 func _wait() -> void
-godot/scripts/terrace_view.gd:163 func _lay(W: TerraceWalls, w: Dictionary, keys: Dictionary) -> void
-godot/scripts/terrace_view.gd:172 func all_now() -> void
-godot/scripts/terrace_view.gd:185 func _one_step(until: int) -> void
-godot/scripts/terrace_view.gd:200 func _begin() -> void
-godot/scripts/terrace_view.gd:249 func _made() -> void
-godot/scripts/terrace_view.gd:326 func show_lines(yes: bool) -> void
-godot/scripts/terrace_view.gd:336 func _lines_make() -> void
-godot/scripts/terrace_view.gd:346 func _lines_step() -> void
-godot/scripts/terrace_view.gd:376 func lines_ready() -> bool
-godot/scripts/terrace_view.gd:381 func _in_rock(p: Vector2, wide: float) -> bool
+godot/scripts/terrace_view.gd:160 func _wait() -> void
+godot/scripts/terrace_view.gd:165 func _lay(W: TerraceWalls, w: Dictionary, keys: Dictionary) -> void
+godot/scripts/terrace_view.gd:174 func all_now() -> void
+godot/scripts/terrace_view.gd:187 func _one_step(until: int) -> void
+godot/scripts/terrace_view.gd:202 func _begin() -> void
+godot/scripts/terrace_view.gd:251 func _made() -> void
+godot/scripts/terrace_view.gd:328 func show_lines(yes: bool) -> void
+godot/scripts/terrace_view.gd:338 func _lines_make() -> void
+godot/scripts/terrace_view.gd:348 func _lines_step() -> void
+godot/scripts/terrace_view.gd:378 func lines_ready() -> bool
+godot/scripts/terrace_view.gd:383 func _in_rock(p: Vector2, wide: float) -> bool
 ```
 
 ## godot/scripts/terrace_walls.gd
@@ -8081,7 +8084,7 @@ godot/scripts/terrace_work.gd:54 static func done(w: Dictionary) -> bool
 ```
 
 ## godot/scripts/terraces.gd
-79.7 KB, 1937 lines. K7 (26 Dec 2026): the terraces the player builds. Rules only: nothing here draws (scripts/terrace_view.gd does). Numbers: data/terraces.json.
+79.9 KB, 1942 lines. K7 (26 Dec 2026): the terraces the player builds. Rules only: nothing here draws (scripts/terrace_view.gd does). Numbers: data/terraces.json.
 ```
 godot/scripts/terraces.gd:39 static func ready() -> void
 godot/scripts/terraces.gd:48 static func reset() -> void
@@ -8128,81 +8131,81 @@ godot/scripts/terraces.gd:602 static func at_height(w: Dictionary, high: float, 
 godot/scripts/terraces.gd:635 static func land_stop(i: int, p: Vector2) -> String
 godot/scripts/terraces.gd:671 static func map_ready() -> void
 godot/scripts/terraces.gd:679 static func may_map(lines := []) -> Dictionary
-godot/scripts/terraces.gd:727 static func may_lines(i: int, every_height := true) -> Array
-godot/scripts/terraces.gd:792 static func _sure(D: Draft, free: PackedByteArray, back: int, need: int, ring: bool) -> void
-godot/scripts/terraces.gd:804 static func _long_only(free: PackedByteArray, need: int, ring: bool) -> void
-godot/scripts/terraces.gd:819 static func rock_of(i: int) -> PackedByteArray
-godot/scripts/terraces.gd:827 static func _areas(i: int) -> Array
-godot/scripts/terraces.gd:845 static func town_stop(f: PlotField, mid: Vector2, far: float) -> Callable
-godot/scripts/terraces.gd:869 static func word(what: String) -> String
-godot/scripts/terraces.gd:876 static func wall(id: int) -> Dictionary
-godot/scripts/terraces.gd:884 static func walls_at(p: Vector2) -> Array
-godot/scripts/terraces.gd:894 static func planted_at(p: Vector2) -> bool
-godot/scripts/terraces.gd:908 static func wall_at(p: Vector2) -> Dictionary
-godot/scripts/terraces.gd:918 static func stone_for(metres: float, high := 0.0) -> int
-godot/scripts/terraces.gd:923 static func new_metres(plan: Dictionary) -> float
-godot/scripts/terraces.gd:933 static func add(plan: Dictionary, more := {}) -> Dictionary
-godot/scripts/terraces.gd:962 static func under_way(w: Dictionary) -> bool
-godot/scripts/terraces.gd:967 static func begin(plan: Dictionary, more: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1002 static func begin_again(old: Dictionary, plan: Dictionary, more: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1015 static func new_of(w: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1020 static func old_of(w: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1025 static func finish(w: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1042 static func grow(w: Dictionary, share: float) -> void
-godot/scripts/terraces.gd:1069 static func _squares_of(w: Dictionary) -> Array
-godot/scripts/terraces.gd:1082 static func as_finished(w: Dictionary, what: Callable, begun := false) -> void
-godot/scripts/terraces.gd:1101 static func as_if(plan: Dictionary, old: Dictionary, what: Callable) -> void
-godot/scripts/terraces.gd:1138 static func works_ground(w: Dictionary) -> Array
-godot/scripts/terraces.gd:1166 static func on_works(p: Vector2, full_ := 0.05) -> bool
-godot/scripts/terraces.gd:1179 static func joined_crop(with: Array, chosen: String) -> String
-godot/scripts/terraces.gd:1186 static func remove(id: int) -> void
-godot/scripts/terraces.gd:1193 static func put_back(w: Dictionary, were: Array) -> void
-godot/scripts/terraces.gd:1200 static func joins(plan: Dictionary) -> Array
-godot/scripts/terraces.gd:1205 static func shape(plan: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1212 static func set_crop(id: int, crop: String) -> void
-godot/scripts/terraces.gd:1216 static func set_built(id: int, share: float) -> void
-godot/scripts/terraces.gd:1220 static func _again(id: int, what: String, to: Variant) -> void
-godot/scripts/terraces.gd:1233 static func _joined(plan: Dictionary) -> Dictionary
-godot/scripts/terraces.gd:1253 static func _union(plan: Dictionary, a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array
-godot/scripts/terraces.gd:1278 static func _snap_on(plan: Dictionary, p: Vector2) -> Dictionary
-godot/scripts/terraces.gd:1283 static func _chain(a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array
-godot/scripts/terraces.gd:1294 static func of_isle(i: int) -> Dictionary
-godot/scripts/terraces.gd:1298 static func _put(w: Dictionary, at := -1) -> void
-godot/scripts/terraces.gd:1311 static func _take(w: Dictionary) -> void
-godot/scripts/terraces.gd:1319 static func _note(w: Dictionary, there: bool) -> void
-godot/scripts/terraces.gd:1350 static func _fill(k: int, isle: int, ids: Array) -> void
-godot/scripts/terraces.gd:1374 static func _weigh(w: Dictionary) -> void
-godot/scripts/terraces.gd:1467 static func _grown(w: Dictionary) -> void
-godot/scripts/terraces.gd:1491 static func _old_near(s: Dictionary, n: int, q: int) -> bool
-godot/scripts/terraces.gd:1503 static func _even(ws: Dictionary, n: int) -> void
-godot/scripts/terraces.gd:1522 static func deep_of(w: Dictionary) -> Array
-godot/scripts/terraces.gd:1541 static func area(w: Dictionary) -> float
-godot/scripts/terraces.gd:1553 static func holds(w: Dictionary, stop: Callable) -> String
-godot/scripts/terraces.gd:1568 static func crop_of(kind: String) -> Dictionary
-godot/scripts/terraces.gd:1574 static func is_crop(kind: String) -> bool
-godot/scripts/terraces.gd:1581 static func grounds(kind := "") -> Array
-godot/scripts/terraces.gd:1593 static func workable(w: Dictionary) -> bool
-godot/scripts/terraces.gd:1598 static func lack(w: Dictionary) -> String
-godot/scripts/terraces.gd:1608 static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary
-godot/scripts/terraces.gd:1620 static func idle_walls() -> Array
-godot/scripts/terraces.gd:1632 static func trees_left(w: Dictionary) -> bool
-godot/scripts/terraces.gd:1641 static func free_area(w: Dictionary) -> float
-godot/scripts/terraces.gd:1656 static func sown_area(w: Dictionary) -> float
-godot/scripts/terraces.gd:1661 static func stands(t: Dictionary) -> bool
-godot/scripts/terraces.gd:1668 static func measure(w: Dictionary, stop: Callable) -> bool
-godot/scripts/terraces.gd:1701 static func fields(w: Dictionary) -> Array
-godot/scripts/terraces.gd:1727 static func grows_at(w: Dictionary, p: Vector2) -> bool
-godot/scripts/terraces.gd:1732 static func _gone_at(w: Dictionary, p: Vector2) -> bool
-godot/scripts/terraces.gd:1743 static func _across(w: Dictionary, p: Vector2) -> PackedVector2Array
-godot/scripts/terraces.gd:1757 static func _full_here(w: Dictionary, p: Vector2, finished := false) -> float
-godot/scripts/terraces.gd:1770 static func rows(w: Dictionary) -> Array
-godot/scripts/terraces.gd:1856 static func keep_of(w: Dictionary) -> Array
-godot/scripts/terraces.gd:1860 static func _kept_tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, t: Dictionary) -> void
-godot/scripts/terraces.gd:1874 static func _beside(w: Dictionary, at: Vector2, up: Vector2, full_: float) -> Variant
-godot/scripts/terraces.gd:1883 static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, s: float, d: float, who: Array, missing: float, least: float, full_ := 0.85) -> void
-godot/scripts/terraces.gd:1909 static func mark() -> int
-godot/scripts/terraces.gd:1913 static func to_save() -> Dictionary
-godot/scripts/terraces.gd:1925 static func from_save(d) -> void
+godot/scripts/terraces.gd:730 static func may_lines(i: int, every_height := true) -> Array
+godot/scripts/terraces.gd:797 static func _sure(D: Draft, free: PackedByteArray, back: int, need: int, ring: bool) -> void
+godot/scripts/terraces.gd:809 static func _long_only(free: PackedByteArray, need: int, ring: bool) -> void
+godot/scripts/terraces.gd:824 static func rock_of(i: int) -> PackedByteArray
+godot/scripts/terraces.gd:832 static func _areas(i: int) -> Array
+godot/scripts/terraces.gd:850 static func town_stop(f: PlotField, mid: Vector2, far: float) -> Callable
+godot/scripts/terraces.gd:874 static func word(what: String) -> String
+godot/scripts/terraces.gd:881 static func wall(id: int) -> Dictionary
+godot/scripts/terraces.gd:889 static func walls_at(p: Vector2) -> Array
+godot/scripts/terraces.gd:899 static func planted_at(p: Vector2) -> bool
+godot/scripts/terraces.gd:913 static func wall_at(p: Vector2) -> Dictionary
+godot/scripts/terraces.gd:923 static func stone_for(metres: float, high := 0.0) -> int
+godot/scripts/terraces.gd:928 static func new_metres(plan: Dictionary) -> float
+godot/scripts/terraces.gd:938 static func add(plan: Dictionary, more := {}) -> Dictionary
+godot/scripts/terraces.gd:967 static func under_way(w: Dictionary) -> bool
+godot/scripts/terraces.gd:972 static func begin(plan: Dictionary, more: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1007 static func begin_again(old: Dictionary, plan: Dictionary, more: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1020 static func new_of(w: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1025 static func old_of(w: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1030 static func finish(w: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1047 static func grow(w: Dictionary, share: float) -> void
+godot/scripts/terraces.gd:1074 static func _squares_of(w: Dictionary) -> Array
+godot/scripts/terraces.gd:1087 static func as_finished(w: Dictionary, what: Callable, begun := false) -> void
+godot/scripts/terraces.gd:1106 static func as_if(plan: Dictionary, old: Dictionary, what: Callable) -> void
+godot/scripts/terraces.gd:1143 static func works_ground(w: Dictionary) -> Array
+godot/scripts/terraces.gd:1171 static func on_works(p: Vector2, full_ := 0.05) -> bool
+godot/scripts/terraces.gd:1184 static func joined_crop(with: Array, chosen: String) -> String
+godot/scripts/terraces.gd:1191 static func remove(id: int) -> void
+godot/scripts/terraces.gd:1198 static func put_back(w: Dictionary, were: Array) -> void
+godot/scripts/terraces.gd:1205 static func joins(plan: Dictionary) -> Array
+godot/scripts/terraces.gd:1210 static func shape(plan: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1217 static func set_crop(id: int, crop: String) -> void
+godot/scripts/terraces.gd:1221 static func set_built(id: int, share: float) -> void
+godot/scripts/terraces.gd:1225 static func _again(id: int, what: String, to: Variant) -> void
+godot/scripts/terraces.gd:1238 static func _joined(plan: Dictionary) -> Dictionary
+godot/scripts/terraces.gd:1258 static func _union(plan: Dictionary, a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array
+godot/scripts/terraces.gd:1283 static func _snap_on(plan: Dictionary, p: Vector2) -> Dictionary
+godot/scripts/terraces.gd:1288 static func _chain(a: PackedVector2Array, b: PackedVector2Array) -> PackedVector2Array
+godot/scripts/terraces.gd:1299 static func of_isle(i: int) -> Dictionary
+godot/scripts/terraces.gd:1303 static func _put(w: Dictionary, at := -1) -> void
+godot/scripts/terraces.gd:1316 static func _take(w: Dictionary) -> void
+godot/scripts/terraces.gd:1324 static func _note(w: Dictionary, there: bool) -> void
+godot/scripts/terraces.gd:1355 static func _fill(k: int, isle: int, ids: Array) -> void
+godot/scripts/terraces.gd:1379 static func _weigh(w: Dictionary) -> void
+godot/scripts/terraces.gd:1472 static func _grown(w: Dictionary) -> void
+godot/scripts/terraces.gd:1496 static func _old_near(s: Dictionary, n: int, q: int) -> bool
+godot/scripts/terraces.gd:1508 static func _even(ws: Dictionary, n: int) -> void
+godot/scripts/terraces.gd:1527 static func deep_of(w: Dictionary) -> Array
+godot/scripts/terraces.gd:1546 static func area(w: Dictionary) -> float
+godot/scripts/terraces.gd:1558 static func holds(w: Dictionary, stop: Callable) -> String
+godot/scripts/terraces.gd:1573 static func crop_of(kind: String) -> Dictionary
+godot/scripts/terraces.gd:1579 static func is_crop(kind: String) -> bool
+godot/scripts/terraces.gd:1586 static func grounds(kind := "") -> Array
+godot/scripts/terraces.gd:1598 static func workable(w: Dictionary) -> bool
+godot/scripts/terraces.gd:1603 static func lack(w: Dictionary) -> String
+godot/scripts/terraces.gd:1613 static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary
+godot/scripts/terraces.gd:1625 static func idle_walls() -> Array
+godot/scripts/terraces.gd:1637 static func trees_left(w: Dictionary) -> bool
+godot/scripts/terraces.gd:1646 static func free_area(w: Dictionary) -> float
+godot/scripts/terraces.gd:1661 static func sown_area(w: Dictionary) -> float
+godot/scripts/terraces.gd:1666 static func stands(t: Dictionary) -> bool
+godot/scripts/terraces.gd:1673 static func measure(w: Dictionary, stop: Callable) -> bool
+godot/scripts/terraces.gd:1706 static func fields(w: Dictionary) -> Array
+godot/scripts/terraces.gd:1732 static func grows_at(w: Dictionary, p: Vector2) -> bool
+godot/scripts/terraces.gd:1737 static func _gone_at(w: Dictionary, p: Vector2) -> bool
+godot/scripts/terraces.gd:1748 static func _across(w: Dictionary, p: Vector2) -> PackedVector2Array
+godot/scripts/terraces.gd:1762 static func _full_here(w: Dictionary, p: Vector2, finished := false) -> float
+godot/scripts/terraces.gd:1775 static func rows(w: Dictionary) -> Array
+godot/scripts/terraces.gd:1861 static func keep_of(w: Dictionary) -> Array
+godot/scripts/terraces.gd:1865 static func _kept_tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, t: Dictionary) -> void
+godot/scripts/terraces.gd:1879 static func _beside(w: Dictionary, at: Vector2, up: Vector2, full_: float) -> Variant
+godot/scripts/terraces.gd:1888 static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2Array, acc: PackedFloat32Array, s: float, d: float, who: Array, missing: float, least: float, full_ := 0.85) -> void
+godot/scripts/terraces.gd:1914 static func mark() -> int
+godot/scripts/terraces.gd:1918 static func to_save() -> Dictionary
+godot/scripts/terraces.gd:1930 static func from_save(d) -> void
 ```
 
 ## godot/scripts/toss_show.gd
