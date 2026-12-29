@@ -180,6 +180,7 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
+	ProdFacts.held = _held_now                             # WHY2
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -1953,7 +1954,7 @@ func _bar_people() -> void:
 	var f: Dictionary = F.families
 	_bar_set("families", str(int(f.total)), str(int(f.free)), "text", "good" if int(f.free) > 0 else "quiet")
 	var room := int(F.room.room)
-	_bar_set("room", str(room), "", "short" if room <= 0 else "text")
+	_bar_set("room", str(room), "", "short" if room <= 0 or not (F.get("homes", {}) as Dictionary).is_empty() else "text")
 	var c: Dictionary = F.carriers
 	var want := int(c.waiting) > 0
 	_bar_set("porters", str(int(c.porters[0])), "/%d" % int(c.porters[1]), "short" if int(c.porters[0]) <= 0 and want else "good", "quiet", bool(c.on))
@@ -2039,6 +2040,11 @@ func _bar_click(id: String) -> void:
 				if s.has("at"):
 					if n == k:
 						words = str(s.words)
+						var to: Dictionary = s.get("go", WhyGo.entry(field, Towns.active, s.of) if s.has("of") else {})   # WHY2
+						if not to.is_empty():
+							_bar_cycle[id] = k + 1
+							_why_go(to, words)
+							return
 					n += 1
 	elif id in TownBar.cfg.materials or id == "coin" or cfg.production.bar_goods.has(id):
 		hover_panel.visible = false
@@ -2050,6 +2056,27 @@ func _bar_click(id: String) -> void:
 	var i: int = int(_bar_cycle.get(id, 0)) % places.size()
 	_bar_cycle[id] = i + 1
 	_bar_go(places[i], words)
+
+
+## WHY2: a click on a line that says why: the camera goes to what can mend it, or the right tool is in hand.
+func _why_go(to: Dictionary, words: String) -> void:
+	hover_panel.visible = false
+	_hover_id = ""
+	_hover_shown = ""
+	if words != "":
+		toast(words)
+	WhyGo.go(field, to)
+
+
+## The same for a need of the town's: what holds it back for the most families. [] = nobody goes without, or it is not known.
+func why_lines(need: String) -> Array:
+	var L := WhyGo.need(field, Towns.active, need)
+	if L.is_empty():
+		return []
+	var out := {"text": str(WhyGo.cfg.family if int(L.n) == 1 else WhyGo.cfg.families) % ([L.words] if int(L.n) == 1 else [int(L.n), L.words]), "kind": "short"}
+	if not (L.go as Dictionary).is_empty():
+		out["go"] = L.go
+	return [out]
 
 
 func _bar_go(at: Vector2, words: String) -> void:
@@ -2065,6 +2092,7 @@ func _bar_go(at: Vector2, words: String) -> void:
 func bar_lines(id: String) -> Array:
 	if id == "food" and bool(TownBar.cfg.get("food_cols", 0)):   # live goods L1b: the short food panel
 		var fl: Array = field.food_panel_lines(Towns.active)
+		fl.append_array(why_lines(id))                           # WHY2
 		if cfg.production.bar_goods.has(id):
 			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
@@ -2074,6 +2102,12 @@ func bar_lines(id: String) -> Array:
 		return [{"text": str(TownBar.cfg.words.goods_head), "kind": "heading"}, {"text": "", "kind": "foods", "foods": field.used_goods(Towns.active), "hint": str(TownBar.cfg.goods_pick)}]
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
+		if id == "approval":                                  # WHY2
+			var no: Dictionary = bar_facts.get("homes", {})
+			if not (no.get("go", {}) as Dictionary).is_empty():
+				out.append({"text": WhyGo.button(no.go), "kind": "short", "go": no.go})
+		else:
+			out.append_array(why_lines(id))
 		if id == "fuel":                                      # TB1: how much firewood there is and how much a day takes
 			out.append({"text": "", "kind": "foods", "foods": field.used_goods(Towns.active, true), "hint": ""})
 		if cfg.production.bar_goods.has(id):
@@ -2102,6 +2136,10 @@ func _bar_fill_hover(id: String) -> void:
 	var w := float(TownBar.cfg.hover_width)
 	var n := 0
 	for l in bar_lines(id):
+		if l.has("of"):                                        # WHY2: only now, as the box opens
+			var to_ := WhyGo.entry(field, Towns.active, l.of)
+			if not to_.is_empty():
+				l["go"] = to_
 		var kind := str(l.get("kind", "text"))
 		var colour := col(kind if kind in ["good", "short", "quiet", "heading"] else "text")
 		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover
@@ -2175,10 +2213,10 @@ func _bar_fill_hover(id: String) -> void:
 			hint.custom_minimum_size = Vector2(w, 0)
 			hover_box.add_child(hint)
 			continue
-		if l.has("at") or l.has("open"):
+		if l.has("at") or l.has("open") or l.has("go"):
 			var b := Button.new()
 			style_button(b)
-			b.text = str(l.text)
+			b.text = str(l.text) + (str(WhyGo.cfg.arrow) if l.has("go") else "")
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			b.custom_minimum_size = Vector2(w, 0)
@@ -2186,7 +2224,12 @@ func _bar_fill_hover(id: String) -> void:
 			b.add_theme_color_override("font_color", colour)
 			b.add_theme_color_override("font_hover_color", colour)
 			b.tooltip_text = str(TownBar.cfg.words.to_place if l.has("at") else TownBar.cfg.words.to_production)
-			if l.has("at"):
+			if l.has("go"):                                        # WHY2
+				var to: Dictionary = l.go
+				var said := str(l.text) if l.has("at") else ""
+				b.tooltip_text = str(WhyGo.cfg.words.tip)
+				b.pressed.connect(func(): _why_go(to, said))
+			elif l.has("at"):
 				var at: Vector2 = l.at
 				var words := str(l.text).strip_edges()
 				b.pressed.connect(func(): _bar_go(at, words))
@@ -2397,5 +2440,10 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 
 
 ## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
+func _held_now(tid: int, key: String) -> int:
+	var b: Dictionary = Towns.book(tid) if Towns.on else {"stock": Trades.stock, "purse": Coin.purse}
+	return int(b.purse) if key == "coin" else int(b.stock.get(key, 0))
+
+
 func _fix_facts(tid: int) -> Dictionary:
 	return WhyFacts.of(field, tid) if is_instance_valid(field) else {}
