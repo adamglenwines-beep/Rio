@@ -1,0 +1,548 @@
+class_name FeastView
+extends Node3D
+## FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): draws the evening on which lights are set on the water (Feast has the rules). On every other day of the year this node does one comparison a picture
+## and holds no mesh, no light and no walker.
+##
+## The people are Walkers like all others and are drawn with the same meshes (MoversView.more). Of its own it has: one MultiMesh of paper lanterns (on the lines, at the piers, in a hand, on boats and on the water),
+## one of the soft shine round them, one of their shine on the water, one mesh of ropes a town, and three real lights without shadow.
+
+var field: PlotField
+var sea: Sea = null
+var jobs: Array[Callable] = []         # what is still to be worked out
+var made_us := 0                       # how long that took, all together (for the report)
+var jobs_done := 0
+var longest_us := 0
+var frame_us := 0                      # the last picture's (for the report)
+var _seen := -1                        # the day last looked at
+var _today := false
+var _sig := 0                          # what the plans were made from
+var _asked := false                    # and has it been asked who comes?
+var _next := {}                        # town -> the plan being made
+var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out]
+var _boats: Array = []                 # [boat, foot, from which second, chance]
+var _boats_at := -1.0
+var _paper: MultiMeshInstance3D = null
+var _halo: MultiMeshInstance3D = null
+var _shine: MultiMeshInstance3D = null
+var _ropes := {}                       # town -> MeshInstance3D
+var _lamps: Array[OmniLight3D] = []
+var _lines: Array = []                 # all lanterns of the harbours
+var _lights: Array = []                # all lights of the water: [the light, his entry in _folk, height of the water, that height as it is drawn]
+var _lit_line := -9.0
+var _turn := 0
+
+
+func _init(f: PlotField) -> void:
+	field = f
+	name = "Feast"
+
+
+## A new game, or another one loaded.
+func forget() -> void:
+	Feast.forget()
+	jobs.clear()
+	_next = {}
+	_seen = -1
+	_sig = 0
+	_today = false
+	_clear()
+
+
+func _clear() -> void:
+	for n in [_paper, _halo, _shine] + _ropes.values() + _lamps:
+		if n != null and is_instance_valid(n):
+			(n as Node).queue_free()
+	_paper = null
+	_halo = null
+	_shine = null
+	_ropes = {}
+	_lamps.clear()
+	_folk = []
+	_boats = []
+	_boats_at = -1.0
+	_lines = []
+	_lights = []
+	_lit_line = -9.0
+	if field != null and field.movers != null:
+		field.movers.more = Callable()
+
+
+func _process(_delta: float) -> void:
+	if Records.today != _seen:
+		_seen = Records.today
+		var was := _today
+		_today = Feast.is_day(_seen)
+		if was and (not _today or not _next.is_empty() or not Feast.plans.is_empty()):   # (the next morning: all of it is gone)
+			Feast.plans = {}
+			jobs.clear()
+			_next = {}
+			_clear()
+		_sig = 0
+	if not _today:
+		return
+	var t0 := Time.get_ticks_usec()
+	_plan()
+	_draw()
+	frame_us = Time.get_ticks_usec() - t0
+
+
+# ---------------------------------------------------------------- working it out
+
+## What the plan hangs on: the town as it stands. (A house more, a pier less: it is made again, and the old one goes on until the new one is ready.)
+func _mark() -> int:
+	return hash([_seen, field.services.size(), field.plots.houses.size(), int(field._walk.get("walk_key", 0)), Play.homes.size()])
+
+
+## Where they stand, the lanterns and the ways are worked out when the day begins; who comes only shortly before the bell, for only then it can be told who is out.
+func _soon() -> bool:
+	return Coin.clock > Feast.bell() + float(Feast.cfg.times.asked)
+
+
+func _plan() -> void:
+	if field._walk.is_empty() or field.live_view == null or field.movers == null or not field._steps.is_empty() or not field._plans_left.is_empty() or not SaveGame.pending.is_empty():
+		return                                                 # (the town itself is being worked out)
+	if jobs.is_empty():
+		if Engine.get_process_frames() % 32 != 0 and _sig != 0 and (_asked or not _soon()):
+			return
+		var now := _mark()
+		if now != _sig:
+			_sig = now
+			_asked = _soon()
+			_next = {}
+			for tid in Towns.ids():
+				if Feast.may(field, tid):
+					_begin(tid)
+			jobs.append(_ready_now)
+		elif not _asked and _soon():
+			_asked = true
+			_next = {}
+			for tid in Feast.plans:
+				_next[tid] = (Feast.plans[tid] as Dictionary).duplicate()
+				jobs.append(_who.bind(tid, _next[tid]))
+			jobs.append(_ready_now)
+	var t0 := Time.get_ticks_usec()
+	var most := int(float(Feast.cfg.ms) * 1000.0)
+	while not jobs.is_empty():
+		var j0 := Time.get_ticks_usec()
+		(jobs.pop_front() as Callable).call()
+		var took := Time.get_ticks_usec() - j0
+		longest_us = maxi(longest_us, took)
+		jobs_done += 1
+		if Time.get_ticks_usec() - t0 > most:
+			break
+	made_us += Time.get_ticks_usec() - t0
+
+
+func _begin(tid: int) -> void:
+	var P := {"tid": tid, "groups": [], "lights": [], "lines": [], "ropes": []}
+	_next[tid] = P
+	jobs.append_array(Feast.front_jobs(field, tid, P))
+	jobs.append(func() -> void: Feast.lines(field, tid, P))
+	jobs.append(func() -> void:
+		if field._walk_marks() == field._walk_seen:
+			_first(Feast.way_jobs(field, tid, P))
+		else:
+			_sig = 0)                                           # (the lanes have just changed: once more, when their map is there)
+	if _asked:
+		jobs.append(_who.bind(tid, P))
+
+
+func _who(tid: int, P: Dictionary) -> void:
+	if P.has("ways"):
+		_first(Feast.folk_jobs(field, tid, P))
+
+
+func _first(more: Array) -> void:
+	for i in range(more.size() - 1, -1, -1):
+		jobs.push_front(more[i])
+
+
+## All plans are there: from now on they are what is drawn.
+func _ready_now() -> void:
+	if _sig == 0:
+		_next = {}
+		return
+	Feast.plans = _next
+	_next = {}
+	_clear()
+	for tid in Feast.plans:
+		var P: Dictionary = Feast.plans[tid]
+		var first := _folk.size()
+		var of := {}
+		for gi in (P.groups as Array).size():
+			var G: Dictionary = P.groups[gi]
+			for i in (G.folk as Array).size():
+				of[[gi, i]] = _folk.size()
+				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false])
+		var by := {}                                            # (the real lights go where most people stand)
+		for G in P.groups:
+			by[G.g] = int(by.get(G.g, 0)) + (G.folk as Array).size()
+		P["bright"] = by.keys()
+		(P.bright as Array).sort_custom(func(a, b): return by[a] > by[b])
+		for q in P.lights:
+			_lights.append([q, _folk[of[q.who]], 0.0, 0.0])
+		for q in P.lines:
+			_lines.append(q)
+		if not (P.ropes as Array).is_empty():
+			_ropes[tid] = _rope(P.ropes)
+	if not _folk.is_empty():
+		field.movers.more = _walk
+
+
+func _walker(G: Dictionary, F: Dictionary, no: int) -> Walker:
+	var w := Walker.new()
+	w.no = no
+	w.kind = F.kind
+	w.tall = F.tall
+	w.takes(G.way)
+	w.look = F.look
+	w.step = F.step
+	field.movers.dress(w, true)
+	return w
+
+
+# ---------------------------------------------------------------- the people
+
+## Called by MoversView in every picture of that evening, among its own: whoever is out now, each where the clock has them.
+func _walk(M: MoversView, near_sq: float) -> int:
+	var t := Coin.clock
+	if t < Feast.bell():
+		return 0
+	var speed := Movers.speed_of("people")
+	var hang: int = M.hands.hangs()
+	var n := 0
+	for e in _folk:
+		var w: Walker = e[0]
+		var F: Dictionary = e[2]
+		var st := Feast.where(e[1], F, t, speed)
+		e[4] = not st.is_empty()
+		if st.is_empty():
+			w.had = -9
+			continue
+		n += 1
+		var stands: bool = st.still and float(st.turn) >= 1.0
+		if stands and w.still and w.asked == 1 and w.had >= 0:    # (stands there as in the last picture)
+			w.off2 = w.where.origin.distance_squared_to(M._cam_was.origin)
+			w.hidden = M._outside(w)
+		elif M.due(w):
+			w.aside = float(F.by) * (1.0 - float(st.k))
+			w.goes_to(float(st.s), st.back, st.still)
+			if float(st.k) > 0.0:
+				var o := w.where.origin
+				var y := lerpf(o.y, float(F.y), float(st.k))
+				var p := Vector2(o.x, o.z).lerp(F.at, float(st.k))
+				var a := atan2(w.dir.x, w.dir.y)
+				if float(st.turn) > 0.0:
+					a = lerp_angle(a, atan2(F.face.x, F.face.y), float(st.turn))
+				w.where = Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * w.tall), Vector3(p.x, y, p.y))
+			M.placed(w)
+			w.every = 1 if float(st.k) > 0.0 else w.every
+			w.asked = 1 if stands else 0
+			if F.lamp:
+				e[3] = w.where * M.hands.spot(w.kind, w.f, w.on_, "hang").origin
+			else:
+				e[3] = w.where * Vector3(0.0, 0.95, 0.35)
+		if w.hidden or Quality.too_far(w.off2):
+			continue
+		var look := Color(w.look, w.on_ + (2.0 * hang if F.lamp else 0.0))
+		if w.off2 > near_sq:
+			M._put_in(w.far_i + w.f, w.where, look)
+		else:
+			M._put_in(w.near_i + w.f, w.where, look)
+			M._put_in(w.shade_i + w.f, w.where, look)
+	return n
+
+
+# ---------------------------------------------------------------- the lanterns
+
+## One lantern of paper, 1 high: a round paper body between two dark rings.
+static func _lantern() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := [[0.0, 0.20, 0.0], [0.07, 0.22, 0.0], [0.07, 0.24, 1.0], [0.28, 0.38, 1.0], [0.55, 0.40, 1.0], [0.80, 0.32, 1.0], [0.93, 0.20, 1.0], [0.93, 0.19, 0.0], [1.0, 0.17, 0.0]]
+	var n := 10
+	for r in rows.size() - 1:
+		for i in n:
+			var q := []
+			for c in [[r, i], [r + 1, i], [r + 1, i + 1], [r, i + 1]]:
+				var a := TAU * float(c[1] % n) / n
+				var R: Array = rows[c[0]]
+				q.append([Vector3(cos(a) * R[1], R[0] - 0.5, sin(a) * R[1]), Vector3(cos(a), 0.0, sin(a)), Color(1, 1, 1, R[2]), Vector2(float(c[1]) / n, R[0])])
+			for k in [0, 1, 2, 0, 2, 3]:
+				st.set_normal(q[k][1])
+				st.set_color(q[k][2])
+				st.set_uv(q[k][3])
+				st.add_vertex(q[k][0])
+	return st.commit()
+
+
+static func _quad() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for u: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+		st.set_uv(u)
+		st.set_normal(Vector3.UP)
+		st.add_vertex(Vector3(u.x - 0.5, 0.0, u.y - 0.5))
+	return st.commit()
+
+
+func _many(what: String, mesh: Mesh, shader: String, n: int, after: int) -> MultiMeshInstance3D:
+	var L: Dictionary = Feast.cfg.look
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % shader)
+	m.set_shader_parameter("flame", Color(L.flame[0], L.flame[1], L.flame[2]))
+	if shader == "feast_paper":
+		m.set_shader_parameter("strength", float(L.strength))
+	elif shader == "feast_halo":
+		m.set_shader_parameter("size", float(L.halo_m))
+		m.set_shader_parameter("far", float(L.halo_far))
+	m.render_priority = after
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.use_colors = shader == "feast_paper"
+	mm.mesh = mesh
+	mm.instance_count = n
+	mm.visible_instance_count = 0
+	mm.custom_aabb = AABB(Vector3(-3000, -20, -3000), Vector3(6000, 300, 6000))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = what
+	mi.multimesh = mm
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return mi
+
+
+func _rope(ropes: Array) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r: PackedVector3Array in ropes:
+		for i in r.size() - 1:
+			var d := (r[i + 1] - r[i]).normalized()
+			var side := d.cross(Vector3.UP).normalized() * 0.011
+			for e: Vector3 in [side, Vector3(0, 0.011, 0)]:
+				for p: Vector3 in [r[i] - e, r[i] + e, r[i + 1] + e, r[i] - e, r[i + 1] + e, r[i + 1] - e]:
+					st.set_normal(Vector3.UP)
+					st.add_vertex(p)
+	var mi := MeshInstance3D.new()
+	mi.name = "FeastRopes"
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.16, 0.12, 0.09)
+	m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	add_child(mi)
+	return mi
+
+
+## Which boats lie in the harbours and have a lantern: looked at again now and then, for some go out at midnight and some come in.
+func _look_boats(t: float) -> void:
+	_boats_at = t
+	_boats = []
+	var B: Dictionary = Feast.cfg.boats
+	for tid in Feast.plans:
+		var mid: Vector2 = Feast.plans[tid].front.mid
+		if (Feast.plans[tid].lights as Array).is_empty():
+			continue
+		for b: Node3D in field.boats_node.get_children():
+			var p := Vector2(b.global_position.x, b.global_position.z)
+			if not b.visible or b.has_meta("night") or p.distance_to(mid) > float(B.reach_m) or field.height(p.x, p.y) > -0.3 or _boats.any(func(q): return q[0] == b):
+				continue
+			var k := Feast.rnd([b.get_meta("house", b.name), "lamp"])
+			if k > float(B.share):
+				continue
+			var foot: Array = Rowing.cfg.look.lamp_at if b.has_meta("gozzo_new") else Trades.cfg.night_boats.lamp_at
+			_boats.append([b, Vector3(foot[0], float(foot[1]) + 0.18, foot[2]), Feast.bell() + Feast.pick(Feast.cfg.times.boats, k / float(B.share)), k])
+	if _boats.size() > 40:
+		_boats.resize(40)
+
+
+func _draw() -> void:
+	if Feast.plans.is_empty() or _lines.is_empty() and _folk.is_empty():
+		return
+	var t := Coin.clock
+	var hour := field.live_hour()
+	var T: Dictionary = Feast.cfg.times
+	if hour < float(T.up[0]):
+		if _paper != null:
+			_paper.visible = false
+		return
+	var L: Dictionary = Feast.cfg.look
+	if _paper == null:
+		var hands := _folk.filter(func(e): return e[2].lamp).size()
+		var n := _lines.size() + 40 + hands + _lights.size()
+		_paper = _many("Paper", _lantern(), "feast_paper", n, 0)
+		_halo = _many("Halo", _quad(), "feast_halo", n, 4)
+		_shine = _many("Shine", _quad(), "feast_shine", n, 3)
+	_turn += 1
+	_paper.visible = true
+	for m in [_paper, _halo, _shine]:
+		(m.material_override as ShaderMaterial).set_shader_parameter("now", Sea.now())
+	for tid in _ropes:
+		(_ropes[tid] as Node3D).visible = hour >= float(T.up[0]) + 0.2 and hour < float(T.down[1])
+	var paper := _paper.multimesh
+	var halo := _halo.multimesh
+	var shine := _shine.multimesh
+	var n := 0                                                # lanterns, halos and streaks drawn
+	var h := 0
+	var s := 0
+	var how := float(L.halo)
+	var wet := float(L.shine)
+	var glow := 0.0
+	# the harbour's own: they hang still, so their place is set once
+	var evening := t > Feast.bell() + float(T.lit[0]) - 1.0
+	for q in _lines:
+		var there := smoothstep(float(q.up), float(q.up) + 0.03, hour) * (1.0 - smoothstep(float(q.down), float(q.down) + 0.05, hour))
+		if there <= 0.0:
+			continue
+		var lit := Feast.lit(q, t) if evening else 0.0
+		if absf(_lit_line - t) > 0.0 or _turn < 3:
+			var k := 0.34 * there * (0.9 + 0.25 * float(q.seed))
+			paper.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(k, k, k)).rotated(Vector3.UP, float(q.seed) * TAU), (q.at as Vector3) - Vector3(0, k * 0.5, 0)))
+			paper.set_instance_color(n, _paper_of(q.seed))
+			paper.set_instance_custom_data(n, Color(lit, q.seed, 0, 0))
+		n += 1
+		if lit > 0.0:
+			var c := Transform3D(Basis.IDENTITY, (q.at as Vector3) - Vector3(0, 0.19, 0))
+			halo.set_instance_transform(h, c)
+			halo.set_instance_custom_data(h, Color(lit * how, q.seed, 0, 0))
+			h += 1
+			glow += lit
+			if q.low:
+				shine.set_instance_transform(s, c)
+				shine.set_instance_custom_data(s, Color(lit * wet, q.seed, 0, 0))
+				s += 1
+	_lit_line = t
+	if t > Feast.bell():
+		# in the hand
+		var size := 0.34 * float(Feast.cfg.hand.size)
+		for e in _folk:
+			if not e[2].lamp or not e[4]:
+				continue
+			var at: Vector3 = e[3] - Vector3(0, float(Feast.cfg.hand.drop), 0)
+			var seed: float = e[2].step
+			paper.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(size, size, size)), at))
+			paper.set_instance_color(n, _paper_of(seed))
+			paper.set_instance_custom_data(n, Color(1, seed, 0, 0))
+			n += 1
+			halo.set_instance_transform(h, Transform3D(Basis.IDENTITY, at))
+			halo.set_instance_custom_data(h, Color(how * 0.8, seed, 0, 0))
+			h += 1
+		# on the boats
+		if _boats_at < 0.0 or absf(t - _boats_at) > 4.0:
+			_look_boats(t)
+		for b in _boats:
+			if not is_instance_valid(b[0]):
+				continue
+			var lit := smoothstep(float(b[2]), float(b[2]) + 1.5, t) * (1.0 - smoothstep(Feast.bell() + float(T.burnt[1]) - 8.0, Feast.bell() + float(T.burnt[1]), t))
+			if lit <= 0.0:
+				continue
+			var at: Vector3 = (b[0] as Node3D).global_transform * (b[1] as Vector3)
+			paper.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(0.34, 0.34, 0.34)), at))
+			paper.set_instance_color(n, _paper_of(b[3]))
+			paper.set_instance_custom_data(n, Color(lit, b[3], 0, 0))
+			n += 1
+			var c := Transform3D(Basis.IDENTITY, at)
+			halo.set_instance_transform(h, c)
+			halo.set_instance_custom_data(h, Color(lit * how, b[3], 0, 0))
+			h += 1
+			shine.set_instance_transform(s, c)
+			shine.set_instance_custom_data(s, Color(lit * wet, b[3], 0, 0))
+			s += 1
+		# and on the water
+		var bob := int(Feast.cfg.water.bob)
+		var small := 0.34 * float(Feast.cfg.water.size)
+		var some := maxi(1, _lights.size())
+		for i in _lights.size():
+			var q: Array = _lights[i]
+			var a := Feast.light_at(q[0], t)
+			if float(a[2]) <= 0.0:
+				continue
+			var p: Vector2 = a[0]
+			if sea != null and (posmod(i - _turn * bob, some) < bob or q[2] == 0.0):
+				q[2] = sea.height_at(p)
+			q[3] = lerpf(q[3], q[2], 0.12)
+			var at := Vector3(p.x, float(q[3]) + small * 0.42, p.y)
+			if float(a[1]) < 1.0:                               # (from the hand down to it)
+				at = (q[1][3] as Vector3).lerp(at, smoothstep(0.0, 1.0, float(a[1])))
+			var seed: float = q[0].seed
+			paper.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(small, small, small)), at))
+			paper.set_instance_color(n, _paper_of(seed))
+			paper.set_instance_custom_data(n, Color(a[2], seed, 0, 0))
+			n += 1
+			var c := Transform3D(Basis.IDENTITY, at)
+			halo.set_instance_transform(h, c)
+			halo.set_instance_custom_data(h, Color(float(a[2]) * how, seed, 0, 0))
+			h += 1
+			if float(a[1]) >= 1.0:
+				shine.set_instance_transform(s, c)
+				shine.set_instance_custom_data(s, Color(float(a[2]) * wet, seed, float(q[3]), 0))
+				s += 1
+		if t >= Feast.first_light():
+			for tid in Feast.plans:
+				if not (Feast.plans[tid].lights as Array).is_empty() and t >= float(Feast.plans[tid].lights[0].t) + float(Feast.cfg.water.lower_s):
+					Feast.watch(tid, hour)
+	paper.visible_instance_count = n
+	halo.visible_instance_count = h
+	shine.visible_instance_count = s
+	_shine.visible = s > 0
+	_halo.visible = h > 0
+	_real_lights(t, glow)
+
+
+static func _paper_of(k: float) -> Color:
+	var P: Array = Feast.cfg.look.papers
+	var c: Array = P[int(k * 997.0) % P.size()]
+	return Color(c[0], c[1], c[2], 1.0)
+
+
+## Three small real lights in the harbour the camera is nearest to: two over the people, one low over the lights on the water.
+func _real_lights(t: float, glow: float) -> void:
+	var L: Dictionary = Feast.cfg.look
+	if glow <= 0.0 and _lamps.is_empty():
+		return
+	while _lamps.size() < int(L.lamps):
+		var l := OmniLight3D.new()
+		l.light_color = Color(L.flame[0], L.flame[1], L.flame[2]).lerp(Color.WHITE, 0.15)
+		l.omni_range = float(L.lamp_range)
+		l.omni_attenuation = 1.2
+		l.light_specular = 0.3
+		l.shadow_enabled = false
+		l.visible = false
+		add_child(l)
+		_lamps.append(l)
+	var eye := field.movers._cam_was.origin
+	var best := {}
+	for tid in Feast.plans:
+		var P: Dictionary = Feast.plans[tid]
+		if P.front.mid != Vector2.INF and (best.is_empty() or Vector2(eye.x, eye.z).distance_squared_to(P.front.mid) < Vector2(eye.x, eye.z).distance_squared_to(best.front.mid)):
+			best = P
+	for i in _lamps.size():
+		var l := _lamps[i]
+		var how := 0.0
+		var at := Vector3.ZERO
+		if i < _lamps.size() - 1:
+			var g: Array = best.get("bright", [])
+			if i < g.size():
+				var p: Vector2 = g[i]
+				at = Vector3(p.x, maxf(0.0, field.height(p.x, p.y)) + float(L.lamp_high), p.y)
+				how = clampf(glow / 12.0, 0.0, 1.0)
+		else:
+			var sum := Vector2.ZERO
+			var n := 0.0
+			for q in best.lights:
+				var a := Feast.light_at(q, t)
+				if float(a[2]) > 0.0:
+					sum += (a[0] as Vector2) * float(a[2])
+					n += float(a[2])
+			if n > 0.0:
+				at = Vector3(sum.x / n, 1.4, sum.y / n)
+				how = clampf(n / 14.0, 0.0, 1.0)
+		l.visible = how > 0.01
+		if l.visible:
+			l.global_position = at
+			l.light_energy = float(L.lamp_energy) * how
