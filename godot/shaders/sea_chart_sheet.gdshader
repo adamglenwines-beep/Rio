@@ -44,5 +44,5 @@ void fragment() {
 		c = mix(s, ink, clamp(k, 0.0, 1.0) * 0.88 * (0.86 + 0.2 * nz(at * 0.09)));
 		c = mix(wood, c, on);
 	}
-	ALBEDO = pow(c, vec3(2.2));
+	ALBEDO = to_light(c);
 }

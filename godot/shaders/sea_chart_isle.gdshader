@@ -26,6 +26,6 @@ void fragment() {
 	float k = mix(t.g * 0.62, t.r * 0.90, known) * (0.84 + 0.26 * nz(at * 0.07));     // ink that ran dry here and there
 	float a = max(land, k);
 	c = mix(c, ink, k / max(a, 1e-3));
-	ALBEDO = pow(c, vec3(2.2));
+	ALBEDO = to_light(c);
 	ALPHA = a;
 }

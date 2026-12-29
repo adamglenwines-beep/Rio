@@ -8,13 +8,17 @@ float nz(vec2 p) {                                  // the noise picture, stretc
 	return clamp((texture(noise_tex, p).r - 0.30) / 0.36, 0.0, 1.0);
 }
 
+vec3 to_light(vec3 c) {                             // from the screen's numbers to light, exactly as the engine turns it back
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
 vec3 paper_at(vec2 p) {
 	float cloud = nz(p * 0.00061 + 0.13) * 0.6 + nz(p.yx * 0.0019) * 0.4;
 	float grain = nz(vec2(p.x * 0.023 + p.y * 0.004, p.y * 0.0051)) * 0.4 + nz(p.yx * 0.0137 + 0.21) * 0.6;      // (turned and at odd sizes: no repeat is seen)
 	vec3 c = paper * (0.975 + 0.07 * (cloud - 0.5) + 0.035 * (grain - 0.5));
 	// brown spots of age, here and there
 	float spot = smoothstep(0.40, 1.15, nz(p * 0.0017 + 0.37)) * smoothstep(0.35, 0.8, nz(p.yx * 0.00093 + 0.71));
-	c = mix(c, c * vec3(0.92, 0.83, 0.68), spot * 0.5);
+	c = mix(c, c * vec3(0.92, 0.83, 0.68), spot * 0.36);
 	// it was folded: three folds across, one along
 	vec2 q = (p - rect.xy) / rect.zw;
 	vec2 f = abs(fract(vec2(q.x * 4.0, q.y * 2.0) + 0.5) - 0.5) * rect.zw / vec2(4.0, 2.0);

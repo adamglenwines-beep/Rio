@@ -15,7 +15,7 @@
   "wash_much": 0.5
  },
  "night": {"about": "By night the chart lies in the light of a lamp: the colour it is dimmed to.", "lamp": [0.79, 0.67, 0.51]},
- "rose": {"at": [-480, -190], "size": 300},
+ "rose": {"at": [-450, -190], "size": 300},
  "scroll": {"at": [800, -585], "size": [430, 255]},
  "scale": {"about": "The bar that shows how long 200 passi are (a passo: 1.7 m, as the depths).", "at": [800, -420], "passi": 200, "parts": 4, "metres": 1.7},
  "lines": {

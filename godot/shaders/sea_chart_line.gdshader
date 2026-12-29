@@ -9,6 +9,10 @@ uniform float gap = 6.0;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 varying vec3 tint;
 
+vec3 to_light(vec3 c) {                             // from the screen's numbers to light, exactly as the engine turns it back
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
 void vertex() {
 	tint = COLOR.rgb;
 }
@@ -25,6 +29,6 @@ void fragment() {
 		a = 1.0 - smoothstep(h - px * 0.5, h + px * 0.5, abs(UV.y));
 	}
 	a *= min(1.0, wide / px) * strong * (0.8 + 0.4 * texture(noise_tex, vec2(UV.x * 0.011, 0.3)).r);
-	ALBEDO = pow(col * tint, vec3(2.2));
+	ALBEDO = to_light(col * tint);
 	ALPHA = a;
 }
