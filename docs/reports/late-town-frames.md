@@ -83,6 +83,17 @@ The card's own clock inside one picture, the made town `late` at High, in ms:
 - **The same picture for less, from the version after v1.538:** "Softest" now looks 16 times instead of 32, and the edge is drawn as wide as before. Looked at by day, late in the afternoon, at dusk and at night: on average a dot differs by at most 0.08 of 255, by 23 at the most. [Usual height](../progress/adam-feedback-2026-12-29/edges-usual.jpg) and [close by](../progress/adam-feedback-2026-12-29/edges-close.jpg), enlarged: the first two are before and now. What it saves on his card is not known yet; a test for it is laid down.
 - If 16 looks still turn out slow, 8 looks with an edge as wide ("B" in the pictures) come next: the edge gets a little grainy close to. That is his choice.
 
+## The softest shadow edges (EDGE1, tests 041 and 042, his PC, 29 December 2026)
+The card's time for a picture at High in the made town `late`, in ms.
+
+| | 4.7.2, 32 looks | 4.8, 32 looks | **4.8, 16 looks, edge as wide (in the game since v1.539)** | 4.8, 8 looks ("As now") |
+|---|---|---|---|---|
+| usual height | 38.5 | 44.1 | **37.1** | 36.0 |
+| close by | 37.4 | 40.2 | **35.9** | 34.7 |
+| from high up | 44.6 | 50.8 | **42.7** | 41.8 |
+
+So Godot 4.8 is no longer the slower one. A shadow picture half as fine would save about 1.6 more at the usual height and 2.6 close by, but shows (a choice for Adam, not in the game).
+
 ## Best first
 
 | | Step | Brings | What he would see | How sure |
