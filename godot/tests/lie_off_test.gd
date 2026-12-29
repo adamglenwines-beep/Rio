@@ -103,32 +103,11 @@ func _init() -> void:
 		ok((L.way as PackedVector2Array)[0] == p and (L.way as PackedVector2Array)[-1] == course[-1] and (L.way_in as PackedVector2Array)[0] == course[0] and (L.way_in as PackedVector2Array)[-1] == p, "its two ways begin and end where they should")
 		had.append([p, half * 2.0])
 	ok(LieOff._look(course, "leudo", [], [], func(_p): return false, deep, 7.0).is_empty(), "no room at all: none, and it comes in as before")
-	# ---- a route's boat, over many days, near and far
-	seed(7)
-	var waited := 0
-	for boat in ["gozzo", "tartana", "leudo"]:
-		for metres in [300.0, 900.0, 1500.0, 2100.0, 2600.0, 3000.0, 4000.0]:
-			var r := {"id": 1, "boat": boat, "from": 0, "to": 1, "sails": true, "course": PackedVector2Array([Vector2(0, 0), Vector2(8, 0), Vector2(metres, 0)])}
-			Routes.list = [r]
-			var plain := SeaSpeed.route_day(boat, metres, day)
-			for d in 6:
-				var first := LieOff.ready_from(r.get("go", {}))
-				var was: Dictionary = r.get("go", {})
-				r["go"] = SeaSpeed.route_day(boat, metres, day, 0.0, first)
-				r.go["late"] = 0.0
-				if was.has("in"):
-					r.go["in"] = was["in"]
-				ok(int(r.go.get("every", 1)) == int(plain.get("every", 1)), "%s over %d m sails as often as before" % [boat, metres])
-				ok(float(r.go.out_from) >= first and float(r.go.out_to) > float(r.go.out_from) and float(r.go.back_from) >= float(r.go.out_to) and float(r.go.back_to) <= 1.0, "its day still holds together (%s, %d m, day %d: %s)" % [boat, metres, d, str(r.go)])
-				if float(r.go.back_to) > dusk:
-					r.go["lies"] = _away(boat, r.course)        # (plan_route asks the ground for its place: there is none here)
-					waited += 1
-					ok(LieOff.doing(r.go, 0.2) == ("in" if r.go.has("in") and 0.2 < float(r.go["in"]["in"][1]) else "") and LieOff.doing(r.go, 0.999) == "off" and LieOff.lies(r.go, 0.999), "it lies off at the end of the day")
-					ok(LieOff.home_at(r.go, 0.9) > 1.0, "and is home tomorrow")
-				LieOff.dawn(f)
-				if float(r.go.back_to) > dusk:
-					ok(not r.go.has("lies") and float(r.go["in"]["in"][0]) == 0.0 and LieOff.doing(r.go, 0.0) == "in" and LieOff.ready_from(r.go) < 0.35, "at dawn it comes in (%s: %d m, ready at %.2f, %s)" % [boat, metres, LieOff.ready_from(r.go), str(r.go.get("in", {}).get("in"))])
-	ok(waited > 6, "(%d nights at anchor were looked at)" % waited)
+	_routes_days(f)
+	RealCarry.apply()                                          # (the long day the game is played with)
+	_routes_days(f)
+	day = float(Coin.cfg.rent.every_seconds)
+	dusk = float(Coin.cfg.day.night_from)
 	# the light goes on while it lies there: it comes in at once, also past midnight of the game's day
 	var r2 := {"id": 1, "boat": "gozzo", "from": 0, "to": 1, "sails": true, "course": course, "go": {"out_from": 0.05, "out_to": 0.4, "back_from": 0.5, "back_to": 0.93, "turns": 0.4, "late": 0.0, "lies": _away("gozzo", course)}}
 	Routes.list = [r2]
@@ -174,14 +153,44 @@ func _init() -> void:
 	ok(jump < SeaSpeed.pace("gozzo") * 0.16 and before.distance_to(course[0]) < 0.6, "it never jumps either (%.2f m), and ends at its berth" % jump)
 	# ---- the trading ship comes by day: it never has to wait
 	TradePost.ready()
-	var S: Dictionary = TradePost.cfg.ship.sail
-	var last := 0.0
-	for k in S:
-		if S[k] is float and str(k).ends_with("_to"):
-			last = maxf(last, float(S[k]))
-	ok(last > 0.0 and last < dusk, "the trading ship is gone before dusk (%.2f)" % last)
+	ok(float(TradePost.cfg.ship.sail.in_to) < minf(float(_json("coin").day.night_from), float(_json("real_carry").day.night_from)), "the trading ship ties up before dusk")
 	print("lie_off_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## A route's boat, over many days, near and far.
+func _routes_days(f) -> void:
+	var day := float(Coin.cfg.rent.every_seconds)
+	var dusk := float(Coin.cfg.day.night_from)
+	seed(7)
+	var waited := 0
+	for boat in ["gozzo", "tartana", "leudo"]:
+		for metres in [300.0, 900.0, 1500.0, 2100.0, 2600.0, 3000.0, 4000.0]:
+			var r := {"id": 1, "boat": boat, "from": 0, "to": 1, "sails": true, "course": PackedVector2Array([Vector2(0, 0), Vector2(8, 0), Vector2(metres, 0)])}
+			Routes.list = [r]
+			var plain := SeaSpeed.route_day(boat, metres, day)
+			for d in 6:
+				var first := LieOff.ready_from(r.get("go", {}))
+				var was: Dictionary = r.get("go", {})
+				r["go"] = SeaSpeed.route_day(boat, metres, day, 0.0, first)
+				r.go["late"] = 0.0
+				if was.has("in"):
+					r.go["in"] = was["in"]
+				ok(int(r.go.get("every", 1)) == int(plain.get("every", 1)), "%s over %d m sails as often as before" % [boat, metres])
+				ok(float(r.go.out_from) >= first and float(r.go.out_to) > float(r.go.out_from) and float(r.go.back_from) >= float(r.go.out_to) and float(r.go.back_to) <= 1.0, "its day still holds together (%s, %d m, day %d: %s)" % [boat, metres, d, str(r.go)])
+				if float(r.go.back_to) > dusk:
+					r.go["lies"] = _away(boat, r.course)        # (plan_route asks the ground for its place: there is none here)
+					waited += 1
+					ok(LieOff.doing(r.go, 0.2) == ("in" if r.go.has("in") and 0.2 < float(r.go["in"]["in"][1]) else "") and LieOff.doing(r.go, 0.999) == "off" and LieOff.lies(r.go, 0.999), "it lies off at the end of the day")
+					ok(LieOff.home_at(r.go, 0.9) > 1.0, "and is home tomorrow")
+				LieOff.dawn(f)
+				if float(r.go.back_to) > dusk:
+					ok(not r.go.has("lies") and float(r.go["in"]["in"][0]) == 0.0 and LieOff.doing(r.go, 0.0) == "in" and LieOff.ready_from(r.go) < 0.35, "at dawn it comes in (%s: %d m, ready at %.2f, %s)" % [boat, metres, LieOff.ready_from(r.go), str(r.go.get("in", {}).get("in"))])
+	ok(waited > 6, "(%d nights at anchor were looked at)" % waited)
+
+
+func _json(n: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
 
 
 ## LieOff.opens with a second reason beside the first.

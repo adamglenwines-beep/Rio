@@ -90,6 +90,11 @@ static func free_homes(f, tid: int) -> Dictionary:
 	return {"homes": homes, "n": mini(TownBar.free_families(none.size(), wrights.size(), crews), none.size())}
 
 
+## Does this house keep one?
+static func keeps(f, plot: String) -> bool:
+	return f.services.any(func(s): return str(s.get("keeper", "")) == plot and burns(s))
+
+
 ## Who keeps it, for the card: the house of the family, or {}.
 static func keeper(f, s: Dictionary) -> Dictionary:
 	var k := str(s.get("keeper", ""))

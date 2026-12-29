@@ -620,6 +620,7 @@ func _sail_voyages() -> void:
 func _anchored(node: Node3D, v: Dictionary, off_: String) -> void:
 	if off_ != "":
 		node.set_meta(&"lies_off", off_)
+		node.set_meta(&"lies_kind", str(v.boat))
 	elif node.has_meta(&"lies_off"):
 		node.remove_meta(&"lies_off")
 	var line := node.get_node_or_null("MooringLine")
@@ -859,14 +860,17 @@ func route_now(r: Dictionary) -> Dictionary:
 		return {}
 	var late := float(S.get("late", 0.0))
 	var day_s := float(Coin.cfg.rent.every_seconds)
-	var out := {"there": (float(S.ashore) + late) * day_s - Coin.clock, "home": (float(S.back_to) + late) * day_s - Coin.clock}
+	var out := {"there": (float(S.ashore) + late) * day_s - Coin.clock, "home": LieOff.home_at(S, day_phase()) * day_s - Coin.clock}
 	var node = _route_boats.get(int(r.id))
 	if node != null and is_instance_valid(node) and node.has_meta(&"way_now"):
-		out["st"] = str(node.get_meta(&"way_now")[2])
+		out["st"] = "lies" if node.has_meta(&"lies_off") and LieOff.lies(S, day_phase()) else "back" if node.has_meta(&"lies_off") else str(node.get_meta(&"way_now")[2])   # (LH1)
 		out["at"] = Vector2(node.position.x, node.position.z)
 		return out
 	var phase := day_phase() - late                            # (a town without a dock: its boat is not drawn at sea, but its hours are known)
-	out["st"] = BoatRoutes.state(phase, S) if bool(r.get("sails", true)) else "moored"
+	out["st"] = "lies" if LieOff.lies(S, day_phase()) else BoatRoutes.state(phase, S) if bool(r.get("sails", true)) else "moored"
+	if str(out.st) == "lies":
+		out["at"] = LieOff.place(S, day_phase()).at
+		return out
 	var c := _route_course(r)
 	if c.size() < 2:
 		out["at"] = haul_spot(int(r.from))
@@ -1198,6 +1202,7 @@ func _sail_route_boats() -> void:
 		var hoists: bool = lies_known and str(Routes.cfg.boats[r.boat].get("model", r.boat)) == "leudo" and Hoist.on() and BigBoats.is_new(node)   # T3-hoist
 		if off_ != "":                                          # (its lamp: lighthouse_view.gd)
 			node.set_meta(&"lies_off", off_)
+			node.set_meta(&"lies_kind", str(r.boat))
 		elif node.has_meta(&"lies_off"):
 			node.remove_meta(&"lies_off")
 		var dawn: bool = hoists and st == "moored" and off_ != "off" and day_phase() >= float(Hoist.cfg.dawn)
