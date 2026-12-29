@@ -222,11 +222,12 @@ func looked_at() -> void:
 	var n := Node3D.new()
 	for i in 2:
 		var m := MeshInstance3D.new()
-		m.mesh = BoxMesh.new() if i == 0 else ArrayMesh.new()
-		m.position = Vector3(90, 1, -80) if i == 0 else Vector3.ZERO
+		m.mesh = QuadMesh.new() if i == 0 else ArrayMesh.new()
+		if i == 0:
+			m.mesh.center_offset = Vector3(90, 1, -80)
 		n.add_child(m)
 	root.add_child(n)
-	eq(Spot.box_of(n).size, Vector3.ONE, "the box round a building with an empty marker in it")
+	eq(Spot.box_of(n).size, Vector3(1, 1, 0), "the box round a building with an empty marker in it")
 	n.queue_free()
 	PlotField.land = "island"
 	PlotField.hill = true
