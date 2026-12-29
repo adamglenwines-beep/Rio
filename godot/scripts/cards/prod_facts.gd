@@ -87,9 +87,6 @@ static func waiting(ids: Array, key: String) -> int:
 	return n
 
 
-static var held := Callable()                                   # (town, key of a stored good or "coin") -> how much there is at this moment; given by the game
-
-
 ## The lines of the list: [{"key", "level", "made", "want", "store", "missed", "short" (families), "trouble", "stopped"}].
 static func rows(ids: Array, keys_: Array) -> Array:
 	var now := last(ids)
@@ -112,10 +109,6 @@ static func rows(ids: Array, keys_: Array) -> Array:
 			r.want += taken(e, key) + ceilf(s / serves(key))
 			r.asked += asked(e, key)
 			r.store += num(e, key, "stock") if Records.is_stored(key) else num(e, key, "kept_out")
-		if held.is_valid() and Records.is_stored(key):           # WHY2: what lies there now, as the bar at the top has it: the week's end said 0 beside its 2
-			r.store = 0.0
-			for t in ids:
-				r.store += float(held.call(int(t), key))
 		r["stopped"] = stopped.has(key) or key == "food" and stopped.keys().any(func(g): return Records.is_food(str(g)))
 		r["trouble"] = bool(r.stopped) or r.short > 0.0 or (Records.is_stored(key) and key != "coin" and r.store <= 0.0 and a_day(ids, key, "taken", 7) > 0.0)
 		out.append(r)

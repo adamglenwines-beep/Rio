@@ -958,6 +958,10 @@ func _before_a_door(h: Dictionary, p: Vector2) -> bool:
 ## U1: scaffolding round each house being made bigger, on its walls open to the air (not a wall it shares).
 func _draw_works() -> void:
 	var sig := str(BuildingWorks.version) + "/" + str(BuildingWorks.list.keys()) + "/" + str(show_houses)
+	if not BuildingWorks.list.is_empty():                       # and the houses as they stand: right after a load they do not have their floors yet
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and BuildingWorks.has(house_id(h)):
+				sig += "/%d" % hash([h.poly, h.get("faces", []), h.floors, h.get("floor_y", 0.0)])
 	if sig == _works_sig:
 		return
 	_works_sig = sig
