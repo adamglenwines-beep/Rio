@@ -1072,7 +1072,7 @@ func _fill_strip() -> void:
 		elif t == "logistics":                                 # R1: ways for carts; for now one thing to do
 			var R: Dictionary = RampTool.words()
 			var rb := _button(strip_box, str(R.name), wrap_tip(str(R.tip)), func():
-				field.stairs().pick(false)
+				field.stairs().on = false
 				field.ramps().pick(not field.ramps().on))
 			rb.name = "Logistics_ramp"
 			rb.icon = load("res://ui/tools/ramp.svg")

@@ -1,5 +1,4 @@
 extends RefCounted
-const Yes := preload("res://tests/qa/stairs_yes.gd")          # (ST2)
 const QA := preload("res://tests/qa/qa.gd")
 
 ## N5: stairs the player places himself, clicked as Adam does (Logistics, Stairs, the edge): at a piazza, a quay, a road and a terrace of a saved town. Lines begin with "Stairs".
@@ -130,7 +129,6 @@ func way(a: Vector2, b: Vector2) -> float:
 func click_at(q: Vector2, y := NAN) -> void:
 	await P._in_look(q, 30.0)
 	await P._in_click(P._in_at(q))
-	Yes.yes(f)
 	await frames(3)
 	f.finish_steps()
 	await frames(2)
@@ -314,7 +312,6 @@ func times(A: Dictionary) -> void:
 				if F.has("n") and not F.has("why") and not F.has("own"):
 					var t1 := Time.get_ticks_usec()
 					f.stairs().click()
-					Yes.yes(f)
 					c.append("%s %.0f" % [kind, (Time.get_ticks_usec() - t1) / 1000.0])
 					var worst := 0.0
 					for i in 40:

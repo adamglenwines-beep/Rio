@@ -1,5 +1,5 @@
-AT='/home/user/wt/dress'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dress'
-LIMIT=2040
+AT='/home/user/wt/seachart'
+DATA=''
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/dress/n1.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-dress' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_dress.gd' '--qasave=late' '--only=new')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/seachart/gp.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1920x1080' '--' '--play' '--plotdraw' '--askplots' '--seachart' '--qasave=late' '--qa=res://tests/qa/sea_chart.gd' '--parts=pics' '--out=/tmp/claude-0/s/694582732614/scratchpad/seachart/pics')
