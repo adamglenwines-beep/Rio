@@ -302,10 +302,10 @@ func _shot(what: String) -> void:
 				V.let_go()
 		"end":
 			await _next_morning()
-			for k in [["c2", 0], ["porter", 0], ["p1", 1]]:
+			for k in [["porter", 0], ["c2", 2], ["porter", 2]]:
 				if not await _follow(k[0], k[1]): continue
 				await _until(17.8)
-				if V.on(): await _pic("end_" + k[0])
+				if V.on(): await _pic("end_%s%d" % k)
 				V.let_go()
 				await _next_morning()
 
@@ -317,11 +317,17 @@ func _next_morning() -> void:
 	Growth.speed = "slow"
 
 
-## One person from door to door: pictures for a film, 12 a second.
+## One person from door to door, for a film, 12 pictures a second: --film=<x>,<z>,<hour>,<seconds>: the first walk for water from the house at x, z after that hour.
 func _film(a: PackedStringArray) -> void:
 	await _until(float(a[2]))
-	if not await _follow(a[0], int(a[1])):
-		print("DAY1C nobody to film"); return
+	var P := {}
+	while P.is_empty():
+		await _frames(1)
+		for t in f.movers.trips:
+			if OneDay.why_of(t) == "water" and (t.path[0] as Vector2).distance_to(Vector2(float(a[0]), float(a[1]))) < 1.0 and Coin.clock > float(t.start) + 0.5 and Coin.clock < float(t.start) + 6.0:
+				P = OneDay.by_walk(f, t)
+	m.cam.set_view({"target": Vector3(float(a[0]), 3.0, float(a[1])), "yaw": 35.0, "pitch": -38.0, "dist": 48.0, "fov": 45.0})
+	V.follow(P)
 	var vp: Viewport = m.get_viewport()
 	var out := QA.arg("out")
 	DirAccess.make_dir_recursive_absolute(out)
@@ -331,6 +337,6 @@ func _film(a: PackedStringArray) -> void:
 	await _frames(12)
 	for i in int(float(a[3]) * 12.0):
 		await RenderingServer.frame_post_draw
-		vp.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [out, i], 0.9)
+		vp.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [out, i], 0.85)
 		if i % 60 == 0: print("DAY1C film %d %s" % [i, V.said])
 		await _frames(1)
