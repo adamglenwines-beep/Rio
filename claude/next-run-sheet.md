@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1) and NEWCOMER (NEW1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) and the stone pine (TREE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -22,7 +22,6 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **WANTS:** needs and wants: needs to upgrade, wants for extra tax and a richer look. Adam's idea, 28 Dec, about 6 pm. To talk over.
 - **GROVES:** olives with salt beside olive oil, and trees and vines that need years to grow. Adam, 28 Dec, about 6:10 pm. Details to talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
-- **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -61,7 +60,6 @@ something went wrong, and a late game with little left to do.
 | - | **TREES** · Trees that look real, then woods | Real leaf pictures first; one tree as a trial | 2 to 3 rounds for the first tree |
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
 | - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
-| - | **NEWCOMER** · Agents play as a first-time player | One agent, the first 15 minutes, screen only, as a trial | Not known yet; may use a lot of usage |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -589,34 +587,6 @@ Light was always near the top of his list, so Claude thinks this gains more than
 
 ---
 
-## NEWCOMER · Agents play as a first-time player
-**Go (Adam, 30 Dec, 12:16 am): NEW1 on the running list.** Where the two differ, the running list counts. Adam, 29 Dec, 11:32 pm: "Is there any merit to asking agents to play the game as if they're a person playing the game for the first time, not knowing how to play it,
-and seeing how intuitive it is and how much it helps the player work out what to do without explicitly telling them what to do? I was thinking it might help us to identify current gaps."
-
-Everything below is Claude's view. Nothing has been tried.
-
-### What it is for
-- **Finding gaps, not proving that the game is easy to learn.** An agent already knows how city builders work. If it gets stuck, that is a strong warning. If it copes, that proves little.
-- **It should find:** dead ends (nothing suggests the next step), words and icons that only make sense if you know the game, and clicks that fail without saying why.
-- **It would also test WHY:** can a player with an unhappy house work out the real cause?
-- **It cannot tell:** whether the game is fun, slow or annoying. It sees still pictures, so it misses movement, and some of its complaints will be false.
-
-### How Claude would set it up
-1. The agent gets only the screen, the mouse and the keyboard. No code, plans or notes. The scripted game does not test this, because it knows what to do.
-2. One loose goal: "start a village and keep people happy". No instructions.
-3. Before each click it writes what it expects. Afterwards it writes what happened. The mismatches are the useful part.
-4. Trial first: one agent, the first 15 minutes of play.
-5. If the trial is useful, three players: one who knows city builders, one who rarely plays games, one who is impatient and does not read. A gap that two of them hit is probably real.
-6. Adam gets a short list of the places where they got stuck, with pictures. Nothing is mended without his word.
-
-### Not known yet
-- Whether an agent can play by clicking in the cloud setup. Check this first; if it cannot, stop and say so.
-- How much usage it takes. Every step means looking at a picture. Count it in the trial.
-
-**Beside it:** one real person who has never seen Borgo, with Adam watching silently for 20 minutes, would teach more. The agents clear out the obvious problems first.
-
----
-
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -627,7 +597,6 @@ Everything below is Claude's view. Nothing has been tried.
 - **LOOK:** quite sure of the light and the order. The percentages are guesses.
 - **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
-- **NEWCOMER:** quite sure that it finds some gaps. Not sure that it can be run in the cloud, or what it costs.
 - If only one is built, build WHY. If two, add SEA.
 
 ## Questions for Adam (one topic at a time)
@@ -674,10 +643,6 @@ Everything below is Claude's view. Nothing has been tried.
 **CLOTHES**
 17. Does he want extra villagers at all, and which first: a market seller, a countrywoman with a basket, or a better-dressed townswoman?
 
-**NEWCOMER**
-24. (Answered by his go: now, before WHY shows on the screen.)
-25. Is there someone who has never seen Borgo who could try it while he watches?
-
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -700,5 +665,3 @@ Everything below is Claude's view. Nothing has been tried.
 - 28 Dec, 10:54 pm. PLACE, STEPS, BREAK, HANDCART and the unseen half of WHY: "Add anything that has enough information onto the end of code's run sheet for tonight." They are in Part W of the running list.
 - 28 Dec, 10:55 pm. NOW: "No to the Deliver Now button."
 - 28 Dec, 10:56 pm. WEATHER: "Add to the next repo weather and rain and to discuss." ORCHARDS: his idea, word for word in that part.
-- 30 Dec, 12:01 am. NEWCOMER: "Yes please", when asked whether to put it on this sheet as something to talk over.
-- 30 Dec, 12:16 am. NEWCOMER: "Move NEWCOMER to approved list". It is NEW1 on the running list.

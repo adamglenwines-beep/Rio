@@ -14,7 +14,6 @@ static var cfg := {}
 static var _maps := {}                    # island's place in Island.isles -> {"n", "h" (the ground as shown), "hs", "slope", "cls", "shares", "hill": the classes of the bare hill, "built": what is built on it, "half": boxes of it not worked in yet, "seen": as what stood it was last looked at, "new": where it changed since the shading was drawn}
 
 static var _jobs := {}                    # tool stops: island's place -> {"id": its task, "M": what it is working out}: the bare hill, beside the game
-static var _stop := false                 # settle(): break it off
 
 static var on: bool:
 	get:
@@ -46,16 +45,6 @@ static func ahead() -> void:
 		_jobs[i] = {"M": M, "id": WorkerThreadPool.add_task(func() -> void:
 			_work_out(i, M, Rect2i(0, 0, M.n, M.n), {})
 			M.hill = M.cls, false, "cart roads")}
-
-
-## The town goes (the game closes, a saved game is opened): what another processor is still working out is broken off and forgotten; it begins anew when it is wanted. At most a row more is worked out.
-## (29 Dec 2026: v1.552 left it running, and then never ended when it was closed; see main.gd _exit_tree.)
-static func settle() -> void:
-	_stop = true
-	for i in _jobs:
-		WorkerThreadPool.wait_for_task_completion(_jobs[i].id)
-	_jobs = {}
-	_stop = false
 
 
 ## Is the bare hill of this island there, so that map() need not wait for it?
@@ -240,8 +229,6 @@ static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) ->
 		var tmp := PackedFloat32Array()
 		tmp.resize(m * m)
 		for row in m:                                             # the box, along the rows ...
-			if _stop:
-				return
 			var base := row * m
 			for c in m:
 				var sum := 0.0
@@ -249,8 +236,6 @@ static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) ->
 					sum += h[base + clampi(c + d, 0, m - 1)]
 				tmp[base + c] = sum / k
 		for row in m:                                             # ... then down the columns (the edge is repeated outwards)
-			if _stop:
-				return
 			for c in m:
 				var sum := 0.0
 				for d in range(-r, r + 1):
@@ -286,8 +271,6 @@ static func _work_out(i: int, M: Dictionary, box: Rect2i, raised: Dictionary) ->
 	var count: Array = M.count
 	var b := box.grow(r + 1).intersection(whole)
 	for row in range(b.position.y, b.end.y):
-		if _stop:
-			return
 		var r0 := maxi(row - 1, 0)
 		var r1 := mini(row + 1, m - 1)
 		for c in range(b.position.x, b.end.x):
