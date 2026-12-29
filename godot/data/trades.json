@@ -346,6 +346,7 @@
   "wood": {
    "need": "fuel",
    "from": "the wood store",
+   "place": "wood store",
    "keeps_days": -1
   },
   "shellfish": {
