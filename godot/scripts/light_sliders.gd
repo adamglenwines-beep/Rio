@@ -67,6 +67,8 @@ func _into_test_tools() -> void:
 	page.move_child(before_btn, 1)
 	_to_before(LightSet.before)
 	u.test_window.visibility_changed.connect(_one_of_two)
+	if main.field.feast != null:                               # FEAST1
+		main.field.feast.put_button(page, 2)
 
 
 ## LIGHT1: the light of before 30 December, or today's. Whatever he does with the sliders takes him back to today's.

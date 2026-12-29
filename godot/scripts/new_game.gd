@@ -113,6 +113,8 @@ static func strip(f: PlotField) -> void:
 		f.deliver_view.forget()
 	if f.one_day != null:                                     # DAY1
 		f.one_day.forget()
+	if f.feast != null:                                       # FEAST1
+		f.feast.forget()
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
