@@ -14,6 +14,7 @@ var f: PlotField
 var picture := {}                         # what the view paints from: {"box": Rect2, "w", "h", "bytes"}
 var version := 0                          # goes up with each new picture
 var ms := 0.0                             # what the last one cost, all its pieces together
+var dearest := {}                         # the longest piece of each sort of work, ms
 var _for := 0                             # what the picture was worked out from
 var _hooks_for := 0                       # and what the ways on to the lanes were
 var _hooks := {}                          # cell -> [as a house there asks, as the towns are told apart]
@@ -92,10 +93,15 @@ func look(until: int) -> void:
 			_begin(now)
 	while not _do.is_empty() and Time.get_ticks_usec() < until:
 		var t := Time.get_ticks_usec()
+		var _fn := FreezeLog.now()
+		var what := str((_do[0] as Callable).get_method())
 		if (_do[0] as Callable).call():
 			_do.pop_front()
 			_i = 0
-		ms += (Time.get_ticks_usec() - t) / 1000.0
+		FreezeLog.fine("the wells' ground: " + what, _fn)
+		var took := (Time.get_ticks_usec() - t) / 1000.0
+		ms += took
+		dearest[what] = maxf(took, float(dearest.get(what, 0.0)))
 
 
 func busy() -> bool:
@@ -118,6 +124,7 @@ func _begin(now: int) -> void:
 	_want = now
 	_i = 0
 	ms = 0.0
+	dearest = {}
 	var key: int = f.walk_facts().walk_key
 	if key != _hooks_for:
 		_hooks_for = key
@@ -349,8 +356,9 @@ func _find_places() -> bool:
 		if V.is_empty() or WaterLine.in_reach(float(V.well)) or is_inf(float(V.well)) and is_inf(float(V.food)):
 			continue
 		var H := _homes_of(c, int(V.town))
-		V["worth"] = "room" if int(H[0]) == 0 else "food" if int(H[1]) * 2 < int(H[0]) else ""
-		V["fits"] = int(H[0]) > 0 and fits(Vector2(c) * cell)
+		var far := int(H[1]) * 2 < int(H[0]) if int(H[0]) > 0 else float(V.food) > food_reach()
+		V["worth"] = "food" if far else "room" if int(H[0]) == 0 else ""
+		V["fits"] = str(V.worth) != "room" and fits(Vector2(c) * cell)
 	f.place_face = face
 	f._face_spot = face_at
 	return done
