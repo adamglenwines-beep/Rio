@@ -1,5 +1,5 @@
-AT='/home/user/wt/guide1'
-DATA=''
-LIMIT=3540
+AT='/home/user/wt/book3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-book3'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3500' '/tmp/claude-0/s/694582732614/scratchpad/guide1/f3.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/guide1/vary.sh' 'fresh' 'walk' 'come')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/book3/seq3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/book3/seq.sh' '--rendering-driver' 'vulkan')
