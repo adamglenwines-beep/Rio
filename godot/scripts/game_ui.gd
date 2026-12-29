@@ -131,16 +131,13 @@ static func panel_style(border := false) -> StyleBoxFlat:
 
 static func style_label(l: Label, kind := "text") -> Label:
 	ready()
-	l.begin_bulk_theme_override()                              # (tool stops: one change of looks, not one after the other: each has the words set again)
 	l.add_theme_color_override("font_color", col(kind if kind != "big" else "heading"))
 	l.add_theme_font_size_override("font_size", int(cfg.sizes[kind if cfg.sizes.has(kind) else "text"]))
-	l.end_bulk_theme_override()
 	return l
 
 
 static func style_button(b: Button, chosen := false) -> Button:
 	ready()
-	b.begin_bulk_theme_override()
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = col("raised_hover" if state == "hover" or state == "pressed" else "raised")
@@ -158,7 +155,6 @@ static func style_button(b: Button, chosen := false) -> Button:
 	b.add_theme_color_override("font_pressed_color", col("heading"))
 	b.add_theme_color_override("font_disabled_color", col("quiet"))
 	b.add_theme_font_size_override("font_size", int(cfg.sizes.text))
-	b.end_bulk_theme_override()
 	b.focus_mode = Control.FOCUS_NONE
 	return b
 
@@ -517,10 +513,6 @@ func _ask_leave(title: String, then: String, slot: String, go: Callable) -> void
 			n += 1
 		if n == 0:
 			field.save_game(to)
-			SaveGame.settle()                                     # (this town is about to go: only when it is written down)
-			if SaveGame.failed:
-				field._save_said(SaveGame.done())
-				return
 		if n <= 1:
 			go.call())
 

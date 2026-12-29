@@ -1115,14 +1115,10 @@ func _draw_life() -> void:
 	marks.sweep("life", life_props)
 
 
-var _houses_aside := {}                          # tool stops: key -> [the house, what it was built from]: the houses while the boxes are shown. To take 80 of them away and build them again was a stop at every press
-
-
 func _sync_houses() -> void:
 	var me := pace.begin("houses")
 	var want := {}
 	for h in plots.houses:
-		h.key = h.get_or_add("plain_key", h.key)                # (tool stops: the same houses drawn a second time: the label begins anew, or all of them would be built again)
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
 			h.key = "%s l%d y%.2f" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y)]
 			want[h.key] = h
@@ -1146,22 +1142,6 @@ func _sync_houses() -> void:
 		want[h.key] = h
 	if hill and show_houses and _bases_sig != _bases_key():          # H2
 		_draw_bases()
-	if not show_houses and pace.over() and await pace.gone("houses", me):
-		return
-	if show_houses and not _houses_aside.is_empty():                  # tool stops: back from the boxes: the houses that are as they were stand again at once
-		for key in _houses_aside:
-			if house_nodes.has(key):
-				(_houses_aside[key][0] as Node).queue_free()
-				continue
-			house_nodes[key] = _houses_aside[key][0]
-			(house_nodes[key] as Node3D).visible = true
-			if _houses_aside[key][1] != null:
-				house_drawn[key] = _houses_aside[key][1]
-			if want.has(key):
-				if not want[key].has("cottage"):
-					window_facts(want[key], key)
-				_house_stage(want[key], key)
-		_houses_aside = {}
 	var fresh := {}                                            # key -> [the house, its spec, avoid]: built unseen, a few in each picture; what stood there stands until all are ready
 	for key in want if show_houses else {}:
 		if house_nodes.has(key):
@@ -1186,11 +1166,7 @@ func _sync_houses() -> void:
 		(fresh[key][0] as Node3D).visible = false
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
-			if want.has(key) and not Pace.old and not _houses_aside.has(key):      # (only the boxes are shown: it waits unseen)
-				_houses_aside[key] = [house_nodes[key], house_drawn.get(key)]
-				(house_nodes[key] as Node3D).visible = false
-			else:
-				house_nodes[key].queue_free()
+			house_nodes[key].queue_free()
 			house_nodes.erase(key)
 			house_drawn.erase(key)
 	_drop_sites()

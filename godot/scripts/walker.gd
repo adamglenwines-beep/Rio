@@ -52,6 +52,7 @@ var where := Transform3D.IDENTITY
 var f := 0
 var on_ := 0.0
 var off2 := 0.0                            # how far from the eye, squared
+var led := false                           # DAY1: the camera goes with this one: asked and drawn in every picture, wherever the camera looked a moment ago
 var hidden := false                        # the camera does not see it
 var every := 1
 var no := 0
@@ -115,6 +116,9 @@ func goes_to(s: float, back_: bool, still_: bool) -> void:
 	var room := room_back if back_ else room_out
 	if not room.is_empty():
 		by = minf(by, lerpf(room[i - 1], room[i], u))
+		if by < 0.0:                                           # (PAIR1: who walks on the other side of the middle, beside somebody)
+			var other := room_out if back_ else room_back
+			by = maxf(by, -lerpf(other[i - 1], other[i], u))
 	var e := dir if dir != Vector2.ZERO else Vector2(0, 1)
 	var b: Basis
 	if folk:
