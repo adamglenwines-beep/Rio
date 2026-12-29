@@ -62,7 +62,6 @@ var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
 var _net := PackedInt32Array()        # R3: per point, which separate network of lanes (and paving) it belongs to
 var _inner := PackedInt32Array()       # R1: the points of ramps between their head and their foot: nobody steps on or off there (_pz -2)
-var _banks := []                        # ST2: the player's stairs from a road: [head, foot, height at the head, how near]: beside them nobody climbs the bank
 var _ramped := []                       # R2: the outlines of ramps on open ground: nobody goes through one from the side, on the way from a lane or a door
 var _tips := PackedInt32Array()        # R1: their heads and feet: stepped on to only from about their own height (_pz -3), never from the quay below a head
 var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving it stands on (-1: a lane point)
@@ -73,7 +72,6 @@ static var level_at := Callable()     # W1: (Vector2) -> the height somebody the
 # P1: nobody wades through deep water, over the side of a deck or through a dockhouse (scripts/foot_ways.gd). Set by the game, unset in most tests.
 static var dry := Callable()          # (Vector2, Vector2) -> can one go straight from here to there?
 static var deck_at := Callable()      # (Vector2) -> the height of the planks under it, -INF where there are none
-const StairRound := preload("res://scripts/stair_round.gd")      # (ST3)
 static var round_it := Callable()     # (spot, its height, spot, its height) -> [the way round: PackedVector2Array, its effort] or []
 static var clear := Callable()        # (Vector2, Vector2) -> does the straight way go through no house or building?
 static var beside := Callable()       # (Vector2) -> the nearest dry spot to somebody who stands in the water; else the spot itself
@@ -194,11 +192,10 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 		_inner = _lanes_only[4]
 		_tips = _lanes_only[5]
 		_ramped = _lanes_only[6]
-		_banks = _lanes_only[7]
 	else:
 		_join_lanes(lanes)
 		if graph_keep:
-			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner, _tips, _ramped, _banks]
+			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb), _inner, _tips, _ramped]
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
@@ -472,12 +469,7 @@ func _join_lanes(lanes: Array) -> void:
 	_inner = PackedInt32Array()
 	_tips = PackedInt32Array()
 	_ramped = []
-	_banks = []
 	for L in lanes:
-		if L.has("bank"):                                             # ST2
-			_banks.append(L.bank)
-		for q in L.get("walls", []):
-			_ramped.append([Quay.box_of(q), q])
 		if L.has("shape"):
 			var box := Rect2(L.shape[0], Vector2.ZERO)
 			for q in L.shape:
@@ -510,7 +502,7 @@ func _join_lanes(lanes: Array) -> void:
 				g = 0.0 if L.ramp[i - 1] == 1 else minf(g, absf(_y[first + i] - _y[first + i - 1]) / maxf(cum[i] - cum[i - 1], 0.01))
 			if L.has("cut") and (L.cut[i - 1] == 1 or L.cut[i] == 1):      # R2: that piece of it lies under a ramp
 				continue
-			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g, StairRound.metre(pts[i - 1], pts[i]) if L.has("steps") else 1.0)   # carts plan D1: a cart road has no steps anywhere
+			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
 		if L.has("cut"):
 			for i in pts.size():
 				if L.cut[i] == 1:
@@ -547,8 +539,6 @@ func _join_lanes(lanes: Array) -> void:
 						var foot := int(ends.get(i, 1)) == 2 or int(ends.get(j, 1)) == 2   # (R2: on open ground: joined to a lane a little higher or lower too, by its slope)
 						if not ends.is_empty() and (ends.has(i) or ends.has(j)) and (int(ends.get(i, 1)) < 0 or int(ends.get(j, 1)) < 0 or absf(_y[i] - _y[j]) > (foot_up if foot else tip)):
 							continue                                       # R1: a ramp is joined at its head and its foot, at their height, and nowhere between
-						if foot and not _banks.is_empty() and over_bank(_p[i], _y[i], j):
-							continue                                       # (ST2)
 						var g := -1.0
 						if foot and absf(_y[i] - _y[j]) > tip:
 							g = absf(_y[i] - _y[j]) / maxf(0.01, _p[i].distance_to(_p[j]))
@@ -561,23 +551,6 @@ func _join_lanes(lanes: Array) -> void:
 func through_ramp(a: Vector2, b: Vector2) -> bool:
 	for R in _ramped:
 		if (R[0] as Rect2).intersects(Rect2(a, Vector2.ZERO).expand(b), true) and RampGround.crosses(R[1], a, b):
-			return true
-	return false
-
-
-## ST2: from a spot by the foot of the player's stairs to the road at their head, or the other way round, and not by the stairs: up the bank or the wall beside them. Nobody does that.
-func over_bank(at: Vector2, y: float, i: int) -> bool:
-	return up_bank(at, y, _p[i], _y[i])
-
-
-func up_bank(at: Vector2, y: float, to: Vector2, to_y: float) -> bool:
-	if absf(y - to_y) <= float(cfg.effort.ramp_ends):
-		return false
-	for B in _banks:
-		var up := absf(y - float(B[2])) < absf(to_y - float(B[2]))      # (which of the two stands on the road)
-		var hi := at if up else to
-		var lo := to if up else at
-		if (absf((y if up else to_y) - float(B[2])) < 0.6 or absf(y - to_y) > 0.6) and hi.distance_to(B[0]) < float(B[3]) and lo.distance_to(B[1]) < float(B[3]):
 			return true
 	return false
 
@@ -640,8 +613,8 @@ func _lane_y(first: int, cum: PackedFloat32Array, s: float) -> float:
 	return lerpf(_y[first + i - 1], _y[first + i], t)
 
 
-func _link(a: int, b: int, slope: float, metre := 1.0) -> void:
-	var e := effort(_p[a], _y[a], _p[b], _y[b], metre)
+func _link(a: int, b: int, slope: float) -> void:
+	var e := effort(_p[a], _y[a], _p[b], _y[b])
 	_nb[a][0].append(b)
 	_nb[a][1].append(e)
 	_nb[a][2].append(slope)
@@ -720,7 +693,7 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 		if i >= pier0 and i < pier1:
 			net = -1 - net
 		if not best.has(net) or e < best[net][1]:
-			if not _ramped.is_empty() and through_ramp(at, _p[i]) or not _banks.is_empty() and over_bank(at, y, i):
+			if not _ramped.is_empty() and through_ramp(at, _p[i]):
 				if not past.has(net) or e < past[net][1]:
 					past[net] = [i, e]
 				continue
@@ -867,7 +840,7 @@ func _steps_on(at: Vector2, y: float, k: int) -> bool:
 	if G.has(at):
 		return true
 	var q := G.onto(at)
-	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q)) and (_ramped.is_empty() or not through_ramp(at, q))   # (ST2: nor through the side of stairs)
+	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q))
 
 
 ## KA9: a building on a quay, by its middle: [its middle, the spot before its door, the door, its outline], or []. One goes to its door, not to the nearest wall.

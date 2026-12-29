@@ -319,8 +319,6 @@ func shorter(a: Vector2, b: Vector2, way: PackedVector2Array) -> PackedVector2Ar
 	if PlotField.land != "island" or d > float(S.most) or Island.coast(a.x, a.y) > float(S.coast) or Island.coast(b.x, b.y) > float(S.coast):
 		return way
 	var hh := f.households
-	if not hh._banks.is_empty() and hh.up_bank(a, f.walk_y(a), b, f.walk_y(b)):      # (ST2: not up the bank beside the player's stairs)
-		return way
 	var by_lanes := maxf(Track.effort_of(way, heights(way)), Households.over(hh.tree_from(a, hh.y_of(a))[0], hh.own_hooks(hh.hooks(b, hh.y_of(b)), b)))   # (as they chose it: every metre off the lanes counts double there too)
 	if d * float(cfg.round.metre) >= by_lanes or _on_deck(a) and not _on_ramp(a):
 		return way
@@ -1512,11 +1510,7 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 			var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(ang) * (Towns.rim(s.at, ang) - float(F.paving))
 			if q.distance_to(at) <= reach:
 				goals.append([q, float(s.pad_y) + 0.05 if s.has("pad_y") else f.stand_height(q), 0.0])
-	var his := []                                               # ST3: nor through the player's stairs, but to their foot
-	for S in f.stairs().on_ground():
-		if S.has("parts") and (S.top as Vector2).distance_to(at) < reach + 20.0:
-			his.append_array(f.stairs().shapes(S, -0.1).slice(0, -1))
-	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen, f.ramps().drawn_key(), his])
+	var key := hash([L.at, L.dir, goals, f.houses_near(at, reach + 20.0), _seen, f.ramps().drawn_key()])
 	if _kept.has(at) and int(_kept[at][0]) == key:
 		return _kept[at][1]
 	var solid := []
@@ -1528,16 +1522,8 @@ func _foot(L: Dictionary, others: Array, deck: float) -> Dictionary:
 	for r in f.ramps().on_ground():                            # R2: and round a ramp, not through it
 		if (r.top as Vector2).distance_to(at) < reach + 20.0:
 			solid.append([_box(Ramps.shape(r), float(F.keep) - 0.2), Ramps.shape(r)])
-	for q: PackedVector2Array in his:
-		solid.append([_box(q, float(F.keep)), q])
-	var pads := []                                              # (and where his stairs stand close to a raised piazza, not over the piazza and down its wall to their foot: it is the bare hill that is looked at here)
-	for s in f.services if not his.is_empty() else []:
-		if s.has("pad_y") and (s.at as Vector2).distance_to(at) < reach + 40.0:
-			var poly: PackedVector2Array = f.pad_of(s.at, float(s.pad_y)).get("poly", PackedVector2Array())
-			if poly.size() > 2:
-				pads.append([_box(poly, 0.3), poly, float(s.pad_y) - float(cfg.round.step)])
 	var keep := float(F.keep)
-	var blocked := func(p: Vector2) -> bool: return _in_walls(p, solid, keep) or pads.any(func(D): return (D[0] as Rect2).has_point(p) and _ground(p) < float(D[2]) and Geometry2D.is_point_in_polygon(p, D[1]))
+	var blocked := func(p: Vector2) -> bool: return _in_walls(p, solid, keep)
 	var foot := at - (L.dir as Vector2) * float(cfg.deck.shoulder)
 	var out := {}
 	var r := over_ground(foot, goals, reach, blocked, -1, float(F.low)) if not goals.is_empty() else {}
