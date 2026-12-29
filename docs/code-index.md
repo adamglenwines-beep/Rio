@@ -4475,41 +4475,41 @@ godot/scripts/look.gd:227 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-70.5 KB, 1447 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+70.7 KB, 1448 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
-godot/scripts/main.gd:227 func play(file: String) -> Object
-godot/scripts/main.gd:236 func _tex(name: String) -> Texture2D
-godot/scripts/main.gd:242 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
-godot/scripts/main.gd:271 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
-godot/scripts/main.gd:283 func _set_parallax(mode: int) -> void
-godot/scripts/main.gd:289 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
-godot/scripts/main.gd:305 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
-godot/scripts/main.gd:318 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
-godot/scripts/main.gd:382 func _plot_field(wall_shader: Shader) -> void
-godot/scripts/main.gd:649 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
-godot/scripts/main.gd:668 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
-godot/scripts/main.gd:677 func _materials() -> void
-godot/scripts/main.gd:737 func _environment() -> void
-godot/scripts/main.gd:806 func _rock_fill(day: float) -> void
-godot/scripts/main.gd:821 func _shadow_reach() -> void
-godot/scripts/main.gd:840 func _apply_time() -> void
-godot/scripts/main.gd:945 func _sky_paint() -> void
-godot/scripts/main.gd:958 func _sky_seen() -> bool
-godot/scripts/main.gd:967 func _corner_shade() -> void
-godot/scripts/main.gd:980 func _rebuild() -> void
-godot/scripts/main.gd:988 func _set_time(h: float) -> void
-godot/scripts/main.gd:993 func _process(delta: float) -> void
-godot/scripts/main.gd:1037 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:1050 func _apply_lighting() -> void
-godot/scripts/main.gd:1078 func _say_switches() -> void
-godot/scripts/main.gd:1085 func _ui() -> void
-godot/scripts/main.gd:1338 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:1379 func _palette_env() -> void
-godot/scripts/main.gd:1400 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:1408 func _palette_sky() -> void
-godot/scripts/main.gd:1426 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1441 func _exit_tree() -> void
+godot/scripts/main.gd:228 func play(file: String) -> Object
+godot/scripts/main.gd:237 func _tex(name: String) -> Texture2D
+godot/scripts/main.gd:243 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
+godot/scripts/main.gd:272 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
+godot/scripts/main.gd:284 func _set_parallax(mode: int) -> void
+godot/scripts/main.gd:290 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
+godot/scripts/main.gd:306 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
+godot/scripts/main.gd:319 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
+godot/scripts/main.gd:383 func _plot_field(wall_shader: Shader) -> void
+godot/scripts/main.gd:650 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
+godot/scripts/main.gd:669 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
+godot/scripts/main.gd:678 func _materials() -> void
+godot/scripts/main.gd:738 func _environment() -> void
+godot/scripts/main.gd:807 func _rock_fill(day: float) -> void
+godot/scripts/main.gd:822 func _shadow_reach() -> void
+godot/scripts/main.gd:841 func _apply_time() -> void
+godot/scripts/main.gd:946 func _sky_paint() -> void
+godot/scripts/main.gd:959 func _sky_seen() -> bool
+godot/scripts/main.gd:968 func _corner_shade() -> void
+godot/scripts/main.gd:981 func _rebuild() -> void
+godot/scripts/main.gd:989 func _set_time(h: float) -> void
+godot/scripts/main.gd:994 func _process(delta: float) -> void
+godot/scripts/main.gd:1038 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:1051 func _apply_lighting() -> void
+godot/scripts/main.gd:1079 func _say_switches() -> void
+godot/scripts/main.gd:1086 func _ui() -> void
+godot/scripts/main.gd:1339 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:1380 func _palette_env() -> void
+godot/scripts/main.gd:1401 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:1409 func _palette_sky() -> void
+godot/scripts/main.gd:1427 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:1442 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
@@ -6553,6 +6553,79 @@ godot/scripts/sea_beds.gd:33 static func numbers(m: ShaderMaterial, water: Dicti
 godot/scripts/sea_beds.gd:78 static func plans(w: int, h: int) -> ImageTexture
 godot/scripts/sea_beds.gd:100 static func ways(w: int, h: int) -> ImageTexture
 godot/scripts/sea_beds.gd:123 static func nets() -> Texture2DArray
+```
+
+## godot/scripts/sea_chart_rules.gd
+6.1 KB, 154 lines. CHART1 (29 Dec 2026): the rules of the old sea chart that the picture becomes when he zooms far out: when it is there, which drawing a town
+```
+godot/scripts/sea_chart_rules.gd:9 static func ready() -> void
+godot/scripts/sea_chart_rules.gd:16 static func wanted(dist: float, now: bool, free: bool) -> bool
+godot/scripts/sea_chart_rules.gd:22 static func needs_ground(f) -> String
+godot/scripts/sea_chart_rules.gd:41 static func stage(houses: int) -> int
+godot/scripts/sea_chart_rules.gd:51 static func soft(share: float) -> float
+godot/scripts/sea_chart_rules.gd:57 static func boats(lists: Dictionary) -> Array
+godot/scripts/sea_chart_rules.gd:75 static func apart(list: Array, metres: float, kept := {}) -> Array
+godot/scripts/sea_chart_rules.gd:95 static func in_harbour(list: Array, tid: int) -> Array
+godot/scripts/sea_chart_rules.gd:104 static func card(b: Dictionary, names: Dictionary) -> Dictionary
+godot/scripts/sea_chart_rules.gd:125 static func seen_from(yaw: float, right: float, down: float) -> Vector2
+godot/scripts/sea_chart_rules.gd:130 static func to_right(step: Vector2, yaw: float, before: bool) -> bool
+godot/scripts/sea_chart_rules.gd:136 static func winds(from: Vector2, rect: Rect2) -> Array
+```
+
+## godot/scripts/sea_chart_view.gd
+34.5 KB, 933 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
+```
+godot/scripts/sea_chart_view.gd:56 static func start(main_, field_) -> void
+godot/scripts/sea_chart_view.gd:70 static func can(yes: bool) -> void
+godot/scripts/sea_chart_view.gd:74 func _init() -> void
+godot/scripts/sea_chart_view.gd:80 func _ready() -> void
+godot/scripts/sea_chart_view.gd:86 func _exit_tree() -> void
+godot/scripts/sea_chart_view.gd:92 func graphics_changed(_what: Array) -> void
+godot/scripts/sea_chart_view.gd:97 func _bare(yes: bool) -> void
+godot/scripts/sea_chart_view.gd:106 func _process(_delta: float) -> void
+godot/scripts/sea_chart_view.gd:160 func _night() -> float
+godot/scripts/sea_chart_view.gd:164 func _shut() -> void
+godot/scripts/sea_chart_view.gd:170 func _cursor(hand: bool) -> void
+godot/scripts/sea_chart_view.gd:178 static func _c(a: Array) -> Color
+godot/scripts/sea_chart_view.gd:182 static func _v(a: Array) -> Vector3
+godot/scripts/sea_chart_view.gd:186 func _rect() -> Rect2
+godot/scripts/sea_chart_view.gd:191 func _font(which: String, spaced := 0) -> Font
+godot/scripts/sea_chart_view.gd:201 func _mat(shader: String, over_: int, more := {}) -> ShaderMaterial
+godot/scripts/sea_chart_view.gd:216 func _put(mesh: Mesh, mat: Material, at := Vector2.ZERO) -> MeshInstance3D
+godot/scripts/sea_chart_view.gd:226 func _flat(w: float, h: float) -> PlaneMesh
+godot/scripts/sea_chart_view.gd:232 func _build() -> void
+godot/scripts/sea_chart_view.gd:284 func _dots() -> Dictionary
+godot/scripts/sea_chart_view.gd:290 func _signs(picture: String, cells: Vector2, foot: Vector2, over_: int) -> MultiMesh
+godot/scripts/sea_chart_view.gd:306 static func lines_mesh(list: Array) -> ArrayMesh
+godot/scripts/sea_chart_view.gd:340 func _winds() -> void
+godot/scripts/sea_chart_view.gd:357 func _isle(i: int) -> void
+godot/scripts/sea_chart_view.gd:380 func _label(text: String, font: String, high: float, over_: int, spaced := 0) -> Label3D
+godot/scripts/sea_chart_view.gd:400 func _waves() -> void
+godot/scripts/sea_chart_view.gd:427 static func _at(p: Vector2, size: Vector2) -> Transform3D
+godot/scripts/sea_chart_view.gd:432 func _ornaments() -> void
+godot/scripts/sea_chart_view.gd:471 func _lay(l: Label3D, at: Vector2, yaw: float, tall: float) -> void
+godot/scripts/sea_chart_view.gd:476 func _tall() -> float
+godot/scripts/sea_chart_view.gd:480 func _turn() -> void
+godot/scripts/sea_chart_view.gd:510 func _wide(l: Label3D) -> float
+godot/scripts/sea_chart_view.gd:515 func _place_names() -> void
+godot/scripts/sea_chart_view.gd:557 func _best(c: Vector2, tries: Array, size: Vector2, taken: Array, r: Vector2, d: Vector2) -> Vector2
+godot/scripts/sea_chart_view.gd:581 func _see_towns() -> void
+godot/scripts/sea_chart_view.gd:626 func _paint_towns() -> void
+godot/scripts/sea_chart_view.gd:636 func _see_boats() -> void
+godot/scripts/sea_chart_view.gd:670 func _ship(id: String, b: Dictionary, at: Vector2, sea: bool) -> void
+godot/scripts/sea_chart_view.gd:684 func _off_quay(p: Vector2) -> Array
+godot/scripts/sea_chart_view.gd:694 func _sail(dt: float) -> void
+godot/scripts/sea_chart_view.gd:717 func _see_routes() -> void
+godot/scripts/sea_chart_view.gd:748 static func soft_line(way: PackedVector2Array) -> PackedVector2Array
+godot/scripts/sea_chart_view.gd:767 func _build_slip() -> void
+godot/scripts/sea_chart_view.gd:788 func _slip_line(to: Control, text: String, size: int, font := "Iit") -> void
+godot/scripts/sea_chart_view.gd:799 func _slip_place() -> void
+godot/scripts/sea_chart_view.gd:841 func _spot(pos: Vector2) -> Vector2
+godot/scripts/sea_chart_view.gd:851 func at_mouse(pos: Vector2) -> String
+godot/scripts/sea_chart_view.gd:882 func _unhandled_input(e: InputEvent) -> void
+godot/scripts/sea_chart_view.gd:901 func click(what: String) -> void
+godot/scripts/sea_chart_view.gd:911 func fly_to(at: Vector2) -> void
+godot/scripts/sea_chart_view.gd:917 func _fly(dt: float) -> void
 ```
 
 ## godot/scripts/sea_lanes.gd
