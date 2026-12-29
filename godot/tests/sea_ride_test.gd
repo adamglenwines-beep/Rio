@@ -1,7 +1,9 @@
 extends SceneTree
 ## FPS2 (29 Dec 2026): the quick sums for many boats (Sea._ride_on) say what the water under them really does: at least as near to it as height_at() (three steps) is.
 var bad := 0
+var asked := 0
 func ok(yes: bool, what: String) -> void:
+	asked += 1
 	print(("  ok   " if yes else "  BAD  ") + what)
 	bad += 0 if yes else 1
 
@@ -72,5 +74,5 @@ func _initialize() -> void:
 				n += 1
 		print("  %d pictures a second: lift off by %.4f m at most (three steps: %.4f), usually %.4f (%.4f); lean off by %.2f degrees at most (three steps: %.2f)" % [fps, worst[0], worst[1], sums[0] / n, sums[1] / n, rad_to_deg(worst[2]), rad_to_deg(worst[3])])
 		ok(worst[0] < 0.03 and rad_to_deg(worst[2]) < 1.0, "a boat rides the water that is drawn")
-	print("Riding the sea: %s" % ("all well" if bad == 0 else "%d BAD" % bad))
+	print("Sea ride tests: %d checks, %d failed" % [asked, bad])
 	quit(0 if bad == 0 else 1)
