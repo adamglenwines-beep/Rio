@@ -138,7 +138,7 @@ func _begin(tid: int) -> void:
 	_far_isles(V)
 	_vp = SubViewport.new()
 	_vp.name = "WindowEye"
-	_vp.size = Vector2i(int(W[0]), high + 2 * int(C().over))
+	_vp.size = Vector2i(_wide(W), high + 2 * int(C().over))
 	var root := get_viewport()
 	_vp.msaa_3d = root.msaa_3d                                  # (as the game's own picture, so that the card has all its programs ready)
 	_vp.screen_space_aa = root.screen_space_aa
@@ -204,6 +204,12 @@ func _next_band() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_bands.append(null)
 	_k += 1
+
+
+## So many dots wide is each band. The engine lays the sun's shadows round an eye that looks straight ahead, whatever the band; the bands above and below the middle would lose them at their
+## corners (a dark triangle on the sea, 29 Dec 2026). As wide as the whole picture is from corner to corner, every band has them everywhere; what is too much at the sides is cut away.
+static func _wide(W: Array) -> int:
+	return ceili(Vector2(W[0], W[1]).length() * 0.5) * 2 + 16
 
 
 ## Just before the game's picture is painted: the lights are told how far their shadows reach in this view. (This view is painted first; as soon as it is done, _lights gives them back what the player's own has.)
@@ -275,14 +281,17 @@ static func _work(B: Array, size: Vector2i, over: int, good: float, first: Strin
 	out[0] = ""
 	var high := size.y / B.size()
 	var all := PackedByteArray()
+	var wide: int = B[0].size() / (4 * (high + 2 * over))
 	for b: PackedByteArray in B:
-		if b.size() != size.x * (high + 2 * over) * 4:
+		if b.size() != wide * (high + 2 * over) * 4 or wide < size.x:
 			return
-		all.append_array(b.slice(size.x * over * 4, size.x * (over + high) * 4))
+		all.append_array(b.slice(wide * over * 4, wide * (over + high) * 4))
 	if stop[0]:
 		return
-	var im := Image.create_from_data(size.x, high * B.size(), false, Image.FORMAT_RGBA8, all)
+	var im := Image.create_from_data(wide, high * B.size(), false, Image.FORMAT_RGBA8, all)
 	im.convert(Image.FORMAT_RGB8)
+	if wide > size.x:
+		im = im.get_region(Rect2i((wide - size.x) / 2, 0, size.x, size.y))
 	var d := im.save_jpg_to_buffer(good)
 	if stop[0]:
 		return
