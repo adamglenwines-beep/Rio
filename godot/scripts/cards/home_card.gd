@@ -17,7 +17,6 @@ var _said := ""
 var _next := 0.0
 var _shot: SubViewport = null
 var _shot_of := ""
-var _why := {}                          # WHY2: need -> its line (WhyGo.line), for what its families go without; filled when the card is
 
 
 static func C() -> Dictionary:
@@ -65,7 +64,6 @@ func _fill() -> void:
 	fresh(say("plain") if what == "home" else what, str(Towns.book(tid).name) if Towns.on else "", say("level") % int(F.level), f.close_picker)
 	_place_house()
 	var N := HomeFacts.needs(h, id, fams[0]) if not fams.is_empty() else {"market": [], "town": []}
-	_why = _whys()
 	var many: bool = (N.market as Array).size() + (N.town as Array).size() > int(C().many)
 	_picture(many)
 	_families(many)
@@ -273,53 +271,12 @@ func _say_doing(d: Label, i: int) -> void:
 
 # ---- its needs ----
 
-## WHY2: the first cause of every need the lowest family goes without, as one line each.
-func _whys() -> Dictionary:
-	var out := {}
-	if fams.is_empty() or not (fams[0].needs as Dictionary).values().any(func(n): return not bool(n.get("met", false))):
-		return out
-	var facts := WhyFacts.of(f, tid)
-	for need in fams[0].needs:
-		var L := WhyGo.line(f, tid, FirstCause.of(facts, fams[0], str(need)), str(need))
-		if not L.is_empty():
-			out[str(need)] = L
-	return out
-
-
-## The line under a need's name; a click goes to what can mend it. {} = there is none to say.
-func _why_of(r: Dictionary) -> Dictionary:
-	for s in r.slots:
-		if str(s.state) == "not" and _why.has(str(s.need)):
-			return _why[str(s.need)]
-	return {}
-
-
-func _why_line(parent: Control, L: Dictionary) -> void:
-	WhyGo.ready()
-	var to: Dictionary = L.go
-	var b := CardKit.bare(parent, "Why", func() -> void: WhyGo.go(f, to), StyleBoxEmpty.new())
-	b.text = str(L.words) + ("" if to.is_empty() else str(WhyGo.cfg.arrow))
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.y = 20
-	b.add_theme_font_override("font", CardKit.font("500"))
-	b.add_theme_font_size_override("font_size", int(WhyGo.cfg.size))
-	for k in ["font_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
-		b.add_theme_color_override(k, CardKit.col("wait" if not to.is_empty() else "quiet"))
-	b.add_theme_color_override("font_hover_color", CardKit.col("gold" if not to.is_empty() else "quiet"))
-	b.disabled = to.is_empty()
-	b.mouse_filter = Control.MOUSE_FILTER_IGNORE if to.is_empty() else Control.MOUSE_FILTER_STOP
-
-
 func _needs(rows: Array, many: bool) -> void:
 	var m := margin(column, float(S().pad))
 	var v := CardKit.column(m, 0)
 	var pair: HBoxContainer = null
 	for r in rows:
-		var said := _why_of(r)
-		var two: bool = many and (r.slots as Array).size() == 1 and said.is_empty()     # a late house: two needs on a line (WHY2: what it goes without has a line of its own, with the cause under it)
+		var two: bool = many and (r.slots as Array).size() == 1     # a late house: two needs on a line
 		var line: HBoxContainer
 		if two and pair != null:
 			line = pair
@@ -336,15 +293,8 @@ func _needs(rows: Array, many: bool) -> void:
 			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(c)
 		var n := CardKit.row(c, 11)
-		if said.is_empty():
-			CardKit.label(n, str(r.name), 20 if many else 21, "700")
-			CardKit.spacer(n)
-		else:
-			var col := CardKit.column(n, -4)
-			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			col.alignment = BoxContainer.ALIGNMENT_CENTER
-			CardKit.label(col, str(r.name), 20 if many else 21, "700")
-			_why_line(col, said)
+		CardKit.label(n, str(r.name), 20 if many else 21, "700")
+		CardKit.spacer(n)
 		for s in r.slots:
 			var b := CardKit.round_pic(n, "Need_" + str(s.need), str(s.pic), str(s.state), Callable(), str(s.count), int(C().tight.pic) if _tight else 42 if many else 46)
 			b.set_meta(&"state", str(s.state))
@@ -363,16 +313,11 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 	var need := str(s.need)
 	var tone := str({"met": "ink", "low": "wait", "not": "bad"}[str(s.state)])
 	var R := _row_of(need)
-	var L: Dictionary = _why.get(need, {}) if str(s.state) == "not" else {}
-	if str(L.get("cause", "")) == "served":                     # (nothing is wrong: it has it, and the count comes at sunrise)
-		tone = "wait"
 	title(v, str(s.name), tone)
 	if s.good != "":
 		CardKit.fact(v, str(s.pic), say("home"), str(s.count), tone if tone != "ink" else "ink")
 		var T := HomeFacts.town(h)
 		var ate := str((T.get("ate_food", {}) as Dictionary).get("%s/%d" % [id, int(fams[0].floor)], ""))
-		if str(s.state) == "not":                                # (the day's sum may say so of a family that had no meal at sunrise)
-			ate = ""
 		if need == "food":
 			CardKit.fact(v, ate if ate != "" else "", say("today"), HouseFacts.cap(Records.name_of(ate)) if ate != "" else say("never"))
 			if str(R.get("own_catch", "")) != "":
@@ -391,9 +336,7 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 			var e := float(R.home.effort) if R.has("home") and R.home.has("effort") and not is_inf(float(R.home.effort)) else float(P.effort)
 			words(v, say("walk") % [roundi(e), roundi(float(P.most))], "quiet" if e <= float(P.most) else "bad")
 		_arc(P.at, say("metres") % far if far >= 0 else say("no_way"), str(s.state) == "not")
-	if not L.is_empty():
-		words(v, str(L.words), "bad" if tone == "bad" else "wait").name = "Because"
-	elif why != "" and str(s.state) == "not":
+	if why != "" and str(s.state) == "not":
 		words(v, NewTime.weekly(HouseFacts.cap(why)), "bad")
 	if bool((Households.cfg.needs.get(need, {}) as Dictionary).get("apart", false)):   # O16: what it is for: no poorer without it, but the rent and the next level
 		var less := int((Coin.cfg.rent.get("without", {}) as Dictionary).get(need, 0))
@@ -401,14 +344,7 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 			words(v, say("less_rent") % less, "quiet" if str(s.state) != "not" else "wait").name = "LessRent"
 		if int(F.level) < Households.top_level():
 			words(v, say("stays") % (int(F.level) + 1), "quiet" if str(s.state) != "not" else "wait").name = "NeededFor"
-	if (L.get("go", {}) as Dictionary).is_empty():
-		_build_button(v, need)
-	else:                                                       # WHY2: the button that belongs to the cause
-		_go_button(v, L.go)
-
-
-func _go_button(v: VBoxContainer, to: Dictionary) -> void:
-	CardKit.bar(margin(v, 0.0, 6.0), "Build_" + str(to.kind) if str(to.do) == "place" else "GoThere", WhyGo.button(to), "gold", func() -> void: WhyGo.go(f, to), 42).add_theme_font_size_override("font_size", 19)
+	_build_button(v, need)
 
 
 func _arc(at: Vector2, text: String, bad := false) -> void:
@@ -421,7 +357,9 @@ func _build_button(v: VBoxContainer, need: String) -> void:
 	if k == "":
 		return
 	var b := CardKit.bar(margin(v, 0.0, 6.0), "Build_" + k, say("build") % HomeFacts.plain(str(Households.cfg.services[k].name)), "gold", func() -> void:
-		WhyGo.go(f, {"do": "place", "kind": k, "at": null}), 42)
+		f.close_picker()
+		f.place_kind = k
+		f.set_tool("place"), 42)
 	b.add_theme_font_size_override("font_size", 19)
 
 
@@ -462,27 +400,9 @@ func _upgrade() -> void:
 		b.set_meta(&"ready", ready)
 		var i := CardKit.picture(b, CardKit.mark("up_house", "white" if ready else "off", 28), 28)
 		i.position = Vector2(12, 10)
-		if not ready:
-			_missing(b)
 		b.disabled = false                                          # (a dark one opens the box too)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ready else Control.CURSOR_ARROW
 		point(b, "up", _up_box, 0.0, not ready)
-
-
-## WHY2: on the dark bar, at its right: the pictures of what is missing.
-func _missing(b: Button) -> void:
-	var row := CardKit.row(b, 4)
-	row.name = "Missing"
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE, 10)
-	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	row.alignment = BoxContainer.ALIGNMENT_END
-	for r in HomeFacts.price(f, h, F, fams):
-		if int(r.have) < int(r.need) and row.get_child_count() < 4:
-			CardKit.picture(row, str(r.pic), 30)
-	if row.get_child_count() > 0:
-		CardKit.picture(row, CardKit.mark("cross", "bad", 18), 18)
-		row.move_child(row.get_child(-1), 0)
 
 
 func _approve() -> void:
@@ -503,13 +423,6 @@ func _up_box(v: VBoxContainer) -> void:
 	for r in rows:
 		if str(r.get("tip", "")) != "":
 			words(v, str(r.tip), "bad")
-	for r in rows:                                              # WHY2: a material that nobody here makes: where it is to come from
-		if int(r.have) < int(r.need) and str(r.key) in ["stone", "wood", "lime", "tiles", "slate"]:
-			var to := WhyGo.material(f, tid, str(r.key))
-			if not to.is_empty() and str(to.do) != "at":
-				words(v, str(WhyGo.cfg.materials.none).replace("{good}", Records.name_of(str(r.key))), "bad").name = "Because"
-				_go_button(v, to)
-				break
 	if not short and bool(U.blocked):
 		words(v, NewTime.weekly(str(GameUI.cfg.house_card.new.words.not_ready))).name = "NotLooked"
 	var G: Dictionary = U.get("gain", {})
@@ -717,8 +630,6 @@ func _work_box(v: VBoxContainer) -> void:
 		if pic == "":
 			pic = "stuck" if bad else str({str(Fw.boats): "gozzo", str(Fw.rods): "fish", str(Fw.goes): "store_house"}.get(lb, _good_of(use) if lb == str(Fw.made) else use))
 		_line(v, pic, lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")
-		if not (ln.get("go", {}) as Dictionary).is_empty():     # WHY2
-			_go_button(v, ln.go)
 	_carried(v)
 	var made: String = f.live_good_of(use)
 	if made != "" and h.has("pid"):                            # RC4: where the catch goes (K3: every live food)
