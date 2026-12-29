@@ -427,9 +427,12 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	var jobs := []
 	for q in fams:
 		jobs.append(_family.bind(f, P, q))
-	jobs.append(func() -> void: P["set_by"] = _set_by(P))
+	jobs.append(func() -> void:
+		P["set_by"] = _set_by(P)
+		P.front["hulls"] = hulls(f.feast.sea, P.front.mid, float(cfg.front.reach_m) + float(cfg.water.far[1]) + 8.0))
 	for k in int(cfg.water.most):
 		jobs.append(_light.bind(f, P, k))
+	jobs.append(func() -> void: _last_one(P))
 	jobs.append(func() -> void: FeastLife.plan(f, P))
 	return jobs
 
@@ -525,7 +528,29 @@ static func _set_by(P: Dictionary) -> Array:
 
 ## Is there open water here: deep enough, no planks over it, no quay, breakwall or rock?
 static func open_water(f, F: Dictionary, p: Vector2) -> bool:
-	return float(f.height(p.x, p.y)) < -float(cfg.water.depth) and f.feet().deck_at(p) < -100.0 and not Mooring.within(F.stops, p)
+	return float(f.height(p.x, p.y)) < -float(cfg.water.depth) and f.feet().deck_at(p) < -100.0 and not Mooring.within(F.stops, p) and not _in_a_hull(F.get("hulls", []), p, 0.45)
+
+
+## FEAST2: is this inside a boat that lies there, or nearer to it than `keep`? hulls: [[where, which way it looks, half its length, half its width], ..]
+static func _in_a_hull(hulls: Array, p: Vector2, keep: float) -> bool:
+	for b in hulls:
+		var d: Vector2 = p - b[0]
+		if absf(d.dot(b[1])) < float(b[2]) + keep and absf(d.dot((b[1] as Vector2).orthogonal())) < float(b[3]) + keep:
+			return true
+	return false
+
+
+## The boats that ride the water near p (Sea keeps them), as _in_a_hull reads them.
+static func hulls(sea: Sea, p: Vector2, r: float) -> Array:
+	var out := []
+	if sea != null:
+		for q in sea.floats:
+			if is_instance_valid(q.node) and (q.node as Node3D).is_visible_in_tree():
+				var B := (q.node as Node3D).global_transform
+				var at := Vector2(B.origin.x, B.origin.z)
+				if at.distance_to(p) < r:
+					out.append([at, Vector2(B.basis.z.x, B.basis.z.z).normalized(), float(q.half_len), float(q.half_wid)])
+	return out
 
 
 ## Quays, breakwalls and big rocks near the harbour, as [box, outline] (f.sea_blocks() has the room a boat keeps from them, and from piers: far too much for a light).
@@ -590,8 +615,30 @@ static func _light(f, P: Dictionary, k: int) -> void:
 		if not open_water(f, P.front, _drifted(L, far * i / 10.0)):
 			L.sway = 0.0
 			break
+	if rnd([who, 8]) < float(W.early):                           # FEAST2: a few burn down long before the others
+		L.out = minf(L.out, t + float(W.lower_s) + pick(W.early_s, rnd([who, 9])))
+	L["wind"] = rnd([Records.today, "breeze"]) * TAU
+	for much: float in [1.0, 0.6, 0.3, 0.0]:                    # and what the breeze does with it: as much of it as leaves it on open water all its time
+		L["flow"] = much * float(W.flow_m)
+		var free := true
+		var at := t + float(W.lower_s) + 3.0
+		while free and much > 0.0 and at < float(L.out):
+			free = open_water(f, P.front, light_at(L, at)[0])
+			at += 4.0
+		if free:
+			break
 	F["sets"] = {"t": t, "ahead": step, "y": f.walk_y(F.at + (F.out as Vector2) * step)}
 	P.lights.append(L)
+
+
+## FEAST2: one of those that drift far burns longest, alone on the dark water until just before dawn.
+static func _last_one(P: Dictionary) -> void:
+	var best := {}
+	for q in P.lights:
+		if float(q.far) > 9.0 and (best.is_empty() or float(q.seed) > float(best.seed)):
+			best = q
+	if not best.is_empty():
+		best.out = bell() + float(cfg.times.last)
 
 
 # ---------------------------------------------------------------- the lanterns of the harbour
@@ -709,7 +756,22 @@ static func light_at(q: Dictionary, t: float) -> Array:
 	var down := clampf(e / float(W.lower_s), 0.0, 1.0)
 	var on := maxf(0.0, e - float(W.lower_s))
 	var s := float(q.far) * (1.0 - exp(-on / float(q.slows)))
-	return [_drifted(q, s), down, (1.0 - smoothstep(float(q.out) - 5.0, float(q.out), t)) if e >= 0.0 else smoothstep(-float(W.hand_s), 0.0, e)]
+	var p := _drifted(q, s)
+	if on > 0.0 and float(q.get("flow", 0.0)) > 0.0:
+		p += breeze(p, t, q.wind) * float(q.flow) * smoothstep(0.0, 16.0, on)
+	var how := smoothstep(-float(W.hand_s), 0.0, e) if e < 0.0 else 1.0
+	var left: float = float(q.out) - t
+	if left < 7.0:                                             # (it gutters before it goes out)
+		how *= smoothstep(0.0, 5.0, left) * (1.0 - 0.45 * maxf(0.0, sin(t * 5.3 + float(q.seed) * 40.0) * sin(t * 3.1 + float(q.seed) * 90.0)) * smoothstep(7.0, 5.0, left))
+	return [p, down, how]
+
+
+## FEAST2: what the evening's breeze does to a light at p: a slow pattern over the whole bay, about 1 at most in each direction, the same for all: so those near each other go together, and between two such places
+## they come closer or part.
+static func breeze(p: Vector2, t: float, wind: float) -> Vector2:
+	var a := p.x * 0.41 + p.y * 0.23 + t * 0.085 + wind
+	var b := p.y * 0.47 - p.x * 0.19 - t * 0.067 + wind * 2.0
+	return Vector2(sin(a) + 0.5 * sin(b * 1.7 + 1.0), sin(b) + 0.5 * sin(a * 1.6 + t * 0.05 + 2.0))
 
 
 ## Where it is after `s` metres.
