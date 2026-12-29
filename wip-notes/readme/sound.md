@@ -1,0 +1,12 @@
+- You now hear where you are. Until now there was music and nothing else. Each sound belongs to something that is really there, at that place, at that moment.
+- **The sea:** small waves on stones in a sheltered cove, slower and heavier at an open cliff. The game looks how open each bit of coast is. The nearer you are, the clearer it gets.
+- **From high up** there is only wind, and the sea far below as one soft breath. Zoom in and the town comes up to meet you.
+- **Work:** hammer on stone, hammer on wood, a saw, only where a house, stairs or a quay is being built just then. A site that waits for its stone is silent. At night nobody works.
+- **People:** a low murmur when many are on a piazza. No words. A mule's steps when one passes close by. A few gulls when a boat lands its fish.
+- **The bell:** a chapel or church rings at dawn, noon and evening. A town without one has no bell. The first time a new one rings, you hear it wherever you look.
+- **The seasons:** cicadas in summer where there are trees, crickets on warm nights. Winter has neither, and no gulls.
+- In a pause and at 5x and 10x only the sea and the wind go on.
+- It is soft: quieter than the music. When a piece of music begins, it steps back a little.
+- **Menu:** a new row under the music, with a small picture of waves: how loud, and on or off.
+- All recordings are free to use (CC0). Who made them is under © in the Menu and in `CREDITS.md`.
+- Look first at: the harbour at dawn from close by, then zoom out slowly. Then a house being built.

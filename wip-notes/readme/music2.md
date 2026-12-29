@@ -1,0 +1,7 @@
+- Eight more pieces by Italian composers, ten in all now, about 32 minutes of music. New are a guitar piece by Carulli, a slow piece for two oboes by Albinoni, strings by Corelli, and five old records: Paganini on the violin (1914), "Torna a Surriento" for flute, violin and harp (1917), a serenade by Drigo (1914), "Nina" on the cello (1920) and the mandolin waltz "Speranze perdute" (1919).
+- Each game now begins with a different piece, picked by chance. After that they go round in order, so none comes back before the others have had their turn. The 3 to 6 minutes of quiet between them stay.
+- No two pieces of the same kind follow each other. All sound about equally loud, and none has singing.
+- The five records crackle a little, as the Braga does. On two of them (Paganini and "Nina") the worst pops and the hiss were taken out.
+- Every piece may be used in a game that is sold one day. Composer, players and licence are in the credits (© in the Menu), and in full beside each file in `godot/music/`.
+- The Paganini sonata of the first plan is still not in: its site asks "are you human". The Paganini that is in is another piece, his Caprice No. 9 with piano.
+- To take a piece out: delete its line in `godot/data/music.json`; the game then never plays it. (Its file and its credit can go too.)
