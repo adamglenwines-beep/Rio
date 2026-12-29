@@ -5,6 +5,8 @@ extends RefCounted
 ## Worked out again when a berth, a route, a founding trip changes, a little in each frame; the
 ## boats keep their old ways until then. `--oldways` starts the game without it, for before-and-after pictures.
 
+const Pace := preload("res://scripts/pace.gd")
+
 var f: PlotField
 var plan: SeaTraffic
 var _given := {}                       # key -> {"out" / "back": {"usual": the course it is for, "way", "late"}}: what the boats sail by now
@@ -20,6 +22,8 @@ const DAYS := 6                         # how many days' answers are remembered
 var _had := {}                          # LD1: what a day is known by (_key_of) -> the ways the boats were given on it (SeaTraffic.answer)
 var _before := {}                       # the last of them that a save brought along
 var _doing_key := 0
+var _ask_key := false                   # BOAT1: _doing has just been begun: is it a day like one before?
+var _handed := false                    # BOAT1: its ways are handed out already
 var plan_key := 0                       # ... and the day whose ways they have now
 var _since := 0                         # when the answer to the last change was put off first
 
@@ -64,17 +68,21 @@ func late(key: String, leg: String, usual: float) -> float:
 	return usual if g.is_empty() or not on() else usual + float(g.late)
 
 
-## Once a frame, before the boats are moved. `all` = to the end now (after a load, and for the checks).
+## Once a frame, before the boats are moved. `all` = to the end now (for the checks). BOAT1 (30 Dec 2026): in play nothing is worked out in one go, not even after a load: that was a stop of two seconds on
+## Adam's PC, for a plan that was thrown away as soon as the plan of the day was there. In the first picture every boat gets the way it had when the town was saved, or else the first it would try, to the
+## right of the middle, without asking whom it meets; the real ones follow in slices, and nobody at sea jumps (_hand_out).
 func look(all := false) -> void:
 	if not on():
 		return
+	var first := _sig == ""
+	all = all or first and (not PlotField.spread or Pace.old)
 	var _fn := FreezeLog.now()
 	for e in _trips_today():                                   # (one that is just sent off has its way at once)
 		if plan != null and float(e[2]) >= 0.0 and not _trips.has("voyage:" + e[0]):
 			_trip(e)
 	var sig := _signature()
 	_fn = FreezeLog.fine(" ways: today", _fn)
-	if sig == _sig or all or plan == null or not f.day_plan_due():
+	if sig == _sig or all or first or not f.day_plan_due():
 		_since = 0
 	else:                                                      # LD1: the day's plan is not made yet: it changes the boats' hours, and all of this would have to be done again
 		_since = Time.get_ticks_msec() if _since == 0 else _since
@@ -93,7 +101,13 @@ func look(all := false) -> void:
 		var ok := may()
 		_fn = FreezeLog.fine(" ways: may", _fn)
 		_doing = SeaTraffic.new(bs, ok, float(Coin.cfg.rent.every_seconds))
-		_doing_key = _key_of(bs)
+		_handed = false
+		_ask_key = true
+		if not all and not first:
+			return                                                 # (BOAT1: the rest of it in the next picture)
+	if _ask_key:
+		_ask_key = false
+		_doing_key = _key_of(_doing.boats)
 		_fn = FreezeLog.fine(" ways: known by", _fn)
 		if _had.has(_doing_key):                                 # LD1: a day just like one before
 			_doing.take(_had[_doing_key])
@@ -101,7 +115,7 @@ func look(all := false) -> void:
 			if not _parts_were.is_empty():
 				KeptWays.tell("boats", "the boats' ways of a day taken from the save")
 				_parts_were = {}
-		elif plan == null and not _before.is_empty():            # LD1: just loaded, and the day's plan is not there yet: the ways of the last day until it is
+		elif first and not (all and _before.is_empty()):         # LD1: just loaded, and the day's plan is not there yet: the ways of the last day until it is
 			_doing.take(_before)
 			_doing_key = 0
 			_sig = "for now"
@@ -113,18 +127,14 @@ func look(all := false) -> void:
 				if _trips[k].has(leg):
 					_doing.ways["%s|%.1f" % [k, float(_trips[k][leg][0]) * (1.0 if leg == "out" else -1.0)]] = _trips[k][leg][1]
 		_fn = FreezeLog.fine(" ways: begin", _fn)
-		all = all or plan == null
+		if not all:
+			if first:                                                # BOAT1: which way each takes is known; only where it is through the day is still to be written down, for those sent off later
+				_ways_ready()
+				_hand_out(true)
+			return
 	if _doing != null and _doing.work(100000.0 if all else float(SeaTraffic.cfg.slice_ms)):
-		_wait = {}
-		for b in _doing.boats:
-			for leg in _doing.chosen.get(b.key, {}):
-				var c: Array = _doing.chosen[b.key][leg]
-				if str(b.key).begins_with("voyage:"):
-					if not _keeps(b.key, leg, b.way):
-						_keep(b.key, leg, b.way, float(c[0]))
-					continue
-				_wait["%s|%s" % [b.key, leg]] = [b.key, leg, float(b[leg][0]), float(b[leg][1]),
-					{"usual": b.way, "way": _doing.way_of(b, float(c[0]) if leg == "out" else -float(c[0])), "late": c[1]}]
+		if not _handed:
+			_ways_ready()
 		plan = _doing
 		_doing = null
 		if _doing_key != 0:                                      # LD1
@@ -136,6 +146,21 @@ func look(all := false) -> void:
 		_parts_plan = _parts
 	if not _wait.is_empty():
 		_hand_out(all)
+
+
+## The ways of _doing, for _hand_out.
+func _ways_ready() -> void:
+	_handed = true
+	_wait = {}
+	for b in _doing.boats:
+		for leg in _doing.chosen.get(b.key, {}):
+			var c: Array = _doing.chosen[b.key][leg]
+			if str(b.key).begins_with("voyage:"):
+				if not _keeps(b.key, leg, b.way):
+					_keep(b.key, leg, b.way, float(c[0]))
+				continue
+			_wait["%s|%s" % [b.key, leg]] = [b.key, leg, float(b[leg][0]), float(b[leg][1]),
+				{"usual": b.way, "way": _doing.way_of(b, float(c[0]) if leg == "out" else -float(c[0])), "late": c[1]}]
 
 
 ## LD1: one number for all that the ways of the day are made of: every boat with its course, its hours and its place, and what stands in the water. (Not those that found a way clear of

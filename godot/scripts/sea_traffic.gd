@@ -50,6 +50,7 @@ var _all: Array = []
 var _counting := false
 var _finished := false
 var _lay := []                         # LD1: boats whose day is still to be written down (take)
+var _laid := 0                          # BOAT1: how many legs of the last of them are
 var _least := INF                      # the fewest meetings of any round, and what was chosen in it
 var _kept := {}
 
@@ -111,8 +112,18 @@ func answer() -> Dictionary:
 func work(ms: float) -> bool:
 	var t0 := Time.get_ticks_usec()
 	while not _lay.is_empty():
-		var i: int = _lay.pop_back()
-		_tracks[i] = _track(boats[i], chosen[boats[i].key])
+		var i: int = _lay[-1]
+		var b: Dictionary = boats[i]
+		var c: Dictionary = chosen[b.key]
+		if _laid < 2:                                             # BOAT1: a leg at a time (_track finds them there)
+			var leg: String = ["out", "back"][_laid]
+			_laid += 1
+			if c.has(leg):
+				_leg(b, leg, way_of(b, float(c[leg][0]) * (1.0 if leg == "out" else -1.0)), float(c[leg][1]))
+		else:
+			_tracks[i] = _track(b, c)
+			_lay.pop_back()
+			_laid = 0
 		if Time.get_ticks_usec() - t0 > ms * 1000.0:
 			return _lay.is_empty() and _finished
 	while true:
