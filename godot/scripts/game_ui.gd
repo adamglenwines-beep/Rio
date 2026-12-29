@@ -79,7 +79,7 @@ static func icon(name: String) -> Texture2D:
 				icon_list[k] = str(d[set_name][k].file)
 	if not icon_list.has(name) or not ResourceLoader.exists(icon_list[name]):
 		return null
-	return load(icon_list[name])
+	return preload("res://scripts/pictures_ahead.gd").have(icon_list[name])
 
 
 ## Put a picture on a button: beside the text (top = false) or above it (a card).
@@ -174,6 +174,7 @@ func _button(parent: Control, text: String, tip: String, action: Callable) -> Bu
 
 func _ready() -> void:
 	ready()
+	preload("res://scripts/sign_font.gd").ready()
 	name = "GameUI"
 	layer = 2
 	_top_bar()
