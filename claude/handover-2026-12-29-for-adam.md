@@ -106,6 +106,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **No more long stops (FIRST1, part one):** in your late town press Map, then "all food": the numbers are there at once, the arrows follow, nearest first. Then the Cart road tool, and the card of a quarry house or a winemaker.
 - **Closing early (FIRST1):** open a town and close the game with the cross within the first 5 seconds. It should be gone within about 2 seconds.
 - **The credits (CRED1):** Menu, then the © beside the music: Adam first, then Claude, then its own ideas.
+- **Side by side (PAIR1):** early in the morning, look at a fisherman and his child on the way down to their boat; at 7 to 9 in a lane near the stalls.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -376,6 +377,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **DAY1:** at tight corners the camera can jump up to 0.7 m (4 of 13 walks tried); in the narrowest lanes it looks down steeply. Mules, carts and boats cannot be followed. Its cost was only measured in the cloud (0.14 to 0.37 thousandths of a second a picture). Older, not mended: a boat's man and child stand in one another at the boat for about 4 seconds.
 - **FIRST1:** still a stop on Adam's PC the first time: the Pier tool about 1 second, the boxes 0.2 to 0.5, saving 0.2 to 0.4. The second press of the Cart road tool in the biggest made town got a little slower (97 to 161 thousandths of a second). The last arrows of "all food" take about 4 seconds in the biggest town.
 - **FIRST1:** the mend went out before his PC tried it, because it is a plain fault and his PC was off. The way of closing on Windows itself is not tested.
+- **PAIR1:** in 2 of 34 test days the following camera still jumps (0.2 and 0.6 m). People of different houses can still overlap for a moment. Walks for water, to a stall or to pick something can still cut through the corner of a house: going round is possible and changes only which way these people are seen to walk. Offered, not built.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -490,6 +492,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.552 | FIRST1 | Opus 5.6, high | 36 / 188 | 5.5 | 1 | **365,000** |
 | v1.553 | FIRST1 | Opus 5.6, high | 6 / 35 | 1.0 | 1 | **280,000** |
 | v1.554 | CRED1 | Opus 5.6, medium | in the main chat | not counted apart | 1 | - |
+| v1.555 | PAIR1 | Opus 5.6, medium | 20 / 165 | 3.0 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
