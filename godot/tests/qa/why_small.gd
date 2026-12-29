@@ -182,9 +182,11 @@ func run(m) -> void:
 	var room_was: int = Play.room_by[0]
 	Play.room_by[0] = 0
 	Play.room = 0
+	PlotDraw.mode = "on"                                      # (as in the game; the steps here approve with the brush)
 	ok(texts("approval").contains("every approved plot has its house") and texts("approval").contains("Draw more plots") and not texts("approval").contains("brush"), "no plot free: it says so, and opens the tool that draws them: %s" % texts("approval").right(110))
 	Play.room_by[0] = room_was
 	Play.room = room_was
+	PlotDraw.mode = "off"
 	# another first-time player's town (30 Dec 2026): three answers for one hunger of families who had only just come
 	f.refresh(false)
 	var fresh := without("food").filter(func(q): return WhyGo.new_here(LiveFish.towns[0], "%s/%d" % [q.house, q.floor]))

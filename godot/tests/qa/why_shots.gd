@@ -120,6 +120,13 @@ func _small() -> void:
 		i += 1
 	f.refresh(false)
 	_look(Vector2(84, -52))
+	f.set_tool("select")
+	f.close_picker()
+	ui.update()
+	await _frames(3)
+	ui.update()
+	ui.toast_panel.visible = false
+	await _snap("0-sign")                                    # nobody points at anything
 	await _top("4-plots-free", "room")
 	await _top("5-list", "stuck")
 	ui.update()
@@ -139,6 +146,10 @@ func _small() -> void:
 	f.game_ui.production.close()
 	await fs._do({"do": "function", "trade": "quarry", "near": [78, -56], "keep_plain": 0})
 	f.refresh(false)
+	f.set_tool("select")
+	ui.update()
+	await _frames(3)
+	await _snap("0-sign-waits")
 	Towns.book(0).stock = {"stone": 20, "wood": 40}
 	i = 0
 	while T.without("fuel").is_empty() and i < 200:
