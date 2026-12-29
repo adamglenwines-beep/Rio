@@ -10,3 +10,4 @@
 | FEAST2: the feast, up to 4 rounds (`wt-feast2`) | 22:00 | Opus 5.6 | high |
 | LIGHT3: the light, two rounds (`wt-light3`) | 22:00 | Opus 5.6 | medium |
 | CT1: ground of a Cinque Terre town (`wt-cinque`) | 22:00 | Opus 5.6 | high |
+| DECO1: a Decorations button (`wt-deco`), round 1 and its asset sheet first | 22:25 | Opus 5.6 | high |
