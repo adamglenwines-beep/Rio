@@ -375,7 +375,6 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **v1.550, FPS2:** still uneven in a big town (1 picture in 10 over 73 ms in the first minute); after loading it takes about two seconds longer until all people are in the lanes.
 - **DAY1:** at tight corners the camera can jump up to 0.7 m (4 of 13 walks tried); in the narrowest lanes it looks down steeply. Mules, carts and boats cannot be followed. Its cost was only measured in the cloud (0.14 to 0.37 thousandths of a second a picture). Older, not mended: a boat's man and child stand in one another at the boat for about 4 seconds.
 - **FIRST1:** still a stop on Adam's PC the first time: the Pier tool about 1 second, the boxes 0.2 to 0.5, saving 0.2 to 0.4. The second press of the Cart road tool in the biggest made town got a little slower (97 to 161 thousandths of a second). The last arrows of "all food" take about 4 seconds in the biggest town.
-- **v1.552, fault found after it went out (12:30 UTC):** closing the game in the first seconds after a town has opened can hang; it must then be ended by hand (Task Manager). Wait about 15 seconds after a town opens before closing. The mend is the next version.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
