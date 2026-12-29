@@ -8,15 +8,12 @@ extends RefCounted
 ## Where the sliders stand is the player's, not the town's: user://light.json, never in a saved game. Start words, for that run only:
 ## --sliders=sun:20,late.haze:-100,all.warm:30 (a slider without a set: noon)   and --sliders=none (as delivered).
 ## LIGHT1 (30 Dec 2026): the game's own light is no longer all 0. The one before it: before (Test tools "Light: before 30 December"; --oldlight).
-## LIGHT3 (30 Dec): touches: what the game adds to the sliders at some hours of its own (data/light.json), also to three numbers that have no slider: how
-## much rose is taken out of the shade, and the sea's own colours. The light of v1.559 to v1.563 is kept as well: first (Test tools; --light559).
 
 const FILE := "user://light.json"
 static var cfg := {}
 static var at := {}                       # set -> slider -> -100 to 100
 static var old := false                   # he looks at the light as delivered
 static var before := false                # he looks at the light of before 30 December, whatever the sliders say; not kept for the next time
-static var first := false                 # LIGHT3: he looks at the light of v1.559, the first new one; as before: not kept
 static var keeps := true                  # false: a run with --sliders, nothing is written
 
 
@@ -26,7 +23,6 @@ static func ready() -> void:
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/light.json"))
 	at = own()
 	before = "--oldlight" in OS.get_cmdline_user_args()
-	first = not before and "--light559" in OS.get_cmdline_user_args()
 	read()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--sliders="):
@@ -81,8 +77,6 @@ static func now() -> Dictionary:
 	ready()
 	if before:
 		return sound(cfg.before)
-	if first:
-		return sound(cfg.first)
 	return own() if old else at
 
 
@@ -143,13 +137,7 @@ static func set_of(hour: float) -> String:
 	return "morning" if fposmod(hour, 24.0) < 12.0 else "late"
 
 
-## LIGHT3: how much a touch counts at this hour: it comes from its first hour to its second and goes from its third to its fourth.
-static func touch_weight(t: Dictionary, hour: float) -> float:
-	var h := fposmod(hour, 24.0)
-	return smoothstep(float(t.hours[0]), float(t.hours[1]), h) * (1.0 - smoothstep(float(t.hours[2]), float(t.hours[3]), h))
-
-
-## The sliders as they work at this hour, -1 to 1: the sets laid over each other, and the touches of the hour. {} = nothing is moved.
+## The sliders as they work at this hour, -1 to 1: the sets laid over each other. {} = nothing is moved.
 static func mix(hour: float) -> Dictionary:
 	var sets := now()
 	var w := weights(hour)
@@ -161,13 +149,6 @@ static func mix(hour: float) -> Dictionary:
 			v += float(sets[s][k]) * w[s] / 100.0
 		out[k] = v
 		any = any or v != 0.0
-	if not (before or first):
-		for t: Dictionary in cfg.touches:
-			var much := touch_weight(t, hour)
-			if much > 0.0:
-				any = true
-				for k in t.add:
-					out[k] = clampf(float(out.get(k, 0.0)) + float(t.add[k]) * much / 100.0, -1.0, 1.0)
 	return out if any else {}
 
 
@@ -197,28 +178,13 @@ static func over(sh: Dictionary, hour: float) -> Dictionary:
 	var less := pow(float(E.shade), -v.shade)
 	for k in ["ambient", "fill", "bounce"]:
 		out[k] = float(sh[k]) * less
-	out.fill_tint = _tint(E.blue, v.blue) * _tint(E.rose, v.get("rose", 0.0))
+	out.fill_tint = _tint(E.blue, v.blue)
 	out.shade_colour = (sh.shade_colour as Color) * (out.fill_tint as Color)
 	out.colour = float(sh.colour) * pow(float(E.colour), v.colour)
 	out.contrast = pow(float(E.contrast), v.contrast)
 	out.bright = pow(float(E.bright), v.bright)
 	out.strength = float(sh.strength) * (1.0 + v.corner * (float(E.corner) - 1.0 if v.corner > 0.0 else 1.0))
 	return out
-
-
-## LIGHT3: how strong and how bright the sea's own colours are at this hour (1, 1 = as in data/water.json). main_land.gd gives them to the sea.
-static func sea(hour: float) -> Vector2:
-	var v := mix(hour)
-	return Vector2(pow(float(cfg.effect.sea[0]), v.get("sea", 0.0)), pow(float(cfg.effect.sea[1]), v.get("sea_bright", 0.0)))
-
-
-static func sea_colour(c: Color, by: Vector2) -> Color:
-	if by == Vector2.ONE:
-		return c
-	var l := c.srgb_to_linear()
-	var grey := l.r * 0.2126 + l.g * 0.7152 + l.b * 0.0722
-	var one := func(x: float) -> float: return maxf(0.0, (grey + (x - grey) * by.x) * by.y)
-	return Color(one.call(l.r), one.call(l.g), one.call(l.b)).linear_to_srgb()
 
 
 static func _tint(two: Array, v: float) -> Color:

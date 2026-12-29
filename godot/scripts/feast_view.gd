@@ -19,7 +19,7 @@ var _today := false
 var _sig := 0                          # what the plans were made from
 var _asked := false                    # and has it been asked who comes?
 var _next := {}                        # town -> the plan being made
-var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out]
+var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, town]
 var _boats: Array = []                 # [boat, foot, from which second, chance]
 var _boats_at := -1.0
 var _paper: MultiMeshInstance3D = null
@@ -31,6 +31,7 @@ var _lines: Array = []                 # all lanterns of the harbours
 var _lights: Array = []                # all lights of the water: [the light, his entry in _folk, height of the water, that height as it is drawn]
 var _lit_line := -9.0
 var _turn := 0
+var folk: FeastFolk = null             # FEAST2: they while they stand there
 
 
 func _init(f: PlotField) -> void:
@@ -50,12 +51,13 @@ func forget() -> void:
 
 
 func _clear() -> void:
-	for n in [_paper, _halo, _shine] + _ropes.values() + _lamps:
+	for n in [_paper, _halo, _shine, folk] + _ropes.values() + _lamps:
 		if n != null and is_instance_valid(n):
 			(n as Node).queue_free()
 	_paper = null
 	_halo = null
 	_shine = null
+	folk = null
 	_ropes = {}
 	_lamps.clear()
 	_folk = []
@@ -80,6 +82,8 @@ func _process(_delta: float) -> void:
 			_next = {}
 			_clear()
 		_sig = 0
+		if _today and not was:
+			FeastFolk.soon()
 	if not _today:
 		return
 	var t0 := Time.get_ticks_usec()
@@ -204,7 +208,7 @@ func _ready_now() -> void:
 			var G: Dictionary = P.groups[gi]
 			for i in (G.folk as Array).size():
 				of[[gi, i]] = _folk.size()
-				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false])
+				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, tid])
 		var by := {}                                            # (the real lights go where most people stand)
 		for G in P.groups:
 			by[G.g] = int(by.get(G.g, 0)) + (G.folk as Array).size()
@@ -217,6 +221,9 @@ func _ready_now() -> void:
 		if not (P.ropes as Array).is_empty():
 			_ropes[tid] = _rope(P.ropes)
 	if not _folk.is_empty():
+		folk = FeastFolk.new()
+		folk.name = "FeastFolk"
+		add_child(folk)
 		field.movers.more = _walk
 
 
@@ -234,13 +241,16 @@ func _walker(G: Dictionary, F: Dictionary, no: int) -> Walker:
 
 # ---------------------------------------------------------------- the people
 
-## Called by MoversView in every picture of that evening, among its own: whoever is out now, each where the clock has them.
+## Called by MoversView in every picture of that evening, among its own: whoever is out now, each where the clock has them. Who walks is one of MoversView's own figures; who stands is one of FeastFolk's.
 func _walk(M: MoversView, near_sq: float) -> int:
 	var t := Coin.clock
 	if t < Feast.bell():
 		return 0
 	var speed := Movers.speed_of("people")
 	var hang: int = M.hands.hangs()
+	var lives := folk.made(M, _folk.size())
+	if lives:
+		folk.begin()
 	var n := 0
 	for e in _folk:
 		var w: Walker = e[0]
@@ -251,29 +261,34 @@ func _walk(M: MoversView, near_sq: float) -> int:
 			w.had = -9
 			continue
 		n += 1
-		var stands: bool = st.still and float(st.turn) >= 1.0
-		if stands and w.still and w.asked == 1 and w.had >= 0:    # (stands there as in the last picture)
-			w.off2 = w.where.origin.distance_squared_to(M._cam_was.origin)
-			w.hidden = M._outside(w)
-		elif M.due(w):
+		if M.due(w):
+			var stands: bool = lives and st.still and float(st.turn) >= 1.0
 			w.aside = float(F.by) * (1.0 - float(st.k))
 			w.goes_to(float(st.s), st.back, st.still)
-			if float(st.k) > 0.0:
-				var o := w.where.origin
-				var y := lerpf(o.y, float(F.y), float(st.k))
-				var p := Vector2(o.x, o.z).lerp(F.at, float(st.k))
-				var a := atan2(w.dir.x, w.dir.y)
-				if float(st.turn) > 0.0:
-					a = lerp_angle(a, atan2(F.face.x, F.face.y), float(st.turn))
-				w.where = Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * w.tall), Vector3(p.x, y, p.y))
+			if stands:
+				_stands(w, e, F, t)
+			else:
+				e[5] = -1
+				if float(st.k) > 0.0:
+					var o := w.where.origin
+					var y := lerpf(o.y, float(F.y), float(st.k))
+					var p := Vector2(o.x, o.z).lerp(F.at, float(st.k))
+					var a := atan2(w.dir.x, w.dir.y)
+					if float(st.turn) > 0.0:
+						a = lerp_angle(a, atan2(F.face.x, F.face.y), float(st.turn))
+					w.where = Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * w.tall), Vector3(p.x, y, p.y))
 			M.placed(w)
-			w.every = 1 if float(st.k) > 0.0 else w.every
-			w.asked = 1 if stands else 0
-			if F.lamp:
+			w.every = 1 if float(st.k) > 0.0 and not stands else mini(w.every, 2)
+			if e[5] >= 0:
+				e[3] = w.where * folk.hand(w.kind, e[5], e[6], e[7])
+			elif F.lamp:
 				e[3] = w.where * M.hands.spot(w.kind, w.f, w.on_, "hang").origin
 			else:
 				e[3] = w.where * Vector3(0.0, 0.95, 0.35)
 		if w.hidden or Quality.too_far(w.off2):
+			continue
+		if e[5] >= 0:
+			folk.put(w.kind, w.where, w.look, e[5], e[6], e[7], w.off2 > near_sq)
 			continue
 		var look := Color(w.look, w.on_ + (2.0 * hang if F.lamp else 0.0))
 		if w.off2 > near_sq:
@@ -281,7 +296,31 @@ func _walk(M: MoversView, near_sq: float) -> int:
 		else:
 			M._put_in(w.near_i + w.f, w.where, look)
 			M._put_in(w.shade_i + w.f, w.where, look)
+	if lives:
+		folk.done()
 	return n
+
+
+## One of them at their place: what they do just now (FeastLife), and where that puts them.
+func _stands(w: Walker, e: Array, F: Dictionary, t: float) -> void:
+	var eyes := Vector2.INF
+	if int(F.eyes) >= 0:
+		var L: Dictionary = (Feast.plans[e[8]].lights as Array)[F.eyes]
+		if t > float(L.t) and t < float(L.out):
+			eyes = Feast.light_at(L, t)[0]
+	var h := FeastLife.how(F, t, eyes)
+	var face: Vector2 = F.face if h.out <= 0.0 else (F.face as Vector2).slerp(F.out, h.out)
+	var p: Vector2 = F.at + (F.out as Vector2) * float(h.ahead)
+	w.where = Transform3D(Basis(Vector3.UP, atan2(face.x, face.y) + float(h.yaw)).scaled(Vector3.ONE * w.tall), Vector3(p.x, h.y, p.y))
+	if h.step:                                                # (those few steps: the townspeople's own walk, backwards on the way back)
+		e[5] = -1
+		var m := fposmod(float(h.ahead) / w.stride + w.step, 1.0) * w.frames
+		w.f = int(m) % w.frames
+		w.on_ = m - floorf(m)
+		return
+	e[5] = folk.at[h.from]
+	e[6] = folk.at[h.to]
+	e[7] = h.on
 
 
 # ---------------------------------------------------------------- the lanterns
@@ -498,8 +537,8 @@ func _draw() -> void:
 				q[2] = sea.height_at(p)
 			q[3] = lerpf(q[3], q[2], 0.12)
 			var at := Vector3(p.x, float(q[3]) + small * 0.42, p.y)
-			if float(a[1]) < 1.0:                               # (from the hand down to it)
-				at = (q[1][3] as Vector3).lerp(at, smoothstep(0.0, 1.0, float(a[1])))
+			if float(a[1]) < 1.0:                               # (from the hand down to it: from where the hand let it go)
+				at = (q[1][3] if t < float(q[0].t) else _let_go(q[1])).lerp(at, smoothstep(0.0, 1.0, float(a[1])))
 			var seed: float = q[0].seed
 			paper.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(small, small, small)), at))
 			paper.set_instance_color(n, _paper_of(seed))
@@ -523,6 +562,16 @@ func _draw() -> void:
 	_shine.visible = s > 0
 	_halo.visible = h > 0
 	_real_lights(t, glow)
+
+
+## Where the hand is when somebody bends down and lets the light go.
+func _let_go(e: Array) -> Vector3:
+	var F: Dictionary = e[2]
+	if folk == null or folk.at.is_empty() or not F.has("sets"):
+		return e[3]
+	var p: Vector2 = F.at + (F.out as Vector2) * float(F.sets.ahead)
+	var k: int = folk.at["stoop"]
+	return Transform3D(Basis(Vector3.UP, atan2(F.out.x, F.out.y)).scaled(Vector3.ONE * float(F.tall)), Vector3(p.x, F.sets.y, p.y)) * folk.hand(F.kind, k, k, 0.0)
 
 
 static func _paper_of(k: float) -> Color:
