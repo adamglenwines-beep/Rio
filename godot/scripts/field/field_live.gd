@@ -199,7 +199,8 @@ func looking_for_ways() -> bool:
 
 
 ## The ways that cards wait for, a little in each picture (Ahead): first those of whoever asked last. True: something was done in this picture.
-func click_ways() -> bool:
+## held: the mouse button is down: then no card is made again under it, or the click he has begun would hit nothing.
+func click_ways(held := false) -> bool:
 	while not _asked.is_empty():
 		var id: String = _asked.keys()[-1]
 		var one: Dictionary = _asked[id]
@@ -211,6 +212,8 @@ func click_ways() -> bool:
 		if patient and (not _plans_left.is_empty() or _looking or _ways_at + 2 >= Engine.get_process_frames()):      # (a plan is being made, or looks for ways of its own)
 			return false
 		if _ways_go(one.ways, patient):
+			return true
+		if held and not patient:
 			return true
 		_asked.erase(id)
 		_click_ways = []

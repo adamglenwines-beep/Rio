@@ -14,6 +14,16 @@ func _forget() -> void:
 	f.feet()._led = {}
 
 
+func _is_ahead() -> bool:
+	return LiveFish.towns.keys().all(func(t): return LiveFish._ahead.has(t) and LiveFish._ahead[t].has("flows")) and f._live_sig == f._live_key()
+
+
+func _ahead() -> void:
+	for i in 20: await m.get_tree().process_frame
+	while not _is_ahead(): await m.get_tree().process_frame
+	for i in 60: await m.get_tree().process_frame
+
+
 func _sorted(L: Array) -> Array:
 	L.sort()
 	return L
@@ -50,7 +60,7 @@ func run(main) -> void:
 		PlotField.spread = false
 		f._live_sig = ""
 		Track.toggle(g)
-		for i in 200: await m.get_tree().process_frame           # (the carriers' day ahead is worked out while a food is on show)
+		await _ahead()                                           # (the carriers' day ahead is worked out while a food is on show)
 		Track.stop()
 		await m.get_tree().process_frame
 		_forget()
@@ -59,7 +69,7 @@ func run(main) -> void:
 		Track.toggle(g)
 		await m.get_tree().process_frame
 		var once := (Time.get_ticks_usec() - t) / 1000.0
-		for i in 200: await m.get_tree().process_frame
+		await _ahead()
 		var A := _said()
 		Track.stop()
 		await m.get_tree().process_frame
@@ -83,7 +93,7 @@ func run(main) -> void:
 			n += 1
 			if at[0] < 0 and not V._badges.is_empty(): at[0] = n
 			if at[1] < 0 and not V.last.lines.is_empty(): at[1] = n
-			if n > 20 and not V._making and not V._missing and f._asked.is_empty() and not f._looking and n > 200: break
+			if n > 20 and not V._making and not V._missing and f._asked.is_empty() and not f._looking and _is_ahead(): break
 		at[2] = n
 		await m.get_tree().process_frame
 		var B := _said()

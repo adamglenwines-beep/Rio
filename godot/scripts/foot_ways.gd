@@ -802,6 +802,8 @@ func _round_from(a: Vector2, goals: Array, breathe: Callable) -> Dictionary:
 			return {"given_up": true}
 		var known := A.row * 0.5
 		for g in goals.size():
+			if breathe.is_valid() and await breathe.call():
+				return {"given_up": true}
 			var q: Vector2 = goals[g][0]
 			var gone := float(goals[g][2])
 			if not homes[g].is_empty() and int(goals[g][3]) >= 0:    # (a lane leads through a building there: nobody steps on to it inside)
