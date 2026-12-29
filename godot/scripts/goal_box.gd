@@ -4,7 +4,7 @@ extends RefCounted
 ## be built. So: the steps of a new town, one at a time, each let go of as soon as it is done; then what the town lacks now, first what can be mended at once; the hill only when nothing basic is missing.
 ## Nothing is worked out here: what is missing and why comes from the finder of the first cause (WhyGo.need) and from PlotField.bar_facts "homes" (WHY2). It changes nothing. Words and sizes: data/goal_box.json.
 ##   GoalBox.rows(field, homes)  -> [{"id", "words", "pic", "go" (WhyGo.go; {} = nothing to click), "need": {good: [there are, it takes]}, "hand": its tool is in hand, "tip"}], the first one first
-##   GoalBox.price(field)        -> what the homes drawn and approved will take: {"homes", "free", "wait", "need": {good: [there are, they take]}, "left": free homes still to come after these}
+##   GoalBox.price(field)        -> what the homes drawn, or approved and waiting, will take: {"homes", "free", "wait", "need": {good: [there are, they take]}, "left": free homes still to come after these}
 
 static var cfg := {}
 
@@ -41,7 +41,9 @@ static func steps(f) -> Array:
 	if not PlotDraw.on():                                      # (Test tools: plots are suggested, and approved with the brush)
 		return [_step("brush", {"do": "tool", "tool": "approve"}, f.tool == "approve")] if has + room == 0 else []
 	var planned := _planned(-1)
-	if planned > 0:
+	if f.tool == "zone" and has + room > 0 and PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):   # (a later shape is under the hand: the tick comes next there too)
+		out.append(_step("tick", {}, true))
+	elif planned > 0:
 		out.append(_step("hammer", {"do": "plots", "zone": _zone()}, false))
 	elif has + room == 0:
 		if PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):
@@ -54,7 +56,7 @@ static func steps(f) -> Array:
 	if not w.is_empty():
 		out.append(w)
 	var goals: Array = Coin.goals_of()                         # the first goal is about homes: is there room for all of them?
-	if has > 0 and Coin.goal < goals.size() and planned == 0 and room > 0:
+	if has > 0 and Coin.goal < goals.size() and planned == 0 and room > 0 and not out.any(func(r): return r.id == "tick"):
 		var g: Dictionary = goals[Coin.goal]
 		if int(g.get("families", 0)) > has + room and not g.has("needs") and not g.has("prosperous_share"):
 			var s := _step("more", {"do": "plots"}, f.tool == "zone")
@@ -228,6 +230,8 @@ static func _why(f, tid: int, need: String, n: Array, asked: Dictionary) -> Dict
 	if not was.is_empty():
 		var old := now - int(was.ms)
 		var wait := 1000.0 * (float(cfg.again_s) + float(cfg.again_each_s) * fams)
+		if not f._steps.is_empty() and old < 3.0 * wait:       # (something has just been put down and the lanes are not worked out anew: for a moment "No lane to the fish stall" would stand here)
+			return was.L
 		if old < wait and (was["as"] == as_ or fams > int(cfg.small)) or fams > int(cfg.small) and now - int(asked.get("last", -9999)) < 400:
 			return was.L
 	var L := {}
@@ -253,18 +257,31 @@ static func _after(f) -> Dictionary:
 
 # ---------------------------------------------------------------- the price of the homes
 
-## The homes that are drawn or approved and have no family yet, in the order they come: the town's first few are free, the others take goods from the stock. {} = none.
-static func price(f) -> Dictionary:
+## What homes will take, in the order they come: the town's first few are free, the others take goods from the stock. Of those drawn and not approved yet; are there none, of the approved ones that wait; waits none,
+## of the next one. approved: only of the approved ones. {} = no towns.
+static func price(_f, approved := false) -> Dictionary:
 	ready()
 	if not Towns.on:
 		return {}
 	var tid: int = Towns.active
 	var has := Play.families(tid) + int(Play.waiting_by.get(tid, 0))
-	var n := int(Play.room_by.get(tid, 0)) + _planned(-1)
-	var out := {"homes": n, "free": 0, "wait": 0, "need": {}, "left": maxi(0, int(Play.cfg.home_cost.free_families) - has - n)}
-	var stock: Dictionary = Towns.book(tid).stock
-	for i in maxi(n, 1):                                       # (nothing drawn yet: what the next one takes)
-		var cost: Dictionary = Towns.trim(Play.home_cost(has + i), tid)
+	var room := int(Play.room_by.get(tid, 0))
+	var drawn := 0 if approved else _planned(-1)
+	var stock: Dictionary = (Towns.book(tid).stock as Dictionary).duplicate()
+	var out := _price_of(tid, has, room, stock)
+	if drawn > 0 or out.wait == 0 and not approved:            # (every approved one is paid or free: so of those drawn now, or of the next one; what the approved ones take is gone from the stock)
+		for g in out.need:
+			stock[g] = maxi(0, int(stock.get(g, 0)) - int(out.need[g][1]))
+		out = _price_of(tid, has + room, drawn, stock)
+	out["left"] = maxi(0, int(Play.cfg.home_cost.free_families) - has - room - drawn)
+	return out
+
+
+## n homes, beginning with the town's home number `from`; of none: what the next one takes.
+static func _price_of(tid: int, from: int, n: int, stock: Dictionary) -> Dictionary:
+	var out := {"homes": n, "free": 0, "wait": 0, "need": {}}
+	for i in maxi(n, 1):
+		var cost: Dictionary = Towns.trim(Play.home_cost(from + i), tid)
 		if cost.is_empty():
 			out.free += 1
 			continue

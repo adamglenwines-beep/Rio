@@ -32,7 +32,7 @@ func tell() -> void:
 	var b := Towns.book()
 	var counts: Array = (GoalBox.cfg.needs as Dictionary).keys().map(func(n): return ui._need_count(str(n)))
 	var now := str([Towns.active, f.tool, f.place_kind, PlotDraw.version, PlotDraw.drawing.size(), PlotDraw.picked, Play.families(Towns.active), Play.room_by.get(Towns.active, 0), Play.waiting_by.get(Towns.active, 0), f.services.size(),
-		f.plots.paths.size(), counts, b.purse, homes.get("need", {}), homes.get("waits", false), b.goal, f.food_at_home(Towns.active)])
+		f.plots.paths.size(), counts, b.purse, homes.get("need", {}), homes.get("waits", false), b.goal, f.food_at_home(Towns.active), f._steps.is_empty()])
 	if now != _key or Time.get_ticks_msec() - _ms >= int(float(GoalBox.cfg.again_s) * 1000.0):
 		_key = now
 		_ms = Time.get_ticks_msec()
