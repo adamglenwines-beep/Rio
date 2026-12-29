@@ -3,7 +3,9 @@
 # By one press: on GitHub, "Actions", "Program" on the left, "Run workflow" on the right, the green button. About ten minutes.
 # Then it lies under "Releases" on the repo's front page: Borgo-v1.xxx-windows.zip. That page is always
 #   https://github.com/adamglenwines-beep/Rio/releases/latest
+# (The button is only there while the repo's default branch holds this file: Settings, General, Default branch, "main".)
 # A pushed tag that begins with "v" does the same.
+# A change to tools/program/make-it.txt on main makes and tries the program too, but releases nothing: the zip hangs on the run's page for 90 days.
 #
 # Three steps, and the next one only when the one before went well:
 #   make      Godot makes the program (tools/program/make_program.sh), and every file the game reads is looked for in it
@@ -17,6 +19,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['tools/program/make-it.txt']
 
 permissions:
   contents: read
@@ -71,7 +75,7 @@ jobs:
           path: program/*.zip
           compression-level: 0
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 90
 
   try:
     name: Start it on Windows
@@ -102,6 +106,7 @@ jobs:
   release:
     name: Put it on the Releases page
     needs: [make, try]
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
