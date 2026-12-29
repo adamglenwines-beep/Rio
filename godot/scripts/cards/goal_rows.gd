@@ -1,7 +1,7 @@
 class_name GoalRows
 extends VBoxContainer
 ## GOAL1 (30 Dec 2026): the lines under the goal at the top left: a picture, a few words, and how much there is of what is missing. A click takes the tool in hand or goes there (WhyGo.go). What they say: goal_box.gd.
-## Under them, while plots are drawn or approved, the price of the homes against the town's stock. The same price stands under the big hammer (pill).
+## Under them, while plots are drawn or approved, the price of the homes against the town's stock. The same price stands over the big hammer (pill).
 
 var ui                                                         # GameUI
 var rows := []
@@ -11,7 +11,7 @@ var _drawn := ""
 var _price_was := ""
 var _ms := 0
 var price_box: PanelContainer
-var by_hammer: PanelContainer                                  # the same, under the big hammer (game_ui.zone_buttons_place puts it there)
+var by_hammer: PanelContainer                                  # the same, over the big hammer (game_ui.zone_buttons_place puts it there)
 
 
 func _init() -> void:
@@ -138,7 +138,7 @@ func _price() -> void:
 		ui.move_child(by_hammer, 0)
 
 
-## A small box with that row; it lies on the screen by itself under the big hammer.
+## A small box with that row; it lies on the screen by itself over the big hammer.
 static func pill(P: Dictionary) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.name = "Price"

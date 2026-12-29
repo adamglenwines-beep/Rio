@@ -2396,11 +2396,11 @@ func zone_buttons_place() -> void:
 	else:
 		for nm in _zone_group:
 			(_zone_group[nm][0] as Button).visible = false
-	if goal_rows != null and goal_rows.by_hammer != null:      # GOAL1: what the homes take, under the hammer
+	if goal_rows != null and goal_rows.by_hammer != null:      # GOAL1: what the homes take, over the hammer (under it lie the strip and the messages)
 		var pill := goal_rows.by_hammer
 		pill.visible = spot.has("at") and str(spot.what) == "zone"
 		if pill.visible:
-			pill.position = ((spot.at as Vector2) + Vector2(-pill.size.x * 0.5 - 30.0, float(GoalBox.cfg.pill_down) - pill.size.y * 0.5)).round()
+			pill.position = ((spot.at as Vector2) + Vector2(-pill.size.x * 0.5 - 30.0, -float(GoalBox.cfg.pill_up) - pill.size.y * 0.5)).round()
 	for e in _zone_each:
 		var w: Dictionary = field.zd_house_spot(str(e.pid))
 		var show: bool = not w.is_empty()
