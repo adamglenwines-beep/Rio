@@ -13,6 +13,7 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 5. Press **F5**. The version is written at the top of the game. **F8** in Godot stops it.
 
 After a new version Godot may first work for a few minutes. Let it finish.
+If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
 <!-- EXE1, PLACE FOR ITS LINES: the Windows program with a double click. Put them here under the heading "### Without Godot: the program" and delete this comment.
 To say: where the zip is, unpack it first, the Windows warning, that it uses the same saves, and that a number changed in part 2 only counts there after the program is made again. -->
@@ -39,7 +40,7 @@ Most numbers are in plain text files in the folder `godot/data`.
 4. Change **only the number**. Leave quotes, commas and brackets alone. Write 0.6 with a point, not a comma.
 5. **Ctrl+S**, then **F5**. It counts in your old towns too.
 
-Change one thing at a time and play a few days. The word `about` in a file starts an explanation.
+Change one thing at a time and play a few days. The word `about` in a file starts an explanation; the game does not use it.
 
 ### Coin first: a finished town gets rich
 
@@ -53,7 +54,7 @@ You chose the mend that feeds families better. They then pay more tax, so coin p
 | **The price of a building,** here the osteria. All prices stand in that list | `coin.json` | `"osteria": 90,` | Up: dearer; you get half back when you delete it | half to double |
 | **Coin at the start** of a new game | `coin.json` | `"start": 70,` | Up: an easier beginning | 50 to 200 |
 
-Tried in the scripted test game, which plays a whole town by itself (before the mend went in): with 0.6 it still finished, later than before, and coin still piled up slowly. With 0.8 it took more than twice as many days and nothing was left over. **So begin with 0.6 and stop at 0.7.**
+Tried in the scripted test game, which plays a whole town by itself (before the mend went in; the test player is not you, so take it as a hint): with 0.6 it still finished, later than before, and coin still piled up slowly. With 0.8 it took more than twice as many days and nothing was left over. **So begin with 0.6 and stop at 0.7.**
 **Leave the tax itself alone** (`"prosperous": 2,` in `coin.json`). At 1 the test town ran out of coin and never founded a second town.
 
 ### Other things
@@ -61,7 +62,7 @@ Tried in the scripted test game, which plays a whole town by itself (before the 
 | What | File | Find this | Up or down | Sensible |
 |---|---|---|---|---|
 | **How long a day lasts,** in seconds at 1x | `real_carry.json` | `"seconds": 720.0,` | Up: a longer day, more time to carry things; families arrive more slowly to match | 600 to 1200 |
-| **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button may still say 10x | 5 to 15 |
+| **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
@@ -107,7 +108,7 @@ Do not change or commit anything while it says Detached HEAD: it would be lost. 
 - **A slot shows as empty, or says it "is empty or from an older game version".** Do not save into it. Load the **Autosave** or another slot. Or close the game and put back your copy (part 1).
 - **The game hangs.** Wait a minute. Then press **F8** in Godot, or **Ctrl+Shift+Esc**, click the game, **End task**. Start again and load the Autosave: you lose one day of the town at most.
 - **It broke after an update.** Go back one version (part 3).
-- **It is slow.** **Menu**, graphics settings, **Medium** or **Low**.
+- **It is slow.** **Menu**, **Graphics**, **Medium** or **Low**.
 
 ## 5. Starting a new Claude, or another helper
 
