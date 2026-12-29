@@ -109,11 +109,7 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	if not late and not _paths.has(key):
 		_paths[key] = field.seen_way(a, b) if not cart else field.cart_way(a, b)
 	var p: PackedVector2Array = _paths_were[key] if late else _paths[key]
-	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child", "pushes": pushes, "behind": 0.0, "by": 0.0}
-	if foot and str(ld.who) in Abreast.FOLK:                  # PAIR1: those who set out together, each in his own place; a child on its own a little behind its adult
-		var A := _in_group(T, str(ld.get("carrier", ld.get("id", ""))), ld.left, R.child)
-		R.behind = A[0]
-		R.by = A[1]
+	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child", "pushes": pushes}
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		R["sets_out"] = NewTime.real_at(R.left)
 		R["takes"] = maxf(0.0001, NewTime.real_at(R.arrive) - float(R.sets_out))
@@ -123,15 +119,6 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 		if str(ld.who) in ["person", "child"]:
 			R.deck = R.from if str(ld.from).begins_with("land:") else R.to
 	return R
-
-
-var _group := []                       # [the picture, the town, Abreast.places]: who sets out together, looked up when somebody's ride is made
-## PAIR1: his place among those who set out from there in the same moment: [metres behind, metres to the side].
-func _in_group(T: Dictionary, carrier: String, left: float, child: bool) -> Array:
-	var now := Engine.get_process_frames()
-	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T):
-		_group = [now, T, Abreast.places([T.get("loads", []), T.get("returns", [])], func(a: float, b: float) -> float: return (NewTime.real_at(b) - NewTime.real_at(a)) * Movers.speed_of("people"), cfg)]
-	return Abreast.spot(int(_group[2].get([carrier, left], 1 if child else 0)), float(cfg.child_behind_m), float(cfg.abreast.side_m))
 
 
 ## Where he is at that hour: {"at", "w"}. RC3: where on the way, which way he faces and how far he has walked, for the figure.
@@ -150,14 +137,14 @@ func _rides_at(R: Dictionary, hour: float) -> Dictionary:
 			var far := float(W.len)
 			var joins := minf(float(Berthing.cfg.fade.joins), far * 0.5)
 			u = StepAshore.sets_off(u * far, joins) / far if str(R.from).begins_with("land:") else 1.0 - StepAshore.sets_off((1.0 - u) * far, joins) / far
-		if R.behind > 0.0:                                     # a child walks a little behind its adult, and who sets out with others in his own place among them
-			u = maxf(0.0, u - R.behind / maxf(1.0, float(W.len)))
+		if R.child:                                            # a child walks a little behind its adult
+			u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, float(W.len)))
 		var w := Movers.where(W, u)
 		if W.has("room"):
 			w["room"] = W.room
 		if R.pushes and W.has("ys"):                             # HC2: how much higher the ground is under the wheels before him than at his feet
 			w["ahead"] = _high(W, float(w.walked) + float(CartLoads.cfg.truck.ahead_m)) - float(w.y)
-		return {"at": w.at, "w": w, "by": R.by}
+		return {"at": w.at, "w": w}
 	var p: PackedVector2Array = R.p
 	return {"at": BoatRoutes.along(p, u).at if p.size() >= 2 else (R.a as Vector2).lerp(R.b, u)}
 
@@ -267,8 +254,6 @@ func _empty_handed(R: Dictionary, r: Dictionary, tid: Variant, hour: float, gues
 	if not w.is_empty():
 		if not R.has("g"):
 			R["g"] = _figure(str(r.who), str(r.carrier), [R.left, R.arrive, true], "", 0, R.pushes)
-			R.g.g.aside += R.by
-			R.g["by"] = R.by
 			R["tid"] = tid
 		guests.append(_guest(R.g, w))
 		_out.append(R)
@@ -348,8 +333,6 @@ func _figure_of(R: Dictionary, ld: Dictionary, tid: Variant) -> void:
 	if R.has("g"):
 		return
 	R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n, R.pushes)
-	R.g.g.aside += R.by
-	R.g["by"] = R.by
 	if R.has("mix") and WhoCarries.rolls(str(ld.who)):          # O6: a mixed load is seen in the cart
 		R.g.g["mix"] = R.mix
 	R["tid"] = tid
@@ -408,7 +391,7 @@ func _made_quick(R: Dictionary) -> void:
 	w.no = int(R.no)
 	w.start = float(R.sets_out)
 	w.walks = float(R.takes)
-	w.beat = R.behind / maxf(1.0, w.length)                    # a child walks a little behind its adult
+	w.beat = float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, w.length) if R.child else 0.0   # a child walks a little behind its adult
 	field.movers.dress(w, true)
 	R["quick"] = w
 
@@ -834,20 +817,10 @@ func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary:
 			break
 		p.remove_at(p.size() - 1)
 	var side := -1.0 if boy else 1.0
-	var by: Array = C.round_bow
-	var o := H.own(p[-1]) if p.size() > 0 else Vector2.ZERO
-	var first := p.size()
 	for q in C.past_bow:
 		p.append(H.on_map(Vector2(float(q[0]) * side, float(q[1]))))
 	p.append(H.holds(boy))
-	if first == 0 or o.x * side >= 0.0 or o.y >= float(by[1]):
-		return _way(key, p)
-	var more := -p[first - 1].distance_to(p[first])           # PAIR1: round the bow, not over it; he sets out when he would have without it
-	p.insert(first, H.on_map(Vector2(-side * float(by[0]), float(by[1]))))
-	more += p[first - 1].distance_to(p[first]) + p[first].distance_to(p[first + 1])
-	var W := _way(key, p)
-	W["far"] = maxf(0.5, float(W.len) - more)
-	return W
+	return _way(key, p)
 
 
 ## RC3: each live carrier as one of the game's walking figures (MoversView draws them). A family's child keeps to its
@@ -926,7 +899,7 @@ func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	_afoot[key] = [now, much]
 	g["seen"] = much
 	if g.kind == "child" and not bool(it.trip[2]):
-		g.aside = float(g.aside) - maxf(0.0, float(F.beside) + float(it.get("by", 0.0))) * (1.0 - smoothstep(0.0, float(F.joins), float(g.w.walked)))
+		g.aside = float(g.aside) - float(F.beside) * (1.0 - smoothstep(0.0, float(F.joins), float(g.w.walked)))
 
 
 var _pulled := {}
