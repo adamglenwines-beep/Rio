@@ -382,6 +382,15 @@ func _find_flights() -> void:
 	for r in f.ramps().on_ground():
 		_ramp(r.get("pad", r.top), r)
 	for F in f.stairs().on_ground():                            # N5: the player's own, from a road or a terrace
+		if F.has("parts"):                                            # ST2: each strip by itself; only its first opens an edge at its head, only its last at its foot
+			for i in (F.parts as Array).size():
+				var p: Dictionary = F.parts[i]
+				_flight("own steps", p.top, p.top, p.way, p.half, p.long, p.y, p.low)
+				_flights[-1]["ends"] = [i == 0, i == F.parts.size() - 1]
+				_flights[-1]["shaped"] = [i == 0, i == F.parts.size() - 1 or int(p.n) == 0]      # (does nothing of theirs lie before its beginning, and past its end?)
+				if F.has("round") and i > 0 and i < F.parts.size() - 1:      # ST3: how high it lies where: Round.under
+					_flights[-1]["round"] = F.round
+			continue
 		_flight("own steps", F.top, F.top, F.way, F.half, F.long, F.y, F.low)
 		if F.has("land"):
 			_add("landing", [F.top, "head"], _strip(F.land.at, F.land.out, float(F.half) * 2.0, F.half), F.y)
@@ -437,6 +446,8 @@ func _find_openings() -> void:
 			continue
 		var side: Vector2 = (F.way as Vector2).orthogonal() * float(F.half)
 		for e in 2:
+			if F.has("ends") and not F.ends[e]:                          # (ST2)
+				continue
 			var p: Vector2 = F.top if e == 0 else (F.top as Vector2) + (F.way as Vector2) * float(F.long)
 			var out: Vector2 = F.way if e == 0 else -(F.way as Vector2)
 			for m in [paving_at(p - out * 0.3), paving_at(p + out * 0.3)]:
