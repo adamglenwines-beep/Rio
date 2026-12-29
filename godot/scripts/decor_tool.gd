@@ -309,8 +309,8 @@ func flat(p: Vector3, o: Vector2, half: Array, nodes: Array) -> bool:
 	var out := Vector3(o.x, 0, o.y)
 	var side := out.cross(Vector3.UP)
 	var tol := float(Decor.cfg.wall.flat)
-	for u: float in [-1.0, 0.0, 1.0]:
-		for v: float in [-1.0, 0.0, 1.0]:
+	for u: float in [0.0, -1.0, 1.0, -0.5, 0.5]:                # (close enough together that no downpipe slips through)
+		for v: float in [0.0, -1.0, 1.0, -0.5, 0.5]:
 			var from := p + out * 0.55 + side * u * float(half[0]) + Vector3.UP * v * float(half[1])
 			var h := hit(from, -out, 0.55 + tol, nodes)
 			if h.is_empty() or absf(float(h.d) - 0.55) > tol or (h.n as Vector3).dot(out) < 0.8:
@@ -363,7 +363,7 @@ func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Arra
 	var out := Vector3(o.x, 0, o.y)
 	var side := out.cross(Vector3.UP)
 	var p: Vector3 = w.p
-	var nodes := [w.node] if w.has("node") else _candidates(p, out, 1.0)
+	var nodes := _candidates(p, out, 1.0)                        # (the neighbour too: the wall may run behind its)
 	var foot := f.walk_y(Vector2(p.x, p.z) + o * 0.5)
 	if p.y < foot + least:
 		p.y = foot + high
@@ -696,31 +696,75 @@ func _say(t: String) -> void:
 # ------------------------------------------------------------------ when the town changes
 
 var _tidy_for := 0
+var _known := {}                             # what stood when they were last looked at: a house, a building, a lane -> where
+var _due := []                               # those near something that has come or gone: looked at a few in a picture (view._process)
+var _went := 0
 
-## After every new look at the town, when it stands: what hangs on a wall that has gone, or stands where a house or a lane has come, moves a little or goes.
+## After every new look at the town, when it stands: which decorations are near something that has come, gone or changed? Those are looked at again.
 func after() -> void:
-	if not Decor.made.is_empty() and f.show_houses:
-		var key := hash([f.house_nodes.keys(), f.plots.paths, f.services.map(func(s): return [s.kind, s.at, s.get("face", 0), s.get("level", 0), s.has("site"), s.get("pad_y", 0)]), Terraces.version, Ramps.version, Play.fixed.keys()])
-		if key != _tidy_for:
-			_tidy_for = key
-			_near = {}
-			tidy()
 	view.visible = f.show_houses
-	view.draw(true)
+	if not f.show_houses:
+		return
+	var key := hash([f.house_nodes.keys(), f.plots.paths, f.services.map(_mark), Terraces.version, Ramps.version, Play.fixed.keys()])
+	if key != _tidy_for:
+		_tidy_for = key
+		_near = {}
+		var there := {}
+		for k in f.house_nodes:
+			there[k] = Rect2(f.house_nodes[k].global_position.x, f.house_nodes[k].global_position.z, 0, 0).grow(3.0)
+		for s in f.services:
+			there[_mark(s)] = Rect2(s.at, Vector2.ZERO).grow(16.0)
+		for L in f.plots.paths:
+			there[L.pts] = Quay.box_of(PackedVector2Array(L.pts)) if (L.pts as Array).size() > 0 else Rect2()
+		there["ramps, walls"] = [Terraces.version, Ramps.version]
+		for h in f.plots.houses:
+			if there.has(h.key):
+				there[h.key] = Quay.box_of(PackedVector2Array(h.poly))
+		if not Decor.made.is_empty() and not _known.is_empty():      # (just loaded: they stood well when it was saved)
+			var other := []
+			for k in there:
+				if not _known.has(k):
+					other.append(there[k])
+			for k in _known:
+				if not there.has(k):
+					other.append(_known[k])
+			var all: bool = there["ramps, walls"] != _known["ramps, walls"]
+			for m in Decor.made:
+				if not _due.has(m) and (all or other.any(func(r: Rect2): return r.grow(2.5).intersects(_box(m)))):
+					_due.append(m)
+		_known = there
+		view.draw(true)                                               # (the ground under them may lie higher or lower)
+	else:
+		view.draw()
 
 
-func tidy() -> int:
-	var gone := []
-	for m in Decor.made.duplicate():
-		if not stays(m):
-			gone.append(m)
-	for m in gone:
-		LastActs.did("decoration gave way, " + str(m.k), _where(m))
-		Decor.drop(m)
-	if not gone.is_empty():
-		last = last.filter(func(L): return not (L[1] as Array).any(func(m): return gone.any(func(g): return is_same(g, m))))
-		_say(Decor.words("gone") % gone.size() if gone.size() > 1 else Decor.words("gone1"))
-	return gone.size()
+static func _mark(s: Dictionary) -> Array:
+	return [s.kind, s.at, s.get("face", 0), s.get("level", 0), s.has("site"), s.get("pad_y", 0), s.get("piazza_r", 0)]
+
+
+static func _box(m: Dictionary) -> Rect2:
+	return Rect2(_where(m), Vector2.ZERO) if not m.has("a") else Rect2(m.a.p.x, m.a.p.z, 0, 0).expand(Vector2(m.b.p.x, m.b.p.z))
+
+
+## A few of those that are due, for so many ms (0: all of them).
+func look_again(ms := 0.0) -> void:
+	if _due.is_empty() or not f.show_houses:
+		return
+	var until := Time.get_ticks_usec() + int(ms * 1000.0)
+	while not _due.is_empty():
+		var m: Dictionary = _due.pop_back()
+		if Decor.made.has(m) and not stays(m):
+			LastActs.did("decoration gave way, " + str(m.k), _where(m))
+			for q in [m] + Decor.tied(int(m.id)):
+				Decor.drop(q)
+				_went += 1
+				last = last.filter(func(L): return not (L[1] as Array).any(func(o): return is_same(o, q)))
+		if ms > 0.0 and Time.get_ticks_usec() > until:
+			return
+	view.draw()
+	if _went > 0:
+		_say(Decor.words("gone") % _went if _went > 1 else Decor.words("gone1"))
+		_went = 0
 
 
 ## Is there still a place for it? It is moved to where it fits, if that is near. False: it has to go.
@@ -799,5 +843,8 @@ func forget() -> void:
 	_near = {}
 	_near_for = 0
 	_tidy_for = 0
+	_known = {}
+	_due = []
+	_went = 0
 	_nth = 0
 	view.forget()

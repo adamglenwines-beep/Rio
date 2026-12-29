@@ -39,7 +39,7 @@
  "flame": [1.0, 0.66, 0.32], "real": 10, "reach": 8.0, "energy": 1.1, "soft": 0.3, "attenuation": 1.2, "far_m": 120.0,
  "pool": 3.6, "pool_strength": 0.17, "glow": 0.75, "glow_strength": 0.5, "bulb_glow": 0.3, "bulb_glow_strength": 0.3, "glow_far": 0.004, "bulb": 5.0
 },
-"draw": {"about": "cell: pieces of one kind within so many metres are drawn as one. range: metres from which small pieces are not drawn. move: how far a line and its flags swing in the wind, 1 = as drawn first.", "cell": 48.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "post": 420.0}, "move": 1.0},
+"draw": {"about": "again_ms: so many ms of a picture may go on looking whether decorations near a changed house or lane still fit. cell: pieces of one kind within so many metres are drawn as one. range: metres from which small pieces are not drawn.", "again_ms": 2.5, "cell": 48.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "post": 420.0}},
 "words": {
  "tab": "Decorations", "tab_tip": "Lamps, lights, bunting, trees and pots. Free.",
  "hint": "", "second": "Now the other end.",

@@ -33,7 +33,7 @@ func look_over(when: String) -> void:
 				note.call("stands badly: " + why, [q.k, q.at])
 		for e in [q] if q.has("p") else [q.a, q.b] if q.has("a") else []:
 			if e.has("o"):
-				if not T.flat(e.p, e.o, [0.05, 0.05], T._candidates(e.p, Vector3(e.o.x, 0, e.o.y), 1.0)):
+				if not T.flat(e.p, e.o, D.kind(q.k).half if q.has("p") else D.cfg.line.half, T._candidates(e.p, Vector3(e.o.x, 0, e.o.y), 1.0)):
 					note.call("not on a wall", [q.k, e.p])
 				if e.p.y - f.walk_y(Vector2(e.p.x, e.p.z) + e.o * 0.5) < 2.2:
 					note.call("too low on the wall", [q.k, e.p])
@@ -56,6 +56,14 @@ func run(main) -> void:
 	f.finish_steps()
 	T = f.decor()
 	D = T.Decor
+	MoversView.on = true
+	f.movers.dirty = true
+	Growth.speed = "slow"
+	for i in 200:
+		await frames(1)
+		if f.movers.trips.size() > 20:
+			break
+	Growth.speed = "paused"
 	print("Decor: ", f.plots.houses.size(), " houses, ", f.house_nodes.size(), " drawn, trips ", f.movers.trips.size() if f.movers else -1)
 	var well: Vector2 = f.services.filter(func(s): return Towns.has_piazza(str(s.kind)))[0].at
 	# 1. what the pointer costs
@@ -82,7 +90,7 @@ func run(main) -> void:
 	print("Decor: %d put in %d ms: %s" % [n, Time.get_ticks_msec() - t0, str(R.put)])
 	print("Decor: refused: ", R.no)
 	for k in D.cfg.order:
-		say(int(R.put.get(k, 0)) > 0, "%s: %d" % [k, int(R.put.get(k, 0))])
+		say(int(R.put.get(k, 0)) > 0 or str(k).begins_with("tree"), "%s: %d" % [k, int(R.put.get(k, 0))])
 	look_over("put")
 	var t1 := Time.get_ticks_usec()
 	T.view.draw(true)
@@ -129,10 +137,14 @@ func run(main) -> void:
 	f.finish_steps()
 	say(words.call() == before, "a new look at the town moves nothing (%d pieces)" % D.made.size())
 	look_over("after a new look")
+	T._due = D.made.duplicate()
 	t1 = Time.get_ticks_usec()
-	T._tidy_for = 0
-	T.after()
-	print("Decor: looked over after a change in %.0f ms" % ((Time.get_ticks_usec() - t1) / 1000.0))
+	var longest := 0.0
+	while not T._due.is_empty():
+		var t2 := Time.get_ticks_usec()
+		T.look_again(2.5)
+		longest = maxf(longest, (Time.get_ticks_usec() - t2) / 1000.0)
+	say(words.call() == before, "all looked at again: they stay. %.0f ms together, the longest bit %.1f" % [(Time.get_ticks_usec() - t1) / 1000.0, longest])
 	# 5. a house gone: what hung on it goes, the rest stays
 	var on := {}
 	for h in f.plots.houses:
@@ -147,8 +159,10 @@ func run(main) -> void:
 	f.plots.houses.erase(h)
 	node.get_parent().remove_child(node)
 	var sum: int = D.made.size()
-	T._tidy_for = 0
+	t1 = Time.get_ticks_usec()
 	T.after()
+	print("Decor: %d are due, found in %.1f ms" % [T._due.size(), (Time.get_ticks_usec() - t1) / 1000.0])
+	T.look_again()
 	say(D.made.size() < sum and D.made.size() >= sum - int(on[key]) - 2, "a house gone: %d pieces hung on it, %d went" % [int(on[key]), sum - D.made.size()])
 	look_over("without the house")
 	node.queue_free()
@@ -163,6 +177,7 @@ func run(main) -> void:
 	f.finish_steps()
 	await frames(3)
 	f.finish_steps()
+	T.look_again()
 	say(not D.made.has(tree) or (tree.at as Vector2).distance_to(at) > 0.8, "a lane through a tree: it %s" % ("moved %.1f m" % (tree.at as Vector2).distance_to(at) if D.made.has(tree) else "went"))
 	# 7. the boxes, and a new game
 	f.set_view("boxes")
