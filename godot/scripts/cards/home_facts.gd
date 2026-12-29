@@ -187,21 +187,24 @@ static func place(f, h: Dictionary, need: String, good := "") -> Dictionary:
 	var kinds := kinds_for(need, good)
 	var best := {}
 	var d := INF
+	var late := false                                          # (a way is not found yet: which one is the nearest is known a moment later)
 	var maker := str((Households.cfg.needs.get(need, {}) as Dictionary).get("maker", ""))
 	if maker != "":                                             # O16: no stall: it is fetched at the door of who makes it
 		for o in f.plots.houses:
 			if str(o.get("kind", "")) != "annex" and str(o.get("use", "home")) == maker and int(o.get("town", 0)) == int(h.get("town", 0)):
 				var e: float = f.walk_effort(h.m, o.m)
+				late = late or is_nan(e)
 				if best.is_empty() or e < d:
 					d = e
 					best = {"at": o.m, "kind": maker}
 	for s in f.services:
 		if kinds.has(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == int(h.get("town", 0)):
 			var e: float = f.walk_effort(h.m, s.at)
+			late = late or is_nan(e)
 			if best.is_empty() or e < d:
 				d = e
 				best = s
-	if best.is_empty():
+	if best.is_empty() or late:
 		return {}
 	return {"at": best.at, "kind": str(best.kind), "name": HouseFacts.cap(str(Uses.cfg.uses[maker].brush) if maker != "" else plain(str(Households.cfg.services[best.kind].name))), "metres": metres(f, h.m, best.at) if not is_inf(d) else -1, "effort": d, "most": float((Households.cfg.needs.get(need, {}) as Dictionary).get("reach", 0.0))}
 
