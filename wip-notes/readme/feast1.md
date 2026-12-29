@@ -10,3 +10,4 @@ Once a year, in high summer, a town with a church or a chapel sets small lights 
 - **No rule, price or number has changed.** Only people who are at home that evening come. Whoever still works goes on working. The fishing boats go out at midnight as always.
 - At 5x and 10x it goes by faster. The bell rings only at normal speed, as always.
 - The town needs at least 4 families, and people need room to stand by the water.
+- **To see it tonight in your own town:** Menu, Test tools, tab Look, "Lights on the water: this evening". Click it before the evening bell at 18:24, then wait for the evening at normal speed. After the bell it counts from the next evening. If your town has no church or chapel, too few families or no room by the water, the button says so. Click again to switch it off. The town's book does not write about these evenings.
