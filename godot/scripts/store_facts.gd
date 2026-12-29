@@ -282,7 +282,7 @@ static func options(f, s: Dictionary, side: String) -> Array:
 	for p in makers(f, tid) if side == "from" else takers(f, tid):
 		var e := float(known.get(str(p.name).trim_prefix("land:"), INF)) if side == "from" else INF
 		if is_inf(e):
-			e = NAN if f.late(p.at, s.at) else f.way_effort(p.at, s.at)      # (NAN: not found yet, the card asks again: PlotField.when_known)
+			e = f.way_effort(p.at, s.at)
 		var reach := INF
 		if p.house != null and side == "from":
 			reach = float(Trades.cfg.trades.get(str(p.house.get("use", "")), {}).get("carry_reach", 1e9)) if Trades.cfg.trades.get(str(p.house.get("use", ""))) is Dictionary else INF
