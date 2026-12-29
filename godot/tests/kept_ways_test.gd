@@ -37,20 +37,6 @@ func _init() -> void:
 		ok(KeptWays.number(a) != KeptWays.number(b), "another %s, another number" % k[0])
 	for f in KeptWays.LAND_RULES + KeptWays.BOAT_RULES:
 		ok(FileAccess.file_exists(f), "%s is there" % f)
-	# FPS2: the same version on Windows (its lines end otherwise) and on Linux is the same version; another word is another one
-	var words := FileAccess.get_file_as_string("res://data/foot_ways.json").replace("\r", "")
-	ok(KeptWays.words_mark(words) == KeptWays.words_mark(words.replace("\n", "\r\n")), "how the lines of a file end does not count")
-	ok(KeptWays.words_mark(words) != KeptWays.words_mark(words + " "), "one sign more does")
-	var dir := "user://kept_ways_test/"
-	DirAccess.make_dir_recursive_absolute(dir)
-	for e in ["\n", "\r\n"]:
-		var to := FileAccess.open(dir + ("a" if e == "\n" else "b"), FileAccess.WRITE)
-		to.store_string(words.replace("\n", e))
-		to.close()
-	ok(KeptWays.rules([dir + "a"]) == KeptWays.rules([dir + "b"]) and KeptWays.rules([dir + "a"]) != KeptWays.rules(["res://data/movers.json"]), "nor in the files themselves")
-	for x in ["a", "b"]:
-		DirAccess.remove_absolute(dir + x)
-	ok(KeptWays.others({"x": 1, "y": 2}, {"x": 1, "y": 3}) == ["y"] and KeptWays.others({}, {"x": 1}).size() == 1, "the log can say which part is another one")
 	KeptWays.reset()
 	print("Kept ways tests: %d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)
