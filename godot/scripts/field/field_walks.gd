@@ -1183,12 +1183,6 @@ func stand_height(p: Vector2) -> float:
 		if d > -0.1 and d < float(F[2]) and absf(on.dot((F[1] as Vector2).orthogonal())) < float(F[3]):
 			walk_steps = true
 			y = maxf(y, float(F[4]) - (floorf(maxf(0.0, d) / float(F[5])) + 1.0) * float(F[6]))
-	for R in _walk_rounds:                                     # ST3: on a spiral the highest step there; who walks on it keeps to his turn (walk_heights)
-		if (R[0] as Rect2).has_point(p):
-			var up := StairRound.height(R[1], p, NAN, func(_q): return y)
-			if not is_nan(up):
-				walk_steps = true
-				y = maxf(y, up)
 	for s in _walk_docks:
 		if (s.at as Vector2).distance_squared_to(p) > (1600.0 if str(s.kind) == "slipway" else pow(float(s._line.len) + 4.0, 2.0)):
 			continue
@@ -1238,8 +1232,6 @@ func _on_lane_y(li: int, i: int, p: Vector2) -> float:
 ## [[the top, the way down, how long, half its width, the paving's height, a tread, a rise], ...], and the docks, piers and boat ramps.
 var _walk_flights := []
 var _walk_docks := []
-var _walk_rounds := []                      # ST3: [[the box round it, a spiral of his ("round")], ...]
-const StairRound := preload("res://scripts/stair_round.gd")
 var _walk_ramps := []                       # R2: the ramps from piazzas to open ground: [[the box round all it says a height for, the ramp], ...]
 var _walk_frame := -1                       # the frame they were gathered in, and how many things stood then
 var _walk_n := -1
@@ -1263,7 +1255,6 @@ func _walk_look() -> void:
 				_walk_flights.append([st[2], st[3], int(st[4]) * float(C.step_tread), float(C.step_width) * 0.5, float(s.pad_y) + 0.05, float(C.step_tread), float(C.step_rise)])
 	_joins_asked = false
 	_walk_flights.append_array(stairs().walked())               # N5
-	_walk_rounds = stairs().rounds()                            # ST3
 	_walk_flights.append_array(gaps().walked())                 # N14, N15
 	for at in _stands_at:                                      # N26
 		var fl := Stands.flight(_stands_at[at])
@@ -1281,15 +1272,8 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var any := false
 	var held := quays().hold()                                # (V3)
 	var ground_round = gaps().round
-	var last := [NAN]                                         # (ST3: on a spiral he stays on his turn, though another lies over or under it)
 	var step := func(q: Vector2) -> float:                     # X2: with the steps at the houses' doors
-		var y: float = ground_round.y_at(q, walk_y(q))                  # (FS1)
-		for R in _walk_rounds:
-			if (R[0] as Rect2).has_point(q):
-				var on_it := StairRound.height(R[1], q, last[0], func(p): return _pave_y(p) + 0.05)
-				if not is_nan(on_it):
-					y = on_it
-		last[0] = y
+		var y := ground_round.y_at(q, walk_y(q))                  # (FS1)
 		var up := door_steps.height(q)
 		if up > y:
 			walk_steps = true
@@ -1306,7 +1290,6 @@ func walk_heights(path: PackedVector2Array, cum: PackedFloat32Array) -> Dictiona
 	var at := PackedFloat32Array()
 	var hs := PackedFloat32Array()
 	for i in path.size():
-		last[0] = ys[i]
 		at.append(cum[i])
 		hs.append(ys[i])
 		if i + 1 < path.size() and (on[i] == 1 or on[i + 1] == 1):
