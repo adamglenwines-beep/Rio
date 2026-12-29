@@ -360,9 +360,6 @@ static func lies(b: Basis) -> Vector2:
 	return Vector2(atan2(o.x.y, o.y.y), asin(clampf(o.z.y, -1.0, 1.0)))
 
 
-static var also := Vector3.INF          # WINDOW1: boats near this eye are on the list too (a town's window, for a moment; INF = none)
-
-
 func _feed_hulls() -> void:
 	var H: Dictionary = cfg.get("hulls", {})
 	if mat == null:
@@ -372,21 +369,15 @@ func _feed_hulls() -> void:
 		return
 	var near := []
 	var planes := LessPainting.view_planes(get_viewport().get_camera_3d() if is_inside_tree() else null)
-	var also_near := []
 	for f in floats:
 		if not is_instance_valid(f.node):
 			continue
 		var t: Transform3D = (f.node as Node3D).global_transform if (f.node as Node3D).is_inside_tree() else (f.node as Node3D).transform
 		if not planes.is_empty() and LessPainting.outside(planes, t.origin, 14.0):
-			if also.is_finite():
-				also_near.append([t.origin.distance_squared_to(also), f, t])
 			continue                                          # HI1: every dot of the sea asks each boat on this list: only those in the picture
 		near.append([Vector2(t.origin.x, t.origin.z).distance_squared_to(_cam_xz), f, t])
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	var most := mini(int(H.get("most", 32)), 32)
-	if not also_near.is_empty():                             # (where there is still room for them)
-		also_near.sort_custom(func(a, b): return a[0] < b[0])
-		near.append_array(also_near)
 	var bs := PackedVector4Array()
 	var tl := PackedVector4Array()
 	for e in near.slice(0, most):
