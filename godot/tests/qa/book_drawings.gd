@@ -107,7 +107,7 @@ func _draw() -> void:
 
 
 func _shot(name: String) -> void:
-	if out == "":
+	if out == "" or DisplayServer.get_name() == "headless":     # (there no picture ever comes)
 		return
 	await _frames(20)
 	m.get_viewport().disable_3d = false
