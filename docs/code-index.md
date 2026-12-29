@@ -1657,7 +1657,7 @@ godot/scripts/facade.gd:424 static func expand_bay(id: String, u: float, v: floa
 ```
 
 ## godot/scripts/fault_report.gd
-22.4 KB, 584 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
+22.4 KB, 585 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
 ```
 godot/scripts/fault_report.gd:40 static func ready() -> void
 godot/scripts/fault_report.gd:47 static func start(m: Node3D, f: PlotField) -> FaultReport
@@ -4270,56 +4270,57 @@ godot/scripts/levelling.gd:148 static func wants_wall(drop: float) -> bool
 ```
 
 ## godot/scripts/light_set.gd
-7.3 KB, 193 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with sliders. LOOK4 (29 Dec): ten of them, and three sets: morning, noon, late
+7.7 KB, 198 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with sliders. LOOK4 (29 Dec): ten of them, and three sets: morning, noon, late
 ```
-godot/scripts/light_set.gd:18 static func ready() -> void
-godot/scripts/light_set.gd:34 static func say(one: String) -> void
-godot/scripts/light_set.gd:44 static func own() -> Dictionary
-godot/scripts/light_set.gd:49 static func sound(d: Variant) -> Dictionary
-godot/scripts/light_set.gd:63 static func put(which: String, v: float, s := "noon") -> void
-godot/scripts/light_set.gd:68 static func moved() -> bool
-godot/scripts/light_set.gd:73 static func now() -> Dictionary
-godot/scripts/light_set.gd:79 static func read() -> void
-godot/scripts/light_set.gd:88 static func write() -> void
-godot/scripts/light_set.gd:97 static func told(d := at) -> String
-godot/scripts/light_set.gd:113 static func height(hour: float) -> float
-godot/scripts/light_set.gd:119 static func weights(hour: float) -> Dictionary
-godot/scripts/light_set.gd:129 static func set_of(hour: float) -> String
-godot/scripts/light_set.gd:136 static func mix(hour: float) -> Dictionary
-godot/scripts/light_set.gd:151 static func sun_way(dir: Vector3, hour: float) -> Vector3
-godot/scripts/light_set.gd:165 static func over(sh: Dictionary, hour: float) -> Dictionary
-godot/scripts/light_set.gd:185 static func _tint(two: Array, v: float) -> Color
-godot/scripts/light_set.gd:191 static func haze(density: float, hour: float) -> float
+godot/scripts/light_set.gd:20 static func ready() -> void
+godot/scripts/light_set.gd:37 static func say(one: String) -> void
+godot/scripts/light_set.gd:47 static func own() -> Dictionary
+godot/scripts/light_set.gd:52 static func sound(d: Variant) -> Dictionary
+godot/scripts/light_set.gd:66 static func put(which: String, v: float, s := "noon") -> void
+godot/scripts/light_set.gd:71 static func moved() -> bool
+godot/scripts/light_set.gd:76 static func now() -> Dictionary
+godot/scripts/light_set.gd:84 static func read() -> void
+godot/scripts/light_set.gd:93 static func write() -> void
+godot/scripts/light_set.gd:102 static func told(d := at) -> String
+godot/scripts/light_set.gd:118 static func height(hour: float) -> float
+godot/scripts/light_set.gd:124 static func weights(hour: float) -> Dictionary
+godot/scripts/light_set.gd:134 static func set_of(hour: float) -> String
+godot/scripts/light_set.gd:141 static func mix(hour: float) -> Dictionary
+godot/scripts/light_set.gd:156 static func sun_way(dir: Vector3, hour: float) -> Vector3
+godot/scripts/light_set.gd:170 static func over(sh: Dictionary, hour: float) -> Dictionary
+godot/scripts/light_set.gd:190 static func _tint(two: Array, v: float) -> Color
+godot/scripts/light_set.gd:196 static func haze(density: float, hour: float) -> float
 ```
 
 ## godot/scripts/light_sliders.gd
-16.7 KB, 447 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
+17.6 KB, 472 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
 ```
-godot/scripts/light_sliders.gd:26 static func start(m: Node3D, f: PlotField) -> void
-godot/scripts/light_sliders.gd:38 func _exit_tree() -> void
-godot/scripts/light_sliders.gd:43 func _into_test_tools() -> void
-godot/scripts/light_sliders.gd:63 func open() -> void
-godot/scripts/light_sliders.gd:70 func close() -> void
-godot/scripts/light_sliders.gd:77 func _build() -> void
-godot/scripts/light_sliders.gd:119 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
-godot/scripts/light_sliders.gd:129 func _row(to: Control, k: String) -> void
-godot/scripts/light_sliders.gd:177 func _track(colours: Array) -> StyleBoxTexture
-godot/scripts/light_sliders.gd:198 func _hour_picture(b: Button, k: String) -> void
-godot/scripts/light_sliders.gd:217 func _copy_picture() -> void
-godot/scripts/light_sliders.gd:230 func _picture(on: Control, k: String) -> void
-godot/scripts/light_sliders.gd:273 func _moved(v: float, k: String) -> void
-godot/scripts/light_sliders.gd:284 func _hour(k: String) -> void
-godot/scripts/light_sliders.gd:295 func copy() -> void
-godot/scripts/light_sliders.gd:310 func _done(copied := false) -> void
-godot/scripts/light_sliders.gd:319 func swap() -> void
-godot/scripts/light_sliders.gd:327 func _input(e: InputEvent) -> void
-godot/scripts/light_sliders.gd:335 func _hold_if_low() -> void
-godot/scripts/light_sliders.gd:340 func _hold(k: String) -> void
-godot/scripts/light_sliders.gd:348 func _let_go() -> void
-godot/scripts/light_sliders.gd:357 func _process(_d: float) -> void
-godot/scripts/light_sliders.gd:371 func _show() -> void
-godot/scripts/light_sliders.gd:401 func keep() -> void
-godot/scripts/light_sliders.gd:437 func _sheet(pairs: Array) -> Image
+godot/scripts/light_sliders.gd:27 static func start(m: Node3D, f: PlotField) -> void
+godot/scripts/light_sliders.gd:39 func _exit_tree() -> void
+godot/scripts/light_sliders.gd:44 func _into_test_tools() -> void
+godot/scripts/light_sliders.gd:71 func _to_before(on: bool) -> void
+godot/scripts/light_sliders.gd:82 func open() -> void
+godot/scripts/light_sliders.gd:89 func close() -> void
+godot/scripts/light_sliders.gd:96 func _build() -> void
+godot/scripts/light_sliders.gd:138 func _button(to: Control, name_: String, text: String, tip: String, does: Callable) -> Button
+godot/scripts/light_sliders.gd:148 func _row(to: Control, k: String) -> void
+godot/scripts/light_sliders.gd:196 func _track(colours: Array) -> StyleBoxTexture
+godot/scripts/light_sliders.gd:217 func _hour_picture(b: Button, k: String) -> void
+godot/scripts/light_sliders.gd:236 func _copy_picture() -> void
+godot/scripts/light_sliders.gd:249 func _picture(on: Control, k: String) -> void
+godot/scripts/light_sliders.gd:292 func _moved(v: float, k: String) -> void
+godot/scripts/light_sliders.gd:304 func _hour(k: String) -> void
+godot/scripts/light_sliders.gd:315 func copy() -> void
+godot/scripts/light_sliders.gd:330 func _done(copied := false) -> void
+godot/scripts/light_sliders.gd:340 func swap() -> void
+godot/scripts/light_sliders.gd:351 func _input(e: InputEvent) -> void
+godot/scripts/light_sliders.gd:359 func _hold_if_low() -> void
+godot/scripts/light_sliders.gd:364 func _hold(k: String) -> void
+godot/scripts/light_sliders.gd:372 func _let_go() -> void
+godot/scripts/light_sliders.gd:381 func _process(_d: float) -> void
+godot/scripts/light_sliders.gd:395 func _show() -> void
+godot/scripts/light_sliders.gd:425 func keep() -> void
+godot/scripts/light_sliders.gd:462 func _sheet(pairs: Array) -> Image
 ```
 
 ## godot/scripts/lime.gd
