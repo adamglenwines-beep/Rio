@@ -574,13 +574,15 @@ func _chart_look() -> void:
 
 ## Which of the other islands are drawn in full detail: the ones the camera is at (sea.json ->
 ## far). Checked every frame; a swap happens only when the camera crosses the line.
-func _far_islands() -> void:
+## `also`: who draws for the town's book is there too, for one picture (BOOK3).
+func _far_islands(also := []) -> void:
 	if other_islands.is_empty() or cam == null:
 		return
 	var F: Dictionary = Island.sea.far
 	var spots := [Vector2(cam.global_position.x, cam.global_position.z)]
 	if "cur_target" in cam:
 		spots.append(Vector2(cam.cur_target.x, cam.cur_target.z))
+	spots.append_array(also)
 	for o in other_islands:
 		var d := INF
 		for p in spots:
