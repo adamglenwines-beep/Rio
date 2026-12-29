@@ -646,11 +646,12 @@ var _hits := []                           # the camera as it would be where it c
 var _hits_in := 0.0
 var _lean := Vector2.ZERO                 # PAIR1: how much steeper (radians) and farther (metres) than planned it goes, so that it is past a wall's corner before it gets there
 ## No way that is known is clear to the end: a little steeper, nearer or farther still, begun now, so that it glides past instead of being set over it at the last moment.
-func _leans(best: Array, fast: float, n: int) -> void:
+func _leans(best: Array, fast: float, n: int) -> int:
 	var c := C()
 	for i in 2:
-		if _clear_with(_lift, best, fast, _lean) >= int(c.tries):
-			return
+		n = _clear_with(_lift, best, fast, _lean)
+		if n >= int(c.tries):
+			return n
 		var e := roofs.open_by(_hits[0], _hits[2], _hits[4], _hits[6], 0.35)
 		var x := 2.0 * _hits_in / float(c.steep_s)
 		var y := 2.0 * _hits_in / float(c.arm_out_s if e[1] > _hits[6] else c.arm_in_s)
@@ -659,9 +660,10 @@ func _leans(best: Array, fast: float, n: int) -> void:
 		to = Vector2(clampf(to.x, -1.0, 0.0), clampf(to.y, -8.0, 8.0))
 		var k := _clear_with(_lift, best, fast, to)
 		if k < n:
-			return
+			return n
 		n = k
 		_lean = to
+	return n
 
 
 var _k := []                              # the camera: [aim, its speed, which way, its speed, how steep, .., how far off, ..]
@@ -699,7 +701,16 @@ func _camera(dt: float) -> void:
 		if n < all:                                             # the way that is clear for longest: as planned, up over the roofs by so much, or nearer (below 0)
 			_high = R.over(_at, float(c.up)) / sin(-deg_to_rad(float(c.steepest)))
 			var was := _lift
+			var tried := false
 			for x in c.lifts:
+				if x > 0.5 and was <= 0.5 and not tried:           # (PAIR1: before it goes up to look down from right above: a little steeper, nearer or farther)
+					tried = true
+					var lean := _lean
+					var k := _leans(best, fast, n)
+					if k >= all:
+						n = k
+						break
+					_lean = lean
 				var k := _clear_with(x, best, fast, _lean) if x != was else n
 				if k > n:
 					n = k
