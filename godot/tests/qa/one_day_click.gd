@@ -62,11 +62,11 @@ func _key(k: Key) -> void:
 
 
 ## Everybody on foot at this moment: [person, where they are drawn], as the drawing works it out.
-func _all() -> Array:
+func _all(every := false) -> Array:                       # (every: also who has only just set out, or is nearly there)
 	var out := []
 	var hour: float = f.live_hour()
 	for t in f.movers.trips:
-		if t.kind == "people" and Coin.clock > float(t.start) + 2.0 and Coin.clock < float(t.end) - 4.0:
+		if t.kind == "people" and Coin.clock > float(t.start) + (0.0 if every else 2.0) and Coin.clock < float(t.end) - (0.0 if every else 4.0):
 			var w := Movers.where(t, Coin.clock)
 			var side := float(t.aside)
 			if t.has("room"):
@@ -74,7 +74,7 @@ func _all() -> Array:
 				side = minf(side, lerpf(r[int(w.i) - 1], r[int(w.i)], float(w.u)))
 			if w.seen: out.append([OneDay.by_walk(f, t), Vector3(w.at.x - w.dir.y * side, w.y, w.at.y + w.dir.x * side)])
 	for c in f.live_view.carriers:
-		if str(c.ld.who) in ["mule", "cart"] or float(c.ld.arrive) < hour + 0.06: continue
+		if str(c.ld.who) in ["mule", "cart"] or not every and float(c.ld.arrive) < hour + 0.06: continue
 		var W: Dictionary = f.live_view.where_load(c.ld, LiveFish.towns[c.tid], hour)
 		var w: Dictionary = W.get("w", {})
 		if w.is_empty(): continue
@@ -170,7 +170,7 @@ func _clicks() -> void:
 				print("DAY1C   at ", at, " on the picture ", px, " looked at ", m.cam.target, " led ", m.cam.led, " from ", eye.distance_to(at), " m; now ", _all().filter(func(e): return OneDay.same(e[0], P)), " card ", f.carrier_open, f.picked, " covered ", V._roofs().covered(at), " just before it: ", V.under(px).keys(), " ", f.live_view.carriers.filter(func(c): return str(c.carrier) == str(P.get("id"))).map(func(c): return [c.ld.left, c.ld.arrive, f.live_hour()]))
 			if not V.on(): continue
 			if not OneDay.same(V.who, P):                        # somebody else stands right there?
-				var o := _all().filter(func(e): return OneDay.same(e[0], V.who))
+				var o := _all(true).filter(func(e): return OneDay.same(e[0], V.who))
 				_is("another one was meant: %s, not %s" % [str(V.who.get("id", V.who.get("why"))), str(P.get("id", P.get("why")))], not o.is_empty() and m.cam.unproject_position(o[0][1]).distance_to(m.cam.unproject_position(at)) < 60.0)
 			_is("no card opens", f.picked == null and f.carrier_open.is_empty())
 			await _frames(30)
