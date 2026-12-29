@@ -1,0 +1,209 @@
+{
+ "about": "Buildings pack 5 (plan M1): the small mule stable, made like pack 3's (tools/kit/props/buildings5.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files).",
+ "textured_slots": [
+  "BldCoppo",
+  "BldDoorGreen",
+  "BldIron",
+  "BldPlasterOchre",
+  "BldPlinth",
+  "BldRope",
+  "BldRubble",
+  "BldStone",
+  "BldStoneDark",
+  "BldTimber",
+  "BldTimberDark",
+  "BldWicker"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldPlinth": "stone_wall",
+  "BldPlasterOchre": "Plaster003",
+  "BldStone": "rock_face_03",
+  "BldStoneDark": "rock_face_03",
+  "BldCoppo": "GlazedTerracotta001",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldDoorGreen": "PaintedWood009B",
+  "BldIron": "Metal041B",
+  "BldRope": "Rope001",
+  "BldGlass": "flat colour (dark window glass)",
+  "BldDark": "flat colour (dark inside)",
+  "BldWicker": "Rope001",
+  "BldHay": "flat colour (loose hay and straw)"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlinth": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlasterOchre": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldStoneDark": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldCoppo": {
+   "c": "kit/props/buildings/tex/BldCoppo_c.jpg",
+   "n": "kit/props/buildings/tex/BldCoppo_n.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldDoorGreen": {
+   "c": "kit/props/dockhouse/dockhouse_DockDoor_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockDoor_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldRope": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldGlass": {},
+  "BldDark": {},
+  "BldWicker": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldHay": {}
+ },
+ "material_factors": {
+  "BldPlinth": [
+   0.74,
+   0.72,
+   0.7
+  ],
+  "BldPlasterOchre": [
+   0.88,
+   0.64,
+   0.36
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldStoneDark": [
+   0.3,
+   0.33,
+   0.35
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldDoorGreen": [
+   0.8,
+   0.86,
+   0.78
+  ],
+  "BldGlass": [
+   0.045,
+   0.07,
+   0.12
+  ],
+  "BldDark": [
+   0.016,
+   0.014,
+   0.012
+  ],
+  "BldWicker": [
+   0.92,
+   0.74,
+   0.46
+  ],
+  "BldHay": [
+   0.62,
+   0.5,
+   0.26
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldPlinth": 2.4,
+  "BldPlasterOchre": 3.0,
+  "BldStone": 1.5,
+  "BldStoneDark": 1.5,
+  "BldCoppo": 0.9,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8,
+  "BldDoorGreen": 1.6,
+  "BldIron": 0.9,
+  "BldRope": 0.25,
+  "BldWicker": 0.22
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings5": {
+   "small_mule_stable": {
+    "file": "kit/props/buildings/small_mule_stable.glb",
+    "description": "Small mule stable for steep ground, of the same family as pack 3's mule stable and about half its footprint: a two-storey Ligurian building on a 3.9 x 4.3 m stone block, rubble stone below with one open stall under a heavy timber lintel (knee braces, a low plank gate swung open, manger, hay rack and hay inside), ochre plaster with a fallen patch on the small hay loft above, a loft door with one leaf open and bales inside, a short hoist beam with a pulley, rope and hook, a barred window and a stone trough at the pier, a lantern, one shuttered window in the gable, terracotta tile roof. No lean-to, no chimney.",
+    "pivot": "centre of the stone block at ground level: x = -1.95 to 1.95, z = -2.15 to 2.15 (Godot)",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 4.63,
+     "d": 5.59,
+     "h": 6.76,
+     "min_y": -1.2,
+     "max_y": 5.56,
+     "aabb_godot": {
+      "min": [
+       -2.33,
+       -1.2,
+       -2.64
+      ],
+      "max": [
+       2.3,
+       5.56,
+       2.95
+      ]
+     }
+    },
+    "tris": 7018,
+    "file_kb": 546,
+    "materials": [
+     "BldPlinth",
+     "BldRubble",
+     "BldPlasterOchre",
+     "BldStone",
+     "BldTimberDark",
+     "BldTimber",
+     "BldStoneDark",
+     "BldHay",
+     "BldIron",
+     "BldWicker",
+     "BldRope",
+     "BldDoorGreen",
+     "BldDark",
+     "BldGlass",
+     "BldCoppo"
+    ],
+    "notes": "Fronts face +Z. The trough and the setts reach 0.5 m in front of the wall; the hoist beam sticks out 0.8 m at about 4.3 m up. No mule is modelled (the game draws no animals yet).",
+    "plinth": "plain stone base from y = -1.2 to 0 under the whole 3.9 x 4.3 m block; on a slope the game adds its own rubble base below that",
+    "node": "small_mule_stable.001"
+   }
+  }
+ }
+}
