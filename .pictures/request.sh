@@ -1,5 +1,5 @@
-AT='/home/user/wt/eachpicture'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-eachpicture'
-LIMIT=5040
+AT='/home/user/wt/bake'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '5000' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/pairs3.log' '/tmp/claude-0/s/694582732614/scratchpad/eachpicture/pairs3.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/bake-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')

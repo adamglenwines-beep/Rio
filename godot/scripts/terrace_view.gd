@@ -151,8 +151,10 @@ func _exit_tree() -> void:
 	if not _job.is_empty():
 		_wait()
 		_job = {}
+	Terraces.let_go = true
 	for id in _lines_job.get("ids", []):
 		WorkerThreadPool.wait_for_task_completion(id)
+	Terraces.let_go = false
 
 
 func _wait() -> void:
