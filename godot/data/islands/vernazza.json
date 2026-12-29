@@ -45,10 +45,10 @@
    "kind": "stone",
    "name": "Quarry rock",
    "at": [
-    86,
-    104
+    10,
+    110
    ],
-   "radius": 11
+   "radius": 9
   },
   {
    "kind": "stone",
@@ -72,10 +72,10 @@
    "kind": "woods",
    "name": "Woods",
    "at": [
-    44,
-    -66
+    -60,
+    12
    ],
-   "radius": 22
+   "radius": 16
   },
   {
    "kind": "fishing",
@@ -144,6 +144,16 @@
     -66
    ],
    "radius": 14
+  },
+  {
+   "kind": "fibre",
+   "name": "Fibre field (placeholder)",
+   "at": [
+    62,
+    92
+   ],
+   "radius": 10,
+   "placeholder": true
   }
  ],
  "springs": [
