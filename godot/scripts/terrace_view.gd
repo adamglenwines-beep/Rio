@@ -103,7 +103,6 @@ func _some_walls(_dt: float) -> void:
 		return
 	if Terraces.at_work or not works.is_empty() or field.terraces().ground_due:
 		_works()
-	field.stairs().grew()                                      # ST2: his stairs go up and down with it
 	if not _lines_job.is_empty() or _lines_now != (1.0 if _lines_want else 0.0):
 		_lines_step()
 	if not _job.is_empty():

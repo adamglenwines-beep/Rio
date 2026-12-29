@@ -319,8 +319,6 @@ func shorter(a: Vector2, b: Vector2, way: PackedVector2Array) -> PackedVector2Ar
 	if PlotField.land != "island" or d > float(S.most) or Island.coast(a.x, a.y) > float(S.coast) or Island.coast(b.x, b.y) > float(S.coast):
 		return way
 	var hh := f.households
-	if not hh._banks.is_empty() and hh.up_bank(a, f.walk_y(a), b, f.walk_y(b)):      # (ST2: not up the bank beside the player's stairs)
-		return way
 	var by_lanes := maxf(Track.effort_of(way, heights(way)), Households.over(hh.tree_from(a, hh.y_of(a))[0], hh.own_hooks(hh.hooks(b, hh.y_of(b)), b)))   # (as they chose it: every metre off the lanes counts double there too)
 	if d * float(cfg.round.metre) >= by_lanes or _on_deck(a) and not _on_ramp(a):
 		return way
