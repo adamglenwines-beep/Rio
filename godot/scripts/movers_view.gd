@@ -55,6 +55,7 @@ func _ready() -> void:
 	add_child(hands)
 	for kind in walkers:
 		_mm[kind] = []
+		_first[kind] = _row.size()
 		for f in walkers[kind].frames.size():
 			var mat: Material = looks[kind]
 			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], hands.dressed(mat, kind, f)))
@@ -63,23 +64,206 @@ func _ready() -> void:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			elif str(kind).ends_with("_shade"):
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			_row.append(mi.multimesh)
+			_shown.append(mi)
+	_many.resize(_row.size())
+	_had.resize(_row.size())
+	_holds.resize(_row.size())
+	_dots = float(Movers.cfg.get("far_step", 0.0012))
+	_off_m = float(Movers.cfg.get("off_margin_m", 20.0))
 
+
+# FPS2: the figures' meshes in one row (_first: where a kind's begin), how many of each are drawn in this picture and were in the last. What is drawn goes straight into them.
+var _row: Array[MultiMesh] = []
+var _first := {}
+var _many := PackedInt32Array()
+var _had := PackedInt32Array()
+var _holds := PackedInt32Array()       # how many each has room for
+var _more: Array = []                  # those for whom there was no room yet
 
 ## One more person, mule or cart to draw. A person far off is the light figure; one nearby is the full one, with the light
 ## one's shadow.
 ## seen: how much of it is there (Y8: somebody who fades in or out).
-func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color, far: bool, seen := 1.0) -> void:
-	var kinds := [kind]
-	if walkers.has(kind) and walkers[kind].has("far"):
-		kinds = [kind + "_far"] if far else [kind, kind + "_shade"]
-	for k in kinds:
-		var key := [k, f]
-		if not put.has(key):
-			put[key] = []
-		if seen < 1.0:
-			_dim.append([_mm[k][f], put[key].size() / 2, seen])
-		put[key].append(where)
-		put[key].append(look)
+func _put(kind: String, f: int, where: Transform3D, look: Color, far: bool, seen := 1.0) -> void:
+	if far:
+		_put_in(int(_first[kind + "_far"]) + f, where, look, seen)
+	else:
+		_put_in(int(_first[kind]) + f, where, look, seen)
+		_put_in(int(_first[kind + "_shade"]) + f, where, look, seen)
+
+
+func _put_in(i: int, where: Transform3D, look: Color, seen := 1.0) -> void:
+	var k := _many[i]
+	if k >= _holds[i]:                                       # (there is always room for some more than in the last picture; when a whole crowd comes at once, more is made at the end: _all_put)
+		_more.append([i, where, look, seen])
+		return
+	if seen < 1.0:
+		_dim.append([_row[i], k, seen])
+	_row[i].set_instance_transform(k, where)
+	_row[i].set_instance_custom_data(k, look)
+	_many[i] = k + 1
+
+
+## Before a picture: room for twenty more of each than in the last one. (Making room empties a mesh, so it is done before anything is put into it.)
+func _room_for_all() -> void:
+	for i in _row.size():
+		if _had[i] + 20 > _holds[i]:
+			_holds[i] = _had[i] * 2 + 24
+			_row[i].instance_count = _holds[i]
+			for k in _holds[i]:
+				_row[i].set_instance_color(k, Color.WHITE)
+	_many.fill(0)
+
+
+## After it: who is seen, and how many.
+func _all_put() -> bool:
+	if not _more.is_empty():
+		var late := _more
+		_more = []
+		var grown := {}
+		for q in late:
+			grown[q[0]] = int(grown.get(q[0], 0)) + 1
+		for i: int in grown:                                   # (making room empties a mesh: what is in it is put back)
+			var is_in := _row[i].buffer
+			_holds[i] = _many[i] + int(grown[i]) + 24
+			_row[i].instance_count = _holds[i]
+			var old := is_in.size()
+			is_in.resize(_holds[i] * 20)                         # (place 12, tint 4, own numbers 4)
+			for k in range(old, is_in.size(), 20):
+				for c in range(k + 12, k + 16):
+					is_in[c] = 1.0
+			_row[i].buffer = is_in
+		for q in late:
+			_put_in(q[0], q[1], q[2], q[3])
+	var any := false
+	for i in _row.size():
+		var n := _many[i]
+		any = any or n > 0
+		if n == _had[i]:
+			continue
+		if (n > 0) != (_had[i] > 0):
+			_shown[i].visible = n > 0
+		_row[i].visible_instance_count = n
+		_had[i] = n
+	return any
+
+
+var _shown: Array[MultiMeshInstance3D] = []
+
+## A walker of this kind: its meshes, and how far it goes in one turn of its walk. (tall_too: a live carrier's steps go by its height as well.)
+func dress(w: Walker, tall_too: bool) -> void:
+	w.near_i = int(_first[w.kind])
+	w.shade_i = int(_first[w.kind + "_shade"])
+	w.far_i = int(_first[w.kind + "_far"])
+	w.frames = (walkers[w.kind].frames as Array).size() - 1
+	w.stride = float(walkers[w.kind].stride) * (w.tall if tall_too else 1.0)
+
+
+var guests_quick: Array[Walker] = []   # FPS2: the live carriers who only walk along (LiveView hands them over, each where it is now); the others are in `guests`
+var _trips_of: Array = []
+var _on_trips: Array[Walker] = []      # one for each of `trips`
+var _pic := 0
+var _view: Array[Plane] = []
+var _cam_was := Transform3D.IDENTITY
+var _turned := true                    # the camera has moved since the last picture
+var _clock_was := 0.0
+var _pace := 0.0                       # seconds on the game's clock since the last picture
+
+
+func _walkers_of_trips() -> void:
+	_trips_of = trips
+	_on_trips.clear()
+	for t in trips:
+		var w := Walker.new()
+		w.no = _on_trips.size()
+		w.sort = t.kind
+		w.folk = t.kind == "people"
+		w.kind = str(t.who) if w.folk else str(t.kind)
+		w.tall = float(t.tall) if w.folk else 1.0
+		w.takes(t)
+		w.aside = float(t.aside)
+		w.step = float(t.step)
+		w.look = t.look
+		w.start = float(t.start)
+		w.end = float(t.end)
+		w.stay = float(t.stay)
+		w.walks_plain = w.length / maxf(0.1, float(t.speed))
+		w.walks = maxf(0.01, w.walks_plain)
+		w.why = {"gather": 1, "water": 2}.get(t.get("why"), 0)
+		w.beat = float(t.get("beat", 0.0))
+		w.n = int(t.get("n", 0))
+		var g = t.get("good", t.get("looks"))
+		w.good = str(g) if g != null else ""
+		if w.good == "" and w.why == 0 and w.folk:
+			w.n = 0
+		dress(w, false)
+		_on_trips.append(w)
+
+
+## What the camera sees, and whether that has changed. Asked by LiveView too, which comes first in a picture.
+func look_out() -> void:
+	if _pic == Engine.get_process_frames():
+		return
+	_pic = Engine.get_process_frames()
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var t := cam.global_transform if cam != null else Transform3D.IDENTITY
+	_turned = t != _cam_was or cam == null
+	if _turned or _view.is_empty():
+		_view = cam.get_frustum() if cam != null else ([] as Array[Plane])
+	_cam_was = t
+	_pace = absf(Coin.clock - _clock_was)
+	_clock_was = Coin.clock
+
+
+## Must this one be asked where it is, in this picture? (False: it is out of sight and stays so for some pictures yet, or it is so far off that its last place will do.) w.no: so that not all are asked at once.
+func due(w: Walker) -> bool:
+	if w.had < _pic - 8 or w.had < 0:
+		return true
+	if w.hidden:
+		return (_pic + w.no) % 8 == 0 or _turned and not _outside(w)
+	return w.every == 1 or (_pic + w.no) % w.every == 0
+
+
+func _outside(w: Walker) -> bool:
+	for p in _view:
+		if p.distance_to(w.where.origin) > _off_m:
+			return true
+	return false
+
+
+var _off_m := 20.0
+## It has just been told where it is: is it in sight, how far off, and how soon must it be asked again?
+func placed(w: Walker) -> void:
+	w.had = _pic
+	if w.hidden or _turned or (_pic + w.no) % 8 == 0:
+		w.hidden = _outside(w)
+	w.off2 = w.where.origin.distance_squared_to(_cam_was.origin)
+	w.every = Walker.rests(sqrt(w.off2), _pace * 1.4, _dots)
+
+
+var _dots := 0.0012
+## A walker who only walks along, as it stands: with what it carries.
+func _draw_walker(w: Walker, n: int, good: String, near_sq: float, cart_n: int) -> void:
+	if Quality.too_far(w.off2):                              # GS1
+		return
+	var a := w.on_
+	if n > 0 and w.folk:                                      # E2: what it has with it, and its arms round it
+		a += 2.0 * hands.carry(w.where, w.kind, w.f, w.on_, good, n, w.off2 > hands.near_sq)
+	var look := Color(w.look, a)
+	if w.off2 > near_sq:
+		_put_in(w.far_i + w.f, w.where, look)
+	else:
+		_put_in(w.near_i + w.f, w.where, look)
+		_put_in(w.shade_i + w.f, w.where, look)
+	if cart_n >= 0:
+		var full := CartLoads.level(cart_n, _room_cart, good)
+		if not w.mix.is_empty():                               # O6: two or three goods at once
+			loads.add_mix(sway(w.where, w.f, w.on_), w.mix, full)
+		else:
+			loads.add(sway(w.where, w.f, w.on_), good, full)
+
+
+var _room_cart := 0
 
 
 ## The cart's box dips and rolls a little as the mule walks (as tools/kit/people/new/cart_frames.py has it); its load goes with it.
@@ -370,7 +554,7 @@ func _process(_delta: float) -> void:
 func _walk_all(_delta: float) -> void:
 	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
-	visible = (on or not folk.is_empty())
+	visible = (on or not folk.is_empty() or not guests_quick.is_empty())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
 	if on and dirty and not _building and (not PlotField.spread or (field.live_view == null or field.live_view._late < 8000) and field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames() and not field.crowded(_waits)):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
@@ -380,57 +564,39 @@ func _walk_all(_delta: float) -> void:
 		FreezeLog.fine("who walks where today (first town)", _fn)
 	elif on and dirty and not _building:
 		_waits += 1
-	if trips.is_empty() and folk.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
+	if trips.is_empty() and folk.is_empty() and guests_quick.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
-	var put := {}                                            # [kind, moment of the walk] -> [place, colours, ...]
+	_room_for_all()
+	look_out()
 	_out = {"people": 0, "mule": 0, "cart": 0}
 	for q in _dim:                                             # Y8: (those of the last frame are whole again unless told otherwise)
-		(q[0] as MultiMeshInstance3D).multimesh.set_instance_color(q[1], Color.WHITE)
+		(q[0] as MultiMesh).set_instance_color(q[1], Color.WHITE)
 	_dim.clear()
 	loads.clear()
 	carts.clear()
 	hands.clear()
 	var room_c := int(Movers.cfg.per_trip.cart)
-	var cam := get_viewport().get_camera_3d()
-	var eye := cam.global_position if cam != null else Vector3.ZERO
+	_room_cart = room_c
+	var eye := _cam_was.origin
 	var near_sq := pow(float(Movers.cfg.get("near_m", 30.0)), 2.0)   # farther than this a person is drawn with few triangles
-	for t in (trips if on else []):
-		if now < float(t.start) or now > float(t.end):            # not out now: skipped without a call
-			continue
-		var w := Movers.where(t, now)
-		if not bool(w.seen):
-			continue
-		var kind: String = t.kind
-		_out[kind] = int(_out[kind]) + 1
-		var d: Vector2 = w.dir
-		var at: Vector2 = w.at
-		var f := 0
-		var look: Color = t.look
-		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
-		var room: PackedFloat32Array = t.room[1 if bool(w.back) else 0]
-		at += Vector2(-d.y, d.x) * minf(float(t.aside), lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))   # each keeps to their own side of the lane, off the walls
-		if kind != "people":
-			basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
-		else:
-			kind = t.who
-			basis = basis.scaled(Vector3.ONE * float(t.tall))
-		var mo := _moment(kind, bool(w.still), float(w.walked) / float(walkers[kind].stride) + float(t.step))
-		f = mo[0]
-		look = Color(t.look, mo[1])
-		var spot := Vector3(at.x, float(w.y), at.y)
-		var off := spot.distance_squared_to(eye)
-		if Quality.too_far(off):                              # GS1
-			continue
-		var far := off > near_sq
-		if t.kind == "people":                 # E2: what it has with it, and its arms round it
-			var has := Movers.carries(t, w, now)
-			if not has.is_empty():
-				look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(has[0]), int(has[1]), spot.distance_squared_to(eye) > hands.near_sq)
-		_put(put, kind, f, Transform3D(basis, spot), look, far)
-		if kind == "cart" and not bool(w.back) and (not bool(w.still) or now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5):   # full on the way out, unloaded half way through its stop
-			loads.add(sway(Transform3D(basis, spot), f, look.a), str(t.get("good", t.get("looks", ""))), CartLoads.level(int(t.get("n", 0)), room_c, str(t.get("good", ""))))
+	if on and (not is_same(_trips_of, trips) or _on_trips.size() != trips.size()):
+		_walkers_of_trips()
+	if on:
+		for w in _on_trips:
+			if now < w.start or now > w.end:                       # not out now
+				continue
+			_out[w.sort] += 1
+			if due(w):
+				w.at_time(now)
+				placed(w)
+			if w.hidden:
+				continue
+			var n := w.holds(now) if w.folk else 0
+			_draw_walker(w, n, w.good if w.why != 2 else ("water_empty" if w.out_yet(now) else "water"), near_sq, w.n if w.kind == "cart" and w.out_yet(now) else -1)   # (a cart: full on the way out, unloaded half way through its stop)
+	for w in guests_quick:                                    # the live carriers
+		_draw_walker(w, w.n, w.good, near_sq, w.n if w.kind == "cart" else -1)
 	for g in folk:                                         # RC3: the live carriers
 		var w: Dictionary = g.w
 		var kind: String = g.kind
@@ -477,7 +643,7 @@ func _walk_all(_delta: float) -> void:
 				carts.push(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), spot), float(w.slope), float(w.get("ahead", float(w.slope) * float(CartLoads.cfg.truck.ahead_m))), hands.spot(kind, f, mo[1], "push").origin * float(g.tall), float(w.walked), g.get("mix", [str(g.get("good", ""))]), int(g.get("n", 0)))
 		elif str(g.kind) in ["people", "child"] and int(g.get("n", 0)) > 0:
 			look.a += 2.0 * hands.carry(Transform3D(basis, spot), kind, f, look.a, str(g.good), int(g.n), spot.distance_squared_to(eye) > hands.near_sq, Vector3.ZERO, 1.0, seen)
-		_put(put, kind, f, Transform3D(basis, spot), look, far, seen)
+		_put(kind, f, Transform3D(basis, spot), look, far, seen)
 		if kind == "cart":
 			var full := CartLoads.level(int(g.get("n", 0)), room_c, str(g.get("good", "")))
 			if g.has("mix"):                                     # O6: two or three goods at once
@@ -491,25 +657,9 @@ func _walk_all(_delta: float) -> void:
 	loads.done()
 	carts.done()
 	hands.done()
-	_some = not put.is_empty() or not _by.is_empty()
-	for kind in _mm:
-		for f in _mm[kind].size():
-			var mi: MultiMeshInstance3D = _mm[kind][f]
-			var L: Array = put.get([kind, f], [])
-			mi.visible = not L.is_empty()
-			if L.is_empty():
-				continue
-			var mm := mi.multimesh
-			if mm.instance_count < L.size() / 2:
-				mm.instance_count = L.size() / 2 + 8
-				for i in mm.instance_count:
-					mm.set_instance_color(i, Color.WHITE)
-			for i in L.size() / 2:
-				mm.set_instance_transform(i, L[i * 2])
-				mm.set_instance_custom_data(i, L[i * 2 + 1])
-			mm.visible_instance_count = L.size() / 2
+	_some = _all_put() or not _by.is_empty()
 	for q in _dim:                                             # Y8
-		(q[0] as MultiMeshInstance3D).multimesh.set_instance_color(q[1], Color(1.0, 1.0, 1.0, q[2]))
+		(q[0] as MultiMesh).set_instance_color(q[1], Color(1.0, 1.0, 1.0, q[2]))
 	frame_us = Time.get_ticks_usec() - t0
 
 
