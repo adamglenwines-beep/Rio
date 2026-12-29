@@ -261,7 +261,6 @@ func _STATES() -> void:
 		P.good = key
 		P.refresh()
 	var spot: Vector2 = Towns.book(t).at
-	var finder := FixFacts.facts
 	for s in [
 		["add", "wine", 30, 10, 10, [], 0, "winemaker"], ["lost", "fish", 40, 30, 60, [], 30, "stalls"],
 		["input", "bread", 38, 24, 24, [{"key": "bread", "good": "bread", "reason": "no_input", "input": "flour", "n": 2, "at": spot}], 0, "more flour"],
@@ -269,7 +268,6 @@ func _STATES() -> void:
 		["press", "oil", 12, 0, 0, [{"key": "oil", "good": "oil", "reason": "no_press", "n": 1, "at": spot}], 0, "press"],
 		["idle", "pottery", 5, 5, 5, [{"key": "pottery", "good": "pottery", "reason": "no_carrier", "n": 7, "at": spot}], 0, "porters"],
 		["nobody", "pottery", 5, 0, 0, [], 0, "potter"], ["bring", "luxuries", 5, 0, 0, [], 0, "boat"], ["fine", "wine", 10, 10, 12, [], 0, ""]]:
-		FixFacts.facts = Callable() if s[0] == "press" else finder      # (this week is made up, but the finder of the first cause looks at the real town: in the late save the olive grower has no terrace, and it rightly says so)
 		await put.call(s[1], s[2], s[3], s[4], s[5], s[6])
 		await _frames(2)
 		if s[0] == "add":
@@ -280,7 +278,6 @@ func _STATES() -> void:
 		check(str(s[7]) == "" and P.fix.is_empty() or str(s[7]) != "" and str(P.fix.get("words", "")).contains(str(s[7])), "%s: the fix is %s" % [s[0], str(P.fix.get("words", "none"))])
 		check((at("ShortBy") != null) == (int(s[2]) > int(s[3])), "%s: short by" % s[0])
 		await _panel("state_" + str(s[0]))
-	FixFacts.facts = finder
 	await put.call("bread", 38, 24, 24, [{"key": "bread", "good": "bread", "reason": "no_input", "input": "flour", "n": 2, "at": spot}])
 	var went := []
 	P.jumped = func(p: Vector2): went.append(p)
@@ -347,7 +344,6 @@ func _SAVE() -> void:
 	await opened()
 	await pick("stone")
 	await press("LimitMore")
-	P.refresh()                                                # (WHY2: in store is what lies there at this moment)
 	loading = {"slot": "prodcard", "made": int(P.R.made), "store": int(P.R.store), "limit": Limits.limit(Towns.book(P.towns()[0]), "stone")}
 	P.close()
 	f.save_game("prodcard")
