@@ -35,6 +35,8 @@ func look_over(when: String) -> void:
 			if e.has("o"):
 				if not T.flat(e.p, e.o, D.kind(q.k).half if q.has("p") else D.cfg.line.half):
 					note.call("not on a wall", [q.k, e.p])
+				if T.inside((e.p as Vector3) + Vector3(e.o.x, 0, e.o.y) * 0.35):
+					note.call("inside a house", [q.k, e.p])
 				if e.p.y - f.walk_y(Vector2(e.p.x, e.p.z) + e.o * 0.5) < 2.2:
 					note.call("too low on the wall", [q.k, e.p])
 			elif e.has("on") and e.on == "post" and D.by_id(e.id).is_empty():

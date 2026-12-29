@@ -330,6 +330,17 @@ func flat(p: Vector3, o: Vector2, half: Array, bits := []) -> bool:
 	return true
 
 
+## Is this spot inside a house (or between two that touch)? A wall that a neighbour stands against has no outside there.
+func inside(at: Vector3) -> bool:
+	var p := Vector2(at.x, at.z)
+	for h in f.plots.houses:
+		if (h.poly[0] as Vector2).distance_squared_to(p) > 1600.0 or not f.house_nodes.has(h.key):
+			continue
+		if PiazzaShape.edge_dist(PackedVector2Array(h.poly), p) < -0.08 and not hit(at, Vector3.UP, 40.0, _bits([f.house_nodes[h.key]]), true).is_empty():
+			return true
+	return false
+
+
 ## The spot on a wall that is meant: what the pointer is on; on a roof or beside the wall the nearest front of that house. {"p", "o", "node"} or {}.
 func _wall_meant(near: float) -> Dictionary:
 	if f._ray.is_empty():
@@ -371,7 +382,7 @@ func _front(p: Vector2, near: float, of: Node3D = null) -> Dictionary:
 
 ## A clear piece of wall at or near this spot, no lower than `least` over the ground before it: {"p", "o"} or {"why"}.
 func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Array, apart := 0.0, but := {}) -> Dictionary:
-	var o: Vector2 = w.o
+	var o := (w.o as Vector2).snappedf(0.001)                     # (as it is saved: so that it fits after a load just as it does now)
 	var out := Vector3(o.x, 0, o.y)
 	var side := out.cross(Vector3.UP)
 	var p: Vector3 = w.p
@@ -394,12 +405,20 @@ func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Arra
 		for v in vs:
 			tried.append([absf(u) + absf(v) * 1.6, u, v])
 	tried.sort_custom(func(a, b): return a[0] < b[0])
+	var shut := {}                                               # how far along -> a neighbour stands against the wall there
 	for t in tried:
+		if not shut.has(t[1]):
+			shut[t[1]] = inside(p + side * float(t[1]) + out * 0.35)
+		if shut[t[1]]:
+			continue
 		var from: Vector3 = p + side * float(t[1]) + Vector3.UP * float(t[2]) + out * 0.6
 		if from.y < f.walk_y(Vector2(from.x, from.z)) + least:
 			continue
 		var h := hit(from, -out, 1.3, bits, true)
-		if h.is_empty() or (h.n as Vector3).dot(out) < 0.85 or not flat(h.p, o, half, bits):
+		if h.is_empty() or (h.n as Vector3).dot(out) < 0.85:
+			continue
+		h.p = (h.p as Vector3).snappedf(0.001)
+		if not flat(h.p, o, half, bits):
 			continue
 		if apart > 0.0 and Decor.made.any(func(m): return m.has("p") and not is_same(m, but) and (m.p as Vector3).distance_to(h.p) < apart):
 			continue
@@ -824,7 +843,7 @@ func _hang_again(e: Dictionary, half: Array, high: float, least: float, seek: Ar
 	if _waits(e):
 		return true
 	var out := Vector3(e.o.x, 0, e.o.y)
-	if flat(e.p, e.o, half):
+	if flat(e.p, e.o, half) and not inside((e.p as Vector3) + out * 0.35):
 		return true
 	var h := hit((e.p as Vector3) + out * 1.0, -out, 2.2)
 	if h.is_empty():                                             # (this storey is gone, or the house: is there still a wall lower down?)

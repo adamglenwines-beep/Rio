@@ -111,7 +111,7 @@ func best_look(of: Array, one: Array, d: float, mid: Vector3) -> Array:
 			for up in ([6.0, 18.0] if not one.is_empty() else [10.0, 22.0, 34.0]):
 				var B := Basis(Vector3.UP, k * TAU / 16.0) * Basis(Vector3.RIGHT, deg_to_rad(-up))
 				var eye := c + B * Vector3(0, 0, far)
-				if eye.y < f.walk_y(Vector2(eye.x, eye.z)) + 1.2:
+				if eye.y < f.walk_y(Vector2(eye.x, eye.z)) + 1.2 or T.inside(eye):
 					continue
 				var sum := -(c - mid).length() * 0.02
 				if not T.hit(eye, (c - eye).normalized(), far * 0.6).is_empty():
