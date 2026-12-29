@@ -1,0 +1,38 @@
+{
+ "about": "PL1 (28 Dec 2026, Adam): three helps while placing a building. Rules: scripts/place_rules.gd. Drawing and clicks: scripts/place_help.gd.",
+ "levels": {
+  "about": "Kinds whose levels cost nothing and are for looks only: how many they have. The dockhouse's levels and prices stand in data/harbour.json, the store house's in data/store_house.json. A kind that is in none of the three has no choice.",
+  "boatyard": 2,
+  "lighthouse": 2
+ },
+ "size": {
+  "about": "How high each level is, in metres (from the models), for the thin frame over the green ground. sides = [half the width, from, to] for a kind whose model does not stand on its marked ground: the boatyard's shed lies behind the water's edge (minus = inland).",
+  "dockhouse": {"high": [7.2, 8.6, 11.8, 12.7, 19.9]},
+  "store_house": {"high": [3.7, 3.7]},
+  "lighthouse": {"high": [12.0, 19.4]},
+  "boatyard": {"high": [4.2, 5.0], "sides": [[3.3, -13.0, -8.0], [4.3, -13.5, -7.5]]}
+ },
+ "tag": {
+  "about": "The small numbers beside the building in hand: side = a square's side, gap = between two, away = from the building, font and price_font = letters, icon = the pictures of the price; all in points of a 1600 x 900 screen.",
+  "side": 24, "gap": 4, "away": 22, "font": 16, "price_font": 17, "icon": 22
+ },
+ "arrows": {
+  "about": "The green arrows to the others of the same kind in this town: at most `most` of them, the nearest. wide = how thick, dash = how long a dash is, head = the tip, start and stop = how far they keep from the pointer and from the building, edge = how far from the edge of the picture one stops whose building is out of view (top, side and bottom), font = its distance. fast = the pointer's speed (points a second) from which they fade, gone = the speed at which only `faint` of them is left, ease = how quickly they fade.",
+  "on": true, "most": 5, "colour": [0.42, 1.0, 0.5, 0.95], "wide": 3.4, "dash": 12.0, "head": 15.0, "start": 34.0, "stop": 16.0, "edge": [74.0, 44.0, 120.0], "font": 16,
+  "fast": 500.0, "gone": 1600.0, "faint": 0.12, "ease": 9.0,
+  "glow": [0.42, 1.0, 0.5, 0.95]
+ },
+ "visit": {
+  "about": "Right-click on a button of the Build menu: the camera goes to the next one. from_at_most = from how many metres it looks at most (farther away it comes closer), seconds = how long the building glows, beats = how often in that time, colour = of that glow, shake_s = how long the button shakes when the town has none.",
+  "from_at_most": 90.0, "seconds": 2.4, "beats": 3, "colour": [1.0, 0.86, 0.4, 1.0], "shake_s": 0.4
+ },
+ "words": {
+  "of": "%d of %d",
+  "level": "Level",
+  "tip": "Right-click: visit those you have.",
+  "short": "Level %d costs %d %s and %s has %d.",
+  "good": {"coin": "coin", "stone": "stone", "wood": "timber", "lime": "lime"},
+  "placed": "Placed a %s, level %d.",
+  "metres": "%d m"
+ }
+}
