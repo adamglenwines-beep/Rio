@@ -109,6 +109,10 @@ func _steps() -> void:
 		var w: Walker = V._led
 		var R: Dictionary = V._led_ride
 		_is(w != null or not R.is_empty(), "%s: the walk that is drawn is found (%s)" % [sort, str(V.state).left(400) + str(V.f.live_view._rides.get(V.who.get("tid", 0), {}).keys()).left(200)])
+		if sort == "boat":                                        # (a house's name has colons of its own: cut at the first one, no crew was ever found)
+			var c: Dictionary = f.fishing_day().crew(OneDay.boat_house(OneDay.owner(f, V.who.id)))
+			var look: Color = R.g.g.look if R.has("g") else Color.BLACK
+			_is(R.has("g") and (R.g.own as Dictionary).has("crew") and Vector3(look.r, look.g, look.b).is_equal_approx(c.man), "boat: ashore in the clothes they wear aboard")
 		if w != null:
 			var rested := 0
 			for i in 240:
