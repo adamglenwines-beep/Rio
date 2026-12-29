@@ -64,11 +64,12 @@ static func at(F: Dictionary, S: Dictionary, s: float, land: Callable, ext := [0
 	var y0 := float(S.y) + 0.05 - int(s / float(S.tread) + 0.02) * float(S.rise)
 	var inn := float(A["in"][str(F.shape.sides)])
 	var fr := keeps()
+	var held := float(F.get("held", INF))
 	for legs in 2:                                                 # (first as if the raised ground were high enough)
 		var ins := [0.0, 0.0]
 		var kinds := ["own", "own"]
 		for e in 2:
-			if S.raised[e]:
+			if S.raised[e] and s + t <= held:                             # (where the raised ground has ended it needs its own pier there)
 				kinds[e] = "wall" if legs == 0 else "leg"
 				ins[e] = h + 0.02 if legs == 0 else h - float(A.leg)
 			else:
@@ -84,7 +85,7 @@ static func at(F: Dictionary, S: Dictionary, s: float, land: Callable, ext := [0
 		far = minf(far, R - 0.06)
 		var k := float(A.flat)
 		var ys := y0 + maxf(maxf(float(A.spring), float(A.head) - k * sqrt(R * R - far * far)), float(A.crown) - k * R)
-		if legs == 0 and (S.raised[0] or S.raised[1]) and up < ys + 0.1:
+		if legs == 0 and kinds.has("wall") and up < ys + 0.1:
 			continue
 		var c: Vector2 = (S.top as Vector2) + way * (s + t * 0.5) + x * off
 		var ends := []

@@ -87,6 +87,11 @@ static func yaw(o: Vector2) -> float:
 	return atan2(o.x, o.y)
 
 
+## Does the raised ground's wall still stand beside the stairs there?
+static func _held(F: Dictionary, p: Vector2) -> bool:
+	return F.parts.size() > 1 and (p - (F.parts[1].top as Vector2)).dot(F.parts[1].way) < float(F.get("held", INF)) - 0.3
+
+
 ## A landing's side with a wall behind it, away from where people walk.
 static func _shrine(F: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var C: Dictionary = cfg.shrine
@@ -105,6 +110,8 @@ static func _shrine(F: Dictionary, rng: RandomNumberGenerator) -> Array:
 				var q := mid + o * float(e[1]) + o.orthogonal() * along * float(e[2])
 				var side := _side_at(F, q, o)
 				if side.is_empty():
+					continue
+				if not side.free and not _held(F, q):
 					continue
 				var tall := float(F.y) - float(p.y) if not side.free else 0.0
 				var built: bool = tall < float(C.wall)
@@ -166,6 +173,8 @@ static func _lamp(F: Dictionary, land: Callable) -> Array:
 				var y := lerpf(s.pts[i][1], s.pts[i + 1][1], u)
 				if float(F.y) - y >= float(C.high) + 0.15:
 					var p := a.lerp(b, u)
+					if not _held(F, p):
+						continue
 					var q := {"id": "lamp", "p": p, "o": -(s.os[i] as Vector2), "r": 0.3, "yaw": yaw(-(s.os[i] as Vector2)), "at": Vector3(p.x, _y(y) + float(C.high), p.y)}
 					if not _hits(F, p, 0.5, ["shrine"], land):
 						return [q]

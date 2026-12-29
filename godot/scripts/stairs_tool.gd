@@ -265,8 +265,24 @@ func _shape_at(E: Dictionary, out: Vector2, sh: Dictionary) -> Dictionary:
 	if F.has("n1"):
 		F.shape["n1"] = F.n1
 	if str(sh.get("with", "")) != "" and not F.has("why"):          # ST4
+		F["held"] = _held(F, land)
 		Extras.settle(F, str(sh["with"]), land)
 	return F
+
+
+## ... how far down a flight along the wall the raised ground still stands beside it as high as at the head: a lamp, a shrine or an arch needs it there. (A road bends away, a terrace ends.)
+func _held(F: Dictionary, land: Callable) -> float:
+	if (F.parts as Array).size() < 2 or (F.parts[1].way as Vector2).dot(F.way) > 0.5 or str(F.shape.go).begins_with("l_"):
+		return 0.0
+	var p: Dictionary = F.parts[1]
+	var by: Vector2 = (p.top as Vector2) - (F.way as Vector2) * (float(p.half) + 0.35)
+	var d := 0.0
+	while d < float(p.long) + float(F.half) * 2.0:
+		var q := by + (p.way as Vector2) * d
+		if maxf(float(land.call(q)), f.paved_y(q)) < float(F.y) - 0.4:
+			return d - 0.4
+		d += 0.4
+	return INF
 
 
 ## ST4: what stands about a flight that an arch over it must keep clear of, or can be built against (StairArch.settle).
@@ -334,6 +350,7 @@ func extras_for(E: Dictionary, sh: Dictionary) -> Dictionary:
 		for k in Extras.KINDS:
 			out["with " + k] = "no_room"
 		return out
+	F["held"] = _held(F, f.quays().land_y)
 	_about = F.top
 	var no := Extras.settle(F, Extras.ALL, f.quays().land_y, _around(F, E))
 	for k in no:
