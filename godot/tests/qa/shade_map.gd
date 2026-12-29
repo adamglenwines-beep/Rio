@@ -33,6 +33,13 @@ func run(m_) -> void:
 				Quality.set_one("corners", "off", false)
 				await _photo(shot, "%s-%s-bare" % [v[0], h.pad_zeros(2)])
 				Quality.set_one("corners", "now", false)
+	if views.size() * hours.size() > 1:                          # (is the first place the same once others have been looked at? near roofs and the sky remember)
+		await _place(views[0], float(hours[0]))
+		await _photo(shot, "")
+		await _place(views[0], float(hours[0]))
+		var again := await _photo(shot, "")
+		print("Shade map: the first place once more, still without the map: %.3f %% of the dots differ" % _other(first[views[0][0] + hours[0]], again))
+		first[views[0][0] + hours[0]] = again
 	var t0 := Time.get_ticks_msec()
 	map.switch(true)
 	for v in views:
@@ -41,6 +48,7 @@ func run(m_) -> void:
 			await _ready()
 			if t0 > 0: print("Shade map: ready after %d ms and %d pictures; box %s, points %s, %d squares looked at, %d materials, %d kinds, layers changed %d, why '%s'" % [Time.get_ticks_msec() - t0, Engine.get_process_frames(), str(map.box), str(map._n), map.looks, map._mats.size(), ShadeMap._copies.size(), map._laid.size(), map.why])
 			t0 = 0
+			if QA.has("dump"): _dump(shot, "%s-%s" % [v[0], h.pad_zeros(2)])
 			await _photo(shot, "%s-%s-new" % [v[0], h.pad_zeros(2)])
 			if QA.has("apart"):
 				map.set_process(false)
@@ -56,6 +64,8 @@ func run(m_) -> void:
 	# off: the picture is the old one again, to the last dot
 	map.switch(false)
 	for v in views.slice(0, 1):
+		await _place(v, float(hours[0]))
+		await _photo(shot, "")
 		await _place(v, float(hours[0]))
 		var b := await _photo(shot, "")
 		var a: Image = first[v[0] + hours[0]]
@@ -96,6 +106,16 @@ func _ready() -> void:
 		await tree.process_frame
 		n += 1
 	if n >= 3000: print("Shade map: NOT READY: step %s, %d jobs, due %d" % [map.step, map._jobs.size(), map._due.size()])
+
+
+## The map itself, as it lies on the card (for looking at it outside the game).
+func _dump(shot: String, name: String) -> void:
+	var rd := RenderingServer.get_rendering_device()
+	for k in ["high", "dark", "paint", "map"]:
+		var f := FileAccess.open(shot.replace(".jpg", "-%s-%s.bin" % [name, k]), FileAccess.WRITE)
+		f.store_buffer(rd.texture_get_data(map._t[k], 0))
+		f.close()
+	print("Shade map: DUMP hm %s at %s, box %s, points %s" % [map._hm, map._hm_at, map.box, map._n])
 
 
 func _photo(shot: String, name: String) -> Image:

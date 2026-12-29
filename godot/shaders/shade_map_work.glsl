@@ -9,7 +9,7 @@ layout(set = 0, binding = 0) uniform sampler2D high;
 layout(set = 0, binding = 1) uniform sampler2D paint;
 layout(set = 0, binding = 2) uniform sampler2D land;           // the land far round, coarse
 layout(set = 0, binding = 3, r32f) uniform image2D dark;
-layout(set = 0, binding = 4, rgba8) uniform image3D map;
+layout(set = 0, binding = 4, rgba16f) uniform image3D map;
 layout(push_constant) uniform P {
 	vec4 box;       // the corner of the box of points (m), layers
 	vec4 hm;        // the corner of the picture of heights (x, z), metres a dot, metres between two layers
@@ -18,7 +18,7 @@ layout(push_constant) uniform P {
 	ivec4 at;       // first point (x, z), layer, what
 	ivec4 size;     // points (x, z), dots of the picture of heights (x, y)
 	vec4 wall;      // the colour of a wall; how many directions are looked in
-	vec4 keep;      // times this before it is written down: sunlight, sky; how dark one step in under an arch is; the last point (x)
+	vec4 keep;      // (two not used); how dark one step in under an arch is; how far narrow places are lifted (1: as in nature, 0.5: the root of it)
 };
 const float PI = 3.14159265;
 
@@ -61,12 +61,14 @@ void shadows(ivec2 c) {
 }
 
 void put(ivec3 q, int way, vec4 v) {
-	imageStore(map, ivec3(q.xy, q.z + way * int(box.w)), clamp(v * vec4(keep.xxx, keep.y), 0.0, 1.0));
+	imageStore(map, ivec3(q.xy, q.z + way * int(box.w)), vec4(v.rgb, pow(max(v.a, 0.0), keep.w)));
 }
 
 void point(ivec3 q) {
 	vec3 p = vec3(box.x + float(q.x) + 0.5, box.y + (float(q.z) + 0.5) * hm.w, box.z + float(q.y) + 0.5);
-	if (top(p.xz) > p.y + 0.2) { return; }                           // inside: what 2
+	float here = top(p.xz);
+	if (here > p.y + 0.2 + hm.w) { return; }                         // inside: what 2
+	p.y = max(p.y, here + 0.35);                                     // just under the ground or a roof: what one gets who stands on it, or a slope would show the layers as stripes
 	float near = 0.0;
 	for (int i = 0; i < 9; i++) { near = max(near, top(p.xz + vec2(i % 3 - 1, i / 3 - 1) * 1.25)); }
 	if (p.y > near + 2.6) {                                          // in the free air, where nobody will ask
@@ -83,7 +85,7 @@ void point(ivec3 q) {
 		vec2 k = abs(w);
 		float e = -1.5607;
 		float pe = part(e);
-		float before = top(p.xz);
+		float before = here;
 		float d = 0.3;
 		while (d < sun.w) {
 			vec2 s = p.xz + w * d;
@@ -127,7 +129,7 @@ void point(ivec3 q) {
 
 void inside(ivec3 q) {
 	vec3 p = vec3(box.x + float(q.x) + 0.5, box.y + (float(q.z) + 0.5) * hm.w, box.z + float(q.y) + 0.5);
-	if (top(p.xz) <= p.y + 0.2) { return; }
+	if (top(p.xz) <= p.y + 0.2 + hm.w) { return; }
 	int L = int(box.w);
 	vec4 side[6] = vec4[6](vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));
 	float n = 0.0;
@@ -136,7 +138,7 @@ void inside(ivec3 q) {
 		if (o == ivec3(0)) { continue; }
 		ivec3 t = q + o;
 		if (t.x < 0 || t.y < 0 || t.z < 0 || t.x >= size.x || t.y >= size.y || t.z >= L) { continue; }
-		bool open = top(p.xz + vec2(o.xy)) <= p.y + float(o.z) * hm.w + 0.2;
+		bool open = top(p.xz + vec2(o.xy)) <= p.y + float(o.z) * hm.w + 0.2 + hm.w;
 		float w = open ? (o.z != 0 ? 0.35 : abs(o.x) + abs(o.y) == 2 ? 0.6 : 1.0) : 0.04;
 		float less = open ? 1.0 : keep.z;
 		for (int k = 0; k < 6; k++) { side[k] += imageLoad(map, ivec3(t.xy, t.z + k * L)) * w * less; }
@@ -148,6 +150,6 @@ void inside(ivec3 q) {
 void main() {
 	ivec2 c = ivec2(gl_GlobalInvocationID.xy) + at.xy;
 	if (at.w == 0) { shadows(c); return; }
-	if (c.x >= size.x || c.y >= size.y || c.x > int(keep.w)) { return; }
+	if (c.x >= size.x || c.y >= size.y) { return; }
 	if (at.w == 1) { point(ivec3(c, at.z)); } else { inside(ivec3(c, at.z)); }
 }

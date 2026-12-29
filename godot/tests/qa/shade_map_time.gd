@@ -117,7 +117,7 @@ func _making() -> void:
 			last = map.step
 		if map.step != "ready": _fault("no map after %d s: step %s, %s" % [(t - t0) / 1000000, map.step, map.why])
 		for k in order: print("PC test: map: MAKING %s, step %-6s: %s" % ["the first time" if again == 0 else "again", k, _long(by[k])])
-		print("PC test: map: MAKING box %s, %s points, %.1f MB on the card, %d materials, %d shaders, there after %.1f s" % [str(map.box.size), str(map._n), (map._n.x * map._n.y * map._n.z * 24 + map._hm.x * map._hm.y * 12) / 1048576.0,
+		print("PC test: map: MAKING box %s, %s points, %.1f MB on the card, %d materials, %d shaders, there after %.1f s" % [str(map.box.size), str(map._n), (map._n.x * map._n.y * map._n.z * 48 + map._hm.x * map._hm.y * 12) / 1048576.0,
 			map._mats.size(), map._copies.size(), (t - t0) / 1.0e6])
 		if again == 0 and not short:
 			map.switch(false)

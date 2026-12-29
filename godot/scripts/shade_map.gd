@@ -913,7 +913,7 @@ func _make_on_card() -> void:
 	var n := int(float(cfg.land.metres) / float(cfg.land.dot))
 	var D := RenderingDevice
 	for k in [["high", D.DATA_FORMAT_R32_SFLOAT, _hm.x, _hm.y, 1], ["paint", D.DATA_FORMAT_R8G8B8A8_UNORM, _hm.x, _hm.y, 1], ["dark", D.DATA_FORMAT_R32_SFLOAT, _hm.x, _hm.y, 1],
-			["land", D.DATA_FORMAT_R32_SFLOAT, n, n, 1], ["map", D.DATA_FORMAT_R8G8B8A8_UNORM, _n.x, _n.z, _n.y * 6]]:
+			["land", D.DATA_FORMAT_R32_SFLOAT, n, n, 1], ["map", D.DATA_FORMAT_R16G16B16A16_SFLOAT, _n.x, _n.z, _n.y * 6]]:
 		var f := RDTextureFormat.new()
 		f.format = k[1]
 		f.width = k[2]
@@ -978,7 +978,7 @@ func _work_on_card(jobs: Array, sun: Vector3) -> void:
 	var W: Dictionary = cfg.work
 	var head := PackedFloat32Array([box.position.x, box.position.y, box.position.z, _n.y, _hm_at.x, _hm_at.y, float(cfg.look.dot), float(cfg.box.layer), _lm_at.x, _lm_at.y, float(cfg.land.dot), float(W.ground),
 		sun.x, sun.y, sun.z, float(W.far)]).to_byte_array()
-	var tail := PackedInt32Array([_n.x, _n.z, _hm.x, _hm.y]).to_byte_array() + PackedFloat32Array([W.wall[0], W.wall[1], W.wall[2], float(W.ways), 1.5, 0.8, float(W.inside), _n.x]).to_byte_array()
+	var tail := PackedInt32Array([_n.x, _n.z, _hm.x, _hm.y]).to_byte_array() + PackedFloat32Array([W.wall[0], W.wall[1], W.wall[2], float(W.ways), 0.0, 0.0, float(W.inside), float(W.even)]).to_byte_array()
 	var cl := rd.compute_list_begin()
 	rd.compute_list_bind_compute_pipeline(cl, _t.work_pipe)
 	rd.compute_list_bind_uniform_set(cl, _t.work_set, 0)
