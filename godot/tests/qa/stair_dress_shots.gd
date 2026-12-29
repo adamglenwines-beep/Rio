@@ -38,6 +38,10 @@ func run(m_) -> void:
 	QA.prep(m, float(QA.arg("hour", "15")))
 	f.preview_mi.visible = true
 	Growth.speed = "paused"
+	if QA.has("times"):
+		await _times()
+		m.get_tree().quit()
+		return
 	for one_ in QA.arg("set", DSET).split(","):
 		var w := one_.split(":")
 		if not spots.has(w[0]):
@@ -48,3 +52,46 @@ func run(m_) -> void:
 		await picture(w[0], shape(w[1], w[2], w[3]))
 	print("Shapes: pictures done")
 	m.get_tree().quit()
+
+
+## What a picture costs: the same six flights bare and with all there is on them, by turns, from his usual height and close by. (On the cloud's machine without a graphics card.)
+func _times() -> void:
+	var roots := {}
+	var at := Vector2.INF
+	var n := 0
+	for kind in ["pad", "terrace"]:
+		var all := places(kind, 60, 2.0).map(func(e): return e[2])
+		spots[kind] = (all + reds).filter(func(L): return L.has("edge"))
+	for w in ["bare", "all"]:
+		roots[w] = Node3D.new()
+		f.add_child(roots[w])
+	with_ = f.stairs().Extras.ALL
+	for kind in spots:
+		for F in fitting(kind, shape("left", "normal", "wall")).filter(func(G): return G.has("arch")):
+			at = F.top if is_inf(at.x) else at
+			if n >= 6 or (F.top as Vector2).distance_to(at) > 60.0:
+				continue
+			n += 1
+			f.stairs()._draw_one(roots.all, F, false)
+			var B: Dictionary = F.duplicate(true)
+			B.shape["with"] = ""
+			B.erase("arch")
+			f.stairs()._draw_one(roots.bare, B, false)
+	print("Shapes: times with %d flights near %s" % [n, at.snapped(Vector2.ONE)])
+	m.get_viewport().disable_3d = false
+	for look_: Array in [["usual height", 48.0], ["close by", 16.0]]:
+		QA.look(m, Vector3(at.x, PlotField.height(at.x, at.y), at.y), 25.0, -42.0, look_[1])
+		var ms := {"bare": [], "all": []}
+		var said := {}
+		for turn in 6:
+			for w in ["bare", "all"]:
+				roots.bare.visible = w == "bare"
+				roots.all.visible = w == "all"
+				await frames(3)
+				var t0 := Time.get_ticks_usec()
+				await frames(3)
+				ms[w].append((Time.get_ticks_usec() - t0) / 3000.0)
+				said[w] = [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)]
+		for w in ms:
+			ms[w].sort()
+		print("Shapes: cloud ms a picture, %s: bare %.0f, with all of it %.0f; draw calls %d and %d, triangles %d and %d" % [look_[0], ms.bare[3], ms.all[3], said.bare[0], said.all[0], said.bare[1], said.all[1]])
