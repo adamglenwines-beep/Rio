@@ -484,7 +484,19 @@ func bar_facts(tid: int) -> Dictionary:
 	var promised := bar_promised(tid)
 	out["materials"] = TownBar.materials(TownBar.cfg.materials, b.stock, promised)
 	# stuck
-	var entries := Records.latest_idle([tid])
+	# WHY2: whoever stands idle now, as the town's sum has it at this moment (the list written at the day's end said for a day what was mended long ago, and said nothing yet of what went wrong since); from the
+	# day's end only what is found then: boats, routes, camps, heaps that waited at dusk
+	var entries: Array = (trade_by.get(tid, {}) as Dictionary).get("why", []).duplicate()
+	for e in days[-1].get("idle", []) if not days.is_empty() else []:
+		var id := str(e.get("id", ""))
+		if id == "outpost" or id.begins_with("route ") or id.begins_with("waits ") or id == "sites" and not BuildLive.late(tid).is_empty():
+			entries.append(e)
+	var lack := home_lack(tid)
+	out["homes"] = {}
+	if not lack.is_empty():
+		var goods: Array = lack.goods
+		out.homes = {"words": str(WhyGo.cfg.materials.homes) % WhyGo.names(goods, lack.cost, b.stock), "at": well, "go": WhyGo.material(self, tid, str(goods[0]))}
+		entries.push_front(out.homes)
 	var few := CarryNow.short_words(LT)                        # O11: too few carriers for days: said once, first, instead of heap by heap
 	if few != "":
 		entries = [{"words": few, "at": well}] + entries.filter(func(e): return not str(e.get("id", "")).begins_with("waits "))
@@ -503,6 +515,16 @@ func bar_facts(tid: int) -> Dictionary:
 	out["level"] = {"level": lv, "name": Towns.level_name(lv), "of": n_levels, "next": Towns.level_name(lv + 1) if lv < n_levels else "",
 		"missing": Towns.level_missing(lv + 1, town_counts(tid), town_kinds(tid)) if lv < n_levels else [], "points": int(b.get("points", 0))}
 	return out
+
+
+## WHY2: plots are free, but the next home of this town cannot be built: {"cost", "goods": the ones it has too little of}; {} = nothing is in the way.
+func home_lack(tid: int) -> Dictionary:
+	if not Towns.on or int(Play.room_by.get(tid, 0)) <= 0:
+		return {}
+	WhyGo.ready()
+	var cost := Towns.trim(Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0))), tid)
+	var goods := WhyGo.lacking(cost, Towns.book(tid).stock)
+	return {} if goods.is_empty() else {"cost": cost, "goods": goods}
 
 
 static func _cap1(t: String) -> String:
@@ -860,8 +882,9 @@ func arrivals_line() -> String:
 		t = "Nobody comes yet: draw a lane first."
 	elif shown_room() <= 0:
 		t = "Nobody comes: no approved plot is free.\nApprove more plots with the brush."
-	elif home_short.has(Towns.active if Towns.on else 0):
-		t = "Nobody can be housed: %s. Quarry families cut stone and woodcutters cut wood each rent day." % str(home_short[Towns.active if Towns.on else 0])
+	elif not home_lack(Towns.active if Towns.on else 0).is_empty():
+		var lack := home_lack(Towns.active if Towns.on else 0)
+		t = str(WhyGo.cfg.materials.nobody_comes) % WhyGo.names(lack.goods, lack.cost, Towns.book().stock)
 	elif wait <= 0.0:
 		t = "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
 	elif GameClock.paused():

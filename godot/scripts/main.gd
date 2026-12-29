@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.557 · Families that make food eat other food too"
+const VERSION := "v1.558 · Borgo as a program of its own"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -80,6 +80,8 @@ var _roof_now := false              # R1: build every near roof at once (picture
 
 
 func _ready() -> void:
+	if OS.has_feature("template"):
+		get_window().title = "Borgo"                          # EXE1: the project keeps its old name (Borgo Godot Test), because the folder of the saves is called after it
 	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
@@ -141,7 +143,6 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
-		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
 		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)
@@ -216,7 +217,7 @@ func _ready() -> void:
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
 		return
-	if not OS.get_cmdline_user_args().is_empty():
+	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
 
