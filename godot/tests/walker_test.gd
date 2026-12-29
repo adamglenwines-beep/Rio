@@ -101,5 +101,17 @@ func _initialize() -> void:
 	# how seldom he may be asked
 	ok(Walker.rests(20.0, 0.04, 0.0012) == 1 and Walker.rests(150.0, 0.04, 0.0012) == 3 and Walker.rests(1000.0, 0.3, 0.0012) == 3 and Walker.rests(150.0, 0.04, 0.0) == 1,
 		"near by he takes a step in every picture, far off in every third at most, and with far_step 0 always")
+	var bent := Walker.new()                                   # ten metres straight on, a sharp corner, ten metres
+	var pts := PackedVector2Array()
+	var cs := PackedFloat32Array()
+	for i in 41:
+		pts.append(Vector2(minf(i * 0.5, 10.0), maxf(0.0, i * 0.5 - 10.0)))
+		cs.append(i * 0.5)
+	bent.takes({"path": pts, "cum": cs, "len": 20.0})
+	bent.aside = 0.5
+	bent.goes_to(4.0, false, false)
+	var straight := bent.bend()
+	bent.goes_to(9.7, false, false)
+	ok(is_equal_approx(straight, 1.0) and bent.bend() > 1.5, "at a sharp corner he moves more than he walks, and is asked oftener (%.2f, %.2f)" % [straight, bent.bend()])
 	print("walker_test: %d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)

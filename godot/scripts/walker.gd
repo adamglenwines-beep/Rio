@@ -56,6 +56,9 @@ var hidden := false                        # the camera does not see it
 var every := 1
 var no := 0
 var had := -9                              # the picture `where` was worked out for
+var was_at := Vector3.ZERO                 # and where it was then (MoversView.placed)
+var left := INF                            # seconds until it turns back or stops (INF: nobody has said)
+var _bends := PackedFloat32Array()         # how much more it moves than it walks, piece by piece of the way (bend)
 var asked := 0
 
 
@@ -134,6 +137,7 @@ func goes_to(s: float, back_: bool, still_: bool) -> void:
 ## A trip of the day at `now` (seconds since dawn; it is between start and end).
 func at_time(now: float) -> void:
 	var e := now - start
+	left = (walks if e <= walks else walks + stay if e <= walks + stay else walks * 2.0 + stay) - e
 	if e <= walks:
 		goes_to(e / walks * length, false, e / walks * length >= length)
 	elif e <= walks + stay:
@@ -162,6 +166,26 @@ func out_yet(now: float) -> bool:
 
 
 var walks_plain := 1.0                     # (as `walks`, without its least)
+
+
+## How many times as far as it walks it moves here or within a metre from here: it walks beside the middle of the way, so where the way turns sharply it swings round, and where it is steep it goes up as well.
+func bend() -> float:
+	if _bends.is_empty():
+		var own := PackedFloat32Array([1.0])
+		var last := path.size() - 1
+		for i in range(1, last + 1):
+			var long := maxf(0.01, cum[i] - cum[i - 1])
+			var a := (path[i] - path[maxi(0, i - 2)]).normalized()
+			var b := (path[mini(last, i + 1)] - path[i - 1]).normalized()
+			own.append(1.0 + absf(aside) * a.distance_to(b) / long + (absf(ys[i] - ys[i - 1]) / long if not ys.is_empty() else 0.0))
+		_bends = own.duplicate()
+		for i in range(1, last + 1):
+			var k := i + 1
+			while k <= last and cum[k - 1] - cum[i] < 1.0:
+				_bends[i] = maxf(_bends[i], own[k])
+				_bends[k] = maxf(_bends[k], own[i])
+				k += 1
+	return _bends[_i]
 
 
 ## Every so many pictures is enough, `far` metres off, when it goes `moves` metres in one: so that no step is wider than about a dot and a half on the screen.

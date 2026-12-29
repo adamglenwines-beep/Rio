@@ -234,11 +234,18 @@ func _outside(w: Walker) -> bool:
 var _off_m := 20.0
 ## It has just been told where it is: is it in sight, how far off, and how soon must it be asked again?
 func placed(w: Walker) -> void:
+	var since := _pic - w.had
 	w.had = _pic
 	if w.hidden or _turned or (_pic + w.no) % 8 == 0:
 		w.hidden = _outside(w)
 	w.off2 = w.where.origin.distance_squared_to(_cam_was.origin)
-	w.every = Walker.rests(sqrt(w.off2), _pace * 1.4, _dots)
+	w.every = 1
+	if w.off2 > 2500.0 and w.left > _pace * 4.0:             # (close by, and just before it turns back: in every picture)
+		var moves := _pace * 1.4
+		if since > 0 and since <= 8:                             # (as far as it has just moved, if that was more)
+			moves = maxf(moves, w.where.origin.distance_to(w.was_at) / since)
+		w.every = Walker.rests(sqrt(w.off2), moves * w.bend(), _dots)
+	w.was_at = w.where.origin
 
 
 var _dots := 0.0012
