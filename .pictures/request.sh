@@ -1,6 +1,7 @@
 AT='/home/user/wt/faults4'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-faults4'
-LIMIT=1740
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/faults4/ls7.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/faults4/ls.sh' '--qasave=late')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/faults4c-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/faults4c-fresh.log')
+export T='2600'
+export QUIET='1500'
