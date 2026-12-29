@@ -1,5 +1,6 @@
-AT='/home/user/wt/spiral'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral'
+AT='/home/user/wt/seafast'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-seafast'
 LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/spiral/film2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_shapes_shots.gd' '--qasave=late' '--stairshots=/tmp/claude-0/s/694582732614/scratchpad/spiral/film2' '--set=terrace:spiral_left:normal:open:usual' '--row=8' '--about=18' '--high')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/seafast/q1.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1280x720' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/seafast/bench.gd' '--old=/tmp/claude-0/s/694582732614/scratchpad/seafast/old_water.txt' '--looks=stones:22:45:75:10:60:60,bay:22:36:75:10:75:78,shallow:60:50:75:10:75:78' '--sets=new,new-few,new-nosteps,plain' '--rounds=5' '--frames=1' '--pix=/tmp/claude-0/s/694582732614/scratchpad/seafast/shots/q1')
+export QUIET='1500'
