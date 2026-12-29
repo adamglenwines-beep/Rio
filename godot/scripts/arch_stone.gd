@@ -30,7 +30,7 @@ static func draw(root: Node3D, A: Dictionary, tint: Color, works: StepLaying = n
 		works.arch = [maxf(low, float(A.ys) - 3.0), float(A.yt), float(L.begin), float(L.end)]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([(A.c as Vector2).snapped(Vector2(0.02, 0.02)), "rows"])
-	var W := {"A": A, "L": L, "sw": sw, "rng": rng, "stone": stone, "x": Vector3(A.x.x, 0, A.x.y), "z": Vector3(A.way.x, 0, A.way.y), "o": Vector3(A.c.x, 0, A.c.y), "ring": float(D.ring.deep), "patches": []}
+	var W := {"A": A, "L": L, "sw": sw, "rng": rng, "stone": stone, "grey": tint * _c(L.grey), "x": Vector3(A.x.x, 0, A.x.y), "z": Vector3(A.way.x, 0, A.way.y), "o": Vector3(A.c.x, 0, A.c.y), "ring": float(D.ring.deep), "patches": []}
 	for i in int(L.brick.patches):                                 # (where it was mended)
 		W.patches.append([rng.randf_range(-float(A.ends[0].x1), float(A.ends[1].x1)), rng.randf_range(float(A.y0) + 0.4, float(A.yt)), rng.randf_range(0.7, 1.3) * float(L.brick.size[0]), rng.randf_range(0.7, 1.3) * float(L.brick.size[1])])
 	_rows(W, low)
@@ -48,7 +48,7 @@ static func _one(W: Dictionary, x: float, y: float, face: float, l: float, h: fl
 	var deep := float(W.A.t) * 0.5 + rng.randf_range(-0.01, 0.02) + proud
 	var up := Vector3.UP.rotated(W.z, rng.randf_range(-0.02, 0.02))
 	var along := (W.x as Vector3).rotated(Vector3.UP, rng.randf_range(-0.025, 0.025))
-	(W.sw as StoneWall)._put(rng, (W.o as Vector3) + (W.x as Vector3) * x + Vector3.UP * y + (W.z as Vector3) * face * deep * 0.5, along, up, W.z, Vector3(maxf(0.05, l - 0.012), h - 0.01, deep), col, 0.35)
+	(W.sw as StoneWall)._put(rng, (W.o as Vector3) + (W.x as Vector3) * x + Vector3.UP * y + (W.z as Vector3) * face * deep * 0.5, along, up, W.z, Vector3(maxf(0.05, l - 0.008), h - 0.006, deep), col, 0.35)
 
 
 static func _vary(W: Dictionary, col: Color, by := 1.0) -> Color:
@@ -104,7 +104,7 @@ static func _row(W: Dictionary, x0: float, x1: float, y: float, h: float, face: 
 				for i in nl:
 					_one(W, x + l * (i + 0.5) / nl, y + h * (j + 0.5) / nh, face, l / nl, h / nh, _vary(W, _c(L.brick.colour), 0.8), -0.015)
 		else:
-			_one(W, m, y + h * 0.5, face, l, h * rng.randf_range(0.93, 1.0), _vary(W, W.stone))
+			_one(W, m, y + h * 0.5, face, l, h * rng.randf_range(0.93, 1.0), _vary(W, W.stone if rng.randf() > float(L.greys) else W.grey))
 		x += l
 
 

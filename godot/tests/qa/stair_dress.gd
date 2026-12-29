@@ -72,23 +72,39 @@ func past(kind: String, F: Dictionary, tag: String) -> void:
 			things.append_array(X.places(G, k, f.quays().land_y).filter(func(t): return k != "pots" or not G.sides.any(func(s): return str(G.shape.sides) == "wall" and range(s.pts.size()).any(func(i): var B := X.block(G, s, i); return not B.is_empty() and (B[0] as Vector2).distance_to(t.p) < 0.01))))      # (one on top of a wall is in nobody's way: the wall is there)
 	var hit := 0
 	var close := INF
+	var which := ""
 	var foot := Shape.foot(G)
 	var tries := 0
 	for a: Vector2 in [(G.top as Vector2) - (G.way as Vector2) * 2.0, (G.top as Vector2) - (G.way as Vector2) * 1.0 + (G.way as Vector2).orthogonal() * 3.0]:
 		for b: Vector2 in [foot[0] + (foot[1] as Vector2) * 2.0, (foot[0] as Vector2) + (foot[1] as Vector2).orthogonal() * 3.0, (foot[0] as Vector2) - (foot[1] as Vector2).orthogonal() * 3.0, (G.top as Vector2) + (G.way as Vector2) * 1.5 + (G.way as Vector2).orthogonal() * 3.5]:
+			if G.parts.any(func(z): return Geometry2D.is_point_in_polygon(b, Shape.strip(z, 0.5, 0.5))) or feet.any(func(z): return Quay.away(z, b) < 0.5):
+				continue                                             # (that spot is under the stairs)
 			var p: PackedVector2Array = f.track_way(a, b)
+			if p.size() < 2 or p[-1].distance_to(p[-2]) > 2.5:
+				continue                                             # (no way leads there: the game then goes straight on, with these or without)
 			tries += 1
 			for q in Movers._fine(p, 0.2):
 				if feet.any(func(z): return Geometry2D.is_point_in_polygon(q, z)):
 					hit += 1
+				if not G.parts.any(func(z): return Geometry2D.is_point_in_polygon(q, Shape.strip(z))):
+					continue                                             # (who walks past beside them has the edge of the steps between)
 				for t in things:
 					if absf(f.walk_y(q) - float(t.at.y)) < 1.0:
-						close = minf(close, (t.p as Vector2).distance_to(q) - (float(t.r) if t.id != "shrine" else 0.2))
-	ok(hit == 0 and close > 0.2, "%s: %d ways over and round them: %d looks inside a side of the arch, the nearest thing %.2f m from the line they walk" % [tag, tries, hit, close])
+						var d := (t.p as Vector2).distance_to(q) - (float(t.r) if t.id != "shrine" else 0.2)
+						if d < close:
+							close = d
+							which = "from %s to %s: %s %s, from the head %s, the line at %s, foot %s" % [_rel(G, a), _rel(G, b), t.id, "on a step" if G.parts.any(func(z): return z.n != 0 and Geometry2D.is_point_in_polygon(t.p, Shape.strip(z))) else "on a landing or a block", _rel(G, t.p), _rel(G, q), _rel(G, foot[0])]
+	ok(hit == 0 and close > 0.2, "%s: %d ways over and round them: %d looks inside a side of the arch, the nearest thing %.2f m from the line they walk%s" % [tag, tries, hit, close, "" if close > 0.2 else " (" + which + ")"])
 	var node: Node = f.get_node_or_null("OwnStairs")
 	var lamps := node.find_children("StairLamp", "Node3D", true, false) if node else []
 	ok(not X.has(G.shape["with"], "lamp") or lamps.size() == 1 and lamps[0].find_child("DoorLight", true, false) != null and (lamps[0].find_child("DoorLight", true, false) as Node).is_in_group(DoorLamps.GROUP), "%s: its lamp burns with the town's" % tag)
 	await wipe()
+
+
+## A spot as seen from the head of the stairs: [to the side, out].
+func _rel(F: Dictionary, p: Vector2) -> Vector2:
+	var d := p - (F.top as Vector2)
+	return Vector2(d.dot((F.way as Vector2).orthogonal()), d.dot(F.way)).snapped(Vector2(0.01, 0.01))
 
 
 func _clicks() -> void:
