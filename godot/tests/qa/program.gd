@@ -11,6 +11,7 @@ func run(m) -> void:
 	var tree: SceneTree = m.get_tree()
 	Play.ready()
 	Play.cfg["autosave"] = false
+	m.get_viewport().disable_3d = true                             # (quick also where a processor draws; on again for the picture)
 	if Engine.has_meta("program_kept"):
 		await _say(m, "loaded again")
 		if QA.has("window"):
@@ -64,8 +65,12 @@ func _say(m, when: String) -> void:
 
 ## With a window: what else he meets. The fault key, the picture and the folders.
 func _through(m) -> void:
+	m.get_viewport().disable_3d = false
+	for i in 6:
+		await m.get_tree().process_frame
 	m.get_viewport().get_texture().get_image().save_jpg(QA.arg("shot", "user://program.jpg"), 0.9)
 	print("Program: window called \"%s\", picture %s" % [m.get_window().title, RenderingServer.get_video_adapter_name()])
+	m.get_viewport().disable_3d = true
 	print("Program: diary of freezes %s, there: %s" % [FreezeLog.file_path(), FileAccess.file_exists(FreezeLog.file_path())])
 	for down in [true, false]:
 		for key in [KEY_F1]:
