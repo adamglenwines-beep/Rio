@@ -27,7 +27,7 @@ func _init() -> void:
 	lights()
 	lanterns()
 	book()
-	print("%d checks, %d failed" % [checks, fails] if fails > 0 else "All %d checks passed" % checks)
+	print("feast: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
 
