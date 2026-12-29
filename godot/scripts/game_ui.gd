@@ -1013,6 +1013,17 @@ func _update() -> void:
 		movers_row.visible = MoversView.on
 		movers_lbl.text = "people %.1f m a second" % Movers.speed_of("people")
 	_bar_update()
+	_words_update()
+
+
+## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
+func _words_update() -> void:
+	_words_clock()
+	_words_tools()
+	_fill_goal()
+
+
+func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
@@ -1021,18 +1032,23 @@ func _update() -> void:
 	if chain != null and chain.visible:
 		chain.refresh()
 	speed_show()
+
+
+func _words_tools() -> void:
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
 		_tool_style(id)
 	if tool_buttons.has("zone"):                              # plot drawing: the plot button with the switch on
 		(tool_buttons.zone as Control).visible = PlotDraw.on()
 	_fill_strip()
-	_fill_goal()
 
 
 func _tool_style(id: String) -> void:
 	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
-	square_style(tool_buttons[id], chosen, true)
+	var as_ := [chosen, col("accent"), col("raised"), col("text")]
+	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
+		tool_buttons[id].set_meta(&"styled", as_)
+		square_style(tool_buttons[id], chosen, true)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 	if id == "terrace":                                    # K7
@@ -1325,9 +1341,16 @@ func _each_picture(delta: float) -> void:
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
 		zone_buttons_place()
 	_tick += delta
+	if not _parts_left.is_empty():
+		(_parts_left.pop_front() as Callable).call()
 	if _tick > 0.5:
 		_tick = 0.0
-		update()
+		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+			_parts_left = []
+			update()
+		else:
+			visible = not hidden
+			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1453,6 +1476,7 @@ func slide_back() -> void:
 	_slid = []
 
 
+var _parts_left := []                      # FPS2: the parts of the bar and the words that are still to be brought up to date, one in each picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
@@ -1888,6 +1912,11 @@ func speed_show(afresh := false) -> void:
 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void:
 	var P: Dictionary = bar_parts[id]
 	var btn: Button = bar_items[id]
+	var now := [a, b, col(a_col), col(b_col), shown]          # FPS2: (written only when something in it is new: each colour given anew makes the whole bar measure itself again)
+	if P.get("was") == now:
+		return
+	P["was"] = now
+	_bar_new = true
 	btn.visible = shown
 	(P.a as Label).text = a
 	(P.a as Label).add_theme_color_override("font_color", col(a_col))
@@ -1897,11 +1926,25 @@ func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", 
 	btn.custom_minimum_size = Vector2((P.box as HBoxContainer).get_combined_minimum_size().x + 2.0 * float(TownBar.cfg.pad), 0)
 
 
+var _bar_new := true                       # something in the bar has changed since it was last fitted
+var _bar_for := []
 func _bar_update() -> void:
+	_bar_ask()
+	_bar_people()
+	_bar_needs()
+	_bar_goods()
+
+
+func _bar_ask() -> void:
+	bar_facts = field.bar_facts(Towns.active)
+
+
+func _bar_people() -> void:
+	var F := bar_facts
+	if F.is_empty():                                           # (another town was chosen in between: it is asked anew)
+		return
 	var tb := Towns.book()
 	var many := Towns.ids().size() > 1
-	var F: Dictionary = field.bar_facts(Towns.active)
-	bar_facts = F
 	town_btn.visible = bool(tb.placed)
 	town_btn.text = "%s  ·  %d%s" % [str(tb.name) if str(tb.name) != "" else "The town", int(F.level.level), "  ›" if many else ""]
 	if int(F.level.points) > 0:
@@ -1923,12 +1966,21 @@ func _bar_update() -> void:
 			_bar_set(str(kind), str(int(have[kind].free)), "/%d" % int(have[kind].total), "good" if int(have[kind].free) > 0 else "quiet", "quiet")
 		else:
 			_bar_set(str(kind), "", "", "text", "quiet", false)
+
+
+func _bar_needs() -> void:
 	Approval.ready()
 	var ap := int(field.shown_approval().score)
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+
+
+func _bar_goods() -> void:
+	var F := bar_facts
+	if F.is_empty():
+		return
 	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
 		var used: Array = field.used_goods(Towns.active)
 		var few: int = used.filter(func(g): return bool(g.short)).size()
@@ -1940,7 +1992,11 @@ func _bar_update() -> void:
 		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
-	_bar_fit()
+	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
+	if _bar_new or as_ != _bar_for:
+		_bar_for = as_
+		_bar_new = false
+		_bar_fit()
 
 
 ## REV1 (28 Dec 2026): a big town with boats of every kind and thousands in store has more in its bar than the screen is wide, and Map was cut off at the edge: the pictures move closer
