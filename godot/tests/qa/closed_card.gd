@@ -71,6 +71,8 @@ func run(main) -> void:
 	for s in f.services:
 		if str(s.kind) == "store_house" and not s.has("site"):
 			cards.append([f._fill_service_popup.bind(s), "StoreCard"])
+		if str(s.kind) == "trade_post" and not s.has("site"):
+			cards.append([f._fill_service_popup.bind(s), "TradeCard"])
 	for i in cards.size():
 		var next: Callable = cards[(i + 1) % cards.size()][0]
 		var stay := func() -> void: pass
