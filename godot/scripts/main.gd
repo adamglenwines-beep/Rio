@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.540 · The old sea chart"
+const VERSION := "v1.538 · Stairs you shape"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -210,7 +210,6 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
-	SeaChartView.start(self, field)                            # CHART1: the old sea chart far out (before the two below, which hear the keys first)
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
@@ -827,8 +826,7 @@ func _shadow_reach() -> void:
 		plan = SunReach.plan(cam.cur_dist, asin(clampf(cam.global_transform.basis.z.y, -1.0, 1.0)), deg_to_rad(cam.fov), cam.cur_target.y, _reach)
 	_reach = plan
 	plan.no_props = Quality.no_props(cam.cur_dist)
-	plan.wider = float(Quality.numbers("soft").get("wider", 1.0))
-	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.wider, plan.no_thin, plan.sheets, plan.no_small, _sun_blur, plan.no_props]
+	var tell := [plan.reach, plan.one, plan.rings, plan.soft, plan.no_thin, plan.sheets, plan.no_small, _sun_blur, plan.no_props]
 	if tell == _reach_told:
 		return
 	_reach_told = tell

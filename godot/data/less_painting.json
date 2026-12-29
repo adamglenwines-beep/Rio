@@ -3,8 +3,7 @@
  "first_pass": {
   "on": true,
   "near": 30.0,
-  "ground_near": 10.0,
-  "about": "ground_near = the same limit for the open ground, the paving and the earth of the yards alone (GROUND5, 29 Dec 2026): from 10 m on their picture is the same to about 5 of 255 at the very most, 2 from 20 m on. near = nearer to the eye than so many metres everything is worked out twice as before, because there one could see that the shade in the joints of a paving follows its stones. HI1 (28 Dec 2026): with the soft dark in corners on, the heavy materials (sea, ground, walls, roofs) are worked out in full only once a picture, in the colours; in the first painting, which only finds distances and directions, they say which way their shape faces and stop (scripts/first_pass.gd). false = worked out twice, as before."
+  "about": "near = nearer to the eye than so many metres everything is worked out twice as before, because there one could see that the shade in the joints of a paving follows its stones. HI1 (28 Dec 2026): with the soft dark in corners on, the heavy materials (sea, ground, walls, roofs) are worked out in full only once a picture, in the colours; in the first painting, which only finds distances and directions, they say which way their shape faces and stop (scripts/first_pass.gd). false = worked out twice, as before."
  },
  "boats": {
   "on": true,

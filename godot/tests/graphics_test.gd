@@ -44,8 +44,6 @@ func _initialize() -> void:                                # (not _init: there i
 	var P := func(k: String): return ProjectSettings.get_setting("rendering/" + k)
 	ok(int(C.settings.shadows.choices.now.do.map) == int(P.call("lights_and_shadows/directional_shadow/size")), "as now: the shadows' picture")
 	ok(int(C.settings.soft.choices.now.do.filter) == int(P.call("lights_and_shadows/directional_shadow/soft_shadow_filter_quality")), "as now: the shadows' edges")
-	var soft: Dictionary = C.settings.soft.choices.very.do      # an edge as wide as Godot's level 5 draws (4 dots), from fewer looks
-	ok(absf({3: 2.0, 4: 3.0, 5: 4.0}[int(soft.filter)] * float(soft.wider) - 4.0) < 0.01, "softest: the shadows' edge is 4 dots wide")
 	ok(float(C.settings.small.choices.now.do.shapes) == float(P.call("mesh_lod/lod_change/threshold_pixels")), "as now: how fine the shapes are")
 	# choosing (not kept: a test must not change anybody's file)
 	ok(Quality.set_one("sea", "plain", false) and Quality.choice("sea") == "plain" and Quality.level() == "", "one thing by name")
