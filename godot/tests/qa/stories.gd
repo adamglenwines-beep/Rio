@@ -1036,6 +1036,9 @@ func _stairs_click(P, q: Vector2, wait := true) -> void:
 	await P._in_look(q, 30.0)
 	await P._in_click(P._in_at(q))
 	await _frames(3)
+	if f.stairs().plan.open():                                 # ST2: the green plan; the hammer builds it
+		await P._in_press("Stairs_build")
+		await _frames(2)
 	f.finish_steps()
 	await _frames(2)
 	for w in (_stairs_begun() if wait else []):                # (the minute goes by)
