@@ -1,6 +1,5 @@
-AT='/home/user/wt/exe'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-exe'
-LIMIT=2400
+AT='/home/user/wt/guide1'
+DATA=''
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/exe-far3/out.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/exe-far3/run.sh' '--qasave=late')
-export QUIET='1000'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/guide1/t1.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/guide1/vary.sh' 'tests' 'base' 'rent' 'rentup')

@@ -1,0 +1,21 @@
+extends RefCounted
+const QA := preload("res://tests/qa/qa.gd")
+func run(m) -> void:
+	var tree = m.get_tree()
+	await QA.prep(m, 12.25)
+	Play.cfg["autosave"] = false
+	print("READY")
+	var n := 0
+	while true:
+		var p := "/home/claude/mock/cmd%d.gd" % n
+		if FileAccess.file_exists(p + ".go"):
+			var g := GDScript.new()
+			g.source_code = FileAccess.get_file_as_string(p)
+			if g.reload() == OK:
+				await g.new().run(m)
+			print("DONE ", n)
+			n += 1
+		OS.delay_msec(300)
+		m.get_viewport().disable_3d = true
+		await tree.process_frame
+		m.get_viewport().disable_3d = false
